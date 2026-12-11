@@ -41,6 +41,22 @@ def test_appends_columns_keeps_rows_and_runs_twice(case: tuple[pl.DataFrame, pl.
     assert shuffled.sort(key).equals(out.sort(key))
 
 
+def test_a_many_chunk_season_concat_gives_the_same_frames(
+    case: tuple[pl.DataFrame, pl.DataFrame, pl.DataFrame],
+) -> None:
+    """A producer's season concat is one chunk per game; polars 2.0 (the Python 3.10 lock) panicked on it."""
+    poss, pbp, out = case
+
+    def chunked(df: pl.DataFrame) -> pl.DataFrame:
+        step = max(1, df.height // 20)
+        return pl.concat([df.slice(i, step) for i in range(0, df.height, step)], rechunk=False)
+
+    cpbp, cposs = chunked(pbp), chunked(poss)
+    assert cpbp.n_chunks() > 1 and cposs.n_chunks() > 1
+    assert nba_pbp_canonical(cpbp).equals(nba_pbp_canonical(pbp))
+    assert nba_possessions_canonical(cposs, cpbp).equals(out)
+
+
 def test_sides_and_ids(case: tuple[pl.DataFrame, pl.DataFrame, pl.DataFrame]) -> None:
     _, pbp, out = case
     assert out["is_home_offense"].null_count() == 0 and 0.45 < out["is_home_offense"].mean() < 0.55

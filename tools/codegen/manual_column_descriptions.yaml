@@ -42912,7 +42912,10 @@ load_mbb_pbp:
   away_score: Away team's score after the play. Rebuilt from the scoring plays in feed order when that reaches the official final (score_source 'rebuilt'), otherwise ESPN's per-play value (score_source 'espn'). Seasons published before the repair carry ESPN's per-play value.
   away_timeout_called: True when the away team called a timeout on the play.
   end_period_seconds_remaining: Seconds left in the period when the play ended.
+  game_spread: The game's point spread, unsigned (the favorite's margin); which side is favored is in home_favorite and home_team_spread. Null when the game has no line.
+  home_favorite: TRUE when the home team is favored by the line (home_team_spread > 0; a pick'em keeps the stored flag). Null when the game has no line.
   home_score: Home team's score after the play. Rebuilt from the scoring plays in feed order when that reaches the official final (score_source 'rebuilt'), otherwise ESPN's per-play value (score_source 'espn'). Seasons published before the repair carry ESPN's per-play value.
+  home_team_spread: The line as the expected home margin (positive = home favored, negative = away favored). Null when the game has no line.
   home_timeout_called: True when the home team called a timeout on the play.
   lag_period: Period number of the previous play in the same game (period_number shifted forward one row within game_id),
     and null on each game's first play.
@@ -43422,7 +43425,10 @@ load_nba_pbp:
   athlete_name_3: Name of the tertiary athlete involved in the play.
   away_score: Away team's score after the play. Rebuilt from the scoring plays in feed order when that reaches the official final (score_source 'rebuilt'), otherwise ESPN's per-play value (score_source 'espn'). Seasons published before the repair carry ESPN's per-play value.
   away_timeout_called: Whether the play is a timeout called by the away team.
+  game_spread: The game's point spread, unsigned (the favorite's margin); which side is favored is in home_favorite and home_team_spread. Null when the game has no line.
+  home_favorite: TRUE when the home team is favored by the line (home_team_spread > 0; a pick'em keeps the stored flag). Null when the game has no line.
   home_score: Home team's score after the play. Rebuilt from the scoring plays in feed order when that reaches the official final (score_source 'rebuilt'), otherwise ESPN's per-play value (score_source 'espn'). Seasons published before the repair carry ESPN's per-play value.
+  home_team_spread: The line as the expected home margin (positive = home favored, negative = away favored). Null when the game has no line.
   home_timeout_called: Whether the play is a timeout called by the home team.
   play_id: ESPN play id, the same value as id as an Int64, under the name the game-story and win-probability frames use;
     sdv-py adds it at load when the release does not ship it.
@@ -43921,6 +43927,8 @@ load_nba_stats_game_lineups:
   home_player_3: NBA Stats player id of the home on-court player 3 of 5 for the row.
   home_player_4: NBA Stats player id of the home on-court player 4 of 5 for the row.
   home_player_5: NBA Stats player id of the home on-court player 5 of 5 for the row.
+  order_index: The pbp row's own event order within the game (absent from releases built before the lineups carried it; null where the pbp had no usable row key). One row per pbp row; action_number repeats on paired
+    events (block + miss, steal + turnover), so join the pbp on (game_id, order_index) when both releases come from the same build.
 load_nba_stats_game_matchups:
   def_family_name: Family name of the defender.
   def_first_name: First name of the defender.
@@ -44214,6 +44222,8 @@ load_nba_stats_lineups_v3:
   home_player_3: NBA Stats player id of the home on-court player 3 of 5 for the row.
   home_player_4: NBA Stats player id of the home on-court player 4 of 5 for the row.
   home_player_5: NBA Stats player id of the home on-court player 5 of 5 for the row.
+  order_index: The pbp row's own event order within the game (absent from releases built before the lineups carried it; null where the pbp had no usable row key). One row per pbp row; action_number repeats on paired
+    events (block + miss, steal + turnover), so join the pbp on (game_id, order_index) when both releases come from the same build.
 load_nba_stats_matchups:
   def_player_id: stats.nba.com identifier of the defender; Int64.
   def_player_name: Defender's display name.
@@ -51113,7 +51123,10 @@ load_wbb_pbp:
   espn_away_wp: ESPN's own published win probability for the away team (0-1), carried through unchanged.
   espn_home_wp: ESPN's own published win probability for the home team (0-1), carried through unchanged.
   espn_tie_percentage: ESPN's published tie probability; present in the feed but always 0.0 in the published asset.
+  game_spread: The game's point spread, unsigned (the favorite's margin); which side is favored is in home_favorite and home_team_spread. Null when the game has no line.
+  home_favorite: TRUE when the home team is favored by the line (home_team_spread > 0; a pick'em keeps the stored flag). Null when the game has no line.
   home_score: Home team's score after the play. Rebuilt from the scoring plays in feed order when that reaches the official final (score_source 'rebuilt'), otherwise ESPN's per-play value (score_source 'espn'). Seasons published before the repair carry ESPN's per-play value.
+  home_team_spread: The line as the expected home margin (positive = home favored, negative = away favored). Null when the game has no line.
   home_timeout_called: Flag set on plays where a timeout was charged to the home team.
   play_id: ESPN play id, the same value as id as an Int64, under the name the game-story and win-probability frames use;
     sdv-py adds it at load when the release does not ship it.
@@ -51340,7 +51353,10 @@ load_wnba_pbp:
   athlete_name_3: Display name of the third athlete listed on the play, when present.
   away_score: Away team's score after the play. Rebuilt from the scoring plays in feed order when that reaches the official final (score_source 'rebuilt'), otherwise ESPN's per-play value (score_source 'espn'). Seasons published before the repair carry ESPN's per-play value.
   away_timeout_called: True when the play is a timeout charged to the away team.
+  game_spread: The game's point spread, unsigned (the favorite's margin); which side is favored is in home_favorite and home_team_spread. Null when the game has no line.
+  home_favorite: TRUE when the home team is favored by the line (home_team_spread > 0; a pick'em keeps the stored flag). Null when the game has no line.
   home_score: Home team's score after the play. Rebuilt from the scoring plays in feed order when that reaches the official final (score_source 'rebuilt'), otherwise ESPN's per-play value (score_source 'espn'). Seasons published before the repair carry ESPN's per-play value.
+  home_team_spread: The line as the expected home margin (positive = home favored, negative = away favored). Null when the game has no line.
   home_timeout_called: True when the play is a timeout charged to the home team.
   play_id: ESPN play id, the same value as id as an Int64, under the name the game-story and win-probability frames use;
     sdv-py adds it at load when the release does not ship it.
@@ -51512,6 +51528,8 @@ load_wnba_stats_game_lineups:
   home_player_3: stats.wnba.com identifier of home on-court player 3 of 5 for the lineup stint.
   home_player_4: stats.wnba.com identifier of home on-court player 4 of 5 for the lineup stint.
   home_player_5: stats.wnba.com identifier of home on-court player 5 of 5 for the lineup stint.
+  order_index: The pbp row's own event order within the game (absent from releases built before the lineups carried it; null where the pbp had no usable row key). One row per pbp row; action_number repeats on paired
+    events (block + miss, steal + turnover), so join the pbp on (game_id, order_index) when both releases come from the same build.
   season: Season as a 4-digit starting year (integer). A 'YYYY-YY' string is not accepted.
 load_wnba_stats_game_rosters:
   season: Season as a 4-digit starting year (integer). A 'YYYY-YY' string is not accepted.
@@ -86951,6 +86969,9 @@ load_cfb_special_teams_phase:
   fg_rank: Rank of fg_moe_shrunk (highest = 1, ties averaged); a team with no rated attempt gets a trailing rank with no meaning,
     so filter on fg_att not null.
 espn_mbb_pbp:
+  game_spread: The game's point spread, unsigned (the favorite's margin); which side is favored is in home_favorite and home_team_spread. Null when the game has no line.
+  home_favorite: TRUE when the home team is favored by the line (home_team_spread > 0; a pick'em keeps the stored flag). Null when the game has no line.
+  home_team_spread: The line as the expected home margin (positive = home favored, negative = away favored). Null when the game has no line.
   shooter_player_id: "ESPN athlete id of the player who took the shot, field goal or free throw: ``athlete_id_1`` on a shooting play; null on a make the text credits to no shooter (``team makes ... (X assists)``). The play text fills it only where the slot is empty, and only with a player in the game's box score."
   shooter_player_name: "Box-score display name of ``shooter_player_id``."
   assist_player_id: "ESPN athlete id of the passer credited with the assist on a made field goal: ``athlete_id_2`` (the text's ``(X assists)`` / ``Assisted by X.``). The play text fills it only where the slot is empty, and only with a player in the game's box score."
@@ -87141,6 +87162,9 @@ espn_mbb_pbp:
     margin of 15 or more. ESPN names no on-floor players, so bigballR''s starters clause is not applied. False otherwise;
     null on a row in no possession.'
 espn_nba_pbp:
+  game_spread: The game's point spread, unsigned (the favorite's margin); which side is favored is in home_favorite and home_team_spread. Null when the game has no line.
+  home_favorite: TRUE when the home team is favored by the line (home_team_spread > 0; a pick'em keeps the stored flag). Null when the game has no line.
+  home_team_spread: The line as the expected home margin (positive = home favored, negative = away favored). Null when the game has no line.
   shooter_player_id: "ESPN athlete id of the player who took the shot, field goal or free throw: ``athlete_id_1`` on a shooting play; null on a make the text credits to no shooter (``team makes ... (X assists)``). The play text fills it only where the slot is empty, and only with a player in the game's box score."
   shooter_player_name: "Box-score display name of ``shooter_player_id``."
   assist_player_id: "ESPN athlete id of the passer credited with the assist on a made field goal: ``athlete_id_2`` (the text's ``(X assists)`` / ``Assisted by X.``). The play text fills it only where the slot is empty, and only with a player in the game's box score."
@@ -87330,6 +87354,9 @@ espn_nba_pbp:
     margin of 15 or more. ESPN names no on-floor players, so bigballR''s starters clause is not applied. False otherwise;
     null on a row in no possession.'
 espn_wbb_pbp:
+  game_spread: The game's point spread, unsigned (the favorite's margin); which side is favored is in home_favorite and home_team_spread. Null when the game has no line.
+  home_favorite: TRUE when the home team is favored by the line (home_team_spread > 0; a pick'em keeps the stored flag). Null when the game has no line.
+  home_team_spread: The line as the expected home margin (positive = home favored, negative = away favored). Null when the game has no line.
   shooter_player_id: "ESPN athlete id of the player who took the shot, field goal or free throw: ``athlete_id_1`` on a shooting play; null on a make the text credits to no shooter (``team makes ... (X assists)``). The play text fills it only where the slot is empty, and only with a player in the game's box score."
   shooter_player_name: "Box-score display name of ``shooter_player_id``."
   assist_player_id: "ESPN athlete id of the passer credited with the assist on a made field goal: ``athlete_id_2`` (the text's ``(X assists)`` / ``Assisted by X.``). The play text fills it only where the slot is empty, and only with a player in the game's box score."
@@ -87520,6 +87547,9 @@ espn_wbb_pbp:
     margin of 15 or more. ESPN names no on-floor players, so bigballR''s starters clause is not applied. False otherwise;
     null on a row in no possession.'
 espn_wnba_pbp:
+  game_spread: The game's point spread, unsigned (the favorite's margin); which side is favored is in home_favorite and home_team_spread. Null when the game has no line.
+  home_favorite: TRUE when the home team is favored by the line (home_team_spread > 0; a pick'em keeps the stored flag). Null when the game has no line.
+  home_team_spread: The line as the expected home margin (positive = home favored, negative = away favored). Null when the game has no line.
   shooter_player_id: "ESPN athlete id of the player who took the shot, field goal or free throw: ``athlete_id_1`` on a shooting play; null on a make the text credits to no shooter (``team makes ... (X assists)``). The play text fills it only where the slot is empty, and only with a player in the game's box score."
   shooter_player_name: "Box-score display name of ``shooter_player_id``."
   assist_player_id: "ESPN athlete id of the passer credited with the assist on a made field goal: ``athlete_id_2`` (the text's ``(X assists)`` / ``Assisted by X.``). The play text fills it only where the slot is empty, and only with a player in the game's box score."

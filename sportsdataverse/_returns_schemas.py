@@ -10941,6 +10941,7 @@ SCHEMAS: dict[str, dict[str, pl.DataType]] = {
     "loader_schemas:load_nba_stats_game_lineups": {
         "game_id": pl.String,
         "action_number": pl.Int64,
+        "order_index": pl.Int64,
         "period": pl.Int64,
         "home_player_1": pl.Int64,
         "home_player_2": pl.Int64,
@@ -11225,6 +11226,7 @@ SCHEMAS: dict[str, dict[str, pl.DataType]] = {
     "loader_schemas:load_nba_stats_lineups_v3": {
         "game_id": pl.String,
         "action_number": pl.Int64,
+        "order_index": pl.Int64,
         "period": pl.Int64,
         "home_player_1": pl.Int64,
         "home_player_2": pl.Int64,
@@ -16748,6 +16750,7 @@ SCHEMAS: dict[str, dict[str, pl.DataType]] = {
     "loader_schemas:load_wnba_stats_game_lineups": {
         "game_id": pl.String,
         "action_number": pl.Int64,
+        "order_index": pl.Int64,
         "period": pl.Int64,
         "home_player_1": pl.Int64,
         "home_player_2": pl.Int64,

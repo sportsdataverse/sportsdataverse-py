@@ -18,6 +18,9 @@ Women's mirror of [`tests/fixtures/mbb_prediction/`](../mbb_prediction/README.md
 |---|---:|---|
 | `results_2024.parquet` | 5908 | `load_wbb_schedule([2024])`, completed games. |
 | `team_box_2024.parquet` | 11796 | `load_wbb_team_boxscore([2024])` possession inputs. |
+| `results_2007.parquet` | 5239 | `load_wbb_schedule([2007])` through `_normalize_schedule` (ESPN release, read 2026-12-11): `game_id, season, date, home_team_id, away_team_id, home_score, away_score, neutral_site`. Pace-prior WP test (NM-0217). |
+| `team_box_2007.parquet` | 928 | `load_wbb_team_boxscore([2007])` (read 2026-12-11): the possession inputs plus `turnovers, total_turnovers, team_turnovers`, all 0 on every row (ESPN's pre-2009 women's box), so `raw_game_efficiency` refuses the season. |
+| `pbp_sample_2007.parquet` | 6993 | `load_wbb_pbp([2007])` (read 2026-12-11): every row with `game_play_number % 20 == 1` of all 469 games, the columns the season WP reads plus `text`. |
 | `torvik_2024.parquet` | 348 | Women's barttorvik `https://barttorvik.com/ncaaw/2024_team_results.csv`; 348/360 matched (same 12 naming irregularities as the men's capture). |
 | `espn_bpi_2024.parquet` | 360 | `espn_wbb_season_powerindex(2024, team_id=...)` per team. |
 | `espn_predictor_sample.parquet` | 308 | `espn_wbb_game_predictor`, every 20th completed game (3 of 311 missing predictor data). |

@@ -15826,6 +15826,8 @@ load_nba_stats_game_lineups:
   type: String
 - name: action_number
   type: Int64
+- name: order_index
+  type: Int64
 - name: period
   type: Int64
 - name: home_player_1
@@ -16378,6 +16380,8 @@ load_nba_stats_lineups_v3:
 - name: game_id
   type: String
 - name: action_number
+  type: Int64
+- name: order_index
   type: Int64
 - name: period
   type: Int64
@@ -33097,6 +33101,8 @@ load_wnba_stats_game_lineups:
 - name: game_id
   type: String
 - name: action_number
+  type: Int64
+- name: order_index
   type: Int64
 - name: period
   type: Int64

@@ -2048,6 +2048,7 @@ def load_wnba_stats_game_lineups(seasons, return_as_pandas: bool = False):
         |:-------------|:------|
         |game_id       |String |
         |action_number |Int64  |
+        |order_index   |Int64  |
         |period        |Int64  |
         |home_player_1 |Int64  |
         |home_player_2 |Int64  |

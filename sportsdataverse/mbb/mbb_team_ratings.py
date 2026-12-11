@@ -84,6 +84,10 @@ def _turnovers(team_box: pl.DataFrame) -> pl.Expr:
     return pl.when(legacy).then(pl.coalesce(pl.col("team_turnovers").cast(pl.Float64), tov)).otherwise(tov)
 
 
+class _NoTurnoversError(InsufficientInputError):
+    """The box carries no turnovers in too many of a season's games (the one refusal the pace prior answers)."""
+
+
 def _drop_zero_turnover_games(paired: pl.DataFrame) -> pl.DataFrame:
     """Drop games in which either team still has 0 turnovers; refuse a season if >10% do.
 
@@ -112,7 +116,7 @@ def _drop_zero_turnover_games(paired: pl.DataFrame) -> pl.DataFrame:
     bad = per_season.filter(pl.col("zero") > _MAX_ZERO_TURNOVER_GAME_SHARE * pl.col("games"))
     if bad.height:
         seasons = "; ".join(f"{r['season']}: {r['zero']} of {r['games']} games" for r in bad.iter_rows(named=True))
-        raise InsufficientInputError(
+        raise _NoTurnoversError(
             f"team boxscore carries no turnovers (under turnovers, total_turnovers or team_turnovers) in more "
             f"than {_MAX_ZERO_TURNOVER_GAME_SHARE:.0%} of a season's games ({seasons}): the possession estimate "
             "FGA - OREB + TO + 0.44*FTA would miss its turnover term (~23% of possessions) in too many games. "
@@ -130,7 +134,9 @@ def _drop_zero_turnover_games(paired: pl.DataFrame) -> pl.DataFrame:
     return paired.filter(~zero)
 
 
-def raw_game_efficiency(schedule: pl.DataFrame, team_box: pl.DataFrame) -> pl.DataFrame:
+def raw_game_efficiency(
+    schedule: pl.DataFrame, team_box: pl.DataFrame, *, pace_prior_poss: float | None = None
+) -> pl.DataFrame:
     """Per-team, per-game possessions + raw offensive/defensive efficiency.
 
     Possessions use the standard box estimate averaged over both teams::
@@ -153,6 +159,12 @@ def raw_game_efficiency(schedule: pl.DataFrame, team_box: pl.DataFrame) -> pl.Da
             whose ``turnovers`` and ``total_turnovers`` are both 0 takes its
             count from ``team_turnovers`` -- where ESPN's 2009-2012 women's box
             files it.
+        pace_prior_poss: The pace-prior fallback for a season whose box carries
+            no turnovers (ESPN's women's box through 2008). When given, rows come
+            from ``schedule``'s ``home_score``/``away_score`` (every completed
+            game, not only the boxed ones) and ``team_box`` is not read: each
+            team-game counts this many possessions, so the ratings rank teams by
+            scoring margin. ``None`` (default) keeps the box estimate.
 
     Returns:
         One row per (game_id, team_id): ``game_id, season, date, team_id,
@@ -176,6 +188,8 @@ def raw_game_efficiency(schedule: pl.DataFrame, team_box: pl.DataFrame) -> pl.Da
             from sportsdataverse.mbb.mbb_team_ratings import raw_game_efficiency
             eff = raw_game_efficiency(load_mbb_schedule([2024]), load_mbb_team_boxscore([2024]))
     """
+    if pace_prior_poss is not None:
+        return _schedule_efficiency(schedule, float(pace_prior_poss))
     # A season with no released boxscore asset comes back from the loader as a
     # COLUMN-LESS empty frame (e.g. WBB 2003) -- selecting game_id off it
     # raises ColumnNotFoundError instead of honoring the documented
@@ -247,6 +261,56 @@ def raw_game_efficiency(schedule: pl.DataFrame, team_box: pl.DataFrame) -> pl.Da
             "off_eff",
             "def_eff",
         )
+        .sort("game_id", "team_id")
+    )
+
+
+def _schedule_efficiency(schedule: pl.DataFrame, poss: float) -> pl.DataFrame:
+    """:func:`raw_game_efficiency` rows from the schedule's final scores at a constant ``poss`` per team-game.
+
+    Only finished games count: ``status_type_completed`` when the schedule has it, and never a tie (a
+    postponed game can sit at 0-0; a basketball game cannot end level). The box path gets this from
+    its inner join with the box.
+    """
+    need = (*_SCHED_REQUIRED, "home_score", "away_score")
+    if schedule.height == 0 or any(c not in schedule.columns for c in need):
+        return pl.DataFrame(schema=_EFF_SCHEMA)
+    if "status_type_completed" in schedule.columns:
+        schedule = schedule.filter(pl.col("status_type_completed").cast(pl.Boolean) == True)
+    schedule = schedule.filter(pl.col("home_score").cast(pl.Float64) != pl.col("away_score").cast(pl.Float64))
+    games = schedule.select(
+        id_text(schedule, "game_id"),
+        pl.col("season").cast(pl.Int64),
+        as_date(pl.col("date")),
+        id_text(schedule, "home_team_id"),
+        id_text(schedule, "away_team_id"),
+        pl.col("home_score").cast(pl.Float64),
+        pl.col("away_score").cast(pl.Float64),
+        pl.col("neutral_site").cast(pl.Boolean),
+    ).filter(pl.col("home_score").is_not_null() & pl.col("away_score").is_not_null())
+    sides = [
+        games.select(
+            "game_id",
+            "season",
+            "date",
+            pl.col(f"{us}_team_id").alias("team_id"),
+            pl.col(f"{them}_team_id").alias("opp_team_id"),
+            pl.lit(us == "home").alias("is_home"),
+            "neutral_site",
+            pl.col(f"{us}_score").alias("pts"),
+            pl.col(f"{them}_score").alias("opp_pts"),
+        )
+        for us, them in (("home", "away"), ("away", "home"))
+    ]
+    return (
+        pl.concat(sides)
+        .with_columns(
+            pl.lit(poss).alias("poss"),
+            (100.0 * pl.col("pts") / poss).alias("off_eff"),
+            (100.0 * pl.col("opp_pts") / poss).alias("def_eff"),
+        )
+        .select(list(_EFF_SCHEMA))
+        .cast(_EFF_SCHEMA)
         .sort("game_id", "team_id")
     )
 

@@ -39,7 +39,9 @@ _LOG = logging.getLogger(__name__)
 #: v7: a rebound that follows no miss no longer opens a possession for the team that just had
 #: the ball, and a putback's rebound logged after it stays in its possession (sportsdataverse-py
 #: #1134), so cached games' possession offenses and boundaries are stale.
-PIPELINE_VERSION: int = 7
+#: v8: the padded-2001 games (#1550) and the event-order fixes changed possessions without a bump,
+#: so a v7 cache can hold the pre-fix possessions; the 1997-2025 rebuild compiles fresh (2026-12-11).
+PIPELINE_VERSION: int = 8
 
 #: stats ``LeagueID`` values the compile accepts: NBA, WNBA, G League.
 _LEAGUE_IDS = ("00", "10", "20")
