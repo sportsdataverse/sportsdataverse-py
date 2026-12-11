@@ -281,6 +281,8 @@ def _endpoint_entry(path: str, op: dict, spec: dict) -> Dict[str, Any]:
     if qps:
         entry["extra_params"] = qps
     example = {p["name"]: _EXAMPLE[p["name"]] for p in pps if p["name"] in _EXAMPLE}
+    if "/coaches/" in path and "person_key" in example:
+        example["person_key"] = 134971  # 89617 is a player (empty coach answers); 134971 is the captured coach
     if example:
         entry["example_args"] = example
     return entry

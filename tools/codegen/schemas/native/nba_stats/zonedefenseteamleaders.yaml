@@ -134,5 +134,8 @@ columns:
 - description: ''
   name: fg3_pct_no_zone_rank
   type: integer
+- description: ''
+  name: type_grouping
+  type: character
 kind: dataframe
 schema: zonedefenseteamleaders

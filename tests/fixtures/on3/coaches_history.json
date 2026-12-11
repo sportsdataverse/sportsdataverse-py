@@ -1,0 +1,348 @@
+{
+ "pagination": {
+  "count": 8,
+  "offset": 0,
+  "limit": 8,
+  "itemsPerPage": 8,
+  "currentPage": 1,
+  "pageCount": 1
+ },
+ "list": [
+  {
+   "startPsoKey": 462883,
+   "latestPsoKey": 877743,
+   "startYear": 2015,
+   "latestYear": 2026,
+   "fired": false,
+   "promoted": false,
+   "resigned": false,
+   "endOfTeam": false,
+   "deceased": false,
+   "isPresent": true,
+   "organization": {
+    "key": 17954,
+    "fullName": "Georgia Bulldogs",
+    "name": "Georgia",
+    "knownAs": null,
+    "mascot": "Bulldogs",
+    "abbreviation": "UGA",
+    "assetUrl": "https://on3static.com/uploads/assets/954/149/149954.svg",
+    "defaultAsset": {
+     "key": 149954,
+     "domainOverride": null,
+     "domain": "on3static.com",
+     "sourceOverride": null,
+     "source": "/uploads/assets/954/149/149954.svg",
+     "title": "Organization Logo",
+     "description": null,
+     "caption": null,
+     "category": null,
+     "altText": null,
+     "height": 1600,
+     "width": 2000,
+     "assetType": "Image",
+     "fileSystem": "s3",
+     "path": "/uploads/assets/954/149",
+     "type": "svg",
+     "thumbnail": null,
+     "duration": 0,
+     "mimeType": "image/svg+xml",
+     "creditLine": null,
+     "provenance": null,
+     "rightsExpiresUtc": null
+    },
+    "slug": "georgia-bulldogs",
+    "primaryColor": "#cc0000",
+    "orgType": "College",
+    "orgTypeEnum": "College",
+    "division": "NCAA-FB",
+    "siteKeys": null,
+    "urlSlug": "georgia-bulldogs-17954"
+   },
+   "position": {
+    "key": 30,
+    "name": "Head Coach",
+    "abbreviation": "HC",
+    "sportKey": 1,
+    "sport": {
+     "key": 1,
+     "name": "Football",
+     "slug": "football",
+     "abbreviation": "FB",
+     "isRankable": true,
+     "isIndustryRankable": true,
+     "isScoutable": true
+    },
+    "positionType": "Coach"
+   },
+   "defaultSport": {
+    "key": 1,
+    "name": "Football",
+    "isScoutable": true,
+    "isRankable": true,
+    "isIndustryRankable": true
+   },
+   "sports": [
+    {
+     "key": 1,
+     "name": "Football",
+     "isScoutable": true,
+     "isRankable": true,
+     "isIndustryRankable": true
+    }
+   ]
+  },
+  {
+   "startPsoKey": 441109,
+   "latestPsoKey": 457495,
+   "startYear": 2007,
+   "latestYear": 2014,
+   "fired": false,
+   "promoted": false,
+   "resigned": false,
+   "endOfTeam": false,
+   "deceased": false,
+   "isPresent": false,
+   "organization": {
+    "key": 1867,
+    "fullName": "Alabama Crimson Tide",
+    "name": "Alabama",
+    "knownAs": null,
+    "mascot": "Crimson Tide",
+    "abbreviation": "BAMA",
+    "assetUrl": "https://on3static.com/uploads/assets/728/149/149728.svg",
+    "defaultAsset": {
+     "key": 149728,
+     "domainOverride": null,
+     "domain": "on3static.com",
+     "sourceOverride": null,
+     "source": "/uploads/assets/728/149/149728.svg",
+     "title": "Organization Logo",
+     "description": null,
+     "caption": null,
+     "category": null,
+     "altText": null,
+     "height": 1600,
+     "width": 2000,
+     "assetType": "Image",
+     "fileSystem": "s3",
+     "path": "/uploads/assets/728/149",
+     "type": "svg",
+     "thumbnail": null,
+     "duration": 0,
+     "mimeType": "image/svg+xml",
+     "creditLine": null,
+     "provenance": null,
+     "rightsExpiresUtc": null
+    },
+    "slug": "alabama-crimson-tide",
+    "primaryColor": "#990000",
+    "orgType": "College",
+    "orgTypeEnum": "College",
+    "division": "NCAA-FB",
+    "siteKeys": null,
+    "urlSlug": "alabama-crimson-tide-1867"
+   },
+   "position": {
+    "key": 23,
+    "name": "Defensive Coordinator",
+    "abbreviation": "DC",
+    "sportKey": 1,
+    "sport": {
+     "key": 1,
+     "name": "Football",
+     "slug": "football",
+     "abbreviation": "FB",
+     "isRankable": true,
+     "isIndustryRankable": true,
+     "isScoutable": true
+    },
+    "positionType": "Coach"
+   },
+   "defaultSport": {
+    "key": 1,
+    "name": "Football",
+    "isScoutable": true,
+    "isRankable": true,
+    "isIndustryRankable": true
+   },
+   "sports": [
+    {
+     "key": 1,
+     "name": "Football",
+     "isScoutable": true,
+     "isRankable": true,
+     "isIndustryRankable": true
+    }
+   ]
+  },
+  {
+   "startPsoKey": 439960,
+   "latestPsoKey": 439960,
+   "startYear": 2006,
+   "latestYear": 2006,
+   "fired": false,
+   "promoted": false,
+   "resigned": false,
+   "endOfTeam": false,
+   "deceased": false,
+   "isPresent": false,
+   "organization": {
+    "key": 26025,
+    "fullName": "Miami Dolphins",
+    "name": "Miami",
+    "knownAs": null,
+    "mascot": "Dolphins",
+    "abbreviation": "MIA",
+    "assetUrl": "https://on3static.com/uploads/assets/594/149/149594.svg",
+    "defaultAsset": {
+     "key": 149594,
+     "domainOverride": null,
+     "domain": "on3static.com",
+     "sourceOverride": null,
+     "source": "/uploads/assets/594/149/149594.svg",
+     "title": "Organization Logo",
+     "description": null,
+     "caption": null,
+     "category": null,
+     "altText": null,
+     "height": 694,
+     "width": 879,
+     "assetType": "Image",
+     "fileSystem": "s3",
+     "path": "/uploads/assets/594/149",
+     "type": "svg",
+     "thumbnail": null,
+     "duration": 0,
+     "mimeType": "image/svg+xml",
+     "creditLine": null,
+     "provenance": null,
+     "rightsExpiresUtc": null
+    },
+    "slug": "miami-dolphins",
+    "primaryColor": "#005F61",
+    "orgType": "Professional",
+    "orgTypeEnum": "Professional",
+    "division": null,
+    "siteKeys": null,
+    "urlSlug": "miami-dolphins-26025"
+   },
+   "position": {
+    "key": 28,
+    "name": "Safeties Coach",
+    "abbreviation": "SC",
+    "sportKey": 1,
+    "sport": {
+     "key": 1,
+     "name": "Football",
+     "slug": "football",
+     "abbreviation": "FB",
+     "isRankable": true,
+     "isIndustryRankable": true,
+     "isScoutable": true
+    },
+    "positionType": "Coach"
+   },
+   "defaultSport": {
+    "key": 1,
+    "name": "Football",
+    "isScoutable": true,
+    "isRankable": true,
+    "isIndustryRankable": true
+   },
+   "sports": [
+    {
+     "key": 1,
+     "name": "Football",
+     "isScoutable": true,
+     "isRankable": true,
+     "isIndustryRankable": true
+    }
+   ]
+  },
+  {
+   "startPsoKey": 643423,
+   "latestPsoKey": 643423,
+   "startYear": 2001,
+   "latestYear": 2001,
+   "fired": false,
+   "promoted": false,
+   "resigned": false,
+   "endOfTeam": false,
+   "deceased": false,
+   "isPresent": false,
+   "organization": {
+    "key": 19769,
+    "fullName": "Valdosta State Blazers",
+    "name": "Valdosta State",
+    "knownAs": null,
+    "mascot": "Blazers",
+    "abbreviation": "VSU",
+    "assetUrl": "https://on3static.com/uploads/assets/321/150/150321.svg",
+    "defaultAsset": {
+     "key": 150321,
+     "domainOverride": null,
+     "domain": "on3static.com",
+     "sourceOverride": null,
+     "source": "/uploads/assets/321/150/150321.svg",
+     "title": "Organization Logo",
+     "description": null,
+     "caption": null,
+     "category": null,
+     "altText": null,
+     "height": 86,
+     "width": 111,
+     "assetType": "Image",
+     "fileSystem": "s3",
+     "path": "/uploads/assets/321/150",
+     "type": "svg",
+     "thumbnail": null,
+     "duration": 0,
+     "mimeType": "image/svg+xml",
+     "creditLine": null,
+     "provenance": null,
+     "rightsExpiresUtc": null
+    },
+    "slug": "valdosta-state-blazers",
+    "primaryColor": null,
+    "orgType": "College",
+    "orgTypeEnum": "College",
+    "division": null,
+    "siteKeys": null,
+    "urlSlug": "valdosta-state-blazers-19769"
+   },
+   "position": {
+    "key": 23,
+    "name": "Defensive Coordinator",
+    "abbreviation": "DC",
+    "sportKey": 1,
+    "sport": {
+     "key": 1,
+     "name": "Football",
+     "slug": "football",
+     "abbreviation": "FB",
+     "isRankable": true,
+     "isIndustryRankable": true,
+     "isScoutable": true
+    },
+    "positionType": "Coach"
+   },
+   "defaultSport": {
+    "key": 1,
+    "name": "Football",
+    "isScoutable": true,
+    "isRankable": true,
+    "isIndustryRankable": true
+   },
+   "sports": [
+    {
+     "key": 1,
+     "name": "Football",
+     "isScoutable": true,
+     "isRankable": true,
+     "isIndustryRankable": true
+    }
+   ]
+  }
+ ]
+}

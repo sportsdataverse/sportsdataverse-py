@@ -28,6 +28,7 @@ Two families live here:
 | `player_profile.json` | `GET /public/rdb/v1/player/89617/profile` | RDB **single-object** envelope (`On3PlayerProfileLive`); 1 row |
 | `player_all_rankings.json` | `GET /public/rdb/v1/player/89617/all-rankings` | RDB **bare-array** envelope; 3 of 6 ranking rows |
 | `filters_status.json` | `GET /public/rdb/v1/filters/status` | RDB bare array of status strings |
+| `coaches_history.json` | `GET /public/rdb/v1/coaches/134971/history` | Captured 2026-12-10 from a residential IP (Kirby Smart, On3 coach key 134971; the example key 89617 is a player and returns an empty list); trimmed by `vendor_captures.trim` to 4 of 8 stints, same parsed shape |
 | every other `<short>.json` | the manifest row's URL | RDB capture of the same date, trimmed by `tools/codegen/vendor_captures.py` (rule in `../nba_stats/README.md`) |
 
 The returns-table schemas under `tools/codegen/schemas/native/on3/` are

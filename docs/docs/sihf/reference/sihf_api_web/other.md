@@ -65,9 +65,9 @@ Games of a league season: date, teams, score, per-period score, decision, status
 
 | Exception | Description |
 |---|---|
+| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. SIHF answers HTTP 403 ("Public access to this API is not allowed") to requests without an access key from SIHF, as it has since 2026-11-30; the wrappers send no key. |
 | `NoDataError` | The host answered 404 -- the requested resource does not exist. SIHF answered 404 (unknown game), or it ignored a requested season / league / phase and served another one. |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
-| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
 
 ### Example {#sihf_results-example}
 
@@ -124,9 +124,9 @@ League table of a season (every game, or home / away games only): rank, games, p
 
 | Exception | Description |
 |---|---|
+| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. SIHF answers HTTP 403 ("Public access to this API is not allowed") to requests without an access key from SIHF, as it has since 2026-11-30; the wrappers send no key. |
 | `NoDataError` | The host answered 404 -- the requested resource does not exist. SIHF answered 404 (unknown game), or it ignored a requested season / league / phase and served another one. |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
-| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
 
 ### Example {#sihf_standings-example}
 
@@ -166,9 +166,9 @@ Phases of a league season (regular season, play-in and playoff rounds, playout):
 
 | Exception | Description |
 |---|---|
+| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. SIHF answers HTTP 403 ("Public access to this API is not allowed") to requests without an access key from SIHF, as it has since 2026-11-30; the wrappers send no key. |
 | `NoDataError` | The host answered 404 -- the requested resource does not exist. SIHF answered 404 (unknown game), or it ignored a requested season / league / phase and served another one. |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
-| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
 
 ### Example {#sihf_phases-example}
 
@@ -236,9 +236,9 @@ Event timeline of one game: goals, penalties, goaltender changes, revoked goals 
 
 | Exception | Description |
 |---|---|
+| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. SIHF answers HTTP 403 ("Public access to this API is not allowed") to requests without an access key from SIHF, as it has since 2026-11-30; the wrappers send no key. |
 | `NoDataError` | The host answered 404 -- the requested resource does not exist. SIHF answered 404 (unknown game), or it ignored a requested season / league / phase and served another one. |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
-| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
 
 ### Example {#sihf_pbp-example}
 

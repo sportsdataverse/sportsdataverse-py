@@ -675,7 +675,7 @@ Team zone defense, one row per team; 2025-26 onward.
 | `LeagueID` | `league_id` |  |  | `Y` |  |
 | `Season` | `season` |  |  | `Y` | Season label, e.g. ``2025-26``. Defaults by a calendar cutoff, not by rows: the new season from November (through late October the previous one); with ``Playoffs`` or ``PlayIn``, from May of the season's second year. Seasons before the first one in the summary answer HTTP 500. |
 | `SeasonType` | `season_type` |  |  | `Y` | Season type label: ``Regular Season`` (the default), ``Playoffs`` or ``PlayIn``; ``IST`` answers HTTP 500. |
-| `type` | `type_grouping` |  |  | `Y` | ``defense`` (the default) or ``offense``: the team's zone possessions on defense or on offense. The API's ``type`` parameter, echoed back as ``typeGrouping``. |
+| `type` | `type_grouping` |  |  | `Y` | ``defense`` (the default) or ``offense``: the team's zone possessions on defense or on offense. The API's ``type`` parameter, echoed back as ``typeGrouping`` and kept as the ``type_grouping`` column. |
 
 ### Returns {#nba_stats_zonedefenseteamleaders-returns}
 
@@ -728,6 +728,7 @@ Team zone defense, one row per team; 2025-26 onward.
 | `oreb_pct_no_zone_rank` | Int64 | Team's rank among the returned teams on `oreb_pct_no_zone` (1 = the highest value), as nba.com ranks it. |
 | `fg_pct_no_zone_rank` | Int64 | Team's rank among the returned teams on `fg_pct_no_zone` (1 = the highest value), as nba.com ranks it. |
 | `fg3_pct_no_zone_rank` | Int64 | Team's rank among the returned teams on `fg3_pct_no_zone` (1 = the highest value), as nba.com ranks it. |
+| `type_grouping` | String | Which side of the ball the row describes, `defense` or `offense`, the payload's `typeGrouping` echo of the `type_grouping` argument. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 

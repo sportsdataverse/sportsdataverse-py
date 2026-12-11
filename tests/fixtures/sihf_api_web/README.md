@@ -8,7 +8,7 @@
 
 # SIHF fixtures
 
-Real responses from the keyless Swiss Ice Hockey Federation statistics API
+Real responses from the Swiss Ice Hockey Federation statistics API (keyless when captured; HTTP 403 without an SIHF access key since 2026-11-30)
 `https://data.sihf.ch/statistic/api/cms`, captured 2026-10-08 with `language=en` (the two
 standings tables were re-captured 2026-10-12, see below). Each table
 route below is the exact request `sihf_runtime._get` builds. The table bodies are cut to their

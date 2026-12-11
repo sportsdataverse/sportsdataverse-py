@@ -1,6 +1,7 @@
 """Runtime for the generated SIHF wrappers (``data.sihf.ch/statistic/api/cms``).
 
-The Swiss Ice Hockey Federation's statistics API is keyless JSON. Four contracts sit on
+The Swiss Ice Hockey Federation's statistics API is JSON; it was keyless until 2026-11-30, when it began
+answering HTTP 403 to requests without an SIHF access key (the wrappers send none). Four contracts sit on
 top of the shared getter, all measured live (2026-10-08):
 
 * **The league is a scope, not a filter.** ``/table`` takes ``searchQuery=1//<league>``

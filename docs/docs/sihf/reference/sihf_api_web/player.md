@@ -55,9 +55,9 @@ Skater season totals: games, goals, assists, points, penalty minutes, plus-minus
 
 | Exception | Description |
 |---|---|
+| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. SIHF answers HTTP 403 ("Public access to this API is not allowed") to requests without an access key from SIHF, as it has since 2026-11-30; the wrappers send no key. |
 | `NoDataError` | The host answered 404 -- the requested resource does not exist. SIHF answered 404 (unknown game), or it ignored a requested season / league / phase and served another one. |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
-| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
 
 ### Example {#sihf_player_stats-example}
 
@@ -116,9 +116,9 @@ Skater goals and assists by situation: even strength, power play, short-handed, 
 
 | Exception | Description |
 |---|---|
+| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. SIHF answers HTTP 403 ("Public access to this API is not allowed") to requests without an access key from SIHF, as it has since 2026-11-30; the wrappers send no key. |
 | `NoDataError` | The host answered 404 -- the requested resource does not exist. SIHF answered 404 (unknown game), or it ignored a requested season / league / phase and served another one. |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
-| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
 
 ### Example {#sihf_player_goals_assists-example}
 
@@ -175,9 +175,9 @@ Skater shots: on goal (total, slot, shooting percentage), missed, post and block
 
 | Exception | Description |
 |---|---|
+| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. SIHF answers HTTP 403 ("Public access to this API is not allowed") to requests without an access key from SIHF, as it has since 2026-11-30; the wrappers send no key. |
 | `NoDataError` | The host answered 404 -- the requested resource does not exist. SIHF answered 404 (unknown game), or it ignored a requested season / league / phase and served another one. |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
-| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
 
 ### Example {#sihf_player_shots-example}
 
@@ -229,9 +229,9 @@ Skater penalties: penalty minutes, 2-, 5- and 10-minute penalties, game miscondu
 
 | Exception | Description |
 |---|---|
+| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. SIHF answers HTTP 403 ("Public access to this API is not allowed") to requests without an access key from SIHF, as it has since 2026-11-30; the wrappers send no key. |
 | `NoDataError` | The host answered 404 -- the requested resource does not exist. SIHF answered 404 (unknown game), or it ignored a requested season / league / phase and served another one. |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
-| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
 
 ### Example {#sihf_player_penalties-example}
 
@@ -282,9 +282,9 @@ Skater shootouts: attempts, goals, misses, percentage and shootout-winning goals
 
 | Exception | Description |
 |---|---|
+| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. SIHF answers HTTP 403 ("Public access to this API is not allowed") to requests without an access key from SIHF, as it has since 2026-11-30; the wrappers send no key. |
 | `NoDataError` | The host answered 404 -- the requested resource does not exist. SIHF answered 404 (unknown game), or it ignored a requested season / league / phase and served another one. |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
-| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
 
 ### Example {#sihf_player_shootouts-example}
 
@@ -340,9 +340,9 @@ Skater faceoffs: taken, won, lost, per game, and win percentage overall and by z
 
 | Exception | Description |
 |---|---|
+| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. SIHF answers HTTP 403 ("Public access to this API is not allowed") to requests without an access key from SIHF, as it has since 2026-11-30; the wrappers send no key. |
 | `NoDataError` | The host answered 404 -- the requested resource does not exist. SIHF answered 404 (unknown game), or it ignored a requested season / league / phase and served another one. |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
-| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
 
 ### Example {#sihf_player_faceoffs-example}
 
@@ -400,9 +400,9 @@ Skater faceoffs by zone (offensive, neutral, defensive): taken, won, lost and wi
 
 | Exception | Description |
 |---|---|
+| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. SIHF answers HTTP 403 ("Public access to this API is not allowed") to requests without an access key from SIHF, as it has since 2026-11-30; the wrappers send no key. |
 | `NoDataError` | The host answered 404 -- the requested resource does not exist. SIHF answered 404 (unknown game), or it ignored a requested season / league / phase and served another one. |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
-| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
 
 ### Example {#sihf_player_faceoffs_by_zone-example}
 
@@ -457,9 +457,9 @@ Skater faceoffs by zone (offensive, neutral, defensive) per game: taken, won and
 
 | Exception | Description |
 |---|---|
+| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. SIHF answers HTTP 403 ("Public access to this API is not allowed") to requests without an access key from SIHF, as it has since 2026-11-30; the wrappers send no key. |
 | `NoDataError` | The host answered 404 -- the requested resource does not exist. SIHF answered 404 (unknown game), or it ignored a requested season / league / phase and served another one. |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
-| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
 
 ### Example {#sihf_player_faceoffs_by_zone_per_game-example}
 
@@ -516,9 +516,9 @@ Skater ice time by situation (even strength, power play, penalty kill), totals a
 
 | Exception | Description |
 |---|---|
+| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. SIHF answers HTTP 403 ("Public access to this API is not allowed") to requests without an access key from SIHF, as it has since 2026-11-30; the wrappers send no key. |
 | `NoDataError` | The host answered 404 -- the requested resource does not exist. SIHF answered 404 (unknown game), or it ignored a requested season / league / phase and served another one. |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
-| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
 
 ### Example {#sihf_player_time_on_ice-example}
 

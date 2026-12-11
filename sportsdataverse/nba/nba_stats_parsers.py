@@ -21,7 +21,7 @@ from __future__ import annotations
 
 import json
 import warnings
-from typing import TYPE_CHECKING, Optional, Union
+from typing import TYPE_CHECKING
 
 import polars as pl
 
@@ -91,7 +91,13 @@ def _result_sets(raw: dict) -> list:
     if len(lists) == 1 and lists[0] in _ROW_LIST_SETS:
         # the Inside the Game family is {params (or leagueId/seasonYear/...), <key>: [{row}, ...]}; requiring
         # the key to be the payload's only list keeps a multi-list body (an ESPN summary's ``leaders``) out
-        return [_row_list_result_set(_ROW_LIST_SETS[lists[0]], raw[lists[0]])]
+        records = raw[lists[0]]
+        carried = any(  # decided once per payload: a mix of injected and own keys would collide as type_grouping
+            isinstance(r, dict) and any(str(k).replace("_", "").lower() == "typegrouping" for k in r) for r in records
+        )
+        if isinstance(raw.get("typeGrouping"), str) and not carried:  # zonedefenseteamleaders echoes its ``type``
+            records = [{**r, "TYPE_GROUPING": raw["typeGrouping"]} if isinstance(r, dict) else r for r in records]
+        return [_row_list_result_set(_ROW_LIST_SETS[lists[0]], records)]
     known = [k for k in lists if k in _ROW_LIST_SETS]
     if known:
         # a row key next to other lists: a reshaped Inside the Game body (or not one at all), so read nothing but say so
@@ -445,10 +451,11 @@ def _to_frame(rs: dict) -> pl.DataFrame:
 
 def parse_nba_stats_result_sets(
     raw: dict,
-    result_set: Optional[str] = None,
+    result_set: str | None = None,
     *,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, "pd.DataFrame", dict]:
+    documented_table: str | None = None,
+) -> pl.DataFrame | pd.DataFrame | dict:
     """Parse a stats.nba.com / stats.wnba.com ``resultSets`` response.
 
     The stats.nba.com / stats.wnba.com API wraps every endpoint response in the
@@ -466,6 +473,13 @@ def parse_nba_stats_result_sets(
         return_as_pandas: When ``True``, convert the output to a pandas DataFrame
             (or dict of pandas DataFrames for multi-set responses). Defaults to
             ``False`` (polars output).
+        documented_table: The returns table (``native/<family>_stats/<endpoint>``: ``nba``, ``wnba`` or ``nbagl``) for an empty
+            single-frame result when ``result_set`` is ``None``: a result with no columns becomes
+            a zero-row frame with the table's columns and dtypes, and a header-only result keeps
+            its own columns, cast to the documented dtypes where no value changes. The table
+            describes the endpoint's default variant (``leaguedashptstats`` documents
+            SpeedDistance, say). The generated wrappers pass their own; ``None`` keeps the frame
+            as parsed.
 
     Returns:
         * ``pl.DataFrame`` (or ``pd.DataFrame``) when ``result_set`` is given or
@@ -514,15 +528,24 @@ def parse_nba_stats_result_sets(
             )
     frames: dict[str, pl.DataFrame] = {rs.get("name", f"set_{i}"): _to_frame(rs) for i, rs in enumerate(sets)}
 
-    def _maybe_pandas(df: pl.DataFrame) -> Union[pl.DataFrame, "pd.DataFrame"]:
-        return df.to_pandas() if return_as_pandas else df
+    from sportsdataverse._codegen_runtime import _empty_from_schema, _pandas_ids, _pin_documented
 
-    if result_set is not None:
+    def _maybe_pandas(df: pl.DataFrame) -> pl.DataFrame | pd.DataFrame:
+        return _pandas_ids(df) if return_as_pandas else df  # ids as nullable Int64, like the empty frame
+
+    def _single(df: pl.DataFrame) -> pl.DataFrame | pd.DataFrame:
+        if documented_table and not df.columns:  # an empty row list or a body with no result set (A-M12)
+            return _empty_from_schema(documented_table, return_as_pandas=return_as_pandas)
+        if documented_table and df.height == 0:  # header-only (an off-season log): all-String columns
+            df = _pin_documented(documented_table, df)
+        return _maybe_pandas(df)
+
+    if result_set is not None:  # a named set may not be the one documented_table describes
         return _maybe_pandas(frames.get(result_set, pl.DataFrame()))
     if not frames:
-        return _maybe_pandas(pl.DataFrame())
+        return _single(pl.DataFrame())
     if len(frames) == 1:
-        return _maybe_pandas(next(iter(frames.values())))
+        return _single(next(iter(frames.values())))
     return {name: _maybe_pandas(df) for name, df in frames.items()}
 
 
@@ -530,7 +553,7 @@ def parse_nba_stats_leaguedashplayerstats(
     raw: dict,
     *,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, "pd.DataFrame"]:
+) -> pl.DataFrame | pd.DataFrame:
     """Parse the ``LeagueDashPlayerStats`` result-set from a stats.nba.com response.
 
     Convenience wrapper around :func:`parse_nba_stats_result_sets` that selects
@@ -570,7 +593,7 @@ def parse_nba_stats_playercareerstats(
     raw: dict,
     *,
     return_as_pandas: bool = False,
-) -> Union[dict, "pd.DataFrame", pl.DataFrame]:
+) -> dict | pd.DataFrame | pl.DataFrame:
     """Parse all result-sets from a stats.nba.com ``playercareerstats`` response.
 
     The ``playercareerstats`` endpoint returns up to 14 named result-sets
@@ -609,7 +632,7 @@ def parse_nba_stats_commonallplayers(
     raw: dict,
     *,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, "pd.DataFrame"]:
+) -> pl.DataFrame | pd.DataFrame:
     """Parse the ``CommonAllPlayers`` result-set from a stats.nba.com response.
 
     Convenience wrapper around :func:`parse_nba_stats_result_sets` targeting the

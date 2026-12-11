@@ -1,4 +1,8 @@
-"""Swiss Ice Hockey Federation wrappers (``sihf_*``) over the keyless SIHF statistics API.
+"""Swiss Ice Hockey Federation wrappers (``sihf_*``) over the SIHF statistics API.
+
+Since 2026-11-30 the API answers HTTP 403 ("Public access to this API is not allowed") to the
+public: it needs an access key from SIHF, which these wrappers do not send, so every call
+raises ``AssetFetchError`` until SIHF opens it again.
 
 ``data.sihf.ch/statistic/api/cms`` serves every SIHF league -- National League, Swiss
 League, MyHockey League, the amateur, junior and women's leagues -- as season tables
