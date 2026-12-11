@@ -30326,7 +30326,7 @@ load_pwhl_player_boxscores:
   type: Int64
 load_pwhl_rosters:
 - name: team_id
-  type: Int32
+  type: Int64
 - name: team
   type: String
 - name: team_abbr
@@ -30336,13 +30336,13 @@ load_pwhl_rosters:
 - name: player_type
   type: String
 - name: player_id
-  type: Int32
+  type: Int64
 - name: first_name
   type: String
 - name: last_name
   type: String
 - name: jersey_number
-  type: Int32
+  type: Int64
 - name: position
   type: String
 - name: birth_date
@@ -30351,7 +30351,7 @@ load_pwhl_rosters:
   type: Int32
 load_pwhl_schedules:
 - name: game_id
-  type: String
+  type: Int64
 - name: season
   type: Int32
 - name: game_date
@@ -30361,11 +30361,11 @@ load_pwhl_schedules:
 - name: home_team
   type: String
 - name: home_team_id
-  type: String
+  type: Int64
 - name: away_team
   type: String
 - name: away_team_id
-  type: String
+  type: Int64
 - name: home_score
   type: String
 - name: away_score
