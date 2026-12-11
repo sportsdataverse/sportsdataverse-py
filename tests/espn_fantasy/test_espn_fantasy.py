@@ -31,7 +31,7 @@ CASES = [
     ("parse_espn_fantasy_league_draft", "league_draft", "fba/league_mDraftDetail.json"),
     ("parse_espn_fantasy_league_transactions", "league_transactions", "fba/league_mTransactions2.json"),
     ("parse_espn_fantasy_player_pool", "player_pool", "fba/league_kona_player_info.json"),
-    # the football lobby league (drafted on the capture date, nothing played yet)
+    # the football lobby league, read the day it drafted
     ("parse_espn_fantasy_scoring", "scoring", "ffl/league_mSettings.json"),
     ("parse_espn_fantasy_league_teams", "league_teams", "ffl/league_mTeam.json"),
     ("parse_espn_fantasy_league_rosters", "league_rosters", "ffl/league_mRoster.json"),
@@ -69,12 +69,29 @@ def test_fixture_parses_to_the_documented_schema(parser, table, fixture):
             assert dtype == pl.Int64, col
 
 
-def test_a_drafted_league_with_no_played_matchup_gives_a_typed_zero_row_boxscore_frame():
+def test_a_scoring_period_before_the_leagues_first_gives_a_typed_zero_row_boxscore_frame():
     P = _p()
     body = load("ffl/league_mBoxscore.json")
-    assert body["draftDetail"]["drafted"] is True and body["schedule"]  # a real league body, not an error envelope
+    # a real league body, asked for period 11 when the league starts at 13: matchups come back with no rosters
+    assert body["draftDetail"]["drafted"] is True and body["schedule"]
+    assert body["scoringPeriodId"] < body["status"]["firstScoringPeriod"]
     df = P.parse_espn_fantasy_league_boxscores(body)
     assert df.height == 0 and dict(df.schema) == P.SCHEMAS["league_boxscores"]
+
+
+def test_the_football_league_rows_carry_their_own_league_and_draft_values():
+    P = _p()
+    for parser, _table, fixture in [c for c in CASES if c[2].startswith("ffl/league_")]:
+        df = getattr(P, parser)(load(fixture))
+        if "league_id" in df.columns:
+            assert df["league_id"].unique().to_list() == [557722070], fixture
+    body = load("ffl/league_mDraftDetail.json")
+    draft = P.parse_espn_fantasy_league_draft(body)
+    picks = body["draftDetail"]["picks"]
+    assert draft["pick_id"].to_list() == [p["id"] for p in picks]
+    assert draft["team_id"].to_list() == [p["teamId"] for p in picks]
+    assert draft["player_id"].to_list() == [p["playerId"] for p in picks]
+    assert len({(p["teamId"], p["playerId"]) for p in picks}) == len(picks) > 1  # distinct rows: a swap would show
 
 
 @pytest.mark.parametrize("game", GAMES)

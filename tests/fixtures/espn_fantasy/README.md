@@ -8,7 +8,7 @@
 
 # ESPN Fantasy fixtures
 
-Byte copies of the maintainers' captures of ESPN's fantasy read API, taken **2026-11-26** (and **2026-11-30** for ffl) with no
+Byte copies of the maintainers' captures of ESPN's fantasy read API, taken **2026-11-26** (**2026-11-30** for the ffl league files and `ffl/league_directory.json`) with no
 cookies (public data only). `manifest.json` records each file's full URL, its `X-Fantasy-Filter`
 header, the status and the size of the full body.
 
@@ -27,10 +27,10 @@ header, the status and the size of the full body.
 - `ffl/league_<view>.json` and `ffl/league_directory.json`: captured **2026-11-30**. Public lobby league
   `557722070` (2026 season) was taken from ESPN's own `DRAFT_LOBBY` directory while its draft was running,
   and it was read once `view=mStatus` showed `draftDetail.drafted`. The views are the same as fba's, with
-  `scoringPeriodId=11`. The league drafted on the capture date, so `mBoxscore` has no played matchup and
-  parses to a typed zero-row frame.
-- No fhl, flb or wfba public league had a finished draft on either capture date (no fhl lobby league
-  filled), so those games have the league-agnostic routes only.
+  `scoringPeriodId=11`. That period is before the league's first scoring period (13), so `mBoxscore`'s
+  matchups carry no rosters and it parses to a typed zero-row frame.
+- No fhl, flb or wfba public league had a finished draft on either capture date, so those games have the
+  league-agnostic routes only.
 
 The captures are redacted before they are written:
 
@@ -38,7 +38,9 @@ The captures are redacted before they are written:
 - member account GUIDs become `{MEMBER-nn}`;
 - team names become `Team <id>`, and logos are blanked;
 - licensed prose (`story`, `seasonOutlook`, weekly `outlooksByWeek` text, and the text of a player-news item
-  at any depth: headlines, captions, alt text, author bios, video titles) becomes a placeholder;
+  at any depth: headlines, captions, alt text, author bios, video titles and tracking ids) becomes a
+  placeholder; a news item's link URLs are kept, and its authors' email addresses and social handles get a
+  contact placeholder;
 - sportsbook promotion blocks are dropped.
 
 Every array is then cut to its first 3 elements, with played matchups first.
