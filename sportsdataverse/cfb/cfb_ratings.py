@@ -451,10 +451,11 @@ def fei_ratings(plays: pl.DataFrame, *, config: RatingsConfig | None = None) -> 
     Returns:
         A ``polars.DataFrame`` with one row per ``team_id`` appearing as
         ``pos_team_id`` on at least one drive: ``team_id`` (Utf8),
-        ``fei_off`` / ``fei_def`` / ``fei_net`` (Float64). The ridge's dropped
-        reference team is re-added at the shared intercept (``fei_net ==
-        0.0``). Zero-row (correctly-typed) when ``plays`` has no rows with a
-        non-null ``EPA``.
+        ``fei_off`` / ``fei_def`` / ``fei_net`` (Float64): EPA per drive over the
+        fit's average offense / defense (``fei_def`` lower is better; ``fei_net =
+        fei_off - fei_def``), so the average team is 0 on all three; NFL
+        :func:`sportsdataverse.nfl.nfl_ratings.fei_ratings` keeps absolute levels.
+        Zero-row (correctly-typed) when ``plays`` has no rows with a non-null ``EPA``.
 
     Raises:
         ImportError: If ``scikit-learn`` is not installed.
@@ -498,18 +499,19 @@ def fei_ratings(plays: pl.DataFrame, *, config: RatingsConfig | None = None) -> 
     if drives.height == 0:
         return pl.DataFrame(schema=_FEI_OUTPUT_SCHEMA)
 
-    offense, defense, intercept = _fit_opponent_ridge(drives, cfg.ridge_lambda)
+    offense, defense, _intercept = _fit_opponent_ridge(drives, cfg.ridge_lambda)
     assert offense.schema["team_id"] == pl.Utf8
     assert defense.schema["team_id"] == pl.Utf8
-
     roster = drives.select(pl.col("pos_team_id").alias("team_id")).drop_nulls().unique()
-
+    # The fit's levels are relative to its reference team (the first id as text): one shift per
+    # side, over the returned roster, puts its average team at 0 and leaves every rank in place;
+    # a team the fit has no coefficient for sits at that average.
     out = (
-        roster.join(offense.rename({"adjmodelOff": "fei_off"}), on="team_id", how="left")
-        .join(defense.rename({"adjmodelDef": "fei_def"}), on="team_id", how="left")
+        roster.join(offense.select("team_id", fei_off="adjmodelOff"), on="team_id", how="left")
+        .join(defense.select("team_id", fei_def="adjmodelDef"), on="team_id", how="left")
         .with_columns(
-            pl.col("fei_off").fill_null(intercept),
-            pl.col("fei_def").fill_null(intercept),
+            (pl.col("fei_off") - pl.col("fei_off").mean()).fill_null(0.0),
+            (pl.col("fei_def") - pl.col("fei_def").mean()).fill_null(0.0),
         )
         .with_columns(fei_net=pl.col("fei_off") - pl.col("fei_def"))
         .select("team_id", "fei_off", "fei_def", "fei_net")

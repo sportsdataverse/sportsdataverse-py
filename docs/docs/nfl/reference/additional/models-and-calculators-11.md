@@ -84,6 +84,13 @@ onto the plays, optionally applies the as-of-date leakage boundary
 fits the three components and reshapes into one wide per-team table with
 dense ranks and a net z-score.
 
+The per-play and drive fits shrink their home term toward the season's prior
+(`~sportsdataverse.nfl.nfl_prediction_constants.season_hfa_prior`) with a weight that
+tapers to 0 at the last regular-season game
+(`~sportsdataverse.nfl.nfl_prediction_constants.hfa_prior_weight`): in-season vintages
+move, most early, and final ratings are the free fit. A pooled call uses its earliest
+season's prior, and the weight its latest season leaves; 1999 fits freely.
+
 The loaded pbp is down-selected to the ridge columns *before* any fit so
 no market column (`spread_line` / `vegas_wp`) can leak into the
 ratings (the binding non-market boundary).
@@ -300,13 +307,13 @@ usage.sort("proj_wopr", descending=True).head()
 
 ### opponent_adjusted_ridge {#opponent_adjusted_ridge}
 
-`opponent_adjusted_ridge(plays: 'pl.DataFrame', *, off_col: 'str', def_col: 'str', home_col: 'str', resp_col: 'str', lam: 'float', penalize_home: 'bool | float' = False, hfa_col: 'str | None' = None, weight_col: 'str | None' = None) -> 'tuple[pl.DataFrame, float, float]'`
+`opponent_adjusted_ridge(plays: 'pl.DataFrame', *, off_col: 'str', def_col: 'str', home_col: 'str', resp_col: 'str', lam: 'float', penalize_home: 'bool | float' = False, hfa_col: 'str | None' = None, weight_col: 'str | None' = None, home_prior: 'float' = 0.0) -> 'tuple[pl.DataFrame, float, float]'`
 
 Ridge-regress `resp_col` on offense + defense team indicators + HFA.
 
 League-agnostic (column names are arguments): builds the full offense/defense-indicator +
 intercept + home design and solves the ridge normal equations `beta = (X'WX + lam*R)^-1
-X'Wy`. Only team coefficients are penalised; the intercept (and, unless `penalize_home`,
+X'Wy`. Only team coefficients are penalized; the intercept (and, unless `penalize_home`,
 the home term) is free. Moved (T7.2) from `sportsdataverse.nfl.nfl_ratings`. Callers: NFL
 ratings, CFB adjusted EPA (via `hfa_col`) and basketball team strength (via `weight_col`);
 `cfb_ratings` uses the different `dropped_level_ridge`.
@@ -321,9 +328,10 @@ ratings, CFB adjusted EPA (via `hfa_col`) and basketball team strength (via `wei
 | `home_col` | `str` |  | Column naming the home team (HFA indicator is `off_col == home_col`). |
 | `resp_col` | `str` |  | Numeric response column (e.g. `epa`). |
 | `lam` | `float` |  | Ridge penalty applied to the team coefficients. |
-| `penalize_home` | `bool \| float` | `False` | Also penalise the home-field coefficient (default False): True by `lam`, a number by that penalty (to shrink it toward `h`, subtract `h` times the home regressor from the response and add `h` back). |
+| `penalize_home` | `bool \| float` | `False` | Also penalize the home-field coefficient (default False): True by `lam`, a number by that penalty, pulling it toward `home_prior`. |
 | `hfa_col` | `str \| None` | `None` | Numeric column used as the home regressor as-is (e.g. CFB's `+1` home offense / `0` neutral site / `-1` away), in place of the `off_col == home_col` indicator, which then goes unused. Must not contain nulls (raises `ValueError`). |
 | `weight_col` | `str \| None` | `None` | Optional per-row weight `W` (each finite and > 0, else `ValueError`): a row standing for that many identical rows, with `resp_col` their mean, gives the uncollapsed fit's coefficients. |
+| `home_prior` | `float` | `0.0` | The value a penalized home coefficient shrinks toward (default 0; with no home contrast it is the returned home coefficient). |
 
 **Returns**
 

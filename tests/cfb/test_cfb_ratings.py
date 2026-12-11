@@ -433,14 +433,17 @@ def test_fei_ratings_orders_teams_by_net() -> None:
     assert a["fei_net"] > b["fei_net"]
 
 
-def test_fei_ratings_reference_team_present_at_baseline() -> None:
+def test_fei_ratings_reference_team_present_and_levels_league_relative() -> None:
     # "A" sorts first among {"A", "B"} so the ridge drops it as the reference
-    # level on both offense and defense; fei_ratings must re-add it at the
-    # intercept (fei_net == 0), not silently omit it.
+    # level on both offense and defense; fei_ratings must re-add it, not silently
+    # omit it, and report both teams against the average team, not against A.
     out = fei_ratings(_mini_drives())
     assert set(out["team_id"].to_list()) == {"A", "B"}
     a = out.filter(pl.col("team_id") == "A").row(0, named=True)
-    assert a["fei_net"] == 0.0
+    b = out.filter(pl.col("team_id") == "B").row(0, named=True)
+    assert a["fei_net"] > 0 > b["fei_net"]
+    for col in ("fei_off", "fei_def", "fei_net"):
+        assert a[col] == pytest.approx(-b[col], abs=1e-12)
 
 
 def test_fei_ratings_empty_input_returns_documented_schema() -> None:
