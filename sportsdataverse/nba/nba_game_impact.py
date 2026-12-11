@@ -39,6 +39,7 @@ from sportsdataverse._common.game_impact import (
     lineup_totals_check,
 )
 from sportsdataverse.errors import LineupTotalsWarning
+from sportsdataverse.nba.nba_lineups import lineup_join_keys
 
 if TYPE_CHECKING:
     import pandas as pd
@@ -99,12 +100,15 @@ def _check_league(league_id: str) -> None:
 
 def _actions(pbp: pl.DataFrame, lineups: pl.DataFrame, games: pl.DataFrame, quarter: float) -> pl.DataFrame:
     """One row per play-by-play action in game order: its clock, points and the lineup at the action."""
+    ids = [pl.col("game_id").cast(pl.Utf8), pl.col("action_number").cast(pl.Int64)]
+    lineups = lineups.with_columns(*ids, *[pl.col("order_index").cast(pl.Int64)] * ("order_index" in lineups.columns))
+    pbp = pbp.with_columns(*ids, *[pl.col("order_index").cast(pl.Int64)] * ("order_index" in pbp.columns))
+    keys = lineup_join_keys(pbp, lineups)
     on_floor = lineups.select(
-        pl.col("game_id").cast(pl.Utf8),
-        pl.col("action_number").cast(pl.Int64),
+        *keys,
         *[pl.col(f"home_player_{i}").cast(_PLAYER).alias(f"home_{i}") for i in range(1, 6)],
         *[pl.col(f"away_player_{i}").cast(_PLAYER).alias(f"away_{i}") for i in range(1, 6)],
-    ).unique(["game_id", "action_number"], keep="first")
+    ).unique(keys, keep="first")
     # The WNBA played two 20-minute halves through 2005: a first period longer than a quarter
     # makes the game a two-half one (the rule add_possession_flags uses), its periods 3+ overtimes.
     halves = pl.col("seconds_remaining").filter(pl.col("period") == 1).max().over("game_id") > quarter
@@ -134,7 +138,7 @@ def _actions(pbp: pl.DataFrame, lineups: pl.DataFrame, games: pl.DataFrame, quar
             .otherwise(pl.col("seconds"))
             .alias("seconds")
         )
-        .join(on_floor, on=["game_id", "action_number"], how="left")
+        .join(on_floor, on=keys, how="left")
         .sort(["game_id", "order_index"])  # a join need not keep order; the foul fill reads it
     )
 

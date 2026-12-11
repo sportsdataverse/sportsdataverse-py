@@ -1007,3 +1007,19 @@ def test_nba_on_court_live_smoke() -> None:
     assert df.select([f"home_player_{i}" for i in range(1, 6)]).null_count().sum_horizontal()[0] == 0, (
         "home_player_1..5 must be fully populated (no nulls)"
     )
+
+
+def test_lineup_join_keys_use_order_index_only_when_it_lines_up() -> None:
+    """A paired event (block + miss) shares ``action_number``; ``order_index`` tells them apart."""
+    from sportsdataverse.nba.nba_lineups import lineup_join_keys
+
+    pbp = pl.DataFrame({"game_id": ["g"] * 3, "order_index": [0, 1, 2], "action_number": [10, 10, 11]})
+    same_build = pbp.select("game_id", "order_index", "action_number")
+    assert lineup_join_keys(pbp, same_build) == ["game_id", "order_index"]
+    # an older release without the column, a null key, and a different build each fall back
+    assert lineup_join_keys(pbp, same_build.drop("order_index")) == ["game_id", "action_number"]
+    nulled = same_build.with_columns(pl.Series("order_index", [0, None, 2], dtype=pl.Int64))
+    assert lineup_join_keys(pbp, nulled) == ["game_id", "action_number"]
+    moved = same_build.with_columns(pl.Series("order_index", [0, 2, 1], dtype=pl.Int64))
+    assert lineup_join_keys(pbp, moved) == ["game_id", "action_number"]
+    assert lineup_join_keys(pbp, same_build.clear()) == ["game_id", "action_number"]

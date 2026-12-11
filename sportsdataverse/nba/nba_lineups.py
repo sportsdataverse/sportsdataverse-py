@@ -1109,7 +1109,8 @@ def players_on_court_from_rotation(
         row: dict = {
             "game_id": r["game_id"],
             "action_number": int(r["action_number"]),
-            "order_index": r.get("order_index"),
+            # the pbp row key only when it is one (complete, unique, integer); else null, never a broken key
+            "order_index": r.get("order_index") if has_order else None,
             "period": int(r["period"]),
         }
         for j in range(5):
@@ -2074,3 +2075,35 @@ def nba_on_court(
     if return_as_pandas:
         return df.to_pandas()
     return df
+
+
+def lineup_join_keys(pbp: pl.DataFrame, lineups: pl.DataFrame) -> list[str]:
+    """The keys that join a ``game_lineups`` frame to its pbp: ``order_index`` when it lines up, else ``action_number``.
+
+    ``action_number`` repeats on paired events (block + miss, steal + turnover), so a join on it gives
+    the pair's second row the first row's ten. ``order_index`` is the pbp row key, but it moves when the
+    order repairs change, so it is used only when the lineup frame carries it on every row and every
+    lineup row's ``action_number`` matches the pbp row it lands on (both releases built by the same
+    code). Releases built before the lineups carried it fall back to ``action_number``.
+
+    Args:
+        pbp: The play-by-play frame, with ``game_id`` and ``action_number`` (and ``order_index``) cast
+            to the lineup frame's dtypes.
+        lineups: The ``game_lineups`` frame (:data:`~sportsdataverse.nba.nba_pbp_constants.LINEUPS_SCHEMA`).
+
+    Returns:
+        list[str]: ``["game_id", "order_index"]`` or ``["game_id", "action_number"]``.
+    """
+    fallback = ["game_id", "action_number"]
+    if lineups.is_empty() or any("order_index" not in f.columns for f in (pbp, lineups)):
+        return fallback
+    if lineups["order_index"].null_count():
+        return fallback
+    pairs = lineups.select("game_id", "order_index", "action_number").join(
+        pbp.select("game_id", "order_index", pl.col("action_number").alias("_pbp_action")),
+        on=["game_id", "order_index"],
+        how="left",
+    )
+    if pairs["_pbp_action"].null_count() or (pairs["action_number"] != pairs["_pbp_action"]).any():
+        return fallback
+    return ["game_id", "order_index"]

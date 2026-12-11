@@ -79,6 +79,7 @@ import polars as pl
 
 from sportsdataverse._common.game_impact import credit_free_throws_to_foul_lineup
 from sportsdataverse._common.shot_rim import is_rim, rim_distance_ft, shot_distance_ft
+from sportsdataverse.nba.nba_lineups import lineup_join_keys
 from sportsdataverse.nba.nba_possession_flags import TRANSITION_START_TYPES, add_possession_flags
 from sportsdataverse.nba.nba_possession_rules import _pick_home_away, credit_defense_scoring
 
@@ -751,13 +752,12 @@ def _own_credit(plays: pl.DataFrame) -> pl.DataFrame:
     )
 
 
-def _action_tens(game_lineups: pl.DataFrame) -> pl.DataFrame:
-    """``(game_id, action_number) -> _home_1..5 / _away_1..5`` from the game lineups release (BB-D6's read)."""
+def _action_tens(game_lineups: pl.DataFrame, keys: list[str]) -> pl.DataFrame:
+    """``keys -> _home_1..5 / _away_1..5`` from the game lineups release (BB-D6's read)."""
     return game_lineups.select(
-        pl.col("game_id").cast(pl.Utf8),
-        pl.col("action_number").cast(pl.Int64),
+        *keys,
         *[pl.col(f"{s}_player_{i}").cast(pl.Int64).alias(f"_{s}_{i}") for s in ("home", "away") for i in range(1, 6)],
-    ).unique(["game_id", "action_number"], keep="first")
+    ).unique(keys, keep="first")
 
 
 def _on_court(plays: pl.DataFrame, game_lineups: pl.DataFrame | None) -> pl.DataFrame:
@@ -771,7 +771,11 @@ def _on_court(plays: pl.DataFrame, game_lineups: pl.DataFrame | None) -> pl.Data
         for i in range(1, 6)
     }
     if game_lineups is not None:
-        plays = plays.join(_action_tens(game_lineups), on=["game_id", "action_number"], how="left")
+        ids = [pl.col("game_id").cast(pl.Utf8), pl.col("action_number").cast(pl.Int64)]
+        has = "order_index" in game_lineups.columns and "order_index" in plays.columns
+        game_lineups = game_lineups.with_columns(*ids, *[pl.col("order_index").cast(pl.Int64)] * has)
+        keys = lineup_join_keys(plays.with_columns(*[pl.col("order_index").cast(pl.Int64)] * has), game_lineups)
+        plays = plays.join(_action_tens(game_lineups, keys), on=keys, how="left")
         known = pl.all_horizontal(pl.col(f"_{k}").is_not_null() for k in slot)
         # the action's ten when the release has all of them, else the possession's starting ten
         slot = {k: pl.when(known).then(pl.col(f"_{k}")).otherwise(v) for k, v in slot.items()}
