@@ -106,7 +106,6 @@ def test_passing_down_definition_skips_kneels_and_kicks():
         "Kirk Cousins kneels for a loss of 1 yard",
         "TEAM run for a loss of 2 yards to the Ill 26",
         "Daniel Lincoln 30 yard field goal GOOD",
-        "Jacob Hodges rush (fake punt) for 12 yards",
         "TEAM rush (kneeldown) for 3 yds to the Aub 34",
         "J.Doe pass complete to B.Lee for 12 yards, PENALTY ... declined",  # a Penalty-typed play that stood
     ]
@@ -129,9 +128,16 @@ def test_passing_down_definition_skips_kneels_and_kicks():
     assert (
         _findings_by_rule(definitional.run("cfb_model_pbp", mid_half, _ctx()))["passing_down_definition"].metric == 1.0
     )
-    # a name holding "kneel" or "punt" is still a snap
-    named = frame.head(1).with_columns(pl.lit("Ray Mckneely-Harris run for 3 yds").alias("text"))
-    assert _findings_by_rule(definitional.run("cfb_model_pbp", named, _ctx()))["passing_down_definition"].metric == 1.0
+    # a name holding "kneel", and a fake punt typed Rush (the producer's punt flag is the play type), are snaps
+    named = frame.head(2).with_columns(
+        pl.Series("text", ["Ray Mckneely-Harris run for 3 yds", "Jacob Hodges rush (fake punt) for 12 yards"])
+    )
+    assert _findings_by_rule(definitional.run("cfb_model_pbp", named, _ctx()))["passing_down_definition"].metric == 2.0
+    # a punt-typed row stays out
+    punt = frame.head(1).with_columns(
+        pl.lit("Punt").alias("type.text"), pl.lit("J.Doe punt for 40 yards").alias("text")
+    )
+    assert "passing_down_definition" not in _findings_by_rule(definitional.run("cfb_model_pbp", punt, _ctx()))
 
 
 def test_passer_populated_on_pass_skips_texts_that_name_no_passer():

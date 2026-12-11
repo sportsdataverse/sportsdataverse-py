@@ -115,20 +115,22 @@ def _id_format_rule(col: str, pattern: str, label: str) -> Rule:
 _CFB_SCRIMMAGE = (_c("pass") == True) | (_c("rush") == True)  # noqa: E712
 # The producer defines passing_down on scrimmage_play, which model_pbp does not carry and which
 # leaves out kneels (and its end-of-half "TEAM run for a loss of 1/2 yards" kneel heuristic) and
-# kicks: those rows are rush/pass here with passing_down False (NM-0293: 2,711 rows 2004-26, all
-# of them matched by this text, which leaves out 0.4% of rush/pass rows). A Penalty-typed play that
-# stood is rush/pass but not a scrimmage_play either.
+# kicks: those rows are rush/pass here with passing_down False (NM-0293: 2,711 rows 2004-26, which
+# leaves out 0.4% of rush/pass rows). A Penalty-typed play that stood is rush/pass but not a
+# scrimmage_play either.
 _CFB_NOT_A_SNAP_TEXT = (
-    _c("text")
-    .str.contains(r"(?i)\bkneel(?:s|ed|ing|downs?)?\b|takes a knee|field goal|\bpunt(?:s|ed)?\b")
-    .fill_null(False)
+    _c("text").str.contains(r"(?i)\bkneel(?:s|ed|ing|downs?)?\b|takes a knee|field goal").fill_null(False)
     | (
         # the producer reads it as a kneel only in the last minute of a half (start.adj_TimeSecsRem 1800-1860
         # or 0-60, which is start.TimeSecsRem 0-60)
         _c("text").str.contains(r"(?i)^\s*(?:\(\d{1,2}:\d{2}\)\s*)?team run for a loss of (?:1 yard|2 yards)")
         & _c("start.TimeSecsRem").is_between(0, 60)
     ).fill_null(False)
-) | (_c("type.text") == "Penalty").fill_null(False)
+    # the producer's fg_attempt reads "field goal" in the text, but its punt flag is the play type alone:
+    # a fake punt typed Rush is a scrimmage_play with a passing_down
+    | _c("type.text").str.contains(r"(?i)\bpunt").fill_null(False)
+    | (_c("type.text") == "Penalty").fill_null(False)
+)
 # A pass whose text names no passer: ESPN's "N/A" ("N/A sideline pass") and jersey-only ("#7 pass") placeholders, an
 # empty slot ("(10:55) No Huddle-Shotgun  pass", "pass incomplete pass complete"), and a text with no pass or
 # sack word outside parentheses ("28 Yd Interception Return (Two-Point Pass Conversion Failed)") (NM-0293).
