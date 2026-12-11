@@ -5739,10 +5739,7 @@ class CFBPlayProcess(object):
             )
             .with_columns(
                 pl.when(pl.col("_both") & pl.col("_pass_ruling")).then(False).otherwise(pl.col("rush")).alias("rush"),
-                pl.when(pl.col("_both") & (pl.col("_pass_ruling") == False))  # noqa: E712
-                .then(False)
-                .otherwise(pl.col("pass"))
-                .alias("pass"),
+                pl.when(pl.col("_both") & ~pl.col("_pass_ruling")).then(False).otherwise(pl.col("pass")).alias("pass"),
             )
             .drop("_both", "_pass_ruling")
         )

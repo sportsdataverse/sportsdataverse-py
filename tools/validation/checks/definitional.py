@@ -294,7 +294,7 @@ _CFB_RULES: tuple[Rule, ...] = (
     Rule(
         "passer_populated_on_pass",
         ("pass", "passer_player_name", "text"),
-        (_c("pass") == True) & _c("passer_player_name").is_null() & ~_CFB_NO_PASSER_TEXT,  # noqa: E712
+        _c("pass") & _c("passer_player_name").is_null() & ~_CFB_NO_PASSER_TEXT,
         "a pass play whose text names a passer must carry passer_player_name",
     ),
     Rule(
