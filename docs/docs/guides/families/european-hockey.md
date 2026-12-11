@@ -25,7 +25,7 @@ league.
 | `sportsdataverse.hockey.shl` | SHL (Sweden) | the SHL site API |
 | `sportsdataverse.hockey.ha` | HockeyAllsvenskan (Sweden) | the HockeyAllsvenskan API |
 | `sportsdataverse.hockey.nl` | National League (Switzerland) | the National League API |
-| `sportsdataverse.hockey.sihf` | Swiss leagues | the Swiss federation's data.sihf.ch |
+| `sportsdataverse.hockey.sihf` | Swiss leagues | the Swiss federation's data.sihf.ch (HTTP 403 without an SIHF access key since 2026-11-30) |
 | `sportsdataverse.hockey.magnus` | Ligue Magnus (France) | the Ligue Magnus API |
 | `sportsdataverse.hockey.khl` | KHL | the KHL REST API and its webcaster feed |
 | `sportsdataverse.hockey.vhl` | VHL | the VHL site |

@@ -58,9 +58,9 @@ Goaltender season totals: games, starts, goals against, GAA, shots, saves, save 
 
 | Exception | Description |
 |---|---|
+| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. SIHF answers HTTP 403 ("Public access to this API is not allowed") to requests without an access key from SIHF, as it has since 2026-11-30; the wrappers send no key. |
 | `NoDataError` | The host answered 404 -- the requested resource does not exist. SIHF answered 404 (unknown game), or it ignored a requested season / league / phase and served another one. |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
-| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
 
 ### Example {#sihf_goalie_stats-example}
 
@@ -114,9 +114,9 @@ Goaltender shots against: on goal (total, slot), missed, post, with per-game rat
 
 | Exception | Description |
 |---|---|
+| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. SIHF answers HTTP 403 ("Public access to this API is not allowed") to requests without an access key from SIHF, as it has since 2026-11-30; the wrappers send no key. |
 | `NoDataError` | The host answered 404 -- the requested resource does not exist. SIHF answered 404 (unknown game), or it ignored a requested season / league / phase and served another one. |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
-| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
 
 ### Example {#sihf_goalie_shots-example}
 
@@ -171,9 +171,9 @@ Goaltender decisions: starts, wins and losses in regulation, overtime and shooto
 
 | Exception | Description |
 |---|---|
+| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. SIHF answers HTTP 403 ("Public access to this API is not allowed") to requests without an access key from SIHF, as it has since 2026-11-30; the wrappers send no key. |
 | `NoDataError` | The host answered 404 -- the requested resource does not exist. SIHF answered 404 (unknown game), or it ignored a requested season / league / phase and served another one. |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
-| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
 
 ### Example {#sihf_goalie_wins-example}
 
@@ -222,9 +222,9 @@ Goaltender shootouts: attempts faced, goals against, saves and save percentage.
 
 | Exception | Description |
 |---|---|
+| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. SIHF answers HTTP 403 ("Public access to this API is not allowed") to requests without an access key from SIHF, as it has since 2026-11-30; the wrappers send no key. |
 | `NoDataError` | The host answered 404 -- the requested resource does not exist. SIHF answered 404 (unknown game), or it ignored a requested season / league / phase and served another one. |
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
-| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
 
 ### Example {#sihf_goalie_shootouts-example}
 

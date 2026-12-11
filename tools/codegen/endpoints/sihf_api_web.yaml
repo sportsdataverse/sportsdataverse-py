@@ -12,6 +12,9 @@ parser_columns: true
 docstring:
   example_import: true
   raises:
+  - 'sportsdataverse.errors.AssetFetchError: SIHF answers HTTP 403 ("Public access to this API is not
+    allowed") to requests without an access key from SIHF, as it has since 2026-11-30; the wrappers send
+    no key.'
   - 'sportsdataverse.errors.NoDataError: SIHF answered 404 (unknown game), or it ignored a requested season
     / league / phase and served another one.'
   see_also:
