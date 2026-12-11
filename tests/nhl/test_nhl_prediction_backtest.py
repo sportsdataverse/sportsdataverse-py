@@ -7,6 +7,7 @@ sanity so every later phase can rely on a validated load.
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import numpy as np
@@ -240,46 +241,75 @@ def test_pregame_favorite_agreement_and_total_side_vs_espn_odds(pregame_backtest
     )
 
 
-# --- Task 3.4: in-game WP calibration gate (2023 held-out, trained on 2022) -------
+# --- In-game WP holdout gates (trained 2011-2024, held out 2025-2026) --------------
 #
-# Built by tools/models/nhl_prediction/build_in_game_wp_calibration_fixture.py: every play
-# of the 2023 season is scored by nhl_in_game_win_prob (using as-of pregame probs
-# as the anchor) and bucketed into predicted deciles via calibration_table.
-#
-# A shallow-xgboost escalation was tried (per the plan's explicit fallback) and
-# REJECTED at model-authoring time: it roughly halved the worst-bucket deviation
-# but, at max_depth=3, could not separate a clean pulled-goalie test scenario from
-# the even-strength baseline, losing a qualitatively important, well-understood
-# behavior the plain logistic captures correctly (see test_nhl_in_game_wp.py).
-# Trading that away for a calibration gain that still didn't clear the plan's
-# illustrative 0.03 target either was judged not worth it. The plain logistic
-# ships, and per the binding gate rule (floors come from observed values, not an
-# untested illustrative number), the overall-bucket floor is set from what was
-# actually observed: max |mean_pred - mean_actual| = 0.0688 (bucket at 0.55,
-# n=43101 -- not sampling noise: sqrt(p(1-p)/n) ~ 0.0024) -- rounded up to 0.075.
-# The pulled-goalie subset (n=10086) DOES clear the illustrative 0.03 floor
-# (observed 0.0256), so that tighter bar is kept for that targeted assert.
-# Retrained 2026-11-13 on the refitted pregame constants (the old fit's anchor overstated
-# home ice, which the old intercept of -0.24 was cancelling; now +0.01): overall 0.0660,
-# pulled-goalie 0.0248. Floors unchanged.
-OVERALL_CALIBRATION_FLOOR = 0.075
-PULLED_GOALIE_CALIBRATION_FLOOR = 0.03
+# Written by tools/models/nhl_prediction/train_in_game_wp.py (2026-12-11): every play of
+# the 2025 and 2026 seasons scored through nhl_in_game_win_prob with each game's pregame
+# prior two ways -- the constant home-ice prior the published pbp columns use, and an
+# as-of prior from the games before it -- next to the 2026-11-13 model on the same plays.
+# The decile table is the fixture; the scalar metrics are the report next to the trainer.
+# Floors are the observed values rounded up (2026-11-13's floors: 0.075 overall, 0.03
+# pulled goalie). Observed, constant / as-of prior:
+#   worst decile |mean_pred - mean_actual| (n >= 12,882 per decile): 0.0315 / 0.0301
+#   ECE by phase, P1-P3: at most 0.0186 / 0.0247; OT/SO (tied rows carry only the prior,
+#     so the wins there are close to a coin flip): 0.0420 / 0.0397
+#   pulled-goalie plays (n = 27,756 / 24,893): |mean_pred - mean_actual| 0.0148 / 0.0152
+#   home up one in the last minute (n = 2,874 / 2,575): 0.0021 / 0.0046
+OVERALL_DECILE_FLOOR = 0.035
+REGULATION_PHASE_ECE_FLOOR = 0.025
+OT_PHASE_ECE_FLOOR = 0.05
+PULLED_GOALIE_CALIBRATION_FLOOR = 0.02
+LATE_LEAD_CALIBRATION_FLOOR = 0.005
+WP_PRIORS = ("constant_prior", "asof_prior")
+WP_REPORT = FIXTURES_DIR.parents[2] / "tools" / "models" / "nhl_prediction" / "in_game_wp_nhl_holdout.json"
 
 
-def test_in_game_wp_calibration_by_predicted_decile():
-    cal = pl.read_parquet(FIXTURES_DIR / "in_game_wp_calibration_2023.parquet")
-    assert cal.height > 0
+@pytest.fixture(scope="module")
+def wp_holdout() -> dict:
+    return json.loads(WP_REPORT.read_text(encoding="utf-8"))["holdout"]
+
+
+@pytest.mark.parametrize("prior", WP_PRIORS)
+def test_in_game_wp_calibration_by_predicted_decile(prior):
+    cal = pl.read_parquet(FIXTURES_DIR / "in_game_wp_holdout_calibration.parquet").filter(
+        (pl.col("prior") == prior) & (pl.col("model") == "refit") & (pl.col("slice") == "all")
+    )
+    assert cal.height == 10
+    assert cal["n"].min() > 10_000
     dev = (cal["mean_pred"] - cal["mean_actual"]).abs()
-    assert dev.max() <= OVERALL_CALIBRATION_FLOOR, f"max per-bucket deviation {dev.max():.4f} above floor"
+    assert dev.max() <= OVERALL_DECILE_FLOOR, f"max per-decile deviation {dev.max():.4f} above floor"
 
 
-def test_in_game_wp_calibration_pulled_goalie_subset():
-    pulled = pl.read_parquet(FIXTURES_DIR / "in_game_wp_pulled_goalie_2023.parquet")
-    assert pulled.height == 1
-    row = pulled.row(0, named=True)
-    assert row["n"] > 1000  # a genuinely large held-out subset, not a fluke handful of plays
-    dev = abs(row["mean_pred"] - row["mean_actual"])
+@pytest.mark.parametrize("prior", WP_PRIORS)
+def test_in_game_wp_calibration_by_phase(prior, wp_holdout):
+    phases = wp_holdout[prior]["refit"]["by_phase"]
+    assert set(phases) == {"P1", "P2", "P3 to 5:00", "P3 last 5:00", "OT/SO"}
+    for name, m in phases.items():
+        floor = OT_PHASE_ECE_FLOOR if name == "OT/SO" else REGULATION_PHASE_ECE_FLOOR
+        assert m["n"] > 10_000
+        assert m["ece"] <= floor, f"{name} ECE {m['ece']:.4f} above floor {floor}"
+
+
+@pytest.mark.parametrize("prior", WP_PRIORS)
+def test_in_game_wp_calibration_pulled_goalie_and_late_lead(prior, wp_holdout):
+    refit = wp_holdout[prior]["refit"]
+    pulled, lead = refit["pulled_goalie"], refit["home_up_one_last_minute"]
+    assert pulled["n"] > 10_000 and lead["n"] > 1_000
+    dev = abs(pulled["mean_pred"] - pulled["mean_actual"])
     assert dev <= PULLED_GOALIE_CALIBRATION_FLOOR, f"pulled-goalie deviation {dev:.4f} above floor"
+    dev = abs(lead["mean_pred"] - lead["mean_actual"])
+    assert dev <= LATE_LEAD_CALIBRATION_FLOOR, f"home-up-one-late deviation {dev:.4f} above floor"
+
+
+@pytest.mark.parametrize("prior", WP_PRIORS)
+def test_in_game_wp_refit_beats_the_previous_model(prior, wp_holdout):
+    h = wp_holdout[prior]
+    assert h["n_rows_unscored"] == 0
+    # game-clustered bootstrap 95% CI of refit minus previous: wholly below zero
+    for metric in ("brier", "log_loss"):
+        lo, hi = h["refit_minus_previous_ci95"][metric]
+        assert lo < hi < 0, f"{metric} CI [{lo:.5f}, {hi:.5f}] does not exclude no improvement"
+        assert h["refit"][metric] < h["previous"][metric]
 
 
 # --- Task 4.2: player-props backtest gate (2024 season) ---------------------------

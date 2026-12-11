@@ -1,47 +1,90 @@
-"""Train + bundle the in-game win-probability logistic (Task 3.2).
+"""Train, evaluate and bundle the NHL in-game win-probability logistic.
 
-Trains on **2022** (held out from the 2023 calibration gate in Task 3.4).
-Labels + features are built entirely from ``load_nhl_pbp_full`` (never the
-broken ``load_nhl_schedule(s)`` score columns -- see the fixtures README).
+Data: ``nhl_pbp_full`` event rows (CHANGE rows dropped) for the 2011-2026 seasons. The label is the
+settled winner from the pbp's own GOAL events (``_settled_scores``: a shootout counts one goal), never the
+schedule's score columns. The pregame anchor in training is an as-of xG-rating prior (games after each
+season's first 20 dates; regular season and playoffs).
 
-Run once (downloads the full 2022 season pbp; no live-API gate needed):
+Split (season = game group, so no game straddles train and test):
 
-    uv run python tools/models/nhl_prediction/train_in_game_wp.py
+* development 2011-2024: the spec (feature set and ``time_floor_sec``) is chosen by mean log loss over
+  three forward folds (test 2022, 2023, 2024, each trained on every earlier development season). The
+  simplest spec within 0.0001 of the best wins.
+* holdout 2025-2026: untouched until the spec is frozen, then scored once. The shipped model is the
+  2011-2024 fit that was scored, not a refit on the holdout.
 
-Writes ``sportsdataverse/nhl/models/nhl_in_game_wp.json``.
+The holdout is scored twice: with the as-of prior, and with the constant home-ice prior
+(``win_prob_from_margin(hfa)``) that ``nhl_game_story`` and the ``nhl_pbp_full`` WP columns use. The model
+it replaces (``nhl_in_game_wp.json`` as committed before this script ran) is scored on the same rows.
+
+Run (``--pbp-dir`` reads ``play_by_play_<season>.parquet`` from a local nhl_pbp_full copy instead of the
+release)::
+
+    uv run python tools/models/nhl_prediction/train_in_game_wp.py [--pbp-dir DIR]
+
+Writes ``sportsdataverse/nhl/models/nhl_in_game_wp.json``, the report
+``tools/models/nhl_prediction/in_game_wp_nhl_holdout.json`` and the gate fixture
+``tests/fixtures/nhl_prediction/in_game_wp_holdout_calibration.parquet``.
 """
 
 from __future__ import annotations
 
+import argparse
 import datetime as dt
 import json
-import os
+import warnings
+from pathlib import Path
 
 import numpy as np
 import polars as pl
+from sklearn.exceptions import ConvergenceWarning
 from sklearn.linear_model import LogisticRegression
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
 
+from sportsdataverse.nhl import nhl_market
 from sportsdataverse.nhl.nhl_loaders import load_nhl_pbp_full, load_nhl_schedules
-from sportsdataverse.nhl.nhl_market import expected_goals, in_game_features, win_prob_from_margin
-from sportsdataverse.nhl.nhl_prediction_constants import as_of_ratings_split, get_constants
+from sportsdataverse.nhl.nhl_market import (
+    _settle_decided,
+    _wp_design,
+    _wp_design_exprs,
+    expected_goals,
+    in_game_features,
+    nhl_in_game_win_prob,
+    win_prob_from_margin,
+)
+from sportsdataverse.nhl.nhl_prediction_constants import _settled_scores, as_of_ratings_split, get_constants
 from sportsdataverse.nhl.nhl_team_ratings import adjust_rate_opponent, team_game_xg_rates
 
-SEASON = 2022
-FEATURES = [
-    "score_diff",
-    "sqrt_sec_remaining",
-    "strength_diff",
-    "home_goalie_pulled",
-    "away_goalie_pulled",
-    "pregame_logit",
-]
+warnings.simplefilter("error", ConvergenceWarning)
+
+DEV = list(range(2011, 2025))
+HOLDOUT = [2025, 2026]
+FOLDS = [2022, 2023, 2024]
+MODEL_PATH = Path("sportsdataverse/nhl/models/nhl_in_game_wp.json")
+REPORT_PATH = Path("tools/models/nhl_prediction/in_game_wp_nhl_holdout.json")
+FIXTURE_PATH = Path("tests/fixtures/nhl_prediction/in_game_wp_holdout_calibration.parquet")
+STATE = [
+    "game_id", "period", "period_type", "event_type", "game_seconds_remaining", "home_score", "away_score",
+    "home_skaters", "away_skaters", "home_goalie_in", "away_goalie_in",
+]  # fmt: skip
+SPEC_B = [
+    "score_diff", "score_diff_per_sqrt_time", "strength_diff", "home_goalie_pulled", "away_goalie_pulled",
+    "pregame_logit_x_sqrt_time", "sqrt_time", "pregame_logit_x_overtime",
+]  # fmt: skip
+OLD_FORM = ["score_diff", "sqrt_sec_remaining", "strength_diff", "home_goalie_pulled", "away_goalie_pulled",
+            "pregame_logit"]  # fmt: skip
+TIME_FLOORS = [10, 30, 60, 120, 180, 300, 600]
+BOOT = 1000
 
 
-def build_pregame_probs(pbp: pl.DataFrame) -> dict[str, float]:
-    """As-of-date pregame home win prob per game_id, walked forward across the season."""
-    schedule = load_nhl_schedules([SEASON])
-    sched = schedule.filter(pl.col("game_type") == "R").select(
-        pl.col("game_id"),
+# ---- data ----
+
+
+def asof_priors(pbp: pl.DataFrame, season: int) -> pl.DataFrame:
+    """As-of pregame home win prob per game (every game after the season's first 20 dates)."""
+    sched = load_nhl_schedules([season]).select(
+        pl.col("game_id").cast(pl.Int64),
         pl.col("season"),
         pl.col("game_date").str.strptime(pl.Date, "%Y-%m-%d", strict=False).alias("date"),
         pl.col("home_team_abbr").alias("home_abbr"),
@@ -50,121 +93,328 @@ def build_pregame_probs(pbp: pl.DataFrame) -> dict[str, float]:
     )
     rates = team_game_xg_rates(pbp, sched)
     const = get_constants("nhl")
-    dates = sorted(rates["date"].unique().to_list())
-    eval_dates = dates[20:]
-
-    probs: dict[str, float] = {}
-    game_lookup = sched.with_columns(pl.col("game_id").cast(pl.Int64).cast(pl.Utf8))
-    for d in eval_dates:
+    rows = []
+    for d in sorted(rates["date"].unique().to_list())[20:]:
         as_of = as_of_ratings_split(rates, d)
-        if as_of.is_empty():
-            continue
-        xg_adj = adjust_rate_opponent(
+        adj = adjust_rate_opponent(
             as_of, for_col="xgf", against_col="xga", hfa=const.hfa, avg=const.avg_xgf, shrink_k=const.shrink_k
         )
-        home_map = dict(
-            zip(xg_adj["team"].to_list(), zip(xg_adj["adj_for"].to_list(), xg_adj["adj_against"].to_list()))
-        )
-        today = game_lookup.filter(pl.col("date") == d)
-        for row in today.iter_rows(named=True):
-            h = home_map.get(row["home_abbr"])
-            a = home_map.get(row["away_abbr"])
-            if h is None or a is None:
-                continue
-            eg_home, eg_away = expected_goals(h[0], h[1], a[0], a[1], False, league="nhl")
-            probs[row["game_id"]] = win_prob_from_margin(eg_home - eg_away, league="nhl")
-    return probs
+        m = dict(zip(adj["team"].to_list(), zip(adj["adj_for"].to_list(), adj["adj_against"].to_list())))
+        for g in sched.filter(pl.col("date") == d).iter_rows(named=True):
+            h, a = m.get(g["home_abbr"]), m.get(g["away_abbr"])
+            if h is not None and a is not None:
+                eh, ea = expected_goals(h[0], h[1], a[0], a[1], False, league="nhl")
+                rows.append((g["game_id"], win_prob_from_margin(eh - ea, league="nhl")))
+    return pl.DataFrame(rows, schema={"game_id": pl.Int64, "pregame_asof": pl.Float64}, orient="row")
 
 
-def build_training_frame(pbp: pl.DataFrame, pregame_probs: dict[str, float]) -> pl.DataFrame:
-    pbp = pbp.with_columns(pl.col("game_id").cast(pl.Int64).cast(pl.Utf8).alias("game_id_str"))
-    # Final score per game (from pbp GOAL events, never schedule scores) for the label.
-    goals = (
-        pbp.filter(pl.col("event_type") == "GOAL").group_by(["game_id_str", "event_team_abbr"]).agg(pl.len().alias("g"))
+def season_events(season: int, pbp_dir: str | None) -> pl.DataFrame:
+    """Event rows of one season with ``home_win`` and ``pregame_asof`` (null before the first 20 dates)."""
+    pbp = pl.read_parquet(Path(pbp_dir) / f"play_by_play_{season}.parquet") if pbp_dir else load_nhl_pbp_full([season])
+    pbp = pbp.filter(pl.col("game_id").is_not_null()).with_columns(pl.col("game_id").cast(pl.Int64))
+    labels = _settled_scores(pbp).select(
+        "game_id", (pl.col("home_goals") > pl.col("away_goals")).cast(pl.Int8).alias("home_win")
     )
-    home_away = pbp.select("game_id_str", "home_abbr", "away_abbr").unique(subset=["game_id_str"])
-    home_goals = goals.rename({"event_team_abbr": "home_abbr", "g": "home_g"})
-    away_goals = goals.rename({"event_team_abbr": "away_abbr", "g": "away_g"})
-    labels = (
-        home_away.join(home_goals, on=["game_id_str", "home_abbr"], how="left")
-        .join(away_goals, on=["game_id_str", "away_abbr"], how="left")
-        .with_columns(
-            pl.col("home_g").fill_null(0),
-            pl.col("away_g").fill_null(0),
-        )
-        .with_columns((pl.col("home_g") > pl.col("away_g")).cast(pl.Int8).alias("home_win"))
-        .select("game_id_str", "home_win")
+    priors = asof_priors(pbp, season)
+    assert labels.schema["game_id"] == pbp.schema["game_id"] == priors.schema["game_id"]
+    ev = (
+        pbp.filter(pl.col("event_type") != "CHANGE")
+        .select(STATE)
+        .join(labels, on="game_id", how="inner")
+        .join(priors, on="game_id", how="left")
+        .with_columns(pl.lit(season).alias("season_end"))
+    )
+    print(f"  {season}: {ev.height:,} events, {ev['game_id'].n_unique()} games, {priors.height} with an as-of prior")
+    return ev
+
+
+def features(ev: pl.DataFrame, prior_col: str) -> pl.DataFrame:
+    """:func:`in_game_features` per row with a per-game prior (one vectorized pass, not per game)."""
+    feats = in_game_features(ev, pregame_home_prob=0.5)  # pregame_logit replaced below
+    p = ev[prior_col]
+    return feats.with_columns((p / (1 - p)).log().alias("pregame_logit"))
+
+
+# ---- fit + score ----
+
+
+def _extra_exprs(time_floor_sec: float) -> dict[str, pl.Expr]:
+    """Search-only terms beyond the shipped registry (scaled strength and pulled goalies, an OT flag)."""
+    scale = (pl.col("reg_sec_remaining") / 3600 + time_floor_sec / 3600).sqrt()
+    return {
+        "strength_diff_per_sqrt_time": pl.col("strength_diff").cast(pl.Float64) / scale,
+        "home_goalie_pulled_per_sqrt_time": pl.col("home_goalie_pulled").cast(pl.Float64) / scale,
+        "away_goalie_pulled_per_sqrt_time": pl.col("away_goalie_pulled").cast(pl.Float64) / scale,
+        "is_overtime_flag": pl.col("is_overtime").cast(pl.Float64),
+    }
+
+
+def design(feats: pl.DataFrame, names: list[str], time_floor_sec: float) -> np.ndarray:
+    exprs = {**_wp_design_exprs(time_floor_sec), **_extra_exprs(time_floor_sec)}
+    return feats.select([exprs[n].alias(n) for n in names]).to_numpy().astype(float)
+
+
+def fit(X: np.ndarray, y: np.ndarray) -> tuple[np.ndarray, float]:
+    """Unpenalized logistic on standardized columns, returned on the raw scale."""
+    pipe = make_pipeline(StandardScaler(), LogisticRegression(C=np.inf, max_iter=5000))
+    pipe.fit(X, y)
+    sc, lr = pipe[0], pipe[1]
+    coef = lr.coef_[0] / sc.scale_
+    return coef, float(lr.intercept_[0] - np.sum(lr.coef_[0] * sc.mean_ / sc.scale_))
+
+
+def sigmoid(z: np.ndarray) -> np.ndarray:
+    return 1.0 / (1.0 + np.exp(-z))
+
+
+def log_loss(y: np.ndarray, p: np.ndarray) -> float:
+    p = np.clip(p, 1e-15, 1 - 1e-15)
+    return float(-np.mean(y * np.log(p) + (1 - y) * np.log(1 - p)))
+
+
+def ece(y: np.ndarray, p: np.ndarray, bins: int = 10) -> float:
+    b = np.minimum((p * bins).astype(int), bins - 1)
+    return float(
+        sum(abs(p[b == k].mean() - y[b == k].mean()) * (b == k).sum() for k in range(bins) if (b == k).any()) / len(p)
     )
 
-    frames = []
-    for gid, sub in pbp.group_by("game_id_str"):
-        game_id = gid[0] if isinstance(gid, tuple) else gid
-        p = pregame_probs.get(game_id)
-        if p is None:
-            continue
-        feats = in_game_features(sub, pregame_home_prob=p)
-        feats = feats.with_columns(pl.lit(game_id).alias("game_id_str"))
-        frames.append(feats)
-    if not frames:
-        return pl.DataFrame()
-    out = pl.concat(frames, how="vertical_relaxed")
-    return out.join(labels, on="game_id_str", how="left").drop_nulls(subset=["home_win"])
+
+def calibration_line(y: np.ndarray, p: np.ndarray) -> tuple[float, float]:
+    """Cox ``(a, b)`` in ``logit P(y) = a + b * logit(p)`` (IRLS; ``(0, 1)`` is ideal)."""
+    p = np.clip(p, 1e-6, 1 - 1e-6)
+    X = np.column_stack([np.ones_like(p), np.log(p / (1 - p))])
+    beta = np.zeros(2)
+    for _ in range(50):
+        mu = sigmoid(X @ beta)
+        step = np.linalg.solve(X.T @ (X * (mu * (1 - mu))[:, None]), X.T @ (y - mu))
+        beta += step
+        if np.abs(step).max() < 1e-10:
+            break
+    return float(beta[0]), float(beta[1])
+
+
+def scores(y: np.ndarray, p: np.ndarray) -> dict:
+    a, b = calibration_line(y, p)
+    return {
+        "n": int(len(y)),
+        "brier": float(np.mean((p - y) ** 2)),
+        "log_loss": log_loss(y, p),
+        "ece": ece(y, p),
+        "calibration_intercept": a,
+        "calibration_slope": b,
+        "mean_pred": float(p.mean()),
+        "mean_actual": float(y.mean()),
+    }
+
+
+def search(dev: pl.DataFrame) -> list[dict]:
+    feats = features(dev, "pregame_asof")
+    y, yr = dev["home_win"].to_numpy(), dev["season_end"].to_numpy()
+    late = ((feats["reg_sec_remaining"] <= 300) & (feats["is_overtime"] == 0)).to_numpy()
+    cands = [("old_form", OLD_FORM, 0.0)]
+    for c in TIME_FLOORS:
+        cands.append(("B", SPEC_B, c))
+    for c in (10, 30, 60, 120):
+        cands += [
+            ("B+s", [*SPEC_B, "strength_diff_per_sqrt_time"], c),
+            (
+                "B+sg",
+                [
+                    *SPEC_B,
+                    "strength_diff_per_sqrt_time",
+                    "home_goalie_pulled_per_sqrt_time",
+                    "away_goalie_pulled_per_sqrt_time",
+                ],
+                c,
+            ),  # fmt: skip
+            (
+                "B+sgo",
+                [
+                    *SPEC_B,
+                    "strength_diff_per_sqrt_time",
+                    "home_goalie_pulled_per_sqrt_time",
+                    "away_goalie_pulled_per_sqrt_time",
+                    "is_overtime_flag",
+                ],
+                c,
+            ),  # fmt: skip
+        ]
+    out = []
+    for name, cols, c in cands:
+        X = design(feats, cols, c)
+        lls, late_lls = [], []
+        for t in FOLDS:
+            tr, te = yr < t, yr == t
+            coef, b0 = fit(X[tr], y[tr])
+            p = sigmoid(X[te] @ coef + b0)
+            lls.append(log_loss(y[te], p))
+            late_lls.append(log_loss(y[te][late[te]], p[late[te]]))
+        row = {"spec": name, "n_features": len(cols), "time_floor_sec": c, "fold_log_loss": lls,
+               "mean_log_loss": float(np.mean(lls)), "mean_late_log_loss": float(np.mean(late_lls))}  # fmt: skip
+        print(
+            f"  {name:6s} c={c:4.0f}s  log loss {row['mean_log_loss']:.5f}  last-5-min {row['mean_late_log_loss']:.5f}"
+        )
+        out.append(row)
+    return out
+
+
+def choose(rows: list[dict]) -> dict:
+    best = min(r["mean_log_loss"] for r in rows)
+    near = [r for r in rows if r["mean_log_loss"] <= best + 1e-4 and r["spec"] != "old_form"]
+    return min(near, key=lambda r: (r["n_features"], r["mean_log_loss"]))
+
+
+# ---- holdout ----
+
+
+def phase(feats: pl.DataFrame, ev: pl.DataFrame) -> np.ndarray:
+    per = ev["period"].to_numpy()
+    reg = feats["reg_sec_remaining"].to_numpy()
+    return np.select(
+        [per == 1, per == 2, (per == 3) & (reg > 300), (per == 3) & (reg <= 300), per >= 4],
+        ["P1", "P2", "P3 to 5:00", "P3 last 5:00", "OT/SO"],
+        default="other",
+    )
+
+
+def reliability(y: np.ndarray, p: np.ndarray) -> list[dict]:
+    b = np.minimum((p * 10).astype(int), 9)
+    return [
+        {
+            "bin_mid": (k + 0.5) / 10,
+            "mean_pred": float(p[b == k].mean()),
+            "mean_actual": float(y[b == k].mean()),
+            "n": int((b == k).sum()),
+        }  # fmt: skip
+        for k in range(10)
+        if (b == k).any()
+    ]
+
+
+def cluster_boot_diff(y, p_new, p_old, gid, metric, rng) -> list[float]:
+    """95% interval of mean(metric_new - metric_old), resampling games (the cluster), not rows."""
+    loss_new = metric(y, p_new)
+    loss_old = metric(y, p_old)
+    codes, inv = np.unique(gid, return_inverse=True)
+    sums = np.bincount(inv, weights=loss_new - loss_old)
+    counts = np.bincount(inv)
+    draws = []
+    for _ in range(BOOT):
+        idx = rng.integers(0, len(codes), len(codes))
+        draws.append(sums[idx].sum() / counts[idx].sum())
+    return [float(np.percentile(draws, 2.5)), float(np.percentile(draws, 97.5))]
+
+
+def _row_brier(y, p):
+    return (p - y) ** 2
+
+
+def _row_ll(y, p):
+    p = np.clip(p, 1e-15, 1 - 1e-15)
+    return -(y * np.log(p) + (1 - y) * np.log(1 - p))
+
+
+def holdout(ho: pl.DataFrame, old: dict) -> tuple[dict, pl.DataFrame]:
+    nhl_market._load_in_game_wp_artifact.cache_clear()
+    const_prior = win_prob_from_margin(get_constants("nhl").hfa, league="nhl")
+    ho = ho.with_columns(pl.lit(const_prior).alias("pregame_const"))
+    report, fixture_rows = {}, []
+    rng = np.random.default_rng(20261211)
+    for mode, col in (("constant_prior", "pregame_const"), ("asof_prior", "pregame_asof")):
+        games = [g for _, g in ho.filter(pl.col(col).is_not_null()).group_by("game_id", maintain_order=True)]
+        sub = pl.concat(games)  # each game's rows contiguous, in pbp order
+        # the shipped path: the public scorer, one call per game with that game's prior
+        p_new = np.concatenate([nhl_in_game_win_prob(g, float(g[col][0]))["home_win_prob"].to_numpy() for g in games])
+        feats = features(sub, col)
+        # the scorer's finished-game rule applies to both, so the comparison is of the two fits
+        p_old = _settle_decided(feats, sigmoid(_wp_design(feats, old) @ np.asarray(old["coef"]) + old["intercept"]))
+        ok = np.isfinite(p_new) & np.isfinite(p_old)
+        y, gid = sub["home_win"].to_numpy()[ok].astype(float), sub["game_id"].to_numpy()[ok]
+        p_new, p_old = p_new[ok], p_old[ok]
+        ph = phase(feats, sub)[ok]
+        r = {"n_rows_unscored": int((~ok).sum()), "games": int(len(np.unique(gid)))}
+        for name, p in (("refit", p_new), ("previous", p_old)):
+            r[name] = scores(y, p)
+            r[name]["by_phase"] = {k: scores(y[ph == k], p[ph == k]) for k in np.unique(ph)}
+            r[name]["reliability"] = reliability(y, p)
+            for row in r[name]["reliability"]:
+                fixture_rows.append({"prior": mode, "model": name, "slice": "all", **row})
+            for k in np.unique(ph):
+                for row in reliability(y[ph == k], p[ph == k]):
+                    fixture_rows.append({"prior": mode, "model": name, "slice": str(k), **row})
+        pulled = ((feats["home_goalie_pulled"] == 1) | (feats["away_goalie_pulled"] == 1)).to_numpy()[ok]
+        lead1 = (
+            (feats["score_diff"] == 1) & (feats["reg_sec_remaining"] <= 60) & (feats["is_overtime"] == 0)
+        ).to_numpy()[ok]
+        for name, p in (("refit", p_new), ("previous", p_old)):
+            r[name]["pulled_goalie"] = scores(y[pulled], p[pulled])
+            r[name]["home_up_one_last_minute"] = {
+                "n": int(lead1.sum()), "mean_pred": float(p[lead1].mean()), "mean_actual": float(y[lead1].mean())
+            }  # fmt: skip
+        idx = np.r_[np.flatnonzero(gid[1:] != gid[:-1]), len(gid) - 1]  # each game's last scored row
+        for name, p in (("refit", p_new), ("previous", p_old)):
+            winner_wp = np.where(y[idx] == 1, p[idx], 1 - p[idx])
+            r[name]["final_row_winner_wp_median"] = float(np.median(winner_wp))
+        r["refit_minus_previous_ci95"] = {
+            "brier": cluster_boot_diff(y, p_new, p_old, gid, _row_brier, rng),
+            "log_loss": cluster_boot_diff(y, p_new, p_old, gid, _row_ll, rng),
+        }
+        report[mode] = r
+        print(f"  {mode}: refit Brier {r['refit']['brier']:.4f} vs previous {r['previous']['brier']:.4f}; "
+              f"ECE {r['refit']['ece']:.4f} vs {r['previous']['ece']:.4f}")  # fmt: skip
+    return report, pl.DataFrame(fixture_rows)
 
 
 def main() -> None:
-    print(f"Loading {SEASON} pbp...")
-    pbp = load_nhl_pbp_full([SEASON])
-    pbp = pbp.filter(pl.col("game_id").is_not_null())
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--pbp-dir", default=None, help="local dir of play_by_play_<season>.parquet (nhl_pbp_full)")
+    args = ap.parse_args()
 
-    print("Building as-of pregame probabilities...")
-    pregame_probs = build_pregame_probs(pbp)
-    print(f"  -> {len(pregame_probs)} games with a pregame prob")
+    print("Loading seasons...")
+    frames = {s: season_events(s, args.pbp_dir) for s in DEV + HOLDOUT}
+    required = ["period", "game_seconds_remaining", "home_score", "away_score", "home_skaters", "away_skaters"]
+    state_ok = pl.all_horizontal(pl.col(c).is_not_null() for c in required)
+    dev = pl.concat([frames[s] for s in DEV]).filter(pl.col("pregame_asof").is_not_null() & state_ok)
+    print(f"Development: {dev.height:,} events, {dev['game_id'].n_unique():,} games")
 
-    print("Building training frame (features + labels)...")
-    df = build_training_frame(pbp, pregame_probs)
-    print(f"  -> {df.height} plays")
+    print("Spec search (forward folds 2022-2024)...")
+    rows = search(dev)
+    chosen = choose(rows)
+    print(f"Chosen: {chosen['spec']} time_floor_sec={chosen['time_floor_sec']}")
+    assert chosen["spec"] == "B", "the scorer's registry ships spec B; a different winner needs a registry change"
 
-    X = df.select(FEATURES).to_numpy().astype(float)
-    y = df["home_win"].to_numpy().astype(int)
-
-    clf = LogisticRegression(max_iter=1000)
-    clf.fit(X, y)
-    p_hat = clf.predict_proba(X)[:, 1]
-    brier = float(np.mean((p_hat - y) ** 2))
-    print(f"Plain-logistic in-sample Brier: {brier:.4f}")
-
-    # xgboost escalation was TRIED (per the plan's explicit fallback) and
-    # REJECTED at model-authoring time. Held-out (2023) calibration of the
-    # plain logistic exceeded a 0.03 |mean_pred - mean_actual| tolerance on
-    # 2 of 10 predicted-decile buckets (worst ~0.069); a shallow xgboost
-    # (max_depth=3, 150 trees) on the same 6 features roughly halved the
-    # worst-bucket deviation (~0.036) but, at max_depth=3, could not separate
-    # a clean pulled-goalie test case (home leads 4-3, 60s left, away pulls
-    # its goalie) from the even-strength baseline -- the two collapsed to
-    # the identical predicted probability. The plain logistic correctly
-    # shows a clear positive lift for that scenario (see
-    # tests/nhl/test_nhl_in_game_wp.py). Trading away that qualitatively
-    # important, well-understood behavior for a calibration gain that still
-    # didn't fully clear the illustrative 0.03 target was judged not worth
-    # it -- the plain logistic ships, with Task 3.4's calibration floor set
-    # from its OBSERVED worst-bucket deviation (binding gate rule: floors
-    # come from observed values, not from an untested illustrative number).
-
+    feats = features(dev, "pregame_asof")
+    X = design(feats, SPEC_B, chosen["time_floor_sec"])
+    coef, intercept = fit(X, dev["home_win"].to_numpy())
+    old = json.loads(MODEL_PATH.read_text(encoding="utf-8"))
     artifact = {
         "league": "nhl",
-        "features": FEATURES,
-        "coef": clf.coef_[0].tolist(),
-        "intercept": float(clf.intercept_[0]),
-        "trained_season": SEASON,
+        "features": SPEC_B,
+        "coef": coef.tolist(),
+        "intercept": intercept,
+        "time_floor_sec": float(chosen["time_floor_sec"]),
+        "trained_seasons": [DEV[0], DEV[-1]],
+        "holdout_seasons": HOLDOUT,
         "trained_date": dt.date.today().isoformat(),
-        "n_plays": int(df.height),
+        "n_plays": int(dev.height),
+        "n_games": int(dev["game_id"].n_unique()),
     }
-    out_dir = "sportsdataverse/nhl/models"
-    os.makedirs(out_dir, exist_ok=True)
-    out_path = f"{out_dir}/nhl_in_game_wp.json"
-    with open(out_path, "w") as f:
-        json.dump(artifact, f, indent=2)
-    print(f"Wrote {out_path}")
+    MODEL_PATH.write_text(json.dumps(artifact, indent=2) + "\n", encoding="utf-8", newline="\n")
+    print(f"Wrote {MODEL_PATH}")
+
+    print("Holdout 2025-2026...")
+    ho = pl.concat([frames[s] for s in HOLDOUT])
+    report, fixture = holdout(ho, old)
+    REPORT_PATH.write_text(
+        json.dumps(
+            {"model": artifact, "previous_model": old, "search": rows, "chosen": chosen, "holdout": report}, indent=2
+        )
+        + "\n",  # fmt: skip
+        encoding="utf-8",
+        newline="\n",
+    )
+    fixture.write_parquet(FIXTURE_PATH)
+    print(f"Wrote {REPORT_PATH} and {FIXTURE_PATH}")
 
 
 if __name__ == "__main__":

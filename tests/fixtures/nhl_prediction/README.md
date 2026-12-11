@@ -33,8 +33,7 @@ to stay comparable with MoneyPuck's `regular` folder.
 | `ratings_slice_2024_pbp.parquet` | `load_nhl_pbp_full([2024])` (2026-11-30), the rows with a non-null `xg` of the 175 regular-season games from 2023-10-10 to 2023-11-05 | 15186 | `game_id: Int64`, `event_type`, `event_team_abbr`, `home_skaters`, `away_skaters`, `home_goalie_in`, `away_goalie_in`, `xg`: the columns `team_game_xg_rates` reads. `test_nhl_team_ratings_history.py` checks `nhl_team_ratings_history` against per-date `nhl_team_ratings` calls on it. |
 | `ratings_slice_2024_schedule.parquet` | `load_nhl_schedules([2024])` (2026-11-30), the same 175 games | 175 | `game_id: Int32`, `season: Int32` (end year), `game_type`, `game_date: Utf8`, `home_team_abbr`, `away_team_abbr`, `home_score`, `away_score`: the columns `nhl_team_ratings` reads. 27 game dates. |
 | `team_xg_2023.parquet` | Output of `nhl_team_ratings.team_game_xg_rates` over the full 2023 season pbp (Task 1.1) | 2624 | One row per (game, team); the Phase-1 oracle gate's input. Rebuilt 2026-11-13 on the retrained xG (`nhl_xg_models` 2026-11-13): mean `xgf` 2.10, was 2.84. |
-| `in_game_wp_calibration_2023.parquet` | Every 2023 play scored by `nhl_in_game_win_prob` (trained on 2022), bucketed via `calibration_table` (Task 3.4) | 10 | `bin_mid, mean_pred, mean_actual, n` per predicted decile. Rebuilt 2026-11-13 after the in-game model was retrained on the refitted pregame constants. |
-| `in_game_wp_pulled_goalie_2023.parquet` | Same 2023 scoring run, subset to plays with either goalie pulled | 1 | `mean_pred, mean_actual, n` -- the Task 3.4 targeted pulled-goalie calibration check. |
+| `in_game_wp_holdout_calibration.parquet` | `tools/models/nhl_prediction/train_in_game_wp.py` (2026-12-11, from the producer's local `nhl_pbp_full` parquet): every 2025 and 2026 play scored by `nhl_in_game_win_prob` (trained 2011-2024), bucketed into predicted deciles, for the refit and the 2026-11-13 model, with the constant home-ice prior and an as-of prior | 214 | `prior, model, slice, bin_mid, mean_pred, mean_actual, n`; `slice` is `all` or a phase (`P1`, `P2`, `P3 to 5:00`, `P3 last 5:00`, `OT/SO`), empty deciles left out. The scalar metrics (Brier, log loss, ECE, calibration intercept/slope, pulled-goalie and late-lead subsets, the game-clustered bootstrap CI against the old model) are in `tools/models/nhl_prediction/in_game_wp_nhl_holdout.json`; `test_nhl_prediction_backtest.py` gates both. |
 | `player_props_mae_2024.parquet` | `nhl_player_props(2024)` joined back to realized `load_nhl_skater_boxscores` values for the same player-game (Task 4.2) | 2 | `stat, mae, n` -- MAE(proj_mean, realized) per stat family. Season **2024**, not 2023 (see gap #7 below). |
 | `player_props_p_over_calibration_2024.parquet` | Same 2024 backtest, `p_over` bucketed via `calibration_table` against a synthetic fixed line (the stat's own realized median + 0.5) | 19 | `stat, bin_mid, mean_pred, mean_actual, n`. |
 | `settled_totals_2024_2026.parquet` | `tools/models/nhl_prediction/fit_pregame.py` (written by each run): every 2023-24 .. 2025-26 regular-season game with pbp, settled score from `load_nhl_pbp_full` GOAL events beside `load_nhl_schedules`' `home_score`/`away_score` (real from 2023-24 on) | 3936 | `game_id: Int64`, `season` (end year), `home_goals`, `away_goals`, `home_score`, `away_score`. The two scores agree in every row. Its per-season mean totals (6.226 / 6.081 / 6.254) average to the `avg_total_goals` seed, which `test_nhl_settled_totals.py` pins. |
@@ -45,9 +44,9 @@ to stay comparable with MoneyPuck's `regular` folder.
 - **`pbp_2023.parquet` (full season, ~1.1M rows / 93 cols)** -- re-downloaded
   on demand from the `nhl_pbp_full` sportsdataverse-data release (no gate
   required, not an API call) rather than committed, to keep the repo lean.
-  `tools/models/nhl_prediction/build_team_xg_fixture.py` and
-  `build_in_game_wp_calibration_fixture.py` both re-download it to produce
-  the small, committed aggregated fixtures above.
+  `tools/models/nhl_prediction/build_team_xg_fixture.py` re-downloads it to
+  produce the small, committed aggregated fixture above;
+  `train_in_game_wp.py` reads every season from a local `--pbp-dir`.
 
 ## Known gaps / adaptations (binding: gates set from what's actually observable)
 
@@ -89,22 +88,19 @@ to stay comparable with MoneyPuck's `regular` folder.
    are populated. `espn_odds_sample.parquet` uses those flat fields; there is
    no verified-"closing" total for NHL (only a "current" value at capture
    time), documented as a limitation on the MAE-vs-total gate.
-6. **In-game WP: xgboost escalation tried and rejected.** The plain logistic
-   failed the Task 3.4 held-out (2023) calibration gate on 2 of 10
-   predicted-decile buckets (worst deviation ~0.069, at bucket 0.55,
-   n=43101 -- not sampling noise). A shallow xgboost (max_depth=3, 150
-   trees) on the same 6 features roughly halved the worst-bucket deviation
-   (~0.036) but, at that depth, could not separate a clean pulled-goalie
-   test scenario (home leads 4-3, 60s left, away pulls its goalie) from the
-   even-strength baseline -- both collapsed to the identical predicted
-   probability, losing a qualitatively important, correctly-signed behavior
-   the plain logistic captures (`tests/nhl/test_nhl_in_game_wp.py`). That
-   trade was judged not worth it since the calibration gain didn't clear
-   the plan's own illustrative 0.03 target either. The plain logistic
-   ships; the overall-bucket calibration floor is set from the OBSERVED
-   0.0688 max deviation (binding gate rule), while the pulled-goalie
-   subset (n=10086, observed deviation 0.0256) clears the tighter 0.03
-   bar and keeps it.
+6. **In-game WP: score x time logistic (2026-12-11 refit).** The 2026-11-13
+   model (6 features, a constant score-diff effect, fit on 2022) missed its
+   2023 calibration by up to 0.069 per decile because a one-goal lead was
+   worth the same with 50 minutes or 50 seconds left. The refit divides the
+   score difference by the square root of the regulation time left (plus a
+   120 s floor), lets the pregame prior fade with the clock, gives overtime
+   its own prior term, and trains on 2011-2024 (season-grouped forward folds
+   2022-2024 picked the form; 2025-2026 held out until it was frozen).
+   Holdout worst decile 0.0315 (constant prior) / 0.0301 (as-of prior);
+   pulled-goalie deviation 0.0148 / 0.0152. A shallow xgboost was rejected
+   for the first model because it could not separate a pulled-goalie
+   scenario from even strength; the refit stays a logistic for the same
+   reason and so the R port can score it exactly.
 7. **Player props use season 2024, not 2023.** `load_nhl_skater_boxscores`
    only publishes seasons >= 2024 (season 2024 == the 2023-24 season, per
    sdv-py's convention -- confirmed the source `season` column reports

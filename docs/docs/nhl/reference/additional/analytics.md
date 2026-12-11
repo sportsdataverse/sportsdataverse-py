@@ -40,12 +40,17 @@ expected_goals(2.8, 2.2, 2.5, 2.4, False)
 
 Per-play in-game win-probability features from game state.
 
-Reads the `load_nhl_pbp_full` schema (`home_score`/`away_score`,
+Reads the `load_nhl_pbp_full` schema (`period`, `home_score`/`away_score`,
 `game_seconds_remaining`, `home_skaters`/`away_skaters`,
 `home_goalie_in`/`away_goalie_in`). A live feed can populate the same
-five features via a documented column map from
+features via a documented column map from
 `sportsdataverse.nhl.nhl_api_web_parsers.parse_nhl_web_pbp`
-(`homeScore`/`awayScore`/`timeRemaining`/`situationCode`).
+(`periodDescriptor`/`homeScore`/`awayScore`/`timeRemaining`/`situationCode`).
+
+The pbp's `game_seconds_remaining` restarts with each overtime period, so the
+regulation clock (`reg_sec_remaining`) is 0 from period 4 on: an overtime goal
+ends the game, and a tied overtime is decided by the overtime and the shootout,
+not by a regulation clock.
 
 **Parameters**
 
@@ -56,7 +61,7 @@ five features via a documented column map from
 
 **Returns**
 
-A polars DataFrame, one row per play. |col_name |type | |:-------------------|:------| |score_diff |Int32 | |sec_remaining |Float64| |sqrt_sec_remaining |Float64| |strength_diff |Int32 | |home_goalie_pulled |Int8 | |away_goalie_pulled |Int8 | |pregame_logit |Float64|
+A polars DataFrame, one row per play. |col_name |type | |:-------------------|:------| |score_diff |Int32 | |sec_remaining |Float64| |sqrt_sec_remaining |Float64| |strength_diff |Int32 | |home_goalie_pulled |Int8 | |away_goalie_pulled |Int8 | |pregame_logit |Float64| |reg_sec_remaining |Float64| |is_overtime |Int8 |
 
 | col_name | type | description |
 |---|---|---|
@@ -67,6 +72,12 @@ A polars DataFrame, one row per play. |col_name |type | |:-------------------|:-
 | `home_goalie_pulled` | Int64 |  |
 | `away_goalie_pulled` | Int64 |  |
 | `pregame_logit` | Float64 |  |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | `pbp` has rows but no `period` column. |
 
 **Example**
 
@@ -391,13 +402,18 @@ Builds `in_game_features` from `pbp`, scores them with the
 committed logistic (`sportsdataverse/nhl/models/<league>_in_game_wp.json`
 -- no first-use download; the coefficients are trained offline by
 `tools/models/nhl_prediction/train_in_game_wp.py` and committed), and returns
-`sigmoid(coef . features + intercept)`.
+`sigmoid(coef . design + intercept)`. The design interacts the score with
+the regulation time left (a one-goal lead weighs more as the clock runs
+down) and fades the pregame anchor with it; from overtime on the regulation
+clock is 0. A play with no regulation clock left and a side ahead (an
+overtime goal, or the end of a decided regulation) scores 1 or 0: the
+game is over.
 
 **Parameters**
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `pbp` | `DataFrame` |  | a play-by-play frame shaped like `load_nhl_pbp_full`. |
+| `pbp` | `DataFrame` |  | a play-by-play frame shaped like `load_nhl_pbp_full` (it needs `period`; see `in_game_features`). |
 | `pregame_home_prob` | `float` |  | the model (2) pregame home win probability anchor. |
 | `league` | `str` | `'nhl'` | resolves the bundled artifact filename via `get_constants`. |
 | `return_as_pandas` | `bool` | `False` | return a pandas DataFrame instead of polars. |

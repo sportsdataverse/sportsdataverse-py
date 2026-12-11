@@ -1,16 +1,32 @@
-"""Tests for :func:`nhl_in_game_win_prob` (Task 3.3 -- artifact loader + scorer)."""
+"""Tests for :func:`nhl_in_game_win_prob` (artifact loader + scorer)."""
 
 from __future__ import annotations
 
+import math
+
+import numpy as np
 import pandas as pd
 import polars as pl
+import pytest
 
-from sportsdataverse.nhl.nhl_market import nhl_in_game_win_prob
+from sportsdataverse.nhl.nhl_market import _wp_design, in_game_features, nhl_in_game_win_prob
 
 
-def _play(home_score, away_score, sec_remaining, home_skaters=5, away_skaters=5, home_goalie_in=1, away_goalie_in=1):
+def _play(
+    home_score,
+    away_score,
+    sec_remaining,
+    home_skaters=5,
+    away_skaters=5,
+    home_goalie_in=1,
+    away_goalie_in=1,
+    period=None,
+):
+    if period is None:
+        period = 1 if sec_remaining > 2400 else 2 if sec_remaining > 1200 else 3
     return {
         "game_id": 1,
+        "period": period,
         "home_score": home_score,
         "away_score": away_score,
         "game_seconds_remaining": sec_remaining,
@@ -21,50 +37,70 @@ def _play(home_score, away_score, sec_remaining, home_skaters=5, away_skaters=5,
     }
 
 
+def _wp(*plays, pregame=0.5):
+    return nhl_in_game_win_prob(pl.DataFrame(list(plays)), pregame_home_prob=pregame)["home_win_prob"].to_list()
+
+
 def test_large_late_home_lead_near_one():
-    pbp = pl.DataFrame([_play(5, 0, 30)])
-    out = nhl_in_game_win_prob(pbp, pregame_home_prob=0.5)
-    assert out["home_win_prob"][0] > 0.95
+    assert _wp(_play(5, 0, 30))[0] > 0.99
 
 
 def test_opening_faceoff_near_pregame_prob():
-    pbp = pl.DataFrame([_play(0, 0, 3600)])
     pregame_p = 0.62
-    out = nhl_in_game_win_prob(pbp, pregame_home_prob=pregame_p)
-    assert abs(out["home_win_prob"][0] - pregame_p) < 0.05
+    assert abs(_wp(_play(0, 0, 3600), pregame=pregame_p)[0] - pregame_p) < 0.05
 
 
-def test_away_pulled_goalie_raises_home_win_prob():
-    # The AWAY team pulling its own goalie while trailing is the clean,
-    # non-confounded direction of the pulled-goalie lever: home is already
-    # leading, and away's decision to go 6v5 is evaluated from the OTHER
-    # side's win prob. (The mirror scenario -- HOME pulling its own goalie
-    # -- was found at model-authoring time to invert in the raw historical
-    # fit: teams that pull their own goalie are, on average, in more dire
-    # circumstances than the score/time state alone captures -- a known
-    # selection-effect confound in historical win-prob training data,
-    # confirmed to persist even with a shallow xgboost escalation, so it is
-    # a genuine data property, not a model bug. Task 3.4's calibration gate
-    # -- not a synthetic sign check -- is the correct test of pulled-goalie
-    # quality for that harder direction.)
-    even = pl.DataFrame([_play(4, 3, 60, home_skaters=5, away_skaters=5, away_goalie_in=1)])
-    away_pulled = pl.DataFrame([_play(4, 3, 60, home_skaters=5, away_skaters=6, away_goalie_in=0)])
-    p_even = nhl_in_game_win_prob(even, pregame_home_prob=0.5)["home_win_prob"][0]
-    p_away_pulled = nhl_in_game_win_prob(away_pulled, pregame_home_prob=0.5)["home_win_prob"][0]
-    assert p_away_pulled > p_even
+def test_a_one_goal_lead_is_worth_more_as_the_clock_runs_down():
+    # the 2026-11-13 model had no score x time term: a lead counted the same at any time
+    early, mid, late, last = _wp(_play(1, 0, 3500), _play(1, 0, 1800), _play(1, 0, 600), _play(1, 0, 30))
+    assert 0.5 < early < mid < late < last
+    assert last > 0.9
+
+
+def test_a_trailing_away_team_pulling_its_goalie_lowers_home_win_prob():
+    # Pulling the goalie helps the team that pulls. In 2022-2026 with the home team up one and 60-90 s
+    # left, home won 0.935 of plays with the away goalie pulled and 0.944 with it in (2,172 / 392 plays),
+    # and the same gap holds in every 30 s bucket of the last two minutes. (The 2026-11-13 model, with no
+    # score x time term, had this the other way round.) The home-pull direction is left untested: its
+    # coefficient nets out near zero against the extra skater.
+    p_even, p_away_pulled = _wp(
+        _play(4, 3, 60, home_skaters=5, away_skaters=5, away_goalie_in=1),
+        _play(4, 3, 60, home_skaters=5, away_skaters=6, away_goalie_in=0),
+    )
+    assert p_away_pulled < p_even
+    assert p_away_pulled > 0.9
 
 
 def test_monotonic_in_score_diff():
-    rows = [_play(sd, 0, 600) for sd in range(0, 4)]
-    pbp = pl.DataFrame(rows)
-    out = nhl_in_game_win_prob(pbp, pregame_home_prob=0.5)
-    probs = out["home_win_prob"].to_list()
+    probs = _wp(*[_play(sd, 0, 600) for sd in range(0, 4)])
     assert probs == sorted(probs)
 
 
+def test_an_overtime_goal_settles_the_game():
+    # the OT clock restarts (here 1021 s left in a playoff OT): a goal still ends it
+    home_scores, away_scores = _wp(_play(3, 2, 1021, period=4), _play(2, 3, 120, period=4))
+    assert home_scores > 0.99
+    assert away_scores < 0.01
+
+
+def test_tied_overtime_and_shootout_stay_near_a_coin_flip():
+    for p in _wp(_play(2, 2, 300, period=4, home_skaters=3, away_skaters=3), _play(2, 2, 0, period=5)):
+        assert 0.4 < p < 0.65
+
+
+def test_tied_end_of_regulation_matches_tied_overtime():
+    end_reg, ot_start = _wp(_play(1, 1, 0, period=3), _play(1, 1, 300, period=4, home_skaters=3, away_skaters=3))
+    assert abs(end_reg - ot_start) < 0.02
+
+
+def test_null_state_scores_nan():
+    out = _wp(_play(1, 0, 600), {**_play(1, 0, 600), "period": None})
+    assert not math.isnan(out[0])
+    assert math.isnan(out[1])
+
+
 def test_return_as_pandas():
-    pbp = pl.DataFrame([_play(1, 0, 1000)])
-    out = nhl_in_game_win_prob(pbp, pregame_home_prob=0.5, return_as_pandas=True)
+    out = nhl_in_game_win_prob(pl.DataFrame([_play(1, 0, 1000)]), pregame_home_prob=0.5, return_as_pandas=True)
     assert isinstance(out, pd.DataFrame)
 
 
@@ -72,6 +108,7 @@ def test_empty_input_returns_documented_schema():
     empty = pl.DataFrame(
         schema={
             "game_id": pl.Int64,
+            "period": pl.Int64,
             "home_score": pl.Int64,
             "away_score": pl.Int64,
             "game_seconds_remaining": pl.Int64,
@@ -84,3 +121,37 @@ def test_empty_input_returns_documented_schema():
     out = nhl_in_game_win_prob(empty, pregame_home_prob=0.5)
     assert out.height == 0
     assert out.columns == ["home_win_prob"]
+
+
+def test_a_previous_form_model_file_still_scores():
+    # the 2026-11-13 model (no time floor, raw-clock features) scores through the same design builder
+    old = {
+        "features": [
+            "score_diff",
+            "sqrt_sec_remaining",
+            "strength_diff",
+            "home_goalie_pulled",
+            "away_goalie_pulled",
+            "pregame_logit",
+        ],
+        "coef": [
+            1.041939542832536,
+            0.0014537238871545613,
+            0.06495113818996276,
+            -0.9015294614080716,
+            0.888518488716318,
+            0.8997459886687961,
+        ],  # fmt: skip
+        "intercept": 0.012366167060471061,
+    }
+    feats = in_game_features(pl.DataFrame([_play(1, 0, 600, home_skaters=5, away_skaters=4, away_goalie_in=0)]), 0.6)
+    z = _wp_design(feats, old) @ np.asarray(old["coef"]) + old["intercept"]
+    expected = 1.041939542832536 + 0.0014537238871545613 * math.sqrt(600) + 0.06495113818996276
+    expected += 0.888518488716318 + 0.8997459886687961 * math.log(0.6 / 0.4) + 0.012366167060471061
+    assert z[0] == pytest.approx(expected, abs=1e-12)
+
+
+def test_a_model_file_with_an_unknown_feature_raises():
+    feats = in_game_features(pl.DataFrame([_play(1, 0, 600)]), 0.5)
+    with pytest.raises(ValueError, match="cannot build"):
+        _wp_design(feats, {"features": ["score_diff", "rink_size"], "time_floor_sec": 120.0})
