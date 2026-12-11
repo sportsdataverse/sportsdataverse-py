@@ -130,7 +130,7 @@ _CFB_NOT_A_SNAP_TEXT = (
 _CFB_NO_PASSER_TEXT = (
     _c("text")
     .str.contains(
-        r"(?i)^\s*(?:\(\d{1,2}:\d{2}\)\s*)?(?:.*(?:huddle|shotgun)[\s,\]-]*)?(?:(?:N/A|#\d+\w*|null|-+\s*\w*)(?:\s+(?:deep|short|middle|sideline|left|right|screen))?)?\s*(?:pass|sacked)\b"
+        r"(?i)^\s*(?:\(\d{1,2}:\d{2}\)\s*)?(?:.*(?:huddle|shotgun)[\s,\]-]*)?(?:(?:N/A|#\d+\w*|null|-+)(?:\s+(?:deep|short|middle|sideline|left|right|screen))?)?\s*(?:pass|sacked)\b"
     )
     .fill_null(False)
 ) | ~_c("text").str.replace_all(r"\([^)]*\)", "").str.contains(r"(?i)\b(?:pass|sacked)\b").fill_null(False)

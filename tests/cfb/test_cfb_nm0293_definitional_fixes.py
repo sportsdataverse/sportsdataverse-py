@@ -24,6 +24,7 @@ from pathlib import Path
 import polars as pl
 import pytest
 
+import sportsdataverse.cfb.cfb_pbp as cfb_pbp_mod
 from sportsdataverse.cfb.cfb_pbp import _PASSER_PREAMBLE, CFBPlayProcess
 
 pytestmark = pytest.mark.filterwarnings("ignore::sportsdataverse.errors.DefaultOddsWarning")
@@ -73,6 +74,15 @@ def test_a_name_holding_kneel_is_not_a_kneel() -> None:
         ("Timeout OREGON, clock 00:15, Kellen Clemens pass", "Kellen Clemens pass"),
         ("[PUNT], Coons, Travis pass complete to Parker, Sean", "Coons, Travis pass complete to Parker, Sean"),
         ("Fake punt, Alex Wulfeck pass complete to Josh Bush", "Alex Wulfeck pass complete to Josh Bush"),
+        (
+            "End of 1st half, clock 00:00, start of 3rd quarter, clock 15:00, Houst ball on Houst20, Kevin Kolb pass",
+            "Kevin Kolb pass",
+        ),
+        # a timeout after the play is no preamble
+        (
+            "Zach Terrell pass incomplete to Corey Davis Timeout BUFFALO, clock 05:44",
+            "Zach Terrell pass incomplete to Corey Davis Timeout BUFFALO, clock 05:44",
+        ),
         # no preamble: a comma after a yard line or in a "Last, First" name stays
         (
             "Coons, Travis pass complete to Parker, Sean for 16 yards",
@@ -125,7 +135,7 @@ def test_a_negative_distance_on_a_real_down_is_repaired() -> None:
         (252440248, "Kellen Clemens", "OREGON drive start at 11:41 (1st), Kellen Clemens pass"),
         (252440248, "Kevin Kolb", "HOUSTON drive start at 13:22 (1st), Kevin Kolb pass"),
         (252440248, "Kellen Clemens", "1st and 10, Kellen Clemens pass"),
-        (401281949, None, "pass incomplete pass"),  # 2021 doubled text: any passer name it carries
+        (401281949, "Will Rogers", "pass incomplete pass"),  # 2021 doubled text
     ],
 )
 def test_the_passer_survives_a_preamble_or_a_doubled_text(game_id: int, passer: str | None, text: str) -> None:
@@ -141,3 +151,108 @@ def test_the_passer_survives_a_preamble_or_a_doubled_text(game_id: int, passer: 
 def test_a_jersey_only_passer_stays_null() -> None:
     rows = _plays(252460025).filter(pl.col("text").str.starts_with("#7 pass"))  # 2005: no name in the text
     assert rows.height >= 1 and rows["passer_player_name"].null_count() == rows.height
+
+
+# Ported from the parallel NM-0293 branch (fix/nm0293-cfb-pbp-producer): row-level pins on the same bugs, plus the
+# down-0 / spot-0-or-100 overtime rows, a retyped Passing Touchdown and period-0 plays that carry text.
+
+
+def _play(game_id: int, play_id: int) -> dict:
+    row = _plays(game_id).filter(pl.col("id").cast(pl.Int64) == play_id)
+    assert row.height == 1, f"play {play_id} not found exactly once"
+    return row.row(0, named=True)
+
+
+def test_the_run_named_with_a_pass_carries_no_pass_columns() -> None:
+    row = _play(401856787, 401856787121)  # "C.Johnson rush right ... (Original Play: ... pass incomplete"
+    assert (row["rush"], row["pass"], row["completion"], row["pass_attempt"]) == (True, False, False, False)
+    assert row["passer_player_name"] is None
+
+
+def test_the_penalty_typed_completion_names_its_passer() -> None:
+    row = _play(401861968, 401861968688)
+    assert row["type.text"] == "Penalty"
+    assert (row["pass"], row["completion"], row["pass_attempt"]) == (True, True, True)
+    assert row["passer_player_name"] == "J.Potter"
+
+
+def test_a_retyped_passing_touchdown_is_a_pass() -> None:
+    plays = _plays(282990235)  # 2008
+    assert _play(282990235, 282990235199)["type.text"] == "Passing Touchdown"
+    assert _play(282990235, 282990235199)["pass"] is True
+    assert plays.filter((pl.col("completion") == True) & (pl.col("pass") != True)).height == 0  # noqa: E712
+
+
+def test_no_blank_row_survives_period_zero() -> None:
+    plays = _plays(292830166)
+    assert plays["period.number"].min() >= 1
+    assert plays.filter(pl.col("id").cast(pl.Int64) == 292830166111).height == 0
+    assert plays.filter(pl.col("text").fill_null("").str.strip_chars() == "").height == 0
+
+
+def test_a_period_zero_row_with_text_takes_its_neighbors_period() -> None:
+    plays = pl.DataFrame(
+        {
+            "id": ["1", "2", "3", "4", "5"],
+            "period.number": [1, 0, 0, 0, 2],
+            "text": ["kickoff", "J.Doe run for 3 yds", "", "0", "punt"],
+        }
+    )
+    out = cfb_pbp_mod._repair_period_zero(plays)
+    assert out["id"].to_list() == ["1", "2", "5"]
+    assert out["period.number"].to_list() == [1, 1, 2]
+    assert out["period.number"].dtype == plays["period.number"].dtype
+    opening = cfb_pbp_mod._repair_period_zero(pl.DataFrame({"period.number": [0, 1], "text": ["a run", "b"]}))
+    assert opening["period.number"].to_list() == [1, 1]  # a game's first play takes the next one's
+
+
+def test_the_opening_sentinel_snap_reads_first_and_ten() -> None:
+    row = _play(302542097, 302542097001)
+    assert (row["start.down"], row["start.distance"], row["start.yardsToEndzone"]) == (1, 10, 70)
+    assert row["down_1"] is True
+
+
+# ESPN files 401761632's overtime scoring-summary rows out of order; the warning is the point of
+# test_cfb_whole_game_oracle.py::test_period_monotonic_or_the_step_back_warns, not of this test.
+@pytest.mark.filterwarnings(r"ignore:CFB game 401761632. the period steps back:sportsdataverse.errors.PlayOrderWarning")
+def test_a_snap_with_no_down_or_spot_has_none() -> None:
+    plays = _plays(401761632)  # 2025 overtime: two scoring-summary rows at down 0, spot 0 / 100
+    snaps = plays.filter(SCRIMMAGE)
+    assert snaps.filter(~pl.col("start.down").is_between(1, 4)).height == 0
+    assert snaps.filter(~pl.col("start.yardsToEndzone").is_between(1, 99)).height == 0
+    for play_id in (401761632105000002, 401761632105000004):
+        row = _play(401761632, play_id)
+        assert (row["start.down"], row["start.distance"], row["start.yardsToEndzone"]) == (None, None, None)
+        assert not any(row[f"down_{d}"] for d in (1, 2, 3, 4))
+
+
+def test_the_2010_negative_distances_are_gone() -> None:
+    snaps = _plays(303030030).filter(SCRIMMAGE)  # 2010: -8, -47, -11, ...
+    assert snaps.height > 100
+    assert snaps.filter(pl.col("start.distance") < 0).height == 0
+    assert snaps.filter(pl.col("start.distance") > pl.col("start.yardsToEndzone")).height == 0
+
+
+def test_a_32_00_period_clock_reads_15_00() -> None:
+    plays = _plays(303312390)  # 2010: 32:00 on the first four plays
+    assert plays["start.TimeSecsRem"].max() <= 1800
+    assert _play(303312390, 303312390002)["start.TimeSecsRem"] == 1800
+
+
+@pytest.mark.parametrize(
+    ("game_id", "play_id", "passer"),
+    [
+        (252440248, 252440248006, "Kevin Kolb"),  # "HOUSTON drive start at 13:22 (1st), Kevin Kolb pass"
+        (252440248, 252440248010, "Kellen Clemens"),  # "OREGON drive start at 11:41 (1st), ..."
+        (252440248, 252440248040, "Kellen Clemens"),  # "1st and 10, Kellen Clemens pass complete"
+        (401282230, 401282230103849916, "Austin Kendall"),  # "... pass incomplete pass complete to"
+    ],
+)
+def test_the_passer_by_play(game_id: int, play_id: int, passer: str) -> None:
+    assert _play(game_id, play_id)["passer_player_name"] == passer
+
+
+def test_every_2005_pass_names_its_passer() -> None:
+    passes = _plays(252440248).filter(pl.col("pass") == True)  # noqa: E712
+    assert passes.height > 80
+    assert passes["passer_player_name"].null_count() == 0
