@@ -100,6 +100,7 @@ def test_an_all_null_drive_result_and_score_diff_read_as_typed_nulls():
     out = add_possession_flags(frame, league="nfl")
     assert out.height == frame.height
     assert out["garbage_time"].to_list() == [0, 0]  # no margin: never garbage time
+    assert out.schema["pos_score_diff_start"] == pl.Int64  # the producers' dtype: a season still concats
 
 
 def test_after_timeout_marks_the_first_snap_after_a_team_timeout():

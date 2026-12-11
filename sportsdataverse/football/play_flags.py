@@ -35,7 +35,7 @@ _OUTPUTS = ("success_yards", "explosive_yards", "fake_punt", "fake_fg")
 def _typed(df: pl.DataFrame, name: str, dtype: type[pl.DataType]) -> pl.Expr:
     """``name``, cast to ``dtype`` when it is all-null: polars 2 types that ``pl.Null``, which ``.str`` and
     ``replace_strict`` reject."""
-    return pl.col(name).cast(dtype) if df.schema[name] == pl.Null else pl.col(name)
+    return pl.col(name).cast(dtype) if df.schema.get(name) == pl.Null else pl.col(name)
 
 
 def _col(df: pl.DataFrame, name: str, dtype: type[pl.DataType]) -> pl.Expr:

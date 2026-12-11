@@ -103,7 +103,7 @@ _ROW = "__possession_row"
 _DRIVE_COLS = ("drive_start_transition", "short_field", "two_minute_drill", "hurry_up")
 _OUTPUTS = (*_DRIVE_COLS, "after_timeout", "secs_since_prev_snap", "garbage_time")
 #: Inputs read with a dtype-only op (``.str``, ``.abs``): an all-null one (polars 2's ``pl.Null``) is typed first.
-_NULL_TYPED: dict[str, type[pl.DataType]] = {"drive.result": pl.String, "pos_score_diff_start": pl.Float64}
+_NULL_TYPED: dict[str, type[pl.DataType]] = {"drive.result": pl.String, "pos_score_diff_start": pl.Int64}
 #: Inputs an older feed may lack (NFL and CFB before 2014 have no wallclock): a missing one reads as null.
 _OPTIONAL: dict[str, type[pl.DataType]] = {
     "wallclock": pl.String,
