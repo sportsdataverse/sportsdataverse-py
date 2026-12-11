@@ -24,6 +24,8 @@ def _raw(**kw):
         (_raw(season_types={"post-season": "t/x_p_{season}.parquet"}), "not an identifier"),
         (_raw(season_types={"postseason": "t/x_p.parquet"}), "same season token"),
         (_raw(season_types={"postseason": "t/x_p_{season + 1}.parquet"}), "same season token"),
+        (_raw(deprecated_for="load_y", season_types={"postseason": "t/x_p_{season}.parquet"}), "deprecated or stub"),
+        (_raw(stub=True, season_types={"postseason": "t/x_p_{season}.parquet"}), "deprecated or stub"),
     ],
 )
 def test_invalid_season_types_rejected(raw, match):

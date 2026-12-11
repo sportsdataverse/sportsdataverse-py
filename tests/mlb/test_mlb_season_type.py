@@ -151,17 +151,38 @@ def test_expected_home_runs_count_only_the_season_type(pitches: pl.DataFrame) ->
         assert set(out["batter"]) <= set(_of(pitches, codes)["batter"])
 
 
+def test_expected_home_runs_postseason_scores_against_the_regular_season_grid(pitches: pl.DataFrame) -> None:
+    """The xHR grid is fit on R rows: dropping S/E/A leaves the postseason table
+    unchanged, dropping the regular season changes it and warns."""
+
+    def xhr(frame):
+        return mlb_expected_home_runs(
+            "2025-01-01", "2025-12-01", puller=_puller(frame), park_factors=FLAT_PARKS, season_type="postseason"
+        ).sort("batter")
+
+    full = xhr(pitches)
+    assert full.equals(xhr(pitches.filter(~pl.col("game_type").is_in(NEITHER))))
+    with pytest.warns(UserWarning, match="no regular-season"):
+        own = xhr(_of(pitches, POSTSEASON))
+    assert own["hr"].sum() == full["hr"].sum()
+    assert not own.equals(full)
+
+
 def test_stuff_and_command_plus_score_only_the_season_type(pitches: pl.DataFrame) -> None:
     feats = pitch_features(pitches)
     for season_type, codes in (("regular", ["R"]), ("postseason", POSTSEASON)):
         scoreable = _of(feats, codes).filter(pl.all_horizontal([pl.col(c).is_not_null() for c in STUFF_FEATURES]))
         stuff = mlb_stuff_plus(feats, season_type=season_type)
         assert stuff.height == scoreable.height
-        command = mlb_command_plus(feats, level="pitcher", season_type=season_type)
-        assert set(command["pitcher"]) <= set(_of(pitches, codes)["pitcher"])
-        assert set(mlb_stuff_plus(feats, level="arsenal", season_type=season_type)["pitcher"]) <= set(
-            _of(pitches, codes)["pitcher"]
-        )
+        # scoring the whole frame equals scoring the season type's rows alone, so
+        # no other game type's pitcher or pitch reaches the table
+        only = _of(feats, codes)
+        for level, fn in (("pitcher", mlb_command_plus), ("arsenal", mlb_stuff_plus)):
+            whole = fn(feats, level=level, season_type=season_type)
+            alone = fn(only, level=level, season_type=season_type)
+            assert set(whole["pitcher"]) == set(alone["pitcher"]), (level, season_type)
+            assert whole.height == alone.height, (level, season_type)
+        assert set(_of(feats, NEITHER)["pitcher"]) - set(only["pitcher"]), "fixture needs a pitcher outside the type"
 
 
 def test_pitch_features_regular_baseline_ignores_spring_training(pitches: pl.DataFrame) -> None:

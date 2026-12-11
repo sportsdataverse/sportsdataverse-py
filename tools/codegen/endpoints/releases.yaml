@@ -774,7 +774,7 @@ loaders:
   season_types:
     postseason: mlb_fielding_models/mlb_oaa_direction_postseason_{season}.parquet
   example_args:
-    seasons: 2024
+    seasons: 2026
 - fn: load_mlb_catcher_framing
   league: mlb
   base: sdv_releases

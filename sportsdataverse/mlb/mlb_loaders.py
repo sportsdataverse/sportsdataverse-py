@@ -722,6 +722,8 @@ def load_mlb_expected_stats(seasons, return_as_pandas: bool = False, *, season_t
             (default) reads ``mlb_expected_stats_{season}.parquet``; each other season type reads
             its own asset:
             ``'postseason'`` -> ``mlb_expected_stats_postseason_{season}.parquet``.
+            A season whose asset for that type is not published yet is skipped
+            with a warning, like any other missing season.
 
     Returns:
         A polars (or pandas) DataFrame; seasons with no published asset are
@@ -751,6 +753,10 @@ def load_mlb_expected_stats(seasons, return_as_pandas: bool = False, *, season_t
     if season_type not in ("regular", "postseason"):
         raise ValueError(
             f"load_mlb_expected_stats: unknown season_type {season_type!r}; expected one of ('regular', 'postseason')"
+        )
+    if not isinstance(return_as_pandas, bool):
+        raise TypeError(
+            f"load_mlb_expected_stats: return_as_pandas must be a bool, got {return_as_pandas!r}; pass season_type= by keyword"
         )
     frames, missing = [], []
     for season in _as_season_list(seasons):
@@ -797,6 +803,8 @@ def load_mlb_expected_hr(seasons, return_as_pandas: bool = False, *, season_type
             (default) reads ``mlb_expected_hr_{season}.parquet``; each other season type reads
             its own asset:
             ``'postseason'`` -> ``mlb_expected_hr_postseason_{season}.parquet``.
+            A season whose asset for that type is not published yet is skipped
+            with a warning, like any other missing season.
 
     Returns:
         A polars (or pandas) DataFrame; seasons with no published asset are
@@ -823,6 +831,10 @@ def load_mlb_expected_hr(seasons, return_as_pandas: bool = False, *, season_type
     if season_type not in ("regular", "postseason"):
         raise ValueError(
             f"load_mlb_expected_hr: unknown season_type {season_type!r}; expected one of ('regular', 'postseason')"
+        )
+    if not isinstance(return_as_pandas, bool):
+        raise TypeError(
+            f"load_mlb_expected_hr: return_as_pandas must be a bool, got {return_as_pandas!r}; pass season_type= by keyword"
         )
     frames, missing = [], []
     for season in _as_season_list(seasons):
@@ -921,6 +933,8 @@ def load_mlb_oaa(seasons, return_as_pandas: bool = False, *, season_type: str = 
             (default) reads ``mlb_oaa_{season}.parquet``; each other season type reads
             its own asset:
             ``'postseason'`` -> ``mlb_oaa_postseason_{season}.parquet``.
+            A season whose asset for that type is not published yet is skipped
+            with a warning, like any other missing season.
 
     Returns:
         A polars (or pandas) DataFrame; seasons with no published asset are
@@ -946,6 +960,10 @@ def load_mlb_oaa(seasons, return_as_pandas: bool = False, *, season_type: str = 
     if season_type not in ("regular", "postseason"):
         raise ValueError(
             f"load_mlb_oaa: unknown season_type {season_type!r}; expected one of ('regular', 'postseason')"
+        )
+    if not isinstance(return_as_pandas, bool):
+        raise TypeError(
+            f"load_mlb_oaa: return_as_pandas must be a bool, got {return_as_pandas!r}; pass season_type= by keyword"
         )
     frames, missing = [], []
     for season in _as_season_list(seasons):
@@ -988,6 +1006,8 @@ def load_mlb_oaa_direction(seasons, return_as_pandas: bool = False, *, season_ty
             (default) reads ``mlb_oaa_direction_{season}.parquet``; each other season type reads
             its own asset:
             ``'postseason'`` -> ``mlb_oaa_direction_postseason_{season}.parquet``.
+            A season whose asset for that type is not published yet is skipped
+            with a warning, like any other missing season.
 
     Returns:
         A polars (or pandas) DataFrame; seasons with no published asset are
@@ -1009,11 +1029,15 @@ def load_mlb_oaa_direction(seasons, return_as_pandas: bool = False, *, season_ty
     Example:
         Quick start::
 
-            load_mlb_oaa_direction(seasons=2024)
+            load_mlb_oaa_direction(seasons=2026)
     """
     if season_type not in ("regular", "postseason"):
         raise ValueError(
             f"load_mlb_oaa_direction: unknown season_type {season_type!r}; expected one of ('regular', 'postseason')"
+        )
+    if not isinstance(return_as_pandas, bool):
+        raise TypeError(
+            f"load_mlb_oaa_direction: return_as_pandas must be a bool, got {return_as_pandas!r}; pass season_type= by keyword"
         )
     frames, missing = [], []
     for season in _as_season_list(seasons):
@@ -1060,6 +1084,8 @@ def load_mlb_catcher_framing(seasons, return_as_pandas: bool = False, *, season_
             (default) reads ``mlb_catcher_framing_{season}.parquet``; each other season type reads
             its own asset:
             ``'postseason'`` -> ``mlb_catcher_framing_postseason_{season}.parquet``.
+            A season whose asset for that type is not published yet is skipped
+            with a warning, like any other missing season.
 
     Returns:
         A polars (or pandas) DataFrame; seasons with no published asset are
@@ -1085,6 +1111,10 @@ def load_mlb_catcher_framing(seasons, return_as_pandas: bool = False, *, season_
     if season_type not in ("regular", "postseason"):
         raise ValueError(
             f"load_mlb_catcher_framing: unknown season_type {season_type!r}; expected one of ('regular', 'postseason')"
+        )
+    if not isinstance(return_as_pandas, bool):
+        raise TypeError(
+            f"load_mlb_catcher_framing: return_as_pandas must be a bool, got {return_as_pandas!r}; pass season_type= by keyword"
         )
     frames, missing = [], []
     for season in _as_season_list(seasons):
@@ -1131,6 +1161,8 @@ def load_mlb_xera(seasons, return_as_pandas: bool = False, *, season_type: str =
             (default) reads ``mlb_xera_{season}.parquet``; each other season type reads
             its own asset:
             ``'postseason'`` -> ``mlb_xera_postseason_{season}.parquet``.
+            A season whose asset for that type is not published yet is skipped
+            with a warning, like any other missing season.
 
     Returns:
         A polars (or pandas) DataFrame; seasons with no published asset are
@@ -1155,6 +1187,10 @@ def load_mlb_xera(seasons, return_as_pandas: bool = False, *, season_type: str =
     if season_type not in ("regular", "postseason"):
         raise ValueError(
             f"load_mlb_xera: unknown season_type {season_type!r}; expected one of ('regular', 'postseason')"
+        )
+    if not isinstance(return_as_pandas, bool):
+        raise TypeError(
+            f"load_mlb_xera: return_as_pandas must be a bool, got {return_as_pandas!r}; pass season_type= by keyword"
         )
     frames, missing = [], []
     for season in _as_season_list(seasons):
@@ -1197,6 +1233,8 @@ def load_mlb_stuff_plus(seasons, return_as_pandas: bool = False, *, season_type:
             (default) reads ``mlb_stuff_plus_{season}.parquet``; each other season type reads
             its own asset:
             ``'postseason'`` -> ``mlb_stuff_plus_postseason_{season}.parquet``.
+            A season whose asset for that type is not published yet is skipped
+            with a warning, like any other missing season.
 
     Returns:
         A polars (or pandas) DataFrame; seasons with no published asset are
@@ -1222,6 +1260,10 @@ def load_mlb_stuff_plus(seasons, return_as_pandas: bool = False, *, season_type:
     if season_type not in ("regular", "postseason"):
         raise ValueError(
             f"load_mlb_stuff_plus: unknown season_type {season_type!r}; expected one of ('regular', 'postseason')"
+        )
+    if not isinstance(return_as_pandas, bool):
+        raise TypeError(
+            f"load_mlb_stuff_plus: return_as_pandas must be a bool, got {return_as_pandas!r}; pass season_type= by keyword"
         )
     frames, missing = [], []
     for season in _as_season_list(seasons):
@@ -1268,6 +1310,8 @@ def load_mlb_command_plus(seasons, return_as_pandas: bool = False, *, season_typ
             (default) reads ``mlb_command_plus_{season}.parquet``; each other season type reads
             its own asset:
             ``'postseason'`` -> ``mlb_command_plus_postseason_{season}.parquet``.
+            A season whose asset for that type is not published yet is skipped
+            with a warning, like any other missing season.
 
     Returns:
         A polars (or pandas) DataFrame; seasons with no published asset are
@@ -1292,6 +1336,10 @@ def load_mlb_command_plus(seasons, return_as_pandas: bool = False, *, season_typ
     if season_type not in ("regular", "postseason"):
         raise ValueError(
             f"load_mlb_command_plus: unknown season_type {season_type!r}; expected one of ('regular', 'postseason')"
+        )
+    if not isinstance(return_as_pandas, bool):
+        raise TypeError(
+            f"load_mlb_command_plus: return_as_pandas must be a bool, got {return_as_pandas!r}; pass season_type= by keyword"
         )
     frames, missing = [], []
     for season in _as_season_list(seasons):

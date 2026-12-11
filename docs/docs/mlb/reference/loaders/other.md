@@ -441,14 +441,14 @@ Release: [mlb_fielding_models](https://github.com/sportsdataverse/sportsdatavers
 | col_name | type | description |
 |---|---|---|
 | `fielder_id` | String | MLBAM identifier of the fielder charged with the ball in play, resolved from whichever fielder_N column matches the responsible position and published as a string rather than an integer. |
-| `position` | Int64 | Responsible fielding position (Savant hit_location, 1 pitcher through 9 right field) the fielder was charged at. |
+| `position` | Int64 | Responsible fielding position (Savant hit_location, 2 catcher through 9 right field) the fielder was charged at; balls the pitcher fields are not scored. |
 | `direction` | String | Where the ball went relative to the position's median landing spot: in (shallower), back (deeper) or lateral (the sideways arc is the larger move). An approximation of Savant's start-position split, which the public feed cannot reproduce. |
 | `opportunities` | UInt32 | Balls in play charged to this fielder at this position in this direction. |
 | `oaa` | Float64 | Outs above average over this direction's balls in play; the in, back and lateral rows of a fielder-position sum to that fielder-position's load_mlb_oaa value. |
 | `season` | Int64 | Season the row describes. |
 
 ```python
-load_mlb_oaa_direction(seasons=2024)
+load_mlb_oaa_direction(seasons=2026)
 ```
 
 ## load_mlb_catcher_framing

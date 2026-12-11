@@ -2427,6 +2427,8 @@ def _build_loader_docstring(ld: spec.Loader) -> str:
         lines.append("        its own asset:")
         for name, url in ld.season_types.items():
             lines.append(f"        ``{name!r}`` -> ``{url.rsplit('/', 1)[-1]}``.")
+        lines.append("        A season whose asset for that type is not published yet is skipped")
+        lines.append("        with a warning, like any other missing season.")
     lines.append("")
     lines.append("Returns:")
     if single:

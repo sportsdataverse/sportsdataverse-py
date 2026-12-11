@@ -70,6 +70,8 @@ def {{ ld.fn }}(seasons, return_as_pandas: bool = False):
 {% if ld.season_types %}
     if season_type not in {{ ld.season_type_choices|py_repr }}:
         raise ValueError(f"{{ ld.fn }}: unknown season_type {season_type!r}; expected one of {{ ld.season_type_choices|py_repr }}")
+    if not isinstance(return_as_pandas, bool):
+        raise TypeError(f"{{ ld.fn }}: return_as_pandas must be a bool, got {return_as_pandas!r}; pass season_type= by keyword")
 {% endif %}
     frames, missing = [], []
     for season in _as_season_list(seasons):

@@ -259,6 +259,10 @@ def season_type_game_types(season_type: str) -> tuple[str, ...]:
 def filter_season_type(pitches: pl.DataFrame, season_type: str = "regular") -> pl.DataFrame:
     """Keep the rows of a Savant pitch frame that belong to one season type.
 
+    The codes are MLB's: a World Baseball Classic or minor-league pull uses
+    ``game_type`` differently (the WBC codes its rounds F/D/L/W), so do not run
+    the MLB builders on one.
+
     Every MLB model builder that reads a Savant pull applies this first, so a
     whole-year pull (see :func:`pull_statcast_season`) never mixes spring
     training, exhibition or All-Star pitches into a regular-season table, or
@@ -292,7 +296,8 @@ def filter_season_type(pitches: pl.DataFrame, season_type: str = "regular") -> p
     if "game_type" not in pitches.columns:
         raise ValueError(
             "filter_season_type needs the Savant 'game_type' column to select the "
-            f"{season_type!r} season type, but the frame has no 'game_type' column"
+            f"{season_type!r} season type, but the frame has no 'game_type' column "
+            "(a Savant pull cached before game_type was kept: delete it and pull again)"
         )
     return pitches.filter(pl.col("game_type").cast(pl.Utf8).is_in(list(codes)))
 
@@ -326,6 +331,9 @@ def season_type_fit_frame(pitches: pl.DataFrame, season_type: str = "regular") -
 
             from sportsdataverse.mlb.mlb_hitting_constants import season_type_fit_frame
 
+            from sportsdataverse.mlb.mlb_hitting_constants import pull_statcast_season
+
+            pitches = pull_statcast_season(2024)
             fit_rows = season_type_fit_frame(pitches, "postseason")
     """
     season_type_game_types(season_type)

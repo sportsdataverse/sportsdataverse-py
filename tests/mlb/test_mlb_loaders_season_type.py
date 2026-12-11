@@ -88,7 +88,7 @@ def test_default_is_regular_and_positional_pandas_still_works(monkeypatch, fn):
 
 
 @pytest.mark.parametrize("fn", sorted(SEASON_TYPED))
-@pytest.mark.parametrize("bad", ["Postseason", "spring", "R", ""])
+@pytest.mark.parametrize("bad", ["Postseason", "spring", "R", "", None, 1, ("regular",)])
 def test_unknown_season_type_raises_before_any_read(monkeypatch, fn, bad):
     calls = _recorder(monkeypatch)
     with pytest.raises(ValueError, match="season_type"):
@@ -99,6 +99,16 @@ def test_unknown_season_type_raises_before_any_read(monkeypatch, fn, bad):
 def test_season_type_is_keyword_only():
     with pytest.raises(TypeError):
         mlb_loaders.load_mlb_expected_stats(2024, False, "postseason")
+
+
+@pytest.mark.parametrize("fn", sorted(SEASON_TYPED))
+def test_positional_season_type_is_refused_not_read_as_pandas(monkeypatch, fn):
+    """``fn(2024, "postseason")`` binds the string to return_as_pandas; it must
+    not quietly read the regular asset (R errors on the same call)."""
+    calls = _recorder(monkeypatch)
+    with pytest.raises(TypeError, match="season_type= by keyword"):
+        getattr(mlb_loaders, fn)(2024, "postseason")
+    assert calls == []
 
 
 def test_batter_projection_has_no_postseason_variant():

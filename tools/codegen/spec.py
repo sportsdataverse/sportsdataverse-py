@@ -715,6 +715,8 @@ def _season_types(ld: dict) -> Dict[str, str]:
     value = dict(ld.get("season_types", {}) or {})
     if not value:
         return value
+    if ld.get("deprecated_for") or ld.get("stub"):
+        raise ValueError(f"{ld['fn']}: season_types cannot be set on a deprecated or stub loader")
     if SEASON_TOKEN.search(ld["url"]) is None:
         raise ValueError(f"{ld['fn']}: season_types needs a per-season url (a {{season}} token)")
     for name, url in value.items():

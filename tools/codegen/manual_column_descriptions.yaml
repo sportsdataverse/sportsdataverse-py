@@ -43107,7 +43107,7 @@ load_mlb_oaa:
 load_mlb_oaa_direction:
   fielder_id: MLBAM identifier of the fielder charged with the ball in play, resolved from whichever fielder_N column matches
     the responsible position and published as a string rather than an integer.
-  position: Responsible fielding position (Savant hit_location, 1 pitcher through 9 right field) the fielder was charged at.
+  position: Responsible fielding position (Savant hit_location, 2 catcher through 9 right field) the fielder was charged at; balls the pitcher fields are not scored.
   direction: 'Where the ball went relative to the position''s median landing spot: in (shallower), back (deeper) or lateral
     (the sideways arc is the larger move). An approximation of Savant''s start-position split, which the public feed cannot
     reproduce.'
