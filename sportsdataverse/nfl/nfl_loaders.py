@@ -201,7 +201,9 @@ def load_nfl_model_pbp(seasons: List[int], return_as_pandas=False) -> pl.DataFra
     Python-built, nflfastR-faithful enriched frame published as
     ``nfl_model_pbp/model_pbp_{season}.parquet`` (28 assets, 1999-2026). The
     2026 asset, rebuilt daily, has 463 columns; 1999-2025 have 433 until they are
-    republished (they lack the 30 newest columns, which the union fills with null).
+    republished. They lack the 30 newest columns: a load that includes 2026 fills them
+    with null in the older seasons, while a load of 1999-2025 seasons only returns the
+    433. The returns table lists the 2026 schema.
     ``series`` and ``series_success`` are Int64 in every season. It carries ep/epa, wp/wpa/vegas_wp,
     cp/cpoe and xyac_*/air_epa, and drops administrative / timeout rows for a
     clean modeling subset -- unlike the nflverse ``load_nfl_pbp`` default, which

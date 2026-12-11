@@ -91,6 +91,7 @@ def test_passing_down_definition_both_directions():
             "passing_down": [False, True],
             "start.down": [2, 1],
             "start.distance": [9, 10],
+            "start.TimeSecsRem": [600, 600],
             "text": ["J.Doe pass incomplete", "J.Roe rush for 3 yards"],
             "type.text": ["Pass Incompletion", "Rush"],
         }
@@ -117,11 +118,17 @@ def test_passing_down_definition_skips_kneels_and_kicks():
             "passing_down": [False] * n,
             "start.down": [3] * n,
             "start.distance": [9] * n,
+            "start.TimeSecsRem": [30] * n,
             "text": texts,
             "type.text": ["Rush"] * (n - 1) + ["Penalty"],
         }
     )
     assert "passing_down_definition" not in _findings_by_rule(definitional.run("cfb_model_pbp", frame, _ctx()))
+    # the anonymized TEAM run is a kneel only in a half's last minute, as in the producer
+    mid_half = frame.slice(1, 1).with_columns(pl.lit(600).alias("start.TimeSecsRem"))
+    assert (
+        _findings_by_rule(definitional.run("cfb_model_pbp", mid_half, _ctx()))["passing_down_definition"].metric == 1.0
+    )
     # a name holding "kneel" or "punt" is still a snap
     named = frame.head(1).with_columns(pl.lit("Ray Mckneely-Harris run for 3 yds").alias("text"))
     assert _findings_by_rule(definitional.run("cfb_model_pbp", named, _ctx()))["passing_down_definition"].metric == 1.0

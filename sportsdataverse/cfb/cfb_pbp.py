@@ -5080,15 +5080,17 @@ class CFBPlayProcess(object):
             )
             .with_columns(
                 # A real down with a negative distance is a 2005-16 feed error (NM-0293: 49 rows, 31 in
-                # 2010, "-5" on 16): the play before it gives the distance when it ended at this spot,
-                # otherwise 10, goal to go inside the 10 -- the sentinel repair's rule above.
+                # 2010, "-5" on 16): the play before it gives the distance when it ended at this spot; a
+                # first down with no such play is 10, goal to go inside the 10 (the sentinel repair's
+                # rule above), and a later down with none stays null rather than an invented 10.
                 pl.when(pl.col("start.down").is_in([1, 2, 3, 4]) & (pl.col("start.distance") < 0))
                 .then(
                     pl.when(_prev_spot_ok & (_prev_play("end.distance") > 0))
                     .then(pl.min_horizontal(_prev_play("end.distance"), pl.col("start.yardsToEndzone")))
                     .when(_prev_spot_ok & (_prev_play("end.distance") == 0))
                     .then(pl.col("start.yardsToEndzone"))
-                    .otherwise(pl.min_horizontal(pl.lit(10), pl.col("start.yardsToEndzone")))
+                    .when(pl.col("start.down") == 1)
+                    .then(pl.min_horizontal(pl.lit(10), pl.col("start.yardsToEndzone")))
                 )
                 .otherwise(pl.col("start.distance"))
                 .alias("start.distance"),

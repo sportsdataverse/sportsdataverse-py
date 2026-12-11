@@ -120,10 +120,14 @@ _CFB_SCRIMMAGE = (_c("pass") == True) | (_c("rush") == True)  # noqa: E712
 # stood is rush/pass but not a scrimmage_play either.
 _CFB_NOT_A_SNAP_TEXT = (
     _c("text")
-    .str.contains(
-        r"(?i)\bkneel(?:s|ed|ing|downs?)?\b|takes a knee|^\s*(?:\(\d{1,2}:\d{2}\)\s*)?team run for a loss of (?:1 yard|2 yards)|field goal|\bpunt(?:s|ed)?\b"
-    )
+    .str.contains(r"(?i)\bkneel(?:s|ed|ing|downs?)?\b|takes a knee|field goal|\bpunt(?:s|ed)?\b")
     .fill_null(False)
+    | (
+        # the producer reads it as a kneel only in the last minute of a half (start.adj_TimeSecsRem 1800-1860
+        # or 0-60, which is start.TimeSecsRem 0-60)
+        _c("text").str.contains(r"(?i)^\s*(?:\(\d{1,2}:\d{2}\)\s*)?team run for a loss of (?:1 yard|2 yards)")
+        & _c("start.TimeSecsRem").is_between(0, 60)
+    ).fill_null(False)
 ) | (_c("type.text") == "Penalty").fill_null(False)
 # A pass whose text names no passer: ESPN's "N/A" ("N/A sideline pass") and jersey-only ("#7 pass") placeholders, an
 # empty slot ("(10:55) No Huddle-Shotgun  pass", "pass incomplete pass complete"), and a text with no pass or
@@ -263,7 +267,7 @@ _CFB_RULES: tuple[Rule, ...] = (
     ),
     Rule(
         "passing_down_definition",
-        ("rush", "pass", "passing_down", "start.down", "start.distance", "text", "type.text"),
+        ("rush", "pass", "passing_down", "start.down", "start.distance", "start.TimeSecsRem", "text", "type.text"),
         _CFB_SCRIMMAGE
         & ~_CFB_NOT_A_SNAP_TEXT
         & (

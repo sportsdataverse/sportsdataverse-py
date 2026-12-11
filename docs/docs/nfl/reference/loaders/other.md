@@ -317,7 +317,7 @@ Release: [nfl_model_pbp](https://github.com/sportsdataverse/sportsdataverse-data
 | `series_success` | Int64 | 1: scored touchdown, gained enough yards for first down. |
 | `short_field` | Int8 | Binary indicator (1/0) that the drive began in the opponent's territory after a turnover (nflverse's drive_start_transition an interception, fumble, downs, blocked kick or muffed punt; the drive's first snap inside the 50). SDV extension. |
 | `after_timeout` | Int8 | Binary indicator (1/0) that the snap is the first after a team timeout (a Timeout row with a timeout_team; an official or TV timeout is not one), with no down or kick between. SDV extension (football.possession_flags). |
-| `secs_since_prev_snap` | Float64 | Wall-clock seconds since the drive's previous snap, from time_of_day; null on its first snap and where the gap is 0, negative or over 15 minutes. SDV extension (football.possession_flags). |
+| `secs_since_prev_snap` | Float64 | Wall-clock seconds since the drive's previous snap, from time_of_day; null on its first snap, where the gap is 0, negative or over 15 minutes, right after a 0-second gap, and in a game whose clock is mostly frozen. SDV extension (football.possession_flags). |
 | `two_minute_drill` | Int8 | Binary indicator (1/0) that the drive began with 2:00 or less left in the 2nd or 4th quarter, and in the 4th the offense was not ahead. SDV extension (football.possession_flags). |
 | `hurry_up` | Int8 | Binary indicator (1/0) that at least half of the drive's snaps were no-huddle; null on a game whose text tags no no-huddle snap (Shield tags it stadium by stadium: 21 of 32 home teams never in 2003, 1 in 2015). SDV extension (football.possession_flags). |
 | `garbage_time` | Int8 | Binary indicator (1/0) that the margin says the result is settled: above 28 in the 3rd quarter, above 21 in the 4th or overtime, or above 16 in the last 5:00. SDV extension (football.possession_flags). |
@@ -358,8 +358,8 @@ Release: [nfl_model_pbp](https://github.com/sportsdataverse/sportsdataverse-data
 | `safety_prob` | Float64 | Predicted probability of the posteam scoring a safety next. 'Next' in this context means the next score in the same game half. |
 | `opp_safety_prob` | Float64 | Predicted probability of the defteam scoring a safety next. 'Next' in this context means the next score in the same game half. |
 | `no_score_prob` | Float64 | Predicted probability of no score occurring for the rest of the half based on the expected points model. |
-| `extra_point_prob` | Float64 | Predicted probability of the posteam scoring an extra point. |
-| `two_point_conversion_prob` | Float64 | Predicted probability of the posteam scoring the two point conversion. |
+| `extra_point_prob` | Float64 | Probability the kick try is good (the field-goal model's make probability at the snap spot) on an extra-point try; 0 on every other play. |
+| `two_point_conversion_prob` | Float64 | 0.49 (nflfastR's fixed two-point success rate) on a two-point try; 0 on every other play. |
 | `epa` | Float64 | Expected points added (EPA) by the posteam for the given play. |
 | `total_home_epa` | Float64 | Cumulative total EPA for the home team in the game so far. |
 | `total_away_epa` | Float64 | Cumulative total EPA for the away team in the game so far. |

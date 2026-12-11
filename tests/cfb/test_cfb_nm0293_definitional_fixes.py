@@ -134,7 +134,8 @@ def test_a_first_quarter_clock_past_15_00_reads_15_00() -> None:
 def test_a_negative_distance_on_a_real_down_is_repaired() -> None:
     plays = _plays(400869071)  # 2016
     on_a_down = plays.filter(pl.col("start.down").is_in([1, 2, 3, 4]) & SCRIMMAGE)
-    assert on_a_down.filter((pl.col("start.distance") < 0).fill_null(True)).height == 0
+    # a null is only right on a later down with no play ending at its spot (400869071104928401, 3rd down)
+    assert on_a_down.filter((pl.col("start.distance") < 0).fill_null(pl.col("start.down") == 1)).height == 0
 
 
 @pytest.mark.parametrize(
@@ -232,9 +233,13 @@ def test_the_opening_sentinel_snap_reads_first_and_ten() -> None:
 def test_the_2010_negative_distances_are_gone() -> None:
     snaps = _plays(303030030).filter(SCRIMMAGE)  # 2010: -8, -47, -11, ...
     assert snaps.height > 100
-    # fill_null: a repair that regressed into a null distance must fail here too
-    assert snaps.filter((pl.col("start.distance") < 0).fill_null(True)).height == 0
+    assert snaps.filter(pl.col("start.distance") < 0).height == 0
     assert snaps.filter(pl.col("start.distance") > pl.col("start.yardsToEndzone")).height == 0
+    # a first down is 10 (goal to go inside the 10); a later down with no play ending at its spot stays null
+    # rather than an invented 10 (303030030104: a 3-yard run that converts a third down)
+    assert snaps.filter(pl.col("start.distance").is_null() & (pl.col("start.down") == 1)).height == 0
+    assert _play(303030030, 303030030104)["start.distance"] is None
+    assert snaps.filter(pl.col("start.distance").is_null()).height < 10
 
 
 def test_a_32_00_period_clock_reads_15_00() -> None:
