@@ -34,15 +34,25 @@ def test_training_drops_exactly_the_plays_the_scorer_settles(trainer):
     from sportsdataverse.nhl.nhl_market import _settle_decided, in_game_features
 
     states = [
-        (period, clock, home, away)
-        for period in (1, 3, 4, 5)
+        (period, period_type, clock, home, away)
+        for period, period_type in (
+            (1, "REGULAR"),
+            (3, "REGULAR"),
+            (4, "OVERTIME"),
+            (4, None),
+            (5, "OVERTIME"),
+            (5, "SHOOTOUT"),
+        )
         for clock in (-5, 0, 1, 600)
         for home, away in ((1, 0), (0, 0), (0, 1))
     ]
-    pbp = pl.DataFrame(states, schema=["period", "game_seconds_remaining", "home_score", "away_score"], orient="row")
+    pbp = pl.DataFrame(
+        states, schema=["period", "period_type", "game_seconds_remaining", "home_score", "away_score"], orient="row"
+    )
     pbp = pbp.with_columns(home_skaters=5, away_skaters=5, home_goalie_in=1, away_goalie_in=1)
     probe = np.full(pbp.height, 0.5)  # a settled play leaves 0.5 for 1 / 0
     settled = _settle_decided(in_game_features(pbp, 0.5), probe) != 0.5
     dropped = pbp.select(trainer.finished()).to_series().to_numpy()
     assert dropped.any() and not dropped.all()
     np.testing.assert_array_equal(dropped, settled)
+    assert not dropped[pbp["period_type"].to_numpy() == "SHOOTOUT"].any()  # a shootout row never settles
