@@ -42,9 +42,9 @@
     "total_scale": 4.6833
   },
   "provenance": {
-    "git_head": "35ff7cbcb0730e5063c2e0d7611a281371391070",
+    "git_head": "ea1364ee4c7d191c779cc85a3d2dffa081c44315",
     "script_modified_vs_head": false,
-    "script_sha256_12": "7b77a580f8f4",
+    "script_sha256_12": "b2cb0886a22b",
     "sportsdataverse": "0.2.0"
   },
   "spine": {
