@@ -8,7 +8,29 @@ import polars as pl
 __all__ = ["add_series_data"]
 
 
-def add_series_data(play_df: pl.DataFrame, *, penalty, normalplay) -> pl.DataFrame:
+def _series_start(skip: list[str]) -> pl.Expr:
+    """cfbfastR's ``new_series`` rule read past ``skip`` rows (Timeout / End Period), which never start a series.
+
+    ESPN files about a fifth of mid-drive timeouts under the previous drive's id, so on ``new_series`` the
+    timeout and the snap after it both read as a drive change: one set of downs became three series. Here the
+    drive change and the first-down lag are taken from the last non-skip row of the half, and a half's series
+    starts on its first non-skip row.
+    """
+    real = pl.col("type.text").is_in(skip).fill_null(False) == False
+
+    def last_real(col: pl.Expr) -> pl.Expr:
+        return pl.when(real).then(col).shift(1).forward_fill().over("half")
+
+    first_real = last_real(pl.lit(True)).is_null()
+    return real & (
+        first_real
+        | (pl.col("drive.id") != last_real(pl.col("drive.id"))).fill_null(False)
+        | (last_real((pl.col("first_by_yards") == True).fill_null(False)) == True)
+        | (last_real((pl.col("first_by_penalty") == True).fill_null(False)) == True)
+    )
+
+
+def add_series_data(play_df: pl.DataFrame, *, penalty, normalplay, series_start: str | None = None) -> pl.DataFrame:
     """Port of cfbfastR's series / first-down decomposition.
 
     Provenance (verbatim port, bug-for-bug):
@@ -43,9 +65,26 @@ def add_series_data(play_df: pl.DataFrame, *, penalty, normalplay) -> pl.DataFra
       Timeout row takes the lag1 branch, the next play the lag2 branch) --
       both faithful to R.
 
+    Args:
+        play_df: The play frame after the attribution / ``__after_cols`` stages (``type.text``, ``drive.id``,
+            ``half``, ``penalty_1st_conv``, the yardage and play-category flags).
+        penalty: Play types (``type.text``) that are penalties.
+        normalplay: Play types that are ordinary scrimmage plays.
+        series_start: Name of an extra Boolean column to emit, or None for none: ``new_series``'s rule with
+            Timeout / End Period rows skipped (see :func:`_series_start`), for numbering series. ``new_series``
+            itself stays R's.
+
+    Returns:
+        ``play_df`` with the first-down and series-start columns described below.
+
     Known divergence from R (documented, benign): R leaves ``firstD_by_yards``
     ``NA`` on rows 1-2 of a half (unfilled lag2/lag3); we emit ``False``.
     """
+    stands = (
+        (pl.col("penalty_enforcement") != "play_stands").fill_null(True)
+        if "penalty_enforcement" in play_df.columns
+        else pl.lit(True)
+    )
     to_ep = ["Timeout", "End Period"]
     end_rows = ["End Period", "End of Half", "End of Game"]
     # the Fox cleaning pipeline reaches this stage without the attribution
@@ -78,7 +117,15 @@ def add_series_data(play_df: pl.DataFrame, *, penalty, normalplay) -> pl.DataFra
             .otherwise(False),
             first_by_yards=(
                 (pl.col("type.text").is_in(normalplay)).or_(pl.col("type.text") == "Fumble Recovery (Own)")
-            ).and_(pl.col("statYardage") >= pl.col("start.distance")),
+            ).and_(
+                # a snap whose distance the feed lost (CFB NM-0293) converts when its text says so
+                pl.when(pl.col("start.distance").is_null())
+                .then(
+                    pl.col("text").str.contains(r"(?i)\b1st down\b")
+                    & ~pl.col("text").str.contains(r"(?i)short of|penalty")
+                )
+                .otherwise(pl.col("statYardage") >= pl.col("start.distance"))
+            ),
             drive_event=pl.col("type.text").is_in(end_rows) == False,
         )
         .with_columns(
@@ -204,7 +251,10 @@ def add_series_data(play_df: pl.DataFrame, *, penalty, normalplay) -> pl.DataFra
                     .and_(pl.col("penalized_team").is_not_null())
                     .and_(pl.col("penalized_team") != pl.col("pos_team"))
                     .and_(pl.col("change_of_pos_team") == False)
-                    .and_(pl.col("type.text").is_in([*end_rows, "Timeout"]) == False),
+                    .and_(pl.col("type.text").is_in([*end_rows, "Timeout"]) == False)
+                    # a foul outside the play's own ruling (CFB: a touchdown's try, a review's reversed call) left
+                    # the play standing ("play_stands"), so it awarded no first down
+                    .and_(stands),
                 )
             )
             .and_(pl.col("first_down_yards") == False)
@@ -367,6 +417,7 @@ def add_series_data(play_df: pl.DataFrame, *, penalty, normalplay) -> pl.DataFra
             .then(True)
             .otherwise(False),
         )
+        .with_columns(**({series_start: _series_start(to_ep)} if series_start else {}))
         .drop(
             "first_by_penalty",
             "first_by_yards",

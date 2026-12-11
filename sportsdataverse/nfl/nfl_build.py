@@ -51,7 +51,19 @@ if TYPE_CHECKING:
 #      long snapper) and takes fumble_player_* from ESPN's fumbler.
 # 7 -> fumble_vec reads the ruling that stands (a reversed fumble is none); nflverse's rules for assisted tackles,
 #      tackles for loss and blocked kicks; a muffed punt names its muffer.
-PIPELINE_VERSION: int = 7
+# 8 -> nflfastR's text columns (qb_hit, qb_scramble, qb_spike, run_gap, touchback, penalty_type) and the
+#      holder / long snapper read from the text where ESPN's participants name none.
+# 9 -> yds_penalty is Int64 (it was a numeric String).
+# 10 -> the shared possession flags (drive_start_transition, short_field, after_timeout, secs_since_prev_snap,
+#      two_minute_drill, hurry_up, garbage_time).
+# 11 -> the per-play flags success_yards, explosive_yards, fake_punt, fake_fg.
+# 12 -> fixed_drive / series / series_success are Int64 (they were Int32), and a declined or offsetting foul moves
+#      no yds_penalty unless another foul on the play is enforced.
+# 13 -> a first down by penalty reads the side of the foul that gives it, not the play's first foul ("PENALTY on SEA,
+#      False Start ... PENALTY on DAL, Unnecessary Roughness, 15 yards, enforced" is SEA's first down).
+# 14 -> a sack read in any case ("Sacked in End Zone", Fox's "Sacked at") is a pass play on the fumble and safety rows
+#      (2015_16_IND_MIA: the only ESPN row 2002-2026 that changes; nflverse has pass 1).
+PIPELINE_VERSION: int = 14
 
 logger = logging.getLogger("sdv.nfl_build")
 logger.addHandler(logging.NullHandler())

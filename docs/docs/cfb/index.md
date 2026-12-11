@@ -11,7 +11,7 @@ description: "sdv-py College football: endpoint references, dataset loaders and 
 |---|---|---:|---|
 | [Highlights](reference/additional#highlights) | curated "start here" functions | 8 | — |
 | [ESPN](#espn) | `cdn.espn.com`, `site.api.espn.com`, `site.web.api.espn.com` +1 more | 132 | none |
-| [sportsdataverse-data releases](#sportsdataverse-data-releases) | `github.com`, `raw.githubusercontent.com` | 79 | none |
+| [sportsdataverse-data releases](#sportsdataverse-data-releases) | `github.com`, `raw.githubusercontent.com` | 80 | none |
 | [stats.ncaa.org](#stats-ncaa-org) | `stats.ncaa.org` | 1 | none (Terms gate + rate rotation) |
 | [On3 Recruit Database](#on3-recruit-database) | `api.on3.com` | 82 | API key (ON3_API_KEY) |
 | [247Sports Recruit Database](#247sports-recruit-database) | `247sports.com`, `ipa.247sports.com` | 47 | none |
@@ -34,7 +34,7 @@ description: "sdv-py College football: endpoint references, dataset loaders and 
 
 | Reference | Functions |
 |---|---:|
-| [sportsdataverse-data releases](reference/loaders) | 75 |
+| [sportsdataverse-data releases](reference/loaders) | 76 |
 | [sportsdataverse raw data](reference/loaders) | 1 |
 | [Hand-written wrappers](reference/additional/highlights) | 3 |
 
@@ -281,6 +281,7 @@ Each `sportsdataverse` function and its equivalent in the sister R package, [`cf
 | [`load_cfb_play_participants`](reference/loaders/other#load_cfb_play_participants) | [`load_espn_cfb_play_participants`](https://cfbfastR.sportsdataverse.org/reference/load_espn_cfb_play_participants.html) |
 | [`load_cfb_player_aliases`](reference/loaders/player#load_cfb_player_aliases) | [`load_cfb_player_aliases`](https://cfbfastR.sportsdataverse.org/reference/load_cfb_player_aliases.html) |
 | [`load_cfb_player_box`](reference/loaders/player#load_cfb_player_box) | [`load_espn_cfb_player_box`](https://cfbfastR.sportsdataverse.org/reference/load_espn_cfb_player_box.html) |
+| [`load_cfb_players_crosswalk`](reference/loaders/player#load_cfb_players_crosswalk) | [`load_cfb_players_crosswalk`](https://cfbfastR.sportsdataverse.org/reference/load_cfb_players_crosswalk.html) |
 | [`load_cfb_power_index`](reference/loaders/other#load_cfb_power_index) | [`load_espn_cfb_power_index`](https://cfbfastR.sportsdataverse.org/reference/load_espn_cfb_power_index.html) |
 | [`load_cfb_ratings`](reference/loaders/other#load_cfb_ratings) | [`load_cfb_ratings`](https://cfbfastR.sportsdataverse.org/reference/load_cfb_ratings.html) |
 | [`load_cfb_ratings_weekly`](reference/loaders/other-2#load_cfb_ratings_weekly) | [`load_cfb_ratings_weekly`](https://cfbfastR.sportsdataverse.org/reference/load_cfb_ratings_weekly.html) |

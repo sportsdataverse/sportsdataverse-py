@@ -121,6 +121,25 @@ def test_an_unavailable_source_is_recorded_not_answered_by_espn(nfl_summary, no_
     assert "r_EPA" not in row
 
 
+def test_an_unmodelled_final_is_a_row_error_not_a_crash(no_network, monkeypatch):
+    """A final the processor won't model has no plays_frame; the sweep records it and goes on."""
+    import gzip
+    from pathlib import Path
+
+    path = Path(__file__).parents[2] / "cfb" / "fixtures" / "partial_final_322450006.json.gz"
+    with gzip.open(path, "rt", encoding="utf-8") as fh:
+        summary = json.load(fh)
+    source = sp.registered_alternates("cfb")[0]
+    monkeypatch.setitem(
+        dispatch._ADAPTERS, ("cfb", source), lambda league, espn_id, ctx: AdaptedGame(summary=summary, native_ids={})
+    )
+    for join in ("id", "state"):
+        # idmap_row={} skips the id-map lookup, which reaches the Data API when SDV_DATA_API_URL is set
+        row, pairs = sp.compare_game("cfb", 322450006, source, join=join, payloads={"espn": summary}, idmap_row={})
+        assert row["error"] == f"unmodelled: espn, {source}"
+        assert pairs is None
+
+
 # --------------------------------------------------------------------------- classification
 
 

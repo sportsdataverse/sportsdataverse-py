@@ -7,6 +7,11 @@ toc_max_heading_level: 2
 ---
 # VTB — VTB United League Infobasket (Russia) — Player
 
+**See also** (this API family):
+
+- [VTB United League](https://www.vtb-league.com/) — the league site whose backends these wrappers read
+- [hoopR](https://hoopR.sportsdataverse.org) — SportsDataverse men's basketball package (R)
+
 ## vtb_infobasket_player
 
 Player profile: names, birth date, height, weight, position.

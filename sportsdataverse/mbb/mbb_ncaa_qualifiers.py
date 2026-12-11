@@ -11,7 +11,8 @@ from typing import Optional
 import polars as pl
 
 #: Qualifier flag -> its token in a V2 description. stats.ncaa.org ships no penalty / bonus token,
-#: so ``in_penalty`` is always null here.
+#: so ``in_penalty`` is null here; the builder then fills it from the team-foul count
+#: (:func:`~sportsdataverse._basketball_possession_context.ncaa_possession_context`).
 _QUALIFIER_TOKENS: "dict[str, Optional[str]]" = {
     "points_in_paint": "pointsinthepaint",
     "from_turnover": "fromturnover",

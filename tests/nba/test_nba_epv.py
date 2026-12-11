@@ -515,8 +515,9 @@ def test_shot_zones_are_coded_and_matter() -> None:
     counts = dict(
         s.filter(pl.col("event_type").is_in(["made_shot", "missed_shot"])).group_by("shot_zone").len().iter_rows()
     )
-    # observed on the 40 games: rim 1,829, short 1,684, mid 582, three 3,063 field-goal attempts
-    assert all(counts.get(z, 0) > 300 for z in (1, 2, 3, 4)) and 0 not in counts
+    # the shared rim on the 40 games (2026-12-07). The old whole-foot cuts gave rim 1,829, short 1,684, mid 582: 178
+    # whole-foot 4s the coordinates put under 4 ft are rim now, and 46 whole-foot 14s under 14 ft by them are short
+    assert counts == {1: 2_007, 2: 1_552, 3: 536, 4: 3_063}
     miss = s.filter(pl.col("event_type") == "missed_shot").group_by("shot_zone").agg(pl.col("epv").mean())
     by = dict(miss.iter_rows())
     assert by[1] > by[4] + 0.1  # observed a 0.20 gap
@@ -637,6 +638,44 @@ def test_season_loaders_take_the_start_year(monkeypatch: pytest.MonkeyPatch) -> 
     _same(pg, epv_player_games(_plays("nba"), _tens("nba")))
     _same(nba_epv.nba_epv_lineup_games(HOLDOUT), epv_lineup_games(_plays("nba"), _tens("nba")))
     assert nba_epv.nba_epv_plays(HOLDOUT, return_as_pandas=True).shape[0] == _plays("nba").height
+
+
+def test_preseason_is_neither_served_nor_fitted(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Owner 2026-12-07: a preseason game (``001...``) reaches neither the shipped tables nor the training set."""
+    import importlib.util
+
+    from sportsdataverse.nba import nba_loaders
+
+    poss, pbp = _raw("nba")
+    first = sorted(pbp["game_id"].unique())[0]
+    pre = "001" + first[3:]  # one real fixture game relabelled as preseason
+
+    def relabel(f: pl.DataFrame) -> pl.DataFrame:
+        return f.with_columns(game_id=pl.when(pl.col("game_id") == first).then(pl.lit(pre)).otherwise("game_id"))
+
+    frames = {"pbp": relabel(pbp), "poss": relabel(poss), "tens": relabel(_tens("nba"))}
+    assert all(pre in f["game_id"] for f in frames.values())
+    monkeypatch.setattr(nba_loaders, "load_nba_stats_pbp", lambda s: frames["pbp"])
+    monkeypatch.setattr(nba_loaders, "load_nba_stats_possessions", lambda s: frames["poss"])
+    monkeypatch.setattr(nba_loaders, "load_nba_stats_game_lineups", lambda s: frames["tens"])
+    games = pbp["game_id"].n_unique()
+    for served in (nba_epv.nba_epv_plays, nba_epv.nba_epv_player_games, nba_epv.nba_epv_lineup_games):
+        ids = served(HOLDOUT)["game_id"]
+        assert pre not in ids and ids.n_unique() == games - 1, served.__name__
+    team = nba_epv.nba_epv_team_games(HOLDOUT)
+    assert pre not in team["game_id"] and team.height == 2 * (games - 1)
+
+    root = pathlib.Path(__file__).resolve().parents[2]
+    spec = importlib.util.spec_from_file_location("train_epv", root / "tools" / "models" / "nba_epv" / "train_epv.py")
+    assert spec is not None and spec.loader is not None
+    trainer = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(trainer)
+    t_pbp, t_poss = trainer.load_season("00", HOLDOUT, None)
+    assert pre not in t_pbp["game_id"] and pre not in t_poss["game_id"]
+    assert t_pbp["game_id"].n_unique() == games - 1
+    # artifact pin: the committed booster's training partition holds regular-season games only
+    part = pl.read_parquet(root / "tools" / "models" / "nba_epv" / "epv_nba_partition.parquet")
+    assert part["game_id"].cast(pl.Utf8).str.slice(0, 3).unique().to_list() == ["002"]
 
 
 def test_a_booster_on_another_window_is_refused(monkeypatch: pytest.MonkeyPatch) -> None:

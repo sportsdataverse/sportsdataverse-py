@@ -14,6 +14,8 @@ import polars as pl  # noqa: F401
 from sportsdataverse._codegen_runtime import _check_kwargs, _get, _path_seg, bool_str
 from sportsdataverse._deprecation import warn_deprecated
 from sportsdataverse._common_espn_parsers import (
+    parse_athlete_career_stats,
+    parse_athlete_eventlog,
     parse_athlete_gamelog,
     parse_athlete_overview,
     parse_athlete_splits,
@@ -23,6 +25,7 @@ from sportsdataverse._common_espn_parsers import (
     parse_cdn_schedule,
     parse_cdn_scoreboard,
     parse_coaches,
+    parse_core_leaders,
     parse_draft,
     parse_event_competitor_linescores,
     parse_event_competitor_roster,
@@ -337,6 +340,7 @@ def espn_cfb_calendar_site(
 
 def espn_cfb_news(
     limit: Optional[int] = 50,
+    team: Optional[Union[int, str]] = None,
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
@@ -351,6 +355,7 @@ def espn_cfb_news(
 
     Args:
         limit: Maximum number of items to return.
+        team: ESPN team id; only that team's articles. Omitted, the whole league's feed.
         return_parsed: parse the payload through parse_news -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
 
@@ -372,6 +377,7 @@ def espn_cfb_news(
     _check_kwargs("espn_cfb_news", kwargs)
     _params = {
         "limit": limit,
+        "team": team,
     }
     _params.update(_caller_params)
     raw = _get(
@@ -415,6 +421,9 @@ def espn_cfb_injuries(
         Quick start::
 
             espn_cfb_injuries()
+
+        See Also:
+            * :func:`espn_cfb_player_injuries` - one player's current injury report (Core v2).
 
     Notes:
         * Current injuries only, for every team in one request. College baseball and softball answered HTTP 500 on 2026-11-17 (out of season), which raises ``AssetFetchError``.
@@ -649,6 +658,9 @@ def espn_cfb_teams_site(
         Quick start::
 
             espn_cfb_teams_site()
+
+        See Also:
+            * :func:`espn_cfb_teams_core` - the Core v2 index of team ``$ref`` pointers.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _check_kwargs("espn_cfb_teams_site", kwargs)
@@ -698,6 +710,9 @@ def espn_cfb_team(
         Quick start::
 
             espn_cfb_team(team_id='4')
+
+        See Also:
+            * :func:`espn_cfb_team_core` - the same team from Core v2.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _check_kwargs("espn_cfb_team", kwargs)
@@ -849,6 +864,9 @@ def espn_cfb_team_record(
 
             espn_cfb_team_record(team_id='4')
 
+        See Also:
+            * :func:`espn_cfb_team` - its replacement; this wrapper is deprecated.
+
     Notes:
         * Deprecated: removed in 0.4.0; use ``espn_cfb_team`` instead. ESPN answered HTTP 200 with an empty object for nba, nfl and college-football (2026-11-17). The team document carries the record (its ``record.items``).
     """
@@ -953,6 +971,9 @@ def espn_cfb_team_injuries(
 
             espn_cfb_team_injuries(team_id='4')
 
+        See Also:
+            * :func:`espn_cfb_injuries` - its replacement; this wrapper is deprecated.
+
     Notes:
         * Deprecated: removed in 0.4.0; use ``espn_cfb_injuries`` instead. ESPN answered HTTP 200 with an empty object for nba, nfl and college-football (2026-11-17). The league feed lists every team; filter it by team.
     """
@@ -1009,6 +1030,9 @@ def espn_cfb_team_transactions(
         Quick start::
 
             espn_cfb_team_transactions(team_id='4')
+
+        See Also:
+            * :func:`espn_cfb_transactions` - its replacement; this wrapper is deprecated.
 
     Notes:
         * Deprecated: removed in 0.4.0; use ``espn_cfb_transactions`` instead. ESPN answered HTTP 200 with an empty object for nba, nfl and college-football (2026-11-17). The league feed lists every team; filter it by team.
@@ -1126,14 +1150,17 @@ def espn_cfb_team_news(
 
             espn_cfb_team_news(team_id='4')
 
+        See Also:
+            * :func:`espn_cfb_news` - its replacement; this wrapper is deprecated.
+
     Notes:
-        * Deprecated: removed in 0.4.0; use ``espn_cfb_news`` instead. ESPN answered HTTP 200 with an empty object for nba, nfl and college-football (2026-11-17). The league feed takes ``params={'team': <team_id>}``.
+        * Deprecated: removed in 0.4.0; use ``espn_cfb_news`` instead. ESPN answered HTTP 200 with an empty object for nba, nfl and college-football (2026-11-17). Pass ``team=<team_id>`` to the league news feed instead.
     """
     warn_deprecated(
         "espn_cfb_team_news",
         replacement="espn_cfb_news",
         removed_in="0.4.0",
-        extra="ESPN answered HTTP 200 with an empty object for nba, nfl and college-football (2026-11-17). The league feed takes params={'team': <team_id>}.",
+        extra="ESPN answered HTTP 200 with an empty object for nba, nfl and college-football (2026-11-17). Pass team=<team_id> to the league news feed instead.",
     )
     _caller_params = kwargs.pop("params", None) or {}
     _check_kwargs("espn_cfb_team_news", kwargs)
@@ -1184,6 +1211,9 @@ def espn_cfb_team_leaders(
         Quick start::
 
             espn_cfb_team_leaders(team_id='4')
+
+        See Also:
+            * :func:`espn_cfb_season_type_leaders` - its replacement; this wrapper is deprecated.
 
     Notes:
         * Deprecated: removed in 0.4.0; use ``espn_cfb_season_type_leaders`` instead. ESPN answered HTTP 200 with an empty object for nba, nfl and college-football (2026-11-17). That is the league list; ESPN's per-team leaders are on the Core v2 route seasons/{season}/types/{type}/teams/{team_id}/leaders.
@@ -1309,7 +1339,7 @@ def espn_cfb_player_news(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Athlete news.
+    """Deprecated, removed in 0.4.0; use ``espn_cfb_player_overview`` instead. ESPN answers this athlete route with no news of the athlete. The overview's parsed frame has no news either: call the overview with ``return_parsed=False`` and read the payload's ``news`` list.
 
     Bound to sport='football', league='college-football'.
 
@@ -1320,6 +1350,7 @@ def espn_cfb_player_news(
         athlete_id: athlete_id path parameter.
         return_parsed: parse the payload through parse_news -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
+        **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
         A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
@@ -1334,7 +1365,19 @@ def espn_cfb_player_news(
         Quick start::
 
             espn_cfb_player_news(athlete_id='4239')
+
+        See Also:
+            * :func:`espn_cfb_player_overview` - its replacement; this wrapper is deprecated.
+
+    Notes:
+        * Deprecated: removed in 0.4.0; use ``espn_cfb_player_overview`` instead. Probed 2026-12-05 for 12 athletes in nba, wnba, nfl, mlb, nhl, college-football, mens-college-basketball and pga, ESPN answered HTTP 200 with no articles and the unfilled header "{0} News". Every soccer athlete tried (eng.1, esp.1, usa.1, usa.nwsl) got the same 10 articles, with only the header naming the athlete. The Web v3 athlete overview's raw payload (``return_parsed=False``) carried a ``news`` list of the athlete's articles where checked (nba, wnba, nfl, mlb, nhl, college-football, mens-college-basketball, eng.1 and usa.1); ``espn_fantasy_player_news`` has athlete news for the five fantasy games.
     """
+    warn_deprecated(
+        "espn_cfb_player_news",
+        replacement="espn_cfb_player_overview",
+        removed_in="0.4.0",
+        extra="Probed 2026-12-05 for 12 athletes in nba, wnba, nfl, mlb, nhl, college-football, mens-college-basketball and pga, ESPN answered HTTP 200 with no articles and the unfilled header \"{0} News\". Every soccer athlete tried (eng.1, esp.1, usa.1, usa.nwsl) got the same 10 articles, with only the header naming the athlete. The Web v3 athlete overview's raw payload (return_parsed=False) carried a news list of the athlete's articles where checked (nba, wnba, nfl, mlb, nhl, college-football, mens-college-basketball, eng.1 and usa.1); espn_fantasy_player_news has athlete news for the five fantasy games.",
+    )
     _caller_params = kwargs.pop("params", None) or {}
     _check_kwargs("espn_cfb_player_news", kwargs)
     _params = {}
@@ -1385,6 +1428,9 @@ def espn_cfb_standings(
         Quick start::
 
             espn_cfb_standings()
+
+        See Also:
+            * :func:`espn_cfb_standings_core` - the Core v2 ``$ref`` pointer to the current standings.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _check_kwargs("espn_cfb_standings", kwargs)
@@ -1691,6 +1737,9 @@ def espn_cfb_leaders(
         Quick start::
 
             espn_cfb_leaders()
+
+        See Also:
+            * :func:`espn_cfb_season_type_leaders` - Core v2 leaders by category: one row per category and leader, with athlete and team ids but no names.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _check_kwargs("espn_cfb_leaders", kwargs)
@@ -2223,7 +2272,7 @@ def espn_cfb_season_type_leaders(
     Args:
         season: season path parameter.
         season_type: season_type path parameter.
-        return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
+        return_parsed: parse the payload through parse_core_leaders -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
 
@@ -2240,6 +2289,9 @@ def espn_cfb_season_type_leaders(
         Quick start::
 
             espn_cfb_season_type_leaders(season=2024, season_type=2)
+
+        See Also:
+            * :func:`espn_cfb_leaders` - the same leaderboard as a table, for a chosen season and season type (Web v3; empty for soccer and lacrosse, HTTP 404 for cricket).
     """
     _caller_params = kwargs.pop("params", None) or {}
     _check_kwargs("espn_cfb_season_type_leaders", kwargs)
@@ -2251,7 +2303,7 @@ def espn_cfb_season_type_leaders(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_core_leaders(raw, return_as_pandas=return_as_pandas)
     return raw
 
 
@@ -3083,7 +3135,7 @@ def espn_cfb_players_index(
     Example URL: https://sports.core.api.espn.com/v2/sports/football/leagues/college-football/athletes?active=true&limit=100&page=1
 
     Args:
-        active: active query parameter.
+        active: True for active athletes only, False for inactive ones, None to send no filter (every athlete). The NBA, NFL, MLB, NHL, men's and women's college basketball and hockey, college football and golf take it and default to True. Soccer, the CFL, UFL, XFL, the WNBA, the G League, the NBL, FIBA, Olympic and summer-league basketball, and college baseball and softball answer HTTP 400 for it, so they default to None. Core v2 serves no cricket at all (those wrappers are deprecated).
         limit: Maximum number of items to return.
         page: page query parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -3186,7 +3238,7 @@ def espn_cfb_player_career_stats(
     Args:
         athlete_id: athlete_id path parameter.
         stat_type: stat_type path parameter.
-        return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
+        return_parsed: parse the payload through parse_athlete_career_stats -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
 
     Returns:
@@ -3218,7 +3270,7 @@ def espn_cfb_player_career_stats(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_athlete_career_stats(raw, return_as_pandas=return_as_pandas)
     return raw
 
 
@@ -3281,11 +3333,11 @@ def espn_cfb_player_eventlog(
     Bound to sport='football', league='college-football'.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/athletes/{athlete_id}/eventlog``
-    Example URL: https://sports.core.api.espn.com/v2/sports/football/leagues/college-football/athletes/4239/eventlog
+    Example URL: https://sports.core.api.espn.com/v2/sports/football/leagues/college-football/athletes/3945274/eventlog
 
     Args:
         athlete_id: athlete_id path parameter.
-        return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
+        return_parsed: parse the payload through parse_athlete_eventlog -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
 
     Returns:
@@ -3300,7 +3352,7 @@ def espn_cfb_player_eventlog(
     Example:
         Quick start::
 
-            espn_cfb_player_eventlog(athlete_id='4239')
+            espn_cfb_player_eventlog(athlete_id='3945274')
     """
     _caller_params = kwargs.pop("params", None) or {}
     _check_kwargs("espn_cfb_player_eventlog", kwargs)
@@ -3312,7 +3364,7 @@ def espn_cfb_player_eventlog(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_athlete_eventlog(raw, return_as_pandas=return_as_pandas)
     return raw
 
 
@@ -3542,6 +3594,9 @@ def espn_cfb_player_injuries(
         Quick start::
 
             espn_cfb_player_injuries(athlete_id='4693740', season=2026)
+
+        See Also:
+            * :func:`espn_cfb_injuries` - the league-wide injury feed, every team in one request (Site v2).
     """
     _caller_params = kwargs.pop("params", None) or {}
     _check_kwargs("espn_cfb_player_injuries", kwargs)
@@ -4996,6 +5051,9 @@ def espn_cfb_teams_core(
         Quick start::
 
             espn_cfb_teams_core()
+
+        See Also:
+            * :func:`espn_cfb_teams_site` - the team list itself, with names and ids (Site v2).
     """
     _caller_params = kwargs.pop("params", None) or {}
     _check_kwargs("espn_cfb_teams_core", kwargs)
@@ -5046,6 +5104,9 @@ def espn_cfb_team_core(
         Quick start::
 
             espn_cfb_team_core(team_id='4')
+
+        See Also:
+            * :func:`espn_cfb_team` - the same team from Site v2.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _check_kwargs("espn_cfb_team_core", kwargs)
@@ -5669,6 +5730,9 @@ def espn_cfb_standings_core(
         Quick start::
 
             espn_cfb_standings_core()
+
+        See Also:
+            * :func:`espn_cfb_standings` - the standings table itself (ESPN's ``/apis/v2`` Site host).
     """
     _caller_params = kwargs.pop("params", None) or {}
     _check_kwargs("espn_cfb_standings_core", kwargs)

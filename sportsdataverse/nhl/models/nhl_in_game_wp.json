@@ -2,22 +2,35 @@
   "league": "nhl",
   "features": [
     "score_diff",
-    "sqrt_sec_remaining",
+    "score_diff_per_sqrt_time",
     "strength_diff",
     "home_goalie_pulled",
     "away_goalie_pulled",
-    "pregame_logit"
+    "pregame_logit_x_sqrt_time",
+    "sqrt_time",
+    "pregame_logit_x_overtime"
   ],
   "coef": [
-    1.041939542832536,
-    0.0014537238871545613,
-    0.06495113818996276,
-    -0.9015294614080716,
-    0.888518488716318,
-    0.8997459886687961
+    -0.03841729881107541,
+    0.7173563570118762,
+    0.06311701006217123,
+    0.03396792645392122,
+    -0.09415524513103787,
+    0.8790970555124211,
+    0.06473221160580317,
+    0.11229776753305382
   ],
-  "intercept": 0.012366167060471061,
-  "trained_season": 2022,
-  "trained_date": "2026-11-13",
-  "n_plays": 364298
+  "intercept": 0.01602914450755666,
+  "time_floor_sec": 120.0,
+  "trained_seasons": [
+    2011,
+    2024
+  ],
+  "holdout_seasons": [
+    2025,
+    2026
+  ],
+  "trained_date": "2026-12-11",
+  "n_plays": 4987698,
+  "n_games": 15956
 }

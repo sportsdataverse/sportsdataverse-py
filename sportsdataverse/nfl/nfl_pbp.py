@@ -72,9 +72,18 @@ from sportsdataverse.football.espn_text import returned_for_touchdown as _return
 from sportsdataverse.football.play_participants import coalesce_participants as _coalesce_participants
 from sportsdataverse.football.play_participants import _LATERAL_RE, _LATERAL_ROLES
 from sportsdataverse.nfl.nfl_participant_slots import add_participant_slots as _add_participant_slots
+from sportsdataverse.football.play_flags import add_play_flags as _add_play_flags
+from sportsdataverse.football.possession_flags import add_possession_flags as _add_possession_flags
+from sportsdataverse.nfl.nfl_text_flags import (
+    add_qb_hit as _add_qb_hit,
+    crew_from_text as _crew_from_text,
+    fill_crew_from_text as _fill_crew_from_text,
+)
+from sportsdataverse.nfl.shield_pbp.description import _add_desc_flags
 from sportsdataverse.football.usage_box import SECTIONS as _USAGE_SECTIONS
 from sportsdataverse.football.usage_box import create_usage_box as _create_usage_box
 from sportsdataverse.football.series import add_series_data as _add_series_data
+from sportsdataverse.football.fixed_drives import add_fixed_drives_series as _add_fixed_drives_series
 from sportsdataverse.nfl.ep_wp import (
     CP_FEATURES,
     EP_FEATURES,
@@ -262,7 +271,8 @@ _NFL_TAGGED_XP_KICKER_RE = r"Extra point by " + _NFL_LONG_NAME
 _NFL_TAGGED_INTERCEPTOR_RE = r"intercepted by " + _NFL_LONG_NAME
 _NFL_TAGGED_FUMBLER_RE = r"fumble by " + _NFL_LONG_NAME
 _NFL_TAGGED_RECOVERER_RE = r"recovered by " + _NFL_LONG_NAME
-_NFL_RUSH_DIRECTION = r"(?:up the middle|left (?:end|tackle|guard)|right (?:end|tackle|guard)|scrambles|kneels)"
+# "left for" / "right for": a side with no gap, as the Yahoo adapter writes it (Yahoo gives no gap).
+_NFL_RUSH_DIRECTION = r"(?:up the middle|(?:left|right) (?:end|tackle|guard|for)|scrambles|kneels)"
 # A ball-carrier followed by a rush direction, or (aborted-snap recoveries: "J.Williams
 # to DET 32 for 7 yards") by the spot / gain the run ends at.
 _NFL_RUSHER_RE = (
@@ -296,7 +306,9 @@ _NFL_PASS_TYPE_NOT_COMPLETE_RE = r"(?i)incomplete|intercepted|spiked|sacked"
 _NFL_LATERAL_NAME_RE = r"Lateral to (" + _NFL_NAME + r")"
 _NFL_LATERAL_YDS_RE = r"Lateral to " + _NFL_NAME + r"[^.]*? for (-?\d+) yards?"
 _NFL_RECOVERY_SPOT_RE = r"(?:RECOVERED|recovered) by [A-Z]{2,3}-[^,]*? at ([A-Z]{2,3}) (\d{1,2})"
-_NFL_PASSER_RE = r"(" + _NFL_NAME + r") (?:pass|sacked|spiked)"
+_NFL_PASSER_RE = r"(" + _NFL_NAME + r") (?:pass|sacked|spiked|spikes the ball)"
+#: nflfastR's " spiked" (GSIS, CBS, Yahoo) plus Fox's "X spikes the ball." -- never a bare "spikes": T.Spikes is a name.
+_NFL_SPIKE_RE = r" spiked| spikes the ball"
 _NFL_RECEIVER_RE = r"(?:^|\s)(?:to|for) (" + _NFL_NAME + r")"
 # "J.Goff pass deep left intended for A.St. Brown INTERCEPTED by C.Gonzalez": the intended
 # receiver of an interception, who is targeted on it (nflverse's receiver on the play). Only
@@ -774,25 +786,45 @@ def _nfl_turnover_in_text(row: dict) -> bool:
 # nflverse ``first_down_penalty`` (GSIS stat 5) on 199 nfl-raw games of 2010/2013/2017/2023: 674 of
 # 682 found, 3 false positives (the CFB phrase found 226). The 2002-2008 feed writes no accepted-foul
 # clause ("5 yard penalty on Giants.", "Face Mask (15 Yards)"), so those seasons find none (2007: 0 of 63).
-_NFL_ACCEPTED_FOUL = r"(?i)penalty on [^,]+, [^,]+, \d+ yards?, enforced"
+#: ESPN's "..., 10 yards, enforced"; Fox writes "..., 10 yards, accepted" (no ESPN game does: 0 of 7,622).
+_NFL_ACCEPTED_FOUL = r"(?i)penalty on [^,]+, [^,]+, \d+ yards?, (?:enforced|accepted)"
 _NFL_AUTO_FIRST_DOWN_FOUL = (
     r"(?i)penalty on [^,]+, (?:defensive pass interference|defensive holding|illegal contact|illegal use of hands"
     r"|roughing the (?:passer|kicker|snapper)|unnecessary roughness|face ?mask[^,]*|horse collar[^,]*"
     r"|lowering the head[^,]*|leaping|personal foul[^,]*|disqualification|low block|taunting|tripping"
-    r"|unsportsmanlike conduct), \d+ yards?, enforced"
+    # Fox names the side after the foul ("Unnecessary Roughness / Defense, 15 yards, accepted")
+    r"|unsportsmanlike conduct)(?: / defense)?, \d+ yards?, (?:enforced|accepted)"
 )
 
 
 def _nfl_penalty_first_down() -> pl.Expr:
-    """True where an accepted foul by the defense gave the offense a first down (needs ``penalized_team``)."""
+    """True where an accepted foul by the defense gave the offense a first down (needs ``penalized_team``).
+
+    ``penalized_team`` names the play's first foul. The foul that gives the first down may be a later one, so its
+    side is read from its own clause: a clause naming the first foul's team shares its side, one naming the other team
+    is on the other side ("PENALTY on SEA-..., Defensive Offside, declined. PENALTY on ARI-..., Unnecessary
+    Roughness, 15 yards, accepted" is the offense's foul, no first down).
+    """
     text = pl.col("text").fill_null("")
+    first_on_defense = pl.col("penalized_team") == pl.col("def_pos_team")
+    # the same read as penalized_team's (``_NFL_PENALTY_ON_RE``), so the two always name one clause
+    first_team = text.str.extract(_NFL_PENALTY_ON_RE.pattern, 1)
+
+    def by_defense(pattern: str) -> pl.Expr:
+        # the clause's team in penalized_team's own read (2-3 letters, ``_NFL_PENALTY_ON_RE``)
+        team = text.str.extract(pattern.replace("penalty on [^,]+,", "penalty on ([A-Z]{2,3})\\b[^,]*,", 1), 1)
+        same_side = (team == first_team).fill_null(True)
+        return (same_side == first_on_defense).fill_null(False)
+
     gains_line = (
         text.str.contains(_NFL_ACCEPTED_FOUL)
         & (pl.col("statYardage") >= pl.col("start.distance")).fill_null(False)
         & (pl.col("penalty_no_play").fill_null(False) | (pl.col("type.text") == "Penalty").fill_null(False))
+        & by_defense(_NFL_ACCEPTED_FOUL)
     )
+    auto = text.str.contains(_NFL_AUTO_FIRST_DOWN_FOUL) & by_defense(_NFL_AUTO_FIRST_DOWN_FOUL)
     return (
-        (pl.col("penalized_team") == pl.col("def_pos_team")).fill_null(False)
+        pl.col("penalized_team").is_not_null()
         & ~pl.col("penalty_offset").fill_null(False)
         & ~pl.col("kickoff_play").fill_null(False)
         & ~pl.col("touchdown").fill_null(False)
@@ -802,7 +834,7 @@ def _nfl_penalty_first_down() -> pl.Expr:
         & ~text.str.contains(r"(?i)enforced between downs")
         # on a punt only a foul on the kicker or snapper is the kicking team's first down
         & (~pl.col("punt").fill_null(False) | text.str.contains(r"(?i)roughing the (?:kicker|snapper)|running into"))
-        & (text.str.contains(_NFL_AUTO_FIRST_DOWN_FOUL) | gains_line)
+        & (auto | gains_line)
     )
 
 
@@ -1252,7 +1284,8 @@ def _espn_nflverse_game_id() -> pl.Expr:
     ESPN numbers postseason weeks 1-5 with the Pro Bowl as week 4; nflverse continues the regular season's
     count (17 weeks through 2020, 18 from 2021), so the Super Bowl of 2024 is week 22. Abbreviations are
     nflverse's for the season (``WSH`` -> ``WAS``, ``LAR`` -> ``LA``, the Rams ``STL`` through 2015). A preseason
-    game gets the Shield builder's ``PRE<week>`` token; a game between non-NFL sides (the Pro Bowl) is null.
+    game gets the Shield builder's ``PRE<week>`` token; a game between non-NFL sides (the Pro Bowl), or one whose ESPN
+    header has no week, is null.
     Matches the schedule's id on every game of 2007, 2014, 2019 and 2024.
     """
     from sportsdataverse.nfl.datasets import team_abbr_mapping_norelocate
@@ -1314,7 +1347,8 @@ _PAT_CONTEXT_COLUMNS = (
 
 
 def _espn_pat_try_columns(pat_text: pl.Expr, paa: pl.Expr, schema: pl.Schema) -> list[pl.Expr]:
-    """A split PAT row's derived columns: ``type.text``, the two results, ``play_type_nfl``, ``aborted_play``.
+    """A split PAT row's derived columns: ``type.text``, the two results, ``play_type_nfl``, ``aborted_play``, and
+    the holder / long snapper its text names ("Center-X, Holder-Y").
 
     Results come from ESPN's own columns where the feed has them, else from the try's text; a blocked PAT
     is ``blocked`` (ESPN leaves it null). Used by :func:`split_pat_rows` on its touchdown rows.
@@ -1363,6 +1397,7 @@ def _espn_pat_try_columns(pat_text: pl.Expr, paa: pl.Expr, schema: pl.Schema) ->
     if "aborted_play" in schema:
         aborted = pat_text.str.contains("Aborted", literal=True).fill_null(False)
         cols.append(aborted.cast(schema["aborted_play"]).alias("aborted_play"))
+    cols += [e.alias(c) for c, e in _crew_from_text(pat_text.fill_null("")).items() if c in schema]
     return cols
 
 
@@ -1418,7 +1453,7 @@ def split_pat_rows(plays: pl.DataFrame) -> pl.DataFrame:
     (``good`` / ``failed`` / ``blocked``; ESPN leaves a blocked PAT null), ``two_point_conv_result``
     (``success`` / ``failure``), ``play_type_nfl`` (``XP_KICK`` / ``PAT2``) and ``type.text``. The results come
     from ESPN's columns where the feed has them, else from the text. The touchdown row hands the try over
-    (its PAT flags become ``False`` and its PAT results null). Every other column of a split row is null.
+    (its PAT flags become ``False`` and its PAT results null). Other columns are null but the try's holder / snapper.
 
     ESPN gives the try no id, so the split row's ``id`` is the touchdown's ``id + 1`` and ``pat_of_id`` names
     the touchdown (null on every other row). Its ``game_play_number`` is the touchdown's.
@@ -1551,6 +1586,10 @@ _OPTIONAL_PLAY_COLS: dict[str, pl.DataType] = {
     "review.upheld": pl.Boolean(),
     "yardsAfterCatch": pl.Float64(),
 }
+
+
+#: A field goal the text says was blocked, whatever ESPN typed it ("... field goal BLOCKED.", "47 yd FG BLOCKED").
+_FG_BLOCKED_TEXT = r"(?i)\bfield goal\b[^.]*\bblocked\b|\bfg blocked\b"
 
 
 class NFLPlayProcess(object):
@@ -1909,7 +1948,8 @@ class NFLPlayProcess(object):
                 game_id=pl.lit(int(self.gameId)),
                 season=pbp_txt.get("header").get("season").get("year"),
                 seasonType=pbp_txt.get("header").get("season").get("type"),
-                week=pbp_txt.get("header").get("week"),
+                # Int32 either way: a bare None would make the column dtype Null for a charted game with no header week
+                week=pl.lit(pbp_txt.get("header").get("week"), dtype=pl.Int32),
                 status_type_completed=pbp_txt.get("header")
                 .get("competitions")[0]
                 .get("status")
@@ -2937,14 +2977,16 @@ class NFLPlayProcess(object):
                             ],
                         )
                     )
-                    .or_((pl.col("type.text") == "Safety").and_(pl.col("text").str.contains("sacked")))
+                    .or_((pl.col("type.text") == "Safety").and_(pl.col("text").str.contains("(?i)sacked")))
                     .or_((pl.col("type.text") == "Safety").and_(pl.col("text").str.contains("pass complete")))
                     .or_(
                         (pl.col("type.text") == "Fumble Recovery (Own)").and_(
                             pl.col("text").str.contains(r"pass complete|pass incomplete|pass intercepted"),
                         ),
                     )
-                    .or_((pl.col("type.text") == "Fumble Recovery (Own)").and_(pl.col("text").str.contains("sacked")))
+                    .or_(
+                        (pl.col("type.text") == "Fumble Recovery (Own)").and_(pl.col("text").str.contains("(?i)sacked"))
+                    )
                     .or_(
                         (pl.col("type.text") == "Fumble Recovery (Own) Touchdown").and_(
                             pl.col("text").str.contains(r"pass complete|pass incomplete|pass intercepted"),
@@ -2952,7 +2994,7 @@ class NFLPlayProcess(object):
                     )
                     .or_(
                         (pl.col("type.text") == "Fumble Recovery (Own) Touchdown").and_(
-                            pl.col("text").str.contains("sacked"),
+                            pl.col("text").str.contains("(?i)sacked"),
                         ),
                     )
                     .or_(
@@ -2962,7 +3004,7 @@ class NFLPlayProcess(object):
                     )
                     .or_(
                         (pl.col("type.text") == "Fumble Recovery (Opponent)").and_(
-                            pl.col("text").str.contains("sacked"),
+                            pl.col("text").str.contains("(?i)sacked"),
                         ),
                     )
                     .or_(
@@ -2988,7 +3030,9 @@ class NFLPlayProcess(object):
                         ),
                     )
                     .or_(
-                        (pl.col("type.text") == "Fumble Return Touchdown").and_(pl.col("text").str.contains("sacked")),
+                        (pl.col("type.text") == "Fumble Return Touchdown").and_(
+                            pl.col("text").str.contains("(?i)sacked")
+                        ),
                     ),
                 )
                 .then(True)
@@ -3778,6 +3822,8 @@ class NFLPlayProcess(object):
                 yds_penalty=pl.when(pl.col("penalty_flag") == True)
                 .then(
                     pl.coalesce(
+                        # Fox states yards on a declined foul too: its accepted one ("..., 15 yards, accepted") first
+                        pl.col("text").str.extract(r"(?i)penalty on [^,]+, [^,]+, (\d+) yards?, accepted", 1),
                         pl.col("text").str.extract(r"(?i)penalty on [^,]+, [^,]+, (\d+) yards?", 1),
                         pl.col("yds_penalty").str.extract(r"(\d+)", 1),
                         *(
@@ -3999,16 +4045,22 @@ class NFLPlayProcess(object):
                 # ``punt`` needs no equivalent guard -- it reads type.text only, so the
                 # 1,365 "(Punt formation)" rows with no other "punt" mention are already
                 # False.
+                # a kick a penalty wiped out (No Play) is no attempt, as nflverse's field_goal_attempt
                 fg_attempt=pl.when(
                     (pl.col("type.text").str.contains(r"(?i)Field Goal")).or_(
                         pl.col("text")
                         .str.replace_all(r"(?i)\(Field Goal formation\)", "")
                         .str.contains(r"(?i)Field Goal"),
-                    ),
+                    )
+                    & (pl.col("penalty_no_play") == False).fill_null(True),
                 )
                 .then(True)
                 .otherwise(False),
-                fg_made=pl.col("type.text") == "Field Goal Good",
+                # ESPN types some blocks "Field Goal Good" ("Joshua Shene 45 yard field goal BLOCKED, returned by
+                # Patrick Peterson for 52 yards ... TOUCHDOWN", CFB 293250145): the ruling's block wins
+                fg_made=(pl.col("type.text") == "Field Goal Good")
+                & (pl.col("penalty_no_play") == False).fill_null(True)
+                & (_standing_ruling(pl.col("text")).str.contains(_FG_BLOCKED_TEXT).fill_null(False) == False),
                 yds_fg=pl.col("text")
                 .str.extract(
                     r"(?i)(\d+)\s?Yd Field|(?i)(\d+)\s?YD FG|(?i)(\d+)\s?Yard FG|(?i)(\d+)\s?Field|(?i)(\d+)\s?Yard Field",
@@ -4110,6 +4162,14 @@ class NFLPlayProcess(object):
                             ],
                         )
                         == False,
+                    )
+                    # a field goal a penalty wiped out (No Play): no attempt (fg_attempt), and no snap either
+                    .and_(
+                        (
+                            (pl.col("penalty_no_play") == True)
+                            & pl.col("text").str.contains(r"(?i)field goal").fill_null(False)
+                        )
+                        == False
                     ),
                 )
                 .then(True)
@@ -4175,11 +4235,19 @@ class NFLPlayProcess(object):
         # two_point_conv_result require pointAfterAttempt.* from the ESPN API
         # (present on TD plays in modern data; absent for very old seasons).
         scoring_exprs: list = [
-            pl.when(pl.col("fg_attempt") == True)
+            # a kick a penalty wiped out (NO PLAY) has no result, as in nflverse
+            pl.when((pl.col("fg_attempt") == True) & (pl.col("penalty_no_play") == False).fill_null(True))
             .then(
                 pl.when(pl.col("fg_made") == True)
                 .then(pl.lit("made"))
-                .when(pl.col("type.text").str.contains(r"(?i)blocked"))
+                .when(
+                    pl.col("type.text").str.contains(r"(?i)blocked")
+                    # ESPN types some blocks "Field Goal Missed" ("... field goal BLOCKED.")
+                    | (
+                        # the ruling that stood: a reversed review reprints the call it overturned
+                        _standing_ruling(pl.col("text")).str.contains(_FG_BLOCKED_TEXT).fill_null(False)
+                    )
+                )
                 .then(pl.lit("blocked"))
                 .otherwise(pl.lit("missed"))
             )
@@ -4544,7 +4612,13 @@ class NFLPlayProcess(object):
             .otherwise(pl.col("yds_receiving")),
         )
         play_df = play_df.with_columns(
-            yds_penalty=pl.when(pl.col("penalty_detail").is_in(["Penalty Declined", "Penalty Offset"]))
+            # a declined / offsetting foul moves no yards unless another foul on the play is enforced ("Face Mask (15
+            # Yards), declined." is 0; "... declined. PENALTY on ARZ-K.Beachum, Offensive Holding, 10 yards, enforced
+            # at BUF 22 - No Play." is 10). The old test read penalty_detail labels it is never given (the foul's name).
+            yds_penalty=pl.when(
+                ((pl.col("penalty_declined") == True) | (pl.col("penalty_offset") == True)).fill_null(False)
+                & (pl.col("text").str.contains(r"(?i)\b\d+ yards?, (?:enforced|accepted)").fill_null(False) == False)
+            )
             .then(0)
             .when(pl.col("yds_penalty").is_not_null())
             .then(pl.col("yds_penalty"))
@@ -5630,6 +5704,14 @@ class NFLPlayProcess(object):
         or beyond the end of the play (dead-ball) leaves the yardage standing;
         "No Play" rows are already zeroed upstream.
         """
+        # the play's own gains, kept for the penalty counterfactual (__process_epa), which prices a flag as the play
+        # it took away: "22 yards plus the 10", not the gain to the spot (dropped there, and by the cleaning run)
+        play_df = play_df.with_columns(
+            _yds_rushed_play=pl.col("yds_rushed") if "yds_rushed" in play_df.columns else pl.lit(None, dtype=pl.Int32),
+            _yds_receiving_play=(
+                pl.col("yds_receiving") if "yds_receiving" in play_df.columns else pl.lit(None, dtype=pl.Int32)
+            ),
+        )
         needed = {
             "penalty_flag",
             "penalty_side",
@@ -6345,13 +6427,17 @@ class NFLPlayProcess(object):
             .and_(pl.col("start.distance").is_not_null())
             .and_(pl.col("start.down").is_not_null())
         )
+
+        def _own(c: str) -> pl.Expr:
+            return pl.col(c) if c in play_df.columns else pl.lit(None, dtype=pl.Float64)
+
         _play_yards = (
             pl.when(pl.col("sack") == True)  # noqa: E712
             .then(pl.col("yds_sacked"))
             .when(pl.col("rush") == True)  # noqa: E712
-            .then(pl.col("yds_rushed"))
+            .then(pl.coalesce(_own("_yds_rushed_play"), pl.col("yds_rushed")))
             .when(pl.col("completion") == True)  # noqa: E712
-            .then(pl.col("yds_receiving"))
+            .then(pl.coalesce(_own("_yds_receiving_play"), pl.col("yds_receiving")))
             .when(pl.col("pass") == True)  # noqa: E712
             .then(pl.lit(0))
             .otherwise(None)
@@ -6421,7 +6507,10 @@ class NFLPlayProcess(object):
                 "_cf_d2",
                 "_cf_d3",
                 "_cf_d4",
-            ]
+                "_yds_rushed_play",
+                "_yds_receiving_play",
+            ],
+            strict=False,
         )
 
         # --- Derivation half delegated to the shared, model-free calculate_epa ---
@@ -6562,7 +6651,7 @@ class NFLPlayProcess(object):
         ESPN-column port of :func:`sportsdataverse.nfl.ep_wp._derive_qb_epa`
         (nflfastR ``add_qb_epa``).  On every play ``qb_epa == EPA`` EXCEPT plays
         where the receiver caught the ball and *then* lost a fumble
-        (``completion == True & fumble_vec == True``): those are RE-SPOTTED as if
+        (``completion == True & fumble_lost == True``): those are RE-SPOTTED as if
         the receiver had simply been tackled at the fumble spot (no turnover),
         EP is re-scored with the bundled ``ep_model``, and
         ``qb_epa = ep_respotted - EP_start`` (negated when the re-spot is a
@@ -6573,7 +6662,8 @@ class NFLPlayProcess(object):
         completed-pass-fumble play exists in the game), ``qb_epa == EPA``
         exactly.  ``qb_epa`` is float64 and null wherever ``EPA`` is null.
         """
-        required = ("completion", "fumble_vec", "statYardage", "EPA", "EP_start")
+        # nflfastR's filter is fumble_lost: a fumble the offense recovers costs the quarterback nothing to undo
+        required = ("completion", "fumble_lost", "statYardage", "EPA", "EP_start")
         if any(c not in play_df.columns for c in required):
             return play_df.with_columns(pl.col("EPA").cast(pl.Float64).alias("qb_epa"))
 
@@ -6581,7 +6671,12 @@ class NFLPlayProcess(object):
 
         fumbles = play_df.filter(
             (pl.col("completion") == True)
-            .and_(pl.col("fumble_vec") == True)
+            # fumble_lost reads the next play's possession, so a catch fumbled away as a half ends needs its type
+            # (4015474182062: Goff to St. Brown, Seattle recovers as the half expires)
+            .and_(
+                (pl.col("fumble_lost") == True)
+                | (pl.col("fumble_vec") == True) & pl.col("type.text").str.starts_with("Fumble Recovery (Opponent)")
+            )
             .and_(pl.col("EPA").is_not_null())
             .and_(pl.col("start.down").is_not_null())
         )
@@ -7268,9 +7363,20 @@ class NFLPlayProcess(object):
         * ``aborted_play`` — ``Int8`` 1 when the text contains the fixed, case-sensitive string
           ``"Aborted"`` (nflfastR ``clean_pbp``).
         * ``play_type_nfl`` — nflverse's NFL play type (:func:`_espn_play_type_nfl`).
+        * ``out_of_bounds`` / ``replay_or_challenge`` — ``Int8`` 0/1, and ``replay_or_challenge_result``
+          (``upheld`` / ``reversed`` / ``confirmed`` / ``denied`` on a reviewed play, else null): nflfastR's
+          flags via ``shield_pbp.description._add_desc_flags`` (the nflverse view's helper). Out of bounds is
+          nflfastR's "ran ob" / "pushed ob" / "sacked ob" (a ball carrier's), not a kick's "out of bounds".
+        * ``touchback`` (``Int8``) / ``penalty_type`` from the same helper; ``qb_scramble`` / ``qb_spike``
+          (``Int8``) and ``run_gap`` (``end`` / ``tackle`` / ``guard`` on a run) from nflfastR's patterns.
+        * ``qb_hit`` (``Int8``) / ``qb_hit_1_player_name``: :func:`~sportsdataverse.nfl.nfl_text_flags.add_qb_hit`.
 
-        Documented gaps (NOT text-derivable on the ESPN path): ``air_yards``
-        (a tracking/GSIS measure, absent here) and ``qb_hit`` (left at 0).
+        Documented gap (NOT text-derivable on the ESPN path): ``air_yards``
+        (a tracking/GSIS measure, absent here). ESPN's text carries the
+        out-of-bounds and review wording from week 8 of 2008 (2008-10-26) on: before that it is a stub ("Rush")
+        or prose without it, so these text flags read 0 / null because the text cannot show them, not because no
+        play went out of bounds or was reviewed. From 2025 ESPN also records some reviews the text never mentions
+        (an automatic touchdown review): those are in ``review.type`` / ``review.upheld``, not these flags.
         """
         text = pl.col("text").fill_null("")
         # nflverse's own patterns, kept verbatim for parity (shield_pbp/description.py has the
@@ -7287,9 +7393,28 @@ class NFLPlayProcess(object):
             aborted_play=text.str.contains("Aborted", literal=True).cast(pl.Int8),
             play_type_nfl=_espn_play_type_nfl(),
         )
-        return play_df.with_columns(
-            pass_middle=(pl.col("pass_location") == "middle").fill_null(False).cast(pl.Int8),
+        # out_of_bounds / replay_or_challenge(_result): nflfastR's own flags, from the Shield helper the
+        # nflverse view already runs on this text (the same height, so the columns line up row for row)
+        flags = _add_desc_flags(
+            play_df.select(pl.col("text").alias("desc"), penalty=pl.col("penalty_flag").fill_null(False).cast(pl.Int8))
         )
+        play_df = play_df.with_columns(
+            pass_middle=(pl.col("pass_location") == "middle").fill_null(False).cast(pl.Int8),
+            out_of_bounds=flags["out_of_bounds"].cast(pl.Int8),
+            replay_or_challenge=flags["replay_or_challenge"].cast(pl.Int8),
+            replay_or_challenge_result=flags["replay_or_challenge_result"],
+            touchback=flags["touchback"].cast(pl.Int8),
+            penalty_type=flags["penalty_type"],
+            # nflfastR's add_nflscrapr_mutations patterns (shield_pbp/description.py), the gap on runs only
+            qb_scramble=text.str.contains(" scrambles", literal=True).cast(pl.Int8),
+            qb_spike=text.str.contains(_NFL_SPIKE_RE).cast(pl.Int8),
+            # the run's own clause: a touchdown row also carries its try ("... TWO-POINT CONVERSION ATTEMPT.
+            # J.Gibbs rushes right end"), whose gap is not the run's
+            run_gap=pl.when((pl.col("rush") == True) & (pl.col("penalty_no_play") == False)).then(
+                text.str.split("TWO-POINT CONVERSION").list.first().str.extract(r" (guard|tackle|end)\b", 1)
+            ),
+        )
+        return _add_qb_hit(play_df)
 
     def __process_cp(self, play_df):
         """Score completion probability and CPOE for pass plays.
@@ -7411,423 +7536,8 @@ class NFLPlayProcess(object):
         return play_df
 
     def __add_fixed_drives_series(self, play_df: pl.DataFrame) -> pl.DataFrame:
-        """Add nflfastR-parity ``fixed_drive`` and ``series`` columns.
-
-        Reconstructs nflverse/nflfastR's drive- and series-numbering scheme on
-        top of the ESPN ``NFLPlayProcess`` frame so the ESPN-constructed output
-        reaches parity with ``load_nfl_pbp`` on these columns. Ported faithfully
-        from nflfastR ``R/helper_add_fixed_drives.R`` (``add_drive_results``)
-        and ``R/helper_add_series_data.R`` (``add_series_data``); dplyr/
-        ``data.table`` idioms are translated to polars 1.x.
-
-        Adds five columns -- ``fixed_drive`` (int, shared across both teams,
-        increments on a real possession change with nflfastR's PAT / onside /
-        safety special cases), ``fixed_drive_result`` (str), ``series`` (int,
-        increments on a new set of downs / first down / possession change),
-        ``series_success`` (int 0/1), and ``series_result`` (str). The method is
-        strictly additive -- every pre-existing column is left untouched and the
-        ``_ff_*`` working columns are dropped before returning.
-
-        nflfastR is keyed on its own column vocabulary; the ESPN frame uses
-        different names, so the inputs are mapped first: ``pos_team`` ->
-        posteam, ``def_pos_team`` -> defteam, ``half`` -> game_half,
-        ``start.distance`` -> ydstogo, ``statYardage`` -> yards_gained,
-        ``text`` -> desc. nflfastR signals absent from the ESPN frame
-        (``play_type``, ``td_team``, ``first_down_*``, ``own_kickoff_recovery``,
-        ``qb_kneel``, ``interception``) are derived from ESPN columns.
-
-        Args:
-            play_df (pl.DataFrame): The plays frame after ``__add_drive_data``,
-                where ``pos_team`` / ``def_pos_team`` / down / yardage / scoring
-                flags / ``end_of_half`` are all populated.
-
-        Returns:
-            pl.DataFrame: The same frame plus the five drive/series columns.
-        """
-        cols = play_df.columns
-        txt = pl.col("text") if "text" in cols else pl.col("desc")
-        type_txt = pl.col("type.text") if "type.text" in cols else pl.lit("")
-        eoh = pl.col("end_of_half").cast(pl.Boolean) if "end_of_half" in cols else pl.lit(False)
-        # nflverse books a muffed punt the kicking team recovers as a punt with the returner's lost
-        # fumble (helper_add_fixed_drives.R:91-97 then opens a drive). ESPN's text says "MUFFS", so
-        # fumble_lost is False on it, and its pre-2014 type is not a punt (EX-1.1-a).
-        muffed_punt = type_txt.is_in(["Punt Team Fumble Recovery", "Muffed Punt Recovery (Opponent)"])
-
-        # ---- map nflfastR inputs from ESPN columns + derive missing signals ----
-        play_df = (
-            play_df.with_columns(
-                pl.col("pos_team").alias("_ff_posteam"),
-                pl.col("def_pos_team").alias("_ff_defteam"),
-                pl.col("half").alias("_ff_half"),
-                pl.col("down").alias("_ff_down"),
-                pl.col("start.distance").alias("_ff_ydstogo"),
-                pl.col("statYardage").alias("_ff_ygained"),
-                txt.alias("_ff_desc"),
-                pl.col("touchdown").cast(pl.Int8).alias("_ff_td"),
-                pl.col("safety").cast(pl.Int8).alias("_ff_safety"),
-                (pl.col("fumble_lost") | muffed_punt).cast(pl.Int8).alias("_ff_fumlost"),
-                pl.col("field_goal_result").alias("_ff_fgr"),
-                pl.col("kickoff_play").cast(pl.Int8).alias("_ff_kick_att"),
-                (pl.col("punt") | pl.col("punt_play") | muffed_punt).cast(pl.Int8).alias("_ff_punt_att"),
-                pl.col("fg_attempt").cast(pl.Int8).alias("_ff_fg"),
-            )
-            .with_columns(
-                # nflfastR play_type, collapsed from ESPN type.text / rush / pass flags
-                pl.when(pl.col("_ff_kick_att") == 1)
-                .then(pl.lit("kickoff"))
-                .when(pl.col("_ff_punt_att") == 1)
-                .then(pl.lit("punt"))
-                .when(pl.col("_ff_fg") == 1)
-                .then(pl.lit("field_goal"))
-                .when(pl.col("pass") == True)
-                .then(pl.lit("pass"))
-                .when(pl.col("rush") == True)
-                .then(pl.lit("run"))
-                .otherwise(pl.lit("no_play"))
-                .alias("_ff_play_type"),
-                # own_kickoff_recovery: kicking team retains a recovered kick
-                (
-                    (pl.col("kickoff_play") == True)
-                    & ((pl.col("kickoff_onside") == True) | (pl.col("kickoff_downed") == True))
-                    & (
-                        (pl.col("fumble_recovered") == True)
-                        | (pl.col("end.pos_team.id") == pl.col("start.def_pos_team.id"))
-                    )
-                )
-                .cast(pl.Int8)
-                .alias("_ff_own_kick_rec"),
-            )
-            .with_columns(
-                # td_team: defense on return / interception TDs, else offense
-                pl.when(pl.col("_ff_td") == 0)
-                .then(None)
-                # a blocked-punt or fumble-return score is the defense's; a kickoff's pos_team is
-                # the receiving side, so its return touchdown is pos_team's
-                .when(pl.col("defense_score_play") == True)
-                .then(pl.col("def_pos_team"))
-                .when(pl.col("kickoff_play") == True)
-                .then(pl.col("pos_team"))
-                .when(type_txt.str.contains(r"(?i)return touchdown") | pl.col("int_td"))
-                .then(pl.col("def_pos_team"))
-                .when(
-                    txt.str.contains(r"(?i)intercept(ed)?.*touchdown|fumble.*return.*touchdown|return(ed)?.*touchdown")
-                )
-                .then(pl.col("def_pos_team"))
-                .otherwise(pl.col("pos_team"))
-                .alias("_ff_tdteam"),
-                (pl.col("int_td") | txt.str.contains(r"(?i)intercept")).cast(pl.Int8).alias("_ff_int"),
-                (txt.str.contains(r"(?i)kneel") & (pl.col("rush") == True)).cast(pl.Int8).alias("_ff_qbkneel"),
-                # standalone timeout / two-minute-warning row detector. nflfastR keys
-                # the L55-82 PAT-after-defensive-TD interleave on desc matching
-                # "(Timeout)|(Two-Minute Warning)"; the ESPN analog is the play-type
-                # label, which carries "Timeout" / "Official Timeout" / "Two-minute
-                # warning". Match type.text (and the description as a fallback).
-                (
-                    type_txt.str.contains(r"(?i)timeout|two-minute warning")
-                    | txt.str.contains(r"(?i)timeout|two-minute warning")
-                )
-                .cast(pl.Int8)
-                .alias("_ff_to"),
-                # ESPN omits nflfastR's "END QUARTER 2/4 / END GAME" desc markers; the
-                # end_of_half boolean is the 1:1 ESPN analog for "End of half".
-                (eoh | txt.str.contains(r"(END QUARTER 2)|(END QUARTER 4)|(END GAME)")).cast(pl.Int8).alias("_ff_eoh"),
-            )
-        )
-
-        # per-play first down: non-scoring scrimmage play that advanced the chain
-        # (same possession, end down resets to 1, yards gained >= distance) or a
-        # penalty that converted a first down. This strips the post-touchdown /
-        # dead-ball end.down==1 bookkeeping artifacts the raw flags carry.
-        fd_gain = (
-            (pl.col("scrimmage_play") == True)
-            & (pl.col("end.down") == 1)
-            & (pl.col("start.pos_team.id") == pl.col("end.pos_team.id"))
-            & (pl.col("touchdown") == False)
-            & (pl.col("statYardage") >= pl.col("start.distance"))
-        )
-        fd_pen = (
-            (pl.col("penalty_1st_conv") == True)
-            & (pl.col("touchdown") == False)
-            & (pl.col("start.pos_team.id") == pl.col("end.pos_team.id"))
-            if "penalty_1st_conv" in cols
-            else pl.lit(False)
-        )
-        play_df = play_df.with_columns(
-            (fd_gain & (pl.col("rush") == True)).cast(pl.Int8).alias("_ff_fd_rush"),
-            (fd_gain & (pl.col("pass") == True)).cast(pl.Int8).alias("_ff_fd_pass"),
-            (fd_pen | (fd_gain & (pl.col("pass") == False) & (pl.col("rush") == False)))
-            .cast(pl.Int8)
-            .alias("_ff_fd_pen"),
-        )
-
-        # ===================== fixed_drive (add_drive_results) =====================
-        # posteam swap: on a recovered kickoff the kicking team (defteam) owns the
-        # drive (helper_add_fixed_drives.R L15-27).
-        # A timeout row has no posteam in nflverse (all 1,996 of 2018), and the lag-2/3 branches
-        # below read through it; ESPN's 2014-2021 timeout rows carry a team that is often the
-        # defense's (EX-1.5-d), which opened a drive at every such timeout.
-        play_df = play_df.with_columns(
-            pl.when(type_txt.str.contains(r"(?i)timeout"))
-            .then(None)
-            .when(
-                (pl.col("_ff_kick_att") == 1) & ((pl.col("_ff_own_kick_rec") == 1) | (pl.col("_ff_fumlost") == 1)),
-            )
-            .then(pl.col("_ff_defteam"))
-            .otherwise(pl.col("_ff_posteam"))
-            .alias("_ff_pt"),
-        ).with_columns(
-            pl.int_range(pl.len()).over(["game_id", "_ff_half"]).alias("_ff_row"),
-        )
-        lag_pt = pl.col("_ff_pt").shift(1).over(["game_id", "_ff_half"])
-        lag_pt2 = pl.col("_ff_pt").shift(2).over(["game_id", "_ff_half"])
-        lag_pt3 = pl.col("_ff_pt").shift(3).over(["game_id", "_ff_half"])
-        lag_td = pl.col("_ff_td").shift(1).over(["game_id", "_ff_half"])
-        lag_td2 = pl.col("_ff_td").shift(2).over(["game_id", "_ff_half"])
-        lag_td3 = pl.col("_ff_td").shift(3).over(["game_id", "_ff_half"])
-        lag_tdteam = pl.col("_ff_tdteam").shift(1).over(["game_id", "_ff_half"])
-        lag_tdteam2 = pl.col("_ff_tdteam").shift(2).over(["game_id", "_ff_half"])
-        lag_tdteam3 = pl.col("_ff_tdteam").shift(3).over(["game_id", "_ff_half"])
-        lag_to = pl.col("_ff_to").shift(1).over(["game_id", "_ff_half"])
-        lag_to2 = pl.col("_ff_to").shift(2).over(["game_id", "_ff_half"])
-        lag_fum = pl.col("_ff_fumlost").shift(1).over(["game_id", "_ff_half"])
-        lag_fum2 = pl.col("_ff_fumlost").shift(2).over(["game_id", "_ff_half"])
-        lag_ptype = pl.col("_ff_play_type").shift(1).over(["game_id", "_ff_half"])
-        lag_ptype2 = pl.col("_ff_play_type").shift(2).over(["game_id", "_ff_half"])
-        lag_safety = pl.col("_ff_safety").shift(1).over(["game_id", "_ff_half"])
-        lag_safety2 = pl.col("_ff_safety").shift(2).over(["game_id", "_ff_half"])
-
-        play_df = (
-            play_df.with_columns(
-                # change in posteam, incl. the t-2 / t-3 NA-posteam variants (L32-44)
-                pl.when(
-                    (pl.col("_ff_pt") != lag_pt)
-                    | ((pl.col("_ff_pt") != lag_pt2) & lag_pt.is_null())
-                    | ((pl.col("_ff_pt") != lag_pt3) & lag_pt2.is_null() & lag_pt.is_null()),
-                )
-                .then(1)
-                .otherwise(0)
-                .alias("_ff_nd"),
-            )
-            .with_columns(
-                # PAT after a defensive TD is not a new drive (L45-54)
-                pl.when((lag_td == 1) & (lag_pt != lag_tdteam) & lag_pt.is_not_null())
-                .then(0)
-                .otherwise(pl.col("_ff_nd"))
-                .alias("_ff_nd"),
-            )
-            .with_columns(
-                # PAT after a defensive TD is not a new drive even if a single
-                # standalone Timeout / Two-minute-warning row follows the TD
-                # (L55-67). The prior row is a timeout, the TD was 2 rows back, and
-                # that TD was scored by the defense. A null lag => keep _ff_nd
-                # (the R `missing = new_drive` clause): the `&` chain is null when any
-                # lag is out of range, and pl.when treats null as the else branch.
-                pl.when(
-                    (lag_to == 1) & (lag_td2 == 1) & (lag_pt2 != lag_tdteam2),
-                )
-                .then(0)
-                .otherwise(pl.col("_ff_nd"))
-                .alias("_ff_nd"),
-            )
-            .with_columns(
-                # PAT after a defensive TD is not a new drive even if TWO standalone
-                # Timeout / Two-minute-warning rows follow the TD (L68-82). The prior
-                # two rows are timeouts, the TD was 3 rows back, and that TD was
-                # scored by the defense. Same null-keeps-_ff_nd semantics as above.
-                pl.when(
-                    (lag_to == 1) & (lag_to2 == 1) & (lag_td3 == 1) & (lag_pt3 != lag_tdteam3),
-                )
-                .then(0)
-                .otherwise(pl.col("_ff_nd"))
-                .alias("_ff_nd"),
-            )
-            .with_columns(
-                # same team retains after a lost fumble on a punt/fg/pass/run that did
-                # not score: it's a new drive (L83-113).
-                pl.when(
-                    (pl.col("_ff_nd") != 1)
-                    & (
-                        (
-                            (pl.col("_ff_pt") == lag_pt)
-                            & (lag_fum == 1)
-                            & lag_ptype.is_in(["punt", "pass", "run", "field_goal"])
-                            & (lag_td == 0)
-                        )
-                        | (
-                            lag_pt.is_null()
-                            & (pl.col("_ff_pt") == lag_pt2)
-                            & (lag_fum2 == 1)
-                            & lag_ptype2.is_in(["punt", "pass", "run", "field_goal"])
-                            & (lag_td2 == 0)
-                        )
-                    ),
-                )
-                .then(1)
-                .otherwise(pl.col("_ff_nd"))
-                .alias("_ff_nd"),
-            )
-            .with_columns(
-                # ESPN folds the try into the touchdown row, so after a defensive score the
-                # kickoff follows the score directly with the same pos_team; nflverse's try row
-                # (posteam = the scorer) is what opens the drive there (L32-54 on that row).
-                pl.when(
-                    (pl.col("_ff_kick_att") == 1)
-                    & (
-                        ((lag_td == 1) & (lag_pt != lag_tdteam))
-                        | (lag_pt.is_null() & (lag_td2 == 1) & (lag_pt2 != lag_tdteam2))
-                    ),
-                )
-                .then(1)
-                .otherwise(pl.col("_ff_nd"))
-                .alias("_ff_nd"),
-            )
-            .with_columns(
-                # first observation of a half is a new drive (L114-115)
-                pl.when(pl.col("_ff_row") == 0).then(1).otherwise(pl.col("_ff_nd")).alias("_ff_nd"),
-            )
-            .with_columns(
-                # recovered onside / muffed kick is a new drive (L117-122)
-                pl.when(
-                    (pl.col("_ff_play_type") == "kickoff")
-                    & ((pl.col("_ff_own_kick_rec") == 1) | (pl.col("_ff_fumlost") == 1)),
-                )
-                .then(1)
-                .otherwise(pl.col("_ff_nd"))
-                .alias("_ff_nd"),
-            )
-            .with_columns(
-                # kickoff after a safety is a new drive (L124-134)
-                pl.when(
-                    ((pl.col("_ff_kick_att") == 1) & (lag_safety == 1))
-                    | (
-                        (pl.col("_ff_kick_att") == 1)
-                        & (lag_safety2 == 1)
-                        & (lag_ptype.is_null() | (lag_ptype == "no_play"))
-                    ),
-                )
-                .then(1)
-                .otherwise(pl.col("_ff_nd"))
-                .alias("_ff_nd"),
-            )
-            .with_columns(
-                pl.col("_ff_nd").fill_null(0).alias("_ff_nd"),
-            )
-            .with_columns(
-                fixed_drive=pl.col("_ff_nd").cum_sum().over("game_id"),
-            )
-        )
-
-        play_df = play_df.with_columns(
-            # per-play candidate drive result (L142-158)
-            pl.when((pl.col("_ff_td") == 1) & (pl.col("_ff_pt") == pl.col("_ff_tdteam")))
-            .then(pl.lit("Touchdown"))
-            .when((pl.col("_ff_td") == 1) & (pl.col("_ff_pt") != pl.col("_ff_tdteam")))
-            .then(pl.lit("Opp touchdown"))
-            .when(pl.col("_ff_fgr") == "made")
-            .then(pl.lit("Field goal"))
-            .when(pl.col("_ff_fgr").is_in(["blocked", "missed"]))
-            .then(pl.lit("Missed field goal"))
-            .when(pl.col("_ff_safety") == 1)
-            .then(pl.lit("Safety"))
-            .when((pl.col("_ff_play_type") == "punt") | (pl.col("_ff_punt_att") == 1))
-            .then(pl.lit("Punt"))
-            .when((pl.col("_ff_int") == 1) | (pl.col("_ff_fumlost") == 1))
-            .then(pl.lit("Turnover"))
-            .when(
-                (pl.col("_ff_down") == 4)
-                & (pl.col("_ff_ygained") < pl.col("_ff_ydstogo"))
-                & (pl.col("_ff_play_type") != "no_play"),
-            )
-            .then(pl.lit("Turnover on downs"))
-            .when(pl.col("_ff_eoh") == 1)
-            .then(pl.lit("End of half"))
-            .otherwise(None)
-            .alias("_ff_tmp"),
-        )
-        last_tmp = pl.col("_ff_tmp").drop_nulls().last().over(["game_id", "fixed_drive"])
-        first_tmp = pl.col("_ff_tmp").drop_nulls().first().over(["game_id", "fixed_drive"])
-        play_df = play_df.with_columns(
-            # end-of-half drives take the first result seen, else the last (L162-168)
-            fixed_drive_result=pl.when(last_tmp == "End of half").then(first_tmp).otherwise(last_tmp),
-        )
-
-        # ======================= series (add_series_data) ========================
-        play_df = play_df.with_columns(
-            pl.int_range(pl.len()).over(["game_id", "_ff_half"]).alias("_ff_srow"),
-        )
-        lag_fd = pl.col("fixed_drive").shift(1).over(["game_id", "_ff_half"])
-        lag_fdr = pl.col("_ff_fd_rush").shift(1).over(["game_id", "_ff_half"])
-        lag_fdp = pl.col("_ff_fd_pass").shift(1).over(["game_id", "_ff_half"])
-        lag_fdn = pl.col("_ff_fd_pen").shift(1).over(["game_id", "_ff_half"])
-        lag_td_s = pl.col("_ff_td").shift(1).over(["game_id", "_ff_half"])
-        play_df = (
-            play_df.with_columns(
-                # new series: a new drive, a non-TD first down on the prior play, or the
-                # first play of the half (L35-47)
-                pl.when(
-                    (pl.col("fixed_drive") != lag_fd)
-                    | (((lag_fdr == 1) | (lag_fdp == 1) | (lag_fdn == 1)) & (lag_td_s == 0))
-                    | (pl.col("_ff_srow") == 0),
-                )
-                .then(1)
-                .otherwise(0)
-                .alias("_ff_ns"),
-            )
-            .with_columns(
-                pl.col("_ff_ns").fill_null(0).alias("_ff_ns"),
-            )
-            .with_columns(
-                series=pl.col("_ff_ns").cum_sum().over("game_id"),
-            )
-        )
-        play_df = play_df.with_columns(
-            # per-play candidate series result (L54-75): note "First down" and
-            # "QB kneel" precede the scoring branches, unlike the drive result.
-            pl.when(
-                ((pl.col("_ff_fd_pen") == 1) | (pl.col("_ff_fd_rush") == 1) | (pl.col("_ff_fd_pass") == 1))
-                & (pl.col("_ff_td") == 0),
-            )
-            .then(pl.lit("First down"))
-            .when((pl.col("_ff_td") == 1) & (pl.col("_ff_pt") == pl.col("_ff_tdteam")))
-            .then(pl.lit("Touchdown"))
-            .when((pl.col("_ff_td") == 1) & (pl.col("_ff_pt") != pl.col("_ff_tdteam")))
-            .then(pl.lit("Opp touchdown"))
-            .when(pl.col("_ff_fgr") == "made")
-            .then(pl.lit("Field goal"))
-            .when(pl.col("_ff_fgr").is_in(["blocked", "missed"]))
-            .then(pl.lit("Missed field goal"))
-            .when(pl.col("_ff_safety") == 1)
-            .then(pl.lit("Safety"))
-            .when((pl.col("_ff_play_type") == "punt") | (pl.col("_ff_punt_att") == 1))
-            .then(pl.lit("Punt"))
-            .when((pl.col("_ff_int") == 1) | (pl.col("_ff_fumlost") == 1))
-            .then(pl.lit("Turnover"))
-            .when(
-                (pl.col("_ff_down") == 4)
-                & (pl.col("_ff_ygained") < pl.col("_ff_ydstogo"))
-                & (pl.col("_ff_play_type") != "no_play"),
-            )
-            .then(pl.lit("Turnover on downs"))
-            .when(pl.col("_ff_qbkneel") == 1)
-            .then(pl.lit("QB kneel"))
-            .when(pl.col("_ff_eoh") == 1)
-            .then(pl.lit("End of half"))
-            .otherwise(None)
-            .alias("_ff_stmp"),
-        )
-        last_stmp = pl.col("_ff_stmp").drop_nulls().last().over(["game_id", "series"])
-        first_stmp = pl.col("_ff_stmp").drop_nulls().first().over(["game_id", "series"])
-        play_df = play_df.with_columns(
-            series_result=pl.when(last_stmp == "End of half").then(first_stmp).otherwise(last_stmp),
-        ).with_columns(
-            # series_success: 1 if the series ended in a TD or first down (L86-90)
-            series_success=pl.when(pl.col("series_result").is_in(["Touchdown", "First down"])).then(1).otherwise(0),
-        )
-
-        # drop all working columns -- strictly additive output
-        drop_cols = [c for c in play_df.columns if c.startswith("_ff_")]
-        play_df = play_df.drop(drop_cols)
-        return play_df
+        """nflfastR's ``fixed_drive`` / ``series`` columns: :func:`sportsdataverse.football.fixed_drives.add_fixed_drives_series`."""
+        return _add_fixed_drives_series(play_df, ot_own_half=True)
 
     def __cast_box_score_column(self, play_df, column, target_type):
         if column in play_df.columns:
@@ -8977,7 +8687,7 @@ class NFLPlayProcess(object):
                 "gameId": int(self.gameId),
                 "plays": self.plays_json.to_dicts(),
                 "season": pbp_txt["season"],
-                "week": pbp_txt["header"]["week"],
+                "week": pbp_txt["header"].get("week"),
                 "gameInfo": pbp_txt["gameInfo"],
                 "teamInfo": pbp_txt["header"]["competitions"][0],
                 "playByPlaySource": pbp_txt.get("header").get("competitions")[0].get("playByPlaySource"),
@@ -9038,6 +8748,8 @@ class NFLPlayProcess(object):
                     .pipe(self.__process_xpass)
                     .pipe(self.__process_xyac)
                     .pipe(self.__add_drive_data)
+                    .pipe(_add_possession_flags, league="nfl")
+                    .pipe(_add_play_flags)
                     .pipe(self.__add_fixed_drives_series)
                     .pipe(self.__process_fourth_down)
                     .pipe(self.__add_two_pt_probs)
@@ -9045,6 +8757,7 @@ class NFLPlayProcess(object):
                     .pipe(self.__join_participants)
                     .pipe(self.__attach_player_ids)
                     .pipe(self.__add_participant_slots)
+                    .pipe(_fill_crew_from_text)
                 )
                 self.ran_pipeline = True
                 advBoxScore = self.plays_json.pipe(self.create_box_score)
@@ -9057,7 +8770,7 @@ class NFLPlayProcess(object):
                     "gameId": int(self.gameId),
                     "plays": self.plays_json,
                     "season": pbp_txt["season"],
-                    "week": pbp_txt["header"]["week"],
+                    "week": pbp_txt["header"].get("week"),
                     "gameInfo": pbp_txt["gameInfo"],
                     "teamInfo": pbp_txt["header"]["competitions"][0],
                     "playByPlaySource": pbp_txt["playByPlaySource"],
@@ -9135,7 +8848,7 @@ class NFLPlayProcess(object):
                 "gameId": int(self.gameId),
                 "plays": self.plays_json.to_dicts(),
                 "season": pbp_txt["season"],
-                "week": pbp_txt["header"]["week"],
+                "week": pbp_txt["header"].get("week"),
                 "gameInfo": pbp_txt["gameInfo"],
                 "teamInfo": pbp_txt["header"]["competitions"][0],
                 "playByPlaySource": pbp_txt.get("header").get("competitions")[0].get("playByPlaySource"),
@@ -9190,14 +8903,14 @@ class NFLPlayProcess(object):
                     .pipe(self.__add_spread_time)
                     .pipe(self.__add_description_features)
                     # __process_epa drops it in the full pipeline; the cleaning run never reaches it.
-                    .drop("_kick_spot", "_kicker_recovers", strict=False)
+                    .drop("_kick_spot", "_kicker_recovers", "_yds_rushed_play", "_yds_receiving_play", strict=False)
                 )
                 self.plays_json = self.plays_json.to_dicts()
                 pbp_json = {
                     "gameId": int(self.gameId),
                     "plays": self.plays_json,
                     "season": pbp_txt["season"],
-                    "week": pbp_txt["header"]["week"],
+                    "week": pbp_txt["header"].get("week"),
                     "gameInfo": pbp_txt["gameInfo"],
                     "teamInfo": pbp_txt["header"]["competitions"][0],
                     "playByPlaySource": pbp_txt["playByPlaySource"],

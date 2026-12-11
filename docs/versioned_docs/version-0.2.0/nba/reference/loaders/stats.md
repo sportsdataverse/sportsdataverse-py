@@ -314,6 +314,7 @@ Release: [nba_stats_game_lineups](https://github.com/sportsdataverse/sportsdatav
 |---|---|---|
 | `game_id` | String | Unique game identifier. |
 | `action_number` | Int64 | Sequential action number within a game (V3 PBP). |
+| `order_index` | Int64 | The pbp row's own event order within the game (absent from releases built before the lineups carried it; null where the pbp had no usable row key). One row per pbp row; action_number repeats on paired events (block + miss, steal + turnover), so join the pbp on (game_id, order_index) when both releases come from the same build. |
 | `period` | Int64 | Period of the game (1-4 quarters; 5+ for OT). |
 | `home_player_1` | Int64 | NBA Stats player id of the home on-court player 1 of 5 for the row. |
 | `home_player_2` | Int64 | NBA Stats player id of the home on-court player 2 of 5 for the row. |
@@ -498,6 +499,7 @@ Release: [nba_stats_game_lineups](https://github.com/sportsdataverse/sportsdatav
 |---|---|---|
 | `game_id` | String | Unique game identifier. |
 | `action_number` | Int64 | Sequential action number within a game (V3 PBP). |
+| `order_index` | Int64 | The pbp row's own event order within the game (absent from releases built before the lineups carried it; null where the pbp had no usable row key). One row per pbp row; action_number repeats on paired events (block + miss, steal + turnover), so join the pbp on (game_id, order_index) when both releases come from the same build. |
 | `period` | Int64 | Period of the game (1-4 quarters; 5+ for OT). |
 | `home_player_1` | Int64 | NBA Stats player id of the home on-court player 1 of 5 for the row. |
 | `home_player_2` | Int64 | NBA Stats player id of the home on-court player 2 of 5 for the row. |

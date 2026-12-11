@@ -13,11 +13,12 @@ Athletes index.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/athletes`
 
-**Valid URL:** [https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/athletes?active=true&limit=100&page=1](https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/athletes?active=true&limit=100&page=1)
+**Valid URL:** [https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/athletes?limit=100&page=1](https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/athletes?limit=100&page=1)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
-| `active` | `active` |  |  | `Y` | active query parameter. |
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `eng.1` (required; no default). ESPN lists every slug (`eng.1`, `esp.1`, `uefa.champions`, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after `/leagues/` in each item's `$ref`. |
+| `active` | `active` |  |  | `Y` | True for active athletes only, False for inactive ones, None to send no filter (every athlete). The NBA, NFL, MLB, NHL, men's and women's college basketball and hockey, college football and golf take it and default to True. Soccer, the CFL, UFL, XFL, the WNBA, the G League, the NBL, FIBA, Olympic and summer-league basketball, and college baseball and softball answer HTTP 400 for it, so they default to None. Core v2 serves no cricket at all (those wrappers are deprecated). |
 | `limit` | `limit` |  |  | `Y` | Maximum number of items to return. |
 | `page` | `page` |  |  | `Y` | page query parameter. |
 
@@ -57,6 +58,7 @@ Athlete core.
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `eng.1` (required; no default). ESPN lists every slug (`eng.1`, `esp.1`, `uefa.champions`, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after `/leagues/` in each item's `$ref`. |
 | `athlete_id` | `athlete_id` |  | `Y` |  | athlete_id path parameter. |
 
 ### Returns {#espn_soccer_player_core-returns}
@@ -146,14 +148,24 @@ Athlete career stats.
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `eng.1` (required; no default). ESPN lists every slug (`eng.1`, `esp.1`, `uefa.champions`, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after `/leagues/` in each item's `$ref`. |
 | `athlete_id` | `athlete_id` |  | `Y` |  | athlete_id path parameter. |
 | `stat_type` | `stat_type` |  |  | `Y` | stat_type path parameter. |
 
 ### Returns {#espn_soccer_player_career_stats-returns}
 
-**`return_parsed=True`** (default) — the output of `parse_items`; pass `return_as_pandas=True` for a `pandas.DataFrame`.
+**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
 
-No returns table is published for this endpoint: parser: parse_items returns no columns on the live payload (nba, mlb, mbb, 2026-10-07); its rows sit under keys it does not read (top level: $ref, athlete, splits).
+| col_name | type | description |
+|---|---|---|
+| `athlete_id` | Int64 | ESPN athlete id, read from the payload's athlete link; the same on every row. |
+| `split_name` | String | Name of the stat split (Core v2 answers one, "All Splits"). |
+| `category_name` | String | ESPN stat category of the row (e.g., "defensive", "general", "offensive"). |
+| `stat_name` | String | ESPN stat key in camelCase (e.g., "blocks", "defensiveRebounds"). |
+| `stat_abbreviation` | String | Short label of the stat (e.g., "BLK"). |
+| `stat_value` | Float64 | Numeric value of the athlete's stat; without a stat_type, a career total (or per-game rate, for the per-game stats). Null where ESPN sends no number (NHL rpi comes as value null with displayValue "0"), and for any non-number value. |
+| `stat_display_value` | String | The value as ESPN displays it (a string, e.g., "249"). |
+| `stat_description` | String | ESPN's one-sentence definition of the stat. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -181,6 +193,7 @@ Athlete statistics log.
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `eng.1` (required; no default). ESPN lists every slug (`eng.1`, `esp.1`, `uefa.champions`, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after `/leagues/` in each item's `$ref`. |
 | `athlete_id` | `athlete_id` |  | `Y` |  | athlete_id path parameter. |
 
 ### Returns {#espn_soccer_player_statisticslog-returns}
@@ -216,17 +229,29 @@ Athlete eventlog.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/athletes/{athlete_id}/eventlog`
 
-**Valid URL:** [https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/athletes/4239/eventlog](https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/athletes/4239/eventlog)
+**Valid URL:** [https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/athletes/3945274/eventlog](https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/athletes/3945274/eventlog)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `eng.1` (required; no default). ESPN lists every slug (`eng.1`, `esp.1`, `uefa.champions`, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after `/leagues/` in each item's `$ref`. |
 | `athlete_id` | `athlete_id` |  | `Y` |  | athlete_id path parameter. |
 
 ### Returns {#espn_soccer_player_eventlog-returns}
 
-**`return_parsed=True`** (default) — the output of `parse_items`; pass `return_as_pandas=True` for a `pandas.DataFrame`.
+**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
 
-No returns table is published for this endpoint: no capture: 404 in nba, nfl, mlb, nhl, wnba, cfb, mbb, wbb with the documented example arguments (2026-10-07).
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season of the log, read from the payload's $ref (/seasons/<year>/); ESPN serves the athlete's current season. |
+| `event_id` | Int64 | ESPN event (game) id, read from the item's event link. |
+| `competition_id` | Int64 | ESPN competition id, read from the item's competition link (the event id for a one-game event). |
+| `team_id` | Int64 | ESPN id of the team the athlete played for in that game. |
+| `played` | Boolean | True when the athlete appeared in the game. |
+| `event_ref` | String | Core v2 URL of the event. |
+| `competition_ref` | String | Core v2 URL of the competition. |
+| `statistics_ref` | String | Core v2 URL of the athlete's statistics for that game (one more request reads them). |
+| `count` | Int64 | Games in the athlete's log across every page (the events envelope's count), the same on every row; more than the row count means this is one page of several (pass params={'page': n}). |
+| `page_count` | Int64 | Pages the log spans (the events envelope's pageCount, 25 games a page), the same on every row; above 1 means rows are missing from this frame. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -241,7 +266,7 @@ No returns table is published for this endpoint: no capture: 404 in nba, nfl, ml
 ### Example {#espn_soccer_player_eventlog-example}
 
 ```python
-espn_soccer_player_eventlog(league='eng.1', athlete_id='4239')
+espn_soccer_player_eventlog(league='eng.1', athlete_id='3945274')
 ```
 
 ## espn_soccer_player_contracts
@@ -254,6 +279,7 @@ Athlete contracts.
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `eng.1` (required; no default). ESPN lists every slug (`eng.1`, `esp.1`, `uefa.champions`, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after `/leagues/` in each item's `$ref`. |
 | `athlete_id` | `athlete_id` |  | `Y` |  | athlete_id path parameter. |
 
 ### Returns {#espn_soccer_player_contracts-returns}
@@ -292,6 +318,7 @@ Athlete awards.
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `eng.1` (required; no default). ESPN lists every slug (`eng.1`, `esp.1`, `uefa.champions`, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after `/leagues/` in each item's `$ref`. |
 | `athlete_id` | `athlete_id` |  | `Y` |  | athlete_id path parameter. |
 
 ### Returns {#espn_soccer_player_awards-returns}
@@ -326,6 +353,7 @@ Athlete seasons.
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `eng.1` (required; no default). ESPN lists every slug (`eng.1`, `esp.1`, `uefa.champions`, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after `/leagues/` in each item's `$ref`. |
 | `athlete_id` | `athlete_id` |  | `Y` |  | athlete_id path parameter. |
 
 ### Returns {#espn_soccer_player_seasons-returns}
@@ -364,6 +392,7 @@ Athlete records.
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `eng.1` (required; no default). ESPN lists every slug (`eng.1`, `esp.1`, `uefa.champions`, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after `/leagues/` in each item's `$ref`. |
 | `athlete_id` | `athlete_id` |  | `Y` |  | athlete_id path parameter. |
 
 ### Returns {#espn_soccer_player_records-returns}
@@ -398,6 +427,7 @@ The injury reports ESPN currently lists for an athlete under one season, one row
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `eng.1` (required; no default). ESPN lists every slug (`eng.1`, `esp.1`, `uefa.champions`, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after `/leagues/` in each item's `$ref`. |
 | `athlete_id` | `athlete_id` |  | `Y` |  | athlete_id path parameter. |
 | `season` | `season` |  | `Y` |  | The year in the league's Core v2 seasons/{year} paths: the year the season ends for the NBA and NHL (2027 for 2026-27), the year it starts for soccer (2026 for 2026-27), and the calendar year for the NFL, MLB and college football. |
 | `limit` | `limit` |  |  | `Y` | Maximum number of items to return. |
@@ -449,6 +479,10 @@ The injury reports ESPN currently lists for an athlete under one season, one row
 espn_soccer_player_injuries(league='eng.1', athlete_id='93193', season=2026)
 ```
 
+### See Also {#espn_soccer_player_injuries-see-also}
+
+- [`espn_soccer_injuries`](../site/other.md#espn_soccer_injuries) — the league-wide injury feed, every team in one request (Site v2).
+
 ## espn_soccer_player_notes
 
 Athlete notes.
@@ -459,6 +493,7 @@ Athlete notes.
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `eng.1` (required; no default). ESPN lists every slug (`eng.1`, `esp.1`, `uefa.champions`, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after `/leagues/` in each item's `$ref`. |
 | `athlete_id` | `athlete_id` |  | `Y` |  | athlete_id path parameter. |
 
 ### Returns {#espn_soccer_player_notes-returns}
@@ -493,6 +528,7 @@ Athlete vs athlete.
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `eng.1` (required; no default). ESPN lists every slug (`eng.1`, `esp.1`, `uefa.champions`, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after `/leagues/` in each item's `$ref`. |
 | `athlete_id` | `athlete_id` |  | `Y` |  | athlete_id path parameter. |
 | `opp_id` | `opp_id` |  | `Y` |  | opp_id path parameter. |
 

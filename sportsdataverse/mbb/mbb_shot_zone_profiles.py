@@ -8,7 +8,7 @@ stats.ncaa.org shot charts (``ncaa_{mbb,wbb}_shots``) onto its shot rows, every 
 binds it.
 
 * **Zones** are the shot chart's own ``shot_zone``
-  (:func:`sportsdataverse.mbb.mbb_shots_adapter.classify_zone_geometry`): ``rim`` within 4 ft,
+  (:func:`sportsdataverse.mbb.mbb_shots_adapter.classify_zone_geometry`): ``rim`` under 4 ft,
   ``paint`` and ``mid`` both ``mid`` here, ``corner3`` a three with ``|x| >= 21`` ft and
   ``|y| <= 9`` ft (the baseline band), ``abovebreak3`` every other three.
 * **Ids.** ``team_id`` is the ESPN team id (Int64), ``player_id`` the stats.ncaa.org player id
@@ -53,8 +53,8 @@ def ncaa_shot_zone_rows(shots: pl.DataFrame, pbp: pl.DataFrame) -> pl.DataFrame:
             name), ``espn_team_id``, ``shooter_player_id``, ``shooter_clean_name``, ``shot_zone``,
             ``made``, ``point_value``), in the release's order.
         pbp: ``load_ncaa_{mbb,wbb}_pbp`` rows (``contest_id``, ``shot_value``, ``event_result``,
-            ``player_1_id``, ``assist_player``), in the release's order. Pass an empty frame to
-            leave every assist unknown.
+            ``player_1_id``, and ``is_assisted`` or, in seasons built before it, ``assist_player``), in
+            the release's order. Pass an empty frame to leave every assist unknown.
 
     Returns:
         One row per field-goal attempt in
@@ -77,7 +77,11 @@ def ncaa_shot_zone_rows(shots: pl.DataFrame, pbp: pl.DataFrame) -> pl.DataFrame:
                 (pl.col("event_result") == "made").alias("_p_made"),
                 pl.col("shot_value").alias("_p_value"),
                 pl.col("player_1_id").alias("_p_shooter"),
-                pl.col("assist_player").is_not_null().alias("_p_ast"),
+                (
+                    (pl.col("is_assisted") == True)
+                    if "is_assisted" in pbp.columns
+                    else pl.col("assist_player").is_not_null()
+                ).alias("_p_ast"),
             )
         )
         s = s.join(fg, on=["contest_id", "_k"], how="left")

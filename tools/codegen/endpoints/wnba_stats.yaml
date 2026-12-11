@@ -1033,7 +1033,7 @@ endpoints:
     see_also:
     - name: nba_stats_drafthistory
       note: the NBA sibling wrapper (same resultSets envelope, LeagueID=00)
-      url: https://sportsdataverse-py.sportsdataverse.org/docs/nba/reference/nba_stats
+      url: https://py.sportsdataverse.org/docs/nba/reference/nba_stats#nba_stats_drafthistory
     - name: wehoop
       note: R sister package for the WNBA stats API
       url: https://wehoop.sportsdataverse.org
@@ -1295,6 +1295,47 @@ endpoints:
   returns_schema: native/wnba_stats/gamerotation
   short: gamerotation
   summary: GET /stats/gamerotation
+- docstring:
+    notes:
+    - Rows come from the payload's ``leaders`` list (result set ``Leaders``), the
+      columns of ``nba_stats_gravityleaders``.
+    - 'stats.wnba.com answers 2024 and earlier seasons with an empty HTTP 500, raised
+      as ``AssetFetchError``. Measured 2026-12-07: 2025 and 2026 answer, regular season
+      and playoffs.'
+    - 'Qualified players only: a server-side minimum, as on the NBA wrapper, that
+      no query parameter lifts (62 players for the full 2025 regular season).'
+  example_args:
+    league_id: '10'
+    season: '2025'
+  extra_params:
+  - default: '10'
+    name: league_id
+    query_key: LeagueID
+    type: str
+  - default: null
+    description: 'Season, a year, e.g. ``2025``. Defaults by a calendar cutoff, not
+      by rows: the current year from June (before June the previous year); with ``Playoffs``,
+      from October (so in September, the previous year). 2024 and earlier answer HTTP
+      500.'
+    name: season
+    query_key: Season
+    transform: season_latest_with_data
+    type: str
+  - default: Regular Season
+    description: Season type label, ``Regular Season`` (the default) or ``Playoffs``.
+    name: season_type
+    query_key: SeasonType
+    type: str
+  - default: '0'
+    description: Team filter; ``0`` (the default) for every team.
+    name: team_id_nullable
+    query_key: TeamID
+    type: str
+  parser: parse_wnba_stats_result_sets
+  path: /stats/gravityleaders
+  returns_schema: native/wnba_stats/gravityleaders
+  short: gravityleaders
+  summary: Gravity leaders, one row per qualified player; 2025 onward.
 - docstring:
     parsed_doc: A dict of DataFrames keyed by result-set name (``HomePageLeaders``,
       ``LeagueAverage``, ``LeagueMax``)
@@ -6265,6 +6306,48 @@ endpoints:
   returns_schema: native/wnba_stats/shotchartlineupdetail
   short: shotchartlineupdetail
   summary: GET /stats/shotchartlineupdetail
+- docstring:
+    notes:
+    - Rows come from the payload's ``shots`` list (result set ``Shots``), the columns
+      of ``nba_stats_shotqualityleaders``.
+    - 'stats.wnba.com answers 2024 and earlier seasons with an empty HTTP 500, raised
+      as ``AssetFetchError``. Measured 2026-12-07: 2025 and 2026 answer, regular season
+      and playoffs.'
+    - 'Qualified players only: a server-side minimum, as on the NBA wrapper, that
+      no query parameter lifts (61 players for the full 2025 regular season).'
+  example_args:
+    league_id: '10'
+    season: '2025'
+  extra_params:
+  - default: '10'
+    name: league_id
+    query_key: LeagueID
+    type: str
+  - default: null
+    description: 'Season, a year, e.g. ``2025``. Defaults by a calendar cutoff, not
+      by rows: the current year from June (before June the previous year); with ``Playoffs``,
+      from October (so in September, the previous year). 2024 and earlier answer HTTP
+      500.'
+    name: season
+    query_key: Season
+    transform: season_latest_with_data
+    type: str
+  - default: Regular Season
+    description: Season type label, ``Regular Season`` (the default) or ``Playoffs``.
+    name: season_type
+    query_key: SeasonType
+    type: str
+  - default: '0'
+    description: Team filter; ``0`` (the default) for every team.
+    name: team_id_nullable
+    query_key: TeamID
+    type: str
+  parser: parse_wnba_stats_result_sets
+  path: /stats/shotqualityleaders
+  returns_schema: native/wnba_stats/shotqualityleaders
+  short: shotqualityleaders
+  summary: Shot quality (shot difficulty) leaders, one row per qualified shooter;
+    2025 onward.
 - docstring:
     parsed_doc: A dict of DataFrames keyed by result-set name (``OverallTeamDashboard``,
       ``Last5Min5PointTeamDashboard``, ``Last3Min5PointTeamDashboard``, ``Last1Min5PointTeamDashboard``,

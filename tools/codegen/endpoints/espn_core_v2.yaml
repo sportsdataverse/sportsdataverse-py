@@ -177,6 +177,8 @@ endpoints:
       season_type: 2
       group_id: 90
 - short: season_type_leaders
+  related:
+    leaders: 'the same leaderboard as a table, for a chosen season and season type (Web v3; empty for soccer and lacrosse, HTTP 404 for cricket).'
   returns_schema: season_type_leaders
   scope: universal
   path: /{sport}/leagues/{league}/seasons/{season}/types/{season_type}/leaders
@@ -187,7 +189,7 @@ endpoints:
   - name: season_type
     type: int|str
     required: true
-  parser: parse_items
+  parser: parse_core_leaders
   docstring:
     notes:
     - sports: [soccer]
@@ -482,6 +484,12 @@ endpoints:
     type: bool
     default: true
     transform: bool_str
+    description: >-
+      True for active athletes only, False for inactive ones, None to send no filter (every athlete).
+      The NBA, NFL, MLB, NHL, men's and women's college basketball and hockey, college football and
+      golf take it and default to True. Soccer, the CFL, UFL, XFL, the WNBA, the G League, the NBL,
+      FIBA, Olympic and summer-league basketball, and college baseball and softball answer HTTP 400
+      for it, so they default to None. Core v2 serves no cricket at all (those wrappers are deprecated).
   - name: limit
     query_key: limit
     type: int
@@ -490,6 +498,41 @@ endpoints:
     query_key: page
     type: int
     default: 1
+  # Core v2 answered HTTP 400 "'active' query param not supported for sport/league" for
+  # ``active=true`` in each of the 30 league prefixes below (29 ESPN leagues: soccer and epl are both eng.1), and 200 without it (one sequential probe per league,
+  # 2026-12-05, #1526). nba, wbb, mbb, cfb, nfl, mlb, nhl, mch, wch and all ten golf slugs answered
+  # 200 with it. ``null`` sends no ``active``.
+  league_defaults:
+    wnba: {active: null}
+    nbagl: {active: null}
+    nbl: {active: null}
+    fiba: {active: null}
+    olympics_mbk: {active: null}
+    olympics_wbk: {active: null}
+    nbasl_lv: {active: null}
+    nbasl_ut: {active: null}
+    nbasl_ca: {active: null}
+    nbasl_sac: {active: null}
+    nbasl_orl: {active: null}
+    nbasl_gs: {active: null}
+    college_baseball: {active: null}
+    college_softball: {active: null}
+    ufl: {active: null}
+    xfl: {active: null}
+    cfl: {active: null}
+    soccer: {active: null}
+    epl: {active: null}
+    laliga: {active: null}
+    bundesliga: {active: null}
+    seriea: {active: null}
+    ligue1: {active: null}
+    mls: {active: null}
+    ligamx: {active: null}
+    ucl: {active: null}
+    uel: {active: null}
+    nwsl: {active: null}
+    wwc: {active: null}
+    wc: {active: null}
   parser: parse_items
 - short: athlete_core
   returns_schema: athlete_core
@@ -514,7 +557,7 @@ endpoints:
     type: int
     required: false
     optional_segment: true
-  parser: parse_items
+  parser: parse_athlete_career_stats
   example_args:
     athlete_id: '4239'
 - short: athlete_statisticslog
@@ -536,9 +579,10 @@ endpoints:
   - name: athlete_id
     type: int|str
     required: true
-  parser: parse_items
+  parser: parse_athlete_eventlog
+  # 4239 answered 404 (no current-season log); 3945274 answered 20 games (2026-12-05).
   example_args:
-    athlete_id: '4239'
+    athlete_id: '3945274'
 - short: athlete_contracts
   returns_schema: athlete_contracts
   scope: universal
@@ -584,6 +628,8 @@ endpoints:
   example_args:
     athlete_id: '4239'
 - short: athlete_injuries
+  related:
+    injuries: the league-wide injury feed, every team in one request (Site v2).
   scope: universal
   summary: >-
     The injury reports ESPN currently lists for an athlete under one season, one row per report.
@@ -1237,6 +1283,8 @@ endpoints:
     event_id: '401584793'
     official_id: '1'
 - short: teams_core
+  related:
+    teams_site: the team list itself, with names and ids (Site v2).
   scope: universal
   path: /{sport}/leagues/{league}/teams
   extra_params:
@@ -1257,6 +1305,8 @@ endpoints:
     golf:  # the team shorts answer only for the team match-play leagues
       league: tgl
 - short: team_core
+  related:
+    team: the same team from Site v2.
   returns_schema: team_core
   scope: universal
   path: /{sport}/leagues/{league}/teams/{team_id}
@@ -1418,6 +1468,8 @@ endpoints:
   example_args:
     award_id: '1'
 - short: standings_core
+  related:
+    standings: the standings table itself (ESPN's ``/apis/v2`` Site host).
   scope: universal
   path: /{sport}/leagues/{league}/standings
   # Core v2 answers one {"$ref": ".../seasons/{year}/types/{type}/groups/{group}/standings"}

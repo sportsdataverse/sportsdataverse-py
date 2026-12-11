@@ -1,7 +1,7 @@
 ---
 title: "WNBA — additional Python functions — Play-by-play processing"
 sidebar_label: "Play-by-play processing"
-sidebar_position: 5
+sidebar_position: 6
 description: "WNBA — additional Python functions — Play-by-play processing — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # WNBA — additional Python functions — Play-by-play processing
@@ -46,9 +46,10 @@ shift cannot trade players. Inside each tick (a run of equal
 action's position in the v3 event order, which is recomputed from `v3_pbp` with the package's rule
 (`action_id`, plus the named v3 repairs `sub_before_last_ft`, `putback_reb_before_make`,
 `reb_after_its_miss`, `replay_at_typed_position`, `period_row_at_typed_position`,
-`ft_in_typed_order` and `ft_in_trip_order`, the last only where the live ball backs attempt order; the last
-four need `score_home` and `score_away`, and `reb_after_its_miss` needs `team_id`, each read when
-`v3_pbp` carries it). An
+`ft_in_typed_order`, `ft_in_trip_order` (only where the live ball backs attempt order) and
+`own_sub_after_own_events`; `replay_at_typed_position` through `ft_in_trip_order` need `score_home`
+and `score_away`, and `reb_after_its_miss` and `own_sub_after_own_events` need `team_id`, the
+latter also `player_name`, each read when `v3_pbp` carries it). An
 unaligned row keeps the key of the aligned row before it in the tick, and a tick with no aligned row
 gets the named repairs R1 / R2. A game is placed only when at
 least 95% of its rows align in the first pass (so the second pass changes the order inside a placed
@@ -394,7 +395,7 @@ to the rotation endpoint.  Never raises on malformed payloads.
 
 **Returns**
 
-Polars (or pandas) DataFrame with one row per PBP action and columns `home_player_1` … `home_player_5`, `away_player_1` … `away_player_5` (all Int64), plus the `action_number` join key.
+Polars (or pandas) DataFrame with one row per PBP action and columns `home_player_1` … `home_player_5`, `away_player_1` … `away_player_5` (all Int64), plus the `game_id` / `order_index` row key (`action_number` repeats on paired events).
 
 No returns table is published for this function: no capture: it reads stats.wnba.com, which answers HTTP 403 to the datacenter IP the docs are built on; the function works from a residential IP.
 
@@ -414,7 +415,8 @@ print(type(oc_pd))
 
 from sportsdataverse.wnba.wnba_engine import wnba_enhanced_pbp
 enh = wnba_enhanced_pbp("1022400001")
-joined = enh.join(oc, on="action_number", how="left")
+# a finished game: order_index is each fetch's own row order, so both calls must see the same feed
+joined = enh.join(oc, on=["game_id", "order_index"], how="left")  # action_number repeats on paired events
 ```
 
 ### wnba_pbp_disk {#wnba_pbp_disk}

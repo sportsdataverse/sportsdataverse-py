@@ -26,6 +26,7 @@ from typing import TYPE_CHECKING, Union
 
 import polars as pl
 
+from sportsdataverse.mlb.mlb_hitting_constants import filter_season_type, season_type_game_types
 from sportsdataverse.mlb.mlb_pitching_constants import get_baselines
 
 if TYPE_CHECKING:  # pragma: no cover -- annotation-only imports
@@ -90,19 +91,36 @@ def _pitcher_rates(pitches: pl.DataFrame, season: int) -> pl.DataFrame:
     return per_pitcher.with_columns(pl.lit(season).cast(pl.Int64).alias("season"))
 
 
-def x_era(pitches: pl.DataFrame, season: int, *, return_as_pandas: bool = False) -> "Union[pl.DataFrame, pd.DataFrame]":
+def x_era(
+    pitches: pl.DataFrame, season: int, *, season_type: str = "regular", return_as_pandas: bool = False
+) -> "Union[pl.DataFrame, pd.DataFrame]":
     """Parametric xERA from Statcast expected wOBA allowed.
 
+    The frame is first cut to one season type by Savant's ``game_type``
+    (:func:`sportsdataverse.mlb.mlb_hitting_constants.filter_season_type`), so
+    spring training, exhibition and All-Star batted balls never count. Nothing
+    is fit: a ``season_type="postseason"`` table converts postseason expected
+    wOBA allowed to the ERA scale with the same regular-season league
+    baselines (league ERA, league wOBA, wOBA scale, PA per 9) as the regular
+    table, so the two are on one scale.
+
     Args:
-        pitches: Raw (or feature-substrate) pitch frame carrying ``pitcher``
-            and ``estimated_woba_using_speedangle``.
+        pitches: Raw (or feature-substrate) pitch frame carrying ``pitcher``,
+            ``estimated_woba_using_speedangle`` and ``game_type``.
         season: Season year (selects the league baseline via
             :func:`sportsdataverse.mlb.mlb_pitching_constants.get_baselines`).
+        season_type: ``"regular"`` (default, ``game_type == "R"``) or
+            ``"postseason"`` (``game_type`` in ``F``/``D``/``L``/``W``).
         return_as_pandas: When ``True``, return a ``pandas.DataFrame``.
 
     Returns:
-        ``pitcher``, ``season``, ``x_woba``, ``x_era``. Empty input returns a
-        zero-row frame with this schema.
+        ``pitcher``, ``season``, ``x_woba``, ``x_era`` over the chosen season
+        type's batted balls only. Empty input, or input with no rows of that
+        season type, returns a zero-row frame with this schema.
+
+    Raises:
+        ValueError: ``season_type`` is unknown, or ``pitches`` has rows but no
+            ``game_type`` column.
 
     Example:
         Quick start::
@@ -116,6 +134,9 @@ def x_era(pitches: pl.DataFrame, season: int, *, return_as_pandas: bool = False)
 
         .. _baseballr: https://baseballr.sportsdataverse.org
     """
+    season_type_game_types(season_type)
+    if pitches is not None and pitches.height > 0:
+        pitches = filter_season_type(pitches, season_type)
     if pitches is None or pitches.height == 0 or "estimated_woba_using_speedangle" not in pitches.columns:
         out = pl.DataFrame(schema=_XERA_SCHEMA)
         return out.to_pandas() if return_as_pandas else out
@@ -133,7 +154,7 @@ def x_era(pitches: pl.DataFrame, season: int, *, return_as_pandas: bool = False)
 
 
 def siera_like(
-    pitches: pl.DataFrame, season: int, *, return_as_pandas: bool = False
+    pitches: pl.DataFrame, season: int, *, season_type: str = "regular", return_as_pandas: bool = False
 ) -> "Union[pl.DataFrame, pd.DataFrame]":
     """SIERA-like ERA estimator from K%/BB%/GB% (**experimental / provisional**).
 
@@ -142,17 +163,27 @@ def siera_like(
     placeholders** (not yet OLS-fitted — the Task-4.2 next-season-ERA fit has
     not landed). Treat the output as directionally indicative, not a calibrated
     ERA; use :func:`x_era` (oracle-gated vs Savant's xERA) for a fitted number.
+    The frame is first cut to one season type by Savant's ``game_type``, as in
+    :func:`x_era`.
 
     Args:
-        pitches: Raw pitch frame carrying ``pitcher``, ``events``, and
-            (optionally) ``bb_type``.
+        pitches: Raw pitch frame carrying ``pitcher``, ``events``,
+            ``game_type`` and (optionally) ``bb_type``.
         season: Season year (unused in the formula itself, carried through
             for join convenience with :func:`x_era`).
+        season_type: ``"regular"`` (default, ``game_type == "R"``) or
+            ``"postseason"`` (``game_type`` in ``F``/``D``/``L``/``W``).
         return_as_pandas: When ``True``, return a ``pandas.DataFrame``.
 
     Returns:
         ``pitcher``, ``season``, ``k_pct``, ``bb_pct``, ``gb_pct``,
-        ``siera_like``. Empty input returns a zero-row frame with this schema.
+        ``siera_like`` over the chosen season type's plate appearances only.
+        Empty input, or input with no rows of that season type, returns a
+        zero-row frame with this schema.
+
+    Raises:
+        ValueError: ``season_type`` is unknown, or ``pitches`` has rows but no
+            ``game_type`` column.
 
     Example:
         Quick start::
@@ -166,6 +197,9 @@ def siera_like(
 
         .. _baseballr: https://baseballr.sportsdataverse.org
     """
+    season_type_game_types(season_type)
+    if pitches is not None and pitches.height > 0:
+        pitches = filter_season_type(pitches, season_type)
     if pitches is None or pitches.height == 0 or "events" not in pitches.columns:
         out = pl.DataFrame(schema=_SIERA_SCHEMA)
         return out.to_pandas() if return_as_pandas else out
@@ -188,19 +222,27 @@ def siera_like(
 
 
 def mlb_pitch_era(
-    pitches: pl.DataFrame, seasons: int, *, return_as_pandas: bool = False
+    pitches: pl.DataFrame, seasons: int, *, season_type: str = "regular", return_as_pandas: bool = False
 ) -> "Union[pl.DataFrame, pd.DataFrame]":
     """Combined xERA + SIERA-like estimator (model ③).
 
     Args:
-        pitches: Raw pitch frame (from :func:`sportsdataverse.mlb.mlb_statcast_search`).
+        pitches: Raw pitch frame (from :func:`sportsdataverse.mlb.mlb_statcast_search`),
+            with ``game_type``.
         seasons: Season year.
+        season_type: ``"regular"`` (default, ``game_type == "R"``) or
+            ``"postseason"`` (``game_type`` in ``F``/``D``/``L``/``W``).
         return_as_pandas: When ``True``, return a ``pandas.DataFrame``.
 
     Returns:
         ``pitcher``, ``season``, ``x_woba``, ``x_era``, ``k_pct``, ``bb_pct``,
-        ``gb_pct``, ``siera_like``. Empty input returns a zero-row frame with
-        this schema.
+        ``gb_pct``, ``siera_like`` over the chosen season type's pitches only
+        (see :func:`x_era`). Empty input, or input with no rows of that season
+        type, returns a zero-row frame with this schema.
+
+    Raises:
+        ValueError: ``season_type`` is unknown, or ``pitches`` has rows but no
+            ``game_type`` column.
 
     Example:
         Quick start::
@@ -214,13 +256,17 @@ def mlb_pitch_era(
 
         .. _baseballr: https://baseballr.sportsdataverse.org
     """
+    season_type_game_types(season_type)
+    if pitches is not None and pitches.height > 0:
+        pitches = filter_season_type(pitches, season_type)
     if pitches is None or pitches.height == 0:
         out = pl.DataFrame(schema=_COMBINED_SCHEMA)
         return out.to_pandas() if return_as_pandas else out
 
-    xe = x_era(pitches, seasons)
-    sr = siera_like(pitches, seasons)
-    assert xe.schema["pitcher"] == sr.schema["pitcher"]
-    out = xe.join(sr.drop("season"), on="pitcher", how="full", coalesce=True)
+    xe = x_era(pitches, seasons, season_type=season_type)
+    sr = siera_like(pitches, seasons, season_type=season_type)
+    assert xe.schema["pitcher"] == sr.schema["pitcher"] and xe.schema["season"] == sr.schema["season"]
+    # Join on season too, so a SIERA-only pitcher (no batted ball for xERA) keeps it.
+    out = xe.join(sr, on=["pitcher", "season"], how="full", coalesce=True)
     out = out.select("pitcher", "season", "x_woba", "x_era", "k_pct", "bb_pct", "gb_pct", "siera_like")
     return out.to_pandas() if return_as_pandas else out

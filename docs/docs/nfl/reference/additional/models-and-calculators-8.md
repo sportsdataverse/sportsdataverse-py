@@ -1,7 +1,7 @@
 ---
 title: "NFL — additional Python functions — Models and calculators: enrich_nfl–get_2pt"
 sidebar_label: "Models and calculators: enrich_nfl–get_2pt"
-sidebar_position: 24
+sidebar_position: 25
 description: "NFL — additional Python functions — Models and calculators: enrich_nfl–get_2pt — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # NFL — additional Python functions — Models and calculators: enrich_nfl–get_2pt
@@ -530,6 +530,67 @@ from sportsdataverse.nfl.nfl_kicker_rating import env_adjusted_make_prob
 fg = pl.read_parquet("tests/fixtures/nfl_scheme/fg_attempts_2019_2023.parquet")
 out = env_adjusted_make_prob(fg)
 print(out.select("base_make_prob", "exp_make_prob").describe())
+```
+
+### fei_ratings {#fei_ratings}
+
+`fei_ratings(plays: 'pl.DataFrame', *, config: 'RatingsConfig | None' = None) -> 'pl.DataFrame'`
+
+One row per team: opponent-adjusted EPA per drive (the NFL twin of the CFB `fei_*`).
+
+Drive value is the summed `epa` of a possession's plays less kickoffs,
+punts and kneel-downs: from the EP of its first snap to the EP before the
+punt, or through the field goal, extra point, score or turnover that ended
+it. Returns and coverage stay in `adj_st_epa`; field goals and extra
+points count in both, here as drive outcomes. A fragment with no scrimmage
+snap (an extra point alone after a return touchdown) is not a drive. There
+is no win-probability window (the CFB `fei_*` keep garbage time too).
+Plays are grouped by `(game_id, fixed_drive, posteam)`: nflfastR's
+`fixed_drive` sometimes carries two possession teams (a return
+turnover), and each team keeps its own plays. The drive totals are fit
+through `opponent_adjusted_ridge`, the solver the other NFL
+components use, with a `+1` home / `0` neutral / `-1` road
+home-field term (a null `location` counts as a home game).
+
+Each team carries its own offense and defense indicator beside a free
+intercept, so each side's coefficients sum to zero and the levels are
+absolute: `fei_off` is the EPA a team's offense adds per drive against an
+average defense on a neutral field, and the league average is the fitted
+intercept (about -0.05 EPA per drive in 2023), not 0. The CFB
+`sportsdataverse.cfb.cfb_ratings.fei_ratings` instead fits the
+dropped-reference-level ridge, which places every team relative to the
+alphabetically first one.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `plays` | `DataFrame` |  | A `load_nfl_pbp`-schema frame carrying `game_id`, `fixed_drive`, `posteam`, `defteam`, `home_team`, `location`, `play_type`, `epa`, `qb_kneel`. Not pre-aggregated to drives. |
+| `config` | `RatingsConfig \| None` | `None` | Tuning knobs; only `fei_ridge_lambda` is consulted (a penalty in drives: a full season's ~190 drives a team keeps about `190 / (190 + fei_ridge_lambda)` of its signal, a week-3 vintage about a third). Defaults to `RatingsConfig`. |
+
+**Returns**
+
+One row per `team_id` (Utf8) with `fei_off` (EPA per drive the offense adds, higher is better), `fei_def` (EPA per drive allowed, lower is better) and `fei_net` (`fei_off - fei_def`), all Float64. Zero-row, correctly-typed on empty/fully-filtered input.
+
+| col_name | type | description |
+|---|---|---|
+| `team_id` | String | Team identifier (character join key). |
+| `fei_off` | Float64 | Opponent-adjusted EPA per drive the offense adds (higher is better); the league's fei_ratings docstring gives the drive definition and level convention. |
+| `fei_def` | Float64 | Opponent-adjusted EPA allowed per drive (lower is better); the league's fei_ratings docstring gives the drive definition and level convention. |
+| `fei_net` | Float64 | fei_off minus fei_def, opponent-adjusted net EPA per drive. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `polars.exceptions.ColumnNotFoundError` | If `plays` lacks one of the columns listed under `plays`. |
+
+**Example**
+
+```python
+from sportsdataverse.nfl.nfl_ratings import fei_ratings
+fei = fei_ratings(pbp)
+fei.sort("fei_net", descending=True).head()
 ```
 
 ### fg_make_probability {#fg_make_probability}

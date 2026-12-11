@@ -237,6 +237,7 @@ Release: [wnba_stats_game_lineups](https://github.com/sportsdataverse/sportsdata
 |---|---|---|
 | `game_id` | String | Unique game identifier. |
 | `action_number` | Int64 | Sequential action number within a game (V3 PBP). |
+| `order_index` | Int64 | The pbp row's own event order within the game (absent from releases built before the lineups carried it; null where the pbp had no usable row key). One row per pbp row; action_number repeats on paired events (block + miss, steal + turnover), so join the pbp on (game_id, order_index) when both releases come from the same build. |
 | `period` | Int64 | Period of the game (1-4 quarters; 5+ for OT). |
 | `home_player_1` | Int64 | stats.wnba.com identifier of home on-court player 1 of 5 for the lineup stint. |
 | `home_player_2` | Int64 | stats.wnba.com identifier of home on-court player 2 of 5 for the lineup stint. |
@@ -471,6 +472,10 @@ Release: [wnba_stats_shots](https://github.com/sportsdataverse/sportsdataverse-d
 ```python
 load_wnba_stats_shots(seasons=2026)
 ```
+
+### See Also {#load_wnba_stats_shots-see-also}
+
+- [sdvplot](https://sdvplot.sportsdataverse.org/) — court_coords() converts x_legacy / y_legacy to the court surface("wnba") draws
 
 ## load_wnba_stats_team_boxscores
 

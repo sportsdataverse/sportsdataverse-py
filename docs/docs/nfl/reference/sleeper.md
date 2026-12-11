@@ -9,6 +9,10 @@ toc_max_heading_level: 2
 
 `sportsdataverse.nfl` — 15 endpoints.
 
+**See also** (this API family):
+
+- [Sleeper API docs](https://docs.sleeper.com/) — official route reference (keyless, read-only, ~1000 req/min; fetch /players/nfl at most once a day)
+
 ## sleeper_draft
 
 A draft.

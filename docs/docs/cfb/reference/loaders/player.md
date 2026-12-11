@@ -7,6 +7,33 @@ toc_max_heading_level: 2
 ---
 # CFB dataset loaders — Player
 
+## load_cfb_players_crosswalk
+
+Release: [cfb_crosswalk](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/cfb_crosswalk) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/cfb_crosswalk/cfb_players_crosswalk_{season}.parquet`
+
+:::caution[Coverage]
+One row per ESPN athlete and ESPN team in a season that at least one of CBS, Fox or Yahoo matched, from their box scores. 2016 is CBS-only: Fox and Yahoo ids start in 2017. Rarely, one provider id maps to two ESPN athlete ids, so a join from the provider side can return extra rows. For one table across seasons and sources (also NCAA, 247Sports and On3), use load_cfb_player_aliases.
+:::
+
+### Returns {#load_cfb_players_crosswalk-returns}
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int32 | College football season (the fall year). |
+| `espn_team_id` | Int32 | ESPN team id the athlete played for that season. A player on two teams in one season has one row per team. |
+| `espn_athlete_id` | String | ESPN athlete id as a string (e.g. '4683912'). Cast it before joining ESPN player loaders such as load_cfb_player_box, which carry it as an integer; load_cfb_player_aliases keeps it as a string. |
+| `espn_player_name` | String | Player name as ESPN's game rosters give it. |
+| `cbs_player_id` | String | CBS Sports player id matched to the ESPN athlete for this team and season (e.g. '26698324'); null when no CBS box score in the season names the player. Filled 87-100% of rows from 2016. |
+| `cbs_player_name` | String | Player name as CBS Sports prints it in its box scores; null when cbs_player_id is null. |
+| `fox_athlete_id` | String | Fox Sports player id matched to the ESPN athlete for this team and season (e.g. '188486'); null when no Fox box score names the player. Empty in 2016 (Fox history starts in 2017), 83-95% from 2017. |
+| `fox_player_name` | String | Player name as Fox Sports prints it in its box scores; null when fox_athlete_id is null. |
+| `yahoo_player_id` | String | Yahoo Sports player id in Yahoo's dotted form (e.g. 'ncaaf.p.323333'); null when no Yahoo box score names the player. Empty in 2016 and 31-64% filled in 2017-2022, 91-94% from 2023. |
+| `yahoo_player_name` | String | Player name as Yahoo Sports prints it in its box scores; null when yahoo_player_id is null. |
+
+```python
+load_cfb_players_crosswalk(seasons=2024)
+```
+
 ## load_cfb_player_box
 
 Release: [espn_cfb_player_box](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_cfb_player_box) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_cfb_player_box/player_box_{season}.parquet`
@@ -93,7 +120,7 @@ load_cfb_player_box(seasons=2024)
 Release: [cfb_groups](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/cfb_groups) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/cfb_groups/cfb_player_aliases.parquet`
 
 :::caution[Coverage]
-One season-less file: every player id another source (cbs, fox, ncaa, yahoo) uses for an ESPN athlete (athlete_id, a string; athlete_id_source = espn), with the ESPN team the match was made on (team_id) and the seasons it held (valid_from / valid_to, inclusive). match_method and match_confidence carry the matching leg's own method and score. Filter on source before joining on source_player_id. stats.ncaa.org roster ids (source ncaa) are new every season. Seasons are the STARTING year (2025 = the fall 2025 season).
+One season-less file: every player id another source (cbs, fox, ncaa, yahoo, and the 247Sports / On3 recruit ids as sports247 / on3) uses for an ESPN athlete (athlete_id, a string; athlete_id_source = espn), with the ESPN team the match was made on (team_id) and the seasons it held (valid_from / valid_to, inclusive). match_method and match_confidence carry the matching leg's own method and score. Filter on source before joining on source_player_id. stats.ncaa.org roster ids (source ncaa) are new every season. Seasons are the STARTING year (2025 = the fall 2025 season).
 :::
 
 ### Returns {#load_cfb_player_aliases-returns}
@@ -103,14 +130,14 @@ One season-less file: every player id another source (cbs, fox, ncaa, yahoo) use
 | `league` | String | League code of the table ("cfb"). |
 | `athlete_id` | String | ESPN athlete id the provider id points to, as a string (e.g. "4433134"). Join on it to reach ESPN player data; the ESPN player loaders (load_cfb_player_box and its siblings) carry it as Int64, so cast first with pl.col("athlete_id").cast(pl.Int64). |
 | `athlete_id_source` | String | Id space of athlete_id; always "espn" in this table. |
-| `source` | String | Provider whose player id this is (in this table: cbs, fox, ncaa, yahoo). |
+| `source` | String | Provider whose player id this is (in this table: cbs, fox, ncaa, on3, sports247, yahoo). An on3 or sports247 row is a recruit: its season is the recruiting class and its team the school the recruit committed to. |
 | `source_player_id` | String | The source's own player id (e.g. Yahoo ncaaf.p.316907, Fox 76284). It means something only within its source, so filter on source first. stats.ncaa.org roster ids (source ncaa) are new every season. |
-| `team_id` | String | ESPN team id (a string) the athlete was on in these seasons: the team block the match was made in, an ESPN team-season of load_cfb_team_group_seasons. |
-| `source_team_id` | String | The source's own team id when the matching leg gives one (the season's stats.ncaa.org team id; the Fox / Yahoo / CBS team for the NFL); null otherwise. |
+| `team_id` | String | ESPN team id (a string) the athlete was on in these seasons: the team block the match was made in, an ESPN team-season of load_cfb_team_group_seasons. On an on3 or sports247 recruit row it is the school the recruit committed to, whatever team the athlete later played for. |
+| `source_team_id` | String | The source's own team id when the matching leg gives one (the season's stats.ncaa.org team id; Fox's team id on rows from the CFB rosters crosswalk; the On3 school key of an On3 recruit's commitment); null otherwise. |
 | `valid_from` | Int32 | First season the id is on that team, inclusive (STARTING year: 2025 = the fall 2025 season). |
 | `valid_to` | Int32 | Last season the id is on that team, inclusive (STARTING year: 2025 = the fall 2025 season). A gap or a change of match method splits the window into two rows. |
-| `match_method` | String | The matching leg's own method (exact_name, fuzzy_jw, the NCAA tiers name_jersey / name / last_jersey / jaro_winkler, CFB rosters name); crosswalk for a leg that names none; propagated when a pair matched in another season was carried to this provider id; override for a hand-verified override. |
-| `match_confidence` | Float64 | The leg's own match confidence where it gives one (the lowest in the window); the NCAA tiers score 1.0 / 0.95 / 0.9 / 0.85; null otherwise. |
+| `match_method` | String | The matching leg's own method (exact_name, fuzzy_jw, the NCAA tiers name_jersey / name / last_jersey / jaro_winkler, CFB rosters name, the 247Sports / On3 recruit tiers name_position / name); crosswalk for a leg that names none; propagated when a pair matched in another season was carried to this provider id; override for a hand-verified override. |
+| `match_confidence` | Float64 | The leg's own match confidence where it gives one (the lowest in the window); the NCAA tiers score 1.0 / 0.95 / 0.9 / 0.85, the recruit tiers name_position / name 1.0 / 0.95, and CFB rosters name 0.95; null otherwise. |
 | `evidence` | String | The release asset or sportsdataverse/sdv-reference-data file the row came from. |
 
 ```python

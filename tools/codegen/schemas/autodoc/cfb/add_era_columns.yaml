@@ -62,7 +62,7 @@ columns:
   type: character
   description: ''
 - name: yds_penalty
-  type: character
+  type: integer
   description: ''
 - name: penalty_1st_conv
   type: logical

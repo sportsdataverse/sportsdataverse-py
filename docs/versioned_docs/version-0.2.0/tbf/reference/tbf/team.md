@@ -7,6 +7,12 @@ toc_max_heading_level: 2
 ---
 # TBF — TBF app API (miniappapi.tbf.org.tr, Turkey: BSL, TBL, KBSL) — Team
 
+**See also** (this API family):
+
+- [TBF](https://www.tbf.org.tr) — the Turkish Basketball Federation whose app backend these wrappers read
+- [wehoop](https://wehoop.sportsdataverse.org) — SportsDataverse women's basketball (R)
+- [hoopR](https://hoopR.sportsdataverse.org) — SportsDataverse men's basketball (R)
+
 ## tbf_team_box
 
 Team totals of a finished game with the team-credited rebounds, turnovers and fouls.

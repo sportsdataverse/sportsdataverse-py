@@ -297,16 +297,16 @@ out
     │ ---     ┆ --- ┆ ---  ┆ ---  ┆ ---  │
     │ str     ┆ str ┆ str  ┆ str  ┆ str  │
     ╞═════════╪═════╪══════╪══════╪══════╡
-    │ 1       ┆ 11  ┆ null ┆ null ┆ null │
-    │ 2       ┆ 11  ┆ null ┆ null ┆ null │
-    │ 3       ┆ 11  ┆ null ┆ null ┆ null │
-    │ 4       ┆ 11  ┆ null ┆ null ┆ null │
-    │ 5       ┆ 11  ┆ null ┆ null ┆ null │
-    │ 6       ┆ 11  ┆ null ┆ null ┆ null │
-    │ 7       ┆ 11  ┆ null ┆ null ┆ null │
-    │ 8       ┆ 11  ┆ null ┆ null ┆ null │
-    │ 9       ┆ 11  ┆ null ┆ null ┆ null │
-    │ 10      ┆ 11  ┆ null ┆ null ┆ null │
+    │ 1       ┆ 13  ┆ null ┆ null ┆ null │
+    │ 2       ┆ 13  ┆ null ┆ null ┆ null │
+    │ 3       ┆ 13  ┆ null ┆ null ┆ null │
+    │ 4       ┆ 13  ┆ null ┆ null ┆ null │
+    │ 5       ┆ 13  ┆ null ┆ null ┆ null │
+    │ 6       ┆ 13  ┆ null ┆ null ┆ null │
+    │ 7       ┆ 13  ┆ null ┆ null ┆ null │
+    │ 8       ┆ 13  ┆ null ┆ null ┆ null │
+    │ 9       ┆ 13  ┆ null ┆ null ┆ null │
+    │ 10      ┆ 13  ┆ null ┆ null ┆ null │
     └─────────┴─────┴──────┴──────┴──────┘
 
 
@@ -402,8 +402,8 @@ print("player box rows:", pbox.shape)
     │ Tyler Thomas         ┆ Hofstra                 ┆ 33  ┆ 22.5 │
     │ Xavier Johnson       ┆ S Illinois              ┆ 32  ┆ 22.2 │
     │ David Jones          ┆ Memphis                 ┆ 32  ┆ 21.8 │
-    │ Tyson Acuff          ┆ E Michigan              ┆ 27  ┆ 21.7 │
     │ Dalton Knecht        ┆ Tennessee               ┆ 36  ┆ 21.7 │
+    │ Tyson Acuff          ┆ E Michigan              ┆ 27  ┆ 21.7 │
     │ Jordan Sears         ┆ UT Martin               ┆ 32  ┆ 21.6 │
     │ Tucker DeVries       ┆ Drake                   ┆ 34  ┆ 21.6 │
     └──────────────────────┴─────────────────────────┴─────┴──────┘
@@ -600,8 +600,8 @@ pbox = sdv.mbb.load_mbb_player_boxscore(seasons=[2024])
     │ Ryan Kalkbrenner     ┆ CREI              ┆ 35  ┆ 604.0 ┆ 68.9   │
     │ Cedric Coward        ┆ EWU               ┆ 32  ┆ 494.0 ┆ 68.3   │
     │ Jaylin Williams      ┆ AUB               ┆ 34  ┆ 422.0 ┆ 68.2   │
-    │ Zach Edey            ┆ PUR               ┆ 39  ┆ 983.0 ┆ 67.3   │
     │ Chaz Lanier          ┆ UNF               ┆ 32  ┆ 629.0 ┆ 67.3   │
+    │ Zach Edey            ┆ PUR               ┆ 39  ┆ 983.0 ┆ 67.3   │
     └──────────────────────┴───────────────────┴─────┴───────┴────────┘
 
 
@@ -738,16 +738,16 @@ out
     │ ---   ┆ --- ┆ --- ┆ --- ┆ ---  ┆ ---      │
     │ str   ┆ str ┆ str ┆ str ┆ str  ┆ str      │
     ╞═══════╪═════╪═════╪═════╪══════╪══════════╡
-    │ 1     ┆ 11  ┆ 3   ┆ 8   ┆ null ┆ null     │
-    │ 2     ┆ 11  ┆ 6   ┆ 5   ┆ null ┆ null     │
-    │ 3     ┆ 11  ┆ 5   ┆ 6   ┆ null ┆ null     │
-    │ 4     ┆ 10  ┆ 4   ┆ 6   ┆ null ┆ null     │
-    │ 5     ┆ 10  ┆ 5   ┆ 5   ┆ null ┆ null     │
-    │ 6     ┆ 10  ┆ 4   ┆ 6   ┆ null ┆ null     │
-    │ 7     ┆ 10  ┆ 4   ┆ 6   ┆ null ┆ null     │
-    │ 8     ┆ 10  ┆ 2   ┆ 8   ┆ null ┆ null     │
-    │ 9     ┆ 10  ┆ 4   ┆ 6   ┆ null ┆ null     │
-    │ 10    ┆ 10  ┆ 2   ┆ 8   ┆ null ┆ null     │
+    │ 1     ┆ 13  ┆ 4   ┆ 9   ┆ null ┆ null     │
+    │ 2     ┆ 13  ┆ 6   ┆ 7   ┆ null ┆ null     │
+    │ 3     ┆ 13  ┆ 6   ┆ 7   ┆ null ┆ null     │
+    │ 4     ┆ 12  ┆ 6   ┆ 6   ┆ null ┆ null     │
+    │ 5     ┆ 12  ┆ 4   ┆ 8   ┆ null ┆ null     │
+    │ 6     ┆ 12  ┆ 4   ┆ 8   ┆ null ┆ null     │
+    │ 7     ┆ 12  ┆ 4   ┆ 8   ┆ null ┆ null     │
+    │ 8     ┆ 12  ┆ 5   ┆ 7   ┆ null ┆ null     │
+    │ 9     ┆ 12  ┆ 2   ┆ 10  ┆ null ┆ null     │
+    │ 10    ┆ 12  ┆ 5   ┆ 7   ┆ null ┆ null     │
     └───────┴─────┴─────┴─────┴──────┴──────────┘
 
 

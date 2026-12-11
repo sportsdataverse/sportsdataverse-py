@@ -52,29 +52,30 @@ String ids while the live parsers now emit Int64:
 
 | Loader | String id columns |
 |---|---|
-| `load_pwhl_schedules` | `game_id`, `home_team_id`, `away_team_id` |
 | `load_pwhl_pbp` | `team_id`, `player_team_id`, `home_team_id`, `away_team_id`, `game_season_id` |
 | PWHL box scores | `player_id` |
 | `load_{mbb,nba,wbb,wnba}_rosters` | `athlete_id`, `position_id`, `status_id` |
 | `load_{mbb,nba,wnba}_game_rosters` | `game_id` |
 
 Joining one of those String columns to an Int64 column raises `SchemaError`. Cast
-the release side first. An Int32 id (such as `team_id` in those rosters,
-`load_pwhl_rosters` or `load_pwhl_xg_pbp`) joins an Int64 one as it is. Some loaders
+the release side first. An Int32 id (such as `team_id` in those rosters or
+`load_pwhl_xg_pbp`) joins an Int64 one as it is. Some loaders
 already canonicalize their ids to Int64 at the loader boundary (the CFB loaders, for
 example), so check the schema rather than assuming either way.
 
 ```python
 import polars as pl
-from sportsdataverse.pwhl import load_pwhl_schedules, pwhl_schedule
+from sportsdataverse.pwhl import load_pwhl_pbp, load_pwhl_schedules
 
-live = pwhl_schedule(season=2025)              # HockeyTech parser: Int64 ids
-release = load_pwhl_schedules([2025])          # release file: String ids
-print(live.schema["game_id"], release.schema["game_id"])   # Int64 String
+sched = load_pwhl_schedules([2025])            # Int64 ids
+pbp = load_pwhl_pbp([2025])                    # release file: String team ids
+print(sched.schema["home_team_id"], pbp.schema["team_id"])   # Int64 String
 
-release = release.with_columns(pl.col("game_id", "home_team_id", "away_team_id").cast(pl.Int64))
-assert release.schema["game_id"] == live.schema["game_id"]
-both = live.join(release.select("game_id"), on="game_id", how="inner")
+pbp = pbp.drop("home_team_id", "away_team_id")   # take the schedule's Int64 copies
+pbp = pbp.with_columns(pl.col("team_id").cast(pl.Int64, strict=False))
+home = pbp.join(sched.select("game_id", "home_team_id"), on="game_id").filter(
+    pl.col("team_id") == pl.col("home_team_id")
+)
 ```
 
 ### Name resolvers return raw ESPN strings

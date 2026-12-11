@@ -196,9 +196,9 @@ against real captured payloads (the JSON/CSV/HTML shapes are easy to guess
 wrong); see `CLAUDE.md` → "MLB — Statcast".
 
 **NBA / WNBA / G League stats API (`nba_stats_*` / `wnba_stats_*` / `nbagl_stats_*`, 0.0.72+):** three
-codegen-generated flat-API stems — `nba_stats` (128 wrappers, `stats.nba.com`,
+codegen-generated flat-API stems — `nba_stats` (134 wrappers, `stats.nba.com`,
 `league_id="00"` NBA / `"20"` G-League / `"15"` Summer League), `wnba_stats`
-(111 wrappers, `stats.wnba.com`) and `nbagl_stats` (94 wrappers,
+(113 wrappers, `stats.wnba.com`) and `nbagl_stats` (94 wrappers,
 `sportsdataverse.nbagl.nbagl_stats`, `stats.nba.com` with `LeagueID=20` by default). Key gotcha: **`stats.nba.com` TLS/JA3-
 fingerprint-blocks plain `requests`** — the runtime uses `curl_cffi` with
 `impersonate="chrome"`, which is a **lazy optional import** in the `tests`/`all`

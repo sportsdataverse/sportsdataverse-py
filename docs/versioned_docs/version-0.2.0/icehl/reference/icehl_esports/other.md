@@ -7,6 +7,10 @@ toc_max_heading_level: 2
 ---
 # ICE Hockey League — ICE Hockey League data feed (eSports hokejovyzapis S3 bucket, Austria) — Other
 
+**See also** (this API family):
+
+- [ICE Hockey League](https://www.ice.hockey/) — the league site whose widgets read this public eSports bucket
+
 ## icehl_schedule
 
 Schedule and results of one competition season, one row per match, played or not.

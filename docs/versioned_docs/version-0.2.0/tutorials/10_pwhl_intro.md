@@ -300,10 +300,10 @@ No loader is needed for a quick standings table: the schedule's `winner` column 
     ╞═══════════╪══════╡
     │ Toronto   ┆ 17   │
     │ Montreal  ┆ 13   │
-    │ Boston    ┆ 12   │
     │ Minnesota ┆ 12   │
-    │ Ottawa    ┆ 9    │
+    │ Boston    ┆ 12   │
     │ New York  ┆ 9    │
+    │ Ottawa    ┆ 9    │
     └───────────┴──────┘
 
 
@@ -330,22 +330,22 @@ Aggregate the skater boxscore across every game to build a points leaderboard �
 
 
     shape: (10, 5)
-    ┌──────────────┬───────────┬───────┬─────────┬────────┐
-    │ first_name   ┆ last_name ┆ goals ┆ assists ┆ points │
-    │ ---          ┆ ---       ┆ ---   ┆ ---     ┆ ---    │
-    │ str          ┆ str       ┆ i64   ┆ i64     ┆ i64    │
-    ╞══════════════╪═══════════╪═══════╪═════════╪════════╡
-    │ Natalie      ┆ Spooner   ┆ 21    ┆ 8       ┆ 29     │
-    │ Marie-Philip ┆ Poulin    ┆ 11    ┆ 14      ┆ 25     │
-    │ Sarah        ┆ Nurse     ┆ 11    ┆ 13      ┆ 24     │
-    │ Alex         ┆ Carpenter ┆ 8     ┆ 15      ┆ 23     │
-    │ Taylor       ┆ Heise     ┆ 9     ┆ 12      ┆ 21     │
-    │ Ella         ┆ Shelton   ┆ 7     ┆ 14      ┆ 21     │
-    │ Emma         ┆ Maltais   ┆ 5     ┆ 16      ┆ 21     │
-    │ Erin         ┆ Ambrose   ┆ 4     ┆ 16      ┆ 20     │
-    │ Brianne      ┆ Jenner    ┆ 9     ┆ 11      ┆ 20     │
-    │ Grace        ┆ Zumwinkle ┆ 12    ┆ 8       ┆ 20     │
-    └──────────────┴───────────┴───────┴─────────┴────────┘
+    ┌──────────────┬─────────────────┬───────┬─────────┬────────┐
+    │ first_name   ┆ last_name       ┆ goals ┆ assists ┆ points │
+    │ ---          ┆ ---             ┆ ---   ┆ ---     ┆ ---    │
+    │ str          ┆ str             ┆ i64   ┆ i64     ┆ i64    │
+    ╞══════════════╪═════════════════╪═══════╪═════════╪════════╡
+    │ Natalie      ┆ Spooner         ┆ 21    ┆ 8       ┆ 29     │
+    │ Marie-Philip ┆ Poulin          ┆ 11    ┆ 14      ┆ 25     │
+    │ Sarah        ┆ Nurse           ┆ 11    ┆ 13      ┆ 24     │
+    │ Alex         ┆ Carpenter       ┆ 8     ┆ 15      ┆ 23     │
+    │ Taylor       ┆ Heise           ┆ 9     ┆ 12      ┆ 21     │
+    │ Ella         ┆ Shelton         ┆ 7     ┆ 14      ┆ 21     │
+    │ Emma         ┆ Maltais         ┆ 5     ┆ 16      ┆ 21     │
+    │ Brianne      ┆ Jenner          ┆ 9     ┆ 11      ┆ 20     │
+    │ Erin         ┆ Ambrose         ┆ 4     ┆ 16      ┆ 20     │
+    │ Kendall      ┆ Coyne Schofield ┆ 7     ┆ 13      ┆ 20     │
+    └──────────────┴─────────────────┴───────┴─────────┴────────┘
 
 
 
@@ -673,11 +673,11 @@ top_infractions
     │ Abby           ┆ Roque         ┆ 31  ┆ 10        │
     │ Jesse          ┆ Compher       ┆ 25  ┆ 7         │
     │ Megan          ┆ Keller        ┆ 22  ┆ 11        │
-    │ Allie          ┆ Munroe        ┆ 20  ┆ 10        │
     │ Gabbie         ┆ Hughes        ┆ 20  ┆ 10        │
-    │ Renata         ┆ Fast          ┆ 18  ┆ 9         │
-    │ Sarah          ┆ Nurse         ┆ 18  ┆ 9         │
+    │ Allie          ┆ Munroe        ┆ 20  ┆ 10        │
     │ Lee            ┆ Stecklein     ┆ 18  ┆ 9         │
+    │ Emma           ┆ Maltais       ┆ 18  ┆ 9         │
+    │ Renata         ┆ Fast          ┆ 18  ┆ 9         │
     └────────────────┴───────────────┴─────┴───────────┘
 
 
@@ -739,14 +739,14 @@ goals_by_period
     ╞═══════════════════╪══════════════════╪═══════╡
     │ Natalie           ┆ Spooner          ┆ 21    │
     │ Grace             ┆ Zumwinkle        ┆ 12    │
-    │ Sarah             ┆ Nurse            ┆ 11    │
     │ Marie-Philip      ┆ Poulin           ┆ 11    │
-    │ Daryl             ┆ Watts            ┆ 10    │
+    │ Sarah             ┆ Nurse            ┆ 11    │
     │ Laura             ┆ Stacey           ┆ 10    │
+    │ Daryl             ┆ Watts            ┆ 10    │
+    │ Michela           ┆ Cava             ┆ 9     │
     │ Taylor            ┆ Heise            ┆ 9     │
     │ Gabbie            ┆ Hughes           ┆ 9     │
     │ Brianne           ┆ Jenner           ┆ 9     │
-    │ Michela           ┆ Cava             ┆ 9     │
     └───────────────────┴──────────────────┴───────┘
 
 
@@ -778,15 +778,15 @@ three_stars = pwhl.load_pwhl_three_stars(seasons=[2024])
     │ str          ┆ str       ┆ u32         │
     ╞══════════════╪═══════════╪═════════════╡
     │ Natalie      ┆ Spooner   ┆ 7           │
-    │ Nicole       ┆ Hensley   ┆ 4           │
     │ Kristen      ┆ Campbell  ┆ 4           │
+    │ Nicole       ┆ Hensley   ┆ 4           │
+    │ Alex         ┆ Carpenter ┆ 3           │
+    │ Hilary       ┆ Knight    ┆ 3           │
+    │ Gabbie       ┆ Hughes    ┆ 3           │
     │ Sarah        ┆ Nurse     ┆ 3           │
     │ Marie-Philip ┆ Poulin    ┆ 3           │
-    │ Hilary       ┆ Knight    ┆ 3           │
-    │ Alex         ┆ Carpenter ┆ 3           │
     │ Susanna      ┆ Tapani    ┆ 3           │
-    │ Gabbie       ┆ Hughes    ┆ 3           │
-    │ Ann-Renée    ┆ Desbiens  ┆ 2           │
+    │ Maddie       ┆ Rooney    ┆ 2           │
     └──────────────┴───────────┴─────────────┘
 
 
@@ -855,17 +855,17 @@ out
 
 
 
-    shape: (11, 7)
+    shape: (12, 7)
     ┌────────────────────────┬───────────┬──────────────┬───────┬─────────┬────────┬─────────────────┐
     │ season_name            ┆ team_code ┆ games_played ┆ goals ┆ assists ┆ points ┆ points_per_game │
     │ ---                    ┆ ---       ┆ ---          ┆ ---   ┆ ---     ┆ ---    ┆ ---             │
     │ str                    ┆ str       ┆ str          ┆ str   ┆ str     ┆ str    ┆ str             │
     ╞════════════════════════╪═══════════╪══════════════╪═══════╪═════════╪════════╪═════════════════╡
+    │ 2026-27 Regular Season ┆ TOR       ┆ 1            ┆ 0     ┆ 0       ┆ 0      ┆ 0.00            │
     │ 2025-26 Regular Season ┆ TOR       ┆ 30           ┆ 3     ┆ 5       ┆ 8      ┆ 0.27            │
     │ 2024-25 Regular Season ┆ TOR       ┆ 14           ┆ 3     ┆ 2       ┆ 5      ┆ 0.36            │
     │ 2024 Regular Season    ┆ TOR       ┆ 24           ┆ 20    ┆ 7       ┆ 27     ┆ 1.13            │
-    │ Total                  ┆ null      ┆ 68           ┆ 26    ┆ 14      ┆ 40     ┆ 0.59            │
-    │ 2026-27 Pre-Season     ┆ TOR       ┆ 2            ┆ 1     ┆ 0       ┆ 1      ┆ 0.50            │
+    │ Total                  ┆ null      ┆ 69           ┆ 26    ┆ 14      ┆ 40     ┆ 0.58            │
     │ …                      ┆ …         ┆ …            ┆ …     ┆ …       ┆ …      ┆ …               │
     │ 2024 Preseason         ┆ TOR       ┆ 1            ┆ 0     ┆ 0       ┆ 0      ┆ 0.00            │
     │ Total                  ┆ null      ┆ 4            ┆ 1     ┆ 1       ┆ 2      ┆ 0.50            │
@@ -1047,8 +1047,8 @@ out
     │ ---        ┆ ---       ┆ ---         ┆ ---        │
     │ str        ┆ str       ┆ i64         ┆ u32        │
     ╞════════════╪═══════════╪═════════════╪════════════╡
-    │ Nicole     ┆ Hensley   ┆ 3600        ┆ 3          │
     │ Kristen    ┆ Campbell  ┆ 3600        ┆ 3          │
+    │ Nicole     ┆ Hensley   ┆ 3600        ┆ 3          │
     │ Jocelyne   ┆ Larocque  ┆ 1677        ┆ 29         │
     │ Renata     ┆ Fast      ┆ 1674        ┆ 28         │
     │ Sophie     ┆ Jaques    ┆ 1402        ┆ 26         │
@@ -1180,11 +1180,11 @@ xg.select(["game_id", "event_type", "shot_distance", "shot_angle", "xg"]).drop_n
     │ ---     ┆ ---        ┆ ---           ┆ ---        ┆ ---      │
     │ i64     ┆ str        ┆ f64           ┆ f64        ┆ f64      │
     ╞═════════╪════════════╪═══════════════╪════════════╪══════════╡
-    │ 105     ┆ Default    ┆ 38.6912       ┆ 33.3136    ┆ 0.050259 │
-    │ 105     ┆ Default    ┆ 46.5487       ┆ 21.4205    ┆ 0.053404 │
-    │ 105     ┆ Default    ┆ 24.8723       ┆ 17.9129    ┆ 0.082247 │
-    │ 105     ┆ Default    ┆ 36.8333       ┆ 22.6199    ┆ 0.06722  │
-    │ 105     ┆ Default    ┆ 25.5563       ┆ 61.145     ┆ 0.062107 │
+    │ 105     ┆ Default    ┆ 38.6912       ┆ 33.3136    ┆ 0.050154 │
+    │ 105     ┆ Default    ┆ 46.5487       ┆ 21.4205    ┆ 0.053746 │
+    │ 105     ┆ Default    ┆ 24.8723       ┆ 17.9129    ┆ 0.081765 │
+    │ 105     ┆ Default    ┆ 36.8333       ┆ 22.6199    ┆ 0.067221 │
+    │ 105     ┆ Default    ┆ 25.5563       ┆ 61.145     ┆ 0.061934 │
     └─────────┴────────────┴───────────────┴────────────┴──────────┘
 
 

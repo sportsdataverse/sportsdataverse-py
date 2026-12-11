@@ -148,7 +148,10 @@ p <- cfb4th::add_4th_probs(f)   # -> cfb4th_oracle_2023.csv (sha256 prefix 0c3f8
 
 ## Other files here
 
-`fox/`, `series/` and `wp_overtime/` carry their own READMEs. The rest are described in the
+`fox/`, `series/` and `wp_overtime/` carry their own READMEs.
+`partial_final_322450006.json.gz` (`tests/football/sources/test_dispatch.py`): ESPN's summary of 322450006 (2012,
+final, 26 plays), captured 2026-12-07 for Game on Paper's GAMEONPAPER-3 fix and gzipped unchanged; a final
+`corrupt_pbp_check` leaves unmodelled. Outside the `summary_*` globs. The rest are described in the
 docstrings of the tests that read them: `cbs_cfb/` (`tests/cfb/cbs_pbp/test_to_espn_summary.py`; the two
 `*_participants.json.gz` files, a trimmed CBS bundle beside the same game's ESPN play states and participant
 names, captured 2026-11-30, in `tests/cfb/cbs_pbp/test_participants.py`),
@@ -202,6 +205,16 @@ actor slots' jerseys and positions (`tests/cfb/test_cfb_actor_details.py`); they
 Virginia Tech OT1 rows) and 401760426 (San Diego State @ New Mexico, 2025, two overtimes; New Mexico's OT2 timeout is
 filed under a second-quarter drive). They are not `summary_*` files at the top level, so the whole-game oracle does not
 pick them up.
+`nm0293/` holds 15 trimmed captures (the `trimmed` form above, fetched from the summary endpoint 2026-12-10,
+one request each) for the producer fixes behind the validation cron's CFB findings
+(`tests/cfb/test_cfb_nm0293_definitional_fixes.py`): 252440248 (Oregon @ Houston, 2005), 252460025 (Sacramento
+State @ California, 2005), 262872751 (Utah @ Wyoming, 2006), 292830166 (Utah State @ New Mexico State, 2009),
+302542097 (Old Dominion @ Campbell, 2010), 400869071 (Kentucky @ Louisville, 2016), 401281949 (Louisiana Tech @
+Mississippi State, 2021), 401643788 (Northwestern State @ South Alabama, 2024), 401856787 (Southern @ Houston,
+2026) and 401861968 (Old Dominion @ UConn, 2026). Five more were trimmed 2026-12-11 from `cfbfastR-cfb-raw`
+`aa1bc742f4` (`cfb/json/raw/{game_id}.json`): 282990235 (Southern Miss @ Memphis, 2008), 303030030 (Oregon @ USC,
+2010), 303312390 (South Florida @ Miami, 2010), 400547746 (Syracuse @ Clemson, 2014) and 401282230 (Louisiana Tech
+@ UTEP, 2021).
 `box_convention/` holds 3 trimmed captures (the `trimmed` form above, fetched from the summary endpoint 2026-11-19,
 one request each) for the NCAA box-score rushing convention (`tests/cfb/test_cfb_box_rushing_convention.py`):
 401856864 (Utah @ Arizona), 401856884 (Florida @ Kentucky) and 401856889 (Alabama @ Vanderbilt), all 2026 week 12.

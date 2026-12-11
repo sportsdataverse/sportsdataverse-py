@@ -265,6 +265,10 @@ Teams core.
 espn_laliga_teams_core()
 ```
 
+### See Also {#espn_laliga_teams_core-see-also}
+
+- [`espn_laliga_teams_site`](../site.md#espn_laliga_teams_site) — the team list itself, with names and ids (Site v2).
+
 ## espn_laliga_team_core
 
 Team core.
@@ -339,6 +343,10 @@ Team core.
 ```python
 espn_laliga_team_core(team_id='4')
 ```
+
+### See Also {#espn_laliga_team_core-see-also}
+
+- [`espn_laliga_team`](../site.md#espn_laliga_team) — the same team from Site v2.
 
 ## espn_laliga_venues
 
@@ -869,6 +877,10 @@ Standings core.
 ```python
 espn_laliga_standings_core()
 ```
+
+### See Also {#espn_laliga_standings_core-see-also}
+
+- [`espn_laliga_standings`](../site.md#espn_laliga_standings) — the standings table itself (ESPN's `/apis/v2` Site host).
 
 ## espn_laliga_leaders_core
 

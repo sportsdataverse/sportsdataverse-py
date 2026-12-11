@@ -1,0 +1,65 @@
+---
+title: "MLB — additional Python functions — Models and calculators: run_value–spearman_corr"
+sidebar_label: "Models and calculators: run_value–spearman_corr"
+sidebar_position: 7
+description: "MLB — additional Python functions — Models and calculators: run_value–spearman_corr — function reference in sdv-py, the SportsDataverse Python package."
+---
+# MLB — additional Python functions — Models and calculators: run_value–spearman_corr
+
+### run_value {#run_value}
+
+`run_value(before_state: 'str', before_outs: 'int', after_state: 'str', after_outs: 'int', runs_on_play: 'int', matrix: 'pl.DataFrame') -> 'float'`
+
+Run value of a single event: `re[after] - re[before] + runs_on_play`.
+
+The **exported denominator** the sibling Statcast spines (T6.1
+pitching, T6.2 hitting, T6.3 fielding/baserunning) call to score
+individual plays against this spine's RE24 matrix.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `before_state` | `str` |  | 3-char base occupancy before the event. |
+| `before_outs` | `int` |  | Outs before the event (0-2); `>= 3` treated as 0 RE. |
+| `after_state` | `str` |  | 3-char base occupancy after the event. |
+| `after_outs` | `int` |  | Outs after the event; `>= 3` (inning over) treated as 0 RE. |
+| `runs_on_play` | `int` |  | Runs scored on the event. |
+| `matrix` | `DataFrame` |  | An `mlb_run_expectancy_matrix` or `mlb_markov_run_expectancy` output (or any frame with matching `base_state`/`outs`/`re` columns). |
+
+**Returns**
+
+the run value of the event; NaN when either state has no `re` in the matrix, whether its row is missing (the empirical matrix emits only observed states) or null (the Markov fit never reached it). An unseen state is never scored as 0; only a state with 3 outs is.
+
+**Example**
+
+```python
+from sportsdataverse.mlb.mlb_run_expectancy import run_value, mlb_run_expectancy_matrix
+matrix = mlb_run_expectancy_matrix(pbp=pbp)
+rv = run_value("___", 0, "1__", 0, 0, matrix)
+```
+
+### spearman_corr {#spearman_corr}
+
+`spearman_corr(a: 'np.ndarray', b: 'np.ndarray') -> 'float'`
+
+Spearman rank correlation between two arrays.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `a` | `ndarray` |  | First array of values. |
+| `b` | `ndarray` |  | Second array of values (same length as `a`). |
+
+**Returns**
+
+The Spearman rank correlation coefficient.
+
+**Example**
+
+```python
+import numpy as np
+from sportsdataverse._common.metrics import spearman_corr
+spearman_corr(np.array([1, 2, 3]), np.array([3, 1, 2]))
+```

@@ -26,6 +26,7 @@ from dataclasses import dataclass
 
 import polars as pl
 
+from sportsdataverse.cfb.cfb_pbp import _REVIEW_NOTE_RE, _REVIEW_TAIL_RE
 from sportsdataverse.validation.findings import CheckContext, Finding, Severity
 
 _SAMPLE_N = 3
@@ -113,6 +114,47 @@ def _id_format_rule(col: str, pattern: str, label: str) -> Rule:
 # ---------------------------------------------------------------------------
 
 _CFB_SCRIMMAGE = (_c("pass") == True) | (_c("rush") == True)  # noqa: E712
+# The producer defines passing_down on scrimmage_play, which model_pbp does not carry and which
+# leaves out kneels (and its end-of-half "TEAM run for a loss of 1/2 yards" kneel heuristic) and
+# kicks: those rows are rush/pass here with passing_down False (NM-0293: 2,711 rows 2004-26, which
+# leaves out 0.4% of rush/pass rows). A Penalty-typed play that stood is rush/pass but not a
+# scrimmage_play either.
+_CFB_NOT_A_SNAP_TEXT = (
+    # a pass is never a kneel in the producer; it reads a kneel from the ruling only (a replay's
+    # "(Original Play: ...)" tail cut), a field goal from the whole text
+    ~(_c("pass") == True).fill_null(False)  # noqa: E712
+    & (
+        _c("text")
+        .str.replace(_REVIEW_TAIL_RE, "")
+        .str.replace(_REVIEW_NOTE_RE, "")
+        .str.contains(r"(?i)\bkneel(?:s|ed|ing|downs?)?\b|takes a knee")
+        .fill_null(False)
+        | (
+            # the producer reads it as a kneel only in the last minute of a half (start.adj_TimeSecsRem 1800-1860
+            # or 0-60, which is start.TimeSecsRem 0-60)
+            _c("text").str.contains(r"(?i)^\s*(?:\(\d{1,2}:\d{2}\)\s*)?team run for a loss of (?:1 yard|2 yards)")
+            & _c("start.TimeSecsRem").is_between(0, 60)
+        ).fill_null(False)
+    )
+    | _c("text").str.contains(r"(?i)field goal").fill_null(False)
+    # the producer's fg_attempt reads "field goal" in the text, but its punt flag is the play type alone:
+    # a fake punt typed Rush is a scrimmage_play with a passing_down
+    | _c("type.text").str.contains(r"(?i)\bpunt").fill_null(False)
+    | (_c("type.text") == "Penalty").fill_null(False)
+)
+# A pass whose text names no passer: ESPN's "N/A" ("N/A sideline pass") and jersey-only ("#7 pass") placeholders, an
+# empty slot ("(10:55) No Huddle-Shotgun  pass", "pass incomplete pass complete"), and a text with none of the
+# producer's passer words (pass, sacked, incomplete, spike) outside parentheses ("28 Yd Interception Return (Two-Point Pass Conversion Failed)") (NM-0293).
+# The producer rightly leaves passer_player_name null there.
+_CFB_NO_PASSER_TEXT = (
+    _c("text")
+    .str.contains(
+        r"(?i)^\s*(?:\(\d{1,2}:\d{2}\)\s*)?(?:.*(?:huddle|shotgun)[\s,\]-]*)?(?:(?:N/A|#\d+\w*|null|-+)(?:\s+(?:deep|short|middle|sideline|left|right|screen))?)?\s*(?:pass|sacked)\b"
+    )
+    .fill_null(False)
+) | ~_c("text").str.replace_all(r"\([^)]*\)", "").str.contains(
+    r"(?i)\b(?:pass|sacked|incomplete|spike[sd])\b"
+).fill_null(False)
 
 _CFB_RULES: tuple[Rule, ...] = (
     Rule(
@@ -240,8 +282,9 @@ _CFB_RULES: tuple[Rule, ...] = (
     ),
     Rule(
         "passing_down_definition",
-        ("rush", "pass", "passing_down", "start.down", "start.distance"),
+        ("rush", "pass", "passing_down", "start.down", "start.distance", "start.TimeSecsRem", "text", "type.text"),
         _CFB_SCRIMMAGE
+        & ~_CFB_NOT_A_SNAP_TEXT
         & (
             _c("passing_down")
             != (
@@ -269,9 +312,9 @@ _CFB_RULES: tuple[Rule, ...] = (
     # name-appears-in-text held on 3071/3144 (97.7%) -> triage.
     Rule(
         "passer_populated_on_pass",
-        ("pass", "passer_player_name"),
-        (_c("pass") == True) & _c("passer_player_name").is_null(),  # noqa: E712
-        "a pass play must carry passer_player_name",
+        ("pass", "passer_player_name", "text"),
+        _c("pass") & _c("passer_player_name").is_null() & ~_CFB_NO_PASSER_TEXT,
+        "a pass play whose text names a passer must carry passer_player_name",
     ),
     Rule(
         "passer_only_on_pass_plays",
@@ -785,8 +828,9 @@ _CFB_PBP_RULES: tuple[Rule, ...] = (
     Rule(
         "yds_penalty_numeric_string",
         ("yds_penalty",),
-        ~_c("yds_penalty").str.contains(r"^-?\d+$"),
-        "yds_penalty should be a signed numeric string (40% garbage measured — real extraction bug)",
+        # Int64 from the processor since the cast (#1544); releases built before it are numeric strings
+        ~_c("yds_penalty").cast(pl.String).str.contains(r"^-?\d+$"),
+        "yds_penalty should be a signed integer (40% garbage measured 2026-08-07 — a real extraction bug since fixed)",
         severity=Severity.WARN,
         needs_judgment=True,
     ),

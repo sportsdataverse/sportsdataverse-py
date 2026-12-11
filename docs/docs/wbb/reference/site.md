@@ -387,6 +387,7 @@ News.
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
 | `limit` | `limit` |  |  | `Y` | Maximum number of items to return. |
+| `team` | `team` |  |  | `Y` | ESPN team id; only that team's articles. Omitted, the whole league's feed. |
 
 ### Returns {#espn_wbb_news-returns}
 
@@ -445,9 +446,9 @@ Injuries.
 
 | col_name | type | description |
 |---|---|---|
-| `id` | Int64 | ESPN numeric identifier for the athlete. |
-| `display_name` | String | Athlete's full display name as shown on ESPN. |
-| `injuries` | String | Injury entries for the athlete (list of dicts, stringified): status, type, details, dates. |
+| `id` | Int64 | ESPN numeric identifier for the team. |
+| `display_name` | String | Team's full display name as shown on ESPN (e.g., "Atlanta Hawks"); each row is one team. |
+| `injuries` | String | Injury entries for the team's athletes (list of dicts, stringified): each names the athlete and carries status, type, details, dates and ESPN's comments. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -464,6 +465,11 @@ Injuries.
 ```python
 espn_wbb_injuries()
 ```
+
+### See Also {#espn_wbb_injuries-see-also}
+
+- [`espn_wbb_player_injuries`](core/player.md#espn_wbb_player_injuries) — one player's current injury report (Core v2).
+
 
 ## espn_wbb_transactions
 
@@ -668,6 +674,11 @@ Teams site.
 espn_wbb_teams_site()
 ```
 
+### See Also {#espn_wbb_teams_site-see-also}
+
+- [`espn_wbb_teams_core`](core/other.md#espn_wbb_teams_core) — the Core v2 index of team `$ref` pointers.
+
+
 ## espn_wbb_team
 
 Team.
@@ -743,6 +754,11 @@ Team.
 ```python
 espn_wbb_team(team_id='4')
 ```
+
+### See Also {#espn_wbb_team-see-also}
+
+- [`espn_wbb_team_core`](core/other.md#espn_wbb_team_core) — the same team from Core v2.
+
 
 ## espn_wbb_team_roster_site
 
@@ -907,6 +923,11 @@ No returns table is published for this endpoint: no capture: ESPN answers an emp
 espn_wbb_team_record(team_id='4')
 ```
 
+### See Also {#espn_wbb_team_record-see-also}
+
+- [`espn_wbb_team`](site.md#espn_wbb_team) — its replacement; this wrapper is deprecated.
+
+
 ## espn_wbb_team_depthcharts
 
 Team depth charts.
@@ -959,9 +980,9 @@ Deprecated, removed in 0.4.0; use `espn_wbb_injuries` instead. ESPN answers this
 
 | col_name | type | description |
 |---|---|---|
-| `id` | Int64 | ESPN numeric identifier for the athlete. |
-| `display_name` | String | Athlete's full display name as shown on ESPN. |
-| `injuries` | String | Injury entries for the athlete (list of dicts, stringified): status, type, details, dates. |
+| `id` | Int64 | ESPN numeric identifier for the team. |
+| `display_name` | String | Team's full display name as shown on ESPN (e.g., "Atlanta Hawks"); each row is one team. |
+| `injuries` | String | Injury entries for the team's athletes (list of dicts, stringified): each names the athlete and carries status, type, details, dates and ESPN's comments. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -978,6 +999,11 @@ Deprecated, removed in 0.4.0; use `espn_wbb_injuries` instead. ESPN answers this
 ```python
 espn_wbb_team_injuries(team_id='4')
 ```
+
+### See Also {#espn_wbb_team_injuries-see-also}
+
+- [`espn_wbb_injuries`](site.md#espn_wbb_injuries) — its replacement; this wrapper is deprecated.
+
 
 ## espn_wbb_team_transactions
 
@@ -1012,6 +1038,11 @@ No returns table is published for this endpoint: no capture: ESPN answers an emp
 ```python
 espn_wbb_team_transactions(team_id='4')
 ```
+
+### See Also {#espn_wbb_team_transactions-see-also}
+
+- [`espn_wbb_transactions`](site.md#espn_wbb_transactions) — its replacement; this wrapper is deprecated.
+
 
 ## espn_wbb_team_history
 
@@ -1100,6 +1131,11 @@ Deprecated, removed in 0.4.0; use `espn_wbb_news` instead. ESPN answers this tea
 espn_wbb_team_news(team_id='4')
 ```
 
+### See Also {#espn_wbb_team_news-see-also}
+
+- [`espn_wbb_news`](site.md#espn_wbb_news) — its replacement; this wrapper is deprecated.
+
+
 ## espn_wbb_team_leaders
 
 Deprecated, removed in 0.4.0; use `espn_wbb_season_type_leaders` instead. ESPN answers this team route with an empty object.
@@ -1133,6 +1169,11 @@ No returns table is published for this endpoint: no capture: ESPN answers an emp
 ```python
 espn_wbb_team_leaders(team_id='4')
 ```
+
+### See Also {#espn_wbb_team_leaders-see-also}
+
+- [`espn_wbb_season_type_leaders`](core/season.md#espn_wbb_season_type_leaders) — its replacement; this wrapper is deprecated.
+
 
 ## espn_wbb_player_info
 
@@ -1204,7 +1245,7 @@ espn_wbb_player_bio(athlete_id='4239')
 
 ## espn_wbb_player_news
 
-Athlete news.
+Deprecated, removed in 0.4.0; use `espn_wbb_player_overview` instead. ESPN answers this athlete route with no news of the athlete. The overview's parsed frame has no news either: call the overview with `return_parsed=False` and read the payload's `news` list.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/womens-college-basketball/athletes/{athlete_id}/news`
 
@@ -1253,6 +1294,11 @@ Athlete news.
 ```python
 espn_wbb_player_news(athlete_id='4239')
 ```
+
+### See Also {#espn_wbb_player_news-see-also}
+
+- [`espn_wbb_player_overview`](web.md#espn_wbb_player_overview) — its replacement; this wrapper is deprecated.
+
 
 ## espn_wbb_standings_site
 
@@ -1317,6 +1363,11 @@ Standings.
 ```python
 espn_wbb_standings_site()
 ```
+
+### See Also {#espn_wbb_standings_site-see-also}
+
+- [`espn_wbb_standings_core`](core/other.md#espn_wbb_standings_core) — the Core v2 `$ref` pointer to the current standings.
+
 
 ## espn_wbb_rankings
 

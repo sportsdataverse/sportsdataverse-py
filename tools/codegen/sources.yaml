@@ -562,6 +562,7 @@ providers:
     modules:
       - sportsdataverse.nba.nba_stats_runtime
       - sportsdataverse.nba.nba_live
+      - sportsdataverse.nba.nba_pbp_canonical
 
   wnba_stats:
     label: WNBA Stats API
@@ -579,6 +580,13 @@ providers:
     flat_apis: [nbagl_stats]
     modules:
       - sportsdataverse.nbagl.nbagl_stats_runtime
+
+  nba_inside_the_game:
+    label: NBA.com Inside the Game
+    home: https://www.nba.com/inside-the-game
+    auth: none (curl_cffi chrome TLS impersonation; blueprint pages' __NEXT_DATA__)
+    modules:
+      - sportsdataverse.nba.nba_inside_the_game
 
   nba_official:
     label: NBA Official Injury Report
@@ -829,6 +837,7 @@ categories:
       - sportsdataverse.football.sources.*
       - sportsdataverse.football.play_participants
       - sportsdataverse.football.series
+      - sportsdataverse.football.fixed_drives
       - sportsdataverse.football.box
       - sportsdataverse.football.positions
       - sportsdataverse.football.attribution

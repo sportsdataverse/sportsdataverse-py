@@ -7,6 +7,11 @@ toc_max_heading_level: 2
 ---
 # Yahoo Sports — Yahoo Sports Shangrila (graphite-secure.sports.yahoo.com) — Player
 
+**See also** (this API family):
+
+- [cfbfastR](https://cfbfastR.sportsdataverse.org) — R sister package for college football
+- [Yahoo Sports](https://sports.yahoo.com) — data origin (unofficial, undocumented endpoints)
+
 ## yahoo_player_basic
 
 Yahoo shangrila persisted query `playerBasic` -> tables: players, leagues

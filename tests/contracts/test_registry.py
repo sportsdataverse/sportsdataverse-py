@@ -126,3 +126,69 @@ def test_read_parquet_glob_heals_null_vs_string_dtype_divergence(tmp_path) -> No
     assert frame.height == 2
     assert frame.schema["sparse"] == pl.String
     assert set(frame["game_id"].to_list()) == {1, 2}
+
+
+@pytest.mark.parametrize(
+    ("first", "second", "strict"),
+    [
+        ({"game_id": [1]}, {"game_id": [2], "new_flag": [True]}, pl.exceptions.SchemaError),  # a season adds one
+        ({"game_id": [1], "old": ["x"]}, {"game_id": [2]}, pl.exceptions.ColumnNotFoundError),  # a season drops one
+    ],
+    ids=["added", "dropped"],
+)
+def test_read_parquet_glob_unions_drifting_column_sets(tmp_path, first, second, strict) -> None:
+    # #415: nfl_model_pbp 2026 carries 30 columns 2020-2025 lack; the old fallback raised "schema lengths
+    # differ" and the CLI exited 1 with no findings. The union keeps every row and column, and records the fill.
+    from tools.validation.registry import _partial_columns, _read_parquet_glob
+
+    pl.DataFrame(first).write_parquet(tmp_path / "s2025.parquet")
+    pl.DataFrame(second).write_parquet(tmp_path / "s2026.parquet")
+    glob = str(tmp_path / "s*.parquet")
+    with pytest.raises(strict):
+        pl.read_parquet(glob)
+
+    frame = _read_parquet_glob(glob).sort("game_id")
+    extra = (set(first) ^ set(second)).pop()
+    assert frame.height == 2 and set(frame.columns) == {"game_id", extra}
+    assert frame[extra].null_count() == 1
+    assert _partial_columns(glob) == {extra: (1, 2, extra == "new_flag")}  # added later vs dropped
+
+
+@pytest.mark.parametrize(
+    ("present", "want"),
+    [
+        ((False, False, True), (2, 3, True)),  # only the newest season has it: added later
+        ((True, False, True), (1, 3, False)),  # a gap in the middle
+        ((True, True, False), (1, 3, False)),  # the newest season dropped it
+        ((False, True, False), (2, 3, False)),  # only a middle season
+    ],
+)
+def test_partial_columns_tells_an_added_column_from_a_drop_or_gap(tmp_path, present, want) -> None:
+    from tools.validation.registry import _partial_columns
+
+    for year, has in zip((2024, 2025, 2026), present):
+        pl.DataFrame({"game_id": [year], **({"x": [1]} if has else {})}).write_parquet(tmp_path / f"s{year}.parquet")
+    assert _partial_columns(str(tmp_path / "s*.parquet")) == {"x": want}
+
+
+def test_read_parquet_glob_with_no_match_is_file_not_found(tmp_path) -> None:
+    from tools.validation.registry import _read_parquet_glob
+
+    with pytest.raises(FileNotFoundError):
+        _read_parquet_glob(str(tmp_path / "none_*.parquet"))
+
+
+def test_partial_columns_warn_when_added_error_when_dropped_and_skip_the_sweep() -> None:
+    from sportsdataverse.validation.findings import CheckContext, Severity
+    from tools.validation.checks import schema_contract, sweep
+
+    frame = pl.DataFrame({"game_id": [1, 2], "new_flag": [None, True], "epa": [0.5, None]})
+    ctx = CheckContext(
+        domain="nfl",
+        dataset="toy",
+        schema={"game_id": "Int64", "new_flag": "Boolean", "epa": "Float64"},
+        partial_columns={"new_flag": (1, 2, True), "epa": (1, 2, False)},
+    )
+    found = {f.locator["column"]: f.severity for f in schema_contract.run("toy", frame, ctx)}
+    assert found == {"new_flag": Severity.WARN, "epa": Severity.ERROR}  # the newest season dropping epa is loud
+    assert not [f for f in sweep.run("toy", frame, ctx) if "new_flag" in f.message]

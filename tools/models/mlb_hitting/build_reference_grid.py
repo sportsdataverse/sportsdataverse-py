@@ -17,14 +17,15 @@ import sys
 from pathlib import Path
 
 from sportsdataverse.mlb.mlb_expected_stats import _add_value_columns, build_outcome_grid
-from sportsdataverse.mlb.mlb_hitting_constants import pull_statcast_season
+from sportsdataverse.mlb.mlb_hitting_constants import filter_season_type, pull_statcast_season
 
 FIXTURES = Path(__file__).resolve().parents[3] / "tests" / "fixtures" / "mlb_hitting"
 
 
 def main() -> None:
     print("Pulling full 2024 season batter Statcast (date-chunked) ...")
-    season = pull_statcast_season(2024)
+    # the published grid is fit on the regular season only (game_type R)
+    season = filter_season_type(pull_statcast_season(2024))
     print("full season pull shape =", season.shape)
     assert season.height > 500_000, f"expected a full season > 500k pitches, got {season.height}"
 

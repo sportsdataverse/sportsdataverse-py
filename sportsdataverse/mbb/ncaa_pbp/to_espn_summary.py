@@ -360,10 +360,12 @@ def _espn_kind(row: Mapping[str, Any]) -> str | None:
     if etype == "Timeout":
         return "RegularTimeOut" if row.get("timeout_type") == "full" else "ShortTimeOut"
     if etype.startswith("Challenge"):
-        # the challenger keeps its timeout ("accepted") is ESPN's "Stands" type (16-game corpus: 3 and 3)
+        # the challenger keeps its timeout (the call is overturned: "accepted" in the release, whose data
+        # build still writes its own challenge_outcome, "overturned" from sdv-py's descriptors) is ESPN's
+        # swapped "Stands" type (16-game corpus: 3 and 3)
         return (
             "Coach's Challenge (Stands)"
-            if row.get("challenge_outcome") == "accepted"
+            if row.get("challenge_outcome") in ("accepted", "overturned")
             else "Coach's Challenge (Overturned)"
         )
     return None
@@ -476,7 +478,8 @@ def _tally(rows: Sequence[Mapping[str, Any]]) -> tuple[dict[str, dict[str, int]]
         if own.get("fgm") and assister:
             players[assister]["ast"] += 1
             sides[side]["ast"] += 1
-        if own.get("pts") and r.get("is_from_turnover"):
+        # from_turnover (1 / 0) in a release built on sdv-py's NCAA columns, is_from_turnover before
+        if own.get("pts") and (r.get("from_turnover") or r.get("is_from_turnover")):
             # points scored off the other side's turnovers (ESPN's turnoverPoints)
             sides[side]["to_pts"] += own["pts"]
     return dict(players), sides

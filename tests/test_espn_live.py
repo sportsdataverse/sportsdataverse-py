@@ -1103,10 +1103,20 @@ def test_espn_lacrosse_college_poll_week(league, week):
 
 @pytest.mark.parametrize("league", ["mens-college-lacrosse", "womens-college-lacrosse"])
 def test_espn_lacrosse_college_rankings_and_teams(league):
-    from sportsdataverse.lacrosse import espn_lacrosse_rankings, espn_lacrosse_teams_core
+    import datetime
+
+    from sportsdataverse.lacrosse import espn_lacrosse_rankings, espn_lacrosse_season_teams, espn_lacrosse_teams_core
 
     assert espn_lacrosse_rankings(league=league, return_parsed=False)["rankings"]
-    assert espn_lacrosse_teams_core(league=league, return_parsed=False)["count"] >= 50
+    # Between college seasons (the 2026 season ran January to July) the unscoped core teams list answers count 0
+    # until ESPN posts the next season's teams; the latest season-scoped list still carries every team
+    # (2026: 77 men's, 133 women's).
+    count = espn_lacrosse_teams_core(league=league, return_parsed=False)["count"]
+    assert count == 0 or count >= 50  # in season the core list carries every team; between seasons it is empty
+    year = datetime.date.today().year
+    for season in (year, year - 1):
+        count = count or espn_lacrosse_season_teams(league=league, season=season, return_parsed=False)["count"]
+    assert count >= 50
 
 
 @pytest.mark.parametrize(

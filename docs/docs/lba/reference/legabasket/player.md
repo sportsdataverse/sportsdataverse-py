@@ -7,6 +7,11 @@ toc_max_heading_level: 2
 ---
 # Lega Basket Serie A — Lega Basket Serie A site API (www.legabasket.it/api, Italy) — Player
 
+**See also** (this API family):
+
+- [Lega Basket Serie A](https://www.legabasket.it/) — the site whose API these wrappers read
+- [hoopR](https://hoopR.sportsdataverse.org) — SportsDataverse men's basketball package (R)
+
 ## lba_players
 
 Players of a season, 50 per page (walk the pages with page).

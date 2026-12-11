@@ -43,8 +43,15 @@ def _release(name: str) -> pl.DataFrame:
 
 
 @lru_cache(maxsize=3)
+def _chart(name: str) -> pl.DataFrame:
+    """The fixture games' shot chart (the trainer writes it beside the pbp; empty if absent)."""
+    path = D / f"{name.replace('_pbp_', '_shots_')}.parquet"
+    return pl.read_parquet(path) if path.exists() else pl.DataFrame()
+
+
+@lru_cache(maxsize=3)
 def _inputs(name: str) -> tuple[pl.DataFrame, pl.DataFrame, pl.DataFrame, pl.DataFrame]:
-    return ncaa_epv_inputs(_release(name))
+    return ncaa_epv_inputs(_release(name), _chart(name))
 
 
 @lru_cache(maxsize=3)
@@ -333,6 +340,52 @@ def test_the_booster_is_out_of_sample_and_calibrated(lg: str) -> None:
     assert abs(bias) < 3 * se
 
 
+#: The two-point stand-ins a shot the chart does not place takes (``mbb_epv._RIM_FEET`` and so on).
+STAND_INS = (0.0, 8.0, 15.0)
+
+
+@pytest.mark.parametrize("lg", list(LEAGUES))
+def test_the_chart_places_the_shots_it_pairs(lg: str) -> None:
+    """A two the shot chart pairs is zoned by its distance; a two it does not, by the stand-ins.
+
+    Observed (2026-12-07 fixtures): 1,489 MBB / 1,514 WBB twos. With the chart, the short zone (4-14 ft) holds 547 / 629 shots, and 448 /
+    481 field goals change zone against the stand-ins alone. The WBB chart has no rows for contest 5722029.
+    """
+    name = _fixture(lg)
+
+    def shots(chart: pl.DataFrame | None) -> tuple[pl.DataFrame, pl.DataFrame]:
+        poss, pbp, _, _ = ncaa_epv_inputs(_release(name), chart)
+        fg = pl.col("event_type").is_in(["made_shot", "missed_shot"])
+        st = epv_states(poss, pbp, transition_seconds=COLLEGE_EPV_TRANSITION_SECONDS).filter(fg)
+        return pbp.filter(fg & (pl.col("shot_value") == 2)), st
+
+    twos, zoned = shots(_chart(name))
+    bare_twos, bare = shots(None)
+    assert bare_twos["shot_distance"].is_in(STAND_INS).all()  # no chart: every two is a stand-in
+    # the twos the chart does not place: a rim type at 0 ft, another two in the paint at 8, the rest at 15
+    unplaced = dict(twos.filter(pl.col("shot_distance").is_in(STAND_INS))["shot_distance"].value_counts().iter_rows())
+    assert unplaced == ({0.0: 61, 8.0: 3, 15.0: 43} if lg == "mbb" else {0.0: 70, 8.0: 19, 15.0: 54})
+    assert (~twos["shot_distance"].is_in(STAND_INS)).sum() > 1_000  # most twos take the chart's distance
+    assert (zoned["shot_zone"] == 2).sum() > 400 and (zoned["shot_zone"] != bare["shot_zone"]).sum() > 300
+    uncharted = set(_release(name)["contest_id"].cast(pl.Utf8)) - set(_chart(name)["contest_id"].cast(pl.Utf8))
+    assert uncharted == ({"5722029"} if lg == "wbb" else set())
+    rest = twos.filter(pl.col("game_id").is_in(list(uncharted)))
+    assert rest["shot_distance"].is_in(STAND_INS).all() and rest.height == (51 if lg == "wbb" else 0)
+
+
+@pytest.mark.parametrize("lg", list(LEAGUES))
+def test_rim_source_names_each_games_rule(lg: str) -> None:
+    """Owner 2026-12-07 (NM-0155): a game the chart places any shot of is "chart", any other "stand-in"."""
+    name = _fixture(lg)
+    games = _inputs(name)[3]
+    got = dict(games.select("game_id", "rim_source").iter_rows())
+    assert len(got) == games.height and set(got.values()) <= {"chart", "stand-in"}
+    # the WBB chart has no rows for contest 5722029 (test_the_chart_places_the_shots_it_pairs)
+    assert {g for g, s in got.items() if s == "stand-in"} == ({"5722029"} if lg == "wbb" else set())
+    for chart in (None, _chart(name).head(0)):  # no chart, or an empty one: every game is a stand-in
+        assert (ncaa_epv_inputs(_release(name), chart)[3]["rim_source"] == "stand-in").all()
+
+
 def test_inputs_are_checked() -> None:
     with pytest.raises(ValueError, match="missing columns"):
         ncaa_epv_inputs(_release(_fixture("mbb")).drop("poss_num"))
@@ -347,6 +400,7 @@ def test_inputs_are_checked() -> None:
 def test_public_tables_carry_espn_teams_and_ncaa_players(lg: str, monkeypatch: pytest.MonkeyPatch) -> None:
     """The loaders read the season asked; teams are ESPN ids, players NCAA ids (String); non-D1 teams get no row."""
     seen: list[list[int]] = []
+    charts: list[object] = []  # the shot chart is read for the season
 
     def fake(seasons: list[int]) -> pl.DataFrame:
         seen.append(list(seasons))
@@ -356,6 +410,9 @@ def test_public_tables_carry_espn_teams_and_ncaa_players(lg: str, monkeypatch: p
         from sportsdataverse.wbb import wbb_epv, wbb_loaders
 
         monkeypatch.setattr(wbb_loaders, "load_ncaa_wbb_pbp", fake)
+        monkeypatch.setattr(
+            wbb_loaders, "load_ncaa_wbb_shots", lambda seasons: charts.append(seasons) or _chart(_fixture(lg))
+        )
         team, player, plays = (
             wbb_epv.wbb_epv_team_games(HOLDOUT),
             wbb_epv.wbb_epv_player_games(HOLDOUT),
@@ -366,13 +423,16 @@ def test_public_tables_carry_espn_teams_and_ncaa_players(lg: str, monkeypatch: p
         from sportsdataverse.mbb import mbb_loaders
 
         monkeypatch.setattr(mbb_loaders, "load_ncaa_mbb_pbp", fake)
+        monkeypatch.setattr(
+            mbb_loaders, "load_ncaa_mbb_shots", lambda seasons: charts.append(seasons) or _chart(_fixture(lg))
+        )
         team, player, plays = (
             mbb_epv.mbb_epv_team_games(HOLDOUT),
             mbb_epv.mbb_epv_player_games(HOLDOUT),
             mbb_epv.mbb_epv_plays(HOLDOUT),
         )
         units = mbb_epv.mbb_epv_lineup_games(HOLDOUT, return_as_pandas=True)
-    assert all(s == [HOLDOUT] for s in seen)
+    assert all(s == [HOLDOUT] for s in seen) and charts and all(c == [HOLDOUT] for c in charts)
     games = _inputs(_fixture(lg))[3]
     espn = set(games["home_espn_team_id"].drop_nulls()) | set(games["away_espn_team_id"].drop_nulls())
     for t in (team, player):
@@ -388,6 +448,10 @@ def test_public_tables_carry_espn_teams_and_ncaa_players(lg: str, monkeypatch: p
     assert non_d1.height > 0  # the fixture has non-D1 opponents: one team row each, not two
     assert team.height == 2 * games.height - non_d1.height
     assert plays.schema["person_id"] == pl.Utf8 and plays.height == _plays(_fixture(lg)).height
+    source = dict(games.select("game_id", "rim_source").iter_rows())  # every table carries its game's rim_source
+    for t in (team, player, plays, pl.from_pandas(units)):
+        assert t["rim_source"].null_count() == 0
+        assert dict(t.select("game_id", "rim_source").unique().iter_rows()).items() <= source.items()
     # the league routes to its own booster: the women's plays are not the men's booster's
     plays = plays.sort("game_id", "order_index")
     assert np.allclose(plays["epv"].to_numpy(), _plays(_fixture(lg)).sort("game_id", "order_index")["epv"].to_numpy())

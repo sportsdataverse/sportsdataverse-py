@@ -61,7 +61,7 @@ column contract moved.
 ## Per-endpoint captures
 
 `endpoints/<slug>.json` holds one real body per `nba_stats_*` wrapper (125 of
-128). They are the 2026-08 capture sweep's samples
+134). They are the 2026-08 capture sweep's samples
 (the maintainers' private captures), copied
 by `tools/codegen/vendor_captures.py`. The returns-table schemas under
 `tools/codegen/schemas/native/nba_stats/` are generated from what
@@ -72,6 +72,11 @@ still match.
 The three video endpoints are not in the directory, because their sweep samples
 are empty. Their schema comes from the pilot captures in `tests/nba/fixtures/`
 instead (`gen_nba_stats.CAPTURE_OVERRIDES`).
+
+The six nba.com "Inside the Game" endpoints (`shotqualityleaders`, `gravityleaders`,
+`leverageleaders`, `zonedefenseteamleaders`, `handlescore`, `dunkscoreleaders`) were probed
+after the sweep, so they have no sweep sample either: their captures are in `tests/nba/fixtures/`
+(`cap_<slug>_nba.json`, listed in its README) through the same override.
 
 Each body is trimmed in the same way: every record list keeps its first 2
 records, plus every later record that adds a `(field path, value type)` pair the

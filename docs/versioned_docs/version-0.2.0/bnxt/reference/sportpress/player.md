@@ -7,6 +7,12 @@ toc_max_heading_level: 2
 ---
 # BNXT League — BNXT League Sportpress API (bnxt.sportpress.info, Belgium and the Netherlands) — Player
 
+**See also** (this API family):
+
+- [BNXT League](https://bnxtleague.com) — the site whose Sportpress backend these wrappers read
+- [wehoop](https://wehoop.sportsdataverse.org) — SportsDataverse women's basketball (R)
+- [hoopR](https://hoopR.sportsdataverse.org) — SportsDataverse men's basketball (R)
+
 ## sportpress_player_rankings
 
 Qualified-player per-game leaders in nine categories (one row per player and category).

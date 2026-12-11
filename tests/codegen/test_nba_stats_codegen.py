@@ -30,7 +30,9 @@ def test_nba_stats_module_imports_and_has_workhorse():
     assert hasattr(mod, "nba_stats_videoeventsasset")
     # videodetails (no "asset") is genuinely dead (500-empty) and stays excluded
     assert not hasattr(mod, "nba_stats_videodetails")
-    assert len(mod.__all__) == 128  # live or capture-confirmed-live stats endpoints
+    # the six nba.com "Inside the Game" endpoints joined at 134 (2026-12-07)
+    assert hasattr(mod, "nba_stats_dunkscoreleaders")
+    assert len(mod.__all__) == 134  # live or capture-confirmed-live stats endpoints
 
 
 def test_wnba_stats_module_imports():
@@ -42,4 +44,7 @@ def test_wnba_stats_module_imports():
     # probe-dead on stats.wnba.com (2026-08-23): 500s with wehoop's own defaults
     assert not hasattr(mod, "wnba_stats_teamhistoricalleaders")
     assert not hasattr(mod, "wnba_stats_playercareerbycollege")
-    assert len(mod.__all__) == 111  # live or capture-confirmed-live stats endpoints
+    # shot quality and gravity joined at 113 (2025 onward); the other four Inside the Game endpoints 500 here
+    assert hasattr(mod, "wnba_stats_gravityleaders")
+    assert not hasattr(mod, "wnba_stats_handlescore")
+    assert len(mod.__all__) == 113  # live or capture-confirmed-live stats endpoints

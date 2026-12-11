@@ -189,13 +189,14 @@ def test_nba_totals_track_the_published_release(season: int) -> None:
     assert out.schema["player_id"] == pub.schema["player_id"]
     both = out.join(pub, on="player_id", how="full", suffix="_pub", validate="1:1")
     assert both.height == out.height == pub.height  # every player on both sides
-    assert out["off_poss"].sum() == pub["off_poss"].sum() and out["def_poss"].sum() == pub["def_poss"].sum()
+    drift = (out["off_poss"].sum() - pub["off_poss"].sum(), out["def_poss"].sum() - pub["def_poss"].sum())
+    assert drift == (0, 0), drift  # the release was fit on the possessions this run reads
+    worst = split.select((pl.sum_horizontal(_OFF) - pl.col("o_rapm")).abs().max()).item()
+    assert worst < 1e-9  # observed 1.0e-11
     for c in ("o_rapm", "d_rapm"):
         r = both.select(pl.corr(c, f"{c}_pub")).item()
         gap = both.select((pl.col(c) - pl.col(f"{c}_pub")).abs().max()).item()
         assert r >= 0.9999 and gap <= 0.1, (season, c, r, gap)
-    worst = split.select((pl.sum_horizontal(_OFF) - pl.col("o_rapm")).abs().max()).item()
-    assert worst < 1e-9  # observed 1.0e-11
 
 
 def test_each_factor_carries_signal() -> None:

@@ -966,7 +966,7 @@ _keys(summary_cbs)
 ```
 
     ✅ college softball game summary (raw)
-    top-level keys: ['notes', 'boxscore', 'format', 'gameInfo', 'seasonseries', 'broadcasts', 'pickcenter', 'odds', 'againstTheSpread', 'rosters', 'news', 'header', 'videos', 'plays', 'playsMap']
+    top-level keys: ['notes', 'boxscore', 'format', 'gameInfo', 'seasonseries', 'broadcasts', 'pickcenter', 'odds', 'againstTheSpread', 'rosters', 'news', 'videos', 'header', 'plays', 'playsMap']
 
 
 ---
@@ -1115,15 +1115,15 @@ else:
     │ ---     ┆ ---             ┆ ---               ┆ ---    ┆ ---         ┆ ---  │
     │ i64     ┆ str             ┆ str               ┆ f64    ┆ f64         ┆ f64  │
     ╞═════════╪═════════════════╪═══════════════════╪════════╪═════════════╪══════╡
-    │ 349     ┆ Black Knights   ┆ ARMY              ┆ 3.0    ┆ 0.7692308   ┆ 10.0 │
-    │ 178     ┆ Tigers          ┆ RIT               ┆ 10.0   ┆ 0.2857143   ┆ 4.0  │
-    │ 2060    ┆ Falcons         ┆ BENT              ┆ 6.0    ┆ 0.625       ┆ 10.0 │
-    │ 2523    ┆ Colonials       ┆ RMU               ┆ 9.0    ┆ 0.4375      ┆ 7.0  │
-    │ 2529    ┆ Pioneers        ┆ SHU               ┆ 8.0    ┆ 0.5         ┆ 8.0  │
+    │ 349     ┆ Black Knights   ┆ ARMY              ┆ 3.0    ┆ 0.785714    ┆ 11.0 │
+    │ 178     ┆ Tigers          ┆ RIT               ┆ 11.0   ┆ 0.266667    ┆ 4.0  │
     │ 107     ┆ Crusaders       ┆ HC                ┆ 11.0   ┆ 0.3529412   ┆ 6.0  │
-    │ 2005    ┆ Falcons         ┆ AFA               ┆ 11.0   ┆ 0.3529412   ┆ 6.0  │
-    │ 2099    ┆ Golden Griffins ┆ CAN               ┆ 10.0   ┆ 0.333333    ┆ 5.0  │
-    │ 315     ┆ Purple Eagles   ┆ NIA               ┆ 6.0    ┆ 0.625       ┆ 10.0 │
+    │ 2060    ┆ Falcons         ┆ BENT              ┆ 7.0    ┆ 0.5882353   ┆ 10.0 │
+    │ 2523    ┆ Colonials       ┆ RMU               ┆ 9.0    ┆ 0.470588    ┆ 8.0  │
+    │ 2529    ┆ Pioneers        ┆ SHU               ┆ 8.0    ┆ 0.5294118   ┆ 9.0  │
+    │ 2005    ┆ Falcons         ┆ AFA               ┆ 11.0   ┆ 0.3888889   ┆ 7.0  │
+    │ 2099    ┆ Golden Griffins ┆ CAN               ┆ 11.0   ┆ 0.3125      ┆ 5.0  │
+    │ 315     ┆ Purple Eagles   ┆ NIA               ┆ 7.0    ┆ 0.5882353   ┆ 10.0 │
     │ 127     ┆ Spartans        ┆ MSU               ┆ 4.0    ┆ 0.6923077   ┆ 9.0  │
     └─────────┴─────────────────┴───────────────────┴────────┴─────────────┴──────┘
 
@@ -1155,10 +1155,10 @@ else:
     │ i64     ┆ i64  ┆ f64    ┆ i64               ┆ str            │
     ╞═════════╪══════╪════════╪═══════════════════╪════════════════╡
     │ 275     ┆ 1    ┆ 0.0    ┆ null              ┆ Badgers        │
-    │ 130     ┆ 2    ┆ 0.0    ┆ null              ┆ Wolverines     │
-    │ 2507    ┆ 3    ┆ 0.0    ┆ null              ┆ Friars         │
-    │ 159     ┆ 4    ┆ 0.0    ┆ null              ┆ Big Green      │
-    │ 134     ┆ 5    ┆ 0.0    ┆ null              ┆ Bulldogs       │
+    │ 2507    ┆ 2    ┆ 0.0    ┆ null              ┆ Friars         │
+    │ 130     ┆ 3    ┆ 0.0    ┆ null              ┆ Wolverines     │
+    │ 134     ┆ 4    ┆ 0.0    ┆ null              ┆ Bulldogs       │
+    │ 159     ┆ 5    ┆ 0.0    ┆ null              ┆ Big Green      │
     │ 2043    ┆ 6    ┆ 0.0    ┆ null              ┆ Vikings        │
     │ 2172    ┆ 7    ┆ 0.0    ┆ null              ┆ Pioneers       │
     │ 155     ┆ 8    ┆ 0.0    ┆ null              ┆ Fighting Hawks │
@@ -1415,14 +1415,14 @@ else:
     ╞═════════╪══════╪════════╪═══════════════════╪════════════════╡
     │ 194     ┆ 1    ┆ 0.0    ┆ null              ┆ Buckeyes       │
     │ 275     ┆ 2    ┆ 0.0    ┆ null              ┆ Badgers        │
-    │ 135     ┆ 3    ┆ 0.0    ┆ null              ┆ Golden Gophers │
-    │ 163     ┆ 4    ┆ 0.0    ┆ null              ┆ Tigers         │
-    │ 2137    ┆ 5    ┆ 0.0    ┆ null              ┆ Golden Knights │
-    │ 111     ┆ 6    ┆ 0.0    ┆ null              ┆ Huskies        │
-    │ 41      ┆ 7    ┆ 0.0    ┆ null              ┆ Huskies        │
+    │ 2137    ┆ 3    ┆ 0.0    ┆ null              ┆ Golden Knights │
+    │ 135     ┆ 4    ┆ 0.0    ┆ null              ┆ Golden Gophers │
+    │ 111     ┆ 5    ┆ 0.0    ┆ null              ┆ Huskies        │
+    │ 41      ┆ 6    ┆ 0.0    ┆ null              ┆ Huskies        │
+    │ 163     ┆ 7    ┆ 0.0    ┆ null              ┆ Tigers         │
     │ 213     ┆ 8    ┆ 0.0    ┆ null              ┆ Nittany Lions  │
     │ 2514    ┆ 9    ┆ 0.0    ┆ null              ┆ Bobcats        │
-    │ 172     ┆ 10   ┆ 0.0    ┆ null              ┆ Big Red        │
+    │ 134     ┆ 10   ┆ 0.0    ┆ null              ┆ Bulldogs       │
     └─────────┴──────┴────────┴───────────────────┴────────────────┘
 
 
@@ -1475,16 +1475,14 @@ else:
 
     ✅ ufl teams
     ✅ xfl teams
-
-
     ✅ cfl teams
+
+
     ✅ college_baseball teams
-
-
     ✅ college_softball teams
+
+
     ✅ mch teams
-
-
     ✅ wch teams
     Total teams across all 7 leagues: 1067
 
@@ -1530,7 +1528,7 @@ else:
     print('no CFL games today (or offseason)')
 ```
 
-    ✅ today's CFL slate (20261205)
+    ✅ today's CFL slate (20261208)
     no CFL games today (or offseason)
 
 
@@ -1565,6 +1563,8 @@ player_info
 ```
 
     No site v2 athlete page for the first 5 roster players; showing the core v2 record
+
+
     ✅ MCH player core (id=5136656)
 
 
@@ -1607,11 +1607,7 @@ _keys(injuries_cfl)
 ```
 
     ✅ UFL news (raw)
-
-
     top-level keys: ['header', 'link', 'articles']
-
-
     ✅ CFL injuries (raw)
     top-level keys: ['timestamp', 'status', 'season', 'injuries']
 

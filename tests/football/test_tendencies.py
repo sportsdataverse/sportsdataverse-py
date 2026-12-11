@@ -403,3 +403,78 @@ def test_an_all_null_boolean_context_is_allowed_a_null_dtype_is_not(plays):
 def test_a_non_boolean_context_column_raises(plays, col):
     with pytest.raises(TypeError, match=col):
         tendencies(plays.with_columns(pl.lit("true").alias(col)), league="nfl")
+
+
+def test_fourth_down_rule_matches_the_game_page_on_real_plays():
+    """Game on Paper's fourthDownDecision, on real 2025 nfl/espn_pbp rows (fixtures/fourth_down_rules_nfl_2025.json).
+
+    A punt or field goal that stood counts whatever was flagged on the return; a non-kick snap the defense's foul made a
+    first down is a go; a kick a foul wiped out (first_down_penalty or not), a replayed no-play and a kneel are not
+    decisions; agreement needs the exact call.
+    """
+    rows = json.loads((Path(__file__).parent / "fixtures" / "fourth_down_rules_nfl_2025.json").read_text())
+    case = {r["case"]: r for r in rows}
+    plays = pl.from_dicts(rows, infer_schema_length=None).with_columns(season=pl.lit(2025), def_pos_team=pl.lit(0))
+    t = tendencies(plays, league="nfl", third_down_curve=pl.DataFrame({"distance": [], "rate": []}))
+    got = {
+        r["pos_team"]: (r["fourth_decisions"], r["fourth_went"], r["fourth_agreed"])
+        for r in t.select("pos_team", "fourth_decisions", "fourth_went", "fourth_agreed").to_dicts()
+    }
+    # no decision at all: Denver's field goal try and Buffalo's punt, both wiped out by a foul that carries
+    # first_down_penalty, and Philadelphia's kneel (a team with no decision may have no fourth-down row)
+    for team in (11, 2, 21):
+        assert got.pop(team, (0, 0, 0)) == (0, 0, 0)
+    assert got == {
+        12: (2, 0, 0),  # a punt with a return foul (model: go), a field goal where the model said punt
+        1: (
+            2,
+            2,
+            1,
+        ),  # a go the defense fouled into a first down (model: field goal), a go that agreed; a replay is none
+    }
+    left = {r["pos_team"]: r["fourth_wp_left"] for r in t.select("pos_team", "fourth_wp_left").to_dicts()}
+    punt_foul, fg = case["punt_return_foul_stood"], case["fg_when_model_said_punt"]
+    expect_12 = (punt_foul["go_wp"] - punt_foul["punt_wp"]) * 100 + max(0.0, (fg["punt_wp"] - fg["fg_wp"]) * 100)
+    assert left[12] == pytest.approx(expect_12)
+    foul_go = case["go_defensive_first_down"]  # a go where the model said field goal
+    assert left[1] == pytest.approx(max(0.0, (foul_go["fg_wp"] - foul_go["go_wp"]) * 100))
+    # the defense's foul gave the first down: converted, though the processor marks none on a no-play
+    assert t.filter(pl.col("pos_team") == 1)["fourth_converted"].item() == 1
+
+
+def test_fourth_down_wp_left_skips_nan_and_falls_back_to_go_boost():
+    """A NaN option WP adds nothing (the game page skips it); a frame without the option WPs grades with go_boost."""
+    rows = json.loads((Path(__file__).parent / "fixtures" / "fourth_down_rules_nfl_2025.json").read_text())
+    plays = pl.from_dicts(rows, infer_schema_length=None).with_columns(season=pl.lit(2025), def_pos_team=pl.lit(0))
+    curve = pl.DataFrame({"distance": [], "rate": []})
+    nan = plays.with_columns(go_wp=pl.when(pl.col("pos_team") == 1).then(float("nan")).otherwise(pl.col("go_wp")))
+    left = tendencies(nan, league="nfl", third_down_curve=curve).filter(pl.col("pos_team") == 1)["fourth_wp_left"]
+    assert left.item() == 0.0
+    old = tendencies(plays.drop("go_wp", "punt_wp", "fg_wp"), league="nfl", third_down_curve=curve)
+    got = old.filter(pl.col("pos_team").is_in([1, 12])).select("fourth_decisions", "fourth_agreed").sum().row(0)
+    assert got == (4, 1)  # the rule does not need the WPs; only the WP left falls back
+
+
+def test_field_goal_text_marks_nfl_and_cfb_tries():
+    """A wiped-out try has fg_attempt=False (#1556), so its text marks the kick: NFL writes "field goal", CFB "FG"."""
+    from sportsdataverse.football.tendencies import _FG_TEXT
+
+    texts = pl.Series(
+        [
+            "S.Shrader 60 yard field goal is No Good, Short, Center-L.Rhodes, Holder-R.Sanchez.PENALTY on DEN-D.Tillman",
+            "(Field Goal formation) PENALTY on ATL, Delay of Game, 5 yards, enforced at NO 38 - No Play.",
+            "Jayden Fielding 38 yd FG GOOD",
+            "J.Allen pass incomplete short right to K.Coleman. PENALTY on BAL, Defensive Holding, 5 yards",
+            "Fgu Owls punt",
+        ]
+    )
+    assert texts.str.contains(_FG_TEXT).to_list() == [True, True, True, False, False]
+    # 2025 CFB kicks a kicker foul wiped out, whose text names only the foul (no punt or FG flag, no kick in the text)
+    fouls = pl.Series(
+        [
+            "Oklahoma Penalty, Roughing the Kicker (Sammy Omosigho) to the MICH 31 for a 1ST down",
+            "PENALTY ODU Running Into The Kicker (#15 J.Sherrill) 5 yards from ULM08 to ULM13, 1ST DOWN. NO PLAY",
+            "Iowa Penalty, Defensive Holding (Marcus Holder) to the IOWA 40 for a 1ST down",
+        ]
+    )
+    assert fouls.str.contains(_FG_TEXT).to_list() == [True, True, False]

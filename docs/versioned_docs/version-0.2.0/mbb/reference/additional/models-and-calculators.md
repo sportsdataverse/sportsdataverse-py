@@ -1,7 +1,7 @@
 ---
 title: "Men's college basketball — additional Python functions — Models and calculators: AssistEvent–build_o"
 sidebar_label: "Models and calculators: AssistEvent–build_o"
-sidebar_position: 10
+sidebar_position: 12
 description: "Men's college basketball — additional Python functions — Models and calculators: AssistEvent–build_o — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # Men's college basketball — additional Python functions — Models and calculators: AssistEvent–build_o
@@ -1205,7 +1205,7 @@ d_rtg2, adj_d_rtg2, raw_d_rtg2, raw_adj_d_rtg2, _ = build_d_rtg(
 
 ### build_mbb_season_wp {#build_mbb_season_wp}
 
-`build_mbb_season_wp(season: 'int', *, league: 'str' = 'mens', return_as_pandas: 'bool' = False) -> "Union[pl.DataFrame, 'pd.DataFrame']"`
+`build_mbb_season_wp(season: 'int', *, league: 'str' = 'mens', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 A season's play-by-play with win-probability columns joined in.
 
@@ -1226,7 +1226,7 @@ appended -- the enrich-in-place shape that overwrites the season's
 
 **Returns**
 
-The season's `load_mbb_pbp` frame (every column preserved) with the two `_WP_COLS` appended (both `Float64`), sorted by `game_id` then play order (`order_index` where every row of the game carries a distinct one, else `game_play_number`).
+The season's `load_mbb_pbp` frame (every column preserved) with the two `_WP_COLS` appended (both `Float64`) plus the Boolean `wp_pace_prior` (see `_compile_season_wp`), sorted by `game_id` then play order (`order_index` where every row of the game carries a distinct one, else `game_play_number`).
 
 | col_name | type | description |
 |---|---|---|

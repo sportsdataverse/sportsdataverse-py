@@ -188,6 +188,9 @@ def load_nfl_pbp(seasons: List[int], return_as_pandas=False, *, source: str = "n
     else:
         raise ValueError(f"Invalid source {source!r}; expected one of 'nflverse', None, 'sportsdataverse', or 'sdv'.")
     data = _concat_seasons(_fetch_nfl_seasons(seasons, 1999, lambda s: base_url.format(season=s)))
+    if base_url == NFL_MODEL_PBP_URL:
+        # counters sdv-py #1569 made Int64: the 2026 asset ships them so, 1999-2025 still Int32 (NM-0293)
+        data = data.with_columns(pl.col(c).cast(pl.Int64) for c in ("series", "series_success") if c in data.columns)
     return data.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else data
 
 
@@ -196,10 +199,12 @@ def load_nfl_model_pbp(seasons: List[int], return_as_pandas=False) -> pl.DataFra
 
     A named alias for ``load_nfl_pbp(seasons, source="sportsdataverse")`` -- the
     Python-built, nflfastR-faithful enriched frame published as
-    ``nfl_model_pbp/model_pbp_{season}.parquet`` (28 assets, 1999-2026; every
-    season carries the same columns, 335 as of the 2026-11-13 SCHEMA_REV 11
-    rebuild, which added nflfastR's passer/rusher/receiver names and ids and
-    success/first_down). It carries ep/epa, wp/wpa/vegas_wp,
+    ``nfl_model_pbp/model_pbp_{season}.parquet`` (28 assets, 1999-2026). The
+    2026 asset, rebuilt daily, has 463 columns; 1999-2025 have 433 until they are
+    republished. They lack the 30 newest columns: a load that includes 2026 fills them
+    with null in the older seasons, while a load of 1999-2025 seasons only returns the
+    433. The returns table lists the 2026 schema.
+    ``series`` and ``series_success`` are Int64 in every season. It carries ep/epa, wp/wpa/vegas_wp,
     cp/cpoe and xyac_*/air_epa, and drops administrative / timeout rows for a
     clean modeling subset -- unlike the nflverse ``load_nfl_pbp`` default, which
     keeps them.

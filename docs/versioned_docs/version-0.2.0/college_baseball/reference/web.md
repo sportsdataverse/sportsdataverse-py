@@ -264,3 +264,7 @@ Leaders.
 ```python
 espn_college_baseball_leaders()
 ```
+
+### See Also {#espn_college_baseball_leaders-see-also}
+
+- [`espn_college_baseball_season_type_leaders`](core/season.md#espn_college_baseball_season_type_leaders) — Core v2 leaders by category: one row per category and leader, with athlete and team ids but no names.

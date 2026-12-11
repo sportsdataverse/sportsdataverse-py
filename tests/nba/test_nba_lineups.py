@@ -472,6 +472,142 @@ def test_trip_free_throws_on_a_sub_tick_match_the_oracle(game_id: str) -> None:
         assert sides(got[a]) == sides(oracle[a]), f"[{game_id}] action {a}"
 
 
+_ACTOR_SUB_ROOT = _FIXTURES_ROOT / "rotation_actor_sub"
+
+#: Free-throw trips whose shooter's own sub comes later at the same clock, after a teammate's
+#: sub: game -> (league_id, {action_number: shooter}, the shooter's own sub row, his substitute).
+#: The rows include the team rebound between the shots (421, 56).
+_ACTOR_SUB_ROWS = {
+    "0022400832": ("00", {697: 1628960}, 704, 203486),
+    "0021900505": ("00", {420: 203901, 421: 203901, 427: 203901}, 431, 1628373),
+    "1021800054": ("10", {55: 201506, 56: 201506, 61: 201506}, 62, 1628899),
+}
+
+
+def _actor_sub_lineups(game_id: str, mangle_own_sub: bool = False) -> tuple[dict[int, tuple], pl.DataFrame]:
+    import gzip
+
+    from sportsdataverse.nba.nba_enhanced_pbp import enhanced_pbp_from_payload
+    from sportsdataverse.nba.nba_lineups import parse_rotation_resultsets, players_on_court_from_rotation
+
+    def load(name: str) -> dict:
+        return json.loads(gzip.decompress((_ACTOR_SUB_ROOT / game_id / name).read_bytes()))
+
+    league, rows = _ACTOR_SUB_ROWS.get(game_id, ("00", {}, 0, 0))[:2]
+    enh = enhanced_pbp_from_payload(load("playbyplayv3.json.gz"), league_id=league)
+    rotation = parse_rotation_resultsets(load("gamerotation.json.gz"))
+    if mangle_own_sub:  # the shooter's own sub names a player the rotation does not have
+        own = (pl.col("is_substitution") == True) & pl.col("person_id").is_in(list(set(rows.values())))
+        enh = enh.with_columns(
+            pl.when(own).then(pl.lit("SUB: Nobody FOR Someone")).otherwise(pl.col("description")).alias("description")
+        )
+    out = players_on_court_from_rotation(
+        enh,
+        rotation,
+        home_team_id=int(rotation["HomeTeam"][0]["TEAM_ID"]),
+        away_team_id=int(rotation["AwayTeam"][0]["TEAM_ID"]),
+        league_id=league,
+    )
+    cols = [f"home_player_{i}" for i in range(1, 6)] + [f"away_player_{i}" for i in range(1, 6)]
+    return {r["action_number"]: tuple(r[c] for c in cols) for r in out.to_dicts()}, enh
+
+
+@pytest.mark.parametrize("game_id", sorted(_ACTOR_SUB_ROWS))
+def test_rotation_keeps_the_shooter_on_court_until_his_own_sub(game_id: str) -> None:
+    """A shooter stays on court through his last free throw when a teammate's sub at that clock comes first.
+
+    The team's first sub at a boundary tick switches the team to the after-tick five, which
+    leaves out a shooter whose own sub comes after his free throws (0022400832 Allen,
+    0021900505 Payton, WNBA 1021800054 Sanders). He keeps his place, and his own substitute
+    stays off, through his last free throw, rebounds between included. His side is the after-sub five with
+    him in his substitute's place, so the teammates' earlier entrants stay on (Dunn, Bullock).
+    """
+    got, _ = _actor_sub_lineups(game_id)
+    _, rows, own_sub, substitute = _ACTOR_SUB_ROWS[game_id]
+    side = slice(0, 5) if substitute in got[own_sub][:5] else slice(5, 10)
+    after = set(got[own_sub][side])
+    for an, shooter in rows.items():
+        ten = [p for p in got[an] if p is not None]
+        assert len(ten) == len(set(ten)) == 10, f"[{game_id}] action {an}"
+        assert set(got[an][side]) == (after - {substitute}) | {shooter}, f"[{game_id}] action {an}"
+    assert shooter not in got[own_sub], f"[{game_id}] his own sub row takes him off"
+    assert substitute in got[own_sub], f"[{game_id}] his own sub row puts his substitute on"
+
+
+def test_rotation_does_not_keep_a_player_whose_own_sub_already_came() -> None:
+    """0021600342 4th 4:02 lists ``SUB: Aldrich FOR Payne`` (444), Aldrich's free throws (445, 447), then Payne
+    back in and out again (492, 493) with an ejection row of his own (495). Payne's first sub already took him
+    off, so he is not kept on court for Aldrich's free throws, and Aldrich is on for them."""
+    got, _ = _actor_sub_lineups("0021600342")
+    for an in (445, 447):
+        assert 202332 in got[an], f"action {an}"
+        assert 203940 not in got[an], f"action {an}"
+
+
+@pytest.mark.parametrize("game_id", ["0022400832"])
+def test_rotation_keeps_the_team_rule_when_the_substitute_is_unmatched(game_id: str) -> None:
+    """When the shooter's substitute cannot be named from the rotation, the team-wide rule stands."""
+    got, _ = _actor_sub_lineups(game_id, mangle_own_sub=True)
+    for an, shooter in _ACTOR_SUB_ROWS[game_id][1].items():
+        assert shooter not in got[an]
+
+
+def test_rotation_name_map_keys_a_suffixed_last_name_both_ways() -> None:
+    """The rotation writes ``Bullock Jr.``; a ``SUB:`` description may write ``Bullock`` (0021900505)."""
+    import gzip
+
+    from sportsdataverse.nba.nba_lineups import _stint_name_map, parse_rotation_resultsets
+
+    raw = json.loads(gzip.decompress((_ACTOR_SUB_ROOT / "0021900505" / "gamerotation.json.gz").read_bytes()))
+    rotation = parse_rotation_resultsets(raw)
+    exact, loose = _stint_name_map(rotation["HomeTeam"] + rotation["AwayTeam"])
+    assert exact["bullock jr."] == loose["bullock"] == loose["r. bullock"] == {203493}
+    assert "bullock" not in exact
+
+
+def test_rotation_keeps_an_exact_name_over_a_stripped_suffix() -> None:
+    """``Jackson`` names GG Jackson, not Jaren Jackson Jr., when both enter at the tick."""
+    from sportsdataverse.nba.nba_lineups import _keep_actor_lineup, _stint_name_map
+
+    stints = [
+        {"PERSON_ID": 1, "PLAYER_FIRST": "Jaren", "PLAYER_LAST": "Jackson Jr."},
+        {"PERSON_ID": 2, "PLAYER_FIRST": "GG", "PLAYER_LAST": "Jackson"},
+    ]
+    names = _stint_name_map(stints)
+    kept = _keep_actor_lineup([3, 4, 5, 6, 7], [1, 2, 4, 5, 6], 3, "jackson", names)
+    assert kept == [1, 3, 4, 5, 6]
+
+
+_WHY_STINTS = [
+    {"PERSON_ID": 3, "PLAYER_FIRST": "Y", "PLAYER_LAST": "Why"},
+    {"PERSON_ID": 7, "PLAYER_FIRST": "A", "PLAYER_LAST": "Aa"},
+    {"PERSON_ID": 9, "PLAYER_FIRST": "B", "PLAYER_LAST": "Bee"},
+]
+
+
+def test_rotation_does_not_keep_a_player_for_a_row_after_his_own_sub() -> None:
+    """A row of his after his own sub (a technical, an ejection) does not keep a player for the rows before it: only
+    a row from the one being resolved up to his sub does."""
+    from sportsdataverse.nba.nba_lineups import _pending_subs, _stint_name_map
+
+    names = _stint_name_map(_WHY_STINTS)
+    subs = [(5, 1, "x"), (8, 3, "bee")]  # a teammate's sub, then SUB: Bee FOR Why
+    assert _pending_subs(subs, 6, {3: [9]}, names) == []
+    assert _pending_subs(subs, 6, {3: [7, 9]}, names) == [(8, 3, "bee")]
+
+
+def test_rotation_follows_a_player_out_and_back_in_at_one_tick() -> None:
+    """SUB: Aa FOR Why (10), SUB: Why FOR Aa (12), Why's free throw (13), SUB: Bee FOR Why (15): Why is off at his
+    own sub row and until he comes back, and on for his free throw."""
+    from sportsdataverse.nba.nba_lineups import _pending_subs, _stint_name_map
+
+    names = _stint_name_map(_WHY_STINTS)
+    subs = [(10, 3, "aa"), (12, 7, "why"), (15, 3, "bee")]
+    assert _pending_subs(subs, 10, {3: [13]}, names) == []
+    assert _pending_subs(subs, 11, {3: [13]}, names) == []
+    assert _pending_subs(subs, 13, {3: [13]}, names) == [(15, 3, "bee")]
+
+
 # ---------------------------------------------------------------------------
 # Offline tests for the public nba_on_court() fetcher (Task 6)
 # ---------------------------------------------------------------------------
@@ -708,6 +844,48 @@ def test_quarter_box_schema_and_five(game_id: str) -> None:
         assert nn["n"].min() == 5, (game_id, cols)
 
 
+@pytest.mark.parametrize("builder", ["rotation", "pbp", "quarter_box"])
+def test_lineups_carry_the_pbp_order_index(builder: str) -> None:
+    """Every builder keys each lineup row on the pbp's own ``order_index`` (B3).
+
+    ``action_number`` repeats on paired events (block + miss, steal + turnover), so a pbp join on
+    ``(game_id, action_number)`` multiplied those rows; ``(game_id, order_index)`` is one to one.
+    """
+    from sportsdataverse.nba.nba_lineups import (
+        boxscore_home_away,
+        parse_rotation_resultsets,
+        players_on_court_from_pbp,
+        players_on_court_from_quarter_boxscores,
+        players_on_court_from_rotation,
+    )
+
+    game_id = "0022300001"
+    box = _box(game_id)
+    # offset and reverse so a builder that numbers its own rows cannot pass by coincidence
+    enh = _enh(game_id).with_columns(pl.col("order_index") + 1000).reverse()
+    home, away = boxscore_home_away(box)
+    if builder == "rotation":
+        oc = players_on_court_from_rotation(
+            enh, parse_rotation_resultsets(_rotation_raw(game_id)), home_team_id=home, away_team_id=away
+        )
+    elif builder == "pbp":
+        oc = players_on_court_from_pbp(enh, box, home_team_id=home, away_team_id=away)
+    else:
+        oc = players_on_court_from_quarter_boxscores(
+            enh, _boxv3_periods(game_id), box, home_team_id=home, away_team_id=away
+        )
+    # the fixture has the paired rows this guards against
+    assert enh["action_number"].n_unique() < enh.height
+    assert oc.schema["order_index"] == pl.Int64
+    assert oc["order_index"].null_count() == 0
+    assert oc["order_index"].n_unique() == oc.height == enh.height
+    key = ["game_id", "order_index"]
+    assert enh.schema["order_index"] == oc.schema["order_index"] and enh.schema["game_id"] == oc.schema["game_id"]
+    joined = enh.select(*key, "action_number").join(oc.select(*key, "action_number"), on=key, how="inner")
+    assert joined.height == enh.height
+    assert (joined["action_number"] == joined["action_number_right"]).all()
+
+
 #: Measured-floor agreement gates for ``test_quarter_box_agreement_floors``,
 #: set just under each fixture's actually-observed rate (post FIX 1: the
 #: full-game boxscore roster is now threaded into the producer's name map —
@@ -829,3 +1007,27 @@ def test_nba_on_court_live_smoke() -> None:
     assert df.select([f"home_player_{i}" for i in range(1, 6)]).null_count().sum_horizontal()[0] == 0, (
         "home_player_1..5 must be fully populated (no nulls)"
     )
+
+
+def test_lineup_join_keys_use_order_index_only_when_it_lines_up(caplog: pytest.LogCaptureFixture) -> None:
+    """A paired event (block + miss) shares ``action_number``; ``order_index`` tells them apart."""
+    from sportsdataverse.nba.nba_lineups import lineup_join_keys
+
+    pbp = pl.DataFrame({"game_id": ["g"] * 3, "order_index": [0, 1, 2], "action_number": [10, 10, 11]})
+    same_build = pbp.select("game_id", "order_index", "action_number")
+    assert lineup_join_keys(pbp, same_build) == ["game_id", "order_index"]
+    # an older release without the column, a null key, and a different build each fall back
+    assert lineup_join_keys(pbp, same_build.drop("order_index")) == ["game_id", "action_number"]
+    nulled = same_build.with_columns(pl.Series("order_index", [0, None, 2], dtype=pl.Int64))
+    assert lineup_join_keys(pbp, nulled) == ["game_id", "action_number"]
+    moved = same_build.with_columns(pl.Series("order_index", [0, 2, 1], dtype=pl.Int64))
+    caplog.clear()
+    with caplog.at_level("WARNING", logger="sportsdataverse.nba.nba_lineups"):
+        assert lineup_join_keys(pbp, moved) == ["game_id", "action_number"]
+    assert "first: game g" in caplog.text  # the fallback is never silent
+    assert lineup_join_keys(pbp, same_build.clear()) == ["game_id", "action_number"]
+    # EPV's plays keep only rows inside a possession, and a pbp may hold a game the lineups lack
+    other_game = pl.DataFrame({"game_id": ["h"], "order_index": [0], "action_number": [1]})
+    assert lineup_join_keys(pl.concat([pbp.slice(1), other_game]), same_build) == ["game_id", "order_index"]
+    # a covered pbp row with no lineup row at its order_index is a different build
+    assert lineup_join_keys(pbp, same_build.slice(0, 2)) == ["game_id", "action_number"]

@@ -6,7 +6,7 @@ title: Changelog
 
 The newest releases. Changes merged since 0.2.0 are under [Unreleased](/changelog-unreleased); older releases are in the [archive](/changelog-archive).
 
-## 0.2.0 Release: December 3, 2026
+## 0.2.0 Release: December 11, 2026
 
 **Highlights**
 
@@ -22,7 +22,8 @@ and the breaking changes in this section and in the 0.2.0b1 section (on the docs
   orders rows within a clock tick by v3 `actionId` (a few repaired rows go back to the position they were typed
   in), so row order and `order_index` change until each season is republished. `espn_<league>_player_injuries`
   takes a required `season` and is removed for ten leagues whose route fails, and `espn_<league>_teams_core`
-  names its team URL column `$ref`.
+  names its team URL column `$ref`. An ESPN 400 naming an unsupported query parameter raises `ValueError`, the
+  processed CFB and NFL `yds_penalty` is `Int64`, and NHL in-game win probability needs a `period` column.
 - **Basketball analytics across the NBA, WNBA, men's and women's college.** Team strength and season rates, WAR, play
   styles, lineup, on/off and WOWY tables, game flow and game stories, official and coach seasons, and EPV on every
   play-by-play event. Season sims, pregame projections, bracketology and tournament-run tables cover the rest of a season.
@@ -44,6 +45,8 @@ and the breaking changes in this section and in the 0.2.0b1 section (on the docs
 - **Basketball:** plain RAPM (`nba_rapm`, the `player_impact` RAPM and the factor split) fits at one ridge penalty per
   league in every season (`RAPM_PENALTY`: NBA 2,683, WNBA 1,931); RidgeCV's per-season pick made the RAPM scale jump
   between seasons, so values fit before are not comparable with these. (#1121)
+- **CFB / NFL:** the ESPN processed pbp's `yds_penalty` is `Int64`, like the other yardages; it was a numeric
+  `String` (a regex extract never cast). NFL `PIPELINE_VERSION` went to 9 (14 at release). Releases change at their next rebuild. (#1544)
 - **CFB:** `cfb_playoff_seeds` without `season`, and `sim`-keyed standings, use the 2026 CFP rule and the current
   conference tiebreakers (the 2026 ACC policy among them); pass `season=2025` for the previous ones. (#1058)
 - **CFB:** `CONFERENCE_TIEBREAKERS` values are season-scoped epoch lists (`{"from", "rungs", "pool"}`), not rung
@@ -58,6 +61,9 @@ and the breaking changes in this section and in the 0.2.0b1 section (on the docs
   It returns one row per report ESPN currently lists and takes `limit` and `page`. (#1484)
 - **ESPN:** `espn_<league>_teams_core` names its team URL column `$ref`, not `team_$ref`, adds
   `count` and `page_count`. (#1484)
+- **ESPN:** any ESPN HTTP 400 whose message names a "query param" as not supported raises `ValueError`, like any bad
+  request; it was `NoDataError`. `espn_<league>_players_index(active=True)` in the 30 league prefixes that reject
+  `active` is one case. (#1526)
 - **ESPN:** removed `espn_<league>_player_injuries` for mls, ligamx, ucl, uel, nwsl, wc, wwc, college_baseball,
   college_softball and cfl (HTTP 500, or no CFL athletes, 2026-12-04/05); `espn_<league>_injuries` remains but on
   2026-12-05 returned no entries for the CFL and soccer, and HTTP 500 for college baseball and softball. (#1508)
@@ -75,6 +81,8 @@ and the breaking changes in this section and in the 0.2.0b1 section (on the docs
 - **NBA:** `nba_draft_model` and `nba_rookie_projection` now project from the draft pick with fitted pick
   curves that tie the pick baseline, one row per drafted pick; combine data is no longer read, `draft_prob`
   is gone, and a non-NBA `league` raises. (#1322)
+- **NHL:** `in_game_features` and `nhl_in_game_win_prob` need a `period` column (the overtime clock restarts each
+  period) and raise `ValueError` without one; `in_game_features` adds `reg_sec_remaining` and `is_overtime`. (#1622)
 - **PWHL/HockeyTech:** live `pwhl_pbp` and every `<league>_pbp` (AHL, OHL, WHL, QMJHL, ECHL and the other 14) return
   `x_coord` / `y_coord` in feet, as fastRhockey and `load_pwhl_pbp` do; they were the raw 600x300 canvas, which stays
   in `x_coord_original` / `y_coord_original`. Drop any manual `/3 - 100` conversion you applied. (#1049)
@@ -93,6 +101,9 @@ and the breaking changes in this section and in the 0.2.0b1 section (on the docs
 - **Basketball:** `mbb_team_strength` / `wbb_team_strength` add `adj_off_rtg_ridge` / `adj_def_rtg_ridge` /
   `adj_net_rtg_ridge` (with `_rank` / `_pct` / `_n`): the NBA / WNBA possession ridge on the stats.ncaa.org
   possessions, beside the unchanged fixed-point `adj_*_rtg`, which SOS, SOV and bracketology keep. (#1127)
+- **Basketball:** `nba_enhanced_pbp` / `enhanced_pbp_from_payload` (NBA, WNBA and G League v3 play-by-play) gain
+  the shared play descriptors through `add_v3_descriptors`, plus the counters the v3 text carries (fouls, penalty,
+  official, assister, timeouts left, jump-ball recoverer); steals and blocks link to their turnover and shot. (#1546)
 - **Basketball:** `nba_epv.epv_level` now requires each game's date (`game_order`) (BB-D24). (#1120)
 - **Basketball:** `nba_epv.epv_level` scales a booster's EPV by the season's points per possession before each
   game; the college boosters carry it, the NBA booster does not (BB-D24). (#1118)
@@ -126,6 +137,9 @@ and the breaking changes in this section and in the 0.2.0b1 section (on the docs
 - **Basketball:** `ncaa_espn_player_crosswalk(season, league)` maps the stats.ncaa.org player id to the ESPN athlete
   id for one season, from published releases, with `match_method`, `match_confidence` and `unmatched_reason`
   (BB-D37). (#1157)
+- **Basketball:** `parse_ncaa_bb_game_pbp` (MBB and WBB) gains the ESPN release's descriptor columns, read
+  from the LiveStats tokens and bigballR's event types, plus `is_one_and_one` and `foul_tech_class`; steals
+  and blocks link to their turnover and shot. The frame grows from 44 to 96 columns. (#1534)
 - **Basketball:** `roster_tiers` puts a traded player on each team (on another conference's team, ranked in that
   conference) and `roster_tier_shape` gives the median roster league-wide and per conference. (#1303)
 - **Basketball:** `season_prior` / `preseason_prior` build the prior; `adjust_efficiency` and
@@ -136,6 +150,9 @@ and the breaking changes in this section and in the 0.2.0b1 section (on the docs
   the fitted `PLAYER_BOX_MIN_N`), and `player_war_league_averages` whose `n` is each ranked cohort. (#1197)
 - **Basketball:** `{lg}_player_war` adds `war_tier` (Star top 5% to Fringe, among the players on for a tenth of the
   season's possessions per team), `team_ids` and in college `conference_id` / `war_tier_conf`. (#1303)
+- **Basketball:** `{mbb,wbb,nba,wnba}_matchup_stints`: per game, each stretch with the same ten players on the
+  floor, on the shared stint core, for all four leagues. A period's stints add up to its length; the
+  `ncaa_*_matchup_stints` release loses the gaps between a stint's last action and the next's first. (#1549)
 - **Basketball:** `{nba,wnba,mbb,wbb}_coach_seasons` and `_coach_careers` give head-coach seasons and
   careers joined to team results: W-L, points, ORtg/DRtg/net, pace and the four factors over the games
   each coach was on the bench for, with `_rank`, `_pct` and `_n` (BB-D8). (#1109)
@@ -184,6 +201,9 @@ and the breaking changes in this section and in the 0.2.0b1 section (on the docs
 - **Basketball:** coach games are credited per game to the coach of record: stats.nba.com's staff and
   ESPN's per-coach records for the pros, the stats.ncaa.org coach cards (`ncaa_team_coaches`) for
   college, not KenPom. (#1109)
+- **Basketball:** ESPN pbp adds team fouls, penalty, foul-to-give, intentional-foul, 2-for-1, transition and
+  garbage-time columns (college foul classes inferred); stats.ncaa.org gets the foul columns and fills `in_penalty`;
+  `v3_possession_context` adds the possession context to stats.nba.com v3 pbp. (#1570)
 - **Basketball:** in the NBA and WNBA the source spread stays in `war_bpm` / `war_rapm` / `war_boban`. (#1114)
 - **Basketball:** it matches 99.7-99.9% of 2023-24 and 2024-25 roster players in both leagues and agrees row for row
   with the `source == "ncaa"` rows of `load_{mbb,wbb}_player_aliases`. (#1157)
@@ -197,9 +217,18 @@ and the breaking changes in this section and in the 0.2.0b1 section (on the docs
 - **Basketball:** points are credited per scoring action and free throws to the lineup at the foul;
   the +/- equals stats.nba.com's box on 91% of 2025-26 NBA and 98.5% of 2026 WNBA player-games, the
   rest being on-court lineup errors in the source. (#1103)
+- **Basketball:** the `espn_mbb_pbp`, `espn_wbb_pbp`, `espn_nba_pbp` and `espn_wnba_pbp` returns tables list and
+  describe the descriptor flags, possession context and game-state columns those functions add, from `is_field_goal`
+  to `is_garbage_time`; `add_ctg_shot_zones` lists and describes the stats.nba.com v3 descriptors and counters. (#1596)
 - **Basketball:** the `load_nba_*` ESPN release loaders now link their hoopR-nba-data dataset page
   (schema, coverage and caveats) in the docstring and on the loaders page, as the MBB, WBB and WNBA
   loaders already do. (#1203)
+- **Basketball:** the ESPN pbp (through `enrich_release_pbp`) and `parse_ncaa_bb_game_pbp` gain the possession context:
+  start type, ATO, seconds into the possession, putback, and-one, free-throw trip id and kind, end-of-period heave and
+  clutch; ESPN adds its `possession_number` and `offense_team_id`. (#1553)
+- **Basketball:** the ESPN release pbp gains row-level descriptor flags read from the play text: event
+  Booleans, shot family and modifiers, free-throw number/kind, foul class, standardized turnover type,
+  violation/timeout types and challenge outcome; college blocks and steals link to their shot. (#1524)
 - **Basketball:** the internal `sportsdataverse._common.league_context` holds the shared season-table
   helpers: ranks, `_conf_pct`/`_pos_pct` cohort percentiles, `_n`, and the football F1
   league-average rows. Cohort floors are 5 teams and 10 players. (#1072)
@@ -217,11 +246,25 @@ and the breaking changes in this section and in the 0.2.0b1 section (on the docs
 - **CFB / NFL / NBA / WNBA / MBB / WBB / MLB / NHL:** `load_<league>_team_aliases()` (8 leagues) and
   `load_<league>_player_aliases()` (nfl, cfb, nba, wnba, mbb, wbb) map Fox, Yahoo, CBS, CFBD, 247Sports, On3,
   KenPom, Torvik, NCAA and league-stats team and player ids to ESPN ids, with seasons. (#1069)
+- **CFB / NFL:** the ESPN processed pbp gains `success_yards` (50 / 70 / 100% of the distance by down),
+  `explosive_yards` (10+ rush / 15+ pass), `fake_punt` and `fake_fg`. NFL `PIPELINE_VERSION` went to 11. (#1558)
+- **CFB / NFL:** the ESPN processed pbp gains shared possession flags: `drive_start_transition` (nflverse's
+  vocabulary), `short_field`, `after_timeout`, `secs_since_prev_snap`, `two_minute_drill`, `hurry_up` and
+  `garbage_time` (Connelly's rule for CFB, a score / time rule for the NFL). NFL `PIPELINE_VERSION` went to 10. (#1551)
 - **CFB alt sources:** the Yahoo adapter passes a participants frame read from the play text's id placeholders
   (tacklers, sackers, scorers, returners, jerseys, positions; ESPN ids stay null), so the Yahoo path fills the FG
   kicker, fumble recoverer and interceptor and no longer names the passer "TEAM". (#1409)
 - **CFB box score:** the team row adds `rushing_attempts` / `rushing_yards`, the NCAA box totals with sacks and
   kneels included. They match ESPN on 100% / 80% of team-games. `rushes` / `rush_yards` stay designed rushes. (#1245)
+- **CFB play frame:** `CFBPlayProcess.plays_frame` gains nflfastR's `fixed_drive`, `fixed_drive_result`, `series`,
+  `series_success` and `series_result`, from the NFL processor's port, now shared as
+  `football.fixed_drives.add_fixed_drives_series`. The `load_cfb_pbp` release gains them on its next reprocess. (#1547)
+- **CFB play frame:** `CFBPlayProcess.plays_frame` gains nflfastR's `qb_epa`: EPA, except a completion the receiver
+  fumbled away is re-spotted at the catch's gain and scored with the bundled EP model. The `load_cfb_pbp` release
+  gains it on its next reprocess. (#1533)
+- **CFB play frame:** `CFBPlayProcess.plays_frame` gains nflfastR's `two_point_attempt` / `two_point_pass` /
+  `two_point_rush` (Boolean), one row per try, kicks returned for two excluded; EP and WPA are unchanged. The
+  `load_cfb_pbp` release gains them on its next reprocess. (#1531)
 - **CFB player havoc:** `cfb.cfb_player_havoc(seasons)` gives each defender's tackles for loss, sacks, pass
   breakups, interceptions and forced fumbles per game, with season `_rank` / `_pct` / `_n` (from 6 games).
   Counting stats from ESPN's box and play text, not a grade, and no PFF data. (#1242)
@@ -237,6 +280,9 @@ and the breaking changes in this section and in the 0.2.0b1 section (on the docs
 - **CFB:** `cfb_adjusted_epa_ledger` lays out the season adjusted EPA game by game: raw net, the schedule term, each
   game's weight and contribution (they sum to `net_adj_epa`), and with `influence=True` a leave-one-game-out refit
   giving how far each game moved the team's season value. (#1335)
+- **CFB:** `cfb_alt_scramble_labels.add_alt_scramble_labels` (opt-in) joins Fox / CBS scramble and dropback labels
+  onto processed ESPN CFB plays (`qb_scramble_alt`, `qb_dropback_alt`, `alt_label_source`; null where unmatched).
+  (#1587)
 - **CFB:** `cfb_hierarchical_ratings` rates teams as of a slot with the hierarchical team-strength model, an EM ridge
   over completed games before the slot carried over season to season from 2014. (#1370)
 - **CFB:** `cfb_playoff_seeds(season=...)` selects the 2026 CFP field (ACC / Big Ten / Big 12 / SEC champions,
@@ -268,6 +314,9 @@ and the breaking changes in this section and in the 0.2.0b1 section (on the docs
   `two_team` list used once a tie is cut to two; earlier Pac-12 seasons keep the generic cascade. (#1260)
 - **CFB:** `dominance_ratings(plays)`: spread-neutral win probability over a team's plays, schedule-adjusted the way
   `adj_net` is (split-half reliability 0.75 over 2014-2023). (#1380)
+- **CFB:** `kickoff_tb` / `punt_tb` follow the ESPN processor (2018 fair-catch rule; 53.2% of 2024 kickoffs vs
+  ESPN's 53.7%); a wiped-out play is no touchback or scramble; breakup / spike / review stay null on the older
+  grammar, while declined / offsetting fouls fall back to the text. (#1582)
 - **CFB:** `lateral_play`, `lateral_player_name` and `lateral_player_id` on the ESPN play-by-play,
   naming the first player to take a lateral, as the NFL frame's `lateral_player_name` does. (#1257)
 - **CFB:** `load_cfb_adjusted_breakdowns` loads the `cfb_adjusted_breakdowns` release (2004+): one row per team-season,
@@ -278,19 +327,30 @@ and the breaking changes in this section and in the 0.2.0b1 section (on the docs
 - **CFB:** `load_cfb_pbp` / `load_cfb_player_box` add `load_cfb_schedule`'s `season_type` and `season_type_id` (pbp
   falls back to `seasonType`); `CFBPlayProcess` reads them from the summary header. Filter on `season_type` before
   `week <= N`: postseason weeks restart at 1, and early FCS playoff rounds are labelled "regular". (#1391)
+- **CFB:** `load_cfb_players_crosswalk(seasons)` reads the per-season ESPN athlete <-> CBS / Fox / Yahoo player
+  crosswalk (2016 on) that cfbfastR-cfb-data publishes on the `cfb_crosswalk` release. (#1521)
 - **CFB:** `load_cfb_special_teams_phase` loads the `cfb_special_teams_phase` release (2014+): one row per team-season
   (FBS-vs-FBS games) with punt, kickoff, punt return and kick return EPA per opportunity, raw, shrunk and per game, the
   special-teams total and FG makes over expected. Kick returns are labelled noisier. (#1384)
 - **CFB:** `load_cfb_team_adjustment_ledger` loads the `cfb_team_adjustment_ledger` release (2004+), the season
   adjusted EPA of `cfb_team_summaries` laid out game by game: one row per team-game, contributions summing to
   `net_adj_epa`. (#1349)
+- **CFB:** `parse_cfb_ncaa_pbp` appends 17 play-text flags: `air_yards`, pass breakups, QB hurries, onside kicks,
+  touchbacks, muffs and blocked kicks (with their players), declined / offsetting fouls, review and ruling. (#1581)
 - **CFB:** `rating_intervals(plays)`: `adj_net` with an 80% interval from resampling the team's own games, a sampling
   range rather than a forecast range. (#1380)
+- **CFB:** `to_cfbfastr` carries the NCAA parser's scramble, run / pass direction, pass depth, air yards and
+  play-text flags (breakups, hurries, kick events, review, timeout team, spike, targeting, laterals). (#1582)
+- **CFB:** `to_cfbfastr` emits `kickoff_fair_catch` / `kickoff_oob` / `kickoff_downed` and the punt three, by the ESPN
+  kick rule; a run-out after a return or recovery is not the kick's. A downed flag is null when the text states no
+  outcome (a bare 2022+ punt). A wiped-out play clears all six. (#1608)
 - **CFB:** a pre-registered split-half reliability rule (2014-2023) decided which sides publish the adjusted value;
   first-half EPA publishes the raw value with the same shrinkage. Fitter:
   `tools/fit_cfb_adjusted_breakdowns.py`. (#1371)
 - **CFB:** against the selection-day committee ranking (2014-2023) `wins_above_bubble` ties `wab` (Spearman +0.0003,
   95% CI -0.019 to +0.018); `wab` keeps its definition here and is deprecated, if at all, in a later release. (#1375)
+- **CFB:** also the timeout team, spikes, targeting and laterals; breakups, spikes and reviews are null on the older
+  grammar. The hurrier column now reads the older "QB hurry by", so `to_cfbfastr` gets 2013-2023 hurries. (#1581)
 - **CFB:** every game-level loader adds `is_postseason`: a postseason season type, or a game whose schedule notes name
   an FCS, D-II or D-III bracket round, which ESPN can label "regular" (blank notes in 2016-2018 read False) (#1397)
 - **CFB:** every pbp actor slot gets `{role}_player_jersey` and `{role}_player_position` (text, then roster or box
@@ -304,6 +364,9 @@ and the breaking changes in this section and in the 0.2.0b1 section (on the docs
 - **CFB:** the NCAA source passes the processor its own participants ("First Last", null ids): tacklers, sackers,
   hurriers, pass defender, forcer, penalized player. `ncaa_mfb_pbp_cfbfastr` keeps them plus holder, long snapper,
   `formation` and `out_of_bounds`; tackler sets match ESPN's on 89.3% of plays both credit. (#1413)
+- **CFB:** the processed pbp gains `qb_spike`, `xp_blocked` and `xp_block_player_name` from the play text, and a
+  declined or offsetting foul's `yds_penalty` is 0 unless the text enforces another foul (the old guard tested
+  `penalty_detail` labels it never takes). (#1544)
 - **CFB:** the processed pbp names ESPN's tacklers, penalized player, scorer and PAT actors in nflverse slots
   (`solo_tackle_1`, `assist_tackle_1/2`, `tackle_for_loss_1/2`, `penalty`, `td`, `two_point_*`, `xp_kicker`
   ...), matching ESPN's box score for 83.6% of 2025-26 defenders on solo tackles. Null before 2014. (#1410)
@@ -345,6 +408,8 @@ and the breaking changes in this section and in the 0.2.0b1 section (on the docs
 - **College basketball:** `mbb_tournament_ineligible()` reads a bundled, source-cited list of programs barred from the
   NCAA tournament, 2010-2027 (reclassifying, APR, infractions and self-imposed bans); bracketology, the season sim and
   strength of schedule bar them by default (`ineligible=None`). (#1125)
+- **College rim:** `mbb/wbb_game_units` and the college EPV tables carry a per-game `rim_source` (`chart` /
+  `stand-in`); `mbb_lineup_seasons` documents the 2019-2022 shot-chart coverage. (#1602)
 - **College season stats:** `helper_{mbb,wbb}_team_season_opponent_stats` sums each team's opponents' points, FG, 3PT
   and FT made / attempted from the team box, as `opponent` rows of `team_season_stats`. (#1201)
 - **Docs:** `hockeytech`, `registry`, `schemas` and `validation` each get a generated page under
@@ -365,6 +430,8 @@ and the breaking changes in this section and in the 0.2.0b1 section (on the docs
 - **ESPN snapshots:** `parse_probables_snapshot` reads a scoreboard's probable starters (NHL goalies, MLB
   pitchers, with ESPN's Expected / Confirmed), which `parse_scoreboard` drops; `pregame_state_as_of` keeps the
   `valid_from` / `valid_to` rows known at a decision time; `load_nhl_pregame_snapshots` reads them. (#1307)
+- **ESPN:** `espn_<league>_news(team=<team_id>)` returns only that team's articles (checked on nba, nfl and eng.1);
+  the `team_news` deprecation now names that argument. (#1520)
 - **Football usage box:** `player_usage` and `position_group_usage` gain `rush_epa` / `target_epa` (the two halves of
   `epa`) and `epa_per_rush` / `epa_per_target`, CFB and NFL; `aggregate_usage_box` recomputes them, null for a
   season row with a game built before the split (and absent when no frame in the call carries it). (#1486)
@@ -385,6 +452,9 @@ and the breaking changes in this section and in the 0.2.0b1 section (on the docs
   `parse_golf_leaderboard`: position, to par, strokes, round scores, status, earnings. (#1284)
 - **HTTP:** `SDV_PY_HTTP_MAX_WAIT` (whole seconds) overrides `download`'s 180 s total retry-wait budget, alongside
   `SDV_PY_HTTP_TIMEOUT` and `SDV_PY_HTTP_RETRIES`. (#1034)
+- **HTTP:** with `SDV_PY_ESPN_PROXY=1`, a request both ESPN Site API hosts refuse (403) is tried once via ProxyBonanza,
+  then Decodo, with credentials read from the environment; the proxy that answers is used first for 30 minutes.
+  A caller's own `proxy=` and Core v2 are never proxied. (#1517)
 - **Lacrosse:** `sportsdataverse.lacrosse` adds ESPN `espn_lacrosse_*` wrappers for `league=` `pll`,
   `mens-college-lacrosse` and `womens-college-lacrosse`: 35 endpoints, kept by a new `leagues.yaml` `endpoints:`
   allowlist to the ones ESPN serves data for (it has no lacrosse athletes, rosters or play-by-play). (#1278)
@@ -395,6 +465,9 @@ and the breaking changes in this section and in the 0.2.0b1 section (on the docs
 - **MBB / WBB in-game WP:** model cards (`<lg>_in_game_wp.card.json`) from
   `tools/models/mbb_prediction/wp_model_cards.py`: 2026 holdout Brier and calibration by period, live and final,
   under the game-page and rated priors. (#1104)
+- **MBB / WBB possessions:** `ncaa_possessions_canonical(possessions, pbp)` gives the NCAA possessions release the
+  NBA release's names for the columns both can carry: ids and orientation, the order range and clock, start scores,
+  the offense's box, the defense's rebounds and Boolean flags. (#1559)
 - **MBB / WBB:** `mbb_schedule_crosswalk` / `wbb_schedule_crosswalk` take `bart=` and `bart_games=` Torvik snapshots, so
   a datacenter producer (barttorvik.com answers 403) builds without a Torvik request; a stale one raises. (#1065)
 - **MBB / WBB:** `{mbb,wbb}_situational_team_games` carry `fga`, `fgm`, `fg3a`, `fg3m`, `fta`, `ftm`, `oreb`, `dreb`
@@ -414,12 +487,18 @@ and the breaking changes in this section and in the 0.2.0b1 section (on the docs
   carry each per-game line against the regular season without the conference tournament (BB-D43). (#1313)
 - **MBB/WBB:** `mbb_/wbb_tournament_run_teams` carry the run's `tournament_name` and `tournament_kind` (as on
   `mbb_/wbb_tournament_runs`), so a run table is read without a join to the games (BB-D43). (#1341)
+- **MBB/WBB:** `mbb_team_season_rates` / `wbb_team_season_rates` take `pbp_counts=True`: four factors from each
+  possession's own box, as the NBA's, so `clutch` has them; against the team box (2026) the same eFG% and TOV%, ORB%
+  about 0.005 higher, FT rate 0.003 lower. A pbp matching no possession raises. (#1577)
 - **MBB/WBB:** `mbb_tournament_runs` / `wbb_tournament_runs` key every tournament game (the NCAA tournament from the
   First Four, the conference tournaments, the NIT / WNIT, CBI, Crown, WBIT ...) to each side's run, with the tournament
   name and kind, the round, the run's record after each game and champion / eliminated / alive (BB-D43). (#1313)
 - **MBB/WBB:** `ncaa_espn_schools(league=)` and `ncaa_espn_school_seasons(league=)`, exported from `sportsdataverse.mbb`
   and `sportsdataverse.wbb`, read the static NCAA school and school-season tables of the `{mbb,wbb}_crosswalk` releases.
   (#1188)
+- **MBB/WBB:** `parse_ncaa_bb_game_pbp(..., order_repairs=True)` adds a running score rebuilt along the published
+  order (`home_running_score`, `away_running_score`, `score_source`); where it reproduces the line score it removes
+  the page's score dips, else it carries the posted score. Posted `home_score` / `away_score` stay. (#1620)
 - **MBB/WBB:** `parse_ncaa_bb_game_pbp(..., order_repairs=True)` sorts a scoreless row on the last posted score,
   moves an offensive rebound that sorted ahead of its own missed last free throw to just after it (`order_repair`)
   and numbers rows in `game_play_number`. Off by default until released seasons are rebuilt. (#1471)
@@ -431,9 +510,14 @@ and the breaking changes in this section and in the 0.2.0b1 section (on the docs
   against baseballr on real games. (#1439)
 - **MLB:** `load_mlb_chadwick_register()` loads the Chadwick Baseball Bureau person register (MLBAM, Retrosheet,
   Baseball-Reference, FanGraphs, NPB and Wikidata ids); `key_mlbam` is Int64 and joins `load_mlb_pbp` ids. (#1337)
+- **MLB:** `load_mlb_expected_stats`, `_expected_hr`, `_oaa`, `_catcher_framing`, `_xera`, `_stuff_plus` and
+  `_command_plus` take a keyword-only `season_type="regular"` or `"postseason"`, which reads the
+  `{stem}_postseason_{season}` assets; an unpublished season is skipped with a warning. (#1621)
 - **MLB:** `load_mlb_leverage_index` reads the `mlb_game_state` leverage index, one row per win-expectancy state
   bucket (the `load_mlb_we_table` key) for 2020 on. The 2020-2026 `mlb_game_state` tables were rebuilt so every
   extra half-inning opens with the automatic runner on 2nd. (#1354)
+- **MLB:** `load_mlb_oaa_direction` (baseballr parity) reads OAA split into `in` / `back` / `lateral`, with the same
+  `season_type` keyword. Codegen: a `releases.yaml` loader may declare `season_types: {name: url}`. (#1621)
 - **MLB:** `mlb_base_out_transitions` counts base-out transitions between plate appearances (optionally keyed by outcome
   with `by_event=True`), and `mlb_markov_run_expectancy` solves them as an absorbing Markov chain into an RE24 matrix
   shaped like `mlb_run_expectancy_matrix`. (#1277)
@@ -480,6 +564,12 @@ and the breaking changes in this section and in the 0.2.0b1 section (on the docs
   the rim is a two from under 4 feet. The builder had never passed the pbp to its counts. (#1512)
 - **NBA / WNBA neutral sites:** `nba_neutral_site_games()` reads a bundled, sourced list of games abroad and NBA
   Cup knockout games in Las Vegas; with a 2020-bubble date rule it marks the neutral games ESPN's flag misses. (#1136)
+- **NBA / WNBA pbp:** `nba_pbp_possession_flags` gives each play-by-play row its possession's offense and defense
+  team ids, `is_transition` and `is_garbage_time` from the `{nba,wnba}_stats_possessions` release (joined on the
+  possession's order range), which the NCAA pbp already carries per row. (#1542)
+- **NBA / WNBA possessions:** `nba_possessions_canonical(possessions, pbp)` adds the NCAA view's remaining columns
+  (team ids and `is_home_offense`, start scores, `duration_seconds`, `is_assisted`, off/def player ids), so the
+  four leagues share one possession schema. (#1560)
 - **NBA / WNBA team ratings:** team-season rates, team strength, the season sim, rated priors and game flow drop
   the home term for those games, which count as neither home nor away. (#1136)
 - **NBA / WNBA:** `add_possession_flags` appends `seconds_to_first_shot`, `is_transition` and
@@ -507,12 +597,26 @@ and the breaking changes in this section and in the 0.2.0b1 section (on the docs
 - **NBA / WNBA:** a private ESPN-vs-alternate parity harness (`basketball.sources.parity`) scores period and
   final scores, team box, player minutes and points, play counts, free-throw order, shot locations and win
   probability on 27 captured games against gates pinned from them; the live adapter passes every one. (#1070)
+- **NBA / WNBA:** nba.com "Inside the Game" wrappers: `nba_stats_` shotqualityleaders, gravityleaders, leverageleaders,
+  zonedefenseteamleaders, handlescore and dunkscoreleaders (2025-26 on; dunks 2024-25), and `wnba_stats_`
+  shotqualityleaders and gravityleaders (2025 on); the stats parser reads their flat row-list bodies. (#1598)
 - **NBA Cup:** `nba_cup_standings` ranks the groups with the official tiebreakers and wild card; `nba_cup_sim`
   gives the odds to advance and win. `nba_season_sim` plays the TBD Cup slots against simulated real opponents,
   falling back to a league-average one when the Cup schedule cannot be read. (#1099)
+- **NBA pbp:** `nba_pbp_canonical` adds `is_paint` (a two in the lane) and `nba_pbp_possession_flags` adds the NCAA's
+  event-level `is_second_chance` / `is_from_turnover`. The pbp needs `shot_value`, `x_legacy`, `y_legacy`, `sub_type`
+  and `location`, and the possessions `period` and `tov`, which every release frame carries. (#1548)
+- **NBA pbp:** `nba_pbp_canonical` adds the on-floor ten in both orientations under the NCAA names when the pbp has the
+  release's off/def slots: `off_player_n_id` / `def_player_n_id` and `home_n_player_id` / `away_n_player_id`. (#1555)
+- **NBA pbp:** `nba_pbp_canonical` gives the stats.nba.com pbp release the NCAA pbp's canonical columns: Int64 running
+  score, home/away ids, free-throw counts, foul/turnover/timeout classes under the NCAA names, challenge outcome and
+  the assister's id, without changing a release column. (#1527)
 - **NBA season compile:** `compile_nba_season(..., league_id=)` takes the stats `LeagueID` (`"00"` NBA, the
   default; `"10"` WNBA; `"20"` G League) and sends it to game discovery and to every per-game fetch. For the
   WNBA the season is the calendar year and discovery reads `wnba_stats_leaguegamelog`. (#1090)
+- **NBA/WNBA/G League:** the on-court lineup frames (`LINEUPS_SCHEMA`, the `{nba,wnba}_stats_game_lineups` releases)
+  carry the pbp's `order_index`, the row key: `action_number` repeats on paired events (block + miss, steal +
+  turnover), so a join on it multiplied those rows. (#1623)
 - **NBA/WNBA/MBB/WBB:** `espn_<lg>_pbp(..., order_repairs=True)` moves an and-one basket ahead of its own free throw
   (R1) and a putback rebound ahead of its basket (R2) inside one clock tick, in games whose score is rebuilt, adding
   `order_index`, `order_repair` and `order_source`. Off by default. (#1482)
@@ -583,6 +687,13 @@ and the breaking changes in this section and in the 0.2.0b1 section (on the docs
 - **NBA:** `nba_epv_plays` gives expected possession value (EPV) before and after every play-by-play
   event and the EPV added, basketball's EPA, from a booster fitted on 2022-24 and gated on the 2025
   holdout and 2026 confirmation seasons (BB-D24). (#1113)
+- **NBA:** `nba_game_report(pregame=True)` reads the pregame report (starters, injuries, players to watch, team
+  matchup and leaders, keys to the game), served only before tip-off. (#1599)
+- **NBA:** `nba_game_report` reads an NBA.com Inside the Game blueprint report (2026-27 on, preseason included):
+  every shot with its closest defender, contest attributes and expected FG%, the gravity / leverage / defensive
+  spotlights, defining moments and top sets. A game without a report returns empty frames. (#1599)
+- **NBA:** `nba_game_reports` stacks many games or a season, `nba_game_report_game_ids` lists a season's games
+  from stats.nba.com's schedule, and `parse_nba_game_report` parses a saved page. (#1599)
 - **NBA:** `nba_injury_report()` fetches and parses the league's official pre-game injury report PDFs
   (2018-12-17 onward), with `parse_nba_injury_report()`, `nba_injury_report_slots()` and
   `nba_injury_report_url()`; needs the new `[pdf]` extra (pdfplumber). (#1024)
@@ -591,10 +702,16 @@ and the breaking changes in this section and in the 0.2.0b1 section (on the docs
   2018-19 it improves points CRPS by 0.035 (z 8.3). WNBA and G-League are unchanged. (#1316)
 - **NBA:** `nba_player_props` projects steals, blocks, turnovers, field goals and free throws made
   (`stat_stl_exp` ... `stat_ftm_exp`), and `prop_distribution` / `prob_over` price them in the NBA. (#1308)
+- **NBA:** `nba_possessions_canonical` adds `first_shot_type`, the offense's first field-goal attempt in the classes the
+  current NCAA release uses (an alley-oop is a `Dunk`, a tip-in a `Layup`), so the NBA, WNBA and NCAA possession views
+  share it. On NBA 2026 it is null exactly where the release's `seconds_to_first_shot` is, but on 1 possession. (#1572)
 - **NBA:** `nba_reml_rapm` shrinks RAPM toward that prior at the fixed league penalty (3,728) by default;
   on held-out games it beats `nba_adj_rapm` by 1.64 bp of MSE in all 29 seasons 1998-2026. (#1165)
 - **NBA:** `penalty="reml"` chooses offense and defense penalties per season by REML instead; it scores
   0.91 bp worse than the fixed default (27 of 29 seasons), see `tools/fit_box_prior_v2.py`. (#1165)
+- **NBA:** `sportsdataverse.nba.nba_inside_the_game`: NBA.com Inside the Game blueprint game reports (`nba_game_report`,
+  `nba_game_reports`, `nba_game_report_game_ids`, `parse_nba_game_report`), postgame and pregame, read from the page's
+  `__NEXT_DATA__` (2026-27 games on, preseason included). (#1604)
 - **NBA:** on 28-day forward error over 2014-2026 it beats the season-to-date `nba_reml_rapm` by 5.53 bp of
   MSE (season-cluster bootstrap SE 0.35) in all 13 seasons, and its strongest tuned variant by 1.91 bp (SE
   0.20); the SDs are fitted on 2007-2013 by `tools/fit_current_impact.py`. (#1168)
@@ -604,9 +721,15 @@ and the breaking changes in this section and in the 0.2.0b1 section (on the docs
 - **NCAA pbp:** `ncaa_pbp_canonical` gives the stats.ncaa.org pbp release the NBA pbp's canonical
   columns: order, Int64 ESPN offense/defense ids, off/def player slots and the event Booleans,
   without changing a release column. (#1514)
+- **NCAA pbp:** `ncaa_pbp_shot_locations` pairs each field goal of the stats.ncaa.org pbp release with its charted
+  shot (by time, then by sequence) and adds `shot_x`, `shot_y`, `shot_distance`, `shot_zone` and `shot_match`:
+  of the field goals in charted contests, 99.9% in 2027 and 92-96% in 2019-2026, whose shots carry no timing. (#1539)
 - **NFL box score:** the team row adds `rushing_attempts` / `rushing_yards` (kneels included) and `pass_yards_net`
   (gross passing yards less sack yards, ESPN's `netPassingYards`); `rushes` / `rush_yards` / `pass_yards` are
   unchanged. (#1247)
+- **NFL play frame:** `NFLPlayProcess.plays_frame` gains nflfastR's `out_of_bounds` and `replay_or_challenge` (Int8)
+  and `replay_or_challenge_result` (String), from the helper the nflverse view runs on the same text, so the two
+  agree on every play row. ESPN's text has the wording from week 8 of 2008; earlier games read 0 / null. (#1515)
 - **NFL play-by-play:** `enrich_nfl_pbp` adds nflfastR's `success` and `first_down` columns when the frame lacks
   them. (#1037)
 - **NFL Shield pbp:** the 2024 dynamic kickoff's statIds 421-427 map to `kickoff_short_of_landing_zone`,
@@ -627,6 +750,11 @@ and the breaking changes in this section and in the 0.2.0b1 section (on the docs
 - **NFL:** `nfl_adjusted_epa_ledger` lays out a team's season adjusted EPA game by game (raw net, schedule term, weight,
   contribution and leave-one-game-out influence) from nflverse or `NFLPlayProcess` frames; on a 2014-2023 walk-forward
   it beat the `method="pre598"` fit nfl-data used by 0.088 points of margin MAE, 95% CI [0.015, 0.170]. (#1372)
+- **NFL:** `nfl_ratings` adds opponent-adjusted EPA per drive (`fei_off` / `fei_def` / `fei_net` and their ranks, the
+  CFB drive columns) from the new `fei_ratings`; `nfl_ratings_weekly` carries them once rebuilt. (#1617)
+- **NFL:** `NFL_SUMMARY_PREDICTION`, Game on Paper's pregame projection on the team summaries' `net_adj_epa`: a slope
+  per games-played bucket and a maximum-likelihood win-probability scale, fit on 2006-2025 by `fit_pregame.py`
+  (`tools/models/nfl_prediction/`), which also re-derives `NFL_CONSTANTS` (its script had been lost). (#1616)
 - **NFL:** `split_pat_rows(plays)` gives each extra point / two-point try that ESPN folds into its touchdown row
   (about 2014 on) its own nflverse-style `XP_KICK` / `PAT2` row, id = touchdown id + 1 (`pat_of_id`); opt-in,
   `NFLPlayProcess` rows are unchanged. 99.8-100% of PAT results match nflverse on 2016, 2019 and 2024. (#1255)
@@ -636,8 +764,21 @@ and the breaking changes in this section and in the 0.2.0b1 section (on the docs
 - **NFL:** both play-by-play processors emit nflverse's `play_type_nfl` and `aborted_play`: Shield from the feed's
   `playType` (an intercepted pass is `INTERCEPTION`), `NFLPlayProcess` from ESPN's play type and flags (98.5-99.5%
   agreement out of sample, 2007-2025); `aborted_play` is the description containing `"Aborted"`. (#1255)
+- **NFL:** it also appends `replay_assist` and its kind, `injury_mention`, `eligible_report`, `fg_miss_direction`,
+  `direct_snap`, `st_formation`, and CFB's `rz_play`, `scoring_opp`, `under_2` and `middle_8`. (#1574)
 - **NFL:** the `NFLPlayProcess` frame adds ESPN-id `{slot}_player_id` / `_player_name` for the tackle slots, `penalty`,
   `td`, `blocked` and the SDV-only `holder` / `long_snapper`, from ESPN's participants via the view's rules. (#1415)
+- **NFL:** the ESPN play frame gains nflfastR's text columns `qb_hit` / `qb_hit_1_player_name`, `qb_scramble`,
+  `qb_spike`, `run_gap`, `touchback` and `penalty_type`, and fills a missing holder / long snapper from
+  "Holder-" / "Center-" in the text. (#1532)
+- **NFL:** the Shield (`nfl_model_pbp`) pbp appends declined-foul detail (`penalty_declined`, `_type`, `_team`,
+  `_player`) and holder / long snapper names and ids after the nflverse set, which is unchanged. (#1574)
+- **NFL:** the Shield (`nfl_model_pbp`) pbp carries the shared possession and per-play flags, through an nflverse
+  adapter: `short_field`, `after_timeout`, `secs_since_prev_snap`, `two_minute_drill`, `hurry_up`, `garbage_time`,
+  `success_yards`, `explosive_yards`, `fake_punt` and `fake_fg` (a scramble scored as a run, as on ESPN). (#1575)
+- **NFL:** the Shield pbp build (`build_pbp`, which `nfl_model_pbp` uses) adds `desc_with_jersey_numbers`, the feed's
+  description with each player's jersey number, which nflfastR's name-to-id rules read (2020 HOU's two "D.Johnson");
+  the release gets it at its next rebuild. (#1579)
 - **NFL:** the Shield pbp builder and `enrich_nfl_pbp` add 73 nflverse `play_by_play` columns (stat-id flags, post-play
   score, yard line, feed times, description flags, `*_wp_post`, `play`, player aliases), and a try now gets
   nflfastR's value (field-goal make probability or 2 * 0.49) instead of the EP model's 1st-and-10 stand-in. (#1265)
@@ -700,6 +841,9 @@ and the breaking changes in this section and in the 0.2.0b1 section (on the docs
 - **stats.ncaa.org:** `ncaa_season_division_id(sport, season, division)` resolves the scoreboard id for all
   20 stats.ncaa.org sports from a bundled table (live once for a new season); `ncaa_season_divisions()` lists
   it, and `ncaa_scoreboard_contests(sport, dates)` lists a date's contests from one page. (#1066)
+- **WBB WP:** a season whose box has no turnovers (ESPN 2004-2008) is rated from the schedule's final scores at
+  the league's `avg_tempo` possessions instead of being refused; the season WP (MBB and WBB) adds a Boolean
+  `wp_pace_prior` flagging games so rated; `raw_game_efficiency` takes `pace_prior_poss=`. (#1623)
 - **wexp Elo:** `EloConfig(fallback_group="division")` sends a team in a small or unlabelled conference to its
   division's mean before `init`; the variant matrix gains `prior="carryover_conference"`. CFB 2007-2025, two-fold CV,
   same settings: log loss -0.86 per 1000 games (95% CI -1.27 to -0.44), from the non-FBS games. (#1475)
@@ -717,8 +861,13 @@ and the breaking changes in this section and in the 0.2.0b1 section (on the docs
 
 - **Basketball:** `add_epv` refuses a bundled booster fitted on another window, and served EPV values change for every
   NBA / WNBA season. (#1216)
+- **Basketball:** `add_ncaa_pbp_columns` reads the qualifier columns from the text when parsed rows predate them;
+  the NCAA EPV inputs, shot zones and box summary also read `points_in_paint`, `is_assisted` and `from_turnover`.
+  (#1576)
 - **Basketball:** `pace_n` counts the clock in regulation games, not games, and `{nba,wnba}_team_ratings`
   `adj_net_rtg_n` counts both ends (twice the box possessions), as `net_rtg_n` does elsewhere. (#1126)
+- **Basketball:** a `Bench` foul on ESPN or stats.nba.com v3 rows reads `foul_class` `technical` (it named no class).
+  (#1576)
 - **Basketball:** both refits pass every gate on the 2025 holdout and the 2026 confirmation under unchanged gate rules
   (the WNBA's data-derived gate-2 threshold is recomputed, 0.0335 to 0.0333), so the WNBA's owner-accepted 2026
   gate-3 exception is retired. (#1216)
@@ -752,6 +901,9 @@ and the breaking changes in this section and in the 0.2.0b1 section (on the docs
 - **CFB fourth down:** the bundled `fd_model.ubj` is refit on the rebuilt 2004-2025 corpus (registration R3),
   non-inferior to the previous booster on the 2026 regular-season holdout (Brier 0.20555 -> 0.20549). Its card now
   records seasons and rows, and `go_boost` / `go_wp` / `fg_wp` / `punt_wp` move slightly on every play. (#1463)
+- **CFB play frame:** `out_of_bounds` is the ball carrier's, a returner included, never a kick that went out (that is
+  `punt_oob` / `kickoff_oob`), and a review whose text states no ruling reads `denied`: nflfastR's meanings, as the
+  NFL frame has them. The `load_cfb_pbp` release changes on its next reprocess. (#1541)
 - **CFB xQBR:** the bundled `qbr_model.gate.json` is now cfbfastR-cfb-data's R2 record. It gates the same
   booster on a fresh holdout, 2026 weeks 5-14 (1,110 QB-games), because the weeks 1-4 holdout had already
   been spent: RMSE 12.19 -> 12.03, dMSE -3.94 [-6.19, -1.58]. The model bytes are unchanged. (#1461)
@@ -775,6 +927,8 @@ and the breaking changes in this section and in the 0.2.0b1 section (on the docs
 - **CFB:** EP, WP (spread and naive), FG, xPass, two-point and both CP boosters are retrained on finals
   reprocessed with the current processor (2004-2026; air-yards CP 2025-2026); the WP overtime correction
   is refit. (#1448)
+- **CFB:** the processed pbp's `series` follows cfbfastR's `new_series` rule (`add_fixed_drives_series(series_from=)`),
+  read past timeouts, which never start a series; `load_cfb_pbp` documents the fixed-drive / series columns. (#1557)
 - **CFB:** WP models now read the published `pos_team_receives_2H_kickoff` as given; they were retrained on the
   corrected flag, so the processor no longer substitutes `1 - is_home` for it. (#1448)
 - **CI:** the mutation registry, coverage and live suite run nightly, not on every merge; PRs and the
@@ -803,12 +957,25 @@ and the breaking changes in this section and in the 0.2.0b1 section (on the docs
   pip installs keep the 3.10 floor. (#1057)
 - **Docs site:** the home page's Data sources strip reads `docs/src/data/providers.json`, which codegen writes from
   `sources.yaml` (providers flagged `featured`, then a "+N more" link to the intro sources table). (#1021)
+- **Docs:** `nba_stats_drafthistory` and `wnba_stats_drafthistory` link each other's heading on py.sportsdataverse.org;
+  six cricket Core v2 functions moved to `core/game-2` / `core/season-2` (old anchors forward). (#1537)
 - **Docs:** docstrings describe the opponent-adjustment, replacement-level (VORP), Elo and market-blend methods on
   their own terms instead of naming an outside site or product as their origin. (#1299)
 - **Docs:** provenance notes no longer point at private reference material; each now states the fact or a
   public source. (#1055)
+- **Docs:** the 305 `league_param` wrappers (soccer, cricket, lacrosse, golf) list `league` as the first row of
+  their reference page's parameter table, with the same text as the docstring's `Args` entry. (#1537)
+- **Docs:** the reference pages render the docstring `See Also`: 579 ESPN wrappers link each sibling's heading (on its
+  family page when split; plain code if no page documents it). A flat family's shared links head its pages once;
+  links one endpoint adds stay on that wrapper, and loaders list theirs too. (#1537)
+- **EPV (NBA/WNBA/MBB/WBB):** `shot_zone` reads the shared rim, college by the shot chart (2019+) with tip-ins as
+  shots; all four boosters refit, every gate passes with the thresholds unchanged. College fits convert a season
+  1,500 games at a time from the columns they read (peak ~15 GB; killed at 22 GB before). (#1594)
 - **ESPN:** `espn_mbb_scoreboard` and `espn_wbb_scoreboard` default to `groups=50` (Division I).
   Without it ESPN returns a featured subset: 6 of 44 men's games on 2026-11-15. (#1224)
+- **ESPN:** the `league_param` wrappers (soccer, cricket, lacrosse, golf) document `league`; 579 generated wrappers gain
+  a `See Also` naming related wrappers: the replacement of a deprecated one, else its declared Site v2 / Core v2 /
+  Web v3 counterpart or its league-wide / per-player partner (5 `related` pairs in the endpoint YAML). (#1519)
 - **Exports:** `enrich_nfl_pbp` is exported from `sportsdataverse.nfl` and the top-level package, and
   `espn_injuries_snapshot` / `espn_depthcharts_snapshot` from the top level, so the docs pages and the sdv-docs
   index now list them. (#1021)
@@ -835,6 +1002,9 @@ and the breaking changes in this section and in the 0.2.0b1 section (on the docs
 - **MBB/WBB/WNBA:** the release loaders whose producer publishes a dataset page (`hoopR-mbb-data`, `wehoop-wbb-data`,
   `wehoop-wnba-data` `docs/datasets/*.md`) link it in their docstring (`Dataset page:`) and on the league's loaders
   reference page, from a new `dataset_page` key in `releases.yaml`. (#1187)
+- **MBB/WBB:** lineup and unit `rim_*` use the shared rim: a two under 4 ft on the shot chart (2019+), else a dunk,
+  layup, tip-in or hook in the paint. 2026 rim share of twos 67% -> 46% (WBB 61% -> 40%); 2019-21 are partly
+  charted and mix the rules. Chart and game-expected rims are `< 4` ft. (#1589)
 - **MLB / college baseball:** the R parity tables link 23 more sdv-py functions to their baseballr names (renamed
   ESPN season routes, `mlb_game_timecodes`, `statcast_leaderboards`) and list `mlb_game_story`. (#1433)
 - **MLB:** the RE, WE and WPA builders and the `load_mlb_re24_matrix` / `_we_table` / `_wpa` loaders document unseen
@@ -843,6 +1013,9 @@ and the breaking changes in this section and in the 0.2.0b1 section (on the docs
   the retire rule and by `coverage.py`. (#1322)
 - **Models:** the model ledger accepts `status: "baseline_tied"` for a shipped model that ties its baseline by
   construction (the NBA draft / rookie pick curves); the retire rule runs only its margin trigger on it. (#1322)
+- **NBA / WNBA / G League stats:** an empty response returns the endpoint's documented columns and dtypes, not a 0x0
+  frame; `return_as_pandas=True` gives nullable `Int64` id columns on every path (was `int64`, or `float64` with a
+  missing value); `nba_stats_zonedefenseteamleaders` keeps the `typeGrouping` echo as `type_grouping`. (#1614)
 - **NBA / WNBA:** `add_possession_flags`'s transition window (`TRANSITION_SECONDS`) is 8 seconds, not 10. On
   2023-24 it tracks Synergy's `Transition` play type better (r 0.892 vs 0.844, 0.97 vs 1.29 of its level). (#1132)
 - **NBA / WNBA:** `load_nba_player_impact` / `load_wnba_player_impact` name the Kalman skill columns
@@ -859,6 +1032,9 @@ and the breaking changes in this section and in the 0.2.0b1 section (on the docs
 - **NBA/WNBA/G League:** `players_on_court_from_rotation` resolves a row at a substitution's clock in the frame's
   event order (`order_index`, else row position) instead of `action_number`, so lineups follow the rows' own order
   once v3 rows are ordered by `actionId`. No change on frames ordered by `action_number`. (#1474)
+- **NBA/WNBA:** one rim (`_common/shot_rim.py`): under 4 ft by the whole-foot `shot_distance` where it settles it,
+  else `x_legacy`/`y_legacy`, else a dunk/layup/tip-in (lineup `rim_*`, restricted area); game splits keep unlocated
+  shots apart. Twos at 3.5-3.9 ft join: +9.2% NBA 2026, +9-25% WNBA since 2019, +1-6% before 2011. (#1588)
 - **NBA/WNBA:** the as-of home term of the season sim's game model, and so of BB-D25's rated pregame prior
   (`nba_rated_priors`), is shrunk toward last season's (`nba_season_sim.HFA_PSEUDO_POSS`, from
   `tools/fit_pro_hfa_shrink.py`); it no longer swings by several points early in a season. (#1223)
@@ -894,12 +1070,25 @@ and the breaking changes in this section and in the 0.2.0b1 section (on the docs
   overtime win probability to nflfastR's rule-format branches. (#1028)
 - **NFL:** `cfb_adjusted_epa` docs no longer call `method="current"` unvalidated for NFL; it passed its NFL test
   (2024-2025 holdout MAE -0.127) and nfl-data's team summaries now use it, not `pre598`. (#1386)
+- **NFL:** `load_nfl_model_pbp` documents the 2026 asset's 463 columns, every one described; `series` and
+  `series_success` are Int64 in every season, cast at load until 1999-2025 are republished (#1618)
+- **NFL:** with filesystem caching on, a `load_nfl_model_pbp` frame cached before this release keeps
+  Int32 `series` and `series_success` until it expires (24 hours by default): call
+  `sportsdataverse.nfl.clear_cache()` after upgrading (#1618)
+- **NHL in-game WP:** `nhl_in_game_win_prob` scores a refit on 2010-11 to 2023-24: the score difference over the square
+  root of the regulation time left, a fading pregame prior, an overtime term, and 1 / 0 once a lead stands with no
+  regulation clock. On the 2024-25 and 2025-26 holdout Brier 0.1767 -> 0.1740, pulled-goalie ECE 0.052 -> 0.011. (#1622)
+- **NHL in-game WP:** a tied end of regulation scores as the overtime it goes to (no jump at the overtime faceoff), and
+  a shootout attempt's 1-v-0 skaters and empty net no longer read as a power play or a pulled goalie. (#1622)
+- **NHL in-game WP:** the refit's level slips (constant prior): it under-predicts home wins by 0.005 overall (the
+  2026-11-13 model over-predicted by 0.0012) and 0.010 on pulled-goalie plays (was 0.0075 under). (#1622)
 - **NHL:** `load_nhl_pbp`, `load_nhl_pbp_full` and `load_nhl_pbp_lite` document shootout rows (`period_type` `SHOOTOUT`,
   null `xg`, scoring attempts as `GOAL`, a level running score from season 2015 on) and describe `event_type`,
   `period_type`, `home_score` and `away_score`; take a shootout game's final from `load_nhl_schedule`. (#1440)
 - **NHL:** WAR's even-strength replacement level is fitted from the replacement pool's RAPM (`replacement_rapm`
   -0.12/-0.02 -> -0.058/-0.072) and the PP/PK xG rate refit on the fixed stints (5.91 -> 4.99), by the new
   `tools/fit_nhl_replacement_level.py` and `tools/fit_nhl_special_teams_rates.py`. (#1213)
+- **On3:** `on3_coaches_history` documents its 64 columns. (#1614)
 - **Packaging:** the `nflpro`, `pff`, `tests` and `all` extras raise their floors to the versions the lock already
   resolves: playwright >= 1.61, mypy >= 2.1, pytest >= 9, pytest-cov >= 7 and pytest-xdist >= 3.8. (#1038)
 - **Paper Index (cfb):** the weights stay as fitted (a refit on the rebuilt `espn_cfb_pbp` was declined). The end-to-end
@@ -910,6 +1099,8 @@ and the breaking changes in this section and in the 0.2.0b1 section (on the docs
 - **Release (all sports):** `write_rds` stores an integer column outside int32 as character, not a double that
   loses precision (87% of 2026 WBB play ids collided). From the next rebuild, hoopR / wehoop / cfbfastR read
   such ids (NBA / MBB / WBB / WNBA play `id`, 18-digit football ids, epoch-ms values) as character. (#1047)
+- **SIHF:** the docstrings note that `data.sihf.ch` has answered HTTP 403 without an SIHF access key since 2026-11-30.
+  (#1614)
 - **Soccer:** `load_soccer_transfermarkt_*()` read the five tables from a new `soccer_transfermarkt` release mirror
   (parquet, sha256s, README with source, CC0 1.0 and the 2026-07-06 snapshot date) and fall back, with a warning,
   to the original gzip CSVs when it cannot be read. (#1363)
@@ -935,6 +1126,12 @@ and the breaking changes in this section and in the 0.2.0b1 section (on the docs
 
 - **Basketball:** `nba_rapm(alphas=)` (the old per-fit RidgeCV pick) warns `DeprecationWarning` and is removed in
   0.4.0; pass `alpha=` or let `league_id=` select the league penalty. (#1121)
+- **ESPN:** `espn_<league>_player_overview(..., return_parsed=False)` carried the athlete's news in its `news` list
+  where checked (nba, wnba, nfl, mlb, nhl, cfb, mbb, eng.1, usa.1); `espn_fantasy_player_news` has it for the five
+  fantasy games. (#1520)
+- **ESPN:** the 40 `espn_<league>_player_news` wrappers warn and are removed in 0.4.0: on 2026-12-05 Site v2
+  `athletes/{id}/news` answered no articles for every non-soccer athlete tried, and the same 10 for every soccer
+  one. (#1520)
 - **ESPN:** the 82 Core v2 cricket wrappers warn and are removed in 0.4.0: Core v2 lists no cricket
   leagues and answers HTTP 400 "Invalid sport/league combination" for `/cricket/leagues/8048`
   (2026-12-03). Use the Site v2 cricket wrappers (`espn_cricket_scoreboard` and the rest). (#1490)
@@ -961,6 +1158,9 @@ and the breaking changes in this section and in the 0.2.0b1 section (on the docs
 - **Basketball game splits:** `team_game_splits` / `player_game_splits` no longer count a missed heave ("Heave
   Jump Shot") in `fga`, `fg3a` or the zone attempts, as the official box doesn't. NBA split FGA / 3PA now
   match the box on all 8 2026-11-17/18 games, up from 4. (#1246)
+- **Basketball game state:** a men's college `is_foul_to_give` uses the 35-second shot clock through 2014-15
+  (`mens_college_shot_clock`, by the ESPN summary's season or the stats.ncaa.org page's date), and the flag
+  descriptions keep each league's notes on its own table. (#1597)
 - **Basketball play-by-play:** the NBA / WNBA / MBB / WBB release builders (`helper_<lg>_play_by_play`) read the
   betting line from `pickcenter` when the stored per-play keys say there is none, as newer captures do (MBB 401808271:
   TENN -5.5, was null). A stored available line is kept; no spread anywhere stays null. Fixes #1088. (#1097)
@@ -999,6 +1199,14 @@ and the breaking changes in this section and in the 0.2.0b1 section (on the docs
 - **Basketball:** a free throw's foul is its own in every lineup and stint builder, EPV and college lineup seasons
   included: an earlier period's only while no clock has run in its period, and the one logged after it at the
   same clock reading when the latest is at another (2025-26 NBA: 56 free throws). (#1268)
+- **Basketball:** a held ball that opens a possession at a team rebound's clock (a tie-up on the rebound), or after
+  no hand-over, starts it `after_jump_ball`, clocked from the jump, not `after_other_dead_ball`. (#1595)
+- **Basketball:** a pro game played in halves (the WNBA through 2005) times the foul to give against its 30-second
+  shot clock, not the NBA's 24; its penalty keeps the pro rule per half, with no fourth-foul rule in overtime, as the
+  2002 release's `PN` shows. (#1593)
+- **Basketball:** a team rebound that alone wins a miss (out of bounds, an inbound) now starts the next possession
+  as `after_other_dead_ball`, as the stats.nba.com engine types it, no longer transition; a miss a player's
+  rebound won stays `after_def_rebound`. (#1592)
 - **Basketball:** EPV start labels now count a score the team made on defense (a technical free throw, say) where the
   possessions release credits it, so they match the release's `points` (233 NBA 2024-25 and 39 WNBA 2025 possessions
   were short); the NBA and WNBA EPV boosters are refit on them. (#1220)
@@ -1007,6 +1215,9 @@ and the breaking changes in this section and in the 0.2.0b1 section (on the docs
 - **Basketball:** Live NBA, WNBA, MBB, and WBB game pages retain available team and player box-score rows
   when ESPN sends incomplete box scores. (#1129)
 - **Basketball:** NBA, WNBA, MBB, and WBB game pages preserve play-by-play when ESPN box scores are unavailable. (#1128)
+- **Basketball:** the ESPN pbp roles read pre-2014 labels by their text: a college or WNBA "Foul Turnover" is a foul
+  or a turnover as its text says, and the WBB 2010-13 "PersonalBlock" row is the blocked shot (in the NBA and WNBA it
+  stays a blocking foul). (#1524)
 - **Basketball:** the factor-point column descriptions say what nulls a lineup part (a side with no possessions, not
   college clutch) and that `ft_pts` is the remainder part; they had it as plain free-throw points. (#1294)
 - **Basketball:** the NBA / WNBA on/off rank gates (`ON_OFF_MIN_N`) are refit on the listed-games span: NBA
@@ -1017,6 +1228,8 @@ and the breaking changes in this section and in the 0.2.0b1 section (on the docs
   0.40 -> 0.26 for 44 full-season players, 1.27 -> 0.59 for 26 traded / signed / waived (BB-D5). (#1240)
 - **Basketball:** the parity harness's free-throw order gate matches ESPN's college `MadeFreeThrow` rows (it
   saw only technicals there), and a mismatch count within its bound no longer reads as a breach. (#1169)
+- **Basketball:** the pbp descriptor flags link a block or steal in the frame's `order_index` order when it has one (the
+  `order_repairs` / `v3_placement` order), not ESPN's `game_play_number`. (#1528)
 - **Basketball:** the release loaders' season floors match each release's first published season after the 2026-11-13
   backfills: `load_mbb_player_season_stats` 2003; `load_nba_game_rosters`, `_officials`, `_team_season_stats` 1994;
   `load_wnba_team_season_stats` 1997; `load_wbb_standings` 2001; `load_wnba_player_core` 2002. (#1183)
@@ -1024,9 +1237,20 @@ and the breaking changes in this section and in the 0.2.0b1 section (on the docs
   `wnba_team_ratings`, the six `wnba_game_predict` ones) show `league_id='10'` in their signatures. (#1082)
 - **Basketball:** the WNBA game impact box gives 1997-2005 games their two 20-minute halves; each
   half's first action counted from 10 minutes, cutting a team's minutes to about half the game. (#1108)
+- **Basketball:** v3 reads a made free throw from the score it stamps (`shot_result` is empty on free throws), so
+  `after_made_ft` starts are typed and transition-eligible; legacy-dialect `"0"`/`"0"` rows carry no score, so the
+  running score no longer drops to zero mid-game. (#1592)
+- **CFB (stats.ncaa.org):** kick returners and kickers are read after an onside kickoff, an unnamed kicker or a 1-yard
+  or negative kick; a nickname after any player and a curly apostrophe no longer stop or cut a name. Validation now
+  checks the NCAA kickoff and punt returners (2025: 6,353 and 3,538 returns, 4 unnamed). (#1603)
 - **CFB / NFL play-by-play:** `pass_depth` / `pass_direction` read only ESPN's charted-pass phrase: the old match
   dropped NFL incompletions ending on the direction (5,437 in 2006-25) and charted 16,645 scrambles. ESPN's "deep"
   is 20+ air yards in college and 16+ in the NFL, not 12+. (#1355)
+- **CFB / NFL:** `field_goal_result` is `blocked` when the play text says the kick was blocked, not only its type
+  (2004-13 CFB types a block "Field Goal Missed"); the special-teams box counts a blocked field goal with no named
+  blocker and credits the block to the team that did not kick. Rebuild the `usage_st_*` seasons to pick it up. (#1536)
+- **CFB / NFL:** a kick a penalty wiped out is no attempt, no scrimmage play and has no `field_goal_result` (also when
+  ESPN files the foul on the next row), and a block ESPN types "Field Goal Good" is not made. (#1556)
 - **CFB / Yahoo:** `yahoo_cfb_teams`, `yahoo_cfb_scoreboard` and `yahoo_cfb_boxscore` read shangrila (Yahoo's
   editorial feed 404s since 2026-11-20): new scoreboard columns, lineup-only box, null `yahoo_global_game_id`.
   `cfb_schedule_crosswalk` raises when every Yahoo week is empty or 404. (#1250)
@@ -1045,6 +1269,9 @@ and the breaking changes in this section and in the 0.2.0b1 section (on the docs
   the 25, and the stated return yards are kept. (#1054)
 - **CFB pbp:** the recovered-by capture anchors on the jersey: a full name is never cut, a team ("NC St.") is never
   the player; a 2025 completed pass's fumbler filed as the passer is dropped. (#1443)
+- **CFB play frame:** a run that drew the offense's foul enforced behind its end is credited to the spot of the
+  foul (`yds_rushed`), as ESPN's box and the NFL processor do, from the credited yards the 2025+ vendor text
+  writes in parentheses. (#1545)
 - **CFB play-by-play:** `pos_score_pts` is the points scored on the play, signed for the possessing team (a defensive
   touchdown or a safety is negative). It was the move in the running margin, so a feed score that dipped to 0 and came
   back read values such as 14, 21 or -70. `pos_score_diff_end` and EPA/WPA are unchanged. Fixes #1089. (#1096)
@@ -1055,6 +1282,11 @@ and the breaking changes in this section and in the 0.2.0b1 section (on the docs
 - **CFB play-by-play:** overtime timeout windows count each drive once, and only a drive with an overtime snap, so
   interleaved rows (401754372) or a timeout filed under a regulation drive (401760426) no longer open a phantom
   overtime period. (#1053)
+- **CFB play-by-play:** Penalty-typed completions are passes, a run-and-pass row follows the ruling, down -1 and
+  negative distances are repaired, a clock past 15:00 reads 15:00, empty period-0 rows drop, preamble passers survive
+  and a name holding "kneel" is no kneel (#1618)
+- **CFB, NFL (Fox):** a lost fumble with no next snap ends with the recovering team where the play ends, not with
+  the offence (2026: 14 CFB and 3 NFL game-final rows). (#1601)
 - **CFB:** `cfb_adjusted_epa`, `cfb_adjusted_epa_by_game`, `cfb_adjusted_epa_ledger` and `cfb_ratings` keep a game a
   team defended but ran no kept play in (e.g. an option team on pass plays alone); they dropped it. `method="pre598"`
   still drops it. No all-downs season 2004-2026 has such a game, so published numbers do not move. (#1377)
@@ -1092,17 +1324,37 @@ and the breaking changes in this section and in the 0.2.0b1 section (on the docs
 - **CFB:** `CFBPlayProcess` reads its game roster from the competitors and team-roster pages (3 requests for a
   current game; an older game's unnamed entries fetch only those athletes) instead of `espn_cfb_game_rosters`'
   one Core v2 request per athlete (~230 a game), which held every worker of GOP's API under throttling. (#1034)
+- **CFB:** `load_cfb_pbp` returns `id` and `sequenceNumber` as Int64 for every season; 8 assets (2006-2016) publish
+  them as integer strings, so a load mixing those seasons with others used to come back String. (#1606)
 - **CFB:** `stuffed_run` (0 or fewer yards) and `stopped_run` (2 or fewer) gate on `rush`, not the play type, kneels
   still excluded: a loss on a carry ESPN types as a fumble recovery or a safety is now a stuff. (#1288)
+- **CFB:** a 2021-24 run whose foul is enforced behind its end is credited to the spot of the foul, read from
+  ESPN's yard lines, as ESPN's box credits it (rusher-games matching the box: 185 → 205 of 245). (#1564)
 - **CFB:** a failed go-for-it or a touchdown on fourth down now hands the new offense the opposite
   `pos_team_receives_2H_kickoff` in the first half; it was always 0, biasing first-half `go_boost` and
   `fourth_down_recommendation` toward going for it on the retrained WP models. (#1449)
+- **CFB:** a game whose ESPN header has no `week` processes, with `week` `None`; both pipelines raised
+  `KeyError('week')`. A null `week` or `season` now gives an Int32 plays column, not dtype Null. (#1607)
 - **CFB:** a one-provider pickcenter line replaces the default odds when the core odds request fails, participant
   athlete ids survive a missing roster, and `cfb_pbp_disk()` accepts a summary saved verbatim from ESPN. Failed
   participant, usage-box and roster fetches log a warning. (#1398)
 - **CFB:** a pass or sack that ESPN typed "Rush" ("Andrew Luck pass complete to Drew Terrell for 29
   yards, fumbled, ...", "Tobias Oliver sacked by ...") takes the pass, incompletion, interception or
   sack type its text names: 36 rows in the 2004-26 releases counted as carries. (#1258)
+- **CFB:** a play whose text carries both a run and a pass is never both: unreviewed, it is the play the text names
+  first; reviewed, the ruling decides. A completion ESPN typed "Penalty" that stood, or a touchdown retyped
+  "Passing Touchdown", is a pass, with its attempt and target. (#1618)
+- **CFB:** a play's penalty effect (`penalty_no_play`, `penalty_1st_conv`, `penalty_enforcement`) reads its own
+  ruling, so a touchdown's appended try or a review's reversed call no longer wipes it or awards a first down. (#1573)
+- **CFB:** a run ESPN types "Penalty" and a catch enforced short of its end are credited to the spot of the foul, the
+  rush metrics sum to the credited yards, and a penalty named for out of bounds is no kick out of bounds. (#1556)
+- **CFB:** a run typed "Penalty" counts in the rusher box only, never in the team's plays, yards or first downs, and
+  a pre-snap foul (offside, false start, delay of game) is no run. (#1556)
+- **CFB:** a snap at ESPN's no-down sentinel (-1) or a negative distance takes the previous play's end state at
+  its spot; failing that, 1st & 10, but a later down keeps a null distance (and null `standard_down` /
+  `passing_down`), its "1st down" text still converting the series. (#1618)
+- **CFB:** a snap ESPN ruled NO PLAY but typed as a play is no rush, pass, catch, target, sack or scrimmage play and
+  gains nothing, as its `Penalty`-typed siblings. (#1573)
 - **CFB:** a snap whose ESPN end yard line is off the field, and a returned fumble left at the fumble spot, now
   end where the next snap starts (401856886: EPA -7.02 -> +1.67 and -1.47 -> -7.29). (#1290)
 - **CFB:** a touchdown or fumble that replay reversed no longer counts: the play is read from the
@@ -1112,6 +1364,8 @@ and the breaking changes in this section and in the 0.2.0b1 section (on the docs
   EPA and WP are unchanged. (#1429)
 - **CFB:** Conference USA keeps its 2024 cascade (CFP clause, composite, APR) through 2024; from 2025 it uses
   common opponents, a common-opponent descent, average computer ranking and opponents' win pct. (#1146)
+- **CFB:** ESPN's blank period-0 rows are dropped, and a period-0 play with text takes its neighbor's period; a
+  period clock past 15:00 reads 15:00. (#1618)
 - **CFB:** on a lateral, the catch, carry or return is credited to the player who made it, not to
   the lateral's recipient whom ESPN's participants name (26 of 26 lateral receptions in 2026). (#1257)
 - **CFB:** the default model cache is keyed by the tag (`~/.cache/sportsdataverse/cfb_models/cfb_model_artifacts/`),
@@ -1122,8 +1376,20 @@ and the breaking changes in this section and in the 0.2.0b1 section (on the docs
 - **CFB:** the fourth-down model's trimmed-install fallback now downloads `fd_model.ubj` from `cfb_model_artifacts`, the
   bundled model cfbfastR reads, not the retired, older `espn_cfb_model_artifacts` copy (sha256 `59e937ab` vs
   `31db81a0`). Installs with the bundled model are unchanged. (#1178)
+- **CFB:** the NCAA parser's `fair_catch` no longer reads an "illegal fair catch signal" penalty on a returned kick
+  as a fair catch (10 kicks, 2013-2026). (#1608)
+- **CFB:** the passer is read behind 2005's lead clauses ("TEAM drive start at ...", "1st and 10, ", "clock
+  04:00, ", "End of 1st half, ", "Fake punt, ") and 2021's doubled "pass incomplete pass complete"; a name holding
+  "kneel" ("Mckneely-Harris", "Kneeland") no longer makes a run a kneel-down. (#1618)
 - **CFB:** the real 2025 title-game pairs now match: ACC Virginia / Duke (was Georgia Tech), SEC
   Alabama / Georgia (was Georgia / Ole Miss). (#1140)
+- **CFB:** the returns tables of `load_cfb_model_pbp`, `load_cfb_team_summaries` and its weekly twin list the
+  columns the releases publish (the passer / rusher / receiver ids and names, `paper_index_wins`); model pbp
+  ids are Int64. (#1606)
+- **CFB:** the rush metrics of such a run (line yards, highlight and opportunity runs) follow the credited yards;
+  EPA and the penalty counterfactual keep the full gain. Seasons before 2021 keep the full gain. (#1564)
+- **CFB:** the source dispatcher returns a game the processor won't model (no plays, or a final with too few or too
+  many), with `plays_frame` None; it raised `AttributeError` reading a frame `CFBPlayProcess` never set. (#1607)
 - **CFB:** xQBR's weighted EPA means leave out plays with no EPA, as cfbfastR does; a play with a weight
   but no EPA counted as an EPA of 0. (#1429)
 - **Codegen:** the autodoc schema capture's per-call timeout (`SDV_AUTODOC_CALL_TIMEOUT`) now holds on Windows
@@ -1168,6 +1434,12 @@ and the breaking changes in this section and in the 0.2.0b1 section (on the docs
 - **Crosswalk history:** Fox CFB player names no longer take the team logo's alt text. (#1019)
 - **Crosswalk history:** Yahoo CFB listings are fetched one date at a time (`dates=`): `leagueGameIdsByDate`
   ignores `startRange` / `endRange` for `ncaaf` and answered every range with the season's first 1,000 games. (#1019)
+- **Crosswalks:** a Fox team without a logo is named from its stacked name, not "Default Logo". (#1535)
+- **Crosswalks:** the alt-provider season parse takes Fox games from the stored scores-segment listings as
+  well as the box scores, so a season Fox lists but never boxed (WBB 2019-2022) is no longer empty. Only
+  finished games are taken from the listings, and a box row wins for a game in both. (#1535)
+- **Crosswalks:** the Fox harvest fetches a box only for a played (`FINAL`) game, and the alt-provider season parse
+  skips a stored empty box of a postponed, cancelled or forfeited game (2,760 unplayed games dropped). (#1543)
 - **Docs:** `nfl_qb_dropbacks.is_dropback` says a scramble counts as a dropback; the soccer player bridge and the
   `qb_layer_constants` ledger row cite their pre-registrations without an unresolvable commit. (#1369)
 - **Docs:** a deprecated ESPN wrapper's summary line leads with "Deprecated, removed in 0.4.0" (and the
@@ -1188,6 +1460,12 @@ and the breaking changes in this section and in the 0.2.0b1 section (on the docs
   `add_shot_make_prob` documents its returns table (the play-by-play columns plus `xfg`). (#1338)
 - **Docs:** the soccer-only note on `season_type_leaders` (season type 1, not 2) now appears only in
   the soccer leagues' docstrings; it had been in every league's, cricket and the NBA included. (#1503)
+- **ESPN:** `espn_<league>_player_career_stats`, `_player_eventlog` and `_season_type_leaders` parse to real rows,
+  not an empty frame: one row per stat (`parse_athlete_career_stats`), per game (`parse_athlete_eventlog`) and per
+  category and leader (`parse_core_leaders`, with `season` and `season_type`). (#1520)
+- **ESPN:** `espn_<league>_players_index()` sends no `active` filter by default in the 30 league prefixes (29 ESPN
+  leagues) whose Core v2 answers HTTP 400 "'active' query param not supported": soccer, the CFL, UFL, XFL, the WNBA,
+  the G League, the NBL, FIBA, Olympic and summer-league basketball, and college baseball and softball. (#1526)
 - **ESPN:** `espn_<league>_standings_core` returns the standings `$ref` ESPN answers; it was read
   with the Site v2 standings parser and returned no rows. (#1484)
 - **ESPN:** `parse_athlete_gamelog` named every stat `stat_0..stat_13` and left `event_date`, `home_away` and the
@@ -1201,11 +1479,34 @@ and the breaking changes in this section and in the 0.2.0b1 section (on the docs
   `ValueError`. The scoreboard `dates` docs no longer advertise ranges, which ESPN rejects. (#1224)
 - **ESPN:** each `espn_<league>_player_injuries` example names an athlete of that league; every
   league other than nba, nfl, nhl and mlb borrowed the NBA athlete 4873201. (#1502)
+- **ESPN:** the eventlog example athlete is 3945274 (4239 answered 404), and the `injuries` returns table describes
+  its rows as teams. (#1520)
 - **Football / participants:** `espn_play_participants` no longer panics in polars 2.0 when the athlete
   lookup is empty. The long frame keeps `String` columns, so the empty-list `fill_null` never sees a
   `List(Null)` column. The panic got past `except Exception` and killed the GOP API worker. (#1251)
 - **Football sources:** a CBS, Fox, NCAA or Yahoo game id missing from an id-map row (NaN or `pandas.NA`) falls
   through to the next source instead of fetching game "nan". (#1042)
+- **Football:** `add_possession_flags` reads an optional input that is present but all-null in another dtype (the CBS
+  adapter's Float64 `wallclock`) as missing instead of raising `SchemaError`, so CBS-sourced CFB games process
+  again. (#1565)
+- **Football:** `fixed_drive`, `series` and `series_success` are Int64 in the ESPN NFL and CFB processors, as
+  nfl-data's published ESPN pbp and the `load_cfb_pbp` docs carry them (the shared port emitted Int32). (#1568)
+- **Football:** `KNOWN_LOSSY` adds CBS NFL `no_huddle` / `hurry_up` and CBS CFB `shotgun` / `no_huddle`. (#1584)
+- **Football:** `KNOWN_LOSSY` lists what the Shield adapter really loses (air yards, YAC, CP, the wallclock and the
+  ids), and Fox CFB / NFL declare `shotgun` and `no_huddle`, which their text never writes. (#1583)
+- **Football:** a Fox spike sent without its PASS event ("GT spikes the ball.", 17 CFB rows 2018-2026) is an
+  incompletion, not an End Period row. (#1585)
+- **Football:** a spike in the Fox, CBS CFB and Yahoo CFB adapters' words ("X spikes the ball.", "X spiked the
+  ball") now sets `qb_spike` and names its passer, and a Fox spike is an incompletion, not a completion. (#1583)
+- **Football:** Fox's foul wording now moves the enforced yards: the accepted foul's own "N yards, accepted" is
+  read first (a half-distance face mask is 4; a declined foul listed first no longer leads), and Fox's accepted
+  fouls feed the NFL first-down-by-penalty rules, side suffix ("/ Defense") included. (#1586)
+- **Football:** tendencies count fourth-down decisions with Game on Paper's rule: a kick that stood counts despite a
+  return flag, a non-kick snap a defensive foul made a first down is a go, kneels are out, agreement needs the exact
+  call; 2025 NFL 3,975 -> 4,017. Published 2025-26 assets are rebuilt; earlier seasons keep the old rule. (#1609)
+- **Fox (CFB, NFL):** a call the replay or a challenge overturned is typed from the ruling, not the call (2026: 640 CFB,
+  160 NFL rows), in ESPN's text form ("CALL OVERTURNED. (Original Play: ...)" / "REVERSED."). 443 CFB rows matched to
+  ESPN: wrong types 66 -> 39, wrong yards 103 -> 67. (#1599)
 - **G League:** both repairs also run on G League v3 payloads; their effect there is not measured. (#1498)
 - **Game story:** a football game's first play row counts as a score only when its type is one, and a game whose plays
   stop before the fourth quarter short of its final (or carry no period) is dropped with a `UserWarning`. (#1464)
@@ -1273,23 +1574,44 @@ and the breaking changes in this section and in the 0.2.0b1 section (on the docs
   with `gameSpreadAvailable` False), hoopR's NA; it invented a 2.5-point home-favored spread (and a 142 total). (#1044)
 - **MBB:** `load_mbb_shots` accepts every published season (2003, 2006 onward); its floor was 2025, so 20
   published seasons raised `SeasonNotFoundError`. 2004 and 2005 have no asset and are skipped with a warning. (#1044)
+- **MBB:** `mbb_shot_quality`'s zone model takes the smaller `point_value` when a cell splits evenly between 2s and 3s,
+  for the same reason. (#1563)
 - **MBB:** `mbb_team_crosswalk()` joins St. Thomas and LSU New Orleans to Torvik and KenPom (361 of 362 2026 ESPN
   teams, from 359) and St. Thomas to Fox; the alias tables drop stale St. Thomas targets and take 11 older
   Torvik/KenPom names from hoopR's `dict_hoopR.csv`. (#1051)
 - **MBB:** `mbb_team_crosswalk(2027)` fills `kp_team` / `kp_conf`; the bundled KenPom team directory now carries
   the 2027 season, without which every 2027 `kp_*` team column was null. (#1253)
+- **MBB:** `ncaa_pbp_shot_locations` treats a NaN chart time as missing and takes a Float64 `shot_value`.
+  `ncaa_pbp_canonical` and `ncaa_possessions_canonical` read an empty-string ESPN team id as null and read a padded,
+  `"12.0"` or Float64 id as R's `as.integer` does. (#1566)
+- **MBB:** `ncaa_possessions_canonical` counts an offensive rebound filed under the other team's possession in the
+  rebounder's (before it, or after it when that has no play of its own), after its own live miss: 1,632 more `oreb`
+  and 1,381 more `is_second_chance` in MBB 2026, 81% of them tagged "2ndchance" by the play-by-play. (#1580)
+- **MBB:** `ncaa_possessions_canonical`'s `dreb` counts the defense's team rebound after the offense's miss, as
+  `oreb` counts the offense's, and a defensive rebound filed under the rebounder's next possession in the one it ended
+  (other team, same period, with a miss). Pooled 2026 ORB% 0.312 -> 0.307 MBB, the team box 0.306. (#1578)
 - **MLB:** `build_we_table` and `mlb_win_expectancy` keep one results row per game, so a suspended game listed on
   two dates no longer counts twice in win expectancy; `run_value` returns NaN for a state missing from the matrix,
   as for a null one (it scored 0.0). (#1293)
+- **MLB:** `filter_season_type()`, `season_type_game_types()`, `season_type_fit_frame()` and
+  `MLB_SEASON_TYPE_GAME_TYPES` in `mlb_hitting_constants`; null, absent or thin `game_type` input warns. (#1621)
 - **MLB:** `leverage_index` credits each state with the swing of the plate appearance that starts there (it used the
   one before it, so every game's first PA got a constant). The published `mlb_leverage_index` 2020-2026 tables were
   rebuilt with it, reading WE from one table pooled over the 2015-2026 regular seasons. (#1362)
+- **MLB:** `mlb_expected_stats`, `mlb_expected_home_runs`, `mlb_stuff_plus`, `mlb_command_plus`, `x_era`, `siera_like`,
+  `mlb_pitch_era`, `mlb_fielding_oaa` and `mlb_catcher_framing` take `season_type="regular"` (default) or
+  `"postseason"`, scored against the regular-season fit. `mlb_batter_projection` stays regular season only. (#1621)
 - **MLB:** `pbp_base_out_states` starts each 2020+ extra half-inning with the automatic runner on 2nd (`"_2_"`)
   instead of bases empty, so RE24 and win expectancy stop counting those plate appearances as bases-empty; it is
   detected from the half's first plate appearance, and frames without those columns are unchanged. (#1262)
+- **MLB:** `pitch_features` standardizes each pitcher on their regular-season pitches, or their postseason ones when
+  they have none; spring training and exhibition pitches count only for a pitcher with neither. (#1621)
 - **MLB:** a suspended game the schedule lists on two dates is collected once by `mlb_run_expectancy_matrix`, and
   `pbp_base_out_states` counts a plate appearance repeated in its input once; such games were counted twice in RE24
   and win expectancy. (#1281)
+- **MLB:** the Savant-built model tables count one season type, chosen by Savant's `game_type`; the whole-year pull
+  mixed in spring training, exhibitions, the All-Star Game and the postseason (2025 expected stats: 214,511 PA
+  rebuilt with the old code, against 183,387 regular-season PA). (#1621)
 - **Models:** the lifecycle checks no longer pass a zero-width no-op case, report a selection with no in-season
   cutoff instead of raising, and reject non-finite coefficient estimates. (#1326)
 - **Models:** the retire rule's "two consecutive seasons" is documented as consecutive scored seasons, and the
@@ -1336,14 +1658,26 @@ and the breaking changes in this section and in the 0.2.0b1 section (on the docs
 - **NBA / WNBA:** the player props leave out ESPN's All-Star teams: an All-Star keeps his team after the break. (#1292)
 - **NBA / WNBA:** the player props tell an All-Star team from a real one by its roster (every player also logs for
   another team), so an expansion team's first game is projected again, not dropped as an exhibition. (#1319)
+- **NBA / WNBA:** the v3 play-by-play's `violation_type` labels a `Double Lane` violation `double_lane` (was
+  null: 3,350 NBA and 495 WNBA published rows). (#1571)
+- **NBA EPV:** `nba_epv_plays` / `_player_games` / `_lineup_games` / `_team_games` no longer score preseason
+  games (`game_id` `001...`); the booster was already fitted on the regular season only. (#1600)
+- **NBA game impact and EPV:** lineups join the pbp on its row key `(game_id, order_index)` when both releases come
+  from one build; a null or misaligned one logs a warning and joins on `action_number`, as does a release without it.
+  Output is unchanged (a pair shares its ten). `PIPELINE_VERSION` is 8 (#1550 and the event-order fixes). (#1623)
 - **NBA game page:** `team_game_rates` returns a null `orb_pct` when either team's offensive plus defensive
   rebounds differ from its total, as ESPN's 2002-2012 NBA boxes do. (#757, #1041)
+- **NBA pbp:** `enhanced_pbp_from_payload` and `nba_v3_to_v2_pbp` strip `actionType` / `subType`. Eleven 2000-01
+  payloads pad `actionType` to 40 characters, so every action was `"other"` (code `"0"`) and `build_possessions` saw
+  one possession per period. A `subType` of `" "` (2011-13, WNBA 2001 and 2026) now reads `""`. (#1550)
 - **NBA player props:** `player_rates` returns `games` as Int64, as documented (it was UInt32 on
   non-empty input). Its docstring now says it drops zero- and negative-minute rows and how a traded
   player's `team_id` is chosen. (#1122)
 - **NBA possessions:** home and away are the two different teams with the most rows filed under their own sides, ties
   to the smaller id; EPV uses the same rule. One Heat steal filed home made the Heat both teams in `0029600879`
   (1996-97 MIA @ CHH), so every possession went to them; no other published game is affected. (#1462)
+- **NBA/WNBA canonical columns:** `nba_pbp_canonical` and `nba_possessions_canonical` rechunk their input, so a
+  season concat of one chunk per game no longer panics under polars 2.0. (#1623)
 - **NBA/WNBA legacy pbp:** `flag_garbage_time` (the CTG `is_garbage_time_ctg` flag) and `nba_v3_to_v2_pbp`'s
   `score` / `score_margin` / `team_leading` no longer fall back to 0-0 on the `"0"` score strings that
   pre-2017-18 feeds (WNBA: pre-2017) write on every non-scoring row; they keep the running score. (#1124)
@@ -1358,6 +1692,8 @@ and the breaking changes in this section and in the 0.2.0b1 section (on the docs
   scores confirm it, flagged `ft_in_typed_order` (NBA 17 games, WNBA 3). (#1494)
 - **NBA/WNBA/G League:** the same score-confirmed placement applies to a period's start or end row, flagged
   `period_row_at_typed_position` (NBA 10 games). (#1494)
+- **NBA/WNBA/MBB/WBB pbp:** `game_spread` is stored unsigned: older captures baked ESPN's signed spread into it. The
+  side stays in `home_team_spread` (positive = home favored), and a nonzero one sets `home_favorite`. (#1623)
 - **NBA/WNBA/MBB/WBB:** `repair_espn_pbp_order` no longer depends on the order the rows arrive in: a shuffled or
   sorted frame gets the rows, scores and `end_*_seconds_remaining` / `lag_` / `lead_` columns the array-order frame
   gets (a rebuilt score is summed from the tick's lowest score less that row's points). (#1491)
@@ -1383,6 +1719,9 @@ and the breaking changes in this section and in the 0.2.0b1 section (on the docs
 - **NBA/WNBA:** `place_espn_by_v3` reads the v3 `team_id` when the release carries it and casts `team_id` and
   `person_id` to Int64, so the v3 order it ranks ESPN rows by includes `reb_after_its_miss`. No WNBA game
   changes. (#1498)
+- **NBA/WNBA:** `players_on_court_from_rotation` keeps a player whose own sub at a clock is still to come on court
+  through his last row there (free throws, a foul, a technical); a teammate's earlier sub at that clock took him
+  off the floor for his own play. (#1562)
 - **NBA/WNBA:** `reb_after_its_miss` counts a free throw as a make only when its description carries a "(N PTS)"
   tally; a free throw whose result the feed leaves unreadable moves nothing. (#1498)
 - **NBA/WNBA:** `v3_placement=True` (`espn_nba_pbp`, `espn_wnba_pbp`, `helper_nba_play_by_play`,
@@ -1393,6 +1732,11 @@ and the breaking changes in this section and in the 0.2.0b1 section (on the docs
   a constant shift no longer trades players and a rebound credited differently cannot cost a sub its pair. (#1497)
 - **NBA/WNBA:** a game that keeps ESPN's posted scores is still not placed, but its trial placement now reads the v3
   score too, so whether it is labelled `order_source` `espn_array+scores_kept` can change. (#1495)
+- **NBA/WNBA:** a shooter's own sub no longer moves ahead of his last free throw; the lineup walk took him
+  off the floor for his own play. (#1561)
+- **NBA/WNBA:** a v3 `SUB` row now sorts after the outgoing player's own shot, free throw, rebound or
+  turnover at that clock (new `order_repair` `own_sub_after_own_events`), unless he comes back on or is
+  ejected there or the incoming player already has a row before it. (#1561)
 - **NBA/WNBA:** in a released pbp whose `order_index` predates the event-order repair, free throws logged
   before a substitution can sit after it and now go to the lineup after it (0022500013, 0022500775); a republish
   fixes them. (#1510)
@@ -1430,8 +1774,19 @@ and the breaking changes in this section and in the 0.2.0b1 section (on the docs
 - **NBA:** `nba_draft_model` and `nba_rookie_projection` score live combine data. They raised on the
   wrappers' shared name columns, never read the five drill and shooting columns the wrappers name
   differently, and zero-filled missing measurements instead of using the training medians. (#1314)
+- **NBA:** `nba_pbp_canonical`, `nba_pbp_possession_flags` and `nba_possessions_canonical` take the smaller team id when
+  two teams tie for a `location`, as hoopR's port does: polars returns tied modes in no fixed order, so the pick could
+  change between runs (no release game ties). (#1563)
+- **NBA:** `nba_pbp_possession_flags` no longer groups possessions with a null period as one period, so none of them
+  is "from turnover" off another's turnover, as in hoopR. (#1566)
+- **NBA:** `nba_possessions_canonical` and `nba_pbp_possession_flags` take a possession without an order range (two
+  raised "cover the same order_index"): it covers no row, and without a start it gets no `duration_seconds` and is
+  no other possession's previous one, as in hoopR (#296). (#1566)
 - **NBA:** as a side effect of the v3 rebound repair, one ESPN game changes order: 400828881 (2016), where 2 rows
   swap and Derrick Favors' missed jumper at 2nd 10:37 now precedes his own offensive rebound. (#1498)
+- **NBA:** the archive crosswalks match more All-Star weekend games: a team the date pairing leaves open pairs on
+  5+ shared player names with a unique best match (2025's semifinals were `espn_only`; 2018-20 Rising Stars had
+  matched the Celebrity Game). (#1619)
 - **NBA:** the raw store no longer caches a quarter box with an empty (throttled) period, which later runs read
   as a hit. Delete any `boxscoretraditionalv3_period` file whose periods are all `{}`: it still reads as a hit. (#1406)
 - **NCAA (stats.ncaa.org):** after an Akamai session denial the fetcher jumps a random distance round the proxy pool,
@@ -1536,13 +1891,24 @@ and the breaking changes in this section and in the 0.2.0b1 section (on the docs
 - **NFL:** `nfl_player_projection` / `nfl_fantasy_projection` age players from live `load_nfl_rosters` frames
   (`gsis_id` + `birth_date`, aged as of about October 1 like the fitted corpus) instead of raising on null ages;
   availability reads live roster positions too. (#1344)
+- **NFL:** `qb_epa` re-spots only a catch fumbled away (`fumble_lost`); overtime is its own half for `fixed_drive`;
+  the penalty counterfactual reads the run's full gain, not the credit to the spot of the foul. (#1556)
 - **NFL:** `stuffed_run` (0 or fewer yards) and `stopped_run` (2 or fewer) gate on `rush` (kneels excluded), not the
   play type: a loss on a carry ESPN types as a fumble recovery or a safety (110-230 a season since 2008) is a stuff,
   and a 1- or 2-yard rushing touchdown a stopped run; the team box stuff and stopped counts move with them. (#1334)
+- **NFL:** a declined or offsetting foul moves no `yds_penalty` unless another foul on the play is enforced ("Face
+  Mask (15 Yards), declined." was 15); the old guard read labels `penalty_detail` never holds. (#1568)
+- **NFL:** a first down by penalty reads the side of the foul that gives it, not the play's first foul: 22 ESPN
+  plays in 2002-2026 change (18 gain, 4 lose; nflverse agrees on all 13 it matches). `PIPELINE_VERSION` 13. (#1590)
+- **NFL:** a game whose ESPN header has no `week` processes, with `week` `None` (the 8 games Game on Paper hit,
+  all 1999 playoffs); both pipelines raised `KeyError('week')`. (#1605)
+- **NFL:** a sack's fumble or safety row reads "Sacked" in any case: Fox's "Sacked at" strip-sacks (84 2026 rows)
+  and one ESPN safety (2015) become sacks and pass plays, as nflverse has them; Fox's lost strip-sacks emit ESPN's
+  type 80 (46 rows). `PIPELINE_VERSION` 14. (#1601)
 - **NFL:** an `api.nfl.com` 2xx answer that carries a GraphQL `errors` list raises `AssetFetchError`. (#948, #1041)
 - **NFL:** an ESPN game with no venue id (every game before 2006) or an unknown one takes its home
   team's roof that season (`model_vars.home_team_roof`), so 2002-2005 dome games no longer score EP/CP
-  as outdoors; a neutral site stays outdoors. `nfl_build.PIPELINE_VERSION` is 3. (#1029)
+  as outdoors; a neutral site stays outdoors. `nfl_build.PIPELINE_VERSION` went to 3. (#1029)
 - **NFL:** ESPN `cpoe` is now in percentage points, `100 * (completion - cp)`, matching nflfastR and the Shield pbp. It
   was a 0-1 difference, so ESPN CPOE read 100x smaller than nflverse (2025 mean 0.28 vs 28.7). (#1261)
 - **NFL:** on a lateral, the credited catcher, carrier or returner (receiver / rusher / returner name) reads the box
@@ -1555,14 +1921,27 @@ and the breaking changes in this section and in the 0.2.0b1 section (on the docs
   `int64[pyarrow]` on a cache hit in every cache mode, not `float64` (`"123.0"` after `astype(str)`). (#1401)
 - **NFL:** the `nfl_model_pbp` validation contract types `tackle_for_loss_2_player_id` / `_name` as String, as the
   republished release now does (nfl-data#96); they were pinned to polars' Null and failed the live check. (#1212)
+- **NFL:** the CBS adapter restores ESPN's commas in an enforced foul (bare, dashed and 2021's "accepted" forms;
+  "LARC" read as LAC), so `penalty_type`, first downs by penalty and `series` read. (#1584)
+- **NFL:** the CBS foul repair also reads 2018-19's "Penalty on JAX J.Name False start 5 yards enforced", "Team
+  penalty on NYJ ..." and "Ca. Davis" initials (title-cased, four CBS labels renamed as nflverse's): 2018-19
+  untyped enforced foul plays 206 -> 1, 2021 3 -> 1. (#1585)
 - **NFL:** the ESPN frame and `espn_nfl_pbp_nflverse` share nflverse's rules for `tackle_with_assist_1` (the text's
   "(A, B)" tackler, which ESPN lists only as `other`), `tackle_for_loss_1` (any run or catch for a loss) and `blocked`
   ("is BLOCKED (X)"); nflverse agreement 0.00 -> 0.95, 0.69 -> 0.99 and 2/7 -> 7/7 on 48 2025-26 games. (#1422)
+- **NFL:** the Shield pbp `series` and `series_success` are Int64, as the ESPN processors carry them since #1568
+  (they were Int32); published `nfl_model_pbp` seasons keep Int32 until they are rebuilt. (#1569)
+- **NFL:** the Shield pbp build reads an all-null input (polars 2's `Null` dtype, e.g. `down`, `desc`,
+  `fixed_drive_result`, `game_half`, a crew name) as a typed null instead of raising; so do the shared football
+  play and possession flags (`start.down`, `drive.result`, `pos_score_diff_start`). (#1624)
 - **NFL:** the Shield source resolves its venue uuids to a roof (18 dome / retractable and 42 open-air
   venues), so a Super Bowl at a dome keeps its roof and a Wembley game stays outdoors whatever Shield's
   `neutralSite` says. (#1032)
 - **NFL:** the Shield source sets the header's `neutralSite` from the id map's `neutral_site`, so a
   London or Super Bowl game is not given the home team's dome. (#1029)
+- **NFL:** the Yahoo adapter writes a run "to the left" as "left for N yards", not "left end": Yahoo gives a side,
+  never a gap, so `run_gap` read a fabricated "end" on every side run. It is now null and `run_location` is kept.
+  (#1529)
 - **NHL / PWHL docs:** the R parity tables now list fastRhockey 1.1.0's `nhl_pbp_game_story` and `pwhl_game_story`,
   and `nhl_game_story` links to `nhl_pbp_game_story` instead of fastRhockey's api-web `nhl_game_story`. (#1432)
 - **NHL / PWHL:** skater WAR subtracted team-level replacement rates (1.9 / 2.6 xG/60) from league-relative RAPM, so
@@ -1614,6 +1993,9 @@ and the breaking changes in this section and in the 0.2.0b1 section (on the docs
 - **polars 2.2:** the lock moves to polars 2.2 (2.0 on Python 3.10). ESPN soccer and cricket standings, NCAA box
   player stats and the Yahoo/Fox CFB frames keep a stat column first seen after row 100, where 2.2 raised and the
   parser returned an empty frame (2.0 dropped the column). (#1279)
+- **PWHL:** `load_pwhl_schedules` (`game_id`, `home_team_id`, `away_team_id`) and `load_pwhl_rosters` (`team_id`,
+  `player_id`, `jersey_number`) document Int64 ids, matching the republished 2024-2027 releases; an empty result
+  carries the same dtypes, and the ids-and-joins and 0.2.0 migration guides drop them from the String list. (#1615)
 - **PWHL:** `pwhl_goalie_gsax` now runs on `load_pwhl_pbp` / `load_pwhl_shifts` frames (it raised
   `ColumnNotFoundError`), crediting each on-net shot to the goalie the feed names on it; `nhl_goalie_gsax`
   returns `shots` as Int64. (#1435)
@@ -1661,8 +2043,14 @@ and the breaking changes in this section and in the 0.2.0b1 section (on the docs
 - **stats.ncaa.org:** the vendor browser transport (`NCAA_VENDOR`) no longer leaks a 2.6 MB Chromium profile
   into the temp directory on every launch (about 11,000 a day on a busy scraper); stale `patchright_udd_*`
   leftovers are swept automatically once a day old. (#1068)
+- **Tools:** the nightly source-parity sweep records an unmodelled game as a row error instead of stopping. (#1607)
+- **Validation:** `passing_down_definition` reads only scrimmage snaps, and `passer_populated_on_pass` only plays
+  whose text names a passer. (#1618)
 - **Validation:** the `nfl_model_pbp` schema snapshot follows the current release (`drive`, string drive yard
   lines, `tackle_with_assist_2_*`), and `kick_distance` allows a backwards punt (-11 floor). (#415, #1041)
+- **Validation:** the CFB box rules count the penalty-typed runs the box credits to the spot of the foul, and
+  `flags.no_play_yardage_credited` accepts a nullified run or catch credited to that spot, by the processor's own
+  guards. (#1565)
 - **WBB / WNBA player season stats:** `helper_{wbb,wnba}_player_season_stats` read the season's own `statistics[]` row,
   not ESPN's career `totals`, so a multi-season player no longer reports career numbers (Collier 2025: 33 games, not
   193). The team comes from that season's row. Fixes #1087. (#1094)

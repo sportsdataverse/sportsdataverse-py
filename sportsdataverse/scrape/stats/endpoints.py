@@ -198,6 +198,12 @@ PLAY_TYPES = (
     "Misc",
 )
 TYPE_GROUPINGS = ("Offensive", "Defensive")
+#: Per-endpoint values for a swept axis whose API domain differs from the shared one, by
+#: (endpoint, parameter). zonedefenseteamleaders' ``type_grouping`` (the API's ``type``, echoed
+#: ``typeGrouping``) takes defense/offense; "Defensive" is HTTP 400 (measured 2026-12-07).
+ENDPOINT_SWEEP_VALUES: dict[tuple[str, str], tuple[str, ...]] = {
+    ("zonedefenseteamleaders", "type_grouping"): ("defense", "offense"),
+}
 
 #: Season-level endpoints that must never be swept per-season.
 #: scoreboardv3 is DATE-keyed (GameDate=YYYY-MM-DD); sweeping it per season
@@ -342,6 +348,10 @@ def season_variants(fn: Callable[..., Any], season: int, league_id: str) -> Iter
     for prefix, values in _SWEEPS:
         name = _match(params, prefix)
         if name:
+            values = next(
+                (v for (ep, p), v in ENDPOINT_SWEEP_VALUES.items() if p == name and fn.__name__.endswith(f"_{ep}")),
+                values,
+            )
             axes.append((name, measure_types_for(fn.__name__, name, values)))
 
     if not axes:

@@ -1,10 +1,64 @@
 ---
 title: "NBA — additional Python functions — Analytics: nba_player–nba_playoff"
 sidebar_label: "Analytics: nba_player–nba_playoff"
-sidebar_position: 20
+sidebar_position: 22
 description: "NBA — additional Python functions — Analytics: nba_player–nba_playoff — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # NBA — additional Python functions — Analytics: nba_player–nba_playoff
+
+### nba_player_game_expected_box {#nba_player_game_expected_box}
+
+`nba_player_game_expected_box(seasons: 'int | list[int]', *, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+
+NBA points, rebounds and assists per player-game against his season, per minute and usage-adjusted.
+
+For every played player-game: `<s>_base` is his season per-minute rate times the game's
+minutes; `<s>_exp` scales that by the game's usage and minutes against his season's
+(a Poisson model fitted on earlier seasons, scored on later held-out ones). Both use the
+season without this game (over the regular season (a playoff or play-in game is measured against it)), so a game is never in its own baseline.
+`<s>_exp` is null before the model's first held-out season and where a usage is unknown.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `seasons` | `int \| list[int]` |  | A season or list of seasons, named by the year it ends (2026 is 2025-26). |
+| `return_as_pandas` | `bool` | `False` | Return a pandas frame instead of polars. |
+
+**Returns**
+
+One row per `(game_id, athlete_id)`: `season`, `season_type`, `team_id`, `minutes`, `usg_pct`, `pts` / `reb` / `ast`, the season-without-the-game `rate_games` / `rate_minutes` / `rate_usg_pct`, and `pts_base` / `reb_base` / `ast_base` / `pts_exp` / `reb_exp` / `ast_exp`. A season without a release returns that schema with zero rows.
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season, named by the year it ends (the WNBA season is its calendar year). |
+| `season_type` | Int64 | ESPN season type of the game (2 regular season, 3 postseason, 5 NBA play-in). |
+| `game_id` | Int64 | ESPN game id, the join key to the schedule and the player box score. |
+| `team_id` | Int64 | ESPN team id of the player's team in the game. |
+| `athlete_id` | Int64 | ESPN athlete id of the player, the join key to the player box score. |
+| `minutes` | Float64 | Minutes played in the game (above 0: a player who did not play has no row). |
+| `usg_pct` | Float64 | Usage: 100 x uses x (team minutes / 5) / (minutes x team uses), uses = FGA + 0.44 FTA + TOV, the team sums over that team-game's players; null where a player of the team-game lacks a count. |
+| `pts` | Int64 | Points in the game. |
+| `reb` | Int64 | Rebounds in the game. |
+| `ast` | Int64 | Assists in the game. |
+| `rate_games` | Int64 | Games of the season without this one (the pros' regular season, every college game) that the expectations read. |
+| `rate_minutes` | Float64 | Minutes of those games. |
+| `rate_usg_pct` | Float64 | Season usage without this game: 100 x sum(uses) / sum(minutes x team uses / (team minutes / 5)); null where no game of it has a usage. |
+| `pts_base` | Float64 | Expected points at the per-minute rate: the season-without-this-game points per minute times the game's minutes; null when that season has no minutes. |
+| `reb_base` | Float64 | Expected rebounds at the per-minute rate, as pts_base. |
+| `ast_base` | Float64 | Expected assists at the per-minute rate, as pts_base. |
+| `pts_exp` | Float64 | Usage-adjusted expected points: pts_base x exp(a + b_usg ln(usg_pct / rate_usg_pct) + b_min ln(minutes / rate minutes per game)), a Poisson fit on earlier seasons (sportsdataverse._common.player_box_expected); null before the model's first held-out season or without both usages. |
+| `reb_exp` | Float64 | Usage-adjusted expected rebounds, as pts_exp. |
+| `ast_exp` | Float64 | Usage-adjusted expected assists, as pts_exp. |
+
+**Example**
+
+```python
+import polars as pl
+from sportsdataverse.nba.nba_player_box_expected import nba_player_game_expected_box
+games = nba_player_game_expected_box(2026)
+games.with_columns((pl.col("pts") - pl.col("pts_exp")).alias("pts_vs_exp")).sort("pts_vs_exp").tail()
+```
 
 ### nba_player_identity {#nba_player_identity}
 
@@ -701,89 +755,4 @@ One row per postseason game (ESPN `season_type` 3): `season`, `series_id`, `roun
 from sportsdataverse.nba.nba_playoff_series import nba_playoff_series
 games = nba_playoff_series(2025)
 games.filter(games["round"] == 4).select("game_number", "home_score", "away_score", "team_a_wins", "team_b_wins")
-```
-
-### nba_playoff_series_players {#nba_playoff_series_players}
-
-`nba_playoff_series_players(seasons: 'int | list[int]', *, league_id: 'str' = '00', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
-
-Each player's totals and per-game line in each playoff series, against the player's regular season.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `seasons` | `int \| list[int]` |  | A season or list of seasons, named by the year it ends (`2025` is 2024-25). |
-| `league_id` | `str` | `'00'` | `"00"` NBA or `"10"` WNBA. |
-| `return_as_pandas` | `bool` | `False` | Return a pandas frame instead of polars. |
-
-**Returns**
-
-One row per player who played (minutes above zero) in a final game of the series, keyed `(season, series_id, team_id, athlete_id)` with `athlete_display_name`: `games`, `min` and the summed counts as `nba_playoff_series_teams`; `<stat>_pg` per game for `min`, `pts`, `reb`, `ast`, `stl`, `blk`, `tov` and `fg3m`, plus `ts_pct` (`PTS / (2 * (FGA + 0.44 * FTA))`); `reg_games` and `reg_<stat>_pg` / `reg_ts_pct` over the player's regular season (every team played for; null with none); and `<stat>_pg_diff` / `ts_pct_diff`, series minus regular season.
-
-| col_name | type | description |
-|---|---|---|
-| `season` | Int64 | Season, named by the year it ends (2025 is 2024-25; the WNBA season is its calendar year). |
-| `series_id` | String | Series key: '{season}-{lower ESPN team id}-{higher ESPN team id}'. A pair of teams meets at most once per postseason, so the pair is the series. |
-| `team_id` | Int64 | ESPN team id of the player's team in the series. |
-| `athlete_id` | Int64 | ESPN athlete id (joins the ESPN rosters and player box scores). |
-| `athlete_display_name` | String | The player's name. |
-| `games` | Int64 | Series games played (not marked did-not-play, with minutes or any box count). |
-| `min` | Float64 | Total minutes in the series. |
-| `pts` | Int64 | Total points in the series: the sum of the player's ESPN game boxes. |
-| `fgm` | Int64 | Total field goals made in the series: the sum of the player's ESPN game boxes. |
-| `fga` | Int64 | Total field goals attempted in the series: the sum of the player's ESPN game boxes. |
-| `fg3m` | Int64 | Total three-pointers made in the series: the sum of the player's ESPN game boxes. |
-| `fg3a` | Int64 | Total three-pointers attempted in the series: the sum of the player's ESPN game boxes. |
-| `ftm` | Int64 | Total free throws made in the series: the sum of the player's ESPN game boxes. |
-| `fta` | Int64 | Total free throws attempted in the series: the sum of the player's ESPN game boxes. |
-| `oreb` | Int64 | Total offensive rebounds in the series: the sum of the player's ESPN game boxes. |
-| `dreb` | Int64 | Total defensive rebounds in the series: the sum of the player's ESPN game boxes. |
-| `reb` | Int64 | Total rebounds in the series: the sum of the player's ESPN game boxes. |
-| `ast` | Int64 | Total assists in the series: the sum of the player's ESPN game boxes. |
-| `stl` | Int64 | Total steals in the series: the sum of the player's ESPN game boxes. |
-| `blk` | Int64 | Total blocks in the series: the sum of the player's ESPN game boxes. |
-| `tov` | Int64 | Total turnovers in the series: the sum of the player's ESPN game boxes. |
-| `pf` | Int64 | Total personal fouls in the series: the sum of the player's ESPN game boxes. |
-| `min_pg` | Float64 | Minutes per series game played. |
-| `pts_pg` | Float64 | Points per series game played. |
-| `reb_pg` | Float64 | Total rebounds per series game played. |
-| `ast_pg` | Float64 | Assists per series game played. |
-| `stl_pg` | Float64 | Steals per series game played. |
-| `blk_pg` | Float64 | Blocks per series game played. |
-| `tov_pg` | Float64 | Turnovers per series game played. |
-| `fg3m_pg` | Float64 | Three-pointers made per series game played. |
-| `ts_pct` | Float64 | True shooting in the series: PTS / (2 * (FGA + 0.44 * FTA)); null with no attempts. |
-| `reg_games` | Int64 | Regular-season games played (every team the player played for that season); null with none. |
-| `reg_min_pg` | Float64 | Minutes per regular-season game played. |
-| `reg_pts_pg` | Float64 | Points per regular-season game played. |
-| `reg_reb_pg` | Float64 | Total rebounds per regular-season game played. |
-| `reg_ast_pg` | Float64 | Assists per regular-season game played. |
-| `reg_stl_pg` | Float64 | Steals per regular-season game played. |
-| `reg_blk_pg` | Float64 | Blocks per regular-season game played. |
-| `reg_tov_pg` | Float64 | Turnovers per regular-season game played. |
-| `reg_fg3m_pg` | Float64 | Three-pointers made per regular-season game played. |
-| `reg_ts_pct` | Float64 | True shooting over the player's regular season. |
-| `min_pg_diff` | Float64 | min_pg - reg_min_pg: the series against the player's regular season (positive is up). |
-| `pts_pg_diff` | Float64 | pts_pg - reg_pts_pg: the series against the player's regular season (positive is up). |
-| `reb_pg_diff` | Float64 | reb_pg - reg_reb_pg: the series against the player's regular season (positive is up). |
-| `ast_pg_diff` | Float64 | ast_pg - reg_ast_pg: the series against the player's regular season (positive is up). |
-| `stl_pg_diff` | Float64 | stl_pg - reg_stl_pg: the series against the player's regular season (positive is up). |
-| `blk_pg_diff` | Float64 | blk_pg - reg_blk_pg: the series against the player's regular season (positive is up). |
-| `tov_pg_diff` | Float64 | tov_pg - reg_tov_pg: the series against the player's regular season (positive is up). |
-| `fg3m_pg_diff` | Float64 | fg3m_pg - reg_fg3m_pg: the series against the player's regular season (positive is up). |
-| `ts_pct_diff` | Float64 | ts_pct - reg_ts_pct. |
-
-**Raises**
-
-| Exception | Description |
-|---|---|
-| `ValueError` | If `league_id` is not `"00"` or `"10"`. |
-
-**Example**
-
-```python
-from sportsdataverse.nba.nba_playoff_series import nba_playoff_series_players
-p = nba_playoff_series_players(2025)
-p.filter(p["series_id"] == "2025-11-25").sort("pts_pg_diff", descending=True).head()
 ```

@@ -1,7 +1,7 @@
 ---
 title: "WNBA — additional Python functions — Analytics: make_prob–wnba_game"
 sidebar_label: "Analytics: make_prob–wnba_game"
-sidebar_position: 7
+sidebar_position: 8
 description: "WNBA — additional Python functions — Analytics: make_prob–wnba_game — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # WNBA — additional Python functions — Analytics: make_prob–wnba_game

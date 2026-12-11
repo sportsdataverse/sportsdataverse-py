@@ -611,7 +611,7 @@ columns:
   type: character
   description: ''
 - name: yds_penalty
-  type: character
+  type: integer
   description: ''
 - name: penalty_count
   type: integer
@@ -1686,4 +1686,67 @@ columns:
   description: ''
 - name: yardsAfterCatch
   type: double
+  description: ''
+- name: out_of_bounds
+  type: Int8
+  description: ''
+- name: replay_or_challenge
+  type: Int8
+  description: ''
+- name: replay_or_challenge_result
+  type: character
+  description: ''
+- name: touchback
+  type: Int8
+  description: ''
+- name: penalty_type
+  type: character
+  description: ''
+- name: qb_scramble
+  type: Int8
+  description: ''
+- name: qb_spike
+  type: Int8
+  description: ''
+- name: run_gap
+  type: character
+  description: ''
+- name: qb_hit
+  type: Int8
+  description: ''
+- name: qb_hit_1_player_name
+  type: character
+  description: ''
+- name: drive_start_transition
+  type: character
+  description: ''
+- name: short_field
+  type: Int8
+  description: ''
+- name: after_timeout
+  type: Int8
+  description: ''
+- name: secs_since_prev_snap
+  type: double
+  description: ''
+- name: two_minute_drill
+  type: Int8
+  description: ''
+- name: hurry_up
+  type: Int8
+  description: ''
+- name: garbage_time
+  type: Int8
+  description: ''
+- name: success_yards
+  type: Int8
+  description: ''
+- name: explosive_yards
+  type: Int8
+  description: ''
+- name: fake_punt
+  type: Int8
+  description: ''
+- name: fake_fg
+  type: Int8
   description: ''

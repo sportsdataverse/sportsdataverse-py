@@ -34,3 +34,21 @@ columns:
 - name: net_z
   type: double
   description: ''
+- name: fei_off
+  type: double
+  description: ''
+- name: fei_def
+  type: double
+  description: ''
+- name: fei_net
+  type: double
+  description: ''
+- name: fei_off_rank
+  type: integer
+  description: ''
+- name: fei_def_rank
+  type: integer
+  description: ''
+- name: fei_net_rank
+  type: integer
+  description: ''

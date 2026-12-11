@@ -51,7 +51,7 @@ A pandas copy of `pbp_df` plus: * `two_pt_wp` -- `prob_2pt * wp(pts=2) + (1 - pr
 | `def_wp_before` | Float64 | Win probability for the defensive team before the play (0-1). |
 | `def_wp_after` | Float64 | Win probability for the defensive team after the play (0-1). |
 | `penalty_detail` | String | Parsed penalty description extracted from play text. |
-| `yds_penalty` | String | Yardage assessed on the penalty. |
+| `yds_penalty` | Int64 | Yardage assessed on the penalty. |
 | `penalty_1st_conv` | Boolean | TRUE when the penalty resulted in a first down conversion. |
 | `new_series` | Boolean | Binary flag for the start of a new series of downs. |
 | `firstD_by_kickoff` | Boolean | Binary flag for a new first down arising from a kickoff. |

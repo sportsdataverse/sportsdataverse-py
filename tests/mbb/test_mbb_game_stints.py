@@ -20,10 +20,11 @@ from sportsdataverse._common.game_impact import game_lineups_used, game_player_i
 from sportsdataverse._common.game_stints import game_on_off, game_stints, game_stints_schema, game_units
 from sportsdataverse.mbb import mbb_loaders
 from sportsdataverse.mbb.mbb_game_impact import ncaa_impact_rows
-from sportsdataverse.mbb.mbb_game_stints import ncaa_box_events, ncaa_stint_rows
+from sportsdataverse.mbb.mbb_game_stints import mbb_game_units, ncaa_box_events, ncaa_stint_rows
 from sportsdataverse.mbb.mbb_lineup_seasons import ncaa_lineup_count_rows
 from sportsdataverse.wbb import wbb_loaders
 from sportsdataverse.wbb.wbb_game_stints import wbb_game_on_off, wbb_game_stints, wbb_game_units
+from tests.mbb.test_mbb_lineup_seasons import hooks
 
 FIX = Path(__file__).resolve().parents[1] / "fixtures"
 LEAGUE = {"mbb": "mens", "wbb": "womens"}
@@ -138,14 +139,17 @@ def test_units_roll_up_and_match_the_team_box_counts(lg: str) -> None:
         by_k["plus_minus"]
         == by_k["n_players"].map_elements(lambda k: comb(5, k), return_dtype=pl.Int64) * by_k["margin"]
     ).all()
-    # Summed over a team's five-man units, the shot counts are the NCAA team box's.
+    # Summed over a team's five-man units, the shot counts are the NCAA team box's (its rim less the hooks, which
+    # the shared rim takes only in the paint: the fixture has no is_paint)
     team = _clean(five, lg).group_by("game_id", "team_id").agg(pl.col("efg_pct_n", "fg3_pct_n", "rim_pct_n").sum())
     box = _team_box(lg, "bb_lineup_seasons").select("game_id", "team_id", "fga", "tpa", "rima")
-    team = team.join(box, on=["game_id", "team_id"], how="inner", validate="1:1")
+    team = team.join(box, on=["game_id", "team_id"], how="inner", validate="1:1").join(
+        hooks(lg).with_columns(pl.col("game_id").cast(box.schema["game_id"])), on=["game_id", "team_id"], how="left"
+    )
     assert team.height == TEAM_GAMES[lg][1]
     assert (team["efg_pct_n"] == team["fga"]).all()
     assert (team["fg3_pct_n"] == team["tpa"]).all()
-    assert (team["rim_pct_n"] == team["rima"]).all()
+    assert (team["rim_pct_n"] == team["rima"] - team["hooka"].fill_null(0)).all()
     shot = units.filter(pl.col("rim_rate").is_not_null())
     assert ((shot["rim_rate"] + shot["mid_rate"] + shot["fg3_rate"] - 1).abs() < 1e-9).all()
 
@@ -163,10 +167,54 @@ def test_on_off_splits_the_team_game(lg: str) -> None:
 def test_womens_public_builders(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(wbb_loaders, "load_ncaa_wbb_pbp", lambda seasons: _read("wbb", "pbp"))
     monkeypatch.setattr(wbb_loaders, "load_ncaa_wbb_possessions", lambda seasons: _read("wbb", "possessions"))
+    monkeypatch.setattr(wbb_loaders, "load_ncaa_wbb_shots", lambda seasons: pl.DataFrame())  # no chart in the fixture
     monkeypatch.setattr(mbb_loaders, "load_ncaa_mbb_pbp", lambda seasons: pytest.fail("read the men's pbp"))
     assert wbb_game_stints(2025).equals(_stints("wbb"))
-    assert wbb_game_units(2025).equals(_units("wbb"))
+    units = wbb_game_units(2025)  # no chart: every game is a stand-in (NM-0155)
+    assert units.drop("rim_source").equals(_units("wbb")) and (units["rim_source"] == "stand-in").all()
     assert wbb_game_on_off(2025).equals(game_on_off(_rows("wbb"), player_dtype=PLAYER))
+
+
+def test_mens_units_read_the_chart(monkeypatch: pytest.MonkeyPatch) -> None:
+    asked: list[object] = []
+    monkeypatch.setattr(mbb_loaders, "load_ncaa_mbb_pbp", lambda seasons: _read("mbb", "pbp"))
+    monkeypatch.setattr(mbb_loaders, "load_ncaa_mbb_possessions", lambda seasons: _read("mbb", "possessions"))
+    monkeypatch.setattr(mbb_loaders, "load_ncaa_mbb_shots", lambda seasons: asked.append(seasons) or pl.DataFrame())
+    units = mbb_game_units(2025)
+    assert units.drop("rim_source").equals(_units("mbb")) and asked == [[2025]]
+    assert units["rim_source"].null_count() == 0 and (units["rim_source"] == "stand-in").all()
+
+
+def test_units_take_the_chart_where_it_places_a_shot(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A game the chart places gets ``rim_source == "chart"`` and its counts read the chart's distance."""
+    import sys
+
+    S = sys.modules["sportsdataverse.mbb.mbb_game_stints"]  # the package re-exports a same-named function
+
+    pbp = _read("mbb", "pbp")
+    game = sorted(pbp["contest_id"].cast(pl.Utf8).unique())[0]
+    # the stints fixture has no clock to pair a real chart on: place every shot of one game at the rim
+    feet = pl.Series("shot_distance", [1.0 if g == game else None for g in pbp["contest_id"].cast(pl.Utf8)])
+    monkeypatch.setattr(mbb_loaders, "load_ncaa_mbb_pbp", lambda seasons: pbp)
+    monkeypatch.setattr(mbb_loaders, "load_ncaa_mbb_possessions", lambda seasons: _read("mbb", "possessions"))
+    monkeypatch.setattr(mbb_loaders, "load_ncaa_mbb_shots", lambda seasons: pl.DataFrame({"x": [1]}))
+    monkeypatch.setattr(S, "_chart_feet", lambda p, shots: feet)
+    units = mbb_game_units(2025)
+    src = dict(units.select("game_id", "rim_source").unique().iter_rows())
+    assert src.pop(game) == "chart" and set(src.values()) == {"stand-in"}
+    counts = ncaa_lineup_count_rows(pbp.with_columns(feet), league="mens")
+    want = game_units(_rows("mbb"), counts, player_dtype=PLAYER)
+    assert units.drop("rim_source").equals(want) and not want.equals(_units("mbb"))  # the chart moved the counts
+
+
+def test_an_empty_release_gives_the_empty_units(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(mbb_loaders, "load_ncaa_mbb_pbp", lambda seasons: pl.DataFrame())
+    monkeypatch.setattr(mbb_loaders, "load_ncaa_mbb_possessions", lambda seasons: pl.DataFrame())
+    # a real chart: an empty pbp must not reach the pairing (it reads columns an empty frame lacks)
+    chart = pl.read_parquet(FIX / "bb_epv" / "mbb_shots_2025.parquet")
+    monkeypatch.setattr(mbb_loaders, "load_ncaa_mbb_shots", lambda seasons: chart)
+    units = mbb_game_units(2025)
+    assert units.height == 0 and units.schema["rim_source"] == pl.Utf8
 
 
 def test_league_is_checked() -> None:

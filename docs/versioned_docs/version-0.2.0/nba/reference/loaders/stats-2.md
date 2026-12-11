@@ -375,6 +375,10 @@ Release: [nba_stats_shots](https://github.com/sportsdataverse/sportsdataverse-da
 load_nba_stats_shots(seasons=2025)
 ```
 
+### See Also {#load_nba_stats_shots-see-also}
+
+- [sdvplot](https://sdvplot.sportsdataverse.org/) — court_coords() converts x_legacy / y_legacy to the court surface("nba") draws
+
 ## load_nba_stats_standings
 
 Release: [nba_stats_standings](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_stats_standings) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_stats_standings/standings_{season + 1}.parquet`

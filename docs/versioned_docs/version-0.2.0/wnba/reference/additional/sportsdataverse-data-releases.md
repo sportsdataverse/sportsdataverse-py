@@ -1,7 +1,7 @@
 ---
 title: "WNBA — additional Python functions — sportsdataverse-data releases"
 sidebar_label: "sportsdataverse-data releases"
-sidebar_position: 2
+sidebar_position: 3
 description: "WNBA — additional Python functions — sportsdataverse-data releases — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # WNBA — additional Python functions — sportsdataverse-data releases

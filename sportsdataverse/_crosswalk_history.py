@@ -343,7 +343,12 @@ def _sweep_dates(window: Tuple[date, date]) -> List[date]:
 
 
 def _fox_events(raw: Any, window: Tuple[date, date]) -> Tuple[List[Dict[str, Any]], int]:
-    """Fox segment -> ``([{id, date, final}], dropped)``, keeping only in-window games."""
+    """Fox segment -> ``([{id, date, final, settled}], dropped)``, keeping only in-window games.
+
+    ``settled``: Fox will not change the game any more (``eventStatus`` 3), which a postponed or
+    cancelled game also is. ``final``: settled and played (a ``FINAL`` status line); only a final
+    game's box is fetched, since a stored box is never fetched again.
+    """
     from sportsdataverse._fox_layout import parse_segment_events
 
     games, dropped = [], 0
@@ -354,7 +359,11 @@ def _fox_events(raw: Any, window: Tuple[date, date]) -> Tuple[List[Dict[str, Any
         if day is None or not _in_window(day, window, slack=0):
             dropped += 1
             continue
-        games.append({"id": str(r["game_id"]), "date": day.isoformat(), "final": r.get("event_status") == 3})
+        settled = r.get("event_status") == 3
+        played = (r.get("status") or "").upper().startswith("FINAL")
+        games.append(
+            {"id": str(r["game_id"]), "date": day.isoformat(), "final": settled and played, "settled": settled}
+        )
     return games, dropped
 
 
@@ -375,7 +384,7 @@ def fox_listing(store: Store, pacer: Pacer, league: str, season: int, refresh: b
     games: Dict[str, Dict[str, Any]] = {}
     for seg in _fox_segments(league, season):
         raw = None if refresh else store.load("scores_segment", season, seg)
-        pending = raw is not None and not all(g["final"] for g in _fox_events(raw, window)[0])
+        pending = raw is not None and not all(g["settled"] for g in _fox_events(raw, window)[0])
         if pending:
             raw = None  # stored while games were pending: list it again
         if raw is None and (refresh or pending or not store.has("scores_segment", season, seg)):

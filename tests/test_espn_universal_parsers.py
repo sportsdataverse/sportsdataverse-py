@@ -241,6 +241,129 @@ def test_event_competitor_statistics_reads_the_one_split_object():
     assert df.filter(pl.col("stat_name") == "blocks").select("split_name", "stat_value").rows() == [("All Splits", 7.0)]
 
 
+def test_athlete_career_stats_reads_splits_categories_stats():
+    """#1520: ``parse_items`` gave 0x0 on the career payload (top level ``$ref``, ``athlete``, ``splits``)."""
+    from sportsdataverse._common_espn_parsers import parse_athlete_career_stats
+
+    df = parse_athlete_career_stats(_load("athlete_career_stats_nba"))
+    assert df.height == 114 and set(df["category_name"]) == {"defensive", "general", "offensive"}
+    assert df["athlete_id"].unique().to_list() == [4239] and df.schema["athlete_id"] == pl.Int64
+    assert df.filter(pl.col("stat_name") == "blocks").select(
+        "split_name", "stat_value", "stat_display_value"
+    ).rows() == [("All Splits", 184.0, "184")]
+
+
+def test_athlete_eventlog_reads_events_items():
+    """#1520: the eventlog's games sit under ``events.items[]``, not a top-level list."""
+    from sportsdataverse._common_espn_parsers import parse_athlete_eventlog
+
+    df = parse_athlete_eventlog(_load("athlete_eventlog_nba"))
+    assert df.height == 20 and df["played"].all() and df["season"].unique().to_list() == [2027]
+    assert {df.schema[c] for c in ("event_id", "competition_id", "team_id", "count", "page_count")} == {pl.Int64}
+    assert df.select("event_id", "competition_id", "team_id", "count", "page_count").row(0) == (
+        401909092,
+        401909092,
+        13,
+        20,
+        1,
+    )
+    assert df["statistics_ref"][0].split("?")[0].endswith("/competitors/13/roster/3945274/statistics/0")
+
+
+def test_athlete_eventlog_warns_only_when_a_later_page_has_games():
+    """A real two-page log (NHL 3895074, 31 games): page 1 warns at the caller, the last page does not."""
+    import warnings
+
+    from sportsdataverse._common_espn_parsers import parse_athlete_eventlog
+
+    with pytest.warns(UserWarning, match=r"page 1 of 2 \(25 of 31 games\)") as caught:
+        first = parse_athlete_eventlog(_load("athlete_eventlog_nhl_3895074_p1"))
+    assert [w.filename for w in caught if "page 1 of 2" in str(w.message)] == [__file__]
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", UserWarning)
+        last = parse_athlete_eventlog(_load("athlete_eventlog_nhl_3895074_p2"))
+    assert (first.height, last.height) == (25, 6)
+    assert set(first["event_id"]).isdisjoint(last["event_id"])
+    assert last.select("count", "page_count").unique().rows() == [(31, 2)]
+
+
+def test_athlete_career_stats_keeps_a_dash_value_as_null():
+    """A non-number stat value: polars raised ComputeError appending "--" to Float64 and coerced "1.5" and true."""
+    from sportsdataverse._common_espn_parsers import parse_athlete_career_stats
+
+    payload = _load("athlete_career_stats_nba")
+    stats = payload["splits"]["categories"][0]["stats"]
+    stats[0]["value"], stats[1]["value"], stats[2]["value"] = "--", "1.5", True
+    df = parse_athlete_career_stats(payload)
+    assert df.height == 114 and df["stat_value"].head(3).to_list() == [None, None, None]
+    assert df["stat_display_value"][0] == stats[0]["displayValue"]
+
+
+def test_core_v2_parsers_null_an_id_whose_link_is_missing():
+    from sportsdataverse._common_espn_parsers import parse_athlete_eventlog, parse_core_leaders
+
+    leaders = _load("season_type_leaders_nba")
+    del leaders["categories"][0]["leaders"][0]["athlete"]
+    row = parse_core_leaders(leaders).row(0, named=True)
+    assert (row["athlete_id"], row["athlete_ref"], row["team_id"]) == (None, None, 20)
+    log = _load("athlete_eventlog_nba")
+    del log["events"]["items"][0]["event"]
+    row = parse_athlete_eventlog(log).row(0, named=True)
+    assert (row["event_id"], row["event_ref"], row["competition_id"]) == (None, None, 401909092)
+
+
+def test_core_leaders_reads_categories_leaders():
+    """#1520: Core v2 season-type leaders sit under ``categories[].leaders[]``."""
+    from sportsdataverse._common_espn_parsers import parse_core_leaders
+
+    df = parse_core_leaders(_load("season_type_leaders_nba"))
+    assert df.height == 16 * 25 and df["category_name"].n_unique() == 16
+    first = df.filter(pl.col("category_name") == "pointsPerGame", pl.col("sort_order") == 1)
+    assert first.select("athlete_id", "team_id", "display_value").rows() == [(3059318, 20, "34.7")]
+    assert df.schema["athlete_id"] == pl.Int64 and df.schema["value"] == pl.Float64
+    assert df["short_display_value"].null_count() == df.height  # soccer only
+    assert df.select("season", "season_type").unique().rows() == [(2024, 2)]
+
+
+def test_core_leaders_mlb_leader_without_a_team_link():
+    """MLB 2024: 11 leaders (the opponentAvg board) carry no team link, so their team_id is null."""
+    from sportsdataverse._common_espn_parsers import parse_core_leaders
+
+    df = parse_core_leaders(_load("season_type_leaders_mlb_2024_2"))
+    no_team = df.filter(pl.col("team_id").is_null())
+    assert df.height == 500 and no_team.height == 11 and no_team["team_ref"].null_count() == 11
+    assert set(no_team["category_name"]) == {"opponentAvg"} and no_team["athlete_id"].null_count() == 0
+
+
+def test_core_leaders_soccer_short_display_value():
+    from sportsdataverse._common_espn_parsers import parse_core_leaders
+
+    df = parse_core_leaders(_load("season_type_leaders_eng1_2025_1"))
+    first = df.filter(pl.col("category_name") == "goalsLeaders", pl.col("sort_order") == 1)
+    assert first.select(
+        "season", "season_type", "athlete_id", "value", "display_value", "short_display_value"
+    ).rows() == [(2025, 1, 253989, 27.0, "Matches: 35, Goals: 27", "M: 35, G: 27: A: 8")]
+
+
+@pytest.mark.parametrize("parser_name", ["parse_athlete_career_stats", "parse_athlete_eventlog", "parse_core_leaders"])
+@pytest.mark.parametrize("payload", [{}, None, {"code": 404, "message": "not found"}])
+def test_core_v2_athlete_parsers_keep_their_columns_at_zero_rows(parser_name, payload):
+    from sportsdataverse import _common_espn_parsers as parsers
+
+    parser = getattr(parsers, parser_name)
+    full = parser(
+        _load(
+            {
+                "parse_athlete_career_stats": "athlete_career_stats_nba",
+                "parse_athlete_eventlog": "athlete_eventlog_nba",
+                "parse_core_leaders": "season_type_leaders_nba",
+            }[parser_name]
+        )
+    )
+    empty = parser(payload)
+    assert empty.height == 0 and empty.schema == full.schema
+
+
 def test_season_draft_index_parses_to_its_own_row():
     """The Core v2 season draft's ``rounds`` is a ``$ref``: it raised AttributeError."""
     from sportsdataverse._common_espn_parsers import parse_draft

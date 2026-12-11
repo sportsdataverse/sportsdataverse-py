@@ -1,7 +1,7 @@
 ---
 title: "NFL — additional Python functions — Models and calculators: nfl_player–touchback_yardline"
 sidebar_label: "Models and calculators: nfl_player–touchback_yardline"
-sidebar_position: 27
+sidebar_position: 28
 description: "NFL — additional Python functions — Models and calculators: nfl_player–touchback_yardline — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # NFL — additional Python functions — Models and calculators: nfl_player–touchback_yardline
@@ -74,14 +74,14 @@ proj_pd = nfl_player_projection([2021, 2022, 2023], 2024, return_as_pandas=True)
 
 `nfl_ratings(seasons: 'int | list[int]', *, as_of_date: 'datetime.date | None' = None, config: 'RatingsConfig | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
-One row per team: the native NFL ratings spine (off/def/ST EPA).
+One row per team: the native NFL ratings spine (off/def/ST EPA + EPA per drive).
 
-Public orchestrator over `efficiency_ratings` +
-`special_teams_ratings`. Loads play-by-play + schedule via
+Public orchestrator over `efficiency_ratings`,
+`special_teams_ratings` and `fei_ratings`. Loads play-by-play + schedule via
 `load_nfl_pbp` / `load_nfl_schedule`, joins each game's `gameday`
 onto the plays, optionally applies the as-of-date leakage boundary
 (only plays from games with `gameday < as_of_date` are used), then
-fits both components and reshapes into one wide per-team table with
+fits the three components and reshapes into one wide per-team table with
 dense ranks and a net z-score.
 
 The loaded pbp is down-selected to the ridge columns *before* any fit so
@@ -94,12 +94,12 @@ ratings (the binding non-market boundary).
 |---|---|---|---|
 | `seasons` | `int \| list[int]` |  | A single season (e.g. `2023`) or a list of seasons pooled into one combined fit. |
 | `as_of_date` | `date \| None` | `None` | When given, only plays from games strictly before this date are used (mirrors what was knowable heading into that date). `None` (default) uses the full season(s). |
-| `config` | `RatingsConfig \| None` | `None` | Tuning knobs forwarded to both component fits; defaults to `RatingsConfig`. |
+| `config` | `RatingsConfig \| None` | `None` | Tuning knobs forwarded to every component fit; defaults to `RatingsConfig`. |
 | `return_as_pandas` | `bool` | `False` | If True, returns a pandas DataFrame. |
 
 **Returns**
 
-A DataFrame with one row per `team_id`: `season` (Int64 -- the single passed season, `null` for a pooled multi-season call), `team_id` (Utf8), `adj_off_epa` / `adj_def_epa` / `adj_st_epa` / `adj_net` (Float64; `adj_net` is offense minus defense -- special teams stays a separate column), `games` (Int64), `off_rank` / `def_rank` / `net_rank` (Int64; `def_rank` ascends -- fewer EPA allowed ranks better), `net_z` (Float64). Zero-row, correctly-typed when the seasons have no data or `as_of_date` filters out every play.
+A DataFrame with one row per `team_id`: `season` (Int64 -- the single passed season, `null` for a pooled multi-season call), `team_id` (Utf8), `adj_off_epa` / `adj_def_epa` / `adj_st_epa` / `adj_net` (Float64; `adj_net` is offense minus defense -- special teams stays a separate column), `games` (Int64), `off_rank` / `def_rank` / `net_rank` (Int64; `def_rank` ascends -- fewer EPA allowed ranks better), `net_z` (Float64), `fei_off` / `fei_def` / `fei_net` (Float64, opponent-adjusted EPA per drive from `fei_ratings`) and `fei_off_rank` / `fei_def_rank` / `fei_net_rank` (Int64; `fei_def_rank` ascends). Zero-row, correctly-typed when the seasons have no data or `as_of_date` filters out every play.
 
 | col_name | type | description |
 |---|---|---|
@@ -114,6 +114,12 @@ A DataFrame with one row per `team_id`: `season` (Int64 -- the single passed sea
 | `def_rank` | Int64 | Dense rank on adj_def_epa ascending (fewer EPA allowed ranks better). |
 | `net_rank` | Int64 | Dense rank on adj_net descending (best net rating = 1). |
 | `net_z` | Float64 | Z-score of adj_net across the 32 teams. |
+| `fei_off` | Float64 | Opponent-adjusted EPA per drive vs an average defense, neutral field (higher is better); absolute level, so compare to the league mean (about -0.05 in 2023), not 0. Kickoffs, punts and kneels excluded; see fei_ratings. |
+| `fei_def` | Float64 | Opponent-adjusted EPA allowed per drive vs an average offense, neutral field (lower is better); absolute level, so compare to the league mean (about -0.05 in 2023), not 0. Kickoffs, punts and kneels excluded; see fei_ratings. |
+| `fei_net` | Float64 | Opponent-adjusted net EPA per drive (fei_off minus fei_def). |
+| `fei_off_rank` | Int64 | Dense rank on fei_off descending (best drive offense = 1). |
+| `fei_def_rank` | Int64 | Dense rank on fei_def ascending (fewer EPA allowed per drive ranks better). |
+| `fei_net_rank` | Int64 | Dense rank on fei_net descending (best drive net rating = 1). |
 
 **Example**
 

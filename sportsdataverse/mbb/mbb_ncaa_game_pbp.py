@@ -55,13 +55,14 @@ from typing import Any, Callable, Literal, Optional, overload, Protocol, Sequenc
 import polars as pl
 
 from sportsdataverse.mbb.mbb_ncaa_event_lineups import _event_walk
+from sportsdataverse.mbb.mbb_ncaa_descriptors import NCAA_PBP_ADDED_SCHEMA, add_ncaa_pbp_columns
 from sportsdataverse.mbb.mbb_ncaa_qualifiers import _QUALIFIER_SCHEMA, _add_qualifiers
 
 from sportsdataverse.errors import AssetFetchError, NoDataError, UnsupportedPageFormatWarning
 from sportsdataverse.scrape.ncaa.identity import _utf8_id
 
-from .mbb_ncaa_html import parse_html
-from .mbb_ncaa_pbp_order import _FG_TYPES, _ORDER_COLUMNS, _arrange, _event_priority, _order_series
+from .mbb_ncaa_html import _unsupported_layout, parse_html
+from .mbb_ncaa_pbp_order import _FG_TYPES, _ORDER_COLUMNS, _arrange, _event_priority, _line_score_final, _order_series
 
 logger = logging.getLogger(__name__)
 
@@ -112,8 +113,8 @@ _BIGBALLR_SCHEMA: "dict[str, type[pl.DataType]]" = {
     "sub_deviate": pl.Int64,
 }
 
-#: Output contract: the bigballR columns, then the LiveStats qualifier columns.
-PBP_SCHEMA: "dict[str, type[pl.DataType]]" = {**_BIGBALLR_SCHEMA, **_QUALIFIER_SCHEMA}
+#: Output contract: the bigballR columns, the LiveStats qualifier columns, then the shared descriptors.
+PBP_SCHEMA: "dict[str, pl.DataType]" = {**_BIGBALLR_SCHEMA, **_QUALIFIER_SCHEMA, **NCAA_PBP_ADDED_SCHEMA}
 
 _MBB_PERIOD_MODEL: "tuple[int, int, int]" = (2, 1200, 300)
 
@@ -600,6 +601,8 @@ def _assemble(
     *,
     no_player: bool,
     order_repairs: bool = False,
+    mens: bool = False,
+    final: "Optional[tuple[int, int]]" = None,
 ) -> pl.DataFrame:
     """Build the contract frame (bigballR's 35 columns plus the qualifiers) from the row dicts."""
     n = len(rows)
@@ -645,20 +648,8 @@ def _assemble(
         data["status"] = [status] * n
         data["is_garbage_time"] = [r["is_garbage_time"] for r in rows]
     data["sub_deviate"] = [sub_deviate] * n
-    out = _add_qualifiers(pl.DataFrame(data, schema=_BIGBALLR_SCHEMA))
-    return out.with_columns(*_order_series(rows)) if order_repairs else out
-
-
-def _unsupported_layout(tables: "list[list[list[str]]]", n_reg: int) -> Optional[str]:
-    """The page's format when the guard rejects it (tables, but no line score in the second), else None."""
-    if len(tables) < 3 + n_reg or tables[1]:
-        return None
-    top_row = tables[0][0] if tables[0] else []
-    return (
-        "a 2018-format stats.ncaa.org play-by-play page (line score first, headed 'Total')"
-        if top_row and top_row[-1] == "Total"
-        else "an unrecognised stats.ncaa.org play-by-play layout (no line score in the second table)"
-    )
+    out = add_ncaa_pbp_columns(_add_qualifiers(pl.DataFrame(data, schema=_BIGBALLR_SCHEMA)), mens=mens)
+    return out.with_columns(*_order_series(rows, home_team, away_team, final)) if order_repairs else out
 
 
 def parse_ncaa_bb_game_pbp(
@@ -670,6 +661,7 @@ def parse_ncaa_bb_game_pbp(
     event_lineups: bool = True,
     order_repairs: bool = False,
     fix_transition: bool = True,
+    mens: bool = False,
 ) -> pl.DataFrame:
     """Parse one stats.ncaa.org play-by-play page (bigballR ``scrape_game``).
 
@@ -716,9 +708,10 @@ def parse_ncaa_bb_game_pbp(
             only, whichever team fouled. Parity tests pass False.
         order_repairs: When True, apply the event-order policy's stats.ncaa.org rules
             (``mbb_ncaa_pbp_order``: carried sort score, repair ``oreb_after_missed_last_ft``)
-            and append ``game_play_number`` (1..n) and ``order_repair`` (the repair that moved
-            the row, else null). Default False keeps bigballR's order and the 44 columns until
-            the released seasons are rebuilt together under the republish guard.
+            and append ``game_play_number`` (1..n), ``order_repair`` (the repair that moved the row, else null)
+            and the P6 running score ``home_running_score``/``away_running_score``/``score_source`` (see
+            ``_running_score``; posted scores stay). Default False: bigballR's order and 108 columns.
+        mens: A men's game, for the men's shot clock in ``is_foul_to_give`` (35 through 2014-15); False: 30.
 
     Page format: the layout bigballR reads, i.e. 2019-era and current
     stats.ncaa.org markup, where the line score is the page's second table and
@@ -726,8 +719,10 @@ def parse_ncaa_bb_game_pbp(
     first, headed ``1st Half`` ... ``Total``) is NOT read.
 
     Returns:
-        A 44-column polars frame (bigballR's 35, then the 9 LiveStats qualifier
-        columns; 46 with ``order_repairs``), one row per event in bigballR's arranged order (the
+        A 108-column polars frame (bigballR's 35, the 9 LiveStats qualifier columns, the 52 shared
+        descriptors of ``mbb_ncaa_descriptors``, then its 12 possession-context and game-state columns,
+        with the ``in_penalty`` qualifier filled from the team-foul count; 113 with ``order_repairs``),
+        one row per event in bigballR's arranged order (the
         repaired order with ``order_repairs``); a zero-row frame with the documented schema when
         the page has no usable play-by-play.
 
@@ -740,7 +735,7 @@ def parse_ncaa_bb_game_pbp(
         Quick start::
 
             from sportsdataverse.mbb.mbb_ncaa_game_pbp import parse_ncaa_bb_game_pbp
-            df = parse_ncaa_bb_game_pbp(html, "6470186")
+            df = parse_ncaa_bb_game_pbp(html, "6470186", mens=True)
             print(df.shape)
 
         WBB quarters::
@@ -776,6 +771,7 @@ def parse_ncaa_bb_game_pbp(
     n_ot = max(0, len(line_score[0]) - (2 + n_reg))
     meta_rows = line_score[1:]
     datetime_str = meta_rows[2][0] if len(meta_rows) > 2 and meta_rows[2] else ""
+    final = _line_score_final(meta_rows)
     game_date = datetime_str[:10]
 
     # -- period tables: R table[[4]], [[5]], [[5+i]] (:97-117) ---------------
@@ -961,7 +957,9 @@ def parse_ncaa_bb_game_pbp(
             "NO_PLAYER",
             len(rows),
             no_player=True,
+            mens=mens,
             order_repairs=order_repairs,
+            final=final,
         )
 
     # -- substitution-parity check (R :539-558) ---------------------------------
@@ -1165,7 +1163,9 @@ def parse_ncaa_bb_game_pbp(
         status,
         n_mistakes,
         no_player=False,
+        mens=mens,
         order_repairs=order_repairs,
+        final=final,
     )
 
 
@@ -1201,6 +1201,7 @@ def _fetch_and_parse(
     errors: str = "raise",
     *,
     force: bool = False,
+    mens: bool = False,
 ) -> tuple[pl.DataFrame, str, bool]:
     """One game's frame, its status (``ok``, ``empty``, or why it has no rows), and whether an empty one may be retried.
 
@@ -1219,7 +1220,7 @@ def _fetch_and_parse(
     try:
         html = fetcher.fetch_game_pbp(game_id, force=True) if force else fetcher.fetch_game_pbp(game_id)
         model = _resolve_period_model(period_model, html)
-        df = parse_ncaa_bb_game_pbp(html, str(game_id), period_model=model)
+        df = parse_ncaa_bb_game_pbp(html, str(game_id), period_model=model, mens=mens)
         fmt = None if df.height else _unsupported_layout(_extract_tables(html), model[0])
     except UnsupportedPageFormatWarning:
         # escalated by the caller (warnings "error" filter): a page we cannot read is
@@ -1275,6 +1276,7 @@ def _ncaa_bb_game_pbp(
     fetcher: Optional[_SupportsFetchGamePbp] = None,
     period_model: PeriodModel = _MBB_PERIOD_MODEL,
     return_as_pandas: bool = False,
+    mens: bool = False,
 ) -> "Union[pl.DataFrame, Any]":
     """League-parameterized single-game scrape (wbb wrapper binds this later)."""
     game_id = _contest_id(game_id)
@@ -1285,7 +1287,7 @@ def _ncaa_bb_game_pbp(
             html = browser_fetcher.fetch_game_pbp(game_id)
     else:
         html = fetcher.fetch_game_pbp(game_id)
-    df = parse_ncaa_bb_game_pbp(html, game_id, period_model=_resolve_period_model(period_model, html))
+    df = parse_ncaa_bb_game_pbp(html, game_id, period_model=_resolve_period_model(period_model, html), mens=mens)
     return df.to_pandas() if return_as_pandas else df
 
 
@@ -1296,6 +1298,7 @@ def _ncaa_bb_play_by_play(
     period_model: PeriodModel = _MBB_PERIOD_MODEL,
     return_as_pandas: bool = False,
     errors: str = "raise",
+    mens: bool = False,
 ) -> "Union[pl.DataFrame, Any]":
     """League-parameterized multi-game driver (bigballR ``get_play_by_play``)."""
     _check_errors(errors)
@@ -1306,10 +1309,10 @@ def _ncaa_bb_play_by_play(
         frames: list[pl.DataFrame] = []
         removed: list[tuple[str, str]] = []
         for gid in ids:
-            df, status, retry = _fetch_and_parse(f, gid, period_model, errors)
+            df, status, retry = _fetch_and_parse(f, gid, period_model, errors, mens=mens)
             if df.height == 0 and retry:
                 # retry a NULL/empty scrape once (R :1873-1878); never a rejected layout (R853-8)
-                df, status, _ = _fetch_and_parse(f, gid, period_model, errors, force=True)
+                df, status, _ = _fetch_and_parse(f, gid, period_model, errors, force=True, mens=mens)
             if df.height == 0:
                 removed.append((str(gid), status))
             else:
@@ -1370,7 +1373,7 @@ def ncaa_mbb_game_pbp(
         return_as_pandas: Return a pandas DataFrame instead of polars.
 
     Returns:
-        The 44-column play-by-play frame (zero rows when the game is not
+        The 108-column play-by-play frame (zero rows when the game is not
         found).
 
     Raises:
@@ -1402,6 +1405,7 @@ def ncaa_mbb_game_pbp(
         fetcher=fetcher,
         period_model=_MBB_PERIOD_MODEL,
         return_as_pandas=return_as_pandas,
+        mens=True,
     )
 
 
@@ -1491,4 +1495,5 @@ def ncaa_mbb_play_by_play(
         period_model=_MBB_PERIOD_MODEL,
         return_as_pandas=return_as_pandas,
         errors=errors,
+        mens=True,
     )

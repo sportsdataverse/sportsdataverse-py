@@ -33,8 +33,13 @@ from typing import TYPE_CHECKING, Union
 import polars as pl
 
 from sportsdataverse.mlb._savant_eras import abs_era_expr
+from sportsdataverse.mlb.mlb_hitting_constants import (
+    filter_season_type,
+    season_type_fit_frame,
+    season_type_game_types,
+)
 from sportsdataverse.mlb.mlb_run_values import count_strike_run_value
-from sportsdataverse.mlb.mlb_umpire_zone import mlb_umpire_called_strike_prob
+from sportsdataverse.mlb.mlb_umpire_zone import fit_zone_model, mlb_umpire_called_strike_prob
 
 if TYPE_CHECKING:
     import pandas as pd
@@ -59,7 +64,7 @@ _FRAMING_SCHEMA = {
 }
 
 
-def _prep_takes(pitches: "pl.DataFrame", *, x_bin: float, z_bin: float) -> "pl.DataFrame":
+def _prep_takes(pitches: pl.DataFrame, *, x_bin: float, z_bin: float) -> pl.DataFrame:
     """Filter to takes and add the zone-relative bin columns shared by the grid + scorer."""
     takes = pitches.filter(pl.col("description").is_in(_TAKES)).with_columns(
         (pl.col("description") == "called_strike").cast(pl.Int64).alias("is_strike"),
@@ -72,8 +77,8 @@ def _prep_takes(pitches: "pl.DataFrame", *, x_bin: float, z_bin: float) -> "pl.D
 
 
 def called_strike_prob_grid(
-    pitches: "pl.DataFrame", *, x_bin: float = 0.1, z_bin: float = 0.1, alpha: float = 1.0
-) -> "pl.DataFrame":
+    pitches: pl.DataFrame, *, x_bin: float = 0.1, z_bin: float = 0.1, alpha: float = 1.0
+) -> pl.DataFrame:
     """Empirical called-strike-probability grid over ``(stand, plate_x, pz_norm)``.
 
     Pitch height is normalized within the batter's strike zone
@@ -121,12 +126,13 @@ def called_strike_prob_grid(
 
 
 def mlb_catcher_framing(
-    pitches: "pl.DataFrame",
+    pitches: pl.DataFrame,
     *,
     shadow_lo: float = 0.1,
     shadow_hi: float = 0.9,
+    season_type: str = "regular",
     return_as_pandas: bool = False,
-) -> "Union[pl.DataFrame, pd.DataFrame]":
+) -> Union[pl.DataFrame, pd.DataFrame]:
     """Per-catcher framing runs from a smooth called-strike logistic (Savant method).
 
     A logistic P(called strike | zone location) is fit on all takes (the T6.4
@@ -149,11 +155,22 @@ def mlb_catcher_framing(
     ``abs_era = True``, so framing runs earned against challengeable calls are
     never added to pre-2026 ones.
 
+    Season type: the frame is first cut to one season type by Savant's
+    ``game_type`` (:func:`sportsdataverse.mlb.mlb_hitting_constants.filter_season_type`),
+    so spring training, exhibition and All-Star takes never count. The
+    called-strike logistic and the count run values are always FIT on the
+    frame's regular-season pitches. A ``season_type="postseason"`` table scores
+    postseason takes against that regular-season zone and those run values:
+    a postseason has only about 5,000 takes, the zone an umpire calls does not
+    change in October, and a postseason-only fit would let one series' umpires
+    define "expected". A frame with no regular-season rows falls back to
+    fitting on the postseason rows, with a ``UserWarning``.
+
     Args:
         pitches: Pitch-level frame with the take columns
             (``plate_x``/``plate_z``/``sz_top``/``sz_bot``/``stand``/
             ``description``/``balls``/``strikes``/``delta_run_exp``/
-            ``fielder_2``). MiLB feeds (e.g.
+            ``fielder_2``/``game_type``). MiLB feeds (e.g.
             :func:`sportsdataverse.mlb.mlb_statcast_extra.mlb_statcast_search_minors`)
             run through the same function -- there is simply no Savant
             leaderboard oracle to gate MiLB output against.
@@ -161,11 +178,13 @@ def mlb_catcher_framing(
             Defaults to ``0.1``.
         shadow_hi: Upper P(strike) bound of the frameable shadow zone.
             Defaults to ``0.9``.
+        season_type: ``"regular"`` (default, ``game_type == "R"``) or
+            ``"postseason"`` (``game_type`` in ``F``/``D``/``L``/``W``).
         return_as_pandas: Return a pandas DataFrame instead of polars.
 
     Returns:
         pl.DataFrame: one row per catcher and era (one per catcher on a frame
-        that does not span 2026).
+        that does not span 2026), over the chosen season type's takes only.
 
         | Column | Type | Description |
         |---|---|---|
@@ -174,6 +193,10 @@ def mlb_catcher_framing(
         | takes | Int64 | Called-strike + ball takes caught (all, workload) |
         | framing_runs | Float64 | Sum over shadow-zone takes of (actual - P_strike) x count run-value |
         | strikes_gained | Float64 | Sum over shadow-zone takes of (actual - P_strike), run-value-free |
+
+    Raises:
+        ValueError: ``season_type`` is unknown, or ``pitches`` has rows but no
+            ``game_type`` column.
 
     Example:
         Quick start::
@@ -195,27 +218,40 @@ def mlb_catcher_framing(
 
         .. _baseballr: https://baseballr.sportsdataverse.org
     """
+    season_type_game_types(season_type)
     if pitches.height == 0:
         out = pl.DataFrame(schema=_FRAMING_SCHEMA)
         return out.to_pandas() if return_as_pandas else out
 
-    takes = pitches.filter(
-        pl.col("description").is_in(_TAKES) & pl.all_horizontal([pl.col(c).is_not_null() for c in _ZONE_COLS])
-    ).with_columns(
-        (pl.col("description") == "called_strike").cast(pl.Int64).alias("is_strike"),
-        pl.col("fielder_2").cast(pl.Int64, strict=False).cast(pl.Utf8).alias("catcher_id"),
-        pl.col("balls").cast(pl.Int64),
-        pl.col("strikes").cast(pl.Int64),
-        abs_era_expr(pitches.columns).alias("abs_era"),
-    )
+    def _takes(frame: pl.DataFrame) -> pl.DataFrame:
+        return frame.filter(
+            pl.col("description").is_in(_TAKES) & pl.all_horizontal([pl.col(c).is_not_null() for c in _ZONE_COLS])
+        ).with_columns(
+            (pl.col("description") == "called_strike").cast(pl.Int64).alias("is_strike"),
+            pl.col("fielder_2").cast(pl.Int64, strict=False).cast(pl.Utf8).alias("catcher_id"),
+            pl.col("balls").cast(pl.Int64),
+            pl.col("strikes").cast(pl.Int64),
+            abs_era_expr(frame.columns).alias("abs_era"),
+        )
+
+    # Select the season type by Savant game_type, never by date, and score its
+    # takes against a zone model and run values fit on the regular season.
+    season_pitches = filter_season_type(pitches, season_type)
+    takes = _takes(season_pitches)
     if takes.height == 0:
         out = pl.DataFrame(schema=_FRAMING_SCHEMA)
         return out.to_pandas() if return_as_pandas else out
+    if season_type == "regular":
+        fit_pitches, fit_takes = season_pitches, takes
+    else:
+        fit_pitches = season_type_fit_frame(pitches, season_type)
+        fit_takes = _takes(fit_pitches)
 
     # Smooth P(called strike | zone location) from the T6.4 logistic, fit on
-    # these takes (all of which are called pitches) and scored back onto them.
-    p_strike = mlb_umpire_called_strike_prob(takes)["called_strike_prob"]
-    rv = count_strike_run_value(pitches)
+    # the regular-season takes (all of which are called pitches) and scored
+    # onto this season type's takes -- the same rows for the regular season.
+    p_strike = mlb_umpire_called_strike_prob(takes, model=fit_zone_model(fit_takes))["called_strike_prob"]
+    rv = count_strike_run_value(fit_pitches)
     scored = (
         takes.with_columns(p_strike.alias("p_strike"))
         .join(rv, on=["balls", "strikes"], how="left")

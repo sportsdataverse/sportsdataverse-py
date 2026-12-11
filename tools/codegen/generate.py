@@ -7,6 +7,7 @@ import dataclasses
 import functools
 import json
 import os
+import posixpath
 import re
 import shutil
 import subprocess
@@ -433,6 +434,8 @@ def _build_docstring(
     vocab_raises: bool = False,
     getter_raises: tuple = (),
     curl_example: str = "",
+    league_doc: str = "",
+    see_also_fns: tuple[tuple[str, str], ...] = (),
 ) -> str:
     """Build a function docstring as a 4-space-indented block (precise indentation).
 
@@ -454,6 +457,11 @@ def _build_docstring(
     ``NoDataError`` / ``ValueError`` / ``AssetFetchError`` lines, merged with any ``raises:``
     line naming the same error (see :func:`_raises_lines`); ``getter_raises`` (:data:`_GETTER_RAISES`)
     adds the getter's other errors the same way.
+
+    ``league_doc`` is a ``league_param`` family's ``league`` entry of ``Args`` (:func:`_league_arg_doc`; the
+    reference page's ``league`` row reads the same string). ``see_also_fns`` is ``((wrapper name, note), ...)``: the
+    sibling wrappers of the same module,
+    rendered as ``:func:`` lines of ``See Also`` ahead of any ``see_also`` link the YAML declares.
     """
     extras = doc_extras or {}
     raw_doc = str(extras.get("raw_doc") or "")
@@ -464,7 +472,7 @@ def _build_docstring(
     lines = [_ep_summary(ep, extras), ""]
     if not flat:
         if league_param:
-            lines.append(f"Bound to sport={sport!r}; ``league`` is a required argument (e.g. {league!r}).")
+            lines.append(f"Bound to sport={sport!r}; ``league`` is a required argument.")
         else:
             lines.append(f"Bound to sport={sport!r}, league={league!r}.")
         lines.append("")
@@ -481,6 +489,10 @@ def _build_docstring(
         return ((p.description or generic).replace("\n", " ").strip() + _choices_note(p)).strip()
 
     lines.append("Args:")
+    if league_param:
+        if not league_doc:  # an empty entry would ship ``league:`` with no description
+            raise ValueError("a league_param wrapper needs league_doc: its league argument's Args entry")
+        lines.append(f"    league: {league_doc}")
     for p in ep.path_params:
         lines.append(f"    {p.python_name}: {_arg_doc(p, f'{p.api} path parameter.')}")
     for p in ep.query_params:
@@ -561,10 +573,12 @@ def _build_docstring(
         lines.append(f"        from {example_module} import {example_call.split('(', 1)[0]}")
     lines.append(f"        {example_call}")
     see_also = list(extras.get("see_also") or [])
-    if see_also:
+    if see_also or see_also_fns:
         lines.append("")
         lines.append("    See Also:")
+        lines += [f"        * :func:`{fn}` - {note}" for fn, note in see_also_fns]
         lines += [f"        * `{s['name']}`_ - {s['note']}" for s in see_also]
+    if see_also:
         lines.append("")
         lines += [f"    .. _{s['name']}: {s['url']}" for s in see_also]
     # Trailing on purpose: docstring_parser has no Notes section, and the reference
@@ -642,6 +656,28 @@ def _merge_raises(rows: list[dict]) -> list[dict]:
             text += ("" if text[-1] in ".!?" else ".") + " " + s
         out.append({"exc": m["exc"], "description": text})
     return out
+
+
+def _league_arg_doc(example_league: str, slug_doc: str) -> str:
+    """The ``league`` argument's description in a ``league_param`` family: the docstring's ``Args`` entry and the
+    reference page's parameter row both read it, so the two never drift."""
+    return f"ESPN league slug, e.g. {example_league!r} (required; no default). {slug_doc}".rstrip()
+
+
+def _see_also_md(fns: tuple[tuple[str, str], ...], links: list[dict], page_of: dict[str, str]) -> list[dict[str, str]]:
+    """``[{link, note}]``: the reference block's ``See Also`` list, in the docstring's order.
+
+    ``fns`` are the ``:func:`` rows (sibling wrappers); one on a reference page (``page_of`` maps its name to
+    the page's slug in the same ``reference/`` directory) links that page's heading, which is the name
+    itself, and one on no page stays plain code, never a broken link. :func:`_relink_see_also` moves the
+    link to the family page that holds the heading once the pages are split. ``links`` are the YAML's
+    ``see_also`` rows (``{name, url, note}``), rendered as external links."""
+    rows = []
+    for fn, note in fns:
+        page = page_of.get(fn)
+        rows.append({"link": f"[`{fn}`]({page}.md#{fn})" if page else f"`{fn}`", "note": note})
+    rows += [{"link": f"[{s['name']}]({s['url']})", "note": s.get("note") or ""} for s in links]
+    return [{"link": r["link"], "note": _normalize_rst(" ".join(str(r["note"]).split()))} for r in rows]
 
 
 def _raises_rows(lines: list[str]) -> list[dict]:
@@ -1100,6 +1136,9 @@ _DESC_INHERITS: dict[str, tuple[str, frozenset[str]]] = {
     # The NFL processor's own columns are described once, under build_nfl_season; the frames that pass
     # its output through reach them (and, through it, load_cfb_pbp's) by the chain.
     **{f"nfl/{s}": ("build_nfl_season", frozenset()) for s in ("calculate_epa", "calculate_wpa", "split_pat_rows")},
+    # nfl_model_pbp passes the Shield build's columns through (nfl-data's model_pbp stage), so the
+    # columns it adds over nflfastR's set are described once, under shield_nfl_pbp (NM-0293).
+    "nfl/load_nfl_model_pbp": ("shield_nfl_pbp", frozenset()),
     # The golf scoreboard is the leaderboard's field with fewer columns (parse_golf_scoreboard).
     "golf/scoreboard": ("leaderboard", frozenset()),
     # A Polymarket US single-market lookup answers one /v1/markets row.
@@ -1503,6 +1542,7 @@ class _EndpointView:
         getter_module: str = "sportsdataverse._codegen_runtime",
         schema_league: str | None = None,
         route_getter: tuple[str, str] | None = None,
+        see_also_fns: tuple[tuple[str, str], ...] = (),
     ):
         # ``schema_league`` keys the per-league returns-schema lookup (``_schema_doc``);
         # a sport-specific parser override documents its sport's schema, not the prefix's.
@@ -1601,6 +1641,8 @@ class _EndpointView:
                 self.curl_example = _example_curl(self.example_url, _example_body(ep, getter_module), ep.body)
             self.example_url = ""
         self.example_call = _example_call(ep, fn_name, league.league if league.league_param else "")
+        # One string for the docstring's ``league`` Args entry and the reference page's ``league`` row.
+        league_doc = _league_arg_doc(example_league, league.slug_doc) if league.league_param else ""
         self.docstring = _build_docstring(
             ep,
             league.sport,
@@ -1617,6 +1659,8 @@ class _EndpointView:
             vocab_raises=route_module in _VOCAB_GETTERS,
             getter_raises=_GETTER_RAISES.get(route_module, ()),
             curl_example=self.curl_example,
+            league_doc=league_doc,
+            see_also_fns=see_also_fns,
         )
 
         # ---- docs-rendering fields (consumed by _reference_block.jinja) ----
@@ -1625,6 +1669,20 @@ class _EndpointView:
         self.http_method = ep.method.upper()
         self.valid_url = self.example_url  # empty for a body endpoint (a GET would 405): its docs show the curl request
         self.param_rows = _param_rows(ep, league.prefix, fn_name)
+        if league.league_param:  # the docstring's first ``Args`` entry; not a spec param, so _param_rows omits it
+            # the docstring's ``e.g. 'eng.1'`` (a repr) reads as code on the page
+            doc = _normalize_rst(league_doc).replace(f"e.g. {example_league!r}", f"e.g. `{example_league}`", 1)
+            api = ep.league_query or "league"  # the query key the slug travels under, else the path's ``{league}``
+            row = {"api": api, "python": "league", "pattern": "", "required": True, "nullable": False}
+            row.update(description=doc.replace("|", "\\|"), where="query" if ep.league_query else "path")
+            self.param_rows.insert(0, row)
+        # ``See Also``: the docstring's rows. A sibling links its reference page only once
+        # :func:`render_reference_page` knows which page documents it (``see_also_pages``); a link the
+        # whole flat family shares heads the page instead of repeating on every block (``see_also_shared``).
+        self._see_also_fns = see_also_fns
+        self._see_also_links = list((doc_extras or {}).get("see_also") or [])
+        self.see_also_pages: dict[str, str] = {}
+        self.see_also_shared: list[dict] = []
         self.raises_rows = _raises_rows(
             _raises_lines(doc_extras or {}, route_module in _VOCAB_GETTERS, _GETTER_RAISES.get(route_module, ()))
         )
@@ -1653,6 +1711,12 @@ class _EndpointView:
         """The markdown returns table(s). Docs-only, so built on first read: a code-only render never
         pays for it (it was ~29 of the ~86 s of ``_render_all``)."""
         return _return_table(self._returns_schema, self.schema_league)
+
+    @property
+    def see_also_rows(self) -> list[dict[str, str]]:
+        """The reference block's ``See Also`` list (see :func:`_see_also_md`)."""
+        links = [s for s in self._see_also_links if s not in self.see_also_shared]
+        return _see_also_md(self._see_also_fns, links, self.see_also_pages)
 
     @staticmethod
     def _build_path_expr(ep: spec.Endpoint, ep_host: str, league: spec.League, quote_path: bool = False) -> str:
@@ -1956,10 +2020,15 @@ def _espn_league_views(league: spec.League, apis, hosts) -> list[_EndpointView]:
     by_short = {ep.short: fn_name for ep, fn_name, *_ in pending}
     # wrappers of an API the league deprecates whole: never named as another wrapper's replacement
     dead = {fn_name: league.deprecated_apis[api] for _, fn_name, *_, api, _ in pending if api in league.deprecated_apis}
+    # wrappers that warn, for whatever reason: never named as a sibling in ``See Also``
+    bad = {fn for ep, fn, *_, api, _ in pending if ep.deprecated or api in league.deprecated_apis}
     for ep, fn_name, ep_host, doc_extras, schema_league, api_name, renamed_from in pending:
         league_note = league.deprecated_apis.get(api_name)
         deprecation, doc_extras = _deprecation(ep, by_short, doc_extras, league_note, dead)
-        view = _EndpointView(ep, fn_name, ep_host, league, doc_extras=doc_extras, schema_league=schema_league)
+        see_also = _see_also_fns(ep, deprecation, by_short, bad)
+        view = _EndpointView(
+            ep, fn_name, ep_host, league, doc_extras=doc_extras, schema_league=schema_league, see_also_fns=see_also
+        )
         view.api_name = api_name
         view.renamed_from = renamed_from
         view.deprecation = deprecation
@@ -1970,6 +2039,27 @@ def _espn_league_views(league: spec.League, apis, hosts) -> list[_EndpointView]:
             )
         views.append(view)
     return views
+
+
+def _see_also_fns(
+    ep: spec.Endpoint, deprecation: dict | None, by_short: dict[str, str], deprecated_fns: set[str]
+) -> tuple[tuple[str, str], ...]:
+    """The ``See Also`` rows ``((wrapper name, note), ...)`` of one wrapper: its siblings in the league's module.
+
+    The rule, the same for every wrapper: a deprecated wrapper names its replacement (when the league has
+    one that is not itself deprecated, see :func:`_deprecation`) and nothing else; any other wrapper names the
+    siblings its endpoint declares in ``related`` (the same resource served by another ESPN API, or its
+    league-wide / per-athlete counterpart; ``spec.validate_league_keys`` enforces that a pair lists each other).
+    ``by_short`` maps every endpoint short the league emits to its final wrapper name, so a sibling the league
+    does not emit is dropped, as is a deprecated one: no row ever names a function the module lacks."""
+    if deprecation is not None:
+        replacement = deprecation["replacement"]
+        return ((str(replacement), "its replacement; this wrapper is deprecated."),) if replacement else ()
+    return tuple(
+        (by_short[short], note)
+        for short, note in ep.related.items()
+        if short in by_short and by_short[short] not in deprecated_fns
+    )
 
 
 def _with_league_defaults(ep: spec.Endpoint, prefix: str) -> spec.Endpoint:
@@ -2153,13 +2243,18 @@ def _flat_views(api: spec.FlatApi, league_prefix: str = "") -> list[_EndpointVie
 
 def _flat_documented_table(api: spec.FlatApi, ep: spec.Endpoint) -> str:
     """The returns table a flat wrapper passes as ``documented_table=``: its ``returns_schema`` when the parser is
-    decorated with ``_documented_empty`` and the table has columns, else ``""`` (the parser keeps its own empty)."""
+    decorated with ``_documented_empty`` or takes ``documented_table`` (``parse_nba_stats_result_sets``) and the
+    table has columns, else ``""`` (the parser keeps its own empty)."""
     import importlib
+    import inspect
 
     if api.parser_columns or not (ep.parser and api.parser_module and ep.returns_schema):
         return ""  # a ``parser_columns`` family passes ``columns=`` instead (the template takes that branch first)
     fn = getattr(importlib.import_module(f"sportsdataverse.{api.parser_module}"), ep.parser, None)
-    if not getattr(fn, "__documented_empty__", None) or not _schema_doc(ep.returns_schema).get("columns"):
+    takes = fn is not None and (
+        getattr(fn, "__documented_empty__", None) or "documented_table" in inspect.signature(fn).parameters
+    )
+    if not takes or not _schema_doc(ep.returns_schema).get("columns"):
         return ""
     return str(ep.returns_schema)
 
@@ -2328,6 +2423,15 @@ def _build_loader_docstring(ld: spec.Loader) -> str:
         lines.append(f"        {ex}-{str(ex + 1)[-2:]} season); the published asset is keyed by the")
         lines.append("        END year and the loader translates internally.")
     lines.append("    return_as_pandas: return a pandas DataFrame instead of polars.")
+    if ld.season_types:
+        choices = ", ".join(f"``{t!r}``" for t in (spec.DEFAULT_SEASON_TYPE, *ld.season_types))
+        lines.append(f"    season_type: one of {choices} (keyword only). ``{spec.DEFAULT_SEASON_TYPE!r}``")
+        lines.append(f"        (default) reads ``{ld.url.rsplit('/', 1)[-1]}``; each other season type reads")
+        lines.append("        its own asset:")
+        for name, url in ld.season_types.items():
+            lines.append(f"        ``{name!r}`` -> ``{url.rsplit('/', 1)[-1]}``.")
+        lines.append("        A season whose asset for that type is not published yet is skipped")
+        lines.append("        with a warning, like any other missing season.")
     lines.append("")
     lines.append("Returns:")
     if single:
@@ -2379,9 +2483,13 @@ def _build_loader_docstring(ld: spec.Loader) -> str:
         for para in ld.notes.strip().split("\n"):
             lines.append(f"    {para}".rstrip())
         lines.append("")
-    if ld.min_season and not single:
+    if (ld.min_season or ld.season_types) and not single:
         lines.append("Raises:")
-        lines.append(f"    SeasonNotFoundError: if a requested season is below {ld.min_season}.")
+        if ld.min_season:
+            lines.append(f"    SeasonNotFoundError: if a requested season is below {ld.min_season}.")
+        if ld.season_types:
+            lines.append("    ValueError: if ``season_type`` is not one of the choices above.")
+            lines.append("    TypeError: if ``season_type`` is passed by position (it is keyword-only).")
         lines.append("")
     lines.append("Example:")
     lines.append("    Quick start::")
@@ -2435,6 +2543,9 @@ class _LoaderView:
         self.column_aliases = ld.column_aliases
         self.post_hook = tuple(ld.post_hook.split(":")) if ld.post_hook else None
         self.play_id_from_id = ld.play_id_from_id
+        # (season_type, absolute url) for every non-default season type; the default reads abs_url.
+        self.season_types = [(name, f"{bases[ld.base]}{url}") for name, url in ld.season_types.items()]
+        self.season_type_choices = (spec.DEFAULT_SEASON_TYPE, *ld.season_types)
         self.single = _loader_is_single(ld)
         has_table = ld.fn in _loader_schemas()
         self.empty = f'_empty_from_schema("loader_schemas:{ld.fn}")' if has_table else "pl.DataFrame()"
@@ -4260,6 +4371,7 @@ def _loader_doc_views(prefix: str) -> list[dict]:
                 ),
                 "example_seasons": (ld.example_args or {}).get("seasons", 2024),
                 "single": _loader_is_single(ld),
+                "see_also_rows": _see_also_md((), ld.see_also, {}),
             },
         )
     return out
@@ -4338,12 +4450,18 @@ def render_reference_page(prefix: str, api: str, position: int = 1) -> str:
     first, then native APIs, then the ESPN APIs (site/web/core)."""
     params = spec.load_parameters(ENDPOINTS / "parameters.yaml")
     notes: list[str] = []
+    see_also: list[dict[str, str]] = []
     if api in ESPN_APIS:
         cfg = spec.load_leagues(ENDPOINTS / "leagues.yaml")
         league = next(lg for lg in cfg.leagues if lg.prefix == prefix)
         espn_apis = [spec.load_espn_api(ENDPOINTS / f"{a}.yaml", params) for a in ESPN_APIS]
-        endpoints = [v for v in _documented_espn_views(league, espn_apis, cfg.hosts) if v.api_name == api]
+        documented = _documented_espn_views(league, espn_apis, cfg.hosts)
+        endpoints = [v for v in documented if v.api_name == api]
         _slug, label = _ESPN_API_DOC[api]
+        # A ``See Also`` sibling links the page (in this same ``reference/`` directory) that documents it.
+        page_of = {v.fn_name: _ESPN_API_DOC[v.api_name][0] for v in documented}
+        for v in endpoints:
+            v.see_also_pages = page_of
     else:
         fa = spec.load_flat_api(ENDPOINTS / f"{api}.yaml", params)
         endpoints = _flat_views(fa, league_prefix=prefix)
@@ -4351,6 +4469,13 @@ def render_reference_page(prefix: str, api: str, position: int = 1) -> str:
         # The family's docstring ``notes`` (licence, owner rulings, sanctions flags) head the page too,
         # not only every wrapper's docstring: the reference blocks have no Notes section.
         notes = [" ".join(str(n).replace("``", "`").split()) for n in fa.docstring.get("notes") or []]
+        # So do its family-level ``see_also`` links, once (and on each family page when the page is split): a
+        # wrapper's block lists only links that are not the family's. A wrapper with its own ``docstring`` block
+        # (``ep.docstring or api.docstring``) does not carry the family's links, hence "this API family".
+        shared = list(fa.docstring.get("see_also") or [])
+        see_also = _see_also_md((), shared, {})
+        for v in endpoints:
+            v.see_also_shared = shared
     template = render.ENV.get_template("reference_page.md.jinja")
     return template.render(
         prefix=prefix,
@@ -4361,6 +4486,8 @@ def render_reference_page(prefix: str, api: str, position: int = 1) -> str:
         count=len(endpoints),
         endpoints=endpoints,
         notes=notes,
+        see_also=see_also,
+        see_also_header=_SHARED_SEE_ALSO_HEADER,
     )
 
 
@@ -5997,6 +6124,8 @@ def _pack_families(
 
 
 _HEADING_LINE = re.compile(r"^#{1,6} (.+?)(?: \{#([^}\s]+)\})?\s*$")
+# A function's sub-heading ids, which the anchor map leaves to the client to strip (anchorForward.ts).
+_SUB_HEADING_SUFFIX = re.compile(r"-(returns|example|see-also)$")
 
 
 def _github_slug(text: str) -> str:
@@ -6131,6 +6260,9 @@ def _family_pages(rel: str, content: str, prefix: str | None) -> tuple[str, dict
     )
     title = meta.get("title", page).strip('"')
     toc = "toc_max_heading_level: 2\n" if "toc_max_heading_level" in meta else ""
+    # A flat family's shared ``See also`` list heads every page of it, not only the overview.
+    shared = _SHARED_SEE_ALSO.search(preamble)
+    shared_md = shared.group(0).rstrip() + "\n\n" if shared else ""
     family_pages: dict[str, str] = {}
     fn_slug: dict[str, str] = {}
     rows: dict[str, list[str]] = {}
@@ -6156,17 +6288,18 @@ def _family_pages(rel: str, content: str, prefix: str | None) -> tuple[str, dict
             f"sidebar_label: {json.dumps(shown, ensure_ascii=False)}\n"
             f"sidebar_position: {position}\n"
             f"description: {json.dumps(heading + ' — function reference in sdv-py, the SportsDataverse Python package.', ensure_ascii=False)}\n"
-            f"{toc}---\n# {heading}\n\n" + "\n".join(blocks[n].rstrip() + "\n" for n in names)
+            f"{toc}---\n# {heading}\n\n{shared_md}" + "\n".join(blocks[n].rstrip() + "\n" for n in names)
         )
         for n in names:
             anchor = n if autodoc else n.lower()
             fn_slug[anchor] = slug
             rows.setdefault(label, []).append(f"| [{n}]({page}/{slug}.md#{anchor}) | {_summary_line(blocks[n])} |")
     # Every other heading id of the old page (a method, a family section folded into "Other") goes to the page
-    # that holds it, unless the overview still has it; ``-returns`` / ``-example`` ids the client strips.
+    # that holds it, unless the overview still has it; ``-returns`` / ``-example`` / ``-see-also`` ids the client
+    # strips (docs/src/clientModules/anchorForward.ts).
     on_overview = {i for _, i in _heading_ids(preamble)} | {_github_slug(label) for label in rows}
     for at, hid in _heading_ids(body):
-        if hid in on_overview or hid in fn_slug or re.sub(r"-(returns|example)$", "", hid) in fn_slug:
+        if hid in on_overview or hid in fn_slug or _SUB_HEADING_SUFFIX.sub("", hid) in fn_slug:
             continue
         holder = next((n for n, (a, b) in spans.items() if a <= at < b), section_of.get(at))
         if holder is not None:
@@ -6207,6 +6340,49 @@ def _split_family_pages(
         anchor_map[f"/docs/{rel[:-3]}"] = fn_slug
         moved.update({anchor: f"{page}/{slug}" for anchor, slug in fn_slug.items()})
     return moved
+
+
+# A flat family's shared links, listed once under its reference page's title (reference_page.md.jinja).
+_SHARED_SEE_ALSO_HEADER = "**See also** (this API family):"
+_SHARED_SEE_ALSO = re.compile(rf"(?m)^{re.escape(_SHARED_SEE_ALSO_HEADER)}\n\n(?:- .*\n)+")
+_SEE_ALSO_SECTION = re.compile(r"(?ms)^### See Also \{#[^}\s]+-see-also\}\n\n.*?(?=^#|\Z)")
+# A ``See Also`` sibling as the reference block writes it: ``[`fn`](<page>.md#fn)``, ``<page>`` a sibling page.
+_SEE_ALSO_FN_LINK = re.compile(r"\[`(\w+)`\]\(([a-z0-9_]+)\.md#(\w+)\)")
+_REF_DIR = re.compile(r"^([a-z0-9_]+/reference)/")
+
+
+def _relink_see_also(out: dict[str, str], anchor_map: dict[str, dict[str, str]]) -> None:
+    """Point every ``See Also`` sibling link in ``out`` at the page that now holds its heading, in place.
+
+    The reference block links ``<page>.md#<fn>`` from ``<page>``'s own directory. Once the pages are split, the
+    linking block may sit one level down (``site/team.md``) and the target on a family page
+    (``core/team.md``): ``anchor_map`` (``{old page URL: {anchor: family slug}}``) names it, as it does for the
+    tutorial links :func:`render_notebooks.relinked_pages` rewrites. A target whose heading is on no page
+    becomes plain code, so no ``See Also`` row is ever a broken link."""
+    ids: dict[str, set[str]] = {}
+
+    def has_heading(rel: str, anchor: str) -> bool:
+        if rel not in out:
+            return False
+        if rel not in ids:
+            ids[rel] = {i for _, i in _heading_ids(out[rel])}
+        return anchor in ids[rel]
+
+    for rel in sorted(out):
+        m = _REF_DIR.match(rel)
+        if not rel.endswith(".md") or m is None or "### See Also {#" not in out[rel]:
+            continue
+        ref_dir, here = m.group(1), posixpath.dirname(rel)
+
+        def relink(link: re.Match, ref_dir: str = ref_dir, here: str = here) -> str:
+            fn, page, anchor = link.groups()
+            slug = anchor_map.get(f"/docs/{ref_dir}/{page}", {}).get(anchor)
+            target = f"{ref_dir}/{page}/{slug}.md" if slug else f"{ref_dir}/{page}.md"
+            if not has_heading(target, anchor):
+                return f"`{fn}`"
+            return f"[`{fn}`]({posixpath.relpath(target, here)}#{anchor})"
+
+        out[rel] = _SEE_ALSO_SECTION.sub(lambda s: _SEE_ALSO_FN_LINK.sub(relink, s.group(0)), out[rel])
 
 
 # ===========================================================================
@@ -6559,6 +6735,7 @@ def _render_docs_all() -> dict[str, str]:
     if global_autodoc is not None:
         out[f"reference/{_AUTODOC_GLOBAL_PAGE}"] = global_autodoc
     _split_family_pages(out, None, anchor_map)
+    _relink_see_also(out, anchor_map)
     out[_ANCHOR_MAP_REL] = json.dumps(anchor_map, indent=1, sort_keys=True)
     # The tutorial pages (rendered by render_notebooks.py) deep-link functions; relink them against THIS
     # anchor map, so a function the splitter just moved never strands a link and --check covers them.

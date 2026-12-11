@@ -9,6 +9,10 @@ toc_max_heading_level: 2
 
 `sportsdataverse.hockey.sihf` — 33 endpoints.
 
+**See also** (this API family):
+
+- [SIHF](https://www.sihf.ch/) — the Swiss Ice Hockey Federation site whose statistics the API serves
+
 ## Game
 
 | Function | Summary |

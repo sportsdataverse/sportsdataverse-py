@@ -381,6 +381,33 @@ def _add_cfb_fumbler(
     ).drop("_fum_id", "_fum_name", "_fum_eq_rec")
 
 
+#: Columns added to the processed pbp after some seasons were built (#1544's text flags, the possession flags, the
+#: fixed drives and series):
+#: each comes back in its documented dtype, null in a season built before it.
+_LATE_COLUMNS: dict[str, type[pl.DataType]] = {
+    "yds_penalty": pl.Int64,
+    "qb_spike": pl.Int64,
+    "xp_blocked": pl.Int64,
+    "xp_block_player_name": pl.String,
+    "drive_start_transition": pl.String,
+    "short_field": pl.Int64,
+    "after_timeout": pl.Int64,
+    "secs_since_prev_snap": pl.Float64,
+    "two_minute_drill": pl.Int64,
+    "hurry_up": pl.Int64,
+    "garbage_time": pl.Int64,
+    "success_yards": pl.Int64,
+    "explosive_yards": pl.Int64,
+    "fake_punt": pl.Int64,
+    "fake_fg": pl.Int64,
+    "fixed_drive": pl.Int64,
+    "fixed_drive_result": pl.String,
+    "series": pl.Int64,
+    "series_success": pl.Int64,
+    "series_result": pl.String,
+}
+
+
 def _load_cfb_pbp_post_hook(df: pl.DataFrame) -> pl.DataFrame:
     """``load_cfb_pbp``'s post hook: every slot column in its documented dtype (null where a season's asset
     predates it), then the season type.
@@ -394,4 +421,15 @@ def _load_cfb_pbp_post_hook(df: pl.DataFrame) -> pl.DataFrame:
     df = df.with_columns(
         pl.col(c).cast(t) if c in df.columns else pl.lit(None, t).alias(c) for c, t in _SLOT_COLUMNS.items()
     )
+    # #1544's columns in their documented dtypes on every load: yds_penalty is an integer string in a season built
+    # before it (all 2004-26 values cast cleanly), and a season that predates the text flags has none of them
+    df = df.with_columns(
+        pl.col(c).cast(t, strict=False) if c in df.columns else pl.lit(None, t).alias(c)
+        for c, t in _LATE_COLUMNS.items()
+    )
+    # the play and team ids are Int64 as documented: the 2006-09, 2011, 2012, 2014 and 2016 assets publish id,
+    # sequenceNumber, start.team.id and end.team.id as integer strings (every value numeric), and diagonal_relaxed
+    # would turn a multi-season load String
+    ids = ("id", "sequenceNumber", "start.team.id", "end.team.id")
+    df = df.with_columns(pl.col(c).cast(pl.Int64) for c in ids if c in df.columns)
     return _attach_season_type(df)

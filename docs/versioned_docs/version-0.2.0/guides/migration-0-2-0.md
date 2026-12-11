@@ -60,6 +60,13 @@ to be run against 0.2.0) and `# 0.2.0` marks the replacement.
   soccer, and HTTP 500 for college baseball and softball. (#1508)
 - **ESPN Core v2 teams:** `espn_<league>_teams_core` names its team URL column `$ref`, not `team_$ref`, adds
   `count` and `page_count`. Rename `team_$ref` in your code. (#1484)
+- **ESPN bad query parameters:** an ESPN HTTP 400 whose message names a "query param" as not supported raises
+  `ValueError`, like any bad request; it was `NoDataError`. `espn_<league>_players_index(active=True)` in the 30
+  league prefixes that reject `active` is one case: catch `ValueError`, or drop `active`. (#1526)
+- **CFB / NFL processed pbp:** `yds_penalty` is `Int64`, like the other yardages; it was a numeric `String`. Drop
+  any cast you applied. The NFL `PIPELINE_VERSION` change makes cached `build_nfl_season` frames rebuild. (#1544)
+- **NHL in-game win probability:** `in_game_features` and `nhl_in_game_win_prob` need a `period` column and raise
+  `ValueError` without one; `in_game_features` adds `reg_sec_remaining` and `is_overtime`. Pass `period`. (#1622)
 
 ## Ids are Int64 at the parser boundary
 
@@ -105,7 +112,7 @@ games.filter(pl.col("home_id") == 19)               # compare to an int, not "19
   `pl.col("team_id").cast(pl.String)` (pandas: `.astype("string")`); an `Int64` id
   stringifies as `"123"`, never `"123.0"`.
 - **Release loaders keep their published dtypes.** Several release files still
-  carry String ids: `load_pwhl_schedules` (`game_id`, `home_team_id`, `away_team_id`),
+  carry String ids:
   `load_pwhl_pbp` (`team_id`, `player_team_id`, `home_team_id`, `away_team_id`,
   `game_season_id`), the PWHL box scores' `player_id`,
   `load_{mbb,nba,wbb,wnba}_rosters` (`athlete_id`, `position_id`, `status_id`) and
@@ -113,9 +120,9 @@ games.filter(pl.col("home_id") == 19)               # compare to an int, not "19
   output raises `SchemaError`, so cast first:
   `release.with_columns(pl.col("game_id").cast(pl.Int64))`. An Int32 id joins an
   Int64 one as it is. [IDs and joins](ids-and-joins.md) has a worked example.
-- **`build_nfl_season` cache:** `PIPELINE_VERSION` is 2, so per-game frames cached by
-  an earlier version are rebuilt rather than mixed into a season with the new Int64
-  ids. Nothing to do.
+- **`build_nfl_season` cache:** `PIPELINE_VERSION` went to 2 for this change (later
+  changes raise it again), so per-game frames cached by an earlier version are rebuilt
+  rather than mixed into a season with the new Int64 ids. Nothing to do.
 - **Producers that store or republish these frames** should move the published ids
   to Int64 now, not back to String, and rewrite the stored history in one pass:
   - Deploy order: update (or pin) every producer that writes these frames first,

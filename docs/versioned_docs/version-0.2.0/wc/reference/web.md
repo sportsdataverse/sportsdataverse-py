@@ -264,3 +264,7 @@ Leaders.
 ```python
 espn_wc_leaders()
 ```
+
+### See Also {#espn_wc_leaders-see-also}
+
+- [`espn_wc_season_type_leaders`](core/season.md#espn_wc_season_type_leaders) — Core v2 leaders by category: one row per category and leader, with athlete and team ids but no names.

@@ -509,6 +509,7 @@ from sportsdataverse.mbb import mbb_game_stints as mbb_game_stints  # noqa: F401
 from sportsdataverse.mbb import mbb_game_units as mbb_game_units  # noqa: F401
 from sportsdataverse.mbb import mbb_in_game_win_prob as mbb_in_game_win_prob  # noqa: F401
 from sportsdataverse.mbb import mbb_lineup_seasons as mbb_lineup_seasons  # noqa: F401
+from sportsdataverse.mbb import mbb_matchup_stints as mbb_matchup_stints  # noqa: F401
 from sportsdataverse.mbb import mbb_official_seasons as mbb_official_seasons  # noqa: F401
 from sportsdataverse.mbb import mbb_pbp_disk as mbb_pbp_disk  # noqa: F401
 from sportsdataverse.mbb import mbb_play_styles as mbb_play_styles  # noqa: F401
@@ -578,7 +579,9 @@ from sportsdataverse.mbb import ncaa_mbb_team_roster as ncaa_mbb_team_roster  # 
 from sportsdataverse.mbb import ncaa_mbb_team_schedule as ncaa_mbb_team_schedule  # noqa: F401
 from sportsdataverse.mbb import ncaa_mbb_team_stats as ncaa_mbb_team_stats  # noqa: F401
 from sportsdataverse.mbb import ncaa_pbp_canonical as ncaa_pbp_canonical  # noqa: F401
+from sportsdataverse.mbb import ncaa_pbp_shot_locations as ncaa_pbp_shot_locations  # noqa: F401
 from sportsdataverse.mbb import ncaa_possession_rate_rows as ncaa_possession_rate_rows  # noqa: F401
+from sportsdataverse.mbb import ncaa_possessions_canonical as ncaa_possessions_canonical  # noqa: F401
 from sportsdataverse.mbb import ncaa_score_rows as ncaa_score_rows  # noqa: F401
 from sportsdataverse.mbb import ncaa_situation_rows as ncaa_situation_rows  # noqa: F401
 from sportsdataverse.mbb import ncaa_stint_rows as ncaa_stint_rows  # noqa: F401
@@ -1204,6 +1207,7 @@ __all__ = [
     "mbb_game_units",
     "mbb_in_game_win_prob",
     "mbb_lineup_seasons",
+    "mbb_matchup_stints",
     "mbb_official_seasons",
     "mbb_pbp_disk",
     "mbb_play_styles",
@@ -1273,7 +1277,9 @@ __all__ = [
     "ncaa_mbb_team_schedule",
     "ncaa_mbb_team_stats",
     "ncaa_pbp_canonical",
+    "ncaa_pbp_shot_locations",
     "ncaa_possession_rate_rows",
+    "ncaa_possessions_canonical",
     "ncaa_score_rows",
     "ncaa_situation_rows",
     "ncaa_stint_rows",

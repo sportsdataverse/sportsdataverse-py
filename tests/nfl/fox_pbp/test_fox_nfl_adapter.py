@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import copy
 import json
 import pathlib
 
+import polars as pl
 import pytest
 
 from sportsdataverse.football.sources.dispatch import SourceUnavailable, _process_game
@@ -422,3 +424,288 @@ def test_a_float_id_map_row_resolves_the_fox_id_by_integer_team_ids(row, monkeyp
     }
     _resolve_fox_event_id(floats, transport=lambda path: pytest.fail("no request"))
     assert seen == [(row["home_espn_team_id"], row["away_espn_team_id"])]
+
+
+def test_a_fox_spike_is_an_incompletion_flagged_as_a_spike_with_its_passer(row):
+    # Fox marks a spike with a PASS event and "X spikes the ball." (2026 raw); here one fixture incompletion is
+    # rewritten into that form and run through the adapter and the processor
+    payload = copy.deepcopy(_load("fox_nfl_401671775.json"))
+    play = payload["pbp"]["sections"][0]["groups"][2]["plays"][4]
+    play["playDescription"] = "K.Murray spikes the ball."
+    play["modalPlay"]["play"]["events"] = [{"leftToRight": True, "text": "PASS", "yardEnd": 28, "yardStart": 28}]
+    served = _process_game(
+        "nfl",
+        int(row["espn_event_id"]),
+        source="fox",
+        fallthrough=False,
+        payloads={"fox": payload},
+        idmap_row=row,
+        odds_override={"gameSpread": 1.5, "overUnder": 46.5, "homeFavorite": True, "gameSpreadAvailable": True},
+    )
+    spike = served.plays_frame.filter(pl.col("text") == "K.Murray spikes the ball.")
+    assert spike.height == 1
+    assert spike.select("qb_spike", "completion", "pass_attempt", "passer_player_name").row(0) == (
+        1,
+        False,
+        True,
+        "K.Murray",
+    )
+    assert spike["statYardage"].to_list() == [0]
+
+
+@pytest.mark.parametrize(
+    ("text", "yards"),
+    [
+        (
+            "K.Murray steps back to pass. Pass incomplete. PENALTY on ARI-K.Benson, Offensive Holding, 10 yards, "
+            "accepted. No Play. PENALTY on ARI-J.Moore, Offensive Holding, 10 yards, declined.",
+            10,
+        ),
+        # Fox states yards on the declined foul too; listed first with other yards, it is not the one enforced
+        (
+            "K.Murray steps back to pass. Pass incomplete. PENALTY on ARI-K.Benson, Offensive Holding, 10 yards, "
+            "declined. PENALTY on ARI-J.Moore, Offensive Holding, 9 yards, accepted. No Play.",
+            9,
+        ),
+    ],
+)
+def test_a_fox_play_with_an_accepted_and_a_declined_foul_moves_the_accepted_yards(row, text, yards):
+    # Fox writes "..., 10 yards, accepted." where ESPN writes "..., 10 yards, enforced" (2026 raw; no ESPN game does)
+    payload = copy.deepcopy(_load("fox_nfl_401671775.json"))
+    play = payload["pbp"]["sections"][0]["groups"][2]["plays"][4]
+    play["playDescription"] = text
+    play["modalPlay"]["play"]["events"] = [{"leftToRight": True, "text": "PEN", "yardEnd": 18, "yardStart": 28}]
+    served = _process_game(
+        "nfl",
+        int(row["espn_event_id"]),
+        source="fox",
+        fallthrough=False,
+        payloads={"fox": payload},
+        idmap_row=row,
+        odds_override={"gameSpread": 1.5, "overUnder": 46.5, "homeFavorite": True, "gameSpreadAvailable": True},
+    )
+    foul = served.plays_frame.filter(pl.col("text") == text)
+    assert [abs(v) for v in foul["yds_penalty"].to_list()] == [yards]
+
+
+@pytest.mark.parametrize(
+    ("title", "foul", "yards"),
+    [
+        # an automatic first down, short of the line: only the foul list can give it
+        ("2nd & 8 · ARI 28", "Defensive Holding, 5 yards, accepted", 5),
+        # Fox's side suffix: still an automatic first down, short of the line
+        ("2nd & 18 · ARI 28", "Unnecessary Roughness / Defense, 15 yards, accepted", 15),
+        # not an automatic one, past the line: only the line-to-gain arm can give it
+        ("2nd & 4 · ARI 28", "Defensive Offside, 5 yards, accepted", 5),
+    ],
+)
+def test_a_fox_defensive_foul_accepted_is_a_first_down_by_penalty(row, title, foul, yards):
+    # SEA's foul in Fox's words ("..., accepted" where ESPN writes "..., enforced") gives ARI a first down
+    payload = copy.deepcopy(_load("fox_nfl_401671775.json"))
+    play = payload["pbp"]["sections"][0]["groups"][2]["plays"][4]
+    text = f"K.Murray steps back to pass. PENALTY on SEA-D.Witherspoon, {foul}."
+    play["title"], play["playDescription"] = title, text
+    play["modalPlay"]["play"]["events"] = [{"leftToRight": True, "text": "PEN", "yardEnd": 28 + yards, "yardStart": 28}]
+    served = _process_game(
+        "nfl",
+        int(row["espn_event_id"]),
+        source="fox",
+        fallthrough=False,
+        payloads={"fox": payload},
+        idmap_row=row,
+        odds_override={"gameSpread": 1.5, "overUnder": 46.5, "homeFavorite": True, "gameSpreadAvailable": True},
+    )
+    played = served.plays_frame.filter(pl.col("text") == text)
+    assert played.select("start.distance", "first_down_penalty").row(0) == (int(title.split("& ")[1].split(" ")[0]), 1)
+
+
+def test_a_declined_defensive_foul_then_an_accepted_offensive_one_is_no_first_down(row):
+    # 2026: ARI's offside declined, then SEA's own "Unnecessary Roughness / Offense ... accepted": the offense's foul
+    # is not the defense's automatic first down (CodeRabbit, #1586)
+    payload = copy.deepcopy(_load("fox_nfl_401671775.json"))
+    play = payload["pbp"]["sections"][0]["groups"][2]["plays"][4]
+    text = (
+        "K.Murray pass short right complete. PENALTY on SEA-J.Sweat, Defensive Offside, 5 yards, declined. "
+        "PENALTY on ARI-J.Sundell, Unnecessary Roughness / Offense, 15 yards, accepted."
+    )
+    play["title"], play["playDescription"] = "2nd & 18 · ARI 28", text
+    play["modalPlay"]["play"]["events"] = [{"leftToRight": True, "text": "PEN", "yardEnd": 13, "yardStart": 28}]
+    served = _process_game(
+        "nfl",
+        int(row["espn_event_id"]),
+        source="fox",
+        fallthrough=False,
+        payloads={"fox": payload},
+        idmap_row=row,
+        odds_override={"gameSpread": 1.5, "overUnder": 46.5, "homeFavorite": True, "gameSpreadAvailable": True},
+    )
+    assert served.plays_frame.filter(pl.col("text") == text)["first_down_penalty"].to_list() == [0]
+
+
+@pytest.mark.parametrize(
+    ("fouls", "first_down", "title"),
+    [
+        # the defense's foul declined, then the offense's own "Unnecessary Roughness": no first down
+        (
+            "PENALTY on SEA-J.Sweat, Defensive Offside, 5 yards, declined. "
+            "PENALTY on ARI-J.Sundell, Unnecessary Roughness, 15 yards, accepted.",
+            0,
+            "2nd & 18 · ARI 28",
+        ),
+        # the offense's foul declined, then the defense's roughing the passer: the offense's first down
+        (
+            "PENALTY on ARI-J.Sundell, False Start, 5 yards, declined. "
+            "PENALTY on SEA-J.Sweat, Roughing the Passer, 15 yards, accepted.",
+            1,
+            "2nd & 18 · ARI 28",
+        ),
+        # ESPN's mixed-case form (2010 DEN-SF): "Penalty on DEN..., declined. PENALTY on SF..., enforced"
+        (
+            "Penalty on ARI-J.Sundell, Illegal Use of Hands, declined. "
+            "PENALTY on SEA-J.Sweat, Roughing the Passer, 15 yards, enforced at ARI 28.",
+            1,
+            "2nd & 18 · ARI 28",
+        ),
+        # the line-to-gain arm: the defense's offside (not an automatic first down) reaches the line
+        (
+            "PENALTY on ARI-J.Sundell, False Start, 5 yards, declined. "
+            "PENALTY on SEA-J.Sweat, Defensive Offside, 15 yards, accepted. No Play.",
+            1,
+            "2nd & 10 · ARI 28",
+        ),
+    ],
+)
+def test_a_first_down_by_penalty_reads_the_side_of_the_foul_that_gives_it(row, fouls, first_down, title):
+    # penalized_team names the first foul; the foul behind the first down may be a later one, on the other side
+    payload = copy.deepcopy(_load("fox_nfl_401671775.json"))
+    play = payload["pbp"]["sections"][0]["groups"][2]["plays"][4]
+    text = f"K.Murray pass short right complete. {fouls}"
+    play["title"], play["playDescription"] = title, text
+    play["modalPlay"]["play"]["events"] = [{"leftToRight": True, "text": "PEN", "yardEnd": 43, "yardStart": 28}]
+    served = _process_game(
+        "nfl",
+        int(row["espn_event_id"]),
+        source="fox",
+        fallthrough=False,
+        payloads={"fox": payload},
+        idmap_row=row,
+        odds_override={"gameSpread": 1.5, "overUnder": 46.5, "homeFavorite": True, "gameSpreadAvailable": True},
+    )
+    assert served.plays_frame.filter(pl.col("text") == text)["first_down_penalty"].to_list() == [first_down]
+
+
+def test_an_nfl_reversal_is_written_as_espns_reversed_ruling():
+    from sportsdataverse.football.fox_common import _overturned, _ruled_play
+
+    # ESPN's NFL text reads "... and the play was REVERSED. <ruling>", and the processor reads only the ruling
+    text = (
+        "J.Winston steps back to pass. Pass incomplete intended for D.Slayton. The Replay Official reviewed the "
+        "runner was down by contact and the play was overturned. J.Winston steps back to pass. Sacked at NYG 44 for "
+        "0 yards (G.Stewart; C.Allen)."
+    )
+    ruling, written, _ = _overturned(text, "nfl")
+    assert written.endswith("and the play was REVERSED. " + ruling)
+    assert ruling.startswith("J.Winston steps back to pass. Sacked")
+    # 2026 game 11287: Fox's INC event was the call's; the ruling is a sack
+    assert _ruled_play(ruling, "3", 0) == ("7", 0)
+    # fumbles, interceptions and scores keep the events' type
+    assert _ruled_play(ruling, "29", 3) == ("29", 3)
+
+
+def test_an_nfl_reversal_reaches_the_processor_as_the_ruling(row):
+    # one fixture incompletion rewritten into Fox's reversal form, through the adapter and nfl_pbp: the catch the
+    # replay gave stands (completion, its yards), and the review reads as reversed
+    payload = copy.deepcopy(_load("fox_nfl_401671775.json"))
+    play = payload["pbp"]["sections"][0]["groups"][2]["plays"][4]
+    play["playDescription"] = (
+        "K.Murray steps back to pass. Pass incomplete intended for M.Harrison. ARI challenged the pass completion and "
+        "the play was overturned. K.Murray pass short right complete. Catch made by M.Harrison for 13 yards. Tackled "
+        "by D.Bush at ARI 41."
+    )
+    play["modalPlay"]["play"]["events"] = [{"leftToRight": True, "text": "INC", "yardStart": 28}]
+    served = _process_game(
+        "nfl",
+        int(row["espn_event_id"]),
+        source="fox",
+        fallthrough=False,
+        payloads={"fox": payload},
+        idmap_row=row,
+        odds_override={"gameSpread": 1.5, "overUnder": 46.5, "homeFavorite": True, "gameSpreadAvailable": True},
+    )
+    caught = served.plays_frame.filter(pl.col("text").str.contains("ARI challenged the pass completion"))
+    assert caught.height == 1
+    assert caught.select("completion", "statYardage", "receiver_player_name").row(0) == (True, 13, "M.Harrison")
+    assert "and the play was REVERSED. K.Murray pass" in caught["text"][0]
+
+
+def test_a_sack_the_defence_recovers_is_espns_sack_opp_fumble_recovery(row):
+    # ESPN's NFL feed books it type 80 (2025-26: all 133); the processor folds 80 back by possession, so the
+    # processed row is the same lost fumble on a sack the 29 gave before
+    payload = copy.deepcopy(_load("fox_nfl_401671775.json"))
+    play = payload["pbp"]["sections"][0]["groups"][2]["plays"][4]
+    text = (
+        "K.Murray steps back to pass. Sacked at ARI 20 for -8 yards (J.Sweat). K.Murray FUMBLES, forced by J.Sweat. "
+        "Fumble RECOVERED by SEA-B.Mafe at ARI 20. Tackled by ARI at ARI 18."
+    )
+    play["playDescription"] = text
+    play["modalPlay"]["play"]["events"] = [
+        {"leftToRight": True, "text": "SACK", "yardStart": 28, "yardEnd": 20},
+        {"leftToRight": True, "text": "RET", "yardStart": 20, "yardEnd": 18},
+    ]
+    from sportsdataverse.nfl.fox_pbp.to_espn_summary import _fox_nfl_to_espn_summary
+
+    summary, _ = _fox_nfl_to_espn_summary(payload, row)
+    plays = [p for d in summary["drives"]["previous"] for p in d["plays"]]
+    assert [p["type"]["id"] for p in plays if p["text"] == text] == ["80"]
+    served = _process_game(
+        "nfl",
+        int(row["espn_event_id"]),
+        source="fox",
+        fallthrough=False,
+        payloads={"fox": payload},
+        idmap_row=row,
+        odds_override={"gameSpread": 1.5, "overUnder": 46.5, "homeFavorite": True, "gameSpreadAvailable": True},
+    )
+    lost = served.plays_frame.filter(pl.col("text") == text).row(0, named=True)
+    assert (lost["type.text"], lost["orig_play_type"]) == ("Fumble Recovery (Opponent)", "Sack Opp Fumble Recovery")
+    assert (lost["sack"], lost["fumble_lost"]) == (True, True)
+
+
+@pytest.mark.parametrize(
+    "tail",
+    ["PENALTY on ARI-P.Johnson, Offensive Holding, 10 yards, enforced at ARI 28 - No Play.", "SAFETY."],
+)
+def test_a_strip_sack_wiped_out_or_scored_as_a_safety_keeps_its_fumble_type(row, tail):
+    # neither is a defensive recovery the processor can fold by possession (#1601 review: Fox 11096, 11188)
+    payload = copy.deepcopy(_load("fox_nfl_401671775.json"))
+    play = payload["pbp"]["sections"][0]["groups"][2]["plays"][4]
+    text = (
+        "K.Murray steps back to pass. Sacked at ARI 20 for -8 yards (J.Sweat). K.Murray FUMBLES, forced by J.Sweat. "
+        f"Fumble RECOVERED by SEA-B.Mafe at ARI 20. {tail}"
+    )
+    play["playDescription"] = text
+    from sportsdataverse.nfl.fox_pbp.to_espn_summary import _fox_nfl_to_espn_summary
+
+    summary, _ = _fox_nfl_to_espn_summary(payload, row)
+    shown = [p["type"]["id"] for d in summary["drives"]["previous"] for p in d["plays"] if p["text"] == text]
+    assert shown == ["29"]
+
+
+def test_a_lost_fumble_with_no_next_snap_ends_with_the_recovering_side():
+    # the newest row of a live poll: without a next snap the end must still be the recovering team's, at the spot the
+    # play's last event ends, or the processor folds a type 80 back to "Fumble Recovery (Own)"
+    from sportsdataverse.football.fox_common import _trailing_end
+
+    ids = {"away": "22", "home": "26"}
+    play = {
+        "type": {"id": "80"},
+        "_recovered_by": "home",
+        "_end_pos": 18,
+        "statYardage": -8,
+        "start": {"team": {"side": "away"}, "down": 2, "distance": 10, "yardLine": 28, "yardsToEndzone": 72},
+    }
+    end = _trailing_end(play, ids, "home")
+    assert (end["team"]["id"], end["down"], end["distance"], end["yardsToEndzone"]) == ("26", 1, 10, 18)
+    assert _trailing_end({**play, "_end_pos": None}, ids, "home")["yardsToEndzone"] == 28  # no events: the snap spot
+    assert _trailing_end({**play, "_no_handover": True}, ids, "home")["team"]["id"] == "22"  # No Play / safety
+    assert _trailing_end({**play, "_recovered_by": "away"}, ids, "home")["team"]["id"] == "22"  # the offence's own

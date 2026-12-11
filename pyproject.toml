@@ -211,7 +211,10 @@ test = [
     # Executes examples/notebooks/*.ipynb as pytest items (`pytest --nbmake`).
     # Opt-in via the flag, so the normal suite is unaffected; the live-tests-cron
     # workflow runs it against the real APIs.
-    "nbmake>=1.5",
+    # Notebook and hook tooling is 3.11+ only: the patched tornado (via ipykernel /
+    # jupyter-client) and filelock (via pre-commit / virtualenv) dropped 3.10, and the
+    # 3.10 floor job never runs notebooks or hooks.
+    "nbmake>=1.5; python_version >= '3.11'",
 ]
 lint = [
     "mypy>=2.1.0",
@@ -225,22 +228,23 @@ lint = [
     "ruff==0.15.12",
 ]
 dev = [
+    # The python_version >= '3.11' markers below: see the note on nbmake in `test`.
     {include-group = "test"},
     {include-group = "lint"},
     "build>=1.5",
     # Parses function docstrings (Google/NumPy/Sphinx) so the codegen autodoc pages
     # can render Args/Returns/Examples tables. Build-time only; never ships to users.
     "docstring_parser>=0.16",
-    "ipykernel>=7.3",  # for executing examples/notebooks/*.ipynb locally
+    "ipykernel>=7.3; python_version >= '3.11'",  # for executing examples/notebooks/*.ipynb locally
     "jinja2>=3.1",
     # tools/codegen/render_notebooks.py executes the example notebooks and renders
     # them to docs/docs/tutorials/ (run weekly in tutorials-refresh). nbclient runs
     # them; nbconvert turns them into markdown. Build/CI-time only.
     "json5>=0.15.0",
-    "nbclient>=0.10",
-    "nbconvert>=7.0",
+    "nbclient>=0.10; python_version >= '3.11'",
+    "nbconvert>=7.0; python_version >= '3.11'",
     "nbformat>=5.10",
-    "pre-commit>=4.6",
+    "pre-commit>=4.6; python_version >= '3.11'",
     "pyyaml>=6.0",
     "twine>=6.2",
 ]
@@ -518,6 +522,7 @@ files = [
     "sportsdataverse/_common/__init__.py",
     "sportsdataverse/_common/league_context.py",
     "sportsdataverse/_common/rate_gates.py",
+    "sportsdataverse/_common/shot_rim.py",
     "sportsdataverse/_common/team_season_rates.py",
     "sportsdataverse/_common/game_impact.py",
     "sportsdataverse/_common/game_stints.py",
@@ -566,6 +571,9 @@ files = [
     "sportsdataverse/_crosswalk_basketball_torvik.py",
     "sportsdataverse/_crosswalk_alt.py",
     "sportsdataverse/_crosswalk_history.py",
+    "sportsdataverse/_basketball_pbp_flags.py",
+    "sportsdataverse/_basketball_possession_context.py",
+    "sportsdataverse/_basketball_game_state.py",
     "sportsdataverse/_espn_basketball_pbp.py",
     "sportsdataverse/_espn_basketball_roles.py",
     "sportsdataverse/mbb/mbb_crosswalk.py",
@@ -597,6 +605,13 @@ files = [
     "sportsdataverse/nfl/config.py",
     "sportsdataverse/nfl/model_vars.py",
     "sportsdataverse/nfl/nfl_participant_slots.py",
+    "sportsdataverse/nfl/nfl_text_flags.py",
+    "sportsdataverse/football/possession_flags.py",
+    "sportsdataverse/football/play_flags.py",
+    "sportsdataverse/cfb/cfb_alt_scramble_labels.py",
+    "sportsdataverse/cfb/cfb_ncaa_text_flags.py",
+    "sportsdataverse/nfl/shield_pbp/extras.py",
+    "sportsdataverse/nfl/shield_pbp/possession.py",
     "sportsdataverse/nfl/nfl_build.py",
     "sportsdataverse/nfl/nfl_availability.py",
     "sportsdataverse/nfl/nfl_draft_model.py",
@@ -689,6 +704,7 @@ files = [
     "sportsdataverse/nba/nba_stats_parsers.py",
     "sportsdataverse/nba/nba_pbp_constants.py",
     "sportsdataverse/nba/nba_enhanced_pbp.py",
+    "sportsdataverse/nba/nba_v3_descriptors.py",
     "sportsdataverse/nba/nba_lineups.py",
     "sportsdataverse/nba/tools/capture_boxv3_periods.py",
     "sportsdataverse/nba/nba_possessions.py",
@@ -930,6 +946,7 @@ files = [
     "sportsdataverse/basketball/espn_order_repairs.py",
     "sportsdataverse/basketball/espn_v3_placement.py",
     "sportsdataverse/mbb/mbb_ncaa_qualifiers.py",
+    "sportsdataverse/mbb/mbb_ncaa_descriptors.py",
     "sportsdataverse/mbb/mbb_ncaa_lineups.py",
     "sportsdataverse/mbb/mbb_ncaa_possession_seg.py",
     "sportsdataverse/mbb/mbb_ncaa_schedule.py",
@@ -971,6 +988,7 @@ files = [
     "sportsdataverse/nba/nba_adj_rapm.py",
     "sportsdataverse/nba/nba_box_prior.py",
     "sportsdataverse/nba/nba_reml_rapm.py",
+    "sportsdataverse/nba/nba_pbp_canonical.py",
     "sportsdataverse/nba/nba_current_impact.py",
     "sportsdataverse/nba/nba_darko.py",
     "sportsdataverse/nba/nba_player_ages.py",
@@ -1039,6 +1057,7 @@ files = [
     "sportsdataverse/hockey/wch/wch_ratings.py",
     "sportsdataverse/nba/nba_game_officials.py",
     "sportsdataverse/nba/nba_live.py",
+    "sportsdataverse/nba/nba_inside_the_game.py",
     "sportsdataverse/nba/nba_officiating.py",
     "sportsdataverse/nba/nba_season_producers.py",
     "sportsdataverse/wnba/wnba_live.py",

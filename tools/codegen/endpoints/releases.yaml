@@ -145,6 +145,15 @@ loaders:
   min_season: 2004
   example_args:
     seasons: 2024
+- fn: load_cfb_players_crosswalk
+  league: cfb
+  base: sdv_releases
+  url: cfb_crosswalk/cfb_players_crosswalk_{season}.parquet
+  tag: cfb_crosswalk
+  min_season: 2016
+  example_args:
+    seasons: 2024
+  notes: "One row per ESPN athlete and ESPN team in a season that at least one of CBS, Fox or Yahoo matched, from their box scores. 2016 is CBS-only: Fox and Yahoo ids start in 2017. Rarely, one provider id maps to two ESPN athlete ids, so a join from the provider side can return extra rows. For one table across seasons and sources (also NCAA, 247Sports and On3), use load_cfb_player_aliases."
 # --- ESPN per-game / per-season datasets from the cfb-data python dual-write
 # (backfilled gap-free 2004-2025; play_participants 2014+, power_index 2015+). ---
 - fn: load_cfb_team_box
@@ -724,6 +733,9 @@ loaders:
   url: mlb_hitting_models/mlb_expected_stats_{season}.parquet
   tag: mlb_hitting_models
   min_season: 2015
+  season_types:
+    postseason: mlb_hitting_models/mlb_expected_stats_postseason_{season}.parquet
+  notes: "Season-type split: until the sportsdataverse-data mlb_*_models releases are rebuilt with the season-type split, a season's default (regular) asset may still hold the whole year, spring training and the postseason included, and its postseason asset may be missing (that season is skipped with a warning). Rows published before the rebuild do not carry the season-type filter."
   example_args:
     seasons: 2024
 - fn: load_mlb_expected_hr
@@ -732,6 +744,9 @@ loaders:
   url: mlb_hitting_models/mlb_expected_hr_{season}.parquet
   tag: mlb_hitting_models
   min_season: 2015
+  season_types:
+    postseason: mlb_hitting_models/mlb_expected_hr_postseason_{season}.parquet
+  notes: "Season-type split: until the sportsdataverse-data mlb_*_models releases are rebuilt with the season-type split, a season's default (regular) asset may still hold the whole year, spring training and the postseason included, and its postseason asset may be missing (that season is skipped with a warning). Rows published before the rebuild do not carry the season-type filter."
   example_args:
     seasons: 2024
 - fn: load_mlb_batter_projection
@@ -748,14 +763,31 @@ loaders:
   url: mlb_fielding_models/mlb_oaa_{season}.parquet
   tag: mlb_fielding_models
   min_season: 2015
+  season_types:
+    postseason: mlb_fielding_models/mlb_oaa_postseason_{season}.parquet
+  notes: "Season-type split: until the sportsdataverse-data mlb_*_models releases are rebuilt with the season-type split, a season's default (regular) asset may still hold the whole year, spring training and the postseason included, and its postseason asset may be missing (that season is skipped with a warning). Rows published before the rebuild do not carry the season-type filter."
   example_args:
     seasons: 2024
+- fn: load_mlb_oaa_direction
+  league: mlb
+  base: sdv_releases
+  url: mlb_fielding_models/mlb_oaa_direction_{season}.parquet
+  tag: mlb_fielding_models
+  min_season: 2015
+  season_types:
+    postseason: mlb_fielding_models/mlb_oaa_direction_postseason_{season}.parquet
+  notes: "Season-type split: until the sportsdataverse-data mlb_*_models releases are rebuilt with the season-type split, a season's default (regular) asset may still hold the whole year, spring training and the postseason included, and its postseason asset may be missing (that season is skipped with a warning). Rows published before the rebuild do not carry the season-type filter."
+  example_args:
+    seasons: 2026
 - fn: load_mlb_catcher_framing
   league: mlb
   base: sdv_releases
   url: mlb_fielding_models/mlb_catcher_framing_{season}.parquet
   tag: mlb_fielding_models
   min_season: 2015
+  season_types:
+    postseason: mlb_fielding_models/mlb_catcher_framing_postseason_{season}.parquet
+  notes: "Season-type split: until the sportsdataverse-data mlb_*_models releases are rebuilt with the season-type split, a season's default (regular) asset may still hold the whole year, spring training and the postseason included, and its postseason asset may be missing (that season is skipped with a warning). Rows published before the rebuild do not carry the season-type filter."
   example_args:
     seasons: 2024
 - fn: load_mlb_xera
@@ -764,6 +796,9 @@ loaders:
   url: mlb_pitching_models/mlb_xera_{season}.parquet
   tag: mlb_pitching_models
   min_season: 2015
+  season_types:
+    postseason: mlb_pitching_models/mlb_xera_postseason_{season}.parquet
+  notes: "Season-type split: until the sportsdataverse-data mlb_*_models releases are rebuilt with the season-type split, a season's default (regular) asset may still hold the whole year, spring training and the postseason included, and its postseason asset may be missing (that season is skipped with a warning). Rows published before the rebuild do not carry the season-type filter."
   example_args:
     seasons: 2024
 - fn: load_mlb_stuff_plus
@@ -772,6 +807,9 @@ loaders:
   url: mlb_pitching_models/mlb_stuff_plus_{season}.parquet
   tag: mlb_pitching_models
   min_season: 2015
+  season_types:
+    postseason: mlb_pitching_models/mlb_stuff_plus_postseason_{season}.parquet
+  notes: "Season-type split: until the sportsdataverse-data mlb_*_models releases are rebuilt with the season-type split, a season's default (regular) asset may still hold the whole year, spring training and the postseason included, and its postseason asset may be missing (that season is skipped with a warning). Rows published before the rebuild do not carry the season-type filter."
   example_args:
     seasons: 2024
 - fn: load_mlb_command_plus
@@ -780,6 +818,9 @@ loaders:
   url: mlb_pitching_models/mlb_command_plus_{season}.parquet
   tag: mlb_pitching_models
   min_season: 2015
+  season_types:
+    postseason: mlb_pitching_models/mlb_command_plus_postseason_{season}.parquet
+  notes: "Season-type split: until the sportsdataverse-data mlb_*_models releases are rebuilt with the season-type split, a season's default (regular) asset may still hold the whole year, spring training and the postseason included, and its postseason asset may be missing (that season is skipped with a warning). Rows published before the rebuild do not carry the season-type filter."
   example_args:
     seasons: 2024
 - fn: load_nba_pbp
@@ -2226,6 +2267,7 @@ loaders:
   tag: nfl_model_pbp
   on_missing: raise
   min_season: 1999
+  notes: "The returns table lists the 2026 asset's 463 columns. 1999-2025 have 433 until they are republished: a load that includes 2026 fills the 30 newest columns with null in the older seasons, while a load of 1999-2025 seasons only returns the 433. Seasons 2000-2002 are near-empty (median 3 plays per game): use load_nfl_pbp(seasons, source='nflverse') for them."
   example_args:
     seasons: 2024
 # SDV-native: per-week as-of vintages of the ratings spine (nfl-data
@@ -3084,7 +3126,7 @@ loaders:
   base: sdv_releases
   url: cfb_groups/cfb_player_aliases.parquet
   tag: cfb_groups
-  notes: "One season-less file: every player id another source (cbs, fox, ncaa, yahoo) uses for an ESPN athlete (athlete_id, a string; athlete_id_source = espn), with the ESPN team the match was made on (team_id) and the seasons it held (valid_from / valid_to, inclusive). match_method and match_confidence carry the matching leg's own method and score. Filter on source before joining on source_player_id. stats.ncaa.org roster ids (source ncaa) are new every season. Seasons are the STARTING year (2025 = the fall 2025 season)."
+  notes: "One season-less file: every player id another source (cbs, fox, ncaa, yahoo, and the 247Sports / On3 recruit ids as sports247 / on3) uses for an ESPN athlete (athlete_id, a string; athlete_id_source = espn), with the ESPN team the match was made on (team_id) and the seasons it held (valid_from / valid_to, inclusive). match_method and match_confidence carry the matching leg's own method and score. Filter on source before joining on source_player_id. stats.ncaa.org roster ids (source ncaa) are new every season. Seasons are the STARTING year (2025 = the fall 2025 season)."
 - fn: load_nba_player_aliases
   league: nba
   base: sdv_releases

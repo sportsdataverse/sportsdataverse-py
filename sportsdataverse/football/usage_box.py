@@ -83,7 +83,7 @@ Example:
         proc = NFLPlayProcess(gameId=401772510)
         proc.espn_nfl_pbp()
         out = proc.run_processing_pipeline()
-        box = create_usage_box(proc.plays_frame(), proc.participants, league="nfl")
+        box = create_usage_box(proc.plays_frame, proc.participants, league="nfl")
         box["team_usage"][0]["third_down_over_expected"]
 """
 
@@ -784,6 +784,17 @@ def _st_frame(plays: pl.DataFrame) -> pl.DataFrame:
         kick_team=pl.coalesce(pl.col("s_kicking_team"), pl.col("s_def_pos_team")),
         kick_ret_team=pl.coalesce(pl.col("s_kick_return_team"), pl.col("s_return_team"), pl.col("s_pos_team")),
         punt_ret_team=pl.coalesce(pl.col("s_punt_return_team"), pl.col("s_def_pos_team")),
+        # a blocked field goal, whether or not the text names the blocker: "Terrell Burt 62 Yd Return of
+        # Blocked Field Goal (Chris Callahan Kick)" (CFB 400547865) names none and was counted nowhere
+        s_fg_blocked=pl.col("s_fg_attempt")
+        & (
+            pl.col("s_fg_block_player_name").is_not_null()
+            | (
+                (pl.col("field_goal_result") == "blocked").fill_null(False)
+                if "field_goal_result" in plays.columns
+                else pl.lit(False)
+            )
+        ),
         fg_kick_team=pl.coalesce(pl.col("s_fg_team"), pl.col("s_pos_team")),
         kick_epa=-pl.col("s_EPA"),
         punt_landing=(pl.col("s_start.yardsToEndzone") - pl.col("s_yds_punted")),
@@ -887,7 +898,7 @@ def _st_kicker_rows(st: pl.DataFrame) -> pl.DataFrame:
     ko = st.filter(pl.col("s_kickoff_play")).with_columns(pos_team=pl.col("kick_team"))
     fg = st.filter(pl.col("s_fg_attempt")).with_columns(
         pos_team=pl.col("fg_kick_team"),
-        blocked=pl.col("s_fg_block_player_name").is_not_null(),
+        blocked=pl.col("s_fg_blocked"),
     )
     xp = st.filter(pl.col("s_xp_attempt")).with_columns(pos_team=pl.col("s_pos_team"))
     # one key per kicker across the three sources: the kickoffs may carry his id
@@ -1147,7 +1158,7 @@ def _st_team_rows(st: pl.DataFrame) -> pl.DataFrame:
     fgs = fg.group_by(pl.col("fg_kick_team").alias("pos_team")).agg(
         fg_attempts=pl.len(),
         fg_made=pl.col("s_fg_made").sum(),
-        fgs_blocked=pl.col("s_fg_block_player_name").is_not_null().sum(),
+        fgs_blocked=pl.col("s_fg_blocked").sum(),
         fg_epa=pl.col("s_EPA").sum(),
     )
     blocks = pl.concat(
@@ -1155,8 +1166,14 @@ def _st_team_rows(st: pl.DataFrame) -> pl.DataFrame:
             pu.filter(pl.col("s_punt_blocked")).select(
                 pl.col("punt_ret_team").alias("pos_team"), punt_blocks_by=pl.lit(1), fg_blocks_by=pl.lit(0)
             ),
-            fg.filter(pl.col("s_fg_block_player_name").is_not_null()).select(
-                pl.col("s_def_pos_team").alias("pos_team"), punt_blocks_by=pl.lit(0), fg_blocks_by=pl.lit(1)
+            fg.filter(pl.col("s_fg_blocked")).select(
+                # the team that did not kick: a recovery can flip pos_team / def_pos_team onto the kicking side
+                pl.when(pl.col("s_def_pos_team") != pl.col("fg_kick_team"))
+                .then(pl.col("s_def_pos_team"))
+                .otherwise(pl.col("s_pos_team"))
+                .alias("pos_team"),
+                punt_blocks_by=pl.lit(0),
+                fg_blocks_by=pl.lit(1),
             ),
         ],
         how="diagonal_relaxed",

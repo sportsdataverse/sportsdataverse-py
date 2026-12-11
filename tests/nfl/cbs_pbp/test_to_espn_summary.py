@@ -13,6 +13,7 @@ import gzip
 import json
 from pathlib import Path
 
+import polars as pl
 import pytest
 
 from sportsdataverse.football.sources.contract import _validate_summary
@@ -735,3 +736,71 @@ def test_a_missing_team_id_without_a_schedule_row_hands_over(missing, monkeypatc
 
     with pytest.raises(SourceUnavailable, match="no ESPN team ids"):
         _adapter_for("nfl", "cbs")("nfl", CLE_JAX_ESPN_ID, _Ctx())
+
+
+def test_a_cbs_foul_keeps_its_type_without_espns_commas(cle_jax_pair):
+    # CBS prints "PENALTY on CLE-54-S.Williams Neutral Zone Infraction 5 yards enforced ..." (or with " - "
+    # separators); the adapter restores ESPN's commas, so every foul ESPN types keeps its type on the CBS path, and
+    # the first-down / series rules that read the foul between its commas agree with ESPN too
+    from sportsdataverse.nfl.cbs_pbp.to_espn_summary import _gsis_penalty_commas
+
+    reference, candidate = cle_jax_pair
+    paired = reference.plays_frame.join(candidate.plays_frame, on="id", suffix="__cbs")
+    fouls = paired.filter(pl.col("penalty_type").is_not_null())
+    assert fouls.height == 15
+    assert fouls["penalty_type__cbs"].equals(fouls["penalty_type"].alias("penalty_type__cbs"))
+    for col in ("first_down_penalty", "series"):
+        assert (paired[col] == paired[f"{col}__cbs"]).fill_null(False).all(), col
+    rewrites = {
+        "PENALTY on BUF-B.Chubb - Roughing the Passer - 15 yards - enforced at BUF 47 - No Play.": "PENALTY on "
+        "BUF-B.Chubb, Roughing the Passer, 15 yards, enforced at BUF 47 - No Play.",
+        "PENALTY on DET-A.St. Brown Unnecessary Roughness 15 yards enforced at DET 30.": "PENALTY on DET-A.St. Brown, "
+        "Unnecessary Roughness, 15 yards, enforced at DET 30.",
+        # a suffix and a two-word surname stay in the name (2018-21)
+        "PENALTY on CHI-C.Leno Jr False Start 5 yards enforced at CHI 30.": "PENALTY on CHI-C.Leno Jr, False Start, "
+        "5 yards, enforced at CHI 30.",
+        "PENALTY on DET-R.Jean Francois Unnecessary Roughness 15 yards enforced at DET 30.": "PENALTY on DET-R.Jean "
+        "Francois, Unnecessary Roughness, 15 yards, enforced at DET 30.",
+        "PENALTY on DAL-L.Vander Esch Defensive Holding 5 yards enforced at DAL 20.": "PENALTY on DAL-L.Vander Esch, "
+        "Defensive Holding, 5 yards, enforced at DAL 20.",
+        # 2021's "accepted" wording, and its "DAL-DAL" team foul
+        "PENALTY on TB-P.O'Connor Offensive Holding 10 yards accepted. No Play.": "PENALTY on TB-P.O'Connor, Offensive "
+        "Holding, 10 yards, enforced. No Play.",
+        "PENALTY on DAL-DAL Delay of Game 5 yards accepted.": "PENALTY on DAL, Delay of Game, 5 yards, enforced.",
+        "PENALTY on KC-J.Smith Personal Foul / Defense 15 yards accepted.": "PENALTY on KC-J.Smith, Personal Foul, 15 "
+        "yards, enforced.",
+        # 2018-19: "Penalty on" with a space before the name, a "Tr." initial and a sentence-case foul
+        "Penalty on JAX J.O'Shaughnessy False start 5 yards enforced at JAX 29. No Play.": "PENALTY on "
+        "JAX-J.O'Shaughnessy, False Start, 5 yards, enforced at JAX 29. No Play.",
+        "Penalty on NE E.Roberts Illegal block in the back 9 yards enforced at NE 19.": "PENALTY on NE-E.Roberts, "
+        "Illegal Block Above the Waist, 9 yards, enforced at NE 19.",
+        # 2021: a spaced two-letter initial in the dashed form
+        "PENALTY on NE-Ca. Davis - Encroachment - 5 yards - enforced at NE 30.": "PENALTY on NE-Ca. Davis, "
+        "Encroachment, 5 yards, enforced at NE 30.",
+        "PENALTY on KC-Tr. Smith Offensive Holding 10 yards enforced at KC 20.": "PENALTY on KC-Tr. Smith, Offensive "
+        "Holding, 10 yards, enforced at KC 20.",
+        "Penalty on DET-L.Toilolo Illegal Formation declined.": "Penalty on DET-L.Toilolo Illegal Formation declined.",
+        "Team penalty on NYJ Delay of game 5 yards enforced at NYJ 29. No Play.": "PENALTY on NYJ, Delay of Game, 5 "
+        "yards, enforced at NYJ 29. No Play.",
+        "Penalty on ARI A.Name Facemasking 15 yards enforced at ARI 20.": "PENALTY on ARI-A.Name, Face Mask, 15 yards, "
+        "enforced at ARI 20.",
+        "Team penalty on DEN 12 men in the huddle 5 yards enforced at DEN 29.": "PENALTY on DEN, 12 Men in the Huddle, "
+        "5 yards, enforced at DEN 29.",
+        # a declined foul has no type on ESPN either: left as it is
+        "PENALTY on DAL-L.Vander Esch Defensive Holding 5 yards declined.": "PENALTY on DAL-L.Vander Esch Defensive "
+        "Holding 5 yards declined.",
+    }
+    assert {raw: _gsis_penalty_commas(raw) for raw in rewrites} == rewrites
+    # a type already in nflverse's title case is never re-cased or renamed
+    from sportsdataverse.nfl.cbs_pbp.to_espn_summary import _foul_title
+
+    assert [_foul_title(t) for t in ("Offensive 12 On-field", "Horse Collar")] == [
+        "Offensive 12 On-field",
+        "Horse Collar Tackle",
+    ]
+    # "LARC", the Chargers' 2020-22 GSIS code, becomes ESPN's LAC before the foul rules read the team
+    from sportsdataverse.football.cbs_common import _norm_text
+    from sportsdataverse.nfl.cbs_pbp.to_espn_summary import _TEXT_ABBR_FIXES
+
+    larc = _norm_text("PENALTY on LARC-J.Smith False Start 5 yards enforced at LARC 30.", _TEXT_ABBR_FIXES)
+    assert _gsis_penalty_commas(larc) == "PENALTY on LAC-J.Smith, False Start, 5 yards, enforced at LAC 30."

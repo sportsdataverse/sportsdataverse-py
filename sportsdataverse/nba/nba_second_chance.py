@@ -203,11 +203,15 @@ def _games(pbp: pl.DataFrame) -> pl.DataFrame:
 
     Empty (no columns) when no game has one.
     """
-    keep = [c for c in pbp.columns if c in _SC_COLUMNS or c in _CLOCK_COLUMNS or c in _OPTIONAL]
+    from sportsdataverse._basketball_pbp_flags import _row_order
+
+    keep = [c for c in pbp.columns if c in _SC_COLUMNS or c in _CLOCK_COLUMNS or c in _OPTIONAL or c == "order_index"]
     pbp = _with_coordinates(pbp.with_row_index(_ROW).select(_ROW, *keep))
     parts = []
-    # a string play number would sort "10" before "2": order by its value
-    order = pbp.sort("game_id", pl.col("game_play_number").cast(pl.Int64), maintain_order=True)
+    # the descriptors' play order: order_index (order_repairs / v3_placement) where usable, then the play
+    # number by value (a string one would sort "10" before "2")
+    pbp = pbp.with_columns(pl.col("game_play_number").cast(pl.Int64, strict=False))
+    order = pbp.sort("game_id", *(_row_order(pbp) or []), maintain_order=True)
     for _, one in order.group_by("game_id", maintain_order=True):
         rows = _split_events(one)
         if rows["_new"].any():
@@ -362,6 +366,7 @@ def second_chance_plays(pbp: pl.DataFrame, *, league: str | None = None) -> pl.D
     """The plays with their possession, chance number and second-chance flags (works mid-game).
 
     As the module docstring defines them. One or many games; each game's plays are read in
+    ``order_index`` order where the game's is complete and distinct (``order_repairs``), else
     ``game_play_number`` order, and the rows come back in their input order. Rows without a ``game_id`` are
     dropped with a UserWarning.
 

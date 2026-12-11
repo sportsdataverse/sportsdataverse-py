@@ -1,7 +1,7 @@
 ---
 title: "Women's college basketball — additional Python functions — Analytics: wbb_lineup–wbb_player"
 sidebar_label: "Analytics: wbb_lineup–wbb_player"
-sidebar_position: 13
+sidebar_position: 14
 description: "Women's college basketball — additional Python functions — Analytics: wbb_lineup–wbb_player — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # Women's college basketball — additional Python functions — Analytics: wbb_lineup–wbb_player
@@ -55,7 +55,7 @@ One row per `(season, team_id, n_players, lineup_id)`: `player_1..5`, `minutes`,
 | `opp_tov_pct` | Float64 | The opponent's turnovers per defensive possession. Null with a zero denominator. Each event counts for the lineup on the floor at it (a free throw: the lineup at the last foul). |
 | `opp_orb_pct` | Float64 | The opponent's offensive-rebound rate: its OREB / (its OREB + the unit's DREB). Null with a zero denominator. Each event counts for the lineup on the floor at it (a free throw: the lineup at the last foul). |
 | `opp_ft_rate` | Float64 | The opponent's free-throw rate: FTA / FGA. Null with a zero denominator. Each event counts for the lineup on the floor at it (a free throw: the lineup at the last foul). |
-| `rim_rate` | Float64 | Share of the unit's field-goal attempts at the rim (dunk, layup, hook, tip-in). Null with a zero denominator. Each event counts for the lineup on the floor at it (a free throw: the lineup at the last foul). |
+| `rim_rate` | Float64 | Share of the unit's field-goal attempts at the rim (a two under 4 ft on the shot chart, 2019 on; else a dunk, layup, tip-in or hook in the paint). Null with a zero denominator. Each event counts for the lineup on the floor at it (a free throw: the lineup at the last foul). |
 | `mid_rate` | Float64 | Share of the unit's field-goal attempts that are other twos (mid-range). Null with a zero denominator. Each event counts for the lineup on the floor at it (a free throw: the lineup at the last foul). |
 | `fg3_rate` | Float64 | Share of the unit's field-goal attempts that are threes. Null with a zero denominator. Each event counts for the lineup on the floor at it (a free throw: the lineup at the last foul). |
 | `rim_pct` | Float64 | Field-goal percentage at the rim, as a fraction. Null with a zero denominator. Each event counts for the lineup on the floor at it (a free throw: the lineup at the last foul). |
@@ -167,6 +167,60 @@ One row per `(season, team_id, n_players, lineup_id)`: `player_1..5`, `minutes`,
 ```python
 from sportsdataverse.wbb import wbb_lineup_seasons
 wbb_lineup_seasons(2025).filter(n_players=5).sort("poss").tail()
+```
+
+### wbb_matchup_stints {#wbb_matchup_stints}
+
+`wbb_matchup_stints(seasons: 'int | list[int]', *, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+
+Women's college matchup stints: per game, each stretch with the same ten players on the floor.
+
+Delegates to `sportsdataverse.mbb.mbb_game_stints.mbb_matchup_stints` with `league="womens"`.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `seasons` | `int \| list[int]` |  | A season or list of seasons, named by the year it ends (`2025` is 2024-25). |
+| `return_as_pandas` | `bool` | `False` | Return a pandas frame instead of polars. |
+
+**Returns**
+
+One row per `(season, game_id, stint_number)`: the teams, `period`, `clock_in` / `clock_out`, `seconds` / `minutes`, each side's five players, `home_pts` / `away_pts`, `home_poss` / `away_poss` and `n_actions`. A period's stints add up to its length.
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season, named by the year it ends. |
+| `game_id` | String | Game id (the NCAA contest id in college, the stats.nba.com game id in the pros). |
+| `home_team_id` | Int64 | Home team id (ESPN team id in college; null for a non-Division I side, which has none). |
+| `away_team_id` | Int64 | Away team id (ESPN team id in college; null for a non-Division I side, which has none). |
+| `stint_number` | Int64 | The matchup stint's place in the game, 1 for the first: a new stint starts when either side's five or the period changes. |
+| `period` | Int64 | Period of the stint. |
+| `clock_in` | Float64 | Period clock (seconds left) when the stint began: where the previous stint of the period ended, or the period's full length. |
+| `clock_out` | Float64 | Period clock (seconds left) when the stint ended. |
+| `seconds` | Float64 | Seconds the stint lasted, rounded to 6 places; a period's stints add up to its length, and a stint always has time on it (a substitution's 0-second half-made lineups fold into the next). |
+| `minutes` | Float64 | `seconds` / 60. |
+| `home_player_1` | String | Home on-floor player 1 of 5 (player ids sorted; null where fewer than five are known). |
+| `home_player_2` | String | Home on-floor player 2 of 5 (player ids sorted; null where fewer than five are known). |
+| `home_player_3` | String | Home on-floor player 3 of 5 (player ids sorted; null where fewer than five are known). |
+| `home_player_4` | String | Home on-floor player 4 of 5 (player ids sorted; null where fewer than five are known). |
+| `home_player_5` | String | Home on-floor player 5 of 5 (player ids sorted; null where fewer than five are known). |
+| `away_player_1` | String | Away on-floor player 1 of 5 (player ids sorted; null where fewer than five are known). |
+| `away_player_2` | String | Away on-floor player 2 of 5 (player ids sorted; null where fewer than five are known). |
+| `away_player_3` | String | Away on-floor player 3 of 5 (player ids sorted; null where fewer than five are known). |
+| `away_player_4` | String | Away on-floor player 4 of 5 (player ids sorted; null where fewer than five are known). |
+| `away_player_5` | String | Away on-floor player 5 of 5 (player ids sorted; null where fewer than five are known). |
+| `home_pts` | Int64 | Points the home side scored in the stint. |
+| `away_pts` | Int64 | Points the away side scored in the stint. |
+| `home_poss` | Int64 | Home possessions started in the stint. |
+| `away_poss` | Int64 | Away possessions started in the stint. |
+| `n_actions` | Int64 | Stint rows (actions) in the stint. |
+
+**Example**
+
+```python
+from sportsdataverse.wbb import wbb_matchup_stints
+wbb_matchup_stints(2025).head()
 ```
 
 ### wbb_official_seasons {#wbb_official_seasons}
@@ -477,9 +531,9 @@ One row per `(season, team_id, player_id)`: `games`, `fga`, `fgm`, `unlocated_fg
 | `fga` | Int64 | Field-goal attempts by the player (games). |
 | `fgm` | Int64 | Field goals made by the player. |
 | `unlocated_fga` | Int64 | Attempts by the player with no real location (the WNBA's 1997-2010 hoop-centre placeholders; 0 elsewhere): counted in fga, in no zone. |
-| `rim_fga` | Int64 | Attempts by the player at the rim (within 4 ft, the shot chart's rim zone). |
-| `rim_fgm` | Int64 | Makes by the player at the rim (within 4 ft, the shot chart's rim zone). |
-| `rim_ast` | Int64 | Assisted makes by the player at the rim (within 4 ft, the shot chart's rim zone). |
+| `rim_fga` | Int64 | Attempts by the player at the rim (under 4 ft, the shot chart's rim zone). |
+| `rim_fgm` | Int64 | Makes by the player at the rim (under 4 ft, the shot chart's rim zone). |
+| `rim_ast` | Int64 | Assisted makes by the player at the rim (under 4 ft, the shot chart's rim zone). |
 | `mid_fga` | Int64 | Attempts by the player in the mid zone (every other two: the chart's paint and mid-range). |
 | `mid_fgm` | Int64 | Makes by the player in the mid zone (every other two: the chart's paint and mid-range). |
 | `mid_ast` | Int64 | Assisted makes by the player in the mid zone (every other two: the chart's paint and mid-range). |

@@ -1,7 +1,7 @@
 ---
 title: "NBA — additional Python functions — Analytics: nba_lineup–nba_player"
 sidebar_label: "Analytics: nba_lineup–nba_player"
-sidebar_position: 19
+sidebar_position: 21
 description: "NBA — additional Python functions — Analytics: nba_lineup–nba_player — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # NBA — additional Python functions — Analytics: nba_lineup–nba_player
@@ -175,6 +175,68 @@ One row per `(season, team_id, n_players, lineup_id)`: `n_players` (2, 3 or 5), 
 from sportsdataverse.nba.nba_lineup_seasons import nba_lineup_seasons
 units = nba_lineup_seasons(2025)
 units.filter(n_players=5).sort("net_rtg_rank").head()
+```
+
+### nba_matchup_stints {#nba_matchup_stints}
+
+`nba_matchup_stints(seasons: 'int | list[int]', *, league_id: 'str' = '00', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+
+Matchup stints: per game, each stretch with the same ten players on the floor.
+
+The definitions are in `sportsdataverse._common.game_stints.matchup_stints`; the college twin is
+`sportsdataverse.mbb.mbb_game_stints.mbb_matchup_stints`, on the same core.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `seasons` | `int \| list[int]` |  | A season or list of seasons, named by the year it ends (`2026` is 2025-26); a WNBA season is its calendar year (`2026` with `league_id="10"` is the 2026 WNBA season). |
+| `league_id` | `str` | `'00'` | `"00"` (NBA) or `"10"` (WNBA). |
+| `return_as_pandas` | `bool` | `False` | Return a pandas frame instead of polars. |
+
+**Returns**
+
+One row per `(season, game_id, stint_number)`: `home_team_id` / `away_team_id`, `stint_number` (1 = the first in the game), `period`, `clock_in` / `clock_out` (seconds left in the period), `seconds` / `minutes`, `home_player_1..5` / `away_player_1..5` (person ids, Int64, sorted), `home_pts` / `away_pts`, the possessions started in it (`home_poss` / `away_poss`) and `n_actions`. Empty input returns that schema with zero rows.
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season, named by the year it ends. |
+| `game_id` | String | Game id (the NCAA contest id in college, the stats.nba.com game id in the pros). |
+| `home_team_id` | Int64 | Home team id (ESPN team id in college; null for a non-Division I side, which has none). |
+| `away_team_id` | Int64 | Away team id (ESPN team id in college; null for a non-Division I side, which has none). |
+| `stint_number` | Int64 | The matchup stint's place in the game, 1 for the first: a new stint starts when either side's five or the period changes. |
+| `period` | Int64 | Period of the stint. |
+| `clock_in` | Float64 | Period clock (seconds left) when the stint began: where the previous stint of the period ended, or the period's full length. |
+| `clock_out` | Float64 | Period clock (seconds left) when the stint ended. |
+| `seconds` | Float64 | Seconds the stint lasted, rounded to 6 places; a period's stints add up to its length, and a stint always has time on it (a substitution's 0-second half-made lineups fold into the next). |
+| `minutes` | Float64 | `seconds` / 60. |
+| `home_player_1` | Int64 | Home on-floor player 1 of 5 (player ids sorted; null where fewer than five are known). |
+| `home_player_2` | Int64 | Home on-floor player 2 of 5 (player ids sorted; null where fewer than five are known). |
+| `home_player_3` | Int64 | Home on-floor player 3 of 5 (player ids sorted; null where fewer than five are known). |
+| `home_player_4` | Int64 | Home on-floor player 4 of 5 (player ids sorted; null where fewer than five are known). |
+| `home_player_5` | Int64 | Home on-floor player 5 of 5 (player ids sorted; null where fewer than five are known). |
+| `away_player_1` | Int64 | Away on-floor player 1 of 5 (player ids sorted; null where fewer than five are known). |
+| `away_player_2` | Int64 | Away on-floor player 2 of 5 (player ids sorted; null where fewer than five are known). |
+| `away_player_3` | Int64 | Away on-floor player 3 of 5 (player ids sorted; null where fewer than five are known). |
+| `away_player_4` | Int64 | Away on-floor player 4 of 5 (player ids sorted; null where fewer than five are known). |
+| `away_player_5` | Int64 | Away on-floor player 5 of 5 (player ids sorted; null where fewer than five are known). |
+| `home_pts` | Int64 | Points the home side scored in the stint. |
+| `away_pts` | Int64 | Points the away side scored in the stint. |
+| `home_poss` | Int64 | Home possessions started in the stint. |
+| `away_poss` | Int64 | Away possessions started in the stint. |
+| `n_actions` | Int64 | Stint rows (actions) in the stint. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | If `league_id` is not `"00"` or `"10"`. |
+
+**Example**
+
+```python
+from sportsdataverse.nba.nba_game_stints import nba_matchup_stints
+stints = nba_matchup_stints(2026)
 ```
 
 ### nba_neutral_site_games {#nba_neutral_site_games}
@@ -536,58 +598,4 @@ six = split.select(
     d_shooting=pl.col("d_efg_rapm") + pl.col("d_ftr_rapm"),
     d_tov=pl.col("d_tov_rapm"), d_reb=pl.col("d_drb_rapm"),
 )
-```
-
-### nba_player_game_expected_box {#nba_player_game_expected_box}
-
-`nba_player_game_expected_box(seasons: 'int | list[int]', *, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
-
-NBA points, rebounds and assists per player-game against his season, per minute and usage-adjusted.
-
-For every played player-game: `<s>_base` is his season per-minute rate times the game's
-minutes; `<s>_exp` scales that by the game's usage and minutes against his season's
-(a Poisson model fitted on earlier seasons, scored on later held-out ones). Both use the
-season without this game (over the regular season (a playoff or play-in game is measured against it)), so a game is never in its own baseline.
-`<s>_exp` is null before the model's first held-out season and where a usage is unknown.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `seasons` | `int \| list[int]` |  | A season or list of seasons, named by the year it ends (2026 is 2025-26). |
-| `return_as_pandas` | `bool` | `False` | Return a pandas frame instead of polars. |
-
-**Returns**
-
-One row per `(game_id, athlete_id)`: `season`, `season_type`, `team_id`, `minutes`, `usg_pct`, `pts` / `reb` / `ast`, the season-without-the-game `rate_games` / `rate_minutes` / `rate_usg_pct`, and `pts_base` / `reb_base` / `ast_base` / `pts_exp` / `reb_exp` / `ast_exp`. A season without a release returns that schema with zero rows.
-
-| col_name | type | description |
-|---|---|---|
-| `season` | Int64 | Season, named by the year it ends (the WNBA season is its calendar year). |
-| `season_type` | Int64 | ESPN season type of the game (2 regular season, 3 postseason, 5 NBA play-in). |
-| `game_id` | Int64 | ESPN game id, the join key to the schedule and the player box score. |
-| `team_id` | Int64 | ESPN team id of the player's team in the game. |
-| `athlete_id` | Int64 | ESPN athlete id of the player, the join key to the player box score. |
-| `minutes` | Float64 | Minutes played in the game (above 0: a player who did not play has no row). |
-| `usg_pct` | Float64 | Usage: 100 x uses x (team minutes / 5) / (minutes x team uses), uses = FGA + 0.44 FTA + TOV, the team sums over that team-game's players; null where a player of the team-game lacks a count. |
-| `pts` | Int64 | Points in the game. |
-| `reb` | Int64 | Rebounds in the game. |
-| `ast` | Int64 | Assists in the game. |
-| `rate_games` | Int64 | Games of the season without this one (the pros' regular season, every college game) that the expectations read. |
-| `rate_minutes` | Float64 | Minutes of those games. |
-| `rate_usg_pct` | Float64 | Season usage without this game: 100 x sum(uses) / sum(minutes x team uses / (team minutes / 5)); null where no game of it has a usage. |
-| `pts_base` | Float64 | Expected points at the per-minute rate: the season-without-this-game points per minute times the game's minutes; null when that season has no minutes. |
-| `reb_base` | Float64 | Expected rebounds at the per-minute rate, as pts_base. |
-| `ast_base` | Float64 | Expected assists at the per-minute rate, as pts_base. |
-| `pts_exp` | Float64 | Usage-adjusted expected points: pts_base x exp(a + b_usg ln(usg_pct / rate_usg_pct) + b_min ln(minutes / rate minutes per game)), a Poisson fit on earlier seasons (sportsdataverse._common.player_box_expected); null before the model's first held-out season or without both usages. |
-| `reb_exp` | Float64 | Usage-adjusted expected rebounds, as pts_exp. |
-| `ast_exp` | Float64 | Usage-adjusted expected assists, as pts_exp. |
-
-**Example**
-
-```python
-import polars as pl
-from sportsdataverse.nba.nba_player_box_expected import nba_player_game_expected_box
-games = nba_player_game_expected_box(2026)
-games.with_columns((pl.col("pts") - pl.col("pts_exp")).alias("pts_vs_exp")).sort("pts_vs_exp").tail()
 ```

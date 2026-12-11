@@ -19,12 +19,12 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [espn_wnba_game_rosters](additional/espn.md#espn_wnba_game_rosters) | espn_wnba_game_rosters() - Pull the game by id. |
 | [espn_wnba_pbp](additional/espn.md#espn_wnba_pbp) | espn_wnba_pbp() - Pull one game's play-by-play from ESPN's `wnba/summary` endpoint. |
 | [espn_wnba_player_stats](additional/espn.md#espn_wnba_player_stats) | Pull a WNBA athlete's ESPN **season** stat line. |
-| [espn_wnba_schedule](additional/espn.md#espn_wnba_schedule) | espn_wnba_schedule - look up the WNBA schedule for a given season |
-| [espn_wnba_standings](additional/espn.md#espn_wnba_standings) | Pull ESPN WNBA standings for a season. |
-| [espn_wnba_team_roster](additional/espn.md#espn_wnba_team_roster) | Pull the current ESPN team roster for a WNBA team. |
-| [espn_wnba_team_stats](additional/espn.md#espn_wnba_team_stats) | Pull ESPN team season stats for a WNBA team. |
-| [espn_wnba_teams](additional/espn.md#espn_wnba_teams) | espn_wnba_teams - look up WNBA teams |
-| [scoreboard_event_parsing](additional/espn.md#scoreboard_event_parsing) | Flatten one ESPN scoreboard event for the schedule frame, in place. |
+| [espn_wnba_schedule](additional/espn-2.md#espn_wnba_schedule) | espn_wnba_schedule - look up the WNBA schedule for a given season |
+| [espn_wnba_standings](additional/espn-2.md#espn_wnba_standings) | Pull ESPN WNBA standings for a season. |
+| [espn_wnba_team_roster](additional/espn-2.md#espn_wnba_team_roster) | Pull the current ESPN team roster for a WNBA team. |
+| [espn_wnba_team_stats](additional/espn-2.md#espn_wnba_team_stats) | Pull ESPN team season stats for a WNBA team. |
+| [espn_wnba_teams](additional/espn-2.md#espn_wnba_teams) | espn_wnba_teams - look up WNBA teams |
+| [scoreboard_event_parsing](additional/espn-2.md#scoreboard_event_parsing) | Flatten one ESPN scoreboard event for the schedule frame, in place. |
 
 ## sportsdataverse-data releases
 
@@ -132,6 +132,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [wnba_game_units](additional/analytics-2.md#wnba_game_units) | WNBA in-game units (league_id='10'). See sportsdataverse.nba.nba_game_stints.nba_game_units. |
 | [wnba_lineup_seasons](additional/analytics-2.md#wnba_lineup_seasons) | WNBA lineup seasons (league_id='10'). See sportsdataverse.nba.nba_lineup_seasons.nba_lineup_seasons. |
 | [wnba_matchup_drapm](additional/analytics-2.md#wnba_matchup_drapm) | WNBA matchup defensive RAPM (`league_id="10"`). |
+| [wnba_matchup_stints](additional/analytics-2.md#wnba_matchup_stints) | WNBA matchup stints (league_id='10'). See sportsdataverse.nba.nba_game_stints.nba_matchup_stints. |
 | [wnba_official_seasons](additional/analytics-2.md#wnba_official_seasons) | WNBA official season profiles: games, fouls and FTA per game, pace and home splits. |
 | [wnba_player_factor_rapm](additional/analytics-2.md#wnba_player_factor_rapm) | WNBA four-factor RAPM split (league_id='10'). See sportsdataverse.nba.nba_player_factor_rapm.nba_player_factor_rapm. |
 | [wnba_player_game_expected_box](additional/analytics-2.md#wnba_player_game_expected_box) | WNBA points, rebounds and assists per player-game against his season, per minute and usage-adjusted. |

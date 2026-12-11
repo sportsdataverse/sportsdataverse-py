@@ -17,6 +17,12 @@ toc_max_heading_level: 2
 
 > **Note:** Seasons are END years everywhere in this package (`season=2027` is 2026-27); the site's own `t` is the START year, so the runtime sends `t = season - 1` (`t=2026` is 2026-27).
 
+**See also** (this API family):
+
+- [Baloncesto en vivo](https://baloncestoenvivo.feb.es) — the FEB site whose pages and widget API these wrappers read
+- [wehoop](https://wehoop.sportsdataverse.org) — SportsDataverse women's basketball (R)
+- [hoopR](https://hoopR.sportsdataverse.org) — SportsDataverse men's basketball (R)
+
 ## feb_game_info
 
 Game header: competition, tip-off, venue, officials, status, both teams and the score (every game route carries it; this wrapper reads the lightest, /TeamStats).

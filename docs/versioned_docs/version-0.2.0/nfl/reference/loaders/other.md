@@ -1,15 +1,20 @@
 ---
-title: "NFL dataset loaders — Other: model_pbp–group_seasons"
-sidebar_label: "Other: model_pbp–group_seasons"
+title: "NFL dataset loaders — Other: model_pbp–ngs"
+sidebar_label: "Other: model_pbp–ngs"
 sidebar_position: 7
-description: "NFL dataset loaders — Other: model_pbp–group_seasons — function reference in sdv-py, the SportsDataverse Python package."
+description: "NFL dataset loaders — Other: model_pbp–ngs — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---
-# NFL dataset loaders — Other: model_pbp–group_seasons
+# NFL dataset loaders — Other: model_pbp–ngs
 
 ## load_nfl_model_pbp
 
 Release: [nfl_model_pbp](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nfl_model_pbp) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nfl_model_pbp/model_pbp_{season}.parquet`
+
+:::caution[Coverage]
+The returns table lists the 2026 asset's 463 columns. 1999-2025 have 433 until they are republished: a load that includes 2026 fills the 30 newest columns with null in the older seasons, while a load of 1999-2025 seasons only returns the 433. Seasons 2000-2002 are near-empty (median 3 plays per game): use load_nfl_pbp(seasons, source='nflverse') for them.
+:::
+
 ### Returns {#load_nfl_model_pbp-returns}
 
 | col_name | type | description |
@@ -24,7 +29,7 @@ Release: [nfl_model_pbp](https://github.com/sportsdataverse/sportsdataverse-data
 | `defteam` | String | String abbreviation for the team on defense. |
 | `home_team` | String | The home team. Note that this contains the designated home team for games which no team is playing at home such as Super Bowls or NFL International games. |
 | `away_team` | String | String abbreviation for the away team. |
-| `home` | Int64 |  |
+| `home` | Int64 | 1 when the possession team is the home team, else 0 (model feature). |
 | `qtr` | Int64 | Quarter of the game (5 is overtime). |
 | `game_half` | String | String indicating which half the play is in, either Half1, Half2, or Overtime. |
 | `down` | Int64 | The down for the given play. |
@@ -37,7 +42,9 @@ Release: [nfl_model_pbp](https://github.com/sportsdataverse/sportsdataverse-data
 | `play_type` | String | String indicating the type of play: pass (includes sacks), run (includes scrambles), punt, field_goal, kickoff, extra_point, qb_kneel, qb_spike, no_play (timeouts and penalties), and missing for rows indicating end of play. |
 | `yards_gained` | Int64 | Numeric yards gained (or lost) by the possessing team, excluding yards gained via fumble recoveries and laterals. |
 | `desc` | String | Detailed string description for the given play. |
+| `desc_with_jersey_numbers` | String | The play description with each player's jersey number (Shield's playDescriptionWithJerseyNumbers: "31-Da.Johnson right guard ..."), on 96-100% of plays in 1999 and from 2003, mostly null in the 2000-02 thin-feed years; a 2026 preseason number can carry a letter ("12S-B.Gillikin"). nflfastR's name-to-id rules read it (2020 HOU's two "D.Johnson" rushers, #25 and #31). SDV extension. |
 | `shield_play_type` | String | Raw NFL.com Shield play-type enum for the play (e.g. RUSH, PASS, FIELD_GOAL, KICK_OFF, PENALTY, END_QUARTER, GAME_START, COMMENT) -- the unmapped upstream value behind the nflfastR-style play_type. |
+| `play_type_nfl` | String | nflverse NFL play type (PASS, RUSH, SACK, INTERCEPTION, KICK_OFF, PENALTY, TIMEOUT, ...) -- the Shield feed's playType with an intercepted pass labelled INTERCEPTION, as nflverse labels it. |
 | `special_teams_play_type` | String | Shield special-teams sub-type qualifier; UNSPECIFIED on ordinary plays and PENALTY when the special-teams play resolved to a penalty. |
 | `sp` | Int64 | Binary indicator for whether or not a score occurred on the play. |
 | `pass_attempt` | Int64 | Binary indicator for if the play was a pass attempt (includes sacks). |
@@ -93,6 +100,29 @@ Release: [nfl_model_pbp](https://github.com/sportsdataverse/sportsdataverse-data
 | `two_point_pass_reception_good` | Int64 | Binary indicator (1/0) that the two-point conversion was completed and credited as a reception. |
 | `two_point_pass_reception_failed` | Int64 | Binary indicator (1/0) that the two-point conversion pass was thrown but not completed for the conversion. |
 | `two_point_return` | Int64 | Binary indicator (1/0) that the defense returned a failed conversion attempt for two points. |
+| `third_down_converted` | Int64 | Binary indicator for if the first down was converted on third down. |
+| `third_down_failed` | Int64 | Binary indicator for if the posteam failed to convert first down on third down. |
+| `fourth_down_converted` | Int64 | Binary indicator for if the first down was converted on fourth down. |
+| `fourth_down_failed` | Int64 | Binary indicator for if the posteam failed to convert first down on fourth down. |
+| `punt_blocked` | Int64 | Binary indicator for if the punt was blocked. |
+| `punt_inside_twenty` | Int64 | Binary indicator for if the punt ended inside the twenty yard line. |
+| `punt_in_endzone` | Int64 | Binary indicator for if the punt was in the endzone. |
+| `kickoff_inside_twenty` | Int64 | Binary indicator for if the kickoff ended inside the twenty yard line. |
+| `kickoff_in_endzone` | Int64 | Binary indicator for if the kickoff was in the endzone. |
+| `kickoff_downed` | Int64 | Binary indicator for if the kickoff was downed. |
+| `own_kickoff_recovery` | Int64 | Binary indicator for if the kicking team recovered the kickoff. |
+| `own_kickoff_recovery_td` | Int64 | Binary indicator for if the kicking team recovered the kickoff and scored a TD. |
+| `lateral_reception` | Int64 | Binary indicator for if a lateral occurred on the reception. |
+| `lateral_rush` | Int64 | Binary indicator for if a lateral occurred on a run. |
+| `lateral_return` | Int64 | Binary indicator for if a lateral occurred on a return. Returns may occur on any of: interception, fumble, kickoff, punt, or blocked kicks. |
+| `lateral_recovery` | Int64 | Binary indicator for if a lateral occurred on a fumble recovery. |
+| `defensive_two_point_attempt` | Int64 | Binary indicator whether or not the defense was able to have an attempt on a two point conversion, this results following a turnover. |
+| `defensive_two_point_conv` | Int64 | Binary indicator whether or not the defense successfully scored on the two point conversion. |
+| `defensive_extra_point_attempt` | Int64 | Binary indicator whether or not the defense was able to have an attempt on an extra point attempt, this results following a blocked attempt that the defense recovers the ball. |
+| `defensive_extra_point_conv` | Int64 | Binary indicator whether or not the defense successfully scored on an extra point attempt. |
+| `kickoff_short_of_landing_zone` | Int64 | Binary indicator (1/0) that a kickoff landed short of the landing zone, a penalty that puts the ball at the receiving team's 40 (Shield statId 421, 2024 on). 0 before 2024. |
+| `kickoff_landing_zone_touchback` | Int64 | Binary indicator (1/0) that a kickoff landed in the landing zone and went into the end zone for a touchback at the 20 (Shield statIds 422/424, 2024 on). 0 before 2024. |
+| `kickoff_end_zone_touchback` | Int64 | Binary indicator (1/0) that a kickoff went into or through the end zone in the air for a touchback under the 2024 dynamic kickoff (Shield statIds 423/425 in 2024, ball at the 30; 426/427 from 2025, at the 35). 0 before 2024. |
 | `def_tackles_for_loss` | Int64 | Number of tackles for loss (TFL) for this player |
 | `def_tackles_for_loss_yards` | Int64 | Yards lost from TFLs involving this player |
 | `td_ids_touchdown` | Int64 | Count of touchdowns credited on the play from the Shield scoring-participant ids (2 on the rare multi-score bookkeeping rows). |
@@ -199,10 +229,38 @@ Release: [nfl_model_pbp](https://github.com/sportsdataverse/sportsdataverse-data
 | `fumble_recovery_2_player_name` | String | String name of one of the players with a fumble recovery. |
 | `fumble_recovery_2_team` | String | Team of one of the players with a fumble recovery. |
 | `fumble_recovery_2_yards` | Int64 | Yards gained by one of the players with a fumble recovery. |
+| `own_kickoff_recovery_player_id` | String | Unique identifier for the player that recovered their own kickoff. |
+| `own_kickoff_recovery_player_name` | String | String name for the player that recovered their own kickoff. |
+| `lateral_receiver_player_id` | String | Unique identifier for the player that received the last(!) lateral on a pass play. |
+| `lateral_receiver_player_name` | String | String name for the player that received the last(!) lateral on a pass play. If there were multiple laterals in the same play, this will only be the last player who received a lateral. Please see <https://github.com/mrcaseb/nfl-data/tree/master/data/lateral_yards> for a list of plays where multiple players recorded lateral receiving yards. |
+| `lateral_rusher_player_id` | String | Unique identifier for the player that received the last(!) lateral on a run play. |
+| `lateral_rusher_player_name` | String | String name for the player that received the last(!) lateral on a run play. If there were multiple laterals in the same play, this will only be the last player who received a lateral. Please see <https://github.com/mrcaseb/nfl-data/tree/master/data/lateral_yards> for a list of plays where multiple players recorded lateral rushing yards. |
+| `lateral_sack_player_id` | String | Unique identifier for the player that received the lateral on a sack. |
+| `lateral_sack_player_name` | String | String name for the player that received the lateral on a sack. |
+| `lateral_interception_player_id` | String | Unique identifier for the player that received the lateral on an interception. |
+| `lateral_interception_player_name` | String | String name for the player that received the lateral on an interception. |
+| `lateral_punt_returner_player_id` | String | Unique identifier for the player that received the lateral on a punt return. |
+| `lateral_punt_returner_player_name` | String | String name for the player that received the lateral on a punt return. |
+| `lateral_kickoff_returner_player_id` | String | Unique identifier for the player that received the lateral on a kickoff return. |
+| `lateral_kickoff_returner_player_name` | String | String name for the player that received the lateral on a kickoff return. |
 | `drive` | Int64 | Numeric drive number in the game. |
+| `ydsnet` | Int64 | Numeric value for total yards gained on the given drive. |
+| `drive_real_start_time` | String | Local day time when the drive started (currently not used by the NFL and therefore mostly 'NA'). |
+| `time` | String | Time at start of play provided in string format as minutes:seconds remaining in the quarter. |
+| `quarter_end` | Int64 | Binary indicator for whether or not the row of the data is marking the end of a quarter. |
+| `order_sequence` | Float64 | Column provided by NFL to fix out-of-order plays. Available 2011 and beyond with source "nfl". |
+| `time_of_day` | String | Time of day of play in UTC "HH:MM:SS" format. Available 2011 and beyond with source "nfl". |
+| `end_clock_time` | String | Game time at the end of a given play. |
+| `play_deleted` | Int64 | Binary indicator for deleted plays. |
+| `special_teams_play` | Int64 | Binary indicator for whether play is special teams play from NFL source. Available 2011 and beyond with source "nfl". |
 | `two_point_conv_result` | String | String indicator for result of two point conversion attempt: success, failure, safety (touchback in defensive endzone is 1 point apparently), or return. |
 | `extra_point_result` | String | String indicator for the result of the extra point attempt: good, failed, blocked, safety (touchback in defensive endzone is 1 point apparently), or aborted. |
 | `special` | Int64 | Binary indicator if "play_type" is one of "extra_point", "field_goal", "kickoff", or "punt". |
+| `side_of_field` | String | String abbreviation for which team's side of the field the team with possession is currently on. |
+| `yrdln` | String | String indicating the current field position for a given play. |
+| `play_clock` | String | Time on the playclock when the ball was snapped. |
+| `st_play_type` | String | Type of special teams play from NFL source. Available 2011 and beyond with source "nfl". |
+| `end_yard_line` | String | String indicating the yardline at the end of the given play consisting of team half and yard line number. |
 | `pass_length` | String | String indicator for pass length: short or deep. |
 | `pass_location` | String | String indicator for pass location: left, middle, or right. |
 | `qb_kneel` | Int64 | Binary indicator for whether or not the QB took a knee. |
@@ -210,16 +268,30 @@ Release: [nfl_model_pbp](https://github.com/sportsdataverse/sportsdataverse-data
 | `qb_scramble` | Int64 | Binary indicator for whether or not the QB scrambled. |
 | `shotgun` | Int64 | Binary indicator for whether or not the play was in shotgun formation. |
 | `no_huddle` | Int64 | Binary indicator for whether or not the play was in no_huddle formation. |
+| `aborted_play` | Int64 | Binary indicator (1/0) that the play description contains "Aborted" (a botched snap or exchange), nflfastR's clean_pbp rule. |
 | `run_location` | String | String indicator for location of run: left, middle, or right. |
 | `run_gap` | String | String indicator for line gap of run: end, guard, or tackle |
+| `touchback` | Int64 | Binary indicator for if a touchback occurred on the play. |
+| `out_of_bounds` | Int64 | 1 if play description contains ran ob, pushed ob, or sacked ob; 0 otherwise. |
+| `replay_or_challenge` | Int64 | Binary indicator for whether or not a replay or challenge. |
+| `replay_or_challenge_result` | String | String indicating the result of the replay or challenge. |
+| `penalty_type` | String | String indicating the penalty type of the first penalty in the given play. Will be `NA` if `desc` is missing the type. |
 | `qb_dropback` | Int32 | Binary indicator for whether or not the QB dropped back on the play (pass attempt, sack, or scrambled). |
 | `pass` | Int64 | Binary indicator if the play was a pass play (sacks and scrambles included). |
 | `rush` | Int64 | Binary indicator if the play was a rushing play. |
 | `posteam_score` | Int64 | Score the posteam at the start of the play. |
 | `defteam_score` | Int64 | Score the defteam at the start of the play. |
 | `score_differential` | Int64 | Score differential between the posteam and defteam at the start of the play. |
+| `home_timeouts_remaining` | Int64 | Numeric timeouts remaining in the half for the home team. |
+| `away_timeouts_remaining` | Int64 | Numeric timeouts remaining in the half for the away team. |
 | `posteam_timeouts_remaining` | Int64 | Number of timeouts remaining for the possession team. |
 | `defteam_timeouts_remaining` | Int64 | Number of timeouts remaining for the team on defense. |
+| `total_home_score` | Int64 | Score for the home team at the start of the play. |
+| `total_away_score` | Int64 | Score for the away team at the start of the play. |
+| `posteam_type` | String | String indicating whether the posteam team is home or away. |
+| `posteam_score_post` | Int64 | Score for the posteam at the end of the play. |
+| `defteam_score_post` | Int64 | Score for the defteam at the end of the play. |
+| `score_differential_post` | Int64 | Score differential between the posteam and defteam at the end of the play. |
 | `roof` | String | One of 'dome', 'outdoors', 'closed', 'open' indicating indicating the roof status of the stadium the game was played in. (Source: Pro-Football-Reference) |
 | `spread_line` | Float64 | The closing spread line for the game. A positive number means the home team was favored by that many points, a negative number means the away team was favored by that many points. (Source: Pro-Football-Reference) |
 | `total_line` | Float64 | The closing total line for the game. (Source: Pro-Football-Reference) |
@@ -245,9 +317,38 @@ Release: [nfl_model_pbp](https://github.com/sportsdataverse/sportsdataverse-data
 | `drive_play_id_started` | Int64 | Play_id of the first play in the given drive. |
 | `drive_play_id_ended` | Int64 | Play_id of the last play in the given drive. |
 | `drive_time_of_possession` | String | Time of possession in a given drive. |
-| `series` | Int32 | Starts at 1, each new first down increments, numbers shared across both teams NA: kickoffs, extra point/two point conversion attempts, non-plays, no posteam |
+| `series` | Int64 | Starts at 1, each new first down increments, numbers shared across both teams NA: kickoffs, extra point/two point conversion attempts, non-plays, no posteam |
 | `series_result` | String | Possible values: First down, Touchdown, Opp touchdown, Field goal, Missed field goal, Safety, Turnover, Punt, Turnover on downs, QB kneel, End of half |
-| `series_success` | Int32 | 1: scored touchdown, gained enough yards for first down. |
+| `series_success` | Int64 | 1: scored touchdown, gained enough yards for first down. |
+| `short_field` | Int8 | Binary indicator (1/0) that the drive began in the opponent's territory after a turnover (nflverse's drive_start_transition an interception, fumble, downs, blocked kick or muffed punt; the drive's first snap inside the 50). SDV extension. |
+| `after_timeout` | Int8 | Binary indicator (1/0) that the snap is the first after a team timeout (a Timeout row with a timeout_team; an official or TV timeout is not one), with no down or kick between. SDV extension (football.possession_flags). |
+| `secs_since_prev_snap` | Float64 | Wall-clock seconds since the drive's previous snap, from time_of_day; null on its first snap, where the gap is 0, negative or over 15 minutes, right after a 0-second gap, and in every snap of a game where more than a quarter of the measured gaps are 0 seconds (a frozen clock). SDV extension (football.possession_flags). |
+| `two_minute_drill` | Int8 | Binary indicator (1/0) that the drive began with 2:00 or less left in the 2nd or 4th quarter, and in the 4th the offense was not ahead. SDV extension (football.possession_flags). |
+| `hurry_up` | Int8 | Binary indicator (1/0) that at least half of the drive's snaps were no-huddle; null on a game whose text tags no no-huddle snap (Shield tags it stadium by stadium: 21 of 32 home teams never in 2003, 1 in 2015). SDV extension (football.possession_flags). |
+| `garbage_time` | Int8 | Binary indicator (1/0) that the margin says the result is settled: above 28 in the 3rd quarter, above 21 in the 4th or overtime, or above 16 in the last 5:00. SDV extension (football.possession_flags). |
+| `success_yards` | Int8 | Binary indicator (1/0) that a run or pass gained 50% / 70% / 100% of the distance on 1st / 2nd / 3rd-4th down, or scored; a turnover never succeeds. On the offense's own yards (a scramble is a run, a sack a dropback); null on any other play. SDV extension (football.play_flags). |
+| `explosive_yards` | Int8 | Binary indicator (1/0) that a run gained 10+ yards or a pass 15+ (0 on an interception or lost fumble); null on any other play, and on a run or sack whose yards the feed lost. SDV extension (football.play_flags). |
+| `fake_punt` | Int8 | Binary indicator (1/0) that a run or pass came from the text's (Punt formation). SDV extension (football.play_flags). |
+| `fake_fg` | Int8 | Binary indicator (1/0) that a run or pass came from the text's (Field Goal formation). SDV extension (football.play_flags). |
+| `penalty_declined` | Int8 | Binary indicator (1/0) that a foul on the play was declined ("Penalty on KC-C.Humphrey, Offensive Holding, declined."); a declined 10-second runoff is not a foul. SDV extension: nflverse leaves a play whose only foul was declined at penalty 0 with no penalty_type. |
+| `penalty_declined_type` | String | The first declined foul's name from the play text ("Offensive Holding"). SDV extension. |
+| `penalty_declined_team` | String | The first declined foul's team, in nflverse's abbreviations (the text's LAR, AZ, JAC, BLT, CLV and the relocated clubs mapped). SDV extension. |
+| `penalty_declined_player` | String | The first declined foul's player as the text names him ("C.Humphrey"); null on a team foul. SDV extension. |
+| `holder_player_name` | String | Holder on a kick, from the text's "Holder-X" (a jersey-number prefix, "Holder-4-B.Barker", or a spaced initial, "Holder-S. Lechler", normalized); null on a no-play. SDV extension. |
+| `holder_player_id` | String | GSIS id of holder_player_name: the one the same game's other *_player_name columns pair with that name, null when they pair none or two (2026: 98% of named holders, mostly punters; 2002: 74%). SDV extension. |
+| `long_snapper_player_name` | String | Long snapper on a kick, from the text's "Center-X" (normalized as holder_player_name); null on a no-play. SDV extension. |
+| `long_snapper_player_id` | String | GSIS id of long_snapper_player_name, by the same in-game name match as holder_player_id; long snappers seldom appear in another column (2026: 13%). SDV extension. |
+| `replay_assist` | Int8 | Binary indicator (1/0) that the text says a ruling "was assisted by replay" (the 2026 replay-assist rule). SDV extension. |
+| `replay_assist_kind` | String | What replay assisted, as the text names it: ball spot, penalty, incomplete pass, first down, player down by contact, touchdown, ... SDV extension. |
+| `injury_mention` | Int8 | Binary indicator (1/0) that the text reports an injury: "X was injured during the play" or an "Injury Update" ("... has returned to the game"). SDV extension. |
+| `eligible_report` | Int8 | Binary indicator (1/0) that the text says a player "reported in as eligible". SDV extension. |
+| `fg_miss_direction` | String | How a missed field goal or extra point missed: wide_left, wide_right, left_upright, right_upright, crossbar or short; null when the text states no direction. SDV extension. |
+| `direct_snap` | Int8 | Binary indicator (1/0) that the text says "Direct snap to X". SDV extension. |
+| `st_formation` | String | Special-teams formation the text names: punt, field_goal, kick (a try) or onside_kick; the offensive (Run formation) / (Pass formation) packages stay null. SDV extension. |
+| `rz_play` | Int8 | Binary indicator (1/0) that the play starts within the opponent's 20 (yardline_100 <= 20), CFB's rz_play. SDV extension. |
+| `scoring_opp` | Int8 | Binary indicator (1/0) that the play starts within the opponent's 40 (yardline_100 <= 40), CFB's scoring_opp. SDV extension. |
+| `under_2` | Int8 | Binary indicator (1/0) that 2 minutes or less remain in the half (half_seconds_remaining <= 120), CFB's under_2. SDV extension. |
+| `middle_8` | Int8 | Binary indicator (1/0) that the play falls in the last 4 minutes of the first half or the first 4 of the second (game_seconds_remaining 1,560-2,040), CFB's middle_8. SDV extension. |
 | `passer` | String | Name of the passer as nflfastR clean_pbp derives it (scrambles included) -- parsed from desc, then the name its id carries most often; on a 1999-2005 charted scramble the scrambling QB (nflfastR PR 536). |
 | `passer_id` | String | GSIS id of the passer as nflfastR clean_pbp derives it -- the most frequent passer_player_id of that name within the possession team and season. |
 | `rusher` | String | Name of the rusher as nflfastR clean_pbp derives it (no scrambles) -- parsed from desc, null when the play has a passer. |
@@ -262,6 +363,8 @@ Release: [nfl_model_pbp](https://github.com/sportsdataverse/sportsdataverse-data
 | `safety_prob` | Float64 | Predicted probability of the posteam scoring a safety next. 'Next' in this context means the next score in the same game half. |
 | `opp_safety_prob` | Float64 | Predicted probability of the defteam scoring a safety next. 'Next' in this context means the next score in the same game half. |
 | `no_score_prob` | Float64 | Predicted probability of no score occurring for the rest of the half based on the expected points model. |
+| `extra_point_prob` | Float64 | Probability the kick try is good (the field-goal model's make probability at the snap spot) on an extra-point try; 0 on every other play. |
+| `two_point_conversion_prob` | Float64 | 0.49 (nflfastR's fixed two-point success rate) on a two-point try; 0 on every other play. |
 | `epa` | Float64 | Expected points added (EPA) by the posteam for the given play. |
 | `total_home_epa` | Float64 | Cumulative total EPA for the home team in the game so far. |
 | `total_away_epa` | Float64 | Cumulative total EPA for the away team in the game so far. |
@@ -290,6 +393,7 @@ Release: [nfl_model_pbp](https://github.com/sportsdataverse/sportsdataverse-data
 | `wp` | Float64 | Estimated win probability for the posteam given the current situation at the start of the given play. |
 | `vegas_wp` | Float64 | Estimated win probability for the posteam given the current situation at the start of the given play, incorporating pre-game Vegas line. |
 | `home_wp` | Float64 | Estimated win probability for the home team. |
+| `vegas_home_wp` | Float64 | Estimated win probability for the home team incorporating pre-game Vegas line. |
 | `away_wp` | Float64 | Estimated win probability for the away team. |
 | `def_wp` | Float64 | Estimated win probability for the defteam. |
 | `vegas_home_wpa` | Float64 | Win probability added (WPA) for the home team: spread_adjusted model. |
@@ -299,6 +403,8 @@ Release: [nfl_model_pbp](https://github.com/sportsdataverse/sportsdataverse-data
 | `total_away_rush_wpa` | Float64 | Cumulative total rushing WPA for the away team in the game so far. |
 | `total_home_pass_wpa` | Float64 | Cumulative total passing WPA for the home team in the game so far. |
 | `total_away_pass_wpa` | Float64 | Cumulative total passing WPA for the away team in the game so far. |
+| `home_wp_post` | Float64 | Estimated win probability for the home team at the end of the play. |
+| `away_wp_post` | Float64 | Estimated win probability for the away team at the end of the play. |
 | `air_wpa` | Float64 | WPA through the air (same logic as air_epa). |
 | `yac_wpa` | Float64 | WPA from yards after the catch (same logic as yac_epa). |
 | `comp_air_wpa` | Float64 | The air_wpa for completions only. |
@@ -320,26 +426,33 @@ Release: [nfl_model_pbp](https://github.com/sportsdataverse/sportsdataverse-data
 | `xyac_median_yardage` | Float64 | Median expected yards after the catch based on where the ball was caught. |
 | `xyac_success` | Float64 | Probability play earns positive EPA (relative to where play started) based on where ball was caught. |
 | `xyac_fd` | Float64 | Probability play earns a first down based on where the ball was caught. |
-| `qbr_epa` | Float64 | EPA input used by the QBR calculation for the play (clipped at -5). |
+| `qbr_epa` | Float64 | qb_epa floored at -5; a fumble play not below -5 reads -3.5 (QBR model input). |
 | `weight` | Float64 | Official weight, in pounds |
 | `non_fumble_sack` | Boolean | Whether the play was a sack that did not involve a fumble. |
-| `sack_epa` | Float64 | EPA credited to the play's sack component (clipped at -5). |
-| `pass_epa` | Float64 | EPA credited to the play's passing component (clipped at -5). |
-| `rush_epa` | Float64 | EPA credited to the play's rushing component (clipped at -5). |
-| `pen_epa` | Float64 | EPA credited to the play's penalty component (clipped at -5). |
+| `sack_epa` | Float64 | qbr_epa on sacks without a fumble, null on other plays (QBR model input). |
+| `pass_epa` | Float64 | qbr_epa on pass plays, null on other plays (QBR model input). |
+| `rush_epa` | Float64 | qbr_epa on rush plays, null on other plays (QBR model input). |
+| `pen_epa` | Float64 | qbr_epa on penalty plays, null on other plays (QBR model input). |
 | `sack_weight` | Float64 | Weight applied to the paired EPA term when aggregating (observed 0.6, 0.9, 1.0). |
 | `pass_weight` | Float64 | Weight applied to the paired EPA term when aggregating (observed 0.6, 0.9, 1.0). |
 | `rush_weight` | Float64 | Weight applied to the paired EPA term when aggregating (observed 0.6, 0.9, 1.0). |
 | `pen_weight` | Float64 | Weight applied to the paired EPA term when aggregating (observed 0.6, 0.9, 1.0). |
-| `action_play` | Boolean | Whether the row is an action play -- a live-ball play rather than a timeout, penalty-only or administrative row. |
+| `action_play` | Boolean | True when qb_epa is non-zero (the play moved the QBR model's EPA), null when qb_epa is null (QBR model input). |
 | `success` | Float64 | Binary indicator whether epa > 0 in the given play. |
 | `first_down` | Float64 | Binary indicator if the play ended in a first down. |
+| `play` | Float64 | Binary indicator: 1 if the play was a 'normal' play (including penalties), 0 otherwise. |
+| `name` | String | Name, as reported by MFL but reordered into FirstName LastName instead of Last, First |
+| `id` | String | ID of the player in the 'name' column. |
+| `fantasy_player_name` | String | Name of the rusher on rush plays or receiver on pass plays (from official stats). |
+| `fantasy_player_id` | String | ID of the rusher on rush plays or receiver on pass plays (from official stats). |
+| `fantasy` | String | Name of the rusher on rush plays or receiver on pass plays. |
+| `fantasy_id` | String | ID of the rusher on rush plays or receiver on pass plays. |
 | `home_opening_kickoff` | Float64 | 1 if the home team received the opening kickoff, 0 otherwise. |
 | `go_wp` | Float64 | Probability-weighted win probability of going for it on fourth down, first_down_prob * wp_succeed + (1 - first_down_prob) * wp_fail. |
 | `first_down_prob` | Float32 | Modeled probability of converting the fourth down if the offense goes for it. |
 | `wp_succeed` | Float64 | Mean win probability across the conversion outcomes, i.e. the WP conditional on converting the fourth down. |
 | `wp_fail` | Float64 | Mean win probability across the failure outcomes, i.e. the WP conditional on failing to convert. |
-| `fg_make_prob` | Float64 |  |
+| `fg_make_prob` | Float64 | Fourth downs only. Probability a field-goal attempt from this spot is good, from the bundled fg_model. |
 | `make_fg_wp` | Float64 | Win probability conditional on the field-goal attempt being good. |
 | `miss_fg_wp` | Float64 | Win probability conditional on the field-goal attempt being missed (opponent takes over at the spot). |
 | `fg_wp` | Float64 | Probability-weighted win probability of attempting the field goal, from the kicking team's perspective. |
@@ -349,6 +462,26 @@ Release: [nfl_model_pbp](https://github.com/sportsdataverse/sportsdataverse-data
 | `punt_wp_diff` | Float64 | punt_wp minus the best available option's WP, in win-probability units. 0 when punting is the recommendation and <= 0 otherwise. |
 | `fg_wp_diff` | Float64 | fg_wp minus the best available option's WP, in win-probability units. 0 when kicking is the recommendation and <= 0 otherwise. |
 | `fourth_down_recommendation` | String | The max-WP choice among go / punt / field_goal for the fourth-down state; null when the fourth-down or WP models are unavailable. |
+| `old_game_id` | String | Legacy NFL game ID. |
+| `game_date` | String | Date of the game. |
+| `start_time` | String | Kickoff time in eastern time zone. |
+| `stadium` | String | Name of the stadium |
+| `stadium_id` | String | ID of the stadium the game was played in. (Source: Pro-Football-Reference) |
+| `game_stadium` | String | Name of the stadium the game was played in. (Source: Pro-Football-Reference) |
+| `weather` | String | String describing the weather including temperature, humidity and wind (direction and speed). Doesn't change during the game! |
+| `location` | String | Either Home if the home team is playing in their home stadium, or Neutral if the game is being played at a neutral location. This still shows as Home for games between the Giants and Jets even though they share the same home stadium. |
+| `total` | Int64 | The sum of each team's score in the game. Equals h_score + v_score. Is NA for games which haven't yet been played. Convenient for evaluating over/under total bets. |
+| `div_game` | Int64 | Binary indicator of whether or not game was played by 2 teams in the same division. |
+| `surface` | String | What type of ground the game was played on. (Source: Pro-Football-Reference) |
+| `temp` | Int64 | The temperature at the stadium only for 'roof' = 'outdoors' or 'open'.(Source: Pro-Football-Reference) |
+| `wind` | Int64 | The speed of the wind in miles/hour only for 'roof' = 'outdoors' or 'open'. (Source: Pro-Football-Reference) |
+| `home_coach` | String | First and last name of the home team coach. (Source: Pro-Football-Reference) |
+| `away_coach` | String | First and last name of the away team coach. (Source: Pro-Football-Reference) |
+| `nfl_api_id` | String | UUID of the game in the new NFL API. |
+| `passer_jersey_number` | Int64 | Jersey number of the passer. |
+| `rusher_jersey_number` | Int64 | Jersey number of the rusher. |
+| `receiver_jersey_number` | Int64 | Jersey number of the receiver. |
+| `jersey_number` | Int64 | Jersey number. Often useful for joins by name/team/jersey. |
 
 ```python
 load_nfl_model_pbp(seasons=2024)
@@ -478,270 +611,4 @@ Release: [nfl_ngs_passing](https://github.com/sportsdataverse/sportsdataverse-da
 
 ```python
 load_nfl_ngs(seasons=2024)
-```
-
-## load_nfl_rosters
-
-Release: [rosters](https://github.com/nflverse/nflverse-data/releases/tag/rosters) · asset `https://github.com/nflverse/nflverse-data/releases/download/rosters/roster_{season}.parquet`
-### Returns {#load_nfl_rosters-returns}
-
-| col_name | type | description |
-|---|---|---|
-| `season` | Int32 | NFL season (year) the roster entry applies to. |
-| `team` | String | Team abbreviation in the nflverse standard (relocations folded, e.g. 'OAK' -> 'LV', 'SD' -> 'LAC', 'STL' -> 'LA'). |
-| `position` | String | Position the player is listed at on the roster (e.g. 'QB', 'WR', 'CB'). |
-| `depth_chart_position` | String | Fine-grained depth-chart position label, which may differ from the broader position group. |
-| `jersey_number` | Int32 | Uniform (jersey) number the player wears. |
-| `status` | String | Roster status code for the player (e.g. 'ACT' active, 'INA' inactive, 'RES' reserve/injured). |
-| `full_name` | String | Player's full display name. |
-| `first_name` | String | Player's first (given) name. |
-| `last_name` | String | Player's last (family) name. |
-| `birth_date` | Date | Player's date of birth (YYYY-MM-DD). |
-| `height` | Int32 | Player's height in inches. |
-| `weight` | Int32 | Player's listed weight in pounds. |
-| `college` | String | College or university the player attended. |
-| `gsis_id` | String | NFL GSIS player identifier — the canonical nflverse player key used to join across datasets. |
-| `espn_id` | String | ESPN player identifier for cross-system joins. |
-| `sportradar_id` | String | Sportradar player identifier for cross-system joins. |
-| `yahoo_id` | String | Yahoo Sports player identifier for cross-system joins. |
-| `rotowire_id` | String | RotoWire player identifier for cross-system joins. |
-| `pff_id` | String | Pro Football Focus (PFF) player identifier for cross-system joins. |
-| `pfr_id` | String | Pro Football Reference (PFR) player identifier for cross-system joins. |
-| `fantasy_data_id` | String | FantasyData player identifier for cross-system joins. |
-| `sleeper_id` | String | Sleeper player identifier for cross-system joins. |
-| `years_exp` | Int32 | Number of accrued NFL seasons of experience for the player. |
-| `headshot_url` | String | URL of the player's headshot image. |
-| `ngs_position` | String | Player's position as classified by NFL Next Gen Stats. |
-| `week` | Int32 | Week of the season the roster snapshot applies to (weekly rosters only). |
-| `game_type` | String | Type of game the roster snapshot applies to (e.g. 'REG', 'POST'). |
-| `status_description_abbr` | String | Abbreviated roster status description code from the source feed. |
-| `football_name` | String | Player's preferred football (commonly used) first name. |
-| `esb_id` | String | Elias Sports Bureau (ESB) player identifier used for official NFL record-keeping. |
-| `gsis_it_id` | String | NFL GSIS internal tracking identifier for the player. |
-| `smart_id` | String | NFL SMART player identifier (GUID) used across modern NFL data feeds. |
-| `entry_year` | Int32 | Calendar year the player first entered the NFL. |
-| `rookie_year` | Int32 | Calendar year of the player's rookie season. |
-| `draft_club` | String | Team abbreviation of the club that drafted the player. |
-| `draft_number` | Int32 | Overall pick number at which the player was selected in the NFL draft. |
-
-```python
-load_nfl_rosters(seasons=2024)
-```
-
-## load_nfl_weekly_rosters
-
-Release: [weekly_rosters](https://github.com/nflverse/nflverse-data/releases/tag/weekly_rosters) · asset `https://github.com/nflverse/nflverse-data/releases/download/weekly_rosters/roster_weekly_{season}.parquet`
-### Returns {#load_nfl_weekly_rosters-returns}
-
-| col_name | type | description |
-|---|---|---|
-| `season` | Int32 | NFL season (year) the weekly roster snapshot applies to. |
-| `team` | String | Team abbreviation in the nflverse standard (relocations folded, e.g. 'OAK' -> 'LV', 'SD' -> 'LAC', 'STL' -> 'LA'). |
-| `position` | String | Position the player is listed at on the roster (e.g. 'QB', 'WR', 'CB'). |
-| `depth_chart_position` | String | Fine-grained depth-chart position label, which may differ from the broader position group. |
-| `jersey_number` | Int32 | Uniform (jersey) number the player wears. |
-| `status` | String | Roster status code for the player (e.g. 'ACT' active, 'INA' inactive, 'RES' reserve/injured). |
-| `full_name` | String | Player's full display name. |
-| `first_name` | String | Player's first (given) name. |
-| `last_name` | String | Player's last (family) name. |
-| `birth_date` | Date | Player's date of birth (YYYY-MM-DD). |
-| `height` | Int32 | Player's height in inches. |
-| `weight` | Int32 | Player's listed weight in pounds. |
-| `college` | String | College or university the player attended. |
-| `gsis_id` | String | NFL GSIS player identifier — the canonical nflverse player key used to join across datasets. |
-| `espn_id` | String | ESPN player identifier for cross-system joins. |
-| `sportradar_id` | String | Sportradar player identifier for cross-system joins. |
-| `yahoo_id` | String | Yahoo Sports player identifier for cross-system joins. |
-| `rotowire_id` | String | RotoWire player identifier for cross-system joins. |
-| `pff_id` | String | Pro Football Focus (PFF) player identifier for cross-system joins. |
-| `pfr_id` | String | Pro Football Reference (PFR) player identifier for cross-system joins. |
-| `fantasy_data_id` | String | FantasyData player identifier for cross-system joins. |
-| `sleeper_id` | String | Sleeper player identifier for cross-system joins. |
-| `years_exp` | Int32 | Number of accrued NFL seasons of experience for the player. |
-| `headshot_url` | String | URL of the player's headshot image. |
-| `ngs_position` | String | Player's position as classified by NFL Next Gen Stats. |
-| `week` | Int32 | Week of the season the weekly roster snapshot applies to. |
-| `game_type` | String | Type of game the weekly roster snapshot applies to (e.g. 'REG', 'POST'). |
-| `status_description_abbr` | String | Abbreviated roster status description code from the source feed. |
-| `football_name` | String | Player's preferred football (commonly used) first name. |
-| `esb_id` | String | Elias Sports Bureau (ESB) player identifier used for official NFL record-keeping. |
-| `gsis_it_id` | String | NFL GSIS internal tracking identifier for the player. |
-| `smart_id` | String | NFL SMART player identifier (GUID) used across modern NFL data feeds. |
-| `entry_year` | Int32 | Calendar year the player first entered the NFL. |
-| `rookie_year` | Int32 | Calendar year of the player's rookie season. |
-| `draft_club` | String | Team abbreviation of the club that drafted the player. |
-| `draft_number` | Int32 | Overall pick number at which the player was selected in the NFL draft. |
-
-```python
-load_nfl_weekly_rosters(seasons=2024)
-```
-
-## load_nfl_depth_charts
-
-Release: [depth_charts](https://github.com/nflverse/nflverse-data/releases/tag/depth_charts) · asset `https://github.com/nflverse/nflverse-data/releases/download/depth_charts/depth_charts_{season}.parquet`
-### Returns {#load_nfl_depth_charts-returns}
-
-| col_name | type | description |
-|---|---|---|
-| `dt` | String | The timestamp (ISO8601-formatted text) indicating when the data record was loaded. Can be used to assign the data set to a specific point in time during the season. |
-| `team` | String | NFL team. Uses official abbreviations as per NFL.com |
-| `player_name` | String | Full name of player |
-| `espn_id` | String | ESPN ID - usual format is an integer with ~5 digits |
-| `gsis_id` | String | Game Stats and Info Service ID: the primary ID for play-by-play data. |
-| `pos_grp_id` | String | Player position group identifier |
-| `pos_grp` | String | Player position group: formation of offense, defense, or special teams |
-| `pos_id` | String | Player position identifier |
-| `pos_name` | String | Player position name |
-| `pos_abb` | String | Player position abbreviation |
-| `pos_slot` | Int32 | A number assigned to each position in a formation |
-| `pos_rank` | Int32 | Player's rank on depth chart grouped by pos_slot |
-
-```python
-load_nfl_depth_charts(seasons=2024)
-```
-
-## load_nfl_injuries
-
-Release: [injuries](https://github.com/nflverse/nflverse-data/releases/tag/injuries) · asset `https://github.com/nflverse/nflverse-data/releases/download/injuries/injuries_{season}.parquet`
-### Returns {#load_nfl_injuries-returns}
-
-| col_name | type | description |
-|---|---|---|
-| `season` | Int32 | 4 digit number indicating to which season(s) the specified timeframe belongs to. |
-| `season_type` | String | REG or POST indicating if the timeframe belongs to regular or post season. |
-| `game_type` | String | The most recent game type of that season that a player appeared on the roster. |
-| `team` | String | NFL team. Uses official abbreviations as per NFL.com |
-| `week` | Int32 | Season week. |
-| `gsis_id` | String | Game Stats and Info Service ID: the primary ID for play-by-play data. |
-| `position` | String | Primary position as reported by NFL.com |
-| `full_name` | String | Full name as per NFL.com |
-| `first_name` | String | First name of player |
-| `last_name` | String | Last name of player |
-| `report_primary_injury` | String | Primary injury listed on official injury report |
-| `report_secondary_injury` | String | Secondary injury listed on official injury report |
-| `report_status` | String | Player's status for game on official injury report |
-| `practice_primary_injury` | String | Primary injury listed on practice injury report |
-| `practice_secondary_injury` | String | Secondary injury listed on practice injury report |
-| `practice_status` | String | Player's participation in practice |
-
-```python
-load_nfl_injuries(seasons=2024)
-```
-
-## load_nfl_snap_counts
-
-Release: [snap_counts](https://github.com/nflverse/nflverse-data/releases/tag/snap_counts) · asset `https://github.com/nflverse/nflverse-data/releases/download/snap_counts/snap_counts_{season}.parquet`
-### Returns {#load_nfl_snap_counts-returns}
-
-| col_name | type | description |
-|---|---|---|
-| `game_id` | String | Ten digit identifier for NFL game. |
-| `pfr_game_id` | String | PFR game ID |
-| `season` | Int32 | 4 digit number indicating to which season(s) the specified timeframe belongs to. |
-| `game_type` | String | The most recent game type of that season that a player appeared on the roster. |
-| `week` | Int32 | Season week. |
-| `player` | String | Player name |
-| `pfr_player_id` | String | ID from Pro Football Reference |
-| `position` | String | Primary position as reported by NFL.com |
-| `team` | String | NFL team. Uses official abbreviations as per NFL.com |
-| `opponent` | String | Opposing team of player |
-| `offense_snaps` | Float64 | Number of snaps on offense |
-| `offense_pct` | Float64 | Percent of offensive snaps taken |
-| `defense_snaps` | Float64 | Number of snaps on defense |
-| `defense_pct` | Float64 | Percent of defensive snaps taken |
-| `st_snaps` | Float64 | Number of snaps on special teams |
-| `st_pct` | Float64 | Percent of special teams snaps taken |
-
-```python
-load_nfl_snap_counts(seasons=2024)
-```
-
-## load_nfl_ftn_charting
-
-Release: [ftn_charting](https://github.com/nflverse/nflverse-data/releases/tag/ftn_charting) · asset `https://github.com/nflverse/nflverse-data/releases/download/ftn_charting/ftn_charting_{season}.parquet`
-### Returns {#load_nfl_ftn_charting-returns}
-
-| col_name | type | description |
-|---|---|---|
-| `ftn_game_id` | Int32 | FTN game ID |
-| `nflverse_game_id` | String | nflverse identifier for games. Format is season, week, away_team, home_team |
-| `season` | Int32 | 4 digit number indicating to which season(s) the specified timeframe belongs to. |
-| `week` | Int32 | Season week. |
-| `ftn_play_id` | Int32 | FTN play ID |
-| `nflverse_play_id` | Int32 | Play ID used by nflverse, corresponds to GSIS play ID |
-| `starting_hash` | String | hash the ball was place(L = left, M = middle, R = right) |
-| `qb_location` | String | pre-snap position of quarterback(U = under center, S = shotgun, P = pistol) |
-| `n_offense_backfield` | Int32 | number of players in the backfield at the snap |
-| `n_defense_box` | Int32 | Number of defenders aligned in the box at the time of the snap, as charted by FTN Data. |
-| `is_no_huddle` | Boolean | no huddle |
-| `is_motion` | Boolean | motion occurred on the play before or at the time of the snap |
-| `is_play_action` | Boolean | play-action pass |
-| `is_screen_pass` | Boolean | screen pass |
-| `is_rpo` | Boolean | play is considered run-pass option |
-| `is_trick_play` | Boolean | trick play |
-| `is_qb_out_of_pocket` | Boolean | quarterback moved out of pocket |
-| `is_interception_worthy` | Boolean | interception worthy pass |
-| `is_throw_away` | Boolean | quarterback thrown away |
-| `read_thrown` | String | read the ball was thrown |
-| `is_catchable_ball` | Boolean | catchable ball(defined by throws that are generally on target that are not defended away) |
-| `is_contested_ball` | Boolean | contested ball(defined by whether or not the receiver is facing physical contact at the time of the catch) |
-| `is_created_reception` | Boolean | created reception(defined by a reception that only occurs due to an exceptional play by the receiver) |
-| `is_drop` | Boolean | receiver drop |
-| `is_qb_sneak` | Boolean | quarterback sneak |
-| `n_blitzers` | Int32 | number of blitzers |
-| `n_pass_rushers` | Int32 | number of pass rushers |
-| `is_qb_fault_sack` | Boolean | sack that is the fault of the quarterback |
-| `date_pulled` | Datetime(time_unit='us', time_zone='UTC') | Date the data was retrieved from the FTN Data API by nflverse jobs |
-
-```python
-load_nfl_ftn_charting(seasons=2024)
-```
-
-## load_nfl_groups
-
-Release: [nfl_groups](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nfl_groups) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nfl_groups/nfl_groups.parquet`
-
-:::caution[Coverage]
-One season-less file: one row per group lineage (the league, subdivisions, conferences, divisions) with the first and last season it had members. group_id is SDV's own id (e.g. nfl:afc-east) and names a lineage: a rename that keeps continuity keeps the id, a new body gets a new one, and notes records each call. Seasons are the STARTING year (2025 = the 2025-26 season).
-:::
-
-### Returns {#load_nfl_groups-returns}
-
-| col_name | type | description |
-|---|---|---|
-| `league` | String | League code of the table ("nfl"); the prefix of every group_id in it. |
-| `group_id` | String | SDV group id, {league}:{slug}. It names a lineage: renames that keep continuity keep the id, and a new body (a new conference, or a merger the sources treat as new) gets a new one. |
-| `level` | String | Hierarchy level of the group: "league", "subdivision", "conference" or "division". |
-| `first_season` | Int32 | First season in which the group had at least one member (STARTING year: 2025 = the 2025-26 season). |
-| `last_season` | Int32 | Last season in which the group had at least one member (STARTING year: 2025 = the 2025-26 season). |
-| `notes` | String | Builder notes on the group: the lineage decisions behind its group_id and any source caveats. |
-
-```python
-load_nfl_groups()
-```
-
-## load_nfl_group_seasons
-
-Release: [nfl_groups](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nfl_groups) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nfl_groups/nfl_group_seasons.parquet`
-
-:::caution[Coverage]
-One season-less file: one row per group per season it existed, with its name, short name, abbreviation and parent group AS OF that season (never today's label applied to the past) and its member count. season is the STARTING year (2025 = the 2025-26 season).
-:::
-
-### Returns {#load_nfl_group_seasons-returns}
-
-| col_name | type | description |
-|---|---|---|
-| `league` | String | League code of the table ("nfl"); the prefix of every group_id in it. |
-| `group_id` | String | SDV group id, {league}:{slug}. It names a lineage: renames that keep continuity keep the id, and a new body (a new conference, or a merger the sources treat as new) gets a new one. |
-| `season` | Int32 | Season the row describes (STARTING year: 2025 = the 2025-26 season). |
-| `level` | String | Hierarchy level of the group: "league", "subdivision", "conference" or "division". |
-| `name` | String | Full name of the group as of that season -- the label in use then, not today's name. |
-| `short_name` | String | Short display name of the group as of that season. |
-| `abbreviation` | String | Abbreviation of the group as of that season. |
-| `parent_group_id` | String | group_id one level up as of that season (division -> conference -> subdivision -> league); null at the top level or where no higher group applied that season. |
-| `n_teams` | Int32 | Number of member teams in the group that season. |
-
-```python
-load_nfl_group_seasons()
 ```

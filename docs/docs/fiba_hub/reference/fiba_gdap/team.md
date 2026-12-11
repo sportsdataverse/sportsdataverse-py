@@ -7,6 +7,10 @@ toc_max_heading_level: 2
 ---
 # FIBA (digital API and game pages) — FIBA digital API (GDAP, digital-api.fiba.basketball) — Team
 
+**See also** (this API family):
+
+- [FIBA](https://www.fiba.basketball/) — the federation whose events and clubs the wrappers read
+
 ## fiba_gdap_team_games
 
 A team's games with each team's leaders.

@@ -385,10 +385,6 @@ NOT_APPLICABLE: dict[str, dict[str, str]] = {
         "flags.fg_relabeled_extra_point": "the mapper keeps no pre-relabel play type, so orig and type "
         "are the same column and the rule could never fire",
         "attr.sacker": "the mapper emits tacklers, not a sack_player_name",
-        "attr.kickoff_returner": "the mapper emits no kickoff touchback / out-of-bounds / onside "
-        "sub-flags, so the rule cannot scope out the kicks with no returner",
-        "attr.punt_returner": "the mapper emits no punt touchback / out-of-bounds / downed sub-flags, "
-        "so the rule cannot scope out the punts with no returner",
     },
 }
 

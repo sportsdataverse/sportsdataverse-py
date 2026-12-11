@@ -400,14 +400,15 @@ def test_release_builder_reads_pickcenter_when_the_plays_carry_no_line_keys() ->
 
 
 def test_release_builder_keeps_a_stored_line() -> None:
-    """A stored available line is what the releases carry: pickcenter does not overwrite it."""
+    """A stored available line is what the releases carry: pickcenter does not overwrite it. Its ``gameSpread`` is
+    published unsigned (NM-0201): older captures baked ESPN's signed spread into it."""
     final = _stored_final("mbb", 401808271)
     for play in final["plays"]:
         play.update(gameSpread=-7.0, homeFavorite=True, homeTeamSpread=7.0, gameSpreadAvailable=True)
     df = _release_builder("mbb")(final)
-    assert df.select("game_spread", "home_team_spread").unique().rows() == [(-7.0, 7.0)]
+    assert df.select("game_spread", "home_team_spread").unique().rows() == [(7.0, 7.0)]
     # pickcenter absent, or unparseable: the stored line is never touched
     for pickcenter in (None, [{"provider": {"id": "45"}, "spread": "OFF"}]):
         final["pickcenter"] = pickcenter
         df = _release_builder("mbb")(final)
-        assert df.select("game_spread", "home_team_spread").unique().rows() == [(-7.0, 7.0)]
+        assert df.select("game_spread", "home_team_spread").unique().rows() == [(7.0, 7.0)]

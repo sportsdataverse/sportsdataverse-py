@@ -10,6 +10,7 @@ from sportsdataverse.nba.nba_game_officials import *
 from sportsdataverse.nba.nba_official_injury import *
 from sportsdataverse.nba.nba_officiating import *
 from sportsdataverse.nba.nba_live import *
+from sportsdataverse.nba.nba_inside_the_game import *
 from sportsdataverse.nba.nba_player_core import *
 from sportsdataverse.nba.nba_game_rosters import *
 from sportsdataverse.nba.nba_loaders import *
@@ -204,6 +205,7 @@ from sportsdataverse.nba.nba_game_stints import (  # noqa: F401
     nba_game_player_box_splits,
     nba_game_stints,
     nba_game_units,
+    nba_matchup_stints,
     nba_stint_rows,
 )
 from sportsdataverse.nba.nba_team_season_rates import (  # noqa: F401
@@ -273,3 +275,4 @@ from sportsdataverse.nba.nba_draft_model import nba_draft_model  # noqa: F401
 from sportsdataverse.nba.nba_aging_curve import nba_aging_curve, nba_career_trajectory  # noqa: F401
 from sportsdataverse.nba.nba_availability import nba_availability  # noqa: F401
 from sportsdataverse.nba.nba_rookie_projection import nba_rookie_projection  # noqa: F401
+from sportsdataverse.nba.nba_pbp_canonical import *

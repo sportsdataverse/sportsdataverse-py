@@ -20,10 +20,10 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [espn_wbb_player_stats](additional/espn.md#espn_wbb_player_stats) | Pull a women's-college-basketball athlete's ESPN **season** stat line. |
 | [espn_wbb_schedule](additional/espn.md#espn_wbb_schedule) | espn_wbb_schedule - look up the women's college basketball schedule for a given season |
 | [espn_wbb_standings](additional/espn.md#espn_wbb_standings) | Pull ESPN women's-college-basketball standings for a season. |
-| [espn_wbb_team_roster](additional/espn.md#espn_wbb_team_roster) | Pull the current ESPN team roster for a women's-college-basketball team. |
-| [espn_wbb_team_stats](additional/espn.md#espn_wbb_team_stats) | Pull ESPN team season stats for a women's-college-basketball team. |
-| [espn_wbb_teams](additional/espn.md#espn_wbb_teams) | espn_wbb_teams - look up the women's college basketball teams |
-| [scoreboard_event_parsing](additional/espn.md#scoreboard_event_parsing) | Flatten one ESPN scoreboard event for the schedule frame, in place. |
+| [espn_wbb_team_roster](additional/espn-2.md#espn_wbb_team_roster) | Pull the current ESPN team roster for a women's-college-basketball team. |
+| [espn_wbb_team_stats](additional/espn-2.md#espn_wbb_team_stats) | Pull ESPN team season stats for a women's-college-basketball team. |
+| [espn_wbb_teams](additional/espn-2.md#espn_wbb_teams) | espn_wbb_teams - look up the women's college basketball teams |
+| [scoreboard_event_parsing](additional/espn-2.md#scoreboard_event_parsing) | Flatten one ESPN scoreboard event for the schedule frame, in place. |
 
 ## stats.ncaa.org
 
@@ -116,10 +116,10 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [misspellings](additional/stats-ncaa-org-2.md#misspellings) | Team-scoped misspelling map, falling back to the generic map |
 | [ncaa_wbb_box_scores](additional/stats-ncaa-org-2.md#ncaa_wbb_box_scores) | Scrape WBB per-player box scores (wbigballR `get_box_scores`/`scrape_box`). |
 | [ncaa_wbb_date_games](additional/stats-ncaa-org-2.md#ncaa_wbb_date_games) | Discover every NCAA WBB game played on a date (wbigballR `get_date_games`). |
-| [ncaa_wbb_join_pbp_shots](additional/stats-ncaa-org-2.md#ncaa_wbb_join_pbp_shots) | Attach WBB chart shots onto the pbp frame (pure delegation). |
-| [ncaa_wbb_player_stats](additional/stats-ncaa-org-2.md#ncaa_wbb_player_stats) | Aggregate WBB play-by-play into per-player box stats (wbigballR `get_player_stats`). |
-| [ncaa_wbb_possessions](additional/stats-ncaa-org-2.md#ncaa_wbb_possessions) | Aggregate WBB play-by-play into one row per possession (wbigballR `get_possessions`). |
-| [ncaa_wbb_shot_locations](additional/stats-ncaa-org-2.md#ncaa_wbb_shot_locations) | Scrape WBB shot locations for one or more games. |
+| [ncaa_wbb_join_pbp_shots](additional/stats-ncaa-org-3.md#ncaa_wbb_join_pbp_shots) | Attach WBB chart shots onto the pbp frame (pure delegation). |
+| [ncaa_wbb_player_stats](additional/stats-ncaa-org-3.md#ncaa_wbb_player_stats) | Aggregate WBB play-by-play into per-player box stats (wbigballR `get_player_stats`). |
+| [ncaa_wbb_possessions](additional/stats-ncaa-org-3.md#ncaa_wbb_possessions) | Aggregate WBB play-by-play into one row per possession (wbigballR `get_possessions`). |
+| [ncaa_wbb_shot_locations](additional/stats-ncaa-org-3.md#ncaa_wbb_shot_locations) | Scrape WBB shot locations for one or more games. |
 | [ncaa_wbb_team_roster](additional/stats-ncaa-org-3.md#ncaa_wbb_team_roster) | Scrape a women's team roster from stats.ncaa.org. |
 | [ncaa_wbb_team_schedule](additional/stats-ncaa-org-3.md#ncaa_wbb_team_schedule) | Scrape a women's team's season schedule from stats.ncaa.org. |
 | [ncaa_wbb_team_stats](additional/stats-ncaa-org-3.md#ncaa_wbb_team_stats) | Aggregate WBB play-by-play into per-team game stats (wbigballR `get_team_stats`). |
@@ -362,6 +362,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [wbb_game_stints](additional/analytics-2.md#wbb_game_stints) | Women's college game stints: per player and game, every stretch on the floor. |
 | [wbb_game_units](additional/analytics-2.md#wbb_game_units) | Women's college in-game units: per 1- to 5-man set of teammates and game, ratings, four factors and shot zones. |
 | [wbb_lineup_seasons](additional/analytics-3.md#wbb_lineup_seasons) | Women's college lineup seasons: 2-, 3- and 5-man units with ratings, four factors and shot zones. |
+| [wbb_matchup_stints](additional/analytics-3.md#wbb_matchup_stints) | Women's college matchup stints: per game, each stretch with the same ten players on the floor. |
 | [wbb_official_seasons](additional/analytics-3.md#wbb_official_seasons) | Women's college official season profiles: games, fouls and FTA per game, pace and home splits. |
 | [wbb_play_styles](additional/analytics-3.md#wbb_play_styles) | Women's college player play-style archetypes: box, shot and lineup-role features (BB-D20). |
 | [wbb_player_game_expected_box](additional/analytics-3.md#wbb_player_game_expected_box) | Women's college points, rebounds and assists per player-game against his season, per minute and usage-adjusted. |

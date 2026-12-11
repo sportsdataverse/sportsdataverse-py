@@ -79,6 +79,7 @@ def _array_order_compile(pbp: pl.DataFrame, league: str) -> pl.DataFrame:
             sub.with_columns(
                 pl.lit(p0, dtype=pl.Float64).alias("pregame_home_prob"),
                 wp.get_column("home_win_prob").cast(pl.Float64),
+                pl.lit(False).alias("wp_pace_prior"),
             )
         )
     return pl.concat(frames).sort(["game_id", "game_play_number"])
@@ -219,7 +220,7 @@ def test_input_columns_survive_the_sort() -> None:
         pl.col("game_play_number").alias("__wp_play_order")
     )
     out = _compile(repaired, "mens")
-    assert out.columns == [*repaired.columns, "pregame_home_prob", "home_win_prob"]
+    assert out.columns == [*repaired.columns, "pregame_home_prob", "home_win_prob", "wp_pace_prior"]
     assert out.select("id", "__wp_play_order").sort("id").equals(repaired.select("id", "__wp_play_order").sort("id"))
 
 

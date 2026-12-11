@@ -1232,8 +1232,8 @@
   group: provider-gates
   finding: B-M35
   file: sportsdataverse/scrape/ncaa/parse.py
-  snippet: 'pbp_df = parse_ncaa_bb_game_pbp(pbp_html, contest_id, period_model=wbb_period_model(season))'
-  mutant: 'pbp_df = parse_ncaa_bb_game_pbp(pbp_html, contest_id, period_model=(4, 600, 300))'
+  snippet: 'period_model=wbb_period_model(season), order_repairs=order_repairs'
+  mutant: 'period_model=(4, 600, 300), order_repairs=order_repairs'
   test: tests/scrape/ncaa/test_parse_era.py
   expected: kill
   note: the 2015 halves-era bundle parses to 0 rows (ledger gate ncaa-era-integration)
@@ -1317,8 +1317,8 @@
   group: provider-gates
   finding: ESPN site.api 403 to DigitalOcean IPs (2026-12-02)
   file: sportsdataverse/dl_utils.py
-  snippet: 'ok = _is_data_body(twin_url, alt.json())'
-  mutant: 'ok = True'
+  snippet: 'return _is_data_body(url, response.json())'
+  mutant: 'return True'
   test: tests/test_dl_utils.py -k "espn_error_body"
   expected: kill
 - id: download-espn-twin-non-json-accepted
@@ -1326,20 +1326,134 @@
   finding: ESPN site.api 403 to DigitalOcean IPs (2026-12-02)
   file: sportsdataverse/dl_utils.py
   snippet: |-
-    except ValueError:
-                            ok = False
+    return _is_data_body(url, response.json())
+        except ValueError:
+            return False
   mutant: |-
-    except ValueError:
-                            ok = True
+    return _is_data_body(url, response.json())
+        except ValueError:
+            return True
   test: tests/test_dl_utils.py -k "twin_200_that_is_not_json"
   expected: kill
 - id: download-espn-twin-binary-accepted
   group: provider-gates
   finding: ESPN site.api 403 to DigitalOcean IPs (2026-12-02)
   file: sportsdataverse/dl_utils.py
-  snippet: '< 300 and _may_be_json(alt)'
-  mutant: '< 300'
+  snippet: |-
+    if not _may_be_json(response):
+            return False
+  mutant: |-
+    if False:
+            return False
   test: tests/test_dl_utils.py -k "binary_typed_twin"
+  expected: kill
+- id: download-espn-proxy-chain-every-retry
+  group: provider-gates
+  finding: ESPN Site API refusing both hosts (2026-12-05)
+  file: sportsdataverse/dl_utils.py
+  snippet: |-
+    proxy_url = None
+                    if alt is not None:
+  mutant: |-
+    pass
+                    if alt is not None:
+  test: tests/test_dl_utils.py -k "every_leg_refusing"
+  expected: kill
+- id: download-espn-proxy-leg-not-sticky
+  group: provider-gates
+  finding: ESPN Site API refusing both hosts (2026-12-05)
+  file: sportsdataverse/dl_utils.py
+  snippet: 'sticky = None if proxy is not None else _espn_sticky_proxy(url)'
+  mutant: 'sticky = None'
+  test: tests/test_dl_utils.py -k "answering_leg_is_used_first"
+  expected: kill
+- id: download-espn-proxy-any-host
+  group: provider-gates
+  finding: ESPN Site API refusing both hosts (2026-12-05)
+  file: sportsdataverse/dl_utils.py
+  snippet: 'if host not in _ESPN_TWINS or parts.port is not None:'
+  mutant: 'if parts.port is not None:'
+  test: tests/test_dl_utils.py -k "core_v2_403_is_not_sent"
+  expected: kill
+- id: download-espn-proxy-url-logged
+  group: provider-gates
+  finding: ESPN Site API refusing both hosts (2026-12-05)
+  file: sportsdataverse/dl_utils.py
+  snippet: 'logger.warning("HTTP 403 from %s; answered via %s", host, name)'
+  mutant: 'logger.warning("HTTP 403 from %s; answered via %s", host, proxy)'
+  test: tests/test_dl_utils.py -k "answered_via_proxybonanza"
+  expected: kill
+- id: download-espn-dead-sticky-leg-kept
+  group: provider-gates
+  finding: ESPN Site API refusing both hosts (2026-12-05)
+  file: sportsdataverse/dl_utils.py
+  snippet: 'if sticky is not None and proxy is sticky:'
+  mutant: 'if False:'
+  test: tests/test_dl_utils.py -k "sticky_leg_that_dies"
+  expected: kill
+- id: download-espn-sticky-403-carries-retries
+  group: provider-gates
+  finding: ESPN Site API refusing both hosts (2026-12-05)
+  file: sportsdataverse/dl_utils.py
+  snippet: 'proxy = None  # a sticky leg that answered 403 must not carry this call''s retries'
+  mutant: 'pass'
+  test: tests/test_dl_utils.py -k "sticky_leg_answering_403"
+  expected: kill
+- id: download-espn-proxy-404-swallowed
+  group: provider-gates
+  finding: ESPN Site API refusing both hosts (2026-12-05)
+  file: sportsdataverse/dl_utils.py
+  snippet: 'raise  # the leg reached ESPN'
+  mutant: 'continue  # the leg reached ESPN'
+  test: tests/test_dl_utils.py -k "404_through_a_leg"
+  expected: kill
+- id: download-espn-proxy-port-url
+  group: provider-gates
+  finding: ESPN Site API refusing both hosts (2026-12-05)
+  file: sportsdataverse/dl_utils.py
+  snippet: 'if host not in _ESPN_TWINS or parts.port is not None:'
+  mutant: 'if host not in _ESPN_TWINS:'
+  test: tests/test_dl_utils.py -k "url_with_a_port"
+  expected: kill
+- id: download-espn-proxy-empty-pool-cached
+  group: provider-gates
+  finding: ESPN Site API refusing both hosts (2026-12-05)
+  file: sportsdataverse/dl_utils.py
+  snippet: '_pb_pool = load_proxybonanza_pool(key, pkg, transport=_pb_transport) or None'
+  mutant: '_pb_pool = load_proxybonanza_pool(key, pkg, transport=_pb_transport)'
+  test: tests/test_dl_utils.py -k "empty-package"
+  expected: kill
+- id: download-espn-proxy-callers-proxy-chained
+  group: provider-gates
+  finding: ESPN Site API refusing both hosts (2026-12-05)
+  file: sportsdataverse/dl_utils.py
+  snippet: 'proxy_url = url if proxy is None else None'
+  mutant: 'proxy_url = url'
+  test: tests/test_dl_utils.py -k "callers_own_proxy"
+  expected: kill
+- id: download-espn-sticky-non-answer-kept
+  group: provider-gates
+  finding: ESPN Site API refusing both hosts (2026-12-05)
+  file: sportsdataverse/dl_utils.py
+  snippet: 'if sticky is not None and proxy is sticky and status != 403 and not _is_espn_answer(fetch_url, response):'
+  mutant: 'if False:'
+  test: tests/test_dl_utils.py -k "stops_answering_with_data"
+  expected: kill
+- id: download-espn-sticky-port-url
+  group: provider-gates
+  finding: ESPN Site API refusing both hosts (2026-12-05)
+  file: sportsdataverse/dl_utils.py
+  snippet: 'if os.getenv(_ENV_ESPN_PROXY) != "1" or parts.port is not None:  # the chain''s own port rule'
+  mutant: 'if os.getenv(_ENV_ESPN_PROXY) != "1":'
+  test: tests/test_dl_utils.py -k "port_never_reuses"
+  expected: kill
+- id: download-espn-dead-leg-raises
+  group: provider-gates
+  finding: ESPN Site API refusing both hosts (2026-12-05)
+  file: sportsdataverse/dl_utils.py
+  snippet: 'logger.warning("%s via %s did not answer (%s)", host, name, type(e).__name__)'
+  mutant: 'raise'
+  test: tests/test_dl_utils.py -k "every_leg_refusing"
   expected: kill
 
 # --- task 1.5: model and analytics gates (ledger test-harness.md) ------------------------------------
@@ -1921,7 +2035,7 @@
 - id: nfl-muffed-punt-opens-a-drive
   group: nfl-series
   finding: EX-1.1-a
-  file: sportsdataverse/nfl/nfl_pbp.py
+  file: sportsdataverse/football/fixed_drives.py
   snippet: 'muffed_punt = type_txt.is_in(["Punt Team Fumble Recovery", "Muffed Punt Recovery (Opponent)"])'
   mutant: 'muffed_punt = type_txt.is_in(["__none__"])'
   test: tests/nfl/test_nfl_whole_game_oracle.py::test_nflverse_series_fixed_drive[401671740]
@@ -1931,7 +2045,7 @@
 - id: nfl-timeout-row-has-no-posteam
   group: nfl-series
   finding: C-M3
-  file: sportsdataverse/nfl/nfl_pbp.py
+  file: sportsdataverse/football/fixed_drives.py
   snippet: 'pl.when(type_txt.str.contains(r"(?i)timeout"))'
   mutant: 'pl.when(pl.lit(False))'
   test: tests/nfl/test_nfl_whole_game_oracle.py::test_nflverse_series_fixed_drive[401030962]
@@ -1943,7 +2057,7 @@
 - id: nfl-kickoff-after-defensive-td-opens-a-drive
   group: nfl-series
   finding: C-M3
-  file: sportsdataverse/nfl/nfl_pbp.py
+  file: sportsdataverse/football/fixed_drives.py
   snippet: '((lag_td == 1) & (lag_pt != lag_tdteam))'
   mutant: '(pl.lit(False))'
   test: tests/nfl/test_nfl_whole_game_oracle.py::test_nflverse_series_fixed_drive[401326467]
@@ -1953,7 +2067,7 @@
 - id: nfl-defensive-score-td-team
   group: nfl-series
   finding: C-M3
-  file: sportsdataverse/nfl/nfl_pbp.py
+  file: sportsdataverse/football/fixed_drives.py
   snippet: '.when(pl.col("defense_score_play") == True)'
   mutant: '.when(pl.lit(False))'
   test: tests/nfl/test_nfl_whole_game_oracle.py::test_nflverse_series_fixed_drive[401326467]
@@ -1974,7 +2088,7 @@
                         .pipe(self.__add_spread_time)
                         .pipe(self.__add_description_features)
                         # __process_epa drops it in the full pipeline; the cleaning run never reaches it.
-                        .drop("_kick_spot", "_kicker_recovers", strict=False)
+                        .drop("_kick_spot", "_kicker_recovers", "_yds_rushed_play", "_yds_receiving_play", strict=False)
                     )
   mutant: |-
     .pipe(self.__refine_play_types_post_attribution)
@@ -1985,7 +2099,7 @@
                         .pipe(self.__add_spread_time)
                         .pipe(self.__add_description_features)
                         # __process_epa drops it in the full pipeline; the cleaning run never reaches it.
-                        .drop("_kick_spot", "_kicker_recovers", strict=False)
+                        .drop("_kick_spot", "_kicker_recovers", "_yds_rushed_play", "_yds_receiving_play", strict=False)
                     )
   test: tests/nfl/test_nfl_whole_game_oracle.py::test_nflverse_series_first_down_penalty_cleaning_pipeline[401547449]
   expected: kill
@@ -6818,7 +6932,7 @@
   group: nfl-end-state
   finding: EX-2.3-a
   file: sportsdataverse/nfl/nfl_pbp.py
-  snippet: '.drop("_kick_spot", "_kicker_recovers", strict=False)'
+  snippet: '.drop("_kick_spot", "_kicker_recovers", "_yds_rushed_play", "_yds_receiving_play", strict=False)'
   mutant: '.drop("_no_such_column", strict=False)'
   test: tests/nfl/test_nfl_whole_game_oracle.py::test_kickoff_touchback_cleaning_pipeline_has_no_kick_spot_column
   expected: kill
@@ -8721,8 +8835,8 @@
   group: nfl-shield
   finding: SHIELD-PARITY
   file: sportsdataverse/nfl/shield_pbp/build.py
-  snippet: '    return _fold_relocations(df.drop("_points_home", "_points_away"))'
-  mutant: '    return df.drop("_points_home", "_points_away")'
+  snippet: '    return add_sdv_extras(_fold_relocations(df.drop("_points_home", "_points_away")))'
+  mutant: '    return add_sdv_extras(df.drop("_points_home", "_points_away"))'
   test: tests/nfl/shield_pbp/test_build.py -k "relocated_club"
   expected: kill
   note: nflverse names SD / OAK / STL by LAC / LV / LA in its team columns (2005 / 2015 agreement ~0.91 without it).
@@ -10556,6 +10670,36 @@
   test: tests/nba/test_nba_epv.py::test_transition_state_is_known_as_of_each_event
   expected: kill
   note: The pro boosters were refit on BB-D7's 8 s window (2026-11-17); the old 10 s would feed them a transition state they were not fitted on.
+
+- id: bb-epv-zone-shared-rim
+  group: bb-epv
+  finding: G-rim
+  file: sportsdataverse/nba/nba_epv.py
+  snippet: 'is_rim(rim_distance_ft(ev.columns), pl.col("sub_type"))'
+  mutant: '(pl.col("shot_distance").fill_null(0) < 4)'
+  test: tests/nba/test_nba_epv.py::test_shot_zones_are_coded_and_matter
+  expected: kill
+  note: The boosters were refit on the shared rim (2026-12-07); the old whole-foot cut keeps 178 fixture twos the coordinates put under 4 ft out of the rim zone.
+
+- id: bb-epv-college-chart
+  group: bb-epv
+  finding: G-rim
+  file: sportsdataverse/mbb/mbb_epv.py
+  snippet: 'charted = pl.col("_chart_ft") if "_chart_ft" in pbp.columns else pl.lit(None, dtype=pl.Float64)'
+  mutant: 'charted = pl.lit(None, dtype=pl.Float64)'
+  test: tests/mbb/test_mbb_epv.py::test_the_chart_places_the_shots_it_pairs
+  expected: kill
+  note: The college boosters were fitted on the chart's distances (2026-12-07); without them every two takes a stand-in zone.
+
+- id: bb-epv-college-short-stand-in
+  group: bb-epv
+  finding: G-rim
+  file: sportsdataverse/mbb/mbb_epv.py
+  snippet: '_SHORT_TWO_FEET: Final[float] = 8.0'
+  mutant: '_SHORT_TWO_FEET: Final[float] = 0.0'
+  test: tests/mbb/test_mbb_epv.py::test_the_chart_places_the_shots_it_pairs
+  expected: kill
+  note: College EPV's zone 2 for a two the chart does not place (another two in the paint); at 0 ft it is the rim again, the rule before the shared rim.
 
 - id: bb-ctg-alias-never-overwrites
   group: bb-ctg-aliases
@@ -14152,3 +14296,122 @@
   test: tests/common/test_ratings_iterative.py
   expected: kill
   note: Checking after every loop exit, a break included, would warn on a solve that met tol early.
+
+# --- NFL opponent-adjusted EPA per drive (nfl_ratings.fei_ratings) ------------------------------
+- id: nfl-fei-net-sign
+  group: nfl-fei
+  finding: nfl-fei
+  file: sportsdataverse/nfl/nfl_ratings.py
+  snippet: 'fei_net=pl.col("off_coef") - pl.col("def_coef"),'
+  mutant: 'fei_net=pl.col("off_coef") + pl.col("def_coef"),'
+  test: tests/nfl/test_nfl_ratings_oracle.py -k fei_levels
+  expected: kill
+  note: fei_net must stay fei_off - fei_def; the level gate checks the identity and the raw scale
+- id: nfl-fei-intercept-dropped
+  group: nfl-fei
+  finding: nfl-fei
+  file: sportsdataverse/nfl/nfl_ratings.py
+  snippet: 'fei_off=pl.col("off_coef") + intercept,'
+  mutant: 'fei_off=pl.col("off_coef"),'
+  test: tests/nfl/test_nfl_ratings_oracle.py -k fei_levels
+  expected: kill
+  note: the levels are absolute (EPA per drive vs an average defense), not centered coefficients
+- id: nfl-fei-per-play-not-per-drive
+  group: nfl-fei
+  finding: nfl-fei
+  file: sportsdataverse/nfl/nfl_ratings.py
+  snippet: '            pl.col("epa").sum(),'
+  mutant: '            pl.col("epa").mean(),'
+  test: tests/nfl/test_nfl_ratings.py -k rates_per_drive
+  expected: kill
+  note: drive value is the summed EPA of the drive; a mean rates per play
+- id: nfl-fei-kneels-kept
+  group: nfl-fei
+  finding: nfl-fei
+  file: sportsdataverse/nfl/nfl_ratings.py
+  snippet: '& (pl.col("qb_kneel").fill_null(0) != 1)'
+  mutant: '& pl.lit(True)'
+  test: tests/nfl/test_nfl_ratings.py -k drops_kneels
+  expected: kill
+  note: kneel-downs leave the drive sum, as cfb_ratings drops them
+- id: nfl-fei-neutral-ignored
+  group: nfl-fei
+  finding: nfl-fei
+  file: sportsdataverse/nfl/nfl_ratings.py
+  snippet: 'pl.when(pl.col("location") == "Neutral")'
+  mutant: 'pl.when(pl.lit(False))'
+  test: tests/nfl/test_nfl_ratings.py -k neutral_site
+  expected: kill
+  note: a neutral-site drive carries hfa 0, not +1/-1 off home_team
+- id: nfl-fei-def-rank-direction
+  group: nfl-fei
+  finding: nfl-fei
+  file: sportsdataverse/nfl/nfl_ratings.py
+  snippet: 'fei_def_rank=pl.col("fei_def").rank(method="dense", descending=False)'
+  mutant: 'fei_def_rank=pl.col("fei_def").rank(method="dense", descending=True)'
+  test: tests/nfl/test_nfl_ratings.py -k schema_asof_and_nonmarket
+  expected: kill
+  note: fewer EPA allowed per drive ranks better, as fei_def_rank in cfb_ratings
+- id: nfl-fei-drive-takes-first-posteam
+  group: nfl-fei
+  finding: nfl-fei
+  file: sportsdataverse/nfl/nfl_ratings.py
+  snippet: '.group_by("game_id", "fixed_drive", "posteam", maintain_order=True)'
+  mutant: '.group_by("game_id", "fixed_drive", pl.col("posteam").first().over("game_id", "fixed_drive"), maintain_order=True)'
+  test: tests/nfl/test_nfl_ratings.py -k two_team_drive
+  expected: kill
+  note: a fixed_drive with two possession teams (a return turnover) credits each team its own plays
+- id: nfl-fei-kicks-kept
+  group: nfl-fei
+  finding: nfl-fei
+  file: sportsdataverse/nfl/nfl_ratings.py
+  snippet: '& pl.col("play_type").is_in(["kickoff", "punt"]).fill_null(False).not_()'
+  mutant: '& pl.lit(True)'
+  test: tests/nfl/test_nfl_ratings.py -k kickoffs_and_punts
+  expected: kill
+  note: kick coverage and returns stay in adj_st_epa, out of the drive sums
+- id: nfl-fei-asof-bypassed
+  group: nfl-fei
+  finding: nfl-fei
+  file: sportsdataverse/nfl/nfl_ratings.py
+  snippet: '.pipe(_add_fei, fei_ratings(dated, config=cfg))'
+  mutant: '.pipe(_add_fei, fei_ratings(plays, config=cfg))'
+  test: tests/nfl/test_nfl_ratings.py -k schema_asof
+  expected: kill
+  note: the drive fit honors the as_of_date boundary like the per-play fits
+- id: nfl-fei-off-coef-ignored
+  group: nfl-fei
+  finding: nfl-fei
+  file: sportsdataverse/nfl/nfl_ratings.py
+  snippet: '        fei_off=pl.col("off_coef") + intercept,'
+  mutant: '        fei_off=pl.col("off_coef") * 0 + intercept,'
+  test: tests/nfl/test_nfl_ratings.py -k defense_faced
+  expected: kill
+  note: the offense rating is the fitted coefficient, not a league constant
+- id: nfl-fei-snapless-fragments-kept
+  group: nfl-fei
+  finding: nfl-fei
+  file: sportsdataverse/nfl/nfl_ratings.py
+  snippet: '        .filter("snap")'
+  mutant: '        .filter(pl.lit(True))'
+  test: tests/nfl/test_nfl_ratings.py -k snapless
+  expected: kill
+  note: an extra point alone after a return touchdown is not an offensive drive
+- id: nfl-fei-untyped-plays-dropped
+  group: nfl-fei
+  finding: nfl-fei
+  file: sportsdataverse/nfl/nfl_ratings.py
+  snippet: '& pl.col("play_type").is_in(["kickoff", "punt"]).fill_null(False).not_()'
+  mutant: '& pl.col("play_type").is_in(["kickoff", "punt"]).fill_null(True).not_()'
+  test: tests/nfl/test_nfl_ratings.py -k snapless
+  expected: kill
+  note: a play with no play_type stays in its drive's sum
+- id: nfl-fei-warns-always
+  group: nfl-fei
+  finding: nfl-fei
+  file: sportsdataverse/nfl/nfl_ratings.py
+  snippet: '    if ratings.height > 0 and fei.height == 0:'
+  mutant: '    if ratings.height > 0:'
+  test: tests/nfl/test_nfl_ratings.py -k schema_asof
+  expected: kill
+  note: the all-null warning fires only when the drive fit is empty

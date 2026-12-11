@@ -37,10 +37,11 @@ or in the short midrange.
 
 **Zones** reuse the season profile's classifiers (BB-D35) on the play coordinates. The pros use
 :func:`~sportsdataverse.nba.nba_shot_zones.add_shot_zones`: ``rim`` the restricted area (under 4
-ft), ``short_mid`` 4 to under 8 ft and within 8 ft of the hoop to either side,
+ft from the coordinates, :func:`~sportsdataverse._common.shot_rim.is_rim`), ``short_mid`` 4 to under 8 ft
+and within 8 ft of the hoop to either side,
 ``midrange`` any other two, ``corner3`` a three in the band below the break (also 22 ft out for
 the NBA) and ``above_break3`` any other three. College uses the NCAA shot chart's geometry
-(:func:`~sportsdataverse.mbb.mbb_shot_quality_constants.get_constants`): ``rim`` within 4 ft,
+(:func:`~sportsdataverse.mbb.mbb_shot_quality_constants.get_constants`): ``rim`` under 4 ft,
 ``short_mid`` within 15 ft, ``midrange`` beyond, ``corner3`` 21 ft or more to the side within 9
 ft of the baseline. A shot's value is the play's own. Each zone has ``_fga``, ``_fgm``,
 ``_efg_pct``, ``_xppp`` (expected points per attempt) and ``_poe``; the five zones and
@@ -289,7 +290,7 @@ def _zone(shots: pl.DataFrame, lg: str, located: pl.Expr) -> pl.Expr:
             .then(pl.lit("corner3"))
             .when(three)
             .then(pl.lit("above_break3"))
-            .when(dist <= c.rim_radius_ft)
+            .when(dist < c.rim_radius_ft)
             .then(pl.lit("rim"))
             .when(dist <= c.paint_radius_ft)
             .then(pl.lit("short_mid"))

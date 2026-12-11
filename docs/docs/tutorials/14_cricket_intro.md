@@ -309,6 +309,8 @@ if isinstance(summary_raw, dict):
 ```
 
     ✅ match summary 1535465
+
+
     Top-level keys: ['notes', 'gameInfo', 'debuts', 'rosters', 'matchcards', 'leaders', 'article', 'videos', 'news', 'header', 'wallclockAvailable', 'meta', 'standings']
 
 
@@ -526,8 +528,6 @@ else:
 ```
 
     <class 'polars.dataframe.frame.DataFrame'> (11, 12)
-
-
     <class 'pandas.DataFrame'>
 
 
@@ -558,11 +558,11 @@ else:
     │ ---                             ┆ ---                  ┆ ---          │
     │ str                             ┆ str                  ┆ str          │
     ╞═════════════════════════════════╪══════════════════════╪══════════════╡
-    │ Stuart Law resigns as Nepal me… ┆ 2026-11-30T18:27:06Z ┆ HeadlineNews │
-    │ Taide's 53-ball 88 sets up com… ┆ 2026-11-30T16:40:05Z ┆ Recap        │
-    │ Prasad trumps Suryakumar and D… ┆ 2026-11-30T16:39:22Z ┆ Recap        │
-    │ Chahar leads Rajasthan's demol… ┆ 2026-11-30T16:39:52Z ┆ Recap        │
-    │ Litton: Bangladesh 'haven't co… ┆ 2026-11-30T16:24:14Z ┆ HeadlineNews │
+    │ Powerhouse Perth Scorchers emb… ┆ 2026-12-07T04:46:53Z ┆ Story        │
+    │ Rawat included for ODIs in Sou… ┆ 2026-12-07T04:46:53Z ┆ HeadlineNews │
+    │ Even without sandpaper, Austra… ┆ 2026-12-06T23:01:18Z ┆ Story        │
+    │ Safvan, Salam power Baroda to … ┆ 2026-12-06T16:00:02Z ┆ Recap        │
+    │ Liam Patterson-White: 'I pride… ┆ 2026-12-06T14:50:48Z ┆ Story        │
     └─────────────────────────────────┴──────────────────────┴──────────────┘
 
 

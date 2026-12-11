@@ -244,6 +244,42 @@ columns:
 - name: foul_tech_class
   type: character
   description: ''
+- name: possession_start_type
+  type: character
+  description: ''
+- name: is_ato
+  type: logical
+  description: ''
+- name: seconds_into_possession
+  type: double
+  description: ''
+- name: is_putback
+  type: logical
+  description: ''
+- name: is_and_one
+  type: logical
+  description: ''
+- name: ft_trip_id
+  type: Int32
+  description: ''
+- name: ft_trip_kind
+  type: character
+  description: ''
+- name: is_end_period_heave
+  type: logical
+  description: ''
+- name: is_clutch
+  type: logical
+  description: ''
+- name: team_fouls_period
+  type: integer
+  description: ''
+- name: is_foul_to_give
+  type: logical
+  description: ''
+- name: is_intentional_foul
+  type: logical
+  description: ''
 - name: ft_awarded
   type: integer
   description: ''

@@ -7,6 +7,11 @@ toc_max_heading_level: 2
 ---
 # National League — National League app API (www.nationalleague.ch/api, Switzerland) — Team
 
+**See also** (this API family):
+
+- [National League](https://www.nationalleague.ch/) — the league site whose app serves this API
+- [fastRhockey](https://fastRhockey.sportsdataverse.org) — the SportsDataverse hockey package for R
+
 ## nl_team_schedule
 
 One team's games for one season.

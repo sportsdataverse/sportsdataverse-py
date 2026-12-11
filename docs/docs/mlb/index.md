@@ -10,7 +10,7 @@ description: "sdv-py MLB: endpoint references, dataset loaders and parsers for M
 | Source | APIs / hosts | Functions | Auth |
 |---|---|---:|---|
 | [ESPN](#espn) | `cdn.espn.com`, `site.api.espn.com`, `site.web.api.espn.com` +1 more | 125 | none |
-| [sportsdataverse-data releases](#sportsdataverse-data-releases) | `github.com` | 36 | none |
+| [sportsdataverse-data releases](#sportsdataverse-data-releases) | `github.com` | 37 | none |
 | [MLB Stats API](#mlb-stats-api) | `statsapi.mlb.com` | 79 | none |
 | [Baseball Savant (Statcast)](#baseball-savant-statcast) | `baseballsavant.mlb.com` | 43 | none |
 | [Chadwick Baseball Bureau register](#chadwick-baseball-bureau-register) | `github.com` | 1 | none |
@@ -32,7 +32,7 @@ description: "sdv-py MLB: endpoint references, dataset loaders and parsers for M
 
 | Reference | Functions |
 |---|---:|
-| [sportsdataverse-data releases](reference/loaders) | 36 |
+| [sportsdataverse-data releases](reference/loaders) | 37 |
 
 ## MLB Stats API {#mlb-stats-api}
 
@@ -91,8 +91,8 @@ description: "sdv-py MLB: endpoint references, dataset loaders and parsers for M
 - [`pbp_base_out_states`](reference/additional/models-and-calculators#pbp_base_out_states)
 - [`pearson_corr`](reference/additional/models-and-calculators#pearson_corr)
 - [`prop_over_prob`](reference/additional/models-and-calculators#prop_over_prob)
-- [`run_value`](reference/additional/models-and-calculators#run_value)
-- [`spearman_corr`](reference/additional/models-and-calculators#spearman_corr)
+- [`run_value`](reference/additional/models-and-calculators-2#run_value)
+- [`spearman_corr`](reference/additional/models-and-calculators-2#spearman_corr)
 
 ### Analytics {#analytics}
 
@@ -121,7 +121,7 @@ description: "sdv-py MLB: endpoint references, dataset loaders and parsers for M
 - [`predict_sb_success`](reference/additional/analytics#predict_sb_success)
 - [`sb_attempts_from_pitches`](reference/additional/analytics#sb_attempts_from_pitches)
 - [`sb_success_surface`](reference/additional/analytics#sb_success_surface)
-- [`siera_like`](reference/additional/analytics#siera_like)
+- [`siera_like`](reference/additional/analytics-2#siera_like)
 - [`tto_penalty_table`](reference/additional/analytics-2#tto_penalty_table)
 - [`x_era`](reference/additional/analytics-2#x_era)
 
@@ -240,20 +240,34 @@ Each `sportsdataverse` function and its equivalent in the sister R package, [`ba
 | [`load_mlb_group_aliases`](reference/loaders/other#load_mlb_group_aliases) | [`load_mlb_group_aliases`](https://billpetti.github.io/baseballr/reference/load_mlb_group_aliases.html) |
 | [`load_mlb_group_seasons`](reference/loaders/other#load_mlb_group_seasons) | [`load_mlb_group_seasons`](https://billpetti.github.io/baseballr/reference/load_mlb_group_seasons.html) |
 | [`load_mlb_groups`](reference/loaders/other#load_mlb_groups) | [`load_mlb_groups`](https://billpetti.github.io/baseballr/reference/load_mlb_groups.html) |
+| [`load_mlb_leverage_index`](reference/loaders/other#load_mlb_leverage_index) | [`load_mlb_leverage_index`](https://billpetti.github.io/baseballr/reference/load_mlb_leverage_index.html) |
 | [`load_mlb_oaa`](reference/loaders/other#load_mlb_oaa) | [`load_mlb_oaa`](https://billpetti.github.io/baseballr/reference/load_mlb_oaa.html) |
+| [`load_mlb_oaa_direction`](reference/loaders/other#load_mlb_oaa_direction) | [`load_mlb_oaa_direction`](https://billpetti.github.io/baseballr/reference/load_mlb_oaa_direction.html) |
 | [`load_mlb_park_dimensions`](reference/loaders/other#load_mlb_park_dimensions) | [`load_mlb_park_dimensions`](https://billpetti.github.io/baseballr/reference/load_mlb_park_dimensions.html) |
+| [`load_mlb_pbp`](reference/loaders/other#load_mlb_pbp) | [`load_mlb_pbp`](https://billpetti.github.io/baseballr/reference/load_mlb_pbp.html) |
+| [`load_mlb_pitches`](reference/loaders/other#load_mlb_pitches) | [`load_mlb_pitches`](https://billpetti.github.io/baseballr/reference/load_mlb_pitches.html) |
 | [`load_mlb_re24_matrix`](reference/loaders/other#load_mlb_re24_matrix) | [`load_mlb_re24_matrix`](https://billpetti.github.io/baseballr/reference/load_mlb_re24_matrix.html) |
+| [`load_mlb_runners`](reference/loaders/other#load_mlb_runners) | [`load_mlb_runners`](https://billpetti.github.io/baseballr/reference/load_mlb_runners.html) |
+| [`load_mlb_schedule`](reference/loaders/other#load_mlb_schedule) | [`load_mlb_schedule`](https://billpetti.github.io/baseballr/reference/load_mlb_schedule.html) |
+| [`load_mlb_statcast`](reference/loaders/other#load_mlb_statcast) | [`load_mlb_statcast`](https://billpetti.github.io/baseballr/reference/load_mlb_statcast.html) |
 | [`load_mlb_stuff_plus`](reference/loaders/other#load_mlb_stuff_plus) | [`load_mlb_stuff_plus`](https://billpetti.github.io/baseballr/reference/load_mlb_stuff_plus.html) |
+| [`load_mlb_team_aliases`](reference/loaders/other#load_mlb_team_aliases) | [`load_mlb_team_aliases`](https://billpetti.github.io/baseballr/reference/load_mlb_team_aliases.html) |
 | [`load_mlb_team_group_seasons`](reference/loaders/other#load_mlb_team_group_seasons) | [`load_mlb_team_group_seasons`](https://billpetti.github.io/baseballr/reference/load_mlb_team_group_seasons.html) |
 | [`load_mlb_we_table`](reference/loaders/other#load_mlb_we_table) | [`load_mlb_we_table`](https://billpetti.github.io/baseballr/reference/load_mlb_we_table.html) |
 | [`load_mlb_wpa`](reference/loaders/other#load_mlb_wpa) | [`load_mlb_wpa`](https://billpetti.github.io/baseballr/reference/load_mlb_wpa.html) |
 | [`load_mlb_xera`](reference/loaders/other#load_mlb_xera) | [`load_mlb_xera`](https://billpetti.github.io/baseballr/reference/load_mlb_xera.html) |
+| [`load_ncaa_baseball_games`](reference/loaders/ncaa#load_ncaa_baseball_games) | [`load_ncaa_baseball_games`](https://billpetti.github.io/baseballr/reference/load_ncaa_baseball_games.html) |
 | [`load_ncaa_baseball_group_aliases`](reference/loaders/ncaa#load_ncaa_baseball_group_aliases) | [`load_ncaa_baseball_group_aliases`](https://billpetti.github.io/baseballr/reference/load_ncaa_baseball_group_aliases.html) |
 | [`load_ncaa_baseball_group_seasons`](reference/loaders/ncaa#load_ncaa_baseball_group_seasons) | [`load_ncaa_baseball_group_seasons`](https://billpetti.github.io/baseballr/reference/load_ncaa_baseball_group_seasons.html) |
 | [`load_ncaa_baseball_groups`](reference/loaders/ncaa#load_ncaa_baseball_groups) | [`load_ncaa_baseball_groups`](https://billpetti.github.io/baseballr/reference/load_ncaa_baseball_groups.html) |
+| [`load_ncaa_baseball_linescore`](reference/loaders/ncaa#load_ncaa_baseball_linescore) | [`load_ncaa_baseball_linescore`](https://billpetti.github.io/baseballr/reference/load_ncaa_baseball_linescore.html) |
 | [`load_ncaa_baseball_pbp`](reference/loaders/ncaa#load_ncaa_baseball_pbp) | [`load_ncaa_baseball_pbp`](https://billpetti.github.io/baseballr/reference/load_ncaa_baseball_pbp.html) |
+| [`load_ncaa_baseball_player_stats`](reference/loaders/ncaa#load_ncaa_baseball_player_stats) | [`load_ncaa_baseball_player_stats`](https://billpetti.github.io/baseballr/reference/load_ncaa_baseball_player_stats.html) |
+| [`load_ncaa_baseball_rosters`](reference/loaders/ncaa#load_ncaa_baseball_rosters) | [`load_ncaa_baseball_rosters`](https://billpetti.github.io/baseballr/reference/load_ncaa_baseball_rosters.html) |
 | [`load_ncaa_baseball_schedule`](reference/loaders/ncaa#load_ncaa_baseball_schedule) | [`load_ncaa_baseball_schedule`](https://billpetti.github.io/baseballr/reference/load_ncaa_baseball_schedule.html) |
+| [`load_ncaa_baseball_situational_stats`](reference/loaders/ncaa#load_ncaa_baseball_situational_stats) | [`load_ncaa_baseball_situational_stats`](https://billpetti.github.io/baseballr/reference/load_ncaa_baseball_situational_stats.html) |
 | [`load_ncaa_baseball_team_group_seasons`](reference/loaders/ncaa#load_ncaa_baseball_team_group_seasons) | [`load_ncaa_baseball_team_group_seasons`](https://billpetti.github.io/baseballr/reference/load_ncaa_baseball_team_group_seasons.html) |
+| [`load_ncaa_baseball_team_stats`](reference/loaders/ncaa#load_ncaa_baseball_team_stats) | [`load_ncaa_baseball_team_stats`](https://billpetti.github.io/baseballr/reference/load_ncaa_baseball_team_stats.html) |
 | [`load_ncaa_baseball_teams`](reference/loaders/ncaa#load_ncaa_baseball_teams) | [`load_ncaa_baseball_teams`](https://billpetti.github.io/baseballr/reference/load_ncaa_baseball_teams.html) |
 | [`mlb_all_star_ballot`](reference/mlb_api/all#mlb_all_star_ballot) | [`mlb_all_star_ballots`](https://billpetti.github.io/baseballr/reference/mlb_all_star_ballots.html) |
 | [`mlb_all_star_final_vote`](reference/mlb_api/all#mlb_all_star_final_vote) | [`mlb_all_star_final_vote`](https://billpetti.github.io/baseballr/reference/mlb_all_star_final_vote.html) |

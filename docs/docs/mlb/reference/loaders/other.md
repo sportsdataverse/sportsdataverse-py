@@ -364,6 +364,11 @@ load_mlb_schedule(seasons=2024)
 ## load_mlb_expected_stats
 
 Release: [mlb_hitting_models](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_hitting_models) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_hitting_models/mlb_expected_stats_{season}.parquet`
+
+:::caution[Coverage]
+Season-type split: until the sportsdataverse-data mlb_*_models releases are rebuilt with the season-type split, a season's default (regular) asset may still hold the whole year, spring training and the postseason included, and its postseason asset may be missing (that season is skipped with a warning). Rows published before the rebuild do not carry the season-type filter.
+:::
+
 ### Returns {#load_mlb_expected_stats-returns}
 
 | col_name | type | description |
@@ -385,6 +390,11 @@ load_mlb_expected_stats(seasons=2024)
 ## load_mlb_expected_hr
 
 Release: [mlb_hitting_models](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_hitting_models) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_hitting_models/mlb_expected_hr_{season}.parquet`
+
+:::caution[Coverage]
+Season-type split: until the sportsdataverse-data mlb_*_models releases are rebuilt with the season-type split, a season's default (regular) asset may still hold the whole year, spring training and the postseason included, and its postseason asset may be missing (that season is skipped with a warning). Rows published before the rebuild do not carry the season-type filter.
+:::
+
 ### Returns {#load_mlb_expected_hr-returns}
 
 | col_name | type | description |
@@ -419,6 +429,11 @@ load_mlb_batter_projection(seasons=2024)
 ## load_mlb_oaa
 
 Release: [mlb_fielding_models](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_fielding_models) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_fielding_models/mlb_oaa_{season}.parquet`
+
+:::caution[Coverage]
+Season-type split: until the sportsdataverse-data mlb_*_models releases are rebuilt with the season-type split, a season's default (regular) asset may still hold the whole year, spring training and the postseason included, and its postseason asset may be missing (that season is skipped with a warning). Rows published before the rebuild do not carry the season-type filter.
+:::
+
 ### Returns {#load_mlb_oaa-returns}
 
 | col_name | type | description |
@@ -433,9 +448,37 @@ Release: [mlb_fielding_models](https://github.com/sportsdataverse/sportsdatavers
 load_mlb_oaa(seasons=2024)
 ```
 
+## load_mlb_oaa_direction
+
+Release: [mlb_fielding_models](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_fielding_models) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_fielding_models/mlb_oaa_direction_{season}.parquet`
+
+:::caution[Coverage]
+Season-type split: until the sportsdataverse-data mlb_*_models releases are rebuilt with the season-type split, a season's default (regular) asset may still hold the whole year, spring training and the postseason included, and its postseason asset may be missing (that season is skipped with a warning). Rows published before the rebuild do not carry the season-type filter.
+:::
+
+### Returns {#load_mlb_oaa_direction-returns}
+
+| col_name | type | description |
+|---|---|---|
+| `fielder_id` | String | MLBAM identifier of the fielder charged with the ball in play, resolved from whichever fielder_N column matches the responsible position and published as a string rather than an integer. |
+| `position` | Int64 | Responsible fielding position (Savant hit_location, 2 catcher through 9 right field) the fielder was charged at; balls the pitcher fields are not scored. |
+| `direction` | String | Where the ball went relative to the position's median landing spot: in (shallower), back (deeper) or lateral (the sideways arc is the larger move). An approximation of Savant's start-position split, which the public feed cannot reproduce. |
+| `opportunities` | UInt32 | Balls in play charged to this fielder at this position in this direction. |
+| `oaa` | Float64 | Outs above average over this direction's balls in play; the in, back and lateral rows of a fielder-position sum to that fielder-position's load_mlb_oaa value. |
+| `season` | Int64 | Season the row describes. |
+
+```python
+load_mlb_oaa_direction(seasons=2026)
+```
+
 ## load_mlb_catcher_framing
 
 Release: [mlb_fielding_models](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_fielding_models) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_fielding_models/mlb_catcher_framing_{season}.parquet`
+
+:::caution[Coverage]
+Season-type split: until the sportsdataverse-data mlb_*_models releases are rebuilt with the season-type split, a season's default (regular) asset may still hold the whole year, spring training and the postseason included, and its postseason asset may be missing (that season is skipped with a warning). Rows published before the rebuild do not carry the season-type filter.
+:::
+
 ### Returns {#load_mlb_catcher_framing-returns}
 
 | col_name | type | description |
@@ -453,6 +496,11 @@ load_mlb_catcher_framing(seasons=2024)
 ## load_mlb_xera
 
 Release: [mlb_pitching_models](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_pitching_models) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_pitching_models/mlb_xera_{season}.parquet`
+
+:::caution[Coverage]
+Season-type split: until the sportsdataverse-data mlb_*_models releases are rebuilt with the season-type split, a season's default (regular) asset may still hold the whole year, spring training and the postseason included, and its postseason asset may be missing (that season is skipped with a warning). Rows published before the rebuild do not carry the season-type filter.
+:::
+
 ### Returns {#load_mlb_xera-returns}
 
 | col_name | type | description |
@@ -469,6 +517,11 @@ load_mlb_xera(seasons=2024)
 ## load_mlb_stuff_plus
 
 Release: [mlb_pitching_models](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_pitching_models) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_pitching_models/mlb_stuff_plus_{season}.parquet`
+
+:::caution[Coverage]
+Season-type split: until the sportsdataverse-data mlb_*_models releases are rebuilt with the season-type split, a season's default (regular) asset may still hold the whole year, spring training and the postseason included, and its postseason asset may be missing (that season is skipped with a warning). Rows published before the rebuild do not carry the season-type filter.
+:::
+
 ### Returns {#load_mlb_stuff_plus-returns}
 
 | col_name | type | description |
@@ -486,6 +539,11 @@ load_mlb_stuff_plus(seasons=2024)
 ## load_mlb_command_plus
 
 Release: [mlb_pitching_models](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_pitching_models) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_pitching_models/mlb_command_plus_{season}.parquet`
+
+:::caution[Coverage]
+Season-type split: until the sportsdataverse-data mlb_*_models releases are rebuilt with the season-type split, a season's default (regular) asset may still hold the whole year, spring training and the postseason included, and its postseason asset may be missing (that season is skipped with a warning). Rows published before the rebuild do not carry the season-type filter.
+:::
+
 ### Returns {#load_mlb_command_plus-returns}
 
 | col_name | type | description |

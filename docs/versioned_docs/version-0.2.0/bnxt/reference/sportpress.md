@@ -17,6 +17,12 @@ toc_max_heading_level: 2
 
 > **Note:** Data notes: a team's box total can differ from the schedule final score on about 18 of 1,246 sampled team boxes (mostly 2024-25, by 2-21 points); the frames report what the API serves. `nationality_code` is dirty (lower case, `USA/BEL` pairs, empty, `HOL`). Names differ by language and sponsor: join on ids. Contact and social fields are dropped; only a player's public birth date is kept. The sibling tenants sopron.sportpress.info and beac.sportpress.info are not wrapped.
 
+**See also** (this API family):
+
+- [BNXT League](https://bnxtleague.com) — the site whose Sportpress backend these wrappers read
+- [wehoop](https://wehoop.sportsdataverse.org) — SportsDataverse women's basketball (R)
+- [hoopR](https://hoopR.sportsdataverse.org) — SportsDataverse men's basketball (R)
+
 ## Game
 
 | Function | Summary |

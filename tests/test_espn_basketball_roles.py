@@ -187,13 +187,22 @@ def test_jump_ball_winner_is_on_the_recoverers_team(monkeypatch: pytest.MonkeyPa
         assert w is not None and teams.get(w) == teams[r] and lo is not None and teams.get(lo) != teams[r]
 
 
-@pytest.mark.parametrize(
-    ("name", "type_text"),
-    [("nba_400829116.json.gz", "Shooting Block"), ("wbb_293170052.json.gz", "PersonalBlock")],
-)
-def test_blocking_fouls_are_fouls_not_blocks(monkeypatch: pytest.MonkeyPatch, name: str, type_text: str) -> None:
-    df, _ = _game(monkeypatch, name)
-    rows = df.filter(pl.col("type_text") == type_text)
+def test_blocking_fouls_are_fouls_not_blocks(monkeypatch: pytest.MonkeyPatch) -> None:
+    df, _ = _game(monkeypatch, "nba_400829116.json.gz")
+    rows = df.filter(pl.col("type_text") == "Shooting Block")
     assert rows.height > 0
     assert rows["foul_player_id"].eq_missing(rows["athlete_id_1"]).all()
     assert rows["block_player_id"].is_null().all()
+
+
+def test_wbb_2009_to_2013_personal_block_is_the_blocked_shot_row(monkeypatch: pytest.MonkeyPatch) -> None:
+    # WBB 2010-13 types the block row "PersonalBlock" (text "X Block." or none), right after the missed shot
+    df, _ = _game(monkeypatch, "wbb_293170052.json.gz")
+    rows = df.filter(pl.col("type_text") == "PersonalBlock")
+    assert rows.height > 0
+    assert rows["block_player_id"].eq_missing(rows["athlete_id_1"]).all()
+    assert rows["foul_player_id"].is_null().all()
+    prev = df.with_columns(pl.col("shooting_play").shift(1).alias("_prev_shot")).filter(
+        pl.col("type_text") == "PersonalBlock"
+    )
+    assert prev["_prev_shot"].all()

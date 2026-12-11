@@ -48,6 +48,7 @@ def _oaa_frame():
             "hit_location": [8] * (n * 2),
             "events": (["field_out"] * n) + (["single"] * n),
             "fielder_8": ([10] * n) + ([20] * n),
+            "game_type": ["R"] * (n * 2),
         }
     )
 
@@ -96,6 +97,7 @@ def test_by_direction_splits_partition_the_undirected_oaa():
             "fielder_7": rng.integers(1, 6, n),
             "fielder_8": rng.integers(1, 6, n),
             "fielder_9": rng.integers(1, 6, n),
+            "game_type": ["R"] * n,
         }
     )
     plain = mlb_fielding_oaa(bip)

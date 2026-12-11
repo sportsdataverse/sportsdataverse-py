@@ -9,7 +9,7 @@ the college game impact box reads (:mod:`sportsdataverse.mbb.mbb_game_impact`):
   the first event of its ``poss_num``, whose lineup is the possession's on every fixture possession;
 * the **units** and **on/off** roll up the game impact rows, with the four-factor and shot-zone
   counts of each event (:func:`sportsdataverse.mbb.mbb_lineup_seasons.ncaa_lineup_count_rows`: a
-  rim attempt is a dunk, layup, hook or tip-in);
+  rim attempt is a two under 4 ft on the shot chart, else a dunk, layup or tip-in, or a hook in the paint);
 * the **player box** (:func:`ncaa_box_events`, on the stints and in :func:`mbb_game_player_box_splits`)
   reads each event's ``player_1_id`` (shots, free throws, ``Offensive`` / ``Defensive Rebound``,
   ``Steal``, ``Blocked Shot``, ``Turnover``, ``Commits Foul``) and a made field goal's
@@ -36,10 +36,12 @@ from sportsdataverse._common.game_stints import (
     game_player_box_splits,
     game_stints,
     game_units,
+    matchup_stints,
     stint_row_schema,
 )
 from sportsdataverse.mbb.mbb_game_impact import _check_league, _events, _load_releases, ncaa_impact_rows
-from sportsdataverse.mbb.mbb_lineup_seasons import ncaa_lineup_count_rows
+from sportsdataverse._codegen_runtime import _as_season_list
+from sportsdataverse.mbb.mbb_lineup_seasons import _chart_feet, _load_shots, _rim_sources, ncaa_lineup_count_rows
 
 if TYPE_CHECKING:
     import pandas as pd
@@ -49,6 +51,7 @@ __all__ = [
     "mbb_game_player_box_splits",
     "mbb_game_stints",
     "mbb_game_units",
+    "mbb_matchup_stints",
     "ncaa_box_events",
     "ncaa_stint_rows",
 ]
@@ -238,6 +241,46 @@ def mbb_game_stints(
     return out.to_pandas() if return_as_pandas else out
 
 
+def mbb_matchup_stints(
+    seasons: int | list[int], *, league: str = "mens", return_as_pandas: bool = False
+) -> pl.DataFrame | pd.DataFrame:
+    """College matchup stints: per game, each stretch with the same ten players on the floor.
+
+    The definitions are in :func:`sportsdataverse._common.game_stints.matchup_stints`: a stint's clock runs from
+    the end of the previous one, so a period's stints add up to its length. The ``ncaa_{mbb,wbb}_matchup_stints``
+    release instead times a stint from its first action to its last and loses the gaps (about a fifth of a game).
+
+    Args:
+        seasons: A season or list of seasons, named by the year it ends (``2025`` is 2024-25).
+        league: ``"mens"`` or ``"womens"``.
+        return_as_pandas: Return a pandas frame instead of polars.
+
+    Returns:
+        One row per ``(season, game_id, stint_number)``: ``home_team_id`` / ``away_team_id`` (ESPN ids, Int64),
+        ``stint_number`` (1 = the first in the game), ``period``, ``clock_in`` / ``clock_out`` (seconds left in the
+        period), ``seconds`` / ``minutes``, ``home_player_1..5`` / ``away_player_1..5`` (NCAA player ids, String,
+        sorted), ``home_pts`` / ``away_pts``, the possessions started in it (``home_poss`` / ``away_poss``) and ``n_actions``. Empty input returns
+        that schema with zero rows.
+
+    Raises:
+        ValueError: If ``league`` is not ``"mens"`` or ``"womens"``.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.mbb.mbb_game_stints import mbb_matchup_stints
+            stints = mbb_matchup_stints(2025)
+
+        See Also:
+            * `hoopR`_ -- the R loaders for the league's releases
+
+        .. _hoopR: https://hoopR.sportsdataverse.org
+    """
+    pbp, possessions = _load_releases(seasons, league)
+    out = matchup_stints(ncaa_stint_rows(pbp, possessions, league=league), player_dtype=_PLAYER)
+    return out.to_pandas() if return_as_pandas else out
+
+
 def mbb_game_player_box_splits(
     seasons: int | list[int], *, league: str = "mens", return_as_pandas: bool = False
 ) -> pl.DataFrame | pd.DataFrame:
@@ -292,8 +335,10 @@ def mbb_game_units(
         ``n_players`` (1 to 5), ``lineup_id`` (the NCAA player ids sorted and joined with ``-``),
         ``player_1..5``, ``minutes`` / ``seconds``, ``poss`` / ``opp_poss``, ``pts`` / ``opp_pts``,
         ``plus_minus``, ``off_rtg`` / ``def_rtg`` / ``net_rtg``, the four factors and the shot
-        zones for and against (as in :func:`sportsdataverse.nba.nba_game_stints.nba_game_units`)
-        and every rate's ``<m>_n``. Empty input returns that schema with zero rows.
+        zones for and against (as in :func:`sportsdataverse.nba.nba_game_stints.nba_game_units`),
+        every rate's ``<m>_n``, and ``rim_source``: ``"chart"`` when the shot chart places any of
+        the game's field goals (a placed two's rim is under 4 ft; an unplaced two still takes the
+        stand-in), else ``"stand-in"`` (the rim by shot type and paint tag; every game before 2019). Empty input returns that schema with zero rows.
 
     Raises:
         ValueError: If ``league`` is not ``"mens"`` or ``"womens"``.
@@ -304,11 +349,16 @@ def mbb_game_units(
             from sportsdataverse.mbb.mbb_game_stints import mbb_game_units
             units = mbb_game_units(2025)
     """
+    seasons = _as_season_list(seasons)  # read once: a generator would be spent on the first loader
     pbp, possessions = _load_releases(seasons, league)
-    counts = ncaa_lineup_count_rows(pbp, league=league)
+    feet = _chart_feet(pbp, _load_shots(seasons, league))
+    rim = _rim_sources(pbp, feet)
+    # the counts read the chart's distance off the pbp (the pairing ran once, above)
+    counts = ncaa_lineup_count_rows(pbp if feet is None else pbp.with_columns(feet), league=league)
+    del feet
     rows = ncaa_impact_rows(pbp, possessions, league=league)
     del pbp, possessions  # the pbp read is most of the peak memory; free it before the roll-up
-    out = game_units(rows, counts, player_dtype=_PLAYER)
+    out = game_units(rows, counts, player_dtype=_PLAYER).join(rim, on="game_id", how="left")
     return out.to_pandas() if return_as_pandas else out
 
 

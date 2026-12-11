@@ -118,6 +118,8 @@ def test_build_pipeline_ordering_contract():
     fixed_drive = df["fixed_drive"].to_list()
     assert fixed_drive == sorted(fixed_drive)  # monotone non-decreasing within the game
     assert df["series"].null_count() == 0
+    # Int64 on a played game, as the ESPN processors carry them
+    assert df.schema["fixed_drive"] == df.schema["series"] == df.schema["series_success"] == pl.Int64
     assert set(df["pass"].unique().to_list()) == {0, 1}
     assert set(df["rush"].unique().to_list()) == {0, 1}
     # null exactly where play_type is (R's if_else passes NA through)
@@ -262,3 +264,12 @@ def test_the_old_era_keeps_null_penalty_yards_and_unpadded_clocks():
     assert df["drive_yards_penalized"].is_null().all()
     clocks = df["drive_game_clock_start"].drop_nulls()
     assert clocks.len() > 0 and not clocks.str.contains(r"^0\d:").any()  # "0:45" is unpadded, "07:53" is not
+
+
+def test_the_jersey_number_description_rides_along():
+    # Shield's playDescriptionWithJerseyNumbers, which nflfastR's name-to-id rules read
+    df = _df()
+    assert df.schema["desc_with_jersey_numbers"] == pl.String
+    passes = df.filter(pl.col("desc").str.contains("L.Jackson pass"))
+    assert passes.height > 10 and passes["desc_with_jersey_numbers"].null_count() == 0
+    assert passes["desc_with_jersey_numbers"].str.contains("8-L.Jackson").all()

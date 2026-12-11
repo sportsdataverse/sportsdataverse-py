@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import polars as pl
 
+from sportsdataverse.nba.nba_v3_descriptors import V3_DESCRIPTOR_SCHEMA
+
 ACTION_TYPE_EVENT: dict[str, str] = {
     "Made Shot": "made_shot",
     "Missed Shot": "missed_shot",
@@ -65,11 +67,16 @@ ENHANCED_PBP_SCHEMA: dict[str, pl.DataType] = {
     "order_index": pl.Int64,
     "order_repair": pl.Utf8,
     **{c: pl.Boolean for c in EVENT_FLAG_COLUMNS},
+    # the shared play descriptors, appended by nba_v3_descriptors.add_v3_descriptors
+    **V3_DESCRIPTOR_SCHEMA,
 }
 
+# One row per pbp row. ``action_number`` repeats on paired events (block + miss, steal + turnover), so
+# ``(game_id, order_index)`` is the row key; join the pbp on it, not on ``action_number``.
 LINEUPS_SCHEMA: dict[str, pl.DataType] = {
     "game_id": pl.Utf8,
     "action_number": pl.Int64,
+    "order_index": pl.Int64,
     "period": pl.Int64,
     **{f"home_player_{i}": pl.Int64 for i in range(1, 6)},
     **{f"away_player_{i}": pl.Int64 for i in range(1, 6)},

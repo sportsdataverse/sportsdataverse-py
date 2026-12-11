@@ -56,6 +56,10 @@ Teams site.
 espn_cfb_teams_site()
 ```
 
+### See Also {#espn_cfb_teams_site-see-also}
+
+- [`espn_cfb_teams_core`](../core/other.md#espn_cfb_teams_core) — the Core v2 index of team `$ref` pointers.
+
 ## espn_cfb_team
 
 Team.
@@ -131,6 +135,10 @@ Team.
 ```python
 espn_cfb_team(team_id='4')
 ```
+
+### See Also {#espn_cfb_team-see-also}
+
+- [`espn_cfb_team_core`](../core/other.md#espn_cfb_team_core) — the same team from Core v2.
 
 ## espn_cfb_team_roster
 
@@ -307,6 +315,10 @@ No returns table is published for this endpoint: no capture: ESPN answers an emp
 espn_cfb_team_record(team_id='4')
 ```
 
+### See Also {#espn_cfb_team_record-see-also}
+
+- [`espn_cfb_team`](team.md#espn_cfb_team) — its replacement; this wrapper is deprecated.
+
 ## espn_cfb_team_depthcharts
 
 Team depth charts.
@@ -359,9 +371,9 @@ Deprecated, removed in 0.4.0; use `espn_cfb_injuries` instead. ESPN answers this
 
 | col_name | type | description |
 |---|---|---|
-| `id` | Int64 | ESPN numeric identifier for the athlete. |
-| `display_name` | String | Athlete's full display name as shown on ESPN. |
-| `injuries` | String | Injury entries for the athlete (list of dicts, stringified): status, type, details, dates. |
+| `id` | Int64 | ESPN numeric identifier for the team. |
+| `display_name` | String | Team's full display name as shown on ESPN (e.g., "Atlanta Hawks"); each row is one team. |
+| `injuries` | String | Injury entries for the team's athletes (list of dicts, stringified): each names the athlete and carries status, type, details, dates and ESPN's comments. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -378,6 +390,10 @@ Deprecated, removed in 0.4.0; use `espn_cfb_injuries` instead. ESPN answers this
 ```python
 espn_cfb_team_injuries(team_id='4')
 ```
+
+### See Also {#espn_cfb_team_injuries-see-also}
+
+- [`espn_cfb_injuries`](other.md#espn_cfb_injuries) — its replacement; this wrapper is deprecated.
 
 ## espn_cfb_team_transactions
 
@@ -412,6 +428,10 @@ No returns table is published for this endpoint: no capture: ESPN answers an emp
 ```python
 espn_cfb_team_transactions(team_id='4')
 ```
+
+### See Also {#espn_cfb_team_transactions-see-also}
+
+- [`espn_cfb_transactions`](other.md#espn_cfb_transactions) — its replacement; this wrapper is deprecated.
 
 ## espn_cfb_team_history
 
@@ -504,6 +524,10 @@ Deprecated, removed in 0.4.0; use `espn_cfb_news` instead. ESPN answers this tea
 espn_cfb_team_news(team_id='4')
 ```
 
+### See Also {#espn_cfb_team_news-see-also}
+
+- [`espn_cfb_news`](other.md#espn_cfb_news) — its replacement; this wrapper is deprecated.
+
 ## espn_cfb_team_leaders
 
 Deprecated, removed in 0.4.0; use `espn_cfb_season_type_leaders` instead. ESPN answers this team route with an empty object.
@@ -537,3 +561,7 @@ No returns table is published for this endpoint: no capture: ESPN answers an emp
 ```python
 espn_cfb_team_leaders(team_id='4')
 ```
+
+### See Also {#espn_cfb_team_leaders-see-also}
+
+- [`espn_cfb_season_type_leaders`](../core/season.md#espn_cfb_season_type_leaders) — its replacement; this wrapper is deprecated.

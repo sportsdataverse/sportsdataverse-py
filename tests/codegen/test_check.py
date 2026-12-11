@@ -429,7 +429,11 @@ def test_build_docstring_yaml_text_with_a_backslash_or_triple_quote_compiles_ver
 def test_build_docstring_flags_change_only_what_they_document():
     assert "Bound to sport='basketball', league='nba'." in _doc()
     assert "Bound to sport" not in _doc(flat=True)
-    assert "``league`` is a required argument" in _doc(league_param=True)
+    league_doc = "ESPN league slug, e.g. 'eng.1' (required; no default)."
+    assert "``league`` is a required argument" in _doc(league_param=True, league_doc=league_doc)
+    assert f"    league: {league_doc}\n" in _doc(league_param=True, league_doc=league_doc)
+    with pytest.raises(ValueError, match="league_doc"):  # never an empty ``league:`` Args entry
+        _doc(league_param=True)
     assert "    headers: " in _doc(auth=True) and "    headers: " not in _doc()
     assert "-> dict of polars DataFrames" in _doc(returns_frames=True)
     assert "-> polars DataFrame" in _doc() and "dict of" not in _doc()

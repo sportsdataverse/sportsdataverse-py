@@ -290,11 +290,46 @@ def add_athlete_names(pbp: pl.DataFrame, final: dict[str, Any]) -> pl.DataFrame:
     return pbp
 
 
+def enrich_release_pbp(pbp: pl.DataFrame, final: dict[str, Any]) -> pl.DataFrame:
+    """Every column the release adds to ``helper_<lg>_play_by_play`` output, for one game.
+
+    Appends ``athlete_name_{1,2,3}`` (:func:`add_athlete_names`), the labeled actor roles and
+    ``shot_distance`` (:func:`~sportsdataverse._espn_basketball_roles.add_roles`), the descriptor
+    flags (:func:`~sportsdataverse._basketball_pbp_flags.espn_descriptor_flags`) and the possession context
+    (:func:`~sportsdataverse._basketball_possession_context.espn_possession_context`), with the league from the
+    summary header's ``league.slug`` and, for men's college, the shot clock for its ``season.year``. The season
+    producers (hoopR-mbb-data, hoopR-nba-data and their wehoop siblings) and :func:`release_frame`
+    both call this, so the release and the online loader carry the same columns.
+
+    Args:
+        pbp: ``helper_<lg>_play_by_play`` output for one game.
+        final: The same game's dict (``espn_<lg>_pbp(..., return_parsed=False)``).
+
+    Returns:
+        The enriched frame. An empty ``pbp`` gets the role, descriptor and context columns, typed and empty.
+    """
+    from sportsdataverse._basketball_pbp_flags import espn_descriptor_flags
+    from sportsdataverse._basketball_game_state import mens_college_shot_clock
+    from sportsdataverse._basketball_possession_context import espn_possession_context
+    from sportsdataverse._espn_basketball_roles import add_roles
+
+    if pbp.is_empty():
+        return espn_possession_context(espn_descriptor_flags(add_roles(pbp, {})))
+    named = add_athlete_names(pbp, final)
+    slug = ((final.get("header") or {}).get("league") or {}).get("slug")
+    pro = None if slug is None else slug in ("nba", "wnba", "nba-development")
+    season = ((final.get("header") or {}).get("season") or {}).get("year")
+    mens = slug == "mens-college-basketball"
+    shot_clock = mens_college_shot_clock(int(season)) if mens and season is not None else None
+    flagged = espn_descriptor_flags(add_roles(named, box_names(final), box_teams(final)))
+    return espn_possession_context(flagged, pro=pro, shot_clock=shot_clock)
+
+
 def release_frame(pbp: pl.DataFrame, final: dict[str, Any], loader: str) -> pl.DataFrame:
     """``helper_<lg>_play_by_play`` output as the release ``loader`` returns it.
 
-    Appends ``athlete_name_{1,2,3}`` (:func:`add_athlete_names`), the labeled actor roles and
-    ``shot_distance`` (:func:`~sportsdataverse._espn_basketball_roles.add_roles`), adds ``play_id`` (an Int64 copy of
+    Appends the release's added columns (:func:`enrich_release_pbp`: athlete names, labeled actor
+    roles, ``shot_distance`` and the descriptor flags), adds ``play_id`` (an Int64 copy of
     the play ``id``, right after it, as ``load_<lg>_pbp`` derives it) and puts the columns in the
     release's order, so the frame stacks with ``load_<lg>_pbp`` output. An empty ``pbp`` (no
     play-by-play, or 10 or fewer plays) is the release's zero-row frame, columns and dtypes included,
@@ -312,14 +347,12 @@ def release_frame(pbp: pl.DataFrame, final: dict[str, Any], loader: str) -> pl.D
     from sportsdataverse._codegen_runtime import _empty_from_schema, _with_play_id
     from sportsdataverse._returns_schemas import SCHEMAS
 
-    from sportsdataverse._espn_basketball_roles import add_roles
-
     if pbp.is_empty():
-        empty = add_roles(_empty_from_schema(f"loader_schemas:{loader}"), {})
+        empty = enrich_release_pbp(_empty_from_schema(f"loader_schemas:{loader}"), {})
         # the order columns an ``order_repairs`` builder appends ride along on the empty frame
         out = empty.with_columns([pl.lit(None, dtype=pbp.schema[c]).alias(c) for c in pbp.columns])
     else:
-        out = _with_play_id(add_roles(add_athlete_names(pbp, final), box_names(final), box_teams(final)))
+        out = _with_play_id(enrich_release_pbp(pbp, final))
         order = list(SCHEMAS[f"loader_schemas:{loader}"])
         out = out.select([c for c in order if c in out.columns] + [c for c in out.columns if c not in order])
     return out.select(_order_columns_after_score_source(out.columns))

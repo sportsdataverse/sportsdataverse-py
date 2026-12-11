@@ -43,6 +43,7 @@ from typing import Any, Optional, Union
 import pandas as pd
 import polars as pl
 
+from sportsdataverse._common.shot_rim import shot_distance_ft
 from sportsdataverse.nba import nba_play_context_constants as C
 from sportsdataverse.nba.nba_possessions import build_possessions
 
@@ -248,29 +249,16 @@ def add_ctg_shot_zones(enhanced_pbp: pl.DataFrame) -> pl.DataFrame:
 
 
 def _shot_distance_ft() -> pl.Expr:
-    """Exact shot distance in feet, from the legacy coordinates.
+    """Exact shot distance in feet from the legacy coordinates (:func:`~sportsdataverse._common.shot_rim.shot_distance_ft`).
 
-    **Do not use the v3 ``shot_distance`` column for zone boundaries.** It is
-    ``Int64`` — the feed rounds distance to whole feet — so a shot released 3.6 ft
-    from the rim is reported as ``4`` and falls on the wrong side of CTG's 4-foot
-    ``at_rim`` boundary. The legacy coordinates are exact (tenths of a foot, rim at
-    the origin), so ``sqrt(x^2 + y^2) / 10`` recovers the true distance.
-
-    Measured against the pbpstats-live oracle (which reads the decimal distance off
-    the CDN feed), the rounded column mis-binned every 3.5-3.9 ft shot as
-    ``short_mid`` — 8 of the 22 residual start-type mismatches on the three
-    committed fixtures, all in the single most important zone.
-
-    Falls back to the rounded column only when a coordinate is null. Also the
-    distance :func:`sportsdataverse.analytics.metric_curves.shot_attempts` bins: the feed's
-    column is 0 for every three released under 23.5 ft (the corner).
+    **Do not use the v3 ``shot_distance`` column for zone boundaries.** It is ``Int64`` (the feed rounds to whole
+    feet), so a shot released 3.6 ft from the rim reads ``4`` and falls on the wrong side of CTG's 4-foot ``at_rim``
+    boundary: against the pbpstats-live oracle the rounded column mis-binned every 3.5-3.9 ft shot as ``short_mid``.
+    The rounded column serves only when a coordinate is null. Also the distance
+    :func:`sportsdataverse.analytics.metric_curves.shot_attempts` bins: the feed's column is 0 for every three
+    released under 23.5 ft (the corner).
     """
-    coord = ((pl.col("x_legacy").cast(pl.Float64) ** 2 + pl.col("y_legacy").cast(pl.Float64) ** 2).sqrt()) / 10.0
-    return (
-        pl.when(pl.col("x_legacy").is_null() | pl.col("y_legacy").is_null())
-        .then(pl.col("shot_distance").cast(pl.Float64))
-        .otherwise(coord)
-    )
+    return shot_distance_ft()
 
 
 def _row_distance_ft(row: dict) -> Optional[float]:

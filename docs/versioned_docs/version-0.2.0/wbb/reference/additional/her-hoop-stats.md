@@ -1,7 +1,7 @@
 ---
 title: "Women's college basketball — additional Python functions — Her Hoop Stats"
 sidebar_label: "Her Hoop Stats"
-sidebar_position: 6
+sidebar_position: 7
 description: "Women's college basketball — additional Python functions — Her Hoop Stats — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # Women's college basketball — additional Python functions — Her Hoop Stats

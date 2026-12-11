@@ -78,6 +78,8 @@ from typing import TYPE_CHECKING, Final
 import polars as pl
 
 from sportsdataverse._common.game_impact import credit_free_throws_to_foul_lineup
+from sportsdataverse._common.shot_rim import is_rim, rim_distance_ft, shot_distance_ft
+from sportsdataverse.nba.nba_lineups import lineup_join_keys
 from sportsdataverse.nba.nba_possession_flags import TRANSITION_START_TYPES, add_possession_flags
 from sportsdataverse.nba.nba_possession_rules import _pick_home_away, credit_defense_scoring
 
@@ -119,7 +121,10 @@ LAST_EVENTS: Final[tuple[str, ...]] = (
     "off_team_rebound", "violation", "timeout", "other_foul", "start", "off_rebound", "shooting_foul",
 )  # fmt: skip
 _START_EVENT: Final[int] = LAST_EVENTS.index("start")
-#: ``shot_zone`` codes: 0 no shot yet, then by ``shot_distance`` in feet (a three is zone 4).
+#: ``shot_zone`` codes: 0 no shot yet, then by the shot's distance (a three is zone 4). The rim is the one every
+#: in-house metric shares (:func:`sportsdataverse._common.shot_rim.is_rim`: under 4 ft, the whole-foot
+#: ``shot_distance`` where it settles it and the ``x_legacy`` / ``y_legacy`` coordinates where it reads 4 or is
+#: missing, by the shot type with no distance); a two that is not at the rim is short under 14 ft.
 SHOT_ZONES: Final[dict[int, str]] = {
     0: "none",
     1: "rim (<4 ft)",
@@ -142,9 +147,10 @@ _LEAGUES: Final[dict[str, tuple[str, str]]] = {
     "mbb": ("sportsdataverse.mbb.models", "mbb_epv.ubj"),
     "wbb": ("sportsdataverse.mbb.models", "wbb_epv.ubj"),
 }
-#: ``shot_zone`` cut points, in feet: under the first a rim shot, under the second a short one.
-_RIM_FEET: Final[int] = 4
+#: ``shot_zone``'s short cut, in feet: a two not at the rim and under it is a short one.
 _SHORT_FEET: Final[int] = 14
+#: The shot coordinates the rim reads when the pbp carries them (the stats.nba.com feed does).
+_COORDS: Final[list[str]] = ["x_legacy", "y_legacy"]
 _SHOTS: Final[tuple[str, ...]] = ("made_shot", "missed_shot")
 #: The NBA / WNBA ``transition`` state's window: 8 seconds, the one their bundled boosters were fitted
 #: on (refit from 10 s on 2026-11-17 to match BB-D7's published
@@ -184,7 +190,7 @@ def _running(col: str) -> pl.Expr:
 def _scored_events(pbp: pl.DataFrame) -> pl.DataFrame:
     """The pbp in game order with each side's points on the event, the margin before it and the home team."""
     ev = (
-        pbp.select(_PBP_COLS)
+        pbp.select(*_PBP_COLS, *(c for c in _COORDS if c in pbp.columns))
         .with_columns(
             pl.col("game_id").cast(pl.Utf8),
             # team events (a team rebound, a team timeout) carry team_id 0 and the team in person_id
@@ -295,9 +301,9 @@ def _event_states(ev: pl.DataFrame, poss: pl.DataFrame, window: float) -> pl.Dat
     zone = (
         pl.when(et.is_in(_SHOTS) & (pl.col("shot_value") == 3))
         .then(4)
-        .when(et.is_in(_SHOTS) & (pl.col("shot_distance").fill_null(0) < _RIM_FEET))
+        .when(et.is_in(_SHOTS) & is_rim(rim_distance_ft(ev.columns), pl.col("sub_type")))
         .then(1)
-        .when(et.is_in(_SHOTS) & (pl.col("shot_distance").fill_null(0) < _SHORT_FEET))
+        .when(et.is_in(_SHOTS) & (shot_distance_ft(ev.columns) < _SHORT_FEET).fill_null(False))
         .then(2)
         .when(et.is_in(_SHOTS))
         .then(3)
@@ -487,9 +493,10 @@ def epv_states(
         College, on its own 10-second window::
 
             from sportsdataverse.mbb.mbb_epv import ncaa_epv_inputs
-            from sportsdataverse.mbb.mbb_loaders import load_ncaa_mbb_pbp
+            from sportsdataverse.mbb.mbb_loaders import load_ncaa_mbb_pbp, load_ncaa_mbb_shots
             from sportsdataverse.nba.nba_epv import COLLEGE_EPV_TRANSITION_SECONDS
-            poss, pbp, _, _ = ncaa_epv_inputs(load_ncaa_mbb_pbp(2025))
+            # the shot chart zones the shots it places, as the booster was fitted (from 2019)
+            poss, pbp, _, _ = ncaa_epv_inputs(load_ncaa_mbb_pbp(2025), load_ncaa_mbb_shots(2025))
             states = epv_states(poss, pbp, transition_seconds=COLLEGE_EPV_TRANSITION_SECONDS)
 
     Raises:
@@ -745,13 +752,12 @@ def _own_credit(plays: pl.DataFrame) -> pl.DataFrame:
     )
 
 
-def _action_tens(game_lineups: pl.DataFrame) -> pl.DataFrame:
-    """``(game_id, action_number) -> _home_1..5 / _away_1..5`` from the game lineups release (BB-D6's read)."""
+def _action_tens(game_lineups: pl.DataFrame, keys: list[str]) -> pl.DataFrame:
+    """``keys -> _home_1..5 / _away_1..5`` from the game lineups release (BB-D6's read)."""
     return game_lineups.select(
-        pl.col("game_id").cast(pl.Utf8),
-        pl.col("action_number").cast(pl.Int64),
+        *keys,
         *[pl.col(f"{s}_player_{i}").cast(pl.Int64).alias(f"_{s}_{i}") for s in ("home", "away") for i in range(1, 6)],
-    ).unique(["game_id", "action_number"], keep="first")
+    ).unique(keys, keep="first")
 
 
 def _on_court(plays: pl.DataFrame, game_lineups: pl.DataFrame | None) -> pl.DataFrame:
@@ -765,7 +771,16 @@ def _on_court(plays: pl.DataFrame, game_lineups: pl.DataFrame | None) -> pl.Data
         for i in range(1, 6)
     }
     if game_lineups is not None:
-        plays = plays.join(_action_tens(game_lineups), on=["game_id", "action_number"], how="left")
+        # integer keys on both sides; game_id only on the release (an int-origin pbp id must fail the join)
+        nums = [
+            pl.col(c).cast(pl.Int64)
+            for c in ("action_number", "order_index")
+            if c in game_lineups.columns and c in plays.columns
+        ]
+        game_lineups = game_lineups.with_columns(pl.col("game_id").cast(pl.Utf8), *nums)
+        plays = plays.with_columns(nums)
+        keys = lineup_join_keys(plays, game_lineups)
+        plays = plays.join(_action_tens(game_lineups, keys), on=keys, how="left")
         known = pl.all_horizontal(pl.col(f"_{k}").is_not_null() for k in slot)
         # the action's ten when the release has all of them, else the possession's starting ten
         slot = {k: pl.when(known).then(pl.col(f"_{k}")).otherwise(v) for k, v in slot.items()}
@@ -919,8 +934,11 @@ def _load(seasons: int | list[int], *, lineups: bool = False) -> tuple[pl.DataFr
     from sportsdataverse.nba import nba_loaders as N
 
     start = [x - 1 for x in _check_seasons(seasons)]  # the NBA loaders take the start year
-    pbp, poss = N.load_nba_stats_pbp(start), N.load_nba_stats_possessions(start)
-    tens = N.load_nba_stats_game_lineups(start) if lineups else None
+    # preseason (``001...``) is neither fitted nor served (owner, 2026-12-07)
+    # the type digit read off the 10-char id, zero-padded so an Int-origin id cannot slip through
+    keep = pl.col("game_id").cast(pl.Utf8).str.zfill(10).str.slice(2, 1).ne_missing("1")
+    pbp, poss = N.load_nba_stats_pbp(start).filter(keep), N.load_nba_stats_possessions(start).filter(keep)
+    tens = N.load_nba_stats_game_lineups(start).filter(keep) if lineups else None  # defensive: plays already drop it
     return add_epv(epv_states(poss, pbp)), tens
 
 
@@ -943,7 +961,7 @@ def nba_epv_plays(seasons: int | list[int], *, return_as_pandas: bool = False) -
         ``event_type`` / ``sub_type`` / ``description``, the possession's starting ten, the state
         (:data:`EPV_FEATURES`), ``points``, ``remaining_points``, ``is_last``,
         ``next_in_period``, ``epv``, ``epv_start``, ``epv_before``, ``epv_after`` and
-        ``epv_added``. Every game of every season type is scored.
+        ``epv_added``. Every game but the preseason (``game_id`` ``001...``) is scored.
 
     Raises:
         ValueError: If a season is before the first one served.
@@ -967,7 +985,7 @@ def nba_epv_player_games(seasons: int | list[int], *, return_as_pandas: bool = F
         return_as_pandas: Return a pandas frame instead of polars.
 
     Returns:
-        :func:`epv_player_games` of the seasons' plays, on-court from the
+        :func:`epv_player_games` of the seasons' plays (preseason excluded), on-court from the
         ``nba_stats_game_lineups`` release: one row per ``(season, game_id, team_id,
         player_id)`` with ``epv_own``, ``own_actions``, ``off_epv_on``, ``def_epv_on`` and
         ``epv_on``. Ids are the stats.nba.com ids (Int64; ``game_id`` a String).
@@ -994,7 +1012,7 @@ def nba_epv_lineup_games(seasons: int | list[int], *, return_as_pandas: bool = F
         return_as_pandas: Return a pandas frame instead of polars.
 
     Returns:
-        :func:`epv_lineup_games` of the seasons' plays, on-court from the
+        :func:`epv_lineup_games` of the seasons' plays (preseason excluded), on-court from the
         ``nba_stats_game_lineups`` release: one row per ``(season, game_id, team_id,
         lineup_id)`` with ``off_epv``, ``def_epv``, ``net_epv`` and ``plays``.
 
@@ -1020,7 +1038,7 @@ def nba_epv_team_games(seasons: int | list[int], *, return_as_pandas: bool = Fal
         return_as_pandas: Return a pandas frame instead of polars.
 
     Returns:
-        :func:`epv_team_games` of the seasons' plays: one row per ``(season, game_id, team_id)``
+        :func:`epv_team_games` of the seasons' plays (preseason excluded): one row per ``(season, game_id, team_id)``
         with ``opp_team_id``, ``off_epv``, ``def_epv``, ``net_epv``, ``poss``, ``opp_poss``,
         ``off_epv_per_poss`` and ``def_epv_per_poss``.
 

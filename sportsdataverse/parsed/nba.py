@@ -372,6 +372,9 @@ from sportsdataverse.nba import nba_game_lineups_used as nba_game_lineups_used  
 from sportsdataverse.nba import nba_game_on_off as nba_game_on_off  # noqa: F401
 from sportsdataverse.nba import nba_game_player_box_splits as nba_game_player_box_splits  # noqa: F401
 from sportsdataverse.nba import nba_game_player_impact as nba_game_player_impact  # noqa: F401
+from sportsdataverse.nba import nba_game_report as nba_game_report  # noqa: F401
+from sportsdataverse.nba import nba_game_report_game_ids as nba_game_report_game_ids  # noqa: F401
+from sportsdataverse.nba import nba_game_reports as nba_game_reports  # noqa: F401
 from sportsdataverse.nba import nba_game_stints as nba_game_stints  # noqa: F401
 from sportsdataverse.nba import nba_game_story as nba_game_story  # noqa: F401
 from sportsdataverse.nba import nba_game_units as nba_game_units  # noqa: F401
@@ -388,10 +391,13 @@ from sportsdataverse.nba import nba_lineup_seasons as nba_lineup_seasons  # noqa
 from sportsdataverse.nba import nba_live_boxscore as nba_live_boxscore  # noqa: F401
 from sportsdataverse.nba import nba_live_pbp as nba_live_pbp  # noqa: F401
 from sportsdataverse.nba import nba_matchup_drapm as nba_matchup_drapm  # noqa: F401
+from sportsdataverse.nba import nba_matchup_stints as nba_matchup_stints  # noqa: F401
 from sportsdataverse.nba import nba_multiseason_rapm as nba_multiseason_rapm  # noqa: F401
 from sportsdataverse.nba import nba_neutral_site_games as nba_neutral_site_games  # noqa: F401
 from sportsdataverse.nba import nba_official_seasons as nba_official_seasons  # noqa: F401
+from sportsdataverse.nba import nba_pbp_canonical as nba_pbp_canonical  # noqa: F401
 from sportsdataverse.nba import nba_pbp_disk as nba_pbp_disk  # noqa: F401
+from sportsdataverse.nba import nba_pbp_possession_flags as nba_pbp_possession_flags  # noqa: F401
 from sportsdataverse.nba import nba_play_context as nba_play_context  # noqa: F401
 from sportsdataverse.nba import nba_play_style_features as nba_play_style_features  # noqa: F401
 from sportsdataverse.nba import nba_player_ages as nba_player_ages  # noqa: F401
@@ -415,6 +421,7 @@ from sportsdataverse.nba import nba_playoff_series_players as nba_playoff_series
 from sportsdataverse.nba import nba_playoff_series_teams as nba_playoff_series_teams  # noqa: F401
 from sportsdataverse.nba import nba_playtype_ratings as nba_playtype_ratings  # noqa: F401
 from sportsdataverse.nba import nba_possession_rate_rows as nba_possession_rate_rows  # noqa: F401
+from sportsdataverse.nba import nba_possessions_canonical as nba_possessions_canonical  # noqa: F401
 from sportsdataverse.nba import nba_predict_games as nba_predict_games  # noqa: F401
 from sportsdataverse.nba import nba_pregame_projections as nba_pregame_projections  # noqa: F401
 from sportsdataverse.nba import nba_rated_priors as nba_rated_priors  # noqa: F401
@@ -459,6 +466,7 @@ from sportsdataverse.nba import nbadraft_mock_draft as nbadraft_mock_draft  # no
 from sportsdataverse.nba import normalize_player_name as normalize_player_name  # noqa: F401
 from sportsdataverse.nba import normalize_team_roster_columns as normalize_team_roster_columns  # noqa: F401
 from sportsdataverse.nba import ot_adjusted_seconds as ot_adjusted_seconds  # noqa: F401
+from sportsdataverse.nba import parse_nba_game_report as parse_nba_game_report  # noqa: F401
 from sportsdataverse.nba import parse_nba_injury_report as parse_nba_injury_report  # noqa: F401
 from sportsdataverse.nba import parse_nba_l2m as parse_nba_l2m  # noqa: F401
 from sportsdataverse.nba import parse_nba_l2m_games as parse_nba_l2m_games  # noqa: F401
@@ -881,6 +889,9 @@ __all__ = [
     "nba_game_on_off",
     "nba_game_player_box_splits",
     "nba_game_player_impact",
+    "nba_game_report",
+    "nba_game_report_game_ids",
+    "nba_game_reports",
     "nba_game_stints",
     "nba_game_story",
     "nba_game_units",
@@ -897,10 +908,13 @@ __all__ = [
     "nba_live_boxscore",
     "nba_live_pbp",
     "nba_matchup_drapm",
+    "nba_matchup_stints",
     "nba_multiseason_rapm",
     "nba_neutral_site_games",
     "nba_official_seasons",
+    "nba_pbp_canonical",
     "nba_pbp_disk",
+    "nba_pbp_possession_flags",
     "nba_play_context",
     "nba_play_style_features",
     "nba_player_ages",
@@ -924,6 +938,7 @@ __all__ = [
     "nba_playoff_series_teams",
     "nba_playtype_ratings",
     "nba_possession_rate_rows",
+    "nba_possessions_canonical",
     "nba_predict_games",
     "nba_pregame_projections",
     "nba_rated_priors",
@@ -969,6 +984,7 @@ __all__ = [
     "normalize_player_name",
     "normalize_team_roster_columns",
     "ot_adjusted_seconds",
+    "parse_nba_game_report",
     "parse_nba_injury_report",
     "parse_nba_l2m",
     "parse_nba_l2m_games",

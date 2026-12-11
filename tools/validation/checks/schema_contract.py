@@ -10,7 +10,9 @@ def run(dataset: str, frame: pl.DataFrame, ctx: CheckContext) -> list[Finding]:
 
     Emits an ERROR finding for each missing column, unexpected column, dtype
     mismatch (flagging join keys via ``locator['is_join_key']``), and null value
-    in a required column.
+    in a required column. A column some of the dataset's files lack
+    (``ctx.partial_columns``) is a WARN when only the oldest files lack it (a newer
+    season added it) and an ERROR when a newer file dropped a contract column.
 
     Args:
         dataset: Dataset identifier recorded on each finding.
@@ -49,6 +51,23 @@ def run(dataset: str, frame: pl.DataFrame, ctx: CheckContext) -> list[Finding]:
                 locator={"column": col},
                 expected=None,
                 actual=actual[col],
+            )
+        )
+    for col, (lacking, files, added_later) in ctx.partial_columns.items():
+        # a column only the oldest files lack was added later (a WARN); a newer file dropping it is an ERROR
+        how = "a newer season added it" if added_later else "a newer file dropped it or a file in between lacks it"
+        findings.append(
+            Finding(
+                "schema_contract",
+                Severity.WARN
+                if added_later or col not in ctx.schema
+                else Severity.ERROR,  # 'unexpected' covers the rest
+                ctx.domain,
+                dataset,
+                f"column {col!r} absent from {lacking}/{files} files ({how}; null-filled in the union)",
+                locator={"column": col},
+                metric=float(lacking),
+                needs_judgment=added_later or col not in ctx.schema,
             )
         )
     for col in sorted(expected_cols & actual_cols):

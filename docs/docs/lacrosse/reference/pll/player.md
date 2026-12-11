@@ -7,6 +7,11 @@ toc_max_heading_level: 2
 ---
 # Lacrosse — Premier Lacrosse League stats API (stats.premierlacrosseleague.com; runtime only, no key, the site's Referer) — Player
 
+**See also** (this API family):
+
+- [PLL Stats](https://stats.premierlacrosseleague.com/) — the league's stats site whose API these wrappers read
+- [espn_lacrosse_scoreboard](https://py.sportsdataverse.org/docs/lacrosse/) — ESPN's PLL and college lacrosse scoreboards
+
 ## pll_player_box
 
 A game's player box score: one row per player (points, 1- and 2-point goals, assists, shots, ground balls, turnovers, faceoffs, saves, penalties, touches, passes).

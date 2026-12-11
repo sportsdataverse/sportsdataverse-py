@@ -1,7 +1,7 @@
 ---
 title: "NFL — additional Python functions — Models and calculators: get_fg–nfl_line"
 sidebar_label: "Models and calculators: get_fg–nfl_line"
-sidebar_position: 26
+sidebar_position: 27
 description: "NFL — additional Python functions — Models and calculators: get_fg–nfl_line — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # NFL — additional Python functions — Models and calculators: get_fg–nfl_line

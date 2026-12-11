@@ -1,0 +1,15 @@
+schema: fei_ratings
+kind: dataframe
+columns:
+- name: team_id
+  type: character
+  description: ''
+- name: fei_off
+  type: double
+  description: ''
+- name: fei_def
+  type: double
+  description: ''
+- name: fei_net
+  type: double
+  description: ''

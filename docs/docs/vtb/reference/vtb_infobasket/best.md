@@ -7,6 +7,11 @@ toc_max_heading_level: 2
 ---
 # VTB — VTB United League Infobasket (Russia) — Best
 
+**See also** (this API family):
+
+- [VTB United League](https://www.vtb-league.com/) — the league site whose backends these wrappers read
+- [hoopR](https://hoopR.sportsdataverse.org) — SportsDataverse men's basketball package (R)
+
 ## vtb_infobasket_best_players
 
 Player leaders of a season for the first `count` leader categories.

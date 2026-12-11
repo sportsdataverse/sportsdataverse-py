@@ -326,6 +326,7 @@ from sportsdataverse.mlb import load_mlb_group_seasons as load_mlb_group_seasons
 from sportsdataverse.mlb import load_mlb_groups as load_mlb_groups  # noqa: F401
 from sportsdataverse.mlb import load_mlb_leverage_index as load_mlb_leverage_index  # noqa: F401
 from sportsdataverse.mlb import load_mlb_oaa as load_mlb_oaa  # noqa: F401
+from sportsdataverse.mlb import load_mlb_oaa_direction as load_mlb_oaa_direction  # noqa: F401
 from sportsdataverse.mlb import load_mlb_park_dimensions as load_mlb_park_dimensions  # noqa: F401
 from sportsdataverse.mlb import load_mlb_pbp as load_mlb_pbp  # noqa: F401
 from sportsdataverse.mlb import load_mlb_pitches as load_mlb_pitches  # noqa: F401
@@ -608,6 +609,7 @@ __all__ = [
     "load_mlb_groups",
     "load_mlb_leverage_index",
     "load_mlb_oaa",
+    "load_mlb_oaa_direction",
     "load_mlb_park_dimensions",
     "load_mlb_pbp",
     "load_mlb_pitches",

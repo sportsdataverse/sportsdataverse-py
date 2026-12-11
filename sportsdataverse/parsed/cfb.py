@@ -461,6 +461,7 @@ from sportsdataverse.cfb import load_cfb_percentiles as load_cfb_percentiles  # 
 from sportsdataverse.cfb import load_cfb_play_participants as load_cfb_play_participants  # noqa: F401
 from sportsdataverse.cfb import load_cfb_player_aliases as load_cfb_player_aliases  # noqa: F401
 from sportsdataverse.cfb import load_cfb_player_box as load_cfb_player_box  # noqa: F401
+from sportsdataverse.cfb import load_cfb_players_crosswalk as load_cfb_players_crosswalk  # noqa: F401
 from sportsdataverse.cfb import load_cfb_power_index as load_cfb_power_index  # noqa: F401
 from sportsdataverse.cfb import load_cfb_ratings as load_cfb_ratings  # noqa: F401
 from sportsdataverse.cfb import load_cfb_ratings_weekly as load_cfb_ratings_weekly  # noqa: F401
@@ -801,6 +802,7 @@ __all__ = [
     "load_cfb_play_participants",
     "load_cfb_player_aliases",
     "load_cfb_player_box",
+    "load_cfb_players_crosswalk",
     "load_cfb_power_index",
     "load_cfb_ratings",
     "load_cfb_ratings_weekly",

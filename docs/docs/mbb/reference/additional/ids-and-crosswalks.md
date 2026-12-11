@@ -1,7 +1,7 @@
 ---
 title: "Men's college basketball — additional Python functions — IDs and crosswalks"
 sidebar_label: "IDs and crosswalks"
-sidebar_position: 20
+sidebar_position: 22
 description: "Men's college basketball — additional Python functions — IDs and crosswalks — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # Men's college basketball — additional Python functions — IDs and crosswalks

@@ -1222,7 +1222,9 @@ class TestXyacDownloadLive:
         ew._load_model.cache_clear()
         update_config(cache_dir=str(tmp_path))
         try:
-            dest = tmp_path / "models" / "xyac_model.ubj"
+            # the cache is keyed by release tag since #1469: <cache_dir>/models/nfl_model_artifacts/
+            dest = ew._model_cache_path("xyac_model.ubj")
+            assert dest == tmp_path / "models" / "nfl_model_artifacts" / "xyac_model.ubj"
             assert not dest.exists()
 
             pbp = load_nfl_pbp([2023]).head(400)

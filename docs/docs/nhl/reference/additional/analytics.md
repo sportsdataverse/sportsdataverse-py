@@ -40,12 +40,17 @@ expected_goals(2.8, 2.2, 2.5, 2.4, False)
 
 Per-play in-game win-probability features from game state.
 
-Reads the `load_nhl_pbp_full` schema (`home_score`/`away_score`,
+Reads the `load_nhl_pbp_full` schema (`period`, `home_score`/`away_score`,
 `game_seconds_remaining`, `home_skaters`/`away_skaters`,
-`home_goalie_in`/`away_goalie_in`). A live feed can populate the same
-five features via a documented column map from
+`home_goalie_in`/`away_goalie_in`, and `period_type` when present). A live feed can populate the same
+features via a documented column map from
 `sportsdataverse.nhl.nhl_api_web_parsers.parse_nhl_web_pbp`
-(`homeScore`/`awayScore`/`timeRemaining`/`situationCode`).
+(`periodDescriptor`/`homeScore`/`awayScore`/`timeRemaining`/`situationCode`).
+
+The pbp's `game_seconds_remaining` restarts with each overtime period, so the
+regulation clock (`reg_sec_remaining`) is 0 from period 4 on: an overtime goal
+ends the game, and a tied overtime is decided by the overtime and the shootout,
+not by a regulation clock.
 
 **Parameters**
 
@@ -56,7 +61,7 @@ five features via a documented column map from
 
 **Returns**
 
-A polars DataFrame, one row per play. |col_name |type | |:-------------------|:------| |score_diff |Int32 | |sec_remaining |Float64| |sqrt_sec_remaining |Float64| |strength_diff |Int32 | |home_goalie_pulled |Int8 | |away_goalie_pulled |Int8 | |pregame_logit |Float64|
+A polars DataFrame, one row per play. |col_name |type | |:-------------------|:------| |score_diff |Int32 | |sec_remaining |Float64| |sqrt_sec_remaining |Float64| |strength_diff |Int32 | |home_goalie_pulled |Int8 | |away_goalie_pulled |Int8 | |pregame_logit |Float64| |reg_sec_remaining |Float64| |is_overtime |Int8 |
 
 | col_name | type | description |
 |---|---|---|
@@ -67,6 +72,14 @@ A polars DataFrame, one row per play. |col_name |type | |:-------------------|:-
 | `home_goalie_pulled` | Int64 |  |
 | `away_goalie_pulled` | Int64 |  |
 | `pregame_logit` | Float64 |  |
+| `reg_sec_remaining` | Float64 | NHL: regulation seconds left, game_seconds_remaining clipped to [0, 3600] in periods 1-3 and 0 from overtime on (the overtime clock restarts each period); null when period or the clock is null. The NHL in-game WP divides the score difference by its square root. |
+| `is_overtime` | Int64 | NHL: 1 for a play after regulation (period 4 on, the shootout included), else 0; null when period is null. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | `pbp` has rows but no `period` column. |
 
 **Example**
 
@@ -391,13 +404,22 @@ Builds `in_game_features` from `pbp`, scores them with the
 committed logistic (`sportsdataverse/nhl/models/<league>_in_game_wp.json`
 -- no first-use download; the coefficients are trained offline by
 `tools/models/nhl_prediction/train_in_game_wp.py` and committed), and returns
-`sigmoid(coef . features + intercept)`.
+`sigmoid(coef . design + intercept)`. The design interacts the score with
+the regulation time left (a one-goal lead weighs more as the clock runs
+down) and fades the pregame anchor with it; from overtime on the regulation
+clock is 0. A play with no regulation clock left and a side ahead (an
+overtime goal, or the end of a decided regulation) scores 1 or 0: the
+game is over. A tied end of regulation scores as the start of the
+overtime it goes to. Shootout rows (`period_type == "SHOOTOUT"`, when
+the pbp has that column) score as tied, even-strength overtime: the pbp's
+1-v-0 skaters and the shooter's empty net are not read as a power play or
+a pulled goalie (older seasons' rows can carry the winner's goal and settle).
 
 **Parameters**
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `pbp` | `DataFrame` |  | a play-by-play frame shaped like `load_nhl_pbp_full`. |
+| `pbp` | `DataFrame` |  | a play-by-play frame shaped like `load_nhl_pbp_full` (it needs `period`; see `in_game_features`). |
 | `pregame_home_prob` | `float` |  | the model (2) pregame home win probability anchor. |
 | `league` | `str` | `'nhl'` | resolves the bundled artifact filename via `get_constants`. |
 | `return_as_pandas` | `bool` | `False` | return a pandas DataFrame instead of polars. |
@@ -409,6 +431,12 @@ A polars (or pandas) DataFrame, one row per play, with a single `home_win_prob: 
 | col_name | type | description |
 |---|---|---|
 | `home_win_prob` | Float64 |  |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | `pbp` has rows but no `period` column, or the bundled model file names a feature this version cannot build or divides by the time left without a positive `time_floor_sec`. |
 
 **Example**
 
