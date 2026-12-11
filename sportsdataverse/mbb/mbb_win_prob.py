@@ -31,7 +31,7 @@ from __future__ import annotations
 
 import math
 import warnings
-from typing import TYPE_CHECKING, Literal, Union, overload
+from typing import TYPE_CHECKING, Literal, overload
 
 import polars as pl
 
@@ -271,12 +271,12 @@ def build_mbb_season_wp(
 
 
 @overload
-def build_mbb_season_wp(season: int, *, league: str = "mens", return_as_pandas: Literal[True]) -> "pd.DataFrame": ...
+def build_mbb_season_wp(season: int, *, league: str = "mens", return_as_pandas: Literal[True]) -> pd.DataFrame: ...
 
 
 def build_mbb_season_wp(
     season: int, *, league: str = "mens", return_as_pandas: bool = False
-) -> Union[pl.DataFrame, "pd.DataFrame"]:
+) -> pl.DataFrame | pd.DataFrame:
     """A season's play-by-play with win-probability columns joined in.
 
     Loads the season's play-by-play, schedule, and team boxscores, builds a

@@ -276,7 +276,7 @@ def _schedule_efficiency(schedule: pl.DataFrame, poss: float) -> pl.DataFrame:
     if schedule.height == 0 or any(c not in schedule.columns for c in need):
         return pl.DataFrame(schema=_EFF_SCHEMA)
     if "status_type_completed" in schedule.columns:
-        schedule = schedule.filter(pl.col("status_type_completed").cast(pl.Boolean) == True)  # noqa: E712
+        schedule = schedule.filter(pl.col("status_type_completed").cast(pl.Boolean) == True)
     schedule = schedule.filter(pl.col("home_score").cast(pl.Float64) != pl.col("away_score").cast(pl.Float64))
     games = schedule.select(
         id_text(schedule, "game_id"),
