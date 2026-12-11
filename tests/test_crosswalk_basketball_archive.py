@@ -313,6 +313,9 @@ def test_roster_pairing_needs_five_shared_names_and_a_unique_best() -> None:
     assert _roster_pairing(side, {"s1": "ABCDEF", "s2": "ABCDEFGHI"}) == [(900, "s2")]
     # the same names on another date are not the same game
     assert _roster_pairing(side, {"s1": "ABCDEFGHIJ"}, stats_day=date(2025, 2, 14)) == []
+    # a chain of equal ties (900-s1, 900-s2, 901-s2, 901-s3) leaves every side in it unpaired
+    chain = {900: "ABCDE", 901: "FGHIJ"}
+    assert _roster_pairing(chain, {"s1": "ABCDE", "s2": "ABCDEFGHIJ", "s3": "FGHIJ"}) == []
     # a side that ties for its best match does not fall back to a weaker one
     two = {900: "ABCDEFGHIJKLMN", 901: "ABCDEFGHIXYZ"}
     assert _roster_pairing(two, {"s1": "ABCDEFGHI", "s2": "JKLMN"}) == []

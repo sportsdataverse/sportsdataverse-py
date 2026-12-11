@@ -53,6 +53,8 @@ import gzip
 import importlib
 import json
 import logging
+from collections import Counter
+from itertools import groupby
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Union
 
@@ -334,9 +336,10 @@ def _pair_exhibition_by_roster(
     co-occurrence ties and leaves those sides unpaired, and their games unmatched. An ESPN
     side and the Stats side it is share their whole roster on that date; any other side
     shares none, or only the few names of a team it met. Only teams the date pairing left
-    open are considered, so an existing pair never changes. Greedy and one-to-one, most
-    shared names first. A tie leaves every side in it unpaired: a side that ties for its best
-    match does not fall back to a weaker one.
+    open are considered, so an existing pair never changes. One-to-one, one shared-name count
+    at a time from the highest: at each count a pair is kept only when neither side has
+    another candidate at that count, and every side seen there is then done. So a tie, or a
+    chain of ties, leaves its sides unpaired, and none falls back to a weaker match.
     """
     used_e = set(pairs["espn_team_id"].to_list())
     used_s = set(pairs[f"{p}_team_id"].to_list())
@@ -372,21 +375,16 @@ def _pair_exhibition_by_roster(
     )
     cands = counts.select("espn_team_id", f"{p}_team_id", "n", "n_espn").rows()
     rows = []
-    for espn_id, stats_id, n, n_espn in cands:
-        if espn_id in used_e or stats_id in used_s:
-            continue
-        ties = [
-            c
-            for c in cands
-            if c[2] == n and (c[0] == espn_id) != (c[1] == stats_id) and c[0] not in used_e and c[1] not in used_s
+    for _, level in groupby(cands, key=lambda c: c[2]):  # cands are sorted by n, highest first
+        live = [c for c in level if c[0] not in used_e and c[1] not in used_s]
+        deg_e, deg_s = Counter(c[0] for c in live), Counter(c[1] for c in live)
+        rows += [
+            {"espn_team_id": espn_id, f"{p}_team_id": stats_id, "match_confidence": n / n_espn}
+            for espn_id, stats_id, n, n_espn in live
+            if deg_e[espn_id] == 1 and deg_s[stats_id] == 1
         ]
-        if ties:
-            used_e.update([espn_id] + [c[0] for c in ties])
-            used_s.update([stats_id] + [c[1] for c in ties])
-            continue
-        used_e.add(espn_id)
-        used_s.add(stats_id)
-        rows.append({"espn_team_id": espn_id, f"{p}_team_id": stats_id, "match_confidence": n / n_espn})
+        used_e.update(c[0] for c in live)
+        used_s.update(c[1] for c in live)
     if not rows:
         return pairs
     log.info(
