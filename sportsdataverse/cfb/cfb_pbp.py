@@ -272,7 +272,7 @@ _PASS_PLAY_TYPES = [
 #: drive-start tag may follow other words; the rest open their segment, so a trailing "... Timeout BUFFALO, clock
 #: 05:44" keeps its passer.
 _PASSER_PREAMBLE = (
-    r"^(?:(?:[^,]*?\d{1,2}:\d{2}\s*\(\w+\)|\s*(?:\d(?:st|nd|rd|th) and (?:\d+|goal)|(?i:clock)\s+\d{1,2}:\d{2}"
+    r"^(?:(?:[^,]*?\d{1,2}:\d{2}\s*\(\w+\)|\s*(?:(?i:\d(?:st|nd|rd|th) and (?:\d+|goal))|(?i:clock)\s+\d{1,2}:\d{2}"
     r"|(?i:timeout)\s+[^,]+|(?i:(?:end|start) of)\s+[^,]+|\S+ (?i:ball on) \S+|\[[A-Za-z ]+\]"
     r"|(?i:fake (?:punt|field goal|fg)))),\s*)+"
 )
@@ -1894,7 +1894,7 @@ def _null_impossible_snap_state(play_df: pl.DataFrame) -> pl.DataFrame:
     report: ESPN's down 0 on 2004 rows and on overtime scoring-summary rows ("Lincoln Pare 1 Yd Run
     (Tyler Robles Kick)", 401761632), one 2010 down 5, and spots of 0, 100 or past 100. The down,
     the distance and the spot are null there (a null spot nulls the distance too), and
-    ``down_1`` ... ``down_4`` follow the down. Kick, try and administrative rows keep their
+    ``down_1`` ... ``down_4`` read False on the rows nulled here. Kick, try and administrative rows keep their
     sentinels: they are no scrimmage play.
     """
     scrimmage = ((pl.col("rush") == True) | (pl.col("pass") == True)).fill_null(False)  # noqa: E712
@@ -1905,7 +1905,9 @@ def _null_impossible_snap_state(play_df: pl.DataFrame) -> pl.DataFrame:
         pl.when(no_down).then(None).otherwise(pl.col("start.down")).alias("start.down"),
         pl.when(no_distance).then(None).otherwise(pl.col("start.distance")).alias("start.distance"),
         pl.when(no_spot).then(None).otherwise(pl.col("start.yardsToEndzone")).alias("start.yardsToEndzone"),
-    ).with_columns(**{f"down_{d}": (pl.col("start.down") == d).fill_null(False) for d in (1, 2, 3, 4)})
+        # only the rows nulled here: a row whose down was already null keeps its null one-hot (an EP input)
+        **{f"down_{d}": pl.when(no_down).then(False).otherwise(pl.col(f"down_{d}")) for d in (1, 2, 3, 4)},
+    )
 
 
 def _repair_amp0_distance(plays: pl.DataFrame) -> pl.DataFrame:
@@ -5757,12 +5759,19 @@ class CFBPlayProcess(object):
             )
             # A row whose text holds two plays ("... run ... fumbled, recovered by <own> ... pass intercepted", or a
             # replay's "(Original Play: ...)") matches both regexes (NM-0293: 12 rows 2004-26). Unreviewed, ESPN's
-            # pass type names the play that ended it; reviewed, the type can be the reversed call's, so the ruling
-            # decides (a pass only when it names no run). Otherwise the run. A sack stays a pass.
+            # pass type names the play that ended it, and any other type (a fumble recovery) the play the text
+            # names first; reviewed, the type can be the reversed call's, so the ruling decides (a pass only when
+            # it names no run). Otherwise the run. A sack stays a pass.
             .with_columns(
                 _both=(pl.col("rush") == True) & (pl.col("pass") == True) & (pl.col("sack_vec") == False),
                 _pass_ruling=pl.when(_ruling_text() == pl.col("text"))
-                .then(pl.col("type.text").is_in(_PASS_PLAY_TYPES))
+                .then(
+                    pl.col("type.text").is_in(_PASS_PLAY_TYPES)
+                    | (
+                        pl.col("text").str.find(r"(?i)pass (?:complete|incomplete|intercepted)")
+                        < pl.col("text").str.find(r"run for|\brush (?:(?:left|right|middle) )?(?:for\b|,)")
+                    )
+                )
                 .otherwise(
                     _ruling_text().str.contains(r"(?i)pass (?:complete|incomplete|intercepted)")
                     & ~_ruling_text().str.contains(r"(?i)\b(?:rush(?:es|ed)?|runs?|scrambles?|kneels?)\b")
@@ -6835,8 +6844,11 @@ class CFBPlayProcess(object):
                 int=pl.col("type.text").is_in(["Interception Return", "Interception Return Touchdown"]),
                 int_td=pl.col("type.text").is_in(["Interception Return Touchdown"]),
                 # --- Pass Completions, Attempts and Targets -------
+                # each type arm needs ``pass``: a reviewed row can keep the overturned pass's type while
+                # its ruling, a run, made it a rush (NM-0293)
                 completion=pl.when(
-                    pl.col("type.text").is_in(["Pass Reception", "Pass Completion", "Passing Touchdown"]),
+                    pl.col("type.text").is_in(["Pass Reception", "Pass Completion", "Passing Touchdown"])
+                    & (pl.col("pass") == True),
                 )
                 .then(True)
                 # A completion on a penalty play COUNTS when the play stood
@@ -6876,7 +6888,8 @@ class CFBPlayProcess(object):
                 pass_attempt=pl.when(
                     pl.col("type.text").is_in(
                         ["Pass Reception", "Pass Completion", "Passing Touchdown", "Pass Incompletion"],
-                    ),
+                    )
+                    & (pl.col("pass") == True),
                 )
                 .then(True)
                 .when(
@@ -6900,7 +6913,8 @@ class CFBPlayProcess(object):
                 target=pl.when(
                     pl.col("type.text").is_in(
                         ["Pass Reception", "Pass Completion", "Passing Touchdown", "Pass Incompletion"],
-                    ),
+                    )
+                    & (pl.col("pass") == True),
                 )
                 .then(True)
                 .when(

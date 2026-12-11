@@ -120,7 +120,9 @@ _CFB_SCRIMMAGE = (_c("pass") == True) | (_c("rush") == True)  # noqa: E712
 # stood is rush/pass but not a scrimmage_play either.
 _CFB_NOT_A_SNAP_TEXT = (
     _c("text")
-    .str.contains(r"(?i)\bkneel|takes a knee|^team run for a loss of (?:1 yard|2 yards)|field goal|\bpunt(?:s|ed)?\b")
+    .str.contains(
+        r"(?i)\bkneel|takes a knee|^\s*(?:\(\d{1,2}:\d{2}\)\s*)?team run for a loss of (?:1 yard|2 yards)|field goal|\bpunt(?:s|ed)?\b"
+    )
     .fill_null(False)
 ) | (_c("type.text") == "Penalty").fill_null(False)
 # A pass whose text names no passer: ESPN's "N/A" ("N/A sideline pass") and jersey-only ("#7 pass") placeholders, an

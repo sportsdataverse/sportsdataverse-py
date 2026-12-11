@@ -110,8 +110,9 @@ def test_no_player_name_column_holds_a_clause() -> None:
 def test_a_sentinel_down_on_a_snap_is_repaired() -> None:
     plays = _plays(302542097)  # 2010; eight snaps filed at down -1 / distance -1
     snaps = plays.filter(SCRIMMAGE & (pl.col("period.number") <= 4))
-    assert snaps.filter(~pl.col("start.down").is_in([1, 2, 3, 4])).height == 0
-    assert snaps.filter(pl.col("start.distance") < 0).height == 0
+    # fill_null: a repair that regressed into a null down must fail here too
+    assert snaps.filter(~pl.col("start.down").is_in([1, 2, 3, 4]).fill_null(False)).height == 0
+    assert snaps.filter((pl.col("start.distance") < 0).fill_null(True)).height == 0
 
 
 def test_period_zero_rows_with_no_text_are_dropped() -> None:
