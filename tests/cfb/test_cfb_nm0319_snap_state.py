@@ -25,7 +25,7 @@ pytestmark = pytest.mark.filterwarnings(
 )
 
 FIX = Path(__file__).parent / "fixtures" / "nm0293"
-SCRIMMAGE = ((pl.col("rush") == True) | (pl.col("pass") == True)).fill_null(False)  # noqa: E712
+SCRIMMAGE = (pl.col("rush").eq(True) | pl.col("pass").eq(True)).fill_null(False)
 GAMES = (401761632, 400760493, 400548203, 242480201, 263150197)
 
 
@@ -248,3 +248,24 @@ def test_a_spot_repaired_to_null_takes_no_yard_line_to_refill_it() -> None:
     out = _repair_snap_spot_and_down(_frame(**td))
     assert out["start.yardsToEndzone"].to_list() == [43, None]
     assert out["start.yardLine"].to_list() == [57, None]
+
+
+def test_the_snap_after_a_kickoff_opens_a_possession_even_under_the_same_pos_team() -> None:
+    # ESPN's kickoff row already names the receiver as pos_team, and its end spot is still the 0 here
+    kick = {
+        "type.text": ["Kickoff", "Rush"],
+        "text": ["X kickoff for 65 yards, touchback.", "B run for 4 yds"],
+        "rush": [False, True],
+        "season": [2014, 2014],
+        "start.yardsToEndzone": [35, 100],
+        "end.yardsToEndzone": [0, 71],
+        "start.pos_team.id": ["2", "2"],
+        "end.pos_team.id": ["2", "2"],
+    }
+    assert _state(_repair_snap_spot_and_down(_frame(**kick)).row(1, named=True)) == (1, 10, 75)
+
+
+def test_an_unknown_previous_distance_is_not_read_as_goal_to_go() -> None:
+    drive = {"start.down": [1, 0], "end.yardsToEndzone": [40, 37], "end.distance": [None, 5]}
+    drive |= {"start.yardsToEndzone": [43, 40], "end.pos_team.id": ["1", "1"]}
+    assert _state(_repair_snap_spot_and_down(_frame(**drive)).row(1, named=True)) == (2, None, 40)
