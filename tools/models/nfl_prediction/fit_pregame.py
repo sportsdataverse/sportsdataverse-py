@@ -26,9 +26,11 @@ season), and both teams need ``MIN_PRIOR_GAMES`` (four) or more earlier regular-
 there). Walk-forward by season: test season ``S`` is scored with constants fit on earlier seasons only. Two windows
 are scored, every earlier season from ``--first`` (the default) and the trailing five; the trailing window replaces
 the default only if its paired walk-forward log-loss gain has a (season, week) cluster 95% CI below zero.
-``win_prob_sd`` is the probit scale fit by maximum likelihood on the training games' winners, not the margin's
-residual SD (``margin_sd``, reported): the residual SD left the walk-forward probabilities too timid (calibration slope
-1.15), the closing line's too (1.28), so the market's ``market_win_prob_sd`` is fit the same way.
+``win_prob_sd`` is the probit scale fit by maximum likelihood on the training games' winners, the estimator for a
+win probability, not the margin's residual SD (``margin_sd``, reported). The case is calibration: the residual SD left
+the walk-forward probabilities too timid (``cal_slope_resid_sd`` in the output against ``cal_slope``); the paired
+log-loss gain is not significant (``win_prob_sd_vs_residual_sd``). The market's ``market_win_prob_sd`` is fit the same
+way, so the two are compared like for like (``cal_slope_market``).
 The final constants are fit on every season of the chosen window through ``--last``; the current season's games so
 far are then scored with them (never fit on, never cached; every run scores it again, so it guides nothing it
 scores). ``run`` refuses to write constants that miss the gates (``GATES``), and records the code it ran.
@@ -105,7 +107,11 @@ def probit_scale(x: np.ndarray, margin: np.ndarray) -> float:
         q = np.clip(norm.cdf(x / np.exp(log_sd)), 1e-12, 1 - 1e-12)
         return float(-(y * np.log(q) + (1 - y) * np.log(1 - q)).sum())
 
-    return float(np.exp(minimize_scalar(nll, bounds=(np.log(3.0), np.log(40.0)), method="bounded").x))
+    lo, hi = np.log(3.0), np.log(40.0)
+    log_sd = float(minimize_scalar(nll, bounds=(lo, hi), method="bounded").x)
+    if min(log_sd - lo, hi - log_sd) < 1e-3:  # the optimum is not inside the search interval
+        raise RuntimeError(f"probit scale at the search bound: {np.exp(log_sd):.3f}")
+    return float(np.exp(log_sd))
 
 
 def fit_constants(df: pl.DataFrame, *, totals: bool, buckets: bool) -> dict:
@@ -274,6 +280,8 @@ def score(p: pl.DataFrame) -> dict:
         "cal_slope": b,
         "winner_accuracy": float(((q >= 0.5) == (y == 1)).mean()),
     }
+    if "p_home_resid_sd" in decided.columns:
+        out["cal_slope_resid_sd"] = calibration_slope(y, decided["p_home_resid_sd"].to_numpy())[1]
     dm = decided.filter(pl.col("p_market").is_not_null())
     if dm.height:
         ym, qm, qk = (dm["margin"] > 0).cast(pl.Float64).to_numpy(), dm["p_home"].to_numpy(), dm["p_market"].to_numpy()
@@ -287,6 +295,7 @@ def score(p: pl.DataFrame) -> dict:
             "dlog_loss_vs_market": dl[0],
             "dlog_loss_vs_market_ci95": [dl[1], dl[2]],
             "ece_market": ece(ym, qk),
+            "cal_slope_market": calibration_slope(ym, qk)[1],
         }
     if "pred_total" in p.columns:
         tk = p.filter(pl.col("total_line").is_not_null())  # both on the games with a line
@@ -319,7 +328,8 @@ def paired_log_loss(a: pl.DataFrame, b: pl.DataFrame, col_b: str = "p_home") -> 
     )
     y = (j["margin"] > 0).cast(pl.Float64).to_numpy()
     d, lo, hi = cluster_ci(_logloss_each(y, j["p_home"].to_numpy()), _logloss_each(y, j["_b"].to_numpy()), _clusters(j))
-    return _round({"games": j.height, "dlog_loss": d, "ci95": [lo, hi]})  # type: ignore[return-value]
+    # the flag keeps the CI's sign where rounding to 4 dp would read 0.0
+    return {"games": j.height, **_round({"dlog_loss": d, "ci95": [lo, hi]}), "ci_below_zero": hi < 0}  # type: ignore[dict-item]
 
 
 def choose_window(wf: dict[str, pl.DataFrame]) -> tuple[str, dict]:
@@ -342,6 +352,8 @@ GATES = {
     # margin SD outside 11-16 is a broken input, not a finding
     "hfa": (0.5, 4.0),
     "margin_sd": (11.0, 16.0),
+    # the shipped probit scale: set 2026-12-10 from its first run's 12.77 (the market's 11.41), the same band
+    "win_prob_sd": (11.0, 16.0),
     # the walk-forward calibration slope, pooled and per regular-season games bucket; set 2026-12-10 before any
     # per-bucket result (e1041e51ea7). Its first by-bucket run read 0.48 / 1.16 / 1.04 / 1.18 at 2-3 / 4-5 / 6-8 /
     # 9+ games (flat slope 0.32 / 0.88 / 1.07 / 1.52), so 2-3 games are not projected (MIN_PRIOR_GAMES). Playoffs
@@ -353,7 +365,7 @@ GATES = {
 def check_gates(result: dict) -> list[str]:
     """The gates the summaries fit misses (empty: it passes)."""
     c, wf, fails = result["constants"], result["walk_forward"][result["window"]], []
-    for k in ("hfa", "margin_sd"):
+    for k in ("hfa", "margin_sd", "win_prob_sd"):
         lo, hi = GATES[k]
         if not lo <= c[k] <= hi:
             fails.append(f"{k} {c[k]} outside [{lo}, {hi}]")
@@ -393,16 +405,20 @@ def load_games(seasons: list[int]) -> pl.DataFrame:
         spread_line=pl.col("spread_line").cast(pl.Float64),
         total_line=pl.col("total_line").cast(pl.Float64),
     )
-    long = pl.concat([g.filter(~pl.col("post")).select("season", "week", team=c) for c in ("home_team", "away_team")])
+    # earlier games per team: _prior counts regular-season games (the gate), _prior_all playoff games too (the leak
+    # check: a spine playoff rating also counts the team's earlier playoff games)
+    long = pl.concat([g.select("season", "week", "post", team=c) for c in ("home_team", "away_team")])
     for side in ("home_team", "away_team"):
         n = (
             g.select("game_id", "season", "week", team=side)
             .join(long, on=["season", "team"], suffix="_r")
             .filter(pl.col("week_r") < pl.col("week"))
             .group_by("game_id")
-            .agg(pl.len().alias(f"{side}_prior"))
+            .agg((~pl.col("post")).sum().cast(pl.Int64).alias(f"{side}_prior"), pl.len().alias(f"{side}_prior_all"))
         )
-        g = g.join(n, on="game_id", how="left").with_columns(pl.col(f"{side}_prior").fill_null(0))
+        g = g.join(n, on="game_id", how="left").with_columns(
+            pl.col(f"{side}_prior").fill_null(0), pl.col(f"{side}_prior_all").fill_null(0)
+        )
     return g.filter((pl.col("home_team_prior") >= MIN_PRIOR_GAMES) & (pl.col("away_team_prior") >= MIN_PRIOR_GAMES))
 
 
@@ -489,12 +505,10 @@ def attach(games: pl.DataFrame, ratings: pl.DataFrame) -> pl.DataFrame:
     if "h_off" in g.columns:
         g = g.with_columns(matchup_sum=pl.col("h_off") + pl.col("a_dfn") + pl.col("a_off") + pl.col("h_dfn"))
     # a rating on more games than the team had played before this one counts this game or a later one (an inclusive
-    # cutoff, in either input); the backward as-of join alone cannot see that. Regular season only: the priors count
-    # REG games, and a spine playoff rating also counts the team's earlier playoff games
-    if "home_team_prior" in g.columns and "h_n" in g.columns:
+    # cutoff, in either input); the backward as-of join alone cannot see that
+    if "home_team_prior_all" in g.columns and "h_n" in g.columns:
         late = g.filter(
-            ~pl.col("post")
-            & ((pl.col("h_n") > pl.col("home_team_prior")) | (pl.col("a_n") > pl.col("away_team_prior")))
+            (pl.col("h_n") > pl.col("home_team_prior_all")) | (pl.col("a_n") > pl.col("away_team_prior_all"))
         )
         if late.height:
             raise RuntimeError(f"leak: a rating on games not yet played, e.g. {late['game_id'].head(3).to_list()}")
@@ -518,6 +532,8 @@ def build(seasons: list[int], kind: str, work: Path, *, cache: bool) -> pl.DataF
             ratings = summaries_ratings(s, cutoffs, check_published=cache)  # the live season's table moves nightly
         else:
             ratings = spine_ratings(s)
+        if "home_team_prior_all" not in games.columns:  # attach's leak check needs it
+            raise RuntimeError(f"{kind} {s}: games without earlier-game counts")
         frame = attach(games, ratings)
         if cache:
             frame.write_parquet(path)

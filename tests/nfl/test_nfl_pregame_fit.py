@@ -29,7 +29,11 @@ def test_reproduces_nfl_constants_from_committed_fixtures(fp):
 
 
 def test_constants_match_the_committed_fit(fp):
-    """The shipped constants are the ones pregame_constants.json (from `run`) records, sha256 included."""
+    """The shipped constants are the ones pregame_constants.json (from `run`) records, sha256 included.
+
+    The json pins the script's hash too, so any byte change to fit_pregame.py (a reformat included) fails here until
+    `run` is repeated: the committed constants always come from the committed code.
+    """
     import hashlib
     import json
 
@@ -69,6 +73,25 @@ def test_fit_constants_recovers_known_coefficients(fp):
     assert c["win_prob_sd"] == pytest.approx(13.0, abs=1.0)
 
 
+def test_probit_scale_is_the_winners_ml_scale_not_the_residual_sd(fp):
+    """Winners drawn from Phi(mu / 8) with a fat, non-normal margin: the ML scale finds 8, the residual SD does not."""
+    rng = np.random.default_rng(5)
+    n = 40000
+    mu = rng.normal(0, 6, n)
+    won = rng.uniform(size=n) < fp.norm.cdf(mu / 8.0)
+    margin = np.where(won, 1.0, -1.0) * rng.choice([3.0, 7.0, 10.0, 14.0, 21.0, 35.0], n)
+    sd = fp.probit_scale(mu, margin)
+    assert sd == pytest.approx(8.0, abs=0.5)
+    assert abs(sd - (margin - mu).std()) > 3
+    # a tie has no winner and changes nothing
+    assert fp.probit_scale(np.append(mu, 5.0), np.append(margin, 0.0)) == sd
+    # fit_constants ships that scale (not the residual SD) as win_prob_sd
+    c = fp.fit_constants(pl.DataFrame({"diff": mu, "home": np.zeros(n), "margin": margin}), totals=False, buckets=False)
+    assert abs(c["win_prob_sd"] - c["margin_sd"]) > 3
+    with pytest.raises(RuntimeError, match="search bound"):
+        fp.probit_scale(mu, np.where(mu > 0, 1.0, -1.0))  # a perfect separator pushes the scale to the floor
+
+
 @pytest.mark.parametrize("window", [None, 5])
 def test_train_seasons_are_strictly_earlier(fp, window):
     for test in range(2011, 2026):
@@ -105,6 +128,10 @@ def test_walk_forward_never_sees_the_test_or_later_seasons(fp):
     assert np.allclose(a["pred_margin"].to_numpy(), b["pred_margin"].to_numpy())
     # 2011's own results do not move 2011's constants either
     assert base.filter(pl.col("season") == 2011)["hfa"][0] == again.filter(pl.col("season") == 2011)["hfa"][0]
+    # and the win-probability scale is fit on training seasons only: the shock flips 2011's winners, not its p_home
+    for season in (2010, 2011):
+        pa, pb = (f.filter(pl.col("season") == season)["p_home"].to_numpy() for f in (base, again))
+        assert np.allclose(pa, pb)
 
 
 def test_attach_takes_only_ratings_built_before_the_game(fp):
@@ -145,8 +172,8 @@ def test_attach_refuses_a_rating_on_games_not_yet_played(fp):
             "home_team": ["A"],
             "away_team": ["B"],
             "post": [False],
-            "home_team_prior": [5],
-            "away_team_prior": [5],
+            "home_team_prior_all": [5],
+            "away_team_prior_all": [5],
         }
     )
     ratings = pl.DataFrame(
@@ -154,7 +181,16 @@ def test_attach_refuses_a_rating_on_games_not_yet_played(fp):
     )
     with pytest.raises(RuntimeError, match="leak"):
         fp.attach(games, ratings)
+    with pytest.raises(RuntimeError, match="leak"):  # the home side alone
+        fp.attach(games, ratings.with_columns(n=pl.Series([6, 5])))
     assert fp.attach(games, ratings.with_columns(n=pl.lit(5, dtype=pl.Int64)))["k"][0] == 5
+    # a playoff game: the spine rating also counts the team's earlier playoff game, which _prior_all includes
+    playoff = games.with_columns(
+        week=pl.lit(20), post=pl.lit(True), home_team_prior_all=pl.lit(6), away_team_prior_all=pl.lit(6)
+    )
+    assert fp.attach(playoff, ratings.with_columns(n=pl.lit(6, dtype=pl.Int64)))["k"][0] == 6
+    with pytest.raises(RuntimeError, match="leak"):
+        fp.attach(playoff, ratings.with_columns(n=pl.lit(7, dtype=pl.Int64)))
 
 
 def test_attach_skips_a_missing_cutoff_and_other_seasons(fp):
@@ -215,7 +251,8 @@ def test_load_games_keeps_only_games_with_enough_earlier_games_each(fp, monkeypa
     g = fp.load_games([2006]).sort("week")
     assert g["game_id"].to_list() == ["g3", "g6"]
     assert g["home_team"].to_list() == ["LA", "LA"] and g["post"].to_list() == [False, True]
-    assert g.filter(pl.col("game_id") == "g6")["home_team_prior"][0] == 3
+    g6 = g.filter(pl.col("game_id") == "g6")
+    assert g6["home_team_prior"][0] == 3 and g6["home_team_prior_all"][0] == 3
 
 
 def test_summaries_ratings_use_only_earlier_weeks(fp, monkeypatch):
@@ -288,7 +325,12 @@ def test_window_rule_reads_the_ci_not_the_point_estimate(fp, monkeypatch, ci, ex
 def _passing():
     wf = {"mae_market": 10.0, "mae_hfa_only": 11.0, "dmae_vs_hfa_only_ci95": [-1.0, -0.5], "cal_slope": 1.0}
     return {
-        "constants": {"hfa": 2.0, "margin_sd": 13.5, "slope_by_games": {"4-5": 18.0, "6-8": 22.0, "9-99": 29.0}},
+        "constants": {
+            "hfa": 2.0,
+            "margin_sd": 13.5,
+            "win_prob_sd": 12.8,
+            "slope_by_games": {"4-5": 18.0, "6-8": 22.0, "9-99": 29.0},
+        },
         "window": "expanding",
         "walk_forward": {"expanding": wf},
         "by_games": {"games_4-5": {"cal_slope": 1.1}, "games_9-99": {"cal_slope": 0.9}, "playoffs": {"cal_slope": 2.0}},
@@ -302,6 +344,7 @@ def _passing():
         (("walk_forward", "expanding", "cal_slope"), 1.5, "pooled calibration slope"),
         (("constants", "hfa"), 5.0, "hfa"),
         (("constants", "margin_sd"), 9.0, "margin_sd"),
+        (("constants", "win_prob_sd"), 20.0, "win_prob_sd"),
         (("walk_forward", "expanding", "mae_market"), 12.0, "market MAE"),
         (("walk_forward", "expanding", "dmae_vs_hfa_only_ci95"), [-1.0, 0.1], "no better than HFA-only"),
         (("constants", "slope_by_games", "6-8"), -1.0, "non-positive slope"),
