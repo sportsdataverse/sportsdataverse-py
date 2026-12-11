@@ -154,6 +154,23 @@ def test_read_parquet_glob_unions_drifting_column_sets(tmp_path, first, second, 
     assert _partial_columns(glob) == {extra: (1, 2, extra == "new_flag")}  # added later vs dropped
 
 
+@pytest.mark.parametrize(
+    ("present", "want"),
+    [
+        ((False, False, True), (2, 3, True)),  # only the newest season has it: added later
+        ((True, False, True), (1, 3, False)),  # a gap in the middle
+        ((True, True, False), (1, 3, False)),  # the newest season dropped it
+        ((False, True, False), (2, 3, False)),  # only a middle season
+    ],
+)
+def test_partial_columns_tells_an_added_column_from_a_drop_or_gap(tmp_path, present, want) -> None:
+    from tools.validation.registry import _partial_columns
+
+    for year, has in zip((2024, 2025, 2026), present):
+        pl.DataFrame({"game_id": [year], **({"x": [1]} if has else {})}).write_parquet(tmp_path / f"s{year}.parquet")
+    assert _partial_columns(str(tmp_path / "s*.parquet")) == {"x": want}
+
+
 def test_read_parquet_glob_with_no_match_is_file_not_found(tmp_path) -> None:
     from tools.validation.registry import _read_parquet_glob
 
