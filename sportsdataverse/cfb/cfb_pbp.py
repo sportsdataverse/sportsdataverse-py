@@ -2043,7 +2043,9 @@ def _repair_snap_spot_and_down(play_df: pl.DataFrame) -> pl.DataFrame:
         pl.when(down_bad & prev_ok & (prev_distance > 0))
         .then(pl.min_horizontal(prev_distance, spot))
         .when(down_bad & prev_ok & (prev_distance == 0).fill_null(False))
-        .then(spot)  # ESPN writes "& Goal" as distance 0; an unknown distance stays unknown
+        .then(spot)  # ESPN writes "& Goal" as distance 0
+        .when(down_bad & prev_ok)
+        .then(None)  # the down came from the snap before, whose distance is unknown: so is this one
         .when(down_bad & (new_possession | td))
         .then(first_and_ten)
         .when(down_bad)

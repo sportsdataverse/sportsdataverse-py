@@ -269,3 +269,10 @@ def test_an_unknown_previous_distance_is_not_read_as_goal_to_go() -> None:
     drive = {"start.down": [1, 0], "end.yardsToEndzone": [40, 37], "end.distance": [None, 5]}
     drive |= {"start.yardsToEndzone": [43, 40], "end.pos_team.id": ["1", "1"]}
     assert _state(_repair_snap_spot_and_down(_frame(**drive)).row(1, named=True)) == (2, None, 40)
+
+
+def test_an_unknown_previous_distance_stays_unknown_on_a_touchdown() -> None:
+    td = {"type.text": ["Rush", "Rushing Touchdown"], "text": ["A run for 3 yds", "B 15 Yd Run (C Kick)"]}
+    td |= {"start.down": [2, 0], "end.down": [3, 4], "end.yardsToEndzone": [15, 0], "end.distance": [None, 0]}
+    td |= {"start.yardsToEndzone": [18, 15], "end.pos_team.id": ["1", "1"], "scoringPlay": [False, True]}
+    assert _state(_repair_snap_spot_and_down(_frame(**td)).row(1, named=True)) == (3, None, 15)
