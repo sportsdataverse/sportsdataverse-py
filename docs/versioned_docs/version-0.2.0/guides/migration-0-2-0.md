@@ -18,7 +18,7 @@ are the source of record.
 Most code is affected by at most two of them: the [Int64 ids](#ids-are-int64-at-the-parser-boundary)
 and the [polars 2 floor](#polars-2-is-required). Read those first.
 
-In the snippets, `# 0.1.x` marks code that shows the old behaviour (it is not meant
+In the snippets, `# 0.1.x` marks code that shows the old behavior (it is not meant
 to be run against 0.2.0) and `# 0.2.0` marks the replacement.
 
 ## Since the beta
@@ -62,7 +62,7 @@ to be run against 0.2.0) and `# 0.2.0` marks the replacement.
   `count` and `page_count`. Rename `team_$ref` in your code. (#1484)
 - **ESPN bad query parameters:** an ESPN HTTP 400 whose message names a "query param" as not supported raises
   `ValueError`, like any bad request; it was `NoDataError`. `espn_<league>_players_index(active=True)` in the 30
-  league prefixes that reject `active` is one case: catch `ValueError`, or drop `active`. (#1526)
+  league prefixes that reject `active` is one case: catch `ValueError`, or drop `active`. (#1526, #1540)
 - **CFB / NFL processed pbp:** `yds_penalty` is `Int64`, like the other yardages; it was a numeric `String`. Drop
   any cast you applied. The NFL `PIPELINE_VERSION` change makes cached `build_nfl_season` frames rebuild. (#1544)
 - **NHL in-game win probability:** `in_game_features` and `nhl_in_game_win_prob` need a `period` column and raise
