@@ -3,7 +3,7 @@
 The model, as Game on Paper applies it::
 
     margin = slope(k) * (home_rating - away_rating) + hfa * (not neutral)
-    P(home win) = Phi(margin / margin_sd)
+    P(home win) = Phi(margin / win_prob_sd)
     total = avg_total + total_scale * (home_off + away_def + away_off + home_def)      (spine only)
 
 ``k`` is the games behind the WEAKER of the two as-of ratings, and ``slope(k)`` is one points-per-rating slope per
@@ -26,9 +26,12 @@ season), and both teams need ``MIN_PRIOR_GAMES`` (four) or more earlier regular-
 there). Walk-forward by season: test season ``S`` is scored with constants fit on earlier seasons only. Two windows
 are scored, every earlier season from ``--first`` (the default) and the trailing five; the trailing window replaces
 the default only if its paired walk-forward log-loss gain has a (season, week) cluster 95% CI below zero.
+``win_prob_sd`` is the probit scale fit by maximum likelihood on the training games' winners, not the margin's
+residual SD (``margin_sd``, reported): the residual SD left the walk-forward probabilities too timid (calibration slope
+1.15), the closing line's too (1.28), so the market's ``market_win_prob_sd`` is fit the same way.
 The final constants are fit on every season of the chosen window through ``--last``; the current season's games so
-far are then scored once with them (never fit on, never cached). ``run`` refuses to write constants that miss the
-gates (``GATES``), and records the code it ran.
+far are then scored with them (never fit on, never cached; every run scores it again, so it guides nothing it
+scores). ``run`` refuses to write constants that miss the gates (``GATES``), and records the code it ran.
 
 ``reproduce`` (offline) re-derives ``NFL_CONSTANTS["modern"]`` from the committed 2023 fixtures, the fit whose
 script was lost: 2023 weeks 5-18, ``efficiency_ratings`` as of each week, 208 games, one flat slope.
@@ -52,7 +55,7 @@ from pathlib import Path
 
 import numpy as np
 import polars as pl
-from scipy.optimize import minimize
+from scipy.optimize import minimize, minimize_scalar
 from scipy.stats import norm
 
 from sportsdataverse._common.metrics import brier_score, calibration_table, log_loss_score
@@ -93,11 +96,24 @@ def bucket_label(lo: int, hi: int) -> str:
 # ---------------------------------------------------------------- fit / predict
 
 
+def probit_scale(x: np.ndarray, margin: np.ndarray) -> float:
+    """Maximum-likelihood ``sd`` of ``P(home win) = Phi(x / sd)`` on the decided games (a tie has no winner)."""
+    dec = margin != 0
+    x, y = x[dec], (margin[dec] > 0).astype(float)
+
+    def nll(log_sd: float) -> float:
+        q = np.clip(norm.cdf(x / np.exp(log_sd)), 1e-12, 1 - 1e-12)
+        return float(-(y * np.log(q) + (1 - y) * np.log(1 - q)).sum())
+
+    return float(np.exp(minimize_scalar(nll, bounds=(np.log(3.0), np.log(40.0)), method="bounded").x))
+
+
 def fit_constants(df: pl.DataFrame, *, totals: bool, buckets: bool) -> dict:
     """OLS margin on the rating difference (one slope, or one per games bucket of ``k``) and ``home``, no intercept.
 
-    ``margin_sd`` is the residual std (ddof 0); ``market_sd`` (when ``spread_line`` is present) the std of the
-    closing spread's own miss, so the market's win probability gets its own spread.
+    ``margin_sd`` is the residual std (ddof 0), reported; ``win_prob_sd`` the probit scale of the fitted margins by
+    maximum likelihood (:func:`probit_scale`), and ``market_win_prob_sd`` (when ``spread_line`` is present) the
+    closing spread's, so the market's win probability is fit the same way as the model's.
     """
     diff, y = df["diff"].to_numpy(), df["margin"].to_numpy().astype(float)
     if buckets:
@@ -111,7 +127,8 @@ def fit_constants(df: pl.DataFrame, *, totals: bool, buckets: bool) -> dict:
         cols = [diff]
     x = np.column_stack([*cols, df["home"].to_numpy()])
     coef, *_ = np.linalg.lstsq(x, y, rcond=None)
-    out: dict = {"hfa": float(coef[-1]), "margin_sd": float((y - x @ coef).std())}
+    fitted = x @ coef
+    out: dict = {"hfa": float(coef[-1]), "margin_sd": float((y - fitted).std()), "win_prob_sd": probit_scale(fitted, y)}
     if buckets:
         out["slope_by_games"] = {bucket_label(*b): float(c) for b, c in zip(GAME_BUCKETS, coef[:-1], strict=True)}
     else:
@@ -122,7 +139,7 @@ def fit_constants(df: pl.DataFrame, *, totals: bool, buckets: bool) -> dict:
         out |= {"avg_total": float(tc[0]), "total_scale": float(tc[1])}
     mk = df.filter(pl.col("spread_line").is_not_null()) if "spread_line" in df.columns else df.clear()
     if mk.height:
-        out["market_sd"] = float((mk["margin"] - mk["spread_line"]).to_numpy().std())
+        out["market_win_prob_sd"] = probit_scale(mk["spread_line"].to_numpy(), mk["margin"].to_numpy().astype(float))
     return out
 
 
@@ -139,13 +156,17 @@ def slope_expr(c: dict) -> pl.Expr:
 
 
 def predict(df: pl.DataFrame, c: dict) -> pl.DataFrame:
-    """Add ``pred_margin``, ``p_home``, ``p_market`` (and ``pred_total`` when ``c`` has totals), and ``hfa``."""
+    """Add ``pred_margin``, ``p_home``, ``p_market``, ``hfa`` (and ``pred_total`` when ``c`` has totals).
+
+    ``p_home_resid_sd`` is ``p_home`` on the residual SD instead, for the comparison in the output.
+    """
     out = df.with_columns(pred_margin=slope_expr(c) * pl.col("diff") + c["hfa"] * pl.col("home"), hfa=pl.lit(c["hfa"]))
     spread = out["spread_line"].fill_null(np.nan).to_numpy()
     out = out.with_columns(
-        p_home=pl.Series(norm.cdf(out["pred_margin"].to_numpy() / c["margin_sd"])),
+        p_home=pl.Series(norm.cdf(out["pred_margin"].to_numpy() / c["win_prob_sd"])),
+        p_home_resid_sd=pl.Series(norm.cdf(out["pred_margin"].to_numpy() / c["margin_sd"])),
         # nflverse spread_line is the market's expected home margin (positive = home favored)
-        p_market=pl.Series(norm.cdf(spread / c.get("market_sd", np.nan))).fill_nan(None),
+        p_market=pl.Series(norm.cdf(spread / c.get("market_win_prob_sd", np.nan))).fill_nan(None),
     )
     if "avg_total" in c:
         out = out.with_columns(pred_total=c["avg_total"] + c["total_scale"] * pl.col("matchup_sum"))
@@ -289,30 +310,42 @@ def by_games(p: pl.DataFrame) -> dict:
     return out
 
 
-def choose_window(wf: dict[str, pl.DataFrame]) -> tuple[str, dict]:
-    """The trailing window replaces the default only if its paired log-loss gain's cluster CI is below zero."""
-    base = wf[DEFAULT_WINDOW].filter(pl.col("margin") != 0).select("game_id", "season", "week", "margin", "p_home")
-    alt = [w for w in wf if w != DEFAULT_WINDOW][0]
-    j = base.join(wf[alt].select("game_id", p_alt="p_home"), on="game_id", how="inner")
-    y = (j["margin"] > 0).cast(pl.Float64).to_numpy()
-    d, lo, hi = cluster_ci(
-        _logloss_each(y, j["p_alt"].to_numpy()), _logloss_each(y, j["p_home"].to_numpy()), _clusters(j)
+def paired_log_loss(a: pl.DataFrame, b: pl.DataFrame, col_b: str = "p_home") -> dict:
+    """Log loss of ``a.p_home`` minus ``b.<col_b>`` on the decided games both score, with its cluster 95% CI."""
+    j = (
+        a.filter(pl.col("margin") != 0)
+        .select("game_id", "season", "week", "margin", "p_home")
+        .join(b.select("game_id", _b=col_b), on="game_id", how="inner")
     )
-    return (alt if hi < 0 else DEFAULT_WINDOW), _round({"alt": alt, "dlog_loss_alt_minus_default": d, "ci95": [lo, hi]})  # type: ignore[return-value]
+    y = (j["margin"] > 0).cast(pl.Float64).to_numpy()
+    d, lo, hi = cluster_ci(_logloss_each(y, j["p_home"].to_numpy()), _logloss_each(y, j["_b"].to_numpy()), _clusters(j))
+    return _round({"games": j.height, "dlog_loss": d, "ci95": [lo, hi]})  # type: ignore[return-value]
+
+
+def choose_window(wf: dict[str, pl.DataFrame]) -> tuple[str, dict]:
+    """The trailing window replaces the default only if its paired log-loss difference's cluster CI is below zero."""
+    alt = [w for w in wf if w != DEFAULT_WINDOW][0]
+    t = paired_log_loss(wf[alt], wf[DEFAULT_WINDOW])
+    return (alt if t["ci95"][1] < 0 else DEFAULT_WINDOW), {
+        "alt": alt,
+        "dlog_loss_alt_minus_default": t["dlog_loss"],
+        "ci95": t["ci95"],
+    }
 
 
 # ---------------------------------------------------------------- gates (summaries, the adopted input)
 
-# Set from the values observed when they were written (in the comment beside each); never widened or lowered to let
-# a run pass. A failed gate means the constants do not ship until the cause is understood.
+# Never widened or lowered to let a run pass. A failed gate means the constants do not ship until the cause is
+# understood.
 GATES = {
-    # observed 2026-12-10 (flat-slope run): HFA 2.42, margin_sd 13.40; a NFL HFA outside 0.5-4 or a margin SD outside
-    # 11-16 is a broken input, not a finding
+    # set from the first (flat-slope) run's HFA 2.42 and margin SD 13.40, 2026-12-10: a NFL HFA outside 0.5-4 or a
+    # margin SD outside 11-16 is a broken input, not a finding
     "hfa": (0.5, 4.0),
     "margin_sd": (11.0, 16.0),
-    # every regular-season bucket's walk-forward calibration slope. Observed 2026-12-10: flat slope 0.32 / 0.88 / 1.07
-    # / 1.52 at 2-3 / 4-5 / 6-8 / 9+ games; by bucket 0.48 / 1.16 / 1.04 / 1.18, so 2-3 games are not projected
-    # (MIN_PRIOR_GAMES). Playoffs (177 games, slope SE about 0.3) are reported, not gated.
+    # the walk-forward calibration slope, pooled and per regular-season games bucket; set 2026-12-10 before any
+    # per-bucket result (e1041e51ea7). Its first by-bucket run read 0.48 / 1.16 / 1.04 / 1.18 at 2-3 / 4-5 / 6-8 /
+    # 9+ games (flat slope 0.32 / 0.88 / 1.07 / 1.52), so 2-3 games are not projected (MIN_PRIOR_GAMES). Playoffs
+    # (177 games, slope SE about 0.3) are reported, not gated.
     "cal_slope_by_games": (0.75, 1.35),
 }
 
@@ -331,6 +364,8 @@ def check_gates(result: dict) -> list[str]:
     if not wf["dmae_vs_hfa_only_ci95"][1] < 0:
         fails.append(f"no better than HFA-only: {wf['dmae_vs_hfa_only_ci95']}")
     lo, hi = GATES["cal_slope_by_games"]
+    if not lo <= wf["cal_slope"] <= hi:
+        fails.append(f"pooled calibration slope {wf['cal_slope']} outside [{lo}, {hi}]")
     for b, s in result["by_games"].items():
         if b != "playoffs" and not lo <= s["cal_slope"] <= hi:
             fails.append(f"{b} calibration slope {s['cal_slope']} outside [{lo}, {hi}]")
@@ -341,7 +376,7 @@ def check_gates(result: dict) -> list[str]:
 
 
 def load_games(seasons: list[int]) -> pl.DataFrame:
-    """One row per completed regular-season or playoff game whose teams both have 2+ earlier REG games that season."""
+    """Completed regular-season and playoff games whose teams both have ``MIN_PRIOR_GAMES`` earlier REG games."""
     from sportsdataverse.nfl import load_nfl_schedule
 
     s = load_nfl_schedule(seasons).filter(pl.col("result").is_not_null())
@@ -379,8 +414,8 @@ def summaries_ratings(season: int, cutoffs: list[int], *, check_published: bool)
     rows = []
     for w in cutoffs:
         prior = pbp.filter(pl.col("week") < w)
-        if prior.height == 0 or prior["week"].max() >= w:  # type: ignore[operator]
-            raise RuntimeError(f"{season} cutoff {w}: no plays, or a play from week {w} or later")
+        if prior.height == 0:
+            raise RuntimeError(f"{season} cutoff {w}: no plays before week {w}")
         per_team = (
             nfl_adjusted_epa_ledger(prior, influence=False)
             .group_by("team_id")
@@ -453,9 +488,12 @@ def attach(games: pl.DataFrame, ratings: pl.DataFrame) -> pl.DataFrame:
         g = g.with_columns(k=pl.min_horizontal("h_n", "a_n"))
     if "h_off" in g.columns:
         g = g.with_columns(matchup_sum=pl.col("h_off") + pl.col("a_dfn") + pl.col("a_off") + pl.col("h_dfn"))
-    late = g.filter((pl.col("h_cutoff") > pl.col("week")) | (pl.col("a_cutoff") > pl.col("week")))
-    if late.height:
-        raise RuntimeError(f"leak: a rating built after its game, e.g. {late['game_id'].head(3).to_list()}")
+    # a rating on more games than the team had played before this one counts this game or a later one (an inclusive
+    # cutoff, in either input); the backward as-of join alone cannot see that
+    if "home_team_prior" in g.columns and "h_n" in g.columns:
+        late = g.filter((pl.col("h_n") > pl.col("home_team_prior")) | (pl.col("a_n") > pl.col("away_team_prior")))
+        if late.height:
+            raise RuntimeError(f"leak: a rating on games not yet played, e.g. {late['game_id'].head(3).to_list()}")
     return g
 
 
@@ -482,18 +520,22 @@ def build(seasons: list[int], kind: str, work: Path, *, cache: bool) -> pl.DataF
         frames.append(frame)
         _log(f"  {kind} {s}: {time.time() - t0:.1f}s")
     df = pl.concat(frames, how="diagonal_relaxed")
-    # a rating can rest on fewer games than the schedule shows (a game the ledger drops); fewer than the first
-    # bucket means the summaries would not rate the team yet, so the game is out, and counted
-    thin = df.filter(pl.col("k") < GAME_BUCKETS[0][0])
-    if thin.height:
-        _log(f"  {kind}: dropped {thin.height} games whose weaker rating rests on < {GAME_BUCKETS[0][0]} games")
-        df = df.filter(~pl.col("game_id").is_in(thin["game_id"].implode()))
     missing = df.filter(pl.col("diff").is_null() | pl.col("k").is_null())
     if missing.height:
         raise RuntimeError(
             f"{kind}: {missing.height} games without both ratings, e.g. {missing['game_id'].head(3).to_list()}"
         )
     return df
+
+
+def drop_thin(df: pl.DataFrame) -> tuple[pl.DataFrame, int]:
+    """Drop (and count) games whose weaker rating rests on fewer games than the first bucket.
+
+    A rating can rest on fewer games than the schedule shows (a game the ledger drops); below the first bucket the
+    projection is not shown, so the game is not scored.
+    """
+    thin = pl.col("k") < GAME_BUCKETS[0][0]
+    return df.filter(~thin), df.filter(thin).height
 
 
 # ---------------------------------------------------------------- the lost 2023 fit
@@ -525,7 +567,9 @@ def reproduce_lost_fit() -> dict:
     )
     if d.height != 208:
         raise RuntimeError(f"the 2023 fixture walk has {d.height} games, not 208")
-    return fit_constants(d, totals=True, buckets=False)
+    c = fit_constants(d, totals=True, buckets=False)
+    c.pop("win_prob_sd")  # the lost fit's win probability used the residual SD (margin_sd)
+    return c
 
 
 # ---------------------------------------------------------------- report
@@ -622,9 +666,9 @@ def plots(preds: pl.DataFrame, flat: pl.DataFrame, kind: str, out: Path) -> list
 
 
 def run_input(kind: str, args: argparse.Namespace) -> dict:
-    """Walk-forward both windows, choose one, fit the final constants, score the current season once."""
+    """Walk-forward both windows, choose one, fit the final constants, score the current season so far."""
     totals = kind == "spine"
-    df = build(list(range(args.first, args.last + 1)), kind, args.work, cache=True)
+    df, dropped = drop_thin(build(list(range(args.first, args.last + 1)), kind, args.work, cache=True))
     tests = list(range(args.first_test, args.last + 1))
     wf = {w: walk_forward(df, tests, args.first, n, totals=totals, buckets=True) for w, n in WINDOWS.items()}
     window, window_test = choose_window(wf)
@@ -637,16 +681,23 @@ def run_input(kind: str, args: argparse.Namespace) -> dict:
         "window_test": window_test,
         "fit_seasons": [final_seasons[0], final_seasons[-1]],
         "fit_games": df.filter(pl.col("season").is_in(final_seasons)).height,
+        "dropped_thin_games": dropped,
         "walk_forward_test_seasons": [tests[0], tests[-1]],
         "walk_forward": {w: score(p) for w, p in wf.items()},
         "walk_forward_by_season": [{"season": s, **score(wf[window].filter(pl.col("season") == s))} for s in tests],
         "by_games": by_games(wf[window]),
         "flat_slope": {"walk_forward": score(flat), "by_games": by_games(flat)},
+        # paired walk-forward log loss: one slope per games bucket minus one flat slope; the ML win_prob_sd minus the
+        # residual SD on the same margins
+        "buckets_vs_flat": paired_log_loss(wf[window], flat),
+        "win_prob_sd_vs_residual_sd": paired_log_loss(wf[window], wf[window], col_b="p_home_resid_sd"),
     }
     if args.oos:
-        oos = predict(build([args.oos], kind, args.work, cache=False), final)
+        oos_df, oos_dropped = drop_thin(build([args.oos], kind, args.work, cache=False))
+        oos = predict(oos_df, final)
         result["out_of_sample"] = {
             "season": args.oos,
+            "dropped_thin_games": oos_dropped,
             "through_week": int(oos["week"].max() or 0),
             **score(oos),
             "by_games": by_games(oos),
@@ -658,7 +709,12 @@ def run_input(kind: str, args: argparse.Namespace) -> dict:
 
 def provenance() -> dict:
     """The code that ran: git HEAD, whether this script differed from it, and the package version."""
-    import sportsdataverse
+    from importlib.metadata import PackageNotFoundError, version
+
+    try:
+        pkg = version("sportsdataverse")
+    except PackageNotFoundError:
+        pkg = "not installed"
 
     def git(*a: str) -> str:
         return subprocess.run(["git", *a], cwd=HERE, capture_output=True, text=True, check=False).stdout.strip()
@@ -667,7 +723,7 @@ def provenance() -> dict:
         "git_head": git("rev-parse", "HEAD"),
         "script_modified_vs_head": bool(git("status", "--porcelain", "--", Path(__file__).name)),
         "script_sha256_12": CODE_TAG,
-        "sportsdataverse": getattr(sportsdataverse, "__version__", "unknown"),
+        "sportsdataverse": pkg,
     }
 
 
@@ -679,7 +735,7 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--first", type=int, default=2006)
     r.add_argument("--last", type=int, default=2025)
     r.add_argument("--first-test", type=int, default=2011)
-    r.add_argument("--oos", type=int, default=2026, help="season scored once with the final constants (0: skip)")
+    r.add_argument("--oos", type=int, default=2026, help="season scored with the final constants (0: skip)")
     r.add_argument("--inputs", nargs="+", default=["summaries", "spine"], choices=["summaries", "spine"])
     r.add_argument("--work", type=Path, default=DEFAULT_WORK, help="cache + plots (gitignored)")
     r.add_argument("--no-plots", action="store_true")
@@ -704,7 +760,7 @@ def main(argv: list[str] | None = None) -> int:
         payload[kind] = run_input(kind, args)
         _log(f"{kind}: {json.dumps(payload[kind]['constants'])} window={payload[kind]['window']}")
     fails = check_gates(payload["summaries"]) if "summaries" in payload else []
-    payload["gates"] = {"limits": GATES, "failed": fails}
+    payload["gates"] = {"limits": {k: list(v) for k, v in GATES.items()}, "failed": fails}
     _log(f"elapsed {time.time() - t0:.0f}s; gates failed: {fails or 'none'}")
     text = json.dumps(payload, indent=2, sort_keys=True) + "\n"
     if args.no_write or fails:

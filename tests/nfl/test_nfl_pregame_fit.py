@@ -28,7 +28,7 @@ def test_reproduces_nfl_constants_from_committed_fixtures(fp):
         assert round(v, 4) == getattr(cfg, k), k
 
 
-def test_constants_match_the_committed_fit():
+def test_constants_match_the_committed_fit(fp):
     """The shipped constants are the ones pregame_constants.json (from `run`) records, sha256 included."""
     import hashlib
     import json
@@ -43,10 +43,15 @@ def test_constants_match_the_committed_fit():
     assert NFL_SUMMARY_PREDICTION == {
         "slope_by_games": s["slope_by_games"],
         "hfa_points": s["hfa"],
-        "margin_sd": s["margin_sd"],
+        "win_prob_sd": s["win_prob_sd"],
     }
     assert fit["gates"]["failed"] == []
+    # the json is this script's output: same code, gates, buckets (the script hash survives a squash merge; HEAD not)
     assert not fit["provenance"]["script_modified_vs_head"]
+    assert fit["provenance"]["script_sha256_12"] == fp.CODE_TAG
+    assert fit["gates"]["limits"] == {k: list(v) for k, v in fp.GATES.items()}
+    assert fit["game_buckets"] == [list(b) for b in fp.GAME_BUCKETS]
+    assert fp.MIN_PRIOR_GAMES == fp.GAME_BUCKETS[0][0] == 4
     cfg = get_constants("modern")
     assert {k: getattr(cfg, k) for k in fit["lost_2023_fit_reproduced"]} == fit["lost_2023_fit_reproduced"]
 
@@ -60,6 +65,8 @@ def test_fit_constants_recovers_known_coefficients(fp):
     assert c["points_per_net"] == pytest.approx(22.0, abs=1.5)
     assert c["hfa"] == pytest.approx(2.5, abs=0.6)
     assert c["margin_sd"] == pytest.approx(13.0, abs=0.4)
+    # the margin's noise is normal here, so the ML probit scale of the winners is that same SD
+    assert c["win_prob_sd"] == pytest.approx(13.0, abs=1.0)
 
 
 @pytest.mark.parametrize("window", [None, 5])
@@ -122,6 +129,31 @@ def test_calibration_slope_is_one_on_calibrated_probabilities(fp):
     y = (rng.uniform(size=p.size) < p).astype(float)
     a, b = fp.calibration_slope(y, p)
     assert b == pytest.approx(1.0, abs=0.08) and a == pytest.approx(0.0, abs=0.06)
+    # overconfident probabilities (logit doubled) read as a slope of about 0.5: below 1 is overconfident
+    z = np.log(p / (1 - p))
+    _, b2 = fp.calibration_slope(y, 1 / (1 + np.exp(-2 * z)))
+    assert b2 == pytest.approx(0.5, abs=0.05)
+
+
+def test_attach_refuses_a_rating_on_games_not_yet_played(fp):
+    """A rating counting more games than the team had played before the game (an inclusive cutoff) is a leak."""
+    games = pl.DataFrame(
+        {
+            "game_id": ["g"],
+            "season": [2024],
+            "week": [6],
+            "home_team": ["A"],
+            "away_team": ["B"],
+            "home_team_prior": [5],
+            "away_team_prior": [5],
+        }
+    )
+    ratings = pl.DataFrame(
+        {"season": [2024, 2024], "cutoff": [6, 6], "team": ["A", "B"], "net": [0.1, 0.0], "n": [5, 6]}
+    )
+    with pytest.raises(RuntimeError, match="leak"):
+        fp.attach(games, ratings)
+    assert fp.attach(games, ratings.with_columns(n=pl.lit(5, dtype=pl.Int64)))["k"][0] == 5
 
 
 def test_attach_skips_a_missing_cutoff_and_other_seasons(fp):
@@ -243,3 +275,63 @@ def test_window_rule_keeps_the_default_on_a_tie(fp):
     y = (base["margin"] > 0).to_numpy()
     sharp = base.with_columns(p_home=pl.Series(np.where(y, 0.8, 0.2)))
     assert fp.choose_window({"expanding": base, "trailing5": sharp})[0] == "trailing5"
+
+
+@pytest.mark.parametrize(("ci", "expect"), [([-0.003, 0.001], "expanding"), ([-0.003, -0.0005], "trailing5")])
+def test_window_rule_reads_the_ci_not_the_point_estimate(fp, monkeypatch, ci, expect):
+    """A trailing window better on average (-0.001) but with a CI straddling zero does not replace the default."""
+    monkeypatch.setattr(fp, "paired_log_loss", lambda a, b: {"games": 1, "dlog_loss": -0.001, "ci95": ci})
+    assert fp.choose_window({"expanding": None, "trailing5": None})[0] == expect
+
+
+def _passing():
+    wf = {"mae_market": 10.0, "mae_hfa_only": 11.0, "dmae_vs_hfa_only_ci95": [-1.0, -0.5], "cal_slope": 1.0}
+    return {
+        "constants": {"hfa": 2.0, "margin_sd": 13.5, "slope_by_games": {"4-5": 18.0, "6-8": 22.0, "9-99": 29.0}},
+        "window": "expanding",
+        "walk_forward": {"expanding": wf},
+        "by_games": {"games_4-5": {"cal_slope": 1.1}, "games_9-99": {"cal_slope": 0.9}, "playoffs": {"cal_slope": 2.0}},
+    }
+
+
+@pytest.mark.parametrize(
+    ("path", "value", "needle"),
+    [
+        (("by_games", "games_4-5", "cal_slope"), 0.5, "games_4-5 calibration slope"),
+        (("walk_forward", "expanding", "cal_slope"), 1.5, "pooled calibration slope"),
+        (("constants", "hfa"), 5.0, "hfa"),
+        (("constants", "margin_sd"), 9.0, "margin_sd"),
+        (("walk_forward", "expanding", "mae_market"), 12.0, "market MAE"),
+        (("walk_forward", "expanding", "dmae_vs_hfa_only_ci95"), [-1.0, 0.1], "no better than HFA-only"),
+        (("constants", "slope_by_games", "6-8"), -1.0, "non-positive slope"),
+    ],
+)
+def test_check_gates_fails_each_broken_fit(fp, path, value, needle):
+    """Each gate fails on its own broken input; playoffs are reported, never gated."""
+    assert fp.check_gates(_passing()) == []
+    r = _passing()
+    node = r
+    for key in path[:-1]:
+        node = node[key]
+    node[path[-1]] = value
+    fails = fp.check_gates(r)
+    assert len(fails) == 1 and needle in fails[0]
+
+
+@pytest.mark.parametrize("passing", [True, False])
+def test_run_writes_constants_only_when_the_gates_pass(fp, monkeypatch, tmp_path, passing):
+    """A failed gate writes only the dry-run json and exits 1; a pass writes the constants and their sha256."""
+    result = _passing()
+    if not passing:
+        result["by_games"]["games_4-5"]["cal_slope"] = 0.5
+    out = tmp_path / "pregame_constants.json"
+    monkeypatch.setattr(fp, "OUT_JSON", out)
+    monkeypatch.setattr(fp, "reproduce_lost_fit", lambda: {})
+    monkeypatch.setattr(fp, "provenance", lambda: {})
+    monkeypatch.setattr(fp, "run_input", lambda kind, args: result)
+    rc = fp.main(["run", "--inputs", "summaries", "--work", str(tmp_path / "work"), "--no-plots"])
+    dry = tmp_path / "work" / "pregame_constants.dryrun.json"
+    if passing:
+        assert rc == 0 and out.exists() and out.with_name(out.name + ".sha256").exists() and not dry.exists()
+    else:
+        assert rc == 1 and not out.exists() and dry.exists()
