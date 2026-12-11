@@ -1,0 +1,95 @@
+{
+  "draftDetail": {
+    "drafted": true,
+    "inProgress": false
+  },
+  "gameId": 1,
+  "id": 557722070,
+  "schedule": [
+    {
+      "away": {
+        "adjustment": 0.0,
+        "eliminationMatchupPeriod": 0,
+        "teamId": 6,
+        "tiebreak": 0.0,
+        "totalPoints": 0.0
+      },
+      "home": {
+        "adjustment": 0.0,
+        "eliminationMatchupPeriod": 0,
+        "teamId": 4,
+        "tiebreak": 0.0,
+        "totalPoints": 0.0
+      },
+      "id": 66,
+      "matchupPeriodId": 14,
+      "playoffTierType": "NONE",
+      "winner": "UNDECIDED"
+    },
+    {
+      "away": {
+        "adjustment": 0.0,
+        "eliminationMatchupPeriod": 0,
+        "teamId": 8,
+        "tiebreak": 0.0,
+        "totalPoints": 0.0
+      },
+      "home": {
+        "adjustment": 0.0,
+        "eliminationMatchupPeriod": 0,
+        "teamId": 7,
+        "tiebreak": 0.0,
+        "totalPoints": 0.0
+      },
+      "id": 67,
+      "matchupPeriodId": 14,
+      "playoffTierType": "NONE",
+      "winner": "UNDECIDED"
+    },
+    {
+      "away": {
+        "adjustment": 0.0,
+        "eliminationMatchupPeriod": 0,
+        "teamId": 5,
+        "tiebreak": 0.0,
+        "totalPoints": 0.0
+      },
+      "home": {
+        "adjustment": 0.0,
+        "eliminationMatchupPeriod": 0,
+        "teamId": 1,
+        "tiebreak": 0.0,
+        "totalPoints": 0.0
+      },
+      "id": 68,
+      "matchupPeriodId": 14,
+      "playoffTierType": "NONE",
+      "winner": "UNDECIDED"
+    }
+  ],
+  "scoringPeriodId": 12,
+  "seasonId": 2026,
+  "segmentId": 0,
+  "status": {
+    "activatedDate": 1796026329633,
+    "createdAsLeagueType": 3,
+    "currentLeagueType": 3,
+    "currentMatchupPeriod": 12,
+    "finalScoringPeriod": 17,
+    "firstScoringPeriod": 13,
+    "isActive": true,
+    "isExpired": false,
+    "isFull": true,
+    "isPlayoffMatchupEdited": false,
+    "isToBeDeleted": false,
+    "isViewable": false,
+    "isWaiverOrderEdited": false,
+    "latestScoringPeriod": 12,
+    "previousSeasons": [],
+    "standingsUpdateDate": 1796031037391,
+    "teamsJoined": 10,
+    "transactionScoringPeriod": 12,
+    "waiverLastExecutionDate": 1796026359740,
+    "waiverProcessStatus": {}
+  }
+}
