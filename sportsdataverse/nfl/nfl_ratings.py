@@ -297,11 +297,14 @@ def _add_fei(ratings: pl.DataFrame, fei: pl.DataFrame) -> pl.DataFrame:
     ``fei_off_rank`` / ``fei_net_rank`` descend; ``fei_def_rank`` ascends
     (fewer EPA allowed per drive ranks better), as in ``cfb_ratings``. Warns
     when the per-play fit has teams but the drive fit has none (``fixed_drive``
-    all null): the ``fei_*`` columns are then all null.
+    all null, or no drive with a scrimmage snap): ``fei_*`` are then all null.
     """
     assert ratings.schema["team_id"] == fei.schema["team_id"]
     if ratings.height > 0 and fei.height == 0:
-        warnings.warn("nfl_ratings: fixed_drive is all null, so fei_* are null", stacklevel=4)
+        warnings.warn(
+            "nfl_ratings: no drive survives (fixed_drive all null or no scrimmage snaps), so fei_* are null",
+            stacklevel=4,
+        )
     return ratings.join(fei, on="team_id", how="left").with_columns(
         fei_off_rank=pl.col("fei_off").rank(method="dense", descending=True).cast(pl.Int64),
         fei_def_rank=pl.col("fei_def").rank(method="dense", descending=False).cast(pl.Int64),
