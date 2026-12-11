@@ -24,7 +24,7 @@ with `league="womens"` (WBB loaders + women's constants).
 
 **Returns**
 
-The season's `load_wbb_pbp` frame with `pregame_home_prob` + `home_win_prob` appended -- see the mbb core for the contract.
+The season's `load_wbb_pbp` frame with `pregame_home_prob` + `home_win_prob` appended, plus `wp_pace_prior` (Boolean: True on every row of a game rated on the pace prior, the ESPN 2004-2008 seasons whose box has no turnovers) -- see the mbb core for the contract.
 
 | col_name | type | description |
 |---|---|---|
@@ -1092,7 +1092,7 @@ predict_total(100.0, 88.0, 96.0, 92.0, 72.0, 70.0)
 
 ### raw_game_efficiency {#raw_game_efficiency}
 
-`raw_game_efficiency(schedule: 'pl.DataFrame', team_box: 'pl.DataFrame') -> 'pl.DataFrame'`
+`raw_game_efficiency(schedule: 'pl.DataFrame', team_box: 'pl.DataFrame', *, pace_prior_poss: 'float | None' = None) -> 'pl.DataFrame'`
 
 Per-team, per-game possessions + raw offensive/defensive efficiency.
 
@@ -1102,6 +1102,7 @@ Per-team, per-game possessions + raw offensive/defensive efficiency.
 |---|---|---|---|
 | `schedule` | `DataFrame` |  | Frame with `game_id, season, date, home_team_id, away_team_id, neutral_site` (ids as strings or ints; cast to `Utf8` here). |
 | `team_box` | `DataFrame` |  | Per-team boxscore with `game_id, team_id, field_goals_attempted, offensive_rebounds, turnovers, free_throws_attempted, team_score`. When it also carries `total_turnovers` / `team_turnovers` (the loaders do), a row whose `turnovers` and `total_turnovers` are both 0 takes its count from `team_turnovers` -- where ESPN's 2009-2012 women's box files it. |
+| `pace_prior_poss` | `float \| None` | `None` | The pace-prior fallback for a season whose box carries no turnovers (ESPN's women's box through 2008). When given, rows come from `schedule`'s `home_score`/`away_score` (every completed game, not only the boxed ones) and `team_box` is not read: each team-game counts this many possessions, so the ratings rank teams by scoring margin. `None` (default) keeps the box estimate. |
 
 **Returns**
 

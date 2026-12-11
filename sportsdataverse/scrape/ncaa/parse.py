@@ -377,6 +377,7 @@ def parse_bundle(
     *,
     league: str,
     root: "Optional[Union[str, Path]]" = None,
+    order_repairs: bool = False,
 ) -> "dict[str, Any]":
     """Parse one raw captured bundle into the combined per-game datasets.
 
@@ -390,6 +391,11 @@ def parse_bundle(
             ``{league}/rosters/`` + ``{league}/teams/`` trees. Defaults to this
             repo. A season whose trees were never built still parses -- the id
             columns come back as nulls.
+        order_repairs: Parse the pbp with
+            ``parse_ncaa_bb_game_pbp(..., order_repairs=True)`` (the event-order policy's
+            stats.ncaa.org repairs and the rebuilt running score). ``player_box``,
+            ``team_box``, ``shots`` and ``possessions`` read that pbp; ``lineups`` reads the
+            page itself and is unaffected. Default False.
 
     Returns:
         ``{"contest_id": str, "pbp": [...], "lineups": [...], "player_box":
@@ -433,9 +439,11 @@ def parse_bundle(
         # parameter (here `fix_technicals: bool`) and the men's path loses its
         # signature check entirely.
         if league == "wbb":
-            pbp_df = parse_ncaa_bb_game_pbp(pbp_html, contest_id, period_model=wbb_period_model(season))
+            pbp_df = parse_ncaa_bb_game_pbp(
+                pbp_html, contest_id, period_model=wbb_period_model(season), order_repairs=order_repairs
+            )
         else:
-            pbp_df = parse_ncaa_bb_game_pbp(pbp_html, contest_id, mens=True)
+            pbp_df = parse_ncaa_bb_game_pbp(pbp_html, contest_id, mens=True, order_repairs=order_repairs)
         result["pbp"] = pbp_df.to_dicts()
     except Exception as exc:  # noqa: BLE001 -- one family's failure must not abort the others
         _family_failed(parse_errors, "pbp", contest_id, exc)
@@ -517,9 +525,21 @@ def write_parsed(root: "Union[str, Path]", league: str, contest_id: str, parsed:
     return path
 
 
-def parse_and_write(bundle: "dict[str, Any]", root: "Union[str, Path]", *, league: str) -> Path:
-    """Convenience: :func:`parse_bundle` then :func:`write_parsed`."""
-    parsed = parse_bundle(bundle, league=league, root=root)
+def parse_and_write(
+    bundle: "dict[str, Any]", root: "Union[str, Path]", *, league: str, order_repairs: bool = False
+) -> Path:
+    """Convenience: :func:`parse_bundle` then :func:`write_parsed`.
+
+    Args:
+        bundle: A raw bundle, as :func:`parse_bundle` takes it.
+        root: The -raw repo root; the JSON lands in ``root/{league}/json/``.
+        league: ``"mbb"`` or ``"wbb"``.
+        order_repairs: Passed to :func:`parse_bundle`.
+
+    Returns:
+        The path of the written JSON.
+    """
+    parsed = parse_bundle(bundle, league=league, root=root, order_repairs=order_repairs)
     return write_parsed(root, league, parsed["contest_id"], parsed)
 
 
@@ -576,6 +596,12 @@ def _reenrich_stale(root: Path, league: str, bundle_paths: list[str]) -> int:
     return reenriched
 
 
+_ORDER_REPAIRS_HELP = (
+    "Parse the pbp with order_repairs=True (event-order repairs and the rebuilt running score). "
+    "Pair with --force to reach contests already parsed; without it only new contests get the columns."
+)
+
+
 def _main(default_league: str, default_root: str) -> None:
     import argparse
 
@@ -611,6 +637,7 @@ def _main(default_league: str, default_root: str) -> None:
             "so a parser or enrichment improvement can never reach already-parsed games."
         ),
     )
+    parser.add_argument("--order-repairs", action="store_true", help=_ORDER_REPAIRS_HELP)
     args = parser.parse_args()
     i, n = _parse_shard(args.shard)
 
@@ -652,14 +679,14 @@ def _main(default_league: str, default_root: str) -> None:
     scope = ",".join(sorted(args.season)) if args.season else "all"
     print(
         f"seasons={scope} bundles={len(bundle_paths)} pending={len(pending)} "
-        f"force={args.force} shard={i}/{n} assigned={len(mine)}"
+        f"force={args.force} order_repairs={args.order_repairs} shard={i}/{n} assigned={len(mine)}"
     )
 
     counts = {"parsed": 0, "failed": 0, "with_parse_errors": 0}
     for path_str in pending:
         try:
             bundle = read_bundle(path_str)
-            parsed = parse_bundle(bundle, league=args.league, root=root)
+            parsed = parse_bundle(bundle, league=args.league, root=root, order_repairs=args.order_repairs)
             write_parsed(root, args.league, parsed["contest_id"], parsed)
             counts["parsed"] += 1
             if parsed.get("parse_errors"):

@@ -28,7 +28,7 @@ from __future__ import annotations
 
 import polars as pl
 
-from sportsdataverse.football.play_flags import add_play_flags
+from sportsdataverse.football.play_flags import _col, add_play_flags
 from sportsdataverse.football.possession_flags import _TURNOVER_STARTS, add_possession_flags
 
 _POSSESSION = ("short_field", "after_timeout", "secs_since_prev_snap", "two_minute_drill", "hurry_up", "garbage_time")
@@ -43,7 +43,7 @@ def _one(df: pl.DataFrame, col: str) -> pl.Expr:
 
 
 def _or_null(df: pl.DataFrame, col: str, dtype: type[pl.DataType]) -> pl.Expr:
-    return pl.col(col) if col in df.columns else pl.lit(None, dtype).alias(col)
+    return _col(df, col, dtype).alias(col)
 
 
 def _espn_inputs(df: pl.DataFrame) -> pl.DataFrame:

@@ -54,6 +54,7 @@ def _two_catchers_frame():
         "description": (["called_strike"] * n) + (["ball"] * n),
         "delta_run_exp": ([-0.05] * n) + ([0.05] * n),
         "fielder_2": ([1] * n) + ([2] * n),
+        "game_type": ["R"] * n * 2,
     }
     return pl.DataFrame(rows)
 

@@ -9,13 +9,21 @@ never as a model input.
 
 from __future__ import annotations
 
+import warnings
 from typing import TYPE_CHECKING, Callable, Literal, Optional, Union, overload
 
 import polars as pl
 
 from sportsdataverse._temporal import as_date
 
-from sportsdataverse.mlb.mlb_hitting_constants import GRID, HIT_EVENTS, TOTAL_BASES
+from sportsdataverse.mlb.mlb_hitting_constants import (
+    GRID,
+    HIT_EVENTS,
+    TOTAL_BASES,
+    filter_season_type,
+    season_type_fit_frame,
+    season_type_game_types,
+)
 from sportsdataverse.mlb.mlb_statcast_extra import mlb_statcast_search
 
 if TYPE_CHECKING:  # pragma: no cover -- annotation-only import
@@ -208,6 +216,7 @@ def mlb_expected_stats(
     end_dt: str,
     *,
     puller: Optional[Callable[..., pl.DataFrame]] = ...,
+    season_type: str = ...,
     return_as_pandas: Literal[False] = ...,
 ) -> pl.DataFrame: ...
 @overload
@@ -216,6 +225,7 @@ def mlb_expected_stats(
     end_dt: str,
     *,
     puller: Optional[Callable[..., pl.DataFrame]] = ...,
+    season_type: str = ...,
     return_as_pandas: Literal[True],
 ) -> "pd.DataFrame": ...
 def mlb_expected_stats(
@@ -223,6 +233,7 @@ def mlb_expected_stats(
     end_dt: str,
     *,
     puller: Optional[Callable[..., pl.DataFrame]] = None,
+    season_type: str = "regular",
     return_as_pandas: bool = False,
 ) -> Union[pl.DataFrame, "pd.DataFrame"]:
     """Per player-season xwOBA/xBA/xSLG from an on-the-fly EV x LA empirical grid.
@@ -254,17 +265,36 @@ def mlb_expected_stats(
     counting them (the pre-fix behavior) inflated ``pa``/``ab`` by ~4x and
     corrupted ``xba``/``xslg`` scales.
 
+    Season type: the pull is first cut to one season type by Savant's
+    ``game_type`` (:func:`sportsdataverse.mlb.mlb_hitting_constants.filter_season_type`),
+    so spring training, exhibition and All-Star plate appearances never count.
+    The outcome grid is always fit on the pull's REGULAR-season batted balls.
+    A ``season_type="postseason"`` table scores postseason plate appearances
+    against that regular-season grid, because one postseason has too few
+    batted balls (about 2,000) to fill an EV x LA grid of its own. A pull with
+    no regular-season rows falls back to a postseason-only grid, with a
+    ``UserWarning``.
+
     Args:
         start_dt: Pull start date, ``YYYY-MM-DD``.
         end_dt: Pull end date, ``YYYY-MM-DD``.
         puller: Injectable Statcast search callable -- defaults to
             :func:`sportsdataverse.mlb.mlb_statcast_extra.mlb_statcast_search`.
+            Its frame must carry Savant's ``game_type`` column.
+        season_type: ``"regular"`` (default, ``game_type == "R"``) or
+            ``"postseason"`` (``game_type`` in ``F``/``D``/``L``/``W``).
         return_as_pandas: Return a pandas DataFrame instead of polars.
 
     Returns:
-        One row per (``batter``, ``season``): ``pa``, ``ab``, ``xwoba``,
-        ``xba``, ``xslg``, plus the observed ``woba`` / ``ba``. Empty pull
-        returns a zero-row frame with the documented schema.
+        One row per (``batter``, ``season``) over the chosen season type's
+        plate appearances only: ``pa``, ``ab``, ``xwoba``, ``xba``, ``xslg``,
+        plus the observed ``woba`` / ``ba``. An empty pull, or one with no
+        rows of that season type, returns a zero-row frame with the
+        documented schema.
+
+    Raises:
+        ValueError: ``season_type`` is unknown, or the pull has rows but no
+            ``game_type`` column.
 
     Example:
         Quick start::
@@ -283,6 +313,7 @@ def mlb_expected_stats(
 
         .. _baseballr: https://baseballr.sportsdataverse.org
     """
+    season_type_game_types(season_type)
     puller = puller or mlb_statcast_search
     pitches = puller(start_dt, end_dt, player_type="batter")
     if pitches is None or pitches.height == 0:
@@ -298,12 +329,22 @@ def mlb_expected_stats(
         season_expr = pl.col("game_date").str.to_date().dt.year().cast(pl.Int64)
     else:
         season_expr = as_date(pl.col("game_date")).dt.year().cast(pl.Int64)
-    pitches = pitches.with_columns(season_expr.alias("season"))
+    pitches = _add_value_columns(pitches.with_columns(season_expr.alias("season")))
 
-    pitches = _add_value_columns(pitches)
+    # Season type by Savant game_type, never by date: the grid is fit on the
+    # regular season and scores the chosen season type's plate appearances.
+    scored = filter_season_type(pitches, season_type)
+    if scored.height == 0:
+        empty = pl.DataFrame(schema=_EXPECTED_STATS_SCHEMA)
+        if return_as_pandas:
+            return empty.to_pandas()
+        return empty
+    fit_rows = season_type_fit_frame(pitches, season_type)
+    pitches = scored
+
     # The outcome grid's cell means likewise use only PA-ending batted balls —
     # an events-less "batted ball" row carries no realized outcome to average.
-    grid = build_outcome_grid(pitches.filter(pl.col("events").is_not_null() & (pl.col("events") != "")))
+    grid = build_outcome_grid(fit_rows.filter(pl.col("events").is_not_null() & (pl.col("events") != "")))
 
     bip_mask = (pl.col("type") == "X") & pl.col("launch_speed").is_not_null() & pl.col("launch_angle").is_not_null()
     # PA-ender discipline: pa / ab / the wOBA denominator count only rows that
@@ -325,6 +366,12 @@ def mlb_expected_stats(
     non_bip_pa = pitches.filter(~bip_mask & pa_end_mask)
 
     if bip.height > 0:
+        if grid.height == 0:
+            warnings.warn(
+                f"the fit holds no batted balls to build the grid; {bip.height} batted balls get null predictions",
+                UserWarning,
+                stacklevel=2,
+            )
         bip = bip.with_columns(
             predict_contact_value(bip, grid, value="woba").alias("_pred_woba"),
             predict_contact_value(bip, grid, value="ba").alias("_pred_ba"),

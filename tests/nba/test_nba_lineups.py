@@ -844,6 +844,48 @@ def test_quarter_box_schema_and_five(game_id: str) -> None:
         assert nn["n"].min() == 5, (game_id, cols)
 
 
+@pytest.mark.parametrize("builder", ["rotation", "pbp", "quarter_box"])
+def test_lineups_carry_the_pbp_order_index(builder: str) -> None:
+    """Every builder keys each lineup row on the pbp's own ``order_index`` (B3).
+
+    ``action_number`` repeats on paired events (block + miss, steal + turnover), so a pbp join on
+    ``(game_id, action_number)`` multiplied those rows; ``(game_id, order_index)`` is one to one.
+    """
+    from sportsdataverse.nba.nba_lineups import (
+        boxscore_home_away,
+        parse_rotation_resultsets,
+        players_on_court_from_pbp,
+        players_on_court_from_quarter_boxscores,
+        players_on_court_from_rotation,
+    )
+
+    game_id = "0022300001"
+    box = _box(game_id)
+    # offset and reverse so a builder that numbers its own rows cannot pass by coincidence
+    enh = _enh(game_id).with_columns(pl.col("order_index") + 1000).reverse()
+    home, away = boxscore_home_away(box)
+    if builder == "rotation":
+        oc = players_on_court_from_rotation(
+            enh, parse_rotation_resultsets(_rotation_raw(game_id)), home_team_id=home, away_team_id=away
+        )
+    elif builder == "pbp":
+        oc = players_on_court_from_pbp(enh, box, home_team_id=home, away_team_id=away)
+    else:
+        oc = players_on_court_from_quarter_boxscores(
+            enh, _boxv3_periods(game_id), box, home_team_id=home, away_team_id=away
+        )
+    # the fixture has the paired rows this guards against
+    assert enh["action_number"].n_unique() < enh.height
+    assert oc.schema["order_index"] == pl.Int64
+    assert oc["order_index"].null_count() == 0
+    assert oc["order_index"].n_unique() == oc.height == enh.height
+    key = ["game_id", "order_index"]
+    assert enh.schema["order_index"] == oc.schema["order_index"] and enh.schema["game_id"] == oc.schema["game_id"]
+    joined = enh.select(*key, "action_number").join(oc.select(*key, "action_number"), on=key, how="inner")
+    assert joined.height == enh.height
+    assert (joined["action_number"] == joined["action_number_right"]).all()
+
+
 #: Measured-floor agreement gates for ``test_quarter_box_agreement_floors``,
 #: set just under each fixture's actually-observed rate (post FIX 1: the
 #: full-game boxscore roster is now threaded into the producer's name map —
@@ -965,3 +1007,27 @@ def test_nba_on_court_live_smoke() -> None:
     assert df.select([f"home_player_{i}" for i in range(1, 6)]).null_count().sum_horizontal()[0] == 0, (
         "home_player_1..5 must be fully populated (no nulls)"
     )
+
+
+def test_lineup_join_keys_use_order_index_only_when_it_lines_up(caplog: pytest.LogCaptureFixture) -> None:
+    """A paired event (block + miss) shares ``action_number``; ``order_index`` tells them apart."""
+    from sportsdataverse.nba.nba_lineups import lineup_join_keys
+
+    pbp = pl.DataFrame({"game_id": ["g"] * 3, "order_index": [0, 1, 2], "action_number": [10, 10, 11]})
+    same_build = pbp.select("game_id", "order_index", "action_number")
+    assert lineup_join_keys(pbp, same_build) == ["game_id", "order_index"]
+    # an older release without the column, a null key, and a different build each fall back
+    assert lineup_join_keys(pbp, same_build.drop("order_index")) == ["game_id", "action_number"]
+    nulled = same_build.with_columns(pl.Series("order_index", [0, None, 2], dtype=pl.Int64))
+    assert lineup_join_keys(pbp, nulled) == ["game_id", "action_number"]
+    moved = same_build.with_columns(pl.Series("order_index", [0, 2, 1], dtype=pl.Int64))
+    caplog.clear()
+    with caplog.at_level("WARNING", logger="sportsdataverse.nba.nba_lineups"):
+        assert lineup_join_keys(pbp, moved) == ["game_id", "action_number"]
+    assert "first: game g" in caplog.text  # the fallback is never silent
+    assert lineup_join_keys(pbp, same_build.clear()) == ["game_id", "action_number"]
+    # EPV's plays keep only rows inside a possession, and a pbp may hold a game the lineups lack
+    other_game = pl.DataFrame({"game_id": ["h"], "order_index": [0], "action_number": [1]})
+    assert lineup_join_keys(pl.concat([pbp.slice(1), other_game]), same_build) == ["game_id", "order_index"]
+    # a covered pbp row with no lineup row at its order_index is a different build
+    assert lineup_join_keys(pbp, same_build.slice(0, 2)) == ["game_id", "action_number"]

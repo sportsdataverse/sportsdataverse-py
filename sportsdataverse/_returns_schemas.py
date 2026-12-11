@@ -10009,6 +10009,14 @@ SCHEMAS: dict[str, dict[str, pl.DataType]] = {
         "oaa": pl.Float64,
         "season": pl.Int64,
     },
+    "loader_schemas:load_mlb_oaa_direction": {
+        "fielder_id": pl.String,
+        "position": pl.Int64,
+        "direction": pl.String,
+        "opportunities": pl.UInt32,
+        "oaa": pl.Float64,
+        "season": pl.Int64,
+    },
     "loader_schemas:load_mlb_park_dimensions": {
         "league": pl.String,
         "season": pl.Int32,
@@ -10941,6 +10949,7 @@ SCHEMAS: dict[str, dict[str, pl.DataType]] = {
     "loader_schemas:load_nba_stats_game_lineups": {
         "game_id": pl.String,
         "action_number": pl.Int64,
+        "order_index": pl.Int64,
         "period": pl.Int64,
         "home_player_1": pl.Int64,
         "home_player_2": pl.Int64,
@@ -11225,6 +11234,7 @@ SCHEMAS: dict[str, dict[str, pl.DataType]] = {
     "loader_schemas:load_nba_stats_lineups_v3": {
         "game_id": pl.String,
         "action_number": pl.Int64,
+        "order_index": pl.Int64,
         "period": pl.Int64,
         "home_player_1": pl.Int64,
         "home_player_2": pl.Int64,
@@ -16748,6 +16758,7 @@ SCHEMAS: dict[str, dict[str, pl.DataType]] = {
     "loader_schemas:load_wnba_stats_game_lineups": {
         "game_id": pl.String,
         "action_number": pl.Int64,
+        "order_index": pl.Int64,
         "period": pl.Int64,
         "home_player_1": pl.Int64,
         "home_player_2": pl.Int64,

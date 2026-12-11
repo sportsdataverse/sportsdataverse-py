@@ -300,6 +300,15 @@ class Loader:
     # that generate every entry (sdv-js) can honour the difference; sdv-py's own
     # generated output does not read it.
     on_missing: str = "skip"
+    # ``{season_type: url}`` for a per-season dataset the producer also publishes for another
+    # season type under its own stem (MLB ``mlb_expected_stats_postseason_{season}``). ``url``
+    # stays the ``"regular"`` asset; each key here adds a choice to the generated loader's
+    # keyword-only ``season_type`` argument and is read from its own url.
+    season_types: dict[str, str] = field(default_factory=dict)
+
+
+#: The season type a loader's plain ``url`` holds; never a key of ``Loader.season_types``.
+DEFAULT_SEASON_TYPE = "regular"
 
 
 @dataclass(frozen=True)
@@ -701,6 +710,27 @@ def _on_missing(ld: dict) -> str:
     return value
 
 
+def _season_types(ld: dict) -> dict[str, str]:
+    """Validate a loader's ``season_types`` map: per-season urls, never the default type."""
+    value = dict(ld.get("season_types", {}) or {})
+    if not value:
+        return value
+    if ld.get("deprecated_for") or ld.get("stub"):
+        raise ValueError(f"{ld['fn']}: season_types cannot be set on a deprecated or stub loader")
+    base_tokens = [m.group(0) for m in SEASON_TOKEN.finditer(ld["url"])]
+    if not base_tokens:
+        raise ValueError(f"{ld['fn']}: season_types needs a per-season url (a {{season}} token)")
+    for name, url in value.items():
+        # A YAML-coerced key (``true``, ``1``) must fail here, not reach the generated loader.
+        if not isinstance(name, str) or not name.isidentifier():
+            raise ValueError(f"{ld['fn']}: season_types key {name!r} is not an identifier")
+        if name == DEFAULT_SEASON_TYPE:
+            raise ValueError(f"{ld['fn']}: season_types must not name {DEFAULT_SEASON_TYPE!r}; `url` is that asset")
+        if not isinstance(url, str) or [m.group(0) for m in SEASON_TOKEN.finditer(url)] != base_tokens:
+            raise ValueError(f"{ld['fn']}: season_types[{name!r}] must carry the same season token(s) as `url`")
+    return value
+
+
 def load_releases(path: Path) -> ReleasesConfig:
     """Load the dataset-loader manifest (releases.yaml)."""
     raw = _read_yaml(path)
@@ -732,6 +762,7 @@ def load_releases(path: Path) -> ReleasesConfig:
             post_hook_columns=dict(ld.get("post_hook_columns", {}) or {}),
             play_id_from_id=bool(ld.get("play_id_from_id", False)),
             on_missing=_on_missing(ld),
+            season_types=_season_types(ld),
         )
         for ld in raw["loaders"]
     ]

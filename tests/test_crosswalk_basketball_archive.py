@@ -15,6 +15,7 @@ import polars as pl
 import pytest
 
 from sportsdataverse._crosswalk_basketball_archive import (
+    _pair_exhibition_by_roster,
     build_archive_crosswalks,
     read_stats_archive,
     vote_block_matches,
@@ -26,10 +27,10 @@ F = Path(__file__).parent / "fixtures" / "crosswalk_basketball_archive"
 PLAYER_COLUMNS = 21
 
 
-def _espn(league: str) -> tuple[pl.DataFrame, pl.DataFrame]:
+def _espn(league: str, season: int = 2015) -> tuple[pl.DataFrame, pl.DataFrame]:
     return (
-        pl.read_parquet(F / "espn" / f"{league}_schedule_2015.parquet"),
-        pl.read_parquet(F / "espn" / f"{league}_game_rosters_2015.parquet"),
+        pl.read_parquet(F / "espn" / f"{league}_schedule_{season}.parquet"),
+        pl.read_parquet(F / "espn" / f"{league}_game_rosters_{season}.parquet"),
     )
 
 
@@ -243,6 +244,119 @@ def test_exhibition_teams_leave_team_and_player_but_keep_their_games() -> None:
     assert out["team"]["espn_team_id"].to_list() == [5, 9]
     assert set(out["player"]["espn_team_id"].to_list()) == {5, 9}
     assert "400606285" in out["schedule"]["espn_game_id"].to_list()
+
+
+def test_all_star_tournament_games_pair_their_sides_on_shared_rosters() -> None:
+    """2025 All-Star Sunday: two semifinals and the final share one date, so the (date, side)
+    pairing ties for Team Kenny and Team Candace and left both semifinals espn_only."""
+    schedule, rosters = _espn("nba", 2025)
+    out = nba_crosswalks_from_archive(2025, schedule, rosters, F / "nba_stats" / "json")
+    sched = out["schedule"].sort("espn_game_id")
+    assert dict(zip(sched["espn_game_id"], sched["nba_game_id"])) == {
+        "401752955": "0032400011",  # Team Chuck v Team Kenny, KENCHK
+        "401752956": "0032400021",  # Team Shaq v Team Candace, CANSHQ
+        "401752957": "0032400031",  # the final, SHQCHK
+    }
+    assert sched["match_method"].to_list() == ["both"] * 3
+
+
+def test_rising_stars_matches_its_own_game_not_the_celebrity_game() -> None:
+    """2018-02-16 has two Stats exhibitions (Rising Stars WLDUSA, Celebrity Game LKRCLP) and one
+    ESPN game. The published 2018-20 crosswalks paired USA v World with the Celebrity Game."""
+    schedule, rosters = _espn("nba", 2018)
+    sched = nba_crosswalks_from_archive(2018, schedule, rosters, F / "nba_stats" / "json")["schedule"]
+    rising = sched.filter(pl.col("espn_game_id") == "401018033")
+    assert rising.select("nba_game_id", "match_method").rows() == [("0031700002", "both")]
+    celebrity = sched.filter(pl.col("nba_game_id") == "0031700003")
+    assert celebrity.select("espn_game_id", "match_method").rows() == [(None, "stats_only")]
+
+
+def _roster_pairing(
+    espn: dict[int, str], stats: dict[str, str], stats_day: date = date(2025, 2, 16)
+) -> list[tuple[int, str]]:
+    """Open ESPN sides on 2025-02-16 against open Stats sides on ``stats_day``; each roster is one letter a player."""
+    day = date(2025, 2, 16)
+    ids = list(espn)
+    espn_games = pl.DataFrame(
+        {"espn_game_id": ["1"], "game_date": [day], "home_espn_team_id": [ids[0]], "away_espn_team_id": [ids[-1]]},
+        schema={
+            "espn_game_id": pl.Utf8,
+            "game_date": pl.Date,
+            "home_espn_team_id": pl.Int32,
+            "away_espn_team_id": pl.Int32,
+        },
+    )
+    rosters = pl.DataFrame(
+        [(1, team, f"Player {c}") for team, letters in espn.items() for c in letters],
+        schema=["game_id", "team_id", "athlete_display_name"],
+        orient="row",
+    )
+    players = [(f"g{team}", team, f"Player {c}") for team, letters in stats.items() for c in letters]
+    frames = {
+        "players": pl.DataFrame(players, schema=["nba_game_id", "nba_team_id", "nba_player_name"], orient="row"),
+        "games": pl.DataFrame({"nba_game_id": [f"g{team}" for team in stats], "game_date": [stats_day] * len(stats)}),
+    }
+    empty = pl.DataFrame(schema={"espn_team_id": pl.Int32, "nba_team_id": pl.Utf8, "match_confidence": pl.Float64})
+    return (
+        _pair_exhibition_by_roster(empty, espn_games, rosters, frames, "nba")
+        .select("espn_team_id", "nba_team_id")
+        .sort("espn_team_id")
+        .rows()
+    )
+
+
+def test_roster_pairing_needs_five_shared_names_and_a_unique_best() -> None:
+    side = {900: "ABCDEFGHIJ"}
+    assert _roster_pairing(side, {"s1": "ABCDE"}) == [(900, "s1")]
+    assert _roster_pairing(side, {"s1": "ABCD"}) == []  # under the floor: a few names a celebrity side might share
+    assert _roster_pairing(side, {"s1": "ABCDEF", "s2": "ABCDEF"}) == []  # a tie stays unpaired
+    assert _roster_pairing(side, {"s1": "ABCDEF", "s2": "ABCDEFGHI"}) == [(900, "s2")]
+    # the same names on another date are not the same game
+    assert _roster_pairing(side, {"s1": "ABCDEFGHIJ"}, stats_day=date(2025, 2, 14)) == []
+    # a chain of equal ties (900-s1, 900-s2, 901-s2, 901-s3) leaves every side in it unpaired
+    chain = {900: "ABCDE", 901: "FGHIJ"}
+    assert _roster_pairing(chain, {"s1": "ABCDE", "s2": "ABCDEFGHIJ", "s3": "FGHIJ"}) == []
+    # a side that ties for its best match does not fall back to a weaker one
+    two = {900: "ABCDEFGHIJKLMN", 901: "ABCDEFGHIXYZ"}
+    assert _roster_pairing(two, {"s1": "ABCDEFGHI", "s2": "JKLMN"}) == []
+    assert _roster_pairing(two, {"s1": "ABCDEFGHI", "s2": "JKLMN", "s3": "ABCDEFGHIXYZ"}) == [
+        (900, "s1"),
+        (901, "s3"),
+    ]  # 901 pairs first; then 900 has no rival for s1
+
+
+def test_roster_pairing_counts_shared_names_per_date_not_summed_across_dates() -> None:
+    d1, d2 = date(2025, 2, 14), date(2025, 2, 16)
+    espn_games = pl.DataFrame(
+        {
+            "espn_game_id": ["1", "2"],
+            "game_date": [d1, d2],
+            "home_espn_team_id": [900, 900],
+            "away_espn_team_id": [901, 901],
+        },
+        schema={
+            "espn_game_id": pl.Utf8,
+            "game_date": pl.Date,
+            "home_espn_team_id": pl.Int32,
+            "away_espn_team_id": pl.Int32,
+        },
+    )
+    # 3 shared names on one date and 2 on the other: 5 in all, but no date reaches the floor
+    rosters = pl.DataFrame(
+        [(1, 900, f"Player {c}") for c in "ABC"] + [(2, 900, f"Player {c}") for c in "DE"],
+        schema=["game_id", "team_id", "athlete_display_name"],
+        orient="row",
+    )
+    frames = {
+        "players": pl.DataFrame(
+            [("g1", "s1", f"Player {c}") for c in "ABC"] + [("g2", "s1", f"Player {c}") for c in "DE"],
+            schema=["nba_game_id", "nba_team_id", "nba_player_name"],
+            orient="row",
+        ),
+        "games": pl.DataFrame({"nba_game_id": ["g1", "g2"], "game_date": [d1, d2]}),
+    }
+    empty = pl.DataFrame(schema={"espn_team_id": pl.Int32, "nba_team_id": pl.Utf8, "match_confidence": pl.Float64})
+    assert _pair_exhibition_by_roster(empty, espn_games, rosters, frames, "nba").height == 0
 
 
 # Real-shaped Fox frames: the columns and the ids fox_nba_teams() / fox_nba_team_roster()

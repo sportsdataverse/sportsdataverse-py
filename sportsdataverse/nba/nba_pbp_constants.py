@@ -71,9 +71,12 @@ ENHANCED_PBP_SCHEMA: dict[str, pl.DataType] = {
     **V3_DESCRIPTOR_SCHEMA,
 }
 
+# One row per pbp row. ``action_number`` repeats on paired events (block + miss, steal + turnover), so
+# ``(game_id, order_index)`` is the row key; join the pbp on it, not on ``action_number``.
 LINEUPS_SCHEMA: dict[str, pl.DataType] = {
     "game_id": pl.Utf8,
     "action_number": pl.Int64,
+    "order_index": pl.Int64,
     "period": pl.Int64,
     **{f"home_player_{i}": pl.Int64 for i in range(1, 6)},
     **{f"away_player_{i}": pl.Int64 for i in range(1, 6)},

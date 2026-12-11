@@ -1,8 +1,9 @@
 """Event-order repairs for ``parse_ncaa_bb_game_pbp(..., order_repairs=True)``.
 
 The basketball pbp event-order policy's stats.ncaa.org rules, kept apart from the bigballR
-port they adjust: a carried sort score for rows the page posts without one, and the named
-in-tick repair R3 ``oreb_after_missed_last_ft``. Both run on the parser's row dicts.
+port they adjust: a carried sort score for rows the page posts without one, the named
+in-tick repair R3 ``oreb_after_missed_last_ft``, and the P6 running score rebuilt along the
+published order. All run on the parser's row dicts.
 """
 
 from __future__ import annotations
@@ -15,7 +16,13 @@ import polars as pl
 from .mbb_ncaa_event_lineups import _SUB_TYPES
 
 #: The columns ``order_repairs=True`` appends to the contract frame.
-_ORDER_COLUMNS: "dict[str, type[pl.DataType]]" = {"game_play_number": pl.Int64, "order_repair": pl.Utf8}
+_ORDER_COLUMNS: "dict[str, type[pl.DataType]]" = {
+    "game_play_number": pl.Int64,
+    "order_repair": pl.Utf8,
+    "home_running_score": pl.Int64,
+    "away_running_score": pl.Int64,
+    "score_source": pl.Utf8,
+}
 
 #: The field-goal event types (bigballR priority 4).
 _FG_TYPES = frozenset({"Two Point Jumper", "Three Point Jumper", "Layup", "Dunk", "Tip In", "Hook"})
@@ -169,11 +176,68 @@ def _owns_its_rebound(rows: "list[dict[str, Any]]", start: int, tick: "list[dict
     return False
 
 
-def _order_series(rows: "list[dict[str, Any]]") -> "list[pl.Series]":
-    """The ``game_play_number`` (1..n in final order) and ``order_repair`` columns."""
+def _line_score_final(meta_rows: "list[list[str]]") -> "Optional[tuple[int, int]]":
+    """The line score's ``(home, away)`` game totals: its away row, then its home row, each ending in
+    the total; None when the line score cannot be read."""
+    try:
+        return int(meta_rows[1][-1]), int(meta_rows[0][-1])
+    except (IndexError, ValueError):
+        return None
+
+
+def _running_score(
+    rows: "list[dict[str, Any]]", home: str, away: str, final: "Optional[tuple[int, int]]"
+) -> "tuple[list[tuple[int, int]], str]":
+    """Policy P6: the running ``(home, away)`` score per row of the published order, and its source.
+
+    The made shots' points are summed along the published order; that rebuilt score is kept
+    (``"rebuilt"``) only when its last row reproduces ``final``, the line score's totals. Otherwise
+    each row carries the page's own posted score, the last one posted on a row without one
+    (``"ncaa"``), 0-0 before the first. The posted pair is oriented by the made shots: some pages
+    write the score home-first while the parser reads it away-first (as bigballR does; in the
+    fixtures, neutral-site games such as 1613299 and 6639989), so when more made shots raise the
+    other team's posted number than their own the pair is swapped; a tie (no evidence) keeps it. A line score
+    that cannot be read (``final`` None) always gives ``"ncaa"``. Either way the posted
+    ``home_score``/``away_score`` stay as the page has them.
+    """
+    hs = aw = 0
+    rebuilt = []
+    for r in rows:
+        if r["event_result"] == "made" and r["shot_value"]:
+            if r["event_team"] == home:
+                hs += r["shot_value"]
+            elif r["event_team"] == away:
+                aw += r["shot_value"]
+        rebuilt.append((hs, aw))
+    if rebuilt and rebuilt[-1] == final:
+        return rebuilt, "rebuilt"
+    hs = aw = agree = swapped = 0
+    posted = []
+    for r in rows:
+        ph, pa = hs, aw
+        hs = hs if r["home_score"] is None else r["home_score"]
+        aw = aw if r["away_score"] is None else r["away_score"]
+        if r["event_result"] == "made" and r["shot_value"] and r["event_team"] in (home, away):
+            own, other = (hs - ph, aw - pa) if r["event_team"] == home else (aw - pa, hs - ph)
+            agree += own > 0
+            swapped += other > 0
+        posted.append((hs, aw))
+    if swapped > agree:
+        posted = [(a, h) for h, a in posted]
+    return posted, "ncaa"
+
+
+def _order_series(
+    rows: "list[dict[str, Any]]", home: str, away: str, final: "Optional[tuple[int, int]]"
+) -> "list[pl.Series]":
+    """The ``game_play_number`` (1..n in final order), ``order_repair`` and P6 running-score columns."""
+    score, source = _running_score(rows, home, away, final)
     return [
         pl.Series("game_play_number", range(1, len(rows) + 1), dtype=pl.Int64),
         pl.Series("order_repair", [r.get("order_repair") for r in rows], dtype=pl.Utf8),
+        pl.Series("home_running_score", [s[0] for s in score], dtype=pl.Int64),
+        pl.Series("away_running_score", [s[1] for s in score], dtype=pl.Int64),
+        pl.Series("score_source", [source] * len(rows), dtype=pl.Utf8),
     ]
 
 

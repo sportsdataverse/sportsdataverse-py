@@ -53,10 +53,10 @@ Published seasons: every season from the floor except 2004 and 2005, which the r
 | `away_team_mascot` | String | Away team mascot. |
 | `away_team_abbrev` | String | Away team three-letter abbreviation. |
 | `away_team_name_alt` | String | Alternate away team name. |
-| `game_spread` | Float64 | Game spread (signed; positive = home favored). |
-| `home_favorite` | Boolean | TRUE if the home team is the betting favorite. |
+| `game_spread` | Float64 | The game's point spread, unsigned (the favorite's margin); which side is favored is in home_favorite and home_team_spread. Null when the game has no line. |
+| `home_favorite` | Boolean | TRUE when the home team is favored by the line (home_team_spread > 0; a pick'em keeps the stored flag). Null when the game has no line. |
 | `game_spread_available` | Boolean | TRUE if a point spread was available. |
-| `home_team_spread` | Float64 | Home team's point spread. |
+| `home_team_spread` | Float64 | The line as the expected home margin (positive = home favored, negative = away favored). Null when the game has no line. |
 | `half` | Int32 | Half of the game (1 or 2). |
 | `time` | String | Time / clock value. |
 | `clock_minutes` | Int32 | Clock minutes split out for convenience. |

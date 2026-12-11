@@ -49,7 +49,9 @@ def build_wbb_season_wp(season: int, *, return_as_pandas: bool = False) -> Union
 
     Returns:
         The season's ``load_wbb_pbp`` frame with ``pregame_home_prob`` +
-        ``home_win_prob`` appended -- see the mbb core for the contract.
+        ``home_win_prob`` appended, plus ``wp_pace_prior`` (Boolean: True on every row of a
+        game rated on the pace prior, the ESPN 2004-2008 seasons whose box has no turnovers)
+        -- see the mbb core for the contract.
 
     Example:
         Quick start::

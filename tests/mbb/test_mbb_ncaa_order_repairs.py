@@ -12,7 +12,7 @@ import polars as pl
 import pytest
 
 from sportsdataverse.mbb.mbb_ncaa_game_pbp import PBP_SCHEMA, _is_bad_foul, parse_ncaa_bb_game_pbp
-from sportsdataverse.mbb.mbb_ncaa_pbp_order import _oreb_after_missed_last_ft
+from sportsdataverse.mbb.mbb_ncaa_pbp_order import _ORDER_COLUMNS, _oreb_after_missed_last_ft, _running_score
 
 FX = Path(__file__).resolve().parents[1] / "fixtures" / "ncaa" / "order_repairs"
 RAW = [
@@ -58,7 +58,7 @@ def test_default_keeps_bigballr_order_and_columns() -> None:
 
 def test_r3_moves_the_rebound_to_just_after_its_missed_last_ft() -> None:
     on = _parse("3953854", order_repairs=True)
-    assert on.columns == [*PBP_SCHEMA, "game_play_number", "order_repair"]
+    assert on.columns == [*PBP_SCHEMA, *_ORDER_COLUMNS]
     assert _tick(on, 1, "19:03")[-4:] == [
         ("MASON.GILLIS", "Free Throw", "made"),
         ("MASON.GILLIS", "Free Throw", "missed"),
@@ -294,5 +294,95 @@ def test_empty_page_carries_the_order_columns() -> None:
         *PBP_SCHEMA,
         "game_play_number",
         "order_repair",
+        "home_running_score",
+        "away_running_score",
+        "score_source",
     ]
     assert parse_ncaa_bb_game_pbp("", "0").columns == list(PBP_SCHEMA)
+
+
+def _dips(df: pl.DataFrame, home: str, away: str) -> int:
+    return df.filter((pl.col(home) < pl.col(home).shift(1)) | (pl.col(away) < pl.col(away).shift(1))).height
+
+
+@pytest.mark.parametrize(
+    ("contest", "final", "n_differ"),
+    [("239521", (78, 72), 8), ("239656", (82, 81), 7)],  # NM-0178: a score typo, a period-boundary score
+)
+def test_p6_rebuilt_score_removes_page_content_dips(contest: str, final: tuple, n_differ: int) -> None:
+    on = _parse(contest, order_repairs=True)
+    assert _dips(on, "home_score", "away_score") == 1  # the posted score stays as the page has it
+    assert _dips(on, "home_running_score", "away_running_score") == 0
+    assert on["score_source"].unique().to_list() == ["rebuilt"]
+    assert on.select("home_running_score", "away_running_score").row(-1) == final  # the line score's totals
+    differ = on.filter(
+        (pl.col("home_score") != pl.col("home_running_score")) | (pl.col("away_score") != pl.col("away_running_score"))
+    )
+    assert differ.height == n_differ  # rows where the running score corrects the posted one
+
+
+def test_running_score_falls_back_to_the_posted_score_when_the_rebuild_misses_the_final() -> None:
+    # 239546's line score (103-71) matches neither the rebuilt (107-73) nor the posted (106-73) final.
+    on = _parse("239546", order_repairs=True)
+    assert on["score_source"].unique().to_list() == ["ncaa"]
+    assert on["home_running_score"].to_list() == on["home_score"].to_list()
+    assert on["away_running_score"].to_list() == on["away_score"].to_list()
+
+
+def test_running_score_fills_the_rows_the_page_posts_without_a_score() -> None:
+    on = _parse("180935", order_repairs=True)
+    assert on["score_source"].unique().to_list() == ["rebuilt"]
+    assert on["home_score"].null_count() == 321
+    assert on["home_running_score"].null_count() == on["away_running_score"].null_count() == 0
+    assert _dips(on, "home_running_score", "away_running_score") == 0
+
+
+def test_running_score_without_a_line_score_total_keeps_the_posted_score() -> None:
+    rows = [
+        {"event_result": "made", "shot_value": 2, "event_team": "H", "home_score": 2, "away_score": 0},
+        {"event_result": None, "shot_value": None, "event_team": "A", "home_score": None, "away_score": None},
+        {"event_result": "made", "shot_value": 3, "event_team": "A", "home_score": 2, "away_score": 3},
+    ]
+    assert _running_score(rows, "H", "A", (2, 3)) == ([(2, 0), (2, 0), (2, 3)], "rebuilt")
+    assert _running_score(rows, "H", "A", None) == ([(2, 0), (2, 0), (2, 3)], "ncaa")
+    assert _running_score([], "H", "A", None) == ([], "ncaa")
+
+
+def test_running_score_orients_a_home_first_page() -> None:
+    # 1613299 (Illinois at Maryland at MSG, 2019) writes its score home-first; the parser reads it away-first
+    # (as bigballR does), so the posted pair sits on the wrong teams. Line score: Maryland 67, Illinois 78.
+    page = FX.parent / "bigballr" / "html" / "pbp_1613299.html"
+    on = parse_ncaa_bb_game_pbp(page.read_text(encoding="utf-8", errors="replace"), "1613299", order_repairs=True)
+    assert on["score_source"].unique().to_list() == ["rebuilt"]
+    assert on.select("home_running_score", "away_running_score").row(-1) == (67, 78)
+    assert on.select("home_score", "away_score").row(-1) == (78, 67)  # posted content untouched
+    # forced onto the posted-score fallback, the pair is oriented to the made shots' teams
+    rows = on.to_dicts()
+    score, source = _running_score(rows, rows[0]["home"], rows[0]["away"], None)
+    assert source == "ncaa"
+    assert score[-1] == (67, 78)
+
+
+def test_running_score_fallback_keeps_an_away_first_page_as_posted() -> None:
+    rows = [
+        {"event_result": "made", "shot_value": 2, "event_team": "H", "home_score": 2, "away_score": 0},
+        {"event_result": "made", "shot_value": 3, "event_team": "A", "home_score": 2, "away_score": 3},
+        {"event_result": "made", "shot_value": 2, "event_team": "A", "home_score": 2, "away_score": 5},
+    ]
+    assert _running_score(rows, "H", "A", None) == ([(2, 0), (2, 3), (2, 5)], "ncaa")
+    swapped = [{**r, "home_score": r["away_score"], "away_score": r["home_score"]} for r in rows]
+    assert _running_score(swapped, "H", "A", None) == ([(2, 0), (2, 3), (2, 5)], "ncaa")
+
+
+def test_running_score_without_made_shot_evidence_keeps_the_posted_orientation() -> None:
+    # 1113049 (2009-10 layout) parses no made shots: the rebuild cannot reach the line score (81-48) and the
+    # orientation vote is 0-0, so the posted pair is carried as the page has it.
+    import gzip
+
+    page = FX.parent / "descriptors" / "pbp_1113049.html.gz"
+    html = gzip.decompress(page.read_bytes()).decode("utf-8", errors="replace")
+    on = parse_ncaa_bb_game_pbp(html, "1113049", order_repairs=True)
+    assert on["score_source"].unique().to_list() == ["ncaa"]
+    assert on.select("home_running_score", "away_running_score").row(-1) == (81, 48)
+    assert on["home_running_score"].to_list() == on["home_score"].fill_null(strategy="forward").fill_null(0).to_list()
+    assert on["away_running_score"].to_list() == on["away_score"].fill_null(strategy="forward").fill_null(0).to_list()

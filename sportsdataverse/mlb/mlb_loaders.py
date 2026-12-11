@@ -32,6 +32,7 @@ __all__ = [
     "load_mlb_expected_hr",
     "load_mlb_batter_projection",
     "load_mlb_oaa",
+    "load_mlb_oaa_direction",
     "load_mlb_catcher_framing",
     "load_mlb_xera",
     "load_mlb_stuff_plus",
@@ -709,7 +710,7 @@ def load_mlb_schedule(seasons, return_as_pandas: bool = False):
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
-def load_mlb_expected_stats(seasons, return_as_pandas: bool = False):
+def load_mlb_expected_stats(seasons, return_as_pandas: bool = False, *, season_type: str = "regular"):
     """Load mlb_hitting_models (sportsdataverse-data release).
 
     Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_hitting_models
@@ -717,6 +718,12 @@ def load_mlb_expected_stats(seasons, return_as_pandas: bool = False):
     Args:
         seasons: an int or iterable of seasons (>= 2015).
         return_as_pandas: return a pandas DataFrame instead of polars.
+        season_type: one of ``'regular'``, ``'postseason'`` (keyword only). ``'regular'``
+            (default) reads ``mlb_expected_stats_{season}.parquet``; each other season type reads
+            its own asset:
+            ``'postseason'`` -> ``mlb_expected_stats_postseason_{season}.parquet``.
+            A season whose asset for that type is not published yet is skipped
+            with a warning, like any other missing season.
 
     Returns:
         A polars (or pandas) DataFrame; seasons with no published asset are
@@ -734,27 +741,45 @@ def load_mlb_expected_stats(seasons, return_as_pandas: bool = False):
         |woba     |Float64 |
         |ba       |Float64 |
 
+    Note:
+        Season-type split: until the sportsdataverse-data mlb_*_models releases are rebuilt with the season-type split, a season's default (regular) asset may still hold the whole year, spring training and the postseason included, and its postseason asset may be missing (that season is skipped with a warning). Rows published before the rebuild do not carry the season-type filter.
+
     Raises:
         SeasonNotFoundError: if a requested season is below 2015.
+        ValueError: if ``season_type`` is not one of the choices above.
+        TypeError: if ``season_type`` is passed by position (it is keyword-only).
 
     Example:
         Quick start::
 
             load_mlb_expected_stats(seasons=2024)
     """
+    if season_type not in ("regular", "postseason"):
+        raise ValueError(
+            f"load_mlb_expected_stats: unknown season_type {season_type!r}; expected one of ('regular', 'postseason')"
+        )
+    if isinstance(return_as_pandas, str):
+        raise TypeError(
+            f"load_mlb_expected_stats: return_as_pandas got the string {return_as_pandas!r}; pass season_type= by keyword"
+        )
     frames, missing = [], []
     for season in _as_season_list(seasons):
         if int(season) < 2015:
             raise SeasonNotFoundError("season cannot be less than 2015")
-        df = _read_release_parquet(
-            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_hitting_models/mlb_expected_stats_{season}.parquet"
-        )
+        if season_type == "postseason":
+            df = _read_release_parquet(
+                f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_hitting_models/mlb_expected_stats_postseason_{season}.parquet"
+            )
+        else:
+            df = _read_release_parquet(
+                f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_hitting_models/mlb_expected_stats_{season}.parquet"
+            )
         if df is None:
             missing.append(season)
             continue
         frames.append(df)
     if missing:
-        cli_warn("load_mlb_expected_stats: no data for season(s) {missing} (skipped)".format(missing=missing))
+        cli_warn(f"load_mlb_expected_stats: no data for season(s) {missing} (season_type={season_type!r}; skipped)")
     # diagonal: per-season release schemas can drift (columns added/dropped
     # over the years) -- union columns, null-fill gaps.
     # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
@@ -766,7 +791,7 @@ def load_mlb_expected_stats(seasons, return_as_pandas: bool = False):
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
-def load_mlb_expected_hr(seasons, return_as_pandas: bool = False):
+def load_mlb_expected_hr(seasons, return_as_pandas: bool = False, *, season_type: str = "regular"):
     """Load mlb_hitting_models (sportsdataverse-data release).
 
     Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_hitting_models
@@ -774,6 +799,12 @@ def load_mlb_expected_hr(seasons, return_as_pandas: bool = False):
     Args:
         seasons: an int or iterable of seasons (>= 2015).
         return_as_pandas: return a pandas DataFrame instead of polars.
+        season_type: one of ``'regular'``, ``'postseason'`` (keyword only). ``'regular'``
+            (default) reads ``mlb_expected_hr_{season}.parquet``; each other season type reads
+            its own asset:
+            ``'postseason'`` -> ``mlb_expected_hr_postseason_{season}.parquet``.
+            A season whose asset for that type is not published yet is skipped
+            with a warning, like any other missing season.
 
     Returns:
         A polars (or pandas) DataFrame; seasons with no published asset are
@@ -788,27 +819,45 @@ def load_mlb_expected_hr(seasons, return_as_pandas: bool = False):
         |xhr_park_adj      |Float64 |
         |hr_above_expected |Float64 |
 
+    Note:
+        Season-type split: until the sportsdataverse-data mlb_*_models releases are rebuilt with the season-type split, a season's default (regular) asset may still hold the whole year, spring training and the postseason included, and its postseason asset may be missing (that season is skipped with a warning). Rows published before the rebuild do not carry the season-type filter.
+
     Raises:
         SeasonNotFoundError: if a requested season is below 2015.
+        ValueError: if ``season_type`` is not one of the choices above.
+        TypeError: if ``season_type`` is passed by position (it is keyword-only).
 
     Example:
         Quick start::
 
             load_mlb_expected_hr(seasons=2024)
     """
+    if season_type not in ("regular", "postseason"):
+        raise ValueError(
+            f"load_mlb_expected_hr: unknown season_type {season_type!r}; expected one of ('regular', 'postseason')"
+        )
+    if isinstance(return_as_pandas, str):
+        raise TypeError(
+            f"load_mlb_expected_hr: return_as_pandas got the string {return_as_pandas!r}; pass season_type= by keyword"
+        )
     frames, missing = [], []
     for season in _as_season_list(seasons):
         if int(season) < 2015:
             raise SeasonNotFoundError("season cannot be less than 2015")
-        df = _read_release_parquet(
-            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_hitting_models/mlb_expected_hr_{season}.parquet"
-        )
+        if season_type == "postseason":
+            df = _read_release_parquet(
+                f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_hitting_models/mlb_expected_hr_postseason_{season}.parquet"
+            )
+        else:
+            df = _read_release_parquet(
+                f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_hitting_models/mlb_expected_hr_{season}.parquet"
+            )
         if df is None:
             missing.append(season)
             continue
         frames.append(df)
     if missing:
-        cli_warn("load_mlb_expected_hr: no data for season(s) {missing} (skipped)".format(missing=missing))
+        cli_warn(f"load_mlb_expected_hr: no data for season(s) {missing} (season_type={season_type!r}; skipped)")
     # diagonal: per-season release schemas can drift (columns added/dropped
     # over the years) -- union columns, null-fill gaps.
     # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
@@ -872,7 +921,7 @@ def load_mlb_batter_projection(seasons, return_as_pandas: bool = False):
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
-def load_mlb_oaa(seasons, return_as_pandas: bool = False):
+def load_mlb_oaa(seasons, return_as_pandas: bool = False, *, season_type: str = "regular"):
     """Load mlb_fielding_models (sportsdataverse-data release).
 
     Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_fielding_models
@@ -880,6 +929,12 @@ def load_mlb_oaa(seasons, return_as_pandas: bool = False):
     Args:
         seasons: an int or iterable of seasons (>= 2015).
         return_as_pandas: return a pandas DataFrame instead of polars.
+        season_type: one of ``'regular'``, ``'postseason'`` (keyword only). ``'regular'``
+            (default) reads ``mlb_oaa_{season}.parquet``; each other season type reads
+            its own asset:
+            ``'postseason'`` -> ``mlb_oaa_postseason_{season}.parquet``.
+            A season whose asset for that type is not published yet is skipped
+            with a warning, like any other missing season.
 
     Returns:
         A polars (or pandas) DataFrame; seasons with no published asset are
@@ -893,27 +948,45 @@ def load_mlb_oaa(seasons, return_as_pandas: bool = False):
         |oaa           |Float64 |
         |season        |Int64   |
 
+    Note:
+        Season-type split: until the sportsdataverse-data mlb_*_models releases are rebuilt with the season-type split, a season's default (regular) asset may still hold the whole year, spring training and the postseason included, and its postseason asset may be missing (that season is skipped with a warning). Rows published before the rebuild do not carry the season-type filter.
+
     Raises:
         SeasonNotFoundError: if a requested season is below 2015.
+        ValueError: if ``season_type`` is not one of the choices above.
+        TypeError: if ``season_type`` is passed by position (it is keyword-only).
 
     Example:
         Quick start::
 
             load_mlb_oaa(seasons=2024)
     """
+    if season_type not in ("regular", "postseason"):
+        raise ValueError(
+            f"load_mlb_oaa: unknown season_type {season_type!r}; expected one of ('regular', 'postseason')"
+        )
+    if isinstance(return_as_pandas, str):
+        raise TypeError(
+            f"load_mlb_oaa: return_as_pandas got the string {return_as_pandas!r}; pass season_type= by keyword"
+        )
     frames, missing = [], []
     for season in _as_season_list(seasons):
         if int(season) < 2015:
             raise SeasonNotFoundError("season cannot be less than 2015")
-        df = _read_release_parquet(
-            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_fielding_models/mlb_oaa_{season}.parquet"
-        )
+        if season_type == "postseason":
+            df = _read_release_parquet(
+                f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_fielding_models/mlb_oaa_postseason_{season}.parquet"
+            )
+        else:
+            df = _read_release_parquet(
+                f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_fielding_models/mlb_oaa_{season}.parquet"
+            )
         if df is None:
             missing.append(season)
             continue
         frames.append(df)
     if missing:
-        cli_warn("load_mlb_oaa: no data for season(s) {missing} (skipped)".format(missing=missing))
+        cli_warn(f"load_mlb_oaa: no data for season(s) {missing} (season_type={season_type!r}; skipped)")
     # diagonal: per-season release schemas can drift (columns added/dropped
     # over the years) -- union columns, null-fill gaps.
     # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
@@ -921,7 +994,7 @@ def load_mlb_oaa(seasons, return_as_pandas: bool = False):
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
-def load_mlb_catcher_framing(seasons, return_as_pandas: bool = False):
+def load_mlb_oaa_direction(seasons, return_as_pandas: bool = False, *, season_type: str = "regular"):
     """Load mlb_fielding_models (sportsdataverse-data release).
 
     Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_fielding_models
@@ -929,6 +1002,90 @@ def load_mlb_catcher_framing(seasons, return_as_pandas: bool = False):
     Args:
         seasons: an int or iterable of seasons (>= 2015).
         return_as_pandas: return a pandas DataFrame instead of polars.
+        season_type: one of ``'regular'``, ``'postseason'`` (keyword only). ``'regular'``
+            (default) reads ``mlb_oaa_direction_{season}.parquet``; each other season type reads
+            its own asset:
+            ``'postseason'`` -> ``mlb_oaa_direction_postseason_{season}.parquet``.
+            A season whose asset for that type is not published yet is skipped
+            with a warning, like any other missing season.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name      |type    |
+        |:-------------|:-------|
+        |fielder_id    |String  |
+        |position      |Int64   |
+        |direction     |String  |
+        |opportunities |UInt32  |
+        |oaa           |Float64 |
+        |season        |Int64   |
+
+    Note:
+        Season-type split: until the sportsdataverse-data mlb_*_models releases are rebuilt with the season-type split, a season's default (regular) asset may still hold the whole year, spring training and the postseason included, and its postseason asset may be missing (that season is skipped with a warning). Rows published before the rebuild do not carry the season-type filter.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2015.
+        ValueError: if ``season_type`` is not one of the choices above.
+        TypeError: if ``season_type`` is passed by position (it is keyword-only).
+
+    Example:
+        Quick start::
+
+            load_mlb_oaa_direction(seasons=2026)
+    """
+    if season_type not in ("regular", "postseason"):
+        raise ValueError(
+            f"load_mlb_oaa_direction: unknown season_type {season_type!r}; expected one of ('regular', 'postseason')"
+        )
+    if isinstance(return_as_pandas, str):
+        raise TypeError(
+            f"load_mlb_oaa_direction: return_as_pandas got the string {return_as_pandas!r}; pass season_type= by keyword"
+        )
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2015:
+            raise SeasonNotFoundError("season cannot be less than 2015")
+        if season_type == "postseason":
+            df = _read_release_parquet(
+                f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_fielding_models/mlb_oaa_direction_postseason_{season}.parquet"
+            )
+        else:
+            df = _read_release_parquet(
+                f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_fielding_models/mlb_oaa_direction_{season}.parquet"
+            )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn(f"load_mlb_oaa_direction: no data for season(s) {missing} (season_type={season_type!r}; skipped)")
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_mlb_oaa_direction")
+    )
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_mlb_catcher_framing(seasons, return_as_pandas: bool = False, *, season_type: str = "regular"):
+    """Load mlb_fielding_models (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_fielding_models
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2015).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+        season_type: one of ``'regular'``, ``'postseason'`` (keyword only). ``'regular'``
+            (default) reads ``mlb_catcher_framing_{season}.parquet``; each other season type reads
+            its own asset:
+            ``'postseason'`` -> ``mlb_catcher_framing_postseason_{season}.parquet``.
+            A season whose asset for that type is not published yet is skipped
+            with a warning, like any other missing season.
 
     Returns:
         A polars (or pandas) DataFrame; seasons with no published asset are
@@ -942,27 +1099,45 @@ def load_mlb_catcher_framing(seasons, return_as_pandas: bool = False):
         |strikes_gained |Float64 |
         |season         |Int64   |
 
+    Note:
+        Season-type split: until the sportsdataverse-data mlb_*_models releases are rebuilt with the season-type split, a season's default (regular) asset may still hold the whole year, spring training and the postseason included, and its postseason asset may be missing (that season is skipped with a warning). Rows published before the rebuild do not carry the season-type filter.
+
     Raises:
         SeasonNotFoundError: if a requested season is below 2015.
+        ValueError: if ``season_type`` is not one of the choices above.
+        TypeError: if ``season_type`` is passed by position (it is keyword-only).
 
     Example:
         Quick start::
 
             load_mlb_catcher_framing(seasons=2024)
     """
+    if season_type not in ("regular", "postseason"):
+        raise ValueError(
+            f"load_mlb_catcher_framing: unknown season_type {season_type!r}; expected one of ('regular', 'postseason')"
+        )
+    if isinstance(return_as_pandas, str):
+        raise TypeError(
+            f"load_mlb_catcher_framing: return_as_pandas got the string {return_as_pandas!r}; pass season_type= by keyword"
+        )
     frames, missing = [], []
     for season in _as_season_list(seasons):
         if int(season) < 2015:
             raise SeasonNotFoundError("season cannot be less than 2015")
-        df = _read_release_parquet(
-            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_fielding_models/mlb_catcher_framing_{season}.parquet"
-        )
+        if season_type == "postseason":
+            df = _read_release_parquet(
+                f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_fielding_models/mlb_catcher_framing_postseason_{season}.parquet"
+            )
+        else:
+            df = _read_release_parquet(
+                f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_fielding_models/mlb_catcher_framing_{season}.parquet"
+            )
         if df is None:
             missing.append(season)
             continue
         frames.append(df)
     if missing:
-        cli_warn("load_mlb_catcher_framing: no data for season(s) {missing} (skipped)".format(missing=missing))
+        cli_warn(f"load_mlb_catcher_framing: no data for season(s) {missing} (season_type={season_type!r}; skipped)")
     # diagonal: per-season release schemas can drift (columns added/dropped
     # over the years) -- union columns, null-fill gaps.
     # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
@@ -974,7 +1149,7 @@ def load_mlb_catcher_framing(seasons, return_as_pandas: bool = False):
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
-def load_mlb_xera(seasons, return_as_pandas: bool = False):
+def load_mlb_xera(seasons, return_as_pandas: bool = False, *, season_type: str = "regular"):
     """Load mlb_pitching_models (sportsdataverse-data release).
 
     Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_pitching_models
@@ -982,6 +1157,12 @@ def load_mlb_xera(seasons, return_as_pandas: bool = False):
     Args:
         seasons: an int or iterable of seasons (>= 2015).
         return_as_pandas: return a pandas DataFrame instead of polars.
+        season_type: one of ``'regular'``, ``'postseason'`` (keyword only). ``'regular'``
+            (default) reads ``mlb_xera_{season}.parquet``; each other season type reads
+            its own asset:
+            ``'postseason'`` -> ``mlb_xera_postseason_{season}.parquet``.
+            A season whose asset for that type is not published yet is skipped
+            with a warning, like any other missing season.
 
     Returns:
         A polars (or pandas) DataFrame; seasons with no published asset are
@@ -994,27 +1175,45 @@ def load_mlb_xera(seasons, return_as_pandas: bool = False):
         |x_woba   |Float64 |
         |x_era    |Float64 |
 
+    Note:
+        Season-type split: until the sportsdataverse-data mlb_*_models releases are rebuilt with the season-type split, a season's default (regular) asset may still hold the whole year, spring training and the postseason included, and its postseason asset may be missing (that season is skipped with a warning). Rows published before the rebuild do not carry the season-type filter.
+
     Raises:
         SeasonNotFoundError: if a requested season is below 2015.
+        ValueError: if ``season_type`` is not one of the choices above.
+        TypeError: if ``season_type`` is passed by position (it is keyword-only).
 
     Example:
         Quick start::
 
             load_mlb_xera(seasons=2024)
     """
+    if season_type not in ("regular", "postseason"):
+        raise ValueError(
+            f"load_mlb_xera: unknown season_type {season_type!r}; expected one of ('regular', 'postseason')"
+        )
+    if isinstance(return_as_pandas, str):
+        raise TypeError(
+            f"load_mlb_xera: return_as_pandas got the string {return_as_pandas!r}; pass season_type= by keyword"
+        )
     frames, missing = [], []
     for season in _as_season_list(seasons):
         if int(season) < 2015:
             raise SeasonNotFoundError("season cannot be less than 2015")
-        df = _read_release_parquet(
-            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_pitching_models/mlb_xera_{season}.parquet"
-        )
+        if season_type == "postseason":
+            df = _read_release_parquet(
+                f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_pitching_models/mlb_xera_postseason_{season}.parquet"
+            )
+        else:
+            df = _read_release_parquet(
+                f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_pitching_models/mlb_xera_{season}.parquet"
+            )
         if df is None:
             missing.append(season)
             continue
         frames.append(df)
     if missing:
-        cli_warn("load_mlb_xera: no data for season(s) {missing} (skipped)".format(missing=missing))
+        cli_warn(f"load_mlb_xera: no data for season(s) {missing} (season_type={season_type!r}; skipped)")
     # diagonal: per-season release schemas can drift (columns added/dropped
     # over the years) -- union columns, null-fill gaps.
     # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
@@ -1022,7 +1221,7 @@ def load_mlb_xera(seasons, return_as_pandas: bool = False):
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
-def load_mlb_stuff_plus(seasons, return_as_pandas: bool = False):
+def load_mlb_stuff_plus(seasons, return_as_pandas: bool = False, *, season_type: str = "regular"):
     """Load mlb_pitching_models (sportsdataverse-data release).
 
     Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_pitching_models
@@ -1030,6 +1229,12 @@ def load_mlb_stuff_plus(seasons, return_as_pandas: bool = False):
     Args:
         seasons: an int or iterable of seasons (>= 2015).
         return_as_pandas: return a pandas DataFrame instead of polars.
+        season_type: one of ``'regular'``, ``'postseason'`` (keyword only). ``'regular'``
+            (default) reads ``mlb_stuff_plus_{season}.parquet``; each other season type reads
+            its own asset:
+            ``'postseason'`` -> ``mlb_stuff_plus_postseason_{season}.parquet``.
+            A season whose asset for that type is not published yet is skipped
+            with a warning, like any other missing season.
 
     Returns:
         A polars (or pandas) DataFrame; seasons with no published asset are
@@ -1043,27 +1248,45 @@ def load_mlb_stuff_plus(seasons, return_as_pandas: bool = False):
         |stuff_plus   |Float64 |
         |season       |Int64   |
 
+    Note:
+        Season-type split: until the sportsdataverse-data mlb_*_models releases are rebuilt with the season-type split, a season's default (regular) asset may still hold the whole year, spring training and the postseason included, and its postseason asset may be missing (that season is skipped with a warning). Rows published before the rebuild do not carry the season-type filter.
+
     Raises:
         SeasonNotFoundError: if a requested season is below 2015.
+        ValueError: if ``season_type`` is not one of the choices above.
+        TypeError: if ``season_type`` is passed by position (it is keyword-only).
 
     Example:
         Quick start::
 
             load_mlb_stuff_plus(seasons=2024)
     """
+    if season_type not in ("regular", "postseason"):
+        raise ValueError(
+            f"load_mlb_stuff_plus: unknown season_type {season_type!r}; expected one of ('regular', 'postseason')"
+        )
+    if isinstance(return_as_pandas, str):
+        raise TypeError(
+            f"load_mlb_stuff_plus: return_as_pandas got the string {return_as_pandas!r}; pass season_type= by keyword"
+        )
     frames, missing = [], []
     for season in _as_season_list(seasons):
         if int(season) < 2015:
             raise SeasonNotFoundError("season cannot be less than 2015")
-        df = _read_release_parquet(
-            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_pitching_models/mlb_stuff_plus_{season}.parquet"
-        )
+        if season_type == "postseason":
+            df = _read_release_parquet(
+                f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_pitching_models/mlb_stuff_plus_postseason_{season}.parquet"
+            )
+        else:
+            df = _read_release_parquet(
+                f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_pitching_models/mlb_stuff_plus_{season}.parquet"
+            )
         if df is None:
             missing.append(season)
             continue
         frames.append(df)
     if missing:
-        cli_warn("load_mlb_stuff_plus: no data for season(s) {missing} (skipped)".format(missing=missing))
+        cli_warn(f"load_mlb_stuff_plus: no data for season(s) {missing} (season_type={season_type!r}; skipped)")
     # diagonal: per-season release schemas can drift (columns added/dropped
     # over the years) -- union columns, null-fill gaps.
     # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
@@ -1075,7 +1298,7 @@ def load_mlb_stuff_plus(seasons, return_as_pandas: bool = False):
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
-def load_mlb_command_plus(seasons, return_as_pandas: bool = False):
+def load_mlb_command_plus(seasons, return_as_pandas: bool = False, *, season_type: str = "regular"):
     """Load mlb_pitching_models (sportsdataverse-data release).
 
     Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_pitching_models
@@ -1083,6 +1306,12 @@ def load_mlb_command_plus(seasons, return_as_pandas: bool = False):
     Args:
         seasons: an int or iterable of seasons (>= 2015).
         return_as_pandas: return a pandas DataFrame instead of polars.
+        season_type: one of ``'regular'``, ``'postseason'`` (keyword only). ``'regular'``
+            (default) reads ``mlb_command_plus_{season}.parquet``; each other season type reads
+            its own asset:
+            ``'postseason'`` -> ``mlb_command_plus_postseason_{season}.parquet``.
+            A season whose asset for that type is not published yet is skipped
+            with a warning, like any other missing season.
 
     Returns:
         A polars (or pandas) DataFrame; seasons with no published asset are
@@ -1095,27 +1324,45 @@ def load_mlb_command_plus(seasons, return_as_pandas: bool = False):
         |command_plus    |Float64 |
         |season          |Int64   |
 
+    Note:
+        Season-type split: until the sportsdataverse-data mlb_*_models releases are rebuilt with the season-type split, a season's default (regular) asset may still hold the whole year, spring training and the postseason included, and its postseason asset may be missing (that season is skipped with a warning). Rows published before the rebuild do not carry the season-type filter.
+
     Raises:
         SeasonNotFoundError: if a requested season is below 2015.
+        ValueError: if ``season_type`` is not one of the choices above.
+        TypeError: if ``season_type`` is passed by position (it is keyword-only).
 
     Example:
         Quick start::
 
             load_mlb_command_plus(seasons=2024)
     """
+    if season_type not in ("regular", "postseason"):
+        raise ValueError(
+            f"load_mlb_command_plus: unknown season_type {season_type!r}; expected one of ('regular', 'postseason')"
+        )
+    if isinstance(return_as_pandas, str):
+        raise TypeError(
+            f"load_mlb_command_plus: return_as_pandas got the string {return_as_pandas!r}; pass season_type= by keyword"
+        )
     frames, missing = [], []
     for season in _as_season_list(seasons):
         if int(season) < 2015:
             raise SeasonNotFoundError("season cannot be less than 2015")
-        df = _read_release_parquet(
-            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_pitching_models/mlb_command_plus_{season}.parquet"
-        )
+        if season_type == "postseason":
+            df = _read_release_parquet(
+                f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_pitching_models/mlb_command_plus_postseason_{season}.parquet"
+            )
+        else:
+            df = _read_release_parquet(
+                f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_pitching_models/mlb_command_plus_{season}.parquet"
+            )
         if df is None:
             missing.append(season)
             continue
         frames.append(df)
     if missing:
-        cli_warn("load_mlb_command_plus: no data for season(s) {missing} (skipped)".format(missing=missing))
+        cli_warn(f"load_mlb_command_plus: no data for season(s) {missing} (season_type={season_type!r}; skipped)")
     # diagonal: per-season release schemas can drift (columns added/dropped
     # over the years) -- union columns, null-fill gaps.
     # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).

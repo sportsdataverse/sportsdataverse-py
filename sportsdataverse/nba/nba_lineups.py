@@ -1059,6 +1059,8 @@ def players_on_court_from_rotation(
     need_cols = ["game_id", "action_number", "period", "seconds_remaining", "is_substitution", "team_id"]
     # person_id (the outgoing player) and description (the incoming name) place each sub per player.
     need_cols += [c for c in ("person_id", "description") if c in enhanced_pbp.columns]
+    # order_index is carried onto each lineup row as the pbp row key (null when the frame has none).
+    need_cols += [c for c in ("order_index",) if c in enhanced_pbp.columns]
     pbp_rows = enhanced_pbp.select(need_cols).to_dicts()
     # A same-clock tie resolves in the frame's event order: ``order_index`` when the frame
     # carries a complete, unique integer one, else row position. Never ``action_number``
@@ -1107,6 +1109,8 @@ def players_on_court_from_rotation(
         row: dict = {
             "game_id": r["game_id"],
             "action_number": int(r["action_number"]),
+            # the pbp row key only when it is one (complete, unique, integer); else null, never a broken key
+            "order_index": r.get("order_index") if has_order else None,
             "period": int(r["period"]),
         }
         for j in range(5):
@@ -1406,7 +1410,7 @@ def _snapshot_row(
     """Return one output row snapshotting the current *home5* / *away5* lineups.
 
     Args:
-        r: The source pbp row (for ``game_id`` / ``action_number`` / ``period``).
+        r: The source pbp row (for ``game_id`` / ``action_number`` / ``order_index`` / ``period``).
         home5: The home team's running 5-slot list.
         away5: The away team's running 5-slot list.
 
@@ -1416,6 +1420,7 @@ def _snapshot_row(
     return {
         "game_id": r["game_id"],
         "action_number": r["action_number"],
+        "order_index": r.get("order_index"),
         "period": r["period"],
         **{f"home_player_{i + 1}": home5[i] for i in range(5)},
         **{f"away_player_{i + 1}": away5[i] for i in range(5)},
@@ -1528,6 +1533,7 @@ def players_on_court_from_pbp(
                 "description",
                 "is_substitution",
                 *_event_kind_columns(enhanced_pbp),
+                *[c for c in ("order_index",) if c in enhanced_pbp.columns],
             ]
         )
         .to_dicts()
@@ -1917,6 +1923,7 @@ def players_on_court_from_quarter_boxscores(
                 "description",
                 "is_substitution",
                 *_event_kind_columns(enhanced_pbp),
+                *[c for c in ("order_index",) if c in enhanced_pbp.columns],
             ]
         )
         .to_dicts()
@@ -2068,3 +2075,68 @@ def nba_on_court(
     if return_as_pandas:
         return df.to_pandas()
     return df
+
+
+def lineup_join_keys(pbp: pl.DataFrame, lineups: pl.DataFrame) -> list[str]:
+    """The keys that join a ``game_lineups`` frame to its pbp: ``order_index`` when it lines up, else ``action_number``.
+
+    ``action_number`` repeats on paired events (block + miss, steal + turnover), so a raw join on it
+    multiplies a pair's rows. ``order_index`` is the pbp row key, but it moves when the
+    order repairs change, so it is used only when the lineup frame carries it on every row and every
+    pbp row of a game the lineups cover finds a lineup row at its ``order_index`` with its own
+    ``action_number`` (both releases built by the same code). The pbp may be a subset of the lineup
+    rows (EPV keeps only rows inside a possession) and may hold games the lineups lack. The check
+    cannot see two rows of one pair swapped, which is harmless: a pair shares its clock, so its ten.
+    Releases built before the lineups carried it fall back to ``action_number``; a release that carries
+    it but does not line up falls back with a logged warning naming the first game.
+
+    Args:
+        pbp: The play-by-play frame, with ``game_id`` and ``action_number`` (and ``order_index``) cast
+            to the lineup frame's dtypes.
+        lineups: The ``game_lineups`` frame (:data:`~sportsdataverse.nba.nba_pbp_constants.LINEUPS_SCHEMA`).
+
+    Returns:
+        list[str]: ``["game_id", "order_index"]`` or ``["game_id", "action_number"]``.
+
+    Example:
+        Join a same-build lineup release to its pbp::
+
+            from sportsdataverse.nba.nba_lineups import lineup_join_keys
+            keys = lineup_join_keys(pbp, lineups)
+            joined = pbp.join(lineups.unique(keys), on=keys, how="left")
+
+    See Also:
+        * `hoopR`_ / `wehoop`_ — the R packages read the on-court slots off the pbp itself.
+
+    .. _hoopR: https://hoopR.sportsdataverse.org
+    .. _wehoop: https://wehoop.sportsdataverse.org
+    """
+    fallback = ["game_id", "action_number"]
+    if lineups.is_empty() or any("order_index" not in f.columns for f in (pbp, lineups)):
+        return fallback
+    if lineups["order_index"].null_count():
+        game = lineups.filter(pl.col("order_index").is_null())["game_id"][0]
+        logger.warning("lineup_join_keys: order_index is null in game %s; joining on action_number", game)
+        return fallback
+    pairs = (
+        pbp.select("game_id", "order_index", pl.col("action_number").alias("_pbp_action"))
+        .join(lineups.select("game_id").unique(), on="game_id", how="semi")
+        .join(
+            lineups.select("game_id", "order_index", "action_number").unique(["game_id", "order_index"]),
+            on=["game_id", "order_index"],
+            how="left",
+        )
+    )
+    if pairs.is_empty():
+        return fallback
+    bad = pairs.filter(pl.col("action_number").is_null() | (pl.col("action_number") != pl.col("_pbp_action")))
+    if bad.height:
+        # a different build: name it, since the fallback otherwise reproduces the old join silently
+        logger.warning(
+            "lineup_join_keys: %d pbp row(s) do not line up with the lineups' order_index (first: game %s); "
+            "joining on action_number",
+            bad.height,
+            bad["game_id"][0],
+        )
+        return fallback
+    return ["game_id", "order_index"]
