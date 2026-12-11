@@ -30,6 +30,7 @@ from sportsdataverse.mlb.mlb_pitching_constants import (
     COMMAND_PLUS_ARTIFACT,
 )
 from sportsdataverse.mlb.mlb_stuff_plus import _to_plus
+from sportsdataverse.mlb.mlb_hitting_constants import filter_season_type, season_type_game_types
 
 if TYPE_CHECKING:  # pragma: no cover -- annotation-only imports
     import pandas as pd
@@ -151,35 +152,61 @@ def _load_command_booster(models_dir: Optional[str] = None):  # type: ignore[no-
 
 @overload
 def mlb_command_plus(
-    pitches: pl.DataFrame, *, level: Literal["pitch"] = "pitch", return_as_pandas: Literal[False] = False
+    pitches: pl.DataFrame,
+    *,
+    level: Literal["pitch"] = "pitch",
+    season_type: str = "regular",
+    return_as_pandas: Literal[False] = False,
 ) -> pl.DataFrame: ...
 @overload
 def mlb_command_plus(
-    pitches: pl.DataFrame, *, level: Literal["pitcher"], return_as_pandas: Literal[False] = False
+    pitches: pl.DataFrame,
+    *,
+    level: Literal["pitcher"],
+    season_type: str = "regular",
+    return_as_pandas: Literal[False] = False,
 ) -> pl.DataFrame: ...
 @overload
 def mlb_command_plus(
-    pitches: pl.DataFrame, *, level: str = "pitch", return_as_pandas: Literal[True]
+    pitches: pl.DataFrame, *, level: str = "pitch", season_type: str = "regular", return_as_pandas: Literal[True]
 ) -> "pd.DataFrame": ...
 def mlb_command_plus(
-    pitches: pl.DataFrame, *, level: str = "pitch", return_as_pandas: bool = False
+    pitches: pl.DataFrame, *, level: str = "pitch", season_type: str = "regular", return_as_pandas: bool = False
 ) -> "Union[pl.DataFrame, pd.DataFrame]":
     """Score pitches with the bundled Command+/Location+ (②) run-value model.
+
+    Season type: the frame is first cut to one season type by Savant's
+    ``game_type`` (:func:`sportsdataverse.mlb.mlb_hitting_constants.filter_season_type`),
+    so spring training, exhibition and All-Star pitches never count. The
+    booster is bundled and nothing is fit on the frame: a
+    ``season_type="postseason"`` table scores postseason pitches with the same
+    regular-season-trained booster and the same fixed league mean / SD
+    "+"-scale constants, so 100 still means a league-average regular-season
+    pitch. The location and count inputs need no per-pull baseline.
 
     Args:
         pitches: Output of :func:`sportsdataverse.mlb.mlb_pitch_features.pitch_features`
             (needs ``plate_x_abs``, ``plate_z_norm``, ``in_zone``,
             ``dist_from_heart``, ``balls``, ``strikes``, ``stand``,
-            ``p_throws``, ``pitch_type``).
+            ``p_throws``, ``pitch_type``, and ``game_type`` to select
+            ``season_type``).
         level: ``"pitch"`` (default) for per-pitch output, or ``"pitcher"``
             for a per-pitcher mean.
+        season_type: ``"regular"`` (default, ``game_type == "R"``) or
+            ``"postseason"`` (``game_type`` in ``F``/``D``/``L``/``W``).
         return_as_pandas: When ``True``, return a ``pandas.DataFrame``.
 
     Returns:
         ``level="pitch"``: ``pitcher``, ``pitch_type``, ``location_rv_hat``,
         ``command_plus``. ``level="pitcher"``: ``pitcher``,
-        ``location_rv_hat``, ``command_plus`` (per-pitcher mean). Empty input
-        returns a zero-row frame with the documented schema.
+        ``location_rv_hat``, ``command_plus`` (per-pitcher mean). Both cover
+        the chosen season type's pitches only. Empty input, or input with no
+        pitches of that season type, returns a zero-row frame with the
+        documented schema.
+
+    Raises:
+        ValueError: ``season_type`` is unknown, or ``pitches`` has rows but no
+            ``game_type`` column.
 
     Example:
         Quick start::
@@ -199,6 +226,9 @@ def mlb_command_plus(
 
         .. _baseballr: https://baseballr.sportsdataverse.org
     """
+    season_type_game_types(season_type)
+    if pitches is not None and pitches.height > 0:
+        pitches = filter_season_type(pitches, season_type)
     if pitches is None or pitches.height == 0:
         schema = _EMPTY_SCHEMA_PITCHER_LEVEL if level == "pitcher" else _EMPTY_SCHEMA
         out = pl.DataFrame(schema=schema)

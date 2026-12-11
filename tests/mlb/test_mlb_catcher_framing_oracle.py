@@ -34,7 +34,9 @@ FIXTURE_DIR = "tests/fixtures/mlb_fielding"
 
 
 def test_framing_matches_savant_month_vs_season():
-    pitches = pl.read_parquet(f"{FIXTURE_DIR}/pitches_2024-06.parquet")
+    # The fixture predates game_type capture; all 401 of its June 2024 games are
+    # regular-season (game_type "R" in the producer's raw Savant months).
+    pitches = pl.read_parquet(f"{FIXTURE_DIR}/pitches_2024-06.parquet").with_columns(pl.lit("R").alias("game_type"))
     sav = pl.read_parquet(f"{FIXTURE_DIR}/lb_catcher_framing_2024.parquet")
 
     mine = mlb_catcher_framing(pitches).filter(pl.col("takes") >= 500)

@@ -117,8 +117,8 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [pbp_base_out_states](additional/models-and-calculators.md#pbp_base_out_states) | Reconstruct pre-play base-out state from statsapi play-by-play. |
 | [pearson_corr](additional/models-and-calculators.md#pearson_corr) | Pearson correlation coefficient between two 1-D arrays. |
 | [prop_over_prob](additional/models-and-calculators.md#prop_over_prob) | P(realized count > line) under a Poisson(expected) model. |
-| [run_value](additional/models-and-calculators.md#run_value) | Run value of a single event: `re[after] - re[before] + runs_on_play`. |
-| [spearman_corr](additional/models-and-calculators.md#spearman_corr) | Spearman rank correlation between two arrays. |
+| [run_value](additional/models-and-calculators-2.md#run_value) | Run value of a single event: `re[after] - re[before] + runs_on_play`. |
+| [spearman_corr](additional/models-and-calculators-2.md#spearman_corr) | Spearman rank correlation between two arrays. |
 
 ## Analytics
 
@@ -149,7 +149,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [predict_sb_success](additional/analytics.md#predict_sb_success) | As-of-date predictive P(success): the surface is fit on history strictly before `cutoff_date`. |
 | [sb_attempts_from_pitches](additional/analytics.md#sb_attempts_from_pitches) | Extract stolen-base / caught-stealing attempts from pitch-level Statcast rows. |
 | [sb_success_surface](additional/analytics.md#sb_success_surface) | Empirical P(stolen-base success) surface over `(sprint speed, pop time, base)`. |
-| [siera_like](additional/analytics.md#siera_like) | SIERA-like ERA estimator from K%/BB%/GB% (**experimental / provisional**). |
+| [siera_like](additional/analytics-2.md#siera_like) | SIERA-like ERA estimator from K%/BB%/GB% (**experimental / provisional**). |
 | [tto_penalty_table](additional/analytics-2.md#tto_penalty_table) | Observed mean run value by times-through-order, with the penalty vs TTO=1. |
 | [x_era](additional/analytics-2.md#x_era) | Parametric xERA from Statcast expected wOBA allowed. |
 

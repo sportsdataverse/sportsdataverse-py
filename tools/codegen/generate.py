@@ -2420,6 +2420,15 @@ def _build_loader_docstring(ld: spec.Loader) -> str:
         lines.append(f"        {ex}-{str(ex + 1)[-2:]} season); the published asset is keyed by the")
         lines.append("        END year and the loader translates internally.")
     lines.append("    return_as_pandas: return a pandas DataFrame instead of polars.")
+    if ld.season_types:
+        choices = ", ".join(f"``{t!r}``" for t in (spec.DEFAULT_SEASON_TYPE, *ld.season_types))
+        lines.append(f"    season_type: one of {choices} (keyword only). ``{spec.DEFAULT_SEASON_TYPE!r}``")
+        lines.append(f"        (default) reads ``{ld.url.rsplit('/', 1)[-1]}``; each other season type reads")
+        lines.append("        its own asset:")
+        for name, url in ld.season_types.items():
+            lines.append(f"        ``{name!r}`` -> ``{url.rsplit('/', 1)[-1]}``.")
+        lines.append("        A season whose asset for that type is not published yet is skipped")
+        lines.append("        with a warning, like any other missing season.")
     lines.append("")
     lines.append("Returns:")
     if single:
@@ -2471,9 +2480,13 @@ def _build_loader_docstring(ld: spec.Loader) -> str:
         for para in ld.notes.strip().split("\n"):
             lines.append(f"    {para}".rstrip())
         lines.append("")
-    if ld.min_season and not single:
+    if (ld.min_season or ld.season_types) and not single:
         lines.append("Raises:")
-        lines.append(f"    SeasonNotFoundError: if a requested season is below {ld.min_season}.")
+        if ld.min_season:
+            lines.append(f"    SeasonNotFoundError: if a requested season is below {ld.min_season}.")
+        if ld.season_types:
+            lines.append("    ValueError: if ``season_type`` is not one of the choices above.")
+            lines.append("    TypeError: if ``season_type`` is passed by position (it is keyword-only).")
         lines.append("")
     lines.append("Example:")
     lines.append("    Quick start::")
@@ -2527,6 +2540,9 @@ class _LoaderView:
         self.column_aliases = ld.column_aliases
         self.post_hook = tuple(ld.post_hook.split(":")) if ld.post_hook else None
         self.play_id_from_id = ld.play_id_from_id
+        # (season_type, absolute url) for every non-default season type; the default reads abs_url.
+        self.season_types = [(name, f"{bases[ld.base]}{url}") for name, url in ld.season_types.items()]
+        self.season_type_choices = (spec.DEFAULT_SEASON_TYPE, *ld.season_types)
         self.single = _loader_is_single(ld)
         has_table = ld.fn in _loader_schemas()
         self.empty = f'_empty_from_schema("loader_schemas:{ld.fn}")' if has_table else "pl.DataFrame()"
