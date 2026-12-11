@@ -464,12 +464,13 @@ def summaries_ratings(season: int, cutoffs: list[int], *, check_published: bool)
         pub = _fetch_release_parquet(SUMMARIES_URL.format(season=season))
         # one row per franchise: the published pos_team is the rebuild's team abbreviation
         full = out.filter(pl.col("cutoff") == max(cutoffs))
+        if pub.schema["pos_team"] != full.schema["team"]:
+            raise TypeError(f"{season}: pos_team is {pub.schema['pos_team']}, the rebuild's team {full.schema['team']}")
         j = pub.select(team="pos_team", pub_n="valid_games", pub_net="net_adj_epa").join(full, on="team", how="full")
+        # null-aware: a team on one side only, or a null value, counts as a mismatch
         bad = j.filter(
-            pl.col("team").is_null()
-            | pl.col("team_right").is_null()
-            | (pl.col("pub_n") != pl.col("n"))
-            | ((pl.col("pub_net") - pl.col("net")).abs() > 1e-9)
+            pl.col("pub_n").ne_missing(pl.col("n"))
+            | ((pl.col("pub_net") - pl.col("net")).abs().fill_null(float("inf")) > 1e-9)
         )
         if bad.height:
             raise RuntimeError(f"{season}: the rebuild does not equal the published team summaries: {bad.head(3)}")
@@ -794,7 +795,7 @@ def main(argv: list[str] | None = None) -> int:
     }
     for kind in args.inputs:
         payload[kind] = run_input(kind, args)
-        _log(f"{kind}: {json.dumps(payload[kind]['constants'])} window={payload[kind]['window']}")
+        _log(f"{kind}: {json.dumps(_round(payload[kind]['constants']))} window={payload[kind]['window']}")
     fails = check_gates(payload["summaries"]) if "summaries" in payload else []
     payload["gates"] = {"limits": {k: list(v) for k, v in GATES.items()}, "failed": fails}
     _log(f"elapsed {time.time() - t0:.0f}s; gates failed: {fails or 'none'}")
@@ -820,21 +821,35 @@ def main(argv: list[str] | None = None) -> int:
 
 
 def write_pair(text: str, sidecar: str) -> None:
-    """Stage the json and its sha256 sidecar, then swap both in; on a failed swap the previous pair is restored."""
+    """Stage the json and its sha256 sidecar, then swap both in.
+
+    On a failure the previous pair is put back (a file that had none is removed), best effort per file, and the
+    original error is raised.
+    """
     side = OUT_JSON.with_name(OUT_JSON.name + ".sha256")
-    old = {p: p.read_bytes() for p in (OUT_JSON, side) if p.exists()}
-    staged = []
-    for p, t in ((OUT_JSON, text), (side, sidecar)):
-        tmp = p.with_name(p.name + ".tmp")
-        tmp.write_text(t, encoding="utf-8", newline="\n")
-        staged.append((tmp, p))
+    old = {p: p.read_bytes() if p.exists() else None for p in (OUT_JSON, side)}
+    staged = [(p.with_name(p.name + ".tmp"), p, t) for p, t in ((OUT_JSON, text), (side, sidecar))]
     try:
-        for tmp, p in staged:
+        for tmp, _, t in staged:
+            tmp.write_text(t, encoding="utf-8", newline="\n")
+        for tmp, p, _ in staged:
             os.replace(tmp, p)
     except OSError:
-        for p, b in old.items():
-            p.write_bytes(b)
+        for tmp, p, _ in staged:
+            for undo in (lambda: tmp.unlink(missing_ok=True), lambda: restore(p, old[p])):
+                try:
+                    undo()
+                except OSError:
+                    pass
         raise
+
+
+def restore(path: Path, content: bytes | None) -> None:
+    """Put ``content`` back at ``path``, or remove ``path`` if it had none."""
+    if content is None:
+        path.unlink(missing_ok=True)
+    else:
+        path.write_bytes(content)
 
 
 if __name__ == "__main__":

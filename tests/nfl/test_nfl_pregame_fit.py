@@ -399,6 +399,21 @@ def test_check_gates_reads_unrounded_values(fp):
     assert fp._round(0.49996) == 0.5
 
 
+def test_run_input_keeps_raw_values_and_records_an_empty_oos_season(fp, monkeypatch, tmp_path):
+    """run_input hands check_gates unrounded constants and scores; an OOS season with no projected game is zero games."""
+    import argparse
+
+    df = _games(range(2006, 2012)).with_columns(
+        game_id=pl.int_range(pl.len()).cast(pl.String), k=pl.col("week").cast(pl.Int64) + 1, post=pl.lit(False)
+    )
+    monkeypatch.setattr(fp, "build", lambda seasons, kind, work, cache: df.filter(pl.col("season").is_in(seasons)))
+    args = argparse.Namespace(first=2006, last=2011, first_test=2009, oos=2012, work=tmp_path, no_plots=True)
+    r = fp.run_input("summaries", args)
+    assert r["out_of_sample"] == {"season": 2012, "games": 0, "dropped_thin_games": 0}
+    raw = [r["constants"]["hfa"], r["constants"]["win_prob_sd"], r["walk_forward"]["expanding"]["mae"]]
+    assert all(round(v, 4) != v for v in raw), raw
+
+
 def test_market_sign_check_compares_the_same_games(fp):
     """HFA-only on all games can look worse than the market on the lined games alone; the gate uses the lined games."""
     r = _passing()
@@ -423,9 +438,16 @@ def test_published_parity_is_checked_per_franchise(fp, monkeypatch):
     pub = pl.DataFrame({"pos_team": ["A", "B"], "valid_games": [1, 1], "net_adj_epa": [0.1, -0.1]})
     monkeypatch.setattr(rt, "_fetch_release_parquet", lambda url: pub)
     assert fp.summaries_ratings(2024, [2], check_published=True).height == 2
-    monkeypatch.setattr(rt, "_fetch_release_parquet", lambda url: pub.with_columns(pos_team=pl.Series(["B", "A"])))
-    with pytest.raises(RuntimeError, match="does not equal"):
-        fp.summaries_ratings(2024, [2], check_published=True)
+    for bad in (
+        pub.with_columns(pos_team=pl.Series(["B", "A"])),  # swapped
+        pub.head(1),  # a rebuild team missing from the published table
+        pl.concat([pub, pl.DataFrame({"pos_team": ["C"], "valid_games": [1], "net_adj_epa": [0.0]})]),  # published only
+        pub.with_columns(valid_games=pl.Series([1, None], dtype=pl.Int64)),  # a null
+        pub.with_columns(net_adj_epa=pl.Series([0.1, None])),
+    ):
+        monkeypatch.setattr(rt, "_fetch_release_parquet", lambda url, bad=bad: bad)
+        with pytest.raises(RuntimeError, match="does not equal"):
+            fp.summaries_ratings(2024, [2], check_published=True)
 
 
 def test_a_spine_only_run_never_replaces_the_constants(fp, monkeypatch, tmp_path):
@@ -455,6 +477,13 @@ def test_write_pair_restores_the_previous_pair_on_a_failed_swap(fp, monkeypatch,
     with pytest.raises(OSError):
         fp.write_pair("new\n", "newsha\n")
     assert out.read_text() == "old\n" and side.read_text() == "oldsha\n"
+    assert not list(tmp_path.glob("*.tmp"))
+    # a first write that fails halfway leaves no json without its sidecar
+    out.unlink()
+    side.unlink()
+    with pytest.raises(OSError):
+        fp.write_pair("new\n", "newsha\n")
+    assert not out.exists() and not side.exists() and not list(tmp_path.glob("*.tmp"))
     monkeypatch.setattr(fp.os, "replace", real)
     fp.write_pair("new\n", "newsha\n")
     assert out.read_text() == "new\n" and side.read_text() == "newsha\n"
