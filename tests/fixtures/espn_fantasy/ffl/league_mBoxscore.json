@@ -1,0 +1,209 @@
+{
+  "draftDetail": {
+    "drafted": true,
+    "inProgress": false
+  },
+  "gameId": 1,
+  "id": 557722070,
+  "schedule": [
+    {
+      "away": {
+        "teamId": 6,
+        "tiebreak": 0.0,
+        "totalPoints": 0.0
+      },
+      "home": {
+        "teamId": 4,
+        "tiebreak": 0.0,
+        "totalPoints": 0.0
+      },
+      "id": 66,
+      "matchupPeriodId": 14
+    },
+    {
+      "away": {
+        "teamId": 8,
+        "tiebreak": 0.0,
+        "totalPoints": 0.0
+      },
+      "home": {
+        "teamId": 7,
+        "tiebreak": 0.0,
+        "totalPoints": 0.0
+      },
+      "id": 67,
+      "matchupPeriodId": 14
+    },
+    {
+      "away": {
+        "teamId": 5,
+        "tiebreak": 0.0,
+        "totalPoints": 0.0
+      },
+      "home": {
+        "teamId": 1,
+        "tiebreak": 0.0,
+        "totalPoints": 0.0
+      },
+      "id": 68,
+      "matchupPeriodId": 14
+    }
+  ],
+  "scoringPeriodId": 11,
+  "seasonId": 2026,
+  "segmentId": 0,
+  "settings": {
+    "isCustomizable": false,
+    "isPublic": true,
+    "scheduleSettings": {
+      "divisions": [
+        {
+          "id": 0,
+          "name": "League Standings"
+        }
+      ],
+      "matchupPeriods": {
+        "1": [
+          1
+        ],
+        "2": [
+          2
+        ],
+        "3": [
+          3
+        ],
+        "4": [
+          4
+        ],
+        "5": [
+          5
+        ],
+        "6": [
+          6
+        ],
+        "7": [
+          7
+        ],
+        "8": [
+          8
+        ],
+        "9": [
+          9
+        ],
+        "10": [
+          10
+        ],
+        "11": [
+          11
+        ],
+        "12": [
+          12
+        ],
+        "13": [
+          13
+        ],
+        "14": [
+          14
+        ],
+        "15": [
+          15
+        ],
+        "16": [
+          16
+        ],
+        "17": [
+          17
+        ]
+      },
+      "periodTypeId": 1
+    },
+    "scoringSettings": {
+      "scoringItems": [
+        {
+          "isReverseItem": false,
+          "points": -2.0,
+          "statId": 20
+        },
+        {
+          "isReverseItem": false,
+          "points": -2.0,
+          "statId": 72
+        },
+        {
+          "isReverseItem": false,
+          "points": -1.0,
+          "statId": 85
+        }
+      ]
+    }
+  },
+  "status": {
+    "activatedDate": 1796026329633,
+    "createdAsLeagueType": 3,
+    "currentLeagueType": 3,
+    "currentMatchupPeriod": 12,
+    "finalScoringPeriod": 17,
+    "firstScoringPeriod": 13,
+    "isActive": true,
+    "isExpired": false,
+    "isFull": true,
+    "isPlayoffMatchupEdited": false,
+    "isToBeDeleted": false,
+    "isViewable": false,
+    "isWaiverOrderEdited": false,
+    "latestScoringPeriod": 12,
+    "previousSeasons": [],
+    "standingsUpdateDate": 1796031037391,
+    "teamsJoined": 10,
+    "transactionScoringPeriod": 12,
+    "waiverLastExecutionDate": 1796026359740,
+    "waiverProcessStatus": {}
+  },
+  "teams": [
+    {
+      "abbrev": "T1",
+      "divisionId": 0,
+      "id": 1,
+      "logo": "",
+      "name": "Team 1",
+      "rankCalculatedFinal": 0,
+      "record": {
+        "overall": {
+          "losses": 0,
+          "ties": 0,
+          "wins": 0
+        }
+      }
+    },
+    {
+      "abbrev": "T2",
+      "divisionId": 0,
+      "id": 2,
+      "logo": "",
+      "name": "Team 2",
+      "rankCalculatedFinal": 0,
+      "record": {
+        "overall": {
+          "losses": 0,
+          "ties": 0,
+          "wins": 0
+        }
+      }
+    },
+    {
+      "abbrev": "T3",
+      "divisionId": 0,
+      "id": 3,
+      "logo": "",
+      "name": "Team 3",
+      "rankCalculatedFinal": 0,
+      "record": {
+        "overall": {
+          "losses": 0,
+          "ties": 0,
+          "wins": 0
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,104 @@
+{
+  "draftDetail": {
+    "completeDate": 1796031037325,
+    "drafted": true,
+    "inProgress": false,
+    "picks": [
+      {
+        "autoDraftTypeId": 0,
+        "bidAmount": 0,
+        "id": 1,
+        "keeper": false,
+        "lineupSlotId": 4,
+        "memberId": "{MEMBER-09}",
+        "nominatingTeamId": 0,
+        "overallPickNumber": 1,
+        "playerId": 4430878,
+        "reservedForKeeper": false,
+        "roundId": 1,
+        "roundPickNumber": 1,
+        "teamId": 9,
+        "tradeLocked": false
+      },
+      {
+        "autoDraftTypeId": 0,
+        "bidAmount": 0,
+        "id": 2,
+        "keeper": false,
+        "lineupSlotId": 2,
+        "memberId": "{MEMBER-01}",
+        "nominatingTeamId": 0,
+        "overallPickNumber": 2,
+        "playerId": 4429795,
+        "reservedForKeeper": false,
+        "roundId": 1,
+        "roundPickNumber": 2,
+        "teamId": 1,
+        "tradeLocked": false
+      },
+      {
+        "autoDraftTypeId": 0,
+        "bidAmount": 0,
+        "id": 3,
+        "keeper": false,
+        "lineupSlotId": 2,
+        "memberId": "{MEMBER-02}",
+        "nominatingTeamId": 0,
+        "overallPickNumber": 3,
+        "playerId": 3117251,
+        "reservedForKeeper": false,
+        "roundId": 1,
+        "roundPickNumber": 3,
+        "teamId": 2,
+        "tradeLocked": false
+      }
+    ]
+  },
+  "gameId": 1,
+  "id": 557722070,
+  "scoringPeriodId": 12,
+  "seasonId": 2026,
+  "segmentId": 0,
+  "settings": {
+    "draftSettings": {
+      "auctionBudget": 200,
+      "availableDate": 1796028900000,
+      "date": 1796029080000,
+      "isTradingEnabled": false,
+      "keeperCount": 0,
+      "keeperCountFuture": 0,
+      "keeperOrderType": "TRADITIONAL",
+      "leagueSubType": "DRAFT_LOBBY",
+      "orderType": "DRAFT_START",
+      "pickOrder": [
+        9,
+        1,
+        2
+      ],
+      "timePerSelection": 60,
+      "type": "SNAKE"
+    }
+  },
+  "status": {
+    "activatedDate": 1796026329633,
+    "createdAsLeagueType": 3,
+    "currentLeagueType": 3,
+    "currentMatchupPeriod": 12,
+    "finalScoringPeriod": 17,
+    "firstScoringPeriod": 13,
+    "isActive": true,
+    "isExpired": false,
+    "isFull": true,
+    "isPlayoffMatchupEdited": false,
+    "isToBeDeleted": false,
+    "isViewable": false,
+    "isWaiverOrderEdited": false,
+    "latestScoringPeriod": 12,
+    "previousSeasons": [],
+    "standingsUpdateDate": 1796031037391,
+    "teamsJoined": 10,
+    "transactionScoringPeriod": 12,
+    "waiverLastExecutionDate": 1796026359740,
+    "waiverProcessStatus": {}
+  }
+}

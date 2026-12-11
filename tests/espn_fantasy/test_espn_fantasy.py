@@ -31,6 +31,14 @@ CASES = [
     ("parse_espn_fantasy_league_draft", "league_draft", "fba/league_mDraftDetail.json"),
     ("parse_espn_fantasy_league_transactions", "league_transactions", "fba/league_mTransactions2.json"),
     ("parse_espn_fantasy_player_pool", "player_pool", "fba/league_kona_player_info.json"),
+    # the football lobby league (drafted on the capture date, nothing played yet)
+    ("parse_espn_fantasy_scoring", "scoring", "ffl/league_mSettings.json"),
+    ("parse_espn_fantasy_league_teams", "league_teams", "ffl/league_mTeam.json"),
+    ("parse_espn_fantasy_league_rosters", "league_rosters", "ffl/league_mRoster.json"),
+    ("parse_espn_fantasy_league_matchups", "league_matchups", "ffl/league_mMatchupScore.json"),
+    ("parse_espn_fantasy_league_draft", "league_draft", "ffl/league_mDraftDetail.json"),
+    ("parse_espn_fantasy_league_transactions", "league_transactions", "ffl/league_mTransactions2.json"),
+    ("parse_espn_fantasy_player_pool", "player_pool", "ffl/league_kona_player_info.json"),
 ]
 PARSERS = sorted({c[0] for c in CASES})
 GAMES = ["ffl", "fba", "flb", "fhl", "wfba"]
@@ -59,6 +67,14 @@ def test_fixture_parses_to_the_documented_schema(parser, table, fixture):
     for col, dtype in df.schema.items():
         if col.endswith("_id") and col not in TEXT_IDS:
             assert dtype == pl.Int64, col
+
+
+def test_a_drafted_league_with_no_played_matchup_gives_a_typed_zero_row_boxscore_frame():
+    P = _p()
+    body = load("ffl/league_mBoxscore.json")
+    assert body["draftDetail"]["drafted"] is True and body["schedule"]  # a real league body, not an error envelope
+    df = P.parse_espn_fantasy_league_boxscores(body)
+    assert df.height == 0 and dict(df.schema) == P.SCHEMAS["league_boxscores"]
 
 
 @pytest.mark.parametrize("game", GAMES)

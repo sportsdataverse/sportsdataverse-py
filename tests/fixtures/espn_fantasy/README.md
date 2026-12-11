@@ -8,7 +8,7 @@
 
 # ESPN Fantasy fixtures
 
-Byte copies of the maintainers' captures of ESPN's fantasy read API, taken **2026-11-26** with no
+Byte copies of the maintainers' captures of ESPN's fantasy read API, taken **2026-11-26** (and **2026-11-30** for ffl) with no
 cookies (public data only). `manifest.json` records each file's full URL, its `X-Fantasy-Filter`
 header, the status and the size of the full body.
 
@@ -23,15 +23,22 @@ header, the status and the size of the full body.
 - `fba/league_<view>.json`: public league `1535462463` (2027 season), from ESPN's own public-league directory:
   `/games/fba/seasons/2027/segments/0/leagues/1535462463?view=<view>` for `mTeam`, `mRoster`,
   `mMatchupScore`, `mBoxscore` (+ `scoringPeriodId=37`), `mSettings`, `mDraftDetail`, `mTransactions2`
-  (+ `scoringPeriodId=37`) and `kona_player_info` (filter: the 25 most-owned players). No other game had a
-  public league with a finished draft on the capture date.
+  (+ `scoringPeriodId=37`) and `kona_player_info` (filter: the 25 most-owned players).
+- `ffl/league_<view>.json` and `ffl/league_directory.json`: captured **2026-11-30**. Public lobby league
+  `557722070` (2026 season) was taken from ESPN's own `DRAFT_LOBBY` directory while its draft was running,
+  and it was read once `view=mStatus` showed `draftDetail.drafted`. The views are the same as fba's, with
+  `scoringPeriodId=11`. The league drafted on the capture date, so `mBoxscore` has no played matchup and
+  parses to a typed zero-row frame.
+- No fhl, flb or wfba public league had a finished draft on either capture date (no fhl lobby league
+  filled), so those games have the league-agnostic routes only.
 
 The captures are redacted before they are written:
 
 - member records are dropped;
 - member account GUIDs become `{MEMBER-nn}`;
 - team names become `Team <id>`, and logos are blanked;
-- licensed prose (`story`, `seasonOutlook`, player-news text) becomes a placeholder;
+- licensed prose (`story`, `seasonOutlook`, weekly `outlooksByWeek` text, and the text of a player-news item
+  at any depth: headlines, captions, alt text, author bios, video titles) becomes a placeholder;
 - sportsbook promotion blocks are dropped.
 
 Every array is then cut to its first 3 elements, with played matchups first.

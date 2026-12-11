@@ -1,6 +1,7 @@
 {
   "_public_leagues": {
-    "fba": 1535462463
+    "fba": 1535462463,
+    "ffl": 557722070
   },
   "fba/default_settings.json": {
     "url": "https://lm-api-reads.fantasy.espn.com/apis/v3/games/fba/seasons/2027/segments/0/leaguedefaults/1?view=mSettings",
@@ -123,8 +124,72 @@
     "url": "https://lm-api-reads.fantasy.espn.com/apis/v3/games/ffl/seasons/2026/leaguedirectory/DRAFT_LOBBY",
     "x_fantasy_filter": null,
     "status": 200,
-    "bytes": 137511,
-    "captured": "2026-11-26"
+    "bytes": 89417,
+    "captured": "2026-11-30"
+  },
+  "ffl/league_kona_player_info.json": {
+    "url": "https://lm-api-reads.fantasy.espn.com/apis/v3/games/ffl/seasons/2026/segments/0/leagues/557722070?view=kona_player_info",
+    "x_fantasy_filter": {
+      "players": {
+        "limit": 25,
+        "sortPercOwned": {
+          "sortPriority": 1,
+          "sortAsc": false
+        }
+      }
+    },
+    "status": 200,
+    "bytes": 667329,
+    "captured": "2026-11-30"
+  },
+  "ffl/league_mBoxscore.json": {
+    "url": "https://lm-api-reads.fantasy.espn.com/apis/v3/games/ffl/seasons/2026/segments/0/leagues/557722070?view=mBoxscore&scoringPeriodId=11",
+    "x_fantasy_filter": null,
+    "status": 200,
+    "bytes": 25248,
+    "captured": "2026-11-30"
+  },
+  "ffl/league_mDraftDetail.json": {
+    "url": "https://lm-api-reads.fantasy.espn.com/apis/v3/games/ffl/seasons/2026/segments/0/leagues/557722070?view=mDraftDetail",
+    "x_fantasy_filter": null,
+    "status": 200,
+    "bytes": 42228,
+    "captured": "2026-11-30"
+  },
+  "ffl/league_mMatchupScore.json": {
+    "url": "https://lm-api-reads.fantasy.espn.com/apis/v3/games/ffl/seasons/2026/segments/0/leagues/557722070?view=mMatchupScore",
+    "x_fantasy_filter": null,
+    "status": 200,
+    "bytes": 27894,
+    "captured": "2026-11-30"
+  },
+  "ffl/league_mRoster.json": {
+    "url": "https://lm-api-reads.fantasy.espn.com/apis/v3/games/ffl/seasons/2026/segments/0/leagues/557722070?view=mRoster",
+    "x_fantasy_filter": null,
+    "status": 200,
+    "bytes": 4089362,
+    "captured": "2026-11-30"
+  },
+  "ffl/league_mSettings.json": {
+    "url": "https://lm-api-reads.fantasy.espn.com/apis/v3/games/ffl/seasons/2026/segments/0/leagues/557722070?view=mSettings",
+    "x_fantasy_filter": null,
+    "status": 200,
+    "bytes": 8481,
+    "captured": "2026-11-30"
+  },
+  "ffl/league_mTeam.json": {
+    "url": "https://lm-api-reads.fantasy.espn.com/apis/v3/games/ffl/seasons/2026/segments/0/leagues/557722070?view=mTeam",
+    "x_fantasy_filter": null,
+    "status": 200,
+    "bytes": 25550,
+    "captured": "2026-11-30"
+  },
+  "ffl/league_mTransactions2.json": {
+    "url": "https://lm-api-reads.fantasy.espn.com/apis/v3/games/ffl/seasons/2026/segments/0/leagues/557722070?view=mTransactions2&scoringPeriodId=11",
+    "x_fantasy_filter": null,
+    "status": 200,
+    "bytes": 3291,
+    "captured": "2026-11-30"
   },
   "ffl/player_news.json": {
     "url": "https://site.api.espn.com/apis/fantasy/v3/games/ffl/news/players?playerId=4429795",

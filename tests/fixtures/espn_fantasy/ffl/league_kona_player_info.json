@@ -1,0 +1,2601 @@
+{
+  "players": [
+    {
+      "draftAuctionValue": 0,
+      "droppedByEliminatedTeam": false,
+      "id": 4429795,
+      "keeperValue": 0,
+      "keeperValueFuture": 1,
+      "lineupLocked": true,
+      "onTeamId": 1,
+      "player": {
+        "active": true,
+        "defaultPositionId": 2,
+        "draftRanksByRankType": {
+          "STANDARD": {
+            "auctionValue": 57,
+            "published": false,
+            "rank": 1,
+            "rankSourceId": 0,
+            "rankType": "STANDARD",
+            "slotId": 0
+          },
+          "PPR": {
+            "auctionValue": 57,
+            "published": false,
+            "rank": 1,
+            "rankSourceId": 0,
+            "rankType": "PPR",
+            "slotId": 0
+          },
+          "ELIMINATION": {
+            "auctionValue": 48,
+            "published": false,
+            "rank": 1,
+            "rankSourceId": 0,
+            "rankType": "ELIMINATION",
+            "slotId": 0
+          },
+          "SUPERFLEX": {
+            "auctionValue": 57,
+            "published": false,
+            "rank": 7,
+            "rankSourceId": 0,
+            "rankType": "SUPERFLEX",
+            "slotId": 0
+          }
+        },
+        "droppable": false,
+        "eligibleSlots": [
+          2,
+          3,
+          23
+        ],
+        "firstName": "Jahmyr",
+        "fullName": "Jahmyr Gibbs",
+        "id": 4429795,
+        "injured": false,
+        "injuryStatus": "ACTIVE",
+        "jersey": "0",
+        "lastName": "Gibbs",
+        "lastNewsDate": 1795733664000,
+        "lastVideoDate": 1795383166000,
+        "outlooks": {
+          "outlooksByWeek": {
+            "2": "<editorial text omitted from the committed sample>",
+            "3": "<editorial text omitted from the committed sample>",
+            "4": "<editorial text omitted from the committed sample>",
+            "5": "<editorial text omitted from the committed sample>",
+            "7": "<editorial text omitted from the committed sample>",
+            "8": "<editorial text omitted from the committed sample>",
+            "9": "<editorial text omitted from the committed sample>",
+            "10": "<editorial text omitted from the committed sample>",
+            "11": "<editorial text omitted from the committed sample>",
+            "12": "<editorial text omitted from the committed sample>"
+          }
+        },
+        "ownership": {
+          "activityLevel": null,
+          "auctionValueAverage": 74.64,
+          "auctionValueAverageChange": -0.3,
+          "averageDraftPosition": 1.49,
+          "averageDraftPositionPercentChange": 0.01,
+          "date": 1796016621394,
+          "leagueType": 0,
+          "percentChange": 0.0,
+          "percentOwned": 99.94,
+          "percentStarted": 98.96
+        },
+        "proTeamId": 8,
+        "rankings": {
+          "0": [
+            {
+              "auctionValue": 0,
+              "averageRank": 1.0,
+              "published": true,
+              "rank": 0,
+              "rankSourceId": 0,
+              "rankType": "STANDARD",
+              "slotId": 2
+            },
+            {
+              "auctionValue": 0,
+              "averageRank": 1.25,
+              "published": true,
+              "rank": 0,
+              "rankSourceId": 0,
+              "rankType": "PPR",
+              "slotId": 2
+            },
+            {
+              "auctionValue": 0,
+              "published": true,
+              "rank": 1,
+              "rankSourceId": 3,
+              "rankType": "PPR",
+              "slotId": 2
+            }
+          ],
+          "1": [
+            {
+              "auctionValue": 0,
+              "averageRank": 1.0,
+              "published": true,
+              "rank": 0,
+              "rankSourceId": 0,
+              "rankType": "STANDARD",
+              "slotId": 2
+            },
+            {
+              "auctionValue": 0,
+              "averageRank": 1.0,
+              "published": true,
+              "rank": 0,
+              "rankSourceId": 0,
+              "rankType": "PPR",
+              "slotId": 2
+            },
+            {
+              "auctionValue": 0,
+              "published": true,
+              "rank": 1,
+              "rankSourceId": 3,
+              "rankType": "PPR",
+              "slotId": 2
+            }
+          ],
+          "2": [
+            {
+              "auctionValue": 0,
+              "published": false,
+              "rank": 98,
+              "rankSourceId": 5,
+              "rankType": "PPR",
+              "slotId": 2
+            },
+            {
+              "auctionValue": 0,
+              "published": false,
+              "rank": 99,
+              "rankSourceId": 6,
+              "rankType": "PPR",
+              "slotId": 2
+            }
+          ],
+          "3": [
+            {
+              "auctionValue": 0,
+              "averageRank": 1.0,
+              "published": true,
+              "rank": 0,
+              "rankSourceId": 0,
+              "rankType": "STANDARD",
+              "slotId": 2
+            },
+            {
+              "auctionValue": 0,
+              "averageRank": 1.0,
+              "published": true,
+              "rank": 0,
+              "rankSourceId": 0,
+              "rankType": "PPR",
+              "slotId": 2
+            },
+            {
+              "auctionValue": 0,
+              "averageRank": 1.0,
+              "published": true,
+              "rank": 0,
+              "rankSourceId": 0,
+              "rankType": "SUPERFLEX",
+              "slotId": 2
+            }
+          ],
+          "4": [
+            {
+              "auctionValue": 0,
+              "averageRank": 1.0,
+              "published": true,
+              "rank": 0,
+              "rankSourceId": 0,
+              "rankType": "STANDARD",
+              "slotId": 2
+            },
+            {
+              "auctionValue": 0,
+              "averageRank": 1.0,
+              "published": true,
+              "rank": 0,
+              "rankSourceId": 0,
+              "rankType": "PPR",
+              "slotId": 2
+            },
+            {
+              "auctionValue": 0,
+              "averageRank": 1.0,
+              "published": true,
+              "rank": 0,
+              "rankSourceId": 0,
+              "rankType": "SUPERFLEX",
+              "slotId": 2
+            }
+          ],
+          "5": [
+            {
+              "auctionValue": 0,
+              "averageRank": 1.0,
+              "published": true,
+              "rank": 0,
+              "rankSourceId": 0,
+              "rankType": "STANDARD",
+              "slotId": 2
+            },
+            {
+              "auctionValue": 0,
+              "averageRank": 1.0,
+              "published": true,
+              "rank": 0,
+              "rankSourceId": 0,
+              "rankType": "PPR",
+              "slotId": 2
+            },
+            {
+              "auctionValue": 0,
+              "averageRank": 1.0,
+              "published": true,
+              "rank": 0,
+              "rankSourceId": 0,
+              "rankType": "SUPERFLEX",
+              "slotId": 2
+            }
+          ],
+          "7": [
+            {
+              "auctionValue": 0,
+              "averageRank": 1.0,
+              "published": true,
+              "rank": 0,
+              "rankSourceId": 0,
+              "rankType": "STANDARD",
+              "slotId": 2
+            },
+            {
+              "auctionValue": 0,
+              "averageRank": 1.0,
+              "published": true,
+              "rank": 0,
+              "rankSourceId": 0,
+              "rankType": "PPR",
+              "slotId": 2
+            },
+            {
+              "auctionValue": 0,
+              "averageRank": 1.0,
+              "published": true,
+              "rank": 0,
+              "rankSourceId": 0,
+              "rankType": "SUPERFLEX",
+              "slotId": 2
+            }
+          ],
+          "8": [
+            {
+              "auctionValue": 0,
+              "averageRank": 1.0,
+              "published": true,
+              "rank": 0,
+              "rankSourceId": 0,
+              "rankType": "STANDARD",
+              "slotId": 2
+            },
+            {
+              "auctionValue": 0,
+              "averageRank": 1.0,
+              "published": true,
+              "rank": 0,
+              "rankSourceId": 0,
+              "rankType": "PPR",
+              "slotId": 2
+            },
+            {
+              "auctionValue": 0,
+              "averageRank": 1.0,
+              "published": true,
+              "rank": 0,
+              "rankSourceId": 0,
+              "rankType": "SUPERFLEX",
+              "slotId": 2
+            }
+          ],
+          "9": [
+            {
+              "auctionValue": 0,
+              "averageRank": 1.0,
+              "published": true,
+              "rank": 0,
+              "rankSourceId": 0,
+              "rankType": "STANDARD",
+              "slotId": 2
+            },
+            {
+              "auctionValue": 0,
+              "averageRank": 1.0,
+              "published": true,
+              "rank": 0,
+              "rankSourceId": 0,
+              "rankType": "PPR",
+              "slotId": 2
+            },
+            {
+              "auctionValue": 0,
+              "averageRank": 1.0,
+              "published": true,
+              "rank": 0,
+              "rankSourceId": 0,
+              "rankType": "SUPERFLEX",
+              "slotId": 2
+            }
+          ],
+          "10": [
+            {
+              "auctionValue": 0,
+              "averageRank": 1.0,
+              "published": true,
+              "rank": 0,
+              "rankSourceId": 0,
+              "rankType": "STANDARD",
+              "slotId": 2
+            },
+            {
+              "auctionValue": 0,
+              "averageRank": 1.0,
+              "published": true,
+              "rank": 0,
+              "rankSourceId": 0,
+              "rankType": "PPR",
+              "slotId": 2
+            },
+            {
+              "auctionValue": 0,
+              "averageRank": 2.0,
+              "published": true,
+              "rank": 0,
+              "rankSourceId": 0,
+              "rankType": "SUPERFLEX",
+              "slotId": 2
+            }
+          ],
+          "11": [
+            {
+              "auctionValue": 0,
+              "averageRank": 2.0,
+              "published": true,
+              "rank": 0,
+              "rankSourceId": 0,
+              "rankType": "STANDARD",
+              "slotId": 2
+            },
+            {
+              "auctionValue": 0,
+              "averageRank": 1.25,
+              "published": true,
+              "rank": 0,
+              "rankSourceId": 0,
+              "rankType": "PPR",
+              "slotId": 2
+            },
+            {
+              "auctionValue": 0,
+              "averageRank": 2.0,
+              "published": true,
+              "rank": 0,
+              "rankSourceId": 0,
+              "rankType": "SUPERFLEX",
+              "slotId": 2
+            }
+          ],
+          "12": [
+            {
+              "auctionValue": 0,
+              "averageRank": 1.0,
+              "published": true,
+              "rank": 0,
+              "rankSourceId": 0,
+              "rankType": "SUPERFLEX",
+              "slotId": 2
+            },
+            {
+              "auctionValue": 0,
+              "published": true,
+              "rank": 1,
+              "rankSourceId": 3,
+              "rankType": "SUPERFLEX",
+              "slotId": 2
+            },
+            {
+              "auctionValue": 0,
+              "published": false,
+              "rank": 98,
+              "rankSourceId": 5,
+              "rankType": "PPR",
+              "slotId": 2
+            }
+          ]
+        },
+        "seasonOutlook": "<editorial text omitted from the committed sample>",
+        "stats": [
+          {
+            "appliedTotal": 48.2,
+            "externalId": "401873081",
+            "id": "01401873081",
+            "proTeamId": 8,
+            "scoringPeriodId": 12,
+            "seasonId": 2026,
+            "statSourceId": 0,
+            "statSplitTypeId": 1,
+            "stats": {
+              "23": 21.0,
+              "24": 205.0,
+              "25": 3.0,
+              "27": 41.0,
+              "28": 20.0,
+              "29": 10.0,
+              "30": 8.0,
+              "31": 4.0,
+              "32": 2.0,
+              "33": 4.0,
+              "34": 2.0,
+              "35": 1.0,
+              "36": 1.0,
+              "38": 1.0,
+              "39": 9.762,
+              "40": 205.0,
+              "41": 5.0,
+              "42": 47.0,
+              "47": 9.0,
+              "48": 4.0,
+              "49": 2.0,
+              "50": 1.0,
+              "53": 5.0,
+              "54": 1.0,
+              "58": 5.0,
+              "59": 36.0,
+              "60": 9.4,
+              "61": 47.0,
+              "156": 1.0,
+              "158": 18.0,
+              "179": 2.0,
+              "210": 1.0,
+              "212": 8.0,
+              "213": 2.0
+            }
+          },
+          {
+            "appliedTotal": 26.1766196,
+            "externalId": "202612",
+            "id": "11202612",
+            "proTeamId": 0,
+            "scoringPeriodId": 12,
+            "seasonId": 2026,
+            "statSourceId": 1,
+            "statSplitTypeId": 1,
+            "stats": {
+              "23": 20.92982372,
+              "24": 103.1147344,
+              "25": 1.118758195,
+              "26": 0.028103677,
+              "27": 20.0,
+              "28": 10.0,
+              "29": 5.0,
+              "30": 4.0,
+              "31": 2.0,
+              "33": 4.0,
+              "34": 2.0,
+              "35": 0.045813682,
+              "36": 0.032069578,
+              "37": 0.466,
+              "38": 0.0159,
+              "39": 4.926689099,
+              "40": 103.1147344,
+              "42": 37.54010939,
+              "43": 0.175287301,
+              "44": 0.005770076,
+              "45": 0.004052803,
+              "46": 0.002648506,
+              "47": 7.0,
+              "48": 3.0,
+              "49": 1.0,
+              "50": 1.0,
+              "53": 4.459468295,
+              "56": 0.043809883,
+              "57": 0.00135,
+              "58": 5.911252261,
+              "60": 8.418068457,
+              "61": 37.54010939,
+              "62": 0.033873753,
+              "63": 0.000854,
+              "66": 0.160082717,
+              "67": 0.034108448,
+              "68": 0.194191164,
+              "70": 0.07363805,
+              "71": 0.019100731,
+              "72": 0.09273878,
+              "73": 0.09273878,
+              "210": 1.0,
+              "212": 5.709173579,
+              "213": 2.05571656
+            }
+          },
+          {
+            "appliedAverage": 21.58235294117647,
+            "appliedTotal": 366.9,
+            "externalId": "2025",
+            "id": "002025",
+            "proTeamId": 0,
+            "scoringPeriodId": 0,
+            "seasonId": 2025,
+            "statSourceId": 0,
+            "statSplitTypeId": 0,
+            "stats": {
+              "23": 243.0,
+              "24": 1223.0,
+              "25": 13.0,
+              "27": 237.0,
+              "28": 114.0,
+              "29": 53.0,
+              "30": 40.0,
+              "31": 15.0,
+              "32": 4.0,
+              "33": 42.0,
+              "34": 16.0,
+              "35": 4.0,
+              "36": 2.0,
+              "37": 2.0,
+              "38": 1.0,
+              "39": 5.03292181,
+              "40": 71.94117647,
+              "41": 77.0,
+              "42": 616.0,
+              "43": 5.0,
+              "47": 118.0,
+              "48": 56.0,
+              "49": 24.0,
+              "50": 18.0,
+              "51": 5.0,
+              "52": 1.0,
+              "53": 77.0,
+              "54": 9.0,
+              "55": 3.0,
+              "56": 1.0,
+              "58": 94.0,
+              "59": 615.0,
+              "60": 8.0,
+              "61": 36.23529412,
+              "65": 2.0,
+              "66": 2.0,
+              "68": 2.0,
+              "69": 1.0,
+              "70": 1.0,
+              "72": 1.0,
+              "73": 1.0,
+              "155": 9.0,
+              "156": 8.0,
+              "158": 108.0,
+              "179": 6.0,
+              "180": 3.0,
+              "183": 2.0,
+              "184": 2.0,
+              "185": 1.0,
+              "210": 17.0,
+              "212": 56.0,
+              "213": 28.0
+            }
+          }
+        ]
+      },
+      "ratings": {
+        "0": {
+          "positionalRanking": 1,
+          "totalRanking": 1,
+          "totalRating": 329.40002
+        }
+      },
+      "rosterLocked": true,
+      "status": "ONTEAM",
+      "tradeLocked": false
+    },
+    {
+      "draftAuctionValue": 0,
+      "droppedByEliminatedTeam": false,
+      "id": 4374302,
+      "keeperValue": 0,
+      "keeperValueFuture": 1,
+      "lineupLocked": true,
+      "onTeamId": 3,
+      "player": {
+        "active": true,
+        "defaultPositionId": 3,
+        "draftRanksByRankType": {
+          "STANDARD": {
+            "auctionValue": 52,
+            "published": false,
+            "rank": 8,
+            "rankSourceId": 0,
+            "rankType": "STANDARD",
+            "slotId": 0
+          },
+          "PPR": {
+            "auctionValue": 52,
+            "published": false,
+            "rank": 8,
+            "rankSourceId": 0,
+            "rankType": "PPR",
+            "slotId": 0
+          },
+          "ELIMINATION": {
+            "auctionValue": 33,
+            "published": false,
+            "rank": 7,
+            "rankSourceId": 0,
+            "rankType": "ELIMINATION",
+            "slotId": 0
+          },
+          "SUPERFLEX": {
+            "auctionValue": 43,
+            "published": false,
+            "rank": 18,
+            "rankSourceId": 0,
+            "rankType": "SUPERFLEX",
+            "slotId": 0
+          }
+        },
+        "droppable": false,
+        "eligibleSlots": [
+          3,
+          4,
+          5
+        ],
+        "firstName": "Amon-Ra",
+        "fullName": "Amon-Ra St. Brown",
+        "id": 4374302,
+        "injured": false,
+        "injuryStatus": "ACTIVE",
+        "jersey": "14",
+        "lastName": "St. Brown",
+        "lastNewsDate": 1795734098000,
+        "lastVideoDate": 1795373254000,
+        "outlooks": {
+          "outlooksByWeek": {
+            "2": "<editorial text omitted from the committed sample>",
+            "3": "<editorial text omitted from the committed sample>",
+            "4": "<editorial text omitted from the committed sample>",
+            "5": "<editorial text omitted from the committed sample>",
+            "7": "<editorial text omitted from the committed sample>",
+            "8": "<editorial text omitted from the committed sample>",
+            "9": "<editorial text omitted from the committed sample>",
+            "10": "<editorial text omitted from the committed sample>",
+            "11": "<editorial text omitted from the committed sample>",
+            "12": "<editorial text omitted from the committed sample>"
+          }
+        },
+        "ownership": {
+          "activityLevel": null,
+          "auctionValueAverage": 45.74,
+          "auctionValueAverageChange": -0.1,
+          "averageDraftPosition": 8.85,
+          "averageDraftPositionPercentChange": 0.02,
+          "date": 1796016621113,
+          "leagueType": 0,
+          "percentChange": 0.0,
+          "percentOwned": 99.92,
+          "percentStarted": 98.08
+        },
+        "proTeamId": 8,
+        "rankings": {
+          "0": [
+            {
+              "auctionValue": 0,
+              "averageRank": 4.0,
+              "published": true,
+              "rank": 0,
+              "rankSourceId": 0,
+              "rankType": "STANDARD",
+              "slotId": 4
+            },
+            {
+              "auctionValue": 0,
+              "averageRank": 3.75,
+              "published": true,
+              "rank": 0,
+              "rankSourceId": 0,
+              "rankType": "PPR",
+              "slotId": 4
+            },
+            {
+              "auctionValue": 0,
+              "published": true,
+              "rank": 4,
+              "rankSourceId": 3,
+              "rankType": "PPR",
+              "slotId": 4
+            }
+          ],
+          "1": [
+            {
+              "auctionValue": 0,
+              "averageRank": 2.0,
+              "published": true,
+              "rank": 0,
+              "rankSourceId": 0,
+              "rankType": "STANDARD",
+              "slotId": 4
+            },
+            {
+              "auctionValue": 0,
+              "averageRank": 2.0,
+              "published": true,
+              "rank": 0,
+              "rankSourceId": 0,
+              "rankType": "PPR",
+              "slotId": 4
+            },
+            {
+              "auctionValue": 0,
+              "published": true,
+              "rank": 2,
+              "rankSourceId": 3,
+              "rankType": "PPR",
+              "slotId": 4
+            }
+          ],
+          "2": [
+            {
+              "auctionValue": 0,
+              "published": false,
+              "rank": 117,
+              "rankSourceId": 6,
+              "rankType": "PPR",
+              "slotId": 4
+            },
+            {
+              "auctionValue": 0,
+              "published": false,
+              "rank": 120,
+              "rankSourceId": 10,
+              "rankType": "PPR",
+              "slotId": 4
+            },
+            {
+              "auctionValue": 0,
+              "published": false,
+              "rank": 118,
+              "rankSourceId": 12,
+              "rankType": "PPR",
+              "slotId": 4
+            }
+          ],
+          "3": [
+            {
+              "auctionValue": 0,
+              "averageRank": 2.0,
+              "published": true,
+              "rank": 0,
+              "rankSourceId": 0,
+              "rankType": "STANDARD",
+              "slotId": 4
+            },
+            {
+              "auctionValue": 0,
+              "averageRank": 2.125,
+              "published": true,
+              "rank": 0,
+              "rankSourceId": 0,
+              "rankType": "PPR",
+              "slotId": 4
+            },
+            {
+              "auctionValue": 0,
+              "averageRank": 2.0,
+              "published": true,
+              "rank": 0,
+              "rankSourceId": 0,
+              "rankType": "SUPERFLEX",
+              "slotId": 4
+            }
+          ],
+          "4": [
+            {
+              "auctionValue": 0,
+              "averageRank": 2.0,
+              "published": true,
+              "rank": 0,
+              "rankSourceId": 0,
+              "rankType": "STANDARD",
+              "slotId": 4
+            },
+            {
+              "auctionValue": 0,
+              "averageRank": 3.0,
+              "published": true,
+              "rank": 0,
+              "rankSourceId": 0,
+              "rankType": "PPR",
+              "slotId": 4
+            },
+            {
+              "auctionValue": 0,
+              "averageRank": 3.0,
+              "published": true,
+              "rank": 0,
+              "rankSourceId": 0,
+              "rankType": "SUPERFLEX",
+              "slotId": 4
+            }
+          ],
+          "5": [
+            {
+              "auctionValue": 0,
+              "averageRank": 4.0,
+              "published": true,
+              "rank": 0,
+              "rankSourceId": 0,
+              "rankType": "STANDARD",
+              "slotId": 4
+            },
+            {
+              "auctionValue": 0,
+              "averageRank": 3.625,
+              "published": true,
+              "rank": 0,
+              "rankSourceId": 0,
+              "rankType": "PPR",
+              "slotId": 4
+            },
+            {
+              "auctionValue": 0,
+              "averageRank": 4.0,
+              "published": true,
+              "rank": 0,
+              "rankSourceId": 0,
+              "rankType": "SUPERFLEX",
+              "slotId": 4
+            }
+          ],
+          "7": [
+            {
+              "auctionValue": 0,
+              "averageRank": 4.0,
+              "published": true,
+              "rank": 0,
+              "rankSourceId": 0,
+              "rankType": "STANDARD",
+              "slotId": 4
+            },
+            {
+              "auctionValue": 0,
+              "averageRank": 4.0,
+              "published": true,
+              "rank": 0,
+              "rankSourceId": 0,
+              "rankType": "PPR",
+              "slotId": 4
+            },
+            {
+              "auctionValue": 0,
+              "averageRank": 4.0,
+              "published": true,
+              "rank": 0,
+              "rankSourceId": 0,
+              "rankType": "SUPERFLEX",
+              "slotId": 4
+            }
+          ],
+          "8": [
+            {
+              "auctionValue": 0,
+              "averageRank": 9.0,
+              "published": true,
+              "rank": 0,
+              "rankSourceId": 0,
+              "rankType": "STANDARD",
+              "slotId": 4
+            },
+            {
+              "auctionValue": 0,
+              "averageRank": 6.5,
+              "published": true,
+              "rank": 0,
+              "rankSourceId": 0,
+              "rankType": "PPR",
+              "slotId": 4
+            },
+            {
+              "auctionValue": 0,
+              "averageRank": 6.0,
+              "published": true,
+              "rank": 0,
+              "rankSourceId": 0,
+              "rankType": "SUPERFLEX",
+              "slotId": 4
+            }
+          ],
+          "9": [
+            {
+              "auctionValue": 0,
+              "averageRank": 5.0,
+              "published": true,
+              "rank": 0,
+              "rankSourceId": 0,
+              "rankType": "STANDARD",
+              "slotId": 4
+            },
+            {
+              "auctionValue": 0,
+              "averageRank": 4.5,
+              "published": true,
+              "rank": 0,
+              "rankSourceId": 0,
+              "rankType": "PPR",
+              "slotId": 4
+            },
+            {
+              "auctionValue": 0,
+              "averageRank": 4.0,
+              "published": true,
+              "rank": 0,
+              "rankSourceId": 0,
+              "rankType": "SUPERFLEX",
+              "slotId": 4
+            }
+          ],
+          "10": [
+            {
+              "auctionValue": 0,
+              "averageRank": 4.0,
+              "published": true,
+              "rank": 0,
+              "rankSourceId": 0,
+              "rankType": "STANDARD",
+              "slotId": 4
+            },
+            {
+              "auctionValue": 0,
+              "averageRank": 3.875,
+              "published": true,
+              "rank": 0,
+              "rankSourceId": 0,
+              "rankType": "PPR",
+              "slotId": 4
+            },
+            {
+              "auctionValue": 0,
+              "averageRank": 3.0,
+              "published": true,
+              "rank": 0,
+              "rankSourceId": 0,
+              "rankType": "SUPERFLEX",
+              "slotId": 4
+            }
+          ],
+          "11": [
+            {
+              "auctionValue": 0,
+              "averageRank": 5.0,
+              "published": true,
+              "rank": 0,
+              "rankSourceId": 0,
+              "rankType": "STANDARD",
+              "slotId": 4
+            },
+            {
+              "auctionValue": 0,
+              "averageRank": 3.75,
+              "published": true,
+              "rank": 0,
+              "rankSourceId": 0,
+              "rankType": "PPR",
+              "slotId": 4
+            },
+            {
+              "auctionValue": 0,
+              "averageRank": 4.0,
+              "published": true,
+              "rank": 0,
+              "rankSourceId": 0,
+              "rankType": "SUPERFLEX",
+              "slotId": 4
+            }
+          ],
+          "12": [
+            {
+              "auctionValue": 0,
+              "averageRank": 5.0,
+              "published": true,
+              "rank": 0,
+              "rankSourceId": 0,
+              "rankType": "SUPERFLEX",
+              "slotId": 4
+            },
+            {
+              "auctionValue": 0,
+              "published": true,
+              "rank": 5,
+              "rankSourceId": 3,
+              "rankType": "SUPERFLEX",
+              "slotId": 4
+            },
+            {
+              "auctionValue": 0,
+              "published": false,
+              "rank": 108,
+              "rankSourceId": 5,
+              "rankType": "PPR",
+              "slotId": 4
+            }
+          ]
+        },
+        "seasonOutlook": "<editorial text omitted from the committed sample>",
+        "stats": [
+          {
+            "appliedTotal": 21.6,
+            "externalId": "401873081",
+            "id": "01401873081",
+            "proTeamId": 8,
+            "scoringPeriodId": 12,
+            "seasonId": 2026,
+            "statSourceId": 0,
+            "statSplitTypeId": 1,
+            "stats": {
+              "41": 7.0,
+              "42": 146.0,
+              "47": 29.0,
+              "48": 14.0,
+              "49": 7.0,
+              "50": 5.0,
+              "51": 2.0,
+              "52": 1.0,
+              "53": 7.0,
+              "54": 1.0,
+              "56": 1.0,
+              "58": 10.0,
+              "59": 15.0,
+              "60": 20.857,
+              "61": 146.0,
+              "156": 1.0,
+              "210": 1.0,
+              "213": 7.0
+            }
+          },
+          {
+            "appliedTotal": 17.89304672,
+            "externalId": "202612",
+            "id": "11202612",
+            "proTeamId": 0,
+            "scoringPeriodId": 12,
+            "seasonId": 2026,
+            "statSourceId": 1,
+            "statSplitTypeId": 1,
+            "stats": {
+              "23": 0.135907946,
+              "24": 0.742784841,
+              "25": 0.006357576,
+              "26": 0.00016,
+              "35": 0.000249556,
+              "36": 0.000174689,
+              "37": 1.87e-05,
+              "38": 6.38e-07,
+              "39": 5.465352555,
+              "40": 0.742784841,
+              "42": 80.99406316,
+              "43": 0.506145257,
+              "44": 0.016661199,
+              "45": 0.01398548,
+              "46": 0.009139511,
+              "47": 16.0,
+              "48": 8.0,
+              "49": 4.0,
+              "50": 3.0,
+              "51": 1.0,
+              "53": 6.736258525,
+              "56": 0.3079039,
+              "57": 0.00952,
+              "58": 9.523684198,
+              "60": 12.0235978,
+              "61": 80.99406316,
+              "62": 0.016820904,
+              "63": 0.000507,
+              "66": 0.002278788,
+              "67": 0.112947787,
+              "68": 0.115226575,
+              "70": 0.001048242,
+              "71": 0.063250761,
+              "72": 0.064299003,
+              "73": 0.064299003,
+              "210": 1.0,
+              "212": 0.159958544,
+              "213": 3.908254726
+            }
+          },
+          {
+            "appliedAverage": 19.058823529411764,
+            "appliedTotal": 324.0,
+            "externalId": "2025",
+            "id": "002025",
+            "proTeamId": 0,
+            "scoringPeriodId": 0,
+            "seasonId": 2025,
+            "statSourceId": 0,
+            "statSplitTypeId": 0,
+            "stats": {
+              "23": 3.0,
+              "24": 9.0,
+              "27": 1.0,
+              "39": 3.0,
+              "40": 0.52941176,
+              "41": 117.0,
+              "42": 1401.0,
+              "43": 11.0,
+              "47": 274.0,
+              "48": 132.0,
+              "49": 62.0,
+              "50": 47.0,
+              "51": 19.0,
+              "52": 5.0,
+              "53": 117.0,
+              "54": 15.0,
+              "55": 2.0,
+              "56": 5.0,
+              "58": 172.0,
+              "59": 570.0,
+              "60": 11.97435897,
+              "61": 82.41176471,
+              "67": 1.0,
+              "68": 1.0,
+              "107": 1.0,
+              "108": 4.0,
+              "109": 5.0,
+              "155": 9.0,
+              "156": 8.0,
+              "158": 66.0,
+              "183": 7.0,
+              "184": 3.0,
+              "185": 1.0,
+              "210": 17.0,
+              "212": 1.0,
+              "213": 71.0
+            }
+          }
+        ]
+      },
+      "ratings": {
+        "0": {
+          "positionalRanking": 3,
+          "totalRanking": 10,
+          "totalRating": 219.7
+        }
+      },
+      "rosterLocked": true,
+      "status": "ONTEAM",
+      "tradeLocked": false
+    },
+    {
+      "draftAuctionValue": 0,
+      "droppedByEliminatedTeam": false,
+      "id": 4241389,
+      "keeperValue": 0,
+      "keeperValueFuture": 1,
+      "lineupLocked": true,
+      "onTeamId": 8,
+      "player": {
+        "active": true,
+        "defaultPositionId": 3,
+        "draftRanksByRankType": {
+          "STANDARD": {
+            "auctionValue": 51,
+            "published": false,
+            "rank": 9,
+            "rankSourceId": 0,
+            "rankType": "STANDARD",
+            "slotId": 0
+          },
+          "PPR": {
+            "auctionValue": 50,
+            "published": false,
+            "rank": 10,
+            "rankSourceId": 0,
+            "rankType": "PPR",
+            "slotId": 0
+          },
+          "ELIMINATION": {
+            "auctionValue": 32,
+            "published": false,
+            "rank": 8,
+            "rankSourceId": 0,
+            "rankType": "ELIMINATION",
+            "slotId": 0
+          },
+          "SUPERFLEX": {
+            "auctionValue": 42,
+            "published": false,
+            "rank": 19,
+            "rankSourceId": 0,
+            "rankType": "SUPERFLEX",
+            "slotId": 0
+          }
+        },
+        "droppable": false,
+        "eligibleSlots": [
+          3,
+          4,
+          5
+        ],
+        "firstName": "CeeDee",
+        "fullName": "CeeDee Lamb",
+        "id": 4241389,
+        "injured": false,
+        "injuryStatus": "ACTIVE",
+        "jersey": "88",
+        "lastName": "Lamb",
+        "lastNewsDate": 1795745765000,
+        "lastVideoDate": 1795373818000,
+        "outlooks": {
+          "outlooksByWeek": {
+            "2": "<editorial text omitted from the committed sample>",
+            "3": "<editorial text omitted from the committed sample>",
+            "4": "<editorial text omitted from the committed sample>",
+            "5": "<editorial text omitted from the committed sample>",
+            "6": "<editorial text omitted from the committed sample>",
+            "7": "<editorial text omitted from the committed sample>",
+            "8": "<editorial text omitted from the committed sample>",
+            "9": "<editorial text omitted from the committed sample>",
+            "10": "<editorial text omitted from the committed sample>",
+            "11": "<editorial text omitted from the committed sample>",
+            "12": "<editorial text omitted from the committed sample>"
+          }
+        },
+        "ownership": {
+          "activityLevel": null,
+          "auctionValueAverage": 48.08,
+          "auctionValueAverageChange": -0.77,
+          "averageDraftPosition": 9.14,
+          "averageDraftPositionPercentChange": 0.05,
+          "date": 1796016620727,
+          "leagueType": 0,
+          "percentChange": 0.0,
+          "percentOwned": 99.92,
+          "percentStarted": 99.61
+        },
+        "proTeamId": 6,
+        "rankings": {
+          "0": [
+            {
+              "auctionValue": 0,
+              "averageRank": 5.0,
+              "published": true,
+              "rank": 0,
+              "rankSourceId": 0,
+              "rankType": "STANDARD",
+              "slotId": 4
+            },
+            {
+              "auctionValue": 0,
+              "averageRank": 5.25,
+              "published": true,
+              "rank": 0,
+              "rankSourceId": 0,
+              "rankType": "PPR",
+              "slotId": 4
+            },
+            {
+              "auctionValue": 0,
+              "published": true,
+              "rank": 5,
+              "rankSourceId": 3,
+              "rankType": "PPR",
+              "slotId": 4
+            }
+          ],
+          "1": [
+            {
+              "auctionValue": 0,
+              "averageRank": 3.0,
+              "published": true,
+              "rank": 0,
+              "rankSourceId": 0,
+              "rankType": "STANDARD",
+              "slotId": 4
+            },
+            {
+              "auctionValue": 0,
+              "averageRank": 3.25,
+              "published": true,
+              "rank": 0,
+              "rankSourceId": 0,
+              "rankType": "PPR",
+              "slotId": 4
+            },
+            {
+              "auctionValue": 0,
+              "published": true,
+              "rank": 3,
+              "rankSourceId": 3,
+              "rankType": "PPR",
+              "slotId": 4
+            }
+          ],
+          "2": [
+            {
+              "auctionValue": 0,
+              "averageRank": 3.0,
+              "published": true,
+              "rank": 0,
+              "rankSourceId": 0,
+              "rankType": "STANDARD",
+              "slotId": 4
+            },
+            {
+              "auctionValue": 0,
+              "averageRank": 3.375,
+              "published": true,
+              "rank": 0,
+              "rankSourceId": 0,
+              "rankType": "PPR",
+              "slotId": 4
+            },
+            {
+              "auctionValue": 0,
+              "published": true,
+              "rank": 4,
+              "rankSourceId": 3,
+              "rankType": "PPR",
+              "slotId": 4
+            }
+          ],
+          "3": [
+            {
+              "auctionValue": 0,
+              "averageRank": 6.0,
+              "published": true,
+              "rank": 0,
+              "rankSourceId": 0,
+              "rankType": "STANDARD",
+              "slotId": 4
+            },
+            {
+              "auctionValue": 0,
+              "averageRank": 6.0,
+              "published": true,
+              "rank": 0,
+              "rankSourceId": 0,
+              "rankType": "PPR",
+              "slotId": 4
+            },
+            {
+              "auctionValue": 0,
+              "averageRank": 7.0,
+              "published": true,
+              "rank": 0,
+              "rankSourceId": 0,
+              "rankType": "SUPERFLEX",
+              "slotId": 4
+            }
+          ],
+          "4": [
+            {
+              "auctionValue": 0,
+              "averageRank": 10.0,
+              "published": true,
+              "rank": 0,
+              "rankSourceId": 0,
+              "rankType": "STANDARD",
+              "slotId": 4
+            },
+            {
+              "auctionValue": 0,
+              "averageRank": 6.375,
+              "published": true,
+              "rank": 0,
+              "rankSourceId": 0,
+              "rankType": "PPR",
+              "slotId": 4
+            },
+            {
+              "auctionValue": 0,
+              "averageRank": 7.0,
+              "published": true,
+              "rank": 0,
+              "rankSourceId": 0,
+              "rankType": "SUPERFLEX",
+              "slotId": 4
+            }
+          ],
+          "5": [
+            {
+              "auctionValue": 0,
+              "averageRank": 5.0,
+              "published": true,
+              "rank": 0,
+              "rankSourceId": 0,
+              "rankType": "SUPERFLEX",
+              "slotId": 4
+            },
+            {
+              "auctionValue": 0,
+              "published": false,
+              "rank": 119,
+              "rankSourceId": 3,
+              "rankType": "PPR",
+              "slotId": 4
+            },
+            {
+              "auctionValue": 0,
+              "published": true,
+              "rank": 5,
+              "rankSourceId": 3,
+              "rankType": "SUPERFLEX",
+              "slotId": 4
+            }
+          ],
+          "6": [
+            {
+              "auctionValue": 0,
+              "averageRank": 4.0,
+              "published": true,
+              "rank": 0,
+              "rankSourceId": 0,
+              "rankType": "STANDARD",
+              "slotId": 4
+            },
+            {
+              "auctionValue": 0,
+              "averageRank": 2.0,
+              "published": true,
+              "rank": 0,
+              "rankSourceId": 0,
+              "rankType": "PPR",
+              "slotId": 4
+            },
+            {
+              "auctionValue": 0,
+              "averageRank": 3.0,
+              "published": true,
+              "rank": 0,
+              "rankSourceId": 0,
+              "rankType": "SUPERFLEX",
+              "slotId": 4
+            }
+          ],
+          "7": [
+            {
+              "auctionValue": 0,
+              "averageRank": 7.0,
+              "published": true,
+              "rank": 0,
+              "rankSourceId": 0,
+              "rankType": "STANDARD",
+              "slotId": 4
+            },
+            {
+              "auctionValue": 0,
+              "averageRank": 5.125,
+              "published": true,
+              "rank": 0,
+              "rankSourceId": 0,
+              "rankType": "PPR",
+              "slotId": 4
+            },
+            {
+              "auctionValue": 0,
+              "averageRank": 6.0,
+              "published": true,
+              "rank": 0,
+              "rankSourceId": 0,
+              "rankType": "SUPERFLEX",
+              "slotId": 4
+            }
+          ],
+          "8": [
+            {
+              "auctionValue": 0,
+              "averageRank": 4.0,
+              "published": true,
+              "rank": 0,
+              "rankSourceId": 0,
+              "rankType": "STANDARD",
+              "slotId": 4
+            },
+            {
+              "auctionValue": 0,
+              "averageRank": 4.25,
+              "published": true,
+              "rank": 0,
+              "rankSourceId": 0,
+              "rankType": "PPR",
+              "slotId": 4
+            },
+            {
+              "auctionValue": 0,
+              "averageRank": 4.0,
+              "published": true,
+              "rank": 0,
+              "rankSourceId": 0,
+              "rankType": "SUPERFLEX",
+              "slotId": 4
+            }
+          ],
+          "9": [
+            {
+              "auctionValue": 0,
+              "averageRank": 4.0,
+              "published": true,
+              "rank": 0,
+              "rankSourceId": 0,
+              "rankType": "STANDARD",
+              "slotId": 4
+            },
+            {
+              "auctionValue": 0,
+              "averageRank": 4.0,
+              "published": true,
+              "rank": 0,
+              "rankSourceId": 0,
+              "rankType": "PPR",
+              "slotId": 4
+            },
+            {
+              "auctionValue": 0,
+              "averageRank": 3.0,
+              "published": true,
+              "rank": 0,
+              "rankSourceId": 0,
+              "rankType": "SUPERFLEX",
+              "slotId": 4
+            }
+          ],
+          "10": [
+            {
+              "auctionValue": 0,
+              "averageRank": 3.0,
+              "published": true,
+              "rank": 0,
+              "rankSourceId": 0,
+              "rankType": "STANDARD",
+              "slotId": 4
+            },
+            {
+              "auctionValue": 0,
+              "averageRank": 2.875,
+              "published": true,
+              "rank": 0,
+              "rankSourceId": 0,
+              "rankType": "PPR",
+              "slotId": 4
+            },
+            {
+              "auctionValue": 0,
+              "averageRank": 4.0,
+              "published": true,
+              "rank": 0,
+              "rankSourceId": 0,
+              "rankType": "SUPERFLEX",
+              "slotId": 4
+            }
+          ],
+          "11": [
+            {
+              "auctionValue": 0,
+              "averageRank": 2.0,
+              "published": true,
+              "rank": 0,
+              "rankSourceId": 0,
+              "rankType": "STANDARD",
+              "slotId": 4
+            },
+            {
+              "auctionValue": 0,
+              "averageRank": 2.0,
+              "published": true,
+              "rank": 0,
+              "rankSourceId": 0,
+              "rankType": "PPR",
+              "slotId": 4
+            },
+            {
+              "auctionValue": 0,
+              "averageRank": 2.0,
+              "published": true,
+              "rank": 0,
+              "rankSourceId": 0,
+              "rankType": "SUPERFLEX",
+              "slotId": 4
+            }
+          ],
+          "12": [
+            {
+              "auctionValue": 0,
+              "averageRank": 3.0,
+              "published": true,
+              "rank": 0,
+              "rankSourceId": 0,
+              "rankType": "SUPERFLEX",
+              "slotId": 4
+            },
+            {
+              "auctionValue": 0,
+              "published": false,
+              "rank": 120,
+              "rankSourceId": 3,
+              "rankType": "PPR",
+              "slotId": 4
+            },
+            {
+              "auctionValue": 0,
+              "published": true,
+              "rank": 3,
+              "rankSourceId": 3,
+              "rankType": "SUPERFLEX",
+              "slotId": 4
+            }
+          ]
+        },
+        "seasonOutlook": "<editorial text omitted from the committed sample>",
+        "stats": [
+          {
+            "appliedTotal": 20.34521446,
+            "externalId": "202612",
+            "id": "11202612",
+            "proTeamId": 0,
+            "scoringPeriodId": 12,
+            "seasonId": 2026,
+            "statSourceId": 1,
+            "statSplitTypeId": 1,
+            "stats": {
+              "23": 0.141838475,
+              "24": 0.738246413,
+              "25": 0.006809987,
+              "26": 0.000509574,
+              "35": 0.00026046,
+              "36": 0.000182322,
+              "37": 1.84e-05,
+              "38": 6.3e-07,
+              "39": 5.204838888,
+              "40": 0.738246413,
+              "42": 89.73453249,
+              "43": 0.754986247,
+              "44": 0.055709067,
+              "45": 0.014752341,
+              "46": 0.009640655,
+              "47": 17.0,
+              "48": 8.0,
+              "49": 4.0,
+              "50": 3.0,
+              "51": 1.0,
+              "53": 6.717831018,
+              "56": 0.369399246,
+              "57": 0.0114,
+              "58": 10.40924033,
+              "60": 13.35766444,
+              "61": 89.73453249,
+              "62": 0.05621864,
+              "63": 0.000416,
+              "66": 0.001956881,
+              "67": 0.092682856,
+              "68": 0.094639737,
+              "70": 0.000900165,
+              "71": 0.0519024,
+              "72": 0.052802565,
+              "73": 0.052802565,
+              "210": 1.0,
+              "212": 0.160502874,
+              "213": 4.246837315
+            }
+          },
+          {
+            "appliedAverage": 14.35,
+            "appliedTotal": 200.9,
+            "externalId": "2025",
+            "id": "002025",
+            "proTeamId": 0,
+            "scoringPeriodId": 0,
+            "seasonId": 2025,
+            "statSourceId": 0,
+            "statSplitTypeId": 0,
+            "stats": {
+              "23": 1.0,
+              "24": 2.0,
+              "39": 2.0,
+              "40": 0.14285714,
+              "41": 75.0,
+              "42": 1077.0,
+              "43": 3.0,
+              "45": 1.0,
+              "46": 1.0,
+              "47": 212.0,
+              "48": 104.0,
+              "49": 48.0,
+              "50": 37.0,
+              "51": 17.0,
+              "52": 6.0,
+              "53": 75.0,
+              "54": 11.0,
+              "56": 6.0,
+              "58": 117.0,
+              "59": 323.0,
+              "60": 14.36,
+              "61": 76.92857143,
+              "108": 1.0,
+              "109": 1.0,
+              "155": 6.0,
+              "156": 8.0,
+              "158": 18.0,
+              "184": 2.0,
+              "210": 14.0,
+              "213": 43.0
+            }
+          },
+          {
+            "appliedAverage": 22.71666666666667,
+            "appliedTotal": 272.6,
+            "externalId": "2026",
+            "id": "002026",
+            "proTeamId": 0,
+            "scoringPeriodId": 0,
+            "seasonId": 2026,
+            "statSourceId": 0,
+            "statSplitTypeId": 0,
+            "stats": {
+              "23": 2.0,
+              "24": -6.0,
+              "39": -3.0,
+              "40": -0.5,
+              "41": 95.0,
+              "42": 1242.0,
+              "43": 9.0,
+              "44": 1.0,
+              "45": 1.0,
+              "47": 242.0,
+              "48": 119.0,
+              "49": 55.0,
+              "50": 43.0,
+              "51": 19.0,
+              "52": 6.0,
+              "53": 95.0,
+              "54": 15.0,
+              "55": 3.0,
+              "56": 6.0,
+              "58": 143.0,
+              "59": 373.0,
+              "60": 13.07368421,
+              "61": 103.5,
+              "67": 1.0,
+              "68": 1.0,
+              "71": 1.0,
+              "72": 1.0,
+              "73": 1.0,
+              "155": 5.0,
+              "156": 7.0,
+              "158": 56.0,
+              "183": 5.0,
+              "184": 2.0,
+              "185": 1.0,
+              "210": 12.0,
+              "213": 64.0
+            }
+          }
+        ]
+      },
+      "ratings": {
+        "0": {
+          "positionalRanking": 1,
+          "totalRanking": 2,
+          "totalRating": 272.6
+        }
+      },
+      "rosterLocked": true,
+      "status": "ONTEAM",
+      "tradeLocked": false
+    }
+  ],
+  "positionAgainstOpponent": {
+    "positionalRatings": {
+      "16": {
+        "average": 5.305509567260742,
+        "ratingsByOpponent": {
+          "1": {
+            "average": 7.8,
+            "rank": 24
+          },
+          "2": {
+            "average": 2.2,
+            "rank": 7
+          },
+          "3": {
+            "average": 4.7,
+            "rank": 12
+          },
+          "4": {
+            "average": 1.9,
+            "rank": 6
+          },
+          "5": {
+            "average": 8.2,
+            "rank": 28
+          },
+          "6": {
+            "average": 0.9090909090909091,
+            "rank": 4
+          },
+          "7": {
+            "average": 4.1,
+            "rank": 10
+          },
+          "8": {
+            "average": 0.7,
+            "rank": 2
+          },
+          "9": {
+            "average": 5.6,
+            "rank": 14
+          },
+          "10": {
+            "average": 6.7,
+            "rank": 20
+          },
+          "11": {
+            "average": 10.363636363636363,
+            "rank": 31
+          },
+          "12": {
+            "average": 0.2,
+            "rank": 1
+          },
+          "13": {
+            "average": 5.545454545454546,
+            "rank": 13
+          },
+          "14": {
+            "average": 3.4,
+            "rank": 9
+          },
+          "15": {
+            "average": 9.2,
+            "rank": 30
+          },
+          "16": {
+            "average": 8.4,
+            "rank": 29
+          },
+          "17": {
+            "average": 6.5,
+            "rank": 19
+          },
+          "18": {
+            "average": 8.1,
+            "rank": 26
+          },
+          "19": {
+            "average": 6.0,
+            "rank": 15
+          },
+          "20": {
+            "average": 6.363636363636363,
+            "rank": 18
+          },
+          "21": {
+            "average": 7.9,
+            "rank": 25
+          },
+          "22": {
+            "average": 6.818181818181818,
+            "rank": 22
+          },
+          "23": {
+            "average": 6.0,
+            "rank": 15
+          },
+          "24": {
+            "average": 10.4,
+            "rank": 32
+          },
+          "25": {
+            "average": 0.7,
+            "rank": 2
+          },
+          "26": {
+            "average": 7.1,
+            "rank": 23
+          },
+          "27": {
+            "average": 8.1,
+            "rank": 26
+          },
+          "28": {
+            "average": 4.6,
+            "rank": 11
+          },
+          "29": {
+            "average": 6.7,
+            "rank": 20
+          },
+          "30": {
+            "average": 1.4,
+            "rank": 5
+          },
+          "33": {
+            "average": 6.181818181818182,
+            "rank": 17
+          },
+          "34": {
+            "average": 2.3,
+            "rank": 8
+          }
+        }
+      },
+      "1": {
+        "average": 16.00645637512207,
+        "ratingsByOpponent": {
+          "1": {
+            "average": 18.956,
+            "rank": 27
+          },
+          "2": {
+            "average": 14.346,
+            "rank": 9
+          },
+          "3": {
+            "average": 17.468,
+            "rank": 19
+          },
+          "4": {
+            "average": 17.182,
+            "rank": 17
+          },
+          "5": {
+            "average": 14.772,
+            "rank": 10
+          },
+          "6": {
+            "average": 20.490909090909092,
+            "rank": 29
+          },
+          "7": {
+            "average": 17.474,
+            "rank": 20
+          },
+          "8": {
+            "average": 20.672000000000004,
+            "rank": 30
+          },
+          "9": {
+            "average": 13.566000000000003,
+            "rank": 5
+          },
+          "10": {
+            "average": 20.966,
+            "rank": 31
+          },
+          "11": {
+            "average": 17.901818181818182,
+            "rank": 22
+          },
+          "12": {
+            "average": 12.190000000000001,
+            "rank": 3
+          },
+          "13": {
+            "average": 19.156363636363636,
+            "rank": 28
+          },
+          "14": {
+            "average": 14.268,
+            "rank": 8
+          },
+          "15": {
+            "average": 16.262,
+            "rank": 14
+          },
+          "16": {
+            "average": 10.042,
+            "rank": 1
+          },
+          "17": {
+            "average": 17.724,
+            "rank": 21
+          },
+          "18": {
+            "average": 16.544,
+            "rank": 15
+          },
+          "19": {
+            "average": 18.366,
+            "rank": 24
+          },
+          "20": {
+            "average": 18.44,
+            "rank": 25
+          },
+          "21": {
+            "average": 18.288,
+            "rank": 23
+          },
+          "22": {
+            "average": 21.16909090909091,
+            "rank": 32
+          },
+          "23": {
+            "average": 13.604000000000003,
+            "rank": 6
+          },
+          "24": {
+            "average": 16.083999999999996,
+            "rank": 12
+          },
+          "25": {
+            "average": 16.25,
+            "rank": 13
+          },
+          "26": {
+            "average": 10.788,
+            "rank": 2
+          },
+          "27": {
+            "average": 12.606,
+            "rank": 4
+          },
+          "28": {
+            "average": 18.868000000000002,
+            "rank": 26
+          },
+          "29": {
+            "average": 15.728,
+            "rank": 11
+          },
+          "30": {
+            "average": 13.972,
+            "rank": 7
+          },
+          "33": {
+            "average": 17.29090909090909,
+            "rank": 18
+          },
+          "34": {
+            "average": 16.778,
+            "rank": 16
+          }
+        }
+      },
+      "2": {
+        "average": 21.417049407958984,
+        "ratingsByOpponent": {
+          "1": {
+            "average": 26.689999999999998,
+            "rank": 29
+          },
+          "2": {
+            "average": 23.46,
+            "rank": 21
+          },
+          "3": {
+            "average": 20.03,
+            "rank": 10
+          },
+          "4": {
+            "average": 20.76,
+            "rank": 13
+          },
+          "5": {
+            "average": 20.43,
+            "rank": 12
+          },
+          "6": {
+            "average": 27.83636363636364,
+            "rank": 31
+          },
+          "7": {
+            "average": 24.89,
+            "rank": 26
+          },
+          "8": {
+            "average": 18.619999999999997,
+            "rank": 6
+          },
+          "9": {
+            "average": 24.880000000000003,
+            "rank": 25
+          },
+          "10": {
+            "average": 22.25,
+            "rank": 19
+          },
+          "11": {
+            "average": 24.545454545454547,
+            "rank": 24
+          },
+          "12": {
+            "average": 18.68,
+            "rank": 7
+          },
+          "13": {
+            "average": 26.354545454545452,
+            "rank": 28
+          },
+          "14": {
+            "average": 17.51,
+            "rank": 2
+          },
+          "15": {
+            "average": 26.080000000000002,
+            "rank": 27
+          },
+          "16": {
+            "average": 18.470000000000002,
+            "rank": 5
+          },
+          "17": {
+            "average": 22.080000000000002,
+            "rank": 18
+          },
+          "18": {
+            "average": 27.72,
+            "rank": 30
+          },
+          "19": {
+            "average": 18.34,
+            "rank": 4
+          },
+          "20": {
+            "average": 24.1,
+            "rank": 23
+          },
+          "21": {
+            "average": 19.2,
+            "rank": 8
+          },
+          "22": {
+            "average": 22.536363636363635,
+            "rank": 20
+          },
+          "23": {
+            "average": 21.73,
+            "rank": 17
+          },
+          "24": {
+            "average": 23.68,
+            "rank": 22
+          },
+          "25": {
+            "average": 19.830000000000002,
+            "rank": 9
+          },
+          "26": {
+            "average": 20.1,
+            "rank": 11
+          },
+          "27": {
+            "average": 17.04,
+            "rank": 1
+          },
+          "28": {
+            "average": 20.9,
+            "rank": 14
+          },
+          "29": {
+            "average": 28.2,
+            "rank": 32
+          },
+          "30": {
+            "average": 17.808,
+            "rank": 3
+          },
+          "33": {
+            "average": 20.981818181818184,
+            "rank": 15
+          },
+          "34": {
+            "average": 21.03,
+            "rank": 16
+          }
+        }
+      },
+      "3": {
+        "average": 30.914127349853516,
+        "ratingsByOpponent": {
+          "1": {
+            "average": 35.43,
+            "rank": 26
+          },
+          "2": {
+            "average": 32.21,
+            "rank": 18
+          },
+          "3": {
+            "average": 30.079999999999995,
+            "rank": 9
+          },
+          "4": {
+            "average": 30.21,
+            "rank": 10
+          },
+          "5": {
+            "average": 31.110000000000003,
+            "rank": 14
+          },
+          "6": {
+            "average": 37.21818181818182,
+            "rank": 29
+          },
+          "7": {
+            "average": 28.060000000000002,
+            "rank": 6
+          },
+          "8": {
+            "average": 33.198,
+            "rank": 22
+          },
+          "9": {
+            "average": 35.85,
+            "rank": 28
+          },
+          "10": {
+            "average": 45.160000000000004,
+            "rank": 32
+          },
+          "11": {
+            "average": 30.69636363636364,
+            "rank": 13
+          },
+          "12": {
+            "average": 24.18,
+            "rank": 2
+          },
+          "13": {
+            "average": 33.35454545454545,
+            "rank": 23
+          },
+          "14": {
+            "average": 25.889999999999997,
+            "rank": 3
+          },
+          "15": {
+            "average": 26.7,
+            "rank": 4
+          },
+          "16": {
+            "average": 27.57,
+            "rank": 5
+          },
+          "17": {
+            "average": 39.06,
+            "rank": 31
+          },
+          "18": {
+            "average": 28.23,
+            "rank": 8
+          },
+          "19": {
+            "average": 32.55,
+            "rank": 19
+          },
+          "20": {
+            "average": 28.09090909090909,
+            "rank": 7
+          },
+          "21": {
+            "average": 37.58,
+            "rank": 30
+          },
+          "22": {
+            "average": 32.690909090909095,
+            "rank": 21
+          },
+          "23": {
+            "average": 30.54,
+            "rank": 12
+          },
+          "24": {
+            "average": 35.03,
+            "rank": 25
+          },
+          "25": {
+            "average": 33.79,
+            "rank": 24
+          },
+          "26": {
+            "average": 21.35,
+            "rank": 1
+          },
+          "27": {
+            "average": 30.420000000000005,
+            "rank": 11
+          },
+          "28": {
+            "average": 32.596000000000004,
+            "rank": 20
+          },
+          "29": {
+            "average": 31.71,
+            "rank": 15
+          },
+          "30": {
+            "average": 31.894000000000005,
+            "rank": 16
+          },
+          "33": {
+            "average": 32.02727272727273,
+            "rank": 17
+          },
+          "34": {
+            "average": 35.690000000000005,
+            "rank": 27
+          }
+        }
+      },
+      "4": {
+        "average": 13.03724479675293,
+        "ratingsByOpponent": {
+          "1": {
+            "average": 12.5,
+            "rank": 16
+          },
+          "2": {
+            "average": 11.620000000000001,
+            "rank": 11
+          },
+          "3": {
+            "average": 10.81,
+            "rank": 9
+          },
+          "4": {
+            "average": 15.12,
+            "rank": 24
+          },
+          "5": {
+            "average": 14.12,
+            "rank": 22
+          },
+          "6": {
+            "average": 12.409090909090908,
+            "rank": 15
+          },
+          "7": {
+            "average": 18.32,
+            "rank": 30
+          },
+          "8": {
+            "average": 20.8,
+            "rank": 32
+          },
+          "9": {
+            "average": 10.120000000000001,
+            "rank": 3
+          },
+          "10": {
+            "average": 12.959999999999999,
+            "rank": 18
+          },
+          "11": {
+            "average": 13.372727272727273,
+            "rank": 19
+          },
+          "12": {
+            "average": 16.270000000000003,
+            "rank": 27
+          },
+          "13": {
+            "average": 16.554545454545455,
+            "rank": 28
+          },
+          "14": {
+            "average": 10.809999999999999,
+            "rank": 8
+          },
+          "15": {
+            "average": 15.45,
+            "rank": 25
+          },
+          "16": {
+            "average": 9.680000000000001,
+            "rank": 1
+          },
+          "17": {
+            "average": 10.27,
+            "rank": 4
+          },
+          "18": {
+            "average": 15.910000000000002,
+            "rank": 26
+          },
+          "19": {
+            "average": 12.15,
+            "rank": 14
+          },
+          "20": {
+            "average": 13.381818181818181,
+            "rank": 20
+          },
+          "21": {
+            "average": 10.690000000000001,
+            "rank": 6
+          },
+          "22": {
+            "average": 17.927272727272726,
+            "rank": 29
+          },
+          "23": {
+            "average": 12.030000000000001,
+            "rank": 12
+          },
+          "24": {
+            "average": 11.13,
+            "rank": 10
+          },
+          "25": {
+            "average": 12.86,
+            "rank": 17
+          },
+          "26": {
+            "average": 10.8,
+            "rank": 7
+          },
+          "27": {
+            "average": 15.01,
+            "rank": 23
+          },
+          "28": {
+            "average": 20.360000000000003,
+            "rank": 31
+          },
+          "29": {
+            "average": 12.11,
+            "rank": 13
+          },
+          "30": {
+            "average": 10.64,
+            "rank": 5
+          },
+          "33": {
+            "average": 14.063636363636363,
+            "rank": 21
+          },
+          "34": {
+            "average": 9.98,
+            "rank": 2
+          }
+        }
+      },
+      "5": {
+        "average": 8.261707305908203,
+        "ratingsByOpponent": {
+          "1": {
+            "average": 7.8,
+            "rank": 10
+          },
+          "2": {
+            "average": 8.1,
+            "rank": 12
+          },
+          "3": {
+            "average": 5.8,
+            "rank": 2
+          },
+          "4": {
+            "average": 9.1,
+            "rank": 20
+          },
+          "5": {
+            "average": 8.8,
+            "rank": 17
+          },
+          "6": {
+            "average": 9.909090909090908,
+            "rank": 26
+          },
+          "7": {
+            "average": 7.3,
+            "rank": 8
+          },
+          "8": {
+            "average": 4.7,
+            "rank": 1
+          },
+          "9": {
+            "average": 5.8,
+            "rank": 2
+          },
+          "10": {
+            "average": 11.0,
+            "rank": 31
+          },
+          "11": {
+            "average": 10.0,
+            "rank": 27
+          },
+          "12": {
+            "average": 8.4,
+            "rank": 14
+          },
+          "13": {
+            "average": 7.363636363636363,
+            "rank": 9
+          },
+          "14": {
+            "average": 9.6,
+            "rank": 24
+          },
+          "15": {
+            "average": 9.5,
+            "rank": 23
+          },
+          "16": {
+            "average": 6.5,
+            "rank": 4
+          },
+          "17": {
+            "average": 8.6,
+            "rank": 15
+          },
+          "18": {
+            "average": 10.0,
+            "rank": 27
+          },
+          "19": {
+            "average": 7.0,
+            "rank": 6
+          },
+          "20": {
+            "average": 7.181818181818182,
+            "rank": 7
+          },
+          "21": {
+            "average": 10.7,
+            "rank": 30
+          },
+          "22": {
+            "average": 9.090909090909092,
+            "rank": 19
+          },
+          "23": {
+            "average": 11.2,
+            "rank": 32
+          },
+          "24": {
+            "average": 9.9,
+            "rank": 25
+          },
+          "25": {
+            "average": 9.2,
+            "rank": 21
+          },
+          "26": {
+            "average": 6.8,
+            "rank": 5
+          },
+          "27": {
+            "average": 9.4,
+            "rank": 22
+          },
+          "28": {
+            "average": 8.7,
+            "rank": 16
+          },
+          "29": {
+            "average": 8.2,
+            "rank": 13
+          },
+          "30": {
+            "average": 8.0,
+            "rank": 11
+          },
+          "33": {
+            "average": 10.090909090909092,
+            "rank": 29
+          },
+          "34": {
+            "average": 8.9,
+            "rank": 18
+          }
+        }
+      }
+    }
+  }
+}

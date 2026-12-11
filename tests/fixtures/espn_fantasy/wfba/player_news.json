@@ -51,8 +51,8 @@
         "section": "WNBA",
         "images": [
           {
-            "name": "Las Vegas Aces vs. Golden State Valkyries - Game Highlights",
-            "caption": "Watch the Game Highlights from Las Vegas Aces vs. Golden State Valkyries, 10/09/2026",
+            "name": "<editorial text omitted from the committed sample>",
+            "caption": "<editorial text omitted from the committed sample>",
             "alt": "",
             "height": 324,
             "width": 576,
@@ -90,12 +90,12 @@
             "dataSourceIdentifier": "9c26a43b97796",
             "cerebroId": "6ac9bb5a96795732912dda1e",
             "source": "espn",
-            "headline": "Las Vegas Aces vs. Golden State Valkyries - Game Highlights",
-            "shortHeadline": "Las Vegas Aces vs. Golden State Valkyries - Game Highlights",
-            "caption": "Watch the Game Highlights from Las Vegas Aces vs. Golden State Valkyries, 10/09/2026",
-            "title": "Las Vegas Aces vs. Golden State Valkyries - Game Highlights",
-            "description": "Watch the Game Highlights from Las Vegas Aces vs. Golden State Valkyries, 10/09/2026",
-            "shortDescription": "Watch the Game Highlights from Las Vegas Aces vs. Golden State Valkyries, 10/09/2026",
+            "headline": "<editorial text omitted from the committed sample>",
+            "shortHeadline": "<editorial text omitted from the committed sample>",
+            "caption": "<editorial text omitted from the committed sample>",
+            "title": "<editorial text omitted from the committed sample>",
+            "description": "<editorial text omitted from the committed sample>",
+            "shortDescription": "<editorial text omitted from the committed sample>",
             "lastModified": "2026-10-10T04:13:22Z",
             "originalPublishDate": "2026-10-10T04:13:14Z",
             "premium": false,
@@ -131,7 +131,7 @@
             "thumbnail": "https://espnmedia-cdn.akamaized.net/espn/media/common/wsc/2026/1010/533a1e2d-c576-4f20-b076-ff46d8a3c300/533a1e2d-c576-4f20-b076-ff46d8a3c300.jpg",
             "images": [
               {
-                "name": "Poster Image",
+                "name": "<editorial text omitted from the committed sample>",
                 "caption": "",
                 "alt": "",
                 "credit": "",
@@ -321,7 +321,7 @@
               "program": "NBC Sports Network",
               "sportName": "basketball",
               "trackingId": "dm_20261010_WNBA_las_vegas_aces_vs_golden_state_valkyries_game_highlights",
-              "trackingName": "WNBA_One-Play (Las Vegas Aces vs. Golden State Valkyries - Game Highlights) 2026/10/10 ESHEET"
+              "trackingName": "<editorial text omitted from the committed sample>"
             }
           }
         ],
@@ -345,8 +345,8 @@
         "section": "WNBA",
         "images": [
           {
-            "name": "A'ja Wilson finishes over the defender for an and-1",
-            "caption": "A'ja Wilson finishes over the defender for an and-1",
+            "name": "<editorial text omitted from the committed sample>",
+            "caption": "<editorial text omitted from the committed sample>",
             "alt": "",
             "height": 324,
             "width": 576,
@@ -388,12 +388,12 @@
             "cerebroId": "6ac9987896795732912dadf0",
             "pccId": "4835e19a-2a40-4705-9153-79af6b692d72",
             "source": "espn",
-            "headline": "A'ja Wilson finishes over the defender for an and-1",
-            "shortHeadline": "A'ja Wilson finishes over the defender for an and-1",
-            "caption": "A'ja Wilson finishes over the defender for an and-1",
-            "title": "A'ja Wilson finishes over the defender for an and-1",
-            "description": "A'ja Wilson finishes over the defender for an and-1",
-            "shortDescription": "A'ja Wilson finishes over the defender for an and-1",
+            "headline": "<editorial text omitted from the committed sample>",
+            "shortHeadline": "<editorial text omitted from the committed sample>",
+            "caption": "<editorial text omitted from the committed sample>",
+            "title": "<editorial text omitted from the committed sample>",
+            "description": "<editorial text omitted from the committed sample>",
+            "shortDescription": "<editorial text omitted from the committed sample>",
             "lastModified": "2026-10-10T01:56:43Z",
             "originalPublishDate": "2026-10-10T01:44:25Z",
             "premium": false,
@@ -429,7 +429,7 @@
             "thumbnail": "https://espnmedia-cdn.akamaized.net/espn/media/common/wsc/2026/1010/89b0e032-b327-4680-b6c4-43f7e4581110/89b0e032-b327-4680-b6c4-43f7e4581110.jpg",
             "images": [
               {
-                "name": "Poster Image",
+                "name": "<editorial text omitted from the committed sample>",
                 "caption": "",
                 "alt": "",
                 "credit": "",
@@ -632,7 +632,7 @@
               "program": "NBC Sports Network",
               "sportName": "basketball",
               "trackingId": "dm_20261010_WNBA_aja_wilson_somehow_gets_the_and1_to_fall",
-              "trackingName": "WNBA_One-Play (A'ja Wilson finishes over the defender for an and-1) 2026/10/10 ESHEET"
+              "trackingName": "<editorial text omitted from the committed sample>"
             }
           }
         ],
