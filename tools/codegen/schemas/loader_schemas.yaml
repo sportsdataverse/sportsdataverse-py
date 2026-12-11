@@ -24205,7 +24205,11 @@ load_nfl_model_pbp:
   type: Int64
 - name: desc
   type: String
+- name: desc_with_jersey_numbers
+  type: String
 - name: shield_play_type
+  type: String
+- name: play_type_nfl
   type: String
 - name: special_teams_play_type
   type: String
@@ -24316,6 +24320,52 @@ load_nfl_model_pbp:
 - name: two_point_pass_reception_failed
   type: Int64
 - name: two_point_return
+  type: Int64
+- name: third_down_converted
+  type: Int64
+- name: third_down_failed
+  type: Int64
+- name: fourth_down_converted
+  type: Int64
+- name: fourth_down_failed
+  type: Int64
+- name: punt_blocked
+  type: Int64
+- name: punt_inside_twenty
+  type: Int64
+- name: punt_in_endzone
+  type: Int64
+- name: kickoff_inside_twenty
+  type: Int64
+- name: kickoff_in_endzone
+  type: Int64
+- name: kickoff_downed
+  type: Int64
+- name: own_kickoff_recovery
+  type: Int64
+- name: own_kickoff_recovery_td
+  type: Int64
+- name: lateral_reception
+  type: Int64
+- name: lateral_rush
+  type: Int64
+- name: lateral_return
+  type: Int64
+- name: lateral_recovery
+  type: Int64
+- name: defensive_two_point_attempt
+  type: Int64
+- name: defensive_two_point_conv
+  type: Int64
+- name: defensive_extra_point_attempt
+  type: Int64
+- name: defensive_extra_point_conv
+  type: Int64
+- name: kickoff_short_of_landing_zone
+  type: Int64
+- name: kickoff_landing_zone_touchback
+  type: Int64
+- name: kickoff_end_zone_touchback
   type: Int64
 - name: def_tackles_for_loss
   type: Int64
@@ -24529,7 +24579,53 @@ load_nfl_model_pbp:
   type: String
 - name: fumble_recovery_2_yards
   type: Int64
+- name: own_kickoff_recovery_player_id
+  type: String
+- name: own_kickoff_recovery_player_name
+  type: String
+- name: lateral_receiver_player_id
+  type: String
+- name: lateral_receiver_player_name
+  type: String
+- name: lateral_rusher_player_id
+  type: String
+- name: lateral_rusher_player_name
+  type: String
+- name: lateral_sack_player_id
+  type: String
+- name: lateral_sack_player_name
+  type: String
+- name: lateral_interception_player_id
+  type: String
+- name: lateral_interception_player_name
+  type: String
+- name: lateral_punt_returner_player_id
+  type: String
+- name: lateral_punt_returner_player_name
+  type: String
+- name: lateral_kickoff_returner_player_id
+  type: String
+- name: lateral_kickoff_returner_player_name
+  type: String
 - name: drive
+  type: Int64
+- name: ydsnet
+  type: Int64
+- name: drive_real_start_time
+  type: String
+- name: time
+  type: String
+- name: quarter_end
+  type: Int64
+- name: order_sequence
+  type: Float64
+- name: time_of_day
+  type: String
+- name: end_clock_time
+  type: String
+- name: play_deleted
+  type: Int64
+- name: special_teams_play
   type: Int64
 - name: two_point_conv_result
   type: String
@@ -24537,6 +24633,16 @@ load_nfl_model_pbp:
   type: String
 - name: special
   type: Int64
+- name: side_of_field
+  type: String
+- name: yrdln
+  type: String
+- name: play_clock
+  type: String
+- name: st_play_type
+  type: String
+- name: end_yard_line
+  type: String
 - name: pass_length
   type: String
 - name: pass_location
@@ -24551,9 +24657,21 @@ load_nfl_model_pbp:
   type: Int64
 - name: no_huddle
   type: Int64
+- name: aborted_play
+  type: Int64
 - name: run_location
   type: String
 - name: run_gap
+  type: String
+- name: touchback
+  type: Int64
+- name: out_of_bounds
+  type: Int64
+- name: replay_or_challenge
+  type: Int64
+- name: replay_or_challenge_result
+  type: String
+- name: penalty_type
   type: String
 - name: qb_dropback
   type: Int32
@@ -24567,9 +24685,25 @@ load_nfl_model_pbp:
   type: Int64
 - name: score_differential
   type: Int64
+- name: home_timeouts_remaining
+  type: Int64
+- name: away_timeouts_remaining
+  type: Int64
 - name: posteam_timeouts_remaining
   type: Int64
 - name: defteam_timeouts_remaining
+  type: Int64
+- name: total_home_score
+  type: Int64
+- name: total_away_score
+  type: Int64
+- name: posteam_type
+  type: String
+- name: posteam_score_post
+  type: Int64
+- name: defteam_score_post
+  type: Int64
+- name: score_differential_post
   type: Int64
 - name: roof
   type: String
@@ -24622,11 +24756,69 @@ load_nfl_model_pbp:
 - name: drive_time_of_possession
   type: String
 - name: series
-  type: Int32
+  type: Int64
 - name: series_result
   type: String
 - name: series_success
-  type: Int32
+  type: Int64
+- name: short_field
+  type: Int8
+- name: after_timeout
+  type: Int8
+- name: secs_since_prev_snap
+  type: Float64
+- name: two_minute_drill
+  type: Int8
+- name: hurry_up
+  type: Int8
+- name: garbage_time
+  type: Int8
+- name: success_yards
+  type: Int8
+- name: explosive_yards
+  type: Int8
+- name: fake_punt
+  type: Int8
+- name: fake_fg
+  type: Int8
+- name: penalty_declined
+  type: Int8
+- name: penalty_declined_type
+  type: String
+- name: penalty_declined_team
+  type: String
+- name: penalty_declined_player
+  type: String
+- name: holder_player_name
+  type: String
+- name: holder_player_id
+  type: String
+- name: long_snapper_player_name
+  type: String
+- name: long_snapper_player_id
+  type: String
+- name: replay_assist
+  type: Int8
+- name: replay_assist_kind
+  type: String
+- name: injury_mention
+  type: Int8
+- name: eligible_report
+  type: Int8
+- name: fg_miss_direction
+  type: String
+- name: direct_snap
+  type: Int8
+- name: st_formation
+  type: String
+- name: rz_play
+  type: Int8
+- name: scoring_opp
+  type: Int8
+- name: under_2
+  type: Int8
+- name: middle_8
+  type: Int8
 - name: passer
   type: String
 - name: passer_id
@@ -24654,6 +24846,10 @@ load_nfl_model_pbp:
 - name: opp_safety_prob
   type: Float64
 - name: no_score_prob
+  type: Float64
+- name: extra_point_prob
+  type: Float64
+- name: two_point_conversion_prob
   type: Float64
 - name: epa
   type: Float64
@@ -24711,6 +24907,8 @@ load_nfl_model_pbp:
   type: Float64
 - name: home_wp
   type: Float64
+- name: vegas_home_wp
+  type: Float64
 - name: away_wp
   type: Float64
 - name: def_wp
@@ -24728,6 +24926,10 @@ load_nfl_model_pbp:
 - name: total_home_pass_wpa
   type: Float64
 - name: total_away_pass_wpa
+  type: Float64
+- name: home_wp_post
+  type: Float64
+- name: away_wp_post
   type: Float64
 - name: air_wpa
   type: Float64
@@ -24799,6 +25001,20 @@ load_nfl_model_pbp:
   type: Float64
 - name: first_down
   type: Float64
+- name: play
+  type: Float64
+- name: name
+  type: String
+- name: id
+  type: String
+- name: fantasy_player_name
+  type: String
+- name: fantasy_player_id
+  type: String
+- name: fantasy
+  type: String
+- name: fantasy_id
+  type: String
 - name: home_opening_kickoff
   type: Float64
 - name: go_wp
@@ -24829,6 +25045,46 @@ load_nfl_model_pbp:
   type: Float64
 - name: fourth_down_recommendation
   type: String
+- name: old_game_id
+  type: String
+- name: game_date
+  type: String
+- name: start_time
+  type: String
+- name: stadium
+  type: String
+- name: stadium_id
+  type: String
+- name: game_stadium
+  type: String
+- name: weather
+  type: String
+- name: location
+  type: String
+- name: total
+  type: Int64
+- name: div_game
+  type: Int64
+- name: surface
+  type: String
+- name: temp
+  type: Int64
+- name: wind
+  type: Int64
+- name: home_coach
+  type: String
+- name: away_coach
+  type: String
+- name: nfl_api_id
+  type: String
+- name: passer_jersey_number
+  type: Int64
+- name: rusher_jersey_number
+  type: Int64
+- name: receiver_jersey_number
+  type: Int64
+- name: jersey_number
+  type: Int64
 load_nfl_ngs:
 - name: season
   type: Int64

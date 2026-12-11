@@ -48383,6 +48383,8 @@ load_nfl_groups:
   level: 'Hierarchy level of the group: "league", "subdivision", "conference" or "division".'
   notes: 'Builder notes on the group: the lineage decisions behind its group_id and any source caveats.'
 load_nfl_model_pbp:
+  fg_make_prob: Fourth downs only. Probability a field-goal attempt from this spot is good, from the bundled fg_model.
+  home: 1 when the possession team is the home team, else 0 (model feature).
   Diff_Time_Ratio: 'WP-model feature: score_differential inflated by elapsed time, score_differential / exp(SPREAD_TIME_DECAY_EXPONENT
     * elapsed_share).'
   action_play: Whether the row is an action play -- a live-ball play rather than a timeout, penalty-only or administrative row.
@@ -83952,9 +83954,8 @@ calculate_epa:
     6.92 (-6.92 for the defense's), which includes an expected 0.92 for the try rather than realised points.
   ep_start: Alias of EP_start -- expected points for the offense at the start of the play (0.92 on a try, the
     touchback state on a kickoff).
-# play_type_nfl / aborted_play (#1255). nfl_model_pbp passes the Shield build's columns through, so these
-# two belong under load_nfl_model_pbp too once nfl-data bumps SCHEMA_REV and rebuilds the release (its
-# 2026-11-24 assets were built at sdv-py 2974302a, before #1255, and lack them).
+# play_type_nfl / aborted_play (#1255). nfl_model_pbp passes the Shield build's columns through, and
+# load_nfl_model_pbp inherits these descriptions (generate.py _DESC_INHERITS).
 shield_nfl_pbp:
   desc_with_jersey_numbers: 'The play description with each player''s jersey number (Shield''s
       playDescriptionWithJerseyNumbers: "31-Da.Johnson right guard ..."), on 96-100% of plays in 1999 and from 2003,

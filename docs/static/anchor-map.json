@@ -7992,12 +7992,12 @@
  "/docs/nfl/reference/loaders": {
   "load_nfl_coach_careers": "coach-2",
   "load_nfl_coach_tendencies": "coach",
-  "load_nfl_depth_charts": "other",
-  "load_nfl_ftn_charting": "other",
+  "load_nfl_depth_charts": "other-2",
+  "load_nfl_ftn_charting": "other-2",
   "load_nfl_group_aliases": "other-2",
-  "load_nfl_group_seasons": "other",
-  "load_nfl_groups": "other",
-  "load_nfl_injuries": "other",
+  "load_nfl_group_seasons": "other-2",
+  "load_nfl_groups": "other-2",
+  "load_nfl_injuries": "other-2",
   "load_nfl_model_pbp": "other",
   "load_nfl_ngs": "other",
   "load_nfl_pbp": "pbp",
@@ -8005,8 +8005,8 @@
   "load_nfl_percentiles": "other",
   "load_nfl_player_aliases": "other-2",
   "load_nfl_ratings_weekly": "other",
-  "load_nfl_rosters": "other",
-  "load_nfl_snap_counts": "other",
+  "load_nfl_rosters": "other-2",
+  "load_nfl_snap_counts": "other-2",
   "load_nfl_team_aliases": "team-2",
   "load_nfl_team_group_seasons": "team-2",
   "load_nfl_team_tendencies": "team",
@@ -8021,7 +8021,7 @@
   "load_nfl_usage_st_team": "usage",
   "load_nfl_usage_tackles": "usage",
   "load_nfl_usage_teams": "usage",
-  "load_nfl_weekly_rosters": "other"
+  "load_nfl_weekly_rosters": "other-2"
  },
  "/docs/nfl/reference/nfl_api": {
   "nfl_combine_profiles": "other",

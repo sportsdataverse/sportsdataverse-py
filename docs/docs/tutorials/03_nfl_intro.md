@@ -50,10 +50,10 @@ full reference.
 | [`load_nfl_pbp`](../nfl/reference/loaders/pbp.md#load_nfl_pbp) | Full nflfastR play-by-play (370+ columns) | 📦 nflverse release |
 | [`load_nfl_player_stats`](../nfl/reference/additional/nflverse-data-releases-2.md#load_nfl_player_stats) | Weekly player box-score stats | 📦 nflverse release |
 | [`load_nfl_nextgen_stats`](../nfl/reference/additional/nflverse-data-releases-2.md#load_nfl_nextgen_stats) | NextGen Stats back to 2016 (release parquet) | 📦 nflverse release |
-| [`load_nfl_rosters`](../nfl/reference/loaders/other.md#load_nfl_rosters) | Season rosters with IDs & bios | 📦 nflverse release |
+| [`load_nfl_rosters`](../nfl/reference/loaders/other-2.md#load_nfl_rosters) | Season rosters with IDs & bios | 📦 nflverse release |
 | [`espn_nfl_schedule`](../nfl/reference/additional/espn.md#espn_nfl_schedule) · [`espn_nfl_scoreboard`](../nfl/reference/site.md#espn_nfl_scoreboard) | ESPN scoreboard/schedule (no auth) | 🔵 ESPN (secondary) |
-| [`load_nfl_snap_counts`](../nfl/reference/loaders/other.md#load_nfl_snap_counts) | Weekly snap counts & snap-share % per player | 📦 nflverse release |
-| [`load_nfl_depth_charts`](../nfl/reference/loaders/other.md#load_nfl_depth_charts) | Weekly depth charts, one row per slotted player | 📦 nflverse release |
+| [`load_nfl_snap_counts`](../nfl/reference/loaders/other-2.md#load_nfl_snap_counts) | Weekly snap counts & snap-share % per player | 📦 nflverse release |
+| [`load_nfl_depth_charts`](../nfl/reference/loaders/other-2.md#load_nfl_depth_charts) | Weekly depth charts, one row per slotted player | 📦 nflverse release |
 | [`load_nfl_schedule`](../nfl/reference/additional/nflverse-data-releases-3.md#load_nfl_schedule) | Game results + lines, one row per game | 📦 nflverse release |
 | [`load_nfl_draft_picks`](../nfl/reference/additional/nflverse-data-releases.md#load_nfl_draft_picks) | Every draft pick + career value, one row per pick | 📦 nflverse release |
 | `get_current_nfl_season` · `most_recent_nfl_season` | Season helpers | 🟢 helper |
@@ -489,7 +489,7 @@ versioned, cached releases (very reliable), so we call them directly.
 | [`load_nfl_pbp`](../nfl/reference/loaders/pbp.md#load_nfl_pbp) | ~49k/season | EPA, WP, air yards, 370+ columns |
 | [`load_nfl_player_stats`](../nfl/reference/additional/nflverse-data-releases-2.md#load_nfl_player_stats) | weekly | passing/rushing/receiving box lines |
 | [`load_nfl_nextgen_stats`](../nfl/reference/additional/nflverse-data-releases-2.md#load_nfl_nextgen_stats) | weekly | NGS back to 2016 |
-| [`load_nfl_rosters`](../nfl/reference/loaders/other.md#load_nfl_rosters) | per player | IDs, bios, draft info |
+| [`load_nfl_rosters`](../nfl/reference/loaders/other-2.md#load_nfl_rosters) | per player | IDs, bios, draft info |
 
 
 ```python
@@ -1063,7 +1063,7 @@ redzone
 
 ### Recipe 9 — Snap-share workhorse running backs 🐴
 
-[`load_nfl_snap_counts`](../nfl/reference/loaders/other.md#load_nfl_snap_counts) carries `offense_pct` per game — average it to find the backs their teams simply would not take off the field.
+[`load_nfl_snap_counts`](../nfl/reference/loaders/other-2.md#load_nfl_snap_counts) carries `offense_pct` per game — average it to find the backs their teams simply would not take off the field.
 
 
 ```python
