@@ -742,7 +742,7 @@ def load_mlb_expected_stats(seasons, return_as_pandas: bool = False, *, season_t
         |ba       |Float64 |
 
     Note:
-        Season-type split: until the sportsdataverse-data mlb_*_models releases are rebuilt (NM-0104), a season's default (regular) asset may still hold the whole year, spring training and the postseason included, and its postseason asset may be missing (that season is skipped with a warning). Rows published before the rebuild do not carry the season-type filter.
+        Season-type split: until the sportsdataverse-data mlb_*_models releases are rebuilt with the season-type split, a season's default (regular) asset may still hold the whole year, spring training and the postseason included, and its postseason asset may be missing (that season is skipped with a warning). Rows published before the rebuild do not carry the season-type filter.
 
     Raises:
         SeasonNotFoundError: if a requested season is below 2015.
@@ -820,7 +820,7 @@ def load_mlb_expected_hr(seasons, return_as_pandas: bool = False, *, season_type
         |hr_above_expected |Float64 |
 
     Note:
-        Season-type split: until the sportsdataverse-data mlb_*_models releases are rebuilt (NM-0104), a season's default (regular) asset may still hold the whole year, spring training and the postseason included, and its postseason asset may be missing (that season is skipped with a warning). Rows published before the rebuild do not carry the season-type filter.
+        Season-type split: until the sportsdataverse-data mlb_*_models releases are rebuilt with the season-type split, a season's default (regular) asset may still hold the whole year, spring training and the postseason included, and its postseason asset may be missing (that season is skipped with a warning). Rows published before the rebuild do not carry the season-type filter.
 
     Raises:
         SeasonNotFoundError: if a requested season is below 2015.
@@ -949,7 +949,7 @@ def load_mlb_oaa(seasons, return_as_pandas: bool = False, *, season_type: str = 
         |season        |Int64   |
 
     Note:
-        Season-type split: until the sportsdataverse-data mlb_*_models releases are rebuilt (NM-0104), a season's default (regular) asset may still hold the whole year, spring training and the postseason included, and its postseason asset may be missing (that season is skipped with a warning). Rows published before the rebuild do not carry the season-type filter.
+        Season-type split: until the sportsdataverse-data mlb_*_models releases are rebuilt with the season-type split, a season's default (regular) asset may still hold the whole year, spring training and the postseason included, and its postseason asset may be missing (that season is skipped with a warning). Rows published before the rebuild do not carry the season-type filter.
 
     Raises:
         SeasonNotFoundError: if a requested season is below 2015.
@@ -1023,7 +1023,7 @@ def load_mlb_oaa_direction(seasons, return_as_pandas: bool = False, *, season_ty
         |season        |Int64   |
 
     Note:
-        Season-type split: until the sportsdataverse-data mlb_*_models releases are rebuilt (NM-0104), a season's default (regular) asset may still hold the whole year, spring training and the postseason included, and its postseason asset may be missing (that season is skipped with a warning). Rows published before the rebuild do not carry the season-type filter.
+        Season-type split: until the sportsdataverse-data mlb_*_models releases are rebuilt with the season-type split, a season's default (regular) asset may still hold the whole year, spring training and the postseason included, and its postseason asset may be missing (that season is skipped with a warning). Rows published before the rebuild do not carry the season-type filter.
 
     Raises:
         SeasonNotFoundError: if a requested season is below 2015.
@@ -1100,7 +1100,7 @@ def load_mlb_catcher_framing(seasons, return_as_pandas: bool = False, *, season_
         |season         |Int64   |
 
     Note:
-        Season-type split: until the sportsdataverse-data mlb_*_models releases are rebuilt (NM-0104), a season's default (regular) asset may still hold the whole year, spring training and the postseason included, and its postseason asset may be missing (that season is skipped with a warning). Rows published before the rebuild do not carry the season-type filter.
+        Season-type split: until the sportsdataverse-data mlb_*_models releases are rebuilt with the season-type split, a season's default (regular) asset may still hold the whole year, spring training and the postseason included, and its postseason asset may be missing (that season is skipped with a warning). Rows published before the rebuild do not carry the season-type filter.
 
     Raises:
         SeasonNotFoundError: if a requested season is below 2015.
@@ -1176,7 +1176,7 @@ def load_mlb_xera(seasons, return_as_pandas: bool = False, *, season_type: str =
         |x_era    |Float64 |
 
     Note:
-        Season-type split: until the sportsdataverse-data mlb_*_models releases are rebuilt (NM-0104), a season's default (regular) asset may still hold the whole year, spring training and the postseason included, and its postseason asset may be missing (that season is skipped with a warning). Rows published before the rebuild do not carry the season-type filter.
+        Season-type split: until the sportsdataverse-data mlb_*_models releases are rebuilt with the season-type split, a season's default (regular) asset may still hold the whole year, spring training and the postseason included, and its postseason asset may be missing (that season is skipped with a warning). Rows published before the rebuild do not carry the season-type filter.
 
     Raises:
         SeasonNotFoundError: if a requested season is below 2015.
@@ -1249,7 +1249,7 @@ def load_mlb_stuff_plus(seasons, return_as_pandas: bool = False, *, season_type:
         |season       |Int64   |
 
     Note:
-        Season-type split: until the sportsdataverse-data mlb_*_models releases are rebuilt (NM-0104), a season's default (regular) asset may still hold the whole year, spring training and the postseason included, and its postseason asset may be missing (that season is skipped with a warning). Rows published before the rebuild do not carry the season-type filter.
+        Season-type split: until the sportsdataverse-data mlb_*_models releases are rebuilt with the season-type split, a season's default (regular) asset may still hold the whole year, spring training and the postseason included, and its postseason asset may be missing (that season is skipped with a warning). Rows published before the rebuild do not carry the season-type filter.
 
     Raises:
         SeasonNotFoundError: if a requested season is below 2015.
@@ -1325,7 +1325,7 @@ def load_mlb_command_plus(seasons, return_as_pandas: bool = False, *, season_typ
         |season          |Int64   |
 
     Note:
-        Season-type split: until the sportsdataverse-data mlb_*_models releases are rebuilt (NM-0104), a season's default (regular) asset may still hold the whole year, spring training and the postseason included, and its postseason asset may be missing (that season is skipped with a warning). Rows published before the rebuild do not carry the season-type filter.
+        Season-type split: until the sportsdataverse-data mlb_*_models releases are rebuilt with the season-type split, a season's default (regular) asset may still hold the whole year, spring training and the postseason included, and its postseason asset may be missing (that season is skipped with a warning). Rows published before the rebuild do not carry the season-type filter.
 
     Raises:
         SeasonNotFoundError: if a requested season is below 2015.

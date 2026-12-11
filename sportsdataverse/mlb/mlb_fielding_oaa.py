@@ -406,7 +406,7 @@ def mlb_fielding_oaa(
             # Only a postseason can reach this: the position never appears in the fit.
             warnings.warn(
                 f"season_type={season_type!r}: position {pv} has no regular-season fit rows; "
-                "its expected outs are its own outcomes, so its OAA is zero",
+                "its fielders are scored against the position's own out rate, so its OAA sums to zero",
                 UserWarning,
                 stacklevel=2,
             )

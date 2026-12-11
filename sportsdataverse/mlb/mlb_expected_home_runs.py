@@ -130,12 +130,6 @@ def predict_hr_prob(batted_balls: pl.DataFrame, grid: pl.DataFrame) -> pl.Series
     )
 
     if grid.height == 0:
-        if batted_balls.height > 0:
-            warnings.warn(
-                f"the fit holds no batted balls to build the grid; {batted_balls.height} batted balls get null predictions",
-                UserWarning,
-                stacklevel=2,
-            )
         return pl.Series("p_hr", [None] * batted_balls.height, dtype=pl.Float64)
 
     global_mean = float((grid["p_hr"] * grid["n"]).sum() / grid["n"].sum())
@@ -314,6 +308,12 @@ def mlb_expected_home_runs(
     if bip.height == 0:
         return _empty_expected_hr(return_as_pandas)
 
+    if grid.height == 0:
+        warnings.warn(
+            f"the fit holds no batted balls to build the grid; {bip.height} batted balls get null predictions",
+            UserWarning,
+            stacklevel=2,
+        )
     bip = bip.with_columns(predict_hr_prob(bip, grid).alias("p_hr"))
 
     if park_factors is None:

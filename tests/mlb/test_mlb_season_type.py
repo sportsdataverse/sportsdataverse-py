@@ -419,5 +419,7 @@ def test_fielding_oaa_warns_for_a_postseason_position_missing_from_the_fit(pitch
 @pytest.mark.parametrize("name", ["xstats", "xhr"])
 def test_a_fit_without_batted_balls_warns_before_null_predictions(pitches: pl.DataFrame, name: str) -> None:
     frame = pl.concat([_of(pitches, ["R"]).filter(pl.col("type") != "X"), _of(pitches, POSTSEASON)])
-    with pytest.warns(UserWarning, match="no batted balls to build the grid"):
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
         _fitted(name, frame, "postseason")
+    assert sum("no batted balls to build the grid" in str(w.message) for w in caught) == 1
