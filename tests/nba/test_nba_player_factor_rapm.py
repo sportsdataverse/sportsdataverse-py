@@ -173,21 +173,7 @@ def test_totals_are_the_published_plain_rapm() -> None:
 
 
 @skip_if_no_live
-@pytest.mark.parametrize(
-    "season",
-    [
-        2025,
-        pytest.param(
-            2026,
-            marks=pytest.mark.xfail(
-                raises=AssertionError,
-                strict=False,
-                reason="nba_possessions_2026 was re-uploaded 2026-12-05 (75 more off_poss) but nba_player_impact_2026"
-                " is still the 2026-11-15 fit; passes again once player_impact is refit from it",
-            ),
-        ),
-    ],
-)
+@pytest.mark.parametrize("season", [2025, 2026])
 def test_nba_totals_track_the_published_release(season: int) -> None:
     # Live: the NBA possessions and player_impact release assets (network, about 4 GB peak). The
     # producer (hoopR-nba-stats-data) fits plain RAPM at the frozen league penalty, RAPM_PENALTY["00"]
@@ -203,13 +189,23 @@ def test_nba_totals_track_the_published_release(season: int) -> None:
     assert out.schema["player_id"] == pub.schema["player_id"]
     both = out.join(pub, on="player_id", how="full", suffix="_pub", validate="1:1")
     assert both.height == out.height == pub.height  # every player on both sides
-    assert out["off_poss"].sum() == pub["off_poss"].sum() and out["def_poss"].sum() == pub["def_poss"].sum()
+    drift = (out["off_poss"].sum() - pub["off_poss"].sum(), out["def_poss"].sum() - pub["def_poss"].sum())
+    # nba_possessions_2026 was re-uploaded 2026-12-05 (75 more possessions a side); nba_player_impact_2026 is still
+    # the 2026-11-15 fit, so its ratings are off the refit too (measured 2026-12-10: o_rapm r 0.99931, max gap 0.209).
+    # Exactly that gap is a known stale release: xfail after the checks that do not read it. Drop this once
+    # player_impact is refit (the gap is then (0, 0) and the test passes).
+    stale = season == 2026 and drift == (75, 75)
+    assert stale or drift == (0, 0), drift
+    worst = split.select((pl.sum_horizontal(_OFF) - pl.col("o_rapm")).abs().max()).item()
+    assert worst < 1e-9  # observed 1.0e-11
+    if stale:
+        pytest.xfail(
+            "nba_player_impact_2026 predates the 2026-12-05 nba_possessions_2026 re-upload (75 possessions a side)"
+        )
     for c in ("o_rapm", "d_rapm"):
         r = both.select(pl.corr(c, f"{c}_pub")).item()
         gap = both.select((pl.col(c) - pl.col(f"{c}_pub")).abs().max()).item()
         assert r >= 0.9999 and gap <= 0.1, (season, c, r, gap)
-    worst = split.select((pl.sum_horizontal(_OFF) - pl.col("o_rapm")).abs().max()).item()
-    assert worst < 1e-9  # observed 1.0e-11
 
 
 def test_each_factor_carries_signal() -> None:

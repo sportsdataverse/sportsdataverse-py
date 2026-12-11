@@ -8,6 +8,7 @@ No network, except the gated live smokes at the bottom (``SDV_PY_LIVE_TESTS=1``)
 
 from __future__ import annotations
 
+import functools
 import json
 from pathlib import Path
 from typing import Any, Dict, List
@@ -736,16 +737,26 @@ def test_language_is_a_closed_set():
 # --- live (gated) ---------------------------------------------------------------
 
 
-_SIHF_CLOSED = pytest.mark.xfail(
-    raises=AssetFetchError,
-    strict=False,
-    reason="since the 2026-12-07 cron run data.sihf.ch answers HTTP 403 'Public access to this API is not allowed'"
-    " from the CI runner and from a residential IP (checked 2026-12-10)",
-)
+def _sihf_closed(test):
+    """xfail a live test only on the HTTP 403 SIHF has answered since the 2026-11-30 cron run; anything else fails."""
+
+    @functools.wraps(test)
+    def run():
+        try:
+            test()
+        except AssetFetchError as exc:
+            if "HTTP 403" not in str(exc):
+                raise
+            pytest.xfail(
+                "data.sihf.ch answers HTTP 403 'Public access to this API is not allowed' from the CI runner and"
+                " a residential IP (since the 2026-11-30 cron run; checked 2026-12-10)"
+            )
+
+    return run
 
 
 @skip_if_no_live
-@_SIHF_CLOSED
+@_sihf_closed
 def test_live_standings_and_game():
     from sportsdataverse.errors import NoDataError
 
@@ -761,7 +772,7 @@ def test_live_standings_and_game():
 
 
 @skip_if_no_live
-@_SIHF_CLOSED
+@_sihf_closed
 def test_live_phases_feed_the_table_wrappers():
     from sportsdataverse.errors import NoDataError
 
@@ -776,7 +787,7 @@ def test_live_phases_feed_the_table_wrappers():
 
 
 @skip_if_no_live
-@_SIHF_CLOSED
+@_sihf_closed
 def test_live_current_season():
     # 2026-27: the season that answered 400 MissingLeagueId before the league moved into searchQuery
     results = sihf_api_web.sihf_results(season=2027)
