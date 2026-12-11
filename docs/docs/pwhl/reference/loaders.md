@@ -652,15 +652,15 @@ Release: [pwhl_rosters](https://github.com/sportsdataverse/sportsdataverse-data/
 
 | col_name | type | description |
 |---|---|---|
-| `team_id` | Int32 | Unique team identifier. |
+| `team_id` | Int64 | Unique team identifier. |
 | `team` | String | Team name. |
 | `team_abbr` | String | Team abbreviation. |
 | `team_side` | String | Home or away indicator. |
 | `player_type` | String | Player type (skater or goalie). |
-| `player_id` | Int32 | Unique player identifier. |
+| `player_id` | Int64 | Unique player identifier. |
 | `first_name` | String | Player first name. |
 | `last_name` | String | Player last name. |
-| `jersey_number` | Int32 | Jersey number. |
+| `jersey_number` | Int64 | Jersey number. |
 | `position` | String | Player position. |
 | `birth_date` | String | Player birth date. |
 | `season` | Int32 | Season year (echoed from arg). |
@@ -676,14 +676,14 @@ Release: [pwhl_schedules](https://github.com/sportsdataverse/sportsdataverse-dat
 
 | col_name | type | description |
 |---|---|---|
-| `game_id` | String | Unique game identifier. |
+| `game_id` | Int64 | Unique game identifier. |
 | `season` | Int32 | Season year (echoed from arg). |
 | `game_date` | String | Game date. |
 | `game_status` | String | Game status text. |
 | `home_team` | String | Home team name. |
-| `home_team_id` | String | Home team identifier. |
+| `home_team_id` | Int64 | Home team identifier. |
 | `away_team` | String | Away team name. |
-| `away_team_id` | String | Away team identifier. |
+| `away_team_id` | Int64 | Away team identifier. |
 | `home_score` | String | Home team final score. |
 | `away_score` | String | Away team final score. |
 | `winner` | String | Whether this competitor won the game. |

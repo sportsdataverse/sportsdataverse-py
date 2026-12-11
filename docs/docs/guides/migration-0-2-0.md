@@ -92,7 +92,7 @@ games.filter(pl.col("home_id") == 19)               # compare to an int, not "19
   `pl.col("team_id").cast(pl.String)` (pandas: `.astype("string")`); an `Int64` id
   stringifies as `"123"`, never `"123.0"`.
 - **Release loaders keep their published dtypes.** Several release files still
-  carry String ids: `load_pwhl_schedules` (`game_id`, `home_team_id`, `away_team_id`),
+  carry String ids:
   `load_pwhl_pbp` (`team_id`, `player_team_id`, `home_team_id`, `away_team_id`,
   `game_season_id`), the PWHL box scores' `player_id`,
   `load_{mbb,nba,wbb,wnba}_rosters` (`athlete_id`, `position_id`, `status_id`) and

@@ -1118,15 +1118,15 @@ def load_pwhl_rosters(seasons, return_as_pandas: bool = False):
 
         |col_name      |type   |
         |:-------------|:------|
-        |team_id       |Int32  |
+        |team_id       |Int64  |
         |team          |String |
         |team_abbr     |String |
         |team_side     |String |
         |player_type   |String |
-        |player_id     |Int32  |
+        |player_id     |Int64  |
         |first_name    |String |
         |last_name     |String |
-        |jersey_number |Int32  |
+        |jersey_number |Int64  |
         |position      |String |
         |birth_date    |String |
         |season        |Int32  |
@@ -1176,14 +1176,14 @@ def load_pwhl_schedules(seasons, return_as_pandas: bool = False):
 
         |col_name        |type    |
         |:---------------|:-------|
-        |game_id         |String  |
+        |game_id         |Int64   |
         |season          |Int32   |
         |game_date       |String  |
         |game_status     |String  |
         |home_team       |String  |
-        |home_team_id    |String  |
+        |home_team_id    |Int64   |
         |away_team       |String  |
-        |away_team_id    |String  |
+        |away_team_id    |Int64   |
         |home_score      |String  |
         |away_score      |String  |
         |winner          |String  |
