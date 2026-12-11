@@ -3,7 +3,8 @@
 Fits an opponent-adjusted ridge on the **already-computed** ``epa`` column
 from :func:`sportsdataverse.nfl.nfl_loaders.load_nfl_pbp` (owned by
 ``ep_wp.py`` -- this module never re-scores plays), producing per-team
-offense / defense / special-teams components and ``adj_net``.
+offense / defense / special-teams components and ``adj_net``, plus
+opponent-adjusted EPA per drive (``fei_*``, the CFB board's drive columns).
 
 The solver, :func:`opponent_adjusted_ridge`, is re-exported from the
 league-agnostic shared core :mod:`sportsdataverse._common.ratings` (T7.2) --
@@ -18,6 +19,7 @@ uses the naive ``wp``.
 from __future__ import annotations
 
 import datetime
+import warnings
 from typing import Literal, overload
 
 import pandas as pd
@@ -29,7 +31,7 @@ from sportsdataverse._common.ratings import opponent_adjusted_ridge
 from sportsdataverse.nfl.nfl_loaders import load_nfl_pbp, load_nfl_schedule
 from sportsdataverse.nfl.nfl_prediction_constants import RatingsConfig, as_of_ratings_split
 
-__all__ = ["efficiency_ratings", "nfl_ratings", "opponent_adjusted_ridge", "special_teams_ratings"]
+__all__ = ["efficiency_ratings", "fei_ratings", "nfl_ratings", "opponent_adjusted_ridge", "special_teams_ratings"]
 
 
 _EFFICIENCY_OUTPUT_SCHEMA: dict[str, pl.PolarsDataType] = {
@@ -43,6 +45,13 @@ _EFFICIENCY_OUTPUT_SCHEMA: dict[str, pl.PolarsDataType] = {
 _ST_OUTPUT_SCHEMA: dict[str, pl.PolarsDataType] = {
     "team_id": pl.Utf8,
     "adj_st_epa": pl.Float64,
+}
+
+_FEI_OUTPUT_SCHEMA: dict[str, pl.PolarsDataType] = {
+    "team_id": pl.Utf8,
+    "fei_off": pl.Float64,
+    "fei_def": pl.Float64,
+    "fei_net": pl.Float64,
 }
 
 
@@ -167,6 +176,142 @@ def special_teams_ratings(plays: pl.DataFrame, *, config: RatingsConfig | None =
     )
 
 
+def _drive_totals(plays: pl.DataFrame) -> pl.DataFrame:
+    """Summed ``epa`` per ``(game_id, fixed_drive, posteam)`` drive, with its home-field code.
+
+    The drive definition :func:`fei_ratings` documents: kickoffs, punts and
+    kneel-downs out, fragments with no scrimmage snap dropped.
+    """
+    clean = plays.filter(
+        pl.col("epa").is_not_null()
+        & pl.col("posteam").is_not_null()
+        & pl.col("defteam").is_not_null()
+        & pl.col("fixed_drive").is_not_null()
+        & (pl.col("qb_kneel").fill_null(0) != 1)
+        & pl.col("play_type").is_in(["kickoff", "punt"]).fill_null(False).not_()
+    )
+    hfa = (
+        pl.when(pl.col("location") == "Neutral")
+        .then(pl.lit(0))
+        .when(pl.col("posteam") == pl.col("home_team"))
+        .then(pl.lit(1))
+        .otherwise(pl.lit(-1))
+    )
+    return (
+        clean.with_columns(hfa=hfa)
+        .group_by("game_id", "fixed_drive", "posteam", maintain_order=True)
+        .agg(
+            pl.col("defteam").first(),
+            pl.col("home_team").first(),
+            pl.col("hfa").first(),
+            pl.col("epa").sum(),
+            snap=pl.col("play_type").is_in(["pass", "run", "field_goal", "qb_spike"]).any(),
+        )
+        .filter("snap")
+    )
+
+
+def fei_ratings(plays: pl.DataFrame, *, config: RatingsConfig | None = None) -> pl.DataFrame:
+    """One row per team: opponent-adjusted EPA per drive (the NFL twin of the CFB ``fei_*``).
+
+    Drive value is the summed ``epa`` of a possession's plays less kickoffs,
+    punts and kneel-downs: from the EP of its first snap to the EP before the
+    punt, or through the field goal, extra point, score or turnover that ended
+    it. Returns and coverage stay in ``adj_st_epa``; field goals and extra
+    points count in both, here as drive outcomes. A fragment with no scrimmage
+    snap (an extra point alone after a return touchdown) is not a drive. There
+    is no win-probability window (the CFB ``fei_*`` keep garbage time too).
+    Plays are grouped by ``(game_id, fixed_drive, posteam)``: nflfastR's
+    ``fixed_drive`` sometimes carries two possession teams (a return
+    turnover), and each team keeps its own plays. The drive totals are fit
+    through :func:`opponent_adjusted_ridge`, the solver the other NFL
+    components use, with a ``+1`` home / ``0`` neutral / ``-1`` road
+    home-field term (a null ``location`` counts as a home game).
+
+    Each team carries its own offense and defense indicator beside a free
+    intercept, so each side's coefficients sum to zero and the levels are
+    absolute: ``fei_off`` is the EPA a team's offense adds per drive against an
+    average defense on a neutral field, and the league average is the fitted
+    intercept (about -0.05 EPA per drive in 2023), not 0. The CFB
+    :func:`sportsdataverse.cfb.cfb_ratings.fei_ratings` instead fits the
+    dropped-reference-level ridge, which places every team relative to the
+    alphabetically first one.
+
+    Args:
+        plays: A ``load_nfl_pbp``-schema frame carrying ``game_id``,
+            ``fixed_drive``, ``posteam``, ``defteam``, ``home_team``,
+            ``location``, ``play_type``, ``epa``, ``qb_kneel``. Not
+            pre-aggregated to drives.
+        config: Tuning knobs; only ``fei_ridge_lambda`` is consulted (a
+            penalty in drives: a full season's ~190 drives a team keeps about
+            ``190 / (190 + fei_ridge_lambda)`` of its signal, a week-3 vintage
+            about a third). Defaults to :class:`RatingsConfig`.
+
+    Returns:
+        pl.DataFrame: One row per ``team_id`` (Utf8) with ``fei_off`` (EPA per
+        drive the offense adds, higher is better), ``fei_def`` (EPA per drive
+        allowed, lower is better) and ``fei_net`` (``fei_off - fei_def``), all
+        Float64. Zero-row, correctly-typed on empty/fully-filtered input.
+
+    Raises:
+        polars.exceptions.ColumnNotFoundError: If ``plays`` lacks one of the
+            columns listed under ``plays``.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.nfl.nfl_ratings import fei_ratings
+            fei = fei_ratings(pbp)
+            fei.sort("fei_net", descending=True).head()
+
+    See Also:
+        * `nflfastR`_ -- the R package whose EPA model and ``fixed_drive`` feed
+          these ratings.
+
+    .. _nflfastR: https://www.nflfastr.com
+    """
+    cfg = config or RatingsConfig()
+    drives = _drive_totals(plays)
+    if drives.height == 0:
+        return pl.DataFrame(schema=_FEI_OUTPUT_SCHEMA)
+    frame, intercept, _hfa = opponent_adjusted_ridge(
+        drives,
+        off_col="posteam",
+        def_col="defteam",
+        home_col="home_team",
+        resp_col="epa",
+        lam=cfg.fei_ridge_lambda,
+        hfa_col="hfa",
+    )
+    return frame.select(
+        "team_id",
+        fei_off=pl.col("off_coef") + intercept,
+        fei_def=pl.col("def_coef") + intercept,
+        fei_net=pl.col("off_coef") - pl.col("def_coef"),
+    )
+
+
+def _add_fei(ratings: pl.DataFrame, fei: pl.DataFrame) -> pl.DataFrame:
+    """Join the drive ratings onto the per-play ratings and dense-rank them.
+
+    ``fei_off_rank`` / ``fei_net_rank`` descend; ``fei_def_rank`` ascends
+    (fewer EPA allowed per drive ranks better), as in ``cfb_ratings``. Warns
+    when the per-play fit has teams but the drive fit has none (``fixed_drive``
+    all null, or no drive with a scrimmage snap): ``fei_*`` are then all null.
+    """
+    assert ratings.schema["team_id"] == fei.schema["team_id"]
+    if ratings.height > 0 and fei.height == 0:
+        warnings.warn(
+            "nfl_ratings: no drive survives (fixed_drive all null or no scrimmage snaps), so fei_* are null",
+            stacklevel=4,
+        )
+    return ratings.join(fei, on="team_id", how="left").with_columns(
+        fei_off_rank=pl.col("fei_off").rank(method="dense", descending=True).cast(pl.Int64),
+        fei_def_rank=pl.col("fei_def").rank(method="dense", descending=False).cast(pl.Int64),
+        fei_net_rank=pl.col("fei_net").rank(method="dense", descending=True).cast(pl.Int64),
+    )
+
+
 def _add_ranks(df: pl.DataFrame) -> pl.DataFrame:
     """Append dense ranks + a net z-score to a ratings frame.
 
@@ -201,8 +346,12 @@ _RIDGE_INPUT_COLUMNS: tuple[str, ...] = (
     "qb_kneel",
     "qb_spike",
     "play_type",
+    "fixed_drive",
+    "location",
 )
 
+# The drive columns follow the per-play ones. nfl-data's weekly vintages append
+# `as_of_week` after all of these, so it moves from position 11 to 17 there.
 _RATINGS_OUTPUT_SCHEMA: dict[str, pl.PolarsDataType] = {
     "season": pl.Int64,
     "team_id": pl.Utf8,
@@ -215,6 +364,12 @@ _RATINGS_OUTPUT_SCHEMA: dict[str, pl.PolarsDataType] = {
     "def_rank": pl.Int64,
     "net_rank": pl.Int64,
     "net_z": pl.Float64,
+    "fei_off": pl.Float64,
+    "fei_def": pl.Float64,
+    "fei_net": pl.Float64,
+    "fei_off_rank": pl.Int64,
+    "fei_def_rank": pl.Int64,
+    "fei_net_rank": pl.Int64,
 }
 
 
@@ -241,14 +396,14 @@ def nfl_ratings(
     config: RatingsConfig | None = None,
     return_as_pandas: bool = False,
 ) -> pl.DataFrame | pd.DataFrame:
-    """One row per team: the native NFL ratings spine (off/def/ST EPA).
+    """One row per team: the native NFL ratings spine (off/def/ST EPA + EPA per drive).
 
-    Public orchestrator over :func:`efficiency_ratings` +
-    :func:`special_teams_ratings`. Loads play-by-play + schedule via
+    Public orchestrator over :func:`efficiency_ratings`,
+    :func:`special_teams_ratings` and :func:`fei_ratings`. Loads play-by-play + schedule via
     ``load_nfl_pbp`` / ``load_nfl_schedule``, joins each game's ``gameday``
     onto the plays, optionally applies the as-of-date leakage boundary
     (only plays from games with ``gameday < as_of_date`` are used), then
-    fits both components and reshapes into one wide per-team table with
+    fits the three components and reshapes into one wide per-team table with
     dense ranks and a net z-score.
 
     The loaded pbp is down-selected to the ridge columns *before* any fit so
@@ -261,7 +416,7 @@ def nfl_ratings(
         as_of_date: When given, only plays from games strictly before this
             date are used (mirrors what was knowable heading into that date).
             ``None`` (default) uses the full season(s).
-        config: Tuning knobs forwarded to both component fits; defaults to
+        config: Tuning knobs forwarded to every component fit; defaults to
             :class:`RatingsConfig`.
         return_as_pandas: If True, returns a pandas DataFrame.
 
@@ -272,7 +427,10 @@ def nfl_ratings(
         / ``adj_net`` (Float64; ``adj_net`` is offense minus defense --
         special teams stays a separate column), ``games`` (Int64),
         ``off_rank`` / ``def_rank`` / ``net_rank`` (Int64; ``def_rank``
-        ascends -- fewer EPA allowed ranks better), ``net_z`` (Float64).
+        ascends -- fewer EPA allowed ranks better), ``net_z`` (Float64),
+        ``fei_off`` / ``fei_def`` / ``fei_net`` (Float64, opponent-adjusted
+        EPA per drive from :func:`fei_ratings`) and ``fei_off_rank`` /
+        ``fei_def_rank`` / ``fei_net_rank`` (Int64; ``fei_def_rank`` ascends).
         Zero-row, correctly-typed when the seasons have no data or
         ``as_of_date`` filters out every play.
 
@@ -325,6 +483,7 @@ def nfl_ratings(
             pl.lit(season_value).cast(pl.Int64).alias("season"),
         )
         .pipe(_add_ranks)
+        .pipe(_add_fei, fei_ratings(dated, config=cfg))
         .select(*_RATINGS_OUTPUT_SCHEMA.keys())
     )
     return out.to_pandas() if return_as_pandas else out
