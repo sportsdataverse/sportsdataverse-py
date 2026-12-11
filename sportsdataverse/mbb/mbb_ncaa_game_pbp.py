@@ -602,8 +602,10 @@ def _assemble(
     no_player: bool,
     order_repairs: bool = False,
     mens: bool = False,
+    final: "Optional[tuple[int, int]]" = None,
 ) -> pl.DataFrame:
-    """Build the contract frame (bigballR's 35 columns plus the qualifiers) from the row dicts."""
+    """Build the contract frame (bigballR's 35 columns plus the qualifiers) from the row dicts;
+    ``final`` is the line score's ``(home, away)`` totals, for the P6 running score."""
     n = len(rows)
     data: "dict[str, list[Any]]" = {
         "game_id": [game_id] * n,
@@ -648,7 +650,7 @@ def _assemble(
         data["is_garbage_time"] = [r["is_garbage_time"] for r in rows]
     data["sub_deviate"] = [sub_deviate] * n
     out = add_ncaa_pbp_columns(_add_qualifiers(pl.DataFrame(data, schema=_BIGBALLR_SCHEMA)), mens=mens)
-    return out.with_columns(*_order_series(rows)) if order_repairs else out
+    return out.with_columns(*_order_series(rows, home_team, away_team, final)) if order_repairs else out
 
 
 def parse_ncaa_bb_game_pbp(
@@ -707,9 +709,15 @@ def parse_ncaa_bb_game_pbp(
             only, whichever team fouled. Parity tests pass False.
         order_repairs: When True, apply the event-order policy's stats.ncaa.org rules
             (``mbb_ncaa_pbp_order``: carried sort score, repair ``oreb_after_missed_last_ft``)
-            and append ``game_play_number`` (1..n) and ``order_repair`` (the repair that moved
-            the row, else null). Default False keeps bigballR's order and the 108 columns until
-            the released seasons are rebuilt together under the republish guard.
+            and append ``game_play_number`` (1..n), ``order_repair`` (the repair that moved
+            the row, else null) and the policy-P6 running score: ``home_running_score`` and
+            ``away_running_score`` (Int64) are the made shots' points summed along the published
+            order when that reproduces the line score's totals (``score_source`` ``"rebuilt"``),
+            else the page's posted score carried onto rows posted without one (0-0 before the
+            first) and oriented to the made shots' teams (``"ncaa"``; also when the line score
+            cannot be read). The posted ``home_score``/``away_score`` stay as the page has them. Default False keeps
+            bigballR's order and the 108 columns until the released seasons are rebuilt together
+            under the republish guard.
         mens: A men's game, for the men's shot clock in ``is_foul_to_give`` (35 through 2014-15); False: 30.
 
     Page format: the layout bigballR reads, i.e. 2019-era and current
@@ -720,7 +728,7 @@ def parse_ncaa_bb_game_pbp(
     Returns:
         A 108-column polars frame (bigballR's 35, the 9 LiveStats qualifier columns, the 52 shared
         descriptors of ``mbb_ncaa_descriptors``, then its 12 possession-context and game-state columns,
-        with the ``in_penalty`` qualifier filled from the team-foul count; 110 with ``order_repairs``),
+        with the ``in_penalty`` qualifier filled from the team-foul count; 113 with ``order_repairs``),
         one row per event in bigballR's arranged order (the
         repaired order with ``order_repairs``); a zero-row frame with the documented schema when
         the page has no usable play-by-play.
@@ -770,6 +778,11 @@ def parse_ncaa_bb_game_pbp(
     n_ot = max(0, len(line_score[0]) - (2 + n_reg))
     meta_rows = line_score[1:]
     datetime_str = meta_rows[2][0] if len(meta_rows) > 2 and meta_rows[2] else ""
+    # Line-score totals: the away row, then the home row, each ending in the game total.
+    try:
+        final: "Optional[tuple[int, int]]" = (int(meta_rows[1][-1]), int(meta_rows[0][-1]))
+    except (IndexError, ValueError):
+        final = None
     game_date = datetime_str[:10]
 
     # -- period tables: R table[[4]], [[5]], [[5+i]] (:97-117) ---------------
@@ -957,6 +970,7 @@ def parse_ncaa_bb_game_pbp(
             no_player=True,
             mens=mens,
             order_repairs=order_repairs,
+            final=final,
         )
 
     # -- substitution-parity check (R :539-558) ---------------------------------
@@ -1162,6 +1176,7 @@ def parse_ncaa_bb_game_pbp(
         no_player=False,
         mens=mens,
         order_repairs=order_repairs,
+        final=final,
     )
 
 
