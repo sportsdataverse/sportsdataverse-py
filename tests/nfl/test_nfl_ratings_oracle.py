@@ -227,11 +227,21 @@ def test_a_full_season_is_the_free_fit(season, monkeypatch):
     mod = importlib.import_module("sportsdataverse.nfl.nfl_ratings")
     plays = pl.read_parquet(FIXTURES / f"pbp_{season}_ridge.parquet")
     monkeypatch.setattr(mod, "load_nfl_pbp", lambda seasons, **kw: plays.drop("gameday"))
-    monkeypatch.setattr(mod, "load_nfl_schedule", lambda seasons, **kw: plays.select("game_id", "gameday").unique())
+    sched = plays.select("game_id", "season", "week", "gameday").unique()
+    monkeypatch.setattr(mod, "load_nfl_schedule", lambda seasons, **kw: sched)
     assert season_hfa_prior(season, RatingsConfig()) is not None  # a prior exists: only the taper frees it
     shipped = mod.nfl_ratings(season)
     free = RatingsConfig(hfa_prior_games=0.0)
     assert_frame_equal(shipped, mod.nfl_ratings(season, config=free), check_exact=True)
+    # as of the first playoff day every regular-season game is in and no playoff game is: the game
+    # count alone (2022: 271, BUF-CIN cancelled) must release the prior
+    first_playoff_day = plays.filter(pl.col("week") > 18)["gameday"].min()
+    assert plays.filter(pl.col("week") <= 18)["game_id"].n_unique() == {2022: 271, 2023: 272}[season]
+    assert_frame_equal(
+        mod.nfl_ratings(season, as_of_date=first_playoff_day),
+        mod.nfl_ratings(season, as_of_date=first_playoff_day, config=free),
+        check_exact=True,
+    )
     # mid-season the prior still steers: week 6's vintage differs from the free one; and so does
     # the vintage as of the last regular-season Sunday, with only week 18's Saturday games in
     last_sunday = plays.filter(pl.col("week") == 18)["gameday"].max()

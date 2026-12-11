@@ -59,18 +59,23 @@ class RatingsConfig:
     # exactly 0 once the last regular-season game is in, so final ratings are the free fit (owner,
     # NM-0306, 2026-12-11: "Taper to 0 by season end"); 0 games fits every vintage freely.
     # Chosen walk-forward by tools/validation/nfl_hfa_prior_eval.py (run 2026-12-11; tuning
-    # 2002-2017, holdout 2018-2025; every published vintage, weeks 2 to the wild card, plus the
-    # full season): tuning play + drive RMSE falls as the weight grows and flattens (free
+    # 2002-2017, holdout 2018-2025; every regular-season vintage, weeks 2 to the wild card, plus
+    # the full season): tuning play + drive RMSE falls as the weight grows and flattens (free
     # 0.30564; 99% of the grid's best gain at 0.30475), so the pick is the smallest weight
-    # reaching it, 4096 games, with the best (seasons, taper) there: 3 seasons, taper 2. The
-    # weight falls smoothly (2023: 3628 games after week 1, 1024 at mid-season, 14 before week
-    # 18, 0 after it); the largest week-to-week move of the holdout home term is 0.010 play /
-    # 0.026 drive (the free fit's own: 0.108 / 0.217). Holdout, season-clustered t over 8
-    # seasons: weeks 2-4 play Spearman with week-W home margins +0.026 (t 2.7), drive +0.017
-    # (t 2.0); drive RMSE -0.0031 (t -1.5), play +0.0003 (t 0.6); weeks 5-15 rho -0.004 (t -1.3
-    # play, -1.6 drive); weeks 16 to the wild card |t| <= 1.7; the full season equals the free
-    # fit. The RMSE target is the season's own free fit, which favors the free fit. The holdout
-    # was printed once before, for an untapered pick (128 games); this rule was set after.
+    # reaching it, 4096 games, with the best (seasons, taper) there: 3 seasons, taper 2. Above
+    # 1024 games the RMSE spans 0.00002, so the weight is barely identified (98% picks 2048 /
+    # taper 2, 99.5% picks 65536 / taper 4). The weight falls smoothly (2023: 3628 games after
+    # week 1, 1024 at mid-season, 14 before week 18, 0 after it); the largest week-to-week move
+    # of the holdout home term is 0.010 play / 0.026 drive (the free fit's own: 0.108 / 0.217).
+    # Holdout, season-clustered t over 8 seasons: weeks 2-4 play Spearman with week-W home
+    # margins +0.026 (t 2.7), drive +0.017 (t 2.0); drive RMSE -0.0031 (t -1.5), play +0.0003
+    # (t 0.6); weeks 5-15 rho -0.004 vs the free fit (t -1.3 play, -1.6 drive) and -0.003 /
+    # -0.004 vs an untapered 128-game prior (t -2.0 / -2.8); weeks 16 to the wild card
+    # |t| <= 1.7; the full season equals the free fit. The RMSE target is the season's own free
+    # fit, which favors the free fit. The holdout has been printed twice before: for an
+    # untapered pick (128 games) and for a week-counted taper over sampled weeks (2048 games,
+    # taper 0.1). The selection rule was fixed before the second; the taper definition and the
+    # scored vintages then changed (a Saturday-game bug) and the pick was re-selected.
     hfa_prior_games: float = 4096.0
     hfa_prior_seasons: int = 3
     hfa_prior_taper: float = 2.0

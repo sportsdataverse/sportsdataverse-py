@@ -14430,7 +14430,7 @@
   group: nfl-hfa-prior
   finding: NM-0306
   file: sportsdataverse/nfl/nfl_ratings.py
-  snippet: 'fit_cfg = tapered_ratings_config(cfg, dated)'
+  snippet: 'fit_cfg = tapered_ratings_config(cfg, dated, schedule.select("game_id", "season", "week", "gameday"))'
   mutant: 'fit_cfg = cfg'
   test: tests/nfl/test_nfl_ratings_oracle.py::test_a_full_season_is_the_free_fit
   expected: kill
@@ -14440,8 +14440,8 @@
   finding: NM-0306
   file: sportsdataverse/nfl/nfl_ratings.py
   expected: kill
-  snippet: 'if regular.height < this.height'
-  mutant: 'if False'
+  snippet: 'if (this["week"] > weeks).any():'
+  mutant: 'if False:'
   test: tests/nfl/test_nfl_ratings.py::test_tapered_config_counts_games_not_weeks_and_a_playoff_game_ends_it
   note: A fit holding a playoff game has played the whole regular season, so it carries no prior.
 - id: nfl-hfa-taper-counts-weeks
@@ -14449,8 +14449,8 @@
   finding: NM-0306
   file: sportsdataverse/nfl/nfl_ratings.py
   expected: kill
-  snippet: 'else regular["game_id"].n_unique()'
-  mutant: 'else regular["week"].max()'
+  snippet: 'played = this.filter(pl.col("week") <= weeks)["game_id"].n_unique()'
+  mutant: 'played = this.filter(pl.col("week") <= weeks)["week"].max()'
   test: tests/nfl/test_nfl_ratings.py::test_tapered_config_counts_games_not_weeks_and_a_playoff_game_ends_it
   note: The taper counts games played, so a Thursday or Saturday game moves it by one game, not one week.
 - id: nfl-regular-season-games-ignores-cancellations
@@ -14462,12 +14462,30 @@
   mutant: '0'
   test: tests/nfl/test_nfl_ratings.py -k tapers_to_exactly_zero
   note: 2022 holds 271 games (BUF-CIN cancelled), and counting 272 never releases the prior.
+- id: nfl-hfa-taper-shape-ignored
+  group: nfl-hfa-prior
+  finding: NM-0306
+  file: sportsdataverse/nfl/nfl_prediction_constants.py
+  expected: kill
+  snippet: 'return cfg.hfa_prior_games * left**cfg.hfa_prior_taper'
+  mutant: 'return cfg.hfa_prior_games * left'
+  test: tests/nfl/test_nfl_ratings.py -k tapers_to_exactly_zero
+  note: The taper exponent is the selected shape (2), so mid-season the weight is a quarter of the prior games, not half.
+- id: nfl-hfa-taper-ignores-the-schedule
+  group: nfl-hfa-prior
+  finding: NM-0306
+  file: sportsdataverse/nfl/nfl_ratings.py
+  expected: kill
+  snippet: 'played = max(played, listed)'
+  mutant: 'played = played'
+  test: tests/nfl/test_nfl_ratings.py::test_tapered_config_counts_games_not_weeks_and_a_playoff_game_ends_it
+  note: Scheduled games the play-by-play lacks (2000 lacks two) still count, or the prior never lets go.
 - id: nfl-qb-base-arm-skips-the-hfa-taper
   group: nfl-hfa-prior
   finding: NM-0306
   file: sportsdataverse/nfl/nfl_qb_layer.py
-  snippet: 'config=tapered_ratings_config(rcfg, window),'
-  mutant: 'config=rcfg,'
+  snippet: 'config=tapered_ratings_config('
+  mutant: 'config=(lambda c, *_: c)('
   test: tests/nfl/test_nfl_qb_layer.py::test_base_arm_is_the_shipped_spine
   expected: kill
   note: The QB layer's base arm must stay equal to nfl_ratings, taper included.

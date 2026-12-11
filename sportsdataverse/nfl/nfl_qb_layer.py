@@ -646,7 +646,9 @@ def nfl_qb_predict_games(
         prior = season_hfa_prior(season, rcfg)
         eff = efficiency_ratings(
             window,
-            config=tapered_ratings_config(rcfg, window),
+            config=tapered_ratings_config(
+                rcfg, window, sched.select("game_id", "season", "week", pl.col("_date").alias("gameday"))
+            ),
             hfa_prior=None if prior is None else prior[0],
         )
         net = dict(zip(eff["team_id"].to_list(), eff["adj_net"].to_list(), strict=True))

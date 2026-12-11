@@ -102,7 +102,7 @@ ratings (the binding non-market boundary).
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `seasons` | `int \| list[int]` |  | A single season (e.g. `2023`) or a list of seasons pooled into one combined fit. |
+| `seasons` | `int \| list[int]` |  | A single season (e.g. `2023`) or a list of seasons pooled into one combined fit. A pooled fit shrinks toward its earliest season's prior with the weight its latest season's games played leave, so early in that season the home term stays near the prior whatever the earlier seasons held. |
 | `as_of_date` | `date \| None` | `None` | When given, only plays from games strictly before this date are used (mirrors what was knowable heading into that date). `None` (default) uses the full season(s). |
 | `config` | `RatingsConfig \| None` | `None` | Tuning knobs forwarded to every component fit; defaults to `RatingsConfig`. |
 | `return_as_pandas` | `bool` | `False` | If True, returns a pandas DataFrame. |

@@ -34,7 +34,6 @@ from sportsdataverse.nfl.nfl_prediction_constants import (
     RatingsConfig,
     as_of_ratings_split,
     hfa_prior_weight,
-    nfl_regular_season_games,
     nfl_regular_season_weeks,
     season_hfa_prior,
 )
@@ -119,7 +118,9 @@ def efficiency_ratings(
     return _efficiency_fit(plays, config or RatingsConfig(), hfa_prior)[0]
 
 
-def tapered_ratings_config(cfg: RatingsConfig, plays: pl.DataFrame) -> RatingsConfig:
+def tapered_ratings_config(
+    cfg: RatingsConfig, plays: pl.DataFrame, schedule: pl.DataFrame | None = None
+) -> RatingsConfig:
     """``cfg`` with ``hfa_prior_games`` tapered to how far into its season ``plays`` reach.
 
     :func:`nfl_ratings` and the QB layer fit through this; :func:`efficiency_ratings` and
@@ -127,10 +128,14 @@ def tapered_ratings_config(cfg: RatingsConfig, plays: pl.DataFrame) -> RatingsCo
 
     Args:
         cfg: The configuration whose ``hfa_prior_games`` / ``hfa_prior_taper`` set the schedule.
-        plays: The plays the fit will see, with ``season``, ``week`` and ``game_id``. The latest
-            season's regular-season games (``week`` up to its regular-season weeks) are counted; a
-            playoff game (nflverse numbers playoff weeks past them) means the whole regular season
-            is in and the prior carries no weight.
+        plays: The plays the fit will see, with ``season``, ``week`` and ``game_id`` (and
+            ``gameday`` when ``schedule`` is given). Only the latest season counts. A playoff game
+            (``week`` past the regular season, as nflverse numbers them) means the whole regular
+            season is in and the prior carries no weight.
+        schedule: Optional schedule with ``game_id``, ``season``, ``week`` and ``gameday`` (a
+            date). Its regular-season games on or before the last day ``plays`` reach count as
+            played even when the play-by-play lacks them (2000 lacks two); the count is the larger
+            of the two, so a schedule holding only some games cannot lower it.
 
     Returns:
         ``cfg`` with ``hfa_prior_games`` replaced by
@@ -140,9 +145,17 @@ def tapered_ratings_config(cfg: RatingsConfig, plays: pl.DataFrame) -> RatingsCo
     if plays.height == 0:
         return cfg
     season = int(plays["season"].max())
+    weeks = nfl_regular_season_weeks(season)
     this = plays.filter(pl.col("season") == season)
-    regular = this.filter(pl.col("week") <= nfl_regular_season_weeks(season))
-    played = nfl_regular_season_games(season) if regular.height < this.height else regular["game_id"].n_unique()
+    if (this["week"] > weeks).any():
+        return dataclasses.replace(cfg, hfa_prior_games=0.0)
+    played = this.filter(pl.col("week") <= weeks)["game_id"].n_unique()
+    if schedule is not None:
+        last = this["gameday"].max()
+        listed = schedule.filter(
+            (pl.col("season") == season) & (pl.col("week") <= weeks) & (pl.col("gameday") <= last)
+        )["game_id"].n_unique()
+        played = max(played, listed)
     return dataclasses.replace(cfg, hfa_prior_games=hfa_prior_weight(season, played, cfg))
 
 
@@ -503,7 +516,9 @@ def nfl_ratings(
 
     Args:
         seasons: A single season (e.g. ``2023``) or a list of seasons pooled
-            into one combined fit.
+            into one combined fit. A pooled fit shrinks toward its earliest season's prior
+            with the weight its latest season's games played leave, so early in that season
+            the home term stays near the prior whatever the earlier seasons held.
         as_of_date: When given, only plays from games strictly before this
             date are used (mirrors what was knowable heading into that date).
             ``None`` (default) uses the full season(s).
@@ -555,14 +570,15 @@ def nfl_ratings(
     schedule = schedule.with_columns(pl.col("game_id").cast(pl.Utf8))
     assert plays.schema["game_id"] == schedule.schema["game_id"]
 
-    dated = plays.join(schedule.select("game_id", as_date(pl.col("gameday"))), on="game_id", how="left")
+    schedule = schedule.with_columns(as_date(pl.col("gameday")).alias("gameday"))
+    dated = plays.join(schedule.select("game_id", "gameday"), on="game_id", how="left")
     if as_of_date is not None:
         dated = as_of_ratings_split(dated, as_of_date)
 
     # A pooled call shrinks toward its earliest season's prior, which no season in it has seen, with
     # the weight its latest season's progress leaves (0 once that regular season is complete).
     prior = season_hfa_prior(min(season_list), cfg) or (None, None)
-    fit_cfg = tapered_ratings_config(cfg, dated)
+    fit_cfg = tapered_ratings_config(cfg, dated, schedule.select("game_id", "season", "week", "gameday"))
     eff = efficiency_ratings(dated, config=fit_cfg, hfa_prior=prior[0])
     if eff.height == 0:
         empty = pl.DataFrame(schema=_RATINGS_OUTPUT_SCHEMA)

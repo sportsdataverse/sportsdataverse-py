@@ -9,8 +9,9 @@ season's final ratings are the free fit. This script picks all three, walk-forwa
 
 * seasons run in order; season ``s`` only ever sees the table rows of seasons before it, and
   its own full-season fit joins the table after it is scored (no holdout leakage);
-* every vintage the nfl-data ``ratings_weekly`` builder publishes is scored: ``as_of_week = W``
-  for W from 2 through the wild-card week (the last regular-season week + 1), each fit on games
+* every regular-season vintage the nfl-data ``ratings_weekly`` builder publishes is scored:
+  ``as_of_week = W`` for W from 2 to the wild card (the last regular-season week + 1; later
+  postseason vintages carry no weight under any candidate), each fit on games
   strictly before week W's first kickoff, through the same private fits and the same
   ``tapered_ratings_config`` ``nfl_ratings`` runs;
 * score: RMSE across teams of the vintage's ``adj_net`` / ``fei_net`` against the same season's
@@ -20,7 +21,8 @@ season's final ratings are the free fit. This script picks all three, walk-forwa
   season (which the taper leaves free). When it keeps falling as the weight grows (a pinned home
   term is the argmin at the grid edge), the pick is the smallest ``g`` that reaches
   ``GAIN_SHARE`` of the grid's best gain over the free fit, and the ``(k, p)`` with the lowest RMSE
-  at that ``g``. The holdout seasons were printed once before, for the first (untapered) pick. It is reported on the disjoint
+  at that ``g``. The holdout seasons were printed twice before: for an untapered pick (128
+  games) and for a week-counted taper over sampled weeks (2048 games, taper 0.1). It is reported on the disjoint
   holdout seasons, early (W = 2, 3, 4), late and full season, against the free fit and against
   the untapered prior (``p = 0`` rows: 128 games / 3 seasons, a reference only).
 
@@ -122,7 +124,7 @@ def season_rows(season: int, plays: pl.DataFrame, done: pl.DataFrame, table: dic
         for k, g, p in _configs():
             cfg = RatingsConfig(hfa_prior_games=g, hfa_prior_seasons=k, hfa_prior_taper=p or 1.0)
             prior = npc.season_hfa_prior(season, cfg) or (None, None)
-            fit_cfg = cfg if p == 0.0 else tapered_ratings_config(cfg, prior_plays)
+            fit_cfg = cfg if p == 0.0 else tapered_ratings_config(cfg, prior_plays, done)
             weight = fit_cfg.hfa_prior_games
             for i, (fit, (col, fn)) in enumerate(FITS.items()):
                 rating, home = fn(prior_plays, fit_cfg, prior[i])

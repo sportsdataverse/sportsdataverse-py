@@ -74,6 +74,8 @@ def _fake_schedule():
     return pl.DataFrame(
         {
             "game_id": ["2023_01_B_A", "2023_02_A_B"],
+            "season": [2023, 2023],
+            "week": [1, 2],
             "gameday": [dt.date(2023, 9, 10), dt.date(2023, 9, 17)],
         }
     )
@@ -386,6 +388,9 @@ def test_the_prior_weight_tapers_to_exactly_zero_at_the_last_regular_season_game
     assert all(a > b for a, b in zip(w[: games + 1], w[1 : games + 1]))  # strictly down to the end
     assert w[games - 1] > 0.0
     assert w[games:] == [0.0] * 5
+    # the shape: half the 2023 season played leaves (1/2) ** taper of the weight
+    assert npc.hfa_prior_weight(2023, 136, cfg) == cfg.hfa_prior_games / 4  # taper 2
+    assert npc.hfa_prior_weight(2023, 136, RatingsConfig(hfa_prior_taper=1.0)) == cfg.hfa_prior_games / 2
 
 
 def _games(season: int, weeks: list[int], per_week: int = 16) -> pl.DataFrame:
@@ -410,6 +415,19 @@ def test_tapered_config_counts_games_not_weeks_and_a_playoff_game_ends_it():
     playoffs = pl.concat([_games(2023, [3]), _games(2023, [19], 1)])
     assert tapered_ratings_config(cfg, playoffs).hfa_prior_games == 0.0
     assert tapered_ratings_config(cfg, playoffs.head(0)) == cfg
+    # games the play-by-play lacks still count from the schedule (2000 lacks two): 270 + 2 = all 272
+    days = {"gameday": dt.date(2024, 1, 7)}
+    plays = _games(2023, [18], 270).with_columns(**{k: pl.lit(v) for k, v in days.items()})
+    sched = _games(2023, [18], 272).with_columns(**{k: pl.lit(v) for k, v in days.items()})
+    assert tapered_ratings_config(cfg, plays).hfa_prior_games > 0.0
+    assert tapered_ratings_config(cfg, plays, sched).hfa_prior_games == 0.0
+    # a schedule listing fewer games than the plays hold cannot lower the count
+    assert tapered_ratings_config(cfg, plays, sched.head(3)) == tapered_ratings_config(cfg, plays)
+    # a row with no week is no game at all, not a playoff game
+    assert (
+        tapered_ratings_config(cfg, plays.with_columns(week=pl.lit(None, pl.Int64))).hfa_prior_games
+        == cfg.hfa_prior_games
+    )
 
 
 def test_pooled_nfl_ratings_shrink_toward_the_earliest_seasons_prior(monkeypatch):
