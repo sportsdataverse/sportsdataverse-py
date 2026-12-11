@@ -127,10 +127,10 @@ def test_a_mid_drive_down_0_takes_the_end_state_of_the_snap_before() -> None:
     assert _state(out.row(1, named=True)) == (2, 7, 40) and out["down_2"].to_list() == [False, True]
 
 
-def test_a_period_marker_typed_a_run_is_no_run() -> None:
+def test_a_period_marker_typed_a_run_is_left_alone() -> None:
     out = _repair_snap_spot_and_down(_frame(text=["A run for 3 yds", "End of OT"]))
     assert _state(out.row(1, named=True)) == (0, 0, 55)
-    assert out["rush"].to_list() == [True, False]
+    assert out["rush"].to_list() == [True, True]
 
 
 def test_a_snap_at_the_0_with_no_better_source_starts_at_the_99_or_the_25_in_overtime() -> None:
@@ -228,12 +228,12 @@ def test_a_2012_completion_typed_a_touchdown_after_a_touchback_starts_at_the_25(
     assert _state(out.row(1, named=True)) == (1, 10, 75)
 
 
-def test_a_possession_note_typed_a_play_is_no_snap() -> None:
+def test_a_possession_note_typed_a_play_is_left_alone() -> None:
     out = _repair_snap_spot_and_down(
         _frame(text=["A run", "WFrst ball on Syrac 25."], **{"start.yardsToEndzone": [43, 0]})
     )
     assert _state(out.row(1, named=True)) == (0, 0, 0)
-    assert out["rush"].to_list() == [True, False]
+    assert out["rush"].to_list() == [True, True]
 
 
 def test_a_loss_from_espns_0_starts_at_the_1() -> None:

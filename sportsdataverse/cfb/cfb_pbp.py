@@ -1874,6 +1874,8 @@ def _repair_period_zero(plays: pl.DataFrame) -> pl.DataFrame:
 
 #: A touchdown's gain is its distance to the end zone: "Lincoln Pare 1 Yd Run (Tyler Robles Kick)",
 #: "... pass complete to Diondre Overton for 8 yds for a TD", "... for a 11 yard touchdown".
+# ESPN period markers and 2011-13 possession notes it sometimes types as a run or a pass
+_SNAP_NOTE_RE = r"(?i)^\s*(?:(?:end|start) of\b|\S+ ball on \S+ \d{1,2}\.?\s*$)"
 _TD_GAIN_RE = r"(?i)\b(\d{1,3}) Yd (?:Run|Rush|pass)\b|\bfor (?:a )?(\d{1,3})[ -](?:yards?|yds?|yd)\b"
 
 
@@ -1898,7 +1900,7 @@ def _repair_snap_spot_and_down(play_df: pl.DataFrame) -> pl.DataFrame:
       of 24 yards to the NCSt 24") only adds up from the defense's goal line: it starts at the 1, so its
       EPA is the loss ESPN's own end spot and gain describe (the true spot is unknowable). A spot
       repaired to null is not refilled from ESPN's yard line. A period marker or possession note ESPN
-      typed a play ("End of OT", "WFrst ball on Syrac 25.") is no snap: it loses its rush/pass flag.
+      typed a play ("End of OT", "WFrst ball on Syrac 25.") is no snap and is left alone.
     * Down. A down outside 1-4 is the end state of the snap before when that snap ended at this spot
       with this offense holding the ball (as the try-sentinel repair), 1st and 10 (goal to go inside
       the 10) on the first snap of a possession or a touchdown with no such snap, and null otherwise. A
@@ -1910,13 +1912,10 @@ def _repair_snap_spot_and_down(play_df: pl.DataFrame) -> pl.DataFrame:
         return play_df
     text = pl.col("text").cast(pl.String).fill_null("")
     # period markers and 2011-13 possession notes ESPN typed a run or a pass ("End of OT", "WFrst ball
-    # on Syrac 25.") are no snap: they lose the flag rather than get a down or spot
-    note = text.str.contains(r"(?i)^\s*(?:(?:end|start) of\b|\S+ ball on \S+ \d{1,2}\.?\s*$)")
-    play_df = play_df.with_columns(
-        pl.when(note).then(False).otherwise(pl.col("rush")).alias("rush"),
-        pl.when(note).then(False).otherwise(pl.col("pass")).alias("pass"),
-    )
+    # on Syrac 25.") are no snap and get no down or spot. They keep the flag: the series logic leans on
+    # a note to split two possessions ESPN filed under one drive id (323290201)
     scrimmage = ((pl.col("rush") == True) | (pl.col("pass") == True)).fill_null(False)  # noqa: E712
+    scrimmage = scrimmage & ~text.str.contains(_SNAP_NOTE_RE)
     down_bad = scrimmage & ~pl.col("start.down").is_between(1, 4).fill_null(True)
     spot_bad = scrimmage & ~pl.col("start.yardsToEndzone").is_between(1, 99).fill_null(True)
     turnover = text.str.contains(r"(?i)intercept|fumble")
@@ -1989,11 +1988,11 @@ def _repair_snap_spot_and_down(play_df: pl.DataFrame) -> pl.DataFrame:
         .otherwise(spot)
     )
     play_df = play_df.with_columns(
-        _snap_fix=(down_bad | spot_bad), _spot_moved=(new_spot != spot).fill_null(False)
+        _snap_fix=(down_bad | spot_bad), _spot_bad=spot_bad, _spot_moved=(new_spot != spot).fill_null(False)
     ).with_columns(new_spot.cast(play_df.schema["start.yardsToEndzone"]).alias("start.yardsToEndzone"))
     if "start.yardLine" in has:  # else the yardage step refills a null spot from ESPN's yard line
         play_df = play_df.with_columns(
-            pl.when(pl.col("_snap_fix") & pl.col("start.yardsToEndzone").is_null())
+            pl.when(pl.col("_spot_bad") & pl.col("start.yardsToEndzone").is_null())
             .then(None)
             .otherwise(pl.col("start.yardLine"))
             .alias("start.yardLine")
@@ -2046,7 +2045,7 @@ def _repair_snap_spot_and_down(play_df: pl.DataFrame) -> pl.DataFrame:
         for d in (1, 2, 3, 4)
         if f"down_{d}" in has
     }
-    return repaired.with_columns(**downs).drop("_snap_fix", "_spot_moved")
+    return repaired.with_columns(**downs).drop("_snap_fix", "_spot_bad", "_spot_moved")
 
 
 def _repair_amp0_distance(plays: pl.DataFrame) -> pl.DataFrame:

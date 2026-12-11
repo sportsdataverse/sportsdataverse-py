@@ -26,7 +26,7 @@ from dataclasses import dataclass
 
 import polars as pl
 
-from sportsdataverse.cfb.cfb_pbp import _REVIEW_NOTE_RE, _REVIEW_TAIL_RE
+from sportsdataverse.cfb.cfb_pbp import _REVIEW_NOTE_RE, _REVIEW_TAIL_RE, _SNAP_NOTE_RE
 from sportsdataverse.validation.findings import CheckContext, Finding, Severity
 
 _SAMPLE_N = 3
@@ -114,6 +114,9 @@ def _id_format_rule(col: str, pattern: str, label: str) -> Rule:
 # ---------------------------------------------------------------------------
 
 _CFB_SCRIMMAGE = (_c("pass") == True) | (_c("rush") == True)  # noqa: E712
+# ESPN's period markers and possession notes ("End of OT", "WFrst ball on Syrac 25.") typed as a run or
+# a pass carry no down or spot of their own; the producer keeps their flag for its series logic (NM-0319)
+_CFB_SNAP = _CFB_SCRIMMAGE & ~_c("text").str.contains(_SNAP_NOTE_RE).fill_null(False)
 # The producer defines passing_down on scrimmage_play, which model_pbp does not carry and which
 # leaves out kneels (and its end-of-half "TEAM run for a loss of 1/2 yards" kneel heuristic) and
 # kicks: those rows are rush/pass here with passing_down False (NM-0293: 2,711 rows 2004-26, which
@@ -185,8 +188,8 @@ _CFB_RULES: tuple[Rule, ...] = (
     ),
     Rule(
         "scrimmage_down_in_1_4",
-        ("rush", "pass", "start.down"),
-        _CFB_SCRIMMAGE & ~_c("start.down").is_between(1, 4),
+        ("rush", "pass", "text", "start.down"),
+        _CFB_SNAP & ~_c("start.down").is_between(1, 4),
         "a rush/pass play must start on down 1-4",
     ),
     Rule(
@@ -214,8 +217,8 @@ _CFB_RULES: tuple[Rule, ...] = (
     ),
     Rule(
         "scrimmage_yards_to_endzone_1_99",
-        ("rush", "pass", "start.yardsToEndzone"),
-        _CFB_SCRIMMAGE & ~_c("start.yardsToEndzone").is_between(1, 99),
+        ("rush", "pass", "text", "start.yardsToEndzone"),
+        _CFB_SNAP & ~_c("start.yardsToEndzone").is_between(1, 99),
         "a scrimmage play starts 1-99 yards from the endzone",
     ),
     Rule(

@@ -551,3 +551,20 @@ def test_a_lost_muff_satisfies_fumble_lost_implies_fumble():
     )
     f = _findings_by_rule(definitional.run("cfb_pbp", frame, _ctx(dataset="cfb_pbp")))["fumble_lost_implies_fumble"]
     assert f.metric == 1.0
+
+
+def test_cfb_snap_state_rules_skip_espn_notes_typed_as_plays():
+    # NM-0319: "End of OT" / "X ball on Y 25." typed as a run carry no down or spot of their own
+    frame = pl.DataFrame(
+        {
+            "game_id": [1, 1, 1],
+            "rush": [True, True, True],
+            "pass": [False, False, False],
+            "text": ["End of OT", "WFrst ball on Syrac 25.", "A run for 3 yards"],
+            "start.down": [0, 2, 0],
+            "start.yardsToEndzone": [99, 0, 100],
+        }
+    )
+    by_rule = _findings_by_rule(definitional.run("cfb_model_pbp", frame, _ctx()))
+    assert by_rule["scrimmage_down_in_1_4"].metric == 1.0
+    assert by_rule["scrimmage_yards_to_endzone_1_99"].metric == 1.0
