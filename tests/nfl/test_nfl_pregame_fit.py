@@ -28,12 +28,35 @@ def test_reproduces_nfl_constants_from_committed_fixtures(fp):
         assert round(v, 4) == getattr(cfg, k), k
 
 
+def test_constants_match_the_committed_fit():
+    """The shipped constants are the ones pregame_constants.json (from `run`) records, sha256 included."""
+    import hashlib
+    import json
+
+    from sportsdataverse.nfl.nfl_prediction_constants import NFL_SUMMARY_PREDICTION
+
+    path = SCRIPT.with_name("pregame_constants.json")
+    text = path.read_bytes()
+    assert hashlib.sha256(text).hexdigest() == path.with_name(path.name + ".sha256").read_text().split()[0]
+    fit = json.loads(text)
+    s = fit["summaries"]["constants"]
+    assert NFL_SUMMARY_PREDICTION == {
+        "slope_by_games": s["slope_by_games"],
+        "hfa_points": s["hfa"],
+        "margin_sd": s["margin_sd"],
+    }
+    assert fit["gates"]["failed"] == []
+    assert not fit["provenance"]["script_modified_vs_head"]
+    cfg = get_constants("modern")
+    assert {k: getattr(cfg, k) for k in fit["lost_2023_fit_reproduced"]} == fit["lost_2023_fit_reproduced"]
+
+
 def test_fit_constants_recovers_known_coefficients(fp):
     rng = np.random.default_rng(0)
     n = 40000  # HFA standard error about 0.1
     diff, home = rng.normal(0, 0.15, n), rng.integers(0, 2, n).astype(float)
     margin = 22.0 * diff + 2.5 * home + rng.normal(0, 13.0, n)
-    c = fp.fit_constants(pl.DataFrame({"diff": diff, "home": home, "margin": margin}), totals=False)
+    c = fp.fit_constants(pl.DataFrame({"diff": diff, "home": home, "margin": margin}), totals=False, buckets=False)
     assert c["points_per_net"] == pytest.approx(22.0, abs=1.5)
     assert c["hfa"] == pytest.approx(2.5, abs=0.6)
     assert c["margin_sd"] == pytest.approx(13.0, abs=0.4)
@@ -66,11 +89,11 @@ def _games(seasons):
 def test_walk_forward_never_sees_the_test_or_later_seasons(fp):
     """Changing a later season's results leaves every earlier season's walk-forward prediction unchanged."""
     df = _games(range(2006, 2013))
-    base = fp.walk_forward(df, [2010, 2011], 2006, None, totals=False)
+    base = fp.walk_forward(df, [2010, 2011], 2006, None, totals=False, buckets=False)
     shocked = df.with_columns(
         margin=pl.when(pl.col("season") >= 2011).then(pl.col("margin") + 50).otherwise(pl.col("margin"))
     )
-    again = fp.walk_forward(shocked, [2010, 2011], 2006, None, totals=False)
+    again = fp.walk_forward(shocked, [2010, 2011], 2006, None, totals=False, buckets=False)
     a, b = base.filter(pl.col("season") == 2010), again.filter(pl.col("season") == 2010)
     assert np.allclose(a["pred_margin"].to_numpy(), b["pred_margin"].to_numpy())
     # 2011's own results do not move 2011's constants either
@@ -99,3 +122,122 @@ def test_calibration_slope_is_one_on_calibrated_probabilities(fp):
     y = (rng.uniform(size=p.size) < p).astype(float)
     a, b = fp.calibration_slope(y, p)
     assert b == pytest.approx(1.0, abs=0.08) and a == pytest.approx(0.0, abs=0.06)
+
+
+def test_attach_skips_a_missing_cutoff_and_other_seasons(fp):
+    """No cutoff-6 rating: a week-6 game falls back to cutoff 5, never 7, and never another season's row."""
+    games = pl.DataFrame({"game_id": ["g"], "season": [2024], "week": [6], "home_team": ["A"], "away_team": ["B"]})
+    ratings = pl.DataFrame(
+        {
+            "season": [2024, 2024, 2023, 2024, 2024],
+            "cutoff": [5, 7, 6, 5, 7],
+            "team": ["A", "A", "A", "B", "B"],
+            "net": [0.1, 99.0, 50.0, -0.1, -99.0],
+            "n": [4, 6, 5, 3, 6],
+        }
+    )
+    out = fp.attach(games, ratings)
+    assert out["h_cutoff"][0] == 5 and out["a_cutoff"][0] == 5
+    assert out["diff"][0] == pytest.approx(0.2) and out["k"][0] == 3
+
+
+def test_attach_refuses_mismatched_team_dtypes(fp):
+    games = pl.DataFrame({"game_id": ["g"], "season": [2024], "week": [6], "home_team": [1], "away_team": [2]})
+    ratings = pl.DataFrame({"season": [2024], "cutoff": [5], "team": ["1"], "net": [0.1]})
+    with pytest.raises(TypeError):
+        fp.attach(games, ratings)
+
+
+def test_load_games_keeps_only_games_with_two_earlier_games_each(fp, monkeypatch):
+    """Both teams need 2+ earlier REG games; relocated codes map to today's; unplayed games drop."""
+    import sportsdataverse.nfl as nfl
+
+    rows = [  # (week, game_type, home, away, result)
+        (1, "REG", "STL", "A", 3),
+        (2, "REG", "STL", "B", 7),
+        (2, "REG", "A", "C", -3),
+        (3, "REG", "STL", "A", 1),  # kept: 2 and 2
+        (3, "REG", "C", "D", 4),  # dropped: C has 1, D has 0
+        (4, "REG", "A", "B", None),  # not played
+        (20, "POST", "STL", "A", 10),  # kept: playoffs see all REG games
+    ]
+    sched = pl.DataFrame(
+        {
+            "game_id": [f"g{i}" for i in range(len(rows))],
+            "season": [2006] * len(rows),
+            "week": [r[0] for r in rows],
+            "game_type": [r[1] for r in rows],
+            "home_team": [r[2] for r in rows],
+            "away_team": [r[3] for r in rows],
+            "location": ["Home"] * len(rows),
+            "result": [r[4] for r in rows],
+            "total": [40] * len(rows),
+            "spread_line": [1.5] * len(rows),
+            "total_line": [44.0] * len(rows),
+        }
+    )
+    monkeypatch.setattr(nfl, "load_nfl_schedule", lambda seasons: sched)
+    g = fp.load_games([2006]).sort("week")
+    assert g["game_id"].to_list() == ["g3", "g6"]
+    assert g["home_team"].to_list() == ["LA", "LA"] and g["post"].to_list() == [False, True]
+    assert g.filter(pl.col("game_id") == "g6")["home_team_prior"][0] == 3
+
+
+def test_summaries_ratings_use_only_earlier_weeks(fp, monkeypatch):
+    """Shifting EPA from week D on moves no rating with cutoff <= D, and does move a later one."""
+    import sportsdataverse.nfl as nfl
+
+    pbp = pl.read_parquet(fp.FIXTURES / "pbp_2023_sample.parquet").with_columns(
+        qtr=pl.lit(1), score_differential=pl.lit(0), down=pl.lit(1), season_type=pl.lit("REG"), location=pl.lit("Home")
+    )
+    shifted = pbp.with_columns(epa=pl.when(pl.col("week") >= 6).then(pl.col("epa") + 1.0).otherwise(pl.col("epa")))
+    monkeypatch.setattr(nfl, "load_nfl_model_pbp", lambda seasons: pbp)
+    base = fp.summaries_ratings(2023, [6, 9], check_published=False)
+    monkeypatch.setattr(nfl, "load_nfl_model_pbp", lambda seasons: shifted)
+    again = fp.summaries_ratings(2023, [6, 9], check_published=False)
+    j = base.join(again, on=["cutoff", "team"], suffix="_s")
+    early, late = j.filter(pl.col("cutoff") == 6), j.filter(pl.col("cutoff") == 9)
+    assert early.height == 32 and np.allclose(early["net"].to_numpy(), early["net_s"].to_numpy())
+    assert not np.allclose(late["net"].to_numpy(), late["net_s"].to_numpy())
+    assert early["n"].max() <= 5 and late["n"].max() <= 8
+
+
+def test_bucket_fit_recovers_a_slope_per_games_bucket(fp):
+    """One slope per games bucket of the weaker rating, shared HFA, and predict applies each game's own slope."""
+    rng = np.random.default_rng(3)
+    n = 60000
+    k = rng.integers(2, 17, n)
+    truth = {"2-3": 10.0, "4-5": 15.0, "6-8": 19.0, "9-99": 24.0}
+    slope = np.select([k <= 3, k <= 5, k <= 8], [10.0, 15.0, 19.0], 24.0)
+    diff, home = rng.normal(0, 0.3, n), rng.integers(0, 2, n).astype(float)  # slope SE about 0.4
+    df = pl.DataFrame({"diff": diff, "home": home, "k": k, "margin": slope * diff + 2.0 * home + rng.normal(0, 13, n)})
+    c = fp.fit_constants(df, totals=False, buckets=True)
+    for b, v in truth.items():
+        assert c["slope_by_games"][b] == pytest.approx(v, abs=1.5), b
+    assert c["hfa"] == pytest.approx(2.0, abs=0.4)
+    p = fp.predict(df.with_columns(spread_line=pl.lit(None, dtype=pl.Float64)), c)
+    expect = np.select(
+        [k <= 3, k <= 5, k <= 8], [c["slope_by_games"][b] for b in list(truth)[:3]], c["slope_by_games"]["9-99"]
+    )
+    assert np.allclose(p["pred_margin"].to_numpy(), expect * diff + c["hfa"] * home)
+    assert p["p_market"].null_count() == n
+
+
+def test_window_rule_keeps_the_default_on_a_tie(fp):
+    """The trailing window wins only when its paired log-loss gain is clearly below zero."""
+    rng = np.random.default_rng(4)
+    n = 4000
+    base = pl.DataFrame(
+        {
+            "game_id": [str(i) for i in range(n)],
+            "season": rng.integers(2011, 2026, n),
+            "week": rng.integers(3, 19, n),
+            "margin": rng.choice([-7.0, 7.0], n),
+            "p_home": rng.uniform(0.3, 0.7, n),
+        }
+    )
+    same = base.with_columns(pl.col("p_home") + 0.0)
+    assert fp.choose_window({"expanding": base, "trailing5": same})[0] == "expanding"
+    y = (base["margin"] > 0).to_numpy()
+    sharp = base.with_columns(p_home=pl.Series(np.where(y, 0.8, 0.2)))
+    assert fp.choose_window({"expanding": base, "trailing5": sharp})[0] == "trailing5"
