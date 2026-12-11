@@ -51,6 +51,19 @@ def run(dataset: str, frame: pl.DataFrame, ctx: CheckContext) -> list[Finding]:
                 actual=actual[col],
             )
         )
+    for col, (lacking, files) in ctx.partial_columns.items():
+        findings.append(
+            Finding(
+                "schema_contract",
+                Severity.WARN,
+                ctx.domain,
+                dataset,
+                f"column {col!r} absent from {lacking}/{files} files (null-filled in the union)",
+                locator={"column": col},
+                metric=float(lacking),
+                needs_judgment=True,
+            )
+        )
     for col in sorted(expected_cols & actual_cols):
         if actual[col] != ctx.schema[col]:
             is_key = col in ctx.join_keys

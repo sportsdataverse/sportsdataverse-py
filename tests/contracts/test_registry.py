@@ -128,19 +128,50 @@ def test_read_parquet_glob_heals_null_vs_string_dtype_divergence(tmp_path) -> No
     assert set(frame["game_id"].to_list()) == {1, 2}
 
 
-def test_read_parquet_glob_unions_a_season_that_adds_columns(tmp_path) -> None:
-    # #415: nfl_model_pbp 2026 carries 30 columns 2020-2025 lack; the strict read raised ComputeError
-    # ("schema lengths differ") and the CLI exited 1 with no findings. The union keeps every row and column.
-    from tools.validation.registry import _read_parquet_glob
+@pytest.mark.parametrize(
+    ("first", "second", "strict"),
+    [
+        ({"game_id": [1]}, {"game_id": [2], "new_flag": [True]}, pl.exceptions.SchemaError),  # a season adds one
+        ({"game_id": [1], "old": ["x"]}, {"game_id": [2]}, pl.exceptions.ColumnNotFoundError),  # a season drops one
+    ],
+    ids=["added", "dropped"],
+)
+def test_read_parquet_glob_unions_drifting_column_sets(tmp_path, first, second, strict) -> None:
+    # #415: nfl_model_pbp 2026 carries 30 columns 2020-2025 lack; the old fallback raised "schema lengths
+    # differ" and the CLI exited 1 with no findings. The union keeps every row and column, and records the fill.
+    from tools.validation.registry import _partial_columns, _read_parquet_glob
 
-    pl.DataFrame({"game_id": [1], "sparse": [None]}).write_parquet(tmp_path / "s2025.parquet")
-    pl.DataFrame({"game_id": [2], "sparse": ["x"], "new_flag": [True]}).write_parquet(tmp_path / "s2026.parquet")
+    pl.DataFrame(first).write_parquet(tmp_path / "s2025.parquet")
+    pl.DataFrame(second).write_parquet(tmp_path / "s2026.parquet")
     glob = str(tmp_path / "s*.parquet")
-
-    with pytest.raises((pl.exceptions.ComputeError, pl.exceptions.SchemaError)):
+    with pytest.raises(strict):
         pl.read_parquet(glob)
 
     frame = _read_parquet_glob(glob).sort("game_id")
-    assert frame.columns == ["game_id", "sparse", "new_flag"]
-    assert frame.schema["sparse"] == pl.String
-    assert frame["new_flag"].to_list() == [None, True]
+    extra = (set(first) ^ set(second)).pop()
+    assert frame.height == 2 and set(frame.columns) == {"game_id", extra}
+    assert frame[extra].null_count() == 1
+    assert _partial_columns(glob) == {extra: (1, 2)}
+
+
+def test_read_parquet_glob_with_no_match_is_file_not_found(tmp_path) -> None:
+    from tools.validation.registry import _read_parquet_glob
+
+    with pytest.raises(FileNotFoundError):
+        _read_parquet_glob(str(tmp_path / "none_*.parquet"))
+
+
+def test_partial_columns_warn_in_schema_contract_and_skip_the_sweep() -> None:
+    from sportsdataverse.validation.findings import CheckContext
+    from tools.validation.checks import schema_contract, sweep
+
+    frame = pl.DataFrame({"game_id": [1, 2], "new_flag": [None, True]})
+    ctx = CheckContext(
+        domain="nfl",
+        dataset="toy",
+        schema={"game_id": "Int64", "new_flag": "Boolean"},
+        partial_columns={"new_flag": (1, 2)},
+    )
+    found = [f.message for f in schema_contract.run("toy", frame, ctx)]
+    assert found == ["column 'new_flag' absent from 1/2 files (null-filled in the union)"]
+    assert not [f for f in sweep.run("toy", frame, ctx) if "new_flag" in f.message]

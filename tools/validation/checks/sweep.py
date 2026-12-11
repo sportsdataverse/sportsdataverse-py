@@ -57,6 +57,8 @@ def run(dataset: str, frame: pl.DataFrame, ctx: CheckContext) -> list[Finding]:
     null_floor = ctx.thresholds.get("null_rate_warn", 0.5)
     null_counts = frame.null_count()
     for col in frame.columns:
+        if col in ctx.partial_columns:  # the union's null fill, reported by schema_contract
+            continue
         rate = null_counts.select(pl.col(col)).item() / height
         if rate > null_floor:
             findings.append(

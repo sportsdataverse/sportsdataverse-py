@@ -155,7 +155,8 @@ class CheckContext:
     ``domain`` / ``dataset`` name it; ``schema`` and ``required_columns`` are its contract;
     ``join_keys``, ``prob_groups`` (columns that must sum to 1), ``range_constraints``,
     ``lag_columns`` / ``cumulative_columns`` (leakage checks, grouped by ``group_key``) and
-    ``expected_constant_columns`` drive the individual checks; ``oracle``, ``prior_frame`` (the
+    ``expected_constant_columns`` drive the individual checks; ``partial_columns`` maps a column
+    some of the dataset's files lack to ``(files lacking it, files)``; ``oracle``, ``prior_frame`` (the
     previous release) and ``thresholds`` feed the parity and drift checks. A check reads only the
     fields it needs.
 
@@ -184,3 +185,4 @@ class CheckContext:
     cumulative_columns: tuple[str, ...] = ()
     group_key: str = "game_id"
     expected_constant_columns: tuple[str, ...] = ()
+    partial_columns: dict[str, tuple[int, int]] = field(default_factory=dict)
