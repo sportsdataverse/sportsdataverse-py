@@ -24,7 +24,7 @@ from sportsdataverse.nfl.nfl_prediction_constants import (
     get_constants,
     season_hfa_prior,
 )
-from sportsdataverse.nfl.nfl_ratings import efficiency_ratings
+from sportsdataverse.nfl.nfl_ratings import efficiency_ratings, tapered_ratings_config
 
 FIX = Path(__file__).parent / "fixtures" / "qb_layer"
 JSON = Path(__file__).parents[2] / "tools" / "models" / "nfl_prediction" / "qb_layer_constants.json"
@@ -140,7 +140,9 @@ def test_base_arm_is_the_shipped_spine(data, starters):
         .filter(pl.col("game_date") < "2025-10-05")
         .with_columns(pl.col("game_id").cast(pl.Utf8), gameday=pl.col("game_date").str.to_date())
     )
-    eff = efficiency_ratings(plays, hfa_prior=season_hfa_prior(2025, RatingsConfig())[0])  # the shipped prior (NM-0306)
+    # the shipped prior and its taper to the weeks the plays reach (NM-0306)
+    cfg = tapered_ratings_config(RatingsConfig(), plays)
+    eff = efficiency_ratings(plays, config=cfg, hfa_prior=season_hfa_prior(2025, RatingsConfig())[0])
     net = dict(zip(eff["team_id"].to_list(), eff["adj_net"].to_list()))
     assert g["base_margin"] == pytest.approx(predict_margin(net["CIN"], net["DET"], False))
 

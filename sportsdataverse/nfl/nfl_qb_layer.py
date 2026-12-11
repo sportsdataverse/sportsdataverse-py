@@ -48,7 +48,7 @@ from sportsdataverse.nfl.nfl_prediction_constants import (
     get_qb_layer_constants,
     season_hfa_prior,
 )
-from sportsdataverse.nfl.nfl_ratings import efficiency_ratings
+from sportsdataverse.nfl.nfl_ratings import efficiency_ratings, tapered_ratings_config
 
 __all__ = [
     "nfl_expected_starters",
@@ -642,9 +642,13 @@ def nfl_qb_predict_games(
         window = plays.filter((pl.col("season") == season) & (pl.col("gameday") < as_of))
         if window.height == 0:
             continue
-        # the base arm IS nfl_ratings + nfl_predict_games, so it takes the same home-field prior (NM-0306)
+        # the base arm IS nfl_ratings + nfl_predict_games, so it takes the same home-field prior and taper (NM-0306)
         prior = season_hfa_prior(season, rcfg)
-        eff = efficiency_ratings(window, config=rcfg, hfa_prior=None if prior is None else prior[0])
+        eff = efficiency_ratings(
+            window,
+            config=tapered_ratings_config(rcfg, window),
+            hfa_prior=None if prior is None else prior[0],
+        )
         net = dict(zip(eff["team_id"].to_list(), eff["adj_net"].to_list(), strict=True))
         values = nfl_qb_values(db, as_of_date=as_of, config=cfg)
         vmap = dict(zip(values["qb_id"].to_list(), values["qb_value"].to_list(), strict=True))
@@ -678,7 +682,10 @@ def _prep_games_and_plays(schedule: pl.DataFrame, pbp: pl.DataFrame) -> tuple[pl
         _team("away_team"),
     )
     plays = pbp.select(
-        *_RIDGE_COLS, pl.col("season").cast(pl.Int64), _to_date("game_date").alias("gameday")
+        *_RIDGE_COLS,
+        pl.col("season").cast(pl.Int64),
+        pl.col("week").cast(pl.Int64),
+        _to_date("game_date").alias("gameday"),
     ).with_columns(pl.col("game_id").cast(pl.Utf8), *(_team(c) for c in ("posteam", "defteam", "home_team")))
     return sched, plays
 

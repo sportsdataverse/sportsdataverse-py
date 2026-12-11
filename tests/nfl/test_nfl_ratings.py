@@ -16,6 +16,7 @@ from sportsdataverse.nfl.nfl_ratings import (
     fei_ratings,
     opponent_adjusted_ridge,
     special_teams_ratings,
+    tapered_ratings_config,
 )
 
 
@@ -121,18 +122,23 @@ def test_nfl_ratings_schema_asof_and_nonmarket(monkeypatch):
     week2 = mod.nfl_ratings(2023, as_of_date=dt.date(2023, 9, 17))
     assert week2.filter(pl.col("team_id") == "A").row(0, named=True)["games"] == 1
     # ...and the drive fit sees the same boundary: week 2's fei_* are a fit on game 1 alone,
-    # with its home term shrunk toward the 2023 prior (NM-0306), which moves the levels.
+    # with its home term shrunk toward the 2023 prior (NM-0306) at week 1's tapered weight.
     game1_plays = _fake_pbp().filter(pl.col("game_id") == "2023_01_B_A")
     prior = season_hfa_prior(2023, RatingsConfig())
     assert prior is not None
-    game1 = fei_ratings(game1_plays, hfa_prior=prior[1]).sort("team_id")
+    week1_cfg = tapered_ratings_config(RatingsConfig(), game1_plays)
+    assert week1_cfg.hfa_prior_games == npc.hfa_prior_weight(2023, 1, RatingsConfig()) > 0
+    game1 = fei_ratings(game1_plays, config=week1_cfg, hfa_prior=prior[1]).sort("team_id")
     fei_cols = ["team_id", "fei_off", "fei_def", "fei_net"]
     assert_frame_equal(week2.select(fei_cols).sort("team_id"), game1, abs_tol=1e-12)
     assert not week2.select(fei_cols).sort("team_id").equals(full.select(fei_cols).sort("team_id"))
     free = fei_ratings(game1_plays).sort("team_id")
     assert (week2.sort("team_id")["fei_net"] - free["fei_net"]).abs().max() > 1e-3
-    # ...and so does the per-play fit: nfl_ratings hands efficiency_ratings the play prior.
+    # ...and so does the per-play fit: nfl_ratings hands efficiency_ratings the play prior and the
+    # weight its weeks leave (two weeks in the full call, one as of week 2).
     assert seen and all(kw.get("hfa_prior") == prior[0] for kw in seen_kw)
+    weights = [kw["config"].hfa_prior_games for kw in seen_kw[:2]]
+    assert weights == [npc.hfa_prior_weight(2023, w, RatingsConfig()) for w in (2, 1)]
 
     pdf = mod.nfl_ratings(2023, return_as_pandas=True)
     assert not isinstance(pdf, pl.DataFrame)
@@ -362,6 +368,29 @@ def test_ratings_config_rejects_a_negative_home_prior_weight():
         RatingsConfig(hfa_prior_seasons=-1)
     with pytest.raises(ValueError, match="finite"):
         RatingsConfig(hfa_prior_games=float("nan"))
+    for bad in (0.0, -1.0, float("inf")):
+        with pytest.raises(ValueError, match="hfa_prior_taper"):
+            RatingsConfig(hfa_prior_taper=bad)
+
+
+@pytest.mark.parametrize(("season", "weeks"), [(2020, 17), (2023, 18)])
+def test_the_prior_weight_tapers_to_exactly_zero_at_the_last_regular_season_week(season, weeks):
+    cfg = RatingsConfig()
+    assert npc.nfl_regular_season_weeks(season) == weeks
+    w = [npc.hfa_prior_weight(season, k, cfg) for k in range(weeks + 5)]  # past it: playoff weeks
+    assert w[0] == cfg.hfa_prior_games
+    assert all(a > b for a, b in zip(w[: weeks + 1], w[1 : weeks + 1]))  # strictly down to the end
+    assert w[weeks - 1] > 0.0
+    assert w[weeks:] == [0.0] * 5
+
+
+def test_tapered_config_reads_the_latest_season_and_caps_playoff_weeks():
+    cfg = RatingsConfig()
+    frame = pl.DataFrame({"season": [2022, 2023, 2023], "week": [22, 3, 5]})
+    assert tapered_ratings_config(cfg, frame).hfa_prior_games == npc.hfa_prior_weight(2023, 5, cfg)
+    playoffs = pl.DataFrame({"season": [2023, 2023], "week": [18, 20]})
+    assert tapered_ratings_config(cfg, playoffs).hfa_prior_games == 0.0
+    assert tapered_ratings_config(cfg, playoffs.head(0)) == cfg
 
 
 def test_pooled_nfl_ratings_shrink_toward_the_earliest_seasons_prior(monkeypatch):

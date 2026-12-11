@@ -14374,8 +14374,8 @@
   group: nfl-fei
   finding: nfl-fei
   file: sportsdataverse/nfl/nfl_ratings.py
-  snippet: '.pipe(_add_fei, fei_ratings(dated, config=cfg, hfa_prior=prior[1]))'
-  mutant: '.pipe(_add_fei, fei_ratings(plays, config=cfg, hfa_prior=prior[1]))'
+  snippet: '.pipe(_add_fei, fei_ratings(dated, config=fit_cfg, hfa_prior=prior[1]))'
+  mutant: '.pipe(_add_fei, fei_ratings(plays, config=fit_cfg, hfa_prior=prior[1]))'
   test: tests/nfl/test_nfl_ratings.py -k schema_asof
   expected: kill
   note: the drive fit honors the as_of_date boundary like the per-play fits
@@ -14417,6 +14417,42 @@
   note: the all-null warning fires only when the drive fit is empty
 
 # --- NM-0306: NFL home-field term shrunk toward the prior seasons (nfl_ratings) -------------------
+- id: nfl-hfa-prior-taper-never-reaches-zero
+  group: nfl-hfa-prior
+  finding: NM-0306
+  file: sportsdataverse/nfl/nfl_prediction_constants.py
+  snippet: 'left = max(0.0, 1.0 - weeks_played / nfl_regular_season_weeks(season))'
+  mutant: 'left = max(0.05, 1.0 - weeks_played / nfl_regular_season_weeks(season))'
+  test: tests/nfl/test_nfl_ratings_oracle.py::test_a_full_season_is_the_free_fit
+  expected: kill
+  note: A floor on the taper leaves the prior in a season's final ratings, which the owner ruled must be the free fit (2026-12-11).
+- id: nfl-ratings-skips-the-hfa-taper
+  group: nfl-hfa-prior
+  finding: NM-0306
+  file: sportsdataverse/nfl/nfl_ratings.py
+  snippet: 'fit_cfg = tapered_ratings_config(cfg, dated)'
+  mutant: 'fit_cfg = cfg'
+  test: tests/nfl/test_nfl_ratings_oracle.py::test_a_full_season_is_the_free_fit
+  expected: kill
+  note: Without the taper the full-season home term keeps the prior's untapered weight (2022 flips sign).
+- id: nfl-hfa-taper-playoff-weeks-uncapped
+  group: nfl-hfa-prior
+  finding: NM-0306
+  file: sportsdataverse/nfl/nfl_ratings.py
+  snippet: 'weeks = min(int(plays.filter(pl.col("season") == season)["week"].max()), nfl_regular_season_weeks(season))'
+  mutant: 'weeks = int(plays.filter(pl.col("season") == season)["week"].min())'
+  test: tests/nfl/test_nfl_ratings.py::test_tapered_config_reads_the_latest_season_and_caps_playoff_weeks
+  expected: kill
+  note: The taper must read the latest week the plays reach, capped at the regular season.
+- id: nfl-qb-base-arm-skips-the-hfa-taper
+  group: nfl-hfa-prior
+  finding: NM-0306
+  file: sportsdataverse/nfl/nfl_qb_layer.py
+  snippet: 'config=tapered_ratings_config(rcfg, window),'
+  mutant: 'config=rcfg,'
+  test: tests/nfl/test_nfl_qb_layer.py::test_base_arm_is_the_shipped_spine
+  expected: kill
+  note: The QB layer's base arm must stay equal to nfl_ratings, taper included.
 - id: nfl-hfa-prior-pooled-earliest-season
   group: nfl-hfa-prior
   finding: NM-0306
@@ -14511,8 +14547,8 @@
   group: nfl-hfa-prior
   finding: NM-0306
   file: sportsdataverse/nfl/nfl_ratings.py
-  snippet: 'fei_ratings(dated, config=cfg, hfa_prior=prior[1])'
-  mutant: 'fei_ratings(dated, config=cfg)'
+  snippet: 'fei_ratings(dated, config=fit_cfg, hfa_prior=prior[1])'
+  mutant: 'fei_ratings(dated, config=fit_cfg)'
   test: tests/nfl/test_nfl_ratings.py::test_nfl_ratings_schema_asof_and_nonmarket
   expected: kill
   note: nfl_ratings, which builds the weekly vintages, must pass the season's drive prior.
@@ -14520,8 +14556,8 @@
   group: nfl-hfa-prior
   finding: NM-0306
   file: sportsdataverse/nfl/nfl_ratings.py
-  snippet: 'efficiency_ratings(dated, config=cfg, hfa_prior=prior[0])'
-  mutant: 'efficiency_ratings(dated, config=cfg)'
+  snippet: 'efficiency_ratings(dated, config=fit_cfg, hfa_prior=prior[0])'
+  mutant: 'efficiency_ratings(dated, config=fit_cfg)'
   test: tests/nfl/test_nfl_ratings.py::test_nfl_ratings_schema_asof_and_nonmarket
   expected: kill
   note: nfl_ratings must pass the season's per-play prior.

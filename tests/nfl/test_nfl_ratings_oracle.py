@@ -11,12 +11,19 @@ Observed at fit time (ridge_lambda=25, competitive wp window 0.05-0.95):
 gates read ``pbp_2023_drives.parquet``, the same season with drive ids.
 """
 
+import dataclasses
+import datetime as dt
 from pathlib import Path
 
 import polars as pl
 import pytest
 
-from sportsdataverse.nfl.nfl_prediction_constants import RatingsConfig, season_hfa_prior, spearman_corr
+from sportsdataverse.nfl.nfl_prediction_constants import (
+    RatingsConfig,
+    hfa_prior_weight,
+    season_hfa_prior,
+    spearman_corr,
+)
 from sportsdataverse.nfl.nfl_ratings import (
     _efficiency_fit,
     _fei_fit,
@@ -179,30 +186,70 @@ def test_hfa_prior_steadies_the_week_one_home_term(fixture, fit, net):
     """NM-0306: the week-2 vintage (week 1's 16 games alone) no longer takes its home edge from them.
 
     Fit freely on week 1 of 2023 the home term comes out -0.117 EPA per play and -0.262 per
-    drive. Shrunk toward the 2023 prior it lands near the prior and the team levels move; a
-    full season keeps about ``n / (n + hfa_prior_games)`` of its own estimate. Observed: the
-    shrunk term keeps 2% (play) / 6% (drive) of the free fit's distance from the prior (ceiling
-    25%; week 1's 16 games against 128 would keep about 11% in expectation), and the largest
-    team move is 0.045 EPA per play / 0.111 per drive (floor 0.01).
+    drive. Shrunk toward the 2023 prior with the shipped tapered weight after one week (about
+    2036 games) it lands at the prior and the team levels move. Observed: the shrunk term keeps
+    0.1% (play) / 0.4% (drive) of the free fit's distance from the prior (ceiling 5%), and the
+    largest team move is 0.045 EPA per play / 0.118 per drive (floor 0.01). The penalty math itself: a constant weight of G games on a fit of
+    ``n`` games keeps about ``n / (n + G)`` of its own estimate (checked on the full season).
     """
     cfg = RatingsConfig()
+    week1_cfg = dataclasses.replace(cfg, hfa_prior_games=hfa_prior_weight(2023, 1, cfg))
     prior = season_hfa_prior(2023, cfg)
     assert prior is not None
     p = prior[0] if net == "adj_net" else prior[1]
     plays = pl.read_parquet(FIXTURES / fixture)
     week1 = plays.filter(pl.col("game_id").str.slice(5, 2) == "01")
     assert week1["game_id"].n_unique() == 16
-    free, h_free = fit(week1, cfg, None)
-    shrunk, h = fit(week1, cfg, p)
+    free, h_free = fit(week1, week1_cfg, None)
+    shrunk, h = fit(week1, week1_cfg, p)
     assert h_free < -0.1, h_free
-    assert abs(h - p) < 0.25 * abs(h_free - p), (h, h_free, p)
+    assert abs(h - p) < 0.05 * abs(h_free - p), (h, h_free, p)
     assert free.schema["team_id"] == shrunk.schema["team_id"]
     moved = free.join(shrunk, on="team_id", suffix="_s").select((pl.col(net) - pl.col(f"{net}_s")).abs().max()).item()
     assert moved > 0.01, moved
     n = plays["game_id"].n_unique()
-    _, full_free = fit(plays, cfg, None)
-    _, full = fit(plays, cfg, p)
-    assert full - p == pytest.approx((full_free - p) * n / (n + cfg.hfa_prior_games), rel=0.02)
+    const = RatingsConfig(hfa_prior_games=128.0)
+    _, full_free = fit(plays, const, None)
+    _, full = fit(plays, const, p)
+    assert full - p == pytest.approx((full_free - p) * n / (n + const.hfa_prior_games), rel=0.02)
+
+
+@pytest.mark.parametrize("season", [2022, 2023])
+def test_a_full_season_is_the_free_fit(season, monkeypatch):
+    """NM-0306 (owner, 2026-12-11): the prior steers early vintages only; once the regular season is
+    in its weight is exactly 0, so a season's final ratings are the free fit, ``fei_*`` too. (2022's
+    untapered full-season drive term flipped sign: +0.012 free, -0.018 shrunk.)"""
+    import importlib
+
+    from polars.testing import assert_frame_equal
+
+    mod = importlib.import_module("sportsdataverse.nfl.nfl_ratings")
+    plays = pl.read_parquet(FIXTURES / f"pbp_{season}_ridge.parquet")
+    monkeypatch.setattr(mod, "load_nfl_pbp", lambda seasons, **kw: plays.drop("gameday"))
+    monkeypatch.setattr(mod, "load_nfl_schedule", lambda seasons, **kw: plays.select("game_id", "gameday").unique())
+    assert season_hfa_prior(season, RatingsConfig()) is not None  # a prior exists: only the taper frees it
+    shipped = mod.nfl_ratings(season)
+    assert_frame_equal(shipped, mod.nfl_ratings(season, config=RatingsConfig(hfa_prior_games=0.0)))
+    # mid-season the prior still steers: week 6's vintage differs from the free one
+    early = dt.date(season, 10, 12)
+    assert not mod.nfl_ratings(season, as_of_date=early).equals(
+        mod.nfl_ratings(season, as_of_date=early, config=RatingsConfig(hfa_prior_games=0.0))
+    )
+
+
+@pytest.mark.parametrize("season", [2022, 2023])
+def test_season_hfa_table_matches_the_free_fits(season):
+    """``NFL_SEASON_HFA`` must track the shipped fits: a change to a ridge penalty, the play filter
+    or the drive definition that moves a season's free home terms makes every prior stale. The
+    ``pbp_{season}_ridge`` fixtures are the whole season (REG + POST), at float32 EPA."""
+    from sportsdataverse.nfl.nfl_prediction_constants import NFL_SEASON_HFA
+
+    plays = pl.read_parquet(FIXTURES / f"pbp_{season}_ridge.parquet")
+    free = RatingsConfig(hfa_prior_games=0.0)
+    games, play, drive = NFL_SEASON_HFA[season]
+    assert plays["game_id"].n_unique() == games
+    assert _efficiency_fit(plays, free, None)[1] == pytest.approx(play, abs=1e-4)
+    assert _fei_fit(plays, free, None)[1] == pytest.approx(drive, abs=1e-4)
 
 
 def test_season_hfa_table_matches_the_free_drive_fit_on_2023():

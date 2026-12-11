@@ -1,6 +1,7 @@
-- **NFL:** `nfl_ratings` shrinks the home-field term of its `adj_*` and `fei_*` fits toward the games-weighted mean
-  of the prior seasons' full-season fits (`season_hfa_prior`, `NFL_SEASON_HFA`), so an early vintage no longer
-  takes its home edge from one or two weeks of games; a full season keeps about 69% of its own. (#1622)
-- **NFL:** `RatingsConfig.hfa_prior_games` / `hfa_prior_seasons` set the shrink (0 games fits freely);
-  `efficiency_ratings` / `fei_ratings` take `hfa_prior=` and fit freely by default. (#1622)
-- **Common:** `opponent_adjusted_ridge` gains `home_prior`, the value a penalized home term shrinks toward. (#1622)
+- **NFL:** early-season `nfl_ratings` vintages move and final ratings don't: the `adj_*` / `fei_*` home-field term is
+  pulled toward the prior seasons' mean (`season_hfa_prior`, `NFL_SEASON_HFA`) with a weight that tapers to exactly
+  0 once the regular season is played (`hfa_prior_weight`), so a full season is the free fit. (#1625)
+- **NFL:** `RatingsConfig.hfa_prior_games` / `hfa_prior_seasons` / `hfa_prior_taper` set the prior (2048 / 3 / 0.1;
+  0 games fits freely); `efficiency_ratings` / `fei_ratings` take `hfa_prior=` and fit freely by default. (#1625)
+- **NFL:** the QB layer's base arm (`nfl_qb_layer`) uses the same tapered prior as `nfl_ratings`. (#1625)
+- **Common:** `opponent_adjusted_ridge` gains `home_prior`, the value a penalized home term shrinks toward. (#1625)
