@@ -208,3 +208,25 @@ def test_wbb_halves_era_late_free_throws(monkeypatch: pytest.MonkeyPatch) -> Non
     assert (espn["home"][-1], espn["away"][-1]) == (52, 54) and _last(out) == (54, 56)
     assert _changed_rows(out, espn) == 2
     assert _never_falls(out)
+
+
+@pytest.mark.parametrize("lg", ["nba", "wbb"])
+def test_a_stored_signed_game_spread_is_published_unsigned(lg: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Old captures baked ESPN's signed spread into ``gameSpread``; the release stores it unsigned (NM-0201).
+
+    Mutated in-test: the real ``summary_nba.json`` payload with every play's line rewritten to the old shape
+    (available, a -4.5 ``gameSpread``, home favored, ``homeTeamSpread`` +4.5). The builder is shared, so
+    the WBB builder reads the same payload.
+    """
+    final = _final("nba", "summary_nba.json", monkeypatch)
+    old = {"gameSpread": -4.5, "homeFavorite": True, "gameSpreadAvailable": True, "homeTeamSpread": 4.5}
+    final["plays"] = [{**p, **old} for p in final["plays"]]
+    out = BUILDERS[lg](final)
+    assert out["game_spread"].unique().to_list() == [4.5]
+    assert out["home_team_spread"].unique().to_list() == [4.5]  # the side is kept, positive = home favored
+    assert out["home_favorite"].unique().to_list() == [True]
+    # a stored flag that disagrees with the signed spread follows the spread; a pick'em keeps its flag
+    final["plays"] = [{**p, "homeFavorite": False} for p in final["plays"]]
+    assert BUILDERS[lg](final)["home_favorite"].unique().to_list() == [True]
+    final["plays"] = [{**p, "gameSpread": 0.0, "homeTeamSpread": 0.0} for p in final["plays"]]
+    assert BUILDERS[lg](final)["home_favorite"].unique().to_list() == [False]

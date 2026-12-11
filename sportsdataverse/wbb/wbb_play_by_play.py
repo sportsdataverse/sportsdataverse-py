@@ -415,7 +415,20 @@ def _null_unavailable_line(df: pl.DataFrame) -> pl.DataFrame:
 
     A game with no betting line has no line columns, never an invented one: stored payloads processed
     before the pickcenter fix carry a 2.5-point home-favored line with ``gameSpreadAvailable`` False.
+    ``game_spread`` is stored unsigned: older payloads baked ESPN's signed spread into it, and the side
+    lives in ``home_team_spread`` (positive = home favored; owner 2026-12-11, NM-0201), which a nonzero
+    one also writes into ``home_favorite`` (a pick'em keeps the stored flag).
     """
+    if "game_spread" in df.columns:
+        df = df.with_columns(pl.col("game_spread").abs())
+    if "home_team_spread" in df.columns and "home_favorite" in df.columns:
+        hts = pl.col("home_team_spread")
+        df = df.with_columns(
+            pl.when(hts.is_not_null() & (hts != 0))
+            .then(hts > 0)
+            .otherwise(pl.col("home_favorite"))
+            .alias("home_favorite")
+        )
     if "game_spread_available" not in df.columns:
         return df
     no_line = pl.col("game_spread_available").fill_null(False) == False
