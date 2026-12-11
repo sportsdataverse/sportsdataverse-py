@@ -9,6 +9,8 @@ game type; see ``tests/fixtures/mlb_statcast/README.md``), never synthetic.
 
 from __future__ import annotations
 
+import warnings
+
 
 import numpy as np
 import polars as pl
@@ -29,8 +31,8 @@ from sportsdataverse.mlb.mlb_pitch_features import pitch_features
 from sportsdataverse.mlb.mlb_stuff_plus import STUFF_FEATURES, mlb_stuff_plus
 
 # The game-types fixture is a sample with more postseason than regular-season
-# rows; a real season has ~60x more regular-season rows, so the thin-fit warning
-# does not apply to it.
+# rows; a real season has ~50x more regular-season rows, so the thin-fit warning
+# does not apply to it (test_a_healthy_frame_does_not_warn pins the other side).
 pytestmark = pytest.mark.filterwarnings("ignore:season_type='postseason'. the regular-season fit has")
 
 FIXTURE = "tests/fixtures/mlb_statcast/search_game_types_2025.parquet"
@@ -189,14 +191,21 @@ def test_stuff_and_command_plus_score_only_the_season_type(pitches: pl.DataFrame
         assert set(_of(feats, NEITHER)["pitcher"]) - set(only["pitcher"]), "fixture needs a pitcher outside the type"
 
 
-def test_pitch_features_regular_baseline_ignores_spring_training(pitches: pl.DataFrame) -> None:
-    """A pitcher's regular-season z-scores must not move when his spring
-    training / exhibition / postseason pitches are in the same frame."""
-    shared = set(_of(pitches, ["R"])["pitcher"]) & set(_of(pitches, ["S", "E"])["pitcher"])
-    assert shared, "fixture must hold a pitcher with both spring and regular-season pitches"
+def _tracked(frame: pl.DataFrame) -> pl.DataFrame:
+    return frame.filter(pl.col("release_speed").is_not_null())
+
+
+def test_pitch_features_regular_baseline_ignores_exhibition_pitches(pitches: pl.DataFrame) -> None:
+    """A pitcher's regular-season z-scores must not move when exhibition pitches
+    of his (with tracking data) are in the same frame. The fixture's spring
+    training rows carry no tracking data, so exhibition rows stand in."""
+    reg = _of(pitches, ["R"])
+    pid = reg["pitcher"].mode()[0]
+    extra = _tracked(_of(pitches, ["E"])).with_columns(pl.lit(pid).cast(reg["pitcher"].dtype).alias("pitcher"))
+    assert extra.height > 0
     key = ["game_pk", "at_bat_number", "pitch_number"]
-    whole = _of(pitch_features(pitches), ["R"]).sort(key)
-    alone = pitch_features(_of(pitches, ["R"])).sort(key)
+    whole = _of(pitch_features(pl.concat([reg, extra])), ["R"]).sort(key)
+    alone = pitch_features(reg).sort(key)
     for z in STUFF_FEATURES:
         np.testing.assert_allclose(whole[z].to_numpy(), alone[z].to_numpy(), rtol=0, atol=1e-12)
 
@@ -340,18 +349,40 @@ def test_a_thin_regular_season_fit_warns_for_the_postseason(pitches: pl.DataFram
         assert season_type_fit_frame(late_september, "postseason").height == 5
 
 
-def test_pitch_features_postseason_only_pitcher_ignores_spring_training(pitches: pl.DataFrame) -> None:
+def test_pitch_features_postseason_only_pitcher_ignores_exhibition_pitches(pitches: pl.DataFrame) -> None:
     """A pitcher with no regular-season pitch is standardized on his postseason
-    pitches, not on spring training ones."""
+    pitches, not on exhibition ones (spring training rows carry no tracking)."""
     post = _of(pitches, POSTSEASON)
     pid = post["pitcher"].mode()[0]
     mine = post.filter(pl.col("pitcher") == pid)
-    spring = _of(pitches, ["S"]).with_columns(pl.lit(pid).cast(pitches["pitcher"].dtype).alias("pitcher"))
+    extra = _tracked(_of(pitches, ["E"])).with_columns(pl.lit(pid).cast(pitches["pitcher"].dtype).alias("pitcher"))
+    assert extra.height > 0
     key = ["game_pk", "at_bat_number", "pitch_number"]
-    whole = _of(pitch_features(pl.concat([mine, spring])), POSTSEASON).sort(key)
+    whole = _of(pitch_features(pl.concat([mine, extra])), POSTSEASON).sort(key)
     alone = pitch_features(mine).sort(key)
     for z in STUFF_FEATURES:
         np.testing.assert_allclose(whole[z].to_numpy(), alone[z].to_numpy(), rtol=0, atol=1e-12)
+
+
+def test_a_healthy_frame_does_not_warn(pitches: pl.DataFrame) -> None:
+    """Regular-season rows outnumbering the postseason (as in any real pull)
+    give no thin-fit warning, from the helper or from a builder."""
+    healthy = pl.concat([_of(pitches, ["R"]), _of(pitches, POSTSEASON).head(50)])
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        assert season_type_fit_frame(healthy, "postseason").height == _of(pitches, ["R"]).height
+        mlb_expected_stats("2025-01-01", "2025-12-01", puller=_puller(healthy), season_type="postseason")
+
+
+@pytest.mark.parametrize("name", [n for n in _builders() if n not in ("x_era", "siera_like", "mlb_pitch_era")])
+def test_null_game_type_warns_once_per_builder_call(pitches: pl.DataFrame, name: str) -> None:
+    nulled = pitches.with_columns(
+        pl.when(pl.int_range(pl.len()) < 5).then(None).otherwise(pl.col("game_type")).alias("game_type")
+    )
+    with warnings.catch_warnings(record=True) as rec:
+        warnings.simplefilter("always")
+        _builders()[name](nulled)
+    assert sum("null game_type" in str(w.message) for w in rec) == 1
 
 
 def test_season_type_fit_frame_is_the_regular_season(pitches: pl.DataFrame) -> None:

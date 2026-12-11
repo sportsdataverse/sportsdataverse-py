@@ -299,13 +299,7 @@ def filter_season_type(pitches: pl.DataFrame, season_type: str = "regular") -> p
             regular = filter_season_type(pitches)
             postseason = filter_season_type(pitches, "postseason")
     """
-    codes = season_type_game_types(season_type)
-    if "game_type" not in pitches.columns:
-        raise ValueError(
-            "filter_season_type needs the Savant 'game_type' column to select the "
-            f"{season_type!r} season type, but the frame has no 'game_type' column "
-            "(a Savant pull cached before game_type was kept: delete it and pull again)"
-        )
+    out = _select_season_type(pitches, season_type)
     n_null = pitches["game_type"].null_count()
     if n_null:
         warnings.warn(
@@ -313,7 +307,6 @@ def filter_season_type(pitches: pl.DataFrame, season_type: str = "regular") -> p
             UserWarning,
             stacklevel=2,
         )
-    out = pitches.filter(pl.col("game_type").cast(pl.String).is_in(list(codes)))
     if season_type == "regular" and out.height == 0 and pitches.height > n_null:
         warnings.warn(
             f"no regular-season (game_type 'R') rows among {pitches.height} rows; the game_type "
@@ -322,6 +315,18 @@ def filter_season_type(pitches: pl.DataFrame, season_type: str = "regular") -> p
             stacklevel=2,
         )
     return out
+
+
+def _select_season_type(pitches: pl.DataFrame, season_type: str) -> pl.DataFrame:
+    """:func:`filter_season_type` without its warnings (validation kept)."""
+    codes = season_type_game_types(season_type)
+    if "game_type" not in pitches.columns:
+        raise ValueError(
+            "filter_season_type needs the Savant 'game_type' column to select the "
+            f"{season_type!r} season type, but the frame has no 'game_type' column "
+            "(a Savant pull cached before game_type was kept: delete it and pull again)"
+        )
+    return pitches.filter(pl.col("game_type").cast(pl.String).is_in(list(codes)))
 
 
 def season_type_fit_frame(pitches: pl.DataFrame, season_type: str = "regular") -> pl.DataFrame:
@@ -344,7 +349,10 @@ def season_type_fit_frame(pitches: pl.DataFrame, season_type: str = "regular") -
         frame holds no regular-season rows at all (a pull of October dates
         only), the postseason rows themselves, with a ``UserWarning``. A
         postseason fit on fewer regular-season rows than postseason rows (a
-        pull that starts in late September) warns too.
+        pull that starts in the last days of the regular season) warns too.
+        The null and absent ``game_type`` warnings are left to
+        :func:`filter_season_type`, which the builders call on the rows they
+        score, so a builder call warns once.
 
     Raises:
         ValueError: ``season_type`` is unknown, or ``pitches`` has no
@@ -358,15 +366,10 @@ def season_type_fit_frame(pitches: pl.DataFrame, season_type: str = "regular") -
             pitches = pull_statcast_season(2024)
             fit_rows = season_type_fit_frame(pitches, "postseason")
     """
-    season_type_game_types(season_type)
+    regular = _select_season_type(pitches, "regular")
     if season_type == "regular":
-        return filter_season_type(pitches, "regular")
-    with warnings.catch_warnings():
-        # the builder's own postseason filter warns about null game_type rows;
-        # an October-only frame gets the fit warning below, not a second one
-        warnings.simplefilter("ignore", UserWarning)
-        regular = filter_season_type(pitches, "regular")
-        n_post = filter_season_type(pitches, "postseason").height
+        return regular
+    n_post = _select_season_type(pitches, season_type).height
     if regular.height > 0:
         if regular.height < n_post:
             warnings.warn(
@@ -383,4 +386,4 @@ def season_type_fit_frame(pitches: pl.DataFrame, season_type: str = "regular") -
         UserWarning,
         stacklevel=2,
     )
-    return filter_season_type(pitches, season_type)
+    return _select_season_type(pitches, season_type)

@@ -27,11 +27,6 @@ FIXTURES = Path(__file__).resolve().parents[1] / "fixtures"
 URLS = json.loads((FIXTURES / "mlb_release" / "season_type_urls.json").read_text(encoding="utf-8"))
 GAME_TYPES = FIXTURES / "mlb_statcast" / "search_game_types_2025.parquet"
 
-# The game-types fixture is a sample with more postseason than regular-season
-# rows; a real season has ~60x more regular-season rows, so the thin-fit warning
-# does not apply to it.
-pytestmark = pytest.mark.filterwarnings("ignore:season_type='postseason'. the regular-season fit has")
-
 RELEASES = "https://github.com/sportsdataverse/sportsdataverse-data/releases/download"
 
 #: loader -> (release tag, stem): the seven tables published per season type, plus the
@@ -149,6 +144,8 @@ def test_below_floor_still_raises_for_postseason():
         mlb_loaders.load_mlb_xera(2014, season_type="postseason")
 
 
+# the game-types fixture holds more postseason than regular-season rows
+@pytest.mark.filterwarnings("ignore:season_type='postseason'. the regular-season fit has")
 def test_real_postseason_frame_round_trips(monkeypatch, real_oaa_direction):
     """A real postseason build read back through the loader stays a postseason table.
 
