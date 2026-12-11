@@ -205,12 +205,13 @@ actor slots' jerseys and positions (`tests/cfb/test_cfb_actor_details.py`); they
 Virginia Tech OT1 rows) and 401760426 (San Diego State @ New Mexico, 2025, two overtimes; New Mexico's OT2 timeout is
 filed under a second-quarter drive). They are not `summary_*` files at the top level, so the whole-game oracle does not
 pick them up.
-`nm0293/` holds 9 trimmed captures (the `trimmed` form above, fetched from the summary endpoint 2026-12-10,
+`nm0293/` holds 10 trimmed captures (the `trimmed` form above, fetched from the summary endpoint 2026-12-10,
 one request each) for the producer fixes behind the validation cron's CFB findings
 (`tests/cfb/test_cfb_nm0293_definitional_fixes.py`): 252440248 (Oregon @ Houston, 2005), 252460025 (Sacramento
 State @ California, 2005), 262872751 (Utah @ Wyoming, 2006), 292830166 (Utah State @ New Mexico State, 2009),
 302542097 (Old Dominion @ Campbell, 2010), 400869071 (Kentucky @ Louisville, 2016), 401281949 (Louisiana Tech @
-Mississippi State, 2021), 401856787 (Southern @ Houston, 2026) and 401861968 (Old Dominion @ UConn, 2026).
+Mississippi State, 2021), 401643788 (Northwestern State @ South Alabama, 2024), 401856787 (Southern @ Houston,
+2026) and 401861968 (Old Dominion @ UConn, 2026).
 `box_convention/` holds 3 trimmed captures (the `trimmed` form above, fetched from the summary endpoint 2026-11-19,
 one request each) for the NCAA box-score rushing convention (`tests/cfb/test_cfb_box_rushing_convention.py`):
 401856864 (Utah @ Arizona), 401856884 (Florida @ Kentucky) and 401856889 (Alabama @ Vanderbilt), all 2026 week 12.

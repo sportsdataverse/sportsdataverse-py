@@ -10,7 +10,8 @@ processor and asserts the row-level definition the published ``model_pbp`` broke
 * a first-quarter clock over 15:00 put ``start.TimeSecsRem`` past 1,800 (10 rows);
 * ESPN's negative distances on a real down were kept (49 rows);
 * a 2005 preamble ("OREGON drive start at 11:41 (1st), ") or a doubled 2021 text
-  ("Will Rogers pass incomplete pass complete ...") left the passer null.
+  ("Will Rogers pass incomplete pass complete ...") left the passer null;
+* a ball carrier named "Mckneely-Harris" made every run of his a kneel, so not a scrimmage play.
 """
 
 from __future__ import annotations
@@ -23,7 +24,7 @@ from pathlib import Path
 import polars as pl
 import pytest
 
-from sportsdataverse.cfb.cfb_pbp import CFBPlayProcess
+from sportsdataverse.cfb.cfb_pbp import _PASSER_PREAMBLE, CFBPlayProcess
 
 pytestmark = pytest.mark.filterwarnings("ignore::sportsdataverse.errors.DefaultOddsWarning")
 
@@ -50,8 +51,50 @@ def test_a_penalty_typed_completion_that_stood_is_a_pass() -> None:
 
 
 def test_a_row_holding_a_run_and_a_pass_is_the_run() -> None:
-    plays = _plays(401856787)  # 2026 replay text: "(Original Play: ... pass incomplete ...)"
+    plays = _plays(401856787)  # 2026: "... rush right ... fumbled ... (Original Play: ... pass incomplete ...)"
     assert plays.filter((pl.col("rush") == True) & (pl.col("pass") == True)).height == 0  # noqa: E712
+    both = plays.filter(pl.col("text").str.contains("C.Johnson rush right for 8 yards loss", literal=True))
+    assert both.height == 1 and both["rush"].item() and not both["pass"].item()
+
+
+def test_a_name_holding_kneel_is_not_a_kneel() -> None:
+    runs = _plays(401643788).filter(pl.col("text").str.contains("Mckneely", literal=True))  # 2024, Northwestern State
+    assert runs.height >= 4
+    assert not runs["kneel_down"].any() and runs["scrimmage_play"].all()
+    third_and_8 = runs.filter((pl.col("start.down") == 3) & (pl.col("start.distance") >= 5))
+    assert third_and_8.height >= 1 and third_and_8["passing_down"].all()
+
+
+@pytest.mark.parametrize(
+    ("text", "kept"),
+    [
+        ("OREGON drive start at 11:41 (1st), Kellen Clemens pass complete", "Kellen Clemens pass complete"),
+        ("1st and 10, clock 04:00, Kellen Clemens pass", "Kellen Clemens pass"),
+        ("Timeout OREGON, clock 00:15, Kellen Clemens pass", "Kellen Clemens pass"),
+        ("[PUNT], Coons, Travis pass complete to Parker, Sean", "Coons, Travis pass complete to Parker, Sean"),
+        ("Fake punt, Alex Wulfeck pass complete to Josh Bush", "Alex Wulfeck pass complete to Josh Bush"),
+        # no preamble: a comma after a yard line or in a "Last, First" name stays
+        (
+            "Coons, Travis pass complete to Parker, Sean for 16 yards",
+            "Coons, Travis pass complete to Parker, Sean for 16 yards",
+        ),
+        (
+            "Jon Smith pass complete to Bob Jones for 5 yards to the Mich25, out of bounds",
+            "Jon Smith pass complete to Bob Jones for 5 yards to the Mich25, out of bounds",
+        ),
+    ],
+)
+def test_the_passer_preamble_strip(text: str, kept: str) -> None:
+    assert pl.Series([text]).str.replace(_PASSER_PREAMBLE, "").item() == kept
+
+
+def test_no_player_name_column_holds_a_clause() -> None:
+    """Guard: the passer-preamble strip stays out of the shared name cleaner every *_player_name column runs."""
+    for game_id in (252440248, 252460025, 400869071, 401281949, 401643788, 401856787, 401861968):
+        plays = _plays(game_id)
+        for col in (c for c in plays.columns if c.endswith("_player_name") and plays[c].dtype == pl.String):
+            bad = plays.filter(pl.col(col).str.contains(r"(?i)out of bounds|end of play|^(?:to|at|for|by)\b"))
+            assert bad.height == 0, (game_id, col, bad[col].to_list()[:3])
 
 
 def test_a_sentinel_down_on_a_snap_is_repaired() -> None:

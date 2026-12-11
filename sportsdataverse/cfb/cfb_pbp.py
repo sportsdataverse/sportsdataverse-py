@@ -251,6 +251,14 @@ _SENTINEL_SNAP_TYPES = [
     "Fumble Return Touchdown",
 ]
 
+#: The clauses 2005-12 feeds put before the passer -- "OREGON drive start at 11:41 (1st), ", "1st and 10, ",
+#: "Timeout OREGON, clock 00:15, ", "[PUNT], ", "Fake punt, " -- which the 30-character passer window keeps and
+#: the name cleaner then nulls (NM-0293). Stripped from the text the passer is read from, and only there.
+_PASSER_PREAMBLE = (
+    r"^(?:[^,]*?(?:\d{1,2}:\d{2}\s*\(\w+\)|\b\d(?:st|nd|rd|th) and (?:\d+|goal)|(?i:clock)\s+\d{1,2}:\d{2}"
+    r"|(?i:timeout)\s+[^,]+|\[[A-Za-z ]+\]|(?i:fake (?:punt|field goal|fg))),\s*)+"
+)
+
 _FUMBLER_NAME = r"(?-i:[A-Z][\w'.\-]*(?:\s[A-Z][\w'.\-]*){0,2})"
 
 
@@ -543,14 +551,8 @@ _PLAYER_NAME_CLAUSE_CUT = (
 #: "up the middle"); a leading clock tag ("Clock 07:50, Kevin Kolb") is dropped.
 _PLAYER_NAME_CLAUSE_LEAD = (
     r"^(?:(?i:clock)\s+\d{1,2}:\d{2},\s*"
-    # a drive-start tag the window cut to "at 11:41 (1st), Kellen Clemens": ahead of the clause test
-    r"|.*\d{1,2}:\d{2}\s*\(\w+\),\s*"
     r"|(?:to|by|at|for|in|the|up|lateral|complete|incomplete|direct|from|returned|recovered|fumbled|muffed)"
-    r"(?:\s|$).*$"
-    # 2005's "OREGON drive start at 11:41 (1st), Kellen Clemens pass" or "1st and 10, clock 04:00, Kellen
-    # Clemens pass": the window keeps the preamble, which ends at a comma after a digit, ")" or "]"
-    # ("[PUNT], Coons, Travis"), or a fake-kick tag ("Fake punt, Alex Wulfeck pass") (NM-0293)
-    r"|.*[\d)\]],\s*|(?i:fake (?:punt|field goal|fg)),\s*)"
+    r"(?:\s|$).*$)"
 )
 #: After the cut, a name holding a digit (a spot such as "WAS30"), ESPN's "N/A" placeholder, a
 #: single character, or ESPN's literal play text "null" (401628559's blocked punt, C-L6) is not a name.
@@ -4796,7 +4798,9 @@ class CFBPlayProcess(object):
             | (
                 (pl.col("start.down") == -1)
                 & pl.col("type.text").is_in(_SENTINEL_SNAP_TYPES)
-                & ~pl.col("text").str.contains(r"(?i)two-point|2-?pt|conversion|extra point|\bPAT\b").fill_null(False)
+                & ~pl.col("text")
+                .str.contains(r"(?i:two[- ]point|2[- ]?pt|2-point|conversion|extra point)|\bPAT\b")
+                .fill_null(False)
             )
         )
         _prev_spot_ok = (
@@ -5060,6 +5064,8 @@ class CFBPlayProcess(object):
                 .then(
                     pl.when(_prev_spot_ok & (_prev_play("end.distance") > 0))
                     .then(pl.min_horizontal(_prev_play("end.distance"), pl.col("start.yardsToEndzone")))
+                    .when(_prev_spot_ok & (_prev_play("end.distance") == 0))
+                    .then(pl.col("start.yardsToEndzone"))
                     .otherwise(pl.min_horizontal(pl.lit(10), pl.col("start.yardsToEndzone")))
                 )
                 .otherwise(pl.col("start.distance"))
@@ -5691,15 +5697,21 @@ class CFBPlayProcess(object):
             .with_columns(
                 pl.when(pl.col("sack_vec") == True).then(True).otherwise(pl.col("pass")).alias("pass"),
             )
-            # A fumble row whose text holds two plays ("... rush ... fumbled ... pass incomplete", or a
-            # replay's "(Original Play: ... pass incomplete)") matches both regexes: the run is the
-            # ruling (NM-0293: 12 rows 2004-26 were both rush and pass). A sack stays a pass.
+            # A row whose text holds two plays ("... rush ... fumbled ... pass incomplete", or a replay's
+            # "(Original Play: ...)") matches both regexes (NM-0293: 12 rows 2004-26). The ruling decides: a
+            # pass when only it names one (the reversed call was the run), else the run. A sack stays a pass.
             .with_columns(
-                pl.when((pl.col("rush") == True) & (pl.col("sack_vec") == False))
-                .then(False)
-                .otherwise(pl.col("pass"))
-                .alias("pass"),
+                _both=(pl.col("rush") == True) & (pl.col("pass") == True) & (pl.col("sack_vec") == False),
+                _pass_ruling=_ruling_text()
+                .str.contains(r"(?i)pass (?:complete|incomplete|intercepted)")
+                .fill_null(False)
+                & ~_ruling_text().str.contains(r"(?i)\b(?:rush(?:es|ed)?|runs?|scrambles?|kneels?)\b").fill_null(False),
             )
+            .with_columns(
+                pl.when(pl.col("_both") & pl.col("_pass_ruling")).then(False).otherwise(pl.col("rush")).alias("rush"),
+                pl.when(pl.col("_both") & ~pl.col("_pass_ruling")).then(False).otherwise(pl.col("pass")).alias("pass"),
+            )
+            .drop("_both", "_pass_ruling")
         )
 
         return play_df
@@ -6764,7 +6776,8 @@ class CFBPlayProcess(object):
                 .when(
                     (pl.col("type.text") == "Penalty")
                     .and_(pl.col("text").str.contains(r"(?i)pass complete"))
-                    .and_(pl.col("penalty_no_play") == False),
+                    .and_(pl.col("penalty_no_play") == False)
+                    .and_(pl.col("pass") == True),
                 )
                 .then(True)
                 .when(
@@ -6782,7 +6795,11 @@ class CFBPlayProcess(object):
                     .and_(pl.col("text").str.contains("(?i)sacked") == False),
                 )
                 .then(True)
-                .when((pl.col("type.text") == "Fumble").and_(pl.col("text").str.contains("(?i)pass complete")))
+                .when(
+                    (pl.col("type.text") == "Fumble")
+                    .and_(pl.col("text").str.contains("(?i)pass complete"))
+                    .and_(pl.col("pass") == True)
+                )
                 .then(True)
                 .otherwise(False),
                 pass_attempt=pl.when(
@@ -7056,7 +7073,7 @@ class CFBPlayProcess(object):
                 .then(False)
                 .when(pl.col("pass") == True)
                 .then(False)
-                .when(pl.col("cleaned_text").str.contains(r"(?i)kneel"))
+                .when(pl.col("cleaned_text").str.contains(r"(?i)\bkneel"))  # not "Mckneely-Harris run" (NM-0293)
                 .then(True)
                 .when(pl.col("cleaned_text").str.contains(r"(?i)takes a knee"))
                 .then(True)
@@ -7756,7 +7773,7 @@ class CFBPlayProcess(object):
                 )
                 .then(
                     _extract_player_name(
-                        pl.col("text"),
+                        pl.col("text").str.replace(_PASSER_PREAMBLE, ""),
                         # the last arm: the Fox / CBS / Yahoo adapters' spike, "Hendrick Brooks spikes the ball."
                         r"(?i)(.{0,30} )pass |(?i)(.{0,30} )sacked\s+by|(?i)(.{0,30} )sacked for|(?i)(.{0,30} )incomplete|(?i)pass from (.{0,30} ) \( |(?i)(.{0,30} )spike[sd] the ball",
                         # a doubled text ("Will Rogers pass incomplete pass complete to ...", 2021) puts
@@ -7770,7 +7787,8 @@ class CFBPlayProcess(object):
                 )
                 .then(
                     _extract_player_name(
-                        pl.col("text"), r"(?i)(.{0,30} )sacked\s+by|(?i)(.{0,30} )sacked for"
+                        pl.col("text").str.replace(_PASSER_PREAMBLE, ""),
+                        r"(?i)(.{0,30} )sacked\s+by|(?i)(.{0,30} )sacked for",
                     ).str.replace(r"(?i)pass |(?i) sacked\s+by|(?i) sacked for|(?i) incomplete", ""),
                 )
                 .when((pl.col("pass") == True).and_(pl.col("type.text") == "Passing Touchdown"))
