@@ -205,7 +205,7 @@ actor slots' jerseys and positions (`tests/cfb/test_cfb_actor_details.py`); they
 Virginia Tech OT1 rows) and 401760426 (San Diego State @ New Mexico, 2025, two overtimes; New Mexico's OT2 timeout is
 filed under a second-quarter drive). They are not `summary_*` files at the top level, so the whole-game oracle does not
 pick them up.
-`nm0293/` holds 15 trimmed captures (the `trimmed` form above, fetched from the summary endpoint 2026-12-10,
+`nm0293/` holds 20 trimmed captures (the `trimmed` form above, fetched from the summary endpoint 2026-12-10,
 one request each) for the producer fixes behind the validation cron's CFB findings
 (`tests/cfb/test_cfb_nm0293_definitional_fixes.py`): 252440248 (Oregon @ Houston, 2005), 252460025 (Sacramento
 State @ California, 2005), 262872751 (Utah @ Wyoming, 2006), 292830166 (Utah State @ New Mexico State, 2009),
@@ -215,6 +215,10 @@ Mississippi State, 2021), 401643788 (Northwestern State @ South Alabama, 2024), 
 `aa1bc742f4` (`cfb/json/raw/{game_id}.json`): 282990235 (Southern Miss @ Memphis, 2008), 303030030 (Oregon @ USC,
 2010), 303312390 (South Florida @ Miami, 2010), 400547746 (Syracuse @ Clemson, 2014) and 401282230 (Louisiana Tech
 @ UTEP, 2021).
+Five serve the snap-state repair (`tests/cfb/test_cfb_nm0319_snap_state.py`, NM-0319): 401761632 (Texas State @
+Marshall, 2025), fetched from the summary endpoint 2026-12-10, and four trimmed 2026-12-11 from `cfbfastR-cfb-raw`
+`6082aaceec`: 242480201 (Bowling Green @ Oklahoma, 2004), 263150197 (Baylor @ Oklahoma State, 2006), 400548203
+(Utah State @ Arkansas State, 2014) and 400760493 (Army @ Eastern Michigan, 2015).
 `box_convention/` holds 3 trimmed captures (the `trimmed` form above, fetched from the summary endpoint 2026-11-19,
 one request each) for the NCAA box-score rushing convention (`tests/cfb/test_cfb_box_rushing_convention.py`):
 401856864 (Utah @ Arizona), 401856884 (Florida @ Kentucky) and 401856889 (Alabama @ Vanderbilt), all 2026 week 12.
