@@ -325,6 +325,40 @@ def test_roster_pairing_needs_five_shared_names_and_a_unique_best() -> None:
     ]  # 901 pairs first; then 900 has no rival for s1
 
 
+def test_roster_pairing_counts_shared_names_per_date_not_summed_across_dates() -> None:
+    d1, d2 = date(2025, 2, 14), date(2025, 2, 16)
+    espn_games = pl.DataFrame(
+        {
+            "espn_game_id": ["1", "2"],
+            "game_date": [d1, d2],
+            "home_espn_team_id": [900, 900],
+            "away_espn_team_id": [901, 901],
+        },
+        schema={
+            "espn_game_id": pl.Utf8,
+            "game_date": pl.Date,
+            "home_espn_team_id": pl.Int32,
+            "away_espn_team_id": pl.Int32,
+        },
+    )
+    # 3 shared names on one date and 2 on the other: 5 in all, but no date reaches the floor
+    rosters = pl.DataFrame(
+        [(1, 900, f"Player {c}") for c in "ABC"] + [(2, 900, f"Player {c}") for c in "DE"],
+        schema=["game_id", "team_id", "athlete_display_name"],
+        orient="row",
+    )
+    frames = {
+        "players": pl.DataFrame(
+            [("g1", "s1", f"Player {c}") for c in "ABC"] + [("g2", "s1", f"Player {c}") for c in "DE"],
+            schema=["nba_game_id", "nba_team_id", "nba_player_name"],
+            orient="row",
+        ),
+        "games": pl.DataFrame({"nba_game_id": ["g1", "g2"], "game_date": [d1, d2]}),
+    }
+    empty = pl.DataFrame(schema={"espn_team_id": pl.Int32, "nba_team_id": pl.Utf8, "match_confidence": pl.Float64})
+    assert _pair_exhibition_by_roster(empty, espn_games, rosters, frames, "nba").height == 0
+
+
 # Real-shaped Fox frames: the columns and the ids fox_nba_teams() / fox_nba_team_roster()
 # returned on 2026-10-11 (Fox rosters are today's, so Curry is on Golden State, Cleveland's
 # row is a player who was not on the 2015 Cavaliers).

@@ -367,8 +367,11 @@ def _pair_exhibition_by_roster(
     counts = (
         e.filter(pl.col("key") != "")
         .join(s, on=["game_date", "key"])
-        .group_by(["espn_team_id", f"{p}_team_id"])
+        .group_by(["game_date", "espn_team_id", f"{p}_team_id"])
         .agg(pl.col("key").n_unique().alias("n"))
+        # names shared on one date, never summed across dates; the best date stands for the pair
+        .group_by(["espn_team_id", f"{p}_team_id"])
+        .agg(pl.col("n").max())
         .filter(pl.col("n") >= _ROSTER_PAIR_FLOOR)
         .join(sizes, on="espn_team_id")
         .sort(["n", "espn_team_id", f"{p}_team_id"], descending=[True, False, False])
