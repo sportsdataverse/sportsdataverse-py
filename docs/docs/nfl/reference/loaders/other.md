@@ -432,7 +432,7 @@ Release: [nfl_model_pbp](https://github.com/sportsdataverse/sportsdataverse-data
 | `pass_weight` | Float64 | Weight applied to the paired EPA term when aggregating (observed 0.6, 0.9, 1.0). |
 | `rush_weight` | Float64 | Weight applied to the paired EPA term when aggregating (observed 0.6, 0.9, 1.0). |
 | `pen_weight` | Float64 | Weight applied to the paired EPA term when aggregating (observed 0.6, 0.9, 1.0). |
-| `action_play` | Boolean | True when qb_epa is non-zero, i.e. the play moved the QBR model's EPA (QBR model input). |
+| `action_play` | Boolean | True when qb_epa is non-zero (the play moved the QBR model's EPA), null when qb_epa is null (QBR model input). |
 | `success` | Float64 | Binary indicator whether epa > 0 in the given play. |
 | `first_down` | Float64 | Binary indicator if the play ended in a first down. |
 | `play` | Float64 | Binary indicator: 1 if the play was a 'normal' play (including penalties), 0 otherwise. |
