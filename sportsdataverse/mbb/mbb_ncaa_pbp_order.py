@@ -9,14 +9,14 @@ published order. All run on the parser's row dicts.
 from __future__ import annotations
 
 import re
-from typing import Any, Callable, Optional
+from typing import Any, Callable
 
 import polars as pl
 
 from .mbb_ncaa_event_lineups import _SUB_TYPES
 
 #: The columns ``order_repairs=True`` appends to the contract frame.
-_ORDER_COLUMNS: "dict[str, type[pl.DataType]]" = {
+_ORDER_COLUMNS: dict[str, type[pl.DataType]] = {
     "game_play_number": pl.Int64,
     "order_repair": pl.Utf8,
     "home_running_score": pl.Int64,
@@ -31,7 +31,7 @@ _FG_TYPES = frozenset({"Two Point Jumper", "Three Point Jumper", "Layup", "Dunk"
 _FT_OF_RE = re.compile(r"(?i)freethrow\s*(\d+)\s*of\s*(\d+)")
 
 
-def _event_priority(event_type: Optional[str]) -> int:
+def _event_priority(event_type: str | None) -> int:
     """all_functions.R:324-341 — within-second ordering priority."""
     if event_type == "won Jumpball":
         return 1
@@ -52,7 +52,7 @@ def _event_priority(event_type: Optional[str]) -> int:
     return 7
 
 
-def _carry_sort_scores(rows: "list[dict[str, Any]]") -> None:
+def _carry_sort_scores(rows: list[dict[str, Any]]) -> None:
     """Set each row's ``_sort_score``, in place on the rows in page order.
 
     A row without a score sorts on the last score posted before it on the page (the page is
@@ -86,18 +86,18 @@ def _carry_sort_scores(rows: "list[dict[str, Any]]") -> None:
             r["_sort_score"] = min(shots, key=lambda t: t[0])[1]["_sort_score"]
 
 
-def _is_missed_last_ft(row: "dict[str, Any]") -> bool:
+def _is_missed_last_ft(row: dict[str, Any]) -> bool:
     """A missed free throw labelled as the last of its trip (k of k)."""
     m = _FT_OF_RE.search(row["event_description"] or "")
     return row["event_type"] == "Free Throw" and row["event_result"] == "missed" and m is not None and m[1] == m[2]
 
 
-def _score_key(row: "dict[str, Any]") -> "tuple[Any, Any]":
+def _score_key(row: dict[str, Any]) -> tuple[Any, Any]:
     """The score a row sorts on: the carried ``_sort_score`` when set, else the posted score."""
     return row.get("_sort_score") or (row["home_score"], row["away_score"])
 
 
-def _oreb_after_missed_last_ft(rows: "list[dict[str, Any]]", is_bad_foul: "Callable[[dict[str, Any]], bool]") -> None:
+def _oreb_after_missed_last_ft(rows: list[dict[str, Any]], is_bad_foul: Callable[[dict[str, Any]], bool]) -> None:
     """Named repair R3 ``oreb_after_missed_last_ft``, in place on the sorted rows.
 
     bigballR's priority ranks an offensive rebound (3) ahead of every non-shot event (6),
@@ -152,12 +152,12 @@ def _oreb_after_missed_last_ft(rows: "list[dict[str, Any]]", is_bad_foul: "Calla
         start = end
 
 
-def _trip_ft(row: "dict[str, Any]", team: Any, score: "tuple[Any, Any]") -> bool:
+def _trip_ft(row: dict[str, Any], team: Any, score: tuple[Any, Any]) -> bool:
     """A free throw by ``team`` sorting on ``score``: one attempt of the trip R3 is looking at."""
     return row["event_type"] == "Free Throw" and row["event_team"] == team and _score_key(row) == score
 
 
-def _owns_its_rebound(rows: "list[dict[str, Any]]", start: int, tick: "list[dict[str, Any]]", team: Any) -> bool:
+def _owns_its_rebound(rows: list[dict[str, Any]], start: int, tick: list[dict[str, Any]], team: Any) -> bool:
     """Whether ``team`` has a miss that an offensive rebound in ``tick`` may belong to instead.
 
     That is a missed field goal by ``team`` inside the tick (a putback fouled on the rebound),
@@ -176,7 +176,7 @@ def _owns_its_rebound(rows: "list[dict[str, Any]]", start: int, tick: "list[dict
     return False
 
 
-def _line_score_final(meta_rows: "list[list[str]]") -> "Optional[tuple[int, int]]":
+def _line_score_final(meta_rows: list[list[str]]) -> tuple[int, int] | None:
     """The line score's ``(home, away)`` game totals: its away row, then its home row, each ending in
     the total; None when the line score cannot be read."""
     try:
@@ -186,8 +186,8 @@ def _line_score_final(meta_rows: "list[list[str]]") -> "Optional[tuple[int, int]
 
 
 def _running_score(
-    rows: "list[dict[str, Any]]", home: str, away: str, final: "Optional[tuple[int, int]]"
-) -> "tuple[list[tuple[int, int]], str]":
+    rows: list[dict[str, Any]], home: str, away: str, final: tuple[int, int] | None
+) -> tuple[list[tuple[int, int]], str]:
     """Policy P6: the running ``(home, away)`` score per row of the published order, and its source.
 
     The made shots' points are summed along the published order; that rebuilt score is kept
@@ -227,9 +227,7 @@ def _running_score(
     return posted, "ncaa"
 
 
-def _order_series(
-    rows: "list[dict[str, Any]]", home: str, away: str, final: "Optional[tuple[int, int]]"
-) -> "list[pl.Series]":
+def _order_series(rows: list[dict[str, Any]], home: str, away: str, final: tuple[int, int] | None) -> list[pl.Series]:
     """The ``game_play_number`` (1..n in final order), ``order_repair`` and P6 running-score columns."""
     score, source = _running_score(rows, home, away, final)
     return [
@@ -241,16 +239,14 @@ def _order_series(
     ]
 
 
-def _arrange(
-    rows: "list[dict[str, Any]]", *, order_repairs: bool, is_bad_foul: "Callable[[dict[str, Any]], bool]"
-) -> None:
+def _arrange(rows: list[dict[str, Any]], *, order_repairs: bool, is_bad_foul: Callable[[dict[str, Any]], bool]) -> None:
     """bigballR's ``arrange`` (all_functions.R:348), in place: a stable sort on (period, second,
     score, priority) with NA scores last within ties; ``order_repairs`` sorts on the carried
     score instead and then applies R3."""
     if order_repairs:
         _carry_sort_scores(rows)
 
-    def _sort_key(r: "dict[str, Any]") -> "tuple[Any, ...]":
+    def _sort_key(r: dict[str, Any]) -> tuple[Any, ...]:
         hs, aw = r["_sort_score"] if order_repairs else (r["home_score"], r["away_score"])
         return (
             r["period"],

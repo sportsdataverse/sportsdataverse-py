@@ -58,6 +58,20 @@ def test_return_as_pandas_round_trips(urls):
     assert list(out.columns) == ["game_id", "epa"]
 
 
+def test_series_counters_are_int64_in_every_season(monkeypatch):
+    # 1999-2025 assets ship series/series_success Int32 until the republish; 2026 ships Int64 (NM-0293)
+    def fake(url):
+        kind = pl.Int64 if "2026" in url else pl.Int32
+        return pl.DataFrame({"series": [1], "series_success": [0]}, schema={"series": kind, "series_success": kind})
+
+    monkeypatch.setattr(nfl_loaders, "_fetch_release_parquet", fake)
+    for seasons in ([2024], [2026], [2024, 2026]):
+        out = nfl_loaders.load_nfl_model_pbp(seasons)
+        assert out.schema["series"] == out.schema["series_success"] == pl.Int64, seasons
+    clear_cache()
+    assert nfl_loaders.load_nfl_pbp([2024]).schema["series"] == pl.Int32  # the nflverse asset is left as shipped
+
+
 def test_exported_from_the_nfl_package():
     import sportsdataverse.nfl as nfl
 
@@ -67,7 +81,7 @@ def test_exported_from_the_nfl_package():
 @skip_if_no_live
 def test_live_model_pbp_reads_the_release():
     df = nfl_loaders.load_nfl_model_pbp([2024])
-    # 335 columns as of 2026-11-24. The SCHEMA_REV 11 rebuild (nfl-data #95, 2026-11-13) added
+    # 433 columns in 1999-2025 as of 2026-12-10 (463 in the daily-rebuilt 2026). The SCHEMA_REV 11 rebuild (nfl-data #95, 2026-11-13) added
     # nflfastR clean_pbp's passer/rusher/receiver names and ids after series_success, plus nflfastR's
     # success and first_down (enrich_nfl_pbp, sdv-py #1037). Before it: 327 (SCHEMA_REV 10, sdv-py
     # #1028: the provider `drive` number, nflverse "ARI 10" drive_start/end_yard_line text). Assert
@@ -78,6 +92,7 @@ def test_live_model_pbp_reads_the_release():
     assert df.height > 40_000, df.height
     assert df.schema["game_id"] == pl.String
     assert df.schema["drive"] == pl.Int64
+    assert df.schema["series"] == df.schema["series_success"] == pl.Int64
     assert df.schema["drive_start_yard_line"] == pl.String
     assert df.schema["drive_end_yard_line"] == pl.String
     assert {"ep", "epa", "wp", "vegas_wp", "cp", "cpoe"} <= set(df.columns)

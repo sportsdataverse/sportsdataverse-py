@@ -48411,9 +48411,13 @@ load_nfl_groups:
   level: 'Hierarchy level of the group: "league", "subdivision", "conference" or "division".'
   notes: 'Builder notes on the group: the lineage decisions behind its group_id and any source caveats.'
 load_nfl_model_pbp:
+  extra_point_prob: Probability the kick try is good (the field-goal model's make probability at the snap spot) on an
+    extra-point try; 0 on every other play.
+  fg_make_prob: Fourth downs only. Probability a field-goal attempt from this spot is good, from the bundled fg_model.
+  home: 1 when the possession team is the home team, else 0 (model feature).
   Diff_Time_Ratio: 'WP-model feature: score_differential inflated by elapsed time, score_differential / exp(SPREAD_TIME_DECAY_EXPONENT
     * elapsed_share).'
-  action_play: Whether the row is an action play -- a live-ball play rather than a timeout, penalty-only or administrative row.
+  action_play: True when qb_epa is non-zero (the play moved the QBR model's EPA), null when qb_epa is null (QBR model input).
   drive_end_yard_line: 'Field position of the drive''s last play as nflverse text: the side''s team abbreviation and yard line (''ARI 35''), or ''50'' at midfield.'
   drive_start_yard_line: 'Field position of the drive''s first play as nflverse text: the side''s team abbreviation and yard line (''ARI 10''), or ''50'' at midfield.'
   elapsed_share: Share of regulation elapsed at the start of the play, (3600 - game_seconds_remaining) / 3600, clipped to
@@ -48447,13 +48451,13 @@ load_nfl_model_pbp:
     bucket).
   miss_fg_wp: Win probability conditional on the field-goal attempt being missed (opponent takes over at the spot).
   non_fumble_sack: Whether the play was a sack that did not involve a fumble.
-  pass_epa: EPA credited to the play's passing component (clipped at -5).
+  pass_epa: qbr_epa on pass plays, null on other plays (QBR model input).
   pass_weight: Weight applied to the paired EPA term when aggregating (observed 0.6, 0.9, 1.0).
   passer: Name of the passer as nflfastR clean_pbp derives it (scrambles included) -- parsed from desc, then the name its id
     carries most often; on a 1999-2005 charted scramble the scrambling QB (nflfastR PR 536).
   passer_id: GSIS id of the passer as nflfastR clean_pbp derives it -- the most frequent passer_player_id of that name within
     the possession team and season.
-  pen_epa: EPA credited to the play's penalty component (clipped at -5).
+  pen_epa: qbr_epa on penalty plays, null on other plays (QBR model input).
   pen_weight: Weight applied to the paired EPA term when aggregating (observed 0.6, 0.9, 1.0).
   play_seq: Game-global sequential play order from the NFL.com Shield feed; ordering key within a game (game_id + play_seq
     is unique).
@@ -48462,7 +48466,7 @@ load_nfl_model_pbp:
   punt_wp: Probability-weighted win probability of punting, integrated over the modeled punt-landing distribution.
   punt_wp_diff: punt_wp minus the best available option's WP, in win-probability units. 0 when punting is the recommendation
     and <= 0 otherwise.
-  qbr_epa: EPA input used by the QBR calculation for the play (clipped at -5).
+  qbr_epa: qb_epa floored at -5; a fumble play not below -5 reads -3.5 (QBR model input).
   receive_2h_ko: Binary indicator (1/0) that the play is in the first half and the possession team is the team receiving the
     second-half kickoff (the game's opening defense); mirrors nflfastR helper_add_ep_wp.R.
   receiver: Name of the targeted receiver as nflfastR clean_pbp derives it -- parsed from desc, then the name the id carries
@@ -48471,13 +48475,13 @@ load_nfl_model_pbp:
   receiver_id: GSIS id of the targeted receiver as nflfastR clean_pbp derives it -- the most frequent receiver_player_id
     of that name within the possession team and season, so it is filled where receiver_player_id is null as long as
     another play of that name carries one (otherwise null, and receiver with it).
-  rush_epa: EPA credited to the play's rushing component (clipped at -5).
+  rush_epa: qbr_epa on rush plays, null on other plays (QBR model input).
   rush_weight: Weight applied to the paired EPA term when aggregating (observed 0.6, 0.9, 1.0).
   rusher: Name of the rusher as nflfastR clean_pbp derives it (no scrambles) -- parsed from desc, null when the play has a
     passer.
   rusher_id: GSIS id of the rusher as nflfastR clean_pbp derives it -- the most frequent rusher_player_id of that name within
     the possession team and season; on an aborted snap, the player charged with the fumble.
-  sack_epa: EPA credited to the play's sack component (clipped at -5).
+  sack_epa: qbr_epa on sacks without a fumble, null on other plays (QBR model input).
   sack_weight: Weight applied to the paired EPA term when aggregating (observed 0.6, 0.9, 1.0).
   shield_play_type: Raw NFL.com Shield play-type enum for the play (e.g. RUSH, PASS, FIELD_GOAL, KICK_OFF, PENALTY, END_QUARTER,
     GAME_START, COMMENT) -- the unmapped upstream value behind the nflfastR-style play_type.
@@ -48487,6 +48491,7 @@ load_nfl_model_pbp:
     * elapsed_share); set to 0 when no spread is available (use the naive WP model instead).'
   td_ids_touchdown: Count of touchdowns credited on the play from the Shield scoring-participant ids (2 on the rare multi-score
     bookkeeping rows).
+  two_point_conversion_prob: 0.49 (nflfastR's fixed two-point success rate) on a two-point try; 0 on every other play.
   two_point_pass_failed: Binary indicator (1/0) that the two-point conversion attempt was a pass that failed.
   two_point_pass_good: Binary indicator (1/0) that the two-point conversion attempt was a pass that converted.
   two_point_pass_reception_failed: Binary indicator (1/0) that the two-point conversion pass was thrown but not completed
@@ -83996,9 +84001,8 @@ calculate_epa:
     6.92 (-6.92 for the defense's), which includes an expected 0.92 for the try rather than realised points.
   ep_start: Alias of EP_start -- expected points for the offense at the start of the play (0.92 on a try, the
     touchback state on a kickoff).
-# play_type_nfl / aborted_play (#1255). nfl_model_pbp passes the Shield build's columns through, so these
-# two belong under load_nfl_model_pbp too once nfl-data bumps SCHEMA_REV and rebuilds the release (its
-# 2026-11-24 assets were built at sdv-py 2974302a, before #1255, and lack them).
+# play_type_nfl / aborted_play (#1255). nfl_model_pbp passes the Shield build's columns through, and
+# load_nfl_model_pbp inherits these descriptions (generate.py _DESC_INHERITS).
 shield_nfl_pbp:
   desc_with_jersey_numbers: 'The play description with each player''s jersey number (Shield''s
       playDescriptionWithJerseyNumbers: "31-Da.Johnson right guard ..."), on 96-100% of plays in 1999 and from 2003,
@@ -84010,8 +84014,9 @@ shield_nfl_pbp:
   after_timeout: 'Binary indicator (1/0) that the snap is the first after a team timeout (a Timeout row with a
       timeout_team; an official or TV timeout is not one), with no down or kick between. SDV extension
       (football.possession_flags).'
-  secs_since_prev_snap: 'Wall-clock seconds since the drive''s previous snap, from time_of_day; null on its first snap
-      and where the gap is 0, negative or over 15 minutes. SDV extension (football.possession_flags).'
+  secs_since_prev_snap: 'Wall-clock seconds since the drive''s previous snap, from time_of_day; null on its first snap,
+      where the gap is 0, negative or over 15 minutes, right after a 0-second gap, and in every snap of a game where more
+      than a quarter of the measured gaps are 0 seconds (a frozen clock). SDV extension (football.possession_flags).'
   two_minute_drill: 'Binary indicator (1/0) that the drive began with 2:00 or less left in the 2nd or 4th quarter, and
       in the 4th the offense was not ahead. SDV extension (football.possession_flags).'
   hurry_up: 'Binary indicator (1/0) that at least half of the drive''s snaps were no-huddle; null on a game whose text
@@ -84022,8 +84027,9 @@ shield_nfl_pbp:
   success_yards: 'Binary indicator (1/0) that a run or pass gained 50% / 70% / 100% of the distance on 1st / 2nd /
       3rd-4th down, or scored; a turnover never succeeds. On the offense''s own yards (a scramble is a run, a sack a
       dropback); null on any other play. SDV extension (football.play_flags).'
-  explosive_yards: 'Binary indicator (1/0) that a run gained 10+ yards or a pass 15+; null on any other play. SDV
-      extension (football.play_flags).'
+  explosive_yards: 'Binary indicator (1/0) that a run gained 10+ yards or a pass 15+ (0 on an interception or lost
+      fumble); null on any other play, and on a run or sack whose yards the feed lost. SDV extension
+      (football.play_flags).'
   fake_punt: 'Binary indicator (1/0) that a run or pass came from the text''s (Punt formation). SDV extension
       (football.play_flags).'
   fake_fg: 'Binary indicator (1/0) that a run or pass came from the text''s (Field Goal formation). SDV extension

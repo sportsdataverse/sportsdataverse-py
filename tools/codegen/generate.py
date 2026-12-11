@@ -1136,6 +1136,9 @@ _DESC_INHERITS: dict[str, tuple[str, frozenset[str]]] = {
     # The NFL processor's own columns are described once, under build_nfl_season; the frames that pass
     # its output through reach them (and, through it, load_cfb_pbp's) by the chain.
     **{f"nfl/{s}": ("build_nfl_season", frozenset()) for s in ("calculate_epa", "calculate_wpa", "split_pat_rows")},
+    # nfl_model_pbp passes the Shield build's columns through (nfl-data's model_pbp stage), so the
+    # columns it adds over nflfastR's set are described once, under shield_nfl_pbp (NM-0293).
+    "nfl/load_nfl_model_pbp": ("shield_nfl_pbp", frozenset()),
     # The golf scoreboard is the leaderboard's field with fewer columns (parse_golf_scoreboard).
     "golf/scoreboard": ("leaderboard", frozenset()),
     # A Polymarket US single-market lookup answers one /v1/markets row.
