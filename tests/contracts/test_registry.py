@@ -126,3 +126,21 @@ def test_read_parquet_glob_heals_null_vs_string_dtype_divergence(tmp_path) -> No
     assert frame.height == 2
     assert frame.schema["sparse"] == pl.String
     assert set(frame["game_id"].to_list()) == {1, 2}
+
+
+def test_read_parquet_glob_unions_a_season_that_adds_columns(tmp_path) -> None:
+    # #415: nfl_model_pbp 2026 carries 30 columns 2020-2025 lack; the strict read raised ComputeError
+    # ("schema lengths differ") and the CLI exited 1 with no findings. The union keeps every row and column.
+    from tools.validation.registry import _read_parquet_glob
+
+    pl.DataFrame({"game_id": [1], "sparse": [None]}).write_parquet(tmp_path / "s2025.parquet")
+    pl.DataFrame({"game_id": [2], "sparse": ["x"], "new_flag": [True]}).write_parquet(tmp_path / "s2026.parquet")
+    glob = str(tmp_path / "s*.parquet")
+
+    with pytest.raises((pl.exceptions.ComputeError, pl.exceptions.SchemaError)):
+        pl.read_parquet(glob)
+
+    frame = _read_parquet_glob(glob).sort("game_id")
+    assert frame.columns == ["game_id", "sparse", "new_flag"]
+    assert frame.schema["sparse"] == pl.String
+    assert frame["new_flag"].to_list() == [None, True]

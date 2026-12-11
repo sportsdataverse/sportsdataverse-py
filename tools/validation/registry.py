@@ -117,9 +117,12 @@ def _read_parquet_glob(glob_expanded: str) -> pl.DataFrame:
     ``String`` in another raises ``SchemaError``. Fall back to a relaxed concat
     that supertypes the diverging columns (``Null`` + ``String`` -> ``String``).
 
-    ``vertical_relaxed`` still errors if the column *sets* differ across files,
-    so the ``schema_contract`` check keeps its teeth — this only heals dtype
-    divergence, it does not paper over a genuinely missing/extra column.
+    A season file that adds columns (``nfl_model_pbp`` 2026 carries 30 the
+    2020-2025 files lack) makes the strict read fail with ``ComputeError``
+    ("schema lengths differ"). The fallback is a diagonal relaxed concat: the
+    union of the columns, null where a file lacks one. The ``schema_contract``
+    check keeps its teeth, since a column outside the snapshot is still reported
+    as unexpected; it is a finding instead of a crashed run (#415).
 
     Args:
         glob_expanded: A parquet path or glob (env vars already expanded).
@@ -133,9 +136,9 @@ def _read_parquet_glob(glob_expanded: str) -> pl.DataFrame:
     """
     try:
         return pl.read_parquet(glob_expanded)
-    except pl.exceptions.SchemaError:
+    except (pl.exceptions.SchemaError, pl.exceptions.ComputeError):
         paths = sorted(_glob.glob(glob_expanded))
-        return pl.concat((pl.read_parquet(p) for p in paths), how="vertical_relaxed")
+        return pl.concat((pl.read_parquet(p) for p in paths), how="diagonal_relaxed")
 
 
 def _read_parquet_glob_projected(glob_expanded: str, columns: tuple[str, ...]) -> pl.DataFrame:
