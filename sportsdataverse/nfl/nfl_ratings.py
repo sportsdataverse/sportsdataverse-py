@@ -176,6 +176,41 @@ def special_teams_ratings(plays: pl.DataFrame, *, config: RatingsConfig | None =
     )
 
 
+def _drive_totals(plays: pl.DataFrame) -> pl.DataFrame:
+    """Summed ``epa`` per ``(game_id, fixed_drive, posteam)`` drive, with its home-field code.
+
+    The drive definition :func:`fei_ratings` documents: kickoffs, punts and
+    kneel-downs out, fragments with no scrimmage snap dropped.
+    """
+    clean = plays.filter(
+        pl.col("epa").is_not_null()
+        & pl.col("posteam").is_not_null()
+        & pl.col("defteam").is_not_null()
+        & pl.col("fixed_drive").is_not_null()
+        & (pl.col("qb_kneel").fill_null(0) != 1)
+        & pl.col("play_type").is_in(["kickoff", "punt"]).fill_null(False).not_()
+    )
+    hfa = (
+        pl.when(pl.col("location") == "Neutral")
+        .then(pl.lit(0))
+        .when(pl.col("posteam") == pl.col("home_team"))
+        .then(pl.lit(1))
+        .otherwise(pl.lit(-1))
+    )
+    return (
+        clean.with_columns(hfa=hfa)
+        .group_by("game_id", "fixed_drive", "posteam", maintain_order=True)
+        .agg(
+            pl.col("defteam").first(),
+            pl.col("home_team").first(),
+            pl.col("hfa").first(),
+            pl.col("epa").sum(),
+            snap=pl.col("play_type").is_in(["pass", "run", "field_goal", "qb_spike"]).any(),
+        )
+        .filter("snap")
+    )
+
+
 def fei_ratings(plays: pl.DataFrame, *, config: RatingsConfig | None = None) -> pl.DataFrame:
     """One row per team: opponent-adjusted EPA per drive (the NFL twin of the CFB ``fei_*``).
 
@@ -236,33 +271,7 @@ def fei_ratings(plays: pl.DataFrame, *, config: RatingsConfig | None = None) -> 
     .. _nflfastR: https://www.nflfastr.com
     """
     cfg = config or RatingsConfig()
-    clean = plays.filter(
-        pl.col("epa").is_not_null()
-        & pl.col("posteam").is_not_null()
-        & pl.col("defteam").is_not_null()
-        & pl.col("fixed_drive").is_not_null()
-        & (pl.col("qb_kneel").fill_null(0) != 1)
-        & pl.col("play_type").is_in(["kickoff", "punt"]).fill_null(False).not_()
-    )
-    hfa = (
-        pl.when(pl.col("location") == "Neutral")
-        .then(pl.lit(0))
-        .when(pl.col("posteam") == pl.col("home_team"))
-        .then(pl.lit(1))
-        .otherwise(pl.lit(-1))
-    )
-    drives = (
-        clean.with_columns(hfa=hfa)
-        .group_by("game_id", "fixed_drive", "posteam", maintain_order=True)
-        .agg(
-            pl.col("defteam").first(),
-            pl.col("home_team").first(),
-            pl.col("hfa").first(),
-            pl.col("epa").sum(),
-            snap=pl.col("play_type").is_in(["pass", "run", "field_goal", "qb_spike"]).any(),
-        )
-        .filter("snap")
-    )
+    drives = _drive_totals(plays)
     if drives.height == 0:
         return pl.DataFrame(schema=_FEI_OUTPUT_SCHEMA)
     frame, intercept, _hfa = opponent_adjusted_ridge(
