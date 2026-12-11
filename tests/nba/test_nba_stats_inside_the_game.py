@@ -89,6 +89,30 @@ def test_zone_type_reaches_the_api_as_type():
     assert sent["params"]["type"] == "offense"
 
 
+def test_zone_frame_keeps_the_type_grouping_echo():
+    # NM-0239: the defense and offense bodies have the same columns, so the echo is the only way to tell them apart
+    df, _, raw = _run(nba_stats.nba_stats_zonedefenseteamleaders, "cap_zonedefenseteamleaders_nba.json")
+    assert raw["typeGrouping"] == "defense" and df["type_grouping"].to_list() == ["defense"] * df.height
+    offense = parse_nba_stats_result_sets({**raw, "typeGrouping": "offense"})
+    assert offense["type_grouping"].unique().to_list() == ["offense"]
+    assert offense.drop("type_grouping").equals(df.drop("type_grouping"))
+
+
+@pytest.mark.parametrize(("fn", "fixture", "key", "extra"), CASES, ids=[c[1] for c in CASES])
+@pytest.mark.parametrize("as_pandas", [False, True])
+def test_an_empty_row_list_is_the_documented_frame(fn, fixture, key, extra, as_pandas):
+    # NM-0240: the wrapper passes its returns table, so no rows still carry the documented columns
+    from tests.conftest import documented_schema
+
+    raw = json.loads((FIX / fixture).read_text(encoding="utf-8"))
+    body = json.dumps({**raw, key: []})
+    df = fn(transport=lambda url, params, headers, proxy_url: (200, body), return_as_pandas=as_pandas)
+    want = documented_schema(f"native/nba_stats/{fn.__name__.split('_stats_')[1]}")
+    assert len(df) == 0 and list(df.columns) == list(want)
+    if not as_pandas:
+        assert dict(df.schema) == want
+
+
 def test_handlescore_video_data_is_a_json_string():
     df, _, raw = _run(nba_stats.nba_stats_handlescore, "cap_handlescore_nba.json")
     assert df.schema["video_data"] == pl.Utf8
@@ -109,7 +133,8 @@ def test_union_of_row_keys_fills_missing_with_null():
 
 
 def test_empty_row_list_is_an_empty_frame():
-    assert parse_nba_stats_result_sets({"params": {}, "shots": []}).height == 0
+    out = parse_nba_stats_result_sets({"params": {}, "shots": []})
+    assert out.height == 0 and out.width == 0  # no table named: the parser cannot know the endpoint
 
 
 def test_a_list_key_this_family_does_not_use_is_not_swallowed():

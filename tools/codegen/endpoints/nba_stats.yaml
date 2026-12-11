@@ -10448,7 +10448,8 @@ endpoints:
     type: str
   - default: defense
     description: '``defense`` (the default) or ``offense``: the team''s zone possessions
-      on defense or on offense. The API''s ``type`` parameter, echoed back as ``typeGrouping``.'
+      on defense or on offense. The API''s ``type`` parameter, echoed back as ``typeGrouping``
+      and kept as the ``type_grouping`` column.'
     name: type_grouping
     query_key: type
     type: str

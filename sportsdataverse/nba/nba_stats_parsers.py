@@ -91,7 +91,10 @@ def _result_sets(raw: dict) -> list:
     if len(lists) == 1 and lists[0] in _ROW_LIST_SETS:
         # the Inside the Game family is {params (or leagueId/seasonYear/...), <key>: [{row}, ...]}; requiring
         # the key to be the payload's only list keeps a multi-list body (an ESPN summary's ``leaders``) out
-        return [_row_list_result_set(_ROW_LIST_SETS[lists[0]], raw[lists[0]])]
+        records = raw[lists[0]]
+        if isinstance(raw.get("typeGrouping"), str):  # zonedefenseteamleaders echoes its ``type``: defense or offense
+            records = [{**r, "TYPE_GROUPING": raw["typeGrouping"]} if isinstance(r, dict) else r for r in records]
+        return [_row_list_result_set(_ROW_LIST_SETS[lists[0]], records)]
     known = [k for k in lists if k in _ROW_LIST_SETS]
     if known:
         # a row key next to other lists: a reshaped Inside the Game body (or not one at all), so read nothing but say so
@@ -448,6 +451,7 @@ def parse_nba_stats_result_sets(
     result_set: Optional[str] = None,
     *,
     return_as_pandas: bool = False,
+    documented_table: Optional[str] = None,
 ) -> Union[pl.DataFrame, "pd.DataFrame", dict]:
     """Parse a stats.nba.com / stats.wnba.com ``resultSets`` response.
 
@@ -466,6 +470,9 @@ def parse_nba_stats_result_sets(
         return_as_pandas: When ``True``, convert the output to a pandas DataFrame
             (or dict of pandas DataFrames for multi-set responses). Defaults to
             ``False`` (polars output).
+        documented_table: The returns table (``native/nba_stats/<endpoint>``) a single-frame
+            result with no columns is replaced by, as a zero-row frame with its documented
+            columns. The generated wrappers pass their own; ``None`` keeps the zero-width frame.
 
     Returns:
         * ``pl.DataFrame`` (or ``pd.DataFrame``) when ``result_set`` is given or
@@ -517,12 +524,19 @@ def parse_nba_stats_result_sets(
     def _maybe_pandas(df: pl.DataFrame) -> Union[pl.DataFrame, "pd.DataFrame"]:
         return df.to_pandas() if return_as_pandas else df
 
+    def _single(df: pl.DataFrame) -> Union[pl.DataFrame, "pd.DataFrame"]:
+        if documented_table and not df.columns:  # an empty row list or a body with no result set (A-M12)
+            from sportsdataverse._codegen_runtime import _empty_from_schema
+
+            return _empty_from_schema(documented_table, return_as_pandas=return_as_pandas)
+        return _maybe_pandas(df)
+
     if result_set is not None:
-        return _maybe_pandas(frames.get(result_set, pl.DataFrame()))
+        return _single(frames.get(result_set, pl.DataFrame()))
     if not frames:
-        return _maybe_pandas(pl.DataFrame())
+        return _single(pl.DataFrame())
     if len(frames) == 1:
-        return _maybe_pandas(next(iter(frames.values())))
+        return _single(next(iter(frames.values())))
     return {name: _maybe_pandas(df) for name, df in frames.items()}
 
 

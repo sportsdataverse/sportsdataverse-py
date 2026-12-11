@@ -262,7 +262,9 @@ def nba_stats_assistleaders(
         **kwargs,
     )
     if return_parsed:
-        return parse_nba_stats_result_sets(raw, return_as_pandas=return_as_pandas)
+        return parse_nba_stats_result_sets(
+            raw, return_as_pandas=return_as_pandas, documented_table="native/nba_stats/assistleaders"
+        )
     return raw
 
 
@@ -389,7 +391,9 @@ def nba_stats_assisttracker(
         **kwargs,
     )
     if return_parsed:
-        return parse_nba_stats_result_sets(raw, return_as_pandas=return_as_pandas)
+        return parse_nba_stats_result_sets(
+            raw, return_as_pandas=return_as_pandas, documented_table="native/nba_stats/assisttracker"
+        )
     return raw
 
 
@@ -1157,7 +1161,9 @@ def nba_stats_commonallplayers(
         **kwargs,
     )
     if return_parsed:
-        return parse_nba_stats_result_sets(raw, return_as_pandas=return_as_pandas)
+        return parse_nba_stats_result_sets(
+            raw, return_as_pandas=return_as_pandas, documented_table="native/nba_stats/commonallplayers"
+        )
     return raw
 
 
@@ -1259,7 +1265,9 @@ def nba_stats_commonplayoffseries(
         **kwargs,
     )
     if return_parsed:
-        return parse_nba_stats_result_sets(raw, return_as_pandas=return_as_pandas)
+        return parse_nba_stats_result_sets(
+            raw, return_as_pandas=return_as_pandas, documented_table="native/nba_stats/commonplayoffseries"
+        )
     return raw
 
 
@@ -1358,7 +1366,9 @@ def nba_stats_commonteamyears(
         **kwargs,
     )
     if return_parsed:
-        return parse_nba_stats_result_sets(raw, return_as_pandas=return_as_pandas)
+        return parse_nba_stats_result_sets(
+            raw, return_as_pandas=return_as_pandas, documented_table="native/nba_stats/commonteamyears"
+        )
     return raw
 
 
@@ -1487,7 +1497,9 @@ def nba_stats_cumestatsplayergames(
         **kwargs,
     )
     if return_parsed:
-        return parse_nba_stats_result_sets(raw, return_as_pandas=return_as_pandas)
+        return parse_nba_stats_result_sets(
+            raw, return_as_pandas=return_as_pandas, documented_table="native/nba_stats/cumestatsplayergames"
+        )
     return raw
 
 
@@ -1619,7 +1631,9 @@ def nba_stats_cumestatsteamgames(
         **kwargs,
     )
     if return_parsed:
-        return parse_nba_stats_result_sets(raw, return_as_pandas=return_as_pandas)
+        return parse_nba_stats_result_sets(
+            raw, return_as_pandas=return_as_pandas, documented_table="native/nba_stats/cumestatsteamgames"
+        )
     return raw
 
 
@@ -1668,7 +1682,9 @@ def nba_stats_draftcombinedrillresults(
         **kwargs,
     )
     if return_parsed:
-        return parse_nba_stats_result_sets(raw, return_as_pandas=return_as_pandas)
+        return parse_nba_stats_result_sets(
+            raw, return_as_pandas=return_as_pandas, documented_table="native/nba_stats/draftcombinedrillresults"
+        )
     return raw
 
 
@@ -1717,7 +1733,11 @@ def nba_stats_draftcombinenonstationaryshooting(
         **kwargs,
     )
     if return_parsed:
-        return parse_nba_stats_result_sets(raw, return_as_pandas=return_as_pandas)
+        return parse_nba_stats_result_sets(
+            raw,
+            return_as_pandas=return_as_pandas,
+            documented_table="native/nba_stats/draftcombinenonstationaryshooting",
+        )
     return raw
 
 
@@ -1766,7 +1786,9 @@ def nba_stats_draftcombineplayeranthro(
         **kwargs,
     )
     if return_parsed:
-        return parse_nba_stats_result_sets(raw, return_as_pandas=return_as_pandas)
+        return parse_nba_stats_result_sets(
+            raw, return_as_pandas=return_as_pandas, documented_table="native/nba_stats/draftcombineplayeranthro"
+        )
     return raw
 
 
@@ -1815,7 +1837,9 @@ def nba_stats_draftcombinespotshooting(
         **kwargs,
     )
     if return_parsed:
-        return parse_nba_stats_result_sets(raw, return_as_pandas=return_as_pandas)
+        return parse_nba_stats_result_sets(
+            raw, return_as_pandas=return_as_pandas, documented_table="native/nba_stats/draftcombinespotshooting"
+        )
     return raw
 
 
@@ -1864,7 +1888,9 @@ def nba_stats_draftcombinestats(
         **kwargs,
     )
     if return_parsed:
-        return parse_nba_stats_result_sets(raw, return_as_pandas=return_as_pandas)
+        return parse_nba_stats_result_sets(
+            raw, return_as_pandas=return_as_pandas, documented_table="native/nba_stats/draftcombinestats"
+        )
     return raw
 
 
@@ -1942,7 +1968,9 @@ def nba_stats_drafthistory(
         **kwargs,
     )
     if return_parsed:
-        return parse_nba_stats_result_sets(raw, return_as_pandas=return_as_pandas)
+        return parse_nba_stats_result_sets(
+            raw, return_as_pandas=return_as_pandas, documented_table="native/nba_stats/drafthistory"
+        )
     return raw
 
 
@@ -2011,7 +2039,9 @@ def nba_stats_dunkscoreleaders(
         **kwargs,
     )
     if return_parsed:
-        return parse_nba_stats_result_sets(raw, return_as_pandas=return_as_pandas)
+        return parse_nba_stats_result_sets(
+            raw, return_as_pandas=return_as_pandas, documented_table="native/nba_stats/dunkscoreleaders"
+        )
     return raw
 
 
@@ -2111,7 +2141,9 @@ def nba_stats_fantasywidget(
         **kwargs,
     )
     if return_parsed:
-        return parse_nba_stats_result_sets(raw, return_as_pandas=return_as_pandas)
+        return parse_nba_stats_result_sets(
+            raw, return_as_pandas=return_as_pandas, documented_table="native/nba_stats/fantasywidget"
+        )
     return raw
 
 
@@ -2207,7 +2239,9 @@ def nba_stats_franchiseleaders(
         **kwargs,
     )
     if return_parsed:
-        return parse_nba_stats_result_sets(raw, return_as_pandas=return_as_pandas)
+        return parse_nba_stats_result_sets(
+            raw, return_as_pandas=return_as_pandas, documented_table="native/nba_stats/franchiseleaders"
+        )
     return raw
 
 
@@ -2262,7 +2296,9 @@ def nba_stats_franchiseleaderswrank(
         **kwargs,
     )
     if return_parsed:
-        return parse_nba_stats_result_sets(raw, return_as_pandas=return_as_pandas)
+        return parse_nba_stats_result_sets(
+            raw, return_as_pandas=return_as_pandas, documented_table="native/nba_stats/franchiseleaderswrank"
+        )
     return raw
 
 
@@ -2317,7 +2353,9 @@ def nba_stats_franchiseplayers(
         **kwargs,
     )
     if return_parsed:
-        return parse_nba_stats_result_sets(raw, return_as_pandas=return_as_pandas)
+        return parse_nba_stats_result_sets(
+            raw, return_as_pandas=return_as_pandas, documented_table="native/nba_stats/franchiseplayers"
+        )
     return raw
 
 
@@ -2430,7 +2468,9 @@ def nba_stats_gravityleaders(
         **kwargs,
     )
     if return_parsed:
-        return parse_nba_stats_result_sets(raw, return_as_pandas=return_as_pandas)
+        return parse_nba_stats_result_sets(
+            raw, return_as_pandas=return_as_pandas, documented_table="native/nba_stats/gravityleaders"
+        )
     return raw
 
 
@@ -2489,7 +2529,9 @@ def nba_stats_handlescore(
         **kwargs,
     )
     if return_parsed:
-        return parse_nba_stats_result_sets(raw, return_as_pandas=return_as_pandas)
+        return parse_nba_stats_result_sets(
+            raw, return_as_pandas=return_as_pandas, documented_table="native/nba_stats/handlescore"
+        )
     return raw
 
 
@@ -2712,7 +2754,9 @@ def nba_stats_infographicfanduelplayer(
         **kwargs,
     )
     if return_parsed:
-        return parse_nba_stats_result_sets(raw, return_as_pandas=return_as_pandas)
+        return parse_nba_stats_result_sets(
+            raw, return_as_pandas=return_as_pandas, documented_table="native/nba_stats/infographicfanduelplayer"
+        )
     return raw
 
 
@@ -2898,7 +2942,9 @@ def nba_stats_leaguedashlineups(
         **kwargs,
     )
     if return_parsed:
-        return parse_nba_stats_result_sets(raw, return_as_pandas=return_as_pandas)
+        return parse_nba_stats_result_sets(
+            raw, return_as_pandas=return_as_pandas, documented_table="native/nba_stats/leaguedashlineups"
+        )
     return raw
 
 
@@ -3019,7 +3065,9 @@ def nba_stats_leaguedashoppptshot(
         **kwargs,
     )
     if return_parsed:
-        return parse_nba_stats_result_sets(raw, return_as_pandas=return_as_pandas)
+        return parse_nba_stats_result_sets(
+            raw, return_as_pandas=return_as_pandas, documented_table="native/nba_stats/leaguedashoppptshot"
+        )
     return raw
 
 
@@ -3155,7 +3203,9 @@ def nba_stats_leaguedashplayerbiostats(
         **kwargs,
     )
     if return_parsed:
-        return parse_nba_stats_result_sets(raw, return_as_pandas=return_as_pandas)
+        return parse_nba_stats_result_sets(
+            raw, return_as_pandas=return_as_pandas, documented_table="native/nba_stats/leaguedashplayerbiostats"
+        )
     return raw
 
 
@@ -3312,7 +3362,9 @@ def nba_stats_leaguedashplayerclutch(
         **kwargs,
     )
     if return_parsed:
-        return parse_nba_stats_result_sets(raw, return_as_pandas=return_as_pandas)
+        return parse_nba_stats_result_sets(
+            raw, return_as_pandas=return_as_pandas, documented_table="native/nba_stats/leaguedashplayerclutch"
+        )
     return raw
 
 
@@ -3460,7 +3512,9 @@ def nba_stats_leaguedashplayerptshot(
         **kwargs,
     )
     if return_parsed:
-        return parse_nba_stats_result_sets(raw, return_as_pandas=return_as_pandas)
+        return parse_nba_stats_result_sets(
+            raw, return_as_pandas=return_as_pandas, documented_table="native/nba_stats/leaguedashplayerptshot"
+        )
     return raw
 
 
@@ -3611,7 +3665,9 @@ def nba_stats_leaguedashplayershotlocations(
         **kwargs,
     )
     if return_parsed:
-        return parse_nba_stats_result_sets(raw, return_as_pandas=return_as_pandas)
+        return parse_nba_stats_result_sets(
+            raw, return_as_pandas=return_as_pandas, documented_table="native/nba_stats/leaguedashplayershotlocations"
+        )
     return raw
 
 
@@ -3762,7 +3818,9 @@ def nba_stats_leaguedashplayerstats(
         **kwargs,
     )
     if return_parsed:
-        return parse_nba_stats_result_sets(raw, return_as_pandas=return_as_pandas)
+        return parse_nba_stats_result_sets(
+            raw, return_as_pandas=return_as_pandas, documented_table="native/nba_stats/leaguedashplayerstats"
+        )
     return raw
 
 
@@ -3898,7 +3956,9 @@ def nba_stats_leaguedashptdefend(
         **kwargs,
     )
     if return_parsed:
-        return parse_nba_stats_result_sets(raw, return_as_pandas=return_as_pandas)
+        return parse_nba_stats_result_sets(
+            raw, return_as_pandas=return_as_pandas, documented_table="native/nba_stats/leaguedashptdefend"
+        )
     return raw
 
 
@@ -4031,7 +4091,9 @@ def nba_stats_leaguedashptstats(
         **kwargs,
     )
     if return_parsed:
-        return parse_nba_stats_result_sets(raw, return_as_pandas=return_as_pandas)
+        return parse_nba_stats_result_sets(
+            raw, return_as_pandas=return_as_pandas, documented_table="native/nba_stats/leaguedashptstats"
+        )
     return raw
 
 
@@ -4137,7 +4199,9 @@ def nba_stats_leaguedashptteamdefend(
         **kwargs,
     )
     if return_parsed:
-        return parse_nba_stats_result_sets(raw, return_as_pandas=return_as_pandas)
+        return parse_nba_stats_result_sets(
+            raw, return_as_pandas=return_as_pandas, documented_table="native/nba_stats/leaguedashptteamdefend"
+        )
     return raw
 
 
@@ -4276,7 +4340,9 @@ def nba_stats_leaguedashteamclutch(
         **kwargs,
     )
     if return_parsed:
-        return parse_nba_stats_result_sets(raw, return_as_pandas=return_as_pandas)
+        return parse_nba_stats_result_sets(
+            raw, return_as_pandas=return_as_pandas, documented_table="native/nba_stats/leaguedashteamclutch"
+        )
     return raw
 
 
@@ -4397,7 +4463,9 @@ def nba_stats_leaguedashteamptshot(
         **kwargs,
     )
     if return_parsed:
-        return parse_nba_stats_result_sets(raw, return_as_pandas=return_as_pandas)
+        return parse_nba_stats_result_sets(
+            raw, return_as_pandas=return_as_pandas, documented_table="native/nba_stats/leaguedashteamptshot"
+        )
     return raw
 
 
@@ -4530,7 +4598,9 @@ def nba_stats_leaguedashteamshotlocations(
         **kwargs,
     )
     if return_parsed:
-        return parse_nba_stats_result_sets(raw, return_as_pandas=return_as_pandas)
+        return parse_nba_stats_result_sets(
+            raw, return_as_pandas=return_as_pandas, documented_table="native/nba_stats/leaguedashteamshotlocations"
+        )
     return raw
 
 
@@ -4663,7 +4733,9 @@ def nba_stats_leaguedashteamstats(
         **kwargs,
     )
     if return_parsed:
-        return parse_nba_stats_result_sets(raw, return_as_pandas=return_as_pandas)
+        return parse_nba_stats_result_sets(
+            raw, return_as_pandas=return_as_pandas, documented_table="native/nba_stats/leaguedashteamstats"
+        )
     return raw
 
 
@@ -4970,7 +5042,9 @@ def nba_stats_leaguegamefinder(
         **kwargs,
     )
     if return_parsed:
-        return parse_nba_stats_result_sets(raw, return_as_pandas=return_as_pandas)
+        return parse_nba_stats_result_sets(
+            raw, return_as_pandas=return_as_pandas, documented_table="native/nba_stats/leaguegamefinder"
+        )
     return raw
 
 
@@ -5040,7 +5114,9 @@ def nba_stats_leaguegamelog(
         **kwargs,
     )
     if return_parsed:
-        return parse_nba_stats_result_sets(raw, return_as_pandas=return_as_pandas)
+        return parse_nba_stats_result_sets(
+            raw, return_as_pandas=return_as_pandas, documented_table="native/nba_stats/leaguegamelog"
+        )
     return raw
 
 
@@ -5158,7 +5234,9 @@ def nba_stats_leaguehustlestatsplayer(
         **kwargs,
     )
     if return_parsed:
-        return parse_nba_stats_result_sets(raw, return_as_pandas=return_as_pandas)
+        return parse_nba_stats_result_sets(
+            raw, return_as_pandas=return_as_pandas, documented_table="native/nba_stats/leaguehustlestatsplayer"
+        )
     return raw
 
 
@@ -5276,7 +5354,9 @@ def nba_stats_leaguehustlestatsteam(
         **kwargs,
     )
     if return_parsed:
-        return parse_nba_stats_result_sets(raw, return_as_pandas=return_as_pandas)
+        return parse_nba_stats_result_sets(
+            raw, return_as_pandas=return_as_pandas, documented_table="native/nba_stats/leaguehustlestatsteam"
+        )
     return raw
 
 
@@ -5340,7 +5420,9 @@ def nba_stats_leagueleaders(
         **kwargs,
     )
     if return_parsed:
-        return parse_nba_stats_result_sets(raw, return_as_pandas=return_as_pandas)
+        return parse_nba_stats_result_sets(
+            raw, return_as_pandas=return_as_pandas, documented_table="native/nba_stats/leagueleaders"
+        )
     return raw
 
 
@@ -5464,7 +5546,9 @@ def nba_stats_leaguelineupviz(
         **kwargs,
     )
     if return_parsed:
-        return parse_nba_stats_result_sets(raw, return_as_pandas=return_as_pandas)
+        return parse_nba_stats_result_sets(
+            raw, return_as_pandas=return_as_pandas, documented_table="native/nba_stats/leaguelineupviz"
+        )
     return raw
 
 
@@ -5570,7 +5654,9 @@ def nba_stats_leagueplayerondetails(
         **kwargs,
     )
     if return_parsed:
-        return parse_nba_stats_result_sets(raw, return_as_pandas=return_as_pandas)
+        return parse_nba_stats_result_sets(
+            raw, return_as_pandas=return_as_pandas, documented_table="native/nba_stats/leagueplayerondetails"
+        )
     return raw
 
 
@@ -5637,7 +5723,9 @@ def nba_stats_leagueseasonmatchups(
         **kwargs,
     )
     if return_parsed:
-        return parse_nba_stats_result_sets(raw, return_as_pandas=return_as_pandas)
+        return parse_nba_stats_result_sets(
+            raw, return_as_pandas=return_as_pandas, documented_table="native/nba_stats/leagueseasonmatchups"
+        )
     return raw
 
 
@@ -5692,7 +5780,9 @@ def nba_stats_leaguestandings(
         **kwargs,
     )
     if return_parsed:
-        return parse_nba_stats_result_sets(raw, return_as_pandas=return_as_pandas)
+        return parse_nba_stats_result_sets(
+            raw, return_as_pandas=return_as_pandas, documented_table="native/nba_stats/leaguestandings"
+        )
     return raw
 
 
@@ -5747,7 +5837,9 @@ def nba_stats_leaguestandingsv3(
         **kwargs,
     )
     if return_parsed:
-        return parse_nba_stats_result_sets(raw, return_as_pandas=return_as_pandas)
+        return parse_nba_stats_result_sets(
+            raw, return_as_pandas=return_as_pandas, documented_table="native/nba_stats/leaguestandingsv3"
+        )
     return raw
 
 
@@ -5809,7 +5901,9 @@ def nba_stats_leverageleaders(
         **kwargs,
     )
     if return_parsed:
-        return parse_nba_stats_result_sets(raw, return_as_pandas=return_as_pandas)
+        return parse_nba_stats_result_sets(
+            raw, return_as_pandas=return_as_pandas, documented_table="native/nba_stats/leverageleaders"
+        )
     return raw
 
 
@@ -5876,7 +5970,9 @@ def nba_stats_matchupsrollup(
         **kwargs,
     )
     if return_parsed:
-        return parse_nba_stats_result_sets(raw, return_as_pandas=return_as_pandas)
+        return parse_nba_stats_result_sets(
+            raw, return_as_pandas=return_as_pandas, documented_table="native/nba_stats/matchupsrollup"
+        )
     return raw
 
 
@@ -5928,7 +6024,9 @@ def nba_stats_playbyplayv3(
         **kwargs,
     )
     if return_parsed:
-        return parse_nba_stats_result_sets(raw, return_as_pandas=return_as_pandas)
+        return parse_nba_stats_result_sets(
+            raw, return_as_pandas=return_as_pandas, documented_table="native/nba_stats/playbyplayv3"
+        )
     return raw
 
 
@@ -5974,7 +6072,9 @@ def nba_stats_playerawards(
         **kwargs,
     )
     if return_parsed:
-        return parse_nba_stats_result_sets(raw, return_as_pandas=return_as_pandas)
+        return parse_nba_stats_result_sets(
+            raw, return_as_pandas=return_as_pandas, documented_table="native/nba_stats/playerawards"
+        )
     return raw
 
 
@@ -7393,7 +7493,9 @@ def nba_stats_playerdashptshotdefend(
         **kwargs,
     )
     if return_parsed:
-        return parse_nba_stats_result_sets(raw, return_as_pandas=return_as_pandas)
+        return parse_nba_stats_result_sets(
+            raw, return_as_pandas=return_as_pandas, documented_table="native/nba_stats/playerdashptshotdefend"
+        )
     return raw
 
 
@@ -7543,7 +7645,9 @@ def nba_stats_playerestimatedmetrics(
         **kwargs,
     )
     if return_parsed:
-        return parse_nba_stats_result_sets(raw, return_as_pandas=return_as_pandas)
+        return parse_nba_stats_result_sets(
+            raw, return_as_pandas=return_as_pandas, documented_table="native/nba_stats/playerestimatedmetrics"
+        )
     return raw
 
 
@@ -7731,7 +7835,9 @@ def nba_stats_playergamelog(
         **kwargs,
     )
     if return_parsed:
-        return parse_nba_stats_result_sets(raw, return_as_pandas=return_as_pandas)
+        return parse_nba_stats_result_sets(
+            raw, return_as_pandas=return_as_pandas, documented_table="native/nba_stats/playergamelog"
+        )
     return raw
 
 
@@ -7837,7 +7943,9 @@ def nba_stats_playergamelogs(
         **kwargs,
     )
     if return_parsed:
-        return parse_nba_stats_result_sets(raw, return_as_pandas=return_as_pandas)
+        return parse_nba_stats_result_sets(
+            raw, return_as_pandas=return_as_pandas, documented_table="native/nba_stats/playergamelogs"
+        )
     return raw
 
 
@@ -8147,7 +8255,9 @@ def nba_stats_playergamestreakfinder(
         **kwargs,
     )
     if return_parsed:
-        return parse_nba_stats_result_sets(raw, return_as_pandas=return_as_pandas)
+        return parse_nba_stats_result_sets(
+            raw, return_as_pandas=return_as_pandas, documented_table="native/nba_stats/playergamestreakfinder"
+        )
     return raw
 
 
@@ -8229,7 +8339,9 @@ def nba_stats_playerindex(
         **kwargs,
     )
     if return_parsed:
-        return parse_nba_stats_result_sets(raw, return_as_pandas=return_as_pandas)
+        return parse_nba_stats_result_sets(
+            raw, return_as_pandas=return_as_pandas, documented_table="native/nba_stats/playerindex"
+        )
     return raw
 
 
@@ -8491,7 +8603,9 @@ def nba_stats_scheduleleaguev2(
         **kwargs,
     )
     if return_parsed:
-        return parse_nba_stats_result_sets(raw, return_as_pandas=return_as_pandas)
+        return parse_nba_stats_result_sets(
+            raw, return_as_pandas=return_as_pandas, documented_table="native/nba_stats/scheduleleaguev2"
+        )
     return raw
 
 
@@ -8540,7 +8654,9 @@ def nba_stats_scheduleleaguev2int(
         **kwargs,
     )
     if return_parsed:
-        return parse_nba_stats_result_sets(raw, return_as_pandas=return_as_pandas)
+        return parse_nba_stats_result_sets(
+            raw, return_as_pandas=return_as_pandas, documented_table="native/nba_stats/scheduleleaguev2int"
+        )
     return raw
 
 
@@ -8642,7 +8758,9 @@ def nba_stats_scoreboardv3(
         **kwargs,
     )
     if return_parsed:
-        return parse_nba_stats_result_sets(raw, return_as_pandas=return_as_pandas)
+        return parse_nba_stats_result_sets(
+            raw, return_as_pandas=return_as_pandas, documented_table="native/nba_stats/scoreboardv3"
+        )
     return raw
 
 
@@ -8828,7 +8946,9 @@ def nba_stats_shotchartleaguewide(
         **kwargs,
     )
     if return_parsed:
-        return parse_nba_stats_result_sets(raw, return_as_pandas=return_as_pandas)
+        return parse_nba_stats_result_sets(
+            raw, return_as_pandas=return_as_pandas, documented_table="native/nba_stats/shotchartleaguewide"
+        )
     return raw
 
 
@@ -8995,7 +9115,9 @@ def nba_stats_shotqualityleaders(
         **kwargs,
     )
     if return_parsed:
-        return parse_nba_stats_result_sets(raw, return_as_pandas=return_as_pandas)
+        return parse_nba_stats_result_sets(
+            raw, return_as_pandas=return_as_pandas, documented_table="native/nba_stats/shotqualityleaders"
+        )
     return raw
 
 
@@ -9059,7 +9181,9 @@ def nba_stats_synergyplaytypes(
         **kwargs,
     )
     if return_parsed:
-        return parse_nba_stats_result_sets(raw, return_as_pandas=return_as_pandas)
+        return parse_nba_stats_result_sets(
+            raw, return_as_pandas=return_as_pandas, documented_table="native/nba_stats/synergyplaytypes"
+        )
     return raw
 
 
@@ -10460,7 +10584,9 @@ def nba_stats_teamestimatedmetrics(
         **kwargs,
     )
     if return_parsed:
-        return parse_nba_stats_result_sets(raw, return_as_pandas=return_as_pandas)
+        return parse_nba_stats_result_sets(
+            raw, return_as_pandas=return_as_pandas, documented_table="native/nba_stats/teamestimatedmetrics"
+        )
     return raw
 
 
@@ -10521,7 +10647,9 @@ def nba_stats_teamgamelog(
         **kwargs,
     )
     if return_parsed:
-        return parse_nba_stats_result_sets(raw, return_as_pandas=return_as_pandas)
+        return parse_nba_stats_result_sets(
+            raw, return_as_pandas=return_as_pandas, documented_table="native/nba_stats/teamgamelog"
+        )
     return raw
 
 
@@ -10627,7 +10755,9 @@ def nba_stats_teamgamelogs(
         **kwargs,
     )
     if return_parsed:
-        return parse_nba_stats_result_sets(raw, return_as_pandas=return_as_pandas)
+        return parse_nba_stats_result_sets(
+            raw, return_as_pandas=return_as_pandas, documented_table="native/nba_stats/teamgamelogs"
+        )
     return raw
 
 
@@ -11178,7 +11308,9 @@ def nba_stats_teamyearbyyearstats(
         **kwargs,
     )
     if return_parsed:
-        return parse_nba_stats_result_sets(raw, return_as_pandas=return_as_pandas)
+        return parse_nba_stats_result_sets(
+            raw, return_as_pandas=return_as_pandas, documented_table="native/nba_stats/teamyearbyyearstats"
+        )
     return raw
 
 
@@ -11461,7 +11593,9 @@ def nba_stats_videostatus(
         **kwargs,
     )
     if return_parsed:
-        return parse_nba_stats_result_sets(raw, return_as_pandas=return_as_pandas)
+        return parse_nba_stats_result_sets(
+            raw, return_as_pandas=return_as_pandas, documented_table="native/nba_stats/videostatus"
+        )
     return raw
 
 
@@ -11484,7 +11618,7 @@ def nba_stats_zonedefenseteamleaders(
         league_id: LeagueID query parameter.
         season: Season label, e.g. ``2025-26``. Defaults by a calendar cutoff, not by rows: the new season from November (through late October the previous one); with ``Playoffs`` or ``PlayIn``, from May of the season's second year. Seasons before the first one in the summary answer HTTP 500.
         season_type: Season type label: ``Regular Season`` (the default), ``Playoffs`` or ``PlayIn``; ``IST`` answers HTTP 500.
-        type_grouping: ``defense`` (the default) or ``offense``: the team's zone possessions on defense or on offense. The API's ``type`` parameter, echoed back as ``typeGrouping``.
+        type_grouping: ``defense`` (the default) or ``offense``: the team's zone possessions on defense or on offense. The API's ``type`` parameter, echoed back as ``typeGrouping`` and kept as the ``type_grouping`` column.
         return_parsed: parse the payload through parse_nba_stats_result_sets -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
@@ -11523,5 +11657,7 @@ def nba_stats_zonedefenseteamleaders(
         **kwargs,
     )
     if return_parsed:
-        return parse_nba_stats_result_sets(raw, return_as_pandas=return_as_pandas)
+        return parse_nba_stats_result_sets(
+            raw, return_as_pandas=return_as_pandas, documented_table="native/nba_stats/zonedefenseteamleaders"
+        )
     return raw

@@ -243,7 +243,7 @@ _ITG_PARAM_DOCS = {
     "GameID": "Game filter, a 10-digit game id; leave it ``None`` for every game.",
     "type": (
         "``defense`` (the default) or ``offense``: the team's zone possessions on defense or on offense. "
-        "The API's ``type`` parameter, echoed back as ``typeGrouping``."
+        "The API's ``type`` parameter, echoed back as ``typeGrouping`` and kept as the ``type_grouping`` column."
     ),
 }
 

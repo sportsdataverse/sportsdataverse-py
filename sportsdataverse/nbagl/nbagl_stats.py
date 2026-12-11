@@ -222,7 +222,9 @@ def nbagl_stats_assistleaders(
         **kwargs,
     )
     if return_parsed:
-        return parse_nbagl_stats_result_sets(raw, return_as_pandas=return_as_pandas)
+        return parse_nbagl_stats_result_sets(
+            raw, return_as_pandas=return_as_pandas, documented_table="native/nbagl_stats/assistleaders"
+        )
     return raw
 
 
@@ -349,7 +351,9 @@ def nbagl_stats_assisttracker(
         **kwargs,
     )
     if return_parsed:
-        return parse_nbagl_stats_result_sets(raw, return_as_pandas=return_as_pandas)
+        return parse_nbagl_stats_result_sets(
+            raw, return_as_pandas=return_as_pandas, documented_table="native/nbagl_stats/assisttracker"
+        )
     return raw
 
 
@@ -1380,7 +1384,9 @@ def nbagl_stats_commonallplayers(
         **kwargs,
     )
     if return_parsed:
-        return parse_nbagl_stats_result_sets(raw, return_as_pandas=return_as_pandas)
+        return parse_nbagl_stats_result_sets(
+            raw, return_as_pandas=return_as_pandas, documented_table="native/nbagl_stats/commonallplayers"
+        )
     return raw
 
 
@@ -1482,7 +1488,9 @@ def nbagl_stats_commonplayoffseries(
         **kwargs,
     )
     if return_parsed:
-        return parse_nbagl_stats_result_sets(raw, return_as_pandas=return_as_pandas)
+        return parse_nbagl_stats_result_sets(
+            raw, return_as_pandas=return_as_pandas, documented_table="native/nbagl_stats/commonplayoffseries"
+        )
     return raw
 
 
@@ -1581,7 +1589,9 @@ def nbagl_stats_commonteamyears(
         **kwargs,
     )
     if return_parsed:
-        return parse_nbagl_stats_result_sets(raw, return_as_pandas=return_as_pandas)
+        return parse_nbagl_stats_result_sets(
+            raw, return_as_pandas=return_as_pandas, documented_table="native/nbagl_stats/commonteamyears"
+        )
     return raw
 
 
@@ -1689,7 +1699,9 @@ def nbagl_stats_draftcombinestats(
         **kwargs,
     )
     if return_parsed:
-        return parse_nbagl_stats_result_sets(raw, return_as_pandas=return_as_pandas)
+        return parse_nbagl_stats_result_sets(
+            raw, return_as_pandas=return_as_pandas, documented_table="native/nbagl_stats/draftcombinestats"
+        )
     return raw
 
 
@@ -1789,7 +1801,9 @@ def nbagl_stats_fantasywidget(
         **kwargs,
     )
     if return_parsed:
-        return parse_nbagl_stats_result_sets(raw, return_as_pandas=return_as_pandas)
+        return parse_nbagl_stats_result_sets(
+            raw, return_as_pandas=return_as_pandas, documented_table="native/nbagl_stats/fantasywidget"
+        )
     return raw
 
 
@@ -1885,7 +1899,9 @@ def nbagl_stats_franchiseleaders(
         **kwargs,
     )
     if return_parsed:
-        return parse_nbagl_stats_result_sets(raw, return_as_pandas=return_as_pandas)
+        return parse_nbagl_stats_result_sets(
+            raw, return_as_pandas=return_as_pandas, documented_table="native/nbagl_stats/franchiseleaders"
+        )
     return raw
 
 
@@ -1940,7 +1956,9 @@ def nbagl_stats_franchiseleaderswrank(
         **kwargs,
     )
     if return_parsed:
-        return parse_nbagl_stats_result_sets(raw, return_as_pandas=return_as_pandas)
+        return parse_nbagl_stats_result_sets(
+            raw, return_as_pandas=return_as_pandas, documented_table="native/nbagl_stats/franchiseleaderswrank"
+        )
     return raw
 
 
@@ -1995,7 +2013,9 @@ def nbagl_stats_franchiseplayers(
         **kwargs,
     )
     if return_parsed:
-        return parse_nbagl_stats_result_sets(raw, return_as_pandas=return_as_pandas)
+        return parse_nbagl_stats_result_sets(
+            raw, return_as_pandas=return_as_pandas, documented_table="native/nbagl_stats/franchiseplayers"
+        )
     return raw
 
 
@@ -2203,7 +2223,9 @@ def nbagl_stats_infographicfanduelplayer(
         **kwargs,
     )
     if return_parsed:
-        return parse_nbagl_stats_result_sets(raw, return_as_pandas=return_as_pandas)
+        return parse_nbagl_stats_result_sets(
+            raw, return_as_pandas=return_as_pandas, documented_table="native/nbagl_stats/infographicfanduelplayer"
+        )
     return raw
 
 
@@ -2389,7 +2411,9 @@ def nbagl_stats_leaguedashlineups(
         **kwargs,
     )
     if return_parsed:
-        return parse_nbagl_stats_result_sets(raw, return_as_pandas=return_as_pandas)
+        return parse_nbagl_stats_result_sets(
+            raw, return_as_pandas=return_as_pandas, documented_table="native/nbagl_stats/leaguedashlineups"
+        )
     return raw
 
 
@@ -2525,7 +2549,9 @@ def nbagl_stats_leaguedashplayerbiostats(
         **kwargs,
     )
     if return_parsed:
-        return parse_nbagl_stats_result_sets(raw, return_as_pandas=return_as_pandas)
+        return parse_nbagl_stats_result_sets(
+            raw, return_as_pandas=return_as_pandas, documented_table="native/nbagl_stats/leaguedashplayerbiostats"
+        )
     return raw
 
 
@@ -2682,7 +2708,9 @@ def nbagl_stats_leaguedashplayerclutch(
         **kwargs,
     )
     if return_parsed:
-        return parse_nbagl_stats_result_sets(raw, return_as_pandas=return_as_pandas)
+        return parse_nbagl_stats_result_sets(
+            raw, return_as_pandas=return_as_pandas, documented_table="native/nbagl_stats/leaguedashplayerclutch"
+        )
     return raw
 
 
@@ -2833,7 +2861,9 @@ def nbagl_stats_leaguedashplayershotlocations(
         **kwargs,
     )
     if return_parsed:
-        return parse_nbagl_stats_result_sets(raw, return_as_pandas=return_as_pandas)
+        return parse_nbagl_stats_result_sets(
+            raw, return_as_pandas=return_as_pandas, documented_table="native/nbagl_stats/leaguedashplayershotlocations"
+        )
     return raw
 
 
@@ -2984,7 +3014,9 @@ def nbagl_stats_leaguedashplayerstats(
         **kwargs,
     )
     if return_parsed:
-        return parse_nbagl_stats_result_sets(raw, return_as_pandas=return_as_pandas)
+        return parse_nbagl_stats_result_sets(
+            raw, return_as_pandas=return_as_pandas, documented_table="native/nbagl_stats/leaguedashplayerstats"
+        )
     return raw
 
 
@@ -3123,7 +3155,9 @@ def nbagl_stats_leaguedashteamclutch(
         **kwargs,
     )
     if return_parsed:
-        return parse_nbagl_stats_result_sets(raw, return_as_pandas=return_as_pandas)
+        return parse_nbagl_stats_result_sets(
+            raw, return_as_pandas=return_as_pandas, documented_table="native/nbagl_stats/leaguedashteamclutch"
+        )
     return raw
 
 
@@ -3256,7 +3290,9 @@ def nbagl_stats_leaguedashteamshotlocations(
         **kwargs,
     )
     if return_parsed:
-        return parse_nbagl_stats_result_sets(raw, return_as_pandas=return_as_pandas)
+        return parse_nbagl_stats_result_sets(
+            raw, return_as_pandas=return_as_pandas, documented_table="native/nbagl_stats/leaguedashteamshotlocations"
+        )
     return raw
 
 
@@ -3389,7 +3425,9 @@ def nbagl_stats_leaguedashteamstats(
         **kwargs,
     )
     if return_parsed:
-        return parse_nbagl_stats_result_sets(raw, return_as_pandas=return_as_pandas)
+        return parse_nbagl_stats_result_sets(
+            raw, return_as_pandas=return_as_pandas, documented_table="native/nbagl_stats/leaguedashteamstats"
+        )
     return raw
 
 
@@ -3459,7 +3497,9 @@ def nbagl_stats_leaguegamelog(
         **kwargs,
     )
     if return_parsed:
-        return parse_nbagl_stats_result_sets(raw, return_as_pandas=return_as_pandas)
+        return parse_nbagl_stats_result_sets(
+            raw, return_as_pandas=return_as_pandas, documented_table="native/nbagl_stats/leaguegamelog"
+        )
     return raw
 
 
@@ -3523,7 +3563,9 @@ def nbagl_stats_leagueleaders(
         **kwargs,
     )
     if return_parsed:
-        return parse_nbagl_stats_result_sets(raw, return_as_pandas=return_as_pandas)
+        return parse_nbagl_stats_result_sets(
+            raw, return_as_pandas=return_as_pandas, documented_table="native/nbagl_stats/leagueleaders"
+        )
     return raw
 
 
@@ -3647,7 +3689,9 @@ def nbagl_stats_leaguelineupviz(
         **kwargs,
     )
     if return_parsed:
-        return parse_nbagl_stats_result_sets(raw, return_as_pandas=return_as_pandas)
+        return parse_nbagl_stats_result_sets(
+            raw, return_as_pandas=return_as_pandas, documented_table="native/nbagl_stats/leaguelineupviz"
+        )
     return raw
 
 
@@ -3753,7 +3797,9 @@ def nbagl_stats_leagueplayerondetails(
         **kwargs,
     )
     if return_parsed:
-        return parse_nbagl_stats_result_sets(raw, return_as_pandas=return_as_pandas)
+        return parse_nbagl_stats_result_sets(
+            raw, return_as_pandas=return_as_pandas, documented_table="native/nbagl_stats/leagueplayerondetails"
+        )
     return raw
 
 
@@ -3808,7 +3854,9 @@ def nbagl_stats_leaguestandingsv3(
         **kwargs,
     )
     if return_parsed:
-        return parse_nbagl_stats_result_sets(raw, return_as_pandas=return_as_pandas)
+        return parse_nbagl_stats_result_sets(
+            raw, return_as_pandas=return_as_pandas, documented_table="native/nbagl_stats/leaguestandingsv3"
+        )
     return raw
 
 
@@ -3913,7 +3961,9 @@ def nbagl_stats_playbyplayv3(
         **kwargs,
     )
     if return_parsed:
-        return parse_nbagl_stats_result_sets(raw, return_as_pandas=return_as_pandas)
+        return parse_nbagl_stats_result_sets(
+            raw, return_as_pandas=return_as_pandas, documented_table="native/nbagl_stats/playbyplayv3"
+        )
     return raw
 
 
@@ -4922,7 +4972,9 @@ def nbagl_stats_playerestimatedmetrics(
         **kwargs,
     )
     if return_parsed:
-        return parse_nbagl_stats_result_sets(raw, return_as_pandas=return_as_pandas)
+        return parse_nbagl_stats_result_sets(
+            raw, return_as_pandas=return_as_pandas, documented_table="native/nbagl_stats/playerestimatedmetrics"
+        )
     return raw
 
 
@@ -5110,7 +5162,9 @@ def nbagl_stats_playergamelog(
         **kwargs,
     )
     if return_parsed:
-        return parse_nbagl_stats_result_sets(raw, return_as_pandas=return_as_pandas)
+        return parse_nbagl_stats_result_sets(
+            raw, return_as_pandas=return_as_pandas, documented_table="native/nbagl_stats/playergamelog"
+        )
     return raw
 
 
@@ -5216,7 +5270,9 @@ def nbagl_stats_playergamelogs(
         **kwargs,
     )
     if return_parsed:
-        return parse_nbagl_stats_result_sets(raw, return_as_pandas=return_as_pandas)
+        return parse_nbagl_stats_result_sets(
+            raw, return_as_pandas=return_as_pandas, documented_table="native/nbagl_stats/playergamelogs"
+        )
     return raw
 
 
@@ -5298,7 +5354,9 @@ def nbagl_stats_playerindex(
         **kwargs,
     )
     if return_parsed:
-        return parse_nbagl_stats_result_sets(raw, return_as_pandas=return_as_pandas)
+        return parse_nbagl_stats_result_sets(
+            raw, return_as_pandas=return_as_pandas, documented_table="native/nbagl_stats/playerindex"
+        )
     return raw
 
 
@@ -5510,7 +5568,9 @@ def nbagl_stats_scheduleleaguev2(
         **kwargs,
     )
     if return_parsed:
-        return parse_nbagl_stats_result_sets(raw, return_as_pandas=return_as_pandas)
+        return parse_nbagl_stats_result_sets(
+            raw, return_as_pandas=return_as_pandas, documented_table="native/nbagl_stats/scheduleleaguev2"
+        )
     return raw
 
 
@@ -5559,7 +5619,9 @@ def nbagl_stats_scheduleleaguev2int(
         **kwargs,
     )
     if return_parsed:
-        return parse_nbagl_stats_result_sets(raw, return_as_pandas=return_as_pandas)
+        return parse_nbagl_stats_result_sets(
+            raw, return_as_pandas=return_as_pandas, documented_table="native/nbagl_stats/scheduleleaguev2int"
+        )
     return raw
 
 
@@ -5608,7 +5670,9 @@ def nbagl_stats_scoreboardv3(
         **kwargs,
     )
     if return_parsed:
-        return parse_nbagl_stats_result_sets(raw, return_as_pandas=return_as_pandas)
+        return parse_nbagl_stats_result_sets(
+            raw, return_as_pandas=return_as_pandas, documented_table="native/nbagl_stats/scoreboardv3"
+        )
     return raw
 
 
@@ -5794,7 +5858,9 @@ def nbagl_stats_shotchartleaguewide(
         **kwargs,
     )
     if return_parsed:
-        return parse_nbagl_stats_result_sets(raw, return_as_pandas=return_as_pandas)
+        return parse_nbagl_stats_result_sets(
+            raw, return_as_pandas=return_as_pandas, documented_table="native/nbagl_stats/shotchartleaguewide"
+        )
     return raw
 
 
@@ -7019,7 +7085,9 @@ def nbagl_stats_teamestimatedmetrics(
         **kwargs,
     )
     if return_parsed:
-        return parse_nbagl_stats_result_sets(raw, return_as_pandas=return_as_pandas)
+        return parse_nbagl_stats_result_sets(
+            raw, return_as_pandas=return_as_pandas, documented_table="native/nbagl_stats/teamestimatedmetrics"
+        )
     return raw
 
 
@@ -7080,7 +7148,9 @@ def nbagl_stats_teamgamelog(
         **kwargs,
     )
     if return_parsed:
-        return parse_nbagl_stats_result_sets(raw, return_as_pandas=return_as_pandas)
+        return parse_nbagl_stats_result_sets(
+            raw, return_as_pandas=return_as_pandas, documented_table="native/nbagl_stats/teamgamelog"
+        )
     return raw
 
 
@@ -7186,7 +7256,9 @@ def nbagl_stats_teamgamelogs(
         **kwargs,
     )
     if return_parsed:
-        return parse_nbagl_stats_result_sets(raw, return_as_pandas=return_as_pandas)
+        return parse_nbagl_stats_result_sets(
+            raw, return_as_pandas=return_as_pandas, documented_table="native/nbagl_stats/teamgamelogs"
+        )
     return raw
 
 
@@ -7737,5 +7809,7 @@ def nbagl_stats_teamyearbyyearstats(
         **kwargs,
     )
     if return_parsed:
-        return parse_nbagl_stats_result_sets(raw, return_as_pandas=return_as_pandas)
+        return parse_nbagl_stats_result_sets(
+            raw, return_as_pandas=return_as_pandas, documented_table="native/nbagl_stats/teamyearbyyearstats"
+        )
     return raw

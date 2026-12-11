@@ -23,9 +23,74 @@ Coaches history.
 
 ### Returns {#on3_coaches_history-returns}
 
-**`return_parsed=True`** (default) — the output of `parse_on3_rdb`; pass `return_as_pandas=True` for a `pandas.DataFrame`.
+**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
 
-No returns table is published for this endpoint: no committed capture with rows, and the response type is only heuristically mapped (x-source: call-site); names derived from the OpenAPI response type matched parse_on3_rdb's output on only 7 of the 9 checkable endpoints, so none are published.
+| col_name | type | description |
+|---|---|---|
+| `start_pso_key` | Int64 |  |
+| `latest_pso_key` | Int64 |  |
+| `start_year` | Int64 |  |
+| `latest_year` | Int64 |  |
+| `fired` | Boolean |  |
+| `promoted` | Boolean |  |
+| `resigned` | Boolean |  |
+| `end_of_team` | Boolean |  |
+| `deceased` | Boolean |  |
+| `is_present` | Boolean |  |
+| `sports` | String |  |
+| `organization_key` | Int64 |  |
+| `organization_full_name` | String |  |
+| `organization_name` | String |  |
+| `organization_known_as` | String |  |
+| `organization_mascot` | String |  |
+| `organization_abbreviation` | String |  |
+| `organization_asset_url` | String |  |
+| `organization_default_asset_key` | Int64 |  |
+| `organization_default_asset_domain_override` | String |  |
+| `organization_default_asset_domain` | String |  |
+| `organization_default_asset_source_override` | String |  |
+| `organization_default_asset_source` | String |  |
+| `organization_default_asset_title` | String |  |
+| `organization_default_asset_description` | String |  |
+| `organization_default_asset_caption` | String |  |
+| `organization_default_asset_category` | String |  |
+| `organization_default_asset_alt_text` | String |  |
+| `organization_default_asset_height` | Int64 |  |
+| `organization_default_asset_width` | Int64 |  |
+| `organization_default_asset_asset_type` | String |  |
+| `organization_default_asset_file_system` | String |  |
+| `organization_default_asset_path` | String |  |
+| `organization_default_asset_type` | String |  |
+| `organization_default_asset_thumbnail` | String |  |
+| `organization_default_asset_duration` | Int64 |  |
+| `organization_default_asset_mime_type` | String |  |
+| `organization_default_asset_credit_line` | String |  |
+| `organization_default_asset_provenance` | String |  |
+| `organization_default_asset_rights_expires_utc` | String |  |
+| `organization_slug` | String |  |
+| `organization_primary_color` | String |  |
+| `organization_org_type` | String |  |
+| `organization_org_type_enum` | String |  |
+| `organization_division` | String |  |
+| `organization_site_keys` | String |  |
+| `organization_url_slug` | String |  |
+| `position_key` | Int64 |  |
+| `position_name` | String |  |
+| `position_abbreviation` | String |  |
+| `position_sport_key` | Int64 |  |
+| `position_sport_key_2` | Int64 |  |
+| `position_sport_name` | String |  |
+| `position_sport_slug` | String |  |
+| `position_sport_abbreviation` | String |  |
+| `position_sport_is_rankable` | Boolean |  |
+| `position_sport_is_industry_rankable` | Boolean |  |
+| `position_sport_is_scoutable` | Boolean |  |
+| `position_position_type` | String |  |
+| `default_sport_key` | Int64 |  |
+| `default_sport_name` | String |  |
+| `default_sport_is_scoutable` | Boolean |  |
+| `default_sport_is_rankable` | Boolean |  |
+| `default_sport_is_industry_rankable` | Boolean |  |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 

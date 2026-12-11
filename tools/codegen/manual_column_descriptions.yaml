@@ -89253,6 +89253,7 @@ leverageleaders:
   reb: Rebounds per game.
   ast: Assists per game.
 zonedefenseteamleaders:
+  type_grouping: Which side of the ball the row describes, ``defense`` or ``offense``, the payload's ``typeGrouping`` echo of the ``type_grouping`` argument.
   team_name: Team nickname (e.g. ``Hawks``); the city is ``team_city``.
   team_city: Team city or region (e.g. ``Atlanta``).
   team_abbreviation: Short team abbreviation (e.g. ``ATL``).

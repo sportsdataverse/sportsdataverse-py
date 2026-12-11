@@ -2240,13 +2240,18 @@ def _flat_views(api: spec.FlatApi, league_prefix: str = "") -> list[_EndpointVie
 
 def _flat_documented_table(api: spec.FlatApi, ep: spec.Endpoint) -> str:
     """The returns table a flat wrapper passes as ``documented_table=``: its ``returns_schema`` when the parser is
-    decorated with ``_documented_empty`` and the table has columns, else ``""`` (the parser keeps its own empty)."""
+    decorated with ``_documented_empty`` or takes ``documented_table`` (``parse_nba_stats_result_sets``) and the
+    table has columns, else ``""`` (the parser keeps its own empty)."""
     import importlib
+    import inspect
 
     if api.parser_columns or not (ep.parser and api.parser_module and ep.returns_schema):
         return ""  # a ``parser_columns`` family passes ``columns=`` instead (the template takes that branch first)
     fn = getattr(importlib.import_module(f"sportsdataverse.{api.parser_module}"), ep.parser, None)
-    if not getattr(fn, "__documented_empty__", None) or not _schema_doc(ep.returns_schema).get("columns"):
+    takes = fn is not None and (
+        getattr(fn, "__documented_empty__", None) or "documented_table" in inspect.signature(fn).parameters
+    )
+    if not takes or not _schema_doc(ep.returns_schema).get("columns"):
         return ""
     return str(ep.returns_schema)
 
