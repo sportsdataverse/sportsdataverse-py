@@ -66,6 +66,8 @@ _WP_COLS: tuple[str, str] = ("pregame_home_prob", "home_win_prob")
 # Boolean appended with them: True on every row of a game whose pregame_home_prob comes from ratings built on the
 # pace prior (:func:`_pace_prior_poss`), because the season's box carries no turnovers (WBB 2004-2008).
 _PACE_PRIOR_COL = "wp_pace_prior"
+# The last season of ESPN's known women's-box turnover gap; a later season that loses its turnovers still raises.
+_PACE_PRIOR_LAST_SEASON = 2008
 
 _PREGAME_SCHEMA: dict[str, pl.DataType] = {"game_id": pl.Utf8, "pregame_home_prob": pl.Float64}
 
@@ -78,9 +80,12 @@ def _pace_prior_poss(schedule: pl.DataFrame, team_box: pl.DataFrame, *, league: 
     scores at ``avg_tempo`` possessions per team-game. The question is asked once, of the whole season's box:
     whether ESPN filed turnovers is a property of the feed, not of any result, so it leaks nothing into an
     earlier week (in a season still being played the answer can change between builds; no current season is
-    near the threshold). The men's box always carries turnovers, so a men's refusal still raises.
+    near the threshold). Only women's seasons through 2008 qualify: the men's box always carries turnovers,
+    and a later season that loses them is a feed regression, so both still raise.
     """
     if league != "womens" or schedule.is_empty() or team_box.is_empty():
+        return None
+    if "season" in schedule.columns and schedule["season"].max() > _PACE_PRIOR_LAST_SEASON:
         return None
     if "neutral_site" not in schedule.columns:
         schedule = schedule.with_columns(pl.lit(False).alias("neutral_site"))

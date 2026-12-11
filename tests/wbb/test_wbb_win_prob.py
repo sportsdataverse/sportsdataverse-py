@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import pytest
 import datetime
+import warnings
 
 import polars as pl
 
@@ -123,8 +124,6 @@ def test_real_season_slice_compiles_and_scores_against_real_outcomes(monkeypatch
     print("WBB_SEASON_WP_REAL_OK", round(brier_wp, 5), round(brier_pre, 5))
 
 
-@pytest.mark.filterwarnings(r"ignore:iterative_opponent_adjust\x3a:sportsdataverse.errors.RatingsConvergenceWarning")
-@pytest.mark.filterwarnings(r"ignore:raw_game_efficiency\x3a dropped:UserWarning")
 def _calibration_slope(p, y) -> float:
     """Slope of the logistic recalibration ``y ~ a + b * logit(p)`` (1.0 = calibrated, < 1 = overconfident)."""
     import numpy as np
@@ -213,11 +212,57 @@ def test_pace_prior_rates_every_scheduled_game_from_its_final_score():
     assert ((home["def_eff"] * 0.7 - home["away_score"]).abs().max()) < 1e-9
 
 
-def test_pace_prior_is_womens_only():
-    """The men's box always carries turnovers; a men's refusal must still raise, not fall back."""
+def test_pace_prior_is_womens_and_pre_2009_only():
+    """The men's box always carries turnovers, and a women's season after ESPN's known 2004-2008 gap that loses
+    its turnovers is a feed regression: both must still raise, not fall back silently."""
+    from pathlib import Path
+
+    from sportsdataverse.errors import InsufficientInputError
+
+    fix = Path(__file__).resolve().parents[1] / "fixtures" / "wbb_prediction"
+    pbp = pl.read_parquet(fix / "pbp_sample_2007.parquet")
+    sched, box = pl.read_parquet(fix / "results_2007.parquet"), pl.read_parquet(fix / "team_box_2007.parquet")
+    assert core._pace_prior_poss(sched, box, league="womens") is not None
+    assert core._pace_prior_poss(sched, box, league="mens") is None
+    assert core._pace_prior_poss(sched.with_columns(pl.lit(2020).alias("season")), box, league="womens") is None
+    with pytest.raises(InsufficientInputError), warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        core._compile_season_wp(pbp, sched, box, league="mens")
+
+
+@pytest.mark.filterwarnings(r"ignore:iterative_opponent_adjust\x3a:sportsdataverse.errors.RatingsConvergenceWarning")
+def test_pace_prior_ratings_are_as_of():
+    """Leakage guard for the schedule-score path: changing the final score of every game played on or after a
+    mid-season week cutoff W must leave the pregame probability of every game in weeks up to W unchanged, and
+    must move some later game's (so the check is not vacuous). Goes red if the weekly fit reads ``date <= cutoff``
+    or the full-season results instead of the as-of slice."""
     from pathlib import Path
 
     fix = Path(__file__).resolve().parents[1] / "fixtures" / "wbb_prediction"
     sched, box = pl.read_parquet(fix / "results_2007.parquet"), pl.read_parquet(fix / "team_box_2007.parquet")
-    assert core._pace_prior_poss(sched, box, league="womens") is not None
-    assert core._pace_prior_poss(sched, box, league="mens") is None
+    pace = core._pace_prior_poss(sched, box, league="womens")
+    assert pace is not None
+    weeks = sched["date"].dt.truncate("1w").unique().sort()
+    cut = weeks[weeks.len() // 2]
+    late = pl.col("date") >= cut
+    bumped = (
+        sched.with_row_index("_i")
+        .with_columns(
+            pl.when(late)
+            .then(pl.col("home_score") + 1 + pl.col("_i") % 7)
+            .otherwise(pl.col("home_score"))
+            .alias("home_score")
+        )
+        .drop("_i")
+    )
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        a = core._pregame_probs(sched, box, league="womens", pace_prior_poss=pace)
+        b = core._pregame_probs(bumped, box, league="womens", pace_prior_poss=pace)
+    when = sched.select(pl.col("game_id").cast(pl.Utf8), pl.col("date").dt.truncate("1w").alias("week"))
+    both = a.join(b, on="game_id", suffix="_b").join(when, on="game_id")
+    upto = both.filter(pl.col("week") <= cut)
+    assert upto.height > 50
+    assert (upto["pregame_home_prob"] - upto["pregame_home_prob_b"]).abs().max() == 0.0
+    after = both.filter(pl.col("week") > cut)
+    assert (after["pregame_home_prob"] - after["pregame_home_prob_b"]).abs().max() > 0.01
