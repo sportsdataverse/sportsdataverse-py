@@ -421,18 +421,18 @@ Release: [nfl_model_pbp](https://github.com/sportsdataverse/sportsdataverse-data
 | `xyac_median_yardage` | Float64 | Median expected yards after the catch based on where the ball was caught. |
 | `xyac_success` | Float64 | Probability play earns positive EPA (relative to where play started) based on where ball was caught. |
 | `xyac_fd` | Float64 | Probability play earns a first down based on where the ball was caught. |
-| `qbr_epa` | Float64 | EPA input used by the QBR calculation for the play (clipped at -5). |
+| `qbr_epa` | Float64 | qb_epa floored at -5; a fumble play not below -5 reads -3.5 (QBR model input). |
 | `weight` | Float64 | Official weight, in pounds |
 | `non_fumble_sack` | Boolean | Whether the play was a sack that did not involve a fumble. |
-| `sack_epa` | Float64 | EPA credited to the play's sack component (clipped at -5). |
-| `pass_epa` | Float64 | EPA credited to the play's passing component (clipped at -5). |
-| `rush_epa` | Float64 | EPA credited to the play's rushing component (clipped at -5). |
-| `pen_epa` | Float64 | EPA credited to the play's penalty component (clipped at -5). |
+| `sack_epa` | Float64 | qbr_epa on sacks without a fumble, null on other plays (QBR model input). |
+| `pass_epa` | Float64 | qbr_epa on pass plays, null on other plays (QBR model input). |
+| `rush_epa` | Float64 | qbr_epa on rush plays, null on other plays (QBR model input). |
+| `pen_epa` | Float64 | qbr_epa on penalty plays, null on other plays (QBR model input). |
 | `sack_weight` | Float64 | Weight applied to the paired EPA term when aggregating (observed 0.6, 0.9, 1.0). |
 | `pass_weight` | Float64 | Weight applied to the paired EPA term when aggregating (observed 0.6, 0.9, 1.0). |
 | `rush_weight` | Float64 | Weight applied to the paired EPA term when aggregating (observed 0.6, 0.9, 1.0). |
 | `pen_weight` | Float64 | Weight applied to the paired EPA term when aggregating (observed 0.6, 0.9, 1.0). |
-| `action_play` | Boolean | Whether the row is an action play -- a live-ball play rather than a timeout, penalty-only or administrative row. |
+| `action_play` | Boolean | True when qb_epa is non-zero, i.e. the play moved the QBR model's EPA (QBR model input). |
 | `success` | Float64 | Binary indicator whether epa > 0 in the given play. |
 | `first_down` | Float64 | Binary indicator if the play ended in a first down. |
 | `play` | Float64 | Binary indicator: 1 if the play was a 'normal' play (including penalties), 0 otherwise. |
