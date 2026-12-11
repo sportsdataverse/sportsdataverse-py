@@ -7,6 +7,12 @@ toc_max_heading_level: 2
 ---
 # Sportradar Atrium — Sportradar Atrium embed API (embed-api.eui.connect.sportradar.com) — Player
 
+**See also** (this API family):
+
+- [Sportradar Connect widget](https://widget.eui.connect.sportradar.com/) — the widget whose embed API these wrappers read
+- [hoopR](https://hoopR.sportsdataverse.org) — SportsDataverse men's basketball (R)
+- [wehoop](https://wehoop.sportsdataverse.org) — SportsDataverse women's basketball (R)
+
 ## atrium_players
 
 The players of a season, with position, nationality, birth date, age and height.

@@ -11,7 +11,7 @@ toc_max_heading_level: 2
 
 ## espn_golf_player_overview
 
-ESPN endpoint.
+Athlete overview.
 
 **Endpoint URL:** `GET https://site.web.api.espn.com/apis/common/v3/sports/golf/pga/athletes/{athlete_id}/overview`
 
@@ -19,6 +19,7 @@ ESPN endpoint.
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `pga` (required; no default). One of `pga`, `lpga`, `liv`, `eur`, `champions-tour`, `ntw` (Korn Ferry), `tgl`, `wtgl`, `mens-olympics-golf` or `womens-olympics-golf`: the ten https://sports.core.api.espn.com/v2/sports/golf/leagues lists. |
 | `athlete_id` | `athlete_id` |  | `Y` |  | athlete_id path parameter. |
 
 ### Returns {#espn_golf_player_overview-returns}
@@ -67,7 +68,7 @@ espn_golf_player_overview(league='pga', athlete_id='4239')
 
 ## espn_golf_leaders
 
-ESPN endpoint.
+Leaders.
 
 **Endpoint URL:** `GET https://site.web.api.espn.com/apis/common/v3/sports/golf/pga/statistics/byathlete`
 
@@ -75,6 +76,7 @@ ESPN endpoint.
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `pga` (required; no default). One of `pga`, `lpga`, `liv`, `eur`, `champions-tour`, `ntw` (Korn Ferry), `tgl`, `wtgl`, `mens-olympics-golf` or `womens-olympics-golf`: the ten https://sports.core.api.espn.com/v2/sports/golf/leagues lists. |
 | `category` | `category` |  |  | `Y` | Leaderboard population: the athletes ranked in that category, whose values it fills (other categories come back null). Football takes `<group>:<category>` (`offense:passing`, `offense:rushing`, `offense:receiving`, `defense:defensive`, `scoring:scoring`); a bare `passing` is rejected with HTTP 400 (ValueError). Basketball takes the bare name (`offensive`). |
 | `season` | `season` |  |  | `Y` | Season year (e.g. 2024). |
 | `seasontype` | `season_type` |  |  | `Y` | Season phase: 1=preseason, 2=regular season, 3=postseason. |
@@ -116,3 +118,7 @@ ESPN endpoint.
 ```python
 espn_golf_leaders(league='pga')
 ```
+
+### See Also {#espn_golf_leaders-see-also}
+
+- [`espn_golf_season_type_leaders`](core/season.md#espn_golf_season_type_leaders) — Core v2 leaders by category: one row per category and leader, with athlete and team ids but no names.

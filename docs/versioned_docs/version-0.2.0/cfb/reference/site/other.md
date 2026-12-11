@@ -9,7 +9,7 @@ toc_max_heading_level: 2
 
 ## espn_cfb_scoreboard
 
-ESPN endpoint.
+Scoreboard.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard`
 
@@ -98,7 +98,7 @@ espn_cfb_scoreboard(dates='20240115')
 
 ## espn_cfb_summary
 
-ESPN endpoint.
+Summary.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/football/college-football/summary`
 
@@ -482,7 +482,7 @@ espn_cfb_summary()
 
 ## espn_cfb_calendar_site
 
-ESPN endpoint.
+Calendar.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/football/college-football/calendar`
 
@@ -515,7 +515,7 @@ espn_cfb_calendar_site()
 
 ## espn_cfb_news
 
-ESPN endpoint.
+News.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/football/college-football/news`
 
@@ -524,6 +524,7 @@ ESPN endpoint.
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
 | `limit` | `limit` |  |  | `Y` | Maximum number of items to return. |
+| `team` | `team` |  |  | `Y` | ESPN team id; only that team's articles. Omitted, the whole league's feed. |
 
 ### Returns {#espn_cfb_news-returns}
 
@@ -571,7 +572,7 @@ espn_cfb_news()
 
 ## espn_cfb_injuries
 
-ESPN endpoint.
+Injuries.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/football/college-football/injuries`
 
@@ -586,9 +587,9 @@ ESPN endpoint.
 
 | col_name | type | description |
 |---|---|---|
-| `id` | Int64 | ESPN numeric identifier for the athlete. |
-| `display_name` | String | Athlete's full display name as shown on ESPN. |
-| `injuries` | String | Injury entries for the athlete (list of dicts, stringified): status, type, details, dates. |
+| `id` | Int64 | ESPN numeric identifier for the team. |
+| `display_name` | String | Team's full display name as shown on ESPN (e.g., "Atlanta Hawks"); each row is one team. |
+| `injuries` | String | Injury entries for the team's athletes (list of dicts, stringified): each names the athlete and carries status, type, details, dates and ESPN's comments. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -606,9 +607,13 @@ ESPN endpoint.
 espn_cfb_injuries()
 ```
 
+### See Also {#espn_cfb_injuries-see-also}
+
+- [`espn_cfb_player_injuries`](../core/player.md#espn_cfb_player_injuries) — one player's current injury report (Core v2).
+
 ## espn_cfb_transactions
 
-ESPN endpoint.
+Transactions.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/football/college-football/transactions`
 
@@ -654,7 +659,7 @@ espn_cfb_transactions()
 
 ## espn_cfb_conferences
 
-ESPN endpoint.
+Conferences.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/football/college-football/groups`
 
@@ -696,7 +701,7 @@ espn_cfb_conferences()
 
 ## espn_cfb_statistics_league
 
-ESPN endpoint.
+Statistics league.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/football/college-football/statistics`
 
@@ -729,7 +734,7 @@ espn_cfb_statistics_league()
 
 ## espn_cfb_draft
 
-ESPN endpoint.
+Draft.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/football/college-football/draft`
 
@@ -762,7 +767,7 @@ espn_cfb_draft()
 
 ## espn_cfb_player_info
 
-ESPN endpoint.
+Athlete info.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/football/college-football/athletes/{athlete_id}`
 
@@ -796,7 +801,7 @@ espn_cfb_player_info(athlete_id='4239')
 
 ## espn_cfb_player_bio
 
-ESPN endpoint.
+Athlete bio.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/football/college-football/athletes/{athlete_id}/bio`
 
@@ -830,7 +835,7 @@ espn_cfb_player_bio(athlete_id='4239')
 
 ## espn_cfb_player_news
 
-ESPN endpoint.
+Deprecated, removed in 0.4.0; use `espn_cfb_player_overview` instead. ESPN answers this athlete route with no news of the athlete. The overview's parsed frame has no news either: call the overview with `return_parsed=False` and read the payload's `news` list.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/football/college-football/athletes/{athlete_id}/news`
 
@@ -884,9 +889,13 @@ ESPN endpoint.
 espn_cfb_player_news(athlete_id='4239')
 ```
 
+### See Also {#espn_cfb_player_news-see-also}
+
+- [`espn_cfb_player_overview`](../web.md#espn_cfb_player_overview) — its replacement; this wrapper is deprecated.
+
 ## espn_cfb_standings
 
-ESPN endpoint.
+Standings.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/v2/sports/football/college-football/standings`
 
@@ -947,9 +956,13 @@ ESPN endpoint.
 espn_cfb_standings()
 ```
 
+### See Also {#espn_cfb_standings-see-also}
+
+- [`espn_cfb_standings_core`](../core/other.md#espn_cfb_standings_core) — the Core v2 `$ref` pointer to the current standings.
+
 ## espn_cfb_rankings
 
-ESPN endpoint.
+Rankings.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/football/college-football/rankings`
 

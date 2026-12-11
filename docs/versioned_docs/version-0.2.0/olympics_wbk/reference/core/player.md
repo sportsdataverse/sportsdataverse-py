@@ -9,15 +9,15 @@ toc_max_heading_level: 2
 
 ## espn_olympics_wbk_players_index
 
-ESPN endpoint.
+Athletes index.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/womens-olympics-basketball/athletes`
 
-**Valid URL:** [https://sports.core.api.espn.com/v2/sports/basketball/leagues/womens-olympics-basketball/athletes?active=true&limit=100&page=1](https://sports.core.api.espn.com/v2/sports/basketball/leagues/womens-olympics-basketball/athletes?active=true&limit=100&page=1)
+**Valid URL:** [https://sports.core.api.espn.com/v2/sports/basketball/leagues/womens-olympics-basketball/athletes?limit=100&page=1](https://sports.core.api.espn.com/v2/sports/basketball/leagues/womens-olympics-basketball/athletes?limit=100&page=1)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
-| `active` | `active` |  |  | `Y` | active query parameter. |
+| `active` | `active` |  |  | `Y` | True for active athletes only, False for inactive ones, None to send no filter (every athlete). The NBA, NFL, MLB, NHL, men's and women's college basketball and hockey, college football and golf take it and default to True. Soccer, the CFL, UFL, XFL, the WNBA, the G League, the NBL, FIBA, Olympic and summer-league basketball, and college baseball and softball answer HTTP 400 for it, so they default to None. Core v2 serves no cricket at all (those wrappers are deprecated). |
 | `limit` | `limit` |  |  | `Y` | Maximum number of items to return. |
 | `page` | `page` |  |  | `Y` | page query parameter. |
 
@@ -49,7 +49,7 @@ espn_olympics_wbk_players_index()
 
 ## espn_olympics_wbk_player_core
 
-ESPN endpoint.
+Athlete core.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/womens-olympics-basketball/athletes/{athlete_id}`
 
@@ -138,7 +138,7 @@ espn_olympics_wbk_player_core(athlete_id='4239')
 
 ## espn_olympics_wbk_player_career_stats
 
-ESPN endpoint.
+Athlete career stats.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/womens-olympics-basketball/athletes/{athlete_id}/statistics[/{stat_type}]`
 
@@ -151,9 +151,18 @@ ESPN endpoint.
 
 ### Returns {#espn_olympics_wbk_player_career_stats-returns}
 
-**`return_parsed=True`** (default) — the output of `parse_items`; pass `return_as_pandas=True` for a `pandas.DataFrame`.
+**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
 
-No returns table is published for this endpoint: parser: parse_items returns no columns on the live payload (nba, mlb, mbb, 2026-10-07); its rows sit under keys it does not read (top level: $ref, athlete, splits).
+| col_name | type | description |
+|---|---|---|
+| `athlete_id` | Int64 | ESPN athlete id, read from the payload's athlete link; the same on every row. |
+| `split_name` | String | Name of the stat split (Core v2 answers one, "All Splits"). |
+| `category_name` | String | ESPN stat category of the row (e.g., "defensive", "general", "offensive"). |
+| `stat_name` | String | ESPN stat key in camelCase (e.g., "blocks", "defensiveRebounds"). |
+| `stat_abbreviation` | String | Short label of the stat (e.g., "BLK"). |
+| `stat_value` | Float64 | Numeric value of the athlete's stat; without a stat_type, a career total (or per-game rate, for the per-game stats). Null where ESPN sends no number (NHL rpi comes as value null with displayValue "0"), and for any non-number value. |
+| `stat_display_value` | String | The value as ESPN displays it (a string, e.g., "249"). |
+| `stat_description` | String | ESPN's one-sentence definition of the stat. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -173,7 +182,7 @@ espn_olympics_wbk_player_career_stats(athlete_id='4239')
 
 ## espn_olympics_wbk_player_statisticslog
 
-ESPN endpoint.
+Athlete statistics log.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/womens-olympics-basketball/athletes/{athlete_id}/statisticslog`
 
@@ -212,11 +221,11 @@ espn_olympics_wbk_player_statisticslog(athlete_id='4239')
 
 ## espn_olympics_wbk_player_eventlog
 
-ESPN endpoint.
+Athlete eventlog.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/womens-olympics-basketball/athletes/{athlete_id}/eventlog`
 
-**Valid URL:** [https://sports.core.api.espn.com/v2/sports/basketball/leagues/womens-olympics-basketball/athletes/4239/eventlog](https://sports.core.api.espn.com/v2/sports/basketball/leagues/womens-olympics-basketball/athletes/4239/eventlog)
+**Valid URL:** [https://sports.core.api.espn.com/v2/sports/basketball/leagues/womens-olympics-basketball/athletes/3945274/eventlog](https://sports.core.api.espn.com/v2/sports/basketball/leagues/womens-olympics-basketball/athletes/3945274/eventlog)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
@@ -224,9 +233,20 @@ ESPN endpoint.
 
 ### Returns {#espn_olympics_wbk_player_eventlog-returns}
 
-**`return_parsed=True`** (default) — the output of `parse_items`; pass `return_as_pandas=True` for a `pandas.DataFrame`.
+**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
 
-No returns table is published for this endpoint: no capture: 404 in nba, nfl, mlb, nhl, wnba, cfb, mbb, wbb with the documented example arguments (2026-10-07).
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season of the log, read from the payload's $ref (/seasons/<year>/); ESPN serves the athlete's current season. |
+| `event_id` | Int64 | ESPN event (game) id, read from the item's event link. |
+| `competition_id` | Int64 | ESPN competition id, read from the item's competition link (the event id for a one-game event). |
+| `team_id` | Int64 | ESPN id of the team the athlete played for in that game. |
+| `played` | Boolean | True when the athlete appeared in the game. |
+| `event_ref` | String | Core v2 URL of the event. |
+| `competition_ref` | String | Core v2 URL of the competition. |
+| `statistics_ref` | String | Core v2 URL of the athlete's statistics for that game (one more request reads them). |
+| `count` | Int64 | Games in the athlete's log across every page (the events envelope's count), the same on every row; more than the row count means this is one page of several (pass params={'page': n}). |
+| `page_count` | Int64 | Pages the log spans (the events envelope's pageCount, 25 games a page), the same on every row; above 1 means rows are missing from this frame. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -241,12 +261,12 @@ No returns table is published for this endpoint: no capture: 404 in nba, nfl, ml
 ### Example {#espn_olympics_wbk_player_eventlog-example}
 
 ```python
-espn_olympics_wbk_player_eventlog(athlete_id='4239')
+espn_olympics_wbk_player_eventlog(athlete_id='3945274')
 ```
 
 ## espn_olympics_wbk_player_contracts
 
-ESPN endpoint.
+Athlete contracts.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/womens-olympics-basketball/athletes/{athlete_id}/contracts`
 
@@ -284,7 +304,7 @@ espn_olympics_wbk_player_contracts(athlete_id='4239')
 
 ## espn_olympics_wbk_player_awards
 
-ESPN endpoint.
+Athlete awards.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/womens-olympics-basketball/athletes/{athlete_id}/awards`
 
@@ -318,7 +338,7 @@ espn_olympics_wbk_player_awards(athlete_id='4239')
 
 ## espn_olympics_wbk_player_seasons
 
-ESPN endpoint.
+Athlete seasons.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/womens-olympics-basketball/athletes/{athlete_id}/seasons`
 
@@ -356,7 +376,7 @@ espn_olympics_wbk_player_seasons(athlete_id='4239')
 
 ## espn_olympics_wbk_player_records
 
-ESPN endpoint.
+Athlete records.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/womens-olympics-basketball/athletes/{athlete_id}/records`
 
@@ -390,15 +410,18 @@ espn_olympics_wbk_player_records(athlete_id='4239')
 
 ## espn_olympics_wbk_player_injuries
 
-ESPN endpoint.
+The injury reports ESPN currently lists for an athlete under one season, one row per report. It is not a history: ESPN normally lists only the latest report (an NHL athlete's Day-To-Day report dated 2026-12-02 left the list on the evening of 2026-12-04 ET, when an Out report replaced it), so snapshot the league's injuries feed to keep one. Only ESPN's current season lists reports: an earlier season answered count 0 for every NHL athlete tried (2026-12-04). An athlete with none gets an empty page (count 0, nba and nfl, 2026-12-03) and a zero-row frame with its documented columns. The optional keys differ by league, so the columns do too: the NBA, NFL, MLB and NHL tables are each league's own capture (2026-12-03; MLB had no comments or details_location, NFL and MLB add details_detail, NHL had no details_location or details_side), and every other league shows the NBA record. Concatenate frames from several leagues with `how="diagonal"`. MLS, Liga MX, the Champions League, the Europa League, NWSL, the World Cup, the Women's World Cup, college baseball and college softball answered HTTP 500 for every athlete tried (2026-12-04/05), and Core v2 lists no CFL athletes to ask about, so those leagues get no wrapper. `espn_soccer_player_injuries` with `league=` `usa.1`, `mex.1`, `uefa.champions`, `uefa.europa`, `usa.nwsl`, `fifa.world` or `fifa.wwc` raises `AssetFetchError` (HTTP 500).
 
-**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/womens-olympics-basketball/athletes/{athlete_id}/injuries`
+**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/womens-olympics-basketball/seasons/{season}/athletes/{athlete_id}/injuries`
 
-**Valid URL:** [https://sports.core.api.espn.com/v2/sports/basketball/leagues/womens-olympics-basketball/athletes/4239/injuries](https://sports.core.api.espn.com/v2/sports/basketball/leagues/womens-olympics-basketball/athletes/4239/injuries)
+**Valid URL:** [https://sports.core.api.espn.com/v2/sports/basketball/leagues/womens-olympics-basketball/seasons/2024/athletes/4420318/injuries?limit=1000&page=1](https://sports.core.api.espn.com/v2/sports/basketball/leagues/womens-olympics-basketball/seasons/2024/athletes/4420318/injuries?limit=1000&page=1)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
 | `athlete_id` | `athlete_id` |  | `Y` |  | athlete_id path parameter. |
+| `season` | `season` |  | `Y` |  | The year in the league's Core v2 seasons/{year} paths: the year the season ends for the NBA and NHL (2027 for 2026-27), the year it starts for soccer (2026 for 2026-27), and the calendar year for the NFL, MLB and college football. |
+| `limit` | `limit` |  |  | `Y` | Maximum number of items to return. |
+| `page` | `page` |  |  | `Y` | page query parameter. |
 
 ### Returns {#espn_olympics_wbk_player_injuries-returns}
 
@@ -406,9 +429,29 @@ ESPN endpoint.
 
 | col_name | type | description |
 |---|---|---|
-| `id` | Int64 | ESPN numeric identifier for the athlete. |
-| `display_name` | String | Athlete's full display name as shown on ESPN. |
-| `injuries` | String | Injury entries for the athlete (list of dicts, stringified): status, type, details, dates. |
+| `$ref` | String | Core v2 URL of this injury record (.../seasons/{season}/athletes/{athlete_id}/injuries/{id}). |
+| `id` | Int64 | ESPN identifier of the injury record; can be negative. |
+| `long_comment` | String | Longer news note on the injury; absent in leagues that carry no notes (MLB when captured). |
+| `short_comment` | String | Short news note on the injury; absent in leagues that carry no notes (MLB when captured). |
+| `status` | String | Injury status as displayed (e.g. Out, Questionable, Day-To-Day). |
+| `date` | String | Date and time of the injury record, ISO 8601 in UTC (e.g. 2026-11-17T21:16Z). |
+| `athlete_$ref` | String | Core v2 URL of the injured athlete for the requested season. |
+| `team_$ref` | String | Core v2 URL of the athlete's team for the requested season. |
+| `source_id` | Int64 | ESPN identifier of the injury record's source. |
+| `source_description` | String | Where ESPN's injury record came from (e.g. basic/manual). |
+| `source_state` | String | State of the injury record's source (e.g. basic). |
+| `type_id` | Int64 | ESPN identifier of the injury status type. |
+| `type_name` | String | ESPN constant naming the injury status (e.g. INJURY_STATUS_OUT). |
+| `type_description` | String | Injury status in lower case (e.g. out, questionable, day-to-day). |
+| `type_abbreviation` | String | Injury status abbreviation (e.g. O, Q, DD). |
+| `details_fantasy_status_description` | String | Fantasy-game status for the injury (e.g. OUT, Day-To-Day). |
+| `details_fantasy_status_abbreviation` | String | Fantasy-game status abbreviation for the injury (e.g. OUT, QUESTIONABLE). |
+| `details_type` | String | Body part or kind of injury (e.g. Foot, Illness, Undisclosed). |
+| `details_location` | String | Body region of the injury (e.g. Leg); absent when ESPN does not record one. |
+| `details_side` | String | Side of the body injured (Left, Right or Not Specified). |
+| `details_return_date` | String | Expected return date, YYYY-MM-DD; absent when ESPN gives no estimate. |
+| `count` | Int64 | Total items in the ESPN collection across every page (the page envelope's count), the same on every row; more than the row count means this is one page of several (pass the wrapper's limit= or page=). |
+| `page_count` | Int64 | Pages the collection spans at the requested limit (the page envelope's pageCount), the same on every row; above 1 means rows are missing from this frame. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -423,12 +466,16 @@ ESPN endpoint.
 ### Example {#espn_olympics_wbk_player_injuries-example}
 
 ```python
-espn_olympics_wbk_player_injuries(athlete_id='4239')
+espn_olympics_wbk_player_injuries(athlete_id='4420318', season=2024)
 ```
+
+### See Also {#espn_olympics_wbk_player_injuries-see-also}
+
+- [`espn_olympics_wbk_injuries`](../site.md#espn_olympics_wbk_injuries) — the league-wide injury feed, every team in one request (Site v2).
 
 ## espn_olympics_wbk_player_notes
 
-ESPN endpoint.
+Athlete notes.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/womens-olympics-basketball/athletes/{athlete_id}/notes`
 
@@ -462,7 +509,7 @@ espn_olympics_wbk_player_notes(athlete_id='4239')
 
 ## espn_olympics_wbk_player_vs_player
 
-ESPN endpoint.
+Athlete vs athlete.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/womens-olympics-basketball/athletes/{athlete_id}/vsathlete/{opp_id}`
 

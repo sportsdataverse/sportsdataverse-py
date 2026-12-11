@@ -11,7 +11,7 @@ toc_max_heading_level: 2
 
 ## espn_soccer_player_overview
 
-ESPN endpoint.
+Athlete overview.
 
 **Endpoint URL:** `GET https://site.web.api.espn.com/apis/common/v3/sports/soccer/eng.1/athletes/{athlete_id}/overview`
 
@@ -19,6 +19,7 @@ ESPN endpoint.
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `eng.1` (required; no default). ESPN lists every slug (`eng.1`, `esp.1`, `uefa.champions`, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after `/leagues/` in each item's `$ref`. |
 | `athlete_id` | `athlete_id` |  | `Y` |  | athlete_id path parameter. |
 
 ### Returns {#espn_soccer_player_overview-returns}
@@ -67,7 +68,7 @@ espn_soccer_player_overview(league='eng.1', athlete_id='4239')
 
 ## espn_soccer_player_stats
 
-ESPN endpoint.
+Athlete stats.
 
 **Endpoint URL:** `GET https://site.web.api.espn.com/apis/common/v3/sports/soccer/eng.1/athletes/{athlete_id}/stats`
 
@@ -75,6 +76,7 @@ ESPN endpoint.
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `eng.1` (required; no default). ESPN lists every slug (`eng.1`, `esp.1`, `uefa.champions`, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after `/leagues/` in each item's `$ref`. |
 | `athlete_id` | `athlete_id` |  | `Y` |  | athlete_id path parameter. |
 | `season` | `season` |  |  | `Y` | Season year (e.g. 2024). |
 
@@ -110,7 +112,7 @@ espn_soccer_player_stats(league='eng.1', athlete_id='4239')
 
 ## espn_soccer_player_gamelog
 
-ESPN endpoint.
+Athlete game log.
 
 **Endpoint URL:** `GET https://site.web.api.espn.com/apis/common/v3/sports/soccer/eng.1/athletes/{athlete_id}/gamelog`
 
@@ -118,6 +120,7 @@ ESPN endpoint.
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `eng.1` (required; no default). ESPN lists every slug (`eng.1`, `esp.1`, `uefa.champions`, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after `/leagues/` in each item's `$ref`. |
 | `athlete_id` | `athlete_id` |  | `Y` |  | athlete_id path parameter. |
 | `season` | `season` |  |  | `Y` | Season year (e.g. 2024). |
 
@@ -172,7 +175,7 @@ espn_soccer_player_gamelog(league='eng.1', athlete_id='4239')
 
 ## espn_soccer_player_splits
 
-ESPN endpoint.
+Athlete splits.
 
 **Endpoint URL:** `GET https://site.web.api.espn.com/apis/common/v3/sports/soccer/eng.1/athletes/{athlete_id}/splits`
 
@@ -180,6 +183,7 @@ ESPN endpoint.
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `eng.1` (required; no default). ESPN lists every slug (`eng.1`, `esp.1`, `uefa.champions`, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after `/leagues/` in each item's `$ref`. |
 | `athlete_id` | `athlete_id` |  | `Y` |  | athlete_id path parameter. |
 | `season` | `season` |  |  | `Y` | Season year (e.g. 2024). |
 
@@ -215,7 +219,7 @@ espn_soccer_player_splits(league='eng.1', athlete_id='4239')
 
 ## espn_soccer_leaders
 
-ESPN endpoint.
+Leaders.
 
 **Endpoint URL:** `GET https://site.web.api.espn.com/apis/common/v3/sports/soccer/eng.1/statistics/byathlete`
 
@@ -223,6 +227,7 @@ ESPN endpoint.
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `eng.1` (required; no default). ESPN lists every slug (`eng.1`, `esp.1`, `uefa.champions`, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after `/leagues/` in each item's `$ref`. |
 | `category` | `category` |  |  | `Y` | Leaderboard population: the athletes ranked in that category, whose values it fills (other categories come back null). Football takes `<group>:<category>` (`offense:passing`, `offense:rushing`, `offense:receiving`, `defense:defensive`, `scoring:scoring`); a bare `passing` is rejected with HTTP 400 (ValueError). Basketball takes the bare name (`offensive`). |
 | `season` | `season` |  |  | `Y` | Season year (e.g. 2024). |
 | `seasontype` | `season_type` |  |  | `Y` | Season phase: 1=preseason, 2=regular season, 3=postseason. |
@@ -264,3 +269,7 @@ ESPN endpoint.
 ```python
 espn_soccer_leaders(league='eng.1')
 ```
+
+### See Also {#espn_soccer_leaders-see-also}
+
+- [`espn_soccer_season_type_leaders`](core/season.md#espn_soccer_season_type_leaders) — Core v2 leaders by category: one row per category and leader, with athlete and team ids but no names.

@@ -1,7 +1,7 @@
 ---
 title: "Women's college basketball — additional Python functions — Models and calculators: build_wbb–wbb_season"
 sidebar_label: "Models and calculators: build_wbb–wbb_season"
-sidebar_position: 9
+sidebar_position: 10
 description: "Women's college basketball — additional Python functions — Models and calculators: build_wbb–wbb_season — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # Women's college basketball — additional Python functions — Models and calculators: build_wbb–wbb_season
@@ -24,7 +24,7 @@ with `league="womens"` (WBB loaders + women's constants).
 
 **Returns**
 
-The season's `load_wbb_pbp` frame with `pregame_home_prob` + `home_win_prob` appended -- see the mbb core for the contract.
+The season's `load_wbb_pbp` frame with `pregame_home_prob` + `home_win_prob` appended, plus `wp_pace_prior` (Boolean: True on every row of a game rated on the pace prior, the ESPN 2004-2008 seasons whose box has no turnovers) -- see the mbb core for the contract.
 
 | col_name | type | description |
 |---|---|---|
@@ -621,12 +621,12 @@ Per-play in-game win-probability features from a `load_mbb_pbp` frame.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `pbp` | `DataFrame` |  | Play-by-play frame with `start_game_seconds_remaining`, `home_score`, `away_score`, `team_id` (event team) and `home_team_id` (the `load_mbb_pbp` schema). |
+| `pbp` | `DataFrame` |  | Play-by-play frame with `start_game_seconds_remaining`, `home_score`, `away_score`, `team_id` (event team), `home_team_id`, `type_text`, `scoring_play` and `shooting_play` (the `load_mbb_pbp` schema), in play order. |
 | `pregame_home_prob` | `float` |  | The pregame home win probability (e.g. from `win_prob_from_margin`), encoded as a constant logit column. Clipped to `[1e-6, 1 - 1e-6]` so a saturated CDF (exact 0/1) cannot crash the logit. |
 
 **Returns**
 
-One row per input play: `score_diff` (home - away), `sec_left` (clipped at 0 -- overtime plays count as 0 seconds left; the game page gives overtime plays the period clock first), `sqrt_sec_left`, `pregame_logit`, `home_has_ball` (`Int8`; dead-ball / unknown-team plays are 0), `margin_per_sqrt_sec` (`score_diff / sqrt(sec_left + 1)`) and `sqrt_sec_left_60` (`sqrt(max(sec_left, 60))`). The same features as the NBA / WNBA model (`sportsdataverse.nba.nba_game_predict.in_game_features`).
+One row per input play: `score_diff` (home - away), `sec_left` (clipped at 0 -- overtime plays count as 0 seconds left; the game page gives overtime plays the period clock first), `sqrt_sec_left`, `pregame_logit`, `home_has_ball` (`Int8`; the event team is the home team; dead-ball / unknown-team plays are 0), `margin_per_sqrt_sec` (`score_diff / sqrt(sec_left + 1)`), `sqrt_sec_left_60` (`sqrt(max(sec_left, 60))`) and `home_possession` (`Int8`: who has the ball after the play, `1` home, `-1` away, `0` unknown; `0` on every row when `type_text`, `scoring_play` or `shooting_play` is missing). The NBA / WNBA columns (`sportsdataverse.nba.nba_game_predict.in_game_features`) plus `home_possession`, which the college model reads in place of `home_has_ball` (the event team of a made basket gives up the ball).
 
 | col_name | type | description |
 |---|---|---|
@@ -637,6 +637,7 @@ One row per input play: `score_diff` (home - away), `sec_left` (clipped at 0 -- 
 | `home_has_ball` | Int64 |  |
 | `margin_per_sqrt_sec` | Float64 | Score margin over the time left, score_diff / sqrt(sec_left + 1): a fixed lead grows as the clock runs down. The basketball in-game boosters read the final minute only through this column. |
 | `sqrt_sec_left_60` | Float64 | Square root of the seconds left, floored at one minute (sqrt(max(sec_left, 60))): the clock the basketball in-game boosters read outside the final minute. |
+| `home_possession` | Int8 | Who has the ball after the play: 1 home, -1 away, 0 unknown. A rebound or steal gives the ball to the play's team, a made field goal or turnover to the other team, and a free throw to the other team only when it ends the trip (after a same-team free throw or made field goal; otherwise the shooter keeps it); a missed field goal, jump ball, dead-ball rebound, period end or game end makes it unknown, and other plays keep it. A play with no team (null or 0) sets no side. College only: the college in-game boosters read it in place of home_has_ball. 0 on every row without type_text, scoring_play and shooting_play. |
 
 **Example**
 
@@ -1091,7 +1092,7 @@ predict_total(100.0, 88.0, 96.0, 92.0, 72.0, 70.0)
 
 ### raw_game_efficiency {#raw_game_efficiency}
 
-`raw_game_efficiency(schedule: 'pl.DataFrame', team_box: 'pl.DataFrame') -> 'pl.DataFrame'`
+`raw_game_efficiency(schedule: 'pl.DataFrame', team_box: 'pl.DataFrame', *, pace_prior_poss: 'float | None' = None) -> 'pl.DataFrame'`
 
 Per-team, per-game possessions + raw offensive/defensive efficiency.
 
@@ -1101,6 +1102,7 @@ Per-team, per-game possessions + raw offensive/defensive efficiency.
 |---|---|---|---|
 | `schedule` | `DataFrame` |  | Frame with `game_id, season, date, home_team_id, away_team_id, neutral_site` (ids as strings or ints; cast to `Utf8` here). |
 | `team_box` | `DataFrame` |  | Per-team boxscore with `game_id, team_id, field_goals_attempted, offensive_rebounds, turnovers, free_throws_attempted, team_score`. When it also carries `total_turnovers` / `team_turnovers` (the loaders do), a row whose `turnovers` and `total_turnovers` are both 0 takes its count from `team_turnovers` -- where ESPN's 2009-2012 women's box files it. |
+| `pace_prior_poss` | `float \| None` | `None` | The pace-prior fallback for a season whose box carries no turnovers (ESPN's women's box through 2008). When given, rows come from `schedule`'s `home_score`/`away_score` (every completed game, not only the boxed ones) and `team_box` is not read: each team-game counts this many possessions, so the ratings rank teams by scoring margin. `None` (default) keeps the box estimate. |
 
 **Returns**
 
@@ -1500,6 +1502,7 @@ One row per play: the five feature columns plus `home_win_prob` -- see the mbb c
 | `home_has_ball` | Int64 |  |
 | `margin_per_sqrt_sec` | Float64 | Score margin over the time left, score_diff / sqrt(sec_left + 1): a fixed lead grows as the clock runs down. The basketball in-game boosters read the final minute only through this column. |
 | `sqrt_sec_left_60` | Float64 | Square root of the seconds left, floored at one minute (sqrt(max(sec_left, 60))): the clock the basketball in-game boosters read outside the final minute. |
+| `home_possession` | Int8 | Who has the ball after the play: 1 home, -1 away, 0 unknown. A rebound or steal gives the ball to the play's team, a made field goal or turnover to the other team, and a free throw to the other team only when it ends the trip (after a same-team free throw or made field goal; otherwise the shooter keeps it); a missed field goal, jump ball, dead-ball rebound, period end or game end makes it unknown, and other plays keep it. A play with no team (null or 0) sets no side. College only: the college in-game boosters read it in place of home_has_ball. 0 on every row without type_text, scoring_play and shooting_play. |
 | `home_win_prob` | Float64 |  |
 
 **Example**
@@ -1609,35 +1612,4 @@ One row per Division I team -- see the mbb core for the full contract.
 ```python
 from sportsdataverse.wbb import wbb_season_projections
 odds = wbb_season_projections(2024, n_sims=2000)
-```
-
-### wbb_season_sim {#wbb_season_sim}
-
-`wbb_season_sim(ratings: 'pl.DataFrame', remaining_schedule: 'pl.DataFrame', *, n_sims: 'int' = 10000, seed: 'int' = 0, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
-
-Women's remaining-schedule Monte Carlo.
-
-Delegates to `sportsdataverse.mbb.mbb_season_sim.mbb_season_sim` with `league="womens"`.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `ratings` | `DataFrame` |  | One row per team (`season, team_id, adj_em` + optional `conference` / `current_wins`). |
-| `remaining_schedule` | `DataFrame` |  | Games to simulate. |
-| `n_sims` | `int` | `10000` | Number of simulated seasons. |
-| `seed` | `int` | `0` | RNG seed (deterministic output). |
-| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
-
-**Returns**
-
-One row per team: `season, team_id, exp_wins, playoff_prob, conf_title_prob` -- see the mbb core for the full contract.
-
-No returns table is published for this function: no capture: it raises KeyError on a real schedule (the schedule's team ids are integers, the ratings' are strings).
-
-**Example**
-
-```python
-from sportsdataverse.wbb import wbb_season_sim
-odds = wbb_season_sim(ratings, remaining, n_sims=5000, seed=42)
 ```

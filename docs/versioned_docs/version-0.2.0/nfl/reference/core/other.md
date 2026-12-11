@@ -9,7 +9,7 @@ toc_max_heading_level: 2
 
 ## espn_nfl_league_root
 
-ESPN endpoint.
+League root.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/nfl`
 
@@ -103,7 +103,7 @@ espn_nfl_league_root()
 
 ## espn_nfl_seasons
 
-ESPN endpoint.
+Seasons.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons`
 
@@ -141,7 +141,7 @@ espn_nfl_seasons()
 
 ## espn_nfl_games
 
-ESPN endpoint.
+Events.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events`
 
@@ -180,7 +180,7 @@ espn_nfl_games()
 
 ## espn_nfl_game
 
-ESPN endpoint.
+Event.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/{event_id}`
 
@@ -228,7 +228,7 @@ espn_nfl_game(event_id='401584793')
 
 ## espn_nfl_teams_core
 
-ESPN endpoint.
+Teams core.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/nfl/teams`
 
@@ -245,20 +245,9 @@ ESPN endpoint.
 
 | col_name | type | description |
 |---|---|---|
-| `team_abbreviation` | String | Short team abbreviation (e.g. "BOS"). |
-| `team_alternate_color` | String | Secondary team color as a hex string (no leading '#'). |
-| `team_color` | String | Primary team color as a hex string (no leading '#'). |
-| `team_display_name` | String | Full team display name (location + nickname). |
-| `team_id` | Int64 | ESPN team id (stable join key across ESPN endpoints). |
-| `team_is_active` | Boolean | Whether the team is currently active. |
-| `team_is_all_star` | Boolean | Whether the entry is an all-star squad rather than a franchise. |
-| `team_location` | String | Team location / city (e.g. "Boston"). |
-| `team_logos` | String | Pipe-delimited logo image URLs. |
-| `team_name` | String | Team nickname/mascot (e.g. "Celtics"). |
-| `team_nickname` | String | Team nickname as ESPN labels it (often equals team_name). |
-| `team_short_display_name` | String | Abbreviated display name for compact UIs. |
-| `team_slug` | String | URL slug used in ESPN web paths. |
-| `team_uid` | String | ESPN global UID (encodes sport/league/team). |
+| `$ref` | String | Core v2 URL of one team in the league (.../teams/{team_id}); one row per team on the requested page. |
+| `count` | Int64 | Total items in the ESPN collection across every page (the page envelope's count), the same on every row; more than the row count means this is one page of several (pass the wrapper's limit= or page=). |
+| `page_count` | Int64 | Pages the collection spans at the requested limit (the page envelope's pageCount), the same on every row; above 1 means rows are missing from this frame. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -276,9 +265,13 @@ ESPN endpoint.
 espn_nfl_teams_core()
 ```
 
+### See Also {#espn_nfl_teams_core-see-also}
+
+- [`espn_nfl_teams_site`](../site.md#espn_nfl_teams_site) — the team list itself, with names and ids (Site v2).
+
 ## espn_nfl_team_core
 
-ESPN endpoint.
+Team core.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/nfl/teams/{team_id}`
 
@@ -351,9 +344,13 @@ ESPN endpoint.
 espn_nfl_team_core(team_id='4')
 ```
 
+### See Also {#espn_nfl_team_core-see-also}
+
+- [`espn_nfl_team`](../site.md#espn_nfl_team) — the same team from Site v2.
+
 ## espn_nfl_venues
 
-ESPN endpoint.
+Venues.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/nfl/venues`
 
@@ -391,7 +388,7 @@ espn_nfl_venues()
 
 ## espn_nfl_venue
 
-ESPN endpoint.
+Venue.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/nfl/venues/{venue_id}`
 
@@ -433,7 +430,7 @@ espn_nfl_venue(venue_id='3663')
 
 ## espn_nfl_franchises
 
-ESPN endpoint.
+Franchises.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/nfl/franchises`
 
@@ -471,7 +468,7 @@ espn_nfl_franchises()
 
 ## espn_nfl_franchise
 
-ESPN endpoint.
+Franchise.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/nfl/franchises/{franchise_id}`
 
@@ -528,7 +525,7 @@ espn_nfl_franchise(franchise_id='2')
 
 ## espn_nfl_coach
 
-ESPN endpoint.
+Coach.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/nfl/coaches/{coach_id}`
 
@@ -573,7 +570,7 @@ espn_nfl_coach(coach_id='1')
 
 ## espn_nfl_coach_record
 
-ESPN endpoint.
+Coach record.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/nfl/coaches/{coach_id}/record/{record_type}`
 
@@ -617,7 +614,7 @@ espn_nfl_coach_record(coach_id='1')
 
 ## espn_nfl_coach_season
 
-ESPN endpoint.
+Coach season.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/nfl/coaches/{coach_id}/seasons/{season}`
 
@@ -652,7 +649,7 @@ espn_nfl_coach_season(coach_id='1', season=2024)
 
 ## espn_nfl_positions
 
-ESPN endpoint.
+Positions.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/nfl/positions`
 
@@ -690,7 +687,7 @@ espn_nfl_positions()
 
 ## espn_nfl_position
 
-ESPN endpoint.
+Position.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/nfl/positions/{position_id}`
 
@@ -732,7 +729,7 @@ espn_nfl_position(position_id='1')
 
 ## espn_nfl_tournaments
 
-ESPN endpoint.
+Tournaments.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/nfl/tournaments`
 
@@ -770,7 +767,7 @@ espn_nfl_tournaments()
 
 ## espn_nfl_awards
 
-ESPN endpoint.
+Awards.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/nfl/awards`
 
@@ -808,7 +805,7 @@ espn_nfl_awards()
 
 ## espn_nfl_award
 
-ESPN endpoint.
+Award.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/nfl/awards/{award_id}`
 
@@ -848,7 +845,7 @@ espn_nfl_award(award_id='1')
 
 ## espn_nfl_standings_core
 
-ESPN endpoint.
+Standings core.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/nfl/standings`
 
@@ -863,35 +860,7 @@ ESPN endpoint.
 
 | col_name | type | description |
 |---|---|---|
-| `group_name` | String | Group name. |
-| `group_abbreviation` | String | Group abbreviation. |
-| `team_id` | Int64 | Team id. |
-| `team_name` | String | Team name. |
-| `team_abbreviation` | String | Team abbreviation. |
-| `team_display_name` | String | Team display name. |
-| `team_location` | String | Team location. |
-| `team_logo` | String | Team logo. |
-| `clincher` | Float64 | Clincher. |
-| `differential` | Float64 | Differential. |
-| `games_behind` | Float64 | Games behind. |
-| `losses` | Float64 | Losses. |
-| `playoff_seed` | Float64 | Playoff seed. |
-| `point_differential` | Float64 | Point differential. |
-| `points_against` | Float64 | Points against. |
-| `points_for` | Float64 | Points for. |
-| `streak` | Float64 | Streak. |
-| `ties` | Float64 | Number of matches the team has drawn. |
-| `win_percent` | Float64 | Win percent. |
-| `wins` | Float64 | Wins. |
-| `division_losses` | Float64 | Number of games the team has lost against opponents within their own division. |
-| `division_record` | Float64 | The team's composite win-loss-tie record against division opponents, serialized as a numeric value. |
-| `division_ties` | Float64 | Number of games the team has tied against opponents within their own division. |
-| `division_wins` | Float64 | Number of games the team has won against opponents within their own division. |
-| `overall` | String | Overall. |
-| `home` | String | Home. |
-| `road` | String | Road. |
-| `vs. div.` | String | Vs. div.. |
-| `vs. conf.` | String | Vs. conf.. |
+| `$ref` | String | Core v2 URL of the league's current standings (.../seasons/{year}/types/{type}/groups/{group}/standings); fetch it for the standings themselves. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -908,6 +877,10 @@ ESPN endpoint.
 ```python
 espn_nfl_standings_core()
 ```
+
+### See Also {#espn_nfl_standings_core-see-also}
+
+- [`espn_nfl_standings`](../site.md#espn_nfl_standings) — the standings table itself (ESPN's `/apis/v2` Site host).
 
 ## espn_nfl_leaders_core
 
@@ -944,7 +917,7 @@ espn_nfl_leaders_core()
 
 ## espn_nfl_league_notes
 
-ESPN endpoint.
+League notes.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/nfl/notes`
 
@@ -977,7 +950,7 @@ espn_nfl_league_notes()
 
 ## espn_nfl_talentpicks
 
-ESPN endpoint.
+Talentpicks.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/nfl/talentpicks`
 

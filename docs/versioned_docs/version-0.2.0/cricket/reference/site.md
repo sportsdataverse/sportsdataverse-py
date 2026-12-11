@@ -11,14 +11,15 @@ toc_max_heading_level: 2
 
 ## espn_cricket_scoreboard
 
-ESPN endpoint.
+Scoreboard.
 
-**Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/cricket/eng.1/scoreboard`
+**Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/cricket/8048/scoreboard`
 
-**Valid URL:** [https://site.api.espn.com/apis/site/v2/sports/cricket/eng.1/scoreboard?dates=20240115&limit=500](https://site.api.espn.com/apis/site/v2/sports/cricket/eng.1/scoreboard?dates=20240115&limit=500)
+**Valid URL:** [https://site.api.espn.com/apis/site/v2/sports/cricket/8048/scoreboard?limit=500](https://site.api.espn.com/apis/site/v2/sports/cricket/8048/scoreboard?limit=500)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `8048` (required; no default). ESPN names cricket leagues by number (`'8048'`, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric `slug` (when that is empty, its `id`, which works the same). |
 | `dates` | `dates` |  |  | `Y` | One day (YYYYMMDD) or one calendar year (YYYY). A range (YYYYMMDD-YYYYMMDD) is rejected with HTTP 400; request each day, or use the Core v2 ``events`` wrapper. |
 | `week` | `week` |  |  | `Y` | Week number within the season. |
 | `seasontype` | `season_type` |  |  | `Y` | Season phase: 1=preseason, 2=regular season, 3=postseason. |
@@ -59,19 +60,20 @@ ESPN endpoint.
 ### Example {#espn_cricket_scoreboard-example}
 
 ```python
-espn_cricket_scoreboard(league='eng.1', dates='20240115')
+espn_cricket_scoreboard(league='8048')
 ```
 
 ## espn_cricket_summary
 
-ESPN endpoint.
+Summary.
 
-**Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/cricket/eng.1/summary`
+**Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/cricket/8048/summary`
 
-**Valid URL:** [https://site.api.espn.com/apis/site/v2/sports/cricket/eng.1/summary](https://site.api.espn.com/apis/site/v2/sports/cricket/eng.1/summary)
+**Valid URL:** [https://site.api.espn.com/apis/site/v2/sports/cricket/8048/summary](https://site.api.espn.com/apis/site/v2/sports/cricket/8048/summary)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `8048` (required; no default). ESPN names cricket leagues by number (`'8048'`, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric `slug` (when that is empty, its `id`, which works the same). |
 | `event` | `event_id` |  |  | `Y` | event query parameter. |
 
 ### Returns {#espn_cricket_summary-returns}
@@ -203,19 +205,20 @@ ESPN endpoint.
 ### Example {#espn_cricket_summary-example}
 
 ```python
-espn_cricket_summary(league='eng.1')
+espn_cricket_summary(league='8048')
 ```
 
 ## espn_cricket_calendar
 
-ESPN endpoint.
+Calendar.
 
-**Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/cricket/eng.1/calendar`
+**Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/cricket/8048/calendar`
 
-**Valid URL:** [https://site.api.espn.com/apis/site/v2/sports/cricket/eng.1/calendar](https://site.api.espn.com/apis/site/v2/sports/cricket/eng.1/calendar)
+**Valid URL:** [https://site.api.espn.com/apis/site/v2/sports/cricket/8048/calendar](https://site.api.espn.com/apis/site/v2/sports/cricket/8048/calendar)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `8048` (required; no default). ESPN names cricket leagues by number (`'8048'`, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric `slug` (when that is empty, its `id`, which works the same). |
 
 ### Returns {#espn_cricket_calendar-returns}
 
@@ -236,20 +239,22 @@ No returns table is published for this endpoint: no capture: 404 in nba, nfl, ml
 ### Example {#espn_cricket_calendar-example}
 
 ```python
-espn_cricket_calendar(league='eng.1')
+espn_cricket_calendar(league='8048')
 ```
 
 ## espn_cricket_news
 
-ESPN endpoint.
+News.
 
-**Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/cricket/eng.1/news`
+**Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/cricket/8048/news`
 
-**Valid URL:** [https://site.api.espn.com/apis/site/v2/sports/cricket/eng.1/news?limit=50](https://site.api.espn.com/apis/site/v2/sports/cricket/eng.1/news?limit=50)
+**Valid URL:** [https://site.api.espn.com/apis/site/v2/sports/cricket/8048/news?limit=50](https://site.api.espn.com/apis/site/v2/sports/cricket/8048/news?limit=50)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `8048` (required; no default). ESPN names cricket leagues by number (`'8048'`, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric `slug` (when that is empty, its `id`, which works the same). |
 | `limit` | `limit` |  |  | `Y` | Maximum number of items to return. |
+| `team` | `team` |  |  | `Y` | ESPN team id; only that team's articles. Omitted, the whole league's feed. |
 
 ### Returns {#espn_cricket_news-returns}
 
@@ -288,19 +293,20 @@ ESPN endpoint.
 ### Example {#espn_cricket_news-example}
 
 ```python
-espn_cricket_news(league='eng.1')
+espn_cricket_news(league='8048')
 ```
 
 ## espn_cricket_injuries
 
-ESPN endpoint.
+Injuries.
 
-**Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/cricket/eng.1/injuries`
+**Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/cricket/8048/injuries`
 
-**Valid URL:** [https://site.api.espn.com/apis/site/v2/sports/cricket/eng.1/injuries](https://site.api.espn.com/apis/site/v2/sports/cricket/eng.1/injuries)
+**Valid URL:** [https://site.api.espn.com/apis/site/v2/sports/cricket/8048/injuries](https://site.api.espn.com/apis/site/v2/sports/cricket/8048/injuries)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `8048` (required; no default). ESPN names cricket leagues by number (`'8048'`, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric `slug` (when that is empty, its `id`, which works the same). |
 
 ### Returns {#espn_cricket_injuries-returns}
 
@@ -308,9 +314,9 @@ ESPN endpoint.
 
 | col_name | type | description |
 |---|---|---|
-| `id` | Int64 | ESPN numeric identifier for the athlete. |
-| `display_name` | String | Athlete's full display name as shown on ESPN. |
-| `injuries` | String | Injury entries for the athlete (list of dicts, stringified): status, type, details, dates. |
+| `id` | Int64 | ESPN numeric identifier for the team. |
+| `display_name` | String | Team's full display name as shown on ESPN (e.g., "Atlanta Hawks"); each row is one team. |
+| `injuries` | String | Injury entries for the team's athletes (list of dicts, stringified): each names the athlete and carries status, type, details, dates and ESPN's comments. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -325,19 +331,20 @@ ESPN endpoint.
 ### Example {#espn_cricket_injuries-example}
 
 ```python
-espn_cricket_injuries(league='eng.1')
+espn_cricket_injuries(league='8048')
 ```
 
 ## espn_cricket_transactions
 
-ESPN endpoint.
+Transactions.
 
-**Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/cricket/eng.1/transactions`
+**Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/cricket/8048/transactions`
 
-**Valid URL:** [https://site.api.espn.com/apis/site/v2/sports/cricket/eng.1/transactions?limit=500](https://site.api.espn.com/apis/site/v2/sports/cricket/eng.1/transactions?limit=500)
+**Valid URL:** [https://site.api.espn.com/apis/site/v2/sports/cricket/8048/transactions?limit=500](https://site.api.espn.com/apis/site/v2/sports/cricket/8048/transactions?limit=500)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `8048` (required; no default). ESPN names cricket leagues by number (`'8048'`, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric `slug` (when that is empty, its `id`, which works the same). |
 | `limit` | `limit` |  |  | `Y` | Maximum number of items to return. |
 
 ### Returns {#espn_cricket_transactions-returns}
@@ -371,19 +378,20 @@ ESPN endpoint.
 ### Example {#espn_cricket_transactions-example}
 
 ```python
-espn_cricket_transactions(league='eng.1')
+espn_cricket_transactions(league='8048')
 ```
 
 ## espn_cricket_conferences
 
-ESPN endpoint.
+Conferences.
 
-**Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/cricket/eng.1/groups`
+**Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/cricket/8048/groups`
 
-**Valid URL:** [https://site.api.espn.com/apis/site/v2/sports/cricket/eng.1/groups](https://site.api.espn.com/apis/site/v2/sports/cricket/eng.1/groups)
+**Valid URL:** [https://site.api.espn.com/apis/site/v2/sports/cricket/8048/groups](https://site.api.espn.com/apis/site/v2/sports/cricket/8048/groups)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `8048` (required; no default). ESPN names cricket leagues by number (`'8048'`, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric `slug` (when that is empty, its `id`, which works the same). |
 
 ### Returns {#espn_cricket_conferences-returns}
 
@@ -413,19 +421,20 @@ ESPN endpoint.
 ### Example {#espn_cricket_conferences-example}
 
 ```python
-espn_cricket_conferences(league='eng.1')
+espn_cricket_conferences(league='8048')
 ```
 
 ## espn_cricket_statistics_league
 
-ESPN endpoint.
+Statistics league.
 
-**Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/cricket/eng.1/statistics`
+**Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/cricket/8048/statistics`
 
-**Valid URL:** [https://site.api.espn.com/apis/site/v2/sports/cricket/eng.1/statistics](https://site.api.espn.com/apis/site/v2/sports/cricket/eng.1/statistics)
+**Valid URL:** [https://site.api.espn.com/apis/site/v2/sports/cricket/8048/statistics](https://site.api.espn.com/apis/site/v2/sports/cricket/8048/statistics)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `8048` (required; no default). ESPN names cricket leagues by number (`'8048'`, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric `slug` (when that is empty, its `id`, which works the same). |
 
 ### Returns {#espn_cricket_statistics_league-returns}
 
@@ -446,19 +455,20 @@ No returns table is published for this endpoint: parser: parse_items returns no 
 ### Example {#espn_cricket_statistics_league-example}
 
 ```python
-espn_cricket_statistics_league(league='eng.1')
+espn_cricket_statistics_league(league='8048')
 ```
 
 ## espn_cricket_draft
 
-ESPN endpoint.
+Draft.
 
-**Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/cricket/eng.1/draft`
+**Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/cricket/8048/draft`
 
-**Valid URL:** [https://site.api.espn.com/apis/site/v2/sports/cricket/eng.1/draft](https://site.api.espn.com/apis/site/v2/sports/cricket/eng.1/draft)
+**Valid URL:** [https://site.api.espn.com/apis/site/v2/sports/cricket/8048/draft](https://site.api.espn.com/apis/site/v2/sports/cricket/8048/draft)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `8048` (required; no default). ESPN names cricket leagues by number (`'8048'`, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric `slug` (when that is empty, its `id`, which works the same). |
 
 ### Returns {#espn_cricket_draft-returns}
 
@@ -479,19 +489,20 @@ No returns table is published for this endpoint: parser: parse_items returns no 
 ### Example {#espn_cricket_draft-example}
 
 ```python
-espn_cricket_draft(league='eng.1')
+espn_cricket_draft(league='8048')
 ```
 
 ## espn_cricket_teams_site
 
-ESPN endpoint.
+Teams site.
 
-**Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/cricket/eng.1/teams`
+**Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/cricket/8048/teams`
 
-**Valid URL:** [https://site.api.espn.com/apis/site/v2/sports/cricket/eng.1/teams?limit=1000](https://site.api.espn.com/apis/site/v2/sports/cricket/eng.1/teams?limit=1000)
+**Valid URL:** [https://site.api.espn.com/apis/site/v2/sports/cricket/8048/teams?limit=1000](https://site.api.espn.com/apis/site/v2/sports/cricket/8048/teams?limit=1000)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `8048` (required; no default). ESPN names cricket leagues by number (`'8048'`, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric `slug` (when that is empty, its `id`, which works the same). |
 | `limit` | `limit` |  |  | `Y` | Maximum number of items to return. |
 
 ### Returns {#espn_cricket_teams_site-returns}
@@ -528,19 +539,20 @@ ESPN endpoint.
 ### Example {#espn_cricket_teams_site-example}
 
 ```python
-espn_cricket_teams_site(league='eng.1')
+espn_cricket_teams_site(league='8048')
 ```
 
 ## espn_cricket_team
 
-ESPN endpoint.
+Team.
 
-**Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/cricket/eng.1/teams/{team_id}`
+**Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/cricket/8048/teams/{team_id}`
 
-**Valid URL:** [https://site.api.espn.com/apis/site/v2/sports/cricket/eng.1/teams/4](https://site.api.espn.com/apis/site/v2/sports/cricket/eng.1/teams/4)
+**Valid URL:** [https://site.api.espn.com/apis/site/v2/sports/cricket/8048/teams/4](https://site.api.espn.com/apis/site/v2/sports/cricket/8048/teams/4)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `8048` (required; no default). ESPN names cricket leagues by number (`'8048'`, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric `slug` (when that is empty, its `id`, which works the same). |
 | `team_id` | `team_id` |  | `Y` |  | team_id path parameter. |
 
 ### Returns {#espn_cricket_team-returns}
@@ -604,19 +616,20 @@ ESPN endpoint.
 ### Example {#espn_cricket_team-example}
 
 ```python
-espn_cricket_team(league='eng.1', team_id='4')
+espn_cricket_team(league='8048', team_id='4')
 ```
 
 ## espn_cricket_team_roster
 
-ESPN endpoint.
+Team roster.
 
-**Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/cricket/eng.1/teams/{team_id}/roster`
+**Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/cricket/8048/teams/{team_id}/roster`
 
-**Valid URL:** [https://site.api.espn.com/apis/site/v2/sports/cricket/eng.1/teams/4/roster?limit=500](https://site.api.espn.com/apis/site/v2/sports/cricket/eng.1/teams/4/roster?limit=500)
+**Valid URL:** [https://site.api.espn.com/apis/site/v2/sports/cricket/8048/teams/4/roster?limit=500](https://site.api.espn.com/apis/site/v2/sports/cricket/8048/teams/4/roster?limit=500)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `8048` (required; no default). ESPN names cricket leagues by number (`'8048'`, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric `slug` (when that is empty, its `id`, which works the same). |
 | `team_id` | `team_id` |  | `Y` |  | team_id path parameter. |
 | `limit` | `limit` |  |  | `Y` | Maximum number of items to return. |
 
@@ -708,19 +721,20 @@ ESPN endpoint.
 ### Example {#espn_cricket_team_roster-example}
 
 ```python
-espn_cricket_team_roster(league='eng.1', team_id='4')
+espn_cricket_team_roster(league='8048', team_id='4')
 ```
 
 ## espn_cricket_team_schedule
 
-ESPN endpoint.
+Team schedule.
 
-**Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/cricket/eng.1/teams/{team_id}/schedule`
+**Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/cricket/8048/teams/{team_id}/schedule`
 
-**Valid URL:** [https://site.api.espn.com/apis/site/v2/sports/cricket/eng.1/teams/4/schedule](https://site.api.espn.com/apis/site/v2/sports/cricket/eng.1/teams/4/schedule)
+**Valid URL:** [https://site.api.espn.com/apis/site/v2/sports/cricket/8048/teams/4/schedule](https://site.api.espn.com/apis/site/v2/sports/cricket/8048/teams/4/schedule)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `8048` (required; no default). ESPN names cricket leagues by number (`'8048'`, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric `slug` (when that is empty, its `id`, which works the same). |
 | `team_id` | `team_id` |  | `Y` |  | team_id path parameter. |
 | `season` | `season` |  |  | `Y` | Season year (e.g. 2024). |
 
@@ -757,19 +771,20 @@ ESPN endpoint.
 ### Example {#espn_cricket_team_schedule-example}
 
 ```python
-espn_cricket_team_schedule(league='eng.1', team_id='4')
+espn_cricket_team_schedule(league='8048', team_id='4')
 ```
 
 ## espn_cricket_team_record
 
-Deprecated: ESPN answers this team route with an empty object.
+Deprecated, removed in 0.4.0; use `espn_cricket_team` instead. ESPN answers this team route with an empty object.
 
-**Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/cricket/eng.1/teams/{team_id}/record`
+**Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/cricket/8048/teams/{team_id}/record`
 
-**Valid URL:** [https://site.api.espn.com/apis/site/v2/sports/cricket/eng.1/teams/4/record](https://site.api.espn.com/apis/site/v2/sports/cricket/eng.1/teams/4/record)
+**Valid URL:** [https://site.api.espn.com/apis/site/v2/sports/cricket/8048/teams/4/record](https://site.api.espn.com/apis/site/v2/sports/cricket/8048/teams/4/record)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `8048` (required; no default). ESPN names cricket leagues by number (`'8048'`, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric `slug` (when that is empty, its `id`, which works the same). |
 | `team_id` | `team_id` |  | `Y` |  | team_id path parameter. |
 
 ### Returns {#espn_cricket_team_record-returns}
@@ -791,19 +806,25 @@ No returns table is published for this endpoint: no capture: ESPN answers an emp
 ### Example {#espn_cricket_team_record-example}
 
 ```python
-espn_cricket_team_record(league='eng.1', team_id='4')
+espn_cricket_team_record(league='8048', team_id='4')
 ```
+
+### See Also {#espn_cricket_team_record-see-also}
+
+- [`espn_cricket_team`](site.md#espn_cricket_team) — its replacement; this wrapper is deprecated.
+
 
 ## espn_cricket_team_depthcharts
 
-ESPN endpoint.
+Team depth charts.
 
-**Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/cricket/eng.1/teams/{team_id}/depthcharts`
+**Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/cricket/8048/teams/{team_id}/depthcharts`
 
-**Valid URL:** [https://site.api.espn.com/apis/site/v2/sports/cricket/eng.1/teams/4/depthcharts](https://site.api.espn.com/apis/site/v2/sports/cricket/eng.1/teams/4/depthcharts)
+**Valid URL:** [https://site.api.espn.com/apis/site/v2/sports/cricket/8048/teams/4/depthcharts](https://site.api.espn.com/apis/site/v2/sports/cricket/8048/teams/4/depthcharts)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `8048` (required; no default). ESPN names cricket leagues by number (`'8048'`, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric `slug` (when that is empty, its `id`, which works the same). |
 | `team_id` | `team_id` |  | `Y` |  | team_id path parameter. |
 
 ### Returns {#espn_cricket_team_depthcharts-returns}
@@ -825,19 +846,20 @@ No returns table is published for this endpoint: parser: parse_items returns no 
 ### Example {#espn_cricket_team_depthcharts-example}
 
 ```python
-espn_cricket_team_depthcharts(league='eng.1', team_id='4')
+espn_cricket_team_depthcharts(league='8048', team_id='4')
 ```
 
 ## espn_cricket_team_injuries
 
-Deprecated: ESPN answers this team route with an empty object.
+Deprecated, removed in 0.4.0; use `espn_cricket_injuries` instead. ESPN answers this team route with an empty object.
 
-**Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/cricket/eng.1/teams/{team_id}/injuries`
+**Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/cricket/8048/teams/{team_id}/injuries`
 
-**Valid URL:** [https://site.api.espn.com/apis/site/v2/sports/cricket/eng.1/teams/4/injuries](https://site.api.espn.com/apis/site/v2/sports/cricket/eng.1/teams/4/injuries)
+**Valid URL:** [https://site.api.espn.com/apis/site/v2/sports/cricket/8048/teams/4/injuries](https://site.api.espn.com/apis/site/v2/sports/cricket/8048/teams/4/injuries)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `8048` (required; no default). ESPN names cricket leagues by number (`'8048'`, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric `slug` (when that is empty, its `id`, which works the same). |
 | `team_id` | `team_id` |  | `Y` |  | team_id path parameter. |
 
 ### Returns {#espn_cricket_team_injuries-returns}
@@ -846,9 +868,9 @@ Deprecated: ESPN answers this team route with an empty object.
 
 | col_name | type | description |
 |---|---|---|
-| `id` | Int64 | ESPN numeric identifier for the athlete. |
-| `display_name` | String | Athlete's full display name as shown on ESPN. |
-| `injuries` | String | Injury entries for the athlete (list of dicts, stringified): status, type, details, dates. |
+| `id` | Int64 | ESPN numeric identifier for the team. |
+| `display_name` | String | Team's full display name as shown on ESPN (e.g., "Atlanta Hawks"); each row is one team. |
+| `injuries` | String | Injury entries for the team's athletes (list of dicts, stringified): each names the athlete and carries status, type, details, dates and ESPN's comments. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -863,19 +885,25 @@ Deprecated: ESPN answers this team route with an empty object.
 ### Example {#espn_cricket_team_injuries-example}
 
 ```python
-espn_cricket_team_injuries(league='eng.1', team_id='4')
+espn_cricket_team_injuries(league='8048', team_id='4')
 ```
+
+### See Also {#espn_cricket_team_injuries-see-also}
+
+- [`espn_cricket_injuries`](site.md#espn_cricket_injuries) — its replacement; this wrapper is deprecated.
+
 
 ## espn_cricket_team_transactions
 
-Deprecated: ESPN answers this team route with an empty object.
+Deprecated, removed in 0.4.0; use `espn_cricket_transactions` instead. ESPN answers this team route with an empty object.
 
-**Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/cricket/eng.1/teams/{team_id}/transactions`
+**Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/cricket/8048/teams/{team_id}/transactions`
 
-**Valid URL:** [https://site.api.espn.com/apis/site/v2/sports/cricket/eng.1/teams/4/transactions](https://site.api.espn.com/apis/site/v2/sports/cricket/eng.1/teams/4/transactions)
+**Valid URL:** [https://site.api.espn.com/apis/site/v2/sports/cricket/8048/teams/4/transactions](https://site.api.espn.com/apis/site/v2/sports/cricket/8048/teams/4/transactions)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `8048` (required; no default). ESPN names cricket leagues by number (`'8048'`, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric `slug` (when that is empty, its `id`, which works the same). |
 | `team_id` | `team_id` |  | `Y` |  | team_id path parameter. |
 
 ### Returns {#espn_cricket_team_transactions-returns}
@@ -897,19 +925,25 @@ No returns table is published for this endpoint: no capture: ESPN answers an emp
 ### Example {#espn_cricket_team_transactions-example}
 
 ```python
-espn_cricket_team_transactions(league='eng.1', team_id='4')
+espn_cricket_team_transactions(league='8048', team_id='4')
 ```
+
+### See Also {#espn_cricket_team_transactions-see-also}
+
+- [`espn_cricket_transactions`](site.md#espn_cricket_transactions) — its replacement; this wrapper is deprecated.
+
 
 ## espn_cricket_team_history
 
-Deprecated: ESPN answers this team route with an empty object.
+Deprecated, removed in 0.4.0. ESPN answers this team route with an empty object.
 
-**Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/cricket/eng.1/teams/{team_id}/history`
+**Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/cricket/8048/teams/{team_id}/history`
 
-**Valid URL:** [https://site.api.espn.com/apis/site/v2/sports/cricket/eng.1/teams/4/history](https://site.api.espn.com/apis/site/v2/sports/cricket/eng.1/teams/4/history)
+**Valid URL:** [https://site.api.espn.com/apis/site/v2/sports/cricket/8048/teams/4/history](https://site.api.espn.com/apis/site/v2/sports/cricket/8048/teams/4/history)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `8048` (required; no default). ESPN names cricket leagues by number (`'8048'`, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric `slug` (when that is empty, its `id`, which works the same). |
 | `team_id` | `team_id` |  | `Y` |  | team_id path parameter. |
 
 ### Returns {#espn_cricket_team_history-returns}
@@ -931,19 +965,20 @@ No returns table is published for this endpoint: no capture: ESPN answers an emp
 ### Example {#espn_cricket_team_history-example}
 
 ```python
-espn_cricket_team_history(league='eng.1', team_id='4')
+espn_cricket_team_history(league='8048', team_id='4')
 ```
 
 ## espn_cricket_team_news
 
-Deprecated: ESPN answers this team route with an empty object.
+Deprecated, removed in 0.4.0; use `espn_cricket_news` instead. ESPN answers this team route with an empty object.
 
-**Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/cricket/eng.1/teams/{team_id}/news`
+**Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/cricket/8048/teams/{team_id}/news`
 
-**Valid URL:** [https://site.api.espn.com/apis/site/v2/sports/cricket/eng.1/teams/4/news?limit=50](https://site.api.espn.com/apis/site/v2/sports/cricket/eng.1/teams/4/news?limit=50)
+**Valid URL:** [https://site.api.espn.com/apis/site/v2/sports/cricket/8048/teams/4/news?limit=50](https://site.api.espn.com/apis/site/v2/sports/cricket/8048/teams/4/news?limit=50)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `8048` (required; no default). ESPN names cricket leagues by number (`'8048'`, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric `slug` (when that is empty, its `id`, which works the same). |
 | `team_id` | `team_id` |  | `Y` |  | team_id path parameter. |
 | `limit` | `limit` |  |  | `Y` | Maximum number of items to return. |
 
@@ -984,19 +1019,25 @@ Deprecated: ESPN answers this team route with an empty object.
 ### Example {#espn_cricket_team_news-example}
 
 ```python
-espn_cricket_team_news(league='eng.1', team_id='4')
+espn_cricket_team_news(league='8048', team_id='4')
 ```
+
+### See Also {#espn_cricket_team_news-see-also}
+
+- [`espn_cricket_news`](site.md#espn_cricket_news) — its replacement; this wrapper is deprecated.
+
 
 ## espn_cricket_team_leaders
 
-Deprecated: ESPN answers this team route with an empty object.
+Deprecated, removed in 0.4.0. ESPN answers this team route with an empty object.
 
-**Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/cricket/eng.1/teams/{team_id}/leaders`
+**Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/cricket/8048/teams/{team_id}/leaders`
 
-**Valid URL:** [https://site.api.espn.com/apis/site/v2/sports/cricket/eng.1/teams/4/leaders](https://site.api.espn.com/apis/site/v2/sports/cricket/eng.1/teams/4/leaders)
+**Valid URL:** [https://site.api.espn.com/apis/site/v2/sports/cricket/8048/teams/4/leaders](https://site.api.espn.com/apis/site/v2/sports/cricket/8048/teams/4/leaders)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `8048` (required; no default). ESPN names cricket leagues by number (`'8048'`, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric `slug` (when that is empty, its `id`, which works the same). |
 | `team_id` | `team_id` |  | `Y` |  | team_id path parameter. |
 
 ### Returns {#espn_cricket_team_leaders-returns}
@@ -1018,19 +1059,20 @@ No returns table is published for this endpoint: no capture: ESPN answers an emp
 ### Example {#espn_cricket_team_leaders-example}
 
 ```python
-espn_cricket_team_leaders(league='eng.1', team_id='4')
+espn_cricket_team_leaders(league='8048', team_id='4')
 ```
 
 ## espn_cricket_player_info
 
-ESPN endpoint.
+Athlete info.
 
-**Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/cricket/eng.1/athletes/{athlete_id}`
+**Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/cricket/8048/athletes/{athlete_id}`
 
-**Valid URL:** [https://site.api.espn.com/apis/site/v2/sports/cricket/eng.1/athletes/4239](https://site.api.espn.com/apis/site/v2/sports/cricket/eng.1/athletes/4239)
+**Valid URL:** [https://site.api.espn.com/apis/site/v2/sports/cricket/8048/athletes/4239](https://site.api.espn.com/apis/site/v2/sports/cricket/8048/athletes/4239)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `8048` (required; no default). ESPN names cricket leagues by number (`'8048'`, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric `slug` (when that is empty, its `id`, which works the same). |
 | `athlete_id` | `athlete_id` |  | `Y` |  | athlete_id path parameter. |
 
 ### Returns {#espn_cricket_player_info-returns}
@@ -1052,19 +1094,20 @@ No returns table is published for this endpoint: no capture: 404 in nba, nfl, ml
 ### Example {#espn_cricket_player_info-example}
 
 ```python
-espn_cricket_player_info(league='eng.1', athlete_id='4239')
+espn_cricket_player_info(league='8048', athlete_id='4239')
 ```
 
 ## espn_cricket_player_bio
 
-ESPN endpoint.
+Athlete bio.
 
-**Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/cricket/eng.1/athletes/{athlete_id}/bio`
+**Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/cricket/8048/athletes/{athlete_id}/bio`
 
-**Valid URL:** [https://site.api.espn.com/apis/site/v2/sports/cricket/eng.1/athletes/4239/bio](https://site.api.espn.com/apis/site/v2/sports/cricket/eng.1/athletes/4239/bio)
+**Valid URL:** [https://site.api.espn.com/apis/site/v2/sports/cricket/8048/athletes/4239/bio](https://site.api.espn.com/apis/site/v2/sports/cricket/8048/athletes/4239/bio)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `8048` (required; no default). ESPN names cricket leagues by number (`'8048'`, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric `slug` (when that is empty, its `id`, which works the same). |
 | `athlete_id` | `athlete_id` |  | `Y` |  | athlete_id path parameter. |
 
 ### Returns {#espn_cricket_player_bio-returns}
@@ -1086,19 +1129,20 @@ No returns table is published for this endpoint: no capture: 404 in nba, nfl, ml
 ### Example {#espn_cricket_player_bio-example}
 
 ```python
-espn_cricket_player_bio(league='eng.1', athlete_id='4239')
+espn_cricket_player_bio(league='8048', athlete_id='4239')
 ```
 
 ## espn_cricket_player_news
 
-ESPN endpoint.
+Deprecated, removed in 0.4.0; use `espn_cricket_player_overview` instead. ESPN answers this athlete route with no news of the athlete. The overview's parsed frame has no news either: call the overview with `return_parsed=False` and read the payload's `news` list.
 
-**Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/cricket/eng.1/athletes/{athlete_id}/news`
+**Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/cricket/8048/athletes/{athlete_id}/news`
 
-**Valid URL:** [https://site.api.espn.com/apis/site/v2/sports/cricket/eng.1/athletes/4239/news](https://site.api.espn.com/apis/site/v2/sports/cricket/eng.1/athletes/4239/news)
+**Valid URL:** [https://site.api.espn.com/apis/site/v2/sports/cricket/8048/athletes/4239/news](https://site.api.espn.com/apis/site/v2/sports/cricket/8048/athletes/4239/news)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `8048` (required; no default). ESPN names cricket leagues by number (`'8048'`, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric `slug` (when that is empty, its `id`, which works the same). |
 | `athlete_id` | `athlete_id` |  | `Y` |  | athlete_id path parameter. |
 
 ### Returns {#espn_cricket_player_news-returns}
@@ -1138,19 +1182,25 @@ ESPN endpoint.
 ### Example {#espn_cricket_player_news-example}
 
 ```python
-espn_cricket_player_news(league='eng.1', athlete_id='4239')
+espn_cricket_player_news(league='8048', athlete_id='4239')
 ```
+
+### See Also {#espn_cricket_player_news-see-also}
+
+- [`espn_cricket_player_overview`](web.md#espn_cricket_player_overview) — its replacement; this wrapper is deprecated.
+
 
 ## espn_cricket_standings
 
-ESPN endpoint.
+Standings.
 
-**Endpoint URL:** `GET https://site.api.espn.com/apis/v2/sports/cricket/eng.1/standings`
+**Endpoint URL:** `GET https://site.api.espn.com/apis/v2/sports/cricket/8048/standings`
 
-**Valid URL:** [https://site.api.espn.com/apis/v2/sports/cricket/eng.1/standings](https://site.api.espn.com/apis/v2/sports/cricket/eng.1/standings)
+**Valid URL:** [https://site.api.espn.com/apis/v2/sports/cricket/8048/standings](https://site.api.espn.com/apis/v2/sports/cricket/8048/standings)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `8048` (required; no default). ESPN names cricket leagues by number (`'8048'`, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric `slug` (when that is empty, its `id`, which works the same). |
 | `season` | `season` |  |  | `Y` | Season year (e.g. 2024). |
 | `group` | `group` |  |  | `Y` | Conference or group id filter (e.g. an ESPN conference id). |
 | `type` | `standings_type` |  |  | `Y` | Standings variant (e.g. 'by-division' or 'by-conference'). |
@@ -1190,5 +1240,5 @@ ESPN endpoint.
 ### Example {#espn_cricket_standings-example}
 
 ```python
-espn_cricket_standings(league='eng.1')
+espn_cricket_standings(league='8048')
 ```

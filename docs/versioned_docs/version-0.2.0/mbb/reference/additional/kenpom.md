@@ -1,7 +1,7 @@
 ---
 title: "Men's college basketball — additional Python functions — KenPom"
 sidebar_label: "KenPom"
-sidebar_position: 7
+sidebar_position: 9
 description: "Men's college basketball — additional Python functions — KenPom — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # Men's college basketball — additional Python functions — KenPom

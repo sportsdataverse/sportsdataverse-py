@@ -7,6 +7,11 @@ toc_max_heading_level: 2
 ---
 # Fox Sports — Fox Sports API (api.foxsports.com) — Event
 
+**See also** (this API family):
+
+- [Fox Sports](https://www.foxsports.com/) — the public site this API renders
+- [sdv-swagger Fox Sports OpenAPI](https://github.com/sportsdataverse/sdv-swagger) — the endpoint spec these wrappers were cleaned from
+
 ## fox_api_event_data
 
 GET /bifrost/v1/{sport}/event/{event_id}/data -- Fox Sports API event data.

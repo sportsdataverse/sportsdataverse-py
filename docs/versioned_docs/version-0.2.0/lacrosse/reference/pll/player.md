@@ -7,6 +7,11 @@ toc_max_heading_level: 2
 ---
 # Lacrosse — Premier Lacrosse League stats API (stats.premierlacrosseleague.com; runtime only, no key, the site's Referer) — Player
 
+**See also** (this API family):
+
+- [PLL Stats](https://stats.premierlacrosseleague.com/) — the league's stats site whose API these wrappers read
+- [espn_lacrosse_scoreboard](https://py.sportsdataverse.org/docs/lacrosse/) — ESPN's PLL and college lacrosse scoreboards
+
 ## pll_player_box
 
 A game's player box score: one row per player (points, 1- and 2-point goals, assists, shots, ground balls, turnovers, faceoffs, saves, penalties, touches, passes).
@@ -312,7 +317,7 @@ One player's profile: team, position, jersey, birth date, height, weight, hometo
 | `injury_description` | String | Injury description (null when healthy). |
 | `status` | String | Player status (current on a roster; active or retired on career leaderboards). |
 | `contract_status` | String | Final season under contract (e.g. 2028). |
-| `all_years` | Int64 | Seasons the player has a PLL record in: a list of integers (List(Int64)). |
+| `all_years` | List | Seasons the player has a PLL record in: a list of integers (List(Int64)). |
 | `bio` | String | Player biography text. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.

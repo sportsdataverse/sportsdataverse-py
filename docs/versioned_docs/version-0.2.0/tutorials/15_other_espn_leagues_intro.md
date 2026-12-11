@@ -43,10 +43,10 @@ Top-level shortcuts (e.g. `sportsdataverse.ufl`) exist for back-compat but emit 
 
 ## 🧰 The toolbox
 
-Every wrapper returns a raw `dict` by default (`return_parsed=False`). Pass
-`` to get a tidy **polars** `DataFrame` where a parser is
-registered, or `return_as_pandas=True` for a **pandas** `DataFrame`. The
-function surface is identical across all seven leagues below.
+Every wrapper returns a tidy **polars** `DataFrame` by default where a parser is
+registered. Pass `return_parsed=False` for the raw `dict`, or `return_as_pandas=True`
+for a **pandas** `DataFrame`. The function surface is nearly the same across the
+seven leagues below; the count cell near the end shows the few differences.
 
 | Function pattern | What it gives you |
 |---|---|
@@ -158,17 +158,17 @@ power-index, and drive-level detail out of the box.
 [`espn_ufl_scoreboard(dates=YYYYMMDD)`](../ufl/reference/site.md#espn_ufl_scoreboard)
 returns the game slate for a specific date. The raw payload is a dict whose
 `events` key holds one entry per game with nested team and status objects.
-Pass `` to get a flat polars frame.
+By default you get a flat polars frame; pass `return_parsed=False` for the dict.
 
 
 ```python
 # Raw payload — orient yourself with the top-level keys
-board_raw = safe('UFL scoreboard (raw)', lambda: ufl.espn_ufl_scoreboard(dates=UFL_DATE))
+board_raw = safe('UFL scoreboard (raw)', lambda: ufl.espn_ufl_scoreboard(dates=UFL_DATE, return_parsed=False))
 _keys(board_raw)
 ```
 
     ✅ UFL scoreboard (raw)
-    <class 'polars.dataframe.frame.DataFrame'>
+    top-level keys: ['leagues', 'events', 'provider', 'week']
 
 
 
@@ -361,13 +361,13 @@ UFL_CHAMPIONSHIP_ID = int(board['game_id'][0]) if board is not None and board.he
 
 summary_ufl = safe(
     'UFL game summary (raw)',
-    lambda: ufl.espn_ufl_summary(event_id=UFL_CHAMPIONSHIP_ID),
+    lambda: ufl.espn_ufl_summary(event_id=UFL_CHAMPIONSHIP_ID, return_parsed=False),
 )
 _keys(summary_ufl)
 ```
 
     ✅ UFL game summary (raw)
-    top-level keys: ['boxscore_player', 'boxscore_team', 'plays', 'winprobability', 'leaders', 'game_info', 'officials', 'header', 'season_series', 'against_the_spread', 'standings', 'broadcasts', 'format', 'pickcenter', 'odds']
+    top-level keys: ['boxscore', 'format', 'gameInfo', 'leaders', 'broadcasts', 'pickcenter', 'odds', 'againstTheSpread', 'news', 'header', 'winprobability', 'videos', 'wallclockAvailable', 'meta', 'standings']
 
 
 
@@ -960,13 +960,13 @@ CBS_CHAMPIONSHIP_ID = int(board_cbs['game_id'][0]) if board_cbs is not None and 
 
 summary_cbs = safe(
     'college softball game summary (raw)',
-    lambda: cbs.espn_college_softball_summary(event_id=CBS_CHAMPIONSHIP_ID),
+    lambda: cbs.espn_college_softball_summary(event_id=CBS_CHAMPIONSHIP_ID, return_parsed=False),
 )
 _keys(summary_cbs)
 ```
 
     ✅ college softball game summary (raw)
-    top-level keys: ['boxscore_player', 'boxscore_team', 'plays', 'winprobability', 'leaders', 'game_info', 'officials', 'header', 'season_series', 'against_the_spread', 'standings', 'broadcasts', 'format', 'pickcenter', 'odds']
+    top-level keys: ['notes', 'boxscore', 'format', 'gameInfo', 'seasonseries', 'broadcasts', 'pickcenter', 'odds', 'againstTheSpread', 'rosters', 'news', 'videos', 'header', 'plays', 'playsMap']
 
 
 ---
@@ -1115,16 +1115,16 @@ else:
     │ ---     ┆ ---             ┆ ---               ┆ ---    ┆ ---         ┆ ---  │
     │ i64     ┆ str             ┆ str               ┆ f64    ┆ f64         ┆ f64  │
     ╞═════════╪═════════════════╪═══════════════════╪════════╪═════════════╪══════╡
-    │ 349     ┆ Black Knights   ┆ ARMY              ┆ 2.0    ┆ 0.8333333   ┆ 10.0 │
-    │ 178     ┆ Tigers          ┆ RIT               ┆ 10.0   ┆ 0.230769    ┆ 3.0  │
-    │ 2529    ┆ Pioneers        ┆ SHU               ┆ 8.0    ┆ 0.428571    ┆ 6.0  │
-    │ 2060    ┆ Falcons         ┆ BENT              ┆ 6.0    ┆ 0.6         ┆ 9.0  │
-    │ 2523    ┆ Colonials       ┆ RMU               ┆ 8.0    ┆ 0.466667    ┆ 7.0  │
-    │ 2005    ┆ Falcons         ┆ AFA               ┆ 10.0   ┆ 0.375       ┆ 6.0  │
-    │ 2099    ┆ Golden Griffins ┆ CAN               ┆ 10.0   ┆ 0.2857143   ┆ 4.0  │
+    │ 349     ┆ Black Knights   ┆ ARMY              ┆ 3.0    ┆ 0.785714    ┆ 11.0 │
+    │ 178     ┆ Tigers          ┆ RIT               ┆ 11.0   ┆ 0.266667    ┆ 4.0  │
     │ 107     ┆ Crusaders       ┆ HC                ┆ 11.0   ┆ 0.3529412   ┆ 6.0  │
-    │ 315     ┆ Purple Eagles   ┆ NIA               ┆ 6.0    ┆ 0.6         ┆ 9.0  │
-    │ 127     ┆ Spartans        ┆ MSU               ┆ 4.0    ┆ 0.6363636   ┆ 7.0  │
+    │ 2060    ┆ Falcons         ┆ BENT              ┆ 7.0    ┆ 0.5882353   ┆ 10.0 │
+    │ 2523    ┆ Colonials       ┆ RMU               ┆ 9.0    ┆ 0.470588    ┆ 8.0  │
+    │ 2529    ┆ Pioneers        ┆ SHU               ┆ 8.0    ┆ 0.5294118   ┆ 9.0  │
+    │ 2005    ┆ Falcons         ┆ AFA               ┆ 11.0   ┆ 0.3888889   ┆ 7.0  │
+    │ 2099    ┆ Golden Griffins ┆ CAN               ┆ 11.0   ┆ 0.3125      ┆ 5.0  │
+    │ 315     ┆ Purple Eagles   ┆ NIA               ┆ 7.0    ┆ 0.5882353   ┆ 10.0 │
+    │ 127     ┆ Spartans        ┆ MSU               ┆ 4.0    ┆ 0.6923077   ┆ 9.0  │
     └─────────┴─────────────────┴───────────────────┴────────┴─────────────┴──────┘
 
 
@@ -1155,10 +1155,10 @@ else:
     │ i64     ┆ i64  ┆ f64    ┆ i64               ┆ str            │
     ╞═════════╪══════╪════════╪═══════════════════╪════════════════╡
     │ 275     ┆ 1    ┆ 0.0    ┆ null              ┆ Badgers        │
-    │ 130     ┆ 2    ┆ 0.0    ┆ null              ┆ Wolverines     │
-    │ 2507    ┆ 3    ┆ 0.0    ┆ null              ┆ Friars         │
-    │ 159     ┆ 4    ┆ 0.0    ┆ null              ┆ Big Green      │
-    │ 134     ┆ 5    ┆ 0.0    ┆ null              ┆ Bulldogs       │
+    │ 2507    ┆ 2    ┆ 0.0    ┆ null              ┆ Friars         │
+    │ 130     ┆ 3    ┆ 0.0    ┆ null              ┆ Wolverines     │
+    │ 134     ┆ 4    ┆ 0.0    ┆ null              ┆ Bulldogs       │
+    │ 159     ┆ 5    ┆ 0.0    ┆ null              ┆ Big Green      │
     │ 2043    ┆ 6    ┆ 0.0    ┆ null              ┆ Vikings        │
     │ 2172    ┆ 7    ┆ 0.0    ┆ null              ┆ Pioneers       │
     │ 155     ┆ 8    ┆ 0.0    ┆ null              ┆ Fighting Hawks │
@@ -1415,14 +1415,14 @@ else:
     ╞═════════╪══════╪════════╪═══════════════════╪════════════════╡
     │ 194     ┆ 1    ┆ 0.0    ┆ null              ┆ Buckeyes       │
     │ 275     ┆ 2    ┆ 0.0    ┆ null              ┆ Badgers        │
-    │ 135     ┆ 3    ┆ 0.0    ┆ null              ┆ Golden Gophers │
-    │ 163     ┆ 4    ┆ 0.0    ┆ null              ┆ Tigers         │
-    │ 2137    ┆ 5    ┆ 0.0    ┆ null              ┆ Golden Knights │
-    │ 111     ┆ 6    ┆ 0.0    ┆ null              ┆ Huskies        │
-    │ 41      ┆ 7    ┆ 0.0    ┆ null              ┆ Huskies        │
+    │ 2137    ┆ 3    ┆ 0.0    ┆ null              ┆ Golden Knights │
+    │ 135     ┆ 4    ┆ 0.0    ┆ null              ┆ Golden Gophers │
+    │ 111     ┆ 5    ┆ 0.0    ┆ null              ┆ Huskies        │
+    │ 41      ┆ 6    ┆ 0.0    ┆ null              ┆ Huskies        │
+    │ 163     ┆ 7    ┆ 0.0    ┆ null              ┆ Tigers         │
     │ 213     ┆ 8    ┆ 0.0    ┆ null              ┆ Nittany Lions  │
     │ 2514    ┆ 9    ┆ 0.0    ┆ null              ┆ Bobcats        │
-    │ 172     ┆ 10   ┆ 0.0    ┆ null              ┆ Big Red        │
+    │ 134     ┆ 10   ┆ 0.0    ┆ null              ┆ Bulldogs       │
     └─────────┴──────┴────────┴───────────────────┴────────────────┘
 
 
@@ -1474,19 +1474,15 @@ else:
 ```
 
     ✅ ufl teams
-
-
     ✅ xfl teams
     ✅ cfl teams
 
 
     ✅ college_baseball teams
-
-
     ✅ college_softball teams
+
+
     ✅ mch teams
-
-
     ✅ wch teams
     Total teams across all 7 leagues: 1067
 
@@ -1532,7 +1528,7 @@ else:
     print('no CFL games today (or offseason)')
 ```
 
-    ✅ today's CFL slate (20261201)
+    ✅ today's CFL slate (20261208)
     no CFL games today (or offseason)
 
 
@@ -1595,26 +1591,25 @@ player_info
 
 [`espn_{prefix}_news()`](../ufl/reference/site.md#espn_ufl_news) and
 [`espn_{prefix}_injuries()`](../ufl/reference/site.md#espn_ufl_injuries)
-need no arguments — just call them for the latest feed. Both return raw
-dicts; parsed versions are available where a parser is registered.
+need no arguments — just call them for the latest feed. The cell below asks for
+the raw dicts with `return_parsed=False`; leave it out for parsed frames where a
+parser is registered.
 
 
 ```python
 # UFL news (current, no date needed)
-news_ufl = safe('UFL news', lambda: ufl.espn_ufl_news())
+news_ufl = safe('UFL news (raw)', lambda: ufl.espn_ufl_news(return_parsed=False))
 _keys(news_ufl)
 
 # CFL injuries
-injuries_cfl = safe('CFL injuries', lambda: cfl.espn_cfl_injuries())
+injuries_cfl = safe('CFL injuries (raw)', lambda: cfl.espn_cfl_injuries(return_parsed=False))
 _keys(injuries_cfl)
 ```
 
-    ✅ UFL news
-    <class 'polars.dataframe.frame.DataFrame'>
-
-
-    ✅ CFL injuries
-    <class 'polars.dataframe.frame.DataFrame'>
+    ✅ UFL news (raw)
+    top-level keys: ['header', 'link', 'articles']
+    ✅ CFL injuries (raw)
+    top-level keys: ['timestamp', 'status', 'season', 'injuries']
 
 
 ---
@@ -1641,15 +1636,15 @@ sportsdataverse/hockey/wch/wch_espn_ext.py
 This means:
 
 - Any fix to an endpoint definition or the template reaches all 7 leagues at once.
-- Every league has an identical `dir()` surface — the only difference
-  is the prefix string (`ufl`, `xfl`, `cfl`, `college_baseball`, …).
-- The `` path routes through `ENDPOINT_PARSERS` — a
+- Every league has the same `dir()` surface, apart from the few endpoints a league does not serve;
+  the names differ only in the prefix string (`ufl`, `xfl`, `cfl`, `college_baseball`, …).
+- The default parsed path routes through `ENDPOINT_PARSERS` — a
   registry mapping each short name to a dedicated parser function (or
   a generic fall-through like `parse_items`, `parse_single_entity`, or
-  `parse_summary`). You can always get the raw dict by omitting the kwarg.
+  `parse_summary`). You can always get the raw dict by passing `return_parsed=False`.
 
-**Total wrappers across all eight SDV leagues** (including the 0.0.51 originals
-plus the 0.0.59 expansion): **819 registered functions**.
+The wrapper count per league is computed live in the last cell of this section, so it
+cannot go stale when a wrapper is added or removed.
 
 ### Listing all functions on any league module
 
@@ -1668,20 +1663,24 @@ print('sample:', ufl_fns[:8], '...')
 
 ```python
 # Quick cross-league count
+total = 0
 for name, mod in [('ufl', ufl), ('xfl', xfl), ('cfl', cfl),
                   ('college_baseball', cbb), ('college_softball', cbs),
                   ('mch', mch), ('wch', wch)]:
     n = len([f for f in dir(mod) if f.startswith('espn_')])
+    total += n
     print(f'  {name:20s}: {n} wrappers')
+print('  ' + 'all seven'.ljust(20) + f': {total} wrappers')
 ```
 
       ufl                 : 113 wrappers
       xfl                 : 112 wrappers
-      cfl                 : 112 wrappers
-      college_baseball    : 124 wrappers
-      college_softball    : 121 wrappers
+      cfl                 : 111 wrappers
+      college_baseball    : 123 wrappers
+      college_softball    : 120 wrappers
       mch                 : 118 wrappers
       wch                 : 118 wrappers
+      all seven           : 815 wrappers
 
 
 ---

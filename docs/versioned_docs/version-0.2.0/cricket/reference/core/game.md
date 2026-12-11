@@ -1,22 +1,29 @@
 ---
-title: "Cricket — ESPN core API (v2) — Game"
-sidebar_label: "Game"
+title: "Cricket — ESPN core API (v2) — Game: competition–powerindex"
+sidebar_label: "Game: competition–powerindex"
 sidebar_position: 1
-description: "Cricket — ESPN core API (v2) — Game — function reference in sdv-py, the SportsDataverse Python package."
+description: "Cricket — ESPN core API (v2) — Game: competition–powerindex — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---
-# Cricket — ESPN core API (v2) — Game
+# Cricket — ESPN core API (v2) — Game: competition–powerindex
 
 ## espn_cricket_game_competition
 
-ESPN endpoint.
+Deprecated, removed in 0.4.0. Event competition.
 
-**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/events/{event_id}/competitions/{cid}`
+:::warning[Deprecated]
 
-**Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/events/401584793/competitions/401584793](https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/events/401584793/competitions/401584793)
+`espn_cricket_game_competition` warns when called and is removed in 0.4.0. ESPN Core v2 serves no cricket: /v2/sports/cricket/leagues lists no leagues, and /v2/sports/cricket/leagues/8048 answers HTTP 400 "Invalid sport/league combination" for every route (checked 2026-12-03). Use the Site v2 cricket wrappers instead (espn_cricket_scoreboard, espn_cricket_summary, espn_cricket_standings, espn_cricket_news).
+
+:::
+
+**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/{event_id}/competitions/{cid}`
+
+**Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/401584793/competitions/401584793](https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/401584793/competitions/401584793)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `8048` (required; no default). ESPN names cricket leagues by number (`'8048'`, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric `slug` (when that is empty, its `id`, which works the same). |
 | `event_id` | `event_id` |  | `Y` |  | event_id path parameter. |
 | `cid` | `cid` |  |  | `Y` | cid path parameter. |
 
@@ -121,19 +128,26 @@ ESPN endpoint.
 ### Example {#espn_cricket_game_competition-example}
 
 ```python
-espn_cricket_game_competition(league='eng.1', event_id='401584793')
+espn_cricket_game_competition(league='8048', event_id='401584793')
 ```
 
 ## espn_cricket_game_teams
 
-ESPN endpoint.
+Deprecated, removed in 0.4.0. Event competitors.
 
-**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/events/{event_id}/competitions/{cid}/competitors`
+:::warning[Deprecated]
 
-**Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/events/401584793/competitions/401584793/competitors](https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/events/401584793/competitions/401584793/competitors)
+`espn_cricket_game_teams` warns when called and is removed in 0.4.0. ESPN Core v2 serves no cricket: /v2/sports/cricket/leagues lists no leagues, and /v2/sports/cricket/leagues/8048 answers HTTP 400 "Invalid sport/league combination" for every route (checked 2026-12-03). Use the Site v2 cricket wrappers instead (espn_cricket_scoreboard, espn_cricket_summary, espn_cricket_standings, espn_cricket_news).
+
+:::
+
+**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/{event_id}/competitions/{cid}/competitors`
+
+**Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/401584793/competitions/401584793/competitors](https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/401584793/competitions/401584793/competitors)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `8048` (required; no default). ESPN names cricket leagues by number (`'8048'`, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric `slug` (when that is empty, its `id`, which works the same). |
 | `event_id` | `event_id` |  | `Y` |  | event_id path parameter. |
 | `cid` | `cid` |  |  | `Y` | cid path parameter. |
 
@@ -173,19 +187,26 @@ ESPN endpoint.
 ### Example {#espn_cricket_game_teams-example}
 
 ```python
-espn_cricket_game_teams(league='eng.1', event_id='401584793')
+espn_cricket_game_teams(league='8048', event_id='401584793')
 ```
 
 ## espn_cricket_game_team
 
-ESPN endpoint.
+Deprecated, removed in 0.4.0. Event competitor.
 
-**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/events/{event_id}/competitions/{cid}/competitors/{team_id}`
+:::warning[Deprecated]
 
-**Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/events/401584793/competitions/401584793/competitors/4](https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/events/401584793/competitions/401584793/competitors/4)
+`espn_cricket_game_team` warns when called and is removed in 0.4.0. ESPN Core v2 serves no cricket: /v2/sports/cricket/leagues lists no leagues, and /v2/sports/cricket/leagues/8048 answers HTTP 400 "Invalid sport/league combination" for every route (checked 2026-12-03). Use the Site v2 cricket wrappers instead (espn_cricket_scoreboard, espn_cricket_summary, espn_cricket_standings, espn_cricket_news).
+
+:::
+
+**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/{event_id}/competitions/{cid}/competitors/{team_id}`
+
+**Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/401584793/competitions/401584793/competitors/4](https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/401584793/competitions/401584793/competitors/4)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `8048` (required; no default). ESPN names cricket leagues by number (`'8048'`, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric `slug` (when that is empty, its `id`, which works the same). |
 | `event_id` | `event_id` |  | `Y` |  | event_id path parameter. |
 | `team_id` | `team_id` |  | `Y` |  | team_id path parameter. |
 | `cid` | `cid` |  |  | `Y` | cid path parameter. |
@@ -224,19 +245,26 @@ ESPN endpoint.
 ### Example {#espn_cricket_game_team-example}
 
 ```python
-espn_cricket_game_team(league='eng.1', event_id='401584793', team_id='4')
+espn_cricket_game_team(league='8048', event_id='401584793', team_id='4')
 ```
 
 ## espn_cricket_game_team_roster
 
-ESPN endpoint.
+Deprecated, removed in 0.4.0. Event competitor roster.
 
-**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/events/{event_id}/competitions/{cid}/competitors/{team_id}/roster`
+:::warning[Deprecated]
 
-**Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/events/401584793/competitions/401584793/competitors/4/roster](https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/events/401584793/competitions/401584793/competitors/4/roster)
+`espn_cricket_game_team_roster` warns when called and is removed in 0.4.0. ESPN Core v2 serves no cricket: /v2/sports/cricket/leagues lists no leagues, and /v2/sports/cricket/leagues/8048 answers HTTP 400 "Invalid sport/league combination" for every route (checked 2026-12-03). Use the Site v2 cricket wrappers instead (espn_cricket_scoreboard, espn_cricket_summary, espn_cricket_standings, espn_cricket_news).
+
+:::
+
+**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/{event_id}/competitions/{cid}/competitors/{team_id}/roster`
+
+**Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/401584793/competitions/401584793/competitors/4/roster](https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/401584793/competitions/401584793/competitors/4/roster)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `8048` (required; no default). ESPN names cricket leagues by number (`'8048'`, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric `slug` (when that is empty, its `id`, which works the same). |
 | `event_id` | `event_id` |  | `Y` |  | event_id path parameter. |
 | `team_id` | `team_id` |  | `Y` |  | team_id path parameter. |
 | `cid` | `cid` |  |  | `Y` | cid path parameter. |
@@ -266,28 +294,42 @@ ESPN endpoint.
 ### Example {#espn_cricket_game_team_roster-example}
 
 ```python
-espn_cricket_game_team_roster(league='eng.1', event_id='401584793', team_id='4')
+espn_cricket_game_team_roster(league='8048', event_id='401584793', team_id='4')
 ```
 
 ## espn_cricket_game_team_linescores
 
-ESPN endpoint.
+Deprecated, removed in 0.4.0. Event competitor linescores.
 
-**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/events/{event_id}/competitions/{cid}/competitors/{team_id}/linescores`
+:::warning[Deprecated]
 
-**Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/events/401584793/competitions/401584793/competitors/4/linescores](https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/events/401584793/competitions/401584793/competitors/4/linescores)
+`espn_cricket_game_team_linescores` warns when called and is removed in 0.4.0. ESPN Core v2 serves no cricket: /v2/sports/cricket/leagues lists no leagues, and /v2/sports/cricket/leagues/8048 answers HTTP 400 "Invalid sport/league combination" for every route (checked 2026-12-03). Use the Site v2 cricket wrappers instead (espn_cricket_scoreboard, espn_cricket_summary, espn_cricket_standings, espn_cricket_news).
+
+:::
+
+**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/{event_id}/competitions/{cid}/competitors/{team_id}/linescores`
+
+**Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/401584793/competitions/401584793/competitors/4/linescores](https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/401584793/competitions/401584793/competitors/4/linescores)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `8048` (required; no default). ESPN names cricket leagues by number (`'8048'`, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric `slug` (when that is empty, its `id`, which works the same). |
 | `event_id` | `event_id` |  | `Y` |  | event_id path parameter. |
 | `team_id` | `team_id` |  | `Y` |  | team_id path parameter. |
 | `cid` | `cid` |  |  | `Y` | cid path parameter. |
 
 ### Returns {#espn_cricket_game_team_linescores-returns}
 
-**`return_parsed=True`** (default) — the output of `parse_event_competitor_linescores`; pass `return_as_pandas=True` for a `pandas.DataFrame`.
+**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
 
-No returns table is published for this endpoint: no capture: the page holds zero items (count 0) in nba with the documented example arguments (2026-10-07).
+| col_name | type | description |
+|---|---|---|
+| `period` | Int64 | Period number as ESPN numbers it (quarter, half, inning or period, depending on the sport; later numbers are overtime or extra periods). When ESPN omits it, the item's position in the list (1 = first). |
+| `$ref` | String | Core v2 URL of this period's linescore resource. |
+| `value` | Float64 | Score the competitor recorded in the period (points, runs or goals, depending on the sport). |
+| `display_value` | String | The period's score as ESPN displays it (a string, e.g., "24"). |
+| `source_id` | Int64 | ESPN id of the linescore's data source (e.g., 1). |
+| `source_description` | String | ESPN's name for the linescore's data source (e.g., "Basic/Manual"). |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -302,19 +344,26 @@ No returns table is published for this endpoint: no capture: the page holds zero
 ### Example {#espn_cricket_game_team_linescores-example}
 
 ```python
-espn_cricket_game_team_linescores(league='eng.1', event_id='401584793', team_id='4')
+espn_cricket_game_team_linescores(league='8048', event_id='401584793', team_id='4')
 ```
 
 ## espn_cricket_game_team_statistics
 
-ESPN endpoint.
+Deprecated, removed in 0.4.0. Event competitor statistics.
 
-**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/events/{event_id}/competitions/{cid}/competitors/{team_id}/statistics`
+:::warning[Deprecated]
 
-**Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/events/401584793/competitions/401584793/competitors/4/statistics](https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/events/401584793/competitions/401584793/competitors/4/statistics)
+`espn_cricket_game_team_statistics` warns when called and is removed in 0.4.0. ESPN Core v2 serves no cricket: /v2/sports/cricket/leagues lists no leagues, and /v2/sports/cricket/leagues/8048 answers HTTP 400 "Invalid sport/league combination" for every route (checked 2026-12-03). Use the Site v2 cricket wrappers instead (espn_cricket_scoreboard, espn_cricket_summary, espn_cricket_standings, espn_cricket_news).
+
+:::
+
+**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/{event_id}/competitions/{cid}/competitors/{team_id}/statistics`
+
+**Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/401584793/competitions/401584793/competitors/4/statistics](https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/401584793/competitions/401584793/competitors/4/statistics)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `8048` (required; no default). ESPN names cricket leagues by number (`'8048'`, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric `slug` (when that is empty, its `id`, which works the same). |
 | `event_id` | `event_id` |  | `Y` |  | event_id path parameter. |
 | `team_id` | `team_id` |  | `Y` |  | team_id path parameter. |
 | `cid` | `cid` |  |  | `Y` | cid path parameter. |
@@ -346,19 +395,26 @@ ESPN endpoint.
 ### Example {#espn_cricket_game_team_statistics-example}
 
 ```python
-espn_cricket_game_team_statistics(league='eng.1', event_id='401584793', team_id='4')
+espn_cricket_game_team_statistics(league='8048', event_id='401584793', team_id='4')
 ```
 
 ## espn_cricket_game_team_record
 
-ESPN endpoint.
+Deprecated, removed in 0.4.0. Event competitor record.
 
-**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/events/{event_id}/competitions/{cid}/competitors/{team_id}/record`
+:::warning[Deprecated]
 
-**Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/events/401584793/competitions/401584793/competitors/4/record](https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/events/401584793/competitions/401584793/competitors/4/record)
+`espn_cricket_game_team_record` warns when called and is removed in 0.4.0. ESPN Core v2 serves no cricket: /v2/sports/cricket/leagues lists no leagues, and /v2/sports/cricket/leagues/8048 answers HTTP 400 "Invalid sport/league combination" for every route (checked 2026-12-03). Use the Site v2 cricket wrappers instead (espn_cricket_scoreboard, espn_cricket_summary, espn_cricket_standings, espn_cricket_news).
+
+:::
+
+**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/{event_id}/competitions/{cid}/competitors/{team_id}/record`
+
+**Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/401584793/competitions/401584793/competitors/4/record](https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/401584793/competitions/401584793/competitors/4/record)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `8048` (required; no default). ESPN names cricket leagues by number (`'8048'`, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric `slug` (when that is empty, its `id`, which works the same). |
 | `event_id` | `event_id` |  | `Y` |  | event_id path parameter. |
 | `team_id` | `team_id` |  | `Y` |  | team_id path parameter. |
 | `cid` | `cid` |  |  | `Y` | cid path parameter. |
@@ -382,19 +438,26 @@ No returns table is published for this endpoint: no capture: 404 in nba, nfl, ml
 ### Example {#espn_cricket_game_team_record-example}
 
 ```python
-espn_cricket_game_team_record(league='eng.1', event_id='401584793', team_id='4')
+espn_cricket_game_team_record(league='8048', event_id='401584793', team_id='4')
 ```
 
 ## espn_cricket_game_team_leaders
 
-ESPN endpoint.
+Deprecated, removed in 0.4.0. Event competitor leaders.
 
-**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/events/{event_id}/competitions/{cid}/competitors/{team_id}/leaders`
+:::warning[Deprecated]
 
-**Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/events/401584793/competitions/401584793/competitors/4/leaders](https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/events/401584793/competitions/401584793/competitors/4/leaders)
+`espn_cricket_game_team_leaders` warns when called and is removed in 0.4.0. ESPN Core v2 serves no cricket: /v2/sports/cricket/leagues lists no leagues, and /v2/sports/cricket/leagues/8048 answers HTTP 400 "Invalid sport/league combination" for every route (checked 2026-12-03). Use the Site v2 cricket wrappers instead (espn_cricket_scoreboard, espn_cricket_summary, espn_cricket_standings, espn_cricket_news).
+
+:::
+
+**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/{event_id}/competitions/{cid}/competitors/{team_id}/leaders`
+
+**Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/401584793/competitions/401584793/competitors/4/leaders](https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/401584793/competitions/401584793/competitors/4/leaders)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `8048` (required; no default). ESPN names cricket leagues by number (`'8048'`, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric `slug` (when that is empty, its `id`, which works the same). |
 | `event_id` | `event_id` |  | `Y` |  | event_id path parameter. |
 | `team_id` | `team_id` |  | `Y` |  | team_id path parameter. |
 | `cid` | `cid` |  |  | `Y` | cid path parameter. |
@@ -418,19 +481,26 @@ No returns table is published for this endpoint: parser: parse_items returns no 
 ### Example {#espn_cricket_game_team_leaders-example}
 
 ```python
-espn_cricket_game_team_leaders(league='eng.1', event_id='401584793', team_id='4')
+espn_cricket_game_team_leaders(league='8048', event_id='401584793', team_id='4')
 ```
 
 ## espn_cricket_game_odds
 
-ESPN endpoint.
+Deprecated, removed in 0.4.0. Event odds.
 
-**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/events/{event_id}/competitions/{cid}/odds`
+:::warning[Deprecated]
 
-**Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/events/401584793/competitions/401584793/odds](https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/events/401584793/competitions/401584793/odds)
+`espn_cricket_game_odds` warns when called and is removed in 0.4.0. ESPN Core v2 serves no cricket: /v2/sports/cricket/leagues lists no leagues, and /v2/sports/cricket/leagues/8048 answers HTTP 400 "Invalid sport/league combination" for every route (checked 2026-12-03). Use the Site v2 cricket wrappers instead (espn_cricket_scoreboard, espn_cricket_summary, espn_cricket_standings, espn_cricket_news).
+
+:::
+
+**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/{event_id}/competitions/{cid}/odds`
+
+**Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/401584793/competitions/401584793/odds](https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/401584793/competitions/401584793/odds)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `8048` (required; no default). ESPN names cricket leagues by number (`'8048'`, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric `slug` (when that is empty, its `id`, which works the same). |
 | `event_id` | `event_id` |  | `Y` |  | event_id path parameter. |
 | `cid` | `cid` |  |  | `Y` | cid path parameter. |
 
@@ -631,19 +701,26 @@ ESPN endpoint.
 ### Example {#espn_cricket_game_odds-example}
 
 ```python
-espn_cricket_game_odds(league='eng.1', event_id='401584793')
+espn_cricket_game_odds(league='8048', event_id='401584793')
 ```
 
 ## espn_cricket_game_probabilities
 
-ESPN endpoint.
+Deprecated, removed in 0.4.0. Event probabilities.
 
-**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/events/{event_id}/competitions/{cid}/probabilities`
+:::warning[Deprecated]
 
-**Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/events/401584793/competitions/401584793/probabilities?limit=300](https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/events/401584793/competitions/401584793/probabilities?limit=300)
+`espn_cricket_game_probabilities` warns when called and is removed in 0.4.0. ESPN Core v2 serves no cricket: /v2/sports/cricket/leagues lists no leagues, and /v2/sports/cricket/leagues/8048 answers HTTP 400 "Invalid sport/league combination" for every route (checked 2026-12-03). Use the Site v2 cricket wrappers instead (espn_cricket_scoreboard, espn_cricket_summary, espn_cricket_standings, espn_cricket_news).
+
+:::
+
+**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/{event_id}/competitions/{cid}/probabilities`
+
+**Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/401584793/competitions/401584793/probabilities?limit=300](https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/401584793/competitions/401584793/probabilities?limit=300)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `8048` (required; no default). ESPN names cricket leagues by number (`'8048'`, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric `slug` (when that is empty, its `id`, which works the same). |
 | `event_id` | `event_id` |  | `Y` |  | event_id path parameter. |
 | `cid` | `cid` |  |  | `Y` | cid path parameter. |
 | `limit` | `limit` |  |  | `Y` | Maximum number of items to return. |
@@ -686,19 +763,26 @@ ESPN endpoint.
 ### Example {#espn_cricket_game_probabilities-example}
 
 ```python
-espn_cricket_game_probabilities(league='eng.1', event_id='401584793')
+espn_cricket_game_probabilities(league='8048', event_id='401584793')
 ```
 
 ## espn_cricket_game_plays
 
-ESPN endpoint.
+Deprecated, removed in 0.4.0. Event plays.
 
-**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/events/{event_id}/competitions/{cid}/plays`
+:::warning[Deprecated]
 
-**Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/events/401584793/competitions/401584793/plays?limit=1000](https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/events/401584793/competitions/401584793/plays?limit=1000)
+`espn_cricket_game_plays` warns when called and is removed in 0.4.0. ESPN Core v2 serves no cricket: /v2/sports/cricket/leagues lists no leagues, and /v2/sports/cricket/leagues/8048 answers HTTP 400 "Invalid sport/league combination" for every route (checked 2026-12-03). Use the Site v2 cricket wrappers instead (espn_cricket_scoreboard, espn_cricket_summary, espn_cricket_standings, espn_cricket_news).
+
+:::
+
+**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/{event_id}/competitions/{cid}/plays`
+
+**Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/401584793/competitions/401584793/plays?limit=1000](https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/401584793/competitions/401584793/plays?limit=1000)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `8048` (required; no default). ESPN names cricket leagues by number (`'8048'`, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric `slug` (when that is empty, its `id`, which works the same). |
 | `event_id` | `event_id` |  | `Y` |  | event_id path parameter. |
 | `cid` | `cid` |  |  | `Y` | cid path parameter. |
 | `limit` | `limit` |  |  | `Y` | Maximum number of items to return. |
@@ -750,19 +834,26 @@ ESPN endpoint.
 ### Example {#espn_cricket_game_plays-example}
 
 ```python
-espn_cricket_game_plays(league='eng.1', event_id='401584793')
+espn_cricket_game_plays(league='8048', event_id='401584793')
 ```
 
 ## espn_cricket_game_play
 
-ESPN endpoint.
+Deprecated, removed in 0.4.0. Event play.
 
-**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/events/{event_id}/competitions/{cid}/plays/{play_id}`
+:::warning[Deprecated]
 
-**Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/events/401584793/competitions/401584793/plays/1](https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/events/401584793/competitions/401584793/plays/1)
+`espn_cricket_game_play` warns when called and is removed in 0.4.0. ESPN Core v2 serves no cricket: /v2/sports/cricket/leagues lists no leagues, and /v2/sports/cricket/leagues/8048 answers HTTP 400 "Invalid sport/league combination" for every route (checked 2026-12-03). Use the Site v2 cricket wrappers instead (espn_cricket_scoreboard, espn_cricket_summary, espn_cricket_standings, espn_cricket_news).
+
+:::
+
+**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/{event_id}/competitions/{cid}/plays/{play_id}`
+
+**Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/401584793/competitions/401584793/plays/1](https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/401584793/competitions/401584793/plays/1)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `8048` (required; no default). ESPN names cricket leagues by number (`'8048'`, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric `slug` (when that is empty, its `id`, which works the same). |
 | `event_id` | `event_id` |  | `Y` |  | event_id path parameter. |
 | `play_id` | `play_id` |  | `Y` |  | play_id path parameter. |
 | `cid` | `cid` |  |  | `Y` | cid path parameter. |
@@ -813,19 +904,26 @@ ESPN endpoint.
 ### Example {#espn_cricket_game_play-example}
 
 ```python
-espn_cricket_game_play(league='eng.1', event_id='401584793', play_id='1')
+espn_cricket_game_play(league='8048', event_id='401584793', play_id='1')
 ```
 
 ## espn_cricket_game_play_personnel
 
-ESPN endpoint.
+Deprecated, removed in 0.4.0. Event play personnel.
 
-**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/events/{event_id}/competitions/{cid}/plays/{play_id}/personnel`
+:::warning[Deprecated]
 
-**Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/events/401584793/competitions/401584793/plays/1/personnel](https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/events/401584793/competitions/401584793/plays/1/personnel)
+`espn_cricket_game_play_personnel` warns when called and is removed in 0.4.0. ESPN Core v2 serves no cricket: /v2/sports/cricket/leagues lists no leagues, and /v2/sports/cricket/leagues/8048 answers HTTP 400 "Invalid sport/league combination" for every route (checked 2026-12-03). Use the Site v2 cricket wrappers instead (espn_cricket_scoreboard, espn_cricket_summary, espn_cricket_standings, espn_cricket_news).
+
+:::
+
+**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/{event_id}/competitions/{cid}/plays/{play_id}/personnel`
+
+**Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/401584793/competitions/401584793/plays/1/personnel](https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/401584793/competitions/401584793/plays/1/personnel)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `8048` (required; no default). ESPN names cricket leagues by number (`'8048'`, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric `slug` (when that is empty, its `id`, which works the same). |
 | `event_id` | `event_id` |  | `Y` |  | event_id path parameter. |
 | `play_id` | `play_id` |  | `Y` |  | play_id path parameter. |
 | `cid` | `cid` |  |  | `Y` | cid path parameter. |
@@ -849,19 +947,26 @@ No returns table is published for this endpoint: parser: parse_items returns no 
 ### Example {#espn_cricket_game_play_personnel-example}
 
 ```python
-espn_cricket_game_play_personnel(league='eng.1', event_id='401584793', play_id='1')
+espn_cricket_game_play_personnel(league='8048', event_id='401584793', play_id='1')
 ```
 
 ## espn_cricket_game_situation
 
-ESPN endpoint.
+Deprecated, removed in 0.4.0. Event situation.
 
-**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/events/{event_id}/competitions/{cid}/situation`
+:::warning[Deprecated]
 
-**Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/events/401584793/competitions/401584793/situation](https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/events/401584793/competitions/401584793/situation)
+`espn_cricket_game_situation` warns when called and is removed in 0.4.0. ESPN Core v2 serves no cricket: /v2/sports/cricket/leagues lists no leagues, and /v2/sports/cricket/leagues/8048 answers HTTP 400 "Invalid sport/league combination" for every route (checked 2026-12-03). Use the Site v2 cricket wrappers instead (espn_cricket_scoreboard, espn_cricket_summary, espn_cricket_standings, espn_cricket_news).
+
+:::
+
+**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/{event_id}/competitions/{cid}/situation`
+
+**Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/401584793/competitions/401584793/situation](https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/401584793/competitions/401584793/situation)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `8048` (required; no default). ESPN names cricket leagues by number (`'8048'`, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric `slug` (when that is empty, its `id`, which works the same). |
 | `event_id` | `event_id` |  | `Y` |  | event_id path parameter. |
 | `cid` | `cid` |  |  | `Y` | cid path parameter. |
 
@@ -899,19 +1004,26 @@ ESPN endpoint.
 ### Example {#espn_cricket_game_situation-example}
 
 ```python
-espn_cricket_game_situation(league='eng.1', event_id='401584793')
+espn_cricket_game_situation(league='8048', event_id='401584793')
 ```
 
 ## espn_cricket_game_status
 
-ESPN endpoint.
+Deprecated, removed in 0.4.0. Event status.
 
-**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/events/{event_id}/competitions/{cid}/status`
+:::warning[Deprecated]
 
-**Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/events/401584793/competitions/401584793/status](https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/events/401584793/competitions/401584793/status)
+`espn_cricket_game_status` warns when called and is removed in 0.4.0. ESPN Core v2 serves no cricket: /v2/sports/cricket/leagues lists no leagues, and /v2/sports/cricket/leagues/8048 answers HTTP 400 "Invalid sport/league combination" for every route (checked 2026-12-03). Use the Site v2 cricket wrappers instead (espn_cricket_scoreboard, espn_cricket_summary, espn_cricket_standings, espn_cricket_news).
+
+:::
+
+**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/{event_id}/competitions/{cid}/status`
+
+**Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/401584793/competitions/401584793/status](https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/401584793/competitions/401584793/status)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `8048` (required; no default). ESPN names cricket leagues by number (`'8048'`, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric `slug` (when that is empty, its `id`, which works the same). |
 | `event_id` | `event_id` |  | `Y` |  | event_id path parameter. |
 | `cid` | `cid` |  |  | `Y` | cid path parameter. |
 
@@ -946,19 +1058,26 @@ ESPN endpoint.
 ### Example {#espn_cricket_game_status-example}
 
 ```python
-espn_cricket_game_status(league='eng.1', event_id='401584793')
+espn_cricket_game_status(league='8048', event_id='401584793')
 ```
 
 ## espn_cricket_game_officials
 
-ESPN endpoint.
+Deprecated, removed in 0.4.0. Event officials.
 
-**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/events/{event_id}/competitions/{cid}/officials`
+:::warning[Deprecated]
 
-**Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/events/401584793/competitions/401584793/officials](https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/events/401584793/competitions/401584793/officials)
+`espn_cricket_game_officials` warns when called and is removed in 0.4.0. ESPN Core v2 serves no cricket: /v2/sports/cricket/leagues lists no leagues, and /v2/sports/cricket/leagues/8048 answers HTTP 400 "Invalid sport/league combination" for every route (checked 2026-12-03). Use the Site v2 cricket wrappers instead (espn_cricket_scoreboard, espn_cricket_summary, espn_cricket_standings, espn_cricket_news).
+
+:::
+
+**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/{event_id}/competitions/{cid}/officials`
+
+**Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/401584793/competitions/401584793/officials](https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/401584793/competitions/401584793/officials)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `8048` (required; no default). ESPN names cricket leagues by number (`'8048'`, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric `slug` (when that is empty, its `id`, which works the same). |
 | `event_id` | `event_id` |  | `Y` |  | event_id path parameter. |
 | `cid` | `cid` |  |  | `Y` | cid path parameter. |
 
@@ -994,19 +1113,26 @@ ESPN endpoint.
 ### Example {#espn_cricket_game_officials-example}
 
 ```python
-espn_cricket_game_officials(league='eng.1', event_id='401584793')
+espn_cricket_game_officials(league='8048', event_id='401584793')
 ```
 
 ## espn_cricket_game_broadcasts
 
-ESPN endpoint.
+Deprecated, removed in 0.4.0. Event broadcasts.
 
-**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/events/{event_id}/competitions/{cid}/broadcasts`
+:::warning[Deprecated]
 
-**Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/events/401584793/competitions/401584793/broadcasts](https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/events/401584793/competitions/401584793/broadcasts)
+`espn_cricket_game_broadcasts` warns when called and is removed in 0.4.0. ESPN Core v2 serves no cricket: /v2/sports/cricket/leagues lists no leagues, and /v2/sports/cricket/leagues/8048 answers HTTP 400 "Invalid sport/league combination" for every route (checked 2026-12-03). Use the Site v2 cricket wrappers instead (espn_cricket_scoreboard, espn_cricket_summary, espn_cricket_standings, espn_cricket_news).
+
+:::
+
+**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/{event_id}/competitions/{cid}/broadcasts`
+
+**Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/401584793/competitions/401584793/broadcasts](https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/401584793/competitions/401584793/broadcasts)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `8048` (required; no default). ESPN names cricket leagues by number (`'8048'`, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric `slug` (when that is empty, its `id`, which works the same). |
 | `event_id` | `event_id` |  | `Y` |  | event_id path parameter. |
 | `cid` | `cid` |  |  | `Y` | cid path parameter. |
 
@@ -1053,19 +1179,26 @@ ESPN endpoint.
 ### Example {#espn_cricket_game_broadcasts-example}
 
 ```python
-espn_cricket_game_broadcasts(league='eng.1', event_id='401584793')
+espn_cricket_game_broadcasts(league='8048', event_id='401584793')
 ```
 
 ## espn_cricket_game_predictor
 
-ESPN endpoint.
+Deprecated, removed in 0.4.0. Event predictor.
 
-**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/events/{event_id}/competitions/{cid}/predictor`
+:::warning[Deprecated]
 
-**Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/events/401584793/competitions/401584793/predictor](https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/events/401584793/competitions/401584793/predictor)
+`espn_cricket_game_predictor` warns when called and is removed in 0.4.0. ESPN Core v2 serves no cricket: /v2/sports/cricket/leagues lists no leagues, and /v2/sports/cricket/leagues/8048 answers HTTP 400 "Invalid sport/league combination" for every route (checked 2026-12-03). Use the Site v2 cricket wrappers instead (espn_cricket_scoreboard, espn_cricket_summary, espn_cricket_standings, espn_cricket_news).
+
+:::
+
+**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/{event_id}/competitions/{cid}/predictor`
+
+**Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/401584793/competitions/401584793/predictor](https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/401584793/competitions/401584793/predictor)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `8048` (required; no default). ESPN names cricket leagues by number (`'8048'`, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric `slug` (when that is empty, its `id`, which works the same). |
 | `event_id` | `event_id` |  | `Y` |  | event_id path parameter. |
 | `cid` | `cid` |  |  | `Y` | cid path parameter. |
 
@@ -1096,19 +1229,26 @@ ESPN endpoint.
 ### Example {#espn_cricket_game_predictor-example}
 
 ```python
-espn_cricket_game_predictor(league='eng.1', event_id='401584793')
+espn_cricket_game_predictor(league='8048', event_id='401584793')
 ```
 
 ## espn_cricket_game_powerindex
 
-ESPN endpoint.
+Deprecated, removed in 0.4.0. Event power index.
 
-**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/events/{event_id}/competitions/{cid}/powerindex`
+:::warning[Deprecated]
 
-**Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/events/401584793/competitions/401584793/powerindex](https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/events/401584793/competitions/401584793/powerindex)
+`espn_cricket_game_powerindex` warns when called and is removed in 0.4.0. ESPN Core v2 serves no cricket: /v2/sports/cricket/leagues lists no leagues, and /v2/sports/cricket/leagues/8048 answers HTTP 400 "Invalid sport/league combination" for every route (checked 2026-12-03). Use the Site v2 cricket wrappers instead (espn_cricket_scoreboard, espn_cricket_summary, espn_cricket_standings, espn_cricket_news).
+
+:::
+
+**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/{event_id}/competitions/{cid}/powerindex`
+
+**Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/401584793/competitions/401584793/powerindex](https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/401584793/competitions/401584793/powerindex)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `8048` (required; no default). ESPN names cricket leagues by number (`'8048'`, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric `slug` (when that is empty, its `id`, which works the same). |
 | `event_id` | `event_id` |  | `Y` |  | event_id path parameter. |
 | `cid` | `cid` |  |  | `Y` | cid path parameter. |
 
@@ -1137,157 +1277,5 @@ ESPN endpoint.
 ### Example {#espn_cricket_game_powerindex-example}
 
 ```python
-espn_cricket_game_powerindex(league='eng.1', event_id='401584793')
-```
-
-## espn_cricket_game_propbets
-
-ESPN endpoint.
-
-**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/events/{event_id}/competitions/{cid}/propbets`
-
-**Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/events/401584793/competitions/401584793/propbets](https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/events/401584793/competitions/401584793/propbets)
-
-| API Parameter | Python | Pattern | Required | Nullable | Description |
-|---|---|:---:|:---:|:---:|---|
-| `event_id` | `event_id` |  | `Y` |  | event_id path parameter. |
-| `cid` | `cid` |  |  | `Y` | cid path parameter. |
-
-### Returns {#espn_cricket_game_propbets-returns}
-
-**`return_parsed=True`** (default) — the output of `parse_items`; pass `return_as_pandas=True` for a `pandas.DataFrame`.
-
-No returns table is published for this endpoint: no capture: 404 in nba, nfl, mlb, nhl, wnba, cfb, mbb, wbb with the documented example arguments (2026-10-07).
-
-**`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
-
-### Raises {#espn_cricket_game_propbets-raises}
-
-| Exception | Description |
-|---|---|
-| `NoDataError` | The host answered 404 -- the requested resource does not exist. |
-| `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
-| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
-
-### Example {#espn_cricket_game_propbets-example}
-
-```python
-espn_cricket_game_propbets(league='eng.1', event_id='401584793')
-```
-
-## espn_cricket_game_leaders
-
-ESPN endpoint.
-
-**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/events/{event_id}/competitions/{cid}/leaders`
-
-**Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/events/401584793/competitions/401584793/leaders](https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/events/401584793/competitions/401584793/leaders)
-
-| API Parameter | Python | Pattern | Required | Nullable | Description |
-|---|---|:---:|:---:|:---:|---|
-| `event_id` | `event_id` |  | `Y` |  | event_id path parameter. |
-| `cid` | `cid` |  |  | `Y` | cid path parameter. |
-
-### Returns {#espn_cricket_game_leaders-returns}
-
-**`return_parsed=True`** (default) — the output of `parse_items`; pass `return_as_pandas=True` for a `pandas.DataFrame`.
-
-No returns table is published for this endpoint: no capture: 404 in nfl, mlb, nhl, wnba, cfb, mbb, wbb; 400 in nba with the documented example arguments (2026-10-07).
-
-**`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
-
-### Raises {#espn_cricket_game_leaders-raises}
-
-| Exception | Description |
-|---|---|
-| `NoDataError` | The host answered 404 -- the requested resource does not exist. |
-| `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
-| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
-
-### Example {#espn_cricket_game_leaders-example}
-
-```python
-espn_cricket_game_leaders(league='eng.1', event_id='401584793')
-```
-
-## espn_cricket_game_scoringplays
-
-ESPN endpoint.
-
-**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/events/{event_id}/competitions/{cid}/scoringplays`
-
-**Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/events/401584793/competitions/401584793/scoringplays](https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/events/401584793/competitions/401584793/scoringplays)
-
-| API Parameter | Python | Pattern | Required | Nullable | Description |
-|---|---|:---:|:---:|:---:|---|
-| `event_id` | `event_id` |  | `Y` |  | event_id path parameter. |
-| `cid` | `cid` |  |  | `Y` | cid path parameter. |
-
-### Returns {#espn_cricket_game_scoringplays-returns}
-
-**`return_parsed=True`** (default) — the output of `parse_items`; pass `return_as_pandas=True` for a `pandas.DataFrame`.
-
-No returns table is published for this endpoint: no capture: 404 in nba, nfl, mlb, nhl, wnba, cfb, mbb, wbb with the documented example arguments (2026-10-07).
-
-**`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
-
-### Raises {#espn_cricket_game_scoringplays-raises}
-
-| Exception | Description |
-|---|---|
-| `NoDataError` | The host answered 404 -- the requested resource does not exist. |
-| `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
-| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
-
-### Example {#espn_cricket_game_scoringplays-example}
-
-```python
-espn_cricket_game_scoringplays(league='eng.1', event_id='401584793')
-```
-
-## espn_cricket_game_official_detail
-
-ESPN endpoint.
-
-**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/events/{event_id}/competitions/{cid}/officials/{official_id}`
-
-**Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/events/401584793/competitions/401584793/officials/1](https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/events/401584793/competitions/401584793/officials/1)
-
-| API Parameter | Python | Pattern | Required | Nullable | Description |
-|---|---|:---:|:---:|:---:|---|
-| `event_id` | `event_id` |  | `Y` |  | event_id path parameter. |
-| `official_id` | `official_id` |  | `Y` |  | official_id path parameter. |
-| `cid` | `cid` |  |  | `Y` | cid path parameter. |
-
-### Returns {#espn_cricket_game_official_detail-returns}
-
-**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
-
-| col_name | type | description |
-|---|---|---|
-| `$ref` | String |  |
-| `display_name` | String |  |
-| `first_name` | String |  |
-| `full_name` | String |  |
-| `id` | Int64 |  |
-| `last_name` | String |  |
-| `order` | Int64 |  |
-| `position_display_name` | String |  |
-| `position_id` | Int64 |  |
-| `position_name` | String |  |
-
-**`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
-
-### Raises {#espn_cricket_game_official_detail-raises}
-
-| Exception | Description |
-|---|---|
-| `NoDataError` | The host answered 404 -- the requested resource does not exist. |
-| `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
-| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
-
-### Example {#espn_cricket_game_official_detail-example}
-
-```python
-espn_cricket_game_official_detail(league='eng.1', event_id='401584793', official_id='1')
+espn_cricket_game_powerindex(league='8048', event_id='401584793')
 ```

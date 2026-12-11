@@ -1,7 +1,7 @@
 ---
 title: "Men's college basketball — additional Python functions — Models and calculators: AssistEvent–build_o"
 sidebar_label: "Models and calculators: AssistEvent–build_o"
-sidebar_position: 10
+sidebar_position: 12
 description: "Men's college basketball — additional Python functions — Models and calculators: AssistEvent–build_o — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # Men's college basketball — additional Python functions — Models and calculators: AssistEvent–build_o
@@ -398,7 +398,7 @@ The event string for the team NOT in possession, or `None`.
 
 ### PreseasonPrior {#PreseasonPrior}
 
-`PreseasonPrior(regression: ForwardRef('float'), new_team_quantile: ForwardRef('float'), weight: ForwardRef('float'), rating_sd: ForwardRef('float'))`
+`PreseasonPrior(regression: ForwardRef('float'), new_team_quantile: ForwardRef('float'), weight: ForwardRef('float'), rating_sd: ForwardRef('float'), target: ForwardRef('str') = 'league')`
 
 The college preseason prior and the season sim's rating noise, per league.
 
@@ -406,10 +406,11 @@ The college preseason prior and the season sim's rating noise, per league.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `regression` | `ForwardRef('float')` |  | Multiplies a team's prior-season final AdjO / AdjD deviation from the league average (1 carries it over in full, 0 starts everyone average). |
+| `regression` | `ForwardRef('float')` |  | Multiplies a team's prior-season final AdjO / AdjD deviation from its `target` (1 carries it over in full, 0 starts everyone on the target). |
 | `new_team_quantile` | `ForwardRef('float')` |  | A program new to Division I starts at this quantile of last season's Division I AdjEM. |
 | `weight` | `ForwardRef('float')` |  | The prior's weight in pseudo-games: a team with `g` games so far is rated `g / (g + weight)` on this season and the rest on the prior. |
 | `rating_sd` | `ForwardRef('float')` |  | The season sim draws one AdjEM shift per team per simulated season, `N(0, rating_sd ** 2 / (g + weight))`. |
+| `target` | `ForwardRef('str')` | `'league'` | What `regression` shrinks toward: `"league"` (the league average) or `"conference"` (the team's conference average last season, when that conference had at least `~sportsdataverse._common.team_strength.CONFERENCE_MIN_TEAMS` rated Division I teams; otherwise, and for the independents, the league average). |
 
 ### RapmConfig {#RapmConfig}
 
@@ -1204,7 +1205,7 @@ d_rtg2, adj_d_rtg2, raw_d_rtg2, raw_adj_d_rtg2, _ = build_d_rtg(
 
 ### build_mbb_season_wp {#build_mbb_season_wp}
 
-`build_mbb_season_wp(season: 'int', *, league: 'str' = 'mens', return_as_pandas: 'bool' = False) -> "Union[pl.DataFrame, 'pd.DataFrame']"`
+`build_mbb_season_wp(season: 'int', *, league: 'str' = 'mens', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 A season's play-by-play with win-probability columns joined in.
 
@@ -1225,7 +1226,7 @@ appended -- the enrich-in-place shape that overwrites the season's
 
 **Returns**
 
-The season's `load_mbb_pbp` frame (every column preserved) with the two `_WP_COLS` appended (both `Float64`), sorted by `game_id` then `game_play_number`.
+The season's `load_mbb_pbp` frame (every column preserved) with the two `_WP_COLS` appended (both `Float64`) plus the Boolean `wp_pace_prior` (see `_compile_season_wp`), sorted by `game_id` then play order (`order_index` where every row of the game carries a distinct one, else `game_play_number`).
 
 | col_name | type | description |
 |---|---|---|

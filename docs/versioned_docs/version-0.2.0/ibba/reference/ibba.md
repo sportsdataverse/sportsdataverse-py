@@ -15,6 +15,12 @@ toc_max_heading_level: 2
 
 > **Note:** Coverage: league box scores from 2004-05 (`season=2005`); `external_id` / `segev_game_id` only from 2025-26; the women's league and Liga Leumit are NOT on this host (they are on Genius Sports org IBBA and in Segev). Every ASMX value is a string and Hebrew text is HTML-entity encoded; the parsers cast ids, counts and dates and unescape text. An unknown id answers an empty body (NoDataError); box scores of unfinished games are refused.
 
+**See also** (this API family):
+
+- [Israel Basketball Association](https://basket.co.il) — the league site whose web service these wrappers read
+- [wehoop](https://wehoop.sportsdataverse.org) — SportsDataverse women's basketball (R)
+- [hoopR](https://hoopR.sportsdataverse.org) — SportsDataverse men's basketball (R)
+
 ## ibba_configuration
 
 Season settings: the season label, round counters and the standings cut line.

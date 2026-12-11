@@ -9,7 +9,7 @@ toc_max_heading_level: 2
 
 ## espn_soccer_game_competition
 
-ESPN endpoint.
+Event competition.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/events/{event_id}/competitions/{cid}`
 
@@ -17,6 +17,7 @@ ESPN endpoint.
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `eng.1` (required; no default). ESPN lists every slug (`eng.1`, `esp.1`, `uefa.champions`, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after `/leagues/` in each item's `$ref`. |
 | `event_id` | `event_id` |  | `Y` |  | event_id path parameter. |
 | `cid` | `cid` |  |  | `Y` | cid path parameter. |
 
@@ -126,7 +127,7 @@ espn_soccer_game_competition(league='eng.1', event_id='401584793')
 
 ## espn_soccer_game_teams
 
-ESPN endpoint.
+Event competitors.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/events/{event_id}/competitions/{cid}/competitors`
 
@@ -134,6 +135,7 @@ ESPN endpoint.
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `eng.1` (required; no default). ESPN lists every slug (`eng.1`, `esp.1`, `uefa.champions`, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after `/leagues/` in each item's `$ref`. |
 | `event_id` | `event_id` |  | `Y` |  | event_id path parameter. |
 | `cid` | `cid` |  |  | `Y` | cid path parameter. |
 
@@ -178,7 +180,7 @@ espn_soccer_game_teams(league='eng.1', event_id='401584793')
 
 ## espn_soccer_game_team
 
-ESPN endpoint.
+Event competitor.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/events/{event_id}/competitions/{cid}/competitors/{team_id}`
 
@@ -186,6 +188,7 @@ ESPN endpoint.
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `eng.1` (required; no default). ESPN lists every slug (`eng.1`, `esp.1`, `uefa.champions`, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after `/leagues/` in each item's `$ref`. |
 | `event_id` | `event_id` |  | `Y` |  | event_id path parameter. |
 | `team_id` | `team_id` |  | `Y` |  | team_id path parameter. |
 | `cid` | `cid` |  |  | `Y` | cid path parameter. |
@@ -229,7 +232,7 @@ espn_soccer_game_team(league='eng.1', event_id='401584793', team_id='4')
 
 ## espn_soccer_game_team_roster
 
-ESPN endpoint.
+Event competitor roster.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/events/{event_id}/competitions/{cid}/competitors/{team_id}/roster`
 
@@ -237,6 +240,7 @@ ESPN endpoint.
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `eng.1` (required; no default). ESPN lists every slug (`eng.1`, `esp.1`, `uefa.champions`, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after `/leagues/` in each item's `$ref`. |
 | `event_id` | `event_id` |  | `Y` |  | event_id path parameter. |
 | `team_id` | `team_id` |  | `Y` |  | team_id path parameter. |
 | `cid` | `cid` |  |  | `Y` | cid path parameter. |
@@ -271,7 +275,7 @@ espn_soccer_game_team_roster(league='eng.1', event_id='401584793', team_id='4')
 
 ## espn_soccer_game_team_linescores
 
-ESPN endpoint.
+Event competitor linescores.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/events/{event_id}/competitions/{cid}/competitors/{team_id}/linescores`
 
@@ -279,15 +283,23 @@ ESPN endpoint.
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `eng.1` (required; no default). ESPN lists every slug (`eng.1`, `esp.1`, `uefa.champions`, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after `/leagues/` in each item's `$ref`. |
 | `event_id` | `event_id` |  | `Y` |  | event_id path parameter. |
 | `team_id` | `team_id` |  | `Y` |  | team_id path parameter. |
 | `cid` | `cid` |  |  | `Y` | cid path parameter. |
 
 ### Returns {#espn_soccer_game_team_linescores-returns}
 
-**`return_parsed=True`** (default) — the output of `parse_event_competitor_linescores`; pass `return_as_pandas=True` for a `pandas.DataFrame`.
+**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
 
-No returns table is published for this endpoint: no capture: the page holds zero items (count 0) in nba with the documented example arguments (2026-10-07).
+| col_name | type | description |
+|---|---|---|
+| `period` | Int64 | Period number as ESPN numbers it (quarter, half, inning or period, depending on the sport; later numbers are overtime or extra periods). When ESPN omits it, the item's position in the list (1 = first). |
+| `$ref` | String | Core v2 URL of this period's linescore resource. |
+| `value` | Float64 | Score the competitor recorded in the period (points, runs or goals, depending on the sport). |
+| `display_value` | String | The period's score as ESPN displays it (a string, e.g., "24"). |
+| `source_id` | Int64 | ESPN id of the linescore's data source (e.g., 1). |
+| `source_description` | String | ESPN's name for the linescore's data source (e.g., "Basic/Manual"). |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -307,7 +319,7 @@ espn_soccer_game_team_linescores(league='eng.1', event_id='401584793', team_id='
 
 ## espn_soccer_game_team_statistics
 
-ESPN endpoint.
+Event competitor statistics.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/events/{event_id}/competitions/{cid}/competitors/{team_id}/statistics`
 
@@ -315,6 +327,7 @@ ESPN endpoint.
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `eng.1` (required; no default). ESPN lists every slug (`eng.1`, `esp.1`, `uefa.champions`, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after `/leagues/` in each item's `$ref`. |
 | `event_id` | `event_id` |  | `Y` |  | event_id path parameter. |
 | `team_id` | `team_id` |  | `Y` |  | team_id path parameter. |
 | `cid` | `cid` |  |  | `Y` | cid path parameter. |
@@ -351,7 +364,7 @@ espn_soccer_game_team_statistics(league='eng.1', event_id='401584793', team_id='
 
 ## espn_soccer_game_team_record
 
-ESPN endpoint.
+Event competitor record.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/events/{event_id}/competitions/{cid}/competitors/{team_id}/record`
 
@@ -359,6 +372,7 @@ ESPN endpoint.
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `eng.1` (required; no default). ESPN lists every slug (`eng.1`, `esp.1`, `uefa.champions`, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after `/leagues/` in each item's `$ref`. |
 | `event_id` | `event_id` |  | `Y` |  | event_id path parameter. |
 | `team_id` | `team_id` |  | `Y` |  | team_id path parameter. |
 | `cid` | `cid` |  |  | `Y` | cid path parameter. |
@@ -387,7 +401,7 @@ espn_soccer_game_team_record(league='eng.1', event_id='401584793', team_id='4')
 
 ## espn_soccer_game_team_leaders
 
-ESPN endpoint.
+Event competitor leaders.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/events/{event_id}/competitions/{cid}/competitors/{team_id}/leaders`
 
@@ -395,6 +409,7 @@ ESPN endpoint.
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `eng.1` (required; no default). ESPN lists every slug (`eng.1`, `esp.1`, `uefa.champions`, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after `/leagues/` in each item's `$ref`. |
 | `event_id` | `event_id` |  | `Y` |  | event_id path parameter. |
 | `team_id` | `team_id` |  | `Y` |  | team_id path parameter. |
 | `cid` | `cid` |  |  | `Y` | cid path parameter. |
@@ -423,7 +438,7 @@ espn_soccer_game_team_leaders(league='eng.1', event_id='401584793', team_id='4')
 
 ## espn_soccer_game_odds
 
-ESPN endpoint.
+Event odds.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/events/{event_id}/competitions/{cid}/odds`
 
@@ -431,6 +446,7 @@ ESPN endpoint.
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `eng.1` (required; no default). ESPN lists every slug (`eng.1`, `esp.1`, `uefa.champions`, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after `/leagues/` in each item's `$ref`. |
 | `event_id` | `event_id` |  | `Y` |  | event_id path parameter. |
 | `cid` | `cid` |  |  | `Y` | cid path parameter. |
 
@@ -636,7 +652,7 @@ espn_soccer_game_odds(league='eng.1', event_id='401584793')
 
 ## espn_soccer_game_probabilities
 
-ESPN endpoint.
+Event probabilities.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/events/{event_id}/competitions/{cid}/probabilities`
 
@@ -644,6 +660,7 @@ ESPN endpoint.
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `eng.1` (required; no default). ESPN lists every slug (`eng.1`, `esp.1`, `uefa.champions`, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after `/leagues/` in each item's `$ref`. |
 | `event_id` | `event_id` |  | `Y` |  | event_id path parameter. |
 | `cid` | `cid` |  |  | `Y` | cid path parameter. |
 | `limit` | `limit` |  |  | `Y` | Maximum number of items to return. |
@@ -691,7 +708,7 @@ espn_soccer_game_probabilities(league='eng.1', event_id='401584793')
 
 ## espn_soccer_game_plays
 
-ESPN endpoint.
+Event plays.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/events/{event_id}/competitions/{cid}/plays`
 
@@ -699,6 +716,7 @@ ESPN endpoint.
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `eng.1` (required; no default). ESPN lists every slug (`eng.1`, `esp.1`, `uefa.champions`, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after `/leagues/` in each item's `$ref`. |
 | `event_id` | `event_id` |  | `Y` |  | event_id path parameter. |
 | `cid` | `cid` |  |  | `Y` | cid path parameter. |
 | `limit` | `limit` |  |  | `Y` | Maximum number of items to return. |
@@ -755,7 +773,7 @@ espn_soccer_game_plays(league='eng.1', event_id='401584793')
 
 ## espn_soccer_game_play
 
-ESPN endpoint.
+Event play.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/events/{event_id}/competitions/{cid}/plays/{play_id}`
 
@@ -763,6 +781,7 @@ ESPN endpoint.
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `eng.1` (required; no default). ESPN lists every slug (`eng.1`, `esp.1`, `uefa.champions`, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after `/leagues/` in each item's `$ref`. |
 | `event_id` | `event_id` |  | `Y` |  | event_id path parameter. |
 | `play_id` | `play_id` |  | `Y` |  | play_id path parameter. |
 | `cid` | `cid` |  |  | `Y` | cid path parameter. |
@@ -818,7 +837,7 @@ espn_soccer_game_play(league='eng.1', event_id='401584793', play_id='1')
 
 ## espn_soccer_game_play_personnel
 
-ESPN endpoint.
+Event play personnel.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/events/{event_id}/competitions/{cid}/plays/{play_id}/personnel`
 
@@ -826,6 +845,7 @@ ESPN endpoint.
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `eng.1` (required; no default). ESPN lists every slug (`eng.1`, `esp.1`, `uefa.champions`, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after `/leagues/` in each item's `$ref`. |
 | `event_id` | `event_id` |  | `Y` |  | event_id path parameter. |
 | `play_id` | `play_id` |  | `Y` |  | play_id path parameter. |
 | `cid` | `cid` |  |  | `Y` | cid path parameter. |
@@ -854,7 +874,7 @@ espn_soccer_game_play_personnel(league='eng.1', event_id='401584793', play_id='1
 
 ## espn_soccer_game_situation
 
-ESPN endpoint.
+Event situation.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/events/{event_id}/competitions/{cid}/situation`
 
@@ -862,6 +882,7 @@ ESPN endpoint.
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `eng.1` (required; no default). ESPN lists every slug (`eng.1`, `esp.1`, `uefa.champions`, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after `/leagues/` in each item's `$ref`. |
 | `event_id` | `event_id` |  | `Y` |  | event_id path parameter. |
 | `cid` | `cid` |  |  | `Y` | cid path parameter. |
 
@@ -904,7 +925,7 @@ espn_soccer_game_situation(league='eng.1', event_id='401584793')
 
 ## espn_soccer_game_status
 
-ESPN endpoint.
+Event status.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/events/{event_id}/competitions/{cid}/status`
 
@@ -912,6 +933,7 @@ ESPN endpoint.
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `eng.1` (required; no default). ESPN lists every slug (`eng.1`, `esp.1`, `uefa.champions`, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after `/leagues/` in each item's `$ref`. |
 | `event_id` | `event_id` |  | `Y` |  | event_id path parameter. |
 | `cid` | `cid` |  |  | `Y` | cid path parameter. |
 
@@ -951,7 +973,7 @@ espn_soccer_game_status(league='eng.1', event_id='401584793')
 
 ## espn_soccer_game_officials
 
-ESPN endpoint.
+Event officials.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/events/{event_id}/competitions/{cid}/officials`
 
@@ -959,6 +981,7 @@ ESPN endpoint.
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `eng.1` (required; no default). ESPN lists every slug (`eng.1`, `esp.1`, `uefa.champions`, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after `/leagues/` in each item's `$ref`. |
 | `event_id` | `event_id` |  | `Y` |  | event_id path parameter. |
 | `cid` | `cid` |  |  | `Y` | cid path parameter. |
 
@@ -999,7 +1022,7 @@ espn_soccer_game_officials(league='eng.1', event_id='401584793')
 
 ## espn_soccer_game_broadcasts
 
-ESPN endpoint.
+Event broadcasts.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/events/{event_id}/competitions/{cid}/broadcasts`
 
@@ -1007,6 +1030,7 @@ ESPN endpoint.
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `eng.1` (required; no default). ESPN lists every slug (`eng.1`, `esp.1`, `uefa.champions`, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after `/leagues/` in each item's `$ref`. |
 | `event_id` | `event_id` |  | `Y` |  | event_id path parameter. |
 | `cid` | `cid` |  |  | `Y` | cid path parameter. |
 
@@ -1058,7 +1082,7 @@ espn_soccer_game_broadcasts(league='eng.1', event_id='401584793')
 
 ## espn_soccer_game_predictor
 
-ESPN endpoint.
+Event predictor.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/events/{event_id}/competitions/{cid}/predictor`
 
@@ -1066,6 +1090,7 @@ ESPN endpoint.
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `eng.1` (required; no default). ESPN lists every slug (`eng.1`, `esp.1`, `uefa.champions`, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after `/leagues/` in each item's `$ref`. |
 | `event_id` | `event_id` |  | `Y` |  | event_id path parameter. |
 | `cid` | `cid` |  |  | `Y` | cid path parameter. |
 
@@ -1101,7 +1126,7 @@ espn_soccer_game_predictor(league='eng.1', event_id='401584793')
 
 ## espn_soccer_game_powerindex
 
-ESPN endpoint.
+Event power index.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/events/{event_id}/competitions/{cid}/powerindex`
 
@@ -1109,6 +1134,7 @@ ESPN endpoint.
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `eng.1` (required; no default). ESPN lists every slug (`eng.1`, `esp.1`, `uefa.champions`, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after `/leagues/` in each item's `$ref`. |
 | `event_id` | `event_id` |  | `Y` |  | event_id path parameter. |
 | `cid` | `cid` |  |  | `Y` | cid path parameter. |
 
@@ -1142,7 +1168,7 @@ espn_soccer_game_powerindex(league='eng.1', event_id='401584793')
 
 ## espn_soccer_game_propbets
 
-ESPN endpoint.
+Event prop bets.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/events/{event_id}/competitions/{cid}/propbets`
 
@@ -1150,6 +1176,7 @@ ESPN endpoint.
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `eng.1` (required; no default). ESPN lists every slug (`eng.1`, `esp.1`, `uefa.champions`, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after `/leagues/` in each item's `$ref`. |
 | `event_id` | `event_id` |  | `Y` |  | event_id path parameter. |
 | `cid` | `cid` |  |  | `Y` | cid path parameter. |
 
@@ -1177,7 +1204,7 @@ espn_soccer_game_propbets(league='eng.1', event_id='401584793')
 
 ## espn_soccer_game_leaders
 
-ESPN endpoint.
+Event leaders.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/events/{event_id}/competitions/{cid}/leaders`
 
@@ -1185,6 +1212,7 @@ ESPN endpoint.
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `eng.1` (required; no default). ESPN lists every slug (`eng.1`, `esp.1`, `uefa.champions`, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after `/leagues/` in each item's `$ref`. |
 | `event_id` | `event_id` |  | `Y` |  | event_id path parameter. |
 | `cid` | `cid` |  |  | `Y` | cid path parameter. |
 
@@ -1212,7 +1240,7 @@ espn_soccer_game_leaders(league='eng.1', event_id='401584793')
 
 ## espn_soccer_game_scoringplays
 
-ESPN endpoint.
+Event scoring plays.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/events/{event_id}/competitions/{cid}/scoringplays`
 
@@ -1220,6 +1248,7 @@ ESPN endpoint.
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `eng.1` (required; no default). ESPN lists every slug (`eng.1`, `esp.1`, `uefa.champions`, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after `/leagues/` in each item's `$ref`. |
 | `event_id` | `event_id` |  | `Y` |  | event_id path parameter. |
 | `cid` | `cid` |  |  | `Y` | cid path parameter. |
 
@@ -1247,7 +1276,7 @@ espn_soccer_game_scoringplays(league='eng.1', event_id='401584793')
 
 ## espn_soccer_game_official_detail
 
-ESPN endpoint.
+Event official detail.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/events/{event_id}/competitions/{cid}/officials/{official_id}`
 
@@ -1255,6 +1284,7 @@ ESPN endpoint.
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `eng.1` (required; no default). ESPN lists every slug (`eng.1`, `esp.1`, `uefa.champions`, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after `/leagues/` in each item's `$ref`. |
 | `event_id` | `event_id` |  | `Y` |  | event_id path parameter. |
 | `official_id` | `official_id` |  | `Y` |  | official_id path parameter. |
 | `cid` | `cid` |  |  | `Y` | cid path parameter. |

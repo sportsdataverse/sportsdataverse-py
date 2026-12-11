@@ -1,7 +1,7 @@
 ---
 title: "NFL — additional Python functions — Analytics"
 sidebar_label: "Analytics"
-sidebar_position: 28
+sidebar_position: 29
 description: "NFL — additional Python functions — Analytics — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # NFL — additional Python functions — Analytics
@@ -271,7 +271,7 @@ How the winner won it, for one or many NFL games: edges in EPA, the moment, peri
 
 **Returns**
 
-`{"summary", "edges", "moment", "periods", "runs", "performers"}`, the frames of `~sportsdataverse._common.game_story.GAME_STORY_SCHEMAS`: the accounting phases (`passing`, `rushing`, `special_teams`, `other`) and splits (`turnovers`, `explosive_plays`, `success_rate`, `red_zone`, `late_downs`) in expected points, ranked; the largest-`|wpa|` play; quarters and `OT`. A tie (`decided` false) has null winner ids. Plays without a `game_id` are dropped with a `UserWarning`.
+`{"summary", "edges", "moment", "periods", "runs", "performers"}`, the frames of `~sportsdataverse._common.game_story.GAME_STORY_SCHEMAS`: the accounting phases (`passing`, `rushing`, `special_teams`, `other`) and splits (`turnovers`, `explosive_plays`, `success_rate`, `red_zone`, `late_downs`) in expected points, ranked; the largest-`|wpa|` play, by the college adapter's moment rules (from the first snap, no timeout rows, no misread after-states); quarters and `OT`. A tie (`decided` false) has null winner ids. Plays without a `game_id`, games whose plays stop before the fourth quarter short of their final (a partial play-by-play, or a live game not yet in it) and games whose plays carry no period are dropped with a `UserWarning`.
 
 `summary`:
 

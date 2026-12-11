@@ -18,7 +18,7 @@ are the source of record.
 Most code is affected by at most two of them: the [Int64 ids](#ids-are-int64-at-the-parser-boundary)
 and the [polars 2 floor](#polars-2-is-required). Read those first.
 
-In the snippets, `# 0.1.x` marks code that shows the old behaviour (it is not meant
+In the snippets, `# 0.1.x` marks code that shows the old behavior (it is not meant
 to be run against 0.2.0) and `# 0.2.0` marks the replacement.
 
 ## Since the beta
@@ -47,6 +47,49 @@ to be run against 0.2.0) and `# 0.2.0` marks the replacement.
   `fetch_game_pbp(id, force=True)`. (#1406)
 - **NBA / WNBA raw store:** read-only mode with no store root raises `RawStoreMissError` instead of fetching live,
   and a read-only `compile_nba_season` with no captured leaguegamelog raises. (#1406)
+- **NBA / WNBA / G League stats pbp:** `enhanced_pbp_from_payload` orders rows within a clock tick by v3 `actionId`,
+  not `actionNumber`, so row order and `order_index` change in every season until it is republished. A substitution
+  typed between a trip's free throws moves just before the last one and is flagged in the new `order_repair`
+  column; a few other rows go back to the position they were typed in. Don't join old and new rows on
+  `order_index`. (#1473, #1485, #1494, #1498)
+- **ESPN Core v2 injuries:** `espn_<league>_player_injuries` takes a required `season`, requests the seasoned path
+  (the unseasoned one answered 404) and returns one row per report ESPN currently lists. Pass `season=`. (#1484)
+- **ESPN Core v2 injuries, removed:** `espn_<league>_player_injuries` is gone for mls, ligamx, ucl, uel, nwsl, wc,
+  wwc, college_baseball, college_softball and cfl, whose route answered HTTP 500 or lists no athletes.
+  `espn_<league>_injuries` (the league's feed) remains, but on 2026-12-05 it returned no entries for the CFL and
+  soccer, and HTTP 500 for college baseball and softball. (#1508)
+- **ESPN Core v2 teams:** `espn_<league>_teams_core` names its team URL column `$ref`, not `team_$ref`, adds
+  `count` and `page_count`. Rename `team_$ref` in your code. (#1484)
+- **ESPN HTTP 400s:** a 400 whose message names a "query param" as not supported raises `ValueError`, like any bad
+  request; it was `NoDataError` (#1526, #1540). A 400 saying a resource is "not supported" (probabilities for an NHL,
+  soccer or unstarted game; all-time leaders outside the four pro leagues) raises `NoDataError`, not `ValueError`
+  (#1224): catch each where you caught the other. `espn_<league>_players_index(active=True)` in the 30
+  league prefixes that reject `active` is one case: catch `ValueError`, or drop `active`.
+- **CFB / NFL processed pbp:** `yds_penalty` is `Int64`, like the other yardages; it was a numeric `String`. Drop
+  any cast you applied. The NFL `PIPELINE_VERSION` change makes cached `build_nfl_season` frames rebuild. (#1544)
+- **NHL in-game win probability:** `in_game_features` and `nhl_in_game_win_prob` need a `period` column and raise
+  `ValueError` without one; `in_game_features` adds `reg_sec_remaining` and `is_overtime`. Pass `period`. (#1622)
+- **ESPN basketball release ids:** `load_{mbb,nba,wbb,wnba}_game_rosters` `game_id`, `load_{mbb,nba,wnba}_rosters`
+  and `player_core` `athlete_id`, and the crosswalk and `load_ncaa_{mbb,wbb}_*` `espn_*` ids are Int32 (they were
+  String or Int64); the NBA and WNBA crosswalks' NBA / WNBA Stats ids are Int64. Drop the casts you added, and cast
+  before concatenating with frames saved from 0.2.0b1. (#1044, #1047, #1186)
+- **Football dtypes:** `fixed_drive`, `series` and `series_success` are Int64 in the ESPN NFL and CFB processors and
+  the Shield pbp (they were Int32); `load_cfb_pbp` returns `id` and `sequenceNumber` as Int64 in every season. Cast
+  saved frames before concatenating. (#1568, #1569, #1606)
+- **NBA player props:** `player_rates` returns `games` as Int64 (it was UInt32). (#1122)
+- **NFL ESPN `cpoe`:** in percentage points, `100 * (completion - cp)`, as nflfastR has it; it was a 0-1 difference.
+  Multiply stored 0.2.0b1 values by 100 before comparing. (#1261)
+- **MLB Statcast models:** `mlb_expected_stats`, `mlb_expected_home_runs`, `mlb_stuff_plus`, `mlb_command_plus`,
+  `x_era`, `siera_like`, `mlb_pitch_era`, `mlb_fielding_oaa` and `mlb_catcher_framing` score the regular season only
+  by default; pass `season_type="postseason"` for the playoffs. A frame without `game_type` (a Savant pull cached
+  before 0.2.0) raises `ValueError`: re-pull it. (#1621)
+- **Yahoo editorial feed, removed:** `yahoo_editorial_scoreboard`, `yahoo_editorial_boxscore` and
+  `parse_yahoo_editorial` are gone (the feed answers 404); use `yahoo_scoreboard_game` and `yahoo_playbook_boxscore`.
+  (#1250)
+- **Yahoo errors:** `yahoo_cfb_scoreboard` raises `AssetFetchError` where it returned an empty frame, and
+  `yahoo_cfb_player_season_stats` raises `ValueError` unless `qualified=False`. (#1516)
+- **Release uploads:** `sportsdataverse_upload(..., overwrite=False)` raises when a data file already exists instead
+  of replacing it; pass `overwrite=True` to replace. (#1399)
 
 ## Ids are Int64 at the parser boundary
 
@@ -92,17 +135,16 @@ games.filter(pl.col("home_id") == 19)               # compare to an int, not "19
   `pl.col("team_id").cast(pl.String)` (pandas: `.astype("string")`); an `Int64` id
   stringifies as `"123"`, never `"123.0"`.
 - **Release loaders keep their published dtypes.** Several release files still
-  carry String ids: `load_pwhl_schedules` (`game_id`, `home_team_id`, `away_team_id`),
+  carry String ids:
   `load_pwhl_pbp` (`team_id`, `player_team_id`, `home_team_id`, `away_team_id`,
   `game_season_id`), the PWHL box scores' `player_id`,
-  `load_{mbb,nba,wbb,wnba}_rosters` (`athlete_id`, `position_id`, `status_id`) and
-  `load_{mbb,nba,wnba}_game_rosters` (`game_id`). Joining one of those to live parser
-  output raises `SchemaError`, so cast first:
-  `release.with_columns(pl.col("game_id").cast(pl.Int64))`. An Int32 id joins an
+  `load_{mbb,nba,wbb,wnba}_rosters` (`position_id`, `status_id`) and `load_wbb_rosters`
+  (`athlete_id`). Joining one of those to live parser output raises `SchemaError`, so
+  cast first: `release.with_columns(pl.col("athlete_id").cast(pl.Int64))`. An Int32 id joins an
   Int64 one as it is. [IDs and joins](ids-and-joins.md) has a worked example.
-- **`build_nfl_season` cache:** `PIPELINE_VERSION` is 2, so per-game frames cached by
-  an earlier version are rebuilt rather than mixed into a season with the new Int64
-  ids. Nothing to do.
+- **`build_nfl_season` cache:** `PIPELINE_VERSION` went to 2 for this change (later
+  changes raise it again), so per-game frames cached by an earlier version are rebuilt
+  rather than mixed into a season with the new Int64 ids. Nothing to do.
 - **Producers that store or republish these frames** should move the published ids
   to Int64 now, not back to String, and rewrite the stored history in one pass:
   - Deploy order: update (or pin) every producer that writes these frames first,
@@ -202,7 +244,7 @@ raw = espn_nba_leaders(return_parsed=False)      # pagination and per-stat ranks
 **How to migrate.** Drop the unpacking step. Read page counts and ESPN's
 per-stat ranks from `return_parsed=False`.
 
-## ESPN game rosters honour `raw=True`
+## ESPN game rosters honor `raw=True`
 
 **What changed.** `espn_<lg>_game_rosters(raw=True)` (mbb, wbb, nba, wnba, nfl, nhl,
 cfb) returns the Core v2 competitors payload, a dict. `raw=` used to be accepted
@@ -389,7 +431,7 @@ dropped = box.filter(pl.col("scrape_status").is_not_null())
 ```
 
 **How to migrate.** Pass `errors="skip"` and read `scrape_status` if you want the
-old keep-going behaviour, with the drops now visible.
+old keep-going behavior, with the drops now visible.
 
 ## NFL and CFB processed plays keep their documented Float64
 
@@ -541,7 +583,15 @@ Nothing deprecated in 0.2.0 breaks yet. Each name below still works, warns
   `decorators.record_mem_usage` / `record_time_usage`;
 - `espn_<lg>_teams.cache_clear()` and `sportsdataverse.scrape.ncaa.league_config`;
 - `pwhl_team_ratings(league=...)`;
-- the `load_nba_stats_*_v3` and four `load_wnba_stats_*` loader shims.
+- the `load_nba_stats_*_v3` and four `load_wnba_stats_*` loader shims;
+- `nba_rapm(alphas=)` (pass `alpha=`, or let `league_id=` pick the league penalty);
+- the 40 `espn_<league>_player_news` wrappers, the 82 Core v2 cricket wrappers and the Site v2 team routes
+  `espn_<league>_team_record`, `_team_injuries`, `_team_news`, `_team_transactions`, `_team_leaders` and
+  `_team_history`.
+
+The player-impact loaders' `darko_filtered_skill`, `darko_projected_rating` and `darko_projected_sd` columns are
+aliases of the `boban_*` columns. Column aliases can't warn, so the recipe below won't flag them: rename them to
+`boban_*` before 0.4.0 removes them.
 
 **How to migrate.** Run your code with `python -W error::DeprecationWarning` (or
 `pytest -W error::DeprecationWarning`) and follow each message.

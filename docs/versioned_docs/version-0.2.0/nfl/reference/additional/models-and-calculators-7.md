@@ -1,7 +1,7 @@
 ---
 title: "NFL — additional Python functions — Models and calculators: calculate_xyac–efficiency_ratings"
 sidebar_label: "Models and calculators: calculate_xyac–efficiency_ratings"
-sidebar_position: 23
+sidebar_position: 24
 description: "NFL — additional Python functions — Models and calculators: calculate_xyac–efficiency_ratings — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # NFL — additional Python functions — Models and calculators: calculate_xyac–efficiency_ratings
@@ -406,7 +406,7 @@ pbp.filter(pl.col("xyac_epa").is_not_null()).select("xyac_epa", "xyac_fd").head(
 
 ### efficiency_ratings {#efficiency_ratings}
 
-`efficiency_ratings(plays: 'pl.DataFrame', *, config: 'RatingsConfig | None' = None) -> 'pl.DataFrame'`
+`efficiency_ratings(plays: 'pl.DataFrame', *, config: 'RatingsConfig | None' = None, hfa_prior: 'float | None' = None) -> 'pl.DataFrame'`
 
 One row per team: opponent-adjusted offense/defense EPA per play.
 
@@ -423,7 +423,8 @@ the date filter) -- this function is pure.
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `plays` | `DataFrame` |  | An `load_nfl_pbp`-schema frame carrying `game_id`, `posteam`, `defteam`, `home_team`, `epa`, `wp`, `special`, `qb_kneel`, `qb_spike`. |
-| `config` | `RatingsConfig \| None` | `None` | Tuning knobs (`ridge_lambda` + the competitive-`wp` window); defaults to `RatingsConfig`. |
+| `config` | `RatingsConfig \| None` | `None` | Tuning knobs (`ridge_lambda` + the competitive-`wp` window, and `hfa_prior_games` when `hfa_prior` is given); defaults to `RatingsConfig`. |
+| `hfa_prior` | `float \| None` | `None` | Home-offense EPA per play to shrink the home term toward (`nfl_ratings` passes `~sportsdataverse.nfl.nfl_prediction_constants.season_hfa_prior`) with the weight of `config.hfa_prior_games` games as given (`nfl_ratings` tapers it first, see `tapered_ratings_config`); None (default) fits it freely. |
 
 **Returns**
 

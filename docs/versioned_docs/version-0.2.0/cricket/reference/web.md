@@ -11,14 +11,15 @@ toc_max_heading_level: 2
 
 ## espn_cricket_player_overview
 
-ESPN endpoint.
+Athlete overview.
 
-**Endpoint URL:** `GET https://site.web.api.espn.com/apis/common/v3/sports/cricket/eng.1/athletes/{athlete_id}/overview`
+**Endpoint URL:** `GET https://site.web.api.espn.com/apis/common/v3/sports/cricket/8048/athletes/{athlete_id}/overview`
 
-**Valid URL:** [https://site.web.api.espn.com/apis/common/v3/sports/cricket/eng.1/athletes/4239/overview](https://site.web.api.espn.com/apis/common/v3/sports/cricket/eng.1/athletes/4239/overview)
+**Valid URL:** [https://site.web.api.espn.com/apis/common/v3/sports/cricket/8048/athletes/4239/overview](https://site.web.api.espn.com/apis/common/v3/sports/cricket/8048/athletes/4239/overview)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `8048` (required; no default). ESPN names cricket leagues by number (`'8048'`, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric `slug` (when that is empty, its `id`, which works the same). |
 | `athlete_id` | `athlete_id` |  | `Y` |  | athlete_id path parameter. |
 
 ### Returns {#espn_cricket_player_overview-returns}
@@ -62,19 +63,20 @@ ESPN endpoint.
 ### Example {#espn_cricket_player_overview-example}
 
 ```python
-espn_cricket_player_overview(league='eng.1', athlete_id='4239')
+espn_cricket_player_overview(league='8048', athlete_id='4239')
 ```
 
 ## espn_cricket_player_stats
 
-ESPN endpoint.
+Athlete stats.
 
-**Endpoint URL:** `GET https://site.web.api.espn.com/apis/common/v3/sports/cricket/eng.1/athletes/{athlete_id}/stats`
+**Endpoint URL:** `GET https://site.web.api.espn.com/apis/common/v3/sports/cricket/8048/athletes/{athlete_id}/stats`
 
-**Valid URL:** [https://site.web.api.espn.com/apis/common/v3/sports/cricket/eng.1/athletes/4239/stats](https://site.web.api.espn.com/apis/common/v3/sports/cricket/eng.1/athletes/4239/stats)
+**Valid URL:** [https://site.web.api.espn.com/apis/common/v3/sports/cricket/8048/athletes/4239/stats](https://site.web.api.espn.com/apis/common/v3/sports/cricket/8048/athletes/4239/stats)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `8048` (required; no default). ESPN names cricket leagues by number (`'8048'`, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric `slug` (when that is empty, its `id`, which works the same). |
 | `athlete_id` | `athlete_id` |  | `Y` |  | athlete_id path parameter. |
 | `season` | `season` |  |  | `Y` | Season year (e.g. 2024). |
 
@@ -105,19 +107,20 @@ ESPN endpoint.
 ### Example {#espn_cricket_player_stats-example}
 
 ```python
-espn_cricket_player_stats(league='eng.1', athlete_id='4239')
+espn_cricket_player_stats(league='8048', athlete_id='4239')
 ```
 
 ## espn_cricket_player_gamelog
 
-ESPN endpoint.
+Athlete game log.
 
-**Endpoint URL:** `GET https://site.web.api.espn.com/apis/common/v3/sports/cricket/eng.1/athletes/{athlete_id}/gamelog`
+**Endpoint URL:** `GET https://site.web.api.espn.com/apis/common/v3/sports/cricket/8048/athletes/{athlete_id}/gamelog`
 
-**Valid URL:** [https://site.web.api.espn.com/apis/common/v3/sports/cricket/eng.1/athletes/4239/gamelog](https://site.web.api.espn.com/apis/common/v3/sports/cricket/eng.1/athletes/4239/gamelog)
+**Valid URL:** [https://site.web.api.espn.com/apis/common/v3/sports/cricket/8048/athletes/4239/gamelog](https://site.web.api.espn.com/apis/common/v3/sports/cricket/8048/athletes/4239/gamelog)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `8048` (required; no default). ESPN names cricket leagues by number (`'8048'`, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric `slug` (when that is empty, its `id`, which works the same). |
 | `athlete_id` | `athlete_id` |  | `Y` |  | athlete_id path parameter. |
 | `season` | `season` |  |  | `Y` | Season year (e.g. 2024). |
 
@@ -167,19 +170,20 @@ ESPN endpoint.
 ### Example {#espn_cricket_player_gamelog-example}
 
 ```python
-espn_cricket_player_gamelog(league='eng.1', athlete_id='4239')
+espn_cricket_player_gamelog(league='8048', athlete_id='4239')
 ```
 
 ## espn_cricket_player_splits
 
-ESPN endpoint.
+Athlete splits.
 
-**Endpoint URL:** `GET https://site.web.api.espn.com/apis/common/v3/sports/cricket/eng.1/athletes/{athlete_id}/splits`
+**Endpoint URL:** `GET https://site.web.api.espn.com/apis/common/v3/sports/cricket/8048/athletes/{athlete_id}/splits`
 
-**Valid URL:** [https://site.web.api.espn.com/apis/common/v3/sports/cricket/eng.1/athletes/4239/splits](https://site.web.api.espn.com/apis/common/v3/sports/cricket/eng.1/athletes/4239/splits)
+**Valid URL:** [https://site.web.api.espn.com/apis/common/v3/sports/cricket/8048/athletes/4239/splits](https://site.web.api.espn.com/apis/common/v3/sports/cricket/8048/athletes/4239/splits)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `8048` (required; no default). ESPN names cricket leagues by number (`'8048'`, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric `slug` (when that is empty, its `id`, which works the same). |
 | `athlete_id` | `athlete_id` |  | `Y` |  | athlete_id path parameter. |
 | `season` | `season` |  |  | `Y` | Season year (e.g. 2024). |
 
@@ -210,19 +214,20 @@ ESPN endpoint.
 ### Example {#espn_cricket_player_splits-example}
 
 ```python
-espn_cricket_player_splits(league='eng.1', athlete_id='4239')
+espn_cricket_player_splits(league='8048', athlete_id='4239')
 ```
 
 ## espn_cricket_leaders
 
-ESPN endpoint.
+Leaders.
 
-**Endpoint URL:** `GET https://site.web.api.espn.com/apis/common/v3/sports/cricket/eng.1/statistics/byathlete`
+**Endpoint URL:** `GET https://site.web.api.espn.com/apis/common/v3/sports/cricket/8048/statistics/byathlete`
 
-**Valid URL:** [https://site.web.api.espn.com/apis/common/v3/sports/cricket/eng.1/statistics/byathlete?limit=50&page=1](https://site.web.api.espn.com/apis/common/v3/sports/cricket/eng.1/statistics/byathlete?limit=50&page=1)
+**Valid URL:** [https://site.web.api.espn.com/apis/common/v3/sports/cricket/8048/statistics/byathlete?limit=50&page=1](https://site.web.api.espn.com/apis/common/v3/sports/cricket/8048/statistics/byathlete?limit=50&page=1)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `8048` (required; no default). ESPN names cricket leagues by number (`'8048'`, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric `slug` (when that is empty, its `id`, which works the same). |
 | `category` | `category` |  |  | `Y` | Leaderboard population: the athletes ranked in that category, whose values it fills (other categories come back null). Football takes `<group>:<category>` (`offense:passing`, `offense:rushing`, `offense:receiving`, `defense:defensive`, `scoring:scoring`); a bare `passing` is rejected with HTTP 400 (ValueError). Basketball takes the bare name (`offensive`). |
 | `season` | `season` |  |  | `Y` | Season year (e.g. 2024). |
 | `seasontype` | `season_type` |  |  | `Y` | Season phase: 1=preseason, 2=regular season, 3=postseason. |
@@ -262,5 +267,5 @@ ESPN endpoint.
 ### Example {#espn_cricket_leaders-example}
 
 ```python
-espn_cricket_leaders(league='eng.1')
+espn_cricket_leaders(league='8048')
 ```

@@ -7,6 +7,11 @@ toc_max_heading_level: 2
 ---
 # Men's college basketball — KenPom (kenpom.com, subscription) — Team
 
+**See also** (this API family):
+
+- [hoopR](https://hoopR.sportsdataverse.org) — R sister package; this is the port of its kp_* family
+- [KenPom](https://kenpom.com) — data origin (subscription required)
+
 ## kenpom_team_stats
 
 GET /teamstats.php - team shooting and style splits; side='o' for offense, 'd' for defense. Port of hoopR kp_teamstats().

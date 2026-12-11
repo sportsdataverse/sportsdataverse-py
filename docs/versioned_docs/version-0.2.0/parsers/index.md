@@ -51,8 +51,8 @@ df  = parse_team_roster(raw, return_as_pandas=True)
 | Parser | Endpoint family | Output shape |
 |---|---|---|
 | `parse_scoreboard` | `*_scoreboard` | One row per event |
-| `parse_teams` | `*_teams_site`, `*_teams_core` | One row per team |
-| `parse_standings` | `*_standings`, `*_standings_core` | One row per team standing |
+| `parse_teams` | `*_teams_site` | One row per team |
+| `parse_standings` | `*_standings` | One row per team standing |
 | `parse_groups` | `*_conferences` | One row per group, flattened depth |
 | `parse_athlete_overview` | `*_athlete_overview` (Web v3) | Single-entity summary |
 | `parse_athlete_stats` | `*_athlete_stats` | One row per stat category |
@@ -63,13 +63,16 @@ df  = parse_team_roster(raw, return_as_pandas=True)
 | `parse_draft` | `*_season_draft` | One row per pick |
 | `parse_event_competitor_roster` | `*_event_competitor_roster` | One row per athlete |
 | `parse_event_competitor_statistics` | `*_event_competitor_statistics` | One row per stat |
+| `parse_athlete_career_stats` | `*_player_career_stats` (Core v2) | One row per stat |
+| `parse_athlete_eventlog` | `*_player_eventlog` (Core v2) | One row per game |
+| `parse_core_leaders` | `*_season_type_leaders` (Core v2) | One row per (category × leader) |
 | `parse_event_competitor_linescores` | `*_event_competitor_linescores` | One row per period |
 | `parse_event_plays` | `*_event_plays` | One row per play |
 | `parse_team_schedule` | `*_team_schedule` | One row per event |
 | `parse_team_roster` | `*_team_roster` | One row per athlete |
-| `parse_news` | `*_news`, `*_team_news`, `*_athlete_news` | One row per article |
-| `parse_injuries` | `*_injuries`, `*_team_injuries`, `*_athlete_injuries` | One row per team with injuries |
-| `parse_items` | Generic — Core v2 paginated `{items: [...]}` + Core v2 `{entries: [...]}` (athlete_statisticslog, etc.) | One row per item |
+| `parse_news` | `*_news` (and the deprecated `*_team_news`, `*_player_news`) | One row per article |
+| `parse_injuries` | `*_injuries`, `*_team_injuries` | One row per team with injuries |
+| `parse_items` | Generic — Core v2 paginated `{items: [...]}` + Core v2 `{entries: [...]}` (athlete_statisticslog, `*_teams_core`, `*_player_injuries`, etc.) | One row per item |
 | `parse_summary` | Site v2 `summary` (dispatcher) | Dict of 21 sub-frames |
 | `parse_summary_boxscore_player` | summary section: per-athlete boxscore | One row per (team × athlete) |
 | `parse_summary_boxscore_team` | summary section: per-team boxscore | One row per (team × stat) |
@@ -143,11 +146,12 @@ endpoint families that share a shape:
 
 - **`parse_single_entity`** — for any Core v2 single-resource payload
   (`team`, `venue`, `franchise`, `coach`, `award`, `position`,
-  `season_info`, `athlete_core`, `event_competitor`, etc.). Returns a
+  `season_info`, `athlete_core`, `event_competitor`, `standings_core`, etc.). Returns a
   one-row frame flattened via `pandas.json_normalize`.
 - **`parse_items`** — for any Core v2 paginated `{items: [...]}` or
   Core v2 `{entries: [...]}` payload (athlete_statisticslog, calendar
-  variants, draft, event lists, season_powerindex, talentpicks, etc.).
+  variants, draft, event lists, season_powerindex, talentpicks, teams_core,
+  player_injuries, etc.).
 - **`parse_summary`** — for the rich Site v2 summary dispatcher
   (returns a dict of 21 sub-frames).
 
@@ -178,6 +182,27 @@ from sportsdataverse.nba import parse_nba_injury_report
 
 df = parse_nba_injury_report("Injury-Report_2026-01-15_05_30PM.pdf")  # path
 df = parse_nba_injury_report(pdf_bytes)                                # bytes
+```
+
+### `parse_nba_game_report` {#parse_nba_game_report}
+
+`sportsdataverse.nba.parse_nba_game_report(payload, *, pregame=False, return_as_pandas=False)`
+parses one NBA.com Inside the Game blueprint report, the page
+[`nba_game_report`](../nba/reference/additional/nba-com-inside-the-game.md#nba_game_report)
+fetches.
+
+- `payload` is either the page's `__NEXT_DATA__` JSON document (the report sits at
+  `props.pageProps.report`) or the bare report dict `nba_game_report(..., raw=True)` returns.
+- It returns a dict of frames: the postgame tables, or the pregame ones with `pregame=True`.
+- It never raises on a page without a report (a game before 2026-27, a WNBA or unknown id, a
+  pregame page after tip-off) or without a module: those frames have zero rows and the full schema.
+
+```python
+import json
+from sportsdataverse.nba import parse_nba_game_report
+
+frames = parse_nba_game_report(json.load(open("0022600300.json")))
+frames["shots"].select("shooter_last_name", "exp_fg_pct", "shot_made")
 ```
 
 ## Adding a new parser

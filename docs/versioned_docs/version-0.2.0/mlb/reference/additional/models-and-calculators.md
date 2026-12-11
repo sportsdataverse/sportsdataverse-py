@@ -1,10 +1,10 @@
 ---
-title: "MLB — additional Python functions — Models and calculators"
-sidebar_label: "Models and calculators"
+title: "MLB — additional Python functions — Models and calculators: as_of–prop_over"
+sidebar_label: "Models and calculators: as_of–prop_over"
 sidebar_position: 6
-description: "MLB — additional Python functions — Models and calculators — function reference in sdv-py, the SportsDataverse Python package."
+description: "MLB — additional Python functions — Models and calculators: as_of–prop_over — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# MLB — additional Python functions — Models and calculators
+# MLB — additional Python functions — Models and calculators: as_of–prop_over
 
 ### as_of_split {#as_of_split}
 
@@ -411,6 +411,16 @@ the three seasons before `target_season` (ages must already be present
 on a supplied `history` frame -- this convenience path is intended for
 callers who already maintain an age-joined roster history).
 
+Season type: the projection is regular season only, by construction. It
+reads `mlb_expected_stats` history, which is built from regular-season
+plate appearances by default (the `None` path below asks for
+`season_type="regular"` explicitly), and it projects a regular-season
+line. There is deliberately no postseason projection: a batter's
+postseason is at most about 70 plate appearances against a handful of
+opponents, which is no basis for a forecast, and whether he plays in it at
+all depends on his team. A supplied `history` must be built from
+regular-season expected stats too.
+
 **Parameters**
 
 | Parameter | Type | Default | Description |
@@ -445,21 +455,31 @@ proj.sort("proj_xwoba", descending=True).head()
 
 ### mlb_command_plus {#mlb_command_plus}
 
-`mlb_command_plus(pitches: 'pl.DataFrame', *, level: 'str' = 'pitch', return_as_pandas: 'bool' = False) -> "'Union[pl.DataFrame, pd.DataFrame]'"`
+`mlb_command_plus(pitches: 'pl.DataFrame', *, level: 'str' = 'pitch', season_type: 'str' = 'regular', return_as_pandas: 'bool' = False) -> "'Union[pl.DataFrame, pd.DataFrame]'"`
 
 Score pitches with the bundled Command+/Location+ (②) run-value model.
+
+Season type: the frame is first cut to one season type by Savant's
+`game_type` (`sportsdataverse.mlb.mlb_hitting_constants.filter_season_type`),
+so spring training, exhibition and All-Star pitches never count. The
+booster is bundled and nothing is fit on the frame: a
+`season_type="postseason"` table scores postseason pitches with the same
+regular-season-trained booster and the same fixed league mean / SD
+"+"-scale constants, so 100 still means a league-average regular-season
+pitch. The location and count inputs need no per-pull baseline.
 
 **Parameters**
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `pitches` | `DataFrame` |  | Output of `sportsdataverse.mlb.mlb_pitch_features.pitch_features` (needs `plate_x_abs`, `plate_z_norm`, `in_zone`, `dist_from_heart`, `balls`, `strikes`, `stand`, `p_throws`, `pitch_type`). |
+| `pitches` | `DataFrame` |  | Output of `sportsdataverse.mlb.mlb_pitch_features.pitch_features` (needs `plate_x_abs`, `plate_z_norm`, `in_zone`, `dist_from_heart`, `balls`, `strikes`, `stand`, `p_throws`, `pitch_type`, and `game_type` to select `season_type`). |
 | `level` | `str` | `'pitch'` | `"pitch"` (default) for per-pitch output, or `"pitcher"` for a per-pitcher mean. |
+| `season_type` | `str` | `'regular'` | `"regular"` (default, `game_type == "R"`) or `"postseason"` (`game_type` in `F`/`D`/`L`/`W`). |
 | `return_as_pandas` | `bool` | `False` | When `True`, return a `pandas.DataFrame`. |
 
 **Returns**
 
-`level="pitch"`: `pitcher`, `pitch_type`, `location_rv_hat`, `command_plus`. `level="pitcher"`: `pitcher`, `location_rv_hat`, `command_plus` (per-pitcher mean). Empty input returns a zero-row frame with the documented schema.
+`level="pitch"`: `pitcher`, `pitch_type`, `location_rv_hat`, `command_plus`. `level="pitcher"`: `pitcher`, `location_rv_hat`, `command_plus` (per-pitcher mean). Both cover the chosen season type's pitches only. Empty input, or input with no pitches of that season type, returns a zero-row frame with the documented schema.
 
 | col_name | type | description |
 |---|---|---|
@@ -467,6 +487,12 @@ Score pitches with the bundled Command+/Location+ (②) run-value model.
 | `pitch_type` | String | Statcast pitch-type abbreviation. |
 | `location_rv_hat` | Float64 | Predicted per-pitch run value from the bundled Command+/Location+ xgboost model (location + count/handedness/pitch-type features only). |
 | `command_plus` | Float64 | Plus-scale Command+/Location+ score, 100 = league average, higher = better. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | `season_type` is unknown, or `pitches` has rows but no `game_type` column. |
 
 **Example**
 
@@ -484,7 +510,7 @@ out.group_by("pitcher").agg(pl.col("command_plus").mean()).sort("command_plus", 
 
 ### mlb_expected_home_runs {#mlb_expected_home_runs}
 
-`mlb_expected_home_runs(start_dt: 'str', end_dt: 'str', *, puller: 'Optional[Callable[..., pl.DataFrame]]' = None, park_factors: 'Optional[pl.DataFrame]' = None, return_as_pandas: 'bool' = False) -> "Union[pl.DataFrame, 'pd.DataFrame']"`
+`mlb_expected_home_runs(start_dt: 'str', end_dt: 'str', *, puller: 'Optional[Callable[..., pl.DataFrame]]' = None, park_factors: 'Optional[pl.DataFrame]' = None, season_type: 'str' = 'regular', return_as_pandas: 'bool' = False) -> "Union[pl.DataFrame, 'pd.DataFrame']"`
 
 Per player-season park-neutral xHR, park-adjusted xHR, and HR-above-expected.
 
@@ -495,19 +521,29 @@ each ball's HR probability with the EV x LA-marginal fallback, park-adjusts
 via `hr_factor` (index 100 = neutral, joined on the Statcast
 `home_team` abbreviation -> MLBAM team id), then aggregates per batter.
 
+Season type: the pull is first cut to one season type by Savant's
+`game_type` (`sportsdataverse.mlb.mlb_hitting_constants.filter_season_type`),
+so spring training, exhibition and All-Star batted balls never count. The
+HR-probability grid is always fit on the pull's REGULAR-season batted
+balls; a `season_type="postseason"` table scores postseason batted balls
+against that grid, because one postseason (about 2,000 batted balls)
+cannot fill an EV x LA x spray grid. A pull with no regular-season rows
+falls back to a postseason-only grid, with a `UserWarning`.
+
 **Parameters**
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `start_dt` | `str` |  | Pull start date, `YYYY-MM-DD`. |
 | `end_dt` | `str` |  | Pull end date, `YYYY-MM-DD`. |
-| `puller` | `Optional[Callable[..., DataFrame]]` | `None` | Injectable Statcast search callable -- defaults to `sportsdataverse.mlb.mlb_statcast_extra.mlb_statcast_search`. |
+| `puller` | `Optional[Callable[..., DataFrame]]` | `None` | Injectable Statcast search callable -- defaults to `sportsdataverse.mlb.mlb_statcast_extra.mlb_statcast_search`; its frame must carry `game_type`. |
 | `park_factors` | `Optional[DataFrame]` | `None` | Pre-fetched park-factors frame (`team_id`, `hr_factor`); if `None`, fetched via `sportsdataverse.mlb.mlb_statcast.mlb_statcast_leaderboard_park_factors`. |
+| `season_type` | `str` | `'regular'` | `"regular"` (default, `game_type == "R"`) or `"postseason"` (`game_type` in `F`/`D`/`L`/`W`). |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
 **Returns**
 
-One row per (`batter`, `season`): `hr`, `xhr_neutral`, `xhr_park_adj`, `hr_above_expected` (`hr - xhr_neutral`). Empty pull returns a zero-row frame with the documented schema.
+One row per (`batter`, `season`) over the chosen season type's batted balls only: `hr`, `xhr_neutral`, `xhr_park_adj`, `hr_above_expected` (`hr - xhr_neutral`). An empty pull, or one with no rows of that season type, returns a zero-row frame with the documented schema.
 
 | col_name | type | description |
 |---|---|---|
@@ -517,6 +553,12 @@ One row per (`batter`, `season`): `hr`, `xhr_neutral`, `xhr_park_adj`, `hr_above
 | `xhr_neutral` | Float64 | Park-neutral expected home runs from the EV x LA x spray probability grid. |
 | `xhr_park_adj` | Float64 | Park-adjusted expected home runs (xhr_neutral cell probabilities scaled by each batted ball's home-park HR factor / 100). |
 | `hr_above_expected` | Float64 | hr minus xhr_neutral -- positive means the batter over-performed the park-neutral HR model. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | `season_type` is unknown, or the pull has rows but no `game_type` column. |
 
 **Example**
 
@@ -533,7 +575,7 @@ df.sort("hr_above_expected", descending=True).head()
 
 ### mlb_expected_stats {#mlb_expected_stats}
 
-`mlb_expected_stats(start_dt: 'str', end_dt: 'str', *, puller: 'Optional[Callable[..., pl.DataFrame]]' = None, return_as_pandas: 'bool' = False) -> "Union[pl.DataFrame, 'pd.DataFrame']"`
+`mlb_expected_stats(start_dt: 'str', end_dt: 'str', *, puller: 'Optional[Callable[..., pl.DataFrame]]' = None, season_type: 'str' = 'regular', return_as_pandas: 'bool' = False) -> "Union[pl.DataFrame, 'pd.DataFrame']"`
 
 Per player-season xwOBA/xBA/xSLG from an on-the-fly EV x LA empirical grid.
 
@@ -564,18 +606,29 @@ never raw pitches -- a Statcast search pull carries every pitch, and
 counting them (the pre-fix behavior) inflated `pa`/`ab` by ~4x and
 corrupted `xba`/`xslg` scales.
 
+Season type: the pull is first cut to one season type by Savant's
+`game_type` (`sportsdataverse.mlb.mlb_hitting_constants.filter_season_type`),
+so spring training, exhibition and All-Star plate appearances never count.
+The outcome grid is always fit on the pull's REGULAR-season batted balls.
+A `season_type="postseason"` table scores postseason plate appearances
+against that regular-season grid, because one postseason has too few
+batted balls (about 2,000) to fill an EV x LA grid of its own. A pull with
+no regular-season rows falls back to a postseason-only grid, with a
+`UserWarning`.
+
 **Parameters**
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `start_dt` | `str` |  | Pull start date, `YYYY-MM-DD`. |
 | `end_dt` | `str` |  | Pull end date, `YYYY-MM-DD`. |
-| `puller` | `Optional[Callable[..., DataFrame]]` | `None` | Injectable Statcast search callable -- defaults to `sportsdataverse.mlb.mlb_statcast_extra.mlb_statcast_search`. |
+| `puller` | `Optional[Callable[..., DataFrame]]` | `None` | Injectable Statcast search callable -- defaults to `sportsdataverse.mlb.mlb_statcast_extra.mlb_statcast_search`. Its frame must carry Savant's `game_type` column. |
+| `season_type` | `str` | `'regular'` | `"regular"` (default, `game_type == "R"`) or `"postseason"` (`game_type` in `F`/`D`/`L`/`W`). |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
 **Returns**
 
-One row per (`batter`, `season`): `pa`, `ab`, `xwoba`, `xba`, `xslg`, plus the observed `woba` / `ba`. Empty pull returns a zero-row frame with the documented schema.
+One row per (`batter`, `season`) over the chosen season type's plate appearances only: `pa`, `ab`, `xwoba`, `xba`, `xslg`, plus the observed `woba` / `ba`. An empty pull, or one with no rows of that season type, returns a zero-row frame with the documented schema.
 
 | col_name | type | description |
 |---|---|---|
@@ -588,6 +641,12 @@ One row per (`batter`, `season`): `pa`, `ab`, `xwoba`, `xba`, `xslg`, plus the o
 | `xslg` | Float64 | Expected slugging percentage from the EV x LA empirical grid's total-bases cell means on tracked balls in play, plus realized total bases on balls in play carrying no launch data, over at-bats. |
 | `woba` | Float64 | Observed wOBA over the same denominator as `xwoba`, so `xwoba - woba` is the batter's contact-quality luck gap without needing a second source. |
 | `ba` | Float64 | Observed batting average over the same at-bat denominator as `xba`, so `xba - ba` is the batted-ball luck gap without needing a second source. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | `season_type` is unknown, or the pull has rows but no `game_type` column. |
 
 **Example**
 
@@ -902,21 +961,35 @@ matrix.filter(pl.col("base_state") == "___").sort("outs")
 
 ### mlb_stuff_plus {#mlb_stuff_plus}
 
-`mlb_stuff_plus(pitches: 'pl.DataFrame', *, level: 'str' = 'pitch', return_as_pandas: 'bool' = False) -> "'Union[pl.DataFrame, pd.DataFrame]'"`
+`mlb_stuff_plus(pitches: 'pl.DataFrame', *, level: 'str' = 'pitch', season_type: 'str' = 'regular', return_as_pandas: 'bool' = False) -> "'Union[pl.DataFrame, pd.DataFrame]'"`
 
 Score pitches with the bundled Stuff+ (①) run-value model.
+
+Season type: the frame is first cut to one season type by Savant's
+`game_type` (`sportsdataverse.mlb.mlb_hitting_constants.filter_season_type`),
+so spring training, exhibition and All-Star pitches never count. The
+booster is bundled and nothing is fit on the frame: a
+`season_type="postseason"` table scores postseason pitches with the same
+regular-season-trained booster and the same fixed league mean / SD
+"+"-scale constants, so 100 still means a league-average regular-season
+pitch. The `*_z` inputs from
+`sportsdataverse.mlb.mlb_pitch_features.pitch_features` are
+standardized against each pitcher's regular-season pitches, so a
+postseason pitch is measured against that pitcher's regular-season
+baseline.
 
 **Parameters**
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `pitches` | `DataFrame` |  | Output of `sportsdataverse.mlb.mlb_pitch_features.pitch_features` (needs `velo_z`, `spin_z`, `pfx_x_z`, `pfx_z_z`, `release_pos_x_z`, `release_pos_z_z`, `extension_z`). |
+| `pitches` | `DataFrame` |  | Output of `sportsdataverse.mlb.mlb_pitch_features.pitch_features` (needs `velo_z`, `spin_z`, `pfx_x_z`, `pfx_z_z`, `release_pos_x_z`, `release_pos_z_z`, `extension_z`, and `game_type` to select `season_type`). |
 | `level` | `str` | `'pitch'` | `"pitch"` (default) for per-pitch output, or `"arsenal"` for a per `(pitcher, pitch_type)` mean. |
+| `season_type` | `str` | `'regular'` | `"regular"` (default, `game_type == "R"`) or `"postseason"` (`game_type` in `F`/`D`/`L`/`W`). |
 | `return_as_pandas` | `bool` | `False` | When `True`, return a `pandas.DataFrame`. |
 
 **Returns**
 
-`pitcher`, `pitch_type`, `stuff_rv_hat`, `stuff_plus` — one row per pitch (`level="pitch"`) or per pitcher-pitchtype (`level="arsenal"`). Empty input returns a zero-row frame with the documented schema.
+`pitcher`, `pitch_type`, `stuff_rv_hat`, `stuff_plus` — one row per pitch (`level="pitch"`) or per pitcher-pitchtype (`level="arsenal"`), over the chosen season type's pitches only. Empty input, or input with no pitches of that season type, returns a zero-row frame with the documented schema.
 
 | col_name | type | description |
 |---|---|---|
@@ -924,6 +997,12 @@ Score pitches with the bundled Stuff+ (①) run-value model.
 | `pitch_type` | String | Statcast pitch-type abbreviation. |
 | `stuff_rv_hat` | Float64 | Predicted per-pitch run value from the bundled Stuff+ xgboost model (physics + fastball-relative features only). |
 | `stuff_plus` | Float64 | Plus-scale Stuff+ score, 100 = league average, higher = better (sign-inverted from stuff_rv_hat). |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | `season_type` is unknown, or `pitches` has rows but no `game_type` column. |
 
 **Example**
 
@@ -1244,62 +1323,4 @@ P(over), in `[0, 1]`.
 ```python
 from sportsdataverse.mlb.mlb_prop_projection import prop_over_prob
 prop_over_prob(3.5, 4.5)
-```
-
-### run_value {#run_value}
-
-`run_value(before_state: 'str', before_outs: 'int', after_state: 'str', after_outs: 'int', runs_on_play: 'int', matrix: 'pl.DataFrame') -> 'float'`
-
-Run value of a single event: `re[after] - re[before] + runs_on_play`.
-
-The **exported denominator** the sibling Statcast spines (T6.1
-pitching, T6.2 hitting, T6.3 fielding/baserunning) call to score
-individual plays against this spine's RE24 matrix.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `before_state` | `str` |  | 3-char base occupancy before the event. |
-| `before_outs` | `int` |  | Outs before the event (0-2); `>= 3` treated as 0 RE. |
-| `after_state` | `str` |  | 3-char base occupancy after the event. |
-| `after_outs` | `int` |  | Outs after the event; `>= 3` (inning over) treated as 0 RE. |
-| `runs_on_play` | `int` |  | Runs scored on the event. |
-| `matrix` | `DataFrame` |  | An `mlb_run_expectancy_matrix` or `mlb_markov_run_expectancy` output (or any frame with matching `base_state`/`outs`/`re` columns). |
-
-**Returns**
-
-the run value of the event; NaN when either state has no `re` in the matrix, whether its row is missing (the empirical matrix emits only observed states) or null (the Markov fit never reached it). An unseen state is never scored as 0; only a state with 3 outs is.
-
-**Example**
-
-```python
-from sportsdataverse.mlb.mlb_run_expectancy import run_value, mlb_run_expectancy_matrix
-matrix = mlb_run_expectancy_matrix(pbp=pbp)
-rv = run_value("___", 0, "1__", 0, 0, matrix)
-```
-
-### spearman_corr {#spearman_corr}
-
-`spearman_corr(a: 'np.ndarray', b: 'np.ndarray') -> 'float'`
-
-Spearman rank correlation between two arrays.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `a` | `ndarray` |  | First array of values. |
-| `b` | `ndarray` |  | Second array of values (same length as `a`). |
-
-**Returns**
-
-The Spearman rank correlation coefficient.
-
-**Example**
-
-```python
-import numpy as np
-from sportsdataverse._common.metrics import spearman_corr
-spearman_corr(np.array([1, 2, 3]), np.array([3, 1, 2]))
 ```

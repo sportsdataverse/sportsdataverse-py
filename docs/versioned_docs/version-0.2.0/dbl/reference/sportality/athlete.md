@@ -7,6 +7,11 @@ toc_max_heading_level: 2
 ---
 # Basketligaen — Basketligaen site API (www.basketligaen.dk/api, Denmark; Sportality) — Athlete
 
+**See also** (this API family):
+
+- [Basketligaen](https://www.basketligaen.dk/) — the Danish men's basketball league site whose API this is
+- [hoopR](https://hoopR.sportsdataverse.org) — the SportsDataverse men's basketball package for R
+
 ## sportality_athlete_career
 
 Player career totals, one row per ssgt.

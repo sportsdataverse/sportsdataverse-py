@@ -7,6 +7,10 @@ toc_max_heading_level: 2
 ---
 # FIBA (digital API and game pages) — FIBA digital API (GDAP, digital-api.fiba.basketball) — Player
 
+**See also** (this API family):
+
+- [FIBA](https://www.fiba.basketball/) — the federation whose events and clubs the wrappers read
+
 ## fiba_gdap_player_game_stats
 
 A player's game log (full box lines) at a competition.

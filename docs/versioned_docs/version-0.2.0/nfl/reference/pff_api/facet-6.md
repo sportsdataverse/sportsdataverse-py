@@ -7,6 +7,11 @@ toc_max_heading_level: 2
 ---
 # NFL — PFF Developer API (api.pff.com, API key) — Facet: receiving–defense
 
+**See also** (this API family):
+
+- [PFF Developer API](https://developer.pff.com) — reference + CLI guide
+- [nflverse](https://nflverse.nflverse.com) — NFL data ecosystem
+
 ## pff_api_facet_receiving_scheme
 
 League-wide receiving-by-scheme leaderboard
@@ -238,7 +243,7 @@ League-wide rushing-by-direction leaderboard
 
 | col_name | type | description |
 |---|---|---|
-| `directions` | List | Nested per-direction rushing splits (attempts and results by run direction) as returned by the PFF API. |
+| `directions` | String | Per-direction rushing splits (attempts and results by run direction) as returned by the PFF API, JSON-stringified. |
 | `draft_season` | Float64 | Season of the player's NFL draft class, per PFF. |
 | `eligible_season` | Float64 | Season of the player's NFL draft eligibility, per PFF. |
 | `franchise_id` | Float64 | PFF franchise (team) id (integer join key). |

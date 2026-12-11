@@ -1,7 +1,7 @@
 ---
 title: "NBA — additional Python functions — Models and calculators: walk_forward–wp_variants"
 sidebar_label: "Models and calculators: walk_forward–wp_variants"
-sidebar_position: 15
+sidebar_position: 17
 description: "NBA — additional Python functions — Models and calculators: walk_forward–wp_variants — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # NBA — additional Python functions — Models and calculators: walk_forward–wp_variants

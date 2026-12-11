@@ -11,7 +11,7 @@ toc_max_heading_level: 2
 
 ## espn_lacrosse_scoreboard
 
-ESPN endpoint.
+Scoreboard.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/lacrosse/pll/scoreboard`
 
@@ -19,6 +19,7 @@ ESPN endpoint.
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `pll` (required; no default). One of `pll`, `nll`, `mens-college-lacrosse` or `womens-college-lacrosse`: the four https://sports.core.api.espn.com/v2/sports/lacrosse/leagues lists. |
 | `dates` | `dates` |  |  | `Y` | One day (YYYYMMDD) or one calendar year (YYYY). A range (YYYYMMDD-YYYYMMDD) is rejected with HTTP 400; request each day, or use the Core v2 ``events`` wrapper. |
 | `week` | `week` |  |  | `Y` | Week number within the season. |
 | `seasontype` | `season_type` |  |  | `Y` | Season phase: 1=preseason, 2=regular season, 3=postseason. |
@@ -100,7 +101,7 @@ espn_lacrosse_scoreboard(league='pll', dates='20260801')
 
 ## espn_lacrosse_summary
 
-ESPN endpoint.
+Summary.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/lacrosse/pll/summary`
 
@@ -108,6 +109,7 @@ ESPN endpoint.
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `pll` (required; no default). One of `pll`, `nll`, `mens-college-lacrosse` or `womens-college-lacrosse`: the four https://sports.core.api.espn.com/v2/sports/lacrosse/leagues lists. |
 | `event` | `event_id` |  |  | `Y` | event query parameter. |
 
 ### Returns {#espn_lacrosse_summary-returns}
@@ -386,7 +388,7 @@ espn_lacrosse_summary(league='pll', event_id='401867221')
 
 ## espn_lacrosse_news
 
-ESPN endpoint.
+News.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/lacrosse/pll/news`
 
@@ -394,7 +396,9 @@ ESPN endpoint.
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `pll` (required; no default). One of `pll`, `nll`, `mens-college-lacrosse` or `womens-college-lacrosse`: the four https://sports.core.api.espn.com/v2/sports/lacrosse/leagues lists. |
 | `limit` | `limit` |  |  | `Y` | Maximum number of items to return. |
+| `team` | `team` |  |  | `Y` | ESPN team id; only that team's articles. Omitted, the whole league's feed. |
 
 ### Returns {#espn_lacrosse_news-returns}
 
@@ -438,7 +442,7 @@ espn_lacrosse_news(league='pll')
 
 ## espn_lacrosse_conferences
 
-ESPN endpoint.
+Conferences.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/lacrosse/pll/groups`
 
@@ -446,6 +450,7 @@ ESPN endpoint.
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `pll` (required; no default). One of `pll`, `nll`, `mens-college-lacrosse` or `womens-college-lacrosse`: the four https://sports.core.api.espn.com/v2/sports/lacrosse/leagues lists. |
 
 ### Returns {#espn_lacrosse_conferences-returns}
 
@@ -480,7 +485,7 @@ espn_lacrosse_conferences(league='pll')
 
 ## espn_lacrosse_draft
 
-ESPN endpoint.
+Draft.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/lacrosse/pll/draft`
 
@@ -488,6 +493,7 @@ ESPN endpoint.
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `pll` (required; no default). One of `pll`, `nll`, `mens-college-lacrosse` or `womens-college-lacrosse`: the four https://sports.core.api.espn.com/v2/sports/lacrosse/leagues lists. |
 
 ### Returns {#espn_lacrosse_draft-returns}
 
@@ -513,7 +519,7 @@ espn_lacrosse_draft(league='pll')
 
 ## espn_lacrosse_teams_site
 
-ESPN endpoint.
+Teams site.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/lacrosse/pll/teams`
 
@@ -521,6 +527,7 @@ ESPN endpoint.
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `pll` (required; no default). One of `pll`, `nll`, `mens-college-lacrosse` or `womens-college-lacrosse`: the four https://sports.core.api.espn.com/v2/sports/lacrosse/leagues lists. |
 | `limit` | `limit` |  |  | `Y` | Maximum number of items to return. |
 
 ### Returns {#espn_lacrosse_teams_site-returns}
@@ -560,9 +567,14 @@ ESPN endpoint.
 espn_lacrosse_teams_site(league='pll')
 ```
 
+### See Also {#espn_lacrosse_teams_site-see-also}
+
+- [`espn_lacrosse_teams_core`](core.md#espn_lacrosse_teams_core) — the Core v2 index of team `$ref` pointers.
+
+
 ## espn_lacrosse_team
 
-ESPN endpoint.
+Team.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/lacrosse/pll/teams/{team_id}`
 
@@ -570,6 +582,7 @@ ESPN endpoint.
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `pll` (required; no default). One of `pll`, `nll`, `mens-college-lacrosse` or `womens-college-lacrosse`: the four https://sports.core.api.espn.com/v2/sports/lacrosse/leagues lists. |
 | `team_id` | `team_id` |  | `Y` |  | team_id path parameter. |
 
 ### Returns {#espn_lacrosse_team-returns}
@@ -636,9 +649,14 @@ ESPN endpoint.
 espn_lacrosse_team(league='pll', team_id='122896')
 ```
 
+### See Also {#espn_lacrosse_team-see-also}
+
+- [`espn_lacrosse_team_core`](core.md#espn_lacrosse_team_core) — the same team from Core v2.
+
+
 ## espn_lacrosse_team_schedule
 
-ESPN endpoint.
+Team schedule.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/lacrosse/pll/teams/{team_id}/schedule`
 
@@ -646,6 +664,7 @@ ESPN endpoint.
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `pll` (required; no default). One of `pll`, `nll`, `mens-college-lacrosse` or `womens-college-lacrosse`: the four https://sports.core.api.espn.com/v2/sports/lacrosse/leagues lists. |
 | `team_id` | `team_id` |  | `Y` |  | team_id path parameter. |
 | `season` | `season` |  |  | `Y` | Season year (e.g. 2024). |
 
@@ -687,7 +706,7 @@ espn_lacrosse_team_schedule(league='pll', team_id='122896')
 
 ## espn_lacrosse_standings
 
-ESPN endpoint.
+Standings.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/v2/sports/lacrosse/pll/standings`
 
@@ -695,6 +714,7 @@ ESPN endpoint.
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `pll` (required; no default). One of `pll`, `nll`, `mens-college-lacrosse` or `womens-college-lacrosse`: the four https://sports.core.api.espn.com/v2/sports/lacrosse/leagues lists. |
 | `season` | `season` |  |  | `Y` | Season year (e.g. 2024). |
 | `group` | `group` |  |  | `Y` | Conference or group id filter (e.g. an ESPN conference id). |
 | `type` | `standings_type` |  |  | `Y` | Standings variant (e.g. 'by-division' or 'by-conference'). |
@@ -755,7 +775,7 @@ espn_lacrosse_standings(league='pll')
 
 ## espn_lacrosse_rankings
 
-ESPN endpoint.
+Rankings.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/lacrosse/pll/rankings`
 
@@ -763,6 +783,7 @@ ESPN endpoint.
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `mens-college-lacrosse` (required; no default). One of `pll`, `nll`, `mens-college-lacrosse` or `womens-college-lacrosse`: the four https://sports.core.api.espn.com/v2/sports/lacrosse/leagues lists. |
 
 ### Returns {#espn_lacrosse_rankings-returns}
 

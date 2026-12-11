@@ -58,6 +58,7 @@ A polars DataFrame, one row per play (plus, while `summary.phase` is `INGAME`, o
 | `play_type` | String | String indicating the type of play: pass (includes sacks), run (includes scrambles), punt, field_goal, kickoff, extra_point, qb_kneel, qb_spike, no_play (timeouts and penalties), and missing for rows indicating end of play. |
 | `yards_gained` | Int64 | Numeric yards gained (or lost) by the possessing team, excluding yards gained via fumble recoveries and laterals. |
 | `desc` | String | Detailed string description for the given play. |
+| `desc_with_jersey_numbers` | String | The play description with each player's jersey number (Shield's playDescriptionWithJerseyNumbers: "31-Da.Johnson right guard ..."), on 96-100% of plays in 1999 and from 2003, mostly null in the 2000-02 thin-feed years; a 2026 preseason number can carry a letter ("12S-B.Gillikin"). nflfastR's name-to-id rules read it (2020 HOU's two "D.Johnson" rushers, #25 and #31). SDV extension. |
 | `shield_play_type` | String |  |
 | `special_teams_play_type` | String |  |
 | `sp` | Int64 | Binary indicator for whether or not a score occurred on the play. |
@@ -372,6 +373,35 @@ A polars DataFrame, one row per play (plus, while `summary.phase` is `INGAME`, o
 | `aborted_play` | Int64 | Binary indicator (1/0) that the play description contains "Aborted" (a botched snap or exchange), nflfastR's clean_pbp rule. |
 | `success` | Float64 | Binary indicator whether epa > 0 in the given play. |
 | `first_down` | Float64 | Binary indicator if the play ended in a first down. |
+| `short_field` | Int8 | Binary indicator (1/0) that the drive began in the opponent's territory after a turnover (nflverse's drive_start_transition an interception, fumble, downs, blocked kick or muffed punt; the drive's first snap inside the 50). SDV extension. |
+| `after_timeout` | Int8 | Binary indicator (1/0) that the snap is the first after a team timeout (a Timeout row with a timeout_team; an official or TV timeout is not one), with no down or kick between. SDV extension (football.possession_flags). |
+| `secs_since_prev_snap` | Float64 | Wall-clock seconds since the drive's previous snap, from time_of_day; null on its first snap, where the gap is 0, negative or over 15 minutes, right after a 0-second gap, and in every snap of a game where more than a quarter of the measured gaps are 0 seconds (a frozen clock). SDV extension (football.possession_flags). |
+| `two_minute_drill` | Int8 | Binary indicator (1/0) that the drive began with 2:00 or less left in the 2nd or 4th quarter, and in the 4th the offense was not ahead. SDV extension (football.possession_flags). |
+| `hurry_up` | Int8 | Binary indicator (1/0) that at least half of the drive's snaps were no-huddle; null on a game whose text tags no no-huddle snap (Shield tags it stadium by stadium: 21 of 32 home teams never in 2003, 1 in 2015). SDV extension (football.possession_flags). |
+| `garbage_time` | Int8 | Binary indicator (1/0) that the margin says the result is settled: above 28 in the 3rd quarter, above 21 in the 4th or overtime, or above 16 in the last 5:00. SDV extension (football.possession_flags). |
+| `success_yards` | Int8 | Binary indicator (1/0) that a run or pass gained 50% / 70% / 100% of the distance on 1st / 2nd / 3rd-4th down, or scored; a turnover never succeeds. On the offense's own yards (a scramble is a run, a sack a dropback); null on any other play. SDV extension (football.play_flags). |
+| `explosive_yards` | Int8 | Binary indicator (1/0) that a run gained 10+ yards or a pass 15+ (0 on an interception or lost fumble); null on any other play, and on a run or sack whose yards the feed lost. SDV extension (football.play_flags). |
+| `fake_punt` | Int8 | Binary indicator (1/0) that a run or pass came from the text's (Punt formation). SDV extension (football.play_flags). |
+| `fake_fg` | Int8 | Binary indicator (1/0) that a run or pass came from the text's (Field Goal formation). SDV extension (football.play_flags). |
+| `penalty_declined` | Int8 | Binary indicator (1/0) that a foul on the play was declined ("Penalty on KC-C.Humphrey, Offensive Holding, declined."); a declined 10-second runoff is not a foul. SDV extension: nflverse leaves a play whose only foul was declined at penalty 0 with no penalty_type. |
+| `penalty_declined_type` | String | The first declined foul's name from the play text ("Offensive Holding"). SDV extension. |
+| `penalty_declined_team` | String | The first declined foul's team, in nflverse's abbreviations (the text's LAR, AZ, JAC, BLT, CLV and the relocated clubs mapped). SDV extension. |
+| `penalty_declined_player` | String | The first declined foul's player as the text names him ("C.Humphrey"); null on a team foul. SDV extension. |
+| `holder_player_name` | String | Holder on a kick, from the text's "Holder-X" (a jersey-number prefix, "Holder-4-B.Barker", or a spaced initial, "Holder-S. Lechler", normalized); null on a no-play. SDV extension. |
+| `holder_player_id` | String | GSIS id of holder_player_name: the one the same game's other *_player_name columns pair with that name, null when they pair none or two (2026: 98% of named holders, mostly punters; 2002: 74%). SDV extension. |
+| `long_snapper_player_name` | String | Long snapper on a kick, from the text's "Center-X" (normalized as holder_player_name); null on a no-play. SDV extension. |
+| `long_snapper_player_id` | String | GSIS id of long_snapper_player_name, by the same in-game name match as holder_player_id; long snappers seldom appear in another column (2026: 13%). SDV extension. |
+| `replay_assist` | Int8 | Binary indicator (1/0) that the text says a ruling "was assisted by replay" (the 2026 replay-assist rule). SDV extension. |
+| `replay_assist_kind` | String | What replay assisted, as the text names it: ball spot, penalty, incomplete pass, first down, player down by contact, touchdown, ... SDV extension. |
+| `injury_mention` | Int8 | Binary indicator (1/0) that the text reports an injury: "X was injured during the play" or an "Injury Update" ("... has returned to the game"). SDV extension. |
+| `eligible_report` | Int8 | Binary indicator (1/0) that the text says a player "reported in as eligible". SDV extension. |
+| `fg_miss_direction` | String | How a missed field goal or extra point missed: wide_left, wide_right, left_upright, right_upright, crossbar or short; null when the text states no direction. SDV extension. |
+| `direct_snap` | Int8 | Binary indicator (1/0) that the text says "Direct snap to X". SDV extension. |
+| `st_formation` | String | Special-teams formation the text names: punt, field_goal, kick (a try) or onside_kick; the offensive (Run formation) / (Pass formation) packages stay null. SDV extension. |
+| `rz_play` | Int8 | Binary indicator (1/0) that the play starts within the opponent's 20 (yardline_100 <= 20), CFB's rz_play. SDV extension. |
+| `scoring_opp` | Int8 | Binary indicator (1/0) that the play starts within the opponent's 40 (yardline_100 <= 40), CFB's scoring_opp. SDV extension. |
+| `under_2` | Int8 | Binary indicator (1/0) that 2 minutes or less remain in the half (half_seconds_remaining <= 120), CFB's under_2. SDV extension. |
+| `middle_8` | Int8 | Binary indicator (1/0) that the play falls in the last 4 minutes of the first half or the first 4 of the second (game_seconds_remaining 1,560-2,040), CFB's middle_8. SDV extension. |
 
 **Raises**
 

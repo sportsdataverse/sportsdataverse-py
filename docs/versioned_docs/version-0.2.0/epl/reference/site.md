@@ -11,7 +11,7 @@ toc_max_heading_level: 2
 
 ## espn_epl_scoreboard
 
-ESPN endpoint.
+Scoreboard.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard`
 
@@ -65,7 +65,7 @@ espn_epl_scoreboard(dates='20240115')
 
 ## espn_epl_summary
 
-ESPN endpoint.
+Summary.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/summary`
 
@@ -264,7 +264,7 @@ ESPN endpoint.
 | `round_name` | String | Name or label for the round or stage of the competition in which this series match is played. |
 | `league_name` | String |  |
 | `league_abbreviation` | String | Abbreviation for the league or competition the game belongs to. |
-| `opponent` | Int64 |  |
+| `opponent` | Struct | The other team in the game, relative to perspective_team_id (head_to_head) or team_id (last_five): ESPN's nested team object (id, uid, displayName, abbreviation, links, logo, logos). |
 | `perspective_team_id` | String | ESPN identifier for the team whose perspective is used to orient the series or match result display. |
 
 **last_five**
@@ -286,7 +286,7 @@ ESPN endpoint.
 | `competition_name` | String | Full name of the competition or tournament to which this series match belongs. |
 | `league_name` | String |  |
 | `league_abbreviation` | String | Abbreviation for the league or competition the game belongs to. |
-| `opponent` | Int64 |  |
+| `opponent` | Struct | The other team in the game, relative to perspective_team_id (head_to_head) or team_id (last_five): ESPN's nested team object (id, uid, displayName, abbreviation, links, logo, logos). |
 
 **game_info**
 
@@ -330,7 +330,7 @@ espn_epl_summary()
 
 ## espn_epl_calendar
 
-ESPN endpoint.
+Calendar.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/calendar`
 
@@ -363,7 +363,7 @@ espn_epl_calendar()
 
 ## espn_epl_news
 
-ESPN endpoint.
+News.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/news`
 
@@ -372,6 +372,7 @@ ESPN endpoint.
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
 | `limit` | `limit` |  |  | `Y` | Maximum number of items to return. |
+| `team` | `team` |  |  | `Y` | ESPN team id; only that team's articles. Omitted, the whole league's feed. |
 
 ### Returns {#espn_epl_news-returns}
 
@@ -415,7 +416,7 @@ espn_epl_news()
 
 ## espn_epl_injuries
 
-ESPN endpoint.
+Injuries.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/injuries`
 
@@ -430,9 +431,9 @@ ESPN endpoint.
 
 | col_name | type | description |
 |---|---|---|
-| `id` | Int64 | ESPN numeric identifier for the athlete. |
-| `display_name` | String | Athlete's full display name as shown on ESPN. |
-| `injuries` | String | Injury entries for the athlete (list of dicts, stringified): status, type, details, dates. |
+| `id` | Int64 | ESPN numeric identifier for the team. |
+| `display_name` | String | Team's full display name as shown on ESPN (e.g., "Atlanta Hawks"); each row is one team. |
+| `injuries` | String | Injury entries for the team's athletes (list of dicts, stringified): each names the athlete and carries status, type, details, dates and ESPN's comments. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -450,9 +451,14 @@ ESPN endpoint.
 espn_epl_injuries()
 ```
 
+### See Also {#espn_epl_injuries-see-also}
+
+- [`espn_epl_player_injuries`](core/player.md#espn_epl_player_injuries) — one player's current injury report (Core v2).
+
+
 ## espn_epl_transactions
 
-ESPN endpoint.
+Transactions.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/transactions`
 
@@ -498,7 +504,7 @@ espn_epl_transactions()
 
 ## espn_epl_conferences
 
-ESPN endpoint.
+Conferences.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/groups`
 
@@ -540,7 +546,7 @@ espn_epl_conferences()
 
 ## espn_epl_statistics_league
 
-ESPN endpoint.
+Statistics league.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/statistics`
 
@@ -573,7 +579,7 @@ espn_epl_statistics_league()
 
 ## espn_epl_draft
 
-ESPN endpoint.
+Draft.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/draft`
 
@@ -606,7 +612,7 @@ espn_epl_draft()
 
 ## espn_epl_teams_site
 
-ESPN endpoint.
+Teams site.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/teams`
 
@@ -652,9 +658,14 @@ ESPN endpoint.
 espn_epl_teams_site()
 ```
 
+### See Also {#espn_epl_teams_site-see-also}
+
+- [`espn_epl_teams_core`](core/other.md#espn_epl_teams_core) — the Core v2 index of team `$ref` pointers.
+
+
 ## espn_epl_team
 
-ESPN endpoint.
+Team.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/teams/{team_id}`
 
@@ -728,9 +739,14 @@ ESPN endpoint.
 espn_epl_team(team_id='4')
 ```
 
+### See Also {#espn_epl_team-see-also}
+
+- [`espn_epl_team_core`](core/other.md#espn_epl_team_core) — the same team from Core v2.
+
+
 ## espn_epl_team_roster
 
-ESPN endpoint.
+Team roster.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/teams/{team_id}/roster`
 
@@ -787,7 +803,7 @@ espn_epl_team_roster(team_id='4')
 
 ## espn_epl_team_schedule
 
-ESPN endpoint.
+Team schedule.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/teams/{team_id}/schedule`
 
@@ -836,7 +852,7 @@ espn_epl_team_schedule(team_id='4')
 
 ## espn_epl_team_record
 
-Deprecated: ESPN answers this team route with an empty object.
+Deprecated, removed in 0.4.0; use `espn_epl_team` instead. ESPN answers this team route with an empty object.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/teams/{team_id}/record`
 
@@ -868,9 +884,14 @@ No returns table is published for this endpoint: no capture: ESPN answers an emp
 espn_epl_team_record(team_id='4')
 ```
 
+### See Also {#espn_epl_team_record-see-also}
+
+- [`espn_epl_team`](site.md#espn_epl_team) — its replacement; this wrapper is deprecated.
+
+
 ## espn_epl_team_depthcharts
 
-ESPN endpoint.
+Team depth charts.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/teams/{team_id}/depthcharts`
 
@@ -904,7 +925,7 @@ espn_epl_team_depthcharts(team_id='4')
 
 ## espn_epl_team_injuries
 
-Deprecated: ESPN answers this team route with an empty object.
+Deprecated, removed in 0.4.0; use `espn_epl_injuries` instead. ESPN answers this team route with an empty object.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/teams/{team_id}/injuries`
 
@@ -920,9 +941,9 @@ Deprecated: ESPN answers this team route with an empty object.
 
 | col_name | type | description |
 |---|---|---|
-| `id` | Int64 | ESPN numeric identifier for the athlete. |
-| `display_name` | String | Athlete's full display name as shown on ESPN. |
-| `injuries` | String | Injury entries for the athlete (list of dicts, stringified): status, type, details, dates. |
+| `id` | Int64 | ESPN numeric identifier for the team. |
+| `display_name` | String | Team's full display name as shown on ESPN (e.g., "Atlanta Hawks"); each row is one team. |
+| `injuries` | String | Injury entries for the team's athletes (list of dicts, stringified): each names the athlete and carries status, type, details, dates and ESPN's comments. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -940,9 +961,14 @@ Deprecated: ESPN answers this team route with an empty object.
 espn_epl_team_injuries(team_id='4')
 ```
 
+### See Also {#espn_epl_team_injuries-see-also}
+
+- [`espn_epl_injuries`](site.md#espn_epl_injuries) — its replacement; this wrapper is deprecated.
+
+
 ## espn_epl_team_transactions
 
-Deprecated: ESPN answers this team route with an empty object.
+Deprecated, removed in 0.4.0; use `espn_epl_transactions` instead. ESPN answers this team route with an empty object.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/teams/{team_id}/transactions`
 
@@ -974,9 +1000,14 @@ No returns table is published for this endpoint: no capture: ESPN answers an emp
 espn_epl_team_transactions(team_id='4')
 ```
 
+### See Also {#espn_epl_team_transactions-see-also}
+
+- [`espn_epl_transactions`](site.md#espn_epl_transactions) — its replacement; this wrapper is deprecated.
+
+
 ## espn_epl_team_history
 
-Deprecated: ESPN answers this team route with an empty object.
+Deprecated, removed in 0.4.0. ESPN answers this team route with an empty object.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/teams/{team_id}/history`
 
@@ -1010,7 +1041,7 @@ espn_epl_team_history(team_id='4')
 
 ## espn_epl_team_news
 
-Deprecated: ESPN answers this team route with an empty object.
+Deprecated, removed in 0.4.0; use `espn_epl_news` instead. ESPN answers this team route with an empty object.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/teams/{team_id}/news`
 
@@ -1061,9 +1092,14 @@ Deprecated: ESPN answers this team route with an empty object.
 espn_epl_team_news(team_id='4')
 ```
 
+### See Also {#espn_epl_team_news-see-also}
+
+- [`espn_epl_news`](site.md#espn_epl_news) — its replacement; this wrapper is deprecated.
+
+
 ## espn_epl_team_leaders
 
-Deprecated: ESPN answers this team route with an empty object.
+Deprecated, removed in 0.4.0; use `espn_epl_season_type_leaders` instead. ESPN answers this team route with an empty object.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/teams/{team_id}/leaders`
 
@@ -1095,9 +1131,14 @@ No returns table is published for this endpoint: no capture: ESPN answers an emp
 espn_epl_team_leaders(team_id='4')
 ```
 
+### See Also {#espn_epl_team_leaders-see-also}
+
+- [`espn_epl_season_type_leaders`](core/season.md#espn_epl_season_type_leaders) — its replacement; this wrapper is deprecated.
+
+
 ## espn_epl_player_info
 
-ESPN endpoint.
+Athlete info.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/athletes/{athlete_id}`
 
@@ -1131,7 +1172,7 @@ espn_epl_player_info(athlete_id='4239')
 
 ## espn_epl_player_bio
 
-ESPN endpoint.
+Athlete bio.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/athletes/{athlete_id}/bio`
 
@@ -1165,7 +1206,7 @@ espn_epl_player_bio(athlete_id='4239')
 
 ## espn_epl_player_news
 
-ESPN endpoint.
+Deprecated, removed in 0.4.0; use `espn_epl_player_overview` instead. ESPN answers this athlete route with no news of the athlete. The overview's parsed frame has no news either: call the overview with `return_parsed=False` and read the payload's `news` list.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/athletes/{athlete_id}/news`
 
@@ -1215,9 +1256,14 @@ ESPN endpoint.
 espn_epl_player_news(athlete_id='4239')
 ```
 
+### See Also {#espn_epl_player_news-see-also}
+
+- [`espn_epl_player_overview`](web.md#espn_epl_player_overview) — its replacement; this wrapper is deprecated.
+
+
 ## espn_epl_standings
 
-ESPN endpoint.
+Standings.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/v2/sports/soccer/eng.1/standings`
 
@@ -1270,3 +1316,7 @@ ESPN endpoint.
 ```python
 espn_epl_standings()
 ```
+
+### See Also {#espn_epl_standings-see-also}
+
+- [`espn_epl_standings_core`](core/other.md#espn_epl_standings_core) — the Core v2 `$ref` pointer to the current standings.

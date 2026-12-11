@@ -11,7 +11,7 @@ toc_max_heading_level: 2
 
 ## espn_wnba_scoreboard
 
-ESPN endpoint.
+Scoreboard.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/wnba/scoreboard`
 
@@ -100,7 +100,7 @@ espn_wnba_scoreboard(dates='20240115')
 
 ## espn_wnba_summary
 
-ESPN endpoint.
+Summary.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/wnba/summary`
 
@@ -391,7 +391,7 @@ espn_wnba_summary()
 
 ## espn_wnba_calendar_site
 
-ESPN endpoint.
+Calendar.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/wnba/calendar`
 
@@ -424,7 +424,7 @@ espn_wnba_calendar_site()
 
 ## espn_wnba_news
 
-ESPN endpoint.
+News.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/wnba/news`
 
@@ -433,6 +433,7 @@ ESPN endpoint.
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
 | `limit` | `limit` |  |  | `Y` | Maximum number of items to return. |
+| `team` | `team` |  |  | `Y` | ESPN team id; only that team's articles. Omitted, the whole league's feed. |
 
 ### Returns {#espn_wnba_news-returns}
 
@@ -479,7 +480,7 @@ espn_wnba_news()
 
 ## espn_wnba_injuries
 
-ESPN endpoint.
+Injuries.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/wnba/injuries`
 
@@ -494,9 +495,9 @@ ESPN endpoint.
 
 | col_name | type | description |
 |---|---|---|
-| `id` | Int64 | ESPN numeric identifier for the athlete. |
-| `display_name` | String | Athlete's full display name as shown on ESPN. |
-| `injuries` | String | Injury entries for the athlete (list of dicts, stringified): status, type, details, dates. |
+| `id` | Int64 | ESPN numeric identifier for the team. |
+| `display_name` | String | Team's full display name as shown on ESPN (e.g., "Atlanta Hawks"); each row is one team. |
+| `injuries` | String | Injury entries for the team's athletes (list of dicts, stringified): each names the athlete and carries status, type, details, dates and ESPN's comments. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -514,9 +515,14 @@ ESPN endpoint.
 espn_wnba_injuries()
 ```
 
+### See Also {#espn_wnba_injuries-see-also}
+
+- [`espn_wnba_player_injuries`](core/player.md#espn_wnba_player_injuries) — one player's current injury report (Core v2).
+
+
 ## espn_wnba_transactions
 
-ESPN endpoint.
+Transactions.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/wnba/transactions`
 
@@ -562,7 +568,7 @@ espn_wnba_transactions()
 
 ## espn_wnba_conferences
 
-ESPN endpoint.
+Conferences.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/wnba/groups`
 
@@ -604,7 +610,7 @@ espn_wnba_conferences()
 
 ## espn_wnba_statistics_league
 
-ESPN endpoint.
+Statistics league.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/wnba/statistics`
 
@@ -637,7 +643,7 @@ espn_wnba_statistics_league()
 
 ## espn_wnba_draft_site
 
-ESPN endpoint.
+Draft.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/wnba/draft`
 
@@ -670,7 +676,7 @@ espn_wnba_draft_site()
 
 ## espn_wnba_teams_site
 
-ESPN endpoint.
+Teams site.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/wnba/teams`
 
@@ -717,9 +723,14 @@ ESPN endpoint.
 espn_wnba_teams_site()
 ```
 
+### See Also {#espn_wnba_teams_site-see-also}
+
+- [`espn_wnba_teams_core`](core/other.md#espn_wnba_teams_core) — the Core v2 index of team `$ref` pointers.
+
+
 ## espn_wnba_team
 
-ESPN endpoint.
+Team.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/wnba/teams/{team_id}`
 
@@ -793,9 +804,14 @@ ESPN endpoint.
 espn_wnba_team(team_id='4')
 ```
 
+### See Also {#espn_wnba_team-see-also}
+
+- [`espn_wnba_team_core`](core/other.md#espn_wnba_team_core) — the same team from Core v2.
+
+
 ## espn_wnba_team_roster_site
 
-ESPN endpoint.
+Team roster.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/wnba/teams/{team_id}/roster`
 
@@ -878,7 +894,7 @@ espn_wnba_team_roster_site(team_id='4')
 
 ## espn_wnba_team_schedule
 
-ESPN endpoint.
+Team schedule.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/wnba/teams/{team_id}/schedule`
 
@@ -927,7 +943,7 @@ espn_wnba_team_schedule(team_id='4')
 
 ## espn_wnba_team_record
 
-Deprecated: ESPN answers this team route with an empty object.
+Deprecated, removed in 0.4.0; use `espn_wnba_team` instead. ESPN answers this team route with an empty object.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/wnba/teams/{team_id}/record`
 
@@ -959,9 +975,14 @@ No returns table is published for this endpoint: no capture: ESPN answers an emp
 espn_wnba_team_record(team_id='4')
 ```
 
+### See Also {#espn_wnba_team_record-see-also}
+
+- [`espn_wnba_team`](site.md#espn_wnba_team) — its replacement; this wrapper is deprecated.
+
+
 ## espn_wnba_team_depthcharts
 
-ESPN endpoint.
+Team depth charts.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/wnba/teams/{team_id}/depthcharts`
 
@@ -995,7 +1016,7 @@ espn_wnba_team_depthcharts(team_id='4')
 
 ## espn_wnba_team_injuries
 
-Deprecated: ESPN answers this team route with an empty object.
+Deprecated, removed in 0.4.0; use `espn_wnba_injuries` instead. ESPN answers this team route with an empty object.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/wnba/teams/{team_id}/injuries`
 
@@ -1011,9 +1032,9 @@ Deprecated: ESPN answers this team route with an empty object.
 
 | col_name | type | description |
 |---|---|---|
-| `id` | Int64 | ESPN numeric identifier for the athlete. |
-| `display_name` | String | Athlete's full display name as shown on ESPN. |
-| `injuries` | String | Injury entries for the athlete (list of dicts, stringified): status, type, details, dates. |
+| `id` | Int64 | ESPN numeric identifier for the team. |
+| `display_name` | String | Team's full display name as shown on ESPN (e.g., "Atlanta Hawks"); each row is one team. |
+| `injuries` | String | Injury entries for the team's athletes (list of dicts, stringified): each names the athlete and carries status, type, details, dates and ESPN's comments. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -1031,9 +1052,14 @@ Deprecated: ESPN answers this team route with an empty object.
 espn_wnba_team_injuries(team_id='4')
 ```
 
+### See Also {#espn_wnba_team_injuries-see-also}
+
+- [`espn_wnba_injuries`](site.md#espn_wnba_injuries) — its replacement; this wrapper is deprecated.
+
+
 ## espn_wnba_team_transactions
 
-Deprecated: ESPN answers this team route with an empty object.
+Deprecated, removed in 0.4.0; use `espn_wnba_transactions` instead. ESPN answers this team route with an empty object.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/wnba/teams/{team_id}/transactions`
 
@@ -1065,9 +1091,14 @@ No returns table is published for this endpoint: no capture: ESPN answers an emp
 espn_wnba_team_transactions(team_id='4')
 ```
 
+### See Also {#espn_wnba_team_transactions-see-also}
+
+- [`espn_wnba_transactions`](site.md#espn_wnba_transactions) — its replacement; this wrapper is deprecated.
+
+
 ## espn_wnba_team_history
 
-Deprecated: ESPN answers this team route with an empty object.
+Deprecated, removed in 0.4.0. ESPN answers this team route with an empty object.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/wnba/teams/{team_id}/history`
 
@@ -1101,7 +1132,7 @@ espn_wnba_team_history(team_id='4')
 
 ## espn_wnba_team_news
 
-Deprecated: ESPN answers this team route with an empty object.
+Deprecated, removed in 0.4.0; use `espn_wnba_news` instead. ESPN answers this team route with an empty object.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/wnba/teams/{team_id}/news`
 
@@ -1155,9 +1186,14 @@ Deprecated: ESPN answers this team route with an empty object.
 espn_wnba_team_news(team_id='4')
 ```
 
+### See Also {#espn_wnba_team_news-see-also}
+
+- [`espn_wnba_news`](site.md#espn_wnba_news) — its replacement; this wrapper is deprecated.
+
+
 ## espn_wnba_team_leaders
 
-Deprecated: ESPN answers this team route with an empty object.
+Deprecated, removed in 0.4.0; use `espn_wnba_season_type_leaders` instead. ESPN answers this team route with an empty object.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/wnba/teams/{team_id}/leaders`
 
@@ -1189,9 +1225,14 @@ No returns table is published for this endpoint: no capture: ESPN answers an emp
 espn_wnba_team_leaders(team_id='4')
 ```
 
+### See Also {#espn_wnba_team_leaders-see-also}
+
+- [`espn_wnba_season_type_leaders`](core/season.md#espn_wnba_season_type_leaders) — its replacement; this wrapper is deprecated.
+
+
 ## espn_wnba_player_info
 
-ESPN endpoint.
+Athlete info.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/wnba/athletes/{athlete_id}`
 
@@ -1225,7 +1266,7 @@ espn_wnba_player_info(athlete_id='4239')
 
 ## espn_wnba_player_bio
 
-ESPN endpoint.
+Athlete bio.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/wnba/athletes/{athlete_id}/bio`
 
@@ -1259,7 +1300,7 @@ espn_wnba_player_bio(athlete_id='4239')
 
 ## espn_wnba_player_news
 
-ESPN endpoint.
+Deprecated, removed in 0.4.0; use `espn_wnba_player_overview` instead. ESPN answers this athlete route with no news of the athlete. The overview's parsed frame has no news either: call the overview with `return_parsed=False` and read the payload's `news` list.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/wnba/athletes/{athlete_id}/news`
 
@@ -1312,9 +1353,14 @@ ESPN endpoint.
 espn_wnba_player_news(athlete_id='4239')
 ```
 
+### See Also {#espn_wnba_player_news-see-also}
+
+- [`espn_wnba_player_overview`](web.md#espn_wnba_player_overview) — its replacement; this wrapper is deprecated.
+
+
 ## espn_wnba_standings_site
 
-ESPN endpoint.
+Standings.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/v2/sports/basketball/wnba/standings`
 
@@ -1379,3 +1425,7 @@ ESPN endpoint.
 ```python
 espn_wnba_standings_site()
 ```
+
+### See Also {#espn_wnba_standings_site-see-also}
+
+- [`espn_wnba_standings_core`](core/other.md#espn_wnba_standings_core) — the Core v2 `$ref` pointer to the current standings.

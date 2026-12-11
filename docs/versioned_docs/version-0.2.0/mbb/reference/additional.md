@@ -19,9 +19,9 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [espn_mbb_schedule](additional/highlights.md#espn_mbb_schedule) | espn_mbb_schedule - look up the men's college basketball scheduler for a given season |
 | [espn_mbb_teams](additional/highlights.md#espn_mbb_teams) | espn_mbb_teams - look up the men's college basketball teams |
 | [most_recent_mbb_season](additional/highlights.md#most_recent_mbb_season) | Return the most recent men's college basketball season year. |
-| [ncaa_mbb_play_by_play](additional/highlights.md#ncaa_mbb_play_by_play) | Scrape many MBB games' play-by-play (bigballR `get_play_by_play`). |
-| [ncaa_mbb_team_roster](additional/highlights.md#ncaa_mbb_team_roster) | Scrape a men's team roster from stats.ncaa.org. |
-| [ncaa_mbb_team_schedule](additional/highlights.md#ncaa_mbb_team_schedule) | Scrape a men's team's season schedule from stats.ncaa.org. |
+| [ncaa_mbb_play_by_play](additional/highlights-2.md#ncaa_mbb_play_by_play) | Scrape many MBB games' play-by-play (bigballR `get_play_by_play`). |
+| [ncaa_mbb_team_roster](additional/highlights-2.md#ncaa_mbb_team_roster) | Scrape a men's team roster from stats.ncaa.org. |
+| [ncaa_mbb_team_schedule](additional/highlights-2.md#ncaa_mbb_team_schedule) | Scrape a men's team's season schedule from stats.ncaa.org. |
 
 ## ESPN
 
@@ -133,44 +133,47 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [name_in_v0_box_format](additional/stats-ncaa-org-2.md#name_in_v0_box_format) | Switch a v1-box-format name (`"first_name names"`) to v0-box format |
 | [ncaa_mbb_box_scores](additional/stats-ncaa-org-2.md#ncaa_mbb_box_scores) | Box scores for one or more NCAA games (bigballR `get_box_scores` port). |
 | [ncaa_mbb_date_games](additional/stats-ncaa-org-2.md#ncaa_mbb_date_games) | Discover every NCAA MBB game played on a date (bigballR `get_date_games`). |
-| [ncaa_mbb_join_pbp_shots](additional/stats-ncaa-org-2.md#ncaa_mbb_join_pbp_shots) | Attach shot-chart coordinates to play-by-play rows (bigballR |
+| [ncaa_mbb_join_pbp_shots](additional/stats-ncaa-org-3.md#ncaa_mbb_join_pbp_shots) | Attach shot-chart coordinates to play-by-play rows (bigballR |
 | [ncaa_mbb_player_stats](additional/stats-ncaa-org-3.md#ncaa_mbb_player_stats) | Aggregate bigballR-contract play-by-play into per-player box stats. |
 | [ncaa_mbb_possessions](additional/stats-ncaa-org-3.md#ncaa_mbb_possessions) | Aggregate bigballR-contract play-by-play into one row per possession. |
 | [ncaa_mbb_shot_locations](additional/stats-ncaa-org-3.md#ncaa_mbb_shot_locations) | Scrape MBB shot locations for one or more games (bigballR |
 | [ncaa_mbb_team_stats](additional/stats-ncaa-org-3.md#ncaa_mbb_team_stats) | Aggregate bigballR-contract play-by-play into per-team game stats. |
-| [normalize_player_key](additional/stats-ncaa-org-3.md#normalize_player_key) | Normalize a player name-code so possessions and rosters agree. |
-| [observed_pairs](additional/stats-ncaa-org-3.md#observed_pairs) | Distinct `(team, player)` pairs across the ten on-floor slots. |
-| [phase1_shot_event_enrichment](additional/stats-ncaa-org-3.md#phase1_shot_event_enrichment) | The court-geometry enrichment pass: ascending time, coordinate |
-| [playwright_transport](additional/stats-ncaa-org-3.md#playwright_transport) | Build the **suggested** stats.ncaa.org game-detail scraping transport. |
-| [possession_deciles](additional/stats-ncaa-org-3.md#possession_deciles) | Equal-count possession bins: median of every SE column, mean of every coverage flag. |
-| [remove_diacritics](additional/stats-ncaa-org-3.md#remove_diacritics) | Strip diacritical marks, e.g. `"Juhász"` -> `"Juhasz"` |
-| [remove_html_encoding](additional/stats-ncaa-org-3.md#remove_html_encoding) | Undo a handful of literal HTML entity escapes (``ExtractorUtils |
-| [reorder_and_reverse](additional/stats-ncaa-org-3.md#reorder_and_reverse) | Orders same-minute play-by-play events so subs never enclose the plays |
-| [reset_config](additional/stats-ncaa-org-3.md#reset_config) | Reset the active config to its env-var-derived defaults. |
-| [resolve_possessions](additional/stats-ncaa-org-3.md#resolve_possessions) | Attach a `player_id` to each of the ten on-floor slots. |
-| [right_kind_of_shot](additional/stats-ncaa-org-3.md#right_kind_of_shot) | Whether `pbp_event`'s shot type is compatible with `shot`'s |
-| [run_iterative_adjustment_with_hca](additional/stats-ncaa-org-3.md#run_iterative_adjustment_with_hca) | Iterative SoS + HCA fixed-point solver (`runIterativeAdjustmentWithHCA`, `ts:306-527`). |
-| [same_school](additional/stats-ncaa-org-3.md#same_school) | Whether two team-name spellings denote the same school. |
-| [season_slice](additional/stats-ncaa-org-3.md#season_slice) | Cut a POOLED fit's players back to ONE season's participants and exposure. |
-| [select_contains](additional/stats-ncaa-org-3.md#select_contains) | JSoup `root.select(sel + ":contains(text)")`: candidates whose full |
-| [select_matching](additional/stats-ncaa-org-3.md#select_matching) | JSoup `root.select(sel + ":matches(regex)")`: candidates whose full |
-| [select_matching_own](additional/stats-ncaa-org-3.md#select_matching_own) | JSoup `root.select(sel + ":matchesOwn(regex)")`: candidates whose |
-| [shot_js_to_html](additional/stats-ncaa-org-3.md#shot_js_to_html) | Converts client-side `addShot(...)` JS calls into parseable |
-| [shot_value](additional/stats-ncaa-org-3.md#shot_value) | Classify a play-by-play event string as a 3, a 2, or an assist |
-| [sides_from_box](additional/stats-ncaa-org-3.md#sides_from_box) | Lets the play-by-play and shot parsers reuse the pairing `get_box_lineup` |
-| [solve_rapm_league](additional/stats-ncaa-org-3.md#solve_rapm_league) | Weighted sparse joint O/D ridge over matchup stints. |
-| [split_half_se_check](additional/stats-ncaa-org-3.md#split_half_se_check) | Odd-vs-even-game refit: are the standard errors on the right scale? |
-| [stack_seasons](additional/stats-ncaa-org-3.md#stack_seasons) | Pool several seasons' stints into ONE decayed-weight design for `target`. |
-| [start_time_from_period](additional/stats-ncaa-org-3.md#start_time_from_period) | The game-clock time (minutes elapsed) a period starts at. |
-| [stint_exposure](additional/stats-ncaa-org-3.md#stint_exposure) | PLAYED, never a count of possessions the fit chose to believe. Callers that |
-| [sum_event_stats](additional/stats-ncaa-org-3.md#sum_event_stats) | Field-wise add two :class:`~sportsdataverse.mbb.mbb_ncaa_models |
-| [sum_shot_infos](additional/stats-ncaa-org-3.md#sum_shot_infos) | Field-wise sum a list of :class:`~sportsdataverse.mbb.mbb_ncaa_models |
-| [td_at](additional/stats-ncaa-org-3.md#td_at) | JSoup `row >?> element("td:eq(n)")`: the `n`-th `<td>` child. |
-| [team_aggregate](additional/stats-ncaa-org-4.md#team_aggregate) | Model-implied team ratings from player coefficients. |
-| [transform_shot_location](additional/stats-ncaa-org-4.md#transform_shot_location) | Transforms a raw SVG pixel location into feet from the basket, always |
-| [update_config](additional/stats-ncaa-org-4.md#update_config) | Update the active config in place. |
-| [validate_box_score](additional/stats-ncaa-org-4.md#validate_box_score) | Checks there are no duplicates in the lineup (``BoxscoreParser |
-| [validate_lineup](additional/stats-ncaa-org-4.md#validate_lineup) | Flags a lineup stint as internally inconsistent, via 3 independent |
+| [ncaa_pbp_canonical](additional/stats-ncaa-org-3.md#ncaa_pbp_canonical) | Add the canonical cross-league columns to `ncaa_{mbb,wbb}_pbp` rows. |
+| [ncaa_pbp_shot_locations](additional/stats-ncaa-org-4.md#ncaa_pbp_shot_locations) | Add the shot chart's location to each field goal of the stats.ncaa.org play-by-play release. |
+| [ncaa_possessions_canonical](additional/stats-ncaa-org-4.md#ncaa_possessions_canonical) | Add the NBA possessions release's columns to `ncaa_{mbb,wbb}_possessions` rows. |
+| [normalize_player_key](additional/stats-ncaa-org-4.md#normalize_player_key) | Normalize a player name-code so possessions and rosters agree. |
+| [observed_pairs](additional/stats-ncaa-org-4.md#observed_pairs) | Distinct `(team, player)` pairs across the ten on-floor slots. |
+| [phase1_shot_event_enrichment](additional/stats-ncaa-org-4.md#phase1_shot_event_enrichment) | The court-geometry enrichment pass: ascending time, coordinate |
+| [playwright_transport](additional/stats-ncaa-org-4.md#playwright_transport) | Build the **suggested** stats.ncaa.org game-detail scraping transport. |
+| [possession_deciles](additional/stats-ncaa-org-4.md#possession_deciles) | Equal-count possession bins: median of every SE column, mean of every coverage flag. |
+| [remove_diacritics](additional/stats-ncaa-org-4.md#remove_diacritics) | Strip diacritical marks, e.g. `"Juhász"` -> `"Juhasz"` |
+| [remove_html_encoding](additional/stats-ncaa-org-4.md#remove_html_encoding) | Undo a handful of literal HTML entity escapes (``ExtractorUtils |
+| [reorder_and_reverse](additional/stats-ncaa-org-4.md#reorder_and_reverse) | Orders same-minute play-by-play events so subs never enclose the plays |
+| [reset_config](additional/stats-ncaa-org-4.md#reset_config) | Reset the active config to its env-var-derived defaults. |
+| [resolve_possessions](additional/stats-ncaa-org-4.md#resolve_possessions) | Attach a `player_id` to each of the ten on-floor slots. |
+| [right_kind_of_shot](additional/stats-ncaa-org-4.md#right_kind_of_shot) | Whether `pbp_event`'s shot type is compatible with `shot`'s |
+| [run_iterative_adjustment_with_hca](additional/stats-ncaa-org-4.md#run_iterative_adjustment_with_hca) | Iterative SoS + HCA fixed-point solver (`runIterativeAdjustmentWithHCA`, `ts:306-527`). |
+| [same_school](additional/stats-ncaa-org-4.md#same_school) | Whether two team-name spellings denote the same school. |
+| [season_slice](additional/stats-ncaa-org-4.md#season_slice) | Cut a POOLED fit's players back to ONE season's participants and exposure. |
+| [select_contains](additional/stats-ncaa-org-4.md#select_contains) | JSoup `root.select(sel + ":contains(text)")`: candidates whose full |
+| [select_matching](additional/stats-ncaa-org-5.md#select_matching) | JSoup `root.select(sel + ":matches(regex)")`: candidates whose full |
+| [select_matching_own](additional/stats-ncaa-org-5.md#select_matching_own) | JSoup `root.select(sel + ":matchesOwn(regex)")`: candidates whose |
+| [shot_js_to_html](additional/stats-ncaa-org-5.md#shot_js_to_html) | Converts client-side `addShot(...)` JS calls into parseable |
+| [shot_value](additional/stats-ncaa-org-5.md#shot_value) | Classify a play-by-play event string as a 3, a 2, or an assist |
+| [sides_from_box](additional/stats-ncaa-org-5.md#sides_from_box) | Lets the play-by-play and shot parsers reuse the pairing `get_box_lineup` |
+| [solve_rapm_league](additional/stats-ncaa-org-5.md#solve_rapm_league) | Weighted sparse joint O/D ridge over matchup stints. |
+| [split_half_se_check](additional/stats-ncaa-org-5.md#split_half_se_check) | Odd-vs-even-game refit: are the standard errors on the right scale? |
+| [stack_seasons](additional/stats-ncaa-org-5.md#stack_seasons) | Pool several seasons' stints into ONE decayed-weight design for `target`. |
+| [start_time_from_period](additional/stats-ncaa-org-5.md#start_time_from_period) | The game-clock time (minutes elapsed) a period starts at. |
+| [stint_exposure](additional/stats-ncaa-org-5.md#stint_exposure) | PLAYED, never a count of possessions the fit chose to believe. Callers that |
+| [sum_event_stats](additional/stats-ncaa-org-5.md#sum_event_stats) | Field-wise add two :class:`~sportsdataverse.mbb.mbb_ncaa_models |
+| [sum_shot_infos](additional/stats-ncaa-org-5.md#sum_shot_infos) | Field-wise sum a list of :class:`~sportsdataverse.mbb.mbb_ncaa_models |
+| [td_at](additional/stats-ncaa-org-5.md#td_at) | JSoup `row >?> element("td:eq(n)")`: the `n`-th `<td>` child. |
+| [team_aggregate](additional/stats-ncaa-org-5.md#team_aggregate) | Model-implied team ratings from player coefficients. |
+| [transform_shot_location](additional/stats-ncaa-org-5.md#transform_shot_location) | Transforms a raw SVG pixel location into feet from the basket, always |
+| [update_config](additional/stats-ncaa-org-5.md#update_config) | Update the active config in place. |
+| [validate_box_score](additional/stats-ncaa-org-5.md#validate_box_score) | Checks there are no duplicates in the lineup (``BoxscoreParser |
+| [validate_lineup](additional/stats-ncaa-org-5.md#validate_lineup) | Flags a lineup stint as internally inconsistent, via 3 independent |
 
 ## KenPom
 
@@ -225,6 +228,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [mbb_pbp_disk](additional/play-by-play-processing.md#mbb_pbp_disk) | Read a saved ESPN MBB play-by-play payload from disk. |
 | [mbb_shot_data](additional/play-by-play-processing.md#mbb_shot_data) | Season(s) of shots in the canonical frame (the spine's data entry point). |
 | [ncaa_mbb_game_pbp](additional/play-by-play-processing.md#ncaa_mbb_game_pbp) | Scrape one MBB game's play-by-play (bigballR `scrape_game`). |
+| [repair_espn_pbp_order](additional/play-by-play-processing.md#repair_espn_pbp_order) | Apply the named in-tick order repairs R1 and R2 to ESPN basketball play-by-play. |
 | [shot_events_to_frame](additional/play-by-play-processing.md#shot_events_to_frame) | Flatten NCAA HTML `ShotEvent` objects to the canonical frame. |
 
 ## Models and calculators
@@ -386,12 +390,13 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [mbb_game_stints](additional/analytics-2.md#mbb_game_stints) | College game stints: per player and game, every stretch on the floor with its clock, points and possessions. |
 | [mbb_game_units](additional/analytics-2.md#mbb_game_units) | College in-game units: per 1- to 5-man set of teammates and game, ratings, four factors and shot zones. |
 | [mbb_lineup_seasons](additional/analytics-3.md#mbb_lineup_seasons) | College lineup seasons: 2-, 3- and 5-man units with ratings, four factors and shot zones. |
+| [mbb_matchup_stints](additional/analytics-3.md#mbb_matchup_stints) | College matchup stints: per game, each stretch with the same ten players on the floor. |
 | [mbb_official_seasons](additional/analytics-3.md#mbb_official_seasons) | Men's college official season profiles: games, fouls and FTA per game, pace and home splits. |
 | [mbb_play_styles](additional/analytics-3.md#mbb_play_styles) | College player play-style archetypes: box, shot and lineup-role features (BB-D20). |
 | [mbb_player_game_expected_box](additional/analytics-3.md#mbb_player_game_expected_box) | Men's college points, rebounds and assists per player-game against his season, per minute and usage-adjusted. |
 | [mbb_player_on_off](additional/analytics-3.md#mbb_player_on_off) | College player on/off: each player's team with him on the floor and without him, per team-season. |
 | [mbb_player_season_box_rates](additional/analytics-3.md#mbb_player_season_box_rates) | Men's college per-36 points, rebounds and assists per player-season, ranked, with the season usage. |
-| [mbb_player_shot_zones](additional/analytics-3.md#mbb_player_shot_zones) | College season shot profile by zone per player: rim / mid / corner 3 / above-the-break 3. |
+| [mbb_player_shot_zones](additional/analytics-4.md#mbb_player_shot_zones) | College season shot profile by zone per player: rim / mid / corner 3 / above-the-break 3. |
 | [mbb_player_war](additional/analytics-4.md#mbb_player_war) | WAR and VORP per player-season, from our box BPM. |
 | [mbb_player_wowy](additional/analytics-4.md#mbb_player_wowy) | College WOWY pairs: a team's season with two teammates together, apart and both off, per pair. |
 | [mbb_shot_selection](additional/analytics-4.md#mbb_shot_selection) | Per shooter/team expected points per attempt vs the league-average mix. |
@@ -403,10 +408,10 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [mbb_team_game_four_factors](additional/analytics-4.md#mbb_team_game_four_factors) | College per team and game: the four factors in points against the season's league-average offense. |
 | [mbb_team_game_possessions](additional/analytics-4.md#mbb_team_game_possessions) | Per team and game: the college possession counts behind `mbb_team_season_rates`. |
 | [mbb_team_luck](additional/analytics-4.md#mbb_team_luck) | College luck and close-game record: Pythagorean expected wins vs actual wins, and close-game W-L. |
-| [mbb_team_season_flow](additional/analytics-4.md#mbb_team_season_flow) | College game flow per team and season, with ranks, percentiles and `_n`. |
+| [mbb_team_season_flow](additional/analytics-5.md#mbb_team_season_flow) | College game flow per team and season, with ranks, percentiles and `_n`. |
 | [mbb_team_season_rates](additional/analytics-5.md#mbb_team_season_rates) | College season team rates from possessions: ORtg/DRtg/net, tempo and the four factors, with splits. |
 | [mbb_team_shot_zones](additional/analytics-5.md#mbb_team_shot_zones) | College season shot profile by zone per team, for and allowed: rim / mid / corner 3 / above-the-break 3. |
-| [mbb_team_strength](additional/analytics-5.md#mbb_team_strength) | College team strength: adjusted ratings, SOS, SOV, tempo and the four factors. |
+| [mbb_team_strength](additional/analytics-6.md#mbb_team_strength) | College team strength: adjusted ratings, SOS, SOV, tempo and the four factors. |
 | [mbb_tournament_ineligible](additional/analytics-6.md#mbb_tournament_ineligible) | Division I basketball programs that could not play in the NCAA tournament, per season. |
 | [mbb_tournament_run_players](additional/analytics-6.md#mbb_tournament_run_players) | Each player's totals and per-game line over a run, against the player's regular season. |
 | [mbb_tournament_run_teams](additional/analytics-6.md#mbb_tournament_run_teams) | Each run's record and box totals: the sum of the team's game boxes in the tournament. |
@@ -418,14 +423,14 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [ncaa_mbb_lineups](additional/analytics-6.md#ncaa_mbb_lineups) | Aggregate bigballR-contract play-by-play into per-lineup stats. |
 | [ncaa_mbb_on_off](additional/analytics-6.md#ncaa_mbb_on_off) | Team stats for every on/off combination of the given players. |
 | [ncaa_mbb_player_combos](additional/analytics-6.md#ncaa_mbb_player_combos) | Team stats for every n-player combination on the court together. |
-| [ncaa_mbb_player_lineups](additional/analytics-6.md#ncaa_mbb_player_lineups) | Filter a lineups frame by on-court player membership. |
-| [ncaa_possession_rate_rows](additional/analytics-6.md#ncaa_possession_rate_rows) | Map `ncaa_{mbb,wbb}_possessions` rows onto the team-season-rates possession frame. |
-| [ncaa_score_rows](additional/analytics-6.md#ncaa_score_rows) | Map the stats.ncaa.org play-by-play onto the game-flow score rows. |
-| [ncaa_situation_rows](additional/analytics-6.md#ncaa_situation_rows) | Map `ncaa_{mbb,wbb}_possessions` rows onto the situational-splits possession frame. |
-| [ncaa_stint_rows](additional/analytics-6.md#ncaa_stint_rows) | Map the stats.ncaa.org pbp and possessions onto the stint-row frame. |
-| [ncaa_team_box_count_rows](additional/analytics-6.md#ncaa_team_box_count_rows) | Map `ncaa_{mbb,wbb}_team_box` rows onto the four-factor count frame. |
-| [ncaa_team_coaches](additional/analytics-6.md#ncaa_team_coaches) | Every team-season's head coach from a raw-repo tree of stats.ncaa.org roster pages. |
-| [ncaa_team_game_counts](additional/analytics-6.md#ncaa_team_game_counts) | Each team's shots, free throws, rebounds and turnovers per game, whole and with garbage time split out. |
+| [ncaa_mbb_player_lineups](additional/analytics-7.md#ncaa_mbb_player_lineups) | Filter a lineups frame by on-court player membership. |
+| [ncaa_possession_rate_rows](additional/analytics-7.md#ncaa_possession_rate_rows) | Map `ncaa_{mbb,wbb}_possessions` rows onto the team-season-rates possession frame. |
+| [ncaa_score_rows](additional/analytics-7.md#ncaa_score_rows) | Map the stats.ncaa.org play-by-play onto the game-flow score rows. |
+| [ncaa_situation_rows](additional/analytics-7.md#ncaa_situation_rows) | Map `ncaa_{mbb,wbb}_possessions` rows onto the situational-splits possession frame. |
+| [ncaa_stint_rows](additional/analytics-7.md#ncaa_stint_rows) | Map the stats.ncaa.org pbp and possessions onto the stint-row frame. |
+| [ncaa_team_box_count_rows](additional/analytics-7.md#ncaa_team_box_count_rows) | Map `ncaa_{mbb,wbb}_team_box` rows onto the four-factor count frame. |
+| [ncaa_team_coaches](additional/analytics-7.md#ncaa_team_coaches) | Every team-season's head coach from a raw-repo tree of stats.ncaa.org roster pages. |
+| [ncaa_team_game_counts](additional/analytics-7.md#ncaa_team_game_counts) | Each team's shots, free throws, rebounds and turnovers per game, whole and with garbage time split out. |
 | [order_lineup](additional/analytics-7.md#order_lineup) | Order a 5-man lineup `X1_X2_X3_X4_X5` into PG/SG/SF/PF/C slot order. |
 | [pos_class_to_score](additional/analytics-7.md#pos_class_to_score) | Ordinal "positional weight" for a position class, PG=1000..C=8000. |
 | [project_bracket](additional/analytics-7.md#project_bracket) | Select and seed a tournament field from a per-team résumé frame. |

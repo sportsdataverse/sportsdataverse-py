@@ -12,7 +12,7 @@ custom_edit_url: https://github.com/sportsdataverse/sportsdataverse-py/edit/main
 
 **ESPN** carries live scorecards, standings, and full match summaries for the world's
 most widely-played bat-and-ball game. `sportsdataverse-py` wraps that surface through
-the `sportsdataverse.cricket` module — one `league=` slug away from IPL, England's
+the `sportsdataverse.cricket` module — one `league=` id away from the IPL, England's
 county circuit, the ICC World Cup, and every other tournament ESPN indexes.
 
 ### Cricket in 30 seconds
@@ -73,8 +73,8 @@ import polars as pl
 from IPython.display import display
 import sportsdataverse.cricket as cricket
 
-# IPL (Indian Premier League) league slug — used throughout this notebook.
-# Other common slugs: 'eng.1' (England domestic), 'icc.worldcup' (ODI World Cup)
+# IPL (Indian Premier League) league id — used throughout this notebook.
+# ESPN names cricket leagues by number; pass another league's id to explore it.
 IPL = "8048"
 
 print("polars", pl.__version__)
@@ -309,6 +309,8 @@ if isinstance(summary_raw, dict):
 ```
 
     ✅ match summary 1535465
+
+
     Top-level keys: ['notes', 'gameInfo', 'debuts', 'rosters', 'matchcards', 'leaders', 'article', 'videos', 'news', 'header', 'wallclockAvailable', 'meta', 'standings']
 
 
@@ -526,8 +528,6 @@ else:
 ```
 
     <class 'polars.dataframe.frame.DataFrame'> (11, 12)
-
-
     <class 'pandas.DataFrame'>
 
 
@@ -558,11 +558,11 @@ else:
     │ ---                             ┆ ---                  ┆ ---          │
     │ str                             ┆ str                  ┆ str          │
     ╞═════════════════════════════════╪══════════════════════╪══════════════╡
-    │ Stuart Law resigns as Nepal me… ┆ 2026-11-30T18:27:06Z ┆ HeadlineNews │
-    │ Taide's 53-ball 88 sets up com… ┆ 2026-11-30T16:40:05Z ┆ Recap        │
-    │ Prasad trumps Suryakumar and D… ┆ 2026-11-30T16:39:22Z ┆ Recap        │
-    │ Chahar leads Rajasthan's demol… ┆ 2026-11-30T16:39:52Z ┆ Recap        │
-    │ Litton: Bangladesh 'haven't co… ┆ 2026-11-30T16:24:14Z ┆ HeadlineNews │
+    │ Powerhouse Perth Scorchers emb… ┆ 2026-12-07T04:46:53Z ┆ Story        │
+    │ Rawat included for ODIs in Sou… ┆ 2026-12-07T04:46:53Z ┆ HeadlineNews │
+    │ Even without sandpaper, Austra… ┆ 2026-12-06T23:01:18Z ┆ Story        │
+    │ Safvan, Salam power Baroda to … ┆ 2026-12-06T16:00:02Z ┆ Recap        │
+    │ Liam Patterson-White: 'I pride… ┆ 2026-12-06T14:50:48Z ┆ Story        │
     └─────────────────────────────────┴──────────────────────┴──────────────┘
 
 
@@ -740,11 +740,10 @@ December returns an empty `events` list. The parser returns a zero-row frame
 (never raises), so your code doesn't need to guard against exceptions —
 only against `.height == 0`.
 
-**League slugs vary.**
-ESPN doesn't publish a canonical slug list. Common IPL slug is `"8048"`;
-England's county T20 Blast uses `"eng.t20"`. Use
-`espn_cricket_league_root(league=slug, return_parsed=False)` to verify that
-a slug resolves before building a pipeline around it.
+**League ids vary.**
+ESPN names cricket leagues by number and doesn't publish a list; the IPL is `"8048"`.
+Use `espn_cricket_scoreboard(league=league_id, return_parsed=False)` to check
+that an id resolves on Site v2. The Core v2 wrappers serve no cricket league.
 
 **`parse_cricket_summary` section `standings` reflects in-tournament state.**
 The standings embedded inside a match summary are a snapshot at match time.
@@ -785,9 +784,8 @@ for name, df in empty_frames.items():
 - 🔑 **`event_id` lookup** — the scoreboard frame's `event_id` column is the
   key that unlocks the full summary. Build a pipeline:
   `scoreboard → filter completed → event_id → summary → batting/bowling`.
-- 🌍 **Other leagues** — swap the `league=` slug to explore England county
-  (`"eng.1"`), ICC Men's/Women's World Cup, PSL, BBL, and more. The
-  parsers and workflow are identical across leagues.
+- 🌍 **Other leagues** — ESPN names cricket leagues by number: pass another
+  league's id as `league=`. The parsers and workflow are identical across leagues.
 - 🐼 Pass `return_as_pandas=True` for pandas, or `return_parsed=False` on
   any `espn_cricket_*` wrapper for the raw ESPN JSON.
 - 🎯 **Player depth** — `espn_cricket_player_info`, `espn_cricket_player_gamelog`,

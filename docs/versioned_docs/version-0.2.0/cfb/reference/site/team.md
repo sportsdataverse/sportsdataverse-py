@@ -9,7 +9,7 @@ toc_max_heading_level: 2
 
 ## espn_cfb_teams_site
 
-ESPN endpoint.
+Teams site.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/football/college-football/teams`
 
@@ -56,9 +56,13 @@ ESPN endpoint.
 espn_cfb_teams_site()
 ```
 
+### See Also {#espn_cfb_teams_site-see-also}
+
+- [`espn_cfb_teams_core`](../core/other.md#espn_cfb_teams_core) — the Core v2 index of team `$ref` pointers.
+
 ## espn_cfb_team
 
-ESPN endpoint.
+Team.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/football/college-football/teams/{team_id}`
 
@@ -132,9 +136,13 @@ ESPN endpoint.
 espn_cfb_team(team_id='4')
 ```
 
+### See Also {#espn_cfb_team-see-also}
+
+- [`espn_cfb_team_core`](../core/other.md#espn_cfb_team_core) — the same team from Core v2.
+
 ## espn_cfb_team_roster
 
-ESPN endpoint.
+Team roster.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/football/college-football/teams/{team_id}/roster`
 
@@ -226,7 +234,7 @@ espn_cfb_team_roster(team_id='4')
 
 ## espn_cfb_team_schedule
 
-ESPN endpoint.
+Team schedule.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/football/college-football/teams/{team_id}/schedule`
 
@@ -275,7 +283,7 @@ espn_cfb_team_schedule(team_id='4')
 
 ## espn_cfb_team_record
 
-Deprecated: ESPN answers this team route with an empty object.
+Deprecated, removed in 0.4.0; use `espn_cfb_team` instead. ESPN answers this team route with an empty object.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/football/college-football/teams/{team_id}/record`
 
@@ -307,9 +315,13 @@ No returns table is published for this endpoint: no capture: ESPN answers an emp
 espn_cfb_team_record(team_id='4')
 ```
 
+### See Also {#espn_cfb_team_record-see-also}
+
+- [`espn_cfb_team`](team.md#espn_cfb_team) — its replacement; this wrapper is deprecated.
+
 ## espn_cfb_team_depthcharts
 
-ESPN endpoint.
+Team depth charts.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/football/college-football/teams/{team_id}/depthcharts`
 
@@ -343,7 +355,7 @@ espn_cfb_team_depthcharts(team_id='4')
 
 ## espn_cfb_team_injuries
 
-Deprecated: ESPN answers this team route with an empty object.
+Deprecated, removed in 0.4.0; use `espn_cfb_injuries` instead. ESPN answers this team route with an empty object.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/football/college-football/teams/{team_id}/injuries`
 
@@ -359,9 +371,9 @@ Deprecated: ESPN answers this team route with an empty object.
 
 | col_name | type | description |
 |---|---|---|
-| `id` | Int64 | ESPN numeric identifier for the athlete. |
-| `display_name` | String | Athlete's full display name as shown on ESPN. |
-| `injuries` | String | Injury entries for the athlete (list of dicts, stringified): status, type, details, dates. |
+| `id` | Int64 | ESPN numeric identifier for the team. |
+| `display_name` | String | Team's full display name as shown on ESPN (e.g., "Atlanta Hawks"); each row is one team. |
+| `injuries` | String | Injury entries for the team's athletes (list of dicts, stringified): each names the athlete and carries status, type, details, dates and ESPN's comments. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -379,9 +391,13 @@ Deprecated: ESPN answers this team route with an empty object.
 espn_cfb_team_injuries(team_id='4')
 ```
 
+### See Also {#espn_cfb_team_injuries-see-also}
+
+- [`espn_cfb_injuries`](other.md#espn_cfb_injuries) — its replacement; this wrapper is deprecated.
+
 ## espn_cfb_team_transactions
 
-Deprecated: ESPN answers this team route with an empty object.
+Deprecated, removed in 0.4.0; use `espn_cfb_transactions` instead. ESPN answers this team route with an empty object.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/football/college-football/teams/{team_id}/transactions`
 
@@ -413,9 +429,13 @@ No returns table is published for this endpoint: no capture: ESPN answers an emp
 espn_cfb_team_transactions(team_id='4')
 ```
 
+### See Also {#espn_cfb_team_transactions-see-also}
+
+- [`espn_cfb_transactions`](other.md#espn_cfb_transactions) — its replacement; this wrapper is deprecated.
+
 ## espn_cfb_team_history
 
-Deprecated: ESPN answers this team route with an empty object.
+Deprecated, removed in 0.4.0. ESPN answers this team route with an empty object.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/football/college-football/teams/{team_id}/history`
 
@@ -449,7 +469,7 @@ espn_cfb_team_history(team_id='4')
 
 ## espn_cfb_team_news
 
-Deprecated: ESPN answers this team route with an empty object.
+Deprecated, removed in 0.4.0; use `espn_cfb_news` instead. ESPN answers this team route with an empty object.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/football/college-football/teams/{team_id}/news`
 
@@ -504,9 +524,13 @@ Deprecated: ESPN answers this team route with an empty object.
 espn_cfb_team_news(team_id='4')
 ```
 
+### See Also {#espn_cfb_team_news-see-also}
+
+- [`espn_cfb_news`](other.md#espn_cfb_news) — its replacement; this wrapper is deprecated.
+
 ## espn_cfb_team_leaders
 
-Deprecated: ESPN answers this team route with an empty object.
+Deprecated, removed in 0.4.0; use `espn_cfb_season_type_leaders` instead. ESPN answers this team route with an empty object.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/football/college-football/teams/{team_id}/leaders`
 
@@ -537,3 +561,7 @@ No returns table is published for this endpoint: no capture: ESPN answers an emp
 ```python
 espn_cfb_team_leaders(team_id='4')
 ```
+
+### See Also {#espn_cfb_team_leaders-see-also}
+
+- [`espn_cfb_season_type_leaders`](../core/season.md#espn_cfb_season_type_leaders) — its replacement; this wrapper is deprecated.

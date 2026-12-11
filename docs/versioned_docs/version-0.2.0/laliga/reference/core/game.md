@@ -9,7 +9,7 @@ toc_max_heading_level: 2
 
 ## espn_laliga_game_competition
 
-ESPN endpoint.
+Event competition.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/esp.1/events/{event_id}/competitions/{cid}`
 
@@ -126,7 +126,7 @@ espn_laliga_game_competition(event_id='401584793')
 
 ## espn_laliga_game_teams
 
-ESPN endpoint.
+Event competitors.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/esp.1/events/{event_id}/competitions/{cid}/competitors`
 
@@ -178,7 +178,7 @@ espn_laliga_game_teams(event_id='401584793')
 
 ## espn_laliga_game_team
 
-ESPN endpoint.
+Event competitor.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/esp.1/events/{event_id}/competitions/{cid}/competitors/{team_id}`
 
@@ -229,7 +229,7 @@ espn_laliga_game_team(event_id='401584793', team_id='4')
 
 ## espn_laliga_game_team_roster
 
-ESPN endpoint.
+Event competitor roster.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/esp.1/events/{event_id}/competitions/{cid}/competitors/{team_id}/roster`
 
@@ -271,7 +271,7 @@ espn_laliga_game_team_roster(event_id='401584793', team_id='4')
 
 ## espn_laliga_game_team_linescores
 
-ESPN endpoint.
+Event competitor linescores.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/esp.1/events/{event_id}/competitions/{cid}/competitors/{team_id}/linescores`
 
@@ -285,9 +285,16 @@ ESPN endpoint.
 
 ### Returns {#espn_laliga_game_team_linescores-returns}
 
-**`return_parsed=True`** (default) — the output of `parse_event_competitor_linescores`; pass `return_as_pandas=True` for a `pandas.DataFrame`.
+**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
 
-No returns table is published for this endpoint: no capture: the page holds zero items (count 0) in nba with the documented example arguments (2026-10-07).
+| col_name | type | description |
+|---|---|---|
+| `period` | Int64 | Period number as ESPN numbers it (quarter, half, inning or period, depending on the sport; later numbers are overtime or extra periods). When ESPN omits it, the item's position in the list (1 = first). |
+| `$ref` | String | Core v2 URL of this period's linescore resource. |
+| `value` | Float64 | Score the competitor recorded in the period (points, runs or goals, depending on the sport). |
+| `display_value` | String | The period's score as ESPN displays it (a string, e.g., "24"). |
+| `source_id` | Int64 | ESPN id of the linescore's data source (e.g., 1). |
+| `source_description` | String | ESPN's name for the linescore's data source (e.g., "Basic/Manual"). |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -307,7 +314,7 @@ espn_laliga_game_team_linescores(event_id='401584793', team_id='4')
 
 ## espn_laliga_game_team_statistics
 
-ESPN endpoint.
+Event competitor statistics.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/esp.1/events/{event_id}/competitions/{cid}/competitors/{team_id}/statistics`
 
@@ -351,7 +358,7 @@ espn_laliga_game_team_statistics(event_id='401584793', team_id='4')
 
 ## espn_laliga_game_team_record
 
-ESPN endpoint.
+Event competitor record.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/esp.1/events/{event_id}/competitions/{cid}/competitors/{team_id}/record`
 
@@ -387,7 +394,7 @@ espn_laliga_game_team_record(event_id='401584793', team_id='4')
 
 ## espn_laliga_game_team_leaders
 
-ESPN endpoint.
+Event competitor leaders.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/esp.1/events/{event_id}/competitions/{cid}/competitors/{team_id}/leaders`
 
@@ -423,7 +430,7 @@ espn_laliga_game_team_leaders(event_id='401584793', team_id='4')
 
 ## espn_laliga_game_odds
 
-ESPN endpoint.
+Event odds.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/esp.1/events/{event_id}/competitions/{cid}/odds`
 
@@ -636,7 +643,7 @@ espn_laliga_game_odds(event_id='401584793')
 
 ## espn_laliga_game_probabilities
 
-ESPN endpoint.
+Event probabilities.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/esp.1/events/{event_id}/competitions/{cid}/probabilities`
 
@@ -691,7 +698,7 @@ espn_laliga_game_probabilities(event_id='401584793')
 
 ## espn_laliga_game_plays
 
-ESPN endpoint.
+Event plays.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/esp.1/events/{event_id}/competitions/{cid}/plays`
 
@@ -755,7 +762,7 @@ espn_laliga_game_plays(event_id='401584793')
 
 ## espn_laliga_game_play
 
-ESPN endpoint.
+Event play.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/esp.1/events/{event_id}/competitions/{cid}/plays/{play_id}`
 
@@ -818,7 +825,7 @@ espn_laliga_game_play(event_id='401584793', play_id='1')
 
 ## espn_laliga_game_play_personnel
 
-ESPN endpoint.
+Event play personnel.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/esp.1/events/{event_id}/competitions/{cid}/plays/{play_id}/personnel`
 
@@ -854,7 +861,7 @@ espn_laliga_game_play_personnel(event_id='401584793', play_id='1')
 
 ## espn_laliga_game_situation
 
-ESPN endpoint.
+Event situation.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/esp.1/events/{event_id}/competitions/{cid}/situation`
 
@@ -904,7 +911,7 @@ espn_laliga_game_situation(event_id='401584793')
 
 ## espn_laliga_game_status
 
-ESPN endpoint.
+Event status.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/esp.1/events/{event_id}/competitions/{cid}/status`
 
@@ -951,7 +958,7 @@ espn_laliga_game_status(event_id='401584793')
 
 ## espn_laliga_game_officials
 
-ESPN endpoint.
+Event officials.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/esp.1/events/{event_id}/competitions/{cid}/officials`
 
@@ -999,7 +1006,7 @@ espn_laliga_game_officials(event_id='401584793')
 
 ## espn_laliga_game_broadcasts
 
-ESPN endpoint.
+Event broadcasts.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/esp.1/events/{event_id}/competitions/{cid}/broadcasts`
 
@@ -1058,7 +1065,7 @@ espn_laliga_game_broadcasts(event_id='401584793')
 
 ## espn_laliga_game_predictor
 
-ESPN endpoint.
+Event predictor.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/esp.1/events/{event_id}/competitions/{cid}/predictor`
 
@@ -1101,7 +1108,7 @@ espn_laliga_game_predictor(event_id='401584793')
 
 ## espn_laliga_game_powerindex
 
-ESPN endpoint.
+Event power index.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/esp.1/events/{event_id}/competitions/{cid}/powerindex`
 
@@ -1142,7 +1149,7 @@ espn_laliga_game_powerindex(event_id='401584793')
 
 ## espn_laliga_game_propbets
 
-ESPN endpoint.
+Event prop bets.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/esp.1/events/{event_id}/competitions/{cid}/propbets`
 
@@ -1177,7 +1184,7 @@ espn_laliga_game_propbets(event_id='401584793')
 
 ## espn_laliga_game_leaders
 
-ESPN endpoint.
+Event leaders.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/esp.1/events/{event_id}/competitions/{cid}/leaders`
 
@@ -1212,7 +1219,7 @@ espn_laliga_game_leaders(event_id='401584793')
 
 ## espn_laliga_game_scoringplays
 
-ESPN endpoint.
+Event scoring plays.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/esp.1/events/{event_id}/competitions/{cid}/scoringplays`
 
@@ -1247,7 +1254,7 @@ espn_laliga_game_scoringplays(event_id='401584793')
 
 ## espn_laliga_game_official_detail
 
-ESPN endpoint.
+Event official detail.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/esp.1/events/{event_id}/competitions/{cid}/officials/{official_id}`
 

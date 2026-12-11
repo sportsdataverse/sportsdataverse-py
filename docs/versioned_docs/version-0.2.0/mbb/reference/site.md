@@ -11,7 +11,7 @@ toc_max_heading_level: 2
 
 ## espn_mbb_scoreboard
 
-ESPN endpoint.
+Scoreboard.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard`
 
@@ -100,7 +100,7 @@ espn_mbb_scoreboard(dates='20240115')
 
 ## espn_mbb_summary
 
-ESPN endpoint.
+Summary.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary`
 
@@ -362,7 +362,7 @@ espn_mbb_summary()
 
 ## espn_mbb_calendar_site
 
-ESPN endpoint.
+Calendar.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/calendar`
 
@@ -395,7 +395,7 @@ espn_mbb_calendar_site()
 
 ## espn_mbb_news
 
-ESPN endpoint.
+News.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/news`
 
@@ -404,6 +404,7 @@ ESPN endpoint.
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
 | `limit` | `limit` |  |  | `Y` | Maximum number of items to return. |
+| `team` | `team` |  |  | `Y` | ESPN team id; only that team's articles. Omitted, the whole league's feed. |
 
 ### Returns {#espn_mbb_news-returns}
 
@@ -451,7 +452,7 @@ espn_mbb_news()
 
 ## espn_mbb_injuries
 
-ESPN endpoint.
+Injuries.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/injuries`
 
@@ -466,9 +467,9 @@ ESPN endpoint.
 
 | col_name | type | description |
 |---|---|---|
-| `id` | Int64 | ESPN numeric identifier for the athlete. |
-| `display_name` | String | Athlete's full display name as shown on ESPN. |
-| `injuries` | String | Injury entries for the athlete (list of dicts, stringified): status, type, details, dates. |
+| `id` | Int64 | ESPN numeric identifier for the team. |
+| `display_name` | String | Team's full display name as shown on ESPN (e.g., "Atlanta Hawks"); each row is one team. |
+| `injuries` | String | Injury entries for the team's athletes (list of dicts, stringified): each names the athlete and carries status, type, details, dates and ESPN's comments. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -486,9 +487,14 @@ ESPN endpoint.
 espn_mbb_injuries()
 ```
 
+### See Also {#espn_mbb_injuries-see-also}
+
+- [`espn_mbb_player_injuries`](core/player.md#espn_mbb_player_injuries) — one player's current injury report (Core v2).
+
+
 ## espn_mbb_transactions
 
-ESPN endpoint.
+Transactions.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/transactions`
 
@@ -534,7 +540,7 @@ espn_mbb_transactions()
 
 ## espn_mbb_conferences
 
-ESPN endpoint.
+Conferences.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/groups`
 
@@ -576,7 +582,7 @@ espn_mbb_conferences()
 
 ## espn_mbb_statistics_league
 
-ESPN endpoint.
+Statistics league.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/statistics`
 
@@ -609,7 +615,7 @@ espn_mbb_statistics_league()
 
 ## espn_mbb_draft
 
-ESPN endpoint.
+Draft.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/draft`
 
@@ -642,7 +648,7 @@ espn_mbb_draft()
 
 ## espn_mbb_teams_site
 
-ESPN endpoint.
+Teams site.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/teams`
 
@@ -689,9 +695,14 @@ ESPN endpoint.
 espn_mbb_teams_site()
 ```
 
+### See Also {#espn_mbb_teams_site-see-also}
+
+- [`espn_mbb_teams_core`](core/other.md#espn_mbb_teams_core) — the Core v2 index of team `$ref` pointers.
+
+
 ## espn_mbb_team
 
-ESPN endpoint.
+Team.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/teams/{team_id}`
 
@@ -765,9 +776,14 @@ ESPN endpoint.
 espn_mbb_team(team_id='4')
 ```
 
+### See Also {#espn_mbb_team-see-also}
+
+- [`espn_mbb_team_core`](core/other.md#espn_mbb_team_core) — the same team from Core v2.
+
+
 ## espn_mbb_team_roster
 
-ESPN endpoint.
+Team roster.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/teams/{team_id}/roster`
 
@@ -847,7 +863,7 @@ espn_mbb_team_roster(team_id='4')
 
 ## espn_mbb_team_schedule
 
-ESPN endpoint.
+Team schedule.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/teams/{team_id}/schedule`
 
@@ -898,7 +914,7 @@ espn_mbb_team_schedule(team_id='4')
 
 ## espn_mbb_team_record
 
-Deprecated: ESPN answers this team route with an empty object.
+Deprecated, removed in 0.4.0; use `espn_mbb_team` instead. ESPN answers this team route with an empty object.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/teams/{team_id}/record`
 
@@ -930,9 +946,14 @@ No returns table is published for this endpoint: no capture: ESPN answers an emp
 espn_mbb_team_record(team_id='4')
 ```
 
+### See Also {#espn_mbb_team_record-see-also}
+
+- [`espn_mbb_team`](site.md#espn_mbb_team) — its replacement; this wrapper is deprecated.
+
+
 ## espn_mbb_team_depthcharts
 
-ESPN endpoint.
+Team depth charts.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/teams/{team_id}/depthcharts`
 
@@ -966,7 +987,7 @@ espn_mbb_team_depthcharts(team_id='4')
 
 ## espn_mbb_team_injuries
 
-Deprecated: ESPN answers this team route with an empty object.
+Deprecated, removed in 0.4.0; use `espn_mbb_injuries` instead. ESPN answers this team route with an empty object.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/teams/{team_id}/injuries`
 
@@ -982,9 +1003,9 @@ Deprecated: ESPN answers this team route with an empty object.
 
 | col_name | type | description |
 |---|---|---|
-| `id` | Int64 | ESPN numeric identifier for the athlete. |
-| `display_name` | String | Athlete's full display name as shown on ESPN. |
-| `injuries` | String | Injury entries for the athlete (list of dicts, stringified): status, type, details, dates. |
+| `id` | Int64 | ESPN numeric identifier for the team. |
+| `display_name` | String | Team's full display name as shown on ESPN (e.g., "Atlanta Hawks"); each row is one team. |
+| `injuries` | String | Injury entries for the team's athletes (list of dicts, stringified): each names the athlete and carries status, type, details, dates and ESPN's comments. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -1002,9 +1023,14 @@ Deprecated: ESPN answers this team route with an empty object.
 espn_mbb_team_injuries(team_id='4')
 ```
 
+### See Also {#espn_mbb_team_injuries-see-also}
+
+- [`espn_mbb_injuries`](site.md#espn_mbb_injuries) — its replacement; this wrapper is deprecated.
+
+
 ## espn_mbb_team_transactions
 
-Deprecated: ESPN answers this team route with an empty object.
+Deprecated, removed in 0.4.0; use `espn_mbb_transactions` instead. ESPN answers this team route with an empty object.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/teams/{team_id}/transactions`
 
@@ -1036,9 +1062,14 @@ No returns table is published for this endpoint: no capture: ESPN answers an emp
 espn_mbb_team_transactions(team_id='4')
 ```
 
+### See Also {#espn_mbb_team_transactions-see-also}
+
+- [`espn_mbb_transactions`](site.md#espn_mbb_transactions) — its replacement; this wrapper is deprecated.
+
+
 ## espn_mbb_team_history
 
-Deprecated: ESPN answers this team route with an empty object.
+Deprecated, removed in 0.4.0. ESPN answers this team route with an empty object.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/teams/{team_id}/history`
 
@@ -1072,7 +1103,7 @@ espn_mbb_team_history(team_id='4')
 
 ## espn_mbb_team_news
 
-Deprecated: ESPN answers this team route with an empty object.
+Deprecated, removed in 0.4.0; use `espn_mbb_news` instead. ESPN answers this team route with an empty object.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/teams/{team_id}/news`
 
@@ -1127,9 +1158,14 @@ Deprecated: ESPN answers this team route with an empty object.
 espn_mbb_team_news(team_id='4')
 ```
 
+### See Also {#espn_mbb_team_news-see-also}
+
+- [`espn_mbb_news`](site.md#espn_mbb_news) — its replacement; this wrapper is deprecated.
+
+
 ## espn_mbb_team_leaders
 
-Deprecated: ESPN answers this team route with an empty object.
+Deprecated, removed in 0.4.0; use `espn_mbb_season_type_leaders` instead. ESPN answers this team route with an empty object.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/teams/{team_id}/leaders`
 
@@ -1161,9 +1197,14 @@ No returns table is published for this endpoint: no capture: ESPN answers an emp
 espn_mbb_team_leaders(team_id='4')
 ```
 
+### See Also {#espn_mbb_team_leaders-see-also}
+
+- [`espn_mbb_season_type_leaders`](core/season.md#espn_mbb_season_type_leaders) — its replacement; this wrapper is deprecated.
+
+
 ## espn_mbb_player_info
 
-ESPN endpoint.
+Athlete info.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/athletes/{athlete_id}`
 
@@ -1197,7 +1238,7 @@ espn_mbb_player_info(athlete_id='4239')
 
 ## espn_mbb_player_bio
 
-ESPN endpoint.
+Athlete bio.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/athletes/{athlete_id}/bio`
 
@@ -1231,7 +1272,7 @@ espn_mbb_player_bio(athlete_id='4239')
 
 ## espn_mbb_player_news
 
-ESPN endpoint.
+Deprecated, removed in 0.4.0; use `espn_mbb_player_overview` instead. ESPN answers this athlete route with no news of the athlete. The overview's parsed frame has no news either: call the overview with `return_parsed=False` and read the payload's `news` list.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/athletes/{athlete_id}/news`
 
@@ -1285,9 +1326,14 @@ ESPN endpoint.
 espn_mbb_player_news(athlete_id='4239')
 ```
 
+### See Also {#espn_mbb_player_news-see-also}
+
+- [`espn_mbb_player_overview`](web.md#espn_mbb_player_overview) — its replacement; this wrapper is deprecated.
+
+
 ## espn_mbb_standings
 
-ESPN endpoint.
+Standings.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/v2/sports/basketball/mens-college-basketball/standings`
 
@@ -1349,9 +1395,14 @@ ESPN endpoint.
 espn_mbb_standings()
 ```
 
+### See Also {#espn_mbb_standings-see-also}
+
+- [`espn_mbb_standings_core`](core/other.md#espn_mbb_standings_core) — the Core v2 `$ref` pointer to the current standings.
+
+
 ## espn_mbb_rankings
 
-ESPN endpoint.
+Rankings.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/rankings`
 

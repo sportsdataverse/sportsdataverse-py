@@ -20,9 +20,9 @@ Release: [cfb_ratings](https://github.com/sportsdataverse/sportsdataverse-data/r
 | `adj_def_epa` | Float64 | Opponent-adjusted EPA per play allowed, netted the same way as the offensive rating, so lower is better because it measures EPA surrendered. |
 | `adj_st_epa` | Float64 | Special-teams composite in EPA units: per-play mean EPA on field goals, punts, and kick returns, each centered on that unit's league mean and summed across the three units. |
 | `adj_net` | Float64 | adj_off_epa minus adj_def_epa, the team's overall efficiency rating in EPA per play; special teams is deliberately excluded. |
-| `fei_off` | Float64 | Drive-level offensive rating from a ridge fit on per-drive EPA, the Fremeau-style drive-efficiency counterpart to adj_off_epa. |
-| `fei_def` | Float64 | Drive-level defensive rating from the same per-drive ridge fit, on the same scale as fei_off. |
-| `fei_net` | Float64 | fei_off minus fei_def, the team's overall drive-efficiency rating, with the ridge's dropped reference team pinned at zero. |
+| `fei_off` | Float64 | Drive-level offensive rating from a ridge fit on per-drive EPA, the Fremeau-style drive-efficiency counterpart to adj_off_epa; EPA per drive over the average offense, so the average team sits at 0 (releases built before the league-relative fix measure from a reference team instead). |
+| `fei_def` | Float64 | Drive-level defensive rating from the same per-drive ridge fit, on the same scale as fei_off; EPA per drive allowed over the average defense, so lower is better (releases built before the league-relative fix measure from a reference team instead). |
+| `fei_net` | Float64 | fei_off minus fei_def, the team's overall drive-efficiency rating; the average team sits at 0 (in releases built before the league-relative fix, a reference team does). |
 | `games` | Int64 | Number of games included in the ATS summary. |
 | `off_pace` | Float64 | Tempo measure: scrimmage plays (pass plus rush) per game, centering near 65 and used as the pace input to the totals model. |
 | `off_rank` | Int64 | Dense rank of adj_off_epa in descending order, so rank 1 is the season's most efficient offense. |
@@ -460,9 +460,9 @@ ESPN restarts the week number at 1 for the postseason, so week <= N alone pulls 
 | col_name | type | description |
 |---|---|---|
 | `game_id` | Int64 | ESPN game identifier. |
-| `id` | String | 247Sports referencing id for the recruit. |
+| `id` | Int64 | 247Sports referencing id for the recruit. |
 | `play_id` | Int64 | ESPN play id, the same value as id as an Int64, under the name the game-story and win-probability frames use; sdv-py adds it at load when the release does not ship it. |
-| `sequenceNumber` | String |  |
+| `sequenceNumber` | Int64 |  |
 | `game_play_number` | Int64 | Sequential play number within the game (excludes timeouts/end markers). |
 | `drive.id` | String | ESPN's drive identifier, formed as the game id followed by the drive's sequence number within that game. |
 | `season` | Int64 | Season (4-digit year). |
@@ -489,7 +489,12 @@ ESPN restarts the week number at 1 for the postseason, so week <= N alone pulls 
 | `completion` | Boolean | Binary flag for a completed pass. |
 | `scoring_play` | Boolean | `TRUE` if the play resulted in a score. |
 | `statYardage` | Int64 | Yards gained on the play as ESPN reports it, negative on plays that lost yardage. |
-| `passer_player_name` | String | Display name of the passer -- the FIRST participant in that role on the play. |
+| `passer_player_name` | String | Display name of the passer -- the FIRST participant in that role on the play. The participant source holds from 2014; earlier seasons have no ESPN participants, so the name is parsed from the play text and the id matched on the game roster (null when unmatched). |
+| `passer_player_id` | Int64 | ESPN athlete id of the passer -- the FIRST participant in that role on the play. The participant source holds from 2014; earlier seasons have no ESPN participants, so the name is parsed from the play text and the id matched on the game roster (null when unmatched). |
+| `rusher_player_name` | String | Display name of the ball carrier on a rush -- the FIRST participant in that role on the play. The participant source holds from 2014; earlier seasons have no ESPN participants, so the name is parsed from the play text and the id matched on the game roster (null when unmatched). |
+| `rusher_player_id` | Int64 | ESPN athlete id of the ball carrier on a rush -- the FIRST participant in that role on the play. The participant source holds from 2014; earlier seasons have no ESPN participants, so the name is parsed from the play text and the id matched on the game roster (null when unmatched). |
+| `receiver_player_name` | String | Display name of the targeted receiver -- the FIRST participant in that role on the play. The participant source holds from 2014; earlier seasons have no ESPN participants, so the name is parsed from the play text and the id matched on the game roster (null when unmatched). |
+| `receiver_player_id` | Int64 | ESPN athlete id of the targeted receiver -- the FIRST participant in that role on the play. The participant source holds from 2014; earlier seasons have no ESPN participants, so the name is parsed from the play text and the id matched on the game roster (null when unmatched). |
 | `ep_before` | Float64 | Expected points value before the play (cfbfastR EPA model). |
 | `ep_after` | Float64 | Expected points value after the play (cfbfastR EPA model). |
 | `epa` | Float64 |  |

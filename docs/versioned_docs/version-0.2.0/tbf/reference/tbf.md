@@ -13,6 +13,12 @@ toc_max_heading_level: 2
 
 > **Note:** Coverage: season and competition are parameters (`bsl` Basketbol Super Ligi, back to 1966-67 in the league list; `tbl` second tier; `kbsl` women, both from 2015-16). Game wrappers serve FINISHED games only (an unfinished game raises AssetFetchError). Box scores exist from 2006-07 (no starters flagged that season); play-by-play and shots from 2025-26 only, an earlier finished game raises NoDataError. Every game carries a Genius LiveStats id (`genius_id`, joins the `genius` family) from 2018-19 on some seasons and on every game of 2025-26 and later. Birth dates, contact details, photos and logos are dropped. Names and category labels are Turkish; the column descriptions give the English gloss.
 
+**See also** (this API family):
+
+- [TBF](https://www.tbf.org.tr) — the Turkish Basketball Federation whose app backend these wrappers read
+- [wehoop](https://wehoop.sportsdataverse.org) — SportsDataverse women's basketball (R)
+- [hoopR](https://hoopR.sportsdataverse.org) — SportsDataverse men's basketball (R)
+
 ## Game
 
 | Function | Summary |
