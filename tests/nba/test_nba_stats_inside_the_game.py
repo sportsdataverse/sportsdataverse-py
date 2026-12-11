@@ -113,6 +113,36 @@ def test_an_empty_row_list_is_the_documented_frame(fn, fixture, key, extra, as_p
         assert dict(df.schema) == want
 
 
+def test_a_header_only_set_takes_the_documented_dtypes():
+    # an off-season body keeps its headers but no rows: every column was String, now the documented dtype
+    from tests.conftest import documented_schema
+
+    table = "native/nba_stats/gravityleaders"
+    want = documented_schema(table)
+    raw = {"resultSets": [{"name": "Leaders", "headers": list(want), "rowSet": []}]}
+    assert dict(parse_nba_stats_result_sets(raw, documented_table=table).schema) == want
+    assert parse_nba_stats_result_sets(raw).schema == pl.Schema(dict.fromkeys(want, pl.String))
+    # a named set may be a different set than the table describes, so it is never substituted
+    assert parse_nba_stats_result_sets({"resultSets": []}, result_set="Other", documented_table=table).width == 0
+
+
+def test_pandas_ids_are_nullable_integers_on_both_paths():
+    raw = json.loads((FIX / "cap_gravityleaders_nba.json").read_text(encoding="utf-8"))
+    full = parse_nba_stats_result_sets(raw, return_as_pandas=True)
+    empty = parse_nba_stats_result_sets(
+        {**raw, "leaders": []}, return_as_pandas=True, documented_table="native/nba_stats/gravityleaders"
+    )
+    ids = [c for c in full.columns if c.endswith("_id") and str(full[c].dtype).lower().startswith("int")]
+    assert ids and all(str(full[c].dtype) == str(empty[c].dtype) == "Int64" for c in ids)
+
+
+def test_a_row_that_carries_type_grouping_keeps_it():
+    out = parse_nba_stats_result_sets(
+        {"typeGrouping": "offense", "teamZoneDefense": [{"TEAM_ID": 1, "typeGrouping": "x"}]}
+    )
+    assert out["type_grouping"].to_list() == ["x"]
+
+
 def test_handlescore_video_data_is_a_json_string():
     df, _, raw = _run(nba_stats.nba_stats_handlescore, "cap_handlescore_nba.json")
     assert df.schema["video_data"] == pl.Utf8

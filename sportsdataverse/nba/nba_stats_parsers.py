@@ -93,7 +93,12 @@ def _result_sets(raw: dict) -> list:
         # the key to be the payload's only list keeps a multi-list body (an ESPN summary's ``leaders``) out
         records = raw[lists[0]]
         if isinstance(raw.get("typeGrouping"), str):  # zonedefenseteamleaders echoes its ``type``: defense or offense
-            records = [{**r, "TYPE_GROUPING": raw["typeGrouping"]} if isinstance(r, dict) else r for r in records]
+            records = [
+                {**r, "TYPE_GROUPING": raw["typeGrouping"]}
+                if isinstance(r, dict) and not any(str(k).replace("_", "").lower() == "typegrouping" for k in r)
+                else r  # a row that already carries the field keeps its own
+                for r in records
+            ]
         return [_row_list_result_set(_ROW_LIST_SETS[lists[0]], records)]
     known = [k for k in lists if k in _ROW_LIST_SETS]
     if known:
@@ -470,9 +475,13 @@ def parse_nba_stats_result_sets(
         return_as_pandas: When ``True``, convert the output to a pandas DataFrame
             (or dict of pandas DataFrames for multi-set responses). Defaults to
             ``False`` (polars output).
-        documented_table: The returns table (``native/nba_stats/<endpoint>``) a single-frame
-            result with no columns is replaced by, as a zero-row frame with its documented
-            columns. The generated wrappers pass their own; ``None`` keeps the zero-width frame.
+        documented_table: The returns table (``native/nba_stats/<endpoint>``) for an empty
+            single-frame result when ``result_set`` is ``None``: a result with no columns becomes
+            a zero-row frame with the table's columns and dtypes, and a header-only result keeps
+            its own columns, cast to the documented dtypes where no value changes. The table
+            describes the endpoint's default variant (``leaguedashptstats`` documents
+            SpeedDistance, say). The generated wrappers pass their own; ``None`` keeps the frame
+            as parsed.
 
     Returns:
         * ``pl.DataFrame`` (or ``pd.DataFrame``) when ``result_set`` is given or
@@ -521,18 +530,20 @@ def parse_nba_stats_result_sets(
             )
     frames: dict[str, pl.DataFrame] = {rs.get("name", f"set_{i}"): _to_frame(rs) for i, rs in enumerate(sets)}
 
+    from sportsdataverse._codegen_runtime import _empty_from_schema, _pandas_ids, _pin_documented
+
     def _maybe_pandas(df: pl.DataFrame) -> Union[pl.DataFrame, "pd.DataFrame"]:
-        return df.to_pandas() if return_as_pandas else df
+        return _pandas_ids(df) if return_as_pandas else df  # ids as nullable Int64, like the empty frame
 
     def _single(df: pl.DataFrame) -> Union[pl.DataFrame, "pd.DataFrame"]:
         if documented_table and not df.columns:  # an empty row list or a body with no result set (A-M12)
-            from sportsdataverse._codegen_runtime import _empty_from_schema
-
             return _empty_from_schema(documented_table, return_as_pandas=return_as_pandas)
+        if documented_table and df.height == 0:  # header-only (an off-season log): all-String columns
+            df = _pin_documented(documented_table, df)
         return _maybe_pandas(df)
 
-    if result_set is not None:
-        return _single(frames.get(result_set, pl.DataFrame()))
+    if result_set is not None:  # a named set may not be the one documented_table describes
+        return _maybe_pandas(frames.get(result_set, pl.DataFrame()))
     if not frames:
         return _single(pl.DataFrame())
     if len(frames) == 1:
