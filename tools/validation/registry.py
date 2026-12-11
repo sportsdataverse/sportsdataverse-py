@@ -117,9 +117,12 @@ def _read_parquet_glob(glob_expanded: str) -> pl.DataFrame:
     ``String`` in another raises ``SchemaError``. Fall back to a relaxed concat
     that supertypes the diverging columns (``Null`` + ``String`` -> ``String``).
 
-    ``vertical_relaxed`` still errors if the column *sets* differ across files,
-    so the ``schema_contract`` check keeps its teeth — this only heals dtype
-    divergence, it does not paper over a genuinely missing/extra column.
+    A season file that adds or drops columns (``nfl_model_pbp`` 2026 carries 30
+    the 2020-2025 files lack) fails the strict read too, so the fallback is a
+    diagonal relaxed concat: the union of the columns, null where a file lacks
+    one (#415). ``_partial_columns`` records which columns that filled, so
+    ``schema_contract`` reports them and ``sweep`` does not read the fill as a
+    null-rate spike.
 
     Args:
         glob_expanded: A parquet path or glob (env vars already expanded).
@@ -128,14 +131,31 @@ def _read_parquet_glob(glob_expanded: str) -> pl.DataFrame:
         The concatenated frame.
 
     Raises:
-        FileNotFoundError: If the glob matches no files (propagated from the
-            strict read, before the relaxed fallback is reached).
+        FileNotFoundError: If the glob matches no files.
     """
+    paths = sorted(_glob.glob(glob_expanded))
+    if not paths:
+        raise FileNotFoundError(f"no parquet files match {glob_expanded!r}")
     try:
         return pl.read_parquet(glob_expanded)
-    except pl.exceptions.SchemaError:
-        paths = sorted(_glob.glob(glob_expanded))
-        return pl.concat((pl.read_parquet(p) for p in paths), how="vertical_relaxed")
+    except (pl.exceptions.SchemaError, pl.exceptions.ColumnNotFoundError):  # dtype or column-set drift
+        return pl.concat((pl.read_parquet(p) for p in paths), how="diagonal_relaxed")
+
+
+def _partial_columns(glob_expanded: str) -> dict[str, tuple[int, int, bool]]:
+    """Columns some files of a parquet glob lack, as ``{column: (files lacking it, files, added_later)}``.
+
+    Footers only. ``added_later`` is True when the files lacking the column are the oldest ones (the
+    glob's sorted order is season order), so a newer season added it; False is a drop or a gap.
+    """
+    schemas = [set(pl.read_parquet_schema(p)) for p in sorted(_glob.glob(glob_expanded))]
+    out = {}
+    for c in sorted(set().union(*schemas)):
+        has = [c in s for s in schemas]
+        if not all(has):
+            first = has.index(True)
+            out[c] = (has.count(False), len(has), all(has[first:]))
+    return out
 
 
 def _read_parquet_glob_projected(glob_expanded: str, columns: tuple[str, ...]) -> pl.DataFrame:
@@ -194,6 +214,7 @@ def _resolve_spec(spec: DatasetSpec, release: str | None = None) -> tuple[pl.Dat
         frame = _read_parquet_glob_projected(glob_expanded, spec.read_columns)
     else:
         frame = _read_parquet_glob(glob_expanded)
+    partial = {} if spec.read_columns else _partial_columns(glob_expanded)  # projected reads fill eras on purpose
     ctx = CheckContext(
         domain=spec.domain,
         dataset=spec.name,
@@ -209,6 +230,7 @@ def _resolve_spec(spec: DatasetSpec, release: str | None = None) -> tuple[pl.Dat
         cumulative_columns=spec.cumulative_columns,
         group_key=spec.group_key,
         expected_constant_columns=spec.expected_constant_columns,
+        partial_columns=partial,
     )
     return frame, ctx
 

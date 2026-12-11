@@ -1,7 +1,7 @@
 {
   "game_id": "Int64",
-  "id": "String",
-  "sequenceNumber": "String",
+  "id": "Int64",
+  "sequenceNumber": "Int64",
   "game_play_number": "Int64",
   "drive.id": "String",
   "season": "Int64",
@@ -41,5 +41,10 @@
   "cp_model_version": "String",
   "ep_model_version": "String",
   "wp_model_version": "String",
-  "scored_date": "String"
+  "scored_date": "String",
+  "passer_player_id": "Int64",
+  "receiver_player_id": "Int64",
+  "receiver_player_name": "String",
+  "rusher_player_id": "Int64",
+  "rusher_player_name": "String"
 }
