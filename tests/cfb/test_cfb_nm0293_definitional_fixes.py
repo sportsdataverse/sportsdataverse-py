@@ -74,6 +74,12 @@ def test_a_name_holding_kneel_is_not_a_kneel() -> None:
         ("Timeout OREGON, clock 00:15, Kellen Clemens pass", "Kellen Clemens pass"),
         ("[PUNT], Coons, Travis pass complete to Parker, Sean", "Coons, Travis pass complete to Parker, Sean"),
         ("Fake punt, Alex Wulfeck pass complete to Josh Bush", "Alex Wulfeck pass complete to Josh Bush"),
+        ("4th and inches, Kellen Clemens pass", "Kellen Clemens pass"),
+        # a sentence-ending timeout stops at its period: the play after it is kept
+        (
+            "Timeout OREGON. Kellen Clemens pass complete to Max Unger, for 5 yards",
+            "Timeout OREGON. Kellen Clemens pass complete to Max Unger, for 5 yards",
+        ),
         (
             "End of 1st half, clock 00:00, start of 3rd quarter, clock 15:00, Houst ball on Houst20, Kevin Kolb pass",
             "Kevin Kolb pass",
@@ -127,7 +133,8 @@ def test_a_first_quarter_clock_past_15_00_reads_15_00() -> None:
 
 def test_a_negative_distance_on_a_real_down_is_repaired() -> None:
     plays = _plays(400869071)  # 2016
-    assert plays.filter(pl.col("start.down").is_in([1, 2, 3, 4]) & (pl.col("start.distance") < 0)).height == 0
+    on_a_down = plays.filter(pl.col("start.down").is_in([1, 2, 3, 4]) & SCRIMMAGE)
+    assert on_a_down.filter((pl.col("start.distance") < 0).fill_null(True)).height == 0
 
 
 @pytest.mark.parametrize(
@@ -154,8 +161,8 @@ def test_a_jersey_only_passer_stays_null() -> None:
     assert rows.height >= 1 and rows["passer_player_name"].null_count() == rows.height
 
 
-# Ported from the parallel NM-0293 branch (fix/nm0293-cfb-pbp-producer): row-level pins on the same bugs, plus the
-# down-0 / spot-0-or-100 overtime rows, a retyped Passing Touchdown and period-0 plays that carry text.
+# Ported from the parallel NM-0293 branch (fix/nm0293-cfb-pbp-producer): row-level pins on the same bugs, plus a
+# retyped Passing Touchdown and period-0 plays that carry text.
 
 
 def _play(game_id: int, play_id: int) -> dict:
@@ -168,6 +175,15 @@ def test_the_run_named_with_a_pass_carries_no_pass_columns() -> None:
     row = _play(401856787, 401856787121)  # "C.Johnson rush right ... (Original Play: ... pass incomplete"
     assert (row["rush"], row["pass"], row["completion"], row["pass_attempt"]) == (True, False, False, False)
     assert row["passer_player_name"] is None
+
+
+def test_an_unreviewed_two_play_row_is_the_play_named_first() -> None:
+    # 2014, typed "Fumble Recovery (Opponent)": "AJ Long run for a loss of 1 yard ... AJ Long fumbled, recovered by
+    # Syrac AJ Long  AJ Long pass intercepted ..." -- no replay, the run comes first
+    plays = _plays(400547746)
+    assert plays.filter((pl.col("rush") == True) & (pl.col("pass") == True)).height == 0  # noqa: E712
+    row = _play(400547746, 400547746102967801)
+    assert (row["rush"], row["pass"], row["completion"], row["pass_attempt"]) == (True, False, False, False)
 
 
 def test_the_penalty_typed_completion_names_its_passer() -> None:
@@ -213,24 +229,11 @@ def test_the_opening_sentinel_snap_reads_first_and_ten() -> None:
     assert row["down_1"] is True
 
 
-# ESPN files 401761632's overtime scoring-summary rows out of order; the warning is the point of
-# test_cfb_whole_game_oracle.py::test_period_monotonic_or_the_step_back_warns, not of this test.
-@pytest.mark.filterwarnings(r"ignore:CFB game 401761632. the period steps back:sportsdataverse.errors.PlayOrderWarning")
-def test_a_snap_with_no_down_or_spot_has_none() -> None:
-    plays = _plays(401761632)  # 2025 overtime: two scoring-summary rows at down 0, spot 0 / 100
-    snaps = plays.filter(SCRIMMAGE)
-    assert snaps.filter(~pl.col("start.down").is_between(1, 4)).height == 0
-    assert snaps.filter(~pl.col("start.yardsToEndzone").is_between(1, 99)).height == 0
-    for play_id in (401761632105000002, 401761632105000004):
-        row = _play(401761632, play_id)
-        assert (row["start.down"], row["start.distance"], row["start.yardsToEndzone"]) == (None, None, None)
-        assert not any(row[f"down_{d}"] for d in (1, 2, 3, 4))
-
-
 def test_the_2010_negative_distances_are_gone() -> None:
     snaps = _plays(303030030).filter(SCRIMMAGE)  # 2010: -8, -47, -11, ...
     assert snaps.height > 100
-    assert snaps.filter(pl.col("start.distance") < 0).height == 0
+    # fill_null: a repair that regressed into a null distance must fail here too
+    assert snaps.filter((pl.col("start.distance") < 0).fill_null(True)).height == 0
     assert snaps.filter(pl.col("start.distance") > pl.col("start.yardsToEndzone")).height == 0
 
 

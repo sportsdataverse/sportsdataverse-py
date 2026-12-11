@@ -121,7 +121,7 @@ _CFB_SCRIMMAGE = (_c("pass") == True) | (_c("rush") == True)  # noqa: E712
 _CFB_NOT_A_SNAP_TEXT = (
     _c("text")
     .str.contains(
-        r"(?i)\bkneel|takes a knee|^\s*(?:\(\d{1,2}:\d{2}\)\s*)?team run for a loss of (?:1 yard|2 yards)|field goal|\bpunt(?:s|ed)?\b"
+        r"(?i)\bkneel(?:s|ed|ing|downs?)?\b|takes a knee|^\s*(?:\(\d{1,2}:\d{2}\)\s*)?team run for a loss of (?:1 yard|2 yards)|field goal|\bpunt(?:s|ed)?\b"
     )
     .fill_null(False)
 ) | (_c("type.text") == "Penalty").fill_null(False)

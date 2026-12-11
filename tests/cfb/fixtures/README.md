@@ -213,8 +213,8 @@ State @ California, 2005), 262872751 (Utah @ Wyoming, 2006), 292830166 (Utah Sta
 Mississippi State, 2021), 401643788 (Northwestern State @ South Alabama, 2024), 401856787 (Southern @ Houston,
 2026) and 401861968 (Old Dominion @ UConn, 2026). Five more were trimmed 2026-12-11 from `cfbfastR-cfb-raw`
 `aa1bc742f4` (`cfb/json/raw/{game_id}.json`): 282990235 (Southern Miss @ Memphis, 2008), 303030030 (Oregon @ USC,
-2010), 303312390 (South Florida @ Miami, 2010), 401282230 (Louisiana Tech @ UTEP, 2021) and 401761632 (Texas State
-@ Marshall, 2025).
+2010), 303312390 (South Florida @ Miami, 2010), 400547746 (Syracuse @ Clemson, 2014) and 401282230 (Louisiana Tech
+@ UTEP, 2021).
 `box_convention/` holds 3 trimmed captures (the `trimmed` form above, fetched from the summary endpoint 2026-11-19,
 one request each) for the NCAA box-score rushing convention (`tests/cfb/test_cfb_box_rushing_convention.py`):
 401856864 (Utah @ Arizona), 401856884 (Florida @ Kentucky) and 401856889 (Alabama @ Vanderbilt), all 2026 week 12.
