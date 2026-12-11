@@ -20,5 +20,9 @@ def test_nfl_model_pbp_numeric_parity_live():
     # parity WARNs (corr < floor) are allowed (needs_judgment); hard ERRORs are not
     # known producer drift (#415): model_pbp_2026 writes series/series_success Int64, the contract is Int32
     known = {"dtype mismatch for 'series'", "dtype mismatch for 'series_success'"}
-    errors = [d for d in out if d["severity"] == "error" and d["message"] not in known]
+
+    def is_known(d):
+        return d["message"] in known and (d.get("actual"), d.get("expected")) == ("Int64", "Int32")
+
+    errors = [d for d in out if d["severity"] == "error" and not is_known(d)]
     assert not errors, f"unexpected ERROR findings: {errors}"
