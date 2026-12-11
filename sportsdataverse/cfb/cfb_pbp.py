@@ -8994,7 +8994,14 @@ class CFBPlayProcess(object):
                 late_down_rush=pl.when((pl.col("rush") == True).and_(pl.col("late_down") == True))
                 .then(True)
                 .otherwise(False),
-                standard_down=pl.when((pl.col("scrimmage_play") == True).and_(pl.col("down_1") == True))
+                # a later down whose distance the feed lost (NM-0293) is neither: null, not a silent False
+                standard_down=pl.when(
+                    pl.col("scrimmage_play")
+                    & pl.col("start.down").is_in([2, 3, 4])
+                    & pl.col("start.distance").is_null()
+                )
+                .then(None)
+                .when((pl.col("scrimmage_play") == True).and_(pl.col("down_1") == True))
                 .then(True)
                 .when(
                     (pl.col("scrimmage_play") == True)
@@ -9016,6 +9023,12 @@ class CFBPlayProcess(object):
                 .then(True)
                 .otherwise(False),
                 passing_down=pl.when(
+                    pl.col("scrimmage_play")
+                    & pl.col("start.down").is_in([2, 3, 4])
+                    & pl.col("start.distance").is_null()
+                )
+                .then(None)
+                .when(
                     (pl.col("scrimmage_play") == True)
                     .and_(pl.col("down_2") == True)
                     .and_(pl.col("start.distance") >= 8),

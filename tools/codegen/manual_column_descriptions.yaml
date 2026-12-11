@@ -48390,6 +48390,8 @@ load_nfl_groups:
   level: 'Hierarchy level of the group: "league", "subdivision", "conference" or "division".'
   notes: 'Builder notes on the group: the lineage decisions behind its group_id and any source caveats.'
 load_nfl_model_pbp:
+  extra_point_prob: Probability the kick try is good (the field-goal model's make probability at the snap spot) on an
+    extra-point try; 0 on every other play.
   fg_make_prob: Fourth downs only. Probability a field-goal attempt from this spot is good, from the bundled fg_model.
   home: 1 when the possession team is the home team, else 0 (model feature).
   Diff_Time_Ratio: 'WP-model feature: score_differential inflated by elapsed time, score_differential / exp(SPREAD_TIME_DECAY_EXPONENT
@@ -48468,6 +48470,7 @@ load_nfl_model_pbp:
     * elapsed_share); set to 0 when no spread is available (use the naive WP model instead).'
   td_ids_touchdown: Count of touchdowns credited on the play from the Shield scoring-participant ids (2 on the rare multi-score
     bookkeeping rows).
+  two_point_conversion_prob: 0.49 (nflfastR's fixed two-point success rate) on a two-point try; 0 on every other play.
   two_point_pass_failed: Binary indicator (1/0) that the two-point conversion attempt was a pass that failed.
   two_point_pass_good: Binary indicator (1/0) that the two-point conversion attempt was a pass that converted.
   two_point_pass_reception_failed: Binary indicator (1/0) that the two-point conversion pass was thrown but not completed
@@ -83985,9 +83988,6 @@ shield_nfl_pbp:
   secs_since_prev_snap: 'Wall-clock seconds since the drive''s previous snap, from time_of_day; null on its first snap,
       where the gap is 0, negative or over 15 minutes, right after a 0-second gap, and in a game whose clock is mostly
       frozen. SDV extension (football.possession_flags).'
-  extra_point_prob: Probability the kick try is good (the field-goal model's make probability at the snap spot) on an
-    extra-point try; 0 on every other play.
-  two_point_conversion_prob: 0.49 (nflfastR's fixed two-point success rate) on a two-point try; 0 on every other play.
   two_minute_drill: 'Binary indicator (1/0) that the drive began with 2:00 or less left in the 2nd or 4th quarter, and
       in the 4th the offense was not ahead. SDV extension (football.possession_flags).'
   hurry_up: 'Binary indicator (1/0) that at least half of the drive''s snaps were no-huddle; null on a game whose text

@@ -238,7 +238,9 @@ def test_the_2010_negative_distances_are_gone() -> None:
     # a first down is 10 (goal to go inside the 10); a later down with no play ending at its spot stays null
     # rather than an invented 10 (303030030104: a 3-yard run that converts a third down)
     assert snaps.filter(pl.col("start.distance").is_null() & (pl.col("start.down") == 1)).height == 0
-    assert _play(303030030, 303030030104)["start.distance"] is None
+    lost = _play(303030030, 303030030104)
+    assert lost["start.distance"] is None
+    assert (lost["standard_down"], lost["passing_down"]) == (None, None)  # neither, not a silent False
     assert snaps.filter(pl.col("start.distance").is_null()).height < 10
 
 
