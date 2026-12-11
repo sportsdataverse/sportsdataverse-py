@@ -757,7 +757,7 @@ def in_game_features(pbp: pl.DataFrame, pregame_home_prob: float) -> pl.DataFram
     pbp = pbp.with_columns(cs.float().fill_nan(None))
     regulation = pl.col("period") <= 3
     # the pbp marks each shootout attempt 1 skater against 0 with the shooter's goalie out: no power play, no pull;
-    # a shootout starts tied; 2011-2020 pbp adds the winner's shootout goal to the score on some of its rows,
+    # a shootout starts tied; 2010-2020 pbp adds the winner's shootout goal to the score on some of its rows,
     # sometimes before the shootout is decided, so every shootout row reads as tied
     shootout = (pl.col("period_type") == "SHOOTOUT").fill_null(False) if "period_type" in pbp.columns else pl.lit(False)
     return pbp.select(
@@ -845,9 +845,10 @@ def nhl_in_game_win_prob(
     overtime it goes to. Shootout rows (``period_type == "SHOOTOUT"``, when
     the pbp has that column) score as tied, even-strength overtime: the pbp's
     1-v-0 skaters and the shooter's empty net are not read as a power play or
-    a pulled goalie, and the winner's shootout goal that 2011-2020 pbp adds to
+    a pulled goalie, and the winner's shootout goal that 2010-2020 pbp adds to
     the score (sometimes before the shootout is decided) is not read as a
-    lead, so no shootout row settles to 1 or 0.
+    lead, so no shootout row settles to 1 or 0: the result of a game decided
+    in a shootout is in the schedule (``load_nhl_schedule``).
 
     Args:
         pbp: a play-by-play frame shaped like ``load_nhl_pbp_full`` (it needs

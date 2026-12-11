@@ -126,6 +126,12 @@ def test_real_2011_2014_shootout_rows_score_as_tied_overtime():
     assert in_game_features(rows, 0.62)["score_diff"].to_list() == [0] * rows.height
 
 
+def test_a_null_period_type_scores_as_a_regular_play():
+    # no period_type to say shootout: an overtime lead with no clock left still settles
+    row = {**_play(3, 2, 0, period=4), "period_type": None}
+    assert _wp(row, {**_play(3, 2, 0, period=4), "period_type": "OVERTIME"}, pregame=0.62) == [1.0, 1.0]
+
+
 def test_a_null_score_on_a_shootout_row_still_scores_nan():
     row = {**_play(2, 2, 0, period=5), "period_type": "SHOOTOUT", "home_score": None}
     assert math.isnan(_wp(row, pregame=0.62)[0])

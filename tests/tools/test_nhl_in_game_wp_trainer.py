@@ -35,7 +35,14 @@ def test_training_drops_exactly_the_plays_the_scorer_settles(trainer):
 
     states = [
         (period, period_type, clock, home, away)
-        for period, period_type in ((1, "REGULAR"), (3, "REGULAR"), (4, "OVERTIME"), (5, "OVERTIME"), (5, "SHOOTOUT"))
+        for period, period_type in (
+            (1, "REGULAR"),
+            (3, "REGULAR"),
+            (4, "OVERTIME"),
+            (4, None),
+            (5, "OVERTIME"),
+            (5, "SHOOTOUT"),
+        )
         for clock in (-5, 0, 1, 600)
         for home, away in ((1, 0), (0, 0), (0, 1))
     ]

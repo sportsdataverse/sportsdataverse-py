@@ -1,3 +1,5 @@
-- **NHL in-game WP:** every shootout row scores as tied overtime. The 2011-2020 pbp adds the winner's shootout goal to
+- **NHL in-game WP:** every shootout row scores as tied overtime. The 2010-2020 pbp adds the winner's shootout goal to
   the score, sometimes before the shootout is decided, and `nhl_in_game_win_prob` read it as a lead and settled the
-  game at 1 / 0 (2,439 rows); the model file is unchanged. (#1627)
+  game at 1 / 0 (3,011 rows). The model file is unchanged. (#1627)
+- **NHL in-game WP:** a 2010-2020 shootout game's last rows now read near 0.5, as they do from 2021 on; its result is in
+  `load_nhl_schedule`. (#1627)
