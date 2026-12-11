@@ -176,6 +176,15 @@ def _owns_its_rebound(rows: "list[dict[str, Any]]", start: int, tick: "list[dict
     return False
 
 
+def _line_score_final(meta_rows: "list[list[str]]") -> "Optional[tuple[int, int]]":
+    """The line score's ``(home, away)`` game totals: its away row, then its home row, each ending in
+    the total; None when the line score cannot be read."""
+    try:
+        return int(meta_rows[1][-1]), int(meta_rows[0][-1])
+    except (IndexError, ValueError):
+        return None
+
+
 def _running_score(
     rows: "list[dict[str, Any]]", home: str, away: str, final: "Optional[tuple[int, int]]"
 ) -> "tuple[list[tuple[int, int]], str]":

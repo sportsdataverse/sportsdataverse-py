@@ -596,6 +596,12 @@ def _reenrich_stale(root: Path, league: str, bundle_paths: list[str]) -> int:
     return reenriched
 
 
+_ORDER_REPAIRS_HELP = (
+    "Parse the pbp with order_repairs=True (event-order repairs and the rebuilt running score). "
+    "Pair with --force to reach contests already parsed; without it only new contests get the columns."
+)
+
+
 def _main(default_league: str, default_root: str) -> None:
     import argparse
 
@@ -631,14 +637,7 @@ def _main(default_league: str, default_root: str) -> None:
             "so a parser or enrichment improvement can never reach already-parsed games."
         ),
     )
-    parser.add_argument(
-        "--order-repairs",
-        action="store_true",
-        help=(
-            "Parse the pbp with order_repairs=True (event-order repairs and the rebuilt running score). "
-            "Pair with --force to reach contests already parsed; without it only new contests get the columns."
-        ),
-    )
+    parser.add_argument("--order-repairs", action="store_true", help=_ORDER_REPAIRS_HELP)
     args = parser.parse_args()
     i, n = _parse_shard(args.shard)
 

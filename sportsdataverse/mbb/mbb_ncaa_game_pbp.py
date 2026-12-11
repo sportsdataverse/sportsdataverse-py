@@ -62,7 +62,7 @@ from sportsdataverse.errors import AssetFetchError, NoDataError, UnsupportedPage
 from sportsdataverse.scrape.ncaa.identity import _utf8_id
 
 from .mbb_ncaa_html import _unsupported_layout, parse_html
-from .mbb_ncaa_pbp_order import _FG_TYPES, _ORDER_COLUMNS, _arrange, _event_priority, _order_series
+from .mbb_ncaa_pbp_order import _FG_TYPES, _ORDER_COLUMNS, _arrange, _event_priority, _line_score_final, _order_series
 
 logger = logging.getLogger(__name__)
 
@@ -604,8 +604,7 @@ def _assemble(
     mens: bool = False,
     final: "Optional[tuple[int, int]]" = None,
 ) -> pl.DataFrame:
-    """Build the contract frame (bigballR's 35 columns plus the qualifiers) from the row dicts;
-    ``final`` is the line score's ``(home, away)`` totals, for the P6 running score."""
+    """Build the contract frame (bigballR's 35 columns plus the qualifiers) from the row dicts."""
     n = len(rows)
     data: "dict[str, list[Any]]" = {
         "game_id": [game_id] * n,
@@ -710,14 +709,9 @@ def parse_ncaa_bb_game_pbp(
         order_repairs: When True, apply the event-order policy's stats.ncaa.org rules
             (``mbb_ncaa_pbp_order``: carried sort score, repair ``oreb_after_missed_last_ft``)
             and append ``game_play_number`` (1..n), ``order_repair`` (the repair that moved
-            the row, else null) and the policy-P6 running score: ``home_running_score`` and
-            ``away_running_score`` (Int64) are the made shots' points summed along the published
-            order when that reproduces the line score's totals (``score_source`` ``"rebuilt"``),
-            else the page's posted score carried onto rows posted without one (0-0 before the
-            first) and oriented to the made shots' teams (``"ncaa"``; also when the line score
-            cannot be read). The posted ``home_score``/``away_score`` stay as the page has them. Default False keeps
-            bigballR's order and the 108 columns until the released seasons are rebuilt together
-            under the republish guard.
+            the row, else null) and the P6 running score ``home_running_score`` / ``away_running_score`` /
+            ``score_source`` (see ``_running_score``); the posted ``home_score``/``away_score`` stay.
+            Default False keeps bigballR's order and the 108 columns until the republish guard.
         mens: A men's game, for the men's shot clock in ``is_foul_to_give`` (35 through 2014-15); False: 30.
 
     Page format: the layout bigballR reads, i.e. 2019-era and current
@@ -778,11 +772,7 @@ def parse_ncaa_bb_game_pbp(
     n_ot = max(0, len(line_score[0]) - (2 + n_reg))
     meta_rows = line_score[1:]
     datetime_str = meta_rows[2][0] if len(meta_rows) > 2 and meta_rows[2] else ""
-    # Line-score totals: the away row, then the home row, each ending in the game total.
-    try:
-        final: "Optional[tuple[int, int]]" = (int(meta_rows[1][-1]), int(meta_rows[0][-1]))
-    except (IndexError, ValueError):
-        final = None
+    final = _line_score_final(meta_rows)
     game_date = datetime_str[:10]
 
     # -- period tables: R table[[4]], [[5]], [[5+i]] (:97-117) ---------------
