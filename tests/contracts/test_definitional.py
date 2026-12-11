@@ -133,6 +133,13 @@ def test_passing_down_definition_skips_kneels_and_kicks():
         pl.Series("text", ["Ray Mckneely-Harris run for 3 yds", "Jacob Hodges rush (fake punt) for 12 yards"])
     )
     assert _findings_by_rule(definitional.run("cfb_model_pbp", named, _ctx()))["passing_down_definition"].metric == 2.0
+    # a replay's account of the reversed call does not make the ruling a kneel
+    replay = frame.head(1).with_columns(
+        pl.lit(True).alias("rush"),
+        pl.lit(False).alias("pass"),
+        pl.lit("J.Doe run for 4 yards (Original Play: J.Doe kneels for a loss of 1 yard)").alias("text"),
+    )
+    assert "passing_down_definition" in _findings_by_rule(definitional.run("cfb_model_pbp", replay, _ctx()))
     # a punt-typed row stays out
     punt = frame.head(1).with_columns(
         pl.lit("Punt").alias("type.text"), pl.lit("J.Doe punt for 40 yards").alias("text")

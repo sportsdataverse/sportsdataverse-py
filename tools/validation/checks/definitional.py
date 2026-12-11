@@ -26,6 +26,7 @@ from dataclasses import dataclass
 
 import polars as pl
 
+from sportsdataverse.cfb.cfb_pbp import _REVIEW_NOTE_RE, _REVIEW_TAIL_RE
 from sportsdataverse.validation.findings import CheckContext, Finding, Severity
 
 _SAMPLE_N = 3
@@ -119,7 +120,14 @@ _CFB_SCRIMMAGE = (_c("pass") == True) | (_c("rush") == True)  # noqa: E712
 # leaves out 0.4% of rush/pass rows). A Penalty-typed play that stood is rush/pass but not a
 # scrimmage_play either.
 _CFB_NOT_A_SNAP_TEXT = (
-    _c("text").str.contains(r"(?i)\bkneel(?:s|ed|ing|downs?)?\b|takes a knee|field goal").fill_null(False)
+    # the producer reads a kneel from the ruling only (a replay's "(Original Play: ...)" tail cut), a field goal
+    # from the whole text
+    _c("text")
+    .str.replace(_REVIEW_TAIL_RE, "")
+    .str.replace(_REVIEW_NOTE_RE, "")
+    .str.contains(r"(?i)\bkneel(?:s|ed|ing|downs?)?\b|takes a knee")
+    .fill_null(False)
+    | _c("text").str.contains(r"(?i)field goal").fill_null(False)
     | (
         # the producer reads it as a kneel only in the last minute of a half (start.adj_TimeSecsRem 1800-1860
         # or 0-60, which is start.TimeSecsRem 0-60)

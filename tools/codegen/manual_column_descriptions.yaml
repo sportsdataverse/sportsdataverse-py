@@ -83999,7 +83999,8 @@ shield_nfl_pbp:
       3rd-4th down, or scored; a turnover never succeeds. On the offense''s own yards (a scramble is a run, a sack a
       dropback); null on any other play. SDV extension (football.play_flags).'
   explosive_yards: 'Binary indicator (1/0) that a run gained 10+ yards or a pass 15+ (0 on an interception or lost
-      fumble); null on any other play. SDV extension (football.play_flags).'
+      fumble); null on any other play, and on a run or sack whose yards the feed lost. SDV extension
+      (football.play_flags).'
   fake_punt: 'Binary indicator (1/0) that a run or pass came from the text''s (Punt formation). SDV extension
       (football.play_flags).'
   fake_fg: 'Binary indicator (1/0) that a run or pass came from the text''s (Field Goal formation). SDV extension
