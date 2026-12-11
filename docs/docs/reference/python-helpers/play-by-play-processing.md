@@ -96,6 +96,7 @@ print(type(oc_pd))
 
 from sportsdataverse.nbagl.nbagl_engine import nbagl_enhanced_pbp
 enh = nbagl_enhanced_pbp("2022400003")
+# a finished game: order_index is each fetch's own row order, so both calls must see the same feed
 joined = enh.join(oc, on=["game_id", "order_index"], how="left")  # action_number repeats on paired events
 ```
 

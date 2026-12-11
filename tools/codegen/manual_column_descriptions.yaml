@@ -43928,7 +43928,7 @@ load_nba_stats_game_lineups:
   home_player_3: NBA Stats player id of the home on-court player 3 of 5 for the row.
   home_player_4: NBA Stats player id of the home on-court player 4 of 5 for the row.
   home_player_5: NBA Stats player id of the home on-court player 5 of 5 for the row.
-  order_index: The pbp row's own event order within the game (null on releases built before the lineups carried it). One row per pbp row; action_number repeats on paired
+  order_index: The pbp row's own event order within the game (absent from releases built before the lineups carried it; null where the pbp had no usable row key). One row per pbp row; action_number repeats on paired
     events (block + miss, steal + turnover), so join the pbp on (game_id, order_index) when both releases come from the same build.
 load_nba_stats_game_matchups:
   def_family_name: Family name of the defender.
@@ -44223,7 +44223,7 @@ load_nba_stats_lineups_v3:
   home_player_3: NBA Stats player id of the home on-court player 3 of 5 for the row.
   home_player_4: NBA Stats player id of the home on-court player 4 of 5 for the row.
   home_player_5: NBA Stats player id of the home on-court player 5 of 5 for the row.
-  order_index: The pbp row's own event order within the game (null on releases built before the lineups carried it). One row per pbp row; action_number repeats on paired
+  order_index: The pbp row's own event order within the game (absent from releases built before the lineups carried it; null where the pbp had no usable row key). One row per pbp row; action_number repeats on paired
     events (block + miss, steal + turnover), so join the pbp on (game_id, order_index) when both releases come from the same build.
 load_nba_stats_matchups:
   def_player_id: stats.nba.com identifier of the defender; Int64.
@@ -51530,7 +51530,7 @@ load_wnba_stats_game_lineups:
   home_player_3: stats.wnba.com identifier of home on-court player 3 of 5 for the lineup stint.
   home_player_4: stats.wnba.com identifier of home on-court player 4 of 5 for the lineup stint.
   home_player_5: stats.wnba.com identifier of home on-court player 5 of 5 for the lineup stint.
-  order_index: The pbp row's own event order within the game (null on releases built before the lineups carried it). One row per pbp row; action_number repeats on paired
+  order_index: The pbp row's own event order within the game (absent from releases built before the lineups carried it; null where the pbp had no usable row key). One row per pbp row; action_number repeats on paired
     events (block + miss, steal + turnover), so join the pbp on (game_id, order_index) when both releases come from the same build.
   season: Season as a 4-digit starting year (integer). A 'YYYY-YY' string is not accepted.
 load_wnba_stats_game_rosters:

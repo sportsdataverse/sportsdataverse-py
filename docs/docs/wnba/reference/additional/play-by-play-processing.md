@@ -415,6 +415,7 @@ print(type(oc_pd))
 
 from sportsdataverse.wnba.wnba_engine import wnba_enhanced_pbp
 enh = wnba_enhanced_pbp("1022400001")
+# a finished game: order_index is each fetch's own row order, so both calls must see the same feed
 joined = enh.join(oc, on=["game_id", "order_index"], how="left")  # action_number repeats on paired events
 ```
 
