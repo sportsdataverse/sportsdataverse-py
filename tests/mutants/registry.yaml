@@ -1232,8 +1232,8 @@
   group: provider-gates
   finding: B-M35
   file: sportsdataverse/scrape/ncaa/parse.py
-  snippet: 'pbp_df = parse_ncaa_bb_game_pbp(pbp_html, contest_id, period_model=wbb_period_model(season))'
-  mutant: 'pbp_df = parse_ncaa_bb_game_pbp(pbp_html, contest_id, period_model=(4, 600, 300))'
+  snippet: 'period_model=wbb_period_model(season), order_repairs=order_repairs'
+  mutant: 'period_model=(4, 600, 300), order_repairs=order_repairs'
   test: tests/scrape/ncaa/test_parse_era.py
   expected: kill
   note: the 2015 halves-era bundle parses to 0 rows (ledger gate ncaa-era-integration)
