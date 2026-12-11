@@ -717,16 +717,17 @@ def _season_types(ld: dict) -> dict[str, str]:
         return value
     if ld.get("deprecated_for") or ld.get("stub"):
         raise ValueError(f"{ld['fn']}: season_types cannot be set on a deprecated or stub loader")
-    if SEASON_TOKEN.search(ld["url"]) is None:
+    base_tokens = [m.group(0) for m in SEASON_TOKEN.finditer(ld["url"])]
+    if not base_tokens:
         raise ValueError(f"{ld['fn']}: season_types needs a per-season url (a {{season}} token)")
     for name, url in value.items():
+        # A YAML-coerced key (``true``, ``1``) must fail here, not reach the generated loader.
+        if not isinstance(name, str) or not name.isidentifier():
+            raise ValueError(f"{ld['fn']}: season_types key {name!r} is not an identifier")
         if name == DEFAULT_SEASON_TYPE:
             raise ValueError(f"{ld['fn']}: season_types must not name {DEFAULT_SEASON_TYPE!r}; `url` is that asset")
-        if not str(name).isidentifier():
-            raise ValueError(f"{ld['fn']}: season_types key {name!r} is not an identifier")
-        token, base_token = SEASON_TOKEN.search(str(url)), SEASON_TOKEN.search(ld["url"])
-        if token is None or token.group(0) != base_token.group(0):
-            raise ValueError(f"{ld['fn']}: season_types[{name!r}] must carry the same season token as `url`")
+        if not isinstance(url, str) or [m.group(0) for m in SEASON_TOKEN.finditer(url)] != base_tokens:
+            raise ValueError(f"{ld['fn']}: season_types[{name!r}] must carry the same season token(s) as `url`")
     return value
 
 
