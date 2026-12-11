@@ -415,8 +415,9 @@ the pbp has that column) score as tied, even-strength overtime: the pbp's
 1-v-0 skaters and the shooter's empty net are not read as a power play or
 a pulled goalie, and the winner's shootout goal that 2010-2020 pbp adds to
 the score (sometimes before the shootout is decided) is not read as a
-lead, so no shootout row settles to 1 or 0: the result of a game decided
-in a shootout is in the schedule (`load_nhl_schedule`).
+lead, so no shootout row settles to 1 or 0: the winner of a shootout is
+the side with more scoring attempts (the pbp's shootout `GOAL` events;
+the schedule's scores are a placeholder through 2023).
 
 **Parameters**
 
