@@ -235,6 +235,22 @@ _CLOCK_PREFIX = r"^\s*\(\d{1,2}:\d{2}\)\s*"
 _MANGLED_ENTITY = r"(amp|apos|quot|#39);"
 _MANGLED_ENTITY_RE = re.compile("(?<!&)" + _MANGLED_ENTITY)
 
+#: Snap types ESPN 2010-13 sometimes files with the try's no-down sentinel (-1, -1) (NM-0293).
+_SENTINEL_SNAP_TYPES = [
+    "Pass Completion",
+    "Pass Reception",
+    "Pass Incompletion",
+    "Rush",
+    "Sack",
+    "Interception Return",
+    "Interception Return Touchdown",
+    "Pass Interception Return",
+    "Fumble Recovery (Own)",
+    "Fumble Recovery (Opponent)",
+    "Fumble Recovery (Opponent) Touchdown",
+    "Fumble Return Touchdown",
+]
+
 _FUMBLER_NAME = r"(?-i:[A-Z][\w'.\-]*(?:\s[A-Z][\w'.\-]*){0,2})"
 
 
@@ -527,8 +543,14 @@ _PLAYER_NAME_CLAUSE_CUT = (
 #: "up the middle"); a leading clock tag ("Clock 07:50, Kevin Kolb") is dropped.
 _PLAYER_NAME_CLAUSE_LEAD = (
     r"^(?:(?i:clock)\s+\d{1,2}:\d{2},\s*"
+    # a drive-start tag the window cut to "at 11:41 (1st), Kellen Clemens": ahead of the clause test
+    r"|.*\d{1,2}:\d{2}\s*\(\w+\),\s*"
     r"|(?:to|by|at|for|in|the|up|lateral|complete|incomplete|direct|from|returned|recovered|fumbled|muffed)"
-    r"(?:\s|$).*$)"
+    r"(?:\s|$).*$"
+    # 2005's "OREGON drive start at 11:41 (1st), Kellen Clemens pass" or "1st and 10, clock 04:00, Kellen
+    # Clemens pass": the window keeps the preamble, which ends at a comma after a digit, ")" or "]"
+    # ("[PUNT], Coons, Travis"), or a fake-kick tag ("Fake punt, Alex Wulfeck pass") (NM-0293)
+    r"|.*[\d)\]],\s*|(?i:fake (?:punt|field goal|fg)),\s*)"
 )
 #: After the cut, a name holding a digit (a spot such as "WAS30"), ESPN's "N/A" placeholder, a
 #: single character, or ESPN's literal play text "null" (401628559's blocked punt, C-L6) is not a name.
@@ -3808,6 +3830,18 @@ class CFBPlayProcess(object):
                 pl.col("clock.seconds").cast(pl.Int32),
                 half=pl.when(pl.col("period.number") <= 2).then(1).otherwise(2),
             )
+            # a quarter is 15:00: 2005-13 feeds open a few games' first quarter at 15:14-17:00
+            # (NM-0293: start.TimeSecsRem 1814-1920 on 7 games), so a longer clock reads 15:00
+            .with_columns(
+                pl.when(60 * pl.col("clock.minutes") + pl.col("clock.seconds") > 900)
+                .then(pl.lit(15, pl.Int32))
+                .otherwise(pl.col("clock.minutes"))
+                .alias("clock.minutes"),
+                pl.when(60 * pl.col("clock.minutes") + pl.col("clock.seconds") > 900)
+                .then(pl.lit(0, pl.Int32))
+                .otherwise(pl.col("clock.seconds"))
+                .alias("clock.seconds"),
+            )
             .with_columns(lag_half=pl.col("half").shift(1), lead_half=pl.col("half").shift(-1))
             .with_columns(
                 pl.when(pl.col("period.number").is_in([1, 3]))
@@ -3829,7 +3863,12 @@ class CFBPlayProcess(object):
         # an untyped row that is not a play goes before the order is set: kept, it anchored the
         # reordering (401752914's "(Sean O'Haire Kick)" sits inside its touchdown's drive)
         untyped_admin = pl.col("type.text").is_null() & pl.col("text").fill_null("").str.contains(_UNTYPED_ADMIN_RE)
-        pbp_txt["plays"] = _drop_espn_play_copies(_sort_plays_ot_aware(pbp_txt["plays"].filter(~untyped_admin)))
+        # a period-0 row with no text is no play: 2005-13 feeds carry 108 of them over 62 games,
+        # clock 0, many typed Rush or Pass (NM-0293)
+        phantom = (pl.col("period.number") <= 0) & (pl.col("text").fill_null("").str.strip_chars() == "")
+        pbp_txt["plays"] = _drop_espn_play_copies(
+            _sort_plays_ot_aware(pbp_txt["plays"].filter(~untyped_admin & ~phantom.fill_null(False)))
+        )
 
         # Drop true duplicates only: the next row carries the same play id (a live
         # feed repeating the drive in progress) or is an identical copy -- same text,
@@ -4746,10 +4785,19 @@ class CFBPlayProcess(object):
             real = ~pl.col("type.text").str.contains(r"(?i)^(?:timeout|end\b)").fill_null(False)
             return pl.when(real).then(pl.col(col)).otherwise(None).shift(1).forward_fill()
 
-        # a 2007-13 touchdown filed as its own kick and retyped to its snap (below)
+        # a 2007-13 touchdown filed as its own kick and retyped to its snap (below), or a 2010-13
+        # snap ESPN itself filed with the try's no-down sentinel (-1, -1): a pass completion, an
+        # interception-return or fumble-recovery touchdown (NM-0293: 9 rows the repair missed)
         _merged_td = pl.when(
-            pl.col("orig_play_type").is_in(["Extra Point Good", "Extra Point Missed", "2pt Conversion"])
-            & pl.col("type.text").is_in(["Pass Completion", "Rush"])
+            (
+                pl.col("orig_play_type").is_in(["Extra Point Good", "Extra Point Missed", "2pt Conversion"])
+                & pl.col("type.text").is_in(["Pass Completion", "Rush"])
+            )
+            | (
+                (pl.col("start.down") == -1)
+                & pl.col("type.text").is_in(_SENTINEL_SNAP_TYPES)
+                & ~pl.col("text").str.contains(r"(?i)two-point|2-?pt|conversion|extra point|\bPAT\b").fill_null(False)
+            )
         )
         _prev_spot_ok = (
             (_prev_play("end.yardsToEndzone") == pl.col("start.yardsToEndzone"))
@@ -4999,6 +5047,19 @@ class CFBPlayProcess(object):
                     .then(pl.min_horizontal(_prev_play("end.distance"), pl.col("start.yardsToEndzone")))
                     .when(_prev_spot_ok & (_prev_play("end.distance") == 0))
                     .then(pl.col("start.yardsToEndzone"))
+                    .otherwise(pl.min_horizontal(pl.lit(10), pl.col("start.yardsToEndzone")))
+                )
+                .otherwise(pl.col("start.distance"))
+                .alias("start.distance"),
+            )
+            .with_columns(
+                # A real down with a negative distance is a 2005-16 feed error (NM-0293: 49 rows, 31 in
+                # 2010, "-5" on 16): the play before it gives the distance when it ended at this spot,
+                # otherwise 10, goal to go inside the 10 -- the sentinel repair's rule above.
+                pl.when(pl.col("start.down").is_in([1, 2, 3, 4]) & (pl.col("start.distance") < 0))
+                .then(
+                    pl.when(_prev_spot_ok & (_prev_play("end.distance") > 0))
+                    .then(pl.min_horizontal(_prev_play("end.distance"), pl.col("start.yardsToEndzone")))
                     .otherwise(pl.min_horizontal(pl.lit(10), pl.col("start.yardsToEndzone")))
                 )
                 .otherwise(pl.col("start.distance"))
@@ -5629,6 +5690,15 @@ class CFBPlayProcess(object):
             )
             .with_columns(
                 pl.when(pl.col("sack_vec") == True).then(True).otherwise(pl.col("pass")).alias("pass"),
+            )
+            # A fumble row whose text holds two plays ("... rush ... fumbled ... pass incomplete", or a
+            # replay's "(Original Play: ... pass incomplete)") matches both regexes: the run is the
+            # ruling (NM-0293: 12 rows 2004-26 were both rush and pass). A sack stays a pass.
+            .with_columns(
+                pl.when((pl.col("rush") == True) & (pl.col("sack_vec") == False))
+                .then(False)
+                .otherwise(pl.col("pass"))
+                .alias("pass"),
             )
         )
 
@@ -6642,7 +6712,21 @@ class CFBPlayProcess(object):
 
     def __add_play_category_flags(self, play_df):
         play_df = (
+            # A completion on a Penalty-typed play that stood counts below (``completion``), so the
+            # play is a pass too: otherwise it was a completion without a pass or an attempt
+            # (NM-0293: 99 rows 2009-26, 72 of them 2026).
             play_df.with_columns(
+                pl.when(
+                    (pl.col("type.text") == "Penalty")
+                    & pl.col("text").str.contains(r"(?i)pass complete").fill_null(False)
+                    & (pl.col("penalty_no_play") == False)
+                    & (pl.col("rush") == False)
+                )
+                .then(True)
+                .otherwise(pl.col("pass"))
+                .alias("pass"),
+            )
+            .with_columns(
                 # --- Sacks -----
                 sack=pl.when(pl.col("type.text").is_in(["Sack"]))
                 .then(True)
@@ -7675,7 +7759,9 @@ class CFBPlayProcess(object):
                         pl.col("text"),
                         # the last arm: the Fox / CBS / Yahoo adapters' spike, "Hendrick Brooks spikes the ball."
                         r"(?i)(.{0,30} )pass |(?i)(.{0,30} )sacked\s+by|(?i)(.{0,30} )sacked for|(?i)(.{0,30} )incomplete|(?i)pass from (.{0,30} ) \( |(?i)(.{0,30} )spike[sd] the ball",
-                    ).str.replace(r"(?i)pass |(?i) sacked\s+by|(?i) sacked for|(?i) incomplete", ""),
+                        # a doubled text ("Will Rogers pass incomplete pass complete to ...", 2021) puts
+                        # an earlier "pass" inside the window: the name ends there
+                    ).str.replace(r"(?i)\s*\bpass\b.*$|(?i) sacked\s+by|(?i) sacked for|(?i) incomplete", ""),
                 )
                 .when(
                     (pl.col("pass") == True)
