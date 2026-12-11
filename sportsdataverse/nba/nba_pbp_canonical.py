@@ -358,6 +358,7 @@ def nba_pbp_canonical(pbp: pl.DataFrame, *, return_as_pandas: bool = False) -> p
         raise ValueError(f"nba_pbp_canonical: missing column(s) {missing}")
     if not pbp.schema["team_id"].is_integer():
         raise ValueError(f"nba_pbp_canonical: team_id must be an integer column, got {pbp.schema['team_id']}")
+    pbp = pbp.rechunk()  # polars 2.0 panics on a many-chunk frame (a season concat is one chunk per game)
     # 11 games of 2001 pad action_type with trailing spaces ("Foul" + 36 blanks); a WNBA 2026 timeout pads
     # its sub_type ("Coach Challenge   "), and 2011/2013 turnovers carry a sub_type of " ".
     at, st = pl.col("action_type").str.strip_chars(), pl.col("sub_type").str.strip_chars()
@@ -836,6 +837,7 @@ def nba_possessions_canonical(
             "nba_possessions_canonical: game_id dtypes differ, "
             f"possessions {possessions.schema['game_id']} vs pbp {pbp.schema['game_id']}"
         )
+    possessions, pbp = possessions.rechunk(), pbp.rechunk()  # polars 2.0 panics on many-chunk frames
     lineups = all(c in possessions.columns for c in (*_PC_OFF, *_PC_DEF))
     added = (*_PC_ADDED, *(_PC_LINEUP if lineups else ()))
     ctx, teams, opens = _possession_context(possessions, pbp)
