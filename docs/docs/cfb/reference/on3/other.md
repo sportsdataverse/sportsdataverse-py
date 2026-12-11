@@ -27,70 +27,70 @@ Coaches history.
 
 | col_name | type | description |
 |---|---|---|
-| `start_pso_key` | Int64 |  |
-| `latest_pso_key` | Int64 |  |
-| `start_year` | Int64 |  |
-| `latest_year` | Int64 |  |
-| `fired` | Boolean |  |
-| `promoted` | Boolean |  |
-| `resigned` | Boolean |  |
-| `end_of_team` | Boolean |  |
-| `deceased` | Boolean |  |
-| `is_present` | Boolean |  |
-| `sports` | String |  |
-| `organization_key` | Int64 |  |
-| `organization_full_name` | String |  |
-| `organization_name` | String |  |
-| `organization_known_as` | String |  |
-| `organization_mascot` | String |  |
-| `organization_abbreviation` | String |  |
-| `organization_asset_url` | String |  |
-| `organization_default_asset_key` | Int64 |  |
-| `organization_default_asset_domain_override` | String |  |
-| `organization_default_asset_domain` | String |  |
-| `organization_default_asset_source_override` | String |  |
-| `organization_default_asset_source` | String |  |
-| `organization_default_asset_title` | String |  |
-| `organization_default_asset_description` | String |  |
-| `organization_default_asset_caption` | String |  |
-| `organization_default_asset_category` | String |  |
-| `organization_default_asset_alt_text` | String |  |
-| `organization_default_asset_height` | Int64 |  |
-| `organization_default_asset_width` | Int64 |  |
-| `organization_default_asset_asset_type` | String |  |
-| `organization_default_asset_file_system` | String |  |
-| `organization_default_asset_path` | String |  |
-| `organization_default_asset_type` | String |  |
-| `organization_default_asset_thumbnail` | String |  |
-| `organization_default_asset_duration` | Int64 |  |
-| `organization_default_asset_mime_type` | String |  |
-| `organization_default_asset_credit_line` | String |  |
-| `organization_default_asset_provenance` | String |  |
-| `organization_default_asset_rights_expires_utc` | String |  |
-| `organization_slug` | String |  |
-| `organization_primary_color` | String |  |
-| `organization_org_type` | String |  |
-| `organization_org_type_enum` | String |  |
-| `organization_division` | String |  |
-| `organization_site_keys` | String |  |
-| `organization_url_slug` | String |  |
-| `position_key` | Int64 |  |
-| `position_name` | String |  |
-| `position_abbreviation` | String |  |
-| `position_sport_key` | Int64 |  |
-| `position_sport_key_2` | Int64 |  |
-| `position_sport_name` | String |  |
-| `position_sport_slug` | String |  |
-| `position_sport_abbreviation` | String |  |
-| `position_sport_is_rankable` | Boolean |  |
-| `position_sport_is_industry_rankable` | Boolean |  |
-| `position_sport_is_scoutable` | Boolean |  |
-| `position_position_type` | String |  |
-| `default_sport_key` | Int64 |  |
-| `default_sport_name` | String |  |
-| `default_sport_is_scoutable` | Boolean |  |
-| `default_sport_is_rankable` | Boolean |  |
-| `default_sport_is_industry_rankable` | Boolean |  |
+| `start_pso_key` | Int64 | On3 key of the coach's first position-sport-organization (PSO) record in this stint. |
+| `latest_pso_key` | Int64 | On3 key of the coach's latest position-sport-organization (PSO) record in this stint. |
+| `start_year` | Int64 | First season of the stint (e.g. 2015). |
+| `latest_year` | Int64 | Latest season of the stint; the current season while the stint is ongoing. |
+| `fired` | Boolean | Whether the stint ended with the coach being fired. |
+| `promoted` | Boolean | Whether the stint ended with the coach being promoted. |
+| `resigned` | Boolean | Whether the stint ended with the coach resigning. |
+| `end_of_team` | Boolean | Whether the stint ended because the program was discontinued. |
+| `deceased` | Boolean | Whether the stint ended with the coach's death. |
+| `is_present` | Boolean | Whether the stint is the coach's current job. |
+| `sports` | String | Sports of the stint, as a stringified list of On3 sport objects (key, name and rankable/scoutable flags). |
+| `organization_key` | Int64 | On3 organization key of the program the coach worked for in the stint. |
+| `organization_full_name` | String | Full name of the program (e.g. 'Alabama Crimson Tide'). |
+| `organization_name` | String | Short name of the program. |
+| `organization_known_as` | String | Common short name of the program, when On3 lists one. |
+| `organization_mascot` | String | Mascot of the program. |
+| `organization_abbreviation` | String | Abbreviation of the program. |
+| `organization_asset_url` | String | Convenience CDN URL of the program's logo. |
+| `organization_default_asset_key` | Int64 | On3 asset key of the program's logo asset. |
+| `organization_default_asset_domain_override` | String | CDN domain override for the program's logo asset (usually null). |
+| `organization_default_asset_domain` | String | CDN domain serving the program's logo asset. |
+| `organization_default_asset_source_override` | String | Source-path override for the program's logo asset (usually null). |
+| `organization_default_asset_source` | String | CDN-relative source path of the program's logo asset. |
+| `organization_default_asset_title` | String | Editorial title attached to the program's logo asset. |
+| `organization_default_asset_description` | String | Editorial description attached to the program's logo asset (usually null). |
+| `organization_default_asset_caption` | String | Editorial caption attached to the program's logo asset (usually null). |
+| `organization_default_asset_category` | String | Editorial category label of the program's logo asset (usually null). |
+| `organization_default_asset_alt_text` | String | Accessibility alt text of the program's logo asset (usually null). |
+| `organization_default_asset_height` | Int64 | Pixel height of the program's logo asset. |
+| `organization_default_asset_width` | Int64 | Pixel width of the program's logo asset. |
+| `organization_default_asset_asset_type` | String | On3 asset-type discriminator of the program's logo asset (e.g. Image). |
+| `organization_default_asset_file_system` | String | Storage file-system flag of the program's logo asset. |
+| `organization_default_asset_path` | String | Storage path of the program's logo asset. |
+| `organization_default_asset_type` | String | Media type field of the program's logo asset (file extension, e.g. png). |
+| `organization_default_asset_thumbnail` | String | Thumbnail variant of the program's logo asset (video assets; usually null). |
+| `organization_default_asset_duration` | Int64 | Duration of the program's logo asset when it is a video (usually null or 0). |
+| `organization_default_asset_mime_type` | String | MIME type of the program's logo asset. |
+| `organization_default_asset_credit_line` | String | Photo credit line of the program's logo asset (usually null). |
+| `organization_default_asset_provenance` | String | Provenance note of the program's logo asset (usually null). |
+| `organization_default_asset_rights_expires_utc` | String | UTC time the usage rights of the program's logo asset expire (usually null). |
+| `organization_slug` | String | URL slug of the program on On3. |
+| `organization_primary_color` | String | Primary hex color of the program. |
+| `organization_org_type` | String | Organization type label of the program (e.g. HighSchool, College). |
+| `organization_org_type_enum` | String | Organization type enum of the program (same vocabulary as org_type). |
+| `organization_division` | String | Division or classification of the program (e.g. NCAA-FB). |
+| `organization_site_keys` | String | JSON-encoded On3 site keys covering the program (usually null). |
+| `organization_url_slug` | String | URL slug variant of the program's page, with the key appended. |
+| `position_key` | Int64 | On3 numeric key of the coaching position held in the stint. |
+| `position_name` | String | Name of the coaching position (e.g. Head Coach). |
+| `position_abbreviation` | String | Abbreviation of the coaching position (e.g. HC). |
+| `position_sport_key` | Int64 | On3 numeric key of the sport the position belongs to. |
+| `position_sport_key_2` | Int64 | On3 numeric key of the position's nested sport object (equal to `position_sport_key`). |
+| `position_sport_name` | String | Name of the position's sport (e.g. Football). |
+| `position_sport_slug` | String | URL slug of the position's sport (e.g. football). |
+| `position_sport_abbreviation` | String | Abbreviation of the position's sport (e.g. FB). |
+| `position_sport_is_rankable` | Boolean | Whether On3 ranks recruits in the position's sport. |
+| `position_sport_is_industry_rankable` | Boolean | Whether the position's sport has an On3 industry ranking. |
+| `position_sport_is_scoutable` | Boolean | Whether On3 scouts the position's sport. |
+| `position_position_type` | String | Position type of the role (Coach for a coaching history). |
+| `default_sport_key` | Int64 | On3 numeric key of the coach's primary sport. |
+| `default_sport_name` | String | Name of the coach's primary sport (e.g. Football). |
+| `default_sport_is_scoutable` | Boolean | Whether On3 scouts the coach's primary sport. |
+| `default_sport_is_rankable` | Boolean | Whether On3 ranks recruits in the coach's primary sport. |
+| `default_sport_is_industry_rankable` | Boolean | Whether the coach's primary sport has an On3 industry ranking. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 

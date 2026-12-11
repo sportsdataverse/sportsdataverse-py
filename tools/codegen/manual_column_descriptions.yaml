@@ -2362,6 +2362,70 @@ coaches:
   top100_player_link: URL to the coach's NHL Top 100 players recognition page, if applicable.
   twitter: Twitter/X handle or profile URL for the coach's official social media presence.
 coaches_history:
+  start_pso_key: On3 key of the coach's first position-sport-organization (PSO) record in this stint.
+  latest_pso_key: On3 key of the coach's latest position-sport-organization (PSO) record in this stint.
+  start_year: First season of the stint (e.g. 2015).
+  latest_year: Latest season of the stint; the current season while the stint is ongoing.
+  fired: Whether the stint ended with the coach being fired.
+  promoted: Whether the stint ended with the coach being promoted.
+  resigned: Whether the stint ended with the coach resigning.
+  end_of_team: Whether the stint ended because the program was discontinued.
+  deceased: Whether the stint ended with the coach's death.
+  is_present: Whether the stint is the coach's current job.
+  sports: Sports of the stint, as a stringified list of On3 sport objects (key, name and rankable/scoutable flags).
+  organization_key: On3 organization key of the program the coach worked for in the stint.
+  organization_full_name: Full name of the program (e.g. 'Alabama Crimson Tide').
+  organization_name: Short name of the program.
+  organization_known_as: Common short name of the program, when On3 lists one.
+  organization_mascot: Mascot of the program.
+  organization_abbreviation: Abbreviation of the program.
+  organization_asset_url: Convenience CDN URL of the program's logo.
+  organization_default_asset_key: On3 asset key of the program's logo asset.
+  organization_default_asset_domain_override: CDN domain override for the program's logo asset (usually null).
+  organization_default_asset_domain: CDN domain serving the program's logo asset.
+  organization_default_asset_source_override: Source-path override for the program's logo asset (usually null).
+  organization_default_asset_source: CDN-relative source path of the program's logo asset.
+  organization_default_asset_title: Editorial title attached to the program's logo asset.
+  organization_default_asset_description: Editorial description attached to the program's logo asset (usually null).
+  organization_default_asset_caption: Editorial caption attached to the program's logo asset (usually null).
+  organization_default_asset_category: Editorial category label of the program's logo asset (usually null).
+  organization_default_asset_alt_text: Accessibility alt text of the program's logo asset (usually null).
+  organization_default_asset_height: Pixel height of the program's logo asset.
+  organization_default_asset_width: Pixel width of the program's logo asset.
+  organization_default_asset_asset_type: On3 asset-type discriminator of the program's logo asset (e.g. Image).
+  organization_default_asset_file_system: Storage file-system flag of the program's logo asset.
+  organization_default_asset_path: Storage path of the program's logo asset.
+  organization_default_asset_type: Media type field of the program's logo asset (file extension, e.g. png).
+  organization_default_asset_thumbnail: Thumbnail variant of the program's logo asset (video assets; usually null).
+  organization_default_asset_duration: Duration of the program's logo asset when it is a video (usually null or 0).
+  organization_default_asset_mime_type: MIME type of the program's logo asset.
+  organization_default_asset_credit_line: Photo credit line of the program's logo asset (usually null).
+  organization_default_asset_provenance: Provenance note of the program's logo asset (usually null).
+  organization_default_asset_rights_expires_utc: UTC time the usage rights of the program's logo asset expire (usually null).
+  organization_slug: URL slug of the program on On3.
+  organization_primary_color: Primary hex color of the program.
+  organization_org_type: Organization type label of the program (e.g. HighSchool, College).
+  organization_org_type_enum: Organization type enum of the program (same vocabulary as org_type).
+  organization_division: Division or classification of the program (e.g. NCAA-FB).
+  organization_site_keys: JSON-encoded On3 site keys covering the program (usually null).
+  organization_url_slug: URL slug variant of the program's page, with the key appended.
+  position_key: On3 numeric key of the coaching position held in the stint.
+  position_name: Name of the coaching position (e.g. Head Coach).
+  position_abbreviation: Abbreviation of the coaching position (e.g. HC).
+  position_sport_key: On3 numeric key of the sport the position belongs to.
+  position_sport_key_2: On3 numeric key of the position's nested sport object (equal to ``position_sport_key``).
+  position_sport_name: Name of the position's sport (e.g. Football).
+  position_sport_slug: URL slug of the position's sport (e.g. football).
+  position_sport_abbreviation: Abbreviation of the position's sport (e.g. FB).
+  position_sport_is_rankable: Whether On3 ranks recruits in the position's sport.
+  position_sport_is_industry_rankable: Whether the position's sport has an On3 industry ranking.
+  position_sport_is_scoutable: Whether On3 scouts the position's sport.
+  position_position_type: Position type of the role (Coach for a coaching history).
+  default_sport_key: On3 numeric key of the coach's primary sport.
+  default_sport_name: Name of the coach's primary sport (e.g. Football).
+  default_sport_is_scoutable: Whether On3 scouts the coach's primary sport.
+  default_sport_is_rankable: Whether On3 ranks recruits in the coach's primary sport.
+  default_sport_is_industry_rankable: Whether the coach's primary sport has an On3 industry ranking.
 coaches_profile:
 collective_groups:
   annual_goal_amount: Collective's annual fundraising goal in dollars, as reported to On3.
