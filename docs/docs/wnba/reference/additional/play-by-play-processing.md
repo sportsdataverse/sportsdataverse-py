@@ -415,7 +415,7 @@ print(type(oc_pd))
 
 from sportsdataverse.wnba.wnba_engine import wnba_enhanced_pbp
 enh = wnba_enhanced_pbp("1022400001")
-joined = enh.join(oc, on="action_number", how="left")
+joined = enh.join(oc, on=["game_id", "order_index"], how="left")  # action_number repeats on paired events
 ```
 
 ### wnba_pbp_disk {#wnba_pbp_disk}

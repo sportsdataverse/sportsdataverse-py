@@ -96,7 +96,7 @@ print(type(oc_pd))
 
 from sportsdataverse.nbagl.nbagl_engine import nbagl_enhanced_pbp
 enh = nbagl_enhanced_pbp("2022400003")
-joined = enh.join(oc, on="action_number", how="left")
+joined = enh.join(oc, on=["game_id", "order_index"], how="left")  # action_number repeats on paired events
 ```
 
 ### nbagl_possessions {#nbagl_possessions}

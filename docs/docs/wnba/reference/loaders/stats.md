@@ -237,7 +237,7 @@ Release: [wnba_stats_game_lineups](https://github.com/sportsdataverse/sportsdata
 |---|---|---|
 | `game_id` | String | Unique game identifier. |
 | `action_number` | Int64 | Sequential action number within a game (V3 PBP). |
-| `order_index` | Int64 | The pbp row's own event order within the game. One row per pbp row; action_number repeats on paired events (block + miss, steal + turnover), so join the pbp on (game_id, order_index). |
+| `order_index` | Int64 | The pbp row's own event order within the game (null on releases built before the lineups carried it). One row per pbp row; action_number repeats on paired events (block + miss, steal + turnover), so join the pbp on (game_id, order_index) when both releases come from the same build. |
 | `period` | Int64 | Period of the game (1-4 quarters; 5+ for OT). |
 | `home_player_1` | Int64 | stats.wnba.com identifier of home on-court player 1 of 5 for the lineup stint. |
 | `home_player_2` | Int64 | stats.wnba.com identifier of home on-court player 2 of 5 for the lineup stint. |
