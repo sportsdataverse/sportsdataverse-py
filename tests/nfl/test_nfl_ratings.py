@@ -360,6 +360,8 @@ def test_ratings_config_rejects_a_negative_home_prior_weight():
         RatingsConfig(hfa_prior_games=-5.0)
     with pytest.raises(ValueError, match="hfa_prior_seasons"):
         RatingsConfig(hfa_prior_seasons=-1)
+    with pytest.raises(ValueError, match="finite"):
+        RatingsConfig(hfa_prior_games=float("nan"))
 
 
 def test_pooled_nfl_ratings_shrink_toward_the_earliest_seasons_prior(monkeypatch):
@@ -386,7 +388,8 @@ def test_season_hfa_prior_walks_forward_games_weighted(monkeypatch):
     assert npc.season_hfa_prior(2000, cfg) is None  # nothing earlier: free fit
     assert npc.season_hfa_prior(2001, cfg) == pytest.approx((0.1, 1.0))
     assert npc.season_hfa_prior(2002, cfg) == pytest.approx((0.175, 1.75))
-    assert npc.season_hfa_prior(2010, cfg) == pytest.approx((0.375, 3.75))  # past the table: its last k
+    with pytest.warns(UserWarning, match="NFL_SEASON_HFA ends at 2002"):  # past the table: its last k, warned
+        assert npc.season_hfa_prior(2010, cfg) == pytest.approx((0.375, 3.75))
     assert npc.season_hfa_prior(2002, RatingsConfig(hfa_prior_games=0.0)) is None
     assert npc.season_hfa_prior(2002, RatingsConfig(hfa_prior_seasons=0)) is None
 

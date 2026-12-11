@@ -46,6 +46,7 @@ from sportsdataverse.nfl.nfl_prediction_constants import (
     RatingsConfig,
     get_constants,
     get_qb_layer_constants,
+    season_hfa_prior,
 )
 from sportsdataverse.nfl.nfl_ratings import efficiency_ratings
 
@@ -641,7 +642,9 @@ def nfl_qb_predict_games(
         window = plays.filter((pl.col("season") == season) & (pl.col("gameday") < as_of))
         if window.height == 0:
             continue
-        eff = efficiency_ratings(window, config=rcfg)
+        # the base arm IS nfl_ratings + nfl_predict_games, so it takes the same home-field prior (NM-0306)
+        prior = season_hfa_prior(season, rcfg)
+        eff = efficiency_ratings(window, config=rcfg, hfa_prior=None if prior is None else prior[0])
         net = dict(zip(eff["team_id"].to_list(), eff["adj_net"].to_list(), strict=True))
         values = nfl_qb_values(db, as_of_date=as_of, config=cfg)
         vmap = dict(zip(values["qb_id"].to_list(), values["qb_value"].to_list(), strict=True))

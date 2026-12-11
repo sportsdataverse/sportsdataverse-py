@@ -17,7 +17,13 @@ from sportsdataverse.nfl import nfl_qb_layer as mod
 
 ratings_mod = importlib.import_module("sportsdataverse.nfl.nfl_ratings")  # the package re-exports the function
 from sportsdataverse.nfl.nfl_market import nfl_predict_games, predict_margin
-from sportsdataverse.nfl.nfl_prediction_constants import QB_LAYER_CONSTANTS, QBLayerConfig, get_constants
+from sportsdataverse.nfl.nfl_prediction_constants import (
+    QB_LAYER_CONSTANTS,
+    QBLayerConfig,
+    RatingsConfig,
+    get_constants,
+    season_hfa_prior,
+)
 from sportsdataverse.nfl.nfl_ratings import efficiency_ratings
 
 FIX = Path(__file__).parent / "fixtures" / "qb_layer"
@@ -134,7 +140,7 @@ def test_base_arm_is_the_shipped_spine(data, starters):
         .filter(pl.col("game_date") < "2025-10-05")
         .with_columns(pl.col("game_id").cast(pl.Utf8), gameday=pl.col("game_date").str.to_date())
     )
-    eff = efficiency_ratings(plays)
+    eff = efficiency_ratings(plays, hfa_prior=season_hfa_prior(2025, RatingsConfig())[0])  # the shipped prior (NM-0306)
     net = dict(zip(eff["team_id"].to_list(), eff["adj_net"].to_list()))
     assert g["base_margin"] == pytest.approx(predict_margin(net["CIN"], net["DET"], False))
 

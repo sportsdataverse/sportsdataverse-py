@@ -10,6 +10,8 @@ constants: no fitted number is hard-coded inside an algorithm module.
 from __future__ import annotations
 
 import datetime as dt
+import math
+import warnings
 from dataclasses import dataclass, field
 from typing import Dict
 
@@ -56,18 +58,22 @@ class RatingsConfig:
     # Chosen walk-forward by tools/validation/nfl_hfa_prior_eval.py (run 2026-12-11; tuning
     # 2002-2017, holdout 2018-2025, the free fit competing): play + drive mean RMSE over every
     # tuning vintage 0.37876 at 128 games / 3 seasons against 0.38030 free; the surface is flat
-    # (256 / 3: 0.37878). Holdout, weeks 2-4, paired +/- 2 SE: drive RMSE -0.0032 +/- 0.0032,
-    # play Spearman with week-W home margins +0.025 +/- 0.017; weeks 10-18 unchanged. A full
-    # season keeps n / (n + 128) of its own term (285 games: 69%): the 2023 full-season drive
-    # home term goes 0.0348 -> 0.0109 and fei_net moves by at most 0.0117 EPA per drive.
+    # (256 / 3: 0.37878). Holdout, season-clustered t over 8 seasons: weeks 2-4 play Spearman
+    # with week-W home margins +0.025 (t 2.8), drive Spearman +0.013 (t 1.9), drive RMSE -0.0032
+    # (t -1.7), play RMSE +0.0001 (t 0.3); weeks 10-18 unchanged (|t| <= 1.1). The RMSE target is
+    # the season's own free fit, which favors the free fit. The full season moves too: it keeps
+    # about n / (n + 128) of its own term (285 games: 69%; drive RMSE vs the free fit +0.0032,
+    # t 4.1). 2023: drive home term 0.0348 -> 0.0109, fei_net moves <= 0.0117 EPA per drive;
+    # 2022's full-season drive home term flips sign (+0.0121 -> -0.0184). Early in a season the
+    # fit keeps less than n / (n + 128) (week 2: 2% play, 6% drive, against a nominal 11%).
     hfa_prior_games: float = 128.0
     hfa_prior_seasons: int = 3
 
     def __post_init__(self) -> None:
-        if self.hfa_prior_games < 0 or self.hfa_prior_seasons < 0:
+        if not (math.isfinite(self.hfa_prior_games) and self.hfa_prior_games >= 0) or self.hfa_prior_seasons < 0:
             raise ValueError(
                 f"RatingsConfig: hfa_prior_games ({self.hfa_prior_games}) and hfa_prior_seasons "
-                f"({self.hfa_prior_seasons}) must be >= 0"
+                f"({self.hfa_prior_seasons}) must be finite and >= 0"
             )
 
 
@@ -76,7 +82,10 @@ class RatingsConfig:
 #: ``drive_hfa`` :func:`~sportsdataverse.nfl.nfl_ratings.fei_ratings`' (EPA per drive, +1 home / -1
 #: road), each fit freely on the whole season (REG + POST) at the shipped penalties. Printed by
 #: ``tools/validation/nfl_hfa_prior_eval.py`` (its first output); append each season once it ends,
-#: or a later season's prior keeps reading the last rows here.
+#: or a later season's prior keeps reading the last rows here (``season_hfa_prior`` warns).
+#: 2019 (-0.118) and 2020 (-0.116, no crowds) are the extreme drive rows: they pull the 2020-2023
+#: priors (2021: -0.069, 2022: -0.085) and so the rebuilt 2020-2023 vintages; from 2024 on the
+#: priors read 2021 and later (2026: +0.005).
 NFL_SEASON_HFA: Dict[int, tuple[int, float, float]] = {
     1999: (258, 0.00378, 0.01869),
     2000: (257, -0.00948, -0.02475),
@@ -136,6 +145,12 @@ def season_hfa_prior(season: int, cfg: RatingsConfig) -> tuple[float, float] | N
     rows = [v for yr, v in sorted(NFL_SEASON_HFA.items()) if yr < season][-cfg.hfa_prior_seasons :]
     if not rows:
         return None
+    if NFL_SEASON_HFA and season - max(NFL_SEASON_HFA) > 1:
+        warnings.warn(
+            f"NFL_SEASON_HFA ends at {max(NFL_SEASON_HFA)}: season {season}'s home-field prior skips the "
+            f"seasons since; append them (tools/validation/nfl_hfa_prior_eval.py prints the rows)",
+            stacklevel=2,
+        )
     games = sum(g for g, _, _ in rows)
     return sum(g * p for g, p, _ in rows) / games, sum(g * d for g, _, d in rows) / games
 

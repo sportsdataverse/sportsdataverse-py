@@ -88,11 +88,12 @@ The per-play and drive fits shrink their home-field term toward the
 season's prior (`~sportsdataverse.nfl.nfl_prediction_constants.season_hfa_prior`: the games-weighted mean of the
 last `hfa_prior_seasons` full-season fits before it) with the weight of
 `hfa_prior_games` games, so a vintage built on a week or two of games
-does not take its home edge from those games alone. A fit on `n` games
-keeps about `n / (n + hfa_prior_games)` of its own term, so a full
-season (285 games: about 69%) moves a little too: on 2023 the drive home
-term goes from 0.035 to 0.011 EPA per drive and `fei_net` moves by at
-most 0.012. 1999, with no earlier season, fits it freely.
+does not take its home edge from those games alone. A full season keeps
+about `n / (n + hfa_prior_games)` of its own term (285 games: about
+69%), so final ratings move a little too: on 2023 the drive home term goes
+from 0.035 to 0.011 EPA per drive and `fei_net` moves by at most 0.012;
+2022's flips sign (+0.012 to -0.018). 1999, with no earlier season, fits
+it freely.
 
 The loaded pbp is down-selected to the ridge columns *before* any fit so
 no market column (`spread_line` / `vegas_wp`) can leak into the

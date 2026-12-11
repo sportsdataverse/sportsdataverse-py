@@ -1,7 +1,7 @@
 """Choose the NFL home-field prior (``RatingsConfig.hfa_prior_games`` / ``hfa_prior_seasons``) walk-forward.
 
 Early vintages of ``nfl_ratings`` fit the home term from a week or two of games: as of week 2 of
-2023 the drive fit put it at -0.27 EPA per drive. ``season_hfa_prior`` pulls it toward the
+2023 the drive fit put it at -0.26 EPA per drive. ``season_hfa_prior`` pulls it toward the
 games-weighted mean of the last ``hfa_prior_seasons`` full-season fits, with the weight of
 ``hfa_prior_games`` games. This script picks both, walk-forward:
 
@@ -114,13 +114,18 @@ def season_rows(season: int, plays: pl.DataFrame, reg: pl.DataFrame) -> list[dic
 
 
 def paired(df: pl.DataFrame, fit: str, k: int, g: float, seasons: range, weeks: tuple[int, ...], metric: str) -> str:
-    """Mean ``metric`` of (k, g) minus the free fit over the vintages, +/- 2 SE (vintages as units)."""
+    """Mean ``metric`` of (k, g) minus the free fit, with a season-clustered t.
+
+    A season's vintages share its prior, its target and (week W holds weeks before W) its games, so
+    the season is the unit: the per-season mean differences give the SE.
+    """
     sel = df.filter(pl.col("fit") == fit, pl.col("season").is_in(list(seasons)), pl.col("week").is_in(list(weeks)))
     base = sel.filter(pl.col("g") == 0.0).select("season", "week", pl.col(metric).alias("b"))
     d = sel.filter(pl.col("k") == k, pl.col("g") == g).join(base, on=["season", "week"]).drop_nans(metric)
-    diff = (d[metric] - d["b"]).to_numpy()
-    se = diff.std(ddof=1) / np.sqrt(len(diff))
-    return f"free {d['b'].mean():.4f} -> {d[metric].mean():.4f} ({diff.mean():+.4f} +/- {2 * se:.4f}, n={len(diff)})"
+    per = d.group_by("season").agg((pl.col(metric) - pl.col("b")).mean().alias("diff"))["diff"].to_numpy()
+    se = per.std(ddof=1) / np.sqrt(len(per))
+    t = per.mean() / se if se > 0 else float("nan")
+    return f"free {d['b'].mean():.4f} -> {d[metric].mean():.4f} ({per.mean():+.4f}, t={t:.1f}, {len(per)} seasons)"
 
 
 def main(argv: list[str] | None = None) -> None:

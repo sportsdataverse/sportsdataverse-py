@@ -14425,7 +14425,34 @@
   mutant: 'prior = season_hfa_prior(max(season_list), cfg) or (None, None)'
   test: tests/nfl/test_nfl_ratings.py::test_pooled_nfl_ratings_shrink_toward_the_earliest_seasons_prior
   expected: kill
-  note: A pooled call shrinking toward a later season's prior leaks that season's own home edge into the fit.
+  note: A pooled call shrinking toward a later season's prior reads the earlier pooled seasons' own home edges.
+- id: ridge-home-prior-shift-before-contrast-check
+  group: nfl-hfa-prior
+  finding: NM-0306
+  file: sportsdataverse/_common/ratings.py
+  snippet: '    y = plays[resp_col].cast(pl.Float64).to_numpy() - home_prior * X[:, 2 * n_t + 1]'
+  mutant: '    y = plays[resp_col].cast(pl.Float64).to_numpy() - home_prior * (off == plays[home_col].cast(pl.Utf8)).to_numpy().astype(float)'
+  test: tests/nfl/test_nfl_ratings.py::test_ridge_home_prior_with_a_constant_home_column_leaves_the_intercept_alone
+  expected: kill
+  note: Shifting by the un-zeroed home column (the old order) moves a constant home column's prior into the intercept.
+- id: ratings-config-accepts-negative-prior-weight
+  group: nfl-hfa-prior
+  finding: NM-0306
+  file: sportsdataverse/nfl/nfl_prediction_constants.py
+  snippet: '        if not (math.isfinite(self.hfa_prior_games) and self.hfa_prior_games >= 0) or self.hfa_prior_seasons < 0:'
+  mutant: '        if False:'
+  test: tests/nfl/test_nfl_ratings.py::test_ratings_config_rejects_a_negative_home_prior_weight
+  expected: kill
+  note: A negative or NaN prior weight would reach the ridge as a negative or NaN penalty.
+- id: nfl-season-hfa-table-drifts-from-the-drive-fit
+  group: nfl-hfa-prior
+  finding: NM-0306
+  file: sportsdataverse/nfl/nfl_prediction_constants.py
+  snippet: '    fei_ridge_lambda: float = 25.0'
+  mutant: '    fei_ridge_lambda: float = 24.0'
+  test: tests/nfl/test_nfl_ratings_oracle.py::test_season_hfa_table_matches_the_free_drive_fit_on_2023
+  expected: kill
+  note: A drive-fit change that moves the free 2023 home term must turn the table test red (0.034729 vs 0.0348 at 24).
 - id: ridge-home-prior-response-shift
   group: nfl-hfa-prior
   finding: NM-0306
