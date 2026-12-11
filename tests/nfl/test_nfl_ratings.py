@@ -373,22 +373,41 @@ def test_ratings_config_rejects_a_negative_home_prior_weight():
             RatingsConfig(hfa_prior_taper=bad)
 
 
-@pytest.mark.parametrize(("season", "weeks"), [(2020, 17), (2023, 18)])
-def test_the_prior_weight_tapers_to_exactly_zero_at_the_last_regular_season_week(season, weeks):
+@pytest.mark.parametrize(
+    ("season", "weeks", "games"),
+    [(1999, 17, 248), (2001, 17, 248), (2002, 17, 256), (2020, 17, 256), (2021, 18, 272), (2022, 18, 271)],
+)
+def test_the_prior_weight_tapers_to_exactly_zero_at_the_last_regular_season_game(season, weeks, games):
     cfg = RatingsConfig()
     assert npc.nfl_regular_season_weeks(season) == weeks
-    w = [npc.hfa_prior_weight(season, k, cfg) for k in range(weeks + 5)]  # past it: playoff weeks
+    assert npc.nfl_regular_season_games(season) == games  # 2022: BUF-CIN cancelled
+    w = [npc.hfa_prior_weight(season, n, cfg) for n in range(games + 5)]  # past it: playoff games
     assert w[0] == cfg.hfa_prior_games
-    assert all(a > b for a, b in zip(w[: weeks + 1], w[1 : weeks + 1]))  # strictly down to the end
-    assert w[weeks - 1] > 0.0
-    assert w[weeks:] == [0.0] * 5
+    assert all(a > b for a, b in zip(w[: games + 1], w[1 : games + 1]))  # strictly down to the end
+    assert w[games - 1] > 0.0
+    assert w[games:] == [0.0] * 5
 
 
-def test_tapered_config_reads_the_latest_season_and_caps_playoff_weeks():
+def _games(season: int, weeks: list[int], per_week: int = 16) -> pl.DataFrame:
+    return pl.DataFrame(
+        {
+            "season": [season] * (len(weeks) * per_week),
+            "week": [w for w in weeks for _ in range(per_week)],
+            "game_id": [f"{season}_{w:02d}_{g}" for w in weeks for g in range(per_week)],
+        }
+    )
+
+
+def test_tapered_config_counts_games_not_weeks_and_a_playoff_game_ends_it():
     cfg = RatingsConfig()
-    frame = pl.DataFrame({"season": [2022, 2023, 2023], "week": [22, 3, 5]})
-    assert tapered_ratings_config(cfg, frame).hfa_prior_games == npc.hfa_prior_weight(2023, 5, cfg)
-    playoffs = pl.DataFrame({"season": [2023, 2023], "week": [18, 20]})
+    # the latest season counts; a Thursday game of week 5 is one game in, not a fifth week
+    frame = pl.concat([_games(2022, [22], 1), _games(2023, [1, 2, 3, 4]), _games(2023, [5], 1)])
+    assert tapered_ratings_config(cfg, frame).hfa_prior_games == npc.hfa_prior_weight(2023, 65, cfg)
+    # 2023 with week 18's two Saturday games in (258 of 272): still a prior; all 272: none
+    assert tapered_ratings_config(cfg, _games(2023, [18], 258)).hfa_prior_games > 0.0
+    assert tapered_ratings_config(cfg, _games(2023, [18], 272)).hfa_prior_games == 0.0
+    # a playoff game (week past the regular season) means the regular season is in
+    playoffs = pl.concat([_games(2023, [3]), _games(2023, [19], 1)])
     assert tapered_ratings_config(cfg, playoffs).hfa_prior_games == 0.0
     assert tapered_ratings_config(cfg, playoffs.head(0)) == cfg
 

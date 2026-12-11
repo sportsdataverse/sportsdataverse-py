@@ -186,14 +186,15 @@ def test_hfa_prior_steadies_the_week_one_home_term(fixture, fit, net):
     """NM-0306: the week-2 vintage (week 1's 16 games alone) no longer takes its home edge from them.
 
     Fit freely on week 1 of 2023 the home term comes out -0.117 EPA per play and -0.262 per
-    drive. Shrunk toward the 2023 prior with the shipped tapered weight after one week (about
-    2036 games) it lands at the prior and the team levels move. Observed: the shrunk term keeps
-    0.1% (play) / 0.4% (drive) of the free fit's distance from the prior (ceiling 5%), and the
-    largest team move is 0.045 EPA per play / 0.118 per drive (floor 0.01). The penalty math itself: a constant weight of G games on a fit of
-    ``n`` games keeps about ``n / (n + G)`` of its own estimate (checked on the full season).
+    drive. Shrunk toward the 2023 prior with the shipped tapered weight after week 1's 16 games
+    (about 3628 games) it lands at the prior and the team levels move. Observed: the shrunk term
+    keeps 0.08% (play) / 0.23% (drive) of the free fit's distance from the prior (ceiling 5%),
+    and the largest team move is 0.045 EPA per play / 0.118 per drive (floor 0.01). The penalty
+    math itself: a constant weight of G games on a fit of ``n`` games keeps about
+    ``n / (n + G)`` of its own estimate (checked on the full season).
     """
     cfg = RatingsConfig()
-    week1_cfg = dataclasses.replace(cfg, hfa_prior_games=hfa_prior_weight(2023, 1, cfg))
+    week1_cfg = dataclasses.replace(cfg, hfa_prior_games=hfa_prior_weight(2023, 16, cfg))
     prior = season_hfa_prior(2023, cfg)
     assert prior is not None
     p = prior[0] if net == "adj_net" else prior[1]
@@ -229,12 +230,15 @@ def test_a_full_season_is_the_free_fit(season, monkeypatch):
     monkeypatch.setattr(mod, "load_nfl_schedule", lambda seasons, **kw: plays.select("game_id", "gameday").unique())
     assert season_hfa_prior(season, RatingsConfig()) is not None  # a prior exists: only the taper frees it
     shipped = mod.nfl_ratings(season)
-    assert_frame_equal(shipped, mod.nfl_ratings(season, config=RatingsConfig(hfa_prior_games=0.0)))
-    # mid-season the prior still steers: week 6's vintage differs from the free one
-    early = dt.date(season, 10, 12)
-    assert not mod.nfl_ratings(season, as_of_date=early).equals(
-        mod.nfl_ratings(season, as_of_date=early, config=RatingsConfig(hfa_prior_games=0.0))
-    )
+    free = RatingsConfig(hfa_prior_games=0.0)
+    assert_frame_equal(shipped, mod.nfl_ratings(season, config=free), check_exact=True)
+    # mid-season the prior still steers: week 6's vintage differs from the free one; and so does
+    # the vintage as of the last regular-season Sunday, with only week 18's Saturday games in
+    last_sunday = plays.filter(pl.col("week") == 18)["gameday"].max()
+    for as_of in (dt.date(season, 10, 12), last_sunday):
+        assert not mod.nfl_ratings(season, as_of_date=as_of).equals(
+            mod.nfl_ratings(season, as_of_date=as_of, config=free)
+        ), as_of
 
 
 @pytest.mark.parametrize("season", [2022, 2023])

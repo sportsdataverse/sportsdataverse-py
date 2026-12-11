@@ -4,20 +4,23 @@ Early vintages of ``nfl_ratings`` fit the home term from a week or two of games:
 2023 the drive fit put it at -0.26 EPA per drive. ``season_hfa_prior`` pulls it toward the
 games-weighted mean of the last ``hfa_prior_seasons`` full-season fits, with the weight of
 ``hfa_prior_games`` games tapered to 0 by the end of the regular season
-(``hfa_prior_weight``: ``(1 - weeks played / regular-season weeks) ** hfa_prior_taper``), so a
+(``hfa_prior_weight``: ``(1 - games played / regular-season games) ** hfa_prior_taper``), so a
 season's final ratings are the free fit. This script picks all three, walk-forward:
 
 * seasons run in order; season ``s`` only ever sees the table rows of seasons before it, and
   its own full-season fit joins the table after it is scored (no holdout leakage);
-* a vintage ``as_of_week = W`` fits on games strictly before week W's first kickoff (exclusive,
-  as the nfl-data ``ratings_weekly`` builder does), via the same private fits ``nfl_ratings`` runs;
+* every vintage the nfl-data ``ratings_weekly`` builder publishes is scored: ``as_of_week = W``
+  for W from 2 through the wild-card week (the last regular-season week + 1), each fit on games
+  strictly before week W's first kickoff, through the same private fits and the same
+  ``tapered_ratings_config`` ``nfl_ratings`` runs;
 * score: RMSE across teams of the vintage's ``adj_net`` / ``fei_net`` against the same season's
   full-season free fit (the best estimate of the level the vintage is after), plus the Spearman of
   the vintage's net difference with week W's realized home margins (out of sample);
-* selection, on the tuning seasons only: the play + drive RMSE over every vintage (weeks 2-18 and
-  the full season, which the taper leaves free) falls as the weight grows and flattens out, so
-  the pick is the smallest ``g`` that reaches ``GAIN_SHARE`` of the grid's best gain over the free
-  fit, and the ``(k, p)`` with the lowest RMSE at that ``g``. It is reported on the disjoint
+* selection, on the tuning seasons only: the play + drive RMSE over every vintage and the full
+  season (which the taper leaves free). When it keeps falling as the weight grows (a pinned home
+  term is the argmin at the grid edge), the pick is the smallest ``g`` that reaches
+  ``GAIN_SHARE`` of the grid's best gain over the free fit, and the ``(k, p)`` with the lowest RMSE
+  at that ``g``. The holdout seasons were printed once before, for the first (untapered) pick. It is reported on the disjoint
   holdout seasons, early (W = 2, 3, 4), late and full season, against the free fit and against
   the untapered prior (``p = 0`` rows: 128 games / 3 seasons, a reference only).
 
@@ -35,7 +38,6 @@ Usage::
 from __future__ import annotations
 
 import argparse
-import dataclasses
 import datetime as dt
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
@@ -47,15 +49,14 @@ from sportsdataverse._temporal import as_date
 from sportsdataverse.nfl import nfl_prediction_constants as npc
 from sportsdataverse.nfl.nfl_loaders import load_nfl_pbp, load_nfl_schedule
 from sportsdataverse.nfl.nfl_prediction_constants import RatingsConfig, as_of_ratings_split, spearman_corr
-from sportsdataverse.nfl.nfl_ratings import _RIDGE_INPUT_COLUMNS, _efficiency_fit, _fei_fit
+from sportsdataverse.nfl.nfl_ratings import _RIDGE_INPUT_COLUMNS, _efficiency_fit, _fei_fit, tapered_ratings_config
 
 SEASONS = range(1999, 2026)
 TUNE = range(2002, 2018)
 HOLDOUT = range(2018, 2026)
 EARLY = (2, 3, 4)
-WEEKS = (2, 3, 4, 6, 10, 14, 18)
 FULL = 99  # the full-season fit (REG + POST): its RMSE is the shift from the free fit itself
-GAMES = (32.0, 64.0, 128.0, 256.0, 512.0, 1024.0, 2048.0, 4096.0, 16384.0, 65536.0)
+GAMES = (128.0, 256.0, 512.0, 1024.0, 2048.0, 4096.0, 16384.0, 65536.0)
 PRIOR_SEASONS = (1, 3, 5)
 TAPERS = (0.1, 0.25, 0.5, 1.0, 2.0, 4.0)
 GAIN_SHARE = 0.99  # of the best tuning RMSE gain over the free fit: past it the curve is flat
@@ -64,7 +65,7 @@ FITS = {"play": ("adj_net", _efficiency_fit), "drive": ("fei_net", _fei_fit)}
 
 
 def load(season: int, cache: Path | None) -> tuple[pl.DataFrame, pl.DataFrame]:
-    """Ridge columns + ``gameday`` for the season's plays, and its completed REG games."""
+    """Ridge columns + ``season`` / ``week`` / ``gameday`` for the season's plays, and its completed games."""
     relocated = {"OAK": "LV", "SD": "LAC", "STL": "LA"}  # pbp carries today's abbreviations
     sched = load_nfl_schedule([season]).with_columns(
         pl.col("game_id").cast(pl.Utf8),
@@ -80,9 +81,9 @@ def load(season: int, cache: Path | None) -> tuple[pl.DataFrame, pl.DataFrame]:
         if path:
             plays.write_parquet(path)
     assert plays.schema["game_id"] == sched.schema["game_id"]
-    plays = plays.join(sched.select("game_id", "gameday"), on="game_id", how="left")
-    reg = sched.filter((pl.col("game_type") == "REG") & pl.col("result").is_not_null())
-    return plays, reg
+    plays = plays.join(sched.select("game_id", "season", "week", "gameday"), on="game_id", how="left")
+    done = sched.filter(pl.col("result").is_not_null())
+    return plays, done
 
 
 def score(rating: pl.DataFrame, final: pl.DataFrame, games: pl.DataFrame, col: str) -> tuple[float, float]:
@@ -104,26 +105,25 @@ def _configs() -> list[tuple[int, float, float]]:
     ]
 
 
-def season_rows(season: int, plays: pl.DataFrame, reg: pl.DataFrame, table: dict) -> list[dict]:
+def season_rows(season: int, plays: pl.DataFrame, done: pl.DataFrame, table: dict) -> list[dict]:
     """Every (week, fit, k, g, p) vintage of one season, scored; ``table`` holds the seasons before it."""
     npc.NFL_SEASON_HFA.clear()
     npc.NFL_SEASON_HFA.update({yr: v for yr, v in table.items() if yr < season})
     free = RatingsConfig(hfa_prior_games=0.0)
     finals = {fit: fn(plays, free, None)[0] for fit, (_, fn) in FITS.items()}
     rows = []
-    for week in (*WEEKS, FULL):
-        games = reg.filter(pl.col("week") == week)
+    for week in (*range(2, npc.nfl_regular_season_weeks(season) + 2), FULL):
+        games = done.filter(pl.col("week") == week)
         if week != FULL and games.height < 4:
             continue
         cutoff: dt.date = games["gameday"].min() if week != FULL else dt.date(season + 1, 6, 1)
         prior_plays = as_of_ratings_split(plays, cutoff)
         n_games = prior_plays["game_id"].n_unique()
-        played = npc.nfl_regular_season_weeks(season) if week == FULL else week - 1
         for k, g, p in _configs():
             cfg = RatingsConfig(hfa_prior_games=g, hfa_prior_seasons=k, hfa_prior_taper=p or 1.0)
             prior = npc.season_hfa_prior(season, cfg) or (None, None)
-            weight = g if p == 0.0 else npc.hfa_prior_weight(season, played, cfg)
-            fit_cfg = dataclasses.replace(cfg, hfa_prior_games=weight)
+            fit_cfg = cfg if p == 0.0 else tapered_ratings_config(cfg, prior_plays)
+            weight = fit_cfg.hfa_prior_games
             for i, (fit, (col, fn)) in enumerate(FITS.items()):
                 rating, home = fn(prior_plays, fit_cfg, prior[i])
                 rmse, rho = score(rating, finals[fit], games, col)
@@ -136,8 +136,8 @@ def season_rows(season: int, plays: pl.DataFrame, reg: pl.DataFrame, table: dict
 
 def _season_job(args: tuple[int, Path | None, dict]) -> list[dict]:
     season, cache, table = args
-    plays, reg = load(season, cache)
-    return season_rows(season, plays, reg, table)
+    plays, done = load(season, cache)
+    return season_rows(season, plays, done, table)
 
 
 def paired(
@@ -162,7 +162,7 @@ def paired(
         return sel.filter(pl.col("k") == c[0], pl.col("g") == c[1], pl.col("p") == c[2])
 
     b = pick(base).select("season", "week", pl.col(metric).alias("b"))
-    d = pick(cand).join(b, on=["season", "week"]).drop_nans(metric)
+    d = pick(cand).join(b, on=["season", "week"]).drop_nans([metric, "b"])
     per = d.group_by("season").agg((pl.col(metric) - pl.col("b")).mean().alias("diff"))["diff"].to_numpy()
     se = per.std(ddof=1) / np.sqrt(len(per))
     t = per.mean() / se if se > 0 else float("nan")
@@ -194,7 +194,7 @@ def main(argv: list[str] | None = None) -> None:
         rows = [r for part in ex.map(_season_job, jobs) for r in part]
     df = pl.DataFrame(rows)
     df.write_parquet(args.out)
-    # Selection: every vintage the tuning seasons publish (weeks 2-18 and the full season) counts.
+    # Selection: every vintage the tuning seasons publish (weeks 2 to the wild card, and the full season) counts.
     # Only the tapered grid and the free fit compete: the untapered reference does not reach 0.
     tune = (
         df.filter(pl.col("season").is_in(list(TUNE)), (pl.col("p") > 0) | (pl.col("g") == 0))
@@ -215,18 +215,27 @@ def main(argv: list[str] | None = None) -> None:
     for fit in FITS:
         for label, seasons, weeks in (
             ("holdout early", HOLDOUT, EARLY),
-            ("holdout late (10-18)", HOLDOUT, (10, 14, 18)),
+            ("holdout mid (5-15)", HOLDOUT, tuple(range(5, 16))),
+            ("holdout end (16 to the wild card)", HOLDOUT, (16, 17, 18, 19)),
             ("holdout full season", HOLDOUT, (FULL,)),
             ("tuning early", TUNE, EARLY),
         ):
             for metric in ("rmse",) if weeks == (FULL,) else ("rmse", "rho"):
                 print(f"  {fit} {best} {label} {metric}: {paired(df, fit, best, seasons, weeks, metric)}")
                 print(f"  {fit} {best} {label} {metric}: {paired(df, fit, best, seasons, weeks, metric, ref)}")
-    w2 = df.filter(pl.col("season") == 2023, pl.col("week").is_in([2, 10, 18, FULL]))
-    w2 = w2.filter(
-        (pl.col("g") == 0) | ((pl.col("k") == best[0]) & (pl.col("g") == best[1]) & (pl.col("p") == best[2]))
+    pick = (pl.col("k") == best[0]) & (pl.col("g") == best[1]) & (pl.col("p") == best[2])
+    w2 = df.filter(pl.col("season") == 2023, pick).sort("fit", "week")
+    with pl.Config(tbl_rows=60):
+        print(f"\n2023 home term by vintage, {best}:\n{w2.select('fit', 'week', 'weight', 'prior', 'home')}")
+    # the largest move of the home term from one published vintage to the next (the release step)
+    step = (
+        df.filter(pick, pl.col("season").is_in(list(HOLDOUT)), pl.col("week") != FULL)
+        .sort("season", "fit", "week")
+        .with_columns(jump=pl.col("home").diff().abs().over("season", "fit"))
+        .group_by("fit")
+        .agg(pl.col("jump").max(), pl.col("jump").mean().alias("mean_jump"))
     )
-    print(f"\n2023 home term (free, then {best}):\n{w2.select('fit', 'week', 'g', 'weight', 'prior', 'home')}")
+    print(f"\nholdout week-to-week home-term moves, {best}:\n{step}")
 
 
 if __name__ == "__main__":

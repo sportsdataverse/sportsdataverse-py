@@ -52,24 +52,28 @@ class RatingsConfig:
     # it keeps ~88% of a full season's drive signal, so late-season levels read as EPA per
     # drive (a rank criterion cannot test that).
     fei_ridge_lambda: float = 25.0
-    # Home-field shrinkage (`nfl_ratings` only): each fit's home term is pulled toward the
-    # games-weighted mean of the last `hfa_prior_seasons` full-season fits before the season
-    # (`NFL_SEASON_HFA`), with a weight of `hfa_prior_games` games tapered to exactly 0 once the
-    # regular season is played (`hfa_prior_weight`), so final ratings are the free fit; 0 games
-    # fits every vintage freely. Chosen walk-forward by tools/validation/nfl_hfa_prior_eval.py
-    # (run 2026-12-11; tuning 2002-2017, holdout 2018-2025): play + drive mean RMSE over every
-    # tuning vintage falls as the weight grows and flattens (free 0.38030; 2048 games 0.37840;
-    # 65536: 0.37838), so the pick is the smallest weight reaching 99% of that gain, with the
-    # best (seasons, taper) there: 2048 games, 3 seasons, taper 0.1. In effect the home term
-    # stays near the prior all season (2023: weight 2036 games after week 1, 1534 after week
-    # 17) and is the free fit once week 18 is played. Holdout, season-clustered t over 8
-    # seasons: weeks 2-4 play Spearman with week-W home margins +0.026 (t 2.7), drive +0.018
-    # (t 2.0); drive RMSE -0.0031 (t -1.5), play RMSE +0.0003 (t 0.6); weeks 10-18 |t| <= 1.3;
-    # the full season equals the free fit. The RMSE target is the season's own free fit, which
-    # favors the free fit.
-    hfa_prior_games: float = 2048.0
+    # Home-field shrinkage (`nfl_ratings` and the QB layer): each fit's home term is pulled toward
+    # the games-weighted mean of the last `hfa_prior_seasons` full-season fits before the season
+    # (`NFL_SEASON_HFA`), with a weight of `hfa_prior_games` games times
+    # (1 - regular-season games played / scheduled) ** `hfa_prior_taper` (`hfa_prior_weight`):
+    # exactly 0 once the last regular-season game is in, so final ratings are the free fit (owner,
+    # NM-0306, 2026-12-11: "Taper to 0 by season end"); 0 games fits every vintage freely.
+    # Chosen walk-forward by tools/validation/nfl_hfa_prior_eval.py (run 2026-12-11; tuning
+    # 2002-2017, holdout 2018-2025; every published vintage, weeks 2 to the wild card, plus the
+    # full season): tuning play + drive RMSE falls as the weight grows and flattens (free
+    # 0.30564; 99% of the grid's best gain at 0.30475), so the pick is the smallest weight
+    # reaching it, 4096 games, with the best (seasons, taper) there: 3 seasons, taper 2. The
+    # weight falls smoothly (2023: 3628 games after week 1, 1024 at mid-season, 14 before week
+    # 18, 0 after it); the largest week-to-week move of the holdout home term is 0.010 play /
+    # 0.026 drive (the free fit's own: 0.108 / 0.217). Holdout, season-clustered t over 8
+    # seasons: weeks 2-4 play Spearman with week-W home margins +0.026 (t 2.7), drive +0.017
+    # (t 2.0); drive RMSE -0.0031 (t -1.5), play +0.0003 (t 0.6); weeks 5-15 rho -0.004 (t -1.3
+    # play, -1.6 drive); weeks 16 to the wild card |t| <= 1.7; the full season equals the free
+    # fit. The RMSE target is the season's own free fit, which favors the free fit. The holdout
+    # was printed once before, for an untapered pick (128 games); this rule was set after.
+    hfa_prior_games: float = 4096.0
     hfa_prior_seasons: int = 3
-    hfa_prior_taper: float = 0.1
+    hfa_prior_taper: float = 2.0
 
     def __post_init__(self) -> None:
         if not (math.isfinite(self.hfa_prior_games) and self.hfa_prior_games >= 0) or self.hfa_prior_seasons < 0:
@@ -160,33 +164,49 @@ def season_hfa_prior(season: int, cfg: RatingsConfig) -> tuple[float, float] | N
 
 
 def nfl_regular_season_weeks(season: int) -> int:
-    """Weeks in ``season``'s NFL regular season: 18 from 2021 (the 17-game schedule), 17 before."""
+    """Weeks in ``season``'s NFL regular season (1999 on): 18 from 2021 (the 17-game schedule), 17 before."""
     return 18 if season >= 2021 else 17
 
 
-def hfa_prior_weight(season: int, weeks_played: int, cfg: RatingsConfig) -> float:
-    """Games of weight the home-field prior carries once ``weeks_played`` regular-season weeks are in.
+#: Regular-season games nflverse schedules that never kicked off (2022 week 17 BUF-CIN, cancelled).
+_NFL_CANCELLED_GAMES = {2022: 1}
 
-    ``hfa_prior_games * (1 - weeks_played / weeks) ** hfa_prior_taper``, with ``weeks`` from
-    :func:`nfl_regular_season_weeks`: the prior steers the thin early vintages and lets go by the end
-    of the regular season, where the weight is exactly 0 and the fit is the free one.
+
+def nfl_regular_season_games(season: int) -> int:
+    """Regular-season games ``season`` holds (1999 on): teams x games per team / 2, less cancelled games.
+
+    31 teams through 2001, 32 from 2002; 16 games a team through 2020, 17 from 2021. Matches the
+    nflverse schedule of every season 1999-2025 (2022: 271).
+    """
+    teams = 31 if season < 2002 else 32
+    per_team = 17 if season >= 2021 else 16
+    return teams * per_team // 2 - _NFL_CANCELLED_GAMES.get(season, 0)
+
+
+def hfa_prior_weight(season: int, games_played: int, cfg: RatingsConfig) -> float:
+    """Games of weight the home-field prior carries once ``games_played`` regular-season games are in.
+
+    ``hfa_prior_games * (1 - games_played / games) ** hfa_prior_taper``, with ``games`` from
+    :func:`nfl_regular_season_games`: exactly 0 once the last regular-season game is in, so that
+    fit, and every later one, is the free fit. Counting games rather than weeks, a Thursday or
+    Saturday game moves the weight by one game, not one week.
 
     Args:
         season: The season being rated.
-        weeks_played: Regular-season weeks the fit holds (an as-of-week-W vintage holds W - 1); a fit
-            holding postseason games has played them all.
+        games_played: Regular-season games the fit holds; a fit holding postseason games has
+            played them all.
         cfg: Supplies ``hfa_prior_games`` and ``hfa_prior_taper``.
 
     Returns:
-        The weight in games, from ``hfa_prior_games`` (no week played) down to 0.0.
+        The weight in games, from ``hfa_prior_games`` (no game played) down to 0.0.
 
     Example:
         Quick start::
 
             from sportsdataverse.nfl.nfl_prediction_constants import RatingsConfig, hfa_prior_weight
-            hfa_prior_weight(2023, 1, RatingsConfig())  # after week 1
+            hfa_prior_weight(2023, 16, RatingsConfig())  # after week 1's 16 games
     """
-    left = max(0.0, 1.0 - weeks_played / nfl_regular_season_weeks(season))
+    left = max(0.0, 1.0 - games_played / nfl_regular_season_games(season))
     return cfg.hfa_prior_games * left**cfg.hfa_prior_taper
 
 

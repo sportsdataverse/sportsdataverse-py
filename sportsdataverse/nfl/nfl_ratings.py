@@ -34,6 +34,7 @@ from sportsdataverse.nfl.nfl_prediction_constants import (
     RatingsConfig,
     as_of_ratings_split,
     hfa_prior_weight,
+    nfl_regular_season_games,
     nfl_regular_season_weeks,
     season_hfa_prior,
 )
@@ -98,8 +99,9 @@ def efficiency_ratings(
             window, and ``hfa_prior_games`` when ``hfa_prior`` is given);
             defaults to :class:`RatingsConfig`.
         hfa_prior: Home-offense EPA per play to shrink the home term toward
-            (``nfl_ratings`` passes :func:`~sportsdataverse.nfl.nfl_prediction_constants.season_hfa_prior`); None (default)
-            fits it freely.
+            (``nfl_ratings`` passes :func:`~sportsdataverse.nfl.nfl_prediction_constants.season_hfa_prior`) with the
+            weight of ``config.hfa_prior_games`` games as given (``nfl_ratings`` tapers it first, see
+            :func:`tapered_ratings_config`); None (default) fits it freely.
 
     Returns:
         pl.DataFrame: One row per ``team_id`` (Utf8) with ``adj_off_epa`` /
@@ -118,17 +120,30 @@ def efficiency_ratings(
 
 
 def tapered_ratings_config(cfg: RatingsConfig, plays: pl.DataFrame) -> RatingsConfig:
-    """``cfg`` with ``hfa_prior_games`` tapered to how far into its season ``plays`` reach (:func:`hfa_prior_weight`).
+    """``cfg`` with ``hfa_prior_games`` tapered to how far into its season ``plays`` reach.
 
-    Reads ``season`` and ``week``: the latest season's latest week, capped at its regular-season
-    weeks (nflverse numbers playoff weeks past them, so a fit holding a playoff game has played the
-    whole regular season and carries no prior). Empty ``plays`` keep ``cfg``.
+    :func:`nfl_ratings` and the QB layer fit through this; :func:`efficiency_ratings` and
+    :func:`fei_ratings` apply ``config.hfa_prior_games`` as given.
+
+    Args:
+        cfg: The configuration whose ``hfa_prior_games`` / ``hfa_prior_taper`` set the schedule.
+        plays: The plays the fit will see, with ``season``, ``week`` and ``game_id``. The latest
+            season's regular-season games (``week`` up to its regular-season weeks) are counted; a
+            playoff game (nflverse numbers playoff weeks past them) means the whole regular season
+            is in and the prior carries no weight.
+
+    Returns:
+        ``cfg`` with ``hfa_prior_games`` replaced by
+        :func:`~sportsdataverse.nfl.nfl_prediction_constants.hfa_prior_weight`; empty ``plays``
+        keep ``cfg``.
     """
     if plays.height == 0:
         return cfg
     season = int(plays["season"].max())
-    weeks = min(int(plays.filter(pl.col("season") == season)["week"].max()), nfl_regular_season_weeks(season))
-    return dataclasses.replace(cfg, hfa_prior_games=hfa_prior_weight(season, weeks, cfg))
+    this = plays.filter(pl.col("season") == season)
+    regular = this.filter(pl.col("week") <= nfl_regular_season_weeks(season))
+    played = nfl_regular_season_games(season) if regular.height < this.height else regular["game_id"].n_unique()
+    return dataclasses.replace(cfg, hfa_prior_games=hfa_prior_weight(season, played, cfg))
 
 
 def _efficiency_fit(plays: pl.DataFrame, cfg: RatingsConfig, hfa_prior: float | None) -> tuple[pl.DataFrame, float]:
@@ -303,8 +318,9 @@ def fei_ratings(
             about a third) and, when ``hfa_prior`` is given,
             ``hfa_prior_games``. Defaults to :class:`RatingsConfig`.
         hfa_prior: Home-field EPA per drive to shrink the home term toward
-            (``nfl_ratings`` passes :func:`~sportsdataverse.nfl.nfl_prediction_constants.season_hfa_prior`); None (default)
-            fits it freely.
+            (``nfl_ratings`` passes :func:`~sportsdataverse.nfl.nfl_prediction_constants.season_hfa_prior`) with the
+            weight of ``config.hfa_prior_games`` games as given (``nfl_ratings`` tapers it first, see
+            :func:`tapered_ratings_config`); None (default) fits it freely.
 
     Returns:
         pl.DataFrame: One row per ``team_id`` (Utf8) with ``fei_off`` (EPA per
