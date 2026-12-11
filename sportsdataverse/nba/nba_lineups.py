@@ -2083,8 +2083,11 @@ def lineup_join_keys(pbp: pl.DataFrame, lineups: pl.DataFrame) -> list[str]:
     ``action_number`` repeats on paired events (block + miss, steal + turnover), so a join on it gives
     the pair's second row the first row's ten. ``order_index`` is the pbp row key, but it moves when the
     order repairs change, so it is used only when the lineup frame carries it on every row and every
-    lineup row's ``action_number`` matches the pbp row it lands on (both releases built by the same
-    code). Releases built before the lineups carried it fall back to ``action_number``.
+    pbp row of a game the lineups cover finds a lineup row at its ``order_index`` with its own
+    ``action_number`` (both releases built by the same code). The pbp may be a subset of the lineup
+    rows (EPV keeps only rows inside a possession) and may hold games the lineups lack. The check
+    cannot see two rows of one pair swapped, which is harmless: a pair shares its clock, so its ten.
+    Releases built before the lineups carried it fall back to ``action_number``.
 
     Args:
         pbp: The play-by-play frame, with ``game_id`` and ``action_number`` (and ``order_index``) cast
@@ -2093,17 +2096,36 @@ def lineup_join_keys(pbp: pl.DataFrame, lineups: pl.DataFrame) -> list[str]:
 
     Returns:
         list[str]: ``["game_id", "order_index"]`` or ``["game_id", "action_number"]``.
+
+    Example:
+        Join a same-build lineup release to its pbp::
+
+            from sportsdataverse.nba.nba_lineups import lineup_join_keys
+            keys = lineup_join_keys(pbp, lineups)
+            joined = pbp.join(lineups.unique(keys), on=keys, how="left")
+
+    See Also:
+        * `hoopR`_ / `wehoop`_ — the R packages read the on-court slots off the pbp itself.
+
+    .. _hoopR: https://hoopR.sportsdataverse.org
+    .. _wehoop: https://wehoop.sportsdataverse.org
     """
     fallback = ["game_id", "action_number"]
     if lineups.is_empty() or any("order_index" not in f.columns for f in (pbp, lineups)):
         return fallback
     if lineups["order_index"].null_count():
         return fallback
-    pairs = lineups.select("game_id", "order_index", "action_number").join(
-        pbp.select("game_id", "order_index", pl.col("action_number").alias("_pbp_action")),
-        on=["game_id", "order_index"],
-        how="left",
+    pairs = (
+        pbp.select("game_id", "order_index", pl.col("action_number").alias("_pbp_action"))
+        .join(lineups.select("game_id").unique(), on="game_id", how="semi")
+        .join(
+            lineups.select("game_id", "order_index", "action_number").unique(["game_id", "order_index"]),
+            on=["game_id", "order_index"],
+            how="left",
+        )
     )
-    if pairs["_pbp_action"].null_count() or (pairs["action_number"] != pairs["_pbp_action"]).any():
+    if pairs.is_empty() or pairs["action_number"].null_count():
+        return fallback
+    if (pairs["action_number"] != pairs["_pbp_action"]).any():
         return fallback
     return ["game_id", "order_index"]

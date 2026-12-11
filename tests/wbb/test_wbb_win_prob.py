@@ -181,10 +181,10 @@ def test_a_season_without_turnovers_is_rated_on_the_pace_prior(monkeypatch):
     )
     assert g["flag_values"].max() == 1  # one flag per game
     hfa = win_prob_from_margin(predict_margin(0.0, 0.0, neutral=False, league="womens"), league="womens")
-    rated = g.filter(pl.col("wp_pace_prior"))
+    rated = g.filter(pl.col("wp_pace_prior") == True)
     assert 440 <= rated.height < g.height  # observed 464 of 469: the opening week has no as-of rating
     # an unflagged game carries the HFA anchor exactly
-    assert (g.filter(~pl.col("wp_pace_prior"))["pregame_home_prob"] - hfa).abs().max() < 1e-12
+    assert (g.filter(pl.col("wp_pace_prior") == False)["pregame_home_prob"] - hfa).abs().max() < 1e-12
     p, y = rated["pregame_home_prob"].to_numpy(), rated["y"].to_numpy()
     brier, brier_hfa = float(((p - y) ** 2).mean()), float(((hfa - y) ** 2).mean())
     assert brier <= 0.150 and brier < brier_hfa, (brier, brier_hfa)
@@ -205,7 +205,7 @@ def test_pace_prior_rates_every_scheduled_game_from_its_final_score():
     done = sched.filter(pl.col("home_score").is_not_null() & pl.col("away_score").is_not_null())
     assert eff.height == 2 * done.height and eff["game_id"].n_unique() == done.height
     assert eff["poss"].unique().to_list() == [70.0]
-    home = eff.filter(pl.col("is_home")).join(
+    home = eff.filter(pl.col("is_home") == True).join(
         done.select(pl.col("game_id").cast(pl.Utf8), "home_score", "away_score"), on="game_id"
     )
     assert ((home["off_eff"] * 0.7 - home["home_score"]).abs().max()) < 1e-9

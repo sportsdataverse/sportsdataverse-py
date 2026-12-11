@@ -772,9 +772,11 @@ def _on_court(plays: pl.DataFrame, game_lineups: pl.DataFrame | None) -> pl.Data
     }
     if game_lineups is not None:
         ids = [pl.col("game_id").cast(pl.Utf8), pl.col("action_number").cast(pl.Int64)]
-        has = "order_index" in game_lineups.columns and "order_index" in plays.columns
-        game_lineups = game_lineups.with_columns(*ids, *[pl.col("order_index").cast(pl.Int64)] * has)
-        keys = lineup_join_keys(plays.with_columns(*[pl.col("order_index").cast(pl.Int64)] * has), game_lineups)
+        if "order_index" in game_lineups.columns and "order_index" in plays.columns:
+            ids.append(pl.col("order_index").cast(pl.Int64))
+        game_lineups = game_lineups.with_columns(ids)
+        plays = plays.with_columns(ids)
+        keys = lineup_join_keys(plays, game_lineups)
         plays = plays.join(_action_tens(game_lineups, keys), on=keys, how="left")
         known = pl.all_horizontal(pl.col(f"_{k}").is_not_null() for k in slot)
         # the action's ten when the release has all of them, else the possession's starting ten

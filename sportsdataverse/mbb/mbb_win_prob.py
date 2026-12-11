@@ -85,7 +85,8 @@ def _pace_prior_poss(schedule: pl.DataFrame, team_box: pl.DataFrame, *, league: 
     """
     if league != "womens" or schedule.is_empty() or team_box.is_empty():
         return None
-    if "season" in schedule.columns and schedule["season"].max() > _PACE_PRIOR_LAST_SEASON:
+    last = schedule["season"].max() if "season" in schedule.columns else None
+    if last is not None and last > _PACE_PRIOR_LAST_SEASON:
         return None
     if "neutral_site" not in schedule.columns:
         schedule = schedule.with_columns(pl.lit(False).alias("neutral_site"))
