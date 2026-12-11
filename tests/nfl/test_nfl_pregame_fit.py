@@ -144,6 +144,7 @@ def test_attach_refuses_a_rating_on_games_not_yet_played(fp):
             "week": [6],
             "home_team": ["A"],
             "away_team": ["B"],
+            "post": [False],
             "home_team_prior": [5],
             "away_team_prior": [5],
         }

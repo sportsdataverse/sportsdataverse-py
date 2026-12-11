@@ -489,9 +489,13 @@ def attach(games: pl.DataFrame, ratings: pl.DataFrame) -> pl.DataFrame:
     if "h_off" in g.columns:
         g = g.with_columns(matchup_sum=pl.col("h_off") + pl.col("a_dfn") + pl.col("a_off") + pl.col("h_dfn"))
     # a rating on more games than the team had played before this one counts this game or a later one (an inclusive
-    # cutoff, in either input); the backward as-of join alone cannot see that
+    # cutoff, in either input); the backward as-of join alone cannot see that. Regular season only: the priors count
+    # REG games, and a spine playoff rating also counts the team's earlier playoff games
     if "home_team_prior" in g.columns and "h_n" in g.columns:
-        late = g.filter((pl.col("h_n") > pl.col("home_team_prior")) | (pl.col("a_n") > pl.col("away_team_prior")))
+        late = g.filter(
+            ~pl.col("post")
+            & ((pl.col("h_n") > pl.col("home_team_prior")) | (pl.col("a_n") > pl.col("away_team_prior")))
+        )
         if late.height:
             raise RuntimeError(f"leak: a rating on games not yet played, e.g. {late['game_id'].head(3).to_list()}")
     return g
