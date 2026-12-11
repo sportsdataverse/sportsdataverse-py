@@ -118,8 +118,9 @@ NFL_CONSTANTS: Dict[str, PredictConfig] = {
 #: Game on Paper's NFL pregame projection, fit for ITS input: the team summaries' season-to-date ``net_adj_epa``
 #: (nfl-data stage 06), not ``adj_net``. margin = slope_by_games[k] * (home - away) + hfa_points off neutral sites,
 #: where ``k`` is the smaller of the two teams' ``valid_games`` and each key is an inclusive "lo-hi" range;
-#: P(home win) = Phi(margin / win_prob_sd), a scale fit by maximum likelihood on the winners (the margin's residual
-#: SD, 13.64, left the probabilities too timid). No projection below 4 games: on 2-3 the rating's slope drifted too
+#: P(home win) = Phi(margin / win_prob_sd), a scale fit by maximum likelihood on the winners, the estimator for a win
+#: probability. On the margin's residual SD (13.64) the walk-forward calibration slope was 1.15 (timid); on this one it
+#: is 1.04. Log loss barely moves (-0.0005, 95% CI -0.0015 to 0.0006): the case is calibration. No projection below 4 games: on 2-3 the rating's slope drifted too
 #: far across seasons to fit (see ``MIN_PRIOR_GAMES`` in the script). From ``fit_pregame.py run`` ("summaries" in
 #: pregame_constants.json, which tests/nfl/test_nfl_pregame_fit.py pins these to): every season 2006-2025, 4,130
 #: games with both teams on 4+ earlier games; walk-forward 2011-2025 MAE 10.44 vs the closing spread's 10.00.
