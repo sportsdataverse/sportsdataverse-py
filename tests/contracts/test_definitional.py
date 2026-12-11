@@ -140,6 +140,13 @@ def test_passing_down_definition_skips_kneels_and_kicks():
         pl.lit("J.Doe run for 4 yards (Original Play: J.Doe kneels for a loss of 1 yard)").alias("text"),
     )
     assert "passing_down_definition" in _findings_by_rule(definitional.run("cfb_model_pbp", replay, _ctx()))
+    # a pass is never a kneel, whatever its text says
+    knee_pass = frame.head(1).with_columns(
+        pl.lit(False).alias("rush"),
+        pl.lit(True).alias("pass"),
+        pl.lit("Jake Smith pass complete to Bo Lee, who takes a knee").alias("text"),
+    )
+    assert "passing_down_definition" in _findings_by_rule(definitional.run("cfb_model_pbp", knee_pass, _ctx()))
     # a punt-typed row stays out
     punt = frame.head(1).with_columns(
         pl.lit("Punt").alias("type.text"), pl.lit("J.Doe punt for 40 yards").alias("text")
@@ -157,10 +164,11 @@ def test_passer_populated_on_pass_skips_texts_that_name_no_passer():
         "Kellen Clemens pass incomplete to Demetr Williams.",  # names a passer: still flagged
         "Jake Smith pass to Bo Lee for Two-Point Conversion",  # a try names one too: flagged
         "J.Mateer spikes the ball.",  # a named spike (the producer reads its passer): flagged
+        "Jake Smith incomplete to Bo Lee",  # a named incompletion: flagged
     ]
     frame = pl.DataFrame({"pass": [True] * len(texts), "passer_player_name": [None] * len(texts), "text": texts})
     by_rule = _findings_by_rule(definitional.run("cfb_model_pbp", frame, _ctx()))
-    assert by_rule["passer_populated_on_pass"].metric == 3.0
+    assert by_rule["passer_populated_on_pass"].metric == 4.0
 
 
 def test_nfl_td_subtype_rules():

@@ -120,28 +120,31 @@ _CFB_SCRIMMAGE = (_c("pass") == True) | (_c("rush") == True)  # noqa: E712
 # leaves out 0.4% of rush/pass rows). A Penalty-typed play that stood is rush/pass but not a
 # scrimmage_play either.
 _CFB_NOT_A_SNAP_TEXT = (
-    # the producer reads a kneel from the ruling only (a replay's "(Original Play: ...)" tail cut), a field goal
-    # from the whole text
-    _c("text")
-    .str.replace(_REVIEW_TAIL_RE, "")
-    .str.replace(_REVIEW_NOTE_RE, "")
-    .str.contains(r"(?i)\bkneel(?:s|ed|ing|downs?)?\b|takes a knee")
-    .fill_null(False)
+    # a pass is never a kneel in the producer; it reads a kneel from the ruling only (a replay's
+    # "(Original Play: ...)" tail cut), a field goal from the whole text
+    ~(_c("pass") == True).fill_null(False)  # noqa: E712
+    & (
+        _c("text")
+        .str.replace(_REVIEW_TAIL_RE, "")
+        .str.replace(_REVIEW_NOTE_RE, "")
+        .str.contains(r"(?i)\bkneel(?:s|ed|ing|downs?)?\b|takes a knee")
+        .fill_null(False)
+        | (
+            # the producer reads it as a kneel only in the last minute of a half (start.adj_TimeSecsRem 1800-1860
+            # or 0-60, which is start.TimeSecsRem 0-60)
+            _c("text").str.contains(r"(?i)^\s*(?:\(\d{1,2}:\d{2}\)\s*)?team run for a loss of (?:1 yard|2 yards)")
+            & _c("start.TimeSecsRem").is_between(0, 60)
+        ).fill_null(False)
+    )
     | _c("text").str.contains(r"(?i)field goal").fill_null(False)
-    | (
-        # the producer reads it as a kneel only in the last minute of a half (start.adj_TimeSecsRem 1800-1860
-        # or 0-60, which is start.TimeSecsRem 0-60)
-        _c("text").str.contains(r"(?i)^\s*(?:\(\d{1,2}:\d{2}\)\s*)?team run for a loss of (?:1 yard|2 yards)")
-        & _c("start.TimeSecsRem").is_between(0, 60)
-    ).fill_null(False)
     # the producer's fg_attempt reads "field goal" in the text, but its punt flag is the play type alone:
     # a fake punt typed Rush is a scrimmage_play with a passing_down
     | _c("type.text").str.contains(r"(?i)\bpunt").fill_null(False)
     | (_c("type.text") == "Penalty").fill_null(False)
 )
 # A pass whose text names no passer: ESPN's "N/A" ("N/A sideline pass") and jersey-only ("#7 pass") placeholders, an
-# empty slot ("(10:55) No Huddle-Shotgun  pass", "pass incomplete pass complete"), and a text with no pass,
-# sack or spike word outside parentheses ("28 Yd Interception Return (Two-Point Pass Conversion Failed)") (NM-0293).
+# empty slot ("(10:55) No Huddle-Shotgun  pass", "pass incomplete pass complete"), and a text with none of the
+# producer's passer words (pass, sacked, incomplete, spike) outside parentheses ("28 Yd Interception Return (Two-Point Pass Conversion Failed)") (NM-0293).
 # The producer rightly leaves passer_player_name null there.
 _CFB_NO_PASSER_TEXT = (
     _c("text")
@@ -149,7 +152,9 @@ _CFB_NO_PASSER_TEXT = (
         r"(?i)^\s*(?:\(\d{1,2}:\d{2}\)\s*)?(?:.*(?:huddle|shotgun)[\s,\]-]*)?(?:(?:N/A|#\d+\w*|null|-+)(?:\s+(?:deep|short|middle|sideline|left|right|screen))?)?\s*(?:pass|sacked)\b"
     )
     .fill_null(False)
-) | ~_c("text").str.replace_all(r"\([^)]*\)", "").str.contains(r"(?i)\b(?:pass|sacked|spikes?)\b").fill_null(False)
+) | ~_c("text").str.replace_all(r"\([^)]*\)", "").str.contains(
+    r"(?i)\b(?:pass|sacked|incomplete|spike[sd])\b"
+).fill_null(False)
 
 _CFB_RULES: tuple[Rule, ...] = (
     Rule(
