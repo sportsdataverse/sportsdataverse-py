@@ -117,8 +117,8 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [pbp_base_out_states](additional/models-and-calculators.md#pbp_base_out_states) | Reconstruct pre-play base-out state from statsapi play-by-play. |
 | [pearson_corr](additional/models-and-calculators.md#pearson_corr) | Pearson correlation coefficient between two 1-D arrays. |
 | [prop_over_prob](additional/models-and-calculators.md#prop_over_prob) | P(realized count > line) under a Poisson(expected) model. |
-| [run_value](additional/models-and-calculators.md#run_value) | Run value of a single event: `re[after] - re[before] + runs_on_play`. |
-| [spearman_corr](additional/models-and-calculators.md#spearman_corr) | Spearman rank correlation between two arrays. |
+| [run_value](additional/models-and-calculators-2.md#run_value) | Run value of a single event: `re[after] - re[before] + runs_on_play`. |
+| [spearman_corr](additional/models-and-calculators-2.md#spearman_corr) | Spearman rank correlation between two arrays. |
 
 ## Analytics
 

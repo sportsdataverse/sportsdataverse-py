@@ -1,7 +1,7 @@
 ---
 title: "MLB — additional Python functions — Analytics: add_sequence–sb_success"
 sidebar_label: "Analytics: add_sequence–sb_success"
-sidebar_position: 7
+sidebar_position: 8
 description: "MLB — additional Python functions — Analytics: add_sequence–sb_success — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # MLB — additional Python functions — Analytics: add_sequence–sb_success

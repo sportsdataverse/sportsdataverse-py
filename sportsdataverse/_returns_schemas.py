@@ -10009,6 +10009,14 @@ SCHEMAS: dict[str, dict[str, pl.DataType]] = {
         "oaa": pl.Float64,
         "season": pl.Int64,
     },
+    "loader_schemas:load_mlb_oaa_direction": {
+        "fielder_id": pl.String,
+        "position": pl.Int64,
+        "direction": pl.String,
+        "opportunities": pl.UInt32,
+        "oaa": pl.Float64,
+        "season": pl.Int64,
+    },
     "loader_schemas:load_mlb_park_dimensions": {
         "league": pl.String,
         "season": pl.Int32,

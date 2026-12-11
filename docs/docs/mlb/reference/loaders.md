@@ -26,6 +26,7 @@ Pipeline: scrape / raw → enrich → release asset → `load_*()`
 | `load_mlb_expected_hr` | [mlb_hitting_models](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_hitting_models) | — |
 | `load_mlb_batter_projection` | [mlb_hitting_models](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_hitting_models) | — |
 | `load_mlb_oaa` | [mlb_fielding_models](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_fielding_models) | — |
+| `load_mlb_oaa_direction` | [mlb_fielding_models](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_fielding_models) | — |
 | `load_mlb_catcher_framing` | [mlb_fielding_models](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_fielding_models) | — |
 | `load_mlb_xera` | [mlb_pitching_models](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_pitching_models) | — |
 | `load_mlb_stuff_plus` | [mlb_pitching_models](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_pitching_models) | — |
@@ -85,6 +86,7 @@ Pipeline: scrape / raw → enrich → release asset → `load_*()`
 | [load_mlb_expected_hr](loaders/other.md#load_mlb_expected_hr) | Release: mlb_hitting_models · asset … |
 | [load_mlb_batter_projection](loaders/other.md#load_mlb_batter_projection) | Release: mlb_hitting_models · asset … |
 | [load_mlb_oaa](loaders/other.md#load_mlb_oaa) | Release: mlb_fielding_models · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_fielding_models/mlb_oaa_{season}.parquet` |
+| [load_mlb_oaa_direction](loaders/other.md#load_mlb_oaa_direction) | Release: mlb_fielding_models · asset … |
 | [load_mlb_catcher_framing](loaders/other.md#load_mlb_catcher_framing) | Release: mlb_fielding_models · asset … |
 | [load_mlb_xera](loaders/other.md#load_mlb_xera) | Release: mlb_pitching_models · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_pitching_models/mlb_xera_{season}.parquet` |
 | [load_mlb_stuff_plus](loaders/other.md#load_mlb_stuff_plus) | Release: mlb_pitching_models · asset … |

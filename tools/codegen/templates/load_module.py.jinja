@@ -30,6 +30,8 @@ __all__ = [
 
 {% if ld.single %}
 def {{ ld.fn }}(return_as_pandas: bool = False):
+{% elif ld.season_types %}
+def {{ ld.fn }}(seasons, return_as_pandas: bool = False, *, season_type: str = "regular"):
 {% else %}
 def {{ ld.fn }}(seasons, return_as_pandas: bool = False):
 {% endif %}
@@ -65,13 +67,26 @@ def {{ ld.fn }}(seasons, return_as_pandas: bool = False):
 {% endif %}
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 {% else %}
+{% if ld.season_types %}
+    if season_type not in {{ ld.season_type_choices|py_repr }}:
+        raise ValueError(f"{{ ld.fn }}: unknown season_type {season_type!r}; expected one of {{ ld.season_type_choices|py_repr }}")
+{% endif %}
     frames, missing = [], []
     for season in _as_season_list(seasons):
 {% if ld.min_season %}
         if int(season) < {{ ld.min_season }}:
             raise SeasonNotFoundError("season cannot be less than {{ ld.min_season }}")
 {% endif %}
+{% if ld.season_types %}
+{% for name, url in ld.season_types %}
+        {{ "if" if loop.first else "elif" }} season_type == {{ name|py_repr }}:
+            df = _read_release_parquet(f"{{ url }}")
+{% endfor %}
+        else:
+            df = _read_release_parquet(f"{{ ld.abs_url }}")
+{% else %}
         df = _read_release_parquet(f"{{ ld.abs_url }}")
+{% endif %}
         if df is None:
             missing.append(season)
             continue
@@ -87,7 +102,15 @@ def {{ ld.fn }}(seasons, return_as_pandas: bool = False):
 {% endif %}
         frames.append(df)
     if missing:
+{% if ld.season_types %}
+        cli_warn(
+            "{{ ld.fn }}: no data for season(s) {missing} (season_type={season_type!r}; skipped)".format(
+                season_type=season_type, missing=missing
+            )
+        )
+{% else %}
         cli_warn("{{ ld.fn }}: no data for season(s) {missing} (skipped)".format(missing=missing))
+{% endif %}
     # diagonal: per-season release schemas can drift (columns added/dropped
     # over the years) -- union columns, null-fill gaps.
     # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).

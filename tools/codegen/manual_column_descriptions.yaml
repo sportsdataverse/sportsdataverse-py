@@ -43104,6 +43104,17 @@ load_mlb_oaa:
   oaa: 'Outs above average: outs the fielder actually recorded minus what a per-position catch-probability logistic expected
     from the same batted-ball trajectories, summed across their opportunities.'
   opportunities: Balls in play charged to this fielder at this position, the sample the oaa sum runs over.
+load_mlb_oaa_direction:
+  fielder_id: MLBAM identifier of the fielder charged with the ball in play, resolved from whichever fielder_N column matches
+    the responsible position and published as a string rather than an integer.
+  position: Responsible fielding position (Savant hit_location, 1 pitcher through 9 right field) the fielder was charged at.
+  direction: 'Where the ball went relative to the position''s median landing spot: in (shallower), back (deeper) or lateral
+    (the sideways arc is the larger move). An approximation of Savant''s start-position split, which the public feed cannot
+    reproduce.'
+  opportunities: Balls in play charged to this fielder at this position in this direction.
+  oaa: 'Outs above average over this direction''s balls in play; the in, back and lateral rows of a fielder-position sum
+    to that fielder-position''s load_mlb_oaa value.'
+  season: Season the row describes.
 load_mlb_park_dimensions:
   league: League code of the table ("mlb").
   season: Season the row describes (calendar year, 2001 on).

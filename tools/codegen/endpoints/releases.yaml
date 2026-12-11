@@ -733,6 +733,8 @@ loaders:
   url: mlb_hitting_models/mlb_expected_stats_{season}.parquet
   tag: mlb_hitting_models
   min_season: 2015
+  season_types:
+    postseason: mlb_hitting_models/mlb_expected_stats_postseason_{season}.parquet
   example_args:
     seasons: 2024
 - fn: load_mlb_expected_hr
@@ -741,6 +743,8 @@ loaders:
   url: mlb_hitting_models/mlb_expected_hr_{season}.parquet
   tag: mlb_hitting_models
   min_season: 2015
+  season_types:
+    postseason: mlb_hitting_models/mlb_expected_hr_postseason_{season}.parquet
   example_args:
     seasons: 2024
 - fn: load_mlb_batter_projection
@@ -757,6 +761,18 @@ loaders:
   url: mlb_fielding_models/mlb_oaa_{season}.parquet
   tag: mlb_fielding_models
   min_season: 2015
+  season_types:
+    postseason: mlb_fielding_models/mlb_oaa_postseason_{season}.parquet
+  example_args:
+    seasons: 2024
+- fn: load_mlb_oaa_direction
+  league: mlb
+  base: sdv_releases
+  url: mlb_fielding_models/mlb_oaa_direction_{season}.parquet
+  tag: mlb_fielding_models
+  min_season: 2015
+  season_types:
+    postseason: mlb_fielding_models/mlb_oaa_direction_postseason_{season}.parquet
   example_args:
     seasons: 2024
 - fn: load_mlb_catcher_framing
@@ -765,6 +781,8 @@ loaders:
   url: mlb_fielding_models/mlb_catcher_framing_{season}.parquet
   tag: mlb_fielding_models
   min_season: 2015
+  season_types:
+    postseason: mlb_fielding_models/mlb_catcher_framing_postseason_{season}.parquet
   example_args:
     seasons: 2024
 - fn: load_mlb_xera
@@ -773,6 +791,8 @@ loaders:
   url: mlb_pitching_models/mlb_xera_{season}.parquet
   tag: mlb_pitching_models
   min_season: 2015
+  season_types:
+    postseason: mlb_pitching_models/mlb_xera_postseason_{season}.parquet
   example_args:
     seasons: 2024
 - fn: load_mlb_stuff_plus
@@ -781,6 +801,8 @@ loaders:
   url: mlb_pitching_models/mlb_stuff_plus_{season}.parquet
   tag: mlb_pitching_models
   min_season: 2015
+  season_types:
+    postseason: mlb_pitching_models/mlb_stuff_plus_postseason_{season}.parquet
   example_args:
     seasons: 2024
 - fn: load_mlb_command_plus
@@ -789,6 +811,8 @@ loaders:
   url: mlb_pitching_models/mlb_command_plus_{season}.parquet
   tag: mlb_pitching_models
   min_season: 2015
+  season_types:
+    postseason: mlb_pitching_models/mlb_command_plus_postseason_{season}.parquet
   example_args:
     seasons: 2024
 - fn: load_nba_pbp
