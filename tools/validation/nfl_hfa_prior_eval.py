@@ -41,6 +41,7 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+import multiprocessing as mp
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
@@ -192,7 +193,7 @@ def main(argv: list[str] | None = None) -> None:
         print(f"    {season}: {table[season]},", flush=True)
     # then every season after the first, each worker seeing only the rows before its season
     jobs = [(s, args.cache, table) for s in SEASONS if s > SEASONS.start]
-    with ProcessPoolExecutor(max_workers=args.workers) as ex:
+    with ProcessPoolExecutor(max_workers=args.workers, mp_context=mp.get_context("spawn")) as ex:
         rows = [r for part in ex.map(_season_job, jobs) for r in part]
     df = pl.DataFrame(rows)
     df.write_parquet(args.out)

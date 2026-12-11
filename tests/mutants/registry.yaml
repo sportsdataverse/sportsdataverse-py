@@ -14621,8 +14621,8 @@
   group: cfb-fei-relative
   finding: NM-0307
   file: sportsdataverse/cfb/cfb_ratings.py
-  snippet: 'fei_off=pl.col("adjmodelOff") - pl.col("adjmodelOff").mean()'
-  mutant: 'fei_off=pl.col("adjmodelOff")'
+  snippet: '(pl.col("fei_off") - pl.col("fei_off").mean()).fill_null(0.0)'
+  mutant: 'pl.col("fei_off").fill_null(0.0)'
   test: tests/cfb/test_cfb_ratings_oracle.py -k league_relative
   expected: kill
   note: Uncentered, the average 2023 offense reads 0.235 EPA per drive (the reference team's level).
@@ -14630,8 +14630,8 @@
   group: cfb-fei-relative
   finding: NM-0307
   file: sportsdataverse/cfb/cfb_ratings.py
-  snippet: 'fei_def=pl.col("adjmodelDef") - pl.col("adjmodelDef").mean()'
-  mutant: 'fei_def=pl.col("adjmodelDef")'
+  snippet: '(pl.col("fei_def") - pl.col("fei_def").mean()).fill_null(0.0)'
+  mutant: 'pl.col("fei_def").fill_null(0.0)'
   test: tests/cfb/test_cfb_ratings_oracle.py -k league_relative
   expected: kill
   note: Uncentered, the average defense sits at the reference team's level, not 0.

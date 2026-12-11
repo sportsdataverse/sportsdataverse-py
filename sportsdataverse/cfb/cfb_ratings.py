@@ -502,19 +502,16 @@ def fei_ratings(plays: pl.DataFrame, *, config: RatingsConfig | None = None) -> 
     offense, defense, _intercept = _fit_opponent_ridge(drives, cfg.ridge_lambda)
     assert offense.schema["team_id"] == pl.Utf8
     assert defense.schema["team_id"] == pl.Utf8
-    # The fit's levels are relative to its reference team (the first id as text); one shift
-    # per side puts the average team at 0 and leaves every rank where it was.
-    offense = offense.select("team_id", fei_off=pl.col("adjmodelOff") - pl.col("adjmodelOff").mean())
-    defense = defense.select("team_id", fei_def=pl.col("adjmodelDef") - pl.col("adjmodelDef").mean())
-
     roster = drives.select(pl.col("pos_team_id").alias("team_id")).drop_nulls().unique()
-
+    # The fit's levels are relative to its reference team (the first id as text): one shift per
+    # side, over the returned roster, puts its average team at 0 and leaves every rank in place;
+    # a team the fit has no coefficient for sits at that average.
     out = (
-        roster.join(offense, on="team_id", how="left")
-        .join(defense, on="team_id", how="left")
+        roster.join(offense.select("team_id", fei_off="adjmodelOff"), on="team_id", how="left")
+        .join(defense.select("team_id", fei_def="adjmodelDef"), on="team_id", how="left")
         .with_columns(
-            pl.col("fei_off").fill_null(0.0),
-            pl.col("fei_def").fill_null(0.0),
+            (pl.col("fei_off") - pl.col("fei_off").mean()).fill_null(0.0),
+            (pl.col("fei_def") - pl.col("fei_def").mean()).fill_null(0.0),
         )
         .with_columns(fei_net=pl.col("fei_off") - pl.col("fei_def"))
         .select("team_id", "fei_off", "fei_def", "fei_net")
