@@ -99,14 +99,15 @@ to stay comparable with MoneyPuck's `regular` folder.
    its own prior term, and trains on the 2011-2024 development range from the
    released `nhl_pbp_full` (14 seasons, 15,956 games, 4,987,698 plays;
    season-grouped forward folds 2022-2024 picked the form; 2025-2026 held out
-   until it was frozen). Training leaves out finished plays (a side ahead
+   from the fit; the 2026-12-11 form fixes came from scoring it once, so it
+   is no longer untouched). Training leaves out finished plays (a side ahead
    with no regulation clock left), which the scorer settles to 1 / 0.
    Holdout Brier 0.1740 against 0.1767 (constant prior) and 0.1701 against
    0.1727 (as-of prior), overall ECE 0.0096 against 0.0117 / 0.0126 against
    0.0159; worst decile 0.0323 / 0.0342; pulled-goalie deviation 0.0103 /
    0.0109 (the 2026-11-13 model: 0.0075 / 0.0094, better on this subset);
    overall level 0.0048 / 0.0057 below the observed home win rate
-   (2026-11-13: 0.0012 / 0.0000): the refit gains on Brier, log loss and ECE
+   (2026-11-13: 0.0012 above / 0.0000): the refit gains on Brier, log loss and ECE
    but gives up some level. The as-of prior run is a
    **near-holdout**: its pbp `xg` comes from the xG model trained on
    2010-2026 and `avg_xgf` was fit on 2022-23 .. 2025-26, so both saw the

@@ -703,7 +703,7 @@ def in_game_features(pbp: pl.DataFrame, pregame_home_prob: float) -> pl.DataFram
 
     Reads the ``load_nhl_pbp_full`` schema (``period``, ``home_score``/``away_score``,
     ``game_seconds_remaining``, ``home_skaters``/``away_skaters``,
-    ``home_goalie_in``/``away_goalie_in``). A live feed can populate the same
+    ``home_goalie_in``/``away_goalie_in``, and ``period_type`` when present). A live feed can populate the same
     features via a documented column map from
     :func:`sportsdataverse.nhl.nhl_api_web_parsers.parse_nhl_web_pbp`
     (``periodDescriptor``/``homeScore``/``awayScore``/``timeRemaining``/``situationCode``).

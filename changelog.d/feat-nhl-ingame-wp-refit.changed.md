@@ -3,5 +3,5 @@
   regulation clock. On the 2024-25 and 2025-26 holdout Brier 0.1767 -> 0.1740, pulled-goalie ECE 0.052 -> 0.011. (#1622)
 - **NHL in-game WP:** a tied end of regulation scores as the overtime it goes to (no jump at the overtime faceoff), and
   a shootout attempt's 1-v-0 skaters and empty net no longer read as a power play or a pulled goalie. (#1622)
-- **NHL in-game WP:** the refit's level slips (constant prior): it under-predicts home wins by 0.005 overall (was
-  0.0012) and 0.010 on pulled-goalie plays (was 0.0075). (#1622)
+- **NHL in-game WP:** the refit's level slips (constant prior): it under-predicts home wins by 0.005 overall (the
+  2026-11-13 model over-predicted by 0.0012) and 0.010 on pulled-goalie plays (was 0.0075 under). (#1622)

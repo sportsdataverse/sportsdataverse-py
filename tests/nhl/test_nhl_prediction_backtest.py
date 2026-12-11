@@ -254,9 +254,11 @@ def test_pregame_favorite_agreement_and_total_side_vs_espn_odds(pregame_backtest
 # 2026-12-11 fit's 0.0099, tightened to 0.008 from this fit's 0.0057). Never lower a floor to pass:
 # re-derive it from a new run and say why here. Observed, constant / as-of prior:
 #   worst decile |mean_pred - mean_actual|: 0.0323 / 0.0342. Rows per decile at least 2,039 /
-#     47,619: under the constant prior few plays score 0.4-0.5, since a tied end of regulation
-#     now scores as the overtime it goes to (about 0.50, not the first fit's prior-free 0.49), so
-#     the bin-size check is re-derived from this run, 10,000 -> 2,000; every bin keeps the floor
+#     47,619. Under the constant prior every game starts at 0.523, so the fixed 0.1-wide bins next
+#     to it are thin and swing with the fit: this fit's 0.4-0.5 and 0.6-0.7 bins hold 2,039 and
+#     5,644 rows (its intercept and overtime coefficient moved the tied overtime rows into 0.5-0.6),
+#     and the 2026-11-13 model's thinnest held 56. The as-of prior keeps the 10,000-row check;
+#     the constant prior's is 2,000 (owner sign-off pending, NM-0316), and every bin keeps the floor
 #   ECE by phase, P1-P3: at most 0.0158 / 0.0182; OT/SO (tied rows carry only the prior,
 #     so the wins there are close to a coin flip): 0.0415 / 0.0372
 #   pulled-goalie plays (n = 27,264 / 24,596; shootout attempts no longer read as pulls):
@@ -281,7 +283,7 @@ OT_PHASE_ECE_FLOOR = 0.05
 PULLED_GOALIE_CALIBRATION_FLOOR = 0.02
 LATE_LEAD_CALIBRATION_FLOOR = 0.005
 OVERALL_LEVEL_FLOOR = 0.008
-DECILE_MIN_ROWS = 2_000
+DECILE_MIN_ROWS = {"constant_prior": 2_000, "asof_prior": 10_000}
 WP_PRIORS = ("constant_prior", "asof_prior")
 WP_REPORT = FIXTURES_DIR.parents[2] / "tools" / "models" / "nhl_prediction" / "in_game_wp_nhl_holdout.json"
 
@@ -350,7 +352,7 @@ def test_in_game_wp_calibration_by_predicted_decile(prior, wp_holdout):
         (pl.col("prior") == prior) & (pl.col("model") == "refit") & (pl.col("slice") == "all")
     )
     assert cal.height == 10
-    assert cal["n"].min() > DECILE_MIN_ROWS
+    assert cal["n"].min() > DECILE_MIN_ROWS[prior]
     dev = (cal["mean_pred"] - cal["mean_actual"]).abs()
     assert dev.max() <= OVERALL_DECILE_FLOOR, f"max per-decile deviation {dev.max():.4f} above floor"
 

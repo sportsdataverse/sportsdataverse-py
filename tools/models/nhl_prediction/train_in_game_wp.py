@@ -10,7 +10,8 @@ Split (season = game group, so no game straddles train and test):
 * development 2011-2024: the spec (feature set and ``time_floor_sec``) is chosen by mean log loss over
   three forward folds (test 2022, 2023, 2024, each trained on every earlier development season). The
   simplest spec within 0.0001 of the best wins.
-* holdout 2025-2026: untouched until the spec is frozen, then scored once. The shipped model is the
+* holdout 2025-2026: never trained on. The first 2026-12-11 fit scored it; this fit's three form
+  fixes came from that scoring, so the holdout has been seen once before this fit. The shipped model is the
   development fit that was scored, not a refit on the holdout.
 
 Fit from the release, which is labeled correctly. ``season_pbp`` refuses a file whose game ids belong to
@@ -199,6 +200,13 @@ def season_events(season: int, pbp_dir: str | None) -> pl.DataFrame:
     if priors.is_empty() or joined < 0.85 * priors.height:
         raise ValueError(f"season {season}: only {joined} of {priors.height} as-of priors matched a pbp game")
     return ev
+
+
+def finished() -> pl.Expr:
+    """Plays the scorer settles to 1 / 0 (``_settle_decided``: a lead with no regulation clock left); the fit never sees one."""
+    return ((pl.col("period") > 3) | (pl.col("game_seconds_remaining") <= 0)) & (
+        pl.col("home_score") != pl.col("away_score")
+    )
 
 
 def features(ev: pl.DataFrame, prior_col: str) -> pl.DataFrame:
@@ -490,11 +498,7 @@ def main() -> None:
     frames = {s: season_events(s, args.pbp_dir) for s in DEV + HOLDOUT}
     required = ["period", "game_seconds_remaining", "home_score", "away_score", "home_skaters", "away_skaters"]
     state_ok = pl.all_horizontal(pl.col(c).is_not_null() for c in required)
-    # the scorer settles a lead with no regulation clock left to 1 / 0 (_settle_decided): the fit never sees one
-    finished = ((pl.col("period") > 3) | (pl.col("game_seconds_remaining") <= 0)) & (
-        pl.col("home_score") != pl.col("away_score")
-    )
-    dev = pl.concat([frames[s] for s in DEV]).filter(pl.col("pregame_asof").is_not_null() & state_ok & ~finished)
+    dev = pl.concat([frames[s] for s in DEV]).filter(pl.col("pregame_asof").is_not_null() & state_ok & ~finished())
     print(f"Development: {dev.height:,} events, {dev['game_id'].n_unique():,} games")
     # trained_seasons below names the DEV range, so every season in it must reach the fit
     missing = sorted(set(DEV) - set(dev["season_end"].unique().to_list()))

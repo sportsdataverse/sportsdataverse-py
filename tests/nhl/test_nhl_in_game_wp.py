@@ -65,8 +65,8 @@ def test_a_trailing_away_team_pulling_its_goalie_lowers_home_win_prob():
     # Pulling the goalie helps the team that pulls. In 2022-2026 with the home team up one and 60-90 s
     # left, home won 0.935 of plays with the away goalie pulled and 0.944 with it in (2,172 / 392 plays),
     # and the same gap holds in every 30 s bucket of the last two minutes. (The 2026-11-13 model, with no
-    # score x time term, had this the other way round.) The home-pull direction is left untested: its
-    # coefficient nets out near zero against the extra skater.
+    # score x time term, had this the other way round.) The home-pull direction is left untested: the
+    # play counts above cover only the away team pulling.
     p_even, p_away_pulled = _wp(
         _play(4, 3, 60, home_skaters=5, away_skaters=5, away_goalie_in=1),
         _play(4, 3, 60, home_skaters=5, away_skaters=6, away_goalie_in=0),
