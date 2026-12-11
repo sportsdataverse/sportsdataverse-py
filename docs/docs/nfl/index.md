@@ -18,7 +18,7 @@ description: "sdv-py NFL: endpoint references, dataset loaders and parsers for N
 | [nflverse data releases](#nflverse-data-releases) | `github.com` | 48 | none |
 | [sportsdataverse-data releases](#sportsdataverse-data-releases) | `github.com` | 24 | none |
 | [Fox Sports API](#fox-sports-api) | `api.foxsports.com` | 25 | none |
-| [Additional functions](reference/additional) | hand-written wrappers & helpers | 181 | — |
+| [Additional functions](reference/additional) | hand-written wrappers & helpers | 182 | — |
 
 ## ESPN {#espn}
 
@@ -113,6 +113,7 @@ description: "sdv-py NFL: endpoint references, dataset loaders and parsers for N
 - [`efficiency_ratings`](reference/additional/models-and-calculators-7#efficiency_ratings)
 - [`enrich_nfl_pbp`](reference/additional/models-and-calculators-8#enrich_nfl_pbp)
 - [`env_adjusted_make_prob`](reference/additional/models-and-calculators-8#env_adjusted_make_prob)
+- [`fei_ratings`](reference/additional/models-and-calculators-8#fei_ratings)
 - [`fg_make_probability`](reference/additional/models-and-calculators-8#fg_make_probability)
 - [`fit_nfl_field_position_ep`](reference/additional/models-and-calculators-8#fit_nfl_field_position_ep)
 - [`get_2pt_probs`](reference/additional/models-and-calculators-8#get_2pt_probs)

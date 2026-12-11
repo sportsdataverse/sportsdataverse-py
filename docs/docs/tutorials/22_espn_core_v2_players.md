@@ -174,10 +174,10 @@ career = safe("NBA career stats", lambda: nba.espn_nba_player_career_stats(athle
     │ ---           ┆ ---         ┆ ---        ┆ ---                │
     │ str           ┆ str         ┆ f64        ┆ str                │
     ╞═══════════════╪═════════════╪════════════╪════════════════════╡
-    │ general       ┆ avgRebounds ┆ 8.441948   ┆ 8.4                │
-    │ general       ┆ gamesPlayed ┆ 534.0      ┆ 534                │
-    │ offensive     ┆ avgPoints   ┆ 29.488764  ┆ 29.5               │
-    │ offensive     ┆ avgAssists  ┆ 8.215356   ┆ 8.2                │
+    │ general       ┆ avgRebounds ┆ 8.4448595  ┆ 8.4                │
+    │ general       ┆ gamesPlayed ┆ 535.0      ┆ 535                │
+    │ offensive     ┆ avgPoints   ┆ 29.484112  ┆ 29.5               │
+    │ offensive     ┆ avgAssists  ┆ 8.214953   ┆ 8.2                │
     └───────────────┴─────────────┴────────────┴────────────────────┘
 
 
@@ -193,7 +193,7 @@ if log is not None and log.height:
 ```
 
     ✅ NBA event log
-    season 2027: 20 of 20 games listed, 20 played
+    season 2027: 21 of 21 games listed, 21 played
 
 
 
@@ -203,11 +203,11 @@ if log is not None and log.height:
     │ ---       ┆ ---     ┆ ---    │
     │ i64       ┆ i64     ┆ bool   │
     ╞═══════════╪═════════╪════════╡
-    │ 401910044 ┆ 13      ┆ true   │
     │ 401909333 ┆ 13      ┆ true   │
     │ 401910051 ┆ 13      ┆ true   │
     │ 401910064 ┆ 13      ┆ true   │
     │ 401910081 ┆ 13      ┆ true   │
+    │ 401937101 ┆ 13      ┆ true   │
     └───────────┴─────────┴────────┘
 
 
@@ -226,7 +226,7 @@ print(f"{len(entries)} players on the NBA injuries feed, season {nba_season}")
 ```
 
     ✅ NBA injuries feed
-    95 players on the NBA injuries feed, season 2027
+    93 players on the NBA injuries feed, season 2027
 
 
 
@@ -246,15 +246,15 @@ if entries:
 
 
     shape: (1, 6)
-    ┌────────────┬─────────────────┬─────────────────┬──────────────┬────────────────┬─────────────────┐
-    │ status     ┆ date            ┆ type_name       ┆ details_type ┆ details_detail ┆ details_return_ │
-    │ ---        ┆ ---             ┆ ---             ┆ ---          ┆ ---            ┆ date            │
-    │ str        ┆ str             ┆ str             ┆ str          ┆ str            ┆ ---             │
-    │            ┆                 ┆                 ┆              ┆                ┆ str             │
-    ╞════════════╪═════════════════╪═════════════════╪══════════════╪════════════════╪═════════════════╡
-    │ Day-To-Day ┆ 2026-12-05T07:0 ┆ INJURY_STATUS_D ┆ Shoulder     ┆ Bruise         ┆ 2026-12-08      │
-    │            ┆ 0Z              ┆ AYTODAY         ┆              ┆                ┆                 │
-    └────────────┴─────────────────┴─────────────────┴──────────────┴────────────────┴─────────────────┘
+    ┌────────┬───────────────────┬──────────────────┬──────────────┬────────────────┬──────────────────┐
+    │ status ┆ date              ┆ type_name        ┆ details_type ┆ details_detail ┆ details_return_d │
+    │ ---    ┆ ---               ┆ ---              ┆ ---          ┆ ---            ┆ ate              │
+    │ str    ┆ str               ┆ str              ┆ str          ┆ str            ┆ ---              │
+    │        ┆                   ┆                  ┆              ┆                ┆ str              │
+    ╞════════╪═══════════════════╪══════════════════╪══════════════╪════════════════╪══════════════════╡
+    │ Out    ┆ 2026-12-07T16:08Z ┆ INJURY_STATUS_OU ┆ Shoulder     ┆ Sprain         ┆ 2026-12-17       │
+    │        ┆                   ┆ T                ┆              ┆                ┆                  │
+    └────────┴───────────────────┴──────────────────┴──────────────┴────────────────┴──────────────────┘
 
 
 The same two calls work for the NFL and NHL. The football season is named by the year it starts, so the feed's `season` is the one to pass in each league:
@@ -275,26 +275,10 @@ for label, mod, prefix in [("NFL", nfl, "nfl"), ("NHL", nhl, "nhl")]:
 ```
 
     ✅ NFL injuries feed
+
+
     ✅ NFL player injuries
-    NFL Zaven Collins (1 report(s))
-
-
-
-    shape: (1, 3)
-    ┌──────────────┬───────────────────┬──────────────┐
-    │ status       ┆ date              ┆ details_type │
-    │ ---          ┆ ---               ┆ ---          │
-    │ str          ┆ str               ┆ str          │
-    ╞══════════════╪═══════════════════╪══════════════╡
-    │ Questionable ┆ 2026-12-05T01:21Z ┆ Hip          │
-    └──────────────┴───────────────────┴──────────────┘
-
-
-    ✅ NHL injuries feed
-
-
-    ✅ NHL player injuries
-    NHL A.J. Greer (1 report(s))
+    NFL Jeremiyah Love (1 report(s))
 
 
 
@@ -304,8 +288,24 @@ for label, mod, prefix in [("NFL", nfl, "nfl"), ("NHL", nhl, "nhl")]:
     │ ---             ┆ ---               ┆ ---          │
     │ str             ┆ str               ┆ str          │
     ╞═════════════════╪═══════════════════╪══════════════╡
-    │ Injured Reserve ┆ 2026-12-01T18:15Z ┆ Upper Body   │
+    │ Injured Reserve ┆ 2026-12-07T22:02Z ┆ Ankle        │
     └─────────────────┴───────────────────┴──────────────┘
+
+
+    ✅ NHL injuries feed
+    ✅ NHL player injuries
+    NHL Tim Washe (1 report(s))
+
+
+
+    shape: (1, 3)
+    ┌────────────┬───────────────────┬──────────────┐
+    │ status     ┆ date              ┆ details_type │
+    │ ---        ┆ ---               ┆ ---          │
+    │ str        ┆ str               ┆ str          │
+    ╞════════════╪═══════════════════╪══════════════╡
+    │ Day-To-Day ┆ 2026-12-07T03:56Z ┆ Leg          │
+    └────────────┴───────────────────┴──────────────┘
 
 
 ### ⚠️ Ten leagues have no `player_injuries` wrapper
@@ -353,7 +353,7 @@ with pl.Config(tbl_rows=len(rows)):
     │ nwsl             ┆ false           ┆ 0 entries                  │
     │ wc               ┆ false           ┆ 0 entries                  │
     │ wwc              ┆ false           ┆ 0 entries                  │
-    │ nba              ┆ true            ┆ 95 entries                 │
+    │ nba              ┆ true            ┆ 93 entries                 │
     └──────────────────┴─────────────────┴────────────────────────────┘
 
 

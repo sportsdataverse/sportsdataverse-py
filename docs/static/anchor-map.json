@@ -7663,6 +7663,7 @@
   "espn_nfl_player_stats": "espn",
   "espn_nfl_schedule": "espn",
   "espn_nfl_teams": "espn",
+  "fei_ratings": "models-and-calculators-8",
   "fg_make_probability": "models-and-calculators-8",
   "fit_nfl_field_position_ep": "models-and-calculators-8",
   "fox_nfl_boxscore": "fox-sports-api",

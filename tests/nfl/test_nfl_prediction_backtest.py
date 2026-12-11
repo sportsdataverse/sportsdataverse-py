@@ -12,7 +12,8 @@ ever quoted as backtest performance.
 
 Gate rule (binding): floors are set from the observed value at gate time and
 NEVER widened/lowered to make a red gate pass. Observed at fit time
-(ridge_lambda=25; constants from dev/nfl_prediction/fit_pregame.py, 2023
+(ridge_lambda=25; constants re-derived by tools/models/nfl_prediction/fit_pregame.py
+(reproduce), 2023
 weeks 5-18, 208 gated games):
 
 - ``brier(mine) = 0.2318`` vs ``brier(espn predictor) = 0.2294``

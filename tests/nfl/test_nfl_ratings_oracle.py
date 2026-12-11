@@ -7,7 +7,8 @@ Gate rule (binding): floors are set from the observed value at gate time and
 are NEVER lowered to make a red gate pass -- debug the model instead.
 Observed at fit time (ridge_lambda=25, competitive wp window 0.05-0.95):
 ``spearman(adj_net, fpi) = 0.8904`` and
-``spearman(adj_off_epa, off_epa_per_play) = 0.9652``.
+``spearman(adj_off_epa, off_epa_per_play) = 0.9652``. The ``fei_ratings`` (EPA per drive)
+gates read ``pbp_2023_drives.parquet``, the same season with drive ids.
 """
 
 from pathlib import Path
@@ -16,7 +17,7 @@ import polars as pl
 import pytest
 
 from sportsdataverse.nfl.nfl_prediction_constants import spearman_corr
-from sportsdataverse.nfl.nfl_ratings import efficiency_ratings, special_teams_ratings
+from sportsdataverse.nfl.nfl_ratings import efficiency_ratings, fei_ratings, special_teams_ratings
 
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures" / "nfl_prediction"
 
@@ -39,10 +40,13 @@ def ratings_from_fixture(pbp: pl.DataFrame) -> pl.DataFrame:
 
 
 def test_adj_net_tracks_fpi(oracle_corpus):
-    """Gate: spearman(adj_net, fpi) >= 0.85 (observed 0.8904 on 2023).
+    """Regression pin: spearman(adj_net, fpi) >= 0.85 (observed 0.8904 on 2023).
 
-    FPI blends preseason priors + QB adjustments, so a pure-EPA rating tracks
-    but does not equal it -- the 0.85 floor reflects that documented gap.
+    A comparison, not an oracle: the FPI fixture was captured 2026-07-08 with no
+    publish time on the values, and FPI blends preseason priors + QB adjustments,
+    so it pins the rating against drift but cannot show it is right. It stays an
+    assert because it is the only full-league external check on adj_net; the raw-EPA
+    gates below are the accuracy checks.
     """
     mine = ratings_from_fixture(oracle_corpus["pbp"])
     fpi = oracle_corpus["fpi"]
@@ -83,3 +87,79 @@ def test_adj_net_level_tracks_raw_team_epa(oracle_corpus):
     assert abs(diff).max() <= 0.0878, abs(diff).max()
     assert abs(diff.mean()) <= 0.0041, diff.mean()
     print("NFL_RATINGS_LEVEL_OK", round(abs(diff).mean(), 5))
+
+
+@pytest.fixture(scope="module")
+def drive_corpus():
+    """The 2023 pbp with drive ids, plus raw (unadjusted) EPA per drive by team.
+
+    The raw oracle groups exactly as ``fei_ratings`` does -- ``(game_id, fixed_drive,
+    posteam)``, kneel-downs, kickoffs and punts out, fragments with no scrimmage snap
+    dropped -- so the gates below measure the opponent adjustment. It is a raw baseline
+    from the same fixture, not an external oracle.
+    """
+    pbp = pl.read_parquet(FIXTURES / "pbp_2023_drives.parquet")
+    assert pbp.height == 49_095  # the README's row count: a swapped fixture fails here
+    drives = (
+        pbp.filter(
+            (pl.col("qb_kneel").fill_null(0) != 1)
+            & pl.col("play_type").is_in(["kickoff", "punt"]).fill_null(False).not_()
+        )
+        .group_by("game_id", "fixed_drive", "posteam")
+        .agg(
+            pl.col("defteam").first(),
+            pl.col("epa").sum(),
+            snap=pl.col("play_type").is_in(["pass", "run", "field_goal", "qb_spike"]).any(),
+        )
+        .filter("snap")
+    )
+    off = drives.group_by(pl.col("posteam").alias("team_id")).agg(raw_off=pl.col("epa").mean())
+    dfn = drives.group_by(pl.col("defteam").alias("team_id")).agg(raw_def=pl.col("epa").mean())
+    assert off.schema["team_id"] == dfn.schema["team_id"] == pl.Utf8
+    raw = off.join(dfn, on="team_id").with_columns(raw_net=pl.col("raw_off") - pl.col("raw_def"))
+    return {"fei": fei_ratings(pbp), "raw": raw}
+
+
+def test_fei_ranks_track_raw_drive_epa(drive_corpus, oracle_corpus):
+    """Gates: Spearman of ``fei_*`` vs raw EPA per drive.
+
+    Observed 2026-12-10 (fei_ridge_lambda=25): off 0.9912, def 0.9413, net 0.9732. Floors
+    rounded down; never lowered. Re-derived the same day before first publish, when kicks
+    and snapless fragments left both the model and the baseline (net 0.9820 -> 0.9732,
+    floor 0.98 -> 0.97); fei_* had never been published. ESPN FPI is printed as a comparison only (no verifiable
+    publish time, so it cannot gate): observed 0.9212.
+    """
+    assert drive_corpus["fei"].schema["team_id"] == drive_corpus["raw"].schema["team_id"] == pl.Utf8
+    j = drive_corpus["fei"].join(drive_corpus["raw"], on="team_id", how="inner")
+    assert j.height == 32
+    assert spearman_corr(j["fei_off"].to_numpy(), j["raw_off"].to_numpy()) >= 0.99
+    assert spearman_corr(j["fei_def"].to_numpy(), j["raw_def"].to_numpy()) >= 0.94
+    assert spearman_corr(j["fei_net"].to_numpy(), j["raw_net"].to_numpy()) >= 0.97
+    fpi = oracle_corpus["fpi"]
+    assert drive_corpus["fei"].schema["team_id"] == fpi.schema["team_id"] == pl.Utf8
+    jf = drive_corpus["fei"].join(fpi, on="team_id", how="inner")
+    assert jf.height == 32
+    print("NFL_FEI_VS_FPI_COMPARISON", round(spearman_corr(jf["fei_net"].to_numpy(), jf["fpi"].to_numpy()), 4))
+
+
+def test_fei_levels_sit_on_the_raw_drive_scale(drive_corpus):
+    """Level gate (the rank gates pass ``fei * 10 + 5``): the adjustment only nudges a team's
+    EPA per drive, and the levels are absolute (intercept added back), not relative to a
+    reference team.
+
+    Observed 2026-12-10, 32 teams: MAE / max |diff| / mean bias -- off 0.05870 / 0.21335 /
+    +0.01189, def 0.07075 / 0.17433 / -0.00021, net 0.08644 / 0.30147 / +0.01210.
+    Floors are those values rounded to the safe side; never lowered.
+    """
+    j = drive_corpus["fei"].join(drive_corpus["raw"], on="team_id", how="inner")
+    assert j.height == 32
+    assert (j["fei_net"] - (j["fei_off"] - j["fei_def"])).abs().max() < 1e-12
+    for col, mae, worst, bias in (
+        ("off", 0.0588, 0.2134, 0.0119),
+        ("def", 0.0708, 0.1744, 0.0003),
+        ("net", 0.0865, 0.3015, 0.0122),
+    ):
+        diff = (j[f"fei_{col}"] - j[f"raw_{col}"]).to_numpy()
+        assert abs(diff).mean() <= mae, (col, abs(diff).mean())
+        assert abs(diff).max() <= worst, (col, abs(diff).max())
+        assert abs(diff.mean()) <= bias, (col, diff.mean())
