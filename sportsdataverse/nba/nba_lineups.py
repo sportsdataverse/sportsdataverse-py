@@ -1059,6 +1059,8 @@ def players_on_court_from_rotation(
     need_cols = ["game_id", "action_number", "period", "seconds_remaining", "is_substitution", "team_id"]
     # person_id (the outgoing player) and description (the incoming name) place each sub per player.
     need_cols += [c for c in ("person_id", "description") if c in enhanced_pbp.columns]
+    # order_index is carried onto each lineup row as the pbp row key (null when the frame has none).
+    need_cols += [c for c in ("order_index",) if c in enhanced_pbp.columns]
     pbp_rows = enhanced_pbp.select(need_cols).to_dicts()
     # A same-clock tie resolves in the frame's event order: ``order_index`` when the frame
     # carries a complete, unique integer one, else row position. Never ``action_number``
@@ -1107,6 +1109,7 @@ def players_on_court_from_rotation(
         row: dict = {
             "game_id": r["game_id"],
             "action_number": int(r["action_number"]),
+            "order_index": r.get("order_index"),
             "period": int(r["period"]),
         }
         for j in range(5):
@@ -1406,7 +1409,7 @@ def _snapshot_row(
     """Return one output row snapshotting the current *home5* / *away5* lineups.
 
     Args:
-        r: The source pbp row (for ``game_id`` / ``action_number`` / ``period``).
+        r: The source pbp row (for ``game_id`` / ``action_number`` / ``order_index`` / ``period``).
         home5: The home team's running 5-slot list.
         away5: The away team's running 5-slot list.
 
@@ -1416,6 +1419,7 @@ def _snapshot_row(
     return {
         "game_id": r["game_id"],
         "action_number": r["action_number"],
+        "order_index": r.get("order_index"),
         "period": r["period"],
         **{f"home_player_{i + 1}": home5[i] for i in range(5)},
         **{f"away_player_{i + 1}": away5[i] for i in range(5)},
@@ -1528,6 +1532,7 @@ def players_on_court_from_pbp(
                 "description",
                 "is_substitution",
                 *_event_kind_columns(enhanced_pbp),
+                *[c for c in ("order_index",) if c in enhanced_pbp.columns],
             ]
         )
         .to_dicts()
@@ -1917,6 +1922,7 @@ def players_on_court_from_quarter_boxscores(
                 "description",
                 "is_substitution",
                 *_event_kind_columns(enhanced_pbp),
+                *[c for c in ("order_index",) if c in enhanced_pbp.columns],
             ]
         )
         .to_dicts()
