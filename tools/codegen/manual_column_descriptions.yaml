@@ -42913,7 +42913,7 @@ load_mbb_pbp:
   away_timeout_called: True when the away team called a timeout on the play.
   end_period_seconds_remaining: Seconds left in the period when the play ended.
   game_spread: The game's point spread, unsigned (the favorite's margin); which side is favored is in home_favorite and home_team_spread. Null when the game has no line.
-  home_favorite: TRUE when the home team is favored by the line. Null when the game has no line.
+  home_favorite: TRUE when the home team is favored by the line (home_team_spread > 0; a pick'em keeps the stored flag). Null when the game has no line.
   home_score: Home team's score after the play. Rebuilt from the scoring plays in feed order when that reaches the official final (score_source 'rebuilt'), otherwise ESPN's per-play value (score_source 'espn'). Seasons published before the repair carry ESPN's per-play value.
   home_team_spread: The line as the expected home margin (positive = home favored, negative = away favored). Null when the game has no line.
   home_timeout_called: True when the home team called a timeout on the play.
@@ -43427,7 +43427,7 @@ load_nba_pbp:
   away_score: Away team's score after the play. Rebuilt from the scoring plays in feed order when that reaches the official final (score_source 'rebuilt'), otherwise ESPN's per-play value (score_source 'espn'). Seasons published before the repair carry ESPN's per-play value.
   away_timeout_called: Whether the play is a timeout called by the away team.
   game_spread: The game's point spread, unsigned (the favorite's margin); which side is favored is in home_favorite and home_team_spread. Null when the game has no line.
-  home_favorite: TRUE when the home team is favored by the line. Null when the game has no line.
+  home_favorite: TRUE when the home team is favored by the line (home_team_spread > 0; a pick'em keeps the stored flag). Null when the game has no line.
   home_score: Home team's score after the play. Rebuilt from the scoring plays in feed order when that reaches the official final (score_source 'rebuilt'), otherwise ESPN's per-play value (score_source 'espn'). Seasons published before the repair carry ESPN's per-play value.
   home_team_spread: The line as the expected home margin (positive = home favored, negative = away favored). Null when the game has no line.
   home_timeout_called: Whether the play is a timeout called by the home team.
@@ -51125,7 +51125,7 @@ load_wbb_pbp:
   espn_home_wp: ESPN's own published win probability for the home team (0-1), carried through unchanged.
   espn_tie_percentage: ESPN's published tie probability; present in the feed but always 0.0 in the published asset.
   game_spread: The game's point spread, unsigned (the favorite's margin); which side is favored is in home_favorite and home_team_spread. Null when the game has no line.
-  home_favorite: TRUE when the home team is favored by the line. Null when the game has no line.
+  home_favorite: TRUE when the home team is favored by the line (home_team_spread > 0; a pick'em keeps the stored flag). Null when the game has no line.
   home_score: Home team's score after the play. Rebuilt from the scoring plays in feed order when that reaches the official final (score_source 'rebuilt'), otherwise ESPN's per-play value (score_source 'espn'). Seasons published before the repair carry ESPN's per-play value.
   home_team_spread: The line as the expected home margin (positive = home favored, negative = away favored). Null when the game has no line.
   home_timeout_called: Flag set on plays where a timeout was charged to the home team.
@@ -51356,7 +51356,7 @@ load_wnba_pbp:
   away_score: Away team's score after the play. Rebuilt from the scoring plays in feed order when that reaches the official final (score_source 'rebuilt'), otherwise ESPN's per-play value (score_source 'espn'). Seasons published before the repair carry ESPN's per-play value.
   away_timeout_called: True when the play is a timeout charged to the away team.
   game_spread: The game's point spread, unsigned (the favorite's margin); which side is favored is in home_favorite and home_team_spread. Null when the game has no line.
-  home_favorite: TRUE when the home team is favored by the line. Null when the game has no line.
+  home_favorite: TRUE when the home team is favored by the line (home_team_spread > 0; a pick'em keeps the stored flag). Null when the game has no line.
   home_score: Home team's score after the play. Rebuilt from the scoring plays in feed order when that reaches the official final (score_source 'rebuilt'), otherwise ESPN's per-play value (score_source 'espn'). Seasons published before the repair carry ESPN's per-play value.
   home_team_spread: The line as the expected home margin (positive = home favored, negative = away favored). Null when the game has no line.
   home_timeout_called: True when the play is a timeout charged to the home team.
@@ -86972,7 +86972,7 @@ load_cfb_special_teams_phase:
     so filter on fg_att not null.
 espn_mbb_pbp:
   game_spread: The game's point spread, unsigned (the favorite's margin); which side is favored is in home_favorite and home_team_spread. Null when the game has no line.
-  home_favorite: TRUE when the home team is favored by the line. Null when the game has no line.
+  home_favorite: TRUE when the home team is favored by the line (home_team_spread > 0; a pick'em keeps the stored flag). Null when the game has no line.
   home_team_spread: The line as the expected home margin (positive = home favored, negative = away favored). Null when the game has no line.
   shooter_player_id: "ESPN athlete id of the player who took the shot, field goal or free throw: ``athlete_id_1`` on a shooting play; null on a make the text credits to no shooter (``team makes ... (X assists)``). The play text fills it only where the slot is empty, and only with a player in the game's box score."
   shooter_player_name: "Box-score display name of ``shooter_player_id``."
@@ -87165,7 +87165,7 @@ espn_mbb_pbp:
     null on a row in no possession.'
 espn_nba_pbp:
   game_spread: The game's point spread, unsigned (the favorite's margin); which side is favored is in home_favorite and home_team_spread. Null when the game has no line.
-  home_favorite: TRUE when the home team is favored by the line. Null when the game has no line.
+  home_favorite: TRUE when the home team is favored by the line (home_team_spread > 0; a pick'em keeps the stored flag). Null when the game has no line.
   home_team_spread: The line as the expected home margin (positive = home favored, negative = away favored). Null when the game has no line.
   shooter_player_id: "ESPN athlete id of the player who took the shot, field goal or free throw: ``athlete_id_1`` on a shooting play; null on a make the text credits to no shooter (``team makes ... (X assists)``). The play text fills it only where the slot is empty, and only with a player in the game's box score."
   shooter_player_name: "Box-score display name of ``shooter_player_id``."
@@ -87357,7 +87357,7 @@ espn_nba_pbp:
     null on a row in no possession.'
 espn_wbb_pbp:
   game_spread: The game's point spread, unsigned (the favorite's margin); which side is favored is in home_favorite and home_team_spread. Null when the game has no line.
-  home_favorite: TRUE when the home team is favored by the line. Null when the game has no line.
+  home_favorite: TRUE when the home team is favored by the line (home_team_spread > 0; a pick'em keeps the stored flag). Null when the game has no line.
   home_team_spread: The line as the expected home margin (positive = home favored, negative = away favored). Null when the game has no line.
   shooter_player_id: "ESPN athlete id of the player who took the shot, field goal or free throw: ``athlete_id_1`` on a shooting play; null on a make the text credits to no shooter (``team makes ... (X assists)``). The play text fills it only where the slot is empty, and only with a player in the game's box score."
   shooter_player_name: "Box-score display name of ``shooter_player_id``."
@@ -87550,7 +87550,7 @@ espn_wbb_pbp:
     null on a row in no possession.'
 espn_wnba_pbp:
   game_spread: The game's point spread, unsigned (the favorite's margin); which side is favored is in home_favorite and home_team_spread. Null when the game has no line.
-  home_favorite: TRUE when the home team is favored by the line. Null when the game has no line.
+  home_favorite: TRUE when the home team is favored by the line (home_team_spread > 0; a pick'em keeps the stored flag). Null when the game has no line.
   home_team_spread: The line as the expected home margin (positive = home favored, negative = away favored). Null when the game has no line.
   shooter_player_id: "ESPN athlete id of the player who took the shot, field goal or free throw: ``athlete_id_1`` on a shooting play; null on a make the text credits to no shooter (``team makes ... (X assists)``). The play text fills it only where the slot is empty, and only with a player in the game's box score."
   shooter_player_name: "Box-score display name of ``shooter_player_id``."

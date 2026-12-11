@@ -771,11 +771,14 @@ def _on_court(plays: pl.DataFrame, game_lineups: pl.DataFrame | None) -> pl.Data
         for i in range(1, 6)
     }
     if game_lineups is not None:
-        ids = [pl.col("game_id").cast(pl.Utf8), pl.col("action_number").cast(pl.Int64)]
-        if "order_index" in game_lineups.columns and "order_index" in plays.columns:
-            ids.append(pl.col("order_index").cast(pl.Int64))
-        game_lineups = game_lineups.with_columns(ids)
-        plays = plays.with_columns(ids)
+        # integer keys on both sides; game_id only on the release (an int-origin pbp id must fail the join)
+        nums = [
+            pl.col(c).cast(pl.Int64)
+            for c in ("action_number", "order_index")
+            if c in game_lineups.columns and c in plays.columns
+        ]
+        game_lineups = game_lineups.with_columns(pl.col("game_id").cast(pl.Utf8), *nums)
+        plays = plays.with_columns(nums)
         keys = lineup_join_keys(plays, game_lineups)
         plays = plays.join(_action_tens(game_lineups, keys), on=keys, how="left")
         known = pl.all_horizontal(pl.col(f"_{k}").is_not_null() for k in slot)

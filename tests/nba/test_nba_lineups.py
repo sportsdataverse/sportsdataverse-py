@@ -1009,7 +1009,7 @@ def test_nba_on_court_live_smoke() -> None:
     )
 
 
-def test_lineup_join_keys_use_order_index_only_when_it_lines_up() -> None:
+def test_lineup_join_keys_use_order_index_only_when_it_lines_up(caplog: pytest.LogCaptureFixture) -> None:
     """A paired event (block + miss) shares ``action_number``; ``order_index`` tells them apart."""
     from sportsdataverse.nba.nba_lineups import lineup_join_keys
 
@@ -1021,7 +1021,10 @@ def test_lineup_join_keys_use_order_index_only_when_it_lines_up() -> None:
     nulled = same_build.with_columns(pl.Series("order_index", [0, None, 2], dtype=pl.Int64))
     assert lineup_join_keys(pbp, nulled) == ["game_id", "action_number"]
     moved = same_build.with_columns(pl.Series("order_index", [0, 2, 1], dtype=pl.Int64))
-    assert lineup_join_keys(pbp, moved) == ["game_id", "action_number"]
+    caplog.clear()
+    with caplog.at_level("WARNING", logger="sportsdataverse.nba.nba_lineups"):
+        assert lineup_join_keys(pbp, moved) == ["game_id", "action_number"]
+    assert "first: game g" in caplog.text  # the fallback is never silent
     assert lineup_join_keys(pbp, same_build.clear()) == ["game_id", "action_number"]
     # EPV's plays keep only rows inside a possession, and a pbp may hold a game the lineups lack
     other_game = pl.DataFrame({"game_id": ["h"], "order_index": [0], "action_number": [1]})

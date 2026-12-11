@@ -389,8 +389,9 @@ def _with_pickcenter_line(plays: list[dict[str, Any]], pickcenter: Any) -> list[
     The per-play line keys are baked in when the game is captured, and newer captures bake
     ``gameSpreadAvailable`` False (or no keys at all) even when ``pickcenter`` has a line (#1088).
     Same convention as the ``helper_*_pbp`` producers: ``gameSpread`` is the absolute spread and
-    ``homeTeamSpread`` is it signed by ``homeFavorite``. A stored available line is kept: it is
-    what the releases and the R oracle carry. Existing keys keep their place in the column order;
+    ``homeTeamSpread`` is it signed by ``homeFavorite``. A stored available line is kept (it is
+    what the releases and the R oracle carry), except that :func:`_null_unavailable_line` publishes
+    its ``gameSpread`` unsigned where older captures baked ESPN's sign into it (NM-0201). Existing keys keep their place in the column order;
     absent ones append. With no spread in ``pickcenter`` the plays are returned as stored, and
     :func:`_null_unavailable_line` nulls a line they say is unavailable: never a default line.
     """

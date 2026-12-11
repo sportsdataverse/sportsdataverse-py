@@ -100,9 +100,13 @@ def _check_league(league_id: str) -> None:
 
 def _actions(pbp: pl.DataFrame, lineups: pl.DataFrame, games: pl.DataFrame, quarter: float) -> pl.DataFrame:
     """One row per play-by-play action in game order: its clock, points and the lineup at the action."""
-    ids = [pl.col("game_id").cast(pl.Utf8), pl.col("action_number").cast(pl.Int64)]
-    lineups = lineups.with_columns(*ids, *[pl.col("order_index").cast(pl.Int64)] * ("order_index" in lineups.columns))
-    pbp = pbp.with_columns(*ids, *[pl.col("order_index").cast(pl.Int64)] * ("order_index" in pbp.columns))
+    # the integer keys are cast on both sides; game_id only on the release, so a pbp whose game_id is not
+    # text still fails the join loudly instead of casting an int-origin id that misses its leading zeros
+    nums = [
+        pl.col(c).cast(pl.Int64) for c in ("action_number", "order_index") if c in lineups.columns and c in pbp.columns
+    ]
+    lineups = lineups.with_columns(pl.col("game_id").cast(pl.Utf8), *nums)
+    pbp = pbp.with_columns(nums)
     keys = lineup_join_keys(pbp, lineups)
     on_floor = lineups.select(
         *keys,

@@ -2080,14 +2080,15 @@ def nba_on_court(
 def lineup_join_keys(pbp: pl.DataFrame, lineups: pl.DataFrame) -> list[str]:
     """The keys that join a ``game_lineups`` frame to its pbp: ``order_index`` when it lines up, else ``action_number``.
 
-    ``action_number`` repeats on paired events (block + miss, steal + turnover), so a join on it gives
-    the pair's second row the first row's ten. ``order_index`` is the pbp row key, but it moves when the
+    ``action_number`` repeats on paired events (block + miss, steal + turnover), so a raw join on it
+    multiplies a pair's rows. ``order_index`` is the pbp row key, but it moves when the
     order repairs change, so it is used only when the lineup frame carries it on every row and every
     pbp row of a game the lineups cover finds a lineup row at its ``order_index`` with its own
     ``action_number`` (both releases built by the same code). The pbp may be a subset of the lineup
     rows (EPV keeps only rows inside a possession) and may hold games the lineups lack. The check
     cannot see two rows of one pair swapped, which is harmless: a pair shares its clock, so its ten.
-    Releases built before the lineups carried it fall back to ``action_number``.
+    Releases built before the lineups carried it fall back to ``action_number``; a release that carries
+    it but does not line up falls back with a logged warning naming the first game.
 
     Args:
         pbp: The play-by-play frame, with ``game_id`` and ``action_number`` (and ``order_index``) cast
@@ -2114,6 +2115,8 @@ def lineup_join_keys(pbp: pl.DataFrame, lineups: pl.DataFrame) -> list[str]:
     if lineups.is_empty() or any("order_index" not in f.columns for f in (pbp, lineups)):
         return fallback
     if lineups["order_index"].null_count():
+        game = lineups.filter(pl.col("order_index").is_null())["game_id"][0]
+        logger.warning("lineup_join_keys: order_index is null in game %s; joining on action_number", game)
         return fallback
     pairs = (
         pbp.select("game_id", "order_index", pl.col("action_number").alias("_pbp_action"))
@@ -2124,8 +2127,16 @@ def lineup_join_keys(pbp: pl.DataFrame, lineups: pl.DataFrame) -> list[str]:
             how="left",
         )
     )
-    if pairs.is_empty() or pairs["action_number"].null_count():
+    if pairs.is_empty():
         return fallback
-    if (pairs["action_number"] != pairs["_pbp_action"]).any():
+    bad = pairs.filter(pl.col("action_number").is_null() | (pl.col("action_number") != pl.col("_pbp_action")))
+    if bad.height:
+        # a different build: name it, since the fallback otherwise reproduces the old join silently
+        logger.warning(
+            "lineup_join_keys: %d pbp row(s) do not line up with the lineups' order_index (first: game %s); "
+            "joining on action_number",
+            bad.height,
+            bad["game_id"][0],
+        )
         return fallback
     return ["game_id", "order_index"]
