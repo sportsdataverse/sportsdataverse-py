@@ -76,6 +76,35 @@ OLD_FORM = ["score_diff", "sqrt_sec_remaining", "strength_diff", "home_goalie_pu
             "pregame_logit"]  # fmt: skip
 TIME_FLOORS = [10, 30, 60, 120, 180, 300, 600]
 BOOT = 1000
+GOLDEN_PATH = Path("tests/fixtures/nhl_prediction/in_game_wp_golden_plays.parquet")
+_D = pl.col("home_score") - pl.col("away_score")
+_P, _T = pl.col("period"), pl.col("game_seconds_remaining")
+#: holdout game states the golden-value test pins, two plays each from different games
+GOLDEN_CASES = {
+    "P1 tied": (_P == 1) & (_D == 0),
+    "P2 home up 1": (_P == 2) & (_D == 1),
+    "P2 away up 2": (_P == 2) & (_D == -2),
+    "P3 last 5:00 home up 1": (_P == 3) & _T.is_between(60, 300) & (_D == 1),
+    "P3 last minute away up 1": (_P == 3) & _T.is_between(1, 59) & (_D == -1),
+    "P3 under the time floor, tied": (_P == 3) & _T.is_between(1, 119) & (_D == 0),
+    "home power play": (_P <= 3) & (pl.col("home_skaters") - pl.col("away_skaters") == 1),
+    "away power play": (_P <= 3) & (pl.col("home_skaters") - pl.col("away_skaters") == -1),
+    "home goalie pulled": (_P == 3) & (pl.col("home_goalie_in") == 0),
+    "away goalie pulled": (_P == 3) & (pl.col("away_goalie_in") == 0),
+    "end of regulation, tied": (_P == 3) & (_T == 0) & (_D == 0),
+    "end of regulation, decided": (_P == 3) & (_T == 0) & (_D != 0),
+    "overtime, tied": (_P == 4) & (_D == 0),
+    "overtime goal": (_P == 4) & (_D != 0),
+    "shootout": pl.col("period_type") == "SHOOTOUT",
+}
+GOLDEN_PRIORS = (0.62, 0.38)  # away from 0.5, so the prior terms are not multiplied by zero
+HOLDOUT_NOTES = {
+    "constant_prior": "clean holdout: the prior uses only hfa, fit on 2022-23",
+    "asof_prior": (
+        "near-holdout: the prior is built from the pbp xg column (xG model trained on 2010-2026) and avg_xgf "
+        "(fit on 2022-23 .. 2025-26), which both saw 2025-26"
+    ),
+}
 
 
 # ---- data ----
@@ -108,10 +137,27 @@ def asof_priors(pbp: pl.DataFrame, season: int) -> pl.DataFrame:
     return pl.DataFrame(rows, schema={"game_id": pl.Int64, "pregame_asof": pl.Float64}, orient="row")
 
 
-def season_events(season: int, pbp_dir: str | None) -> pl.DataFrame:
-    """Event rows of one season with ``home_win`` and ``pregame_asof`` (null before the first 20 dates)."""
+def season_pbp(season: int, pbp_dir: str | None) -> pl.DataFrame:
+    """One season's ``nhl_pbp_full`` rows, refusing a file that holds another season's games.
+
+    NHL game ids start with the season's start year (``2014020001`` is 2014-15, season 2015), so a
+    file whose ids do not is mislabeled: its games would match none of the season's schedule-keyed
+    as-of priors and drop out of the fit without an error.
+    """
     pbp = pl.read_parquet(Path(pbp_dir) / f"play_by_play_{season}.parquet") if pbp_dir else load_nhl_pbp_full([season])
     pbp = pbp.filter(pl.col("game_id").is_not_null()).with_columns(pl.col("game_id").cast(pl.Int64))
+    wrong = pbp.filter(pl.col("game_id") // 1_000_000 != season - 1)["game_id"].unique()
+    if wrong.len():
+        raise ValueError(
+            f"season {season}: {wrong.len()} games belong to another season (e.g. game_id {wrong.min()}); "
+            "the pbp file is mislabeled"
+        )
+    return pbp
+
+
+def season_events(season: int, pbp_dir: str | None) -> pl.DataFrame:
+    """Event rows of one season with ``home_win`` and ``pregame_asof`` (null before the first 20 dates)."""
+    pbp = season_pbp(season, pbp_dir)
     labels = _settled_scores(pbp).select(
         "game_id", (pl.col("home_goals") > pl.col("away_goals")).cast(pl.Int8).alias("home_win")
     )
@@ -124,7 +170,11 @@ def season_events(season: int, pbp_dir: str | None) -> pl.DataFrame:
         .join(priors, on="game_id", how="left")
         .with_columns(pl.lit(season).alias("season_end"))
     )
-    print(f"  {season}: {ev.height:,} events, {ev['game_id'].n_unique()} games, {priors.height} with an as-of prior")
+    joined = ev.filter(pl.col("pregame_asof").is_not_null())["game_id"].n_unique()
+    print(f"  {season}: {ev.height:,} events, {ev['game_id'].n_unique()} games, {joined} joined to an as-of prior")
+    # the priors are built from this pbp's own game dates, so nearly every one should find its game
+    if joined < 0.85 * priors.height:
+        raise ValueError(f"season {season}: only {joined} of {priors.height} as-of priors matched a pbp game")
     return ev
 
 
@@ -365,10 +415,42 @@ def holdout(ho: pl.DataFrame, old: dict) -> tuple[dict, pl.DataFrame]:
     return report, pl.DataFrame(fixture_rows)
 
 
+def golden_plays(ev: pl.DataFrame) -> pl.DataFrame:
+    """Holdout plays (:data:`GOLDEN_CASES`) with the shipped scorer's ``home_win_prob``.
+
+    ``test_nhl_in_game_wp.py`` asserts :func:`nhl_in_game_win_prob` reproduces them, which pins every
+    coefficient, the time floor and the finished-game rule of the model file the holdout gates scored.
+    """
+    nhl_market._load_in_game_wp_artifact.cache_clear()
+    ev = ev.filter(pl.col("event_type") != "CHANGE").select(STATE)
+    picks = []
+    for case, cond in GOLDEN_CASES.items():
+        rows = ev.filter(cond).unique("game_id", keep="first", maintain_order=True).head(len(GOLDEN_PRIORS))
+        assert rows.height == len(GOLDEN_PRIORS), f"golden case {case!r}: only {rows.height} plays"
+        picks.append(rows.with_columns(pl.lit(case).alias("case"), pl.Series("pregame_home_prob", GOLDEN_PRIORS)))
+    out = pl.concat(picks)
+    # one scorer call per prior, as a caller scores one game at a time
+    wp = np.empty(out.height)
+    for prior in GOLDEN_PRIORS:
+        sel = out["pregame_home_prob"] == prior
+        wp[sel.to_numpy()] = nhl_in_game_win_prob(out.filter(sel), prior)["home_win_prob"].to_numpy()
+    return out.with_columns(pl.Series("home_win_prob", wp)).select("case", *STATE, "pregame_home_prob", "home_win_prob")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--pbp-dir", default=None, help="local dir of play_by_play_<season>.parquet (nhl_pbp_full)")
+    ap.add_argument(
+        "--golden-only",
+        action="store_true",
+        help=f"only rewrite {GOLDEN_PATH} from the committed model and the last holdout season (no fit)",
+    )
     args = ap.parse_args()
+
+    if args.golden_only:
+        golden_plays(season_pbp(HOLDOUT[-1], args.pbp_dir)).write_parquet(GOLDEN_PATH)
+        print(f"Wrote {GOLDEN_PATH}")
+        return
 
     print("Loading seasons...")
     frames = {s: season_events(s, args.pbp_dir) for s in DEV + HOLDOUT}
@@ -407,14 +489,23 @@ def main() -> None:
     report, fixture = holdout(ho, old)
     REPORT_PATH.write_text(
         json.dumps(
-            {"model": artifact, "previous_model": old, "search": rows, "chosen": chosen, "holdout": report}, indent=2
+            {
+                "model": artifact,
+                "previous_model": old,
+                "search": rows,
+                "chosen": chosen,
+                "holdout": report,
+                "holdout_notes": HOLDOUT_NOTES,
+            },
+            indent=2,
         )
         + "\n",  # fmt: skip
         encoding="utf-8",
         newline="\n",
     )
     fixture.write_parquet(FIXTURE_PATH)
-    print(f"Wrote {REPORT_PATH} and {FIXTURE_PATH}")
+    golden_plays(frames[HOLDOUT[-1]]).write_parquet(GOLDEN_PATH)
+    print(f"Wrote {REPORT_PATH}, {FIXTURE_PATH} and {GOLDEN_PATH}")
 
 
 if __name__ == "__main__":

@@ -88,15 +88,36 @@ def test_tied_overtime_and_shootout_stay_near_a_coin_flip():
         assert 0.4 < p < 0.65
 
 
-def test_tied_end_of_regulation_matches_tied_overtime():
-    end_reg, ot_start = _wp(_play(1, 1, 0, period=3), _play(1, 1, 300, period=4, home_skaters=3, away_skaters=3))
-    assert abs(end_reg - ot_start) < 0.02
+def test_overtime_gives_the_pregame_favorite_its_edge_back():
+    # at the end of a tied regulation the faded prior is worth nothing; overtime's own prior term
+    # brings the favorite's edge back, so a 0.5 prior (logit 0) could not tell the two apart
+    plays = (_play(1, 1, 0, period=3), _play(1, 1, 300, period=4, home_skaters=3, away_skaters=3))
+    fav_end, fav_ot = _wp(*plays, pregame=0.62)
+    dog_end, dog_ot = _wp(*plays, pregame=0.38)
+    assert fav_end < fav_ot < 0.55 and dog_end > dog_ot > 0.45
+    assert fav_end == pytest.approx(dog_end, abs=1e-12)
 
 
 def test_null_state_scores_nan():
     out = _wp(_play(1, 0, 600), {**_play(1, 0, 600), "period": None})
     assert not math.isnan(out[0])
     assert math.isnan(out[1])
+
+
+def test_a_nan_period_scores_nan_not_overtime():
+    # polars sorts NaN above every number: unfilled, a NaN period read as overtime and settled a lead
+    plays = pl.DataFrame([_play(1, 0, 100), _play(1, 0, 100)]).with_columns(
+        pl.Series("period", [3.0, float("nan")]), pl.col("home_score").cast(pl.Float64)
+    )
+    out = nhl_in_game_win_prob(plays, pregame_home_prob=0.5)["home_win_prob"].to_list()
+    assert 0.5 < out[0] < 1
+    assert math.isnan(out[1])
+
+
+def test_a_time_scaled_model_file_without_a_time_floor_raises():
+    feats = in_game_features(pl.DataFrame([_play(1, 1, 0, period=4)]), 0.5)
+    with pytest.raises(ValueError, match="time_floor_sec"):
+        _wp_design(feats, {"features": ["score_diff_per_sqrt_time"]})
 
 
 def test_return_as_pandas():

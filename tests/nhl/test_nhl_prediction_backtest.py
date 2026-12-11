@@ -254,23 +254,71 @@ def test_pregame_favorite_agreement_and_total_side_vs_espn_odds(pregame_backtest
 #   ECE by phase, P1-P3: at most 0.0186 / 0.0247; OT/SO (tied rows carry only the prior,
 #     so the wins there are close to a coin flip): 0.0420 / 0.0397
 #   pulled-goalie plays (n = 27,756 / 24,893): |mean_pred - mean_actual| 0.0148 / 0.0152
+#     (the 2026-11-13 model: 0.0075 / 0.0089, so this subset's level got worse)
 #   home up one in the last minute (n = 2,874 / 2,575): 0.0021 / 0.0046
+#   every play, |mean_pred - mean_actual|: 0.0091 / 0.0099 (the refit under-predicts home wins;
+#     the 2026-11-13 model: 0.0001 / 0.0014)
+# The as-of prior run is a NEAR-holdout: the pbp `xg` it is built from comes from the xG model
+# trained on 2010-2026, and `avg_xgf` was fit on 2022-23 .. 2025-26. The constant prior uses only
+# `hfa`, fit on 2022-23, so that run is the clean holdout (and the ledger's primary metric).
+#
+# These numbers are the report's, which the trainer wrote after scoring its own model file, so
+# `wp_holdout` refuses a report whose model block is not the shipped artifact, and
+# test_nhl_in_game_wp_reproduces_the_golden_holdout_plays pins the shipped scorer's output on
+# 30 of the scored plays: a changed coefficient, time floor or finished-game rule fails both.
 OVERALL_DECILE_FLOOR = 0.035
 REGULATION_PHASE_ECE_FLOOR = 0.025
 OT_PHASE_ECE_FLOOR = 0.05
 PULLED_GOALIE_CALIBRATION_FLOOR = 0.02
 LATE_LEAD_CALIBRATION_FLOOR = 0.005
+OVERALL_LEVEL_FLOOR = 0.012
 WP_PRIORS = ("constant_prior", "asof_prior")
 WP_REPORT = FIXTURES_DIR.parents[2] / "tools" / "models" / "nhl_prediction" / "in_game_wp_nhl_holdout.json"
 
 
+def _shipped_in_game_wp_model() -> dict:
+    """The model file ``nhl_in_game_win_prob`` scores with, read as the scorer reads it."""
+    from sportsdataverse.nhl import nhl_market
+
+    nhl_market._load_in_game_wp_artifact.cache_clear()
+    return nhl_market._load_in_game_wp_artifact(get_constants("nhl").in_game_wp_artifact)
+
+
 @pytest.fixture(scope="module")
 def wp_holdout() -> dict:
-    return json.loads(WP_REPORT.read_text(encoding="utf-8"))["holdout"]
+    report = json.loads(WP_REPORT.read_text(encoding="utf-8"))
+    # the gates below read the report: hold it to the model file the package ships
+    assert report["model"] == _shipped_in_game_wp_model(), (
+        "nhl_in_game_wp.json is not the model in_game_wp_nhl_holdout.json scored: rerun train_in_game_wp.py"
+    )
+    return report["holdout"]
+
+
+def test_in_game_wp_report_scored_the_shipped_model(wp_holdout):
+    assert set(wp_holdout) == set(WP_PRIORS)
+
+
+def test_nhl_in_game_wp_reproduces_the_golden_holdout_plays():
+    from sportsdataverse.nhl.nhl_market import nhl_in_game_win_prob
+
+    _shipped_in_game_wp_model()  # a fresh read of the model file
+    golden = pl.read_parquet(FIXTURES_DIR / "in_game_wp_golden_plays.parquet")
+    assert golden.height == 30 and golden["case"].n_unique() == 15
+    for prior in golden["pregame_home_prob"].unique().to_list():
+        rows = golden.filter(pl.col("pregame_home_prob") == prior)
+        got = nhl_in_game_win_prob(rows, prior)["home_win_prob"].to_numpy()
+        np.testing.assert_allclose(got, rows["home_win_prob"].to_numpy(), rtol=0, atol=1e-12)
 
 
 @pytest.mark.parametrize("prior", WP_PRIORS)
-def test_in_game_wp_calibration_by_predicted_decile(prior):
+def test_in_game_wp_overall_level(prior, wp_holdout):
+    refit = wp_holdout[prior]["refit"]
+    dev = abs(refit["mean_pred"] - refit["mean_actual"])
+    assert dev <= OVERALL_LEVEL_FLOOR, f"overall |mean_pred - mean_actual| {dev:.4f} above floor"
+
+
+@pytest.mark.parametrize("prior", WP_PRIORS)
+def test_in_game_wp_calibration_by_predicted_decile(prior, wp_holdout):
     cal = pl.read_parquet(FIXTURES_DIR / "in_game_wp_holdout_calibration.parquet").filter(
         (pl.col("prior") == prior) & (pl.col("model") == "refit") & (pl.col("slice") == "all")
     )

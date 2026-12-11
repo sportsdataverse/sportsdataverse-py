@@ -407,7 +407,8 @@ the regulation time left (a one-goal lead weighs more as the clock runs
 down) and fades the pregame anchor with it; from overtime on the regulation
 clock is 0. A play with no regulation clock left and a side ahead (an
 overtime goal, or the end of a decided regulation) scores 1 or 0: the
-game is over.
+game is over. Shootout rows are not settled: the pbp keeps the score
+level inside a shootout, so they score as a tied overtime state.
 
 **Parameters**
 

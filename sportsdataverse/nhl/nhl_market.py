@@ -44,6 +44,7 @@ from typing import Literal, Optional, TypeVar, Union, overload
 import numpy as np
 import pandas as pd
 import polars as pl
+import polars.selectors as cs
 from scipy.special import gammaln
 from scipy.stats import norm
 
@@ -685,7 +686,11 @@ def _settle_decided(feats: pl.DataFrame, probs: np.ndarray) -> np.ndarray:
 
 def _wp_design(feats: pl.DataFrame, artifact: dict) -> np.ndarray:
     """The model file's design matrix from :func:`in_game_features` (a null input scores NaN)."""
-    exprs = _wp_design_exprs(float(artifact.get("time_floor_sec", 0.0)))
+    floor = float(artifact.get("time_floor_sec", 0.0))
+    if floor <= 0 and any(f.endswith("_per_sqrt_time") for f in artifact["features"]):
+        # a tied play with no regulation clock left would divide 0 by 0
+        raise ValueError("in-game WP model divides by the time left but has no positive time_floor_sec")
+    exprs = _wp_design_exprs(floor)
     unknown = [f for f in artifact["features"] if f not in exprs]
     if unknown:
         raise ValueError(f"in-game WP model names features this version cannot build: {unknown}")
@@ -744,6 +749,8 @@ def in_game_features(pbp: pl.DataFrame, pregame_home_prob: float) -> pl.DataFram
         raise ValueError("in-game WP features need a `period` column (the overtime clock restarts each period)")
 
     logit = _log_odds(pregame_home_prob)
+    # a NaN period would sort above 3 and read as overtime; a NaN anywhere scores NaN like a null
+    pbp = pbp.with_columns(cs.float().fill_nan(None))
     regulation = pl.col("period") <= 3
     return pbp.select(
         (pl.col("home_score") - pl.col("away_score")).cast(pl.Int32).alias("score_diff"),
@@ -821,7 +828,8 @@ def nhl_in_game_win_prob(
     down) and fades the pregame anchor with it; from overtime on the regulation
     clock is 0. A play with no regulation clock left and a side ahead (an
     overtime goal, or the end of a decided regulation) scores 1 or 0: the
-    game is over.
+    game is over. Shootout rows are not settled: the pbp keeps the score
+    level inside a shootout, so they score as a tied overtime state.
 
     Args:
         pbp: a play-by-play frame shaped like ``load_nhl_pbp_full`` (it needs
