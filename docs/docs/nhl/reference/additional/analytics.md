@@ -413,7 +413,9 @@ game is over. A tied end of regulation scores as the start of the
 overtime it goes to. Shootout rows (`period_type == "SHOOTOUT"`, when
 the pbp has that column) score as tied, even-strength overtime: the pbp's
 1-v-0 skaters and the shooter's empty net are not read as a power play or
-a pulled goalie (older seasons' rows can carry the winner's goal and settle).
+a pulled goalie, and the winner's shootout goal that 2011-2020 pbp adds to
+the score (sometimes before the shootout is decided) is not read as a
+lead, so no shootout row settles to 1 or 0.
 
 **Parameters**
 

@@ -39,6 +39,7 @@ to stay comparable with MoneyPuck's `regular` folder.
 | `player_props_mae_2024.parquet` | `nhl_player_props(2024)` joined back to realized `load_nhl_skater_boxscores` values for the same player-game (Task 4.2) | 2 | `stat, mae, n` -- MAE(proj_mean, realized) per stat family. Season **2024**, not 2023 (see gap #7 below). |
 | `player_props_p_over_calibration_2024.parquet` | Same 2024 backtest, `p_over` bucketed via `calibration_table` against a synthetic fixed line (the stat's own realized median + 0.5) | 19 | `stat, bin_mid, mean_pred, mean_actual, n`. |
 | `settled_totals_2024_2026.parquet` | `tools/models/nhl_prediction/fit_pregame.py` (written by each run): every 2023-24 .. 2025-26 regular-season game with pbp, settled score from `load_nhl_pbp_full` GOAL events beside `load_nhl_schedules`' `home_score`/`away_score` (real from 2023-24 on) | 3936 | `game_id: Int64`, `season` (end year), `home_goals`, `away_goals`, `home_score`, `away_score`. The two scores agree in every row. Its per-season mean totals (6.226 / 6.081 / 6.254) average to the `avg_total_goals` seed, which `test_nhl_settled_totals.py` pins. |
+| `pbp_shootout_rows_2011_2014.parquet` | `tools/models/nhl_prediction/build_shootout_fixture.py` (2026-12-11, from the released `nhl_pbp_full`): every SHOOTOUT row of a home and an away shootout win per season, 2011-2014, picked from the games whose shootout rows stop being tied (those seasons' pbp adds the winner's shootout goal to the score, sometimes before the shootout is decided); games 2010020008, 2010020015, 2011020003, 2011020020, 2012020010, 2012020020, 2013020009, 2013020011 | 82 | `game_id, season, event_idx, event_type, period, period_type, game_seconds_remaining, home_score, away_score, home_skaters, away_skaters, home_goalie_in, away_goalie_in`; 43 rows untied. `test_nhl_in_game_wp.py` checks every row scores as tied overtime; fastRhockey's parity fixture carries the same games (its port follows this change). |
 | `pbp_goals_settle_2026.parquet` | `load_nhl_pbp_full([2026])`, GOAL events only, of games 2025020001 (regulation, 3-2), 2025020008 (overtime, 4-3) and 2025020006 (shootout with three scoring attempts, 3-4) | 21 | `game_id, event_type, period, period_type, event_team_abbr, home_abbr, away_abbr`. The scores in parentheses are the schedule's; `test_nhl_settled_totals.py` checks `_settled_scores` reproduces them. |
 
 ## Deliberately not committed
@@ -131,6 +132,12 @@ to stay comparable with MoneyPuck's `regular` folder.
    for the first model because it could not separate a pulled-goalie
    scenario from even strength; the refit stays a logistic for the same
    reason and so the R port can score it exactly.
+   A shootout row scores as tied, even with a lead on it: the 2011-2020 pbp adds the winner's
+   shootout goal to the score on some shootout rows, sometimes before the shootout is decided
+   (2,439 untied rows, 43 of them in `pbp_shootout_rows_2011_2014.parquet`), which read as a lead
+   settled the game at 1 / 0 mid-shootout (NM-0328, 2026-12-11). The shipped fit (sportsdataverse-py
+   `f24a908be73`) predates the rule: its trainer left out up to 2,439 such rows as finished, and a
+   re-run of today's trainer would keep them, tied, so it no longer reproduces that fit exactly.
    The decile gate's bin-size check is 2,000 rows under the constant prior
    (10,000 under the as-of prior): every game starts at 0.523, so the fixed
    0.1-wide bins beside it are thin, and this fit's 0.4-0.5 bin holds 2,039
