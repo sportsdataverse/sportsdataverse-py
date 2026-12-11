@@ -32,9 +32,15 @@ SUCCESS_SHARE = {1: 0.5, 2: 0.7, 3: 1.0, 4: 1.0}
 _OUTPUTS = ("success_yards", "explosive_yards", "fake_punt", "fake_fg")
 
 
+def _typed(df: pl.DataFrame, name: str, dtype: type[pl.DataType]) -> pl.Expr:
+    """``name``, cast to ``dtype`` when it is all-null: polars 2 types that ``pl.Null``, which ``.str`` and
+    ``replace_strict`` reject."""
+    return pl.col(name).cast(dtype) if df.schema[name] == pl.Null else pl.col(name)
+
+
 def _col(df: pl.DataFrame, name: str, dtype: type[pl.DataType]) -> pl.Expr:
-    """``name``, or a typed null where an older feed lacks it."""
-    return pl.col(name) if name in df.columns else pl.lit(None, dtype)
+    """``name`` (typed if all-null), or a typed null where an older feed lacks it."""
+    return _typed(df, name, dtype) if name in df.columns else pl.lit(None, dtype)
 
 
 def add_play_flags(df: pl.DataFrame) -> pl.DataFrame:
@@ -82,7 +88,7 @@ def add_play_flags(df: pl.DataFrame) -> pl.DataFrame:
         .then(_col(df, "yds_sacked", pl.Int64))
         .otherwise(_col(df, "yds_receiving", pl.Int64).fill_null(0))
     )
-    down, distance = pl.col("start.down"), pl.col("start.distance")
+    down, distance = _typed(df, "start.down", pl.Int64), _typed(df, "start.distance", pl.Int64)
     share = down.replace_strict(SUCCESS_SHARE, default=None, return_dtype=pl.Float64)
     kept = ~flag("turnover_vec")  # an interception or lost fumble never succeeds, nor does its return touchdown
     success = kept & ((yards >= share * distance).fill_null(False) | flag("touchdown"))
