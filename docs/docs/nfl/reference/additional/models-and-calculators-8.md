@@ -534,7 +534,7 @@ print(out.select("base_make_prob", "exp_make_prob").describe())
 
 ### fei_ratings {#fei_ratings}
 
-`fei_ratings(plays: 'pl.DataFrame', *, config: 'RatingsConfig | None' = None) -> 'pl.DataFrame'`
+`fei_ratings(plays: 'pl.DataFrame', *, config: 'RatingsConfig | None' = None, hfa_prior: 'float | None' = None) -> 'pl.DataFrame'`
 
 One row per team: opponent-adjusted EPA per drive (the NFL twin of the CFB `fei_*`).
 
@@ -557,16 +557,16 @@ intercept, so each side's coefficients sum to zero and the levels are
 absolute: `fei_off` is the EPA a team's offense adds per drive against an
 average defense on a neutral field, and the league average is the fitted
 intercept (about -0.05 EPA per drive in 2023), not 0. The CFB
-`sportsdataverse.cfb.cfb_ratings.fei_ratings` instead fits the
-dropped-reference-level ridge, which places every team relative to the
-alphabetically first one.
+`sportsdataverse.cfb.cfb_ratings.fei_ratings` instead reports
+levels relative to the average team, which sits at 0.
 
 **Parameters**
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `plays` | `DataFrame` |  | A `load_nfl_pbp`-schema frame carrying `game_id`, `fixed_drive`, `posteam`, `defteam`, `home_team`, `location`, `play_type`, `epa`, `qb_kneel`. Not pre-aggregated to drives. |
-| `config` | `RatingsConfig \| None` | `None` | Tuning knobs; only `fei_ridge_lambda` is consulted (a penalty in drives: a full season's ~190 drives a team keeps about `190 / (190 + fei_ridge_lambda)` of its signal, a week-3 vintage about a third). Defaults to `RatingsConfig`. |
+| `config` | `RatingsConfig \| None` | `None` | Tuning knobs; `fei_ridge_lambda` (a penalty in drives: a full season's ~190 drives a team keeps about `190 / (190 + fei_ridge_lambda)` of its signal, a week-3 vintage about a third) and, when `hfa_prior` is given, `hfa_prior_games`. Defaults to `RatingsConfig`. |
+| `hfa_prior` | `float \| None` | `None` | Home-field EPA per drive to shrink the home term toward (`nfl_ratings` passes `season_hfa_prior`); None (default) fits it freely. |
 
 **Returns**
 

@@ -14374,8 +14374,8 @@
   group: nfl-fei
   finding: nfl-fei
   file: sportsdataverse/nfl/nfl_ratings.py
-  snippet: '.pipe(_add_fei, fei_ratings(dated, config=cfg))'
-  mutant: '.pipe(_add_fei, fei_ratings(plays, config=cfg))'
+  snippet: '.pipe(_add_fei, fei_ratings(dated, config=cfg, hfa_prior=prior[1]))'
+  mutant: '.pipe(_add_fei, fei_ratings(plays, config=cfg, hfa_prior=prior[1]))'
   test: tests/nfl/test_nfl_ratings.py -k schema_asof
   expected: kill
   note: the drive fit honors the as_of_date boundary like the per-play fits
@@ -14415,3 +14415,115 @@
   test: tests/nfl/test_nfl_ratings.py -k schema_asof
   expected: kill
   note: the all-null warning fires only when the drive fit is empty
+
+# --- NM-0306: NFL home-field term shrunk toward the prior seasons (nfl_ratings) -------------------
+- id: ridge-home-prior-response-shift
+  group: nfl-hfa-prior
+  finding: NM-0306
+  file: sportsdataverse/_common/ratings.py
+  snippet: 'y = plays[resp_col].cast(pl.Float64).to_numpy() - home_prior * X[:, 2 * n_t + 1]'
+  mutant: 'y = plays[resp_col].cast(pl.Float64).to_numpy()'
+  test: tests/nfl/test_nfl_ratings.py::test_ridge_home_prior_is_the_shrink_target
+  expected: kill
+  note: Without the shift the teams are fit as if the home edge were 0 and absorb it.
+- id: ridge-home-prior-added-back
+  group: nfl-hfa-prior
+  finding: NM-0306
+  file: sportsdataverse/_common/ratings.py
+  snippet: 'float(beta[2 * n_t + 1]) + home_prior'
+  mutant: 'float(beta[2 * n_t + 1])'
+  test: tests/nfl/test_nfl_ratings.py::test_ridge_home_prior_is_the_shrink_target
+  expected: kill
+  note: The returned home term must be on the response scale, not net of the prior.
+- id: nfl-hfa-prior-kwargs-dropped
+  group: nfl-hfa-prior
+  finding: NM-0306
+  file: sportsdataverse/nfl/nfl_ratings.py
+  snippet: 'return {"home_prior": prior, "penalize_home": cfg.hfa_prior_games * info / games}'
+  mutant: 'return {}'
+  test: tests/nfl/test_nfl_ratings_oracle.py -k hfa_prior_steadies
+  expected: kill
+  note: A shrink that never reaches the ridge leaves week 1's -0.26 per drive in place.
+- id: nfl-hfa-prior-penalty-unscaled
+  group: nfl-hfa-prior
+  finding: NM-0306
+  file: sportsdataverse/nfl/nfl_ratings.py
+  snippet: '"penalize_home": cfg.hfa_prior_games * info / games}'
+  mutant: '"penalize_home": cfg.hfa_prior_games}'
+  test: tests/nfl/test_nfl_ratings_oracle.py -k hfa_prior_steadies
+  expected: kill
+  note: The knob is in games; a raw penalty in plays or drives barely shrinks at all.
+- id: nfl-hfa-prior-efficiency-not-passed
+  group: nfl-hfa-prior
+  finding: NM-0306
+  file: sportsdataverse/nfl/nfl_ratings.py
+  snippet: '            hfa_prior,'
+  mutant: '            None,'
+  test: tests/nfl/test_nfl_ratings_oracle.py -k "hfa_prior_steadies and adj_net"
+  expected: kill
+  note: The per-play fit must hand its prior to the ridge.
+- id: nfl-hfa-prior-fei-not-passed
+  group: nfl-hfa-prior
+  finding: NM-0306
+  file: sportsdataverse/nfl/nfl_ratings.py
+  snippet: '**_home_prior_kwargs(drives["hfa"], drives["game_id"].n_unique(), hfa_prior, cfg),'
+  mutant: '**_home_prior_kwargs(drives["hfa"], drives["game_id"].n_unique(), None, cfg),'
+  test: tests/nfl/test_nfl_ratings_oracle.py -k "hfa_prior_steadies and fei_net"
+  expected: kill
+  note: The drive fit must hand its prior to the ridge.
+- id: nfl-ratings-fei-prior-not-passed
+  group: nfl-hfa-prior
+  finding: NM-0306
+  file: sportsdataverse/nfl/nfl_ratings.py
+  snippet: 'fei_ratings(dated, config=cfg, hfa_prior=prior[1])'
+  mutant: 'fei_ratings(dated, config=cfg)'
+  test: tests/nfl/test_nfl_ratings.py::test_nfl_ratings_schema_asof_and_nonmarket
+  expected: kill
+  note: nfl_ratings, which builds the weekly vintages, must pass the season's drive prior.
+- id: nfl-ratings-play-prior-not-passed
+  group: nfl-hfa-prior
+  finding: NM-0306
+  file: sportsdataverse/nfl/nfl_ratings.py
+  snippet: 'efficiency_ratings(dated, config=cfg, hfa_prior=prior[0])'
+  mutant: 'efficiency_ratings(dated, config=cfg)'
+  test: tests/nfl/test_nfl_ratings.py::test_nfl_ratings_schema_asof_and_nonmarket
+  expected: kill
+  note: nfl_ratings must pass the season's per-play prior.
+- id: nfl-hfa-prior-reads-its-own-season
+  group: nfl-hfa-prior
+  finding: NM-0306
+  file: sportsdataverse/nfl/nfl_prediction_constants.py
+  snippet: 'if yr < season][-cfg.hfa_prior_seasons :]'
+  mutant: 'if yr <= season][-cfg.hfa_prior_seasons :]'
+  test: tests/nfl/test_nfl_ratings.py::test_season_hfa_prior_walks_forward_games_weighted
+  expected: kill
+  note: A vintage of season s must not see season s's own full-season fit (leakage).
+- id: nfl-hfa-prior-unweighted-mean
+  group: nfl-hfa-prior
+  finding: NM-0306
+  file: sportsdataverse/nfl/nfl_prediction_constants.py
+  snippet: 'return sum(g * p for g, p, _ in rows) / games, sum(g * d for g, _, d in rows) / games'
+  mutant: 'return sum(p for _, p, _ in rows) / len(rows), sum(d for _, _, d in rows) / len(rows)'
+  test: tests/nfl/test_nfl_ratings.py::test_season_hfa_prior_walks_forward_games_weighted
+  expected: kill
+  note: The prior seasons are weighted by games played.
+
+# --- NM-0307: college fei_* relative to the average team (cfb_ratings.fei_ratings) ----------------
+- id: cfb-fei-off-centered
+  group: cfb-fei-relative
+  finding: NM-0307
+  file: sportsdataverse/cfb/cfb_ratings.py
+  snippet: 'fei_off=pl.col("adjmodelOff") - pl.col("adjmodelOff").mean()'
+  mutant: 'fei_off=pl.col("adjmodelOff")'
+  test: tests/cfb/test_cfb_ratings_oracle.py -k league_relative
+  expected: kill
+  note: Uncentered, the average 2023 offense reads 0.235 EPA per drive (the reference team's level).
+- id: cfb-fei-def-centered
+  group: cfb-fei-relative
+  finding: NM-0307
+  file: sportsdataverse/cfb/cfb_ratings.py
+  snippet: 'fei_def=pl.col("adjmodelDef") - pl.col("adjmodelDef").mean()'
+  mutant: 'fei_def=pl.col("adjmodelDef")'
+  test: tests/cfb/test_cfb_ratings_oracle.py -k league_relative
+  expected: kill
+  note: Uncentered, the average defense sits at the reference team's level, not 0.

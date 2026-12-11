@@ -131,6 +131,7 @@ def opponent_adjusted_ridge(
     penalize_home: bool | float = False,
     hfa_col: str | None = None,
     weight_col: str | None = None,
+    home_prior: float = 0.0,
 ) -> tuple[pl.DataFrame, float, float]:
     """Ridge-regress ``resp_col`` on offense + defense team indicators + HFA.
 
@@ -151,8 +152,7 @@ def opponent_adjusted_ridge(
         resp_col: Numeric response column (e.g. ``epa``).
         lam: Ridge penalty applied to the team coefficients.
         penalize_home: Also penalise the home-field coefficient (default False): True by ``lam``,
-            a number by that penalty (to shrink it toward ``h``, subtract ``h`` times the home
-            regressor from the response and add ``h`` back).
+            a number by that penalty, pulling it toward ``home_prior``.
         hfa_col: Numeric column used as the home regressor as-is (e.g. CFB's
             ``+1`` home offense / ``0`` neutral site / ``-1`` away), in place
             of the ``off_col == home_col`` indicator, which then goes unused.
@@ -160,6 +160,9 @@ def opponent_adjusted_ridge(
         weight_col: Optional per-row weight ``W`` (each finite and > 0, else ``ValueError``): a
             row standing for that many identical rows, with ``resp_col`` their mean, gives the
             uncollapsed fit's coefficients.
+        home_prior: The value a penalised home coefficient shrinks toward (default 0): the fit
+            runs on ``resp_col`` less ``home_prior`` times the home regressor and adds it back.
+            With no home contrast the returned home coefficient is ``home_prior``.
 
     Returns:
         A ``(frame, intercept, home_coef)`` tuple: ``frame`` has one row per
@@ -199,7 +202,7 @@ def opponent_adjusted_ridge(
         X[:, 2 * n_t + 1] = plays[hfa_col].cast(pl.Float64).to_numpy()
     else:
         X[:, 2 * n_t + 1] = (off == plays[home_col].cast(pl.Utf8)).to_numpy().astype(float)  # HFA (offense is home)
-    y = plays[resp_col].cast(pl.Float64).to_numpy()
+    y = plays[resp_col].cast(pl.Float64).to_numpy() - home_prior * X[:, 2 * n_t + 1]
     P = lam * np.eye(p)
     P[2 * n_t, 2 * n_t] = 0.0  # don't penalise intercept
     P[2 * n_t + 1, 2 * n_t + 1] = lam if penalize_home is True else float(penalize_home)  # False: free HFA
@@ -219,7 +222,7 @@ def opponent_adjusted_ridge(
             "def_coef": beta[n_t : 2 * n_t].astype(np.float64),
         }
     )
-    return frame, float(beta[2 * n_t]), float(beta[2 * n_t + 1])
+    return frame, float(beta[2 * n_t]), float(beta[2 * n_t + 1]) + home_prior
 
 
 def dropped_level_ridge(clean: pl.DataFrame, ridge_lambda: float) -> tuple[pl.DataFrame, pl.DataFrame, float]:

@@ -29,7 +29,7 @@ from sportsdataverse._temporal import as_date
 
 from sportsdataverse._common.ratings import opponent_adjusted_ridge
 from sportsdataverse.nfl.nfl_loaders import load_nfl_pbp, load_nfl_schedule
-from sportsdataverse.nfl.nfl_prediction_constants import RatingsConfig, as_of_ratings_split
+from sportsdataverse.nfl.nfl_prediction_constants import RatingsConfig, as_of_ratings_split, season_hfa_prior
 
 __all__ = ["efficiency_ratings", "fei_ratings", "nfl_ratings", "opponent_adjusted_ridge", "special_teams_ratings"]
 
@@ -55,7 +55,24 @@ _FEI_OUTPUT_SCHEMA: dict[str, pl.PolarsDataType] = {
 }
 
 
-def efficiency_ratings(plays: pl.DataFrame, *, config: RatingsConfig | None = None) -> pl.DataFrame:
+def _home_prior_kwargs(home: pl.Series, games: int, prior: float | None, cfg: RatingsConfig) -> dict[str, float]:
+    """Ridge kwargs that pull the home term toward ``prior`` with the weight of ``cfg.hfa_prior_games`` games.
+
+    The penalty is that many games' worth of the home regressor's centered sum of squares
+    (its information about the home term, net of the intercept), so a fit on ``n`` games
+    keeps about ``n / (n + hfa_prior_games)`` of its own estimate. Empty (a free fit) when
+    ``prior`` is None.
+    """
+    if prior is None or games == 0:
+        return {}
+    x = home.cast(pl.Float64)
+    info = float(((x - x.mean()) ** 2).sum())
+    return {"home_prior": prior, "penalize_home": cfg.hfa_prior_games * info / games}
+
+
+def efficiency_ratings(
+    plays: pl.DataFrame, *, config: RatingsConfig | None = None, hfa_prior: float | None = None
+) -> pl.DataFrame:
     """One row per team: opponent-adjusted offense/defense EPA per play.
 
     Filters ``plays`` to competitive non-special-teams scrimmage plays
@@ -71,7 +88,11 @@ def efficiency_ratings(plays: pl.DataFrame, *, config: RatingsConfig | None = No
             ``posteam``, ``defteam``, ``home_team``, ``epa``, ``wp``,
             ``special``, ``qb_kneel``, ``qb_spike``.
         config: Tuning knobs (``ridge_lambda`` + the competitive-``wp``
-            window); defaults to :class:`RatingsConfig`.
+            window, and ``hfa_prior_games`` when ``hfa_prior`` is given);
+            defaults to :class:`RatingsConfig`.
+        hfa_prior: Home-offense EPA per play to shrink the home term toward
+            (``nfl_ratings`` passes :func:`season_hfa_prior`); None (default)
+            fits it freely.
 
     Returns:
         pl.DataFrame: One row per ``team_id`` (Utf8) with ``adj_off_epa`` /
@@ -86,7 +107,11 @@ def efficiency_ratings(plays: pl.DataFrame, *, config: RatingsConfig | None = No
             ratings = efficiency_ratings(pbp)
             ratings.sort("adj_net", descending=True).head()
     """
-    cfg = config or RatingsConfig()
+    return _efficiency_fit(plays, config or RatingsConfig(), hfa_prior)[0]
+
+
+def _efficiency_fit(plays: pl.DataFrame, cfg: RatingsConfig, hfa_prior: float | None) -> tuple[pl.DataFrame, float]:
+    """:func:`efficiency_ratings` and the fitted home-offense term (0.0 on empty input)."""
     clean = plays.filter(
         (pl.col("epa").is_not_null())
         & (pl.col("posteam").is_not_null())
@@ -98,27 +123,34 @@ def efficiency_ratings(plays: pl.DataFrame, *, config: RatingsConfig | None = No
         & (pl.col("wp") <= cfg.max_competitive_wp)
     )
     if clean.height == 0:
-        return pl.DataFrame(schema=_EFFICIENCY_OUTPUT_SCHEMA)
+        return pl.DataFrame(schema=_EFFICIENCY_OUTPUT_SCHEMA), 0.0
 
-    frame, _intercept, _home = opponent_adjusted_ridge(
+    frame, _intercept, home = opponent_adjusted_ridge(
         clean,
         off_col="posteam",
         def_col="defteam",
         home_col="home_team",
         resp_col="epa",
         lam=cfg.ridge_lambda,
+        **_home_prior_kwargs(
+            (clean["posteam"].cast(pl.Utf8) == clean["home_team"].cast(pl.Utf8)).fill_null(False),
+            clean["game_id"].n_unique(),
+            hfa_prior,
+            cfg,
+        ),
     )
     games = clean.group_by(pl.col("posteam").cast(pl.Utf8).alias("team_id")).agg(
         pl.col("game_id").n_unique().cast(pl.Int64).alias("games")
     )
     assert frame.schema["team_id"] == games.schema["team_id"]
-    return (
+    out = (
         frame.join(games, on="team_id", how="left")
         .with_columns(pl.col("games").fill_null(0))
         .rename({"off_coef": "adj_off_epa", "def_coef": "adj_def_epa"})
         .with_columns(adj_net=pl.col("adj_off_epa") - pl.col("adj_def_epa"))
         .select("team_id", "adj_off_epa", "adj_def_epa", "adj_net", "games")
     )
+    return out, home
 
 
 def special_teams_ratings(plays: pl.DataFrame, *, config: RatingsConfig | None = None) -> pl.DataFrame:
@@ -211,7 +243,9 @@ def _drive_totals(plays: pl.DataFrame) -> pl.DataFrame:
     )
 
 
-def fei_ratings(plays: pl.DataFrame, *, config: RatingsConfig | None = None) -> pl.DataFrame:
+def fei_ratings(
+    plays: pl.DataFrame, *, config: RatingsConfig | None = None, hfa_prior: float | None = None
+) -> pl.DataFrame:
     """One row per team: opponent-adjusted EPA per drive (the NFL twin of the CFB ``fei_*``).
 
     Drive value is the summed ``epa`` of a possession's plays less kickoffs,
@@ -233,19 +267,22 @@ def fei_ratings(plays: pl.DataFrame, *, config: RatingsConfig | None = None) -> 
     absolute: ``fei_off`` is the EPA a team's offense adds per drive against an
     average defense on a neutral field, and the league average is the fitted
     intercept (about -0.05 EPA per drive in 2023), not 0. The CFB
-    :func:`sportsdataverse.cfb.cfb_ratings.fei_ratings` instead fits the
-    dropped-reference-level ridge, which places every team relative to the
-    alphabetically first one.
+    :func:`sportsdataverse.cfb.cfb_ratings.fei_ratings` instead reports
+    levels relative to the average team, which sits at 0.
 
     Args:
         plays: A ``load_nfl_pbp``-schema frame carrying ``game_id``,
             ``fixed_drive``, ``posteam``, ``defteam``, ``home_team``,
             ``location``, ``play_type``, ``epa``, ``qb_kneel``. Not
             pre-aggregated to drives.
-        config: Tuning knobs; only ``fei_ridge_lambda`` is consulted (a
-            penalty in drives: a full season's ~190 drives a team keeps about
+        config: Tuning knobs; ``fei_ridge_lambda`` (a penalty in drives: a
+            full season's ~190 drives a team keeps about
             ``190 / (190 + fei_ridge_lambda)`` of its signal, a week-3 vintage
-            about a third). Defaults to :class:`RatingsConfig`.
+            about a third) and, when ``hfa_prior`` is given,
+            ``hfa_prior_games``. Defaults to :class:`RatingsConfig`.
+        hfa_prior: Home-field EPA per drive to shrink the home term toward
+            (``nfl_ratings`` passes :func:`season_hfa_prior`); None (default)
+            fits it freely.
 
     Returns:
         pl.DataFrame: One row per ``team_id`` (Utf8) with ``fei_off`` (EPA per
@@ -270,11 +307,15 @@ def fei_ratings(plays: pl.DataFrame, *, config: RatingsConfig | None = None) -> 
 
     .. _nflfastR: https://www.nflfastr.com
     """
-    cfg = config or RatingsConfig()
+    return _fei_fit(plays, config or RatingsConfig(), hfa_prior)[0]
+
+
+def _fei_fit(plays: pl.DataFrame, cfg: RatingsConfig, hfa_prior: float | None) -> tuple[pl.DataFrame, float]:
+    """:func:`fei_ratings` and the fitted home-field term (0.0 on empty input)."""
     drives = _drive_totals(plays)
     if drives.height == 0:
-        return pl.DataFrame(schema=_FEI_OUTPUT_SCHEMA)
-    frame, intercept, _hfa = opponent_adjusted_ridge(
+        return pl.DataFrame(schema=_FEI_OUTPUT_SCHEMA), 0.0
+    frame, intercept, home = opponent_adjusted_ridge(
         drives,
         off_col="posteam",
         def_col="defteam",
@@ -282,13 +323,15 @@ def fei_ratings(plays: pl.DataFrame, *, config: RatingsConfig | None = None) -> 
         resp_col="epa",
         lam=cfg.fei_ridge_lambda,
         hfa_col="hfa",
+        **_home_prior_kwargs(drives["hfa"], drives["game_id"].n_unique(), hfa_prior, cfg),
     )
-    return frame.select(
+    out = frame.select(
         "team_id",
         fei_off=pl.col("off_coef") + intercept,
         fei_def=pl.col("def_coef") + intercept,
         fei_net=pl.col("off_coef") - pl.col("def_coef"),
     )
+    return out, home
 
 
 def _add_fei(ratings: pl.DataFrame, fei: pl.DataFrame) -> pl.DataFrame:
@@ -406,6 +449,13 @@ def nfl_ratings(
     fits the three components and reshapes into one wide per-team table with
     dense ranks and a net z-score.
 
+    The per-play and drive fits shrink their home-field term toward the
+    season's prior (:func:`season_hfa_prior`: the games-weighted mean of the
+    last ``hfa_prior_seasons`` full-season fits before it) with the weight of
+    ``hfa_prior_games`` games, so a vintage built on a week or two of games
+    does not take its home edge from those games alone; a full season keeps
+    nearly all of its own. 1999, with no earlier season, fits it freely.
+
     The loaded pbp is down-selected to the ridge columns *before* any fit so
     no market column (``spread_line`` / ``vegas_wp``) can leak into the
     ratings (the binding non-market boundary).
@@ -468,7 +518,9 @@ def nfl_ratings(
     if as_of_date is not None:
         dated = as_of_ratings_split(dated, as_of_date)
 
-    eff = efficiency_ratings(dated, config=cfg)
+    # A pooled call shrinks toward its earliest season's prior, which no season in it has seen.
+    prior = season_hfa_prior(min(season_list), cfg) or (None, None)
+    eff = efficiency_ratings(dated, config=cfg, hfa_prior=prior[0])
     if eff.height == 0:
         empty = pl.DataFrame(schema=_RATINGS_OUTPUT_SCHEMA)
         return empty.to_pandas() if return_as_pandas else empty
@@ -483,7 +535,7 @@ def nfl_ratings(
             pl.lit(season_value).cast(pl.Int64).alias("season"),
         )
         .pipe(_add_ranks)
-        .pipe(_add_fei, fei_ratings(dated, config=cfg))
+        .pipe(_add_fei, fei_ratings(dated, config=cfg, hfa_prior=prior[1]))
         .select(*_RATINGS_OUTPUT_SCHEMA.keys())
     )
     return out.to_pandas() if return_as_pandas else out

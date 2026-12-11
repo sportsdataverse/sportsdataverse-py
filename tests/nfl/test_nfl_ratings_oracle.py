@@ -16,8 +16,14 @@ from pathlib import Path
 import polars as pl
 import pytest
 
-from sportsdataverse.nfl.nfl_prediction_constants import spearman_corr
-from sportsdataverse.nfl.nfl_ratings import efficiency_ratings, fei_ratings, special_teams_ratings
+from sportsdataverse.nfl.nfl_prediction_constants import RatingsConfig, season_hfa_prior, spearman_corr
+from sportsdataverse.nfl.nfl_ratings import (
+    _efficiency_fit,
+    _fei_fit,
+    efficiency_ratings,
+    fei_ratings,
+    special_teams_ratings,
+)
 
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures" / "nfl_prediction"
 
@@ -163,3 +169,34 @@ def test_fei_levels_sit_on_the_raw_drive_scale(drive_corpus):
         assert abs(diff).mean() <= mae, (col, abs(diff).mean())
         assert abs(diff).max() <= worst, (col, abs(diff).max())
         assert abs(diff.mean()) <= bias, (col, diff.mean())
+
+
+@pytest.mark.parametrize(
+    ("fixture", "fit", "net"),
+    [("pbp_2023_sample.parquet", _efficiency_fit, "adj_net"), ("pbp_2023_drives.parquet", _fei_fit, "fei_net")],
+)
+def test_hfa_prior_steadies_the_week_one_home_term(fixture, fit, net):
+    """NM-0306: the week-2 vintage (week 1's 16 games alone) no longer takes its home edge from them.
+
+    Fit freely on week 1 of 2023 the home term comes out -0.117 EPA per play and -0.262 per
+    drive. Shrunk toward the 2023 prior it lands near the prior and the team levels move; a
+    full season keeps about ``n / (n + hfa_prior_games)`` of its own estimate.
+    """
+    cfg = RatingsConfig()
+    prior = season_hfa_prior(2023, cfg)
+    assert prior is not None
+    p = prior[0] if net == "adj_net" else prior[1]
+    plays = pl.read_parquet(FIXTURES / fixture)
+    week1 = plays.filter(pl.col("game_id").str.slice(5, 2) == "01")
+    assert week1["game_id"].n_unique() == 16
+    free, h_free = fit(week1, cfg, None)
+    shrunk, h = fit(week1, cfg, p)
+    assert h_free < -0.1, h_free
+    assert abs(h - p) < 0.25 * abs(h_free - p), (h, h_free, p)
+    assert free.schema["team_id"] == shrunk.schema["team_id"]
+    moved = free.join(shrunk, on="team_id", suffix="_s").select((pl.col(net) - pl.col(f"{net}_s")).abs().max()).item()
+    assert moved > 0.01, moved
+    n = plays["game_id"].n_unique()
+    _, full_free = fit(plays, cfg, None)
+    _, full = fit(plays, cfg, p)
+    assert full - p == pytest.approx((full_free - p) * n / (n + cfg.hfa_prior_games), rel=0.02)

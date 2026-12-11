@@ -50,6 +50,65 @@ class RatingsConfig:
     # it keeps ~88% of a full season's drive signal, so late-season levels read as EPA per
     # drive (a rank criterion cannot test that).
     fei_ridge_lambda: float = 25.0
+    # Home-field shrinkage (`nfl_ratings` only): each fit's home term is pulled toward the
+    # games-weighted mean of the last `hfa_prior_seasons` full-season fits before the season
+    # (`NFL_SEASON_HFA`), with the weight of `hfa_prior_games` games; 0 fits it freely.
+    # Chosen by tools/validation/nfl_hfa_prior_eval.py (see its docstring).
+    hfa_prior_games: float = 128.0
+    hfa_prior_seasons: int = 3
+
+
+#: Full-season home-field fit per season: ``(games, play_hfa, drive_hfa)``, where ``play_hfa`` is
+#: :func:`~sportsdataverse.nfl.nfl_ratings.efficiency_ratings`' home-offense term (EPA per play) and
+#: ``drive_hfa`` :func:`~sportsdataverse.nfl.nfl_ratings.fei_ratings`' (EPA per drive, +1 home / -1
+#: road), each fit freely on the whole season (REG + POST) at the shipped penalties. Written by
+#: ``tools/validation/nfl_hfa_prior_eval.py --table``; append each season once it ends.
+NFL_SEASON_HFA: Dict[int, tuple[int, float, float]] = {
+    1999: (258, 0.00378, 0.01869),
+    2000: (257, -0.00948, -0.02475),
+    2001: (259, 0.01683, 0.0122),
+    2002: (267, 0.01031, 0.00538),
+    2003: (267, 0.02092, 0.0617),
+    2004: (267, 0.00072, 0.03593),
+    2005: (267, 0.02514, 0.06837),
+    2006: (267, -0.00462, -0.03552),
+    2007: (267, 0.00188, 0.00915),
+    2008: (267, 0.01438, 0.02431),
+    2009: (267, 0.00746, 0.02439),
+    2010: (267, -0.00839, -0.03411),
+    2011: (267, 0.01023, 0.04379),
+    2012: (267, -0.01438, -0.00574),
+    2013: (267, 0.01736, 0.0352),
+    2014: (267, 0.00831, -0.00811),
+    2015: (267, -0.00049, -0.01635),
+    2016: (267, 0.02475, 0.04056),
+    2017: (267, 0.01885, 0.01438),
+    2018: (267, 0.01505, 0.02685),
+    2019: (267, -0.03461, -0.11843),
+    2020: (269, -0.03238, -0.1158),
+    2021: (285, -0.00555, -0.02446),
+    2022: (284, 0.00525, 0.01211),
+    2023: (285, 0.00556, 0.0348),
+    2024: (285, -0.01271, -0.01743),
+    2025: (285, -0.00157, -0.00159),
+}
+
+
+def season_hfa_prior(season: int, cfg: RatingsConfig) -> tuple[float, float] | None:
+    """``(play, drive)`` home-field prior for ``season``: games-weighted mean of the prior fits.
+
+    Uses the last ``cfg.hfa_prior_seasons`` seasons of :data:`NFL_SEASON_HFA` before
+    ``season`` (never ``season`` itself or later), so a vintage of season ``s`` sees only
+    seasons that had ended. ``None`` when there is no earlier season (1999) or shrinkage
+    is off (``hfa_prior_games == 0``).
+    """
+    if cfg.hfa_prior_games <= 0 or cfg.hfa_prior_seasons <= 0:
+        return None
+    rows = [v for yr, v in sorted(NFL_SEASON_HFA.items()) if yr < season][-cfg.hfa_prior_seasons :]
+    if not rows:
+        return None
+    games = sum(g for g, _, _ in rows)
+    return sum(g * p for g, p, _ in rows) / games, sum(g * d for g, _, d in rows) / games
 
 
 @dataclass(frozen=True)

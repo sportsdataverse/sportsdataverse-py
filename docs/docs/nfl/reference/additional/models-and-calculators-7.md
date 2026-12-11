@@ -406,7 +406,7 @@ pbp.filter(pl.col("xyac_epa").is_not_null()).select("xyac_epa", "xyac_fd").head(
 
 ### efficiency_ratings {#efficiency_ratings}
 
-`efficiency_ratings(plays: 'pl.DataFrame', *, config: 'RatingsConfig | None' = None) -> 'pl.DataFrame'`
+`efficiency_ratings(plays: 'pl.DataFrame', *, config: 'RatingsConfig | None' = None, hfa_prior: 'float | None' = None) -> 'pl.DataFrame'`
 
 One row per team: opponent-adjusted offense/defense EPA per play.
 
@@ -423,7 +423,8 @@ the date filter) -- this function is pure.
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `plays` | `DataFrame` |  | An `load_nfl_pbp`-schema frame carrying `game_id`, `posteam`, `defteam`, `home_team`, `epa`, `wp`, `special`, `qb_kneel`, `qb_spike`. |
-| `config` | `RatingsConfig \| None` | `None` | Tuning knobs (`ridge_lambda` + the competitive-`wp` window); defaults to `RatingsConfig`. |
+| `config` | `RatingsConfig \| None` | `None` | Tuning knobs (`ridge_lambda` + the competitive-`wp` window, and `hfa_prior_games` when `hfa_prior` is given); defaults to `RatingsConfig`. |
+| `hfa_prior` | `float \| None` | `None` | Home-offense EPA per play to shrink the home term toward (`nfl_ratings` passes `season_hfa_prior`); None (default) fits it freely. |
 
 **Returns**
 
