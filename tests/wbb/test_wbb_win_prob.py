@@ -224,10 +224,36 @@ def test_pace_prior_is_womens_and_pre_2009_only():
     sched, box = pl.read_parquet(fix / "results_2007.parquet"), pl.read_parquet(fix / "team_box_2007.parquet")
     assert core._pace_prior_poss(sched, box, league="womens") is not None
     assert core._pace_prior_poss(sched, box, league="mens") is None
-    assert core._pace_prior_poss(sched.with_columns(pl.lit(2020).alias("season")), box, league="womens") is None
-    with pytest.raises(InsufficientInputError), warnings.catch_warnings():
-        warnings.simplefilter("ignore")
-        core._compile_season_wp(pbp, sched, box, league="mens")
+    assert core._pace_prior_poss(sched.with_columns(pl.lit(2008).alias("season")), box, league="womens") is not None
+    assert core._pace_prior_poss(sched.with_columns(pl.lit(2009).alias("season")), box, league="womens") is None
+    assert (
+        core._pace_prior_poss(sched.with_columns(pl.lit(None, pl.Int64).alias("season")), box, league="womens")
+        is not None
+    )
+    from sportsdataverse.mbb.mbb_team_ratings import _NoTurnoversError
+
+    assert issubclass(_NoTurnoversError, InsufficientInputError)
+    for league, s in (("mens", sched), ("womens", sched.with_columns(pl.lit(2020).alias("season")))):
+        with pytest.raises(_NoTurnoversError), warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            core._compile_season_wp(pbp, s, box, league=league)
+
+
+def test_pace_prior_rates_only_finished_games():
+    """A postponed game can sit in the schedule at 0-0; the pace prior must not rate it as a tie."""
+    from pathlib import Path
+
+    from sportsdataverse.mbb.mbb_team_ratings import raw_game_efficiency
+
+    fix = Path(__file__).resolve().parents[1] / "fixtures" / "wbb_prediction"
+    sched = pl.read_parquet(fix / "results_2007.parquet")
+    box = pl.read_parquet(fix / "team_box_2007.parquet")
+    played = raw_game_efficiency(sched, box, pace_prior_poss=70.0)
+    tied = sched.head(3).with_columns(pl.lit(0).alias("home_score"), pl.lit(0).alias("away_score"))
+    out = raw_game_efficiency(sched.slice(3).vstack(tied.cast(sched.schema)), box, pace_prior_poss=70.0)
+    assert out.height == played.height - 6  # both sides of the three games are gone
+    unfinished = sched.with_columns((pl.int_range(pl.len()) >= 3).alias("status_type_completed"))
+    assert raw_game_efficiency(unfinished, box, pace_prior_poss=70.0).height == played.height - 6
 
 
 @pytest.mark.filterwarnings(r"ignore:iterative_opponent_adjust\x3a:sportsdataverse.errors.RatingsConvergenceWarning")

@@ -266,10 +266,18 @@ def raw_game_efficiency(
 
 
 def _schedule_efficiency(schedule: pl.DataFrame, poss: float) -> pl.DataFrame:
-    """:func:`raw_game_efficiency` rows from the schedule's final scores at a constant ``poss`` per team-game."""
+    """:func:`raw_game_efficiency` rows from the schedule's final scores at a constant ``poss`` per team-game.
+
+    Only finished games count: ``status_type_completed`` when the schedule has it, and never a tie (a
+    postponed game can sit at 0-0; a basketball game cannot end level). The box path gets this from
+    its inner join with the box.
+    """
     need = (*_SCHED_REQUIRED, "home_score", "away_score")
     if schedule.height == 0 or any(c not in schedule.columns for c in need):
         return pl.DataFrame(schema=_EFF_SCHEMA)
+    if "status_type_completed" in schedule.columns:
+        schedule = schedule.filter(pl.col("status_type_completed").cast(pl.Boolean) == True)  # noqa: E712
+    schedule = schedule.filter(pl.col("home_score").cast(pl.Float64) != pl.col("away_score").cast(pl.Float64))
     games = schedule.select(
         id_text(schedule, "game_id"),
         pl.col("season").cast(pl.Int64),
