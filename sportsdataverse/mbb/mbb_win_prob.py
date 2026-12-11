@@ -37,7 +37,6 @@ import polars as pl
 
 from sportsdataverse._common.ratings import id_text
 from sportsdataverse.basketball.espn_order_repairs import _sort_in_play_order
-from sportsdataverse.errors import InsufficientInputError
 from sportsdataverse.mbb.mbb_game_predict import (
     mbb_in_game_win_prob,
     mbb_predict_games,
@@ -48,6 +47,7 @@ from sportsdataverse.mbb.mbb_prediction_constants import get_constants
 from sportsdataverse.mbb.mbb_team_ratings import (
     _league_loaders,
     _normalize_schedule,
+    _NoTurnoversError,
     adjust_efficiency,
     adjust_tempo,
     raw_game_efficiency,
@@ -71,14 +71,16 @@ _PREGAME_SCHEMA: dict[str, pl.DataType] = {"game_id": pl.Utf8, "pregame_home_pro
 
 
 def _pace_prior_poss(schedule: pl.DataFrame, team_box: pl.DataFrame, *, league: str) -> float | None:
-    """The league's ``avg_tempo`` when the season's box is refused for missing turnovers, else ``None``.
+    """The women's ``avg_tempo`` when the season's box is refused for missing turnovers, else ``None``.
 
     :func:`raw_game_efficiency` refuses a season whose box carries no turnovers in more than 10% of its games
-    (ESPN's women's box through 2008). Those seasons are rated on the pace prior instead: every team-game counts
-    ``avg_tempo`` possessions. The question is asked once, of the whole season's box: whether ESPN filed
-    turnovers is a property of the feed, not of any result, so it leaks nothing into an earlier week.
+    (ESPN's women's box through 2008). Those seasons are rated on the pace prior instead: the schedule's final
+    scores at ``avg_tempo`` possessions per team-game. The question is asked once, of the whole season's box:
+    whether ESPN filed turnovers is a property of the feed, not of any result, so it leaks nothing into an
+    earlier week (in a season still being played the answer can change between builds; no current season is
+    near the threshold). The men's box always carries turnovers, so a men's refusal still raises.
     """
-    if schedule.is_empty() or team_box.is_empty():
+    if league != "womens" or schedule.is_empty() or team_box.is_empty():
         return None
     if "neutral_site" not in schedule.columns:
         schedule = schedule.with_columns(pl.lit(False).alias("neutral_site"))
@@ -86,7 +88,7 @@ def _pace_prior_poss(schedule: pl.DataFrame, team_box: pl.DataFrame, *, league: 
         with warnings.catch_warnings():
             warnings.simplefilter("ignore", UserWarning)  # the per-game drop warnings repeat in the weekly fits
             raw_game_efficiency(schedule, team_box)
-    except InsufficientInputError:
+    except _NoTurnoversError:
         return float(get_constants(league).avg_tempo)
     return None
 
@@ -103,8 +105,9 @@ def _pregame_probs(
         team_box: Per-team boxscore with ``game_id, game_date, team_id`` and the
             possession inputs (:func:`raw_game_efficiency`).
         league: ``"mens"`` or ``"womens"``.
-        pace_prior_poss: Passed to :func:`raw_game_efficiency`: rate on this
-            constant possession count instead of the box estimate.
+        pace_prior_poss: Passed to :func:`raw_game_efficiency`: rate from the
+            schedule's final scores at this constant possession count instead of
+            the box estimate.
 
     Returns:
         One row per game that has a rating for both teams at its week cutoff:

@@ -125,13 +125,30 @@ def test_real_season_slice_compiles_and_scores_against_real_outcomes(monkeypatch
 
 @pytest.mark.filterwarnings(r"ignore:iterative_opponent_adjust\x3a:sportsdataverse.errors.RatingsConvergenceWarning")
 @pytest.mark.filterwarnings(r"ignore:raw_game_efficiency\x3a dropped:UserWarning")
+def _calibration_slope(p, y) -> float:
+    """Slope of the logistic recalibration ``y ~ a + b * logit(p)`` (1.0 = calibrated, < 1 = overconfident)."""
+    import numpy as np
+
+    x = np.log(p / (1 - p))
+    design = np.c_[np.ones_like(x), x]
+    beta = np.zeros(2)
+    for _ in range(50):  # IRLS; converges in a handful of steps on these sizes
+        mu = 1 / (1 + np.exp(-design @ beta))
+        w = mu * (1 - mu)
+        beta += np.linalg.solve(design.T @ (design * w[:, None]), design.T @ (y - mu))
+    return float(beta[1])
+
+
+@pytest.mark.filterwarnings(r"ignore:iterative_opponent_adjust\x3a:sportsdataverse.errors.RatingsConvergenceWarning")
 def test_a_season_without_turnovers_is_rated_on_the_pace_prior(monkeypatch):
     """NM-0217 (wehoop-wbb-data#37): ESPN's 2004-2008 women's box carries no turnovers under any key, so
     raw_game_efficiency refuses the season and, before the fallback, no WP was published. The real 2006-07
-    corpus (tests/fixtures/wbb_prediction/*_2007.parquet) now compiles on the pace prior: every game with an
-    as-of rating is flagged ``wp_pace_prior``, the rest take the HFA anchor unflagged, and the rated games'
-    pregame Brier beats the HFA anchor on the real results. Observed 2026-12-11: 282 rated of 469 games;
-    rated-game pregame Brier 0.1942 vs 0.2330 at the HFA anchor (full season)."""
+    corpus (tests/fixtures/wbb_prediction/*_2007.parquet) now compiles on the pace prior, rated from the
+    schedule's final scores: every game with an as-of rating is flagged ``wp_pace_prior``, the rest take the
+    HFA anchor unflagged, and the rated games' pregame probabilities beat the HFA anchor on the real results
+    and are calibrated. Observed 2026-12-11: 464 rated of 469 games; Brier 0.1445 vs 0.2329 at the HFA anchor;
+    calibration slope 1.17; mean prediction 0.640 vs a 0.642 home win rate. The gates below were set from those
+    values; never lower one to make the test pass."""
     from pathlib import Path
 
     from sportsdataverse.errors import InsufficientInputError
@@ -166,29 +183,41 @@ def test_a_season_without_turnovers_is_rated_on_the_pace_prior(monkeypatch):
     assert g["flag_values"].max() == 1  # one flag per game
     hfa = win_prob_from_margin(predict_margin(0.0, 0.0, neutral=False, league="womens"), league="womens")
     rated = g.filter(pl.col("wp_pace_prior"))
-    assert rated.height >= 250  # observed 282
+    assert 440 <= rated.height < g.height  # observed 464 of 469: the opening week has no as-of rating
     # an unflagged game carries the HFA anchor exactly
     assert (g.filter(~pl.col("wp_pace_prior"))["pregame_home_prob"] - hfa).abs().max() < 1e-12
-    brier = float(((rated["pregame_home_prob"] - rated["y"]) ** 2).mean())
-    brier_hfa = float(((hfa - rated["y"]) ** 2).mean())
-    assert brier <= 0.1950 and brier < brier_hfa, (brier, brier_hfa)
+    p, y = rated["pregame_home_prob"].to_numpy(), rated["y"].to_numpy()
+    brier, brier_hfa = float(((p - y) ** 2).mean()), float(((hfa - y) ** 2).mean())
+    assert brier <= 0.150 and brier < brier_hfa, (brier, brier_hfa)
+    assert 0.8 <= _calibration_slope(p, y) <= 1.5
+    assert abs(p.mean() - y.mean()) <= 0.03
 
 
-def test_pace_prior_poss_replaces_the_box_estimate():
-    """raw_game_efficiency(pace_prior_poss=) keeps the 0-turnover games the box estimate drops or refuses and
-    rates every team-game on the constant (real 2008-2014 rows, tests/fixtures/wbb_prediction/turnover_key_*)."""
+def test_pace_prior_rates_every_scheduled_game_from_its_final_score():
+    """raw_game_efficiency(pace_prior_poss=) reads the schedule's final scores, not the box: every completed
+    game of the real 2006-07 schedule yields both team-games at the constant, even with no box at all."""
     from pathlib import Path
 
-    from sportsdataverse.mbb.mbb_team_ratings import _normalize_schedule, raw_game_efficiency
+    from sportsdataverse.mbb.mbb_team_ratings import raw_game_efficiency
 
     fix = Path(__file__).resolve().parents[1] / "fixtures" / "wbb_prediction"
-    sched = _normalize_schedule(pl.read_parquet(fix / "turnover_key_schedule.parquet")).filter(pl.col("season") == 2008)
-    box = pl.read_parquet(fix / "turnover_key_team_box.parquet").filter(pl.col("season") == 2008)
-    eff = raw_game_efficiency(sched, box, pace_prior_poss=70.0)
-    assert (
-        eff["game_id"].n_unique()
-        == sched.join(box.select(pl.col("game_id").cast(sched.schema["game_id"])).unique(), on="game_id").height
-    )
+    sched = pl.read_parquet(fix / "results_2007.parquet")
+    eff = raw_game_efficiency(sched, pl.DataFrame(), pace_prior_poss=70.0)
+    done = sched.filter(pl.col("home_score").is_not_null() & pl.col("away_score").is_not_null())
+    assert eff.height == 2 * done.height and eff["game_id"].n_unique() == done.height
     assert eff["poss"].unique().to_list() == [70.0]
-    pts = eff["off_eff"] * 70.0 / 100.0
-    assert pts.is_finite().all() and (pts > 0).all()
+    home = eff.filter(pl.col("is_home")).join(
+        done.select(pl.col("game_id").cast(pl.Utf8), "home_score", "away_score"), on="game_id"
+    )
+    assert ((home["off_eff"] * 0.7 - home["home_score"]).abs().max()) < 1e-9
+    assert ((home["def_eff"] * 0.7 - home["away_score"]).abs().max()) < 1e-9
+
+
+def test_pace_prior_is_womens_only():
+    """The men's box always carries turnovers; a men's refusal must still raise, not fall back."""
+    from pathlib import Path
+
+    fix = Path(__file__).resolve().parents[1] / "fixtures" / "wbb_prediction"
+    sched, box = pl.read_parquet(fix / "results_2007.parquet"), pl.read_parquet(fix / "team_box_2007.parquet")
+    assert core._pace_prior_poss(sched, box, league="womens") is not None
+    assert core._pace_prior_poss(sched, box, league="mens") is None
