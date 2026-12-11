@@ -451,15 +451,11 @@ def fei_ratings(plays: pl.DataFrame, *, config: RatingsConfig | None = None) -> 
     Returns:
         A ``polars.DataFrame`` with one row per ``team_id`` appearing as
         ``pos_team_id`` on at least one drive: ``team_id`` (Utf8),
-        ``fei_off`` / ``fei_def`` / ``fei_net`` (Float64), drive EPA relative
-        to the average team in the fit: ``fei_off`` is the EPA per drive an
-        offense adds over the average offense, ``fei_def`` the EPA per drive a
-        defense allows over the average defense (lower is better), and
-        ``fei_net = fei_off - fei_def``, so the average team sits at 0 on all
-        three. The NFL :func:`sportsdataverse.nfl.nfl_ratings.fei_ratings`
-        keeps absolute levels instead (the league average is its intercept).
-        Zero-row (correctly-typed) when ``plays`` has no rows with a non-null
-        ``EPA``.
+        ``fei_off`` / ``fei_def`` / ``fei_net`` (Float64): EPA per drive over the
+        fit's average offense / defense (``fei_def`` lower is better; ``fei_net =
+        fei_off - fei_def``), so the average team is 0 on all three; NFL
+        :func:`sportsdataverse.nfl.nfl_ratings.fei_ratings` keeps absolute levels.
+        Zero-row (correctly-typed) when ``plays`` has no rows with a non-null ``EPA``.
 
     Raises:
         ImportError: If ``scikit-learn`` is not installed.

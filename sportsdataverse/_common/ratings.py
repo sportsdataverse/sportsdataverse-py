@@ -160,9 +160,8 @@ def opponent_adjusted_ridge(
         weight_col: Optional per-row weight ``W`` (each finite and > 0, else ``ValueError``): a
             row standing for that many identical rows, with ``resp_col`` their mean, gives the
             uncollapsed fit's coefficients.
-        home_prior: The value a penalized home coefficient shrinks toward (default 0): the fit
-            runs on ``resp_col`` less ``home_prior`` times the home regressor and adds it back.
-            With no home contrast the returned home coefficient is ``home_prior``.
+        home_prior: The value a penalized home coefficient shrinks toward (default 0; with no
+            home contrast it is the returned home coefficient).
 
     Returns:
         A ``(frame, intercept, home_coef)`` tuple: ``frame`` has one row per
@@ -186,15 +185,12 @@ def opponent_adjusted_ridge(
     dff = plays[def_col].cast(pl.Utf8)
     teams = sorted(set(off.to_list()) | set(dff.to_list()))
     idx = {t: i for i, t in enumerate(teams)}
-    n_t = len(teams)
-    n = plays.height
+    n_t, n = len(teams), plays.height
     # columns: [off_0..off_{T-1}, def_0..def_{T-1}, intercept, home]
     p = 2 * n_t + 2
     X = np.zeros((n, p), dtype=float)
-    oi = np.array([idx[t] for t in off.to_list()])
-    di = np.array([idx[t] for t in dff.to_list()])
-    X[np.arange(n), oi] = 1.0
-    X[np.arange(n), n_t + di] = 1.0
+    X[np.arange(n), np.array([idx[t] for t in off.to_list()])] = 1.0
+    X[np.arange(n), n_t + np.array([idx[t] for t in dff.to_list()])] = 1.0
     X[:, 2 * n_t] = 1.0  # intercept
     if hfa_col is not None:
         if plays[hfa_col].null_count():
@@ -210,8 +206,7 @@ def opponent_adjusted_ridge(
         # identified and an unpenalized zero column makes X'X singular. Fit it at 0.
         X[:, 2 * n_t + 1] = 0.0
         P[2 * n_t + 1, 2 * n_t + 1] = 1.0
-    # After the contrast check: a constant home column is zeroed above, so the shift cannot
-    # leak into the intercept.
+    # shift after the contrast check: a constant home column is zeroed, so nothing leaks into the intercept
     y = plays[resp_col].cast(pl.Float64).to_numpy() - home_prior * X[:, 2 * n_t + 1]
     w = np.ones(n) if weight_col is None else plays[weight_col].cast(pl.Float64).fill_null(-1.0).to_numpy()
     if (~np.isfinite(w) | (w <= 0)).any():

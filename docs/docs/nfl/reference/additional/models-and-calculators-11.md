@@ -84,15 +84,12 @@ onto the plays, optionally applies the as-of-date leakage boundary
 fits the three components and reshapes into one wide per-team table with
 dense ranks and a net z-score.
 
-The per-play and drive fits shrink their home-field term toward the
-season's prior (`~sportsdataverse.nfl.nfl_prediction_constants.season_hfa_prior`: the games-weighted mean of the
-last `hfa_prior_seasons` full-season fits before it) with the weight of
-`hfa_prior_games` games tapered to exactly 0 once the regular season is
-played (`~sportsdataverse.nfl.nfl_prediction_constants.hfa_prior_weight`,
-read from the latest season and week in the plays), so a vintage built on a
-week or two of games does not take its home edge from those games alone,
-and a season's final ratings are the free fit. Early-season vintages move;
-final ratings don't. 1999, with no earlier season, fits it freely.
+The per-play and drive fits shrink their home term toward the season's prior
+(`~sportsdataverse.nfl.nfl_prediction_constants.season_hfa_prior`) with a weight that
+tapers to 0 at the last regular-season game
+(`~sportsdataverse.nfl.nfl_prediction_constants.hfa_prior_weight`): in-season vintages
+move, most early, and final ratings are the free fit. A pooled call uses its earliest
+season's prior, and the weight its latest season leaves; 1999 fits freely.
 
 The loaded pbp is down-selected to the ridge columns *before* any fit so
 no market column (`spread_line` / `vegas_wp`) can leak into the
@@ -102,7 +99,7 @@ ratings (the binding non-market boundary).
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `seasons` | `int \| list[int]` |  | A single season (e.g. `2023`) or a list of seasons pooled into one combined fit. A pooled fit shrinks toward its earliest season's prior with the weight its latest season's games played leave, so early in that season the home term stays near the prior whatever the earlier seasons held. |
+| `seasons` | `int \| list[int]` |  | A single season (e.g. `2023`) or a list of seasons pooled into one combined fit. |
 | `as_of_date` | `date \| None` | `None` | When given, only plays from games strictly before this date are used (mirrors what was knowable heading into that date). `None` (default) uses the full season(s). |
 | `config` | `RatingsConfig \| None` | `None` | Tuning knobs forwarded to every component fit; defaults to `RatingsConfig`. |
 | `return_as_pandas` | `bool` | `False` | If True, returns a pandas DataFrame. |
@@ -334,7 +331,7 @@ ratings, CFB adjusted EPA (via `hfa_col`) and basketball team strength (via `wei
 | `penalize_home` | `bool \| float` | `False` | Also penalize the home-field coefficient (default False): True by `lam`, a number by that penalty, pulling it toward `home_prior`. |
 | `hfa_col` | `str \| None` | `None` | Numeric column used as the home regressor as-is (e.g. CFB's `+1` home offense / `0` neutral site / `-1` away), in place of the `off_col == home_col` indicator, which then goes unused. Must not contain nulls (raises `ValueError`). |
 | `weight_col` | `str \| None` | `None` | Optional per-row weight `W` (each finite and > 0, else `ValueError`): a row standing for that many identical rows, with `resp_col` their mean, gives the uncollapsed fit's coefficients. |
-| `home_prior` | `float` | `0.0` | The value a penalized home coefficient shrinks toward (default 0): the fit runs on `resp_col` less `home_prior` times the home regressor and adds it back. With no home contrast the returned home coefficient is `home_prior`. |
+| `home_prior` | `float` | `0.0` | The value a penalized home coefficient shrinks toward (default 0; with no home contrast it is the returned home coefficient). |
 
 **Returns**
 

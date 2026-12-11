@@ -642,16 +642,7 @@ def nfl_qb_predict_games(
         window = plays.filter((pl.col("season") == season) & (pl.col("gameday") < as_of))
         if window.height == 0:
             continue
-        # the base arm IS nfl_ratings + nfl_predict_games, so it takes the same home-field prior and taper (NM-0306)
-        prior = season_hfa_prior(season, rcfg)
-        eff = efficiency_ratings(
-            window,
-            config=tapered_ratings_config(
-                rcfg, window, sched.select("game_id", "season", "week", pl.col("_date").alias("gameday"))
-            ),
-            hfa_prior=None if prior is None else prior[0],
-        )
-        net = dict(zip(eff["team_id"].to_list(), eff["adj_net"].to_list(), strict=True))
+        net = _base_arm_net(window, sched, season, rcfg)
         values = nfl_qb_values(db, as_of_date=as_of, config=cfg)
         vmap = dict(zip(values["qb_id"].to_list(), values["qb_value"].to_list(), strict=True))
         expo = _exposure(db, values, season, as_of)
@@ -670,6 +661,18 @@ def nfl_qb_predict_games(
                 sides.append(_price_side(pick, emap.get(team, (None, None)), vmap, cfg))
             rows.append(_price_game(g, season, net, sides[0], sides[1], spine))
     return pl.DataFrame(rows, schema=_PREDICT_SCHEMA) if rows else pl.DataFrame(schema=_PREDICT_SCHEMA)
+
+
+def _base_arm_net(window: pl.DataFrame, sched: pl.DataFrame, season: int, rcfg: RatingsConfig) -> dict[str, float]:
+    """``adj_net`` by team as the base arm (``nfl_ratings`` + ``nfl_predict_games``) fits it: same prior and taper."""
+    prior = season_hfa_prior(season, rcfg)
+    games = sched.select("game_id", "season", "week", pl.col("_date").alias("gameday"))
+    eff = efficiency_ratings(
+        window,
+        config=tapered_ratings_config(rcfg, window, games),
+        hfa_prior=None if prior is None else prior[0],
+    )
+    return dict(zip(eff["team_id"].to_list(), eff["adj_net"].to_list(), strict=True))
 
 
 def _prep_games_and_plays(schedule: pl.DataFrame, pbp: pl.DataFrame) -> tuple[pl.DataFrame, pl.DataFrame]:

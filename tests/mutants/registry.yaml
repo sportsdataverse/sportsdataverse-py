@@ -14430,7 +14430,7 @@
   group: nfl-hfa-prior
   finding: NM-0306
   file: sportsdataverse/nfl/nfl_ratings.py
-  snippet: 'fit_cfg = tapered_ratings_config(cfg, dated, schedule.select("game_id", "season", "week", "gameday"))'
+  snippet: 'fit_cfg = tapered_ratings_config(cfg, dated, schedule)'
   mutant: 'fit_cfg = cfg'
   test: tests/nfl/test_nfl_ratings_oracle.py::test_a_full_season_is_the_free_fit
   expected: kill

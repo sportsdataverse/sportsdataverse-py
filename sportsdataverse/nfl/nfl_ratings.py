@@ -21,7 +21,7 @@ from __future__ import annotations
 import dataclasses
 import datetime
 import warnings
-from typing import Literal, overload
+from typing import Literal, TypedDict, overload
 
 import pandas as pd
 import polars as pl
@@ -62,7 +62,12 @@ _FEI_OUTPUT_SCHEMA: dict[str, pl.PolarsDataType] = {
 }
 
 
-def _home_prior_kwargs(home: pl.Series, games: int, prior: float | None, cfg: RatingsConfig) -> dict[str, float]:
+class _HomePrior(TypedDict, total=False):
+    home_prior: float
+    penalize_home: float
+
+
+def _home_prior_kwargs(home: pl.Series, games: int, prior: float | None, cfg: RatingsConfig) -> _HomePrior:
     """Ridge kwargs that pull the home term toward ``prior`` with the weight of ``cfg.hfa_prior_games`` games.
 
     The penalty is that many games' worth of the home regressor's centered sum of squares
@@ -467,6 +472,21 @@ _RATINGS_OUTPUT_SCHEMA: dict[str, pl.PolarsDataType] = {
 }
 
 
+def _dated_plays(season_list: list[int], as_of_date: datetime.date | None) -> tuple[pl.DataFrame, pl.DataFrame] | None:
+    """Ridge plays dated by game (cut at ``as_of_date``) and the dated schedule; None when either is empty."""
+    plays = load_nfl_pbp(season_list)
+    schedule = load_nfl_schedule(season_list)
+    if plays.is_empty() or schedule.is_empty():
+        return None
+    plays = plays.select(*_RIDGE_INPUT_COLUMNS, "season", "week").with_columns(pl.col("game_id").cast(pl.Utf8))
+    schedule = schedule.select(
+        pl.col("game_id").cast(pl.Utf8), "season", "week", as_date(pl.col("gameday")).alias("gameday")
+    )
+    assert plays.schema["game_id"] == schedule.schema["game_id"]
+    dated = plays.join(schedule.select("game_id", "gameday"), on="game_id", how="left")
+    return (dated if as_of_date is None else as_of_ratings_split(dated, as_of_date)), schedule
+
+
 @overload
 def nfl_ratings(
     seasons: int | list[int],
@@ -500,15 +520,12 @@ def nfl_ratings(
     fits the three components and reshapes into one wide per-team table with
     dense ranks and a net z-score.
 
-    The per-play and drive fits shrink their home-field term toward the
-    season's prior (:func:`~sportsdataverse.nfl.nfl_prediction_constants.season_hfa_prior`: the games-weighted mean of the
-    last ``hfa_prior_seasons`` full-season fits before it) with the weight of
-    ``hfa_prior_games`` games tapered to exactly 0 once the regular season is
-    played (:func:`~sportsdataverse.nfl.nfl_prediction_constants.hfa_prior_weight`,
-    read from the latest season and week in the plays), so a vintage built on a
-    week or two of games does not take its home edge from those games alone,
-    and a season's final ratings are the free fit. Early-season vintages move;
-    final ratings don't. 1999, with no earlier season, fits it freely.
+    The per-play and drive fits shrink their home term toward the season's prior
+    (:func:`~sportsdataverse.nfl.nfl_prediction_constants.season_hfa_prior`) with a weight that
+    tapers to 0 at the last regular-season game
+    (:func:`~sportsdataverse.nfl.nfl_prediction_constants.hfa_prior_weight`): in-season vintages
+    move, most early, and final ratings are the free fit. A pooled call uses its earliest
+    season's prior, and the weight its latest season leaves; 1999 fits freely.
 
     The loaded pbp is down-selected to the ridge columns *before* any fit so
     no market column (``spread_line`` / ``vegas_wp``) can leak into the
@@ -516,9 +533,7 @@ def nfl_ratings(
 
     Args:
         seasons: A single season (e.g. ``2023``) or a list of seasons pooled
-            into one combined fit. A pooled fit shrinks toward its earliest season's prior
-            with the weight its latest season's games played leave, so early in that season
-            the home term stays near the prior whatever the earlier seasons held.
+            into one combined fit.
         as_of_date: When given, only plays from games strictly before this
             date are used (mirrors what was knowable heading into that date).
             ``None`` (default) uses the full season(s).
@@ -560,25 +575,14 @@ def nfl_ratings(
     cfg = config or RatingsConfig()
     season_list: list[int] = [seasons] if isinstance(seasons, int) else list(seasons)
 
-    plays = load_nfl_pbp(season_list)
-    schedule = load_nfl_schedule(season_list)
-    if plays.is_empty() or schedule.is_empty():
+    loaded = _dated_plays(season_list, as_of_date)
+    if loaded is None:
         empty = pl.DataFrame(schema=_RATINGS_OUTPUT_SCHEMA)
         return empty.to_pandas() if return_as_pandas else empty
+    dated, schedule = loaded
 
-    plays = plays.select(*_RIDGE_INPUT_COLUMNS, "season", "week").with_columns(pl.col("game_id").cast(pl.Utf8))
-    schedule = schedule.with_columns(pl.col("game_id").cast(pl.Utf8))
-    assert plays.schema["game_id"] == schedule.schema["game_id"]
-
-    schedule = schedule.with_columns(as_date(pl.col("gameday")).alias("gameday"))
-    dated = plays.join(schedule.select("game_id", "gameday"), on="game_id", how="left")
-    if as_of_date is not None:
-        dated = as_of_ratings_split(dated, as_of_date)
-
-    # A pooled call shrinks toward its earliest season's prior, which no season in it has seen, with
-    # the weight its latest season's progress leaves (0 once that regular season is complete).
     prior = season_hfa_prior(min(season_list), cfg) or (None, None)
-    fit_cfg = tapered_ratings_config(cfg, dated, schedule.select("game_id", "season", "week", "gameday"))
+    fit_cfg = tapered_ratings_config(cfg, dated, schedule)
     eff = efficiency_ratings(dated, config=fit_cfg, hfa_prior=prior[0])
     if eff.height == 0:
         empty = pl.DataFrame(schema=_RATINGS_OUTPUT_SCHEMA)
