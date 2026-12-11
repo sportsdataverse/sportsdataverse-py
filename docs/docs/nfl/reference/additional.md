@@ -163,6 +163,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [efficiency_ratings](additional/models-and-calculators-7.md#efficiency_ratings) | One row per team: opponent-adjusted offense/defense EPA per play. |
 | [enrich_nfl_pbp](additional/models-and-calculators-8.md#enrich_nfl_pbp) | Enrich an nflverse-shape PBP frame with EP/EPA/WP/WPA/CP/CPOE/xYAC. |
 | [env_adjusted_make_prob](additional/models-and-calculators-8.md#env_adjusted_make_prob) | Add `base_make_prob` + environment-adjusted `exp_make_prob`. |
+| [fei_ratings](additional/models-and-calculators-8.md#fei_ratings) | One row per team: opponent-adjusted EPA per drive (the NFL twin of the CFB `fei_*`). |
 | [fg_make_probability](additional/models-and-calculators-8.md#fg_make_probability) | Predict FG make probability from the bundled `fg_model` (public wrapper). |
 | [fit_nfl_field_position_ep](additional/models-and-calculators-8.md#fit_nfl_field_position_ep) | Fit the NFL EP-by-starting-yardline curve from released `espn_nfl_pbp` plays. |
 | [get_2pt_probs](additional/models-and-calculators-8.md#get_2pt_probs) | The PAT-vs-2pt decision surface for post-touchdown states (CFB-shaped). |
@@ -180,7 +181,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [nfl_kicker_rating](additional/models-and-calculators-10.md#nfl_kicker_rating) | Environment-adjusted kicker FG-over-expected ratings. |
 | [nfl_line_grades](additional/models-and-calculators-10.md#nfl_line_grades) | Team-season OL pass-block + DL pass-rush grades (opponent-adjusted, EB-shrunk). |
 | [nfl_player_projection](additional/models-and-calculators-11.md#nfl_player_projection) | Marcel-style next-season player projection with delta-method aging. |
-| [nfl_ratings](additional/models-and-calculators-11.md#nfl_ratings) | One row per team: the native NFL ratings spine (off/def/ST EPA). |
+| [nfl_ratings](additional/models-and-calculators-11.md#nfl_ratings) | One row per team: the native NFL ratings spine (off/def/ST EPA + EPA per drive). |
 | [nfl_simulations](additional/models-and-calculators-11.md#nfl_simulations) | Simulate an NFL season from a schedule with (partially) missing results. |
 | [nfl_usage_projection](additional/models-and-calculators-11.md#nfl_usage_projection) | Project next-season target share, air-yards share, and WOPR. |
 | [opponent_adjusted_ridge](additional/models-and-calculators-11.md#opponent_adjusted_ridge) | Ridge-regress `resp_col` on offense + defense team indicators + HFA. |

@@ -4844,6 +4844,13 @@ fantasywidget:
   fan_duel_pts: Fantasy points under FanDuel's scoring formula.
   nba_fantasy_pts: Fantasy points under the NBA's fantasy scoring formula.
   player_position: Player's position abbreviation as stats.nba.com lists it (e.g. 'G', 'F-G', 'C').
+fei_ratings:
+  fei_def: Opponent-adjusted EPA allowed per drive (lower is better); the league's fei_ratings docstring gives the drive
+    definition and level convention.
+  fei_net: fei_off minus fei_def, opponent-adjusted net EPA per drive.
+  fei_off: Opponent-adjusted EPA per drive the offense adds (higher is better); the league's fei_ratings docstring gives the
+    drive definition and level convention.
+  team_id: Team identifier (character join key).
 field_goal_summary:
   declined_penalties: Penalties committed by the player that were declined.
   draft_season: Season of the player's NFL draft class, per PFF.
@@ -53392,6 +53399,14 @@ nfl_ratings:
   adj_st_epa: Opponent-adjusted special-teams EPA per play (ridge on special==1 plays; 0.0 for teams with no special-teams
     plays in the window).
   def_rank: Dense rank on adj_def_epa ascending (fewer EPA allowed ranks better).
+  fei_def: Opponent-adjusted EPA allowed per drive vs an average offense, neutral field (lower is better); absolute level, so
+    compare to the league mean (about -0.05 in 2023), not 0. Kickoffs, punts and kneels excluded; see fei_ratings.
+  fei_def_rank: Dense rank on fei_def ascending (fewer EPA allowed per drive ranks better).
+  fei_net: Opponent-adjusted net EPA per drive (fei_off minus fei_def).
+  fei_net_rank: Dense rank on fei_net descending (best drive net rating = 1).
+  fei_off: Opponent-adjusted EPA per drive vs an average defense, neutral field (higher is better); absolute level, so compare
+    to the league mean (about -0.05 in 2023), not 0. Kickoffs, punts and kneels excluded; see fei_ratings.
+  fei_off_rank: Dense rank on fei_off descending (best drive offense = 1).
   games: Number of games the team played in the fitted window.
   net_rank: Dense rank on adj_net descending (best net rating = 1).
   net_z: Z-score of adj_net across the 32 teams.

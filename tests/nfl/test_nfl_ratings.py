@@ -2,12 +2,16 @@
 
 import datetime as dt
 import importlib
+import warnings
 
 import polars as pl
+from polars.testing import assert_frame_equal
 
+from sportsdataverse.nfl.nfl_prediction_constants import RatingsConfig
 from sportsdataverse.nfl.nfl_ratings import (
     _add_ranks,
     efficiency_ratings,
+    fei_ratings,
     opponent_adjusted_ridge,
     special_teams_ratings,
 )
@@ -25,6 +29,12 @@ RATINGS_SCHEMA_COLS = [
     "def_rank",
     "net_rank",
     "net_z",
+    "fei_off",
+    "fei_def",
+    "fei_net",
+    "fei_off_rank",
+    "fei_def_rank",
+    "fei_net_rank",
 ]
 
 
@@ -32,13 +42,15 @@ def _fake_pbp():
     """Two games a week apart, plus market columns that must NOT reach the ridge."""
     rows = []
     for g, home in (("2023_01_B_A", "A"), ("2023_02_A_B", "B")):
-        for _ in range(30):
-            for pos, deff, e in (("A", "B", 0.30), ("B", "A", -0.30)):
+        for i in range(30):
+            for drive, (pos, deff, e) in enumerate((("A", "B", 0.30), ("B", "A", -0.30)), start=2 * i + 1):
                 rows.append(
                     {
                         "game_id": g,
                         "season": 2023,
                         "week": int(g.split("_")[1]),
+                        "fixed_drive": float(drive),
+                        "location": "Home",
                         "posteam": pos,
                         "defteam": deff,
                         "home_team": home,
@@ -78,11 +90,22 @@ def test_nfl_ratings_schema_asof_and_nonmarket(monkeypatch):
 
     monkeypatch.setattr(mod, "efficiency_ratings", spy_eff)
 
-    full = mod.nfl_ratings(2023)
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")  # the drive fit has ids here: no "all null" warning
+        full = mod.nfl_ratings(2023)
     assert full.columns == RATINGS_SCHEMA_COLS
     assert full.schema["team_id"] == pl.Utf8
     assert full.schema["season"] == pl.Int64
-    assert full.filter(pl.col("team_id") == "A").row(0, named=True)["games"] == 2
+    a = full.filter(pl.col("team_id") == "A").row(0, named=True)
+    b = full.filter(pl.col("team_id") == "B").row(0, named=True)
+    assert a["games"] == 2
+    # The drive ratings are fitted, joined and ranked, not just present: A's drives
+    # gain EPA and B's lose it, so A ranks first on all three drive columns.
+    assert a["fei_net"] > 0 > b["fei_net"]
+    assert a["fei_off"] > b["fei_off"] and a["fei_def"] < b["fei_def"]
+    assert (a["fei_off_rank"], a["fei_def_rank"], a["fei_net_rank"]) == (1, 1, 1)
+    assert full.select(pl.col("^fei_.*$")).null_count().sum_horizontal().item() == 0
+    assert full.schema["fei_net"] == pl.Float64 and full.schema["fei_net_rank"] == pl.Int64
 
     # Non-market boundary: the frame the ridge sees carries no market column.
     assert seen, "efficiency_ratings was not called"
@@ -93,6 +116,11 @@ def test_nfl_ratings_schema_asof_and_nonmarket(monkeypatch):
     # as_of_date leakage boundary: week-2 game (9/17) dropped -> 1 game each.
     week2 = mod.nfl_ratings(2023, as_of_date=dt.date(2023, 9, 17))
     assert week2.filter(pl.col("team_id") == "A").row(0, named=True)["games"] == 1
+    # ...and the drive fit sees the same boundary: week 2's fei_* are a fit on game 1 alone.
+    game1 = fei_ratings(_fake_pbp().filter(pl.col("game_id") == "2023_01_B_A")).sort("team_id")
+    fei_cols = ["team_id", "fei_off", "fei_def", "fei_net"]
+    assert_frame_equal(week2.select(fei_cols).sort("team_id"), game1, abs_tol=1e-12)
+    assert not week2.select(fei_cols).sort("team_id").equals(full.select(fei_cols).sort("team_id"))
 
     pdf = mod.nfl_ratings(2023, return_as_pandas=True)
     assert not isinstance(pdf, pl.DataFrame)
@@ -305,3 +333,146 @@ def test_efficiency_ratings_empty_input():
         "adj_net": pl.Float64,
         "games": pl.Int64,
     }
+
+
+def _drive_plays(location="Home", games=(("g1", "A"), ("g2", "B"))):
+    """A's drives gain 0.6 EPA (two 0.3 plays), B's lose 0.6; one game per (id, home team)."""
+    rows = []
+    for g, home in games:
+        for i in range(12):
+            for drive, (pos, deff, e) in enumerate((("A", "B", 0.30), ("B", "A", -0.30)), start=2 * i + 1):
+                for _ in range(2):
+                    rows.append(
+                        {
+                            "game_id": g,
+                            "fixed_drive": float(drive),
+                            "posteam": pos,
+                            "defteam": deff,
+                            "home_team": home,
+                            "location": location,
+                            "play_type": "pass",
+                            "epa": e,
+                            "qb_kneel": 0.0,
+                        }
+                    )
+    return pl.DataFrame(rows)
+
+
+# A light penalty so the tiny synthetic season reads near its raw drive values.
+_LIGHT = RatingsConfig(fei_ridge_lambda=1.0)
+
+
+def _row(df, team):
+    return df.filter(pl.col("team_id") == team).row(0, named=True)
+
+
+def test_fei_ratings_rates_per_drive_and_absolute():
+    out = fei_ratings(_drive_plays(), config=_LIGHT)
+    assert out.schema == {"team_id": pl.Utf8, "fei_off": pl.Float64, "fei_def": pl.Float64, "fei_net": pl.Float64}
+    a, b = _row(out, "A"), _row(out, "B")
+    # Per DRIVE, not per play: A's drives beat B's by 1.2 EPA; the net (A's edge
+    # against an average opponent) is ~0.6, where a play-level fit of the same
+    # plays gives ~0.3. With two teams the ridge splits each edge evenly between
+    # one side's offense and the other's defense.
+    assert 0.55 < a["fei_net"] < 0.6 and -0.6 < b["fei_net"] < -0.55
+    assert a["fei_off"] > 0 > b["fei_off"]
+    # Absolute levels (intercept added back): A's defense allows B's losing drives.
+    assert a["fei_def"] < 0 < b["fei_def"]
+    for r in (a, b):
+        assert abs(r["fei_net"] - (r["fei_off"] - r["fei_def"])) < 1e-12
+    # The default penalty shrinks this 24-drive sample harder but keeps the order.
+    d = fei_ratings(_drive_plays())
+    assert 0 < _row(d, "A")["fei_net"] < a["fei_net"]
+
+
+def test_fei_ratings_drops_kneels():
+    base = _drive_plays()
+    kneel = pl.DataFrame([{**base.row(0, named=True), "epa": -50.0, "qb_kneel": 1.0}], schema=base.schema)
+    with_kneel = fei_ratings(pl.concat([base, kneel]), config=_LIGHT)
+    plain = fei_ratings(base, config=_LIGHT)
+    assert with_kneel["team_id"].to_list() == plain["team_id"].to_list()
+    assert (with_kneel["fei_net"] - plain["fei_net"]).abs().max() < 1e-12
+
+
+def test_fei_ratings_drops_kickoffs_and_punts():
+    # Kick coverage and returns belong to adj_st_epa: a -50 kickoff or punt on a drive
+    # changes nothing.
+    base = _drive_plays()
+    kicks = pl.DataFrame(
+        [{**base.row(0, named=True), "epa": -50.0, "play_type": kind} for kind in ("kickoff", "punt")],
+        schema=base.schema,
+    )
+    plain = fei_ratings(base, config=_LIGHT)
+    out = fei_ratings(pl.concat([base, kicks]), config=_LIGHT)
+    assert out["team_id"].to_list() == plain["team_id"].to_list()
+    assert (out["fei_net"] - plain["fei_net"]).abs().max() < 1e-12
+
+
+def test_fei_ratings_skips_snapless_fragments_and_keeps_untyped_plays():
+    base = _drive_plays()
+    plain = fei_ratings(base, config=_LIGHT)
+    # An extra point alone on its own fixed_drive (after a return touchdown) is not a drive.
+    pat = pl.DataFrame(
+        [{**base.row(0, named=True), "fixed_drive": 99.0, "play_type": "extra_point", "epa": -0.96}],
+        schema=base.schema,
+    )
+    out = fei_ratings(pl.concat([base, pat]), config=_LIGHT)
+    assert (out["fei_net"] - plain["fei_net"]).abs().max() < 1e-12
+    # A play with no play_type on a real drive still counts toward that drive.
+    untyped = pl.DataFrame([{**base.row(0, named=True), "play_type": None, "epa": 3.0}], schema=base.schema)
+    moved = fei_ratings(pl.concat([base, untyped]), config=_LIGHT)
+    assert _row(moved, "A")["fei_net"] > _row(plain, "A")["fei_net"] + 0.01
+
+
+def test_fei_ratings_adjusts_for_the_defense_faced():
+    # A and B both gain 0.2 EPA a drive, A against D and B against E. C's drives tell
+    # the two defenses apart (-0.5 against D, +0.9 against E), so A's offense, which
+    # did it against the stingier defense, rates above B's.
+    rows = []
+    for g, (off, dfn, e) in enumerate((("A", "D", 0.2), ("B", "E", 0.2), ("C", "D", -0.5), ("C", "E", 0.9))):
+        for i in range(12):
+            for drive, (pos, opp, val) in enumerate(((off, dfn, e), (dfn, off, 0.0)), start=2 * i + 1):
+                rows.append(
+                    {
+                        "game_id": f"g{g}",
+                        "fixed_drive": float(drive),
+                        "posteam": pos,
+                        "defteam": opp,
+                        "home_team": off,
+                        "location": "Neutral",
+                        "play_type": "run",
+                        "epa": val,
+                        "qb_kneel": 0.0,
+                    }
+                )
+    out = fei_ratings(pl.DataFrame(rows), config=_LIGHT)
+    assert _row(out, "D")["fei_def"] < _row(out, "E")["fei_def"]
+    assert _row(out, "A")["fei_off"] > _row(out, "B")["fei_off"] + 0.2
+
+
+def test_fei_ratings_credits_a_two_team_drive_to_each_team():
+    # B's return-fumble play shares A's fixed_drive 1: it is a B possession worth +5,
+    # not +5 added to A's drive. Credited right, the A-minus-B gap narrows.
+    base = _drive_plays()
+    b_play = pl.DataFrame([{**base.row(0, named=True), "posteam": "B", "defteam": "A", "epa": 5.0}], schema=base.schema)
+    plain = fei_ratings(base, config=_LIGHT)
+    out = fei_ratings(pl.concat([base, b_play]), config=_LIGHT)
+    gap = _row(out, "A")["fei_net"] - _row(out, "B")["fei_net"]
+    plain_gap = _row(plain, "A")["fei_net"] - _row(plain, "B")["fei_net"]
+    assert gap < plain_gap
+
+
+def test_fei_ratings_neutral_site_drops_the_home_term():
+    # One game, A listed home. As a home game the home term is collinear with team
+    # identity (A always +1), the unpenalized HFA soaks up the gap and the team ratings
+    # flatten; at a neutral site hfa is 0, so the gap stays with the teams.
+    one = (("g1", "A"),)
+    home = _row(fei_ratings(_drive_plays("Home", one), config=_LIGHT), "A")["fei_net"]
+    neutral = _row(fei_ratings(_drive_plays("Neutral", one), config=_LIGHT), "A")["fei_net"]
+    assert neutral > 0.55 and abs(home) < 0.05
+
+
+def test_fei_ratings_empty_input():
+    out = fei_ratings(_drive_plays().head(0))
+    assert out.height == 0
+    assert out.schema == {"team_id": pl.Utf8, "fei_off": pl.Float64, "fei_def": pl.Float64, "fei_net": pl.Float64}
