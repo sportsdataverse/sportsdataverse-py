@@ -1890,14 +1890,17 @@ def _repair_snap_spot_and_down(play_df: pl.DataFrame) -> pl.DataFrame:
       only its down is wrong: ESPN's summary rows carry a stray spot ("Drue Harris 27 Yd Run" at the
       2). With no gain it takes its drive's last spot, else the 1 for a spot of 0 and none for 100.
       Any other run or pass with a spot outside 1-99 starts where the snap before it ended in the same
-      possession; after a kickoff touchback at the 25 (2012 on) or the 20, which the kickoff row's
-      end spot does not say yet here; else where it ended plus what it gained when that lands inside
-      1-99, the ball stayed with the offence and no penalty moved it; else at the 25 in overtime. What
-      is left (ESPN's "run for a loss of 24 yards to the NCSt 24" from the 0) has no spot to give: null.
-      A period marker or possession note ESPN typed a play ("End of OT", "WFrst ball on Syrac 25.") is
-      left alone.
+      possession; after a kickoff touchback (or one downed at the 0) at the 25 (2012 on) or the 20,
+      which the kickoff row's end spot does not say yet here; else where it ended plus what it
+      gained when that lands inside 1-99, the ball stayed with the offense and no penalty moved it;
+      else at the 25 in overtime; else at the offense's own 1, where ESPN's own gain starts a drive it
+      filed at the 0 or 100 ("rush for 21 yards to the SmHou 21"). A loss from ESPN's 0 ("for a loss
+      of 24 yards to the NCSt 24") only adds up from the defense's goal line: it starts at the 1, so its
+      EPA is the loss ESPN's own end spot and gain describe (the true spot is unknowable). A spot
+      repaired to null is not refilled from ESPN's yard line. A period marker or possession note ESPN
+      typed a play ("End of OT", "WFrst ball on Syrac 25.") is no snap: it loses its rush/pass flag.
     * Down. A down outside 1-4 is the end state of the snap before when that snap ended at this spot
-      with this offence holding the ball (as the try-sentinel repair), 1st and 10 (goal to go inside
+      with this offense holding the ball (as the try-sentinel repair), 1st and 10 (goal to go inside
       the 10) on the first snap of a possession or a touchdown with no such snap, and null otherwise. A
       repaired down carries that distance; a null one a null distance. A spot that moved caps the
       distance at the goal line, and ESPN's distance 0 there is 10 (or goal to go) on 1st down, else null.
@@ -1906,9 +1909,14 @@ def _repair_snap_spot_and_down(play_df: pl.DataFrame) -> pl.DataFrame:
     if not needed <= set(play_df.columns):
         return play_df
     text = pl.col("text").cast(pl.String).fill_null("")
+    # period markers and 2011-13 possession notes ESPN typed a run or a pass ("End of OT", "WFrst ball
+    # on Syrac 25.") are no snap: they lose the flag rather than get a down or spot
+    note = text.str.contains(r"(?i)^\s*(?:(?:end|start) of\b|\S+ ball on \S+ \d{1,2}\.?\s*$)")
+    play_df = play_df.with_columns(
+        pl.when(note).then(False).otherwise(pl.col("rush")).alias("rush"),
+        pl.when(note).then(False).otherwise(pl.col("pass")).alias("pass"),
+    )
     scrimmage = ((pl.col("rush") == True) | (pl.col("pass") == True)).fill_null(False)  # noqa: E712
-    # period markers and 2011-13 possession notes ESPN typed a run or a pass: "End of OT", "WFrst ball on Syrac 25."
-    scrimmage = scrimmage & ~text.str.contains(r"(?i)^\s*(?:(?:end|start) of\b|\S+ ball on \S+ \d{1,2}\.?\s*$)")
     down_bad = scrimmage & ~pl.col("start.down").is_between(1, 4).fill_null(True)
     spot_bad = scrimmage & ~pl.col("start.yardsToEndzone").is_between(1, 99).fill_null(True)
     turnover = text.str.contains(r"(?i)intercept|fumble")
@@ -1955,6 +1963,10 @@ def _repair_snap_spot_and_down(play_df: pl.DataFrame) -> pl.DataFrame:
             .then(pl.col("end.yardsToEndzone") + pl.col("statYardage"))
             .otherwise(None)
         )
+    # a loss from ESPN's 0 only adds up from the defense's goal line ("loss of 24 yards to the NCSt 24")
+    lost_from_0 = pl.lit(False)
+    if "statYardage" in has:
+        lost_from_0 = ((pl.col("start.yardsToEndzone") <= 0) & (pl.col("statYardage") < 0)).fill_null(False)
     overtime = (pl.col("period.number") >= 5).fill_null(False) if "period.number" in has else pl.lit(False)
     spot = pl.col("start.yardsToEndzone")
     new_spot = (
@@ -1970,19 +1982,28 @@ def _repair_snap_spot_and_down(play_df: pl.DataFrame) -> pl.DataFrame:
         .then(pl.when(spot <= 0).then(pl.lit(1)))  # a touchdown at the 0 ran in from inside the 1; at 100, unknown
         .when(spot_bad & overtime)
         .then(pl.lit(25))  # every overtime possession starts at the 25
+        .when(spot_bad & lost_from_0)
+        .then(pl.lit(1))  # the 1, so its EPA stays the loss ESPN's own end spot and gain describe
         .when(spot_bad)
-        .then(None)  # ESPN's text contradicts its own spot ("loss of 24 yards" from the 0): no spot to give
+        .then(pl.lit(99))  # the drive's first snap from the offense's own goal line, as ESPN's gain has it
         .otherwise(spot)
     )
     play_df = play_df.with_columns(
         _snap_fix=(down_bad | spot_bad), _spot_moved=(new_spot != spot).fill_null(False)
     ).with_columns(new_spot.cast(play_df.schema["start.yardsToEndzone"]).alias("start.yardsToEndzone"))
+    if "start.yardLine" in has:  # else the yardage step refills a null spot from ESPN's yard line
+        play_df = play_df.with_columns(
+            pl.when(pl.col("_snap_fix") & pl.col("start.yardsToEndzone").is_null())
+            .then(None)
+            .otherwise(pl.col("start.yardLine"))
+            .alias("start.yardLine")
+        )
 
     spot = pl.col("start.yardsToEndzone")
     prev_ok = pl.lit(False)
     if {"end.down", "end.distance", "end.yardsToEndzone"} <= has:
         prev_ok = (_prev("end.yardsToEndzone") == spot) & _prev("end.down").is_between(1, 4)
-        if {"start.pos_team.id", "end.pos_team.id"} <= has:  # the snap before left this offence the ball
+        if {"start.pos_team.id", "end.pos_team.id"} <= has:  # the snap before left this offense the ball
             prev_ok = prev_ok & (_prev("end.pos_team.id") == pl.col("start.pos_team.id"))
         prev_ok = prev_ok.fill_null(False)
     new_possession = pl.lit(False)

@@ -127,15 +127,16 @@ def test_a_mid_drive_down_0_takes_the_end_state_of_the_snap_before() -> None:
     assert _state(out.row(1, named=True)) == (2, 7, 40) and out["down_2"].to_list() == [False, True]
 
 
-def test_a_period_marker_typed_a_run_is_left_alone() -> None:
+def test_a_period_marker_typed_a_run_is_no_run() -> None:
     out = _repair_snap_spot_and_down(_frame(text=["A run for 3 yds", "End of OT"]))
     assert _state(out.row(1, named=True)) == (0, 0, 55)
+    assert out["rush"].to_list() == [True, False]
 
 
-def test_a_snap_at_the_0_with_no_better_source_has_no_spot_but_the_25_in_overtime() -> None:
+def test_a_snap_at_the_0_with_no_better_source_starts_at_the_99_or_the_25_in_overtime() -> None:
     lone = {"start.down": [1, 1], "start.yardsToEndzone": [43, 0], "start.pos_team.id": ["1", "2"]}
     lone["end.pos_team.id"] = ["1", "2"]
-    assert _repair_snap_spot_and_down(_frame(**lone))["start.yardsToEndzone"].to_list() == [43, None]
+    assert _repair_snap_spot_and_down(_frame(**lone))["start.yardsToEndzone"].to_list() == [43, 99]
     overtime = _repair_snap_spot_and_down(_frame(**lone, **{"period.number": [5, 5]}))
     assert overtime["start.yardsToEndzone"].to_list() == [43, 25]
 
@@ -227,8 +228,23 @@ def test_a_2012_completion_typed_a_touchdown_after_a_touchback_starts_at_the_25(
     assert _state(out.row(1, named=True)) == (1, 10, 75)
 
 
-def test_a_possession_note_typed_a_play_is_left_alone() -> None:
+def test_a_possession_note_typed_a_play_is_no_snap() -> None:
     out = _repair_snap_spot_and_down(
         _frame(text=["A run", "WFrst ball on Syrac 25."], **{"start.yardsToEndzone": [43, 0]})
     )
     assert _state(out.row(1, named=True)) == (0, 0, 0)
+    assert out["rush"].to_list() == [True, False]
+
+
+def test_a_loss_from_espns_0_starts_at_the_1() -> None:
+    lost = {"start.yardsToEndzone": [43, 0], "statYardage": [3, -24]}
+    assert _repair_snap_spot_and_down(_frame(**lost))["start.yardsToEndzone"].to_list() == [43, 1]
+
+
+def test_a_spot_repaired_to_null_takes_no_yard_line_to_refill_it() -> None:
+    # a touchdown filed at the 100 with no gain anywhere has no spot to give
+    td = {"type.text": ["Rush", "Rushing Touchdown"], "text": ["A run for 3 yds", "B run, TOUCHDOWN"]}
+    td |= {"start.yardsToEndzone": [43, 100], "start.yardLine": [57, 100], "start.pos_team.id": ["1", "2"]}
+    out = _repair_snap_spot_and_down(_frame(**td))
+    assert out["start.yardsToEndzone"].to_list() == [43, None]
+    assert out["start.yardLine"].to_list() == [57, None]
