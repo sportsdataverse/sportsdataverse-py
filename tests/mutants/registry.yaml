@@ -14417,6 +14417,15 @@
   note: the all-null warning fires only when the drive fit is empty
 
 # --- NM-0306: NFL home-field term shrunk toward the prior seasons (nfl_ratings) -------------------
+- id: nfl-hfa-prior-pooled-earliest-season
+  group: nfl-hfa-prior
+  finding: NM-0306
+  file: sportsdataverse/nfl/nfl_ratings.py
+  snippet: 'prior = season_hfa_prior(min(season_list), cfg) or (None, None)'
+  mutant: 'prior = season_hfa_prior(max(season_list), cfg) or (None, None)'
+  test: tests/nfl/test_nfl_ratings.py::test_pooled_nfl_ratings_shrink_toward_the_earliest_seasons_prior
+  expected: kill
+  note: A pooled call shrinking toward a later season's prior leaks that season's own home edge into the fit.
 - id: ridge-home-prior-response-shift
   group: nfl-hfa-prior
   finding: NM-0306

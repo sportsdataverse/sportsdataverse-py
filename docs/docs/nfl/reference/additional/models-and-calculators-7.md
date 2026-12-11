@@ -424,7 +424,7 @@ the date filter) -- this function is pure.
 |---|---|---|---|
 | `plays` | `DataFrame` |  | An `load_nfl_pbp`-schema frame carrying `game_id`, `posteam`, `defteam`, `home_team`, `epa`, `wp`, `special`, `qb_kneel`, `qb_spike`. |
 | `config` | `RatingsConfig \| None` | `None` | Tuning knobs (`ridge_lambda` + the competitive-`wp` window, and `hfa_prior_games` when `hfa_prior` is given); defaults to `RatingsConfig`. |
-| `hfa_prior` | `float \| None` | `None` | Home-offense EPA per play to shrink the home term toward (`nfl_ratings` passes `season_hfa_prior`); None (default) fits it freely. |
+| `hfa_prior` | `float \| None` | `None` | Home-offense EPA per play to shrink the home term toward (`nfl_ratings` passes `~sportsdataverse.nfl.nfl_prediction_constants.season_hfa_prior`); None (default) fits it freely. |
 
 **Returns**
 

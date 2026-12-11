@@ -566,7 +566,7 @@ levels relative to the average team, which sits at 0.
 |---|---|---|---|
 | `plays` | `DataFrame` |  | A `load_nfl_pbp`-schema frame carrying `game_id`, `fixed_drive`, `posteam`, `defteam`, `home_team`, `location`, `play_type`, `epa`, `qb_kneel`. Not pre-aggregated to drives. |
 | `config` | `RatingsConfig \| None` | `None` | Tuning knobs; `fei_ridge_lambda` (a penalty in drives: a full season's ~190 drives a team keeps about `190 / (190 + fei_ridge_lambda)` of its signal, a week-3 vintage about a third) and, when `hfa_prior` is given, `hfa_prior_games`. Defaults to `RatingsConfig`. |
-| `hfa_prior` | `float \| None` | `None` | Home-field EPA per drive to shrink the home term toward (`nfl_ratings` passes `season_hfa_prior`); None (default) fits it freely. |
+| `hfa_prior` | `float \| None` | `None` | Home-field EPA per drive to shrink the home term toward (`nfl_ratings` passes `~sportsdataverse.nfl.nfl_prediction_constants.season_hfa_prior`); None (default) fits it freely. |
 
 **Returns**
 

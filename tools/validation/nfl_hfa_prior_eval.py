@@ -12,7 +12,7 @@ games-weighted mean of the last ``hfa_prior_seasons`` full-season fits, with the
 * score: RMSE across teams of the vintage's ``adj_net`` / ``fei_net`` against the same season's
   full-season free fit (the best estimate of the level the vintage is after), plus the Spearman of
   the vintage's net difference with week W's realized home margins (out of sample);
-* the pair minimizes the play + drive RMSE over every vintage of the tuning seasons (weeks 2-18 and
+* the pair (or the free fit, ``g = 0``) minimizes the play + drive RMSE over every vintage of the tuning seasons (weeks 2-18 and
   the full season, so an early gain is weighed against what the shrink costs later), and is
   reported on the disjoint holdout seasons, early (W = 2, 3, 4), late and full season, against the
   free fit.
@@ -147,7 +147,7 @@ def main(argv: list[str] | None = None) -> None:
     # Selection: every vintage the tuning seasons publish (weeks 2-18 and the full season) counts,
     # so an early-week gain is weighed against what the shrink costs a late or full-season fit.
     tune = (
-        df.filter(pl.col("season").is_in(list(TUNE)), pl.col("g") > 0)
+        df.filter(pl.col("season").is_in(list(TUNE)))  # the free fit (g = 0) competes too
         .group_by("fit", "k", "g")
         .agg(pl.col("rmse").mean())
         .group_by("k", "g")

@@ -329,7 +329,7 @@ def _ridge(plays, **kw):
 
 
 def test_ridge_home_prior_is_the_shrink_target():
-    # NM-0306: a penalised home term shrinks toward `home_prior`, not toward 0, and the
+    # NM-0306: a penalized home term shrinks toward `home_prior`, not toward 0, and the
     # teams are fit net of it. With the prior at the truth (0.5) and a huge penalty, the
     # fit matches the free one; a free home term ignores the prior.
     plays = _home_field_plays()
@@ -340,8 +340,42 @@ def test_ridge_home_prior_is_the_shrink_target():
     assert_frame_equal(pinned, free, abs_tol=1e-6)
     _, _, h_zero = _ridge(plays, penalize_home=1e9)  # the old target, 0, still works
     assert h_zero == pytest.approx(0.0, abs=1e-6)
-    _, _, h_ignored = _ridge(plays, home_prior=5.0)  # unpenalised: the prior cannot move it
+    _, _, h_ignored = _ridge(plays, home_prior=5.0)  # unpenalized: the prior cannot move it
     assert h_ignored == pytest.approx(0.5, abs=1e-6)
+
+
+def test_ridge_home_prior_with_a_constant_home_column_leaves_the_intercept_alone():
+    # Every row has the home team on offense: no contrast, so the home term is not fit and the
+    # prior must not leak into the intercept (the shift is taken after the column is zeroed).
+    plays = _home_field_plays().filter(pl.col("posteam") == pl.col("home_team"))
+    free, intercept, _ = _ridge(plays)
+    shifted, intercept_p, h = _ridge(plays, home_prior=0.5, penalize_home=10.0)
+    assert h == pytest.approx(0.5, abs=1e-12)
+    assert intercept_p == pytest.approx(intercept, abs=1e-9)
+    assert_frame_equal(shifted, free, abs_tol=1e-9)
+
+
+def test_ratings_config_rejects_a_negative_home_prior_weight():
+    with pytest.raises(ValueError, match="hfa_prior_games"):
+        RatingsConfig(hfa_prior_games=-5.0)
+    with pytest.raises(ValueError, match="hfa_prior_seasons"):
+        RatingsConfig(hfa_prior_seasons=-1)
+
+
+def test_pooled_nfl_ratings_shrink_toward_the_earliest_seasons_prior(monkeypatch):
+    # A pooled call must not shrink toward a prior any of its seasons fed: the earliest season's.
+    mod = importlib.import_module("sportsdataverse.nfl.nfl_ratings")
+    monkeypatch.setattr(mod, "load_nfl_pbp", lambda seasons, **kw: _fake_pbp())
+    monkeypatch.setattr(mod, "load_nfl_schedule", lambda seasons, **kw: _fake_schedule())
+    asked: list[int] = []
+
+    def spy(season, cfg):
+        asked.append(season)
+        return season_hfa_prior(season, cfg)
+
+    monkeypatch.setattr(mod, "season_hfa_prior", spy)
+    mod.nfl_ratings([2023, 2021, 2022])
+    assert asked == [2021]
 
 
 def test_season_hfa_prior_walks_forward_games_weighted(monkeypatch):

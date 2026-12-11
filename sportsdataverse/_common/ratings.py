@@ -137,7 +137,7 @@ def opponent_adjusted_ridge(
 
     League-agnostic (column names are arguments): builds the full offense/defense-indicator +
     intercept + home design and solves the ridge normal equations ``beta = (X'WX + lam*R)^-1
-    X'Wy``. Only team coefficients are penalised; the intercept (and, unless ``penalize_home``,
+    X'Wy``. Only team coefficients are penalized; the intercept (and, unless ``penalize_home``,
     the home term) is free. Moved (T7.2) from ``sportsdataverse.nfl.nfl_ratings``. Callers: NFL
     ratings, CFB adjusted EPA (via ``hfa_col``) and basketball team strength (via ``weight_col``);
     ``cfb_ratings`` uses the different :func:`dropped_level_ridge`.
@@ -151,7 +151,7 @@ def opponent_adjusted_ridge(
             ``off_col == home_col``).
         resp_col: Numeric response column (e.g. ``epa``).
         lam: Ridge penalty applied to the team coefficients.
-        penalize_home: Also penalise the home-field coefficient (default False): True by ``lam``,
+        penalize_home: Also penalize the home-field coefficient (default False): True by ``lam``,
             a number by that penalty, pulling it toward ``home_prior``.
         hfa_col: Numeric column used as the home regressor as-is (e.g. CFB's
             ``+1`` home offense / ``0`` neutral site / ``-1`` away), in place
@@ -160,7 +160,7 @@ def opponent_adjusted_ridge(
         weight_col: Optional per-row weight ``W`` (each finite and > 0, else ``ValueError``): a
             row standing for that many identical rows, with ``resp_col`` their mean, gives the
             uncollapsed fit's coefficients.
-        home_prior: The value a penalised home coefficient shrinks toward (default 0): the fit
+        home_prior: The value a penalized home coefficient shrinks toward (default 0): the fit
             runs on ``resp_col`` less ``home_prior`` times the home regressor and adds it back.
             With no home contrast the returned home coefficient is ``home_prior``.
 
@@ -202,15 +202,17 @@ def opponent_adjusted_ridge(
         X[:, 2 * n_t + 1] = plays[hfa_col].cast(pl.Float64).to_numpy()
     else:
         X[:, 2 * n_t + 1] = (off == plays[home_col].cast(pl.Utf8)).to_numpy().astype(float)  # HFA (offense is home)
-    y = plays[resp_col].cast(pl.Float64).to_numpy() - home_prior * X[:, 2 * n_t + 1]
     P = lam * np.eye(p)
-    P[2 * n_t, 2 * n_t] = 0.0  # don't penalise intercept
+    P[2 * n_t, 2 * n_t] = 0.0  # don't penalize intercept
     P[2 * n_t + 1, 2 * n_t + 1] = lam if penalize_home is True else float(penalize_home)  # False: free HFA
     if np.ptp(X[:, 2 * n_t + 1]) == 0:
         # No home/away contrast (e.g. every game at a neutral site): the term is not
-        # identified and an unpenalised zero column makes X'X singular. Fit it at 0.
+        # identified and an unpenalized zero column makes X'X singular. Fit it at 0.
         X[:, 2 * n_t + 1] = 0.0
         P[2 * n_t + 1, 2 * n_t + 1] = 1.0
+    # After the contrast check: a constant home column is zeroed above, so the shift cannot
+    # leak into the intercept.
+    y = plays[resp_col].cast(pl.Float64).to_numpy() - home_prior * X[:, 2 * n_t + 1]
     w = np.ones(n) if weight_col is None else plays[weight_col].cast(pl.Float64).fill_null(-1.0).to_numpy()
     if (~np.isfinite(w) | (w <= 0)).any():
         raise ValueError(f"opponent_adjusted_ridge: {weight_col!r} has nulls, NaNs or non-positive weights")

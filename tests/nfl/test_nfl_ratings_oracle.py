@@ -180,7 +180,10 @@ def test_hfa_prior_steadies_the_week_one_home_term(fixture, fit, net):
 
     Fit freely on week 1 of 2023 the home term comes out -0.117 EPA per play and -0.262 per
     drive. Shrunk toward the 2023 prior it lands near the prior and the team levels move; a
-    full season keeps about ``n / (n + hfa_prior_games)`` of its own estimate.
+    full season keeps about ``n / (n + hfa_prior_games)`` of its own estimate. Observed: the
+    shrunk term keeps 2% (play) / 6% (drive) of the free fit's distance from the prior (ceiling
+    25%; week 1's 16 games against 128 would keep about 11% in expectation), and the largest
+    team move is 0.045 EPA per play / 0.111 per drive (floor 0.01).
     """
     cfg = RatingsConfig()
     prior = season_hfa_prior(2023, cfg)
@@ -200,3 +203,15 @@ def test_hfa_prior_steadies_the_week_one_home_term(fixture, fit, net):
     _, full_free = fit(plays, cfg, None)
     _, full = fit(plays, cfg, p)
     assert full - p == pytest.approx((full_free - p) * n / (n + cfg.hfa_prior_games), rel=0.02)
+
+
+def test_season_hfa_table_matches_the_free_drive_fit_on_2023():
+    """``NFL_SEASON_HFA`` must track the shipped drive fit: a change to ``fei_ridge_lambda`` or the
+    drive definition that moves the free 2023 home term (0.0348 EPA per drive on the full-season
+    drives fixture) makes every prior stale. The per-play column cannot be checked here: the
+    per-play fixture is a sample (it fits 0.0105 against the table's 0.00556)."""
+    from sportsdataverse.nfl.nfl_prediction_constants import NFL_SEASON_HFA
+
+    drives = pl.read_parquet(FIXTURES / "pbp_2023_drives.parquet")
+    _, h = _fei_fit(drives, RatingsConfig(hfa_prior_games=0.0), None)
+    assert h == pytest.approx(NFL_SEASON_HFA[2023][2], abs=1e-5)

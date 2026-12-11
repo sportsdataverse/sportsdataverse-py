@@ -53,16 +53,30 @@ class RatingsConfig:
     # Home-field shrinkage (`nfl_ratings` only): each fit's home term is pulled toward the
     # games-weighted mean of the last `hfa_prior_seasons` full-season fits before the season
     # (`NFL_SEASON_HFA`), with the weight of `hfa_prior_games` games; 0 fits it freely.
-    # Chosen by tools/validation/nfl_hfa_prior_eval.py (see its docstring).
+    # Chosen walk-forward by tools/validation/nfl_hfa_prior_eval.py (run 2026-12-11; tuning
+    # 2002-2017, holdout 2018-2025, the free fit competing): play + drive mean RMSE over every
+    # tuning vintage 0.37876 at 128 games / 3 seasons against 0.38030 free; the surface is flat
+    # (256 / 3: 0.37878). Holdout, weeks 2-4, paired +/- 2 SE: drive RMSE -0.0032 +/- 0.0032,
+    # play Spearman with week-W home margins +0.025 +/- 0.017; weeks 10-18 unchanged. A full
+    # season keeps n / (n + 128) of its own term (285 games: 69%): the 2023 full-season drive
+    # home term goes 0.0348 -> 0.0109 and fei_net moves by at most 0.0117 EPA per drive.
     hfa_prior_games: float = 128.0
     hfa_prior_seasons: int = 3
+
+    def __post_init__(self) -> None:
+        if self.hfa_prior_games < 0 or self.hfa_prior_seasons < 0:
+            raise ValueError(
+                f"RatingsConfig: hfa_prior_games ({self.hfa_prior_games}) and hfa_prior_seasons "
+                f"({self.hfa_prior_seasons}) must be >= 0"
+            )
 
 
 #: Full-season home-field fit per season: ``(games, play_hfa, drive_hfa)``, where ``play_hfa`` is
 #: :func:`~sportsdataverse.nfl.nfl_ratings.efficiency_ratings`' home-offense term (EPA per play) and
 #: ``drive_hfa`` :func:`~sportsdataverse.nfl.nfl_ratings.fei_ratings`' (EPA per drive, +1 home / -1
-#: road), each fit freely on the whole season (REG + POST) at the shipped penalties. Written by
-#: ``tools/validation/nfl_hfa_prior_eval.py --table``; append each season once it ends.
+#: road), each fit freely on the whole season (REG + POST) at the shipped penalties. Printed by
+#: ``tools/validation/nfl_hfa_prior_eval.py`` (its first output); append each season once it ends,
+#: or a later season's prior keeps reading the last rows here.
 NFL_SEASON_HFA: Dict[int, tuple[int, float, float]] = {
     1999: (258, 0.00378, 0.01869),
     2000: (257, -0.00948, -0.02475),
@@ -99,8 +113,23 @@ def season_hfa_prior(season: int, cfg: RatingsConfig) -> tuple[float, float] | N
 
     Uses the last ``cfg.hfa_prior_seasons`` seasons of :data:`NFL_SEASON_HFA` before
     ``season`` (never ``season`` itself or later), so a vintage of season ``s`` sees only
-    seasons that had ended. ``None`` when there is no earlier season (1999) or shrinkage
-    is off (``hfa_prior_games == 0``).
+    seasons that had ended. A season past the table's last row reads the table's last
+    ``hfa_prior_seasons`` rows, so append each season to :data:`NFL_SEASON_HFA` once it ends.
+
+    Args:
+        season: The season being rated.
+        cfg: Supplies ``hfa_prior_games`` and ``hfa_prior_seasons``.
+
+    Returns:
+        ``(play_hfa, drive_hfa)``: home-offense EPA per play and home-field EPA per drive,
+        or ``None`` when there is no earlier season (1999) or shrinkage is off
+        (``hfa_prior_games == 0`` or ``hfa_prior_seasons == 0``).
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.nfl.nfl_prediction_constants import RatingsConfig, season_hfa_prior
+            play_prior, drive_prior = season_hfa_prior(2023, RatingsConfig())
     """
     if cfg.hfa_prior_games <= 0 or cfg.hfa_prior_seasons <= 0:
         return None

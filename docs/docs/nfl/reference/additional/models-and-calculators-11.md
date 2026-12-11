@@ -85,11 +85,14 @@ fits the three components and reshapes into one wide per-team table with
 dense ranks and a net z-score.
 
 The per-play and drive fits shrink their home-field term toward the
-season's prior (`season_hfa_prior`: the games-weighted mean of the
+season's prior (`~sportsdataverse.nfl.nfl_prediction_constants.season_hfa_prior`: the games-weighted mean of the
 last `hfa_prior_seasons` full-season fits before it) with the weight of
 `hfa_prior_games` games, so a vintage built on a week or two of games
-does not take its home edge from those games alone; a full season keeps
-nearly all of its own. 1999, with no earlier season, fits it freely.
+does not take its home edge from those games alone. A fit on `n` games
+keeps about `n / (n + hfa_prior_games)` of its own term, so a full
+season (285 games: about 69%) moves a little too: on 2023 the drive home
+term goes from 0.035 to 0.011 EPA per drive and `fei_net` moves by at
+most 0.012. 1999, with no earlier season, fits it freely.
 
 The loaded pbp is down-selected to the ridge columns *before* any fit so
 no market column (`spread_line` / `vegas_wp`) can leak into the
@@ -313,7 +316,7 @@ Ridge-regress `resp_col` on offense + defense team indicators + HFA.
 
 League-agnostic (column names are arguments): builds the full offense/defense-indicator +
 intercept + home design and solves the ridge normal equations `beta = (X'WX + lam*R)^-1
-X'Wy`. Only team coefficients are penalised; the intercept (and, unless `penalize_home`,
+X'Wy`. Only team coefficients are penalized; the intercept (and, unless `penalize_home`,
 the home term) is free. Moved (T7.2) from `sportsdataverse.nfl.nfl_ratings`. Callers: NFL
 ratings, CFB adjusted EPA (via `hfa_col`) and basketball team strength (via `weight_col`);
 `cfb_ratings` uses the different `dropped_level_ridge`.
@@ -328,10 +331,10 @@ ratings, CFB adjusted EPA (via `hfa_col`) and basketball team strength (via `wei
 | `home_col` | `str` |  | Column naming the home team (HFA indicator is `off_col == home_col`). |
 | `resp_col` | `str` |  | Numeric response column (e.g. `epa`). |
 | `lam` | `float` |  | Ridge penalty applied to the team coefficients. |
-| `penalize_home` | `bool \| float` | `False` | Also penalise the home-field coefficient (default False): True by `lam`, a number by that penalty, pulling it toward `home_prior`. |
+| `penalize_home` | `bool \| float` | `False` | Also penalize the home-field coefficient (default False): True by `lam`, a number by that penalty, pulling it toward `home_prior`. |
 | `hfa_col` | `str \| None` | `None` | Numeric column used as the home regressor as-is (e.g. CFB's `+1` home offense / `0` neutral site / `-1` away), in place of the `off_col == home_col` indicator, which then goes unused. Must not contain nulls (raises `ValueError`). |
 | `weight_col` | `str \| None` | `None` | Optional per-row weight `W` (each finite and > 0, else `ValueError`): a row standing for that many identical rows, with `resp_col` their mean, gives the uncollapsed fit's coefficients. |
-| `home_prior` | `float` | `0.0` | The value a penalised home coefficient shrinks toward (default 0): the fit runs on `resp_col` less `home_prior` times the home regressor and adds it back. With no home contrast the returned home coefficient is `home_prior`. |
+| `home_prior` | `float` | `0.0` | The value a penalized home coefficient shrinks toward (default 0): the fit runs on `resp_col` less `home_prior` times the home regressor and adds it back. With no home contrast the returned home coefficient is `home_prior`. |
 
 **Returns**
 

@@ -91,7 +91,7 @@ def efficiency_ratings(
             window, and ``hfa_prior_games`` when ``hfa_prior`` is given);
             defaults to :class:`RatingsConfig`.
         hfa_prior: Home-offense EPA per play to shrink the home term toward
-            (``nfl_ratings`` passes :func:`season_hfa_prior`); None (default)
+            (``nfl_ratings`` passes :func:`~sportsdataverse.nfl.nfl_prediction_constants.season_hfa_prior`); None (default)
             fits it freely.
 
     Returns:
@@ -116,6 +116,7 @@ def _efficiency_fit(plays: pl.DataFrame, cfg: RatingsConfig, hfa_prior: float | 
         (pl.col("epa").is_not_null())
         & (pl.col("posteam").is_not_null())
         & (pl.col("defteam").is_not_null())
+        & (pl.col("home_team").is_not_null())
         & (pl.col("special") != 1)
         & (pl.col("qb_kneel") != 1)
         & (pl.col("qb_spike") != 1)
@@ -133,7 +134,7 @@ def _efficiency_fit(plays: pl.DataFrame, cfg: RatingsConfig, hfa_prior: float | 
         resp_col="epa",
         lam=cfg.ridge_lambda,
         **_home_prior_kwargs(
-            (clean["posteam"].cast(pl.Utf8) == clean["home_team"].cast(pl.Utf8)).fill_null(False),
+            clean["posteam"].cast(pl.Utf8) == clean["home_team"].cast(pl.Utf8),
             clean["game_id"].n_unique(),
             hfa_prior,
             cfg,
@@ -281,7 +282,7 @@ def fei_ratings(
             about a third) and, when ``hfa_prior`` is given,
             ``hfa_prior_games``. Defaults to :class:`RatingsConfig`.
         hfa_prior: Home-field EPA per drive to shrink the home term toward
-            (``nfl_ratings`` passes :func:`season_hfa_prior`); None (default)
+            (``nfl_ratings`` passes :func:`~sportsdataverse.nfl.nfl_prediction_constants.season_hfa_prior`); None (default)
             fits it freely.
 
     Returns:
@@ -450,11 +451,14 @@ def nfl_ratings(
     dense ranks and a net z-score.
 
     The per-play and drive fits shrink their home-field term toward the
-    season's prior (:func:`season_hfa_prior`: the games-weighted mean of the
+    season's prior (:func:`~sportsdataverse.nfl.nfl_prediction_constants.season_hfa_prior`: the games-weighted mean of the
     last ``hfa_prior_seasons`` full-season fits before it) with the weight of
     ``hfa_prior_games`` games, so a vintage built on a week or two of games
-    does not take its home edge from those games alone; a full season keeps
-    nearly all of its own. 1999, with no earlier season, fits it freely.
+    does not take its home edge from those games alone. A fit on ``n`` games
+    keeps about ``n / (n + hfa_prior_games)`` of its own term, so a full
+    season (285 games: about 69%) moves a little too: on 2023 the drive home
+    term goes from 0.035 to 0.011 EPA per drive and ``fei_net`` moves by at
+    most 0.012. 1999, with no earlier season, fits it freely.
 
     The loaded pbp is down-selected to the ridge columns *before* any fit so
     no market column (``spread_line`` / ``vegas_wp``) can leak into the
