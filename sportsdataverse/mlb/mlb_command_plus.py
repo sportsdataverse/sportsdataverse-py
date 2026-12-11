@@ -188,7 +188,8 @@ def mlb_command_plus(
         pitches: Output of :func:`sportsdataverse.mlb.mlb_pitch_features.pitch_features`
             (needs ``plate_x_abs``, ``plate_z_norm``, ``in_zone``,
             ``dist_from_heart``, ``balls``, ``strikes``, ``stand``,
-            ``p_throws``, ``pitch_type``).
+            ``p_throws``, ``pitch_type``, and ``game_type`` to select
+            ``season_type``).
         level: ``"pitch"`` (default) for per-pitch output, or ``"pitcher"``
             for a per-pitcher mean.
         season_type: ``"regular"`` (default, ``game_type == "R"``) or

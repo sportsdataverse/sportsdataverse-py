@@ -472,7 +472,7 @@ pitch. The location and count inputs need no per-pull baseline.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `pitches` | `DataFrame` |  | Output of `sportsdataverse.mlb.mlb_pitch_features.pitch_features` (needs `plate_x_abs`, `plate_z_norm`, `in_zone`, `dist_from_heart`, `balls`, `strikes`, `stand`, `p_throws`, `pitch_type`). |
+| `pitches` | `DataFrame` |  | Output of `sportsdataverse.mlb.mlb_pitch_features.pitch_features` (needs `plate_x_abs`, `plate_z_norm`, `in_zone`, `dist_from_heart`, `balls`, `strikes`, `stand`, `p_throws`, `pitch_type`, and `game_type` to select `season_type`). |
 | `level` | `str` | `'pitch'` | `"pitch"` (default) for per-pitch output, or `"pitcher"` for a per-pitcher mean. |
 | `season_type` | `str` | `'regular'` | `"regular"` (default, `game_type == "R"`) or `"postseason"` (`game_type` in `F`/`D`/`L`/`W`). |
 | `return_as_pandas` | `bool` | `False` | When `True`, return a `pandas.DataFrame`. |
@@ -536,7 +536,7 @@ falls back to a postseason-only grid, with a `UserWarning`.
 |---|---|---|---|
 | `start_dt` | `str` |  | Pull start date, `YYYY-MM-DD`. |
 | `end_dt` | `str` |  | Pull end date, `YYYY-MM-DD`. |
-| `puller` | `Optional[Callable[..., DataFrame]]` | `None` | Injectable Statcast search callable -- defaults to `sportsdataverse.mlb.mlb_statcast_extra.mlb_statcast_search`. |
+| `puller` | `Optional[Callable[..., DataFrame]]` | `None` | Injectable Statcast search callable -- defaults to `sportsdataverse.mlb.mlb_statcast_extra.mlb_statcast_search`; its frame must carry `game_type`. |
 | `park_factors` | `Optional[DataFrame]` | `None` | Pre-fetched park-factors frame (`team_id`, `hr_factor`); if `None`, fetched via `sportsdataverse.mlb.mlb_statcast.mlb_statcast_leaderboard_park_factors`. |
 | `season_type` | `str` | `'regular'` | `"regular"` (default, `game_type == "R"`) or `"postseason"` (`game_type` in `F`/`D`/`L`/`W`). |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
@@ -982,7 +982,7 @@ baseline.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `pitches` | `DataFrame` |  | Output of `sportsdataverse.mlb.mlb_pitch_features.pitch_features` (needs `velo_z`, `spin_z`, `pfx_x_z`, `pfx_z_z`, `release_pos_x_z`, `release_pos_z_z`, `extension_z`). |
+| `pitches` | `DataFrame` |  | Output of `sportsdataverse.mlb.mlb_pitch_features.pitch_features` (needs `velo_z`, `spin_z`, `pfx_x_z`, `pfx_z_z`, `release_pos_x_z`, `release_pos_z_z`, `extension_z`, and `game_type` to select `season_type`). |
 | `level` | `str` | `'pitch'` | `"pitch"` (default) for per-pitch output, or `"arsenal"` for a per `(pitcher, pitch_type)` mean. |
 | `season_type` | `str` | `'regular'` | `"regular"` (default, `game_type == "R"`) or `"postseason"` (`game_type` in `F`/`D`/`L`/`W`). |
 | `return_as_pandas` | `bool` | `False` | When `True`, return a `pandas.DataFrame`. |

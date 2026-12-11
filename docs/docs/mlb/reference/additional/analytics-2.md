@@ -24,7 +24,7 @@ The frame is first cut to one season type by Savant's `game_type`, as in
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `pitches` | `DataFrame` |  | Raw pitch frame carrying `pitcher`, `events`, and (optionally) `bb_type`. |
+| `pitches` | `DataFrame` |  | Raw pitch frame carrying `pitcher`, `events`, `game_type` and (optionally) `bb_type`. |
 | `season` | `int` |  | Season year (unused in the formula itself, carried through for join convenience with `x_era`). |
 | `season_type` | `str` | `'regular'` | `"regular"` (default, `game_type == "R"`) or `"postseason"` (`game_type` in `F`/`D`/`L`/`W`). |
 | `return_as_pandas` | `bool` | `False` | When `True`, return a `pandas.DataFrame`. |
@@ -108,7 +108,7 @@ table, so the two are on one scale.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `pitches` | `DataFrame` |  | Raw (or feature-substrate) pitch frame carrying `pitcher` and `estimated_woba_using_speedangle`. |
+| `pitches` | `DataFrame` |  | Raw (or feature-substrate) pitch frame carrying `pitcher`, `estimated_woba_using_speedangle` and `game_type`. |
 | `season` | `int` |  | Season year (selects the league baseline via `sportsdataverse.mlb.mlb_pitching_constants.get_baselines`). |
 | `season_type` | `str` | `'regular'` | `"regular"` (default, `game_type == "R"`) or `"postseason"` (`game_type` in `F`/`D`/`L`/`W`). |
 | `return_as_pandas` | `bool` | `False` | When `True`, return a `pandas.DataFrame`. |

@@ -800,7 +800,7 @@ Combined xERA + SIERA-like estimator (model ③).
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `pitches` | `DataFrame` |  | Raw pitch frame (from `sportsdataverse.mlb.mlb_statcast_search`). |
+| `pitches` | `DataFrame` |  | Raw pitch frame (from `sportsdataverse.mlb.mlb_statcast_search`), with `game_type`. |
 | `seasons` | `int` |  | Season year. |
 | `season_type` | `str` | `'regular'` | `"regular"` (default, `game_type == "R"`) or `"postseason"` (`game_type` in `F`/`D`/`L`/`W`). |
 | `return_as_pandas` | `bool` | `False` | When `True`, return a `pandas.DataFrame`. |

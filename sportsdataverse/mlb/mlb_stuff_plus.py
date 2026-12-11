@@ -139,7 +139,8 @@ def mlb_stuff_plus(
     Args:
         pitches: Output of :func:`sportsdataverse.mlb.mlb_pitch_features.pitch_features`
             (needs ``velo_z``, ``spin_z``, ``pfx_x_z``, ``pfx_z_z``,
-            ``release_pos_x_z``, ``release_pos_z_z``, ``extension_z``).
+            ``release_pos_x_z``, ``release_pos_z_z``, ``extension_z``, and
+            ``game_type`` to select ``season_type``).
         level: ``"pitch"`` (default) for per-pitch output, or ``"arsenal"``
             for a per ``(pitcher, pitch_type)`` mean.
         season_type: ``"regular"`` (default, ``game_type == "R"``) or

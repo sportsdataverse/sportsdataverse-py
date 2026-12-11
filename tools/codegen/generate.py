@@ -2486,6 +2486,7 @@ def _build_loader_docstring(ld: spec.Loader) -> str:
             lines.append(f"    SeasonNotFoundError: if a requested season is below {ld.min_season}.")
         if ld.season_types:
             lines.append("    ValueError: if ``season_type`` is not one of the choices above.")
+            lines.append("    TypeError: if ``season_type`` is passed by position (it is keyword-only).")
         lines.append("")
     lines.append("Example:")
     lines.append("    Quick start::")

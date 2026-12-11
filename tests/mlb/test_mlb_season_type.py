@@ -9,7 +9,6 @@ game type; see ``tests/fixtures/mlb_statcast/README.md``), never synthetic.
 
 from __future__ import annotations
 
-import warnings
 
 import numpy as np
 import polars as pl
@@ -28,6 +27,11 @@ from sportsdataverse.mlb.mlb_hitting_constants import (
 from sportsdataverse.mlb.mlb_pitch_era import mlb_pitch_era, siera_like, x_era
 from sportsdataverse.mlb.mlb_pitch_features import pitch_features
 from sportsdataverse.mlb.mlb_stuff_plus import STUFF_FEATURES, mlb_stuff_plus
+
+# The game-types fixture is a sample with more postseason than regular-season
+# rows; a real season has ~60x more regular-season rows, so the thin-fit warning
+# does not apply to it.
+pytestmark = pytest.mark.filterwarnings("ignore:season_type='postseason'. the regular-season fit has")
 
 FIXTURE = "tests/fixtures/mlb_statcast/search_game_types_2025.parquet"
 POSTSEASON = ["F", "D", "L", "W"]
@@ -247,9 +251,7 @@ def test_catcher_framing_takes_cover_only_the_season_type(pitches: pl.DataFrame)
             pl.col("description").is_in(["called_strike", "ball"])
             & pl.all_horizontal([pl.col(c).is_not_null() for c in zone])
         )
-        with warnings.catch_warnings():
-            warnings.simplefilter("ignore")
-            out = mlb_catcher_framing(pitches, season_type=season_type)
+        out = mlb_catcher_framing(pitches, season_type=season_type)
         assert out["takes"].sum() == takes.height
         assert set(out["catcher_id"]) == {str(c) for c in takes["fielder_2"].unique()}
 
@@ -262,6 +264,94 @@ def test_catcher_framing_postseason_scores_against_the_regular_season_zone(pitch
         own = mlb_catcher_framing(_of(pitches, POSTSEASON), season_type="postseason").sort("catcher_id")
     assert own["takes"].to_list() == full["takes"].to_list()
     assert not np.allclose(own["strikes_gained"].to_numpy(), full["strikes_gained"].to_numpy())
+
+
+def _fitted(name: str, frame: pl.DataFrame, season_type: str) -> pl.DataFrame:
+    """The four builders that fit on the pull, sorted on their key."""
+    if name == "xstats":
+        out = mlb_expected_stats("2025-01-01", "2025-12-01", puller=_puller(frame), season_type=season_type)
+        return out.sort("batter")
+    if name == "xhr":
+        out = mlb_expected_home_runs(
+            "2025-01-01", "2025-12-01", puller=_puller(frame), park_factors=FLAT_PARKS, season_type=season_type
+        )
+        return out.sort("batter")
+    if name == "oaa":
+        out = mlb_fielding_oaa(frame.filter(pl.col("type") == "X"), season_type=season_type, min_fit=20)
+        return out.sort("fielder_id", "position")
+    return mlb_catcher_framing(frame, season_type=season_type).sort("catcher_id")
+
+
+@pytest.mark.parametrize("name", ["xstats", "xhr", "oaa", "framing"])
+def test_regular_table_fits_and_scores_only_regular_rows(pitches: pl.DataFrame, name: str) -> None:
+    """Every value of the regular table, fitted ones included, is the table of
+    the regular-season rows alone: no other game type reaches its fit."""
+    whole = _fitted(name, pitches, "regular")
+    alone = _fitted(name, _of(pitches, ["R"]), "regular")
+    assert whole.height > 0
+    assert whole.equals(alone)
+
+
+@pytest.mark.parametrize(
+    ("name", "counts", "sums", "rates"),
+    [
+        ("xstats", ["pa", "ab"], [], ["xwoba", "xba", "xslg"]),
+        ("xhr", ["hr"], ["xhr_neutral", "xhr_park_adj"], []),
+        ("oaa", ["opportunities"], ["oaa"], []),
+        ("framing", ["takes"], ["strikes_gained", "framing_runs"], []),
+    ],
+)
+def test_postseason_outcomes_never_reach_the_fit(
+    pitches: pl.DataFrame, name: str, counts: list[str], sums: list[str], rates: list[str]
+) -> None:
+    """Doubling the postseason rows (as new games) doubles every postseason
+    count and sum and leaves every rate unchanged, which holds only while the
+    fit sees no postseason row."""
+    post = _of(pitches, POSTSEASON)
+    doubled = pl.concat([pitches, post.with_columns(pl.col("game_pk") + 10**9)])
+    one = _fitted(name, pitches, "postseason")
+    two = _fitted(name, doubled, "postseason")
+    assert one.height == two.height > 0
+    for c in counts:
+        assert (two[c] == 2 * one[c]).all(), c
+    for c in sums:
+        np.testing.assert_allclose(two[c].to_numpy(), 2 * one[c].to_numpy(), rtol=1e-9, atol=1e-9, err_msg=c)
+    for c in rates:
+        np.testing.assert_allclose(two[c].to_numpy(), one[c].to_numpy(), rtol=1e-9, atol=1e-12, err_msg=c)
+
+
+def test_null_game_type_rows_warn_and_drop(pitches: pl.DataFrame) -> None:
+    nulled = pitches.with_columns(
+        pl.when(pl.int_range(pl.len()) < 5).then(None).otherwise(pl.col("game_type")).alias("game_type")
+    )
+    with pytest.warns(UserWarning, match="5 rows have a null game_type"):
+        out = filter_season_type(nulled)
+    assert out.height == _of(nulled, ["R"]).height
+
+
+def test_a_frame_without_regular_rows_warns_for_the_regular_table(pitches: pl.DataFrame) -> None:
+    with pytest.warns(UserWarning, match="no regular-season"):
+        assert filter_season_type(_of(pitches, POSTSEASON)).height == 0
+
+
+def test_a_thin_regular_season_fit_warns_for_the_postseason(pitches: pl.DataFrame) -> None:
+    late_september = pl.concat([_of(pitches, ["R"]).head(5), _of(pitches, POSTSEASON)])
+    with pytest.warns(UserWarning, match="regular-season fit has 5 rows"):
+        assert season_type_fit_frame(late_september, "postseason").height == 5
+
+
+def test_pitch_features_postseason_only_pitcher_ignores_spring_training(pitches: pl.DataFrame) -> None:
+    """A pitcher with no regular-season pitch is standardized on his postseason
+    pitches, not on spring training ones."""
+    post = _of(pitches, POSTSEASON)
+    pid = post["pitcher"].mode()[0]
+    mine = post.filter(pl.col("pitcher") == pid)
+    spring = _of(pitches, ["S"]).with_columns(pl.lit(pid).cast(pitches["pitcher"].dtype).alias("pitcher"))
+    key = ["game_pk", "at_bat_number", "pitch_number"]
+    whole = _of(pitch_features(pl.concat([mine, spring])), POSTSEASON).sort(key)
+    alone = pitch_features(mine).sort(key)
+    for z in STUFF_FEATURES:
+        np.testing.assert_allclose(whole[z].to_numpy(), alone[z].to_numpy(), rtol=0, atol=1e-12)
 
 
 def test_season_type_fit_frame_is_the_regular_season(pitches: pl.DataFrame) -> None:

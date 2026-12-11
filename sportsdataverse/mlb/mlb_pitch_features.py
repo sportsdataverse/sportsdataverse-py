@@ -72,16 +72,24 @@ _SEQ_SCHEMA: dict = {
 }
 
 
-def _standardize(col: str, keys: "List[Union[str, pl.Expr]]", reference: "pl.Expr | None" = None) -> pl.Expr:
+def _standardize(
+    col: str,
+    keys: "List[Union[str, pl.Expr]]",
+    reference: "pl.Expr | None" = None,
+    fallback: "pl.Expr | None" = None,
+) -> pl.Expr:
     """z-score ``col`` within ``keys``, with the mean and SD taken over ``reference`` rows only.
 
-    ``reference`` is a boolean expression; a group with no reference row falls
-    back to all of its rows. ``None`` uses every row (the frame has no
+    ``reference`` is a boolean expression; a group with no reference row uses
+    its ``fallback`` rows (when given and present), else all of its rows. ``None`` uses every row (the frame has no
     ``game_type`` to pick a baseline from).
     """
     base = pl.col(col)
     if reference is not None:
-        use = pl.when(reference.any().over(keys)).then(reference).otherwise(pl.lit(True))
+        use = pl.when(reference.any().over(keys)).then(reference)
+        if fallback is not None:
+            use = use.when(fallback.any().over(keys)).then(fallback)
+        use = use.otherwise(pl.lit(True))
         base = pl.when(use).then(pl.col(col))
     mu = base.mean().over(keys)
     sd = base.std().over(keys)
@@ -175,9 +183,14 @@ def pitch_features(pitches: pl.DataFrame, *, return_as_pandas: bool = False) -> 
     # Regular-season baseline: spring-training / exhibition velocities (pitchers
     # still ramping up) must not move a pitcher's regular-season mean, and a
     # postseason pitch is measured against the same regular-season baseline.
-    regular = list(MLB_SEASON_TYPE_GAME_TYPES["regular"])
-    reference = pl.col("game_type").cast(pl.Utf8).is_in(regular) if "game_type" in df.columns else None
-    df = df.with_columns([_standardize(c, keys, reference) for c in _STD_ZNAME if c in df.columns])
+    # A pitcher-season with no regular-season pitch is measured against its
+    # postseason pitches, never its spring training / exhibition ones.
+    reference = fallback = None
+    if "game_type" in df.columns:
+        gt = pl.col("game_type").cast(pl.String)
+        reference = gt.is_in(list(MLB_SEASON_TYPE_GAME_TYPES["regular"]))
+        fallback = gt.is_in(list(MLB_SEASON_TYPE_GAME_TYPES["postseason"]))
+    df = df.with_columns([_standardize(c, keys, reference, fallback) for c in _STD_ZNAME if c in df.columns])
 
     zone_h = pl.col("sz_top") - pl.col("sz_bot")
     df = df.with_columns(

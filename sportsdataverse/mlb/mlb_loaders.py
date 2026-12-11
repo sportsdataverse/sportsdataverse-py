@@ -744,6 +744,7 @@ def load_mlb_expected_stats(seasons, return_as_pandas: bool = False, *, season_t
     Raises:
         SeasonNotFoundError: if a requested season is below 2015.
         ValueError: if ``season_type`` is not one of the choices above.
+        TypeError: if ``season_type`` is passed by position (it is keyword-only).
 
     Example:
         Quick start::
@@ -754,9 +755,9 @@ def load_mlb_expected_stats(seasons, return_as_pandas: bool = False, *, season_t
         raise ValueError(
             f"load_mlb_expected_stats: unknown season_type {season_type!r}; expected one of ('regular', 'postseason')"
         )
-    if not isinstance(return_as_pandas, bool):
+    if isinstance(return_as_pandas, str):
         raise TypeError(
-            f"load_mlb_expected_stats: return_as_pandas must be a bool, got {return_as_pandas!r}; pass season_type= by keyword"
+            f"load_mlb_expected_stats: return_as_pandas got the string {return_as_pandas!r}; pass season_type= by keyword"
         )
     frames, missing = [], []
     for season in _as_season_list(seasons):
@@ -822,6 +823,7 @@ def load_mlb_expected_hr(seasons, return_as_pandas: bool = False, *, season_type
     Raises:
         SeasonNotFoundError: if a requested season is below 2015.
         ValueError: if ``season_type`` is not one of the choices above.
+        TypeError: if ``season_type`` is passed by position (it is keyword-only).
 
     Example:
         Quick start::
@@ -832,9 +834,9 @@ def load_mlb_expected_hr(seasons, return_as_pandas: bool = False, *, season_type
         raise ValueError(
             f"load_mlb_expected_hr: unknown season_type {season_type!r}; expected one of ('regular', 'postseason')"
         )
-    if not isinstance(return_as_pandas, bool):
+    if isinstance(return_as_pandas, str):
         raise TypeError(
-            f"load_mlb_expected_hr: return_as_pandas must be a bool, got {return_as_pandas!r}; pass season_type= by keyword"
+            f"load_mlb_expected_hr: return_as_pandas got the string {return_as_pandas!r}; pass season_type= by keyword"
         )
     frames, missing = [], []
     for season in _as_season_list(seasons):
@@ -951,6 +953,7 @@ def load_mlb_oaa(seasons, return_as_pandas: bool = False, *, season_type: str = 
     Raises:
         SeasonNotFoundError: if a requested season is below 2015.
         ValueError: if ``season_type`` is not one of the choices above.
+        TypeError: if ``season_type`` is passed by position (it is keyword-only).
 
     Example:
         Quick start::
@@ -961,9 +964,9 @@ def load_mlb_oaa(seasons, return_as_pandas: bool = False, *, season_type: str = 
         raise ValueError(
             f"load_mlb_oaa: unknown season_type {season_type!r}; expected one of ('regular', 'postseason')"
         )
-    if not isinstance(return_as_pandas, bool):
+    if isinstance(return_as_pandas, str):
         raise TypeError(
-            f"load_mlb_oaa: return_as_pandas must be a bool, got {return_as_pandas!r}; pass season_type= by keyword"
+            f"load_mlb_oaa: return_as_pandas got the string {return_as_pandas!r}; pass season_type= by keyword"
         )
     frames, missing = [], []
     for season in _as_season_list(seasons):
@@ -1025,6 +1028,7 @@ def load_mlb_oaa_direction(seasons, return_as_pandas: bool = False, *, season_ty
     Raises:
         SeasonNotFoundError: if a requested season is below 2015.
         ValueError: if ``season_type`` is not one of the choices above.
+        TypeError: if ``season_type`` is passed by position (it is keyword-only).
 
     Example:
         Quick start::
@@ -1035,9 +1039,9 @@ def load_mlb_oaa_direction(seasons, return_as_pandas: bool = False, *, season_ty
         raise ValueError(
             f"load_mlb_oaa_direction: unknown season_type {season_type!r}; expected one of ('regular', 'postseason')"
         )
-    if not isinstance(return_as_pandas, bool):
+    if isinstance(return_as_pandas, str):
         raise TypeError(
-            f"load_mlb_oaa_direction: return_as_pandas must be a bool, got {return_as_pandas!r}; pass season_type= by keyword"
+            f"load_mlb_oaa_direction: return_as_pandas got the string {return_as_pandas!r}; pass season_type= by keyword"
         )
     frames, missing = [], []
     for season in _as_season_list(seasons):
@@ -1102,6 +1106,7 @@ def load_mlb_catcher_framing(seasons, return_as_pandas: bool = False, *, season_
     Raises:
         SeasonNotFoundError: if a requested season is below 2015.
         ValueError: if ``season_type`` is not one of the choices above.
+        TypeError: if ``season_type`` is passed by position (it is keyword-only).
 
     Example:
         Quick start::
@@ -1112,9 +1117,9 @@ def load_mlb_catcher_framing(seasons, return_as_pandas: bool = False, *, season_
         raise ValueError(
             f"load_mlb_catcher_framing: unknown season_type {season_type!r}; expected one of ('regular', 'postseason')"
         )
-    if not isinstance(return_as_pandas, bool):
+    if isinstance(return_as_pandas, str):
         raise TypeError(
-            f"load_mlb_catcher_framing: return_as_pandas must be a bool, got {return_as_pandas!r}; pass season_type= by keyword"
+            f"load_mlb_catcher_framing: return_as_pandas got the string {return_as_pandas!r}; pass season_type= by keyword"
         )
     frames, missing = [], []
     for season in _as_season_list(seasons):
@@ -1178,6 +1183,7 @@ def load_mlb_xera(seasons, return_as_pandas: bool = False, *, season_type: str =
     Raises:
         SeasonNotFoundError: if a requested season is below 2015.
         ValueError: if ``season_type`` is not one of the choices above.
+        TypeError: if ``season_type`` is passed by position (it is keyword-only).
 
     Example:
         Quick start::
@@ -1188,9 +1194,9 @@ def load_mlb_xera(seasons, return_as_pandas: bool = False, *, season_type: str =
         raise ValueError(
             f"load_mlb_xera: unknown season_type {season_type!r}; expected one of ('regular', 'postseason')"
         )
-    if not isinstance(return_as_pandas, bool):
+    if isinstance(return_as_pandas, str):
         raise TypeError(
-            f"load_mlb_xera: return_as_pandas must be a bool, got {return_as_pandas!r}; pass season_type= by keyword"
+            f"load_mlb_xera: return_as_pandas got the string {return_as_pandas!r}; pass season_type= by keyword"
         )
     frames, missing = [], []
     for season in _as_season_list(seasons):
@@ -1251,6 +1257,7 @@ def load_mlb_stuff_plus(seasons, return_as_pandas: bool = False, *, season_type:
     Raises:
         SeasonNotFoundError: if a requested season is below 2015.
         ValueError: if ``season_type`` is not one of the choices above.
+        TypeError: if ``season_type`` is passed by position (it is keyword-only).
 
     Example:
         Quick start::
@@ -1261,9 +1268,9 @@ def load_mlb_stuff_plus(seasons, return_as_pandas: bool = False, *, season_type:
         raise ValueError(
             f"load_mlb_stuff_plus: unknown season_type {season_type!r}; expected one of ('regular', 'postseason')"
         )
-    if not isinstance(return_as_pandas, bool):
+    if isinstance(return_as_pandas, str):
         raise TypeError(
-            f"load_mlb_stuff_plus: return_as_pandas must be a bool, got {return_as_pandas!r}; pass season_type= by keyword"
+            f"load_mlb_stuff_plus: return_as_pandas got the string {return_as_pandas!r}; pass season_type= by keyword"
         )
     frames, missing = [], []
     for season in _as_season_list(seasons):
@@ -1327,6 +1334,7 @@ def load_mlb_command_plus(seasons, return_as_pandas: bool = False, *, season_typ
     Raises:
         SeasonNotFoundError: if a requested season is below 2015.
         ValueError: if ``season_type`` is not one of the choices above.
+        TypeError: if ``season_type`` is passed by position (it is keyword-only).
 
     Example:
         Quick start::
@@ -1337,9 +1345,9 @@ def load_mlb_command_plus(seasons, return_as_pandas: bool = False, *, season_typ
         raise ValueError(
             f"load_mlb_command_plus: unknown season_type {season_type!r}; expected one of ('regular', 'postseason')"
         )
-    if not isinstance(return_as_pandas, bool):
+    if isinstance(return_as_pandas, str):
         raise TypeError(
-            f"load_mlb_command_plus: return_as_pandas must be a bool, got {return_as_pandas!r}; pass season_type= by keyword"
+            f"load_mlb_command_plus: return_as_pandas got the string {return_as_pandas!r}; pass season_type= by keyword"
         )
     frames, missing = [], []
     for season in _as_season_list(seasons):

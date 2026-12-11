@@ -197,8 +197,9 @@ def pull_statcast_season(
         season: Four-digit season year.
         puller: Injectable date-range puller -- defaults to
             :func:`sportsdataverse.mlb.mlb_statcast_extra.mlb_statcast_search`;
-            pass ``mlb_statcast_search_minors``/``_wbc`` to reuse this pipeline
-            for the minors/WBC search routes.
+            pass ``mlb_statcast_search_minors`` to reuse this pipeline for the
+            minors search route. The WBC route is not supported: see
+            :func:`filter_season_type`.
         player_type: ``"batter"`` or ``"pitcher"`` (Savant's search parameter).
 
     Returns:
@@ -259,9 +260,15 @@ def season_type_game_types(season_type: str) -> tuple[str, ...]:
 def filter_season_type(pitches: pl.DataFrame, season_type: str = "regular") -> pl.DataFrame:
     """Keep the rows of a Savant pitch frame that belong to one season type.
 
-    The codes are MLB's: a World Baseball Classic or minor-league pull uses
-    ``game_type`` differently (the WBC codes its rounds F/D/L/W), so do not run
-    the MLB builders on one.
+    The codes are MLB's. A minor-league pull goes through when it codes its
+    regular season ``R``. A World Baseball Classic pull codes its rounds
+    F/D/L/W, so its regular-season table comes back empty (with a warning) and
+    its pool play would land in the postseason table: do not run the MLB
+    builders on one.
+
+    Rows with a null ``game_type`` belong to no season type and are dropped
+    with a warning naming how many, and a non-empty frame that holds no
+    regular-season row warns too.
 
     Every MLB model builder that reads a Savant pull applies this first, so a
     whole-year pull (see :func:`pull_statcast_season`) never mixes spring
@@ -299,7 +306,22 @@ def filter_season_type(pitches: pl.DataFrame, season_type: str = "regular") -> p
             f"{season_type!r} season type, but the frame has no 'game_type' column "
             "(a Savant pull cached before game_type was kept: delete it and pull again)"
         )
-    return pitches.filter(pl.col("game_type").cast(pl.Utf8).is_in(list(codes)))
+    n_null = pitches["game_type"].null_count()
+    if n_null:
+        warnings.warn(
+            f"{n_null} rows have a null game_type and belong to no season type; they are dropped",
+            UserWarning,
+            stacklevel=2,
+        )
+    out = pitches.filter(pl.col("game_type").cast(pl.String).is_in(list(codes)))
+    if season_type == "regular" and out.height == 0 and pitches.height > n_null:
+        warnings.warn(
+            f"no regular-season (game_type 'R') rows among {pitches.height} rows; the game_type "
+            f"values are {sorted(pitches['game_type'].drop_nulls().cast(pl.String).unique().to_list())}",
+            UserWarning,
+            stacklevel=2,
+        )
+    return out
 
 
 def season_type_fit_frame(pitches: pl.DataFrame, season_type: str = "regular") -> pl.DataFrame:
@@ -320,7 +342,9 @@ def season_type_fit_frame(pitches: pl.DataFrame, season_type: str = "regular") -
     Returns:
         The regular-season rows of ``pitches``. For ``"postseason"``, when the
         frame holds no regular-season rows at all (a pull of October dates
-        only), the postseason rows themselves, with a ``UserWarning``.
+        only), the postseason rows themselves, with a ``UserWarning``. A
+        postseason fit on fewer regular-season rows than postseason rows (a
+        pull that starts in late September) warns too.
 
     Raises:
         ValueError: ``season_type`` is unknown, or ``pitches`` has no
@@ -329,16 +353,28 @@ def season_type_fit_frame(pitches: pl.DataFrame, season_type: str = "regular") -
     Example:
         Quick start::
 
-            from sportsdataverse.mlb.mlb_hitting_constants import season_type_fit_frame
-
-            from sportsdataverse.mlb.mlb_hitting_constants import pull_statcast_season
+            from sportsdataverse.mlb.mlb_hitting_constants import pull_statcast_season, season_type_fit_frame
 
             pitches = pull_statcast_season(2024)
             fit_rows = season_type_fit_frame(pitches, "postseason")
     """
     season_type_game_types(season_type)
-    regular = filter_season_type(pitches, "regular")
-    if season_type == "regular" or regular.height > 0:
+    if season_type == "regular":
+        return filter_season_type(pitches, "regular")
+    with warnings.catch_warnings():
+        # the builder's own postseason filter warns about null game_type rows;
+        # an October-only frame gets the fit warning below, not a second one
+        warnings.simplefilter("ignore", UserWarning)
+        regular = filter_season_type(pitches, "regular")
+        n_post = filter_season_type(pitches, "postseason").height
+    if regular.height > 0:
+        if regular.height < n_post:
+            warnings.warn(
+                f"season_type='postseason': the regular-season fit has {regular.height} rows against "
+                f"{n_post} postseason rows; pull the whole season for a stable fit",
+                UserWarning,
+                stacklevel=2,
+            )
         return regular
     warnings.warn(
         "season_type='postseason': the frame holds no regular-season (game_type 'R') rows to fit on, "

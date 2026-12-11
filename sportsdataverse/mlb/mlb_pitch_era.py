@@ -105,8 +105,8 @@ def x_era(
     table, so the two are on one scale.
 
     Args:
-        pitches: Raw (or feature-substrate) pitch frame carrying ``pitcher``
-            and ``estimated_woba_using_speedangle``.
+        pitches: Raw (or feature-substrate) pitch frame carrying ``pitcher``,
+            ``estimated_woba_using_speedangle`` and ``game_type``.
         season: Season year (selects the league baseline via
             :func:`sportsdataverse.mlb.mlb_pitching_constants.get_baselines`).
         season_type: ``"regular"`` (default, ``game_type == "R"``) or
@@ -167,8 +167,8 @@ def siera_like(
     :func:`x_era`.
 
     Args:
-        pitches: Raw pitch frame carrying ``pitcher``, ``events``, and
-            (optionally) ``bb_type``.
+        pitches: Raw pitch frame carrying ``pitcher``, ``events``,
+            ``game_type`` and (optionally) ``bb_type``.
         season: Season year (unused in the formula itself, carried through
             for join convenience with :func:`x_era`).
         season_type: ``"regular"`` (default, ``game_type == "R"``) or
@@ -227,7 +227,8 @@ def mlb_pitch_era(
     """Combined xERA + SIERA-like estimator (model ③).
 
     Args:
-        pitches: Raw pitch frame (from :func:`sportsdataverse.mlb.mlb_statcast_search`).
+        pitches: Raw pitch frame (from :func:`sportsdataverse.mlb.mlb_statcast_search`),
+            with ``game_type``.
         seasons: Season year.
         season_type: ``"regular"`` (default, ``game_type == "R"``) or
             ``"postseason"`` (``game_type`` in ``F``/``D``/``L``/``W``).

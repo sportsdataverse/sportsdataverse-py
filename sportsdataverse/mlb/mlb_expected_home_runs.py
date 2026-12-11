@@ -232,7 +232,8 @@ def mlb_expected_home_runs(
         start_dt: Pull start date, ``YYYY-MM-DD``.
         end_dt: Pull end date, ``YYYY-MM-DD``.
         puller: Injectable Statcast search callable -- defaults to
-            :func:`sportsdataverse.mlb.mlb_statcast_extra.mlb_statcast_search`.
+            :func:`sportsdataverse.mlb.mlb_statcast_extra.mlb_statcast_search`;
+            its frame must carry ``game_type``.
         park_factors: Pre-fetched park-factors frame (``team_id``, ``hr_factor``);
             if ``None``, fetched via
             :func:`sportsdataverse.mlb.mlb_statcast.mlb_statcast_leaderboard_park_factors`.

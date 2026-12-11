@@ -17,6 +17,7 @@ import json
 import warnings
 from pathlib import Path
 
+import numpy as np
 import polars as pl
 import pytest
 
@@ -25,6 +26,11 @@ from sportsdataverse.mlb import mlb_loaders
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures"
 URLS = json.loads((FIXTURES / "mlb_release" / "season_type_urls.json").read_text(encoding="utf-8"))
 GAME_TYPES = FIXTURES / "mlb_statcast" / "search_game_types_2025.parquet"
+
+# The game-types fixture is a sample with more postseason than regular-season
+# rows; a real season has ~60x more regular-season rows, so the thin-fit warning
+# does not apply to it.
+pytestmark = pytest.mark.filterwarnings("ignore:season_type='postseason'. the regular-season fit has")
 
 RELEASES = "https://github.com/sportsdataverse/sportsdataverse-data/releases/download"
 
@@ -109,6 +115,15 @@ def test_positional_season_type_is_refused_not_read_as_pandas(monkeypatch, fn):
     with pytest.raises(TypeError, match="season_type= by keyword"):
         getattr(mlb_loaders, fn)(2024, "postseason")
     assert calls == []
+
+
+@pytest.mark.parametrize("flag", [np.True_, 1, 0, None])
+def test_non_bool_return_as_pandas_still_works(monkeypatch, flag):
+    """Only a string in return_as_pandas is refused; truthy values keep working."""
+    calls = _recorder(monkeypatch, lambda url: pl.DataFrame({"season": [2024]}))
+    out = mlb_loaders.load_mlb_oaa(2024, flag)
+    assert calls == [f"{RELEASES}/mlb_fielding_models/mlb_oaa_2024.parquet"]
+    assert isinstance(out, pl.DataFrame) is (not flag)
 
 
 def test_batter_projection_has_no_postseason_variant():
