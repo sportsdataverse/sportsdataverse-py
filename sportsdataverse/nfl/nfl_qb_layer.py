@@ -46,8 +46,9 @@ from sportsdataverse.nfl.nfl_prediction_constants import (
     RatingsConfig,
     get_constants,
     get_qb_layer_constants,
+    season_hfa_prior,
 )
-from sportsdataverse.nfl.nfl_ratings import efficiency_ratings
+from sportsdataverse.nfl.nfl_ratings import efficiency_ratings, tapered_ratings_config
 
 __all__ = [
     "nfl_expected_starters",
@@ -641,8 +642,7 @@ def nfl_qb_predict_games(
         window = plays.filter((pl.col("season") == season) & (pl.col("gameday") < as_of))
         if window.height == 0:
             continue
-        eff = efficiency_ratings(window, config=rcfg)
-        net = dict(zip(eff["team_id"].to_list(), eff["adj_net"].to_list(), strict=True))
+        net = _base_arm_net(window, sched, season, rcfg)
         values = nfl_qb_values(db, as_of_date=as_of, config=cfg)
         vmap = dict(zip(values["qb_id"].to_list(), values["qb_value"].to_list(), strict=True))
         expo = _exposure(db, values, season, as_of)
@@ -663,6 +663,18 @@ def nfl_qb_predict_games(
     return pl.DataFrame(rows, schema=_PREDICT_SCHEMA) if rows else pl.DataFrame(schema=_PREDICT_SCHEMA)
 
 
+def _base_arm_net(window: pl.DataFrame, sched: pl.DataFrame, season: int, rcfg: RatingsConfig) -> dict[str, float]:
+    """``adj_net`` by team as the base arm (``nfl_ratings`` + ``nfl_predict_games``) fits it: same prior and taper."""
+    prior = season_hfa_prior(season, rcfg)
+    games = sched.select("game_id", "season", "week", pl.col("_date").alias("gameday"))
+    eff = efficiency_ratings(
+        window,
+        config=tapered_ratings_config(rcfg, window, games),
+        hfa_prior=None if prior is None else prior[0],
+    )
+    return dict(zip(eff["team_id"].to_list(), eff["adj_net"].to_list(), strict=True))
+
+
 def _prep_games_and_plays(schedule: pl.DataFrame, pbp: pl.DataFrame) -> tuple[pl.DataFrame, pl.DataFrame]:
     """Typed schedule (relocated codes, game date, neutral flag) and the ridge plays dated by game."""
     sched = schedule.with_columns(
@@ -675,7 +687,10 @@ def _prep_games_and_plays(schedule: pl.DataFrame, pbp: pl.DataFrame) -> tuple[pl
         _team("away_team"),
     )
     plays = pbp.select(
-        *_RIDGE_COLS, pl.col("season").cast(pl.Int64), _to_date("game_date").alias("gameday")
+        *_RIDGE_COLS,
+        pl.col("season").cast(pl.Int64),
+        pl.col("week").cast(pl.Int64),
+        _to_date("game_date").alias("gameday"),
     ).with_columns(pl.col("game_id").cast(pl.Utf8), *(_team(c) for c in ("posteam", "defteam", "home_team")))
     return sched, plays
 

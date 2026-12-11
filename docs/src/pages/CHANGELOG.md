@@ -971,12 +971,15 @@ section and in the 0.2.0b1 section (on the docs site, in the changelog archive).
   cfbseedR does, instead of averaging opponents' win pct per game; values change wherever opponents played unequal
   conference game counts, and with them generic-cascade SOV/SOS tiebreaks and the no-rankings CFP seed order. (#1060)
 - **CFB:** `cfb_standings` conference ranking is about 2x faster on large simulation stacks. (#1058)
+- **CFB:** `fei_ratings` / `cfb_ratings` report `fei_off` / `fei_def` / `fei_net` relative to the average team
+  (0 = average) instead of the ridge's reference team, the first team id as text; ranks are unchanged. (#1625)
 - **CFB:** `rating_intervals` is now marked experimental: it warns when called and its docstring and `adj_net_lo` /
   `adj_net_hi` descriptions say it failed its pre-registered coverage gate (49% against a 75-85% band). It stays out
   of published datasets until a re-registered version passes. (#1380)
 - **CFB:** EP, WP (spread and naive), FG, xPass, two-point and both CP boosters are retrained on finals
   reprocessed with the current processor (2004-2026; air-yards CP 2025-2026); the WP overtime correction
   is refit. (#1448)
+- **CFB:** published `cfb_ratings` seasons keep the old reference-team levels until the release is rebuilt. (#1625)
 - **CFB:** the processed pbp's `series` follows cfbfastR's `new_series` rule (`add_fixed_drives_series(series_from=)`),
   read past timeouts, which never start a series; `load_cfb_pbp` documents the fixed-drive / series columns. (#1557)
 - **CFB:** WP models now read the published `pos_team_receives_2H_kickoff` as given; they were retrained on the
@@ -1003,6 +1006,7 @@ section and in the 0.2.0b1 section (on the docs site, in the changelog archive).
 - **College pregame projections:** the women's `rated_home_prob` is now `Phi(1.1603 * exp_home_margin / margin_sd)`
   (`PREGAME_PROB_CALIBRATION`); it was under-confident (pre-registered 2026 holdout: slope 1.23 -> 1.04, log loss
   -0.0035). The men's number, margins, ratings and the pbp `pregame_home_prob` are unchanged. (#1458)
+- **Common:** `opponent_adjusted_ridge` gains `home_prior`, the value a penalized home term shrinks toward. (#1625)
 - **conda:** the recipe's `python_min` is 3.11 and it lists `cyclopts` and `rich`, the `sdv` CLI's dependencies;
   pip installs keep the 3.10 floor. (#1057)
 - **Docs site:** the home page's Data sources strip reads `docs/src/data/providers.json`, which codegen writes from
@@ -1119,6 +1123,15 @@ section and in the 0.2.0b1 section (on the docs site, in the changelog archive).
   (2024-2025 holdout MAE -0.127) and nfl-data's team summaries now use it, not `pre598`. (#1386)
 - **NFL:** `load_nfl_model_pbp` documents the 2026 asset's 463 columns, every one described; `series` and
   `series_success` are Int64 in every season, cast at load until 1999-2025 are republished. (#1618)
+- **NFL:** `RatingsConfig.hfa_prior_games` / `hfa_prior_seasons` / `hfa_prior_taper` set the prior (4096 / 3 / 2;
+  0 games fits freely); `efficiency_ratings` / `fei_ratings` take `hfa_prior=` and apply its weight untapered, and
+  fit freely by default. (#1625)
+- **NFL:** in-season `nfl_ratings` vintages move (most early) and final ratings don't: the `adj_*` / `fei_*` home
+  term is pulled toward the prior seasons' mean (`season_hfa_prior`) with a weight that falls with the regular-season
+  games played to exactly 0 at the last one (`hfa_prior_weight`); a full season is the free fit. (#1625)
+- **NFL:** published `nfl_ratings_weekly` vintages keep the free home term until that release is rebuilt; the
+  `fit_pregame` spine constants, the QB layer and `nfl_player_props` read those ratings. (#1625)
+- **NFL:** the QB layer's base arm (`nfl_qb_layer`) uses the same tapered prior as `nfl_ratings`. (#1625)
 - **NFL:** with filesystem caching on, a `load_nfl_model_pbp` frame cached before this release keeps
   Int32 `series` and `series_success` until it expires (24 hours by default): call
   `sportsdataverse.nfl.clear_cache()` after upgrading. (#1618)
@@ -1398,6 +1411,9 @@ section and in the 0.2.0b1 section (on the docs site, in the changelog archive).
   rows in the 2004-26 releases booked six points, 96 a fumble). (#1257)
 - **CFB:** a two-point rush (failed or not) is no longer `scoring_play`, matching cfbfastR's taxonomy;
   EPA and WP are unchanged. (#1429)
+- **CFB:** about 275 runs and passes (2004-26) ESPN filed at down 0 or the 0/100 get a spot from the text, the drive's
+  last snap or the touchback, and a down where one is recoverable (17 stay null); the snap-state checks skip ESPN's
+  "End of OT" and "X ball on Y 25" notes typed as plays. 401761632's overtime touchdown keeps its WPA. (#1628)
 - **CFB:** Conference USA keeps its 2024 cascade (CFP clause, composite, APR) through 2024; from 2025 it uses
   common opponents, a common-opponent descent, average computer ranking and opponents' win pct. (#1146)
 - **CFB:** ESPN's blank period-0 rows are dropped, and a period-0 play with text takes its neighbor's period; a
@@ -1964,6 +1980,11 @@ section and in the 0.2.0b1 section (on the docs site, in the changelog archive).
 - **NHL / PWHL:** special-teams value gave every skater on a PP/PK unit the unit's whole gap to the league rate, so GAR
   counted each PP goal ~5x and PK goal ~4x; each skater now takes an equal share. The NHL PP/PK rate is refitted on the
   retrained xG, 6.2 -> 5.91 xGF/60 (`tools/fit_nhl_special_teams_rates.py`). (#1211)
+- **NHL in-game WP:** a 2010-2020 shootout game's last rows now read near 0.5, as they do from 2021 on; its winner is
+  the side with more shootout `GOAL` events in the pbp (the schedule's scores are a placeholder through 2023). (#1627)
+- **NHL in-game WP:** every shootout row scores as tied overtime. The 2010-2020 pbp adds the winner's shootout goal to
+  the score, sometimes before the shootout is decided, and `nhl_in_game_win_prob` read it as a lead and settled the
+  game at 1 / 0 (3,011 rows). The model file is unchanged. (#1627)
 - **NHL:** `build_stints` gave intervals with no event a null `strength_state`, so ~23% of game time fell out of
   RAPM, WAR TOI, special-teams and unit ratings, and the 5v5 xG rate read 3.5/60 for ~2.7. (#1213)
 - **NHL:** `ensure_xg_models` checks cached xG boosters against the `nhl_xg_models` release

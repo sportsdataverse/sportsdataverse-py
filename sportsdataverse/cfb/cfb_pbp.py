@@ -1872,6 +1872,205 @@ def _repair_period_zero(plays: pl.DataFrame) -> pl.DataFrame:
     )
 
 
+#: A touchdown's gain is its distance to the end zone: "Lincoln Pare 1 Yd Run (Tyler Robles Kick)",
+#: "... pass complete to Diondre Overton for 8 yds for a TD", "... for a 11 yard touchdown".
+# ESPN period markers and 2011-13 possession notes it sometimes types as a run or a pass
+_SNAP_NOTE_RE = r"(?i)^\s*(?:(?:end|start) of\b|\S+ ball on \S+ \d{1,2}\.?\s*$)"
+_TD_GAIN_RE = r"(?i)\b(\d{1,3}) Yd (?:Run|Rush|pass)\b|\bfor (?:a )?(\d{1,3})[ -](?:yards?|yds?|yd)\b"
+
+
+def _prev_snap(col: str) -> pl.Expr:
+    """``col`` on the last row before this one that is not a timeout or period marker (null if null there).
+
+    Each real row heads a group of the markers after it, and the row before any row is in the group of
+    the last real row before it.
+    """
+    real = ~pl.col("type.text").str.contains(r"(?i)^(?:timeout|end\b)").fill_null(False)
+    return pl.when(real).then(pl.col(col)).first().over(real.cast(pl.Int32).cum_sum()).shift(1)
+
+
+def _snap_spot_expr(has: set[str], scrimmage: pl.Expr, down_bad: pl.Expr, spot_bad: pl.Expr) -> tuple[pl.Expr, pl.Expr]:
+    """The repaired ``start.yardsToEndzone`` and the touchdown mask (see ``_repair_snap_spot_and_down``)."""
+    text = pl.col("text").cast(pl.String).fill_null("")
+    turnover = text.str.contains(r"(?i)intercept|fumble")
+    # a touchdown the row itself scores: 2012 types some plain completions "Passing Touchdown" (scoringPlay False)
+    scored = text.str.contains(r"(?i)touchdown|\bTD\b")
+    if "scoringPlay" in has:
+        scored = scored | pl.col("scoringPlay").eq(True).fill_null(False)
+    td = scrimmage & pl.col("type.text").str.contains(r"(?i)touchdown").fill_null(False) & ~turnover & scored
+    td_gain = pl.coalesce(
+        text.str.extract(_TD_GAIN_RE, 1).cast(pl.Int64, strict=False),
+        text.str.extract(_TD_GAIN_RE, 2).cast(pl.Int64, strict=False),
+        # ESPN's own gain when the text names none; its 100 on a "0 Yd pass" is no distance
+        pl.when(pl.col("statYardage").is_between(1, 99)).then(pl.col("statYardage")) if "statYardage" in has else None,
+    )
+
+    prev_spot = pl.lit(None, dtype=pl.Int64)
+    if {"end.yardsToEndzone", "start.pos_team.id", "end.pos_team.id"} <= has:
+        # only within one possession: across a punt or a score ESPN files the end spot in the kicking team's frame
+        same_drive = (_prev_snap("start.pos_team.id") == pl.col("start.pos_team.id")) & (
+            _prev_snap("end.pos_team.id") == pl.col("start.pos_team.id")
+        )
+        prev_spot = pl.when(same_drive.fill_null(False)).then(_prev_snap("end.yardsToEndzone")).otherwise(None)
+    # a kickoff's end spot is still ESPN's 0 here: a touchback puts the snap at the 25 (2012 on), the 20 before
+    # (one downed at the 0 is dead in the end zone too: 2006's "kickoff for 65 yards downed at the Bayl 0")
+    prev_text = _prev_snap("text").cast(pl.String)
+    touchback = _prev_snap("type.text").str.contains(r"(?i)kickoff").fill_null(False) & prev_text.str.contains(
+        r"(?i)touchback|downed at the \S+ 0\b"
+    ).fill_null(False)
+    touchback_spot = cfb_touchback_yardline_expr(pl.col("season")) if "season" in has else pl.lit(75)
+    end_plus_gain = pl.lit(None, dtype=pl.Int64)
+    if {"end.yardsToEndzone", "statYardage", "start.team.id", "end.team.id"} <= has:
+        kept = (pl.col("start.team.id") == pl.col("end.team.id")) & ~text.str.contains(r"(?i)penalty") & ~turnover
+        end_plus_gain = (
+            pl.when(kept.fill_null(False) & pl.col("end.yardsToEndzone").is_between(1, 99))
+            .then(pl.col("end.yardsToEndzone") + pl.col("statYardage"))
+            .otherwise(None)
+        )
+    # a loss from ESPN's 0 only adds up from the defense's goal line ("loss of 24 yards to the NCSt 24")
+    lost_from_0 = pl.lit(False)
+    if "statYardage" in has:
+        lost_from_0 = ((pl.col("start.yardsToEndzone") <= 0) & (pl.col("statYardage") < 0)).fill_null(False)
+    overtime = (pl.col("period.number") >= 5).fill_null(False) if "period.number" in has else pl.lit(False)
+    spot = pl.col("start.yardsToEndzone")
+    new_spot = (
+        pl.when(td & (down_bad | spot_bad) & td_gain.is_not_null())
+        .then(td_gain.clip(1, 99))
+        .when(spot_bad & prev_spot.is_between(1, 99).fill_null(False))
+        .then(prev_spot)
+        .when(spot_bad & touchback)
+        .then(touchback_spot)
+        .when(spot_bad & ~td & end_plus_gain.is_between(1, 99).fill_null(False))
+        .then(end_plus_gain)
+        .when(spot_bad & td)
+        .then(pl.when(spot <= 0).then(pl.lit(1)))  # a touchdown at the 0 ran in from inside the 1; at 100, unknown
+        .when(spot_bad & overtime)
+        .then(pl.lit(25))  # every overtime possession starts at the 25
+        .when(spot_bad & lost_from_0)
+        .then(pl.lit(1))  # the 1, so its EPA stays the loss ESPN's own end spot and gain describe
+        .when(spot_bad)
+        .then(pl.lit(99))  # the drive's first snap from the offense's own goal line, as ESPN's gain has it
+        .otherwise(spot)
+    )
+    return new_spot, td
+
+
+def _snap_prev_state(has: set[str]) -> tuple[pl.Expr, pl.Expr]:
+    """Whether the snap before ended at this spot with a down 1-4 for this offense, and whether this snap opens a possession."""
+    spot = pl.col("start.yardsToEndzone")
+    # a kickoff row already names the receiver as its pos_team, so the snap after it opens a possession too
+    after_kickoff = _prev_snap("type.text").str.contains(r"(?i)kickoff").fill_null(False)
+    prev_ok = pl.lit(False)
+    if {"end.down", "end.distance", "end.yardsToEndzone"} <= has:
+        prev_ok = (_prev_snap("end.yardsToEndzone") == spot) & _prev_snap("end.down").is_between(1, 4)
+        if {"start.pos_team.id", "end.pos_team.id"} <= has:  # the snap before left this offense the ball
+            prev_ok = prev_ok & (_prev_snap("end.pos_team.id") == pl.col("start.pos_team.id"))
+        prev_ok = prev_ok.fill_null(False) & ~after_kickoff  # a kickoff's end state is not a down to carry on
+    new_possession = after_kickoff
+    if "start.pos_team.id" in has:
+        new_possession = new_possession | (_prev_snap("start.pos_team.id") != pl.col("start.pos_team.id")).fill_null(
+            True
+        )
+    return prev_ok, new_possession
+
+
+def _repair_snap_spot_and_down(play_df: pl.DataFrame) -> pl.DataFrame:
+    """Give a run or pass with ESPN's impossible snap state a real spot and, where it can, a down (NM-0319).
+
+    Runs once the rush / pass flags are final. What ``__helper_cfb_pbp_features`` leaves behind: ESPN's
+    down 0 on 2004-05 drive starts and on scoring-summary touchdown rows (overtime most of all), one 2010
+    down 5, and spots of 0, 100 or past 100 (about 275 rows 2004-26). Nulling them (the parallel NM-0293
+    branch) nulled WPA on real plays, 401761632's game-winning overtime touchdown among them.
+
+    * Spot. A touchdown run or catch the row scores started as far out as it gained (its text's "1 Yd
+      Run" or "for 8 yds", else ESPN's gain), the rule the try-sentinel repair already uses, also when
+      only its down is wrong: ESPN's summary rows carry a stray spot ("Drue Harris 27 Yd Run" at the
+      2). With no gain it takes its drive's last spot, else the 1 for a spot of 0 and none for 100.
+      Any other run or pass with a spot outside 1-99 starts where the snap before it ended in the same
+      possession; after a kickoff touchback (or one downed at the 0) at the 25 (2012 on) or the 20,
+      which the kickoff row's end spot does not say yet here; else where it ended plus what it
+      gained when that lands inside 1-99, the ball stayed with the offense and no penalty moved it;
+      else at the 25 in overtime; else at the offense's own 1, where ESPN's own gain starts a drive it
+      filed at the 0 or 100 ("rush for 21 yards to the SmHou 21"). A loss from ESPN's 0 ("for a loss
+      of 24 yards to the NCSt 24") only adds up from the defense's goal line: it starts at the 1, so its
+      EPA is the loss ESPN's own end spot and gain describe (the true spot is unknowable). A spot
+      repaired to null is not refilled from ESPN's yard line. A period marker or possession note ESPN
+      typed a play ("End of OT", "WFrst ball on Syrac 25.") is no snap and is left alone.
+    * Down. A down outside 1-4 is the end state of the snap before when that snap ended at this spot
+      with this offense holding the ball (as the try-sentinel repair), 1st and 10 (goal to go inside
+      the 10) on the first snap of a possession or a touchdown with no such snap, and null otherwise. A
+      repaired down carries that distance; a null one a null distance. A spot that moved caps the
+      distance at the goal line, and ESPN's distance 0 there is 10 (or goal to go) on 1st down, else null.
+    """
+    needed = {"rush", "pass", "start.down", "start.distance", "start.yardsToEndzone", "text", "type.text"}
+    if not needed <= set(play_df.columns):
+        return play_df
+    text = pl.col("text").cast(pl.String).fill_null("")
+    # period markers and 2011-13 possession notes ESPN typed a run or a pass ("End of OT", "WFrst ball
+    # on Syrac 25.") are no snap and get no down or spot. They keep the flag: the series logic leans on
+    # a note to split two possessions ESPN filed under one drive id (323290201)
+    scrimmage = (pl.col("rush").eq(True) | pl.col("pass").eq(True)).fill_null(False)
+    scrimmage = scrimmage & ~text.str.contains(_SNAP_NOTE_RE)
+    down_bad = scrimmage & ~pl.col("start.down").is_between(1, 4).fill_null(True)
+    spot_bad = scrimmage & ~pl.col("start.yardsToEndzone").is_between(1, 99).fill_null(True)
+    has = set(play_df.columns)
+    new_spot, td = _snap_spot_expr(has, scrimmage, down_bad, spot_bad)
+    spot = pl.col("start.yardsToEndzone")
+    play_df = play_df.with_columns(
+        _snap_fix=(down_bad | spot_bad), _spot_bad=spot_bad, _spot_moved=(new_spot != spot).fill_null(False)
+    ).with_columns(new_spot.cast(play_df.schema["start.yardsToEndzone"]).alias("start.yardsToEndzone"))
+    if "start.yardLine" in has:  # else the yardage step refills a null spot from ESPN's yard line
+        play_df = play_df.with_columns(
+            pl.when(pl.col("_spot_bad") & pl.col("start.yardsToEndzone").is_null())
+            .then(None)
+            .otherwise(pl.col("start.yardLine"))
+            .alias("start.yardLine")
+        )
+
+    spot = pl.col("start.yardsToEndzone")
+    prev_ok, new_possession = _snap_prev_state(has)
+    first_and_ten = pl.min_horizontal(pl.lit(10), spot)
+    prev_distance = _prev_snap("end.distance") if "end.distance" in has else pl.lit(None, dtype=pl.Int64)
+    repaired = play_df.with_columns(
+        pl.when(down_bad & prev_ok)
+        .then(_prev_snap("end.down") if "end.down" in has else None)
+        .when(down_bad & (new_possession | td))
+        .then(pl.lit(1))
+        .when(down_bad)
+        .then(None)
+        .otherwise(pl.col("start.down"))
+        .cast(play_df.schema["start.down"])
+        .alias("start.down"),
+        pl.when(down_bad & prev_ok & (prev_distance > 0))
+        .then(pl.min_horizontal(prev_distance, spot))
+        .when(down_bad & prev_ok & (prev_distance == 0).fill_null(False))
+        .then(spot)  # ESPN writes "& Goal" as distance 0
+        .when(down_bad & prev_ok)
+        .then(None)  # the down came from the snap before, whose distance is unknown: so is this one
+        .when(down_bad & (new_possession | td))
+        .then(first_and_ten)
+        .when(down_bad)
+        .then(None)
+        .when(pl.col("_spot_moved") & pl.col("_snap_fix") & (pl.col("start.distance") > 0).fill_null(False))
+        .then(pl.min_horizontal(pl.col("start.distance"), spot))
+        .when(pl.col("_spot_moved") & pl.col("_snap_fix") & (pl.col("start.down") == 1).fill_null(False))
+        .then(first_and_ten)  # ESPN's "1st & 0" on a snap that moved: 10, or goal to go
+        .when(pl.col("_spot_moved") & pl.col("_snap_fix"))
+        .then(None)
+        .otherwise(pl.col("start.distance"))
+        .cast(play_df.schema["start.distance"])
+        .alias("start.distance"),
+    )
+    downs = {
+        f"down_{d}": pl.when(pl.col("_snap_fix"))
+        .then((pl.col("start.down") == d).fill_null(False))
+        .otherwise(pl.col(f"down_{d}"))
+        for d in (1, 2, 3, 4)
+        if f"down_{d}" in has
+    }
+    return repaired.with_columns(**downs).drop("_snap_fix", "_spot_bad", "_spot_moved")
+
+
 def _repair_amp0_distance(plays: pl.DataFrame) -> pl.DataFrame:
     """Resolve ESPN's "& 0 at" downs from the previous snap's end state.
 
@@ -6760,21 +6959,25 @@ class CFBPlayProcess(object):
             # does a touchdown ``_type_espn_scored_rows`` retyped "Passing Touchdown" after the rush /
             # pass flags were set: the play is a pass too, else it was a completion without a pass or
             # an attempt (NM-0293: 102 rows 2008-26, 72 of them 2026). A row flagged rush stays a rush.
-            play_df.with_columns(
-                pl.when(
-                    (
-                        pl.col("type.text").is_in(["Pass Reception", "Pass Completion", "Passing Touchdown"])
-                        | (
-                            (pl.col("type.text") == "Penalty")
-                            & pl.col("text").str.contains(r"(?i)pass complete").fill_null(False)
-                            & (pl.col("penalty_no_play") == False)
-                        )
-                    ).fill_null(False)
-                    & (pl.col("rush") == False)
+            # With the flags final, a run or pass filed with an impossible down or spot is repaired before
+            # anything below reads them (``downs_turnover``, ``pos_score_diff_end``; NM-0319).
+            _repair_snap_spot_and_down(
+                play_df.with_columns(
+                    pl.when(
+                        (
+                            pl.col("type.text").is_in(["Pass Reception", "Pass Completion", "Passing Touchdown"])
+                            | (
+                                (pl.col("type.text") == "Penalty")
+                                & pl.col("text").str.contains(r"(?i)pass complete").fill_null(False)
+                                & (pl.col("penalty_no_play") == False)
+                            )
+                        ).fill_null(False)
+                        & (pl.col("rush") == False)
+                    )
+                    .then(True)
+                    .otherwise(pl.col("pass"))
+                    .alias("pass"),
                 )
-                .then(True)
-                .otherwise(pl.col("pass"))
-                .alias("pass"),
             )
             .with_columns(
                 # --- Sacks -----

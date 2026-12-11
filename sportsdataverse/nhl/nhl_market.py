@@ -756,10 +756,13 @@ def in_game_features(pbp: pl.DataFrame, pregame_home_prob: float) -> pl.DataFram
     # a NaN period would sort above 3 and read as overtime; a NaN anywhere scores NaN like a null
     pbp = pbp.with_columns(cs.float().fill_nan(None))
     regulation = pl.col("period") <= 3
-    # the pbp marks each shootout attempt 1 skater against 0 with the shooter's goalie out: no power play, no pull
+    # the pbp marks each shootout attempt 1 skater against 0 with the shooter's goalie out: no power play, no pull;
+    # a shootout starts tied; 2010-2020 pbp adds the winner's shootout goal to the score on some of its rows,
+    # sometimes before the shootout is decided, so every shootout row reads as tied
     shootout = (pl.col("period_type") == "SHOOTOUT").fill_null(False) if "period_type" in pbp.columns else pl.lit(False)
     return pbp.select(
-        (pl.col("home_score") - pl.col("away_score")).cast(pl.Int32).alias("score_diff"),
+        # times 0 on a shootout row, so a null score still scores NaN
+        ((pl.col("home_score") - pl.col("away_score")) * (~shootout).cast(pl.Int32)).cast(pl.Int32).alias("score_diff"),
         pl.col("game_seconds_remaining").cast(pl.Float64).alias("sec_remaining"),
         pl.col("game_seconds_remaining").cast(pl.Float64).sqrt().alias("sqrt_sec_remaining"),
         pl.when(shootout)
@@ -842,7 +845,11 @@ def nhl_in_game_win_prob(
     overtime it goes to. Shootout rows (``period_type == "SHOOTOUT"``, when
     the pbp has that column) score as tied, even-strength overtime: the pbp's
     1-v-0 skaters and the shooter's empty net are not read as a power play or
-    a pulled goalie (older seasons' rows can carry the winner's goal and settle).
+    a pulled goalie, and the winner's shootout goal that 2010-2020 pbp adds to
+    the score (sometimes before the shootout is decided) is not read as a
+    lead, so no shootout row settles to 1 or 0: the winner of a shootout is
+    the side with more scoring attempts (the pbp's shootout ``GOAL`` events;
+    the schedule's scores are a placeholder through 2023).
 
     Args:
         pbp: a play-by-play frame shaped like ``load_nhl_pbp_full`` (it needs

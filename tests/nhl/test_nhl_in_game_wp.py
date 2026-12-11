@@ -14,6 +14,7 @@ import pytest
 from sportsdataverse.nhl.nhl_market import _wp_design, in_game_features, nhl_in_game_win_prob
 
 BASELINE = Path(__file__).resolve().parents[1] / "fixtures" / "nhl_prediction" / "in_game_wp_baseline_2026_11_13.json"
+SHOOTOUT_ROWS = BASELINE.parent / "pbp_shootout_rows_2011_2014.parquet"
 
 
 def _play(
@@ -111,6 +112,29 @@ def test_a_shootout_attempt_is_not_a_power_play_or_a_pulled_goalie():
     assert attempt_wp == pytest.approx(tied_wp, abs=1e-12)
     feats = in_game_features(pl.DataFrame([attempt]), 0.62)
     assert feats.select("strength_diff", "home_goalie_pulled", "away_goalie_pulled").row(0) == (0, 0, 0)
+
+
+def test_real_2011_2014_shootout_rows_score_as_tied_overtime():
+    # those seasons' pbp adds the winner's shootout goal to the score, sometimes before the shootout is decided;
+    # read as a lead, it settled the game mid-shootout
+    rows = pl.read_parquet(SHOOTOUT_ROWS)
+    untied = rows.filter(pl.col("home_score") != pl.col("away_score"))
+    assert rows["game_id"].n_unique() == 8 and untied.height > 0 and untied["game_id"].n_unique() == 8
+    wp = nhl_in_game_win_prob(rows, 0.62)["home_win_prob"].to_numpy()
+    tied_ot = _wp({**_play(0, 0, 0, period=5), "period_type": "SHOOTOUT"}, pregame=0.62)[0]
+    np.testing.assert_allclose(wp, tied_ot, rtol=0, atol=1e-12)
+    assert in_game_features(rows, 0.62)["score_diff"].to_list() == [0] * rows.height
+
+
+def test_a_null_period_type_scores_as_a_regular_play():
+    # no period_type to say shootout: an overtime lead with no clock left still settles
+    row = {**_play(3, 2, 0, period=4), "period_type": None}
+    assert _wp(row, {**_play(3, 2, 0, period=4), "period_type": "OVERTIME"}, pregame=0.62) == [1.0, 1.0]
+
+
+def test_a_null_score_on_a_shootout_row_still_scores_nan():
+    row = {**_play(2, 2, 0, period=5), "period_type": "SHOOTOUT", "home_score": None}
+    assert math.isnan(_wp(row, pregame=0.62)[0])
 
 
 def test_null_state_scores_nan():

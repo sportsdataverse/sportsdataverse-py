@@ -203,9 +203,17 @@ def season_events(season: int, pbp_dir: str | None) -> pl.DataFrame:
 
 
 def finished() -> pl.Expr:
-    """Plays the scorer settles to 1 / 0 (``_settle_decided``: a lead with no regulation clock left); the fit never sees one."""
-    return ((pl.col("period") > 3) | (pl.col("game_seconds_remaining") <= 0)) & (
-        pl.col("home_score") != pl.col("away_score")
+    """Plays the scorer settles to 1 / 0 (``_settle_decided``: a lead with no regulation clock left); the fit never sees one.
+
+    A shootout row never settles: it scores as tied (2010-2020 pbp adds the winner's shootout goal to the score on
+    some shootout rows). The shipped 2026-12-11 fit (sportsdataverse-py f24a908be73) predates that rule and left out
+    up to 2,439 such rows as finished, so this trainer no longer reproduces it exactly.
+    """
+    shootout = (pl.col("period_type") == "SHOOTOUT").fill_null(False)
+    return (
+        ((pl.col("period") > 3) | (pl.col("game_seconds_remaining") <= 0))
+        & (pl.col("home_score") != pl.col("away_score"))
+        & ~shootout
     )
 
 

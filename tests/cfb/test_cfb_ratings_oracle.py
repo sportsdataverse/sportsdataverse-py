@@ -16,9 +16,11 @@ regression without inviting a silently-degraded model.
 
 from __future__ import annotations
 
+import importlib
 from pathlib import Path
 
 import polars as pl
+import pytest
 
 from sportsdataverse.cfb.cfb_prediction_constants import spearman_corr
 from sportsdataverse.cfb.cfb_ratings import efficiency_ratings, fei_ratings
@@ -83,6 +85,34 @@ def test_fei_net_tracks_fei() -> None:
     f = fei_ratings(_PBP).join(_FEI, on="team_id", how="inner")
     r = spearman_corr(f["fei_net"].to_numpy(), f["fei"].to_numpy())
     assert r >= 0.90, r
+
+
+def test_fei_levels_are_league_relative_and_keep_the_fit_ranks(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The average team sits at 0 on fei_off/def/net, one shift per side off the ridge's levels (NM-0307).
+
+    The ridge reports every team against its reference level, the first team id as text
+    (103 here); that team used to read exactly 0 and the mean fei_net -0.033.
+    """
+    mod = importlib.import_module("sportsdataverse.cfb.cfb_ratings")
+    fits: list[tuple[pl.DataFrame, pl.DataFrame, float]] = []
+    real = mod._fit_opponent_ridge
+
+    def spy(drives: pl.DataFrame, lam: float) -> tuple[pl.DataFrame, pl.DataFrame, float]:
+        fits.append(real(drives, lam))
+        return fits[-1]
+
+    monkeypatch.setattr(mod, "_fit_opponent_ridge", spy)
+    f = fei_ratings(_PBP)
+    off, de, _ = fits[0]
+    assert f.height == off.height == de.height == 134
+    for col in ("fei_off", "fei_def", "fei_net"):
+        assert abs(f[col].mean()) < 1e-12, col
+    assert f.filter(pl.col("team_id") == min(f["team_id"]))["fei_net"].item() != pytest.approx(0.0, abs=1e-3)
+    j = f.join(off, on="team_id").join(de, on="team_id")
+    assert (j["fei_off"] - j["adjmodelOff"]).std() < 1e-12  # one shift per side ...
+    assert (j["fei_def"] - j["adjmodelDef"]).std() < 1e-12
+    raw_net = j["adjmodelOff"] - j["adjmodelDef"]
+    assert (j["fei_net"].rank("ordinal") == raw_net.rank("ordinal")).all()  # ... so no rank moves
 
 
 #: Spread of ``adj_net`` on this fixture, measured 2026-11-25: 0.187 (margin
