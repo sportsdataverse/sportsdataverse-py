@@ -128,22 +128,22 @@ series = safe("Kalshi sports series", lambda: odds.kalshi_series_list(category="
 
 
     shape: (10, 3)
-    ┌────────────────────┬──────────────────────────────────────────────────┬───────────┐
-    │ ticker             ┆ title                                            ┆ frequency │
-    │ ---                ┆ ---                                              ┆ ---       │
-    │ str                ┆ str                                              ┆ str       │
-    ╞════════════════════╪══════════════════════════════════════════════════╪═══════════╡
-    │ KXNHLTEAMTOTAL     ┆ NHL Team Goals Scored During Game                ┆ one_off   │
-    │ KXNHLSERIESSPREAD  ┆ NHL Series Game Spread                           ┆ custom    │
-    │ KXNFLGAMELOCATION  ┆ NFL Game Location                                ┆ custom    │
-    │ KXNFLPREPACK1Q1H   ┆ MVE NFL Pre Pack                                 ┆ custom    │
-    │ KXNCAAFTEAMYDS     ┆ College Football Team Total Yards                ┆ custom    │
-    │ KXWNBASERIESSCORE  ┆ WNBA Series Exact Score                          ┆ custom    │
-    │ KXNCAAFFIRSTTDTEAM ┆ College Football First Team to Score a Touchdown ┆ custom    │
-    │ KXNBADPOY          ┆ NBA Defensive Player of the Year                 ┆ annual    │
-    │ KXNCAAMBAWARD      ┆ Men's College Basketball Awards                  ┆ custom    │
-    │ KXWNBADELAY        ┆ WNBA Season Delay                                ┆ one_off   │
-    └────────────────────┴──────────────────────────────────────────────────┴───────────┘
+    ┌────────────────────────┬──────────────────────────────────────────────────────┬───────────┐
+    │ ticker                 ┆ title                                                ┆ frequency │
+    │ ---                    ┆ ---                                                  ┆ ---       │
+    │ str                    ┆ str                                                  ┆ str       │
+    ╞════════════════════════╪══════════════════════════════════════════════════════╪═══════════╡
+    │ KXNCAAF2QSPREAD        ┆ College Football 2nd Quarter Spread                  ┆ custom    │
+    │ KXNBAONE3PT            ┆ NBA Players to Make One Three                        ┆ custom    │
+    │ KXNCAAFDRAFTDECLARE    ┆ Players to Declare for the NFL Draft                 ┆ custom    │
+    │ KXNCAAMBCONFAWARD      ┆ Men's College Basketball Conference Awards           ┆ custom    │
+    │ KXLEADERWNBA3PT        ┆ WNBA Total 3-Pointers Made Leader                    ┆ custom    │
+    │ KXNCAAMBACCQUAL        ┆ Men's College Basketball ACC Championship Qualifiers ┆ custom    │
+    │ KXNFLPOTM              ┆ NFL Player of the Month                              ┆ custom    │
+    │ KXNBACUPMVP            ┆ NBA Cup Tournament MVP                               ┆ annual    │
+    │ KXNBASERIESSCORE       ┆ NBA Series Exact Score                               ┆ custom    │
+    │ KXNBAFINALSVIEWERGAME7 ┆ NBA finals viewership                                ┆ custom    │
+    └────────────────────────┴──────────────────────────────────────────────────────┴───────────┘
 
 
 
@@ -164,24 +164,24 @@ mkts.select([c for c in cols if c in mkts.columns]) if mkts is not None and mkts
 ```
 
     ✅ Kalshi NFL events
-    ✅ markets KXNFLGAME-26NOV30CARTB
+    ✅ markets KXNFLGAME-26DEC07DALSEA
 
 
 
 
 
     shape: (2, 6)
-    ┌────────────────┬────────────────┬────────────────┬────────────────┬────────────────┬─────────────┐
-    │ ticker         ┆ title          ┆ yes_bid_dollar ┆ yes_ask_dollar ┆ last_price_dol ┆ volume_fp   │
-    │ ---            ┆ ---            ┆ s              ┆ s              ┆ lars           ┆ ---         │
-    │ str            ┆ str            ┆ ---            ┆ ---            ┆ ---            ┆ str         │
-    │                ┆                ┆ str            ┆ str            ┆ str            ┆             │
-    ╞════════════════╪════════════════╪════════════════╪════════════════╪════════════════╪═════════════╡
-    │ KXNFLGAME-26NO ┆ Tampa Bay wins ┆ 0.0800         ┆ 0.0900         ┆ 0.0900         ┆ 29022327.56 │
-    │ V30CARTB-TB    ┆                ┆                ┆                ┆                ┆             │
-    │ KXNFLGAME-26NO ┆ Carolina wins  ┆ 0.9100         ┆ 0.9200         ┆ 0.9200         ┆ 23385356.71 │
-    │ V30CARTB-CAR   ┆                ┆                ┆                ┆                ┆             │
-    └────────────────┴────────────────┴────────────────┴────────────────┴────────────────┴─────────────┘
+    ┌─────────────────┬──────────────┬─────────────────┬────────────────┬────────────────┬─────────────┐
+    │ ticker          ┆ title        ┆ yes_bid_dollars ┆ yes_ask_dollar ┆ last_price_dol ┆ volume_fp   │
+    │ ---             ┆ ---          ┆ ---             ┆ s              ┆ lars           ┆ ---         │
+    │ str             ┆ str          ┆ str             ┆ ---            ┆ ---            ┆ str         │
+    │                 ┆              ┆                 ┆ str            ┆ str            ┆             │
+    ╞═════════════════╪══════════════╪═════════════════╪════════════════╪════════════════╪═════════════╡
+    │ KXNFLGAME-26DEC ┆ Seattle wins ┆ 0.9700          ┆ 0.9800         ┆ 0.9700         ┆ 10915101.94 │
+    │ 07DALSEA-SEA    ┆              ┆                 ┆                ┆                ┆             │
+    │ KXNFLGAME-26DEC ┆ Dallas wins  ┆ 0.0200          ┆ 0.0300         ┆ 0.0200         ┆ 37444762.70 │
+    │ 07DALSEA-DAL    ┆              ┆                 ┆                ┆                ┆             │
+    └─────────────────┴──────────────┴─────────────────┴────────────────┴────────────────┴─────────────┘
 
 
 
@@ -207,7 +207,7 @@ else:
     print("no order book to draw")
 ```
 
-    ✅ order book KXNFLGAME-26NOV30CARTB-TB
+    ✅ order book KXNFLGAME-26DEC07DALSEA-SEA
 
 
 
@@ -222,7 +222,7 @@ trades = safe(f"trades {ticker}", lambda: odds.kalshi_trades(limit="20", ticker=
 trades.head() if trades is not None and trades.height else "no recent trades"
 ```
 
-    ✅ trades KXNFLGAME-26NOV30CARTB-TB
+    ✅ trades KXNFLGAME-26DEC07DALSEA-SEA
 
 
 
@@ -235,26 +235,26 @@ trades.head() if trades is not None and trades.height else "no recent trades"
     │ str      ┆ ---       ┆ ---       ┆ ---       ┆   ┆ ---       ┆ str       ┆ str       ┆ ---       │
     │          ┆ str       ┆ bool      ┆ str       ┆   ┆ str       ┆           ┆           ┆ str       │
     ╞══════════╪═══════════╪═══════════╪═══════════╪═══╪═══════════╪═══════════╪═══════════╪═══════════╡
-    │ 503.27   ┆ 2026-12-0 ┆ false     ┆ 0.9100    ┆ … ┆ yes       ┆ KXNFLGAME ┆ 072a917b- ┆ 0.0900    │
-    │          ┆ 1T03:42:2 ┆           ┆           ┆   ┆           ┆ -26NOV30C ┆ 7049-8fc8 ┆           │
-    │          ┆ 8.724437Z ┆           ┆           ┆   ┆           ┆ ARTB-TB   ┆ -3120-004 ┆           │
-    │          ┆           ┆           ┆           ┆   ┆           ┆           ┆ 04056c34c ┆           │
-    │ 304.19   ┆ 2026-12-0 ┆ false     ┆ 0.9200    ┆ … ┆ no        ┆ KXNFLGAME ┆ 072a917b- ┆ 0.0800    │
-    │          ┆ 1T03:42:2 ┆           ┆           ┆   ┆           ┆ -26NOV30C ┆ 7049-ab63 ┆           │
-    │          ┆ 8.635225Z ┆           ┆           ┆   ┆           ┆ ARTB-TB   ┆ -024a-462 ┆           │
-    │          ┆           ┆           ┆           ┆   ┆           ┆           ┆ c13e7684e ┆           │
-    │ 69.21    ┆ 2026-12-0 ┆ false     ┆ 0.9200    ┆ … ┆ no        ┆ KXNFLGAME ┆ 072a917b- ┆ 0.0800    │
-    │          ┆ 1T03:42:2 ┆           ┆           ┆   ┆           ┆ -26NOV30C ┆ 7049-9daf ┆           │
-    │          ┆ 8.628202Z ┆           ┆           ┆   ┆           ┆ ARTB-TB   ┆ -b3c0-8e4 ┆           │
-    │          ┆           ┆           ┆           ┆   ┆           ┆           ┆ 4054727b6 ┆           │
-    │ 1.67     ┆ 2026-12-0 ┆ false     ┆ 0.9100    ┆ … ┆ yes       ┆ KXNFLGAME ┆ 072a917b- ┆ 0.0900    │
-    │          ┆ 1T03:42:2 ┆           ┆           ┆   ┆           ┆ -26NOV30C ┆ 7049-a114 ┆           │
-    │          ┆ 8.601057Z ┆           ┆           ┆   ┆           ┆ ARTB-TB   ┆ -94cc-9da ┆           │
-    │          ┆           ┆           ┆           ┆   ┆           ┆           ┆ 4639e546c ┆           │
-    │ 68.98    ┆ 2026-12-0 ┆ false     ┆ 0.9200    ┆ … ┆ no        ┆ KXNFLGAME ┆ 072a917b- ┆ 0.0800    │
-    │          ┆ 1T03:42:2 ┆           ┆           ┆   ┆           ┆ -26NOV30C ┆ 7049-93cf ┆           │
-    │          ┆ 8.374423Z ┆           ┆           ┆   ┆           ┆ ARTB-TB   ┆ -1369-3b1 ┆           │
-    │          ┆           ┆           ┆           ┆   ┆           ┆           ┆ 4687277e2 ┆           │
+    │ 31.71    ┆ 2026-12-0 ┆ false     ┆ 0.0300    ┆ … ┆ no        ┆ KXNFLGAME ┆ 072b1dc6- ┆ 0.9700    │
+    │          ┆ 8T02:54:0 ┆           ┆           ┆   ┆           ┆ -26DEC07D ┆ 67d9-b080 ┆           │
+    │          ┆ 2.997712Z ┆           ┆           ┆   ┆           ┆ ALSEA-SEA ┆ -c3dd-e06 ┆           │
+    │          ┆           ┆           ┆           ┆   ┆           ┆           ┆ 5c3fe0049 ┆           │
+    │ 402.49   ┆ 2026-12-0 ┆ false     ┆ 0.0200    ┆ … ┆ yes       ┆ KXNFLGAME ┆ 072b1dc3- ┆ 0.9800    │
+    │          ┆ 8T02:54:0 ┆           ┆           ┆   ┆           ┆ -26DEC07D ┆ 56b1-aa9e ┆           │
+    │          ┆ 1.677407Z ┆           ┆           ┆   ┆           ┆ ALSEA-SEA ┆ -6151-4d7 ┆           │
+    │          ┆           ┆           ┆           ┆   ┆           ┆           ┆ 342fdf3cc ┆           │
+    │ 64.19    ┆ 2026-12-0 ┆ false     ┆ 0.0200    ┆ … ┆ yes       ┆ KXNFLGAME ┆ 072b1dc3- ┆ 0.9800    │
+    │          ┆ 8T02:54:0 ┆           ┆           ┆   ┆           ┆ -26DEC07D ┆ 56b1-96ae ┆           │
+    │          ┆ 1.603475Z ┆           ┆           ┆   ┆           ┆ ALSEA-SEA ┆ -c500-44c ┆           │
+    │          ┆           ┆           ┆           ┆   ┆           ┆           ┆ 0363bc760 ┆           │
+    │ 34.51    ┆ 2026-12-0 ┆ false     ┆ 0.0300    ┆ … ┆ no        ┆ KXNFLGAME ┆ 072b1dc6- ┆ 0.9700    │
+    │          ┆ 8T02:54:0 ┆           ┆           ┆   ┆           ┆ -26DEC07D ┆ 5739-8468 ┆           │
+    │          ┆ 1.512289Z ┆           ┆           ┆   ┆           ┆ ALSEA-SEA ┆ -27de-fa8 ┆           │
+    │          ┆           ┆           ┆           ┆   ┆           ┆           ┆ 5bd980649 ┆           │
+    │ 5.09     ┆ 2026-12-0 ┆ false     ┆ 0.0200    ┆ … ┆ yes       ┆ KXNFLGAME ┆ 072b1dc3- ┆ 0.9800    │
+    │          ┆ 8T02:54:0 ┆           ┆           ┆   ┆           ┆ -26DEC07D ┆ 56b1-b28e ┆           │
+    │          ┆ 1.19624Z  ┆           ┆           ┆   ┆           ┆ ALSEA-SEA ┆ -85e6-347 ┆           │
+    │          ┆           ┆           ┆           ┆   ┆           ┆           ┆ eab27a700 ┆           │
     └──────────┴───────────┴───────────┴───────────┴───┴───────────┴───────────┴───────────┴───────────┘
 
 
@@ -311,23 +311,24 @@ pmk.select("question", "outcomes", "outcome_prices", "volume") if pmk is not Non
 
 
     shape: (5, 4)
-    ┌────────────────────────────────┬────────────────────────┬────────────────────┬───────────────────┐
-    │ question                       ┆ outcomes               ┆ outcome_prices     ┆ volume            │
-    │ ---                            ┆ ---                    ┆ ---                ┆ ---               │
-    │ str                            ┆ str                    ┆ str                ┆ str               │
-    ╞════════════════════════════════╪════════════════════════╪════════════════════╪═══════════════════╡
-    │ Spread: Johor Darul Ta'zim     ┆ ["Johor Darul Ta'zim", ┆ ["0.415", "0.585"] ┆ 99.996924         │
-    │ (-1.5)                         ┆ "Daejeon Citizen FC"]  ┆                    ┆                   │
-    │ Will an international court    ┆ ["Yes", "No"]          ┆ ["0.105", "0.895"] ┆ 99995.75506400001 │
-    │ find Israel or its leaders     ┆                        ┆                    ┆                   │
-    │ guilt…                         ┆                        ┆                    ┆                   │
-    │ Southport FC vs. Macclesfield  ┆ ["Over", "Under"]      ┆ ["0.505", "0.495"] ┆ 99.992197         │
-    │ FC: O/U 2.5                    ┆                        ┆                    ┆                   │
-    │ Will The Fate of Ophelia       ┆ ["Yes", "No"]          ┆ ["0.072", "0.928"] ┆ 999.9185510000001 │
-    │ (Taylor Swift) win Record of   ┆                        ┆                    ┆                   │
-    │ the Ye…                        ┆                        ┆                    ┆                   │
-    │ Clippers vs. Suns: O/U 223.5   ┆ ["Over", "Under"]      ┆ ["0.46", "0.54"]   ┆ 99.991852         │
-    └────────────────────────────────┴────────────────────────┴────────────────────┴───────────────────┘
+    ┌───────────────────────────┬───────────────────────────┬──────────────────────┬───────────────────┐
+    │ question                  ┆ outcomes                  ┆ outcome_prices       ┆ volume            │
+    │ ---                       ┆ ---                       ┆ ---                  ┆ ---               │
+    │ str                       ┆ str                       ┆ str                  ┆ str               │
+    ╞═══════════════════════════╪═══════════════════════════╪══════════════════════╪═══════════════════╡
+    │ Will Newcastle United     ┆ ["Yes", "No"]             ┆ ["0.29", "0.71"]     ┆ 9.99963           │
+    │ Jets FC win on            ┆                           ┆                      ┆                   │
+    │ 2026-12-12?               ┆                           ┆                      ┆                   │
+    │ Southport FC vs.          ┆ ["Over", "Under"]         ┆ ["0.505", "0.495"]   ┆ 99.992197         │
+    │ Macclesfield FC: O/U 2.5  ┆                           ┆                      ┆                   │
+    │ Will The Fate of Ophelia  ┆ ["Yes", "No"]             ┆ ["0.1035", "0.8965"] ┆ 999.9185510000001 │
+    │ (Taylor Swift) win Record ┆                           ┆                      ┆                   │
+    │ of the Ye…                ┆                           ┆                      ┆                   │
+    │ Gateshead FC vs. Tamworth ┆ ["Over", "Under"]         ┆ ["0.5", "0.5"]       ┆ 99.990435         │
+    │ FC: 1st Half O/U 0.5      ┆                           ┆                      ┆                   │
+    │ La Paz: Juan Pablo        ┆ ["Juan Pablo Ficovich",   ┆ ["0.89", "0.11"]     ┆ 99.988233         │
+    │ Ficovich vs Brandon Perez ┆ "Brandon Perez"]          ┆                      ┆                   │
+    └───────────────────────────┴───────────────────────────┴──────────────────────┴───────────────────┘
 
 
 
@@ -349,13 +350,13 @@ out
 
 
     shape: (1, 1)
-    ┌───────┐
-    │ mid   │
-    │ ---   │
-    │ str   │
-    ╞═══════╡
-    │ 0.415 │
-    └───────┘
+    ┌──────┐
+    │ mid  │
+    │ ---  │
+    │ str  │
+    ╞══════╡
+    │ 0.29 │
+    └──────┘
 
 
 

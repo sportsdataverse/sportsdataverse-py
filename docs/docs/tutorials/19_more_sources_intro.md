@@ -136,8 +136,8 @@ gsb.select([c for c in cols if c in gsb.columns]).head() if gsb is not None and 
     │ ---               ┆ ---        ┆ ---                ┆ ---        ┆ ---        │
     │ str               ┆ str        ┆ str                ┆ str        ┆ str        │
     ╞═══════════════════╪════════════╪════════════════════╪════════════╪════════════╡
-    │ 2026-12-01T00:00Z ┆ MNE @ CPS  ┆ Final              ┆ 103        ┆ 105        │
-    │ 2026-12-01T01:00Z ┆ MHU @ RGV  ┆ Final              ┆ 114        ┆ 110        │
+    │ 2026-12-08T01:00Z ┆ TEX @ OKL  ┆ 4:55 - 4th Quarter ┆ 94         ┆ 77         │
+    │ 2026-12-08T02:00Z ┆ RGV @ MXC  ┆ 2:34 - 2nd Quarter ┆ 20         ┆ 37         │
     └───────────────────┴────────────┴────────────────────┴────────────┴────────────┘
 
 
@@ -323,11 +323,11 @@ news.select("published", "headline") if news is not None and news.height else "n
     │ ---                  ┆ ---                                                           │
     │ str                  ┆ str                                                           │
     ╞══════════════════════╪═══════════════════════════════════════════════════════════════╡
-    │ 2026-12-01T03:40:32Z ┆ Jayson Tatum helps balanced Celtics bounce back with 125-101… │
-    │ 2026-12-01T03:34:31Z ┆ Sengun powers the Rockets past the Lakers 110-105 for their … │
-    │ 2026-12-01T03:15:31Z ┆ Coby White makes 7 3s and Hornets spoil debut of Wizards int… │
-    │ 2026-12-01T03:01:32Z ┆ Gilgeous-Alexander scores 31 as the Thunder beat the Nets 10… │
-    │ 2026-12-01T02:40:31Z ┆ John Collins scores season-high 33 points and banged-up Pist… │
+    │ 2026-12-08T01:17:39Z ┆ Bulls without Josh Giddey vs. Nets due to hamstring           │
+    │ 2026-12-08T01:12:54Z ┆ NBA disputes Jontay Porter's claims that league knew about g… │
+    │ 2026-12-08T02:54:00Z ┆ Heat rule Giannis Antetokounmpo out, lose Klay Thompson to r… │
+    │ 2026-12-08T00:31:32Z ┆ Knicks owner Dolan gives Trump championship ring; staffers s… │
+    │ 2026-12-07T19:00:25Z ┆ Suspensions, arrests and bans: Sports betting scandals since… │
     └──────────────────────┴───────────────────────────────────────────────────────────────┘
 
 
