@@ -179,18 +179,19 @@ def special_teams_ratings(plays: pl.DataFrame, *, config: RatingsConfig | None =
 def fei_ratings(plays: pl.DataFrame, *, config: RatingsConfig | None = None) -> pl.DataFrame:
     """One row per team: opponent-adjusted EPA per drive (the NFL twin of the CFB ``fei_*``).
 
-    Drive value is the summed ``epa`` of a possession's offensive snaps: kickoffs
-    and punts are dropped, so a drive runs from the EP of its first snap (the
-    field position the return left) to the EP before the punt, or through the
-    field goal, extra point, score or turnover that ended it. Kick coverage and
-    returns stay in ``adj_st_epa`` rather than being counted twice. Kneel-downs
-    are dropped; there is no win-probability window (the CFB ``fei_*`` keep
-    garbage time too). Plays are grouped by ``(game_id, fixed_drive,
-    posteam)``: nflfastR's ``fixed_drive`` sometimes carries two possession
-    teams (a return turnover), and each team keeps its own plays. The drive
-    totals are fit through :func:`opponent_adjusted_ridge`, the solver the
-    other NFL components use, with a ``+1`` home offense / ``0`` neutral site /
-    ``-1`` road home-field term (a null ``location`` counts as a home game).
+    Drive value is the summed ``epa`` of a possession's plays less kickoffs,
+    punts and kneel-downs: from the EP of its first snap to the EP before the
+    punt, or through the field goal, extra point, score or turnover that ended
+    it. Returns and coverage stay in ``adj_st_epa``; field goals and extra
+    points count in both, here as drive outcomes. A fragment with no scrimmage
+    snap (an extra point alone after a return touchdown) is not a drive. There
+    is no win-probability window (the CFB ``fei_*`` keep garbage time too).
+    Plays are grouped by ``(game_id, fixed_drive, posteam)``: nflfastR's
+    ``fixed_drive`` sometimes carries two possession teams (a return
+    turnover), and each team keeps its own plays. The drive totals are fit
+    through :func:`opponent_adjusted_ridge`, the solver the other NFL
+    components use, with a ``+1`` home / ``0`` neutral / ``-1`` road
+    home-field term (a null ``location`` counts as a home game).
 
     Each team carries its own offense and defense indicator beside a free
     intercept, so each side's coefficients sum to zero and the levels are
@@ -207,9 +208,9 @@ def fei_ratings(plays: pl.DataFrame, *, config: RatingsConfig | None = None) -> 
             ``location``, ``play_type``, ``epa``, ``qb_kneel``. Not
             pre-aggregated to drives.
         config: Tuning knobs; only ``fei_ridge_lambda`` is consulted (a
-            penalty in drives: a full season's ~193 drives a team keeps about
-            ``193 / (193 + fei_ridge_lambda)`` of its signal). Defaults to
-            :class:`RatingsConfig`.
+            penalty in drives: a full season's ~190 drives a team keeps about
+            ``190 / (190 + fei_ridge_lambda)`` of its signal, a week-3 vintage
+            about a third). Defaults to :class:`RatingsConfig`.
 
     Returns:
         pl.DataFrame: One row per ``team_id`` (Utf8) with ``fei_off`` (EPA per
@@ -243,8 +244,6 @@ def fei_ratings(plays: pl.DataFrame, *, config: RatingsConfig | None = None) -> 
         & (pl.col("qb_kneel").fill_null(0) != 1)
         & pl.col("play_type").is_in(["kickoff", "punt"]).fill_null(False).not_()
     )
-    if clean.height == 0:
-        return pl.DataFrame(schema=_FEI_OUTPUT_SCHEMA)
     hfa = (
         pl.when(pl.col("location") == "Neutral")
         .then(pl.lit(0))
@@ -255,8 +254,17 @@ def fei_ratings(plays: pl.DataFrame, *, config: RatingsConfig | None = None) -> 
     drives = (
         clean.with_columns(hfa=hfa)
         .group_by("game_id", "fixed_drive", "posteam", maintain_order=True)
-        .agg(pl.col("defteam").first(), pl.col("home_team").first(), pl.col("hfa").first(), pl.col("epa").sum())
+        .agg(
+            pl.col("defteam").first(),
+            pl.col("home_team").first(),
+            pl.col("hfa").first(),
+            pl.col("epa").sum(),
+            snap=pl.col("play_type").is_in(["pass", "run", "field_goal", "qb_spike"]).any(),
+        )
+        .filter("snap")
     )
+    if drives.height == 0:
+        return pl.DataFrame(schema=_FEI_OUTPUT_SCHEMA)
     frame, intercept, _hfa = opponent_adjusted_ridge(
         drives,
         off_col="posteam",
@@ -279,12 +287,12 @@ def _add_fei(ratings: pl.DataFrame, fei: pl.DataFrame) -> pl.DataFrame:
 
     ``fei_off_rank`` / ``fei_net_rank`` descend; ``fei_def_rank`` ascends
     (fewer EPA allowed per drive ranks better), as in ``cfb_ratings``. Warns
-    when the per-play fit has teams but the drive fit has none (no
-    ``fixed_drive`` in the pbp): the ``fei_*`` columns are then all null.
+    when the per-play fit has teams but the drive fit has none (``fixed_drive``
+    all null): the ``fei_*`` columns are then all null.
     """
     assert ratings.schema["team_id"] == fei.schema["team_id"]
     if ratings.height > 0 and fei.height == 0:
-        warnings.warn("nfl_ratings: no drive ids in the pbp, so fei_* are null", stacklevel=3)
+        warnings.warn("nfl_ratings: fixed_drive is all null, so fei_* are null", stacklevel=4)
     return ratings.join(fei, on="team_id", how="left").with_columns(
         fei_off_rank=pl.col("fei_off").rank(method="dense", descending=True).cast(pl.Int64),
         fei_def_rank=pl.col("fei_def").rank(method="dense", descending=False).cast(pl.Int64),

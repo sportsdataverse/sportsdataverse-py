@@ -14320,8 +14320,8 @@
   group: nfl-fei
   finding: nfl-fei
   file: sportsdataverse/nfl/nfl_ratings.py
-  snippet: 'pl.col("hfa").first(), pl.col("epa").sum())'
-  mutant: 'pl.col("hfa").first(), pl.col("epa").mean())'
+  snippet: '            pl.col("epa").sum(),'
+  mutant: '            pl.col("epa").mean(),'
   test: tests/nfl/test_nfl_ratings.py -k rates_per_drive
   expected: kill
   note: drive value is the summed EPA of the drive; a mean rates per play
@@ -14379,7 +14379,7 @@
   test: tests/nfl/test_nfl_ratings.py -k schema_asof
   expected: kill
   note: the drive fit honors the as_of_date boundary like the per-play fits
-- id: nfl-fei-no-opponent-adjustment
+- id: nfl-fei-off-coef-ignored
   group: nfl-fei
   finding: nfl-fei
   file: sportsdataverse/nfl/nfl_ratings.py
@@ -14388,3 +14388,30 @@
   test: tests/nfl/test_nfl_ratings.py -k defense_faced
   expected: kill
   note: the offense rating is the fitted coefficient, not a league constant
+- id: nfl-fei-snapless-fragments-kept
+  group: nfl-fei
+  finding: nfl-fei
+  file: sportsdataverse/nfl/nfl_ratings.py
+  snippet: '        .filter("snap")'
+  mutant: '        .filter(pl.lit(True))'
+  test: tests/nfl/test_nfl_ratings.py -k snapless
+  expected: kill
+  note: an extra point alone after a return touchdown is not an offensive drive
+- id: nfl-fei-untyped-plays-dropped
+  group: nfl-fei
+  finding: nfl-fei
+  file: sportsdataverse/nfl/nfl_ratings.py
+  snippet: '& pl.col("play_type").is_in(["kickoff", "punt"]).fill_null(False).not_()'
+  mutant: '& pl.col("play_type").is_in(["kickoff", "punt"]).fill_null(True).not_()'
+  test: tests/nfl/test_nfl_ratings.py -k snapless
+  expected: kill
+  note: a play with no play_type stays in its drive's sum
+- id: nfl-fei-warns-always
+  group: nfl-fei
+  finding: nfl-fei
+  file: sportsdataverse/nfl/nfl_ratings.py
+  snippet: '    if ratings.height > 0 and fei.height == 0:'
+  mutant: '    if ratings.height > 0:'
+  test: tests/nfl/test_nfl_ratings.py -k schema_asof
+  expected: kill
+  note: the all-null warning fires only when the drive fit is empty

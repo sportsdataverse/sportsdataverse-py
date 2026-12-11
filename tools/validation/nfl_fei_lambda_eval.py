@@ -1,6 +1,6 @@
-"""Fit ``RatingsConfig.fei_ridge_lambda``, the penalty of the NFL drive-level ratings.
+"""Evaluate ``RatingsConfig.fei_ridge_lambda``, the penalty of the NFL drive-level ratings.
 
-Criterion (the one ``ridge_lambda`` was fitted on for the play-level ratings): for each
+Criterion (modeled on the one recorded for the play-level ``ridge_lambda``, whose script is lost): for each
 regular-season week 6-18, fit :func:`sportsdataverse.nfl.nfl_ratings.fei_ratings` as of
 that week's first kickoff (games strictly before it), score each of the week's games by
 ``fei_net[home] - fei_net[away]``, and take the Spearman correlation with the realized
@@ -11,21 +11,23 @@ Usage::
 
     uv run python tools/validation/nfl_fei_lambda_eval.py 2017 2018 2019 2020 2021 2022
 
-Fitted 2026-12-10 on 2017-2022 (2023 is the oracle-gate season and stays out):
+Run 2026-12-10 on 2017-2022 (2023 is the oracle-gate season and stays out):
 
     lambda   mean spearman (74 weeks)   paired diff vs 25, +/- 2 SE
-       5     0.3606                     -0.0075 +/- 0.0082
-      10     0.3578                     -0.0103 +/- 0.0069
-      25     0.3681                      0
-      50     0.3702                     +0.0021 +/- 0.0076
-     100     0.3745                     +0.0064 +/- 0.0115
-     200     0.3767                     +0.0086 +/- 0.0135
-     400     0.3723                     +0.0042 +/- 0.0146
-     800     0.3715                     +0.0034 +/- 0.0157
+       5     0.3615                     -0.0077 +/- 0.0086
+      10     0.3632                     -0.0060 +/- 0.0074
+      25     0.3691                      0
+      50     0.3697                     +0.0006 +/- 0.0077
+     100     0.3748                     +0.0057 +/- 0.0117
+     200     0.3785                     +0.0094 +/- 0.0138
+     400     0.3725                     +0.0034 +/- 0.0149
+     800     0.3718                     +0.0026 +/- 0.0156
 
-The surface is flat: no lambda beats 25 by more than 2 SE, so the shipped value stays
-25, which keeps ~89% of a full season's drive signal (the levels read as EPA per drive)
-where 200 would keep about half.
+No value differs from 25 by more than 2 SE (the argmax, 200, is +0.0094), so 25 is
+kept: it keeps ~88% of a full season's drive signal, so late-season levels read as EPA
+per drive, where 200 would keep about half. The criterion ranks a
+difference of ratings, which uniform shrinkage barely moves, so it cannot test the level.
+Weeks are treated as independent units; their within-season autocorrelation is small.
 """
 
 from __future__ import annotations

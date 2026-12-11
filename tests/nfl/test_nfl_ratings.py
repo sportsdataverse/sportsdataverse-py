@@ -2,6 +2,7 @@
 
 import datetime as dt
 import importlib
+import warnings
 
 import polars as pl
 from polars.testing import assert_frame_equal
@@ -89,7 +90,9 @@ def test_nfl_ratings_schema_asof_and_nonmarket(monkeypatch):
 
     monkeypatch.setattr(mod, "efficiency_ratings", spy_eff)
 
-    full = mod.nfl_ratings(2023)
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")  # the drive fit has ids here: no "all null" warning
+        full = mod.nfl_ratings(2023)
     assert full.columns == RATINGS_SCHEMA_COLS
     assert full.schema["team_id"] == pl.Utf8
     assert full.schema["season"] == pl.Int64
@@ -403,6 +406,22 @@ def test_fei_ratings_drops_kickoffs_and_punts():
     out = fei_ratings(pl.concat([base, kicks]), config=_LIGHT)
     assert out["team_id"].to_list() == plain["team_id"].to_list()
     assert (out["fei_net"] - plain["fei_net"]).abs().max() < 1e-12
+
+
+def test_fei_ratings_skips_snapless_fragments_and_keeps_untyped_plays():
+    base = _drive_plays()
+    plain = fei_ratings(base, config=_LIGHT)
+    # An extra point alone on its own fixed_drive (after a return touchdown) is not a drive.
+    pat = pl.DataFrame(
+        [{**base.row(0, named=True), "fixed_drive": 99.0, "play_type": "extra_point", "epa": -0.96}],
+        schema=base.schema,
+    )
+    out = fei_ratings(pl.concat([base, pat]), config=_LIGHT)
+    assert (out["fei_net"] - plain["fei_net"]).abs().max() < 1e-12
+    # A play with no play_type on a real drive still counts toward that drive.
+    untyped = pl.DataFrame([{**base.row(0, named=True), "play_type": None, "epa": 3.0}], schema=base.schema)
+    moved = fei_ratings(pl.concat([base, untyped]), config=_LIGHT)
+    assert _row(moved, "A")["fei_net"] > _row(plain, "A")["fei_net"] + 0.01
 
 
 def test_fei_ratings_adjusts_for_the_defense_faced():
