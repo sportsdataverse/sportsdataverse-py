@@ -24,8 +24,10 @@ def test_reproduces_nfl_constants_from_committed_fixtures(fp):
     """The script re-derives every NFL_CONSTANTS['modern'] value (the fit whose script was lost)."""
     lost = fp.reproduce_lost_fit()
     cfg = get_constants("modern")
-    for k, v in lost.items():
-        assert round(v, 4) == getattr(cfg, k), k
+    # the whole mapping, so a dropped constant fails too
+    keys = {"hfa", "margin_sd", "points_per_net", "avg_total", "total_scale"}
+    assert set(lost) == keys
+    assert {k: round(v, 4) for k, v in lost.items()} == {k: getattr(cfg, k) for k in keys}
 
 
 def test_constants_match_the_committed_fit(fp):
@@ -318,12 +320,20 @@ def test_window_rule_keeps_the_default_on_a_tie(fp):
 @pytest.mark.parametrize(("ci", "expect"), [([-0.003, 0.001], "expanding"), ([-0.003, -0.0005], "trailing5")])
 def test_window_rule_reads_the_ci_not_the_point_estimate(fp, monkeypatch, ci, expect):
     """A trailing window better on average (-0.001) but with a CI straddling zero does not replace the default."""
-    monkeypatch.setattr(fp, "paired_log_loss", lambda a, b: {"games": 1, "dlog_loss": -0.001, "ci95": ci})
+    monkeypatch.setattr(
+        fp, "paired_log_loss", lambda a, b: {"games": 1, "dlog_loss": -0.001, "ci95": ci, "ci_below_zero": ci[1] < 0}
+    )
     assert fp.choose_window({"expanding": None, "trailing5": None})[0] == expect
 
 
 def _passing():
-    wf = {"mae_market": 10.0, "mae_hfa_only": 11.0, "dmae_vs_hfa_only_ci95": [-1.0, -0.5], "cal_slope": 1.0}
+    wf = {
+        "mae_market": 10.0,
+        "mae_hfa_only": 11.0,
+        "mae_hfa_only_market_games": 11.0,
+        "dmae_vs_hfa_only_ci95": [-1.0, -0.5],
+        "cal_slope": 1.0,
+    }
     return {
         "constants": {
             "hfa": 2.0,
@@ -379,3 +389,72 @@ def test_run_writes_constants_only_when_the_gates_pass(fp, monkeypatch, tmp_path
         assert rc == 0 and out.exists() and out.with_name(out.name + ".sha256").exists() and not dry.exists()
     else:
         assert rc == 1 and not out.exists() and dry.exists()
+
+
+def test_check_gates_reads_unrounded_values(fp):
+    """An HFA of 0.49996 fails the 0.5 floor: the gates run before the json's 4-dp rounding."""
+    r = _passing()
+    r["constants"]["hfa"] = 0.49996
+    assert any(f.startswith("hfa") for f in fp.check_gates(r))
+    assert fp._round(0.49996) == 0.5
+
+
+def test_market_sign_check_compares_the_same_games(fp):
+    """HFA-only on all games can look worse than the market on the lined games alone; the gate uses the lined games."""
+    r = _passing()
+    r["walk_forward"]["expanding"] |= {"mae_hfa_only": 20.0, "mae_hfa_only_market_games": 9.0}
+    assert any("market MAE" in f for f in fp.check_gates(r))
+
+
+def test_a_season_before_week_5_has_no_ratings(fp):
+    out = fp.summaries_ratings(2026, [], check_published=True)
+    assert out.height == 0 and out.columns == ["season", "cutoff", "team", "net", "n"]
+
+
+def test_published_parity_is_checked_per_franchise(fp, monkeypatch):
+    """Two franchises swapping their (games, rating) pairs pass a sorted-pairs check; the per-team join catches it."""
+    import sportsdataverse._codegen_runtime as rt
+    import sportsdataverse.nfl as nfl
+
+    pbp = pl.DataFrame({"season_type": ["REG"], "week": [1]})
+    ledger = pl.DataFrame({"team_id": ["A", "B"], "net_adj_epa": [0.1, -0.1]})
+    monkeypatch.setattr(nfl, "load_nfl_model_pbp", lambda seasons: pbp)
+    monkeypatch.setattr(nfl, "nfl_adjusted_epa_ledger", lambda plays, influence: ledger)
+    pub = pl.DataFrame({"pos_team": ["A", "B"], "valid_games": [1, 1], "net_adj_epa": [0.1, -0.1]})
+    monkeypatch.setattr(rt, "_fetch_release_parquet", lambda url: pub)
+    assert fp.summaries_ratings(2024, [2], check_published=True).height == 2
+    monkeypatch.setattr(rt, "_fetch_release_parquet", lambda url: pub.with_columns(pos_team=pl.Series(["B", "A"])))
+    with pytest.raises(RuntimeError, match="does not equal"):
+        fp.summaries_ratings(2024, [2], check_published=True)
+
+
+def test_a_spine_only_run_never_replaces_the_constants(fp, monkeypatch, tmp_path):
+    out = tmp_path / "pregame_constants.json"
+    monkeypatch.setattr(fp, "OUT_JSON", out)
+    monkeypatch.setattr(fp, "reproduce_lost_fit", lambda: {})
+    monkeypatch.setattr(fp, "provenance", lambda: {})
+    monkeypatch.setattr(fp, "run_input", lambda kind, args: _passing())
+    assert fp.main(["run", "--inputs", "spine", "--work", str(tmp_path / "work"), "--no-plots"]) == 0
+    assert not out.exists() and (tmp_path / "work" / "pregame_constants.dryrun.json").exists()
+
+
+def test_write_pair_restores_the_previous_pair_on_a_failed_swap(fp, monkeypatch, tmp_path):
+    out = tmp_path / "pregame_constants.json"
+    side = tmp_path / "pregame_constants.json.sha256"
+    out.write_text("old\n")
+    side.write_text("oldsha\n")
+    monkeypatch.setattr(fp, "OUT_JSON", out)
+    real = fp.os.replace
+
+    def flaky(src, dst):
+        if str(dst).endswith(".sha256"):
+            raise OSError("disk")
+        real(src, dst)
+
+    monkeypatch.setattr(fp.os, "replace", flaky)
+    with pytest.raises(OSError):
+        fp.write_pair("new\n", "newsha\n")
+    assert out.read_text() == "old\n" and side.read_text() == "oldsha\n"
+    monkeypatch.setattr(fp.os, "replace", real)
+    fp.write_pair("new\n", "newsha\n")
+    assert out.read_text() == "new\n" and side.read_text() == "newsha\n"

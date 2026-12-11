@@ -50,6 +50,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import subprocess
 import sys
 import time
@@ -265,6 +266,8 @@ def score(p: pl.DataFrame) -> dict:
         out |= {
             "market_games": mk.height,
             "mae_market": e_mkt.mean(),
+            # the HFA-only margin on the same games, for the market's sign check
+            "mae_hfa_only_market_games": np.abs(mm - mk["hfa"].to_numpy() * mk["home"].to_numpy()).mean(),
             "dmae_vs_market": d,
             "dmae_vs_market_ci95": [lo, hi],
         }
@@ -304,7 +307,7 @@ def score(p: pl.DataFrame) -> dict:
             "mae_total": float((tk["total"] - tk["pred_total"]).abs().mean()),  # type: ignore[arg-type]
             "mae_total_market": float((tk["total"] - tk["total_line"]).abs().mean()),  # type: ignore[arg-type]
         }
-    return _round({k: float(v) if isinstance(v, np.floating) else v for k, v in out.items()})  # type: ignore[return-value]
+    return {k: float(v) if isinstance(v, np.floating) else v for k, v in out.items()}
 
 
 def by_games(p: pl.DataFrame) -> dict:
@@ -328,15 +331,15 @@ def paired_log_loss(a: pl.DataFrame, b: pl.DataFrame, col_b: str = "p_home") -> 
     )
     y = (j["margin"] > 0).cast(pl.Float64).to_numpy()
     d, lo, hi = cluster_ci(_logloss_each(y, j["p_home"].to_numpy()), _logloss_each(y, j["_b"].to_numpy()), _clusters(j))
-    # the flag keeps the CI's sign where rounding to 4 dp would read 0.0
-    return {"games": j.height, **_round({"dlog_loss": d, "ci95": [lo, hi]}), "ci_below_zero": hi < 0}  # type: ignore[dict-item]
+    # the flag keeps the CI's sign in the json, where rounding to 4 dp can read 0.0
+    return {"games": j.height, "dlog_loss": d, "ci95": [lo, hi], "ci_below_zero": hi < 0}
 
 
 def choose_window(wf: dict[str, pl.DataFrame]) -> tuple[str, dict]:
     """The trailing window replaces the default only if its paired log-loss difference's cluster CI is below zero."""
     alt = [w for w in wf if w != DEFAULT_WINDOW][0]
     t = paired_log_loss(wf[alt], wf[DEFAULT_WINDOW])
-    return (alt if t["ci95"][1] < 0 else DEFAULT_WINDOW), {
+    return (alt if t["ci_below_zero"] else DEFAULT_WINDOW), {
         "alt": alt,
         "dlog_loss_alt_minus_default": t["dlog_loss"],
         "ci95": t["ci95"],
@@ -371,8 +374,8 @@ def check_gates(result: dict) -> list[str]:
             fails.append(f"{k} {c[k]} outside [{lo}, {hi}]")
     if any(v <= 0 for v in c["slope_by_games"].values()):
         fails.append(f"non-positive slope in {c['slope_by_games']}")
-    if not wf["mae_market"] < wf["mae_hfa_only"]:  # a flipped spread_line sign would fail this
-        fails.append(f"market MAE {wf['mae_market']} not below HFA-only {wf['mae_hfa_only']}")
+    if not wf["mae_market"] < wf["mae_hfa_only_market_games"]:  # a flipped spread_line sign would fail this
+        fails.append(f"market MAE {wf['mae_market']} not below HFA-only {wf['mae_hfa_only_market_games']}")
     if not wf["dmae_vs_hfa_only_ci95"][1] < 0:
         fails.append(f"no better than HFA-only: {wf['dmae_vs_hfa_only_ci95']}")
     lo, hi = GATES["cal_slope_by_games"]
@@ -424,6 +427,10 @@ def load_games(seasons: list[int]) -> pl.DataFrame:
 
 def summaries_ratings(season: int, cutoffs: list[int], *, check_published: bool) -> pl.DataFrame:
     """Team summaries ``net_adj_epa`` and rated games as of each cutoff (REG plays with ``week < cutoff`` only)."""
+    if not cutoffs:  # a season not yet past week 4: no game is projected
+        return pl.DataFrame(
+            schema={"season": pl.Int64, "cutoff": pl.Int64, "team": pl.String, "net": pl.Float64, "n": pl.Int64}
+        )
     from sportsdataverse.nfl import load_nfl_model_pbp, nfl_adjusted_epa_ledger
 
     pbp = load_nfl_model_pbp([season]).filter(pl.col("season_type") == "REG")
@@ -455,12 +462,17 @@ def summaries_ratings(season: int, cutoffs: list[int], *, check_published: bool)
         from sportsdataverse._codegen_runtime import _fetch_release_parquet
 
         pub = _fetch_release_parquet(SUMMARIES_URL.format(season=season))
-        # published ids are ESPN ints, the rebuild's are abbreviations: compare (games, rating) pairs, sorted
-        a = np.array(sorted(zip(pub["valid_games"].to_list(), pub["net_adj_epa"].to_list(), strict=True)))
+        # one row per franchise: the published pos_team is the rebuild's team abbreviation
         full = out.filter(pl.col("cutoff") == max(cutoffs))
-        b = np.array(sorted(zip(full["n"].to_list(), full["net"].to_list(), strict=True)))
-        if a.shape != b.shape or float(np.abs(a - b).max()) > 1e-9:
-            raise RuntimeError(f"{season}: the rebuild does not equal the published team summaries")
+        j = pub.select(team="pos_team", pub_n="valid_games", pub_net="net_adj_epa").join(full, on="team", how="full")
+        bad = j.filter(
+            pl.col("team").is_null()
+            | pl.col("team_right").is_null()
+            | (pl.col("pub_n") != pl.col("n"))
+            | ((pl.col("pub_net") - pl.col("net")).abs() > 1e-9)
+        )
+        if bad.height:
+            raise RuntimeError(f"{season}: the rebuild does not equal the published team summaries: {bad.head(3)}")
     return out
 
 
@@ -535,17 +547,16 @@ def build(seasons: list[int], kind: str, work: Path, *, cache: bool) -> pl.DataF
         if "home_team_prior_all" not in games.columns:  # attach's leak check needs it
             raise RuntimeError(f"{kind} {s}: games without earlier-game counts")
         frame = attach(games, ratings)
+        missing = frame.filter(pl.col("diff").is_null() | pl.col("k").is_null())
+        if missing.height:  # checked before the cache write, so a corrected source is fetched again
+            raise RuntimeError(
+                f"{kind} {s}: {missing.height} games without both ratings, e.g. {missing['game_id'].head(3).to_list()}"
+            )
         if cache:
             frame.write_parquet(path)
         frames.append(frame)
         _log(f"  {kind} {s}: {time.time() - t0:.1f}s")
-    df = pl.concat(frames, how="diagonal_relaxed")
-    missing = df.filter(pl.col("diff").is_null() | pl.col("k").is_null())
-    if missing.height:
-        raise RuntimeError(
-            f"{kind}: {missing.height} games without both ratings, e.g. {missing['game_id'].head(3).to_list()}"
-        )
-    return df
+    return pl.concat(frames, how="diagonal_relaxed")
 
 
 def drop_thin(df: pl.DataFrame) -> tuple[pl.DataFrame, int]:
@@ -696,7 +707,7 @@ def run_input(kind: str, args: argparse.Namespace) -> dict:
     final_seasons = train_seasons(args.last + 1, args.first, WINDOWS[window])
     final = fit_constants(df.filter(pl.col("season").is_in(final_seasons)), totals=totals, buckets=True)
     result: dict = {
-        "constants": _round(final),
+        "constants": final,
         "window": window,
         "window_test": window_test,
         "fit_seasons": [final_seasons[0], final_seasons[-1]],
@@ -714,14 +725,14 @@ def run_input(kind: str, args: argparse.Namespace) -> dict:
     }
     if args.oos:
         oos_df, oos_dropped = drop_thin(build([args.oos], kind, args.work, cache=False))
-        oos = predict(oos_df, final)
-        result["out_of_sample"] = {
-            "season": args.oos,
-            "dropped_thin_games": oos_dropped,
-            "through_week": int(oos["week"].max() or 0),
-            **score(oos),
-            "by_games": by_games(oos),
-        }  # type: ignore[arg-type]
+        result["out_of_sample"] = {"season": args.oos, "games": 0, "dropped_thin_games": oos_dropped}
+        if oos_df.height:  # before week 5 no game is projected
+            oos = predict(oos_df, final)
+            result["out_of_sample"] |= {
+                "through_week": int(oos["week"].max() or 0),
+                **score(oos),
+                "by_games": by_games(oos),
+            }
     if not args.no_plots:
         result["plots"] = plots(wf[window], flat, kind, args.work)
     return result
@@ -769,6 +780,11 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if not (args.first < args.first_test <= args.last and (args.oos == 0 or args.oos > args.last)):
         ap.error("need --first < --first-test <= --last, and --oos 0 or a season after --last")
+    if not args.no_plots:
+        try:
+            import matplotlib  # noqa: F401
+        except ImportError:
+            ap.error("the plots need matplotlib (uv sync --all-extras), or pass --no-plots")
     args.work.mkdir(parents=True, exist_ok=True)
     t0 = time.time()
     payload: dict = {
@@ -782,19 +798,43 @@ def main(argv: list[str] | None = None) -> int:
     fails = check_gates(payload["summaries"]) if "summaries" in payload else []
     payload["gates"] = {"limits": {k: list(v) for k, v in GATES.items()}, "failed": fails}
     _log(f"elapsed {time.time() - t0:.0f}s; gates failed: {fails or 'none'}")
-    text = json.dumps(payload, indent=2, sort_keys=True) + "\n"
-    if args.no_write or fails:
+    text = json.dumps(_round(payload), indent=2, sort_keys=True) + "\n"
+    why = (
+        "gates failed"
+        if fails
+        else "--no-write"
+        if args.no_write
+        else "no summaries input"
+        if "summaries" not in payload
+        else ""
+    )
+    if why:
         path = args.work / "pregame_constants.dryrun.json"
         path.write_text(text, encoding="utf-8", newline="\n")
-        _log(f"not written to {OUT_JSON.name} ({'gates failed' if fails else '--no-write'}); see {path}")
+        _log(f"not written to {OUT_JSON.name} ({why}); see {path}")
         return 1 if fails else 0
-    OUT_JSON.write_text(text, encoding="utf-8", newline="\n")
     sha = hashlib.sha256(text.encode("utf-8")).hexdigest()
-    OUT_JSON.with_name(OUT_JSON.name + ".sha256").write_text(
-        f"{sha}  {OUT_JSON.name}\n", encoding="utf-8", newline="\n"
-    )
+    write_pair(text, f"{sha}  {OUT_JSON.name}\n")
     _log(f"wrote {OUT_JSON}  sha256 {sha}")
     return 0
+
+
+def write_pair(text: str, sidecar: str) -> None:
+    """Stage the json and its sha256 sidecar, then swap both in; on a failed swap the previous pair is restored."""
+    side = OUT_JSON.with_name(OUT_JSON.name + ".sha256")
+    old = {p: p.read_bytes() for p in (OUT_JSON, side) if p.exists()}
+    staged = []
+    for p, t in ((OUT_JSON, text), (side, sidecar)):
+        tmp = p.with_name(p.name + ".tmp")
+        tmp.write_text(t, encoding="utf-8", newline="\n")
+        staged.append((tmp, p))
+    try:
+        for tmp, p in staged:
+            os.replace(tmp, p)
+    except OSError:
+        for p, b in old.items():
+            p.write_bytes(b)
+        raise
 
 
 if __name__ == "__main__":
