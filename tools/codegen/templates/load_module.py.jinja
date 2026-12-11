@@ -105,11 +105,7 @@ def {{ ld.fn }}(seasons, return_as_pandas: bool = False):
         frames.append(df)
     if missing:
 {% if ld.season_types %}
-        cli_warn(
-            "{{ ld.fn }}: no data for season(s) {missing} (season_type={season_type!r}; skipped)".format(
-                season_type=season_type, missing=missing
-            )
-        )
+        cli_warn(f"{{ ld.fn }}: no data for season(s) {missing} (season_type={season_type!r}; skipped)")
 {% else %}
         cli_warn("{{ ld.fn }}: no data for season(s) {missing} (skipped)".format(missing=missing))
 {% endif %}

@@ -74,9 +74,9 @@ _SEQ_SCHEMA: dict = {
 
 def _standardize(
     col: str,
-    keys: "List[Union[str, pl.Expr]]",
-    reference: "pl.Expr | None" = None,
-    fallback: "pl.Expr | None" = None,
+    keys: List[Union[str, pl.Expr]],
+    reference: pl.Expr | None = None,
+    fallback: pl.Expr | None = None,
 ) -> pl.Expr:
     """z-score ``col`` within ``keys``, with the mean and SD taken over ``reference`` rows only.
 
@@ -96,20 +96,20 @@ def _standardize(
     return pl.when(sd > 0).then((pl.col(col) - mu) / sd).otherwise(0.0).alias(_STD_ZNAME[col])
 
 
-def _empty_features(base_schema: "dict | None" = None) -> pl.DataFrame:
+def _empty_features(base_schema: dict | None = None) -> pl.DataFrame:
     schema = dict(base_schema or {})
     schema.update(_ADDED_SCHEMA)
     return pl.DataFrame(schema=schema)
 
 
-def _empty_sequence(base_schema: "dict | None" = None) -> pl.DataFrame:
+def _empty_sequence(base_schema: dict | None = None) -> pl.DataFrame:
     schema = dict(base_schema or {})
     schema.update(_ADDED_SCHEMA)
     schema.update(_SEQ_SCHEMA)
     return pl.DataFrame(schema=schema)
 
 
-def pitch_features(pitches: pl.DataFrame, *, return_as_pandas: bool = False) -> "Union[pl.DataFrame, pd.DataFrame]":
+def pitch_features(pitches: pl.DataFrame, *, return_as_pandas: bool = False) -> Union[pl.DataFrame, pd.DataFrame]:
     """Build the per-pitch feature substrate every pitching model consumes.
 
     Standardizes physics (velocity/spin/movement/release/extension) within
@@ -132,7 +132,8 @@ def pitch_features(pitches: pl.DataFrame, *, return_as_pandas: bool = False) -> 
     pitcher is still ramping up, therefore never move his regular-season
     z-scores, and a postseason pitch is measured against his regular-season
     baseline. A pitcher-season with no regular-season pitch is standardized
-    over its own rows. Every row and every input column (``game_type``
+    on its postseason pitches (``F``/``D``/``L``/``W``), and one with neither
+    over all its own rows, spring training included. Every row and every input column (``game_type``
     included) is kept: the substrate feeds both the regular-season and the
     postseason tables, and each model builder selects its season type with
     :func:`sportsdataverse.mlb.mlb_hitting_constants.filter_season_type`.
@@ -179,7 +180,7 @@ def pitch_features(pitches: pl.DataFrame, *, return_as_pandas: bool = False) -> 
 
     df = pitches.with_columns([pl.col(c).cast(pl.Int64) for c in _ID_INT if c in pitches.columns])
     season = season_expr(df.columns)
-    keys: "List[Union[str, pl.Expr]]" = ["pitcher"] if season is None else ["pitcher", season]
+    keys: List[Union[str, pl.Expr]] = ["pitcher"] if season is None else ["pitcher", season]
     # Regular-season baseline: spring-training / exhibition velocities (pitchers
     # still ramping up) must not move a pitcher's regular-season mean, and a
     # postseason pitch is measured against the same regular-season baseline.
@@ -207,9 +208,7 @@ def pitch_features(pitches: pl.DataFrame, *, return_as_pandas: bool = False) -> 
     return df.to_pandas() if return_as_pandas else df
 
 
-def add_sequence_features(
-    feats: pl.DataFrame, *, return_as_pandas: bool = False
-) -> "Union[pl.DataFrame, pd.DataFrame]":
+def add_sequence_features(feats: pl.DataFrame, *, return_as_pandas: bool = False) -> Union[pl.DataFrame, pd.DataFrame]:
     """Add within-game sequence, times-through-order, and workload features.
 
     Consumes the output of :func:`pitch_features`. Within each plate

@@ -29,6 +29,7 @@ See Also:
 
 from __future__ import annotations
 
+import warnings
 from typing import TYPE_CHECKING, Union
 
 import numpy as np
@@ -76,7 +77,7 @@ _OAA_SCHEMA = {
 }
 
 
-def bip_trajectory_features(bip: "pl.DataFrame") -> "pl.DataFrame":
+def bip_trajectory_features(bip: pl.DataFrame) -> pl.DataFrame:
     """Add spray angle / hit distance / launch-angle bin / out label / position.
 
     ``spray_angle = atan2(hc_x - 125.42, 198.27 - hc_y)`` (Savant's standard
@@ -110,8 +111,8 @@ def bip_trajectory_features(bip: "pl.DataFrame") -> "pl.DataFrame":
 
 
 def catch_prob_surface(
-    bip: "pl.DataFrame", *, dist_bin: float = 10.0, spray_bin: float = 0.1, alpha: float = 2.0
-) -> "pl.DataFrame":
+    bip: pl.DataFrame, *, dist_bin: float = 10.0, spray_bin: float = 0.1, alpha: float = 2.0
+) -> pl.DataFrame:
     """Empirical catch-probability surface over ``(position, distance, spray, launch angle)``.
 
     Rate per bin is Laplace-smoothed: ``(outs + alpha) / (n + 2 * alpha)``.
@@ -155,7 +156,7 @@ def catch_prob_surface(
     )
 
 
-def _ev_fill(f: "pl.DataFrame") -> float:
+def _ev_fill(f: pl.DataFrame) -> float:
     """Mean exit velocity of ``f`` -- the null-fill for an untracked ``launch_speed``."""
     if "launch_speed" not in f.columns or f.height == 0:
         return 0.0
@@ -165,7 +166,7 @@ def _ev_fill(f: "pl.DataFrame") -> float:
     return float(np.nanmean(ev))
 
 
-def _oaa_feature_matrix(f: "pl.DataFrame", ev_fill: "float | None" = None) -> "np.ndarray":
+def _oaa_feature_matrix(f: pl.DataFrame, ev_fill: float | None = None) -> np.ndarray:
     """Per-position catch logistic features: landing distance (+ cubic), launch
     angle, exit velocity, spray angle, and distance x (angle / |spray|)
     interactions -- exit velocity x launch angle proxy hang time. A null exit
@@ -183,13 +184,13 @@ def _oaa_feature_matrix(f: "pl.DataFrame", ev_fill: "float | None" = None) -> "n
     )
 
 
-def _fit_catch_params(x: "np.ndarray", y: "np.ndarray", l2: float) -> "tuple[np.ndarray, np.ndarray, np.ndarray]":
+def _fit_catch_params(x: np.ndarray, y: np.ndarray, l2: float) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """Fit the L2-regularized logistic P(out | features): ``(mean, sd, theta)`` of the fit."""
     mu = x.mean(0)
     sd = x.std(0) + 1e-9
     xs = (x - mu) / sd
 
-    def _neg_log_loss(theta: "np.ndarray") -> float:
+    def _neg_log_loss(theta: np.ndarray) -> float:
         z = xs @ theta[:-1] + theta[-1]
         p = np.clip(1.0 / (1.0 + np.exp(-z)), 1e-9, 1 - 1e-9)
         return float(-np.mean(y * np.log(p) + (1 - y) * np.log(1 - p)) + l2 * np.sum(theta[:-1] ** 2))
@@ -198,19 +199,19 @@ def _fit_catch_params(x: "np.ndarray", y: "np.ndarray", l2: float) -> "tuple[np.
     return mu, sd, res.x
 
 
-def _predict_catch(x: "np.ndarray", params: "tuple[np.ndarray, np.ndarray, np.ndarray]") -> "np.ndarray":
+def _predict_catch(x: np.ndarray, params: tuple[np.ndarray, np.ndarray, np.ndarray]) -> np.ndarray:
     """P(out) for each row of ``x`` under a :func:`_fit_catch_params` fit."""
     mu, sd, theta = params
     z = ((x - mu) / sd) @ theta[:-1] + theta[-1]
     return np.clip(1.0 / (1.0 + np.exp(-z)), 1e-9, 1 - 1e-9)
 
 
-def _fit_catch_logistic(x: "np.ndarray", y: "np.ndarray", l2: float) -> "np.ndarray":
+def _fit_catch_logistic(x: np.ndarray, y: np.ndarray, l2: float) -> np.ndarray:
     """L2-regularized logistic P(out | features); returns fitted P for each row of ``x``."""
     return _predict_catch(x, _fit_catch_params(x, y, l2))
 
 
-def _direction_expr() -> "pl.Expr":
+def _direction_expr() -> pl.Expr:
     """Classify each ball in play as ``in`` / ``back`` / ``lateral`` for the fielder.
 
     Reads ``_ref_med_dist`` / ``_ref_med_spray``: the position's median landing
@@ -250,7 +251,7 @@ def _direction_expr() -> "pl.Expr":
     )
 
 
-def _prepare_oaa_frame(bip: "pl.DataFrame") -> "pl.DataFrame":
+def _prepare_oaa_frame(bip: pl.DataFrame) -> pl.DataFrame:
     """Trajectory features + responsible fielder id, keeping the rows the OAA model can score."""
     if bip.height == 0:
         return bip
@@ -280,14 +281,14 @@ def _prepare_oaa_frame(bip: "pl.DataFrame") -> "pl.DataFrame":
 
 
 def mlb_fielding_oaa(
-    bip: "pl.DataFrame",
+    bip: pl.DataFrame,
     *,
     l2: float = 1e-4,
     min_fit: int = 50,
     by_direction: bool = False,
     season_type: str = "regular",
     return_as_pandas: bool = False,
-) -> "Union[pl.DataFrame, pd.DataFrame]":
+) -> Union[pl.DataFrame, pd.DataFrame]:
     """Per-fielder outs above average from a per-position catch-probability logistic.
 
     ``oaa = sum(is_out - p_catch)`` per ``(fielder_id, position)``, where
@@ -402,6 +403,13 @@ def mlb_fielding_oaa(
         elif fit_mask.any():
             p_catch[mask] = y_fit[fit_mask].mean()
         else:
+            # Only a postseason can reach this: the position never appears in the fit.
+            warnings.warn(
+                f"season_type={season_type!r}: position {pv} has no regular-season fit rows; "
+                "its expected outs are its own outcomes, so its OAA is zero",
+                UserWarning,
+                stacklevel=2,
+            )
             p_catch[mask] = y[mask].mean()
 
     scored = f.with_columns(pl.Series("p_catch", p_catch)).with_columns(

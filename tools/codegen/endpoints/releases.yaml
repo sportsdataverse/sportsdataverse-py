@@ -735,6 +735,7 @@ loaders:
   min_season: 2015
   season_types:
     postseason: mlb_hitting_models/mlb_expected_stats_postseason_{season}.parquet
+  notes: "Season-type split: until the sportsdataverse-data mlb_*_models releases are rebuilt (NM-0104), a season's default (regular) asset may still hold the whole year, spring training and the postseason included, and its postseason asset may be missing (that season is skipped with a warning). Rows published before the rebuild do not carry the season-type filter."
   example_args:
     seasons: 2024
 - fn: load_mlb_expected_hr
@@ -745,6 +746,7 @@ loaders:
   min_season: 2015
   season_types:
     postseason: mlb_hitting_models/mlb_expected_hr_postseason_{season}.parquet
+  notes: "Season-type split: until the sportsdataverse-data mlb_*_models releases are rebuilt (NM-0104), a season's default (regular) asset may still hold the whole year, spring training and the postseason included, and its postseason asset may be missing (that season is skipped with a warning). Rows published before the rebuild do not carry the season-type filter."
   example_args:
     seasons: 2024
 - fn: load_mlb_batter_projection
@@ -763,6 +765,7 @@ loaders:
   min_season: 2015
   season_types:
     postseason: mlb_fielding_models/mlb_oaa_postseason_{season}.parquet
+  notes: "Season-type split: until the sportsdataverse-data mlb_*_models releases are rebuilt (NM-0104), a season's default (regular) asset may still hold the whole year, spring training and the postseason included, and its postseason asset may be missing (that season is skipped with a warning). Rows published before the rebuild do not carry the season-type filter."
   example_args:
     seasons: 2024
 - fn: load_mlb_oaa_direction
@@ -773,6 +776,7 @@ loaders:
   min_season: 2015
   season_types:
     postseason: mlb_fielding_models/mlb_oaa_direction_postseason_{season}.parquet
+  notes: "Season-type split: until the sportsdataverse-data mlb_*_models releases are rebuilt (NM-0104), a season's default (regular) asset may still hold the whole year, spring training and the postseason included, and its postseason asset may be missing (that season is skipped with a warning). Rows published before the rebuild do not carry the season-type filter."
   example_args:
     seasons: 2026
 - fn: load_mlb_catcher_framing
@@ -783,6 +787,7 @@ loaders:
   min_season: 2015
   season_types:
     postseason: mlb_fielding_models/mlb_catcher_framing_postseason_{season}.parquet
+  notes: "Season-type split: until the sportsdataverse-data mlb_*_models releases are rebuilt (NM-0104), a season's default (regular) asset may still hold the whole year, spring training and the postseason included, and its postseason asset may be missing (that season is skipped with a warning). Rows published before the rebuild do not carry the season-type filter."
   example_args:
     seasons: 2024
 - fn: load_mlb_xera
@@ -793,6 +798,7 @@ loaders:
   min_season: 2015
   season_types:
     postseason: mlb_pitching_models/mlb_xera_postseason_{season}.parquet
+  notes: "Season-type split: until the sportsdataverse-data mlb_*_models releases are rebuilt (NM-0104), a season's default (regular) asset may still hold the whole year, spring training and the postseason included, and its postseason asset may be missing (that season is skipped with a warning). Rows published before the rebuild do not carry the season-type filter."
   example_args:
     seasons: 2024
 - fn: load_mlb_stuff_plus
@@ -803,6 +809,7 @@ loaders:
   min_season: 2015
   season_types:
     postseason: mlb_pitching_models/mlb_stuff_plus_postseason_{season}.parquet
+  notes: "Season-type split: until the sportsdataverse-data mlb_*_models releases are rebuilt (NM-0104), a season's default (regular) asset may still hold the whole year, spring training and the postseason included, and its postseason asset may be missing (that season is skipped with a warning). Rows published before the rebuild do not carry the season-type filter."
   example_args:
     seasons: 2024
 - fn: load_mlb_command_plus
@@ -813,6 +820,7 @@ loaders:
   min_season: 2015
   season_types:
     postseason: mlb_pitching_models/mlb_command_plus_postseason_{season}.parquet
+  notes: "Season-type split: until the sportsdataverse-data mlb_*_models releases are rebuilt (NM-0104), a season's default (regular) asset may still hold the whole year, spring training and the postseason included, and its postseason asset may be missing (that season is skipped with a warning). Rows published before the rebuild do not carry the season-type filter."
   example_args:
     seasons: 2024
 - fn: load_nba_pbp

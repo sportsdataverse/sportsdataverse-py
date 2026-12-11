@@ -741,6 +741,9 @@ def load_mlb_expected_stats(seasons, return_as_pandas: bool = False, *, season_t
         |woba     |Float64 |
         |ba       |Float64 |
 
+    Note:
+        Season-type split: until the sportsdataverse-data mlb_*_models releases are rebuilt (NM-0104), a season's default (regular) asset may still hold the whole year, spring training and the postseason included, and its postseason asset may be missing (that season is skipped with a warning). Rows published before the rebuild do not carry the season-type filter.
+
     Raises:
         SeasonNotFoundError: if a requested season is below 2015.
         ValueError: if ``season_type`` is not one of the choices above.
@@ -776,11 +779,7 @@ def load_mlb_expected_stats(seasons, return_as_pandas: bool = False, *, season_t
             continue
         frames.append(df)
     if missing:
-        cli_warn(
-            "load_mlb_expected_stats: no data for season(s) {missing} (season_type={season_type!r}; skipped)".format(
-                season_type=season_type, missing=missing
-            )
-        )
+        cli_warn(f"load_mlb_expected_stats: no data for season(s) {missing} (season_type={season_type!r}; skipped)")
     # diagonal: per-season release schemas can drift (columns added/dropped
     # over the years) -- union columns, null-fill gaps.
     # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
@@ -820,6 +819,9 @@ def load_mlb_expected_hr(seasons, return_as_pandas: bool = False, *, season_type
         |xhr_park_adj      |Float64 |
         |hr_above_expected |Float64 |
 
+    Note:
+        Season-type split: until the sportsdataverse-data mlb_*_models releases are rebuilt (NM-0104), a season's default (regular) asset may still hold the whole year, spring training and the postseason included, and its postseason asset may be missing (that season is skipped with a warning). Rows published before the rebuild do not carry the season-type filter.
+
     Raises:
         SeasonNotFoundError: if a requested season is below 2015.
         ValueError: if ``season_type`` is not one of the choices above.
@@ -855,11 +857,7 @@ def load_mlb_expected_hr(seasons, return_as_pandas: bool = False, *, season_type
             continue
         frames.append(df)
     if missing:
-        cli_warn(
-            "load_mlb_expected_hr: no data for season(s) {missing} (season_type={season_type!r}; skipped)".format(
-                season_type=season_type, missing=missing
-            )
-        )
+        cli_warn(f"load_mlb_expected_hr: no data for season(s) {missing} (season_type={season_type!r}; skipped)")
     # diagonal: per-season release schemas can drift (columns added/dropped
     # over the years) -- union columns, null-fill gaps.
     # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
@@ -950,6 +948,9 @@ def load_mlb_oaa(seasons, return_as_pandas: bool = False, *, season_type: str = 
         |oaa           |Float64 |
         |season        |Int64   |
 
+    Note:
+        Season-type split: until the sportsdataverse-data mlb_*_models releases are rebuilt (NM-0104), a season's default (regular) asset may still hold the whole year, spring training and the postseason included, and its postseason asset may be missing (that season is skipped with a warning). Rows published before the rebuild do not carry the season-type filter.
+
     Raises:
         SeasonNotFoundError: if a requested season is below 2015.
         ValueError: if ``season_type`` is not one of the choices above.
@@ -985,11 +986,7 @@ def load_mlb_oaa(seasons, return_as_pandas: bool = False, *, season_type: str = 
             continue
         frames.append(df)
     if missing:
-        cli_warn(
-            "load_mlb_oaa: no data for season(s) {missing} (season_type={season_type!r}; skipped)".format(
-                season_type=season_type, missing=missing
-            )
-        )
+        cli_warn(f"load_mlb_oaa: no data for season(s) {missing} (season_type={season_type!r}; skipped)")
     # diagonal: per-season release schemas can drift (columns added/dropped
     # over the years) -- union columns, null-fill gaps.
     # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
@@ -1024,6 +1021,9 @@ def load_mlb_oaa_direction(seasons, return_as_pandas: bool = False, *, season_ty
         |opportunities |UInt32  |
         |oaa           |Float64 |
         |season        |Int64   |
+
+    Note:
+        Season-type split: until the sportsdataverse-data mlb_*_models releases are rebuilt (NM-0104), a season's default (regular) asset may still hold the whole year, spring training and the postseason included, and its postseason asset may be missing (that season is skipped with a warning). Rows published before the rebuild do not carry the season-type filter.
 
     Raises:
         SeasonNotFoundError: if a requested season is below 2015.
@@ -1060,11 +1060,7 @@ def load_mlb_oaa_direction(seasons, return_as_pandas: bool = False, *, season_ty
             continue
         frames.append(df)
     if missing:
-        cli_warn(
-            "load_mlb_oaa_direction: no data for season(s) {missing} (season_type={season_type!r}; skipped)".format(
-                season_type=season_type, missing=missing
-            )
-        )
+        cli_warn(f"load_mlb_oaa_direction: no data for season(s) {missing} (season_type={season_type!r}; skipped)")
     # diagonal: per-season release schemas can drift (columns added/dropped
     # over the years) -- union columns, null-fill gaps.
     # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
@@ -1103,6 +1099,9 @@ def load_mlb_catcher_framing(seasons, return_as_pandas: bool = False, *, season_
         |strikes_gained |Float64 |
         |season         |Int64   |
 
+    Note:
+        Season-type split: until the sportsdataverse-data mlb_*_models releases are rebuilt (NM-0104), a season's default (regular) asset may still hold the whole year, spring training and the postseason included, and its postseason asset may be missing (that season is skipped with a warning). Rows published before the rebuild do not carry the season-type filter.
+
     Raises:
         SeasonNotFoundError: if a requested season is below 2015.
         ValueError: if ``season_type`` is not one of the choices above.
@@ -1138,11 +1137,7 @@ def load_mlb_catcher_framing(seasons, return_as_pandas: bool = False, *, season_
             continue
         frames.append(df)
     if missing:
-        cli_warn(
-            "load_mlb_catcher_framing: no data for season(s) {missing} (season_type={season_type!r}; skipped)".format(
-                season_type=season_type, missing=missing
-            )
-        )
+        cli_warn(f"load_mlb_catcher_framing: no data for season(s) {missing} (season_type={season_type!r}; skipped)")
     # diagonal: per-season release schemas can drift (columns added/dropped
     # over the years) -- union columns, null-fill gaps.
     # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
@@ -1180,6 +1175,9 @@ def load_mlb_xera(seasons, return_as_pandas: bool = False, *, season_type: str =
         |x_woba   |Float64 |
         |x_era    |Float64 |
 
+    Note:
+        Season-type split: until the sportsdataverse-data mlb_*_models releases are rebuilt (NM-0104), a season's default (regular) asset may still hold the whole year, spring training and the postseason included, and its postseason asset may be missing (that season is skipped with a warning). Rows published before the rebuild do not carry the season-type filter.
+
     Raises:
         SeasonNotFoundError: if a requested season is below 2015.
         ValueError: if ``season_type`` is not one of the choices above.
@@ -1215,11 +1213,7 @@ def load_mlb_xera(seasons, return_as_pandas: bool = False, *, season_type: str =
             continue
         frames.append(df)
     if missing:
-        cli_warn(
-            "load_mlb_xera: no data for season(s) {missing} (season_type={season_type!r}; skipped)".format(
-                season_type=season_type, missing=missing
-            )
-        )
+        cli_warn(f"load_mlb_xera: no data for season(s) {missing} (season_type={season_type!r}; skipped)")
     # diagonal: per-season release schemas can drift (columns added/dropped
     # over the years) -- union columns, null-fill gaps.
     # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
@@ -1253,6 +1247,9 @@ def load_mlb_stuff_plus(seasons, return_as_pandas: bool = False, *, season_type:
         |stuff_rv_hat |Float64 |
         |stuff_plus   |Float64 |
         |season       |Int64   |
+
+    Note:
+        Season-type split: until the sportsdataverse-data mlb_*_models releases are rebuilt (NM-0104), a season's default (regular) asset may still hold the whole year, spring training and the postseason included, and its postseason asset may be missing (that season is skipped with a warning). Rows published before the rebuild do not carry the season-type filter.
 
     Raises:
         SeasonNotFoundError: if a requested season is below 2015.
@@ -1289,11 +1286,7 @@ def load_mlb_stuff_plus(seasons, return_as_pandas: bool = False, *, season_type:
             continue
         frames.append(df)
     if missing:
-        cli_warn(
-            "load_mlb_stuff_plus: no data for season(s) {missing} (season_type={season_type!r}; skipped)".format(
-                season_type=season_type, missing=missing
-            )
-        )
+        cli_warn(f"load_mlb_stuff_plus: no data for season(s) {missing} (season_type={season_type!r}; skipped)")
     # diagonal: per-season release schemas can drift (columns added/dropped
     # over the years) -- union columns, null-fill gaps.
     # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
@@ -1331,6 +1324,9 @@ def load_mlb_command_plus(seasons, return_as_pandas: bool = False, *, season_typ
         |command_plus    |Float64 |
         |season          |Int64   |
 
+    Note:
+        Season-type split: until the sportsdataverse-data mlb_*_models releases are rebuilt (NM-0104), a season's default (regular) asset may still hold the whole year, spring training and the postseason included, and its postseason asset may be missing (that season is skipped with a warning). Rows published before the rebuild do not carry the season-type filter.
+
     Raises:
         SeasonNotFoundError: if a requested season is below 2015.
         ValueError: if ``season_type`` is not one of the choices above.
@@ -1366,11 +1362,7 @@ def load_mlb_command_plus(seasons, return_as_pandas: bool = False, *, season_typ
             continue
         frames.append(df)
     if missing:
-        cli_warn(
-            "load_mlb_command_plus: no data for season(s) {missing} (season_type={season_type!r}; skipped)".format(
-                season_type=season_type, missing=missing
-            )
-        )
+        cli_warn(f"load_mlb_command_plus: no data for season(s) {missing} (season_type={season_type!r}; skipped)")
     # diagonal: per-season release schemas can drift (columns added/dropped
     # over the years) -- union columns, null-fill gaps.
     # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).

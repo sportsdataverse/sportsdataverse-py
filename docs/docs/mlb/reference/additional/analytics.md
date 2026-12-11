@@ -8,7 +8,7 @@ description: "MLB — additional Python functions — Analytics: add_sequence–
 
 ### add_sequence_features {#add_sequence_features}
 
-`add_sequence_features(feats: 'pl.DataFrame', *, return_as_pandas: 'bool' = False) -> "'Union[pl.DataFrame, pd.DataFrame]'"`
+`add_sequence_features(feats: 'pl.DataFrame', *, return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
 
 Add within-game sequence, times-through-order, and workload features.
 
@@ -88,7 +88,7 @@ opps = advancement_opportunities(pitches)
 
 ### bip_trajectory_features {#bip_trajectory_features}
 
-`bip_trajectory_features(bip: "'pl.DataFrame'") -> "'pl.DataFrame'"`
+`bip_trajectory_features(bip: 'pl.DataFrame') -> 'pl.DataFrame'`
 
 Add spray angle / hit distance / launch-angle bin / out label / position.
 
@@ -242,7 +242,7 @@ feats = bip_trajectory_features(bip)
 
 ### called_strike_prob_grid {#called_strike_prob_grid}
 
-`called_strike_prob_grid(pitches: "'pl.DataFrame'", *, x_bin: 'float' = 0.1, z_bin: 'float' = 0.1, alpha: 'float' = 1.0) -> "'pl.DataFrame'"`
+`called_strike_prob_grid(pitches: 'pl.DataFrame', *, x_bin: 'float' = 0.1, z_bin: 'float' = 0.1, alpha: 'float' = 1.0) -> 'pl.DataFrame'`
 
 Empirical called-strike-probability grid over `(stand, plate_x, pz_norm)`.
 
@@ -282,7 +282,7 @@ grid = called_strike_prob_grid(pitches, alpha=1.0)
 
 ### catch_prob_surface {#catch_prob_surface}
 
-`catch_prob_surface(bip: "'pl.DataFrame'", *, dist_bin: 'float' = 10.0, spray_bin: 'float' = 0.1, alpha: 'float' = 2.0) -> "'pl.DataFrame'"`
+`catch_prob_surface(bip: 'pl.DataFrame', *, dist_bin: 'float' = 10.0, spray_bin: 'float' = 0.1, alpha: 'float' = 2.0) -> 'pl.DataFrame'`
 
 Empirical catch-probability surface over `(position, distance, spray, launch angle)`.
 
@@ -428,7 +428,7 @@ blocking.filter(pl.col("block_opps") >= 50).sort("blocking_runs", descending=Tru
 
 ### mlb_catcher_framing {#mlb_catcher_framing}
 
-`mlb_catcher_framing(pitches: "'pl.DataFrame'", *, shadow_lo: 'float' = 0.1, shadow_hi: 'float' = 0.9, season_type: 'str' = 'regular', return_as_pandas: 'bool' = False) -> "'Union[pl.DataFrame, pd.DataFrame]'"`
+`mlb_catcher_framing(pitches: 'pl.DataFrame', *, shadow_lo: 'float' = 0.1, shadow_hi: 'float' = 0.9, season_type: 'str' = 'regular', return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
 
 Per-catcher framing runs from a smooth called-strike logistic (Savant method).
 
@@ -558,7 +558,7 @@ throwing = mlb_catcher_throwing(sb_attempts)
 
 ### mlb_fielding_oaa {#mlb_fielding_oaa}
 
-`mlb_fielding_oaa(bip: "'pl.DataFrame'", *, l2: 'float' = 0.0001, min_fit: 'int' = 50, by_direction: 'bool' = False, season_type: 'str' = 'regular', return_as_pandas: 'bool' = False) -> "'Union[pl.DataFrame, pd.DataFrame]'"`
+`mlb_fielding_oaa(bip: 'pl.DataFrame', *, l2: 'float' = 0.0001, min_fit: 'int' = 50, by_direction: 'bool' = False, season_type: 'str' = 'regular', return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
 
 Per-fielder outs above average from a per-position catch-probability logistic.
 
@@ -1051,7 +1051,7 @@ prob = mlb_umpire_called_strike_prob(pitches)
 
 ### pitch_features {#pitch_features}
 
-`pitch_features(pitches: 'pl.DataFrame', *, return_as_pandas: 'bool' = False) -> "'Union[pl.DataFrame, pd.DataFrame]'"`
+`pitch_features(pitches: 'pl.DataFrame', *, return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
 
 Build the per-pitch feature substrate every pitching model consumes.
 
@@ -1075,7 +1075,8 @@ to every row. Spring-training and exhibition velocities, thrown while a
 pitcher is still ramping up, therefore never move his regular-season
 z-scores, and a postseason pitch is measured against his regular-season
 baseline. A pitcher-season with no regular-season pitch is standardized
-over its own rows. Every row and every input column (`game_type`
+on its postseason pitches (`F`/`D`/`L`/`W`), and one with neither
+over all its own rows, spring training included. Every row and every input column (`game_type`
 included) is kept: the substrate feeds both the regular-season and the
 postseason tables, and each model builder selects its season type with
 `sportsdataverse.mlb.mlb_hitting_constants.filter_season_type`.

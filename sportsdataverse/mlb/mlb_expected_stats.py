@@ -9,6 +9,7 @@ never as a model input.
 
 from __future__ import annotations
 
+import warnings
 from typing import TYPE_CHECKING, Callable, Literal, Optional, Union, overload
 
 import polars as pl
@@ -190,6 +191,12 @@ def predict_contact_value(batted_balls: pl.DataFrame, grid: pl.DataFrame, *, val
     assert batted_balls.schema.get("la_bin") == grid.schema.get("la_bin"), "la_bin dtype mismatch before grid join"
 
     if grid.height == 0:
+        if batted_balls.height > 0:
+            warnings.warn(
+                f"the fit holds no batted balls to build the grid; {batted_balls.height} batted balls get null predictions",
+                UserWarning,
+                stacklevel=2,
+            )
         return pl.Series(value, [None] * batted_balls.height, dtype=pl.Float64)
 
     global_mean = float((grid[value] * grid["n"]).sum() / grid["n"].sum())

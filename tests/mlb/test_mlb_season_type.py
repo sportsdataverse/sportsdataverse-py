@@ -388,3 +388,36 @@ def test_null_game_type_warns_once_per_builder_call(pitches: pl.DataFrame, name:
 def test_season_type_fit_frame_is_the_regular_season(pitches: pl.DataFrame) -> None:
     assert set(season_type_fit_frame(pitches, "postseason")["game_type"].unique()) == {"R"}
     assert set(season_type_fit_frame(pitches, "regular")["game_type"].unique()) == {"R"}
+
+
+@pytest.mark.filterwarnings("ignore:No committed pitching baseline")
+def test_pitch_era_keeps_the_season_of_a_siera_only_pitcher(pitches: pl.DataFrame) -> None:
+    # Blank one pitcher's xwOBA so x_era has no row for him and siera_like does.
+    pitcher = _pa_end(_of(pitches, ["R"]))["pitcher"][0]
+    frame = pitches.with_columns(
+        pl.when(pl.col("pitcher") == pitcher)
+        .then(None)
+        .otherwise(pl.col("estimated_woba_using_speedangle"))
+        .alias("estimated_woba_using_speedangle")
+    )
+    out = mlb_pitch_era(frame, 2025)
+    row = out.filter(pl.col("pitcher") == pitcher)
+    assert row.height == 1 and row["x_era"][0] is None and row["siera_like"][0] is not None
+    assert out["season"].null_count() == 0
+    assert set(out["season"]) == {2025}
+
+
+def test_fielding_oaa_warns_for_a_postseason_position_missing_from_the_fit(pitches: pl.DataFrame) -> None:
+    bip = pitches.filter(pl.col("type") == "X")
+    position = _prepare_oaa_frame(_of(bip, POSTSEASON))["position"].mode()[0]
+    frame = pl.concat([_of(bip, ["R"]).filter(pl.col("hit_location") != position), _of(bip, POSTSEASON)])
+    with pytest.warns(UserWarning, match=f"position {position} has no regular-season fit rows"):
+        out = mlb_fielding_oaa(frame, season_type="postseason", min_fit=20)
+    assert out.filter(pl.col("position") == position)["oaa"].sum() == pytest.approx(0.0, abs=1e-9)
+
+
+@pytest.mark.parametrize("name", ["xstats", "xhr"])
+def test_a_fit_without_batted_balls_warns_before_null_predictions(pitches: pl.DataFrame, name: str) -> None:
+    frame = pl.concat([_of(pitches, ["R"]).filter(pl.col("type") != "X"), _of(pitches, POSTSEASON)])
+    with pytest.warns(UserWarning, match="no batted balls to build the grid"):
+        _fitted(name, frame, "postseason")

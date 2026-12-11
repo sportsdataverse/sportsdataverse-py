@@ -64,7 +64,7 @@ _FRAMING_SCHEMA = {
 }
 
 
-def _prep_takes(pitches: "pl.DataFrame", *, x_bin: float, z_bin: float) -> "pl.DataFrame":
+def _prep_takes(pitches: pl.DataFrame, *, x_bin: float, z_bin: float) -> pl.DataFrame:
     """Filter to takes and add the zone-relative bin columns shared by the grid + scorer."""
     takes = pitches.filter(pl.col("description").is_in(_TAKES)).with_columns(
         (pl.col("description") == "called_strike").cast(pl.Int64).alias("is_strike"),
@@ -77,8 +77,8 @@ def _prep_takes(pitches: "pl.DataFrame", *, x_bin: float, z_bin: float) -> "pl.D
 
 
 def called_strike_prob_grid(
-    pitches: "pl.DataFrame", *, x_bin: float = 0.1, z_bin: float = 0.1, alpha: float = 1.0
-) -> "pl.DataFrame":
+    pitches: pl.DataFrame, *, x_bin: float = 0.1, z_bin: float = 0.1, alpha: float = 1.0
+) -> pl.DataFrame:
     """Empirical called-strike-probability grid over ``(stand, plate_x, pz_norm)``.
 
     Pitch height is normalized within the batter's strike zone
@@ -126,13 +126,13 @@ def called_strike_prob_grid(
 
 
 def mlb_catcher_framing(
-    pitches: "pl.DataFrame",
+    pitches: pl.DataFrame,
     *,
     shadow_lo: float = 0.1,
     shadow_hi: float = 0.9,
     season_type: str = "regular",
     return_as_pandas: bool = False,
-) -> "Union[pl.DataFrame, pd.DataFrame]":
+) -> Union[pl.DataFrame, pd.DataFrame]:
     """Per-catcher framing runs from a smooth called-strike logistic (Savant method).
 
     A logistic P(called strike | zone location) is fit on all takes (the T6.4
@@ -223,7 +223,7 @@ def mlb_catcher_framing(
         out = pl.DataFrame(schema=_FRAMING_SCHEMA)
         return out.to_pandas() if return_as_pandas else out
 
-    def _takes(frame: "pl.DataFrame") -> "pl.DataFrame":
+    def _takes(frame: pl.DataFrame) -> pl.DataFrame:
         return frame.filter(
             pl.col("description").is_in(_TAKES) & pl.all_horizontal([pl.col(c).is_not_null() for c in _ZONE_COLS])
         ).with_columns(

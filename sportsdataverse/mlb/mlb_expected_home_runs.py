@@ -8,6 +8,7 @@ xHR is used only as a concurrent-validity oracle, never as a model input.
 
 from __future__ import annotations
 
+import warnings
 from typing import TYPE_CHECKING, Callable, Literal, Optional, Union, overload
 
 import polars as pl
@@ -129,6 +130,12 @@ def predict_hr_prob(batted_balls: pl.DataFrame, grid: pl.DataFrame) -> pl.Series
     )
 
     if grid.height == 0:
+        if batted_balls.height > 0:
+            warnings.warn(
+                f"the fit holds no batted balls to build the grid; {batted_balls.height} batted balls get null predictions",
+                UserWarning,
+                stacklevel=2,
+            )
         return pl.Series("p_hr", [None] * batted_balls.height, dtype=pl.Float64)
 
     global_mean = float((grid["p_hr"] * grid["n"]).sum() / grid["n"].sum())
@@ -179,6 +186,11 @@ def park_adjust(batted_balls_with_phr: pl.DataFrame, park_factors: pl.DataFrame)
     return out.with_columns(
         (pl.col("p_hr") * pl.col("hr_factor").fill_null(100.0) / 100.0).alias("p_hr_park_adj")
     ).drop("_team_id")
+
+
+def _empty_expected_hr(return_as_pandas: bool) -> Union[pl.DataFrame, "pd.DataFrame"]:
+    empty = pl.DataFrame(schema=_EXPECTED_HR_SCHEMA)
+    return empty.to_pandas() if return_as_pandas else empty
 
 
 @overload
@@ -273,10 +285,7 @@ def mlb_expected_home_runs(
     puller = puller or mlb_statcast_search
     pitches = puller(start_dt, end_dt, player_type="batter")
     if pitches is None or pitches.height == 0:
-        empty = pl.DataFrame(schema=_EXPECTED_HR_SCHEMA)
-        if return_as_pandas:
-            return empty.to_pandas()
-        return empty
+        return _empty_expected_hr(return_as_pandas)
 
     pitches = pitches.with_columns(pl.col("batter").cast(pl.Int64))
     if "game_year" in pitches.columns:
@@ -291,10 +300,7 @@ def mlb_expected_home_runs(
     # regular season and scores the chosen season type's batted balls.
     scored = filter_season_type(pitches, season_type)
     if scored.height == 0:
-        empty = pl.DataFrame(schema=_EXPECTED_HR_SCHEMA)
-        if return_as_pandas:
-            return empty.to_pandas()
-        return empty
+        return _empty_expected_hr(return_as_pandas)
     grid = build_hr_grid(season_type_fit_frame(pitches, season_type))
     pitches = scored
 
@@ -306,10 +312,7 @@ def mlb_expected_home_runs(
     )
     bip = pitches.filter(bip_mask)
     if bip.height == 0:
-        empty = pl.DataFrame(schema=_EXPECTED_HR_SCHEMA)
-        if return_as_pandas:
-            return empty.to_pandas()
-        return empty
+        return _empty_expected_hr(return_as_pandas)
 
     bip = bip.with_columns(predict_hr_prob(bip, grid).alias("p_hr"))
 

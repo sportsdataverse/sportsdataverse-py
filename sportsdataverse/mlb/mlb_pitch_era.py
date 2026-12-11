@@ -265,7 +265,8 @@ def mlb_pitch_era(
 
     xe = x_era(pitches, seasons, season_type=season_type)
     sr = siera_like(pitches, seasons, season_type=season_type)
-    assert xe.schema["pitcher"] == sr.schema["pitcher"]
-    out = xe.join(sr.drop("season"), on="pitcher", how="full", coalesce=True)
+    assert xe.schema["pitcher"] == sr.schema["pitcher"] and xe.schema["season"] == sr.schema["season"]
+    # Join on season too, so a SIERA-only pitcher (no batted ball for xERA) keeps it.
+    out = xe.join(sr, on=["pitcher", "season"], how="full", coalesce=True)
     out = out.select("pitcher", "season", "x_woba", "x_era", "k_pct", "bb_pct", "gb_pct", "siera_like")
     return out.to_pandas() if return_as_pandas else out

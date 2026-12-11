@@ -6,5 +6,5 @@
   `"postseason"`, scored against the regular-season fit. `mlb_batter_projection` stays regular season only. (#1621)
 - **MLB:** `filter_season_type()`, `season_type_game_types()`, `season_type_fit_frame()` and
   `MLB_SEASON_TYPE_GAME_TYPES` in `mlb_hitting_constants`; null, absent or thin `game_type` input warns. (#1621)
-- **MLB:** `pitch_features` standardizes each pitcher on their regular-season pitches (postseason ones when they have
-  none), never on spring training or exhibition pitches. (#1621)
+- **MLB:** `pitch_features` standardizes each pitcher on their regular-season pitches, or their postseason ones when
+  they have none; spring training and exhibition pitches count only for a pitcher with neither. (#1621)

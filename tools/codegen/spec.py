@@ -304,7 +304,7 @@ class Loader:
     # season type under its own stem (MLB ``mlb_expected_stats_postseason_{season}``). ``url``
     # stays the ``"regular"`` asset; each key here adds a choice to the generated loader's
     # keyword-only ``season_type`` argument and is read from its own url.
-    season_types: Dict[str, str] = field(default_factory=dict)
+    season_types: dict[str, str] = field(default_factory=dict)
 
 
 #: The season type a loader's plain ``url`` holds; never a key of ``Loader.season_types``.
@@ -710,7 +710,7 @@ def _on_missing(ld: dict) -> str:
     return value
 
 
-def _season_types(ld: dict) -> Dict[str, str]:
+def _season_types(ld: dict) -> dict[str, str]:
     """Validate a loader's ``season_types`` map: per-season urls, never the default type."""
     value = dict(ld.get("season_types", {}) or {})
     if not value:
