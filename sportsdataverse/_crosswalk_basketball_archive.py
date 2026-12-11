@@ -16,7 +16,9 @@ Matching, in order:
 
 1. **Teams** pair by game-date co-occurrence: a Stats team and an ESPN team that are
    the home (or away) side on the same dates are the same franchise. No name or
-   franchise table is needed, so relocations and renames resolve themselves.
+   franchise table is needed, so relocations and renames resolve themselves. Sides it
+   leaves unpaired (All-Star weekend's several exhibitions on one date tie) then pair
+   on the player names they share on a date.
 2. **Games** join on ``(US-Eastern date, home ESPN team, away ESPN team)``, through
    the league module's own ``_assemble_schedule_crosswalk``.
 3. **Players** match inside each matched (game, team) -- about 15 names a side --
@@ -75,6 +77,11 @@ _CUP_LABEL = {"nba": "NBA Cup", "wnba": "Commissioner's Cup"}
 # A Stats team pairs with an ESPN team only if they share at least this share
 # of the ESPN team's (date, side) appearances on dates both sources cover.
 _TEAM_PAIR_FLOOR = 0.5
+
+# A side the date pairing left open (an All-Star weekend exhibition side) pairs on player names only if the two
+# sides share at least this many names on dates they both played (a real pair shares its
+# whole roster, 8-12 names in the 2018-25 All-Star weekend games; the Celebrity Game shares none).
+_ROSTER_PAIR_FLOOR = 5
 
 _MATCH_KEYS = "game_id+team+name+jersey"
 
@@ -311,6 +318,84 @@ def _pair_teams(espn_games: pl.DataFrame, stats_games: pl.DataFrame, p: str) -> 
     return pl.DataFrame(
         rows, schema={"espn_team_id": pl.Int32, f"{p}_team_id": pl.Utf8, "match_confidence": pl.Float64}
     )
+
+
+def _pair_exhibition_by_roster(
+    pairs: pl.DataFrame,
+    espn_games: pl.DataFrame,
+    espn_game_rosters: pl.DataFrame,
+    stats: Dict[str, pl.DataFrame],
+    p: str,
+) -> pl.DataFrame:
+    """Add pairs for the exhibition sides :func:`_pair_teams` left open, by the player names they share.
+
+    All-Star weekend puts several exhibition games on one date (the Rising Stars beside the
+    Celebrity Game in 2018-20, the four-team tournament in 2025), so (date, side)
+    co-occurrence ties and leaves those sides unpaired, and their games unmatched. An ESPN
+    side and the Stats side it is share their whole roster on that date; any other side
+    shares none, or only the few names of a team it met. Only teams the date pairing left
+    open are considered, so an existing pair never changes. Greedy and one-to-one, most
+    shared names first. A tie leaves every side in it unpaired: a side that ties for its best
+    match does not fall back to a weaker one.
+    """
+    used_e = set(pairs["espn_team_id"].to_list())
+    used_s = set(pairs[f"{p}_team_id"].to_list())
+    e = (
+        espn_game_rosters.select(
+            pl.col("game_id").cast(pl.Int64).cast(pl.Utf8).alias("espn_game_id"),
+            pl.col("team_id").cast(pl.Int32).alias("espn_team_id"),
+            pl.col("athlete_display_name").cast(pl.Utf8).alias("name"),
+        )
+        .filter(pl.col("espn_team_id").is_not_null() & ~pl.col("espn_team_id").is_in(list(used_e)))
+        .join(espn_games.select("espn_game_id", "game_date"), on="espn_game_id")
+    )
+    s = (
+        stats["players"]
+        .select(pl.col(f"{p}_game_id"), pl.col(f"{p}_team_id"), pl.col(f"{p}_player_name").alias("name"))
+        .filter(pl.col(f"{p}_team_id").is_not_null() & ~pl.col(f"{p}_team_id").is_in(list(used_s)))
+        .join(stats["games"].select(f"{p}_game_id", "game_date"), on=f"{p}_game_id")
+    )
+    if e.height == 0 or s.height == 0:
+        return pairs
+    # ponytail: per-row normalize over the few exhibition rosters only (tens of rows a season).
+    e, s = (df.with_columns(pl.Series("key", [normalize_name(n) for n in df["name"]])) for df in (e, s))
+    assert e.schema["game_date"] == s.schema["game_date"], "game_date dtype mismatch between ESPN and Stats"
+    sizes = e.filter(pl.col("key") != "").group_by("espn_team_id").agg(pl.col("key").n_unique().alias("n_espn"))
+    counts = (
+        e.filter(pl.col("key") != "")
+        .join(s, on=["game_date", "key"])
+        .group_by(["espn_team_id", f"{p}_team_id"])
+        .agg(pl.col("key").n_unique().alias("n"))
+        .filter(pl.col("n") >= _ROSTER_PAIR_FLOOR)
+        .join(sizes, on="espn_team_id")
+        .sort(["n", "espn_team_id", f"{p}_team_id"], descending=[True, False, False])
+    )
+    cands = counts.select("espn_team_id", f"{p}_team_id", "n", "n_espn").rows()
+    rows = []
+    for espn_id, stats_id, n, n_espn in cands:
+        if espn_id in used_e or stats_id in used_s:
+            continue
+        ties = [
+            c
+            for c in cands
+            if c[2] == n and (c[0] == espn_id) != (c[1] == stats_id) and c[0] not in used_e and c[1] not in used_s
+        ]
+        if ties:
+            used_e.update([espn_id] + [c[0] for c in ties])
+            used_s.update([stats_id] + [c[1] for c in ties])
+            continue
+        used_e.add(espn_id)
+        used_s.add(stats_id)
+        rows.append({"espn_team_id": espn_id, f"{p}_team_id": stats_id, "match_confidence": n / n_espn})
+    if not rows:
+        return pairs
+    log.info(
+        "%s: %d team(s) paired by shared roster names: %s",
+        p,
+        len(rows),
+        [(r["espn_team_id"], r[f"{p}_team_id"]) for r in rows],
+    )
+    return pl.concat([pairs, pl.DataFrame(rows, schema=pairs.schema)])
 
 
 def _team_crosswalk(
@@ -756,7 +841,7 @@ def build_archive_crosswalks(
     mod = _league_module(league)
     espn_games = _espn_games(espn_schedule)
     stats_games = stats["games"]
-    pairs = _pair_teams(espn_games, stats_games, p)
+    pairs = _pair_exhibition_by_roster(_pair_teams(espn_games, stats_games, p), espn_games, espn_game_rosters, stats, p)
     team = _team_crosswalk(league, season, _espn_teams(espn_schedule), pairs, stats["teams"])
     schedule = mod._assemble_schedule_crosswalk(espn_games, stats_games, team, season)
     player = _player_crosswalk(
