@@ -102,7 +102,10 @@ def _crew_ids(df: pl.DataFrame) -> pl.DataFrame:
             pl.lit(None, pl.String).alias("holder_player_id"), pl.lit(None, pl.String).alias("long_snapper_player_id")
         )
     names = pl.concat(
-        [df.select("game_id", pl.col(n).alias("_name"), pl.col(i).cast(pl.String).alias("_id")) for n, i in pairs]
+        [
+            df.select("game_id", pl.col(n).cast(pl.String).alias("_name"), pl.col(i).cast(pl.String).alias("_id"))
+            for n, i in pairs
+        ]
     ).drop_nulls()
     # a name the game pairs with exactly one id
     lookup = (
@@ -146,7 +149,8 @@ def add_sdv_extras(df: pl.DataFrame) -> pl.DataFrame:
     .. _nflfastR: https://www.nflfastr.com
     """
     df = df.drop(*_OUTPUTS, strict=False)
-    text = pl.col("desc") if "desc" in df.columns else pl.lit(None, pl.String)
+    # cast: an all-null desc arrives as pl.Null under polars 2, which `.str` rejects
+    text = pl.col("desc").cast(pl.String) if "desc" in df.columns else pl.lit(None, pl.String)
     declined = text.str.extract_groups(_DECLINED_RE)
     # older text puts a jersey number first or a space after the initial ("Holder-4-B.Barker", 2002; "Holder-S. Lechler",
     # 2001-03): both normalized to "Holder-S.Lechler" before the shared reader
