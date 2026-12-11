@@ -258,7 +258,7 @@ def test_pregame_favorite_agreement_and_total_side_vs_espn_odds(pregame_backtest
 #     to it are thin and swing with the fit: this fit's 0.4-0.5 and 0.6-0.7 bins hold 2,039 and
 #     5,644 rows (its intercept and overtime coefficient moved the tied overtime rows into 0.5-0.6),
 #     and the 2026-11-13 model's thinnest held 56. The as-of prior keeps the 10,000-row check;
-#     the constant prior's is 2,000 (owner sign-off pending, NM-0316), and every bin keeps the floor
+#     the constant prior's is 2,000 (owner sign-off 2026-12-11, NM-0316), and every bin keeps the floor
 #   ECE by phase, P1-P3: at most 0.0158 / 0.0182; OT/SO (tied rows carry only the prior,
 #     so the wins there are close to a coin flip): 0.0415 / 0.0372
 #   pulled-goalie plays (n = 27,264 / 24,596; shootout attempts no longer read as pulls):

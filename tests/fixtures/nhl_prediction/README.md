@@ -131,6 +131,11 @@ to stay comparable with MoneyPuck's `regular` folder.
    for the first model because it could not separate a pulled-goalie
    scenario from even strength; the refit stays a logistic for the same
    reason and so the R port can score it exactly.
+   The decile gate's bin-size check is 2,000 rows under the constant prior
+   (10,000 under the as-of prior): every game starts at 0.523, so the fixed
+   0.1-wide bins beside it are thin, and this fit's 0.4-0.5 bin holds 2,039
+   rows with a deviation of 0.0323 against the 0.035 floor (owner sign-off,
+   NM-0316, 2026-12-11). Every bin keeps the floor.
 7. **Player props use season 2024, not 2023.** `load_nhl_skater_boxscores`
    only publishes seasons >= 2024 (season 2024 == the 2023-24 season, per
    sdv-py's convention -- confirmed the source `season` column reports
