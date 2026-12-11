@@ -91,10 +91,47 @@ def test_passing_down_definition_both_directions():
             "passing_down": [False, True],
             "start.down": [2, 1],
             "start.distance": [9, 10],
+            "text": ["J.Doe pass incomplete", "J.Roe rush for 3 yards"],
         }
     )
     by_rule = _findings_by_rule(definitional.run("cfb_model_pbp", frame, _ctx()))
     assert by_rule["passing_down_definition"].metric == 2.0
+
+
+def test_passing_down_definition_skips_kneels_and_kicks():
+    # the producer defines passing_down on scrimmage_play, which leaves these out (NM-0293)
+    texts = [
+        "Kirk Cousins kneels for a loss of 1 yard",
+        "TEAM run for a loss of 2 yards to the Ill 26",
+        "Daniel Lincoln 30 yard field goal GOOD",
+        "Jacob Hodges rush (fake punt) for 12 yards",
+    ]
+    n = len(texts)
+    frame = pl.DataFrame(
+        {
+            "rush": [True] * n,
+            "pass": [False] * n,
+            "passing_down": [False] * n,
+            "start.down": [3] * n,
+            "start.distance": [9] * n,
+            "text": texts,
+        }
+    )
+    assert "passing_down_definition" not in _findings_by_rule(definitional.run("cfb_model_pbp", frame, _ctx()))
+
+
+def test_passer_populated_on_pass_skips_texts_that_name_no_passer():
+    texts = [
+        "N/A pass complete to Joe Smith for 5 yards",
+        "N/A sideline pass complete to N/A for 35 yards",
+        "#7 pass incomplete to Phillip Perry.",
+        "(10:55) No Huddle-Shotgun  pass incomplete short to #0 R.Vick",
+        "Jake Smith pass to Bo Lee for Two-Point Conversion",
+        "Kellen Clemens pass incomplete to Demetr Williams.",  # names a passer: still flagged
+    ]
+    frame = pl.DataFrame({"pass": [True] * len(texts), "passer_player_name": [None] * len(texts), "text": texts})
+    by_rule = _findings_by_rule(definitional.run("cfb_model_pbp", frame, _ctx()))
+    assert by_rule["passer_populated_on_pass"].metric == 1.0
 
 
 def test_nfl_td_subtype_rules():

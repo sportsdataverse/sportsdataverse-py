@@ -113,6 +113,26 @@ def _id_format_rule(col: str, pattern: str, label: str) -> Rule:
 # ---------------------------------------------------------------------------
 
 _CFB_SCRIMMAGE = (_c("pass") == True) | (_c("rush") == True)  # noqa: E712
+# The producer defines passing_down on scrimmage_play, which model_pbp does not carry and which
+# leaves out kneels (and its end-of-half "TEAM run for a loss of 1/2 yards" kneel heuristic) and
+# kicks: those rows are rush/pass here with passing_down False (NM-0293: 2,711 rows 2004-26, all
+# of them matched by this text, which leaves out 0.4% of rush/pass rows).
+_CFB_NOT_A_SNAP_TEXT = (
+    _c("text")
+    .str.contains(r"(?i)kneel|takes a knee|^team run for a loss of (?:1 yard|2 yards)|field goal|\bpunt")
+    .fill_null(False)
+)
+# A pass whose text names no passer: ESPN's "N/A" ("N/A sideline pass") and jersey-only ("#7 pass") placeholders, an
+# empty slot ("(10:55) No Huddle-Shotgun  pass", "pass incomplete pass complete"), and two-point
+# tries (NM-0293). The producer rightly leaves passer_player_name null there.
+_CFB_NO_PASSER_TEXT = (
+    _c("text")
+    .str.contains(
+        r"(?i)^\s*(?:\(\d{1,2}:\d{2}\)\s*)?(?:.*(?:huddle|shotgun)[\s,\]-]*)?(?:(?:N/A|#\d+\w*|null|-+\s*\w*)(?:\s+(?:deep|short|middle|sideline|left|right|screen))?)?\s*(?:pass|sacked)\b"
+        r"|two-point|2-?pt\b|conversion"
+    )
+    .fill_null(False)
+)
 
 _CFB_RULES: tuple[Rule, ...] = (
     Rule(
@@ -240,8 +260,9 @@ _CFB_RULES: tuple[Rule, ...] = (
     ),
     Rule(
         "passing_down_definition",
-        ("rush", "pass", "passing_down", "start.down", "start.distance"),
+        ("rush", "pass", "passing_down", "start.down", "start.distance", "text"),
         _CFB_SCRIMMAGE
+        & ~_CFB_NOT_A_SNAP_TEXT
         & (
             _c("passing_down")
             != (
@@ -269,9 +290,9 @@ _CFB_RULES: tuple[Rule, ...] = (
     # name-appears-in-text held on 3071/3144 (97.7%) -> triage.
     Rule(
         "passer_populated_on_pass",
-        ("pass", "passer_player_name"),
-        (_c("pass") == True) & _c("passer_player_name").is_null(),  # noqa: E712
-        "a pass play must carry passer_player_name",
+        ("pass", "passer_player_name", "text"),
+        (_c("pass") == True) & _c("passer_player_name").is_null() & ~_CFB_NO_PASSER_TEXT,  # noqa: E712
+        "a pass play whose text names a passer must carry passer_player_name",
     ),
     Rule(
         "passer_only_on_pass_plays",
