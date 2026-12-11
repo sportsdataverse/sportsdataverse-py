@@ -576,13 +576,13 @@ def plots(preds: pl.DataFrame, flat: pl.DataFrame, kind: str, out: Path) -> list
     fig.savefig(out / files[-1], dpi=130)
     plt.close(fig)
 
-    fig, axes = plt.subplots(2, 2, figsize=(9, 9), sharex=True, sharey=True)
+    fig, axes = plt.subplots(1, len(GAME_BUCKETS), figsize=(4.5 * len(GAME_BUCKETS), 5), sharex=True, sharey=True)
     for ax, (lo, hi) in zip(axes.flat, GAME_BUCKETS, strict=True):
         cond = ~pl.col("post") & pl.col("k").is_between(lo, hi) & (pl.col("margin") != 0)
         ax.plot([0, 1], [0, 1], color="#999", lw=1, ls="--")
         rel(ax, preds.filter(cond), "p_home", "slope by games", "#1f77b4")
         rel(ax, flat.filter(cond), "p_home", "one flat slope", "#ff7f0e")
-        ax.set_title(f"weaker team has {lo}-{hi if hi < 99 else '+'} games", fontsize=9)
+        ax.set_title(f"weaker team has {lo}-{hi} games" if hi < 99 else f"weaker team has {lo}+ games", fontsize=9)
         ax.legend(loc="upper left", fontsize=7)
     fig.supxlabel("predicted home win probability")
     fig.supylabel("observed home win rate")
