@@ -241,27 +241,29 @@ def test_pregame_favorite_agreement_and_total_side_vs_espn_odds(pregame_backtest
     )
 
 
-# --- In-game WP holdout gates (fit on 2011-13 + 2019-24, see README gap #6; held out 2025-2026) ---
+# --- In-game WP holdout gates (fit on 2011-2024, 15,956 games; held out 2025-2026) ---
 #
-# Written by tools/models/nhl_prediction/train_in_game_wp.py (2026-12-11): every play of
-# the 2025 and 2026 seasons scored through nhl_in_game_win_prob with each game's pregame
-# prior two ways -- the constant home-ice prior the published pbp columns use, and an
-# as-of prior from the games before it -- next to the 2026-11-13 model on the same plays.
-# The decile table is the fixture; the scalar metrics are the report next to the trainer.
-# Floors are the observed values rounded up (2026-11-13's floors: 0.075 overall, 0.03
-# pulled goalie); the overall-level floor 0.012 is 0.002 above the worse observed 0.0099, so a
-# refit that slips the level further fails. Never lower a floor to pass: re-derive it from a new
-# run and say why here. Observed, constant / as-of prior:
-#   worst decile |mean_pred - mean_actual| (n >= 12,882 per decile): 0.0315 / 0.0301
-#   ECE by phase, P1-P3: at most 0.0186 / 0.0247; OT/SO (tied rows carry only the prior,
-#     so the wins there are close to a coin flip): 0.0420 / 0.0397
-#   pulled-goalie plays (n = 27,756 / 24,893): |mean_pred - mean_actual| 0.0148 / 0.0152
-#     (the 2026-11-13 model: 0.0075 / 0.0089, so this subset's level got worse; the subset
-#     holds 2,060 shootout attempts, which the pbp marks 1-v-0 with the shooter's goalie out:
-#     the trainer leaves them out from the next run)
-#   home up one in the last minute (n = 2,874 / 2,575): 0.0021 / 0.0046
-#   every play, |mean_pred - mean_actual|: 0.0091 / 0.0099 (the refit under-predicts home wins;
-#     the 2026-11-13 model: 0.0001 / 0.0014)
+# Written by tools/models/nhl_prediction/train_in_game_wp.py (2026-12-11, from the released
+# nhl_pbp_full): every play of the 2025 and 2026 seasons (2026 complete, playoffs included)
+# scored through nhl_in_game_win_prob with each game's pregame prior two ways -- the constant
+# home-ice prior the published pbp columns use, and an as-of prior from the games before it --
+# next to the 2026-11-13 model on the same plays. The decile table is the fixture; the scalar
+# metrics are the report next to the trainer. Floors are the observed values rounded up
+# (2026-11-13's floors: 0.075 overall, 0.03 pulled goalie); the overall-level floor is 0.002 above
+# the worse observed level, so a refit that slips the level further fails (0.012 from the first
+# 2026-12-11 fit's 0.0099, tightened to 0.008 from this fit's 0.0057). Never lower a floor to pass:
+# re-derive it from a new run and say why here. Observed, constant / as-of prior:
+#   worst decile |mean_pred - mean_actual|: 0.0323 / 0.0342. Rows per decile at least 2,039 /
+#     47,619: under the constant prior few plays score 0.4-0.5, since a tied end of regulation
+#     now scores as the overtime it goes to (about 0.50, not the first fit's prior-free 0.49), so
+#     the bin-size check is re-derived from this run, 10,000 -> 2,000; every bin keeps the floor
+#   ECE by phase, P1-P3: at most 0.0158 / 0.0182; OT/SO (tied rows carry only the prior,
+#     so the wins there are close to a coin flip): 0.0415 / 0.0372
+#   pulled-goalie plays (n = 27,264 / 24,596; shootout attempts no longer read as pulls):
+#     |mean_pred - mean_actual| 0.0103 / 0.0109 (the 2026-11-13 model: 0.0075 / 0.0094)
+#   home up one in the last minute (n = 2,983 / 2,684): 0.0006 / 0.0029
+#   every play, |mean_pred - mean_actual|: 0.0048 / 0.0057 (the refit under-predicts home wins;
+#     the 2026-11-13 model: 0.0012 / 0.0000)
 # The as-of prior run is a NEAR-holdout: the pbp `xg` it is built from comes from the xG model
 # trained on 2010-2026, and `avg_xgf` was fit on 2022-23 .. 2025-26. The constant prior uses only
 # `hfa`, fit on 2022-23, so no holdout outcome enters that run (the ledger's primary metric);
@@ -278,7 +280,8 @@ REGULATION_PHASE_ECE_FLOOR = 0.025
 OT_PHASE_ECE_FLOOR = 0.05
 PULLED_GOALIE_CALIBRATION_FLOOR = 0.02
 LATE_LEAD_CALIBRATION_FLOOR = 0.005
-OVERALL_LEVEL_FLOOR = 0.012
+OVERALL_LEVEL_FLOOR = 0.008
+DECILE_MIN_ROWS = 2_000
 WP_PRIORS = ("constant_prior", "asof_prior")
 WP_REPORT = FIXTURES_DIR.parents[2] / "tools" / "models" / "nhl_prediction" / "in_game_wp_nhl_holdout.json"
 
@@ -347,7 +350,7 @@ def test_in_game_wp_calibration_by_predicted_decile(prior, wp_holdout):
         (pl.col("prior") == prior) & (pl.col("model") == "refit") & (pl.col("slice") == "all")
     )
     assert cal.height == 10
-    assert cal["n"].min() > 10_000
+    assert cal["n"].min() > DECILE_MIN_ROWS
     dev = (cal["mean_pred"] - cal["mean_actual"]).abs()
     assert dev.max() <= OVERALL_DECILE_FLOOR, f"max per-decile deviation {dev.max():.4f} above floor"
 

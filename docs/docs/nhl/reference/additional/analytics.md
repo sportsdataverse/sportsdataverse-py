@@ -409,11 +409,11 @@ the regulation time left (a one-goal lead weighs more as the clock runs
 down) and fades the pregame anchor with it; from overtime on the regulation
 clock is 0. A play with no regulation clock left and a side ahead (an
 overtime goal, or the end of a decided regulation) scores 1 or 0: the
-game is over. Shootout rows are not modeled: the pbp marks each attempt
-1 skater against 0 with the shooter's goalie out, so their probability
-moves with each shooter (older seasons' rows can also carry the winner's
-goal and settle). A tied end of regulation scores the same whatever the
-pregame prior (it has faded to nothing); the overtime rows bring it back.
+game is over. A tied end of regulation scores as the start of the
+overtime it goes to. Shootout rows (`period_type == "SHOOTOUT"`, when
+the pbp has that column) score as tied, even-strength overtime: the pbp's
+1-v-0 skaters and the shooter's empty net are not read as a power play or
+a pulled goalie (older seasons' rows can carry the winner's goal and settle).
 
 **Parameters**
 

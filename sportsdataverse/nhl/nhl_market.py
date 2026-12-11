@@ -666,7 +666,8 @@ def _wp_design_exprs(time_floor_sec: float) -> dict[str, pl.Expr]:
         "away_goalie_pulled": pl.col("away_goalie_pulled").cast(pl.Float64),
         "pregame_logit_x_sqrt_time": pl.col("pregame_logit") * t.sqrt(),
         "sqrt_time": t.sqrt(),
-        "pregame_logit_x_overtime": pl.col("pregame_logit") * pl.col("is_overtime").cast(pl.Float64),
+        # no regulation clock left, not period > 3: a tie at 0:00 of the third scores as the overtime it goes to
+        "pregame_logit_x_overtime": pl.col("pregame_logit") * (pl.col("reg_sec_remaining") == 0).cast(pl.Float64),
         # the 2026-11-13 model's terms, so a model file of that form still scores
         "sqrt_sec_remaining": pl.col("sqrt_sec_remaining"),
         "pregame_logit": pl.col("pregame_logit"),
@@ -755,15 +756,21 @@ def in_game_features(pbp: pl.DataFrame, pregame_home_prob: float) -> pl.DataFram
     # a NaN period would sort above 3 and read as overtime; a NaN anywhere scores NaN like a null
     pbp = pbp.with_columns(cs.float().fill_nan(None))
     regulation = pl.col("period") <= 3
+    # the pbp marks each shootout attempt 1 skater against 0 with the shooter's goalie out: no power play, no pull
+    shootout = (pl.col("period_type") == "SHOOTOUT").fill_null(False) if "period_type" in pbp.columns else pl.lit(False)
     return pbp.select(
         (pl.col("home_score") - pl.col("away_score")).cast(pl.Int32).alias("score_diff"),
         pl.col("game_seconds_remaining").cast(pl.Float64).alias("sec_remaining"),
         pl.col("game_seconds_remaining").cast(pl.Float64).sqrt().alias("sqrt_sec_remaining"),
-        (pl.col("home_skaters") - pl.col("away_skaters")).cast(pl.Int32).alias("strength_diff"),
+        pl.when(shootout)
+        .then(0)
+        .otherwise(pl.col("home_skaters") - pl.col("away_skaters"))
+        .cast(pl.Int32)
+        .alias("strength_diff"),
         # Null goalie_in (a small pbp coverage gap, not a real empty-net state)
         # defaults to "goalie in net" (1) so it never masquerades as a pull.
-        (pl.col("home_goalie_in").fill_null(1) == 0).cast(pl.Int8).alias("home_goalie_pulled"),
-        (pl.col("away_goalie_in").fill_null(1) == 0).cast(pl.Int8).alias("away_goalie_pulled"),
+        ((pl.col("home_goalie_in").fill_null(1) == 0) & ~shootout).cast(pl.Int8).alias("home_goalie_pulled"),
+        ((pl.col("away_goalie_in").fill_null(1) == 0) & ~shootout).cast(pl.Int8).alias("away_goalie_pulled"),
         pl.lit(logit).alias("pregame_logit"),
         pl.when(regulation)
         .then(pl.col("game_seconds_remaining").cast(pl.Float64).clip(0.0, _REG_SECONDS))
@@ -831,11 +838,11 @@ def nhl_in_game_win_prob(
     down) and fades the pregame anchor with it; from overtime on the regulation
     clock is 0. A play with no regulation clock left and a side ahead (an
     overtime goal, or the end of a decided regulation) scores 1 or 0: the
-    game is over. Shootout rows are not modeled: the pbp marks each attempt
-    1 skater against 0 with the shooter's goalie out, so their probability
-    moves with each shooter (older seasons' rows can also carry the winner's
-    goal and settle). A tied end of regulation scores the same whatever the
-    pregame prior (it has faded to nothing); the overtime rows bring it back.
+    game is over. A tied end of regulation scores as the start of the
+    overtime it goes to. Shootout rows (``period_type == "SHOOTOUT"``, when
+    the pbp has that column) score as tied, even-strength overtime: the pbp's
+    1-v-0 skaters and the shooter's empty net are not read as a power play or
+    a pulled goalie (older seasons' rows can carry the winner's goal and settle).
 
     Args:
         pbp: a play-by-play frame shaped like ``load_nhl_pbp_full`` (it needs

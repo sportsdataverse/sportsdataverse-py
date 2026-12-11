@@ -92,15 +92,25 @@ def test_tied_overtime_and_shootout_stay_near_a_coin_flip():
         assert 0.4 < p < 0.65
 
 
-def test_overtime_brings_back_the_prior_the_end_of_regulation_lost():
-    # Known behavior of this form, not a design goal (README gap #6): at a tied end of regulation the
-    # faded prior is worth nothing, then overtime's own prior term brings it back, so WP jumps at the
-    # OT faceoff. The test pins the overtime prior term, which a 0.5 prior (logit 0) cannot see.
+def test_a_tied_end_of_regulation_scores_as_the_overtime_it_goes_to():
+    # the overtime prior term reads "no regulation clock left", so WP does not jump at the OT faceoff
+    # (the previous form keyed it on period > 3 and dropped the favorite to its 0.5 prior-free value at 0:00);
+    # a 0.5 prior (logit 0) cannot see the term, so the priors are 0.62 / 0.38
     plays = (_play(1, 1, 0, period=3), _play(1, 1, 300, period=4, home_skaters=3, away_skaters=3))
     fav_end, fav_ot = _wp(*plays, pregame=0.62)
     dog_end, dog_ot = _wp(*plays, pregame=0.38)
-    assert fav_end < fav_ot < 0.55 and dog_end > dog_ot > 0.45
-    assert fav_end == pytest.approx(dog_end, abs=1e-12)
+    assert fav_end == pytest.approx(fav_ot, abs=1e-12) and dog_end == pytest.approx(dog_ot, abs=1e-12)
+    assert dog_end < 0.5 < fav_end
+
+
+def test_a_shootout_attempt_is_not_a_power_play_or_a_pulled_goalie():
+    # the pbp marks each attempt 1 skater against 0 with the shooter's goalie out
+    attempt = {**_play(2, 2, 0, period=5, home_skaters=1, away_skaters=0, home_goalie_in=0), "period_type": "SHOOTOUT"}
+    tied_ot = {**_play(2, 2, 0, period=5), "period_type": "SHOOTOUT"}
+    attempt_wp, tied_wp = _wp(attempt, tied_ot, pregame=0.62)
+    assert attempt_wp == pytest.approx(tied_wp, abs=1e-12)
+    feats = in_game_features(pl.DataFrame([attempt]), 0.62)
+    assert feats.select("strength_diff", "home_goalie_pulled", "away_goalie_pulled").row(0) == (0, 0, 0)
 
 
 def test_null_state_scores_nan():

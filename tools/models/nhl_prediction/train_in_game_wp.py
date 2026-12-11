@@ -13,9 +13,11 @@ Split (season = game group, so no game straddles train and test):
 * holdout 2025-2026: untouched until the spec is frozen, then scored once. The shipped model is the
   development fit that was scored, not a refit on the holdout.
 
-The model shipped 2026-12-11 predates the season guards below: the local copy it was fit from had its
-2014-2018 files one season off and no 2013-14, so it saw 9 seasons (2011-13, 2019-24; the committed
-partition lists its games). This script now refuses those local files; the release is labeled correctly.
+Fit from the release, which is labeled correctly. ``season_pbp`` refuses a file whose game ids belong to
+another season: a local copy with its 2014-2018 files one season off once cut a fit to 9 seasons.
+
+Training rows exclude finished plays (a side ahead with no regulation clock left): the scorer settles
+those to 1 / 0 and never reads the model there.
 
 The holdout is scored twice: with the as-of prior, and with the constant home-ice prior
 (``win_prob_from_margin(hfa)``) that ``nhl_game_story`` and the ``nhl_pbp_full`` WP columns use. The
@@ -413,11 +415,8 @@ def holdout(ho: pl.DataFrame, old: dict) -> tuple[dict, pl.DataFrame]:
             for k in np.unique(ph):
                 for row in reliability(y[ph == k], p[ph == k]):
                     fixture_rows.append({"prior": mode, "model": name, "slice": str(k), **row})
-        # shootout rows carry the pbp's 1-v-0 skaters with the shooter's goalie out: not a pulled goalie
-        pulled = (
-            ((feats["home_goalie_pulled"] == 1) | (feats["away_goalie_pulled"] == 1))
-            & (sub["period_type"] != "SHOOTOUT")
-        ).to_numpy()[ok]
+        # in_game_features zeroes the shootout rows' 1-v-0 empty nets, so this is real pulls only
+        pulled = ((feats["home_goalie_pulled"] == 1) | (feats["away_goalie_pulled"] == 1)).to_numpy()[ok]
         lead1 = (
             (feats["score_diff"] == 1) & (feats["reg_sec_remaining"] <= 60) & (feats["is_overtime"] == 0)
         ).to_numpy()[ok]
@@ -491,7 +490,11 @@ def main() -> None:
     frames = {s: season_events(s, args.pbp_dir) for s in DEV + HOLDOUT}
     required = ["period", "game_seconds_remaining", "home_score", "away_score", "home_skaters", "away_skaters"]
     state_ok = pl.all_horizontal(pl.col(c).is_not_null() for c in required)
-    dev = pl.concat([frames[s] for s in DEV]).filter(pl.col("pregame_asof").is_not_null() & state_ok)
+    # the scorer settles a lead with no regulation clock left to 1 / 0 (_settle_decided): the fit never sees one
+    finished = ((pl.col("period") > 3) | (pl.col("game_seconds_remaining") <= 0)) & (
+        pl.col("home_score") != pl.col("away_score")
+    )
+    dev = pl.concat([frames[s] for s in DEV]).filter(pl.col("pregame_asof").is_not_null() & state_ok & ~finished)
     print(f"Development: {dev.height:,} events, {dev['game_id'].n_unique():,} games")
     # trained_seasons below names the DEV range, so every season in it must reach the fit
     missing = sorted(set(DEV) - set(dev["season_end"].unique().to_list()))
