@@ -21,7 +21,7 @@ from __future__ import annotations
 
 import json
 import warnings
-from typing import TYPE_CHECKING, Optional, Union
+from typing import TYPE_CHECKING
 
 import polars as pl
 
@@ -451,11 +451,11 @@ def _to_frame(rs: dict) -> pl.DataFrame:
 
 def parse_nba_stats_result_sets(
     raw: dict,
-    result_set: Optional[str] = None,
+    result_set: str | None = None,
     *,
     return_as_pandas: bool = False,
-    documented_table: Optional[str] = None,
-) -> Union[pl.DataFrame, "pd.DataFrame", dict]:
+    documented_table: str | None = None,
+) -> pl.DataFrame | pd.DataFrame | dict:
     """Parse a stats.nba.com / stats.wnba.com ``resultSets`` response.
 
     The stats.nba.com / stats.wnba.com API wraps every endpoint response in the
@@ -530,10 +530,10 @@ def parse_nba_stats_result_sets(
 
     from sportsdataverse._codegen_runtime import _empty_from_schema, _pandas_ids, _pin_documented
 
-    def _maybe_pandas(df: pl.DataFrame) -> Union[pl.DataFrame, "pd.DataFrame"]:
+    def _maybe_pandas(df: pl.DataFrame) -> pl.DataFrame | pd.DataFrame:
         return _pandas_ids(df) if return_as_pandas else df  # ids as nullable Int64, like the empty frame
 
-    def _single(df: pl.DataFrame) -> Union[pl.DataFrame, "pd.DataFrame"]:
+    def _single(df: pl.DataFrame) -> pl.DataFrame | pd.DataFrame:
         if documented_table and not df.columns:  # an empty row list or a body with no result set (A-M12)
             return _empty_from_schema(documented_table, return_as_pandas=return_as_pandas)
         if documented_table and df.height == 0:  # header-only (an off-season log): all-String columns
@@ -553,7 +553,7 @@ def parse_nba_stats_leaguedashplayerstats(
     raw: dict,
     *,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, "pd.DataFrame"]:
+) -> pl.DataFrame | pd.DataFrame:
     """Parse the ``LeagueDashPlayerStats`` result-set from a stats.nba.com response.
 
     Convenience wrapper around :func:`parse_nba_stats_result_sets` that selects
@@ -593,7 +593,7 @@ def parse_nba_stats_playercareerstats(
     raw: dict,
     *,
     return_as_pandas: bool = False,
-) -> Union[dict, "pd.DataFrame", pl.DataFrame]:
+) -> dict | pd.DataFrame | pl.DataFrame:
     """Parse all result-sets from a stats.nba.com ``playercareerstats`` response.
 
     The ``playercareerstats`` endpoint returns up to 14 named result-sets
@@ -632,7 +632,7 @@ def parse_nba_stats_commonallplayers(
     raw: dict,
     *,
     return_as_pandas: bool = False,
-) -> Union[pl.DataFrame, "pd.DataFrame"]:
+) -> pl.DataFrame | pd.DataFrame:
     """Parse the ``CommonAllPlayers`` result-set from a stats.nba.com response.
 
     Convenience wrapper around :func:`parse_nba_stats_result_sets` targeting the
