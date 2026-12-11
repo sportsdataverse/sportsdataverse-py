@@ -10,6 +10,11 @@ toc_max_heading_level: 2
 ## load_nfl_model_pbp
 
 Release: [nfl_model_pbp](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nfl_model_pbp) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nfl_model_pbp/model_pbp_{season}.parquet`
+
+:::caution[Coverage]
+The returns table lists the 2026 asset's 463 columns. 1999-2025 have 433 until they are republished: a load that includes 2026 fills the 30 newest columns with null in the older seasons, while a load of 1999-2025 seasons only returns the 433. Seasons 2000-2002 are near-empty (median 3 plays per game): use source='nflverse' for them.
+:::
+
 ### Returns {#load_nfl_model_pbp-returns}
 
 | col_name | type | description |
