@@ -148,9 +148,11 @@ def test_attach_refuses_mismatched_team_dtypes(fp):
         fp.attach(games, ratings)
 
 
-def test_load_games_keeps_only_games_with_two_earlier_games_each(fp, monkeypatch):
-    """Both teams need 2+ earlier REG games; relocated codes map to today's; unplayed games drop."""
+def test_load_games_keeps_only_games_with_enough_earlier_games_each(fp, monkeypatch):
+    """Both teams need MIN_PRIOR_GAMES earlier REG games (2 here); relocated codes map to today's; unplayed games drop."""
     import sportsdataverse.nfl as nfl
+
+    monkeypatch.setattr(fp, "MIN_PRIOR_GAMES", 2)
 
     rows = [  # (week, game_type, home, away, result)
         (1, "REG", "STL", "A", 3),
@@ -206,9 +208,11 @@ def test_bucket_fit_recovers_a_slope_per_games_bucket(fp):
     """One slope per games bucket of the weaker rating, shared HFA, and predict applies each game's own slope."""
     rng = np.random.default_rng(3)
     n = 60000
-    k = rng.integers(2, 17, n)
-    truth = {"2-3": 10.0, "4-5": 15.0, "6-8": 19.0, "9-99": 24.0}
-    slope = np.select([k <= 3, k <= 5, k <= 8], [10.0, 15.0, 19.0], 24.0)
+    k = rng.integers(fp.GAME_BUCKETS[0][0], 17, n)
+    labels = [fp.bucket_label(*b) for b in fp.GAME_BUCKETS]
+    truth = dict(zip(labels, 10.0 + 6.0 * np.arange(len(labels)), strict=True))
+    which = np.select([(k >= lo) & (k <= hi) for lo, hi in fp.GAME_BUCKETS], range(len(labels)))
+    slope = np.array(list(truth.values()))[which]
     diff, home = rng.normal(0, 0.3, n), rng.integers(0, 2, n).astype(float)  # slope SE about 0.4
     df = pl.DataFrame({"diff": diff, "home": home, "k": k, "margin": slope * diff + 2.0 * home + rng.normal(0, 13, n)})
     c = fp.fit_constants(df, totals=False, buckets=True)
@@ -216,9 +220,7 @@ def test_bucket_fit_recovers_a_slope_per_games_bucket(fp):
         assert c["slope_by_games"][b] == pytest.approx(v, abs=1.5), b
     assert c["hfa"] == pytest.approx(2.0, abs=0.4)
     p = fp.predict(df.with_columns(spread_line=pl.lit(None, dtype=pl.Float64)), c)
-    expect = np.select(
-        [k <= 3, k <= 5, k <= 8], [c["slope_by_games"][b] for b in list(truth)[:3]], c["slope_by_games"]["9-99"]
-    )
+    expect = np.array([c["slope_by_games"][b] for b in labels])[which]
     assert np.allclose(p["pred_margin"].to_numpy(), expect * diff + c["hfa"] * home)
     assert p["p_market"].null_count() == n
 

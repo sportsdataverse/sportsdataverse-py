@@ -22,10 +22,9 @@ Two rating inputs, each fit on its own scale (a constant fit on one rating means
   the input ``NFL_CONSTANTS`` is applied to. Reported only: ``NFL_CONSTANTS`` stays as it is (see that module).
 
 Pregame only: a game in week ``w`` gets the rating built from weeks ``< w`` (a playoff game: the whole regular
-season), and both teams need two or more earlier regular-season games that season (the team summaries rate no team
-with fewer). Walk-forward by season: test season ``S`` is scored with constants fit on earlier seasons only. Two
-windows are scored, every earlier season from ``--first`` (the default) and the trailing five; the trailing window
-replaces the default only if its paired walk-forward log-loss gain has a (season, week) cluster 95% CI below zero.
+season), and both teams need ``MIN_PRIOR_GAMES`` (four) or more earlier regular-season games that season (see
+there). Walk-forward by season: test season ``S`` is scored with constants fit on earlier seasons only. Two windows
+are scored, every earlier season from ``--first`` (the default) and the trailing five; the trailing window replaces the default only if its paired walk-forward log-loss gain has a (season, week) cluster 95% CI below zero.
 The final constants are fit on every season of the chosen window through ``--last``; the current season's games so
 far are then scored once with them (never fit on, never cached). ``run`` refuses to write constants that miss the
 gates (``GATES``), and records the code it ran.
@@ -68,8 +67,12 @@ SUMMARIES_URL = (
 )
 WINDOWS: dict[str, int | None] = {"expanding": None, "trailing5": 5}
 DEFAULT_WINDOW = "expanding"
-MIN_PRIOR_GAMES = 2
-GAME_BUCKETS: tuple[tuple[int, int], ...] = ((2, 3), (4, 5), (6, 8), (9, 99))
+# Four, not the team summaries' two: on 2-3 games the rating's slope drifted from about 21 points per net
+# (2006-13) to about 6.5 (2014-25), so any fit on them ran twice too steep out of sample (walk-forward margin
+# slope 0.54, calibration slope 0.48, while the market's was 1.05 on the same games). Weeks 5 on, as the lost
+# NFL_CONSTANTS fit (2023 weeks 5-18) and the QB layer's pre-registered score.
+MIN_PRIOR_GAMES = 4
+GAME_BUCKETS: tuple[tuple[int, int], ...] = ((4, 5), (6, 8), (9, 99))
 MIN_BUCKET_GAMES = 30
 # the schedule keeps a relocated franchise's code of the day; nfl_model_pbp and the ratings use today's
 RELOCATED = {"STL": "LA", "SD": "LAC", "OAK": "LV"}
@@ -306,7 +309,9 @@ GATES = {
     # 11-16 is a broken input, not a finding
     "hfa": (0.5, 4.0),
     "margin_sd": (11.0, 16.0),
-    # every bucket's walk-forward calibration slope (filled from the bucket run; flat slope was 0.45 at 2-3 games)
+    # every regular-season bucket's walk-forward calibration slope. Observed 2026-12-10: flat slope 0.32 / 0.88 / 1.07
+    # / 1.52 at 2-3 / 4-5 / 6-8 / 9+ games; by bucket 0.48 / 1.16 / 1.04 / 1.18, so 2-3 games are not projected
+    # (MIN_PRIOR_GAMES). Playoffs (177 games, slope SE about 0.3) are reported, not gated.
     "cal_slope_by_games": (0.75, 1.35),
 }
 
