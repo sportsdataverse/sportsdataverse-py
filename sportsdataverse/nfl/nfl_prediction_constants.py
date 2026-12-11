@@ -118,14 +118,18 @@ NFL_CONSTANTS: Dict[str, PredictConfig] = {
 #: Game on Paper's NFL pregame projection, fit for ITS input: the team summaries' season-to-date ``net_adj_epa``
 #: (nfl-data stage 06), not ``adj_net``. margin = slope_by_games[k] * (home - away) + hfa_points off neutral sites,
 #: where ``k`` is the smaller of the two teams' ``valid_games`` and each key is an inclusive "lo-hi" range;
-#: P(home win) = Phi(margin / margin_sd). No projection below 4 games: on 2-3 the rating's slope drifted too far
-#: across seasons to fit (see ``MIN_PRIOR_GAMES`` in the script). From ``fit_pregame.py run`` ("summaries" in
+#: P(home win) = Phi(margin / win_prob_sd), a scale fit by maximum likelihood on the winners (the margin's residual
+#: SD, 13.64, left the probabilities too timid). No projection below 4 games: on 2-3 the rating's slope drifted too
+#: far across seasons to fit (see ``MIN_PRIOR_GAMES`` in the script). From ``fit_pregame.py run`` ("summaries" in
 #: pregame_constants.json, which tests/nfl/test_nfl_pregame_fit.py pins these to): every season 2006-2025, 4,130
 #: games with both teams on 4+ earlier games; walk-forward 2011-2025 MAE 10.44 vs the closing spread's 10.00.
+#: Serving contract: the fit pairs each game with the summaries as of its week's start (regular-season plays of
+#: earlier weeks only). Apply it to the table as published before the game; the nightly table already holds any
+#: game played since, so a finished game's page or a past season's row is not a pregame projection.
 NFL_SUMMARY_PREDICTION: dict = {
     "slope_by_games": {"4-5": 17.9739, "6-8": 22.5217, "9-99": 29.541},
     "hfa_points": 2.1231,
-    "margin_sd": 13.643,
+    "win_prob_sd": 12.7683,
 }
 
 PROP_CONSTANTS: Dict[str, PropConfig] = {
