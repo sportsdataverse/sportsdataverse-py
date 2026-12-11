@@ -142,12 +142,20 @@ def _read_parquet_glob(glob_expanded: str) -> pl.DataFrame:
         return pl.concat((pl.read_parquet(p) for p in paths), how="diagonal_relaxed")
 
 
-def _partial_columns(glob_expanded: str) -> dict[str, tuple[int, int]]:
-    """Columns some files of a parquet glob lack, as ``{column: (files lacking it, files)}`` (footers only)."""
+def _partial_columns(glob_expanded: str) -> dict[str, tuple[int, int, bool]]:
+    """Columns some files of a parquet glob lack, as ``{column: (files lacking it, files, added_later)}``.
+
+    Footers only. ``added_later`` is True when the files lacking the column are the oldest ones (the
+    glob's sorted order is season order), so a newer season added it; False is a drop or a gap.
+    """
     schemas = [set(pl.read_parquet_schema(p)) for p in sorted(_glob.glob(glob_expanded))]
-    union = set().union(*schemas)
-    lacking = {c: sum(c not in s for s in schemas) for c in union}
-    return {c: (n, len(schemas)) for c, n in sorted(lacking.items()) if n}
+    out = {}
+    for c in sorted(set().union(*schemas)):
+        has = [c in s for s in schemas]
+        if not all(has):
+            first = has.index(True)
+            out[c] = (has.count(False), len(has), all(has[first:]))
+    return out
 
 
 def _read_parquet_glob_projected(glob_expanded: str, columns: tuple[str, ...]) -> pl.DataFrame:

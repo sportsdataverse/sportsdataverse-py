@@ -51,17 +51,19 @@ def run(dataset: str, frame: pl.DataFrame, ctx: CheckContext) -> list[Finding]:
                 actual=actual[col],
             )
         )
-    for col, (lacking, files) in ctx.partial_columns.items():
+    for col, (lacking, files, added_later) in ctx.partial_columns.items():
+        # a column only the oldest files lack was added later (a WARN); a newer file dropping it is an ERROR
+        how = "a newer season added it" if added_later else "a newer file dropped it or a file in between lacks it"
         findings.append(
             Finding(
                 "schema_contract",
-                Severity.WARN,
+                Severity.WARN if added_later else Severity.ERROR,
                 ctx.domain,
                 dataset,
-                f"column {col!r} absent from {lacking}/{files} files (null-filled in the union)",
+                f"column {col!r} absent from {lacking}/{files} files ({how}; null-filled in the union)",
                 locator={"column": col},
                 metric=float(lacking),
-                needs_judgment=True,
+                needs_judgment=added_later,
             )
         )
     for col in sorted(expected_cols & actual_cols):

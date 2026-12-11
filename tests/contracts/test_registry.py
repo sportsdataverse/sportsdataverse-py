@@ -151,7 +151,7 @@ def test_read_parquet_glob_unions_drifting_column_sets(tmp_path, first, second, 
     extra = (set(first) ^ set(second)).pop()
     assert frame.height == 2 and set(frame.columns) == {"game_id", extra}
     assert frame[extra].null_count() == 1
-    assert _partial_columns(glob) == {extra: (1, 2)}
+    assert _partial_columns(glob) == {extra: (1, 2, extra == "new_flag")}  # added later vs dropped
 
 
 def test_read_parquet_glob_with_no_match_is_file_not_found(tmp_path) -> None:
@@ -161,17 +161,17 @@ def test_read_parquet_glob_with_no_match_is_file_not_found(tmp_path) -> None:
         _read_parquet_glob(str(tmp_path / "none_*.parquet"))
 
 
-def test_partial_columns_warn_in_schema_contract_and_skip_the_sweep() -> None:
-    from sportsdataverse.validation.findings import CheckContext
+def test_partial_columns_warn_when_added_error_when_dropped_and_skip_the_sweep() -> None:
+    from sportsdataverse.validation.findings import CheckContext, Severity
     from tools.validation.checks import schema_contract, sweep
 
-    frame = pl.DataFrame({"game_id": [1, 2], "new_flag": [None, True]})
+    frame = pl.DataFrame({"game_id": [1, 2], "new_flag": [None, True], "epa": [0.5, None]})
     ctx = CheckContext(
         domain="nfl",
         dataset="toy",
-        schema={"game_id": "Int64", "new_flag": "Boolean"},
-        partial_columns={"new_flag": (1, 2)},
+        schema={"game_id": "Int64", "new_flag": "Boolean", "epa": "Float64"},
+        partial_columns={"new_flag": (1, 2, True), "epa": (1, 2, False)},
     )
-    found = [f.message for f in schema_contract.run("toy", frame, ctx)]
-    assert found == ["column 'new_flag' absent from 1/2 files (null-filled in the union)"]
+    found = {f.locator["column"]: f.severity for f in schema_contract.run("toy", frame, ctx)}
+    assert found == {"new_flag": Severity.WARN, "epa": Severity.ERROR}  # the newest season dropping epa is loud
     assert not [f for f in sweep.run("toy", frame, ctx) if "new_flag" in f.message]
