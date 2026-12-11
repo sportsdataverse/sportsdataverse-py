@@ -1,7 +1,7 @@
 api: on3
 endpoints:
 - example_args:
-    person_key: 89617
+    person_key: 134971
   extra_params:
   - name: page
     query_key: page
@@ -19,7 +19,7 @@ endpoints:
   short: coaches_history
   summary: GET /rdb/v1/coaches/{personKey}/history
 - example_args:
-    person_key: 89617
+    person_key: 134971
   parser: parse_on3_rdb
   path: /coaches/{person_key}/profile
   path_params:

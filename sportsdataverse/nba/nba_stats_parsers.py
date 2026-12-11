@@ -92,13 +92,11 @@ def _result_sets(raw: dict) -> list:
         # the Inside the Game family is {params (or leagueId/seasonYear/...), <key>: [{row}, ...]}; requiring
         # the key to be the payload's only list keeps a multi-list body (an ESPN summary's ``leaders``) out
         records = raw[lists[0]]
-        if isinstance(raw.get("typeGrouping"), str):  # zonedefenseteamleaders echoes its ``type``: defense or offense
-            records = [
-                {**r, "TYPE_GROUPING": raw["typeGrouping"]}
-                if isinstance(r, dict) and not any(str(k).replace("_", "").lower() == "typegrouping" for k in r)
-                else r  # a row that already carries the field keeps its own
-                for r in records
-            ]
+        carried = any(  # decided once per payload: a mix of injected and own keys would collide as type_grouping
+            isinstance(r, dict) and any(str(k).replace("_", "").lower() == "typegrouping" for k in r) for r in records
+        )
+        if isinstance(raw.get("typeGrouping"), str) and not carried:  # zonedefenseteamleaders echoes its ``type``
+            records = [{**r, "TYPE_GROUPING": raw["typeGrouping"]} if isinstance(r, dict) else r for r in records]
         return [_row_list_result_set(_ROW_LIST_SETS[lists[0]], records)]
     known = [k for k in lists if k in _ROW_LIST_SETS]
     if known:
@@ -475,7 +473,7 @@ def parse_nba_stats_result_sets(
         return_as_pandas: When ``True``, convert the output to a pandas DataFrame
             (or dict of pandas DataFrames for multi-set responses). Defaults to
             ``False`` (polars output).
-        documented_table: The returns table (``native/nba_stats/<endpoint>``) for an empty
+        documented_table: The returns table (``native/<family>_stats/<endpoint>``: ``nba``, ``wnba`` or ``nbagl``) for an empty
             single-frame result when ``result_set`` is ``None``: a result with no columns becomes
             a zero-row frame with the table's columns and dtypes, and a header-only result keeps
             its own columns, cast to the documented dtypes where no value changes. The table

@@ -2362,8 +2362,8 @@ coaches:
   top100_player_link: URL to the coach's NHL Top 100 players recognition page, if applicable.
   twitter: Twitter/X handle or profile URL for the coach's official social media presence.
 coaches_history:
-  start_pso_key: On3 key of the coach's first position-sport-organization (PSO) record in this stint.
-  latest_pso_key: On3 key of the coach's latest position-sport-organization (PSO) record in this stint.
+  start_pso_key: On3 PSO key of the coach's first record in this stint (the On3 record linking the coach to a program and sport).
+  latest_pso_key: On3 PSO key of the coach's latest record in this stint.
   start_year: First season of the stint (e.g. 2015).
   latest_year: Latest season of the stint; the current season while the stint is ongoing.
   fired: Whether the stint ended with the coach being fired.

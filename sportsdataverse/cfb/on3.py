@@ -108,7 +108,7 @@ def on3_coaches_history(
     """Coaches history.
 
     Endpoint: ``GET https://api.on3.com/public/rdb/v1/coaches/{person_key}/history``
-    Example URL: https://api.on3.com/public/rdb/v1/coaches/89617/history
+    Example URL: https://api.on3.com/public/rdb/v1/coaches/134971/history
 
     Args:
         person_key: person_key path parameter.
@@ -128,7 +128,7 @@ def on3_coaches_history(
     Example:
         Quick start::
 
-            on3_coaches_history(person_key=89617)
+            on3_coaches_history(person_key=134971)
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -156,7 +156,7 @@ def on3_coaches_profile(
     """Coaches profile.
 
     Endpoint: ``GET https://api.on3.com/public/rdb/v1/coaches/{person_key}/profile``
-    Example URL: https://api.on3.com/public/rdb/v1/coaches/89617/profile
+    Example URL: https://api.on3.com/public/rdb/v1/coaches/134971/profile
 
     Args:
         person_key: person_key path parameter.
@@ -174,7 +174,7 @@ def on3_coaches_profile(
     Example:
         Quick start::
 
-            on3_coaches_profile(person_key=89617)
+            on3_coaches_profile(person_key=134971)
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {

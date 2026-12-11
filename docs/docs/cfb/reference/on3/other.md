@@ -13,7 +13,7 @@ Coaches history.
 
 **Endpoint URL:** `GET https://api.on3.com/public/rdb/v1/coaches/{person_key}/history`
 
-**Valid URL:** [https://api.on3.com/public/rdb/v1/coaches/89617/history](https://api.on3.com/public/rdb/v1/coaches/89617/history)
+**Valid URL:** [https://api.on3.com/public/rdb/v1/coaches/134971/history](https://api.on3.com/public/rdb/v1/coaches/134971/history)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
@@ -27,8 +27,8 @@ Coaches history.
 
 | col_name | type | description |
 |---|---|---|
-| `start_pso_key` | Int64 | On3 key of the coach's first position-sport-organization (PSO) record in this stint. |
-| `latest_pso_key` | Int64 | On3 key of the coach's latest position-sport-organization (PSO) record in this stint. |
+| `start_pso_key` | Int64 | On3 PSO key of the coach's first record in this stint (the On3 record linking the coach to a program and sport). |
+| `latest_pso_key` | Int64 | On3 PSO key of the coach's latest record in this stint. |
 | `start_year` | Int64 | First season of the stint (e.g. 2015). |
 | `latest_year` | Int64 | Latest season of the stint; the current season while the stint is ongoing. |
 | `fired` | Boolean | Whether the stint ended with the coach being fired. |
@@ -105,7 +105,7 @@ Coaches history.
 ### Example {#on3_coaches_history-example}
 
 ```python
-on3_coaches_history(person_key=89617)
+on3_coaches_history(person_key=134971)
 ```
 
 ## on3_coaches_profile
@@ -114,7 +114,7 @@ Coaches profile.
 
 **Endpoint URL:** `GET https://api.on3.com/public/rdb/v1/coaches/{person_key}/profile`
 
-**Valid URL:** [https://api.on3.com/public/rdb/v1/coaches/89617/profile](https://api.on3.com/public/rdb/v1/coaches/89617/profile)
+**Valid URL:** [https://api.on3.com/public/rdb/v1/coaches/134971/profile](https://api.on3.com/public/rdb/v1/coaches/134971/profile)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
@@ -139,7 +139,7 @@ No returns table is published for this endpoint: no committed capture with rows,
 ### Example {#on3_coaches_profile-example}
 
 ```python
-on3_coaches_profile(person_key=89617)
+on3_coaches_profile(person_key=134971)
 ```
 
 ## on3_filters_conferences

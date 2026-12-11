@@ -141,6 +141,10 @@ def test_a_row_that_carries_type_grouping_keeps_it():
         {"typeGrouping": "offense", "teamZoneDefense": [{"TEAM_ID": 1, "typeGrouping": "x"}]}
     )
     assert out["type_grouping"].to_list() == ["x"]
+    mixed = parse_nba_stats_result_sets(
+        {"typeGrouping": "offense", "teamZoneDefense": [{"TEAM_ID": 1}, {"TEAM_ID": 2, "typeGrouping": "x"}]}
+    )
+    assert mixed.height == 2 and mixed["type_grouping"].to_list() == [None, "x"]  # never a collision that empties it
 
 
 def test_handlescore_video_data_is_a_json_string():
