@@ -532,6 +532,54 @@ out = env_adjusted_make_prob(fg)
 print(out.select("base_make_prob", "exp_make_prob").describe())
 ```
 
+### fei_ratings {#fei_ratings}
+
+`fei_ratings(plays: 'pl.DataFrame', *, config: 'RatingsConfig | None' = None) -> 'pl.DataFrame'`
+
+One row per team: opponent-adjusted EPA per drive (the NFL twin of the CFB `fei_*`).
+
+Drive value is the summed `epa` of every play on a possession (special
+teams included, kneel-downs dropped, no win-probability window): EP at the
+drive's end minus EP at its start, which is drive value over what the
+starting field position was worth. Plays are grouped by `(game_id,
+fixed_drive, posteam)` -- nflfastR's `fixed_drive` sometimes carries two
+possession teams (a return turnover), and each team's plays stay its own --
+and the drive totals are fit through `opponent_adjusted_ridge`, the
+shared solver the other NFL components use (no forked solver), with a
+`+1` home offense / `0` neutral site / `-1` road home-field term.
+
+Unlike `sportsdataverse.cfb.cfb_ratings.fei_ratings` (which fits the
+dropped-reference-level ridge and so places every team relative to the
+alphabetically first one), each team carries its own indicator here, so
+the levels are absolute: `fei_off` is the EPA a team's offense adds per
+drive against an average defense on a neutral field.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `plays` | `DataFrame` |  | A `load_nfl_pbp`-schema frame carrying `game_id`, `fixed_drive`, `posteam`, `defteam`, `home_team`, `location`, `epa`, `qb_kneel`. Not pre-aggregated to drives. |
+| `config` | `RatingsConfig \| None` | `None` | Tuning knobs; only `ridge_lambda` is consulted, applied in drives (a full season's ~190 drives a team keeps ~88% of its signal). Defaults to `RatingsConfig`. |
+
+**Returns**
+
+One row per `team_id` (Utf8) with `fei_off` (EPA per drive the offense adds, higher is better), `fei_def` (EPA per drive allowed, lower is better) and `fei_net` (`fei_off - fei_def`), all Float64. Zero-row, correctly-typed on empty/fully-filtered input.
+
+| col_name | type | description |
+|---|---|---|
+| `team_id` | String | nflverse team abbreviation (character join key, e.g. "KC"). |
+| `fei_off` | Float64 | Opponent-adjusted EPA per drive against an average defense on a neutral field (higher is better); NFL ridge on summed drive EPA, kneel-downs dropped. |
+| `fei_def` | Float64 | Opponent-adjusted EPA allowed per drive against an average offense on a neutral field (lower is better); NFL ridge on summed drive EPA. |
+| `fei_net` | Float64 | fei_off minus fei_def, opponent-adjusted net EPA per drive. |
+
+**Example**
+
+```python
+from sportsdataverse.nfl.nfl_ratings import fei_ratings
+fei = fei_ratings(pbp)
+fei.sort("fei_net", descending=True).head()
+```
+
 ### fg_make_probability {#fg_make_probability}
 
 `fg_make_probability(yardline_100: 'np.ndarray', fg_roof: 'np.ndarray', era: 'np.ndarray') -> 'Optional[np.ndarray]'`

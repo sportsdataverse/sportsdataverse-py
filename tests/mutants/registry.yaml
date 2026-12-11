@@ -14296,3 +14296,68 @@
   test: tests/common/test_ratings_iterative.py
   expected: kill
   note: Checking after every loop exit, a break included, would warn on a solve that met tol early.
+
+# --- NFL opponent-adjusted EPA per drive (nfl_ratings.fei_ratings) ------------------------------
+- id: nfl-fei-net-sign
+  group: nfl-fei
+  finding: nfl-fei
+  file: sportsdataverse/nfl/nfl_ratings.py
+  snippet: 'fei_net=pl.col("off_coef") - pl.col("def_coef"),'
+  mutant: 'fei_net=pl.col("off_coef") + pl.col("def_coef"),'
+  test: tests/nfl/test_nfl_ratings_oracle.py -k fei_levels
+  expected: kill
+  note: fei_net must stay fei_off - fei_def; the level gate checks the identity and the raw scale
+- id: nfl-fei-intercept-dropped
+  group: nfl-fei
+  finding: nfl-fei
+  file: sportsdataverse/nfl/nfl_ratings.py
+  snippet: 'fei_off=pl.col("off_coef") + intercept,'
+  mutant: 'fei_off=pl.col("off_coef"),'
+  test: tests/nfl/test_nfl_ratings_oracle.py -k fei_levels
+  expected: kill
+  note: the levels are absolute (EPA per drive vs an average defense), not centered coefficients
+- id: nfl-fei-per-play-not-per-drive
+  group: nfl-fei
+  finding: nfl-fei
+  file: sportsdataverse/nfl/nfl_ratings.py
+  snippet: 'pl.col("hfa").first(), pl.col("epa").sum())'
+  mutant: 'pl.col("hfa").first(), pl.col("epa").mean())'
+  test: tests/nfl/test_nfl_ratings.py -k rates_per_drive
+  expected: kill
+  note: drive value is the summed EPA of the drive; a mean rates per play
+- id: nfl-fei-kneels-kept
+  group: nfl-fei
+  finding: nfl-fei
+  file: sportsdataverse/nfl/nfl_ratings.py
+  snippet: '& (pl.col("qb_kneel").fill_null(0) != 1)'
+  mutant: '& pl.lit(True)'
+  test: tests/nfl/test_nfl_ratings.py -k drops_kneels
+  expected: kill
+  note: kneel-downs leave the drive sum, as cfb_ratings drops them
+- id: nfl-fei-neutral-ignored
+  group: nfl-fei
+  finding: nfl-fei
+  file: sportsdataverse/nfl/nfl_ratings.py
+  snippet: 'pl.when(pl.col("location") == "Neutral")'
+  mutant: 'pl.when(pl.lit(False))'
+  test: tests/nfl/test_nfl_ratings.py -k neutral_site
+  expected: kill
+  note: a neutral-site drive carries hfa 0, not +1/-1 off home_team
+- id: nfl-fei-def-rank-direction
+  group: nfl-fei
+  finding: nfl-fei
+  file: sportsdataverse/nfl/nfl_ratings.py
+  snippet: 'fei_def_rank=pl.col("fei_def").rank(method="dense", descending=False)'
+  mutant: 'fei_def_rank=pl.col("fei_def").rank(method="dense", descending=True)'
+  test: tests/nfl/test_nfl_ratings.py -k schema_asof_and_nonmarket
+  expected: kill
+  note: fewer EPA allowed per drive ranks better, as fei_def_rank in cfb_ratings
+- id: nfl-fei-drive-takes-first-posteam
+  group: nfl-fei
+  finding: nfl-fei
+  file: sportsdataverse/nfl/nfl_ratings.py
+  snippet: '.group_by("game_id", "fixed_drive", "posteam")'
+  mutant: '.group_by("game_id", "fixed_drive", pl.col("posteam").first().over("game_id", "fixed_drive"))'
+  test: tests/nfl/test_nfl_ratings.py -k two_team_drive
+  expected: kill
+  note: a fixed_drive with two possession teams (a return turnover) credits each team its own plays

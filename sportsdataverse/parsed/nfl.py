@@ -213,6 +213,7 @@ from sportsdataverse.nfl import espn_nfl_play_participants as espn_nfl_play_part
 from sportsdataverse.nfl import espn_nfl_player_stats as espn_nfl_player_stats  # noqa: F401
 from sportsdataverse.nfl import espn_nfl_schedule as espn_nfl_schedule  # noqa: F401
 from sportsdataverse.nfl import espn_nfl_teams as espn_nfl_teams  # noqa: F401
+from sportsdataverse.nfl import fei_ratings as fei_ratings  # noqa: F401
 from sportsdataverse.nfl import fg_make_probability as fg_make_probability  # noqa: F401
 from sportsdataverse.nfl import fit_nfl_field_position_ep as fit_nfl_field_position_ep  # noqa: F401
 from sportsdataverse.nfl import fox_nfl_event_matchup as fox_nfl_event_matchup  # noqa: F401
@@ -547,6 +548,7 @@ __all__ = [
     "espn_nfl_transactions",
     "espn_nfl_venue",
     "espn_nfl_venues",
+    "fei_ratings",
     "fg_make_probability",
     "fit_nfl_field_position_ep",
     "fox_nfl_boxscore",

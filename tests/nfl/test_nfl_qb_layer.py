@@ -213,7 +213,12 @@ def test_the_expected_arm_never_reads_the_games_own_starter(data, starters):
 
 
 def test_base_arm_equals_nfl_ratings_and_nfl_predict_games(data, starters, monkeypatch):
-    monkeypatch.setattr(ratings_mod, "load_nfl_pbp", lambda seasons: data["pbp"], raising=True)
+    # The slim fixture carries no drive ids: the drive ratings come out null, which this
+    # test does not read (it pins the per-play arm only).
+    no_drives = data["pbp"].with_columns(
+        fixed_drive=pl.lit(None, dtype=pl.Float64), location=pl.lit(None, dtype=pl.Utf8)
+    )
+    monkeypatch.setattr(ratings_mod, "load_nfl_pbp", lambda seasons: no_drives, raising=True)
     monkeypatch.setattr(ratings_mod, "load_nfl_schedule", lambda seasons: data["schedule"], raising=True)
     week5 = _week5(data)
     preds = mod.nfl_qb_predict_games(week5, data["pbp"], starters=starters, config=CFG)
