@@ -117,7 +117,15 @@ def add_series_data(play_df: pl.DataFrame, *, penalty, normalplay, series_start:
             .otherwise(False),
             first_by_yards=(
                 (pl.col("type.text").is_in(normalplay)).or_(pl.col("type.text") == "Fumble Recovery (Own)")
-            ).and_(pl.col("statYardage") >= pl.col("start.distance")),
+            ).and_(
+                # a snap whose distance the feed lost (CFB NM-0293) converts when its text says so
+                pl.when(pl.col("start.distance").is_null())
+                .then(
+                    pl.col("text").str.contains(r"(?i)\b1st down\b")
+                    & ~pl.col("text").str.contains(r"(?i)short of|penalty")
+                )
+                .otherwise(pl.col("statYardage") >= pl.col("start.distance"))
+            ),
             drive_event=pl.col("type.text").is_in(end_rows) == False,
         )
         .with_columns(

@@ -180,9 +180,11 @@ def add_fixed_drives_series(
         & (pl.col("end.down") == 1)
         & (pl.col("start.pos_team.id") == pl.col("end.pos_team.id"))
         & (pl.col("touchdown") == False)
-        & (pl.col("statYardage") >= pl.col("start.distance"))
+        & pl.when(pl.col("start.distance").is_null())
+        # a snap whose distance the feed lost (CFB NM-0293) converts when its text says so
+        .then(txt.str.contains(r"(?i)\b1st down\b") & ~txt.str.contains(r"(?i)short of|penalty"))
         # a try has no distance: a failed two-point try is no first down (CFB 401628439)
-        & (pl.col("start.distance") > 0)
+        .otherwise((pl.col("statYardage") >= pl.col("start.distance")) & (pl.col("start.distance") > 0))
     )
     fd_pen = (
         (pl.col("penalty_1st_conv") == True)

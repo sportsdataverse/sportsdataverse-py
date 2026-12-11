@@ -149,10 +149,11 @@ def test_passer_populated_on_pass_skips_texts_that_name_no_passer():
         "Jakobe Thomas 28 Yd Interception Return (Two-Point Pass Conversion Failed)",
         "Kellen Clemens pass incomplete to Demetr Williams.",  # names a passer: still flagged
         "Jake Smith pass to Bo Lee for Two-Point Conversion",  # a try names one too: flagged
+        "J.Mateer spikes the ball.",  # a named spike (the producer reads its passer): flagged
     ]
     frame = pl.DataFrame({"pass": [True] * len(texts), "passer_player_name": [None] * len(texts), "text": texts})
     by_rule = _findings_by_rule(definitional.run("cfb_model_pbp", frame, _ctx()))
-    assert by_rule["passer_populated_on_pass"].metric == 2.0
+    assert by_rule["passer_populated_on_pass"].metric == 3.0
 
 
 def test_nfl_td_subtype_rules():

@@ -241,6 +241,9 @@ def test_the_2010_negative_distances_are_gone() -> None:
     lost = _play(303030030, 303030030104)
     assert lost["start.distance"] is None
     assert (lost["standard_down"], lost["passing_down"]) == (None, None)  # neither, not a silent False
+    # its "for a 1ST down" still converts: the series ends in a first down and the next snap starts one
+    assert (lost["series_result"], lost["series_success"]) == ("First down", 1)
+    assert _play(303030030, 303030030106)["new_series"] is True
     assert snaps.filter(pl.col("start.distance").is_null()).height < 10
 
 

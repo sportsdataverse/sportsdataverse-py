@@ -132,8 +132,8 @@ _CFB_NOT_A_SNAP_TEXT = (
     | (_c("type.text") == "Penalty").fill_null(False)
 )
 # A pass whose text names no passer: ESPN's "N/A" ("N/A sideline pass") and jersey-only ("#7 pass") placeholders, an
-# empty slot ("(10:55) No Huddle-Shotgun  pass", "pass incomplete pass complete"), and a text with no pass or
-# sack word outside parentheses ("28 Yd Interception Return (Two-Point Pass Conversion Failed)") (NM-0293).
+# empty slot ("(10:55) No Huddle-Shotgun  pass", "pass incomplete pass complete"), and a text with no pass,
+# sack or spike word outside parentheses ("28 Yd Interception Return (Two-Point Pass Conversion Failed)") (NM-0293).
 # The producer rightly leaves passer_player_name null there.
 _CFB_NO_PASSER_TEXT = (
     _c("text")
@@ -141,7 +141,7 @@ _CFB_NO_PASSER_TEXT = (
         r"(?i)^\s*(?:\(\d{1,2}:\d{2}\)\s*)?(?:.*(?:huddle|shotgun)[\s,\]-]*)?(?:(?:N/A|#\d+\w*|null|-+)(?:\s+(?:deep|short|middle|sideline|left|right|screen))?)?\s*(?:pass|sacked)\b"
     )
     .fill_null(False)
-) | ~_c("text").str.replace_all(r"\([^)]*\)", "").str.contains(r"(?i)\b(?:pass|sacked)\b").fill_null(False)
+) | ~_c("text").str.replace_all(r"\([^)]*\)", "").str.contains(r"(?i)\b(?:pass|sacked|spikes?)\b").fill_null(False)
 
 _CFB_RULES: tuple[Rule, ...] = (
     Rule(
