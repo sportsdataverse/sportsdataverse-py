@@ -24,7 +24,8 @@ Two rating inputs, each fit on its own scale (a constant fit on one rating means
 Pregame only: a game in week ``w`` gets the rating built from weeks ``< w`` (a playoff game: the whole regular
 season), and both teams need ``MIN_PRIOR_GAMES`` (four) or more earlier regular-season games that season (see
 there). Walk-forward by season: test season ``S`` is scored with constants fit on earlier seasons only. Two windows
-are scored, every earlier season from ``--first`` (the default) and the trailing five; the trailing window replaces the default only if its paired walk-forward log-loss gain has a (season, week) cluster 95% CI below zero.
+are scored, every earlier season from ``--first`` (the default) and the trailing five; the trailing window replaces
+the default only if its paired walk-forward log-loss gain has a (season, week) cluster 95% CI below zero.
 The final constants are fit on every season of the chosen window through ``--last``; the current season's games so
 far are then scored once with them (never fit on, never cached). ``run`` refuses to write constants that miss the
 gates (``GATES``), and records the code it ran.
