@@ -25,12 +25,12 @@ header, the status and the size of the full body.
   `mMatchupScore`, `mBoxscore` (+ `scoringPeriodId=37`), `mSettings`, `mDraftDetail`, `mTransactions2`
   (+ `scoringPeriodId=37`) and `kona_player_info` (filter: the 25 most-owned players).
 - `ffl/league_<view>.json` and `ffl/league_directory.json`: captured **2026-11-30**. Public lobby league
-  `557722070` (2026 season) was taken from ESPN's own `DRAFT_LOBBY` directory while its draft was running,
-  and it was read once `view=mStatus` showed `draftDetail.drafted`. The views are the same as fba's, with
+  `557722070` (2026 season) was taken from ESPN's own `DRAFT_LOBBY` directory while its draft was running
+  (the committed directory is cut to 3 rows and need not list it), and it was read once `view=mStatus` showed `draftDetail.drafted`. The views are the same as fba's, with
   `scoringPeriodId=11`. That period is before the league's first scoring period (13), so `mBoxscore`'s
   matchups carry no rosters and it parses to a typed zero-row frame.
-- No fhl, flb or wfba public league had a finished draft on either capture date, so those games have the
-  league-agnostic routes only.
+- No fhl, flb or wfba league in the directory had a finished draft when it was read on 2026-11-26, so those
+  games have the league-agnostic routes only.
 
 The captures are redacted before they are written:
 

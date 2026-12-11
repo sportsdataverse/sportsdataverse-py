@@ -81,10 +81,13 @@ def test_a_scoring_period_before_the_leagues_first_gives_a_typed_zero_row_boxsco
 
 def test_the_football_league_rows_carry_their_own_league_and_draft_values():
     P = _p()
+    checked = 0
     for parser, _table, fixture in [c for c in CASES if c[2].startswith("ffl/league_")]:
         df = getattr(P, parser)(load(fixture))
         if "league_id" in df.columns:
             assert df["league_id"].unique().to_list() == [557722070], fixture
+            checked += 1
+    assert checked == 6  # every ffl league table but the player pool: a renamed column must not skip them all
     body = load("ffl/league_mDraftDetail.json")
     draft = P.parse_espn_fantasy_league_draft(body)
     picks = body["draftDetail"]["picks"]
@@ -92,6 +95,13 @@ def test_the_football_league_rows_carry_their_own_league_and_draft_values():
     assert draft["team_id"].to_list() == [p["teamId"] for p in picks]
     assert draft["player_id"].to_list() == [p["playerId"] for p in picks]
     assert len({(p["teamId"], p["playerId"]) for p in picks}) == len(picks) > 1  # distinct rows: a swap would show
+    # the fixture's first picks have id == overall == round pick, so the four numbers are told apart here
+    pick = {"id": 13, "overallPickNumber": 14, "roundId": 2, "roundPickNumber": 3, "teamId": 5, "playerId": 99}
+    row = P.parse_espn_fantasy_league_draft({**body, "draftDetail": {**body["draftDetail"], "picks": [pick]}}).row(
+        0, named=True
+    )
+    assert (row["pick_id"], row["overall_pick_number"], row["round_id"], row["round_pick_number"]) == (13, 14, 2, 3)
+    assert (row["team_id"], row["player_id"]) == (5, 99)
 
 
 @pytest.mark.parametrize("game", GAMES)
