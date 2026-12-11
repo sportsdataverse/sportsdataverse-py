@@ -15,5 +15,8 @@ Unmodified (line endings normalized to LF) `https://stats.ncaa.org/contests/<id>
 |---|---|---|---|
 | `pbp_3953854.html` | MBB 2024 | 2026-08-01 | The event-order audit's R3 example: at 19:03 of the 1st half Gillis's offensive rebound of his own missed FT 2of2 sorts ahead of the FT trip. Two more R3 cases (12:13, 37:27). |
 | `pbp_180935.html` | MBB 2017 | 2026-08-02 | One of the three released MBB games with missing-score rows: the page posts a score on scoring rows only, so 321 of 390 rows carry none. |
+| `pbp_239521.html` | MBB 2016 | 2026-08-03 | A one-row score typo (NM-0178): a foul at 36:07 of the 2nd half posts the 78-72 final, so the next row's 66-68 dips. The P6 rebuilt score reproduces the line score (78-72) with no dip. |
+| `pbp_239656.html` | MBB 2016 | 2026-08-03 | A period-boundary dip (NM-0178): the 40:00 substitutions post the 1st half's 44-34 after 82-78. The rebuilt score reproduces the line score (82-81) with no dip. |
+| `pbp_239546.html` | MBB 2016 | 2026-08-03 | A half-boundary dip (52-30 at 19:59, 51-30 at 20:00) in a game whose line score (103-71) matches neither the posted (106-73) nor the rebuilt (107-73) final, so the running score falls back to the page's posted score (`score_source` `"ncaa"`). |
 
 Used by `tests/mbb/test_mbb_ncaa_order_repairs.py`.
