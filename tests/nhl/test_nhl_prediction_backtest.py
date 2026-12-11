@@ -7,6 +7,7 @@ sanity so every later phase can rely on a validated load.
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import numpy as np
@@ -240,46 +241,152 @@ def test_pregame_favorite_agreement_and_total_side_vs_espn_odds(pregame_backtest
     )
 
 
-# --- Task 3.4: in-game WP calibration gate (2023 held-out, trained on 2022) -------
+# --- In-game WP holdout gates (fit on 2011-2024, 15,956 games; held out 2025-2026) ---
 #
-# Built by tools/models/nhl_prediction/build_in_game_wp_calibration_fixture.py: every play
-# of the 2023 season is scored by nhl_in_game_win_prob (using as-of pregame probs
-# as the anchor) and bucketed into predicted deciles via calibration_table.
+# Written by tools/models/nhl_prediction/train_in_game_wp.py (2026-12-11, from the released
+# nhl_pbp_full): every play of the 2025 and 2026 seasons (2026 complete, playoffs included)
+# scored through nhl_in_game_win_prob with each game's pregame prior two ways -- the constant
+# home-ice prior the published pbp columns use, and an as-of prior from the games before it --
+# next to the 2026-11-13 model on the same plays. The decile table is the fixture; the scalar
+# metrics are the report next to the trainer. Floors are the observed values rounded up
+# (2026-11-13's floors: 0.075 overall, 0.03 pulled goalie); the overall-level floor is 0.002 above
+# the worse observed level, so a refit that slips the level further fails (0.012 from the first
+# 2026-12-11 fit's 0.0099, tightened to 0.008 from this fit's 0.0057). Never lower a floor to pass:
+# re-derive it from a new run and say why here. Observed, constant / as-of prior:
+#   worst decile |mean_pred - mean_actual|: 0.0323 / 0.0342. Rows per decile at least 2,039 /
+#     47,619. Under the constant prior every game starts at 0.523, so the fixed 0.1-wide bins next
+#     to it are thin and swing with the fit: this fit's 0.4-0.5 and 0.6-0.7 bins hold 2,039 and
+#     5,644 rows (its intercept and overtime coefficient moved the tied overtime rows into 0.5-0.6),
+#     and the 2026-11-13 model's thinnest held 56. The as-of prior keeps the 10,000-row check;
+#     the constant prior's is 2,000 (owner sign-off 2026-12-11, NM-0316), and every bin keeps the floor
+#   ECE by phase, P1-P3: at most 0.0158 / 0.0182; OT/SO (tied rows carry only the prior,
+#     so the wins there are close to a coin flip): 0.0415 / 0.0372
+#   pulled-goalie plays (n = 27,264 / 24,596; shootout attempts no longer read as pulls):
+#     |mean_pred - mean_actual| 0.0103 / 0.0109 (the 2026-11-13 model: 0.0075 / 0.0094)
+#   home up one in the last minute (n = 2,983 / 2,684): 0.0006 / 0.0029
+#   every play, |mean_pred - mean_actual|: 0.0048 / 0.0057 (the refit under-predicts home wins;
+#     the 2026-11-13 model: 0.0012 / 0.0000)
+# The as-of prior run is a NEAR-holdout: the pbp `xg` it is built from comes from the xG model
+# trained on 2010-2026, and `avg_xgf` was fit on 2022-23 .. 2025-26. The constant prior uses only
+# `hfa`, fit on 2022-23, so no holdout outcome enters that run (the ledger's primary metric);
+# the coefficients still came from training rows whose priors used those constants.
 #
-# A shallow-xgboost escalation was tried (per the plan's explicit fallback) and
-# REJECTED at model-authoring time: it roughly halved the worst-bucket deviation
-# but, at max_depth=3, could not separate a clean pulled-goalie test scenario from
-# the even-strength baseline, losing a qualitatively important, well-understood
-# behavior the plain logistic captures correctly (see test_nhl_in_game_wp.py).
-# Trading that away for a calibration gain that still didn't clear the plan's
-# illustrative 0.03 target either was judged not worth it. The plain logistic
-# ships, and per the binding gate rule (floors come from observed values, not an
-# untested illustrative number), the overall-bucket floor is set from what was
-# actually observed: max |mean_pred - mean_actual| = 0.0688 (bucket at 0.55,
-# n=43101 -- not sampling noise: sqrt(p(1-p)/n) ~ 0.0024) -- rounded up to 0.075.
-# The pulled-goalie subset (n=10086) DOES clear the illustrative 0.03 floor
-# (observed 0.0256), so that tighter bar is kept for that targeted assert.
-# Retrained 2026-11-13 on the refitted pregame constants (the old fit's anchor overstated
-# home ice, which the old intercept of -0.24 was cancelling; now +0.01): overall 0.0660,
-# pulled-goalie 0.0248. Floors unchanged.
-OVERALL_CALIBRATION_FLOOR = 0.075
-PULLED_GOALIE_CALIBRATION_FLOOR = 0.03
+# These numbers are the report's, which the trainer wrote after scoring its own model file, so
+# `wp_holdout` refuses a report whose model block is not the shipped artifact, and
+# test_nhl_in_game_wp_reproduces_the_golden_holdout_plays pins the shipped scorer's output on
+# 30 of the scored plays: a changed model file fails both, a changed scorer (the finished-game
+# rule, the design) fails the golden test. The partition test holds the report's game counts to
+# tools/models/nhl_prediction/in_game_wp_nhl_partition.parquet.
+OVERALL_DECILE_FLOOR = 0.035
+REGULATION_PHASE_ECE_FLOOR = 0.025
+OT_PHASE_ECE_FLOOR = 0.05
+PULLED_GOALIE_CALIBRATION_FLOOR = 0.02
+LATE_LEAD_CALIBRATION_FLOOR = 0.005
+OVERALL_LEVEL_FLOOR = 0.008
+DECILE_MIN_ROWS = {"constant_prior": 2_000, "asof_prior": 10_000}
+WP_PRIORS = ("constant_prior", "asof_prior")
+WP_REPORT = FIXTURES_DIR.parents[2] / "tools" / "models" / "nhl_prediction" / "in_game_wp_nhl_holdout.json"
 
 
-def test_in_game_wp_calibration_by_predicted_decile():
-    cal = pl.read_parquet(FIXTURES_DIR / "in_game_wp_calibration_2023.parquet")
-    assert cal.height > 0
+def _shipped_in_game_wp_model() -> dict:
+    """The model file ``nhl_in_game_win_prob`` scores with, read as the scorer reads it."""
+    from sportsdataverse.nhl import nhl_market
+
+    nhl_market._load_in_game_wp_artifact.cache_clear()
+    return nhl_market._load_in_game_wp_artifact(get_constants("nhl").in_game_wp_artifact)
+
+
+@pytest.fixture(scope="module")
+def wp_holdout() -> dict:
+    report = json.loads(WP_REPORT.read_text(encoding="utf-8"))
+    # the gates below read the report: hold it to the model file the package ships
+    assert report["model"] == _shipped_in_game_wp_model(), (
+        "nhl_in_game_wp.json is not the model in_game_wp_nhl_holdout.json scored: rerun train_in_game_wp.py"
+    )
+    return report["holdout"]
+
+
+def test_in_game_wp_report_scored_the_shipped_model(wp_holdout):
+    assert set(wp_holdout) == set(WP_PRIORS)
+
+
+def test_in_game_wp_report_compared_with_the_pinned_baseline():
+    # "previous" is the 2026-11-13 model the trainer reads from this fixture, not whatever file it overwrites
+    report = json.loads(WP_REPORT.read_text(encoding="utf-8"))
+    baseline = json.loads((FIXTURES_DIR / "in_game_wp_baseline_2026_11_13.json").read_text(encoding="utf-8"))
+    assert report["previous_model"] == baseline
+
+
+def test_nhl_in_game_wp_reproduces_the_golden_holdout_plays():
+    from sportsdataverse.nhl.nhl_market import nhl_in_game_win_prob
+
+    _shipped_in_game_wp_model()  # a fresh read of the model file
+    golden = pl.read_parquet(FIXTURES_DIR / "in_game_wp_golden_plays.parquet")
+    assert golden.height == 30 and golden["case"].n_unique() == 15
+    for prior in golden["pregame_home_prob"].unique().to_list():
+        rows = golden.filter(pl.col("pregame_home_prob") == prior)
+        got = nhl_in_game_win_prob(rows, prior)["home_win_prob"].to_numpy()
+        np.testing.assert_allclose(got, rows["home_win_prob"].to_numpy(), rtol=0, atol=1e-12)
+
+
+def test_in_game_wp_partition_matches_the_fit(wp_holdout):
+    part = pl.read_parquet(WP_REPORT.parent / "in_game_wp_nhl_partition.parquet")
+    train, holdout = part.filter(pl.col("split") == "train"), part.filter(pl.col("split") == "holdout")
+    assert part.height == part["game_id"].n_unique()  # no game in both splits
+    assert train.height == _shipped_in_game_wp_model()["n_games"]
+    assert holdout.height == wp_holdout["constant_prior"]["games"]
+    assert holdout["has_asof_prior"].sum() == wp_holdout["asof_prior"]["games"]
+    assert train["season"].max() < holdout["season"].min()
+
+
+@pytest.mark.parametrize("prior", WP_PRIORS)
+def test_in_game_wp_overall_level(prior, wp_holdout):
+    refit = wp_holdout[prior]["refit"]
+    dev = abs(refit["mean_pred"] - refit["mean_actual"])
+    assert dev <= OVERALL_LEVEL_FLOOR, f"overall |mean_pred - mean_actual| {dev:.4f} above floor"
+
+
+@pytest.mark.parametrize("prior", WP_PRIORS)
+def test_in_game_wp_calibration_by_predicted_decile(prior, wp_holdout):
+    cal = pl.read_parquet(FIXTURES_DIR / "in_game_wp_holdout_calibration.parquet").filter(
+        (pl.col("prior") == prior) & (pl.col("model") == "refit") & (pl.col("slice") == "all")
+    )
+    assert cal.height == 10
+    assert cal["n"].min() > DECILE_MIN_ROWS[prior]
     dev = (cal["mean_pred"] - cal["mean_actual"]).abs()
-    assert dev.max() <= OVERALL_CALIBRATION_FLOOR, f"max per-bucket deviation {dev.max():.4f} above floor"
+    assert dev.max() <= OVERALL_DECILE_FLOOR, f"max per-decile deviation {dev.max():.4f} above floor"
 
 
-def test_in_game_wp_calibration_pulled_goalie_subset():
-    pulled = pl.read_parquet(FIXTURES_DIR / "in_game_wp_pulled_goalie_2023.parquet")
-    assert pulled.height == 1
-    row = pulled.row(0, named=True)
-    assert row["n"] > 1000  # a genuinely large held-out subset, not a fluke handful of plays
-    dev = abs(row["mean_pred"] - row["mean_actual"])
+@pytest.mark.parametrize("prior", WP_PRIORS)
+def test_in_game_wp_calibration_by_phase(prior, wp_holdout):
+    phases = wp_holdout[prior]["refit"]["by_phase"]
+    assert set(phases) == {"P1", "P2", "P3 to 5:00", "P3 last 5:00", "OT/SO"}
+    for name, m in phases.items():
+        floor = OT_PHASE_ECE_FLOOR if name == "OT/SO" else REGULATION_PHASE_ECE_FLOOR
+        assert m["n"] > 10_000
+        assert m["ece"] <= floor, f"{name} ECE {m['ece']:.4f} above floor {floor}"
+
+
+@pytest.mark.parametrize("prior", WP_PRIORS)
+def test_in_game_wp_calibration_pulled_goalie_and_late_lead(prior, wp_holdout):
+    refit = wp_holdout[prior]["refit"]
+    pulled, lead = refit["pulled_goalie"], refit["home_up_one_last_minute"]
+    assert pulled["n"] > 10_000 and lead["n"] > 1_000
+    dev = abs(pulled["mean_pred"] - pulled["mean_actual"])
     assert dev <= PULLED_GOALIE_CALIBRATION_FLOOR, f"pulled-goalie deviation {dev:.4f} above floor"
+    dev = abs(lead["mean_pred"] - lead["mean_actual"])
+    assert dev <= LATE_LEAD_CALIBRATION_FLOOR, f"home-up-one-late deviation {dev:.4f} above floor"
+
+
+@pytest.mark.parametrize("prior", WP_PRIORS)
+def test_in_game_wp_refit_beats_the_previous_model(prior, wp_holdout):
+    h = wp_holdout[prior]
+    assert h["n_rows_unscored"] == 0
+    # game-clustered bootstrap 95% CI of refit minus previous: wholly below zero
+    for metric in ("brier", "log_loss"):
+        lo, hi = h["refit_minus_previous_ci95"][metric]
+        assert lo < hi < 0, f"{metric} CI [{lo:.5f}, {hi:.5f}] does not exclude no improvement"
+        assert h["refit"][metric] < h["previous"][metric]
 
 
 # --- Task 4.2: player-props backtest gate (2024 season) ---------------------------

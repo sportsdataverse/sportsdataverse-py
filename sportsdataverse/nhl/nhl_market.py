@@ -44,6 +44,7 @@ from typing import Literal, Optional, TypeVar, Union, overload
 import numpy as np
 import pandas as pd
 import polars as pl
+import polars.selectors as cs
 from scipy.special import gammaln
 from scipy.stats import norm
 
@@ -642,18 +643,75 @@ _IN_GAME_FEATURES_SCHEMA: dict[str, pl.PolarsDataType] = {
     "home_goalie_pulled": pl.Int8,
     "away_goalie_pulled": pl.Int8,
     "pregame_logit": pl.Float64,
+    "reg_sec_remaining": pl.Float64,
+    "is_overtime": pl.Int8,
 }
+
+# The in-game model's design columns, by the names a model file lists (the R twin, fastRhockey's
+# `.nhl_gs_win_prob()`, builds the same set). `t` is the regulation time left as a share of 60 minutes
+# (0 from overtime on) and `c` the model's `time_floor_sec` on that scale, so a lead's weight grows as
+# the clock runs down and a pregame edge fades with it.
+_REG_SECONDS = 3600.0
+
+
+def _wp_design_exprs(time_floor_sec: float) -> dict[str, pl.Expr]:
+    t = pl.col("reg_sec_remaining") / _REG_SECONDS
+    scale = (t + time_floor_sec / _REG_SECONDS).sqrt()
+    d = pl.col("score_diff").cast(pl.Float64)
+    return {
+        "score_diff": d,
+        "score_diff_per_sqrt_time": d / scale,
+        "strength_diff": pl.col("strength_diff").cast(pl.Float64),
+        "home_goalie_pulled": pl.col("home_goalie_pulled").cast(pl.Float64),
+        "away_goalie_pulled": pl.col("away_goalie_pulled").cast(pl.Float64),
+        "pregame_logit_x_sqrt_time": pl.col("pregame_logit") * t.sqrt(),
+        "sqrt_time": t.sqrt(),
+        # no regulation clock left, not period > 3: a tie at 0:00 of the third scores as the overtime it goes to
+        "pregame_logit_x_overtime": pl.col("pregame_logit") * (pl.col("reg_sec_remaining") == 0).cast(pl.Float64),
+        # the 2026-11-13 model's terms, so a model file of that form still scores
+        "sqrt_sec_remaining": pl.col("sqrt_sec_remaining"),
+        "pregame_logit": pl.col("pregame_logit"),
+    }
+
+
+def _settle_decided(feats: pl.DataFrame, probs: np.ndarray) -> np.ndarray:
+    """1 / 0 where no regulation clock is left and a side leads: the game is over.
+
+    Overtime is sudden death and a tie at the end of regulation goes to it, so a lead with the
+    regulation clock spent is final; the model's time floor alone stops short of certainty.
+    """
+    d = feats["score_diff"].cast(pl.Float64).to_numpy()
+    decided = (feats["reg_sec_remaining"].to_numpy() == 0) & np.isfinite(d) & (d != 0)
+    return np.where(decided, (d > 0).astype(float), probs)
+
+
+def _wp_design(feats: pl.DataFrame, artifact: dict) -> np.ndarray:
+    """The model file's design matrix from :func:`in_game_features` (a null input scores NaN)."""
+    floor = float(artifact.get("time_floor_sec", 0.0))
+    if floor <= 0 and any(f.endswith("_per_sqrt_time") for f in artifact["features"]):
+        # a tied play with no regulation clock left would divide 0 by 0
+        raise ValueError("in-game WP model divides by the time left but has no positive time_floor_sec")
+    exprs = _wp_design_exprs(floor)
+    unknown = [f for f in artifact["features"] if f not in exprs]
+    if unknown:
+        raise ValueError(f"in-game WP model names features this version cannot build: {unknown}")
+    return feats.select([exprs[f].alias(f) for f in artifact["features"]]).to_numpy().astype(float)
 
 
 def in_game_features(pbp: pl.DataFrame, pregame_home_prob: float) -> pl.DataFrame:
     """Per-play in-game win-probability features from game state.
 
-    Reads the ``load_nhl_pbp_full`` schema (``home_score``/``away_score``,
+    Reads the ``load_nhl_pbp_full`` schema (``period``, ``home_score``/``away_score``,
     ``game_seconds_remaining``, ``home_skaters``/``away_skaters``,
-    ``home_goalie_in``/``away_goalie_in``). A live feed can populate the same
-    five features via a documented column map from
+    ``home_goalie_in``/``away_goalie_in``, and ``period_type`` when present). A live feed can populate the same
+    features via a documented column map from
     :func:`sportsdataverse.nhl.nhl_api_web_parsers.parse_nhl_web_pbp`
-    (``homeScore``/``awayScore``/``timeRemaining``/``situationCode``).
+    (``periodDescriptor``/``homeScore``/``awayScore``/``timeRemaining``/``situationCode``).
+
+    The pbp's ``game_seconds_remaining`` restarts with each overtime period, so the
+    regulation clock (``reg_sec_remaining``) is 0 from period 4 on: an overtime goal
+    ends the game, and a tied overtime is decided by the overtime and the shootout,
+    not by a regulation clock.
 
     Args:
         pbp: a play-by-play frame shaped like ``load_nhl_pbp_full``.
@@ -673,6 +731,14 @@ def in_game_features(pbp: pl.DataFrame, pregame_home_prob: float) -> pl.DataFram
         |home_goalie_pulled  |Int8   |
         |away_goalie_pulled  |Int8   |
         |pregame_logit       |Float64|
+        |reg_sec_remaining   |Float64|
+        |is_overtime         |Int8   |
+
+    Raises:
+        ValueError: ``pbp`` has rows but no ``period`` column.
+
+    See Also:
+        :func:`nhl_in_game_win_prob` scores these features with the bundled model.
 
     Example:
         Quick start::
@@ -683,18 +749,35 @@ def in_game_features(pbp: pl.DataFrame, pregame_home_prob: float) -> pl.DataFram
     """
     if pbp.is_empty():
         return pl.DataFrame(schema=_IN_GAME_FEATURES_SCHEMA)
+    if "period" not in pbp.columns:
+        raise ValueError("in-game WP features need a `period` column (the overtime clock restarts each period)")
 
     logit = _log_odds(pregame_home_prob)
+    # a NaN period would sort above 3 and read as overtime; a NaN anywhere scores NaN like a null
+    pbp = pbp.with_columns(cs.float().fill_nan(None))
+    regulation = pl.col("period") <= 3
+    # the pbp marks each shootout attempt 1 skater against 0 with the shooter's goalie out: no power play, no pull
+    shootout = (pl.col("period_type") == "SHOOTOUT").fill_null(False) if "period_type" in pbp.columns else pl.lit(False)
     return pbp.select(
         (pl.col("home_score") - pl.col("away_score")).cast(pl.Int32).alias("score_diff"),
         pl.col("game_seconds_remaining").cast(pl.Float64).alias("sec_remaining"),
         pl.col("game_seconds_remaining").cast(pl.Float64).sqrt().alias("sqrt_sec_remaining"),
-        (pl.col("home_skaters") - pl.col("away_skaters")).cast(pl.Int32).alias("strength_diff"),
+        pl.when(shootout)
+        .then(0)
+        .otherwise(pl.col("home_skaters") - pl.col("away_skaters"))
+        .cast(pl.Int32)
+        .alias("strength_diff"),
         # Null goalie_in (a small pbp coverage gap, not a real empty-net state)
         # defaults to "goalie in net" (1) so it never masquerades as a pull.
-        (pl.col("home_goalie_in").fill_null(1) == 0).cast(pl.Int8).alias("home_goalie_pulled"),
-        (pl.col("away_goalie_in").fill_null(1) == 0).cast(pl.Int8).alias("away_goalie_pulled"),
+        ((pl.col("home_goalie_in").fill_null(1) == 0) & ~shootout).cast(pl.Int8).alias("home_goalie_pulled"),
+        ((pl.col("away_goalie_in").fill_null(1) == 0) & ~shootout).cast(pl.Int8).alias("away_goalie_pulled"),
         pl.lit(logit).alias("pregame_logit"),
+        pl.when(regulation)
+        .then(pl.col("game_seconds_remaining").cast(pl.Float64).clip(0.0, _REG_SECONDS))
+        .when(pl.col("period") > 3)
+        .then(0.0)
+        .alias("reg_sec_remaining"),
+        (~regulation).cast(pl.Int8).alias("is_overtime"),
     )
 
 
@@ -750,10 +833,20 @@ def nhl_in_game_win_prob(
     committed logistic (``sportsdataverse/nhl/models/<league>_in_game_wp.json``
     -- no first-use download; the coefficients are trained offline by
     ``tools/models/nhl_prediction/train_in_game_wp.py`` and committed), and returns
-    ``sigmoid(coef . features + intercept)``.
+    ``sigmoid(coef . design + intercept)``. The design interacts the score with
+    the regulation time left (a one-goal lead weighs more as the clock runs
+    down) and fades the pregame anchor with it; from overtime on the regulation
+    clock is 0. A play with no regulation clock left and a side ahead (an
+    overtime goal, or the end of a decided regulation) scores 1 or 0: the
+    game is over. A tied end of regulation scores as the start of the
+    overtime it goes to. Shootout rows (``period_type == "SHOOTOUT"``, when
+    the pbp has that column) score as tied, even-strength overtime: the pbp's
+    1-v-0 skaters and the shooter's empty net are not read as a power play or
+    a pulled goalie (older seasons' rows can carry the winner's goal and settle).
 
     Args:
-        pbp: a play-by-play frame shaped like ``load_nhl_pbp_full``.
+        pbp: a play-by-play frame shaped like ``load_nhl_pbp_full`` (it needs
+            ``period``; see :func:`in_game_features`).
         pregame_home_prob: the model (2) pregame home win probability anchor.
         league: resolves the bundled artifact filename via :func:`get_constants`.
         return_as_pandas: return a pandas DataFrame instead of polars.
@@ -761,6 +854,15 @@ def nhl_in_game_win_prob(
     Returns:
         A polars (or pandas) DataFrame, one row per play, with a single
         ``home_win_prob: Float64`` column.
+
+    Raises:
+        ValueError: ``pbp`` has rows but no ``period`` column, or the bundled
+            model file names a feature this version cannot build or divides by
+            the time left without a positive ``time_floor_sec``.
+
+    See Also:
+        :func:`in_game_features` builds the inputs. The fastRhockey game story
+        (https://fastRhockey.sportsdataverse.org) scores the same model in R.
 
     Example:
         Quick start::
@@ -778,10 +880,10 @@ def nhl_in_game_win_prob(
     artifact_name = get_constants(league).in_game_wp_artifact
     artifact = _load_in_game_wp_artifact(artifact_name)
     feats = in_game_features(pbp, pregame_home_prob=pregame_home_prob)
-    X = feats.select(artifact["features"]).to_numpy().astype(float)
+    X = _wp_design(feats, artifact)
     coef = np.asarray(artifact["coef"], dtype=float)
     logits = X @ coef + float(artifact["intercept"])
-    probs = 1.0 / (1.0 + np.exp(-logits))
+    probs = _settle_decided(feats, 1.0 / (1.0 + np.exp(-logits)))
 
     out = pl.DataFrame({"home_win_prob": probs})
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
