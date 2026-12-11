@@ -538,28 +538,34 @@ print(out.select("base_make_prob", "exp_make_prob").describe())
 
 One row per team: opponent-adjusted EPA per drive (the NFL twin of the CFB `fei_*`).
 
-Drive value is the summed `epa` of every play on a possession (special
-teams included, kneel-downs dropped, no win-probability window): EP at the
-drive's end minus EP at its start, which is drive value over what the
-starting field position was worth. Plays are grouped by `(game_id,
-fixed_drive, posteam)` -- nflfastR's `fixed_drive` sometimes carries two
-possession teams (a return turnover), and each team's plays stay its own --
-and the drive totals are fit through `opponent_adjusted_ridge`, the
-shared solver the other NFL components use (no forked solver), with a
-`+1` home offense / `0` neutral site / `-1` road home-field term.
+Drive value is the summed `epa` of a possession's offensive snaps: kickoffs
+and punts are dropped, so a drive runs from the EP of its first snap (the
+field position the return left) to the EP before the punt, or through the
+field goal, extra point, score or turnover that ended it. Kick coverage and
+returns stay in `adj_st_epa` rather than being counted twice. Kneel-downs
+are dropped; there is no win-probability window (the CFB `fei_*` keep
+garbage time too). Plays are grouped by `(game_id, fixed_drive,
+posteam)`: nflfastR's `fixed_drive` sometimes carries two possession
+teams (a return turnover), and each team keeps its own plays. The drive
+totals are fit through `opponent_adjusted_ridge`, the solver the
+other NFL components use, with a `+1` home offense / `0` neutral site /
+`-1` road home-field term (a null `location` counts as a home game).
 
-Unlike `sportsdataverse.cfb.cfb_ratings.fei_ratings` (which fits the
-dropped-reference-level ridge and so places every team relative to the
-alphabetically first one), each team carries its own indicator here, so
-the levels are absolute: `fei_off` is the EPA a team's offense adds per
-drive against an average defense on a neutral field.
+Each team carries its own offense and defense indicator beside a free
+intercept, so each side's coefficients sum to zero and the levels are
+absolute: `fei_off` is the EPA a team's offense adds per drive against an
+average defense on a neutral field, and the league average is the fitted
+intercept (about -0.05 EPA per drive in 2023), not 0. The CFB
+`sportsdataverse.cfb.cfb_ratings.fei_ratings` instead fits the
+dropped-reference-level ridge, which places every team relative to the
+alphabetically first one.
 
 **Parameters**
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `plays` | `DataFrame` |  | A `load_nfl_pbp`-schema frame carrying `game_id`, `fixed_drive`, `posteam`, `defteam`, `home_team`, `location`, `epa`, `qb_kneel`. Not pre-aggregated to drives. |
-| `config` | `RatingsConfig \| None` | `None` | Tuning knobs; only `ridge_lambda` is consulted, applied in drives (a full season's ~190 drives a team keeps ~88% of its signal). Defaults to `RatingsConfig`. |
+| `plays` | `DataFrame` |  | A `load_nfl_pbp`-schema frame carrying `game_id`, `fixed_drive`, `posteam`, `defteam`, `home_team`, `location`, `play_type`, `epa`, `qb_kneel`. Not pre-aggregated to drives. |
+| `config` | `RatingsConfig \| None` | `None` | Tuning knobs; only `fei_ridge_lambda` is consulted (a penalty in drives: a full season's ~193 drives a team keeps about `193 / (193 + fei_ridge_lambda)` of its signal). Defaults to `RatingsConfig`. |
 
 **Returns**
 
@@ -567,10 +573,16 @@ One row per `team_id` (Utf8) with `fei_off` (EPA per drive the offense adds, hig
 
 | col_name | type | description |
 |---|---|---|
-| `team_id` | String | nflverse team abbreviation (character join key, e.g. "KC"). |
-| `fei_off` | Float64 | Opponent-adjusted EPA per drive against an average defense on a neutral field (higher is better); NFL ridge on summed drive EPA, kneel-downs dropped. |
-| `fei_def` | Float64 | Opponent-adjusted EPA allowed per drive against an average offense on a neutral field (lower is better); NFL ridge on summed drive EPA. |
+| `team_id` | String | Team identifier (character join key). |
+| `fei_off` | Float64 | Opponent-adjusted EPA per drive the offense adds (higher is better); the league's fei_ratings docstring gives the drive definition and level convention. |
+| `fei_def` | Float64 | Opponent-adjusted EPA allowed per drive (lower is better); the league's fei_ratings docstring gives the drive definition and level convention. |
 | `fei_net` | Float64 | fei_off minus fei_def, opponent-adjusted net EPA per drive. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `polars.exceptions.ColumnNotFoundError` | If `plays` lacks one of the columns listed under `plays`. |
 
 **Example**
 

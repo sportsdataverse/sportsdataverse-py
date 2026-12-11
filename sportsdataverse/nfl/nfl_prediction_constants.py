@@ -31,6 +31,8 @@ class RatingsConfig:
     (2023 out-of-sample next-week agreement); that script is lost (never
     committed), so the fit is recorded but not reproducible. The
     competitive-``wp`` window drops garbage-time plays before the ridge.
+    ``fei_ridge_lambda`` is the drive-level fit's penalty, fitted by
+    ``tools/validation/nfl_fei_lambda_eval.py``.
     """
 
     # LOST SCRIPT: dev/nfl_prediction/fit_ridge_lambda.py was never committed to any branch and is not on disk,
@@ -41,6 +43,12 @@ class RatingsConfig:
     ridge_lambda: float = 25.0
     min_competitive_wp: float = 0.05
     max_competitive_wp: float = 0.95
+    # Penalty of the drive-level fit (`nfl_ratings.fei_ratings`), in drives; its own knob so a
+    # re-tune of the play-level `ridge_lambda` does not move `fei_*`. Fitted 2026-12-10 by
+    # tools/validation/nfl_fei_lambda_eval.py on 2017-2022 (2023 is the gate season): the
+    # surface is flat (grid 5-800, best 200 at +0.0086 +/- 0.0135 over 25, inside 2 SE), so
+    # 25 stays: it keeps ~89% of a full season's drive signal, so the levels read as EPA per drive.
+    fei_ridge_lambda: float = 25.0
 
 
 @dataclass(frozen=True)

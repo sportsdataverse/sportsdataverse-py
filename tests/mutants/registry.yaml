@@ -14356,8 +14356,35 @@
   group: nfl-fei
   finding: nfl-fei
   file: sportsdataverse/nfl/nfl_ratings.py
-  snippet: '.group_by("game_id", "fixed_drive", "posteam")'
-  mutant: '.group_by("game_id", "fixed_drive", pl.col("posteam").first().over("game_id", "fixed_drive"))'
+  snippet: '.group_by("game_id", "fixed_drive", "posteam", maintain_order=True)'
+  mutant: '.group_by("game_id", "fixed_drive", pl.col("posteam").first().over("game_id", "fixed_drive"), maintain_order=True)'
   test: tests/nfl/test_nfl_ratings.py -k two_team_drive
   expected: kill
   note: a fixed_drive with two possession teams (a return turnover) credits each team its own plays
+- id: nfl-fei-kicks-kept
+  group: nfl-fei
+  finding: nfl-fei
+  file: sportsdataverse/nfl/nfl_ratings.py
+  snippet: '& pl.col("play_type").is_in(["kickoff", "punt"]).fill_null(False).not_()'
+  mutant: '& pl.lit(True)'
+  test: tests/nfl/test_nfl_ratings.py -k kickoffs_and_punts
+  expected: kill
+  note: kick coverage and returns stay in adj_st_epa, out of the drive sums
+- id: nfl-fei-asof-bypassed
+  group: nfl-fei
+  finding: nfl-fei
+  file: sportsdataverse/nfl/nfl_ratings.py
+  snippet: '.pipe(_add_fei, fei_ratings(dated, config=cfg))'
+  mutant: '.pipe(_add_fei, fei_ratings(plays, config=cfg))'
+  test: tests/nfl/test_nfl_ratings.py -k schema_asof
+  expected: kill
+  note: the drive fit honors the as_of_date boundary like the per-play fits
+- id: nfl-fei-no-opponent-adjustment
+  group: nfl-fei
+  finding: nfl-fei
+  file: sportsdataverse/nfl/nfl_ratings.py
+  snippet: '        fei_off=pl.col("off_coef") + intercept,'
+  mutant: '        fei_off=pl.col("off_coef") * 0 + intercept,'
+  test: tests/nfl/test_nfl_ratings.py -k defense_faced
+  expected: kill
+  note: the offense rating is the fitted coefficient, not a league constant

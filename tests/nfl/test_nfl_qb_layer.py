@@ -223,7 +223,8 @@ def test_base_arm_equals_nfl_ratings_and_nfl_predict_games(data, starters, monke
     week5 = _week5(data)
     preds = mod.nfl_qb_predict_games(week5, data["pbp"], starters=starters, config=CFG)
     for day, games in week5.group_by("gameday"):
-        ratings = ratings_mod.nfl_ratings(2025, as_of_date=dt.date.fromisoformat(day[0]))
+        with pytest.warns(UserWarning, match="no drive ids"):
+            ratings = ratings_mod.nfl_ratings(2025, as_of_date=dt.date.fromisoformat(day[0]))
         shipped = nfl_predict_games(
             games.select(
                 "game_id",

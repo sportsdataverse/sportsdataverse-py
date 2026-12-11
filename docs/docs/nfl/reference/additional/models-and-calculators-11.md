@@ -81,7 +81,7 @@ Public orchestrator over `efficiency_ratings`,
 `load_nfl_pbp` / `load_nfl_schedule`, joins each game's `gameday`
 onto the plays, optionally applies the as-of-date leakage boundary
 (only plays from games with `gameday < as_of_date` are used), then
-fits both components and reshapes into one wide per-team table with
+fits the three components and reshapes into one wide per-team table with
 dense ranks and a net z-score.
 
 The loaded pbp is down-selected to the ridge columns *before* any fit so
@@ -114,8 +114,8 @@ A DataFrame with one row per `team_id`: `season` (Int64 -- the single passed sea
 | `def_rank` | Int64 | Dense rank on adj_def_epa ascending (fewer EPA allowed ranks better). |
 | `net_rank` | Int64 | Dense rank on adj_net descending (best net rating = 1). |
 | `net_z` | Float64 | Z-score of adj_net across the 32 teams. |
-| `fei_off` | Float64 | Opponent-adjusted offensive EPA per drive (higher is better); ridge on summed drive EPA, see fei_ratings. |
-| `fei_def` | Float64 | Opponent-adjusted EPA allowed per drive (lower is better); ridge on summed drive EPA, see fei_ratings. |
+| `fei_off` | Float64 | Opponent-adjusted EPA per drive vs an average defense, neutral field (higher is better); absolute level, so compare to the league mean (about -0.05 in 2023), not 0. Kickoffs, punts and kneels excluded; see fei_ratings. |
+| `fei_def` | Float64 | Opponent-adjusted EPA allowed per drive vs an average offense, neutral field (lower is better); absolute level, so compare to the league mean (about -0.05 in 2023), not 0. Kickoffs, punts and kneels excluded; see fei_ratings. |
 | `fei_net` | Float64 | Opponent-adjusted net EPA per drive (fei_off minus fei_def). |
 | `fei_off_rank` | Int64 | Dense rank on fei_off descending (best drive offense = 1). |
 | `fei_def_rank` | Int64 | Dense rank on fei_def ascending (fewer EPA allowed per drive ranks better). |
