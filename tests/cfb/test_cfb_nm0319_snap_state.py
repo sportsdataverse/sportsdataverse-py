@@ -276,3 +276,19 @@ def test_an_unknown_previous_distance_stays_unknown_on_a_touchdown() -> None:
     td |= {"start.down": [2, 0], "end.down": [3, 4], "end.yardsToEndzone": [15, 0], "end.distance": [None, 0]}
     td |= {"start.yardsToEndzone": [18, 15], "end.pos_team.id": ["1", "1"], "scoringPlay": [False, True]}
     assert _state(_repair_snap_spot_and_down(_frame(**td)).row(1, named=True)) == (3, None, 15)
+
+
+def test_a_kickoffs_end_state_is_not_carried_onto_the_receivers_first_snap() -> None:
+    kick = {
+        "type.text": ["Kickoff", "Rush"],
+        "text": ["X kickoff for 60 yards returned by Y for 22 yards", "B run for 4 yds"],
+        "rush": [False, True],
+        "start.down": [0, 0],
+        "start.yardsToEndzone": [35, 73],
+        "end.yardsToEndzone": [73, 69],
+        "end.down": [1, 2],
+        "end.distance": [7, 6],
+        "start.pos_team.id": ["2", "2"],
+        "end.pos_team.id": ["2", "2"],
+    }
+    assert _state(_repair_snap_spot_and_down(_frame(**kick)).row(1, named=True)) == (1, 10, 73)

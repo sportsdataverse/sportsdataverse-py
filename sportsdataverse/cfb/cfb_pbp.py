@@ -1958,14 +1958,15 @@ def _snap_spot_expr(has: set[str], scrimmage: pl.Expr, down_bad: pl.Expr, spot_b
 def _snap_prev_state(has: set[str]) -> tuple[pl.Expr, pl.Expr]:
     """Whether the snap before ended at this spot with a down 1-4 for this offense, and whether this snap opens a possession."""
     spot = pl.col("start.yardsToEndzone")
+    # a kickoff row already names the receiver as its pos_team, so the snap after it opens a possession too
+    after_kickoff = _prev_snap("type.text").str.contains(r"(?i)kickoff").fill_null(False)
     prev_ok = pl.lit(False)
     if {"end.down", "end.distance", "end.yardsToEndzone"} <= has:
         prev_ok = (_prev_snap("end.yardsToEndzone") == spot) & _prev_snap("end.down").is_between(1, 4)
         if {"start.pos_team.id", "end.pos_team.id"} <= has:  # the snap before left this offense the ball
             prev_ok = prev_ok & (_prev_snap("end.pos_team.id") == pl.col("start.pos_team.id"))
-        prev_ok = prev_ok.fill_null(False)
-    # a kickoff row already names the receiver as its pos_team, so the snap after it opens a possession too
-    new_possession = _prev_snap("type.text").str.contains(r"(?i)kickoff").fill_null(False)
+        prev_ok = prev_ok.fill_null(False) & ~after_kickoff  # a kickoff's end state is not a down to carry on
+    new_possession = after_kickoff
     if "start.pos_team.id" in has:
         new_possession = new_possession | (_prev_snap("start.pos_team.id") != pl.col("start.pos_team.id")).fill_null(
             True
