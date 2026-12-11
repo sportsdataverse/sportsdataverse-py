@@ -190,18 +190,9 @@ def test_nba_totals_track_the_published_release(season: int) -> None:
     both = out.join(pub, on="player_id", how="full", suffix="_pub", validate="1:1")
     assert both.height == out.height == pub.height  # every player on both sides
     drift = (out["off_poss"].sum() - pub["off_poss"].sum(), out["def_poss"].sum() - pub["def_poss"].sum())
-    # nba_possessions_2026 was re-uploaded 2026-12-05 (75 more possessions a side); nba_player_impact_2026 is still
-    # the 2026-11-15 fit, so its ratings are off the refit too (measured 2026-12-10: o_rapm r 0.99931, max gap 0.209).
-    # Exactly that gap is a known stale release: xfail after the checks that do not read it. Drop this once
-    # player_impact is refit (the gap is then (0, 0) and the test passes).
-    stale = season == 2026 and drift == (75, 75)
-    assert stale or drift == (0, 0), drift
+    assert drift == (0, 0), drift  # the release was fit on the possessions this run reads
     worst = split.select((pl.sum_horizontal(_OFF) - pl.col("o_rapm")).abs().max()).item()
     assert worst < 1e-9  # observed 1.0e-11
-    if stale:
-        pytest.xfail(
-            "nba_player_impact_2026 predates the 2026-12-05 nba_possessions_2026 re-upload (75 possessions a side)"
-        )
     for c in ("o_rapm", "d_rapm"):
         r = both.select(pl.corr(c, f"{c}_pub")).item()
         gap = both.select((pl.col(c) - pl.col(f"{c}_pub")).abs().max()).item()
