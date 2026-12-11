@@ -121,3 +121,74 @@ def test_real_season_slice_compiles_and_scores_against_real_outcomes(monkeypatch
     assert brier_wp <= 0.1196 and brier_pre <= 0.1704, (brier_wp, brier_pre)
     assert brier_wp < brier_pre < float(((y.mean() - y) ** 2).mean())
     print("WBB_SEASON_WP_REAL_OK", round(brier_wp, 5), round(brier_pre, 5))
+
+
+@pytest.mark.filterwarnings(r"ignore:iterative_opponent_adjust\x3a:sportsdataverse.errors.RatingsConvergenceWarning")
+@pytest.mark.filterwarnings(r"ignore:raw_game_efficiency\x3a dropped:UserWarning")
+def test_a_season_without_turnovers_is_rated_on_the_pace_prior(monkeypatch):
+    """NM-0217 (wehoop-wbb-data#37): ESPN's 2004-2008 women's box carries no turnovers under any key, so
+    raw_game_efficiency refuses the season and, before the fallback, no WP was published. The real 2006-07
+    corpus (tests/fixtures/wbb_prediction/*_2007.parquet) now compiles on the pace prior: every game with an
+    as-of rating is flagged ``wp_pace_prior``, the rest take the HFA anchor unflagged, and the rated games'
+    pregame Brier beats the HFA anchor on the real results. Observed 2026-12-11: 282 rated of 469 games;
+    rated-game pregame Brier 0.1942 vs 0.2330 at the HFA anchor (full season)."""
+    from pathlib import Path
+
+    from sportsdataverse.errors import InsufficientInputError
+    from sportsdataverse.mbb.mbb_game_predict import predict_margin, win_prob_from_margin
+    from sportsdataverse.mbb.mbb_team_ratings import raw_game_efficiency
+
+    fix = Path(__file__).resolve().parents[1] / "fixtures" / "wbb_prediction"
+    pbp = pl.read_parquet(fix / "pbp_sample_2007.parquet")
+    sched, box = pl.read_parquet(fix / "results_2007.parquet"), pl.read_parquet(fix / "team_box_2007.parquet")
+    with pytest.raises(InsufficientInputError):  # the box estimate still refuses the season
+        raw_game_efficiency(sched, box)
+
+    monkeypatch.setattr(core, "_load_league_frames", lambda season, league: (pbp, sched, box))
+    out = build_wbb_season_wp(2007)
+    assert out.height == pbp.height and out.schema["wp_pace_prior"] == pl.Boolean
+    assert out["home_win_prob"].is_not_null().all() and out["home_win_prob"].is_finite().all()
+    g = (
+        out.group_by("game_id")
+        .agg(
+            pl.col("pregame_home_prob").first(),
+            pl.col("wp_pace_prior").first(),
+            pl.col("wp_pace_prior").n_unique().alias("flag_values"),
+        )
+        .join(
+            sched.select(
+                pl.col("game_id").cast(out.schema["game_id"]),
+                (pl.col("home_score") > pl.col("away_score")).cast(pl.Float64).alias("y"),
+            ),
+            on="game_id",
+        )
+    )
+    assert g["flag_values"].max() == 1  # one flag per game
+    hfa = win_prob_from_margin(predict_margin(0.0, 0.0, neutral=False, league="womens"), league="womens")
+    rated = g.filter(pl.col("wp_pace_prior"))
+    assert rated.height >= 250  # observed 282
+    # an unflagged game carries the HFA anchor exactly
+    assert (g.filter(~pl.col("wp_pace_prior"))["pregame_home_prob"] - hfa).abs().max() < 1e-12
+    brier = float(((rated["pregame_home_prob"] - rated["y"]) ** 2).mean())
+    brier_hfa = float(((hfa - rated["y"]) ** 2).mean())
+    assert brier <= 0.1950 and brier < brier_hfa, (brier, brier_hfa)
+
+
+def test_pace_prior_poss_replaces_the_box_estimate():
+    """raw_game_efficiency(pace_prior_poss=) keeps the 0-turnover games the box estimate drops or refuses and
+    rates every team-game on the constant (real 2008-2014 rows, tests/fixtures/wbb_prediction/turnover_key_*)."""
+    from pathlib import Path
+
+    from sportsdataverse.mbb.mbb_team_ratings import _normalize_schedule, raw_game_efficiency
+
+    fix = Path(__file__).resolve().parents[1] / "fixtures" / "wbb_prediction"
+    sched = _normalize_schedule(pl.read_parquet(fix / "turnover_key_schedule.parquet")).filter(pl.col("season") == 2008)
+    box = pl.read_parquet(fix / "turnover_key_team_box.parquet").filter(pl.col("season") == 2008)
+    eff = raw_game_efficiency(sched, box, pace_prior_poss=70.0)
+    assert (
+        eff["game_id"].n_unique()
+        == sched.join(box.select(pl.col("game_id").cast(sched.schema["game_id"])).unique(), on="game_id").height
+    )
+    assert eff["poss"].unique().to_list() == [70.0]
+    pts = eff["off_eff"] * 70.0 / 100.0
+    assert pts.is_finite().all() and (pts > 0).all()

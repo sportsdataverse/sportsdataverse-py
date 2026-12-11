@@ -4,8 +4,8 @@ The in-game win-probability model already exists and is oracle-gated
 (:func:`sportsdataverse.mbb.mbb_game_predict.mbb_in_game_win_prob`, prediction
 stack T1.0). This module *productionizes* it by **enriching the pbp dataset in
 place**: for every game in a season it computes a leakage-free pregame anchor,
-scores every play through the bundled artifact, and appends two columns
-(``pregame_home_prob``, ``home_win_prob``) to the ``load_mbb_pbp`` frame --
+scores every play through the bundled artifact, and appends three columns
+(``pregame_home_prob``, ``home_win_prob``, ``wp_pace_prior``) to the ``load_mbb_pbp`` frame --
 every original column is preserved, so the output overwrites the season's
 ``play_by_play_<season>.parquet`` release asset with WP joined in.
 
@@ -18,7 +18,7 @@ Two pure cores + a loader wrapper (mirrors ``mbb_team_ratings`` /
   leakage-free as-of split the pregame gate is validated on
   (``test_mbb_prediction_backtest``); it is bucketed to week granularity so the
   fixed point runs ~25x/season instead of once per game.
-* :func:`_compile_season_wp` -- appends the two WP columns to the pbp frame.
+* :func:`_compile_season_wp` -- appends the WP columns to the pbp frame.
   Because ``home_win_prob`` is ``mbb_in_game_win_prob``'s output unchanged,
   scored on the same clock as the game page, the enrichment inherits the
   model's holdout gates (``tests/mbb/test_mbb_in_game_wp_late_game.py``, the
@@ -30,18 +30,21 @@ Two pure cores + a loader wrapper (mirrors ``mbb_team_ratings`` /
 from __future__ import annotations
 
 import math
+import warnings
 from typing import TYPE_CHECKING, Literal, Union, overload
 
 import polars as pl
 
 from sportsdataverse._common.ratings import id_text
 from sportsdataverse.basketball.espn_order_repairs import _sort_in_play_order
+from sportsdataverse.errors import InsufficientInputError
 from sportsdataverse.mbb.mbb_game_predict import (
     mbb_in_game_win_prob,
     mbb_predict_games,
     predict_margin,
     win_prob_from_margin,
 )
+from sportsdataverse.mbb.mbb_prediction_constants import get_constants
 from sportsdataverse.mbb.mbb_team_ratings import (
     _league_loaders,
     _normalize_schedule,
@@ -57,13 +60,40 @@ __all__ = ["build_mbb_season_wp"]
 
 # The two Float64 columns appended to the pbp frame. The release enriches the
 # pbp dataset *in place*, so the output is the full ``load_mbb_pbp`` frame (all
-# columns, original dtypes) with exactly these two columns added.
+# columns, original dtypes) with exactly these two columns and :data:`_PACE_PRIOR_COL` added.
 _WP_COLS: tuple[str, str] = ("pregame_home_prob", "home_win_prob")
+
+# Boolean appended with them: True on every row of a game whose pregame_home_prob comes from ratings built on the
+# pace prior (:func:`_pace_prior_poss`), because the season's box carries no turnovers (WBB 2004-2008).
+_PACE_PRIOR_COL = "wp_pace_prior"
 
 _PREGAME_SCHEMA: dict[str, pl.DataType] = {"game_id": pl.Utf8, "pregame_home_prob": pl.Float64}
 
 
-def _pregame_probs(schedule: pl.DataFrame, team_box: pl.DataFrame, *, league: str = "mens") -> pl.DataFrame:
+def _pace_prior_poss(schedule: pl.DataFrame, team_box: pl.DataFrame, *, league: str) -> float | None:
+    """The league's ``avg_tempo`` when the season's box is refused for missing turnovers, else ``None``.
+
+    :func:`raw_game_efficiency` refuses a season whose box carries no turnovers in more than 10% of its games
+    (ESPN's women's box through 2008). Those seasons are rated on the pace prior instead: every team-game counts
+    ``avg_tempo`` possessions. The question is asked once, of the whole season's box: whether ESPN filed
+    turnovers is a property of the feed, not of any result, so it leaks nothing into an earlier week.
+    """
+    if schedule.is_empty() or team_box.is_empty():
+        return None
+    if "neutral_site" not in schedule.columns:
+        schedule = schedule.with_columns(pl.lit(False).alias("neutral_site"))
+    try:
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", UserWarning)  # the per-game drop warnings repeat in the weekly fits
+            raw_game_efficiency(schedule, team_box)
+    except InsufficientInputError:
+        return float(get_constants(league).avg_tempo)
+    return None
+
+
+def _pregame_probs(
+    schedule: pl.DataFrame, team_box: pl.DataFrame, *, league: str = "mens", pace_prior_poss: float | None = None
+) -> pl.DataFrame:
     """Per-game pregame home win probability, leakage-free weekly as-of.
 
     Args:
@@ -73,6 +103,8 @@ def _pregame_probs(schedule: pl.DataFrame, team_box: pl.DataFrame, *, league: st
         team_box: Per-team boxscore with ``game_id, game_date, team_id`` and the
             possession inputs (:func:`raw_game_efficiency`).
         league: ``"mens"`` or ``"womens"``.
+        pace_prior_poss: Passed to :func:`raw_game_efficiency`: rate on this
+            constant possession count instead of the box estimate.
 
     Returns:
         One row per game that has a rating for both teams at its week cutoff:
@@ -107,7 +139,7 @@ def _pregame_probs(schedule: pl.DataFrame, team_box: pl.DataFrame, *, league: st
         prior = results.filter(pl.col("date") < cutoff)
         if prior.height == 0:
             continue
-        eff = raw_game_efficiency(prior, team_box.filter(pl.col("game_date") < cutoff))
+        eff = raw_game_efficiency(prior, team_box.filter(pl.col("game_date") < cutoff), pace_prior_poss=pace_prior_poss)
         if eff.height == 0:
             continue
         ratings = (
@@ -139,7 +171,7 @@ def _compile_season_wp(
     """Append ``pregame_home_prob`` + ``home_win_prob`` to a season's pbp.
 
     The release enriches the pbp dataset **in place**, so every input column is
-    preserved (names + dtypes) and exactly the two WP columns are added.
+    preserved (names + dtypes) and exactly the two WP columns and ``wp_pace_prior`` are added.
 
     Args:
         pbp: ``load_mbb_pbp`` frame (needs ``game_id, game_play_number,
@@ -152,7 +184,11 @@ def _compile_season_wp(
         league: ``"mens"`` or ``"womens"``.
 
     Returns:
-        The pbp frame with :data:`_WP_COLS` appended (both ``Float64``), sorted
+        The pbp frame with :data:`_WP_COLS` appended (both ``Float64``) and
+        ``wp_pace_prior`` (Boolean: True on every row of a game whose
+        ``pregame_home_prob`` comes from ratings built on the league's
+        ``avg_tempo`` possessions, because the season's box carries no
+        turnovers -- WBB 2004-2008; False everywhere else), sorted
         by ``game_id`` then play order: ``order_index`` (the repaired event order
         of a frame built with ``order_repairs=True``) for a game whose every row
         has a distinct one, else ``game_play_number``. A frame without ``order_index`` comes
@@ -170,7 +206,8 @@ def _compile_season_wp(
     if pbp.height == 0:
         return pbp
 
-    pregame = _pregame_probs(schedule, team_box, league=league)
+    pace = _pace_prior_poss(schedule, team_box, league=league)
+    pregame = _pregame_probs(schedule, team_box, league=league, pace_prior_poss=pace)
     pmap = dict(zip(pregame.get_column("game_id").to_list(), pregame.get_column("pregame_home_prob").to_list()))
     # No-prior-information anchor for games without an as-of rating (opening days,
     # unrated opponent): the HFA-only home prob. It washes out within minutes of
@@ -190,6 +227,7 @@ def _compile_season_wp(
     # every per-game step below (score carry-forward, the possession lag, the clock) reads rows in this order
     for (gid,), sub in _sort_in_play_order(pbp).group_by("game_id", maintain_order=True):
         p0 = pmap.get(str(gid), fallback)
+        rated = str(gid) in pmap and math.isfinite(p0)
         if not math.isfinite(p0):  # never publish a non-finite anchor (belt-and-suspenders vs _pregame_probs)
             p0 = fallback
         model_in = sub.with_columns(pl.col("home_score", "away_score").forward_fill().fill_null(0))
@@ -200,6 +238,7 @@ def _compile_season_wp(
             sub.with_columns(
                 pl.lit(p0, dtype=pl.Float64).alias("pregame_home_prob"),
                 wp.get_column("home_win_prob").cast(pl.Float64),
+                pl.lit(rated and pace is not None, dtype=pl.Boolean).alias(_PACE_PRIOR_COL),
             )
         )
 
@@ -246,7 +285,8 @@ def build_mbb_season_wp(
 
     Returns:
         The season's ``load_mbb_pbp`` frame (every column preserved) with the two
-        :data:`_WP_COLS` appended (both ``Float64``), sorted by ``game_id`` then
+        :data:`_WP_COLS` appended (both ``Float64``) plus the Boolean
+        ``wp_pace_prior`` (see :func:`_compile_season_wp`), sorted by ``game_id`` then
         play order (``order_index`` where every row of the game carries a distinct
         one, else ``game_play_number``).
 

@@ -130,7 +130,9 @@ def _drop_zero_turnover_games(paired: pl.DataFrame) -> pl.DataFrame:
     return paired.filter(~zero)
 
 
-def raw_game_efficiency(schedule: pl.DataFrame, team_box: pl.DataFrame) -> pl.DataFrame:
+def raw_game_efficiency(
+    schedule: pl.DataFrame, team_box: pl.DataFrame, *, pace_prior_poss: float | None = None
+) -> pl.DataFrame:
     """Per-team, per-game possessions + raw offensive/defensive efficiency.
 
     Possessions use the standard box estimate averaged over both teams::
@@ -153,6 +155,12 @@ def raw_game_efficiency(schedule: pl.DataFrame, team_box: pl.DataFrame) -> pl.Da
             whose ``turnovers`` and ``total_turnovers`` are both 0 takes its
             count from ``team_turnovers`` -- where ESPN's 2009-2012 women's box
             files it.
+        pace_prior_poss: The pace-prior fallback for a box without turnovers
+            (ESPN's pre-2009 women's box). When given, every team-game's ``poss``
+            is this constant instead of the box estimate, so efficiency is points
+            per prior possession and the ratings rank teams by scoring margin;
+            no game is dropped or refused for its turnovers. ``None`` (default)
+            keeps the box estimate.
 
     Returns:
         One row per (game_id, team_id): ``game_id, season, date, team_id,
@@ -217,7 +225,10 @@ def raw_game_efficiency(schedule: pl.DataFrame, team_box: pl.DataFrame) -> pl.Da
         .filter(pl.col("team_id") != pl.col("opp_team_id"))
         .with_columns((0.5 * (pl.col("team_poss") + pl.col("opp_poss"))).alias("poss"))
     )
+    # an all-zero boxscore shell is still dropped by its box estimate before the prior replaces it
     paired = drop_unusable_possession_rows(paired)
+    if pace_prior_poss is not None:
+        paired = paired.with_columns(pl.lit(float(pace_prior_poss)).alias("poss"))
     paired = paired.with_columns(
         (100.0 * pl.col("pts") / pl.col("poss")).alias("off_eff"),
         (100.0 * pl.col("opp_pts") / pl.col("poss")).alias("def_eff"),
@@ -232,8 +243,9 @@ def raw_game_efficiency(schedule: pl.DataFrame, team_box: pl.DataFrame) -> pl.Da
         pl.col("neutral_site").cast(pl.Boolean),
     )
 
+    paired = paired.join(sched, on="game_id", how="inner")
     return (
-        _drop_zero_turnover_games(paired.join(sched, on="game_id", how="inner"))
+        (paired if pace_prior_poss is not None else _drop_zero_turnover_games(paired))
         .with_columns((pl.col("team_id") == pl.col("home_team_id")).alias("is_home"))
         .select(
             "game_id",

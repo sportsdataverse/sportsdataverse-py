@@ -122,12 +122,14 @@ def _pbp() -> pl.DataFrame:
 def test_enriches_pbp_in_place_preserving_columns_and_dtypes():
     src = _pbp()
     out = _compile_season_wp(src, _schedule(), _team_box())
-    # every original pbp column preserved (name + dtype); exactly the 2 WP cols added
+    # every original pbp column preserved (name + dtype); exactly the 2 WP cols and the pace-prior flag added
     for col, dt in src.schema.items():
         assert out.schema[col] == dt, f"{col} dtype changed {dt} -> {out.schema[col]}"
-    assert set(out.columns) - set(src.columns) == set(_WP_COLS)
+    assert set(out.columns) - set(src.columns) == {*_WP_COLS, "wp_pace_prior"}
     assert out.schema["pregame_home_prob"] == pl.Float64
     assert out.schema["home_win_prob"] == pl.Float64
+    # a box with turnovers is rated on its own possessions: no game is flagged
+    assert out.schema["wp_pace_prior"] == pl.Boolean and not out["wp_pace_prior"].any()
     assert out.height == src.height  # one row per play, no drops
 
 
@@ -163,7 +165,7 @@ def test_nan_pregame_anchor_coerced_to_fallback(monkeypatch):
     """A degenerate NaN as-of rating must never publish a NaN pregame_home_prob."""
     monkeypatch.setattr(
         "sportsdataverse.mbb.mbb_win_prob._pregame_probs",
-        lambda schedule, team_box, *, league="mens": pl.DataFrame(
+        lambda schedule, team_box, *, league="mens", pace_prior_poss=None: pl.DataFrame(
             {"game_id": ["3"], "pregame_home_prob": [float("nan")]}
         ),
     )
