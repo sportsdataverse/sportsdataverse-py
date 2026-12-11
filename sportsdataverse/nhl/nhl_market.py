@@ -736,6 +736,9 @@ def in_game_features(pbp: pl.DataFrame, pregame_home_prob: float) -> pl.DataFram
     Raises:
         ValueError: ``pbp`` has rows but no ``period`` column.
 
+    See Also:
+        :func:`nhl_in_game_win_prob` scores these features with the bundled model.
+
     Example:
         Quick start::
 
@@ -828,8 +831,11 @@ def nhl_in_game_win_prob(
     down) and fades the pregame anchor with it; from overtime on the regulation
     clock is 0. A play with no regulation clock left and a side ahead (an
     overtime goal, or the end of a decided regulation) scores 1 or 0: the
-    game is over. Shootout rows are not settled: the pbp keeps the score
-    level inside a shootout, so they score as a tied overtime state.
+    game is over. Shootout rows are not modeled: the pbp marks each attempt
+    1 skater against 0 with the shooter's goalie out, so their probability
+    moves with each shooter (older seasons' rows can also carry the winner's
+    goal and settle). A tied end of regulation scores the same whatever the
+    pregame prior (it has faded to nothing); the overtime rows bring it back.
 
     Args:
         pbp: a play-by-play frame shaped like ``load_nhl_pbp_full`` (it needs
@@ -841,6 +847,15 @@ def nhl_in_game_win_prob(
     Returns:
         A polars (or pandas) DataFrame, one row per play, with a single
         ``home_win_prob: Float64`` column.
+
+    Raises:
+        ValueError: ``pbp`` has rows but no ``period`` column, or the bundled
+            model file names a feature this version cannot build or divides by
+            the time left without a positive ``time_floor_sec``.
+
+    See Also:
+        :func:`in_game_features` builds the inputs. The fastRhockey game story
+        (https://fastRhockey.sportsdataverse.org) scores the same model in R.
 
     Example:
         Quick start::

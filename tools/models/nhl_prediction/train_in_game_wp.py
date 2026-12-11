@@ -11,20 +11,27 @@ Split (season = game group, so no game straddles train and test):
   three forward folds (test 2022, 2023, 2024, each trained on every earlier development season). The
   simplest spec within 0.0001 of the best wins.
 * holdout 2025-2026: untouched until the spec is frozen, then scored once. The shipped model is the
-  2011-2024 fit that was scored, not a refit on the holdout.
+  development fit that was scored, not a refit on the holdout.
+
+The model shipped 2026-12-11 predates the season guards below: the local copy it was fit from had its
+2014-2018 files one season off and no 2013-14, so it saw 9 seasons (2011-13, 2019-24; the committed
+partition lists its games). This script now refuses those local files; the release is labeled correctly.
 
 The holdout is scored twice: with the as-of prior, and with the constant home-ice prior
-(``win_prob_from_margin(hfa)``) that ``nhl_game_story`` and the ``nhl_pbp_full`` WP columns use. The model
-it replaces (``nhl_in_game_wp.json`` as committed before this script ran) is scored on the same rows.
+(``win_prob_from_margin(hfa)``) that ``nhl_game_story`` and the ``nhl_pbp_full`` WP columns use. The
+2026-11-13 model it replaced (pinned in ``tests/fixtures/nhl_prediction/in_game_wp_baseline_2026_11_13.json``)
+is scored on the same rows.
 
 Run (``--pbp-dir`` reads ``play_by_play_<season>.parquet`` from a local nhl_pbp_full copy instead of the
 release)::
 
     uv run python tools/models/nhl_prediction/train_in_game_wp.py [--pbp-dir DIR]
 
-Writes ``sportsdataverse/nhl/models/nhl_in_game_wp.json``, the report
-``tools/models/nhl_prediction/in_game_wp_nhl_holdout.json`` and the gate fixture
-``tests/fixtures/nhl_prediction/in_game_wp_holdout_calibration.parquet``.
+Reads the baseline ``tests/fixtures/nhl_prediction/in_game_wp_baseline_2026_11_13.json``. Writes
+``sportsdataverse/nhl/models/nhl_in_game_wp.json``, the report
+``tools/models/nhl_prediction/in_game_wp_nhl_holdout.json``, the partition
+``tools/models/nhl_prediction/in_game_wp_nhl_partition.parquet`` (each game's split) and the gate fixtures
+``tests/fixtures/nhl_prediction/in_game_wp_holdout_calibration.parquet`` and ``in_game_wp_golden_plays.parquet``.
 """
 
 from __future__ import annotations
@@ -45,6 +52,7 @@ from sklearn.preprocessing import StandardScaler
 from sportsdataverse.nhl import nhl_market
 from sportsdataverse.nhl.nhl_loaders import load_nhl_pbp_full, load_nhl_schedules
 from sportsdataverse.nhl.nhl_market import (
+    _REG_SECONDS,
     _settle_decided,
     _wp_design,
     _wp_design_exprs,
@@ -61,9 +69,14 @@ warnings.simplefilter("error", ConvergenceWarning)
 DEV = list(range(2011, 2025))
 HOLDOUT = [2025, 2026]
 FOLDS = [2022, 2023, 2024]
-MODEL_PATH = Path("sportsdataverse/nhl/models/nhl_in_game_wp.json")
-REPORT_PATH = Path("tools/models/nhl_prediction/in_game_wp_nhl_holdout.json")
-FIXTURE_PATH = Path("tests/fixtures/nhl_prediction/in_game_wp_holdout_calibration.parquet")
+ROOT = Path(__file__).resolve().parents[3]  # repo root, whatever the working directory
+MODEL_PATH = ROOT / "sportsdataverse/nhl/models/nhl_in_game_wp.json"
+REPORT_PATH = ROOT / "tools/models/nhl_prediction/in_game_wp_nhl_holdout.json"
+PARTITION_PATH = ROOT / "tools/models/nhl_prediction/in_game_wp_nhl_partition.parquet"
+FIXTURE_PATH = ROOT / "tests/fixtures/nhl_prediction/in_game_wp_holdout_calibration.parquet"
+#: the model every fit is compared with (the 2026-11-13 6-coef logistic), pinned so a rerun does not score
+#: the refit against itself
+BASELINE_PATH = ROOT / "tests/fixtures/nhl_prediction/in_game_wp_baseline_2026_11_13.json"
 STATE = [
     "game_id", "period", "period_type", "event_type", "game_seconds_remaining", "home_score", "away_score",
     "home_skaters", "away_skaters", "home_goalie_in", "away_goalie_in",
@@ -76,7 +89,7 @@ OLD_FORM = ["score_diff", "sqrt_sec_remaining", "strength_diff", "home_goalie_pu
             "pregame_logit"]  # fmt: skip
 TIME_FLOORS = [10, 30, 60, 120, 180, 300, 600]
 BOOT = 1000
-GOLDEN_PATH = Path("tests/fixtures/nhl_prediction/in_game_wp_golden_plays.parquet")
+GOLDEN_PATH = ROOT / "tests/fixtures/nhl_prediction/in_game_wp_golden_plays.parquet"
 _D = pl.col("home_score") - pl.col("away_score")
 _P, _T = pl.col("period"), pl.col("game_seconds_remaining")
 #: holdout game states the golden-value test pins, two plays each from different games
@@ -99,7 +112,10 @@ GOLDEN_CASES = {
 }
 GOLDEN_PRIORS = (0.62, 0.38)  # away from 0.5, so the prior terms are not multiplied by zero
 HOLDOUT_NOTES = {
-    "constant_prior": "clean holdout: the prior uses only hfa, fit on 2022-23",
+    "constant_prior": (
+        "no holdout outcome enters the prior (only hfa, fit on 2022-23); the coefficients came from training rows "
+        "whose as-of priors used constants fit through 2025-26"
+    ),
     "asof_prior": (
         "near-holdout: the prior is built from the pbp xg column (xG model trained on 2010-2026) and avg_xgf "
         "(fit on 2022-23 .. 2025-26), which both saw 2025-26"
@@ -161,19 +177,24 @@ def season_events(season: int, pbp_dir: str | None) -> pl.DataFrame:
     labels = _settled_scores(pbp).select(
         "game_id", (pl.col("home_goals") > pl.col("away_goals")).cast(pl.Int8).alias("home_win")
     )
+    unfinished = labels.join(
+        pbp.filter(pl.col("event_type") == "GAME_END").select("game_id").unique(), on="game_id", how="anti"
+    )
+    if unfinished.height:  # a label must be the final result, not a snapshot of a game in progress
+        raise ValueError(f"season {season}: {unfinished.height} labeled games have no GAME_END row")
     priors = asof_priors(pbp, season)
     assert labels.schema["game_id"] == pbp.schema["game_id"] == priors.schema["game_id"]
     ev = (
         pbp.filter(pl.col("event_type") != "CHANGE")
         .select(STATE)
-        .join(labels, on="game_id", how="inner")
-        .join(priors, on="game_id", how="left")
+        .join(labels, on="game_id", how="inner", maintain_order="left")  # pbp order: games stay contiguous
+        .join(priors, on="game_id", how="left", maintain_order="left")
         .with_columns(pl.lit(season).alias("season_end"))
     )
     joined = ev.filter(pl.col("pregame_asof").is_not_null())["game_id"].n_unique()
     print(f"  {season}: {ev.height:,} events, {ev['game_id'].n_unique()} games, {joined} joined to an as-of prior")
     # the priors are built from this pbp's own game dates, so nearly every one should find its game
-    if joined < 0.85 * priors.height:
+    if priors.is_empty() or joined < 0.85 * priors.height:
         raise ValueError(f"season {season}: only {joined} of {priors.height} as-of priors matched a pbp game")
     return ev
 
@@ -190,7 +211,7 @@ def features(ev: pl.DataFrame, prior_col: str) -> pl.DataFrame:
 
 def _extra_exprs(time_floor_sec: float) -> dict[str, pl.Expr]:
     """Search-only terms beyond the shipped registry (scaled strength and pulled goalies, an OT flag)."""
-    scale = (pl.col("reg_sec_remaining") / 3600 + time_floor_sec / 3600).sqrt()
+    scale = (pl.col("reg_sec_remaining") / _REG_SECONDS + time_floor_sec / _REG_SECONDS).sqrt()
     return {
         "strength_diff_per_sqrt_time": pl.col("strength_diff").cast(pl.Float64) / scale,
         "home_goalie_pulled_per_sqrt_time": pl.col("home_goalie_pulled").cast(pl.Float64) / scale,
@@ -392,7 +413,11 @@ def holdout(ho: pl.DataFrame, old: dict) -> tuple[dict, pl.DataFrame]:
             for k in np.unique(ph):
                 for row in reliability(y[ph == k], p[ph == k]):
                     fixture_rows.append({"prior": mode, "model": name, "slice": str(k), **row})
-        pulled = ((feats["home_goalie_pulled"] == 1) | (feats["away_goalie_pulled"] == 1)).to_numpy()[ok]
+        # shootout rows carry the pbp's 1-v-0 skaters with the shooter's goalie out: not a pulled goalie
+        pulled = (
+            ((feats["home_goalie_pulled"] == 1) | (feats["away_goalie_pulled"] == 1))
+            & (sub["period_type"] != "SHOOTOUT")
+        ).to_numpy()[ok]
         lead1 = (
             (feats["score_diff"] == 1) & (feats["reg_sec_remaining"] <= 60) & (feats["is_overtime"] == 0)
         ).to_numpy()[ok]
@@ -413,6 +438,16 @@ def holdout(ho: pl.DataFrame, old: dict) -> tuple[dict, pl.DataFrame]:
         print(f"  {mode}: refit Brier {r['refit']['brier']:.4f} vs previous {r['previous']['brier']:.4f}; "
               f"ECE {r['refit']['ece']:.4f} vs {r['previous']['ece']:.4f}")  # fmt: skip
     return report, pl.DataFrame(fixture_rows)
+
+
+def partition(dev: pl.DataFrame, ho: pl.DataFrame) -> pl.DataFrame:
+    """One row per game the fit trained on or the holdout scored (``split``: ``train`` / ``holdout``)."""
+    cols = [pl.col("season_end").first().cast(pl.Int32).alias("season")]
+    asof = pl.col("pregame_asof").is_not_null().any().alias("has_asof_prior")
+    return pl.concat([
+        dev.group_by("game_id", maintain_order=True).agg(*cols, pl.lit("train").alias("split"), asof),
+        ho.group_by("game_id", maintain_order=True).agg(*cols, pl.lit("holdout").alias("split"), asof),
+    ]).sort("game_id")  # fmt: skip
 
 
 def golden_plays(ev: pl.DataFrame) -> pl.DataFrame:
@@ -458,17 +493,22 @@ def main() -> None:
     state_ok = pl.all_horizontal(pl.col(c).is_not_null() for c in required)
     dev = pl.concat([frames[s] for s in DEV]).filter(pl.col("pregame_asof").is_not_null() & state_ok)
     print(f"Development: {dev.height:,} events, {dev['game_id'].n_unique():,} games")
+    # trained_seasons below names the DEV range, so every season in it must reach the fit
+    missing = sorted(set(DEV) - set(dev["season_end"].unique().to_list()))
+    if missing:
+        raise ValueError(f"development seasons with no usable rows: {missing}")
 
     print("Spec search (forward folds 2022-2024)...")
     rows = search(dev)
     chosen = choose(rows)
     print(f"Chosen: {chosen['spec']} time_floor_sec={chosen['time_floor_sec']}")
-    assert chosen["spec"] == "B", "the scorer's registry ships spec B; a different winner needs a registry change"
+    if chosen["spec"] != "B":
+        raise RuntimeError("the scorer's registry ships spec B; a different winner needs a registry change")
 
     feats = features(dev, "pregame_asof")
     X = design(feats, SPEC_B, chosen["time_floor_sec"])
     coef, intercept = fit(X, dev["home_win"].to_numpy())
-    old = json.loads(MODEL_PATH.read_text(encoding="utf-8"))
+    old = json.loads(BASELINE_PATH.read_text(encoding="utf-8"))
     artifact = {
         "league": "nhl",
         "features": SPEC_B,
@@ -504,8 +544,9 @@ def main() -> None:
         newline="\n",
     )
     fixture.write_parquet(FIXTURE_PATH)
+    partition(dev, ho).write_parquet(PARTITION_PATH)
     golden_plays(frames[HOLDOUT[-1]]).write_parquet(GOLDEN_PATH)
-    print(f"Wrote {REPORT_PATH}, {FIXTURE_PATH} and {GOLDEN_PATH}")
+    print(f"Wrote {REPORT_PATH}, {PARTITION_PATH}, {FIXTURE_PATH} and {GOLDEN_PATH}")
 
 
 if __name__ == "__main__":

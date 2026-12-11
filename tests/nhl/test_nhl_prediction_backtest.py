@@ -241,7 +241,7 @@ def test_pregame_favorite_agreement_and_total_side_vs_espn_odds(pregame_backtest
     )
 
 
-# --- In-game WP holdout gates (trained 2011-2024, held out 2025-2026) --------------
+# --- In-game WP holdout gates (fit on 2011-13 + 2019-24, see README gap #6; held out 2025-2026) ---
 #
 # Written by tools/models/nhl_prediction/train_in_game_wp.py (2026-12-11): every play of
 # the 2025 and 2026 seasons scored through nhl_in_game_win_prob with each game's pregame
@@ -249,23 +249,30 @@ def test_pregame_favorite_agreement_and_total_side_vs_espn_odds(pregame_backtest
 # as-of prior from the games before it -- next to the 2026-11-13 model on the same plays.
 # The decile table is the fixture; the scalar metrics are the report next to the trainer.
 # Floors are the observed values rounded up (2026-11-13's floors: 0.075 overall, 0.03
-# pulled goalie). Observed, constant / as-of prior:
+# pulled goalie); the overall-level floor 0.012 is 0.002 above the worse observed 0.0099, so a
+# refit that slips the level further fails. Never lower a floor to pass: re-derive it from a new
+# run and say why here. Observed, constant / as-of prior:
 #   worst decile |mean_pred - mean_actual| (n >= 12,882 per decile): 0.0315 / 0.0301
 #   ECE by phase, P1-P3: at most 0.0186 / 0.0247; OT/SO (tied rows carry only the prior,
 #     so the wins there are close to a coin flip): 0.0420 / 0.0397
 #   pulled-goalie plays (n = 27,756 / 24,893): |mean_pred - mean_actual| 0.0148 / 0.0152
-#     (the 2026-11-13 model: 0.0075 / 0.0089, so this subset's level got worse)
+#     (the 2026-11-13 model: 0.0075 / 0.0089, so this subset's level got worse; the subset
+#     holds 2,060 shootout attempts, which the pbp marks 1-v-0 with the shooter's goalie out:
+#     the trainer leaves them out from the next run)
 #   home up one in the last minute (n = 2,874 / 2,575): 0.0021 / 0.0046
 #   every play, |mean_pred - mean_actual|: 0.0091 / 0.0099 (the refit under-predicts home wins;
 #     the 2026-11-13 model: 0.0001 / 0.0014)
 # The as-of prior run is a NEAR-holdout: the pbp `xg` it is built from comes from the xG model
 # trained on 2010-2026, and `avg_xgf` was fit on 2022-23 .. 2025-26. The constant prior uses only
-# `hfa`, fit on 2022-23, so that run is the clean holdout (and the ledger's primary metric).
+# `hfa`, fit on 2022-23, so no holdout outcome enters that run (the ledger's primary metric);
+# the coefficients still came from training rows whose priors used those constants.
 #
 # These numbers are the report's, which the trainer wrote after scoring its own model file, so
 # `wp_holdout` refuses a report whose model block is not the shipped artifact, and
 # test_nhl_in_game_wp_reproduces_the_golden_holdout_plays pins the shipped scorer's output on
-# 30 of the scored plays: a changed coefficient, time floor or finished-game rule fails both.
+# 30 of the scored plays: a changed model file fails both, a changed scorer (the finished-game
+# rule, the design) fails the golden test. The partition test holds the report's game counts to
+# tools/models/nhl_prediction/in_game_wp_nhl_partition.parquet.
 OVERALL_DECILE_FLOOR = 0.035
 REGULATION_PHASE_ECE_FLOOR = 0.025
 OT_PHASE_ECE_FLOOR = 0.05
@@ -298,6 +305,13 @@ def test_in_game_wp_report_scored_the_shipped_model(wp_holdout):
     assert set(wp_holdout) == set(WP_PRIORS)
 
 
+def test_in_game_wp_report_compared_with_the_pinned_baseline():
+    # "previous" is the 2026-11-13 model the trainer reads from this fixture, not whatever file it overwrites
+    report = json.loads(WP_REPORT.read_text(encoding="utf-8"))
+    baseline = json.loads((FIXTURES_DIR / "in_game_wp_baseline_2026_11_13.json").read_text(encoding="utf-8"))
+    assert report["previous_model"] == baseline
+
+
 def test_nhl_in_game_wp_reproduces_the_golden_holdout_plays():
     from sportsdataverse.nhl.nhl_market import nhl_in_game_win_prob
 
@@ -308,6 +322,16 @@ def test_nhl_in_game_wp_reproduces_the_golden_holdout_plays():
         rows = golden.filter(pl.col("pregame_home_prob") == prior)
         got = nhl_in_game_win_prob(rows, prior)["home_win_prob"].to_numpy()
         np.testing.assert_allclose(got, rows["home_win_prob"].to_numpy(), rtol=0, atol=1e-12)
+
+
+def test_in_game_wp_partition_matches_the_fit(wp_holdout):
+    part = pl.read_parquet(WP_REPORT.parent / "in_game_wp_nhl_partition.parquet")
+    train, holdout = part.filter(pl.col("split") == "train"), part.filter(pl.col("split") == "holdout")
+    assert part.height == part["game_id"].n_unique()  # no game in both splits
+    assert train.height == _shipped_in_game_wp_model()["n_games"]
+    assert holdout.height == wp_holdout["constant_prior"]["games"]
+    assert holdout["has_asof_prior"].sum() == wp_holdout["asof_prior"]["games"]
+    assert train["season"].max() < holdout["season"].min()
 
 
 @pytest.mark.parametrize("prior", WP_PRIORS)

@@ -22,3 +22,9 @@ columns:
 - name: pregame_logit
   type: double
   description: ''
+- name: reg_sec_remaining
+  type: double
+  description: ''
+- name: is_overtime
+  type: integer
+  description: ''

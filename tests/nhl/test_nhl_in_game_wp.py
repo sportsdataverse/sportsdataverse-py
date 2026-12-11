@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import json
 import math
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -10,6 +12,8 @@ import polars as pl
 import pytest
 
 from sportsdataverse.nhl.nhl_market import _wp_design, in_game_features, nhl_in_game_win_prob
+
+BASELINE = Path(__file__).resolve().parents[1] / "fixtures" / "nhl_prediction" / "in_game_wp_baseline_2026_11_13.json"
 
 
 def _play(
@@ -88,9 +92,10 @@ def test_tied_overtime_and_shootout_stay_near_a_coin_flip():
         assert 0.4 < p < 0.65
 
 
-def test_overtime_gives_the_pregame_favorite_its_edge_back():
-    # at the end of a tied regulation the faded prior is worth nothing; overtime's own prior term
-    # brings the favorite's edge back, so a 0.5 prior (logit 0) could not tell the two apart
+def test_overtime_brings_back_the_prior_the_end_of_regulation_lost():
+    # Known behavior of this form, not a design goal (README gap #6): at a tied end of regulation the
+    # faded prior is worth nothing, then overtime's own prior term brings it back, so WP jumps at the
+    # OT faceoff. The test pins the overtime prior term, which a 0.5 prior (logit 0) cannot see.
     plays = (_play(1, 1, 0, period=3), _play(1, 1, 300, period=4, home_skaters=3, away_skaters=3))
     fav_end, fav_ot = _wp(*plays, pregame=0.62)
     dog_end, dog_ot = _wp(*plays, pregame=0.38)
@@ -146,25 +151,10 @@ def test_empty_input_returns_documented_schema():
 
 def test_a_previous_form_model_file_still_scores():
     # the 2026-11-13 model (no time floor, raw-clock features) scores through the same design builder
-    old = {
-        "features": [
-            "score_diff",
-            "sqrt_sec_remaining",
-            "strength_diff",
-            "home_goalie_pulled",
-            "away_goalie_pulled",
-            "pregame_logit",
-        ],
-        "coef": [
-            1.041939542832536,
-            0.0014537238871545613,
-            0.06495113818996276,
-            -0.9015294614080716,
-            0.888518488716318,
-            0.8997459886687961,
-        ],  # fmt: skip
-        "intercept": 0.012366167060471061,
-    }
+    old = json.loads(BASELINE.read_text(encoding="utf-8"))
+    assert old["features"] == [
+        "score_diff", "sqrt_sec_remaining", "strength_diff", "home_goalie_pulled", "away_goalie_pulled", "pregame_logit"
+    ]  # fmt: skip
     feats = in_game_features(pl.DataFrame([_play(1, 0, 600, home_skaters=5, away_skaters=4, away_goalie_in=0)]), 0.6)
     z = _wp_design(feats, old) @ np.asarray(old["coef"]) + old["intercept"]
     expected = 1.041939542832536 + 0.0014537238871545613 * math.sqrt(600) + 0.06495113818996276

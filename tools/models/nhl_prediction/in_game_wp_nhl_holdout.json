@@ -903,7 +903,7 @@
     }
   },
   "holdout_notes": {
-    "constant_prior": "clean holdout: the prior uses only hfa, fit on 2022-23",
+    "constant_prior": "no holdout outcome enters the prior (only hfa, fit on 2022-23); the coefficients came from training rows whose as-of priors used constants fit through 2025-26",
     "asof_prior": "near-holdout: the prior is built from the pbp xg column (xG model trained on 2010-2026) and avg_xgf (fit on 2022-23 .. 2025-26), which both saw 2025-26"
   }
 }

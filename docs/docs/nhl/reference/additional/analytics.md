@@ -72,6 +72,8 @@ A polars DataFrame, one row per play. |col_name |type | |:-------------------|:-
 | `home_goalie_pulled` | Int64 |  |
 | `away_goalie_pulled` | Int64 |  |
 | `pregame_logit` | Float64 |  |
+| `reg_sec_remaining` | Float64 | NHL: regulation seconds left, game_seconds_remaining clipped to [0, 3600] in periods 1-3 and 0 from overtime on (the overtime clock restarts each period); null when period or the clock is null. The NHL in-game WP divides the score difference by its square root. |
+| `is_overtime` | Int64 | NHL: 1 for a play after regulation (period 4 on, the shootout included), else 0; null when period is null. |
 
 **Raises**
 
@@ -407,8 +409,11 @@ the regulation time left (a one-goal lead weighs more as the clock runs
 down) and fades the pregame anchor with it; from overtime on the regulation
 clock is 0. A play with no regulation clock left and a side ahead (an
 overtime goal, or the end of a decided regulation) scores 1 or 0: the
-game is over. Shootout rows are not settled: the pbp keeps the score
-level inside a shootout, so they score as a tied overtime state.
+game is over. Shootout rows are not modeled: the pbp marks each attempt
+1 skater against 0 with the shooter's goalie out, so their probability
+moves with each shooter (older seasons' rows can also carry the winner's
+goal and settle). A tied end of regulation scores the same whatever the
+pregame prior (it has faded to nothing); the overtime rows bring it back.
 
 **Parameters**
 
@@ -426,6 +431,12 @@ A polars (or pandas) DataFrame, one row per play, with a single `home_win_prob: 
 | col_name | type | description |
 |---|---|---|
 | `home_win_prob` | Float64 |  |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | `pbp` has rows but no `period` column, or the bundled model file names a feature this version cannot build or divides by the time left without a positive `time_floor_sec`. |
 
 **Example**
 
