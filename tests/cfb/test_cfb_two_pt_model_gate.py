@@ -58,7 +58,11 @@ def test_the_bundled_two_pt_model_is_the_gated_candidate():
 
 
 def _surface_failures(booster, features: list[str], observed: float) -> list[str]:
-    """Why a booster's decision surface is unfit to ship; empty when it is fit."""
+    """Why a booster's decision surface is unfit to ship; empty when it is fit.
+
+    Bounds from the shipped surface (sd 0.029, range 0.167, mean 0.424 against 0.429
+    observed) with room to refit; the replaced one read 0.513. Never loosen them to ship.
+    """
     p = booster.predict(DMatrix(_grid(), feature_names=features))
     out = []
     if p.std() < 0.01 or np.ptp(p) < 0.05:
@@ -95,10 +99,27 @@ def test_a_constant_model_fails_the_surface_check():
 
 
 def test_the_calculator_reads_a_touchdown_rows_margin_after_the_touchdown():
-    """A pbp touchdown row's pos_score_diff_start is the margin BEFORE the score; the model was fit after it."""
+    """A pbp touchdown row's pos_score_diff_start is the margin BEFORE the score; the model was fit after it.
+
+    A pbp frame also carries pos_score_diff, the scoreboard after the play with the try's
+    points in it: it must not be read. A defensive touchdown's row is not moved.
+    """
     from sportsdataverse.cfb import calculate_two_point_probability
 
-    base = {"posteam_spread": [-3.0], "posteam_total": [24.0]}
-    pbp = calculate_two_point_probability(pl.DataFrame({**base, "pos_score_diff_start": [-8.0]}))
-    hand = calculate_two_point_probability(pl.DataFrame({**base, "pos_score_diff": [-2.0]}))
+    base = {"posteam_spread": [-3.0] * 2, "posteam_total": [24.0] * 2}
+    hand = calculate_two_point_probability(pl.DataFrame({**base, "pos_score_diff": [-2.0, -8.0]}))
+    pbp = calculate_two_point_probability(
+        pl.DataFrame(
+            {
+                **base,
+                "pos_score_diff_start": [-8.0, -8.0],
+                "pos_score_diff": [0.0, 0.0],  # after the play, the two points included
+                "pass_td": [True, True],
+                "rush_td": [False, False],
+                "offense_score_play": [True, False],  # the second is a pick-six
+            }
+        )
+    )
     assert pbp["two_pt_prob"].to_list() == hand["two_pt_prob"].to_list()
+    bare = calculate_two_point_probability(pl.DataFrame({**base, "pos_score_diff_start": [-8.0, -8.0]}))
+    assert bare["two_pt_prob"].to_list() == [hand["two_pt_prob"][0]] * 2

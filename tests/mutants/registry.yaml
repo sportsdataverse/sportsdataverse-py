@@ -14639,8 +14639,8 @@
   group: cfb-two-point
   finding: "sdv-py #457"
   file: sportsdataverse/cfb/model_calculators.py
-  snippet: 'df = df.with_columns(pos_score_diff=pl.col("pos_score_diff_start") + 6)'
-  mutant: 'df = df.with_columns(pos_score_diff=pl.col("pos_score_diff_start"))'
+  snippet: 'after_td = pl.col("pos_score_diff_start") + 6'
+  mutant: 'after_td = pl.col("pos_score_diff_start")'
   test: tests/cfb/test_cfb_two_pt_model_gate.py -k margin_after_the_touchdown
   expected: kill
   note: The two-point model is fit on the margin after the touchdown; a pbp row's pos_score_diff_start is before it.

@@ -48,10 +48,11 @@ the game-state CP model trained on 2004-2026 finals reprocessed with sdv-py `9d7
 air-yards CP model on the 2025-2026 plays that carry air yards) are newer than the
 `espn_cfb_model_artifacts` assets of the same name, so the release is not their source; their
 cards record the training frame and seasons. `two_pt_model` was refit on 2026-12-12 (#457) on the same
-frame: the retrain had labelled only the tries ESPN's `pointAfterAttempt` carries (1,960 of 3,349, 48.9%
-success against 43.0%), so it now labels every offensive touchdown's two-point try from the scoreboard,
-drops the `era` feature no tree used, and is gated leave-one-season-out against the base rate and the
-outgoing booster (`two_pt_model.gate.json`). `fd_model` and `qbr_model` were not part of that
+frame: the retrain had learned from the 1,960 rows ESPN's `pointAfterAttempt` labels (48.9% success; the
+3,349 offensive-touchdown two-point tries convert 43.0%) and on the margin before the touchdown, which both
+libraries do not serve. It now labels every such try from the scoreboard, drops the `era` feature no tree
+used, and is gated leave-one-season-out against the base rate and the outgoing booster
+(`two_pt_model.gate.json`). The gain is mostly the level: served, the old booster averaged 0.50. `fd_model` and `qbr_model` were not part of that
 retrain. `fd_model` was refit on 2026-12-02 (R3, #1463) on the rebuilt corpus with the shipped recipe, 2004-2025,
 and gated on non-inferiority to the previous booster on the 2026 regular-season holdout (`fd_model.gate.json`). `qbr_model` reads EPA-derived features (`qbr_epa`, `pass_epa`, ...), so it was refit on
 2026-12-02 (#1460) on the `adv_passing` rows republished with the new EP model's EPA. Its gate record

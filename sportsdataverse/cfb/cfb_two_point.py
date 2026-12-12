@@ -28,8 +28,9 @@ Probability sources
   ``binary:logistic`` booster). Its three features, **in order**, are
   ``posteam_spread, posteam_total, pos_score_diff`` (the margin after the
   touchdown, before the try). cfb4th hardcodes ``prob_2pt = 0.45``; we use the
-  model instead. It carries no era term: tries are labelled only from 2014, and
-  neither an era nor a season trend beat leaving it out (``two_pt_model.gate.json``).
+  model instead. It carries no era term: tries are labelled almost only from 2014,
+  an era term did worse out of season and a season trend only tied
+  (``two_pt_model.gate.json``, ``selection``).
 * ``prob_xp`` -- the empirical CFB extra-point make rate
   :data:`_XP_MAKE_PROB` (0.9851). cfb4th derives the XP probability from its
   field-goal GAM evaluated at a 2-yard kick, but the empirical CFB rate is more
