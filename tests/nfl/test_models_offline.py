@@ -245,3 +245,81 @@ def test_a_downloaded_model_is_cached_under_its_tag(offline, tmp_path, monkeypat
     assert (tmp_path / "models" / "nfl_model_artifacts" / "wp_model.ubj").read_bytes() == body
     assert not (tmp_path / "models" / "wp_model.ubj").exists()
     assert nfl_fourth_down._on_disk("wp_model.ubj")
+
+
+def _serve_a_booster(monkeypatch) -> bytes:
+    """Answer every model download with a small real booster; returns its bytes."""
+    import xgboost
+
+    booster = xgboost.train({"objective": "binary:logistic"}, xgboost.DMatrix([[0.0], [1.0]], label=[0, 1]), 1)
+    body = bytes(booster.save_raw("ubj"))
+    monkeypatch.setattr(dl_utils, "download", lambda url, *a, **k: SimpleNamespace(status_code=200, content=body))
+    return body
+
+
+def test_two_workers_downloading_one_model_both_load_it(offline, tmp_path, monkeypatch):
+    """NM-0273: nfl-data's two spawned workers fetched fd_model / wp_model into one cache at once.
+
+    They shared ``<name>.tmp``, so the second writer truncated the first's file and renamed it away: one
+    worker loaded a 0-byte booster, the other's ``os.replace`` found no temp file, and the first game each
+    worker scored published null go/fg WP. The overlap is forced here: the first loader's rename runs a
+    whole second, uncached loader (another process's ``_load_model``) before it lands, and the first
+    loader's temp file must come through that untouched.
+    """
+    import os
+
+    import xgboost
+
+    body = _serve_a_booster(monkeypatch)
+    real_replace, second, temps, first_temp_after = os.replace, [], [], []
+
+    def _replace_after_a_second_worker(src, dst):
+        temps.append(Path(src))
+        if not second:  # only the first loader's rename yields to the second worker
+            second.append(None)  # set before the call: the second loader's own rename must not recurse
+            second[0] = ep_wp._load_model_cached.__wrapped__("wp_model.ubj", None)
+            # snapshot, asserted outside: the loader under test swallows what this hook raises
+            first_temp_after.append(temps[0].read_bytes() if temps[0].exists() else None)
+        real_replace(src, dst)
+
+    monkeypatch.setattr(os, "replace", _replace_after_a_second_worker)
+    first = ep_wp._load_model_cached.__wrapped__("wp_model.ubj", None)
+    assert isinstance(first, xgboost.Booster) and isinstance(second[0], xgboost.Booster)
+    # a shared temp name would have been truncated, rewritten and renamed away by the second worker
+    assert first_temp_after == [body]
+    assert len(temps) == 2 and temps[0] != temps[1]
+    cache = tmp_path / "models" / "nfl_model_artifacts"
+    assert (cache / "wp_model.ubj").read_bytes() == body
+    if os.name == "posix":  # mkstemp makes 0600; the cache keeps the mode open() gave
+        assert (cache / "wp_model.ubj").stat().st_mode & 0o777 == 0o644
+    assert sorted(p.name for p in cache.iterdir()) == ["wp_model.ubj"]  # no temp file left behind
+
+
+@pytest.mark.parametrize("dest_exists", [True, False])
+def test_a_refused_rename_loads_the_model_another_worker_placed(offline, tmp_path, monkeypatch, dest_exists):
+    """Windows refuses ``os.replace`` onto a file another worker is reading; that file is a whole model.
+
+    With no model at the destination the refusal is a real failure and surfaces as ``FileNotFoundError``.
+    """
+    import os
+
+    import xgboost
+
+    body = _serve_a_booster(monkeypatch)
+    cache = tmp_path / "models" / "nfl_model_artifacts"
+    replaced = []
+
+    def _sharing_violation(src, dst):
+        replaced.append(dst)
+        if dest_exists:  # the other worker's rename landed first and it is reading the model now
+            Path(dst).write_bytes(body)
+        raise PermissionError(13, "The process cannot access the file because it is being used", str(dst))
+
+    monkeypatch.setattr(os, "replace", _sharing_violation)
+    if dest_exists:
+        assert isinstance(ep_wp._load_model_cached.__wrapped__("wp_model.ubj", None), xgboost.Booster)
+    else:
+        with pytest.raises(FileNotFoundError, match="being used"):
+            ep_wp._load_model_cached.__wrapped__("wp_model.ubj", None)
+    assert len(replaced) == 1  # it downloaded and tried the rename, not a cache hit
+    assert [p.name for p in cache.iterdir()] == (["wp_model.ubj"] if dest_exists else [])  # no temp file left
