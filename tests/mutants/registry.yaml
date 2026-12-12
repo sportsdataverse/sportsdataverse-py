@@ -14737,3 +14737,13 @@
   expected: kill
   note: >-
     401282256's +6 try, value 2 in pointAfterAttempt, must read "failure" with EP_end 6.
+- id: cfb-two-point-result-settled-outranks-text
+  group: cfb-two-point-result
+  finding: sdv-py-1636
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: '_settled = pl.col("pos_score_pts").abs().is_in([6, 8]) & pl.col("two_point_conv_result").is_not_null()'
+  mutant: '_settled = pl.lit(False)'
+  test: tests/cfb/test_cfb_pbp_offline.py::test_a_settled_two_point_result_outranks_a_text_failed
+  expected: kill
+  note: >-
+    401858241's +8 try with its text rewritten to "failed" must keep EP_end 8.

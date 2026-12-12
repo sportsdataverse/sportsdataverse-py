@@ -7459,9 +7459,9 @@ class CFBPlayProcess(object):
                 # offence's result, as in nflfastR: when the defence returns the try the value
                 # can be ITS two (401525860: "Two Point Rush", value 2, score +6, and a
                 # "Defensive 2pt Conversion" row next). Where the scoreboard settles it -- the
-                # scoring team's points on the row are 8 (touchdown and two) or 6 -- it wins. On 22
-                # of the 23 touchdown rows (2019-26) where the two disagree, that team's running
-                # score ends at ESPN's official final; the 23rd is one point off, not two
+                # scoring team's points on the row are 8 (touchdown and two) or 6 -- it wins. On 23
+                # of the 24 touchdown rows (2019-26) where the two disagree, that team's running
+                # score ends at ESPN's official final; the 24th is one point off, not two
                 # (sportsdataverse-py#1636; 401282256: value 2, +6; 401858241: value 0, +8 after a
                 # pass-interference re-try "rush attempt Successful").
                 pl.when(pl.col("pointAfterAttempt.abbreviation").str.contains(r"(?i)two.?point"))
@@ -9755,6 +9755,16 @@ class CFBPlayProcess(object):
                 .or_(two_pt_good)
                 .and_(two_pt_failed.not_())
             )
+            if "pos_score_pts" in play_df.columns:
+                # Where the scoreboard settled the result (an 8 or 6, __add_play_category_flags), the
+                # result decides, not a text "failed" (sportsdataverse-py#1636).
+                _settled = pl.col("pos_score_pts").abs().is_in([6, 8]) & pl.col("two_point_conv_result").is_not_null()
+                two_pt_failed = (
+                    pl.when(_settled).then(pl.col("two_point_conv_result") == "failure").otherwise(two_pt_failed)
+                )
+                two_pt_good = (
+                    pl.when(_settled).then(pl.col("two_point_conv_result") == "success").otherwise(two_pt_good)
+                )
 
         play_df = (
             play_df.with_columns(

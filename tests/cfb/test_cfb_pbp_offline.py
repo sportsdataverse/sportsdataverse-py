@@ -806,11 +806,6 @@ def _trimmed(game_id: int) -> dict:
       sacks filed twice: a textless copy at the previous play's clock, then the play.
     * ``summary_401752914_trimmed.json.gz`` -- Michigan @ Maryland, 2025. "(Sean O'Haire Kick)"
       filed alone, untyped, ahead of the touchdown row that carries it.
-    * ``summary_401282256_trimmed.json.gz`` -- Florida Atlantic @ Old Dominion, 2021 week 11. A
-      try ESPN's pointAfterAttempt calls good (value 2) on a touchdown row the scoreboard moves 6.
-    * ``summary_401858241_trimmed.json.gz`` -- Missouri State @ SMU, 2026 week 4. A try
-      pointAfterAttempt calls failed (value 0) that stood after a pass-interference re-try ("rush
-      attempt Successful"); the scoreboard moves 8.
     """
     with gzip.open(FIX / f"summary_{game_id}_trimmed.json.gz", "rt", encoding="utf-8") as fh:
         return json.load(fh)
@@ -2044,6 +2039,28 @@ def test_processed_plays_carry_play_id_the_espn_id():
     assert [p["play_id"] for p in proc.json["plays"]] == df["play_id"].to_list()
 
 
+def _two_point_plays(game_id: int, summary: dict | None = None) -> pl.DataFrame:
+    """Run a game from ``fixtures/two_point/`` (trimmed like ``_trimmed``; kept out of the whole-game oracle's captures).
+
+    * ``401282256_trimmed.json.gz`` -- Florida Atlantic @ Old Dominion, 2021 week 11. A try ESPN's
+      pointAfterAttempt calls good (value 2) on a touchdown row the scoreboard moves 6.
+    * ``401858241_trimmed.json.gz`` -- Missouri State @ SMU, 2026 week 4. A try pointAfterAttempt
+      calls failed (value 0) that stood after a pass-interference re-try ("rush attempt
+      Successful"); the scoreboard moves 8.
+    """
+    if summary is None:
+        summary = _two_point_summary(game_id)
+    proc = CFBPlayProcess(gameId=game_id, join_participants=False)
+    proc.espn_cfb_pbp(summary=summary)
+    proc.run_processing_pipeline()
+    return proc.plays_frame
+
+
+def _two_point_summary(game_id: int) -> dict:
+    with gzip.open(FIX / "two_point" / f"{game_id}_trimmed.json.gz", "rt", encoding="utf-8") as fh:
+        return json.load(fh)
+
+
 def test_two_point_result_follows_the_scoreboard_where_espn_disagrees():
     """sportsdataverse-py#1636: on a touchdown row the scoreboard's 8 or 6 decides the try.
 
@@ -2051,9 +2068,26 @@ def test_two_point_result_follows_the_scoreboard_where_espn_disagrees():
     401858241's +8 row; both finals are ESPN's official ones, and EP_end followed the wrong call.
     """
     for game_id, pts, result in ((401282256, 6, "failure"), (401858241, 8, "success")):
-        plays = _offline_plays(game_id)
+        plays = _two_point_plays(game_id)
         row = plays.filter(
-            pl.col("td_play") & (pl.col("pos_score_pts") == pts) & pl.col("two_point_conv_result").is_not_null()
+            (pl.col("td_play") == True)
+            & (pl.col("pos_score_pts") == pts)
+            & pl.col("two_point_conv_result").is_not_null()
         )
         assert row["two_point_conv_result"].to_list() == [result], game_id
         assert row["EP_end"].to_list() == [float(pts)], game_id
+
+
+def test_a_settled_two_point_result_outranks_a_text_failed():
+    """sportsdataverse-py#1636: where the scoreboard settled the try, a text "failed" does not move EP_end.
+
+    401858241's +8 touchdown, its last re-try rewritten to "rush attempt failed": the result stays a
+    success and EP_end 8.
+    """
+    summary = _two_point_summary(401858241)
+    hits = [p for p in _feed_plays(summary) if "I.Myers caught at SMU00" in p.get("text", "")]
+    assert len(hits) == 1 and hits[0]["text"].count("rush attempt Successful") == 1
+    hits[0]["text"] = hits[0]["text"].replace("rush attempt Successful", "rush attempt failed")
+    row = _two_point_plays(401858241, summary).filter((pl.col("td_play") == True) & (pl.col("pos_score_pts") == 8))
+    assert row["two_point_conv_result"].to_list() == ["success"]
+    assert row["EP_end"].to_list() == [8.0]
