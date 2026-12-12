@@ -37,21 +37,31 @@ class RatingsConfig:
     ``tools/validation/nfl_fei_lambda_eval.py``.
     """
 
-    # Fitted on one season: grid {25,50,100,200,400,800}, the mean over 2023 weeks 6-18 of the week's Spearman
-    # between the as-of adj_net difference and the realized margin, argmax 25 (0.3297; surface 0.3204-0.3297).
+    # Fitted on one season: grid {25,50,100,200,400,800}, the mean over 2023 weeks 6-18 of the week's Spearman between
+    # the as-of adj_net difference and the realized margin, argmax 25 (0.3297; surface 0.3204-0.3297).
     # tools/models/nfl_prediction/fit_ridge_lambda.py `reproduce` re-derives it from the committed fixtures
-    # (tests/nfl/test_nfl_ridge_lambda_fit.py). Its `run` (2026-12-12; reads 2006-2025 and 2026 to date; ratings
-    # fit as nfl_ratings fits them, from earlier weeks only) shows the 2023 choice was noise: the per-season argmax
-    # ranges from 5 to 3200. Pooled, heavier wins: the walk-forward choice (400 for test seasons 2011-2018, 1600 for
-    # 2019-2025, chosen on earlier seasons only) beats 25 on pregame MAE by 0.103 points (95% CI 0.054-0.157,
-    # 2,949 games; 11 of 15 seasons) and on log loss by 0.005 (CI 0.002-0.009, 2,942 decided games). The value is
-    # not identified: walk-forward MAE is flat from 400 to 3200 (10.51-10.52 against 10.61 at 25), and there
-    # adj_net is nearly the unadjusted net EPA per play (correlation 0.990-0.998 at a season's last week, 0.971 at
-    # 25), so the gain is less in-season schedule adjustment. 2026 to date (130 games) shows no difference (MAE
-    # -0.03, CI -0.20 to 0.11). The decision rule (set before the first run, not registered outside the script)
-    # recommends 1600. NOT ADOPTED: 25 stays until the owner decides, because a new value moves every published
-    # nfl_ratings_weekly vintage (a rebuild), NFL_CONSTANTS["modern"] is fit on these ratings at 25, and the QB
-    # layer's pre-registered 2026 score uses the shipped spine as its baseline. adj_st_epa is not scored.
+    # (tests/nfl/test_nfl_ridge_lambda_fit.py, which also checks every number below against
+    # ridge_lambda_constants.json). Its `run` (2026-12-12; 2006-2025 and 2026 to date; ratings fit as nfl_ratings fits
+    # them, from earlier weeks only) shows the 2023 choice was noise: per-season argmaxes span the whole grid, 9 of 20
+    # at an edge (5 or 3200). Pooled, a heavier penalty predicts margins better: the walk-forward choice (400 for test
+    # seasons 2011-2018, 1600 for 2019-2025; the penalty is chosen on earlier seasons only, but the home-field prior it
+    # is fit with was tuned at 25 on seasons that overlap these) beats 25 on pregame MAE by 0.103 (95% CI 0.054-0.157,
+    # 2,949 games; 11 of 15 seasons) and on log loss by 0.005 (95% CI 0.002-0.009, 2,942 decided games), but not on
+    # calibration (ECE 0.0263 against 0.0256) or winner accuracy (winner accuracy 0.6281 against 0.6295). What the
+    # penalty mostly changes is scale, not schedule adjustment: the slope of adj_net on unadjusted net EPA per play is
+    # 0.89 before week 6 and 0.97 before the last week at 25, and 0.13 and 0.34 at 1600 (correlations 0.92-0.99 at
+    # both), so a heavy penalty shrinks early-season ratings toward zero, in effect a pregame slope that grows with
+    # games played. Given one pregame slope per games-played bucket, the gain falls to 0.043 (95% CI 0.004-0.081). The
+    # value is not identified: MAE is flat from 400 to 3200 (10.51-10.52 against 10.61 at 25; 800 is lowest), and 1600
+    # has the grid's worst ECE (ECE 0.0279). 2026 to date (130 games) shows no difference in MAE (MAE -0.03, CI -0.20 to
+    # 0.11), and the probability metrics lean to 25 (log loss +0.005, CI -0.006 to 0.018; Brier 0.2227 against 0.2199);
+    # both calibration slopes there (1.44 at 25, 1.51 at 1600) are outside the 0.75-1.35 sanity band. The decision rule
+    # (self-reported as written before the first run) already moved off 25 on its pre-set grid and estimator (400; 0.088
+    # (95% CI 0.042-0.136)); extending the grid to 3200 changed nothing, and the production estimator made it 800 on the
+    # pre-set grid and 1600 on the extended one. It recommends 1600. NOT ADOPTED: 25 stays until the owner decides,
+    # because a new value moves every published nfl_ratings_weekly vintage (a rebuild) and shrinks its adj_net to 0.13x
+    # (week 6) and 0.34x (season end) of the per-play scale, NFL_CONSTANTS["modern"] is fit on these ratings at 25, and
+    # the QB layer's pre-registered 2026 score uses the shipped spine as its baseline. adj_st_epa is not scored.
     ridge_lambda: float = 25.0
     min_competitive_wp: float = 0.05
     max_competitive_wp: float = 0.95
