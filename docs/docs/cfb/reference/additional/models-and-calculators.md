@@ -860,13 +860,13 @@ through untouched.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `df` |  |  | Frame carrying `posteam_spread`, `posteam_total` and `pos_score_diff`, the scoring team's margin after the touchdown and before the try. A play-by-play frame (one with `pos_score_diff_start`) has `pos_score_diff` replaced, as `cfb_pbp` scores `prob_2pt`: `pos_score_diff_start + 6` on an offensive touchdown (`(pass_td \| rush_td) & offense_score_play`, or every row when those columns are absent), else `pos_score_diff_start`. The pbp `pos_score_diff` is the scoreboard after the play, try included. |
+| `df` |  |  | Frame carrying `posteam_spread`, `posteam_total` and `pos_score_diff`, the scoring team's margin after the touchdown and before the try. A play-by-play frame (one with `pos_score_diff_start`) is scored as `cfb_pbp` scores `prob_2pt`: `pos_score_diff_start + 6` on an offensive touchdown (`(pass_td \| rush_td) & offense_score_play`), else `pos_score_diff_start`, which is all it reads when those columns are absent. Its own `pos_score_diff`, the scoreboard after the play with the try in it, is not read. |
 | `season` |  | `None` | Unused by this model (it consumes no era feature); accepted so every calculator shares one signature. |
 | `return_as_pandas` |  | `False` | Return a pandas DataFrame instead of polars. |
 
 **Returns**
 
-`df` with a `two_pt_prob` column appended (and, for a play-by-play frame, its `pos_score_diff` replaced by the margin the model read). Input columns are preserved, so chaining two calculators is lossless.
+`df` with a `two_pt_prob` column appended. Input columns are preserved, so chaining two calculators is lossless.
 
 **Raises**
 
