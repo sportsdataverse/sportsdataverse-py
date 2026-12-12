@@ -14644,3 +14644,27 @@
   test: tests/cfb/test_cfb_two_pt_model_gate.py -k margin_after_the_touchdown
   expected: kill
   note: The two-point model is fit on the margin after the touchdown; a pbp row's pos_score_diff_start is before it.
+- id: nfl-model-download-shared-tmp
+  group: nfl-model-download
+  finding: NM-0273
+  file: sportsdataverse/nfl/ep_wp.py
+  snippet: |-
+    fd, tmp_name = tempfile.mkstemp(dir=dest.parent, prefix=f"{dest.name}.", suffix=".tmp")
+                tmp = Path(tmp_name)
+                try:
+                    with os.fdopen(fd, "wb") as fh:
+                        fh.write(content)
+                    os.replace(tmp, dest)
+                except OSError:
+                    if not dest.exists():  # a rename refused because another worker holds dest still leaves a model
+                        raise
+                finally:
+                    tmp.unlink(missing_ok=True)
+  mutant: |-
+    tmp = dest.with_suffix(dest.suffix + ".tmp")
+                with open(tmp, "wb") as fh:
+                    fh.write(content)
+                os.replace(tmp, dest)
+  test: tests/nfl/test_models_offline.py -k two_workers_downloading_one_model
+  expected: kill
+  note: Two workers sharing <name>.tmp truncate and rename each other's download; nfl-data published null go/fg WP for the first game each scored.

@@ -245,3 +245,34 @@ def test_a_downloaded_model_is_cached_under_its_tag(offline, tmp_path, monkeypat
     assert (tmp_path / "models" / "nfl_model_artifacts" / "wp_model.ubj").read_bytes() == body
     assert not (tmp_path / "models" / "wp_model.ubj").exists()
     assert nfl_fourth_down._on_disk("wp_model.ubj")
+
+
+def test_two_workers_downloading_one_model_both_load_it(offline, tmp_path, monkeypatch):
+    """NM-0273: nfl-data's two spawned workers fetched fd_model / wp_model into one cache at once.
+
+    They shared ``<name>.tmp``, so the second writer truncated the first's file and renamed it away: one
+    worker loaded a 0-byte booster, the other's ``os.replace`` found no temp file, and the first game each
+    worker scored published null go/fg WP. The overlap is forced here: the first loader's rename runs a
+    whole second, uncached loader (another process's ``_load_model``) before it lands.
+    """
+    import os
+
+    import xgboost
+
+    booster = xgboost.train({"objective": "binary:logistic"}, xgboost.DMatrix([[0.0], [1.0]], label=[0, 1]), 1)
+    body = bytes(booster.save_raw("ubj"))
+    monkeypatch.setattr(dl_utils, "download", lambda url, *a, **k: SimpleNamespace(status_code=200, content=body))
+    real_replace, second = os.replace, []
+
+    def _replace_after_a_second_worker(src, dst):
+        if not second:  # only the first loader's rename yields to the second worker
+            second.append(None)  # set before the call: the second loader's own rename must not recurse
+            second[0] = ep_wp._load_model_cached.__wrapped__("wp_model.ubj", None)
+        real_replace(src, dst)
+
+    monkeypatch.setattr(os, "replace", _replace_after_a_second_worker)
+    first = ep_wp._load_model_cached.__wrapped__("wp_model.ubj", None)
+    assert isinstance(first, xgboost.Booster) and isinstance(second[0], xgboost.Booster)
+    cache = tmp_path / "models" / "nfl_model_artifacts"
+    assert (cache / "wp_model.ubj").read_bytes() == body
+    assert sorted(p.name for p in cache.iterdir()) == ["wp_model.ubj"]  # no temp file left behind
