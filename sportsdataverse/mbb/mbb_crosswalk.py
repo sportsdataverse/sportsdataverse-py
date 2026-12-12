@@ -619,8 +619,13 @@ def mbb_team_crosswalk(
         conference the team was in that season under that season's name, from
         the SDV reference release (``mbb_groups``; see
         :func:`~sportsdataverse._crosswalk_basketball_sources.sdv_conference_map`).
-        The ESPN team list itself is today's, so a team that was not in a
-        Division I conference that season has a null ``espn_conference``.
+        The rows are that season's Division I members: ESPN's Division I group
+        for the season, the reference's teams, and any team whose own side of
+        at least ten games in the season's schedule carries a Division I
+        conference id (see
+        :func:`~sportsdataverse._crosswalk_basketball_sources.espn_team_directory`).
+        Names are ESPN's current ones for teams it still lists, else the
+        season's.
         ``fox_section`` is that season's Fox conference, nulled where Fox lists
         the team under the conference it moved to the next season (see
         :func:`~sportsdataverse._crosswalk_basketball_sources.drop_unconfirmed_fox_sections`).
@@ -631,8 +636,9 @@ def mbb_team_crosswalk(
     Raises:
         CrosswalkSourceError: A source that was not passed in pre-fetched could
             not be produced: Fox or Torvik failed, or returned no teams for a
-            season they cover, or the conference reference for *season* could
-            not be read. Building on a missing source would emit a well-formed
+            season they cover, or the conference reference, ESPN's Division I
+            index or the published schedule for *season* could not be read (the
+            newest season's schedule appears in October). Building on a missing source would emit a well-formed
             crosswalk whose columns are silently all-null, so it fails here
             instead. Pass an explicit empty frame (``fox=pl.DataFrame()``) to
             opt Fox, Torvik or KenPom out.
