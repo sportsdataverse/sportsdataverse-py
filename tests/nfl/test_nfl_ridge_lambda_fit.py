@@ -58,7 +58,7 @@ def test_shipped_value_is_the_committed_run(fr, fit):
     assert rec["change"] is (rec["ridge_lambda"] != shipped)
     if rec["change"]:
         src = inspect.getsource(nfl_prediction_constants)
-        assert f"rule recommends {rec['ridge_lambda']:g}. NOT ADOPTED" in src
+        assert f"recommends {rec['ridge_lambda']:g}. NOT ADOPTED" in src
     assert fit["gates"]["failed"] == []
     assert fit["gates"]["limits"] == {k: list(v) for k, v in fr.GATES.items()}
     assert not fit["provenance"]["script_modified_vs_head"]

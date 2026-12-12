@@ -29,19 +29,29 @@ from sportsdataverse._common.metrics import (
 class RatingsConfig:
     """Knobs for the opponent-adjusted EPA ridge (model 1).
 
-    ``ridge_lambda`` was fitted by ``dev/nfl_prediction/fit_ridge_lambda.py``
-    (2023 out-of-sample next-week agreement); that script is lost (never
-    committed), so the fit is recorded but not reproducible. The
-    competitive-``wp`` window drops garbage-time plays before the ridge.
-    ``fei_ridge_lambda`` is the drive-level fit's penalty, evaluated by
+    ``ridge_lambda`` is fitted by ``tools/models/nfl_prediction/fit_ridge_lambda.py``,
+    whose ``reproduce`` re-derives the original 2023 fit offline and whose ``run``
+    scores the penalty walk-forward on 2006-2025 (``ridge_lambda_constants.json``
+    beside it). The competitive-``wp`` window drops garbage-time plays before the
+    ridge. ``fei_ridge_lambda`` is the drive-level fit's penalty, evaluated by
     ``tools/validation/nfl_fei_lambda_eval.py``.
     """
 
-    # LOST SCRIPT: dev/nfl_prediction/fit_ridge_lambda.py was never committed to any branch and is not on disk,
-    # so this value cannot be re-derived from the repository (docs/docs/architecture/model-lineage.md).
-    # Fitted by dev/nfl_prediction/fit_ridge_lambda.py: grid {25,50,100,200,400,800},
-    # mean spearman(as-of adj_net diff, realized margin) over 2023 weeks 6-18.
-    # Observed surface is nearly flat (0.3204-0.3297); argmax 25 -> 0.3297.
+    # Fitted on one season: grid {25,50,100,200,400,800}, the mean over 2023 weeks 6-18 of the week's Spearman
+    # between the as-of adj_net difference and the realized margin, argmax 25 (0.3297; surface 0.3204-0.3297).
+    # tools/models/nfl_prediction/fit_ridge_lambda.py `reproduce` re-derives it from the committed fixtures
+    # (tests/nfl/test_nfl_ridge_lambda_fit.py). Its `run` (2026-12-12; reads 2006-2025 and 2026 to date; ratings
+    # fit as nfl_ratings fits them, from earlier weeks only) shows the 2023 choice was noise: the per-season argmax
+    # ranges from 5 to 3200. Pooled, heavier wins: the walk-forward choice (400 for test seasons 2011-2018, 1600 for
+    # 2019-2025, chosen on earlier seasons only) beats 25 on pregame MAE by 0.103 points (95% CI 0.054-0.157,
+    # 2,949 games; 11 of 15 seasons) and on log loss by 0.005 (CI 0.002-0.009, 2,942 decided games). The value is
+    # not identified: walk-forward MAE is flat from 400 to 3200 (10.51-10.52 against 10.61 at 25), and there
+    # adj_net is nearly the unadjusted net EPA per play (correlation 0.990-0.998 at a season's last week, 0.971 at
+    # 25), so the gain is less in-season schedule adjustment. 2026 to date (130 games) shows no difference (MAE
+    # -0.03, CI -0.20 to 0.11). The decision rule (set before the first run, not registered outside the script)
+    # recommends 1600. NOT ADOPTED: 25 stays until the owner decides, because a new value moves every published
+    # nfl_ratings_weekly vintage (a rebuild), NFL_CONSTANTS["modern"] is fit on these ratings at 25, and the QB
+    # layer's pre-registered 2026 score uses the shipped spine as its baseline. adj_st_epa is not scored.
     ridge_lambda: float = 25.0
     min_competitive_wp: float = 0.05
     max_competitive_wp: float = 0.95
