@@ -167,7 +167,7 @@ def test_all_star_game_is_dropped_for_the_pros() -> None:
     # the season line counts a player's franchise games only and never names the All-Star team
     played = (pl.col("minutes").fill_null(0.0) > 0) & (pl.col("did_not_play").fill_null(False) == False)  # noqa: E712
     want = (
-        box.filter(played & (pl.col("season_type") == 2) & ~pl.col("team_display_name").is_in(ALL_STAR_TEAMS))
+        box.filter(played & (pl.col("season_type") == 2) & (pl.col("team_display_name").is_in(ALL_STAR_TEAMS) == False))  # noqa: E712
         .group_by("athlete_id")
         .agg(pl.col("game_id").n_unique().alias("want"))
         .with_columns(pl.col("athlete_id").cast(pl.Int64))

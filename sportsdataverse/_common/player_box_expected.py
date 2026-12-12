@@ -17,10 +17,11 @@ by the ESPN ``athlete_id``:
 
 **The season.** The pros' regular season (ESPN ``season_type`` 2) and every college game, as the
 other basketball season tables. A playoff or play-in game gets an expectation from the regular
-season, with nothing to leave out. ESPN also files the pros' All-Star games as ``season_type`` 2,
-under teams of their own (Western Conf All-Stars, Team Stripes, Team WNBA, TEAM CLARK); every row of
-a game with such a team is dropped from both tables (:data:`EXHIBITION_SHARE`). A college season is
-left whole: its non-Division I opponents play a game or two in it too. The NBA Cup and WNBA
+season, with nothing to leave out. ESPN also files the pros' All-Star weekend games (the All-Star
+games, and the NBA's Rising Stars USA v World of 2018-2020) as ``season_type`` 2, under teams of
+their own (Western Conf All-Stars, Team Stripes, World, Team WNBA, TEAM CLARK); every row of a game
+with such a team is dropped from both tables (:data:`EXHIBITION_SHARE`). A college season is left
+whole: its non-Division I opponents play a game or two in it too. The NBA Cup and WNBA
 Commissioner's Cup finals, which the leagues leave out of the regular-season record, are franchise
 games ESPN files as ``season_type`` 2, and stay in.
 
@@ -93,7 +94,7 @@ LEAGUES = ("nba", "wnba", "mbb", "wbb")
 # load_{nba,wnba}_player_boxscore releases (checked 2026-12-12) they play 1 to 3 such games a season (NBA
 # 2024 Eastern / Western Conf All-Stars 1 each; NBA 2026 World 2, Team Stars 3, Team Stripes 3; WNBA
 # 2024 Team WNBA / Team USA 1 each; WNBA 2025 TEAM CLARK / TEAM COLLIER 1 each), while a franchise plays
-# 40 to 83. Their ids can't tell them apart (expansion franchises have large ids too: the Valkyries
+# 22 (WNBA 2020) to 83 (NBA 2002-2026, WNBA 2002-2025). Their ids can't tell them apart (expansion franchises have large ids too: the Valkyries
 # are 129689), so the cut is relative to the season: a quarter of the median keeps every team early
 # in a season, when all of them have played only a few games, and a one-game input whole.
 #: A pro team with fewer than this share of its season's median ``season_type`` 2 games per team is
@@ -184,7 +185,13 @@ def _check_league(league: str) -> None:
 
 
 def _drop_exhibitions(player_box: pl.DataFrame) -> pl.DataFrame:
-    """The rows of a pro player box without its exhibition games (:data:`EXHIBITION_SHARE`)."""
+    """The rows of a pro player box without its exhibition games (:data:`EXHIBITION_SHARE`).
+
+    Teams are measured against the other teams of the input's season, so it must hold whole seasons:
+    one team's games with only its opponents' rows would make every opponent look like an exhibition
+    team. A row with a null ``season`` or ``season_type`` never counts toward one (the releases have
+    none).
+    """
     reg = player_box.filter((pl.col("season_type") == 2) & pl.col("team_id").is_not_null())
     games = reg.group_by("season", "team_id").agg(pl.col("game_id").n_unique().alias("_games"))
     cut = EXHIBITION_SHARE * pl.col("_games").median().over("season")
