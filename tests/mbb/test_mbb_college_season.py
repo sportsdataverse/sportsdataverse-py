@@ -23,6 +23,9 @@ import pytest
 from scipy.stats import norm
 
 from sportsdataverse.mbb.mbb_college_season import (
+    TOURNAMENT_ROUNDS,
+    _bracket_order,
+    _bracket_slots,
     _d1_games,
     college_teams,
     game_noise_sd,
@@ -362,6 +365,53 @@ def test_season_sim_accounting(corpus, feb_sim):
     assert np.allclose(titles["conf_tourney_title_prob"].to_numpy(), 1.0)
 
 
+def test_bracket_slots_snake_the_seed_list_across_the_regions():
+    """The S-curve: seed-list position p sits on line p // 4 in region k, snaked; semis pair 1 v 4 and 2 v 3."""
+    units = [[p] for p in range(64)]
+    units[42], units[63] = [42, 64], [63, 65]  # an at-large First Four pair on line 11, an auto-bid pair on 16
+    slots, ff = _bracket_slots(units)
+    assert ff.tolist() == [42, 64, 63, 65]
+    assert sorted(slots[slots < 0].tolist()) == [-2, -1]
+    # the four 1 seeds by block: overall 1 and 4 meet in one semifinal, 2 and 3 in the other
+    assert slots[[0, 16, 32, 48]].tolist() == [0, 3, 1, 2]
+    order = _bracket_order(16)
+    pos = {p: i for i, p in enumerate(slots.tolist()) if p >= 0}
+    for p in range(64):
+        if p in (42, 63):
+            continue
+        line, k = divmod(p, 4)
+        region = k if line % 2 == 0 else 3 - k
+        assert pos[p] // 16 == (0, 2, 3, 1)[region], p
+        assert order[pos[p] % 16] == line + 1, p  # 1 v 16, 8 v 9, ... inside the region
+    # line 2 snakes back: the overall 1 seed's region gets the worst 2 seed
+    assert slots[8] == 7
+
+
+def test_season_sim_tournament_accounting(corpus, feb_sim):
+    """Every simulated field plays one tournament: 16 / 8 / 4 / 2 / 1 teams reach each round per sim."""
+    _inp, sim = feb_sim
+    for name, alive in zip(TOURNAMENT_ROUNDS, (16, 8, 4, 2, 1), strict=True):
+        assert abs(sim[name].sum() - alive) < 1e-9, name
+    reach = sim.select("bid_prob", *TOURNAMENT_ROUNDS).to_numpy()
+    assert (np.diff(reach, axis=1) <= 1e-12).all()  # reaching a round means reaching the one before
+    assert sim.filter(pl.col("bid_prob") == 0.0).select(pl.max_horizontal(*TOURNAMENT_ROUNDS).max()).item() == 0.0
+
+
+def test_tournament_draws_leave_the_season_columns_alone(corpus, feb_sim, monkeypatch):
+    """The tournament has its own generator: without it, every other column is the same draw."""
+    import sportsdataverse.mbb.mbb_college_season as cs
+
+    inp, sim = feb_sim
+    monkeypatch.setattr(
+        cs, "_play_tournament", lambda slots, *a, **k: [np.zeros((len(slots), m), int) for m in (16, 8, 4, 2, 1)]
+    )
+    bare = simulate_season(
+        inp.played, inp.remaining, inp.teams, inp.resume, league=corpus["league"], n_sims=2000, seed=0
+    )
+    keep = [c for c in sim.columns if c not in TOURNAMENT_ROUNDS]
+    assert bare.select(keep).equals(sim.select(keep))
+
+
 def test_season_sim_is_seeded_and_reproducible(corpus, feb_sim):
     inp, sim = feb_sim
     again = simulate_season(
@@ -375,6 +425,20 @@ def test_season_sim_is_seeded_and_reproducible(corpus, feb_sim):
     # 2000 sims: two seeds agree on bid odds to within Monte Carlo noise
     j = sim.join(other, on="team_id", suffix="_b")
     assert float((j["bid_prob"] - j["bid_prob_b"]).abs().max()) < 0.06
+
+
+def test_selection_sunday_tournament_odds(corpus):
+    """The fixed 2024 field's tournament: the champions (UConn, South Carolina) are among the favorites."""
+    sel = corpus["selection"]
+    sim = simulate_season(
+        sel.played, sel.remaining.head(0), sel.teams, sel.resume, league=corpus["league"], n_sims=4000, seed=3
+    )
+    top = sim.sort("champion_prob", descending=True).select(
+        "team_id", "team", "seed_mean", "reach_f4_prob", "champion_prob"
+    )
+    champ = {"mbb": "41", "wbb": "2579"}[corpus["lg"]]
+    # observed 2026-12-12 at 4000 sims: UConn 2nd (Houston 1st), South Carolina 1st
+    assert champ in top["team_id"].head(3).to_list(), top.head(5)
 
 
 def test_split_season_leaves_conference_tournaments_to_the_sim(corpus):

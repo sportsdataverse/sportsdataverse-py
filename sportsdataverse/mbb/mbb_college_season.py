@@ -775,33 +775,47 @@ def _conference_status(results: pl.DataFrame, teams: pl.DataFrame) -> pl.DataFra
 # --- field selection and seeding -----------------------------------------------------------
 
 
-def _seed_field(score: np.ndarray, bid: np.ndarray, auto: np.ndarray) -> np.ndarray:
-    """Seed lines (1-16, 0 = out) for one field, with the First Four.
+def _seed_units(score: np.ndarray, bid: np.ndarray, auto: np.ndarray) -> list[list[int]] | None:
+    """The field's 64 bracket slots in seed-list order (best first), a First Four pair as one slot.
 
     The four worst at-large teams and the four worst auto-bid teams in the field play the
-    First Four in pairs (1st-2nd, 3rd-4th of each group); a pair takes one seed slot at its
-    mean score. The 64 slots then fill four per line in score order. A field that is not 68
-    teams with at least four of each kind falls back to four per line, the overflow on 16.
+    First Four in pairs (1st-2nd, 3rd-4th of each group); a pair takes one slot at its mean
+    score. ``None`` for a field that is not 68 teams with at least four of each kind.
     """
-    seeds = np.zeros(score.shape[0], dtype=np.int64)
     field = np.flatnonzero(bid)
     field = field[np.argsort(-score[field], kind="stable")]
     al = [i for i in field if not auto[i]]
     ab = [i for i in field if auto[i]]
-    if len(field) == FIELD_SIZE and len(al) >= 4 and len(ab) >= 4:
-        ff_al, ff_ab = al[-4:], ab[-4:]
-        ff = set(ff_al) | set(ff_ab)
-        units: list[tuple[float, list[int]]] = [(float(score[i]), [int(i)]) for i in field if i not in ff]
-        units += [
-            (float(np.mean(score[pair])), [int(i) for i in pair])
-            for grp in (ff_al, ff_ab)
-            for pair in (grp[0:2], grp[2:4])
-        ]
-        units.sort(key=lambda u: -u[0])
-        for pos, (_s, members) in enumerate(units):
-            seeds[members] = pos // 4 + 1
-    else:
+    if not (len(field) == FIELD_SIZE and len(al) >= 4 and len(ab) >= 4):
+        return None
+    ff_al, ff_ab = al[-4:], ab[-4:]
+    ff = set(ff_al) | set(ff_ab)
+    units: list[tuple[float, list[int]]] = [(float(score[i]), [int(i)]) for i in field if i not in ff]
+    units += [
+        (float(np.mean(score[pair])), [int(i) for i in pair]) for grp in (ff_al, ff_ab) for pair in (grp[0:2], grp[2:4])
+    ]
+    units.sort(key=lambda u: -u[0])
+    return [members for _s, members in units]
+
+
+def _seed_field(
+    score: np.ndarray, bid: np.ndarray, auto: np.ndarray, units: list[list[int]] | None = None
+) -> np.ndarray:
+    """Seed lines (1-16, 0 = out) for one field, with the First Four (:func:`_seed_units`).
+
+    The 64 slots fill four per line in seed-list order. A field that is not 68 teams with at
+    least four of each kind falls back to four per line in score order, the overflow on 16.
+    ``units`` passes :func:`_seed_units` already computed for this field.
+    """
+    seeds = np.zeros(score.shape[0], dtype=np.int64)
+    units = _seed_units(score, bid, auto) if units is None else units
+    if units is None:
+        field = np.flatnonzero(bid)
+        field = field[np.argsort(-score[field], kind="stable")]
         seeds[field] = np.minimum(np.arange(len(field)) // 4 + 1, _SEED_LINES)
+    else:
+        for pos, members in enumerate(units):
+            seeds[members] = pos // 4 + 1
     return seeds
 
 
@@ -903,6 +917,56 @@ def _bracket_order(size: int) -> np.ndarray:
     return np.array(order)
 
 
+# The 64 seed-list positions' bracket slots. Lines snake across the regions (the S-curve: 1-4 on
+# line 1, 8-5 on line 2, ...) and each region is the 16-team bracket (1 v 16, 8 v 9, ...); the
+# regions sit in slot order so that the national semifinals pair the overall 1 seed's region with
+# the 4th's and the 2nd's with the 3rd's.
+_REGION_BLOCK = (0, 2, 3, 1)  # region (the k-th 1 seed's) -> its 16-slot block
+_SLOT_OF = np.array(
+    [
+        16 * _REGION_BLOCK[k if line % 2 == 0 else 3 - k] + int(np.flatnonzero(_bracket_order(16) == line + 1)[0])
+        for line in range(16)
+        for k in range(4)
+    ]
+)
+TOURNAMENT_ROUNDS = ("reach_s16_prob", "reach_e8_prob", "reach_f4_prob", "reach_final_prob", "champion_prob")
+
+
+def _bracket_slots(units: list[list[int]]) -> tuple[np.ndarray, np.ndarray]:
+    """One field's 64-slot bracket and First Four games from :func:`_seed_units`.
+
+    Returns the slot array (team index, or ``-(k + 1)`` for the winner of First Four game ``k``)
+    and the First Four as 8 team indices, game ``k`` the pair ``2k, 2k + 1``.
+    """
+    slots: np.ndarray = np.empty(64, dtype=np.int64)
+    ff: list[int] = []
+    for pos, members in enumerate(units):
+        if len(members) == 1:
+            slots[_SLOT_OF[pos]] = members[0]
+        else:
+            slots[_SLOT_OF[pos]] = -(len(ff) // 2 + 1)
+            ff += members
+    return slots, np.array(ff, dtype=np.int64)
+
+
+def _play_tournament(
+    slots: np.ndarray, ff: np.ndarray, ems: np.ndarray, tau: np.ndarray, league: str, rng: np.random.Generator
+) -> list[np.ndarray]:
+    """Play each sim's NCAA tournament: the First Four, then the 64-team bracket, all neutral-site.
+
+    ``slots`` / ``ff`` are :func:`_bracket_slots` per sim, ``ems`` the sim's AdjEM per team (the
+    as-of rating plus its drawn shift) and ``tau`` the shift sds, so a game's margin keeps
+    ``margin_sd`` (:func:`game_noise_sd`). Returns the team indices alive after rounds 2-6
+    (Sweet 16, Elite 8, Final Four, final, champion), each ``(sims, k)``.
+    """
+    from sportsdataverse.mbb.mbb_season_sim import _knockout  # mbb_season_sim's import chain reaches this module
+
+    sd = lambda a, b: game_noise_sd(tau[a], tau[b], league)  # noqa: E731
+    ff_winners = next(_knockout(ff, ems, sd, rng, league))
+    slots = np.where(slots < 0, np.take_along_axis(ff_winners, np.maximum(-slots - 1, 0), axis=1), slots)
+    return list(_knockout(slots, ems, sd, rng, league))[1:]
+
+
 SEASON_SIM_SCHEMA: dict[str, pl.DataType] = {
     "season": pl.Int64(),
     "as_of_date": pl.Date(),
@@ -928,6 +992,7 @@ SEASON_SIM_SCHEMA: dict[str, pl.DataType] = {
     "bid_prob": pl.Float64(),
     "seed_mean": pl.Float64(),
     **{f"seed_{k}_prob": pl.Float64() for k in range(1, _SEED_LINES + 1)},
+    **dict.fromkeys(TOURNAMENT_ROUNDS, pl.Float64()),
     "n_sims": pl.Int64(),
 }
 
@@ -1240,6 +1305,7 @@ def _sim_table(res: pl.DataFrame, acc: dict[str, np.ndarray], seed_counts: np.nd
             pl.Series("bid_prob", acc["bid"] / n_sims),
             pl.Series("seed_mean", seed_mean),
             *[pl.Series(f"seed_{k}_prob", seed_counts[:, k] / n_sims) for k in lines],
+            *[pl.Series(name, acc[name] / n_sims) for name in TOURNAMENT_ROUNDS],
             pl.lit(n_sims, dtype=pl.Int64).alias("n_sims"),
         )
         .with_columns(
@@ -1278,7 +1344,11 @@ def simulate_season(
     auto-bid to the runner-up), then rebuilds each team's résumé (WAB and Quad-1 wins move with
     the simulated results; ratings and opponent ranks stay at their as-of values, SoS covers
     every scheduled game) and selects and seeds the 68-team field as
-    :func:`season_bracketology` does.
+    :func:`season_bracketology` does, and plays its NCAA tournament: the First Four, then the
+    64-team bracket with the seed lines snaked across the four regions (the S-curve; no
+    conference or geography rules), every game neutral-site at the sim's ratings. The
+    tournament draws from its own generator (``default_rng([seed, 1])``), so the other columns
+    are the draws they were before it existed.
 
     Each simulated season first draws one AdjEM shift per team, the error of its as-of rating
     (the module's **rating noise**).
@@ -1303,7 +1373,9 @@ def simulate_season(
         One row per Division I team: current and projected W-L, the projected conference
         standing (``proj_conf_win_pct_rank`` within the conference, 1 best), title, bid and
         seed probabilities (``seed_k_prob`` is unconditional; ``seed_mean`` is over the sims
-        with a bid).
+        with a bid), and the chance to reach each tournament round (``reach_s16_prob``,
+        ``reach_e8_prob``, ``reach_f4_prob``, ``reach_final_prob``, ``champion_prob``,
+        unconditional: a sim without a bid counts as not reaching it).
 
     Example:
         Quick start::
@@ -1322,11 +1394,12 @@ def simulate_season(
     col = lambda name: res.get_column(name).fill_null(0).to_numpy().astype(np.float64)  # noqa: E731
     base, t = _sim_state(res, sched, em, net_rank, league)
     status = {r["conference_id"]: r for r in _conference_status(played, teams).iter_rows(named=True)}
-    acc = {k: np.zeros(n) for k in ("wins", "cwins", "reg", "auto", "al", "bid")}
+    acc = {k: np.zeros(n) for k in ("wins", "cwins", "reg", "auto", "al", "bid", *TOURNAMENT_ROUNDS)}
     seed_counts = np.zeros((n, _SEED_LINES + 1))
     noise = _rating_noise(col("games"), sched, league, rating_noise)
     t["tau"] = noise["tau"]
     rng = np.random.default_rng(seed)
+    t_rng = np.random.default_rng([seed, 1])
     for start in range(0, n_sims, batch):
         b = min(batch, n_sims - start)
         shift, p_home = _draw_shift(rng, noise, sched, b, league, rating_noise)
@@ -1342,8 +1415,19 @@ def simulate_season(
         auto = _conference_bids(rng, cpct, status, idx, t, acc, league)
         score = _selection_score(base, t, em + shift * noise["moved"][None, :] if rating_noise else None)
         at_large, bid = _select_field(score, auto, t["eligible"])
+        slots: np.ndarray = np.zeros((b, 64), dtype=np.int64)
+        ff: np.ndarray = np.zeros((b, 8), dtype=np.int64)
+        drawn: np.ndarray = np.zeros(b, dtype=bool)  # sims whose field plays a tournament
         for s in range(b):
-            seed_counts[np.arange(n), _seed_field(score[s], bid[s], auto[s])] += 1
+            units = _seed_units(score[s], bid[s], auto[s])
+            seed_counts[np.arange(n), _seed_field(score[s], bid[s], auto[s], units)] += 1
+            if units is not None:  # shortcut: a non-standard field (no First Four) plays no tournament
+                slots[s], ff[s] = _bracket_slots(units)
+                drawn[s] = True
+        if drawn.any():
+            alive = _play_tournament(slots[drawn], ff[drawn], t["ems"][drawn], noise["tau"], league, t_rng)
+            for name, survivors in zip(TOURNAMENT_ROUNDS, alive, strict=True):
+                np.add.at(acc[name], survivors.ravel(), 1)
         acc["auto"] += auto.sum(axis=0)
         acc["al"] += at_large.sum(axis=0)
         acc["bid"] += bid.sum(axis=0)

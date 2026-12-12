@@ -9,7 +9,7 @@ deterministic and reproducible.
 from __future__ import annotations
 
 import datetime
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable, Iterator
 from typing import Literal, overload
 
 import numpy as np
@@ -191,6 +191,28 @@ def mbb_season_sim(
 _ROUND_COLS = ["reach_r32", "reach_s16", "reach_e8", "reach_f4", "reach_final", "champion"]
 
 
+def _knockout(
+    alive: np.ndarray,
+    strength: np.ndarray,
+    sd: Callable[[np.ndarray, np.ndarray], np.ndarray | float],
+    rng: np.random.Generator,
+    league: str,
+) -> Iterator[np.ndarray]:
+    """Play a neutral-site single elimination, yielding the survivors after each round.
+
+    ``alive`` is ``(sims, slots)`` indices into ``strength`` (AdjEM; ``(teams,)``, or ``(sims, teams)``
+    for a per-sim rating); adjacent entries meet and winners of adjacent games meet next round.
+    ``sd(a, b)`` is the margin sd of the games between ``a`` and ``b``.
+    """
+    c = get_constants(league)
+    take = (lambda i: strength[i]) if strength.ndim == 1 else (lambda i: np.take_along_axis(strength, i, axis=1))
+    while alive.shape[1] > 1:
+        a, b = alive[:, 0::2], alive[:, 1::2]
+        p_a = norm.cdf(c.em_scale * (take(a) - take(b)) / sd(a, b))
+        alive = np.where(rng.random(a.shape) < p_a, a, b)
+        yield alive
+
+
 @overload
 def mbb_bracket_sim(
     seeded_field: pl.DataFrame,
@@ -258,22 +280,16 @@ def mbb_bracket_sim(
     n = seeded_field.height
     if n & (n - 1) != 0 or n < 2:
         raise ValueError(f"bracket field size must be a power of two, got {n}")
-    c = get_constants(league)
+    margin_sd = get_constants(league).margin_sd
     em_map = dict(zip(ratings.get_column("team_id").to_list(), ratings.get_column("adj_em").to_list(), strict=True))
     slots = seeded_field.get_column("team_id").to_list()
     em = np.array([em_map[t] for t in slots])
 
     n_rounds = int(np.log2(n))
     rng = np.random.default_rng(seed)
-    alive = np.tile(np.arange(n), (n_sims, 1))  # slot indices of surviving teams
     reach = np.zeros((n_rounds, n), dtype=np.int64)  # [round, team] survivors AFTER each round
-
-    for r in range(n_rounds):
-        a, b = alive[:, 0::2], alive[:, 1::2]
-        exp = c.em_scale * (em[a] - em[b])  # neutral: no HFA
-        p_a = norm.cdf(exp / c.margin_sd)
-        a_wins = rng.random(a.shape) < p_a
-        alive = np.where(a_wins, a, b)
+    slots_alive = np.tile(np.arange(n), (n_sims, 1))  # slot indices of surviving teams
+    for r, alive in enumerate(_knockout(slots_alive, em, lambda a, b: margin_sd, rng, league)):
         np.add.at(reach[r], alive.ravel(), 1)
 
     probs = reach / n_sims  # row r = P(surviving round r)
@@ -349,7 +365,9 @@ def mbb_season_projections(
         conference), ``reg_season_title_prob`` (co-champions count), ``conf_tourney_title_prob``,
         ``auto_bid_prob`` (the champion's, or the runner-up's when the champion is ineligible),
         ``at_large_prob``, ``bid_prob``, ``seed_mean`` (over sims with a
-        bid) and ``seed_1_prob`` .. ``seed_16_prob``.
+        bid), ``seed_1_prob`` .. ``seed_16_prob``, and the chance to reach each NCAA tournament
+        round, ``reach_s16_prob`` .. ``reach_final_prob`` and ``champion_prob`` (each sim's field
+        plays the First Four and the 64-team bracket, seeded on the S-curve).
 
     Example:
         Quick start::
