@@ -197,9 +197,9 @@ View all PCL conferences.
 | col_name | type | description |
 |---|---|---|
 | `id` | Int64 | Id. |
-| `name` | String | Name of the conference or division group (e.g., "Eastern Conference", "Atlantic"). |
+| `name` | String | Name of the conference or division group. |
 | `link` | String | API link to the game feed. |
-| `abbreviation` | String | Short abbreviation of the conference or division group (e.g., "East", "AT"). |
+| `abbreviation` | String | Short abbreviation of the conference or division group. |
 | `has_wildcard` | Boolean | Whether the season has a wild card round. |
 | `name_short` | String |  |
 | `league_id` | Int64 | League MLBAM ID. |

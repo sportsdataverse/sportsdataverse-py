@@ -2303,9 +2303,9 @@ coach:
   coach_seasons: JSON-encoded list of '$ref' links to the ESPN Core API coach-season resources, one per season in which the
     coach managed.
   experience: Number of years of experience the coach has, as an integer (e.g., 2).
-  first_name: Coach's given name (e.g., "Lee").
-  id: ESPN numeric identifier for the coach, as used in the Core API coach URL.
-  last_name: Coach's family name (e.g., "Mazzilli").
+  first_name: Coach's given name.
+  id: Numeric identifier of the coach in the source's own id system.
+  last_name: Coach's family name.
   uid: ESPN universal identifier for the coach, combining sport, league and coach ids (e.g., "s:1~l:10~co:1").
 coach_career:
   active_coach: Indicates whether the coach is currently active as an NHL head coach.
@@ -65403,8 +65403,8 @@ scoreboard:
   home_name: Nickname of the home team without its location (e.g., "Sun Devils").
   home_rank: Home team's current curated ranking (e.g., AP/CFP poll position); ESPN uses 99 for unranked teams.
   home_winner: Whether the home team won the game; TRUE for the winner.
-  status_display_clock: 'Game clock as ESPN displays it: minutes and seconds in most sports (e.g., "0:00"), or seconds with
-    a decimal late in a basketball period (e.g., "0.0").'
+  status_display_clock: 'Game clock as ESPN displays it: minutes and seconds in most sports (e.g., "0:00"), seconds with a decimal
+    late in a basketball period (e.g., "0.0"), or elapsed minutes with stoppage time in soccer (e.g., "90''+12''").'
   status_type_completed: Whether the game has finished (TRUE once the status is final).
   status_type_description: Short human-readable status label (e.g., "Final").
   status_type_detail: Full status text shown for the game (e.g., "Final"); while live it carries the clock and period.
@@ -67361,13 +67361,15 @@ summary:
   broadcasts.media_call_letters: Call letters of the broadcast outlet (e.g., "ERADM").
   broadcasts.media_name: Name of the broadcast outlet or network (e.g., "ESPN Radio").
   broadcasts.media_short_name: Short name of the broadcast outlet or network (e.g., "ESPN").
-  broadcasts.station: ESPN identifier for the broadcast station or feed.
+  broadcasts.station: 'Broadcast station or feed as the payload names it: a network or streaming name for most feeds (e.g.,
+    "ESPN+"), a numeric feed id for some radio feeds.'
   broadcasts.type_long_name: Full label for the broadcast medium (e.g., "Radio").
   broadcasts.type_short_name: Short label for the broadcast medium (e.g., "TV", "Radio").
   broadcasts.type_slug: URL-style slug for the broadcast medium (e.g., "radio").
   drive_plays.drive_id: Identifier of the drive that contains the play.
   drive_plays.end_distance: Yards needed for a first down at the end of the play.
-  drive_plays.end_down: Down at the end of the play (1 to 4).
+  drive_plays.end_down: 'Down at the end of the play: 1 to 4, with 0 on kickoffs and conversion tries and -1 where a possession
+    ends.'
   drive_plays.end_down_distance_text: Down, distance and spot at the end of the play (e.g., "1st & 10 at ND 25").
   drive_plays.end_possession_text: Field-position text for the ball at the end of the play (e.g., "ND 25").
   drive_plays.end_short_down_distance_text: Short down and distance at the end of the play (e.g., "1st & 10").
@@ -67381,7 +67383,8 @@ summary:
   drive_plays.scoring_type_display_name: Display name of the scoring type for a scoring play (e.g., "Touchdown").
   drive_plays.scoring_type_name: Machine-readable name of the scoring type for a scoring play (e.g., "touchdown").
   drive_plays.start_distance: Yards needed for a first down at the start of the play.
-  drive_plays.start_down: Down at the start of the play (1 to 4).
+  drive_plays.start_down: 'Down at the start of the play: 1 to 4, with 0 on kickoffs and conversion tries and -1 where a possession
+    ends.'
   drive_plays.start_down_distance_text: Down, distance and spot at the start of the play (e.g., "1st & 10 at ND 25").
   drive_plays.start_possession_text: Field-position text for the ball at the start of the play (e.g., "ND 25").
   drive_plays.start_short_down_distance_text: Short down and distance at the start of the play (e.g., "1st & 10").
@@ -67399,15 +67402,15 @@ summary:
   drives.short_display_result: Abbreviated result of the drive (e.g., "TD").
   drives.start_period_type: Type of period in which the drive started (e.g., "quarter").
   drives.start_text: Field-position text for where the drive started (e.g., "ND 25").
-  drives.start_yard_line: Yard line at which the drive started, on ESPN's 0-100 field scale rather than the offense's distance
-    from its own goal line (a drive starting at the offense's own 25 can read 75).
+  drives.start_yard_line: Yard line at which the drive started, measured 0-100 from the home team's goal line, so the home team's
+    own 30 reads 30 and the visitors' own 12 reads 88.
   drives.team_short_display_name: Short display name of the team on offense for the drive (e.g., "Notre Dame").
   game_info.attendance: Reported attendance at the game, as a head count.
   game_info.venue_city: City where the venue is located (e.g., "Atlanta").
-  game_info.venue_full_name: Full name of the venue where the game was played (e.g., "Mercedes-Benz Stadium").
+  game_info.venue_full_name: Full name of the venue where the game was played.
   game_info.venue_id: ESPN identifier for the venue where the game was played (e.g., "5348").
   header.id: ESPN event identifier for the game.
-  header.league_name: Full name of the league the game belongs to (e.g., "NCAA - Football").
+  header.league_name: Full name of the league or competition the game belongs to.
   header.neutral_site: Whether the game was played at a neutral site rather than a team's home venue.
   header.season_year: Calendar year in which the season starts (e.g., 2024).
   header.status_description: Short human-readable description of the game status (e.g., "Final").
@@ -67415,11 +67418,11 @@ summary:
   header.time_valid: Whether ESPN considers the game's scheduled time valid (true) or still tentative (false).
   header.uid: ESPN universal identifier for the game event, composed of sport, league and event ids (e.g., "s:20~l:23~e:401677192").
   leaders.athlete_id: ESPN athlete identifier of the stat leader.
-  leaders.athlete_position: Position abbreviation of the stat leader (e.g., "QB").
-  leaders.category: Stat category the leader ranks in, as ESPN's camelCase key (e.g., "passingYards").
-  leaders.summary: Condensed stat line for the leader (e.g., "22/31, 2 TD").
+  leaders.athlete_position: Position abbreviation of the stat leader.
+  leaders.category: Stat category the leader ranks in, as ESPN's camelCase key.
+  leaders.summary: Condensed stat line for the leader, as ESPN displays it.
   leaders.team_id: ESPN team identifier of the team the stat leader plays for (e.g., "87").
-  leaders.value: Numeric value of the leader's stat in the category (e.g., 255.0 passing yards).
+  leaders.value: Numeric value of the leader's stat in the category.
   plays.modified: UTC timestamp of the play record's last modification (e.g., "2025-01-21T04:28Z").
   scoring_plays.clock_value: Game clock when the scoring play happened, in seconds remaining in the period (e.g., 315.0).
   scoring_plays.scoring_type_abbreviation: Abbreviation of the scoring type (e.g., "TD").
@@ -67428,8 +67431,9 @@ summary:
   scoring_plays.type_abbreviation: Abbreviation of the scoring play type (e.g., "TD").
   standings.games_played: Number of games the team has played in the standings period.
   standings.losses: Number of losses in the team's record.
-  standings.overall: Team's overall win-loss record as a display string (e.g., "16-0").
-  standings.point_differential: Points scored minus points allowed over the standings period.
+  standings.overall: 'Team''s overall record as a display string: wins-losses, or wins-draws-losses in soccer (e.g., "26-7-5").'
+  standings.point_differential: 'Scoring margin over the standings period: points scored minus allowed, or goal difference in
+    soccer.'
   standings.points_against: Total points the team has allowed over the standings period.
   standings.points_for: Total points the team has scored over the standings period.
   standings.team: Display name of the team in the standings entry (e.g., "Indiana").
@@ -90243,8 +90247,8 @@ coach_record:
   type: Type label of the record split (e.g., "Total").
   value: Winning percentage for this record split as a decimal fraction between 0 and 1 (e.g., 0.4796).
 conferences:
-  abbreviation: Short abbreviation of the conference or division group (e.g., "East", "AT").
-  name: Name of the conference or division group (e.g., "Eastern Conference", "Atlantic").
+  abbreviation: Short abbreviation of the conference or division group.
+  name: Name of the conference or division group.
 event:
   $ref: URL of the ESPN Core API resource for this event (game), the canonical link to the event record.
   competitions: JSON-encoded list of the event's competition nodes, each holding the matchup details (teams, status, and similar)
@@ -90475,14 +90479,14 @@ event_situation:
     awarded bonus free throws.
   away_fouls_team_fouls: Total team fouls committed by the away team over the game so far.
   away_fouls_team_fouls_current: Team fouls committed by the away team in the current period.
-  away_timeouts_timeouts_current: Number of timeouts the away team has used.
+  away_timeouts_timeouts_current: Away team's timeouts value that ESPN reports as current (the payload's timeouts.current).
   away_timeouts_timeouts_remaining_current: Number of timeouts the away team has remaining in the current period.
   home_fouls_bonus_state: Foul bonus status of the home team in the current period (e.g., "DOUBLE").
   home_fouls_fouls_to_give: Number of team fouls the home team can still commit in the current period before the opponent is
     awarded bonus free throws.
   home_fouls_team_fouls: Total team fouls committed by the home team over the game so far.
   home_fouls_team_fouls_current: Team fouls committed by the home team in the current period.
-  home_timeouts_timeouts_current: Number of timeouts the home team has used.
+  home_timeouts_timeouts_current: Home team's timeouts value that ESPN reports as current (the payload's timeouts.current).
   home_timeouts_timeouts_remaining_current: Number of timeouts the home team has remaining in the current period.
   last_play_$ref: URL of the ESPN Core API play resource for the most recent play in the game.
 event_status:
@@ -90524,7 +90528,7 @@ fpi:
   season.type.startDate: ISO 8601 timestamp for the start of the season type.
   season.type.type: Numeric code for the season type (e.g., 2 for regular season).
   season.year: Year ESPN uses to label the season. For a season that crosses calendar years, basketball and hockey leagues use
-    the year it ends (2024 for 2023-24) and football leagues the year it starts.
+    the year it ends (2024 for 2023-24); American football and soccer use the year it starts.
   team_abbreviation: Short uppercase team code (e.g., "BOS").
   team_display_name: Full team name including location (e.g., "Boston Celtics").
   team_id: ESPN team identifier, stored as an integer (e.g., 2).
@@ -90536,7 +90540,7 @@ franchise:
   abbreviation: Short alphabetic code for the franchise (e.g., "BOS").
   color: Primary brand color of the franchise as a hex RGB string without the leading hash (e.g., "008348").
   display_name: Full franchise name combining location and nickname (e.g., "Boston Celtics").
-  id: ESPN numeric identifier of the franchise.
+  id: Numeric identifier of the franchise in the source's own id system.
   is_active: Whether the franchise is currently active in the league.
   location: City or region the franchise represents (e.g., "Boston").
   name: Franchise nickname without the location (e.g., "Celtics").
@@ -90610,7 +90614,7 @@ league_root:
   season_types_page_index: Index of the current page of the season types listing (1-based).
   season_types_page_size: Number of season types returned per page in the listing.
   season_year: Year ESPN uses to label the current season. For a season that crosses calendar years, basketball and hockey leagues
-    use the year it ends (2027 for 2026-27) and football leagues the year it starts.
+    use the year it ends (2027 for 2026-27); American football and soccer use the year it starts.
   seasons_$ref: URL of the ESPN Core API resource listing all seasons for the league.
   short_name: Short name of the league (e.g., "NBA").
   slug: URL-friendly lowercase identifier for the league (e.g., "nba").
@@ -90681,7 +90685,7 @@ season_info:
   types_page_index: One-based index of the current page in the season types listing.
   types_page_size: Maximum number of season types returned per page.
   year: Year ESPN uses to label the season. For a season that crosses calendar years, basketball and hockey leagues use the
-    year it ends (2024 for 2023-24) and football leagues the year it starts.
+    year it ends (2024 for 2023-24); American football and soccer use the year it starts.
 season_pointer:
   $ref: URL of the ESPN Core API season resource for this league season (e.g., the NBA 2027 season), which this pointer row
     links to.
@@ -90718,7 +90722,7 @@ season_pointer:
   types_page_index: Index of the current page in the paginated season-types listing, starting at 1.
   types_page_size: Maximum number of season types returned per page in the listing.
   year: Year ESPN uses to label the season. For a season that crosses calendar years, basketball and hockey leagues use the
-    year it ends (2027 for 2026-27) and football leagues the year it starts.
+    year it ends (2027 for 2026-27); American football and soccer use the year it starts.
 season_team:
   $ref: URL of the ESPN Core API season-team resource for this team in the given season.
   abbreviation: Short abbreviation for the team, typically three letters (e.g., "CHI").
@@ -90815,10 +90819,11 @@ season_week_powerindex:
   last_updated: UTC timestamp of the last update to the team's power index entry, as an ISO 8601 string (e.g., "2024-10-29T17:42Z").
   offefficiency: Offensive efficiency on a 0-100 scale, based on the offense's contribution to scoring (e.g., 73.2).
   offefficiencyrank: The team's league rank in offensive efficiency, where 1 is best.
-  probwinconf: Model probability that the team wins its conference, on a 0-100 percentage scale (e.g., 64.6), stored as text.
-  probwindiv: Model probability that the team wins its division, on a 0-100 percentage scale (e.g., 68.9).
-  probwinout: Model probability that the team wins all of its remaining regular-season games, on a 0-100 percentage scale (e.g.,
-    0.9).
+  probwinconf: Model probability that the team wins its conference, on a 0-100 percentage scale, stored as text (empty where
+    the league has no conference title).
+  probwindiv: Model probability that the team wins its division, on a 0-100 percentage scale (e.g., 64.6).
+  probwinout: Model probability that the team wins all of its remaining games, including any conference championship game, on
+    a 0-100 percentage scale (e.g., 0.9).
   projectedl: Projected number of regular-season losses for the team, from the power index model.
   projectedt: Projected number of regular-season ties for the team, from the power index model.
   projectedw: Projected number of regular-season wins for the team, from the power index model.
@@ -90865,7 +90870,7 @@ team:
   team_links: JSON-encoded list of ESPN web links for the team (e.g., clubhouse), each with href, rel, text and language.
   team_location: Location portion of the team name, usually the city or region (e.g., "Chicago").
   team_logos: JSON-encoded list of team logo image nodes, each with href, width, height, rel and last-updated timestamp.
-  team_name: Team nickname without the location (e.g., "Bulls").
+  team_name: Team nickname without the location.
   team_next_event: JSON-encoded list of the team's upcoming scheduled event(s).
   team_record_items: JSON-encoded list of the team's record entries (e.g., overall, home, road), each with a summary and stats.
   team_short_display_name: Shortened team display name, typically the nickname (e.g., "Bulls").
@@ -90920,5 +90925,5 @@ venue:
   full_name: Full official name of the venue (e.g., "Burke-Tarr Stadium").
   grass: Whether the venue's playing surface is natural grass (true) or artificial turf (false).
   guid: ESPN globally unique identifier (UUID string) for the venue.
-  id: ESPN numeric identifier for the venue, used in the Core API venue URL (e.g., 3663).
+  id: Numeric identifier of the venue in the source's own id system.
   indoor: Whether the venue is an indoor (enclosed or domed) stadium (true) or an outdoor one (false).

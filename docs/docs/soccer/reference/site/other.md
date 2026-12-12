@@ -91,7 +91,7 @@ Summary.
 | `season_slug` | String |  |
 | `tournament` | String | Short tournament the match belongs to, derived from the header season-type name: 'apertura' (July-December) or 'clausura' (January-May) for split-season leagues such as Liga MX, null for single-tournament leagues; soccer summaries only. |
 | `league_id` | String | ESPN numeric identifier for the league or competition. |
-| `league_name` | String | Full name of the league the game belongs to (e.g., "NCAA - Football"). |
+| `league_name` | String | Full name of the league or competition the game belongs to. |
 | `league_abbreviation` | String | Abbreviation for the league or competition the game belongs to. |
 | `competition_id` | String | ESPN numeric identifier for the primary competition (game) in the header. |
 | `competition_date` | String | Date and time of the competition as recorded in the game header. |
@@ -215,15 +215,15 @@ Summary.
 |---|---|---|
 | `team_id` | String | ESPN team identifier of the team the stat leader plays for (e.g., "87"). |
 | `team_name` | String | Full display name of the team. |
-| `category` | String | Stat category the leader ranks in, as ESPN's camelCase key (e.g., "passingYards"). |
+| `category` | String | Stat category the leader ranks in, as ESPN's camelCase key. |
 | `category_slug` | String | Machine-readable slug identifying the statistical category the player entry belongs to in the box score. |
 | `athlete_id` | String | ESPN athlete identifier of the stat leader. |
 | `athlete` | String | Reference or identifier string for the athlete associated with this row in the box score. |
-| `athlete_position` | String | Position abbreviation of the stat leader (e.g., "QB"). |
-| `value` | String | Numeric value of the leader's stat in the category (e.g., 255.0 passing yards). |
+| `athlete_position` | String | Position abbreviation of the stat leader. |
+| `value` | String | Numeric value of the leader's stat in the category. |
 | `main_stat_label` | String | Human-readable label for the primary statistic displayed for the player in the box score. |
 | `main_stat_value` | String | Value of the primary statistic displayed for the player in the box score. |
-| `summary` | String | Condensed stat line for the leader (e.g., "22/31, 2 TD"). |
+| `summary` | String | Condensed stat line for the leader, as ESPN displays it. |
 
 **standings**
 
@@ -235,12 +235,12 @@ Summary.
 | `team_uid` | String | ESPN universal identifier for the team in the standings entry (e.g., "s:20~l:23~t:84"). |
 | `games_played` | Float64 | Number of games the team has played in the standings period. |
 | `losses` | Float64 | Number of losses in the team's record. |
-| `point_differential` | Float64 | Points scored minus points allowed over the standings period. |
+| `point_differential` | Float64 | Scoring margin over the standings period: points scored minus allowed, or goal difference in soccer. |
 | `points` | Float64 |  |
 | `ties` | Float64 | Number of tied games in the team's record. |
 | `wins` | Float64 | Number of wins in the team's record. |
 | `rank` | Float64 |  |
-| `overall` | String | Team's overall win-loss record as a display string (e.g., "16-0"). |
+| `overall` | String | Team's overall record as a display string: wins-losses, or wins-draws-losses in soccer (e.g., "26-7-5"). |
 
 **head_to_head**
 
@@ -293,7 +293,7 @@ Summary.
 | col_name | type | description |
 |---|---|---|
 | `venue_id` | String | ESPN identifier for the venue where the game was played (e.g., "5348"). |
-| `venue_full_name` | String | Full name of the venue where the game was played (e.g., "Mercedes-Benz Stadium"). |
+| `venue_full_name` | String | Full name of the venue where the game was played. |
 | `venue_short_name` | String | Abbreviated or shortened display name for the venue where the game was played. |
 | `venue_city` | String | City where the venue is located (e.g., "Atlanta"). |
 | `venue_country` | String | Country name for the venue where the game was played. |
@@ -524,8 +524,8 @@ Conferences.
 | col_name | type | description |
 |---|---|---|
 | `group_id` | Int64 |  |
-| `name` | String | Name of the conference or division group (e.g., "Eastern Conference", "Atlantic"). |
-| `abbreviation` | String | Short abbreviation of the conference or division group (e.g., "East", "AT"). |
+| `name` | String | Name of the conference or division group. |
+| `abbreviation` | String | Short abbreviation of the conference or division group. |
 | `short_name` | String |  |
 | `is_conference` | Boolean |  |
 | `parent_group_id` | Int64 |  |

@@ -81,7 +81,7 @@ League root.
 | `season_types_page_count` | Int64 | Total number of pages in the season types listing. |
 | `season_types_page_index` | Int64 | Index of the current page of the season types listing (1-based). |
 | `season_types_page_size` | Int64 | Number of season types returned per page in the listing. |
-| `season_year` | Int64 | Year ESPN uses to label the current season. For a season that crosses calendar years, basketball and hockey leagues use the year it ends (2027 for 2026-27) and football leagues the year it starts. |
+| `season_year` | Int64 | Year ESPN uses to label the current season. For a season that crosses calendar years, basketball and hockey leagues use the year it ends (2027 for 2026-27); American football and soccer use the year it starts. |
 | `seasons_$ref` | String | URL of the ESPN Core API resource listing all seasons for the league. |
 | `teams_$ref` | String | URL of the ESPN Core API teams resource for the league's current season. |
 | `transactions_$ref` | String | URL of the ESPN Core API transactions resource for the league. |
@@ -416,7 +416,7 @@ Venue.
 | `full_name` | String | Full official name of the venue (e.g., "Burke-Tarr Stadium"). |
 | `grass` | Boolean | Whether the venue's playing surface is natural grass (true) or artificial turf (false). |
 | `guid` | String | ESPN globally unique identifier (UUID string) for the venue. |
-| `id` | Int64 | ESPN numeric identifier for the venue, used in the Core API venue URL (e.g., 3663). |
+| `id` | Int64 | Numeric identifier of the venue in the source's own id system. |
 | `images` | String |  |
 | `indoor` | Boolean | Whether the venue is an indoor (enclosed or domed) stadium (true) or an outdoor one (false). |
 

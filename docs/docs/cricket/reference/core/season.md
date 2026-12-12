@@ -35,7 +35,7 @@ Deprecated, removed in 0.4.0. Season pointer.
 | `display_name` | String | Display label for the season, typically spanning two calendar years (e.g., "2026-27"). |
 | `end_date` | String | ISO 8601 UTC timestamp for the end of the season, including the postseason (e.g., "2027-06-26T06:59Z"). |
 | `start_date` | String | ISO 8601 UTC timestamp for the start of the season (e.g., "2026-09-30T07:00Z"). |
-| `year` | Int64 | Year ESPN uses to label the season. For a season that crosses calendar years, basketball and hockey leagues use the year it ends (2027 for 2026-27) and football leagues the year it starts. |
+| `year` | Int64 | Year ESPN uses to label the season. For a season that crosses calendar years, basketball and hockey leagues use the year it ends (2027 for 2026-27); American football and soccer use the year it starts. |
 | `athletes_$ref` | String | URL of the ESPN Core API resource listing the athletes for this season. |
 | `coaches_$ref` | String | URL of the ESPN Core API resource listing the coaches for this season. |
 | `futures_$ref` | String | URL of the ESPN Core API resource with the futures (betting futures markets) for this season. |
@@ -109,7 +109,7 @@ Deprecated, removed in 0.4.0. Season info.
 | `display_name` | String | Display label for the season (e.g., "2023-24"). |
 | `end_date` | String | UTC timestamp when the season ends, in ISO 8601 form (e.g., "2024-06-21T06:59Z"). |
 | `start_date` | String | UTC timestamp when the season starts, in ISO 8601 form (e.g., "2023-10-05T07:00Z"). |
-| `year` | Int64 | Year ESPN uses to label the season. For a season that crosses calendar years, basketball and hockey leagues use the year it ends (2024 for 2023-24) and football leagues the year it starts. |
+| `year` | Int64 | Year ESPN uses to label the season. For a season that crosses calendar years, basketball and hockey leagues use the year it ends (2024 for 2023-24); American football and soccer use the year it starts. |
 | `awards_$ref` | String | URL of the ESPN Core API resource listing the awards for this season. |
 | `futures_$ref` | String | URL of the ESPN Core API resource with futures (betting) markets for this season. |
 | `leaders_$ref` | String | URL of the ESPN Core API resource with statistical leaders for this season. |
@@ -703,8 +703,8 @@ Deprecated, removed in 0.4.0. Season week power index.
 | `projectedl` | Float64 | Projected number of regular-season losses for the team, from the power index model. |
 | `projectedt` | Float64 | Projected number of regular-season ties for the team, from the power index model. |
 | `record` | Float64 |  |
-| `probwinout` | Float64 | Model probability that the team wins all of its remaining regular-season games, on a 0-100 percentage scale (e.g., 0.9). |
-| `probwinconf` | String | Model probability that the team wins its conference, on a 0-100 percentage scale (e.g., 64.6), stored as text. |
+| `probwinout` | Float64 | Model probability that the team wins all of its remaining games, including any conference championship game, on a 0-100 percentage scale (e.g., 0.9). |
+| `probwinconf` | String | Model probability that the team wins its conference, on a 0-100 percentage scale, stored as text (empty where the league has no conference title). |
 | `sosremainingrank` | Float64 | The team's league rank for strength of its remaining schedule. |
 | `accomplishment` | String | Power index measure of the team's accomplishments to date, such as results weighed against schedule difficulty, stored as text. |
 | `accomplishmentrank` | Float64 | The team's league rank on the accomplishment measure. |
@@ -721,7 +721,7 @@ Deprecated, removed in 0.4.0. Season week power index.
 | `epaoffense` | Float64 | Offensive component of the team's FPI: the offense's contribution to the expected point margin against an average opponent, in points. |
 | `epadefense` | Float64 | Defensive component of the team's FPI: the defense's contribution to the expected point margin against an average opponent, in points. |
 | `epaspecialteams` | Float64 | Special-teams component of the team's FPI: the special teams' contribution to the expected point margin against an average opponent, in points. |
-| `probwindiv` | Float64 | Model probability that the team wins its division, on a 0-100 percentage scale (e.g., 68.9). |
+| `probwindiv` | Float64 | Model probability that the team wins its division, on a 0-100 percentage scale (e.g., 64.6). |
 | `offefficiency` | Float64 | Offensive efficiency on a 0-100 scale, based on the offense's contribution to scoring (e.g., 73.2). |
 | `offefficiencyrank` | Float64 | The team's league rank in offensive efficiency, where 1 is best. |
 | `defefficiency` | Float64 | Defensive efficiency on a 0-100 scale, based on the defense's contribution to scoring. |

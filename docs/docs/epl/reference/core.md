@@ -26,7 +26,7 @@ toc_max_heading_level: 2
 | [espn_epl_game_plays](core/game.md#espn_epl_game_plays) | Event plays. |
 | [espn_epl_game_play](core/game.md#espn_epl_game_play) | Event play. |
 | [espn_epl_game_play_personnel](core/game.md#espn_epl_game_play_personnel) | Event play personnel. |
-| [espn_epl_game_situation](core/game.md#espn_epl_game_situation) | Event situation. |
+| [espn_epl_game_situation](core/game-2.md#espn_epl_game_situation) | Event situation. |
 | [espn_epl_game_status](core/game-2.md#espn_epl_game_status) | Event status. |
 | [espn_epl_game_officials](core/game-2.md#espn_epl_game_officials) | Event officials. |
 | [espn_epl_game_broadcasts](core/game-2.md#espn_epl_game_broadcasts) | Event broadcasts. |

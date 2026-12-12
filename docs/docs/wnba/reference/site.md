@@ -47,7 +47,7 @@ Scoreboard.
 | `status_type_detail` | String | Full status text shown for the game (e.g., "Final"); while live it carries the clock and period. |
 | `status_type_short_detail` | String | Abbreviated status text shown on the scoreboard (e.g., "Final"). |
 | `status_clock` | Float64 | Game clock in seconds as ESPN reports it: time remaining in the period for clock sports, elapsed seconds for soccer (e.g. 5400.0 at full time); 0.0 once a game has ended. |
-| `status_display_clock` | String | Game clock as ESPN displays it: minutes and seconds in most sports (e.g., "0:00"), or seconds with a decimal late in a basketball period (e.g., "0.0"). |
+| `status_display_clock` | String | Game clock as ESPN displays it: minutes and seconds in most sports (e.g., "0:00"), seconds with a decimal late in a basketball period (e.g., "0.0"), or elapsed minutes with stoppage time in soccer (e.g., "90'+12'"). |
 | `status_period` | Int64 | Current or final period number (quarter, half, inning or period, depending on the sport). |
 | `neutral_site` | Boolean | Whether the match is played at a neutral venue. |
 | `conference_competition` | Boolean | Whether the game is played between teams of the same conference. |
@@ -584,8 +584,8 @@ Conferences.
 | col_name | type | description |
 |---|---|---|
 | `group_id` | Int64 | ESPN group id. |
-| `name` | String | Name of the conference or division group (e.g., "Eastern Conference", "Atlantic"). |
-| `abbreviation` | String | Short abbreviation of the conference or division group (e.g., "East", "AT"). |
+| `name` | String | Name of the conference or division group. |
+| `abbreviation` | String | Short abbreviation of the conference or division group. |
 | `short_name` | String | Short display name. |
 | `is_conference` | Boolean | Whether this group is a conference. |
 | `parent_group_id` | Int64 | Unique identifier for parent group. |
@@ -780,7 +780,7 @@ Team.
 | `team_links` | String | JSON-encoded list of ESPN web links for the team (e.g., clubhouse), each with href, rel, text and language. |
 | `team_location` | String | Location portion of the team name, usually the city or region (e.g., "Chicago"). |
 | `team_logos` | String | JSON-encoded list of team logo image nodes, each with href, width, height, rel and last-updated timestamp. |
-| `team_name` | String | Team nickname without the location (e.g., "Bulls"). |
+| `team_name` | String | Team nickname without the location. |
 | `team_next_event` | String | JSON-encoded list of the team's upcoming scheduled event(s). |
 | `team_record_items` | String | JSON-encoded list of the team's record entries (e.g., overall, home, road), each with a summary and stats. |
 | `team_short_display_name` | String | Shortened team display name, typically the nickname (e.g., "Bulls"). |

@@ -89,7 +89,7 @@ Summary.
 | `season_type` | Int64 | ESPN season-phase numeric code (1=pre-season, 2=regular season, 3=postseason, 4=off-season). |
 | `season_slug` | String |  |
 | `league_id` | String | ESPN numeric identifier for the league or competition. |
-| `league_name` | String | Full name of the league the game belongs to (e.g., "NCAA - Football"). |
+| `league_name` | String | Full name of the league or competition the game belongs to. |
 | `league_abbreviation` | String | Abbreviation for the league or competition the game belongs to. |
 | `competition_id` | String | ESPN numeric identifier for the primary competition (game) in the header. |
 | `competition_date` | String | Date and time of the competition as recorded in the game header. |
@@ -164,7 +164,7 @@ Summary.
 | col_name | type | description |
 |---|---|---|
 | `venue_id` | String | ESPN identifier for the venue where the game was played (e.g., "5348"). |
-| `venue_full_name` | String | Full name of the venue where the game was played (e.g., "Mercedes-Benz Stadium"). |
+| `venue_full_name` | String | Full name of the venue where the game was played. |
 | `venue_short_name` | String | Abbreviated or shortened display name for the venue where the game was played. |
 | `venue_city` | String | City where the venue is located (e.g., "Atlanta"). |
 | `venue_country` | String | Country name for the venue where the game was played. |
@@ -398,8 +398,8 @@ Conferences.
 | col_name | type | description |
 |---|---|---|
 | `group_id` | Int64 |  |
-| `name` | String | Name of the conference or division group (e.g., "Eastern Conference", "Atlantic"). |
-| `abbreviation` | String | Short abbreviation of the conference or division group (e.g., "East", "AT"). |
+| `name` | String | Name of the conference or division group. |
+| `abbreviation` | String | Short abbreviation of the conference or division group. |
 | `short_name` | String |  |
 | `is_conference` | Boolean |  |
 | `parent_group_id` | Int64 |  |

@@ -45,7 +45,7 @@ Scoreboard.
 | `status_type_detail` | String | Full status text shown for the game (e.g., "Final"); while live it carries the clock and period. |
 | `status_type_short_detail` | String | Abbreviated status text shown on the scoreboard (e.g., "Final"). |
 | `status_clock` | Float64 | Game clock in seconds as ESPN reports it: time remaining in the period for clock sports, elapsed seconds for soccer (e.g. 5400.0 at full time); 0.0 once a game has ended. |
-| `status_display_clock` | String | Game clock as ESPN displays it: minutes and seconds in most sports (e.g., "0:00"), or seconds with a decimal late in a basketball period (e.g., "0.0"). |
+| `status_display_clock` | String | Game clock as ESPN displays it: minutes and seconds in most sports (e.g., "0:00"), seconds with a decimal late in a basketball period (e.g., "0.0"), or elapsed minutes with stoppage time in soccer (e.g., "90'+12'"). |
 | `status_period` | Int64 | Current or final period number (quarter, half, inning or period, depending on the sport). |
 | `neutral_site` | Boolean | Whether the match is played at a neutral venue. |
 | `conference_competition` | Boolean | Whether the game is played between teams of the same conference. |
@@ -569,8 +569,8 @@ Conferences.
 | col_name | type | description |
 |---|---|---|
 | `group_id` | Int64 |  |
-| `name` | String | Name of the conference or division group (e.g., "Eastern Conference", "Atlantic"). |
-| `abbreviation` | String | Short abbreviation of the conference or division group (e.g., "East", "AT"). |
+| `name` | String | Name of the conference or division group. |
+| `abbreviation` | String | Short abbreviation of the conference or division group. |
 | `short_name` | String |  |
 | `is_conference` | Boolean |  |
 | `parent_group_id` | Int64 |  |

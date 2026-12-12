@@ -227,7 +227,7 @@ Retrieve one coach by their numeric ID.
 
 | col_name | type | description |
 |---|---|---|
-| `id` | Int64 | ESPN numeric identifier for the coach, as used in the Core API coach URL. |
+| `id` | Int64 | Numeric identifier of the coach in the source's own id system. |
 | `bio` | String | Free-text biographical summary of the coach's career and background. |
 | `birth_city` | String | Birth city. |
 | `birth_country3code` | String | Prospect birth country three-letter code. |
@@ -238,7 +238,7 @@ Retrieve one coach by their numeric ID.
 | `deceased` | Boolean | Whether the player is deceased. |
 | `description` | String | Full text description of the event. |
 | `featured_image` | String | URL of the featured promotional image associated with the coach's NHL profile. |
-| `first_name` | String | Coach's given name (e.g., "Lee"). |
+| `first_name` | String | Coach's given name. |
 | `full_name` | String | Player full name. |
 | `history` | String |  |
 | `hockey_hof_link` | String | URL to the coach's page on the Hockey Hall of Fame website, if inducted. |
@@ -247,7 +247,7 @@ Retrieve one coach by their numeric ID.
 | `in_us_hockey_hof` | Boolean | Whether the player is in the US Hockey Hall of Fame. |
 | `instagram` | String | Instagram profile handle or URL associated with the coach. |
 | `is_active` | Boolean | Whether the team is active. |
-| `last_name` | String | Coach's family name (e.g., "Mazzilli"). |
+| `last_name` | String | Coach's family name. |
 | `nationality_code` | String | Nationality code of the official. |
 | `player_id` | Int64 | Unique player identifier. |
 | `stanley_cup` | Int64 | Number of Stanley Cup championships won by the coach as a head coach. |

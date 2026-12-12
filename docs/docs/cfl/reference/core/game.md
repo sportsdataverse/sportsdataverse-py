@@ -1,11 +1,11 @@
 ---
-title: "CFL — ESPN core API (v2) — Game: competition–situation"
-sidebar_label: "Game: competition–situation"
+title: "CFL — ESPN core API (v2) — Game: competition–play"
+sidebar_label: "Game: competition–play"
 sidebar_position: 1
-description: "CFL — ESPN core API (v2) — Game: competition–situation — function reference in sdv-py, the SportsDataverse Python package."
+description: "CFL — ESPN core API (v2) — Game: competition–play — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---
-# CFL — ESPN core API (v2) — Game: competition–situation
+# CFL — ESPN core API (v2) — Game: competition–play
 
 ## espn_cfl_game_competition
 
@@ -857,54 +857,4 @@ No returns table is published for this endpoint: parser: parse_items returns no 
 
 ```python
 espn_cfl_game_play_personnel(event_id='401584793', play_id='1')
-```
-
-## espn_cfl_game_situation
-
-Event situation.
-
-**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/cfl/events/{event_id}/competitions/{cid}/situation`
-
-**Valid URL:** [https://sports.core.api.espn.com/v2/sports/football/leagues/cfl/events/401584793/competitions/401584793/situation](https://sports.core.api.espn.com/v2/sports/football/leagues/cfl/events/401584793/competitions/401584793/situation)
-
-| API Parameter | Python | Pattern | Required | Nullable | Description |
-|---|---|:---:|:---:|:---:|---|
-| `event_id` | `event_id` |  | `Y` |  | event_id path parameter. |
-| `cid` | `cid` |  |  | `Y` | cid path parameter. |
-
-### Returns {#espn_cfl_game_situation-returns}
-
-**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
-
-| col_name | type | description |
-|---|---|---|
-| `$ref` | String | URL of the ESPN Core API event situation resource for this game, which holds the live foul, timeout and last-play state. |
-| `away_fouls_bonus_state` | String | Foul bonus status of the away team in the current period (e.g., "DOUBLE"). |
-| `away_fouls_fouls_to_give` | Int64 | Number of team fouls the away team can still commit in the current period before the opponent is awarded bonus free throws. |
-| `away_fouls_team_fouls` | Int64 | Total team fouls committed by the away team over the game so far. |
-| `away_fouls_team_fouls_current` | Int64 | Team fouls committed by the away team in the current period. |
-| `away_timeouts_timeouts_current` | Int64 | Number of timeouts the away team has used. |
-| `away_timeouts_timeouts_remaining_current` | Int64 | Number of timeouts the away team has remaining in the current period. |
-| `home_fouls_bonus_state` | String | Foul bonus status of the home team in the current period (e.g., "DOUBLE"). |
-| `home_fouls_fouls_to_give` | Int64 | Number of team fouls the home team can still commit in the current period before the opponent is awarded bonus free throws. |
-| `home_fouls_team_fouls` | Int64 | Total team fouls committed by the home team over the game so far. |
-| `home_fouls_team_fouls_current` | Int64 | Team fouls committed by the home team in the current period. |
-| `home_timeouts_timeouts_current` | Int64 | Number of timeouts the home team has used. |
-| `home_timeouts_timeouts_remaining_current` | Int64 | Number of timeouts the home team has remaining in the current period. |
-| `last_play_$ref` | String | URL of the ESPN Core API play resource for the most recent play in the game. |
-
-**`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
-
-### Raises {#espn_cfl_game_situation-raises}
-
-| Exception | Description |
-|---|---|
-| `NoDataError` | The host answered 404 -- the requested resource does not exist. |
-| `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
-| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
-
-### Example {#espn_cfl_game_situation-example}
-
-```python
-espn_cfl_game_situation(event_id='401584793')
 ```

@@ -216,8 +216,8 @@ Conferences.
 | col_name | type | description |
 |---|---|---|
 | `group_id` | Int64 |  |
-| `name` | String | Name of the conference or division group (e.g., "Eastern Conference", "Atlantic"). |
-| `abbreviation` | String | Short abbreviation of the conference or division group (e.g., "East", "AT"). |
+| `name` | String | Name of the conference or division group. |
+| `abbreviation` | String | Short abbreviation of the conference or division group. |
 | `short_name` | String |  |
 | `is_conference` | Boolean |  |
 | `parent_group_id` | Int64 |  |
@@ -382,7 +382,7 @@ Team.
 | `team_links` | String | JSON-encoded list of ESPN web links for the team (e.g., clubhouse), each with href, rel, text and language. |
 | `team_location` | String | Location portion of the team name, usually the city or region (e.g., "Chicago"). |
 | `team_logos` | String | JSON-encoded list of team logo image nodes, each with href, width, height, rel and last-updated timestamp. |
-| `team_name` | String | Team nickname without the location (e.g., "Bulls"). |
+| `team_name` | String | Team nickname without the location. |
 | `team_next_event` | String | JSON-encoded list of the team's upcoming scheduled event(s). |
 | `team_record_items` | String | JSON-encoded list of the team's record entries (e.g., overall, home, road), each with a summary and stats. |
 | `team_short_display_name` | String | Shortened team display name, typically the nickname (e.g., "Bulls"). |

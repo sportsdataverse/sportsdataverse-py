@@ -355,7 +355,7 @@ Deprecated, removed in 0.4.0. Venue.
 | `full_name` | String | Full official name of the venue (e.g., "Burke-Tarr Stadium"). |
 | `grass` | Boolean | Whether the venue's playing surface is natural grass (true) or artificial turf (false). |
 | `guid` | String | ESPN globally unique identifier (UUID string) for the venue. |
-| `id` | Int64 | ESPN numeric identifier for the venue, used in the Core API venue URL (e.g., 3663). |
+| `id` | Int64 | Numeric identifier of the venue in the source's own id system. |
 | `images` | String |  |
 | `indoor` | Boolean | Whether the venue is an indoor (enclosed or domed) stadium (true) or an outdoor one (false). |
 
@@ -449,7 +449,7 @@ Deprecated, removed in 0.4.0. Franchise.
 | `abbreviation` | String | Short alphabetic code for the franchise (e.g., "BOS"). |
 | `color` | String | Primary brand color of the franchise as a hex RGB string without the leading hash (e.g., "008348"). |
 | `display_name` | String | Full franchise name combining location and nickname (e.g., "Boston Celtics"). |
-| `id` | Int64 | ESPN numeric identifier of the franchise. |
+| `id` | Int64 | Numeric identifier of the franchise in the source's own id system. |
 | `is_active` | Boolean | Whether the franchise is currently active in the league. |
 | `location` | String | City or region the franchise represents (e.g., "Boston"). |
 | `name` | String | Franchise nickname without the location (e.g., "Celtics"). |
@@ -513,9 +513,9 @@ Deprecated, removed in 0.4.0. Coach.
 | `career_records` | String | JSON-encoded list of '$ref' links to the ESPN Core API career record resources for this coach. |
 | `coach_seasons` | String | JSON-encoded list of '$ref' links to the ESPN Core API coach-season resources, one per season in which the coach managed. |
 | `experience` | Int64 | Number of years of experience the coach has, as an integer (e.g., 2). |
-| `first_name` | String | Coach's given name (e.g., "Lee"). |
-| `id` | Int64 | ESPN numeric identifier for the coach, as used in the Core API coach URL. |
-| `last_name` | String | Coach's family name (e.g., "Mazzilli"). |
+| `first_name` | String | Coach's given name. |
+| `id` | Int64 | Numeric identifier of the coach in the source's own id system. |
+| `last_name` | String | Coach's family name. |
 | `uid` | String | ESPN universal identifier for the coach, combining sport, league and coach ids (e.g., "s:1~l:10~co:1"). |
 | `birth_place_city` | String | City where the coach was born (e.g., "Brooklyn"). |
 | `birth_place_state` | String | Two-letter state abbreviation of the coach's birthplace (e.g., "NY"). |

@@ -69,13 +69,13 @@ Event situation.
 | `away_fouls_fouls_to_give` | Int64 | Number of team fouls the away team can still commit in the current period before the opponent is awarded bonus free throws. |
 | `away_fouls_team_fouls` | Int64 | Total team fouls committed by the away team over the game so far. |
 | `away_fouls_team_fouls_current` | Int64 | Team fouls committed by the away team in the current period. |
-| `away_timeouts_timeouts_current` | Int64 | Number of timeouts the away team has used. |
+| `away_timeouts_timeouts_current` | Int64 | Away team's timeouts value that ESPN reports as current (the payload's timeouts.current). |
 | `away_timeouts_timeouts_remaining_current` | Int64 | Number of timeouts the away team has remaining in the current period. |
 | `home_fouls_bonus_state` | String | Foul bonus status of the home team in the current period (e.g., "DOUBLE"). |
 | `home_fouls_fouls_to_give` | Int64 | Number of team fouls the home team can still commit in the current period before the opponent is awarded bonus free throws. |
 | `home_fouls_team_fouls` | Int64 | Total team fouls committed by the home team over the game so far. |
 | `home_fouls_team_fouls_current` | Int64 | Team fouls committed by the home team in the current period. |
-| `home_timeouts_timeouts_current` | Int64 | Number of timeouts the home team has used. |
+| `home_timeouts_timeouts_current` | Int64 | Home team's timeouts value that ESPN reports as current (the payload's timeouts.current). |
 | `home_timeouts_timeouts_remaining_current` | Int64 | Number of timeouts the home team has remaining in the current period. |
 | `last_play_$ref` | String | URL of the ESPN Core API play resource for the most recent play in the game. |
 

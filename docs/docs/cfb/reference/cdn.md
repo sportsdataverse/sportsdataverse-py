@@ -177,14 +177,14 @@ One game's espn.com play-by-play page data. The gamepackageJSON block is a Site 
 | `team_id` | Int64 | Team id. |
 | `team_uid` | String | Team uid. |
 | `team_location` | String | Team location. |
-| `overall` | String | Team's overall win-loss record as a display string (e.g., "16-0"). |
+| `overall` | String | Team's overall record as a display string: wins-losses, or wins-draws-losses in soccer (e.g., "26-7-5"). |
 | `vs. conf.` | String | Team's record against conference opponents, shown as part of the standings snapshot in the box score. |
 
 **broadcasts**
 
 | col_name | type | description |
 |---|---|---|
-| `station` | String | ESPN identifier for the broadcast station or feed. |
+| `station` | String | Broadcast station or feed as the payload names it: a network or streaming name for most feeds (e.g., "ESPN+"), a numeric feed id for some radio feeds. |
 | `station_key` | String | Machine-readable key identifying the broadcasting station airing the game. |
 | `lang` | String | Language code of the broadcast (e.g., "en"). |
 | `region` | String | Broadcast region code. |
@@ -294,7 +294,7 @@ One game's espn.com play-by-play page data. The gamepackageJSON block is a Site 
 | `start_period_type` | String | Type of period in which the drive started (e.g., "quarter"). |
 | `start_period_number` | Int64 | Period or quarter number in which the drive or sequence began. |
 | `start_clock_display_value` | String | Game clock time displayed at the start of the drive or scoring sequence. |
-| `start_yard_line` | Int64 | Yard line at which the drive started, on ESPN's 0-100 field scale rather than the offense's distance from its own goal line (a drive starting at the offense's own 25 can read 75). |
+| `start_yard_line` | Int64 | Yard line at which the drive started, measured 0-100 from the home team's goal line, so the home team's own 30 reads 30 and the visitors' own 12 reads 88. |
 | `start_text` | String | Field-position text for where the drive started (e.g., "ND 25"). |
 | `end_period_type` | String | Type of period in which the drive ended (e.g., "quarter"). |
 | `end_period_number` | Int64 | Period or quarter number in which the drive or sequence ended. |
@@ -327,12 +327,12 @@ One game's espn.com play-by-play page data. The gamepackageJSON block is a Site 
 | `type_abbreviation` | String | Abbreviation of the play type (e.g., "K" for kickoff). |
 | `period_number` | Int64 | Period number. |
 | `clock_display_value` | String | Clock display value. |
-| `start_down` | Int64 | Down at the start of the play (1 to 4). |
+| `start_down` | Int64 | Down at the start of the play: 1 to 4, with 0 on kickoffs and conversion tries and -1 where a possession ends. |
 | `start_distance` | Int64 | Yards needed for a first down at the start of the play. |
 | `start_yard_line` | Int64 | Yard line where the play started. |
 | `start_yards_to_endzone` | Int64 | Yards from the line of scrimmage to the end zone at the start of the play. |
 | `start_team_id` | Int64 | ESPN team id of the team in possession at the start of the play. |
-| `end_down` | Int64 | Down at the end of the play (1 to 4). |
+| `end_down` | Int64 | Down at the end of the play: 1 to 4, with 0 on kickoffs and conversion tries and -1 where a possession ends. |
 | `end_distance` | Int64 | Yards needed for a first down at the end of the play. |
 | `end_yard_line` | Int64 | Yard line at the end of the play. |
 | `end_yards_to_endzone` | Int64 | Yards from the ball to the end zone at the end of the play. |
@@ -561,14 +561,14 @@ One game's espn.com box-score page data, parsed like a Site v2 summary. For foot
 | `team_id` | Int64 | Team id. |
 | `team_uid` | String | Team uid. |
 | `team_location` | String | Team location. |
-| `overall` | String | Team's overall win-loss record as a display string (e.g., "16-0"). |
+| `overall` | String | Team's overall record as a display string: wins-losses, or wins-draws-losses in soccer (e.g., "26-7-5"). |
 | `vs. conf.` | String | Team's record against conference opponents, shown as part of the standings snapshot in the box score. |
 
 **broadcasts**
 
 | col_name | type | description |
 |---|---|---|
-| `station` | String | ESPN identifier for the broadcast station or feed. |
+| `station` | String | Broadcast station or feed as the payload names it: a network or streaming name for most feeds (e.g., "ESPN+"), a numeric feed id for some radio feeds. |
 | `station_key` | String | Machine-readable key identifying the broadcasting station airing the game. |
 | `lang` | String | Language code of the broadcast (e.g., "en"). |
 | `region` | String | Broadcast region code. |
@@ -678,7 +678,7 @@ One game's espn.com box-score page data, parsed like a Site v2 summary. For foot
 | `start_period_type` | String | Type of period in which the drive started (e.g., "quarter"). |
 | `start_period_number` | Int64 | Period or quarter number in which the drive or sequence began. |
 | `start_clock_display_value` | String | Game clock time displayed at the start of the drive or scoring sequence. |
-| `start_yard_line` | Int64 | Yard line at which the drive started, on ESPN's 0-100 field scale rather than the offense's distance from its own goal line (a drive starting at the offense's own 25 can read 75). |
+| `start_yard_line` | Int64 | Yard line at which the drive started, measured 0-100 from the home team's goal line, so the home team's own 30 reads 30 and the visitors' own 12 reads 88. |
 | `start_text` | String | Field-position text for where the drive started (e.g., "ND 25"). |
 | `end_period_type` | String | Type of period in which the drive ended (e.g., "quarter"). |
 | `end_period_number` | Int64 | Period or quarter number in which the drive or sequence ended. |
@@ -711,12 +711,12 @@ One game's espn.com box-score page data, parsed like a Site v2 summary. For foot
 | `type_abbreviation` | String | Abbreviation of the play type (e.g., "K" for kickoff). |
 | `period_number` | Int64 | Period number. |
 | `clock_display_value` | String | Clock display value. |
-| `start_down` | Int64 | Down at the start of the play (1 to 4). |
+| `start_down` | Int64 | Down at the start of the play: 1 to 4, with 0 on kickoffs and conversion tries and -1 where a possession ends. |
 | `start_distance` | Int64 | Yards needed for a first down at the start of the play. |
 | `start_yard_line` | Int64 | Yard line where the play started. |
 | `start_yards_to_endzone` | Int64 | Yards from the line of scrimmage to the end zone at the start of the play. |
 | `start_team_id` | Int64 | ESPN team id of the team in possession at the start of the play. |
-| `end_down` | Int64 | Down at the end of the play (1 to 4). |
+| `end_down` | Int64 | Down at the end of the play: 1 to 4, with 0 on kickoffs and conversion tries and -1 where a possession ends. |
 | `end_distance` | Int64 | Yards needed for a first down at the end of the play. |
 | `end_yard_line` | Int64 | Yard line at the end of the play. |
 | `end_yards_to_endzone` | Int64 | Yards from the ball to the end zone at the end of the play. |
@@ -814,7 +814,7 @@ espn.com schedule page data, one row per game: up to 7 days starting at `date` (
 | `status_type_detail` | String | Full status text shown for the game (e.g., "Final"); while live it carries the clock and period. |
 | `status_type_short_detail` | String | Abbreviated status text shown on the scoreboard (e.g., "Final"). |
 | `status_clock` | Float64 | Game clock in seconds as ESPN reports it: time remaining in the period for clock sports, elapsed seconds for soccer (e.g. 5400.0 at full time); 0.0 once a game has ended. |
-| `status_display_clock` | String | Game clock as ESPN displays it: minutes and seconds in most sports (e.g., "0:00"), or seconds with a decimal late in a basketball period (e.g., "0.0"). |
+| `status_display_clock` | String | Game clock as ESPN displays it: minutes and seconds in most sports (e.g., "0:00"), seconds with a decimal late in a basketball period (e.g., "0.0"), or elapsed minutes with stoppage time in soccer (e.g., "90'+12'"). |
 | `status_period` | Int64 | Current or final period number (quarter, half, inning or period, depending on the sport). |
 | `neutral_site` | Boolean | Whether the match is played at a neutral venue. |
 | `conference_competition` | Boolean | Whether the game is played between teams of the same conference. |
@@ -902,7 +902,7 @@ espn.com scoreboard page data for one day (one week for football), one row per g
 | `status_type_detail` | String | Full status text shown for the game (e.g., "Final"); while live it carries the clock and period. |
 | `status_type_short_detail` | String | Abbreviated status text shown on the scoreboard (e.g., "Final"). |
 | `status_clock` | Float64 | Game clock in seconds as ESPN reports it: time remaining in the period for clock sports, elapsed seconds for soccer (e.g. 5400.0 at full time); 0.0 once a game has ended. |
-| `status_display_clock` | String | Game clock as ESPN displays it: minutes and seconds in most sports (e.g., "0:00"), or seconds with a decimal late in a basketball period (e.g., "0.0"). |
+| `status_display_clock` | String | Game clock as ESPN displays it: minutes and seconds in most sports (e.g., "0:00"), seconds with a decimal late in a basketball period (e.g., "0.0"), or elapsed minutes with stoppage time in soccer (e.g., "90'+12'"). |
 | `status_period` | Int64 | Current or final period number (quarter, half, inning or period, depending on the sport). |
 | `neutral_site` | Boolean | Whether the match is played at a neutral venue. |
 | `conference_competition` | Boolean | Whether the game is played between teams of the same conference. |
