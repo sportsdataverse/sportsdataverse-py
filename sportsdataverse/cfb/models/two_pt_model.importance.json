@@ -1,39 +1,31 @@
 {
   "model": "two_pt_model",
-  "sha256": "5558e431b1e6e467a0a54740062f3d1c76d3764db9e369d3d6c8be10c5fd99d9",
+  "sha256": "503c8f177d902e7ab969547c57306273fe1d0b59add0b9ecaba36aac83a3ea13",
   "method": "xgboost Booster.get_score: gain and cover are means per split, total_gain sums them, weight counts splits; a multiclass booster pools all its class trees",
   "features": [
     {
       "feature": "posteam_spread",
-      "gain": 3.090712786,
-      "total_gain": 71.08639526,
-      "weight": 23.0,
-      "cover": 283.1842346,
-      "share_total_gain": 0.1557227228
+      "gain": 4.660662651,
+      "total_gain": 51.26728821,
+      "weight": 11.0,
+      "cover": 493.9122925,
+      "share_total_gain": 0.1284811895
     },
     {
       "feature": "posteam_total",
-      "gain": 3.3486588,
-      "total_gain": 117.2030563,
-      "weight": 35.0,
-      "cover": 351.0162659,
-      "share_total_gain": 0.2567464419
+      "gain": 6.975087166,
+      "total_gain": 160.427002,
+      "weight": 23.0,
+      "cover": 698.2531128,
+      "share_total_gain": 0.4020468561
     },
     {
       "feature": "pos_score_diff",
-      "gain": 5.364078999,
-      "total_gain": 268.203949,
-      "weight": 50.0,
-      "cover": 313.6727295,
-      "share_total_gain": 0.5875308354
-    },
-    {
-      "feature": "era",
-      "gain": 0.0,
-      "total_gain": 0.0,
-      "weight": 0.0,
-      "cover": 0.0,
-      "share_total_gain": 0.0
+      "gain": 6.24437809,
+      "total_gain": 187.3313446,
+      "weight": 30.0,
+      "cover": 489.8219604,
+      "share_total_gain": 0.4694719544
     }
   ]
 }

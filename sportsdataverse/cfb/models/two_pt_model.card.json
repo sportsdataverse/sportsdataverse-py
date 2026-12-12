@@ -5,37 +5,15 @@
   "features": [
     "posteam_spread",
     "posteam_total",
-    "pos_score_diff",
-    "era"
+    "pos_score_diff"
   ],
-  "n_features": 4,
+  "n_features": 3,
   "label": "two_point_success",
   "training_seasons": [
     2004,
     2026
   ],
-  "label_seasons": [
-    2014,
-    2026
-  ],
-  "label_rows_by_season": {
-    "2014": 6,
-    "2015": 2,
-    "2016": 22,
-    "2017": 18,
-    "2018": 17,
-    "2019": 25,
-    "2020": 13,
-    "2021": 152,
-    "2022": 310,
-    "2023": 337,
-    "2024": 381,
-    "2025": 354,
-    "2026": 323
-  },
-  "in_sample": true,
-  "in_sample_reason": "Fit by cfbfastR-cfb-data python/cfb_model_build/model_training/cli.py train-two-pt on the rows of the training_frame (python/pbp_full.parquet, the stage-10 corpus built from the cfbfastR-cfb-raw finals reprocessed with sdv-py 9d7bfe0093 (0.2.0b1+9d7bfe00.17): 23 seasons, 2004-2026, 2,336,419 rows) that two_pt_matrix (two-point attempts with a success/failure result) keeps; no season was withheld, so every 2004-2026 score this booster produces is in-sample. n_training_rows = 1,960 is computed: that filter applied to the frame (the trainer's card carries the frame height). Out-of-season error is measured by leave-one-season-out CV (model_training/validate.py loso_cv), not by a holdout of this artifact. two_point_conv_result is null before 2014, so every fitted row is 2014-2026 (1,857 of 1,960 from 2021-2026; label_rows_by_season computed from the frame): the ordinal era feature never took values 0 or 1 in training, and pre-2014 scores are out-of-label extrapolation, not in-sample.",
-  "n_training_rows": 1960,
+  "n_training_rows": 3349,
   "hyperparameters": {
     "objective": "binary:logistic",
     "eval_metric": "logloss",
@@ -45,26 +23,34 @@
     "min_child_weight": 40
   },
   "source": "cfb_final_json",
-  "trained_date": "2026-12-01",
-  "xgb_device": "cuda",
-  "era_contract": {
-    "encoding": "ordinal",
-    "cuts": [
-      2006,
-      2013,
-      2020
-    ],
-    "buckets": [
-      "<=2006",
-      "2007-2013",
-      "2014-2020",
-      ">=2021"
-    ],
-    "note": "season <= cuts[0] -> 0, <= cuts[1] -> 1, <= cuts[2] -> 2, else 3. Both encodings share these cuts; they differ only in SHAPE.",
-    "columns": [
-      "era"
-    ]
+  "trained_date": "2026-12-12",
+  "xgb_device": "cpu",
+  "num_boost_round": 25,
+  "training_frame": "pbp_full.parquet",
+  "label_seasons": [
+    2007,
+    2026
+  ],
+  "label_rows_by_season": {
+    "2007": 1,
+    "2008": 2,
+    "2009": 1,
+    "2010": 7,
+    "2013": 1,
+    "2014": 122,
+    "2015": 179,
+    "2016": 200,
+    "2017": 188,
+    "2018": 218,
+    "2019": 182,
+    "2020": 207,
+    "2021": 252,
+    "2022": 305,
+    "2023": 351,
+    "2024": 412,
+    "2025": 383,
+    "2026": 338
   },
-  "num_boost_round": 40,
-  "training_frame": "pbp_full.parquet"
+  "in_sample": true,
+  "in_sample_reason": "Fit by cfbfastR-cfb-data python -m cfb_model_build.model_training.two_pt_gate on the rows of the training_frame (python/pbp_full.parquet, the stage-10 corpus built from the cfbfastR-cfb-raw finals reprocessed with sdv-py 9d7bfe0093 (0.2.0b1+9d7bfe00.17): 23 seasons, 2004-2026, 2,336,419 rows) that two_pt_matrix keeps: offensive touchdowns whose try sdv-py flags two_point_attempt, labelled from the scoreboard (pos_score_pts 8 = made, 6 = failed). No season was withheld, so every score this booster produces on 2007-2026 is in-sample. n_training_rows = 3,349 is that filter applied to the frame. Out-of-season error is the leave-one-season-out record in two_pt_model.gate.json, not a holdout of this artifact. ESPN's 2004-13 play text rarely carries the try, so 3,337 of the rows are 2014-2026; pre-2014 scores are out-of-label extrapolation."
 }

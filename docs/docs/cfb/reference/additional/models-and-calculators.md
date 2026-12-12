@@ -860,8 +860,8 @@ through untouched.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `df` |  |  | Frame carrying `posteam_spread`, `posteam_total`, `pos_score_diff`, plus either a `season` column or the `season` argument when the model consumes an era feature. |
-| `season` |  | `None` | Season used to derive era columns when `df` has none. |
+| `df` |  |  | Frame carrying `posteam_spread`, `posteam_total` and `pos_score_diff`, the scoring team's margin after the touchdown and before the try. A play-by-play frame without `pos_score_diff` has it taken as `pos_score_diff_start + 6`: on a touchdown row that column is the margin before the touchdown. |
+| `season` |  | `None` | Unused by this model (it consumes no era feature); accepted so every calculator shares one signature. |
 | `return_as_pandas` |  | `False` | Return a pandas DataFrame instead of polars. |
 
 **Returns**

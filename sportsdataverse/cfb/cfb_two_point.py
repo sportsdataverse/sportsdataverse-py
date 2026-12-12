@@ -25,9 +25,11 @@ and the recommendation is ``go_for_2`` iff ``two_pt_wp > xp_wp`` (else
 Probability sources
 -------------------
 * ``prob_2pt`` -- a real bundled CFB two-point model (``two_pt_model.ubj``, a
-  ``binary:logistic`` booster). Its four features, **in order**, are
-  ``posteam_spread, posteam_total, pos_score_diff, era``. cfb4th hardcodes
-  ``prob_2pt = 0.45``; we use the model instead.
+  ``binary:logistic`` booster). Its three features, **in order**, are
+  ``posteam_spread, posteam_total, pos_score_diff`` (the margin after the
+  touchdown, before the try). cfb4th hardcodes ``prob_2pt = 0.45``; we use the
+  model instead. It carries no era term: tries are labelled only from 2014, and
+  neither an era nor a season trend beat leaving it out (``two_pt_model.gate.json``).
 * ``prob_xp`` -- the empirical CFB extra-point make rate
   :data:`_XP_MAKE_PROB` (0.9851). cfb4th derives the XP probability from its
   field-goal GAM evaluated at a 2-yard kick, but the empirical CFB rate is more
@@ -53,7 +55,6 @@ import pandas as pd
 from xgboost import Booster, DMatrix
 
 from sportsdataverse.cfb.cfb_fourth_down import (
-    FD_ERA_BOUNDS,
     _ot_forced,
     _PBP_COLS,
     _flip_team_state,
@@ -90,7 +91,7 @@ _XP_MAKE_PROB: float = 0.9851
 _DECISION_COLS = ["two_pt_wp", "xp_wp", "prob_2pt", "two_pt_recommendation", "two_pt_wp_diff"]
 
 
-# --- bundled two-point model (binary:logistic, 4 features) ---
+# --- bundled two-point model (binary:logistic, 3 features) ---
 two_pt_model: Booster | None = None
 try:
     _two_pt_model_file = _cfb_resource_filename("sportsdataverse", "cfb/models/two_pt_model.ubj")
@@ -105,23 +106,12 @@ except Exception:  # pragma: no cover - defensive
 TWO_PT_MODEL_AVAILABLE: bool = two_pt_model is not None
 
 
-def _era(season: np.ndarray) -> np.ndarray:
-    """Ordinal CFB rule-era factor from season, cuts ``FD_ERA_BOUNDS``
-    (<=2006->0, <=2013->1, <=2020->2, else 3) -- the same cuts the one-hot
-    dummies use, matching the training construction in cfbfastR-cfb-data."""
-    lo, mid, hi = FD_ERA_BOUNDS
-    out = np.full(len(season), 3, dtype=np.int32)
-    out = np.where(season <= hi, 2, out)
-    out = np.where(season <= mid, 1, out)
-    out = np.where(season <= lo, 0, out)
-    return out
-
-
 def _prob_2pt(st: pd.DataFrame) -> np.ndarray:
     """P(convert two-point try) per play from the bundled CFB two-point model.
 
-    Features (in order): ``posteam_spread, posteam_total, pos_score_diff, era``.
-    Returns NaN when the model isn't bundled (callers null the decision columns).
+    Features (in order): ``posteam_spread, posteam_total, pos_score_diff``, the last
+    the margin after the touchdown. Returns NaN when the model isn't bundled (callers
+    null the decision columns).
     """
     if two_pt_model is None:
         return np.full(len(st), np.nan)
@@ -130,7 +120,6 @@ def _prob_2pt(st: pd.DataFrame) -> np.ndarray:
             "posteam_spread": st["pos_team_spread"].to_numpy().astype(float),
             "posteam_total": _posteam_total(st),
             "pos_score_diff": st["pos_score_diff_start"].to_numpy().astype(float),
-            "era": _era(st["season"].to_numpy().astype(float)),
         }
     )[TWO_PT_FEATURES]
     return two_pt_model.predict(DMatrix(X)).astype(float)

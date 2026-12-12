@@ -414,9 +414,12 @@ def calculate_two_point_probability(df, *, season=None, return_as_pandas=False):
     through untouched.
 
     Args:
-        df: Frame carrying ``posteam_spread``, ``posteam_total``, ``pos_score_diff``, plus either a ``season`` column or the
-            ``season`` argument when the model consumes an era feature.
-        season: Season used to derive era columns when ``df`` has none.
+        df: Frame carrying ``posteam_spread``, ``posteam_total`` and ``pos_score_diff``, the
+            scoring team's margin after the touchdown and before the try. A play-by-play
+            frame without ``pos_score_diff`` has it taken as ``pos_score_diff_start + 6``:
+            on a touchdown row that column is the margin before the touchdown.
+        season: Unused by this model (it consumes no era feature); accepted so every
+            calculator shares one signature.
         return_as_pandas: Return a pandas DataFrame instead of polars.
 
     Returns:
@@ -433,6 +436,9 @@ def calculate_two_point_probability(df, *, season=None, return_as_pandas=False):
             from sportsdataverse.cfb import calculate_two_point_probability
             calculate_two_point_probability(df, season=2024)
     """
+    if "pos_score_diff" not in df.columns and "pos_score_diff_start" in df.columns:
+        # the model reads the margin after the touchdown, as cfb_pbp's prob_2pt scores it
+        df = df.with_columns(pos_score_diff=pl.col("pos_score_diff_start") + 6)
     return _calculate(df, "two_pt_model", "two_pt_prob", season=season, return_as_pandas=return_as_pandas)
 
 

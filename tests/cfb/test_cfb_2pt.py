@@ -69,13 +69,13 @@ def td_rows():
     )
 
 
-def test_bundled_model_is_4_feature_logistic():
+def test_bundled_model_is_3_feature_logistic():
     assert TWO_PT_MODEL_AVAILABLE, "two_pt_model.ubj must be bundled under cfb/models/"
     from sportsdataverse.cfb.cfb_two_point import two_pt_model
 
     assert isinstance(two_pt_model, Booster)
     assert two_pt_model.feature_names == TWO_PT_FEATURES
-    assert TWO_PT_FEATURES == ["posteam_spread", "posteam_total", "pos_score_diff", "era"]
+    assert TWO_PT_FEATURES == ["posteam_spread", "posteam_total", "pos_score_diff"]
     assert abs(_XP_MAKE_PROB - 0.9851) < 1e-9
 
 
