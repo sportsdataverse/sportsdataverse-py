@@ -1,0 +1,1050 @@
+{
+  "amendments": [
+    "GRID: the first run (2026-12-12) scored 5-800; 1600 and 3200 were added because its walk-forward MAE still fell at 800. That run's walk-forward choice (400 or 800 each season) and full-window argmax (400) were the same.",
+    "Ratings: the first two runs fit efficiency_ratings with a free home term, as the lost fit did; run then moved to nfl_ratings' fit (the tapered season_hfa_prior), the estimator the shipped value serves."
+  ],
+  "criterion_argmax_by_season": {
+    "2006": 3200.0,
+    "2007": 50.0,
+    "2008": 400.0,
+    "2009": 5.0,
+    "2010": 10.0,
+    "2011": 25.0,
+    "2012": 1600.0,
+    "2013": 50.0,
+    "2014": 5.0,
+    "2015": 3200.0,
+    "2016": 1600.0,
+    "2017": 5.0,
+    "2018": 10.0,
+    "2019": 1600.0,
+    "2020": 800.0,
+    "2021": 3200.0,
+    "2022": 5.0,
+    "2023": 25.0,
+    "2024": 3200.0,
+    "2025": 3200.0
+  },
+  "criterion_argmax_full_window": 1600.0,
+  "criterion_weeks": "6+",
+  "games": 3898,
+  "gates": {
+    "failed": [],
+    "limits": {
+      "cal_slope": [
+        0.75,
+        1.35
+      ]
+    }
+  },
+  "grid": [
+    5.0,
+    10.0,
+    25.0,
+    50.0,
+    100.0,
+    200.0,
+    400.0,
+    800.0,
+    1600.0,
+    3200.0
+  ],
+  "lost_2023_fit_reproduced": {
+    "argmax_grid": 25.0,
+    "argmax_lost_grid": 25.0,
+    "surface": {
+      "10": 0.3286,
+      "100": 0.3286,
+      "1600": 0.3223,
+      "200": 0.3219,
+      "25": 0.3297,
+      "3200": 0.325,
+      "400": 0.3286,
+      "5": 0.3284,
+      "50": 0.3221,
+      "800": 0.3204
+    }
+  },
+  "out_of_sample": {
+    "argmax_vs_shipped_log_loss": {
+      "ci95": [
+        -0.006,
+        0.0185
+      ],
+      "ci_below_zero": false,
+      "dlog_loss": 0.0053,
+      "games": 129
+    },
+    "argmax_vs_shipped_mae": {
+      "ci95": [
+        -0.1972,
+        0.1148
+      ],
+      "ci_below_zero": false,
+      "dmae": -0.0279,
+      "games": 130
+    },
+    "criterion_argmax": {
+      "brier": 0.2227,
+      "brier_market": 0.202,
+      "cal_intercept": -0.308,
+      "cal_slope": 1.5117,
+      "cal_slope_market": 1.2054,
+      "cal_slope_resid_sd": 1.6254,
+      "dbrier_vs_market": 0.0206,
+      "dbrier_vs_market_ci95": [
+        0.0013,
+        0.0401
+      ],
+      "decided_games": 129,
+      "dlog_loss_vs_market": 0.0434,
+      "dlog_loss_vs_market_ci95": [
+        0.0025,
+        0.0853
+      ],
+      "dmae_vs_hfa_only": -1.3375,
+      "dmae_vs_hfa_only_ci95": [
+        -2.0113,
+        -0.614
+      ],
+      "dmae_vs_market": 0.7278,
+      "dmae_vs_market_ci95": [
+        0.2598,
+        1.1806
+      ],
+      "ece": 0.0932,
+      "ece_market": 0.0637,
+      "games": 130,
+      "log_loss": 0.6344,
+      "log_loss_market": 0.591,
+      "mae": 9.8548,
+      "mae_hfa_only": 11.1923,
+      "mae_hfa_only_market_games": 11.1923,
+      "mae_market": 9.1269,
+      "market_games": 130,
+      "ridge_lambda": 1600.0,
+      "rmse": 12.5402,
+      "winner_accuracy": 0.6124
+    },
+    "games": 130,
+    "plays": {
+      "corr_adj_vs_raw_net_last_week": {
+        "10": 0.9793,
+        "100": 0.9848,
+        "1600": 0.9976,
+        "200": 0.9885,
+        "25": 0.9804,
+        "3200": 0.9984,
+        "400": 0.9925,
+        "5": 0.9789,
+        "50": 0.9821,
+        "800": 0.9957
+      },
+      "rows": 33773,
+      "sha256_12": "eb2860199117"
+    },
+    "season": 2026,
+    "shipped": {
+      "brier": 0.2199,
+      "brier_market": 0.202,
+      "cal_intercept": -0.3086,
+      "cal_slope": 1.4433,
+      "cal_slope_market": 1.2054,
+      "cal_slope_resid_sd": 1.5547,
+      "dbrier_vs_market": 0.0179,
+      "dbrier_vs_market_ci95": [
+        -0.0009,
+        0.0376
+      ],
+      "decided_games": 129,
+      "dlog_loss_vs_market": 0.0381,
+      "dlog_loss_vs_market_ci95": [
+        -0.0026,
+        0.0808
+      ],
+      "dmae_vs_hfa_only": -1.3116,
+      "dmae_vs_hfa_only_ci95": [
+        -1.9145,
+        -0.6878
+      ],
+      "dmae_vs_market": 0.7558,
+      "dmae_vs_market_ci95": [
+        0.2702,
+        1.2351
+      ],
+      "ece": 0.086,
+      "ece_market": 0.0637,
+      "games": 130,
+      "log_loss": 0.6291,
+      "log_loss_market": 0.591,
+      "mae": 9.8827,
+      "mae_hfa_only": 11.1944,
+      "mae_hfa_only_market_games": 11.1944,
+      "mae_market": 9.1269,
+      "market_games": 130,
+      "ridge_lambda": 25.0,
+      "rmse": 12.6521,
+      "winner_accuracy": 0.6589
+    },
+    "through_week": 14
+  },
+  "plays_by_season": {
+    "2006": {
+      "corr_adj_vs_raw_net_last_week": {
+        "10": 0.9452,
+        "100": 0.9618,
+        "1600": 0.9957,
+        "200": 0.9724,
+        "25": 0.9487,
+        "3200": 0.9975,
+        "400": 0.9832,
+        "5": 0.9439,
+        "50": 0.9538,
+        "800": 0.9913
+      },
+      "rows": 44321,
+      "sha256_12": "f21e20b9b3c0"
+    },
+    "2007": {
+      "corr_adj_vs_raw_net_last_week": {
+        "10": 0.9686,
+        "100": 0.9789,
+        "1600": 0.9972,
+        "200": 0.9851,
+        "25": 0.9708,
+        "3200": 0.9976,
+        "400": 0.9911,
+        "5": 0.9678,
+        "50": 0.974,
+        "800": 0.9953
+      },
+      "rows": 44411,
+      "sha256_12": "ec1dac09faa9"
+    },
+    "2008": {
+      "corr_adj_vs_raw_net_last_week": {
+        "10": 0.9528,
+        "100": 0.9676,
+        "1600": 0.9967,
+        "200": 0.9769,
+        "25": 0.956,
+        "3200": 0.9979,
+        "400": 0.9863,
+        "5": 0.9517,
+        "50": 0.9605,
+        "800": 0.9932
+      },
+      "rows": 43982,
+      "sha256_12": "ee5948b2aaf3"
+    },
+    "2009": {
+      "corr_adj_vs_raw_net_last_week": {
+        "10": 0.968,
+        "100": 0.9775,
+        "1600": 0.9973,
+        "200": 0.9834,
+        "25": 0.97,
+        "3200": 0.9986,
+        "400": 0.9896,
+        "5": 0.9672,
+        "50": 0.9729,
+        "800": 0.9944
+      },
+      "rows": 44595,
+      "sha256_12": "28266ca077d8"
+    },
+    "2010": {
+      "corr_adj_vs_raw_net_last_week": {
+        "10": 0.9487,
+        "100": 0.965,
+        "1600": 0.9973,
+        "200": 0.9757,
+        "25": 0.9521,
+        "3200": 0.9978,
+        "400": 0.9864,
+        "5": 0.9475,
+        "50": 0.9571,
+        "800": 0.994
+      },
+      "rows": 44991,
+      "sha256_12": "f1348de81a7e"
+    },
+    "2011": {
+      "corr_adj_vs_raw_net_last_week": {
+        "10": 0.9865,
+        "100": 0.9902,
+        "1600": 0.9978,
+        "200": 0.9926,
+        "25": 0.9873,
+        "3200": 0.998,
+        "400": 0.995,
+        "5": 0.9862,
+        "50": 0.9884,
+        "800": 0.9969
+      },
+      "rows": 45441,
+      "sha256_12": "198fc8c234d7"
+    },
+    "2012": {
+      "corr_adj_vs_raw_net_last_week": {
+        "10": 0.9673,
+        "100": 0.9762,
+        "1600": 0.9973,
+        "200": 0.9822,
+        "25": 0.9691,
+        "3200": 0.9983,
+        "400": 0.9889,
+        "5": 0.9667,
+        "50": 0.9718,
+        "800": 0.9943
+      },
+      "rows": 45829,
+      "sha256_12": "8b2df3e42ea4"
+    },
+    "2013": {
+      "corr_adj_vs_raw_net_last_week": {
+        "10": 0.9688,
+        "100": 0.9778,
+        "1600": 0.9963,
+        "200": 0.9837,
+        "25": 0.9707,
+        "3200": 0.9969,
+        "400": 0.9897,
+        "5": 0.9681,
+        "50": 0.9734,
+        "800": 0.9941
+      },
+      "rows": 46255,
+      "sha256_12": "0dbe0611d9e3"
+    },
+    "2014": {
+      "corr_adj_vs_raw_net_last_week": {
+        "10": 0.9707,
+        "100": 0.9798,
+        "1600": 0.998,
+        "200": 0.9855,
+        "25": 0.9726,
+        "3200": 0.9988,
+        "400": 0.9914,
+        "5": 0.97,
+        "50": 0.9754,
+        "800": 0.9958
+      },
+      "rows": 45673,
+      "sha256_12": "5f0c365c8ab7"
+    },
+    "2015": {
+      "corr_adj_vs_raw_net_last_week": {
+        "10": 0.9215,
+        "100": 0.9523,
+        "1600": 0.9957,
+        "200": 0.9686,
+        "25": 0.9285,
+        "3200": 0.9972,
+        "400": 0.9826,
+        "5": 0.9189,
+        "50": 0.9382,
+        "800": 0.9915
+      },
+      "rows": 46141,
+      "sha256_12": "8772debec87c"
+    },
+    "2016": {
+      "corr_adj_vs_raw_net_last_week": {
+        "10": 0.9783,
+        "100": 0.9836,
+        "1600": 0.997,
+        "200": 0.9873,
+        "25": 0.9794,
+        "3200": 0.998,
+        "400": 0.9914,
+        "5": 0.978,
+        "50": 0.981,
+        "800": 0.9949
+      },
+      "rows": 45707,
+      "sha256_12": "19bbbde1d3bd"
+    },
+    "2017": {
+      "corr_adj_vs_raw_net_last_week": {
+        "10": 0.9779,
+        "100": 0.9836,
+        "1600": 0.9974,
+        "200": 0.9876,
+        "25": 0.979,
+        "3200": 0.9981,
+        "400": 0.992,
+        "5": 0.9774,
+        "50": 0.9808,
+        "800": 0.9955
+      },
+      "rows": 45268,
+      "sha256_12": "cf7dd33bc317"
+    },
+    "2018": {
+      "corr_adj_vs_raw_net_last_week": {
+        "10": 0.9747,
+        "100": 0.9824,
+        "1600": 0.9963,
+        "200": 0.9871,
+        "25": 0.9763,
+        "3200": 0.9967,
+        "400": 0.9917,
+        "5": 0.9741,
+        "50": 0.9787,
+        "800": 0.9948
+      },
+      "rows": 45120,
+      "sha256_12": "87013e8edcb5"
+    },
+    "2019": {
+      "corr_adj_vs_raw_net_last_week": {
+        "10": 0.9779,
+        "100": 0.9841,
+        "1600": 0.9975,
+        "200": 0.9883,
+        "25": 0.9792,
+        "3200": 0.9978,
+        "400": 0.9926,
+        "5": 0.9774,
+        "50": 0.9811,
+        "800": 0.996
+      },
+      "rows": 45339,
+      "sha256_12": "74b53f06d0da"
+    },
+    "2020": {
+      "corr_adj_vs_raw_net_last_week": {
+        "10": 0.9678,
+        "100": 0.9764,
+        "1600": 0.9959,
+        "200": 0.9821,
+        "25": 0.9696,
+        "3200": 0.9971,
+        "400": 0.9882,
+        "5": 0.9672,
+        "50": 0.9723,
+        "800": 0.993
+      },
+      "rows": 45406,
+      "sha256_12": "0ce14f9a87bb"
+    },
+    "2021": {
+      "corr_adj_vs_raw_net_last_week": {
+        "10": 0.9804,
+        "100": 0.9848,
+        "1600": 0.9973,
+        "200": 0.9879,
+        "25": 0.9813,
+        "3200": 0.9985,
+        "400": 0.9916,
+        "5": 0.9801,
+        "50": 0.9826,
+        "800": 0.9949
+      },
+      "rows": 47651,
+      "sha256_12": "ebd2821eec4b"
+    },
+    "2022": {
+      "corr_adj_vs_raw_net_last_week": {
+        "10": 0.9813,
+        "100": 0.9858,
+        "1600": 0.9976,
+        "200": 0.989,
+        "25": 0.9822,
+        "3200": 0.9982,
+        "400": 0.9927,
+        "5": 0.981,
+        "50": 0.9836,
+        "800": 0.9958
+      },
+      "rows": 47157,
+      "sha256_12": "f947ab791cd6"
+    },
+    "2023": {
+      "corr_adj_vs_raw_net_last_week": {
+        "10": 0.9746,
+        "100": 0.9803,
+        "1600": 0.9967,
+        "200": 0.9845,
+        "25": 0.9758,
+        "3200": 0.9978,
+        "400": 0.9895,
+        "5": 0.9742,
+        "50": 0.9774,
+        "800": 0.9939
+      },
+      "rows": 47399,
+      "sha256_12": "bc39b00b0e61"
+    },
+    "2024": {
+      "corr_adj_vs_raw_net_last_week": {
+        "10": 0.9849,
+        "100": 0.9879,
+        "1600": 0.9976,
+        "200": 0.9902,
+        "25": 0.9855,
+        "3200": 0.9984,
+        "400": 0.9931,
+        "5": 0.9847,
+        "50": 0.9864,
+        "800": 0.9958
+      },
+      "rows": 47274,
+      "sha256_12": "35c6b0ee1500"
+    },
+    "2025": {
+      "corr_adj_vs_raw_net_last_week": {
+        "10": 0.9751,
+        "100": 0.981,
+        "1600": 0.9969,
+        "200": 0.9853,
+        "25": 0.9763,
+        "3200": 0.998,
+        "400": 0.9901,
+        "5": 0.9747,
+        "50": 0.9781,
+        "800": 0.9943
+      },
+      "rows": 46452,
+      "sha256_12": "aa0498d38109"
+    }
+  },
+  "plots": [
+    "reliability_ridge_lambda.png",
+    "surface_ridge_lambda.png"
+  ],
+  "provenance": {
+    "dependencies_modified_vs_head": false,
+    "dependencies_sha256_12": {
+      "sportsdataverse/_common/ratings.py": "c3afc2b11245",
+      "sportsdataverse/nfl/nfl_prediction_constants.py": "5fdc64fc9f3f",
+      "sportsdataverse/nfl/nfl_ratings.py": "715bb727a21b",
+      "tools/models/nfl_prediction/fit_pregame.py": "b2cb0886a22b"
+    },
+    "git_head": "3c0cca75f0cc466d60d270b4e7fade51913aa2b6",
+    "script_modified_vs_head": false,
+    "script_sha256_12": "699b30d0a14d",
+    "sportsdataverse": "0.2.0"
+  },
+  "recommendation": {
+    "change": true,
+    "ridge_lambda": 1600.0,
+    "rule": "change only if the walk-forward choice beats the shipped value on paired walk-forward MAE ((season, week) cluster 95% CI upper bound below zero); the value is then the full-window criterion argmax"
+  },
+  "seasons": [
+    2006,
+    2025
+  ],
+  "shipped": 25.0,
+  "walk_forward": {
+    "by_value": [
+      {
+        "criterion": 0.3479,
+        "criterion_test_seasons": 0.3456,
+        "dlog_loss_vs_shipped": 0.0016,
+        "dmae_vs_shipped": 0.0236,
+        "dmae_vs_shipped_ci95": [
+          0.0127,
+          0.0349
+        ],
+        "mean_corr_adj_vs_raw_net_last_week": 0.9678,
+        "ridge_lambda": 5.0,
+        "wf_brier": 0.2252,
+        "wf_brier_market": 0.2069,
+        "wf_cal_intercept": -0.0362,
+        "wf_cal_slope": 0.9901,
+        "wf_cal_slope_market": 1.0855,
+        "wf_cal_slope_resid_sd": 1.1114,
+        "wf_dbrier_vs_market": 0.0183,
+        "wf_decided_games": 2942,
+        "wf_dlog_loss_vs_market": 0.0409,
+        "wf_dmae_vs_hfa_only": -0.6859,
+        "wf_dmae_vs_market": 0.598,
+        "wf_ece": 0.0258,
+        "wf_ece_market": 0.0208,
+        "wf_games": 2949,
+        "wf_log_loss": 0.6414,
+        "wf_log_loss_market": 0.6004,
+        "wf_mae": 10.631,
+        "wf_mae_hfa_only": 11.317,
+        "wf_mae_hfa_only_market_games": 11.317,
+        "wf_mae_market": 10.0331,
+        "wf_market_games": 2949,
+        "wf_rmse": 13.6503,
+        "wf_winner_accuracy": 0.6292
+      },
+      {
+        "criterion": 0.3482,
+        "criterion_test_seasons": 0.3457,
+        "dlog_loss_vs_shipped": 0.0011,
+        "dmae_vs_shipped": 0.0167,
+        "dmae_vs_shipped_ci95": [
+          0.0091,
+          0.0247
+        ],
+        "mean_corr_adj_vs_raw_net_last_week": 0.9686,
+        "ridge_lambda": 10.0,
+        "wf_brier": 0.225,
+        "wf_brier_market": 0.2069,
+        "wf_cal_intercept": -0.0363,
+        "wf_cal_slope": 0.9913,
+        "wf_cal_slope_market": 1.0855,
+        "wf_cal_slope_resid_sd": 1.1124,
+        "wf_dbrier_vs_market": 0.0181,
+        "wf_decided_games": 2942,
+        "wf_dlog_loss_vs_market": 0.0404,
+        "wf_dmae_vs_hfa_only": -0.6928,
+        "wf_dmae_vs_market": 0.5911,
+        "wf_ece": 0.026,
+        "wf_ece_market": 0.0208,
+        "wf_games": 2949,
+        "wf_log_loss": 0.6409,
+        "wf_log_loss_market": 0.6004,
+        "wf_mae": 10.6242,
+        "wf_mae_hfa_only": 11.317,
+        "wf_mae_hfa_only_market_games": 11.317,
+        "wf_mae_market": 10.0331,
+        "wf_market_games": 2949,
+        "wf_rmse": 13.6401,
+        "wf_winner_accuracy": 0.6305
+      },
+      {
+        "criterion": 0.3485,
+        "criterion_test_seasons": 0.346,
+        "dlog_loss_vs_shipped": 0.0,
+        "dmae_vs_shipped": 0.0,
+        "dmae_vs_shipped_ci95": [
+          0.0,
+          0.0
+        ],
+        "mean_corr_adj_vs_raw_net_last_week": 0.9705,
+        "ridge_lambda": 25.0,
+        "wf_brier": 0.2245,
+        "wf_brier_market": 0.2069,
+        "wf_cal_intercept": -0.0365,
+        "wf_cal_slope": 0.9943,
+        "wf_cal_slope_market": 1.0855,
+        "wf_cal_slope_resid_sd": 1.1146,
+        "wf_dbrier_vs_market": 0.0176,
+        "wf_decided_games": 2942,
+        "wf_dlog_loss_vs_market": 0.0393,
+        "wf_dmae_vs_hfa_only": -0.7097,
+        "wf_dmae_vs_market": 0.5744,
+        "wf_ece": 0.0256,
+        "wf_ece_market": 0.0208,
+        "wf_games": 2949,
+        "wf_log_loss": 0.6397,
+        "wf_log_loss_market": 0.6004,
+        "wf_mae": 10.6075,
+        "wf_mae_hfa_only": 11.3172,
+        "wf_mae_hfa_only_market_games": 11.3172,
+        "wf_mae_market": 10.0331,
+        "wf_market_games": 2949,
+        "wf_rmse": 13.616,
+        "wf_winner_accuracy": 0.6295
+      },
+      {
+        "criterion": 0.3502,
+        "criterion_test_seasons": 0.3483,
+        "dlog_loss_vs_shipped": -0.0013,
+        "dmae_vs_shipped": -0.0209,
+        "dmae_vs_shipped_ci95": [
+          -0.0305,
+          -0.0119
+        ],
+        "mean_corr_adj_vs_raw_net_last_week": 0.9734,
+        "ridge_lambda": 50.0,
+        "wf_brier": 0.224,
+        "wf_brier_market": 0.2069,
+        "wf_cal_intercept": -0.0368,
+        "wf_cal_slope": 0.9979,
+        "wf_cal_slope_market": 1.0855,
+        "wf_cal_slope_resid_sd": 1.1173,
+        "wf_dbrier_vs_market": 0.0171,
+        "wf_decided_games": 2942,
+        "wf_dlog_loss_vs_market": 0.038,
+        "wf_dmae_vs_hfa_only": -0.7308,
+        "wf_dmae_vs_market": 0.5535,
+        "wf_ece": 0.0236,
+        "wf_ece_market": 0.0208,
+        "wf_games": 2949,
+        "wf_log_loss": 0.6385,
+        "wf_log_loss_market": 0.6004,
+        "wf_mae": 10.5865,
+        "wf_mae_hfa_only": 11.3173,
+        "wf_mae_hfa_only_market_games": 11.3173,
+        "wf_mae_market": 10.0331,
+        "wf_market_games": 2949,
+        "wf_rmse": 13.589,
+        "wf_winner_accuracy": 0.6271
+      },
+      {
+        "criterion": 0.3518,
+        "criterion_test_seasons": 0.3511,
+        "dlog_loss_vs_shipped": -0.0027,
+        "dmae_vs_shipped": -0.0457,
+        "dmae_vs_shipped_ci95": [
+          -0.0664,
+          -0.0264
+        ],
+        "mean_corr_adj_vs_raw_net_last_week": 0.9779,
+        "ridge_lambda": 100.0,
+        "wf_brier": 0.2233,
+        "wf_brier_market": 0.2069,
+        "wf_cal_intercept": -0.0372,
+        "wf_cal_slope": 1.0026,
+        "wf_cal_slope_market": 1.0855,
+        "wf_cal_slope_resid_sd": 1.121,
+        "wf_dbrier_vs_market": 0.0164,
+        "wf_decided_games": 2942,
+        "wf_dlog_loss_vs_market": 0.0366,
+        "wf_dmae_vs_hfa_only": -0.7557,
+        "wf_dmae_vs_market": 0.5287,
+        "wf_ece": 0.0206,
+        "wf_ece_market": 0.0208,
+        "wf_games": 2949,
+        "wf_log_loss": 0.637,
+        "wf_log_loss_market": 0.6004,
+        "wf_mae": 10.5618,
+        "wf_mae_hfa_only": 11.3175,
+        "wf_mae_hfa_only_market_games": 11.3175,
+        "wf_mae_market": 10.0331,
+        "wf_market_games": 2949,
+        "wf_rmse": 13.5577,
+        "wf_winner_accuracy": 0.6288
+      },
+      {
+        "criterion": 0.3514,
+        "criterion_test_seasons": 0.3501,
+        "dlog_loss_vs_shipped": -0.0041,
+        "dmae_vs_shipped": -0.0706,
+        "dmae_vs_shipped_ci95": [
+          -0.1037,
+          -0.0404
+        ],
+        "mean_corr_adj_vs_raw_net_last_week": 0.9838,
+        "ridge_lambda": 200.0,
+        "wf_brier": 0.2227,
+        "wf_brier_market": 0.2069,
+        "wf_cal_intercept": -0.0381,
+        "wf_cal_slope": 1.0086,
+        "wf_cal_slope_market": 1.0855,
+        "wf_cal_slope_resid_sd": 1.1262,
+        "wf_dbrier_vs_market": 0.0158,
+        "wf_decided_games": 2942,
+        "wf_dlog_loss_vs_market": 0.0352,
+        "wf_dmae_vs_hfa_only": -0.7807,
+        "wf_dmae_vs_market": 0.5038,
+        "wf_ece": 0.0234,
+        "wf_ece_market": 0.0208,
+        "wf_games": 2949,
+        "wf_log_loss": 0.6357,
+        "wf_log_loss_market": 0.6004,
+        "wf_mae": 10.5368,
+        "wf_mae_hfa_only": 11.3175,
+        "wf_mae_hfa_only_market_games": 11.3175,
+        "wf_mae_market": 10.0331,
+        "wf_market_games": 2949,
+        "wf_rmse": 13.529,
+        "wf_winner_accuracy": 0.6292
+      },
+      {
+        "criterion": 0.3536,
+        "criterion_test_seasons": 0.3508,
+        "dlog_loss_vs_shipped": -0.0049,
+        "dmae_vs_shipped": -0.0912,
+        "dmae_vs_shipped_ci95": [
+          -0.1354,
+          -0.0497
+        ],
+        "mean_corr_adj_vs_raw_net_last_week": 0.9899,
+        "ridge_lambda": 400.0,
+        "wf_brier": 0.2222,
+        "wf_brier_market": 0.2069,
+        "wf_cal_intercept": -0.0396,
+        "wf_cal_slope": 1.0165,
+        "wf_cal_slope_market": 1.0855,
+        "wf_cal_slope_resid_sd": 1.1339,
+        "wf_dbrier_vs_market": 0.0154,
+        "wf_decided_games": 2942,
+        "wf_dlog_loss_vs_market": 0.0344,
+        "wf_dmae_vs_hfa_only": -0.8014,
+        "wf_dmae_vs_market": 0.4832,
+        "wf_ece": 0.0211,
+        "wf_ece_market": 0.0208,
+        "wf_games": 2949,
+        "wf_log_loss": 0.6348,
+        "wf_log_loss_market": 0.6004,
+        "wf_mae": 10.5162,
+        "wf_mae_hfa_only": 11.3176,
+        "wf_mae_hfa_only_market_games": 11.3176,
+        "wf_mae_market": 10.0331,
+        "wf_market_games": 2949,
+        "wf_rmse": 13.5108,
+        "wf_winner_accuracy": 0.6326
+      },
+      {
+        "criterion": 0.3543,
+        "criterion_test_seasons": 0.3529,
+        "dlog_loss_vs_shipped": -0.0052,
+        "dmae_vs_shipped": -0.1013,
+        "dmae_vs_shipped_ci95": [
+          -0.1573,
+          -0.0529
+        ],
+        "mean_corr_adj_vs_raw_net_last_week": 0.9945,
+        "ridge_lambda": 800.0,
+        "wf_brier": 0.2221,
+        "wf_brier_market": 0.2069,
+        "wf_cal_intercept": -0.0416,
+        "wf_cal_slope": 1.0259,
+        "wf_cal_slope_market": 1.0855,
+        "wf_cal_slope_resid_sd": 1.1437,
+        "wf_dbrier_vs_market": 0.0152,
+        "wf_decided_games": 2942,
+        "wf_dlog_loss_vs_market": 0.0341,
+        "wf_dmae_vs_hfa_only": -0.8115,
+        "wf_dmae_vs_market": 0.4731,
+        "wf_ece": 0.0262,
+        "wf_ece_market": 0.0208,
+        "wf_games": 2949,
+        "wf_log_loss": 0.6346,
+        "wf_log_loss_market": 0.6004,
+        "wf_mae": 10.5061,
+        "wf_mae_hfa_only": 11.3176,
+        "wf_mae_hfa_only_market_games": 11.3176,
+        "wf_mae_market": 10.0331,
+        "wf_market_games": 2949,
+        "wf_rmse": 13.5062,
+        "wf_winner_accuracy": 0.6322
+      },
+      {
+        "criterion": 0.3551,
+        "criterion_test_seasons": 0.3547,
+        "dlog_loss_vs_shipped": -0.0049,
+        "dmae_vs_shipped": -0.0995,
+        "dmae_vs_shipped_ci95": [
+          -0.1632,
+          -0.0432
+        ],
+        "mean_corr_adj_vs_raw_net_last_week": 0.997,
+        "ridge_lambda": 1600.0,
+        "wf_brier": 0.2221,
+        "wf_brier_market": 0.2069,
+        "wf_cal_intercept": -0.0437,
+        "wf_cal_slope": 1.035,
+        "wf_cal_slope_market": 1.0855,
+        "wf_cal_slope_resid_sd": 1.1534,
+        "wf_dbrier_vs_market": 0.0153,
+        "wf_decided_games": 2942,
+        "wf_dlog_loss_vs_market": 0.0344,
+        "wf_dmae_vs_hfa_only": -0.8098,
+        "wf_dmae_vs_market": 0.4749,
+        "wf_ece": 0.0279,
+        "wf_ece_market": 0.0208,
+        "wf_games": 2949,
+        "wf_log_loss": 0.6348,
+        "wf_log_loss_market": 0.6004,
+        "wf_mae": 10.508,
+        "wf_mae_hfa_only": 11.3177,
+        "wf_mae_hfa_only_market_games": 11.3177,
+        "wf_mae_market": 10.0331,
+        "wf_market_games": 2949,
+        "wf_rmse": 13.5115,
+        "wf_winner_accuracy": 0.6309
+      },
+      {
+        "criterion": 0.3531,
+        "criterion_test_seasons": 0.3529,
+        "dlog_loss_vs_shipped": -0.0046,
+        "dmae_vs_shipped": -0.0941,
+        "dmae_vs_shipped_ci95": [
+          -0.162,
+          -0.0332
+        ],
+        "mean_corr_adj_vs_raw_net_last_week": 0.9979,
+        "ridge_lambda": 3200.0,
+        "wf_brier": 0.2222,
+        "wf_brier_market": 0.2069,
+        "wf_cal_intercept": -0.0453,
+        "wf_cal_slope": 1.042,
+        "wf_cal_slope_market": 1.0855,
+        "wf_cal_slope_resid_sd": 1.1611,
+        "wf_dbrier_vs_market": 0.0154,
+        "wf_decided_games": 2942,
+        "wf_dlog_loss_vs_market": 0.0347,
+        "wf_dmae_vs_hfa_only": -0.8044,
+        "wf_dmae_vs_market": 0.4803,
+        "wf_ece": 0.0258,
+        "wf_ece_market": 0.0208,
+        "wf_games": 2949,
+        "wf_log_loss": 0.6352,
+        "wf_log_loss_market": 0.6004,
+        "wf_mae": 10.5134,
+        "wf_mae_hfa_only": 11.3178,
+        "wf_mae_hfa_only_market_games": 11.3178,
+        "wf_mae_market": 10.0331,
+        "wf_market_games": 2949,
+        "wf_rmse": 13.52,
+        "wf_winner_accuracy": 0.6326
+      }
+    ],
+    "choice_vs_shipped_by_season": {
+      "dmae_by_season": {
+        "2011": 0.0162,
+        "2012": -0.1626,
+        "2013": -0.1064,
+        "2014": 0.0199,
+        "2015": -0.224,
+        "2016": 0.0146,
+        "2017": -0.1141,
+        "2018": -0.0836,
+        "2019": -0.1386,
+        "2020": -0.2162,
+        "2021": -0.1118,
+        "2022": 0.0039,
+        "2023": -0.036,
+        "2024": -0.2147,
+        "2025": -0.1892
+      },
+      "favor_a": 11,
+      "mean_of_season_means": -0.1028,
+      "seasons": 15,
+      "t_ci95": [
+        -0.1523,
+        -0.0533
+      ]
+    },
+    "choice_vs_shipped_log_loss": {
+      "ci95": [
+        -0.0086,
+        -0.002
+      ],
+      "ci_below_zero": true,
+      "dlog_loss": -0.0053,
+      "games": 2942
+    },
+    "choice_vs_shipped_mae": {
+      "ci95": [
+        -0.1565,
+        -0.0536
+      ],
+      "ci_below_zero": true,
+      "dmae": -0.1031,
+      "games": 2949
+    },
+    "choice_vs_shipped_mae_slope_by_games": {
+      "ci95": [
+        -0.0806,
+        -0.0037
+      ],
+      "ci_below_zero": true,
+      "dmae": -0.043,
+      "games": 2949
+    },
+    "shipped": {
+      "brier": 0.2245,
+      "brier_market": 0.2069,
+      "cal_intercept": -0.0365,
+      "cal_slope": 0.9943,
+      "cal_slope_market": 1.0855,
+      "cal_slope_resid_sd": 1.1146,
+      "dbrier_vs_market": 0.0176,
+      "dbrier_vs_market_ci95": [
+        0.0144,
+        0.021
+      ],
+      "decided_games": 2942,
+      "dlog_loss_vs_market": 0.0393,
+      "dlog_loss_vs_market_ci95": [
+        0.032,
+        0.0468
+      ],
+      "dmae_vs_hfa_only": -0.7097,
+      "dmae_vs_hfa_only_ci95": [
+        -0.872,
+        -0.5414
+      ],
+      "dmae_vs_market": 0.5744,
+      "dmae_vs_market_ci95": [
+        0.4587,
+        0.6805
+      ],
+      "ece": 0.0256,
+      "ece_market": 0.0208,
+      "games": 2949,
+      "log_loss": 0.6397,
+      "log_loss_market": 0.6004,
+      "mae": 10.6075,
+      "mae_hfa_only": 11.3172,
+      "mae_hfa_only_market_games": 11.3172,
+      "mae_market": 10.0331,
+      "market_games": 2949,
+      "rmse": 13.616,
+      "winner_accuracy": 0.6295
+    },
+    "walk_forward_choice": {
+      "brier": 0.222,
+      "brier_market": 0.2069,
+      "cal_intercept": -0.0416,
+      "cal_slope": 1.0263,
+      "cal_slope_market": 1.0855,
+      "cal_slope_resid_sd": 1.1455,
+      "dbrier_vs_market": 0.0151,
+      "dbrier_vs_market_ci95": [
+        0.0118,
+        0.0184
+      ],
+      "decided_games": 2942,
+      "dlog_loss_vs_market": 0.034,
+      "dlog_loss_vs_market_ci95": [
+        0.0266,
+        0.0416
+      ],
+      "dmae_vs_hfa_only": -0.8132,
+      "dmae_vs_hfa_only_ci95": [
+        -0.9863,
+        -0.6315
+      ],
+      "dmae_vs_market": 0.4713,
+      "dmae_vs_market_ci95": [
+        0.3568,
+        0.5784
+      ],
+      "ece": 0.0263,
+      "ece_market": 0.0208,
+      "games": 2949,
+      "log_loss": 0.6344,
+      "log_loss_market": 0.6004,
+      "mae": 10.5044,
+      "mae_hfa_only": 11.3176,
+      "mae_hfa_only_market_games": 11.3176,
+      "mae_market": 10.0331,
+      "market_games": 2949,
+      "rmse": 13.5065,
+      "winner_accuracy": 0.6281
+    }
+  },
+  "walk_forward_choice": {
+    "2011": 400.0,
+    "2012": 400.0,
+    "2013": 400.0,
+    "2014": 400.0,
+    "2015": 400.0,
+    "2016": 400.0,
+    "2017": 400.0,
+    "2018": 400.0,
+    "2019": 1600.0,
+    "2020": 1600.0,
+    "2021": 1600.0,
+    "2022": 1600.0,
+    "2023": 1600.0,
+    "2024": 1600.0,
+    "2025": 1600.0
+  },
+  "walk_forward_test_seasons": [
+    2011,
+    2025
+  ]
+}
