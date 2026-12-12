@@ -14715,3 +14715,25 @@
   test: tests/nfl/test_models_offline.py -k refused_rename
   expected: kill
   note: "Windows refuses the rename onto a model another worker is reading; that model must load."
+
+# --- sportsdataverse-py#1636: the scoreboard decides a touchdown row's two-point result ----------
+- id: cfb-two-point-result-scoreboard-eight
+  group: cfb-two-point-result
+  finding: sdv-py-1636
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: 'pl.when(pl.col("pos_score_pts").abs() == 8)'
+  mutant: 'pl.when(pl.lit(False))'
+  test: tests/cfb/test_cfb_pbp_offline.py::test_two_point_result_follows_the_scoreboard_where_espn_disagrees
+  expected: kill
+  note: >-
+    401858241's +8 try, value 0 in pointAfterAttempt, must read "success" with EP_end 8.
+- id: cfb-two-point-result-scoreboard-six
+  group: cfb-two-point-result
+  finding: sdv-py-1636
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: '.when(pl.col("pos_score_pts").abs() == 6)'
+  mutant: '.when(pl.lit(False))'
+  test: tests/cfb/test_cfb_pbp_offline.py::test_two_point_result_follows_the_scoreboard_where_espn_disagrees
+  expected: kill
+  note: >-
+    401282256's +6 try, value 2 in pointAfterAttempt, must read "failure" with EP_end 6.

@@ -806,6 +806,11 @@ def _trimmed(game_id: int) -> dict:
       sacks filed twice: a textless copy at the previous play's clock, then the play.
     * ``summary_401752914_trimmed.json.gz`` -- Michigan @ Maryland, 2025. "(Sean O'Haire Kick)"
       filed alone, untyped, ahead of the touchdown row that carries it.
+    * ``summary_401282256_trimmed.json.gz`` -- Florida Atlantic @ Old Dominion, 2021 week 11. A
+      try ESPN's pointAfterAttempt calls good (value 2) on a touchdown row the scoreboard moves 6.
+    * ``summary_401858241_trimmed.json.gz`` -- Missouri State @ SMU, 2026 week 4. A try
+      pointAfterAttempt calls failed (value 0) that stood after a pass-interference re-try ("rush
+      attempt Successful"); the scoreboard moves 8.
     """
     with gzip.open(FIX / f"summary_{game_id}_trimmed.json.gz", "rt", encoding="utf-8") as fh:
         return json.load(fh)
@@ -2037,3 +2042,18 @@ def test_processed_plays_carry_play_id_the_espn_id():
     assert df["play_id"].to_list() == df["id"].cast(pl.Int64).to_list()
     assert df["play_id"].null_count() == 0 and df["play_id"].n_unique() == df.height
     assert [p["play_id"] for p in proc.json["plays"]] == df["play_id"].to_list()
+
+
+def test_two_point_result_follows_the_scoreboard_where_espn_disagrees():
+    """sportsdataverse-py#1636: on a touchdown row the scoreboard's 8 or 6 decides the try.
+
+    ESPN's pointAfterAttempt alone said "success" on 401282256's +6 row and "failure" on
+    401858241's +8 row; both finals are ESPN's official ones, and EP_end followed the wrong call.
+    """
+    for game_id, pts, result in ((401282256, 6, "failure"), (401858241, 8, "success")):
+        plays = _offline_plays(game_id)
+        row = plays.filter(
+            pl.col("td_play") & (pl.col("pos_score_pts") == pts) & pl.col("two_point_conv_result").is_not_null()
+        )
+        assert row["two_point_conv_result"].to_list() == [result], game_id
+        assert row["EP_end"].to_list() == [float(pts)], game_id
