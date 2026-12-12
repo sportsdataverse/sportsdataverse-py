@@ -7458,10 +7458,19 @@ class CFBPlayProcess(object):
                 # two_point_conv_result: "success" | "failure" | null (non-TD plays). The
                 # offence's result, as in nflfastR: when the defence returns the try the value
                 # can be ITS two (401525860: "Two Point Rush", value 2, score +6, and a
-                # "Defensive 2pt Conversion" row next).
+                # "Defensive 2pt Conversion" row next). Where the row's net points settle it -- 8
+                # (touchdown and two) or 6, either sign -- the scoreboard wins. The 2004-26 corpus has
+                # 24 such rows where the two disagree, all 2019-26 and none followed by a try row of
+                # its own; on 23 the scoring team's running score is consistent with ESPN's official
+                # final, the 24th is one point off (sportsdataverse-py#1636; 401282256: value 2, +6;
+                # 401858241: value 0, +8 after a pass-interference re-try "rush attempt Successful").
                 pl.when(pl.col("pointAfterAttempt.abbreviation").str.contains(r"(?i)two.?point"))
                 .then(
-                    pl.when(
+                    pl.when(pl.col("pos_score_pts").abs() == 8)
+                    .then(pl.lit("success"))
+                    .when(pl.col("pos_score_pts").abs() == 6)
+                    .then(pl.lit("failure"))
+                    .when(
                         (pl.col("pointAfterAttempt.value") == 2.0).and_(
                             pl.col("type.text").shift(-1).ne_missing("Defensive 2pt Conversion")
                         )
@@ -9746,6 +9755,13 @@ class CFBPlayProcess(object):
                 .or_(two_pt_good)
                 .and_(two_pt_failed.not_())
             )
+            # Where the scoreboard settled the result (an 8 or 6, __add_play_category_flags), the
+            # result decides, not a text "failed" (sportsdataverse-py#1636).
+            _settled = pl.col("pos_score_pts").abs().is_in([6, 8]) & pl.col("two_point_conv_result").is_not_null()
+            two_pt_failed = (
+                pl.when(_settled).then(pl.col("two_point_conv_result") == "failure").otherwise(two_pt_failed)
+            )
+            two_pt_good = pl.when(_settled).then(pl.col("two_point_conv_result") == "success").otherwise(two_pt_good)
 
         play_df = (
             play_df.with_columns(
