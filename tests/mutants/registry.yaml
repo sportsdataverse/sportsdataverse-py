@@ -14650,24 +14650,24 @@
   file: sportsdataverse/nfl/ep_wp.py
   snippet: |-
     fd, tmp_name = tempfile.mkstemp(dir=dest.parent, prefix=f"{dest.name}.", suffix=".tmp")
-                tmp = Path(tmp_name)
-                try:
-                    with os.fdopen(fd, "wb") as fh:
-                        fh.write(content)
-                    os.chmod(tmp, 0o644)  # mkstemp makes 0600; keep the shared-cache mode open() gave
-                    os.replace(tmp, dest)
-                except OSError:
-                    # Windows refuses the rename while another worker reads dest; that dest is a whole model
-                    if not dest.exists():
-                        raise
-                finally:
-                    with contextlib.suppress(OSError):  # a held temp file must not undo a good load
-                        tmp.unlink(missing_ok=True)
+        tmp = Path(tmp_name)
+        try:
+            with os.fdopen(fd, "wb") as fh:
+                fh.write(content)
+            os.chmod(tmp, 0o644)  # mkstemp makes 0600; keep the shared-cache mode open() gave
+            os.replace(tmp, dest)
+        except OSError:
+            # Windows refuses the rename while another worker reads dest; that dest is a whole model
+            if not dest.exists():
+                raise
+        finally:
+            with contextlib.suppress(OSError):  # a held temp file must not undo a good load
+                tmp.unlink(missing_ok=True)
   mutant: |-
     tmp = dest.with_suffix(dest.suffix + ".tmp")
-                with open(tmp, "wb") as fh:
-                    fh.write(content)
-                os.replace(tmp, dest)
+        with open(tmp, "wb") as fh:
+            fh.write(content)
+        os.replace(tmp, dest)
   test: tests/nfl/test_models_offline.py -k two_workers_downloading_one_model
   expected: kill
   note: "The pre-fix download: two workers sharing <name>.tmp truncate and rename each other's file; nfl-data published null go/fg WP for the first game each scored."
@@ -14688,10 +14688,10 @@
   file: sportsdataverse/nfl/ep_wp.py
   snippet: |-
     if not dest.exists():
-                        raise
+                raise
   mutant: |-
     if True:
-                        raise
+                raise
   test: tests/nfl/test_models_offline.py -k refused_rename
   expected: kill
   note: "Windows refuses the rename onto a model another worker is reading; that model must load."

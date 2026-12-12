@@ -347,6 +347,31 @@ def _load_booster_from(path: Path) -> "Booster":
     return b
 
 
+def _write_model_atomically(dest: Path, content: bytes) -> None:
+    """Write a downloaded model to ``dest`` through a temp file of this call's own, then rename it in.
+
+    Parallel workers sharing one ``<name>.tmp`` truncated each other's write, so one loaded a 0-byte model
+    and the other's rename found no file (NM-0273). ``dest`` only ever receives a whole, closed file.
+    """
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    # shortcut: a worker killed before its rename leaves its uniquely named .tmp behind; they are
+    # never read, so sweep stale ones here if a cache ever grows from it
+    fd, tmp_name = tempfile.mkstemp(dir=dest.parent, prefix=f"{dest.name}.", suffix=".tmp")
+    tmp = Path(tmp_name)
+    try:
+        with os.fdopen(fd, "wb") as fh:
+            fh.write(content)
+        os.chmod(tmp, 0o644)  # mkstemp makes 0600; keep the shared-cache mode open() gave
+        os.replace(tmp, dest)
+    except OSError:
+        # Windows refuses the rename while another worker reads dest; that dest is a whole model
+        if not dest.exists():
+            raise
+    finally:
+        with contextlib.suppress(OSError):  # a held temp file must not undo a good load
+            tmp.unlink(missing_ok=True)
+
+
 def _load_model(name: str, models_dir: Optional[Union[str, Path]] = None) -> "Booster":
     """Load a named XGBoost Booster; see :func:`_load_model_cached` for the resolution order.
 
@@ -410,25 +435,7 @@ def _load_model_cached(name: str, models_dir: Optional[Path]) -> "Booster":
             content = resp.content
             if not content:  # so would an empty 200
                 raise ValueError(f"{url} answered HTTP {resp.status_code} with an empty body")
-            dest.parent.mkdir(parents=True, exist_ok=True)  # only once there is a model to write
-            # a temp file per call: parallel workers sharing one ``.tmp`` truncated each other's
-            # write, so one loaded a 0-byte model and the other's rename found no file (NM-0273)
-            # shortcut: a worker killed before its rename leaves its uniquely named .tmp behind; they are
-            # never read, so sweep stale ones here if a cache ever grows from it
-            fd, tmp_name = tempfile.mkstemp(dir=dest.parent, prefix=f"{dest.name}.", suffix=".tmp")
-            tmp = Path(tmp_name)
-            try:
-                with os.fdopen(fd, "wb") as fh:
-                    fh.write(content)
-                os.chmod(tmp, 0o644)  # mkstemp makes 0600; keep the shared-cache mode open() gave
-                os.replace(tmp, dest)
-            except OSError:
-                # Windows refuses the rename while another worker reads dest; that dest is a whole model
-                if not dest.exists():
-                    raise
-            finally:
-                with contextlib.suppress(OSError):  # a held temp file must not undo a good load
-                    tmp.unlink(missing_ok=True)
+            _write_model_atomically(dest, content)
             return _load_booster_from(dest)
         except Exception as exc:
             raise FileNotFoundError(
