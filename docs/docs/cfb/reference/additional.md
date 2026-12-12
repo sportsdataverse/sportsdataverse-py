@@ -154,8 +154,9 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [add_play_type_canonical](additional/analytics.md#add_play_type_canonical) | Append `play_type_canonical` (and optionally `play_type_family`). |
 | [canonical_play_type_expr](additional/analytics.md#canonical_play_type_expr) | Build the polars expression mapping raw `type.text` to a canonical type. |
 | [cfb_adjusted_tempo](additional/analytics.md#cfb_adjusted_tempo) | Team-season situation-neutral, opponent-adjusted tempo / pace. |
+| [cfb_game_excitement](additional/analytics.md#cfb_game_excitement) | Every college football game's excitement index, lead changes and biggest swing, ranked within its season. |
 | [cfb_game_story](additional/analytics.md#cfb_game_story) | How the winner won it, for one or many college football games: edges in EPA, the moment, periods, runs, performers. |
-| [cfb_games_from_schedule](additional/analytics.md#cfb_games_from_schedule) | Map a `load_cfb_schedule()` frame into the seedr engine `games` schema. |
+| [cfb_games_from_schedule](additional/analytics-2.md#cfb_games_from_schedule) | Map a `load_cfb_schedule()` frame into the seedr engine `games` schema. |
 | [cfb_player_havoc](additional/analytics-2.md#cfb_player_havoc) | CFB player havoc per season: tackles for loss, sacks, pass breakups, interceptions and forced fumbles, per game. |
 | [cfb_playoff_seeds](additional/analytics-2.md#cfb_playoff_seeds) | Assign College Football Playoff seeds (12-team straight seeding, by season). |
 | [cfb_resume](additional/analytics-2.md#cfb_resume) | Rating-based résumé metrics: SoS, quality wins, game control, wins-above-bubble. |

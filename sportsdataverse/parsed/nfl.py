@@ -331,6 +331,7 @@ from sportsdataverse.nfl import nfl_draft_projection as nfl_draft_projection  # 
 from sportsdataverse.nfl import nfl_expected_starters as nfl_expected_starters  # noqa: F401
 from sportsdataverse.nfl import nfl_fantasy_projection as nfl_fantasy_projection  # noqa: F401
 from sportsdataverse.nfl import nfl_game_details as nfl_game_details  # noqa: F401
+from sportsdataverse.nfl import nfl_game_excitement as nfl_game_excitement  # noqa: F401
 from sportsdataverse.nfl import nfl_game_pbp as nfl_game_pbp  # noqa: F401
 from sportsdataverse.nfl import nfl_game_schedule as nfl_game_schedule  # noqa: F401
 from sportsdataverse.nfl import nfl_game_script as nfl_game_script  # noqa: F401
@@ -678,6 +679,7 @@ __all__ = [
     "nfl_game_details",
     "nfl_game_details_by_slug",
     "nfl_game_details_v2",
+    "nfl_game_excitement",
     "nfl_game_pbp",
     "nfl_game_schedule",
     "nfl_game_script",

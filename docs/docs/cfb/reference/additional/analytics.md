@@ -1,10 +1,10 @@
 ---
-title: "College football — additional Python functions — Analytics: add_play–cfb_games"
-sidebar_label: "Analytics: add_play–cfb_games"
+title: "College football — additional Python functions — Analytics: add_play–cfb_game"
+sidebar_label: "Analytics: add_play–cfb_game"
 sidebar_position: 13
-description: "College football — additional Python functions — Analytics: add_play–cfb_games — function reference in sdv-py, the SportsDataverse Python package."
+description: "College football — additional Python functions — Analytics: add_play–cfb_game — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# College football — additional Python functions — Analytics: add_play–cfb_games
+# College football — additional Python functions — Analytics: add_play–cfb_game
 
 ### add_play_type_canonical {#add_play_type_canonical}
 
@@ -624,6 +624,69 @@ print(df.shape)
 df.sort("pace_rank").head()
 ```
 
+### cfb_game_excitement {#cfb_game_excitement}
+
+`cfb_game_excitement(pbp: 'pl.DataFrame', *, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+
+Every college football game's excitement index, lead changes and biggest swing, ranked within its season.
+
+Game on Paper's GEI on the ESPN-processed play frame, with the columns and ranks of the basketball
+`~sportsdataverse.nba.nba_game_page.season_game_excitement` (the method is in the module
+docstring).
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `pbp` | `DataFrame` |  | The ESPN-processed plays of one or many games: `load_cfb_pbp` (the `espn_cfb_pbp` release) or a live game's `CFBPlayProcess.plays_frame` (set by `run_processing_pipeline()`). Needs `game_id`, `season`, `game_play_number`, `period.number`, `homeTeamId`, `awayTeamId`, `homeScore`, `awayScore`, `home_wp_before`, `home_wp_after`, `status_type_completed` and `scoringPlay`; `clock.displayValue` and `homeFinalScore` / `awayFinalScore` are read when present. One row per play: a duplicated row adds a zero swing but counts toward the game's rows, lowering its GEI. |
+| `return_as_pandas` | `bool` | `False` | Return a pandas frame instead of polars. |
+
+**Returns**
+
+One row per game, sorted by `season` then `game_id`: `game_id`, `season`, `gei`, `lead_changes`, `max_swing_pts` (the largest of the changes the index sums, in percentage points), `completed`, `gei_rank` (1 = the season's most exciting completed game, ties share the best rank), `gei_pct` (the share of the season's completed games with a GEI at or below this one), `gei_n` (the season's completed games), then the comeback low: `winner_team_id`, `winner_low_wp` (0-1, the winner's lowest WP after any play), `winner_low_period` and `winner_low_clock`. The rank columns are null for a game that is not completed, the winner columns for one that is not completed or ends tied. Rows without a `game_id` are dropped with a `UserWarning`; an empty input returns an empty frame with these columns.
+
+| col_name | type | description |
+|---|---|---|
+| `game_id` | Int64 | ESPN game id, the join key to the play-by-play and schedule frames. |
+| `season` | Int64 | Season year as the pbp release labels it. |
+| `gei` | Float64 | Game excitement index, Game on Paper's calculateGEI: 179.01777401608126 / the game's rows x the sum of the absolute row-to-row home win-probability changes (home_wp_before, each row to the next), the last row of a completed game to the result (1 home win, 0 loss, 0.5 tie) and of a live game to its home_wp_after. |
+| `lead_changes` | Int64 | How often the scoring leader flipped over scoringPlay rows (Game on Paper's football rule); a tie is not a lead, so one side ahead, tied, then the other ahead counts once. |
+| `max_swing_pts` | Float64 | Largest of the home win-probability changes gei sums, in percentage points, with no team named. |
+| `completed` | Boolean | Whether status_type_completed marks the game final and its plays reach the end (the fourth quarter, or the release's homeFinalScore / awayFinalScore; where the frame has that final, the last running score must name its winner), so the last row was taken to the result. |
+| `gei_rank` | Int64 | Rank of gei among the season's completed games, 1 = most exciting, ties share the best rank; null for a game that is not completed. |
+| `gei_pct` | Float64 | Share of the season's completed games with a gei at or below this one (the top game is 1.0); null for a game that is not completed. |
+| `gei_n` | Int64 | Number of completed games in the season the rank and percentile are taken over; null for a game that is not completed. |
+| `winner_team_id` | Int64 | ESPN team id of the eventual winner; null for a game that is not completed or ends tied. |
+| `winner_low_wp` | Float64 | The comeback low: the lowest win probability (0-1) the eventual winner had after any play, from the series gei sums (the next row's home_wp_before); null for a game that is not completed or ends tied. |
+| `winner_low_period` | Int64 | Quarter of the play at the winner's low (5 on for overtime; the earliest play when several share the low); null with no winner. |
+| `winner_low_clock` | String | Game clock (clock.displayValue) of the play at the winner's low; null with no winner. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `polars.exceptions.ColumnNotFoundError` | If `pbp` lacks a required column. |
+
+**Example**
+
+```python
+from sportsdataverse.cfb import load_cfb_pbp
+from sportsdataverse.cfb.cfb_game_excitement import cfb_game_excitement
+gei = cfb_game_excitement(load_cfb_pbp([2025]))
+
+# The season's best games
+
+gei.sort("gei_rank", nulls_last=True).head(10)
+
+# A live game
+
+from sportsdataverse.cfb.cfb_pbp import CFBPlayProcess
+proc = CFBPlayProcess(gameId=401752873)
+proc.espn_cfb_pbp()
+proc.run_processing_pipeline()
+cfb_game_excitement(proc.plays_frame)
+```
+
 ### cfb_game_story {#cfb_game_story}
 
 `cfb_game_story(pbp: 'pl.DataFrame', *, return_as_pandas: 'bool' = False) -> 'dict[str, pl.DataFrame] | dict[str, pd.DataFrame]'`
@@ -756,61 +819,4 @@ cfb_game_story(proc.plays_frame)["moment"]
 
 week = load_cfb_pbp([2025]).filter(pl.col("week") == 5)
 cfb_game_story(week)["moment"].select("game_id", "text", "winner_wpa")
-```
-
-### cfb_games_from_schedule {#cfb_games_from_schedule}
-
-`cfb_games_from_schedule(schedule: 'FrameLike', *, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | Any'`
-
-Map a `load_cfb_schedule()` frame into the seedr engine `games` schema.
-
-Derives `game_type` heuristically: games whose `notes` mention a
-championship (but not the CFP / national championship) are
-`CONF_CHAMP`; otherwise `season_type == "regular"` maps to `REG`
-and everything else to `POST`. `result` is the home margin
-(`home_points - away_points`; null when either score is missing),
-`neutral` comes from `neutral_site` and `conf_game` from
-`conference_game` (null when the schedule has no such column).
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `schedule` | `FrameLike` |  | Output of `sportsdataverse.cfb.load_cfb_schedule` (needs `season`, `week`, `season_type`, `home_team`, `away_team`, `home_points`, `away_points`, `neutral_site` and optionally `notes` and `conference_game`). |
-| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
-
-**Returns**
-
-A polars (or pandas) DataFrame with columns `season`, `week`, `game_type`, `home_team`, `away_team`, `result`, `neutral`, `home_points`, `away_points`, `conf_game` — the `cfb_standings` / `cfb_simulations` input schema. The per-game points columns feed the SEC `capped_scoring_margin` official tiebreaker rung (see `CONFERENCE_TIEBREAKERS`); `cfb_standings` skips that rung when they're absent, so passing this frame straight through is always safe.
-
-| col_name | type | description |
-|---|---|---|
-| `season` | Int64 | Season the game belongs to; consumed as the sim/season identifier by cfb_standings and cfb_simulations. |
-| `week` | Int64 | Week of the season the game is scheduled in, passed through from the schedule frame. |
-| `game_type` | String | Derived game classification - CONF_CHAMP when the schedule notes mention a (non-CFP, non-national) championship, REG for regular-season rows, POST otherwise. |
-| `home_team` | String | Team name of the home team, passed through from the schedule frame. |
-| `away_team` | String | Team name of the away team, passed through from the schedule frame. |
-| `result` | Float64 | Home-team margin (home_points minus away_points); null when either score is missing, marking the game as unplayed for the simulation engine. |
-| `neutral` | Int64 | Neutral-site flag derived from the schedule's neutral_site column (1 = neutral site, 0 = home game). |
-| `home_points` | Float64 | Home team's final score, passed through from the schedule frame; null when missing (unplayed game). Feeds the SEC capped_scoring_margin official conference tiebreaker rung in cfb_standings - the rung is skipped when absent. |
-| `away_points` | Float64 | Away team's final score, passed through from the schedule frame; null when missing (unplayed game). Feeds the SEC capped_scoring_margin official conference tiebreaker rung in cfb_standings - the rung is skipped when absent. |
-| `conf_game` | Boolean | The schedule's conference_game flag, passed through (null when the schedule has none). False keeps a game between two members of one conference out of the conference standings in cfb_standings (a non-conference meeting, the Pac-12's 2026 Flex Week). |
-
-**Example**
-
-```python
-import polars as pl
-from sportsdataverse.cfb import (
-    load_cfb_schedule, cfb_games_from_schedule, cfb_standings,
-)
-
-sched = load_cfb_schedule(seasons=2024)
-games = cfb_games_from_schedule(sched)
-teams = (
-    sched.select(team=pl.col("home_team"), conference=pl.col("home_conference"))
-    .vstack(sched.select(team=pl.col("away_team"), conference=pl.col("away_conference")))
-    .unique(subset=["team"], keep="first")
-)
-st = cfb_standings(games, teams)
-print(st.head())
 ```

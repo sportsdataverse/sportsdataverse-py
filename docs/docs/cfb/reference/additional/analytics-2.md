@@ -1,10 +1,67 @@
 ---
-title: "College football — additional Python functions — Analytics: cfb_player–rating_intervals"
-sidebar_label: "Analytics: cfb_player–rating_intervals"
+title: "College football — additional Python functions — Analytics: cfb_games–rating_intervals"
+sidebar_label: "Analytics: cfb_games–rating_intervals"
 sidebar_position: 14
-description: "College football — additional Python functions — Analytics: cfb_player–rating_intervals — function reference in sdv-py, the SportsDataverse Python package."
+description: "College football — additional Python functions — Analytics: cfb_games–rating_intervals — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# College football — additional Python functions — Analytics: cfb_player–rating_intervals
+# College football — additional Python functions — Analytics: cfb_games–rating_intervals
+
+### cfb_games_from_schedule {#cfb_games_from_schedule}
+
+`cfb_games_from_schedule(schedule: 'FrameLike', *, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | Any'`
+
+Map a `load_cfb_schedule()` frame into the seedr engine `games` schema.
+
+Derives `game_type` heuristically: games whose `notes` mention a
+championship (but not the CFP / national championship) are
+`CONF_CHAMP`; otherwise `season_type == "regular"` maps to `REG`
+and everything else to `POST`. `result` is the home margin
+(`home_points - away_points`; null when either score is missing),
+`neutral` comes from `neutral_site` and `conf_game` from
+`conference_game` (null when the schedule has no such column).
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `schedule` | `FrameLike` |  | Output of `sportsdataverse.cfb.load_cfb_schedule` (needs `season`, `week`, `season_type`, `home_team`, `away_team`, `home_points`, `away_points`, `neutral_site` and optionally `notes` and `conference_game`). |
+| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
+
+**Returns**
+
+A polars (or pandas) DataFrame with columns `season`, `week`, `game_type`, `home_team`, `away_team`, `result`, `neutral`, `home_points`, `away_points`, `conf_game` — the `cfb_standings` / `cfb_simulations` input schema. The per-game points columns feed the SEC `capped_scoring_margin` official tiebreaker rung (see `CONFERENCE_TIEBREAKERS`); `cfb_standings` skips that rung when they're absent, so passing this frame straight through is always safe.
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season the game belongs to; consumed as the sim/season identifier by cfb_standings and cfb_simulations. |
+| `week` | Int64 | Week of the season the game is scheduled in, passed through from the schedule frame. |
+| `game_type` | String | Derived game classification - CONF_CHAMP when the schedule notes mention a (non-CFP, non-national) championship, REG for regular-season rows, POST otherwise. |
+| `home_team` | String | Team name of the home team, passed through from the schedule frame. |
+| `away_team` | String | Team name of the away team, passed through from the schedule frame. |
+| `result` | Float64 | Home-team margin (home_points minus away_points); null when either score is missing, marking the game as unplayed for the simulation engine. |
+| `neutral` | Int64 | Neutral-site flag derived from the schedule's neutral_site column (1 = neutral site, 0 = home game). |
+| `home_points` | Float64 | Home team's final score, passed through from the schedule frame; null when missing (unplayed game). Feeds the SEC capped_scoring_margin official conference tiebreaker rung in cfb_standings - the rung is skipped when absent. |
+| `away_points` | Float64 | Away team's final score, passed through from the schedule frame; null when missing (unplayed game). Feeds the SEC capped_scoring_margin official conference tiebreaker rung in cfb_standings - the rung is skipped when absent. |
+| `conf_game` | Boolean | The schedule's conference_game flag, passed through (null when the schedule has none). False keeps a game between two members of one conference out of the conference standings in cfb_standings (a non-conference meeting, the Pac-12's 2026 Flex Week). |
+
+**Example**
+
+```python
+import polars as pl
+from sportsdataverse.cfb import (
+    load_cfb_schedule, cfb_games_from_schedule, cfb_standings,
+)
+
+sched = load_cfb_schedule(seasons=2024)
+games = cfb_games_from_schedule(sched)
+teams = (
+    sched.select(team=pl.col("home_team"), conference=pl.col("home_conference"))
+    .vstack(sched.select(team=pl.col("away_team"), conference=pl.col("away_conference")))
+    .unique(subset=["team"], keep="first")
+)
+st = cfb_standings(games, teams)
+print(st.head())
+```
 
 ### cfb_player_havoc {#cfb_player_havoc}
 
