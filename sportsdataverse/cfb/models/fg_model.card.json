@@ -54,9 +54,9 @@
   "num_boost_round": 60,
   "training_frame": "pbp_full.parquet",
   "in_sample": true,
-  "in_sample_reason": "Fit by cfbfastR-cfb-data python -m cfb_model_build.model_training train-fg (FG_PARAMS: monotone-decreasing in yards_to_goal, min_child_weight 5; sdv-py #1632, owner pick 2026-12-12) on the rows of the training_frame (pbp_full.parquet, the same frame as the 2026-12-01 fit) that fg_matrix(era_onehot=True) keeps: field-goal attempts, yards_to_goal 1-55. No season was withheld, so every 2004-2026 score this booster produces is in-sample. Out-of-season: leave-one-season-out Brier 0.17389 vs 0.17395 for the 2026-12-01 recipe on the same folds (paired season-clustered 95% CI [-0.00010, -0.00002]), calibration slope 0.977; the make probability never rises with distance in any era, and is flat past about 65 yards, where 7 of 44,835 attempts sit.",
+  "in_sample_reason": "Fit by cfbfastR-cfb-data python -m cfb_model_build.model_training train-fg (FG_PARAMS: monotone-decreasing in yards_to_goal, min_child_weight 5; sdv-py #1632, owner pick 2026-12-12) on the rows of the training_frame (pbp_full.parquet, the same frame as the 2026-12-01 fit) that fg_matrix(era_onehot=True) keeps: field-goal attempts, yards_to_goal 1-55. No season was withheld, so every 2004-2026 score this booster produces is in-sample. Out-of-season: leave-one-season-out Brier 0.17389 vs 0.17395 for the 2026-12-01 recipe on the same folds (paired season-clustered 95% CI [-0.00010, -0.00002]), calibration slope 0.977; the make probability never rises with distance in any era, and it is flat from 61 yards (0.16-0.21 in the eras before 2021, 0.31 since; the 2026-12-01 fit was flat from 58 at 0.30-0.41), where 39 of 44,835 attempts sit; LOSO observed vs predicted by era and distance band is in the cfbfastR-cfb-data record models/refit_checks/2026-12-12.json.",
   "gate": {
-    "rule": "(fixed before any number was seen; there is no registered FG gate):\n  1. the fitted fg_model.ubj never rises with distance on a 1..55 yards_to_goal grid in any era;\n  2. LOSO Brier, new recipe minus the shipped recipe (min_child_weight 30, unconstrained) on the\n     same season folds: season-clustered bootstrap upper bound < +0.0005 (non-inferior);\n  3. LOSO Brier, new minus the base rate: upper bound < 0;\n  4. LOSO calibration slope in [0.9, 1.1] and |mean prediction - observed| <= 0.01.",
+    "rule": "(there is no registered FG gate; min_child_weight 5 was picked from a 30/10/5 comparison on these same folds, so clause 2 is a non-inferiority check of a recipe chosen on them, and clauses 1 and 4 are the ones a bad fit would fail; committed as cfb_model_build.model_training.refit_checks):\n  1. the fitted fg_model.ubj never rises with distance on a 1..55 yards_to_goal grid in any era;\n  2. LOSO Brier, new recipe minus the shipped recipe (min_child_weight 30, unconstrained) on the\n     same season folds: season-clustered bootstrap upper bound < +0.0005 (non-inferior);\n  3. LOSO Brier, new minus the base rate: upper bound < 0;\n  4. LOSO calibration slope in [0.9, 1.1] and |mean prediction - observed| <= 0.01.",
     "passed": true,
     "paired": {
       "new-shipped_recipe": {
@@ -118,6 +118,7 @@
         "p05": 0.7326207010973904,
         "p95": 0.735862595773246
       }
-    }
+    },
+    "record": "cfbfastR-cfb-data models/refit_checks/2026-12-12.json"
   }
 }

@@ -57,8 +57,9 @@ used, and is gated leave-one-season-out against the base rate and the outgoing b
 after a return touchdown; 3,560 rows), and that booster is the one bundled and published. On the same
 season folds it ties the touchdown-rows-only fit on the touchdown rows the calculator scores (Brier +0.00015,
 95% CI -0.00026 to +0.00049). `fg_model` was refit the same day (#1632), constrained so a longer kick is never
-likelier to be made and with `min_child_weight` 5 so the long-kick tail sits lower (0.31 past about 65 yards,
-was 0.40 past 58); its card carries the leave-one-season-out check. `fd_model` and `qbr_model` were not part of that
+likelier to be made and with `min_child_weight` 5 so the long-kick tail sits lower (flat from 61 yards at 0.16-0.31 by era;
+the 2026-12-01 fit was flat from 58 at 0.30-0.41; in the current era the new tail reads 0.31 against 0.39
+observed past 60 yards, 18 kicks); its card carries the leave-one-season-out check. `fd_model` and `qbr_model` were not part of that
 retrain. `fd_model` was refit on 2026-12-02 (R3, #1463) on the rebuilt corpus with the shipped recipe, 2004-2025,
 and gated on non-inferiority to the previous booster on the 2026 regular-season holdout (`fd_model.gate.json`). `qbr_model` reads EPA-derived features (`qbr_epa`, `pass_epa`, ...), so it was refit on
 2026-12-02 (#1460) on the `adv_passing` rows republished with the new EP model's EPA. Its gate record

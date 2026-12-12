@@ -63,7 +63,7 @@ def test_the_bundled_two_pt_model_is_the_gated_candidate():
 def _surface_failures(booster, features: list[str], observed: float) -> list[str]:
     """Why a booster's decision surface is unfit to ship; empty when it is fit.
 
-    Bounds from the shipped surface (sd 0.029, range 0.167, mean 0.424 against 0.429
+    Bounds from the shipped surface (sd 0.028, range 0.155, mean 0.422 against 0.425
     observed) with room to refit; the replaced one read 0.513. Never loosen them to ship.
     """
     p = booster.predict(DMatrix(_grid(), feature_names=features))

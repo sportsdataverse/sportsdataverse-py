@@ -192,7 +192,7 @@ def test_fg_make_prob_decreases_with_distance():
 @pytest.mark.skipif(not FG_MODEL_AVAILABLE, reason="cfb4th FG model not bundled")
 @pytest.mark.parametrize("era", range(4))
 def test_bundled_fg_model_never_rises_with_distance(era):
-    """Every yard 1-55 in every era (#1632): the 2026-12-01 booster rose at 33, 44, 46, 49 and 56 yards."""
+    """Every yard 1-55 in every era (#1632): the 2026-12-01 booster rose at 33 and 44 yards in every era, 56 in the current one."""
     from xgboost import DMatrix
 
     from sportsdataverse.cfb import cfb_fourth_down
@@ -205,6 +205,18 @@ def test_bundled_fg_model_never_rises_with_distance(era):
     p = booster.predict(DMatrix(grid, feature_names=feats))
     rises = [int(y) + 17 for y, d in zip(range(2, 56), np.diff(p)) if d > 0]
     assert not rises, f"era{era}: make probability rises at kick distances {rises}"
+
+
+@pytest.mark.skipif(not FG_MODEL_AVAILABLE, reason="cfb4th FG model not bundled")
+def test_bundled_fg_model_was_fit_with_min_child_weight_5():
+    """A leaf under 30 hessian cover is impossible at the 2026-12-01 min_child_weight 30 (#1632)."""
+    import re
+
+    from sportsdataverse.cfb import cfb_fourth_down
+
+    dump = "".join(cfb_fourth_down.fg_model.get_dump(with_stats=True))
+    covers = [float(c) for c in re.findall(r"leaf=[^,]+,cover=([0-9.eE+-]+)", dump)]
+    assert covers and min(covers) < 30
 
 
 @pytest.mark.skipif(not FG_MODEL_AVAILABLE, reason="cfb4th FG model not bundled")
@@ -485,8 +497,8 @@ def test_go_wp_is_nan_for_a_play_with_no_yard_line(fourth_down_rows):
 # surface reads (302 rows; 293 with a finite oracle); provenance in
 # tests/cfb/fixtures/README.md. Floors are the values measured on the slice
 # (2026-10-11, `get_4th_down_probs(slice)` vs the cfb4th columns), rounded to the
-# safe side at 1e-4 and never lowered (one exception: the 2026-12-01 retrain re-baselined the bounds
-# noted per row below, on the owner's approval; investigated and re-measured in #1449). The surface is spread-sign-critical (the
+# safe side at 1e-4 and never lowered except on the owner's approval (the 2026-12-01 retrain, the R3 refit and the
+# 2026-12-12 FG refit (#1632) re-baselined the bounds noted per row below; investigated and re-measured in #1449). The surface is spread-sign-critical (the
 # live run: cfbfastR's opposite-sign `spread` collapses go_wp corr to 0.39), which a
 # bounds-only test cannot see; the level floors also catch an affine bias that keeps
 # the correlation at 1.0.
