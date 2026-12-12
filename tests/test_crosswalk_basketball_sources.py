@@ -1314,10 +1314,41 @@ def test_season_directory_skipped_for_pro_leagues(monkeypatch: pytest.MonkeyPatc
     assert espn_team_directory("wnba", season=2026)["team_id"].to_list() == ["1"]
 
 
-# Live counts, verified 2026-12-11 against wehoop #143 and the NCAA / Torvik
-# Division I lists (see the PR body).
+@pytest.mark.parametrize(
+    ("league", "kept", "profiles"),
+    [("mbb", {"43"}, [349]), ("wbb", {"42", "43", "44"}, [44, 349])],
+)
+def test_season_directory_mbb_group_team_needs_ten_games(
+    monkeypatch: pytest.MonkeyPatch, league: str, kept: set, profiles: list
+) -> None:
+    """hoopR #304: a men's group team the reference omits needs ten games; WBB keeps every group team."""
+    schedule = pl.concat(
+        [
+            _membership_schedule(),
+            pl.DataFrame(
+                _game_rows(42, None, 9006, None, 1, 8000)  # Hartford 2024: one game
+                + _game_rows(43, None, 9007, None, 10, 8100),  # ten games, no conference id
+                schema=_membership_schedule().schema,
+            ),
+        ]
+    )
+    pages = {1: _core_page("teams", [52, 2579, 42, 43, 44])}  # 44: no game at all
+    calls = _patch_membership(monkeypatch, core_pages=pages, schedule=schedule)
+
+    ids = set(espn_team_directory(league, season=2024)["team_id"].to_list())
+
+    assert ids & {"42", "43", "44"} == kept
+    assert {"52", "2579", "2168", "349", "88"} <= ids, "reference and conference-game members stay"
+    assert calls["profiles"] == profiles
+
+
+# Live counts, verified 2026-12-11 against wehoop #143, hoopR #304 and the
+# NCAA / Torvik Division I lists (see the PR bodies).
 @skip_if_no_live
-@pytest.mark.parametrize(("league", "season", "expected"), [("wbb", 2010, 345), ("wbb", 2024, 360), ("mbb", 2023, 363)])
+@pytest.mark.parametrize(
+    ("league", "season", "expected"),
+    [("wbb", 2010, 345), ("wbb", 2024, 360), ("mbb", 2023, 363), ("mbb", 2024, 362)],
+)
 def test_season_directory_live_counts(league: str, season: int, expected: int) -> None:
     assert espn_team_directory(league, season=season).height == expected
 

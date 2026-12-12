@@ -683,7 +683,8 @@ def espn_team_directory(league: str, season: Optional[int] = None, **kwargs: Any
     For the NCAA leagues (``"mbb"`` / ``"wbb"``) with a ``season`` given, the
     rows are that season's Division I members, the union of:
 
-    * ESPN's Core v2 group ``50`` ("NCAA Division I") teams for the season;
+    * ESPN's Core v2 group ``50`` ("NCAA Division I") teams for the season (for
+      ``"mbb"``, only those with ten games that season unless the reference lists them);
     * the season's SDV conference reference (:func:`sdv_conference_map`);
     * any team whose own side of at least ten distinct games in that season's
       published schedule (``load_{lg}_schedule()``) carries the id of one of

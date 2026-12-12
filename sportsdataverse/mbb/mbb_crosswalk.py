@@ -620,7 +620,9 @@ def mbb_team_crosswalk(
         the SDV reference release (``mbb_groups``; see
         :func:`~sportsdataverse._crosswalk_basketball_sources.sdv_conference_map`).
         The rows are that season's Division I members: ESPN's Division I group
-        for the season, the reference's teams, and any team whose own side of
+        for the season (a team only the group lists needs ten games that
+        season, which leaves out Hartford 2024-2027 and St. Francis Brooklyn
+        2024), the reference's teams, and any team whose own side of
         at least ten games in the season's schedule carries a Division I
         conference id (see
         :func:`~sportsdataverse._crosswalk_basketball_sources.espn_team_directory`).
