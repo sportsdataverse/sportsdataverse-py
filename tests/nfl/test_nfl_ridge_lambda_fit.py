@@ -112,9 +112,10 @@ def test_committed_recommendation_follows_the_rule(fr, fit):
         fit["shipped"], fit["criterion_argmax_full_window"], fit["walk_forward"]["choice_vs_shipped_mae"]
     )
     assert rec == {k: v for k, v in fit["recommendation"].items() if not k.startswith("noop_corr")}
-    # the reported no-op flag: the recommended value's mean last-week correlation against the threshold
+    # the reported no-op flag: the recommended value's mean last-week correlation (as recorded) against the threshold
     by = {r["ridge_lambda"]: r for r in fit["walk_forward"]["by_value"]}
-    corr = by[rec["ridge_lambda"]]["mean_adj_vs_raw_net"]["week_last"]["corr"]
+    corr = fit["recommendation"]["noop_corr"]
+    assert corr == by[rec["ridge_lambda"]]["mean_adj_vs_raw_net"]["week_last"]["corr"]
     assert fit["recommendation"]["noop_corr_flag"] is (corr >= fr.NOOP_CORR)
     # and every replay of the rule (estimator x grid) follows it on its own numbers
     for name, s in fit["amendment_sensitivity"].items():
@@ -151,7 +152,8 @@ def test_argmax_tie_goes_to_the_smaller_penalty(fr):
 
 @pytest.mark.parametrize(("ci", "change"), [([-0.05, -0.01], True), ([-0.05, 0.01], False), ([0.01, 0.05], False)])
 def test_recommendation_moves_only_on_a_ci_below_zero(fr, ci, change):
-    r = fr.recommend(25.0, 50.0, {"ci95": ci})
+    # paired_mae sets ci_below_zero at full precision; the json's ci95 is rounded, so the rule reads the boolean
+    r = fr.recommend(25.0, 50.0, {"ci95": ci, "ci_below_zero": ci[1] < 0})
     assert r["change"] is change
     assert r["ridge_lambda"] == (50.0 if change else 25.0)
 
@@ -244,3 +246,41 @@ def test_the_ridge_lambda_comment_states_the_json(fit):
     comment = " ".join(re.sub(r"^\s*#\s?", "", line) for line in src.splitlines() if line.strip().startswith("#"))
     missing = [c for c in _comment_claims(fit) if c not in comment]
     assert not missing, missing
+
+
+def test_by_season_gives_no_interval_from_one_season(fr):
+    margins = [7.0, -3.0, 10.0, 0.0]
+    b = _wf([m + 2.0 for m in margins], [2025] * 4, margins)
+    res = fr.by_season(_wf(margins, [2025] * 4, margins), b)
+    assert res["seasons"] == 1 and res["mean_of_season_means"] == -2.0
+    assert res["t_ci95_approx"] is None  # NaN would not be valid JSON
+
+
+def test_only_the_canonical_run_writes_the_committed_json(fr, tmp_path, monkeypatch):
+    """Every other window, and a run with no scored out-of-sample season, goes to the dry-run file."""
+    ok = {
+        "mae_market": 10.0,
+        "mae_hfa_only_market_games": 11.3,
+        "dmae_vs_hfa_only_ci95": [-0.9, -0.5],
+        "cal_slope": 1.0,
+    }
+    scored = {
+        "walk_forward": dict.fromkeys(("shipped", "walk_forward_choice", "recommended"), ok),
+        "recommendation": {},
+    }
+    written: list[str] = []
+    monkeypatch.setattr(fr, "reproduce", dict)
+    monkeypatch.setattr(fr, "provenance", dict)
+    monkeypatch.setattr(fr, "write_pair", written.append)
+    dry = tmp_path / "ridge_lambda_constants.dryrun.json"
+
+    monkeypatch.setattr(fr, "run", lambda args: scored)
+    assert fr.main(["run", "--oos", "0", "--no-plots", "--work", str(tmp_path)]) == 0
+    assert fr.main(["run", "--no-plots", "--work", str(tmp_path)]) == 0  # canonical window, no OOS games
+    assert written == [] and dry.exists()
+
+    monkeypatch.setattr(fr, "run", lambda args: scored | {"out_of_sample": {"games": 130}})
+    assert fr.main(["run", "--first", "2007", "--no-plots", "--work", str(tmp_path)]) == 0
+    assert written == []
+    assert fr.main(["run", "--no-plots", "--work", str(tmp_path)]) == 0
+    assert len(written) == 1

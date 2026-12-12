@@ -123,6 +123,8 @@ CODE_TAG = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()[:12]
 # input (a flipped spread sign, a rating with no signal), not a finding. The band is fit_pregame's GATES
 # "cal_slope_by_games", set 2026-12-10 before any result of this script. Never widened to let a run pass.
 GATES = {"cal_slope": (0.75, 1.35)}
+# the run the committed json records; any other window, or no scored out-of-sample season, writes a dry run
+CANONICAL = {"first": 2006, "last": 2025, "first_test": 2011, "oos": 2026}
 
 
 def _log(msg: str) -> None:
@@ -268,18 +270,42 @@ def season_frame(
     games = fp.load_games([season]).filter(~pl.col("post"))
     # only the plays are cached (they never depend on this code); the ratings are refit on every run
     path = work / f"pbp_{season}.parquet"
-    if cache and path.exists():
+    cached = cache and path.exists()
+    if cached:
         pbp = pl.read_parquet(path)
     else:
         pbp = load_nfl_pbp([season]).filter(pl.col("season_type") == "REG").select(PBP_COLS)
-        if cache:
-            work.mkdir(parents=True, exist_ok=True)
-            pbp.write_parquet(path)
     # a total order on every column, so tied rows cannot reorder between runs, polars versions or thread counts
     plays: dict = {"rows": pbp.height, "sha256_12": _sha12(pbp.sort(pbp.columns).write_csv().encode("utf-8"))}
     reg_max = int(games["week"].max() or 0)  # type: ignore[arg-type]
     cutoffs = list(range(fp.MIN_PRIOR_GAMES + 1, reg_max + 1))
-    scale_at = {str(w): (cutoffs.index(w) if w != "last" else -1) for w in SCALE_WEEKS}
+    if not cutoffs:  # too early in a season for any game with both teams on enough earlier games
+        return pl.DataFrame(), plays
+    # only the weeks this season has reached (a live season can stop before week 6)
+    scale_at = {str(w): (-1 if w == "last" else cutoffs.index(w)) for w in SCALE_WEEKS if w == "last" or w in cutoffs}
+    try:
+        out = _rate_season(season, pbp, games, cutoffs, scale_at, estimators, plays)
+    except RuntimeError:
+        if cached:  # the cached plays failed validation: drop them so the next run refetches
+            path.unlink(missing_ok=True)
+        raise
+    if cache and not cached:  # cache only plays that passed every check
+        work.mkdir(parents=True, exist_ok=True)
+        pbp.write_parquet(path)
+    _log(f"  {season}: {out.height // (len(GRID) * len(estimators))} games, {time.time() - t0:.1f}s")
+    return out, plays
+
+
+def _rate_season(
+    season: int,
+    pbp: pl.DataFrame,
+    games: pl.DataFrame,
+    cutoffs: list[int],
+    scale_at: dict[str, int],
+    estimators: tuple[str, ...],
+    plays: dict,
+) -> pl.DataFrame:
+    """``season_frame``'s rating loop: raises ``RuntimeError`` on a game rated on the wrong number of games."""
     frames = []
     plays["adj_vs_raw_net"] = {}
     for est in estimators:
@@ -316,9 +342,7 @@ def season_frame(
                     for tag, i in scale_at.items()
                 }
             frames.append(frame.with_columns(lam=pl.lit(lam), est=pl.lit(est)))
-    out = pl.concat(frames)
-    _log(f"  {season}: {out.height // (len(GRID) * len(estimators))} games, {time.time() - t0:.1f}s")
-    return out, plays
+    return pl.concat(frames)
 
 
 # ---------------------------------------------------------------- selection and scoring
@@ -346,7 +370,7 @@ def walk_forward_choice(crit: pl.DataFrame, tests: list[int], first: int) -> dic
 
 def recommend(shipped: float, final: float, selected_vs_shipped: dict) -> dict:
     """The decision rule: move off ``shipped`` only if the walk-forward choice beats it (MAE CI below zero)."""
-    beats = selected_vs_shipped["ci95"][1] < 0
+    beats = selected_vs_shipped["ci_below_zero"]  # set at full precision; the json rounds ci95 to 4 places
     value = final if beats else shipped
     return {
         "ridge_lambda": value,
@@ -403,12 +427,15 @@ def by_season(a: pl.DataFrame, b: pl.DataFrame) -> dict:
     )
     d = per["d"].to_numpy()
     g = len(d)
-    half = float(student_t.ppf(0.975, g - 1) * d.std(ddof=1) / np.sqrt(g))
+    ci = None  # undefined from one season (and NaN is not JSON)
+    if g >= 2:
+        half = float(student_t.ppf(0.975, g - 1) * d.std(ddof=1) / np.sqrt(g))
+        ci = [float(d.mean()) - half, float(d.mean()) + half]
     return {
         "seasons": g,
         "favor_a": int((d < 0).sum()),
         "mean_of_season_means": float(d.mean()),
-        "t_ci95_approx": [float(d.mean()) - half, float(d.mean()) + half],
+        "t_ci95_approx": ci,
         "dmae_by_season": dict(zip([str(s) for s in per["season"]], [float(x) for x in d], strict=True)),
     }
 
@@ -570,8 +597,9 @@ def run(args: argparse.Namespace) -> dict:
     final = choose(crit, list(range(args.first, args.last + 1)))
     selected_vs_shipped = paired_mae(chosen, wf[sk])
     rec = recommend(shipped, final, selected_vs_shipped)
-    rec_corr = _mean_scale(built, rec["ridge_lambda"])["week_last"]["corr"]
-    rec |= {"noop_corr_threshold": NOOP_CORR, "noop_corr_flag": rec_corr >= NOOP_CORR}
+    # decided on the correlation as the json records it (4 places), so a reader can replay it
+    rec_corr = round(_mean_scale(built, rec["ridge_lambda"])["week_last"]["corr"], 4)
+    rec |= {"noop_corr": rec_corr, "noop_corr_threshold": NOOP_CORR, "noop_corr_flag": rec_corr >= NOOP_CORR}
     result: dict = {
         "shipped": shipped,
         "grid": list(GRID),
@@ -651,13 +679,18 @@ def provenance() -> dict:
 
     def dirty(*paths: str) -> bool:
         st = subprocess.run(["git", "status", "--porcelain", "--", *paths], cwd=REPO, capture_output=True, text=True)
+        if st.returncode != 0:  # no repository to compare with: refuse rather than record "unmodified"
+            raise RuntimeError(f"git status failed ({st.returncode}): {st.stderr.strip()}")
         return bool(st.stdout.strip())
 
     # the modules that ran must be this checkout's, or the hashes below describe code that did not run
     for mod in (fp, nfl_ratings, common_ratings, npc):
         if not Path(mod.__file__ or "").resolve().is_relative_to(REPO.resolve()):
             raise RuntimeError(f"{mod.__name__} imported from {mod.__file__}, outside {REPO}")
-    return fp.provenance() | {
+    base = fp.provenance()
+    if not base["git_head"]:
+        raise RuntimeError("no git HEAD: the run cannot record which revision it ran")
+    return base | {
         "script_modified_vs_head": dirty(Path(__file__).relative_to(REPO).as_posix()),
         "script_sha256_12": CODE_TAG,
         "dependencies_sha256_12": {p: _sha12((REPO / p).read_bytes()) for p in DEPENDENCIES},
@@ -672,15 +705,27 @@ def write_pair(text: str) -> None:
     sidecar = f"{hashlib.sha256(text.encode('utf-8')).hexdigest()}  {OUT_JSON.name}\n"
     old = {p: p.read_bytes() if p.exists() else None for p in (OUT_JSON, side)}
     staged = [(p.with_name(p.name + ".tmp"), p, t) for p, t in ((OUT_JSON, text), (side, sidecar))]
+    replaced: list[Path] = []
     try:
         for tmp, _, t in staged:
             tmp.write_text(t, encoding="utf-8", newline="\n")
         for tmp, p, _ in staged:
             os.replace(tmp, p)
+            replaced.append(p)
     except OSError:
+        # only a destination already swapped is put back, and by a swap too: an untouched one is never rewritten
         for tmp, p, _ in staged:
-            tmp.unlink(missing_ok=True)
-            fp.restore(p, old[p])
+            try:
+                tmp.unlink(missing_ok=True)
+                if p in replaced:
+                    if old[p] is None:
+                        p.unlink(missing_ok=True)
+                    else:
+                        bak = p.with_name(p.name + ".bak")
+                        bak.write_bytes(old[p])  # type: ignore[arg-type]
+                        os.replace(bak, p)
+            except OSError as cleanup:  # reported, never allowed to hide the original failure
+                _log(f"could not restore {p}: {cleanup}")
         raise
 
 
@@ -689,11 +734,14 @@ def main(argv: list[str] | None = None) -> int:
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("reproduce", help="re-derive the lost 2023 fit from the committed fixtures")
     r = sub.add_parser("run", help="score every GRID value walk-forward on 2006-2025")
-    r.add_argument("--first", type=int, default=2006)
-    r.add_argument("--last", type=int, default=2025)
-    r.add_argument("--first-test", type=int, default=2011)
+    r.add_argument("--first", type=int, default=CANONICAL["first"])
+    r.add_argument("--last", type=int, default=CANONICAL["last"])
+    r.add_argument("--first-test", type=int, default=CANONICAL["first_test"])
     r.add_argument(
-        "--oos", type=int, default=2026, help="season scored with constants fit on --first..--last (0: skip)"
+        "--oos",
+        type=int,
+        default=CANONICAL["oos"],
+        help="season scored with constants fit on --first..--last (0: skip; any other window writes a dry run)",
     )
     r.add_argument("--work", type=Path, default=DEFAULT_WORK, help="cache + plots (gitignored)")
     r.add_argument("--no-plots", action="store_true")
@@ -719,10 +767,15 @@ def main(argv: list[str] | None = None) -> int:
         f"elapsed {time.time() - t0:.0f}s; recommendation {payload['recommendation']}; gates failed: {fails or 'none'}"
     )
     text = json.dumps(fp._round(payload), indent=2, sort_keys=True) + "\n"
-    if fails or args.no_write:
+    # the committed json is the canonical run only: its window and a scored out-of-sample season
+    canonical = all(getattr(args, k) == v for k, v in CANONICAL.items()) and payload.get("out_of_sample", {}).get(
+        "games", 0
+    )
+    if fails or args.no_write or not canonical:
         path = args.work / "ridge_lambda_constants.dryrun.json"
         path.write_text(text, encoding="utf-8", newline="\n")
-        _log(f"not written to {OUT_JSON.name} ({'gates failed' if fails else '--no-write'}); see {path}")
+        why = "gates failed" if fails else "--no-write" if args.no_write else "not the canonical window and OOS season"
+        _log(f"not written to {OUT_JSON.name} ({why}); see {path}")
         return 1 if fails else 0
     write_pair(text)
     _log(f"wrote {OUT_JSON}")
