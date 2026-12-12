@@ -17,7 +17,12 @@ by the ESPN ``athlete_id``:
 
 **The season.** The pros' regular season (ESPN ``season_type`` 2) and every college game, as the
 other basketball season tables. A playoff or play-in game gets an expectation from the regular
-season, with nothing to leave out.
+season, with nothing to leave out. ESPN also files the pros' All-Star games as ``season_type`` 2,
+under teams of their own (Western Conf All-Stars, Team Stripes, Team WNBA, TEAM CLARK); every row of
+a game with such a team is dropped from both tables (:data:`EXHIBITION_SHARE`). A college season is
+left whole: its non-Division I opponents play a game or two in it too. The NBA Cup and WNBA
+Commissioner's Cup finals, which the leagues leave out of the regular-season record, are franchise
+games ESPN files as ``season_type`` 2, and stay in.
 
 **Usage** is the box formula ``100 * uses * (team minutes / 5) / (minutes * team uses)`` with
 ``uses = FGA + 0.44 FTA + TOV`` and the team sums taken over the players of that team-game (team
@@ -53,6 +58,7 @@ from sportsdataverse._common.possessions import PRO_FT_POSSESSION_WEIGHT
 from sportsdataverse._common.league_context import MIN_COHORT_PLAYERS, attach_ranks, attach_sample_sizes
 
 __all__ = [
+    "EXHIBITION_SHARE",
     "EXPECTED_COEFS",
     "FIT_MIN_RATE_GAMES",
     "MODEL_FIRST_SEASON",
@@ -83,6 +89,16 @@ USG_FLOOR = 1.0
 #: The fit's rows: a season-without-this-game of at least this many games.
 FIT_MIN_RATE_GAMES = 5
 LEAGUES = ("nba", "wnba", "mbb", "wbb")
+# ESPN gives the pros' exhibitions season_type 2 under teams that exist for them alone. In the
+# load_{nba,wnba}_player_boxscore releases (checked 2026-12-12) they play 1 to 3 such games a season (NBA
+# 2024 Eastern / Western Conf All-Stars 1 each; NBA 2026 World 2, Team Stars 3, Team Stripes 3; WNBA
+# 2024 Team WNBA / Team USA 1 each; WNBA 2025 TEAM CLARK / TEAM COLLIER 1 each), while a franchise plays
+# 40 to 83. Their ids can't tell them apart (expansion franchises have large ids too: the Valkyries
+# are 129689), so the cut is relative to the season: a quarter of the median keeps every team early
+# in a season, when all of them have played only a few games, and a one-game input whole.
+#: A pro team with fewer than this share of its season's median ``season_type`` 2 games per team is
+#: an exhibition team, and every row of a game it played is dropped.
+EXHIBITION_SHARE = 0.25
 
 # Fitted by tools/fit_player_box_expected.py on the train seasons of its SPANS (2022-2024, WNBA
 # 2021-2023) in sportsdataverse-py #1191 (e3f17549a61); refit and paste, never hand-tune.
@@ -167,18 +183,31 @@ def _check_league(league: str) -> None:
         raise ValueError(f"league {league!r} is not one of {LEAGUES}")
 
 
+def _drop_exhibitions(player_box: pl.DataFrame) -> pl.DataFrame:
+    """The rows of a pro player box without its exhibition games (:data:`EXHIBITION_SHARE`)."""
+    reg = player_box.filter((pl.col("season_type") == 2) & pl.col("team_id").is_not_null())
+    games = reg.group_by("season", "team_id").agg(pl.col("game_id").n_unique().alias("_games"))
+    cut = EXHIBITION_SHARE * pl.col("_games").median().over("season")
+    exhibition_teams = games.filter(pl.col("_games") < cut).select("season", "team_id")
+    exhibition_games = reg.join(exhibition_teams, on=["season", "team_id"], how="semi").select("game_id").unique()
+    return player_box.join(exhibition_games, on="game_id", how="anti", maintain_order="left")
+
+
 def player_game_box_rows(player_box: pl.DataFrame, *, league: str) -> pl.DataFrame:
     """The played player-games of an ESPN player box, with the game's usage.
 
     Args:
-        player_box: ``load_{lg}_player_boxscore`` rows (any number of games and seasons).
+        player_box: ``load_{lg}_player_boxscore`` rows (any number of games and seasons; whole
+            seasons for the pros, whose exhibitions are found against the season's other teams).
         league: ``"nba"``, ``"wnba"``, ``"mbb"`` or ``"wbb"``: the pros' rates read the regular
             season (``in_rate``), college's every game.
 
     Returns:
         :data:`PLAYER_GAME_ROWS_SCHEMA` rows, one per player-game with minutes above 0 and not
-        ``did_not_play``. ``usg_pct`` (and ``team_uses``) is null for a team-game where a played
-        player lacks FGA, FTA or turnovers.
+        ``did_not_play``. A pro game with an exhibition team (one with fewer than
+        :data:`EXHIBITION_SHARE` of the season's median ``season_type`` 2 games per team) has no
+        rows. ``usg_pct`` (and ``team_uses``) is null for a team-game where a played player lacks
+        FGA, FTA or turnovers.
 
     Raises:
         ValueError: If ``league`` is not one of the four.
@@ -186,6 +215,8 @@ def player_game_box_rows(player_box: pl.DataFrame, *, league: str) -> pl.DataFra
     _check_league(league)
     if player_box.is_empty():
         return pl.DataFrame(schema=PLAYER_GAME_ROWS_SCHEMA)
+    if league in ("nba", "wnba"):
+        player_box = _drop_exhibitions(player_box)
     played = (pl.col("minutes").fill_null(0.0) > 0) & (pl.col("did_not_play").fill_null(False) == False)  # noqa: E712
     uses = (pl.col("field_goals_attempted") + FT_WEIGHT * pl.col("free_throws_attempted") + pl.col("turnovers")).cast(
         pl.Float64
