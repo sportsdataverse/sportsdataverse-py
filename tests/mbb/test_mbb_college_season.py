@@ -22,7 +22,10 @@ import pytest
 
 from scipy.stats import norm
 
+from sportsdataverse.mbb.mbb_ncaa_tournament import _SLOT_OF, _bracket_slots, _play_tournament
 from sportsdataverse.mbb.mbb_college_season import (
+    TOURNAMENT_ROUNDS,
+    _bracket_order,
     _d1_games,
     college_teams,
     game_noise_sd,
@@ -362,6 +365,156 @@ def test_season_sim_accounting(corpus, feb_sim):
     assert np.allclose(titles["conf_tourney_title_prob"].to_numpy(), 1.0)
 
 
+def test_bracket_slots_snake_the_seed_list_across_the_regions():
+    """The S-curve: seed-list position p sits on line p // 4 in region k, snaked; semis pair 1 v 4 and 2 v 3."""
+    units = [[p] for p in range(64)]
+    units[42], units[63] = [42, 64], [63, 65]  # an at-large First Four pair on line 11, an auto-bid pair on 16
+    slots, ff = _bracket_slots(units)
+    assert ff.tolist() == [42, 64, 63, 65]
+    assert slots[_SLOT_OF[42]] == -1 and slots[_SLOT_OF[63]] == -2  # First Four game k fills its own slot
+    # the four 1 seeds by block: overall 1 and 4 meet in one semifinal, 2 and 3 in the other
+    assert slots[[0, 16, 32, 48]].tolist() == [0, 3, 1, 2]
+    order = _bracket_order(16)
+    pos = {p: i for i, p in enumerate(slots.tolist()) if p >= 0}
+    for p in range(64):
+        if p in (42, 63):
+            continue
+        line, k = divmod(p, 4)
+        region = k if line % 2 == 0 else 3 - k
+        assert pos[p] // 16 == (0, 2, 3, 1)[region], p
+        assert order[pos[p] % 16] == line + 1, p  # 1 v 16, 8 v 9, ... inside the region
+    # line 2 snakes back: the overall 1 seed's region gets the worst 2 seed
+    assert slots[8] == 7
+
+
+def test_tournament_first_four_winners_take_their_slots():
+    """With certain games: each First Four pair's stronger team fills that pair's slot, and the best team wins."""
+    from sportsdataverse.mbb.mbb_season_sim import mbb_bracket_sim
+
+    units = [[p] for p in range(64)]
+    units[42], units[63] = [42, 64], [65, 63]  # the stronger of each pair is 42 and 63
+    slots, ff = _bracket_slots(units)
+    ems = np.linspace(400.0, 0.0, 66)  # team i beats every j > i by a mile
+    ems[42] = 1000.0  # ... but the line-11 First Four winner beats everyone
+    alive = _play_tournament(
+        slots[None], ff[None], ems[None], lambda a, b: get_constants("mens").margin_sd, "mens", np.random.default_rng(0)
+    )
+    assert [a.shape[1] for a in alive] == [16, 8, 4, 2, 1]
+    s16 = set(alive[0].ravel().tolist())
+    # 42 plays from its own line-11 slot; dropped into the other pair's 16-line slot it would knock out the 1 seed
+    assert 42 in s16 and 0 in s16 and not s16 & {63, 64, 65}
+    assert alive[-1].item() == 42
+
+    # Uncertain games, no rating noise: the 64-team phase is mbb_bracket_sim's fold on the same slots
+    rng = np.random.default_rng(5)
+    ems = rng.normal(0.0, 8.0, 66)
+    ems[[64, 65]] = -200.0  # the First Four losers are certain: the bracket is the 64 singles
+    n = 20000
+    alive = _play_tournament(
+        np.tile(slots, (n, 1)),
+        np.tile(ff, (n, 1)),
+        np.tile(ems, (n, 1)),
+        lambda a, b: get_constants("mens").margin_sd,
+        "mens",
+        np.random.default_rng(1),
+    )
+    field = np.where(slots == -1, 42, np.where(slots == -2, 63, slots))
+    ref = mbb_bracket_sim(
+        pl.DataFrame({"team_id": field.tolist()}),
+        pl.DataFrame({"team_id": list(range(66)), "adj_em": ems.tolist()}),
+        n_sims=n,
+        seed=2,
+    )
+    champ = np.bincount(alive[-1].ravel(), minlength=66) / n
+    want = dict(zip(ref["team_id"].to_list(), ref["champion"].to_list(), strict=True))
+    for t in range(64):
+        p = want[t]
+        assert abs(champ[t] - p) <= 4 * np.sqrt(p * (1 - p) / n) + 1e-3, (t, champ[t], p)
+
+
+def test_tournament_games_keep_the_total_margin_sd():
+    """Rating noise on: a First Four game's sd is game_noise_sd, not margin_sd (the shift already carries the rest)."""
+    from scipy.stats import norm
+
+    from sportsdataverse.mbb.mbb_college_season import game_noise_sd
+    from sportsdataverse.mbb.mbb_prediction_constants import get_constants
+
+    units = [[p] for p in range(64)]
+    units[42], units[63] = [42, 64], [65, 63]
+    slots, ff = _bracket_slots(units)
+    ems = np.full(66, -200.0)  # everyone else loses for sure, so the First Four winner reaches the Sweet 16
+    ems[42], ems[64] = 8.0, 0.0
+    tau = np.full(66, 10.0)
+    n = 40000
+    alive = _play_tournament(
+        np.tile(slots, (n, 1)),
+        np.tile(ff, (n, 1)),
+        np.tile(ems, (n, 1)),
+        lambda a, b: game_noise_sd(tau[a], tau[b], "mens"),
+        "mens",
+        np.random.default_rng(4),
+    )
+    c = get_constants("mens")
+    sd = float(game_noise_sd(tau[[42]], tau[[64]], "mens")[0])
+    assert sd < c.margin_sd - 3.0  # so the check below can tell the two sds apart (0.725 vs 0.660)
+    want = float(norm.cdf(c.em_scale * 8.0 / sd))
+    got = float((alive[0] == 42).any(axis=1).mean())
+    assert abs(got - want) < 4 * np.sqrt(want * (1 - want) / n), (got, want)
+
+
+def test_ncaa_tournament_started_reads_only_ncaa_games():
+    from sportsdataverse.mbb.mbb_college_season import _ncaa_tournament_started
+
+    def played(*notes: str, season_type: int = 3) -> pl.DataFrame:
+        return pl.DataFrame({"season_type": [season_type] * len(notes), "notes_headline": list(notes)})
+
+    others = (
+        "NIT - First Round",
+        "Women's NIT - Final",
+        "WBIT - Semifinal",
+        "Ro CBI Championship",
+        "CIT Championship Game",
+    )
+    assert not _ncaa_tournament_started(played(*others, "Women's Basketball Championship - Final"))
+    assert not _ncaa_tournament_started(played("Men's Basketball Championship - Final", season_type=2))
+    assert _ncaa_tournament_started(played(*others, "Men's Basketball Championship - East Region - First Four"))
+    assert _ncaa_tournament_started(played("NCAA Women's Championship - First Four"))
+
+
+def test_season_sim_rounds_are_null_once_the_tournament_starts(corpus):
+    """After the First Four the simulated bracket is not the real one: the round columns are null."""
+    full = corpus["full"]
+    assert full.played.filter(pl.col("season_type") == 3).height > 0
+    sim = simulate_season(
+        full.played, full.remaining.head(0), full.teams, full.resume, league=corpus["league"], n_sims=50, seed=0
+    )
+    assert sim.select(pl.all_horizontal(pl.col(*TOURNAMENT_ROUNDS).is_null()).all()).item()
+    assert sim["bid_prob"].sum() > 0  # the rest of the table is still there
+
+
+def test_season_sim_tournament_accounting(corpus, feb_sim):
+    """Every simulated field plays one tournament: 16 / 8 / 4 / 2 / 1 teams reach each round per sim."""
+    _inp, sim = feb_sim
+    for name, alive in zip(TOURNAMENT_ROUNDS, (16, 8, 4, 2, 1), strict=True):
+        assert abs(sim[name].sum() - alive) < 1e-9, name
+    reach = sim.select("bid_prob", *TOURNAMENT_ROUNDS).to_numpy()
+    assert (np.diff(reach, axis=1) <= 1e-12).all()  # reaching a round means reaching the one before
+    assert sim.filter(pl.col("bid_prob") == 0.0).select(pl.max_horizontal(*TOURNAMENT_ROUNDS).max()).item() == 0.0
+
+
+def test_tournament_draws_leave_the_season_columns_alone(corpus, feb_sim, monkeypatch):
+    """The tournament has its own generator: without it, every other column is the same draw."""
+    import sportsdataverse.mbb.mbb_college_season as cs
+
+    inp, sim = feb_sim
+    monkeypatch.setattr(cs, "_tournament_rounds", lambda units, *a, **k: len(units))
+    bare = simulate_season(
+        inp.played, inp.remaining, inp.teams, inp.resume, league=corpus["league"], n_sims=2000, seed=0
+    )
+    keep = [c for c in sim.columns if c not in TOURNAMENT_ROUNDS]
+    assert bare.select(keep).equals(sim.select(keep))
+
+
 def test_season_sim_is_seeded_and_reproducible(corpus, feb_sim):
     inp, sim = feb_sim
     again = simulate_season(
@@ -375,6 +528,20 @@ def test_season_sim_is_seeded_and_reproducible(corpus, feb_sim):
     # 2000 sims: two seeds agree on bid odds to within Monte Carlo noise
     j = sim.join(other, on="team_id", suffix="_b")
     assert float((j["bid_prob"] - j["bid_prob_b"]).abs().max()) < 0.06
+
+
+def test_selection_sunday_tournament_odds(corpus):
+    """The fixed 2024 field's tournament: the champions (UConn, South Carolina) are among the favorites."""
+    sel = corpus["selection"]
+    sim = simulate_season(
+        sel.played, sel.remaining.head(0), sel.teams, sel.resume, league=corpus["league"], n_sims=4000, seed=3
+    )
+    top = sim.sort("champion_prob", descending=True).select(
+        "team_id", "team", "seed_mean", "reach_f4_prob", "champion_prob"
+    )
+    champ = {"mbb": "41", "wbb": "2579"}[corpus["lg"]]
+    # observed 2026-12-12 at 4000 sims: UConn 2nd (Houston 1st), South Carolina 1st
+    assert champ in top["team_id"].head(3).to_list(), top.head(5)
 
 
 def test_split_season_leaves_conference_tournaments_to_the_sim(corpus):

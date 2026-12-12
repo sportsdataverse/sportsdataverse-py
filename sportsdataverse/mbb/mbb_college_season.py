@@ -63,6 +63,17 @@ import polars as pl
 from scipy.stats import norm
 
 from sportsdataverse._common.league_context import MIN_COHORT_TEAMS, attach_ranks, attach_sample_sizes
+from sportsdataverse.mbb.mbb_ncaa_tournament import (
+    _SEED_LINES,
+    FIELD_SIZE,
+    TOURNAMENT_ROUNDS,
+    _bracket_order,
+    _ncaa_tournament_started,
+    _round_columns,
+    _seed_field,
+    _seed_units,
+    _tournament_rounds,
+)
 from sportsdataverse.mbb.mbb_prediction_constants import get_constants
 
 __all__ = [
@@ -102,8 +113,6 @@ _RPI_WEIGHTED_FROM = {"mens": 2005, "womens": 2012}
 #: committed WarrenNolan mirror in tests/fixtures/bb_college_season.
 NET_ESTIMATE_WEIGHTS = {"adj_em": 0.8, "wab": 0.2}
 
-FIELD_SIZE = 68
-_SEED_LINES = 16
 
 #: The normalized schedule every function here reads.
 SCHEDULE_SCHEMA: dict[str, pl.DataType] = {
@@ -775,36 +784,6 @@ def _conference_status(results: pl.DataFrame, teams: pl.DataFrame) -> pl.DataFra
 # --- field selection and seeding -----------------------------------------------------------
 
 
-def _seed_field(score: np.ndarray, bid: np.ndarray, auto: np.ndarray) -> np.ndarray:
-    """Seed lines (1-16, 0 = out) for one field, with the First Four.
-
-    The four worst at-large teams and the four worst auto-bid teams in the field play the
-    First Four in pairs (1st-2nd, 3rd-4th of each group); a pair takes one seed slot at its
-    mean score. The 64 slots then fill four per line in score order. A field that is not 68
-    teams with at least four of each kind falls back to four per line, the overflow on 16.
-    """
-    seeds = np.zeros(score.shape[0], dtype=np.int64)
-    field = np.flatnonzero(bid)
-    field = field[np.argsort(-score[field], kind="stable")]
-    al = [i for i in field if not auto[i]]
-    ab = [i for i in field if auto[i]]
-    if len(field) == FIELD_SIZE and len(al) >= 4 and len(ab) >= 4:
-        ff_al, ff_ab = al[-4:], ab[-4:]
-        ff = set(ff_al) | set(ff_ab)
-        units: list[tuple[float, list[int]]] = [(float(score[i]), [int(i)]) for i in field if i not in ff]
-        units += [
-            (float(np.mean(score[pair])), [int(i) for i in pair])
-            for grp in (ff_al, ff_ab)
-            for pair in (grp[0:2], grp[2:4])
-        ]
-        units.sort(key=lambda u: -u[0])
-        for pos, (_s, members) in enumerate(units):
-            seeds[members] = pos // 4 + 1
-    else:
-        seeds[field] = np.minimum(np.arange(len(field)) // 4 + 1, _SEED_LINES)
-    return seeds
-
-
 def _bubble_labels(at_large_rank: pl.Expr, slots: int) -> pl.Expr:
     """Bracketology's bubble: the last four byes / in and the first / next four out."""
     return (
@@ -894,15 +873,6 @@ def season_bracketology(
 # --- season Monte Carlo --------------------------------------------------------------------
 
 
-def _bracket_order(size: int) -> np.ndarray:
-    """1-based seeds in bracket slot order (1 v size, ...), size a power of two."""
-    order = [1]
-    while len(order) < size:
-        n = 2 * len(order)
-        order = [x for s in order for x in (s, n + 1 - s)]
-    return np.array(order)
-
-
 SEASON_SIM_SCHEMA: dict[str, pl.DataType] = {
     "season": pl.Int64(),
     "as_of_date": pl.Date(),
@@ -928,6 +898,7 @@ SEASON_SIM_SCHEMA: dict[str, pl.DataType] = {
     "bid_prob": pl.Float64(),
     "seed_mean": pl.Float64(),
     **{f"seed_{k}_prob": pl.Float64() for k in range(1, _SEED_LINES + 1)},
+    **dict.fromkeys(TOURNAMENT_ROUNDS, pl.Float64()),
     "n_sims": pl.Int64(),
 }
 
@@ -1240,6 +1211,7 @@ def _sim_table(res: pl.DataFrame, acc: dict[str, np.ndarray], seed_counts: np.nd
             pl.Series("bid_prob", acc["bid"] / n_sims),
             pl.Series("seed_mean", seed_mean),
             *[pl.Series(f"seed_{k}_prob", seed_counts[:, k] / n_sims) for k in lines],
+            *[pl.Series(name, acc[name] / n_sims) for name in TOURNAMENT_ROUNDS],
             pl.lit(n_sims, dtype=pl.Int64).alias("n_sims"),
         )
         .with_columns(
@@ -1278,7 +1250,7 @@ def simulate_season(
     auto-bid to the runner-up), then rebuilds each team's résumé (WAB and Quad-1 wins move with
     the simulated results; ratings and opponent ranks stay at their as-of values, SoS covers
     every scheduled game) and selects and seeds the 68-team field as
-    :func:`season_bracketology` does.
+    :func:`season_bracketology` does, then plays its NCAA tournament (:mod:`~sportsdataverse.mbb.mbb_ncaa_tournament`).
 
     Each simulated season first draws one AdjEM shift per team, the error of its as-of rating
     (the module's **rating noise**).
@@ -1303,7 +1275,8 @@ def simulate_season(
         One row per Division I team: current and projected W-L, the projected conference
         standing (``proj_conf_win_pct_rank`` within the conference, 1 best), title, bid and
         seed probabilities (``seed_k_prob`` is unconditional; ``seed_mean`` is over the sims
-        with a bid).
+        with a bid), and ``reach_s16_prob`` .. ``champion_prob`` (unconditional; null once the
+        NCAA tournament has started).
 
     Example:
         Quick start::
@@ -1322,11 +1295,14 @@ def simulate_season(
     col = lambda name: res.get_column(name).fill_null(0).to_numpy().astype(np.float64)  # noqa: E731
     base, t = _sim_state(res, sched, em, net_rank, league)
     status = {r["conference_id"]: r for r in _conference_status(played, teams).iter_rows(named=True)}
-    acc = {k: np.zeros(n) for k in ("wins", "cwins", "reg", "auto", "al", "bid")}
+    acc = {k: np.zeros(n) for k in ("wins", "cwins", "reg", "auto", "al", "bid", *TOURNAMENT_ROUNDS)}
     seed_counts = np.zeros((n, _SEED_LINES + 1))
     noise = _rating_noise(col("games"), sched, league, rating_noise)
     t["tau"] = noise["tau"]
-    rng = np.random.default_rng(seed)
+    rng, t_rng = np.random.default_rng(seed), np.random.default_rng([seed, 1])
+    # shortcut: null from the First Four on, not conditioned on the real bracket; upgrade when it is an input
+    tourney, n_played = not _ncaa_tournament_started(played), 0
+    game_sd = lambda a, b: game_noise_sd(noise["tau"][a], noise["tau"][b], league)  # noqa: E731
     for start in range(0, n_sims, batch):
         b = min(batch, n_sims - start)
         shift, p_home = _draw_shift(rng, noise, sched, b, league, rating_noise)
@@ -1342,13 +1318,16 @@ def simulate_season(
         auto = _conference_bids(rng, cpct, status, idx, t, acc, league)
         score = _selection_score(base, t, em + shift * noise["moved"][None, :] if rating_noise else None)
         at_large, bid = _select_field(score, auto, t["eligible"])
+        units = [_seed_units(score[s], bid[s], auto[s]) for s in range(b)]
         for s in range(b):
-            seed_counts[np.arange(n), _seed_field(score[s], bid[s], auto[s])] += 1
+            seed_counts[np.arange(n), _seed_field(score[s], bid[s], auto[s], units[s])] += 1
+        if tourney:
+            n_played += _tournament_rounds(units, t["ems"], game_sd, league, t_rng, acc)
         acc["auto"] += auto.sum(axis=0)
         acc["al"] += at_large.sum(axis=0)
         acc["bid"] += bid.sum(axis=0)
     acc.update(title=t["title"], games_left=sched["games_left"], conf_left=sched["conf_left"])
-    return _sim_table(res, acc, seed_counts, n_sims)
+    return _round_columns(_sim_table(res, acc, seed_counts, n_sims), not tourney, n_played, n_sims)
 
 
 class SeasonInputs(NamedTuple):

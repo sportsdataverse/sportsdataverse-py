@@ -9496,7 +9496,7 @@
 - id: bb-cs-first-four
   group: bb-college-season
   finding: BB-D17
-  file: sportsdataverse/mbb/mbb_college_season.py
+  file: sportsdataverse/mbb/mbb_ncaa_tournament.py
   snippet: 'ff_al, ff_ab = al[-4:], ab[-4:]'
   mutant: 'ff_al, ff_ab = al[:4], ab[-4:]'
   test: tests/mbb/test_mbb_college_season.py::test_first_four_seed_structure_and_bubble
@@ -9507,11 +9507,31 @@
   group: bb-college-season
   finding: BB-D17
   file: sportsdataverse/mbb/mbb_college_season.py
-  snippet: '    rng = np.random.default_rng(seed)'
-  mutant: '    rng = np.random.default_rng()'
+  snippet: '    rng, t_rng = np.random.default_rng(seed), np.random.default_rng([seed, 1])'
+  mutant: '    rng, t_rng = np.random.default_rng(), np.random.default_rng([seed, 1])'
   test: tests/mbb/test_mbb_college_season.py::test_season_sim_is_seeded_and_reproducible
   expected: kill
   note: The Monte Carlo must reproduce from its seed.
+
+- id: bb-cs-tourney-null-once-started
+  group: bb-college-season
+  finding: BB-D17
+  file: sportsdataverse/mbb/mbb_college_season.py
+  snippet: '    tourney, n_played = not _ncaa_tournament_started(played), 0'
+  mutant: '    tourney, n_played = True, 0'
+  test: tests/mbb/test_mbb_college_season.py::test_season_sim_rounds_are_null_once_the_tournament_starts
+  expected: kill
+  note: From the First Four on a from-scratch bracket is not the real one, so the round odds are null.
+
+- id: bb-cs-tourney-first-four-slots
+  group: bb-college-season
+  finding: BB-D17
+  file: sportsdataverse/mbb/mbb_ncaa_tournament.py
+  snippet: 'np.take_along_axis(ff_winners, np.maximum(-slots - 1, 0), axis=1)'
+  mutant: 'np.take_along_axis(ff_winners[:, ::-1], np.maximum(-slots - 1, 0), axis=1)'
+  test: tests/mbb/test_mbb_college_season.py::test_tournament_first_four_winners_take_their_slots
+  expected: kill
+  note: First Four game k's winner fills that game's own bracket slot.
 
 - id: bb-cup-point-diff-before-head-to-head
   group: bb-nba-cup
