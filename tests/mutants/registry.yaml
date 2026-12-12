@@ -14747,3 +14747,76 @@
   expected: kill
   note: >-
     401858241's +8 try with its text rewritten to "failed" must keep EP_end 8.
+
+# --- NM-0405: 2025 games ending on a score that is not the final ---------------------------------
+- id: cfb-final-score-seed-the-final
+  group: cfb-final-score-gaps
+  finding: NM-0405
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: 'out = _repair_pass(scores, scoring, final, final)'
+  mutant: 'out = _repair_pass(scores, scoring, final, None)'
+  test: tests/cfb/test_cfb_final_score_gaps.py -k kickoff_is_not_kept
+  expected: kill
+  note: >-
+    Cause A: without the final as the change after the last row, 401752730 ends 34-9 in a 31-9 game.
+- id: cfb-final-score-seed-only-when-it-lands
+  group: cfb-final-score-gaps
+  finding: NM-0405
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: '        if out[-1] == final:'
+  mutant: '        if True:'
+  test: tests/cfb/test_cfb_final_score_gaps.py -k seeded_repair_that_misses
+  expected: kill
+  note: >-
+    400934543 ends 35-49 in a 35-42 game; keeping the seeded repair that misses the final would end it 35-35.
+- id: cfb-final-score-rebuild-applied
+  group: cfb-final-score-gaps
+  finding: NM-0405
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: '                home, away = rebuilt'
+  mutant: '                pass'
+  test: tests/cfb/test_cfb_final_score_gaps.py -k rebuilt_from_the_scoring_plays
+  expected: kill
+  note: >-
+    Cause B: 401757301's feed ends 54-44 in a 34-27 game unless the scoring summary rebuilds it.
+- id: cfb-final-score-rebuild-must-add-up
+  group: cfb-final-score-gaps
+  finding: NM-0405
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: 'return (home, away) if ids and (h, a) == finals else None'
+  mutant: 'return (home, away) if ids else None'
+  test: tests/cfb/test_cfb_final_score_gaps.py -k does_not_add_up
+  expected: kill
+  note: >-
+    A scoring summary missing a field goal sums to 34-24; the rebuild must be refused and the feed kept.
+- id: cfb-final-score-stale-post-final-flagged
+  group: cfb-final-score-gaps
+  finding: NM-0405
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: '_late=(cand & (pl.col("_t") > pl.col("_t").shift(1) + 5)).fill_null(False) | stale_post,'
+  mutant: '_late=(cand & (pl.col("_t") > pl.col("_t").shift(1) + 5)).fill_null(False),'
+  test: tests/cfb/test_cfb_final_score_gaps.py -k "late_filed_drive or reissued"
+  expected: kill
+  note: >-
+    Cause C: only the first row of a block filed after "End of 4th quarter" was flagged, so 401762508 ended 10-17.
+- id: cfb-final-score-reissued-dropped
+  group: cfb-final-score-gaps
+  finding: NM-0405
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: '.filter(~(pl.col("_post") & pl.col("_dup")).fill_null(False))'
+  mutant: '.filter(pl.lit(True))'
+  test: tests/cfb/test_cfb_final_score_gaps.py -k reissued
+  expected: kill
+  note: >-
+    Three of 401757303's 42-23 copies and one of 401761635's 10-7 copies repeat an in-place play's sequence and text
+    and must go.
+- id: cfb-final-score-reissue-needs-text
+  group: cfb-final-score-gaps
+  finding: NM-0405
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: 'df.join(in_place, on=["_seq", "_txt"], how="left", maintain_order="left")'
+  mutant: 'df.join(in_place.unique("_seq"), on=["_seq"], how="left", maintain_order="left")'
+  test: tests/cfb/test_cfb_final_score_gaps.py -k "reissued or only_shares_a_sequence"
+  expected: kill
+  note: >-
+    A shared sequence is not a copy: 401752775's Q1 completion filed after the final (seq 18) is a real play and stays.
