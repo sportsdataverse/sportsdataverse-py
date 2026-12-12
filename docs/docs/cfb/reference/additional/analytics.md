@@ -638,7 +638,7 @@ docstring).
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `pbp` | `DataFrame` |  | The ESPN-processed plays of one or many games: `load_cfb_pbp` (the `espn_cfb_pbp` release) or a live game's `CFBPlayProcess.plays_frame` (set by `run_processing_pipeline()`). Needs `game_id`, `season`, `game_play_number`, `period.number`, `homeTeamId`, `awayTeamId`, `homeScore`, `awayScore`, `home_wp_before`, `home_wp_after`, `status_type_completed` and `scoringPlay`; `clock.displayValue` and `homeFinalScore` / `awayFinalScore` are read when present. |
+| `pbp` | `DataFrame` |  | The ESPN-processed plays of one or many games: `load_cfb_pbp` (the `espn_cfb_pbp` release) or a live game's `CFBPlayProcess.plays_frame` (set by `run_processing_pipeline()`). Needs `game_id`, `season`, `game_play_number`, `period.number`, `homeTeamId`, `awayTeamId`, `homeScore`, `awayScore`, `home_wp_before`, `home_wp_after`, `status_type_completed` and `scoringPlay`; `clock.displayValue` and `homeFinalScore` / `awayFinalScore` are read when present. One row per play: a duplicated row adds a zero swing but counts toward the game's rows, lowering its GEI. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas frame instead of polars. |
 
 **Returns**
@@ -649,7 +649,7 @@ One row per game, sorted by `season` then `game_id`: `game_id`, `season`, `gei`,
 |---|---|---|
 | `game_id` | Int64 | ESPN game id, the join key to the play-by-play and schedule frames. |
 | `season` | Int64 | Season year as the pbp release labels it. |
-| `gei` | Float64 | Game excitement index, Game on Paper's calculateGEI: 179.01777401608126 / the game's rows x the sum of the absolute row-to-row home win-probability changes (home_wp_before, each row to the next), the last row of a completed game to the result (1 home win, 0 loss, 0.5 tie) and of a live game to its home_wp_after. |
+| `gei` | Float64 | Game excitement index, Game on Paper's calculateGEI: 179.01777401608126 / the game's rows x the sum of the absolute row-to-row home win-probability changes (home_wp_before, each row to the next), the last row of a completed game to the result (1 home win, 0 loss, 0.5 tie; the release's homeFinalScore / awayFinalScore where present, else the last running score) and of a live game to its home_wp_after. |
 | `lead_changes` | Int64 | How often the scoring leader flipped over scoringPlay rows (Game on Paper's football rule); a tie is not a lead, so one side ahead, tied, then the other ahead counts once. |
 | `max_swing_pts` | Float64 | Largest of the home win-probability changes gei sums, in percentage points, with no team named. |
 | `completed` | Boolean | Whether status_type_completed marks the game final and its plays reach the end (the fourth quarter, or the release's homeFinalScore / awayFinalScore), so the last row was taken to the result. |

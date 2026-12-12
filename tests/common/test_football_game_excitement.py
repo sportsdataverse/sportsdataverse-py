@@ -63,7 +63,7 @@ def test_matches_game_on_paper(lg: str) -> None:
     for row in out.iter_rows(named=True):
         game = pbp.filter(pl.col("game_id") == row["game_id"])
         # home_wp_before is float32-derived in the release: equal to wp_before's home side to ~3e-8 a play
-        assert row["gei"] == pytest.approx(_gop_gei(game), rel=1e-6)
+        assert row["gei"] == pytest.approx(_gop_gei(game), rel=1e-6, abs=1e-6)
         assert row["lead_changes"] == _gop_lead_changes(game)
 
 
@@ -88,7 +88,8 @@ def test_winner_low_is_the_winners_lowest_wp_after_a_play(lg: str) -> None:
     pbp = _pbp(lg)
     for row in FNS[lg](pbp).filter(pl.col("winner_team_id").is_not_null()).iter_rows(named=True):
         g = pbp.filter(pl.col("game_id") == row["game_id"]).sort("game_play_number")
-        home_won = row["winner_team_id"] == g["homeTeamId"][0]
+        home_won = g["homeScore"][-1] > g["awayScore"][-1]
+        assert row["winner_team_id"] == (g["homeTeamId"] if home_won else g["awayTeamId"])[0]
         after = _home_wp(g)[1:]  # the home WP after each play but the last, which goes to the result (1.0)
         won = [w if home_won else 1.0 - w for w in after]
         i = won.index(min(won))
@@ -130,7 +131,7 @@ def test_partial_and_live_games_keep_their_gei_unranked() -> None:
     for gid, game in ((401760427, stub), (401756877, live)):
         row = out.filter(pl.col("game_id") == gid).row(0, named=True)
         assert not row["completed"] and row["gei_rank"] is None and row["winner_team_id"] is None
-        assert row["gei"] == pytest.approx(_gop_gei(game, completed=False), rel=1e-6)
+        assert row["gei"] == pytest.approx(_gop_gei(game, completed=False), rel=1e-6, abs=1e-6)
     ranked = out.filter(pl.col("completed"))
     assert ranked["game_id"].to_list() == [401760426] and ranked["gei_n"].to_list() == [1]
 
@@ -160,5 +161,42 @@ def test_empty_missing_column_and_pandas() -> None:
     assert empty.height == 0 and empty.schema == pl.Schema(EXCITEMENT_SCHEMA)
     with pytest.raises(pl.exceptions.ColumnNotFoundError, match="status_type_completed"):
         cfb_game_excitement(pbp.drop("status_type_completed"))
-    pdf = cfb_game_excitement(pbp, return_as_pandas=True)
-    assert list(pdf.columns) == list(EXCITEMENT_SCHEMA) and len(pdf) == 2
+    pdf = nfl_game_excitement(_pbp("nfl"), return_as_pandas=True)  # the tie's winner_team_id is null
+    assert list(pdf.columns) == list(EXCITEMENT_SCHEMA) and len(pdf) == 3
+    assert str(pdf["game_id"].dtype) == "Int64" and str(pdf["winner_team_id"].dtype) == "Int64"
+    assert pdf["winner_team_id"].isna().sum() == 1
+
+
+def test_a_live_game_whose_last_row_has_no_wp_after() -> None:
+    game = _pbp("cfb").filter(pl.col("game_id") == 401756877).with_columns(pl.lit(False).alias("status_type_completed"))
+    last = pl.col("game_play_number") == pl.col("game_play_number").max()
+    for blank in (None, float("nan")):
+        out = cfb_game_excitement(
+            game.with_columns(pl.when(last).then(blank).otherwise("home_wp_after").alias("home_wp_after"))
+        )
+        g = game.sort("game_play_number")
+        hw = _home_wp(g)  # the last row's swing is unknown, so only the steps between rows count
+        want = GEI_SCALE / len(hw) * sum(abs(n - w) for n, w in zip(hw[1:], hw[:-1], strict=True))
+        assert out["gei"][0] == pytest.approx(want, rel=1e-6, abs=1e-6) and not out["completed"][0]
+
+
+def test_the_result_is_the_release_final_where_the_plays_stop_short() -> None:
+    top = _pbp("cfb").filter(pl.col("game_id") == 401760426)  # 23-17 in double overtime, release final 23-17
+    regulation = top.filter(pl.col("period.number") <= 4)  # the plays stop at the end of regulation
+    assert regulation["homeScore"][-1] == regulation["awayScore"][-1]  # tied there: the result must come from the final
+    row = cfb_game_excitement(regulation).row(0, named=True)
+    home_won = top["homeFinalScore"][0] > top["awayFinalScore"][0]
+    assert row["completed"] and row["winner_team_id"] == (top["homeTeamId"] if home_won else top["awayTeamId"])[0]
+    g = regulation.sort("game_play_number")
+    hw = _home_wp(g)
+    want = GEI_SCALE / len(hw) * sum(abs(n - w) for n, w in zip([*hw[1:], 1.0 if home_won else 0.0], hw, strict=True))
+    assert row["gei"] == pytest.approx(want, rel=1e-6, abs=1e-6)
+
+
+def test_ranks_are_within_each_season() -> None:
+    pbp = _pbp("nfl").with_columns(
+        pl.when(pl.col("game_id") == 401772808).then(2024).otherwise(pl.col("season")).alias("season")
+    )
+    out = nfl_game_excitement(pbp)
+    by_season = dict(zip(out["season"].to_list(), out["gei_n"].to_list()))
+    assert by_season == {2024: 1, 2025: 2} and out.filter(pl.col("season") == 2024)["gei_rank"].to_list() == [1]

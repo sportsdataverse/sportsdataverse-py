@@ -11,6 +11,7 @@ from typing import TYPE_CHECKING
 
 import polars as pl
 
+from sportsdataverse._codegen_runtime import _pandas_ids
 from sportsdataverse.cfb.cfb_game_excitement import _football_game_excitement
 
 if TYPE_CHECKING:
@@ -62,4 +63,4 @@ def nfl_game_excitement(pbp: pl.DataFrame, *, return_as_pandas: bool = False) ->
         .. _nflverse: https://nflverse.nflverse.com
     """
     out = _football_game_excitement(pbp)
-    return out.to_pandas() if return_as_pandas else out
+    return _pandas_ids(out) if return_as_pandas else out

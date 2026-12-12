@@ -6,7 +6,7 @@ ESPN-processed play frame (:class:`~sportsdataverse.cfb.cfb_pbp.CFBPlayProcess` 
 output, the ``espn_cfb_pbp`` / ``espn_nfl_pbp`` releases); :mod:`sportsdataverse.nfl.nfl_game_excitement`
 binds the NFL.
 
-On a completed game the index is Game on Paper's ``calculateGEI`` (``astro/src/resources/python.ts``) to the digit:
+The index is Game on Paper's ``calculateGEI`` (``astro/src/resources/python.ts``):
 ``GEI_SCALE / n * sum(|home WP change|)`` over the game's ``n`` rows in play order. Each row's home WP
 is ``home_wp_before`` (the offense's ``wp_before`` turned to the home side), its change runs to the next
 row's, and the last row of a completed game goes to the result (1 if home won, 0 if it lost, 0.5 for a
@@ -15,11 +15,15 @@ Paper's 179.01777401608126 for both leagues, so a board and a game page print th
 2025 releases average 174 rows a game in college and 177 in the NFL, so like basketball's per-league
 scale it reads as the WP movement of a game of average length.
 
+On every 2025 game (956 college, 285 NFL) it equals ``calculateGEI`` computed from ``wp_before`` and
+``pos_team`` to within 1e-6: ``home_wp_before`` is that value carried through float32.
+
 A game is completed when ``status_type_completed`` says so and its plays reach the end: the fourth
-quarter, or the release's ``homeFinalScore`` / ``awayFinalScore`` (a game called early). A game whose
-plays stop short (the old feed's stub games) keeps its GEI so far but is not ranked, as in basketball.
-``lead_changes`` counts over ``scoringPlay`` rows, Game on Paper's football rule (a stale row that dips
-back to an earlier score is not a lead change).
+quarter, or the release's ``homeFinalScore`` / ``awayFinalScore`` (a game called early). Its last row
+goes to the release's final where the frame has one (plays can stop short of it), else to the last
+running score. A game whose plays stop short (the old feed's stub games) keeps its GEI so far but is not
+ranked, as in basketball. ``lead_changes`` counts over ``scoringPlay`` rows only, Game on Paper's
+football rule, so a non-scoring row carrying a stale score never counts.
 """
 
 from __future__ import annotations
@@ -30,6 +34,7 @@ import polars as pl
 
 from sportsdataverse._common.game_excitement import gei_steps, rank_excitement, winner_low
 from sportsdataverse._common.game_story import drop_rows_without_game_id
+from sportsdataverse._codegen_runtime import _pandas_ids
 
 if TYPE_CHECKING:
     import pandas as pd
@@ -60,16 +65,18 @@ def _one_game(game: pl.DataFrame) -> dict[str, Any]:
     scores = game.select(pl.col("homeScore", "awayScore").cast(pl.Int64).forward_fill().fill_null(0))
     margin = (scores["homeScore"] - scores["awayScore"]).sign()
     reach = game["period.number"].cast(pl.Int64, strict=False).max()
-    reached = False
+    result = scores.row(-1)
     if {"homeFinalScore", "awayFinalScore"} <= set(game.columns):
-        finals = game.select(pl.col("homeFinalScore", "awayFinalScore").cast(pl.Int64).drop_nulls().first())
-        reached = finals.row(0) == scores.row(-1)
+        finals = game.select(pl.col("homeFinalScore", "awayFinalScore").cast(pl.Int64).drop_nulls().first()).row(0)
+        if None not in finals:
+            result = finals  # the release's final, where its plays fall short of it
+    reached = result == scores.row(-1)
     completed = bool((game["status_type_completed"] == True).any()) and (
         reached or (reach is not None and reach >= _REGULATION)
     )
     final = None
     if completed:
-        m = margin[-1]
+        m = result[0] - result[1]
         final = 1.0 if m > 0 else 0.0 if m < 0 else 0.5
     before = game["home_wp_before"].cast(pl.Float64).fill_nan(None)
     # the home WP after each row is the next row's before; the last row's is the result in a completed game (as
@@ -124,7 +131,8 @@ def cfb_game_excitement(pbp: pl.DataFrame, *, return_as_pandas: bool = False) ->
             Needs ``game_id``, ``season``, ``game_play_number``, ``period.number``, ``homeTeamId``,
             ``awayTeamId``, ``homeScore``, ``awayScore``, ``home_wp_before``, ``home_wp_after``,
             ``status_type_completed`` and ``scoringPlay``; ``clock.displayValue`` and
-            ``homeFinalScore`` / ``awayFinalScore`` are read when present.
+            ``homeFinalScore`` / ``awayFinalScore`` are read when present. One row per play: a duplicated
+            row adds a zero swing but counts toward the game's rows, lowering its GEI.
         return_as_pandas: Return a pandas frame instead of polars.
 
     Returns:
@@ -166,4 +174,4 @@ def cfb_game_excitement(pbp: pl.DataFrame, *, return_as_pandas: bool = False) ->
         .. _cfbfastR: https://cfbfastR.sportsdataverse.org
     """
     out = _football_game_excitement(pbp)
-    return out.to_pandas() if return_as_pandas else out
+    return _pandas_ids(out) if return_as_pandas else out
