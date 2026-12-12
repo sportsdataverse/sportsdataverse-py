@@ -932,7 +932,7 @@ _SLOT_OF = np.array(
 )
 TOURNAMENT_ROUNDS = ("reach_s16_prob", "reach_e8_prob", "reach_f4_prob", "reach_final_prob", "champion_prob")
 # ESPN's notes on an NCAA tournament game: "Men's Basketball Championship - ...", "NCAA Women's Championship - ..."
-_NCAA_TOURNEY_NOTE = r"(?i)men's basketball championship|ncaa women's championship"
+_NCAA_TOURNEY_NOTE = r"(?i)\bmen's basketball championship|ncaa women's (basketball )?championship"
 
 
 def _ncaa_tournament_started(played: pl.DataFrame) -> bool:

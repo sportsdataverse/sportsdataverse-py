@@ -457,6 +457,25 @@ def test_tournament_games_keep_the_total_margin_sd():
     assert abs(got - want) < 4 * np.sqrt(want * (1 - want) / n), (got, want)
 
 
+def test_ncaa_tournament_started_reads_only_ncaa_games():
+    from sportsdataverse.mbb.mbb_college_season import _ncaa_tournament_started
+
+    def played(*notes: str, season_type: int = 3) -> pl.DataFrame:
+        return pl.DataFrame({"season_type": [season_type] * len(notes), "notes_headline": list(notes)})
+
+    others = (
+        "NIT - First Round",
+        "Women's NIT - Final",
+        "WBIT - Semifinal",
+        "Ro CBI Championship",
+        "CIT Championship Game",
+    )
+    assert not _ncaa_tournament_started(played(*others, "Women's Basketball Championship - Final"))
+    assert not _ncaa_tournament_started(played("Men's Basketball Championship - Final", season_type=2))
+    assert _ncaa_tournament_started(played(*others, "Men's Basketball Championship - East Region - First Four"))
+    assert _ncaa_tournament_started(played("NCAA Women's Championship - First Four"))
+
+
 def test_season_sim_rounds_are_null_once_the_tournament_starts(corpus):
     """After the First Four the simulated bracket is not the real one: the round columns are null."""
     full = corpus["full"]
