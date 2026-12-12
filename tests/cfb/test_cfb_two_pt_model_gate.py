@@ -102,24 +102,28 @@ def test_the_calculator_reads_a_touchdown_rows_margin_after_the_touchdown():
     """A pbp touchdown row's pos_score_diff_start is the margin BEFORE the score; the model was fit after it.
 
     A pbp frame also carries pos_score_diff, the scoreboard after the play with the try's
-    points in it: it must not be read. A defensive touchdown's row is not moved.
+    points in it: it must not be read, and must come back unchanged (other calculators read
+    it). A defensive touchdown's row is not moved, nor is any row without the touchdown columns.
     """
     from sportsdataverse.cfb import calculate_two_point_probability
 
+    # margins -6, 0 and 2 score 0.422, 0.407 and 0.415 here, so each misreading shows
     base = {"posteam_spread": [-3.0] * 2, "posteam_total": [24.0] * 2}
-    hand = calculate_two_point_probability(pl.DataFrame({**base, "pos_score_diff": [-2.0, -8.0]}))
-    pbp = calculate_two_point_probability(
-        pl.DataFrame(
-            {
-                **base,
-                "pos_score_diff_start": [-8.0, -8.0],
-                "pos_score_diff": [0.0, 0.0],  # after the play, the two points included
-                "pass_td": [True, True],
-                "rush_td": [False, False],
-                "offense_score_play": [True, False],  # the second is a pick-six
-            }
-        )
+    hand = calculate_two_point_probability(pl.DataFrame({**base, "pos_score_diff": [0.0, -6.0]}))
+    assert hand["two_pt_prob"][0] != hand["two_pt_prob"][1]
+    frame = pl.DataFrame(
+        {
+            **base,
+            "pos_score_diff_start": [-6.0, -6.0],
+            "pos_score_diff": [2.0, 2.0],  # after the play, the two points included
+            "pass_td": [True, True],
+            "rush_td": [False, False],
+            "offense_score_play": [True, False],  # the second is a pick-six
+        }
     )
+    pbp = calculate_two_point_probability(frame)
     assert pbp["two_pt_prob"].to_list() == hand["two_pt_prob"].to_list()
-    bare = calculate_two_point_probability(pl.DataFrame({**base, "pos_score_diff_start": [-8.0, -8.0]}))
-    assert bare["two_pt_prob"].to_list() == [hand["two_pt_prob"][0]] * 2
+    assert pbp.drop("two_pt_prob").equals(frame), "the caller's columns must come back unchanged"
+    bare = calculate_two_point_probability(pl.DataFrame({**base, "pos_score_diff_start": [-6.0, -6.0]}))
+    assert bare["two_pt_prob"].to_list() == [hand["two_pt_prob"][1]] * 2
+    assert "pos_score_diff" not in bare.columns

@@ -1,5 +1,5 @@
 {
-  "rule": "season-clustered bootstrap (B=4000, seed 457) of mean(Brier_new - Brier_ref): 97.5th percentile < 0 against the LOSO base rate and against the incumbent as served; calibration slope in [0.9, 1.1]; |mean prediction - observed rate| <= 0.01",
+  "rule": "season-clustered bootstrap (B=4000, seed 457) of mean(Brier_new - Brier_ref): 97.5th percentile < 0 against the LOSO base rate, and against the incumbent as served unless the incumbent's card has the candidate's recipe (features, hyperparameters, rounds: a refit, whose incumbent is scored in-sample); calibration slope in [0.9, 1.1]; |mean prediction - observed rate| <= 0.01",
   "pbp_sha256": "2792b17e8a15c1d7d5dd02721e66a1a9bad2c7e19bcca0e0c9f436bcb6de2410",
   "incumbent_sha256": "5558e431b1e6e467a0a54740062f3d1c76d3764db9e369d3d6c8be10c5fd99d9",
   "candidate_sha256": "503c8f177d902e7ab969547c57306273fe1d0b59add0b9ecaba36aac83a3ea13",
@@ -9,8 +9,9 @@
     "pos_score_diff"
   ],
   "n_training_rows": 3349,
+  "same_recipe_as_incumbent": false,
   "lineage": {
-    "producer_commit": "9ac868a8598deeacf607ccf2233471e1e85a06c3",
+    "producer_commit": "41c46fc21c7c1c19c7c9123317b8b61221c1a4d3",
     "producer_dirty": false,
     "sportsdataverse": "0.2.0",
     "xgboost": "3.2.0",
@@ -410,6 +411,6 @@
       "incumbent_trained": 0.48536714911460876
     }
   },
-  "run_utc": "2026-12-12T05:54:39.550327+00:00",
+  "run_utc": "2026-12-12T06:18:45.133036+00:00",
   "passed": true
 }

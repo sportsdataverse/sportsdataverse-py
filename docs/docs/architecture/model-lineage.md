@@ -38,7 +38,7 @@ holds each model's gates, retrain date and cadence. Each booster here ships a
 | `sportsdataverse/cfb/models/cfb_cp_model_air_yards.ubj` | `cpoe/` (air-yards variant) | the 2026-12-01 retrain (#1448) | no |
 | `sportsdataverse/cfb/models/fd_model.ubj` | `model_training/fourth_down/rebuild_gate.py refit-r3` (gate record `fd_model.gate.json`; registration `models/fourth_down/PREREG_fd_refit_r3.md`) | the 2026-12-02 R3 refit (#1463) | no (`cfb_model_artifacts` carries the previous fit until the bundle is re-synced) |
 | `sportsdataverse/cfb/models/fg_model.ubj` | `model_training/train_fg.py` | the 2026-12-01 retrain (#1448) | no |
-| `sportsdataverse/cfb/models/two_pt_model.ubj` | `model_training/two_pt_gate.py` (gate record `two_pt_model.gate.json`) | the 2026-12-12 refit (#457) | no (`cfb_model_artifacts` carries the 2026-08-27 fit until the bundle is re-synced) |
+| `sportsdataverse/cfb/models/two_pt_model.ubj` | `model_training/two_pt_gate.py` (gate record `two_pt_model.gate.json`) | the 2026-12-12 refit (#457) | no (`cfb_model_artifacts` carries the 2026-12-01 fit until the bundle is re-synced) |
 | `sportsdataverse/cfb/models/xpass_model.ubj` | `model_training/train_xpass.py` | the 2026-12-01 retrain (#1448) | no |
 | `sportsdataverse/cfb/models/qbr_model.ubj` | `model_training/train_qbr.py` (gate record `qbr_model.gate.json`) | the 2026-12-02 refit (#1460) | no (`cfb_model_artifacts` carries the 2026-09-30 fit until the bundle is re-synced) |
 | `sportsdataverse/cfb/models/wp_ot_reach.ubj` | sdv-py `tools/fit_cfb_wp_overtime.py` | refit against the 2026-12-01 WP boosters (#1448) | n/a (bundle only; the card pins the sha256 of the boosters it corrects) |
@@ -49,7 +49,7 @@ air-yards CP model on the 2025-2026 plays that carry air yards) are newer than t
 `espn_cfb_model_artifacts` assets of the same name, so the release is not their source; their
 cards record the training frame and seasons. `two_pt_model` was refit on 2026-12-12 (#457) on the same
 frame: the retrain had learned from the 1,960 rows ESPN's `pointAfterAttempt` labels (48.9% success; the
-3,349 offensive-touchdown two-point tries convert 43.0%) and on the margin before the touchdown, which both
+3,349 offensive-touchdown two-point tries convert 42.9%) and on the margin before the touchdown, which both
 libraries do not serve. It now labels every such try from the scoreboard, drops the `era` feature no tree
 used, and is gated leave-one-season-out against the base rate and the outgoing booster
 (`two_pt_model.gate.json`). The gain is mostly the level: served, the old booster averaged 0.50. `fd_model` and `qbr_model` were not part of that

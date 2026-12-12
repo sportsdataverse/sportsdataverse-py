@@ -416,18 +416,17 @@ def calculate_two_point_probability(df, *, season=None, return_as_pandas=False):
     Args:
         df: Frame carrying ``posteam_spread``, ``posteam_total`` and ``pos_score_diff``, the
             scoring team's margin after the touchdown and before the try. A play-by-play
-            frame (one with ``pos_score_diff_start``) has ``pos_score_diff`` replaced, as
-            ``cfb_pbp`` scores ``prob_2pt``: ``pos_score_diff_start + 6`` on an offensive
-            touchdown (``(pass_td | rush_td) & offense_score_play``, or every row when those
-            columns are absent), else ``pos_score_diff_start``. The pbp ``pos_score_diff`` is
-            the scoreboard after the play, try included.
+            frame (one with ``pos_score_diff_start``) is scored as ``cfb_pbp`` scores
+            ``prob_2pt``: ``pos_score_diff_start + 6`` on an offensive touchdown
+            (``(pass_td | rush_td) & offense_score_play``), else ``pos_score_diff_start``, which
+            is all it reads when those columns are absent. Its own ``pos_score_diff``, the
+            scoreboard after the play with the try in it, is not read.
         season: Unused by this model (it consumes no era feature); accepted so every
             calculator shares one signature.
         return_as_pandas: Return a pandas DataFrame instead of polars.
 
     Returns:
-        ``df`` with a ``two_pt_prob`` column appended (and, for a play-by-play frame, its
-        ``pos_score_diff`` replaced by the margin the model read). Input columns are preserved, so
+        ``df`` with a ``two_pt_prob`` column appended. Input columns are preserved, so
         chaining two calculators is lossless.
 
     Raises:
@@ -440,17 +439,19 @@ def calculate_two_point_probability(df, *, season=None, return_as_pandas=False):
             from sportsdataverse.cfb import calculate_two_point_probability
             calculate_two_point_probability(df)
     """
-    if "pos_score_diff_start" in df.columns:
-        # the margin after the touchdown, as cfb_pbp's __add_two_pt_probs feeds prob_2pt
-        after_td = pl.col("pos_score_diff_start") + 6
-        if {"pass_td", "rush_td", "offense_score_play"} <= set(df.columns):
-            off_td = (
-                pl.col("pass_td").cast(pl.Boolean).fill_null(False)
-                | pl.col("rush_td").cast(pl.Boolean).fill_null(False)
-            ) & pl.col("offense_score_play").cast(pl.Boolean).fill_null(False)
-            after_td = pl.when(off_td).then(after_td).otherwise(pl.col("pos_score_diff_start"))
-        df = df.with_columns(after_td.alias("pos_score_diff"))
-    return _calculate(df, "two_pt_model", "two_pt_prob", season=season, return_as_pandas=return_as_pandas)
+    if "pos_score_diff_start" not in df.columns:
+        return _calculate(df, "two_pt_model", "two_pt_prob", season=season, return_as_pandas=return_as_pandas)
+    # a pbp frame: score the margin cfb_pbp's __add_two_pt_probs feeds prob_2pt, then hand the
+    # caller's own pos_score_diff back, since the other calculators read it
+    margin = pl.col("pos_score_diff_start")
+    if {"pass_td", "rush_td", "offense_score_play"} <= set(df.columns):
+        off_td = (
+            pl.col("pass_td").cast(pl.Boolean).fill_null(False) | pl.col("rush_td").cast(pl.Boolean).fill_null(False)
+        ) & pl.col("offense_score_play").cast(pl.Boolean).fill_null(False)
+        margin = pl.when(off_td).then(margin + 6).otherwise(margin)
+    out = _calculate(df.with_columns(margin.alias("pos_score_diff")), "two_pt_model", "two_pt_prob", season=season)
+    out = out.with_columns(df["pos_score_diff"]) if "pos_score_diff" in df.columns else out.drop("pos_score_diff")
+    return out.to_pandas() if return_as_pandas else out
 
 
 def calculate_fourth_down(df, *, season=None, return_as_pandas=False):
