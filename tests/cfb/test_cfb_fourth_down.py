@@ -190,6 +190,24 @@ def test_fg_make_prob_decreases_with_distance():
 
 
 @pytest.mark.skipif(not FG_MODEL_AVAILABLE, reason="cfb4th FG model not bundled")
+@pytest.mark.parametrize("era", range(4))
+def test_bundled_fg_model_never_rises_with_distance(era):
+    """Every yard 1-55 in every era (#1632): the 2026-12-01 booster rose at 33, 44, 46, 49 and 56 yards."""
+    from xgboost import DMatrix
+
+    from sportsdataverse.cfb import cfb_fourth_down
+
+    booster = cfb_fourth_down.fg_model
+    feats = list(booster.feature_names)
+    assert feats == ["yards_to_goal", "era0", "era1", "era2", "era3"]
+    grid = np.zeros((55, 5))
+    grid[:, 0], grid[:, 1 + era] = np.arange(1, 56), 1.0
+    p = booster.predict(DMatrix(grid, feature_names=feats))
+    rises = [int(y) + 17 for y, d in zip(range(2, 56), np.diff(p)) if d > 0]
+    assert not rises, f"era{era}: make probability rises at kick distances {rises}"
+
+
+@pytest.mark.skipif(not FG_MODEL_AVAILABLE, reason="cfb4th FG model not bundled")
 def test_fg_make_prob_is_float64():
     # xgboost predicts float32; kept as float32, the 0.9 clamp and fg_wp's (1 - make_prob) round in
     # float32 too (NumPy 2 scalar promotion), ~3e-8 that go_boost multiplies by 100.
@@ -487,10 +505,13 @@ CFB4TH_FLOORS = {
     # booster on the 2026 holdout): go_wp MAE, go_boost corr and go_boost MAE re-baselined on the owner's approval to
     # the values measured on the refit. This is parity with cfb4th's separate 2014-2020 R model, not a quality bound;
     # R3's holdout gate scores real outcomes. Before R3: go_wp 0.0142 MAE; go_boost 0.7815 corr / 0.9871 MAE.
+    # 2026-12-12 fg_model refit (#1632, owner-approved: monotone in distance, min_child_weight 5): fg_wp MAE and
+    # go_boost MAE re-baselined to the values measured on it (cfb4th scores FG with its own older model).
+    # Before it: fg_wp 0.0157 MAE (0.015679), go_boost 0.9994 MAE (0.999372).
     "go_wp": (0.9981, 0.0143, 0.1136, 290),  # 0.99815 / 0.014229 / 0.113066 (n=293, R3)
-    "fg_wp": (0.9976, 0.0157, 0.1163, 290),  # 0.99769 / 0.015679 / 0.116208 (n=293)
+    "fg_wp": (0.9976, 0.0158, 0.1163, 290),  # 0.99769 / 0.015730 / 0.116208 (n=293, #1632 FG refit)
     "punt_wp": (0.9969, 0.0180, 0.1621, 215),  # 0.99692 / 0.017954 / 0.162050 (n=218)
-    "go_boost": (0.7766, 0.9994, 6.8780, 290),  # 0.77664 / 0.999372 / 6.858381 (first difference, pct-pts; R3)
+    "go_boost": (0.7766, 1.0000, 6.8780, 290),  # 0.77674 / 0.999984 / 6.858381 (first difference, pct-pts; R3, #1632)
 }
 
 

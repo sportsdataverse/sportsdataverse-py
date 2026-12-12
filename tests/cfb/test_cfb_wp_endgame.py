@@ -381,7 +381,13 @@ REGULATION_PINS = [
     (401754554, 153, "Elijah Slibeck punt", "fg_wp", 0.4793),
     # Kent State's touchdown at 2:04 to trail by two: the try boards (a two ties it)
     (401762856, 169, "B.Finley pass complete short", "xp_wp", 0.2486),
-    (401762856, 169, "B.Finley pass complete short", "two_pt_wp", 0.2935),  # 0.3325 before the #457 two-point refit
+    (
+        401762856,
+        169,
+        "B.Finley pass complete short",
+        "two_pt_wp",
+        0.2947,
+    ),  # 0.2935 after #457, 0.3325 before it; 0.2947 on the #1634 refit (3,560 rows)
 ]
 
 

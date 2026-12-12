@@ -24,8 +24,11 @@ from sportsdataverse.cfb.model_cards import load_model_card
 MODELS = Path(cfb_two_point.__file__).parent / "models"
 pytestmark = pytest.mark.skipif(not cfb_two_point.TWO_PT_MODEL_AVAILABLE, reason="two_pt_model not bundled")
 
-# The bundle this model replaced. The record must say it beat THIS model, not one picked
-# for the occasion. At the next swap, set this to the outgoing two_pt_model.ubj's sha256.
+# The model this one replaced where it was served: the sdv-py 0.2.0 bundle and the cfb_model_artifacts
+# asset (the 2026-12-01 fit). The record must say it beat THIS model, not one picked for the occasion.
+# The #457 refit (503c8f17, 3,349 rows) was bundled on main only, never released or published; the
+# #1634 refit that replaced it ties it on the same season folds (see the PR). At the next swap, set this
+# to the outgoing released model's sha256.
 REPLACED_BUNDLE_SHA256 = "5558e431b1e6e467a0a54740062f3d1c76d3764db9e369d3d6c8be10c5fd99d9"
 
 

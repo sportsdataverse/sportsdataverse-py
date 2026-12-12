@@ -37,13 +37,13 @@ holds each model's gates, retrain date and cadence. Each booster here ships a
 | `sportsdataverse/cfb/models/cfb_cp_model.ubj` | `cpoe/` (`python -m cfb_model_build.cpoe --variant both`, the game-state model) | the 2026-12-01 retrain (#1448) | no |
 | `sportsdataverse/cfb/models/cfb_cp_model_air_yards.ubj` | `cpoe/` (air-yards variant) | the 2026-12-01 retrain (#1448) | no |
 | `sportsdataverse/cfb/models/fd_model.ubj` | `model_training/fourth_down/rebuild_gate.py refit-r3` (gate record `fd_model.gate.json`; registration `models/fourth_down/PREREG_fd_refit_r3.md`) | the 2026-12-02 R3 refit (#1463) | no (`cfb_model_artifacts` carries the previous fit until the bundle is re-synced) |
-| `sportsdataverse/cfb/models/fg_model.ubj` | `model_training/train_fg.py` | the 2026-12-01 retrain (#1448) | no |
-| `sportsdataverse/cfb/models/two_pt_model.ubj` | `model_training/two_pt_gate.py` (gate record `two_pt_model.gate.json`) | the 2026-12-12 refit (#457) | no (`cfb_model_artifacts` carries the 2026-12-01 fit until the bundle is re-synced) |
+| `sportsdataverse/cfb/models/fg_model.ubj` | `model_training/train_fg.py` (monotone in distance, `min_child_weight` 5) | the 2026-12-12 refit (#1632) | yes (`cfb_model_artifacts`, 2026-12-12) |
+| `sportsdataverse/cfb/models/two_pt_model.ubj` | `model_training/two_pt_gate.py` (gate record `two_pt_model.gate.json`) | the 2026-12-12 refit on every flagged try (#1634) | yes (`cfb_model_artifacts`, 2026-12-12) |
 | `sportsdataverse/cfb/models/xpass_model.ubj` | `model_training/train_xpass.py` | the 2026-12-01 retrain (#1448) | no |
 | `sportsdataverse/cfb/models/qbr_model.ubj` | `model_training/train_qbr.py` (gate record `qbr_model.gate.json`) | the 2026-12-02 refit (#1460) | no (`cfb_model_artifacts` carries the 2026-09-30 fit until the bundle is re-synced) |
 | `sportsdataverse/cfb/models/wp_ot_reach.ubj` | sdv-py `tools/fit_cfb_wp_overtime.py` | refit against the 2026-12-01 WP boosters (#1448) | n/a (bundle only; the card pins the sha256 of the boosters it corrects) |
 
-The seven boosters of the 2026-12-01 retrain still bundled (EP, both WP variants, FG, xPass and
+The six boosters of the 2026-12-01 retrain still bundled (EP, both WP variants, xPass and
 the game-state CP model trained on 2004-2026 finals reprocessed with sdv-py `9d7bfe0093`; the
 air-yards CP model on the 2025-2026 plays that carry air yards) are newer than the
 `espn_cfb_model_artifacts` assets of the same name, so the release is not their source; their
@@ -52,7 +52,13 @@ frame: the retrain had learned from the 1,960 rows ESPN's `pointAfterAttempt` la
 3,349 offensive-touchdown two-point tries convert 42.9%) and on the margin before the touchdown, which both
 libraries do not serve. It now labels every such try from the scoreboard, drops the `era` feature no tree
 used, and is gated leave-one-season-out against the base rate and the outgoing booster
-(`two_pt_model.gate.json`). The gain is mostly the level: served, the old booster averaged 0.50. `fd_model` and `qbr_model` were not part of that
+(`two_pt_model.gate.json`). The gain is mostly the level: served, the old booster averaged 0.50. A second
+2026-12-12 refit (#1634) adds the tries that are not on an offensive touchdown row (99 on their own row, 112
+after a return touchdown; 3,560 rows), and that booster is the one bundled and published. On the same
+season folds it ties the touchdown-rows-only fit on the touchdown rows the calculator scores (Brier +0.00015,
+95% CI -0.00026 to +0.00049). `fg_model` was refit the same day (#1632), constrained so a longer kick is never
+likelier to be made and with `min_child_weight` 5 so the long-kick tail sits lower (0.31 past about 65 yards,
+was 0.40 past 58); its card carries the leave-one-season-out check. `fd_model` and `qbr_model` were not part of that
 retrain. `fd_model` was refit on 2026-12-02 (R3, #1463) on the rebuilt corpus with the shipped recipe, 2004-2025,
 and gated on non-inferiority to the previous booster on the 2026 regular-season holdout (`fd_model.gate.json`). `qbr_model` reads EPA-derived features (`qbr_epa`, `pass_epa`, ...), so it was refit on
 2026-12-02 (#1460) on the `adv_passing` rows republished with the new EP model's EPA. Its gate record

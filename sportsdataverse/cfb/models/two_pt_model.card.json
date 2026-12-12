@@ -13,7 +13,7 @@
     2004,
     2026
   ],
-  "n_training_rows": 3349,
+  "n_training_rows": 3560,
   "hyperparameters": {
     "objective": "binary:logistic",
     "eval_metric": "logloss",
@@ -28,29 +28,30 @@
   "num_boost_round": 25,
   "training_frame": "pbp_full.parquet",
   "label_seasons": [
-    2007,
+    2004,
     2026
   ],
   "label_rows_by_season": {
+    "2004": 98,
     "2007": 1,
     "2008": 2,
-    "2009": 1,
+    "2009": 3,
     "2010": 7,
     "2013": 1,
-    "2014": 122,
-    "2015": 179,
-    "2016": 200,
-    "2017": 188,
-    "2018": 218,
-    "2019": 182,
-    "2020": 207,
-    "2021": 252,
-    "2022": 305,
-    "2023": 351,
-    "2024": 412,
-    "2025": 383,
-    "2026": 338
+    "2014": 131,
+    "2015": 184,
+    "2016": 207,
+    "2017": 193,
+    "2018": 225,
+    "2019": 193,
+    "2020": 211,
+    "2021": 258,
+    "2022": 319,
+    "2023": 359,
+    "2024": 424,
+    "2025": 395,
+    "2026": 349
   },
   "in_sample": true,
-  "in_sample_reason": "Fit by cfbfastR-cfb-data python -m cfb_model_build.model_training.two_pt_gate on the rows of the training_frame (pbp_full.parquet: 2,336,419 rows, 2004-2026) that two_pt_matrix keeps: offensive touchdowns whose try sdv-py flags two_point_attempt, labelled from the scoreboard (pos_score_pts 8 = made, 6 = failed). No season was withheld, so every score this booster produces on 2007-2026 is in-sample. n_training_rows = 3,349 is that filter applied to the frame. Out-of-season error is the leave-one-season-out record in two_pt_model.gate.json, not a holdout of this artifact. ESPN's 2004-13 touchdown rows rarely carry the try, so 3,337 of the rows are 2014-2026; earlier scores are out-of-label extrapolation."
+  "in_sample_reason": "Fit by cfbfastR-cfb-data python -m cfb_model_build.model_training.two_pt_gate on the rows of the training_frame (pbp_full.parquet: 2,336,419 rows, 2004-2026) that two_pt_matrix keeps: every try sdv-py flags two_point_attempt (folded into an offensive or defensive touchdown row, or on its own row), seen from the trying team and labelled from the scoreboard (pos_score_pts 8/6, -8/-6 or 2/0 = made/failed). No season was withheld, so every score this booster produces on 2004-2026 is in-sample. n_training_rows = 3,560 is that filter applied to the frame. Out-of-season error is the leave-one-season-out record in two_pt_model.gate.json, not a holdout of this artifact. ESPN's 2004-13 touchdown rows rarely carry the try, so 3,448 of the rows are 2014-2026; earlier scores are out-of-label extrapolation."
 }

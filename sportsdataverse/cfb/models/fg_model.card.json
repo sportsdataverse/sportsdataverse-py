@@ -15,8 +15,6 @@
     2004,
     2026
   ],
-  "in_sample": true,
-  "in_sample_reason": "Fit by cfbfastR-cfb-data python/cfb_model_build/model_training/cli.py train-fg on the rows of the training_frame (python/pbp_full.parquet, the stage-10 corpus built from the cfbfastR-cfb-raw finals reprocessed with sdv-py 9d7bfe0093 (0.2.0b1+9d7bfe00.17): 23 seasons, 2004-2026, 2,336,419 rows) that fg_matrix(era_onehot=True) (field-goal attempts, yards_to_goal 1-55) keeps; no season was withheld, so every 2004-2026 score this booster produces is in-sample. n_training_rows = 44,835 is computed: that filter applied to the frame (the trainer's card carries the frame height). Out-of-season error is measured by leave-one-season-out CV (model_training/validate.py loso_cv), not by a holdout of this artifact.",
   "n_training_rows": 44835,
   "hyperparameters": {
     "objective": "binary:logistic",
@@ -24,11 +22,13 @@
     "max_depth": 3,
     "eta": 0.1,
     "subsample": 0.8,
-    "min_child_weight": 30
+    "min_child_weight": 5,
+    "monotone_constraints": {
+      "yards_to_goal": -1
+    }
   },
   "source": "cfb_final_json",
-  "trained_date": "2026-12-01",
-  "xgb_device": "cuda",
+  "trained_date": "2026-12-12",
   "era_contract": {
     "encoding": "one_hot",
     "cuts": [
@@ -50,6 +50,74 @@
       "era3"
     ]
   },
+  "xgb_device": "cpu",
   "num_boost_round": 60,
-  "training_frame": "pbp_full.parquet"
+  "training_frame": "pbp_full.parquet",
+  "in_sample": true,
+  "in_sample_reason": "Fit by cfbfastR-cfb-data python -m cfb_model_build.model_training train-fg (FG_PARAMS: monotone-decreasing in yards_to_goal, min_child_weight 5; sdv-py #1632, owner pick 2026-12-12) on the rows of the training_frame (pbp_full.parquet, the same frame as the 2026-12-01 fit) that fg_matrix(era_onehot=True) keeps: field-goal attempts, yards_to_goal 1-55. No season was withheld, so every 2004-2026 score this booster produces is in-sample. Out-of-season: leave-one-season-out Brier 0.17389 vs 0.17395 for the 2026-12-01 recipe on the same folds (paired season-clustered 95% CI [-0.00010, -0.00002]), calibration slope 0.977; the make probability never rises with distance in any era, and is flat past about 65 yards, where 7 of 44,835 attempts sit.",
+  "gate": {
+    "rule": "(fixed before any number was seen; there is no registered FG gate):\n  1. the fitted fg_model.ubj never rises with distance on a 1..55 yards_to_goal grid in any era;\n  2. LOSO Brier, new recipe minus the shipped recipe (min_child_weight 30, unconstrained) on the\n     same season folds: season-clustered bootstrap upper bound < +0.0005 (non-inferior);\n  3. LOSO Brier, new minus the base rate: upper bound < 0;\n  4. LOSO calibration slope in [0.9, 1.1] and |mean prediction - observed| <= 0.01.",
+    "passed": true,
+    "paired": {
+      "new-shipped_recipe": {
+        "brier_diff": -6.111059530890503e-05,
+        "lo": -0.00010199797058445797,
+        "hi": -2.2015127317714133e-05,
+        "t_lo": -0.00010412142437016137,
+        "t_hi": -1.809976624764869e-05,
+        "seasons_better": 16,
+        "seasons": 23
+      },
+      "new-base": {
+        "brier_diff": -0.021137143026183525,
+        "lo": -0.022331308685203357,
+        "hi": -0.01994240472922913,
+        "t_lo": -0.02241907309328063,
+        "t_hi": -0.01985521295908642,
+        "seasons_better": 23,
+        "seasons": 23
+      }
+    },
+    "arms": {
+      "new": {
+        "n": 44835,
+        "observed": 0.7345377495260399,
+        "mean_pred": 0.7344207776553976,
+        "brier": 0.17389024892746194,
+        "logloss": 0.5223668282687084,
+        "ece": 0.0032197309853813244,
+        "auc": 0.7125987482884023,
+        "slope": 0.9771902473405831,
+        "sd_pred": 0.14796961402669273,
+        "p05": 0.4805864691734314,
+        "p95": 0.9408573508262634
+      },
+      "shipped_recipe": {
+        "n": 44835,
+        "observed": 0.7345377495260399,
+        "mean_pred": 0.7342797138724981,
+        "brier": 0.17395135952277085,
+        "logloss": 0.5225311824953535,
+        "ece": 0.003528891472403298,
+        "auc": 0.7123405107439151,
+        "slope": 0.9908502387690583,
+        "sd_pred": 0.14613344481470855,
+        "p05": 0.4827946424484253,
+        "p95": 0.939116895198822
+      },
+      "base": {
+        "n": 44835,
+        "observed": 0.7345377495260399,
+        "mean_pred": 0.7344012956231667,
+        "brier": 0.19502739195364543,
+        "logloss": 0.5787836998924407,
+        "ece": 0.01681913410456579,
+        "auc": 0.4721328304168146,
+        "slope": -21.440971133760797,
+        "sd_pred": 0.0008986017911321562,
+        "p05": 0.7326207010973904,
+        "p95": 0.735862595773246
+      }
+    }
+  }
 }
