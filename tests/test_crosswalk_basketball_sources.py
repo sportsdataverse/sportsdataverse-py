@@ -32,6 +32,7 @@ from typing import Any, Callable, List, NamedTuple, Optional
 import polars as pl
 import pytest
 
+from sportsdataverse import _crosswalk_basketball_membership as membership
 from sportsdataverse._crosswalk_basketball_sources import (
     CrosswalkSourceError,
     FetchTally,
@@ -1133,7 +1134,7 @@ def _patch_membership(monkeypatch: pytest.MonkeyPatch, **over: Any) -> dict:
 
     monkeypatch.setattr(src, "_ncaa_group_accessors", lambda league: {"teams": _teams, "children": _children})
     schedule = over.get("schedule", _membership_schedule())
-    monkeypatch.setattr(src, "_schedule_loader", lambda league: lambda season: schedule)
+    monkeypatch.setattr(membership, "schedule_loader", lambda league: lambda season: schedule)
     conf = over.get(
         "conf",
         pl.DataFrame(
@@ -1180,7 +1181,7 @@ def _patch_membership(monkeypatch: pytest.MonkeyPatch, **over: Any) -> dict:
 
         return _get
 
-    monkeypatch.setattr(src, "_season_team_profile", _profile)
+    monkeypatch.setattr(membership, "season_team_profile", _profile)
     return calls
 
 
@@ -1252,6 +1253,18 @@ def test_season_directory_reads_every_group_page(monkeypatch: pytest.MonkeyPatch
             },
             "read 2 of 3",
         ),
+        (
+            {
+                "core_pages": {
+                    1: _core_page("teams", [52], page_count=3, count=3),
+                    2: {"items": [], "pageCount": 1},
+                    3: _core_page("teams", [2579], page_count=3, count=3),
+                }
+            },
+            "page 2 of 3 is empty",
+        ),
+        ({"core_pages": {1: {"items": 42, "pageCount": 1}}}, "malformed page 1"),
+        ({"core_pages": {1: {"items": [], "pageCount": "bad"}}}, "malformed pageCount"),
         ({"core_pages": {1: _core_page("teams", [])}}, "incomplete Division I"),
         ({"children": {"items": [{"$ref": "http://x/groups/abc"}], "pageCount": 1}}, "no numeric groups id"),
         ({"schedule": pl.DataFrame()}, "not published yet"),
@@ -1288,7 +1301,7 @@ def test_season_directory_skipped_for_pro_leagues(monkeypatch: pytest.MonkeyPatc
     def _boom(league: str) -> Any:  # pragma: no cover - must not be reached
         raise AssertionError("a pro league has no season schedule membership")
 
-    monkeypatch.setattr(src, "_schedule_loader", _boom)
+    monkeypatch.setattr(membership, "schedule_loader", _boom)
 
     assert espn_team_directory("wnba", season=2026)["team_id"].to_list() == ["1"]
 
