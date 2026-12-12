@@ -39,6 +39,7 @@ from __future__ import annotations
 
 from sportsdataverse._xgb import xgb_threads as _xgb_threads
 
+import contextlib
 import json
 import os
 import tempfile
@@ -367,8 +368,9 @@ def _load_model_cached(name: str, models_dir: Optional[Path]) -> "Booster":
     3. Cache — ``<cache_dir>/models/name`` (a previously downloaded model).
     4. Download — if ``name`` is in :data:`_MODEL_URLS`, fetch the URL into the
        cache directory (written atomically via a per-call ``.tmp`` sibling +
-       :func:`os.replace`, so parallel workers never share a temp file) and load it.  Any download / IO failure is wrapped
-       in :class:`FileNotFoundError` so offline callers that ``except
+       :func:`os.replace`, so parallel workers never share a temp file) and
+       load it.  Any download / IO failure is wrapped in
+       :class:`FileNotFoundError` so offline callers that ``except
        FileNotFoundError`` still degrade gracefully.
     5. Otherwise raise :class:`FileNotFoundError`.
 
@@ -411,17 +413,22 @@ def _load_model_cached(name: str, models_dir: Optional[Path]) -> "Booster":
             dest.parent.mkdir(parents=True, exist_ok=True)  # only once there is a model to write
             # a temp file per call: parallel workers sharing one ``.tmp`` truncated each other's
             # write, so one loaded a 0-byte model and the other's rename found no file (NM-0273)
+            # shortcut: a worker killed before its rename leaves its uniquely named .tmp behind; they are
+            # never read, so sweep stale ones here if a cache ever grows from it
             fd, tmp_name = tempfile.mkstemp(dir=dest.parent, prefix=f"{dest.name}.", suffix=".tmp")
             tmp = Path(tmp_name)
             try:
                 with os.fdopen(fd, "wb") as fh:
                     fh.write(content)
+                os.chmod(tmp, 0o644)  # mkstemp makes 0600; keep the shared-cache mode open() gave
                 os.replace(tmp, dest)
             except OSError:
-                if not dest.exists():  # a rename refused because another worker holds dest still leaves a model
+                # Windows refuses the rename while another worker reads dest; that dest is a whole model
+                if not dest.exists():
                     raise
             finally:
-                tmp.unlink(missing_ok=True)
+                with contextlib.suppress(OSError):  # a held temp file must not undo a good load
+                    tmp.unlink(missing_ok=True)
             return _load_booster_from(dest)
         except Exception as exc:
             raise FileNotFoundError(

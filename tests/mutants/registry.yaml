@@ -14654,12 +14654,15 @@
                 try:
                     with os.fdopen(fd, "wb") as fh:
                         fh.write(content)
+                    os.chmod(tmp, 0o644)  # mkstemp makes 0600; keep the shared-cache mode open() gave
                     os.replace(tmp, dest)
                 except OSError:
-                    if not dest.exists():  # a rename refused because another worker holds dest still leaves a model
+                    # Windows refuses the rename while another worker reads dest; that dest is a whole model
+                    if not dest.exists():
                         raise
                 finally:
-                    tmp.unlink(missing_ok=True)
+                    with contextlib.suppress(OSError):  # a held temp file must not undo a good load
+                        tmp.unlink(missing_ok=True)
   mutant: |-
     tmp = dest.with_suffix(dest.suffix + ".tmp")
                 with open(tmp, "wb") as fh:
@@ -14667,4 +14670,28 @@
                 os.replace(tmp, dest)
   test: tests/nfl/test_models_offline.py -k two_workers_downloading_one_model
   expected: kill
-  note: Two workers sharing <name>.tmp truncate and rename each other's download; nfl-data published null go/fg WP for the first game each scored.
+  note: "The pre-fix download: two workers sharing <name>.tmp truncate and rename each other's file; nfl-data published null go/fg WP for the first game each scored."
+- id: nfl-model-download-shared-tmp-name-only
+  group: nfl-model-download
+  finding: NM-0273
+  file: sportsdataverse/nfl/ep_wp.py
+  snippet: |-
+    fd, tmp_name = tempfile.mkstemp(dir=dest.parent, prefix=f"{dest.name}.", suffix=".tmp")
+  mutant: |-
+    tmp_name = str(dest) + ".tmp"; fd = os.open(tmp_name, os.O_WRONLY | os.O_CREAT | os.O_TRUNC | getattr(os, "O_BINARY", 0))
+  test: tests/nfl/test_models_offline.py -k two_workers_downloading_one_model
+  expected: kill
+  note: "A shared temp name with the refused-rename fallback kept: the fallback hides the second worker's missing rename, so the test checks the first worker's temp file survives the overlap."
+- id: nfl-model-download-refused-rename-raises
+  group: nfl-model-download
+  finding: NM-0273
+  file: sportsdataverse/nfl/ep_wp.py
+  snippet: |-
+    if not dest.exists():
+                        raise
+  mutant: |-
+    if True:
+                        raise
+  test: tests/nfl/test_models_offline.py -k refused_rename
+  expected: kill
+  note: "Windows refuses the rename onto a model another worker is reading; that model must load."
