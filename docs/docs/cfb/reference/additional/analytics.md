@@ -649,10 +649,10 @@ One row per game, sorted by `season` then `game_id`: `game_id`, `season`, `gei`,
 |---|---|---|
 | `game_id` | Int64 | ESPN game id, the join key to the play-by-play and schedule frames. |
 | `season` | Int64 | Season year as the pbp release labels it. |
-| `gei` | Float64 | Game excitement index, Game on Paper's calculateGEI: 179.01777401608126 / the game's rows x the sum of the absolute row-to-row home win-probability changes (home_wp_before, each row to the next), the last row of a completed game to the result (1 home win, 0 loss, 0.5 tie; the release's homeFinalScore / awayFinalScore where present, else the last running score) and of a live game to its home_wp_after. |
+| `gei` | Float64 | Game excitement index, Game on Paper's calculateGEI: 179.01777401608126 / the game's rows x the sum of the absolute row-to-row home win-probability changes (home_wp_before, each row to the next), the last row of a completed game to the result (1 home win, 0 loss, 0.5 tie) and of a live game to its home_wp_after. |
 | `lead_changes` | Int64 | How often the scoring leader flipped over scoringPlay rows (Game on Paper's football rule); a tie is not a lead, so one side ahead, tied, then the other ahead counts once. |
 | `max_swing_pts` | Float64 | Largest of the home win-probability changes gei sums, in percentage points, with no team named. |
-| `completed` | Boolean | Whether status_type_completed marks the game final and its plays reach the end (the fourth quarter, or the release's homeFinalScore / awayFinalScore), so the last row was taken to the result. |
+| `completed` | Boolean | Whether status_type_completed marks the game final and its plays reach the end (the fourth quarter, or the release's homeFinalScore / awayFinalScore; where the frame has that final, the last running score must name its winner), so the last row was taken to the result. |
 | `gei_rank` | Int64 | Rank of gei among the season's completed games, 1 = most exciting, ties share the best rank; null for a game that is not completed. |
 | `gei_pct` | Float64 | Share of the season's completed games with a gei at or below this one (the top game is 1.0); null for a game that is not completed. |
 | `gei_n` | Int64 | Number of completed games in the season the rank and percentile are taken over; null for a game that is not completed. |

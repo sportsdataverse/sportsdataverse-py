@@ -180,17 +180,18 @@ def test_a_live_game_whose_last_row_has_no_wp_after() -> None:
         assert out["gei"][0] == pytest.approx(want, rel=1e-6, abs=1e-6) and not out["completed"][0]
 
 
-def test_the_result_is_the_release_final_where_the_plays_stop_short() -> None:
+def test_plays_that_name_another_winner_than_the_final_leave_the_game_open() -> None:
     top = _pbp("cfb").filter(pl.col("game_id") == 401760426)  # 23-17 in double overtime, release final 23-17
     regulation = top.filter(pl.col("period.number") <= 4)  # the plays stop at the end of regulation
-    assert regulation["homeScore"][-1] == regulation["awayScore"][-1]  # tied there: the result must come from the final
+    assert regulation["homeScore"][-1] == regulation["awayScore"][-1]  # tied there, against a decided final
     row = cfb_game_excitement(regulation).row(0, named=True)
-    home_won = top["homeFinalScore"][0] > top["awayFinalScore"][0]
-    assert row["completed"] and row["winner_team_id"] == (top["homeTeamId"] if home_won else top["awayTeamId"])[0]
-    g = regulation.sort("game_play_number")
-    hw = _home_wp(g)
-    want = GEI_SCALE / len(hw) * sum(abs(n - w) for n, w in zip([*hw[1:], 1.0 if home_won else 0.0], hw, strict=True))
-    assert row["gei"] == pytest.approx(want, rel=1e-6, abs=1e-6)
+    assert not row["completed"] and row["gei_rank"] is None and row["winner_team_id"] is None
+    assert row["gei"] == pytest.approx(_gop_gei(regulation, completed=False), rel=1e-6, abs=1e-6)
+    # the same plays with a final that agrees on the result (a 17-17 tie) score the game to it
+    tied = regulation.with_columns(pl.lit(17).alias("homeFinalScore"), pl.lit(17).alias("awayFinalScore"))
+    assert regulation["homeScore"][-1] == 17
+    done = cfb_game_excitement(tied).row(0, named=True)
+    assert done["completed"] and done["gei"] == pytest.approx(_gop_gei(tied), rel=1e-6, abs=1e-6)
 
 
 def test_ranks_are_within_each_season() -> None:

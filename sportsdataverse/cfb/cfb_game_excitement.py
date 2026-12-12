@@ -15,14 +15,14 @@ Paper's 179.01777401608126 for both leagues, so a board and a game page print th
 2025 releases average 174 rows a game in college and 177 in the NFL, so like basketball's per-league
 scale it reads as the WP movement of a game of average length.
 
-On every 2025 game (956 college, 285 NFL) it equals ``calculateGEI`` computed from ``wp_before`` and
-``pos_team`` to within 1e-6: ``home_wp_before`` is that value carried through float32.
+On every completed 2025 game (955 of 956 college, all 285 NFL) it equals ``calculateGEI`` computed from
+``wp_before`` and ``pos_team`` to within 1e-6: ``home_wp_before`` is that value carried through float32.
 
 A game is completed when ``status_type_completed`` says so and its plays reach the end: the fourth
-quarter, or the release's ``homeFinalScore`` / ``awayFinalScore`` (a game called early). Its last row
-goes to the release's final where the frame has one (plays can stop short of it), else to the last
-running score. A game whose plays stop short (the old feed's stub games) keeps its GEI so far but is not
-ranked, as in basketball. ``lead_changes`` counts over ``scoringPlay`` rows only, Game on Paper's
+quarter, or the release's ``homeFinalScore`` / ``awayFinalScore`` (a game called early). Where the frame
+has that final, the last running score must name the same winner: 11 of 2025's college games end off their
+final, and one of them (401762508, plays end 10-17, final 31-27) stops short of it. A game whose plays stop
+short (that one, the old feed's stub games) keeps its GEI so far but is not ranked, as in basketball. ``lead_changes`` counts over ``scoringPlay`` rows only, Game on Paper's
 football rule, so a non-scoring row carrying a stale score never counts.
 """
 
@@ -65,18 +65,20 @@ def _one_game(game: pl.DataFrame) -> dict[str, Any]:
     scores = game.select(pl.col("homeScore", "awayScore").cast(pl.Int64).forward_fill().fill_null(0))
     margin = (scores["homeScore"] - scores["awayScore"]).sign()
     reach = game["period.number"].cast(pl.Int64, strict=False).max()
-    result = scores.row(-1)
+    running = scores.row(-1)
+    result = running
     if {"homeFinalScore", "awayFinalScore"} <= set(game.columns):
         finals = game.select(pl.col("homeFinalScore", "awayFinalScore").cast(pl.Int64).drop_nulls().first()).row(0)
         if None not in finals:
-            result = finals  # the release's final, where its plays fall short of it
-    reached = result == scores.row(-1)
-    completed = bool((game["status_type_completed"] == True).any()) and (
-        reached or (reach is not None and reach >= _REGULATION)
-    )
+            result = finals
+    lead = lambda s: (s[0] > s[1]) - (s[0] < s[1])  # noqa: E731
+    # plays that end off the release's final still score the game when they name the same winner (the final
+    # swing is the same); plays that name another winner stop short of the result, so the game stays open
+    ends = result == running or (reach is not None and reach >= _REGULATION and lead(result) == lead(running))
+    completed = bool((game["status_type_completed"] == True).any()) and ends
     final = None
     if completed:
-        m = result[0] - result[1]
+        m = lead(running)
         final = 1.0 if m > 0 else 0.0 if m < 0 else 0.5
     before = game["home_wp_before"].cast(pl.Float64).fill_nan(None)
     # the home WP after each row is the next row's before; the last row's is the result in a completed game (as
