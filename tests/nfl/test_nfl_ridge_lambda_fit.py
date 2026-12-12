@@ -111,7 +111,16 @@ def test_committed_recommendation_follows_the_rule(fr, fit):
     rec = fr.recommend(
         fit["shipped"], fit["criterion_argmax_full_window"], fit["walk_forward"]["choice_vs_shipped_mae"]
     )
-    assert rec == fit["recommendation"]
+    assert rec == {k: v for k, v in fit["recommendation"].items() if not k.startswith("noop_corr")}
+    # the reported no-op flag: the recommended value's mean last-week correlation against the threshold
+    by = {r["ridge_lambda"]: r for r in fit["walk_forward"]["by_value"]}
+    corr = by[rec["ridge_lambda"]]["mean_adj_vs_raw_net"]["week_last"]["corr"]
+    assert fit["recommendation"]["noop_corr_flag"] is (corr >= fr.NOOP_CORR)
+    # and every replay of the rule (estimator x grid) follows it on its own numbers
+    for name, s in fit["amendment_sensitivity"].items():
+        expect = fr.recommend(fit["shipped"], s["criterion_argmax_full_window"], s["choice_vs_shipped_mae"])
+        assert s["recommends"] == expect["ridge_lambda"], name
+    assert fit["amendment_sensitivity"]["production/grid"]["recommends"] == rec["ridge_lambda"]
 
 
 def test_gates_catch_a_flipped_spread_and_a_bad_calibration(fr):
@@ -182,3 +191,56 @@ def test_paired_mae_and_by_season_signs(fr):
     assert lo < res["mean_of_season_means"] < hi
     assert fr.paired_mae(a, b)["dmae"] == pytest.approx(-1 / 3)
     assert fr.paired_mae(b, b)["dmae"] == 0.0
+
+
+def _comment_claims(fit: dict) -> list[str]:
+    """Every number the ``ridge_lambda`` comment states, formatted from the json the way the comment writes it."""
+    wf, oos, sens = fit["walk_forward"], fit["out_of_sample"], fit["amendment_sensitivity"]
+    by = {r["ridge_lambda"]: r for r in wf["by_value"]}
+
+    def gain(d: dict, key: str = "dmae") -> str:  # an improvement, stated as a positive number
+        return f"{-d[key]:.3f} (95% CI {-d['ci95'][1]:.3f}-{-d['ci95'][0]:.3f}"
+
+    def scale(lam: float, week: str) -> str:
+        return f"{by[lam]['mean_adj_vs_raw_net'][week]['slope']:.2f}"
+
+    choice, ship, rec = wf["walk_forward_choice"], wf["shipped"], wf["recommended"]
+    flat = [by[v]["wf_mae"] for v in (400.0, 800.0, 1600.0, 3200.0)]
+    pre = sens["free/preset_grid"]
+    o_s, o_r = oos["shipped"], oos["criterion_argmax"]
+    return [
+        f"by {gain(wf['choice_vs_shipped_mae'])}, {wf['choice_vs_shipped_mae']['games']:,} games",
+        f"{wf['choice_vs_shipped_by_season']['favor_a']} of {wf['choice_vs_shipped_by_season']['seasons']} seasons",
+        f"log loss by {gain(wf['choice_vs_shipped_log_loss'], 'dlog_loss')}, "
+        f"{wf['choice_vs_shipped_log_loss']['games']:,} decided games",
+        f"ECE {choice['ece']:.4f} against {ship['ece']:.4f}",
+        f"winner accuracy {choice['winner_accuracy']:.4f} against {ship['winner_accuracy']:.4f}",
+        f"is {scale(25.0, 'week_6')} before week 6 and {scale(25.0, 'week_last')} before the last week at 25",
+        f"{scale(1600.0, 'week_6')} and {scale(1600.0, 'week_last')} at 1600",
+        f"falls to {gain(wf['choice_vs_shipped_mae_slope_by_games'])}",
+        f"flat from 400 to 3200 ({min(flat):.2f}-{max(flat):.2f} against {by[25.0]['wf_mae']:.2f} at 25",
+        f"2026 to date ({oos['games']} games)",
+        f"MAE {oos['argmax_vs_shipped_mae']['dmae']:+.2f}, CI {oos['argmax_vs_shipped_mae']['ci95'][0]:.2f} to "
+        f"{oos['argmax_vs_shipped_mae']['ci95'][1]:.2f}",
+        f"log loss {oos['argmax_vs_shipped_log_loss']['dlog_loss']:+.3f}, CI "
+        f"{oos['argmax_vs_shipped_log_loss']['ci95'][0]:.3f} to {oos['argmax_vs_shipped_log_loss']['ci95'][1]:.3f}",
+        f"Brier {o_r['brier']:.4f} against {o_s['brier']:.4f}",
+        f"calibration slopes there ({o_s['cal_slope']:.2f} at 25, {o_r['cal_slope']:.2f} at 1600)",
+        f"pre-set grid and estimator ({pre['recommends']:g}; {gain(pre['choice_vs_shipped_mae'])})",
+        f"made it {sens['production/preset_grid']['recommends']:g} on the pre-set grid and "
+        f"{sens['production/grid']['recommends']:g} on the extended one",
+        f"recommends {fit['recommendation']['ridge_lambda']:g}. NOT ADOPTED",
+        f"to {scale(1600.0, 'week_6')}x (week 6) and {scale(1600.0, 'week_last')}x (season end)",
+        f"ECE {rec['ece']:.4f}",
+    ]
+
+
+def test_the_ridge_lambda_comment_states_the_json(fit):
+    """Each number in the comment above ``ridge_lambda`` is the committed json's, so a rerun cannot leave it stale."""
+    import inspect
+    import re
+
+    src = inspect.getsource(RatingsConfig)
+    comment = " ".join(re.sub(r"^\s*#\s?", "", line) for line in src.splitlines() if line.strip().startswith("#"))
+    missing = [c for c in _comment_claims(fit) if c not in comment]
+    assert not missing, missing
