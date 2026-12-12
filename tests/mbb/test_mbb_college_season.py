@@ -25,7 +25,9 @@ from scipy.stats import norm
 from sportsdataverse.mbb.mbb_college_season import (
     TOURNAMENT_ROUNDS,
     _bracket_order,
+    _SLOT_OF,
     _bracket_slots,
+    _play_tournament,
     _d1_games,
     college_teams,
     game_noise_sd,
@@ -371,7 +373,7 @@ def test_bracket_slots_snake_the_seed_list_across_the_regions():
     units[42], units[63] = [42, 64], [63, 65]  # an at-large First Four pair on line 11, an auto-bid pair on 16
     slots, ff = _bracket_slots(units)
     assert ff.tolist() == [42, 64, 63, 65]
-    assert sorted(slots[slots < 0].tolist()) == [-2, -1]
+    assert slots[_SLOT_OF[42]] == -1 and slots[_SLOT_OF[63]] == -2  # First Four game k fills its own slot
     # the four 1 seeds by block: overall 1 and 4 meet in one semifinal, 2 and 3 in the other
     assert slots[[0, 16, 32, 48]].tolist() == [0, 3, 1, 2]
     order = _bracket_order(16)
@@ -385,6 +387,49 @@ def test_bracket_slots_snake_the_seed_list_across_the_regions():
         assert order[pos[p] % 16] == line + 1, p  # 1 v 16, 8 v 9, ... inside the region
     # line 2 snakes back: the overall 1 seed's region gets the worst 2 seed
     assert slots[8] == 7
+
+
+def test_tournament_first_four_winners_take_their_slots():
+    """With certain games: each First Four pair's stronger team fills that pair's slot, and the best team wins."""
+    from sportsdataverse.mbb.mbb_season_sim import mbb_bracket_sim
+
+    units = [[p] for p in range(64)]
+    units[42], units[63] = [42, 64], [65, 63]  # the stronger of each pair is 42 and 63
+    slots, ff = _bracket_slots(units)
+    ems = np.linspace(400.0, 0.0, 66)  # team i beats every j > i by a mile
+    ems[42] = 1000.0  # ... but the line-11 First Four winner beats everyone
+    alive = _play_tournament(slots[None], ff[None], ems[None], np.zeros(66), "mens", np.random.default_rng(0))
+    assert [a.shape[1] for a in alive] == [16, 8, 4, 2, 1]
+    s16 = set(alive[0].ravel().tolist())
+    # 42 plays from its own line-11 slot; dropped into the other pair's 16-line slot it would knock out the 1 seed
+    assert 42 in s16 and 0 in s16 and not s16 & {63, 64, 65}
+    assert alive[-1].item() == 42
+
+    # Uncertain games, no rating noise: the 64-team phase is mbb_bracket_sim's fold on the same slots
+    rng = np.random.default_rng(5)
+    ems = rng.normal(0.0, 8.0, 66)
+    ems[[64, 65]] = -200.0  # the First Four losers are certain: the bracket is the 64 singles
+    n = 20000
+    alive = _play_tournament(
+        np.tile(slots, (n, 1)),
+        np.tile(ff, (n, 1)),
+        np.tile(ems, (n, 1)),
+        np.zeros(66),
+        "mens",
+        np.random.default_rng(1),
+    )
+    field = np.where(slots == -1, 42, np.where(slots == -2, 63, slots))
+    ref = mbb_bracket_sim(
+        pl.DataFrame({"team_id": field.tolist()}),
+        pl.DataFrame({"team_id": list(range(66)), "adj_em": ems.tolist()}),
+        n_sims=n,
+        seed=2,
+    )
+    champ = np.bincount(alive[-1].ravel(), minlength=66) / n
+    want = dict(zip(ref["team_id"].to_list(), ref["champion"].to_list(), strict=True))
+    for t in range(64):
+        p = want[t]
+        assert abs(champ[t] - p) <= 4 * np.sqrt(p * (1 - p) / n) + 1e-3, (t, champ[t], p)
 
 
 def test_season_sim_tournament_accounting(corpus, feb_sim):
