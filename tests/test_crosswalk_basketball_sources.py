@@ -1160,7 +1160,13 @@ def _patch_membership(monkeypatch: pytest.MonkeyPatch, **over: Any) -> dict:
             }
         ),
     )
-    monkeypatch.setattr(src, "_espn_accessors", lambda league: {"teams": lambda **kw: current})
+
+    def _current(**kw: Any) -> pl.DataFrame:
+        if isinstance(current, str):  # "refused": the provider's fetch fails
+            raise AssetFetchError("HTTP 403")
+        return current
+
+    monkeypatch.setattr(src, "_espn_accessors", lambda league: {"teams": _current})
 
     def _profile(league: str) -> Callable[..., Any]:
         def _get(season: int, team_id: int, **kw: Any) -> pl.DataFrame:
@@ -1263,6 +1269,8 @@ def test_season_directory_reads_every_group_page(monkeypatch: pytest.MonkeyPatch
             },
             "page 2 of 3 is empty",
         ),
+        ({"core_pages": {1: _core_page("teams", [52], count=2)}}, "read 1 of 2"),
+        ({"current": "refused"}, "espn_wbb_teams\\(\\) could not be produced"),
         ({"core_pages": {1: {"items": 42, "pageCount": 1}}}, "malformed page 1"),
         ({"core_pages": {1: {"items": [], "pageCount": "bad"}}}, "malformed pageCount"),
         ({"core_pages": {1: _core_page("teams", [])}}, "incomplete Division I"),

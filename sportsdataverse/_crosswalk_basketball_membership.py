@@ -73,9 +73,7 @@ def core_index_ids(label: str, fetch: Callable[[Dict[str, Any]], Any], kind: str
         if not more:
             raise src.CrosswalkSourceError(f"{label}: page {page} of {pages} is empty")
         items.extend(more)
-    # Check `count` only across pages: the offline fixtures are single pages
-    # whose `items` are trimmed while `count` is kept.
-    if pages > 1 and len(items) < count:
+    if len(items) < count:
         raise src.CrosswalkSourceError(f"{label}: read {len(items)} of {count} items across {pages} pages")
     ids: List[str] = []
     for item in items:
@@ -161,7 +159,7 @@ def _with_current_names(out: pl.DataFrame, league: str, **kwargs: Any) -> pl.Dat
     Torvik's alias table and Fox's names follow ESPN's CURRENT names (IU Indy,
     East Texas A&M); a departed program keeps the season's.
     """
-    now = src._current_directory(league, **kwargs)
+    now = src.require_source(f"espn_{league}_teams()", lambda: src._current_directory(league, **kwargs))
     now = now.select(str_id(now, "team_id"), *(pl.col(c).cast(pl.Utf8).alias(f"{c}__now") for c in _NAME_COLUMNS))
     ids_now = now["team_id"].to_list()
     if not ids_now or not all(isinstance(t, str) and t.isdigit() for t in ids_now):
