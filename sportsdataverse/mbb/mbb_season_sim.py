@@ -9,7 +9,7 @@ deterministic and reproducible.
 from __future__ import annotations
 
 import datetime
-from collections.abc import Callable, Iterable, Iterator
+from collections.abc import Iterable
 from typing import Literal, overload
 
 import numpy as np
@@ -18,6 +18,7 @@ import polars as pl
 from scipy.stats import norm
 
 from sportsdataverse.mbb.mbb_game_predict import predict_margin
+from sportsdataverse.mbb.mbb_ncaa_tournament import _knockout
 from sportsdataverse.mbb.mbb_prediction_constants import get_constants
 
 __all__ = [
@@ -189,28 +190,6 @@ def mbb_season_sim(
 
 
 _ROUND_COLS = ["reach_r32", "reach_s16", "reach_e8", "reach_f4", "reach_final", "champion"]
-
-
-def _knockout(
-    alive: np.ndarray,
-    strength: np.ndarray,
-    sd: Callable[[np.ndarray, np.ndarray], np.ndarray | float],
-    rng: np.random.Generator,
-    league: str,
-) -> Iterator[np.ndarray]:
-    """Play a neutral-site single elimination, yielding the survivors after each round.
-
-    ``alive`` is ``(sims, slots)`` indices into ``strength`` (AdjEM; ``(teams,)``, or ``(sims, teams)``
-    for a per-sim rating); adjacent entries meet and winners of adjacent games meet next round.
-    ``sd(a, b)`` is the margin sd of the games between ``a`` and ``b``.
-    """
-    c = get_constants(league)
-    take = (lambda i: strength[i]) if strength.ndim == 1 else (lambda i: np.take_along_axis(strength, i, axis=1))
-    while alive.shape[1] > 1:
-        a, b = alive[:, 0::2], alive[:, 1::2]
-        p_a = norm.cdf(c.em_scale * (take(a) - take(b)) / sd(a, b))
-        alive = np.where(rng.random(a.shape) < p_a, a, b)
-        yield alive
 
 
 @overload

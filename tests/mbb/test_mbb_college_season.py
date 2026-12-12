@@ -22,12 +22,10 @@ import pytest
 
 from scipy.stats import norm
 
+from sportsdataverse.mbb.mbb_ncaa_tournament import _SLOT_OF, _bracket_slots, _play_tournament
 from sportsdataverse.mbb.mbb_college_season import (
     TOURNAMENT_ROUNDS,
     _bracket_order,
-    _SLOT_OF,
-    _bracket_slots,
-    _play_tournament,
     _d1_games,
     college_teams,
     game_noise_sd,
@@ -398,7 +396,9 @@ def test_tournament_first_four_winners_take_their_slots():
     slots, ff = _bracket_slots(units)
     ems = np.linspace(400.0, 0.0, 66)  # team i beats every j > i by a mile
     ems[42] = 1000.0  # ... but the line-11 First Four winner beats everyone
-    alive = _play_tournament(slots[None], ff[None], ems[None], np.zeros(66), "mens", np.random.default_rng(0))
+    alive = _play_tournament(
+        slots[None], ff[None], ems[None], lambda a, b: get_constants("mens").margin_sd, "mens", np.random.default_rng(0)
+    )
     assert [a.shape[1] for a in alive] == [16, 8, 4, 2, 1]
     s16 = set(alive[0].ravel().tolist())
     # 42 plays from its own line-11 slot; dropped into the other pair's 16-line slot it would knock out the 1 seed
@@ -414,7 +414,7 @@ def test_tournament_first_four_winners_take_their_slots():
         np.tile(slots, (n, 1)),
         np.tile(ff, (n, 1)),
         np.tile(ems, (n, 1)),
-        np.zeros(66),
+        lambda a, b: get_constants("mens").margin_sd,
         "mens",
         np.random.default_rng(1),
     )
@@ -447,7 +447,12 @@ def test_tournament_games_keep_the_total_margin_sd():
     tau = np.full(66, 10.0)
     n = 40000
     alive = _play_tournament(
-        np.tile(slots, (n, 1)), np.tile(ff, (n, 1)), np.tile(ems, (n, 1)), tau, "mens", np.random.default_rng(4)
+        np.tile(slots, (n, 1)),
+        np.tile(ff, (n, 1)),
+        np.tile(ems, (n, 1)),
+        lambda a, b: game_noise_sd(tau[a], tau[b], "mens"),
+        "mens",
+        np.random.default_rng(4),
     )
     c = get_constants("mens")
     sd = float(game_noise_sd(tau[[42]], tau[[64]], "mens")[0])
@@ -502,9 +507,7 @@ def test_tournament_draws_leave_the_season_columns_alone(corpus, feb_sim, monkey
     import sportsdataverse.mbb.mbb_college_season as cs
 
     inp, sim = feb_sim
-    monkeypatch.setattr(
-        cs, "_play_tournament", lambda slots, *a, **k: [np.zeros((len(slots), m), int) for m in (16, 8, 4, 2, 1)]
-    )
+    monkeypatch.setattr(cs, "_tournament_rounds", lambda units, *a, **k: len(units))
     bare = simulate_season(
         inp.played, inp.remaining, inp.teams, inp.resume, league=corpus["league"], n_sims=2000, seed=0
     )
