@@ -55,6 +55,7 @@ Fitted numbers (``tools/fit_preseason_prior.py``, in
 from __future__ import annotations
 
 import datetime
+import warnings
 from collections.abc import Iterable
 from typing import NamedTuple
 
@@ -930,6 +931,18 @@ _SLOT_OF = np.array(
     ]
 )
 TOURNAMENT_ROUNDS = ("reach_s16_prob", "reach_e8_prob", "reach_f4_prob", "reach_final_prob", "champion_prob")
+# ESPN's notes on an NCAA tournament game: "Men's Basketball Championship - ...", "NCAA Women's Championship - ..."
+_NCAA_TOURNEY_NOTE = r"(?i)men's basketball championship|ncaa women's championship"
+
+
+def _ncaa_tournament_started(played: pl.DataFrame) -> bool:
+    """Whether any NCAA tournament game (First Four on) is among the played games."""
+    return (
+        played.filter(
+            (pl.col("season_type") == 3) & pl.col("notes_headline").fill_null("").str.contains(_NCAA_TOURNEY_NOTE)
+        ).height
+        > 0
+    )
 
 
 def _bracket_slots(units: list[list[int]]) -> tuple[np.ndarray, np.ndarray]:
@@ -1348,7 +1361,8 @@ def simulate_season(
     64-team bracket with the seed lines snaked across the four regions (the S-curve; no
     conference or geography rules), every game neutral-site at the sim's ratings. The
     tournament draws from its own generator (``default_rng([seed, 1])``), so the other columns
-    are the draws they were before it existed.
+    are the draws they were before it existed. Once an NCAA tournament game has been played the
+    simulated bracket no longer matches the real one, so the round columns are null.
 
     Each simulated season first draws one AdjEM shift per team, the error of its as-of rating
     (the module's **rating noise**).
@@ -1375,7 +1389,8 @@ def simulate_season(
         seed probabilities (``seed_k_prob`` is unconditional; ``seed_mean`` is over the sims
         with a bid), and the chance to reach each tournament round (``reach_s16_prob``,
         ``reach_e8_prob``, ``reach_f4_prob``, ``reach_final_prob``, ``champion_prob``,
-        unconditional: a sim without a bid counts as not reaching it).
+        unconditional: a sim without a bid counts as not reaching it; null once the NCAA
+        tournament has started).
 
     Example:
         Quick start::
@@ -1400,6 +1415,10 @@ def simulate_season(
     t["tau"] = noise["tau"]
     rng = np.random.default_rng(seed)
     t_rng = np.random.default_rng([seed, 1])
+    # shortcut: from the First Four on the rounds are null, not conditioned on the real bracket and its
+    # results; upgrade when the published bracket (regions, pods) is an input
+    tourney = not _ncaa_tournament_started(played)
+    n_played = 0
     for start in range(0, n_sims, batch):
         b = min(batch, n_sims - start)
         shift, p_home = _draw_shift(rng, noise, sched, b, league, rating_noise)
@@ -1421,9 +1440,10 @@ def simulate_season(
         for s in range(b):
             units = _seed_units(score[s], bid[s], auto[s])
             seed_counts[np.arange(n), _seed_field(score[s], bid[s], auto[s], units)] += 1
-            if units is not None:  # shortcut: a non-standard field (no First Four) plays no tournament
+            if tourney and units is not None:
                 slots[s], ff[s] = _bracket_slots(units)
                 drawn[s] = True
+        n_played += int(drawn.sum())
         if drawn.any():
             alive = _play_tournament(slots[drawn], ff[drawn], t["ems"][drawn], noise["tau"], league, t_rng)
             for name, survivors in zip(TOURNAMENT_ROUNDS, alive, strict=True):
@@ -1432,7 +1452,15 @@ def simulate_season(
         acc["al"] += at_large.sum(axis=0)
         acc["bid"] += bid.sum(axis=0)
     acc.update(title=t["title"], games_left=sched["games_left"], conf_left=sched["conf_left"])
-    return _sim_table(res, acc, seed_counts, n_sims)
+    out = _sim_table(res, acc, seed_counts, n_sims)
+    if not tourney:
+        return out.with_columns(pl.lit(None, pl.Float64).alias(c) for c in TOURNAMENT_ROUNDS)
+    if n_played < n_sims:  # a field that is not 68 with four First Four games has no bracket
+        warnings.warn(
+            f"{n_sims - n_played} of {n_sims} sims drew a non-standard field and count as reaching no round",
+            stacklevel=2,
+        )
+    return out
 
 
 class SeasonInputs(NamedTuple):

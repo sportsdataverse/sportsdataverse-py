@@ -432,6 +432,42 @@ def test_tournament_first_four_winners_take_their_slots():
         assert abs(champ[t] - p) <= 4 * np.sqrt(p * (1 - p) / n) + 1e-3, (t, champ[t], p)
 
 
+def test_tournament_games_keep_the_total_margin_sd():
+    """Rating noise on: a First Four game's sd is game_noise_sd, not margin_sd (the shift already carries the rest)."""
+    from scipy.stats import norm
+
+    from sportsdataverse.mbb.mbb_college_season import game_noise_sd
+    from sportsdataverse.mbb.mbb_prediction_constants import get_constants
+
+    units = [[p] for p in range(64)]
+    units[42], units[63] = [42, 64], [65, 63]
+    slots, ff = _bracket_slots(units)
+    ems = np.full(66, -200.0)  # everyone else loses for sure, so the First Four winner reaches the Sweet 16
+    ems[42], ems[64] = 8.0, 0.0
+    tau = np.full(66, 10.0)
+    n = 40000
+    alive = _play_tournament(
+        np.tile(slots, (n, 1)), np.tile(ff, (n, 1)), np.tile(ems, (n, 1)), tau, "mens", np.random.default_rng(4)
+    )
+    c = get_constants("mens")
+    sd = float(game_noise_sd(tau[[42]], tau[[64]], "mens")[0])
+    assert sd < c.margin_sd - 3.0  # so the check below can tell the two sds apart (0.725 vs 0.660)
+    want = float(norm.cdf(c.em_scale * 8.0 / sd))
+    got = float((alive[0] == 42).any(axis=1).mean())
+    assert abs(got - want) < 4 * np.sqrt(want * (1 - want) / n), (got, want)
+
+
+def test_season_sim_rounds_are_null_once_the_tournament_starts(corpus):
+    """After the First Four the simulated bracket is not the real one: the round columns are null."""
+    full = corpus["full"]
+    assert full.played.filter(pl.col("season_type") == 3).height > 0
+    sim = simulate_season(
+        full.played, full.remaining.head(0), full.teams, full.resume, league=corpus["league"], n_sims=50, seed=0
+    )
+    assert sim.select(pl.all_horizontal(pl.col(*TOURNAMENT_ROUNDS).is_null()).all()).item()
+    assert sim["bid_prob"].sum() > 0  # the rest of the table is still there
+
+
 def test_season_sim_tournament_accounting(corpus, feb_sim):
     """Every simulated field plays one tournament: 16 / 8 / 4 / 2 / 1 teams reach each round per sim."""
     _inp, sim = feb_sim
