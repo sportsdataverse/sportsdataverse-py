@@ -97,6 +97,29 @@ def test_winner_low_is_the_winners_lowest_wp_after_a_play(lg: str) -> None:
         assert row["winner_low_clock"] == g["clock.displayValue"][i]
 
 
+def test_a_stale_last_row_does_not_move_a_completed_game() -> None:
+    # a final game's last row can be a timeout carrying a stale home_wp_after; the result replaces it
+    pbp = _pbp("nfl")
+    last = pl.col("game_play_number") == pl.col("game_play_number").max().over("game_id")
+    winner_zero = pl.when(pl.col("homeScore") > pl.col("awayScore")).then(0.0).otherwise(1.0)  # the winner's WP 0
+    stale = pbp.with_columns(pl.when(last).then(winner_zero).otherwise(pl.col("home_wp_after")).alias("home_wp_after"))
+    cols = ["gei", "max_swing_pts", "winner_team_id", "winner_low_wp", "winner_low_period", "winner_low_clock"]
+    assert nfl_game_excitement(stale).select(cols).equals(nfl_game_excitement(pbp).select(cols))
+
+
+def test_a_nan_wp_is_a_null_wp() -> None:
+    game = _pbp("cfb").filter(pl.col("game_id") == 401760426)
+    row = game["game_play_number"][40]
+    hit = pl.col("game_play_number") == row
+    nan = cfb_game_excitement(
+        game.with_columns(pl.when(hit).then(float("nan")).otherwise("home_wp_before").alias("home_wp_before"))
+    )
+    null = cfb_game_excitement(
+        game.with_columns(pl.when(hit).then(None).otherwise("home_wp_before").alias("home_wp_before"))
+    )
+    assert nan.equals(null) and nan["gei"][0] < cfb_game_excitement(game)["gei"][0]
+
+
 def test_partial_and_live_games_keep_their_gei_unranked() -> None:
     pbp = _pbp("cfb")
     top = pbp.filter(pl.col("game_id") == 401760426)

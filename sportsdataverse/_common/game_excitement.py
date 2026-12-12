@@ -77,7 +77,7 @@ def rank_excitement(rows: list[dict[str, Any]]) -> pl.DataFrame:
     are ranked; the ranks are null on the rest.
     """
     out = pl.DataFrame(rows, schema={k: v for k, v in EXCITEMENT_SCHEMA.items() if k not in _RANKS})
-    q = pl.col("completed") & pl.col("gei").is_not_null()
+    q = (pl.col("completed") == True) & pl.col("gei").is_not_null()
     gei = pl.when(q).then(pl.col("gei"))
     return (
         out.with_columns(

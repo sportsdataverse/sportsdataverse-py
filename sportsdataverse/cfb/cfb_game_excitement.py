@@ -6,7 +6,7 @@ ESPN-processed play frame (:class:`~sportsdataverse.cfb.cfb_pbp.CFBPlayProcess` 
 output, the ``espn_cfb_pbp`` / ``espn_nfl_pbp`` releases); :mod:`sportsdataverse.nfl.nfl_game_excitement`
 binds the NFL.
 
-The index is Game on Paper's ``calculateGEI`` (``astro/src/resources/python.ts``) to the digit:
+On a completed game the index is Game on Paper's ``calculateGEI`` (``astro/src/resources/python.ts``) to the digit:
 ``GEI_SCALE / n * sum(|home WP change|)`` over the game's ``n`` rows in play order. Each row's home WP
 is ``home_wp_before`` (the offense's ``wp_before`` turned to the home side), its change runs to the next
 row's, and the last row of a completed game goes to the result (1 if home won, 0 if it lost, 0.5 for a
@@ -71,9 +71,11 @@ def _one_game(game: pl.DataFrame) -> dict[str, Any]:
     if completed:
         m = margin[-1]
         final = 1.0 if m > 0 else 0.0 if m < 0 else 0.5
-    before = game["home_wp_before"].cast(pl.Float64)
-    # the home WP after each row is the next row's before; the last row's is its own after
-    wp = before.shift(-1).scatter(game.height - 1, game["home_wp_after"].cast(pl.Float64)[-1])
+    before = game["home_wp_before"].cast(pl.Float64).fill_nan(None)
+    # the home WP after each row is the next row's before; the last row's is the result in a completed game (as
+    # gei_steps takes it), else its own after
+    last = final if final is not None else game["home_wp_after"].cast(pl.Float64).fill_nan(None)[-1]
+    wp = before.shift(-1).scatter(game.height - 1, last)
     steps = gei_steps(wp, before[0], final)
     total, biggest = steps.sum(), steps.max()
     leads = margin.filter((game["scoringPlay"] == True).fill_null(False) & (margin != 0))
@@ -104,7 +106,7 @@ def _football_game_excitement(pbp: pl.DataFrame) -> pl.DataFrame:
         if c not in pbp.columns:
             raise pl.exceptions.ColumnNotFoundError(f"game_excitement needs column {c!r}")
     (pbp,) = drop_rows_without_game_id("game_excitement", pbp=pbp)
-    pbp = pbp.sort("game_id", pl.col("game_play_number").cast(pl.Int64), maintain_order=True)
+    pbp = pbp.sort("game_id", pl.col("game_play_number").cast(pl.Int64), nulls_last=True, maintain_order=True)
     rows = [_one_game(game) for _, game in pbp.group_by("game_id", maintain_order=True)]
     return rank_excitement(rows)
 

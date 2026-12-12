@@ -25,8 +25,9 @@ def nfl_game_excitement(pbp: pl.DataFrame, *, return_as_pandas: bool = False) ->
     Args:
         pbp: The ESPN-processed plays of one or many games: the ``espn_nfl_pbp`` release or a live game's
             ``NFLPlayProcess.plays_frame`` (set by ``run_processing_pipeline()``), with the columns
-            :func:`~sportsdataverse.cfb.cfb_game_excitement.cfb_game_excitement` lists. The NFL frame has
-            no ``homeFinalScore`` / ``awayFinalScore``, so a completed game must reach the fourth quarter.
+            :func:`~sportsdataverse.cfb.cfb_game_excitement.cfb_game_excitement` lists. Where the frame has
+            no ``homeFinalScore`` / ``awayFinalScore`` (the release has none), a completed game must reach the
+            fourth quarter.
         return_as_pandas: Return a pandas frame instead of polars.
 
     Returns:

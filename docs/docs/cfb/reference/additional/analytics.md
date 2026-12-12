@@ -658,7 +658,7 @@ One row per game, sorted by `season` then `game_id`: `game_id`, `season`, `gei`,
 | `gei_n` | Int64 | Number of completed games in the season the rank and percentile are taken over; null for a game that is not completed. |
 | `winner_team_id` | Int64 | ESPN team id of the eventual winner; null for a game that is not completed or ends tied. |
 | `winner_low_wp` | Float64 | The comeback low: the lowest win probability (0-1) the eventual winner had after any play, from the series gei sums (the next row's home_wp_before); null for a game that is not completed or ends tied. |
-| `winner_low_period` | Int64 | Quarter of the play at the winner's low (5 on for overtime; the earliest, on a tie); null with no winner. |
+| `winner_low_period` | Int64 | Quarter of the play at the winner's low (5 on for overtime; the earliest play when several share the low); null with no winner. |
 | `winner_low_clock` | String | Game clock (clock.displayValue) of the play at the winner's low; null with no winner. |
 
 **Raises**
