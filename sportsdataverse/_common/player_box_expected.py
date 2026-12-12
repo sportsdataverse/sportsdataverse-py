@@ -193,7 +193,9 @@ def _drop_exhibitions(player_box: pl.DataFrame) -> pl.DataFrame:
     each other, and the team he played few games for looks like an exhibition team. A row with a null
     ``season`` or ``season_type`` never counts toward one (the releases have none).
     """
-    reg = player_box.filter((pl.col("season_type") == 2) & pl.col("team_id").is_not_null())
+    reg = player_box.filter(
+        (pl.col("season_type") == 2) & pl.col("season").is_not_null() & pl.col("team_id").is_not_null()
+    )
     games = reg.group_by("season", "team_id").agg(pl.col("game_id").n_unique().alias("_games"))
     cut = EXHIBITION_SHARE * pl.col("_games").median().over("season")
     exhibition_teams = games.filter(pl.col("_games") < cut).select("season", "team_id")
