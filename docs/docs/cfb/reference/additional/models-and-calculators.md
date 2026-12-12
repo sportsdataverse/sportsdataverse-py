@@ -860,8 +860,8 @@ through untouched.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `df` |  |  | Frame carrying `posteam_spread`, `posteam_total`, `pos_score_diff`, plus either a `season` column or the `season` argument when the model consumes an era feature. |
-| `season` |  | `None` | Season used to derive era columns when `df` has none. |
+| `df` |  |  | Frame carrying `posteam_spread`, `posteam_total` and `pos_score_diff`, the scoring team's margin after the touchdown and before the try. A play-by-play frame (one with `pos_score_diff_start`) is scored as `cfb_pbp` scores `prob_2pt`: `pos_score_diff_start + 6` on an offensive touchdown (`(pass_td \| rush_td) & offense_score_play`), else `pos_score_diff_start`, which is all it reads when those columns are absent. Its own `pos_score_diff`, the scoreboard after the play with the try in it, is not read. |
+| `season` |  | `None` | Unused by this model (it consumes no era feature); accepted so every calculator shares one signature. |
 | `return_as_pandas` |  | `False` | Return a pandas DataFrame instead of polars. |
 
 **Returns**
@@ -878,7 +878,7 @@ through untouched.
 
 ```python
 from sportsdataverse.cfb import calculate_two_point_probability
-calculate_two_point_probability(df, season=2024)
+calculate_two_point_probability(df)
 ```
 
 ### calculate_win_probability {#calculate_win_probability}

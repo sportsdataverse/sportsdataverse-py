@@ -14635,3 +14635,12 @@
   test: tests/cfb/test_cfb_ratings_oracle.py -k league_relative
   expected: kill
   note: Uncentered, the average defense sits at the reference team's level, not 0.
+- id: cfb-2pt-calculator-margin-after-td
+  group: cfb-two-point
+  finding: "sdv-py #457"
+  file: sportsdataverse/cfb/model_calculators.py
+  snippet: 'margin = pl.when(off_td).then(margin + 6).otherwise(margin)'
+  mutant: 'margin = pl.when(off_td).then(margin).otherwise(margin)'
+  test: tests/cfb/test_cfb_two_pt_model_gate.py -k margin_after_the_touchdown
+  expected: kill
+  note: The two-point model is fit on the margin after the touchdown; a pbp row's pos_score_diff_start is before it.
