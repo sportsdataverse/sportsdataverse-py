@@ -91,7 +91,8 @@ def _one_game(game: pl.DataFrame) -> dict[str, Any]:
     last = final if final is not None else game["home_wp_after"].cast(pl.Float64).fill_nan(None)[-1]
     wp = before.shift(-1).scatter(game.height - 1, last)
     steps = gei_steps(wp, before[0], final)
-    total, biggest = steps.sum(), steps.max()
+    # a game with no WP at all has no GEI (sum() of an all-null series is 0, which would rank it)
+    total, biggest = (steps.sum() if steps.count() else None), steps.max()
     leads = margin.filter((game["scoringPlay"] == True).fill_null(False) & (margin != 0))
     labels = game.select(
         pl.col("homeTeamId").cast(pl.Int64).alias("home_team_id"),
@@ -106,7 +107,7 @@ def _one_game(game: pl.DataFrame) -> dict[str, Any]:
     return {
         "game_id": int(game["game_id"][0]),
         "season": int(game["season"][0]),
-        "gei": GEI_SCALE / game.height * float(total),
+        "gei": None if total is None else GEI_SCALE / game.height * float(total),
         "lead_changes": int((leads != leads.shift(1)).sum()),
         "max_swing_pts": None if biggest is None else 100.0 * float(biggest),
         "completed": completed,

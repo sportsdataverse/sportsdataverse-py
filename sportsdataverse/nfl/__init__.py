@@ -159,4 +159,4 @@ from sportsdataverse.nfl.nfl_availability import (
 )
 from sportsdataverse.nfl.nfl_draft_model import nfl_draft_projection
 from sportsdataverse.nfl.nfl_game_story import nfl_game_story  # noqa: F401
-from sportsdataverse.nfl.nfl_game_excitement import nfl_game_excitement  # noqa: F401
+from sportsdataverse.nfl.nfl_game_excitement import nfl_game_excitement

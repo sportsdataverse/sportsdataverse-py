@@ -121,6 +121,16 @@ def test_a_nan_wp_is_a_null_wp() -> None:
     assert nan.equals(null) and nan["gei"][0] < cfb_game_excitement(game)["gei"][0]
 
 
+def test_a_game_without_wp_has_no_gei_and_no_rank() -> None:
+    pbp = _pbp("cfb")
+    blank = pl.col("game_id") == 401756877
+    wp = ("home_wp_before", "home_wp_after")
+    out = cfb_game_excitement(pbp.with_columns(pl.when(blank).then(None).otherwise(pl.col(c)).alias(c) for c in wp))
+    row = out.filter(blank).row(0, named=True)
+    assert row["gei"] is None and row["max_swing_pts"] is None and row["gei_rank"] is None
+    assert out.filter(~blank)["gei_n"].to_list() == [1]
+
+
 def test_partial_and_live_games_keep_their_gei_unranked() -> None:
     pbp = _pbp("cfb")
     top = pbp.filter(pl.col("game_id") == 401760426)
