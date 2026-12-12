@@ -798,7 +798,7 @@ No returns table is published for this function: no capture: barttorvik.com answ
 
 | Exception | Description |
 |---|---|
-| `CrosswalkSourceError` | A source that was not passed in pre-fetched could not be produced: Fox or Torvik failed, or returned no teams for a season they cover, or the conference reference for *season* could not be read. Building on a missing source would emit a well-formed crosswalk whose columns are silently all-null, so it fails here instead. Pass an explicit empty frame (`fox=pl.DataFrame()`) to opt Fox or Torvik out. |
+| `CrosswalkSourceError` | A source that was not passed in pre-fetched could not be produced: Fox or Torvik failed, or returned no teams for a season they cover, or the conference reference, ESPN's Division I index or the published schedule for *season* could not be read (the newest season's schedule appears in October). Building on a missing source would emit a well-formed crosswalk whose columns are silently all-null, so it fails here instead. Pass an explicit empty frame (`fox=pl.DataFrame()`) to opt Fox or Torvik out. |
 
 **Example**
 

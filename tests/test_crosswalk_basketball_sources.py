@@ -32,6 +32,7 @@ from typing import Any, Callable, List, NamedTuple, Optional
 import polars as pl
 import pytest
 
+from sportsdataverse import _crosswalk_basketball_membership as membership
 from sportsdataverse._crosswalk_basketball_sources import (
     CrosswalkSourceError,
     FetchTally,
@@ -51,6 +52,7 @@ from sportsdataverse._crosswalk_basketball_sources import (
 )
 from sportsdataverse.errors import AssetFetchError, EmptyResponseWarning, NoDataError
 from sportsdataverse.nba.nba_stats_parsers import parse_nba_stats_result_sets
+from tests.conftest import skip_if_no_live
 
 FIXTURES = {
     "nba": Path(__file__).parent / "fixtures" / "nba_stats" / "scheduleleaguev2_2025_26.json",
@@ -1034,42 +1036,8 @@ def test_espn_conference_map_is_empty_for_non_ncaa_leagues(monkeypatch: pytest.M
         assert dict(out.schema) == {"team_id": pl.Utf8, "conference_name": pl.Utf8}
 
 
-def test_espn_team_directory_joins_conference_on_a_clean_utf8_id(monkeypatch: pytest.MonkeyPatch) -> None:
-    """An Int64 team_id must join as "52", never the float-origin "52.0"."""
-    import sportsdataverse._crosswalk_basketball_sources as src
-
-    monkeypatch.setattr(
-        src,
-        "_espn_accessors",
-        lambda league: {
-            "teams": lambda **kw: pl.DataFrame(
-                {
-                    "team_id": pl.Series([52, 2579], dtype=pl.Int64),
-                    "team_abbreviation": ["ND", "UT"],
-                    "team_display_name": ["Notre Dame Fighting Irish", "Texas Longhorns"],
-                    "team_short_display_name": ["Notre Dame", "Texas"],
-                    "team_location": ["Notre Dame", "Texas"],
-                    "team_name": ["Fighting Irish", "Longhorns"],
-                }
-            )
-        },
-    )
-    monkeypatch.setattr(
-        src,
-        "sdv_conference_map",
-        lambda league, season: pl.DataFrame(
-            {"team_id": ["52", "2579"], "conference_name": ["Atlantic Coast Conference", "Southeastern Conference"]}
-        ),
-    )
-
-    out = espn_team_directory("wbb", season=2026)
-
-    assert out["team_id"].to_list() == ["52", "2579"], "a float-origin id would read '52.0'"
-    assert out["conference_name"].to_list() == ["Atlantic Coast Conference", "Southeastern Conference"]
-
-
-def test_espn_team_directory_prefers_an_upstream_conference_column(monkeypatch: pytest.MonkeyPatch) -> None:
-    """A directory that already carries conference is not re-walked."""
+def test_espn_team_directory_keeps_an_upstream_conference_column(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Without a season the current list is returned as is, its conference column kept."""
     import sportsdataverse._crosswalk_basketball_sources as src
 
     monkeypatch.setattr(
@@ -1081,11 +1049,277 @@ def test_espn_team_directory_prefers_an_upstream_conference_column(monkeypatch: 
     )
 
     def _boom(league: str, season: int) -> Any:  # pragma: no cover - must not be reached
-        raise AssertionError("the conference reference must not be read when upstream ships conference")
+        raise AssertionError("the season reference must not be read without a season")
 
     monkeypatch.setattr(src, "sdv_conference_map", _boom)
 
-    assert espn_team_directory("wbb", season=2026)["conference_name"].to_list() == ["Big Ten Conference"]
+    assert espn_team_directory("wbb")["conference_name"].to_list() == ["Big Ten Conference"]
+
+
+# ---------------------------------------------------------------------------
+# NCAA season membership (port of wehoop #143's .bb_espn_team_directory)
+# ---------------------------------------------------------------------------
+
+# Real ESPN women's ids: Notre Dame 52, Texas 2579, Dayton 2168 (absent from
+# ESPN's 2024 group 50 and null-conference on every 2024 schedule row, kept by
+# the SDV reference), Southern Indiana 88 (a reclassifier ESPN's group omits).
+_SCHED_SIDE = ("id", "conference_id", "abbreviation", "display_name", "short_display_name", "location", "name")
+
+
+def _game_rows(team: int, conf: Optional[int], opp: int, opp_conf: Optional[int], n: int, start: int) -> List[dict]:
+    return [
+        {
+            "game_id": start + i,
+            **{
+                f"home_{k}": v
+                for k, v in zip(
+                    _SCHED_SIDE, (team, conf, f"T{team}", f"Team {team}", f"T {team}", f"Loc {team}", f"M {team}")
+                )
+            },
+            **{
+                f"away_{k}": v
+                for k, v in zip(
+                    _SCHED_SIDE, (opp, opp_conf, f"T{opp}", f"Team {opp}", f"T {opp}", f"Loc {opp}", f"M {opp}")
+                )
+            },
+        }
+        for i in range(n)
+    ]
+
+
+def _membership_schedule() -> pl.DataFrame:
+    rows = (
+        _game_rows(52, 2, 2579, 8, 1, 1000)
+        + _game_rows(88, 20, 9001, None, 10, 2000)  # ten own-conference games: a member
+        + _game_rows(777, 20, 9002, None, 9, 3000)  # nine: not a member
+        + _game_rows(999, None, 52, 2, 10, 4000)  # the OPPONENT's conference never counts
+        + _game_rows(444, 20, 9003, None, 5, 5000) * 2  # five distinct games listed twice
+        + _game_rows(2168, None, 9004, None, 4, 6000)  # null conference: kept by the reference
+    )
+    # Nine real conference games plus rows whose game id is null: still nine.
+    nulls = _game_rows(555, 20, 9005, None, 12, 7000)
+    for row in nulls[9:]:
+        row["game_id"] = None
+    schema = {"game_id": pl.Int32}
+    for side in ("home", "away"):
+        schema.update({f"{side}_id": pl.Int32, f"{side}_conference_id": pl.Int32})
+        schema.update({f"{side}_{k}": pl.Utf8 for k in _SCHED_SIDE[2:]})
+    return pl.DataFrame(rows + nulls, schema=schema)
+
+
+def _core_page(kind: str, ids: List[int], *, page_count: int = 1, count: Optional[int] = None) -> dict:
+    base = "http://sports.core.api.espn.com/v2/sports/basketball/leagues/womens-college-basketball/seasons/2024"
+    path = "teams" if kind == "teams" else "types/2/groups"
+    return {
+        "count": count if count is not None else len(ids),
+        "pageCount": page_count,
+        "items": [{"$ref": f"{base}/{path}/{i}?lang=en&region=us"} for i in ids],
+    }
+
+
+def _patch_membership(monkeypatch: pytest.MonkeyPatch, **over: Any) -> dict:
+    """Wire every source the season directory reads; ``over`` replaces one."""
+    import sportsdataverse._crosswalk_basketball_sources as src
+
+    calls: dict = {"profiles": [], "pages": []}
+    pages = over.get("core_pages", {1: _core_page("teams", [52, 2579])})
+
+    def _teams(season: int, st: int, gid: int, limit: int, return_parsed: bool, params: dict, **kw: Any) -> dict:
+        page = params.get("page", 1)
+        calls["pages"].append(page)
+        return pages[page]
+
+    def _children(season: int, st: int, gid: int, limit: int, return_parsed: bool, params: dict, **kw: Any) -> dict:
+        return over.get("children", _core_page("children", [2, 8, 20]))
+
+    monkeypatch.setattr(src, "_ncaa_group_accessors", lambda league: {"teams": _teams, "children": _children})
+    schedule = over.get("schedule", _membership_schedule())
+    monkeypatch.setattr(membership, "schedule_loader", lambda league: lambda season: schedule)
+    conf = over.get(
+        "conf",
+        pl.DataFrame(
+            {"team_id": ["52", "2579", "2168", "349"], "conference_name": ["ACC", "SEC", "Atlantic 10", "Big Sky"]}
+        ),
+    )
+    monkeypatch.setattr(src, "sdv_conference_map", lambda league, season: conf)
+    current = over.get(
+        "current",
+        pl.DataFrame(
+            {
+                "team_id": pl.Series([52, 2579, 2168, 349], dtype=pl.Int64),
+                "team_abbreviation": ["ND", "TEX", "DAY", "UMT"],
+                "team_display_name": [
+                    "Notre Dame Fighting Irish",
+                    "Texas Longhorns",
+                    "Dayton Flyers",
+                    "Montana Lady Griz",
+                ],
+                "team_short_display_name": ["Notre Dame", "Texas", "Dayton", "Montana"],
+                "team_location": ["Notre Dame", "Texas", "Dayton", "Montana"],
+                "team_name": ["Fighting Irish", None, "Flyers", "Lady Griz"],
+            }
+        ),
+    )
+
+    def _current(**kw: Any) -> pl.DataFrame:
+        if isinstance(current, str):  # "refused": the provider's fetch fails
+            raise AssetFetchError("HTTP 403")
+        return current
+
+    monkeypatch.setattr(src, "_espn_accessors", lambda league: {"teams": _current})
+
+    def _profile(league: str) -> Callable[..., Any]:
+        def _get(season: int, team_id: int, **kw: Any) -> pl.DataFrame:
+            calls["profiles"].append(team_id)
+            return over.get(
+                "profile",
+                pl.DataFrame(
+                    {
+                        "id": [str(team_id)],
+                        "abbreviation": ["MONT"],
+                        "display_name": ["Montana Grizzlies"],
+                        "short_display_name": ["Montana"],
+                        "location": ["Montana"],
+                        "name": ["Grizzlies"],
+                    }
+                ),
+            )
+
+        return _get
+
+    monkeypatch.setattr(membership, "season_team_profile", _profile)
+    return calls
+
+
+def test_season_directory_membership_rules(monkeypatch: pytest.MonkeyPatch) -> None:
+    calls = _patch_membership(monkeypatch)
+
+    out = espn_team_directory("wbb", season=2024)
+    ids = out["team_id"].to_list()
+
+    assert out.schema["team_id"] == pl.Utf8
+    assert sorted(ids) == sorted(["52", "2579", "88", "2168", "349"])
+    assert "2168" in ids, "the SDV reference keeps a member with only null conference ids"
+    assert "88" in ids, "ten own-conference games make a member ESPN's group omits"
+    assert "777" not in ids, "nine conference games are not enough"
+    assert "999" not in ids, "the opponent's conference must not count"
+    assert "444" not in ids, "a game listed twice counts once"
+    assert "555" not in ids, "a row with a null game id is not a game"
+    assert not any(i.endswith(".0") for i in ids)
+    assert calls["profiles"] == [349], "only a listed team with no schedule row is fetched"
+    assert out.height == out["team_id"].n_unique()
+
+
+def test_season_directory_names_and_conferences(monkeypatch: pytest.MonkeyPatch) -> None:
+    _patch_membership(monkeypatch)
+
+    out = {r["team_id"]: r for r in espn_team_directory("wbb", season=2024).iter_rows(named=True)}
+
+    # A team ESPN still lists takes today's names, but a null current field keeps the season's.
+    assert out["2579"]["display_name"] == "Texas Longhorns"
+    assert out["2579"]["mascot"] == "M 2579"
+    # Not in the current list: the season schedule's names.
+    assert out["88"]["display_name"] == "Team 88"
+    # Profile-only team: current names win over the profile's.
+    assert out["349"]["display_name"] == "Montana Lady Griz"
+    assert out["2168"]["conference_name"] == "Atlantic 10"
+    assert out["88"]["conference_name"] is None
+
+
+def test_season_directory_profile_names_when_not_current(monkeypatch: pytest.MonkeyPatch) -> None:
+    current = pl.DataFrame({"team_id": [52], "team_display_name": ["Notre Dame Fighting Irish"]})
+    _patch_membership(monkeypatch, current=current)
+
+    out = {r["team_id"]: r for r in espn_team_directory("wbb", season=2024).iter_rows(named=True)}
+
+    assert out["349"]["display_name"] == "Montana Grizzlies"
+    assert out["349"]["mascot"] == "Grizzlies"
+
+
+def test_season_directory_reads_every_group_page(monkeypatch: pytest.MonkeyPatch) -> None:
+    pages = {
+        1: _core_page("teams", [52], page_count=2, count=2),
+        2: _core_page("teams", [2579], page_count=2, count=2),
+    }
+    calls = _patch_membership(monkeypatch, core_pages=pages)
+
+    assert "2579" in espn_team_directory("wbb", season=2024)["team_id"].to_list()
+    assert calls["pages"] == [1, 2]
+
+
+@pytest.mark.parametrize(
+    ("over", "match"),
+    [
+        (
+            {
+                "core_pages": {
+                    1: _core_page("teams", [52], page_count=2, count=3),
+                    2: _core_page("teams", [2579], page_count=2, count=3),
+                }
+            },
+            "read 2 of 3",
+        ),
+        (
+            {
+                "core_pages": {
+                    1: _core_page("teams", [52], page_count=3, count=3),
+                    2: {"items": [], "pageCount": 1},
+                    3: _core_page("teams", [2579], page_count=3, count=3),
+                }
+            },
+            "page 2 of 3 is empty",
+        ),
+        ({"core_pages": {1: _core_page("teams", [52], count=2)}}, "read 1 of 2"),
+        ({"current": "refused"}, "espn_wbb_teams\\(\\) could not be produced"),
+        ({"core_pages": {1: {"items": 42, "pageCount": 1}}}, "malformed page 1"),
+        ({"core_pages": {1: {"items": [], "pageCount": "bad"}}}, "malformed pageCount"),
+        ({"core_pages": {1: _core_page("teams", [])}}, "incomplete Division I"),
+        ({"children": {"items": [{"$ref": "http://x/groups/abc"}], "pageCount": 1}}, "no numeric groups id"),
+        ({"schedule": pl.DataFrame()}, "not published yet"),
+        ({"schedule": _membership_schedule().drop("away_conference_id")}, "missing team or game columns"),
+        ({"current": pl.DataFrame({"team_id": pl.Series([], dtype=pl.Utf8)})}, "empty or malformed current"),
+        ({"profile": pl.DataFrame({"id": ["1"]})}, "missing season profile for team 349"),
+    ],
+)
+def test_season_directory_raises_on_an_unusable_source(monkeypatch: pytest.MonkeyPatch, over: dict, match: str) -> None:
+    _patch_membership(monkeypatch, **over)
+
+    with pytest.raises(CrosswalkSourceError, match=match):
+        espn_team_directory("wbb", season=2024)
+
+
+def test_season_directory_wraps_a_failed_index_fetch(monkeypatch: pytest.MonkeyPatch) -> None:
+    _patch_membership(monkeypatch)
+    import sportsdataverse._crosswalk_basketball_sources as src
+
+    def _refused(*a: Any, **k: Any) -> dict:
+        raise AssetFetchError("HTTP 403")
+
+    monkeypatch.setattr(src, "_ncaa_group_accessors", lambda league: {"teams": _refused, "children": _refused})
+
+    with pytest.raises(CrosswalkSourceError, match="could not be produced: AssetFetchError"):
+        espn_team_directory("wbb", season=2024)
+
+
+def test_season_directory_skipped_for_pro_leagues(monkeypatch: pytest.MonkeyPatch) -> None:
+    import sportsdataverse._crosswalk_basketball_sources as src
+
+    monkeypatch.setattr(src, "_espn_accessors", lambda league: {"teams": lambda **kw: pl.DataFrame({"team_id": ["1"]})})
+
+    def _boom(league: str) -> Any:  # pragma: no cover - must not be reached
+        raise AssertionError("a pro league has no season schedule membership")
+
+    monkeypatch.setattr(membership, "schedule_loader", _boom)
+
+    assert espn_team_directory("wnba", season=2026)["team_id"].to_list() == ["1"]
+
+
+# Live counts, verified 2026-12-11 against wehoop #143 and the NCAA / Torvik
+# Division I lists (see the PR body).
+@skip_if_no_live
+@pytest.mark.parametrize(("league", "season", "expected"), [("wbb", 2010, 345), ("wbb", 2024, 360), ("mbb", 2023, 363)])
+def test_season_directory_live_counts(league: str, season: int, expected: int) -> None:
+    assert espn_team_directory(league, season=season).height == expected
 
 
 # ---------------------------------------------------------------------------

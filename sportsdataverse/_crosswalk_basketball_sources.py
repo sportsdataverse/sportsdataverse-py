@@ -653,49 +653,8 @@ def sdv_conference_map(league: str, season: int) -> pl.DataFrame:
     return out.unique(subset=["team_id"], keep="first", maintain_order=True)
 
 
-def espn_team_directory(league: str, season: Optional[int] = None, **kwargs: Any) -> pl.DataFrame:
-    """ESPN team directory projected onto the R accessor's column names.
-
-    sdv-py's ``espn_{lg}_teams()`` returns ``team_*``-prefixed columns from
-    ``pd.json_normalize``; the R crosswalks expect ``team_id`` /
-    ``abbreviation`` / ``display_name`` / ``short_name`` / ``team`` /
-    ``mascot``. This renames one to the other.
-
-    ``conference_name`` is taken from the upstream frame when it carries one.
-    It does not for any sdv-py league, so for the NCAA leagues (``"mbb"`` /
-    ``"wbb"``) with a ``season`` given it comes from
-    :func:`sdv_conference_map`: the conference each team belonged to IN that
-    season, under that season's name. The ESPN directory itself is the current
-    one -- every season gets today's team list, and a team that was not in a
-    Division I conference that season gets a null ``conference_name``.
-
-    Args:
-        league: ``"mbb"``, ``"wbb"``, ``"nba"`` or ``"wnba"``.
-        season: Season year (ENDING year). Required to resolve
-            ``conference_name`` for the NCAA leagues; unused by the ESPN teams
-            endpoint itself.
-        **kwargs: Forwarded to the accessor.
-
-    Returns:
-        ``pl.DataFrame``, one row per team, with ``conference_name`` populated
-        for the NCAA leagues and null for ``"nba"`` / ``"wnba"`` (whose
-        crosswalks do not carry it).
-
-    Raises:
-        CrosswalkSourceError: The season's conference reference could not be
-            read, or resolved no conference for any team.
-
-    Example:
-        Quick start::
-
-            from sportsdataverse._crosswalk_basketball_sources import espn_team_directory
-            print(espn_team_directory("wnba").columns)
-
-        With conferences resolved::
-
-            df = espn_team_directory("wbb", season=2026)
-            print(df["conference_name"].drop_nulls().len(), "of", df.height)
-    """
+def _current_directory(league: str, **kwargs: Any) -> pl.DataFrame:
+    """ESPN's current team list, renamed to the R accessor's column names."""
     raw = _espn_accessors(league)["teams"](**kwargs)
     if not isinstance(raw, pl.DataFrame):
         raw = pl.from_pandas(raw)
@@ -710,20 +669,68 @@ def espn_team_directory(league: str, season: Optional[int] = None, **kwargs: Any
     for candidate in ("team_conference_name", "conference_name", "group_name"):
         if candidate in raw.columns:
             return out.with_columns(raw[candidate].cast(pl.Utf8).alias("conference_name"))
+    return out
 
-    if season is None or _ncaa_group_accessors(league) is None:
-        return out
-    conferences = sdv_conference_map(league, int(season))
-    # Join on Utf8 both sides -- as_str_id keeps a numeric id off the float
-    # path, so an Int64 team_id stringifies as "123" and never "123.0". The
-    # assert makes that agreement a checked precondition instead of an
-    # inference both sides happen to share today.
-    out = out.with_columns(str_id(out, "team_id"))
-    assert out.schema["team_id"] == conferences.schema["team_id"] == pl.Utf8, (
-        f"team_id join-key dtype mismatch: directory={out.schema['team_id']}, "
-        f"conferences={conferences.schema['team_id']} (both must be {pl.Utf8})"
-    )
-    return out.join(conferences, on="team_id", how="left")
+
+def espn_team_directory(league: str, season: Optional[int] = None, **kwargs: Any) -> pl.DataFrame:
+    """ESPN team directory projected onto the R accessor's column names.
+
+    sdv-py's ``espn_{lg}_teams()`` returns ``team_*``-prefixed columns from
+    ``pd.json_normalize``; the R crosswalks expect ``team_id`` /
+    ``abbreviation`` / ``display_name`` / ``short_name`` / ``team`` /
+    ``mascot``. This renames one to the other.
+
+    For the NCAA leagues (``"mbb"`` / ``"wbb"``) with a ``season`` given, the
+    rows are that season's Division I members, the union of:
+
+    * ESPN's Core v2 group ``50`` ("NCAA Division I") teams for the season;
+    * the season's SDV conference reference (:func:`sdv_conference_map`);
+    * any team whose own side of at least ten distinct games in that season's
+      published schedule (``load_{lg}_schedule()``) carries the id of one of
+      the season's group-``50`` conferences. The opponent's conference does
+      not count.
+
+    Names are ESPN's current ones for a team it still lists (non-null fields
+    only), else the season schedule's, else the team's Core v2 season profile.
+    ``conference_name`` comes from :func:`sdv_conference_map`: the conference
+    each team belonged to IN that season, under that season's name.
+
+    Otherwise the rows are ESPN's current list (``conference_name`` only if upstream has one).
+
+    Args:
+        league: ``"mbb"``, ``"wbb"``, ``"nba"`` or ``"wnba"``.
+        season: Season year (ENDING year). Selects the NCAA season's members;
+            unused for ``"nba"`` / ``"wnba"``.
+        **kwargs: Forwarded to the ESPN accessors.
+
+    Returns:
+        ``pl.DataFrame``, one row per team, with ``team_id`` (``Utf8`` for the
+        NCAA season directory), the five name columns, and for the NCAA leagues
+        with a ``season`` a ``conference_name`` (null for an independent).
+
+    Raises:
+        CrosswalkSourceError: For an NCAA season: an ESPN group index, the
+            schedule, the conference reference or the current team list could
+            not be read, came back empty or incomplete, or a listed team's
+            season profile is missing. The newest season raises until its
+            schedule file is published (October).
+
+    Example:
+        Quick start::
+
+            from sportsdataverse._crosswalk_basketball_sources import espn_team_directory
+            print(espn_team_directory("wnba").columns)
+
+        One NCAA season's Division I members::
+
+            df = espn_team_directory("wbb", season=2026)
+            print(df.height, df["conference_name"].drop_nulls().len())
+    """
+    if season is not None and _ncaa_group_accessors(league) is not None:
+        from sportsdataverse._crosswalk_basketball_membership import ncaa_season_directory
+
+        return ncaa_season_directory(league, int(season), **kwargs)
+    return _current_directory(league, **kwargs)
 
 
 # First season (ENDING year) each source answers for, probed 2026-09-27. Before it:
