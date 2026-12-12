@@ -130,7 +130,7 @@ One row per player on either team: `player_id, team_id`, `stat_<stat>_exp` and `
 
 WNBA per-36 points, rebounds and assists per player-season, ranked, with the season usage.
 
-Over the regular season (a playoff or play-in game is measured against it), from ESPN's player box. `pts_per36` / `reb_per36` /
+Over the regular season (a playoff or play-in game is measured against it; an All-Star weekend game is left out), from ESPN's player box. `pts_per36` / `reb_per36` /
 `ast_per36` are 36 x the total / minutes, each with `_n` (the minutes) and
 `_rank` / `_pct` among the season's players whose minutes reach the rate's gate (the
 minutes at which it is half signal on odd / even games). `usg_pct` is the season usage

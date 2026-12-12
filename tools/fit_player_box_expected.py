@@ -60,7 +60,10 @@ def rows(league: str, seasons: range, data: Path | None) -> pl.DataFrame:
     load = mod.__dict__[f"load_{league}_player_boxscore"]
     return pl.concat(
         [
-            _cached(data, f"{league}_pbx_rows_{s}.parquet", lambda s=s: player_game_box_rows(load([s]), league=league))
+            # "_v2": rows without the All-Star games (EXHIBITION_SHARE); a cache from before them is not reused
+            _cached(
+                data, f"{league}_pbx_rows_v2_{s}.parquet", lambda s=s: player_game_box_rows(load([s]), league=league)
+            )
             for s in seasons
         ]
     )
