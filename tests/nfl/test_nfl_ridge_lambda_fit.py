@@ -34,12 +34,17 @@ def test_reproduces_the_lost_fit_from_committed_fixtures(fr, fit):
     rep = fr.reproduce()
     shipped = RatingsConfig().ridge_lambda
     assert rep["argmax_lost_grid"] == shipped
-    assert rep["argmax_grid"] == shipped  # 5 and 10, below the lost grid's edge, do not beat it
+    assert rep["argmax_grid"] == shipped  # no GRID value outside the lost grid (5, 10, 1600, 3200) beats it either
     # the values the lost script's comment recorded: 0.3297 at the argmax, a 0.3204-0.3297 surface
     lost = {k: round(v, 4) for k, v in rep["surface"].items() if float(k) in fr.LOST_GRID}
     assert lost["25"] == 0.3297
     assert (min(lost.values()), max(lost.values())) == (0.3204, 0.3297)
     assert {k: round(v, 4) for k, v in rep["surface"].items()} == fit["lost_2023_fit_reproduced"]["surface"]
+    # the production fit (nfl_ratings' tapered home-field prior) on the same fixtures: pins the ratings engine, its
+    # config and NFL_SEASON_HFA by behavior, so a change that moves adj_net fails here offline until `run` is repeated
+    assert {k: round(v, 4) for k, v in rep["production_surface"].items()} == fit["lost_2023_fit_reproduced"][
+        "production_surface"
+    ]
 
 
 def test_shipped_value_is_the_committed_run(fr, fit):
@@ -64,6 +69,9 @@ def test_shipped_value_is_the_committed_run(fr, fit):
     assert not fit["provenance"]["script_modified_vs_head"]
     assert fit["provenance"]["script_sha256_12"] == fr.CODE_TAG
     assert fit["grid"] == list(fr.GRID)
+    assert fit["preset_grid"] == list(fr.PRESET_GRID)
+    assert fit["provenance"]["config_sha256_12"] == fr.config_hash()
+    assert fit["amendments"] == fr.AMENDMENTS
 
 
 def test_walk_forward_choice_never_sees_its_test_season(fr):
@@ -113,13 +121,19 @@ def test_gates_catch_a_flipped_spread_and_a_bad_calibration(fr):
         "dmae_vs_hfa_only_ci95": [-0.9, -0.5],
         "cal_slope": 1.0,
     }
-    assert fr.check_gates({"shipped": ok, "walk_forward_choice": ok}) == []
+    assert fr.check_gates({"shipped": ok, "walk_forward_choice": ok, "recommended": ok}) == []
     flipped = ok | {"mae_market": 12.0}
     timid = ok | {"cal_slope": 1.5}
-    fails = fr.check_gates({"shipped": flipped, "walk_forward_choice": timid})
-    assert len(fails) == 2
+    noise = ok | {"dmae_vs_hfa_only_ci95": [-0.2, 0.1]}
+    fails = fr.check_gates({"shipped": flipped, "walk_forward_choice": timid, "recommended": noise})
+    assert len(fails) == 3
     assert fails[0].startswith("shipped: market MAE")
     assert fails[1].startswith("walk_forward_choice: calibration slope")
+    assert fails[2].startswith("recommended: no better than HFA-only")
+    # the out-of-sample season is checked under its own names, and only reported
+    assert fr.check_gates({"shipped": ok, "criterion_argmax": timid}, ("shipped", "criterion_argmax")) == [
+        fails[1].replace("walk_forward_choice", "criterion_argmax")
+    ]
 
 
 def test_argmax_tie_goes_to_the_smaller_penalty(fr):
@@ -131,3 +145,40 @@ def test_recommendation_moves_only_on_a_ci_below_zero(fr, ci, change):
     r = fr.recommend(25.0, 50.0, {"ci95": ci})
     assert r["change"] is change
     assert r["ridge_lambda"] == (50.0 if change else 25.0)
+
+
+def _wf(preds: list[float], seasons: list[int], margins: list[float]) -> pl.DataFrame:
+    n = len(preds)
+    return pl.DataFrame(
+        {
+            "game_id": [f"g{i}" for i in range(n)],
+            "season": seasons,
+            "week": [1 + i % 2 for i in range(n)],
+            "margin": margins,
+            "pred_margin": preds,
+        }
+    )
+
+
+def test_paired_helpers_refuse_mismatched_games(fr):
+    a = _wf([1.0, 2.0, 3.0], [2020, 2020, 2021], [3.0, 3.0, 3.0])
+    with pytest.raises(RuntimeError, match="disagree on games"):
+        fr._paired(a, a.head(2), ["pred_margin"])
+    with pytest.raises(TypeError, match="game_id"):
+        fr._paired(a, a.with_columns(pl.col("game_id").cast(pl.Categorical)), ["pred_margin"])
+
+
+def test_paired_mae_and_by_season_signs(fr):
+    """``a`` is exact in 2020 and 2022 and worse in 2021: by_season counts two seasons in its favor."""
+    seasons = [2020] * 4 + [2021] * 4 + [2022] * 4
+    margins = [7.0, -3.0, 10.0, 0.0] * 3
+    b = _wf([m + 2.0 for m in margins], seasons, margins)  # always 2 points off
+    a = _wf([m if s != 2021 else m + 5.0 for m, s in zip(margins, seasons, strict=True)], seasons, margins)
+    res = fr.by_season(a, b)
+    assert res["seasons"] == 3 and res["favor_a"] == 2
+    assert res["dmae_by_season"] == {"2020": -2.0, "2021": 3.0, "2022": -2.0}
+    assert res["mean_of_season_means"] == pytest.approx(-1 / 3)
+    lo, hi = res["t_ci95_approx"]
+    assert lo < res["mean_of_season_means"] < hi
+    assert fr.paired_mae(a, b)["dmae"] == pytest.approx(-1 / 3)
+    assert fr.paired_mae(b, b)["dmae"] == 0.0

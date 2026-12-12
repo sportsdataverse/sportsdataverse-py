@@ -21,8 +21,9 @@ shipped value is the lost grid's argmax and that the surface equals the one ``ri
   the ones the plays hold). Both teams need four or more earlier regular-season games (``fit_pregame.MIN_PRIOR_GAMES``),
   and a rating resting on more games than the team had played raises (``fit_pregame.attach``). Playoffs are not scored.
 * **The lost criterion, every season:** the mean weekly Spearman of weeks 6 on, over the games scored above (both
-  teams on 4+ earlier games; the lost fit took every week-6+ game). Also per value: the correlation of each season's
-  last as-of ``adj_net`` with the unadjusted net EPA per play, so a penalty that leaves no schedule adjustment shows.
+  teams on 4+ earlier games; the lost fit took every week-6+ game). Also per value, as of week 6's and the last
+  week's kickoff: the correlation and the slope of ``adj_net`` on the unadjusted net EPA per play. A correlation
+  cannot see scale, so the slope is what shows a penalty shrinking the ratings (``SCALE_WEEKS``).
 * **The pregame projection, season held out:** for each value, test season ``S`` (``--first-test`` on) is scored
   with ``margin = points_per_net * diff + hfa * home`` and ``P(home win) = Phi(margin / win_prob_sd)`` fit on the
   seasons before ``S`` only (``fit_pregame.walk_forward``, one flat slope, no totals): MAE against the result and
@@ -31,15 +32,19 @@ shipped value is the lost grid's argmax and that the surface equals the one ``ri
   95% CI; the choice against the shipped value also gets a season-level one (``by_season``: per-season means, how many
   seasons favor it, a t interval on ``G - 1`` degrees of freedom), since shrinkage moves a whole season at once.
 * **The walk-forward choice:** test season ``S`` uses the value with the best lost criterion over the seasons before
-  ``S``, so the choice never sees the season it is scored on.
+  ``S``, so the choice never sees the season it is scored on. Only the penalty is chosen this way: the production
+  home-field prior (``NFL_SEASON_HFA`` rows and the ``hfa_prior_*`` knobs) was fit and tuned at penalty 25 on
+  2002-2017 with 2018-2025 as its holdout, seasons that overlap every test season here.
 
-The decision rule, set before the first ``run`` on 2026-12-12 (in this docstring; not registered anywhere outside
-it): the refit recommends a value other than the shipped one only if the walk-forward choice beats the shipped value
-on paired walk-forward MAE with the (season, week) cluster CI's upper bound below zero, and the value it recommends is
-then the full-window criterion's argmax. Otherwise the shipped value stands. Two changes came after that first run,
-both recorded in the json (``amendments``): 1600 and 3200 joined ``GRID`` because its walk-forward MAE still fell at
-800 (the criterion's argmax, 400, was inside the grid), and the run moved from the free home term to the production
-fit above. The script never edits ``nfl_prediction_constants.py``: changing ``ridge_lambda`` moves every published
+The decision rule (self-reported: written into this docstring before the first ``run`` on 2026-12-12, but the script
+was first committed after the first runs, so git cannot date it): the refit recommends a value other than the
+shipped one only if the walk-forward choice beats the shipped value on paired walk-forward MAE with the (season,
+week) cluster CI's upper bound below zero, and the value it recommends is then the full-window criterion's argmax.
+Otherwise the shipped value stands. Two changes came after the first run, both recorded in the json
+(``amendments``): 1600 and 3200 joined ``GRID`` because the walk-forward MAE still fell at 800, and the run moved from
+the free home term to the production fit above. So the rule is replayed on every (estimator, grid) pair
+(``amendment_sensitivity``), the pre-amendment pair (free home term, ``PRESET_GRID``) included, to show what each
+change did. The script never edits ``nfl_prediction_constants.py``: changing ``ridge_lambda`` moves every published
 ``nfl_ratings_weekly`` vintage, so adopting a new value is the owner's call, with a rebuild. ``run`` refuses to write
 ``ridge_lambda_constants.json`` when a sanity gate (``GATES``) fails, and records the code and the plays it ran on.
 
@@ -77,13 +82,20 @@ REPO = HERE.parents[2]
 OUT_JSON = HERE / "ridge_lambda_constants.json"
 DEFAULT_WORK = HERE.parents[1] / "models" / "local" / "nfl_ridge_lambda"  # gitignored
 LOST_GRID: tuple[float, ...] = (25.0, 50.0, 100.0, 200.0, 400.0, 800.0)
-GRID: tuple[float, ...] = (5.0, 10.0, *LOST_GRID, 1600.0, 3200.0)
+PRESET_GRID: tuple[float, ...] = (5.0, 10.0, *LOST_GRID)  # the grid the decision rule was written against
+GRID: tuple[float, ...] = (*PRESET_GRID, 1600.0, 3200.0)
 AMENDMENTS = [
-    "GRID: the first run (2026-12-12) scored 5-800; 1600 and 3200 were added because its walk-forward MAE still fell "
-    "at 800. That run's walk-forward choice (400 or 800 each season) and full-window argmax (400) were the same.",
+    "GRID: the first run (2026-12-12) scored PRESET_GRID (5-800); 1600 and 3200 were added because its walk-forward "
+    "MAE still fell at 800. Its full-window criterion argmax was 400; its other numbers were not kept, so "
+    "amendment_sensitivity replays the rule on PRESET_GRID instead.",
     "Ratings: the first two runs fit efficiency_ratings with a free home term, as the lost fit did; run then moved to "
-    "nfl_ratings' fit (the tapered season_hfa_prior), the estimator the shipped value serves.",
+    "nfl_ratings' fit (the tapered season_hfa_prior), the estimator the shipped value serves. The second run (free "
+    "home term, GRID) was not kept either; amendment_sensitivity replays it.",
 ]
+SCALE_WEEKS = (6, "last")  # adj_net against unadjusted net EPA/play as of these weeks' kickoff
+# The sdv-model-reviewer's no-op threshold: an adjusted rating correlating at or above it with the unadjusted one is
+# flagged, as a fit that may have applied no adjustment. Here it is reported, never a gate.
+NOOP_CORR = 0.95
 CRITERION_FIRST_WEEK = 6  # the lost fit's weeks 6-18; a season's later weeks all count
 PBP_COLS = (
     "game_id",
@@ -98,15 +110,16 @@ PBP_COLS = (
     "qb_kneel",
     "qb_spike",
 )
-# the code a run depends on besides this script, hashed into its provenance
+# The code a run depends on besides this script, hashed into its provenance (a record, not asserted: the test pins
+# behavior instead, through reproduce()'s two surfaces). nfl_prediction_constants.py is not hashed as a file, since its
+# comments cite this script's json; config_sha256_12 hashes the values the ratings read from it.
 DEPENDENCIES = (
     "tools/models/nfl_prediction/fit_pregame.py",
     "sportsdataverse/nfl/nfl_ratings.py",
-    "sportsdataverse/nfl/nfl_prediction_constants.py",
     "sportsdataverse/_common/ratings.py",
 )
 CODE_TAG = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()[:12]
-# Sanity gates on the walk-forward scores of the shipped value and the walk-forward choice: a failure means a broken
+# Sanity gates on the walk-forward scores of the shipped, chosen and recommended values: a failure means a broken
 # input (a flipped spread sign, a rating with no signal), not a finding. The band is fit_pregame's GATES
 # "cal_slope_by_games", set 2026-12-10 before any result of this script. Never widened to let a run pass.
 GATES = {"cal_slope": (0.75, 1.35)}
@@ -159,6 +172,7 @@ def raw_net(plays: pl.DataFrame, cfg: RatingsConfig) -> pl.DataFrame:
         pl.col("epa").is_not_null()
         & pl.col("posteam").is_not_null()
         & pl.col("defteam").is_not_null()
+        & pl.col("home_team").is_not_null()
         & (pl.col("special") != 1)
         & (pl.col("qb_kneel") != 1)
         & (pl.col("qb_spike") != 1)
@@ -169,16 +183,45 @@ def raw_net(plays: pl.DataFrame, cfg: RatingsConfig) -> pl.DataFrame:
     return off.join(dfn, on="team").select("team", raw=pl.col("off") - pl.col("dfn"))
 
 
+def scale_vs_raw(rated: pl.DataFrame, plays: pl.DataFrame, cfg: RatingsConfig) -> dict:
+    """``adj_net`` (``rated``: ``team``, ``net``) against the unadjusted net EPA per play of the same ``plays``:
+    their correlation and the slope of ``net`` on ``raw``. The slope is the scale (1: same units as raw); a
+    correlation alone cannot show a penalty shrinking every rating toward zero."""
+    raw = raw_net(plays, cfg)
+    if rated.schema["team"] != raw.schema["team"]:
+        raise TypeError(f"team {rated.schema['team']} vs raw {raw.schema['team']}")
+    j = rated.join(raw, on="team")
+    if not j.height == rated.height == raw.height:
+        raise RuntimeError(f"{rated.height} rated teams, {raw.height} raw, {j.height} in both")
+    x, y = j["raw"].to_numpy(), j["net"].to_numpy()
+    return {"corr": float(np.corrcoef(y, x)[0, 1]), "slope": float(np.polyfit(x, y, 1)[0])}
+
+
 def reproduce() -> dict:
-    """The lost criterion on the committed 2023 fixtures: mean weekly Spearman, weeks 6-18, for every ``GRID`` value."""
+    """The lost criterion on the committed 2023 fixtures: mean weekly Spearman, weeks 6-18, for every ``GRID`` value,
+    with the lost fit's free home term (``surface``) and with the production fit (``production_surface``). The test
+    pins both, so a change to the ratings engine, its config or the home-field prior shows up offline."""
     pbp = pl.read_parquet(fp.FIXTURES / "pbp_2023_sample.parquet")
     res = pl.read_parquet(fp.FIXTURES / "results_2023.parquet")
+    out = {}
+    for production in (False, True):
+        surface = _fixture_surface(pbp, res, production=production)
+        out["production_surface" if production else "surface"] = surface
+    surface = out["surface"]
+    return {
+        **out,
+        "argmax_lost_grid": _argmax({k: v for k, v in surface.items() if float(k) in LOST_GRID}),
+        "argmax_grid": _argmax(surface),
+    }
+
+
+def _fixture_surface(pbp: pl.DataFrame, res: pl.DataFrame, *, production: bool) -> dict[str, float]:
     surface = {}
     for lam in GRID:
         cfg = RatingsConfig(ridge_lambda=lam)
         frames = []
         for w in range(CRITERION_FIRST_WEEK, 19):
-            r = asof_ratings(pbp, w, cfg, production=False).select(team="team_id", net="adj_net")
+            r = asof_ratings(pbp, w, cfg, production=production).select(team="team_id", net="adj_net")
             g = res.filter(pl.col("week") == w)
             for side, tag in (("home_team_id", "h"), ("away_team_id", "a")):
                 if g.schema[side] != r.schema["team"]:
@@ -195,11 +238,7 @@ def reproduce() -> dict:
         if ws.height != 13:
             raise RuntimeError(f"the 2023 fixture walk has {ws.height} weeks, not 13")
         surface[_key(lam)] = float(ws["rho"].mean())  # type: ignore[arg-type]
-    return {
-        "surface": surface,
-        "argmax_lost_grid": _argmax({k: v for k, v in surface.items() if float(k) in LOST_GRID}),
-        "argmax_grid": _argmax(surface),
-    }
+    return surface
 
 
 def _argmax(surface: dict[str, float]) -> float:
@@ -211,16 +250,21 @@ def _argmax(surface: dict[str, float]) -> float:
 # ---------------------------------------------------------------- data (network)
 
 
-def season_frame(season: int, work: Path, *, cache: bool) -> tuple[pl.DataFrame, dict]:
-    """Regular-season games (both teams on 4+ earlier games) with each ``GRID`` value's as-of rating difference.
+def season_frame(
+    season: int, work: Path, *, cache: bool, estimators: tuple[str, ...] = ("production",)
+) -> tuple[pl.DataFrame, dict]:
+    """Regular-season games (both teams on 4+ earlier games) with each ``GRID`` value's as-of rating difference, one
+    copy per estimator (``est``: ``production``, the ``nfl_ratings`` fit, or ``free``, the free home term).
 
-    Also returns the plays' row count and content hash (the json's provenance) and, per value, the correlation of the
-    season's last-week ``adj_net`` with the unadjusted net EPA per play (how much the penalty leaves of the schedule
-    adjustment).
+    Also returns the plays' row count and content hash (the json's provenance) and, per value and the production
+    estimator, ``scale_vs_raw`` as of the kickoff of each ``SCALE_WEEKS`` week.
     """
     from sportsdataverse.nfl import load_nfl_pbp
+    from sportsdataverse.nfl.utils_date import get_current_nfl_season
 
     t0 = time.time()
+    if cache and season >= get_current_nfl_season():
+        raise ValueError(f"{season} is the live season, whose plays grow nightly: it is never cached")
     games = fp.load_games([season]).filter(~pl.col("post"))
     # only the plays are cached (they never depend on this code); the ratings are refit on every run
     path = work / f"pbp_{season}.parquet"
@@ -228,43 +272,52 @@ def season_frame(season: int, work: Path, *, cache: bool) -> tuple[pl.DataFrame,
         pbp = pl.read_parquet(path)
     else:
         pbp = load_nfl_pbp([season]).filter(pl.col("season_type") == "REG").select(PBP_COLS)
-        if cache:  # never the live season, whose plays grow nightly
+        if cache:
             work.mkdir(parents=True, exist_ok=True)
             pbp.write_parquet(path)
-    plays = {"rows": pbp.height, "sha256_12": _sha12(pbp.sort("game_id", "week").write_csv().encode("utf-8"))}
+    # a total order on every column, so tied rows cannot reorder between runs, polars versions or thread counts
+    plays: dict = {"rows": pbp.height, "sha256_12": _sha12(pbp.sort(pbp.columns).write_csv().encode("utf-8"))}
     reg_max = int(games["week"].max() or 0)  # type: ignore[arg-type]
     cutoffs = list(range(fp.MIN_PRIOR_GAMES + 1, reg_max + 1))
+    scale_at = {str(w): (cutoffs.index(w) if w != "last" else -1) for w in SCALE_WEEKS}
     frames = []
-    plays["corr_adj_vs_raw_net_last_week"] = {}
-    for lam in GRID:
-        cfg = RatingsConfig(ridge_lambda=lam)
-        rows = []
-        for w in cutoffs:
-            r = asof_ratings(pbp, w, cfg)
-            rows.append(
-                r.select(team="team_id", net="adj_net", n=pl.col("games").cast(pl.Int64)).with_columns(cutoff=w)
+    plays["adj_vs_raw_net"] = {}
+    for est in estimators:
+        for lam in GRID:
+            cfg = RatingsConfig(ridge_lambda=lam)
+            rows = []
+            for w in cutoffs:
+                r = asof_ratings(pbp, w, cfg, production=est == "production")
+                rows.append(
+                    r.select(team="team_id", net="adj_net", n=pl.col("games").cast(pl.Int64)).with_columns(cutoff=w)
+                )
+            ratings = pl.concat(rows).with_columns(
+                pl.lit(season, dtype=pl.Int64).alias("season"), pl.col("cutoff").cast(pl.Int64)
             )
-        ratings = pl.concat(rows).with_columns(
-            pl.lit(season, dtype=pl.Int64).alias("season"), pl.col("cutoff").cast(pl.Int64)
-        )
-        frame = fp.attach(games, ratings)  # raises on a rating holding games not yet played
-        missing = frame.filter(pl.col("diff").is_null())
-        if missing.height:
-            raise RuntimeError(f"{season} lambda {lam:g}: {missing.height} games without both ratings")
-        # every earlier regular-season game rated: a short (stale or partial) play file would rate fewer
-        short = frame.filter(
-            (pl.col("h_n") != pl.col("home_team_prior")) | (pl.col("a_n") != pl.col("away_team_prior"))
-        )
-        if short.height:
-            raise RuntimeError(
-                f"{season} lambda {lam:g}: {short.height} games rated on fewer games than were played, "
-                f"e.g. {short['game_id'].head(3).to_list()}"
+            frame = fp.attach(games, ratings)  # raises on a rating holding games not yet played
+            missing = frame.filter(pl.col("diff").is_null())
+            if missing.height:
+                raise RuntimeError(f"{season} {est} lambda {lam:g}: {missing.height} games without both ratings")
+            # every earlier regular-season game rated: a short (stale or partial) play file would rate fewer
+            short = frame.filter(
+                (pl.col("h_n") != pl.col("home_team_prior")) | (pl.col("a_n") != pl.col("away_team_prior"))
             )
-        last = rows[-1].join(raw_net(pbp.filter(pl.col("week") < cutoffs[-1]), cfg), on="team")
-        plays["corr_adj_vs_raw_net_last_week"][_key(lam)] = float(np.corrcoef(last["net"], last["raw"])[0, 1])
-        frames.append(frame.with_columns(lam=pl.lit(lam)))
+            if short.height:
+                raise RuntimeError(
+                    f"{season} {est} lambda {lam:g}: {short.height} games rated on fewer games than were played, "
+                    f"e.g. {short['game_id'].head(3).to_list()}"
+                )
+            if est == "production":
+                plays["adj_vs_raw_net"][_key(lam)] = {
+                    f"week_{tag}": {
+                        "week": cutoffs[i],
+                        **scale_vs_raw(rows[i].select("team", "net"), pbp.filter(pl.col("week") < cutoffs[i]), cfg),
+                    }
+                    for tag, i in scale_at.items()
+                }
+            frames.append(frame.with_columns(lam=pl.lit(lam), est=pl.lit(est)))
     out = pl.concat(frames)
-    _log(f"  {season}: {out.height // len(GRID)} games, {time.time() - t0:.1f}s")
+    _log(f"  {season}: {out.height // (len(GRID) * len(estimators))} games, {time.time() - t0:.1f}s")
     return out, plays
 
 
@@ -335,7 +388,10 @@ def paired_log_loss(a: pl.DataFrame, b: pl.DataFrame) -> dict:
 
 
 def by_season(a: pl.DataFrame, b: pl.DataFrame) -> dict:
-    """Season-level paired MAE of ``a`` minus ``b``: each season's mean, how many favor ``a``, a t interval over them."""
+    """Season-level paired MAE of ``a`` minus ``b``: each season's mean, how many favor ``a``, a t interval over them.
+
+    The interval is approximate: it treats the season means as independent and equally weighted, while walk-forward
+    constants fit on expanding windows and a shared choice correlate them."""
     j = _paired(a, b, ["pred_margin"])
     per = (
         j.with_columns(
@@ -352,15 +408,17 @@ def by_season(a: pl.DataFrame, b: pl.DataFrame) -> dict:
         "seasons": g,
         "favor_a": int((d < 0).sum()),
         "mean_of_season_means": float(d.mean()),
-        "t_ci95": [float(d.mean()) - half, float(d.mean()) + half],
+        "t_ci95_approx": [float(d.mean()) - half, float(d.mean()) + half],
         "dmae_by_season": dict(zip([str(s) for s in per["season"]], [float(x) for x in d], strict=True)),
     }
 
 
-def check_gates(walk_forward: dict) -> list[str]:
-    """The sanity gates the shipped value's and the walk-forward choice's scores miss (empty: both pass)."""
+def check_gates(
+    walk_forward: dict, names: tuple[str, ...] = ("shipped", "walk_forward_choice", "recommended")
+) -> list[str]:
+    """The sanity gates the named scores (``fit_pregame.score`` dicts in ``walk_forward``) miss (empty: all pass)."""
     fails = []
-    for name in ("shipped", "walk_forward_choice"):
+    for name in names:
         s = walk_forward[name]
         if not s["mae_market"] < s["mae_hfa_only_market_games"]:  # a flipped spread_line sign fails this
             fails.append(f"{name}: market MAE {s['mae_market']} not below HFA-only {s['mae_hfa_only_market_games']}")
@@ -394,7 +452,7 @@ def plots(wf: dict[str, pl.DataFrame], shipped: str, chosen: pl.DataFrame, table
         y, q = (d["margin"] > 0).cast(pl.Float64).to_numpy(), d[col].to_numpy()
         t = calibration_table(y, q, n_bins=10)
         ax.plot(t["mean_pred"], t["mean_actual"], marker="o", ms=4, color=color, label=f"{label} (ECE {ece(y, q):.3f})")
-        if col == "p_market":  # one set of bin counts keeps the chart readable; the model's bins hold similar counts
+        if col == "p_market":  # only the market's bin counts, to keep the chart readable
             for r in t.iter_rows(named=True):
                 ax.annotate(
                     str(r["n"]), (r["mean_pred"], r["mean_actual"]), fontsize=6, color=color, xytext=(3, -8),
@@ -435,12 +493,44 @@ def plots(wf: dict[str, pl.DataFrame], shipped: str, chosen: pl.DataFrame, table
     return files
 
 
+def decide(df: pl.DataFrame, grid: tuple[float, ...], tests: list[int], first: int, last: int, shipped: float) -> dict:
+    """The decision rule replayed on one estimator's games and one grid: the walk-forward choice, its paired MAE
+    against the shipped value, the full-window criterion argmax, and the value the rule recommends."""
+    sub = df.filter(pl.col("lam").is_in(list(grid)))
+    crit = criterion_by_season(sub)
+    picks = walk_forward_choice(crit, tests, first)
+    wf = {
+        _key(lam): fp.walk_forward(sub.filter(pl.col("lam") == lam), tests, first, None, totals=False, buckets=False)
+        for lam in {shipped, *picks.values()}
+    }
+    chosen = pl.concat([wf[_key(lam)].filter(pl.col("season") == s) for s, lam in picks.items()])
+    final = choose(crit, list(range(first, last + 1)))
+    cmp = paired_mae(chosen, wf[_key(shipped)])
+    return {
+        "grid": list(grid),
+        "walk_forward_choice": {str(s): lam for s, lam in picks.items()},
+        "choice_vs_shipped_mae": cmp,
+        "criterion_argmax_full_window": final,
+        "recommends": recommend(shipped, final, cmp)["ridge_lambda"],
+    }
+
+
+def _mean_scale(built: dict, lam: float) -> dict:
+    """``scale_vs_raw`` averaged over the seasons, per ``SCALE_WEEKS`` week, for one value."""
+    per = [info["adj_vs_raw_net"][_key(lam)] for _, info in built.values()]
+    return {tag: {stat: float(np.mean([p[tag][stat] for p in per])) for stat in ("corr", "slope")} for tag in per[0]}
+
+
 def run(args: argparse.Namespace) -> dict:
     shipped = RatingsConfig().ridge_lambda
-    if shipped not in GRID:
-        raise RuntimeError(f"the shipped ridge_lambda {shipped:g} is not in GRID {GRID}")
-    built = {s: season_frame(s, args.work, cache=True) for s in range(args.first, args.last + 1)}
-    df = pl.concat([f for f, _ in built.values()])
+    if shipped not in PRESET_GRID:
+        raise RuntimeError(f"the shipped ridge_lambda {shipped:g} is not in PRESET_GRID {PRESET_GRID}")
+    built = {
+        s: season_frame(s, args.work, cache=True, estimators=("production", "free"))
+        for s in range(args.first, args.last + 1)
+    }
+    both = pl.concat([f for f, _ in built.values()])
+    df = both.filter(pl.col("est") == "production")
     tests = list(range(args.first_test, args.last + 1))
     crit = criterion_by_season(df)
     wf = {
@@ -467,9 +557,7 @@ def run(args: argparse.Namespace) -> dict:
                 "dmae_vs_shipped": cmp["dmae"],
                 "dmae_vs_shipped_ci95": cmp["ci95"],
                 "dlog_loss_vs_shipped": paired_log_loss(p, wf[sk])["dlog_loss"],
-                "mean_corr_adj_vs_raw_net_last_week": float(
-                    np.mean([info["corr_adj_vs_raw_net_last_week"][_key(lam)] for _, info in built.values()])
-                ),
+                "mean_adj_vs_raw_net": _mean_scale(built, lam),
             }
         )
     # sensitivity: one slope per games bucket (fit_pregame's GAME_BUCKETS) instead of the flat slope, in case a
@@ -481,10 +569,20 @@ def run(args: argparse.Namespace) -> dict:
     chosen_b = pl.concat([wf_b[_key(lam)].filter(pl.col("season") == s) for s, lam in picks.items()])
     final = choose(crit, list(range(args.first, args.last + 1)))
     selected_vs_shipped = paired_mae(chosen, wf[sk])
+    rec = recommend(shipped, final, selected_vs_shipped)
+    rec_corr = _mean_scale(built, rec["ridge_lambda"])["week_last"]["corr"]
+    rec |= {"noop_corr_threshold": NOOP_CORR, "noop_corr_flag": rec_corr >= NOOP_CORR}
     result: dict = {
         "shipped": shipped,
         "grid": list(GRID),
+        "preset_grid": list(PRESET_GRID),
         "amendments": AMENDMENTS,
+        # the rule on each (estimator, grid): free/preset_grid is the rule as written, before both amendments
+        "amendment_sensitivity": {
+            f"{est}/{gname}": decide(both.filter(pl.col("est") == est), grid, tests, args.first, args.last, shipped)
+            for est in ("free", "production")
+            for gname, grid in (("preset_grid", PRESET_GRID), ("grid", GRID))
+        },
         "seasons": [args.first, args.last],
         "walk_forward_test_seasons": [tests[0], tests[-1]],
         "games": df.filter(pl.col("lam") == shipped).height,
@@ -496,13 +594,14 @@ def run(args: argparse.Namespace) -> dict:
         "walk_forward": {
             "shipped": fp.score(wf[sk]),
             "walk_forward_choice": fp.score(chosen),
+            "recommended": fp.score(wf[_key(rec["ridge_lambda"])]),
             "choice_vs_shipped_mae": selected_vs_shipped,
             "choice_vs_shipped_log_loss": paired_log_loss(chosen, wf[sk]),
             "choice_vs_shipped_by_season": by_season(chosen, wf[sk]),
             "choice_vs_shipped_mae_slope_by_games": paired_mae(chosen_b, wf_b[sk]),
             "by_value": table,
         },
-        "recommendation": recommend(shipped, final, selected_vs_shipped),
+        "recommendation": rec,
     }
     if args.oos:
         oos, plays = season_frame(args.oos, args.work, cache=False)
@@ -520,24 +619,50 @@ def run(args: argparse.Namespace) -> dict:
                 "through_week": int(o["week"].max() or 0),  # type: ignore[arg-type]
                 "argmax_vs_shipped_mae": paired_mae(preds["criterion_argmax"], o),
                 "argmax_vs_shipped_log_loss": paired_log_loss(preds["criterion_argmax"], o),
+                # reported, never blocking: a partial season is too small to fail a run on
+                "gates_failed": check_gates(result["out_of_sample"], ("shipped", "criterion_argmax")),
             }
     if not args.no_plots:
         result["plots"] = plots(wf, sk, chosen, table, args.work)
     return result
 
 
+def config_hash() -> str:
+    """The values the ratings read from ``nfl_prediction_constants``: ``RatingsConfig``'s defaults, ``NFL_SEASON_HFA``
+    and ``season_hfa_prior``'s source. Unlike a file hash it ignores the module's comments, which cite this script."""
+    import inspect
+
+    from sportsdataverse.nfl.nfl_prediction_constants import NFL_SEASON_HFA
+
+    text = repr(RatingsConfig()) + repr(sorted(NFL_SEASON_HFA.items())) + inspect.getsource(season_hfa_prior)
+    return _sha12(text.encode("utf-8"))
+
+
 def provenance() -> dict:
     """``fit_pregame.provenance`` with this script's fields, and the hash and git state of the code it depends on."""
+
+    import importlib
+
+    # import_module, not `import ... as`: sportsdataverse.nfl exports a function named nfl_ratings that shadows
+    # the submodule attribute
+    nfl_ratings = importlib.import_module("sportsdataverse.nfl.nfl_ratings")
+    common_ratings = importlib.import_module("sportsdataverse._common.ratings")
+    npc = importlib.import_module("sportsdataverse.nfl.nfl_prediction_constants")
 
     def dirty(*paths: str) -> bool:
         st = subprocess.run(["git", "status", "--porcelain", "--", *paths], cwd=REPO, capture_output=True, text=True)
         return bool(st.stdout.strip())
 
+    # the modules that ran must be this checkout's, or the hashes below describe code that did not run
+    for mod in (fp, nfl_ratings, common_ratings, npc):
+        if not Path(mod.__file__ or "").resolve().is_relative_to(REPO.resolve()):
+            raise RuntimeError(f"{mod.__name__} imported from {mod.__file__}, outside {REPO}")
     return fp.provenance() | {
         "script_modified_vs_head": dirty(Path(__file__).relative_to(REPO).as_posix()),
         "script_sha256_12": CODE_TAG,
         "dependencies_sha256_12": {p: _sha12((REPO / p).read_bytes()) for p in DEPENDENCIES},
         "dependencies_modified_vs_head": dirty(*DEPENDENCIES),
+        "config_sha256_12": config_hash(),
     }
 
 
