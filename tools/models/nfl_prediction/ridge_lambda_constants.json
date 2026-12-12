@@ -3024,13 +3024,14 @@
       "sportsdataverse/nfl/nfl_ratings.py": "715bb727a21b",
       "tools/models/nfl_prediction/fit_pregame.py": "b2cb0886a22b"
     },
-    "git_head": "805718fbce8e1f240a866171feffa025c04d4e31",
+    "git_head": "b23846bd4a541c66abed7a4586caee5ad73c6012",
     "script_modified_vs_head": false,
-    "script_sha256_12": "670c387a95e2",
+    "script_sha256_12": "2856b7bd8c2f",
     "sportsdataverse": "0.2.0"
   },
   "recommendation": {
     "change": true,
+    "noop_corr": 0.997,
     "noop_corr_flag": true,
     "noop_corr_threshold": 0.95,
     "ridge_lambda": 1600.0,
