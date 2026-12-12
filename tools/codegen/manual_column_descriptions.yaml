@@ -42545,7 +42545,7 @@ mbb_season_projections:
   auto_bid_prob: 'Share of sims holding the conference''s auto-bid: the tournament champion, or the runner-up when the champion
     is ineligible.'
   bid_prob: Share of sims in the 68-team field (auto_bid_prob + at_large_prob).
-  champion_prob: 'Share of all sims in which the team wins the NCAA tournament: the First Four, then the 64-team bracket, the seed lines snaked across the regions (S-curve, no conference or geography rules), every game neutral-site at the sim''s ratings.'
+  champion_prob: 'Share of all sims in which the team wins the NCAA tournament: the First Four, then the 64-team bracket, the seed lines snaked across the regions (S-curve, no conference or geography rules), every game neutral-site at the sim''s ratings. Null once an NCAA tournament game has been played.'
   conf_losses: Regular-season conference losses as of the date.
   conf_tourney_title_prob: Share of sims winning the conference tournament (a played final is certain). Ineligible teams play
     it too, so this can differ from auto_bid_prob.
@@ -42563,9 +42563,9 @@ mbb_season_projections:
   proj_losses: Projected losses, on the same games.
   proj_wins: 'Projected wins: played wins plus the mean simulated wins in the remaining regular-season games (conference tournaments
     not counted).'
-  reach_e8_prob: 'Share of all sims in which the team reaches the Elite Eight (unconditional, as reach_s16_prob).'
-  reach_f4_prob: 'Share of all sims in which the team reaches the Final Four (unconditional, as reach_s16_prob).'
-  reach_final_prob: 'Share of all sims in which the team reaches the national final (unconditional, as reach_s16_prob).'
+  reach_e8_prob: 'Share of all sims in which the team reaches the Elite Eight (unconditional, as reach_s16_prob). Null once an NCAA tournament game has been played.'
+  reach_f4_prob: 'Share of all sims in which the team reaches the Final Four (unconditional, as reach_s16_prob). Null once an NCAA tournament game has been played.'
+  reach_final_prob: 'Share of all sims in which the team reaches the national final (unconditional, as reach_s16_prob). Null once an NCAA tournament game has been played.'
   reach_s16_prob: 'Share of all sims in which the team reaches the Sweet 16 (unconditional: a sim without a bid counts as not reaching it). Null once an NCAA tournament game has been played.'
   reg_season_title_prob: Share of sims with the conference's best regular-season conference winning percentage; co-champions
     all count, so a conference can sum past 1.
@@ -42695,7 +42695,7 @@ wbb_season_projections:
   auto_bid_prob: 'Share of sims holding the conference''s auto-bid: the tournament champion, or the runner-up when the champion
     is ineligible.'
   bid_prob: Share of sims in the 68-team field (auto_bid_prob + at_large_prob).
-  champion_prob: 'Share of all sims in which the team wins the NCAA tournament: the First Four, then the 64-team bracket, the seed lines snaked across the regions (S-curve, no conference or geography rules), every game neutral-site at the sim''s ratings. The real first and second rounds are at the top-16 seeds'' home courts, so the top seeds'' odds run a little low.'
+  champion_prob: 'Share of all sims in which the team wins the NCAA tournament: the First Four, then the 64-team bracket, the seed lines snaked across the regions (S-curve, no conference or geography rules), every game neutral-site at the sim''s ratings. Null once an NCAA tournament game has been played. The real first and second rounds are at the top-16 seeds'' home courts, so the top seeds'' odds run a little low.'
   conf_losses: Regular-season conference losses as of the date.
   conf_tourney_title_prob: Share of sims winning the conference tournament (a played final is certain). Ineligible teams play
     it too, so this can differ from auto_bid_prob.
@@ -42713,9 +42713,9 @@ wbb_season_projections:
   proj_losses: Projected losses, on the same games.
   proj_wins: 'Projected wins: played wins plus the mean simulated wins in the remaining regular-season games (conference tournaments
     not counted).'
-  reach_e8_prob: 'Share of all sims in which the team reaches the Elite Eight (unconditional, as reach_s16_prob).'
-  reach_f4_prob: 'Share of all sims in which the team reaches the Final Four (unconditional, as reach_s16_prob).'
-  reach_final_prob: 'Share of all sims in which the team reaches the national final (unconditional, as reach_s16_prob).'
+  reach_e8_prob: 'Share of all sims in which the team reaches the Elite Eight (unconditional, as reach_s16_prob). Null once an NCAA tournament game has been played.'
+  reach_f4_prob: 'Share of all sims in which the team reaches the Final Four (unconditional, as reach_s16_prob). Null once an NCAA tournament game has been played.'
+  reach_final_prob: 'Share of all sims in which the team reaches the national final (unconditional, as reach_s16_prob). Null once an NCAA tournament game has been played.'
   reach_s16_prob: 'Share of all sims in which the team reaches the Sweet 16 (unconditional: a sim without a bid counts as not reaching it). Null once an NCAA tournament game has been played.'
   reg_season_title_prob: Share of sims with the conference's best regular-season conference winning percentage; co-champions
     all count, so a conference can sum past 1.
