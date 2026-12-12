@@ -60,25 +60,30 @@ _REQUIRED = (
 )
 
 
+def _lead(score: tuple[int, int]) -> int:
+    """1 when home leads ``(home, away)``, -1 when away does, 0 on a tie."""
+    return (score[0] > score[1]) - (score[0] < score[1])
+
+
 def _one_game(game: pl.DataFrame) -> dict[str, Any]:
     """The :data:`~sportsdataverse._common.game_excitement.EXCITEMENT_SCHEMA` row of one game, in play order."""
     scores = game.select(pl.col("homeScore", "awayScore").cast(pl.Int64).forward_fill().fill_null(0))
     margin = (scores["homeScore"] - scores["awayScore"]).sign()
     reach = game["period.number"].cast(pl.Int64, strict=False).max()
     running = scores.row(-1)
-    result = running
+    result = None  # the release's final, when the frame has one
     if {"homeFinalScore", "awayFinalScore"} <= set(game.columns):
-        finals = game.select(pl.col("homeFinalScore", "awayFinalScore").cast(pl.Int64).drop_nulls().first()).row(0)
-        if None not in finals:
-            result = finals
-    lead = lambda s: (s[0] > s[1]) - (s[0] < s[1])  # noqa: E731
-    # plays that end off the release's final still score the game when they name the same winner (the final
-    # swing is the same); plays that name another winner stop short of the result, so the game stays open
-    ends = result == running or (reach is not None and reach >= _REGULATION and lead(result) == lead(running))
+        finals = game.select(pl.col("homeFinalScore", "awayFinalScore").cast(pl.Int64).drop_nulls().first())
+        result = None if None in finals.row(0) else finals.row(0)
+    # the plays end the game when they reach its final (a game called early), or the fourth quarter. There, plays
+    # that end off the final still score the game when they name its winner (the final swing is the same); plays
+    # that name another winner stop short of the result, so the game stays open
+    fourth = reach is not None and reach >= _REGULATION
+    ends = result == running or (fourth and (result is None or _lead(result) == _lead(running)))
     completed = bool((game["status_type_completed"] == True).any()) and ends
     final = None
     if completed:
-        m = lead(running)
+        m = _lead(running)
         final = 1.0 if m > 0 else 0.0 if m < 0 else 0.5
     before = game["home_wp_before"].cast(pl.Float64).fill_nan(None)
     # the home WP after each row is the next row's before; the last row's is the result in a completed game (as

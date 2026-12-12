@@ -136,6 +136,17 @@ def test_partial_and_live_games_keep_their_gei_unranked() -> None:
     assert ranked["game_id"].to_list() == [401760426] and ranked["gei_n"].to_list() == [1]
 
 
+def test_without_a_final_a_game_must_reach_the_fourth_quarter() -> None:
+    # the NFL release has no homeFinalScore / awayFinalScore: a game marked final whose plays stop at the half is open
+    half = _pbp("cfb").filter((pl.col("game_id") == 401760426) & (pl.col("period.number") <= 2))
+    nulls = half.with_columns(
+        pl.lit(None, dtype=pl.Int64).alias("homeFinalScore"), pl.lit(None, dtype=pl.Int64).alias("awayFinalScore")
+    )
+    for frame in (half.drop("homeFinalScore", "awayFinalScore"), nulls):
+        row = cfb_game_excitement(frame).row(0, named=True)
+        assert not row["completed"] and row["gei_rank"] is None and row["winner_team_id"] is None
+
+
 def test_a_game_called_early_reaches_its_final() -> None:
     blowout = _pbp("cfb").filter(pl.col("game_id") == 401756877)
     # stopped in the third quarter at the score the release names final: completed, as a called game is
