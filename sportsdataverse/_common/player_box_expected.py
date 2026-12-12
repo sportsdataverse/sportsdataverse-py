@@ -94,9 +94,10 @@ LEAGUES = ("nba", "wnba", "mbb", "wbb")
 # load_{nba,wnba}_player_boxscore releases (checked 2026-12-12) they play 1 to 3 such games a season (NBA
 # 2024 Eastern / Western Conf All-Stars 1 each; NBA 2026 World 2, Team Stars 3, Team Stripes 3; WNBA
 # 2024 Team WNBA / Team USA 1 each; WNBA 2025 TEAM CLARK / TEAM COLLIER 1 each), while a franchise plays
-# 22 (WNBA 2020) to 83 (NBA 2002-2026, WNBA 2002-2025). Their ids can't tell them apart (expansion franchises have large ids too: the Valkyries
-# are 129689), so the cut is relative to the season: a quarter of the median keeps every team early
-# in a season, when all of them have played only a few games, and a one-game input whole.
+# 22 (the 2020 WNBA bubble; 21 in WNBA 2003's partial data) to 83, in NBA 2002-2027 and WNBA 2002-2026.
+# Their ids can't tell them apart (expansion franchises have large ids too: the Valkyries are 129689),
+# so the cut is relative to the season: a quarter of the median keeps every team early in a season,
+# when all of them have played only a few games, and a one-game input whole.
 #: A pro team with fewer than this share of its season's median ``season_type`` 2 games per team is
 #: an exhibition team, and every row of a game it played is dropped.
 EXHIBITION_SHARE = 0.25
@@ -187,10 +188,10 @@ def _check_league(league: str) -> None:
 def _drop_exhibitions(player_box: pl.DataFrame) -> pl.DataFrame:
     """The rows of a pro player box without its exhibition games (:data:`EXHIBITION_SHARE`).
 
-    Teams are measured against the other teams of the input's season, so it must hold whole seasons:
-    one team's games with only its opponents' rows would make every opponent look like an exhibition
-    team. A row with a null ``season`` or ``season_type`` never counts toward one (the releases have
-    none).
+    Teams are measured against the other teams of the input's season, so it must hold whole seasons
+    (or a season to date): an input of one player's rows, say, sets a traded player's teams against
+    each other, and the team he played few games for looks like an exhibition team. A row with a null
+    ``season`` or ``season_type`` never counts toward one (the releases have none).
     """
     reg = player_box.filter((pl.col("season_type") == 2) & pl.col("team_id").is_not_null())
     games = reg.group_by("season", "team_id").agg(pl.col("game_id").n_unique().alias("_games"))
