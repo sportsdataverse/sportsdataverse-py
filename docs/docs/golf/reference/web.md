@@ -28,27 +28,27 @@ Athlete overview.
 
 | col_name | type | description |
 |---|---|---|
-| `athlete_id` | Int64 |  |
-| `athlete_display_name` | String |  |
-| `athlete_short_name` | String |  |
-| `athlete_position` | String |  |
-| `athlete_jersey` | String |  |
-| `athlete_team_id` | Int64 |  |
-| `athlete_team_abbreviation` | String |  |
-| `split_name` | String |  |
+| `athlete_id` | Int64 | ESPN's numeric identifier for the athlete the overview describes (e.g., 3975). |
+| `athlete_display_name` | String | Full display name of the athlete as shown on ESPN (e.g., "Stephen Curry"). |
+| `athlete_short_name` | String | Abbreviated athlete name in first-initial form (e.g., "S. Curry"). |
+| `athlete_position` | String | Abbreviation of the position the athlete plays (e.g., "PG"). |
+| `athlete_jersey` | String | Jersey number the athlete wears, stored as text (e.g., "30"). |
+| `athlete_team_id` | Int64 | ESPN numeric identifier of the team the athlete currently plays for (e.g., 1). |
+| `athlete_team_abbreviation` | String | Short abbreviation of the athlete's current team (e.g., "ATL"). |
+| `split_name` | String | Display label of the statistics split the row summarizes (e.g., "Career"). |
 | `split_category` | String |  |
-| `games_played` | String |  |
-| `avg_minutes` | String |  |
-| `field_goal_pct` | String |  |
-| `three_point_pct` | String |  |
-| `free_throw_pct` | String |  |
-| `avg_rebounds` | String |  |
-| `avg_assists` | String |  |
-| `avg_blocks` | String |  |
-| `avg_steals` | String |  |
-| `avg_fouls` | String |  |
-| `avg_turnovers` | String |  |
-| `avg_points` | String |  |
+| `games_played` | String | Number of games played over the split (e.g., "705"). Stored as text. |
+| `avg_minutes` | String | Average minutes played per game over the split. Stored as text. |
+| `field_goal_pct` | String | Field goal percentage over the split, as made field goals divided by attempts, times 100. Stored as text. |
+| `three_point_pct` | String | Three-point field goal percentage over the split, on a 0-100 scale. Stored as text. |
+| `free_throw_pct` | String | Free throw percentage over the split, on a 0-100 scale. Stored as text. |
+| `avg_rebounds` | String | Average total rebounds per game over the split. Stored as text. |
+| `avg_assists` | String | Average assists per game over the split. Stored as text. |
+| `avg_blocks` | String | Average blocked shots per game over the split. Stored as text. |
+| `avg_steals` | String | Average steals per game over the split. Stored as text. |
+| `avg_fouls` | String | Average personal fouls committed per game over the split. Stored as text. |
+| `avg_turnovers` | String | Average turnovers committed per game over the split. Stored as text. |
+| `avg_points` | String | Average points scored per game over the split. Stored as text. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 

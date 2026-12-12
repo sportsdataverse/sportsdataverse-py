@@ -26,16 +26,16 @@ toc_max_heading_level: 2
 | [espn_nba_game_plays](core/game.md#espn_nba_game_plays) | Event plays. |
 | [espn_nba_game_play](core/game.md#espn_nba_game_play) | Event play. |
 | [espn_nba_game_play_personnel](core/game.md#espn_nba_game_play_personnel) | Event play personnel. |
-| [espn_nba_game_situation](core/game.md#espn_nba_game_situation) | Event situation. |
-| [espn_nba_game_status](core/game.md#espn_nba_game_status) | Event status. |
-| [espn_nba_game_officials](core/game.md#espn_nba_game_officials) | Event officials. |
-| [espn_nba_game_broadcasts](core/game.md#espn_nba_game_broadcasts) | Event broadcasts. |
-| [espn_nba_game_predictor](core/game.md#espn_nba_game_predictor) | Event predictor. |
-| [espn_nba_game_powerindex](core/game.md#espn_nba_game_powerindex) | Event power index. |
-| [espn_nba_game_propbets](core/game.md#espn_nba_game_propbets) | Event prop bets. |
-| [espn_nba_game_leaders](core/game.md#espn_nba_game_leaders) | Event leaders. |
-| [espn_nba_game_scoringplays](core/game.md#espn_nba_game_scoringplays) | Event scoring plays. |
-| [espn_nba_game_official_detail](core/game.md#espn_nba_game_official_detail) | Event official detail. |
+| [espn_nba_game_situation](core/game-2.md#espn_nba_game_situation) | Event situation. |
+| [espn_nba_game_status](core/game-2.md#espn_nba_game_status) | Event status. |
+| [espn_nba_game_officials](core/game-2.md#espn_nba_game_officials) | Event officials. |
+| [espn_nba_game_broadcasts](core/game-2.md#espn_nba_game_broadcasts) | Event broadcasts. |
+| [espn_nba_game_predictor](core/game-2.md#espn_nba_game_predictor) | Event predictor. |
+| [espn_nba_game_powerindex](core/game-2.md#espn_nba_game_powerindex) | Event power index. |
+| [espn_nba_game_propbets](core/game-2.md#espn_nba_game_propbets) | Event prop bets. |
+| [espn_nba_game_leaders](core/game-2.md#espn_nba_game_leaders) | Event leaders. |
+| [espn_nba_game_scoringplays](core/game-2.md#espn_nba_game_scoringplays) | Event scoring plays. |
+| [espn_nba_game_official_detail](core/game-2.md#espn_nba_game_official_detail) | Event official detail. |
 
 ## Player
 
@@ -81,8 +81,8 @@ toc_max_heading_level: 2
 | [espn_nba_season_futures](core/season.md#espn_nba_season_futures) | Season futures. |
 | [espn_nba_season_freeagents](core/season.md#espn_nba_season_freeagents) | Season free agents. |
 | [espn_nba_season_powerindex](core/season.md#espn_nba_season_powerindex) | Season power index. |
-| [espn_nba_season_powerindex_leaders](core/season.md#espn_nba_season_powerindex_leaders) | Season power index leaders. |
-| [espn_nba_season_awards](core/season.md#espn_nba_season_awards) | Season awards. |
+| [espn_nba_season_powerindex_leaders](core/season-2.md#espn_nba_season_powerindex_leaders) | Season power index leaders. |
+| [espn_nba_season_awards](core/season-2.md#espn_nba_season_awards) | Season awards. |
 
 ## Other
 

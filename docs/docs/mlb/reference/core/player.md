@@ -1,7 +1,7 @@
 ---
 title: "MLB — ESPN core API (v2) — Player"
 sidebar_label: "Player"
-sidebar_position: 2
+sidebar_position: 3
 description: "MLB — ESPN core API (v2) — Player — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---
@@ -27,7 +27,7 @@ Athletes index.
 
 | col_name | type | description |
 |---|---|---|
-| `$ref` | String |  |
+| `$ref` | String | URL of the ESPN Core API athlete resource that this row links to, one entry per athlete in the league's athletes index (e.g., "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/44316"). |
 | `count` | Int64 | Total items in the ESPN collection across every page (the page envelope's count), the same on every row; more than the row count means this is one page of several (pass the wrapper's limit= or page=). |
 | `page_count` | Int64 | Pages the collection spans at the requested limit (the page envelope's pageCount), the same on every row; above 1 means rows are missing from this frame. |
 
@@ -65,60 +65,60 @@ Athlete core.
 
 | col_name | type | description |
 |---|---|---|
-| `$ref` | String |  |
-| `active` | Boolean | Whether the player is currently active. |
-| `age` | Int64 | Player age (in years). |
-| `date_of_birth` | String | Date of birth. |
-| `debut_year` | Int64 | Debut year. |
-| `display_height` | String | Display height. |
-| `display_name` | String | Display name. |
-| `display_weight` | String | Display weight. |
-| `first_name` | String | Player first name. |
-| `full_name` | String | Player's full name. |
-| `guid` | String | Stable cross-league team GUID. |
-| `height` | Float64 | Height (feet and inches). |
-| `id` | Int64 | Id. |
-| `jersey` | String | Jersey number worn by the player. |
-| `last_name` | String | Player last name. |
-| `linked` | Boolean | Linked. |
-| `links` | String |  |
-| `short_name` | String | Short display name. |
-| `slug` | String | URL-safe identifier. |
-| `type` | String | Record type / category. |
-| `uid` | String | ESPN UID string. |
-| `weight` | Float64 | Weight in pounds. |
-| `alternate_ids_sdr` | String |  |
-| `birth_place_city` | String | Birth place city. |
-| `birth_place_state` | String | Birth place state. |
-| `college_$ref` | String |  |
-| `college_athlete_$ref` | String |  |
-| `contracts_$ref` | String |  |
-| `draft_display_text` | String | Draft display text. |
-| `draft_pick_$ref` | String |  |
-| `draft_round` | Int64 | Draft round. |
-| `draft_selection` | Int64 | Draft selection. |
-| `draft_team_$ref` | String |  |
-| `draft_year` | Int64 | Year the player was drafted. |
-| `experience_years` | Int64 |  |
-| `hand_abbreviation` | String |  |
-| `hand_display_value` | String |  |
-| `hand_type` | String |  |
-| `headshot_alt` | String | Headshot alt. |
-| `headshot_href` | String | Headshot image URL. |
-| `position_$ref` | String |  |
-| `position_abbreviation` | String | Position abbreviation. |
-| `position_display_name` | String | Position display name. |
-| `position_id` | Int64 | Unique position identifier. |
-| `position_leaf` | Boolean | Position leaf. |
-| `position_name` | String | Position name. |
-| `seasons_$ref` | String |  |
-| `statistics_$ref` | String |  |
-| `statisticslog_$ref` | String |  |
-| `status_abbreviation` | String | Status abbreviation. |
-| `status_id` | Int64 | Status id. |
-| `status_name` | String | Game status (e.g. 'STATUS_FINAL'). |
-| `status_type` | String | Status type. |
-| `team_$ref` | String |  |
+| `$ref` | String | URL of the ESPN Core API resource for this athlete (the athlete record in the league's athletes collection). |
+| `active` | Boolean | Whether the athlete is currently active on a roster (true) or not (false). |
+| `age` | Int64 | Athlete's age in years as of the payload's capture date. |
+| `date_of_birth` | String | Athlete's birth date and time as an ISO 8601 UTC timestamp (e.g., "1988-10-27T07:00Z"). |
+| `debut_year` | Int64 | Four-digit year of the athlete's professional debut season in the league (e.g., 2010). |
+| `display_height` | String | Height formatted for display in feet and inches (e.g., "6' 6\""). |
+| `display_name` | String | Athlete's full name as shown on ESPN (e.g., "Evan Turner"). |
+| `display_weight` | String | Weight formatted for display in pounds (e.g., "220 lbs"). |
+| `first_name` | String | Athlete's given name (e.g., "Evan"). |
+| `full_name` | String | Athlete's complete name, first and last (e.g., "Evan Turner"). |
+| `guid` | String | ESPN globally unique identifier (UUID string) for the athlete. |
+| `height` | Float64 | Athlete's height in inches (e.g., 78.0). |
+| `id` | Int64 | ESPN numeric athlete identifier (e.g., 4239). |
+| `jersey` | String | Jersey number the athlete wears, stored as text (e.g., "1"). |
+| `last_name` | String | Athlete's family name (e.g., "Turner"). |
+| `linked` | Boolean | Whether the athlete record is linked to related ESPN entities or pages (true/false). |
+| `links` | String | JSON-encoded list of ESPN web link nodes for the athlete (e.g., the player card), each with href, rel, text, language and premium/external flags. |
+| `short_name` | String | Abbreviated athlete name, first initial plus last name (e.g., "E. Turner"). |
+| `slug` | String | URL-friendly lowercase hyphenated athlete name used in ESPN links (e.g., "evan-turner"). |
+| `type` | String | Sport type of the athlete record (e.g., "basketball"). |
+| `uid` | String | ESPN universal identifier string encoding sport, league and athlete ids (e.g., "s:40~l:46~a:4239"). |
+| `weight` | Float64 | Athlete's weight in pounds (e.g., 220.0). |
+| `alternate_ids_sdr` | String | Athlete's alternate identifier from the SDR data provider, stored as text (e.g., "2282752"). |
+| `birth_place_city` | String | City where the athlete was born (e.g., "Chicago"). |
+| `birth_place_state` | String | State or region abbreviation where the athlete was born (e.g., "IL"). |
+| `college_$ref` | String | URL of the ESPN Core API college resource for the school the athlete attended. |
+| `college_athlete_$ref` | String | URL of the ESPN Core API college athlete resource linking this player to his college-league athlete record. |
+| `contracts_$ref` | String | URL of the ESPN Core API contracts resource for this athlete. |
+| `draft_display_text` | String | Human-readable draft summary with year, round and pick (e.g., "Year: 2010 Round: 1 Pick: 2"). |
+| `draft_pick_$ref` | String | URL of the ESPN Core API draft pick resource for the pick used on this athlete. |
+| `draft_round` | Int64 | Round of the league draft in which the athlete was selected (e.g., 1). |
+| `draft_selection` | Int64 | Overall pick number at which the athlete was selected in the draft (e.g., 2). |
+| `draft_team_$ref` | String | URL of the ESPN Core API team resource for the team that drafted the athlete, scoped to the draft season. |
+| `draft_year` | Int64 | Four-digit year of the draft in which the athlete was selected (e.g., 2010). |
+| `experience_years` | Int64 | Number of professional seasons of experience the athlete has accumulated (e.g., 10). |
+| `hand_abbreviation` | String | Abbreviation of the athlete's dominant hand (e.g., "L" or "R"). |
+| `hand_display_value` | String | Display label for the athlete's dominant hand (e.g., "Left"). |
+| `hand_type` | String | Uppercase code for the athlete's dominant hand (e.g., "LEFT"). |
+| `headshot_alt` | String | Alt text for the athlete's headshot image, typically the athlete's name. |
+| `headshot_href` | String | URL of the athlete's headshot image on the ESPN CDN. |
+| `position_$ref` | String | URL of the ESPN Core API position resource for the athlete's position. |
+| `position_abbreviation` | String | Abbreviation of the athlete's position (e.g., "G"). |
+| `position_display_name` | String | Full display label of the athlete's position (e.g., "Guard"). |
+| `position_id` | Int64 | ESPN numeric identifier of the athlete's position (e.g., 3). |
+| `position_leaf` | Boolean | Whether the position is a leaf node in ESPN's position hierarchy, i.e., has no sub-positions (true/false). |
+| `position_name` | String | Name of the athlete's position (e.g., "Guard"). |
+| `seasons_$ref` | String | URL of the ESPN Core API resource listing the seasons the athlete has played. |
+| `statistics_$ref` | String | URL of the ESPN Core API statistics resource for this athlete. |
+| `statisticslog_$ref` | String | URL of the ESPN Core API statistics log resource listing the athlete's statistics by season and team. |
+| `status_abbreviation` | String | Short label for the athlete's roster status (e.g., "Inactive"). |
+| `status_id` | Int64 | ESPN numeric identifier of the athlete's roster status (e.g., 2). |
+| `status_name` | String | Name of the athlete's roster status (e.g., "Inactive"). |
+| `status_type` | String | Lowercase code for the athlete's roster status type (e.g., "inactive"). |
+| `team_$ref` | String | URL of the ESPN Core API team resource for the athlete's team, scoped to a season. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -198,8 +198,8 @@ Athlete statistics log.
 
 | col_name | type | description |
 |---|---|---|
-| `statistics` | String |  |
-| `season_$ref` | String |  |
+| `statistics` | String | JSON-encoded list of the athlete's statistics entries for the season, each holding a type (e.g., "total"), a team reference and a link to the ESPN Core API statistics resource. |
+| `season_$ref` | String | URL of the ESPN Core API season resource that the statistics log entry belongs to (e.g., the NBA 2020 season). |
 | `count` | Int64 | Always null, since the statisticslog payload ships its rows under entries with no page envelope. |
 | `page_count` | Int64 | Always null, since the statisticslog payload ships its rows under entries with no page envelope. |
 
@@ -282,7 +282,7 @@ Athlete contracts.
 
 | col_name | type | description |
 |---|---|---|
-| `$ref` | String |  |
+| `$ref` | String | URL of the ESPN Core API athlete resource (the athlete's contract listing entry) that this row links to, e.g. "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/4239/". |
 | `count` | Int64 | Total items in the ESPN collection across every page (the page envelope's count), the same on every row; more than the row count means this is one page of several (pass the wrapper's limit= or page=). |
 | `page_count` | Int64 | Pages the collection spans at the requested limit (the page envelope's pageCount), the same on every row; above 1 means rows are missing from this frame. |
 
@@ -354,7 +354,7 @@ Athlete seasons.
 
 | col_name | type | description |
 |---|---|---|
-| `$ref` | String |  |
+| `$ref` | String | URL of the ESPN Core API season resource (e.g., .../leagues/nba/seasons/2020) that the athlete has a record in; one row per listed season. |
 | `count` | Int64 | Total items in the ESPN collection across every page (the page envelope's count), the same on every row; more than the row count means this is one page of several (pass the wrapper's limit= or page=). |
 | `page_count` | Int64 | Pages the collection spans at the requested limit (the page envelope's pageCount), the same on every row; above 1 means rows are missing from this frame. |
 
@@ -469,7 +469,7 @@ espn_mlb_player_injuries(athlete_id='4837406', season=2026)
 
 ### See Also {#espn_mlb_player_injuries-see-also}
 
-- [`espn_mlb_injuries`](../site.md#espn_mlb_injuries) — the league-wide injury feed, every team in one request (Site v2).
+- [`espn_mlb_injuries`](../site/other.md#espn_mlb_injuries) — the league-wide injury feed, every team in one request (Site v2).
 
 ## espn_mlb_player_notes
 
@@ -558,11 +558,11 @@ Athlete hot zones.
 
 | col_name | type | description |
 |---|---|---|
-| `count` | Int64 | Count of count. |
-| `items` | String |  |
-| `page_count` | Int64 |  |
-| `page_index` | Int64 |  |
-| `page_size` | Int64 |  |
+| `count` | Int64 | Total number of hot zone records returned for the athlete across all pages; 0 when no hot zone data is available. |
+| `items` | String | JSON-encoded list of the athlete's hot zone entries (batting or pitching zone data) from the ESPN Core API response; the list is empty when the athlete has no hot zone data. |
+| `page_count` | Int64 | Total number of pages available for the hot zones request, given the page size. |
+| `page_index` | Int64 | Current page number of the paginated hot zones response (e.g., 1). |
+| `page_size` | Int64 | Maximum number of hot zone items returned per page (e.g., 25). |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 

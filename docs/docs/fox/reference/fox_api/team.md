@@ -126,7 +126,7 @@ GET /bifrost/v1/{sport}/team/{team_id}/roster -- Fox Sports API team roster.
 
 | col_name | type | description |
 |---|---|---|
-| `position_group` | String |  |
+| `position_group` | String | Roster section the athlete is listed under in the payload, in lowercase (e.g., "offense"). |
 | `player` | String |  |
 | `pos` | String |  |
 | `age` | String | Athlete age in years. |

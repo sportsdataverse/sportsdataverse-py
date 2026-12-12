@@ -51,7 +51,7 @@ full reference.
 | [`load_nfl_player_stats`](../nfl/reference/additional/nflverse-data-releases-2.md#load_nfl_player_stats) | Weekly player box-score stats | 📦 nflverse release |
 | [`load_nfl_nextgen_stats`](../nfl/reference/additional/nflverse-data-releases-2.md#load_nfl_nextgen_stats) | NextGen Stats back to 2016 (release parquet) | 📦 nflverse release |
 | [`load_nfl_rosters`](../nfl/reference/loaders/other-2.md#load_nfl_rosters) | Season rosters with IDs & bios | 📦 nflverse release |
-| [`espn_nfl_schedule`](../nfl/reference/additional/espn.md#espn_nfl_schedule) · [`espn_nfl_scoreboard`](../nfl/reference/site.md#espn_nfl_scoreboard) | ESPN scoreboard/schedule (no auth) | 🔵 ESPN (secondary) |
+| [`espn_nfl_schedule`](../nfl/reference/additional/espn.md#espn_nfl_schedule) · [`espn_nfl_scoreboard`](../nfl/reference/site/other.md#espn_nfl_scoreboard) | ESPN scoreboard/schedule (no auth) | 🔵 ESPN (secondary) |
 | [`load_nfl_snap_counts`](../nfl/reference/loaders/other-2.md#load_nfl_snap_counts) | Weekly snap counts & snap-share % per player | 📦 nflverse release |
 | [`load_nfl_depth_charts`](../nfl/reference/loaders/other-2.md#load_nfl_depth_charts) | Weekly depth charts, one row per slotted player | 📦 nflverse release |
 | [`load_nfl_schedule`](../nfl/reference/additional/nflverse-data-releases-3.md#load_nfl_schedule) | Game results + lines, one row per game | 📦 nflverse release |
@@ -632,7 +632,7 @@ ngs_release = nfl.load_nfl_nextgen_stats([SEASON], stat_type="passing")
 When you just want a fast scoreboard without minting a token, ESPN is right
 there. [`espn_nfl_schedule`](../nfl/reference/additional/espn.md#espn_nfl_schedule)
 returns a tidy schedule frame; pass `dates=YYYYMMDD` for a single day. (There's
-also a raw [`espn_nfl_scoreboard`](../nfl/reference/site.md#espn_nfl_scoreboard)
+also a raw [`espn_nfl_scoreboard`](../nfl/reference/site/other.md#espn_nfl_scoreboard)
 if you want the unparsed JSON.)
 
 

@@ -477,17 +477,17 @@ Transactions.
 
 | col_name | type | description |
 |---|---|---|
-| `date` | String |  |
-| `description` | String |  |
-| `team_abbreviation` | String |  |
-| `team_alternate_color` | String |  |
-| `team_color` | String |  |
-| `team_display_name` | String |  |
-| `team_id` | Int64 |  |
-| `team_links` | String |  |
-| `team_location` | String |  |
-| `team_logos` | String |  |
-| `team_name` | String |  |
+| `date` | String | Timestamp of the transaction in UTC ISO 8601 form (e.g., "2026-10-06T07:00Z"). |
+| `description` | String | Text summary of the roster move, including the action, player position and player name (e.g., "Waived G Terrell Brown Jr."). |
+| `team_abbreviation` | String | Short abbreviation of the team involved in the transaction (e.g., "UTAH"). |
+| `team_alternate_color` | String | Secondary brand color of the team as a hex RGB string without the leading hash (e.g., "79a3dc"). |
+| `team_color` | String | Primary brand color of the team as a hex RGB string without the leading hash (e.g., "4e008e"). |
+| `team_display_name` | String | Full display name of the team involved in the transaction, including location and nickname (e.g., "Utah Jazz"). |
+| `team_id` | Int64 | ESPN numeric identifier of the team involved in the transaction (e.g., 26). |
+| `team_links` | String | JSON-encoded list of ESPN web link nodes for the team, such as its clubhouse page, each with href, text, language and rel. |
+| `team_location` | String | Location portion of the team's name, usually the city or state (e.g., "Utah"). |
+| `team_logos` | String | JSON-encoded list of logo image nodes for the team, each with href, width, height, rel and last-updated timestamp. |
+| `team_name` | String | Nickname of the team without the location (e.g., "Jazz"). |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -524,8 +524,8 @@ Conferences.
 | col_name | type | description |
 |---|---|---|
 | `group_id` | Int64 |  |
-| `name` | String |  |
-| `abbreviation` | String |  |
+| `name` | String | Name of the conference or division group (e.g., "Eastern Conference", "Atlantic"). |
+| `abbreviation` | String | Short abbreviation of the conference or division group (e.g., "East", "AT"). |
 | `short_name` | String |  |
 | `is_conference` | Boolean |  |
 | `parent_group_id` | Int64 |  |

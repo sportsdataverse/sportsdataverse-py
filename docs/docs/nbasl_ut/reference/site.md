@@ -32,55 +32,55 @@ Scoreboard.
 | col_name | type | description |
 |---|---|---|
 | `game_id` | Int64 | ESPN event id. |
-| `uid` | String |  |
+| `uid` | String | ESPN universal event identifier in the form s:sport~l:league~e:event (e.g., "s:20~l:23~e:401636892"). |
 | `date` | String | Match start timestamp (ISO 8601, UTC). |
 | `name` | String | Full event name (e.g. 'Team A at Team B'). |
 | `short_name` | String | Abbreviated event name (e.g. 'TA @ TB'). |
 | `season_year` | Int64 | Integer season year ESPN assigns the event (e.g. 2025 for the 2025-26 season). |
 | `season_type` | Int64 | ESPN season-type id of the event's season: 1 preseason, 2 regular season, 3 postseason, 4 offseason for the US leagues; soccer competitions carry their own competition-specific ids (e.g. 13481). |
 | `season_slug` | String | ESPN slug of the event's season type (e.g. 'regular-season', 'post-season'; soccer competitions use their own, such as 'final' or 'torneo-apertura'). |
-| `status_type_id` | Int64 |  |
-| `status_type_name` | String |  |
-| `status_type_state` | String |  |
-| `status_type_completed` | Boolean |  |
-| `status_type_description` | String |  |
-| `status_type_detail` | String |  |
-| `status_type_short_detail` | String |  |
+| `status_type_id` | Int64 | ESPN status-type id for the game's state, stored as an integer (e.g., 3 for final). |
+| `status_type_name` | String | ESPN status-type constant name (e.g., "STATUS_FINAL"). |
+| `status_type_state` | String | Coarse game state: "pre" before kickoff, "in" while live, "post" once finished. |
+| `status_type_completed` | Boolean | Whether the game has finished (TRUE once the status is final). |
+| `status_type_description` | String | Short human-readable status label (e.g., "Final"). |
+| `status_type_detail` | String | Full status text shown for the game (e.g., "Final"); while live it carries the clock and period. |
+| `status_type_short_detail` | String | Abbreviated status text shown on the scoreboard (e.g., "Final"). |
 | `status_clock` | Float64 | Game clock in seconds as ESPN reports it: time remaining in the period for clock sports, elapsed seconds for soccer (e.g. 5400.0 at full time); 0.0 once a game has ended. |
-| `status_display_clock` | String |  |
+| `status_display_clock` | String | Game clock formatted as displayed, minutes:seconds (e.g., "0:00" at the end of a game). |
 | `status_period` | Int64 | Current or final period number (quarter, half, inning or period, depending on the sport). |
 | `neutral_site` | Boolean | Whether the match is played at a neutral venue. |
-| `conference_competition` | Boolean |  |
-| `attendance` | Int64 |  |
-| `venue_id` | Int64 |  |
-| `venue_full_name` | String |  |
-| `venue_city` | String |  |
-| `venue_state` | String |  |
-| `venue_indoor` | Boolean |  |
+| `conference_competition` | Boolean | Whether the game is played between teams of the same conference. |
+| `attendance` | Int64 | Reported attendance at the game, as an integer count of people (e.g., 45310). |
+| `venue_id` | Int64 | ESPN identifier of the venue where the game is played. |
+| `venue_full_name` | String | Full name of the stadium or venue (e.g., "Mountain America Stadium"). |
+| `venue_city` | String | City where the venue is located (e.g., "Tempe"). |
+| `venue_state` | String | State abbreviation of the venue's address (e.g., "AZ"). |
+| `venue_indoor` | Boolean | Whether the venue is indoors (TRUE) or outdoors (FALSE). |
 | `broadcast` | String | Every network name of the competition in feed order, deduped and ", "-joined (an entry with no names gives its market); "" when the game lists no broadcast. |
 | `note` | String | Event note text from the competition (e.g. a series or game label such as 'World Series - Game 1', or a shootout result); an empty string when there is none. |
-| `home_id` | Int64 |  |
-| `home_name` | String |  |
-| `home_abbreviation` | String |  |
-| `home_display_name` | String |  |
-| `home_location` | String |  |
-| `home_color` | String |  |
-| `home_alternate_color` | String |  |
-| `home_logo` | String |  |
+| `home_id` | Int64 | ESPN team id of the home team (e.g., 9). |
+| `home_name` | String | Team nickname of the home team without the school location (e.g., "Sun Devils"). |
+| `home_abbreviation` | String | Abbreviation of the home team (e.g., "ASU"). |
+| `home_display_name` | String | Full display name of the home team, location plus nickname (e.g., "Arizona State Sun Devils"). |
+| `home_location` | String | Location or school name of the home team (e.g., "Arizona State"). |
+| `home_color` | String | Primary team color of the home team as a hex RGB string without the leading hash (e.g., "ffc627"). |
+| `home_alternate_color` | String | Alternate team color of the home team as a hex RGB string without the leading hash (e.g., "8c1d40"). |
+| `home_logo` | String | URL of the home team's logo image (e.g., "https://a.espncdn.com/i/teamlogos/ncaa/500/9.png"). |
 | `home_score` | String | Home team's score. For cricket, the innings string (e.g. '161/5 (18/20 ov, target 156)'). |
-| `home_winner` | Boolean |  |
-| `home_rank` | String |  |
-| `away_id` | Int64 |  |
-| `away_name` | String |  |
-| `away_abbreviation` | String |  |
-| `away_display_name` | String |  |
-| `away_location` | String |  |
-| `away_color` | String |  |
-| `away_alternate_color` | String |  |
-| `away_logo` | String |  |
+| `home_winner` | Boolean | Whether the home team won the game; TRUE for the winner. |
+| `home_rank` | String | Home team's current curated ranking (e.g., AP/CFP poll position); ESPN uses 99 for unranked teams. |
+| `away_id` | Int64 | ESPN team id of the away team. |
+| `away_name` | String | Team nickname of the away team without the school location (e.g., "Utes"). |
+| `away_abbreviation` | String | Abbreviation of the away team (e.g., "UTAH"). |
+| `away_display_name` | String | Full display name of the away team, location plus nickname (e.g., "Utah Utes"). |
+| `away_location` | String | Location or school name of the away team (e.g., "Utah"). |
+| `away_color` | String | Primary team color of the away team as a hex RGB string without the leading hash. |
+| `away_alternate_color` | String | Alternate team color of the away team as a hex RGB string without the leading hash. |
+| `away_logo` | String | URL of the away team's logo image. |
 | `away_score` | String | Away team's score. For cricket, the innings string. |
-| `away_winner` | Boolean |  |
-| `away_rank` | String |  |
+| `away_winner` | Boolean | Whether the away team won the game; TRUE for the winner. |
+| `away_rank` | String | Away team's current curated ranking (e.g., AP/CFP poll position); ESPN uses 99 for unranked teams. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -530,17 +530,17 @@ Transactions.
 
 | col_name | type | description |
 |---|---|---|
-| `date` | String |  |
-| `description` | String |  |
-| `team_abbreviation` | String |  |
-| `team_alternate_color` | String |  |
-| `team_color` | String |  |
-| `team_display_name` | String |  |
-| `team_id` | Int64 |  |
-| `team_links` | String |  |
-| `team_location` | String |  |
-| `team_logos` | String |  |
-| `team_name` | String |  |
+| `date` | String | Timestamp of the transaction in UTC ISO 8601 form (e.g., "2026-10-06T07:00Z"). |
+| `description` | String | Text summary of the roster move, including the action, player position and player name (e.g., "Waived G Terrell Brown Jr."). |
+| `team_abbreviation` | String | Short abbreviation of the team involved in the transaction (e.g., "UTAH"). |
+| `team_alternate_color` | String | Secondary brand color of the team as a hex RGB string without the leading hash (e.g., "79a3dc"). |
+| `team_color` | String | Primary brand color of the team as a hex RGB string without the leading hash (e.g., "4e008e"). |
+| `team_display_name` | String | Full display name of the team involved in the transaction, including location and nickname (e.g., "Utah Jazz"). |
+| `team_id` | Int64 | ESPN numeric identifier of the team involved in the transaction (e.g., 26). |
+| `team_links` | String | JSON-encoded list of ESPN web link nodes for the team, such as its clubhouse page, each with href, text, language and rel. |
+| `team_location` | String | Location portion of the team's name, usually the city or state (e.g., "Utah"). |
+| `team_logos` | String | JSON-encoded list of logo image nodes for the team, each with href, width, height, rel and last-updated timestamp. |
+| `team_name` | String | Nickname of the team without the location (e.g., "Jazz"). |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -576,8 +576,8 @@ Conferences.
 | col_name | type | description |
 |---|---|---|
 | `group_id` | Int64 |  |
-| `name` | String |  |
-| `abbreviation` | String |  |
+| `name` | String | Name of the conference or division group (e.g., "Eastern Conference", "Atlantic"). |
+| `abbreviation` | String | Short abbreviation of the conference or division group (e.g., "East", "AT"). |
 | `short_name` | String |  |
 | `is_conference` | Boolean |  |
 | `parent_group_id` | Int64 |  |
@@ -738,47 +738,47 @@ Team.
 
 | col_name | type | description |
 |---|---|---|
-| `team_abbreviation` | String |  |
-| `team_alternate_color` | String |  |
-| `team_color` | String |  |
-| `team_display_name` | String |  |
-| `team_franchise_$ref` | String |  |
-| `team_franchise_abbreviation` | String |  |
-| `team_franchise_color` | String |  |
-| `team_franchise_display_name` | String |  |
-| `team_franchise_id` | Int64 |  |
-| `team_franchise_is_active` | Boolean |  |
-| `team_franchise_location` | String |  |
-| `team_franchise_name` | String |  |
-| `team_franchise_short_display_name` | String |  |
-| `team_franchise_slug` | String |  |
-| `team_franchise_team_$ref` | String |  |
-| `team_franchise_uid` | String |  |
-| `team_franchise_venue_$ref` | String |  |
-| `team_franchise_venue_address_city` | String |  |
-| `team_franchise_venue_address_state` | String |  |
-| `team_franchise_venue_full_name` | String |  |
-| `team_franchise_venue_grass` | Boolean |  |
-| `team_franchise_venue_guid` | String |  |
-| `team_franchise_venue_id` | Int64 |  |
-| `team_franchise_venue_images` | String |  |
-| `team_franchise_venue_indoor` | Boolean |  |
-| `team_franchise_venue_short_name` | String |  |
-| `team_groups_id` | Int64 |  |
-| `team_groups_is_conference` | Boolean |  |
-| `team_groups_parent_id` | Int64 |  |
-| `team_id` | Int64 |  |
-| `team_is_active` | Boolean |  |
-| `team_links` | String |  |
-| `team_location` | String |  |
-| `team_logos` | String |  |
-| `team_name` | String |  |
-| `team_next_event` | String |  |
-| `team_record_items` | String |  |
-| `team_short_display_name` | String |  |
-| `team_slug` | String |  |
-| `team_standing_summary` | String |  |
-| `team_uid` | String |  |
+| `team_abbreviation` | String | Short uppercase team code used by ESPN (e.g., "CHI"). |
+| `team_alternate_color` | String | Secondary team color as a hex RGB string without the leading hash (e.g., "000000"). |
+| `team_color` | String | Primary team color as a hex RGB string without the leading hash (e.g., "ce1141"). |
+| `team_display_name` | String | Full team name including location and nickname (e.g., "Chicago Bulls"). |
+| `team_franchise_$ref` | String | URL of the ESPN Core API franchise resource the team belongs to. |
+| `team_franchise_abbreviation` | String | Short uppercase code for the franchise, as given on the franchise resource. |
+| `team_franchise_color` | String | Franchise primary color as a hex RGB string without the leading hash. |
+| `team_franchise_display_name` | String | Full franchise name including location and nickname. |
+| `team_franchise_id` | Int64 | ESPN numeric identifier of the franchise. |
+| `team_franchise_is_active` | Boolean | Whether the franchise is currently active (true) or defunct (false). |
+| `team_franchise_location` | String | Location (city or region) portion of the franchise name. |
+| `team_franchise_name` | String | Nickname portion of the franchise name, without the location. |
+| `team_franchise_short_display_name` | String | Shortened display name of the franchise, typically the nickname. |
+| `team_franchise_slug` | String | Lowercase hyphenated URL slug identifying the franchise. |
+| `team_franchise_team_$ref` | String | URL of the ESPN Core API team resource that the franchise currently fields. |
+| `team_franchise_uid` | String | ESPN universal identifier string for the franchise, composed of sport, league and franchise/team ids. |
+| `team_franchise_venue_$ref` | String | URL of the ESPN Core API venue resource for the franchise's home venue. |
+| `team_franchise_venue_address_city` | String | City where the franchise's home venue is located (e.g., "Chicago"). |
+| `team_franchise_venue_address_state` | String | Two-letter state abbreviation where the franchise's home venue is located (e.g., "IL"). |
+| `team_franchise_venue_full_name` | String | Full official name of the franchise's home venue (e.g., "United Center"). |
+| `team_franchise_venue_grass` | Boolean | Whether the franchise's home venue has a natural grass playing surface. |
+| `team_franchise_venue_guid` | String | ESPN globally unique identifier (GUID) of the franchise's home venue. |
+| `team_franchise_venue_id` | Int64 | ESPN numeric identifier of the franchise's home venue. |
+| `team_franchise_venue_images` | String | JSON-encoded list of image nodes (href, width, height, rel) for the franchise's home venue. |
+| `team_franchise_venue_indoor` | Boolean | Whether the franchise's home venue is an indoor facility. |
+| `team_franchise_venue_short_name` | String | Shortened name of the franchise's home venue (e.g., "United Center"). |
+| `team_groups_id` | Int64 | ESPN numeric identifier of the group (such as a division or conference) the team belongs to. |
+| `team_groups_is_conference` | Boolean | Whether the team's group is a conference (true) rather than a division (false). |
+| `team_groups_parent_id` | Int64 | ESPN numeric identifier of the parent group that contains the team's group. |
+| `team_id` | Int64 | ESPN numeric identifier of the team (e.g., 4). |
+| `team_is_active` | Boolean | Whether the team is currently active in the league. |
+| `team_links` | String | JSON-encoded list of ESPN web links for the team (e.g., clubhouse), each with href, rel, text and language. |
+| `team_location` | String | Location portion of the team name, usually the city or region (e.g., "Chicago"). |
+| `team_logos` | String | JSON-encoded list of team logo image nodes, each with href, width, height, rel and last-updated timestamp. |
+| `team_name` | String | Team nickname without the location (e.g., "Bulls"). |
+| `team_next_event` | String | JSON-encoded list of the team's upcoming scheduled event(s). |
+| `team_record_items` | String | JSON-encoded list of the team's record entries (e.g., overall, home, road), each with a summary and stats. |
+| `team_short_display_name` | String | Shortened team display name, typically the nickname (e.g., "Bulls"). |
+| `team_slug` | String | Lowercase hyphenated URL slug for the team (e.g., "chicago-bulls"). |
+| `team_standing_summary` | String | Text summary of the team's current standing, such as its rank within its division or conference. |
+| `team_uid` | String | ESPN universal identifier string for the team, composed of sport, league and team ids (e.g., "s:40~l:46~t:4"). |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 

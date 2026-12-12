@@ -29,47 +29,47 @@ FPI.
 
 | col_name | type | description |
 |---|---|---|
-| `team_id` | Int64 | ESPN team id. |
-| `team_uid` | String |  |
-| `team_abbreviation` | String | Team abbreviation. |
-| `team_display_name` | String | Full team display name. |
-| `team_short_display_name` | String | Short team display name. |
-| `team_nickname` | String | Team nickname label. |
-| `bpi` | Float64 |  |
-| `bpirank` | Float64 |  |
-| `bpioffense` | Float64 |  |
-| `bpidefense` | Float64 |  |
-| `playoffbpi` | Float64 |  |
+| `team_id` | Int64 | ESPN team identifier, stored as an integer (e.g., 2). |
+| `team_uid` | String | ESPN universal identifier for the team, composed of sport, league and team segments (e.g., "s:40~l:46~t:2"). |
+| `team_abbreviation` | String | Short uppercase team code (e.g., "BOS"). |
+| `team_display_name` | String | Full team name including location (e.g., "Boston Celtics"). |
+| `team_short_display_name` | String | Shortened team name, usually the nickname alone (e.g., "Celtics"). |
+| `team_nickname` | String | Team nickname without the location (e.g., "Celtics"). |
+| `bpi` | Float64 | ESPN Basketball Power Index, the team's overall strength rating on a net points scale. Higher is better (e.g., 7.431). |
+| `bpirank` | Float64 | Team's rank among all teams by BPI, where 1 is the strongest. |
+| `bpioffense` | Float64 | Offensive component of the team's BPI, on a points scale. Higher means a stronger offense. |
+| `bpidefense` | Float64 | Defensive component of the team's BPI, on a points scale. Higher means a stronger defense. |
+| `playoffbpi` | Float64 | Team's BPI rating as used for playoff projections, on a net points scale. |
 | `offtalent` | String |  |
 | `deftalent` | String |  |
-| `numwins` | Float64 |  |
-| `numlosses` | Float64 |  |
-| `projectedw` | Float64 |  |
-| `projectedl` | Float64 |  |
-| `probwindiv` | Float64 |  |
-| `probmakeplayoffs` | Float64 |  |
+| `numwins` | Float64 | Number of wins the team has recorded so far in the season. |
+| `numlosses` | Float64 | Number of losses the team has recorded so far in the season. |
+| `projectedw` | Float64 | Projected final regular-season win total for the team. |
+| `projectedl` | Float64 | Projected final regular-season loss total for the team. |
+| `probwindiv` | Float64 | Probability that the team wins its division, as a percentage. |
+| `probmakeplayoffs` | Float64 | Probability that the team makes the playoffs, as a percentage. |
 | `top6seed` | Float64 |  |
 | `playinchance` | Float64 |  |
 | `playoffseed` | Float64 |  |
-| `projdraftslot` | Float64 |  |
-| `probno1draftpick` | Float64 |  |
+| `projdraftslot` | Float64 | Projected position of the team in the upcoming draft order. |
+| `probno1draftpick` | Float64 | Probability that the team gets the number 1 overall draft pick, as a percentage. |
 | `playoffbpi_playoffs` | Float64 |  |
 | `playoffoff` | Float64 |  |
 | `playoffdef` | Float64 |  |
 | `probmakeplayoffs_playoffs` | Float64 |  |
-| `probmakeconfsemi` | Float64 |  |
-| `probmakeconfchamp` | Float64 |  |
-| `probmaketitlegame` | Float64 |  |
-| `probwintitle` | Float64 |  |
-| `season.displayName` | String |  |
-| `season.endDate` | String |  |
-| `season.startDate` | String |  |
-| `season.type.endDate` | String |  |
-| `season.type.id` | String |  |
-| `season.type.name` | String |  |
-| `season.type.startDate` | String |  |
-| `season.type.type` | Int64 |  |
-| `season.year` | Int64 |  |
+| `probmakeconfsemi` | Float64 | Probability that the team reaches the conference semifinals, as a percentage. |
+| `probmakeconfchamp` | Float64 | Probability that the team reaches the conference finals, as a percentage. |
+| `probmaketitlegame` | Float64 | Probability that the team reaches the title game or final series, as a percentage. |
+| `probwintitle` | Float64 | Probability that the team wins the league championship, as a percentage. |
+| `season.displayName` | String | Display label of the season (e.g., "2023-24"). |
+| `season.endDate` | String | ISO 8601 timestamp for the end of the season (e.g., "2024-06-21T06:59:00.000+00:00"). |
+| `season.startDate` | String | ISO 8601 timestamp for the start of the season (e.g., "2023-10-05T07:00:00.000+00:00"). |
+| `season.type.endDate` | String | ISO 8601 timestamp for the end of the season type (e.g., regular season). |
+| `season.type.id` | String | ESPN identifier for the season type, as text (e.g., "2" for Regular Season). |
+| `season.type.name` | String | Name of the season type (e.g., "Regular Season"). |
+| `season.type.startDate` | String | ISO 8601 timestamp for the start of the season type. |
+| `season.type.type` | Int64 | Numeric code for the season type (e.g., 2 for regular season). |
+| `season.year` | Int64 | Calendar year in which the season ends (e.g., 2024 for 2023-24). |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 

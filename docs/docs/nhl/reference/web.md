@@ -27,27 +27,27 @@ Athlete overview.
 
 | col_name | type | description |
 |---|---|---|
-| `athlete_id` | Int64 | ESPN athlete identifier (echoed from arg). |
-| `athlete_display_name` | String | Player display name. |
-| `athlete_short_name` | String | Player short name. |
-| `athlete_position` | String | Position abbreviation. |
-| `athlete_jersey` | String | Jersey number. |
-| `athlete_team_id` | Int64 | ESPN team identifier. |
-| `athlete_team_abbreviation` | String | Team abbreviation. |
-| `split_name` | String | Split name (e.g. "All Splits"). |
+| `athlete_id` | Int64 | ESPN's numeric identifier for the athlete the overview describes (e.g., 3975). |
+| `athlete_display_name` | String | Full display name of the athlete as shown on ESPN (e.g., "Stephen Curry"). |
+| `athlete_short_name` | String | Abbreviated athlete name in first-initial form (e.g., "S. Curry"). |
+| `athlete_position` | String | Abbreviation of the position the athlete plays (e.g., "PG"). |
+| `athlete_jersey` | String | Jersey number the athlete wears, stored as text (e.g., "30"). |
+| `athlete_team_id` | Int64 | ESPN numeric identifier of the team the athlete currently plays for (e.g., 1). |
+| `athlete_team_abbreviation` | String | Short abbreviation of the athlete's current team (e.g., "ATL"). |
+| `split_name` | String | Display label of the statistics split the row summarizes (e.g., "Career"). |
 | `split_category` | String | Split category name (e.g. split, location). |
-| `games_played` | String | Games played. |
-| `avg_minutes` | String |  |
-| `field_goal_pct` | String |  |
-| `three_point_pct` | String |  |
-| `free_throw_pct` | String |  |
-| `avg_rebounds` | String |  |
-| `avg_assists` | String |  |
-| `avg_blocks` | String |  |
-| `avg_steals` | String |  |
-| `avg_fouls` | String |  |
-| `avg_turnovers` | String |  |
-| `avg_points` | String |  |
+| `games_played` | String | Number of games played over the split (e.g., "705"). Stored as text. |
+| `avg_minutes` | String | Average minutes played per game over the split. Stored as text. |
+| `field_goal_pct` | String | Field goal percentage over the split, as made field goals divided by attempts, times 100. Stored as text. |
+| `three_point_pct` | String | Three-point field goal percentage over the split, on a 0-100 scale. Stored as text. |
+| `free_throw_pct` | String | Free throw percentage over the split, on a 0-100 scale. Stored as text. |
+| `avg_rebounds` | String | Average total rebounds per game over the split. Stored as text. |
+| `avg_assists` | String | Average assists per game over the split. Stored as text. |
+| `avg_blocks` | String | Average blocked shots per game over the split. Stored as text. |
+| `avg_steals` | String | Average steals per game over the split. Stored as text. |
+| `avg_fouls` | String | Average personal fouls committed per game over the split. Stored as text. |
+| `avg_turnovers` | String | Average turnovers committed per game over the split. Stored as text. |
+| `avg_points` | String | Average points scored per game over the split. Stored as text. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -189,13 +189,13 @@ Athlete splits.
 
 | col_name | type | description |
 |---|---|---|
-| `descriptions` | String |  |
-| `display_name` | String | Player display name. |
-| `display_names` | String |  |
-| `filters` | String |  |
-| `labels` | String |  |
-| `names` | String |  |
-| `split_categories` | String |  |
+| `descriptions` | String | JSON-encoded list of full-text descriptions for each stat column in the splits table, in the same order as labels and names (e.g., "Games Played"). |
+| `display_name` | String | Display title of the splits set, usually naming the season it covers (e.g., "2019-20 Splits"). |
+| `display_names` | String | JSON-encoded list of display names for each stat column in the splits table, in the same order as labels and names (e.g., "Games Played"). |
+| `filters` | String | JSON-encoded list of filter definitions that can be applied to the splits, each with a name, display name, selected value and available options (e.g., the league filter set to "nba"). |
+| `labels` | String | JSON-encoded list of abbreviated column labels for each stat in the splits table (e.g., "GP"). |
+| `names` | String | JSON-encoded list of camelCase stat identifiers for each stat column in the splits table (e.g., "gamesPlayed"). |
+| `split_categories` | String | JSON-encoded list of split categories, each holding named splits (e.g., "All Splits") with their stat values aligned to the labels and names lists. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 

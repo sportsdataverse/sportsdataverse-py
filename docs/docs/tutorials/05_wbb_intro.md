@@ -23,20 +23,20 @@ Every accessor returns a tidy **polars** `DataFrame` by default — pass `return
 | [`espn_wbb_teams`](../wbb/reference/additional/espn-2.md#espn_wbb_teams) | Every D-I program, one wide row each | ESPN |
 | [`espn_wbb_team_roster`](../wbb/reference/additional/espn-2.md#espn_wbb_team_roster) | A team's roster, one row per player | ESPN |
 | [`espn_wbb_schedule`](../wbb/reference/additional/espn.md#espn_wbb_schedule) | Games for a date / date-range | ESPN |
-| [`espn_wbb_team_schedule`](../wbb/reference/site.md#espn_wbb_team_schedule) | One program's full season slate | ESPN |
-| [`espn_wbb_scoreboard`](../wbb/reference/site.md#espn_wbb_scoreboard) | ⭐ Live + final scoreboard, one row per game | ESPN |
+| [`espn_wbb_team_schedule`](../wbb/reference/site/team.md#espn_wbb_team_schedule) | One program's full season slate | ESPN |
+| [`espn_wbb_scoreboard`](../wbb/reference/site/other.md#espn_wbb_scoreboard) | ⭐ Live + final scoreboard, one row per game | ESPN |
 | [`espn_wbb_pbp`](../wbb/reference/additional/espn.md#espn_wbb_pbp) | Full play-by-play + boxscore for a game | ESPN |
 | [`espn_wbb_player_gamelog`](../wbb/reference/web.md#espn_wbb_player_gamelog) | A player's game-by-game log | ESPN |
 | [`espn_wbb_player_splits`](../wbb/reference/web.md#espn_wbb_player_splits) | A player's situational stat splits | ESPN |
 | [`espn_wbb_team_stats`](../wbb/reference/additional/espn-2.md#espn_wbb_team_stats) | A team's season stat splits | ESPN |
 | [`espn_wbb_standings`](../wbb/reference/additional/espn.md#espn_wbb_standings) | Conference standings + records | ESPN |
-| [`espn_wbb_conferences`](../wbb/reference/site.md#espn_wbb_conferences) | Conference groups + group ids | ESPN |
-| [`espn_wbb_rankings`](../wbb/reference/site.md#espn_wbb_rankings) | ⭐ AP / Coaches poll rankings | ESPN |
+| [`espn_wbb_conferences`](../wbb/reference/site/other.md#espn_wbb_conferences) | Conference groups + group ids | ESPN |
+| [`espn_wbb_rankings`](../wbb/reference/site/other.md#espn_wbb_rankings) | ⭐ AP / Coaches poll rankings | ESPN |
 | [`espn_wbb_leaders`](../wbb/reference/web.md#espn_wbb_leaders) | ⭐ League statistical leaders | ESPN |
-| [`espn_wbb_injuries`](../wbb/reference/site.md#espn_wbb_injuries) | ⭐ Active injury report | ESPN |
+| [`espn_wbb_injuries`](../wbb/reference/site/other.md#espn_wbb_injuries) | ⭐ Active injury report | ESPN |
 | [`espn_wbb_season_powerindex`](../wbb/reference/core/season.md#espn_wbb_season_powerindex) | ⭐ **BPI** ratings, one row per team | ESPN |
 | [`espn_wbb_season_powerindex_leaders`](../wbb/reference/core/season.md#espn_wbb_season_powerindex_leaders) | ⭐ BPI / SOS / SOR category leaders | ESPN |
-| [`espn_wbb_game_predictor`](../wbb/reference/core/game.md#espn_wbb_game_predictor) | ⭐ BPI matchup projection for a game | ESPN |
+| [`espn_wbb_game_predictor`](../wbb/reference/core/game-2.md#espn_wbb_game_predictor) | ⭐ BPI matchup projection for a game | ESPN |
 | [`espn_wbb_game_probabilities`](../wbb/reference/core/game.md#espn_wbb_game_probabilities) | ⭐ Play-by-play win-probability curve | ESPN |
 | [`espn_wbb_calendar`](../wbb/reference/additional/espn.md#espn_wbb_calendar) | Valid game dates for a season | ESPN |
 | [`load_wbb_schedule`](../wbb/reference/loaders/schedule.md#load_wbb_schedule) | Season-long schedule (parquet release) | release |
@@ -169,7 +169,7 @@ Two complementary views of a slate:
 | Function | Best for |
 |---|---|
 | [`espn_wbb_schedule`](../wbb/reference/additional/espn.md#espn_wbb_schedule) | a clean game list for a date or `'YYYYMMDD-YYYYMMDD'` range |
-| [`espn_wbb_scoreboard`](../wbb/reference/site.md#espn_wbb_scoreboard) | ⭐ a richer live/final scoreboard (status, venue, scores) |
+| [`espn_wbb_scoreboard`](../wbb/reference/site/other.md#espn_wbb_scoreboard) | ⭐ a richer live/final scoreboard (status, venue, scores) |
 
 April 4, 2025 was the women's **Final Four**. Note: `home_score` / `away_score` from `espn_wbb_schedule` arrive as **strings**, so cast before arithmetic.
 
@@ -307,9 +307,9 @@ This is where `espn_wbb_*` shines. Three live league-wide feeds, each one line:
 
 | Function | Gives you |
 |---|---|
-| [`espn_wbb_rankings`](../wbb/reference/site.md#espn_wbb_rankings) | the current AP / Coaches poll |
+| [`espn_wbb_rankings`](../wbb/reference/site/other.md#espn_wbb_rankings) | the current AP / Coaches poll |
 | [`espn_wbb_leaders`](../wbb/reference/web.md#espn_wbb_leaders) | league statistical leaders (PPG, RPG, APG, …) |
-| [`espn_wbb_injuries`](../wbb/reference/site.md#espn_wbb_injuries) | the active injury report |
+| [`espn_wbb_injuries`](../wbb/reference/site/other.md#espn_wbb_injuries) | the active injury report |
 
 These are **in-season** feeds, so out of season they return empty — our `safe()` helper handles that gracefully.
 
@@ -498,7 +498,7 @@ spi_leaders = safe('BPI category leaders', lambda: wbb.espn_wbb_season_powerinde
 
 ## 🏆 Standings & conferences
 
-[`espn_wbb_standings`](../wbb/reference/additional/espn.md#espn_wbb_standings) returns one wide row per team — records, win %, points for/against, **and** conference membership. [`espn_wbb_conferences`](../wbb/reference/site.md#espn_wbb_conferences) lists the conference groups with their `group_id`s (handy for filtering).
+[`espn_wbb_standings`](../wbb/reference/additional/espn.md#espn_wbb_standings) returns one wide row per team — records, win %, points for/against, **and** conference membership. [`espn_wbb_conferences`](../wbb/reference/site/other.md#espn_wbb_conferences) lists the conference groups with their `group_id`s (handy for filtering).
 
 
 ```python
@@ -638,7 +638,7 @@ out
 
 ### Recipe 2 — BPI matchup preview for a game 🔮
 
-[`espn_wbb_game_predictor`](../wbb/reference/core/game.md#espn_wbb_game_predictor) gives ESPN's BPI-based projection for a single game — matchup quality, projected game score, and each side's predicted point total. Here's the championship preview.
+[`espn_wbb_game_predictor`](../wbb/reference/core/game-2.md#espn_wbb_game_predictor) gives ESPN's BPI-based projection for a single game — matchup quality, projected game score, and each side's predicted point total. Here's the championship preview.
 
 
 ```python
@@ -771,7 +771,7 @@ offense
 
 ### Recipe 5 — A program's full season slate 🗓️
 
-[`espn_wbb_team_schedule`](../wbb/reference/site.md#espn_wbb_team_schedule) returns one program's complete season — every game with its date, matchup short name, and season type. Here's UConn's 2024-25 road to the title (`team_id=2509`).
+[`espn_wbb_team_schedule`](../wbb/reference/site/team.md#espn_wbb_team_schedule) returns one program's complete season — every game with its date, matchup short name, and season type. Here's UConn's 2024-25 road to the title (`team_id=2509`).
 
 
 ```python
@@ -1179,7 +1179,7 @@ lineups = ncaa_wbb_lineups(game_id)       # five-player stints
 ## 🎉 Where to go next
 
 - Pass `return_as_pandas=True` to any wrapper for a pandas frame.
-- **Premium analytics**: [`espn_wbb_season_powerindex`](../wbb/reference/core/season.md#espn_wbb_season_powerindex), [`espn_wbb_game_probabilities`](../wbb/reference/core/game.md#espn_wbb_game_probabilities), and [`espn_wbb_rankings`](../wbb/reference/site.md#espn_wbb_rankings) are the deep cuts.
+- **Premium analytics**: [`espn_wbb_season_powerindex`](../wbb/reference/core/season.md#espn_wbb_season_powerindex), [`espn_wbb_game_probabilities`](../wbb/reference/core/game.md#espn_wbb_game_probabilities), and [`espn_wbb_rankings`](../wbb/reference/site/other.md#espn_wbb_rankings) are the deep cuts.
 - **Full reference**: the WBB pages — [core](../wbb/reference/core.md), [site](../wbb/reference/site.md), [web](../wbb/reference/web.md), [additional](../wbb/reference/additional.md), and [loaders](../wbb/reference/loaders.md).
 - `dir(sdv.wbb)` shows the full 100+ endpoint surface (player gamelogs, splits, depth charts, transactions, recruits, and more).
 - Men's side? See the parallel [`06_mbb_intro.ipynb`](06_mbb_intro.md).

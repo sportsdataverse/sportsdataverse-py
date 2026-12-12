@@ -231,7 +231,7 @@ Retrieve franchise data.
 
 | col_name | type | description |
 |---|---|---|
-| `id` | Int64 | Unique player identifier. |
+| `id` | Int64 | ESPN numeric identifier of the franchise. |
 | `full_name` | String | Player full name. |
 | `team_common_name` | String | Team common (nickname) name. |
 | `team_place_name` | String | Team place (city/location) name. |

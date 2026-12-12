@@ -1,7 +1,7 @@
 ---
 title: "College football — ESPN core API (v2) — Other"
 sidebar_label: "Other"
-sidebar_position: 4
+sidebar_position: 6
 description: "College football — ESPN core API (v2) — Other — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---
@@ -24,66 +24,66 @@ League root.
 
 | col_name | type | description |
 |---|---|---|
-| `$ref` | String |  |
-| `abbreviation` | String | Metric abbreviation. |
-| `color` | String | Primary team color (hex, no `#`). |
-| `display_name` | String | Human-readable metric name. |
-| `gender` | String |  |
-| `guid` | String | ESPN athlete GUID. |
-| `id` | Int64 | 247Sports referencing id for the recruit. |
-| `is_tournament` | Boolean |  |
-| `links` | String |  |
-| `logos` | String | Team logos. |
-| `name` | String | Position name (e.g. `Quarterback`). |
-| `short_name` | String | Ranking source short name (e.g. `AP Poll`). |
-| `slug` | String | URL slug for the team. |
-| `uid` | String | ESPN global unique identifier. |
-| `athletes_$ref` | String |  |
-| `awards_$ref` | String |  |
-| `calendar_$ref` | String |  |
-| `draft_$ref` | String |  |
-| `events_$ref` | String |  |
-| `franchises_$ref` | String |  |
-| `group_$ref` | String |  |
-| `groups_$ref` | String |  |
-| `leaders_$ref` | String |  |
-| `notes_$ref` | String |  |
-| `rankings_$ref` | String |  |
-| `season_$ref` | String |  |
-| `season_athletes_$ref` | String |  |
-| `season_coaches_$ref` | String |  |
-| `season_display_name` | String |  |
-| `season_end_date` | String |  |
-| `season_futures_$ref` | String |  |
-| `season_power_index_leaders_$ref` | String |  |
-| `season_power_indexes_$ref` | String |  |
-| `season_rankings_$ref` | String |  |
-| `season_start_date` | String |  |
-| `season_type_$ref` | String |  |
-| `season_type_abbreviation` | String |  |
-| `season_type_corrections_$ref` | String |  |
-| `season_type_end_date` | String |  |
-| `season_type_groups_$ref` | String |  |
-| `season_type_has_groups` | Boolean |  |
-| `season_type_has_legs` | Boolean |  |
-| `season_type_has_standings` | Boolean |  |
-| `season_type_id` | Int64 |  |
-| `season_type_name` | String |  |
-| `season_type_slug` | String |  |
-| `season_type_start_date` | String |  |
-| `season_type_type` | Int64 |  |
-| `season_type_weeks_$ref` | String |  |
-| `season_type_year` | Int64 |  |
-| `season_types_$ref` | String |  |
-| `season_types_count` | Int64 |  |
-| `season_types_items` | String |  |
-| `season_types_page_count` | Int64 |  |
-| `season_types_page_index` | Int64 |  |
-| `season_types_page_size` | Int64 |  |
-| `season_year` | Int64 |  |
-| `seasons_$ref` | String |  |
-| `teams_$ref` | String |  |
-| `transactions_$ref` | String |  |
+| `$ref` | String | URL of the ESPN Core API resource for this league record (e.g., the NBA league root). |
+| `abbreviation` | String | Short abbreviation of the league (e.g., "NBA"). |
+| `color` | String | Primary brand color of the league, as a hex RGB string without the leading hash (e.g., "253b73"). |
+| `display_name` | String | Display name of the league (e.g., "NBA"). |
+| `gender` | String | Gender of the league's competitors, as an uppercase string (e.g., "MALE"). |
+| `guid` | String | ESPN globally unique identifier (UUID) for the league. |
+| `id` | Int64 | ESPN numeric identifier for the league (e.g., 46 for the NBA). |
+| `is_tournament` | Boolean | Whether the league is a tournament-style competition rather than a standing league. |
+| `links` | String | JSON-encoded list of link nodes for the league's ESPN web pages, each with href, text, rel, language and access flags. |
+| `logos` | String | JSON-encoded list of league logo image nodes, each with href, width, height, rel and last-updated timestamp. |
+| `name` | String | Full official name of the league (e.g., "National Basketball Association"). |
+| `short_name` | String | Short name of the league (e.g., "NBA"). |
+| `slug` | String | URL-friendly lowercase identifier for the league (e.g., "nba"). |
+| `uid` | String | ESPN universal identifier for the league, combining sport and league ids (e.g., "s:40~l:46"). |
+| `athletes_$ref` | String | URL of the ESPN Core API athletes resource for the league. |
+| `awards_$ref` | String | URL of the ESPN Core API awards resource for the league. |
+| `calendar_$ref` | String | URL of the ESPN Core API calendar resource for the league. |
+| `draft_$ref` | String | URL of the ESPN Core API draft resource for the league's current season. |
+| `events_$ref` | String | URL of the ESPN Core API events resource listing the league's games. |
+| `franchises_$ref` | String | URL of the ESPN Core API franchises resource for the league. |
+| `group_$ref` | String | URL of the ESPN Core API group resource (league-level group within the current season type). |
+| `groups_$ref` | String | URL of the ESPN Core API groups resource (conferences/divisions) for the current season type. |
+| `leaders_$ref` | String | URL of the ESPN Core API statistical leaders resource for the league. |
+| `notes_$ref` | String | URL of the ESPN Core API notes resource for the league. |
+| `rankings_$ref` | String | URL of the ESPN Core API rankings resource for the league. |
+| `season_$ref` | String | URL of the ESPN Core API resource for the league's current season. |
+| `season_athletes_$ref` | String | URL of the ESPN Core API athletes resource for the current season. |
+| `season_coaches_$ref` | String | URL of the ESPN Core API coaches resource for the current season. |
+| `season_display_name` | String | Display label of the current season (e.g., "2026-27"). |
+| `season_end_date` | String | End date and time of the current season as an ISO 8601 UTC timestamp (e.g., "2027-06-26T06:59Z"). |
+| `season_futures_$ref` | String | URL of the ESPN Core API futures (betting odds) resource for the current season. |
+| `season_power_index_leaders_$ref` | String | URL of the ESPN Core API power index leaders resource for the current season. |
+| `season_power_indexes_$ref` | String | URL of the ESPN Core API power indexes resource for the current season. |
+| `season_rankings_$ref` | String | URL of the ESPN Core API rankings resource for the current season. |
+| `season_start_date` | String | Start date and time of the current season as an ISO 8601 UTC timestamp (e.g., "2026-09-30T07:00Z"). |
+| `season_type_$ref` | String | URL of the ESPN Core API resource for the current season type (e.g., preseason, regular season). |
+| `season_type_abbreviation` | String | Short abbreviation of the current season type (e.g., "pre"). |
+| `season_type_corrections_$ref` | String | URL of the ESPN Core API corrections resource for the current season type. |
+| `season_type_end_date` | String | End date and time of the current season type as an ISO 8601 UTC timestamp (e.g., "2026-10-20T06:59Z"). |
+| `season_type_groups_$ref` | String | URL of the ESPN Core API groups resource for the current season type. |
+| `season_type_has_groups` | Boolean | Whether the current season type has groups (conferences/divisions). |
+| `season_type_has_legs` | Boolean | Whether the current season type is split into legs. |
+| `season_type_has_standings` | Boolean | Whether standings are published for the current season type. |
+| `season_type_id` | Int64 | ESPN identifier of the current season type (e.g., 1 for preseason). |
+| `season_type_name` | String | Name of the current season type (e.g., "Preseason"). |
+| `season_type_slug` | String | URL-friendly identifier of the current season type (e.g., "preseason"). |
+| `season_type_start_date` | String | Start date and time of the current season type as an ISO 8601 UTC timestamp (e.g., "2026-09-30T07:00Z"). |
+| `season_type_type` | Int64 | Numeric code of the current season type (e.g., 1 for preseason). |
+| `season_type_weeks_$ref` | String | URL of the ESPN Core API weeks resource for the current season type. |
+| `season_type_year` | Int64 | Season year the current season type belongs to (e.g., 2027). |
+| `season_types_$ref` | String | URL of the ESPN Core API resource listing all season types for the current season. |
+| `season_types_count` | Int64 | Total number of season types in the current season (e.g., 5). |
+| `season_types_items` | String | JSON-encoded list of season type nodes for the current season, each with id, name, abbreviation, dates, and links to groups, weeks and corrections. |
+| `season_types_page_count` | Int64 | Total number of pages in the season types listing. |
+| `season_types_page_index` | Int64 | Index of the current page of the season types listing (1-based). |
+| `season_types_page_size` | Int64 | Number of season types returned per page in the listing. |
+| `season_year` | Int64 | Year identifying the current season, the calendar year in which it ends (e.g., 2027 for 2026-27). |
+| `seasons_$ref` | String | URL of the ESPN Core API resource listing all seasons for the league. |
+| `teams_$ref` | String | URL of the ESPN Core API teams resource for the league's current season. |
+| `transactions_$ref` | String | URL of the ESPN Core API transactions resource for the league. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -119,7 +119,7 @@ Seasons.
 
 | col_name | type | description |
 |---|---|---|
-| `$ref` | String |  |
+| `$ref` | String | URL of the ESPN Core API season resource that this row links to (e.g., ".../leagues/nba/seasons/2027"). |
 | `count` | Int64 | Total items in the ESPN collection across every page (the page envelope's count), the same on every row; more than the row count means this is one page of several (pass the wrapper's limit= or page=). |
 | `page_count` | Int64 | Pages the collection spans at the requested limit (the page envelope's pageCount), the same on every row; above 1 means rows are missing from this frame. |
 
@@ -158,7 +158,7 @@ Season groups.
 
 | col_name | type | description |
 |---|---|---|
-| `$ref` | String |  |
+| `$ref` | String | URL of the ESPN Core API resource for a season group (e.g., a conference or division) within the season, as listed in the collection's items. |
 | `count` | Int64 | Total items in the ESPN collection across every page (the page envelope's count), the same on every row; more than the row count means this is one page of several (pass the wrapper's limit= or page=). |
 | `page_count` | Int64 | Pages the collection spans at the requested limit (the page envelope's pageCount), the same on every row; above 1 means rows are missing from this frame. |
 
@@ -196,12 +196,12 @@ Season futures.
 
 | col_name | type | description |
 |---|---|---|
-| `$ref` | String |  |
-| `display_name` | String | Human-readable metric name. |
-| `futures` | String |  |
-| `id` | Int64 | 247Sports referencing id for the recruit. |
-| `name` | String | Position name (e.g. `Quarterback`). |
-| `type` | String | Record-type category (e.g. `total`, `home`, `road`). |
+| `$ref` | String | URL of the ESPN Core API resource for this season futures market (e.g., the league championship winner market for a given season). |
+| `display_name` | String | Human-readable label for the futures market (e.g., "NBA Championship Winner"). |
+| `futures` | String | JSON-encoded list of futures entries for the market, each with the odds provider (id, name, priority, active flag) and the sportsbook lines pairing a team reference with its odds value (e.g., "+440"). |
+| `id` | Int64 | Numeric ESPN identifier for the futures market (e.g., 2564). |
+| `name` | String | Short name of the futures market (e.g., "NBA - Winner"). |
+| `type` | String | Machine-readable key for the kind of futures market (e.g., "winLeague"). |
 | `count` | Int64 | Total items in the ESPN collection across every page (the page envelope's count), the same on every row; more than the row count means this is one page of several (pass the wrapper's limit= or page=). |
 | `page_count` | Int64 | Pages the collection spans at the requested limit (the page envelope's pageCount), the same on every row; above 1 means rows are missing from this frame. |
 
@@ -219,53 +219,6 @@ Season futures.
 
 ```python
 espn_cfb_futures(season=2024)
-```
-
-## espn_cfb_team_powerindex
-
-Season power index.
-
-**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/college-football/seasons/{season}/powerindex[/{team_id}]`
-
-**Valid URL:** [https://sports.core.api.espn.com/v2/sports/football/leagues/college-football/seasons/2024/powerindex](https://sports.core.api.espn.com/v2/sports/football/leagues/college-football/seasons/2024/powerindex)
-
-| API Parameter | Python | Pattern | Required | Nullable | Description |
-|---|---|:---:|:---:|:---:|---|
-| `season` | `season` |  | `Y` |  | season path parameter. |
-| `team_id` | `team_id` |  |  | `Y` | team_id path parameter. |
-
-### Returns {#espn_cfb_team_powerindex-returns}
-
-**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
-
-| col_name | type | description |
-|---|---|---|
-| `last_updated` | String | Timestamp ESPN last refreshed the power index. |
-| `max_game_date` | String |  |
-| `run_cutoff_date` | String |  |
-| `run_date_time_key` | Int64 |  |
-| `season` | Int64 | Season (4-digit year). |
-| `season_type` | Int64 | ESPN season type (2 = regular, 3 = postseason). |
-| `stats` | String |  |
-| `league_$ref` | String |  |
-| `team_$ref` | String |  |
-| `count` | Int64 | Total items in the ESPN collection across every page (the page envelope's count), the same on every row; more than the row count means this is one page of several (pass the wrapper's limit= or page=). |
-| `page_count` | Int64 | Pages the collection spans at the requested limit (the page envelope's pageCount), the same on every row; above 1 means rows are missing from this frame. |
-
-**`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
-
-### Raises {#espn_cfb_team_powerindex-raises}
-
-| Exception | Description |
-|---|---|
-| `NoDataError` | The host answered 404 -- the requested resource does not exist. |
-| `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
-| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
-
-### Example {#espn_cfb_team_powerindex-example}
-
-```python
-espn_cfb_team_powerindex(season=2024)
 ```
 
 ## espn_cfb_games
@@ -287,7 +240,7 @@ Events.
 
 | col_name | type | description |
 |---|---|---|
-| `$ref` | String |  |
+| `$ref` | String | URL of the ESPN Core API event resource the row links to, e.g. "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/events/{event_id}". |
 | `count` | Int64 | Total items in the ESPN collection across every page (the page envelope's count), the same on every row; more than the row count means this is one page of several (pass the wrapper's limit= or page=). |
 | `page_count` | Int64 | Pages the collection spans at the requested limit (the page envelope's pageCount), the same on every row; above 1 means rows are missing from this frame. |
 
@@ -325,19 +278,19 @@ Event.
 
 | col_name | type | description |
 |---|---|---|
-| `$ref` | String |  |
-| `competitions` | String |  |
-| `date` | String | Date of the poll release. |
-| `id` | Int64 | 247Sports referencing id for the recruit. |
-| `links` | String |  |
-| `name` | String | Position name (e.g. `Quarterback`). |
-| `short_name` | String | Ranking source short name (e.g. `AP Poll`). |
-| `time_valid` | Boolean |  |
-| `uid` | String | ESPN global unique identifier. |
-| `venues` | String |  |
-| `league_$ref` | String |  |
-| `season_$ref` | String |  |
-| `season_type_$ref` | String |  |
+| `$ref` | String | URL of the ESPN Core API resource for this event (game), the canonical link to the event record. |
+| `competitions` | String | JSON-encoded list of the event's competition nodes, each holding the matchup details (teams, status, and similar) for the game. |
+| `date` | String | Scheduled start date and time of the event in ISO 8601 UTC form (e.g., "2025-10-22T00:00Z"). |
+| `id` | Int64 | ESPN numeric identifier for the event (game). |
+| `links` | String | JSON-encoded list of web link objects for the event, each with a relation type and an href URL. |
+| `name` | String | Full event name, normally the matchup written as away team at home team. |
+| `short_name` | String | Abbreviated event name using team abbreviations, normally away at home. |
+| `time_valid` | Boolean | Whether the event's scheduled start time is confirmed. True means the listed time is valid, and false means it is a placeholder. |
+| `uid` | String | ESPN universal identifier string for the event, which combines the sport, league and event id. |
+| `venues` | String | JSON-encoded list of venue nodes where the event is played, with fields such as venue name, address and indoor flag. |
+| `league_$ref` | String | URL of the ESPN Core API league resource (e.g., the NBA) that the event belongs to. |
+| `season_$ref` | String | URL of the ESPN Core API season resource that the event belongs to. |
+| `season_type_$ref` | String | URL of the ESPN Core API season type resource (e.g., regular season or postseason) that the event belongs to. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -354,128 +307,6 @@ Event.
 ```python
 espn_cfb_game(event_id='401584793')
 ```
-
-## espn_cfb_teams_core
-
-Teams core.
-
-**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/college-football/teams`
-
-**Valid URL:** [https://sports.core.api.espn.com/v2/sports/football/leagues/college-football/teams?limit=1000&page=1](https://sports.core.api.espn.com/v2/sports/football/leagues/college-football/teams?limit=1000&page=1)
-
-| API Parameter | Python | Pattern | Required | Nullable | Description |
-|---|---|:---:|:---:|:---:|---|
-| `limit` | `limit` |  |  | `Y` | Maximum number of items to return. |
-| `page` | `page` |  |  | `Y` | page query parameter. |
-
-### Returns {#espn_cfb_teams_core-returns}
-
-**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
-
-| col_name | type | description |
-|---|---|---|
-| `$ref` | String | Core v2 URL of one team in the league (.../teams/{team_id}); one row per team on the requested page. |
-| `count` | Int64 | Total items in the ESPN collection across every page (the page envelope's count), the same on every row; more than the row count means this is one page of several (pass the wrapper's limit= or page=). |
-| `page_count` | Int64 | Pages the collection spans at the requested limit (the page envelope's pageCount), the same on every row; above 1 means rows are missing from this frame. |
-
-**`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
-
-### Raises {#espn_cfb_teams_core-raises}
-
-| Exception | Description |
-|---|---|
-| `NoDataError` | The host answered 404 -- the requested resource does not exist. |
-| `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
-| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
-
-### Example {#espn_cfb_teams_core-example}
-
-```python
-espn_cfb_teams_core()
-```
-
-### See Also {#espn_cfb_teams_core-see-also}
-
-- [`espn_cfb_teams_site`](../site/team.md#espn_cfb_teams_site) — the team list itself, with names and ids (Site v2).
-
-## espn_cfb_team_core
-
-Team core.
-
-**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/college-football/teams/{team_id}`
-
-**Valid URL:** [https://sports.core.api.espn.com/v2/sports/football/leagues/college-football/teams/4](https://sports.core.api.espn.com/v2/sports/football/leagues/college-football/teams/4)
-
-| API Parameter | Python | Pattern | Required | Nullable | Description |
-|---|---|:---:|:---:|:---:|---|
-| `team_id` | `team_id` |  | `Y` |  | team_id path parameter. |
-
-### Returns {#espn_cfb_team_core-returns}
-
-**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
-
-| col_name | type | description |
-|---|---|---|
-| `$ref` | String |  |
-| `abbreviation` | String | Metric abbreviation. |
-| `alternate_color` | String | Alternate team color (hex, no `#`). |
-| `color` | String | Primary team color (hex, no `#`). |
-| `display_name` | String | Human-readable metric name. |
-| `guid` | String | ESPN athlete GUID. |
-| `id` | Int64 | 247Sports referencing id for the recruit. |
-| `is_active` | Boolean | Whether the team is currently active. |
-| `is_all_star` | Boolean | Whether the team is an all-star team. |
-| `links` | String |  |
-| `location` | String | Team location / school name. |
-| `logos` | String | Team logos. |
-| `name` | String | Position name (e.g. `Quarterback`). |
-| `short_display_name` | String | Short human-readable metric name. |
-| `slug` | String | URL slug for the team. |
-| `uid` | String | ESPN global unique identifier. |
-| `against_the_spread_records_$ref` | String |  |
-| `athletes_$ref` | String |  |
-| `awards_$ref` | String |  |
-| `coaches_$ref` | String |  |
-| `depth_charts_$ref` | String |  |
-| `events_$ref` | String |  |
-| `franchise_$ref` | String |  |
-| `groups_$ref` | String |  |
-| `injuries_$ref` | String |  |
-| `notes_$ref` | String |  |
-| `odds_records_$ref` | String |  |
-| `ranks_$ref` | String |  |
-| `record_$ref` | String |  |
-| `transactions_$ref` | String |  |
-| `venue_$ref` | String |  |
-| `venue_address_city` | String |  |
-| `venue_address_state` | String |  |
-| `venue_full_name` | String |  |
-| `venue_grass` | Boolean | Whether the home venue has a grass surface. |
-| `venue_guid` | String |  |
-| `venue_id` | Int64 | Referencing venue id. |
-| `venue_images` | String |  |
-| `venue_indoor` | Boolean | Whether the home venue is indoors. |
-| `venue_short_name` | String |  |
-
-**`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
-
-### Raises {#espn_cfb_team_core-raises}
-
-| Exception | Description |
-|---|---|
-| `NoDataError` | The host answered 404 -- the requested resource does not exist. |
-| `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
-| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
-
-### Example {#espn_cfb_team_core-example}
-
-```python
-espn_cfb_team_core(team_id='4')
-```
-
-### See Also {#espn_cfb_team_core-see-also}
-
-- [`espn_cfb_team`](../site/team.md#espn_cfb_team) — the same team from Site v2.
 
 ## espn_cfb_venues
 
@@ -495,7 +326,7 @@ Venues.
 
 | col_name | type | description |
 |---|---|---|
-| `$ref` | String |  |
+| `$ref` | String | URL of the ESPN Core API venue resource this row links to (e.g., "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/venues/14"), which returns the venue's full details. |
 | `count` | Int64 | Total items in the ESPN collection across every page (the page envelope's count), the same on every row; more than the row count means this is one page of several (pass the wrapper's limit= or page=). |
 | `page_count` | Int64 | Pages the collection spans at the requested limit (the page envelope's pageCount), the same on every row; above 1 means rows are missing from this frame. |
 
@@ -533,13 +364,13 @@ Venue.
 
 | col_name | type | description |
 |---|---|---|
-| `$ref` | String |  |
-| `full_name` | String | Venue full name (e.g. `Tenney Stadium`). |
-| `grass` | Boolean | TRUE/FALSE response on whether the field is grass or not. |
-| `guid` | String | ESPN athlete GUID. |
-| `id` | Int64 | 247Sports referencing id for the recruit. |
+| `$ref` | String | URL of the ESPN Core API venue resource this row links to (e.g., "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/venues/3663"). |
+| `full_name` | String | Full official name of the venue (e.g., "Burke-Tarr Stadium"). |
+| `grass` | Boolean | Whether the venue's playing surface is natural grass (true) or artificial turf (false). |
+| `guid` | String | ESPN globally unique identifier (UUID string) for the venue. |
+| `id` | Int64 | ESPN numeric identifier for the venue, used in the Core API venue URL (e.g., 3663). |
 | `images` | String |  |
-| `indoor` | Boolean | `TRUE` if the venue is indoors. |
+| `indoor` | Boolean | Whether the venue is an indoor (enclosed or domed) stadium (true) or an outdoor one (false). |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -575,7 +406,7 @@ Franchises.
 
 | col_name | type | description |
 |---|---|---|
-| `$ref` | String |  |
+| `$ref` | String | URL of the ESPN Core API franchise resource this row links to (e.g., "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/franchises/1"), which returns that franchise's full record. |
 | `count` | Int64 | Total items in the ESPN collection across every page (the page envelope's count), the same on every row; more than the row count means this is one page of several (pass the wrapper's limit= or page=). |
 | `page_count` | Int64 | Pages the collection spans at the requested limit (the page envelope's pageCount), the same on every row; above 1 means rows are missing from this frame. |
 
@@ -613,28 +444,28 @@ Franchise.
 
 | col_name | type | description |
 |---|---|---|
-| `$ref` | String |  |
-| `abbreviation` | String | Metric abbreviation. |
-| `color` | String | Primary team color (hex, no `#`). |
-| `display_name` | String | Human-readable metric name. |
-| `id` | Int64 | 247Sports referencing id for the recruit. |
-| `is_active` | Boolean | Whether the team is currently active. |
-| `location` | String | Team location / school name. |
-| `name` | String | Position name (e.g. `Quarterback`). |
-| `short_display_name` | String | Short human-readable metric name. |
-| `slug` | String | URL slug for the team. |
-| `uid` | String | ESPN global unique identifier. |
-| `team_$ref` | String |  |
-| `venue_$ref` | String |  |
-| `venue_address_city` | String |  |
-| `venue_address_state` | String |  |
-| `venue_full_name` | String |  |
-| `venue_grass` | Boolean | Whether the home venue has a grass surface. |
-| `venue_guid` | String |  |
-| `venue_id` | Int64 | Referencing venue id. |
-| `venue_images` | String |  |
-| `venue_indoor` | Boolean | Whether the home venue is indoors. |
-| `venue_short_name` | String |  |
+| `$ref` | String | URL of the ESPN Core API franchise resource for this franchise. |
+| `abbreviation` | String | Short alphabetic code for the franchise (e.g., "BOS"). |
+| `color` | String | Primary brand color of the franchise as a hex RGB string without the leading hash (e.g., "008348"). |
+| `display_name` | String | Full franchise name combining location and nickname (e.g., "Boston Celtics"). |
+| `id` | Int64 | ESPN numeric identifier of the franchise. |
+| `is_active` | Boolean | Whether the franchise is currently active in the league. |
+| `location` | String | City or region the franchise represents (e.g., "Boston"). |
+| `name` | String | Franchise nickname without the location (e.g., "Celtics"). |
+| `short_display_name` | String | Shortened display name for the franchise, usually the nickname (e.g., "Celtics"). |
+| `slug` | String | Lowercase hyphenated URL-friendly identifier for the franchise (e.g., "boston-celtics"). |
+| `uid` | String | ESPN universal identifier for the franchise, composed of sport, league and franchise ids (e.g., "s:40~l:46~f:2"). |
+| `team_$ref` | String | URL of the ESPN Core API season-specific team resource linked to this franchise. |
+| `venue_$ref` | String | URL of the ESPN Core API venue resource for the franchise's home arena. |
+| `venue_address_city` | String | City where the franchise's home venue is located (e.g., "Boston"). |
+| `venue_address_state` | String | Two-letter state abbreviation where the home venue is located (e.g., "MA"). |
+| `venue_full_name` | String | Full official name of the franchise's home venue (e.g., "TD Garden"). |
+| `venue_grass` | Boolean | Whether the home venue has a natural grass playing surface; false for indoor venues such as basketball arenas. |
+| `venue_guid` | String | Globally unique identifier (GUID) of the home venue. |
+| `venue_id` | Int64 | ESPN numeric identifier of the home venue. |
+| `venue_images` | String | JSON-encoded list of image nodes for the home venue, each with alt text, height, width, href URL and rel tags. |
+| `venue_indoor` | Boolean | Whether the home venue is an indoor facility. |
+| `venue_short_name` | String | Abbreviated or alternate name of the home venue (e.g., "TD Banknorth Garden"). |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -670,16 +501,16 @@ Coach.
 
 | col_name | type | description |
 |---|---|---|
-| `$ref` | String |  |
-| `career_records` | String |  |
-| `coach_seasons` | String |  |
-| `experience` | Int64 | Years of experience ESPN credits the coach. |
-| `first_name` | String | Athlete first name. |
-| `id` | Int64 | 247Sports referencing id for the recruit. |
-| `last_name` | String | Athlete last name. |
-| `uid` | String | ESPN global unique identifier. |
-| `birth_place_city` | String |  |
-| `birth_place_state` | String |  |
+| `$ref` | String | URL of the ESPN Core API coach resource for this coach or manager, including the coach id and a language query parameter. |
+| `career_records` | String | JSON-encoded list of '$ref' links to the ESPN Core API career record resources for this coach. |
+| `coach_seasons` | String | JSON-encoded list of '$ref' links to the ESPN Core API coach-season resources, one per season in which the coach managed. |
+| `experience` | Int64 | Number of years of experience the coach has, as an integer (e.g., 2). |
+| `first_name` | String | Coach's given name (e.g., "Lee"). |
+| `id` | Int64 | ESPN numeric identifier for the coach, as used in the Core API coach URL. |
+| `last_name` | String | Coach's family name (e.g., "Mazzilli"). |
+| `uid` | String | ESPN universal identifier for the coach, combining sport, league and coach ids (e.g., "s:1~l:10~co:1"). |
+| `birth_place_city` | String | City where the coach was born (e.g., "Brooklyn"). |
+| `birth_place_state` | String | Two-letter state abbreviation of the coach's birthplace (e.g., "NY"). |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -716,14 +547,14 @@ Coach record.
 
 | col_name | type | description |
 |---|---|---|
-| `$ref` | String |  |
-| `display_value` | String | Display-formatted metric value as shown on ESPN. |
-| `id` | Int64 | 247Sports referencing id for the recruit. |
-| `name` | String | Position name (e.g. `Quarterback`). |
-| `stats` | String |  |
-| `summary` | String | Win-loss summary string (e.g. `2-0`). |
-| `type` | String | Record-type category (e.g. `total`, `home`, `road`). |
-| `value` | Float64 | Metric value. |
+| `$ref` | String | URL of the ESPN Core API resource for this coach's record (e.g., the MLB coach record endpoint for a given coach id). |
+| `display_value` | String | Win-loss record as a display string for this record split (e.g., "129-140"). |
+| `id` | Int64 | Identifier of the record split within the coach's records (e.g., 0 for the overall total). |
+| `name` | String | Name of the record split (e.g., "Total"). |
+| `stats` | String | JSON-encoded list of stat objects for this record split, each with name, displayName, abbreviation, description, type and numeric value (e.g., wins and losses). |
+| `summary` | String | Short text summary of the coach's record for this split, as wins-losses (e.g., "129-140"). |
+| `type` | String | Type label of the record split (e.g., "Total"). |
+| `value` | Float64 | Winning percentage for this record split as a decimal fraction between 0 and 1 (e.g., 0.4796). |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -794,7 +625,7 @@ Positions.
 
 | col_name | type | description |
 |---|---|---|
-| `$ref` | String |  |
+| `$ref` | String | URL of the ESPN Core API position resource this row links to (e.g., http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/positions/0), which holds the position's details. |
 | `count` | Int64 | Total items in the ESPN collection across every page (the page envelope's count), the same on every row; more than the row count means this is one page of several (pass the wrapper's limit= or page=). |
 | `page_count` | Int64 | Pages the collection spans at the requested limit (the page envelope's pageCount), the same on every row; above 1 means rows are missing from this frame. |
 
@@ -832,13 +663,13 @@ Position.
 
 | col_name | type | description |
 |---|---|---|
-| `$ref` | String |  |
-| `abbreviation` | String | Metric abbreviation. |
-| `display_name` | String | Human-readable metric name. |
-| `id` | Int64 | 247Sports referencing id for the recruit. |
-| `leaf` | Boolean | `TRUE` for a most-specific (leaf) position. |
-| `name` | String | Position name (e.g. `Quarterback`). |
-| `parent_$ref` | String |  |
+| `$ref` | String | URL of the ESPN Core API position resource for this position (e.g., Point Guard). |
+| `abbreviation` | String | Short code for the position (e.g., "PG"). |
+| `display_name` | String | Full human-readable label for the position (e.g., "Point Guard"). |
+| `id` | Int64 | ESPN numeric identifier for the position within the positions resource (e.g., 1). |
+| `leaf` | Boolean | Whether the position is a leaf in the position hierarchy, meaning it has no more specific child positions; TRUE for specific positions like Point Guard. |
+| `name` | String | Name of the position as ESPN labels it (e.g., "Point Guard"). |
+| `parent_$ref` | String | URL of the ESPN Core API position resource for this position's parent in the hierarchy, such as a broader position group (e.g., Guard). |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -874,7 +705,7 @@ Tournaments.
 
 | col_name | type | description |
 |---|---|---|
-| `$ref` | String |  |
+| `$ref` | String | URL of the ESPN Core API tournament resource this row links to (e.g., "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/tournaments/1"). |
 | `count` | Int64 | Total items in the ESPN collection across every page (the page envelope's count), the same on every row; more than the row count means this is one page of several (pass the wrapper's limit= or page=). |
 | `page_count` | Int64 | Pages the collection spans at the requested limit (the page envelope's pageCount), the same on every row; above 1 means rows are missing from this frame. |
 
@@ -912,7 +743,7 @@ Awards.
 
 | col_name | type | description |
 |---|---|---|
-| `$ref` | String |  |
+| `$ref` | String | URL of the ESPN Core API resource for an individual award (e.g., an award entry under the league's awards collection), which can be fetched for the award's details. |
 | `count` | Int64 | Total items in the ESPN collection across every page (the page envelope's count), the same on every row; more than the row count means this is one page of several (pass the wrapper's limit= or page=). |
 | `page_count` | Int64 | Pages the collection spans at the requested limit (the page envelope's pageCount), the same on every row; above 1 means rows are missing from this frame. |
 
@@ -950,11 +781,11 @@ Award.
 
 | col_name | type | description |
 |---|---|---|
-| `count` | Int64 | Total number of players in the season index. |
-| `items` | String |  |
-| `page_count` | Int64 | Total number of pages in the season index. |
-| `page_index` | Int64 |  |
-| `page_size` | Int64 |  |
+| `count` | Int64 | Total number of award records matching the request across all pages; 0 when the response contains no awards. |
+| `items` | String | JSON-encoded list of award entries returned for the request, typically ESPN Core API reference links to individual award resources. |
+| `page_count` | Int64 | Total number of pages available for the award listing at the current page size. |
+| `page_index` | Int64 | Page number of this response within the paginated award listing, starting at 0 in this payload. |
+| `page_size` | Int64 | Maximum number of award items returned per page (e.g., 25). |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -1094,18 +925,18 @@ Talentpicks.
 
 | col_name | type | description |
 |---|---|---|
-| `pick_competition_$ref` | String |  |
-| `pick_competitor_$ref` | String |  |
-| `pick_correct` | Boolean |  |
-| `pick_person_display_name` | String |  |
-| `pick_person_first_name` | String |  |
-| `pick_person_headshot_alt` | String |  |
-| `pick_person_headshot_href` | String |  |
-| `pick_person_id` | Int64 |  |
-| `pick_person_last_name` | String |  |
-| `week_record_display_value` | String |  |
-| `week_record_season_$ref` | String |  |
-| `week_record_stats` | String |  |
+| `pick_competition_$ref` | String | URL of the ESPN Core API event (competition) resource the expert's pick applies to. |
+| `pick_competitor_$ref` | String | URL of the ESPN Core API competitor resource for the team the expert picked to win the game. |
+| `pick_correct` | Boolean | Whether the expert's pick turned out correct (true) or incorrect (false) once the game was decided. |
+| `pick_person_display_name` | String | Full display name of the expert (analyst or columnist) who made the pick (e.g., "Matt Bowen"). |
+| `pick_person_first_name` | String | First name of the expert who made the pick (e.g., "Matt"). |
+| `pick_person_headshot_alt` | String | Alt text for the expert's headshot image, typically the expert's full name. |
+| `pick_person_headshot_href` | String | URL of the expert's headshot image on ESPN's CDN. |
+| `pick_person_id` | Int64 | ESPN numeric identifier for the expert who made the pick (e.g., 2329). |
+| `pick_person_last_name` | String | Last name of the expert who made the pick (e.g., "Bowen"). |
+| `week_record_display_value` | String | The expert's win-loss record for the week as display text (e.g., "38-25"). |
+| `week_record_season_$ref` | String | URL of the ESPN Core API season resource that the expert's weekly record belongs to. |
+| `week_record_stats` | String | JSON-encoded list of the expert's weekly record stat entries (e.g., wins and losses), each with name, abbreviation, display value and numeric value. |
 | `count` | Int64 | Total items in the ESPN collection across every page (the page envelope's count), the same on every row; more than the row count means this is one page of several (pass the wrapper's limit= or page=). |
 | `page_count` | Int64 | Pages the collection spans at the requested limit (the page envelope's pageCount), the same on every row; above 1 means rows are missing from this frame. |
 
@@ -1145,7 +976,7 @@ Season recruits.
 
 | col_name | type | description |
 |---|---|---|
-| `$ref` | String |  |
+| `$ref` | String | URL of the ESPN Core API recruit resource for this row's recruit in the season recruiting class, which can be fetched for the full recruit record. |
 | `count` | Int64 | Total items in the ESPN collection across every page (the page envelope's count), the same on every row; more than the row count means this is one page of several (pass the wrapper's limit= or page=). |
 | `page_count` | Int64 | Pages the collection spans at the requested limit (the page envelope's pageCount), the same on every row; above 1 means rows are missing from this frame. |
 
@@ -1182,7 +1013,7 @@ Recruiting years.
 
 | col_name | type | description |
 |---|---|---|
-| `$ref` | String |  |
+| `$ref` | String | URL of the ESPN Core API recruiting year resource for a recruiting class, one per row, e.g. http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/recruiting/2024. |
 | `count` | Int64 | Total items in the ESPN collection across every page (the page envelope's count), the same on every row; more than the row count means this is one page of several (pass the wrapper's limit= or page=). |
 | `page_count` | Int64 | Pages the collection spans at the requested limit (the page envelope's pageCount), the same on every row; above 1 means rows are missing from this frame. |
 
@@ -1222,39 +1053,39 @@ Recruiting athletes.
 
 | col_name | type | description |
 |---|---|---|
-| `$ref` | String |  |
-| `activity` | String |  |
-| `analysis` | String |  |
-| `attributes` | String |  |
-| `grade` | Int64 | ESPN recruit grade (0-100; `0` = not rated). |
-| `grade_display_value` | String | Display-formatted grade (`NR` when not rated). |
-| `recruiting_class` | Int64 | Recruiting class / signing year. |
-| `schools` | String |  |
-| `athlete_alternate_id` | Int64 |  |
-| `athlete_display_name` | String | Player display name. |
-| `athlete_first_name` | String | Player first name. |
-| `athlete_full_name` | String |  |
-| `athlete_height` | Float64 |  |
-| `athlete_high_school_address_address1` | String |  |
-| `athlete_high_school_address_city` | String |  |
-| `athlete_high_school_address_state` | String |  |
-| `athlete_high_school_address_state_abbreviation` | String |  |
-| `athlete_high_school_address_zip_code` | String |  |
-| `athlete_high_school_id` | Int64 |  |
-| `athlete_high_school_name` | String |  |
-| `athlete_high_school_proper_name` | String |  |
-| `athlete_hometown_city` | String |  |
-| `athlete_hometown_state` | String |  |
-| `athlete_hometown_state_abbreviation` | String |  |
-| `athlete_id` | Int64 | ESPN athlete id. |
-| `athlete_last_name` | String | Player last name. |
-| `athlete_links` | String |  |
-| `athlete_position_abbreviation` | String | Player position abbreviation. |
-| `athlete_position_id` | Int64 |  |
-| `athlete_short_name` | String |  |
-| `athlete_weight` | Float64 |  |
-| `status_description` | String |  |
-| `status_id` | Int64 | ESPN commitment status id. |
+| `$ref` | String | URL of the ESPN Core API resource for this recruit's recruiting-class entry in the recruiting rankings. |
+| `activity` | String | Activity indicator for the recruit as reported by ESPN (e.g., "1"); the digest does not define its scale. |
+| `analysis` | String | JSON-encoded list of ESPN analysis entries for the recruit, each with an id and a type (e.g., "raw"). |
+| `attributes` | String | JSON-encoded list of the recruit's ranking attributes, each with an abbreviation, display name, display value, name, type and numeric value (e.g., overall rank "RK"). |
+| `grade` | Int64 | ESPN's numeric scouting grade for the recruit (e.g., 94). |
+| `grade_display_value` | String | Scouting grade formatted as display text (e.g., "94"). |
+| `recruiting_class` | Int64 | Year of the recruiting class the athlete belongs to, generally the year of high school graduation (e.g., 2026). |
+| `schools` | String | JSON-encoded list of schools tied to the recruit, each with a recruiting status, a team $ref link to the ESPN Core API team resource, and a visit timestamp. |
+| `athlete_alternate_id` | Int64 | Alternate numeric identifier for the recruit in ESPN's system (e.g., 5158949). |
+| `athlete_display_name` | String | Recruit's full name as displayed (e.g., "Lamar Brown"). |
+| `athlete_first_name` | String | Recruit's first name (e.g., "Lamar"). |
+| `athlete_full_name` | String | Recruit's full name (e.g., "Lamar Brown"). |
+| `athlete_height` | Float64 | Recruit's height in inches (e.g., 77.0). |
+| `athlete_high_school_address_address1` | String | Street address of the recruit's high school (e.g., "46 Dalrymple Dr"). |
+| `athlete_high_school_address_city` | String | City where the recruit's high school is located (e.g., "Baton Rouge"). |
+| `athlete_high_school_address_state` | String | Full state name where the recruit's high school is located (e.g., "Louisiana"). |
+| `athlete_high_school_address_state_abbreviation` | String | Two-letter state abbreviation for the recruit's high school location (e.g., "LA"). |
+| `athlete_high_school_address_zip_code` | String | ZIP code of the recruit's high school (e.g., "70803"). |
+| `athlete_high_school_id` | Int64 | ESPN identifier for the recruit's high school (e.g., 14166). |
+| `athlete_high_school_name` | String | Name of the recruit's high school (e.g., "University Laboratory School"). |
+| `athlete_high_school_proper_name` | String | Formal name of the recruit's high school (e.g., "University Laboratory School"). |
+| `athlete_hometown_city` | String | City of the recruit's hometown (e.g., "Baton Rouge"). |
+| `athlete_hometown_state` | String | Full state name of the recruit's hometown (e.g., "Louisiana"). |
+| `athlete_hometown_state_abbreviation` | String | Two-letter state abbreviation of the recruit's hometown (e.g., "LA"). |
+| `athlete_id` | Int64 | ESPN recruiting identifier for the athlete (e.g., 256474). |
+| `athlete_last_name` | String | Recruit's last name (e.g., "Brown"). |
+| `athlete_links` | String | JSON-encoded list of ESPN web links for the recruit, such as the player card, each with href, rel, text and language. |
+| `athlete_position_abbreviation` | String | Abbreviation of the recruit's position (e.g., "DT"). |
+| `athlete_position_id` | Int64 | ESPN identifier for the recruit's position (e.g., 7). |
+| `athlete_short_name` | String | Recruit's abbreviated name, first initial and last name (e.g., "L. Brown"). |
+| `athlete_weight` | Float64 | Recruit's weight in pounds (e.g., 285.0). |
+| `status_description` | String | Text description of the recruit's current recruiting status (e.g., "Signed"). |
+| `status_id` | Int64 | Numeric code for the recruit's current recruiting status (e.g., 3 for "Signed"). |
 | `athlete_hometown_zip_code` | String |  |
 | `count` | Int64 | Total items in the ESPN collection across every page (the page envelope's count), the same on every row; more than the row count means this is one page of several (pass the wrapper's limit= or page=). |
 | `page_count` | Int64 | Pages the collection spans at the requested limit (the page envelope's pageCount), the same on every row; above 1 means rows are missing from this frame. |
@@ -1293,7 +1124,7 @@ Recruiting rankings.
 
 | col_name | type | description |
 |---|---|---|
-| `$ref` | String |  |
+| `$ref` | String | URL of the ESPN Core API resource for a recruiting class ranking item, which the row links to. |
 | `count` | Int64 | Total items in the ESPN collection across every page (the page envelope's count), the same on every row; more than the row count means this is one page of several (pass the wrapper's limit= or page=). |
 | `page_count` | Int64 | Pages the collection spans at the requested limit (the page envelope's pageCount), the same on every row; above 1 means rows are missing from this frame. |
 
@@ -1333,7 +1164,7 @@ Season week rankings.
 
 | col_name | type | description |
 |---|---|---|
-| `$ref` | String |  |
+| `$ref` | String | URL of the ESPN Core API resource for a ranking poll in the season-week rankings collection (e.g., the AP Top 25 for that week), which the row links to. |
 | `count` | Int64 | Total items in the ESPN collection across every page (the page envelope's count), the same on every row; more than the row count means this is one page of several (pass the wrapper's limit= or page=). |
 | `page_count` | Int64 | Pages the collection spans at the requested limit (the page envelope's pageCount), the same on every row; above 1 means rows are missing from this frame. |
 
