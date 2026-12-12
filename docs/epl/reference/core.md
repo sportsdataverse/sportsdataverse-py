@@ -1,0 +1,107 @@
+# EPL — ESPN core API (v2)
+
+> EPL — ESPN core API (v2) — endpoint reference in sdv-py, the SportsDataverse Python package.
+
+`sportsdataverse.soccer.epl` — 82 endpoints.
+
+## Game
+
+| Function | Summary |
+|---|---|
+| [espn_epl_game_competition](core/game.md#espn_epl_game_competition) | Event competition. |
+| [espn_epl_game_teams](core/game.md#espn_epl_game_teams) | Event competitors. |
+| [espn_epl_game_team](core/game.md#espn_epl_game_team) | Event competitor. |
+| [espn_epl_game_team_roster](core/game.md#espn_epl_game_team_roster) | Event competitor roster. |
+| [espn_epl_game_team_linescores](core/game.md#espn_epl_game_team_linescores) | Event competitor linescores. |
+| [espn_epl_game_team_statistics](core/game.md#espn_epl_game_team_statistics) | Event competitor statistics. |
+| [espn_epl_game_team_record](core/game.md#espn_epl_game_team_record) | Event competitor record. |
+| [espn_epl_game_team_leaders](core/game.md#espn_epl_game_team_leaders) | Event competitor leaders. |
+| [espn_epl_game_odds](core/game.md#espn_epl_game_odds) | Event odds. |
+| [espn_epl_game_probabilities](core/game.md#espn_epl_game_probabilities) | Event probabilities. |
+| [espn_epl_game_plays](core/game.md#espn_epl_game_plays) | Event plays. |
+| [espn_epl_game_play](core/game.md#espn_epl_game_play) | Event play. |
+| [espn_epl_game_play_personnel](core/game.md#espn_epl_game_play_personnel) | Event play personnel. |
+| [espn_epl_game_situation](core/game.md#espn_epl_game_situation) | Event situation. |
+| [espn_epl_game_status](core/game.md#espn_epl_game_status) | Event status. |
+| [espn_epl_game_officials](core/game.md#espn_epl_game_officials) | Event officials. |
+| [espn_epl_game_broadcasts](core/game.md#espn_epl_game_broadcasts) | Event broadcasts. |
+| [espn_epl_game_predictor](core/game.md#espn_epl_game_predictor) | Event predictor. |
+| [espn_epl_game_powerindex](core/game.md#espn_epl_game_powerindex) | Event power index. |
+| [espn_epl_game_propbets](core/game.md#espn_epl_game_propbets) | Event prop bets. |
+| [espn_epl_game_leaders](core/game.md#espn_epl_game_leaders) | Event leaders. |
+| [espn_epl_game_scoringplays](core/game.md#espn_epl_game_scoringplays) | Event scoring plays. |
+| [espn_epl_game_official_detail](core/game.md#espn_epl_game_official_detail) | Event official detail. |
+
+## Player
+
+| Function | Summary |
+|---|---|
+| [espn_epl_players_index](core/player.md#espn_epl_players_index) | Athletes index. |
+| [espn_epl_player_core](core/player.md#espn_epl_player_core) | Athlete core. |
+| [espn_epl_player_career_stats](core/player.md#espn_epl_player_career_stats) | Athlete career stats. |
+| [espn_epl_player_statisticslog](core/player.md#espn_epl_player_statisticslog) | Athlete statistics log. |
+| [espn_epl_player_eventlog](core/player.md#espn_epl_player_eventlog) | Athlete eventlog. |
+| [espn_epl_player_contracts](core/player.md#espn_epl_player_contracts) | Athlete contracts. |
+| [espn_epl_player_awards](core/player.md#espn_epl_player_awards) | Athlete awards. |
+| [espn_epl_player_seasons](core/player.md#espn_epl_player_seasons) | Athlete seasons. |
+| [espn_epl_player_records](core/player.md#espn_epl_player_records) | Athlete records. |
+| [espn_epl_player_injuries](core/player.md#espn_epl_player_injuries) | The injury reports ESPN currently lists for an athlete under one season, one row per report. It is not a history: ESPN normally lists only the latest report … |
+| [espn_epl_player_notes](core/player.md#espn_epl_player_notes) | Athlete notes. |
+| [espn_epl_player_vs_player](core/player.md#espn_epl_player_vs_player) | Athlete vs athlete. |
+
+## Season
+
+| Function | Summary |
+|---|---|
+| [espn_epl_season_pointer](core/season.md#espn_epl_season_pointer) | Season pointer. |
+| [espn_epl_season_info](core/season.md#espn_epl_season_info) | Season info. |
+| [espn_epl_season_types](core/season.md#espn_epl_season_types) | Season types. |
+| [espn_epl_season_type](core/season.md#espn_epl_season_type) | Season type. |
+| [espn_epl_season_group](core/season.md#espn_epl_season_group) | Season group. |
+| [espn_epl_season_groups](core/season.md#espn_epl_season_groups) | Season groups. |
+| [espn_epl_season_group_teams](core/season.md#espn_epl_season_group_teams) | Season group teams. |
+| [espn_epl_season_group_children](core/season.md#espn_epl_season_group_children) | Season group children. |
+| [espn_epl_season_type_leaders](core/season.md#espn_epl_season_type_leaders) | Season type leaders. |
+| [espn_epl_season_type_corrections](core/season.md#espn_epl_season_type_corrections) | Season type corrections. |
+| [espn_epl_season_weeks](core/season.md#espn_epl_season_weeks) | Season weeks. |
+| [espn_epl_season_week](core/season.md#espn_epl_season_week) | Season week. |
+| [espn_epl_season_week_powerindex](core/season.md#espn_epl_season_week_powerindex) | Season week power index. |
+| [espn_epl_season_week_games](core/season.md#espn_epl_season_week_games) | Season week events. |
+| [espn_epl_season_teams](core/season.md#espn_epl_season_teams) | Season teams. |
+| [espn_epl_season_team](core/season.md#espn_epl_season_team) | Season team. |
+| [espn_epl_season_players](core/season.md#espn_epl_season_players) | Season athletes. |
+| [espn_epl_season_coaches](core/season.md#espn_epl_season_coaches) | Season coaches. |
+| [espn_epl_season_draft](core/season.md#espn_epl_season_draft) | Season draft. |
+| [espn_epl_season_draft_round_picks](core/season.md#espn_epl_season_draft_round_picks) | Season draft round picks. |
+| [espn_epl_season_futures](core/season.md#espn_epl_season_futures) | Season futures. |
+| [espn_epl_season_freeagents](core/season.md#espn_epl_season_freeagents) | Season free agents. |
+| [espn_epl_season_powerindex](core/season.md#espn_epl_season_powerindex) | Season power index. |
+| [espn_epl_season_powerindex_leaders](core/season.md#espn_epl_season_powerindex_leaders) | Season power index leaders. |
+| [espn_epl_season_awards](core/season.md#espn_epl_season_awards) | Season awards. |
+
+## Other
+
+| Function | Summary |
+|---|---|
+| [espn_epl_league_root](core/other.md#espn_epl_league_root) | League root. |
+| [espn_epl_seasons](core/other.md#espn_epl_seasons) | Seasons. |
+| [espn_epl_games](core/other.md#espn_epl_games) | Events. |
+| [espn_epl_game](core/other.md#espn_epl_game) | Event. |
+| [espn_epl_teams_core](core/other.md#espn_epl_teams_core) | Teams core. |
+| [espn_epl_team_core](core/other.md#espn_epl_team_core) | Team core. |
+| [espn_epl_venues](core/other.md#espn_epl_venues) | Venues. |
+| [espn_epl_venue](core/other.md#espn_epl_venue) | Venue. |
+| [espn_epl_franchises](core/other.md#espn_epl_franchises) | Franchises. |
+| [espn_epl_franchise](core/other.md#espn_epl_franchise) | Franchise. |
+| [espn_epl_coach](core/other.md#espn_epl_coach) | Coach. |
+| [espn_epl_coach_record](core/other.md#espn_epl_coach_record) | Coach record. |
+| [espn_epl_coach_season](core/other.md#espn_epl_coach_season) | Coach season. |
+| [espn_epl_positions](core/other.md#espn_epl_positions) | Positions. |
+| [espn_epl_position](core/other.md#espn_epl_position) | Position. |
+| [espn_epl_tournaments](core/other.md#espn_epl_tournaments) | Tournaments. |
+| [espn_epl_awards](core/other.md#espn_epl_awards) | Awards. |
+| [espn_epl_award](core/other.md#espn_epl_award) | Award. |
+| [espn_epl_standings_core](core/other.md#espn_epl_standings_core) | Standings core. |
+| [espn_epl_leaders_core](core/other.md#espn_epl_leaders_core) | All-time league leaders. ESPN ignores `season` here (nba with and without `season=2015` returned the same career totals, 2026-11-17). |
+| [espn_epl_league_notes](core/other.md#espn_epl_league_notes) | League notes. |
+| [espn_epl_talentpicks](core/other.md#espn_epl_talentpicks) | Talentpicks. |

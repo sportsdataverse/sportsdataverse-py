@@ -1,0 +1,218 @@
+# Women's college basketball — additional Python functions — ESPN: wbb_team–scoreboard_event
+
+> Women's college basketball — additional Python functions — ESPN: wbb_team–scoreboard_event — function reference in sdv-py, the SportsDataverse Python package.
+
+### espn_wbb_team_roster {#espn_wbb_team_roster}
+
+`espn_wbb_team_roster(team_id: 'int', season: 'int | None' = None, *, raw: 'bool' = False, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> 'pl.DataFrame | pd.DataFrame | dict[str, Any]'`
+
+Pull the current ESPN team roster for a women's-college-basketball team.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `team_id` | `int` |  | ESPN team identifier (e.g. `2509` for UConn). |
+| `season` | `int \| None` | `None` | Season year. Recorded as the `season` column on the output; does NOT alter the request URL because ESPN's `/teams/{id}/roster` endpoint ignores `?season=YYYY`. |
+| `raw` | `bool` | `False` | If True, returns the parsed JSON dict before any flattening. |
+| `return_as_pandas` | `bool` | `False` | If True, returns a pandas DataFrame; otherwise polars. |
+
+**Returns**
+
+Polars (or pandas) DataFrame with one row per athlete: `athlete_id`, `athlete_uid`, `first_name`, `last_name`, `full_name`, `display_name`, `short_name`, `jersey`, `position_id`, `position_name`, `position_abbreviation`, `height`, `display_height`, `weight`, `display_weight`, `age`, `date_of_birth`, `birth_city`, `birth_state`, `headshot_href`, `link_web`, `status_name`, `team_id`, `season`. If `raw=True`, returns the raw response dict.
+
+| col_name | type | description |
+|---|---|---|
+| `athlete_id` | String | Unique athlete identifier (ESPN). |
+| `athlete_uid` | String | ESPN athlete UID (universal identifier). |
+| `first_name` | String | Player's first name. |
+| `last_name` | String | Player's last name. |
+| `full_name` | String | Player's full name. |
+| `display_name` | String | Display name. |
+| `short_name` | String | Short display name. |
+| `jersey` | String | Jersey number worn by the player. |
+| `position_id` | String | Unique position identifier. |
+| `position_name` | String | Listed roster position ('Guard', 'Forward', 'Center'). |
+| `position_abbreviation` | String | Position abbreviation ('G' / 'F' / 'C'). |
+| `height` | Float64 | Player height (string e.g. '6-2' or inches). |
+| `display_height` | String | Player height in display format (e.g. '6-2'). |
+| `weight` | String | Player weight in pounds. |
+| `display_weight` | String | Player weight in display format (e.g. '180 lbs'). |
+| `age` | String | Player age (in years). |
+| `date_of_birth` | String | Date of birth (YYYY-MM-DD). |
+| `birth_city` | String | Birth city. |
+| `birth_state` | String | Birth state / region. |
+| `headshot_href` | String | Headshot image URL. |
+| `link_web` | String | Web link / URL. |
+| `status_name` | String | Status label. |
+| `team_id` | Int64 | Unique team identifier. |
+| `season` | Int64 | Season identifier (4-digit year or 'YYYY-YY' string). |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `sportsdataverse.errors.NoDataError` | ESPN returned 404. |
+| `requests.exceptions.RequestException` | Other network failures after retries. |
+
+**Example**
+
+```python
+from sportsdataverse.wbb import espn_wbb_team_roster
+roster = espn_wbb_team_roster(team_id=2509, season=2025)
+print(roster.shape)
+roster.select(["full_name", "jersey", "position_abbreviation"]).head()
+
+# Pandas round-trip
+
+roster_pd = espn_wbb_team_roster(team_id=2509, season=2025, return_as_pandas=True)
+roster_pd.head()
+
+# Pipeline next step - join with team metadata
+
+from sportsdataverse.wbb import espn_wbb_teams
+teams = espn_wbb_teams()
+roster.join(
+    teams.select(["team_id", "team_display_name"]),
+    on="team_id",
+    how="left",
+)
+
+# Raw payload (skip the cleaning pipeline)
+
+raw = espn_wbb_team_roster(team_id=2509, season=2025, raw=True)
+sorted(raw.keys())
+```
+
+### espn_wbb_team_stats {#espn_wbb_team_stats}
+
+`espn_wbb_team_stats(team_id: 'int', season: 'int', *, raw: 'bool' = False, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> 'dict[str, pl.DataFrame] | dict[str, pd.DataFrame] | dict[str, Any]'`
+
+Pull ESPN team season stats for a women's-college-basketball team.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `team_id` | `int` |  | ESPN team identifier (e.g. `2509` for UConn). |
+| `season` | `int` |  | Season year, forwarded to ESPN as `?season=YYYY`. |
+| `raw` | `bool` | `False` | If True, returns the parsed JSON dict before any flattening. |
+| `return_as_pandas` | `bool` | `False` | If True, returns a dict of pandas DataFrames; otherwise polars. |
+
+**Returns**
+
+Dict with one DataFrame per stat category. The canonical keys `"Averages"`, `"Totals"`, `"Misc"` are ALWAYS present; missing categories come back as empty frames carrying the documented schema. Any ESPN-shipped category whose name does not match one of the three canonical keys is collected under an additional `"Other"` key (only added if non-empty). Per-category column set (one row per stat): * `stat_name` (Utf8) * `abbreviation` (Utf8) * `display_value` (Utf8) * `value` (Float64) * `description` (Utf8) * `category` (Utf8, constant per frame) * `team_id` (Int64, constant) * `season` (Int32, constant) If `raw=True`, returns the raw response dict.
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `sportsdataverse.errors.NoDataError` | ESPN returned 404. |
+| `requests.exceptions.RequestException` | Other network failures after retries. |
+
+**Example**
+
+```python
+from sportsdataverse.wbb import espn_wbb_team_stats
+frames = espn_wbb_team_stats(team_id=2509, season=2025)
+print(sorted(frames.keys()))
+
+# Index into a specific table
+
+averages = frames["Averages"]
+print(averages.shape)
+averages.select(["stat_name", "display_value", "value"]).head()
+
+# Iterate the canonical categories
+
+for cat in ("Averages", "Totals", "Misc"):
+    print(cat, frames[cat].shape)
+
+# ``Other`` fallback bucket (only present when ESPN ships a category that does not map onto one of the three canonical keys)
+
+if "Other" in frames:
+    frames["Other"].select(["category", "stat_name", "value"])
+
+# Pandas round-trip
+
+frames_pd = espn_wbb_team_stats(
+    team_id=2579, season=2025, return_as_pandas=True
+)  # team_id 2579 = South Carolina
+frames_pd["Averages"].head()
+```
+
+### espn_wbb_teams {#espn_wbb_teams}
+
+`espn_wbb_teams(groups=None, return_as_pandas=False, **kwargs) -> 'pl.DataFrame'`
+
+espn_wbb_teams - look up the women's college basketball teams
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `groups` | `int` | `None` | Used to define different divisions. 50 is Division I, 51 is Division II/Division III. |
+| `return_as_pandas` | `bool` | `False` | If True, returns a pandas dataframe. If False, returns a polars dataframe. |
+
+**Returns**
+
+Polars dataframe of the women's college basketball teams, one row per team, with the columns in the returns table. A payload without teams returns a zero-row frame with those columns. The result is not cached: every call fetches (through the package's opt-in TTL response cache, `sportsdataverse.cache`, when it is on).
+
+| col_name | type | description |
+|---|---|---|
+| `team_abbreviation` | String | Short team abbreviation (e.g. 'LAS'). |
+| `team_alternate_color` | String | Team alternate color (hex without leading '#'). |
+| `team_color` | String | Team primary color (hex without leading '#'). |
+| `team_display_name` | String | Full team display name. |
+| `team_id` | Int64 | Unique team identifier. |
+| `team_is_active` | Boolean | TRUE if the team is currently active. |
+| `team_is_all_star` | Boolean | TRUE if the row represents an All-Star team. |
+| `team_location` | String | Team city or location string. |
+| `team_logos` | List |  |
+| `team_name` | String | Full team display name (e.g. 'Las Vegas Aces'). |
+| `team_nickname` | String | Team nickname. |
+| `team_short_display_name` | String | Short team display name (e.g. 'Aces'). |
+| `team_slug` | String | URL-safe team identifier (e.g. 'lasvegas-aces' / 'aces'). |
+| `team_uid` | String | ESPN universal team identifier (UID format 's:40~l:...~t:...'). |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `NoDataError` | ESPN answered 404 for the teams resource. |
+| `AssetFetchError` | The fetch failed (403, 429, 5xx, a dropped connection); never returned as an empty frame. |
+
+**Example**
+
+```python
+from sportsdataverse.wbb import espn_wbb_teams
+teams = espn_wbb_teams()
+print(teams.shape)
+print(teams.columns[:8])
+
+# Walk every team-id (handy for batched scrapes)
+
+team_ids = teams["team_id"].to_list()
+print(len(team_ids), "D1 teams")
+
+# Pandas round-trip + Division II/III
+
+d2_d3 = espn_wbb_teams(groups=51, return_as_pandas=True)
+d2_d3.head()
+```
+
+### scoreboard_event_parsing {#scoreboard_event_parsing}
+
+`scoreboard_event_parsing(event)`
+
+Flatten one ESPN scoreboard event for the schedule frame, in place.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `event` |  |  | One element of the scoreboard payload's `events` list. |
+
+**Returns**
+
+The same event, modified: `competitions[0]` gains `home` / `away` team dicts (with `score`, `winner`, `currentRank`, `linescores`, `records`), `notes_type` / `notes_headline` and `broadcast_market` / `broadcast_name`, and loses `competitors`, `broadcasts`, `notes`, `odds`, `leaders` and the other nested blocks the schedule frame does not use.

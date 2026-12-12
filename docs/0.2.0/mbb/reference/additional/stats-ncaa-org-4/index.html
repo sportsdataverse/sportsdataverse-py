@@ -1,0 +1,2347 @@
+<!doctype html><html lang=en dir=ltr class="docs-wrapper plugin-docs plugin-id-default docs-version-0.2.0 docs-doc-page docs-doc-id-mbb/reference/additional/stats-ncaa-org-4" data-has-hydrated=false><head><meta charset=UTF-8><meta name=generator content="Docusaurus v3.10.2"><title data-rh=true>Men's college basketball — additional Python functions — stats.ncaa.org: ncaa_pbp–select_contains | sdv-py</title><meta data-rh=true name=viewport content="width=device-width, initial-scale=1.0"/><meta data-rh=true name=twitter:card content=summary_large_image /><meta data-rh=true property=og:image content=https://py.sportsdataverse.org/img/Sportsdataverse_gh.jpg /><meta data-rh=true name=twitter:image content=https://py.sportsdataverse.org/img/Sportsdataverse_gh.jpg /><meta data-rh=true property=og:url content=https://py.sportsdataverse.org/docs/0.2.0/mbb/reference/additional/stats-ncaa-org-4 /><meta data-rh=true property=og:locale content=en /><meta data-rh=true name=docusaurus_locale content=en /><meta data-rh=true name=docsearch:language content=en /><meta data-rh=true property=og:type content=website /><meta data-rh=true property=og:site_name content="sdv-py | SportsDataverse"/><meta data-rh=true property=og:image:width content=1080 /><meta data-rh=true property=og:image:height content=540 /><meta data-rh=true property=og:image:alt content="sportsdataverse-py: sports data for Python"/><meta data-rh=true name=twitter:site content=@sportsdataverse /><meta data-rh=true name=twitter:creator content=@saiemgilani /><meta data-rh=true name=twitter:image:alt content="sportsdataverse-py: sports data for Python"/><meta data-rh=true name=docusaurus_version content=0.2.0 /><meta data-rh=true name=docusaurus_tag content=docs-default-0.2.0 /><meta data-rh=true name=docsearch:version content=0.2.0 /><meta data-rh=true name=docsearch:docusaurus_tag content=docs-default-0.2.0 /><meta data-rh=true property=og:title content="Men's college basketball — additional Python functions — stats.ncaa.org: ncaa_pbp–select_contains | sdv-py"/><meta data-rh=true name=description content="Men's college basketball — additional Python functions — stats.ncaa.org: ncaa_pbp–select_contains — function reference in sdv-py, the SportsDataverse Python package."/><meta data-rh=true property=og:description content="Men's college basketball — additional Python functions — stats.ncaa.org: ncaa_pbp–select_contains — function reference in sdv-py, the SportsDataverse Python package."/><link data-rh=true rel=icon href=/img/favicon.ico /><link data-rh=true rel=canonical href=https://py.sportsdataverse.org/docs/0.2.0/mbb/reference/additional/stats-ncaa-org-4 /><link data-rh=true rel=alternate href=https://py.sportsdataverse.org/docs/0.2.0/mbb/reference/additional/stats-ncaa-org-4 hreflang=en /><link data-rh=true rel=alternate href=https://py.sportsdataverse.org/docs/0.2.0/mbb/reference/additional/stats-ncaa-org-4 hreflang=x-default /><script data-rh=true type=application/ld+json>{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","item":"https://py.sportsdataverse.org/docs/0.2.0/leagues/basketball","name":"Basketball","position":1},{"@type":"ListItem","item":"https://py.sportsdataverse.org/docs/0.2.0/mbb/","name":"Men's college basketball","position":2},{"@type":"ListItem","item":"https://py.sportsdataverse.org/docs/0.2.0/mbb/reference/additional","name":"Additional functions","position":3},{"@type":"ListItem","item":"https://py.sportsdataverse.org/docs/0.2.0/mbb/reference/additional/stats-ncaa-org-4","name":"stats.ncaa.org: ncaa_pbp–select_contains","position":4}]}</script><script>window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}},plausible.init()</script><link rel=preload href=/fonts/inter-latin-wght-normal.woff2 as=font type=font/woff2 crossorigin=anonymous><link rel=preload href=/fonts/barlow-condensed-latin-700-normal.woff2 as=font type=font/woff2 crossorigin=anonymous><link rel=apple-touch-icon sizes=180x180 href=/img/favicon/apple-touch-icon-180x180.png><script src=https://plausible.io/js/pa-weWpHgIcVfaVUEgwwTBHX.js async></script><link rel=stylesheet href=/assets/css/styles.b50f5433.css /><script src=/assets/js/runtime~main.df39e450.js defer></script><script src=/assets/js/main.9dfb3353.js defer></script></head><body><svg style="display: none;"><defs>
+<symbol id=theme-svg-external-link viewBox="0 0 24 24"><path fill=currentColor d="M21 13v10h-21v-19h12v2h-10v15h17v-8h2zm3-12h-10.988l4.035 4-6.977 7.07 2.828 2.828 6.977-7.07 4.125 4.172v-11z"/></symbol>
+</defs></svg>
+<script>!function(){var t=function(){try{return new URLSearchParams(window.location.search).get("docusaurus-theme")}catch(t){}}()||function(){try{return window.localStorage.getItem("theme-a54")}catch(t){}}();document.documentElement.setAttribute("data-theme",t||(window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")),document.documentElement.setAttribute("data-theme-choice",t||"system")}(),function(){try{for(var[t,e]of new URLSearchParams(window.location.search).entries())if(t.startsWith("docusaurus-data-")){var a=t.replace("docusaurus-data-","data-");document.documentElement.setAttribute(a,e)}}catch(t){}}()</script><div id=__docusaurus><link rel=preload as=image href=/img/logo.png /><title>` text).</title><div role=region aria-label="Skip to main content"><a class=skipToContent_fXgn href=#__docusaurus_skipToContent_fallback>Skip to main content</a></div><nav aria-label=Main class="theme-layout-navbar navbar navbar--fixed-top navbarHideable_m1mJ navbar--dark"><div class=navbar__inner><div class="theme-layout-navbar-left navbar__items"><button aria-label="Toggle navigation bar" aria-expanded=false class="navbar__toggle clean-btn" type=button><svg width=30 height=30 viewBox="0 0 30 30" aria-hidden=true><path stroke=currentColor stroke-linecap=round stroke-miterlimit=10 stroke-width=2 d="M4 7h22M4 15h22M4 23h22"/></svg></button><a class=navbar__brand href=/><div class=navbar__logo><img src=/img/logo.png alt="sportsdataverse-py Logo" class="themedComponent_mlkZ themedComponent--light_NVdE"/><img src=/img/logo.png alt="sportsdataverse-py Logo" class="themedComponent_mlkZ themedComponent--dark_xIcU"/></div><b class="navbar__title text--truncate">sdv-py</b></a><a aria-current=page class="navbar__item navbar__link navbar__link--active" href=/docs/0.2.0/intro>Docs</a><a class="navbar__item navbar__link" href=/CHANGELOG>Changelog</a><div class="navbar__item dropdown dropdown--hoverable"><a href=# aria-haspopup=true aria-expanded=false role=button class="navbar__link sdv-packages-dropdown">SDV</a><ul class=dropdown__menu><li><a href=https://sportsdataverse.org target=_self rel="noopener noreferrer" class="dropdown__link sdv-section-header">SportsDataverse<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://sportsdataverse.org/cheatsheets/sportsdataverse-py.pdf target=_self rel="noopener noreferrer" class=dropdown__link>Cheat Sheet (PDF)<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://py.sportsdataverse.org/ target=_self rel="noopener noreferrer" class="dropdown__link sdv-section-header">Python Packages<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://py.sportsdataverse.org/ target=_self rel="noopener noreferrer" class=dropdown__link>sportsdataverse-py<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://sdvplot.sportsdataverse.org/ target=_self rel="noopener noreferrer" class=dropdown__link>sdvplot<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://sportypy.sportsdataverse.org/ target=_self rel="noopener noreferrer" class=dropdown__link>sportypy<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://collegebaseball.readthedocs.io/en/latest/index.html target=_self rel="noopener noreferrer" class=dropdown__link>collegebaseball<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://github.com/nwslR/nwslpy target=_self rel="noopener noreferrer" class=dropdown__link>nwslpy<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://r.sportsdataverse.org/ target=_blank rel="noopener noreferrer" class="dropdown__link sdv-section-header">R Packages<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://r.sportsdataverse.org/ target=_self rel="noopener noreferrer" class=dropdown__link>sportsdataverse-R<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://sdvplotR.sportsdataverse.org/ target=_self rel="noopener noreferrer" class=dropdown__link>sdvplotR<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://cfbfastR.sportsdataverse.org/ target=_self rel="noopener noreferrer" class=dropdown__link>cfbfastR<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://hoopR.sportsdataverse.org/ target=_self rel="noopener noreferrer" class=dropdown__link>hoopR<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://wehoop.sportsdataverse.org/ target=_self rel="noopener noreferrer" class=dropdown__link>wehoop<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://fastRhockey.sportsdataverse.org/ target=_self rel="noopener noreferrer" class=dropdown__link>fastRhockey<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://baseballr.sportsdataverse.org/ target=_self rel="noopener noreferrer" class=dropdown__link>baseballr<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://sportyR.sportsdataverse.org/ target=_self rel="noopener noreferrer" class=dropdown__link>sportyR<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://abhiamishra.github.io/ggshakeR/ target=_self rel="noopener noreferrer" class=dropdown__link>ggshakeR<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://github.com/Dato-Futbol/soccerAnimate target=_self rel="noopener noreferrer" class=dropdown__link>soccerAnimate<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://oddsapiR.sportsdataverse.org/ target=_self rel="noopener noreferrer" class=dropdown__link>oddsapiR<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://camdenk.github.io/mlbplotR/ target=_self rel="noopener noreferrer" class=dropdown__link>mlbplotR<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://cfbplotR.sportsdataverse.org/ target=_self rel="noopener noreferrer" class=dropdown__link>cfbplotR<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://cfb4th.sportsdataverse.org/ target=_self rel="noopener noreferrer" class=dropdown__link>cfb4th<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://cfbseedR.sportsdataverse.org/ target=_self rel="noopener noreferrer" class=dropdown__link>cfbseedR<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://github.com/sportsdataverse/softballR/ target=_self rel="noopener noreferrer" class=dropdown__link>softballR<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://github.com/nwslR/nwslR/ target=_self rel="noopener noreferrer" class=dropdown__link>nwslR<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://usfootballR.sportsdataverse.org/ target=_self rel="noopener noreferrer" class=dropdown__link>usfootballR<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://recruitR.sportsdataverse.org/ target=_self rel="noopener noreferrer" class=dropdown__link>recruitR<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://puntalytics.github.io/puntr/ target=_self rel="noopener noreferrer" class=dropdown__link>puntr<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://jaseziv.github.io/chessR/ target=_self rel="noopener noreferrer" class=dropdown__link>chessR<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://js.sportsdataverse.org/ target=_blank rel="noopener noreferrer" class="dropdown__link sdv-section-header">Node.js Packages<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://js.sportsdataverse.org/ target=_self rel="noopener noreferrer" class=dropdown__link>sportsdataverse.js<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://plot.sportsdataverse.org/ target=_self rel="noopener noreferrer" class=dropdown__link>sdvplot-js<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://github.com/nntrn/nfl-nerd/ target=_self rel="noopener noreferrer" class=dropdown__link>nfl-nerd<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a></ul></div></div><div class="theme-layout-navbar-right navbar__items navbar__items--right"><div class="navbar__item dropdown dropdown--hoverable dropdown--right"><a class=navbar__link aria-haspopup=true aria-expanded=false role=button href=/docs/0.2.0/mbb/reference/additional/stats-ncaa-org-4>0.2.0</a><ul class=dropdown__menu><li><a class=dropdown__link href=/docs/mbb/reference/additional/stats-ncaa-org-4>main (latest)</a><li><a aria-current=page class="dropdown__link dropdown__link--active" href=/docs/0.2.0/mbb/reference/additional/stats-ncaa-org-4>0.2.0</a><li><a class=dropdown__link href=/docs/0.0.75/intro>0.0.75</a><li><a class=dropdown__link href=/docs/0.0.74/intro>0.0.74</a></ul></div><a href=https://sportsdataverse.org/status target=_blank rel="noopener noreferrer" class="navbar__item navbar__link">Data status<svg width=13.5 height=13.5 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><a href=https://github.com/sportsdataverse/sportsdataverse-py/ target=_blank rel="noopener noreferrer" class="navbar__item navbar__link">GitHub<svg width=13.5 height=13.5 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><div class="toggle_vylO colorModeToggle_DEke"><button class="clean-btn toggleButton_gllP toggleButtonDisabled_aARS darkNavbarColorModeToggle_X3D1" type=button disabled title="system mode" aria-label="Switch between dark and light mode (currently system mode)"><svg viewBox="0 0 24 24" width=24 height=24 aria-hidden=true class="toggleIcon_g3eP lightToggleIcon_pyhR"><path fill=currentColor d="M12,9c1.65,0,3,1.35,3,3s-1.35,3-3,3s-3-1.35-3-3S10.35,9,12,9 M12,7c-2.76,0-5,2.24-5,5s2.24,5,5,5s5-2.24,5-5 S14.76,7,12,7L12,7z M2,13l2,0c0.55,0,1-0.45,1-1s-0.45-1-1-1l-2,0c-0.55,0-1,0.45-1,1S1.45,13,2,13z M20,13l2,0c0.55,0,1-0.45,1-1 s-0.45-1-1-1l-2,0c-0.55,0-1,0.45-1,1S19.45,13,20,13z M11,2v2c0,0.55,0.45,1,1,1s1-0.45,1-1V2c0-0.55-0.45-1-1-1S11,1.45,11,2z M11,20v2c0,0.55,0.45,1,1,1s1-0.45,1-1v-2c0-0.55-0.45-1-1-1C11.45,19,11,19.45,11,20z M5.99,4.58c-0.39-0.39-1.03-0.39-1.41,0 c-0.39,0.39-0.39,1.03,0,1.41l1.06,1.06c0.39,0.39,1.03,0.39,1.41,0s0.39-1.03,0-1.41L5.99,4.58z M18.36,16.95 c-0.39-0.39-1.03-0.39-1.41,0c-0.39,0.39-0.39,1.03,0,1.41l1.06,1.06c0.39,0.39,1.03,0.39,1.41,0c0.39-0.39,0.39-1.03,0-1.41 L18.36,16.95z M19.42,5.99c0.39-0.39,0.39-1.03,0-1.41c-0.39-0.39-1.03-0.39-1.41,0l-1.06,1.06c-0.39,0.39-0.39,1.03,0,1.41 s1.03,0.39,1.41,0L19.42,5.99z M7.05,18.36c0.39-0.39,0.39-1.03,0-1.41c-0.39-0.39-1.03-0.39-1.41,0l-1.06,1.06 c-0.39,0.39-0.39,1.03,0,1.41s1.03,0.39,1.41,0L7.05,18.36z"/></svg><svg viewBox="0 0 24 24" width=24 height=24 aria-hidden=true class="toggleIcon_g3eP darkToggleIcon_wfgR"><path fill=currentColor d="M9.37,5.51C9.19,6.15,9.1,6.82,9.1,7.5c0,4.08,3.32,7.4,7.4,7.4c0.68,0,1.35-0.09,1.99-0.27C17.45,17.19,14.93,19,12,19 c-3.86,0-7-3.14-7-7C5,9.07,6.81,6.55,9.37,5.51z M12,3c-4.97,0-9,4.03-9,9s4.03,9,9,9s9-4.03,9-9c0-0.46-0.04-0.92-0.1-1.36 c-0.98,1.37-2.58,2.26-4.4,2.26c-2.98,0-5.4-2.42-5.4-5.4c0-1.81,0.89-3.42,2.26-4.4C12.92,3.04,12.46,3,12,3L12,3z"/></svg><svg viewBox="0 0 24 24" width=24 height=24 aria-hidden=true class="toggleIcon_g3eP systemToggleIcon_QzmC"><path fill=currentColor d="m12 21c4.971 0 9-4.029 9-9s-4.029-9-9-9-9 4.029-9 9 4.029 9 9 9zm4.95-13.95c1.313 1.313 2.05 3.093 2.05 4.95s-0.738 3.637-2.05 4.95c-1.313 1.313-3.093 2.05-4.95 2.05v-14c1.857 0 3.637 0.737 4.95 2.05z"/></svg></button></div><div class=navbarSearchContainer_Bca1><div class="navbar__search searchBarContainer_NW3z" dir=ltr><svg aria-hidden=true class=searchIcon_T3tP focusable=false viewBox="0 0 16 16"><path fill=currentColor d="M6.02945 10.20327a4.17382 4.17382 0 1 1 4.17382-4.17382 4.15609 4.15609 0 0 1-4.17382 4.17382Zm9.69195 4.2199-4.8225-4.82338A5.88021 5.88021 0 0 0 12.058 6.02856 6.00467 6.00467 0 1 0 9.59979 10.8989l4.82338 4.82338a.89729.89729 0 0 0 1.29912 0 .89749.89749 0 0 0-.00087-1.29909Z"/></svg><input placeholder=Search aria-label=Search class="navbar__search-input searchInput_YFbd" value="" /><div class="loadingRing_RJI3 searchBarLoadingRing_YnHq"><div></div><div></div><div></div><div></div></div></div></div></div></div><div role=presentation class=navbar-sidebar__backdrop></div></nav><div id=__docusaurus_skipToContent_fallback class="theme-layout-main main-wrapper mainWrapper_z2l0"><div class=docsWrapper_hBAB><button aria-label="Scroll back to top" class="clean-btn theme-back-to-top-button backToTopButton_sjWU" type=button></button><div class=docRoot_UBD9><aside class="theme-doc-sidebar-container docSidebarContainer_YfHR"><div class=sidebarViewport_aRkj><div class="sidebar_njMd sidebarWithHideableNavbar_wUlq"><a tabindex=-1 class=sidebarLogo_isFc href=/><img src=/img/logo.png alt="sportsdataverse-py Logo" class="themedComponent_mlkZ themedComponent--light_NVdE"/><img src=/img/logo.png alt="sportsdataverse-py Logo" class="themedComponent_mlkZ themedComponent--dark_xIcU"/><b>sdv-py</b></a><nav aria-label="Docs sidebar" class="menu thin-scrollbar menu_SIkG"><ul class="theme-doc-sidebar-menu menu__list"><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-1 menu__list-item"><a class=menu__link href=/docs/0.2.0/intro><span class=linkLabel_WmDU>Getting Started</span></a><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-1 menu__list-item"><a class=menu__link href=/docs/0.2.0/ecosystem><span class=linkLabel_WmDU>Ecosystem & philosophy</span></a><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-1 menu__list-item"><a class=menu__link href=/docs/0.2.0/quality-of-life><span class=linkLabel_WmDU>Quality-of-life</span></a><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-1 menu__list-item menu__list-item--collapsed"><div class=menu__list-item-collapsible><a class="categoryLink_byQd menu__link menu__link--sublist" href=/docs/0.2.0/guides><span class=categoryLinkLabel_W154>Guides</span></a><button aria-label="Expand sidebar category 'Guides'" aria-expanded=false type=button class="clean-btn menu__caret"></button></div><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-1 menu__list-item menu__list-item--collapsed"><div class=menu__list-item-collapsible><a class="categoryLink_byQd menu__link menu__link--sublist" href=/docs/0.2.0/category/tutorials><span class=categoryLinkLabel_W154>Tutorials</span></a><button aria-label="Expand sidebar category 'Tutorials'" aria-expanded=false type=button class="clean-btn menu__caret"></button></div><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-1 menu__list-item menu__list-item--collapsed"><div class=menu__list-item-collapsible><a class="categoryLink_byQd menu__link menu__link--sublist" href=/docs/0.2.0/leagues/football><span class=categoryLinkLabel_W154>Football</span></a><button aria-label="Expand sidebar category 'Football'" aria-expanded=false type=button class="clean-btn menu__caret"></button></div><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-1 menu__list-item"><div class=menu__list-item-collapsible><a class="categoryLink_byQd menu__link menu__link--sublist menu__link--active" href=/docs/0.2.0/leagues/basketball><span class=categoryLinkLabel_W154>Basketball</span></a><button aria-label="Collapse sidebar category 'Basketball'" aria-expanded=true type=button class="clean-btn menu__caret"></button></div><ul class=menu__list><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-2 menu__list-item menu__list-item--collapsed"><div class=menu__list-item-collapsible><a class="categoryLink_byQd menu__link menu__link--sublist" tabindex=0 href=/docs/0.2.0/nba/><span class=categoryLinkLabel_W154>NBA</span></a><button aria-label="Expand sidebar category 'NBA'" aria-expanded=false type=button class="clean-btn menu__caret"></button></div><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-2 menu__list-item menu__list-item--collapsed"><div class=menu__list-item-collapsible><a class="categoryLink_byQd menu__link menu__link--sublist" tabindex=0 href=/docs/0.2.0/wnba/><span class=categoryLinkLabel_W154>WNBA</span></a><button aria-label="Expand sidebar category 'WNBA'" aria-expanded=false type=button class="clean-btn menu__caret"></button></div><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-2 menu__list-item menu__list-item--collapsed"><div class=menu__list-item-collapsible><a class="categoryLink_byQd menu__link menu__link--sublist" tabindex=0 href=/docs/0.2.0/nbagl/><span class=categoryLinkLabel_W154>NBA G League</span></a><button aria-label="Expand sidebar category 'NBA G League'" aria-expanded=false type=button class="clean-btn menu__caret"></button></div><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-2 menu__list-item"><div class=menu__list-item-collapsible><a class="categoryLink_byQd menu__link menu__link--sublist menu__link--active" tabindex=0 href=/docs/0.2.0/mbb/><span class=categoryLinkLabel_W154>Men's college basketball</span></a><button aria-label="Collapse sidebar category 'Men's college basketball'" aria-expanded=true type=button class="clean-btn menu__caret"></button></div><ul class=menu__list><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-3 menu__list-item menu__list-item--collapsed"><div class=menu__list-item-collapsible><a class="categoryLink_byQd menu__link menu__link--sublist" tabindex=0 href=/docs/0.2.0/mbb/reference/loaders><span class=categoryLinkLabel_W154>Loaders</span></a><button aria-label="Expand sidebar category 'Loaders'" aria-expanded=false type=button class="clean-btn menu__caret"></button></div><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-3 menu__list-item"><a class=menu__link tabindex=0 href=/docs/0.2.0/mbb/reference/torvik><span class=linkLabel_WmDU>Bart Torvik T-Rank (barttorvik.com)</span></a><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-3 menu__list-item menu__list-item--collapsed"><div class=menu__list-item-collapsible><a class="categoryLink_byQd menu__link menu__link--sublist" tabindex=0 href=/docs/0.2.0/mbb/reference/kenpom><span class=categoryLinkLabel_W154>KenPom (kenpom.com, subscription)</span></a><button aria-label="Expand sidebar category 'KenPom (kenpom.com, subscription)'" aria-expanded=false type=button class="clean-btn menu__caret"></button></div><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-3 menu__list-item"><a class=menu__link tabindex=0 href=/docs/0.2.0/mbb/reference/site><span class=linkLabel_WmDU>ESPN site API (v2)</span></a><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-3 menu__list-item"><a class=menu__link tabindex=0 href=/docs/0.2.0/mbb/reference/web><span class=linkLabel_WmDU>ESPN web API (v3)</span></a><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-3 menu__list-item menu__list-item--collapsed"><div class=menu__list-item-collapsible><a class="categoryLink_byQd menu__link menu__link--sublist" tabindex=0 href=/docs/0.2.0/mbb/reference/core><span class=categoryLinkLabel_W154>ESPN core API (v2)</span></a><button aria-label="Expand sidebar category 'ESPN core API (v2)'" aria-expanded=false type=button class="clean-btn menu__caret"></button></div><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-3 menu__list-item"><a class=menu__link tabindex=0 href=/docs/0.2.0/mbb/reference/fitt><span class=linkLabel_WmDU>ESPN FPI API (fitt v3)</span></a><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-3 menu__list-item"><a class=menu__link tabindex=0 href=/docs/0.2.0/mbb/reference/cdn><span class=linkLabel_WmDU>ESPN CDN API (cdn.espn.com)</span></a><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-3 menu__list-item"><div class=menu__list-item-collapsible><a class="categoryLink_byQd menu__link menu__link--sublist menu__link--active" tabindex=0 href=/docs/0.2.0/mbb/reference/additional><span class=categoryLinkLabel_W154>Additional functions</span></a><button aria-label="Collapse sidebar category 'Additional functions'" aria-expanded=true type=button class="clean-btn menu__caret"></button></div><ul class=menu__list><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-4 menu__list-item"><a class=menu__link tabindex=0 href=/docs/0.2.0/mbb/reference/additional/highlights><span class=linkLabel_WmDU>Highlights: espn_mbb–most_recent</span></a><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-4 menu__list-item"><a class=menu__link tabindex=0 href=/docs/0.2.0/mbb/reference/additional/highlights-2><span class=linkLabel_WmDU>Highlights: ncaa_mbb</span></a><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-4 menu__list-item"><a class=menu__link tabindex=0 href=/docs/0.2.0/mbb/reference/additional/espn><span class=linkLabel_WmDU>ESPN</span></a><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-4 menu__list-item"><a class=menu__link tabindex=0 href=/docs/0.2.0/mbb/reference/additional/stats-ncaa-org><span class=linkLabel_WmDU>stats.ncaa.org: BadLineupClump–current_ncaa</span></a><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-4 menu__list-item"><a class=menu__link tabindex=0 href=/docs/0.2.0/mbb/reference/additional/stats-ncaa-org-2><span class=linkLabel_WmDU>stats.ncaa.org: duration_from–ncaa_mbb</span></a><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-4 menu__list-item"><a class=menu__link tabindex=0 href=/docs/0.2.0/mbb/reference/additional/stats-ncaa-org-3><span class=linkLabel_WmDU>stats.ncaa.org: ncaa_mbb–ncaa_pbp</span></a><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-4 menu__list-item"><a class="menu__link menu__link--active" aria-current=page tabindex=0 href=/docs/0.2.0/mbb/reference/additional/stats-ncaa-org-4><span class=linkLabel_WmDU>stats.ncaa.org: ncaa_pbp–select_contains</span></a><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-4 menu__list-item"><a class=menu__link tabindex=0 href=/docs/0.2.0/mbb/reference/additional/stats-ncaa-org-5><span class=linkLabel_WmDU>stats.ncaa.org: select_matching–validate_lineup</span></a><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-4 menu__list-item"><a class=menu__link tabindex=0 href=/docs/0.2.0/mbb/reference/additional/kenpom><span class=linkLabel_WmDU>KenPom</span></a><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-4 menu__list-item"><a class=menu__link tabindex=0 href=/docs/0.2.0/mbb/reference/additional/fox-sports-api><span class=linkLabel_WmDU>Fox Sports API</span></a><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-4 menu__list-item"><a class=menu__link tabindex=0 href=/docs/0.2.0/mbb/reference/additional/play-by-play-processing><span class=linkLabel_WmDU>Play-by-play processing</span></a><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-4 menu__list-item"><a class=menu__link tabindex=0 href=/docs/0.2.0/mbb/reference/additional/models-and-calculators><span class=linkLabel_WmDU>Models and calculators: AssistEvent–build_o</span></a><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-4 menu__list-item"><a class=menu__link tabindex=0 href=/docs/0.2.0/mbb/reference/additional/models-and-calculators-2><span class=linkLabel_WmDU>Models and calculators: build_player–mbb_shot</span></a><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-4 menu__list-item"><a class=menu__link tabindex=0 href=/docs/0.2.0/mbb/reference/additional/models-and-calculators-3><span class=linkLabel_WmDU>Models and calculators: mbb_team–win_prob</span></a><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-4 menu__list-item"><a class=menu__link tabindex=0 href=/docs/0.2.0/mbb/reference/additional/analytics><span class=linkLabel_WmDU>Analytics: ConcurrentClump–mbb_coach</span></a><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-4 menu__list-item"><a class=menu__link tabindex=0 href=/docs/0.2.0/mbb/reference/additional/analytics-2><span class=linkLabel_WmDU>Analytics: mbb_coach–mbb_game</span></a><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-4 menu__list-item"><a class=menu__link tabindex=0 href=/docs/0.2.0/mbb/reference/additional/analytics-3><span class=linkLabel_WmDU>Analytics: mbb_lineup–mbb_player</span></a><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-4 menu__list-item"><a class=menu__link tabindex=0 href=/docs/0.2.0/mbb/reference/additional/analytics-4><span class=linkLabel_WmDU>Analytics: mbb_player–mbb_team</span></a><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-4 menu__list-item"><a class=menu__link tabindex=0 href=/docs/0.2.0/mbb/reference/additional/analytics-5><span class=linkLabel_WmDU>Analytics: mbb_team</span></a><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-4 menu__list-item"><a class=menu__link tabindex=0 href=/docs/0.2.0/mbb/reference/additional/analytics-6><span class=linkLabel_WmDU>Analytics: mbb_team–ncaa_mbb</span></a><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-4 menu__list-item"><a class=menu__link tabindex=0 href=/docs/0.2.0/mbb/reference/additional/analytics-7><span class=linkLabel_WmDU>Analytics: ncaa_mbb–weighted_avg</span></a><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-4 menu__list-item"><a class=menu__link tabindex=0 href=/docs/0.2.0/mbb/reference/additional/ids-and-crosswalks><span class=linkLabel_WmDU>IDs and crosswalks</span></a></ul></ul><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-2 menu__list-item menu__list-item--collapsed"><div class=menu__list-item-collapsible><a class="categoryLink_byQd menu__link menu__link--sublist" tabindex=0 href=/docs/0.2.0/wbb/><span class=categoryLinkLabel_W154>Women's college basketball</span></a><button aria-label="Expand sidebar category 'Women's college basketball'" aria-expanded=false type=button class="clean-btn menu__caret"></button></div><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-2 menu__list-item menu__list-item--collapsed"><div class=menu__list-item-collapsible><a class="categoryLink_byQd menu__link menu__link--sublist menu__link--sublist-caret" role=button aria-expanded=false tabindex=0 href=/docs/0.2.0/nbl/><span class=categoryLinkLabel_W154>International (ESPN)</span></a></div><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-2 menu__list-item menu__list-item--collapsed"><div class=menu__list-item-collapsible><a class="categoryLink_byQd menu__link menu__link--sublist menu__link--sublist-caret" role=button aria-expanded=false tabindex=0 href=/docs/0.2.0/nbasl_lv/><span class=categoryLinkLabel_W154>NBA Summer League</span></a></div><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-2 menu__list-item menu__list-item--collapsed"><div class=menu__list-item-collapsible><a class="categoryLink_byQd menu__link menu__link--sublist menu__link--sublist-caret" role=button aria-expanded=false tabindex=0 href=/docs/0.2.0/euroleague/><span class=categoryLinkLabel_W154>International leagues</span></a></div></ul><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-1 menu__list-item menu__list-item--collapsed"><div class=menu__list-item-collapsible><a class="categoryLink_byQd menu__link menu__link--sublist" href=/docs/0.2.0/leagues/hockey><span class=categoryLinkLabel_W154>Hockey</span></a><button aria-label="Expand sidebar category 'Hockey'" aria-expanded=false type=button class="clean-btn menu__caret"></button></div><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-1 menu__list-item menu__list-item--collapsed"><div class=menu__list-item-collapsible><a class="categoryLink_byQd menu__link menu__link--sublist" href=/docs/0.2.0/leagues/baseball><span class=categoryLinkLabel_W154>Baseball</span></a><button aria-label="Expand sidebar category 'Baseball'" aria-expanded=false type=button class="clean-btn menu__caret"></button></div><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-1 menu__list-item menu__list-item--collapsed"><div class=menu__list-item-collapsible><a class="categoryLink_byQd menu__link menu__link--sublist" href=/docs/0.2.0/leagues/soccer><span class=categoryLinkLabel_W154>Soccer</span></a><button aria-label="Expand sidebar category 'Soccer'" aria-expanded=false type=button class="clean-btn menu__caret"></button></div><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-1 menu__list-item menu__list-item--collapsed"><div class=menu__list-item-collapsible><a class="categoryLink_byQd menu__link menu__link--sublist" href=/docs/0.2.0/leagues/other><span class=categoryLinkLabel_W154>More sports & sources</span></a><button aria-label="Expand sidebar category 'More sports & sources'" aria-expanded=false type=button class="clean-btn menu__caret"></button></div><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-1 menu__list-item menu__list-item--collapsed"><div class=menu__list-item-collapsible><a class="categoryLink_byQd menu__link menu__link--sublist" href=/docs/0.2.0/architecture-and-reference><span class=categoryLinkLabel_W154>Architecture & reference</span></a><button aria-label="Expand sidebar category 'Architecture & reference'" aria-expanded=false type=button class="clean-btn menu__caret"></button></div></ul></nav><button type=button title="Collapse sidebar" aria-label="Collapse sidebar" class="button button--secondary button--outline collapseSidebarButton_PEFL"><svg width=20 height=20 aria-hidden=true class=collapseSidebarButtonIcon_kv0_><g fill=#7a7a7a><path d="M9.992 10.023c0 .2-.062.399-.172.547l-4.996 7.492a.982.982 0 01-.828.454H1c-.55 0-1-.453-1-1 0-.2.059-.403.168-.551l4.629-6.942L.168 3.078A.939.939 0 010 2.528c0-.548.45-.997 1-.997h2.996c.352 0 .649.18.828.45L9.82 9.472c.11.148.172.347.172.55zm0 0"/><path d="M19.98 10.023c0 .2-.058.399-.168.547l-4.996 7.492a.987.987 0 01-.828.454h-3c-.547 0-.996-.453-.996-1 0-.2.059-.403.168-.551l4.625-6.942-4.625-6.945a.939.939 0 01-.168-.55 1 1 0 01.996-.997h3c.348 0 .649.18.828.45l4.996 7.492c.11.148.168.347.168.55zm0 0"/></g></svg></button></div></div></aside><main class=docMainContainer_TBSr><div class="container padding-top--md padding-bottom--lg"><div class=row><div class="col docItemCol_VOVn"><div class="theme-doc-version-banner alert alert--warning margin-bottom--md" role=alert><div>This is documentation for <!-- -->sdv-py<!-- --> <b>0.2.0</b>, which is no longer actively maintained.</div><div class=margin-top--md>For up-to-date documentation, see the <b><a href=/docs/mbb/reference/additional/stats-ncaa-org-4>latest version</a></b> (<!-- -->main (latest)<!-- -->).</div></div><div class=docItemContainer_Djhp><article><nav class="theme-doc-breadcrumbs breadcrumbsContainer_Z_bl" aria-label=Breadcrumbs><ul class=breadcrumbs><li class=breadcrumbs__item><a aria-label="Home page" class=breadcrumbs__link href=/><svg viewBox="0 0 24 24" class=breadcrumbHomeIcon_YNFT><path d="M10 19v-5h4v5c0 .55.45 1 1 1h3c.55 0 1-.45 1-1v-7h1.7c.46 0 .68-.57.33-.87L12.67 3.6c-.38-.34-.96-.34-1.34 0l-8.36 7.53c-.34.3-.13.87.33.87H5v7c0 .55.45 1 1 1h3c.55 0 1-.45 1-1z" fill=currentColor /></svg></a><li class=breadcrumbs__item><a class=breadcrumbs__link href=/docs/0.2.0/leagues/basketball><span>Basketball</span></a><li class=breadcrumbs__item><a class=breadcrumbs__link href=/docs/0.2.0/mbb/><span>Men's college basketball</span></a><li class=breadcrumbs__item><a class=breadcrumbs__link href=/docs/0.2.0/mbb/reference/additional><span>Additional functions</span></a><li class="breadcrumbs__item breadcrumbs__item--active"><span class=breadcrumbs__link>stats.ncaa.org: ncaa_pbp–select_contains</span></ul></nav><span class="theme-doc-version-badge badge badge--secondary">Version: 0.2.0</span><div class="tocCollapsible_ETCw theme-doc-toc-mobile tocMobile_ITEo"><button type=button class="clean-btn tocCollapsibleButton_TO0P">On this page</button></div><div class="theme-doc-markdown markdown"><header><h1>Men's college basketball — additional Python functions — stats.ncaa.org: ncaa_pbp–select_contains</h1></header>
+<h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=ncaa_pbp_shot_locations>ncaa_pbp_shot_locations<a href=#ncaa_pbp_shot_locations class=hash-link aria-label="Direct link to ncaa_pbp_shot_locations" title="Direct link to ncaa_pbp_shot_locations" translate=no>​</a></h3>
+<p><code>ncaa_pbp_shot_locations(pbp: 'pl.DataFrame', shots: 'pl.DataFrame', *, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'</code></p>
+<p>Add the shot chart's location to each field goal of the stats.ncaa.org play-by-play release.</p>
+<p>Each two- or three-point attempt (<code>shot_value</code> 2/3, <code>made</code> / <code>missed</code>) is paired with one shot of
+the <code>ncaa_{mbb,wbb}_shots</code> release, in two passes:</p>
+<ol>
+<li class=""><strong>time</strong>: the same contest, period, seconds left (the pbp's period <code>clock</code>), result and point value,
+the n-th such attempt with the n-th such shot. A pair whose two shooter ids disagree is dropped.</li>
+<li class=""><strong>sequence</strong>, for what pass 1 left: the same contest, shooter, result and point value, in game order.
+It is the only pass for the seasons whose shots carry no timing (2019-2026 as released).</li>
+</ol>
+<p>Of the field goals in contests the chart covers: 2027 (timed) pairs 99.9% for both leagues (99.8% by time);
+2019-2026, by sequence alone, 91.8-95.5%. Where both passes could pair a 2027 field goal they pick the same
+shot 99.8-99.9% of the time. Under a minute the chart keeps tenths of a second and the pbp clock whole
+seconds, so the time key is the chart's floor. Free throws, non-shots and unpaired field goals get nulls.</p>
+<p><strong>Parameters</strong></p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Parameter<th>Type<th>Default<th>Description<tbody><tr><td><code>pbp</code><td><code>DataFrame</code><td><td><code>load_ncaa_mbb_pbp</code> / <code>load_ncaa_wbb_pbp</code> rows: whole contests, in the release's row order (game order). A contest missing some of its field goals shifts the n-th pairing onto the wrong attempts.<tr><td><code>shots</code><td><code>DataFrame</code><td><td><code>load_ncaa_mbb_shots</code> / <code>load_ncaa_wbb_shots</code> rows: every charted shot of the same contests, since a missing one shifts the n-th pairing too. Timed shots are put in game order by period and seconds left; untimed ones (2019-2026) have nothing to sort by and are taken in the order given, which in the release is game order.<tr><td><code>return_as_pandas</code><td><code>bool</code><td><code>False</code><td>Return a pandas frame instead of polars.</table>
+<p><strong>Returns</strong></p>
+<p><code>pbp</code> in its own row order with <code>shot_x</code> / <code>shot_y</code> (feet, the chart's frame, from the basket), <code>shot_distance</code> (feet, the NBA release's name), <code>shot_zone</code> and <code>shot_match</code> (<code>time</code> or <code>sequence</code>) appended. A column of the same name is replaced, so the function can run twice.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>col_name<th>type<th>description<tbody><tr><td><code>game_date</code><td>String<td>Game date as stats.ncaa.org prints it (MM/DD/YYYY).<tr><td><code>home</code><td>String<td>Home team name as stats.ncaa.org prints it.<tr><td><code>away</code><td>String<td>Away team name as stats.ncaa.org prints it.<tr><td><code>period</code><td>Int64<td>Period of the game: halves (1-2) in men's games, quarters (1-4) in women's since 2016; overtimes follow.<tr><td><code>clock</code><td>String<td>Clock remaining in the period, MM:SS.<tr><td><code>game_time</code><td>String<td>Game time elapsed at the event, MM:SS (past 40:00 in overtime).<tr><td><code>game_seconds</code><td>Int64<td>Game seconds elapsed at the event, counted across periods (5-minute overtimes).<tr><td><code>home_score</code><td>Int64<td>Home team score after the event.<tr><td><code>away_score</code><td>Int64<td>Away team score after the event.<tr><td><code>event_team</code><td>String<td>Team name of the event's player or team (home or away).<tr><td><code>event_description</code><td>String<td>Play text as stats.ncaa.org prints it; the newer pages carry tags such as fastbreak or 2ndchance.<tr><td><code>player_1</code><td>String<td>Name of the primary player credited on the event (shooter, fouler, rebounder, etc.), as scraped from stats.ncaa.org.<tr><td><code>player_2</code><td>String<td>Name of the secondary player on the event (e.g., the assister or the player subbed for), when present.<tr><td><code>event_type</code><td>String<td>Event type parsed from the play text (Two Point Jumper, Draw Foul, Commits Foul, Enters Game, ...); empty on the few shots the parse leaves untyped.<tr><td><code>event_result</code><td>String<td>Outcome of the event, e.g. made or missed for shot attempts.<tr><td><code>shot_value</code><td>Int64<td>Point value of a field goal (2 or 3); null for other events and for an untyped shot.<tr><td><code>event_length</code><td>Int64<td>Seconds elapsed between this event and the previous event in the game.<tr><td><code>poss_num</code><td>Int64<td>Sequential possession number within the game that the event belongs to.<tr><td><code>poss_team</code><td>String<td>Name of the team in possession when the event occurred.<tr><td><code>poss_length</code><td>Int64<td>Duration of the enclosing possession in seconds.<tr><td><code>is_transition</code><td>Boolean<td>Flag marking events that occurred in transition, within the opening seconds of the possession.<tr><td><code>home_1</code><td>String<td>Name of the home team's on-floor player in lineup slot 1 for the event, from the substitution walk-forward.<tr><td><code>home_2</code><td>String<td>Name of the home team's on-floor player in lineup slot 2 for the event, from the substitution walk-forward.<tr><td><code>home_3</code><td>String<td>Name of the home team's on-floor player in lineup slot 3 for the event, from the substitution walk-forward.<tr><td><code>home_4</code><td>String<td>Name of the home team's on-floor player in lineup slot 4 for the event, from the substitution walk-forward.<tr><td><code>home_5</code><td>String<td>Name of the home team's on-floor player in lineup slot 5 for the event, from the substitution walk-forward.<tr><td><code>away_1</code><td>String<td>Name of the away team's on-floor player in lineup slot 1 for the event, from the substitution walk-forward.<tr><td><code>away_2</code><td>String<td>Name of the away team's on-floor player in lineup slot 2 for the event, from the substitution walk-forward.<tr><td><code>away_3</code><td>String<td>Name of the away team's on-floor player in lineup slot 3 for the event, from the substitution walk-forward.<tr><td><code>away_4</code><td>String<td>Name of the away team's on-floor player in lineup slot 4 for the event, from the substitution walk-forward.<tr><td><code>away_5</code><td>String<td>Name of the away team's on-floor player in lineup slot 5 for the event, from the substitution walk-forward.<tr><td><code>status</code><td>String<td>Parse status of the contest (bigballR's): CLEAN, SUB_MISTAKE when the substitutions do not pair up, NO_PLAYER when the page has no usable player names or substitutions (no lineups).<tr><td><code>is_garbage_time</code><td>Boolean<td>Flag marking events in garbage time under the score-margin and clock rule of the pbp builder.<tr><td><code>sub_deviate</code><td>Int64<td>Per-game count of substitution-tracking deviations found while walking lineups forward; nonzero flags imperfect substitution data.<tr><td><code>contest_id</code><td>String<td>stats.ncaa.org contest identifier.<tr><td><code>home_ncaa_team_id</code><td>String<td>stats.ncaa.org team identifier for the home team.<tr><td><code>home_espn_team_id</code><td>Int32<td>ESPN team identifier of the home team, via the NCAA-to-ESPN crosswalk; null for a non-Division I team.<tr><td><code>away_ncaa_team_id</code><td>String<td>stats.ncaa.org team identifier for the away team.<tr><td><code>away_espn_team_id</code><td>Int32<td>ESPN team identifier of the away team, via the NCAA-to-ESPN crosswalk; null for a non-Division I team.<tr><td><code>event_team_ncaa_team_id</code><td>String<td>stats.ncaa.org team identifier of the team credited with the event.<tr><td><code>event_team_espn_team_id</code><td>Int32<td>ESPN team identifier of the team credited with the event, via the NCAA-to-ESPN crosswalk.<tr><td><code>poss_team_ncaa_team_id</code><td>String<td>stats.ncaa.org team identifier of the team in possession.<tr><td><code>poss_team_espn_team_id</code><td>Int32<td>ESPN team identifier of the team in possession, via the NCAA-to-ESPN crosswalk.<tr><td><code>player_1_id</code><td>String<td>stats.ncaa.org player identifier for player_1, resolved through the roster name matcher.<tr><td><code>player_1_clean_name</code><td>String<td>Normalized (diacritics- and punctuation-cleaned) name for player_1.<tr><td><code>player_2_id</code><td>String<td>stats.ncaa.org player identifier for player_2, resolved through the roster name matcher.<tr><td><code>player_2_clean_name</code><td>String<td>Normalized (diacritics- and punctuation-cleaned) name for player_2.<tr><td><code>home_1_player_id</code><td>String<td>stats.ncaa.org player identifier for the home slot-1 on-floor player.<tr><td><code>home_1_clean_name</code><td>String<td>Normalized (diacritics- and punctuation-cleaned) name of the home slot-1 on-floor player.<tr><td><code>home_2_player_id</code><td>String<td>stats.ncaa.org player identifier for the home slot-2 on-floor player.<tr><td><code>home_2_clean_name</code><td>String<td>Normalized (diacritics- and punctuation-cleaned) name of the home slot-2 on-floor player.<tr><td><code>home_3_player_id</code><td>String<td>stats.ncaa.org player identifier for the home slot-3 on-floor player.<tr><td><code>home_3_clean_name</code><td>String<td>Normalized (diacritics- and punctuation-cleaned) name of the home slot-3 on-floor player.<tr><td><code>home_4_player_id</code><td>String<td>stats.ncaa.org player identifier for the home slot-4 on-floor player.<tr><td><code>home_4_clean_name</code><td>String<td>Normalized (diacritics- and punctuation-cleaned) name of the home slot-4 on-floor player.<tr><td><code>home_5_player_id</code><td>String<td>stats.ncaa.org player identifier for the home slot-5 on-floor player.<tr><td><code>home_5_clean_name</code><td>String<td>Normalized (diacritics- and punctuation-cleaned) name of the home slot-5 on-floor player.<tr><td><code>away_1_player_id</code><td>String<td>stats.ncaa.org player identifier for the away slot-1 on-floor player.<tr><td><code>away_1_clean_name</code><td>String<td>Normalized (diacritics- and punctuation-cleaned) name of the away slot-1 on-floor player.<tr><td><code>away_2_player_id</code><td>String<td>stats.ncaa.org player identifier for the away slot-2 on-floor player.<tr><td><code>away_2_clean_name</code><td>String<td>Normalized (diacritics- and punctuation-cleaned) name of the away slot-2 on-floor player.<tr><td><code>away_3_player_id</code><td>String<td>stats.ncaa.org player identifier for the away slot-3 on-floor player.<tr><td><code>away_3_clean_name</code><td>String<td>Normalized (diacritics- and punctuation-cleaned) name of the away slot-3 on-floor player.<tr><td><code>away_4_player_id</code><td>String<td>stats.ncaa.org player identifier for the away slot-4 on-floor player.<tr><td><code>away_4_clean_name</code><td>String<td>Normalized (diacritics- and punctuation-cleaned) name of the away slot-4 on-floor player.<tr><td><code>away_5_player_id</code><td>String<td>stats.ncaa.org player identifier for the away slot-5 on-floor player.<tr><td><code>away_5_clean_name</code><td>String<td>Normalized (diacritics- and punctuation-cleaned) name of the away slot-5 on-floor player.<tr><td><code>espn_game_id</code><td>Int32<td>ESPN game identifier of the contest, via the crosswalk; null when unmatched.<tr><td><code>is_fastbreak</code><td>Boolean<td>Flag marking the shot as a fast-break attempt, from the stats.ncaa.org play text.<tr><td><code>is_from_turnover</code><td>Boolean<td>Flag marking an attempt generated off an opponent turnover.<tr><td><code>is_paint</code><td>Boolean<td>Flag marking the shot as attempted in the paint.<tr><td><code>is_second_chance</code><td>Boolean<td>Flag marking a second-chance attempt following an offensive rebound.<tr><td><code>assist_player</code><td>String<td>Name of the player credited with the assist on a made shot, when present.<tr><td><code>ft_number</code><td>Int64<td>Which free throw of the trip this attempt is (1 of 2, 2 of 2, etc.).<tr><td><code>ft_attempts</code><td>Int64<td>Total free throws in the trip this attempt belongs to.<tr><td><code>foul_class</code><td>String<td>Parsed category of the foul event (e.g. personal, offensive).<tr><td><code>is_shooting_foul</code><td>Boolean<td>Flag marking the foul as a shooting foul.<tr><td><code>is_looseball_foul</code><td>Boolean<td>Flag marking the foul as a loose-ball foul.<tr><td><code>is_one_and_one</code><td>Boolean<td>Flag marking a bonus one-and-one free-throw trip.<tr><td><code>is_flagrant</code><td>Boolean<td>Flag marking the foul as flagrant.<tr><td><code>foul_tech_class</code><td>String<td>Parsed technical-foul class for technical foul events, when present.<tr><td><code>possession_start_type</code><td>String<td>How the row's possession began: period_start, or the last hand-over before its first row (after_made_fg, after_made_ft, after_live_ball_turnover, after_dead_ball_turnover, after_jump_ball, or after_def_rebound for a miss a player's rebound won, after_other_dead_ball when only a team rebound won it (out of bounds, an inbound); a technical or flagrant free throw hands nothing over, unless the other team's shooting or bonus foul shares its clock, since stats.ncaa.org labels by clock); after_other_dead_ball when none came since the previous possession began. A held ball opening the possession at a team rebound's clock (a tie-up on the rebound), or after no hand-over, is after_jump_ball. Null on a row in no possession, and on every row of an unsplit 2009-10 page.<tr><td><code>is_ato</code><td>Boolean<td>True on every row of a possession that begins after a team timeout (not an official one) called between the hand-over and the possession's first field-goal attempt, free throw or turnover. Null on every row of an unsplit 2009-10 page.<tr><td><code>seconds_into_possession</code><td>Float64<td>Period-clock seconds since the possession began: since the hand-over (the period's start for period_start, from 20:00 for a half, 10:00 for a quarter, 5:00 for an overtime; the rebound when the possession's first row is a rebound that won a miss; the held ball that opened it). stats.ncaa.org keeps the winning rebound on the old possession, so after a miss this counts from the miss. Null on every row of an unsplit 2009-10 page.<tr><td><code>is_putback</code><td>Boolean<td>True on an unassisted field-goal attempt whose previous attempt, rebound, free throw or timeout is a live offensive rebound in the same possession at most 3 seconds earlier (a dead ball since means an inbound came first). Null on every row of an unsplit 2009-10 page.<tr><td><code>is_and_one</code><td>Boolean<td>True on a made field goal with a foul by the other team at its clock whose team shoots the next free throw alone (1 of 1, regular) within 5 seconds; False when that free throw is a technical or flagrant; null where it names no n of m (a V1 text page). Null on every row of an unsplit 2009-10 page.<tr><td><code>ft_trip_id</code><td>Int32<td>The free-throw trip, numbered 1, 2, ... in the game by its first row, on free-throw rows: one team's free throws each within 5 seconds of the last (the clock can run between them), the j-th 1 of m, 2 of m, ... of one kind and length making that trip j. Null off free throws. Null on every row of an unsplit 2009-10 page.<tr><td><code>ft_trip_kind</code><td>String<td>The trip's kind: technical or flagrant (the free throw, or the last foul within 5 seconds, says so), and_one, away_from_play, shooting (the other team's foul at that clock is a shooting foul) or bonus (a classed non-shooting foul); null when the foul's class is unknown. Null on every row of an unsplit 2009-10 page.<tr><td><code>is_end_period_heave</code><td>Boolean<td>Never True on stats.ncaa.org rows: the flag needs a shot typed a heave or a shot distance (ESPN), and stats.ncaa.org names no heave shot type and carries no distance. False on other attempts and off field goals; null on an attempt in the last 4 seconds with no shot type (a V1 text page). Null on every row of an unsplit 2009-10 page.<tr><td><code>is_clutch</code><td>Boolean<td>True in the last 5:00 of regulation's last period (the second half, or the fourth quarter for women's quarters) or of an overtime, with the score within 5 points before the play. Null on every row of an unsplit 2009-10 page.<tr><td><code>team_fouls_period</code><td>Int64<td>On a foul row, the fouling team's team fouls in the half so far, this one included (the quarter in a women's quarters game; an overtime continues the second half's or fourth quarter's count). Every foul counts but a technical that is not a player's (Class A and contact dead-ball technicals count). Null on other rows and on every row of an unsplit 2009-10 page.<tr><td><code>is_foul_to_give</code><td>Boolean<td>True on a non-shooting defensive foul (personal, take, loose ball, blocking, inbound; not a transition take or a clear path, which give free throws and the ball at any count) that leaves the fouling team short of the bonus, with a shot clock (30 seconds; 35 in a men's game from 1993-94 through 2014-15 when the page was parsed as men's, mens=True as the men's scrapers set it, and has a game_date; the 2015 NIT, CBI and CIT read 35 though they tried 30) or less left in the period; a release built before December 2026 keeps 30 until rebuilt. Null on every row of an unsplit 2009-10 page.<tr><td><code>is_intentional_foul</code><td>Boolean<td>True on a non-shooting defensive foul by the trailing team, down 1 to 10 points before the play, in the last 60 seconds of regulation's last period or of an overtime (the foul to stop the clock; the officials' intentional foul is foul_class 'intentional'). Null on every row of an unsplit 2009-10 page.<tr><td><code>ft_awarded</code><td>Int64<td>Number of free throws awarded by the foul.<tr><td><code>turnover_type</code><td>String<td>Turnover kind from the play text, as the page spells it (badpass, lostball, travel, ...); null otherwise.<tr><td><code>is_team_turnover</code><td>Boolean<td>Flag marking a turnover charged to the team rather than an individual player.<tr><td><code>timeout_type</code><td>String<td>Timeout kind from the play text (short or full on the LiveStats pages); null otherwise.<tr><td><code>challenge_outcome</code><td>String<td>Outcome of a coach's challenge or video-review event, when present.<tr><td><code>season</code><td>Int64<td>Season, the year in which it ends.<tr><td><code>points_in_paint</code><td>Int64<td>1 when the play text marks the shot in the paint (the token is_paint reads), else 0; parsed from the LiveStats tokens in event_description (mbb_ncaa_qualifiers). Absent from the seasons the release built before 2026-11-30; null on an old-format (V1) row and on a 2027 contest built before then.<tr><td><code>from_turnover</code><td>Int64<td>1 when the play text marks the shot off a turnover (the token is_from_turnover reads), else 0; parsed from the LiveStats tokens in event_description (mbb_ncaa_qualifiers). Absent from the seasons the release built before 2026-11-30; null on an old-format (V1) row and on a 2027 contest built before then.<tr><td><code>second_chance</code><td>Int64<td>1 when the play text marks the shot a second chance (the token is_second_chance reads), else 0; parsed from the LiveStats tokens in event_description (mbb_ncaa_qualifiers). Absent from the seasons the release built before 2026-11-30; null on an old-format (V1) row and on a 2027 contest built before then.<tr><td><code>fast_break</code><td>Int64<td>1 when the play text marks the shot a fast break (the token is_fastbreak reads), else 0; parsed from the LiveStats tokens in event_description (mbb_ncaa_qualifiers). Absent from the seasons the release built before 2026-11-30; null on an old-format (V1) row and on a 2027 contest built before then.<tr><td><code>in_penalty</code><td>String<td>On a foul row, 1 when the fouling team's team_fouls_period has reached the bonus (the 7th team foul of a half, the one-and-one; the 5th of a quarter), else 0; null on other rows and on every row of an unsplit 2009-10 page. stats.ncaa.org prints no penalty token, so this is counted, not read; an Int8 like the NBA / WNBA CDN qualifier.<tr><td><code>foul_subtype</code><td>String<td>Foul kind (personal, offensive, technical, admin, coach, bench); parsed from the LiveStats tokens in event_description (mbb_ncaa_qualifiers). Absent from the seasons the release built before 2026-11-30; null on an old-format (V1) row and on a 2027 contest built before then.<tr><td><code>foul_descriptor</code><td>String<td>Foul detail (shooting, classa, flagrant1, oneandone, ...); parsed from the LiveStats tokens in event_description (mbb_ncaa_qualifiers). Absent from the seasons the release built before 2026-11-30; null on an old-format (V1) row and on a 2027 contest built before then.<tr><td><code>turnover_subtype</code><td>String<td>Turnover kind, the same value as turnover_type where both are set (badpass, lostball, offensive, outofbounds, ...); parsed from the LiveStats tokens in event_description (mbb_ncaa_qualifiers). Absent from the seasons the release built before 2026-11-30; null on an old-format (V1) row and on a 2027 contest built before then.<tr><td><code>free_throws_awarded</code><td>Int64<td>Free throws the foul awards (the count ft_awarded reads); parsed from the LiveStats tokens in event_description (mbb_ncaa_qualifiers). Absent from the seasons the release built before 2026-11-30; null on an old-format (V1) row and on a 2027 contest built before then.<tr><td><code>shot_x</code><td>Float64<td>Shot location across the court, in feet from the basket, in the shot chart's frame (<code>shot_x</code> of the <code>ncaa_{mbb,wbb}_shots</code> release); null on a non-field-goal row and on a field goal not paired with a charted shot.<tr><td><code>shot_y</code><td>Float64<td>Shot location along the court, in feet from the basket, in the shot chart's frame (<code>shot_y</code> of the shots release); null where <code>shot_x</code> is.<tr><td><code>shot_distance</code><td>Float64<td>Shot distance in feet (the shots release's <code>dist_ft</code>, under the NBA release's name); null where <code>shot_x</code> is.<tr><td><code>shot_zone</code><td>String<td>Shot zone from the shots release, a distance band: <code>rim</code>, <code>paint</code>, <code>mid</code>, <code>corner3</code> or <code>abovebreak3</code> (<code>paint</code> is a distance, not the painted lane); null where <code>shot_x</code> is.<tr><td><code>shot_match</code><td>String<td>How the field goal was paired with its charted shot: <code>time</code> (contest, period, whole seconds left, result and point value, shooter ids not disagreeing) or <code>sequence</code> (contest, shooter, result and point value, in the order the shots are given: game order in the release, the only order untimed shots have); null when unpaired or not a field goal.</table>
+<p><strong>Raises</strong></p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Exception<th>Description<tbody><tr><td><code>ValueError</code><td>If a column the function reads is missing from either frame.</table>
+<p><strong>Example</strong></p>
+<div class="language-python codeBlockContainer_Ckt0 theme-code-block" style=--prism-color:#0e1626;--prism-background-color:#ffffff><div class=codeBlockContent_QJqH><pre tabindex=0 class="prism-code language-python codeBlock_bY9V thin-scrollbar" style=color:#0e1626;background-color:#ffffff><code class=codeBlockLines_e6Vv><div class=token-line style=color:#0e1626><span class="token keyword" style=color:#02507f>import</span><span class="token plain"> polars </span><span class="token keyword" style=color:#02507f>as</span><span class="token plain"> pl</span><br/></div><div class=token-line style=color:#0e1626><span class="token plain"></span><span class="token keyword" style=color:#02507f>from</span><span class="token plain"> sportsdataverse</span><span class="token punctuation" style=color:#4d5b74>.</span><span class="token plain">mbb </span><span class="token keyword" style=color:#02507f>import</span><span class="token plain"> load_ncaa_mbb_pbp</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"> load_ncaa_mbb_shots</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"> ncaa_pbp_shot_locations</span><br/></div><div class=token-line style=color:#0e1626><span class="token plain">pbp </span><span class="token operator" style=color:#4d5b74>=</span><span class="token plain"> ncaa_pbp_shot_locations</span><span class="token punctuation" style=color:#4d5b74>(</span><span class="token plain">load_ncaa_mbb_pbp</span><span class="token punctuation" style=color:#4d5b74>(</span><span class="token number" style=color:#be123c>2027</span><span class="token punctuation" style=color:#4d5b74>)</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"> load_ncaa_mbb_shots</span><span class="token punctuation" style=color:#4d5b74>(</span><span class="token number" style=color:#be123c>2027</span><span class="token punctuation" style=color:#4d5b74>)</span><span class="token punctuation" style=color:#4d5b74>)</span><span class="token plain"></span><br/></div><div class=token-line style=color:#0e1626><span class="token plain">pbp</span><span class="token punctuation" style=color:#4d5b74>.</span><span class="token builtin">filter</span><span class="token punctuation" style=color:#4d5b74>(</span><span class="token plain">pl</span><span class="token punctuation" style=color:#4d5b74>.</span><span class="token plain">col</span><span class="token punctuation" style=color:#4d5b74>(</span><span class="token string" style=color:#047857>"shot_match"</span><span class="token punctuation" style=color:#4d5b74>)</span><span class="token punctuation" style=color:#4d5b74>.</span><span class="token plain">is_not_null</span><span class="token punctuation" style=color:#4d5b74>(</span><span class="token punctuation" style=color:#4d5b74>)</span><span class="token punctuation" style=color:#4d5b74>)</span><span class="token punctuation" style=color:#4d5b74>.</span><span class="token plain">select</span><span class="token punctuation" style=color:#4d5b74>(</span><span class="token string" style=color:#047857>"event_description"</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"> </span><span class="token string" style=color:#047857>"shot_distance"</span><span class="token punctuation" style=color:#4d5b74>)</span><br/></div></code></pre></div></div>
+<h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=ncaa_possessions_canonical>ncaa_possessions_canonical<a href=#ncaa_possessions_canonical class=hash-link aria-label="Direct link to ncaa_possessions_canonical" title="Direct link to ncaa_possessions_canonical" translate=no>​</a></h3>
+<p><code>ncaa_possessions_canonical(possessions: 'pl.DataFrame', pbp: 'pl.DataFrame', *, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'</code></p>
+<p>Add the NBA possessions release's columns to <code>ncaa_{mbb,wbb}_possessions</code> rows.</p>
+<p>The NBA release (<code>nba_stats_possessions</code>) carries each possession's offense and defense, its order range and
+clock, its box and Boolean flags; the NCAA one has the possession team by name, Int64 0/1 flags and no box.
+This gives the NCAA rows the NBA names, from the possessions release and its play-by-play.</p>
+<ul>
+<li class=""><code>game_id</code> (<code>contest_id</code>), <code>possession_number</code> (<code>poss_num</code>) and <code>number_in_period</code>;</li>
+<li class="">the team ids as Int64 ESPN ids (null for a non-Division I team, which has none) and <code>is_home_offense</code>;</li>
+<li class="">the five players of each side by role, <code>off_player_{1..5}_id</code> / <code>def_player_{1..5}_id</code> (String
+stats.ncaa.org ids, as in <code>{home,away}_{n}_player_id</code>);</li>
+<li class="">from the play-by-play: <code>start_order_index</code> / <code>end_order_index</code> (<code>ncaa_pbp_canonical</code>'s
+<code>order_index</code>), <code>start_seconds_remaining</code> / <code>end_seconds_remaining</code>, the offense's and defense's
+score before the possession, and the offense's box, <code>fg2a</code>..<code>ftm</code>, <code>oreb</code>, <code>dreb</code> and <code>tov</code>;</li>
+<li class=""><code>points</code>, the offense's own points (<code>2 * fg2m + 3 * fg3m + ftm</code>). The release's <code>pts</code> also counts
+the few defense points its play-by-play files under the possession: they agree on 99.9% of 2026
+possessions;</li>
+<li class=""><code>is_second_chance</code>, the possession has an offensive rebound (<code>oreb > 0</code>). The NBA release's own flag also
+requires the rebound to extend the possession, so it is False on a few NBA possessions with <code>oreb > 0</code>.
+A team rebound the shooting team takes after its own missed shot is logged <code>Deadball Rebound</code>; it counts
+in <code>oreb</code> (looking past a block, a foul, a steal, a substitution or a timeout in between), except at the
+period's buzzer, where it is a placeholder. One after a missed free throw does not count: the NCAA logs most
+of those as dead. The defense's team rebound after the offense's missed field goal counts in <code>dreb</code> the same
+way;</li>
+<li class=""><code>duration_seconds</code> (<code>last_event_time</code>) and <code>seconds_to_first_shot</code> (<code>first_shot_time</code>, null with no
+field-goal attempt), Float64, both from the change of possession. <code>start_seconds_remaining</code> is the clock at the
+possession's first play-by-play row, which can be later, so the two clocks do not give the duration;</li>
+<li class=""><code>is_transition</code>, <code>is_garbage_time</code> and <code>is_assisted</code> as Booleans (the release's <code>is_assisted</code>
+counts the assisted shots, 0 to 2).</li>
+</ul>
+<p>The NCAA rules stay the NCAA's: <code>is_transition</code> is a first event within 10 seconds (8 for the NBA), and a
+possession ends at the next clock reading after the ball changes hands. A defensive rebound the play-by-play
+files under the rebounder's own (next) possession counts in the <code>dreb</code> of the possession before, when that one
+is the other team's, in the same period, numbered just before, with a miss and no defensive rebound of its own;
+an offensive rebound filed under the other team's (next) possession counts in the <code>oreb</code> (and so the
+<code>is_second_chance</code>) of the rebounder's possession before it, under the same conditions, when the last live miss
+(not a free throw with another to come; with no free-throw numbers every miss is live) before it was the
+rebounder's and that possession has a live miss left to rebound. When the next possession has no shot, free throw
+or turnover of its own (a foul or substitution does not count) and the one after it is the rebounder's (same
+period, numbered next), it goes on to that one, where the second chance is played. A wrong-side
+row that meets none of
+this (one after a dead ball or the other team's miss) still counts nowhere; a field goal with no
+<code>shot_value</code> (247 in 2020) is outside the box and <code>points</code>; and a score the play-by-play corrects downward
+(2012) carries into the start scores.</p>
+<p><strong>Parameters</strong></p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Parameter<th>Type<th>Default<th>Description<tbody><tr><td><code>possessions</code><td><code>DataFrame</code><td><td><code>load_ncaa_mbb_possessions</code> / <code>load_ncaa_wbb_possessions</code> rows.<tr><td><code>pbp</code><td><code>DataFrame</code><td><td><code>load_ncaa_mbb_pbp</code> / <code>load_ncaa_wbb_pbp</code> rows of the same contests and build, whole contests in the release's row order.<tr><td><code>return_as_pandas</code><td><code>bool</code><td><code>False</code><td>Return a pandas frame instead of polars.</table>
+<p><strong>Returns</strong></p>
+<p><code>possessions</code> in its own row order with the canonical columns appended; a column of the same name is replaced. A possession with no play-by-play rows has null order, clock, score and box columns.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>col_name<th>type<th>description<tbody><tr><td><code>game_date</code><td>String<td>Game date as stats.ncaa.org prints it (MM/DD/YYYY).<tr><td><code>home</code><td>String<td>Home team's name as the stats.ncaa.org play-by-play page lists it.<tr><td><code>away</code><td>String<td>Away team's name as the stats.ncaa.org play-by-play page lists it.<tr><td><code>period</code><td>Int64<td>Period number from the stats.ncaa.org page: 1-2 for halves (3+ = overtime), or 1-4 for quarters (5+ = overtime) on a quarters page (women's games from 2015-16).<tr><td><code>poss_num</code><td>Int64<td>Sequential possession number within the game.<tr><td><code>poss_team</code><td>String<td>Name of the team in possession.<tr><td><code>home_1</code><td>String<td>Name of the home team's on-floor player in lineup slot 1 for the possession, from the substitution walk-forward.<tr><td><code>home_2</code><td>String<td>Name of the home team's on-floor player in lineup slot 2 for the possession, from the substitution walk-forward.<tr><td><code>home_3</code><td>String<td>Name of the home team's on-floor player in lineup slot 3 for the possession, from the substitution walk-forward.<tr><td><code>home_4</code><td>String<td>Name of the home team's on-floor player in lineup slot 4 for the possession, from the substitution walk-forward.<tr><td><code>home_5</code><td>String<td>Name of the home team's on-floor player in lineup slot 5 for the possession, from the substitution walk-forward.<tr><td><code>away_1</code><td>String<td>Name of the away team's on-floor player in lineup slot 1 for the possession, from the substitution walk-forward.<tr><td><code>away_2</code><td>String<td>Name of the away team's on-floor player in lineup slot 2 for the possession, from the substitution walk-forward.<tr><td><code>away_3</code><td>String<td>Name of the away team's on-floor player in lineup slot 3 for the possession, from the substitution walk-forward.<tr><td><code>away_4</code><td>String<td>Name of the away team's on-floor player in lineup slot 4 for the possession, from the substitution walk-forward.<tr><td><code>away_5</code><td>String<td>Name of the away team's on-floor player in lineup slot 5 for the possession, from the substitution walk-forward.<tr><td><code>home_score</code><td>Int64<td>Home team's score on the possession's first event row (the page's running score after that event).<tr><td><code>away_score</code><td>Int64<td>Away team's score on the possession's first event row (the page's running score after that event).<tr><td><code>pts</code><td>Int64<td>Points scored on the possession, summing shot_value (3, 2, or 1 for a free throw) over its made shots.<tr><td><code>start_event_type</code><td>String<td>Event type of the play immediately before the possession's first event (what started it, e.g. a defensive rebound or a made basket), not the possession's own first event.<tr><td><code>first_shot_time</code><td>Int64<td>Seconds into the possession (poss_length) at its first field-goal attempt; null when the possession had no shot.<tr><td><code>first_shot_type</code><td>String<td>stats.ncaa.org event name of the possession's first field-goal attempt ("Layup", "Three Point Jumper", "Two Point Jumper", "Hook", "Dunk", "Tip In"); null when the possession had no shot.<tr><td><code>last_event_time</code><td>Int64<td>Seconds into the possession (poss_length) at its final event.<tr><td><code>last_event_type</code><td>String<td>Event type that ended the possession (e.g., a made shot, turnover, or defensive rebound).<tr><td><code>contest_id</code><td>String<td>stats.ncaa.org contest identifier.<tr><td><code>home_ncaa_team_id</code><td>String<td>stats.ncaa.org team identifier for the home team.<tr><td><code>home_espn_team_id</code><td>String<td>ESPN team identifier of the home team, via the NCAA-to-ESPN crosswalk; null for a non-Division I team.<tr><td><code>away_ncaa_team_id</code><td>String<td>stats.ncaa.org team identifier for the away team.<tr><td><code>away_espn_team_id</code><td>String<td>ESPN team identifier of the away team, via the NCAA-to-ESPN crosswalk; null for a non-Division I team.<tr><td><code>poss_team_ncaa_team_id</code><td>String<td>stats.ncaa.org team identifier of the team in possession.<tr><td><code>poss_team_espn_team_id</code><td>String<td>ESPN team identifier of the team in possession, via the NCAA-to-ESPN crosswalk.<tr><td><code>home_1_player_id</code><td>String<td>stats.ncaa.org player identifier for the home slot-1 on-floor player.<tr><td><code>home_1_clean_name</code><td>String<td>Normalized (diacritics- and punctuation-cleaned) name of the home slot-1 on-floor player.<tr><td><code>home_2_player_id</code><td>String<td>stats.ncaa.org player identifier for the home slot-2 on-floor player.<tr><td><code>home_2_clean_name</code><td>String<td>Normalized (diacritics- and punctuation-cleaned) name of the home slot-2 on-floor player.<tr><td><code>home_3_player_id</code><td>String<td>stats.ncaa.org player identifier for the home slot-3 on-floor player.<tr><td><code>home_3_clean_name</code><td>String<td>Normalized (diacritics- and punctuation-cleaned) name of the home slot-3 on-floor player.<tr><td><code>home_4_player_id</code><td>String<td>stats.ncaa.org player identifier for the home slot-4 on-floor player.<tr><td><code>home_4_clean_name</code><td>String<td>Normalized (diacritics- and punctuation-cleaned) name of the home slot-4 on-floor player.<tr><td><code>home_5_player_id</code><td>String<td>stats.ncaa.org player identifier for the home slot-5 on-floor player.<tr><td><code>home_5_clean_name</code><td>String<td>Normalized (diacritics- and punctuation-cleaned) name of the home slot-5 on-floor player.<tr><td><code>away_1_player_id</code><td>String<td>stats.ncaa.org player identifier for the away slot-1 on-floor player.<tr><td><code>away_1_clean_name</code><td>String<td>Normalized (diacritics- and punctuation-cleaned) name of the away slot-1 on-floor player.<tr><td><code>away_2_player_id</code><td>String<td>stats.ncaa.org player identifier for the away slot-2 on-floor player.<tr><td><code>away_2_clean_name</code><td>String<td>Normalized (diacritics- and punctuation-cleaned) name of the away slot-2 on-floor player.<tr><td><code>away_3_player_id</code><td>String<td>stats.ncaa.org player identifier for the away slot-3 on-floor player.<tr><td><code>away_3_clean_name</code><td>String<td>Normalized (diacritics- and punctuation-cleaned) name of the away slot-3 on-floor player.<tr><td><code>away_4_player_id</code><td>String<td>stats.ncaa.org player identifier for the away slot-4 on-floor player.<tr><td><code>away_4_clean_name</code><td>String<td>Normalized (diacritics- and punctuation-cleaned) name of the away slot-4 on-floor player.<tr><td><code>away_5_player_id</code><td>String<td>stats.ncaa.org player identifier for the away slot-5 on-floor player.<tr><td><code>away_5_clean_name</code><td>String<td>Normalized (diacritics- and punctuation-cleaned) name of the away slot-5 on-floor player.<tr><td><code>espn_game_id</code><td>String<td>ESPN game identifier of the contest, via the crosswalk; null when unmatched.<tr><td><code>season</code><td>Int64<td>Season, the year in which it ends.<tr><td><code>game_id</code><td>String<td>The contest id (<code>contest_id</code>), under the NBA name.<tr><td><code>possession_number</code><td>Int64<td>The possession's number in the contest (<code>poss_num</code>), under the NBA name.<tr><td><code>number_in_period</code><td>Int64<td>The possession's place in its period, 1 for the first.<tr><td><code>home_team_id</code><td>Int64<td>The home team's ESPN id, Int64; null for a non-Division I team, which has none.<tr><td><code>away_team_id</code><td>Int64<td>The away team's ESPN id, Int64; null for a non-Division I team, which has none.<tr><td><code>offense_team_id</code><td>Int64<td>The ESPN id of the team with the ball (<code>poss_team</code>), Int64; null for a non-Division I team.<tr><td><code>defense_team_id</code><td>Int64<td>The ESPN id of the team without the ball, Int64; null for a non-Division I team.<tr><td><code>is_home_offense</code><td>Boolean<td>True when the home team has the ball (<code>poss_team</code> is <code>home</code>).<tr><td><code>off_player_1_id</code><td>String<td>The offense's on-floor player 1 of 5, a stats.ncaa.org player id (String, as in <code>{home,away}_1_player_id</code>); null where the release has none.<tr><td><code>off_player_2_id</code><td>String<td>The offense's on-floor player 2 of 5, a stats.ncaa.org player id (String, as in <code>{home,away}_2_player_id</code>); null where the release has none.<tr><td><code>off_player_3_id</code><td>String<td>The offense's on-floor player 3 of 5, a stats.ncaa.org player id (String, as in <code>{home,away}_3_player_id</code>); null where the release has none.<tr><td><code>off_player_4_id</code><td>String<td>The offense's on-floor player 4 of 5, a stats.ncaa.org player id (String, as in <code>{home,away}_4_player_id</code>); null where the release has none.<tr><td><code>off_player_5_id</code><td>String<td>The offense's on-floor player 5 of 5, a stats.ncaa.org player id (String, as in <code>{home,away}_5_player_id</code>); null where the release has none.<tr><td><code>def_player_1_id</code><td>String<td>The defense's on-floor player 1 of 5, a stats.ncaa.org player id (String, as in <code>{home,away}_1_player_id</code>); null where the release has none.<tr><td><code>def_player_2_id</code><td>String<td>The defense's on-floor player 2 of 5, a stats.ncaa.org player id (String, as in <code>{home,away}_2_player_id</code>); null where the release has none.<tr><td><code>def_player_3_id</code><td>String<td>The defense's on-floor player 3 of 5, a stats.ncaa.org player id (String, as in <code>{home,away}_3_player_id</code>); null where the release has none.<tr><td><code>def_player_4_id</code><td>String<td>The defense's on-floor player 4 of 5, a stats.ncaa.org player id (String, as in <code>{home,away}_4_player_id</code>); null where the release has none.<tr><td><code>def_player_5_id</code><td>String<td>The defense's on-floor player 5 of 5, a stats.ncaa.org player id (String, as in <code>{home,away}_5_player_id</code>); null where the release has none.<tr><td><code>start_order_index</code><td>Int64<td><code>order_index</code> (<code>ncaa_pbp_canonical</code>) of the possession's first play-by-play row.<tr><td><code>end_order_index</code><td>Int64<td><code>order_index</code> (<code>ncaa_pbp_canonical</code>) of the possession's last play-by-play row.<tr><td><code>start_seconds_remaining</code><td>Float64<td>Seconds left in the period at the possession's first play-by-play row (which can come after the change of possession: use <code>duration_seconds</code> for the length).<tr><td><code>end_seconds_remaining</code><td>Float64<td>Seconds left in the period at the possession's last play-by-play row.<tr><td><code>duration_seconds</code><td>Float64<td>The possession's length in seconds from the change of possession (the release's <code>last_event_time</code>), Float64.<tr><td><code>seconds_to_first_shot</code><td>Float64<td>Seconds from the possession's start to its first field-goal attempt (<code>first_shot_time</code>), Float64; null with no field-goal attempt.<tr><td><code>start_score_off</code><td>Int64<td>The offense's score before the possession's first row.<tr><td><code>start_score_def</code><td>Int64<td>The defense's score before the possession's first row.<tr><td><code>points</code><td>Int64<td>The offense's own points in the possession: <code>2 * fg2m + 3 * fg3m + ftm</code>. The release's <code>pts</code> also counts the few defense points its play-by-play files under the possession.<tr><td><code>fg2a</code><td>Int64<td>The offense's two-point attempts in the possession.<tr><td><code>fg2m</code><td>Int64<td>The offense's made two-pointers in the possession.<tr><td><code>fg3a</code><td>Int64<td>The offense's three-point attempts in the possession.<tr><td><code>fg3m</code><td>Int64<td>The offense's made three-pointers in the possession.<tr><td><code>fta</code><td>Int64<td>The offense's free-throw attempts in the possession.<tr><td><code>ftm</code><td>Int64<td>The offense's made free throws in the possession.<tr><td><code>oreb</code><td>Int64<td>The offense's offensive rebounds in the possession. A team rebound the shooting team takes after its own missed shot (logged Deadball Rebound) counts, looking past a block, foul, steal, substitution or timeout in between; not one at the period's buzzer or after a free throw. An Offensive Rebound row (not a Deadball Rebound) filed under the other team's next possession in the same period counts in the rebounder's possession just before it, when that one has a miss and no defensive rebound of its own and the last live miss (not a free throw with another to come; with no free-throw numbers, as before 2016, every miss is live) was the rebounder's, at most one per live miss it has left unrebounded; when the next possession has no shot, free throw or turnover of its own (a foul or substitution there does not count) and the one after it is the rebounder's (same period, numbered next), it counts in that one instead.<tr><td><code>dreb</code><td>Int64<td>The defense's defensive rebounds in the possession, with its team rebounds (<code>Deadball Rebound</code>) after the offense's missed field goal, as the offense's own count in <code>oreb</code>; a defensive rebound the play-by-play files under the rebounder's own next possession counts here when this possession is the other team's, just before it in the same period, with a miss and no defensive rebound of its own.<tr><td><code>tov</code><td>Int64<td>The offense's turnovers in the possession.<tr><td><code>is_second_chance</code><td>Boolean<td>True when the possession has an offensive rebound (<code>oreb > 0</code>), so a filed-next Offensive Rebound row flags the possession its <code>oreb</code> goes to under the conditions there: the rebounder's possession after a next possession with no shot, free throw or turnover of its own, where the second chance is played. The NBA possessions release's own flag also requires the rebound to extend the possession.<tr><td><code>is_transition</code><td>Boolean<td>The release's transition flag as a Boolean: the possession's first event comes within 10 seconds of the previous one, after a possession that ended on a terminal event (8 seconds and a field-goal attempt for the NBA).<tr><td><code>is_garbage_time</code><td>Boolean<td>The release's garbage-time flag as a Boolean.<tr><td><code>is_assisted</code><td>Boolean<td>True when an assisted shot falls in the possession (the release counts them, 0 to 2).</table>
+<p><strong>Raises</strong></p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Exception<th>Description<tbody><tr><td><code>ValueError</code><td>If a column either function reads is missing, or the two <code>contest_id</code> dtypes differ.</table>
+<p><strong>Example</strong></p>
+<div class="language-python codeBlockContainer_Ckt0 theme-code-block" style=--prism-color:#0e1626;--prism-background-color:#ffffff><div class=codeBlockContent_QJqH><pre tabindex=0 class="prism-code language-python codeBlock_bY9V thin-scrollbar" style=color:#0e1626;background-color:#ffffff><code class=codeBlockLines_e6Vv><div class=token-line style=color:#0e1626><span class="token keyword" style=color:#02507f>import</span><span class="token plain"> polars </span><span class="token keyword" style=color:#02507f>as</span><span class="token plain"> pl</span><br/></div><div class=token-line style=color:#0e1626><span class="token plain"></span><span class="token keyword" style=color:#02507f>from</span><span class="token plain"> sportsdataverse</span><span class="token punctuation" style=color:#4d5b74>.</span><span class="token plain">mbb </span><span class="token keyword" style=color:#02507f>import</span><span class="token plain"> load_ncaa_mbb_pbp</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"> load_ncaa_mbb_possessions</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"> ncaa_possessions_canonical</span><br/></div><div class=token-line style=color:#0e1626><span class="token plain">poss </span><span class="token operator" style=color:#4d5b74>=</span><span class="token plain"> ncaa_possessions_canonical</span><span class="token punctuation" style=color:#4d5b74>(</span><span class="token plain">load_ncaa_mbb_possessions</span><span class="token punctuation" style=color:#4d5b74>(</span><span class="token number" style=color:#be123c>2026</span><span class="token punctuation" style=color:#4d5b74>)</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"> load_ncaa_mbb_pbp</span><span class="token punctuation" style=color:#4d5b74>(</span><span class="token number" style=color:#be123c>2026</span><span class="token punctuation" style=color:#4d5b74>)</span><span class="token punctuation" style=color:#4d5b74>)</span><span class="token plain"></span><br/></div><div class=token-line style=color:#0e1626><span class="token plain">poss</span><span class="token punctuation" style=color:#4d5b74>.</span><span class="token plain">group_by</span><span class="token punctuation" style=color:#4d5b74>(</span><span class="token string" style=color:#047857>"offense_team_id"</span><span class="token punctuation" style=color:#4d5b74>)</span><span class="token punctuation" style=color:#4d5b74>.</span><span class="token plain">agg</span><span class="token punctuation" style=color:#4d5b74>(</span><span class="token plain">pl</span><span class="token punctuation" style=color:#4d5b74>.</span><span class="token plain">col</span><span class="token punctuation" style=color:#4d5b74>(</span><span class="token string" style=color:#047857>"points"</span><span class="token punctuation" style=color:#4d5b74>)</span><span class="token punctuation" style=color:#4d5b74>.</span><span class="token builtin">sum</span><span class="token punctuation" style=color:#4d5b74>(</span><span class="token punctuation" style=color:#4d5b74>)</span><span class="token plain"> </span><span class="token operator" style=color:#4d5b74>/</span><span class="token plain"> pl</span><span class="token punctuation" style=color:#4d5b74>.</span><span class="token builtin">len</span><span class="token punctuation" style=color:#4d5b74>(</span><span class="token punctuation" style=color:#4d5b74>)</span><span class="token punctuation" style=color:#4d5b74>)</span><br/></div></code></pre></div></div>
+<h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=normalize_player_key>normalize_player_key<a href=#normalize_player_key class=hash-link aria-label="Direct link to normalize_player_key" title="Direct link to normalize_player_key" translate=no>​</a></h3>
+<p><code>normalize_player_key(expr: 'pl.Expr') -> 'pl.Expr'</code></p>
+<p>Normalize a player name-code so possessions and rosters agree.</p>
+<p>Three normalizations, each fixing an observed divergence between the two
+sources:</p>
+<ul>
+<li class=""><strong>Trailing dots</strong> -- <code>possessions</code> writes <code>ANTONIA.BATES.</code> where
+<code>team_rosters</code> writes <code>ANTONIA.BATES</code>. Interior dots are the
+<code>FIRST.LAST</code> separator and are load-bearing, so only trailing ones go.</li>
+<li class=""><strong>Diacritics</strong> -- <code>ANAELLE.DUTAT</code> on the floor vs <code>ANAËLLE.DUTAT</code> on
+the roster. NFKD-decompose and drop combining marks.</li>
+<li class=""><strong>Case</strong> -- belt and braces; both sources are upper today.</li>
+</ul>
+<p><strong>Parameters</strong></p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Parameter<th>Type<th>Default<th>Description<tbody><tr><td><code>expr</code><td><code>Expr</code><td><td>A <code>Utf8</code> expression holding the raw name-code.</table>
+<p><strong>Returns</strong></p>
+<p>The normalized key expression.</p>
+<p><strong>Example</strong></p>
+<div class="language-python codeBlockContainer_Ckt0 theme-code-block" style=--prism-color:#0e1626;--prism-background-color:#ffffff><div class=codeBlockContent_QJqH><pre tabindex=0 class="prism-code language-python codeBlock_bY9V thin-scrollbar" style=color:#0e1626;background-color:#ffffff><code class=codeBlockLines_e6Vv><div class=token-line style=color:#0e1626><span class="token keyword" style=color:#02507f>import</span><span class="token plain"> polars </span><span class="token keyword" style=color:#02507f>as</span><span class="token plain"> pl</span><br/></div><div class=token-line style=color:#0e1626><span class="token plain"></span><span class="token keyword" style=color:#02507f>from</span><span class="token plain"> sportsdataverse</span><span class="token punctuation" style=color:#4d5b74>.</span><span class="token plain">mbb </span><span class="token keyword" style=color:#02507f>import</span><span class="token plain"> normalize_player_key</span><br/></div><div class=token-line style=color:#0e1626><span class="token plain" style=display:inline-block></span><br/></div><div class=token-line style=color:#0e1626><span class="token plain">pl</span><span class="token punctuation" style=color:#4d5b74>.</span><span class="token plain">DataFrame</span><span class="token punctuation" style=color:#4d5b74>(</span><span class="token punctuation" style=color:#4d5b74>{</span><span class="token string" style=color:#047857>"code"</span><span class="token punctuation" style=color:#4d5b74>:</span><span class="token plain"> </span><span class="token punctuation" style=color:#4d5b74>[</span><span class="token string" style=color:#047857>"anaëlle.dutat."</span><span class="token punctuation" style=color:#4d5b74>]</span><span class="token punctuation" style=color:#4d5b74>}</span><span class="token punctuation" style=color:#4d5b74>)</span><span class="token punctuation" style=color:#4d5b74>.</span><span class="token plain">select</span><span class="token punctuation" style=color:#4d5b74>(</span><span class="token plain">normalize_player_key</span><span class="token punctuation" style=color:#4d5b74>(</span><span class="token plain">pl</span><span class="token punctuation" style=color:#4d5b74>.</span><span class="token plain">col</span><span class="token punctuation" style=color:#4d5b74>(</span><span class="token string" style=color:#047857>"code"</span><span class="token punctuation" style=color:#4d5b74>)</span><span class="token punctuation" style=color:#4d5b74>)</span><span class="token punctuation" style=color:#4d5b74>)</span><span class="token plain"></span><br/></div><div class=token-line style=color:#0e1626><span class="token plain"></span><span class="token comment" style=color:#4d5b74;font-style:italic># ANAELLE.DUTAT</span><br/></div></code></pre></div></div>
+<h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=observed_pairs>observed_pairs<a href=#observed_pairs class=hash-link aria-label="Direct link to observed_pairs" title="Direct link to observed_pairs" translate=no>​</a></h3>
+<p><code>observed_pairs(possessions: 'pl.DataFrame') -> 'pl.DataFrame'</code></p>
+<p>Distinct <code>(team, player)</code> pairs across the ten on-floor slots.</p>
+<p><strong>Parameters</strong></p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Parameter<th>Type<th>Default<th>Description<tbody><tr><td><code>possessions</code><td><code>DataFrame</code><td><td>Published <code>ncaa_{lg}_possessions</code> frame.</table>
+<p><strong>Returns</strong></p>
+<p>Unique <code>team</code>/<code>player</code> frame, the input <code>expand_xwalk_aliases</code> expects.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>col_name<th>type<th>description<tbody><tr><td><code>team</code><td>String<td>Team-side label or team identifier.<tr><td><code>player</code><td>String<td>Player name.</table>
+<p><strong>Example</strong></p>
+<div class="language-python codeBlockContainer_Ckt0 theme-code-block" style=--prism-color:#0e1626;--prism-background-color:#ffffff><div class=codeBlockContent_QJqH><pre tabindex=0 class="prism-code language-python codeBlock_bY9V thin-scrollbar" style=color:#0e1626;background-color:#ffffff><code class=codeBlockLines_e6Vv><div class=token-line style=color:#0e1626><span class="token punctuation" style=color:#4d5b74>:</span><span class="token punctuation" style=color:#4d5b74>:</span><span class="token plain"></span><br/></div><div class=token-line style=color:#0e1626><span class="token plain" style=display:inline-block></span><br/></div><div class=token-line style=color:#0e1626><span class="token plain"></span><span class="token keyword" style=color:#02507f>from</span><span class="token plain"> sportsdataverse</span><span class="token punctuation" style=color:#4d5b74>.</span><span class="token plain">mbb</span><span class="token punctuation" style=color:#4d5b74>.</span><span class="token plain">mbb_ncaa_rapm_input </span><span class="token keyword" style=color:#02507f>import</span><span class="token plain"> observed_pairs</span><br/></div><div class=token-line style=color:#0e1626><span class="token plain" style=display:inline-block></span><br/></div><div class=token-line style=color:#0e1626><span class="token plain">pairs </span><span class="token operator" style=color:#4d5b74>=</span><span class="token plain"> observed_pairs</span><span class="token punctuation" style=color:#4d5b74>(</span><span class="token plain">possessions</span><span class="token punctuation" style=color:#4d5b74>)</span><br/></div></code></pre></div></div>
+<h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=phase1_shot_event_enrichment>phase1_shot_event_enrichment<a href=#phase1_shot_event_enrichment class=hash-link aria-label="Direct link to phase1_shot_event_enrichment" title="Direct link to phase1_shot_event_enrichment" translate=no>​</a></h3>
+<p><code>phase1_shot_event_enrichment(sorted_very_raw_events: 'list[tuple[int, ShotEvent]]', second_half_override: 'Optional[set[int]]' = None) -> 'list[ShotEvent]'</code></p>
+<p>The court-geometry enrichment pass: ascending time, coordinate</p>
+<p>transform + geo synthesis, and the self-correcting side-flip re-run
+(<code>ShotEventParser.phase1_shot_event_enrichment</code>).</p>
+<p>For each shot: compute the ascending game time, decide (from
+<code>is_team_shooting_left_to_start</code> + which half the period falls in)
+whether the shot's side needs flipping, run <code>transform_shot_location</code>
+to get both the believed-correct and alternative (mirrored) locations,
+keep whichever is closer to the basket (a >1.2x distance advantage for
+the "alternative" wins, or ANY shot taken with &lt;0.1 min left on the
+clock always keeps the original -- a half-court heave near the buzzer
+is plausible, so the tie-break favors trusting the raw geometry there),
+then synthesize a lat/lon.</p>
+<p>After all shots are processed, if any period had >=6 shots AND more than
+75% of them came back implausibly long-distance (>50ft), the whole pass
+re-runs ONCE with those periods' orientation flipped (the self-correcting
+part) -- <code>second_half_override</code> is <code>None</code> on the initial call and a
+non-<code>None</code> set on the one allowed retry, preventing infinite recursion.</p>
+<p><strong>Parameters</strong></p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Parameter<th>Type<th>Default<th>Description<tbody><tr><td><code>sorted_very_raw_events</code><td><code>list[tuple[int, ShotEvent]]</code><td><td>The chronologically-sorted (period, shot) pairs from <code>parse_shot_html</code>, pre-geometry-transform.<tr><td><code>second_half_override</code><td><code>Optional[set[int]]</code><td><code>None</code><td>The set of periods whose <code>second_half_switch</code> orientation should be inverted (the self-correction re-run's input); <code>None</code> on the first call.</table>
+<p><strong>Returns</strong></p>
+<p>The fully court-geometry-enriched shots, in the same order as <code>sorted_very_raw_events</code>.</p>
+<p><strong>Example</strong></p>
+<div class="language-python codeBlockContainer_Ckt0 theme-code-block" style=--prism-color:#0e1626;--prism-background-color:#ffffff><div class=codeBlockContent_QJqH><pre tabindex=0 class="prism-code language-python codeBlock_bY9V thin-scrollbar" style=color:#0e1626;background-color:#ffffff><code class=codeBlockLines_e6Vv><div class=token-line style=color:#0e1626><span class="token keyword" style=color:#02507f>from</span><span class="token plain"> sportsdataverse</span><span class="token punctuation" style=color:#4d5b74>.</span><span class="token plain">mbb</span><span class="token punctuation" style=color:#4d5b74>.</span><span class="token plain">mbb_ncaa_shot_parser </span><span class="token keyword" style=color:#02507f>import</span><span class="token plain"> phase1_shot_event_enrichment</span><br/></div><div class=token-line style=color:#0e1626><span class="token plain">shots </span><span class="token operator" style=color:#4d5b74>=</span><span class="token plain"> phase1_shot_event_enrichment</span><span class="token punctuation" style=color:#4d5b74>(</span><span class="token punctuation" style=color:#4d5b74>[</span><span class="token punctuation" style=color:#4d5b74>(</span><span class="token number" style=color:#be123c>1</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"> very_raw_shot</span><span class="token punctuation" style=color:#4d5b74>)</span><span class="token punctuation" style=color:#4d5b74>]</span><span class="token punctuation" style=color:#4d5b74>)</span><br/></div></code></pre></div></div>
+<h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=playwright_transport>playwright_transport<a href=#playwright_transport class=hash-link aria-label="Direct link to playwright_transport" title="Direct link to playwright_transport" translate=no>​</a></h3>
+<p><code>playwright_transport(*, headless_new: 'bool' = True, challenge_wait_ms: 'int' = 8000, nav_timeout_ms: 'int' = 45000, user_agent: 'Optional[str]' = None, solve_attempts: 'int' = 3, relaunch_backoff: 'float' = 2.0) -> "'_PlaywrightTransport'"</code></p>
+<p>Build the <strong>suggested</strong> stats.ncaa.org game-detail scraping transport.</p>
+<p>Drives a real Chromium via Playwright in Chrome's new-headless mode
+(<code>--headless=new</code>) to clear the Akamai <code>bm-verify</code> challenge that
+<code>curl_cffi</code> cannot, then serves raw server HTML for the 5a-5e parsers.
+Playwright is a <strong>lazy optional import</strong> (not a hard dependency); a clear
+<code>ImportError</code> fires on first use if it is missing.</p>
+<p><strong>Parameters</strong></p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Parameter<th>Type<th>Default<th>Description<tbody><tr><td><code>headless_new</code><td><code>bool</code><td><code>True</code><td>Use <code>--headless=new</code> (real-GPU render, no window) -- the default and the proven-working mode. <code>False</code> runs old headless (<code>headless_shell</code>), which Akamai flags -- avoid.<tr><td><code>challenge_wait_ms</code><td><code>int</code><td><code>8000</code><td>Milliseconds to let the bm-verify sensor run after the first navigation.<tr><td><code>nav_timeout_ms</code><td><code>int</code><td><code>45000</code><td>Per-navigation timeout.<tr><td><code>user_agent</code><td><code>Optional[str]</code><td><code>None</code><td>Override the Chrome UA string.<tr><td><code>solve_attempts</code><td><code>int</code><td><code>3</code><td><tr><td><code>relaunch_backoff</code><td><code>float</code><td><code>2.0</code><td></table>
+<p><strong>Returns</strong></p>
+<p>A stateful, callable <code>FetchTransport</code> reusing one browser for the session. Close it when done (it is a context manager, has <code>close()</code>, and registers an <code>atexit</code> safety net).</p>
+<p><strong>Example</strong></p>
+<div class="language-python codeBlockContainer_Ckt0 theme-code-block" style=--prism-color:#0e1626;--prism-background-color:#ffffff><div class=codeBlockContent_QJqH><pre tabindex=0 class="prism-code language-python codeBlock_bY9V thin-scrollbar" style=color:#0e1626;background-color:#ffffff><code class=codeBlockLines_e6Vv><div class=token-line style=color:#0e1626><span class="token keyword" style=color:#02507f>from</span><span class="token plain"> sportsdataverse</span><span class="token punctuation" style=color:#4d5b74>.</span><span class="token plain">mbb</span><span class="token punctuation" style=color:#4d5b74>.</span><span class="token plain">mbb_ncaa_fetch </span><span class="token keyword" style=color:#02507f>import</span><span class="token plain"> NcaaFetcher</span><br/></div><div class=token-line style=color:#0e1626><span class="token plain"></span><span class="token keyword" style=color:#02507f>with</span><span class="token plain"> NcaaFetcher</span><span class="token punctuation" style=color:#4d5b74>.</span><span class="token plain">with_browser</span><span class="token punctuation" style=color:#4d5b74>(</span><span class="token punctuation" style=color:#4d5b74>)</span><span class="token plain"> </span><span class="token keyword" style=color:#02507f>as</span><span class="token plain"> fetcher</span><span class="token punctuation" style=color:#4d5b74>:</span><span class="token plain"></span><br/></div><div class=token-line style=color:#0e1626><span class="token plain">    pbp </span><span class="token operator" style=color:#4d5b74>=</span><span class="token plain"> fetcher</span><span class="token punctuation" style=color:#4d5b74>.</span><span class="token plain">fetch_game_pbp</span><span class="token punctuation" style=color:#4d5b74>(</span><span class="token string" style=color:#047857>"1613299"</span><span class="token punctuation" style=color:#4d5b74>)</span><span class="token plain">               </span><span class="token comment" style=color:#4d5b74;font-style:italic># raw PBP HTML</span><span class="token plain"></span><br/></div><div class=token-line style=color:#0e1626><span class="token plain">    box </span><span class="token operator" style=color:#4d5b74>=</span><span class="token plain"> fetcher</span><span class="token punctuation" style=color:#4d5b74>.</span><span class="token plain">fetch_game_individual_stats</span><span class="token punctuation" style=color:#4d5b74>(</span><span class="token string" style=color:#047857>"1613299"</span><span class="token punctuation" style=color:#4d5b74>)</span><span class="token plain">  </span><span class="token comment" style=color:#4d5b74;font-style:italic># raw box HTML</span><span class="token plain"></span><br/></div><div class=token-line style=color:#0e1626><span class="token plain"></span><span class="token comment" style=color:#4d5b74;font-style:italic># -> feed to get_box_lineup / create_lineup_data (mbb_ncaa_*_parser)</span><br/></div></code></pre></div></div>
+<h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=possession_deciles>possession_deciles<a href=#possession_deciles class=hash-link aria-label="Direct link to possession_deciles" title="Direct link to possession_deciles" translate=no>​</a></h3>
+<p><code>possession_deciles(players: 'pl.DataFrame', *, n_bins: 'int' = 10) -> 'pl.DataFrame'</code></p>
+<p>Equal-count possession bins: median of every SE column, mean of every coverage flag.</p>
+<p>One table serves both SE validations: on <code>solve_rapm_league</code>
+output the median posterior SE must fall with playing time (Spearman
+strongly negative; the top deciles flatten at a collinearity floor --
+heavy-minute starters share the floor with the same four teammates); on
+<code>split_half_se_check</code> output the sampling coverage should sit
+near 0.95 in every bin. Uses <code>poss</code> when present, else
+<code>off_poss + def_poss</code>. Bins are rank-based (always <code>n_bins</code>
+equal-count bins), so heavy ties at low possessions cannot collapse a
+decile.</p>
+<p><strong>Parameters</strong></p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Parameter<th>Type<th>Default<th>Description<tbody><tr><td><code>players</code><td><code>DataFrame</code><td><td>Output of <code>solve_rapm_league</code> or the <code>per_player</code> frame of <code>split_half_se_check</code>.<tr><td><code>n_bins</code><td><code>int</code><td><code>10</code><td>Number of equal-count bins (10 = deciles).</table>
+<p><strong>Returns</strong></p>
+<p>One row per bin, sorted: <code>decile</code> (0 = fewest possessions), <code>n</code>, <code>poss_min</code>, <code>poss_max</code>, <code>median_&lt;se col></code> ... and <code>coverage_&lt;c>[_sampling]</code> ... (only for the columns present).</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>col_name<th>type<th>description<tbody><tr><td><code>decile</code><td>Int64<td>Possession-exposure bin, 0 = the players with the fewest possessions.<tr><td><code>n</code><td>Int64<td>Number of players in the bin.<tr><td><code>poss_min</code><td>Int64<td>Fewest possessions of any player in the bin.<tr><td><code>poss_max</code><td>Int64<td>Most possessions of any player in the bin.<tr><td><code>median_orapm_se</code><td>Float64<td>Median orapm_se of the players in the bin.<tr><td><code>median_drapm_se</code><td>Float64<td>Median drapm_se of the players in the bin.<tr><td><code>median_rapm_net_se</code><td>Float64<td>Median rapm_net_se of the players in the bin.<tr><td><code>median_orapm_se_sampling</code><td>Float64<td>Median orapm_se_sampling of the players in the bin.<tr><td><code>median_drapm_se_sampling</code><td>Float64<td>Median drapm_se_sampling of the players in the bin.<tr><td><code>median_rapm_net_se_sampling</code><td>Float64<td>Median rapm_net_se_sampling of the players in the bin.<tr><td><code>coverage_orapm</code><td>Float64<td>Share of the bin's players whose split-half orapm difference falls within 2 posterior SEs (|z| &lt;= 2); present only on split_half_se_check per_player input, should sit near 0.95.<tr><td><code>coverage_orapm_sampling</code><td>Float64<td>Share of the bin's players whose split-half orapm difference falls within 2 sampling SEs (|z| &lt;= 2); present only on split_half_se_check per_player input, should sit near 0.95.<tr><td><code>coverage_drapm</code><td>Float64<td>Share of the bin's players whose split-half drapm difference falls within 2 posterior SEs (|z| &lt;= 2); present only on split_half_se_check per_player input, should sit near 0.95.<tr><td><code>coverage_drapm_sampling</code><td>Float64<td>Share of the bin's players whose split-half drapm difference falls within 2 sampling SEs (|z| &lt;= 2); present only on split_half_se_check per_player input, should sit near 0.95.<tr><td><code>coverage_rapm_net</code><td>Float64<td>Share of the bin's players whose split-half rapm_net difference falls within 2 posterior SEs (|z| &lt;= 2); present only on split_half_se_check per_player input, should sit near 0.95.<tr><td><code>coverage_rapm_net_sampling</code><td>Float64<td>Share of the bin's players whose split-half rapm_net difference falls within 2 sampling SEs (|z| &lt;= 2); present only on split_half_se_check per_player input, should sit near 0.95.</table>
+<p><strong>Example</strong></p>
+<div class="language-python codeBlockContainer_Ckt0 theme-code-block" style=--prism-color:#0e1626;--prism-background-color:#ffffff><div class=codeBlockContent_QJqH><pre tabindex=0 class="prism-code language-python codeBlock_bY9V thin-scrollbar" style=color:#0e1626;background-color:#ffffff><code class=codeBlockLines_e6Vv><div class=token-line style=color:#0e1626><span class="token plain">d </span><span class="token operator" style=color:#4d5b74>=</span><span class="token plain"> possession_deciles</span><span class="token punctuation" style=color:#4d5b74>(</span><span class="token plain">players</span><span class="token punctuation" style=color:#4d5b74>)</span><span class="token plain"></span><br/></div><div class=token-line style=color:#0e1626><span class="token plain"></span><span class="token keyword" style=color:#02507f>assert</span><span class="token plain"> d</span><span class="token punctuation" style=color:#4d5b74>[</span><span class="token string" style=color:#047857>"median_rapm_net_se"</span><span class="token punctuation" style=color:#4d5b74>]</span><span class="token punctuation" style=color:#4d5b74>[</span><span class="token number" style=color:#be123c>0</span><span class="token punctuation" style=color:#4d5b74>]</span><span class="token plain"> </span><span class="token operator" style=color:#4d5b74>></span><span class="token plain"> d</span><span class="token punctuation" style=color:#4d5b74>[</span><span class="token string" style=color:#047857>"median_rapm_net_se"</span><span class="token punctuation" style=color:#4d5b74>]</span><span class="token punctuation" style=color:#4d5b74>[</span><span class="token operator" style=color:#4d5b74>-</span><span class="token number" style=color:#be123c>1</span><span class="token punctuation" style=color:#4d5b74>]</span><br/></div></code></pre></div></div>
+<h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=remove_diacritics>remove_diacritics<a href=#remove_diacritics class=hash-link aria-label="Direct link to remove_diacritics" title="Direct link to remove_diacritics" translate=no>​</a></h3>
+<p><code>remove_diacritics(fragment: 'str') -> 'str'</code></p>
+<p>Strip diacritical marks, e.g. <code>"Juhász"</code> -> <code>"Juhasz"</code></p>
+<p>(NFD normalization then removal of the
+combining-diacritical-marks block).</p>
+<p><strong>Parameters</strong></p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Parameter<th>Type<th>Default<th>Description<tbody><tr><td><code>fragment</code><td><code>str</code><td><td>Any string (a full player name or a name fragment).</table>
+<p><strong>Returns</strong></p>
+<p>The string with combining marks removed.</p>
+<p><strong>Example</strong></p>
+<div class="language-python codeBlockContainer_Ckt0 theme-code-block" style=--prism-color:#0e1626;--prism-background-color:#ffffff><div class=codeBlockContent_QJqH><pre tabindex=0 class="prism-code language-python codeBlock_bY9V thin-scrollbar" style=color:#0e1626;background-color:#ffffff><code class=codeBlockLines_e6Vv><div class=token-line style=color:#0e1626><span class="token keyword" style=color:#02507f>from</span><span class="token plain"> sportsdataverse</span><span class="token punctuation" style=color:#4d5b74>.</span><span class="token plain">mbb</span><span class="token punctuation" style=color:#4d5b74>.</span><span class="token plain">mbb_ncaa_stints </span><span class="token keyword" style=color:#02507f>import</span><span class="token plain"> remove_diacritics</span><br/></div><div class=token-line style=color:#0e1626><span class="token plain"></span><span class="token keyword" style=color:#02507f>print</span><span class="token punctuation" style=color:#4d5b74>(</span><span class="token plain">remove_diacritics</span><span class="token punctuation" style=color:#4d5b74>(</span><span class="token string" style=color:#047857>"Dorka Juhász"</span><span class="token punctuation" style=color:#4d5b74>)</span><span class="token punctuation" style=color:#4d5b74>)</span><span class="token plain">  </span><span class="token comment" style=color:#4d5b74;font-style:italic># "Dorka Juhasz"</span><br/></div></code></pre></div></div>
+<h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=remove_html_encoding>remove_html_encoding<a href=#remove_html_encoding class=hash-link aria-label="Direct link to remove_html_encoding" title="Direct link to remove_html_encoding" translate=no>​</a></h3>
+<p><code>remove_html_encoding(html_str: 'str') -> 'str'</code></p>
+<p>Undo a handful of literal HTML entity escapes (``ExtractorUtils</p>
+<p>.remove_html_encoding<code>). **Scope addition** -- the first consumer is </code>mbb_ncaa_shot_parser.parse_shot_html<code>(the</code>player<code>name / shooting team name extracted from an SVG shot's</code>
+<p>In practice bs4/lxml already decode standard HTML entities (<code>&amp;#39;</code>,
+<code>&amp;quot;</code>, `&``) while parsing text nodes, so this is usually a
+no-op by the time it runs on already-parsed text -- ported anyway for
+exact behavioral parity with any double-escaped input the upstream
+Scala guards against (JSoup has the same auto-decoding behavior, so the
+Scala original is equally a defensive no-op in the common case).</p>
+<p><strong>Parameters</strong></p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Parameter<th>Type<th>Default<th>Description<tbody><tr><td><code>html_str</code><td><code>str</code><td><td>Any string, typically already-parsed element text.</table>
+<p><strong>Returns</strong></p>
+<p><code>html_str</code> with <code>&amp;#39;</code>/<code>&amp;quot;</code>/<code>&amp;amp;</code> replaced by their literal characters, only if <code>"&"</code> appears at all (short-circuit matching the Scala's <code>if (html_str.indexOf("&") >= 0)</code> guard).</p>
+<p><strong>Example</strong></p>
+<div class="language-python codeBlockContainer_Ckt0 theme-code-block" style=--prism-color:#0e1626;--prism-background-color:#ffffff><div class=codeBlockContent_QJqH><pre tabindex=0 class="prism-code language-python codeBlock_bY9V thin-scrollbar" style=color:#0e1626;background-color:#ffffff><code class=codeBlockLines_e6Vv><div class=token-line style=color:#0e1626><span class="token keyword" style=color:#02507f>from</span><span class="token plain"> sportsdataverse</span><span class="token punctuation" style=color:#4d5b74>.</span><span class="token plain">mbb</span><span class="token punctuation" style=color:#4d5b74>.</span><span class="token plain">mbb_ncaa_stints </span><span class="token keyword" style=color:#02507f>import</span><span class="token plain"> remove_html_encoding</span><br/></div><div class=token-line style=color:#0e1626><span class="token plain">remove_html_encoding</span><span class="token punctuation" style=color:#4d5b74>(</span><span class="token string" style=color:#047857>"De&amp;#39;Shayne"</span><span class="token punctuation" style=color:#4d5b74>)</span><span class="token plain">  </span><span class="token comment" style=color:#4d5b74;font-style:italic># "De'Shayne"</span><span class="token plain"></span><br/></div><div class=token-line style=color:#0e1626><span class="token plain">remove_html_encoding</span><span class="token punctuation" style=color:#4d5b74>(</span><span class="token string" style=color:#047857>"Plain Name"</span><span class="token punctuation" style=color:#4d5b74>)</span><span class="token plain">  </span><span class="token comment" style=color:#4d5b74;font-style:italic># "Plain Name" (unchanged)</span><br/></div></code></pre></div></div>
+<h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=reorder_and_reverse>reorder_and_reverse<a href=#reorder_and_reverse class=hash-link aria-label="Direct link to reorder_and_reverse" title="Direct link to reorder_and_reverse" translate=no>​</a></h3>
+<p><code>reorder_and_reverse(reversed_partial_events: 'Iterable[PlayByPlayEvent]') -> 'list[PlayByPlayEvent]'</code></p>
+<p>Orders same-minute play-by-play events so subs never enclose the plays</p>
+<p>they logically precede/follow.</p>
+<p>Groups consecutive events sharing the same <code>min</code> into a block (the
+input arrives in descending/reverse-chronological order, so blocks are
+discovered and internally accumulated in reverse too), then -- for any
+block containing a sub -- reorders it via <code>inner_sort</code>: events
+referencing a subbed-OUT player (or scoring no higher than the sub) land
+in a pre-sub group, the subs themselves come next (in ascending-score
+order), and events referencing a subbed-IN player (or scoring higher
+than the sub) land in a trailing post-sub group. Free-throw attempts
+sharing the sub's inferred "direction" (team vs. opponent, inferred from
+the nearest preceding shot/FT/foul) are pulled into the pre-sub group
+unless the shooter is one of the players being subbed in. Blocks with no
+sub are returned unchanged apart from the initial score-based sort.</p>
+<p><strong>Parameters</strong></p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Parameter<th>Type<th>Default<th>Description<tbody><tr><td><code>reversed_partial_events</code><td><code>Iterable[PlayByPlayEvent]</code><td><td>Events for one lineup event, in reverse-chronological (descending-time) order -- the natural order encountered walking play-by-play text bottom-up.</table>
+<p><strong>Returns</strong></p>
+<p>The same events, forward-chronological (ascending time), with each same-minute block internally reordered so no sub encloses a play it logically shouldn't.</p>
+<p><strong>Example</strong></p>
+<div class="language-python codeBlockContainer_Ckt0 theme-code-block" style=--prism-color:#0e1626;--prism-background-color:#ffffff><div class=codeBlockContent_QJqH><pre tabindex=0 class="prism-code language-python codeBlock_bY9V thin-scrollbar" style=color:#0e1626;background-color:#ffffff><code class=codeBlockLines_e6Vv><div class=token-line style=color:#0e1626><span class="token keyword" style=color:#02507f>from</span><span class="token plain"> sportsdataverse</span><span class="token punctuation" style=color:#4d5b74>.</span><span class="token plain">mbb</span><span class="token punctuation" style=color:#4d5b74>.</span><span class="token plain">mbb_ncaa_models </span><span class="token keyword" style=color:#02507f>import</span><span class="token plain"> Score</span><br/></div><div class=token-line style=color:#0e1626><span class="token plain"></span><span class="token keyword" style=color:#02507f>from</span><span class="token plain"> sportsdataverse</span><span class="token punctuation" style=color:#4d5b74>.</span><span class="token plain">mbb</span><span class="token punctuation" style=color:#4d5b74>.</span><span class="token plain">mbb_ncaa_stints </span><span class="token keyword" style=color:#02507f>import</span><span class="token plain"> </span><span class="token punctuation" style=color:#4d5b74>(</span><span class="token plain"></span><br/></div><div class=token-line style=color:#0e1626><span class="token plain">    OtherTeamEvent</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"></span><br/></div><div class=token-line style=color:#0e1626><span class="token plain">    SubInEvent</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"></span><br/></div><div class=token-line style=color:#0e1626><span class="token plain">    reorder_and_reverse</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"></span><br/></div><div class=token-line style=color:#0e1626><span class="token plain"></span><span class="token punctuation" style=color:#4d5b74>)</span><span class="token plain"></span><br/></div><div class=token-line style=color:#0e1626><span class="token plain">events </span><span class="token operator" style=color:#4d5b74>=</span><span class="token plain"> </span><span class="token punctuation" style=color:#4d5b74>[</span><span class="token plain"></span><br/></div><div class=token-line style=color:#0e1626><span class="token plain">    SubInEvent</span><span class="token punctuation" style=color:#4d5b74>(</span><span class="token number" style=color:#be123c>0.4</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"> Score</span><span class="token punctuation" style=color:#4d5b74>(</span><span class="token number" style=color:#be123c>0</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"> </span><span class="token number" style=color:#be123c>0</span><span class="token punctuation" style=color:#4d5b74>)</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"> </span><span class="token string" style=color:#047857>"player1"</span><span class="token punctuation" style=color:#4d5b74>)</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"></span><br/></div><div class=token-line style=color:#0e1626><span class="token plain">    OtherTeamEvent</span><span class="token punctuation" style=color:#4d5b74>(</span><span class="token number" style=color:#be123c>0.4</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"> Score</span><span class="token punctuation" style=color:#4d5b74>(</span><span class="token number" style=color:#be123c>0</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"> </span><span class="token number" style=color:#be123c>0</span><span class="token punctuation" style=color:#4d5b74>)</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"> </span><span class="token string" style=color:#047857>"rebound"</span><span class="token punctuation" style=color:#4d5b74>)</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"></span><br/></div><div class=token-line style=color:#0e1626><span class="token plain"></span><span class="token punctuation" style=color:#4d5b74>]</span><span class="token plain"></span><br/></div><div class=token-line style=color:#0e1626><span class="token plain">reorder_and_reverse</span><span class="token punctuation" style=color:#4d5b74>(</span><span class="token plain">events</span><span class="token punctuation" style=color:#4d5b74>)</span><span class="token plain"></span><br/></div><div class=token-line style=color:#0e1626><span class="token plain"></span><span class="token comment" style=color:#4d5b74;font-style:italic># [OtherTeamEvent(...), SubInEvent(...)]</span><br/></div></code></pre></div></div>
+<h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=reset_config>reset_config<a href=#reset_config class=hash-link aria-label="Direct link to reset_config" title="Direct link to reset_config" translate=no>​</a></h3>
+<p><code>reset_config() -> 'NcaaFetchConfig'</code></p>
+<p>Reset the active config to its env-var-derived defaults.</p>
+<p><strong>Returns</strong></p>
+<p>The live singleton, now holding the env-var-derived defaults again.</p>
+<p><strong>Example</strong></p>
+<div class="language-python codeBlockContainer_Ckt0 theme-code-block" style=--prism-color:#0e1626;--prism-background-color:#ffffff><div class=codeBlockContent_QJqH><pre tabindex=0 class="prism-code language-python codeBlock_bY9V thin-scrollbar" style=color:#0e1626;background-color:#ffffff><code class=codeBlockLines_e6Vv><div class=token-line style=color:#0e1626><span class="token keyword" style=color:#02507f>from</span><span class="token plain"> sportsdataverse</span><span class="token punctuation" style=color:#4d5b74>.</span><span class="token plain">mbb</span><span class="token punctuation" style=color:#4d5b74>.</span><span class="token plain">mbb_ncaa_fetch </span><span class="token keyword" style=color:#02507f>import</span><span class="token plain"> update_config</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"> reset_config</span><br/></div><div class=token-line style=color:#0e1626><span class="token plain">update_config</span><span class="token punctuation" style=color:#4d5b74>(</span><span class="token plain">timeout</span><span class="token operator" style=color:#4d5b74>=</span><span class="token number" style=color:#be123c>5</span><span class="token punctuation" style=color:#4d5b74>)</span><span class="token plain"></span><br/></div><div class=token-line style=color:#0e1626><span class="token plain">reset_config</span><span class="token punctuation" style=color:#4d5b74>(</span><span class="token punctuation" style=color:#4d5b74>)</span><br/></div></code></pre></div></div>
+<h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=resolve_possessions>resolve_possessions<a href=#resolve_possessions class=hash-link aria-label="Direct link to resolve_possessions" title="Direct link to resolve_possessions" translate=no>​</a></h3>
+<p><code>resolve_possessions(possessions: 'pl.DataFrame', xwalk: 'pl.DataFrame', *, non_di: "Literal['drop', 'pool']" = 'drop') -> 'pl.DataFrame'</code></p>
+<p>Attach a <code>player_id</code> to each of the ten on-floor slots.</p>
+<p><strong>Parameters</strong></p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Parameter<th>Type<th>Default<th>Description<tbody><tr><td><code>possessions</code><td><code>DataFrame</code><td><td>Published <code>ncaa_{lg}_possessions</code> frame, carrying <code>home</code>/<code>away</code> and <code>home_1..5</code>/<code>away_1..5</code>.<tr><td><code>xwalk</code><td><code>DataFrame</code><td><td>Output of <code>build_player_xwalk</code>.<tr><td><code>non_di</code><td><code>Literal['drop', 'pool']</code><td><code>'drop'</code><td>How to treat possessions involving a team with no roster. <code>"drop"</code> (default, conservative) discards them; <code>"pool"</code> rewrites the team to <code>NON_DI_TEAM</code> so the D-I side keeps its minutes.</table>
+<p><strong>Returns</strong></p>
+<p><code>possessions</code> plus ten <code>{slot}_id</code> columns. <code>TEAM</code> slots and unresolved players carry a null id -- an explicit "not a rated player" that the design-matrix build must skip, never impute.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>col_name<th>type<th>description<tbody><tr><td><code>game_date</code><td>String<td>Game date (YYYY-MM-DD).<tr><td><code>home</code><td>String<td>Home.<tr><td><code>away</code><td>String<td>Away record.<tr><td><code>period</code><td>Int64<td>Period of the game (1-4 quarters; 5+ for OT).<tr><td><code>poss_num</code><td>Int64<td>Sequential possession number within the game.<tr><td><code>poss_team</code><td>String<td>Name of the team in possession.<tr><td><code>home_1</code><td>String<td>Name of the home team's on-floor player in lineup slot 1 for the possession, from the substitution walk-forward.<tr><td><code>home_2</code><td>String<td>Name of the home team's on-floor player in lineup slot 2 for the possession, from the substitution walk-forward.<tr><td><code>home_3</code><td>String<td>Name of the home team's on-floor player in lineup slot 3 for the possession, from the substitution walk-forward.<tr><td><code>home_4</code><td>String<td>Name of the home team's on-floor player in lineup slot 4 for the possession, from the substitution walk-forward.<tr><td><code>home_5</code><td>String<td>Name of the home team's on-floor player in lineup slot 5 for the possession, from the substitution walk-forward.<tr><td><code>away_1</code><td>String<td>Name of the away team's on-floor player in lineup slot 1 for the possession, from the substitution walk-forward.<tr><td><code>away_2</code><td>String<td>Name of the away team's on-floor player in lineup slot 2 for the possession, from the substitution walk-forward.<tr><td><code>away_3</code><td>String<td>Name of the away team's on-floor player in lineup slot 3 for the possession, from the substitution walk-forward.<tr><td><code>away_4</code><td>String<td>Name of the away team's on-floor player in lineup slot 4 for the possession, from the substitution walk-forward.<tr><td><code>away_5</code><td>String<td>Name of the away team's on-floor player in lineup slot 5 for the possession, from the substitution walk-forward.<tr><td><code>home_score</code><td>Int64<td>Home team score at the time of the play.<tr><td><code>away_score</code><td>Int64<td>Away team score at the time of the play.<tr><td><code>pts</code><td>Int64<td>Points scored.<tr><td><code>is_assisted</code><td>Int64<td>Count of the possession's events that carry an assisting second player (0, 1, rarely 2) -- a count, not a flag, kept from the R source for parity.<tr><td><code>is_transition</code><td>Int64<td>1 for transition possessions, else 0.<tr><td><code>is_garbage_time</code><td>Int64<td>1 for possessions in garbage time under the score-margin and clock rule, else 0.<tr><td><code>start_event_type</code><td>String<td>Event type of the play immediately before the possession's first event (what started it, e.g. a defensive rebound or a made basket), not the possession's own first event.<tr><td><code>first_shot_time</code><td>Int64<td>Seconds into the possession (poss_length) at its first field-goal attempt; null when the possession had no shot.<tr><td><code>first_shot_type</code><td>String<td>stats.ncaa.org event name of the possession's first field-goal attempt ("Layup", "Three Point Jumper", "Two Point Jumper", "Hook", "Dunk", "Tip In"); null when the possession had no shot.<tr><td><code>last_event_time</code><td>Int64<td>Seconds into the possession (poss_length) at its final event.<tr><td><code>last_event_type</code><td>String<td>Event type that ended the possession (e.g., a made shot, turnover, or defensive rebound).<tr><td><code>contest_id</code><td>String<td>stats.ncaa.org contest (game) identifier.<tr><td><code>home_ncaa_team_id</code><td>String<td>stats.ncaa.org team identifier for the home team.<tr><td><code>home_espn_team_id</code><td>String<td>ESPN home team id (NA for bart-only rows).<tr><td><code>away_ncaa_team_id</code><td>String<td>stats.ncaa.org team identifier for the away team.<tr><td><code>away_espn_team_id</code><td>String<td>ESPN away team id (NA for bart-only rows).<tr><td><code>poss_team_ncaa_team_id</code><td>String<td>stats.ncaa.org team identifier of the team in possession.<tr><td><code>poss_team_espn_team_id</code><td>String<td>ESPN team identifier of the team in possession, via the NCAA-to-ESPN crosswalk.<tr><td><code>home_1_player_id</code><td>String<td>stats.ncaa.org player identifier for the home slot-1 on-floor player.<tr><td><code>home_1_clean_name</code><td>String<td>Normalized (diacritics- and punctuation-cleaned) name of the home slot-1 on-floor player.<tr><td><code>home_2_player_id</code><td>String<td>stats.ncaa.org player identifier for the home slot-2 on-floor player.<tr><td><code>home_2_clean_name</code><td>String<td>Normalized (diacritics- and punctuation-cleaned) name of the home slot-2 on-floor player.<tr><td><code>home_3_player_id</code><td>String<td>stats.ncaa.org player identifier for the home slot-3 on-floor player.<tr><td><code>home_3_clean_name</code><td>String<td>Normalized (diacritics- and punctuation-cleaned) name of the home slot-3 on-floor player.<tr><td><code>home_4_player_id</code><td>String<td>stats.ncaa.org player identifier for the home slot-4 on-floor player.<tr><td><code>home_4_clean_name</code><td>String<td>Normalized (diacritics- and punctuation-cleaned) name of the home slot-4 on-floor player.<tr><td><code>home_5_player_id</code><td>String<td>stats.ncaa.org player identifier for the home slot-5 on-floor player.<tr><td><code>home_5_clean_name</code><td>String<td>Normalized (diacritics- and punctuation-cleaned) name of the home slot-5 on-floor player.<tr><td><code>away_1_player_id</code><td>String<td>stats.ncaa.org player identifier for the away slot-1 on-floor player.<tr><td><code>away_1_clean_name</code><td>String<td>Normalized (diacritics- and punctuation-cleaned) name of the away slot-1 on-floor player.<tr><td><code>away_2_player_id</code><td>String<td>stats.ncaa.org player identifier for the away slot-2 on-floor player.<tr><td><code>away_2_clean_name</code><td>String<td>Normalized (diacritics- and punctuation-cleaned) name of the away slot-2 on-floor player.<tr><td><code>away_3_player_id</code><td>String<td>stats.ncaa.org player identifier for the away slot-3 on-floor player.<tr><td><code>away_3_clean_name</code><td>String<td>Normalized (diacritics- and punctuation-cleaned) name of the away slot-3 on-floor player.<tr><td><code>away_4_player_id</code><td>String<td>stats.ncaa.org player identifier for the away slot-4 on-floor player.<tr><td><code>away_4_clean_name</code><td>String<td>Normalized (diacritics- and punctuation-cleaned) name of the away slot-4 on-floor player.<tr><td><code>away_5_player_id</code><td>String<td>stats.ncaa.org player identifier for the away slot-5 on-floor player.<tr><td><code>away_5_clean_name</code><td>String<td>Normalized (diacritics- and punctuation-cleaned) name of the away slot-5 on-floor player.<tr><td><code>espn_game_id</code><td>String<td>ESPN game id (NA for bart-only rows).<tr><td><code>season</code><td>Int64<td>Season year.<tr><td><code>home_1_id</code><td>String<td>Resolved player_id of the home slot-1 player; null for a TEAM slot or an unresolved name.<tr><td><code>home_2_id</code><td>String<td>Resolved player_id of the home slot-2 player; null for a TEAM slot or an unresolved name.<tr><td><code>home_3_id</code><td>String<td>Resolved player_id of the home slot-3 player; null for a TEAM slot or an unresolved name.<tr><td><code>home_4_id</code><td>String<td>Resolved player_id of the home slot-4 player; null for a TEAM slot or an unresolved name.<tr><td><code>home_5_id</code><td>String<td>Resolved player_id of the home slot-5 player; null for a TEAM slot or an unresolved name.<tr><td><code>away_1_id</code><td>String<td>Resolved player_id of the away slot-1 player; null for a TEAM slot or an unresolved name.<tr><td><code>away_2_id</code><td>String<td>Resolved player_id of the away slot-2 player; null for a TEAM slot or an unresolved name.<tr><td><code>away_3_id</code><td>String<td>Resolved player_id of the away slot-3 player; null for a TEAM slot or an unresolved name.<tr><td><code>away_4_id</code><td>String<td>Resolved player_id of the away slot-4 player; null for a TEAM slot or an unresolved name.<tr><td><code>away_5_id</code><td>String<td>Resolved player_id of the away slot-5 player; null for a TEAM slot or an unresolved name.</table>
+<p><strong>Raises</strong></p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Exception<th>Description<tbody><tr><td><code>ValueError</code><td><code>non_di</code> is not <code>"drop"</code> or <code>"pool"</code>.</table>
+<h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=right_kind_of_shot>right_kind_of_shot<a href=#right_kind_of_shot class=hash-link aria-label="Direct link to right_kind_of_shot" title="Direct link to right_kind_of_shot" translate=no>​</a></h3>
+<p><code>right_kind_of_shot(shot: 'ShotEvent', pbp_event: 'MiscGameEvent', strict: 'bool') -> 'bool'</code></p>
+<p>Whether <code>pbp_event</code>'s shot type is compatible with <code>shot</code>'s</p>
+<p>distance and make/miss (<code>ShotEnrichmentUtils.right_kind_of_shot</code>).</p>
+<p>The distance-in-the-data is approximate, so exact 2-vs-3 discrimination is
+impossible; this only rules out the <em>obvious</em> mismatches (a clearly-short
+shot matched to a 3, or vice versa) and always requires make/miss
+agreement.</p>
+<p><strong>Parameters</strong></p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Parameter<th>Type<th>Default<th>Description<tbody><tr><td><code>shot</code><td><code>ShotEvent</code><td><td>The shot being enriched (<code>pts</code>/<code>dist</code> read).<tr><td><code>pbp_event</code><td><code>MiscGameEvent</code><td><td>The candidate play-by-play event.<tr><td><code>strict</code><td><code>bool</code><td><td>If <code>True</code>, also apply the distance gate; if <code>False</code>, only the make/miss agreement is required.</table>
+<p><strong>Returns</strong></p>
+<p><code>True</code> if the event could plausibly be this shot.</p>
+<p><strong>Example</strong></p>
+<div class="language-python codeBlockContainer_Ckt0 theme-code-block" style=--prism-color:#0e1626;--prism-background-color:#ffffff><div class=codeBlockContent_QJqH><pre tabindex=0 class="prism-code language-python codeBlock_bY9V thin-scrollbar" style=color:#0e1626;background-color:#ffffff><code class=codeBlockLines_e6Vv><div class=token-line style=color:#0e1626><span class="token keyword" style=color:#02507f>from</span><span class="token plain"> sportsdataverse</span><span class="token punctuation" style=color:#4d5b74>.</span><span class="token plain">mbb</span><span class="token punctuation" style=color:#4d5b74>.</span><span class="token plain">mbb_ncaa_pbp_glue </span><span class="token keyword" style=color:#02507f>import</span><span class="token plain"> right_kind_of_shot</span><br/></div><div class=token-line style=color:#0e1626><span class="token plain">right_kind_of_shot</span><span class="token punctuation" style=color:#4d5b74>(</span><span class="token plain">shot</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"> pbp_event</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"> strict</span><span class="token operator" style=color:#4d5b74>=</span><span class="token boolean" style=color:#be123c>True</span><span class="token punctuation" style=color:#4d5b74>)</span><br/></div></code></pre></div></div>
+<h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=run_iterative_adjustment_with_hca>run_iterative_adjustment_with_hca<a href=#run_iterative_adjustment_with_hca class=hash-link aria-label="Direct link to run_iterative_adjustment_with_hca" title="Direct link to run_iterative_adjustment_with_hca" translate=no>​</a></h3>
+<p><code>run_iterative_adjustment_with_hca(teams: 'Sequence[TeamDetail]', team_by_name: 'dict[str, TeamDetail]', fields: 'Sequence[str]', league_averages: 'LeagueAverages', poss_splits: 'dict[str, PossessionSplits]', *, max_iterations: 'int' = 100, tolerance: 'float' = 1e-06) -> 'IterationResult'</code></p>
+<p>Iterative SoS + HCA fixed-point solver (<code>runIterativeAdjustmentWithHCA</code>, <code>ts:306-527</code>).</p>
+<p>Each iteration (Jacobi -- all teams read the <em>previous</em> iteration's
+adjustments, then commit together):</p>
+<ol>
+<li class="">Per team/field, adjust every game
+<code>adj_game = raw_game * (league / (opp_adj +/- hca))</code> and take the
+weighted mean; a field with no valid games keeps its current value.</li>
+<li class="">Re-estimate per-field HCA from home/away possession-imbalance residuals
+<code>hca = sum((raw - pred) * |imbalance|) / sum(|imbalance|)</code> over teams
+with <code>|imbalance| >= IMBALANCE_MIN</code>.</li>
+</ol>
+<p>Stops when the max per-team/field change drops below <code>tolerance</code> or after
+<code>max_iterations</code> sweeps (the HCA re-estimate still runs on the final
+sweep). The cross-guard on the per-game branch, the asymmetric residual
+prediction, and the cross-named opponent strengths are all preserved -- see
+the module docstring's landmine list.</p>
+<p><strong>Parameters</strong></p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Parameter<th>Type<th>Default<th>Description<tbody><tr><td><code>teams</code><td><code>Sequence[TeamDetail]</code><td><td>The teams to solve over.<tr><td><code>team_by_name</code><td><code>dict[str, TeamDetail]</code><td><td><code>{team_name: team_detail}</code> for opponent lookup.<tr><td><code>fields</code><td><code>Sequence[str]</code><td><td>The stat fields to solve.<tr><td><code>league_averages</code><td><code>LeagueAverages</code><td><td>Output of <code>compute_league_averages_from_per_game</code>.<tr><td><code>poss_splits</code><td><code>dict[str, PossessionSplits]</code><td><td><code>{team_name:</code> <code>PossessionSplits</code> <code>}</code>.<tr><td><code>max_iterations</code><td><code>int</code><td><code>100</code><td>Iteration cap (default <code>MAX_ITERATIONS</code>; pin to <code>1</code> to inspect a single sweep).<tr><td><code>tolerance</code><td><code>float</code><td><code>1e-06</code><td>Convergence tolerance (default <code>TOLERANCE</code>).</table>
+<p><strong>Returns</strong></p>
+<p>An <code>IterationResult</code> (<code>adj_values</code>, <code>hca_per_field</code>).</p>
+<p><strong>Example</strong></p>
+<div class="language-python codeBlockContainer_Ckt0 theme-code-block" style=--prism-color:#0e1626;--prism-background-color:#ffffff><div class=codeBlockContent_QJqH><pre tabindex=0 class="prism-code language-python codeBlock_bY9V thin-scrollbar" style=color:#0e1626;background-color:#ffffff><code class=codeBlockLines_e6Vv><div class=token-line style=color:#0e1626><span class="token keyword" style=color:#02507f>from</span><span class="token plain"> sportsdataverse</span><span class="token punctuation" style=color:#4d5b74>.</span><span class="token plain">mbb</span><span class="token punctuation" style=color:#4d5b74>.</span><span class="token plain">mbb_ncaa_strength </span><span class="token keyword" style=color:#02507f>import</span><span class="token plain"> </span><span class="token punctuation" style=color:#4d5b74>(</span><span class="token plain"></span><br/></div><div class=token-line style=color:#0e1626><span class="token plain">    STRENGTH_ADJUSTED_FIELDS</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"></span><br/></div><div class=token-line style=color:#0e1626><span class="token plain">    compute_league_averages_from_per_game</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"></span><br/></div><div class=token-line style=color:#0e1626><span class="token plain">    compute_possession_splits</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"></span><br/></div><div class=token-line style=color:#0e1626><span class="token plain">    run_iterative_adjustment_with_hca</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"></span><br/></div><div class=token-line style=color:#0e1626><span class="token plain"></span><span class="token punctuation" style=color:#4d5b74>)</span><span class="token plain"></span><br/></div><div class=token-line style=color:#0e1626><span class="token plain" style=display:inline-block></span><br/></div><div class=token-line style=color:#0e1626><span class="token plain">by_name </span><span class="token operator" style=color:#4d5b74>=</span><span class="token plain"> </span><span class="token punctuation" style=color:#4d5b74>{</span><span class="token plain">t</span><span class="token punctuation" style=color:#4d5b74>[</span><span class="token string" style=color:#047857>"team_name"</span><span class="token punctuation" style=color:#4d5b74>]</span><span class="token punctuation" style=color:#4d5b74>:</span><span class="token plain"> t </span><span class="token keyword" style=color:#02507f>for</span><span class="token plain"> t </span><span class="token keyword" style=color:#02507f>in</span><span class="token plain"> teams</span><span class="token punctuation" style=color:#4d5b74>}</span><span class="token plain"></span><br/></div><div class=token-line style=color:#0e1626><span class="token plain">league </span><span class="token operator" style=color:#4d5b74>=</span><span class="token plain"> compute_league_averages_from_per_game</span><span class="token punctuation" style=color:#4d5b74>(</span><span class="token plain">teams</span><span class="token punctuation" style=color:#4d5b74>)</span><span class="token plain"></span><br/></div><div class=token-line style=color:#0e1626><span class="token plain">splits </span><span class="token operator" style=color:#4d5b74>=</span><span class="token plain"> </span><span class="token punctuation" style=color:#4d5b74>{</span><span class="token plain">t</span><span class="token punctuation" style=color:#4d5b74>[</span><span class="token string" style=color:#047857>"team_name"</span><span class="token punctuation" style=color:#4d5b74>]</span><span class="token punctuation" style=color:#4d5b74>:</span><span class="token plain"> compute_possession_splits</span><span class="token punctuation" style=color:#4d5b74>(</span><span class="token plain">t</span><span class="token punctuation" style=color:#4d5b74>)</span><span class="token plain"> </span><span class="token keyword" style=color:#02507f>for</span><span class="token plain"> t </span><span class="token keyword" style=color:#02507f>in</span><span class="token plain"> teams</span><span class="token punctuation" style=color:#4d5b74>}</span><span class="token plain"></span><br/></div><div class=token-line style=color:#0e1626><span class="token plain">result </span><span class="token operator" style=color:#4d5b74>=</span><span class="token plain"> run_iterative_adjustment_with_hca</span><span class="token punctuation" style=color:#4d5b74>(</span><span class="token plain"></span><br/></div><div class=token-line style=color:#0e1626><span class="token plain">    teams</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"> by_name</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"> STRENGTH_ADJUSTED_FIELDS</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"> league</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"> splits</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"></span><br/></div><div class=token-line style=color:#0e1626><span class="token plain"></span><span class="token punctuation" style=color:#4d5b74>)</span><span class="token plain"></span><br/></div><div class=token-line style=color:#0e1626><span class="token plain"></span><span class="token keyword" style=color:#02507f>print</span><span class="token punctuation" style=color:#4d5b74>(</span><span class="token plain">result</span><span class="token punctuation" style=color:#4d5b74>.</span><span class="token plain">hca_per_field</span><span class="token punctuation" style=color:#4d5b74>[</span><span class="token string" style=color:#047857>"3p"</span><span class="token punctuation" style=color:#4d5b74>]</span><span class="token punctuation" style=color:#4d5b74>[</span><span class="token string" style=color:#047857>"hca_off"</span><span class="token punctuation" style=color:#4d5b74>]</span><span class="token punctuation" style=color:#4d5b74>)</span><br/></div></code></pre></div></div>
+<h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=same_school>same_school<a href=#same_school class=hash-link aria-label="Direct link to same_school" title="Direct link to same_school" translate=no>​</a></h3>
+<p><code>same_school(a: 'str', b: 'str') -> 'bool'</code></p>
+<p>Whether two team-name spellings denote the same school.</p>
+<p>Exact match, or both names inside one <code>team_name_equivalents</code> class.</p>
+<p><strong>Parameters</strong></p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Parameter<th>Type<th>Default<th>Description<tbody><tr><td><code>a</code><td><code>str</code><td><td>One team-name spelling.<tr><td><code>b</code><td><code>str</code><td><td>The other team-name spelling.</table>
+<p><strong>Returns</strong></p>
+<p><code>True</code> if the two names refer to the same school.</p>
+<p><strong>Example</strong></p>
+<div class="language-python codeBlockContainer_Ckt0 theme-code-block" style=--prism-color:#0e1626;--prism-background-color:#ffffff><div class=codeBlockContent_QJqH><pre tabindex=0 class="prism-code language-python codeBlock_bY9V thin-scrollbar" style=color:#0e1626;background-color:#ffffff><code class=codeBlockLines_e6Vv><div class=token-line style=color:#0e1626><span class="token keyword" style=color:#02507f>from</span><span class="token plain"> sportsdataverse</span><span class="token punctuation" style=color:#4d5b74>.</span><span class="token plain">mbb</span><span class="token punctuation" style=color:#4d5b74>.</span><span class="token plain">mbb_ncaa_data_quality </span><span class="token keyword" style=color:#02507f>import</span><span class="token plain"> same_school</span><br/></div><div class=token-line style=color:#0e1626><span class="token plain">same_school</span><span class="token punctuation" style=color:#4d5b74>(</span><span class="token string" style=color:#047857>"New Orleans"</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"> </span><span class="token string" style=color:#047857>"LSU New Orleans"</span><span class="token punctuation" style=color:#4d5b74>)</span><span class="token plain">  </span><span class="token comment" style=color:#4d5b74;font-style:italic># True</span><span class="token plain"></span><br/></div><div class=token-line style=color:#0e1626><span class="token plain">same_school</span><span class="token punctuation" style=color:#4d5b74>(</span><span class="token string" style=color:#047857>"Miami (FL)"</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"> </span><span class="token string" style=color:#047857>"Miami (OH)"</span><span class="token punctuation" style=color:#4d5b74>)</span><span class="token plain">        </span><span class="token comment" style=color:#4d5b74;font-style:italic># False</span><br/></div></code></pre></div></div>
+<h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=season_slice>season_slice<a href=#season_slice class=hash-link aria-label="Direct link to season_slice" title="Direct link to season_slice" translate=no>​</a></h3>
+<p><code>season_slice(players: 'pl.DataFrame', stints: 'pl.DataFrame') -> 'pl.DataFrame'</code></p>
+<p>Cut a POOLED fit's players back to ONE season's participants and exposure.</p>
+<p>A fit pooled over seasons <code>t-2 .. t</code> rates everyone who played in any of
+them, and its <code>off_poss</code> / <code>def_poss</code> are three-season sums. A per-season
+published asset must be neither: this inner-joins the players to the
+exposure of <code>stints</code> (the TARGET season alone), which in one step drops
+everyone who did not play that season and restores the season's own
+possession counts. Every other column -- coefficients and standard errors,
+which are properties of the pooled fit -- is carried through untouched.</p>
+<p><strong>Parameters</strong></p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Parameter<th>Type<th>Default<th>Description<tbody><tr><td><code>players</code><td><code>DataFrame</code><td><td>First element of a <code>solve_rapm_league</code> return.<tr><td><code>stints</code><td><code>DataFrame</code><td><td>The TARGET season's stints only (<code>aggregate_stints</code> output), NOT the pooled design.</table>
+<p><strong>Returns</strong></p>
+<p><code>players</code> restricted to the season's participants, with <code>off_poss</code> / <code>def_poss</code> recomputed from <code>stints</code>.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>col_name<th>type<th>description<tbody><tr><td><code>player_id</code><td>String<td>Unique player identifier.<tr><td><code>orapm</code><td>Float64<td>Offensive regularized adjusted plus-minus: points contributed per 100 possessions on offense, adjusted for the other 9 players on the floor.<tr><td><code>drapm</code><td>Float64<td>Defensive regularized adjusted plus-minus: points prevented per 100 possessions on defense (higher is better defense), adjusted for the other 9 players on the floor.<tr><td><code>rapm_net</code><td>Float64<td>Net RAPM (orapm plus drapm): overall point contribution per 100 possessions. Verified against live data: rapm_net == orapm + drapm exactly.<tr><td><code>off_poss</code><td>Int64<td>Offensive possessions the player was on court for; the regression weight behind orapm.<tr><td><code>def_poss</code><td>Int64<td>Defensive possessions the player was on court for; the regression weight behind drapm.<tr><td><code>orapm_se</code><td>Float64<td>Posterior standard error of orapm (per 100 possessions) from the ridge fit.<tr><td><code>drapm_se</code><td>Float64<td>Posterior standard error of drapm (per 100 possessions) from the ridge fit.<tr><td><code>rapm_net_se</code><td>Float64<td>Posterior standard error of rapm_net (per 100 possessions) from the ridge fit.<tr><td><code>orapm_se_sampling</code><td>Float64<td>Frequentist (sandwich) standard error of the shrunk orapm estimate -- its refit-to-refit repeatability, not an interval for the true effect (see orapm_se); near 0 for a player the ridge holds at zero.<tr><td><code>drapm_se_sampling</code><td>Float64<td>Frequentist (sandwich) standard error of the shrunk drapm estimate -- its refit-to-refit repeatability, not an interval for the true effect (see drapm_se); near 0 for a player the ridge holds at zero.<tr><td><code>rapm_net_se_sampling</code><td>Float64<td>Frequentist (sandwich) standard error of the shrunk rapm_net estimate -- its refit-to-refit repeatability, not an interval for the true effect (see rapm_net_se); near 0 for a player the ridge holds at zero.</table>
+<p><strong>Example</strong></p>
+<div class="language-python codeBlockContainer_Ckt0 theme-code-block" style=--prism-color:#0e1626;--prism-background-color:#ffffff><div class=codeBlockContent_QJqH><pre tabindex=0 class="prism-code language-python codeBlock_bY9V thin-scrollbar" style=color:#0e1626;background-color:#ffffff><code class=codeBlockLines_e6Vv><div class=token-line style=color:#0e1626><span class="token plain">pooled </span><span class="token operator" style=color:#4d5b74>=</span><span class="token plain"> stack_seasons</span><span class="token punctuation" style=color:#4d5b74>(</span><span class="token punctuation" style=color:#4d5b74>{</span><span class="token number" style=color:#be123c>2023</span><span class="token punctuation" style=color:#4d5b74>:</span><span class="token plain"> s23</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"> </span><span class="token number" style=color:#be123c>2024</span><span class="token punctuation" style=color:#4d5b74>:</span><span class="token plain"> s24</span><span class="token punctuation" style=color:#4d5b74>}</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"> </span><span class="token number" style=color:#be123c>2024</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"> </span><span class="token number" style=color:#be123c>0.5</span><span class="token punctuation" style=color:#4d5b74>)</span><span class="token plain"></span><br/></div><div class=token-line style=color:#0e1626><span class="token plain">players</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"> info </span><span class="token operator" style=color:#4d5b74>=</span><span class="token plain"> solve_rapm_league</span><span class="token punctuation" style=color:#4d5b74>(</span><span class="token plain">pooled</span><span class="token punctuation" style=color:#4d5b74>)</span><span class="token plain"></span><br/></div><div class=token-line style=color:#0e1626><span class="token plain">season_2024 </span><span class="token operator" style=color:#4d5b74>=</span><span class="token plain"> season_slice</span><span class="token punctuation" style=color:#4d5b74>(</span><span class="token plain">players</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"> s24</span><span class="token punctuation" style=color:#4d5b74>)</span><br/></div></code></pre></div></div>
+<h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=select_contains>select_contains<a href=#select_contains class=hash-link aria-label="Direct link to select_contains" title="Direct link to select_contains" translate=no>​</a></h3>
+<p><code>select_contains(root: 'Tag', selector: 'str', text: 'str') -> 'list[Tag]'</code></p>
+<p>JSoup <code>root.select(sel + ":contains(text)")</code>: candidates whose full</p>
+<p>text (own + every descendant's) case-insensitively CONTAINS <code>text</code> as
+a plain substring -- <strong>not</strong> a regex (see the module
+docstring's "Critical divergence" note).</p>
+<p>JSoup's <code>:contains()</code> is documented case-insensitive substring
+containment; soupsieve's <code>:-soup-contains()</code> (the non-deprecated
+spelling of its <code>:contains()</code>) is case-SENSITIVE, with no
+case-insensitive variant of its own. Reproducing JSoup's actual
+semantics therefore needs this helper rather than <code>:-soup-contains()</code>.</p>
+<p><strong>Parameters</strong></p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Parameter<th>Type<th>Default<th>Description<tbody><tr><td><code>root</code><td><code>Tag</code><td><td>The element to search within.<tr><td><code>selector</code><td><code>str</code><td><td>A plain (soupsieve-legal) CSS selector for the structural part of the match (everything before <code>:contains</code>).<tr><td><code>text</code><td><code>str</code><td><td>The plain substring each candidate's collapsed text must case-insensitively contain.</table>
+<p><strong>Returns</strong></p>
+<p>Every <code>selector</code> match whose <code>jsoup_text</code> case-insensitively contains <code>text</code>, in document order.</p>
+<p><strong>Example</strong></p>
+<div class="language-python codeBlockContainer_Ckt0 theme-code-block" style=--prism-color:#0e1626;--prism-background-color:#ffffff><div class=codeBlockContent_QJqH><pre tabindex=0 class="prism-code language-python codeBlock_bY9V thin-scrollbar" style=color:#0e1626;background-color:#ffffff><code class=codeBlockLines_e6Vv><div class=token-line style=color:#0e1626><span class="token keyword" style=color:#02507f>from</span><span class="token plain"> sportsdataverse</span><span class="token punctuation" style=color:#4d5b74>.</span><span class="token plain">mbb</span><span class="token punctuation" style=color:#4d5b74>.</span><span class="token plain">mbb_ncaa_html </span><span class="token keyword" style=color:#02507f>import</span><span class="token plain"> parse_html</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"> select_contains</span><br/></div><div class=token-line style=color:#0e1626><span class="token plain">soup </span><span class="token operator" style=color:#4d5b74>=</span><span class="token plain"> parse_html</span><span class="token punctuation" style=color:#4d5b74>(</span><span class="token string" style=color:#047857>"&lt;td>game date:&lt;/td>&lt;td>Location:&lt;/td>"</span><span class="token punctuation" style=color:#4d5b74>)</span><span class="token plain"></span><br/></div><div class=token-line style=color:#0e1626><span class="token plain">select_contains</span><span class="token punctuation" style=color:#4d5b74>(</span><span class="token plain">soup</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"> </span><span class="token string" style=color:#047857>"td"</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"> </span><span class="token string" style=color:#047857>"Game Date:"</span><span class="token punctuation" style=color:#4d5b74>)</span><span class="token plain">  </span><span class="token comment" style=color:#4d5b74;font-style:italic># [&lt;td>game date:&lt;/td>]</span><br/></div></code></pre></div></div></div><footer class="theme-doc-footer docusaurus-mt-lg"><div class="row margin-top--sm theme-doc-footer-edit-meta-row"><div class="col noPrint_WFHX"><a href=https://github.com/sportsdataverse/sportsdataverse-py/edit/main/docs/versioned_docs/version-0.2.0/mbb/reference/additional/stats-ncaa-org-4.md target=_blank rel="noopener noreferrer" class=theme-edit-this-page><svg fill=currentColor height=20 width=20 viewBox="0 0 40 40" class=iconEdit_Z9Sw aria-hidden=true><g><path d="m34.5 11.7l-3 3.1-6.3-6.3 3.1-3q0.5-0.5 1.2-0.5t1.1 0.5l3.9 3.9q0.5 0.4 0.5 1.1t-0.5 1.2z m-29.5 17.1l18.4-18.5 6.3 6.3-18.4 18.4h-6.3v-6.2z"/></g></svg>Edit this page</a></div><div class="col lastUpdated_JAkA"></div></div></footer></article><nav class="docusaurus-mt-lg pagination-nav" aria-label="Docs pages"><a class="pagination-nav__link pagination-nav__link--prev" href=/docs/0.2.0/mbb/reference/additional/stats-ncaa-org-3><div class=pagination-nav__sublabel>Previous</div><div class=pagination-nav__label>stats.ncaa.org: ncaa_mbb–ncaa_pbp</div></a><a class="pagination-nav__link pagination-nav__link--next" href=/docs/0.2.0/mbb/reference/additional/stats-ncaa-org-5><div class=pagination-nav__sublabel>Next</div><div class=pagination-nav__label>stats.ncaa.org: select_matching–validate_lineup</div></a></nav></div></div><div class="col col--3"><div class="tableOfContents_bqdL thin-scrollbar theme-doc-toc-desktop"><ul class="table-of-contents table-of-contents__left-border"><li><a href=#ncaa_pbp_shot_locations class="table-of-contents__link toc-highlight">ncaa_pbp_shot_locations</a><li><a href=#ncaa_possessions_canonical class="table-of-contents__link toc-highlight">ncaa_possessions_canonical</a><li><a href=#normalize_player_key class="table-of-contents__link toc-highlight">normalize_player_key</a><li><a href=#observed_pairs class="table-of-contents__link toc-highlight">observed_pairs</a><li><a href=#phase1_shot_event_enrichment class="table-of-contents__link toc-highlight">phase1_shot_event_enrichment</a><li><a href=#playwright_transport class="table-of-contents__link toc-highlight">playwright_transport</a><li><a href=#possession_deciles class="table-of-contents__link toc-highlight">possession_deciles</a><li><a href=#remove_diacritics class="table-of-contents__link toc-highlight">remove_diacritics</a><li><a href=#remove_html_encoding class="table-of-contents__link toc-highlight">remove_html_encoding</a><li><a href=#reorder_and_reverse class="table-of-contents__link toc-highlight">reorder_and_reverse</a><li><a href=#reset_config class="table-of-contents__link toc-highlight">reset_config</a><li><a href=#resolve_possessions class="table-of-contents__link toc-highlight">resolve_possessions</a><li><a href=#right_kind_of_shot class="table-of-contents__link toc-highlight">right_kind_of_shot</a><li><a href=#run_iterative_adjustment_with_hca class="table-of-contents__link toc-highlight">run_iterative_adjustment_with_hca</a><li><a href=#same_school class="table-of-contents__link toc-highlight">same_school</a><li><a href=#season_slice class="table-of-contents__link toc-highlight">season_slice</a><li><a href=#select_contains class="table-of-contents__link toc-highlight">select_contains</a></ul></div></div></div></div></main></div></div></div><footer class="theme-layout-footer footer footer--dark"><div class="container container-fluid"><div class="row footer__links"><div class="theme-layout-footer-column col footer__col"><div class=footer__title>Docs</div><ul class="footer__items clean-list"><li class=footer__item><a class=footer__link-item href=/docs/intro>Getting started</a><li class=footer__item><a class=footer__link-item href=/>Leagues</a><li class=footer__item><a class=footer__link-item href=/docs/category/tutorials>Tutorials</a><li class=footer__item><a class=footer__link-item href=/CHANGELOG>Changelog</a></ul></div><div class="theme-layout-footer-column col footer__col"><div class=footer__title>Community</div><ul class="footer__items clean-list"><li class=footer__item><a href=https://github.com/sportsdataverse/sportsdataverse-py target=_blank rel="noopener noreferrer" class=footer__link-item>GitHub<svg width=13.5 height=13.5 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li class=footer__item><a href=https://bsky.app/profile/sportsdataverse.org target=_blank rel="noopener noreferrer" class=footer__link-item>Bluesky<svg width=13.5 height=13.5 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li class=footer__item><a href=https://twitter.com/sportsdataverse target=_blank rel="noopener noreferrer" class=footer__link-item>X<svg width=13.5 height=13.5 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a></ul></div><div class="theme-layout-footer-column col footer__col"><div class=footer__title>SportsDataverse</div><ul class="footer__items clean-list"><li class=footer__item><a href=https://sportsdataverse.org target=_blank rel="noopener noreferrer" class=footer__link-item>sportsdataverse.org<svg width=13.5 height=13.5 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li class=footer__item><a href=https://sdvplot.sportsdataverse.org target=_blank rel="noopener noreferrer" class=footer__link-item>sdvplot<svg width=13.5 height=13.5 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li class=footer__item><a href=https://r.sportsdataverse.org target=_blank rel="noopener noreferrer" class=footer__link-item>R packages<svg width=13.5 height=13.5 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li class=footer__item><a href=https://sportsdataverse.org/status target=_blank rel="noopener noreferrer" class=footer__link-item>Data status<svg width=13.5 height=13.5 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a></ul></div></div><div class="footer__bottom text--center"><div class=footer__copyright>Copyright © 2026 <strong>sportsdataverse-py</strong>, developed by <a href=https://twitter.com/saiemgilani>Saiem Gilani</a>, part of the <a href=https://sportsdataverse.org>SportsDataverse</a>.</div></div></div></footer></div></body>
