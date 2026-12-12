@@ -11615,7 +11615,7 @@ load_cfb_rosters:
     0 entry means no recruiting profile was matched.
   citizenship: Citizenship ESPN records for the athlete; sparsely populated and mostly present for international players.
   date_of_birth: Birth date ESPN publishes, as text. Sparsely populated and worth validating before use.
-  display_height: Height as ESPN renders it for display, e.g. 6' 3\".
+  display_height: Height as ESPN renders it for display, e.g. 6' 3".
   display_name: Name ESPN shows in most surfaces, generally first plus last.
   display_weight: Weight as ESPN renders it for display, e.g. 215 lbs.
   division: NCAA classification of the athlete's team that season (fbs, fcs, d2, d3, d2_d3, naia), resolved from ESPN's group
@@ -65389,7 +65389,7 @@ scoreboard:
   away_id: ESPN team id of the away team.
   away_location: Location or school name of the away team (e.g., "Utah").
   away_logo: URL of the away team's logo image.
-  away_name: Team nickname of the away team without the school location (e.g., "Utes").
+  away_name: Nickname of the away team without its location (e.g., "Utes").
   away_rank: Away team's current curated ranking (e.g., AP/CFP poll position); ESPN uses 99 for unranked teams.
   away_winner: Whether the away team won the game; TRUE for the winner.
   conference_competition: Whether the game is played between teams of the same conference.
@@ -65400,17 +65400,18 @@ scoreboard:
   home_id: ESPN team id of the home team (e.g., 9).
   home_location: Location or school name of the home team (e.g., "Arizona State").
   home_logo: URL of the home team's logo image (e.g., "https://a.espncdn.com/i/teamlogos/ncaa/500/9.png").
-  home_name: Team nickname of the home team without the school location (e.g., "Sun Devils").
+  home_name: Nickname of the home team without its location (e.g., "Sun Devils").
   home_rank: Home team's current curated ranking (e.g., AP/CFP poll position); ESPN uses 99 for unranked teams.
   home_winner: Whether the home team won the game; TRUE for the winner.
-  status_display_clock: Game clock formatted as displayed, minutes:seconds (e.g., "0:00" at the end of a game).
+  status_display_clock: 'Game clock as ESPN displays it: minutes and seconds in most sports (e.g., "0:00"), or seconds with
+    a decimal late in a basketball period (e.g., "0.0").'
   status_type_completed: Whether the game has finished (TRUE once the status is final).
   status_type_description: Short human-readable status label (e.g., "Final").
   status_type_detail: Full status text shown for the game (e.g., "Final"); while live it carries the clock and period.
   status_type_id: ESPN status-type id for the game's state, stored as an integer (e.g., 3 for final).
   status_type_name: ESPN status-type constant name (e.g., "STATUS_FINAL").
   status_type_short_detail: Abbreviated status text shown on the scoreboard (e.g., "Final").
-  status_type_state: 'Coarse game state: "pre" before kickoff, "in" while live, "post" once finished.'
+  status_type_state: 'Coarse game state: "pre" before the game starts, "in" while it is live, "post" once it is finished.'
   uid: ESPN universal event identifier in the form s:sport~l:league~e:event (e.g., "s:20~l:23~e:401636892").
   venue_city: City where the venue is located (e.g., "Tempe").
   venue_full_name: Full name of the stadium or venue (e.g., "Mountain America Stadium").
@@ -67398,7 +67399,8 @@ summary:
   drives.short_display_result: Abbreviated result of the drive (e.g., "TD").
   drives.start_period_type: Type of period in which the drive started (e.g., "quarter").
   drives.start_text: Field-position text for where the drive started (e.g., "ND 25").
-  drives.start_yard_line: Yard line at which the drive started, measured from the offense's own goal line (e.g., 25).
+  drives.start_yard_line: Yard line at which the drive started, on ESPN's 0-100 field scale rather than the offense's distance
+    from its own goal line (a drive starting at the offense's own 25 can read 75).
   drives.team_short_display_name: Short display name of the team on offense for the drive (e.g., "Notre Dame").
   game_info.attendance: Reported attendance at the game, as a head count.
   game_info.venue_city: City where the venue is located (e.g., "Atlanta").
@@ -67879,10 +67881,11 @@ team_roster:
   uid: ESPN universal id for the athlete.
   weight: Athlete weight in pounds.
   birth_country_abbreviation: Abbreviation of the athlete's country of birth (e.g., "USA").
-  birth_place_display_text: Athlete's birthplace formatted for display as city and state (e.g., "Owasso, OK").
+  birth_place_display_text: Athlete's birthplace formatted for display, usually city and state or city and country (e.g., "Owasso,
+    OK", "Avesta, SWE").
   experience_abbreviation: Abbreviation of the athlete's class or experience level (e.g., "SO").
   experience_display_value: Athlete's class or experience level as shown on ESPN (e.g., "Sophomore").
-  position_group: Roster section the athlete is listed under in the payload, in lowercase (e.g., "offense").
+  position_group: Roster section the athlete is listed under, as the payload labels it (e.g., "Pitchers", "offense", "OFFENSE").
   position_parent_abbreviation: Abbreviation of the parent position group (e.g., "OFF").
   position_parent_display_name: Display name of the parent position group the athlete's position rolls up to (e.g., "Offense").
   position_parent_id: ESPN identifier of the parent position group that the athlete's position belongs to (e.g., 70 for Offense).
@@ -77782,7 +77785,7 @@ season_groups:
 season_powerindex:
   count: Total items in the ESPN collection across every page (the page envelope's count), the same on every row; more than the row count means this is one page of several (pass the wrapper's limit= or page=).
   page_count: Pages the collection spans at the requested limit (the page envelope's pageCount), the same on every row; above 1 means rows are missing from this frame.
-  team_$ref: URL of the ESPN Core API team resource for the team holding this power-index leader entry.
+  team_$ref: URL of the ESPN Core API team resource for the team this power-index row describes.
 season_powerindex_leaders:
   count: Total items in the ESPN collection across every page (the page envelope's count), the same on every row; more than the row count means this is one page of several (pass the wrapper's limit= or page=).
   page_count: Pages the collection spans at the requested limit (the page envelope's pageCount), the same on every row; above 1 means rows are missing from this frame.
@@ -77872,7 +77875,8 @@ talentpicks:
   pick_person_headshot_href: URL of the expert's headshot image on ESPN's CDN.
   pick_person_id: ESPN numeric identifier for the expert who made the pick (e.g., 2329).
   pick_person_last_name: Last name of the expert who made the pick (e.g., "Bowen").
-  week_record_display_value: The expert's win-loss record for the week as display text (e.g., "38-25").
+  week_record_display_value: Win-loss record shown on the expert's weekly entry, as display text (e.g., "38-25"); it does not
+    equal that week's own wins and losses, so read it as a running record.
   week_record_season_$ref: URL of the ESPN Core API season resource that the expert's weekly record belongs to.
   week_record_stats: JSON-encoded list of the expert's weekly record stat entries (e.g., wins and losses), each with name, abbreviation,
     display value and numeric value.
@@ -90132,12 +90136,12 @@ athlete_core:
   birth_place_city: City where the athlete was born (e.g., "Chicago").
   birth_place_state: State or region abbreviation where the athlete was born (e.g., "IL").
   college_$ref: URL of the ESPN Core API college resource for the school the athlete attended.
-  college_athlete_$ref: URL of the ESPN Core API college athlete resource linking this player to his college-league athlete
+  college_athlete_$ref: URL of the ESPN Core API college athlete resource linking this player to their college-league athlete
     record.
   contracts_$ref: URL of the ESPN Core API contracts resource for this athlete.
   date_of_birth: Athlete's birth date and time as an ISO 8601 UTC timestamp (e.g., "1988-10-27T07:00Z").
   debut_year: Four-digit year of the athlete's professional debut season in the league (e.g., 2010).
-  display_height: Height formatted for display in feet and inches (e.g., "6' 6\"").
+  display_height: Height formatted for display in feet and inches (e.g., 6' 6").
   display_name: Athlete's full name as shown on ESPN (e.g., "Evan Turner").
   display_weight: Weight formatted for display in pounds (e.g., "220 lbs").
   draft_display_text: 'Human-readable draft summary with year, round and pick (e.g., "Year: 2010 Round: 1 Pick: 2").'
@@ -90189,13 +90193,13 @@ athlete_hotzones:
   page_index: Current page number of the paginated hot zones response (e.g., 1).
   page_size: Maximum number of hot zone items returned per page (e.g., 25).
 athlete_overview:
-  athlete_display_name: Full display name of the athlete as shown on ESPN (e.g., "Stephen Curry").
-  athlete_id: ESPN's numeric identifier for the athlete the overview describes (e.g., 3975).
-  athlete_jersey: Jersey number the athlete wears, stored as text (e.g., "30").
-  athlete_position: Abbreviation of the position the athlete plays (e.g., "PG").
-  athlete_short_name: Abbreviated athlete name in first-initial form (e.g., "S. Curry").
-  athlete_team_abbreviation: Short abbreviation of the athlete's current team (e.g., "ATL").
-  athlete_team_id: ESPN numeric identifier of the team the athlete currently plays for (e.g., 1).
+  athlete_display_name: Full display name of the athlete as shown on ESPN.
+  athlete_id: ESPN's numeric identifier for the athlete the overview describes.
+  athlete_jersey: Jersey number the athlete wears, stored as text.
+  athlete_position: Abbreviation of the position the athlete plays.
+  athlete_short_name: Abbreviated athlete name in first-initial form.
+  athlete_team_abbreviation: Short abbreviation of the athlete's current team.
+  athlete_team_id: ESPN numeric identifier of the team the athlete currently plays for.
   avg_assists: Average assists per game over the split. Stored as text.
   avg_blocks: Average blocked shots per game over the split. Stored as text.
   avg_fouls: Average personal fouls committed per game over the split. Stored as text.
@@ -90387,17 +90391,18 @@ event_play:
   away_score: Away team's score immediately after this play.
   clock_display_value: Game clock remaining in the period when the play occurred, as displayed (e.g., "12:00").
   clock_value: Game clock remaining in the period when the play occurred, in seconds (e.g., 720.0).
-  coordinate_x: X coordinate of the play's location on the court; a large negative placeholder value (e.g., -214748340) appears
-    when no location is recorded.
-  coordinate_y: Y coordinate of the play's location on the court; a large negative placeholder value (e.g., -214748365) appears
-    when no location is recorded.
+  coordinate_x: X coordinate of the play's location on the playing surface; a large negative placeholder value (e.g., -214748340)
+    appears when no location is recorded.
+  coordinate_y: Y coordinate of the play's location on the playing surface; a large negative placeholder value (e.g., -214748365)
+    appears when no location is recorded.
   home_score: Home team's score immediately after this play.
   id: Unique ESPN identifier for the play, built from the event id plus a play suffix (e.g., 4015847934).
   modified: UTC timestamp, to the minute, of the last modification to the play record (e.g., "2023-11-09T01:10Z").
   participants: JSON-encoded list of players involved in the play, each with an order and ESPN Core API links to the athlete,
     position and statistics resources.
   period_display_value: Label of the period in which the play occurred (e.g., "1st Quarter").
-  period_number: Number of the period in which the play occurred (1-4 for quarters, higher for overtime).
+  period_number: Number of the period (quarter, half or period, by sport) in which the play occurred; overtime periods continue
+    the count.
   points_attempted: Number of points the play attempted (e.g., 2 or 3 for a field goal attempt, 1 for a free throw), 0 for non-shot
     plays.
   priority: Whether ESPN flags the play as a priority (highlighted) play.
@@ -90518,7 +90523,8 @@ fpi:
   season.type.name: Name of the season type (e.g., "Regular Season").
   season.type.startDate: ISO 8601 timestamp for the start of the season type.
   season.type.type: Numeric code for the season type (e.g., 2 for regular season).
-  season.year: Calendar year in which the season ends (e.g., 2024 for 2023-24).
+  season.year: Year ESPN uses to label the season. For a season that crosses calendar years, basketball and hockey leagues use
+    the year it ends (2024 for 2023-24) and football leagues the year it starts.
   team_abbreviation: Short uppercase team code (e.g., "BOS").
   team_display_name: Full team name including location (e.g., "Boston Celtics").
   team_id: ESPN team identifier, stored as an integer (e.g., 2).
@@ -90603,7 +90609,8 @@ league_root:
   season_types_page_count: Total number of pages in the season types listing.
   season_types_page_index: Index of the current page of the season types listing (1-based).
   season_types_page_size: Number of season types returned per page in the listing.
-  season_year: Year identifying the current season, the calendar year in which it ends (e.g., 2027 for 2026-27).
+  season_year: Year ESPN uses to label the current season. For a season that crosses calendar years, basketball and hockey leagues
+    use the year it ends (2027 for 2026-27) and football leagues the year it starts.
   seasons_$ref: URL of the ESPN Core API resource listing all seasons for the league.
   short_name: Short name of the league (e.g., "NBA").
   slug: URL-friendly lowercase identifier for the league (e.g., "nba").
@@ -90673,7 +90680,8 @@ season_info:
   types_page_count: Total number of pages in the paginated season types listing.
   types_page_index: One-based index of the current page in the season types listing.
   types_page_size: Maximum number of season types returned per page.
-  year: Season year, which for a season spanning two calendar years is the year it ends in (e.g., 2024).
+  year: Year ESPN uses to label the season. For a season that crosses calendar years, basketball and hockey leagues use the
+    year it ends (2024 for 2023-24) and football leagues the year it starts.
 season_pointer:
   $ref: URL of the ESPN Core API season resource for this league season (e.g., the NBA 2027 season), which this pointer row
     links to.
@@ -90709,8 +90717,8 @@ season_pointer:
   types_page_count: Total number of pages in the paginated season-types listing.
   types_page_index: Index of the current page in the paginated season-types listing, starting at 1.
   types_page_size: Maximum number of season types returned per page in the listing.
-  year: Season year as an integer; for seasons spanning two calendar years this is the year in which the season ends (e.g.,
-    2027 for 2026-27).
+  year: Year ESPN uses to label the season. For a season that crosses calendar years, basketball and hockey leagues use the
+    year it ends (2027 for 2026-27) and football leagues the year it starts.
 season_team:
   $ref: URL of the ESPN Core API season-team resource for this team in the given season.
   abbreviation: Short abbreviation for the team, typically three letters (e.g., "CHI").
@@ -90789,14 +90797,17 @@ season_week_powerindex:
   adjlosses: Adjusted loss total from the power index model, stored as text.
   adjwinpctrank: The team's league rank by adjusted win percentage.
   adjwins: Adjusted win total from the power index model, stored as text.
-  avgingamewp: The team's average in-game win probability across its games played.
+  avgingamewp: The team's average in-game win probability across its games played, on a 0-100 percentage scale.
   avgingamewprank: The team's league rank by average in-game win probability.
   avgsosrank: The team's league rank for average strength of schedule across its games.
   defefficiency: Defensive efficiency on a 0-100 scale, based on the defense's contribution to scoring.
   defefficiencyrank: The team's league rank in defensive efficiency, where 1 is best.
-  epadefense: Expected points added contributed by the team's defense, from the power index model.
-  epaoffense: Expected points added contributed by the team's offense, from the power index model.
-  epaspecialteams: Expected points added contributed by the team's special teams, from the power index model.
+  epadefense: 'Defensive component of the team''s FPI: the defense''s contribution to the expected point margin against an average
+    opponent, in points.'
+  epaoffense: 'Offensive component of the team''s FPI: the offense''s contribution to the expected point margin against an average
+    opponent, in points.'
+  epaspecialteams: 'Special-teams component of the team''s FPI: the special teams'' contribution to the expected point margin
+    against an average opponent, in points.'
   fpi: Football Power Index, a measure of the team's true strength on a net-points scale (e.g., 7.6). Higher is stronger.
   fpirank: The team's league rank by Football Power Index, where 1 is the strongest.
   gamecontrol: Power index measure of how much of its games the team has controlled, stored as text.
@@ -90804,9 +90815,10 @@ season_week_powerindex:
   last_updated: UTC timestamp of the last update to the team's power index entry, as an ISO 8601 string (e.g., "2024-10-29T17:42Z").
   offefficiency: Offensive efficiency on a 0-100 scale, based on the offense's contribution to scoring (e.g., 73.2).
   offefficiencyrank: The team's league rank in offensive efficiency, where 1 is best.
-  probwinconf: Model probability that the team wins its conference, stored as text.
-  probwindiv: Model probability that the team wins its division.
-  probwinout: Model probability that the team wins all of its remaining regular-season games.
+  probwinconf: Model probability that the team wins its conference, on a 0-100 percentage scale (e.g., 64.6), stored as text.
+  probwindiv: Model probability that the team wins its division, on a 0-100 percentage scale (e.g., 68.9).
+  probwinout: Model probability that the team wins all of its remaining regular-season games, on a 0-100 percentage scale (e.g.,
+    0.9).
   projectedl: Projected number of regular-season losses for the team, from the power index model.
   projectedt: Projected number of regular-season ties for the team, from the power index model.
   projectedw: Projected number of regular-season wins for the team, from the power index model.

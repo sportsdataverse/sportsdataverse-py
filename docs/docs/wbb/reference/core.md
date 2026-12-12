@@ -80,7 +80,7 @@ toc_max_heading_level: 2
 | [espn_wbb_season_futures](core/season.md#espn_wbb_season_futures) | Season futures. |
 | [espn_wbb_season_freeagents](core/season.md#espn_wbb_season_freeagents) | Season free agents. |
 | [espn_wbb_season_powerindex](core/season.md#espn_wbb_season_powerindex) | Season power index. |
-| [espn_wbb_season_powerindex_leaders](core/season.md#espn_wbb_season_powerindex_leaders) | Season power index leaders. |
+| [espn_wbb_season_powerindex_leaders](core/season-2.md#espn_wbb_season_powerindex_leaders) | Season power index leaders. |
 | [espn_wbb_season_awards](core/season-2.md#espn_wbb_season_awards) | Season awards. |
 | [espn_wbb_season_recruits](core/season-2.md#espn_wbb_season_recruits) | Season recruits. |
 | [espn_wbb_season_week_rankings](core/season-2.md#espn_wbb_season_week_rankings) | Season week rankings. |

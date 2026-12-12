@@ -218,7 +218,7 @@ Each `sportsdataverse` function and its equivalent in the sister R package, [`fa
 | [`espn_nhl_positions`](reference/core/other#espn_nhl_positions) | [`espn_nhl_positions`](https://fastRhockey.sportsdataverse.org/reference/espn_nhl_positions.html) |
 | [`espn_nhl_schedule`](reference/additional/espn#espn_nhl_schedule) | [`espn_nhl_schedule`](https://fastRhockey.sportsdataverse.org/reference/espn_nhl_schedule.html) |
 | [`espn_nhl_scoreboard`](reference/site/other#espn_nhl_scoreboard) | [`espn_nhl_scoreboard`](https://fastRhockey.sportsdataverse.org/reference/espn_nhl_scoreboard.html) |
-| [`espn_nhl_season_awards`](reference/core/season#espn_nhl_season_awards) | [`espn_nhl_season_awards`](https://fastRhockey.sportsdataverse.org/reference/espn_nhl_season_awards.html) |
+| [`espn_nhl_season_awards`](reference/core/season-2#espn_nhl_season_awards) | [`espn_nhl_season_awards`](https://fastRhockey.sportsdataverse.org/reference/espn_nhl_season_awards.html) |
 | [`espn_nhl_season_coaches`](reference/core/season#espn_nhl_season_coaches) | [`espn_nhl_season_coaches`](https://fastRhockey.sportsdataverse.org/reference/espn_nhl_season_coaches.html) |
 | [`espn_nhl_season_draft`](reference/core/season#espn_nhl_season_draft) | [`espn_nhl_season_draft`](https://fastRhockey.sportsdataverse.org/reference/espn_nhl_season_draft.html) |
 | [`espn_nhl_season_draft_round_picks`](reference/core/season#espn_nhl_season_draft_round_picks) | [`espn_nhl_season_draft_round_picks`](https://fastRhockey.sportsdataverse.org/reference/espn_nhl_season_draft_round_picks.html) |
@@ -232,7 +232,7 @@ Each `sportsdataverse` function and its equivalent in the sister R package, [`fa
 | [`espn_nhl_season_players`](reference/core/season#espn_nhl_season_players) | [`espn_nhl_season_players`](https://fastRhockey.sportsdataverse.org/reference/espn_nhl_season_players.html) |
 | [`espn_nhl_season_pointer`](reference/core/season#espn_nhl_season_pointer) | [`espn_nhl_season_pointer`](https://fastRhockey.sportsdataverse.org/reference/espn_nhl_season_pointer.html) |
 | [`espn_nhl_season_powerindex`](reference/core/season#espn_nhl_season_powerindex) | [`espn_nhl_season_powerindex`](https://fastRhockey.sportsdataverse.org/reference/espn_nhl_season_powerindex.html) |
-| [`espn_nhl_season_powerindex_leaders`](reference/core/season#espn_nhl_season_powerindex_leaders) | [`espn_nhl_season_powerindex_leaders`](https://fastRhockey.sportsdataverse.org/reference/espn_nhl_season_powerindex_leaders.html) |
+| [`espn_nhl_season_powerindex_leaders`](reference/core/season-2#espn_nhl_season_powerindex_leaders) | [`espn_nhl_season_powerindex_leaders`](https://fastRhockey.sportsdataverse.org/reference/espn_nhl_season_powerindex_leaders.html) |
 | [`espn_nhl_season_team`](reference/core/season#espn_nhl_season_team) | [`espn_nhl_season_team`](https://fastRhockey.sportsdataverse.org/reference/espn_nhl_season_team.html) |
 | [`espn_nhl_season_teams`](reference/core/season#espn_nhl_season_teams) | [`espn_nhl_season_teams`](https://fastRhockey.sportsdataverse.org/reference/espn_nhl_season_teams.html) |
 | [`espn_nhl_season_type`](reference/core/season#espn_nhl_season_type) | [`espn_nhl_season_type`](https://fastRhockey.sportsdataverse.org/reference/espn_nhl_season_type.html) |

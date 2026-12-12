@@ -81,7 +81,7 @@ League root.
 | `season_types_page_count` | Int64 | Total number of pages in the season types listing. |
 | `season_types_page_index` | Int64 | Index of the current page of the season types listing (1-based). |
 | `season_types_page_size` | Int64 | Number of season types returned per page in the listing. |
-| `season_year` | Int64 | Year identifying the current season, the calendar year in which it ends (e.g., 2027 for 2026-27). |
+| `season_year` | Int64 | Year ESPN uses to label the current season. For a season that crosses calendar years, basketball and hockey leagues use the year it ends (2027 for 2026-27) and football leagues the year it starts. |
 | `seasons_$ref` | String | URL of the ESPN Core API resource listing all seasons for the league. |
 | `teams_$ref` | String | URL of the ESPN Core API teams resource for the league's current season. |
 | `transactions_$ref` | String | URL of the ESPN Core API transactions resource for the league. |
@@ -996,7 +996,7 @@ Talentpicks.
 | `pick_person_headshot_href` | String | URL of the expert's headshot image on ESPN's CDN. |
 | `pick_person_id` | Int64 | ESPN numeric identifier for the expert who made the pick (e.g., 2329). |
 | `pick_person_last_name` | String | Last name of the expert who made the pick (e.g., "Bowen"). |
-| `week_record_display_value` | String | The expert's win-loss record for the week as display text (e.g., "38-25"). |
+| `week_record_display_value` | String | Win-loss record shown on the expert's weekly entry, as display text (e.g., "38-25"); it does not equal that week's own wins and losses, so read it as a running record. |
 | `week_record_season_$ref` | String | URL of the ESPN Core API season resource that the expert's weekly record belongs to. |
 | `week_record_stats` | String | JSON-encoded list of the expert's weekly record stat entries (e.g., wins and losses), each with name, abbreviation, display value and numeric value. |
 | `count` | Int64 | Total items in the ESPN collection across every page (the page envelope's count), the same on every row; more than the row count means this is one page of several (pass the wrapper's limit= or page=). |

@@ -29,7 +29,7 @@ Season pointer.
 | `display_name` | String | Display label for the season, typically spanning two calendar years (e.g., "2026-27"). |
 | `end_date` | String | ISO 8601 UTC timestamp for the end of the season, including the postseason (e.g., "2027-06-26T06:59Z"). |
 | `start_date` | String | ISO 8601 UTC timestamp for the start of the season (e.g., "2026-09-30T07:00Z"). |
-| `year` | Int64 | Season year as an integer; for seasons spanning two calendar years this is the year in which the season ends (e.g., 2027 for 2026-27). |
+| `year` | Int64 | Year ESPN uses to label the season. For a season that crosses calendar years, basketball and hockey leagues use the year it ends (2027 for 2026-27) and football leagues the year it starts. |
 | `athletes_$ref` | String | URL of the ESPN Core API resource listing the athletes for this season. |
 | `coaches_$ref` | String | URL of the ESPN Core API resource listing the coaches for this season. |
 | `futures_$ref` | String | URL of the ESPN Core API resource with the futures (betting futures markets) for this season. |
@@ -97,7 +97,7 @@ Season info.
 | `display_name` | String | Display label for the season (e.g., "2023-24"). |
 | `end_date` | String | UTC timestamp when the season ends, in ISO 8601 form (e.g., "2024-06-21T06:59Z"). |
 | `start_date` | String | UTC timestamp when the season starts, in ISO 8601 form (e.g., "2023-10-05T07:00Z"). |
-| `year` | Int64 | Season year, which for a season spanning two calendar years is the year it ends in (e.g., 2024). |
+| `year` | Int64 | Year ESPN uses to label the season. For a season that crosses calendar years, basketball and hockey leagues use the year it ends (2024 for 2023-24) and football leagues the year it starts. |
 | `awards_$ref` | String | URL of the ESPN Core API resource listing the awards for this season. |
 | `futures_$ref` | String | URL of the ESPN Core API resource with futures (betting) markets for this season. |
 | `leaders_$ref` | String | URL of the ESPN Core API resource with statistical leaders for this season. |

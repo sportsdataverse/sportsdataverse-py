@@ -28,6 +28,27 @@ def test_table_cell_desc_priority(monkeypatch):
     assert gen._table_cell_desc("", "nfl", "other") == "rdict desc"
 
 
+def test_return_table_frames_read_section_key_first(monkeypatch):
+    # The coverage check (_uncovered) counts a ``<section>.<col>`` manual key as covered, so the
+    # reference-page renderer must read it too, or the page stays blank while coverage says done.
+    doc = {
+        "schema": "fake_frames",
+        "kind": "frames",
+        "frames": [
+            {"section": "drives", "columns": [{"name": "plays", "type": "character", "description": ""}]},
+            {"section": "header", "columns": [{"name": "plays", "type": "character", "description": ""}]},
+        ],
+    }
+    fake = {"fake_frames": {"drives.plays": "drive-level plays desc", "plays": "bare plays desc"}, "_global": {}}
+    monkeypatch.setattr(gen, "_schema_doc", lambda name, league=None: doc)
+    monkeypatch.setattr(gen, "_manual_col_descs", lambda: fake)
+    monkeypatch.setattr(gen, "_r_col_desc", lambda league, col, schema=None: "")
+    out = gen._return_table("fake_frames", "cfb")
+    drives, header = out.split("**header**")
+    assert "drive-level plays desc" in drives and "bare plays desc" not in drives
+    assert "bare plays desc" in header
+
+
 def test_residual_columns_have_required_fields():
     # residual_columns() is empty at full coverage (the goal), so assert the row
     # SHAPE against iter_schema_columns() — the full column walk is always non-empty

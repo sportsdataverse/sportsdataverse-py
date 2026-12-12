@@ -81,8 +81,8 @@ toc_max_heading_level: 2
 | [espn_nhl_season_futures](core/season.md#espn_nhl_season_futures) | Season futures. |
 | [espn_nhl_season_freeagents](core/season.md#espn_nhl_season_freeagents) | Season free agents. |
 | [espn_nhl_season_powerindex](core/season.md#espn_nhl_season_powerindex) | Season power index. |
-| [espn_nhl_season_powerindex_leaders](core/season.md#espn_nhl_season_powerindex_leaders) | Season power index leaders. |
-| [espn_nhl_season_awards](core/season.md#espn_nhl_season_awards) | Season awards. |
+| [espn_nhl_season_powerindex_leaders](core/season-2.md#espn_nhl_season_powerindex_leaders) | Season power index leaders. |
+| [espn_nhl_season_awards](core/season-2.md#espn_nhl_season_awards) | Season awards. |
 
 ## Other
 

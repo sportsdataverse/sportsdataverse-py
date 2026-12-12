@@ -83,21 +83,21 @@ Summary.
 
 | col_name | type | description |
 |---|---|---|
-| `id` | String |  |
-| `uid` | String |  |
-| `time_valid` | Boolean |  |
-| `season_year` | Int64 |  |
+| `id` | String | ESPN event identifier for the game. |
+| `uid` | String | ESPN universal identifier for the game event, composed of sport, league and event ids (e.g., "s:20~l:23~e:401677192"). |
+| `time_valid` | Boolean | Whether ESPN considers the game's scheduled time valid (true) or still tentative (false). |
+| `season_year` | Int64 | Calendar year in which the season starts (e.g., 2024). |
 | `season_type` | Int64 | ESPN season-phase numeric code (1=pre-season, 2=regular season, 3=postseason, 4=off-season). |
 | `season_slug` | String |  |
 | `tournament` | String | Short tournament the match belongs to, derived from the header season-type name: 'apertura' (July-December) or 'clausura' (January-May) for split-season leagues such as Liga MX, null for single-tournament leagues; soccer summaries only. |
 | `league_id` | String | ESPN numeric identifier for the league or competition. |
-| `league_name` | String |  |
+| `league_name` | String | Full name of the league the game belongs to (e.g., "NCAA - Football"). |
 | `league_abbreviation` | String | Abbreviation for the league or competition the game belongs to. |
 | `competition_id` | String | ESPN numeric identifier for the primary competition (game) in the header. |
 | `competition_date` | String | Date and time of the competition as recorded in the game header. |
-| `neutral_site` | Boolean |  |
-| `status_name` | String |  |
-| `status_description` | String |  |
+| `neutral_site` | Boolean | Whether the game was played at a neutral site rather than a team's home venue. |
+| `status_name` | String | ESPN status code for the game's current state (e.g., "STATUS_FINAL"). |
+| `status_description` | String | Short human-readable description of the game status (e.g., "Final"). |
 | `is_final` | Boolean | Boolean flag indicating whether the game has reached a final or completed status. |
 
 **lineups**
@@ -213,34 +213,34 @@ Summary.
 
 | col_name | type | description |
 |---|---|---|
-| `team_id` | String |  |
+| `team_id` | String | ESPN team identifier of the team the stat leader plays for (e.g., "87"). |
 | `team_name` | String | Full display name of the team. |
-| `category` | String |  |
+| `category` | String | Stat category the leader ranks in, as ESPN's camelCase key (e.g., "passingYards"). |
 | `category_slug` | String | Machine-readable slug identifying the statistical category the player entry belongs to in the box score. |
-| `athlete_id` | String |  |
+| `athlete_id` | String | ESPN athlete identifier of the stat leader. |
 | `athlete` | String | Reference or identifier string for the athlete associated with this row in the box score. |
-| `athlete_position` | String |  |
-| `value` | String |  |
+| `athlete_position` | String | Position abbreviation of the stat leader (e.g., "QB"). |
+| `value` | String | Numeric value of the leader's stat in the category (e.g., 255.0 passing yards). |
 | `main_stat_label` | String | Human-readable label for the primary statistic displayed for the player in the box score. |
 | `main_stat_value` | String | Value of the primary statistic displayed for the player in the box score. |
-| `summary` | String |  |
+| `summary` | String | Condensed stat line for the leader (e.g., "22/31, 2 TD"). |
 
 **standings**
 
 | col_name | type | description |
 |---|---|---|
 | `group` | String |  |
-| `team` | String |  |
-| `team_id` | String |  |
-| `team_uid` | String |  |
-| `games_played` | Float64 |  |
-| `losses` | Float64 |  |
-| `point_differential` | Float64 |  |
+| `team` | String | Display name of the team in the standings entry (e.g., "Indiana"). |
+| `team_id` | String | ESPN team identifier for the standings entry (e.g., "84"). |
+| `team_uid` | String | ESPN universal identifier for the team in the standings entry (e.g., "s:20~l:23~t:84"). |
+| `games_played` | Float64 | Number of games the team has played in the standings period. |
+| `losses` | Float64 | Number of losses in the team's record. |
+| `point_differential` | Float64 | Points scored minus points allowed over the standings period. |
 | `points` | Float64 |  |
-| `ties` | Float64 |  |
-| `wins` | Float64 |  |
+| `ties` | Float64 | Number of tied games in the team's record. |
+| `wins` | Float64 | Number of wins in the team's record. |
 | `rank` | Float64 |  |
-| `overall` | String |  |
+| `overall` | String | Team's overall win-loss record as a display string (e.g., "16-0"). |
 
 **head_to_head**
 
@@ -292,12 +292,12 @@ Summary.
 
 | col_name | type | description |
 |---|---|---|
-| `venue_id` | String |  |
-| `venue_full_name` | String |  |
+| `venue_id` | String | ESPN identifier for the venue where the game was played (e.g., "5348"). |
+| `venue_full_name` | String | Full name of the venue where the game was played (e.g., "Mercedes-Benz Stadium"). |
 | `venue_short_name` | String | Abbreviated or shortened display name for the venue where the game was played. |
-| `venue_city` | String |  |
+| `venue_city` | String | City where the venue is located (e.g., "Atlanta"). |
 | `venue_country` | String | Country name for the venue where the game was played. |
-| `attendance` | Int64 |  |
+| `attendance` | Int64 | Reported attendance at the game, as a head count. |
 | `officials` | String |  |
 
 **shootout**

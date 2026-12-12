@@ -35,7 +35,7 @@ Every accessor returns a tidy **polars** `DataFrame` by default — pass `return
 | [`espn_wbb_leaders`](../wbb/reference/web.md#espn_wbb_leaders) | ⭐ League statistical leaders | ESPN |
 | [`espn_wbb_injuries`](../wbb/reference/site/other.md#espn_wbb_injuries) | ⭐ Active injury report | ESPN |
 | [`espn_wbb_season_powerindex`](../wbb/reference/core/season.md#espn_wbb_season_powerindex) | ⭐ **BPI** ratings, one row per team | ESPN |
-| [`espn_wbb_season_powerindex_leaders`](../wbb/reference/core/season.md#espn_wbb_season_powerindex_leaders) | ⭐ BPI / SOS / SOR category leaders | ESPN |
+| [`espn_wbb_season_powerindex_leaders`](../wbb/reference/core/season-2.md#espn_wbb_season_powerindex_leaders) | ⭐ BPI / SOS / SOR category leaders | ESPN |
 | [`espn_wbb_game_predictor`](../wbb/reference/core/game-2.md#espn_wbb_game_predictor) | ⭐ BPI matchup projection for a game | ESPN |
 | [`espn_wbb_game_probabilities`](../wbb/reference/core/game.md#espn_wbb_game_probabilities) | ⭐ Play-by-play win-probability curve | ESPN |
 | [`espn_wbb_calendar`](../wbb/reference/additional/espn.md#espn_wbb_calendar) | Valid game dates for a season | ESPN |
@@ -462,7 +462,7 @@ out
 
 
 
-And [`espn_wbb_season_powerindex_leaders`](../wbb/reference/core/season.md#espn_wbb_season_powerindex_leaders) lists the category leaders — who tops BPI, strength-of-schedule, strength-of-record, and more.
+And [`espn_wbb_season_powerindex_leaders`](../wbb/reference/core/season-2.md#espn_wbb_season_powerindex_leaders) lists the category leaders — who tops BPI, strength-of-schedule, strength-of-record, and more.
 
 
 ```python

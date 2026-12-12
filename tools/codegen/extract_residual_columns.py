@@ -113,14 +113,14 @@ _DEFERRED_BUCKETS: dict[str, int | None] = {
     "recruiting_athletes.yaml": 1,
     "season_powerindex.yaml": 8,
     "venue.yaml": 1,
-    # Same 2026-10-07 sweep, second pass: captured in the league whose payload the parser reads
-    # (CFB groups, NFL corrections/weeks/talent picks, MBB power-index leaders) and the two
-    # power-index tables whose links had pointed at no schema since 0.0.67.
+    # Same 2026-10-07 sweep, second pass: the two power-index tables whose links had pointed at no
+    # schema since 0.0.67 (the rest of that pass was authored 2026-12-12). fpi.yaml was captured
+    # from the NBA payload, so its bpi* columns are basketball's even on the football pages.
     "fpi.yaml": 9,
     "season_week_powerindex.yaml": 1,
     # Fox Sports and KenPom tables from the same capture sweep. KenPom's column names are
     # hoopR's kp_* @return vocabulary in snake case, so it is the source to author them from.
-    "native/fox_api": 496,
+    "native/fox_api": 495,
     "native/kenpom": 444,
     "native/nflpro": 30,  # the un-authorable NGS fields only (2026-10-07); was None
     "native/nba_stats": 312,

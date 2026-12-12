@@ -27,13 +27,13 @@ Athlete overview.
 
 | col_name | type | description |
 |---|---|---|
-| `athlete_id` | Int64 | ESPN's numeric identifier for the athlete the overview describes (e.g., 3975). |
-| `athlete_display_name` | String | Full display name of the athlete as shown on ESPN (e.g., "Stephen Curry"). |
-| `athlete_short_name` | String | Abbreviated athlete name in first-initial form (e.g., "S. Curry"). |
-| `athlete_position` | String | Abbreviation of the position the athlete plays (e.g., "PG"). |
-| `athlete_jersey` | String | Jersey number the athlete wears, stored as text (e.g., "30"). |
-| `athlete_team_id` | Int64 | ESPN numeric identifier of the team the athlete currently plays for (e.g., 1). |
-| `athlete_team_abbreviation` | String | Short abbreviation of the athlete's current team (e.g., "ATL"). |
+| `athlete_id` | Int64 | ESPN's numeric identifier for the athlete the overview describes. |
+| `athlete_display_name` | String | Full display name of the athlete as shown on ESPN. |
+| `athlete_short_name` | String | Abbreviated athlete name in first-initial form. |
+| `athlete_position` | String | Abbreviation of the position the athlete plays. |
+| `athlete_jersey` | String | Jersey number the athlete wears, stored as text. |
+| `athlete_team_id` | Int64 | ESPN numeric identifier of the team the athlete currently plays for. |
+| `athlete_team_abbreviation` | String | Short abbreviation of the athlete's current team. |
 | `split_name` | String | Display label of the statistics split the row summarizes (e.g., "Career"). |
 | `split_category` | String |  |
 | `games_played` | String | Number of games played over the split (e.g., "705"). Stored as text. |

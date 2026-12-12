@@ -69,7 +69,7 @@ FPI.
 | `season.type.name` | String | Name of the season type (e.g., "Regular Season"). |
 | `season.type.startDate` | String | ISO 8601 timestamp for the start of the season type. |
 | `season.type.type` | Int64 | Numeric code for the season type (e.g., 2 for regular season). |
-| `season.year` | Int64 | Calendar year in which the season ends (e.g., 2024 for 2023-24). |
+| `season.year` | Int64 | Year ESPN uses to label the season. For a season that crosses calendar years, basketball and hockey leagues use the year it ends (2024 for 2023-24) and football leagues the year it starts. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 

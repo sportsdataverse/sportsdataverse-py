@@ -975,7 +975,7 @@ Deprecated, removed in 0.4.0. Talentpicks.
 | `pick_person_headshot_href` | String | URL of the expert's headshot image on ESPN's CDN. |
 | `pick_person_id` | Int64 | ESPN numeric identifier for the expert who made the pick (e.g., 2329). |
 | `pick_person_last_name` | String | Last name of the expert who made the pick (e.g., "Bowen"). |
-| `week_record_display_value` | String | The expert's win-loss record for the week as display text (e.g., "38-25"). |
+| `week_record_display_value` | String | Win-loss record shown on the expert's weekly entry, as display text (e.g., "38-25"); it does not equal that week's own wins and losses, so read it as a running record. |
 | `week_record_season_$ref` | String | URL of the ESPN Core API season resource that the expert's weekly record belongs to. |
 | `week_record_stats` | String | JSON-encoded list of the expert's weekly record stat entries (e.g., wins and losses), each with name, abbreviation, display value and numeric value. |
 | `count` | Int64 | Total items in the ESPN collection across every page (the page envelope's count), the same on every row; more than the row count means this is one page of several (pass the wrapper's limit= or page=). |

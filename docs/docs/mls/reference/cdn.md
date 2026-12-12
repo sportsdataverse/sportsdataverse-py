@@ -40,13 +40,13 @@ espn.com scoreboard page data for one day (one week for football), one row per g
 | `season_slug` | String | ESPN slug of the event's season type (e.g. 'regular-season', 'post-season'; soccer competitions use their own, such as 'final' or 'torneo-apertura'). |
 | `status_type_id` | Int64 | ESPN status-type id for the game's state, stored as an integer (e.g., 3 for final). |
 | `status_type_name` | String | ESPN status-type constant name (e.g., "STATUS_FINAL"). |
-| `status_type_state` | String | Coarse game state: "pre" before kickoff, "in" while live, "post" once finished. |
+| `status_type_state` | String | Coarse game state: "pre" before the game starts, "in" while it is live, "post" once it is finished. |
 | `status_type_completed` | Boolean | Whether the game has finished (TRUE once the status is final). |
 | `status_type_description` | String | Short human-readable status label (e.g., "Final"). |
 | `status_type_detail` | String | Full status text shown for the game (e.g., "Final"); while live it carries the clock and period. |
 | `status_type_short_detail` | String | Abbreviated status text shown on the scoreboard (e.g., "Final"). |
 | `status_clock` | Float64 | Game clock in seconds as ESPN reports it: time remaining in the period for clock sports, elapsed seconds for soccer (e.g. 5400.0 at full time); 0.0 once a game has ended. |
-| `status_display_clock` | String | Game clock formatted as displayed, minutes:seconds (e.g., "0:00" at the end of a game). |
+| `status_display_clock` | String | Game clock as ESPN displays it: minutes and seconds in most sports (e.g., "0:00"), or seconds with a decimal late in a basketball period (e.g., "0.0"). |
 | `status_period` | Int64 | Current or final period number (quarter, half, inning or period, depending on the sport). |
 | `neutral_site` | Boolean | Whether the match is played at a neutral venue. |
 | `conference_competition` | Boolean | Whether the game is played between teams of the same conference. |
@@ -59,7 +59,7 @@ espn.com scoreboard page data for one day (one week for football), one row per g
 | `broadcast` | String | Every network name of the competition in feed order, deduped and ", "-joined (an entry with no names gives its market); "" when the game lists no broadcast. |
 | `note` | String | Event note text from the competition (e.g. a series or game label such as 'World Series - Game 1', or a shootout result); an empty string when there is none. |
 | `home_id` | Int64 | ESPN team id of the home team (e.g., 9). |
-| `home_name` | String | Team nickname of the home team without the school location (e.g., "Sun Devils"). |
+| `home_name` | String | Nickname of the home team without its location (e.g., "Sun Devils"). |
 | `home_abbreviation` | String | Abbreviation of the home team (e.g., "ASU"). |
 | `home_display_name` | String | Full display name of the home team, location plus nickname (e.g., "Arizona State Sun Devils"). |
 | `home_location` | String | Location or school name of the home team (e.g., "Arizona State"). |
@@ -70,7 +70,7 @@ espn.com scoreboard page data for one day (one week for football), one row per g
 | `home_winner` | Boolean | Whether the home team won the game; TRUE for the winner. |
 | `home_rank` | String | Home team's current curated ranking (e.g., AP/CFP poll position); ESPN uses 99 for unranked teams. |
 | `away_id` | Int64 | ESPN team id of the away team. |
-| `away_name` | String | Team nickname of the away team without the school location (e.g., "Utes"). |
+| `away_name` | String | Nickname of the away team without its location (e.g., "Utes"). |
 | `away_abbreviation` | String | Abbreviation of the away team (e.g., "UTAH"). |
 | `away_display_name` | String | Full display name of the away team, location plus nickname (e.g., "Utah Utes"). |
 | `away_location` | String | Location or school name of the away team (e.g., "Utah"). |

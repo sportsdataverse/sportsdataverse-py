@@ -159,7 +159,7 @@ Team roster.
 
 | col_name | type | description |
 |---|---|---|
-| `position_group` | String | Roster section the athlete is listed under in the payload, in lowercase (e.g., "offense"). |
+| `position_group` | String | Roster section the athlete is listed under, as the payload labels it (e.g., "Pitchers", "offense", "OFFENSE"). |
 | `id` | Int64 | Id. |
 | `uid` | String | Uid. |
 | `guid` | String | Guid. |

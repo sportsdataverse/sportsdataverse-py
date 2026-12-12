@@ -159,7 +159,7 @@ Team roster.
 
 | col_name | type | description |
 |---|---|---|
-| `position_group` | String | Roster section the athlete is listed under in the payload, in lowercase (e.g., "offense"). |
+| `position_group` | String | Roster section the athlete is listed under, as the payload labels it (e.g., "Pitchers", "offense", "OFFENSE"). |
 | `id` | Int64 | Id. |
 | `uid` | String | Uid. |
 | `guid` | String | Guid. |
@@ -184,7 +184,7 @@ Team roster.
 | `alternate_ids_sdr` | String | Alternate ids sdr. |
 | `birth_place_city` | String | Birth place city. |
 | `birth_place_country` | String | Birth place country. |
-| `birth_place_display_text` | String | Athlete's birthplace formatted for display as city and state (e.g., "Owasso, OK"). |
+| `birth_place_display_text` | String | Athlete's birthplace formatted for display, usually city and state or city and country (e.g., "Owasso, OK", "Avesta, SWE"). |
 | `birth_country_abbreviation` | String | Abbreviation of the athlete's country of birth (e.g., "USA"). |
 | `headshot_href` | String | Headshot href. |
 | `headshot_alt` | String | Headshot alt. |

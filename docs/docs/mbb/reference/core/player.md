@@ -70,7 +70,7 @@ Athlete core.
 | `age` | Int64 | Athlete's age in years as of the payload's capture date. |
 | `date_of_birth` | String | Athlete's birth date and time as an ISO 8601 UTC timestamp (e.g., "1988-10-27T07:00Z"). |
 | `debut_year` | Int64 | Four-digit year of the athlete's professional debut season in the league (e.g., 2010). |
-| `display_height` | String | Height formatted for display in feet and inches (e.g., "6' 6\""). |
+| `display_height` | String | Height formatted for display in feet and inches (e.g., 6' 6"). |
 | `display_name` | String | Athlete's full name as shown on ESPN (e.g., "Evan Turner"). |
 | `display_weight` | String | Weight formatted for display in pounds (e.g., "220 lbs"). |
 | `first_name` | String | Athlete's given name (e.g., "Evan"). |
@@ -91,7 +91,7 @@ Athlete core.
 | `birth_place_city` | String | City where the athlete was born (e.g., "Chicago"). |
 | `birth_place_state` | String | State or region abbreviation where the athlete was born (e.g., "IL"). |
 | `college_$ref` | String | URL of the ESPN Core API college resource for the school the athlete attended. |
-| `college_athlete_$ref` | String | URL of the ESPN Core API college athlete resource linking this player to his college-league athlete record. |
+| `college_athlete_$ref` | String | URL of the ESPN Core API college athlete resource linking this player to their college-league athlete record. |
 | `contracts_$ref` | String | URL of the ESPN Core API contracts resource for this athlete. |
 | `draft_display_text` | String | Human-readable draft summary with year, round and pick (e.g., "Year: 2010 Round: 1 Pick: 2"). |
 | `draft_pick_$ref` | String | URL of the ESPN Core API draft pick resource for the pick used on this athlete. |

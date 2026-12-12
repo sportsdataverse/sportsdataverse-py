@@ -798,10 +798,10 @@ Event play.
 | `wallclock` | String | UTC timestamp of when the play happened in real time (e.g., "2023-11-09T01:10:45Z"). |
 | `clock_display_value` | String | Game clock remaining in the period when the play occurred, as displayed (e.g., "12:00"). |
 | `clock_value` | Float64 | Game clock remaining in the period when the play occurred, in seconds (e.g., 720.0). |
-| `coordinate_x` | Int64 | X coordinate of the play's location on the court; a large negative placeholder value (e.g., -214748340) appears when no location is recorded. |
-| `coordinate_y` | Int64 | Y coordinate of the play's location on the court; a large negative placeholder value (e.g., -214748365) appears when no location is recorded. |
+| `coordinate_x` | Int64 | X coordinate of the play's location on the playing surface; a large negative placeholder value (e.g., -214748340) appears when no location is recorded. |
+| `coordinate_y` | Int64 | Y coordinate of the play's location on the playing surface; a large negative placeholder value (e.g., -214748365) appears when no location is recorded. |
 | `period_display_value` | String | Label of the period in which the play occurred (e.g., "1st Quarter"). |
-| `period_number` | Int64 | Number of the period in which the play occurred (1-4 for quarters, higher for overtime). |
+| `period_number` | Int64 | Number of the period (quarter, half or period, by sport) in which the play occurred; overtime periods continue the count. |
 | `probability_$ref` | String | URL of the ESPN Core API win probability resource tied to this play within the event. |
 | `team_$ref` | String | URL of the ESPN Core API team resource (for the season) for the team the play is credited to. |
 | `type_id` | Int64 | ESPN identifier for the play type (e.g., 615 for a jump ball). |
