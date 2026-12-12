@@ -13,6 +13,7 @@ from pathlib import Path
 import polars as pl
 import pytest
 
+from sportsdataverse._common.game_excitement import EXCITEMENT_SCHEMA
 from sportsdataverse.nba import nba_game_page as gp
 from tests.nba.test_nba_game_page_leagues import _frames
 
@@ -179,7 +180,7 @@ def test_season_ranks(monkeypatch: pytest.MonkeyPatch) -> None:
     pbp = _mbb_season(monkeypatch, MBB_2026)
     truncated = _frames(monkeypatch, "mbb", "mbb_401856600.json.gz")[1].head(200)  # pbp stops mid-game
     out = gp.season_game_excitement(pl.concat([pbp, truncated], how="diagonal_relaxed"), league="mbb")
-    assert out.schema == pl.Schema(gp._EXCITEMENT_SCHEMA)
+    assert out.schema == pl.Schema(EXCITEMENT_SCHEMA)
     assert out.height == 5 and out["season"].unique().to_list() == [2026]
     done = out.filter(pl.col("completed"))
     assert done.height == 4
@@ -271,7 +272,7 @@ def test_season_schedule_sets_the_neutral_site(monkeypatch: pytest.MonkeyPatch) 
 def test_empty_and_bad_input(monkeypatch: pytest.MonkeyPatch) -> None:
     _, one, _, _ = _frames(monkeypatch, "mbb", "mbb_401812161.json.gz")
     empty = gp.season_game_excitement(one.head(0), league="mbb")
-    assert empty.height == 0 and empty.schema == pl.Schema(gp._EXCITEMENT_SCHEMA)
+    assert empty.height == 0 and empty.schema == pl.Schema(EXCITEMENT_SCHEMA)
     assert gp.game_excitement(gp.score_win_prob(one.head(0), league="mbb"), league="mbb") == {
         "gei": None,
         "lead_changes": 0,

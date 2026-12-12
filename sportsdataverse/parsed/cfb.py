@@ -363,6 +363,7 @@ from sportsdataverse.cfb import cfb_advanced_stats as cfb_advanced_stats  # noqa
 from sportsdataverse.cfb import cfb_compute_results as cfb_compute_results  # noqa: F401
 from sportsdataverse.cfb import cfb_draft_projection as cfb_draft_projection  # noqa: F401
 from sportsdataverse.cfb import cfb_field_position as cfb_field_position  # noqa: F401
+from sportsdataverse.cfb import cfb_game_excitement as cfb_game_excitement  # noqa: F401
 from sportsdataverse.cfb import cfb_game_story as cfb_game_story  # noqa: F401
 from sportsdataverse.cfb import cfb_games_from_schedule as cfb_games_from_schedule  # noqa: F401
 from sportsdataverse.cfb import cfb_hierarchical_ratings as cfb_hierarchical_ratings  # noqa: F401
@@ -569,6 +570,7 @@ __all__ = [
     "cfb_compute_results",
     "cfb_draft_projection",
     "cfb_field_position",
+    "cfb_game_excitement",
     "cfb_game_story",
     "cfb_games_from_schedule",
     "cfb_hierarchical_ratings",

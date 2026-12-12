@@ -1056,6 +1056,8 @@ categories:
       - sportsdataverse.nba.nba_game_story
       - sportsdataverse.cfb.cfb_game_story
       - sportsdataverse.nfl.nfl_game_story
+      - sportsdataverse.cfb.cfb_game_excitement
+      - sportsdataverse.nfl.nfl_game_excitement
       - sportsdataverse.nhl.nhl_game_story
       - sportsdataverse.pwhl.pwhl_game_story
       - sportsdataverse.mlb.mlb_game_story

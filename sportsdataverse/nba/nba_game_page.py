@@ -16,6 +16,10 @@ from typing import Any, Callable, Optional
 
 import polars as pl
 
+from sportsdataverse._common.game_excitement import WINNER_LOW as _WINNER_LOW
+from sportsdataverse._common.game_excitement import gei_steps as _gei_steps
+from sportsdataverse._common.game_excitement import rank_excitement
+from sportsdataverse._common.game_excitement import winner_low as _winner_low
 from sportsdataverse._common.game_story import drop_rows_without_game_id
 from sportsdataverse._common.possessions import TS_FT_WEIGHT, ft_possession_weight
 from sportsdataverse.nba.nba_game_predict import nba_in_game_win_prob, win_prob_from_margin
@@ -483,13 +487,6 @@ GEI_SCALE: dict[str, float] = {
 }
 
 
-def _gei_steps(wp: pl.Series, prior: float, final: float | None) -> pl.Series:
-    """Each play's absolute home WP change, the first from the prior; the last play goes to ``final`` when given."""
-    if final is not None and wp.len():
-        wp = wp.clone().scatter(wp.len() - 1, final)
-    return (wp - wp.shift(n=1, fill_value=prior)).abs()
-
-
 def game_excitement(
     scored: pl.DataFrame,
     *,
@@ -591,43 +588,6 @@ def game_excitement(
     }
 
 
-def _winner_low(scored: pl.DataFrame, wp: pl.Series, final: float | None) -> dict[str, Any]:
-    """The comeback low of :func:`game_excitement`: all ``None`` unless ``final`` is a win (1.0) or a loss (0.0)."""
-    home_won = final == 1.0
-    won = wp if home_won else 1.0 - wp
-    i = won.arg_min()  # the earliest play at the low; None when every WP is null
-    if final not in (0.0, 1.0) or i is None:
-        return dict.fromkeys(_WINNER_LOW)
-
-    def at(c: str, row: int) -> Any:
-        return scored[c][row] if c in scored.columns else None
-
-    team, period = at("home_team_id" if home_won else "away_team_id", 0), at("period_number", i)
-    return {
-        "winner_team_id": None if team is None else int(team),
-        "winner_low_wp": float(won[i]),
-        "winner_low_period": None if period is None else int(period),
-        "winner_low_clock": at("clock_display_value", i),
-    }
-
-
-_EXCITEMENT_SCHEMA: dict[str, pl.DataType] = {
-    "game_id": pl.Int64,
-    "season": pl.Int64,
-    "gei": pl.Float64,
-    "lead_changes": pl.Int64,
-    "max_swing_pts": pl.Float64,
-    "completed": pl.Boolean,
-    "gei_rank": pl.Int64,
-    "gei_pct": pl.Float64,
-    "gei_n": pl.Int64,
-    "winner_team_id": pl.Int64,
-    "winner_low_wp": pl.Float64,
-    "winner_low_period": pl.Int64,
-    "winner_low_clock": pl.String,
-}
-#: The comeback-low keys :func:`game_excitement` returns (appended last, after the ranks).
-_WINNER_LOW = ("winner_team_id", "winner_low_wp", "winner_low_period", "winner_low_clock")
 #: The pro exhibitions (All-Star games, the 2018-20 Rising Stars). ESPN types the All-Star games
 #: ``ALLSTAR`` except the NBA's 2013-17 and 2019 ones and the Rising Stars (``STD``); every one of
 #: them names itself in ``notes_headline`` (checked on the 2002-26 NBA and 2006-25 WNBA schedules).
@@ -724,19 +684,7 @@ def season_game_excitement(
         game_id = int(gid)
         scored = score_win_prob(game, league=lg, neutral_site=neutral.get(game_id))
         rows.append({"game_id": game_id, "season": _box_season(game), **game_excitement(scored, league=lg)})
-    ranks = ("gei_rank", "gei_pct", "gei_n")
-    out = pl.DataFrame(rows, schema={k: v for k, v in _EXCITEMENT_SCHEMA.items() if k not in ranks})
-    q = pl.col("completed") & pl.col("gei").is_not_null()
-    gei = pl.when(q).then(pl.col("gei"))
-    return (
-        out.with_columns(
-            gei.rank(method="min", descending=True).over("season").cast(pl.Int64).alias("gei_rank"),
-            (gei.rank(method="max") / q.sum()).over("season").alias("gei_pct"),
-            pl.when(q).then(q.sum().over("season")).cast(pl.Int64).alias("gei_n"),
-        )
-        .select(list(_EXCITEMENT_SCHEMA))
-        .sort("season", "game_id")
-    )
+    return rank_excitement(rows)
 
 
 def shot_coordinates(pbp: pl.DataFrame) -> pl.DataFrame:

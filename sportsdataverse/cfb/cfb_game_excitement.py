@@ -1,0 +1,167 @@
+"""Football game excitement: Game on Paper's GEI, lead changes and the biggest swing, ranked within the season.
+
+The football side of :mod:`sportsdataverse._common.game_excitement`, the method and columns of the
+basketball :func:`~sportsdataverse.nba.nba_game_page.season_game_excitement`. It reads the
+ESPN-processed play frame (:class:`~sportsdataverse.cfb.cfb_pbp.CFBPlayProcess` / ``NFLPlayProcess``
+output, the ``espn_cfb_pbp`` / ``espn_nfl_pbp`` releases); :mod:`sportsdataverse.nfl.nfl_game_excitement`
+binds the NFL.
+
+The index is Game on Paper's ``calculateGEI`` (``astro/src/resources/python.ts``) to the digit:
+``GEI_SCALE / n * sum(|home WP change|)`` over the game's ``n`` rows in play order. Each row's home WP
+is ``home_wp_before`` (the offense's ``wp_before`` turned to the home side), its change runs to the next
+row's, and the last row of a completed game goes to the result (1 if home won, 0 if it lost, 0.5 for a
+tie, whoever had the ball); a live game's last row goes to its ``home_wp_after``. The scale is Game on
+Paper's 179.01777401608126 for both leagues, so a board and a game page print the same number; the
+2025 releases average 174 rows a game in college and 177 in the NFL, so like basketball's per-league
+scale it reads as the WP movement of a game of average length.
+
+A game is completed when ``status_type_completed`` says so and its plays reach the end: the fourth
+quarter, or the release's ``homeFinalScore`` / ``awayFinalScore`` (a game called early). A game whose
+plays stop short (the old feed's stub games) keeps its GEI so far but is not ranked, as in basketball.
+``lead_changes`` counts over ``scoringPlay`` rows, Game on Paper's football rule (a stale row that dips
+back to an earlier score is not a lead change).
+"""
+
+from __future__ import annotations
+
+from typing import TYPE_CHECKING, Any
+
+import polars as pl
+
+from sportsdataverse._common.game_excitement import gei_steps, rank_excitement, winner_low
+from sportsdataverse._common.game_story import drop_rows_without_game_id
+
+if TYPE_CHECKING:
+    import pandas as pd
+
+__all__ = ["cfb_game_excitement"]
+
+#: Game on Paper's football GEI scale (``calculateGEI``), used for college and the NFL alike.
+GEI_SCALE = 179.01777401608126
+_REGULATION = 4
+_REQUIRED = (
+    "game_id",
+    "season",
+    "game_play_number",
+    "period.number",
+    "homeTeamId",
+    "awayTeamId",
+    "homeScore",
+    "awayScore",
+    "home_wp_before",
+    "home_wp_after",
+    "status_type_completed",
+    "scoringPlay",
+)
+
+
+def _one_game(game: pl.DataFrame) -> dict[str, Any]:
+    """The :data:`~sportsdataverse._common.game_excitement.EXCITEMENT_SCHEMA` row of one game, in play order."""
+    scores = game.select(pl.col("homeScore", "awayScore").cast(pl.Int64).forward_fill().fill_null(0))
+    margin = (scores["homeScore"] - scores["awayScore"]).sign()
+    reach = game["period.number"].cast(pl.Int64, strict=False).max()
+    reached = False
+    if {"homeFinalScore", "awayFinalScore"} <= set(game.columns):
+        finals = game.select(pl.col("homeFinalScore", "awayFinalScore").cast(pl.Int64).drop_nulls().first())
+        reached = finals.row(0) == scores.row(-1)
+    completed = bool((game["status_type_completed"] == True).any()) and (
+        reached or (reach is not None and reach >= _REGULATION)
+    )
+    final = None
+    if completed:
+        m = margin[-1]
+        final = 1.0 if m > 0 else 0.0 if m < 0 else 0.5
+    before = game["home_wp_before"].cast(pl.Float64)
+    # the home WP after each row is the next row's before; the last row's is its own after
+    wp = before.shift(-1).scatter(game.height - 1, game["home_wp_after"].cast(pl.Float64)[-1])
+    steps = gei_steps(wp, before[0], final)
+    total, biggest = steps.sum(), steps.max()
+    leads = margin.filter((game["scoringPlay"] == True).fill_null(False) & (margin != 0))
+    labels = game.select(
+        pl.col("homeTeamId").cast(pl.Int64).alias("home_team_id"),
+        pl.col("awayTeamId").cast(pl.Int64).alias("away_team_id"),
+        pl.col("period.number").cast(pl.Int64, strict=False).alias("period_number"),
+        *(
+            [pl.col("clock.displayValue").cast(pl.String).alias("clock_display_value")]
+            if "clock.displayValue" in game.columns
+            else []
+        ),
+    )
+    return {
+        "game_id": int(game["game_id"][0]),
+        "season": int(game["season"][0]),
+        "gei": GEI_SCALE / game.height * float(total),
+        "lead_changes": int((leads != leads.shift(1)).sum()),
+        "max_swing_pts": None if biggest is None else 100.0 * float(biggest),
+        "completed": completed,
+        **winner_low(labels, wp, final),
+    }
+
+
+def _football_game_excitement(pbp: pl.DataFrame) -> pl.DataFrame:
+    """:func:`cfb_game_excitement` without the pandas option."""
+    for c in _REQUIRED:
+        if c not in pbp.columns:
+            raise pl.exceptions.ColumnNotFoundError(f"game_excitement needs column {c!r}")
+    (pbp,) = drop_rows_without_game_id("game_excitement", pbp=pbp)
+    pbp = pbp.sort("game_id", pl.col("game_play_number").cast(pl.Int64), maintain_order=True)
+    rows = [_one_game(game) for _, game in pbp.group_by("game_id", maintain_order=True)]
+    return rank_excitement(rows)
+
+
+def cfb_game_excitement(pbp: pl.DataFrame, *, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
+    """Every college football game's excitement index, lead changes and biggest swing, ranked within its season.
+
+    Game on Paper's GEI on the ESPN-processed play frame, with the columns and ranks of the basketball
+    :func:`~sportsdataverse.nba.nba_game_page.season_game_excitement` (the method is in the module
+    docstring).
+
+    Args:
+        pbp: The ESPN-processed plays of one or many games: ``load_cfb_pbp`` (the ``espn_cfb_pbp``
+            release) or a live game's ``CFBPlayProcess.plays_frame`` (set by ``run_processing_pipeline()``).
+            Needs ``game_id``, ``season``, ``game_play_number``, ``period.number``, ``homeTeamId``,
+            ``awayTeamId``, ``homeScore``, ``awayScore``, ``home_wp_before``, ``home_wp_after``,
+            ``status_type_completed`` and ``scoringPlay``; ``clock.displayValue`` and
+            ``homeFinalScore`` / ``awayFinalScore`` are read when present.
+        return_as_pandas: Return a pandas frame instead of polars.
+
+    Returns:
+        One row per game, sorted by ``season`` then ``game_id``: ``game_id``, ``season``, ``gei``,
+        ``lead_changes``, ``max_swing_pts`` (the largest of the changes the index sums, in percentage
+        points), ``completed``, ``gei_rank`` (1 = the season's most exciting completed game, ties share
+        the best rank), ``gei_pct`` (the share of the season's completed games with a GEI at or below
+        this one), ``gei_n`` (the season's completed games), then the comeback low: ``winner_team_id``,
+        ``winner_low_wp`` (0-1, the winner's lowest WP after any play), ``winner_low_period`` and
+        ``winner_low_clock``. The rank columns are null for a game that is not completed, the winner
+        columns for one that is not completed or ends tied. Rows without a ``game_id`` are dropped with a
+        :class:`UserWarning`; an empty input returns an empty frame with these columns.
+
+    Raises:
+        polars.exceptions.ColumnNotFoundError: If ``pbp`` lacks a required column.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.cfb import load_cfb_pbp
+            from sportsdataverse.cfb.cfb_game_excitement import cfb_game_excitement
+            gei = cfb_game_excitement(load_cfb_pbp([2025]))
+
+        The season's best games::
+
+            gei.sort("gei_rank", nulls_last=True).head(10)
+
+        A live game::
+
+            from sportsdataverse.cfb.cfb_pbp import CFBPlayProcess
+            proc = CFBPlayProcess(gameId=401752873)
+            proc.espn_cfb_pbp()
+            proc.run_processing_pipeline()
+            cfb_game_excitement(proc.plays_frame)
+
+        See Also:
+            * `cfbfastR`_ -- the R companion for college football play-by-play
+
+        .. _cfbfastR: https://cfbfastR.sportsdataverse.org
+    """
+    out = _football_game_excitement(pbp)
+    return out.to_pandas() if return_as_pandas else out
