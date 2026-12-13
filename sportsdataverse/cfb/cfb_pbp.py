@@ -354,7 +354,7 @@ def _fumbler_name(text: pl.Expr, legacy: pl.Expr) -> pl.Expr:
                                 head.str.contains(r",\s*" + _FUMBLER_NAME + r"\s+for\s+(?:-?\d|no gain|a loss)")
                                 == False
                             )  # noqa: E712
-                            & (carrier != "Team")
+                            & (carrier.str.to_lowercase() != "team")
                         ).then(carrier),
                         # the 25-character window cuts names and clauses ("h Brown rush", "of", "acked"):
                         # only a capture that starts a word in capitals can be a name

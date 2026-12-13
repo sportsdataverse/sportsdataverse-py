@@ -141,6 +141,8 @@ def _fumbler(text: str) -> str | None:
             None,
         ),
         # 2026-12-13 (ACC-0222): spaced yard lines, Last,First, ESPN's ", fumbled," carrier lines
+        # 401643807 (2024): the stats.ncaa team placeholder in capitals is no carrier
+        ("TEAM run for a loss of 11 yards to the ULM 16 fumbled, recovered by ULM return for 0 yds", None),
         # 401761649225 (2025): spaced yard line before the stats.ncaa team placeholder -- was "Old Dominion"
         (
             "No Huddle-Shotgun Old Dominion rush middle for 5 yards loss to the TU 10 fumbled by Old Dominion at TU 10 "

@@ -126,6 +126,9 @@ def test_snap_after_a_timeout_reads_it_used(game_id: int, play_id: int, state: t
 @pytest.mark.filterwarnings("ignore::sportsdataverse.errors.DefaultOddsWarning")
 @pytest.mark.parametrize(("game_id", "overtimes"), [(213070145, 7), (252812711, 5), (272870068, 4)])
 def test_overtime_count_follows_the_drives_not_a_collapsed_linescore(game_id: int, overtimes: int) -> None:
+    """A guard on current behavior, not a fix: ACC-0222 asked to match the OT count to the linescore, but these
+    games' linescores collapse every overtime into one entry (213070145, 252812711) or misfile them, and five
+    alternative rules each made 4-74 corpus games worse. The drive count is right here; keep it."""
     folder = "" if game_id == 272870068 else "ot_timeouts"  # 272870068 is also a whole-game oracle capture
     plays = _process(game_id, _summary(game_id, folder=folder)).plays_frame
     assert plays.select(_overtime_period(plays.columns).max()).item() == 4 + overtimes
