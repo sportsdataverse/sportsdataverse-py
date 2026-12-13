@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import gzip
 import json
+import os
 import shutil
 import sys
 import tempfile
@@ -67,28 +68,34 @@ def _payload(raw: Path, cid: int, out: Path) -> None:
 
 
 def main(raw: Path) -> None:
-    # every file is written to a staging folder first and replaces the committed set only once
-    # both sources (the NCAA payloads and ESPN) are in; the committed files are backed up first
-    # and put back if any copy fails, so a failure leaves the old set, not a mixed one
-    with tempfile.TemporaryDirectory() as tmp:
-        stage, backup = Path(tmp) / "stage", Path(tmp) / "backup"
-        stage.mkdir()
-        backup.mkdir()
+    # every file is written to a staging folder inside this one, then published by rename once
+    # both sources (the NCAA payloads and ESPN) are in. Each committed file is renamed into a
+    # backup folder first; a failure renames the backups back, so it leaves the old set, not a
+    # mixed one. If that rollback fails too, the staging folder (with the backups) is kept.
+    tmp = Path(tempfile.mkdtemp(dir=HERE, prefix=".record-"))
+    stage, backup = tmp / "stage", tmp / "backup"
+    stage.mkdir()
+    backup.mkdir()
+    try:
         _record(raw, stage)
-        names = [f.name for f in stage.iterdir()]
-        old = [n for n in names if (HERE / n).exists()]
-        for n in old:
-            shutil.copyfile(HERE / n, backup / n)
-        try:
-            for n in names:
-                shutil.copyfile(stage / n, HERE / n)
-        except BaseException:
-            for n in names:
-                if n in old:
-                    shutil.copyfile(backup / n, HERE / n)
-                else:
-                    (HERE / n).unlink(missing_ok=True)
-            raise
+    except BaseException:
+        shutil.rmtree(tmp, ignore_errors=True)
+        raise
+    moved: list[str] = []
+    try:
+        for f in sorted(stage.iterdir()):
+            moved.append(f.name)
+            if (HERE / f.name).exists():
+                os.replace(HERE / f.name, backup / f.name)
+            os.replace(f, HERE / f.name)
+    except BaseException:
+        for n in moved:
+            (HERE / n).unlink(missing_ok=True)
+            if (backup / n).exists():
+                os.replace(backup / n, HERE / n)
+        shutil.rmtree(tmp, ignore_errors=True)
+        raise
+    shutil.rmtree(tmp, ignore_errors=True)
 
 
 def _record(raw: Path, stage: Path) -> None:
