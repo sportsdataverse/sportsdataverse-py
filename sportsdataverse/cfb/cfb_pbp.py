@@ -408,10 +408,27 @@ def _repair_scores(scores: list, scoring: list, final) -> list:
     drop is reverted, and so is a rise on a non-scoring row that is unconfirmed or that the feed
     takes back later (its next change is a drop below it). Each row is judged against the last
     accepted score, not the feed's previous row, so a reverted row never re-seeds the error.
+
+    When the feed ends off the final, the final also counts as the change after the last row, so
+    a rise that lasts to the end of the game above it is taken back (401752730: a field goal booked
+    again on the next kickoff, 34-9 on every later row of a 31-9 game). That repair is kept only
+    when it ends on the final: a feed that missed a scoring flag as well would otherwise lose a
+    real score too (400934543 ends 35-49 in a 35-42 game and would end 35-35).
     """
+    if scores and final is not None and scores[-1] is not None and scores[-1] != final:
+        out = _repair_pass(scores, scoring, final, final)
+        if out[-1] == final:
+            return out
+    return _repair_pass(scores, scoring, final, None)
+
+
+def _repair_pass(scores: list, scoring: list, final, after_last) -> list:
+    """One pass of :func:`_repair_scores`; ``after_last`` is the feed's change after its last row, if any."""
     n = len(scores)
     # the feed's next value that differs from each row's (None when it never changes again)
     next_change = [None] * n
+    if n:
+        next_change[-1] = after_last
     for i in range(n - 2, -1, -1):
         next_change[i] = scores[i + 1] if scores[i + 1] != scores[i] else next_change[i + 1]
     ahead = [*scores[1:], final, final]
@@ -426,6 +443,48 @@ def _repair_scores(scores: list, scoring: list, final) -> list:
         if cur is not None:
             prev = cur
     return out
+
+
+_SCORE_POINTS = {"FG": 3, "SF": 2, "D2P": 2}
+
+
+def _try_points(value, text: str) -> int:
+    """A touchdown's try: ESPN's pointAfterAttempt value, else the scoring summary's "(... Kick)" note."""
+    if value is not None:
+        return int(value)
+    note = text[text.rfind("(") :] if "(" in text else ""
+    if not note or re.search(r"(?i)\b(?:fail(?:ed)?|block(?:ed)?|miss(?:ed)?|no good)\b", note):
+        return 0
+    return 2 if re.search(r"(?i)\b(?:two|2-?p(?:oin)?t|conversion)\b", note) else 1
+
+
+def _scores_from_scoring_plays(ids: list, pat_values: list, scoring_plays: list, home_id, away_id, finals: tuple):
+    """The running score rebuilt from ESPN's scoring summary, or None when it does not add up to the final.
+
+    Each ``scoringPlays`` entry adds its points (touchdown 6 plus the try, field goal 3, safety and
+    defensive two 2) to its team on the row with its id. Every entry must match a row and a team,
+    and the totals must equal the header's ``finals`` (home, away); otherwise the feed stands.
+    """
+    if not scoring_plays:
+        return None
+    pos = {str(i): k for k, i in enumerate(ids)}
+    teams = {str(home_id): 0, str(away_id): 1}
+    gains = [[0, 0] for _ in ids]
+    for sp in scoring_plays:
+        k, side = pos.get(str(sp.get("id"))), teams.get(str((sp.get("team") or {}).get("id")))
+        if k is None or side is None:
+            return None
+        kind = (sp.get("scoringType") or {}).get("abbreviation")
+        pts = 6 + _try_points(pat_values[k], sp.get("text") or "") if kind == "TD" else _SCORE_POINTS.get(kind)
+        if pts is None:
+            return None
+        gains[k][side] += pts
+    home, away, h, a = [], [], 0, 0
+    for gh, ga in gains:
+        h, a = h + gh, a + ga
+        home.append(h)
+        away.append(a)
+    return (home, away) if ids and (h, a) == finals else None
 
 
 def _signed_yards(tail: pl.Expr, *, before_fumble: bool = False) -> pl.Expr:
@@ -2547,6 +2606,94 @@ def _spot_side_map(play_df: pl.DataFrame) -> pl.DataFrame:
     )
 
 
+def _flag_stale_post_final(df: pl.DataFrame, cand: pl.Expr) -> pl.DataFrame:
+    """Flag a stale block filed after "End of 4th quarter" as late, when the game would end on it.
+
+    A non-scoring play filed after the regulation-ending marker ("End of 4th quarter") at a score
+    that is not the marker's is a stale late filing, whatever its clock: ESPN filed a whole block
+    at one clock (401762508's three Memphis incompletions at Q2 0:23) or at the marker's own 0:00
+    (401757303), so the clock test flags only the block's first row, if any, and the rest end the
+    game on their stale score. 2025's 401757303, 401761635 and 401762508 ended on such a block.
+    Sets ``_late`` and ``_post`` on those rows; ``df`` carries the ``_late``/``_post``/``_per``
+    working columns of ``_reorder_late_inserts``.
+    """
+    finals = ("homeFinalScore", "awayFinalScore")
+    if {"homeScore", "awayScore", "scoringPlay", *finals} <= set(df.columns):
+        reg_end = ((pl.col("_per") == 4) & pl.col("type.text").str.contains(r"(?i)^end\b")).fill_null(False)
+        marker = [pl.when(reg_end).then(pl.col(c)).forward_fill().shift(1) for c in ("homeScore", "awayScore")]
+        df = df.with_columns(
+            _stale=(
+                reg_end.cum_max().shift(1).fill_null(False)
+                & cand
+                & (pl.col("scoringPlay") == False)
+                & ((pl.col("homeScore") != marker[0]) | (pl.col("awayScore") != marker[1]))
+            ).fill_null(False)
+        )
+        # Only where the game would end on one: its last scored row is a stale filing the clock
+        # test leaves in place, off the header's final (none before the game is final). A stale
+        # row the clock test already moves is left to it (401756966).
+        last = df.filter(pl.col("homeScore").is_not_null()).tail(1)
+        final = (df[finals[0]].max(), df[finals[1]].max())
+        if (
+            last.height
+            and None not in final
+            and last["_stale"][0]
+            and not last["_late"][0]
+            and (last["homeScore"][0], last["awayScore"][0]) != final
+        ):
+            df = df.with_columns(_late=pl.col("_late") | pl.col("_stale"), _post=pl.col("_stale"))
+        df = df.drop("_stale")
+    return df
+
+
+def _drop_reissued_copies(df: pl.DataFrame) -> pl.DataFrame:
+    """Drop stale post-final filings that re-issue a play ESPN already has in place.
+
+    A stale filing with an in-place row of the same sequence and text (bar the leading clock) is
+    ESPN re-issuing a play it has in place, and goes (401761635's 10-7 copy, three of 401757303's
+    42-23 copies). A shared sequence alone is not enough: ESPN reuses one for a different play
+    (401752755 seq 43), and those move like any late insert. ``_pos`` is renumbered after the drop.
+    """
+    if "text" in df.columns:
+        df = df.with_columns(_txt=pl.col("text").str.replace(r"^\(\d+:\d+\)\s*", "").str.to_lowercase())
+        in_place = df.filter(pl.col("_late") == False).select("_seq", "_txt").unique().with_columns(_dup=pl.lit(True))
+        df = (
+            df.join(in_place, on=["_seq", "_txt"], how="left", maintain_order="left")
+            .filter(~(pl.col("_post") & pl.col("_dup")).fill_null(False))
+            .drop("_pos", "_txt", "_dup")
+            .with_row_index("_pos")
+        )
+    return df
+
+
+def _add_try_targets(df: pl.DataFrame, target: pl.DataFrame) -> pl.DataFrame:
+    """Give a late try row the slot right after its touchdown.
+
+    A try row fails the drive test when ESPN files it under a pseudo drive ("...0") or
+    sequences it past the kickoff that follows (401628559: a defensive two with id
+    ...104999903 and sequence 102998955, after the next drive's kneel). It belongs right
+    after its touchdown: the last one sequenced before it in the same period. Only
+    defensive twos meet this in 2014-2026 (7 rows, 2020-24).
+    """
+    tries = df.filter(pl.col("_late") & pl.col("type.text").is_in(_TRY_TYPES)).join(target, on="_pos", how="anti")
+    if tries.height:
+        tds = df.filter((pl.col("_late") == False) & pl.col("type.text").str.contains("(?i)touchdown")).select(
+            _tpos="_pos", _tseq="_seq", _tper="_per"
+        )
+        target = pl.concat(
+            [
+                target,
+                tries.select("_pos", "_seq", "_per")
+                .join(tds, how="cross")
+                .filter((pl.col("_tseq") < pl.col("_seq")) & (pl.col("_tper") == pl.col("_per")))
+                .sort("_tseq")
+                .group_by("_pos")
+                .agg(pl.col("_tpos").last()),
+            ]
+        )
+    return target
+
+
 def _reorder_late_inserts(plays_df: pl.DataFrame) -> pl.DataFrame:
     """Move plays ESPN inserted late (2014+ feed) back to where their sequence says they belong.
 
@@ -2560,6 +2707,9 @@ def _reorder_late_inserts(plays_df: pl.DataFrame) -> pl.DataFrame:
     286 better / 18 worse neighbourhoods, 2014-24 <=3 worse per season; pre-2014
     ``sequenceNumber`` is not chronological and the detector is catastrophic there, so
     the pass is gated to season >= 2014 (ledger section 3.3e).
+
+    Stale filings after "End of 4th quarter" are flagged by ``_flag_stale_post_final`` and their
+    re-issued copies dropped by ``_drop_reissued_copies``.
     """
     needed = {"season", "drive.id", "start.adj_TimeSecsRem"}
     if not needed <= set(plays_df.columns) or plays_df.height < 3:
@@ -2572,16 +2722,21 @@ def _reorder_late_inserts(plays_df: pl.DataFrame) -> pl.DataFrame:
         _drv=pl.col("drive.id").cast(pl.Utf8),
         _per=pl.col("period.number").cast(pl.Int32, strict=False),
     )
-    df = df.with_columns(
-        # null anywhere (first row's shift, a null sequence) means "not late", and the
-        # row must stay a valid target candidate rather than vanish from both filters
-        _late=(
-            (pl.col("_seq") < pl.col("_seq").cum_max())
-            & (pl.col("_per") < 5)
-            & (pl.col("_t") > pl.col("_t").shift(1) + 5)
-            & ~pl.col("type.text").str.contains("(?i)timeout|end")
-        ).fill_null(False),
+    cand = (
+        (pl.col("_seq") < pl.col("_seq").cum_max())
+        & (pl.col("_per") < 5)
+        & ~pl.col("type.text").str.contains("(?i)timeout|end")
     )
+    # null anywhere (first row's shift, a null sequence) means "not late", and the
+    # row must stay a valid target candidate rather than vanish from both filters
+    df = df.with_columns(
+        _late=(cand & (pl.col("_t") > pl.col("_t").shift(1) + 5)).fill_null(False), _post=pl.lit(False)
+    )
+    df = _flag_stale_post_final(df, cand)
+    if not df["_late"].any():
+        return plays_df
+    df = _drop_reissued_copies(df)
+    plays_df = df.drop("_pos", "_seq", "_t", "_drv", "_per", "_late", "_post")
     if not df["_late"].any():
         return plays_df
     fixed = df.filter(pl.col("_late") == False).select("_pos", "_seq", "_drv")
@@ -2604,27 +2759,7 @@ def _reorder_late_inserts(plays_df: pl.DataFrame) -> pl.DataFrame:
         .filter((pl.col("_tdrv") == pl.col("_drv")) | (pl.col("_ndrv") == pl.col("_drv")))
         .select("_pos", "_tpos")
     )
-    # A try row fails the drive test when ESPN files it under a pseudo drive ("...0") or
-    # sequences it past the kickoff that follows (401628559: a defensive two with id
-    # ...104999903 and sequence 102998955, after the next drive's kneel). It belongs right
-    # after its touchdown: the last one sequenced before it in the same period. Only
-    # defensive twos meet this in 2014-2026 (7 rows, 2020-24).
-    tries = df.filter(pl.col("_late") & pl.col("type.text").is_in(_TRY_TYPES)).join(target, on="_pos", how="anti")
-    if tries.height:
-        tds = df.filter((pl.col("_late") == False) & pl.col("type.text").str.contains("(?i)touchdown")).select(
-            _tpos="_pos", _tseq="_seq", _tper="_per"
-        )
-        target = pl.concat(
-            [
-                target,
-                tries.select("_pos", "_seq", "_per")
-                .join(tds, how="cross")
-                .filter((pl.col("_tseq") < pl.col("_seq")) & (pl.col("_tper") == pl.col("_per")))
-                .sort("_tseq")
-                .group_by("_pos")
-                .agg(pl.col("_tpos").last()),
-            ]
-        )
+    target = _add_try_targets(df, target)
     if target.height == 0:
         return plays_df
     return (
@@ -2635,9 +2770,23 @@ def _reorder_late_inserts(plays_df: pl.DataFrame) -> pl.DataFrame:
             .otherwise(pl.col("_pos").cast(pl.Float64))
         )
         # Several late inserts can share one target slot (401856766: seq 91 and 92
-        # both belong after seq 90); the sequence decides among them.
-        .sort(["_key", "_seq"], maintain_order=True)
-        .drop("_pos", "_seq", "_t", "_drv", "_per", "_late", "_tpos", "_key")
+        # both belong after seq 90); the sequence decides among them, then, in a stale
+        # post-final block only, the down (401762508 files its 1st-, 2nd- and 3rd-down
+        # incompletions all as seq 92 at one clock, 3rd first).
+        .sort(
+            [
+                "_key",
+                "_seq",
+                *(
+                    [pl.when(pl.col("_post")).then(pl.col("start.down").cast(pl.Int64, strict=False))]
+                    if "start.down" in df.columns
+                    else []
+                ),
+            ],
+            maintain_order=True,
+            nulls_last=True,
+        )
+        .drop("_pos", "_seq", "_t", "_drv", "_per", "_late", "_post", "_tpos", "_key")
     )
 
 
@@ -5947,33 +6096,60 @@ class CFBPlayProcess(object):
 
         return play_df
 
+    def _repaired_running_scores(self, play_df) -> tuple:
+        """Return the (home, away) running-score lists, repaired against the header final.
+
+        ``_repair_scores`` first; when the result still ends off the final, a rebuild from ESPN's
+        ``scoringPlays`` that adds up to it; otherwise the repaired feed, with a log warning.
+        """
+        finals = (play_df["homeFinalScore"].max(), play_df["awayFinalScore"].max())
+        scoring = play_df["scoringPlay"].to_list()
+        home = _repair_scores(play_df["homeScore"].to_list(), scoring, finals[0])
+        away = _repair_scores(play_df["awayScore"].to_list(), scoring, finals[1])
+        if home and None not in finals and (home[-1], away[-1]) != finals:
+            # Still off the final after the repair: ESPN's running score can be wrong from the
+            # first quarter on (401757301 jumps 7-7 -> 27-7 on a Q1 rush and ends 54-44 in a 34-27
+            # game). Rebuild it from the scoring summary, if that adds up to the final.
+            pat = (
+                play_df["pointAfterAttempt.value"].to_list()
+                if "pointAfterAttempt.value" in play_df.columns
+                else [None] * play_df.height
+            )
+            rebuilt = _scores_from_scoring_plays(
+                play_df["id"].to_list(),
+                pat,
+                (self.json or {}).get("scoringPlays"),
+                play_df["homeTeamId"].max(),
+                play_df["awayTeamId"].max(),
+                finals,
+            )
+            if rebuilt is not None:
+                home, away = rebuilt
+            else:
+                logger.warning(
+                    "CFB game %s: play-by-play ends %s-%s, not the final %s-%s; the scoring summary "
+                    "does not add up to the final either, so the feed's score stands",
+                    self.gameId,
+                    home[-1],
+                    away[-1],
+                    *finals,
+                )
+        return home, away
+
     def __add_team_score_variables(self, play_df):
         """
         Creates the following columns in play_df:
             * Team Score variables
             * Fix change of poss variables
         """
+        home, away = self._repaired_running_scores(play_df)
         play_df = (
             play_df.with_columns(
                 pos_team=pl.col("start.pos_team.id"),
                 def_pos_team=pl.col("start.def_pos_team.id"),
             )
             .with_columns(
-                is_home=pl.col("pos_team") == pl.col("homeTeamId"),
-                # --- Team Score variables ------
-                lag_homeScore=pl.col("homeScore").shift(1),
-                lag_awayScore=pl.col("awayScore").shift(1),
-            )
-            .with_columns(
-                lag_HA_score_diff=pl.col("lag_homeScore") - pl.col("lag_awayScore"),
-                HA_score_diff=pl.col("homeScore") - pl.col("awayScore"),
-            )
-            .with_columns(
-                net_HA_score_pts=pl.col("HA_score_diff") - pl.col("lag_HA_score_diff"),
-                H_score_diff=pl.col("homeScore") - pl.col("lag_homeScore"),
-                A_score_diff=pl.col("awayScore") - pl.col("lag_awayScore"),
-            )
-            .with_columns(
+                # Installed before the lags so the score-difference columns read the repaired score.
                 # Score repair. ESPN's per-row score is wrong on about 0.7% of rows: a one-row
                 # dip or spike that the next row does not repeat (2005 401207158 goes 3-1 ->
                 # 7-1 -> 3-0 on a 5-yard run; 2021 401309611 shows 29-10 on two timeout rows
@@ -6001,22 +6177,23 @@ class CFBPlayProcess(object):
                 # points again on the next kickoff and carries them to the next score, where
                 # it restates the real board (401752684: USF 15 -> 17 on the free kick after
                 # Florida's safety, back to 15 eleven rows later on Florida's touchdown).
-                homeScore=pl.Series(
-                    _repair_scores(
-                        play_df["homeScore"].to_list(),
-                        play_df["scoringPlay"].to_list(),
-                        play_df["homeFinalScore"].max(),
-                    ),
-                    dtype=play_df.schema["homeScore"],
-                ),
-                awayScore=pl.Series(
-                    _repair_scores(
-                        play_df["awayScore"].to_list(),
-                        play_df["scoringPlay"].to_list(),
-                        play_df["awayFinalScore"].max(),
-                    ),
-                    dtype=play_df.schema["awayScore"],
-                ),
+                homeScore=pl.Series(home, dtype=play_df.schema["homeScore"]),
+                awayScore=pl.Series(away, dtype=play_df.schema["awayScore"]),
+            )
+            .with_columns(
+                is_home=pl.col("pos_team") == pl.col("homeTeamId"),
+                # --- Team Score variables ------
+                lag_homeScore=pl.col("homeScore").shift(1),
+                lag_awayScore=pl.col("awayScore").shift(1),
+            )
+            .with_columns(
+                lag_HA_score_diff=pl.col("lag_homeScore") - pl.col("lag_awayScore"),
+                HA_score_diff=pl.col("homeScore") - pl.col("awayScore"),
+            )
+            .with_columns(
+                net_HA_score_pts=pl.col("HA_score_diff") - pl.col("lag_HA_score_diff"),
+                H_score_diff=pl.col("homeScore") - pl.col("lag_homeScore"),
+                A_score_diff=pl.col("awayScore") - pl.col("lag_awayScore"),
             )
             .drop(["lag_homeScore", "lag_awayScore"])
             .with_columns(

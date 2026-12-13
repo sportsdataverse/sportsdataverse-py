@@ -151,8 +151,8 @@ the era boundary, both drifted to a 2017 cut the trainer never used, and
 | `id` | Int64 | 247Sports referencing id for the recruit. |
 | `sequenceNumber` | Int64 |  |
 | `text` | String | Full play description. |
-| `awayScore` | Int64 |  |
-| `homeScore` | Int64 |  |
+| `awayScore` | Int64 | Away team's running score after the play -- ESPN's awayScore with feed errors repaired (a score rises only on or right after a scoring play); when the repaired score still misses the header final and ESPN's scoring summary adds up to it, rebuilt from that summary. |
+| `homeScore` | Int64 | Home team's running score after the play -- ESPN's homeScore with feed errors repaired (a score rises only on or right after a scoring play); when the repaired score still misses the header final and ESPN's scoring summary adds up to it, rebuilt from that summary. |
 | `scoringPlay` | Boolean | ESPN flag marking the play as a scoring play. |
 | `priority` | Boolean | `TRUE` if ESPN flags the play as a priority highlight. |
 | `modified` | String | ISO timestamp the play record was last modified. |
@@ -289,10 +289,10 @@ the era boundary, both drifted to a 2017 cut the trainer never used, and
 | `A_score_diff` | Int64 | Away team's score minus the home team's, from the away perspective. |
 | `lag_homeScore` | Int64 | Value of homeScore on the previous play, used for sequence-aware derivations. |
 | `lag_awayScore` | Int64 | Value of awayScore on the previous play, used for sequence-aware derivations. |
-| `start.homeScore` | Int64 | ESPN's `homeScore` value for the play state at the start of the play. |
-| `start.awayScore` | Int64 | ESPN's `awayScore` value for the play state at the start of the play. |
-| `end.homeScore` | Int64 | ESPN's `homeScore` value for the play state at the end of the play. |
-| `end.awayScore` | Int64 | ESPN's `awayScore` value for the play state at the end of the play. |
+| `start.homeScore` | Int64 | Home team's score at the start of the play -- the previous play's repaired `homeScore` (0 on the first play). |
+| `start.awayScore` | Int64 | Away team's score at the start of the play -- the previous play's repaired `awayScore` (0 on the first play). |
+| `end.homeScore` | Int64 | Home team's score at the end of the play -- the repaired `homeScore` (not the raw ESPN value). |
+| `end.awayScore` | Int64 | Away team's score at the end of the play -- the repaired `awayScore` (not the raw ESPN value). |
 | `start.pos_team_score` | Int64 | ESPN's `pos_team_score` value for the play state at the start of the play. |
 | `start.def_pos_team_score` | Int64 | ESPN's `def_pos_team_score` value for the play state at the start of the play. |
 | `start.pos_score_diff` | Int64 | ESPN's `pos_score_diff` value for the play state at the start of the play. |

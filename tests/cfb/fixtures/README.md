@@ -189,6 +189,15 @@ at `19865a79e3`, trimmed 2026-10-20): 252462426, 292900218, 400548291, 401282272
 (Florida Atlantic @ Old Dominion, 2021, at `3beb80ebeb`) and 401858241 (Missouri State @ SMU, 2026, at
 `d5cda396ae`), each with a touchdown row whose two-point result ESPN's pointAfterAttempt and the scoreboard disagree on
 (`test_two_point_result_follows_the_scoreboard_where_espn_disagrees`, #1636). They are not `summary_*` files either.
+`final_score/` holds 13 trimmed captures (the `trimmed` form above, from `cfbfastR-cfb-raw/cfb/json/raw/<id>.json` at
+`b598a0f3c0`, committed there 2026-07-29, trimmed 2026-12-12): the 2025 games whose play-by-play ended on a score that
+is not the final (`tests/cfb/test_cfb_final_score_gaps.py`, NM-0405). 401752730, 401752794, 401752863, 401756906,
+401757224, 401760396 and 401762838 carry a score ESPN books again on the next kickoff; 401757301 a running score wrong
+from the first quarter; 401757303, 401761635 and 401762508 plays filed after "End of 4th quarter". Two guard the fix's
+edges: 401756966 (2025), whose lone stale post-final copy the clock test already moves and the new rule leaves alone,
+and
+400934543 (Kansas State @ Texas Tech, 2017, at `e789a8db4c`), which ends off its final in a way the repair must leave
+alone. They are not `summary_*` files either.
 `snapshot_copies/` holds 5 trimmed captures (the `trimmed` form above, from `cfbfastR-cfb-raw/cfb/json/raw/<id>.json`
 at `5d81242edc`, trimmed 2026-10-30) for the live-feed snapshot rule `_drop_feed_snapshot_copies`: 292620166 (UTEP @
 New Mexico State, 2009; drives refiled whole, 1,417 rows), 312602572 (Southeastern Louisiana @ Southern Miss, 2011;
