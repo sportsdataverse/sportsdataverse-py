@@ -316,3 +316,35 @@ def test_string_team_ids_order_as_numbers_in_the_series_id() -> None:
     sched = _read("nba", "schedule")
     as_str = sched.with_columns(pl.col("home_id", "away_id").cast(pl.Utf8))
     assert set(playoff_series_games(as_str, league="nba")["series_id"]) == set(_games("nba")["series_id"])
+
+
+def _typed_schedule(lg: str) -> pl.DataFrame:
+    # the fixture's postseason schedule plus the season's regular-season types (the All-Star games, the Cup final)
+    sched = pl.read_parquet(PRO_TYPES).filter((pl.col("league") == lg) & (pl.col("season") == 2025)).drop("league")
+    return pl.concat([_read(lg, "schedule"), sched], how="diagonal_relaxed")
+
+
+@pytest.mark.parametrize("lg", LEAGUES)
+def test_a_cut_of_the_season_loses_only_the_typed_exhibitions(lg: str) -> None:
+    """The fixture holds only playoff players' rows, so a team seen through one traded player looks thin;
+    its games (no other team's rows) stay, and only the schedule's All-Star games and Cup final drop."""
+    from sportsdataverse._common.player_box_expected import EXHIBITION_TYPES, _drop_exhibitions
+
+    box, sched = _read(lg, "player_box"), _typed_schedule(lg)
+    reg = box.filter(pl.col("season_type") == 2)
+    typed = sched.filter((pl.col("season_type") == 2) & pl.col("type_abbreviation").is_in(EXHIBITION_TYPES))
+    want = set(typed["game_id"].to_list()) & set(reg["game_id"].to_list())
+    gone = set(reg["game_id"].to_list()) - set(_drop_exhibitions(box, sched)["game_id"].to_list())
+    assert ALL_STAR[lg] <= want and gone == want
+
+
+def test_the_nba_wrapper_passes_the_schedule_to_the_baseline(monkeypatch: pytest.MonkeyPatch) -> None:
+    from sportsdataverse.nba import nba_loaders
+    from sportsdataverse.nba.nba_playoff_series import nba_playoff_series_players
+
+    sched, box = _typed_schedule("nba"), _read("nba", "player_box")
+    monkeypatch.setattr(nba_loaders, "load_nba_schedule", lambda seasons: sched)
+    monkeypatch.setattr(nba_loaders, "load_nba_player_boxscore", lambda seasons: box)
+    want = playoff_series_players(playoff_series_games(sched, league="nba"), box, sched)
+    assert nba_playoff_series_players(2025).equals(want)
+    assert not want.equals(playoff_series_players(_games("nba"), box))

@@ -282,3 +282,15 @@ def test_the_count_rule_keeps_a_thin_team_opposite_a_franchise() -> None:
     rows = player_game_box_rows(cut, league="wnba")
     assert _games(cut) - _games(rows) == {ALL_STAR}
     assert rows.filter(pl.col("team_id") == thin_team)["game_id"].n_unique() == 2
+
+
+def test_the_nba_wrapper_loads_the_schedule_so_lebron_2024_reads_71(monkeypatch: pytest.MonkeyPatch) -> None:
+    # the published table's path: nba_player_season_box_rates loads the box and the schedule itself
+    from sportsdataverse.nba import nba_loaders
+    from sportsdataverse.nba.nba_player_box_expected import nba_player_season_box_rates
+
+    box = pl.read_parquet(FIX / f"{NBA_SEASON}.parquet")
+    monkeypatch.setattr(nba_loaders, "load_nba_player_boxscore", lambda seasons: box)
+    monkeypatch.setattr(nba_loaders, "load_nba_schedule", lambda seasons: _types("nba", 2024))
+    rates = nba_player_season_box_rates(2024)
+    assert rates.filter(pl.col("athlete_id") == LEBRON)["games"].to_list() == [71]

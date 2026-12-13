@@ -101,13 +101,15 @@ LEAGUES = ("nba", "wnba", "mbb", "wbb")
 # so the cut is relative to the season: a quarter of the median keeps every team early in a season,
 # when all of them have played only a few games, and a one-game input whole.
 #: A pro team with fewer than this share of its season's median ``season_type`` 2 games per team is
-#: an exhibition team, and every row of a game whose every team is one is dropped.
+#: an exhibition team, and every row of a game between two or more such teams is dropped.
 EXHIBITION_SHARE = 0.25
 # The schedule release's type_abbreviation of a season_type 2 game (load_{nba,wnba}_schedule, NBA 2002-2027
 # and WNBA 2002-2026, checked 2026-12-12): STD for a franchise game, ALLSTAR for the All-Star games (NBA 24,
-# WNBA 20; not the NBA's Rising Stars of 2018-2020, which EXHIBITION_SHARE finds), CC for the Cup finals
-# (NBA 2024-2027, WNBA 2021-2026, one a season). Game counts alone can't find a Cup final: its two teams
-# play each other two to four times a season, and a season in progress has no "one game over".
+# WNBA 20), CC for the Cup finals (NBA 2024-2027, WNBA 2021-2026, one a season). The typing is incomplete:
+# ESPN files the All-Star games of NBA 2013-2017 and 2019 and WNBA 2002 and the NBA's Rising Stars of
+# 2018-2020 as STD, and only EXHIBITION_SHARE finds them, so both rules stay. Game counts alone can't find a Cup
+# final: its two teams play each other two to four times a season, and a season in progress has no "one
+# game over".
 #: ESPN's schedule types of a pro ``season_type`` 2 game that is not part of the regular-season record:
 #: the All-Star games and the NBA Cup / WNBA Commissioner's Cup finals.
 EXHIBITION_TYPES = ("ALLSTAR", "CC")
@@ -115,7 +117,8 @@ EXHIBITION_TYPES = ("ALLSTAR", "CC")
 # Fitted by tools/fit_player_box_expected.py on the train seasons of its SPANS (2022-2024, WNBA
 # 2021-2023) in sportsdataverse-py #1191 (e3f17549a61); refit and paste, never hand-tune.
 # tests/fixtures/bb_player_box_expected/<lg>_fit.json holds the fit and its holdout scores, and the
-# tests pin these to it.
+# tests pin these to it. That fit's rows still held the All-Star games and the Cup finals (dropped since
+# #1645 and EXHIBITION_TYPES); the next refit reads rows without them (the tool's v3 cache).
 #: League -> stat -> ``(a, b_usg, b_min)`` of the model in the module docstring.
 EXPECTED_COEFS: dict[str, dict[str, tuple[float, float, float]]] = {
     "nba": {"pts": (-0.0119, 1.0355, 0.1725), "reb": (0.008, 0.1938, 0.009), "ast": (-0.0051, -0.0244, 0.0738)},
@@ -198,14 +201,14 @@ def _check_league(league: str) -> None:
 def _drop_exhibitions(player_box: pl.DataFrame, schedule: pl.DataFrame | None = None) -> pl.DataFrame:
     """The rows of a pro player box without its exhibition games.
 
-    A game is an exhibition when every team in it plays under :data:`EXHIBITION_SHARE` of the
-    season's median games, or when ``schedule`` (``load_{nba,wnba}_schedule`` rows: ``game_id``,
+    A game is an exhibition when it has rows of two or more teams and every one of them plays under
+    :data:`EXHIBITION_SHARE` of the season's median games, or when ``schedule`` (``load_{nba,wnba}_schedule`` rows: ``game_id``,
     ``season_type``, ``type_abbreviation``) types it ``season_type`` 2 and one of
     :data:`EXHIBITION_TYPES`. Teams are measured against the other teams of the input's season, so
     it should hold whole seasons (or a season to date). A cut of the season (the rows of the
-    playoff teams' players, say) keeps its thin teams' games, which always have a franchise
-    opposite; it loses a game only where both sides are thin (one player's rows, say, setting a
-    traded player's two teams against each other). A row with a null ``season`` or
+    playoff teams' players, say) keeps a thin team's game where it is the only team with rows or
+    has a franchise opposite; it loses a game only where two thin teams both have rows (a traded
+    player's old and new teams, say, both seen only through him). A row with a null ``season`` or
     ``season_type`` never counts toward one (the releases have none).
     """
     reg = player_box.filter(
@@ -222,8 +225,8 @@ def _drop_exhibitions(player_box: pl.DataFrame, schedule: pl.DataFrame | None = 
         .unique()
         .join(thin, on=["season", "team_id"])
         .group_by("game_id")
-        .agg(pl.col("_thin").all())
-        .filter(pl.col("_thin") == True)  # noqa: E712
+        .agg(pl.col("_thin").all(), pl.len().alias("_teams"))
+        .filter((pl.col("_thin") == True) & (pl.col("_teams") > 1))  # noqa: E712
         .select("game_id")
     )
     if schedule is not None:
