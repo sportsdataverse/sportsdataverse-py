@@ -3142,6 +3142,47 @@ def _place_out_of_scheme_plays(plays_df: pl.DataFrame) -> pl.DataFrame:
     return rest
 
 
+def _merge_ot_sequence(by_id: pl.DataFrame) -> pl.DataFrame:
+    """Overtime rows of the 2025+ vendor feed in ``sequenceNumber`` order, its foreign numbers placed by ``id``.
+
+    The vendor's sequence is a running count, right for the snaps and for a timeout (which shares the
+    number of the play before it), but some admin rows carry a number from elsewhere ("Timeout New
+    Mexico" at 76 and "End of OT." at 77 among snaps at 151-167, 401760426). ``id`` misplaces late
+    re-keyed rows instead: 401760426's 2nd-down sack ...802 (seq 165) and San Diego State's timeout
+    ...794 (166) both sort after its 4th-down incompletion ...792 (167), so ...792 read a timeout left.
+    A number inside the snaps' range is trusted; any other row keeps its ``id`` slot, after the largest
+    trusted number before it. On a shared number the snap goes first.
+    """
+    seq = pl.col("sequenceNumber").cast(pl.Int64, strict=False)
+    admin = pl.col("type.text").str.contains(_ADMIN_ROW_RE).fill_null(False)
+    lo, hi = by_id.filter(~admin).select(seq.min().alias("lo"), seq.max().alias("hi")).row(0)
+    if lo is None:
+        return by_id
+    trusted = seq.is_between(lo, hi).fill_null(False)
+    by_id = by_id.with_columns(_after=seq)
+    if "wallclock" in by_id.columns:
+        # a timeout can keep the number of an earlier snap (401757286: Western Kentucky's ...878 at 187, called
+        # after the 188 snap by the wall clock): it goes after the last snap the wall clock puts before it
+        w = pl.col("wallclock").cast(pl.Utf8)
+        snaps = by_id.filter(trusted & ~admin).select(_sw=w, _sa=seq)
+        timeouts = by_id.with_row_index("_i").filter(trusted & (pl.col("type.text") == "Timeout")).select("_i", _tw=w)
+        late = (
+            timeouts.join(snaps, how="cross")
+            .filter(pl.col("_sw") < pl.col("_tw"))
+            .group_by("_i")
+            .agg(pl.col("_sa").max())
+        )
+        by_id = (
+            by_id.with_row_index("_i")
+            .join(late, on="_i", how="left", maintain_order="left")
+            .with_columns(_after=pl.max_horizontal(seq, "_sa"))
+            .drop("_i", "_sa")
+        )
+    anchor = pl.when(trusted).then(seq).cum_max().forward_fill().fill_null(lo - 1)
+    key = pl.when(trusted).then(pl.col("_after") * 2).otherwise(anchor * 2 + 1)
+    return by_id.sort(key, admin, pl.col("id"), maintain_order=True).drop("_after")
+
+
 def _sort_plays_ot_aware(plays_df: pl.DataFrame) -> pl.DataFrame:
     """Chronological play sort with an overtime correction.
 
@@ -3188,6 +3229,11 @@ def _sort_plays_ot_aware(plays_df: pl.DataFrame) -> pl.DataFrame:
         seq_scheme = (ot.select(seq.min()).item() or 0) >= 100_000_000
         s_seq, s_id = backsteps(by_seq), backsteps(by_id)
         ot = by_seq if s_seq < s_id or (s_seq == s_id and seq_scheme) else by_id
+        # the 2025+ vendor feed: id order with its sequence numbers merged in (:func:`_merge_ot_sequence`)
+        season = ot["season"].cast(pl.Int32, strict=False).max() if "season" in ot.columns else None
+        if ot is by_id and (season or 0) >= 2025:
+            merged = _merge_ot_sequence(by_id)
+            ot = merged if backsteps(merged) <= s_id else by_id
     else:
         ot = by_seq
     return pl.concat([non_ot, ot])

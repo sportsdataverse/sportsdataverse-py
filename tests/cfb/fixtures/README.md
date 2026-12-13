@@ -212,11 +212,15 @@ read their snapshot noise as the game.
 actor slots' jerseys and positions (`tests/cfb/test_cfb_actor_details.py`); they are not `summary_*` files.
 `fair_catch/` holds 5 trimmed captures with its own README, for the kickoff fair-catch spot rule
 (`tests/cfb/test_cfb_kickoff_fair_catch_spot.py`); they are not `summary_*` files either.
-`ot_timeouts/` holds 2 trimmed captures (the `trimmed` form above, from `cfbfastR-cfb-raw/cfb/json/raw/<id>.json` at
+`ot_timeouts/` holds 6 trimmed captures (the `trimmed` form above, from `cfbfastR-cfb-raw/cfb/json/raw/<id>.json` at
 `b598a0f3c0`, trimmed 2026-11-01) for the overtime timeout windows (`tests/cfb/test_cfb_ot_timeout_windows.py`):
 401754372 (California @ Virginia Tech, 2025, two overtimes; its row order files Cal's OT1 touchdown between two
 Virginia Tech OT1 rows) and 401760426 (San Diego State @ New Mexico, 2025, two overtimes; New Mexico's OT2 timeout is
-filed under a second-quarter drive). They are not `summary_*` files at the top level, so the whole-game oracle does not
+filed under a second-quarter drive). Added 2026-12-13 from `cfbfastR-cfb-raw` `6dd0d70f67` (ACC-2026-0222):
+401757286 (Western Kentucky @ Louisiana Tech, 2025, OT; a timeout that keeps an earlier snap's sequence number) and
+401752764 (Auburn @ Vanderbilt, 2025, OT) for the 2025+ overtime row order, and 213070145 (Arkansas @ Ole Miss, 2001,
+seven overtimes) and 252812711 (Ball State @ Western Michigan, 2005, five), whose linescores collapse every overtime
+into one entry (the test reads the top-level 272870068, Nevada @ Boise State 2007, four, the same way). They are not `summary_*` files at the top level, so the whole-game oracle does not
 pick them up.
 `nm0293/` holds 20 trimmed captures (the `trimmed` form above, fetched from the summary endpoint 2026-12-10,
 one request each) for the producer fixes behind the validation cron's CFB findings
