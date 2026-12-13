@@ -4217,11 +4217,9 @@ def _air_wp(pass_df: pl.DataFrame, receive_2h_ko: pl.Expr) -> pl.Series:
 
     ez = (~to.fill_null(True)) & (new_yl <= 0).fill_null(False) & (qtr <= 4).fill_null(False)
     end_reg = (qtr == 4).fill_null(False) & (gs <= 0).fill_null(False)
-    reg_ot_over = (
-        (qtr > 4).fill_null(False) & (gs <= 0).fill_null(False) & (pl.col("season_type") == "REG").fill_null(False)
-        if "season_type" in cols
-        else pl.lit(False)
-    )
+    # no season_type column: regular season, as _apply_ot_wp_overlay scores it
+    season_type = pl.col("season_type").cast(pl.Utf8) if "season_type" in cols else pl.lit("REG")
+    reg_ot_over = (qtr > 4).fill_null(False) & (gs <= 0).fill_null(False) & (season_type == "REG").fill_null(False)
     flags = pass_df.select(
         to.alias("to"),
         ez.alias("ez"),

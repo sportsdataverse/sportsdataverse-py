@@ -513,6 +513,8 @@ def test_regular_season_overtime_ends_on_the_score(recorded_air_states: list[pl.
     gun = dict(qtr=5.0, game_seconds_remaining=3.0, half_seconds_remaining=3.0, score_differential=0.0)
     out = _derive_air_yac_wpa(_frame([_pass(**gun, season_type=t) for t in ("REG", "POST")]))
     assert (out["air_wpa"] + out["wp"]).to_list() == pytest.approx([0.5, 0.55])
+    no_type = _derive_air_yac_wpa(_frame([_pass(**gun)]).drop("season_type", strict=False))
+    assert (no_type["air_wpa"] + no_type["wp"]).to_list() == pytest.approx([0.5])  # scored as regular season
 
 
 def test_air_wpa_matches_nflfastr_master_on_real_rows() -> None:
