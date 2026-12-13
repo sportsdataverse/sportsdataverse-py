@@ -53453,6 +53453,30 @@ nfl_player_props:
   stat: Projected stat name (passing_yards for QB, rushing_yards for RB, receiving_yards for WR/TE).
   team_id: Player's team nflverse abbreviation as of the projection week.
   week: Week of the projected game; only weeks strictly before it feed the projection.
+nfl_player_war:
+  air_ipa: 'Air-yards WPA added per pass (QB) or target (others): the model intercept.'
+  air_war: 'Air wins above replacement: plays x (`air_ipa` - replacement level''s).'
+  n_boot: Drive resamples behind the interval (0 when none; a resample too thin to fit is not counted).
+  pass_attempts: Targeted passes in the pass models (QBs; 0 for others).
+  player_id: 'GSIS player id (`00-00xxxxx`).'
+  player_name: The name the play-by-play gives him most often that season.
+  position: '`QB`, `RB` (RB and FB), `WR` or `TE`, from the roster.'
+  replacement_passer: 'QB pooled into the replacement level (under 10% of every team''s QB plays); null for others.'
+  replacement_receiver: Receiver past his position's league depth by targets; null for QBs.
+  replacement_rusher: Non-QB rusher past his position's league depth by rushes; null for QBs.
+  rush_attempts: Rushes in the rush models, scrambles included, sacks excluded.
+  rush_ipa: 'WPA added per rush (QBs: rushes and sacks).'
+  rush_war: Rushing wins above replacement.
+  sacks: Sacks taken, rated as rushes (QBs; 0 for others).
+  season: NFL season the WAR was fit on (regular season only; each season is fit on its own).
+  targets: Targets in the pass models (RB, WR, TE; 0 for QBs).
+  team: Team he made the most model plays for that season.
+  war: Total wins above replacement (the three parts summed).
+  war_lower: '2.5th percentile of `war` over the drive resamples; null when `n_boot` is 0.'
+  war_sd: 'Standard deviation of `war` over the drive resamples; null when `n_boot` is 0.'
+  war_upper: '97.5th percentile of `war` over the drive resamples; null when `n_boot` is 0.'
+  yac_ipa: Yards-after-catch WPA added per pass or target.
+  yac_war: Yards-after-catch wins above replacement.
 nfl_predict_games:
   away_team_id: Away team nflverse abbreviation (character; the ratings `team_id` join key).
   exp_margin: Expected home scoring margin in points (points_per_net * net rating differential + the fitted home-field advantage
@@ -82414,6 +82438,39 @@ wbb_team_shot_zones:
   team_id: The team's ESPN team id (Int64).
   unlocated_fga: 'Attempts by the team with no real location (the WNBA''s 1997-2010 hoop-centre placeholders; 0 elsewhere):
     counted in fga, in no zone.'
+wnba_play_styles:
+  player_id: ESPN athlete id of the player, as text (the box and play-by-play releases' athlete id).
+  wnba_player_id: stats.wnba.com person id from the player crosswalk release (Int64); null where the ESPN athlete has no match.
+  season: Season (the WNBA season is its calendar year).
+  team_id: ESPN team id, as text, of the team she played the most regular-season minutes for (a traded player is one row).
+  player: Player's display name on ESPN.
+  min: Regular-season minutes; the qualifier is a quarter of the season's most minutes.
+  archetype: 'Play-style archetype: the label of the nearest frozen KMeans center to the player-season''s within-season z-scored
+    box, shot and lineup-role features.'
+  cluster: Index of the archetype's center in the bundled artifact (0-based).
+  dist_to_center: Euclidean distance (z-space) to the archetype's center; small means a prototypical example.
+  second_archetype: The next-nearest archetype, the style a hybrid leans toward.
+  margin: Distance to the second center minus distance to the nearest; small means a hybrid.
+wnba_play_style_features:
+  player_id: ESPN athlete id of the player, as text (the box and play-by-play releases' athlete id).
+  season: Season (the WNBA season is its calendar year).
+  team_id: ESPN team id, as text, of the team she played the most regular-season minutes for (a traded player is one row).
+  player: Player's display name on ESPN.
+  min: Regular-season minutes; the qualifier is a quarter of the season's most minutes.
+  usage: Possessions used (FGA + 0.44 FTA + TOV) per 100 minutes.
+  rim_share: Share of field-goal attempts at the rim (layups, dunks, tips), from the play-by-play's own attempts.
+  mid_share: Share of field-goal attempts from mid-range (the box's two-point attempts less the rim share of the box's attempts).
+  three_share: Share of field-goal attempts from three (the box's three-point attempts).
+  ftr: Free-throw attempts per field-goal attempt.
+  ast_per100: Assists per 100 minutes.
+  tov_pct: Turnovers per possession used.
+  oreb_pct: Offensive rebounds as a share of the player's rebounds.
+  reb_per100: Rebounds per 100 minutes.
+  blk_pct: Blocks per field-goal attempt.
+  stl_pct: Steals per field-goal attempt.
+  assisted_share: Share of made field goals with an assister on the play (play-by-play).
+  starter_share: Share of the player's games she started.
+  mpg_share: Minutes per game as a share of a 40-minute game.
 wnba_player_shot_zones:
   above_break_3_ast: Assisted makes by the player from above the break (every other three).
   above_break_3_ast_pct: Share of above_break_3_fgm that were assisted, over the makes (every make's assist is in its description);

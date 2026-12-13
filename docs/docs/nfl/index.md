@@ -18,7 +18,7 @@ description: "sdv-py NFL: endpoint references, dataset loaders and parsers for N
 | [nflverse data releases](#nflverse-data-releases) | `github.com` | 48 | none |
 | [sportsdataverse-data releases](#sportsdataverse-data-releases) | `github.com` | 24 | none |
 | [Fox Sports API](#fox-sports-api) | `api.foxsports.com` | 25 | none |
-| [Additional functions](reference/additional) | hand-written wrappers & helpers | 183 | — |
+| [Additional functions](reference/additional) | hand-written wrappers & helpers | 184 | — |
 
 ## ESPN {#espn}
 
@@ -131,6 +131,7 @@ description: "sdv-py NFL: endpoint references, dataset loaders and parsers for N
 - [`nfl_kicker_rating`](reference/additional/models-and-calculators-10#nfl_kicker_rating)
 - [`nfl_line_grades`](reference/additional/models-and-calculators-10#nfl_line_grades)
 - [`nfl_player_projection`](reference/additional/models-and-calculators-11#nfl_player_projection)
+- [`nfl_player_war`](reference/additional/models-and-calculators-11#nfl_player_war)
 - [`nfl_ratings`](reference/additional/models-and-calculators-11#nfl_ratings)
 - [`nfl_simulations`](reference/additional/models-and-calculators-11#nfl_simulations)
 - [`nfl_usage_projection`](reference/additional/models-and-calculators-11#nfl_usage_projection)

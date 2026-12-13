@@ -1,0 +1,16 @@
+"model","term","sd","nobs","reml"
+"air_model","Receiver_ID_Name",0.00350231014373675,6160,-21954.0175143854
+"air_model","Passer_ID_Name",0,6160,-21954.0175143854
+"air_model","DefensiveTeam",0.000986291638879741,6160,-21954.0175143854
+"air_model","Residual",0.040239291678287,6160,-21954.0175143854
+"yac_model","Receiver_ID_Name",0,6160,-19846.2554286351
+"yac_model","Passer_ID_Name",0.00189495513181494,6160,-19846.2554286351
+"yac_model","DefensiveTeam",0.00145682480833633,6160,-19846.2554286351
+"yac_model","Residual",0.0477089445689966,6160,-19846.2554286351
+"qb_rush_model","Rusher_ID_Name",0.012835976456974,867,-2591.42482594024
+"qb_rush_model","DefensiveTeam",0.00046489706376064,867,-2591.42482594024
+"qb_rush_model","Residual",0.0521655897294568,867,-2591.42482594024
+"main_rush_model","Team_Side_Gap",0.00282485951315749,4275,-17665.968194963
+"main_rush_model","Rusher_ID_Name",0,4275,-17665.968194963
+"main_rush_model","DefensiveTeam",0,4275,-17665.968194963
+"main_rush_model","Residual",0.0302902249217028,4275,-17665.968194963
