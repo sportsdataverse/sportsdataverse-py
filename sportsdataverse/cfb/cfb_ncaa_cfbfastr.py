@@ -75,13 +75,14 @@ _RET_YDS_RE = re.compile(r"return (\d+) yards", re.I)
 # scored the missed kick. Both cases appear; "NO GOOD"/"no good" must not match.
 _KICK_GOOD_RE = re.compile(r"attempt\s+good", re.I)
 # NC20: a two-point try is good on "rush attempt Successful" (2025 pages) and "rush attempt good" /
-# "pass attempt to Black, Tarik good" (pages through 2021), the word not a player's surname ("Good, Sam":
-# a capitalized given name after the comma; "Successful PENALTY ..." still counts). "failed" / "no good" is
-# a miss, and so is an incompletion or interception.
+# "pass attempt to Black, Tarik good" (pages through 2021), the word not a player's surname: not "Good, Sam"
+# (a capitalized given name after the comma; "Successful PENALTY ..." still counts) and not past a " by "
+# ("... deflected by Sam Good"). "failed" / "no good" is a miss, and so is an incompletion, an
+# interception or a break-up.
 _TWO_POINT_GOOD_RE = re.compile(
-    r"(?:pass|run|rush) attempt(?: to [^()]*?)? (?:successful|good)\b(?!,\s*(?-i:[A-Z][a-z]))", re.I
+    r"(?:pass|run|rush) attempt(?: to (?:(?! by )[^()])*?)? (?:successful|good)\b(?!,\s*(?-i:[A-Z][a-z]))", re.I
 )
-_TWO_POINT_MISS_RE = re.compile(r"\bno good\b|\bfailed\b|unsuccessful|incomplete|intercept", re.I)
+_TWO_POINT_MISS_RE = re.compile(r"\bno good\b|\bfailed\b|unsuccessful|incomplete|intercept|broken up", re.I)
 # the try printed on the touchdown's own row (2019-era pages): "..., HARRIS, Clayton kick attempt good."
 _SAME_ROW_TRY_RE = re.compile(rf"kick attempt good|{_TWO_POINT_GOOD_RE.pattern}", re.I)
 
@@ -266,6 +267,7 @@ CFBFASTR_SCHEMA: "dict[str, pl.DataType]" = {
     "drive_result": pl.Utf8,
     "drive_scoring": pl.Boolean,
     "ot_synthesized": pl.Boolean,
+    "game_completed": pl.Boolean,
     # window/lag bookkeeping (appended after the stateful pass)
     "lag_pos_team": pl.Utf8,
     "lead_pos_team": pl.Utf8,
@@ -755,7 +757,9 @@ def to_cfbfastr(
         A ``polars.DataFrame`` (or ``pandas.DataFrame`` when
         ``return_as_pandas``) with one row per play (markers/furniture dropped)
         and the columns of :data:`CFBFASTR_SCHEMA`. Empty input returns a
-        **zero-row frame carrying the documented schema**.
+        **zero-row frame carrying the documented schema**. ``game_completed`` is
+        True on every row when the page printed "End of game" (the game is over),
+        which :func:`~sportsdataverse.cfb.cfb_ncaa_ep_wp.add_ep_wp` reads.
 
         The parser's scramble, run / pass direction, pass depth, air yards and
         play-text flags (``cfb_ncaa_text_flags``) come through as they are, the
@@ -1535,9 +1539,14 @@ def to_cfbfastr(
                 score[last["pos_team"]] = want_pos
                 score[last["def_pos_team"]] = want_def
 
+    # the page prints "End of game" once the game is over: as its last line on most pages,
+    # ahead of the overtime it went to on some (1735311). ponytail: a game still in overtime
+    # after an "End of game" line reads complete; the caller's completed= overrides it.
+    game_completed = bool(pbp["play_text"].str.contains(r"(?i)^\s*end of game").any())
     df = pl.DataFrame(rows, schema=_ROW_SCHEMA)
     # window/lag bookkeeping over the ordered game
     df = df.with_columns(
+        pl.lit(game_completed).alias("game_completed"),
         pl.col("pos_team").shift(1).alias("lag_pos_team"),
         pl.col("pos_team").shift(-1).alias("lead_pos_team"),
         pl.col("play_type").shift(1).alias("lag_play_type"),

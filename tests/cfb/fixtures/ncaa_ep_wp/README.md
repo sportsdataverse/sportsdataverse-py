@@ -36,11 +36,10 @@ timeout or period marker), down, distance (goal to go as yards to goal) and yard
 alone), then the nearest clock within 180 s (NCAA pages print the clock on only some snaps); when several
 NCAA rows find one ESPN row the nearest clock keeps it. ESPN files a try on its touchdown's row, so an NCAA
 touchdown takes on the EPA and WPA of the try printed after it. The gates (match rate, matched count, r and
-MAE of start, end and change of EP and WP, and the signed bias of start EP and WP) are the values observed
-at capture, rounded toward the measured side. Every unmatched ESPN row must have a known reason
-(`stoppage`: an ESPN timeout or penalty row; `spot`: the NCAA page has that offense snapping inside the
-window at another down, distance or spot), capped at the count observed. 1735311's overtime snaps have their
-own gate; 5336767's synthesized overtime rows are compared per possession.
+MAE of start, end and change of EP and WP, and the signed bias of start EP and WP, which must keep its
+sign) are the values observed at capture, rounded toward the measured side. The ESPN rows left unmatched are
+pinned by (period, clock, down, distance, yards to goal); a new one fails the test. 1735311's overtime snaps
+have their own gate; 5336767's synthesized overtime rows are compared per possession.
 
 Re-record with `uv run python tests/cfb/fixtures/ncaa_ep_wp/record_fixtures.py <ncaa-mfb-football-raw path>`
 from a box with ESPN access; re-derive the gates from the new values, never loosen them to pass.

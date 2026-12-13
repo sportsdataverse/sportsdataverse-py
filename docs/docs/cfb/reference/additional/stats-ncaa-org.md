@@ -8,7 +8,7 @@ description: "College football — additional Python functions — stats.ncaa.or
 
 ### add_ep_wp {#add_ep_wp}
 
-`add_ep_wp(df: "Union[pl.DataFrame, 'pd.DataFrame']", *, completed: 'bool' = True, return_as_pandas: 'bool' = False) -> "Union[pl.DataFrame, 'pd.DataFrame']"`
+`add_ep_wp(df: "Union[pl.DataFrame, 'pd.DataFrame']", *, completed: 'bool | None' = None, return_as_pandas: 'bool' = False) -> "Union[pl.DataFrame, 'pd.DataFrame']"`
 
 Add expected points and win probability to the NCAA cfbfastR play frame.
 
@@ -31,8 +31,8 @@ team ("Timeout Other") is not charged.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `df` | `pl.DataFrame \| pd.DataFrame` |  | `to_cfbfastr` output for one or more games, in game order. Needs `game_id`, `season`, `period`, `clock.minutes`, `clock.seconds`, `pos_team`, `def_pos_team`, `home`, `down`, `distance`, `yards_to_goal`, `pos_team_score`, `def_pos_team_score` (both after the play), `play_type` and `kickoff_play`; `ot_synthesized`, `timeout_team` and `play_text` are read when present. |
-| `completed` | `bool` | `True` | Whether every game in `df` is over. A completed game's last play settles on the final score; a game in progress leaves its latest play's `ep_after` / `wp_after` (and EPA / WPA) null, since what it led to is not on the page yet. |
+| `df` | `pl.DataFrame \| pd.DataFrame` |  | `to_cfbfastr` output for one or more games, in game order. Needs `game_id`, `season`, `period`, `clock.minutes`, `clock.seconds`, `pos_team`, `def_pos_team`, `home`, `down`, `distance`, `yards_to_goal`, `pos_team_score`, `def_pos_team_score` (both after the play), `play_type` and `kickoff_play`; `ot_synthesized`, `game_completed`, `timeout_team` and `play_text` are read when present. |
+| `completed` | `bool \| None` | `None` | Whether every game in `df` is over. `None` (the default) decides per game from `game_completed` (`to_cfbfastr` sets it when the page printed "End of game"; a frame without it counts as in progress). A completed game's last play settles on the final score; a game in progress leaves its latest play's `ep_after` / `wp_after` (and EPA / WPA) null, since what it led to is not on the page yet, and its latest clock where the page left it. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
 **Returns**

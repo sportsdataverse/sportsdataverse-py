@@ -1,3 +1,3 @@
-- **CFB NCAA EP / WP:** `add_ep_wp` adds `ep_before`/`ep_after`/`EPA` and `wp_before`/`wp_after`/`wpa` (plus
-  def/home/away WP) to the stats.ncaa.org `to_cfbfastr` frame with the bundled `ep_model` and spread-free
-  `wp_naive`; timeouts counted from the page, parity with the ESPN processor gated on four FBS games. (#1656)
+- **CFB NCAA EP / WP:** `add_ep_wp` adds EP, EPA, WP and WPA (plus def/home/away WP) to the stats.ncaa.org
+  `to_cfbfastr` frame with the bundled `ep_model` and `wp_naive`, settling a game's last play only once its page
+  prints "End of game" (`to_cfbfastr`'s new `game_completed`); parity with the ESPN processor gated. (#1656)

@@ -57,7 +57,9 @@ _ROWS = [
 ]
 
 
-def _game(rows=_ROWS, season: int = 2024, game_id: int = 1, synth: tuple[int, ...] = ()) -> pl.DataFrame:
+def _game(
+    rows=_ROWS, season: int = 2024, game_id: int = 1, synth: tuple[int, ...] = (), completed: bool = True
+) -> pl.DataFrame:
     recs = []
     for i, (p, m, s, off, dn, dist, ytg, pt, hs, as_) in enumerate(rows):
         home = off == "H"
@@ -80,6 +82,7 @@ def _game(rows=_ROWS, season: int = 2024, game_id: int = 1, synth: tuple[int, ..
                 "play_type": pt,
                 "kickoff_play": pt.startswith("Kickoff"),
                 "ot_synthesized": i in synth,
+                "game_completed": completed,  # to_cfbfastr: the page printed "End of game"
             }
         )
     return pl.DataFrame(recs).with_columns(
@@ -390,9 +393,16 @@ def _frame(rows, schema):
     return df.cast({k: v for k, v in schema.items() if k in df.columns}).select([k for k in schema if k in df.columns])
 
 
-def _ncaa(cid: int) -> pl.DataFrame:
+def _ncaa(cid: int, cut: int | None = None, periods: tuple[str, ...] = ()) -> pl.DataFrame:
+    """A fixture game through ``to_cfbfastr``; ``cut`` keeps the first ``cut`` page lines and the
+    linescore's ``periods``, as a page scraped during the game would be."""
     with gzip.open(FIXTURES / f"ncaa_{cid}.json.gz", "rt", encoding="utf-8") as fh:
         d = json.load(fh)
+    if cut is not None:
+        linescore = [r for r in d["linescore"] if r["period"] in periods]
+        return to_cfbfastr(
+            _frame(d["pbp"][:cut], PBP_SCHEMA), season=d["season"], linescore=_frame(linescore, LINESCORE_SCHEMA)
+        )
     drives = _frame(d.get("drives") or [], DRIVES_SCHEMA)
     return to_cfbfastr(
         _frame(d["pbp"], PBP_SCHEMA),
@@ -524,37 +534,12 @@ def _match(cid: int, gid: int, periods: pl.Expr) -> tuple[pl.DataFrame, pl.DataF
     return m, e.join(m.select("erow"), on="erow", how="anti")
 
 
-def _unmatched_reasons(cid: int, periods: pl.Expr, unmatched: pl.DataFrame) -> dict[str, int]:
-    """Why each unmatched ESPN row found no NCAA row: every one must have a known reason.
-
-    ``stoppage``: an ESPN timeout or penalty row (the page files those states differently);
-    ``spot``: the page has the offense snapping inside the clock window, at another down,
-    distance or spot; ``clock``: the same state is on the page, outside the window.
-    """
-    n = _ncaa_rows(cid, periods).select(
-        pl.col("period").cast(pl.Int64),
-        (pl.col("pos_team") == pl.col("home")).alias("is_home"),
-        (pl.col("period") * 10_000 - pl.col("_clock")).cast(pl.Int64).alias("tn"),
-    )
-    out: dict[str, int] = {}
-    for r in unmatched.iter_rows(named=True):
-        near = n.filter(
-            pl.col("period") == r["period"],
-            pl.col("is_home") == r["is_home"],
-            (pl.col("tn") - r["t"]).abs() <= _TOL,
-        )
-        if r["play_type"] in ("Timeout", "Penalty"):
-            why = "stoppage"
-        elif near.height:
-            why = "spot"
-        else:
-            why = (
-                "clock"
-                if n.filter(pl.col("period") == r["period"], pl.col("is_home") == r["is_home"]).height
-                else "none"
-            )
-        out[why] = out.get(why, 0) + 1
-    return out
+def _unmatched(cid: int, gid: int, periods: pl.Expr) -> set[tuple[int, str, int, int, int]]:
+    """ESPN rows with no NCAA match, as (period, clock, down, distance, yards to goal)."""
+    return {
+        (r["period"], f"{r['clock_minutes']}:{r['clock_seconds']:02d}", r["down"], r["distance"], r["yards_to_goal"])
+        for r in _match(cid, gid, periods)[1].iter_rows(named=True)
+    }
 
 
 def _parity(cid: int, gid: int, periods: pl.Expr) -> dict[str, float]:
@@ -571,20 +556,22 @@ def _parity(cid: int, gid: int, periods: pl.Expr) -> dict[str, float]:
 
 
 def _assert_gate(observed: dict[str, float], gate: dict[str, float]) -> None:
-    """``*_r``, ``rate`` and ``n`` are floors, ``*_mae`` ceilings, ``*_bias`` bounds on |bias|."""
+    """``*_r``, ``rate`` and ``n`` are floors, ``*_mae`` ceilings; a ``*_bias`` gate is signed: the
+    observed bias keeps its sign and stays within the gate's size (a 0 gate holds it at 0)."""
     for k, v in gate.items():
         o = observed[k]
         if k.endswith("_mae"):
             assert o <= v, (k, observed)
         elif k.endswith("_bias"):
-            assert abs(o) <= v, (k, observed)
+            assert abs(o) <= (abs(v) or 1e-6) and (v == 0 or o * v > 0), (k, observed)
         else:
             assert o >= v, (k, observed)
 
 
 #: Observed 2026-12-13 (this branch, the reference re-captured with ESPN's end states), each
 #: gate the measured value rounded toward the measured side at the thousandth: floors for the
-#: match rate, the matched count and every correlation, ceilings for every MAE and |bias|.
+#: match rate, the matched count and every correlation, ceilings for every MAE, and the
+#: signed bias (its sign held, its size a ceiling).
 PARITY: dict[tuple[int, int], dict[str, float]] = {
     (5336664, 401628449): {
         "n": 159,
@@ -619,7 +606,7 @@ PARITY: dict[tuple[int, int], dict[str, float]] = {
         "wp_after_mae": 0.005,
         "wpa_r": 0.971,
         "wpa_mae": 0.006,
-        "ep_bias": 0.016,
+        "ep_bias": -0.016,
         "wp_bias": 0.001,
     },
     (1735311, 401112223): {
@@ -638,7 +625,7 @@ PARITY: dict[tuple[int, int], dict[str, float]] = {
         "wpa_r": 0.973,
         "wpa_mae": 0.006,
         "ep_bias": 0.013,
-        "wp_bias": 0.001,
+        "wp_bias": -0.001,
     },
     (1735920, 401112224): {
         "n": 169,
@@ -656,15 +643,23 @@ PARITY: dict[tuple[int, int], dict[str, float]] = {
         "wpa_r": 0.936,
         "wpa_mae": 0.002,
         "ep_bias": 0.004,
-        "wp_bias": 0.001,
+        "wp_bias": -0.001,
     },
 }
-#: Unmatched ESPN rows by reason (``_unmatched_reasons``), observed at capture: ceilings.
-UNMATCHED: dict[tuple[int, int], dict[str, int]] = {
-    (5336664, 401628449): {"stoppage": 2, "spot": 1},
-    (5336767, 401628538): {"spot": 5},
-    (1735311, 401112223): {"spot": 1},
-    (1735920, 401112224): {},
+#: The ESPN rows with no NCAA match at capture, (period, clock, down, distance, yards to goal):
+#: the page has that offense snapping in the window at another down, distance or spot (or, for
+#: a 4th-down ESPN penalty row, no snap). A new unmatched row fails the test.
+UNMATCHED: dict[tuple[int, int], set[tuple[int, str, int, int, int]]] = {
+    (5336664, 401628449): {(2, "0:50", 1, 10, 7), (3, "5:51", 4, 10, 18), (4, "5:36", 1, 10, 51)},
+    (5336767, 401628538): {
+        (1, "11:25", 2, 10, 22),
+        (1, "11:25", 3, 10, 22),
+        (1, "3:09", 4, 7, 9),
+        (3, "2:44", 4, 6, 7),
+        (4, "10:14", 4, 14, 24),
+    },
+    (1735311, 401112223): {(2, "0:00", 4, 14, 38)},
+    (1735920, 401112224): set(),
 }
 
 
@@ -674,12 +669,8 @@ def test_ep_wp_parity_with_espn_processor(cid, gid):
 
 
 @pytest.mark.parametrize(("cid", "gid"), list(UNMATCHED))
-def test_unmatched_espn_plays_have_a_known_reason(cid, gid):
-    periods = pl.col("period") <= 4
-    reasons = _unmatched_reasons(cid, periods, _match(cid, gid, periods)[1])
-    allowed = UNMATCHED[(cid, gid)]
-    assert set(reasons) <= set(allowed), reasons
-    assert all(reasons[k] <= allowed[k] for k in reasons), reasons
+def test_unmatched_espn_plays_are_the_pinned_ones(cid, gid):
+    assert _unmatched(cid, gid, pl.col("period") <= 4) <= UNMATCHED[(cid, gid)]
 
 
 #: Overtime snaps of 1735311 (2OT), the only fixture game whose page prints them.
@@ -698,15 +689,15 @@ OT_PARITY: dict[str, float] = {
     "wp_after_mae": 0.001,
     "wpa_r": 0.999,
     "wpa_mae": 0.001,
-    "ep_bias": 0.001,
-    "wp_bias": 0.001,
+    "ep_bias": 0.0,
+    "wp_bias": 0.0,
 }
 
 
 def test_ep_wp_parity_with_espn_processor_in_overtime():
     periods = pl.col("period") >= 5
     _assert_gate(_parity(1735311, 401112223, periods), OT_PARITY)
-    assert _unmatched_reasons(1735311, periods, _match(1735311, 401112223, periods)[1]) == {"spot": 1}
+    assert _unmatched(1735311, 401112223, periods) <= {(6, "0:00", 4, 10, 26)}
 
 
 def _ot_possessions(cid: int, gid: int) -> pl.DataFrame:
@@ -759,7 +750,7 @@ def test_back_to_back_shootout_tries_value_their_own_attempt():
     assert hb[11] == pytest.approx(0.5) and ha[11] > 0.5  # A's miss helps H at once
     assert hb[12] == pytest.approx(ha[11]) and ha[12] == pytest.approx(0.5)  # H's miss: level again
     assert hb[13] == pytest.approx(0.5) and 0.5 < ha[13] < 1.0
-    assert ha[14] == 1.0 and out["wpa"][14] < -0.1  # the deciding attempt moves WP
+    assert ha[14] == 1.0 and out["wpa"][14] == pytest.approx(-0.23, abs=0.005)  # the deciding attempt moves WP
     # a game in progress still values its latest attempt by the attempt's own result
     live_game = add_ep_wp(_game(rows[:12], season=2021), completed=False)
     assert live_game["home_wp_after"][11] == pytest.approx(ha[11])
@@ -845,3 +836,119 @@ def test_synthesized_overtime_possessions_match_espn():
     for a in ("ep_before", "wp_before", "wp_after"):
         assert (m[a] - m[f"espn_{a}"]).abs().max() <= 0.001, a
     assert (m["ep_after"] - m["espn_ep_after"]).abs().mean() <= 0.553
+
+
+# ---------------------------------------------------------------- round-2 review rules
+def test_completion_is_decided_per_game_from_the_page():
+    full, cut = _ncaa(5336664), _ncaa(1735311, cut=79, periods=("1", "2"))  # cut mid second quarter
+    assert cut.select("pos_team", "down", "yards_to_goal", "pos_team_score").equals(
+        _ncaa(1735311).head(cut.height).select("pos_team", "down", "yards_to_goal", "pos_team_score")
+    )
+    assert full["game_completed"].unique().to_list() == [True]
+    assert cut["game_completed"].unique().to_list() == [False]
+    both = add_ep_wp(pl.concat([full, cut], how="vertical_relaxed"))
+    done = both.filter(pl.col("game_id") == full["game_id"][0])
+    live = both.filter(pl.col("game_id") == cut["game_id"][0])
+    assert done.select("ep_after", "wp_after").equals(add_ep_wp(full).select("ep_after", "wp_after"))
+    assert done["wp_after"][-2] in (0.0, 1.0)  # the last snap settles (the last row is the marker)
+    last = live.row(-1, named=True)
+    assert last["ep_after"] is None and last["wp_after"] is None  # nothing on the page after it yet
+    assert _state(cut)["_clock"][-1] > 0  # the clock stays where the page left it
+    # an explicit bool still overrides the page
+    forced = add_ep_wp(cut, completed=True).row(-1, named=True)
+    assert forced["ep_after"] == 0.0 and forced["wp_after"] in (0.0, 0.5, 1.0)
+
+
+def test_frame_without_the_flag_is_in_progress():
+    g = _game().drop("game_completed")
+    assert add_ep_wp(g)["wp_after"][16] is None
+    assert add_ep_wp(g, completed=True)["wp_after"][16] == 0.0
+
+
+def test_in_progress_period_keeps_its_last_clock():
+    s = _state(_game(_ROWS[:6], completed=False))  # ends on the unclocked try
+    assert s["_clock"][5] == 780.0
+    assert _state(_game(_ROWS[:6]))["_clock"][5] == 0.0
+
+
+def test_in_progress_carry_does_not_reach_past_an_unvalued_play():
+    # the interception is the page's latest live play, so the timeout after it has no value yet
+    out = add_ep_wp(_game([*_ROWS[:11], (1, 11, 25, "A", 1, 10, 45, "Timeout", 0, 7)], completed=False))
+    t = out.row(-1, named=True)
+    assert t["ep_before"] is None and t["ep_after"] is None
+    assert t["home_wp_before"] is None and t["home_wp_after"] is None
+
+
+def test_in_progress_frame_ending_on_a_try_values_the_touchdown():
+    out = add_ep_wp(_game(_ROWS[:6], completed=False))
+    assert out["wp_before"][5] is not None
+    assert out["wp_after"][4] == pytest.approx(out["wp_before"][5])
+    assert out["wp_after"][5] is None
+
+
+def _shootout_rows(second_attempt_team: str) -> list:
+    return [
+        *_ROWS[:6],
+        (1, 12, 55, "H", 1, 10, 65, "Kickoff", 0, 7),
+        (1, 12, 0, "H", 1, 10, 30, "Passing Touchdown", 6, 7),
+        (1, None, None, "H", 1, 0, 3, "Extra Point Good", 7, 7),
+        (1, 11, 0, "A", 1, 10, 65, "Kickoff", 7, 7),
+        (4, 0, 1, "A", 1, 10, 75, "Rush", 7, 7),
+        (7, None, None, "A", 1, 0, 3, "Two-Point Conversion Missed", 7, 7),
+        (7, None, None, second_attempt_team, 1, 0, 3, "Two-Point Conversion Missed", 7, 7),
+    ]
+
+
+def test_second_shootout_attempt_filed_under_the_first_team_is_the_other_teams():
+    # the page files H's answering attempt under A; the ESPN processor reads it as H's
+    filed = add_ep_wp(_game(_shootout_rows("A"), season=2021))
+    right = add_ep_wp(_game(_shootout_rows("H"), season=2021))
+    cols = ["home_wp_before", "home_wp_after"]
+    assert filed.select(cols).row(-1) == pytest.approx(right.select(cols).row(-1))
+    assert filed["home_wp_after"][-1] == pytest.approx(0.5)
+
+
+def test_possession_overtime_try_is_valued_from_the_touchdown():
+    from sportsdataverse.cfb.cfb_wp_overtime import ot_possession_over_wp, ot_touchdown_wp
+
+    rows = [
+        *_shootout_rows("H")[:11],
+        (5, None, None, "A", 1, 10, 25, "Rush", 7, 7),
+        (5, None, None, "A", 1, 10, 15, "Passing Touchdown", 7, 13),
+        (5, None, None, "A", 1, 0, 3, "Extra Point Good", 7, 14),
+        (5, None, None, "H", 1, 10, 25, "Rush", 7, 14),
+    ]
+    out = add_ep_wp(_game(rows, season=2019, completed=False))
+    half, first = np.array([0.5]), np.array([False])
+    assert out["wp_before"][13] == pytest.approx(ot_touchdown_wp(np.array([0.0]), half, first, first)[0])
+    assert out["wp_after"][13] == pytest.approx(ot_possession_over_wp(np.array([7.0]), half, first, first)[0])
+
+
+def test_timeout_naming_a_prefix_of_both_teams_is_not_charged():
+    rows = [*_ROWS[:8], (1, 12, 10, "H", 2, 4, 69, "Timeout", 0, 7), _ROWS[9]]
+    g = _with_text(_game(rows), {8: "Timeout Michigan, clock 12:10."}).with_columns(
+        pl.col("pos_team", "def_pos_team", "home").replace({"H": "Michigan State", "A": "Michigan Tech"})
+    )
+    s = _state(g)
+    assert s["_home_to"].to_list() == [3] * 10 and s["_away_to"].to_list() == [3] * 10
+
+
+def test_two_point_miss_written_only_as_incomplete():
+    assert _two_point_good("Jim Doe pass attempt to Bob Good incomplete.") is False
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Jim Doe pass attempt to Bob Smith, broken up by Sam Good.",
+        "Jim Doe pass attempt to Sam Good, broken up by Bob Smith.",
+        "Jim Doe pass attempt to Bob Smith, deflected by Sam Good.",  # the " by " guard alone
+    ],
+)
+def test_two_point_miss_with_first_last_names(text):
+    assert _two_point_good(text) is False
+
+
+def test_game_ending_tied_settles_at_one_half():
+    out = add_ep_wp(_game(_shootout_rows("H")[:11]))  # regulation ends 7-7, game complete
+    assert out["wp_after"][-1] == 0.5 and out["home_wp_after"][-1] == 0.5

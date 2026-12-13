@@ -118,15 +118,19 @@ _REQUIRED = (
 
 
 def _next_live(col: Union[str, pl.Expr], live: pl.Expr) -> pl.Expr:
-    """The value on the first live row after this one in the game (null when none)."""
+    """The value on the first live row after this one in the game (null when none).
+
+    The value rides in a struct so a live row's own null is carried as that row's value
+    instead of being filled past (dead rows are the null structs the fill skips).
+    """
     c = pl.col(col) if isinstance(col, str) else col
-    return pl.when(live).then(c).shift(-1).backward_fill().over("game_id")
+    return pl.when(live).then(pl.struct(v=c)).shift(-1).backward_fill().over("game_id").struct.field("v")
 
 
 def _prev_live(col: Union[str, pl.Expr], live: pl.Expr) -> pl.Expr:
     """The value on the last live row before this one in the game (null when none)."""
     c = pl.col(col) if isinstance(col, str) else col
-    return pl.when(live).then(c).shift(1).forward_fill().over("game_id")
+    return pl.when(live).then(pl.struct(v=c)).shift(1).forward_fill().over("game_id").struct.field("v")
 
 
 def _squash(s: pl.Expr) -> pl.Expr:
@@ -180,7 +184,7 @@ def _timeouts(df: pl.DataFrame, home: pl.Expr) -> tuple[pl.Expr, pl.Expr]:
     return home_rem, away_rem
 
 
-def _state(df: pl.DataFrame, completed: bool = True) -> pl.DataFrame:
+def _state(df: pl.DataFrame, completed: bool | None = None) -> pl.DataFrame:
     """Add the pre-snap model state (``_``-prefixed) and the live / dead-ball flags."""
     pt = pl.col("play_type")
     p = pl.col("period")
@@ -193,10 +197,19 @@ def _state(df: pl.DataFrame, completed: bool = True) -> pl.DataFrame:
     clock = 60 * pl.col("clock.minutes") + pl.col("clock.seconds")
     row = pl.int_range(pl.len()).over("game_id", "period")
     # a period is over when another follows it, or the game is complete
-    period_over = (p < p.max().over("game_id")) | pl.lit(completed)
+    # a game is over when the caller says so, else when its page printed "End of game"
+    # (``to_cfbfastr``'s ``game_completed``); a frame without the flag is taken as in progress
+    if completed is not None:
+        done = pl.lit(completed)
+    elif "game_completed" in df.columns:
+        done = (pl.col("game_completed") == True).any().over("game_id")  # noqa: E712
+    else:
+        done = pl.lit(False)
+    period_over = (p < p.max().over("game_id")) | done
     home_to, away_to = _timeouts(df, home)
     out = df.with_columns(
         _is_home=home,
+        _done=done,
         _home_after=by_side("pos_team_score", "def_pos_team_score").forward_fill().over("game_id").fill_null(0),
         _away_after=by_side("def_pos_team_score", "pos_team_score").forward_fill().over("game_id").fill_null(0),
         # Many pages print the clock only on some snaps: the rest are interpolated by row
@@ -379,7 +392,7 @@ def _ot_try_wp(s: pl.DataFrame, live: pl.Expr, second: np.ndarray, forced: np.nd
 def add_ep_wp(
     df: Union[pl.DataFrame, "pd.DataFrame"],
     *,
-    completed: bool = True,
+    completed: bool | None = None,
     return_as_pandas: bool = False,
 ) -> Union[pl.DataFrame, "pd.DataFrame"]:
     """Add expected points and win probability to the NCAA cfbfastR play frame.
@@ -405,11 +418,13 @@ def add_ep_wp(
             ``clock.seconds``, ``pos_team``, ``def_pos_team``, ``home``, ``down``,
             ``distance``, ``yards_to_goal``, ``pos_team_score``, ``def_pos_team_score``
             (both after the play), ``play_type`` and ``kickoff_play``; ``ot_synthesized``,
-            ``timeout_team`` and ``play_text`` are read when present.
-        completed (bool): Whether every game in ``df`` is over. A completed game's last play
-            settles on the final score; a game in progress leaves its latest play's
-            ``ep_after`` / ``wp_after`` (and EPA / WPA) null, since what it led to is not on
-            the page yet.
+            ``game_completed``, ``timeout_team`` and ``play_text`` are read when present.
+        completed (bool | None): Whether every game in ``df`` is over. ``None`` (the
+            default) decides per game from ``game_completed`` (``to_cfbfastr`` sets it when
+            the page printed "End of game"; a frame without it counts as in progress). A
+            completed game's last play settles on the final score; a game in progress leaves
+            its latest play's ``ep_after`` / ``wp_after`` (and EPA / WPA) null, since what it
+            led to is not on the page yet, and its latest clock where the page left it.
         return_as_pandas (bool): Return a pandas DataFrame instead of polars.
 
     Returns:
@@ -484,7 +499,7 @@ def add_ep_wp(
         .when(pl.col("_synth") == True)  # noqa: E712
         .then(0.0)
         .when(game_over)
-        .then(0.0 if completed else None)
+        .then(pl.when(pl.col("_done") == True).then(0.0))  # noqa: E712
         # end of a half, of regulation, or of an overtime period
         .when(_next_live("_half", live) != pl.col("_half"))
         .then(0.0)
@@ -552,7 +567,7 @@ def add_ep_wp(
         return pl.coalesce(
             pl.col("_ot_a"),
             pl.when(game_over)
-            .then(final if completed else None)
+            .then(pl.when(pl.col("_done") == True).then(final))  # noqa: E712
             .otherwise(pl.when(same_team == True).then(nxt_wp).otherwise(1 - nxt_wp)),  # noqa: E712
         )
 
@@ -563,7 +578,8 @@ def add_ep_wp(
         .with_columns(_wp_a0=_wp_after("_wp_b0"))
         .with_columns(
             _wp_b=pl.when(is_try & pl.col("_board").is_null() & pl.col("_ot_b").is_null())
-            .then(pl.col("_wp_a0"))
+            # a try with nothing after it yet (a game in progress) keeps its own state's WP
+            .then(pl.coalesce(pl.col("_wp_a0"), pl.col("_wp_b0")))
             .otherwise(pl.col("_wp_b0"))
         )
         .with_columns(_wp_a=_wp_after("_wp_b"))
