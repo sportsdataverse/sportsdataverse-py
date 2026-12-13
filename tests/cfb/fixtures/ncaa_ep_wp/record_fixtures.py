@@ -46,8 +46,13 @@ ESPN_COLS = {
     "start.distance": "distance",
     "start.yardsToEndzone": "yards_to_goal",
     "type.text": "play_type",
+    "kickoff_play": "kickoff_play",
     "EP_start": "ep_before",
+    "EP_end": "ep_after",
+    "EPA": "EPA",
     "wp_before_naive": "wp_before",
+    "wp_after_naive": "wp_after",
+    "wpa_naive": "wpa",
 }
 
 

@@ -25,12 +25,22 @@ against the ESPN processor (`CFBPlayProcess`) on the same games. Captured 2026-1
   `to_cfbfastr` reads: `contest_id`, `season`, `espn_game_id`, `pbp`, `drives`, `linescore`, `drive_titles`,
   `scoring_summary`.
 - `espn_reference.parquet`: the ESPN processor's output for the four games (`run_processing_pipeline` with
-  fourth-down and two-point probabilities off): period, clock, offense is home, down, distance, yards to goal,
-  play type, `EP_start` (as `ep_before`) and `wp_before_naive` (as `wp_before`), keyed by `espn_game_id`.
+  fourth-down and two-point probabilities off), keyed by `espn_game_id`: period, clock, offense is home, down,
+  distance, yards to goal, play type, `kickoff_play`, and the start, end and change of EP and WP:
+  `EP_start` / `EP_end` / `EPA` as `ep_before` / `ep_after` / `EPA`, and `wp_before_naive` /
+  `wp_after_naive` / `wpa_naive` as `wp_before` / `wp_after` / `wpa`. Re-captured 2026-12-13 with the end
+  states; the start columns are unchanged.
 
-Plays are matched on period, offense side, down, distance (goal to go as yards to goal) and yards to goal,
-then the nearest clock within 180 s (NCAA pages print the clock on only some snaps). The match-rate,
-correlation and MAE gates in the test are the values observed at capture, rounded toward the measured side.
+Snaps and kickoffs are matched on period, offense side, kind (snap, kickoff, or a stoppage row such as a
+timeout or period marker), down, distance (goal to go as yards to goal) and yards to goal (a kickoff on side
+alone), then the nearest clock within 180 s (NCAA pages print the clock on only some snaps); when several
+NCAA rows find one ESPN row the nearest clock keeps it. ESPN files a try on its touchdown's row, so an NCAA
+touchdown takes on the EPA and WPA of the try printed after it. The gates (match rate, matched count, r and
+MAE of start, end and change of EP and WP, and the signed bias of start EP and WP) are the values observed
+at capture, rounded toward the measured side. Every unmatched ESPN row must have a known reason
+(`stoppage`: an ESPN timeout or penalty row; `spot`: the NCAA page has that offense snapping inside the
+window at another down, distance or spot), capped at the count observed. 1735311's overtime snaps have their
+own gate; 5336767's synthesized overtime rows are compared per possession.
 
 Re-record with `uv run python tests/cfb/fixtures/ncaa_ep_wp/record_fixtures.py <ncaa-mfb-football-raw path>`
 from a box with ESPN access; re-derive the gates from the new values, never loosen them to pass.

@@ -75,9 +75,13 @@ _RET_YDS_RE = re.compile(r"return (\d+) yards", re.I)
 # scored the missed kick. Both cases appear; "NO GOOD"/"no good" must not match.
 _KICK_GOOD_RE = re.compile(r"attempt\s+good", re.I)
 # NC20: a two-point try is good on "rush attempt Successful" (2025 pages) and "rush attempt good" /
-# "pass attempt to Black, Tarik good" (pages through 2021); "failed" / "no good" is a miss.
-_TWO_POINT_GOOD_RE = re.compile(r"(?:pass|run|rush) attempt(?: to [^()]*?)? (?:successful|good)\b", re.I)
-_TWO_POINT_MISS_RE = re.compile(r"\bno good\b|\bfailed\b|unsuccessful", re.I)
+# "pass attempt to Black, Tarik good" (pages through 2021), the word not a player's surname ("Good, Sam":
+# a capitalized given name after the comma; "Successful PENALTY ..." still counts). "failed" / "no good" is
+# a miss, and so is an incompletion or interception.
+_TWO_POINT_GOOD_RE = re.compile(
+    r"(?:pass|run|rush) attempt(?: to [^()]*?)? (?:successful|good)\b(?!,\s*(?-i:[A-Z][a-z]))", re.I
+)
+_TWO_POINT_MISS_RE = re.compile(r"\bno good\b|\bfailed\b|unsuccessful|incomplete|intercept", re.I)
 # the try printed on the touchdown's own row (2019-era pages): "..., HARRIS, Clayton kick attempt good."
 _SAME_ROW_TRY_RE = re.compile(rf"kick attempt good|{_TWO_POINT_GOOD_RE.pattern}", re.I)
 
