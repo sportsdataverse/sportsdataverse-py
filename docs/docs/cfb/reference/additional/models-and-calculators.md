@@ -1,7 +1,7 @@
 ---
 title: "College football — additional Python functions — Models and calculators: add_era–calculate_xpass"
 sidebar_label: "Models and calculators: add_era–calculate_xpass"
-sidebar_position: 7
+sidebar_position: 8
 description: "College football — additional Python functions — Models and calculators: add_era–calculate_xpass — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # College football — additional Python functions — Models and calculators: add_era–calculate_xpass

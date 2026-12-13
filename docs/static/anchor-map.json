@@ -659,6 +659,7 @@
  },
  "/docs/cfb/reference/additional": {
   "CFBPlayProcess": "highlights",
+  "add_ep_wp": "stats-ncaa-org",
   "add_era_columns": "models-and-calculators",
   "add_play_type_canonical": "analytics",
   "assert_rating_scale": "models-and-calculators",

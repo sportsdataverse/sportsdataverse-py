@@ -20395,6 +20395,8 @@ load_ncaa_mfb_pbp_cfbfastr:
   type: Boolean
 - name: ot_synthesized
   type: Boolean
+- name: game_completed
+  type: Boolean
 - name: lag_pos_team
   type: String
 - name: lead_pos_team
