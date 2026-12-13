@@ -3660,6 +3660,18 @@ def _derive_wpa(df: pl.DataFrame, *, keep_wp_team: bool = False) -> pl.DataFrame
 #: both the air-yac EP and air-yac WP functions).
 _PASS_TIME_ELAPSED: float = 5.704673
 
+#: Probability a touchdown's try adds the extra point, by season (nflfastR master
+#: ``conversion_value()``): the end-zone catch in the air-WP state is valued as
+#: ``p * WP(after 7) + (1 - p) * WP(after 6)``.
+_AIR_TD_CONVERSION: tuple[tuple[int, float], ...] = ((2014, 0.99), (2022, 0.94))
+_AIR_TD_CONVERSION_LATER: float = 0.96
+
+#: Yardline the other team starts from after the try's kickoff, by kickoff-rule regime
+#: (nflfastR master ``wp_kickoff_start()``, ``wp_vegas_model$kick_start`` with
+#: breaks ``ot_kick_first = c(2011, 2016, 2024, 2025)``): fitted, not a rule spot.
+_AIR_TD_KICK_START_BREAKS: tuple[int, ...] = (2011, 2016, 2024, 2025)
+_AIR_TD_KICK_START: tuple[float, ...] = (72.0, 78.0, 75.0, 70.0, 69.0)
+
 #: Per-game running totals emitted by the ``add_ep_variables`` tail (L735-801).
 _EPA_RUNNING_TOTAL_COLS: tuple[str, ...] = (
     "total_home_epa",
@@ -3730,6 +3742,7 @@ _AIR_YAC_EPA_REQUIRED: tuple[str, ...] = (
 #: §5 input columns ``_derive_air_yac_wpa`` needs (same degradation rule).
 _AIR_YAC_WPA_REQUIRED: tuple[str, ...] = (
     "game_id",
+    "season",
     "air_yards",
     "play_type",
     "yardline_100",
@@ -3737,6 +3750,7 @@ _AIR_YAC_WPA_REQUIRED: tuple[str, ...] = (
     "down",
     "half_seconds_remaining",
     "game_seconds_remaining",
+    "qtr",
     "score_differential",
     "posteam_timeouts_remaining",
     "defteam_timeouts_remaining",
@@ -4064,34 +4078,180 @@ def _score_wp_naive(features: pl.DataFrame) -> np.ndarray:
     return np.asarray(preds, dtype=np.float64)
 
 
+def _r_pmin(a: pl.Expr, b: pl.Expr) -> pl.Expr:
+    """R ``pmin`` for two values: NA in, NA out (polars ``min_horizontal`` skips nulls)."""
+    return _r_ifelse(a < b, a, b)
+
+
+def _r_pmax(a: pl.Expr, b: pl.Expr) -> pl.Expr:
+    """R ``pmax`` for two values: NA in, NA out."""
+    return _r_ifelse(a > b, a, b)
+
+
+def _wp_from_score(sd: pl.Expr) -> pl.Expr:
+    """WP once the clock has run out: R ``fcase(sd > 0, 1, sd < 0, 0, !is.na(sd), 0.5)``."""
+    return pl.when(sd > 0).then(1.0).when(sd < 0).then(0.0).when(sd.is_not_null()).then(0.5)
+
+
+def _air_td_conversion(season: pl.Expr) -> pl.Expr:
+    """nflfastR master ``conversion_value(season)``: the try's success rate after a touchdown.
+
+    An R ``fcase`` with no default, so a null season stays null.
+    """
+    (last0, p0), *rest = _AIR_TD_CONVERSION
+    conv = pl.when(season <= last0).then(p0)
+    for last, p in rest:
+        conv = conv.when(season <= last).then(p)
+    return conv.when(season > _AIR_TD_CONVERSION[-1][0]).then(_AIR_TD_CONVERSION_LATER)
+
+
+def _air_td_kick_start(season: pl.Expr) -> pl.Expr:
+    """nflfastR master ``wp_kickoff_start(season)``: where the kickoff receiver starts.
+
+    R maps a missing season to the current rules (``regime[is.na(regime)] <- length(st)``).
+    """
+    start = pl.lit(_AIR_TD_KICK_START[-1])
+    for brk, val in reversed(list(zip(_AIR_TD_KICK_START_BREAKS, _AIR_TD_KICK_START[:-1], strict=True))):
+        start = pl.when(season < brk).then(val).otherwise(start)
+    return start
+
+
+def _combine_air_wp(flags: pl.DataFrame) -> pl.Series:
+    """Pick each row's air WP from the scored states (``air``, ``after7``, ``after6``) and its flags."""
+    c = pl.col
+    td_at_gun = c("conv") * _wp_from_score(c("sd") + 7.0) + (1.0 - c("conv")) * _wp_from_score(c("sd") + 6.0)
+    return flags.select(
+        pl.when(c("end_reg") & c("ez"))
+        .then(td_at_gun)  # touchdown at the gun: the try is still played
+        .when(c("end_reg") | c("ot_over"))
+        .then(_wp_from_score(c("sd")))
+        .when(c("ez"))
+        .then(1.0 - (c("conv") * c("after7") + (1.0 - c("conv")) * c("after6")))
+        .otherwise(_r_ifelse(c("to"), 1.0 - c("air"), c("air")))
+        .alias("air_wp")
+    ).to_series()
+
+
+# Overtime is not nflfastR master's: master scores overtime air WP with its new overtime model,
+# which sdv-py has not ported (its overtime ``wp`` is still the closed form of
+# _apply_ot_wp_overlay). Overtime rows take the moved-ball state through the regulation booster (the
+# v5 port also used the booster in overtime, on the snap's own spot), so their air_wpa mixes two
+# models: an end-zone catch that wins in sudden death is valued at the 1, not as a win. A
+# regular-season overtime pass at the gun is decided by the score (sdv-py's own rule: master hands
+# overtime to its overtime model). Porting that model for wp and air WP together belongs to the NFL
+# model rebuild.
+def _air_wp(pass_df: pl.DataFrame, receive_2h_ko: pl.Expr) -> pl.Series:
+    """WP of the state where the pass arrives (nflfastR master ``add_air_yac_wp_variables``).
+
+    The ball moves by ``air_yards`` (kept in the 1..99); reaching the line to gain is a first
+    down, else the next down; a 4th-down throw short of it is a turnover on downs, scored from
+    the other team and flipped back. Both clocks lose :data:`_PASS_TIME_ELAPSED` (R
+    ``air_clock()``). A regulation end-zone catch is a touchdown valued after its try; a pass
+    at the final gun is decided by the score. Overtime: see the comment above.
+    """
+    import sportsdataverse.nfl.ep_wp as _self
+
+    def f64(c: str) -> pl.Expr:
+        return pl.col(c).cast(pl.Float64)
+
+    cols = pass_df.columns
+    air, tg, yl, down, sd0 = (
+        f64("air_yards"),
+        f64("ydstogo"),
+        f64("yardline_100"),
+        f64("down"),
+        f64("score_differential"),
+    )
+    qtr = f64("qtr")
+    season = pl.col("season").cast(pl.Int64)
+    home0 = pl.when(pl.col("posteam") == pl.col("home_team")).then(1.0).otherwise(0.0)
+    r2k0 = receive_2h_ko.cast(pl.Float64)
+    pos_to, def_to = f64("posteam_timeouts_remaining"), f64("defteam_timeouts_remaining")
+    hs = f64("half_seconds_remaining") - _PASS_TIME_ELAPSED
+    gs = f64("game_seconds_remaining") - _PASS_TIME_ELAPSED
+    to = (down == 4) & (air < tg)
+    first = air >= tg
+    new_yl = yl - air
+
+    def scored(
+        home: pl.Expr, r2k: pl.Expr, sd: pl.Expr, dn: pl.Expr, ytg: pl.Expr, y: pl.Expr, swap: pl.Expr
+    ) -> np.ndarray:
+        game = _r_ifelse(qtr <= 2, _r_pmax(gs, pl.lit(1800.0)), gs)  # R air_clock()
+        elapsed = (3600.0 - _r_pmax(game, pl.lit(0.0))) / 3600.0
+        feat = pass_df.select(
+            r2k.alias("receive_2h_ko"),
+            home.alias("home"),
+            _r_pmax(hs, pl.lit(0.0)).alias("half_seconds_remaining"),
+            game.alias("game_seconds_remaining"),
+            (sd / (SPREAD_TIME_DECAY_EXPONENT * elapsed).exp()).alias("Diff_Time_Ratio"),
+            sd.alias("score_differential"),
+            dn.alias("down"),
+            ytg.alias("ydstogo"),
+            y.alias("yardline_100"),
+            _r_ifelse(swap, def_to, pos_to).alias("posteam_timeouts_remaining"),
+            _r_ifelse(swap, pos_to, def_to).alias("defteam_timeouts_remaining"),
+        )
+        return np.asarray(_self._score_wp_naive(feat), dtype=np.float64)
+
+    y_air = _r_ifelse(to, 100.0 - new_yl, new_yl).clip(1.0, 99.0)
+    air_wp = scored(
+        _r_ifelse(to, 1.0 - home0, home0),
+        _r_ifelse(to & (qtr <= 2), 1.0 - r2k0, r2k0),
+        _r_ifelse(to, -sd0, sd0),
+        _r_ifelse(first | to, 1.0, down + 1.0),
+        _r_pmin(_r_ifelse(first | to, 10.0, tg - air), y_air),
+        y_air,
+        to,
+    )
+
+    def after_td(pts: float) -> np.ndarray:  # the other team receives the kickoff after the try
+        return scored(
+            1.0 - home0,
+            _r_ifelse(qtr <= 2, 1.0 - r2k0, r2k0),
+            -(sd0 + pts),
+            pl.lit(1.0),
+            pl.lit(10.0),
+            _air_td_kick_start(season),
+            pl.lit(True),
+        )
+
+    ez = (~to.fill_null(True)) & (new_yl <= 0).fill_null(False) & (qtr <= 4).fill_null(False)
+    end_reg = (qtr == 4).fill_null(False) & (gs <= 0).fill_null(False)
+    # no season_type column: regular season, as _apply_ot_wp_overlay scores it
+    season_type = pl.col("season_type").cast(pl.Utf8) if "season_type" in cols else pl.lit("REG")
+    reg_ot_over = (qtr > 4).fill_null(False) & (gs <= 0).fill_null(False) & (season_type == "REG").fill_null(False)
+    flags = pass_df.select(
+        to.alias("to"),
+        ez.alias("ez"),
+        end_reg.alias("end_reg"),
+        reg_ot_over.alias("ot_over"),
+        _air_td_conversion(season).alias("conv"),
+        sd0.alias("sd"),
+    ).with_columns(
+        pl.Series("air", air_wp, dtype=pl.Float64),
+        pl.Series("after7", after_td(7.0), dtype=pl.Float64),
+        pl.Series("after6", after_td(6.0), dtype=pl.Float64),
+    )
+    return _combine_air_wp(flags)
+
+
 def _derive_air_yac_wpa(df: pl.DataFrame) -> pl.DataFrame:
     """Add the nflfastR air/YAC WPA family (``add_air_yac_wp[_variables]``).
 
-    Faithful port of ``helper_add_ep_wp.R`` L1591-2036 plus the
-    ``add_air_yac_wp`` all-NA short-circuit (L55-89).  For every non-sack pass
-    attempt the WP-model inputs are projected: both clocks decremented by
-    :data:`_PASS_TIME_ELAPSED`, ``Diff_Time_Ratio`` recomputed from the
-    original ``elapsed_share`` and sign-flipped on ``Turnover_Ind`` (a
-    4th-down throw short of the sticks), timeouts swapped on the flip — note
-    the R deliberately does NOT project field position for the WP re-score
-    (unlike the EP one).  The naive WP model scores the state
-    (:func:`_score_wp_naive`, resolved off the module so tests can stub it),
-    then:
+    Port of nflfastR **master** ``add_air_yac_wp_variables`` (the #625 air-WP rewrite,
+    2026-11), plus the ``add_air_yac_wp`` all-NA short-circuit. For every non-sack pass
+    attempt, ``air_wp`` is the WP where the ball arrives (:func:`_air_wp`: the ball moved by
+    the air yards, the new down and distance, a turnover on downs seen from the other team,
+    an end-zone catch valued as a touchdown). v5.0.0 rescored the snap's own field position
+    with 5.7 s off the clock, which left ``air_wpa`` with no air-yards signal. Then:
 
-    * ``airWP = 1 - airWP`` on ``Turnover_Ind`` plays (back to the original
-      possession frame); ``airWP = 0`` when either projected clock is <= 0;
-    * ``air_wpa = airWP - wp``; ``yac_wpa = wpa - air_wpa``; two-point
+    * ``air_wpa = air_wp - wp``; ``yac_wpa = wpa - air_wpa``; two-point
       attempts get null in both;
     * a zero-YAC completion forces ``yac_wpa = 0`` and ``air_wpa = wpa``;
     * completion-gated ``comp_*`` variants and the 8 signed cumulative totals
       via :func:`_air_yac_family_block` (every ``cum_sum`` over ``game_id``).
 
-    The R source's overtime branch (Sudden-Death / One-FG blend on the
-    projected state, L1674-1912) is **dead code upstream**: line 1907
-    re-assigns ``pass_overtime_df <- pass_pbp_data[pass_overtime_i, ]``
-    immediately before writing back, so the OT rows keep the main-branch
-    values.  The faithful port therefore applies the main-branch formula to
-    overtime rows too.
+    Overtime ``air_wpa`` mixes two models (see the comment above :func:`_air_wp`).
 
     Frames with no non-null ``air_yards`` or missing any
     :data:`_AIR_YAC_WPA_REQUIRED` input emit the family as all-null
@@ -4099,14 +4259,12 @@ def _derive_air_yac_wpa(df: pl.DataFrame) -> pl.DataFrame:
 
     Args:
         df: Play-by-play frame carrying :data:`_AIR_YAC_WPA_REQUIRED`
-            (``receive_2h_ko`` / ``elapsed_share`` are derived when absent).
+            (``receive_2h_ko`` is derived when absent).
             Existing family columns are dropped and recomputed.
 
     Returns:
         The frame plus the 12 :data:`_AIR_YAC_WPA_COLS` (all ``Float64``).
     """
-    import sportsdataverse.nfl.ep_wp as _self
-
     df = df.drop([c for c in _AIR_YAC_WPA_COLS if c in df.columns])
     if any(c not in df.columns for c in _AIR_YAC_WPA_REQUIRED):
         return _null_air_yac(df, _AIR_YAC_WPA_COLS)
@@ -4117,18 +4275,12 @@ def _derive_air_yac_wpa(df: pl.DataFrame) -> pl.DataFrame:
         df = df.drop("_ay_idx")
     df = df.with_row_index("_ay_idx")
 
-    # receive_2h_ko: reuse the frame's column when present (it exists on the
-    # enrich path after _add_wp_aux).  When absent, derive it on the FULL
-    # frame BEFORE the pass filter — the opening defense is the game's first
-    # non-null defteam across ALL plays; deriving it on the pass subset would
-    # misidentify it whenever possession changes before the game's first
-    # qualifying pass (flag inverted game-wide).  Mirrors _add_wp_aux.
-    # ``_r2k_col`` names whichever column holds the flag: the existing
-    # ``receive_2h_ko`` is referenced directly (no duplicate materialized),
-    # else a fresh ``_ay_r2k`` is computed and cleaned up below.
+    # receive_2h_ko: the frame's own column (enrich path), else derived on the FULL frame before
+    # the pass filter (the opening defense is the game's first defteam over ALL plays), as
+    # _add_wp_aux does; ``_r2k_col`` names whichever column holds it.
     if "receive_2h_ko" in df.columns:
         _r2k_col = "receive_2h_ko"
-    elif "qtr" in df.columns and "defteam" in df.columns:
+    elif "defteam" in df.columns:
         df = df.with_columns(
             pl.when(
                 (pl.col("qtr") <= 2) & (pl.col("posteam") == pl.col("defteam").drop_nulls().first().over("game_id"))
@@ -4145,71 +4297,12 @@ def _derive_air_yac_wpa(df: pl.DataFrame) -> pl.DataFrame:
     pass_df = df.filter(pl.col("air_yards").is_not_null() & (pl.col("play_type") == "pass"))
 
     if pass_df.height > 0:
-        air = pl.col("air_yards").cast(pl.Float64)
-        tg = pl.col("ydstogo").cast(pl.Float64)
-        down = pl.col("down").cast(pl.Float64)
-        gsr = pl.col("game_seconds_remaining").cast(pl.Float64)
-        pos_to = pl.col("posteam_timeouts_remaining").cast(pl.Float64)
-        def_to = pl.col("defteam_timeouts_remaining").cast(pl.Float64)
-
-        # elapsed_share: reuse the frame's column when present (computed by
-        # _add_wp_aux on the enrich path from the ORIGINAL clock), else derive
-        # it from the un-decremented game clock — matching the R, where
-        # Diff_Time_Ratio reads the pre-existing elapsed_share column.
-        elapsed_share = (
-            pl.col("elapsed_share").cast(pl.Float64)
-            if "elapsed_share" in pass_df.columns
-            else ((3600.0 - gsr) / 3600.0).clip(0.0, 1.0)
-        )
-        receive_2h_ko = pl.col(_r2k_col).cast(pl.Float64)
-
-        pass_df = pass_df.with_columns(
-            _r_ifelse((down == 4) & (air < tg), 1.0, 0.0).alias("_ay_turnover"),
-            (pl.col("half_seconds_remaining").cast(pl.Float64) - _PASS_TIME_ELAPSED).alias("_ay_half_seconds"),
-            (gsr - _PASS_TIME_ELAPSED).alias("_ay_game_seconds"),
-            (
-                pl.col("score_differential").cast(pl.Float64) / ((SPREAD_TIME_DECAY_EXPONENT * elapsed_share).exp())
-            ).alias("_ay_dtr"),
-        )
-        t = pl.col("_ay_turnover")
-        pass_df = pass_df.with_columns(
-            _r_ifelse(t == 1, -pl.col("_ay_dtr"), pl.col("_ay_dtr")).alias("_ay_dtr"),
-            _r_ifelse(t == 1, def_to, pos_to).alias("_ay_pos_to"),
-            _r_ifelse(t == 1, pos_to, def_to).alias("_ay_def_to"),
-        )
-
-        feat = pass_df.select(
-            receive_2h_ko.alias("receive_2h_ko"),
-            pl.when(pl.col("posteam") == pl.col("home_team")).then(1.0).otherwise(0.0).alias("home"),
-            pl.col("_ay_half_seconds").alias("half_seconds_remaining"),
-            pl.col("_ay_game_seconds").alias("game_seconds_remaining"),
-            pl.col("_ay_dtr").alias("Diff_Time_Ratio"),
-            pl.col("score_differential").cast(pl.Float64),
-            down.alias("down"),
-            tg.alias("ydstogo"),
-            pl.col("yardline_100").cast(pl.Float64),
-            pl.col("_ay_pos_to").alias("posteam_timeouts_remaining"),
-            pl.col("_ay_def_to").alias("defteam_timeouts_remaining"),
-        )
-        air_wp = _self._score_wp_naive(feat)
-        pass_df = pass_df.with_columns(pl.Series("_ay_air_wp", np.asarray(air_wp, dtype=np.float64), dtype=pl.Float64))
-        pass_df = pass_df.with_columns(
-            # Turnover flip back to the original possession frame, then the
-            # clock-expiry zeroing (R L1639-1649).
-            _r_ifelse(t == 1, 1.0 - pl.col("_ay_air_wp"), pl.col("_ay_air_wp")).alias("_ay_air_wp"),
-        )
-        pass_df = pass_df.with_columns(
-            pl.when((pl.col("_ay_half_seconds") <= 0) | (pl.col("_ay_game_seconds") <= 0))
-            .then(0.0)
-            .otherwise(pl.col("_ay_air_wp"))
-            .alias("_ay_air_wp"),
-        )
-
+        pass_df = pass_df.with_columns(_air_wp(pass_df, pl.col(_r2k_col)).alias("_ay_air_wp"))
         wp0 = pl.col("wp").cast(pl.Float64)
         wpa0 = pl.col("wpa").cast(pl.Float64)
         pass_df = pass_df.with_columns((pl.col("_ay_air_wp") - wp0).alias("air_wpa"))
         pass_df = pass_df.with_columns(
-            # R: ifelse(two_point_attempt == 1, NA, x) on BOTH columns — a
+            # R: fifelse(two_point_attempt == 1, NA, x) on BOTH columns; a
             # null flag yields NA, so _r_ifelse (not a raw when-chain).
             _r_ifelse(pl.col("two_point_attempt").cast(pl.Float64) == 1, None, pl.col("air_wpa")).alias("air_wpa"),
         )
@@ -4929,9 +5022,8 @@ def enrich_nfl_pbp(
     raw = _derive_wpa(raw, keep_wp_team=True)
     raw = _add_wp_post(raw)
 
-    # 4b. Air/YAC WPA family — nflfastR add_air_yac_wp_variables (a naive-WP
-    #     re-score on the air-yards state; the R OT branch is dead code
-    #     upstream — see _derive_air_yac_wpa).
+    # 4b. Air/YAC WPA family — nflfastR master add_air_yac_wp_variables (naive WP of the
+    #     state where the pass arrives; overtime keeps the regulation scorer, see _air_wp).
     raw = _self._derive_air_yac_wpa(raw)
 
     # 5. CP / CPOE.
