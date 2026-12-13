@@ -5,7 +5,7 @@
   "tools/fit_box_prior_v2.py --league wnba",
   "tools/fit_current_impact.py --league wnba"
  ],
- "code": "sportsdataverse-py branch feat/wnba-current-impact from e16dc5ddbca (this PR)",
+ "code": "sportsdataverse-py 92359d41c31 (feat/wnba-current-impact): inputs, fit and gate ran from that working tree before it was committed; report re-ran after review round 1, which added the league record",
  "inputs": {
   "wehoop-wnba-stats-data": "8ec9d5f1a31a00fc3b7d92b109b2a7f976c484df (wnba_stats/possessions/parquet)",
   "wehoop-wnba-stats-raw": "2f3e73fbffe5e26fa0411c4c082a63111c9b1b5b (leaguegamelog, leaguedashplayerbiostats, playerindex)"
@@ -58,7 +58,7 @@
   "fit.json": "b8572cb53fc30c607e07516394d9dc28e2c61ada85ce7c2f3ec4a033b8013805",
   "baseline_fit.json": "a3f78594c72e11f8568ea6c521723000853d8ce8489d3c6c3f0aaf32bcde23f8",
   "gate.parquet": "2e883dc58baa6615b808740954f8d7547d47a697bd3f8a6e64317b9f8d3e8cf9",
-  "report.json": "6b82a7b1948d686d1dd3f721ed36477ea7c0f09492188978af532e3532ab72d5",
+  "report.json": "461745d014b377e1a033baabafc2f61f46e45c71137f17e5f0d859dc3b721f3b",
   "partition.json": "967aff656911db5bb5e3251da9657a253d7a41e6bd7601a9f5b30beec8c5cc85",
   "wnba_poss_2015_slice.parquet": "5fad4c761fc55b3ad4de429ddf3ca83277239a53f13012a07325b09fef3b11bc",
   "wnba_window_priors_2015_slice.parquet": "e275270f7bc2d9cd749cd9da0099b3b2bebabd3c102356947cee8dfe3f2ecd04"

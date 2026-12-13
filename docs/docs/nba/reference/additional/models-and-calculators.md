@@ -173,13 +173,14 @@ Store each seen player's mean and variance for later seasons.
 
 `CurrentImpactFilter.ratings() -> 'dict[int, Rating]'`
 
-Every seen player's `(o, d, o_prior, d_prior, off_poss, def_poss, last_game, w_o, w_d, w)`.
+Every seen player's `(o, d, o_prior, d_prior, off_poss, def_poss, last_game, w_o, w_d, w, sd_o, sd_d, sd)`.
 
 Ratings and priors per 100 (`d` positive = good defense): the prior in force plus the deviation.
 A player carried from an earlier season who is not in this one's matrix gets his carried deviation
 plus the prior in force for him (0 when he has none). Possessions count this season's games.
 `w_o` / `w_d` / `w` are the prior weights of the offense, defense and net rating (module
 docstring): posterior variance over the no-update variance, clipped to [0, 1] against rounding.
+`sd_o` / `sd_d` / `sd` are the posterior SDs of the deviations, per 100.
 
 #### CurrentImpactFilter.set_prior
 
@@ -977,7 +978,7 @@ target = career_rapm_target(grams, ages, seasons=train, center=2015)
 
 ### current_impact_prior {#current_impact_prior}
 
-`current_impact_prior(player_logs: 'pl.DataFrame', team_logs: 'pl.DataFrame', possessions: 'pl.DataFrame', bio: 'pl.DataFrame', model: 'BoxPriorModel', as_of: 'dt.date | str', *, window_days: 'int' = 365, pad_poss: 'float' = 1000.0, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+`current_impact_prior(player_logs: 'pl.DataFrame', team_logs: 'pl.DataFrame', possessions: 'pl.DataFrame', bio: 'pl.DataFrame', model: 'BoxPriorModel', as_of: 'dt.date | str', *, window_days: 'int' = 365, pad_poss: 'float | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 The box prior v2 as of a date: features from the box lines of the `window_days` before it.
 
@@ -995,7 +996,7 @@ nothing from the date itself or later. The logs and possessions may span two sea
 | `model` | `BoxPriorModel` |  | The `~sportsdataverse.nba.nba_box_prior.BoxPriorModel` for that season (one that did not learn from it: `~sportsdataverse.nba.nba_box_prior.box_prior_training_seasons`). |
 | `as_of` | `date \| str` |  | The date the prior is for. |
 | `window_days` | `int` | `365` | Days of box lines to score. |
-| `pad_poss` | `float` | `1000.0` | The features' padding possessions (the `pad_poss` the `model` was trained at: the NBA's `~sportsdataverse.nba.nba_box_prior.BOX_PRIOR_PAD_POSS`, the WNBA's `~sportsdataverse.wnba.wnba_current_impact.WNBA_BOX_PRIOR_PAD_POSS`). |
+| `pad_poss` | `float \| None` | `None` | The features' padding possessions (the `pad_poss` the `model` was trained at). Default the NBA's `~sportsdataverse.nba.nba_box_prior.BOX_PRIOR_PAD_POSS`; WNBA possessions need theirs passed (or `~sportsdataverse.wnba.wnba_current_impact.wnba_current_impact_prior`). |
 | `return_as_pandas` | `bool` | `False` | Return a `pandas.DataFrame` instead of polars. |
 
 **Returns**
@@ -1013,7 +1014,7 @@ nothing from the date itself or later. The logs and possessions may span two sea
 
 | Exception | Description |
 |---|---|
-| `ValueError` | If `game_id` has a different dtype in the logs and the possessions, or the window has games but none of their possessions (a silent empty prior otherwise). A window game without possessions is left out of the box lines too, so both come from the same games. |
+| `ValueError` | If `game_id` has a different dtype in the logs and the possessions, or the window has games but none of their possessions (a silent empty prior otherwise; a window game without possessions is left out of the box lines too, so both come from the same games), or the possessions are WNBA games and `pad_poss` is not given (the NBA padding would apply). |
 
 **Example**
 

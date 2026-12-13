@@ -20,7 +20,9 @@ import numpy as np
 import polars as pl
 import pytest
 
-from sportsdataverse.nba.nba_current_impact import CURRENT_IMPACT_LEVEL_SD
+from sportsdataverse.nba.nba_box_prior import BOX_PRIOR_AGE_CENTER, BOX_PRIOR_HALF_LIFE, BOX_PRIOR_RIDGE_ALPHA
+from sportsdataverse.nba.nba_current_impact import CURRENT_IMPACT_LEVEL_SD, CURRENT_IMPACT_PRIOR_WINDOW_DAYS
+from sportsdataverse.nba.nba_rapm import RAPM_PENALTY
 
 wci = importlib.import_module(
     "sportsdataverse.wnba.wnba_current_impact"
@@ -49,7 +51,7 @@ def bp_gate() -> pl.DataFrame:
 
 @pytest.fixture(scope="module")
 def bp_report() -> dict:
-    return json.loads((_BP / "report.json").read_text())
+    return json.loads((_BP / "report.json").read_text(encoding="utf-8"))
 
 
 @pytest.fixture(scope="module")
@@ -59,7 +61,7 @@ def gate() -> pl.DataFrame:
 
 @pytest.fixture(scope="module")
 def report() -> dict:
-    return json.loads((_FX / "report.json").read_text())
+    return json.loads((_FX / "report.json").read_text(encoding="utf-8"))
 
 
 def _paired(gate: pl.DataFrame, split: pl.Expr, method: str) -> np.ndarray:
@@ -120,7 +122,7 @@ def test_reml_weights_the_prior_heavily(bp_report) -> None:
 
 def test_constants_cite_the_fit(report) -> None:
     """The package constants are fit.json's SDs to 3 significant figures; fit.json is this tool's WNBA fit."""
-    f = json.loads((_FX / "fit.json").read_text())
+    f = json.loads((_FX / "fit.json").read_text(encoding="utf-8"))
     p = f["params"]
     assert p == report["fit"]["params"]
     assert f["fit_seasons"] == [min(fit.FIT_SEASONS), max(fit.FIT_SEASONS)] and f["start"] == fit.START
@@ -133,12 +135,60 @@ def test_constants_cite_the_fit(report) -> None:
 
 def test_the_partition_sidecar_is_the_tools_split(gate) -> None:
     """partition.json names the fit, tuning and gate seasons and every scored evaluation date."""
-    part = json.loads((_FX / "partition.json").read_text())
+    part = json.loads((_FX / "partition.json").read_text(encoding="utf-8"))
     assert part["fit_seasons"] == list(fit.FIT_SEASONS) and part["gate_seasons"] == list(fit.GATE_SEASONS)
     assert part["baseline_tuning_seasons"] == list(fit.FIT_SEASONS) and part["filter_start"] == fit.START
     assert not set(part["fit_seasons"]) & set(part["gate_seasons"])
     dates = {s: sorted(str(d) for d in g["as_of"].unique()) for (s,), g in gate.group_by("season")}
     assert {int(k): v for k, v in part["evaluation_dates"].items()} == dates
+
+
+_METHODS = {
+    "current", "current_no_drift", "current_no_team", "current_no_season",
+    "window_prior", "season_to_date", "season_to_date_window_prior",
+    "season_to_date_tuned", "season_to_date_window_prior_tuned",
+}  # fmt: skip
+
+
+def test_both_fixtures_name_the_wnba_run(bp_report, report) -> None:
+    """Each report records the league ``--league`` set: its id, padding and RAPM penalty (not the NBA's)."""
+    want = {
+        "name": "wnba",
+        "league_id": "10",
+        "pad_poss": wci.WNBA_BOX_PRIOR_PAD_POSS,
+        "rapm_penalty": RAPM_PENALTY["10"],
+    }
+    assert bp_report["league"] == want and report["league"] == want
+    assert d38.LEAGUES["wnba"].pad_poss == wci.WNBA_BOX_PRIOR_PAD_POSS and d38.LEAGUES["wnba"].rs_prefix == "102"
+
+
+def test_the_wnba_reuses_the_nbas_a_priori_constants() -> None:
+    """Shared with the NBA as a priori choices (none was fitted there either; module docstring): pinned, so a
+    change on the NBA side has to decide for the WNBA too. The WNBA box-prior gate above is what checks them."""
+    assert (BOX_PRIOR_HALF_LIFE, BOX_PRIOR_RIDGE_ALPHA, BOX_PRIOR_AGE_CENTER) == (4.0, 1.0, 27.0)
+    assert CURRENT_IMPACT_PRIOR_WINDOW_DAYS == 365 and CURRENT_IMPACT_LEVEL_SD == 0.05
+
+
+def test_the_league_flag_sets_the_tools(tmp_path, report) -> None:
+    """``report --league wnba`` through ``main`` rebinds the league and the baseline grid, and re-derives the
+    committed report from the committed gate."""
+    for name in ("gate.parquet", "fit.json", "baseline_fit.json"):
+        (tmp_path / name).write_bytes((_FX / name).read_bytes())
+    try:
+        assert fit.main(["report", str(tmp_path), "--league", "wnba"]) in (0, None)
+        assert fit._d38.LG.name == "wnba" and fit.BASELINE_PENALTY_GRID == fit.BASELINE_PENALTY_GRIDS["wnba"]
+        assert json.loads((tmp_path / "report.json").read_text(encoding="utf-8")) == report
+    finally:
+        fit._d38.LG, fit.BASELINE_PENALTY_GRID = fit._d38.LEAGUES["nba"], fit.BASELINE_PENALTY_GRIDS["nba"]
+
+
+def test_gate_covers_every_method_date_and_possession(gate) -> None:
+    """Observed: 20 seasons, 9 methods, the same possessions per method, at least 8 dates a season (2020)."""
+    assert set(gate["method"].unique()) == _METHODS
+    assert set(gate["season"].unique()) == set(range(2007, 2027))
+    per = gate.group_by("method").agg(pl.len(), pl.col("n").sum())
+    assert per["len"].n_unique() == 1 and per["n"].n_unique() == 1  # every method scored the same possessions
+    assert gate.group_by("season").agg(pl.col("as_of").n_unique())["as_of"].min() >= 8
 
 
 def test_report_rederives_from_gate(gate, report) -> None:
@@ -151,8 +201,9 @@ def test_report_rederives_from_gate(gate, report) -> None:
 def test_gate_passes_and_floors(gate, report) -> None:
     """The BB-D39 gate on WNBA 2014-2026: margin > 0, season-cluster bootstrap 2.5% > 0.
 
-    Observed 2026-12-12: +7.77 bp (bootstrap SE 0.84, 95% +6.22..+9.48), better in 13 of 13 seasons; 84+ days
-    in +4.76 (SE 2.12); the window prior alone 7.12 bp behind the filter.
+    Observed 2026-12-12: +7.77 bp (bootstrap SE 0.84, 95% +6.22..+9.48), better in 13 of 13 seasons, per-season
+    t 95% lower bound +6.21; 84+ days in +4.76 (SE 2.12, 95% +0.85..+9.12); the window prior alone 7.12 bp
+    behind the filter.
     """
     r = fit.gate_result(gate)
     assert r["pass"] is True and report["gate_pass"] is True
@@ -177,7 +228,7 @@ def test_current_beats_the_stronger_baselines(gate, base) -> None:
 
 def test_the_tuned_baselines_are_not_at_the_grid_edge() -> None:
     """A penalty picked at the grid's end is not a tuned baseline: the grid must bracket the pick."""
-    b = json.loads((_FX / "baseline_fit.json").read_text())
+    b = json.loads((_FX / "baseline_fit.json").read_text(encoding="utf-8"))
     grid = fit.BASELINE_PENALTY_GRIDS["wnba"]
     for kind in ("season", "window"):
         assert [float(k) for k in b[kind]["mse_by_penalty"]] == list(grid)
@@ -192,7 +243,9 @@ def test_gate_rows_carry_the_fit_they_were_scored_with(gate) -> None:
 def test_the_meta_sidecar_hashes_the_committed_files() -> None:
     import hashlib
 
-    meta = json.loads((_FX / "meta.json").read_text())
-    for name, sha in meta["fixture_sha256"].items():
-        assert hashlib.sha256((_FX / name).read_bytes()).hexdigest() == sha, name
-    assert {"gate.parquet", "fit.json", "baseline_fit.json", "report.json"} <= set(meta["fixture_sha256"])
+    for fx, need in ((_FX, {"gate.parquet", "fit.json", "baseline_fit.json", "report.json"}),
+                     (_BP, {"gate.parquet", "report.json"})):  # fmt: skip
+        meta = json.loads((fx / "meta.json").read_text(encoding="utf-8"))
+        for name, sha in meta["fixture_sha256"].items():
+            assert hashlib.sha256((fx / name).read_bytes()).hexdigest() == sha, name
+        assert need <= set(meta["fixture_sha256"]) and meta["inputs"] and meta["stage_input_sha256"]

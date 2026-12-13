@@ -207,6 +207,32 @@ window prior; +4.76 bp 84 or more days into a season.
 
 `~sportsdataverse.nba.nba_current_impact.CURRENT_IMPACT_SCHEMA`, one row per date and player seen before it: `o_current_impact` / `d_current_impact` / `current_impact` (per 100, `d` positive = good defense), the prior in force, the season-to-date possessions, the last game date and the prior weights.
 
+| col_name | type | description |
+|---|---|---|
+| `player_id` | Int64 | WNBA stats person id. |
+| `as_of` | Date | The rating date: only games dated strictly before it are used. |
+| `season` | Int64 | Season (calendar year) of the last game before as_of. |
+| `o_current_impact` | Float64 | Expected offensive impact per 100 on as_of: o_prior plus the Kalman-filtered offensive deviation from it. |
+| `d_current_impact` | Float64 | Expected defensive impact per 100 on as_of (positive = good defense): d_prior plus the filtered defensive deviation. |
+| `current_impact` | Float64 | o_current_impact + d_current_impact. |
+| `o_prior` | Float64 | The offensive box prior in force on as_of (the latest prior_date on or before it), per 100. |
+| `d_prior` | Float64 | The defensive box prior in force on as_of, per 100 (positive = good defense). |
+| `off_poss` | Int64 | Offensive possessions this season before as_of (0 for a player carried from an earlier season who has not played in this one). |
+| `def_poss` | Int64 | Defensive possessions this season before as_of. |
+| `last_game_date` | Date | Date of the player's last game before as_of in the input. |
+| `o_prior_weight` | Float64 | Prior weight of o_current_impact (0-1): the offensive deviation's posterior variance over its variance with no game updates. Equals the box prior's weight in the estimate while the prior is fixed and no shock falls between his games, and sits above it with shocks. 1 before his first game; falls as his games (this season's and carried earlier ones) accumulate, and a season, team-change or drift shock raises it. |
+| `d_prior_weight` | Float64 | Prior weight of d_current_impact (0-1): the same variance ratio for the defensive deviation. |
+| `prior_weight` | Float64 | Prior weight of current_impact (0-1): the net (offense + defense) deviation's posterior variance over its no-update variance. |
+| `o_current_impact_sd` | Float64 | Posterior SD of o_current_impact (per 100): the filter's own uncertainty, taking the box prior as known and the fitted shock SDs and points variance as true, so a floor on the error rather than a resampled interval. Falls as his games accumulate. |
+| `d_current_impact_sd` | Float64 | Posterior SD of d_current_impact (per 100), as o_current_impact_sd. |
+| `current_impact_sd` | Float64 | Posterior SD of current_impact (per 100): the net deviation's, with the offense-defense covariance. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | If `as_of` holds no date. |
+
 **Example**
 
 ```python
@@ -218,9 +244,9 @@ cur = wnba_current_impact(possessions, priors, ["2026-06-15", "2026-08-01"])
 
 `wnba_current_impact_prior(player_logs: 'pl.DataFrame', team_logs: 'pl.DataFrame', possessions: 'pl.DataFrame', bio: 'pl.DataFrame', model: 'BoxPriorModel', as_of: 'dt.date | str', *, window_days: 'int' = 365, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
-The WNBA box prior v2 as of a date: `~sportsdataverse.nba.nba_current_impact.current_impact_prior`
+The WNBA box prior v2 as of a date, from the box lines of the window before it.
 
-at `WNBA_BOX_PRIOR_PAD_POSS`.
+`~sportsdataverse.nba.nba_current_impact.current_impact_prior` at `WNBA_BOX_PRIOR_PAD_POSS`.
 
 **Parameters**
 
@@ -238,6 +264,19 @@ at `WNBA_BOX_PRIOR_PAD_POSS`.
 **Returns**
 
 `~sportsdataverse.nba.nba_current_impact.CURRENT_IMPACT_PRIOR_SCHEMA`: one row per player on court in the window, `o_prior` / `d_prior` per 100 (`d` positive = good defense).
+
+| col_name | type | description |
+|---|---|---|
+| `player_id` | Int64 | WNBA stats person id. |
+| `prior_date` | Date | The date the prior is for: it reads only box lines of games dated before it (and within the window before it). |
+| `o_prior` | Float64 | Box prior v2 offense per 100, scored on the window's box lines with the season's out-of-fold rule. |
+| `d_prior` | Float64 | Box prior v2 defense per 100 (positive = good defense), scored the same way. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | If `game_id` has a different dtype in the logs and the possessions, or the window has games but none of their possessions. |
 
 **Example**
 

@@ -280,3 +280,16 @@ def test_prior_weight_on_the_default_filter(poss, priors, current) -> None:
     later = nba_current_impact(poss, priors, _ASOF)
     both = opening.join(later, on="player_id", suffix="_l").filter(pl.col("off_poss_l") > 200)
     assert both.height > 80 and (both["prior_weight_l"] < both["prior_weight"]).all()
+
+
+def test_the_posterior_sd_falls_as_games_accumulate(poss, priors) -> None:
+    """A player who plays between two dates ends with a smaller posterior SD; the net SD uses the covariance."""
+    d1, d2 = dt.date(2014, 11, 1), dt.date(2014, 11, 7)
+    r = nba_current_impact(poss, priors, [d1, d2])
+    a, b = (r.filter(pl.col("as_of") == d).select("player_id", "off_poss", "o_current_impact_sd") for d in (d1, d2))
+    j = a.join(b, on="player_id", suffix="_2").filter(pl.col("off_poss_2") > pl.col("off_poss") + 50)
+    assert j.height > 100 and (j["o_current_impact_sd_2"] < j["o_current_impact_sd"]).all()
+    sd = r.select("o_current_impact_sd", "d_current_impact_sd", "current_impact_sd")
+    assert (sd.min_horizontal() > 0).all()
+    assert (r["current_impact_sd"] <= r["o_current_impact_sd"] + r["d_current_impact_sd"] + 1e-9).all()
+    assert (r["current_impact_sd"] != (r["o_current_impact_sd"] ** 2 + r["d_current_impact_sd"] ** 2).sqrt()).any()

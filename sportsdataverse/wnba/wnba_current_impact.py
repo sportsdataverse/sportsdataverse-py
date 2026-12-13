@@ -45,7 +45,9 @@ from sportsdataverse.nba.nba_current_impact import (
 WNBA_BOX_PRIOR_PAD_POSS: float = 325.0
 #: Variance of a possession's points for the input's first season (the filter starts in 2006, so only
 #: 2006 uses it; every later season uses the previous one's). Chosen a priori inside the 1.15 (1997) to
-#: 1.40 (2018) range of WNBA regular seasons (full-lineup possessions; 2005: 1.18, 2006: 1.22). Not fitted.
+#: 1.40 (2018) range of WNBA regular seasons (2005: 1.18, 2006: 1.22): the variance of ``points`` over the
+#: full-lineup regular-season possessions of wehoop-wnba-stats-data ``wnba_stats/possessions`` at
+#: ``8ec9d5f``, computed once for this choice (no script kept). Not fitted.
 WNBA_CURRENT_IMPACT_NOISE_VAR_FALLBACK: float = 1.2
 
 #: SD (per 100 possessions) of a new player's deviation from her box prior, on offense and on defense.
@@ -95,8 +97,9 @@ def wnba_current_impact_prior(
     window_days: int = CURRENT_IMPACT_PRIOR_WINDOW_DAYS,
     return_as_pandas: bool = False,
 ) -> pl.DataFrame | pd.DataFrame:
-    """The WNBA box prior v2 as of a date: :func:`~sportsdataverse.nba.nba_current_impact.current_impact_prior`
-    at :data:`WNBA_BOX_PRIOR_PAD_POSS`.
+    """The WNBA box prior v2 as of a date, from the box lines of the window before it.
+
+    :func:`~sportsdataverse.nba.nba_current_impact.current_impact_prior` at :data:`WNBA_BOX_PRIOR_PAD_POSS`.
 
     Args:
         player_logs: Per-player-game box lines (``leaguegamelog`` ``P``, league ``10``) with ``game_id`` and
@@ -113,6 +116,15 @@ def wnba_current_impact_prior(
     Returns:
         :data:`~sportsdataverse.nba.nba_current_impact.CURRENT_IMPACT_PRIOR_SCHEMA`: one row per player on
         court in the window, ``o_prior`` / ``d_prior`` per 100 (``d`` positive = good defense).
+
+    Raises:
+        ValueError: If ``game_id`` has a different dtype in the logs and the possessions, or the window has
+            games but none of their possessions.
+
+    See Also:
+        :func:`~sportsdataverse.nba.nba_current_impact.current_impact_prior`, the NBA's (at its own padding).
+        :func:`wnba_current_impact`, which reads these priors.
+        wehoop, the R package for the same WNBA data: https://wehoop.sportsdataverse.org
 
     Example:
         A prior for opening night 2026 from the 2025 box lines::
@@ -166,6 +178,14 @@ def wnba_current_impact(
         seen before it: ``o_current_impact`` / ``d_current_impact`` / ``current_impact`` (per 100, ``d``
         positive = good defense), the prior in force, the season-to-date possessions, the last game date and
         the prior weights.
+
+    Raises:
+        ValueError: If ``as_of`` holds no date.
+
+    See Also:
+        :func:`~sportsdataverse.nba.nba_current_impact.nba_current_impact`, the same filter at the NBA's SDs.
+        :func:`wnba_current_impact_prior`, the weekly priors it reads.
+        wehoop, the R package for the same WNBA data: https://wehoop.sportsdataverse.org
 
     Example:
         Ratings on two 2026 dates from weekly priors and possessions since 2006::

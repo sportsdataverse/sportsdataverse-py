@@ -9,7 +9,10 @@
 # WNBA box prior v2 gate (NM-0407)
 
 What `tools/fit_box_prior_v2.py --league wnba` wrote for WNBA regular seasons 1997-2026, read by
-`tests/tools/test_fit_wnba_current_impact.py`. Nothing is synthetic or edited. Seasons are calendar years.
+`tests/tools/test_fit_wnba_current_impact.py`. Nothing is synthetic or edited. Seasons are calendar years;
+`season` and `n` are Int64 (no player ids here). `meta.json` holds the input shas and the sha256 of each
+stage input (`feat_{yr}`, `model_{yr}`) and of each committed file; `report.json` names the league,
+padding and RAPM penalty of the run.
 
 Inputs read on 2026-12-12: the `wnba_stats/possessions/parquet` files of wehoop-wnba-stats-data at
 `8ec9d5f1a3` and the wehoop-wnba-stats-raw checkout at `2f3e73fbff` (`leaguegamelog/{yr}/regular-season{,_p}.json`,

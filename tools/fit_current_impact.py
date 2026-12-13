@@ -239,8 +239,9 @@ def fit(out: Path) -> None:
     )
     best = _params(res.x)
     (out / "fit.json").write_text(
-        json.dumps({"fit_seasons": [min(FIT_SEASONS), max(FIT_SEASONS)], "start": START, "mse": float(res.fun),
-                    "params": best.__dict__, "nfev": int(res.nfev), "message": str(res.message), "trace": trace}, indent=1)
+        json.dumps({"league": _d38.league_record(), "fit_seasons": [min(FIT_SEASONS), max(FIT_SEASONS)], "start": START,
+                    "mse": float(res.fun), "params": best.__dict__, "nfev": int(res.nfev), "message": str(res.message),
+                    "trace": trace}, indent=1), encoding="utf-8", newline="\n",
     )  # fmt: skip
     print(json.dumps(best.__dict__), flush=True)
 
@@ -321,7 +322,7 @@ def gate(out: Path) -> None:
     def tuned_run(kind: str) -> list[tuple[int, dt.date, float, int]]:
         if kind not in tuned:
             tuned[kind] = _tuned_penalty(data, kind)
-            f_b.write_text(json.dumps(tuned, indent=1))
+            f_b.write_text(json.dumps(tuned, indent=1), encoding="utf-8", newline="\n")
         return _season_to_date(data, kind, scored, tuned[kind]["penalty"])
 
     methods = {m: (lambda o=o: _filter_scores(data, CurrentImpactParams(**{**best.__dict__, **o}), scored))
@@ -425,9 +426,12 @@ def report(out: Path) -> None:
     stale = g.filter(pl.col("fingerprint") != pl.col("method").replace_strict(fp, default=None))["method"].unique()
     if stale.len():
         raise SystemExit(f"gate.parquet rows of {stale.to_list()} were scored under other parameters: re-run gate")
-    res: dict = {"fit": {k: v for k, v in json.loads((out / "fit.json").read_text()).items() if k != "trace"}}
+    res: dict = {"league": _d38.league_record()}
+    res["fit"] = {k: v for k, v in json.loads((out / "fit.json").read_text(encoding="utf-8")).items() if k != "trace"}
+    if res["fit"].get("league", res["league"]) != res["league"]:  # fit.json from before the field: params tell
+        raise SystemExit(f"fit.json was fit for {res['fit']['league']['name']}, not --league {res['league']['name']}")
     if (out / "baseline_fit.json").exists():
-        res["baseline_fit"] = json.loads((out / "baseline_fit.json").read_text())
+        res["baseline_fit"] = json.loads((out / "baseline_fit.json").read_text(encoding="utf-8"))
     for lab, seasons in (("gate", GATE_SEASONS), ("fit", FIT_SEASONS)):
         sub = g.filter(pl.col("season").is_in(list(seasons)))
         res[f"{lab}_pooled_mse"] = {
@@ -441,7 +445,7 @@ def report(out: Path) -> None:
     res["gate_by_days_in"] = r["by_days_in"]
     res["current_vs_baselines"] = r["current_vs_baselines"]
     res["ablations_vs_current"] = r["ablations_vs_current"]
-    (out / "report.json").write_text(json.dumps(res, indent=1))
+    (out / "report.json").write_text(json.dumps(res, indent=1), encoding="utf-8", newline="\n")
     print(json.dumps({k: res[k] for k in ("fit", "gate_pooled_mse", "gate_pass")}, indent=1))
     for k in ("current_vs_baselines", "ablations_vs_current", "gate_by_days_in"):
         for mm, v in res[k].items():

@@ -447,10 +447,20 @@ def _oracle(out: Path, oracle: str, impact_dir: str) -> dict:
     return res
 
 
+def league_record() -> dict:
+    """What ``--league`` set for this run, written into each report so a fixture names its league."""
+    return {
+        "name": LG.name,
+        "league_id": LG.league_id,
+        "pad_poss": LG.pad_poss,
+        "rapm_penalty": RAPM_PENALTY[LG.league_id],
+    }
+
+
 def report(out: Path, oracle: str | None, impact_dir: str | None) -> None:
     g = pl.concat([pl.read_parquet(out / f"gate_{s}.parquet") for s in GATE_SEASONS], how="diagonal_relaxed")
     g.write_parquet(out / "gate.parquet")
-    res: dict = {}
+    res: dict = {"league": league_record()}
     for kind, filt in (("heldout", pl.col("split").str.starts_with("fold")), ("chrono", pl.col("split") == "chrono")):
         per = (
             g.filter(filt)
@@ -496,12 +506,13 @@ def report(out: Path, oracle: str | None, impact_dir: str | None) -> None:
     )
     res["reml_by_season"] = lam.to_dicts()
     ratings = pl.concat([pl.read_parquet(out / f"rating_{s}.parquet") for s in GATE_SEASONS])
+    regular = pl.col("off_poss") >= LG.pad_poss  # the spread among regulars: NBA 1,000 poss, WNBA 325 (the padding)
     res["full_season"] = ratings.group_by("season").agg(
         pl.col("lambda_o").first(), pl.col("lambda_d").first(),
         ((pl.col("o_prior_weight") * pl.col("off_poss")).sum() / pl.col("off_poss").sum()).alias("prior_weight_o"),
         ((pl.col("d_prior_weight") * pl.col("def_poss")).sum() / pl.col("def_poss").sum()).alias("prior_weight_d"),
-        pl.col("reml_rapm").filter(pl.col("off_poss") >= 1000).std().alias("sd_reml_rapm"),
-        (pl.col("o_box_prior") + pl.col("d_box_prior")).filter(pl.col("off_poss") >= 1000).std().alias("sd_box_prior"),
+        pl.col("reml_rapm").filter(regular).std().alias("sd_reml_rapm"),
+        (pl.col("o_box_prior") + pl.col("d_box_prior")).filter(regular).std().alias("sd_box_prior"),
     ).sort("season").to_dicts()  # fmt: skip
     wo, wd = pl.col("o_prior_weight") * pl.col("off_poss"), pl.col("d_prior_weight") * pl.col("def_poss")
     res["prior_weight_all_seasons"] = ratings.select(
@@ -512,7 +523,7 @@ def report(out: Path, oracle: str | None, impact_dir: str | None) -> None:
     ).to_dicts()[0]  # fmt: skip
     if oracle and impact_dir:
         res["oracle_8yr"] = _oracle(out, oracle, impact_dir)
-    (out / "report.json").write_text(json.dumps(res, indent=1))
+    (out / "report.json").write_text(json.dumps(res, indent=1), encoding="utf-8", newline="\n")
     print(json.dumps({k: v for k, v in res.items() if k not in ("reml_by_season", "full_season")}, indent=1))
     with pl.Config(tbl_rows=-1, tbl_cols=-1, float_precision=3):
         print(pl.DataFrame(res["full_season"]))
@@ -531,6 +542,8 @@ def main(argv: list[str] | None = None) -> int:
     a = ap.parse_args(argv)
     global LG
     LG = LEAGUES[a.league]
+    if a.oracle and LG.name != "nba":
+        raise SystemExit("--oracle compares against NBA player_impact files: NBA only")
     a.raw = a.raw or LG.raw
     if a.stage == "panel":
         panel(a.out, a.poss_dir, a.raw)

@@ -44,3 +44,12 @@ columns:
 - name: prior_weight
   type: double
   description: ''
+- name: o_current_impact_sd
+  type: double
+  description: ''
+- name: d_current_impact_sd
+  type: double
+  description: ''
+- name: current_impact_sd
+  type: double
+  description: ''

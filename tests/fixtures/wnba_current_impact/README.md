@@ -30,7 +30,7 @@ and every other number is unchanged.
 | `report.json` | | `report`: pooled MSE per method, margins against the season-to-date rating with season-cluster bootstrap SE, ablations, margins by days into the season, `gate_pass`. |
 | `fit.json` | | `fit`: the fitted SDs, the objective and the Nelder-Mead trace. |
 | `baseline_fit.json` | | `gate`: the tuned baselines' 2007-2013 forward MSE per penalty and the pick. |
-| `partition.json` | | The split: filter start, fit, tuning and gate seasons, and every scored evaluation date. |
+| `partition.json` | | The split: filter start, fit, tuning and gate seasons, and every scored evaluation date. The split is by season and date, so this is the whole partition (no per-game file is needed). |
 | `meta.json` | | Input repo shas, the sha256 of each stage input (`poss_{yr}`, `priors_{yr}`) and of each committed file here. |
 
 Regenerate (local inputs; nothing reaches the Data API), after the box prior run (`OUT_D38`):

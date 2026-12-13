@@ -18,6 +18,7 @@ import pytest
 from sportsdataverse.nba.nba_box_prior import BOX_PRIOR_PAD_POSS, train_box_prior
 from sportsdataverse.nba.nba_current_impact import (
     CURRENT_IMPACT_SCHEMA,
+    CurrentImpactParams,
     current_impact_prior,
     nba_current_impact,
 )
@@ -56,7 +57,16 @@ def test_the_defaults_are_the_wnba_fit(poss, priors) -> None:
     assert got.height > 100 and got["as_of"].unique().to_list() == [_ASOF]
     assert (got["last_game_date"] < _ASOF).all()
     assert got.equals(nba_current_impact(poss, priors, _ASOF, params=WNBA_CURRENT_IMPACT_PARAMS))
-    assert _diff(got, nba_current_impact(poss, priors, _ASOF)) > 0.05  # the NBA constants give another answer
+    nba = nba_current_impact(poss, priors, _ASOF, params=CurrentImpactParams())
+    assert _diff(got, nba) > 0.05  # the NBA constants give another answer
+
+
+def test_the_nba_entry_points_refuse_wnba_games_at_nba_defaults(poss, priors) -> None:
+    """Called on WNBA possessions without WNBA settings, the NBA functions raise instead of using NBA ones."""
+    with pytest.raises(ValueError, match="pass params, or call wnba_current_impact"):
+        nba_current_impact(poss, priors, _ASOF)
+    with pytest.raises(ValueError, match="pass pad_poss, or call wnba_current_impact_prior"):
+        current_impact_prior(poss.head(0), poss.head(0), poss, poss.head(0), None, _ASOF)  # type: ignore[arg-type]
 
 
 def test_the_first_season_uses_the_wnba_noise_fallback(poss, priors) -> None:
