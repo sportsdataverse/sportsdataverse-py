@@ -824,6 +824,20 @@ def test_sack_touchdown_is_a_sack(prepared_2026: pl.DataFrame) -> None:
     assert MODULE._plays(st)["_play"].to_list() == ["sack"]
 
 
+def test_sack_touchdown_is_valued_as_a_defensive_touchdown(prepared_2026: pl.DataFrame) -> None:
+    """A "Sack Touchdown" row is valued like any defensive touchdown, not cleared as a score with no touchdown
+    type (which would drop the sack from the rush model)."""
+    row = prepared_2026.filter(pl.col("type.text") == "Interception Return Touchdown")["_row"][0]
+    frame = prepared_2026.drop("try_wpa")
+    relabeled = frame.with_columns(
+        pl.when(pl.col("_row") == row).then(pl.lit("Sack Touchdown")).otherwise(pl.col("type.text")).alias("type.text")
+    )
+    cols = ["wpa", "try_wpa"]
+    want, got = (MODULE._touchdown_wpa(f).filter(pl.col("_row") == row).select(cols) for f in (frame, relabeled))
+    assert got["wpa"].null_count() == 0
+    assert got.equals(want)
+
+
 def test_split_needs_air_yards_and_direction(prepared_2026: pl.DataFrame) -> None:
     """``auto`` picks ``split`` only when at least half the completions carry both what the split frame keeps a
     completion on (air yards and a pass direction); without directions it falls to ``pass``, and an explicit

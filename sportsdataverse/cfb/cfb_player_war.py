@@ -195,7 +195,12 @@ _RANK = {"qb": 0, "pass": 1, "split": 2}
 #: Scrimmage touchdowns by the offense and by the defense (ESPN ``type.text``; return touchdowns on kicks are
 #: never model plays).
 _TD_OFFENSE = ("Passing Touchdown", "Rushing Touchdown", "Fumble Recovery (Own) Touchdown")
-_TD_DEFENSE = ("Interception Return Touchdown", "Fumble Recovery (Opponent) Touchdown", "Fumble Return Touchdown")
+_TD_DEFENSE = (
+    "Interception Return Touchdown",
+    "Fumble Recovery (Opponent) Touchdown",
+    "Fumble Return Touchdown",
+    "Sack Touchdown",
+)
 
 #: Output columns of :func:`cfb_player_war`, in order. The interval columns are null without resampling.
 CFB_PLAYER_WAR_SCHEMA: dict[str, type[pl.DataType]] = {
