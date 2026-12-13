@@ -20,7 +20,7 @@ other basketball season tables. A playoff or play-in game gets an expectation fr
 season, with nothing to leave out. ESPN also files the pros' All-Star weekend games (the All-Star
 games, and the NBA's Rising Stars USA v World of 2018-2020) as ``season_type`` 2, under teams of
 their own (Western Conf All-Stars, Team Stripes, World, Team WNBA, TEAM CLARK); every row of a game
-with such a team is dropped from both tables (:data:`EXHIBITION_SHARE`). The NBA Cup and WNBA
+between such teams is dropped from both tables (:data:`EXHIBITION_SHARE`). The NBA Cup and WNBA
 Commissioner's Cup finals, which the leagues leave out of the regular-season record, are
 ``season_type`` 2 games between two franchises; ESPN's schedule types them ``CC`` (the All-Star
 games ``ALLSTAR``), and a game the schedule gives one of :data:`EXHIBITION_TYPES` is dropped too.
@@ -101,7 +101,7 @@ LEAGUES = ("nba", "wnba", "mbb", "wbb")
 # so the cut is relative to the season: a quarter of the median keeps every team early in a season,
 # when all of them have played only a few games, and a one-game input whole.
 #: A pro team with fewer than this share of its season's median ``season_type`` 2 games per team is
-#: an exhibition team, and every row of a game it played is dropped.
+#: an exhibition team, and every row of a game whose every team is one is dropped.
 EXHIBITION_SHARE = 0.25
 # The schedule release's type_abbreviation of a season_type 2 game (load_{nba,wnba}_schedule, NBA 2002-2027
 # and WNBA 2002-2026, checked 2026-12-12): STD for a franchise game, ALLSTAR for the All-Star games (NBA 24,
@@ -223,7 +223,7 @@ def _drop_exhibitions(player_box: pl.DataFrame, schedule: pl.DataFrame | None = 
         .join(thin, on=["season", "team_id"])
         .group_by("game_id")
         .agg(pl.col("_thin").all())
-        .filter(pl.col("_thin"))
+        .filter(pl.col("_thin") == True)  # noqa: E712
         .select("game_id")
     )
     if schedule is not None:
@@ -248,14 +248,15 @@ def player_game_box_rows(
 
     Returns:
         :data:`PLAYER_GAME_ROWS_SCHEMA` rows, one per player-game with minutes above 0 and not
-        ``did_not_play``. A pro game with an exhibition team (one with fewer than
+        ``did_not_play``. A pro game between exhibition teams (each with fewer than
         :data:`EXHIBITION_SHARE` of the season's median ``season_type`` 2 games per team), or one
         ``schedule`` types as one of :data:`EXHIBITION_TYPES` (the All-Star games and the Cup
-        finals), has no rows. ``usg_pct`` (and ``team_uses``) is null for a team-game where a played player lacks
-        FGA, FTA or turnovers.
+        finals), has no rows. ``usg_pct`` (and ``team_uses``) is null for a team-game where a
+        played player lacks FGA, FTA or turnovers.
 
     Raises:
         ValueError: If ``league`` is not one of the four.
+        polars.exceptions.ColumnNotFoundError: If ``schedule`` lacks a column named above.
     """
     _check_league(league)
     if player_box.is_empty():

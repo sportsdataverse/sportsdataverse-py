@@ -262,10 +262,23 @@ def test_lebron_2024_reads_71_games() -> None:
     assert lebron["games"] == 71 and lebron["team_id"] == 13
 
 
-def test_the_count_rule_keeps_a_cut_of_the_season_whole() -> None:
-    # the rows of five teams' players: the other teams appear thinly, always opposite a franchise, so
-    # nothing but the All-Star game (thin on both sides) drops
+def test_the_count_rule_keeps_a_thin_team_opposite_a_franchise() -> None:
+    # five teams' rows, plus another team's rows in two of its games against them (as a traded player's
+    # rows bring his old team into a cut of the season): that team is thin, but a franchise is opposite,
+    # so only the All-Star game (thin on both sides) drops
     box = pl.read_parquet(FIX / f"{LEAGUE_SEASON}.parquet")
-    keep = box.filter(pl.col("season_type") == 2)["team_id"].unique().sort().head(5).implode()
-    cut = box.filter(pl.col("team_id").is_in(keep) | (pl.col("game_id") == ALL_STAR))
-    assert _games(cut) - _games(player_game_box_rows(cut, league="wnba")) == {ALL_STAR}
+    reg = box.filter(pl.col("season_type") == 2)
+    keep = reg["team_id"].unique().sort().head(5)
+    kept_games = reg.filter(pl.col("team_id").is_in(keep.implode()))["game_id"].unique().implode()
+    other = reg.filter(pl.col("game_id").is_in(kept_games) & (pl.col("team_id").is_in(keep.implode()) == False))  # noqa: E712
+    thin_team = other["team_id"][0]
+    thin_games = other.filter(pl.col("team_id") == thin_team)["game_id"].unique().sort().head(2)
+    assert thin_games.len() == 2
+    cut = box.filter(
+        pl.col("team_id").is_in(keep.implode())
+        | (pl.col("game_id") == ALL_STAR)
+        | ((pl.col("team_id") == thin_team) & pl.col("game_id").is_in(thin_games.implode()))
+    )
+    rows = player_game_box_rows(cut, league="wnba")
+    assert _games(cut) - _games(rows) == {ALL_STAR}
+    assert rows.filter(pl.col("team_id") == thin_team)["game_id"].n_unique() == 2

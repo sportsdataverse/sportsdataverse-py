@@ -481,7 +481,7 @@ minutes; `<s>_exp` scales that by the game's usage and minutes against his seaso
 (a Poisson model fitted on earlier seasons, scored on later held-out ones). Both use the
 season without this game (over the regular season (a playoff or play-in game is measured against it)), so a game is never in its own baseline.
 `<s>_exp` is null before the model's first held-out season and where a usage is unknown.
-An All-Star weekend game or the NBA Cup / WNBA Commissioner's Cup final (ESPN files both as regular-season games) has no row.
+An All-Star weekend game or the Commissioner's Cup final (ESPN files both as regular-season games) has no row.
 
 **Parameters**
 

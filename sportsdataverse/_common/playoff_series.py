@@ -440,11 +440,13 @@ def playoff_series_players(
         series. ``games`` and the totals count the games played (not marked did-not-play, with
         minutes or any box count; a 0.0-minute cameo with a stat counts); ``<stat>_pg`` divides
         by those games, ``reg_<stat>_pg`` is the same over the player's regular season (every
-        team played for; null with no regular-season game) and ``<stat>_pg_diff`` is series
+        team played for, without the exhibitions: the All-Star games and, with ``schedule``, the
+        Cup final; null with no regular-season game) and ``<stat>_pg_diff`` is series
         minus regular season. ``ts_pct`` is true shooting, ``PTS / (2 * (FGA + 0.44 * FTA))``.
 
     Raises:
-        polars.exceptions.ColumnNotFoundError: If ``player_box`` lacks a column named above.
+        polars.exceptions.ColumnNotFoundError: If ``player_box`` or ``schedule`` lacks a column
+            named above.
 
     See Also:
         :func:`playoff_series_games`, :func:`playoff_series_teams`.
@@ -454,7 +456,6 @@ def playoff_series_players(
 
             from sportsdataverse.nba import load_nba_player_boxscore, load_nba_schedule
             from sportsdataverse._common.playoff_series import playoff_series_games, playoff_series_players
-            games = playoff_series_games(load_nba_schedule([2025]), league="nba")
             schedule = load_nba_schedule([2025])
             players = playoff_series_players(
                 playoff_series_games(schedule, league="nba"), load_nba_player_boxscore([2025]), schedule
@@ -462,6 +463,8 @@ def playoff_series_players(
     """
     finals = games.filter(pl.col("completed") == True)
     finals = finals.select("season", "series_id", "game_id")
+    if finals.height == 0 or player_box.is_empty():
+        return pl.DataFrame(schema=SERIES_PLAYERS_SCHEMA)
     box = _drop_exhibitions(player_box, schedule)
     return player_box_totals(finals, box, key="series_id", on=["game_id"], schema=SERIES_PLAYERS_SCHEMA)
 

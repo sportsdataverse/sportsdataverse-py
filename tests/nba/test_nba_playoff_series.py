@@ -215,6 +215,12 @@ def test_the_cup_final_leaves_the_regular_season_baseline_with_the_schedule() ->
     assert j.filter(in_final).height == moved.height
 
 
+def test_an_empty_player_box_gives_the_empty_schema() -> None:
+    # a season whose player box is not out yet: no rows, no columns to drop exhibitions from
+    out = playoff_series_players(_games("nba"), pl.DataFrame())
+    assert out.height == 0 and out.schema == pl.Schema(SERIES_PLAYERS_SCHEMA)
+
+
 def test_wins_to_clinch() -> None:
     assert wins_to_clinch("nba", 2025, final=False) == 4
     assert wins_to_clinch("nba", 2002, final=False) is None
