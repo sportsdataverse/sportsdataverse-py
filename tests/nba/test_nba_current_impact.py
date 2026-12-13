@@ -223,6 +223,15 @@ def test_degenerate_previous_season_noise_falls_back(poss, priors, monkeypatch) 
     assert seen == [None, None] and out["current_impact"].is_finite().all()
 
 
+def test_none_noise_resets_to_the_fallback_not_an_older_seasons() -> None:
+    """Seasons with variances 2, then none usable: the third runs at the fallback, not the first's 2."""
+    f = CurrentImpactFilter(CurrentImpactParams(noise_var_fallback=1.2))
+    f.start_season([1, 2], 2.0)
+    assert f._noise == 2.0
+    f.start_season([1, 2], None)
+    assert f._noise == 1.2
+
+
 def test_window_prior_drops_a_window_game_without_possessions() -> None:
     """Box lines and on-court counts come from the same games: a log-only game changes nothing."""
     lp = pl.read_parquet(_D38 / "nba_player_logs_2024_slice.parquet")

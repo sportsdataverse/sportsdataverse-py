@@ -467,6 +467,13 @@ def main(argv: list[str] | None = None) -> int:
     setattr(_d38, "LG", _d38.LEAGUES[a.league])  # the input readers and the box-prior padding
     BASELINE_PENALTY_GRID = BASELINE_PENALTY_GRIDS[a.league]
     a.raw = a.raw or _d38.LG.raw
+    # one directory, one league: its cached inputs, gate rows and tuned penalties are that league's
+    mark = a.out / "league.txt"
+    if mark.exists() and mark.read_text(encoding="utf-8").strip() != a.league:
+        raise SystemExit(f"{a.out} holds league {mark.read_text(encoding='utf-8').strip()}; use another directory")
+    if a.stage != "report":
+        a.out.mkdir(parents=True, exist_ok=True)
+        mark.write_bytes(a.league.encode())
     if a.stage == "inputs":
         inputs(a.out, a.d38, a.poss_dir, a.raw)
     elif a.stage == "fit":

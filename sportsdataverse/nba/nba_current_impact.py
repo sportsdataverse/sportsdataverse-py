@@ -266,8 +266,8 @@ class CurrentImpactFilter:
         self.m[-1] = self._level
         self.cov[-1, -1] = self.params.level_sd**2
         self._since = 0.0
-        if noise_var is not None:
-            self._noise = float(noise_var)
+        # None (no usable previous season) is the fallback, never an older season's variance
+        self._noise = self.params.noise_var_fallback if noise_var is None else float(noise_var)
         self.set_prior(self._prior)
 
     def end_season(self) -> None:

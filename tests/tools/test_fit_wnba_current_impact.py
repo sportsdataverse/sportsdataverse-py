@@ -182,6 +182,14 @@ def test_the_league_flag_sets_the_tools(tmp_path, report) -> None:
         fit._d38.LG, fit.BASELINE_PENALTY_GRID = fit._d38.LEAGUES["nba"], fit.BASELINE_PENALTY_GRIDS["nba"]
 
 
+def test_a_directory_keeps_its_league(tmp_path) -> None:
+    """A WNBA run refuses a directory an NBA run wrote (its cached inputs, gate rows, tuned penalties)."""
+    (tmp_path / "league.txt").write_bytes(b"nba")
+    with pytest.raises(SystemExit, match="holds league nba"):
+        fit.main(["report", str(tmp_path), "--league", "wnba"])
+    fit._d38.LG, fit.BASELINE_PENALTY_GRID = fit._d38.LEAGUES["nba"], fit.BASELINE_PENALTY_GRIDS["nba"]
+
+
 def test_gate_covers_every_method_date_and_possession(gate) -> None:
     """Observed: 20 seasons, 9 methods, the same possessions per method, at least 8 dates a season (2020)."""
     assert set(gate["method"].unique()) == _METHODS
