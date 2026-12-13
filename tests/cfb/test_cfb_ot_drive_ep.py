@@ -18,7 +18,7 @@ import numpy as np
 import polars as pl
 import pytest
 
-from sportsdataverse.cfb.cfb_pbp import CFBPlayProcess, _ot_drive_ep_on
+from sportsdataverse.cfb.cfb_pbp import CFBPlayProcess, _ot_drive_ep_on, _penalty_typed_try
 from sportsdataverse.cfb.cfb_wp_overtime import _drive_probs, ot_drive_ep, ot_drive_rows
 
 FIX = Path(__file__).parent / "fixtures"
@@ -35,9 +35,11 @@ def test_drive_ep_is_seven_per_touchdown_and_three_per_field_goal():
 def test_drive_ep_fills_a_missing_down_and_distance_and_reads_zero_to_go_as_goal():
     # a missing down is 1st, a missing distance 10 (or goal to go); ESPN's "2nd & 0" end state inside
     # the 10 (252812711: "2nd & 0 at the 6") is goal to go, not 1 to go
-    filled = ot_drive_ep([25, 6, 6], [np.nan, 1, 2], [np.nan, np.nan, 0])
-    assert filled == pytest.approx(ot_drive_ep([25, 6, 6], [1, 1, 2], [10, 6, 6]))
-    assert ot_drive_ep([30], [2], [0])[0] == pytest.approx(ot_drive_ep([30], [2], [1])[0])  # outside the 10
+    filled = ot_drive_ep([25, 6, 6, 8], [np.nan, 1, 2, 2], [np.nan, np.nan, 0, 0])
+    assert filled == pytest.approx(ot_drive_ep([25, 6, 6, 8], [1, 1, 2, 2], [10, 6, 6, 8]))
+    # outside the 10, "& 0" is & 10, not & 1 (400869264's 1st & 0 at the 25 read 5.377)
+    assert ot_drive_ep([30], [2], [0])[0] == pytest.approx(ot_drive_ep([30], [2], [10])[0])
+    assert ot_drive_ep([25], [1], [0])[0] == pytest.approx(EP_25, abs=0.001)
 
 
 def test_drive_ep_falls_with_the_yards_and_holds_past_midfield():
@@ -68,8 +70,8 @@ def test_drive_rows_are_the_possession_periods(season, period, drive):
 
 
 @lru_cache(maxsize=None)
-def _ot(name: str) -> pl.DataFrame:
-    """A committed ESPN summary through the full pipeline (offline); its overtime rows."""
+def _game(name: str) -> pl.DataFrame:
+    """A committed ESPN summary through the full pipeline (offline)."""
     path = FIX / name
     with gzip.open(path, "rt", encoding="utf-8") if path.suffix == ".gz" else path.open(encoding="utf-8") as fh:
         summary = json.load(fh)
@@ -78,7 +80,20 @@ def _ot(name: str) -> pl.DataFrame:
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
         proc.run_processing_pipeline(fourth_down_probs=False, two_pt_probs=False)
-    return proc.plays_frame.filter(pl.col("period") >= 5)
+    return proc.plays_frame
+
+
+def _ot(name: str) -> pl.DataFrame:
+    """The game's overtime rows."""
+    return _game(name).filter(pl.col("period") >= 5)
+
+
+def test_regulation_rows_keep_the_float32_ep_arithmetic():
+    # the override must not widen the EP model's float32 output: regulation EPA would then be
+    # computed in float64 and move by up to 3e-7 against a run without overtime (29 of 169 rows here)
+    epa = _game("summary_401524025_trimmed.json.gz").filter(pl.col("period") <= 4)["EPA"].drop_nulls()
+    assert epa.len() > 100
+    assert (epa.cast(pl.Float32).cast(pl.Float64) == epa).all()
 
 
 def _row(name: str, text: str, ytg: int | None = None) -> dict:
@@ -176,12 +191,35 @@ def test_overtime_goal_to_go_end_takes_the_next_snaps_value():
     assert row["EP_end"] == pytest.approx(5.2616, abs=0.001)
 
 
+@pytest.mark.parametrize(
+    ("period", "prev", "text", "pinned"),
+    [
+        (5, "Passing Touchdown", "J.Smith pass attempt failed, PENALTY X offside", True),
+        (9, "Passing Touchdown", "J.Smith pass attempt failed, PENALTY X offside", True),  # shootout period
+        (5, "Rushing Touchdown", "TWO-POINT CONVERSION ATTEMPT, J.Smith pass failed, PENALTY X holding", True),
+        (4, "Passing Touchdown", "J.Smith pass attempt failed, PENALTY X offside", False),  # regulation
+        (5, "Rush", "J.Smith pass attempt failed, PENALTY X offside", False),  # no touchdown before it
+        (5, "Passing Touchdown", "PENALTY X holding on the conversion try", False),  # names no attempt
+    ],
+)
+def test_penalty_typed_try_is_an_overtime_penalty_after_a_touchdown_naming_the_attempt(period, prev, text, pinned):
+    frame = pl.DataFrame(
+        {
+            "period": [period] * 3,
+            "season": [2020] * 3,
+            "type.text": [prev, "Timeout", "Penalty"],
+            "text": ["TD", "Timeout", text],
+        }
+    )
+    assert frame.select(_penalty_typed_try()).to_series().to_list() == [False, False, pinned]
+
+
 def test_overtime_try_typed_penalty_is_pinned_as_a_try():
     # 400869817 (2017): the touchdown row already books the failed two ("(Two-Point Run Conversion
     # Failed)", 6); the try ESPN re-filed as "Penalty" read as 1st and 3 at the 3 (EP 5.97, EPA -5.97)
     row = _row("summary_400869817.json", "Fourcade, Chase pass attempt failed")
     assert row["type.text"] == "Penalty"
-    assert (row["EP_start"], row["EP_end"], row["EPA"]) == (0.92, 0.92, 0.0)
+    assert (row["EP_start"], row["EP_end"], row["EPA"]) == pytest.approx((0.92, 0.92, 0.0), abs=1e-6)
 
 
 def test_overtime_penalty_counterfactual_takes_the_drive_model():

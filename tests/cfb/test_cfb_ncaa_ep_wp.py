@@ -836,7 +836,7 @@ def test_synthesized_overtime_possessions_match_espn():
         assert m[a].is_finite().fill_null(False).all() and m[f"espn_{a}"].is_finite().fill_null(False).all(), a
     for a in ("ep_before", "wp_before", "wp_after"):
         assert (m[a] - m[f"espn_{a}"]).abs().max() <= 0.001, a
-    assert (m["ep_after"] - m["espn_ep_after"]).abs().mean() <= 0.46
+    assert (m["ep_after"] - m["espn_ep_after"]).abs().mean() <= 0.46 + 1e-6  # ESPN stores the try as float32 6.92
 
 
 # ---------------------------------------------------------------- round-2 review rules

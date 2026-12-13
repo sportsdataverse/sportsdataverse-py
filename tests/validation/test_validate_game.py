@@ -414,7 +414,7 @@ def test_ncaa_touchdown_end_rule_is_capped_at_warn():
     """A game has a handful of touchdowns, so one bad source row is a large share: on the NCAA path
     ep.offense_td_end_not_realized warns and never fails the game (it stays an error elsewhere)."""
     from sportsdataverse.cfb import add_ep_wp
-    from sportsdataverse.validation.report import _WARN_ONLY
+    from sportsdataverse.validation.report import _WARN_ONLY, _as_source
 
     assert {s: set(r) for s, r in _WARN_ONLY.items()} == {"ncaa": {"ep.offense_td_end_not_realized"}}
     scored = add_ep_wp(_ncaa_frame())
@@ -424,6 +424,8 @@ def test_ncaa_touchdown_end_rule_is_capped_at_warn():
     rule = "ep.offense_td_end_not_realized"
     assert report.counts_by_rule.get(rule)
     assert rule in {f.rule_id for f in report.warnings} and rule not in {f.rule_id for f in report.errors}
+    espn = validate_game(_as_source(broken, "ncaa"), "cfb", source="espn")  # the cap is NCAA's only
+    assert rule in {f.rule_id for f in espn.errors}
 
 
 def test_not_applicable_is_reported_and_suppresses_the_rule():

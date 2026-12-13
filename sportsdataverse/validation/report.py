@@ -392,10 +392,11 @@ NOT_APPLICABLE: dict[str, dict[str, str]] = {
 #: ``{source: {rule_id: why}}`` -- rules that run for a source but are capped at ``warn`` there.
 _WARN_ONLY: dict[str, dict[str, str]] = {
     "ncaa": {
-        # a game has 4-9 touchdowns, so one bad row (a try the page credits to the other team, a
-        # called-back touchdown still flagged) is 11-25% of the rule's rows: reassess on the 2013-26
-        # republish before it can fail a season's error share
-        "ep.offense_td_end_not_realized": "few touchdowns per game, so one source row dominates the rate",
+        # stats.ncaa.org mis-credits tries (a try row the page credits to the other team) and keeps
+        # a called-back touchdown flagged as one, so a violation here is a source artifact, not an EP
+        # bug; one would fail the whole game. Reassess on the 2013-26 republish
+        "ep.offense_td_end_not_realized": "the source mis-credits tries and keeps called-back touchdowns "
+        "flagged, so a violation is a source artifact, not an EP bug",
     },
 }
 

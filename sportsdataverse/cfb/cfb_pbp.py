@@ -798,7 +798,8 @@ def _ot_drive_ep_on(play_df: pl.DataFrame, state: tuple[str, str, str], ep: np.n
     NaN) keeps ``ep``."""
     is_ot = play_df.select(_ot_drive_rows(pl.col("period"), pl.col("season"))).to_series().to_numpy()
     ot_ep = _ot_drive_ep(*(play_df[c].cast(pl.Float64).to_numpy() for c in state))
-    return np.where(is_ot & ~np.isnan(ot_ep), ot_ep, ep)
+    # keep ep's dtype (float32) so a game's regulation rows match a run without the override
+    return np.where(is_ot & ~np.isnan(ot_ep), ot_ep, ep).astype(ep.dtype)
 
 
 # Feature orders come from each booster's published card, not restated here. The DMatrix
@@ -1264,12 +1265,17 @@ def _penalty_typed_try() -> pl.Expr:
     """A try ESPN typed "Penalty": the row right after a touchdown (clock stoppages skipped) whose
     text names the attempt (400869817, overtime 2017: "Fourcade, Chase pass attempt failed
     (intercepted), PENALTY USA offside defense ..."). Its state is the try's spot (1st and 3 at the 3),
-    so without the pin it read as a snap and counted the try a second time.
+    so without the pin it read as a snap and counted the try a second time. Every overtime
+    period, the two-point shootout included; regulation is left as it was.
     """
     t = pl.col("type.text")
     prev = pl.when(t.is_in(_CLOCK_STOPPAGES)).then(None).otherwise(t).forward_fill().shift(1)
-    attempt = pl.col("text").str.contains(r"(?i)\b(?:pass|rush|run|kick) attempt (?:failed|successful|good)|conversion")
-    return ((t == "Penalty") & prev.str.contains("Touchdown") & attempt).fill_null(False)
+    # "kick attempt good" is the fixtures' penalty-typed PAT (401112489); no fixture words one
+    # "extra point" or "PAT", so those are left out
+    attempt = pl.col("text").str.contains(
+        r"(?i)\b(?:(?:pass|rush|run|kick) attempt (?:failed|successful|good)|two[- ]point (?:\w+ )?conversion)"
+    )
+    return ((pl.col("period") >= 5) & (t == "Penalty") & prev.str.contains("Touchdown") & attempt).fill_null(False)
 
 
 #: The text of a try the defence returned for two, whatever ESPN typed the row. Shapes,
@@ -10302,10 +10308,8 @@ class CFBPlayProcess(object):
                 # sides (the model scored ESPN's placeholder start, EP ~5.4, EPA -0.7 on
                 # average over 2004-13's ~850 such rows).
                 # In overtime a try ESPN typed "Penalty" gets the same pin (_penalty_typed_try).
-                EP_start=pl.when(_penalty_before_try() | (ot_rows & _penalty_typed_try()))
-                .then(0.92)
-                .otherwise(pl.col("EP_start")),
-                EP_end=pl.when(_penalty_before_try() | (ot_rows & _penalty_typed_try()))
+                EP_start=pl.when(_penalty_before_try() | _penalty_typed_try()).then(0.92).otherwise(pl.col("EP_start")),
+                EP_end=pl.when(_penalty_before_try() | _penalty_typed_try())
                 .then(0.92)
                 .when(
                     pl.col("type.text").is_in(_TRY_TYPES)
@@ -10432,7 +10436,7 @@ class CFBPlayProcess(object):
                 # EP_between of a penalty applies. 2004-13 made kicks at 0:00 booked -0.92
                 # through the end-of-half branch, and "X extra point BLOCKED, Navy penalty
                 # 35 yard face mask" folded a spot gap in (+0.92).
-                .when(pl.col("type.text").is_in(_TRY_TYPES) | (ot_rows & _penalty_typed_try()))
+                .when(pl.col("type.text").is_in(_TRY_TYPES) | _penalty_typed_try())
                 .then(pl.col("EP_end") - pl.col("EP_start"))
                 .when(
                     (_SCORED_OR_TWO_POINT_RUSH.not_())
