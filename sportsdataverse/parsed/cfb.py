@@ -371,6 +371,7 @@ from sportsdataverse.cfb import cfb_hierarchical_ratings as cfb_hierarchical_rat
 from sportsdataverse.cfb import cfb_kickoff_out_of_bounds_spot_expr as cfb_kickoff_out_of_bounds_spot_expr  # noqa: F401
 from sportsdataverse.cfb import cfb_odds_events_crosswalk as cfb_odds_events_crosswalk  # noqa: F401
 from sportsdataverse.cfb import cfb_player_havoc as cfb_player_havoc  # noqa: F401
+from sportsdataverse.cfb import cfb_player_war as cfb_player_war  # noqa: F401
 from sportsdataverse.cfb import cfb_playoff_seeds as cfb_playoff_seeds  # noqa: F401
 from sportsdataverse.cfb import cfb_predict_games as cfb_predict_games  # noqa: F401
 from sportsdataverse.cfb import cfb_ratings as cfb_ratings  # noqa: F401
@@ -579,6 +580,7 @@ __all__ = [
     "cfb_kickoff_out_of_bounds_spot_expr",
     "cfb_odds_events_crosswalk",
     "cfb_player_havoc",
+    "cfb_player_war",
     "cfb_playoff_seeds",
     "cfb_predict_games",
     "cfb_ratings",

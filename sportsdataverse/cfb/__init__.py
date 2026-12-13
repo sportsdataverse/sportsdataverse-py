@@ -27,6 +27,7 @@ from sportsdataverse.cfb.cfb_play_participants import *
 from sportsdataverse.cfb.cfb_play_types import *
 from sportsdataverse.cfb.cfb_player_stats import *
 from sportsdataverse.cfb.cfb_player_havoc import *
+from sportsdataverse.cfb.cfb_player_war import cfb_player_war
 from sportsdataverse.cfb.cfb_game_story import *
 from sportsdataverse.cfb.cfb_game_excitement import *
 from sportsdataverse.cfb.cfb_ratings import *
