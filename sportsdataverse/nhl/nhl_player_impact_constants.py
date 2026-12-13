@@ -79,8 +79,9 @@ class ImpactConfig:
     league_xg_rate_ev: float
     league_xg_rate_pp: float
     league_xg_rate_pk: float
-    # 2024 NHL (1,119,562 design rows x 2,018 columns): game-grouped 5-fold CV with the exact solve
-    # selects 1000, inside the grid; the earlier row-level random folds selected 100.
+    # 2024 NHL all-situations design (1,119,562 rows x 2,018 columns): game-grouped 5-fold CV selects
+    # 1000, inside the grid, with either ridge solver; the earlier row-level random folds selected 100.
+    # The 5v5 (nhl_skater_war) and PWHL fits share this grid unmeasured.
     rapm_lambda_grid: list[float] = field(default_factory=lambda: [10.0, 100.0, 1000.0, 5000.0])
     penalty_goal_weight: float = 0.18
     faceoff_goal_weight: float = 0.02
