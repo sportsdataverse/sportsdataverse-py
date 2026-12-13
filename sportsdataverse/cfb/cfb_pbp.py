@@ -294,7 +294,8 @@ def _fumbler_name(text: pl.Expr, legacy: pl.Expr) -> pl.Expr:
       Darren Sproles (KSU)", stats.ncaa "to the WYO08 fumbled by #13 C.Purdy", spaced "to the TU 10
       fumbled by"). Y is taken only in the whole-name shapes (2004's "fumble by Y (TEAM)", a #NN
       jersey before it, "Last,First"): the stats.ncaa team placeholder ("fumbled by Navy at",
-      "fumbled by Old Dominion at TU 10", "fumbled by Miami (FL) at") stays null.
+      "fumbled by Old Dominion at TU 10", "fumbled by Miami (FL) at") stays null, and so does a player
+      named there without a jersey, who cannot be told from the placeholder.
     * the carrier is not read past a lateral, a hand-on chain ("A rush for 20 yards, B for 11 yards,
       fumbled" is B's, which ``legacy`` keeps) or a 2011 "reviewed and overturned" note.
     * "for a SAFETY TEAM fumbled", "for a TD Ladevin Fair fumbled": the score tag is no part of the name.
@@ -353,7 +354,7 @@ def _fumbler_name(text: pl.Expr, legacy: pl.Expr) -> pl.Expr:
                             & (
                                 head.str.contains(r",\s*" + _FUMBLER_NAME + r"\s+for\s+(?:-?\d|no gain|a loss)")
                                 == False
-                            )  # noqa: E712
+                            )
                             & (carrier.str.to_lowercase() != "team")
                         ).then(carrier),
                         # the 25-character window cuts names and clauses ("h Brown rush", "of", "acked"):
@@ -9796,6 +9797,7 @@ class CFBPlayProcess(object):
                 pl.when(
                     (pl.col("kickoff_tb") == True)
                     .and_(pl.col("text").str.contains(_KICK_PENALTY_ENFORCED_RE))
+                    .and_(pl.col("text").str.contains(r"(?i)\bno play\b") == False)  # noqa: E712  (a re-kick)
                     .and_(_last_spot_number().is_not_null()),
                 )
                 .then(100 - _last_spot_number())
