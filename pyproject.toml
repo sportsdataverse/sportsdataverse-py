@@ -72,6 +72,7 @@ dependencies = [
     "scipy>=1.10.0",
     "tqdm>=4.50.0",
     "scikit-learn>=1.0.0",
+    "threadpoolctl>=2.0.0",
     "xgboost>=2.0.0",
     "rapidfuzz>=3.13.0",
     # The `sdv` console script (sdv_cli/). cyclopts needs Python 3.11; on 3.10 (or any install
@@ -620,6 +621,8 @@ files = [
     "sportsdataverse/nfl/nfl_fourth_down.py",
     "sportsdataverse/nfl/nfl_gamescript.py",
     "sportsdataverse/nfl/nfl_kicker_rating.py",
+    "sportsdataverse/nfl/nfl_player_war.py",
+    "sportsdataverse/football/varying_intercepts.py",
     "sportsdataverse/nfl/nfl_line_grades.py",
     "sportsdataverse/nfl/nfl_ngs_constants.py",
     "sportsdataverse/nfl/nfl_ngs_tracking.py",

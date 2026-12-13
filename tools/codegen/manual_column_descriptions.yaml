@@ -53453,6 +53453,30 @@ nfl_player_props:
   stat: Projected stat name (passing_yards for QB, rushing_yards for RB, receiving_yards for WR/TE).
   team_id: Player's team nflverse abbreviation as of the projection week.
   week: Week of the projected game; only weeks strictly before it feed the projection.
+nfl_player_war:
+  air_ipa: 'Air-yards WPA added per pass (QB) or target (others): the model intercept.'
+  air_war: 'Air wins above replacement: plays x (`air_ipa` - replacement level''s).'
+  n_boot: Drive resamples behind the interval (0 when none; a resample too thin to fit is not counted).
+  pass_attempts: Targeted passes in the pass models (QBs; 0 for others).
+  player_id: 'GSIS player id (`00-00xxxxx`).'
+  player_name: The name the play-by-play gives him most often that season.
+  position: '`QB`, `RB` (RB and FB), `WR` or `TE`, from the roster.'
+  replacement_passer: 'QB pooled into the replacement level (under 10% of every team''s QB plays); null for others.'
+  replacement_receiver: Receiver past his position's league depth by targets; null for QBs.
+  replacement_rusher: Non-QB rusher past his position's league depth by rushes; null for QBs.
+  rush_attempts: Rushes in the rush models, scrambles included, sacks excluded.
+  rush_ipa: 'WPA added per rush (QBs: rushes and sacks).'
+  rush_war: Rushing wins above replacement.
+  sacks: Sacks taken, rated as rushes (QBs; 0 for others).
+  season: NFL season the WAR was fit on (regular season only; each season is fit on its own).
+  targets: Targets in the pass models (RB, WR, TE; 0 for QBs).
+  team: Team he made the most model plays for that season.
+  war: Total wins above replacement (the three parts summed).
+  war_lower: '2.5th percentile of `war` over the drive resamples; null when `n_boot` is 0.'
+  war_sd: 'Standard deviation of `war` over the drive resamples; null when `n_boot` is 0.'
+  war_upper: '97.5th percentile of `war` over the drive resamples; null when `n_boot` is 0.'
+  yac_ipa: Yards-after-catch WPA added per pass or target.
+  yac_war: Yards-after-catch wins above replacement.
 nfl_predict_games:
   away_team_id: Away team nflverse abbreviation (character; the ratings `team_id` join key).
   exp_margin: Expected home scoring margin in points (points_per_net * net rating differential + the fitted home-field advantage
