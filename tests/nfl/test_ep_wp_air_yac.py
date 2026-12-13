@@ -34,6 +34,8 @@ port applies the main-branch formula to overtime rows too — pinned by
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import numpy as np
 import polars as pl
 import pytest
@@ -383,49 +385,114 @@ def test_air_wpa_zero_yac_completion_overrides(stub_air_scorers: None) -> None:
     assert _col(out, "yac_wpa", 7) == 0.0
 
 
-def test_air_wpa_clock_expiry_zeroes_air_wp(stub_air_scorers: None) -> None:
-    """half_seconds - 5.704673 <= 0 -> airWP = 0 -> air_wpa = -wp."""
-    df = _frame(
-        [
-            dict(
-                yardline_100=50.0,
-                air_yards=10.0,
-                half_seconds_remaining=4.0,
-                ep=1.0,
-                epa=0.5,
-                complete_pass=1.0,
-                yards_after_catch=2.0,
-                wp=0.5,
-                wpa=0.1,
-            ),
-        ]
-    )
-    out = _derive_air_yac_wpa(df)
-    assert out["air_wpa"][0] == pytest.approx(-0.5)
+@pytest.fixture()
+def recorded_air_states(monkeypatch: pytest.MonkeyPatch) -> list[pl.DataFrame]:
+    """Stub the WP scorer at 0.55 and keep every feature frame it scores (air state, after 7, after 6)."""
+    calls: list[pl.DataFrame] = []
+
+    def fake_wp_naive(feat: pl.DataFrame) -> np.ndarray:
+        calls.append(feat)
+        return np.full(feat.height, 0.55, dtype=np.float64)
+
+    monkeypatch.setattr(ep_wp, "_score_wp_naive", fake_wp_naive)
+    return calls
 
 
-def test_wpa_overtime_rows_use_main_branch_formula(stub_air_scorers: None) -> None:
-    """nflfastR's OT air-WP branch is dead code (L1907 re-assignment overwrites
-    it), so a qtr==5 pass must get the plain main-branch air_wpa."""
-    df = _frame(
-        [
-            dict(
-                qtr=5.0,
-                yardline_100=50.0,
-                air_yards=10.0,
-                ydstogo=8.0,
-                down=1.0,
-                ep=1.0,
-                epa=0.5,
-                complete_pass=1.0,
-                yards_after_catch=2.0,
-                wp=0.5,
-                wpa=0.1,
-            ),
-        ]
+def _pass(**kw: object) -> dict:
+    base: dict = dict(air_yards=5.0, complete_pass=1.0, yards_after_catch=3.0, wp=0.5, wpa=0.1)
+    base.update(kw)
+    return base
+
+
+def test_air_state_moves_the_ball(recorded_air_states: list[pl.DataFrame]) -> None:
+    """2nd & 10 at the 50: a 6-yard throw is 3rd & 4 at the 44; a 12-yard throw is 1st & 10 at the 38."""
+    _derive_air_yac_wpa(_frame([_pass(down=2.0, air_yards=6.0), _pass(down=2.0, air_yards=12.0)]))
+    air = recorded_air_states[0]
+    assert air["yardline_100"].to_list() == [44.0, 38.0]
+    assert air["down"].to_list() == [3.0, 1.0]
+    assert air["ydstogo"].to_list() == [4.0, 10.0]
+    assert air["game_seconds_remaining"].to_list() == pytest.approx([3300.0 - 5.704673] * 2)
+
+
+def test_air_state_line_to_gain_capped_by_goal_and_ball_kept_in_field(recorded_air_states: list[pl.DataFrame]) -> None:
+    """ydstogo cannot pass the goal line; a throw behind the own goal line is valued at the 99."""
+    _derive_air_yac_wpa(
+        _frame([_pass(yardline_100=8.0, ydstogo=8.0, air_yards=3.0), _pass(yardline_100=97.0, air_yards=-5.0)])
     )
-    out = _derive_air_yac_wpa(df)
+    air = recorded_air_states[0]
+    assert air["yardline_100"].to_list() == [5.0, 99.0]
+    assert air["ydstogo"].to_list() == [5.0, 15.0]
+
+
+def test_turnover_on_downs_flips_the_whole_state(recorded_air_states: list[pl.DataFrame]) -> None:
+    """4th & 10, a 6-yard throw from the 40: the other team has 1st & 10 at its 66, leading by 7."""
+    out = _derive_air_yac_wpa(
+        _frame(
+            [_pass(yardline_100=40.0, down=4.0, air_yards=6.0, score_differential=-7.0, posteam_timeouts_remaining=1.0)]
+        )
+    )
+    air = recorded_air_states[0].row(0, named=True)
+    assert (air["yardline_100"], air["down"], air["ydstogo"]) == (66.0, 1.0, 10.0)
+    assert (air["score_differential"], air["home"], air["receive_2h_ko"]) == (7.0, 0.0, 1.0)
+    assert (air["posteam_timeouts_remaining"], air["defteam_timeouts_remaining"]) == (3.0, 1.0)
+    assert out["air_wpa"][0] == pytest.approx(0.45 - 0.5)
+
+
+def test_end_zone_catch_is_a_touchdown_after_the_try(recorded_air_states: list[pl.DataFrame]) -> None:
+    """A 2023 catch in the end zone: air_wp = 1 - (0.96 WP(after 7) + 0.04 WP(after 6)), the other team at its 75."""
+    out = _derive_air_yac_wpa(_frame([_pass(yardline_100=12.0, air_yards=15.0, score_differential=3.0)]))
+    _, after7, after6 = recorded_air_states
+    assert after7["score_differential"][0] == -10.0 and after6["score_differential"][0] == -9.0
+    assert (after7["yardline_100"][0], after7["down"][0], after7["home"][0]) == (75.0, 1.0, 0.0)
+    assert out["air_wpa"][0] == pytest.approx(1.0 - 0.55 - 0.5)
+
+
+@pytest.mark.parametrize(("season", "start"), [(2010, 72.0), (2015, 78.0), (2023, 75.0), (2024, 70.0), (2026, 69.0)])
+def test_after_td_kickoff_start_by_regime(recorded_air_states: list[pl.DataFrame], season: int, start: float) -> None:
+    _derive_air_yac_wpa(_frame([_pass(season=season, yardline_100=5.0, air_yards=5.0)]))
+    assert recorded_air_states[1]["yardline_100"][0] == start
+
+
+def test_regulation_ends_on_the_score(recorded_air_states: list[pl.DataFrame]) -> None:
+    """At the 4th-quarter gun the score decides: leading 1, trailing 0, tied 0.5, a TD try still played."""
+    gun = dict(qtr=4.0, game_seconds_remaining=3.0, half_seconds_remaining=3.0)
+    rows = [_pass(**gun, score_differential=d) for d in (3.0, -3.0, 0.0)]
+    rows.append(_pass(**gun, score_differential=-6.0, yardline_100=5.0, air_yards=7.0))
+    out = _derive_air_yac_wpa(_frame(rows))
+    assert (out["air_wpa"] + out["wp"]).to_list() == pytest.approx([1.0, 0.0, 0.5, 0.96 * 1.0 + 0.04 * 0.5])
+
+
+def test_half_clock_clamps_at_zero_instead_of_zeroing_air_wp(recorded_air_states: list[pl.DataFrame]) -> None:
+    """v5 set air WP to 0 when the half ran out; master scores the state with the clock at 0."""
+    out = _derive_air_yac_wpa(_frame([_pass(qtr=2.0, half_seconds_remaining=4.0, game_seconds_remaining=1804.0)]))
+    air = recorded_air_states[0]
+    assert air["half_seconds_remaining"][0] == 0.0
+    assert air["game_seconds_remaining"][0] == 1800.0  # first-half game clock floored at the half
     assert out["air_wpa"][0] == pytest.approx(0.55 - 0.5)
+
+
+def test_overtime_uses_the_moved_ball_state(recorded_air_states: list[pl.DataFrame]) -> None:
+    """Overtime rows go through the regulation scorer on the moved ball; an end-zone catch is valued at the 1."""
+    ot = dict(qtr=5.0, game_seconds_remaining=500.0, half_seconds_remaining=500.0)
+    out = _derive_air_yac_wpa(_frame([_pass(**ot, yardline_100=20.0, air_yards=25.0)]))
+    assert recorded_air_states[0]["yardline_100"][0] == 1.0
+    assert out["air_wpa"][0] == pytest.approx(0.55 - 0.5)
+
+
+def test_regular_season_overtime_ends_on_the_score(recorded_air_states: list[pl.DataFrame]) -> None:
+    gun = dict(qtr=5.0, game_seconds_remaining=3.0, half_seconds_remaining=3.0, score_differential=0.0)
+    out = _derive_air_yac_wpa(_frame([_pass(**gun, season_type=t) for t in ("REG", "POST")]))
+    assert (out["air_wpa"] + out["wp"]).to_list() == pytest.approx([0.5, 0.55])
+
+
+def test_air_wpa_matches_nflfastr_master_on_real_rows() -> None:
+    """975 real nflverse regulation passes (2010/13/19/24/25) against nflfastR master's own
+    add_air_yac_wp_variables, run with sdv-py's WP booster (record_air_wp_oracle.R)."""
+    rows = pl.read_parquet(Path(__file__).parents[1] / "fixtures" / "nfl_ep_wp" / "air_wp_rows.parquet")
+    out = _derive_air_yac_wpa(rows)
+    assert out["air_wpa"].null_count() == rows["nflfastr_air_wpa"].null_count() == 0
+    np.testing.assert_allclose(out["air_wpa"].to_numpy(), rows["nflfastr_air_wpa"].to_numpy(), atol=1e-7)
+    np.testing.assert_allclose(out["yac_wpa"].to_numpy(), rows["nflfastr_yac_wpa"].to_numpy(), atol=1e-7)
 
 
 def test_air_wpa_all_columns_float64_and_totals_reset(stub_air_scorers: None) -> None:
@@ -555,7 +622,7 @@ def test_receive_2h_ko_derived_on_full_frame(monkeypatch: pytest.MonkeyPatch) ->
     captured: dict = {}
 
     def fake_wp_naive(feat: pl.DataFrame) -> np.ndarray:
-        captured["r2k"] = feat["receive_2h_ko"].to_list()
+        captured.setdefault("r2k", feat["receive_2h_ko"].to_list())  # first call: the air state
         return np.full(feat.height, 0.55, dtype=np.float64)
 
     monkeypatch.setattr(ep_wp, "calculate_expected_points", fake_cep)
