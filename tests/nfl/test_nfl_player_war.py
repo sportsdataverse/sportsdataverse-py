@@ -266,6 +266,31 @@ def test_fitter_recovers_simulated_effects() -> None:
     assert fit.sd[0] == pytest.approx(0.5, rel=0.3)
 
 
+@pytest.mark.parametrize(
+    ("y", "X", "g", "match"),
+    [
+        (np.ones(4), np.ones(4), np.array([0, 0, 1, 1]), "2-D"),
+        (np.ones((4, 1)), np.ones((4, 1)), np.array([0, 0, 1, 1]), "1-D"),
+        (np.arange(4.0), np.ones((4, 1)), np.array([0, 0, 1, 50_000_000]), "no rows"),
+        (np.arange(4.0), np.ones((4, 1)), np.array([[0, 0, 1, 1]]), "shape"),
+    ],
+)
+def test_fitter_rejects_bad_shapes(y: np.ndarray, X: np.ndarray, g: np.ndarray, match: str) -> None:
+    with pytest.raises(ValueError, match=match):
+        fit_varying_intercepts(y, X, [g])
+
+
+def test_fitter_is_shift_invariant_for_a_large_mean() -> None:
+    # a mean of 2**30 cancels the penalized RSS subtraction; the fit must match the centered one
+    rng = np.random.default_rng(3)
+    g: np.ndarray = np.repeat(np.arange(20), 10)
+    y = rng.normal(size=200) + rng.normal(size=20)[g]
+    small = fit_varying_intercepts(y, np.ones((200, 1)), [g])
+    big = fit_varying_intercepts(y + 2.0**30, np.ones((200, 1)), [g])
+    np.testing.assert_allclose(big.effects[0], small.effects[0], atol=1e-6)
+    assert big.sigma == pytest.approx(small.sigma, rel=1e-6)
+
+
 def test_fitter_drops_collinear_column() -> None:
     rng = np.random.default_rng(2)
     n = 500
@@ -478,9 +503,15 @@ def test_no_regular_season_is_empty(pbp: pl.DataFrame, rosters: pl.DataFrame) ->
     assert out.height == 0 and out.schema == pl.Schema(NFL_PLAYER_WAR_SCHEMA)
 
 
-def test_sparse_air_wpa_season_is_skipped(pbp: pl.DataFrame, rosters: pl.DataFrame) -> None:
-    # 2003 in the release: air WPA on 3 plays. Keep it on a few completions only.
-    sparse = pbp.with_columns(pl.when(pl.int_range(pl.len()) < 50).then(pl.col("air_wpa")).alias("air_wpa"))
+@pytest.mark.parametrize("missing", [None, float("nan")])
+def test_sparse_air_wpa_season_is_skipped(pbp: pl.DataFrame, rosters: pl.DataFrame, missing: float | None) -> None:
+    # 2003 in the release: air WPA on 3 plays. Keep it on a few completions only; NaN counts as missing.
+    sparse = pbp.with_columns(
+        pl.when(pl.int_range(pl.len()) < 50)
+        .then(pl.col("air_wpa"))
+        .otherwise(pl.lit(missing, pl.Float64))
+        .alias("air_wpa")
+    )
     assert sparse["air_wpa"].is_not_null().sum() > 0
     with pytest.warns(UserWarning, match="under half its completions"):
         out = nfl_player_war(sparse, rosters)

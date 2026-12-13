@@ -102,16 +102,19 @@ def _checked(
     """Validated float arrays, integer codes, level counts, the identifiable X columns and the REML dof."""
     y = np.asarray(y, dtype=np.float64)
     X = np.asarray(X, dtype=np.float64)
+    if y.ndim != 1 or X.ndim != 2:
+        raise ValueError(f"y must be 1-D and X 2-D, got {y.ndim}-D and {X.ndim}-D")
     n = y.shape[0]
     if n == 0 or X.shape[0] != n:
         raise ValueError(f"y has {n} rows and X has {X.shape[0]}; both must be equal and non-zero")
     codes = [np.asarray(g, dtype=np.int64) for g in groups]
     sizes = []
     for k, g in enumerate(codes):
-        if g.shape[0] != n:
-            raise ValueError(f"grouping factor {k} has {g.shape[0]} rows, expected {n}")
-        size = int(g.max()) + 1 if g.size else 0
-        if size == 0 or np.bincount(g, minlength=size).min() == 0:
+        if g.ndim != 1 or g.shape[0] != n:
+            raise ValueError(f"grouping factor {k} has shape {g.shape}, expected ({n},)")
+        size = int(g.max()) + 1
+        # a code outside 0..n-1 leaves a level empty; reject it before bincount allocates that many bins
+        if g.min() < 0 or size > n or np.bincount(g, minlength=size).min() == 0:
             raise ValueError(f"grouping factor {k} has a level with no rows")
         sizes.append(size)
     if not codes:
@@ -136,6 +139,9 @@ class _Normal:
     eye: np.ndarray
     factor_of_level: np.ndarray
     dof: int
+    y: np.ndarray
+    Xk: np.ndarray
+    Z: csc_matrix
 
 
 def _normal_equations(
@@ -157,7 +163,7 @@ def _normal_equations(
     eye = np.eye(q)
     factor_of_level: np.ndarray = np.repeat(np.arange(n_factors), sizes)
 
-    return _Normal(ZtZ, ZtX, Zty, XtX, Xty, yty, eye, factor_of_level, dof), offsets
+    return _Normal(ZtZ, ZtX, Zty, XtX, Xty, yty, eye, factor_of_level, dof, y, Xk, Z), offsets
 
 
 def _solve(theta: np.ndarray, m: _Normal) -> tuple[float, np.ndarray, np.ndarray, float]:
@@ -171,14 +177,18 @@ def _solve(theta: np.ndarray, m: _Normal) -> tuple[float, np.ndarray, np.ndarray
     RX, _ = cho_factor(m.XtX - RZX.T @ RZX, lower=False, check_finite=False)
     RX = np.triu(RX)
     cb = solve_triangular(RX, m.Xty - RZX.T @ cu, trans="T", lower=False, check_finite=False)
-    r2 = max(m.yty - float(cu @ cu) - float(cb @ cb), float(np.finfo(float).tiny))
+    beta = solve_triangular(RX, cb, lower=False, check_finite=False)
+    u = solve_triangular(L, cu - RZX @ beta, trans="T", lower=True, check_finite=False)
+    r2 = m.yty - float(cu @ cu) - float(cb @ cb)
+    if r2 <= 1e-8 * m.yty:  # the subtraction cancelled (a large mean, a near-exact fit): use the residuals
+        resid = m.y - m.Xk @ beta - m.Z @ (lam * u)
+        r2 = float(resid @ resid + u @ u)
+    r2 = max(r2, float(np.finfo(float).tiny))
     dev = (
         2.0 * float(np.sum(np.log(np.diag(L))))
         + 2.0 * float(np.sum(np.log(np.diag(RX))))
         + m.dof * (1.0 + np.log(2.0 * np.pi * r2 / m.dof))
     )
-    beta = solve_triangular(RX, cb, lower=False, check_finite=False)
-    u = solve_triangular(L, cu - RZX @ beta, trans="T", lower=True, check_finite=False)
     return dev, beta, lam * u, r2
 
 
