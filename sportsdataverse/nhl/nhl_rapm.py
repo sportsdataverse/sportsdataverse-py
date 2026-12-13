@@ -481,12 +481,18 @@ def _design_groups(stints: pl.DataFrame) -> np.ndarray:
     Returns:
         numpy.ndarray: one ``game_id`` per design row.
 
+    Raises:
+        ValueError: a stint with a positive ``duration`` has a null ``game_id``.
+
     Example:
         Quick start::
 
             groups = _design_groups(stints)
     """
-    return np.repeat(stints.filter(pl.col("duration") > 0)["game_id"].to_numpy(), 2)
+    game_id = stints.filter(pl.col("duration") > 0)["game_id"]
+    if game_id.null_count():
+        raise ValueError("_design_groups: a stint with a positive duration has no game_id")
+    return np.repeat(game_id.to_numpy(), 2)
 
 
 def _cv_folds(groups: np.ndarray) -> list[np.ndarray]:
@@ -542,11 +548,16 @@ def _cv_select_lambda(
         float: the selected lambda (``grid[0]`` when ``_cv_folds`` returns fewer than two
         folds).
 
+    Raises:
+        ValueError: ``groups`` does not have one entry per row of ``X``.
+
     Example:
         Quick start::
 
             lam = _cv_select_lambda(X, y, w, [10.0, 100.0], groups=_design_groups(stints))
     """
+    if len(groups) != X.shape[0]:
+        raise ValueError(f"_cv_select_lambda: {len(groups)} groups for {X.shape[0]} design rows")
     folds = _cv_folds(groups)
     if len(folds) < 2:
         return grid[0]

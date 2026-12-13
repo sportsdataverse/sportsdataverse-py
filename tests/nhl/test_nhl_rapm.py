@@ -295,3 +295,70 @@ def test_cv_folds_fall_back_to_stints_within_one_game():
     assert [f.tolist() for f in folds] == [[0, 1], [2, 3], [4, 5]]
     assert _cv_folds(np.array([5, 5])) == []
     assert _cv_folds(np.array([5])) == []
+
+
+def _multi_game_stints() -> pl.DataFrame:
+    # Six games, three stints each; one zero-duration stint (dropped by build_design) in game 3.
+    rows = []
+    for g in (6, 1, 3, 5, 2, 4):
+        for k in range(3):
+            rows.append(
+                {
+                    "game_id": g,
+                    "period": 1,
+                    "start_s": 100 * k,
+                    "end_s": 100 * k + (0 if (g, k) == (3, 1) else 90),
+                    "duration": 0 if (g, k) == (3, 1) else 90,
+                    "home_ids": [10 * g + k, 10 * g + k + 1],
+                    "away_ids": [500 + g, 600 + k],
+                    "home_goalie": None,
+                    "away_goalie": None,
+                    "strength_state": "5v5",
+                    "xgf_home": 1.0 + 0.1 * k,
+                    "xgf_away": 0.5 + 0.05 * g,
+                }
+            )
+    return pl.DataFrame(rows)
+
+
+def test_design_groups_align_with_build_design_rows():
+    from sportsdataverse.nhl.nhl_rapm import _design_groups
+
+    stints = _multi_game_stints()
+    X, _, _, _ = build_design(stints)
+    groups = _design_groups(stints)
+    assert len(groups) == X.shape[0]
+    kept = stints.filter(pl.col("duration") > 0)["game_id"].to_list()
+    assert groups[0::2].tolist() == kept and groups[1::2].tolist() == kept
+
+
+def test_nhl_skater_rapm_cv_holds_out_whole_games(monkeypatch):
+    import sportsdataverse.nhl.nhl_rapm as m
+
+    seen = []
+    real = m._cv_folds
+
+    def spy(groups):
+        folds = real(groups)
+        seen.append((np.asarray(groups), folds))
+        return folds
+
+    monkeypatch.setattr(m, "_cv_folds", spy)
+    stints = _multi_game_stints()
+    nhl_skater_rapm(pl.DataFrame(), pl.DataFrame(), _stints=stints)
+    assert len(seen) == 1
+    _, folds = seen[0]
+    assert len(folds) == 5
+    # Check against the stints' real game ids, not the groups the CV was handed.
+    game = np.repeat(stints.filter(pl.col("duration") > 0)["game_id"].to_numpy(), 2)
+    for f in folds:
+        others = np.concatenate([g for g in folds if g is not f])
+        assert not set(game[f]) & set(game[others])
+
+
+def test_cv_select_lambda_rejects_misaligned_groups():
+    from sportsdataverse.nhl.nhl_rapm import _cv_select_lambda
+
+    X, y, w, _ = build_design(_multi_game_stints())
+    with pytest.raises(ValueError, match="groups for"):
+        _cv_select_lambda(X, y, w, [10.0, 100.0], groups=np.arange(X.shape[0] - 2))

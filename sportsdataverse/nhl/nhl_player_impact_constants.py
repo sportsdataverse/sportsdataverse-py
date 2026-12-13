@@ -79,6 +79,8 @@ class ImpactConfig:
     league_xg_rate_ev: float
     league_xg_rate_pp: float
     league_xg_rate_pk: float
+    # 2024 NHL (1,119,562 design rows x 2,018 columns): game-grouped 5-fold CV with the exact solve
+    # selects 1000, inside the grid; the earlier row-level random folds selected 100.
     rapm_lambda_grid: list[float] = field(default_factory=lambda: [10.0, 100.0, 1000.0, 5000.0])
     penalty_goal_weight: float = 0.18
     faceoff_goal_weight: float = 0.02
