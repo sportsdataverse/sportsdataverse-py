@@ -503,9 +503,9 @@ def test_no_regular_season_is_empty(pbp: pl.DataFrame, rosters: pl.DataFrame) ->
     assert out.height == 0 and out.schema == pl.Schema(NFL_PLAYER_WAR_SCHEMA)
 
 
-@pytest.mark.parametrize("missing", [None, float("nan")])
+@pytest.mark.parametrize("missing", [None, float("nan"), float("inf")])
 def test_sparse_air_wpa_season_is_skipped(pbp: pl.DataFrame, rosters: pl.DataFrame, missing: float | None) -> None:
-    # 2003 in the release: air WPA on 3 plays. Keep it on a few completions only; NaN counts as missing.
+    # 2003 in the release: air WPA on 3 plays. Keep it on a few completions only; NaN and inf count as missing.
     sparse = pbp.with_columns(
         pl.when(pl.int_range(pl.len()) < 50)
         .then(pl.col("air_wpa"))

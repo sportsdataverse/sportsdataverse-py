@@ -681,7 +681,7 @@ def _one_season(
     # seeded per season, so a season's interval does not depend on which other seasons are passed
     # 2003 and 2004 carry air WPA on a handful of plays: a season is fit only when most completions have it
     completions = season_pbp.filter(pl.col("complete_pass") == 1)["air_wpa"]
-    if completions.is_empty() or completions.fill_nan(None).is_not_null().mean() < 0.5:  # NaN is not air WPA
+    if completions.is_empty() or completions.is_finite().fill_null(False).mean() < 0.5:  # NaN and inf are not air WPA
         warnings.warn(
             f"nfl_player_war: {season} has air WPA on under half its completions, so it is skipped", stacklevel=3
         )
