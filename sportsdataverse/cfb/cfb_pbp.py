@@ -3899,6 +3899,25 @@ def _fg_made() -> pl.Expr:
     )
 
 
+def _with_fumbler_team(play_df: pl.DataFrame) -> pl.DataFrame:
+    """Add ``__fumbler_team``, the side whose roster names the fumbler (``__attach_player_ids`` drops it)."""
+    # a fumble after a kick or interception return is the returner's: "#8 B.White return 2 yards ... fumbled by
+    # #8 B.White" is the receiving team's, and pos_team (ESPN files a kick's fumble under the kicking team) can
+    # hold another B. White (40185684643) or none (401862790182, "#4 F.Mukuba")
+    if {"pos_team", "def_pos_team", "text"} <= set(play_df.columns):
+        returned = pl.col("text").str.extract(r"(?i)^(.*?)fumble", 1).str.contains(r"(?i)\breturn").fill_null(False)
+        sides = [pl.col(c) for c in ("punt_return_team", "return_team") if c in play_df.columns]
+        return play_df.with_columns(
+            pl.when(returned)
+            .then(pl.coalesce([*sides, pl.col("def_pos_team")]))
+            .otherwise(pl.col("pos_team"))
+            .alias("__fumbler_team")
+        )
+    if "pos_team" in play_df.columns:
+        return play_df.with_columns(pl.col("pos_team").alias("__fumbler_team"))
+    return play_df
+
+
 class CFBPlayProcess(object):
     """Process ESPN college-football play-by-play feeds into a tidy game-level dictionary.
 
@@ -12735,21 +12754,7 @@ class CFBPlayProcess(object):
 
         # 4) attach {type}_player_id (fill nulls only; preserve participant ids)
         _RESOLVED = pl.Struct([pl.Field("name", pl.Utf8), pl.Field("id", pl.Int64)])
-        # a fumble after a kick or interception return is the returner's: "#8 B.White return 2 yards ... fumbled by
-        # #8 B.White" is the receiving team's, and pos_team (ESPN files a kick's fumble under the kicking team) can
-        # hold another B. White (40185684643) or none (401862790182, "#4 F.Mukuba")
-        if {"pos_team", "def_pos_team", "text"} <= set(play_df.columns):
-            returned = pl.col("text").str.extract(r"(?i)^(.*?)fumble", 1).str.contains(r"(?i)\breturn").fill_null(False)
-            sides = [pl.col(c) for c in ("punt_return_team", "return_team") if c in play_df.columns]
-            play_df = play_df.with_columns(
-                pl.when(returned)
-                .then(pl.coalesce([*sides, pl.col("def_pos_team")]))
-                .otherwise(pl.col("pos_team"))
-                .alias("__fumbler_team")
-            )
-        elif "pos_team" in play_df.columns:
-            play_df = play_df.with_columns(pl.col("pos_team").alias("__fumbler_team"))
-        exprs = []
+        play_df, exprs = _with_fumbler_team(play_df), []
         for name_col, id_col, team_col in self._PLAYER_ID_TEAM_MAP:
             if name_col not in play_df.columns or team_col not in play_df.columns:
                 continue
