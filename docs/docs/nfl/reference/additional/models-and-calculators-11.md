@@ -92,7 +92,7 @@ the full-season fit's.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `pbp` | `pl.DataFrame` |  | SDV NFL model play-by-play, as `sportsdataverse.nfl.load_nfl_model_pbp` returns it (the columns in `PBP_COLUMNS`). Any number of seasons; postseason rows are ignored. Air and yards-after-catch WPA start in 2006 in that release; a season without them is skipped with a warning. |
+| `pbp` | `pl.DataFrame` |  | SDV NFL model play-by-play, as `sportsdataverse.nfl.load_nfl_model_pbp` returns it (the columns in `PBP_COLUMNS`). Any number of seasons; postseason rows are ignored. Air and yards-after-catch WPA start in 2006 in that release; a season without them on at least half its completions is skipped with a warning. |
 | `rosters` | `pl.DataFrame \| None` | `None` | Season rosters with `season`, `gsis_id` and `position`. Each player-season takes the position listed most often. `None` loads `sportsdataverse.nfl.load_nfl_rosters` for the seasons in `pbp`. |
 | `n_boot` | `int` | `0` | Drive-level resamples for the interval columns; 0 (the default) leaves them null. Use 200 or more for a published interval (fewer warns). Each resample refits the four models, about 7 seconds per full season on a laptop. The interval is nflWAR's percentile interval: each resample re-estimates the shrinkage, so it is wide and need not be centered on `war` or contain it. Its coverage has not been measured. A player missing from a resample scores 0 there, which pulls a low-volume player's interval toward 0. |
 | `seed` | `int` | `2018` | Seed for the resampling; each season draws from `(seed, season)`. |
@@ -100,13 +100,39 @@ the full-season fit's.
 
 **Returns**
 
-pl.DataFrame | pd.DataFrame: One row per season and rated player, sorted by season and descending `war`, nulls last (pandas when `return_as_pandas`). A WAR column is null only for a position with too few players for a replacement level (`n <= depth x 32`, part seasons); the interval columns are null when fewer than two resamples score the player: | col_name | type | description | |---|---|---| | season | Int64 | NFL season. | | player_id | String | GSIS player id (`00-00xxxxx`). | | player_name | String | The name the play-by-play gives him most often that season. | | position | String | `QB`, `RB` (RB and FB), `WR` or `TE`, from the roster. | | team | String | Team he made the most model plays for that season. | | pass_attempts | Int64 | Targeted passes in the pass models (QBs; 0 for others). | | sacks | Int64 | Sacks taken, rated as rushes (QBs; 0 for others). | | rush_attempts | Int64 | Rushes in the rush models, scrambles included, sacks excluded. | | targets | Int64 | Targets in the pass models (RB, WR, TE; 0 for QBs). | | replacement_passer | Boolean | QB pooled into the replacement level (under 10% of every team's QB plays); null for others. | | replacement_receiver | Boolean | Receiver past his position's league depth by targets; null for QBs. | | replacement_rusher | Boolean | Non-QB rusher past his position's league depth by rushes; null for QBs. | | air_ipa | Float64 | Air-yards WPA added per pass (QB) or target (others): the model intercept. | | yac_ipa | Float64 | Yards-after-catch WPA added per pass or target. | | rush_ipa | Float64 | WPA added per rush (QBs: rushes and sacks). | | air_war | Float64 | Air wins above replacement: plays x (`air_ipa` - replacement level's). | | yac_war | Float64 | Yards-after-catch wins above replacement. | | rush_war | Float64 | Rushing wins above replacement. | | war | Float64 | Total wins above replacement (the three parts summed). | | war_sd | Float64 | Standard deviation of `war` over the drive resamples; null when `n_boot` is 0. | | war_lower | Float64 | 2.5th percentile of `war` over the drive resamples; null when `n_boot` is 0. | | war_upper | Float64 | 97.5th percentile of `war` over the drive resamples; null when `n_boot` is 0. | | n_boot | Int64 | Drive resamples behind the interval (0 when none). |
+pl.DataFrame | pd.DataFrame: One row per season and rated player, sorted by season and descending `war`, nulls last (pandas when `return_as_pandas`). A WAR column is null only when a position has no replacement level: too few players (`n <= depth x 32`, part seasons), or, for QBs, every QB at or above 10% of some team's QB plays. The interval columns are null when fewer than two resamples score the player, and always for a null `war`. A resample too thin to fit (small slices) is dropped with a warning, and `n_boot` counts the resamples used. Columns: `NFL_PLAYER_WAR_SCHEMA` (the reference page's returns table).
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | NFL season the WAR was fit on (regular season only; each season is fit on its own). |
+| `player_id` | String | GSIS player id (`00-00xxxxx`). |
+| `player_name` | String | The name the play-by-play gives him most often that season. |
+| `position` | String | `QB`, `RB` (RB and FB), `WR` or `TE`, from the roster. |
+| `team` | String | Team he made the most model plays for that season. |
+| `pass_attempts` | Int64 | Targeted passes in the pass models (QBs; 0 for others). |
+| `sacks` | Int64 | Sacks taken, rated as rushes (QBs; 0 for others). |
+| `rush_attempts` | Int64 | Rushes in the rush models, scrambles included, sacks excluded. |
+| `targets` | Int64 | Targets in the pass models (RB, WR, TE; 0 for QBs). |
+| `replacement_passer` | Boolean | QB pooled into the replacement level (under 10% of every team's QB plays); null for others. |
+| `replacement_receiver` | Boolean | Receiver past his position's league depth by targets; null for QBs. |
+| `replacement_rusher` | Boolean | Non-QB rusher past his position's league depth by rushes; null for QBs. |
+| `air_ipa` | Float64 | Air-yards WPA added per pass (QB) or target (others): the model intercept. |
+| `yac_ipa` | Float64 | Yards-after-catch WPA added per pass or target. |
+| `rush_ipa` | Float64 | WPA added per rush (QBs: rushes and sacks). |
+| `air_war` | Float64 | Air wins above replacement: plays x (`air_ipa` - replacement level's). |
+| `yac_war` | Float64 | Yards-after-catch wins above replacement. |
+| `rush_war` | Float64 | Rushing wins above replacement. |
+| `war` | Float64 | Total wins above replacement (the three parts summed). |
+| `war_sd` | Float64 | Standard deviation of `war` over the drive resamples; null when `n_boot` is 0. |
+| `war_lower` | Float64 | 2.5th percentile of `war` over the drive resamples; null when `n_boot` is 0. |
+| `war_upper` | Float64 | 97.5th percentile of `war` over the drive resamples; null when `n_boot` is 0. |
+| `n_boot` | Int64 | Drive resamples behind the interval (0 when none; a resample too thin to fit is not counted). |
 
 **Raises**
 
 | Exception | Description |
 |---|---|
-| `ValueError` | If `pbp` or `rosters` lacks a required column, or `n_boot` is negative, or a season's slice is too small to fit one of the four models (no plays of a kind, or no more plays than fixed-effect columns; a single game can be). |
+| `ValueError` | If `pbp` or `rosters` lacks a required column, or `n_boot` is negative, or a season leaves no pass or no rush plays once joined to the rosters (ids that do not match), or a season's slice is too small to fit one of the four models (no more plays than fixed-effect columns; a single game can be). |
 
 **Example**
 

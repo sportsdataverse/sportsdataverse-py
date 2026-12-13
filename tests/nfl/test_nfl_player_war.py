@@ -13,6 +13,7 @@ from __future__ import annotations
 import sys
 from dataclasses import replace
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 import polars as pl
@@ -421,11 +422,45 @@ def test_bad_inputs(pbp: pl.DataFrame, rosters: pl.DataFrame) -> None:
     one_game = pbp.filter(pl.col("game_id") == pbp["game_id"].drop_nulls().min())
     with pytest.raises(ValueError, match="REML needs more rows"):
         nfl_player_war(one_game, rosters)
+    with pytest.raises(ValueError, match="no pass plays left"):
+        nfl_player_war(pbp, rosters.with_columns(pl.lit("x").alias("gsis_id")))
+
+
+def test_thin_resample_is_dropped_and_null_war_has_no_interval(
+    pbp: pl.DataFrame, rosters: pl.DataFrame, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    real = MODULE._season_war
+    calls = []
+
+    def flaky(*a: Any, **k: Any) -> Any:  # call 1 is the point fit; call 3 (the second resample) is "too thin"
+        calls.append(1)
+        if len(calls) == 3:
+            raise ValueError("too thin")
+        return real(*a, **k)
+
+    monkeypatch.setattr(MODULE, "_season_war", flaky)
+    with pytest.warns(UserWarning, match="n_boot=3"), pytest.warns(UserWarning, match="1 of 3 2017 resamples"):
+        war = nfl_player_war(pbp.filter(pl.col("week") == 1), rosters, n_boot=3, seed=1)
+    assert len(calls) == 4
+    assert war["n_boot"].unique().to_list() == [2]
+    undefined = war.filter(pl.col("war").is_null())
+    assert undefined.height > 0  # week 1 has positions without a replacement level
+    assert undefined["war_lower"].null_count() == undefined.height
+    assert war.filter(pl.col("war").is_not_null())["war_lower"].null_count() < war.height // 2
 
 
 def test_no_regular_season_is_empty(pbp: pl.DataFrame, rosters: pl.DataFrame) -> None:
     out = nfl_player_war(pbp.with_columns(pl.lit("POST").alias("season_type")), rosters)
     assert out.height == 0 and out.schema == pl.Schema(NFL_PLAYER_WAR_SCHEMA)
+
+
+def test_sparse_air_wpa_season_is_skipped(pbp: pl.DataFrame, rosters: pl.DataFrame) -> None:
+    # 2003 in the release: air WPA on 3 plays. Keep it on a few completions only.
+    sparse = pbp.with_columns(pl.when(pl.int_range(pl.len()) < 50).then(pl.col("air_wpa")).alias("air_wpa"))
+    assert sparse["air_wpa"].is_not_null().sum() > 0
+    with pytest.warns(UserWarning, match="under half its completions"):
+        out = nfl_player_war(sparse, rosters)
+    assert out.height == 0
 
 
 def test_pandas_return(pbp: pl.DataFrame, rosters: pl.DataFrame) -> None:

@@ -689,8 +689,8 @@ def nfl_player_war(
     Args:
         pbp (pl.DataFrame): SDV NFL model play-by-play, as :func:`sportsdataverse.nfl.load_nfl_model_pbp`
             returns it (the columns in ``PBP_COLUMNS``). Any number of seasons; postseason rows are ignored.
-            Air and yards-after-catch WPA start in 2006 in that release; a season without them is
-            skipped with a warning.
+            Air and yards-after-catch WPA start in 2006 in that release; a season without them on at least
+            half its completions is skipped with a warning.
         rosters (pl.DataFrame | None): Season rosters with ``season``, ``gsis_id`` and ``position``. Each
             player-season takes the position listed most often. ``None`` loads
             :func:`sportsdataverse.nfl.load_nfl_rosters` for the seasons in ``pbp``.
@@ -705,40 +705,17 @@ def nfl_player_war(
 
     Returns:
         pl.DataFrame | pd.DataFrame: One row per season and rated player, sorted by season and descending
-        ``war``, nulls last (pandas when ``return_as_pandas``). A WAR column is null only for a position
-        with too few players for a replacement level (``n <= depth x 32``, part seasons); the interval
-        columns are null when fewer than two resamples score the player:
-
-        | col_name | type | description |
-        |---|---|---|
-        | season | Int64 | NFL season. |
-        | player_id | String | GSIS player id (``00-00xxxxx``). |
-        | player_name | String | The name the play-by-play gives him most often that season. |
-        | position | String | ``QB``, ``RB`` (RB and FB), ``WR`` or ``TE``, from the roster. |
-        | team | String | Team he made the most model plays for that season. |
-        | pass_attempts | Int64 | Targeted passes in the pass models (QBs; 0 for others). |
-        | sacks | Int64 | Sacks taken, rated as rushes (QBs; 0 for others). |
-        | rush_attempts | Int64 | Rushes in the rush models, scrambles included, sacks excluded. |
-        | targets | Int64 | Targets in the pass models (RB, WR, TE; 0 for QBs). |
-        | replacement_passer | Boolean | QB pooled into the replacement level (under 10% of every team's QB plays); null for others. |
-        | replacement_receiver | Boolean | Receiver past his position's league depth by targets; null for QBs. |
-        | replacement_rusher | Boolean | Non-QB rusher past his position's league depth by rushes; null for QBs. |
-        | air_ipa | Float64 | Air-yards WPA added per pass (QB) or target (others): the model intercept. |
-        | yac_ipa | Float64 | Yards-after-catch WPA added per pass or target. |
-        | rush_ipa | Float64 | WPA added per rush (QBs: rushes and sacks). |
-        | air_war | Float64 | Air wins above replacement: plays x (``air_ipa`` - replacement level's). |
-        | yac_war | Float64 | Yards-after-catch wins above replacement. |
-        | rush_war | Float64 | Rushing wins above replacement. |
-        | war | Float64 | Total wins above replacement (the three parts summed). |
-        | war_sd | Float64 | Standard deviation of ``war`` over the drive resamples; null when ``n_boot`` is 0. |
-        | war_lower | Float64 | 2.5th percentile of ``war`` over the drive resamples; null when ``n_boot`` is 0. |
-        | war_upper | Float64 | 97.5th percentile of ``war`` over the drive resamples; null when ``n_boot`` is 0. |
-        | n_boot | Int64 | Drive resamples behind the interval (0 when none). |
+        ``war``, nulls last (pandas when ``return_as_pandas``). A WAR column is null only when a position
+        has no replacement level: too few players (``n <= depth x 32``, part seasons), or, for QBs, every
+        QB at or above 10% of some team's QB plays. The interval columns are null when fewer than two
+        resamples score the player, and always for a null ``war``. A resample too thin to fit (small slices) is
+        dropped with a warning, and ``n_boot`` counts the resamples used. Columns: ``NFL_PLAYER_WAR_SCHEMA`` (the reference page's returns table).
 
     Raises:
         ValueError: If ``pbp`` or ``rosters`` lacks a required column, or ``n_boot`` is negative, or a
-            season's slice is too small to fit one of the four models (no plays of a kind, or no more
-            plays than fixed-effect columns; a single game can be).
+            season leaves no pass or no rush plays once joined to the rosters (ids that do not match), or a
+            season's slice is too small to fit one of the four models (no more plays than fixed-effect
+            columns; a single game can be).
 
     Example:
         One season::
@@ -786,31 +763,53 @@ def nfl_player_war(
         # seeded per season, so a season's interval does not depend on which other seasons are passed
         rng = np.random.default_rng([seed, season])
         season_pbp = pbp.filter((pl.col("season") == season) & (pl.col("season_type") == "REG"))
-        if season_pbp["air_wpa"].is_null().all():
-            warnings.warn(f"nfl_player_war: {season} has no air WPA, so it is skipped", stacklevel=2)
+        # 2003 and 2004 carry air WPA on a handful of plays: a season is fit only when most completions have it
+        completions = season_pbp.filter(pl.col("complete_pass") == 1)["air_wpa"]
+        if completions.is_empty() or completions.is_not_null().mean() < 0.5:
+            warnings.warn(
+                f"nfl_player_war: {season} has air WPA on under half its completions, so it is skipped", stacklevel=2
+            )
             continue
         pass_df, rush_df = _model_frames(season_pbp, positions)
         if pass_df.is_empty() or rush_df.is_empty():
-            continue
+            raise ValueError(
+                f"nfl_player_war: {season} has no {'pass' if pass_df.is_empty() else 'rush'} plays left for the "
+                "models; check that the rosters' gsis_id values match the play-by-play's player ids"
+            )
         war, repl = _season_war(pass_df, rush_df, None)
+        used = 0
         if n_boot:
-            draws = []
-            for b in range(n_boot):
+            draws: list[pl.DataFrame] = []
+            for _ in range(n_boot):
                 bp, br = _model_frames(_resample(season_pbp, rng), positions)
-                draws.append(
-                    _season_war(bp, br, repl)[0].select(["player_id", "position", pl.col("war").alias(f"b{b}")])
+                try:
+                    draw = _season_war(bp, br, repl)[0]
+                except ValueError:  # a resample of a small slice too thin to fit one of the models
+                    continue
+                draws.append(draw.select(["player_id", "position", pl.col("war").alias(f"b{len(draws)}")]))
+            used = len(draws)
+            if used < n_boot:
+                warnings.warn(
+                    f"nfl_player_war: {n_boot - used} of {n_boot} {season} resamples were too thin to fit and "
+                    "were dropped",
+                    stacklevel=2,
                 )
             boot = war.select(["player_id", "position"])
             for d in draws:
                 boot = boot.join(d, on=["player_id", "position"], how="left", maintain_order="left")
-            mat = boot.select([f"b{b}" for b in range(n_boot)]).fill_null(0.0).to_numpy()
+            mat = boot.select([f"b{b}" for b in range(used)]).fill_null(0.0).to_numpy()
             war = war.with_columns(
                 pl.Series("war_sd", _nan_stat(lambda m: np.nanstd(m, axis=1, ddof=1), mat)),
                 pl.Series("war_lower", _nan_stat(lambda m: np.nanquantile(m, 0.025, axis=1), mat)),
                 pl.Series("war_upper", _nan_stat(lambda m: np.nanquantile(m, 0.975, axis=1), mat)),
-            ).with_columns(pl.col(c).fill_nan(None) for c in ("war_sd", "war_lower", "war_upper"))
+            ).with_columns(
+                # the replacement levels are held fixed, so a WAR undefined in the fit is undefined in every
+                # resample (where a player the draw missed would otherwise score 0)
+                pl.when(pl.col("war").fill_nan(None).is_null()).then(None).otherwise(pl.col(c).fill_nan(None)).alias(c)
+                for c in ("war_sd", "war_lower", "war_upper")
+            )
         war = war.join(_labels(pass_df, rush_df), on="player_id", how="left", maintain_order="left").with_columns(
-            pl.lit(season, dtype=pl.Int64).alias("season"), pl.lit(n_boot, dtype=pl.Int64).alias("n_boot")
+            pl.lit(season, dtype=pl.Int64).alias("season"), pl.lit(used, dtype=pl.Int64).alias("n_boot")
         )
         results.append(war)
     if not results:

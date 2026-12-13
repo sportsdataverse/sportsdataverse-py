@@ -23,6 +23,7 @@ Used by :func:`sportsdataverse.nfl.nfl_player_war`; football-agnostic so a colle
 
 from __future__ import annotations
 
+import threading
 from collections.abc import Sequence
 from dataclasses import dataclass
 
@@ -33,6 +34,10 @@ from scipy.sparse import csc_matrix
 from threadpoolctl import threadpool_limits
 
 __all__ = ["VaryingInterceptFit", "fit_varying_intercepts"]
+
+# threadpool_limits sets process-wide BLAS limits; overlapping fits in threads would restore each other's out of
+# order. ponytail: one global lock, so threaded fits run one at a time (processes are unaffected).
+_BLAS_LOCK = threading.Lock()
 
 #: Relative tolerance for dropping a rank-deficient fixed-effect column (lme4's ``tolerance`` in
 #: ``chkRank.drop.cols`` is 1e-7).
@@ -215,7 +220,7 @@ def fit_varying_intercepts(
         return np.clip(res.x, 0.0, None), float(res.fun), bool(res.success)
 
     start = np.ones(n_factors) if theta0 is None else np.asarray(theta0, dtype=np.float64)
-    with threadpool_limits(limits=1):
+    with _BLAS_LOCK, threadpool_limits(limits=1):
         theta, best, converged = _run(start)
         # A search can settle on a theta_k = 0 face that is not the optimum (lme4's BOBYQA can too, but
         # its trust region usually walks off it). Restart each zero component off the boundary; keep any
