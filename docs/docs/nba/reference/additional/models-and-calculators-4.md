@@ -1,10 +1,89 @@
 ---
-title: "NBA — additional Python functions — Models and calculators: nba_war–validate_model"
-sidebar_label: "Models and calculators: nba_war–validate_model"
+title: "NBA — additional Python functions — Models and calculators: nba_team–team_second"
+sidebar_label: "Models and calculators: nba_team–team_second"
 sidebar_position: 16
-description: "NBA — additional Python functions — Models and calculators: nba_war–validate_model — function reference in sdv-py, the SportsDataverse Python package."
+description: "NBA — additional Python functions — Models and calculators: nba_team–team_second — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# NBA — additional Python functions — Models and calculators: nba_war–validate_model
+# NBA — additional Python functions — Models and calculators: nba_team–team_second
+
+### nba_team_ratings {#nba_team_ratings}
+
+`nba_team_ratings(seasons: 'Union[int, list[int]]', *, league_id: 'str' = '00', as_of_date: 'Union[dt.date, None]' = None, return_as_pandas: 'bool' = False) -> "Union[pl.DataFrame, 'pd.DataFrame']"`
+
+Opponent-adjusted team ratings (AdjOffRtg/AdjDefRtg/AdjNet/AdjPace), as-of-date aware.
+
+Loads schedule + team box score for `seasons`, optionally filters to
+games strictly before `as_of_date` (the leakage boundary, via
+`~sportsdataverse.nba.nba_prediction_constants.as_of_ratings_split`),
+computes per-game efficiency, runs the opponent-adjustment fixed points,
+and adds a per-season dense `rank` (on `adj_net_rtg` descending) and
+`adj_net_z` (z-score of `adj_net_rtg`).
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `seasons` | `Union[int, list[int]]` |  | A season (e.g. `2024`) or list of seasons. |
+| `league_id` | `str` | `'00'` | `"00"` NBA / `"10"` WNBA / `"20"` G-League. |
+| `as_of_date` | `Union[date, None]` | `None` | If given, only games with `date < as_of_date` are used (predictive/backtest usage); `None` computes full-season descriptive ratings. |
+| `return_as_pandas` | `bool` | `False` | Return a pandas frame instead of polars. |
+
+**Returns**
+
+One row per (season, team_id): `season, team_id, adj_off_rtg, adj_def_rtg, adj_net_rtg, adj_pace, raw_off_rtg, raw_def_rtg, raw_pace, games, rank, adj_net_z`, then `<m>_rank`, `<m>_pct` and `<m>_n` for each of the seven ratings (BB-D2, the football F5/F6 grammar of `sportsdataverse._common.league_context`). `_rank` is 1 for the best team in the season: the highest offensive and net ratings, the lowest `*_def_rtg`, the fastest pace. `_pct` is the Weibull percentile. Both are null for a team under half the season's most games, and for every team when fewer than five qualifying teams have the rating or they all share one value. On a full season the half-games rule drops the All-Star teams; with `as_of_date` the most games is taken before the cut, so an early cut can also null regular teams. `_n` counts the sample: possessions (rounded) for the ratings, games for the paces. Empty input returns that schema with zero rows.
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season year. |
+| `team_id` | String | Unique team identifier. |
+| `adj_off_rtg` | Float64 |  |
+| `adj_def_rtg` | Float64 |  |
+| `adj_net_rtg` | Float64 |  |
+| `adj_pace` | Float64 |  |
+| `raw_off_rtg` | Float64 |  |
+| `raw_def_rtg` | Float64 |  |
+| `raw_pace` | Float64 |  |
+| `games` | Int64 | Games played. |
+| `rank` | Int64 | Rank. |
+| `adj_net_z` | Float64 |  |
+| `adj_off_rtg_rank` | Float64 | Rank of adj_off_rtg, the opponent-adjusted offensive rating (points scored per 100 possessions), among the season's qualified teams (at least half the most games any team played, which leaves out the one-game All-Star teams); null for a non-qualifier or when fewer than five teams qualify; the highest value ranks 1, average ties. |
+| `adj_def_rtg_rank` | Float64 | Rank of adj_def_rtg, the opponent-adjusted defensive rating (points allowed per 100 possessions), among the season's qualified teams (at least half the most games any team played, which leaves out the one-game All-Star teams); null for a non-qualifier or when fewer than five teams qualify; the lowest value ranks 1 (fewer points allowed is better), average ties. |
+| `adj_net_rtg_rank` | Float64 | Rank of adj_net_rtg, the opponent-adjusted net rating (adj_off_rtg minus adj_def_rtg), among the season's qualified teams (at least half the most games any team played, which leaves out the one-game All-Star teams); null for a non-qualifier or when fewer than five teams qualify; the highest value ranks 1, average ties. |
+| `adj_pace_rank` | Float64 | Rank of adj_pace, the opponent-adjusted pace (possessions per game), among the season's qualified teams (at least half the most games any team played, which leaves out the one-game All-Star teams); null for a non-qualifier or when fewer than five teams qualify; the fastest team ranks 1 (pace has no good direction), average ties. |
+| `raw_off_rtg_rank` | Float64 | Rank of raw_off_rtg, the unadjusted offensive rating (points scored per 100 possessions), among the season's qualified teams (at least half the most games any team played, which leaves out the one-game All-Star teams); null for a non-qualifier or when fewer than five teams qualify; the highest value ranks 1, average ties. |
+| `raw_def_rtg_rank` | Float64 | Rank of raw_def_rtg, the unadjusted defensive rating (points allowed per 100 possessions), among the season's qualified teams (at least half the most games any team played, which leaves out the one-game All-Star teams); null for a non-qualifier or when fewer than five teams qualify; the lowest value ranks 1 (fewer points allowed is better), average ties. |
+| `raw_pace_rank` | Float64 | Rank of raw_pace, the unadjusted pace (possessions per game), among the season's qualified teams (at least half the most games any team played, which leaves out the one-game All-Star teams); null for a non-qualifier or when fewer than five teams qualify; the fastest team ranks 1 (pace has no good direction), average ties. |
+| `adj_off_rtg_pct` | Float64 | Percentile of adj_off_rtg, the opponent-adjusted offensive rating (points scored per 100 possessions), among the season's qualified teams (at least half the most games any team played, which leaves out the one-game All-Star teams); null for a non-qualifier or when fewer than five teams qualify: 100 * (n + 1 - rank) / (n + 1) with n the ranked teams, so the best team sits near 100 and none is exactly 0 or 100. |
+| `adj_def_rtg_pct` | Float64 | Percentile of adj_def_rtg, the opponent-adjusted defensive rating (points allowed per 100 possessions), among the season's qualified teams (at least half the most games any team played, which leaves out the one-game All-Star teams); null for a non-qualifier or when fewer than five teams qualify: 100 * (n + 1 - rank) / (n + 1) with n the ranked teams, so the best team sits near 100 and none is exactly 0 or 100. |
+| `adj_net_rtg_pct` | Float64 | Percentile of adj_net_rtg, the opponent-adjusted net rating (adj_off_rtg minus adj_def_rtg), among the season's qualified teams (at least half the most games any team played, which leaves out the one-game All-Star teams); null for a non-qualifier or when fewer than five teams qualify: 100 * (n + 1 - rank) / (n + 1) with n the ranked teams, so the best team sits near 100 and none is exactly 0 or 100. |
+| `adj_pace_pct` | Float64 | Percentile of adj_pace, the opponent-adjusted pace (possessions per game), among the season's qualified teams (at least half the most games any team played, which leaves out the one-game All-Star teams); null for a non-qualifier or when fewer than five teams qualify: 100 * (n + 1 - rank) / (n + 1) with n the ranked teams, so the best team sits near 100 and none is exactly 0 or 100. |
+| `raw_off_rtg_pct` | Float64 | Percentile of raw_off_rtg, the unadjusted offensive rating (points scored per 100 possessions), among the season's qualified teams (at least half the most games any team played, which leaves out the one-game All-Star teams); null for a non-qualifier or when fewer than five teams qualify: 100 * (n + 1 - rank) / (n + 1) with n the ranked teams, so the best team sits near 100 and none is exactly 0 or 100. |
+| `raw_def_rtg_pct` | Float64 | Percentile of raw_def_rtg, the unadjusted defensive rating (points allowed per 100 possessions), among the season's qualified teams (at least half the most games any team played, which leaves out the one-game All-Star teams); null for a non-qualifier or when fewer than five teams qualify: 100 * (n + 1 - rank) / (n + 1) with n the ranked teams, so the best team sits near 100 and none is exactly 0 or 100. |
+| `raw_pace_pct` | Float64 | Percentile of raw_pace, the unadjusted pace (possessions per game), among the season's qualified teams (at least half the most games any team played, which leaves out the one-game All-Star teams); null for a non-qualifier or when fewer than five teams qualify: 100 * (n + 1 - rank) / (n + 1) with n the ranked teams, so the best team sits near 100 and none is exactly 0 or 100. |
+| `adj_off_rtg_n` | Int64 | Sample size of adj_off_rtg: the box-score possessions the rating is computed over, summed over the team's games and rounded. |
+| `adj_def_rtg_n` | Int64 | Sample size of adj_def_rtg: the box-score possessions the rating is computed over, summed over the team's games and rounded. |
+| `adj_net_rtg_n` | Int64 | Sample size of adj_net_rtg: the box-score possessions the rating is computed over on both ends (offense plus defense, twice the possession estimate), summed over the team's games and rounded. |
+| `adj_pace_n` | Int64 | Sample size of adj_pace: the games the pace is computed over (equal to games). |
+| `raw_off_rtg_n` | Int64 | Sample size of raw_off_rtg: the box-score possessions the rating is computed over, summed over the team's games and rounded. |
+| `raw_def_rtg_n` | Int64 | Sample size of raw_def_rtg: the box-score possessions the rating is computed over, summed over the team's games and rounded. |
+| `raw_pace_n` | Int64 | Sample size of raw_pace: the games the pace is computed over (equal to games). |
+
+**Example**
+
+```python
+from sportsdataverse.nba.nba_team_ratings import nba_team_ratings
+ratings = nba_team_ratings(2024)
+ratings.sort("rank").head()
+
+# As-of-date (leakage-safe) ratings for a backtest
+
+import datetime as dt
+ratings = nba_team_ratings(2024, as_of_date=dt.date(2024, 1, 15))
+
+# WNBA / G-League via ``league_id``
+
+wnba_ratings = nba_team_ratings(2024, league_id="10")
+```
 
 ### nba_war {#nba_war}
 
@@ -509,11 +588,17 @@ One pass of the filter over `possessions`, snapshotting before each `as_of` date
 | `possessions` | `DataFrame` |  | Possessions with `game_id`, `game_date`, `season`, `points`, `offense_team_id`, `defense_team_id` and the lineups, any number of seasons. |
 | `priors` | `DataFrame` |  | `CURRENT_IMPACT_PRIOR_SCHEMA` rows; a game uses the latest `prior_date` on or before its date (the caller builds each from games before that date: `current_impact_prior`). |
 | `as_of` | `Sequence[date]` |  | Snapshot dates; a snapshot holds every game dated strictly before it. |
-| `params` | `CurrentImpactParams \| None` | `None` | The shock and decay SDs. |
+| `params` | `CurrentImpactParams \| None` | `None` | The shock and decay SDs (default the NBA's; other leagues must pass theirs). |
 
 **Returns**
 
 `{as_of: (season, ratings)}`: `ratings` as `CurrentImpactFilter.ratings`, `season` of the last game before the date (0 when none).
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | If the possessions are not NBA games and `params` is not given (the NBA SDs would apply). |
 
 ### score_win_prob {#score_win_prob}
 
@@ -910,224 +995,4 @@ load_nba_team_boxscore([2025]).join(sc, on=["game_id", "team_id"], how="left")
 
 from sportsdataverse.wbb.wbb_loaders import load_wbb_pbp
 team_second_chance_box(load_wbb_pbp([2025]), league="wbb").select("team_id", "opp_sc_pts")
-```
-
-### team_second_chance_season {#team_second_chance_season}
-
-`team_second_chance_season(team_box: 'pl.DataFrame') -> 'pl.DataFrame'`
-
-Second-chance totals per team, season and season type, summed from `team_second_chance_box`.
-
-The rates are recomputed from the sums, never averaged. Rows without a `game_id` are dropped with a
-UserWarning.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `team_box` | `DataFrame` |  | `team_second_chance_box`'s rows with `season` and `season_type` (ESPN's: 2 regular, 3 post; any other kept as its own rows) joined on, and `points` (the team's points) when `sc_pts_share` is wanted. |
-
-**Returns**
-
-One row per `(season, season_type, team_id)` (an empty frame with these columns when there is none): |col_name |type |description | |:---------------|:-------|:--------------------------------------------------------------------| |season |Int64 |Season. | |season_type |Int64 |ESPN season type (2 regular season, 3 postseason). | |team_id |Int32 |ESPN team id. | |games |Int64 |Games counted. | |sc_poss |Int64 |The season's sum of `team_second_chance_box`'s `sc_poss` (every count likewise, `sc_fga` ... `sc_pts_unattributed` and `opp_sc_poss` ... `opp_sc_ast`). | |sc_fg_pct |Float64 |`sc_fgm / sc_fga` over the season (`sc_fg3_pct`, `sc_ft_pct`, `sc_ppp`, `opp_sc_fg_pct` and `opp_sc_ppp` likewise). | |sc_pts_per_game |Float64 |`sc_pts / games`. | |sc_pts_share |Float64 |`sc_pts / points` (null when the input carries no `points` or a game lacks it). |
-
-| col_name | type | description |
-|---|---|---|
-| `season` | Int64 | Season, named by the year it ends (2025 is 2024-25; the WNBA season is its calendar year). |
-| `season_type` | Int64 | ESPN season type: 2 regular season, 3 postseason (any other kept as its own rows). |
-| `team_id` | Int64 | ESPN team id, the join key to the team box score (Int32). |
-| `games` | Int64 | Games counted (team: game rows; player: games with a box row). |
-| `sc_poss` | Int64 | Possessions with an offensive rebound (equals team_game_splits' second_chance_poss), summed over the season. |
-| `sc_fga` | Int64 | Second-chance field-goal attempts: the offense's attempts after its first offensive rebound of the possession (a missed end-of-period heave left out, as the box leaves it out), summed over the season. |
-| `sc_fgm` | Int64 | Second-chance field goals made, summed over the season. |
-| `sc_fg3a` | Int64 | Second-chance three-point attempts, summed over the season. |
-| `sc_fg3m` | Int64 | Second-chance threes made, summed over the season. |
-| `sc_fta` | Int64 | Second-chance free-throw attempts (the offense's technical free throws in the window included), summed over the season. |
-| `sc_ftm` | Int64 | Second-chance free throws made, summed over the season. |
-| `sc_fg_pts` | Int64 | Second-chance field-goal points: 2 * sc_fgm + sc_fg3m, summed over the season. |
-| `sc_ft_pts` | Int64 | Second-chance free-throw points: sc_ftm, summed over the season. |
-| `sc_pts` | Int64 | Second-chance points from the running score: the rise of the offense's highest score so far on each play after its first offensive rebound, to the end of the possession. The basketball game story's second_chance_points. |
-| `sc_ast` | Int64 | Assisted second-chance field goals (the make's text credits an assist and names the passer, athlete_id_2); a player's are the passes the player made, summed over the season. |
-| `sc_pts_unattributed` | Int64 | sc_pts - sc_fg_pts - sc_ft_pts: 0 unless the feed's running score and its plays disagree (a stale or corrected score row), summed over the season. |
-| `sc_fg_pct` | Float64 | sc_fgm / sc_fga; null without an attempt, from the season's sums. |
-| `sc_fg3_pct` | Float64 | sc_fg3m / sc_fg3a; null without an attempt, from the season's sums. |
-| `sc_ft_pct` | Float64 | sc_ftm / sc_fta; null without an attempt, from the season's sums. |
-| `sc_ppp` | Float64 | Second-chance points per second-chance possession, sc_pts / sc_poss; null without one, from the season's sums. |
-| `opp_sc_poss` | Int64 | The opponents' sc_poss over the season. |
-| `opp_sc_fga` | Int64 | The opponents' sc_fga over the season. |
-| `opp_sc_fgm` | Int64 | The opponents' sc_fgm over the season. |
-| `opp_sc_fg3a` | Int64 | The opponents' sc_fg3a over the season. |
-| `opp_sc_fg3m` | Int64 | The opponents' sc_fg3m over the season. |
-| `opp_sc_fta` | Int64 | The opponents' sc_fta over the season. |
-| `opp_sc_ftm` | Int64 | The opponents' sc_ftm over the season. |
-| `opp_sc_fg_pts` | Int64 | The opponents' sc_fg_pts over the season. |
-| `opp_sc_ft_pts` | Int64 | The opponents' sc_ft_pts over the season. |
-| `opp_sc_pts` | Int64 | The opponents' sc_pts over the season. |
-| `opp_sc_ast` | Int64 | The opponents' sc_ast over the season. |
-| `opp_sc_fg_pct` | Float64 | The opponents' sc_fg_pct over the season. |
-| `opp_sc_ppp` | Float64 | The opponents' sc_ppp over the season. |
-| `sc_pts_per_game` | Float64 | sc_pts / games. |
-| `sc_pts_share` | Float64 | sc_pts / points, the share of the team's points that were second-chance (null when the input carries no points column). |
-
-**Raises**
-
-| Exception | Description |
-|---|---|
-| `polars.exceptions.ColumnNotFoundError` | If `game_id`, `team_id`, `season`, `season_type` or a count is missing. |
-| `ValueError` | If `season` or `season_type` is not a whole number (2.5 or "2.5", NaN, infinity or a string that is no number). |
-
-**Example**
-
-```python
-import polars as pl
-from sportsdataverse.nba.nba_loaders import load_nba_pbp, load_nba_team_boxscore
-from sportsdataverse.nba.nba_second_chance import team_second_chance_box, team_second_chance_season
-box = load_nba_team_boxscore([2025]).select("game_id", "team_id", "season", "season_type", pl.col("team_score").alias("points"))
-games = team_second_chance_box(load_nba_pbp([2025])).join(box, on=["game_id", "team_id"])
-team_second_chance_season(games).sort("sc_pts", descending=True)
-```
-
-### train_box_prior {#train_box_prior}
-
-`train_box_prior(panel: 'pl.DataFrame', *, season: 'int', half_life: 'float' = 4.0, alpha: 'float' = 1.0, folds: 'int' = 5) -> 'BoxPriorModel'`
-
-Possession-weighted ridge of the career target on the box-prior features, cross-fit by player.
-
-Fold `k`'s rule is fit on every row whose player is NOT in fold `k` (`player_id % folds`) and
-is applied only to fold `k`'s players, so no player's prior saw his own target. Each row is
-weighted by its possessions times the time weight of its season relative to `season`.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `panel` | `DataFrame` |  | Training rows: `player_id`, `season`, `poss`, `def_poss`, `o_target`, `d_target` and `BOX_PRIOR_FEATURES`; seasons from `box_prior_training_seasons` (a row of `season` itself raises). |
-| `season` | `int` |  | The season the prior is for. |
-| `half_life` | `float` | `4.0` | Half-life of the row time weight, in seasons. |
-| `alpha` | `float` | `1.0` | Ridge penalty on the standardized features. |
-| `folds` | `int` | `5` | Player folds. |
-
-**Returns**
-
-A `BoxPriorModel`.
-
-**Raises**
-
-| Exception | Description |
-|---|---|
-| `ValueError` | If `panel` holds a row of `season` or a fold has no training rows. |
-
-**Example**
-
-```python
-from sportsdataverse.nba.nba_box_prior import apply_box_prior, train_box_prior
-model = train_box_prior(panel, season=2015)
-prior = apply_box_prior(features_2015, model)
-```
-
-### train_spm {#train_spm}
-
-`train_spm(box_features: 'pl.DataFrame', rapm_target: 'pl.DataFrame', *, feature_names: 'Optional[List[str]]' = None, alpha: 'float' = 100.0, weight: 'Optional[str]' = None) -> 'SpmCoefficients'`
-
-Ridge-fit box features onto `o_rapm` and `d_rapm` (two regressions).
-
-The two models share the same feature matrix but separate target vectors,
-producing independent offense and defense coefficient vectors.
-
-The default fits every row with the same weight at `SPM_ALPHA`, the fit behind every
-published `player_impact` SPM. `weight="min", alpha=SPM_ALPHA_WEIGHTED` is the opt-in
-minute-weighted alternative. Low-minute players' per-100 rates and RAPM targets are both
-noisy, so weighting by minutes widens the SPM (its spread about doubles). It is not the default
-because, as the adjusted-RAPM prior, it fails the NBA producer's publish floor (see
-`SPM_ALPHA_WEIGHTED`).
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `box_features` | `DataFrame` |  | Per-player per-100 features. Must contain `player_id` and every column in *feature_names*. |
-| `rapm_target` | `DataFrame` |  | Per-player RAPM target frame with columns `player_id`, `o_rapm`, and `d_rapm`. Only the rows whose `player_id` appears in *box_features* are used (inner join). |
-| `feature_names` | `Optional[List[str]]` | `None` | Ordered list of feature columns to regress on. Defaults to `SPM_FEATURES` (= `_STATS` from `nba_box_logs`). |
-| `alpha` | `float` | `100.0` | Ridge regularization strength (`sklearn.linear_model.Ridge`) on the raw per-100 features (with any weights normalized to mean 1). Defaults to `SPM_ALPHA`; pass `SPM_ALPHA_WEIGHTED` with `weight="min"`. Lower values approach OLS; higher values shrink toward zero. |
-| `weight` | `Optional[str]` | `None` | `None` (the default) fits every row with the same weight. Otherwise, the column (of *box_features*, or of *rapm_target* when *box_features* lacks it) holding each row's sample weight, e.g. `"min"` or `"off_poss"`. |
-
-**Returns**
-
-`SpmCoefficients` with offense and defense coefficient vectors, intercepts, and the ordered `feature_names`.
-
-**Raises**
-
-| Exception | Description |
-|---|---|
-| `ValueError` | If *feature_names* lists a column absent from *box_features*, *rapm_target* is missing required columns, or the *weight* column is missing, negative, non-finite or sums to zero over the joined rows. |
-
-**Example**
-
-```python
-from sportsdataverse.nba import train_spm
-coef = train_spm(box_feats, rapm_ratings)
-
-# With custom regularization, or the minute-weighted alternative
-
-coef = train_spm(box_feats, rapm_ratings, alpha=50.0)
-coef_weighted = train_spm(box_feats, rapm_ratings, weight="min", alpha=SPM_ALPHA_WEIGHTED)
-```
-
-### validate_model {#validate_model}
-
-`validate_model(model: 'AnyModel', season_frames: 'List[pl.DataFrame]', *, model_name: 'str' = 'model', oracles: 'Tuple[str, ...]' = ('retrodiction', 'reliability', 'cross_season', 'calibration'), seed: 'int' = 0, external_ratings: 'Optional[pl.DataFrame]' = None, external_oracle: 'Optional[pl.DataFrame]' = None, external_rating_col: 'str' = 'rating', external_oracle_col: 'str' = 'oracle_value', external_join: 'str' = 'id', walk_forward_horizon_days: 'int' = 14, walk_forward_min_games: 'int' = 15) -> 'ValidationReport'`
-
-Run the selected oracles and assemble a `ValidationReport`.
-
-`retrodiction`/`reliability`/`calibration` run on the pooled possessions
-(all seasons concatenated); `cross_season` runs on the ordered per-season
-frames. Any oracle not selected is left `None`.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `model` | `AnyModel` |  | A fitted or unfitted RAPM-family estimator (`fit(X, y)` protocol). |
-| `season_frames` | `List[DataFrame]` |  | Ordered list of per-season possession frames. All frames are concatenated into a single pooled frame for Oracles 1, 2, and 4. |
-| `model_name` | `str` | `'model'` | Label written into the returned report and markdown card. |
-| `oracles` | `Tuple[str, ...]` | `('retrodiction', 'reliability', 'cross_season', 'calibration')` | Tuple of oracle names to run. Omit a name to skip that oracle and leave its result field `None`. Accepts `"external"` and `"walk_forward"` in addition to the four original names; the default tuple is unchanged, so existing callers are unaffected. |
-| `seed` | `int` | `0` | RNG seed forwarded to each oracle for determinism. |
-| `external_ratings` | `Optional[DataFrame]` | `None` | The model's own ratings frame -- required when `"external"` is in `oracles`. |
-| `external_oracle` | `Optional[DataFrame]` | `None` | A loaded oracle frame (from `nba_oracle_data`) -- required when `"external"` is in `oracles`. |
-| `external_rating_col` | `str` | `'rating'` | Rating column name in `external_ratings`. |
-| `external_oracle_col` | `str` | `'oracle_value'` | Value column name in `external_oracle`. |
-| `external_join` | `str` | `'id'` | `"id"` or `"name"`, forwarded to `external_validity`. |
-| `walk_forward_horizon_days` | `int` | `14` | Forwarded to `walk_forward`. |
-| `walk_forward_min_games` | `int` | `15` | Forwarded to `walk_forward` as `min_games_before_first_checkpoint`. |
-
-**Returns**
-
-A `ValidationReport` whose fields are populated for every selected oracle and `None` for every skipped oracle.
-
-**Raises**
-
-| Exception | Description |
-|---|---|
-| `ValueError` | If `"external"` is in `oracles` but `external_ratings` or `external_oracle` is `None`. |
-
-**Example**
-
-```python
-from sportsdataverse.nba.nba_model_validation import (
-    RidgeRapmModel, validate_model,
-)
-
-# season_frames is a list[pl.DataFrame] of possession stints
-rep = validate_model(RidgeRapmModel(), season_frames, model_name="plain_rapm")
-print(rep.retrodiction.game_margin_rmse)   # out-of-sample margin RMSE
-print(rep.reliability.spearman_brown)      # split-half Spearman-Brown
-print(rep.calibration)                     # None — RidgeRapmModel has no posterior
-
-# Skip slow oracles when iterating quickly
-
-rep = validate_model(
-    RidgeRapmModel(), season_frames,
-    oracles=("retrodiction", "reliability"),
-)
-print(rep.cross_season)   # None — not selected
 ```

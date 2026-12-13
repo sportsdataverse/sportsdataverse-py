@@ -1,10 +1,10 @@
 ---
-title: "NBA — additional Python functions — Models and calculators: AdjRapmModel–game_page"
-sidebar_label: "Models and calculators: AdjRapmModel–game_page"
+title: "NBA — additional Python functions — Models and calculators: AdjRapmModel–game_minutes"
+sidebar_label: "Models and calculators: AdjRapmModel–game_minutes"
 sidebar_position: 13
-description: "NBA — additional Python functions — Models and calculators: AdjRapmModel–game_page — function reference in sdv-py, the SportsDataverse Python package."
+description: "NBA — additional Python functions — Models and calculators: AdjRapmModel–game_minutes — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# NBA — additional Python functions — Models and calculators: AdjRapmModel–game_page
+# NBA — additional Python functions — Models and calculators: AdjRapmModel–game_minutes
 
 ### AdjRapmModel {#AdjRapmModel}
 
@@ -147,7 +147,7 @@ not: ponytail, carry the block if a gate ever wants it).
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `params` | `CurrentImpactParams \| None` | `None` | The shock and decay SDs. |
+| `params` | `CurrentImpactParams \| None` | `None` | The shock and decay SDs. The default is the NBA's: for WNBA games pass `~sportsdataverse.wnba.wnba_current_impact.WNBA_CURRENT_IMPACT_PARAMS`. |
 
 **Methods**
 
@@ -173,13 +173,17 @@ Store each seen player's mean and variance for later seasons.
 
 `CurrentImpactFilter.ratings() -> 'dict[int, Rating]'`
 
-Every seen player's `(o, d, o_prior, d_prior, off_poss, def_poss, last_game, w_o, w_d, w)`.
+Every seen player's `(o, d, o_prior, d_prior, off_poss, def_poss, last_game, w_o, w_d, w, sd_o, sd_d, sd)`.
 
 Ratings and priors per 100 (`d` positive = good defense): the prior in force plus the deviation.
 A player carried from an earlier season who is not in this one's matrix gets his carried deviation
 plus the prior in force for him (0 when he has none). Possessions count this season's games.
 `w_o` / `w_d` / `w` are the prior weights of the offense, defense and net rating (module
 docstring): posterior variance over the no-update variance, clipped to [0, 1] against rounding.
+`sd_o` / `sd_d` / `sd` are the posterior SDs of the deviations, per 100. A carried player not
+in this season's games so far gets the state `start_season` would give him: his last game's
+variances plus this season's shock and the drift since it opened, and no offense-defense covariance
+(it resets at a season start), so a date's row does not depend on which later dates are requested.
 
 #### CurrentImpactFilter.set_prior
 
@@ -230,7 +234,7 @@ Update on one game's possessions.
 
 ### CurrentImpactParams {#CurrentImpactParams}
 
-`CurrentImpactParams(entry_sd: 'float' = 0.983, season_sd: 'float' = 0.417, team_sd: 'float' = 0.026, drift_sd: 'float' = 0.0115, level_sd: 'float' = 0.05) -> None`
+`CurrentImpactParams(entry_sd: 'float' = 0.983, season_sd: 'float' = 0.417, team_sd: 'float' = 0.026, drift_sd: 'float' = 0.0115, level_sd: 'float' = 0.05, noise_var_fallback: 'float' = 1.3) -> None`
 
 The filter's shock and decay SDs, per 100 possessions (`level_sd` per possession).
 
@@ -243,6 +247,7 @@ The filter's shock and decay SDs, per 100 possessions (`level_sd` per possession
 | `team_sd` | `float` | `0.026` | SD added at a team change. |
 | `drift_sd` | `float` | `0.0115` | SD of the daily drift, per square-root day. |
 | `level_sd` | `float` | `0.05` | SD of the league level at a season start. |
+| `noise_var_fallback` | `float` | `1.3` | A possession's points variance for the input's first season (later seasons use the previous season's). |
 
 ### ExternalValidityResult {#ExternalValidityResult}
 
@@ -976,7 +981,7 @@ target = career_rapm_target(grams, ages, seasons=train, center=2015)
 
 ### current_impact_prior {#current_impact_prior}
 
-`current_impact_prior(player_logs: 'pl.DataFrame', team_logs: 'pl.DataFrame', possessions: 'pl.DataFrame', bio: 'pl.DataFrame', model: 'BoxPriorModel', as_of: 'dt.date | str', *, window_days: 'int' = 365, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+`current_impact_prior(player_logs: 'pl.DataFrame', team_logs: 'pl.DataFrame', possessions: 'pl.DataFrame', bio: 'pl.DataFrame', model: 'BoxPriorModel', as_of: 'dt.date | str', *, window_days: 'int' = 365, pad_poss: 'float | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 The box prior v2 as of a date: features from the box lines of the `window_days` before it.
 
@@ -994,6 +999,7 @@ nothing from the date itself or later. The logs and possessions may span two sea
 | `model` | `BoxPriorModel` |  | The `~sportsdataverse.nba.nba_box_prior.BoxPriorModel` for that season (one that did not learn from it: `~sportsdataverse.nba.nba_box_prior.box_prior_training_seasons`). |
 | `as_of` | `date \| str` |  | The date the prior is for. |
 | `window_days` | `int` | `365` | Days of box lines to score. |
+| `pad_poss` | `float \| None` | `None` | The features' padding possessions (the `pad_poss` the `model` was trained at). Default the NBA's `~sportsdataverse.nba.nba_box_prior.BOX_PRIOR_PAD_POSS`; WNBA possessions need theirs passed (or `~sportsdataverse.wnba.wnba_current_impact.wnba_current_impact_prior`). |
 | `return_as_pandas` | `bool` | `False` | Return a `pandas.DataFrame` instead of polars. |
 
 **Returns**
@@ -1011,7 +1017,7 @@ nothing from the date itself or later. The logs and possessions may span two sea
 
 | Exception | Description |
 |---|---|
-| `ValueError` | If `game_id` has a different dtype in the logs and the possessions, or the window has games but none of their possessions (a silent empty prior otherwise). A window game without possessions is left out of the box lines too, so both come from the same games. |
+| `ValueError` | If `game_id` has a different dtype in the logs and the possessions, or the window has games but none of their possessions (a silent empty prior otherwise; a window game without possessions is left out of the box lines too, so both come from the same games), or the possessions are not NBA games and `pad_poss` is not given (the NBA padding would apply). |
 
 **Example**
 
@@ -1414,54 +1420,4 @@ game_minutes(5)  # 53
 # A double-overtime men's college game (two halves + two OTs)
 
 game_minutes(4, league="mbb")  # 50
-```
-
-### game_page_frames {#game_page_frames}
-
-`game_page_frames(final: 'dict', *, league_id: 'Optional[str]' = None, league: 'Optional[str]' = None, rated_home_prob: 'Optional[float]' = None, shot_cells: 'Optional[pl.DataFrame]' = None) -> 'dict[str, object]'`
-
-Everything the Game on Paper basketball game page needs, from one `espn_<league>_pbp` payload.
-
-Reads the game's regulation (`format.regulation.periods`, else the season cutoff of
-`game_regulation_periods`) and neutral site (`header.competitions[0].neutralSite`),
-runs the league's hoopR / wehoop converters (`helper_<league>_play_by_play` /
-`helper_<league>_team_box` / `helper_<league>_player_box`) and then
-`game_page_tables`. The sdv-db nightly stage calls `game_page_tables` directly on
-the warehouse's copies of the same frames.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `final` | `dict` |  | The dict `espn_<league>_pbp(..., return_parsed=False)` returns (for example `~sportsdataverse.nba.nba_pbp.espn_nba_pbp`). |
-| `league_id` | `Optional[str]` | `None` | Legacy alias: `"00"` NBA / `"10"` WNBA. |
-| `league` | `Optional[str]` | `None` | `"nba"`, `"wnba"`, `"mbb"` or `"wbb"` (default NBA). |
-| `rated_home_prob` | `Optional[float]` | `None` | The game's rated pregame home win probability, the prior when there is no line (NBA / WNBA: `~sportsdataverse.nba.nba_rated_prior.nba_rated_priors`). |
-| `shot_cells` | `Optional[DataFrame]` | `None` | The league's shot counts as of the game date (`~sportsdataverse.nba.nba_game_expected.shot_cells`), for the expected points of `team_game_expected`; `None` leaves its expected columns null. |
-
-**Returns**
-
-`{"pbp", "team_box", "team_game_rates", "player_box", "player_game_rates", "team_game_splits", "player_game_splits", "team_game_expected", "periods", "prior", "league", "regulation_periods", "period_kind", "neutral_site"}`; see `game_page_tables` for the shared keys. Missing boxes retain empty identifier columns. Team rates need both team rows, and player rates also need player rows. Unavailable rates are empty frames with their documented columns.
-
-**Raises**
-
-| Exception | Description |
-|---|---|
-| `ValueError` | If the league is unknown or `league` contradicts `league_id`. |
-| `KeyError` | If `final` lacks the `header` or `plays` keys the converters read. |
-| `polars.exceptions.ColumnNotFoundError` | If a converter frame lacks a column the derivations need. |
-
-**Example**
-
-```python
-from sportsdataverse.nba.nba_game_page import game_page_frames
-from sportsdataverse.nba.nba_pbp import espn_nba_pbp
-frames = game_page_frames(espn_nba_pbp(401766458, return_parsed=False))
-frames["pbp"].select("text", "home_win_prob", "wp_delta").head()
-
-# A men's college game
-
-from sportsdataverse.mbb.mbb_pbp import espn_mbb_pbp
-frames = game_page_frames(espn_mbb_pbp(401830342, return_parsed=False), league="mbb")
-frames["regulation_periods"], frames["period_kind"], frames["periods"]  # (2, 'half', 4)
 ```

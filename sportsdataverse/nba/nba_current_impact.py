@@ -27,6 +27,10 @@ season". The current rating answers "what do we expect from him on this date", f
   this season's and the earlier seasons' he carries; a shock adds the same variance to both terms, so it
   raises a ratio below 1. ``prior_weight`` is the net rating's (``o + d``), with the offense-defense
   covariance.
+* **Uncertainty.** ``o_current_impact_sd`` / ``d_current_impact_sd`` / ``current_impact_sd`` are the
+  filter's posterior SDs of the offense, defense and net deviation, per 100 (the net one with the
+  offense-defense covariance). They are the model's own: they take the box prior as known and the fitted
+  shock SDs and points variance as true, so they are a floor on the error, not a resampled interval.
 
 With no drift and no shocks, one season and a fixed prior, the filter's mean is the prior-informed ridge
 of :func:`~sportsdataverse.nba.nba_reml_rapm.fit_reml_prior_ridge` at the penalty ``noise_var / entry_sd^2``.
@@ -44,7 +48,8 @@ import numpy as np
 import pandas as pd
 import polars as pl
 
-from sportsdataverse.nba.nba_box_prior import BoxPriorModel, apply_box_prior, box_prior_features
+from sportsdataverse.nba.nba_box_prior import BOX_PRIOR_PAD_POSS, BoxPriorModel, apply_box_prior, box_prior_features
+from sportsdataverse.nba.nba_rapm import _possessions_league
 
 #: SD (per 100 possessions) of a new player's deviation from his box prior, on offense and on defense.
 #: Fitted by ``tools/fit_current_impact.py`` (28-day forward error, NBA regular seasons 2007-2013; Nelder-Mead
@@ -86,11 +91,14 @@ CURRENT_IMPACT_SCHEMA: dict[str, pl.DataType | type[pl.DataType]] = {
     "o_prior_weight": pl.Float64,
     "d_prior_weight": pl.Float64,
     "prior_weight": pl.Float64,
+    "o_current_impact_sd": pl.Float64,
+    "d_current_impact_sd": pl.Float64,
+    "current_impact_sd": pl.Float64,
 }
 
 #: One player's :meth:`CurrentImpactFilter.ratings` entry: o, d, o_prior, d_prior, off_poss, def_poss,
-#: last_game, and the offense / defense / net prior weights.
-Rating = tuple[float, float, float, float, int, int, Optional[dt.date], float, float, float]
+#: last_game, the offense / defense / net prior weights and the offense / defense / net posterior SDs.
+Rating = tuple[float, float, float, float, int, int, Optional[dt.date], float, float, float, float, float, float]
 
 #: Columns of :func:`current_impact_prior`.
 CURRENT_IMPACT_PRIOR_SCHEMA: dict[str, pl.DataType | type[pl.DataType]] = {
@@ -111,6 +119,8 @@ class CurrentImpactParams:
         team_sd: SD added at a team change.
         drift_sd: SD of the daily drift, per square-root day.
         level_sd: SD of the league level at a season start.
+        noise_var_fallback: A possession's points variance for the input's first season (later seasons use
+            the previous season's).
     """
 
     entry_sd: float = CURRENT_IMPACT_ENTRY_SD
@@ -118,6 +128,13 @@ class CurrentImpactParams:
     team_sd: float = CURRENT_IMPACT_TEAM_SD
     drift_sd: float = CURRENT_IMPACT_DRIFT_SD
     level_sd: float = CURRENT_IMPACT_LEVEL_SD
+    noise_var_fallback: float = CURRENT_IMPACT_NOISE_VAR_FALLBACK
+
+
+def _require_nba(possessions: pl.DataFrame, given: object, what: str) -> None:
+    """The NBA defaults apply to NBA games only: with ``given`` left None, other leagues raise."""
+    if given is None and (lg := _possessions_league(possessions)) != "00":
+        raise ValueError(f"league {lg} possessions: pass {what}")
 
 
 def _date(d: object) -> dt.date:
@@ -133,6 +150,7 @@ def current_impact_prior(
     as_of: dt.date | str,
     *,
     window_days: int = CURRENT_IMPACT_PRIOR_WINDOW_DAYS,
+    pad_poss: float | None = None,
     return_as_pandas: bool = False,
 ) -> pl.DataFrame | pd.DataFrame:
     """The box prior v2 as of a date: features from the box lines of the ``window_days`` before it.
@@ -149,6 +167,9 @@ def current_impact_prior(
             not learn from it: :func:`~sportsdataverse.nba.nba_box_prior.box_prior_training_seasons`).
         as_of: The date the prior is for.
         window_days: Days of box lines to score.
+        pad_poss: The features' padding possessions (the ``pad_poss`` the ``model`` was trained at). Default
+            the NBA's :data:`~sportsdataverse.nba.nba_box_prior.BOX_PRIOR_PAD_POSS`; WNBA possessions need
+            theirs passed (or :func:`~sportsdataverse.wnba.wnba_current_impact.wnba_current_impact_prior`).
         return_as_pandas: Return a ``pandas.DataFrame`` instead of polars.
 
     Returns:
@@ -158,8 +179,9 @@ def current_impact_prior(
 
     Raises:
         ValueError: If ``game_id`` has a different dtype in the logs and the possessions, or the window has
-            games but none of their possessions (a silent empty prior otherwise). A window game without
-            possessions is left out of the box lines too, so both come from the same games.
+            games but none of their possessions (a silent empty prior otherwise; a window game without
+            possessions is left out of the box lines too, so both come from the same games), or the
+            possessions are not NBA games and ``pad_poss`` is not given (the NBA padding would apply).
 
     Example:
         Opening night's prior is last season's box lines::
@@ -167,6 +189,8 @@ def current_impact_prior(
             from sportsdataverse.nba.nba_current_impact import current_impact_prior
             prior = current_impact_prior(logs_p, logs_t, possessions, bio, model_2025, "2024-10-22")
     """
+    _require_nba(possessions, pad_poss, "pad_poss (WNBA: wnba_current_impact_prior)")
+    pad_poss = BOX_PRIOR_PAD_POSS if pad_poss is None else pad_poss
     day = _date(as_of)
     lo = day - dt.timedelta(days=window_days)
     dates = pl.col("game_date").cast(pl.Utf8).str.slice(0, 10).str.to_date()
@@ -182,7 +206,7 @@ def current_impact_prior(
         out = pl.DataFrame({c: pl.Series([], dtype=t) for c, t in CURRENT_IMPACT_PRIOR_SCHEMA.items()})
     else:  # box lines and on-court counts from the same games: drop a window game with no possessions
         matched = poss["game_id"].unique().to_list()
-        feats = box_prior_features(player_logs, team_logs, poss, bio, game_ids=matched)
+        feats = box_prior_features(player_logs, team_logs, poss, bio, game_ids=matched, pad_poss=pad_poss)
         out = apply_box_prior(feats, model).select(
             "player_id", pl.lit(day, pl.Date).alias("prior_date"), "o_prior", "d_prior"
         )
@@ -198,7 +222,8 @@ class CurrentImpactFilter:
     not: ponytail, carry the block if a gate ever wants it).
 
     Args:
-        params: The shock and decay SDs.
+        params: The shock and decay SDs. The default is the NBA's: for WNBA games pass
+            :data:`~sportsdataverse.wnba.wnba_current_impact.WNBA_CURRENT_IMPACT_PARAMS`.
     """
 
     def __init__(self, params: CurrentImpactParams | None = None) -> None:
@@ -208,6 +233,7 @@ class CurrentImpactFilter:
         self._drift = (p.drift_sd / 100.0) ** 2
         # pid -> (m_o, m_d, v_o, v_d, v_0): v_0 the deviation's variance with no game updates (prior weight)
         self._carry: dict[int, tuple[float, float, float, float, float]] = {}
+        self._since = 0.0  # drift days since this season opened
         self._team_of: dict[int, int] = {}
         self._last: dict[int, dt.date] = {}
         self._prior: dict[int, tuple[float, float]] = {}
@@ -215,7 +241,7 @@ class CurrentImpactFilter:
         self.pids: np.ndarray = np.zeros(0, dtype=np.int64)
         self._P = self._L = 0
         self.mu = np.zeros(0)
-        self._noise = CURRENT_IMPACT_NOISE_VAR_FALLBACK
+        self._noise = p.noise_var_fallback
 
     def start_season(self, pids: Sequence[int], noise_var: float | None = None) -> None:
         """Open a season for ``pids``: carried players get ``season_sd^2`` more variance, the level resets."""
@@ -239,8 +265,9 @@ class CurrentImpactFilter:
                 self.seen[i] = True
         self.m[-1] = self._level
         self.cov[-1, -1] = self.params.level_sd**2
-        if noise_var is not None:
-            self._noise = float(noise_var)
+        self._since = 0.0
+        # None (no usable previous season) is the fallback, never an older season's variance
+        self._noise = self.params.noise_var_fallback if noise_var is None else float(noise_var)
         self.set_prior(self._prior)
 
     def end_season(self) -> None:
@@ -264,6 +291,7 @@ class CurrentImpactFilter:
             idx = np.arange(self._L)
             self.cov[idx, idx] += self._drift * days
             self.v0 += self._drift * days
+            self._since += days
 
     def update_game(
         self, off: np.ndarray, de: np.ndarray, points: np.ndarray, teams: dict[int, int], day: dt.date
@@ -317,27 +345,34 @@ class CurrentImpactFilter:
         self.cov = 0.5 * (self.cov + self.cov.T)
 
     def ratings(self) -> dict[int, Rating]:
-        """Every seen player's ``(o, d, o_prior, d_prior, off_poss, def_poss, last_game, w_o, w_d, w)``.
+        """Every seen player's ``(o, d, o_prior, d_prior, off_poss, def_poss, last_game, w_o, w_d, w, sd_o, sd_d, sd)``.
 
         Ratings and priors per 100 (``d`` positive = good defense): the prior in force plus the deviation.
         A player carried from an earlier season who is not in this one's matrix gets his carried deviation
         plus the prior in force for him (0 when he has none). Possessions count this season's games.
         ``w_o`` / ``w_d`` / ``w`` are the prior weights of the offense, defense and net rating (module
         docstring): posterior variance over the no-update variance, clipped to [0, 1] against rounding.
+        ``sd_o`` / ``sd_d`` / ``sd`` are the posterior SDs of the deviations, per 100. A carried player not
+        in this season's games so far gets the state :meth:`start_season` would give him: his last game's
+        variances plus this season's shock and the drift since it opened, and no offense-defense covariance
+        (it resets at a season start), so a date's row does not depend on which later dates are requested.
         """
         n = self._P
         out: dict[int, Rating] = {}
+        add = self._season + self._drift * self._since if n else 0.0
         for p, (mo, md, vo, vd, v0) in self._carry.items():
             po, pd_ = self._prior.get(p, (0.0, 0.0))
+            vo, vd, v0 = vo + add, vd + add, v0 + add
             out[p] = (po + 100.0 * mo, pd_ - 100.0 * md, po, pd_, 0, 0, self._last.get(p),
-                      *_weights(vo, vd, 0.0, v0))  # fmt: skip
+                      *_weights(vo, vd, 0.0, v0), *_sds(vo, vd, 0.0))  # fmt: skip
         for i in np.flatnonzero(self.seen[:n]) if n else []:
             p = int(self.pids[i])
             po, pd_ = 100.0 * self.mu[i], -100.0 * self.mu[n + i]
             c = self.cov
             out[p] = (po + 100.0 * self.m[i], pd_ - 100.0 * self.m[n + i], po, pd_,
                       int(self.off_poss[i]), int(self.def_poss[i]), self._last.get(p),
-                      *_weights(c[i, i], c[n + i, n + i], c[i, n + i], self.v0[i]))  # fmt: skip
+                      *_weights(c[i, i], c[n + i, n + i], c[i, n + i], self.v0[i]),
+                      *_sds(c[i, i], c[n + i, n + i], c[i, n + i]))  # fmt: skip
         return out
 
 
@@ -350,6 +385,11 @@ def _weights(vo: float, vd: float, cod: float, v0: float) -> tuple[float, float,
     if not v0 > 0:
         return (1.0, 1.0, 1.0)
     return tuple(float(min(1.0, max(0.0, x))) for x in (vo / v0, vd / v0, (vo + vd - 2.0 * cod) / (2.0 * v0)))  # type: ignore[return-value]
+
+
+def _sds(vo: float, vd: float, cod: float) -> tuple[float, float, float]:
+    """Posterior SDs per 100 of offense, defense and net (``o - d`` in the state's RAPM sign)."""
+    return tuple(100.0 * float(np.sqrt(max(0.0, x))) for x in (vo, vd, vo + vd - 2.0 * cod))  # type: ignore[return-value]
 
 
 def _games(possessions: pl.DataFrame) -> pl.DataFrame:
@@ -385,12 +425,16 @@ def run_current_impact(
         priors: :data:`CURRENT_IMPACT_PRIOR_SCHEMA` rows; a game uses the latest ``prior_date`` on or before
             its date (the caller builds each from games before that date: :func:`current_impact_prior`).
         as_of: Snapshot dates; a snapshot holds every game dated strictly before it.
-        params: The shock and decay SDs.
+        params: The shock and decay SDs (default the NBA's; other leagues must pass theirs).
 
     Returns:
         ``{as_of: (season, ratings)}``: ``ratings`` as :meth:`CurrentImpactFilter.ratings`, ``season`` of
         the last game before the date (0 when none).
+
+    Raises:
+        ValueError: If the possessions are not NBA games and ``params`` is not given (the NBA SDs would apply).
     """
+    _require_nba(possessions, params, "params (WNBA: wnba_current_impact)")
     filt = CurrentImpactFilter(params)
     games = _games(possessions)
     snaps = sorted({_date(d) for d in as_of})
@@ -479,7 +523,8 @@ def nba_current_impact(
         priors: :data:`CURRENT_IMPACT_PRIOR_SCHEMA` rows, e.g. one :func:`current_impact_prior` per week;
             a game uses the latest ``prior_date`` on or before its date.
         as_of: One date or several (one pass of the filter serves all of them).
-        params: The shock and decay SDs (default the fitted constants).
+        params: The shock and decay SDs (default the NBA's fitted constants; WNBA possessions need params
+            passed, or :func:`~sportsdataverse.wnba.wnba_current_impact.wnba_current_impact`).
         return_as_pandas: Return a ``pandas.DataFrame`` instead of polars.
 
     Returns:
@@ -488,8 +533,13 @@ def nba_current_impact(
         ``current_impact = o + d``), the prior in force (``o_prior`` / ``d_prior``), the season-to-date
         possessions (``off_poss`` / ``def_poss``, 0 for a player who has not played this season) and the
         player's last game date, and the prior weights ``o_prior_weight`` / ``d_prior_weight`` /
-        ``prior_weight`` (0-1: posterior over no-update variance, the module docstring's prior weight).
-        ``season`` is that of the last game before the date.
+        ``prior_weight`` (0-1: posterior over no-update variance, the module docstring's prior weight), and
+        the posterior SDs ``o_current_impact_sd`` / ``d_current_impact_sd`` / ``current_impact_sd`` (per 100;
+        the model's own, a floor on the error). ``season`` is that of the last game before the date.
+
+    Raises:
+        ValueError: If ``as_of`` holds no date, or the possessions are not NBA games and ``params`` is not
+            given (the NBA SDs would apply).
 
     Example:
         Ratings on two dates from three seasons of possessions and weekly priors::
@@ -501,6 +551,7 @@ def nba_current_impact(
     days = [_date(as_of)] if isinstance(as_of, (str, dt.date)) else [_date(d) for d in as_of]
     if not days:
         raise ValueError("as_of must hold at least one date")
+    _require_nba(possessions, params, "params (WNBA: wnba_current_impact)")  # before the as_of cut empties it
     cut = max(days)
     games = _games(possessions).filter(pl.col("game_date") < cut)
     pr = priors.with_columns(pl.col("prior_date").cast(pl.Utf8).str.slice(0, 10).str.to_date())

@@ -1,10 +1,74 @@
 ---
-title: "NBA — additional Python functions — Models and calculators: nba_player–nba_team"
-sidebar_label: "Models and calculators: nba_player–nba_team"
+title: "NBA — additional Python functions — Models and calculators: nba_multiseason–nba_spm"
+sidebar_label: "Models and calculators: nba_multiseason–nba_spm"
 sidebar_position: 15
-description: "NBA — additional Python functions — Models and calculators: nba_player–nba_team — function reference in sdv-py, the SportsDataverse Python package."
+description: "NBA — additional Python functions — Models and calculators: nba_multiseason–nba_spm — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# NBA — additional Python functions — Models and calculators: nba_player–nba_team
+# NBA — additional Python functions — Models and calculators: nba_multiseason–nba_spm
+
+### nba_multiseason_rapm {#nba_multiseason_rapm}
+
+`nba_multiseason_rapm(possessions: 'pl.DataFrame', *, seasons: 'Sequence[int] | None' = None, alpha: 'float | None' = None, league_id: 'str | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+
+Multi-season RAPM: one plain ridge fit over the possessions of several seasons pooled.
+
+Every possession counts equally, whatever its season, and the fit uses plain RAPM's fixed league
+penalty (`~sportsdataverse.nba.nba_rapm.rapm_penalty`). That penalty is the per-possession
+noise variance over the prior variance of a player's coefficient, so it does not depend on how
+many seasons are pooled; a longer window shrinks each player less because he has more
+possessions. For recency weighting inside a window use `nba_decay_rapm`.
+
+Gated against an external 8-season RAPM (2019-20 through 2026-27, regular season, published
+2026-11-02; an oracle for validation only, not redistributed) by `tools/gate_multiseason_rapm.py` on
+2026-11-18: over those 1,687,155 regular-season possessions every one of its 1,224 players
+matches on `player_id`. Spearman against its total is 0.967 for the 488 players with at
+least 10,000 possessions (0.975 at 30,000, 0.911 over all 1,224), offense 0.953, defense 0.954,
+and the spread is 0.90 of the oracle's (std ratio at 10,000 possessions). Per-season decay weights
+(0.9 to 0.7 a season) lowered every one of these, so the window is unweighted.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `possessions` | `DataFrame` |  | Possession+lineup rows of one or more seasons (`off_player_1..5`, `def_player_1..5`, `points`, see `~sportsdataverse.nba.nba_rapm.build_rapm_design`) with an integer `season` column, as the `nba_stats_possessions` release stamps it (the end year). Filter the season type (regular season, playoffs) before calling. |
+| `seasons` | `Sequence[int] \| None` | `None` | The `season` values to pool. `None` (default) pools every row. |
+| `alpha` | `float \| None` | `None` | A ridge penalty to fit at instead of the league's (positive). |
+| `league_id` | `str \| None` | `None` | `"00"` / `"10"` / `"20"`, the league whose penalty is used; `None` reads it from the `game_id` prefix (`~sportsdataverse.nba.nba_rapm.rapm_penalty`). |
+| `return_as_pandas` | `bool` | `False` | Return a `pandas.DataFrame` instead of polars. |
+
+**Returns**
+
+Frame with `MULTISEASON_RAPM_SCHEMA`, sorted by `player_id`. `off_poss` / `def_poss` are summed over the window and `n_seasons` counts the seasons a player has a possession in. Empty input, or a `seasons` that matches no row, gives a zero-row frame.
+
+| col_name | type | description |
+|---|---|---|
+| `player_id` | Int64 | NBA stats person id. |
+| `o_multiseason_rapm` | Float64 | Offensive RAPM per 100 possessions from one ridge fit over every possession of the pooled seasons, all weighted equally, at the league fixed penalty (RAPM_PENALTY) unless alpha= is given. |
+| `d_multiseason_rapm` | Float64 | Defensive RAPM per 100 possessions over the pooled seasons, negated from the raw points-allowed coefficient so positive = good defense. |
+| `multiseason_rapm` | Float64 | o_multiseason_rapm + d_multiseason_rapm. |
+| `off_poss` | Int64 | Offensive possessions in the window, summed over the pooled seasons. |
+| `def_poss` | Int64 | Defensive possessions in the window, summed over the pooled seasons. |
+| `n_seasons` | Int64 | Number of pooled seasons in which the player has at least one possession. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | *possessions* has rows but no `season` column, or *alpha* is not positive. |
+
+**Example**
+
+```python
+import polars as pl
+from sportsdataverse.nba.nba_loaders import load_nba_stats_possessions, load_nba_stats_schedules
+from sportsdataverse.nba.nba_rapm_variants import nba_multiseason_rapm
+
+starts = range(2019, 2027)
+rs = load_nba_stats_schedules(starts).filter(pl.col("season_type") == "regular-season")
+poss = load_nba_stats_possessions(starts).join(rs.select("game_id"), on="game_id", how="semi")
+df = nba_multiseason_rapm(poss)
+print(df.filter(pl.col("off_poss") >= 10_000).sort("multiseason_rapm", descending=True).head())
+```
 
 ### nba_player_impact_context {#nba_player_impact_context}
 
@@ -555,83 +619,4 @@ print(ratings.sort("spm", descending=True).head())
 # Pipeline next step
 
 ratings.filter(pl.col("min") >= 500).sort("spm", descending=True)
-```
-
-### nba_team_ratings {#nba_team_ratings}
-
-`nba_team_ratings(seasons: 'Union[int, list[int]]', *, league_id: 'str' = '00', as_of_date: 'Union[dt.date, None]' = None, return_as_pandas: 'bool' = False) -> "Union[pl.DataFrame, 'pd.DataFrame']"`
-
-Opponent-adjusted team ratings (AdjOffRtg/AdjDefRtg/AdjNet/AdjPace), as-of-date aware.
-
-Loads schedule + team box score for `seasons`, optionally filters to
-games strictly before `as_of_date` (the leakage boundary, via
-`~sportsdataverse.nba.nba_prediction_constants.as_of_ratings_split`),
-computes per-game efficiency, runs the opponent-adjustment fixed points,
-and adds a per-season dense `rank` (on `adj_net_rtg` descending) and
-`adj_net_z` (z-score of `adj_net_rtg`).
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `seasons` | `Union[int, list[int]]` |  | A season (e.g. `2024`) or list of seasons. |
-| `league_id` | `str` | `'00'` | `"00"` NBA / `"10"` WNBA / `"20"` G-League. |
-| `as_of_date` | `Union[date, None]` | `None` | If given, only games with `date < as_of_date` are used (predictive/backtest usage); `None` computes full-season descriptive ratings. |
-| `return_as_pandas` | `bool` | `False` | Return a pandas frame instead of polars. |
-
-**Returns**
-
-One row per (season, team_id): `season, team_id, adj_off_rtg, adj_def_rtg, adj_net_rtg, adj_pace, raw_off_rtg, raw_def_rtg, raw_pace, games, rank, adj_net_z`, then `<m>_rank`, `<m>_pct` and `<m>_n` for each of the seven ratings (BB-D2, the football F5/F6 grammar of `sportsdataverse._common.league_context`). `_rank` is 1 for the best team in the season: the highest offensive and net ratings, the lowest `*_def_rtg`, the fastest pace. `_pct` is the Weibull percentile. Both are null for a team under half the season's most games, and for every team when fewer than five qualifying teams have the rating or they all share one value. On a full season the half-games rule drops the All-Star teams; with `as_of_date` the most games is taken before the cut, so an early cut can also null regular teams. `_n` counts the sample: possessions (rounded) for the ratings, games for the paces. Empty input returns that schema with zero rows.
-
-| col_name | type | description |
-|---|---|---|
-| `season` | Int64 | Season year. |
-| `team_id` | String | Unique team identifier. |
-| `adj_off_rtg` | Float64 |  |
-| `adj_def_rtg` | Float64 |  |
-| `adj_net_rtg` | Float64 |  |
-| `adj_pace` | Float64 |  |
-| `raw_off_rtg` | Float64 |  |
-| `raw_def_rtg` | Float64 |  |
-| `raw_pace` | Float64 |  |
-| `games` | Int64 | Games played. |
-| `rank` | Int64 | Rank. |
-| `adj_net_z` | Float64 |  |
-| `adj_off_rtg_rank` | Float64 | Rank of adj_off_rtg, the opponent-adjusted offensive rating (points scored per 100 possessions), among the season's qualified teams (at least half the most games any team played, which leaves out the one-game All-Star teams); null for a non-qualifier or when fewer than five teams qualify; the highest value ranks 1, average ties. |
-| `adj_def_rtg_rank` | Float64 | Rank of adj_def_rtg, the opponent-adjusted defensive rating (points allowed per 100 possessions), among the season's qualified teams (at least half the most games any team played, which leaves out the one-game All-Star teams); null for a non-qualifier or when fewer than five teams qualify; the lowest value ranks 1 (fewer points allowed is better), average ties. |
-| `adj_net_rtg_rank` | Float64 | Rank of adj_net_rtg, the opponent-adjusted net rating (adj_off_rtg minus adj_def_rtg), among the season's qualified teams (at least half the most games any team played, which leaves out the one-game All-Star teams); null for a non-qualifier or when fewer than five teams qualify; the highest value ranks 1, average ties. |
-| `adj_pace_rank` | Float64 | Rank of adj_pace, the opponent-adjusted pace (possessions per game), among the season's qualified teams (at least half the most games any team played, which leaves out the one-game All-Star teams); null for a non-qualifier or when fewer than five teams qualify; the fastest team ranks 1 (pace has no good direction), average ties. |
-| `raw_off_rtg_rank` | Float64 | Rank of raw_off_rtg, the unadjusted offensive rating (points scored per 100 possessions), among the season's qualified teams (at least half the most games any team played, which leaves out the one-game All-Star teams); null for a non-qualifier or when fewer than five teams qualify; the highest value ranks 1, average ties. |
-| `raw_def_rtg_rank` | Float64 | Rank of raw_def_rtg, the unadjusted defensive rating (points allowed per 100 possessions), among the season's qualified teams (at least half the most games any team played, which leaves out the one-game All-Star teams); null for a non-qualifier or when fewer than five teams qualify; the lowest value ranks 1 (fewer points allowed is better), average ties. |
-| `raw_pace_rank` | Float64 | Rank of raw_pace, the unadjusted pace (possessions per game), among the season's qualified teams (at least half the most games any team played, which leaves out the one-game All-Star teams); null for a non-qualifier or when fewer than five teams qualify; the fastest team ranks 1 (pace has no good direction), average ties. |
-| `adj_off_rtg_pct` | Float64 | Percentile of adj_off_rtg, the opponent-adjusted offensive rating (points scored per 100 possessions), among the season's qualified teams (at least half the most games any team played, which leaves out the one-game All-Star teams); null for a non-qualifier or when fewer than five teams qualify: 100 * (n + 1 - rank) / (n + 1) with n the ranked teams, so the best team sits near 100 and none is exactly 0 or 100. |
-| `adj_def_rtg_pct` | Float64 | Percentile of adj_def_rtg, the opponent-adjusted defensive rating (points allowed per 100 possessions), among the season's qualified teams (at least half the most games any team played, which leaves out the one-game All-Star teams); null for a non-qualifier or when fewer than five teams qualify: 100 * (n + 1 - rank) / (n + 1) with n the ranked teams, so the best team sits near 100 and none is exactly 0 or 100. |
-| `adj_net_rtg_pct` | Float64 | Percentile of adj_net_rtg, the opponent-adjusted net rating (adj_off_rtg minus adj_def_rtg), among the season's qualified teams (at least half the most games any team played, which leaves out the one-game All-Star teams); null for a non-qualifier or when fewer than five teams qualify: 100 * (n + 1 - rank) / (n + 1) with n the ranked teams, so the best team sits near 100 and none is exactly 0 or 100. |
-| `adj_pace_pct` | Float64 | Percentile of adj_pace, the opponent-adjusted pace (possessions per game), among the season's qualified teams (at least half the most games any team played, which leaves out the one-game All-Star teams); null for a non-qualifier or when fewer than five teams qualify: 100 * (n + 1 - rank) / (n + 1) with n the ranked teams, so the best team sits near 100 and none is exactly 0 or 100. |
-| `raw_off_rtg_pct` | Float64 | Percentile of raw_off_rtg, the unadjusted offensive rating (points scored per 100 possessions), among the season's qualified teams (at least half the most games any team played, which leaves out the one-game All-Star teams); null for a non-qualifier or when fewer than five teams qualify: 100 * (n + 1 - rank) / (n + 1) with n the ranked teams, so the best team sits near 100 and none is exactly 0 or 100. |
-| `raw_def_rtg_pct` | Float64 | Percentile of raw_def_rtg, the unadjusted defensive rating (points allowed per 100 possessions), among the season's qualified teams (at least half the most games any team played, which leaves out the one-game All-Star teams); null for a non-qualifier or when fewer than five teams qualify: 100 * (n + 1 - rank) / (n + 1) with n the ranked teams, so the best team sits near 100 and none is exactly 0 or 100. |
-| `raw_pace_pct` | Float64 | Percentile of raw_pace, the unadjusted pace (possessions per game), among the season's qualified teams (at least half the most games any team played, which leaves out the one-game All-Star teams); null for a non-qualifier or when fewer than five teams qualify: 100 * (n + 1 - rank) / (n + 1) with n the ranked teams, so the best team sits near 100 and none is exactly 0 or 100. |
-| `adj_off_rtg_n` | Int64 | Sample size of adj_off_rtg: the box-score possessions the rating is computed over, summed over the team's games and rounded. |
-| `adj_def_rtg_n` | Int64 | Sample size of adj_def_rtg: the box-score possessions the rating is computed over, summed over the team's games and rounded. |
-| `adj_net_rtg_n` | Int64 | Sample size of adj_net_rtg: the box-score possessions the rating is computed over on both ends (offense plus defense, twice the possession estimate), summed over the team's games and rounded. |
-| `adj_pace_n` | Int64 | Sample size of adj_pace: the games the pace is computed over (equal to games). |
-| `raw_off_rtg_n` | Int64 | Sample size of raw_off_rtg: the box-score possessions the rating is computed over, summed over the team's games and rounded. |
-| `raw_def_rtg_n` | Int64 | Sample size of raw_def_rtg: the box-score possessions the rating is computed over, summed over the team's games and rounded. |
-| `raw_pace_n` | Int64 | Sample size of raw_pace: the games the pace is computed over (equal to games). |
-
-**Example**
-
-```python
-from sportsdataverse.nba.nba_team_ratings import nba_team_ratings
-ratings = nba_team_ratings(2024)
-ratings.sort("rank").head()
-
-# As-of-date (leakage-safe) ratings for a backtest
-
-import datetime as dt
-ratings = nba_team_ratings(2024, as_of_date=dt.date(2024, 1, 15))
-
-# WNBA / G-League via ``league_id``
-
-wnba_ratings = nba_team_ratings(2024, league_id="10")
 ```

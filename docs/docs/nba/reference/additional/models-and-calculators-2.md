@@ -1,10 +1,60 @@
 ---
-title: "NBA — additional Python functions — Models and calculators: game_page–nba_multiseason"
-sidebar_label: "Models and calculators: game_page–nba_multiseason"
+title: "NBA — additional Python functions — Models and calculators: game_page–nba_matchup"
+sidebar_label: "Models and calculators: game_page–nba_matchup"
 sidebar_position: 14
-description: "NBA — additional Python functions — Models and calculators: game_page–nba_multiseason — function reference in sdv-py, the SportsDataverse Python package."
+description: "NBA — additional Python functions — Models and calculators: game_page–nba_matchup — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# NBA — additional Python functions — Models and calculators: game_page–nba_multiseason
+# NBA — additional Python functions — Models and calculators: game_page–nba_matchup
+
+### game_page_frames {#game_page_frames}
+
+`game_page_frames(final: 'dict', *, league_id: 'Optional[str]' = None, league: 'Optional[str]' = None, rated_home_prob: 'Optional[float]' = None, shot_cells: 'Optional[pl.DataFrame]' = None) -> 'dict[str, object]'`
+
+Everything the Game on Paper basketball game page needs, from one `espn_<league>_pbp` payload.
+
+Reads the game's regulation (`format.regulation.periods`, else the season cutoff of
+`game_regulation_periods`) and neutral site (`header.competitions[0].neutralSite`),
+runs the league's hoopR / wehoop converters (`helper_<league>_play_by_play` /
+`helper_<league>_team_box` / `helper_<league>_player_box`) and then
+`game_page_tables`. The sdv-db nightly stage calls `game_page_tables` directly on
+the warehouse's copies of the same frames.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `final` | `dict` |  | The dict `espn_<league>_pbp(..., return_parsed=False)` returns (for example `~sportsdataverse.nba.nba_pbp.espn_nba_pbp`). |
+| `league_id` | `Optional[str]` | `None` | Legacy alias: `"00"` NBA / `"10"` WNBA. |
+| `league` | `Optional[str]` | `None` | `"nba"`, `"wnba"`, `"mbb"` or `"wbb"` (default NBA). |
+| `rated_home_prob` | `Optional[float]` | `None` | The game's rated pregame home win probability, the prior when there is no line (NBA / WNBA: `~sportsdataverse.nba.nba_rated_prior.nba_rated_priors`). |
+| `shot_cells` | `Optional[DataFrame]` | `None` | The league's shot counts as of the game date (`~sportsdataverse.nba.nba_game_expected.shot_cells`), for the expected points of `team_game_expected`; `None` leaves its expected columns null. |
+
+**Returns**
+
+`{"pbp", "team_box", "team_game_rates", "player_box", "player_game_rates", "team_game_splits", "player_game_splits", "team_game_expected", "periods", "prior", "league", "regulation_periods", "period_kind", "neutral_site"}`; see `game_page_tables` for the shared keys. Missing boxes retain empty identifier columns. Team rates need both team rows, and player rates also need player rows. Unavailable rates are empty frames with their documented columns.
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | If the league is unknown or `league` contradicts `league_id`. |
+| `KeyError` | If `final` lacks the `header` or `plays` keys the converters read. |
+| `polars.exceptions.ColumnNotFoundError` | If a converter frame lacks a column the derivations need. |
+
+**Example**
+
+```python
+from sportsdataverse.nba.nba_game_page import game_page_frames
+from sportsdataverse.nba.nba_pbp import espn_nba_pbp
+frames = game_page_frames(espn_nba_pbp(401766458, return_parsed=False))
+frames["pbp"].select("text", "home_win_prob", "wp_delta").head()
+
+# A men's college game
+
+from sportsdataverse.mbb.mbb_pbp import espn_mbb_pbp
+frames = game_page_frames(espn_mbb_pbp(401830342, return_parsed=False), league="mbb")
+frames["regulation_periods"], frames["period_kind"], frames["periods"]  # (2, 'half', 4)
+```
 
 ### game_page_tables {#game_page_tables}
 
@@ -604,12 +654,12 @@ worse than the filter. The fitted team-change SD and drift barely move the ratin
 | `possessions` | `DataFrame` |  | Possession+lineup rows with `game_id`, `game_date`, `season`, `points`, `offense_team_id`, `defense_team_id`, `off_player_1..5`, `def_player_1..5`, from the first season the filter should learn from (regular season: the fit used `002` games). |
 | `priors` | `DataFrame` |  | `CURRENT_IMPACT_PRIOR_SCHEMA` rows, e.g. one `current_impact_prior` per week; a game uses the latest `prior_date` on or before its date. |
 | `as_of` | `date \| str \| Sequence[date \| str]` |  | One date or several (one pass of the filter serves all of them). |
-| `params` | `CurrentImpactParams \| None` | `None` | The shock and decay SDs (default the fitted constants). |
+| `params` | `CurrentImpactParams \| None` | `None` | The shock and decay SDs (default the NBA's fitted constants; WNBA possessions need params passed, or `~sportsdataverse.wnba.wnba_current_impact.wnba_current_impact`). |
 | `return_as_pandas` | `bool` | `False` | Return a `pandas.DataFrame` instead of polars. |
 
 **Returns**
 
-`CURRENT_IMPACT_SCHEMA`, one row per date and player seen before it: `o_current_impact` / `d_current_impact` / `current_impact` (per 100, `d` positive = good defense, `current_impact = o + d`), the prior in force (`o_prior` / `d_prior`), the season-to-date possessions (`off_poss` / `def_poss`, 0 for a player who has not played this season) and the player's last game date, and the prior weights `o_prior_weight` / `d_prior_weight` / `prior_weight` (0-1: posterior over no-update variance, the module docstring's prior weight). `season` is that of the last game before the date.
+`CURRENT_IMPACT_SCHEMA`, one row per date and player seen before it: `o_current_impact` / `d_current_impact` / `current_impact` (per 100, `d` positive = good defense, `current_impact = o + d`), the prior in force (`o_prior` / `d_prior`), the season-to-date possessions (`off_poss` / `def_poss`, 0 for a player who has not played this season) and the player's last game date, and the prior weights `o_prior_weight` / `d_prior_weight` / `prior_weight` (0-1: posterior over no-update variance, the module docstring's prior weight), and the posterior SDs `o_current_impact_sd` / `d_current_impact_sd` / `current_impact_sd` (per 100; the model's own, a floor on the error). `season` is that of the last game before the date.
 
 | col_name | type | description |
 |---|---|---|
@@ -627,6 +677,15 @@ worse than the filter. The fitted team-change SD and drift barely move the ratin
 | `o_prior_weight` | Float64 | Prior weight of o_current_impact (0-1): the offensive deviation's posterior variance over its variance with no game updates. Equals the box prior's weight in the estimate while the prior is fixed and no shock falls between his games, and sits above it with shocks. 1 before his first game; falls as his games (this season's and carried earlier ones) accumulate, and a season, team-change or drift shock raises it. |
 | `d_prior_weight` | Float64 | Prior weight of d_current_impact (0-1): the same variance ratio for the defensive deviation. |
 | `prior_weight` | Float64 | Prior weight of current_impact (0-1): the net (offense + defense) deviation's posterior variance over its no-update variance. |
+| `o_current_impact_sd` | Float64 | Posterior SD of o_current_impact (per 100): the filter's own uncertainty, taking the box prior as known and the fitted shock SDs and points variance as true, so a floor on the error rather than a resampled interval. Falls as his games accumulate. |
+| `d_current_impact_sd` | Float64 | Posterior SD of d_current_impact (per 100), as o_current_impact_sd. |
+| `current_impact_sd` | Float64 | Posterior SD of current_impact (per 100): the net deviation's, with the offense-defense covariance. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | If `as_of` holds no date, or the possessions are not NBA games and `params` is not given (the NBA SDs would apply). |
 
 **Example**
 
@@ -682,6 +741,9 @@ the same frame.
 | `o_prior_weight` | Float64 | Prior weight of o_current_impact (0-1): the offensive deviation's posterior variance over its variance with no game updates. Equals the box prior's weight in the estimate while the prior is fixed and no shock falls between his games, and sits above it with shocks. 1 before his first game; falls as his games (this season's and carried earlier ones) accumulate, and a season, team-change or drift shock raises it. |
 | `d_prior_weight` | Float64 | Prior weight of d_current_impact (0-1): the same variance ratio for the defensive deviation. |
 | `prior_weight` | Float64 | Prior weight of current_impact (0-1): the net (offense + defense) deviation's posterior variance over its no-update variance. |
+| `o_current_impact_sd` | Float64 | Posterior SD of o_current_impact (per 100): the filter's own uncertainty, taking the box prior as known and the fitted shock SDs and points variance as true, so a floor on the error rather than a resampled interval. Falls as his games accumulate. |
+| `d_current_impact_sd` | Float64 | Posterior SD of d_current_impact (per 100), as o_current_impact_sd. |
+| `current_impact_sd` | Float64 | Posterior SD of current_impact (per 100): the net deviation's, with the offense-defense covariance. |
 | `o_current_impact_n` | Int64 | Possessions o_current_impact is ranked on: this season's off_poss before as_of. A rank needs at least 1 (he has played this season). |
 | `d_current_impact_n` | Int64 | Possessions d_current_impact is ranked on: this season's def_poss before as_of. A rank needs at least 1 (he has played this season). |
 | `current_impact_n` | Int64 | Possessions current_impact is ranked on: this season's off_poss + def_poss before as_of. A rank needs at least 1 (he has played this season). |
@@ -1122,68 +1184,4 @@ d = nba_matchup_drapm("2023-24", matchups=matchups_df)
 # Pipeline next step
 
 d.filter(pl.col("matchup_poss") >= 200).sort("matchup_drapm", descending=True)
-```
-
-### nba_multiseason_rapm {#nba_multiseason_rapm}
-
-`nba_multiseason_rapm(possessions: 'pl.DataFrame', *, seasons: 'Sequence[int] | None' = None, alpha: 'float | None' = None, league_id: 'str | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
-
-Multi-season RAPM: one plain ridge fit over the possessions of several seasons pooled.
-
-Every possession counts equally, whatever its season, and the fit uses plain RAPM's fixed league
-penalty (`~sportsdataverse.nba.nba_rapm.rapm_penalty`). That penalty is the per-possession
-noise variance over the prior variance of a player's coefficient, so it does not depend on how
-many seasons are pooled; a longer window shrinks each player less because he has more
-possessions. For recency weighting inside a window use `nba_decay_rapm`.
-
-Gated against an external 8-season RAPM (2019-20 through 2026-27, regular season, published
-2026-11-02; an oracle for validation only, not redistributed) by `tools/gate_multiseason_rapm.py` on
-2026-11-18: over those 1,687,155 regular-season possessions every one of its 1,224 players
-matches on `player_id`. Spearman against its total is 0.967 for the 488 players with at
-least 10,000 possessions (0.975 at 30,000, 0.911 over all 1,224), offense 0.953, defense 0.954,
-and the spread is 0.90 of the oracle's (std ratio at 10,000 possessions). Per-season decay weights
-(0.9 to 0.7 a season) lowered every one of these, so the window is unweighted.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `possessions` | `DataFrame` |  | Possession+lineup rows of one or more seasons (`off_player_1..5`, `def_player_1..5`, `points`, see `~sportsdataverse.nba.nba_rapm.build_rapm_design`) with an integer `season` column, as the `nba_stats_possessions` release stamps it (the end year). Filter the season type (regular season, playoffs) before calling. |
-| `seasons` | `Sequence[int] \| None` | `None` | The `season` values to pool. `None` (default) pools every row. |
-| `alpha` | `float \| None` | `None` | A ridge penalty to fit at instead of the league's (positive). |
-| `league_id` | `str \| None` | `None` | `"00"` / `"10"` / `"20"`, the league whose penalty is used; `None` reads it from the `game_id` prefix (`~sportsdataverse.nba.nba_rapm.rapm_penalty`). |
-| `return_as_pandas` | `bool` | `False` | Return a `pandas.DataFrame` instead of polars. |
-
-**Returns**
-
-Frame with `MULTISEASON_RAPM_SCHEMA`, sorted by `player_id`. `off_poss` / `def_poss` are summed over the window and `n_seasons` counts the seasons a player has a possession in. Empty input, or a `seasons` that matches no row, gives a zero-row frame.
-
-| col_name | type | description |
-|---|---|---|
-| `player_id` | Int64 | NBA stats person id. |
-| `o_multiseason_rapm` | Float64 | Offensive RAPM per 100 possessions from one ridge fit over every possession of the pooled seasons, all weighted equally, at the league fixed penalty (RAPM_PENALTY) unless alpha= is given. |
-| `d_multiseason_rapm` | Float64 | Defensive RAPM per 100 possessions over the pooled seasons, negated from the raw points-allowed coefficient so positive = good defense. |
-| `multiseason_rapm` | Float64 | o_multiseason_rapm + d_multiseason_rapm. |
-| `off_poss` | Int64 | Offensive possessions in the window, summed over the pooled seasons. |
-| `def_poss` | Int64 | Defensive possessions in the window, summed over the pooled seasons. |
-| `n_seasons` | Int64 | Number of pooled seasons in which the player has at least one possession. |
-
-**Raises**
-
-| Exception | Description |
-|---|---|
-| `ValueError` | *possessions* has rows but no `season` column, or *alpha* is not positive. |
-
-**Example**
-
-```python
-import polars as pl
-from sportsdataverse.nba.nba_loaders import load_nba_stats_possessions, load_nba_stats_schedules
-from sportsdataverse.nba.nba_rapm_variants import nba_multiseason_rapm
-
-starts = range(2019, 2027)
-rs = load_nba_stats_schedules(starts).filter(pl.col("season_type") == "regular-season")
-poss = load_nba_stats_possessions(starts).join(rs.select("game_id"), on="game_id", how="semi")
-df = nba_multiseason_rapm(poss)
-print(df.filter(pl.col("off_poss") >= 10_000).sort("multiseason_rapm", descending=True).head())
 ```

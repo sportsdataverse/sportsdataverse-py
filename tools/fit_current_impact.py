@@ -29,12 +29,19 @@ Stages (each skips work already on disk under ``OUT``):
 The gate, fixed before it ran: the filter's pooled 28-day forward MSE over 2014-2026 is lower than the
 season-to-date rating's, and the 2.5% quantile of the season-cluster bootstrap margin is above zero.
 
+``--league wnba`` (NM-0407) runs every stage on WNBA regular seasons with the same season split (filter from
+2006, fit 2007-2013, gate 2014-2026) and the same gate rule, on ``--d38`` = the ``fit_box_prior_v2.py --league
+wnba`` output: the WNBA's own box prior and padding, first-season noise
+(:data:`~sportsdataverse.wnba.wnba_current_impact.WNBA_CURRENT_IMPACT_NOISE_VAR_FALLBACK`) and baseline
+penalty grid. ``tests/fixtures/wnba_current_impact`` commits that run.
+
 Usage::
 
     uv run --frozen python tools/fit_current_impact.py inputs OUT --d38 DIR --poss-dir DIR --raw DIR
     uv run --frozen python tools/fit_current_impact.py fit OUT
     uv run --frozen python tools/fit_current_impact.py gate OUT
     uv run --frozen python tools/fit_current_impact.py report OUT
+    uv run --frozen python tools/fit_current_impact.py inputs OUT --league wnba --d38 DIR ...  # every stage
 """
 
 from __future__ import annotations
@@ -53,8 +60,14 @@ from scipy import stats
 from scipy.optimize import minimize
 
 from sportsdataverse.nba.nba_box_prior import apply_box_prior, box_prior_features
-from sportsdataverse.nba.nba_current_impact import CurrentImpactParams, current_impact_prior, run_current_impact
+from sportsdataverse.nba.nba_current_impact import (
+    CURRENT_IMPACT_NOISE_VAR_FALLBACK,
+    CurrentImpactParams,
+    current_impact_prior,
+    run_current_impact,
+)
 from sportsdataverse.nba.nba_reml_rapm import nba_reml_rapm
+from sportsdataverse.wnba.wnba_current_impact import WNBA_CURRENT_IMPACT_NOISE_VAR_FALLBACK
 
 _spec = importlib.util.spec_from_file_location("fit_box_prior_v2", Path(__file__).with_name("fit_box_prior_v2.py"))
 _d38 = importlib.util.module_from_spec(_spec)
@@ -70,8 +83,16 @@ STEP_DAYS = 7
 HORIZON_DAYS = 28
 REF_POSS = 20_000
 BOOT = 10_000
-#: Penalties the tuned season-to-date baselines choose from on :data:`FIT_SEASONS` (3,728 = ADJ_RAPM_PENALTY).
-BASELINE_PENALTY_GRID = (3_728.0, 7_500.0, 15_000.0, 30_000.0, 60_000.0)
+#: Penalties the tuned season-to-date baselines choose from on :data:`FIT_SEASONS`, per league: the league's
+#: ADJ_RAPM_PENALTY (NBA 3,728, WNBA 2,683), then the same round steps. The WNBA's also steps down twice
+#: (x1/2, x1/4): its first run picked 2,683, the grid's bottom, and a pick at the edge is not a tuned baseline.
+BASELINE_PENALTY_GRIDS = {
+    "nba": (3_728.0, 7_500.0, 15_000.0, 30_000.0, 60_000.0),
+    "wnba": (671.0, 1_341.0, 2_683.0, 7_500.0, 15_000.0, 30_000.0, 60_000.0, 120_000.0),
+}
+BASELINE_PENALTY_GRID = BASELINE_PENALTY_GRIDS["nba"]  # the league of this run (main() rebinds it)
+#: A possession's points variance for the filter's first season (2006), per league.
+NOISE_VAR_FALLBACK = {"nba": CURRENT_IMPACT_NOISE_VAR_FALLBACK, "wnba": WNBA_CURRENT_IMPACT_NOISE_VAR_FALLBACK}
 _OFF = [f"off_player_{i}" for i in range(1, 6)]
 _DEF = [f"def_player_{i}" for i in range(1, 6)]
 _KEEP = ["game_id", "game_date", "season", "points", "offense_team_id", "defense_team_id", *_OFF, *_DEF]
@@ -98,12 +119,13 @@ def _season_inputs(s: int, d38: Path, poss_dir: str | None, raw: str) -> tuple[p
     poss = frames[s][0].with_columns(pl.lit(s, pl.Int64).alias("season")).select(_KEEP)
     both = [pl.concat([frames[t][k] for t in (s - 1, s)], how="diagonal_relaxed") for k in range(3)]
     rows = []
+    pad = _d38.LG.pad_poss
     for d in eval_dates(poss["game_date"]):
-        w = current_impact_prior(both[1], both[2], both[0], bio, model, d)
+        w = current_impact_prior(both[1], both[2], both[0], bio, model, d, pad_poss=pad)
         rows.append(w.with_columns(pl.lit("window").alias("kind")))
         gids = poss.filter(pl.col("game_date") < d)["game_id"].unique().to_list()
         if gids:
-            f = box_prior_features(frames[s][1], frames[s][2], frames[s][0], bio, game_ids=gids)
+            f = box_prior_features(frames[s][1], frames[s][2], frames[s][0], bio, game_ids=gids, pad_poss=pad)
             rows.append(
                 apply_box_prior(f, model).select(
                     "player_id",
@@ -192,7 +214,10 @@ def _filter_scores(data: _Data, params: CurrentImpactParams, seasons: range) -> 
 
 def _params(x: np.ndarray) -> CurrentImpactParams:
     e, s, t, d = np.exp(x)
-    return CurrentImpactParams(entry_sd=float(e), season_sd=float(s), team_sd=float(t), drift_sd=float(d))
+    return CurrentImpactParams(
+        entry_sd=float(e), season_sd=float(s), team_sd=float(t), drift_sd=float(d),
+        noise_var_fallback=NOISE_VAR_FALLBACK[_d38.LG.name],
+    )  # fmt: skip
 
 
 def fit(out: Path) -> None:
@@ -214,8 +239,9 @@ def fit(out: Path) -> None:
     )
     best = _params(res.x)
     (out / "fit.json").write_text(
-        json.dumps({"fit_seasons": [min(FIT_SEASONS), max(FIT_SEASONS)], "start": START, "mse": float(res.fun),
-                    "params": best.__dict__, "nfev": int(res.nfev), "message": str(res.message), "trace": trace}, indent=1)
+        json.dumps({"league": _d38.league_record(), "fit_seasons": [min(FIT_SEASONS), max(FIT_SEASONS)], "start": START,
+                    "mse": float(res.fun), "params": best.__dict__, "nfev": int(res.nfev), "message": str(res.message),
+                    "trace": trace}, indent=1), encoding="utf-8", newline="\n",
     )  # fmt: skip
     print(json.dumps(best.__dict__), flush=True)
 
@@ -296,7 +322,7 @@ def gate(out: Path) -> None:
     def tuned_run(kind: str) -> list[tuple[int, dt.date, float, int]]:
         if kind not in tuned:
             tuned[kind] = _tuned_penalty(data, kind)
-            f_b.write_text(json.dumps(tuned, indent=1))
+            f_b.write_text(json.dumps(tuned, indent=1), encoding="utf-8", newline="\n")
         return _season_to_date(data, kind, scored, tuned[kind]["penalty"])
 
     methods = {m: (lambda o=o: _filter_scores(data, CurrentImpactParams(**{**best.__dict__, **o}), scored))
@@ -400,9 +426,12 @@ def report(out: Path) -> None:
     stale = g.filter(pl.col("fingerprint") != pl.col("method").replace_strict(fp, default=None))["method"].unique()
     if stale.len():
         raise SystemExit(f"gate.parquet rows of {stale.to_list()} were scored under other parameters: re-run gate")
-    res: dict = {"fit": {k: v for k, v in json.loads((out / "fit.json").read_text()).items() if k != "trace"}}
+    res: dict = {"league": _d38.league_record()}
+    res["fit"] = {k: v for k, v in json.loads((out / "fit.json").read_text(encoding="utf-8")).items() if k != "trace"}
+    if res["fit"].get("league") != res["league"]:
+        raise SystemExit(f"fit.json names league {res['fit'].get('league')}, not --league {res['league']['name']}'s")
     if (out / "baseline_fit.json").exists():
-        res["baseline_fit"] = json.loads((out / "baseline_fit.json").read_text())
+        res["baseline_fit"] = json.loads((out / "baseline_fit.json").read_text(encoding="utf-8"))
     for lab, seasons in (("gate", GATE_SEASONS), ("fit", FIT_SEASONS)):
         sub = g.filter(pl.col("season").is_in(list(seasons)))
         res[f"{lab}_pooled_mse"] = {
@@ -416,7 +445,7 @@ def report(out: Path) -> None:
     res["gate_by_days_in"] = r["by_days_in"]
     res["current_vs_baselines"] = r["current_vs_baselines"]
     res["ablations_vs_current"] = r["ablations_vs_current"]
-    (out / "report.json").write_text(json.dumps(res, indent=1))
+    (out / "report.json").write_text(json.dumps(res, indent=1), encoding="utf-8", newline="\n")
     print(json.dumps({k: res[k] for k in ("fit", "gate_pooled_mse", "gate_pass")}, indent=1))
     for k in ("current_vs_baselines", "ablations_vs_current", "gate_by_days_in"):
         for mm, v in res[k].items():
@@ -425,16 +454,37 @@ def report(out: Path) -> None:
             )
 
 
+def _dir_league(out: Path) -> str | None:
+    """The league ``out``'s cached files belong to: its ``league.txt``, else its ``fit.json``'s; ``"unknown"``
+    for an unmarked directory that already holds stage output; None for a new or empty one."""
+    if (out / "league.txt").exists():
+        return (out / "league.txt").read_text(encoding="utf-8").strip()
+    if (out / "fit.json").exists():
+        return json.loads((out / "fit.json").read_text()).get("league", {}).get("name", "unknown")
+    held = [*out.glob("poss_*.parquet"), *out.glob("priors_*.parquet"), out / "gate.parquet", out / "baseline_fit.json"]
+    return "unknown" if any(f.exists() for f in held) else None
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="fit_current_impact")
     ap.add_argument("stage", choices=["inputs", "fit", "gate", "report"])
     ap.add_argument("out", type=Path)
+    ap.add_argument("--league", choices=sorted(_d38.LEAGUES), default="nba")
     ap.add_argument("--d38", type=Path, default=None)
     ap.add_argument("--poss-dir", default=None)
-    ap.add_argument(
-        "--raw", default="https://raw.githubusercontent.com/sportsdataverse/hoopR-nba-stats-raw/main/nba_stats/json"
-    )
+    ap.add_argument("--raw", default=None, help="a -raw store checkout or http(s) base; default the league's on GitHub")
     a = ap.parse_args(argv)
+    # one directory, one league: its cached inputs, gate rows and tuned penalties are that league's
+    held = _dir_league(a.out)
+    if held not in (None, a.league):
+        raise SystemExit(f"{a.out} holds league {held}; use another directory for --league {a.league}")
+    global BASELINE_PENALTY_GRID
+    setattr(_d38, "LG", _d38.LEAGUES[a.league])  # the input readers and the box-prior padding
+    BASELINE_PENALTY_GRID = BASELINE_PENALTY_GRIDS[a.league]
+    a.raw = a.raw or _d38.LG.raw
+    if a.stage != "report":
+        a.out.mkdir(parents=True, exist_ok=True)
+        (a.out / "league.txt").write_bytes(a.league.encode())
     if a.stage == "inputs":
         inputs(a.out, a.d38, a.poss_dir, a.raw)
     elif a.stage == "fit":

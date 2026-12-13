@@ -5,6 +5,7 @@ from sportsdataverse.wnba.wnba_availability import wnba_availability
 from sportsdataverse.wnba.wnba_clutch import wnba_team_clutch
 from sportsdataverse.wnba.wnba_coach_seasons import wnba_coach_careers, wnba_coach_seasons
 from sportsdataverse.wnba.wnba_crosswalk import *
+from sportsdataverse.wnba.wnba_current_impact import *
 from sportsdataverse.wnba.wnba_draft import *
 
 # Re-export espn_wnba_draft from the hand-written module *after*

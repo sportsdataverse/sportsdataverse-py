@@ -259,6 +259,8 @@ from sportsdataverse.wnba import wnba_career_trajectory as wnba_career_trajector
 from sportsdataverse.wnba import wnba_coach_careers as wnba_coach_careers  # noqa: F401
 from sportsdataverse.wnba import wnba_coach_seasons as wnba_coach_seasons  # noqa: F401
 from sportsdataverse.wnba import wnba_crosswalks_from_archive as wnba_crosswalks_from_archive  # noqa: F401
+from sportsdataverse.wnba import wnba_current_impact as wnba_current_impact  # noqa: F401
+from sportsdataverse.wnba import wnba_current_impact_prior as wnba_current_impact_prior  # noqa: F401
 from sportsdataverse.wnba import wnba_draft_lottery_odds as wnba_draft_lottery_odds  # noqa: F401
 from sportsdataverse.wnba import wnba_draft_model as wnba_draft_model  # noqa: F401
 from sportsdataverse.wnba import wnba_enhanced_pbp as wnba_enhanced_pbp  # noqa: F401
@@ -571,6 +573,8 @@ __all__ = [
     "wnba_coach_careers",
     "wnba_coach_seasons",
     "wnba_crosswalks_from_archive",
+    "wnba_current_impact",
+    "wnba_current_impact_prior",
     "wnba_draft_lottery_odds",
     "wnba_draft_model",
     "wnba_enhanced_pbp",
