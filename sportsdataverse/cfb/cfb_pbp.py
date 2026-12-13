@@ -3355,8 +3355,8 @@ def _punt_for_yards() -> pl.Expr:
     The number is read only where it is followed by "yards"/"yds": "punt for 43 yards", "punt for -20 yds for a
     SAFETY" (401032076). "punt for no gain" is 0 and "punt for a loss of 12 yards" is -12. Taking the first number
     anywhere after "punt for" read 32 from "Team punt for no gain to the Alab 32" (282992633) and 1 from
-    "punt for a 1ST down" (a fake); 184 distinct corpus texts changed, every one a "no gain", a signed distance or
-    a clause with no distance.
+    "punt for a 1ST down" (a fake); 64 distinct corpus texts (70 plays) changed, every one a "no gain", a signed
+    distance or a clause with no distance.
     """
     text = pl.col("text")
     return (
