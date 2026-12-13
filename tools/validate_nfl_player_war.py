@@ -31,6 +31,7 @@ import numpy as np
 import polars as pl
 from scipy.stats import rankdata
 
+from sportsdataverse.nfl.config import update_config
 from sportsdataverse.nfl import load_nfl_model_pbp, load_nfl_rosters
 from sportsdataverse.nfl.nfl_player_war import nfl_player_war
 
@@ -104,6 +105,8 @@ def main() -> None:
     ap.add_argument("--cache", default=str(Path(tempfile.gettempdir()) / "validate_nfl_player_war"))
     ap.add_argument("--out")
     args = ap.parse_args()
+    # the fit cache hashes the loaded inputs, so the loaders must not serve a frame cached before a republish
+    update_config(cache_mode="off")
     pub = published(args.published_csv)
     ours = port(args.pbp_dir, Path(args.cache))
     assert pub["player_id"].dtype == ours["player_id"].dtype == pl.String
