@@ -561,13 +561,21 @@ def test_end_of_half_timeout_ending_lands_on_the_last_real_play(game_id):
 _TIMEOUT_ENDINGS = (
     (292810142, "game"),
     (401752753, "game"),
-    (401754585, "game"),
     (401761656, "game"),
     (401858213, "game"),
     (401858224, "game"),
     (401762858, "first half"),
     (401761665, "regulation"),
 )
+
+
+def test_401754585_overtime_timeouts_come_before_the_walk_off_touchdown():
+    # ESPN's ids filed California's and Louisville's timeouts (wall clock 03:43:02, 03:44:12; sequence 185)
+    # after the walk-off touchdown (03:45:24; 186), so the game looked like it ended on a Timeout row. The
+    # 2025+ overtime order follows the wall clock (ACC-2026-0222), and the touchdown ends the game.
+    types = _frame(401754585)["type.text"].fill_null("").to_list()
+    assert types[-1] == "Passing Touchdown"
+    assert types[-3:-1] == ["Timeout", "Timeout"]
 
 
 def _boundary_rows(game_id: int, which: str) -> pl.DataFrame:

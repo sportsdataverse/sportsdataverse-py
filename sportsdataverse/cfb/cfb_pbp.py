@@ -264,23 +264,40 @@ _PASSER_PREAMBLE = (
 )
 
 _FUMBLER_NAME = r"(?-i:[A-Z][\w'.\-]*(?:\s[A-Z][\w'.\-]*){0,2})"
+#: stats.ncaa's "Last,First" ("fumbled by Ivey,Trexler", "fumble by Davis, Nate"), read back as "First Last".
+_FUMBLER_LAST_FIRST = r"(?i)fumbled? by\s+(?:#\d+\s+)?(?-i:([A-Z][\w'\-]*),\s?([A-Z][\w'\-]*))"
+#: The ball carrier of ESPN's own ", fumbled," line (2005-13, and the 2014+ "X run for 13 yds to the UConn 11
+#: fumbled"): the returner, the interceptor, the receiver, else the rusher or sacked passer who opens the text.
+_FUMBLE_CARRIERS = (
+    r"(?i)\breturned by\s+(" + _FUMBLER_NAME + ")",
+    r"(?i)\bintercepted by\s+(" + _FUMBLER_NAME + ")",
+    r"(?i)\bpass complete to\s+(" + _FUMBLER_NAME + ")",
+    r"^(?:\(\d{1,2}:\d{2}\)\s*)?(" + _FUMBLER_NAME + r")\s+(?i:rush|run|scramble|sacked)\b",
+)
 
 
 def _fumbler_name(text: pl.Expr, legacy: pl.Expr) -> pl.Expr:
     """The fumbler named by the play text, else null; ``legacy`` is the fixed-window fragment fallback.
 
-    "<Name> fumbled" first (optional #NN jersey), then "fumbled by <Name>", then ``legacy``. These
-    shapes are not the fumbler, measured over the 2004-2026 releases (46,272 fumble-text rows):
+    "<Name> fumbled" first (optional #NN jersey), then "fumbled by <Name>" ("fumbled by Ivey,Trexler"
+    read as "Trexler Ivey"), then the ball carrier of ESPN's own ", fumbled," line ("John Clay rush
+    for 21 yards, fumbled", "returned by Blake Wylie for 9 yards, fumbled"; 51,958 fumble-text plays
+    2001-2026, 10,600 of them named by it and 7,500 fixed from a cut fragment), then ``legacy``
+    where it starts with a capital ("h Brown rush", "of", "acked" -- 5,422 plays -- are no names).
+    These shapes are not the fumbler, measured over the 2004-2026 releases (46,272 fumble-text rows):
 
     * a capital "Fumble" is the scoring-summary noun, not the verb: "Darron Lee 61 Yd Fumble
       Return" captured "Yd" (490 rows) and "X Fumble Recovery in End Zone" the recoverer. Such a
       line names only the returner, so the legacy fallback (which reads him as the fumbler) is off,
       and a bare "Yd" off the lowercase "61 Yd fumble recovery" is no name.
     * the subject of "<X> fumble(d) by <Y>" is the team or the yard line ("Wildcats fumble by
-      Darren Sproles (KSU)", stats.ncaa "to the WYO08 fumbled by #13 C.Purdy"). Y is taken only
-      in those two whole-name shapes (2004's "fumble by Y (TEAM)", a #NN jersey before it): the
-      stats.ncaa team placeholder ("fumbled by Navy at", "fumbled by Miami (FL) at") and
-      "Last,First" ("fumbled by Kitna,Jalen") stay null.
+      Darren Sproles (KSU)", stats.ncaa "to the WYO08 fumbled by #13 C.Purdy", spaced "to the TU 10
+      fumbled by"). Y is taken only in the whole-name shapes (2004's "fumble by Y (TEAM)", a #NN
+      jersey before it, "Last,First"): the stats.ncaa team placeholder ("fumbled by Navy at",
+      "fumbled by Old Dominion at TU 10", "fumbled by Miami (FL) at") stays null, and so does a player
+      named there without a jersey, who cannot be told from the placeholder.
+    * the carrier is not read past a lateral, a hand-on chain ("A rush for 20 yards, B for 11 yards,
+      fumbled" is B's, which ``legacy`` keeps) or a 2011 "reviewed and overturned" note.
     * "for a SAFETY TEAM fumbled", "for a TD Ladevin Fair fumbled": the score tag is no part of the name.
     * stats.ncaa's replay text keeps the overturned call after the ruling ("... CALL OVERTURNED.
       (Original Play: ... fumbled by #0 C.Bell ...)", 2023's "(OVERTURNED PLAY: ...)"): only the
@@ -291,7 +308,19 @@ def _fumbler_name(text: pl.Expr, legacy: pl.Expr) -> pl.Expr:
     before = (
         r"(?i)(?:for a (?-i:SAFETY|TD)\s+)?(?:#\d+\s+)?(" + _FUMBLER_NAME + r")\s+(?-i:fumbled?|FUMBLED?)(\s+by\b)?"
     )
-    subject_is_not_fumbler = ruling.str.extract(before, 2).is_not_null()
+    # stats.ncaa's subject is the yard line, joined ("to the WYO08 fumbled by") or spaced ("to the TU 10 fumbled by")
+    subject_is_not_fumbler = ruling.str.extract(before, 2).is_not_null() | ruling.str.contains(
+        r"(?-i:[A-Z][A-Za-z&.]*) \d{1,2}\s+(?-i:fumbled?|FUMBLED?)\s+by\b"
+    )
+    lf = r"^(?-i:Jr|Sr|II|III|IV|V)\.?$"  # "fumble by Dix, Jr.,Stephen": a suffix is no first name
+    last_first = pl.when(ruling.str.extract(_FUMBLER_LAST_FIRST, 2).str.contains(lf) == False).then(  # noqa: E712
+        pl.concat_str(
+            [ruling.str.extract(_FUMBLER_LAST_FIRST, 2), ruling.str.extract(_FUMBLER_LAST_FIRST, 1)], separator=" "
+        )
+    )
+    # the carrier is read before the first "fumble" only: "..., fumbled, recovered by B, returned by B" is A's fumble
+    head = ruling.str.extract(r"(?i)^(.*?)fumble", 1)
+    carrier = pl.coalesce([head.str.extract(c, 1) for c in _FUMBLE_CARRIERS])
     after = r"(?i)fumbled? by\s+(?:#\d+\s+)?(" + _FUMBLER_NAME + ")"
     after_whole = r"(?i)fumbled? by\s+#\d+\s+(" + _FUMBLER_NAME + r")|fumble by\s+(" + _FUMBLER_NAME + r")\s*\("
     summary = (
@@ -302,10 +331,11 @@ def _fumbler_name(text: pl.Expr, legacy: pl.Expr) -> pl.Expr:
     named = ruling.str.extract(before, 1)
     return (
         pl.when(subject_is_not_fumbler)
-        .then(pl.coalesce(ruling.str.extract(after_whole, 1), ruling.str.extract(after_whole, 2)))
+        .then(pl.coalesce(ruling.str.extract(after_whole, 1), ruling.str.extract(after_whole, 2), last_first))
         .otherwise(
             pl.coalesce(
                 pl.when(named.str.contains(r"^(?:Yds?|Yards?|SAFETY|TD)$") == False).then(named),  # noqa: E712
+                last_first,
                 ruling.str.extract(after, 1),
                 # the legacy chain reads the whole text's first "fumble" window: not on a summary line, a
                 # replay (ESPN's own lead-in can carry the overturned fumble: "pass complete to for 7 yds
@@ -315,7 +345,23 @@ def _fumbler_name(text: pl.Expr, legacy: pl.Expr) -> pl.Expr:
                     (ruling.str.contains(summary) == False)  # noqa: E712
                     & (text.str.contains(review) == False)  # noqa: E712
                     & named.is_null()
-                ).then(legacy),
+                ).then(
+                    pl.coalesce(
+                        # a lateral hands the ball on, and a 2011 "reviewed and overturned" note voids the fumble: no carrier
+                        # and neither does a hand-on chain ("A rush for 20 yards, B for 11 yards, fumbled": B's)
+                        pl.when(
+                            (ruling.str.contains(r"(?i)\blateral|\boverturned") == False)  # noqa: E712
+                            & (
+                                head.str.contains(r",\s*" + _FUMBLER_NAME + r"\s+for\s+(?:-?\d|no gain|a loss)")
+                                == False
+                            )
+                            & (carrier.str.to_lowercase() != "team")
+                        ).then(carrier),
+                        # the 25-character window cuts names and clauses ("h Brown rush", "of", "acked"):
+                        # only a capture that starts a word in capitals can be a name
+                        pl.when(legacy.str.contains(r"^\s*[A-Z]")).then(legacy),
+                    )
+                ),
             )
         )
     )
@@ -385,6 +431,12 @@ def _fair_catch_spot() -> pl.Expr:
 #: Any "at/to <TEAM> NN" spot. The last one is where the ball came to rest: the catch, or the
 #: enforcement after it ("fair catch by #85 C.Hewitt II at LU27 PENALTY ... 15 yards from LU27 to LU42").
 _REST_SPOT_RE = r"(?i)\b(?:at|to) (?:the )?(?:[A-Za-z&.'()-]+ ?){1,3}?\d{1,2}\b"
+
+
+#: A flag enforced to a spot after a kickoff touchback or fair catch: "... at YSU04 PENALTY NDSU Offside
+#: 5 yards from YSU25 to YSU30" (2025 feed), "... at the TEXASAM 2 TEXAS A&M Penalty, Defensive Offside
+#: (-5 Yards) to the NWSt 30" (2014-2024). Offsetting and declined-only fouls name no spot after the penalty.
+_KICK_PENALTY_ENFORCED_RE = r"(?i)penalty.*\bto (?:the )?[A-Za-z&.'()-]+ ?\d{1,2}\b"
 
 
 def _last_spot_number() -> pl.Expr:
@@ -3136,6 +3188,62 @@ def _place_out_of_scheme_plays(plays_df: pl.DataFrame) -> pl.DataFrame:
     return rest
 
 
+def _merge_ot_sequence(by_id: pl.DataFrame) -> pl.DataFrame:
+    """Overtime rows of the 2025+ vendor feed in ``sequenceNumber`` order, its foreign numbers placed by ``id``.
+
+    The vendor's sequence is a running count, right for the snaps and for a timeout (which shares the
+    number of the play before it), but some admin rows carry a number from elsewhere ("Timeout New
+    Mexico" at 76 and "End of OT." at 77 among snaps at 151-167, 401760426). ``id`` misplaces late
+    re-keyed rows instead: 401760426's 2nd-down sack ...802 (seq 165) and San Diego State's timeout
+    ...794 (166) both sort after its 4th-down incompletion ...792 (167), so ...792 read a timeout left.
+    A number inside the snaps' range is trusted; any other row keeps its ``id`` slot, after the largest
+    trusted number before it. On a shared number the earlier period goes first, then the snap.
+
+    A timeout with a wall clock goes after the last snap the wall clock puts before it, whatever its number:
+    it can keep the number of an earlier snap (401757286: Western Kentucky's ...878 at 187, called after the
+    188 snap), share the number of the snap it was called before (401858496: Indiana's ...688 at 151, a minute
+    before the 151 snap), or carry a foreign one (401752749: Texas's ...943 at 214, before the first snap at
+    215; 401862694: ...833 and ...834 at 112, between the two two-point tries).
+    """
+    seq = pl.col("sequenceNumber").cast(pl.Int64, strict=False)
+    admin = pl.col("type.text").str.contains(_ADMIN_ROW_RE).fill_null(False)
+    lo, hi = by_id.filter(~admin).select(seq.min().alias("lo"), seq.max().alias("hi")).row(0)
+    if lo is None:
+        return by_id
+    trusted = seq.is_between(lo, hi).fill_null(False)
+    anchor = pl.when(trusted).then(seq).cum_max().forward_fill().fill_null(lo - 1)
+    key = pl.when(trusted).then(seq * 2).otherwise(anchor * 2 + 1)
+    if "wallclock" in by_id.columns:
+        w = pl.col("wallclock").cast(pl.Utf8)
+        clocked = (pl.col("type.text") == "Timeout") & w.is_not_null()
+        snaps = by_id.filter(trusted & ~admin & w.is_not_null()).select(_sw=w, _sa=seq)
+        unstamped = by_id.filter(trusted & ~admin & w.is_null()).select(seq.alias("_s"))["_s"]
+        if snaps.height:
+            by_id = by_id.with_row_index("_i")
+            late = (
+                by_id.filter(clocked)
+                .select("_i", _tw=w, _ts=seq)
+                .join(snaps, how="cross")
+                # a snap stamped in the same second counts only if its number is not past the timeout's own
+                .filter(
+                    (pl.col("_sw") < pl.col("_tw"))
+                    | ((pl.col("_sw") == pl.col("_tw")) & (pl.col("_sa") <= pl.col("_ts")))
+                )
+                .group_by("_i")
+                .agg(pl.col("_sa").max())
+            )
+            by_id = by_id.join(late, on="_i", how="left", maintain_order="left").drop("_i")
+            # a timeout stamped before every snap goes first; a trusted number moves it at most one slot earlier,
+            # none past a snap of that number with no wall clock (a late or missing stamp holds it back)
+            floor = pl.when(trusted).then(pl.when(seq.is_in(unstamped)).then(seq * 2 + 1).otherwise(seq * 2 - 1))
+            key = (
+                pl.when(clocked).then(pl.max_horizontal(pl.col("_sa").fill_null(lo - 1) * 2 + 1, floor)).otherwise(key)
+            )
+    # an "End of OT." row shares the number of the next period's first snap (401866418: ...795 and ...801 at 163)
+    period = pl.col("period.number").cast(pl.Int32, strict=False)
+    return by_id.sort(key, period, admin, pl.col("id"), maintain_order=True).drop("_sa", strict=False)
+
+
 def _sort_plays_ot_aware(plays_df: pl.DataFrame) -> pl.DataFrame:
     """Chronological play sort with an overtime correction.
 
@@ -3182,6 +3290,15 @@ def _sort_plays_ot_aware(plays_df: pl.DataFrame) -> pl.DataFrame:
         seq_scheme = (ot.select(seq.min()).item() or 0) >= 100_000_000
         s_seq, s_id = backsteps(by_seq), backsteps(by_id)
         ot = by_seq if s_seq < s_id or (s_seq == s_id and seq_scheme) else by_id
+        # the 2025+ vendor feed, whichever order won: id order with its sequence numbers merged in
+        # (:func:`_merge_ot_sequence`); 401866418's sequence order left a timeout before the snap it followed
+        season = ot["season"].cast(pl.Int32, strict=False).max() if "season" in ot.columns else None
+        if (season or 0) >= 2025 and (ot is by_id or not seq_scheme):
+            # scored on the snaps: an admin row's score is stamped when it is entered (401752764's timeout
+            # ...879 already reads the touchdown it was called before; "End of OT." rows read 34-17)
+            snaps = ~pl.col("type.text").str.contains(_ADMIN_ROW_RE).fill_null(False)
+            merged = _merge_ot_sequence(by_id)
+            ot = merged if backsteps(merged.filter(snaps)) <= backsteps(ot.filter(snaps)) else ot
     else:
         ot = by_seq
     return pl.concat([non_ot, ot])
@@ -3249,6 +3366,25 @@ _ST_DERIVE_EXCLUDE_RE = (
 _PUNT_OUTCOME_RE = r"(?i)return|fair catch|fair caught|downed|out-of-bounds|out of bounds|touchback|recover"
 #: A punt text that names how a no-return punt ended short of the end zone.
 _PUNT_FIELD_OUTCOME_RE = r"(?i)fair catch|fair caught|downed|out-of-bounds|out of bounds|returned|returns for"
+
+
+def _punt_for_yards() -> pl.Expr:
+    """The punt's distance as the "punt for" clause states it, null when the clause states none.
+
+    The number is read only where it is followed by "yards"/"yds": "punt for 43 yards", "punt for -20 yds for a
+    SAFETY" (401032076). "punt for no gain" is 0 and "punt for a loss of 12 yards" is -12. Taking the first number
+    anywhere after "punt for" read 32 from "Team punt for no gain to the Alab 32" (282992633) and 1 from
+    "punt for a 1ST down" (a fake); 64 distinct corpus texts (70 plays) changed, every one a "no gain", a signed
+    distance or a clause with no distance.
+    """
+    text = pl.col("text")
+    return (
+        pl.when(text.str.contains(r"(?i)punt for no gain"))
+        .then(pl.lit(0, pl.Int32))
+        .when(text.str.contains(r"(?i)punt for a loss of \d+"))
+        .then(-1 * text.str.extract(r"(?i)punt for a loss of (\d+)", 1).cast(pl.Int32))
+        .otherwise(text.str.extract(r"(?i)punt for (-?\d+) (?:yds?|yards?)\b", 1).cast(pl.Int32))
+    )
 
 
 def _next_real_play(col: str) -> pl.Expr:
@@ -3761,6 +3897,25 @@ def _fg_made() -> pl.Expr:
     return (pl.col("type.text") == "Field Goal Good") & (
         _ruling_text().str.contains(_FG_BLOCKED_TEXT).fill_null(False) == False
     )
+
+
+def _with_fumbler_team(play_df: pl.DataFrame) -> pl.DataFrame:
+    """Add ``__fumbler_team``, the side whose roster names the fumbler (``__attach_player_ids`` drops it)."""
+    # a fumble after a kick or interception return is the returner's: "#8 B.White return 2 yards ... fumbled by
+    # #8 B.White" is the receiving team's, and pos_team (ESPN files a kick's fumble under the kicking team) can
+    # hold another B. White (40185684643) or none (401862790182, "#4 F.Mukuba")
+    if {"pos_team", "def_pos_team", "text"} <= set(play_df.columns):
+        returned = pl.col("text").str.extract(r"(?i)^(.*?)fumble", 1).str.contains(r"(?i)\breturn").fill_null(False)
+        sides = [pl.col(c) for c in ("punt_return_team", "return_team") if c in play_df.columns]
+        return play_df.with_columns(
+            pl.when(returned)
+            .then(pl.coalesce([*sides, pl.col("def_pos_team")]))
+            .otherwise(pl.col("pos_team"))
+            .alias("__fumbler_team")
+        )
+    if "pos_team" in play_df.columns:
+        return play_df.with_columns(pl.col("pos_team").alias("__fumbler_team"))
+    return play_df
 
 
 class CFBPlayProcess(object):
@@ -7364,11 +7519,7 @@ class CFBPlayProcess(object):
                 # 2004-2026 sample that state no return: the next snap is exactly N yards behind
                 # the punt spot). cfbfastR reads the same clause unsigned (R/helper_pbp_add_yardage.R
                 # :235-240), so published +12 punts are a shared defect, reported for the R side.
-                yds_punted=pl.coalesce(
-                    pl.col("text").str.extract(r"(?i)(punt for \d+)").str.extract(r"(\d+)").cast(pl.Int32),
-                    -1 * pl.col("text").str.extract(r"(?i)punt for a loss of (\d+)", 1).cast(pl.Int32),
-                    _espn_text.jersey_punt_yards(),
-                ),
+                yds_punted=pl.coalesce(_punt_for_yards(), _espn_text.jersey_punt_yards()),
                 yds_punt_gained=pl.when(pl.col("punt") == True).then(pl.col("statYardage")).otherwise(None),
                 # a kick a penalty wiped out (NO PLAY) is no attempt, as nflverse's field_goal_attempt
                 fg_attempt=pl.when(
@@ -7920,10 +8071,8 @@ class CFBPlayProcess(object):
             .otherwise(None),
             yds_punted=pl.when((pl.col("punt") == True).and_(pl.col("punt_blocked") == True))
             .then(0)
-            .when((pl.col("punt") == True).and_(pl.col("text").str.contains(r"(?i)punt for a loss of \d+")))
-            .then(-1 * pl.col("text").str.extract(r"(?i)punt for a loss of (\d+)", 1).cast(pl.Int32))
             .when(pl.col("punt") == True)
-            .then(pl.col("text").str.extract(r"(?i)punt for (.+)").str.extract(r"(\d+)").cast(pl.Int32))
+            .then(_punt_for_yards())
             .otherwise(None),
             yds_punt_return=pl.when((pl.col("punt") == True).and_(pl.col("punt_tb") == True))
             .then(20)
@@ -9679,7 +9828,18 @@ class CFBPlayProcess(object):
             .with_columns(
                 # B5: the flagged penalty's END state is also a touchback (the ensuing
                 # kickoff), alongside the existing kickoff_tb handling.
-                pl.when((pl.col("kickoff_tb") == True).or_(pl.col("penalty_assessed_on_kickoff") == True))
+                # A flag enforced after the touchback or fair catch moves the ball off the 25 to the text's
+                # last spot, always the receiver's side (a foul moves it at most 15 yards from the 25):
+                # 401767513676 "fair catch ... at YSU04 PENALTY NDSU Offside 5 yards from YSU25 to YSU30"
+                # snaps at 70, not 75.
+                pl.when(
+                    (pl.col("kickoff_tb") == True)
+                    .and_(pl.col("text").str.contains(_KICK_PENALTY_ENFORCED_RE))
+                    .and_(pl.col("text").str.contains(r"(?i)\bno play\b") == False)  # noqa: E712  (a re-kick)
+                    .and_(_last_spot_number().is_not_null()),
+                )
+                .then(100 - _last_spot_number())
+                .when((pl.col("kickoff_tb") == True).or_(pl.col("penalty_assessed_on_kickoff") == True))
                 .then(cfb_touchback_yardline_expr(pl.col("season")))
                 .otherwise(pl.col("end.yardsToEndzone"))
                 .alias("end.yardsToEndzone"),
@@ -12263,7 +12423,8 @@ class CFBPlayProcess(object):
         ("rusher_player_name", "rusher_player_id", "pos_team"),
         ("passer_player_name", "passer_player_id", "pos_team"),
         ("receiver_player_name", "receiver_player_id", "pos_team"),
-        ("fumble_player_name", "fumble_player_id", "pos_team"),
+        # the returner's side on a kick or interception return, else the offense (__attach_player_ids)
+        ("fumble_player_name", "fumble_player_id", "__fumbler_team"),
         ("sack_player_name", "sack_player_id", "def_pos_team"),
         ("sack_player_name2", "sack_player_id2", "def_pos_team"),
         ("interception_player_name", "interception_player_id", "def_pos_team"),
@@ -12593,7 +12754,7 @@ class CFBPlayProcess(object):
 
         # 4) attach {type}_player_id (fill nulls only; preserve participant ids)
         _RESOLVED = pl.Struct([pl.Field("name", pl.Utf8), pl.Field("id", pl.Int64)])
-        exprs = []
+        play_df, exprs = _with_fumbler_team(play_df), []
         for name_col, id_col, team_col in self._PLAYER_ID_TEAM_MAP:
             if name_col not in play_df.columns or team_col not in play_df.columns:
                 continue
@@ -12617,7 +12778,7 @@ class CFBPlayProcess(object):
                 [c for c in play_df.columns if c.startswith("__res_")],
             )
 
-        return self.__attach_jersey_ids(play_df, roster)
+        return self.__attach_jersey_ids(play_df.drop("__fumbler_team", strict=False), roster)
 
     def __attach_jersey_ids(self, play_df, roster):
         """Step 5 of ``__attach_player_ids``: a player the text names by jersey ("#94 B.Mohr") gets the

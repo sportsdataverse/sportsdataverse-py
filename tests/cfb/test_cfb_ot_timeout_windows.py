@@ -29,6 +29,7 @@ import polars as pl
 import pytest
 
 from sportsdataverse.cfb import CFBPlayProcess
+from sportsdataverse.cfb.cfb_pbp import _merge_ot_sequence, _overtime_period
 
 FIX = Path(__file__).parent / "fixtures"
 
@@ -100,15 +101,58 @@ def test_timeout_row_filed_under_a_regulation_drive_opens_no_period() -> None:
     assert got[401760426794] == (0, 1, 0, 0)  # Timeout San Diego State
 
 
-@pytest.mark.xfail(
-    strict=True,
-    raises=AssertionError,
-    reason="row-order defect: the processor files ...792 (wall clock 00:03:27) before San Diego State's "
-    "timeout ...794 (00:01:43), so it still reads one San Diego State timeout left",
-)
+# 2025+ vendor feeds: id order filed late re-keyed rows last, after the snap that followed them. 401760426 filed
+# San Diego State's timeout ...794 (seq 166) and its 2nd-down sack ...802 (seq 165) after the 4th-down ...792
+# (seq 167), so ...792 read a timeout left and ...802 none. 401757286: Western Kentucky's timeout ...878 keeps
+# the number of an earlier snap and is placed by the wall clock. 401752764: Vanderbilt's timeout ...913 before
+# the 4th-down ...911. (start home, start away, end home, end away)
 @pytest.mark.filterwarnings("ignore::sportsdataverse.errors.DefaultOddsWarning")
-def test_snap_after_a_timeout_reads_it_used() -> None:
-    assert _states(_run(401760426))[401760426792] == (0, 0, 0, 0)
+@pytest.mark.parametrize(
+    ("game_id", "play_id", "state"),
+    [
+        (401760426, 401760426792, (0, 0, 0, 0)),
+        (401760426, 401760426802, (0, 1, 0, 1)),
+        (401757286, 401757286869, (0, 1, 0, 1)),
+        (401752764, 401752764911, (0, 0, 0, 0)),
+    ],
+)
+def test_snap_after_a_timeout_reads_it_used(game_id: int, play_id: int, state: tuple[int, int, int, int]) -> None:
+    assert _states(_run(game_id))[play_id] == state
+
+
+# 2025+ vendor feeds, timeouts the wall clock places against their sequence number: 401858496's Indiana timeout ...688
+# shares 151 with the snap after it; 401752749's Texas timeout ...943 (214) and 401752764's Auburn timeout ...879 (198)
+# carry numbers outside the snaps' range; 401862694's ...833 and ...834 (112) fall between two two-point tries; and
+# 401866418's sequence order (which beats id order there) filed Jacksonville State's ...787 before the 3rd-down ...780.
+# (start home, start away, end home, end away)
+@pytest.mark.filterwarnings("ignore::sportsdataverse.errors.DefaultOddsWarning")
+@pytest.mark.parametrize(
+    ("game_id", "play_id", "state"),
+    [
+        (401858496, 401858496686, (1, 0, 1, 0)),
+        (401752749, 401752749941, (1, 0, 1, 0)),
+        (401752764, 401752764877, (1, 0, 1, 0)),
+        (401862694, 401862694831, (0, 0, 0, 0)),
+        (401866418, 401866418780, (0, 1, 0, 1)),
+    ],
+)
+def test_timeout_placed_by_the_wall_clock(game_id: int, play_id: int, state: tuple[int, int, int, int]) -> None:
+    folder = "" if game_id == 401866418 else "ot_timeouts"
+    assert _states(_process(game_id, _summary(game_id, folder=folder)))[play_id] == state
+
+
+# Overtime counts where the linescore is not the truth (ACC-2026-0222): 2001-2009 feeds collapse every overtime into
+# one "OT" linescore entry, so the count comes from the drives. 213070145 is "Final/7OT"; 252812711 (OT column 20-23,
+# "Final/OT") and 272870068 (69-67, "Final/OT") play 5 and 4 overtimes by their drives.
+@pytest.mark.filterwarnings("ignore::sportsdataverse.errors.DefaultOddsWarning")
+@pytest.mark.parametrize(("game_id", "overtimes"), [(213070145, 7), (252812711, 5), (272870068, 4)])
+def test_overtime_count_follows_the_drives_not_a_collapsed_linescore(game_id: int, overtimes: int) -> None:
+    """A guard on current behavior, not a fix: ACC-0222 asked to match the OT count to the linescore, but these
+    games' linescores collapse every overtime into one entry (213070145, 252812711) or misfile them, and five
+    alternative rules each made 4-74 corpus games worse. The drive count is right here; keep it."""
+    folder = "" if game_id == 272870068 else "ot_timeouts"  # 272870068 is also a whole-game oracle capture
+    plays = _process(game_id, _summary(game_id, folder=folder)).plays_frame
+    assert plays.select(_overtime_period(plays.columns).max()).item() == 4 + overtimes
 
 
 def _ot_rows(proc: CFBPlayProcess, period: int) -> list[tuple[int, int, int, int]]:
@@ -150,3 +194,21 @@ def test_ot3_timeout_carries_into_ot4_from_2025(season: int, ohio_left_in_ot4: i
     ot4 = _ot_rows(proc, 8)
     assert ot4 and {row[0] for row in ot4} == {ohio_left_in_ot4}
     assert {row[1] for row in ot4} == {1}
+
+
+@pytest.mark.parametrize(
+    "rows",
+    [
+        # stamped in the same second as the snap it follows: the tie goes to the sequence number
+        [(1, "1", "Rush", "T10:00:00Z"), (2, "2", "Rush", "T10:01:00Z"), (3, "2", "Timeout", "T10:01:00Z")],
+        # the snap sharing its number has no wall clock: the timeout cannot pass it
+        [(1, "1", "Rush", "T10:00:00Z"), (2, "2", "Rush", None), (3, "2", "Timeout", "T10:01:30Z")],
+    ],
+)
+def test_the_wall_clock_does_not_pull_a_timeout_before_its_own_snap(rows: list[tuple]) -> None:
+    frame = pl.DataFrame(
+        [(*r, 5) for r in [*rows, (4, "3", "Rush", "T10:02:00Z")]],
+        schema=["id", "sequenceNumber", "type.text", "wallclock", "period.number"],
+        orient="row",
+    )
+    assert _merge_ot_sequence(frame)["id"].to_list() == [1, 2, 3, 4]

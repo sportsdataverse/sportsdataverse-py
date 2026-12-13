@@ -609,3 +609,36 @@ def test_participants_fetch_honours_resolve_missing(monkeypatch):
     CFBPlayProcess(gameId=7, resolve_missing=False)._CFBPlayProcess__join_participants(pl.DataFrame([{"id": 1}]))
     CFBPlayProcess(gameId=7)._CFBPlayProcess__join_participants(pl.DataFrame([{"id": 1}]))
     assert seen == [{"resolve_missing": False}, {"resolve_missing": True}]
+
+
+def test_a_fumble_after_a_return_maps_to_the_returners_roster():
+    """40185684643 (2026): ESPN files a punt's fumble under the kicking team (``pos_team``), but
+    "#8 B.White return 2 yards ... fumbled by #8 B.White" is the returner's; the kicking team's own
+    B. White must not take the id. A scrimmage fumble still maps to ``pos_team``."""
+    proc = CFBPlayProcess(gameId=1)
+    proc.join_participants = False
+    proc.game_roster = [
+        {"athlete_id": 401, "full_name": "Bo White", "team_id": 60},
+        {"athlete_id": 402, "full_name": "Ben White", "team_id": 70},
+    ]
+    proc.json = _box(70, [])
+    df = pl.DataFrame(
+        [
+            {
+                "text": "#30 K.Punter punt 40 yards to the X20, #8 B.White return 2 yards to the X22 "
+                "fumbled by #8 B.White at X22 recovered by X #5 A.Cover",
+                "fumble_player_name": "B.White",
+                "pos_team": 60,
+                "def_pos_team": 70,
+            },
+            {
+                "text": "#8 B.White rush middle for 3 yards fumbled by #8 B.White recovered by Y #9 C.Dee",
+                "fumble_player_name": "B.White",
+                "pos_team": 60,
+                "def_pos_team": 70,
+            },
+        ]
+    )
+    out = proc._CFBPlayProcess__attach_player_ids(df)
+    assert out["fumble_player_id"].to_list() == [402, 401]
+    assert "__fumbler_team" not in out.columns
