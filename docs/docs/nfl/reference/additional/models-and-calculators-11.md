@@ -94,7 +94,7 @@ the full-season fit's.
 |---|---|---|---|
 | `pbp` | `pl.DataFrame` |  | SDV NFL model play-by-play, as `sportsdataverse.nfl.load_nfl_model_pbp` returns it (the columns in `PBP_COLUMNS`). Any number of seasons; postseason rows are ignored. Air and yards-after-catch WPA start in 2006 in that release; a season without them on at least half its completions is skipped with a warning. |
 | `rosters` | `pl.DataFrame \| None` | `None` | Season rosters with `season`, `gsis_id` and `position`. Each player-season takes the position listed most often. `None` loads `sportsdataverse.nfl.load_nfl_rosters` for the seasons in `pbp`. |
-| `n_boot` | `int` | `0` | Drive-level resamples for the interval columns; 0 (the default) leaves them null. Use 200 or more for a published interval (fewer warns); each refits the four models (about 6 s a season). nflWAR's percentile interval: each resample re-estimates the shrinkage, so it is wide and need not contain `war`; its coverage is unmeasured. A player a resample misses scores 0 there. |
+| `n_boot` | `int` | `0` | Drive-level resamples for the interval columns; 0 (the default) leaves them null. Use 200 or more for a published interval (under 100 warns); each refits the four models (about 6 s a season). nflWAR's percentile interval: each resample re-estimates the shrinkage, so it is wide and need not contain `war`; its coverage is unmeasured. A player a resample misses scores 0 there. |
 | `seed` | `int` | `2018` | Seed for the resampling; each season draws from `(seed, season)`. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 

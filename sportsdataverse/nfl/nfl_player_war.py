@@ -806,7 +806,7 @@ def nfl_player_war(
             player-season takes the position listed most often. ``None`` loads
             :func:`sportsdataverse.nfl.load_nfl_rosters` for the seasons in ``pbp``.
         n_boot (int): Drive-level resamples for the interval columns; 0 (the default) leaves them null. Use 200
-            or more for a published interval (fewer warns); each refits the four models (about 6 s a season).
+            or more for a published interval (under 100 warns); each refits the four models (about 6 s a season).
             nflWAR's percentile interval: each resample re-estimates the shrinkage, so it is wide and need not
             contain ``war``; its coverage is unmeasured. A player a resample misses scores 0 there.
         seed (int): Seed for the resampling; each season draws from ``(seed, season)``.

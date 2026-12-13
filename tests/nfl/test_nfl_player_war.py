@@ -449,7 +449,11 @@ def test_thin_resample_is_dropped_and_null_war_has_no_interval(
     undefined = war.filter(pl.col("war").is_null())
     assert undefined.height > 0  # week 1 has positions without a replacement level
     assert undefined["war_lower"].null_count() == undefined.height
-    assert war.filter(pl.col("war").is_not_null())["war_lower"].null_count() < war.height // 2
+    defined = war.filter(pl.col("war").is_not_null())
+    assert defined.height > 0
+    # two resamples survive and an undrawn player scores 0, so every defined WAR gets an interval
+    for c in ("war_sd", "war_lower", "war_upper"):
+        assert defined[c].null_count() == 0, c
 
 
 def test_every_resample_too_thin_keeps_point_estimates(
