@@ -194,9 +194,10 @@ at `19865a79e3`, trimmed 2026-10-20): 252462426, 292900218, 400548291, 401282272
 is not the final (`tests/cfb/test_cfb_final_score_gaps.py`, NM-0405). 401752730, 401752794, 401752863, 401756906,
 401757224, 401760396 and 401762838 carry a score ESPN books again on the next kickoff; 401757301 a running score wrong
 from the first quarter; 401757303, 401761635 and 401762508 plays filed after "End of 4th quarter". Two guard the fix's
-edges: 401752775 (2025), a real play filed after the final that must be kept, and 400934543 (Kansas State @ Texas
-Tech, 2017, at `e789a8db4c`), which ends off its final in a way the repair must leave alone. They are not `summary_*`
-files either.
+edges: 401756966 (2025), whose lone stale post-final copy the clock test already moves and the new rule leaves alone,
+and
+400934543 (Kansas State @ Texas Tech, 2017, at `e789a8db4c`), which ends off its final in a way the repair must leave
+alone. They are not `summary_*` files either.
 `snapshot_copies/` holds 5 trimmed captures (the `trimmed` form above, from `cfbfastR-cfb-raw/cfb/json/raw/<id>.json`
 at `5d81242edc`, trimmed 2026-10-30) for the live-feed snapshot rule `_drop_feed_snapshot_copies`: 292620166 (UTEP @
 New Mexico State, 2009; drives refiled whole, 1,417 rows), 312602572 (Southeastern Louisiana @ Southern Miss, 2011;

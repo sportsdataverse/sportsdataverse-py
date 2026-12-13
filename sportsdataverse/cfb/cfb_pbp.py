@@ -453,9 +453,9 @@ def _try_points(value, text: str) -> int:
     if value is not None:
         return int(value)
     note = text[text.rfind("(") :] if "(" in text else ""
-    if not note or re.search(r"(?i)fail|block|miss|no good", note):
+    if not note or re.search(r"(?i)\b(?:fail(?:ed)?|block(?:ed)?|miss(?:ed)?|no good)\b", note):
         return 0
-    return 2 if re.search(r"(?i)two|2-?p(?:oin)?t|conversion", note) else 1
+    return 2 if re.search(r"(?i)\b(?:two|2-?p(?:oin)?t|conversion)\b", note) else 1
 
 
 def _scores_from_scoring_plays(ids: list, pat_values: list, scoring_plays: list, home_id, away_id, finals: tuple):
@@ -465,10 +465,12 @@ def _scores_from_scoring_plays(ids: list, pat_values: list, scoring_plays: list,
     defensive two 2) to its team on the row with its id. Every entry must match a row and a team,
     and the totals must equal the header's ``finals`` (home, away); otherwise the feed stands.
     """
+    if not scoring_plays:
+        return None
     pos = {str(i): k for k, i in enumerate(ids)}
     teams = {str(home_id): 0, str(away_id): 1}
     gains = [[0, 0] for _ in ids]
-    for sp in scoring_plays or []:
+    for sp in scoring_plays:
         k, side = pos.get(str(sp.get("id"))), teams.get(str((sp.get("team") or {}).get("id")))
         if k is None or side is None:
             return None
@@ -2618,10 +2620,11 @@ def _reorder_late_inserts(plays_df: pl.DataFrame) -> pl.DataFrame:
     ``sequenceNumber`` is not chronological and the detector is catastrophic there, so
     the pass is gated to season >= 2014 (ledger section 3.3e).
 
-    A non-scoring play filed after "End of 4th quarter" at a score that is not that marker's is
-    late too, whatever its clock, and goes when an in-place row has its sequence and text (a
-    re-issued copy). 2025's 401757303, 401761635 and 401762508 ended on such a block's stale
-    score.
+    When the game would end on a block ESPN filed after "End of 4th quarter" at a stale score (its
+    last scored row is such a filing, unflagged by the clock test and off the header's final),
+    every non-scoring play in that block is late too, whatever its clock, and one goes when an
+    in-place row has its sequence and text (a re-issued copy). 2025's 401757303, 401761635 and
+    401762508 ended on such a block.
     """
     needed = {"season", "drive.id", "start.adj_TimeSecsRem"}
     if not needed <= set(plays_df.columns) or plays_df.height < 3:
@@ -2644,22 +2647,37 @@ def _reorder_late_inserts(plays_df: pl.DataFrame) -> pl.DataFrame:
     # at one clock (401762508's three Memphis incompletions at Q2 0:23) or at the marker's own 0:00
     # (401757303), so the clock test below flags only the block's first row, if any, and the rest
     # end the game on their stale score.
-    stale_post = pl.lit(False)
-    if {"homeScore", "awayScore", "scoringPlay"} <= set(df.columns):
+    # null anywhere (first row's shift, a null sequence) means "not late", and the
+    # row must stay a valid target candidate rather than vanish from both filters
+    df = df.with_columns(
+        _late=(cand & (pl.col("_t") > pl.col("_t").shift(1) + 5)).fill_null(False), _post=pl.lit(False)
+    )
+    finals = ("homeFinalScore", "awayFinalScore")
+    if {"homeScore", "awayScore", "scoringPlay", *finals} <= set(df.columns):
         reg_end = ((pl.col("_per") == 4) & pl.col("type.text").str.contains(r"(?i)^end\b")).fill_null(False)
         marker = [pl.when(reg_end).then(pl.col(c)).forward_fill().shift(1) for c in ("homeScore", "awayScore")]
-        stale_post = (
-            reg_end.cum_max().shift(1).fill_null(False)
-            & cand
-            & (pl.col("scoringPlay") != True)  # noqa: E712
-            & ((pl.col("homeScore") != marker[0]) | (pl.col("awayScore") != marker[1]))
-        ).fill_null(False)
-    df = df.with_columns(
-        # null anywhere (first row's shift, a null sequence) means "not late", and the
-        # row must stay a valid target candidate rather than vanish from both filters
-        _late=(cand & (pl.col("_t") > pl.col("_t").shift(1) + 5)).fill_null(False) | stale_post,
-        _post=stale_post,
-    )
+        df = df.with_columns(
+            _stale=(
+                reg_end.cum_max().shift(1).fill_null(False)
+                & cand
+                & (pl.col("scoringPlay") != True)  # noqa: E712
+                & ((pl.col("homeScore") != marker[0]) | (pl.col("awayScore") != marker[1]))
+            ).fill_null(False)
+        )
+        # Only where the game would end on one: its last scored row is a stale filing the clock
+        # test leaves in place, off the header's final (none before the game is final). A stale
+        # row the clock test already moves is left to it (401756966).
+        last = df.filter(pl.col("homeScore").is_not_null()).tail(1)
+        final = (df[finals[0]].max(), df[finals[1]].max())
+        if (
+            last.height
+            and None not in final
+            and last["_stale"][0]
+            and not last["_late"][0]
+            and (last["homeScore"][0], last["awayScore"][0]) != final
+        ):
+            df = df.with_columns(_late=pl.col("_late") | pl.col("_stale"), _post=pl.col("_stale"))
+        df = df.drop("_stale")
     if not df["_late"].any():
         return plays_df
     # A stale filing with an in-place row of the same sequence and text (bar the leading clock) is
@@ -2675,8 +2693,7 @@ def _reorder_late_inserts(plays_df: pl.DataFrame) -> pl.DataFrame:
             .drop("_pos", "_txt", "_dup")
             .with_row_index("_pos")
         )
-    df = df.drop("_post")
-    plays_df = df.drop("_pos", "_seq", "_t", "_drv", "_per", "_late")
+    plays_df = df.drop("_pos", "_seq", "_t", "_drv", "_per", "_late", "_post")
     if not df["_late"].any():
         return plays_df
     fixed = df.filter(pl.col("_late") == False).select("_pos", "_seq", "_drv")
@@ -2730,18 +2747,23 @@ def _reorder_late_inserts(plays_df: pl.DataFrame) -> pl.DataFrame:
             .otherwise(pl.col("_pos").cast(pl.Float64))
         )
         # Several late inserts can share one target slot (401856766: seq 91 and 92
-        # both belong after seq 90); the sequence decides among them, then the down
-        # (401762508 files its 1st-, 2nd- and 3rd-down incompletions all as seq 92, 3rd first).
+        # both belong after seq 90); the sequence decides among them, then, in a stale
+        # post-final block only, the down (401762508 files its 1st-, 2nd- and 3rd-down
+        # incompletions all as seq 92 at one clock, 3rd first).
         .sort(
             [
                 "_key",
                 "_seq",
-                *([pl.col("start.down").cast(pl.Int64, strict=False)] if "start.down" in df.columns else []),
+                *(
+                    [pl.when(pl.col("_post")).then(pl.col("start.down").cast(pl.Int64, strict=False))]
+                    if "start.down" in df.columns
+                    else []
+                ),
             ],
             maintain_order=True,
             nulls_last=True,
         )
-        .drop("_pos", "_seq", "_t", "_drv", "_per", "_late", "_tpos", "_key")
+        .drop("_pos", "_seq", "_t", "_drv", "_per", "_late", "_post", "_tpos", "_key")
     )
 
 
@@ -6080,6 +6102,15 @@ class CFBPlayProcess(object):
             )
             if rebuilt is not None:
                 home, away = rebuilt
+            else:
+                logger.warning(
+                    "CFB game %s: play-by-play ends %s-%s, not the final %s-%s; the scoring summary "
+                    "does not add up to the final either, so the feed's score stands",
+                    self.gameId,
+                    home[-1],
+                    away[-1],
+                    *finals,
+                )
         play_df = (
             play_df.with_columns(
                 pos_team=pl.col("start.pos_team.id"),

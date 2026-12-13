@@ -9,9 +9,8 @@ Every case runs the real pipeline, offline, on a capture in ``fixtures/final_sco
   the feed ends 54-44).
 * Cause C, plays filed after the "End of 4th quarter" row: 401762508 (a real Memphis end-of-half
   drive), 401761635 and 401757303 (re-issued copies of plays already in place).
-* Edges: 401752775 (a real play filed after the final, kept) and 400934543 (2017, at
-  ``e789a8db4c``: a feed off the final that the cause-A repair cannot bring to it, so the repair
-  must not apply).
+* Edges: 401756966 (a lone stale post-final copy the clock test already moves, left to it) and 400934543 (2017, at ``e789a8db4c``: a feed off the final that the cause-A repair
+  cannot bring to it, so the repair must not apply).
 """
 
 from __future__ import annotations
@@ -24,7 +23,12 @@ from pathlib import Path
 import polars as pl
 import pytest
 
-from sportsdataverse.cfb.cfb_pbp import CFBPlayProcess
+from sportsdataverse.cfb.cfb_pbp import (
+    CFBPlayProcess,
+    _reorder_late_inserts,
+    _scores_from_scoring_plays,
+    _try_points,
+)
 
 # Processing a default-odds capture warns DefaultOddsWarning incidentally;
 # tests/cfb/test_cfb_pbp_offline.py::test_default_odds_warn asserts it. 401757301 warns
@@ -84,6 +88,9 @@ def test_a_score_booked_again_on_the_kickoff_is_not_kept(game_id):
     assert _end(plays) == CAUSE_A[game_id]
     assert plays["end.homeScore"].max() == CAUSE_A[game_id][0]
     assert plays["end.awayScore"].max() == CAUSE_A[game_id][1]
+    # the repair alone, with no scoring summary to rebuild from, lands on the final too
+    alone = _run(game_id, {**_summary(game_id), "scoringPlays": []})
+    assert _end(alone) == CAUSE_A[game_id]
 
 
 def test_a_seeded_repair_that_misses_the_final_is_not_kept():
@@ -92,7 +99,8 @@ def test_a_seeded_repair_that_misses_the_final_is_not_kept():
     # the final would end it 35-35 and lose the real overtime points, so the plain repair stands.
     plays = _plays(400934543)
     assert _final(400934543) == (35, 42)
-    assert _end(plays)[1] >= 42
+    # still off the final (35-49): a known leftover the scoring summary cannot settle either
+    assert _end(plays) == (35, 49)
 
 
 def test_a_running_score_wrong_from_the_first_quarter_is_rebuilt_from_the_scoring_plays():
@@ -131,7 +139,7 @@ def test_a_late_filed_drive_moves_back_into_the_second_quarter():
     [
         # Q2-opening plays filed at 0:00, 10-7: one is an exact copy (sequence and text) of an
         # in-place play; the other shares only a sequence and moves back
-        (401761635, ["401761635923"], ["401761635917"]),
+        (401761635, ["401761635923"], ["401761635917", "401761635920"]),
         # six Q4 plays at 42-23: three exact copies, three that move back into the drive
         (401757303, [f"401757303{s}" for s in (845, 848, 851)], [f"401757303{s}" for s in (834, 839, 855)]),
     ],
@@ -141,19 +149,95 @@ def test_plays_espn_reissued_after_the_final_whistle_are_dropped(game_id, copies
     assert _end(plays) == _final(game_id)
     feed_ids = {p["id"] for d in _summary(game_id)["drives"]["previous"] for p in d["plays"]}
     assert set(copies) | set(moved) <= feed_ids
-    ids = plays["id"].cast(pl.Utf8)
-    assert not ids.is_in(copies).any()
-    assert ids.is_in(moved).sum() == len(moved)
+    ids = plays["id"].cast(pl.Utf8).to_list()
+    assert not set(copies) & set(ids)
+    seq = plays["sequenceNumber"].cast(pl.Int64).to_list()
+    q4_last = max(i for i, p in enumerate(plays["period"].to_list()) if p == 4)
+    for m in moved:
+        k = ids.index(m)
+        # back in its slot: after a lower sequence, before the regulation's last play
+        assert seq[k - 1] < seq[k] <= seq[k + 1]
+        assert k < q4_last
     # nothing from regulation sits after the fourth quarter's last play any more
     q4_last = plays.with_row_index("r").filter(pl.col("period") == 4)["r"].max()
     assert (plays.slice(q4_last)["period"] >= 4).all()
 
 
-def test_a_late_play_that_only_shares_a_sequence_is_kept():
-    # 401752775 (2025): ESPN filed a Q1 completion (seq 18, 8:44) after the final with a fresh id;
-    # no in-place play has its text, so it is a real play and goes back between seq 17 and 19.
-    plays = _plays(401752775)
-    ids = plays["id"].cast(pl.Utf8).to_list()
-    k = ids.index("401752775688")
-    assert plays["sequenceNumber"].cast(pl.Int64)[k - 1 : k + 2].to_list() == [17, 18, 19]
-    assert _end(plays) == _final(401752775)
+def test_a_stale_filing_the_clock_test_moves_is_left_to_it():
+    # 401756966 (2025, 13-20): ESPN filed two Q3 plays again after "End of 4th quarter" at stale
+    # scores, one an exact copy of an in-place play (the 0:17 rush). The clock test already moves
+    # both, so the game never ends on them and the stale-block rule stays off: the copy is kept,
+    # as before (a Q4 row it files at the marker's own score stays after it, also as before).
+    plays = _plays(401756966)
+    assert _end(plays) == _final(401756966)
+    assert plays["id"].cast(pl.Utf8).is_in(["401756966851"]).sum() == 1
+
+
+@pytest.mark.parametrize(
+    ("value", "text", "points"),
+    [
+        (1, "X 5 Yd Run (Y Kick)", 1),
+        (None, "X 5 Yd Run (Y Kick)", 1),
+        (None, "X 5 Yd Run (Y Kick Failed)", 0),
+        (None, "X 5 Yd Run (Y PAT blocked)", 0),
+        (None, "X 5 Yd Run (Y Pass to Z for Two-Point Conversion)", 2),
+        (None, "X 5 Yd Run (Y Run for Two-Point Conversion Failed)", 0),
+        (None, "X 5 Yd Run (Twohig Kick)", 1),
+        (None, "X 5 Yd Run (Missy Kick)", 1),
+        (None, "X 5 Yd Run", 0),
+    ],
+)
+def test_try_points_reads_the_value_then_the_scoring_note(value, text, points):
+    assert _try_points(value, text) == points
+
+
+def _sp(pid, team, kind, text=""):
+    return {"id": str(pid), "team": {"id": str(team)}, "scoringType": {"abbreviation": kind}, "text": text}
+
+
+def test_a_scoring_summary_rebuild_counts_each_kind_and_refuses_what_it_cannot_place():
+    ids, pat = [1, 2, 3, 4], [None, 1, None, None]
+    plays = [_sp(2, 10, "TD"), _sp(3, 20, "FG"), _sp(4, 10, "SF")]
+    assert _scores_from_scoring_plays(ids, pat, plays, 10, 20, (9, 3)) == ([0, 7, 7, 9], [0, 0, 3, 3])
+    assert _scores_from_scoring_plays(ids, pat, [*plays[:2], _sp(4, 20, "D2P")], 10, 20, (7, 5)) is not None
+    assert _scores_from_scoring_plays(ids, pat, plays, 10, 20, (10, 3)) is None  # does not add up
+    assert _scores_from_scoring_plays(ids, pat, [_sp(9, 10, "FG")], 10, 20, (3, 0)) is None  # no such play
+    assert _scores_from_scoring_plays(ids, pat, [_sp(2, 99, "FG")], 10, 20, (3, 0)) is None  # no such team
+    assert _scores_from_scoring_plays(ids, pat, [_sp(2, 10, "XX")], 10, 20, (3, 0)) is None  # unknown kind
+    assert _scores_from_scoring_plays(ids, pat, [], 10, 20, (0, 0)) is None  # nothing to rebuild from
+
+
+def test_the_stale_block_rule_spares_the_marker_score_and_scoring_plays():
+    # In id order: three Q4 plays, the "End of 4th Quarter" marker at the 7-0 final, then a
+    # scoring row at 14-0, a row at the marker's own 7-0, and a stale 0-0 row the game would end
+    # on. Only the stale row is late; the other two stay after the marker.
+    rows = [
+        # id, seq, clock secs, type, text, home, away, scoring
+        ("r1", 1, 100, "Rush", "a", 0, 0, False),
+        ("r2", 2, 90, "Rush", "b", 0, 0, False),
+        ("r3", 3, 80, "Passing Touchdown", "c", 7, 0, True),
+        ("r4", 4, 0, "End Period", "End of 4th Quarter", 7, 0, False),
+        ("z", 3, 0, "Passing Touchdown", "z", 14, 0, True),
+        ("y", 3, 0, "Rush", "y", 7, 0, False),
+        ("x", 2, 0, "Rush", "x", 0, 0, False),
+    ]
+    df = pl.DataFrame(
+        rows,
+        schema=[
+            "id",
+            "sequenceNumber",
+            "start.adj_TimeSecsRem",
+            "type.text",
+            "text",
+            "homeScore",
+            "awayScore",
+            "scoringPlay",
+        ],
+        orient="row",
+    ).with_columns(
+        season=pl.lit(2025),
+        **{"drive.id": pl.lit("d1"), "period.number": pl.lit(4)},
+        homeFinalScore=pl.lit(7),
+        awayFinalScore=pl.lit(0),
+    )
+    assert _reorder_late_inserts(df)["id"].to_list() == ["r1", "x", "r2", "r3", "r4", "z", "y"]

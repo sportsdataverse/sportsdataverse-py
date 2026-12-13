@@ -14793,12 +14793,13 @@
   group: cfb-final-score-gaps
   finding: NM-0405
   file: sportsdataverse/cfb/cfb_pbp.py
-  snippet: '_late=(cand & (pl.col("_t") > pl.col("_t").shift(1) + 5)).fill_null(False) | stale_post,'
-  mutant: '_late=(cand & (pl.col("_t") > pl.col("_t").shift(1) + 5)).fill_null(False),'
+  snippet: 'df = df.with_columns(_late=pl.col("_late") | pl.col("_stale"), _post=pl.col("_stale"))'
+  mutant: 'df = df'
   test: tests/cfb/test_cfb_final_score_gaps.py -k "late_filed_drive or reissued"
   expected: kill
   note: >-
-    Cause C: only the first row of a block filed after "End of 4th quarter" was flagged, so 401762508 ended 10-17.
+    Cause C, the old behavior: only the clock test flags a block filed after "End of 4th quarter", so 401762508 ends
+    10-17.
 - id: cfb-final-score-reissued-dropped
   group: cfb-final-score-gaps
   finding: NM-0405
@@ -14816,7 +14817,68 @@
   file: sportsdataverse/cfb/cfb_pbp.py
   snippet: 'df.join(in_place, on=["_seq", "_txt"], how="left", maintain_order="left")'
   mutant: 'df.join(in_place.unique("_seq"), on=["_seq"], how="left", maintain_order="left")'
-  test: tests/cfb/test_cfb_final_score_gaps.py -k "reissued or only_shares_a_sequence"
+  test: tests/cfb/test_cfb_final_score_gaps.py -k reissued
   expected: kill
   note: >-
-    A shared sequence is not a copy: 401752775's Q1 completion filed after the final (seq 18) is a real play and stays.
+    A shared sequence is not a copy: 401761635's seq-46 and 401757303's seq-147/152 filings differ in text and move back.
+- id: cfb-final-score-stale-rule-gated
+  group: cfb-final-score-gaps
+  finding: NM-0405
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: '            and not last["_late"][0]'
+  mutant: '            and True'
+  test: tests/cfb/test_cfb_final_score_gaps.py -k lone_stale_filing
+  expected: kill
+  note: >-
+    The stale-block rule runs only when the game would end on a stale filing the clock test leaves in place; opened up,
+    it drops 401756966's lone Q3 copy, which the clock test already moves.
+- id: cfb-final-score-down-orders-the-stale-block
+  group: cfb-final-score-gaps
+  finding: NM-0405
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: '[pl.when(pl.col("_post")).then(pl.col("start.down").cast(pl.Int64, strict=False))]'
+  mutant: '[]'
+  test: tests/cfb/test_cfb_final_score_gaps.py -k late_filed_drive
+  expected: kill
+  note: >-
+    401762508 files its 1st-, 2nd- and 3rd-down incompletions all as seq 92 at one clock, 3rd first.
+- id: cfb-final-score-stale-spares-scoring-plays
+  group: cfb-final-score-gaps
+  finding: NM-0405
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: "& cand\n                & (pl.col(\"scoringPlay\") != True)  # noqa: E712"
+  mutant: "& cand"
+  test: tests/cfb/test_cfb_final_score_gaps.py -k stale_block_rule
+  expected: kill
+  note: >-
+    A scoring row filed after the marker is not a stale filing.
+- id: cfb-final-score-stale-spares-the-marker-score
+  group: cfb-final-score-gaps
+  finding: NM-0405
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: '& ((pl.col("homeScore") != marker[0]) | (pl.col("awayScore") != marker[1]))'
+  mutant: '& pl.lit(True)'
+  test: tests/cfb/test_cfb_final_score_gaps.py -k stale_block_rule
+  expected: kill
+  note: >-
+    A row filed after the marker at the marker's own score is not stale.
+- id: cfb-final-score-try-two-point-note
+  group: cfb-final-score-gaps
+  finding: NM-0405
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: 'return 2 if re.search(r"(?i)\b(?:two|2-?p(?:oin)?t|conversion)\b", note) else 1'
+  mutant: 'return 1'
+  test: tests/cfb/test_cfb_final_score_gaps.py -k try_points
+  expected: kill
+  note: >-
+    A touchdown whose scoring note reads "Two-Point Conversion" and has no pointAfterAttempt value scores 8.
+- id: cfb-final-score-safety-and-defensive-two
+  group: cfb-final-score-gaps
+  finding: NM-0405
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: '_SCORE_POINTS = {"FG": 3, "SF": 2, "D2P": 2}'
+  mutant: '_SCORE_POINTS = {"FG": 3}'
+  test: tests/cfb/test_cfb_final_score_gaps.py -k scoring_summary_rebuild
+  expected: kill
+  note: >-
+    Safeties and defensive twos count 2 in the rebuild.
