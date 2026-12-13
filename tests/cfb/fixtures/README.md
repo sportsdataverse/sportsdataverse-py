@@ -224,6 +224,9 @@ into one entry (the test reads the top-level 272870068, Nevada @ Boise State 200
 401858496 (Indiana @ Michigan, 2026), 401752749 (Texas @ Mississippi State, 2025) and 401862694 (The Citadel @
 Charlotte, 2026, three overtimes), whose timeouts the wall clock places against their sequence numbers. They are
 not `summary_*` files at the top level, so the whole-game oracle does not pick them up.
+`punt_yards/` holds 1 trimmed capture (the `trimmed` form above, from `cfbfastR-cfb-raw` `6dd0d70f67`, 2026-12-13,
+ACC-2026-0222) for `tests/cfb/test_cfb_punt_for_yards.py`: 282992633 (Alabama @ Tennessee, 2008), whose "Team punt
+for no gain to the Alab 32" published 32. Kept out of the top level so the whole-game oracle does not pick it up.
 `nm0293/` holds 20 trimmed captures (the `trimmed` form above, fetched from the summary endpoint 2026-12-10,
 one request each) for the producer fixes behind the validation cron's CFB findings
 (`tests/cfb/test_cfb_nm0293_definitional_fixes.py`): 252440248 (Oregon @ Houston, 2005), 252460025 (Sacramento
@@ -270,7 +273,6 @@ for the stuff flags and two broken end states (`tests/cfb/test_cfb_pbp_processor
 | 282570328 | 2008 | Utah Utes @ Utah State Aggies | 4 | trimmed | `summary_282570328_trimmed.json.gz` | `50d24c9978` 2026-09-26 #588 |
 | 282640084 | 2008 | Ball State Cardinals @ Indiana Hoosiers | 4 | trimmed | `summary_282640084_trimmed.json.gz` | `99484724be` 2026-10-01 #651 |
 | 282710130 | 2008 | Wisconsin Badgers @ Michigan Wolverines | 4 | trimmed | `summary_282710130_trimmed.json.gz` | `ffa116cd09` 2026-09-26 #586 |
-| 282992633 | 2008 | Alabama Crimson Tide @ Tennessee Volunteers | 4 | trimmed | `summary_282992633_trimmed.json.gz` | this PR, 2026-12-13, from `cfbfastR-cfb-raw` `6dd0d70f67` |
 | 292542649 | 2009 | Colorado Buffaloes @ Toledo Rockets | 4 | trimmed | `summary_292542649_trimmed.json.gz` | `ffa116cd09` 2026-09-26 #586 |
 | 292810142 | 2009 | Nebraska Cornhuskers @ Missouri Tigers | 4 | trimmed | `summary_292810142_trimmed.json.gz` | `ffa116cd09` 2026-09-26 #586 |
 | 293182305 | 2009 | Nebraska Cornhuskers @ Kansas Jayhawks | 4 | trimmed | `summary_293182305_trimmed.json.gz` | `ffa116cd09` 2026-09-26 #586 |

@@ -38,7 +38,7 @@ def test_punt_for_yards_reads_the_stated_distance(text: str, yards: int | None) 
 
 @pytest.mark.filterwarnings("ignore::sportsdataverse.errors.DefaultOddsWarning")
 def test_no_gain_punt_is_not_read_from_the_yard_line() -> None:
-    with gzip.open(FIX / "summary_282992633_trimmed.json.gz", "rt", encoding="utf-8") as fh:
+    with gzip.open(FIX / "punt_yards" / "summary_282992633_trimmed.json.gz", "rt", encoding="utf-8") as fh:
         summary = json.load(fh)
     proc = CFBPlayProcess(gameId=282992633, join_participants=False)
     proc.espn_cfb_pbp(summary=summary)
