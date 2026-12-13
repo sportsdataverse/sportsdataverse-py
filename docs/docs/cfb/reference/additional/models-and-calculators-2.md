@@ -1,10 +1,10 @@
 ---
-title: "College football — additional Python functions — Models and calculators: cfb_adjusted–cfb_recruiting"
-sidebar_label: "Models and calculators: cfb_adjusted–cfb_recruiting"
+title: "College football — additional Python functions — Models and calculators: cfb_adjusted–cfb_ratings"
+sidebar_label: "Models and calculators: cfb_adjusted–cfb_ratings"
 sidebar_position: 9
-description: "College football — additional Python functions — Models and calculators: cfb_adjusted–cfb_recruiting — function reference in sdv-py, the SportsDataverse Python package."
+description: "College football — additional Python functions — Models and calculators: cfb_adjusted–cfb_ratings — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# College football — additional Python functions — Models and calculators: cfb_adjusted–cfb_recruiting
+# College football — additional Python functions — Models and calculators: cfb_adjusted–cfb_ratings
 
 ### cfb_adjusted_breakdowns {#cfb_adjusted_breakdowns}
 
@@ -621,6 +621,37 @@ incompletions that do; a pass with no target is charged to its passer alone.
 
 pl.DataFrame | pd.DataFrame: One row per season and rated player, sorted by season and descending `war`, nulls last; columns `CFB_PLAYER_WAR_SCHEMA`. `model_set` and `n_teams` (the season's FBS offenses) are on every row. `pass_war` is the pass model's WAR, except for receivers in `split`, where it is `air_war + yac_war` (their `pass_ipa` is null); `air_*` / `yac_*` are null for QBs and outside `split`, and `pass_*` / `air_*` / `yac_*` hold no receiving value for a QB-only season's receivers (they are not rated). `war = pass_war + rush_war`. A WAR column is null only when a position has no replacement level (too few players in a part season, or every QB at or above 10% of some team's QB plays).
 
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | CFB season the WAR was fit on (FBS regular season only; each season is fit on its own). |
+| `player_id` | Int64 | ESPN athlete id. |
+| `player_name` | String | The name the play-by-play gives the player most often that season. |
+| `position` | String | `QB`, `RB` (RB and FB), `WR` or `TE`, from the roster; `QB` for every rated player in a QB-only season (2004-2013). |
+| `team` | String | Team the player made the most model plays for that season. |
+| `team_id` | Int64 | ESPN team id of `team`. |
+| `model_set` | String | Pass models the season was fit with: `split` (air/YAC, 2026), `pass` (one pass model, 2014-2025) or `qb` (QBs only, 2004-2013). |
+| `n_teams` | Int64 | FBS offenses in the season, the base of the replacement depths. |
+| `pass_attempts` | Int64 | Passes in the QB pass model, sacks excluded (QBs; 0 for others). |
+| `sacks` | Int64 | Sacks taken, rated as rushes (QBs; 0 for others). |
+| `rush_attempts` | Int64 | Rushes in the rush models, scrambles included, sacks excluded. |
+| `targets` | Int64 | Targets in the receiver pass models (RB, WR, TE; 0 for QBs). |
+| `replacement_passer` | Boolean | QB pooled into the replacement level (under 10% of every team's QB plays); null for others. |
+| `replacement_receiver` | Boolean | Receiver past his position's per-season FBS depth by targets; null for QBs. |
+| `replacement_rusher` | Boolean | Non-QB rusher past his position's per-season FBS depth by rushes; null for QBs. |
+| `air_ipa` | Float64 | Air-yards WPA added per target: the model intercept (receivers in `split`; null otherwise). |
+| `yac_ipa` | Float64 | Yards-after-catch WPA added per target (receivers in `split`; null otherwise). |
+| `pass_ipa` | Float64 | Whole-play WPA added per pass or target from the one pass model (QBs in every season, receivers in `pass`). |
+| `rush_ipa` | Float64 | WPA added per rush (QBs: rushes and sacks). |
+| `air_war` | Float64 | Air wins above replacement: plays x (`air_ipa` - replacement level's). |
+| `yac_war` | Float64 | Yards-after-catch wins above replacement. |
+| `pass_war` | Float64 | Passing or receiving wins above replacement; `air_war + yac_war` for receivers in `split`. |
+| `rush_war` | Float64 | Rushing wins above replacement. |
+| `war` | Float64 | Total wins above replacement, `pass_war + rush_war`. |
+| `war_sd` | Float64 | Standard deviation of `war` over the drive resamples; null when `n_boot` is 0. |
+| `war_lower` | Float64 | 2.5th percentile of `war` over the drive resamples; null when `n_boot` is 0. |
+| `war_upper` | Float64 | 97.5th percentile of `war` over the drive resamples; null when `n_boot` is 0. |
+| `n_boot` | Int64 | Drive resamples behind the interval (0 when none; a resample too thin to fit is not counted). |
+
 **Raises**
 
 | Exception | Description |
@@ -842,47 +873,4 @@ import functools
 from sportsdataverse.cfb.cfb_simulations import cfb_ratings_compute_results, cfb_simulations
 cr = functools.partial(cfb_ratings_compute_results, ratings=ratings, rating_type="points")
 sims = cfb_simulations(games, teams, compute_results=cr, seed=1)
-```
-
-### cfb_recruiting_projection {#cfb_recruiting_projection}
-
-`cfb_recruiting_projection(target_season: 'int', *, division: 'str' = 'fbs', history_seasons: 'list[int] | None' = None, alpha: 'float' = 1.0, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
-
-Project team wins / scoring margin for a season from preseason roster features.
-
-Fits a ridge regression of realized wins (and average scoring margin) on
-`[talent_composite, blue_chip_ratio, off_returning, def_returning,
-prior_wins]` over strictly-prior seasons, then predicts the target season
-from its preseason-known features. The as-of boundary is enforced
-internally: rows with `season >= target_season` never enter training even
-if `history_seasons` includes them.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `target_season` | `int` |  | Season to project. |
-| `division` | `str` | `'fbs'` | Division slug for constants lookups. |
-| `history_seasons` | `list[int] \| None` | `None` | Seasons to draw training rows from (default: the six seasons before `target_season`). |
-| `alpha` | `float` | `1.0` | Ridge L2 penalty. |
-| `return_as_pandas` | `bool` | `False` | If True, return a pandas DataFrame; otherwise polars. |
-
-**Returns**
-
-Per team: `season` (Int64, = target), `team_id` (Utf8 ESPN id), `pred_wins`, `pred_margin` (Float64), `pred_net_epa` (Float64, currently null -- the adjusted-EPA target's hosted pbp source 404s). Zero-row (typed) when no history is available.
-
-| col_name | type | description |
-|---|---|---|
-| `season` | Int64 | Target season being projected (equals the requested target_season). |
-| `team_id` | String | ESPN team id as a string (integer-origin). |
-| `pred_wins` | Float64 | Ridge-projected season win total from preseason roster features. |
-| `pred_margin` | Float64 | Ridge-projected average scoring margin per game. |
-| `pred_net_epa` | Float64 | Reserved adjusted-EPA projection - currently null (the hosted pbp source 404s). |
-
-**Example**
-
-```python
-from sportsdataverse.cfb import cfb_recruiting_projection
-proj = cfb_recruiting_projection(2024)
-proj.sort("pred_wins", descending=True).head(10)
 ```

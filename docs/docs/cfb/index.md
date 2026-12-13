@@ -103,7 +103,7 @@ description: "sdv-py College football: endpoint references, dataset loaders and 
 - [`cfb_predict_games`](reference/additional/models-and-calculators-2#cfb_predict_games)
 - [`cfb_ratings`](reference/additional/models-and-calculators-2#cfb_ratings)
 - [`cfb_ratings_compute_results`](reference/additional/models-and-calculators-2#cfb_ratings_compute_results)
-- [`cfb_recruiting_projection`](reference/additional/models-and-calculators-2#cfb_recruiting_projection)
+- [`cfb_recruiting_projection`](reference/additional/models-and-calculators-3#cfb_recruiting_projection)
 - [`cfb_roster_talent`](reference/additional/models-and-calculators-3#cfb_roster_talent)
 - [`cfb_simulations`](reference/additional/models-and-calculators-3#cfb_simulations)
 - [`cfb_special_teams_phase`](reference/additional/models-and-calculators-3#cfb_special_teams_phase)

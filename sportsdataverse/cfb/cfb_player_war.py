@@ -780,7 +780,7 @@ def _model_frames(
                 "team_side_gap"
             ),
         )
-        extra = ("air_wpa_result", "yac_wpa_result", "pass_location")
+        extra: tuple[str, ...] = ("air_wpa_result", "yac_wpa_result", "pass_location")
     else:
         plays = plays.with_columns(pl.col("posteam").alias("team_side_gap"))
         extra = ()

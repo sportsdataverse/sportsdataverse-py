@@ -1,10 +1,53 @@
 ---
-title: "College football — additional Python functions — Models and calculators: cfb_roster–fit_field"
-sidebar_label: "Models and calculators: cfb_roster–fit_field"
+title: "College football — additional Python functions — Models and calculators: cfb_recruiting–fit_field"
+sidebar_label: "Models and calculators: cfb_recruiting–fit_field"
 sidebar_position: 10
-description: "College football — additional Python functions — Models and calculators: cfb_roster–fit_field — function reference in sdv-py, the SportsDataverse Python package."
+description: "College football — additional Python functions — Models and calculators: cfb_recruiting–fit_field — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# College football — additional Python functions — Models and calculators: cfb_roster–fit_field
+# College football — additional Python functions — Models and calculators: cfb_recruiting–fit_field
+
+### cfb_recruiting_projection {#cfb_recruiting_projection}
+
+`cfb_recruiting_projection(target_season: 'int', *, division: 'str' = 'fbs', history_seasons: 'list[int] | None' = None, alpha: 'float' = 1.0, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+
+Project team wins / scoring margin for a season from preseason roster features.
+
+Fits a ridge regression of realized wins (and average scoring margin) on
+`[talent_composite, blue_chip_ratio, off_returning, def_returning,
+prior_wins]` over strictly-prior seasons, then predicts the target season
+from its preseason-known features. The as-of boundary is enforced
+internally: rows with `season >= target_season` never enter training even
+if `history_seasons` includes them.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `target_season` | `int` |  | Season to project. |
+| `division` | `str` | `'fbs'` | Division slug for constants lookups. |
+| `history_seasons` | `list[int] \| None` | `None` | Seasons to draw training rows from (default: the six seasons before `target_season`). |
+| `alpha` | `float` | `1.0` | Ridge L2 penalty. |
+| `return_as_pandas` | `bool` | `False` | If True, return a pandas DataFrame; otherwise polars. |
+
+**Returns**
+
+Per team: `season` (Int64, = target), `team_id` (Utf8 ESPN id), `pred_wins`, `pred_margin` (Float64), `pred_net_epa` (Float64, currently null -- the adjusted-EPA target's hosted pbp source 404s). Zero-row (typed) when no history is available.
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Target season being projected (equals the requested target_season). |
+| `team_id` | String | ESPN team id as a string (integer-origin). |
+| `pred_wins` | Float64 | Ridge-projected season win total from preseason roster features. |
+| `pred_margin` | Float64 | Ridge-projected average scoring margin per game. |
+| `pred_net_epa` | Float64 | Reserved adjusted-EPA projection - currently null (the hosted pbp source 404s). |
+
+**Example**
+
+```python
+from sportsdataverse.cfb import cfb_recruiting_projection
+proj = cfb_recruiting_projection(2024)
+proj.sort("pred_wins", descending=True).head(10)
+```
 
 ### cfb_roster_talent {#cfb_roster_talent}
 
