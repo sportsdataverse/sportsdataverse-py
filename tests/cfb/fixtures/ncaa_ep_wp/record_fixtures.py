@@ -24,8 +24,9 @@ GAMES = [
     (1735311, 2019, 401112223),
     (1735920, 2019, 401112224),
 ]
-#: NCAA payload only, for the rule tests (not in the ESPN reference): two onside kicks the kicking team recovers.
-PAYLOAD_ONLY = [5336765]
+#: NCAA payload only, for the rule tests (not in the ESPN reference): 5336765 has two onside kicks the kicking
+#: team recovers; 689482 (2014, five overtimes) prints its OT snaps and titles its OT drives "0 - 0".
+PAYLOAD_ONLY = [5336765, 689482]
 PAYLOAD_KEYS = (
     "contest_id",
     "season",

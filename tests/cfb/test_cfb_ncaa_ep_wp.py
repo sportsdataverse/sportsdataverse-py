@@ -274,6 +274,23 @@ def test_to_cfbfastr_numbers_overtime_periods_on_pages_that_print_ot_snaps():
     assert firsts.rows() == [(5, ["Army West Point", "Michigan"]), (6, ["Michigan", "Army West Point"])]
 
 
+def test_to_cfbfastr_walks_printed_overtime_to_the_final_without_rebuilding_it():
+    # Buffalo vs Stony Brook 2014, 26-23 in five overtimes: the page prints every OT snap but
+    # titles the OT drives "0 - 0", and its scoring summary carries the OT running score
+    plays = _ncaa(689482)
+    assert not plays["ot_synthesized"].fill_null(False).any()  # nothing rebuilt a second time
+    ot = plays.filter(pl.col("period") >= 5)
+    assert ot["period"].unique().sort().to_list() == [5, 6, 7, 8, 9]
+    last = plays.tail(1).row(0, named=True)
+    assert (last["pos_team"], last["pos_team_score"], last["def_pos_team_score"]) == ("Buffalo", 26, 23)
+    # the running score moves through overtime: 10-10 after regulation, 20-20 after two OTs
+    fg = ot.filter(pl.col("play_type") == "Field Goal Good")
+    assert fg.select("pos_team", "pos_team_score", "def_pos_team_score").rows()[:2] == [
+        ("Stony Brook", 13, 10),
+        ("Buffalo", 13, 13),
+    ]
+
+
 def test_to_cfbfastr_keeps_an_onside_kick_on_the_receiving_team():
     # Illinois vs Purdue 2024: both onside kicks are recovered by the team that kicked
     plays = _ncaa(5336765)

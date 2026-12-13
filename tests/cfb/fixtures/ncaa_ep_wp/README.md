@@ -19,6 +19,7 @@ against the ESPN processor (`CFBPlayProcess`) on the same games. Captured 2026-1
 | 1735311 | 401112223 | 2019 | Army at Michigan | double overtime |
 | 1735920 | 401112224 | 2019 | Michigan at Wisconsin | regulation; a two-point try written "attempt ... good" |
 | 5336765 | - | 2024 | Illinois vs Purdue | NCAA payload only, for the rule tests: two onside kicks the kicking team recovers |
+| 689482 | - | 2014 | Stony Brook at Buffalo | NCAA payload only, for the rule tests: five overtimes printed, OT drives titled "0 - 0" |
 
 - `ncaa_<contest>.json.gz`: the ncaa-mfb-football-raw payload (`mfb/json/<contest>.json.gz`), cut to the keys
   `to_cfbfastr` reads: `contest_id`, `season`, `espn_game_id`, `pbp`, `drives`, `linescore`, `drive_titles`,

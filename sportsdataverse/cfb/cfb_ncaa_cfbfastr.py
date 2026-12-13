@@ -917,12 +917,16 @@ def to_cfbfastr(
     # TD after the last titled drive), so the game's last drive snaps to its
     # final regulation running-score instead.
     last_reg_summary: "Optional[tuple[int, int]]" = None
+    last_summary: "Optional[tuple[int, int]]" = None  # overtime included
     if scoring_summary is not None and scoring_summary.height:
         reg = scoring_summary.filter(
             (pl.col("period") <= 4) & pl.col("score_away").is_not_null() & pl.col("score_home").is_not_null()
         )
         if reg.height:
             last_reg_summary = (reg["score_away"][-1], reg["score_home"][-1])
+        scored = scoring_summary.filter(pl.col("score_away").is_not_null() & pl.col("score_home").is_not_null())
+        if scored.height:
+            last_summary = (scored["score_away"][-1], scored["score_home"][-1])
     last_drive_number = max(checkpoint) if checkpoint else None
     # official per-team finals from the linescore (name-normalized onto the
     # title team labels) -- the arbiter when the titles and the scoring
@@ -998,6 +1002,12 @@ def to_cfbfastr(
             # one (the summary trails on OT pages).
             if cp is not None and _final_matches(cp):
                 score[snap_first], score[snap_second] = cp
+                return
+            # NC21: an overtime game's last titled drive is an OT drive, and 2014 pages title
+            # OT drives "0 - 0": the regulation summary set the final back to the tie. The
+            # summary's own last running score is the final when the linescore agrees.
+            if ot_drive_period and last_summary is not None and _final_matches(last_summary):
+                score[snap_first], score[snap_second] = last_summary
                 return
             if _final_matches(last_reg_summary) or sum(last_reg_summary) >= sum(cp or (0, 0)):
                 score[snap_first], score[snap_second] = last_reg_summary
@@ -1399,7 +1409,10 @@ def to_cfbfastr(
     # the graduated parse_cfb_ncaa_drives frame carries the whole game; only
     # its overtime rows (period 5+) feed the synthesis.
     ot_rows = ot_drives.filter(pl.col("period") > 4) if ot_drives is not None and ot_drives.height else None
-    if rows and not pbp_reaches_final and ot_rows is not None and ot_rows.height:
+    # NC21: only a page that prints no overtime snap is rebuilt (2022+ pages); one that prints
+    # them was walked above, and rebuilding it counted every OT possession twice.
+    # ponytail: page-level, not per possession; a page printing only part of its OT keeps the gap.
+    if rows and not pbp_reaches_final and not ot_drive_period and ot_rows is not None and ot_rows.height:
         ot_checkpoints = (
             scoring_summary.filter(pl.col("period") > 4).to_dicts()
             if scoring_summary is not None and scoring_summary.height
