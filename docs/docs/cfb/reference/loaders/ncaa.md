@@ -192,7 +192,7 @@ Release: [ncaa_mfb_pbp_cfbfastr](https://github.com/sportsdataverse/sportsdatave
 | `drive_result` | String | Drive result code (`drive_`-prefixed; every drive-level column is carried with this prefix). |
 | `drive_scoring` | Boolean | Binary flag for a scoring drive. |
 | `ot_synthesized` | Boolean | Whether this row's overtime clock/period fields were synthesized rather than sourced directly -- stats.ncaa.org reports no running clock in overtime, so OT plays are assigned a synthetic countdown. |
-| `game_completed` | Boolean | Whether the game is over, repeated on every row - the score is not tied and the page printed "End of game" in the fourth quarter or later (pages from 2021 also print it at halftime, which does not count) or, without that line, its last printed clock reads 0:00 in the fourth quarter or later with no touchdown waiting on its try. A game in overtime after the line ending regulation or after an untied possession reads true. add_ep_wp reads it. |
+| `game_completed` | Boolean | Whether the game is over, repeated on every row - the score is not tied and the page printed "End of game" in the fourth quarter or later (pages from 2021 also print it at halftime, which does not count) or, without that line, its last printed clock reads 0:00 in the fourth quarter or later with no touchdown waiting on its try. In overtime the line that ended regulation makes it true as soon as the overtime score is untied, even while overtime goes on. add_ep_wp reads it. |
 | `lag_pos_team` | String | Possession team on the previous play (lag value). |
 | `lead_pos_team` | String | Possession team on the next play (lead value). |
 | `lag_play_type` | String | Play type on the previous play (lag value). |

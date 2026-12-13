@@ -68,12 +68,27 @@ def _payload(raw: Path, cid: int, out: Path) -> None:
 
 def main(raw: Path) -> None:
     # every file is written to a staging folder first and replaces the committed set only once
-    # both sources (the NCAA payloads and ESPN) are in, so a failure leaves no mixed fixtures
+    # both sources (the NCAA payloads and ESPN) are in; the committed files are backed up first
+    # and put back if any copy fails, so a failure leaves the old set, not a mixed one
     with tempfile.TemporaryDirectory() as tmp:
-        stage = Path(tmp)
+        stage, backup = Path(tmp) / "stage", Path(tmp) / "backup"
+        stage.mkdir()
+        backup.mkdir()
         _record(raw, stage)
-        for f in stage.iterdir():
-            shutil.copyfile(f, HERE / f.name)
+        names = [f.name for f in stage.iterdir()]
+        old = [n for n in names if (HERE / n).exists()]
+        for n in old:
+            shutil.copyfile(HERE / n, backup / n)
+        try:
+            for n in names:
+                shutil.copyfile(stage / n, HERE / n)
+        except BaseException:
+            for n in names:
+                if n in old:
+                    shutil.copyfile(backup / n, HERE / n)
+                else:
+                    (HERE / n).unlink(missing_ok=True)
+            raise
 
 
 def _record(raw: Path, stage: Path) -> None:

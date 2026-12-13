@@ -76,8 +76,11 @@ _NON_SNAP_TYPES = frozenset({None, "unknown", "drive_start", "period_marker", "t
 _INT_BY_RE = re.compile(rf"intercepted by ({_NAME})")
 _RET_YDS_RE = re.compile(r"return (\d+) yards", re.I)
 _END_OF_GAME_RE = re.compile(r"end of game", re.I)
-# a printed clock: "..., clock 00:07." or the 2024 pages' leading "(00:44) ..."
+# a printed clock: "..., clock 00:07." or the 2024 pages' leading "(00:44) ..." (a row printing
+# both, "(00:03) ... GOOD, clock 00:00.", ends at the trailing one)
 _PRINTED_CLOCK_RE = re.compile(r"clock (\d+):(\d+)|^\((\d+):(\d+)\)", re.I)
+#: a try attempted on the touchdown's own row, made or not ("..., TOUCHDOWN. X kick attempt failed.")
+_TRY_ON_ROW_RE = re.compile(r"touchdown.*\b(?:kick|pass|run|rush) attempt\b", re.I)
 # XP result. Anchored on the attempt (NC13): a bare "good" also reads out of a
 # tackler's name -- "kick attempt failed ( blocked by Yeoman,Corey) ... (Gooden,Darius)"
 # scored the missed kick. Both cases appear; "NO GOOD"/"no good" must not match.
@@ -601,9 +604,10 @@ def to_cfbfastr(
         True on every row when the score is not tied and either the page printed "End
         of game" in the fourth quarter or later (pages from 2021 also print it at
         halftime, which does not count) or, without that line, its last printed clock
-        reads 0:00 in the fourth quarter or later with no touchdown waiting on its try.
-        A game in overtime after the line ending regulation, or after an untied
-        possession, reads True: pass ``completed=False`` to
+        reads 0:00 in the fourth quarter or later (overtime has no game clock) with no
+        touchdown waiting on its try. In overtime the line that ended regulation makes
+        the game read True as soon as the overtime score is untied, after any untied
+        possession, even while overtime goes on: pass ``completed=False`` to
         :func:`~sportsdataverse.cfb.cfb_ncaa_ep_wp.add_ep_wp` (which reads the flag) for
         a live game.
 
@@ -945,7 +949,8 @@ def to_cfbfastr(
             period = ot_period
         half = 1 if period <= 2 else 2 if period <= 4 else 3
         end_line = end_line or (period >= 4 and _END_OF_GAME_RE.search(text) is not None)
-        cm = _PRINTED_CLOCK_RE.search(text)
+        # overtime has no game clock (its timeouts print "clock 15:00")
+        cm = next(reversed(list(_PRINTED_CLOCK_RE.finditer(text))), None) if period <= 4 else None
         if cm:
             clock_period, last_clock = period, sum(int(g) for g in cm.groups() if g is not None)  # 0 at 0:00
         if half != prev_half:
@@ -1397,16 +1402,24 @@ def to_cfbfastr(
 
     # Over when the score is not tied and the page printed "End of game" in the fourth quarter or
     # later, or (no such line, about 2% of pages) its last printed clock reads 0:00 there with no
-    # touchdown waiting on its try. ponytail: a game in overtime after the line that ended
-    # regulation, or after an untied possession, reads complete, as does an untimed down owed
+    # touchdown waiting on its try. ponytail: an overtime game whose score is untied after any
+    # possession reads complete (the line that ended regulation counts), as does an untimed down owed
     # after a defensive foul at 0:00 (the page cannot tell); add_ep_wp(completed=) overrides it.
-    # (regulation only: an overtime touchdown that wins it has no try)
-    final_row = next((x for x in reversed(rows) if x["orig_play_type"] not in ("timeout", "period_marker")), None)
+    # (regulation only: an overtime touchdown that wins it has no try; a penalty-only row between
+    # the touchdown and its try leaves it waiting)
+    final_row = next(
+        (
+            x
+            for x in reversed(rows)
+            if x["orig_play_type"] not in ("timeout", "period_marker") and x["play_type"] != "Penalty"
+        ),
+        None,
+    )
     try_due = (
         final_row is not None
         and final_row["period"] <= 4
         and bool(final_row["touchdown"])
-        and abs(final_row["score_pts"] or 0) not in (7, 8)
+        and not _TRY_ON_ROW_RE.search(final_row["play_text"] or "")
     )
     clock_end = clock_period >= 4 and last_clock == 0 and not try_due
     game_completed = len(set(score.values())) > 1 and (end_line or clock_end)

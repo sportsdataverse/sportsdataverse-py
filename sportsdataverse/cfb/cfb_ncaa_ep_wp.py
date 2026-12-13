@@ -49,6 +49,7 @@ from typing import TYPE_CHECKING, Union
 import numpy as np
 import polars as pl
 
+from sportsdataverse.cfb.cfb_ncaa_cfbfastr import _TRY_ON_ROW_RE
 from sportsdataverse.cfb.cfb_wp_overtime import (
     adjust_wp,
     ot_forced_two_point,
@@ -240,25 +241,35 @@ def _completion(df: pl.DataFrame, completed: bool | None, clock: pl.Expr) -> pl.
     and an "End of game" line in the fourth quarter or later), or the last printed clock reads
     0:00 in the fourth quarter or later (that clock's own period) with the score not tied and no
     touchdown waiting on its try (the pages, about 2%, that print no such line, and frames
-    without the flag). ponytail: an overtime game in progress after an untied possession, or
-    an untimed down owed after a defensive foul at 0:00, reads complete; pass completed=False
-    for live games.
+    without the flag). A row's printed clock is its trailing "clock 0:00" when the text has one,
+    else its snap clock; overtime has none (the converter's 0 there, and a timeout's "clock
+    15:00", are not the game clock).
+    ponytail: an overtime game in progress after an untied possession, or an untimed down owed
+    after a defensive foul at 0:00, reads complete; pass completed=False for live games.
     """
     if completed is not None:
         return pl.lit(completed)
-    pt = pl.col("play_type")
+    p, pt = pl.col("period"), pl.col("play_type")
+    text = pl.col("play_text") if "play_text" in df.columns else pl.lit(None, dtype=pl.Utf8)
+    trailing = [text.str.extract(r"(?i)clock (\d+):(\d+)", g).cast(pl.Int64) for g in (1, 2)]
+    printed = pl.when(p <= 4).then(pl.coalesce(60 * trailing[0] + trailing[1], clock))
     total = pl.col("_home_after") + pl.col("_away_after")
-    snap = ~pt.is_in(_STOPPAGES).fill_null(False)
-    # the last snap a regulation touchdown whose try is not on the page yet (a same-row try scores
-    # 7 or 8; an overtime touchdown that wins it has no try)
+    # a penalty-only row between a touchdown and its try leaves the try waiting
+    snap = ~pt.is_in([*_STOPPAGES, "Penalty"]).fill_null(False)
+    # a try on the touchdown's own row, made (7 or 8 on the board) or not (its text)
+    try_on_row = (total - total.shift(1).fill_null(0)).is_in([7, 8]) | text.str.contains(
+        f"(?i){_TRY_ON_ROW_RE.pattern}"
+    )
+    # the last snap a regulation touchdown whose try is not on the page yet (an overtime
+    # touchdown that wins it has no try)
     try_due = (
-        (pl.col("period").filter(snap).last() <= 4)
+        (p.filter(snap).last() <= 4)
         & pt.filter(snap).last().str.contains("Touchdown")
-        & ~((total - total.shift(1).fill_null(0)).filter(snap).last().is_in([7, 8]))
+        & ~try_on_row.fill_null(False).filter(snap).last()
     )
     done = (
-        (pl.col("period").filter(clock.is_not_null()).last() >= 4)
-        & (clock.drop_nulls().last() == 0)
+        (p.filter(printed.is_not_null()).last() >= 4)
+        & (printed.drop_nulls().last() == 0)
         & (pl.col("_home_after").last() != pl.col("_away_after").last())
         & ~try_due.fill_null(False)
     ).over("game_id")
@@ -275,10 +286,11 @@ def _model_state(out: pl.DataFrame) -> pl.DataFrame:
     away_before = pl.col("_away_after").shift(1).over("game_id").fill_null(0)
     # the opening kickoff's kicker receives the second-half kickoff; a kickoff row's pos_team
     # is the receiver (cfbfastR / ESPN convention), so the kicker is its def_pos_team (and,
-    # with no opening kickoff on the page, the third quarter's receiver)
+    # with no opening kickoff on the page, the third quarter's receiver; a first-quarter kickoff
+    # after a score is not the opener)
     kick = pl.col("_kick") == True
     opener = pl.coalesce(
-        pl.col("def_pos_team").filter(kick & (p == 1)).first().over("game_id"),
+        pl.col("def_pos_team").filter(kick & (p == 1) & (home_before + away_before == 0)).first().over("game_id"),
         pl.col("pos_team").filter(kick & (p == 3)).first().over("game_id"),
     )
     tb = cfb_touchback_yardline_expr(pl.col("season").cast(pl.Int64))
@@ -462,9 +474,10 @@ def add_ep_wp(
             ``to_cfbfastr``), or, with the score not tied, the last printed clock reads 0:00 in
             the fourth quarter or later and no touchdown waits on its try. A game still in
             overtime, or owed an untimed down at 0:00, can read over: pass ``False`` while it
-            is live. A completed game's last play settles on the final score; a game in
-            progress leaves its latest play's ``ep_after`` / ``wp_after`` (and EPA / WPA) null,
-            since what it led to is not on the page yet, and its latest clock where it stood.
+            is live. A completed game's last play settles on the final score; in a game in
+            progress an unresolved transition (no later live play yet) leaves ``ep_after`` /
+            ``wp_after`` (and EPA / WPA) null, though a scoring play keeps its points and an
+            overtime try its overtime value, and the latest clock stays where it stood.
         return_as_pandas (bool): Return a pandas DataFrame instead of polars.
 
     Returns:
@@ -473,21 +486,6 @@ def add_ep_wp(
         usable state (no offense, or no down / distance / yards to goal) carries the play
         before it with EPA and WPA 0; an empty frame returns with the columns added and zero
         rows.
-
-        | col_name | type | description |
-        |---|---|---|
-        | ep_before | Float64 | Expected points of the offense at the snap (kickoff: from the touchback spot; try: 0.92). |
-        | ep_after | Float64 | Expected points of the same offense after the play: the next live play's EP (negated on a change of possession), the points scored on a scoring play or try, 0 at the end of a half and after an overtime possession that does not score. |
-        | EPA | Float64 | ``ep_after - ep_before``; 0 on a timeout, period marker or other dead ball. |
-        | wp_before | Float64 | Offense win probability at the snap (``wp_naive``, timeouts counted from the page; a try: the expected board at the ensuing kickoff, or the overtime rules' value in overtime). |
-        | wp_after | Float64 | Offense win probability after the play (next live play's WP from this offense's view; 1, 0 or 0.5 for a tie on a completed game's last play). |
-        | wpa | Float64 | ``wp_after - wp_before``; 0 on a dead ball. |
-        | def_wp_before | Float64 | ``1 - wp_before``. |
-        | def_wp_after | Float64 | ``1 - wp_after``. |
-        | home_wp_before | Float64 | Home team win probability at the snap. |
-        | away_wp_before | Float64 | Away team win probability at the snap. |
-        | home_wp_after | Float64 | Home team win probability after the play. |
-        | away_wp_after | Float64 | Away team win probability after the play. |
 
     Raises:
         ValueError: When a required column is missing; every missing one is named.
@@ -598,11 +596,17 @@ def _score_wp(s: pl.DataFrame) -> pl.DataFrame:
 
     def _wp_after(before: str) -> pl.Expr:
         nxt_wp = _next_live(before, live)
-        return pl.coalesce(
-            pl.col("_ot_a"),
-            pl.when(_game_over())
-            .then(pl.when(pl.col("_done") == True).then(final))
-            .otherwise(pl.when(same_team == True).then(nxt_wp).otherwise(1 - nxt_wp)),
+        over = _game_over()
+        # a finished game settles on its final score, even on an overtime try
+        return (
+            pl.when(over & (pl.col("_done") == True))
+            .then(final)
+            .otherwise(
+                pl.coalesce(
+                    pl.col("_ot_a"),
+                    pl.when(~over).then(pl.when(same_team == True).then(nxt_wp).otherwise(1 - nxt_wp)),
+                )
+            )
         )
 
     # a regulation try with no kickoff after it (the end of a half) takes its result, so the

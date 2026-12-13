@@ -2089,11 +2089,11 @@ cfb_hierarchical_ratings:
   sigma_obs: Fitted per-game residual spread of the margin in points.
 add_ep_wp:
   ep_before: Expected points of the offense at the snap (kickoff from the touchback spot; try 0.92).
-  ep_after: "Expected points of the same offense after the play: the next live snap's EP (negated on a change of possession), the points on a scoring play or try, 0 at the end of a half and after an overtime possession that does not score; null on a game in progress's latest play."
-  EPA: ep_after - ep_before; 0 on a timeout, period marker or other dead ball.
+  ep_after: "Expected points of the same offense after the play: the next live snap's EP (negated on a change of possession), the points on a scoring play or try, 0 at the end of a half and after an overtime possession that does not score; null on an unresolved transition (no later live play yet in a game not over), so a made field goal still carries 3."
+  EPA: ep_after - ep_before; 0 on a timeout, period marker or other dead ball; null where ep_after is.
   wp_before: Offense win probability at the snap from wp_naive (no spread); timeouts counted from the page's "Timeout <team>" rows, starting at 3 per team per half and 1 per overtime window, each named timeout charging its team once (an adjacent repeat counts once, never below 0); a try holds the expected board at the ensuing kickoff.
-  wp_after: Offense win probability after the play (the next live snap's WP from this offense's view); on a completed game's last play 1 or 0, or 0.5 on a tie; null on a game in progress's latest play.
-  wpa: wp_after - wp_before; 0 on a timeout, period marker or other dead ball.
+  wp_after: Offense win probability after the play (the next live snap's WP from this offense's view); 1 or 0 (0.5 on a tie) once the game is over and no live play follows; an overtime try in a game not over carries the overtime rules' value; null on any other unresolved transition (no later live play yet in a game not over).
+  wpa: wp_after - wp_before; 0 on a timeout, period marker or other dead ball; null where wp_after is.
   def_wp_before: Defense win probability at the snap (1 - wp_before).
   def_wp_after: Defense win probability after the play (1 - wp_after).
   home_wp_before: Home team win probability at the snap.
@@ -45613,8 +45613,9 @@ load_ncaa_mfb_pbp_cfbfastr:
   clock.seconds: Seconds remaining within the current minute on the game clock at the start of the play (cfbfastR schema column).
   game_completed: Whether the game is over, repeated on every row - the score is not tied and the page printed "End of
     game" in the fourth quarter or later (pages from 2021 also print it at halftime, which does not count) or, without
-    that line, its last printed clock reads 0:00 in the fourth quarter or later with no touchdown waiting on its try. A
-    game in overtime after the line ending regulation or after an untied possession reads true. add_ep_wp reads it.
+    that line, its last printed clock reads 0:00 in the fourth quarter or later with no touchdown waiting on its try. In
+    overtime the line that ended regulation makes it true as soon as the overtime score is untied, even while overtime
+    goes on. add_ep_wp reads it.
   formation: The page's own formation label at the start of the play text ('Shotgun', 'No Huddle-Shotgun', 'Wildcat', 'Pistol',
     ...); null when the text names none.
   fumble_forced_player_name: Defender the text says forced the fumble ("forced by ..."), as "First Last".

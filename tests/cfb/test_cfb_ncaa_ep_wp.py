@@ -1129,3 +1129,118 @@ def test_dead_ball_after_a_play_in_progress_has_zero_epa_wpa():
     out = add_ep_wp(_game(rows, completed=False))
     assert out["ep_after"][7] is None  # the rush's result is not on the page yet
     assert (out["EPA"][8], out["wpa"][8]) == (0.0, 0.0)
+
+
+# ---------------------------------------------------------------- PR review, second pass
+def _ending(*rows: dict):
+    """5336765 (2024, 40-43 before regulation's last play) with that field goal and the "End of
+    game" line replaced by ``rows`` (each a change to the field goal's record)."""
+
+    def edit(pbp: list) -> list:
+        pbp = [r for r in pbp if "end of game" not in (r["play_text"] or "").lower()]
+        fg = pbp.pop()
+        return pbp + [{**fg, "fg_made": None, **r} for r in rows]
+
+    return edit
+
+
+_TD = {
+    "play_type": "rush",
+    "is_touchdown": True,
+    "play_text": "(00:00) Doe,John rush for 20 yards to the PUR0, TOUCHDOWN.",
+}
+_FLAG = {
+    "play_type": "penalty",
+    "no_play": True,
+    "penalty_flag": True,
+    "clock": None,
+    "play_text": "PENALTY PUR Offside 1 yards from PUR03 to PUR02. NO PLAY.",
+}
+_KICK = {"play_type": "extra_point", "clock": None, "play_text": "Olano,David kick attempt good (H: Robertson,Hugh)."}
+
+
+def _page(*rows: dict) -> pl.DataFrame:
+    # the page and its regulation linescore (which names the home team), no overtime tabs
+    return _ncaa(5336765, cut=500, periods=("1", "2", "3", "4"), edit=_ending(*rows))
+
+
+def _flag_free_done(f: pl.DataFrame) -> bool:
+    return _state(f.drop("game_completed"))["_done"][0]
+
+
+def test_row_printing_both_clocks_ends_at_the_trailing_one():
+    miss = {
+        "clock": "00:03",
+        "fg_made": False,
+        "play_text": "(00:03) Olano,David field goal attempt from 38 yards NO GOOD, clock 00:00.",
+    }
+    f = _page(miss)
+    assert f.select("pos_team_score", "def_pos_team_score", "clock.seconds").row(-1) == (40, 43, 3)
+    assert f["game_completed"][0] is True and _flag_free_done(f) is True
+
+
+def test_failed_try_on_the_touchdown_row_is_not_pending():
+    f = _page({**_TD, "play_text": _TD["play_text"] + " Olano,David kick attempt failed."})
+    assert f.select("pos_team_score", "def_pos_team_score").row(-1) == (46, 43)
+    assert f["game_completed"][0] is True and _flag_free_done(f) is True
+    assert add_ep_wp(f.drop("game_completed"))["wp_after"][-1] == 1.0
+
+
+def test_penalty_between_touchdown_and_try_keeps_the_try_pending():
+    for rows, over in (((_TD,), False), ((_TD, _FLAG), False), ((_TD, _FLAG, _KICK), True)):
+        f = _page(*rows)
+        assert f["game_completed"][0] is over and _flag_free_done(f) is over, [r["play_type"] for r in rows]
+    assert _page(_TD, _FLAG, _KICK).select("pos_team_score", "def_pos_team_score").row(-1) == (47, 43)
+
+
+def test_overtime_clock_is_not_a_printed_clock():
+    # no "End of game": regulation's last printed clock is 0:01, then a go-ahead field goal in
+    # overtime, where the converter writes 0:00 (overtime has no clock)
+    rows = [
+        *_ROWS[:16],
+        (4, 0, 1, "H", 1, 10, 9, "Passing Touchdown", 6, 7),
+        (4, None, None, "H", 1, 0, 3, "Extra Point Good", 7, 7),
+        (5, 0, 0, "A", 4, 5, 8, "Field Goal Good", 7, 10),
+    ]
+    out = add_ep_wp(_game(rows, completed=False).drop("game_completed"))
+    assert out["wp_after"][-1] is None
+    texts = [None] * (len(rows) - 1) + ["Smith,Joe field goal attempt from 25 yards GOOD, clock 00:00."]
+    timeout = _game(rows, completed=False).drop("game_completed").with_columns(play_text=pl.Series(texts))
+    assert add_ep_wp(timeout)["wp_after"][-1] is None  # a clock printed in overtime is not the game clock
+
+
+def test_first_quarter_kickoff_after_a_score_is_not_the_opener():
+    # no opening kickoff; A scores, then H receives A's kickoff: H kicked first only by the Q3 rule
+    s = _state(_game(_ROWS[1:]))
+    assert s.filter(pl.col("pos_team") == "H", pl.col("period") <= 2)["_r2h"].unique().to_list() == [True]
+    assert s.filter(pl.col("pos_team") == "A", pl.col("period") <= 2)["_r2h"].unique().to_list() == [False]
+
+
+def test_finished_shootout_settles_on_the_final_score():
+    # 2021: H's made attempt is on the page, A's answering miss is not, and the game is over
+    rows = [
+        *_ROWS[:6],
+        (1, 12, 55, "H", 1, 10, 65, "Kickoff", 0, 7),
+        (1, 12, 0, "H", 1, 10, 30, "Passing Touchdown", 6, 7),
+        (1, None, None, "H", 1, 0, 3, "Extra Point Good", 7, 7),
+        (1, 11, 0, "A", 1, 10, 65, "Kickoff", 7, 7),
+        (4, 0, 1, "A", 1, 10, 75, "Rush", 7, 7),
+        (7, None, None, "A", 1, 0, 3, "Two-Point Conversion Missed", 7, 7),
+        (7, None, None, "H", 1, 0, 3, "Two-Point Conversion Missed", 7, 7),
+        (8, None, None, "H", 1, 0, 3, "Two-Point Conversion Good", 9, 7),
+    ]
+    assert add_ep_wp(_game(rows, season=2021))["home_wp_after"][-1] == 1.0
+    live = add_ep_wp(_game(rows, season=2021), completed=False)["home_wp_after"][-1]
+    assert 0.5 < live < 1.0  # in progress: the attempt's own value
+
+
+def test_overtime_page_clocks_are_not_the_game_clock():
+    # 1735311 (2019, 2OT, Michigan 24-21): regulation ends "Clock 00:00." (no "End of game" line);
+    # overtime rows then print "clock 15:00", which is no game clock
+    def unmarked(pbp: list) -> list:
+        assert pbp[188]["play_text"] == "End of game, clock 00:00."
+        return [*pbp[:188], {**pbp[188], "play_text": "Clock 00:00."}, *pbp[189:]]
+
+    f = _ncaa(1735311, edit=unmarked)
+    assert f.filter(pl.col("period") >= 5)["play_text"].str.contains("clock 15:00").any()
+    assert f["game_completed"][0] is True
