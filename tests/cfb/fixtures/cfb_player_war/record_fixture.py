@@ -20,6 +20,7 @@ downloading it, and attaches the season type as ``load_cfb_pbp`` does.
 from __future__ import annotations
 
 import argparse
+import warnings
 from pathlib import Path
 
 import polars as pl
@@ -44,6 +45,9 @@ def main(season: int, max_week: int, data_dir: Path | None) -> None:
         pbp = load_cfb_pbp([season])
     else:
         pbp = _attach_season_type(pl.read_parquet(data_dir / f"espn_cfb_pbp_play_by_play_{season}.parquet"))
+    missing = sorted(set(PBP_COLUMNS) - set(pbp.columns))
+    if missing:
+        warnings.warn(f"{season}: the play-by-play lacks {missing}; cfb_player_war rejects this fixture", stacklevel=1)
     cols = [c for c in (*PBP_COLUMNS, *EXTRA) if c in pbp.columns]
     pbp = pbp.select(cols).filter(pl.col("game_id").is_in(games.implode()))
     tag = f"{season}_w01_{max_week:02d}"

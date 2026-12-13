@@ -596,7 +596,7 @@ offenses only (FCS defenses are opponents), regular season only. WPA is the chai
 line). The module docstring of `sportsdataverse.cfb.cfb_player_war` lists every difference from the NFL.
 
 The model set follows the data each season supports (`model_set`): `split` (air and yards-after-catch
-models; 2026, or a 2025 slice from Week 9), `pass` (one pass model; 2014 on) and `qb` (QBs only;
+models; 2026 on), `pass` (one pass model; 2014 on) and `qb` (QBs only;
 2004-2013). `pass_war`
 is the column to compare across seasons. From 2021 to 2024 ESPN names the target on fewer incompletions
 (68.6-81.9% of attempts carry one, against 87.8-88.9% in 2014-2020), so receivers' WAR there leans on the
@@ -606,7 +606,7 @@ incompletions that do; a pass with no target is charged to its passer alone.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `pbp` | `pl.DataFrame` |  | SDV ESPN CFB play-by-play, as `sportsdataverse.cfb.load_cfb_pbp` returns it (the columns in `PBP_COLUMNS`), in its row order (the chained WPA follows it within a game). Any number of seasons; postseason rows are ignored. |
+| `pbp` | `pl.DataFrame` |  | SDV ESPN CFB play-by-play, as `sportsdataverse.cfb.load_cfb_pbp` returns it (the columns in `PBP_COLUMNS`), in any row order (the chained WPA follows `game_play_number` within a game). Any number of seasons; postseason rows are ignored. |
 | `rosters` | `pl.DataFrame \| None` | `None` | Season rosters with `season`, `athlete_id` and `position_abbreviation`. Each player-season takes the skill position listed most often. `None` loads `sportsdataverse.cfb.load_cfb_rosters` for the seasons from 2014 in `pbp`. |
 | `schedule` | `pl.DataFrame \| None` | `None` | The schedule (`game_id`, `home_id`, `away_id`, `home_division`, `away_division`, `neutral_site`) for the FBS and neutral-site flags. `None` loads `sportsdataverse.cfb.load_cfb_schedule` for the seasons in `pbp`. |
 | `model_set` | `str` | `'auto'` | `auto` (the default) fits each season with the richest set it supports and warns for each season that is not `split`. `split`, `pass` or `qb` fits that set, and raises for a season that cannot support it (a lower set is always allowed). |
@@ -630,11 +630,6 @@ pl.DataFrame | pd.DataFrame: One row per season and rated player, sorted by seas
 from sportsdataverse.cfb import cfb_player_war, load_cfb_pbp
 war = cfb_player_war(load_cfb_pbp([2024]))
 war.filter(war["position"] == "QB").head(10)
-
-# The 2025 Week 9+ slice with the air / yards-after-catch split
-
-pbp = load_cfb_pbp([2025])
-war = cfb_player_war(pbp.filter(pbp["week"] >= 9), model_set="split")
 ```
 
 ### cfb_predict_games {#cfb_predict_games}

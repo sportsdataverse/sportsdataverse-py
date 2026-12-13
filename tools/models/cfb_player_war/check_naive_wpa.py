@@ -15,8 +15,11 @@ Two derivations are measured:
 * ``pub``: the release's own ``wpa_naive`` = ``wp_after_naive - wp_before_naive``
   (``_apply_wp_derivation`` in ``sportsdataverse/cfb/cfb_pbp.py``), home view
   ``home_wp_after_naive - home_wp_before_naive``. ``wpa`` is the same with no suffix.
-* ``chain``: each real (non-Timeout) row's home WPA is the next real row's ``home_wp_before``
-  minus its own; the game's last real row takes the final result (1/0) minus its own. This is
+* ``chain``: the shipped ``_chained_naive_wpa`` of ``sportsdataverse/cfb/cfb_player_war.py``, run on
+  each suffix's columns (imported, not copied). Each real (non-Timeout) row's home WPA is the next real row's
+  ``home_wp_before``
+  minus its own, in ``game_play_number`` order; the game's last real row takes the final result (1/0) minus
+  its own. This is
   the NFL convention sdv-py already ships (``home_wpa = lead(home_wp) - home_wp`` in
   ``sportsdataverse/nfl/ep_wp.py``, nflfastR ``add_wp_variables``), which nflWAR consumes.
   Timeout rows get 0, as they do in ``pub``. The last row of a truncated feed (its last end
@@ -38,9 +41,13 @@ Usage::
 from __future__ import annotations
 
 import argparse
+import importlib
 from pathlib import Path
 
 import polars as pl
+
+# the package re-exports the function under the module's name; import_module returns the module itself
+WAR = importlib.import_module("sportsdataverse.cfb.cfb_player_war")
 
 SUFFIXES = {"naive": "_naive", "spread": ""}
 COLS = [
@@ -97,45 +104,43 @@ def load(path: Path) -> pl.DataFrame:
     return with_chain(df.with_columns(result=result))
 
 
+CHAIN_INPUTS = [
+    "_row",
+    "game_id",
+    "game_play_number",
+    "type.text",
+    "start.pos_team.id",
+    "homeTeamId",
+    "status_type_completed",
+    "homeFinalScore",
+    "awayFinalScore",
+    "end.homeScore",
+    "end.awayScore",
+]
+
+
 def with_chain(df: pl.DataFrame) -> pl.DataFrame:
-    """Add ``home_wpa_{pub,chain}{sfx}`` and the offense-view ``wpa_chain{sfx}`` for both suffixes."""
-    last_real = pl.when(REAL).then(pl.col("_row")).max().over("game_id")
-    # the feed reaches the final score: the last real row's end score is the box score's
-    at_last = pl.col("_row") == last_real
+    """Add ``home_wpa_{pub,chain}{sfx}`` and the offense-view ``wpa_chain{sfx}`` for both suffixes; the chain is
+    the shipped ``_chained_naive_wpa`` on that suffix's home WP columns. ``_at_last`` and ``feed_complete``
+    label the rows for the diagnostics (the shipped function decides them the same way, with the game also
+    marked completed)."""
+    last_real = pl.when(REAL).then(pl.col("game_play_number")).max().over("game_id")
+    at_last = pl.col("game_play_number") == last_real
     complete = (pl.col("end.homeScore").filter(at_last).first() == pl.col("homeFinalScore").first()) & (
         pl.col("end.awayScore").filter(at_last).first() == pl.col("awayFinalScore").first()
     )
-    out = df.with_columns(_last_real=last_real).with_columns(
-        _at_last=pl.col("_row") == pl.col("_last_real"),
-        feed_complete=complete.over("game_id"),
-    )
+    out = df.with_columns(_at_last=at_last).with_columns(feed_complete=complete.over("game_id"))
     for sfx in SUFFIXES.values():
-        hwb = pl.col(f"home_wp_before{sfx}")
-        pub = pl.col(f"home_wp_after{sfx}") - hwb
-        # next real row's home_wp_before: Timeouts skipped, a null WP kept null (sentinel -1)
-        nxt = pl.when(REAL).then(hwb.fill_null(-1.0)).shift(-1).backward_fill().over("game_id", order_by="_row")
-        nxt = pl.when(nxt == -1.0).then(None).otherwise(nxt)
-        chain = (
-            pl.when(~REAL)
-            .then(0.0)
-            .when(pl.col("_at_last") & pl.col("feed_complete") & pl.col("result").is_not_null())
-            .then(pl.col("result") - hwb)
-            # a truncated feed's last row: what follows it is missing, so its value is unknown
-            .when(pl.col("_at_last"))
-            .then(None)
-            .when(nxt.is_not_null())
-            .then(nxt - hwb)
-            # next board left unknown (shootout attempts): the play's own end state
-            .otherwise(pub)
+        names = {f"home_wp_before{sfx}": "home_wp_before_naive", f"home_wp_after{sfx}": "home_wp_after_naive"}
+        chain = WAR._chained_naive_wpa(df.select(*CHAIN_INPUTS, *names).rename(names)).select(
+            "_row", pl.col("wpa").alias(f"wpa_chain{sfx}")
         )
-        out = out.with_columns(
-            pub.alias(f"home_wpa_pub{sfx}"),
-            chain.alias(f"home_wpa_chain{sfx}"),
-        ).with_columns(
+        out = out.join(chain, on="_row", how="left", maintain_order="left").with_columns(
+            (pl.col(f"home_wp_after{sfx}") - pl.col(f"home_wp_before{sfx}")).alias(f"home_wpa_pub{sfx}"),
             pl.when(HOME)
-            .then(pl.col(f"home_wpa_chain{sfx}"))
-            .otherwise(-pl.col(f"home_wpa_chain{sfx}"))
-            .alias(f"wpa_chain{sfx}")
+            .then(pl.col(f"wpa_chain{sfx}"))
+            .otherwise(-pl.col(f"wpa_chain{sfx}"))
+            .alias(f"home_wpa_chain{sfx}"),
         )
     return out
 
@@ -195,7 +200,7 @@ def check_b(df: pl.DataFrame, sfx: str, kind: str) -> pl.DataFrame:
         .with_columns(
             err=pl.col("wpa_sum") - (pl.col("result") - pl.col("opening")),
             ot=pl.col("max_period") > 4,
-            truncated=~pl.col("feed_complete"),
+            truncated=pl.col("feed_complete") == False,  # noqa: E712
         )
     )
 
@@ -263,6 +268,8 @@ def _selfcheck() -> None:
     wa = [0.55, 0.5, 0.7, 1.0]
     base = {
         "game_id": [1] * 4,
+        "game_play_number": [1, 2, 3, 4],
+        "status_type_completed": [True] * 4,
         "type.text": ["Rush", "Timeout", "Pass Reception", "Rush"],
         "start.pos_team.id": [10, 20, 20, 10],
         "homeTeamId": [10] * 4,
@@ -317,7 +324,7 @@ def main() -> None:
                     fails.append(bad.with_columns(season=pl.lit(y), kind=pl.lit(kind)))
                     unknown = g.filter(pl.col("null_rows") > 0)
                     print(f"    games with null-WPA rows: {unknown.height} {unknown['game_id'].to_list()[:10]}")
-        real = df.filter(REAL & ~pl.col("_at_last") & pl.col("home_wpa_pub_naive").is_not_null())
+        real = df.filter(REAL & (pl.col("_at_last") == False) & pl.col("home_wpa_pub_naive").is_not_null())  # noqa: E712
         same = real.filter((pl.col("home_wpa_chain_naive") - pl.col("home_wpa_pub_naive")).abs() <= TOL).height
         print(f"    chain == pub (within {TOL}) on {same:,} of {real.height:,} real non-final rows")
         # where the two differ: the play-to-play gap, offense view (chain - pub)

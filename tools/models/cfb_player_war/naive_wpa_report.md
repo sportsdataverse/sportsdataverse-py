@@ -170,7 +170,10 @@ The chained naive WPA tracks the published `wpa_naive` closely on every season:
 
 ## The derivation cfbWAR must use
 
-Compute it per game, in the release's row order, which is the pipeline's play order.
+Compute it per game, in `game_play_number` order (ESPN's play sequence). It increases with row order in
+every game of 2004, 2008, 2014, 2018, 2024 and 2026, so the result does not depend on how the rows arrive.
+A game with no play numbers (three 2008 games and one 2014 game, none with a season type) keeps its row
+order.
 
 1. **Real rows** are every row except Timeout rows. A Timeout row gets WPA 0.
 2. For each real row that is not the game's last real row:
@@ -198,7 +201,8 @@ offense sign, and nulling the last row of a truncated feed.
   not applied.
 - No trace was made of why touchdown rows carry the largest gaps between the published `wp_after` and the
   next `wp_before`. The numbers above are measured; that cause is not.
-- The chained values here are computed in this script. cfbWAR's own implementation is not written yet.
+- The chained values come from cfbWAR's shipped `cfb_player_war._chained_naive_wpa`, which the script
+  imports. The 2026-12-13 rerun with it reproduced every number above.
 
 Run:
 
@@ -206,4 +210,4 @@ Run:
 .venv/Scripts/python.exe -X utf8 tools/models/cfb_player_war/check_naive_wpa.py <pbp_dir> --fails fails.csv
 ```
 
-The run takes about 15 seconds for all six seasons.
+The run took 5 seconds for all six seasons on 2026-12-13.

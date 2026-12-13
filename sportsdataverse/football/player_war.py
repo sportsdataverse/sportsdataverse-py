@@ -104,7 +104,17 @@ class PlayerWarSpec:
 
 @dataclass(frozen=True)
 class Replacement:
-    """Each pool's replacement-level player ids; empty when the pool has no replacement level."""
+    """Each pool's replacement-level player ids; empty when the pool has no replacement level.
+
+    Attributes:
+        qb (frozenset[str]): QBs under ``qb_play_share`` of every team's QB plays (pass and rush models).
+        rb_rec (frozenset[str]): RBs and FBs past the ``rb_targets`` depth by targets.
+        wr_rec (frozenset[str]): WRs past the ``wr_targets`` depth by targets.
+        te_rec (frozenset[str]): TEs past the ``te_targets`` depth by targets.
+        rb_rush (frozenset[str]): RBs and FBs past the ``rb_rushes`` depth by rushes.
+        wr_te_rush (frozenset[str]): WRs and TEs, pooled, past the ``wr_te_rushes`` depth by rushes.
+        rec (frozenset[str]): ``qb`` model set only: every receiver past the ``rec_targets`` depth by targets.
+    """
 
     qb: frozenset[str]
     rb_rec: frozenset[str] = frozenset()
@@ -121,11 +131,28 @@ def positions_frame(
     position_col: str = "position",
     positions: tuple[str, ...] = SKILL_POSITIONS,
 ) -> pl.DataFrame:
-    """One ``(season, player_id, position)`` per skill-position player-season: the one listed most often
-    (ties to the alphabetically first). ``player_id`` is ``id_col`` as String."""
+    """One ``(season, player_id, position)`` per skill-position player-season: the one listed most often.
+
+    Args:
+        rosters (pl.DataFrame): Season rosters with ``season``, ``id_col`` and ``position_col``; a player may
+            be listed more than once a season.
+        id_col (str): The player id column: integer or String, never float (a float id would stringify as
+            ``"123.0"`` and match no play).
+        position_col (str): The position column.
+        positions (tuple[str, ...]): Positions kept; other players drop out.
+
+    Returns:
+        pl.DataFrame: ``season`` (Int64), ``player_id`` (``id_col`` as String) and ``position``, one row per
+        player-season: the position listed most often, ties to the alphabetically first.
+
+    Raises:
+        ValueError: If ``rosters`` lacks a column or ``id_col`` is a float.
+    """
     missing = {"season", id_col, position_col} - set(rosters.columns)
     if missing:
         raise ValueError(f"rosters lacks column(s) {sorted(missing)}")
+    if rosters.schema[id_col].is_float():
+        raise ValueError(f"rosters {id_col} must be an integer or String id, not {rosters.schema[id_col]}")
     return (
         rosters.select(
             pl.col("season").cast(pl.Int64),
@@ -142,7 +169,7 @@ def positions_frame(
     )
 
 
-def with_team_rates(pass_df: pl.DataFrame, rush_df: pl.DataFrame) -> tuple[pl.DataFrame, pl.DataFrame]:
+def _with_team_rates(pass_df: pl.DataFrame, rush_df: pl.DataFrame) -> tuple[pl.DataFrame, pl.DataFrame]:
     """Each team's EPA per pass and per rush over the model frames (nflWAR ``team_passing`` / ``team_rushing``)."""
     team_pass = pass_df.group_by("posteam").agg((pl.col("epa").sum() / pl.len()).alias("pass_epa_att"))
     team_rush = rush_df.group_by("posteam").agg((pl.col("epa").sum() / pl.len()).alias("rush_epa_att"))
@@ -155,7 +182,7 @@ def with_team_rates(pass_df: pl.DataFrame, rush_df: pl.DataFrame) -> tuple[pl.Da
     return add(pass_df), add(rush_df)
 
 
-def position_tables(pass_df: pl.DataFrame, rush_df: pl.DataFrame, model_set: ModelSet) -> dict[str, pl.DataFrame]:
+def _position_tables(pass_df: pl.DataFrame, rush_df: pl.DataFrame, model_set: ModelSet) -> dict[str, pl.DataFrame]:
     """nflWAR ``add_position_tables``: per-player play counts, in nflWAR's row order (``_order``). ``qb``
     has the QB table and one ``REC`` table of every targeted receiver."""
     qb_pass = pass_df.group_by("passer_id").agg(pl.len().alias("pass_attempts")).rename({"passer_id": "player_id"})
@@ -196,9 +223,20 @@ def _full_join(left: pl.DataFrame, right: pl.DataFrame, counts: list[str]) -> pl
 
 
 def league_replacement(table: pl.DataFrame, stat: str, depth: float, n_teams: int) -> frozenset[str]:
-    """Players ranked past ``round(depth * n_teams)`` by ``stat`` (a stable descending sort of nflWAR's table
-    order, ``_order``). Empty when the table holds no more players than that: no replacement level. An
-    integer ``depth`` (nflWAR's) cuts at exactly ``depth * n_teams``."""
+    """One league depth pool: the players ranked past ``round(depth * n_teams)`` by ``stat``.
+
+    Args:
+        table (pl.DataFrame): A position table with ``player_id``, ``stat`` and ``_order`` (nflWAR's table
+            order, the tie-break of a stable descending sort).
+        stat (str): The usage count ranked on (``targets`` or ``rush_attempts``).
+        depth (float): The pool's depth in multiples of ``n_teams``. An integer depth (nflWAR's) cuts at
+            exactly ``depth * n_teams``.
+        n_teams (int): The league size.
+
+    Returns:
+        frozenset[str]: The replacement-level player ids; empty when the table holds no more players than the
+        cut (no replacement level).
+    """
     cut = round(depth * n_teams)
     if table.height <= cut:
         return frozenset()
@@ -209,8 +247,22 @@ def league_replacement(table: pl.DataFrame, stat: str, depth: float, n_teams: in
 def replacement(
     pass_df: pl.DataFrame, rush_df: pl.DataFrame, tables: dict[str, pl.DataFrame], spec: PlayerWarSpec
 ) -> Replacement:
-    """The season's replacement pools: QBs under ``spec.qb_play_share`` of every team's QB plays, and the
-    league depth pools (``spec.depth`` x ``n_teams``, the frames' season's when ``n_teams`` is a mapping)."""
+    """The season's replacement pools.
+
+    Args:
+        pass_df (pl.DataFrame): The season's pass model frame (module docstring), with team rates.
+        rush_df (pl.DataFrame): The season's rush model frame.
+        tables (dict[str, pl.DataFrame]): The per-position play-count tables of the same frames.
+        spec (PlayerWarSpec): The league settings; ``n_teams`` is read for the frames' season when it is a
+            mapping.
+
+    Returns:
+        Replacement: QBs under ``spec.qb_play_share`` of every team's QB plays, and the league depth pools
+        (``spec.depth`` x ``n_teams``, :func:`league_replacement`); in ``qb`` only ``qb`` and ``rec``.
+
+    See Also:
+        :func:`league_replacement` -- one depth pool.
+    """
     team_pass = pass_df.group_by(["passer_id", "posteam"]).agg(pl.len().alias("pass_attempts"))
     team_rush = (
         rush_df.filter(pl.col("rusher_position") == "QB")
@@ -241,7 +293,7 @@ def replacement(
     )
 
 
-def relabel(pass_df: pl.DataFrame, rush_df: pl.DataFrame, repl: Replacement) -> tuple[pl.DataFrame, pl.DataFrame]:
+def _relabel(pass_df: pl.DataFrame, rush_df: pl.DataFrame, repl: Replacement) -> tuple[pl.DataFrame, pl.DataFrame]:
     """Pool replacement-level players into one model level per pool (nflWAR's relabeling)."""
 
     def label(col: str, sets: list[tuple[frozenset[str], str]]) -> pl.Expr:
@@ -315,7 +367,7 @@ def _base(df: pl.DataFrame, cols: tuple[str, ...]) -> list[np.ndarray]:
     return [np.ones(df.height), *(_col(df, c) for c in cols)]
 
 
-def value_added(
+def _value_added(
     pass_df: pl.DataFrame, rush_df: pl.DataFrame, spec: PlayerWarSpec, fitter: Fitter = fit_varying_intercepts
 ) -> Effects:
     """nflWAR ``estimate_player_value_added`` with the WPA formulas: each model's ``{group: {level:
@@ -382,7 +434,7 @@ def _above(plays: np.ndarray, ipa: np.ndarray, base: float) -> np.ndarray:
     return np.where(plays > 0, plays * (ipa - base), 0.0)
 
 
-def war(tables: dict[str, pl.DataFrame], repl: Replacement, effects: Effects, model_set: ModelSet) -> pl.DataFrame:
+def _war(tables: dict[str, pl.DataFrame], repl: Replacement, effects: Effects, model_set: ModelSet) -> pl.DataFrame:
     """nflWAR ``calculate_above_replacement`` + ``convert_prob_to_wins`` for every position table.
 
     ``<part>_ipa`` / ``<part>_war`` for ``air``, ``yac``, ``pass`` and ``rush`` (null for a part the model
@@ -461,20 +513,51 @@ def season_war(
     find_replacement: Callable[..., Replacement] = replacement,
     fitter: Fitter = fit_varying_intercepts,
 ) -> tuple[pl.DataFrame, Replacement]:
-    """One season's WAR rows from its model frames, and the replacement pools used: found with
-    ``find_replacement(pass_df, rush_df, tables, spec)`` when ``repl`` is ``None``, else held (a resample)."""
-    pass_df, rush_df = with_team_rates(pass_df, rush_df)
-    tables = position_tables(pass_df, rush_df, spec.model_set)
+    """One season's WAR rows from its model frames.
+
+    Args:
+        pass_df (pl.DataFrame): The season's pass model frame (module docstring).
+        rush_df (pl.DataFrame): The season's rush model frame.
+        repl (Replacement | None): Replacement pools to hold (a resample), or ``None`` to find them.
+        spec (PlayerWarSpec): The league settings.
+        find_replacement (Callable[..., Replacement]): ``find_replacement(pass_df, rush_df, tables, spec)``
+            finds the pools when ``repl`` is ``None``; :func:`replacement` by default.
+        fitter (Callable[..., VaryingInterceptFit]): The REML fitter, ``fitter(y, X, groups)``.
+
+    Returns:
+        tuple[pl.DataFrame, Replacement]: One row per rated player (``player_id``, ``position``, play counts,
+        the ``replacement_*`` flags and ``<part>_ipa`` / ``<part>_war`` for ``air``, ``yac``, ``pass`` and
+        ``rush``, and ``war``), and the pools used.
+
+    Raises:
+        ValueError: If a model frame is too small to fit (from ``fitter``).
+
+    See Also:
+        :func:`with_interval` -- the drive-resampled interval around these rows.
+    """
+    pass_df, rush_df = _with_team_rates(pass_df, rush_df)
+    tables = _position_tables(pass_df, rush_df, spec.model_set)
     if repl is None:
         repl = find_replacement(pass_df, rush_df, tables, spec)
-    pass_df, rush_df = relabel(pass_df, rush_df, repl)
-    return war(tables, repl, value_added(pass_df, rush_df, spec, fitter), spec.model_set), repl
+    pass_df, rush_df = _relabel(pass_df, rush_df, repl)
+    return _war(tables, repl, _value_added(pass_df, rush_df, spec, fitter), spec.model_set), repl
 
 
 def resample(pbp: pl.DataFrame, rng: np.random.Generator, spec: PlayerWarSpec) -> pl.DataFrame:
     """Each team's drives drawn with replacement from a season's play-by-play (nflWAR
-    ``resample_season(drive_level = 1)``): every drive, punts and kicks included, so the number of model
-    plays varies by replicate as in nflWAR. Plays without a team are left out, as R's ``na.omit(teams)``."""
+    ``resample_season(drive_level = 1)``).
+
+    Args:
+        pbp (pl.DataFrame): One season's play-by-play with ``spec.team_col``, ``spec.game_col`` (String) and
+            ``spec.drive_col``.
+        rng (np.random.Generator): The draw's generator.
+        spec (PlayerWarSpec): Names the team, game and drive columns.
+
+    Returns:
+        pl.DataFrame: The drawn drives' rows, a drive drawn twice repeated: every drive, punts and kicks
+        included, so the number of model plays varies by replicate as in nflWAR. Plays without a team are left
+        out, as R's ``na.omit(teams)``; a game's plays without a drive form one drive.
+    """
     # nflWAR pastes GameID-Drive, so a game's plays without a drive number form one cluster
     team = spec.team_col
     pbp = pbp.filter(pl.col(team).is_not_null()).with_columns(
@@ -490,7 +573,16 @@ def resample(pbp: pl.DataFrame, rng: np.random.Generator, spec: PlayerWarSpec) -
 
 
 def labels(pass_df: pl.DataFrame, rush_df: pl.DataFrame) -> pl.DataFrame:
-    """Each player's most common name and the team he made the most model plays for."""
+    """Each player's most common name and the team he made the most model plays for.
+
+    Args:
+        pass_df (pl.DataFrame): The season's pass model frame.
+        rush_df (pl.DataFrame): The season's rush model frame (a sack takes the passer's name).
+
+    Returns:
+        pl.DataFrame: ``player_id``, ``player_name`` and ``team`` (the ``posteam``), ties to the
+        alphabetically first.
+    """
     rows = pl.concat(
         [
             pass_df.select(
@@ -547,10 +639,30 @@ def with_interval(
     draw: Callable[[], tuple[pl.DataFrame, pl.DataFrame]],
     fit_season: Callable[[pl.DataFrame, pl.DataFrame, Replacement], tuple[pl.DataFrame, Replacement]],
 ) -> tuple[pl.DataFrame, int]:
-    """``war`` with nflWAR's drive-resampled interval columns, and the number of resamples used (a resample
-    too thin to fit is dropped with a warning). ``draw()`` returns one resample's model frames (see
-    :func:`resample`); ``fit_season(pass_df, rush_df, repl)`` refits them with the pools held. ``n_boot`` 0
-    returns ``war`` unchanged."""
+    """``war`` with nflWAR's drive-resampled interval columns.
+
+    Args:
+        war (pl.DataFrame): The season's WAR rows (:func:`season_war`).
+        repl (Replacement): The pools found in the fit, held in every resample.
+        n_boot (int): Resamples to draw; 0 returns ``war`` unchanged.
+        season (int): The season, for the warning.
+        spec (PlayerWarSpec): The league settings (``name`` prefixes the warning).
+        draw (Callable[[], tuple[pl.DataFrame, pl.DataFrame]]): Returns one resample's model frames (see
+            :func:`resample`).
+        fit_season (Callable): ``fit_season(pass_df, rush_df, repl)`` refits a resample with the pools held.
+
+    Returns:
+        tuple[pl.DataFrame, int]: ``war`` plus ``war_sd``, ``war_lower`` and ``war_upper`` (the 2.5th and
+        97.5th percentiles; a player a resample misses scores 0 there; null where ``war`` is null or fewer than
+        two resamples were used), and the number of resamples used. When every resample is too thin the point
+        estimates stand and the interval columns are null.
+
+    Warns:
+        UserWarning: When resamples too thin to fit (``fit_season`` raised ``ValueError``) were dropped.
+
+    See Also:
+        :func:`resample` -- the drive-level draw.
+    """
     if not n_boot:
         return war, 0
     draws: list[pl.DataFrame] = []

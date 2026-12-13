@@ -85,13 +85,13 @@ def build(df: pl.DataFrame, max_dt: int) -> tuple[pl.DataFrame, float, dict[str,
         assert df.schema[k] == snaps.schema[k], k
     df = df.join(snaps, on=["game_id", "sequenceNumber"], how="left")
     window = df.filter(
-        pl.col("pass_attempt").fill_null(False)
-        & ~pl.col("sack").fill_null(False)
-        & ~pl.col("penalty_flag").fill_null(False)
+        (pl.col("pass_attempt").fill_null(False) == True)  # noqa: E712
+        & (pl.col("sack").fill_null(False) == False)  # noqa: E712
+        & (pl.col("penalty_flag").fill_null(False) == False)  # noqa: E712
         & pl.col("air_yards").is_not_null()
     )
     counts = {"window_attempts": window.height}
-    inc = window.filter((pl.col("type.text") == "Pass Incompletion") & ~pl.col("int").fill_null(False))
+    inc = window.filter((pl.col("type.text") == "Pass Incompletion") & (pl.col("int").fill_null(False) == False))  # noqa: E712
     counts["incompletions"] = inc.height
     inc = inc.filter(pl.col("snap").is_not_null() & (pl.col("next_period") == pl.col("period")))
     counts["snap_pair_same_quarter"] = inc.height
@@ -167,7 +167,7 @@ def report(season: int, data_dir: Path, n_boot: int, seed: int) -> None:
         f"mean snap-display on (0,{MAX_DT}] {disp.filter(pl.col('dt_display') > 0)['dt_display'].mean():.3f}"
     )
     show("primary sample", inc, xbar_all, n_boot, seed)
-    show("excluding the last 2 min of each half", inc.filter(~pl.col("two_min")), xbar_all, n_boot, seed)
+    show("excluding the last 2 min of each half", inc.filter(pl.col("two_min") == False), xbar_all, n_boot, seed)  # noqa: E712
     show("MAX_DT = 20 s", build(raw, 20)[0], xbar_all, n_boot, seed)
     bins = (
         inc.with_columns(air_bin=(pl.col("air_yards").clip(-5, 30) // 5) * 5)

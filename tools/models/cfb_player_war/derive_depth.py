@@ -191,7 +191,11 @@ def fbs_usage(data_dir: Path, season: int) -> tuple[pl.DataFrame, int]:
             "receiver_player_id",
             "rusher_player_id",
         )
-        .filter((pl.col("season_type") == "regular") & flag("scrimmage_play") & ~flag("penalty_no_play"))
+        .filter(
+            pl.col("season_type").is_in(["regular", "spring_regular"])
+            & (flag("scrimmage_play") == True)  # noqa: E712
+            & (flag("penalty_no_play") == False)  # noqa: E712
+        )
         .collect()
         .rename({"pos_team_id": "team"})
     )
@@ -201,13 +205,13 @@ def fbs_usage(data_dir: Path, season: int) -> tuple[pl.DataFrame, int]:
     for c in ("receiver_player_id", "rusher_player_id"):
         assert plays.schema[c] == pos.schema["player_id"], (c, plays.schema[c], pos.schema["player_id"])
     rec = (
-        plays.filter(flag("pass_attempt") & ~flag("sack"))
+        plays.filter((flag("pass_attempt") == True) & (flag("sack") == False))  # noqa: E712
         .select("team", pl.col("receiver_player_id").alias("player_id"))
         .drop_nulls()
         .join(pos, on="player_id", how="inner")
     )
     rush = (
-        plays.filter(flag("rush") & ~flag("sack"))
+        plays.filter((flag("rush") == True) & (flag("sack") == False))  # noqa: E712
         .select("team", pl.col("rusher_player_id").alias("player_id"))
         .drop_nulls()
         .join(pos, on="player_id", how="inner")
@@ -315,7 +319,9 @@ def main() -> None:
                 f"| {y} | {key} | {a['cut']} / {a['cutoff_n']} / {a['pool']} / {a['repl_share']:.3f} "
                 f"| {b['cut']} / {b['cutoff_n']} / {b['pool']} / {b['repl_share']:.3f} |"
             )
-    print(f"\nPROPOSED REPLACEMENT_DEPTH = {proposed}")
+    print(f"\nrounded (not shipped) = {proposed}")
+    # shipped: the unrounded medians, cut at round(depth * n_teams), so each key keeps its NFL usage share
+    print(f"SHIPPED REPLACEMENT_DEPTH = { {k: round(statistics.median(v), 2) for k, v in d1.items()} }")
 
 
 if __name__ == "__main__":

@@ -12,13 +12,19 @@ import polars as pl
 import pytest
 
 from sportsdataverse.cfb.cfb_player_war import CFB_PLAYER_WAR_SCHEMA, REPLACEMENT_DEPTH, cfb_player_war
+from sportsdataverse.cfb.cfb_wp_overtime import ot_forced_two_point, ot_possession_over_wp, tie_value
 from sportsdataverse.football.player_war import NO_TARGET
+from sportsdataverse.football.varying_intercepts import fit_varying_intercepts
 
 # the package re-exports the function under the module's name, so reach the module itself
 MODULE = sys.modules["sportsdataverse.cfb.cfb_player_war"]
+CORE = sys.modules["sportsdataverse.football.player_war"]
 
 FIXTURES = Path(__file__).parent / "fixtures" / "cfb_player_war"
 TAGS = {"2008_w01_04": "qb", "2024_w01_04": "pass", "2026_w01_04": "split"}
+#: Per-level intercepts against lme4's ``ranef``: the NFL's ``IPA_TOL`` (tests/nfl/test_nfl_player_war.py). Measured
+#: max over all 10 CFB fits: 7.3e-7 (the 2026 main-rush fit). Measured, not tuned: never loosen it.
+RANEF_TOL = 1e-6
 
 
 def _inputs(tag: str, max_week: int | None = None) -> tuple[pl.DataFrame, pl.DataFrame, pl.DataFrame]:
@@ -61,22 +67,50 @@ def prepared_2026() -> pl.DataFrame:
     return MODULE._prepare(pbp, MODULE._fbs_flags(sched))
 
 
+def _assert_lme4(fit: object, tag: str, i: int) -> None:
+    """One fit against lme4's ``lmer`` on the same frame (``record_golden.R``).
+
+    The gates are the NFL's (``tests/nfl/test_nfl_player_war.py``), measured there over nflWAR's 12 fits and
+    held here: the REML criterion within 1e-6 and the residual SD within 1e-7; every SD within 0.1% of the
+    residual SD (``1e-3 * Residual``: the criterion is nearly flat in a tiny SD, so lme4 and this fitter can stop
+    a hair apart there, which moves no intercept by more than :data:`RANEF_TOL`); every level's intercept within
+    :data:`RANEF_TOL`. Never lower a gate to make a fit pass: a miss is a fitter or frame bug.
+    """
+    models = pl.read_csv(FIXTURES / f"golden_lme4_{tag}_models.csv")
+    ranef = pl.read_csv(FIXTURES / f"golden_lme4_{tag}_ranef.csv")
+    ref = models.filter(pl.col("fit") == i)
+    sd = dict(zip(ref["term"], ref["sd"], strict=True))
+    assert fit.n_obs == ref["nobs"][0], i  # type: ignore[attr-defined]
+    assert fit.reml == pytest.approx(ref["reml"][0], abs=1e-6), i  # type: ignore[attr-defined]
+    want = [sd[f"g{k}"] for k in range(len(fit.sd))]  # type: ignore[attr-defined]
+    assert fit.sd == pytest.approx(want, abs=1e-3 * sd["Residual"]), i  # type: ignore[attr-defined]
+    assert fit.sigma == pytest.approx(sd["Residual"], abs=1e-7), i  # type: ignore[attr-defined]
+    assert fit.converged, i  # type: ignore[attr-defined]
+    for k, effects in enumerate(fit.effects):  # type: ignore[attr-defined]
+        lv = ranef.filter((pl.col("fit") == i) & (pl.col("group") == f"g{k}")).sort("level")
+        assert lv["level"].to_list() == list(range(len(effects))), (i, k)
+        assert np.abs(effects - lv["value"].to_numpy()).max() <= RANEF_TOL, (i, k)
+
+
 @pytest.mark.parametrize("tag", list(TAGS))
 def test_reml_fits_match_lme4(runs: dict, tag: str) -> None:
-    """Every fit (3 in ``pass``, 4 in ``split``, 2 in ``qb``): rows fit, the REML criterion and every SD equal
-    lme4's ``lmer`` on the same frame (``record_golden.R``)."""
+    """Every fit (3 in ``pass``, 4 in ``split``, 2 in ``qb``) equals lme4's: :func:`_assert_lme4`."""
     _, fits = runs[tag]
-    models = pl.read_csv(FIXTURES / f"golden_lme4_{tag}_models.csv")
-    assert len(fits) == models["fit"].n_unique() == {"qb": 2, "pass": 3, "split": 4}[TAGS[tag]]
+    n = pl.read_csv(FIXTURES / f"golden_lme4_{tag}_models.csv")["fit"].n_unique()
+    assert len(fits) == n == {"qb": 2, "pass": 3, "split": 4}[TAGS[tag]]
     for i, fit in enumerate(fits):
-        ref = models.filter(pl.col("fit") == i)
-        sd = dict(zip(ref["term"], ref["sd"], strict=True))
-        assert fit.n_obs == ref["nobs"][0], i
-        assert fit.reml == pytest.approx(ref["reml"][0], abs=1e-6), i
-        want = [sd[f"g{k}"] for k in range(len(fit.sd))]
-        assert fit.sd == pytest.approx(want, abs=1e-3 * sd["Residual"]), i
-        assert fit.sigma == pytest.approx(sd["Residual"], abs=1e-7), i
-        assert fit.converged, i
+        _assert_lme4(fit, tag, i)
+
+
+def test_large_fit_matches_lme4() -> None:
+    """Above 1,500 levels: the 2026 weeks 1-4 air model over every FBS offense (15,909 plays; 1,688 passer,
+    receiver and defense levels; about 25 s), dumped from the release (fixture README)."""
+    frame = pl.read_parquet(FIXTURES / "frame_2026_all_w01_04_air.parquet")
+    xs = [c for c in frame.columns if c.startswith("x")]
+    gs = [c for c in frame.columns if c.startswith("g")]
+    fit = fit_varying_intercepts(frame["y"].to_numpy(), frame.select(xs).to_numpy(), [frame[g].to_numpy() for g in gs])
+    assert sum(len(e) for e in fit.effects) > 1500
+    _assert_lme4(fit, "2026_all_w01_04_air", 0)
 
 
 def test_output_schema_and_model_sets(runs: dict) -> None:
@@ -117,8 +151,17 @@ def test_float_ids_raise() -> None:
     pbp, rosters, sched = _inputs("2024_w01_04", max_week=1)
     with pytest.raises(ValueError, match="must be integer"):
         cfb_player_war(pbp.with_columns(pl.col("passer_player_id").cast(pl.Float64)), rosters, sched)
+    with pytest.raises(ValueError, match="must be integer"):
+        cfb_player_war(pbp.with_columns(pl.col("homeTeamId").cast(pl.Float64)), rosters, sched)
     with pytest.raises(ValueError, match="not Float64"):
         cfb_player_war(pbp, rosters.with_columns(pl.col("athlete_id").cast(pl.Float64)), sched)
+    with pytest.raises(ValueError, match="schedule id column"):
+        cfb_player_war(pbp, rosters, sched.with_columns(pl.col("home_id").cast(pl.Float64)))
+    with pytest.raises(ValueError, match="does not match the schedule"):
+        cfb_player_war(pbp, rosters, sched.with_columns(pl.col("game_id").cast(pl.Int32)))
+    # a drive id the cast would null would merge the game's drives into one resampling cluster
+    with pytest.raises(ValueError, match="drive.id has"):
+        cfb_player_war(pbp.with_columns(("d" + pl.col("drive.id").cast(pl.String)).alias("drive.id")), rosters, sched)
 
 
 def test_bad_inputs_and_empty() -> None:
@@ -141,7 +184,7 @@ def test_no_target_interception_lowers_its_passer(monkeypatch: pytest.MonkeyPatc
     pbp, rosters, sched = _inputs("2026_w01_04", max_week=2)
     prepared = MODULE._prepare(pbp.select(MODULE.PBP_COLUMNS).with_row_index("_row"), MODULE._fbs_flags(sched))
     split = MODULE._derive_air_yac_wpa(prepared)
-    pass_df, _ = MODULE._model_frames(split, MODULE._positions_frame(rosters), "split")
+    pass_df, rush_df = MODULE._model_frames(split, MODULE._positions_frame(rosters), "split")
     picks = pass_df.filter((pl.col("receiver_id") == NO_TARGET) & pl.col("type.text").str.contains("Interception"))
     assert picks.height > 0
     # the costliest one: a garbage-time pick near 0 WPA is less costly than the No_target average
@@ -161,8 +204,12 @@ def test_no_target_interception_lowers_its_passer(monkeypatch: pytest.MonkeyPatc
     before = base.filter(pl.col("player_id") == passer)["air_ipa"].item()
     after = dropped.filter(pl.col("player_id") == passer)["air_ipa"].item()
     assert after > before
-    # nobody is credited with a target for it
-    assert NO_TARGET not in base["player_id"].cast(pl.String).to_list()
+    # nobody is credited with a target for it, and its passer with an attempt
+    tables = CORE._position_tables(pass_df, rush_df, "split")
+    for position in ("RB", "WR", "TE"):
+        assert NO_TARGET not in tables[position]["player_id"].to_list(), position
+    attempts = tables["QB"].filter(pl.col("player_id") == str(passer))["pass_attempts"].item()
+    assert attempts == pass_df.filter(pl.col("passer_id") == str(passer)).height
 
 
 def _catch(**over: float) -> dict[str, float]:
@@ -181,7 +228,10 @@ def _catch(**over: float) -> dict[str, float]:
         "start.adj_TimeSecsRem": 2100.0,
         "season": 2026.0,
     } | over
-    return MODULE._catch_state(pl.DataFrame({k: [v] for k, v in row.items()})).row(0, named=True)
+    frame = pl.DataFrame({k: [v] for k, v in row.items()}).with_columns(pl.lit(None, pl.Boolean).alias("_ot_second"))
+    out = MODULE._catch_state(frame).row(0, named=True)
+    assert out.pop("second") is None
+    return out
 
 
 def test_catch_state_branches() -> None:
@@ -199,6 +249,7 @@ def test_catch_state_branches() -> None:
             "pos_to": 2.0,
             "def_to": 1.0,
             "flip": False,
+            "ot_over": False,
             **clock,
         }
     )
@@ -217,6 +268,7 @@ def test_catch_state_branches() -> None:
                 "pos_to": 1.0,
                 "def_to": 2.0,
                 "flip": True,
+                "ot_over": False,
                 **clock,
             }
         )
@@ -233,9 +285,13 @@ def test_catch_state_branches() -> None:
             "pos_to": 1.0,
             "def_to": 2.0,
             "flip": True,
+            "ot_over": False,
             **clock,
         }
     )
+    # in overtime a turnover on downs ends the possession: no flip, valued by the overtime rules
+    ot = _catch(**{"start.down": 4.0, "start.distance": 8.0, "air_yards": 3.0, "period": 5.0})
+    assert ot["ot_over"] is True and ot["flip"] is False
     # the game clock stays in the first half, the half clock at 0 or above
     late = _catch(**{"start.TimeSecsRem": 3.0, "start.adj_TimeSecsRem": 1803.0})
     assert late["half_secs"] == 0.0 and late["game_secs"] == 1800.0
@@ -276,6 +332,78 @@ def test_chained_wpa_sums_to_result(prepared_2026: pl.DataFrame) -> None:
     )
     assert games.height >= 90
     assert games["total"].to_numpy() == pytest.approx((games["result"] - games["open"]).to_numpy(), abs=1e-9)
+
+
+def test_chained_wpa_follows_play_order() -> None:
+    """Rows shuffled across and within games give every play the same chained WPA: the chain follows
+    ``game_play_number``, not the frame's row order. (The sum test telescopes in any order.)"""
+    pbp, _, _ = _inputs("2026_w01_04")
+
+    def wpa(frame: pl.DataFrame) -> pl.DataFrame:
+        out = MODULE._chained_naive_wpa(frame.select(MODULE.PBP_COLUMNS).with_row_index("_row"))
+        return out.select("game_id", "game_play_number", "wpa")
+
+    base = wpa(pbp)
+    shuffled = wpa(pbp.sample(fraction=1.0, shuffle=True, seed=3))
+    joined = base.join(shuffled, on=["game_id", "game_play_number"], suffix="_s", validate="1:1")
+    assert joined.height == pbp.height and joined["wpa"].null_count() < pbp.height
+    assert joined.select(pl.col("wpa").eq_missing(pl.col("wpa_s")).all()).item()
+
+
+def test_overtime_catch_state(prepared_2026: pl.DataFrame) -> None:
+    """Two 2026 overtime throws (game 401858224), pinned. A first-and-10 in the second overtime, the first
+    team's snap: valued by the overtime rules for the team with the ball, so who is second matters. A 4th-and-15
+    throw of 10 yards: the possession ends at the catch, valued at the snap's margin."""
+    rows = prepared_2026.filter(pl.col("_row").is_in([7623, 7636])).sort("_row")
+    assert rows["period"].to_list() == [6, 6] and rows["_ot_second"].to_list() == [False, True]
+    out = MODULE._derive_air_yac_wpa(rows)
+    assert out["air_wpa"].to_list() == pytest.approx([-0.053480, -0.158484], abs=1e-5)
+    toggled = MODULE._derive_air_yac_wpa(rows.with_columns(~pl.col("_ot_second")))
+    assert abs(toggled["air_wpa"][0] - out["air_wpa"][0]) > 0.1
+    end = rows.row(1, named=True)
+    assert (end["start.down"], end["start.distance"], end["air_yards"]) == (4, 15, 10)
+    over = ot_possession_over_wp(
+        np.array([end["pos_score_diff_start"]], dtype=float),
+        tie_value(None, n=1),
+        np.array([True]),
+        ot_forced_two_point(np.array([2026.0]), np.array([6.0])),
+    )[0]
+    assert out["air_wpa"][1] == pytest.approx(over - end["wp_before_naive"], abs=1e-12)
+
+
+def test_null_sack_keeps_the_pass(prepared_2026: pl.DataFrame) -> None:
+    """A null ``sack`` reads False: the pass keeps its air WPA, and the season still counts its air yards."""
+    no_sack = prepared_2026.with_columns(pl.lit(None, pl.Boolean).alias("sack"))
+    passes = no_sack.filter((pl.col("pass_attempt") == True) & pl.col("air_yards").is_not_null()).head(50)  # noqa: E712
+    assert MODULE._derive_air_yac_wpa(passes)["air_wpa"].null_count() == 0
+    assert MODULE._supported(2026, no_sack)[0] == "split"
+
+
+def test_catch_state_meets_the_next_snap(prepared_2026: pl.DataFrame) -> None:
+    """The catch state's WP, before the zero-YAC override, on clean zero-YAC catches in regulation is the next
+    snap's: the ball is dead where it was caught. Measured on 787 such catches: median gap 3.5e-5 against a
+    median |WPA| of 0.012. And deeper throws gain more: air WPA rises with air yards (measured r = 0.55)."""
+    passes = prepared_2026.filter(
+        (pl.col("fbs_offense") == True)  # noqa: E712
+        & (pl.col("pass_attempt") == True)  # noqa: E712
+        & (pl.col("sack").fill_null(False) == False)  # noqa: E712
+        & pl.col("air_yards").is_not_null()
+        & pl.col("wpa").is_not_null()
+    )
+    state = MODULE._catch_state(passes)
+    wp = MODULE._naive_wp(state.drop("flip", "ot_over", "second"), state["second"].to_numpy())
+    raw = np.where(state["flip"].to_numpy(), 1.0 - wp, wp) - passes["wp_before_naive"].to_numpy()
+    passes = passes.with_columns(pl.Series("raw", raw))
+    clean = passes.filter(
+        (pl.col("completion") == True)  # noqa: E712
+        & (pl.col("penalty_flag") == False)  # noqa: E712
+        & (pl.col("yards_after_catch") == 0)
+        & (pl.col("period") <= 4)
+    )
+    assert clean.height > 500
+    gap = (clean["raw"] - clean["wpa"]).abs().median()
+    assert gap < 1e-3 and gap < 0.1 * clean["wpa"].abs().median()  # type: ignore[operator]
+    assert np.corrcoef(passes["raw"].to_numpy(), passes["air_yards"].to_numpy())[0, 1] > 0.4
 
 
 def test_resample_keeps_drives_whole(prepared_2026: pl.DataFrame) -> None:
@@ -322,3 +450,105 @@ def test_pandas_return() -> None:
         warnings.simplefilter("ignore")
         out = cfb_player_war(*_inputs("2008_w01_04", max_week=1), return_as_pandas=True)
     assert isinstance(out, pd.DataFrame) and list(out.columns) == list(CFB_PLAYER_WAR_SCHEMA)
+
+
+def _two_weeks() -> tuple[pl.DataFrame, pl.DataFrame, pl.DataFrame]:
+    return _inputs("2026_w01_04", max_week=2)
+
+
+@pytest.fixture(scope="module")
+def point_2026() -> pl.DataFrame:
+    """2026 weeks 1-2 without resampling (spec section 8's slice for the interval tests)."""
+    return cfb_player_war(*_two_weeks())
+
+
+@pytest.fixture(scope="module")
+def boot_2026() -> pl.DataFrame:
+    with pytest.warns(UserWarning, match="n_boot=2"):
+        return cfb_player_war(*_two_weeks(), n_boot=2, seed=11)
+
+
+def test_interval_seeded_and_point_estimate_untouched(
+    boot_2026: pl.DataFrame, point_2026: pl.DataFrame, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """One drive resample per draw, the replacement pools found once; the same seed gives the same result;
+    ``war`` is the full-sample fit; every rated player has a ``war_sd``."""
+    calls = {"_resample": 0, "_replacement": 0}
+    for name in calls:
+        real = getattr(MODULE, name)
+
+        def counted(*args: object, _real: object = real, _name: str = name) -> object:
+            calls[_name] += 1
+            return _real(*args)  # type: ignore[operator]
+
+        monkeypatch.setattr(MODULE, name, counted)
+    with pytest.warns(UserWarning, match="n_boot=2"):
+        again = cfb_player_war(*_two_weeks(), n_boot=2, seed=11)
+    assert calls == {"_resample": 2, "_replacement": 1}
+    assert boot_2026.equals(again), "same seed, different result"
+    assert boot_2026["n_boot"].unique().to_list() == [2]
+    rated = boot_2026.filter(pl.col("war").is_not_null())
+    assert rated.height > 0 and rated["war_sd"].null_count() == 0
+    assert (rated["war_lower"] <= rated["war_upper"]).all()
+    assert boot_2026.select(["player_id", "war"]).equals(point_2026.select(["player_id", "war"]))
+
+
+def test_interval_seeded_per_season(boot_2026: pl.DataFrame) -> None:
+    """A season's interval does not depend on which other seasons are passed with it."""
+    pbp, rosters, sched = _two_weeks()
+    p24, r24, s24 = _inputs("2024_w01_04", max_week=1)
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        together = cfb_player_war(
+            pl.concat([p24, pbp], how="diagonal_relaxed"),
+            pl.concat([r24, rosters], how="vertical_relaxed"),
+            pl.concat([s24, sched], how="vertical_relaxed"),
+            n_boot=2,
+            seed=11,
+        )
+    assert together["season"].unique().sort().to_list() == [2024, 2026]
+    assert together.filter(pl.col("season") == 2026).equals(boot_2026)
+
+
+def test_thin_resample_is_dropped(monkeypatch: pytest.MonkeyPatch) -> None:
+    real = MODULE._season_war
+    calls = []
+
+    def flaky(*a: object, **k: object) -> object:  # call 1 is the point fit; call 3 (the second resample) is "too thin"
+        calls.append(1)
+        if len(calls) == 3:
+            raise ValueError("too thin")
+        return real(*a, **k)  # type: ignore[arg-type]
+
+    monkeypatch.setattr(MODULE, "_season_war", flaky)
+    with pytest.warns(UserWarning, match="n_boot=3"), pytest.warns(UserWarning, match="1 of 3 2026 resamples"):
+        war = cfb_player_war(*_two_weeks(), n_boot=3, seed=1)
+    assert len(calls) == 4 and war["n_boot"].unique().to_list() == [2]
+    defined = war.filter(pl.col("war").is_not_null())
+    for c in ("war_sd", "war_lower", "war_upper"):
+        assert defined[c].null_count() == 0, c
+
+
+def test_every_resample_too_thin_keeps_point_estimates(
+    point_2026: pl.DataFrame, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    real = MODULE._season_war
+
+    def point_only(pass_df: pl.DataFrame, rush_df: pl.DataFrame, repl: object, spec: object) -> object:
+        if repl is not None:  # every resample (they pass the fit's replacement pools)
+            raise ValueError("too thin")
+        return real(pass_df, rush_df, repl, spec)  # type: ignore[arg-type]
+
+    monkeypatch.setattr(MODULE, "_season_war", point_only)
+    with pytest.warns(UserWarning, match="n_boot=2"), pytest.warns(UserWarning, match="2 of 2 2026 resamples"):
+        war = cfb_player_war(*_two_weeks(), n_boot=2)
+    assert war.equals(point_2026.with_columns(pl.lit(0, dtype=pl.Int64).alias("n_boot")))
+
+
+def test_unconverged_fit_warns(monkeypatch: pytest.MonkeyPatch) -> None:
+    from dataclasses import replace
+
+    real = MODULE.fit_varying_intercepts
+    monkeypatch.setattr(MODULE, "fit_varying_intercepts", lambda *a, **k: replace(real(*a, **k), converged=False))
+    with pytest.warns(RuntimeWarning, match="did not converge"):
+        cfb_player_war(*_two_weeks())

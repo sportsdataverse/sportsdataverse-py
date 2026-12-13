@@ -47,6 +47,13 @@ import numpy as np
 import pandas as pd
 import polars as pl
 
+from sportsdataverse.cfb.cfb_wp_overtime import (
+    adjust_wp,
+    ot_first_team,
+    ot_forced_two_point,
+    ot_possession_over_wp,
+    tie_value,
+)
 from sportsdataverse.football.player_war import (
     NO_TARGET,
     PlayerWarSpec,
@@ -72,6 +79,7 @@ PBP_COLUMNS: tuple[str, ...] = (
     "is_postseason",
     "week",
     "game_id",
+    "game_play_number",
     "pos_team_id",
     "pos_team",
     "def_pos_team_id",
@@ -118,9 +126,20 @@ PBP_COLUMNS: tuple[str, ...] = (
     "start.defPosTeamTimeouts",
     "start.pos_team_receives_2H_kickoff",
 )
-_ID_COLUMNS = ("passer_player_id", "receiver_player_id", "rusher_player_id", "pos_team_id", "def_pos_team_id")
+_ID_COLUMNS = (
+    "passer_player_id",
+    "receiver_player_id",
+    "rusher_player_id",
+    "pos_team_id",
+    "def_pos_team_id",
+    "homeTeamId",
+    "start.pos_team.id",
+)
 
-#: A QB is not replacement level when he took at least this share of some team's QB plays (nflWAR's 10%).
+#: A QB is not replacement level when he took at least this share of some team's QB plays (nflWAR's 10%, kept:
+#: in ESPN CFB 2004-2025 46.6-57.0% of QB-team pairs a season are under 10% and 14.5-22.4% over 80%, the
+#: bimodal split the rule assumes; the cfbWAR spec section 4 and the feasibility README, from
+#: ``roster_coverage_espn.csv``).
 QB_PLAY_SHARE: float = 0.10
 
 #: FBS replacement depths in multiples of the season's FBS team count: players ranked past
@@ -206,8 +225,6 @@ def _empty() -> pl.DataFrame:
 
 def _positions_frame(rosters: pl.DataFrame) -> pl.DataFrame:
     """One ``(season, player_id, position)`` per skill-position player-season: the one listed most often."""
-    if "athlete_id" in rosters.columns and rosters.schema["athlete_id"] in (pl.Float32, pl.Float64):
-        raise ValueError("rosters athlete_id must be an integer id, not Float64")
     return positions_frame(rosters, "athlete_id", "position_abbreviation")
 
 
@@ -217,6 +234,11 @@ def _fbs_flags(schedule: pl.DataFrame) -> pl.DataFrame:
     missing = need - set(schedule.columns)
     if missing:
         raise ValueError(f"schedule lacks column(s) {sorted(missing)}")
+    bad = [c for c in ("game_id", "home_id", "away_id") if not schedule.schema[c].is_integer()]
+    if bad:
+        raise ValueError(
+            f"schedule id column(s) {bad} must be integer (ESPN ids as Int64), not {schedule.schema[bad[0]]}"
+        )
     return schedule.select(
         pl.col("game_id"),
         pl.col("home_id"),
@@ -227,8 +249,32 @@ def _fbs_flags(schedule: pl.DataFrame) -> pl.DataFrame:
     ).unique("game_id", keep="first", maintain_order=True)
 
 
-def _chained_naive_wpa(pbp: pl.DataFrame) -> pl.Series:
-    """The offense's chained naive WPA per row, in the frame's row order (``naive_wpa_report.md``).
+def _int_ids(frame: pl.DataFrame, col: str) -> pl.Expr:
+    """``col`` cast to Int64 (NaN reads null). Raises if the cast nulls a value that was there, which would
+    otherwise merge a game's drives into one resampling cluster."""
+    c = pl.col(col).fill_nan(None) if frame.schema[col].is_float() else pl.col(col)
+    cast = c.cast(pl.Int64, strict=False)
+    lost = frame.select((cast.is_null() & c.is_not_null()).sum()).item()
+    if lost:
+        raise ValueError(f"pbp {col} has {lost} value(s) that are not integer ids")
+    return cast
+
+
+def _play_order(pbp: pl.DataFrame) -> pl.DataFrame:
+    """``pbp`` sorted into play order: by game, then ``game_play_number`` (ESPN's play sequence, Int64 in every
+    asset), then ``_row``. A game without play numbers (three 2008 games, one 2014 game, none of them with a
+    season type) keeps its row order. ``_seq`` is the position in that order."""
+    key = pl.coalesce(pl.col("game_play_number").cast(pl.Int64), pl.col("_row").cast(pl.Int64))
+    return (
+        pbp.with_columns(key.alias("_seq"))
+        .sort(["game_id", "_seq", "_row"])
+        .with_columns(pl.int_range(pl.len(), dtype=pl.Int64).alias("_seq"))
+    )
+
+
+def _chained_naive_wpa(pbp: pl.DataFrame) -> pl.DataFrame:
+    """``pbp`` in play order (:func:`_play_order`) with ``wpa``, the offense's chained naive WPA
+    (``naive_wpa_report.md``).
 
     Per game: a Timeout row gets 0; every other row's home WPA is the next non-Timeout row's
     ``home_wp_before_naive`` minus its own; the game's last such row takes the result (1/0) minus its own when
@@ -238,8 +284,8 @@ def _chained_naive_wpa(pbp: pl.DataFrame) -> pl.Series:
     """
     real = pl.col("type.text").fill_null("") != "Timeout"
     hwb = pl.col("home_wp_before_naive").cast(pl.Float64)
-    pbp = pbp.with_columns(
-        (pl.col("_row") == pl.when(real).then(pl.col("_row")).max().over("game_id")).alias("_at_last")
+    pbp = _play_order(pbp).with_columns(
+        (pl.col("_seq") == pl.when(real).then(pl.col("_seq")).max().over("game_id")).alias("_at_last")
     )
     at_last = pl.col("_at_last")
     # the feed reaches the final score: the last real row's end score is the box score's
@@ -255,7 +301,7 @@ def _chained_naive_wpa(pbp: pl.DataFrame) -> pl.Series:
         .then(0.0)
     )
     # the next real row's home_wp_before: Timeouts skipped, a null WP kept null (sentinel -1)
-    nxt = pl.when(real).then(hwb.fill_null(-1.0)).shift(-1).backward_fill().over("game_id", order_by="_row")
+    nxt = pl.when(real).then(hwb.fill_null(-1.0)).shift(-1).backward_fill().over("game_id", order_by="_seq")
     nxt = pl.when(nxt == -1.0).then(None).otherwise(nxt)
     home = (
         pl.when(~real)
@@ -269,20 +315,20 @@ def _chained_naive_wpa(pbp: pl.DataFrame) -> pl.Series:
         .otherwise(pl.col("home_wp_after_naive").cast(pl.Float64) - hwb)
     )
     offense = pl.when(pl.col("start.pos_team.id") == pl.col("homeTeamId")).then(home).otherwise(-home)
-    return pbp.select(offense.alias("wpa"))["wpa"]
+    return pbp.with_columns(offense.alias("wpa")).drop("_at_last")
 
 
-def _naive_wp(state: pl.DataFrame) -> np.ndarray:
+def _naive_wp(state: pl.DataFrame, second: np.ndarray | None = None) -> np.ndarray:
     """The naive WP model's P(win) for the team with the ball, at each row of ``state``.
 
     ``state`` columns: ``r2k``, ``half_secs``, ``game_secs``, ``score_diff``, ``down``, ``distance``,
     ``ytg``, ``home``, ``pos_to``, ``def_to``, ``period``, ``season``. EP at the state (``cfb_pbp``'s EP model)
-    feeds ``ExpScoreDiff_Time_Ratio``, as at the snap; overtime goes through ``adjust_wp`` as ``cfb_pbp`` does.
+    feeds ``ExpScoreDiff_Time_Ratio``, as at the snap; overtime goes through ``adjust_wp`` as ``cfb_pbp`` does,
+    with ``second`` (is the team with the ball second in its overtime period; null where unknown).
     """
     from xgboost import DMatrix
 
     from sportsdataverse.cfb.cfb_pbp import ep_model, wp_naive_model
-    from sportsdataverse.cfb.cfb_wp_overtime import adjust_wp, ot_forced_two_point
     from sportsdataverse.cfb.model_vars import ep_class_to_score_mapping, ep_final_names, wp_naive_final_names
 
     s = state.with_columns(pl.all().cast(pl.Float64))
@@ -312,7 +358,8 @@ def _naive_wp(state: pl.DataFrame) -> np.ndarray:
     )
     assert wp_x.columns == wp_naive_final_names
     forced = ot_forced_two_point(s["season"].to_numpy(), s["period"].to_numpy())
-    return np.asarray(adjust_wp(wp_naive_model.predict(DMatrix(wp_x)), wp_x, forced=forced), dtype=np.float64)
+    wp = adjust_wp(wp_naive_model.predict(DMatrix(wp_x)), wp_x, second=second, forced=forced)
+    return np.asarray(wp, dtype=np.float64)
 
 
 def _catch_state(passes: pl.DataFrame) -> pl.DataFrame:
@@ -320,9 +367,11 @@ def _catch_state(passes: pl.DataFrame) -> pl.DataFrame:
     is the defense at the snap, so the offense's WP is one minus the state's).
 
     The ball moves by ``air_yards`` (kept within 1..99); reaching the line to gain is a first down, else the
-    next down. A 4th-down throw short of the line is a turnover on downs. A catch in the end zone (regulation)
-    is a touchdown: the defense receives the kickoff at the 25, down :data:`_TD_POINTS`. The clock loses
-    :data:`_CFB_PASS_TIME_ELAPSED` seconds (the game clock no lower than the half in the first half).
+    next down. A 4th-down throw short of the line is a turnover on downs; in overtime it ends the possession
+    (``ot_over``: valued by the overtime rules at the margin, not as a snap). A catch in the end zone
+    (regulation) is a touchdown: the defense receives the kickoff at the 25, down :data:`_TD_POINTS`. The clock
+    loses :data:`_CFB_PASS_TIME_ELAPSED` seconds (the game clock no lower than the half in the first half).
+    ``second`` is ``_ot_second`` (the offense is second in its overtime period) seen by the team with the ball.
     """
 
     def f(c: str) -> pl.Expr:
@@ -333,9 +382,11 @@ def _catch_state(passes: pl.DataFrame) -> pl.DataFrame:
     home, r2k = f("start.is_home"), f("start.pos_team_receives_2H_kickoff")
     pos_to, def_to = f("start.posTeamTimeouts"), f("start.defPosTeamTimeouts")
     new_ytg = ytg0 - air
-    to = ((down == 4) & (air < dist)).fill_null(False)
+    tod = ((down == 4) & (air < dist)).fill_null(False)
+    ot_over = tod & (period >= 5).fill_null(False)
+    to = tod & ~ot_over
     first = (air >= dist).fill_null(False)
-    ez = (~to & (new_ytg <= 0) & (period <= 4)).fill_null(False)
+    ez = (~tod & (new_ytg <= 0) & (period <= 4)).fill_null(False)
     flip = to | ez
     ytg = pl.when(ez).then(pl.lit(_KICKOFF_YTG)).when(to).then(100.0 - new_ytg).otherwise(new_ytg).clip(1.0, 99.0)
     half = (f("start.TimeSecsRem") - _CFB_PASS_TIME_ELAPSED).clip(lower_bound=0.0)
@@ -355,6 +406,8 @@ def _catch_state(passes: pl.DataFrame) -> pl.DataFrame:
         period.alias("period"),
         f("season").alias("season"),
         flip.alias("flip"),
+        ot_over.alias("ot_over"),
+        pl.when(flip).then(~pl.col("_ot_second")).otherwise(pl.col("_ot_second")).alias("second"),
     )
 
 
@@ -365,14 +418,30 @@ def _derive_air_yac_wpa(plays: pl.DataFrame) -> pl.DataFrame:
     ``wp_before_naive``, and ``yac_wpa = wpa - air_wpa`` with the chained ``wpa``. A completion with no penalty
     and zero yards after the catch is all air: ``air_wpa = wpa``, ``yac_wpa = 0``.
     """
-    is_pass = (pl.col("pass_attempt") == True) & (pl.col("sack") != True) & pl.col("air_yards").is_not_null()  # noqa: E712
-    plays = plays.with_columns(is_pass.fill_null(False).alias("_ay"))
-    passes = plays.filter(pl.col("_ay"))
+    is_pass = (
+        (pl.col("pass_attempt").fill_null(False) == True)  # noqa: E712
+        & (pl.col("sack").fill_null(False) == False)  # noqa: E712
+        & pl.col("air_yards").is_not_null()
+    )
+    plays = plays.with_columns(is_pass.alias("_ay"))
+    passes = plays.filter(pl.col("_ay") == True)  # noqa: E712
     air_wpa = pl.Series("air_wpa", [], dtype=pl.Float64)
     if passes.height:
         state = _catch_state(passes)
-        wp = _naive_wp(state.drop("flip"))
+        second = state["second"].to_numpy()
+        wp = _naive_wp(state.drop("flip", "ot_over", "second"), second)
         air_wp = np.where(state["flip"].to_numpy(), 1.0 - wp, wp)
+        # an overtime turnover on downs ends the possession at the snap's margin
+        over = state["ot_over"].to_numpy()
+        if over.any():
+            n = len(state)
+            done = ot_possession_over_wp(
+                state["score_diff"].to_numpy(),
+                tie_value(None, n=n),
+                np.asarray(state["second"].fill_null(False).to_numpy(), dtype=bool),
+                ot_forced_two_point(state["season"].to_numpy(), state["period"].to_numpy()),
+            )
+            air_wp = np.where(over, done, air_wp)
         air_wpa = pl.Series("air_wpa", air_wp) - passes["wp_before_naive"].cast(pl.Float64)
     zero_yac = (
         (pl.col("completion") == True) & (pl.col("penalty_flag") == False) & (pl.col("yards_after_catch") == 0)  # noqa: E712
@@ -391,23 +460,24 @@ def _prepare(pbp: pl.DataFrame, fbs: pl.DataFrame) -> pl.DataFrame:
         pl.col("season_type").is_in(["regular", "spring_regular"]) & (pl.col("is_postseason") == False)  # noqa: E712
     )
     if regular.schema["game_id"] != fbs.schema["game_id"]:
-        raise TypeError(
+        raise ValueError(
             f"game_id dtype {regular.schema['game_id']} does not match the schedule's {fbs.schema['game_id']}"
         )
-    regular = regular.with_columns(_chained_naive_wpa(regular)).join(
-        fbs, on="game_id", how="left", maintain_order="left"
-    )
-    drive = pl.col("drive.id").cast(pl.Int64, strict=False)
+    regular = _chained_naive_wpa(regular).join(fbs, on="game_id", how="left", maintain_order="left")
+    first = ot_first_team(regular.columns)
+    second = pl.when((pl.col("period") >= 5) & first.is_not_null()).then(pl.col("start.pos_team.id") != first)
+    drive = _int_ids(regular, "drive.id")
     if "fixed_drive" in regular.columns:
-        drive = pl.coalesce(pl.col("fixed_drive").cast(pl.Int64), drive)
+        drive = pl.coalesce(_int_ids(regular, "fixed_drive"), drive)
     return regular.with_columns(
+        second.alias("_ot_second"),
         (
-            ((pl.col("pos_team_id") == pl.col("home_id")) & pl.col("home_fbs"))
-            | ((pl.col("pos_team_id") == pl.col("away_id")) & pl.col("away_fbs"))
+            ((pl.col("pos_team_id") == pl.col("home_id")) & (pl.col("home_fbs") == True))  # noqa: E712
+            | ((pl.col("pos_team_id") == pl.col("away_id")) & (pl.col("away_fbs") == True))  # noqa: E712
         )
         .fill_null(False)
         .alias("fbs_offense"),
-        ((pl.col("pos_team_id") == pl.col("homeTeamId")) & ~pl.col("neutral_site").fill_null(False))
+        ((pl.col("pos_team_id") == pl.col("homeTeamId")) & (pl.col("neutral_site").fill_null(False) == False))  # noqa: E712
         .cast(pl.Float64)
         .alias("home"),
         pl.col("game_id").cast(pl.String).alias("game_key"),
@@ -420,7 +490,9 @@ def _plays(season_pbp: pl.DataFrame) -> pl.DataFrame:
     flag = lambda c: pl.col(c).fill_null(False)  # noqa: E731
     sid = lambda c: pl.col(c).cast(pl.String)  # noqa: E731
     return (
-        season_pbp.filter(flag("scrimmage_play") & ~flag("penalty_no_play") & pl.col("fbs_offense"))
+        season_pbp.filter(
+            (flag("scrimmage_play") == True) & (flag("penalty_no_play") == False) & (pl.col("fbs_offense") == True)  # noqa: E712
+        )
         .with_columns(
             pl.when(flag("sack"))
             .then(pl.lit("sack"))
@@ -537,10 +609,10 @@ def _supported(season: int, season_pbp: pl.DataFrame) -> tuple[str, str]:
     if season < _POSITIONS_FROM:
         return "qb", f"rosters carry no positions before {_POSITIONS_FROM}"
     comp = season_pbp.filter(
-        pl.col("fbs_offense")
-        & pl.col("scrimmage_play").fill_null(False)
-        & (pl.col("pass_attempt") == True)  # noqa: E712
-        & (pl.col("sack") != True)  # noqa: E712
+        (pl.col("fbs_offense") == True)  # noqa: E712
+        & (pl.col("scrimmage_play").fill_null(False) == True)  # noqa: E712
+        & (pl.col("pass_attempt").fill_null(False) == True)  # noqa: E712
+        & (pl.col("sack").fill_null(False) == False)  # noqa: E712
         & (pl.col("completion") == True)  # noqa: E712
     )["air_yards"]
     if comp.is_empty() or comp.is_not_null().mean() < 0.5:
@@ -692,7 +764,7 @@ def cfb_player_war(
     line). The module docstring of ``sportsdataverse.cfb.cfb_player_war`` lists every difference from the NFL.
 
     The model set follows the data each season supports (``model_set``): ``split`` (air and yards-after-catch
-    models; 2026, or a 2025 slice from Week 9), ``pass`` (one pass model; 2014 on) and ``qb`` (QBs only;
+    models; 2026 on), ``pass`` (one pass model; 2014 on) and ``qb`` (QBs only;
     2004-2013). ``pass_war``
     is the column to compare across seasons. From 2021 to 2024 ESPN names the target on fewer incompletions
     (68.6-81.9% of attempts carry one, against 87.8-88.9% in 2014-2020), so receivers' WAR there leans on the
@@ -700,8 +772,8 @@ def cfb_player_war(
 
     Args:
         pbp (pl.DataFrame): SDV ESPN CFB play-by-play, as :func:`sportsdataverse.cfb.load_cfb_pbp` returns it
-            (the columns in ``PBP_COLUMNS``), in its row order (the chained WPA follows it within a game). Any
-            number of seasons; postseason rows are ignored.
+            (the columns in ``PBP_COLUMNS``), in any row order (the chained WPA follows ``game_play_number``
+            within a game). Any number of seasons; postseason rows are ignored.
         rosters (pl.DataFrame | None): Season rosters with ``season``, ``athlete_id`` and
             ``position_abbreviation``. Each player-season takes the skill position listed most often. ``None``
             loads :func:`sportsdataverse.cfb.load_cfb_rosters` for the seasons from 2014 in ``pbp``.
@@ -739,11 +811,6 @@ def cfb_player_war(
             war = cfb_player_war(load_cfb_pbp([2024]))
             war.filter(war["position"] == "QB").head(10)
 
-        The 2025 Week 9+ slice with the air / yards-after-catch split::
-
-            pbp = load_cfb_pbp([2025])
-            war = cfb_player_war(pbp.filter(pbp["week"] >= 9), model_set="split")
-
     See Also:
         * :func:`sportsdataverse.nfl.nfl_player_war` -- the NFL port this mirrors
         * :func:`sportsdataverse.cfb.load_cfb_pbp` -- the play-by-play this reads
@@ -752,7 +819,9 @@ def cfb_player_war(
     _check_inputs(pbp, n_boot, model_set)
     cols = [*PBP_COLUMNS, *(["fixed_drive"] if "fixed_drive" in pbp.columns else [])]
     pbp = pbp.select(cols).with_columns(pl.col("season").cast(pl.Int64)).with_row_index("_row")
-    regular = pbp.filter(pl.col("season_type").is_in(["regular", "spring_regular"]) & ~pl.col("is_postseason"))
+    regular = pbp.filter(
+        pl.col("season_type").is_in(["regular", "spring_regular"]) & (pl.col("is_postseason") == False)  # noqa: E712
+    )
     seasons = sorted(regular["season"].unique().drop_nulls().to_list())
     if not seasons:
         out = _empty()
