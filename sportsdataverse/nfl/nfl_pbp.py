@@ -3079,21 +3079,7 @@ class NFLPlayProcess(object):
                 pos_team=pl.col("start.pos_team.id"),
                 def_pos_team=pl.col("start.def_pos_team.id"),
             )
-            .with_columns(
-                is_home=pl.col("pos_team") == pl.col("homeTeamId"),
-                # --- Team Score variables ------
-                lag_homeScore=pl.col("homeScore").shift(1),
-                lag_awayScore=pl.col("awayScore").shift(1),
-            )
-            .with_columns(
-                lag_HA_score_diff=pl.col("lag_homeScore") - pl.col("lag_awayScore"),
-                HA_score_diff=pl.col("homeScore") - pl.col("awayScore"),
-            )
-            .with_columns(
-                net_HA_score_pts=pl.col("HA_score_diff") - pl.col("lag_HA_score_diff"),
-                H_score_diff=pl.col("homeScore") - pl.col("lag_homeScore"),
-                A_score_diff=pl.col("awayScore") - pl.col("lag_awayScore"),
-            )
+            # Installed before the lags so the score-difference columns read the repaired score.
             .with_columns(
                 homeScore=pl.Series(
                     _nfl_repair_scores(
@@ -3113,6 +3099,21 @@ class NFLPlayProcess(object):
                     ),
                     dtype=play_df.schema["awayScore"],
                 ),
+            )
+            .with_columns(
+                is_home=pl.col("pos_team") == pl.col("homeTeamId"),
+                # --- Team Score variables ------
+                lag_homeScore=pl.col("homeScore").shift(1),
+                lag_awayScore=pl.col("awayScore").shift(1),
+            )
+            .with_columns(
+                lag_HA_score_diff=pl.col("lag_homeScore") - pl.col("lag_awayScore"),
+                HA_score_diff=pl.col("homeScore") - pl.col("awayScore"),
+            )
+            .with_columns(
+                net_HA_score_pts=pl.col("HA_score_diff") - pl.col("lag_HA_score_diff"),
+                H_score_diff=pl.col("homeScore") - pl.col("lag_homeScore"),
+                A_score_diff=pl.col("awayScore") - pl.col("lag_awayScore"),
             )
             .drop(["lag_homeScore", "lag_awayScore"])
             .with_columns(

@@ -10385,6 +10385,9 @@ load_cfb_pbp:
     text''s; null on a no-play.'
   awayFinalScore: Final score of the away team from the ESPN game header, repeated on every play of the game; the processing
     step checks the running score at the last play against it.
+  awayScore: Away team's running score after the play -- ESPN's awayScore with feed errors repaired (a score rises
+    only on or right after a scoring play); when the repaired score still misses the header final and ESPN's scoring
+    summary adds up to it, rebuilt from that summary.
   awayTeamAbbrev: ESPN's away-team Abbrev for the game, stamped on every play.
   awayTeamId: ESPN's away-team Id for the game, stamped on every play.
   awayTeamMascot: ESPN's away-team Mascot for the game, stamped on every play.
@@ -10455,7 +10458,7 @@ load_cfb_pbp:
   end.ExpScoreDiff_Time_Ratio: ESPN's `ExpScoreDiff_Time_Ratio` value for the play state at the end of the play.
   end.TimeSecsRem: Seconds remaining in the half carried as this play's end state; currently the preceding row's clock stamp.
   end.adj_TimeSecsRem: ESPN's `adj_TimeSecsRem` value for the play state at the end of the play.
-  end.awayScore: ESPN's `awayScore` value for the play state at the end of the play.
+  end.awayScore: Away team's score at the end of the play -- the repaired `awayScore` (not the raw ESPN value).
   end.awayTeamTimeouts: ESPN's `awayTeamTimeouts` value for the play state at the end of the play.
   end.defPosTeamTimeouts: ESPN's `defPosTeamTimeouts` value for the play state at the end of the play.
   end.def_pos_team.id: ESPN's `def_pos_team.id` value for the play state at the end of the play.
@@ -10465,7 +10468,7 @@ load_cfb_pbp:
   end.down: ESPN's `down` value for the play state at the end of the play.
   end.downDistanceText: ESPN's `downDistanceText` value for the play state at the end of the play.
   end.elapsed_share: ESPN's `elapsed_share` value for the play state at the end of the play.
-  end.homeScore: ESPN's `homeScore` value for the play state at the end of the play.
+  end.homeScore: Home team's score at the end of the play -- the repaired `homeScore` (not the raw ESPN value).
   end.homeTeamTimeouts: ESPN's `homeTeamTimeouts` value for the play state at the end of the play.
   end.is_home: ESPN's `is_home` value for the play state at the end of the play.
   end.posTeamTimeouts: ESPN's `posTeamTimeouts` value for the play state at the end of the play.
@@ -10549,6 +10552,9 @@ load_cfb_pbp:
   homeFavorite: True when the home team was favoured by the spread.
   homeFinalScore: Final score of the home team from the ESPN game header, repeated on every play of the game; the processing
     step checks the running score at the last play against it.
+  homeScore: Home team's running score after the play -- ESPN's homeScore with feed errors repaired (a score rises
+    only on or right after a scoring play); when the repaired score still misses the header final and ESPN's scoring
+    summary adds up to it, rebuilt from that summary.
   homeTeamAbbrev: ESPN's home-team Abbrev for the game, stamped on every play.
   homeTeamId: ESPN's home-team Id for the game, stamped on every play.
   homeTeamMascot: ESPN's home-team Mascot for the game, stamped on every play.
@@ -10944,7 +10950,7 @@ load_cfb_pbp:
   start.TimeSecsRem: Seconds remaining in the half from ESPN's clock stamp for this play, which is the end-of-play time in 2005
     and 2007+ (the snap time in 2004 and most of 2006); tops out at 1800.
   start.adj_TimeSecsRem: ESPN's `adj_TimeSecsRem` value for the play state at the start of the play.
-  start.awayScore: ESPN's `awayScore` value for the play state at the start of the play.
+  start.awayScore: Away team's score at the start of the play -- the previous play's repaired `awayScore` (0 on the first play).
   start.awayTeamTimeouts: ESPN's `awayTeamTimeouts` value for the play state at the start of the play.
   start.defPosTeamTimeouts: ESPN's `defPosTeamTimeouts` value for the play state at the start of the play.
   start.def_pos_team.id: ESPN's `def_pos_team.id` value for the play state at the start of the play.
@@ -10954,7 +10960,7 @@ load_cfb_pbp:
   start.down: ESPN's `down` value for the play state at the start of the play.
   start.downDistanceText: ESPN's `downDistanceText` value for the play state at the start of the play.
   start.elapsed_share: ESPN's `elapsed_share` value for the play state at the start of the play.
-  start.homeScore: ESPN's `homeScore` value for the play state at the start of the play.
+  start.homeScore: Home team's score at the start of the play -- the previous play's repaired `homeScore` (0 on the first play).
   start.homeTeamTimeouts: ESPN's `homeTeamTimeouts` value for the play state at the start of the play.
   start.is_home: ESPN's `is_home` value for the play state at the start of the play.
   start.posTeamTimeouts: ESPN's `posTeamTimeouts` value for the play state at the start of the play.
@@ -53447,6 +53453,30 @@ nfl_player_props:
   stat: Projected stat name (passing_yards for QB, rushing_yards for RB, receiving_yards for WR/TE).
   team_id: Player's team nflverse abbreviation as of the projection week.
   week: Week of the projected game; only weeks strictly before it feed the projection.
+nfl_player_war:
+  air_ipa: 'Air-yards WPA added per pass (QB) or target (others): the model intercept.'
+  air_war: 'Air wins above replacement: plays x (`air_ipa` - replacement level''s).'
+  n_boot: Drive resamples behind the interval (0 when none; a resample too thin to fit is not counted).
+  pass_attempts: Targeted passes in the pass models (QBs; 0 for others).
+  player_id: 'GSIS player id (`00-00xxxxx`).'
+  player_name: The name the play-by-play gives him most often that season.
+  position: '`QB`, `RB` (RB and FB), `WR` or `TE`, from the roster.'
+  replacement_passer: 'QB pooled into the replacement level (under 10% of every team''s QB plays); null for others.'
+  replacement_receiver: Receiver past his position's league depth by targets; null for QBs.
+  replacement_rusher: Non-QB rusher past his position's league depth by rushes; null for QBs.
+  rush_attempts: Rushes in the rush models, scrambles included, sacks excluded.
+  rush_ipa: 'WPA added per rush (QBs: rushes and sacks).'
+  rush_war: Rushing wins above replacement.
+  sacks: Sacks taken, rated as rushes (QBs; 0 for others).
+  season: NFL season the WAR was fit on (regular season only; each season is fit on its own).
+  targets: Targets in the pass models (RB, WR, TE; 0 for QBs).
+  team: Team he made the most model plays for that season.
+  war: Total wins above replacement (the three parts summed).
+  war_lower: '2.5th percentile of `war` over the drive resamples; null when `n_boot` is 0.'
+  war_sd: 'Standard deviation of `war` over the drive resamples; null when `n_boot` is 0.'
+  war_upper: '97.5th percentile of `war` over the drive resamples; null when `n_boot` is 0.'
+  yac_ipa: Yards-after-catch WPA added per pass or target.
+  yac_war: Yards-after-catch wins above replacement.
 nfl_predict_games:
   away_team_id: Away team nflverse abbreviation (character; the ratings `team_id` join key).
   exp_margin: Expected home scoring margin in points (points_per_net * net rating differential + the fitted home-field advantage
@@ -82408,6 +82438,39 @@ wbb_team_shot_zones:
   team_id: The team's ESPN team id (Int64).
   unlocated_fga: 'Attempts by the team with no real location (the WNBA''s 1997-2010 hoop-centre placeholders; 0 elsewhere):
     counted in fga, in no zone.'
+wnba_play_styles:
+  player_id: ESPN athlete id of the player, as text (the box and play-by-play releases' athlete id).
+  wnba_player_id: stats.wnba.com person id from the player crosswalk release (Int64); null where the ESPN athlete has no match.
+  season: Season (the WNBA season is its calendar year).
+  team_id: ESPN team id, as text, of the team she played the most regular-season minutes for (a traded player is one row).
+  player: Player's display name on ESPN.
+  min: Regular-season minutes; the qualifier is a quarter of the season's most minutes.
+  archetype: 'Play-style archetype: the label of the nearest frozen KMeans center to the player-season''s within-season z-scored
+    box, shot and lineup-role features.'
+  cluster: Index of the archetype's center in the bundled artifact (0-based).
+  dist_to_center: Euclidean distance (z-space) to the archetype's center; small means a prototypical example.
+  second_archetype: The next-nearest archetype, the style a hybrid leans toward.
+  margin: Distance to the second center minus distance to the nearest; small means a hybrid.
+wnba_play_style_features:
+  player_id: ESPN athlete id of the player, as text (the box and play-by-play releases' athlete id).
+  season: Season (the WNBA season is its calendar year).
+  team_id: ESPN team id, as text, of the team she played the most regular-season minutes for (a traded player is one row).
+  player: Player's display name on ESPN.
+  min: Regular-season minutes; the qualifier is a quarter of the season's most minutes.
+  usage: Possessions used (FGA + 0.44 FTA + TOV) per 100 minutes.
+  rim_share: Share of field-goal attempts at the rim (layups, dunks, tips), from the play-by-play's own attempts.
+  mid_share: Share of field-goal attempts from mid-range (the box's two-point attempts less the rim share of the box's attempts).
+  three_share: Share of field-goal attempts from three (the box's three-point attempts).
+  ftr: Free-throw attempts per field-goal attempt.
+  ast_per100: Assists per 100 minutes.
+  tov_pct: Turnovers per possession used.
+  oreb_pct: Offensive rebounds as a share of the player's rebounds.
+  reb_per100: Rebounds per 100 minutes.
+  blk_pct: Blocks per field-goal attempt.
+  stl_pct: Steals per field-goal attempt.
+  assisted_share: Share of made field goals with an assister on the play (play-by-play).
+  starter_share: Share of the player's games she started.
+  mpg_share: Minutes per game as a share of a 40-minute game.
 wnba_player_shot_zones:
   above_break_3_ast: Assisted makes by the player from above the break (every other three).
   above_break_3_ast_pct: Share of above_break_3_fgm that were assisted, over the makes (every make's assist is in its description);
@@ -83662,6 +83725,9 @@ nba_current_impact:
   o_prior_weight: 'Prior weight of o_current_impact (0-1): the offensive deviation''s posterior variance over its variance with no game updates. Equals the box prior''s weight in the estimate while the prior is fixed and no shock falls between his games, and sits above it with shocks. 1 before his first game; falls as his games (this season''s and carried earlier ones) accumulate, and a season, team-change or drift shock raises it.'
   d_prior_weight: 'Prior weight of d_current_impact (0-1): the same variance ratio for the defensive deviation.'
   prior_weight: 'Prior weight of current_impact (0-1): the net (offense + defense) deviation''s posterior variance over its no-update variance.'
+  o_current_impact_sd: 'Posterior SD of o_current_impact (per 100): the filter''s own uncertainty, taking the box prior as known and the fitted shock SDs and points variance as true, so a floor on the error rather than a resampled interval. Falls as his games accumulate.'
+  d_current_impact_sd: 'Posterior SD of d_current_impact (per 100), as o_current_impact_sd.'
+  current_impact_sd: 'Posterior SD of current_impact (per 100): the net deviation''s, with the offense-defense covariance.'
 apply_box_prior:
   player_id: 'NBA stats person id.'
   o_prior: 'Box prior v2 offense per 100, from the player''s out-of-fold rule.'
@@ -83834,6 +83900,29 @@ wbb_team_ratings:
   adj_em_blend: 'adj_o_blend - adj_d_blend: the adjusted efficiency margin with the preseason prior, the rating the pregame projection uses. A team with g games is rated about g / (g + prior_games) on this season.'
   rank_blend: 'Dense rank of adj_em_blend within the season (1 = best).'
   prior_games: 'The preseason prior''s weight in games (4 men, 3 women, fit by tools/fit_preseason_prior.py); 0 when the previous season is not released, and the blend then equals the raw rating. The five blend columns are in season assets built after 2026-11-13 (#1193); an asset published before then lacks them until the producer rebuilds it.'
+wnba_current_impact_prior:
+  player_id: 'WNBA stats person id.'
+  prior_date: 'The date the prior is for: it reads only box lines of games dated before it (and within the window before it).'
+  o_prior: 'Box prior v2 offense per 100, scored on the window''s box lines with the season''s out-of-fold rule.'
+  d_prior: 'Box prior v2 defense per 100 (positive = good defense), scored the same way.'
+wnba_current_impact:
+  player_id: 'WNBA stats person id.'
+  as_of: 'The rating date: only games dated strictly before it are used.'
+  season: 'Season (calendar year) of the last game before as_of.'
+  o_current_impact: 'Expected offensive impact per 100 on as_of: o_prior plus the Kalman-filtered offensive deviation from it.'
+  d_current_impact: 'Expected defensive impact per 100 on as_of (positive = good defense): d_prior plus the filtered defensive deviation.'
+  current_impact: 'o_current_impact + d_current_impact.'
+  o_prior: 'The offensive box prior in force on as_of (the latest prior_date on or before it), per 100.'
+  d_prior: 'The defensive box prior in force on as_of, per 100 (positive = good defense).'
+  off_poss: 'Offensive possessions this season before as_of (0 for a player carried from an earlier season who has not played in this one).'
+  def_poss: 'Defensive possessions this season before as_of.'
+  last_game_date: 'Date of the player''s last game before as_of in the input.'
+  o_prior_weight: 'Prior weight of o_current_impact (0-1): the offensive deviation''s posterior variance over its variance with no game updates. Equals the box prior''s weight in the estimate while the prior is fixed and no shock falls between his games, and sits above it with shocks. 1 before his first game; falls as his games (this season''s and carried earlier ones) accumulate, and a season, team-change or drift shock raises it.'
+  d_prior_weight: 'Prior weight of d_current_impact (0-1): the same variance ratio for the defensive deviation.'
+  prior_weight: 'Prior weight of current_impact (0-1): the net (offense + defense) deviation''s posterior variance over its no-update variance.'
+  o_current_impact_sd: 'Posterior SD of o_current_impact (per 100): the filter''s own uncertainty, taking the box prior as known and the fitted shock SDs and points variance as true, so a floor on the error rather than a resampled interval. Falls as his games accumulate.'
+  d_current_impact_sd: 'Posterior SD of d_current_impact (per 100), as o_current_impact_sd.'
+  current_impact_sd: 'Posterior SD of current_impact (per 100): the net deviation''s, with the offense-defense covariance.'
 nba_current_impact_context:
   player_id: 'NBA stats person id.'
   as_of: 'The rating date: only games dated strictly before it are used.'
@@ -83849,6 +83938,9 @@ nba_current_impact_context:
   o_prior_weight: 'Prior weight of o_current_impact (0-1): the offensive deviation''s posterior variance over its variance with no game updates. Equals the box prior''s weight in the estimate while the prior is fixed and no shock falls between his games, and sits above it with shocks. 1 before his first game; falls as his games (this season''s and carried earlier ones) accumulate, and a season, team-change or drift shock raises it.'
   d_prior_weight: 'Prior weight of d_current_impact (0-1): the same variance ratio for the defensive deviation.'
   prior_weight: 'Prior weight of current_impact (0-1): the net (offense + defense) deviation''s posterior variance over its no-update variance.'
+  o_current_impact_sd: 'Posterior SD of o_current_impact (per 100): the filter''s own uncertainty, taking the box prior as known and the fitted shock SDs and points variance as true, so a floor on the error rather than a resampled interval. Falls as his games accumulate.'
+  d_current_impact_sd: 'Posterior SD of d_current_impact (per 100), as o_current_impact_sd.'
+  current_impact_sd: 'Posterior SD of current_impact (per 100): the net deviation''s, with the offense-defense covariance.'
   o_current_impact_n: 'Possessions o_current_impact is ranked on: this season''s off_poss before as_of. A rank needs at least 1 (he has played this season).'
   d_current_impact_n: 'Possessions d_current_impact is ranked on: this season''s def_poss before as_of. A rank needs at least 1 (he has played this season).'
   current_impact_n: 'Possessions current_impact is ranked on: this season''s off_poss + def_poss before as_of. A rank needs at least 1 (he has played this season).'

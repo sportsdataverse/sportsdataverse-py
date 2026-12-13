@@ -179,6 +179,112 @@ player_values = pl.DataFrame({"player_id": ["1"], "age": [26], "value": [10.0]})
 wnba_career_trajectory(player_values)
 ```
 
+### wnba_current_impact {#wnba_current_impact}
+
+`wnba_current_impact(possessions: 'pl.DataFrame', priors: 'pl.DataFrame', as_of: 'dt.date | str | Sequence[dt.date | str]', *, params: 'CurrentImpactParams | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+
+WNBA current impact: each player's expected offense / defense impact per 100 as of a date.
+
+`~sportsdataverse.nba.nba_current_impact.nba_current_impact` at `WNBA_CURRENT_IMPACT_PARAMS`,
+from games dated strictly before the date only.
+
+Gate (`tools/fit_current_impact.py --league wnba`, WNBA regular seasons 2014-2026, 28-day forward
+error): +7.77 bp of MSE against the season-to-date rating (season-cluster bootstrap 95% +6.22..+9.48),
+better in 13 of 13 seasons; +2.71 bp (95% +0.98..+4.58, 10 of 13) against the season-to-date rating at the
+window prior; +4.76 bp 84 or more days into a season.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `possessions` | `DataFrame` |  | Possession+lineup rows with `game_id`, `game_date`, `season`, `points`, `offense_team_id`, `defense_team_id`, `off_player_1..5`, `def_player_1..5`, from the first season the filter should learn from (regular season: the fit used `102` games). |
+| `priors` | `DataFrame` |  | Prior rows, e.g. one `wnba_current_impact_prior` per week; a game uses the latest `prior_date` on or before its date. |
+| `as_of` | `date \| str \| Sequence[date \| str]` |  | One date or several (one pass of the filter serves all of them). |
+| `params` | `CurrentImpactParams \| None` | `None` | The shock and decay SDs (default `WNBA_CURRENT_IMPACT_PARAMS`). |
+| `return_as_pandas` | `bool` | `False` | Return a `pandas.DataFrame` instead of polars. |
+
+**Returns**
+
+`~sportsdataverse.nba.nba_current_impact.CURRENT_IMPACT_SCHEMA`, one row per date and player seen before it: `o_current_impact` / `d_current_impact` / `current_impact` (per 100, `d` positive = good defense), the prior in force, the season-to-date possessions, the last game date, the prior weights, and the posterior SDs `o_current_impact_sd` / `d_current_impact_sd` / `current_impact_sd` (per 100; the model's own, a floor on the error).
+
+| col_name | type | description |
+|---|---|---|
+| `player_id` | Int64 | WNBA stats person id. |
+| `as_of` | Date | The rating date: only games dated strictly before it are used. |
+| `season` | Int64 | Season (calendar year) of the last game before as_of. |
+| `o_current_impact` | Float64 | Expected offensive impact per 100 on as_of: o_prior plus the Kalman-filtered offensive deviation from it. |
+| `d_current_impact` | Float64 | Expected defensive impact per 100 on as_of (positive = good defense): d_prior plus the filtered defensive deviation. |
+| `current_impact` | Float64 | o_current_impact + d_current_impact. |
+| `o_prior` | Float64 | The offensive box prior in force on as_of (the latest prior_date on or before it), per 100. |
+| `d_prior` | Float64 | The defensive box prior in force on as_of, per 100 (positive = good defense). |
+| `off_poss` | Int64 | Offensive possessions this season before as_of (0 for a player carried from an earlier season who has not played in this one). |
+| `def_poss` | Int64 | Defensive possessions this season before as_of. |
+| `last_game_date` | Date | Date of the player's last game before as_of in the input. |
+| `o_prior_weight` | Float64 | Prior weight of o_current_impact (0-1): the offensive deviation's posterior variance over its variance with no game updates. Equals the box prior's weight in the estimate while the prior is fixed and no shock falls between his games, and sits above it with shocks. 1 before his first game; falls as his games (this season's and carried earlier ones) accumulate, and a season, team-change or drift shock raises it. |
+| `d_prior_weight` | Float64 | Prior weight of d_current_impact (0-1): the same variance ratio for the defensive deviation. |
+| `prior_weight` | Float64 | Prior weight of current_impact (0-1): the net (offense + defense) deviation's posterior variance over its no-update variance. |
+| `o_current_impact_sd` | Float64 | Posterior SD of o_current_impact (per 100): the filter's own uncertainty, taking the box prior as known and the fitted shock SDs and points variance as true, so a floor on the error rather than a resampled interval. Falls as his games accumulate. |
+| `d_current_impact_sd` | Float64 | Posterior SD of d_current_impact (per 100), as o_current_impact_sd. |
+| `current_impact_sd` | Float64 | Posterior SD of current_impact (per 100): the net deviation's, with the offense-defense covariance. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | If `as_of` holds no date, or the possessions are not WNBA games. |
+
+**Example**
+
+```python
+from sportsdataverse.wnba import wnba_current_impact
+cur = wnba_current_impact(possessions, priors, ["2026-06-15", "2026-08-01"])
+```
+
+### wnba_current_impact_prior {#wnba_current_impact_prior}
+
+`wnba_current_impact_prior(player_logs: 'pl.DataFrame', team_logs: 'pl.DataFrame', possessions: 'pl.DataFrame', bio: 'pl.DataFrame', model: 'BoxPriorModel', as_of: 'dt.date | str', *, window_days: 'int' = 365, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+
+The WNBA box prior v2 as of a date, from the box lines of the window before it.
+
+`~sportsdataverse.nba.nba_current_impact.current_impact_prior` at `WNBA_BOX_PRIOR_PAD_POSS`.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `player_logs` | `DataFrame` |  | Per-player-game box lines (`leaguegamelog` `P`, league `10`) with `game_id` and `game_date`. |
+| `team_logs` | `DataFrame` |  | Per-team-game lines (`leaguegamelog` `T`). |
+| `possessions` | `DataFrame` |  | Possession+lineup rows of the same games (`game_id`, `points`, the lineups). |
+| `bio` | `DataFrame` |  | `player_id`, `age`, `height_in`, `position_num` for the season of `as_of`. |
+| `model` | `BoxPriorModel` |  | The WNBA `~sportsdataverse.nba.nba_box_prior.BoxPriorModel` for that season (trained by `tools/fit_box_prior_v2.py --league wnba` on other seasons only). |
+| `as_of` | `date \| str` |  | The date the prior is for. |
+| `window_days` | `int` | `365` | Days of box lines to score. |
+| `return_as_pandas` | `bool` | `False` | Return a `pandas.DataFrame` instead of polars. |
+
+**Returns**
+
+`~sportsdataverse.nba.nba_current_impact.CURRENT_IMPACT_PRIOR_SCHEMA`: one row per player on court in the window, `o_prior` / `d_prior` per 100 (`d` positive = good defense).
+
+| col_name | type | description |
+|---|---|---|
+| `player_id` | Int64 | WNBA stats person id. |
+| `prior_date` | Date | The date the prior is for: it reads only box lines of games dated before it (and within the window before it). |
+| `o_prior` | Float64 | Box prior v2 offense per 100, scored on the window's box lines with the season's out-of-fold rule. |
+| `d_prior` | Float64 | Box prior v2 defense per 100 (positive = good defense), scored the same way. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | If the possessions are not WNBA games (`game_id` prefix `10`), `game_id` has a different dtype in the logs and the possessions, or the window has games but none of their possessions. |
+
+**Example**
+
+```python
+from sportsdataverse.wnba import wnba_current_impact_prior
+prior = wnba_current_impact_prior(player_logs, team_logs, poss, bio, model_2026, "2026-05-08")
+```
+
 ### wnba_draft_model {#wnba_draft_model}
 
 `wnba_draft_model(draft_year: "'int | list[int]'", *, return_as_pandas: 'bool' = False) -> "'pl.DataFrame | pd.DataFrame'"`

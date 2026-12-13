@@ -24,6 +24,7 @@ from sportsdataverse.nba.nba_current_impact import (
     nba_current_impact,
     run_current_impact,
 )
+from sportsdataverse.nba.nba_current_impact import _sds
 from sportsdataverse.nba.nba_rapm import build_rapm_design
 from sportsdataverse.nba.nba_reml_rapm import fit_reml_prior_ridge
 
@@ -222,6 +223,15 @@ def test_degenerate_previous_season_noise_falls_back(poss, priors, monkeypatch) 
     assert seen == [None, None] and out["current_impact"].is_finite().all()
 
 
+def test_none_noise_resets_to_the_fallback_not_an_older_seasons() -> None:
+    """Seasons with variances 2, then none usable: the third runs at the fallback, not the first's 2."""
+    f = CurrentImpactFilter(CurrentImpactParams(noise_var_fallback=1.2))
+    f.start_season([1, 2], 2.0)
+    assert f._noise == 2.0
+    f.start_season([1, 2], None)
+    assert f._noise == 1.2
+
+
 def test_window_prior_drops_a_window_game_without_possessions() -> None:
     """Box lines and on-court counts come from the same games: a log-only game changes nothing."""
     lp = pl.read_parquet(_D38 / "nba_player_logs_2024_slice.parquet")
@@ -280,3 +290,37 @@ def test_prior_weight_on_the_default_filter(poss, priors, current) -> None:
     later = nba_current_impact(poss, priors, _ASOF)
     both = opening.join(later, on="player_id", suffix="_l").filter(pl.col("off_poss_l") > 200)
     assert both.height > 80 and (both["prior_weight_l"] < both["prior_weight"]).all()
+
+
+def test_the_posterior_sd_falls_as_games_accumulate(poss, priors) -> None:
+    """A player who plays between two dates ends with a smaller posterior SD; the net SD uses the covariance."""
+    d1, d2 = dt.date(2014, 11, 1), dt.date(2014, 11, 7)
+    r = nba_current_impact(poss, priors, [d1, d2])
+    for side, n in (("o", "off_poss"), ("d", "def_poss")):
+        sd = f"{side}_current_impact_sd"
+        a, b = (r.filter(pl.col("as_of") == d).select("player_id", n, sd) for d in (d1, d2))
+        j = a.join(b, on="player_id", suffix="_2").filter(pl.col(f"{n}_2") > pl.col(n) + 50)
+        assert j.height > 100 and (j[f"{sd}_2"] < j[sd]).all(), side
+    assert (r.select("o_current_impact_sd", "d_current_impact_sd", "current_impact_sd").min_horizontal() > 0).all()
+    # The net SD and the net prior weight share the covariance term: with equal offense / defense no-update
+    # variances, sd^2 / sd_o^2 = 2 w / w_o wherever no weight is clipped.
+    u = r.filter(pl.all_horizontal(pl.col("o_prior_weight", "prior_weight").is_between(1e-6, 1 - 1e-6)))
+    got = u["current_impact_sd"] ** 2 / u["o_current_impact_sd"] ** 2
+    assert u.height > 100 and ((got - 2 * u["prior_weight"] / u["o_prior_weight"]).abs() < 1e-6).all()
+
+
+def test_a_dates_rows_do_not_depend_on_later_dates(poss, priors) -> None:
+    """A returning player not yet in this season's games reports the season shock either way: requesting a
+    later date (which brings his return inside the cut) does not change an earlier date's row."""
+    d1, d2 = dt.date(2014, 11, 1), dt.date(2014, 11, 7)
+    alone = nba_current_impact(poss, priors, d1)
+    both = nba_current_impact(poss, priors, [d1, d2]).filter(pl.col("as_of") == d1)
+    assert alone.height > 100 and alone["player_id"].equals(both["player_id"])
+    for c in ("current_impact", "prior_weight", "o_current_impact_sd", "current_impact_sd"):
+        assert (alone[c] - both[c]).abs().max() < 1e-9, c
+
+
+def test_the_net_sd_subtracts_the_covariance() -> None:
+    """``current_impact = o + d`` and the state's defense has the RAPM sign, so var(net) = vo + vd - 2 cov."""
+    assert _sds(1e-4, 1e-4, 0.5e-4) == pytest.approx((1.0, 1.0, 1.0))
+    assert _sds(1e-4, 1e-4, -0.5e-4)[2] == pytest.approx(3.0**0.5)

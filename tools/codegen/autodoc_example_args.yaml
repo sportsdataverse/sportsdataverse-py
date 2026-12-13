@@ -375,6 +375,8 @@ wnba:
   wnba_playoff_series_players: {seasons: 2025}
   wnba_player_shot_zones: {seasons: 2025}
   wnba_team_shot_zones: {seasons: 2025}
+  wnba_play_styles: {seasons: 2026}
+  wnba_play_style_features: {seasons: 2026}
   wnba_player_war: {seasons: 2025}
   wnba_coach_seasons: {seasons: 2025}
   wnba_coach_careers: {seasons: 2025}

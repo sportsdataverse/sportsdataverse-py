@@ -28,12 +28,20 @@ Stages (each skips work already on disk under ``OUT``):
   ``nba_player_impact_{yr}.parquet`` release files). Writes ``report.json`` and ``gate.parquet``, which
   ``tests/fixtures/bb_box_prior_v2`` commits.
 
+``--league wnba`` (NM-0407) runs the same stages on WNBA regular seasons 1997-2026 (single calendar years):
+``wnba_possessions_{year}.parquet``, the wehoop-wnba-stats-raw store, regular-season ``game_id`` ``102``,
+the WNBA ``RAPM_PENALTY`` / ``ADJ_RAPM_*`` and padding
+:data:`~sportsdataverse.wnba.wnba_current_impact.WNBA_BOX_PRIOR_PAD_POSS`. Without ``--adj-prior`` the gate skips
+``adj`` / ``adj_reml`` and ``report`` measures every method against plain ``rapm``
+(``tests/fixtures/wnba_current_impact`` commits that run's ``gate`` and ``report``).
+
 Usage::
 
     uv run --frozen python tools/fit_box_prior_v2.py panel OUT --poss-dir DIR --raw DIR
     uv run --frozen python tools/fit_box_prior_v2.py prior OUT
     uv run --frozen python tools/fit_box_prior_v2.py gate OUT --poss-dir DIR --raw DIR --adj-prior DIR
     uv run --frozen python tools/fit_box_prior_v2.py report OUT --oracle CSV --impact-dir DIR
+    uv run --frozen python tools/fit_box_prior_v2.py panel OUT --league wnba --poss-dir DIR --raw DIR  # etc.
 """
 
 from __future__ import annotations
@@ -44,6 +52,7 @@ import json
 import sys
 import time
 from pathlib import Path
+from typing import NamedTuple
 
 import numpy as np
 import polars as pl
@@ -51,6 +60,7 @@ from sklearn.model_selection import GroupKFold
 
 from sportsdataverse.nba.nba_adj_rapm import ADJ_RAPM_PENALTY, ADJ_RAPM_PRIOR_SCALE, _fit_prior_ridge
 from sportsdataverse.nba.nba_box_prior import (
+    BOX_PRIOR_PAD_POSS,
     BoxPriorModel,
     apply_box_prior,
     box_prior_features,
@@ -64,6 +74,26 @@ from sportsdataverse.nba.nba_player_positions import _position_to_num
 from sportsdataverse.nba.nba_possessions import nba_raw_store_season_frame
 from sportsdataverse.nba.nba_rapm import RAPM_PENALTY, build_rapm_design
 from sportsdataverse.nba.nba_reml_rapm import REML_PENALTY_BOUNDS, fit_reml_prior_ridge, nba_reml_rapm
+from sportsdataverse.wnba.wnba_current_impact import WNBA_BOX_PRIOR_PAD_POSS
+
+
+class League(NamedTuple):  # not a dataclass: the tests load this file without registering it in sys.modules
+    """What differs between the leagues this tool fits; the season ranges below are the same for both."""
+
+    name: str  #: file prefix: ``{name}_possessions_{season}.parquet``, ``{name}_{s}_prior_next.parquet``
+    league_id: str  #: the key of ``RAPM_PENALTY`` / ``ADJ_RAPM_*``
+    rs_prefix: str  #: regular-season ``game_id`` prefix
+    raw: str  #: the default -raw store
+    pad_poss: float  #: :func:`box_prior_features` padding
+
+
+LEAGUES = {
+    "nba": League("nba", "00", "002", "https://raw.githubusercontent.com/sportsdataverse/hoopR-nba-stats-raw/main/nba_stats/json", BOX_PRIOR_PAD_POSS),
+    "wnba": League("wnba", "10", "102", "https://raw.githubusercontent.com/sportsdataverse/wehoop-wnba-stats-raw/main/wnba_stats/json", WNBA_BOX_PRIOR_PAD_POSS),
+}  # fmt: skip
+#: The league this run fits, set once by ``--league`` (ponytail: a module global; pass a League through if two
+#: leagues ever run in one process). ``tools/fit_current_impact.py`` sets it the same way.
+LG = LEAGUES["nba"]
 
 #: Complete regular seasons (fit 2026-11-10): the career target's span and the priors fit. 2026-27 is in
 #: progress and its player game logs are not in the raw store yet, so its prior is a publish-time follow-up.
@@ -78,13 +108,17 @@ _DEF = [f"def_player_{i}" for i in range(1, 6)]
 
 def _poss(season: int, poss_dir: str | None) -> pl.DataFrame:
     if poss_dir:
-        p = pl.read_parquet(f"{poss_dir}/nba_possessions_{season}.parquet")
+        p = pl.read_parquet(f"{poss_dir}/{LG.name}_possessions_{season}.parquet")
+    elif LG.name == "wnba":  # single calendar year
+        from sportsdataverse.wnba.wnba_loaders import load_wnba_stats_possessions
+
+        p = load_wnba_stats_possessions(season)
     else:
         from sportsdataverse.nba.nba_loaders import load_nba_stats_possessions
 
         p = load_nba_stats_possessions(season - 1)
     p = p.with_columns(pl.col("game_id").cast(pl.Utf8))
-    return p.filter(pl.col("game_id").str.starts_with("002")).drop_nulls(["points", *_OFF, *_DEF])
+    return p.filter(pl.col("game_id").str.starts_with(LG.rs_prefix)).drop_nulls(["points", *_OFF, *_DEF])
 
 
 def _logs(season: int, raw: str) -> tuple[pl.DataFrame, pl.DataFrame]:
@@ -173,7 +207,7 @@ def panel(out: Path, poss_dir: str | None, raw: str) -> None:
         bio = _fill_ages(ages, players.with_columns(pl.lit(s, pl.Int64).alias("season"))).join(
             static, on="player_id", how="left"
         )
-        feats = box_prior_features(pl_logs, tm_logs, poss, bio)
+        feats = box_prior_features(pl_logs, tm_logs, poss, bio, pad_poss=LG.pad_poss)
         feats.with_columns(pl.lit(s, pl.Int64).alias("season")).write_parquet(f_f)
         print(f"{s}: n={g.n:,} P={g.pids.size} feats={feats.height} {time.time() - t0:.0f}s", flush=True)
     _fill_ages(ages, pl.concat(seen)).write_parquet(out / "ages.parquet")
@@ -206,7 +240,9 @@ def _prior_for(
     train = box_prior_training_seasons(s, grams)
     if s in train:
         raise AssertionError(f"the prior for {s} would train on {s}")
-    target = career_rapm_target({t: grams[t] for t in train}, ages, seasons=train, center=s)
+    target = career_rapm_target(
+        {t: grams[t] for t in train}, ages, seasons=train, center=s, penalty=RAPM_PENALTY[LG.league_id]
+    )
     pan = pl.concat([feats[t] for t in train]).join(
         target.select("player_id", "season", "o_target", "d_target"), on=["player_id", "season"], how="inner"
     )
@@ -218,7 +254,9 @@ def prior(out: Path) -> None:
     ages = pl.read_parquet(out / "ages.parquet")
     feats = {s: pl.read_parquet(out / f"feat_{s}.parquet") for s in SEASONS}
     if not (out / "career_target_all.parquet").exists():  # the long-window oracle check of the target itself
-        career_rapm_target(grams, ages, seasons=COMPLETE, center=2023).write_parquet(out / "career_target_all.parquet")
+        career_rapm_target(
+            grams, ages, seasons=COMPLETE, center=2023, penalty=RAPM_PENALTY[LG.league_id]
+        ).write_parquet(out / "career_target_all.parquet")
     for s in SEASONS:
         f_m, f_p = out / f"model_{s}.npz", out / f"prior_{s}.parquet"
         if f_m.exists() and f_p.exists():
@@ -264,8 +302,9 @@ def _per_poss(prior: dict[int, tuple[float, float]], scale: float = 1.0) -> dict
 
 
 def _split_rows(
-    s: int, split: str, train: pl.DataFrame, test: pl.DataFrame, v2_prior: dict, adj_prior: dict
+    s: int, split: str, train: pl.DataFrame, test: pl.DataFrame, v2_prior: dict, adj_prior: dict | None
 ) -> list[dict]:
+    """One split's held-out rows per method; with no ``adj_prior`` (no ``--adj-prior``) ``adj`` / ``adj_reml`` are skipped."""
     X, y, pids = build_rapm_design(train)
     yt = test["points"].to_numpy().astype(np.float64)
     rows = []
@@ -274,15 +313,17 @@ def _split_rows(
         e = yt - _predict(test, coef, intercept)
         rows.append({"season": s, "split": split, "method": method, "sse": float(e @ e), "n": int(yt.size), **extra})
 
-    k = ADJ_RAPM_PRIOR_SCALE["00"]
-    f = _fit_prior_ridge(X, y, _prior_vec(pids, adj_prior, k), alpha=ADJ_RAPM_PENALTY["00"], n_samples=0)
-    score("adj", _coef_map(pids, f.coef, _per_poss(adj_prior, k)), f.intercept)
-    f = fit_reml_prior_ridge(X, y, np.zeros(2 * len(pids)), lambdas=(RAPM_PENALTY["00"],) * 2)
+    lid = LG.league_id
+    if adj_prior is not None:
+        k = ADJ_RAPM_PRIOR_SCALE[lid]
+        f = _fit_prior_ridge(X, y, _prior_vec(pids, adj_prior, k), alpha=ADJ_RAPM_PENALTY[lid], n_samples=0)
+        score("adj", _coef_map(pids, f.coef, _per_poss(adj_prior, k)), f.intercept)
+    f = fit_reml_prior_ridge(X, y, np.zeros(2 * len(pids)), lambdas=(RAPM_PENALTY[lid],) * 2)
     score("rapm", _coef_map(pids, f.coef, {}), f.intercept)
     mu = _prior_vec(pids, v2_prior)
     counts = np.asarray(X.sum(axis=0)).ravel()
     P = len(pids)
-    for method, lam in (("v2", None), ("v2_fixed", (ADJ_RAPM_PENALTY["00"],) * 2)):
+    for method, lam in (("v2", None), ("v2_fixed", (ADJ_RAPM_PENALTY[lid],) * 2)):
         f = fit_reml_prior_ridge(X, y, mu, lambdas=lam)
         pw_o = float((f.prior_weight[:P] * counts[:P]).sum() / counts[:P].sum())
         pw_d = float((f.prior_weight[P:] * counts[P:]).sum() / counts[P:].sum())
@@ -295,10 +336,15 @@ def _split_rows(
             prior_weight_o=pw_o,
             prior_weight_d=pw_d,
         )
-    f = fit_reml_prior_ridge(X, y, _prior_vec(pids, adj_prior))
-    score(
-        "adj_reml", _coef_map(pids, f.coef, _per_poss(adj_prior)), f.intercept, lambda_o=f.lambda_o, lambda_d=f.lambda_d
-    )
+    if adj_prior is not None:
+        f = fit_reml_prior_ridge(X, y, _prior_vec(pids, adj_prior))
+        score(
+            "adj_reml",
+            _coef_map(pids, f.coef, _per_poss(adj_prior)),
+            f.intercept,
+            lambda_o=f.lambda_o,
+            lambda_d=f.lambda_d,
+        )
     score("prior", _per_poss(v2_prior), float((y - X @ mu).mean()))
     return rows
 
@@ -319,11 +365,11 @@ def _split_inputs(
     """One split's training possessions, held-out possessions and v2 prior (features from training games only)."""
     train = poss.filter(pl.col("game_id").is_in(tr_games))
     test = poss.filter(~pl.col("game_id").is_in(tr_games))
-    feats = box_prior_features(pl_logs, tm_logs, poss, bio, game_ids=tr_games)
+    feats = box_prior_features(pl_logs, tm_logs, poss, bio, game_ids=tr_games, pad_poss=LG.pad_poss)
     return train, test, _prior_dict(apply_box_prior(feats, model))
 
 
-def gate(out: Path, poss_dir: str | None, raw: str, adj_dir: str) -> None:
+def gate(out: Path, poss_dir: str | None, raw: str, adj_dir: str | None) -> None:
     static = pl.read_parquet(out / "static.parquet")
     ages = pl.read_parquet(out / "ages.parquet")
     for s in GATE_SEASONS:
@@ -335,7 +381,7 @@ def gate(out: Path, poss_dir: str | None, raw: str, adj_dir: str) -> None:
         pl_logs, tm_logs = _logs(s, raw)
         bio = ages.filter(pl.col("season") == s).join(static, on="player_id", how="left")
         model = _load_model(out / f"model_{s}.npz")
-        adj_prior = _prior_dict(pl.read_parquet(f"{adj_dir}/nba_{s - 1}_prior_next.parquet"))
+        adj_prior = _prior_dict(pl.read_parquet(f"{adj_dir}/{LG.name}_{s - 1}_prior_next.parquet")) if adj_dir else None
         full_prior = _prior_dict(pl.read_parquet(out / f"prior_{s}.parquet"))
         nba_reml_rapm(poss, full_prior, penalty="reml").with_columns(pl.lit(s, pl.Int64).alias("season")).write_parquet(
             f_r
@@ -401,10 +447,20 @@ def _oracle(out: Path, oracle: str, impact_dir: str) -> dict:
     return res
 
 
+def league_record() -> dict:
+    """What ``--league`` set for this run, written into each report so a fixture names its league."""
+    return {
+        "name": LG.name,
+        "league_id": LG.league_id,
+        "pad_poss": LG.pad_poss,
+        "rapm_penalty": RAPM_PENALTY[LG.league_id],
+    }
+
+
 def report(out: Path, oracle: str | None, impact_dir: str | None) -> None:
     g = pl.concat([pl.read_parquet(out / f"gate_{s}.parquet") for s in GATE_SEASONS], how="diagonal_relaxed")
     g.write_parquet(out / "gate.parquet")
-    res: dict = {}
+    res: dict = {"league": league_record()}
     for kind, filt in (("heldout", pl.col("split").str.starts_with("fold")), ("chrono", pl.col("split") == "chrono")):
         per = (
             g.filter(filt)
@@ -423,14 +479,15 @@ def report(out: Path, oracle: str | None, impact_dir: str | None) -> None:
                 if m != "season"
             }
         }
+        base = "adj" if "adj" in per.columns else "rapm"  # no --adj-prior: plain RAPM is the baseline
         for m in per.columns:
-            if m in ("season", "adj"):
+            if m in ("season", base):
                 continue
-            d = (per["adj"] - per[m]).to_numpy() * 1e4
-            r[f"adj_minus_{m}_bp"] = [*_summ(d), int((d > 0).sum())]
+            d = (per[base] - per[m]).to_numpy() * 1e4
+            r[f"{base}_minus_{m}_bp"] = [*_summ(d), int((d > 0).sum())]
             wf = per.filter(pl.col("season") >= 2006)
-            dw = (wf["adj"] - wf[m]).to_numpy() * 1e4
-            r[f"adj_minus_{m}_bp_2006plus"] = [*_summ(dw), int((dw > 0).sum())]
+            dw = (wf[base] - wf[m]).to_numpy() * 1e4
+            r[f"{base}_minus_{m}_bp_2006plus"] = [*_summ(dw), int((dw > 0).sum())]
         # the penalty rule itself: positive = the fixed adjusted-RAPM penalty beats the REML pick
         for lab, frame in (("", per), ("_2006plus", per.filter(pl.col("season") >= 2006))):
             d = (frame["v2"] - frame["v2_fixed"]).to_numpy() * 1e4
@@ -449,12 +506,13 @@ def report(out: Path, oracle: str | None, impact_dir: str | None) -> None:
     )
     res["reml_by_season"] = lam.to_dicts()
     ratings = pl.concat([pl.read_parquet(out / f"rating_{s}.parquet") for s in GATE_SEASONS])
+    regular = pl.col("off_poss") >= LG.pad_poss  # the spread among regulars: NBA 1,000 poss, WNBA 325 (the padding)
     res["full_season"] = ratings.group_by("season").agg(
         pl.col("lambda_o").first(), pl.col("lambda_d").first(),
         ((pl.col("o_prior_weight") * pl.col("off_poss")).sum() / pl.col("off_poss").sum()).alias("prior_weight_o"),
         ((pl.col("d_prior_weight") * pl.col("def_poss")).sum() / pl.col("def_poss").sum()).alias("prior_weight_d"),
-        pl.col("reml_rapm").filter(pl.col("off_poss") >= 1000).std().alias("sd_reml_rapm"),
-        (pl.col("o_box_prior") + pl.col("d_box_prior")).filter(pl.col("off_poss") >= 1000).std().alias("sd_box_prior"),
+        pl.col("reml_rapm").filter(regular).std().alias("sd_reml_rapm"),
+        (pl.col("o_box_prior") + pl.col("d_box_prior")).filter(regular).std().alias("sd_box_prior"),
     ).sort("season").to_dicts()  # fmt: skip
     wo, wd = pl.col("o_prior_weight") * pl.col("off_poss"), pl.col("d_prior_weight") * pl.col("def_poss")
     res["prior_weight_all_seasons"] = ratings.select(
@@ -465,7 +523,7 @@ def report(out: Path, oracle: str | None, impact_dir: str | None) -> None:
     ).to_dicts()[0]  # fmt: skip
     if oracle and impact_dir:
         res["oracle_8yr"] = _oracle(out, oracle, impact_dir)
-    (out / "report.json").write_text(json.dumps(res, indent=1))
+    (out / "report.json").write_text(json.dumps(res, indent=1), encoding="utf-8", newline="\n")
     print(json.dumps({k: v for k, v in res.items() if k not in ("reml_by_season", "full_season")}, indent=1))
     with pl.Config(tbl_rows=-1, tbl_cols=-1, float_precision=3):
         print(pl.DataFrame(res["full_season"]))
@@ -475,14 +533,18 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="fit_box_prior_v2")
     ap.add_argument("stage", choices=["panel", "prior", "gate", "report"])
     ap.add_argument("out", type=Path)
+    ap.add_argument("--league", choices=sorted(LEAGUES), default="nba")
     ap.add_argument("--poss-dir", default=None)
-    ap.add_argument(
-        "--raw", default="https://raw.githubusercontent.com/sportsdataverse/hoopR-nba-stats-raw/main/nba_stats/json"
-    )
+    ap.add_argument("--raw", default=None, help="a -raw store checkout or http(s) base; default the league's on GitHub")
     ap.add_argument("--adj-prior", default=None)
     ap.add_argument("--oracle", default=None)
     ap.add_argument("--impact-dir", default=None)
     a = ap.parse_args(argv)
+    global LG
+    LG = LEAGUES[a.league]
+    if a.oracle and LG.name != "nba":
+        raise SystemExit("--oracle compares against NBA player_impact files: NBA only")
+    a.raw = a.raw or LG.raw
     if a.stage == "panel":
         panel(a.out, a.poss_dir, a.raw)
     elif a.stage == "prior":

@@ -1,4 +1,10 @@
 {
+ "league": {
+  "name": "nba",
+  "league_id": "00",
+  "pad_poss": 1000.0,
+  "rapm_penalty": 2682.6957952797247
+ },
  "fit_seasons": [
   2007,
   2013

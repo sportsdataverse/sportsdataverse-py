@@ -259,6 +259,8 @@ from sportsdataverse.wnba import wnba_career_trajectory as wnba_career_trajector
 from sportsdataverse.wnba import wnba_coach_careers as wnba_coach_careers  # noqa: F401
 from sportsdataverse.wnba import wnba_coach_seasons as wnba_coach_seasons  # noqa: F401
 from sportsdataverse.wnba import wnba_crosswalks_from_archive as wnba_crosswalks_from_archive  # noqa: F401
+from sportsdataverse.wnba import wnba_current_impact as wnba_current_impact  # noqa: F401
+from sportsdataverse.wnba import wnba_current_impact_prior as wnba_current_impact_prior  # noqa: F401
 from sportsdataverse.wnba import wnba_draft_lottery_odds as wnba_draft_lottery_odds  # noqa: F401
 from sportsdataverse.wnba import wnba_draft_model as wnba_draft_model  # noqa: F401
 from sportsdataverse.wnba import wnba_enhanced_pbp as wnba_enhanced_pbp  # noqa: F401
@@ -285,6 +287,8 @@ from sportsdataverse.wnba import wnba_official_seasons as wnba_official_seasons 
 from sportsdataverse.wnba import wnba_on_court as wnba_on_court  # noqa: F401
 from sportsdataverse.wnba import wnba_pbp_disk as wnba_pbp_disk  # noqa: F401
 from sportsdataverse.wnba import wnba_play_context as wnba_play_context  # noqa: F401
+from sportsdataverse.wnba import wnba_play_style_features as wnba_play_style_features  # noqa: F401
+from sportsdataverse.wnba import wnba_play_styles as wnba_play_styles  # noqa: F401
 from sportsdataverse.wnba import wnba_player_crosswalk as wnba_player_crosswalk  # noqa: F401
 from sportsdataverse.wnba import wnba_player_factor_rapm as wnba_player_factor_rapm  # noqa: F401
 from sportsdataverse.wnba import wnba_player_game_expected_box as wnba_player_game_expected_box  # noqa: F401
@@ -569,6 +573,8 @@ __all__ = [
     "wnba_coach_careers",
     "wnba_coach_seasons",
     "wnba_crosswalks_from_archive",
+    "wnba_current_impact",
+    "wnba_current_impact_prior",
     "wnba_draft_lottery_odds",
     "wnba_draft_model",
     "wnba_enhanced_pbp",
@@ -595,6 +601,8 @@ __all__ = [
     "wnba_on_court",
     "wnba_pbp_disk",
     "wnba_play_context",
+    "wnba_play_style_features",
+    "wnba_play_styles",
     "wnba_player_crosswalk",
     "wnba_player_factor_rapm",
     "wnba_player_game_expected_box",
