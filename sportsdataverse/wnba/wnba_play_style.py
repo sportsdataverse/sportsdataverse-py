@@ -132,7 +132,7 @@ def _shot_features(pbp: pl.DataFrame) -> pl.DataFrame:
         (pl.col("shooting_play") == True)
         & pl.col("athlete_id_1").is_not_null()
         & ~pl.col("type_text").fill_null("").str.contains(_FREE_THROW)
-        & ~pl.col("text").fill_null("").str.contains(_FREE_THROW)
+        & ~pl.col("text").fill_null("").str.contains(_FREE_THROW),
     )
     made = pl.col("scoring_play") == True
     return (
@@ -149,6 +149,27 @@ def _shot_features(pbp: pl.DataFrame) -> pl.DataFrame:
             .alias("assisted_share"),
         )
     )
+
+
+def _box_game_shots(box: pl.DataFrame, seasons: Sequence[int]) -> pl.DataFrame:
+    """:func:`_shot_features` of the play-by-play's regular-season rows in the box's games."""
+    pbp_cols = [
+        "game_id",
+        "athlete_id_1",
+        "athlete_id_2",
+        "season",
+        "type_text",
+        "text",
+        "scoring_play",
+        "shooting_play",
+    ]
+    pbp = _regular_season(load_wnba_pbp, seasons, pbp_cols)
+    have = set(pbp.get_column("season").unique().to_list()) if "season" in pbp.columns else set()
+    if missing := sorted(set(box.get_column("season").unique().to_list()) - have):
+        raise SeasonNotFoundError(f"no WNBA play-by-play for season(s) {missing}: the shot features need it")
+    games = box.select("game_id").unique()
+    assert pbp.schema["game_id"] == games.schema["game_id"], (pbp.schema["game_id"], games.schema["game_id"])
+    return _shot_features(pbp.join(games, on="game_id", how="semi"))
 
 
 def wnba_play_style_features(seasons: int | list[int]) -> pl.DataFrame:
@@ -176,6 +197,7 @@ def wnba_play_style_features(seasons: int | list[int]) -> pl.DataFrame:
 
     See Also:
         :func:`wnba_play_styles`: the archetypes assigned from these features.
+
     """
     seasons_list = sorted({seasons} if isinstance(seasons, int) else set(seasons))  # a repeat is one season
     if any(s < WNBA_PLAY_STYLE_FIRST_SEASON for s in seasons_list):
@@ -207,23 +229,7 @@ def wnba_play_style_features(seasons: int | list[int]) -> pl.DataFrame:
         )
         .join(main_team, on=_KEY, how="left")
     )
-    pbp_cols = [
-        "game_id",
-        "athlete_id_1",
-        "athlete_id_2",
-        "season",
-        "type_text",
-        "text",
-        "scoring_play",
-        "shooting_play",
-    ]
-    pbp = _regular_season(load_wnba_pbp, seasons_list, pbp_cols)
-    have = set(pbp.get_column("season").unique().to_list()) if "season" in pbp.columns else set()
-    if missing := sorted(set(box.get_column("season").unique().to_list()) - have):
-        raise SeasonNotFoundError(f"no WNBA play-by-play for season(s) {missing}: the shot features need it")
-    games = box.select("game_id").unique()
-    assert pbp.schema["game_id"] == games.schema["game_id"], (pbp.schema["game_id"], games.schema["game_id"])
-    shots = _shot_features(pbp.join(games, on="game_id", how="semi"))
+    shots = _box_game_shots(box, seasons_list)
     assert all(agg.schema[k] == shots.schema[k] for k in _KEY)
     fga, three = pl.col("field_goals_attempted"), pl.col("three_point_field_goals_attempted")
     counted = (
@@ -271,7 +277,7 @@ def _stats_ids(seasons: Sequence[int]) -> pl.DataFrame:
                 pl.col("espn_athlete_id").cast(pl.Int64).cast(pl.Utf8).alias("player_id"),
                 pl.col("wnba_player_id").cast(pl.Int64),
                 pl.col("match_confidence").cast(pl.Float64),
-            )
+            ),
         )
     schema = {"season": pl.Int64, "player_id": pl.Utf8, "wnba_player_id": pl.Int64}
     if not frames:
@@ -323,6 +329,7 @@ def wnba_play_styles(seasons: int | list[int], *, return_as_pandas: bool = False
     See Also:
         :func:`wnba_play_style_features`: the features behind the archetypes.
         :func:`sportsdataverse.mbb.mbb_play_style.mbb_play_styles`: the college version on the same core.
+
     """
     ids = ["player_id", "season", "team_id", "player", "min"]
     cols = ["player_id", "wnba_player_id", "season", "team_id", "player", "min", *ASSIGN_SCHEMA]
