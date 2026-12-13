@@ -29,7 +29,7 @@ import polars as pl
 import pytest
 
 from sportsdataverse.cfb import CFBPlayProcess
-from sportsdataverse.cfb.cfb_pbp import _overtime_period
+from sportsdataverse.cfb.cfb_pbp import _merge_ot_sequence, _overtime_period
 
 FIX = Path(__file__).parent / "fixtures"
 
@@ -194,3 +194,21 @@ def test_ot3_timeout_carries_into_ot4_from_2025(season: int, ohio_left_in_ot4: i
     ot4 = _ot_rows(proc, 8)
     assert ot4 and {row[0] for row in ot4} == {ohio_left_in_ot4}
     assert {row[1] for row in ot4} == {1}
+
+
+@pytest.mark.parametrize(
+    "rows",
+    [
+        # stamped in the same second as the snap it follows: the tie goes to the sequence number
+        [(1, "1", "Rush", "T10:00:00Z"), (2, "2", "Rush", "T10:01:00Z"), (3, "2", "Timeout", "T10:01:00Z")],
+        # the snap sharing its number has no wall clock: the timeout cannot pass it
+        [(1, "1", "Rush", "T10:00:00Z"), (2, "2", "Rush", None), (3, "2", "Timeout", "T10:01:30Z")],
+    ],
+)
+def test_the_wall_clock_does_not_pull_a_timeout_before_its_own_snap(rows: list[tuple]) -> None:
+    frame = pl.DataFrame(
+        [(*r, 5) for r in [*rows, (4, "3", "Rush", "T10:02:00Z")]],
+        schema=["id", "sequenceNumber", "type.text", "wallclock", "period.number"],
+        orient="row",
+    )
+    assert _merge_ot_sequence(frame)["id"].to_list() == [1, 2, 3, 4]

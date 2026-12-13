@@ -3217,19 +3217,28 @@ def _merge_ot_sequence(by_id: pl.DataFrame) -> pl.DataFrame:
         w = pl.col("wallclock").cast(pl.Utf8)
         clocked = (pl.col("type.text") == "Timeout") & w.is_not_null()
         snaps = by_id.filter(trusted & ~admin & w.is_not_null()).select(_sw=w, _sa=seq)
+        unstamped = by_id.filter(trusted & ~admin & w.is_null()).select(seq.alias("_s"))["_s"]
         if snaps.height:
             by_id = by_id.with_row_index("_i")
             late = (
                 by_id.filter(clocked)
-                .select("_i", _tw=w)
+                .select("_i", _tw=w, _ts=seq)
                 .join(snaps, how="cross")
-                .filter(pl.col("_sw") < pl.col("_tw"))
+                # a snap stamped in the same second counts only if its number is not past the timeout's own
+                .filter(
+                    (pl.col("_sw") < pl.col("_tw"))
+                    | ((pl.col("_sw") == pl.col("_tw")) & (pl.col("_sa") <= pl.col("_ts")))
+                )
                 .group_by("_i")
                 .agg(pl.col("_sa").max())
             )
             by_id = by_id.join(late, on="_i", how="left", maintain_order="left").drop("_i")
-            # a timeout stamped before every snap goes first
-            key = pl.when(clocked).then(pl.col("_sa").fill_null(lo - 1) * 2 + 1).otherwise(key)
+            # a timeout stamped before every snap goes first; a trusted number moves it at most one slot earlier,
+            # none past a snap of that number with no wall clock (a late or missing stamp holds it back)
+            floor = pl.when(trusted).then(pl.when(seq.is_in(unstamped)).then(seq * 2 + 1).otherwise(seq * 2 - 1))
+            key = (
+                pl.when(clocked).then(pl.max_horizontal(pl.col("_sa").fill_null(lo - 1) * 2 + 1, floor)).otherwise(key)
+            )
     # an "End of OT." row shares the number of the next period's first snap (401866418: ...795 and ...801 at 163)
     period = pl.col("period.number").cast(pl.Int32, strict=False)
     return by_id.sort(key, period, admin, pl.col("id"), maintain_order=True).drop("_sa", strict=False)
