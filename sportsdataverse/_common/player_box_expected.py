@@ -105,9 +105,10 @@ LEAGUES = ("nba", "wnba", "mbb", "wbb")
 EXHIBITION_SHARE = 0.25
 # The schedule release's type_abbreviation of a season_type 2 game (load_{nba,wnba}_schedule, NBA 2002-2027
 # and WNBA 2002-2026, checked 2026-12-12): STD for a franchise game, ALLSTAR for the All-Star games (NBA 24,
-# WNBA 20), CC for the Cup finals (NBA 2024-2027, WNBA 2021-2026, one a season). The typing is incomplete:
-# ESPN files the All-Star games of NBA 2013-2017 and 2019 and WNBA 2002 and the NBA's Rising Stars of
-# 2018-2020 as STD, and only EXHIBITION_SHARE finds them, so both rules stay. Game counts alone can't find a Cup
+# WNBA 20), CC for the Cup finals (NBA 2024-2027, WNBA 2021-2026, one a season). ESPN files the All-Star games
+# of NBA 2013-2017 and 2019 and WNBA 2001-2002 and the NBA's Rising Stars of 2018-2020 as STD; the schedule
+# loaders retype them ALLSTAR (schedule_types.STD_TYPED_EXHIBITIONS), and EXHIBITION_SHARE stays the
+# backstop for a box read without the schedule or a game ESPN mistypes next. Game counts alone can't find a Cup
 # final: its two teams play each other two to four times a season, and a season in progress has no "one
 # game over".
 #: ESPN's schedule types of a pro ``season_type`` 2 game that is not part of the regular-season record:

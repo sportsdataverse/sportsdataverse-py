@@ -848,6 +848,8 @@ loaders:
   url: espn_nba_schedules/nba_schedule_{season}.parquet
   tag: espn_nba_schedules
   dataset_page: hoopR-nba-data/schedules
+  # ESPN types some regular-season All-Star / Rising Stars games STD; retype them ALLSTAR.
+  post_hook: sportsdataverse._common.schedule_types:_retype_exhibitions
   min_season: 1994
   example_args:
     seasons: 2024
@@ -971,6 +973,8 @@ loaders:
   url: espn_wnba_schedules/wnba_schedule_{season}.parquet
   tag: espn_wnba_schedules
   dataset_page: wehoop-wnba-data/schedules
+  # ESPN types some regular-season All-Star / Rising Stars games STD; retype them ALLSTAR.
+  post_hook: sportsdataverse._common.schedule_types:_retype_exhibitions
   min_season: 1997
   example_args:
     seasons: 2024

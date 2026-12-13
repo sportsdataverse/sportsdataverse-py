@@ -25,7 +25,13 @@ Real captures for `tests/nba/test_nba_player_box_expected.py` (`sportsdataverse.
   Captured 2026-12-12.
 - `pro_schedule_types.parquet`: `league, season, season_type, game_id, type_abbreviation` of every
   `season_type` 2 game in `load_nba_schedule` (2002-2027) and `load_wnba_schedule` (2002-2026): `STD`,
-  `ALLSTAR` or `CC` (the ten Cup finals). Captured 2026-12-12.
+  `ALLSTAR` or `CC` (the ten Cup finals). Captured 2026-12-12, before the loaders retyped the STD-typed
+  exhibitions, so those still read `STD` here.
+- `pro_schedule_std_exhibitions.parquet`: the raw `espn_nba_schedules` / `espn_wnba_schedules` release rows
+  (`id, season, season_type, type_id, type_abbreviation, date, home_display_name, away_display_name,
+  notes_headline`, plus `league`) of the eleven games `schedule_types.STD_TYPED_EXHIBITIONS` retypes, and
+  three controls: the NBA 2018 All-Star Game (already `ALLSTAR`), a 2016 franchise game, and a 1997
+  playoff game whose home side ESPN names "East All-Stars". Captured 2026-12-13.
 - `<lg>_fit.json`: the output of `tools/fit_player_box_expected.py --league <lg> --write` on the
   releases of 2026-11-13: the train / holdout spans, the model coefficients (`coefs`, pasted into
   `EXPECTED_COEFS`), the per-36 gates (`per36_gates`, pasted into `PER36_MIN_N`) with each curve's
