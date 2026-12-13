@@ -1,0 +1,194 @@
+"""Fit the CFB catch-state clock constant for cfbWAR's air/yac WPA (owner decision 5).
+
+    .venv/Scripts/python.exe tools/models/cfb_player_war/fit_catch_clock.py --data-dir <dir>
+
+The air-WP state moves the clock forward by the time from the snap to the catch. nflfastR uses a flat
+5.704673 s (``helper_add_ep_wp.R``; sdv-py ``nfl/ep_wp.py::_PASS_TIME_ELAPSED``). This script measures
+the CFB analog from ESPN play timing. Results and diagnostics: ``catch_clock_report.md`` next to this file.
+
+Measure. Every ESPN CFB play text opens with the stat crew's snap clock, ``(MM:SS)``. On an incomplete
+pass the clock stops when the ball is dead and stays stopped until the next snap, so the snap clock minus
+the next play's snap clock (same game and quarter; rows with no snap clock, such as timeouts and pre-snap
+penalties, are skipped) is the clock run-off from snap to ball arrival. ``clock.displayValue`` gives a
+second reading (``snap - display``), reported only as a diagnostic: on 13.8% of the 2026 sample it is
+at or above the snap clock, i.e. it often is not updated to the end of the play.
+
+Sample. Regular season, ``type.text == "Pass Incompletion"``, ``pass_attempt``, no sack, interception
+or penalty flag, ``air_yards`` not null (the air/yac window), both snap clocks parsed and in the same
+quarter, run-off in ``[1, MAX_DT]`` s. ``MAX_DT`` = 15 s is set a priori as the plausibility bound;
+20 s is reported as a sensitivity.
+
+Estimate. Mean run-off (the expected clock decrement), with the median and a 10% trimmed mean as
+robustness checks, and an OLS line on ``air_yards``. The proposed constant is that line evaluated at
+the mean ``air_yards`` of every non-sack attempt in the window (completions included): the constant is
+applied to every pass, while incompletions skew deep. 95% CIs are percentile intervals from a
+bootstrap that resamples games.
+"""
+
+from __future__ import annotations
+
+import argparse
+import urllib.request
+from pathlib import Path
+
+import numpy as np
+import polars as pl
+
+BASE = "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_cfb_pbp"
+NFL_PASS_TIME_ELAPSED = 5.704673
+MAX_DT = 15
+TWO_MIN = 120
+SNAP_RE = r"^\((\d{1,2}):(\d{2})\)"
+DISPLAY_RE = r"^(\d{1,2}):(\d{2})$"
+COLS = [
+    "game_id",
+    "season_type",
+    "sequenceNumber",
+    "period",
+    "clock.displayValue",
+    "text",
+    "type.text",
+    "pass_attempt",
+    "sack",
+    "int",
+    "penalty_flag",
+    "air_yards",
+]
+
+
+def load(data_dir: Path, season: int) -> pl.DataFrame:
+    path = data_dir / f"espn_cfb_pbp_play_by_play_{season}.parquet"
+    if not path.exists():
+        urllib.request.urlretrieve(f"{BASE}/play_by_play_{season}.parquet", path)
+    return pl.read_parquet(path, columns=COLS)
+
+
+def mmss(col: str, pattern: str) -> pl.Expr:
+    m = pl.col(col).str.extract_groups(pattern)
+    return m.struct.field("1").cast(pl.Int64) * 60 + m.struct.field("2").cast(pl.Int64)
+
+
+def build(df: pl.DataFrame, max_dt: int) -> tuple[pl.DataFrame, float, dict[str, int]]:
+    """Return (incompletion sample, mean air_yards of all window attempts, filter counts)."""
+    df = (
+        df.filter(pl.col("season_type") == "regular")
+        .with_columns(snap=mmss("text", SNAP_RE), display=mmss("clock.displayValue", DISPLAY_RE))
+        .sort("game_id", "sequenceNumber")
+    )
+    snaps = df.filter(pl.col("snap").is_not_null()).select(
+        "game_id",
+        "sequenceNumber",
+        pl.col("period").shift(-1).over("game_id").alias("next_period"),
+        pl.col("snap").shift(-1).over("game_id").alias("next_snap"),
+    )
+    for k in ("game_id", "sequenceNumber"):
+        assert df.schema[k] == snaps.schema[k], k
+    df = df.join(snaps, on=["game_id", "sequenceNumber"], how="left")
+    window = df.filter(
+        pl.col("pass_attempt").fill_null(False)
+        & ~pl.col("sack").fill_null(False)
+        & ~pl.col("penalty_flag").fill_null(False)
+        & pl.col("air_yards").is_not_null()
+    )
+    counts = {"window_attempts": window.height}
+    inc = window.filter((pl.col("type.text") == "Pass Incompletion") & ~pl.col("int").fill_null(False))
+    counts["incompletions"] = inc.height
+    inc = inc.filter(pl.col("snap").is_not_null() & (pl.col("next_period") == pl.col("period")))
+    counts["snap_pair_same_quarter"] = inc.height
+    inc = inc.with_columns(
+        dt=(pl.col("snap") - pl.col("next_snap")).cast(pl.Float64),
+        dt_display=(pl.col("snap") - pl.col("display")).cast(pl.Float64),
+        # Snap inside the last two minutes of a half (2nd or 4th quarter): the hurry-up window.
+        two_min=pl.col("period").is_in([2, 4]) & (pl.col("snap") <= TWO_MIN),
+    )
+    counts["dt_le_0"] = inc.filter(pl.col("dt") <= 0).height
+    counts["dt_gt_max"] = inc.filter(pl.col("dt") > max_dt).height
+    inc = inc.filter(pl.col("dt").is_between(1, max_dt))
+    counts["sample"] = inc.height
+    return inc, float(window["air_yards"].mean()), counts
+
+
+def wquantile(y: np.ndarray, w: np.ndarray, q: float) -> float:
+    o = np.argsort(y, kind="stable")
+    cw = np.cumsum(w[o])
+    return float(y[o][np.searchsorted(cw, q * cw[-1])])
+
+
+def estimates(y: np.ndarray, x: np.ndarray, w: np.ndarray, xbar_all: float) -> dict[str, float]:
+    sw = w.sum()
+    my, mx = (w * y).sum() / sw, (w * x).sum() / sw
+    b = (w * (x - mx) * (y - my)).sum() / (w * (x - mx) ** 2).sum()
+    a = my - b * mx
+    lo, hi = wquantile(y, w, 0.10), wquantile(y, w, 0.90)
+    k = (y >= lo) & (y <= hi)
+    return {
+        "mean": my,
+        "median": wquantile(y, w, 0.5),
+        "trim10": float((y[k] * w[k]).sum() / w[k].sum()),
+        "intercept": a,
+        "slope_per_air_yd": b,
+        "PROPOSED_at_window_mean_air": a + b * xbar_all,
+    }
+
+
+def fit(inc: pl.DataFrame, xbar_all: float, n_boot: int, seed: int) -> dict[str, tuple[float, float, float]]:
+    """Point estimates with 95% percentile CIs from a bootstrap over games."""
+    codes = inc["game_id"].rank("dense").cast(pl.Int64).to_numpy() - 1
+    n_games = int(codes.max()) + 1
+    y, x = inc["dt"].to_numpy(), inc["air_yards"].cast(pl.Float64).to_numpy()
+    point = estimates(y, x, np.ones_like(y), xbar_all)
+    rng = np.random.default_rng(seed)
+    draws: dict[str, list[float]] = {k: [] for k in point}
+    for _ in range(n_boot):
+        w = np.bincount(rng.integers(0, n_games, n_games), minlength=n_games).astype(float)[codes]
+        keep = w > 0
+        for k, v in estimates(y[keep], x[keep], w[keep], xbar_all).items():
+            draws[k].append(v)
+    return {k: (point[k], *np.percentile(draws[k], [2.5, 97.5])) for k in point}
+
+
+def show(label: str, sub: pl.DataFrame, xbar_all: float, n_boot: int, seed: int) -> None:
+    print(f"-- {label}: n={sub.height} games={sub['game_id'].n_unique()}")
+    for k, (p, lo, hi) in fit(sub, xbar_all, n_boot, seed).items():
+        print(f"   {k:>28}: {p:7.4f}  95% CI [{lo:7.4f}, {hi:7.4f}]")
+
+
+def report(season: int, data_dir: Path, n_boot: int, seed: int) -> None:
+    raw = load(data_dir, season)
+    inc, xbar_all, counts = build(raw, MAX_DT)
+    print(f"\n== {season} regular season ==")
+    print("filter counts:", counts)
+    print(f"mean air_yards: all window attempts {xbar_all:.3f}, sampled incompletions {inc['air_yards'].mean():.3f}")
+    print("run-off distribution (s, count):", inc["dt"].value_counts().sort("dt").rows())
+    disp = inc.filter(pl.col("dt_display").is_not_null())
+    print(
+        f"diagnostic, display clock: n={disp.height} share snap-display<=0 {(disp['dt_display'] <= 0).mean():.3f}, "
+        f"equal to run-off {(disp['dt_display'] == disp['dt']).mean():.3f}, "
+        f"mean snap-display on (0,{MAX_DT}] {disp.filter(pl.col('dt_display') > 0)['dt_display'].mean():.3f}"
+    )
+    show("primary sample", inc, xbar_all, n_boot, seed)
+    show("excluding the last 2 min of each half", inc.filter(~pl.col("two_min")), xbar_all, n_boot, seed)
+    show("MAX_DT = 20 s", build(raw, 20)[0], xbar_all, n_boot, seed)
+    bins = (
+        inc.with_columns(air_bin=(pl.col("air_yards").clip(-5, 30) // 5) * 5)
+        .group_by("air_bin")
+        .agg(pl.len().alias("n"), pl.col("dt").mean().round(3).alias("mean"), pl.col("dt").median().alias("median"))
+        .sort("air_bin")
+    )
+    print("by air_yards bin (lower edge, n, mean, median):", bins.rows())
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--data-dir", type=Path, required=True)
+    ap.add_argument("--seasons", type=int, nargs="+", default=[2026, 2025])
+    ap.add_argument("--boot", type=int, default=2000)
+    ap.add_argument("--seed", type=int, default=20261213)
+    args = ap.parse_args()
+    print(f"NFL _PASS_TIME_ELAPSED (nflfastR): {NFL_PASS_TIME_ELAPSED}  bootstrap reps: {args.boot}")
+    for season in args.seasons:
+        report(season, args.data_dir, args.boot, args.seed)
+
+
+if __name__ == "__main__":
+    main()
