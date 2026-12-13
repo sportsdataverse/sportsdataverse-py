@@ -947,9 +947,10 @@ def nba_tracking_shot_diet_value(
         join_keys = [c for c in id_keys if c in cs.columns and c in pu.columns]
         for k in join_keys:
             assert cs.schema[k] == pu.schema[k], f"{k} dtype mismatch before cs/pu join"
-        pu_labels = [c for c in ("player_name", "position_bucket") if c in pu.columns and c not in join_keys]
+        pu_labels = [c for c in ("player_name", "position_bucket") if c in pu.columns]
         pu_extra = pu.select([*join_keys, *pu_labels, "pu_fga", "pu_pts", "pu_pts_oe"])
-        out = cs.join(pu_extra, on=join_keys, how="full", coalesce=True, suffix="_pu")
+        # nulls_equal: a team_id that failed to parse is null on both sides; still one player.
+        out = cs.join(pu_extra, on=join_keys, how="full", coalesce=True, nulls_equal=True, suffix="_pu")
         both = [c for c in pu_labels if f"{c}_pu" in out.columns]
         out = out.with_columns(pl.coalesce(c, f"{c}_pu").alias(c) for c in both).drop(f"{c}_pu" for c in both)
     elif cs.height > 0:

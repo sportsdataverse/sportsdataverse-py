@@ -75,12 +75,14 @@ def test_shot_diet_joins_on_ids_when_names_differ():
         [1626171, "Bobby Portis", 1610612741, 120.0, 140.0],
         [202685, "Jonas Valančiūnas", 1610612761, 40.0, 38.0],
         [201939, "Stephen Curry", 1610612744, 200.0, 260.0],
+        [1630173, "Precious Achiuwa", None, 20.0, 22.0],  # team id missing on both sides
     ]
     pu_rows = [
         [1626171, "Bobby Portis Jr.", 1610612741, 90.0, 80.0],
         [202685, "Jonas Valanciunas", 1610612761, 30.0, 30.0],
         [201939, "Stephen Curry", 1610612744, 250.0, 290.0],
         [1628369, "Jayson Tatum", 1610612738, 50.0, 45.0],  # pull-up only
+        [1630173, "Precious Achiuwa", None, 10.0, 8.0],
     ]
 
     def payload(prefix, rows):
@@ -93,9 +95,9 @@ def test_shot_diet_joins_on_ids_when_names_differ():
         return payload("PULL_UP", pu_rows)
 
     out = nba_tracking_shot_diet_value(2017, by_position=False, _get_fn=fake_get)
-    assert out.height == 4
+    assert out.height == 5
     rows = {r["player_id"]: r for r in out.iter_rows(named=True)}
-    for pid, name in (("1626171", "Bobby Portis"), ("202685", "Jonas Valančiūnas")):
+    for pid, name in (("1626171", "Bobby Portis"), ("202685", "Jonas Valančiūnas"), ("1630173", "Precious Achiuwa")):
         r = rows[pid]
         assert r["player_name"] == name  # catch-&-shoot spelling wins
         assert r["cs_fga"] is not None and r["pu_fga"] is not None
