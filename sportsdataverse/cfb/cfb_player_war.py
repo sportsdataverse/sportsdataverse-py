@@ -160,6 +160,9 @@ QB_PLAY_SHARE: float = 0.10
 #: does (owner decision A, 2026-12-13; ``tools/models/cfb_player_war/README.md``, "Model card").
 _QBS_FROM_PASS_MODEL = True
 
+#: A sack: ``cfb_pbp``'s ``sack`` flag misses "Sack Touchdown" rows (its ``sack_vec`` counts them).
+_SACK = pl.col("sack").fill_null(False) | (pl.col("type.text") == "Sack Touchdown").fill_null(False)
+
 #: Usage shares that set each season's replacement depth: per pool, the fewest players (ranked as nflWAR ranks
 #: them) whose targets or rushes reach the share are above replacement, the rest are replacement level. Each
 #: share is what nflWAR's own depth (RB 3, WR 4, TE 2, WR+TE rushers 1, x 32 teams) covers in the NFL, the
@@ -297,11 +300,13 @@ def _fbs_flags(schedule: pl.DataFrame) -> pl.DataFrame:
 
 
 def _int_ids(frame: pl.DataFrame, col: str) -> pl.Expr:
-    """``col`` cast to Int64 (NaN reads null). Raises if the cast nulls a value that was there, which would
-    otherwise merge a game's drives into one resampling cluster."""
-    c = pl.col(col).fill_nan(None) if frame.schema[col].is_float() else pl.col(col)
+    """``col`` cast to Int64 (NaN reads null). Raises if the cast nulls a value that was there or changes it (a
+    fractional float truncates), which would otherwise merge a game's drives into one resampling cluster."""
+    is_float = frame.schema[col].is_float()
+    c = pl.col(col).fill_nan(None) if is_float else pl.col(col)
     cast = c.cast(pl.Int64, strict=False)
-    lost = frame.select((cast.is_null() & c.is_not_null()).sum()).item()
+    changed = (cast.cast(pl.Float64) != c) if is_float else pl.lit(False)
+    lost = frame.select(((cast.is_null() & c.is_not_null()) | changed.fill_null(False)).sum()).item()
     if lost:
         raise ValueError(f"pbp {col} has {lost} value(s) that are not integer ids")
     return cast
@@ -425,7 +430,8 @@ def _touchdown_wpa(frame: pl.DataFrame) -> pl.DataFrame:
     touchdown (:data:`_TD_OFFENSE`, :data:`_TD_DEFENSE`; read from the type, as ESPN's score can lag a row; the
     scorer is the side the score moved 6-8 points for, else the type's) is valued instead at the state before
     the try (:func:`_touchdown_value`). A touchdown with a null chained WPA (the last row of a truncated feed)
-    stays null.
+    stays null, and one that ends regulation and decides the game keeps its chained WPA: it has no try (NCAA
+    8-3-2-a) and the chain already takes the result.
 
     ``try_wpa`` (offense view, null elsewhere) is what that left out: the try and any penalty walked off before
     the kickoff, and when ESPN's score never moves on the touchdown row or the next (39 touchdowns in 2026), the
@@ -442,8 +448,17 @@ def _touchdown_wpa(frame: pl.DataFrame) -> pl.DataFrame:
     by_score = pl.when(moved.is_between(6, 8)).then(True).when(moved.is_between(-8, -6)).then(False)
     is_td = pl.col("type.text").is_in(_TD_OFFENSE + _TD_DEFENSE).fill_null(False)
     off = is_td & pl.coalesce(by_score, pl.col("type.text").is_in(_TD_OFFENSE))
+    # NCAA 8-3-2-a: a touchdown on the game's last play in regulation that decides it has no try, so its chained
+    # WPA (the result minus wp_before) is already the touchdown's value
+    real = pl.col("type.text").fill_null("") != "Timeout"
+    at_last = pl.col("_seq") == pl.when(real).then(pl.col("_seq")).max().over("game_id")
+    scorer = pl.when(off).then(1.0).otherwise(-1.0) * pl.col("pos_score_diff_start").cast(pl.Float64) + 6.0
+    walk_off = at_last & (pl.col("period") == 4) & (pl.col("end.TimeSecsRem") <= 0) & ((scorer > 0) | (scorer < -2))
+    revalue = is_td & ~walk_off.fill_null(False)
     stray = ~is_td & by_score.is_not_null() & pl.col("scrimmage_play").fill_null(False)
-    frame = frame.with_columns(off.alias("_td_off"), (is_td & ~off).alias("_td_def"), stray.alias("_stray"))
+    frame = frame.with_columns(
+        (revalue & off).alias("_td_off"), (revalue & ~off).alias("_td_def"), stray.alias("_stray")
+    )
     td = frame.filter(
         (pl.col("_td_off") | pl.col("_td_def")) & pl.col("wp_before_naive").is_not_null() & pl.col("wpa").is_not_null()
     )
@@ -587,7 +602,7 @@ def _derive_air_yac_wpa(plays: pl.DataFrame) -> pl.DataFrame:
     """
     is_pass = (
         (pl.col("pass_attempt").fill_null(False) == True)  # noqa: E712
-        & (pl.col("sack").fill_null(False) == False)  # noqa: E712
+        & ~_SACK
         & pl.col("air_yards").is_not_null()
     )
     plays = plays.with_columns(is_pass.alias("_ay"))
@@ -674,7 +689,7 @@ def _plays(season_pbp: pl.DataFrame) -> pl.DataFrame:
             (flag("scrimmage_play") == True) & (flag("penalty_no_play") == False) & (pl.col("fbs_offense") == True)  # noqa: E712
         )
         .with_columns(
-            pl.when(flag("sack"))
+            pl.when(_SACK)
             .then(pl.lit("sack"))
             .when(flag("pass_attempt"))
             .then(pl.lit("pass"))
@@ -784,19 +799,35 @@ def _model_frames(
     return pass_df, rush_df
 
 
+def _labels(frames: list[tuple[pl.DataFrame, pl.DataFrame]], war: pl.DataFrame) -> pl.DataFrame:
+    """Each rated player's name and team (:func:`labels`) from the frames his WAR was fit on: the first fit's,
+    and in ``split`` the QBs' from the pass frame (the last)."""
+    out = labels(*frames[0])
+    if len(frames) == 1:
+        return out
+    qbs = war.filter(pl.col("position") == "QB")["player_id"]
+    return pl.concat(
+        [
+            out.filter(~pl.col("player_id").is_in(qbs.implode())),
+            labels(*frames[-1]).filter(pl.col("player_id").is_in(qbs.implode())),
+        ]
+    )
+
+
 def _supported(season: int, season_pbp: pl.DataFrame) -> tuple[str, str]:
     """The richest model set the season supports, and why it is not richer (empty for ``split``)."""
     if season < _POSITIONS_FROM:
         return "qb", f"rosters carry no positions before {_POSITIONS_FROM}"
+    # the split frame keeps a completion only with its air yards and direction (_model_frames)
     comp = season_pbp.filter(
         (pl.col("fbs_offense") == True)  # noqa: E712
         & (pl.col("scrimmage_play").fill_null(False) == True)  # noqa: E712
         & (pl.col("pass_attempt").fill_null(False) == True)  # noqa: E712
-        & (pl.col("sack").fill_null(False) == False)  # noqa: E712
+        & ~_SACK
         & (pl.col("completion") == True)  # noqa: E712
-    )["air_yards"]
-    if comp.is_empty() or comp.is_not_null().mean() < 0.5:
-        return "pass", "it has air yards on under half its completions"
+    ).select(pl.col("air_yards").is_not_null() & pl.col("pass_direction").is_not_null())
+    if comp.is_empty() or comp.to_series().mean() < 0.5:
+        return "pass", "it has air yards and a pass direction on under half its completions"
     return "split", ""
 
 
@@ -870,7 +901,6 @@ def _one_season(
         _LOG.info("cfb_player_war: %s %s replacement depth %s (n_teams %s)", season, ms, depth, n)
         specs.append(_spec(ms, n, depth, qbs_only=k > 0))
     n_teams = specs[0].n_teams
-    pass_df, rush_df = frames[-1]  # the pass frame holds every play the split frame does
 
     def fit(fs: list[tuple[pl.DataFrame, pl.DataFrame]], held: tuple) -> tuple[pl.DataFrame, tuple]:
         out = [_season_war(p, r, h, sp) for (p, r), h, sp in zip(fs, held, specs, strict=True)]
@@ -897,7 +927,7 @@ def _one_season(
         .agg(pl.col("pos_team").mode().sort().first().alias("team_name"))
     )
     return (
-        war.join(labels(pass_df, rush_df), on="player_id", how="left", maintain_order="left")
+        war.join(_labels(frames, war), on="player_id", how="left", maintain_order="left")
         .join(names, on="team", how="left", maintain_order="left")
         .with_columns(
             pl.col("player_id").cast(pl.Int64),

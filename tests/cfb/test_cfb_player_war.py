@@ -29,14 +29,13 @@ RANEF_TOL = 1e-6
 
 
 def _inputs(tag: str, max_week: int | None = None) -> tuple[pl.DataFrame, pl.DataFrame, pl.DataFrame]:
-    season = int(tag[:4])
     pbp = pl.read_parquet(FIXTURES / f"pbp_{tag}.parquet")
     if max_week is not None:
         pbp = pbp.filter(pl.col("week") <= max_week)
     return (
         pbp,
-        pl.read_parquet(FIXTURES / f"rosters_{season}.parquet"),
-        pl.read_parquet(FIXTURES / f"schedule_{season}.parquet"),
+        pl.read_parquet(FIXTURES / f"rosters_{tag}.parquet"),
+        pl.read_parquet(FIXTURES / f"schedule_{tag}.parquet"),
     )
 
 
@@ -435,7 +434,9 @@ def test_score_without_a_touchdown_goes_on_no_player(prepared_2026: pl.DataFrame
     assert stray.height >= 3
     assert stray["wpa"].null_count() == stray.height and stray["try_wpa"].null_count() == 0
     tds = prepared_2026.filter(~untyped & pl.col("wp_before_naive").is_not_null())
-    assert tds["wpa"].null_count() == tds.filter(pl.col("try_wpa").is_null()).height
+    # a touchdown without a try_wpa has no wpa either, or ends regulation (test_game_ending_touchdown_keeps_the_result)
+    kept = tds.filter(pl.col("try_wpa").is_null() & pl.col("wpa").is_not_null())
+    assert ((kept["period"] == 4) & (kept["end.TimeSecsRem"] <= 0)).all()
 
 
 def test_touchdown_with_null_wpa_stays_null(prepared_2026: pl.DataFrame) -> None:
@@ -765,3 +766,108 @@ def test_unconverged_fit_warns(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(MODULE, "fit_varying_intercepts", lambda *a, **k: replace(real(*a, **k), converged=False))
     with pytest.warns(RuntimeWarning, match="did not converge"):
         cfb_player_war(*_two_weeks())
+
+
+def test_fractional_drive_id_raises() -> None:
+    """A drive id whose Int64 cast changes it (1.5 truncates to 1) raises rather than merge two drives into one
+    resampling cluster; a NaN reads null and whole floats pass."""
+    with pytest.raises(ValueError, match="not integer ids"):
+        MODULE._int_ids(pl.DataFrame({"d": [1.0, 1.5]}), "d")
+    ok = pl.DataFrame({"d": [1.0, float("nan"), 2.0]})
+    assert ok.select(MODULE._int_ids(ok, "d")).to_series().to_list() == [1, None, 2]
+
+
+def test_game_ending_touchdown_keeps_the_result(prepared_2026: pl.DataFrame) -> None:
+    """A touchdown on the game's last play at 0:00 of the fourth quarter that decides the game has no try (NCAA
+    8-3-2-a): it keeps its chained WPA, the result minus its WP. One the try could still change (the scorer one
+    point down after the six) is valued before the try as any other. 2026: 11 touchdowns end regulation, 10 of
+    them decided."""
+    real = pl.col("type.text").fill_null("") != "Timeout"
+    last = prepared_2026.filter(real).group_by("game_id").agg(pl.col("_seq").max().alias("_seq"))
+    row = (
+        prepared_2026.join(last, on=["game_id", "_seq"])
+        .filter(pl.col("wpa").is_not_null() & pl.col("wp_before_naive").is_not_null())
+        .sort("game_id")
+        .row(0, named=True)
+    )
+    game = prepared_2026.filter(pl.col("game_id") == row["game_id"]).drop("try_wpa")
+    at = pl.col("_seq") == row["_seq"]
+
+    def ending(trailing_by: int) -> dict:
+        frame = game.with_columns(
+            pl.when(at).then(pl.lit("Passing Touchdown")).otherwise(pl.col("type.text")).alias("type.text"),
+            pl.when(at).then(4).otherwise(pl.col("period")).cast(game.schema["period"]).alias("period"),
+            pl.when(at)
+            .then(0)
+            .otherwise(pl.col("end.TimeSecsRem"))
+            .cast(game.schema["end.TimeSecsRem"])
+            .alias("end.TimeSecsRem"),
+            pl.when(at)
+            .then(-trailing_by)
+            .otherwise(pl.col("pos_score_diff_start"))
+            .cast(game.schema["pos_score_diff_start"])
+            .alias("pos_score_diff_start"),
+        )
+        return MODULE._touchdown_wpa(frame).filter(at).row(0, named=True)
+
+    won = ending(3)
+    assert won["wpa"] == row["wpa"] and won["try_wpa"] is None
+    tied = ending(7)
+    assert tied["try_wpa"] is not None and tied["wpa"] != pytest.approx(row["wpa"], abs=1e-9)
+
+
+def test_sack_touchdown_is_a_sack(prepared_2026: pl.DataFrame) -> None:
+    """A "Sack Touchdown" row is a sack in the models even when ``cfb_pbp``'s ``sack`` flag misses it (its
+    ``sack_vec`` counts the type). No 2004-2026 release carries the type yet."""
+    sack = prepared_2026.filter(pl.col("sack").fill_null(False) & pl.col("fbs_offense")).head(1)
+    st = sack.with_columns(pl.lit(False).alias("sack"), pl.lit("Sack Touchdown").alias("type.text"))
+    assert MODULE._plays(st)["_play"].to_list() == ["sack"]
+
+
+def test_split_needs_air_yards_and_direction(prepared_2026: pl.DataFrame) -> None:
+    """``auto`` picks ``split`` only when at least half the completions carry both what the split frame keeps a
+    completion on (air yards and a pass direction); without directions it falls to ``pass``, and an explicit
+    ``split`` raises."""
+    assert MODULE._supported(2026, prepared_2026)[0] == "split"
+    no_dir = prepared_2026.with_columns(
+        pl.lit(None, dtype=prepared_2026.schema["pass_direction"]).alias("pass_direction")
+    )
+    assert MODULE._supported(2026, no_dir) == (
+        "pass",
+        "it has air yards and a pass direction on under half its completions",
+    )
+    pbp, rosters, sched = _two_weeks()
+    pbp = pbp.with_columns(pl.lit(None, dtype=pbp.schema["pass_direction"]).alias("pass_direction"))
+    with pytest.raises(ValueError, match="cannot fit model_set='split'"):
+        cfb_player_war(pbp, rosters, sched, model_set="split")
+
+
+def test_labels_come_from_the_frames_each_player_was_fit_on() -> None:
+    """In ``split`` a receiver's name and team come from the split frames and a QB's from the pass frames."""
+
+    def frames(team: str) -> tuple[pl.DataFrame, pl.DataFrame]:
+        p = pl.DataFrame(
+            {
+                "passer_id": ["Q1"],
+                "passer_player_name": [f"QB {team}"],
+                "receiver_id": ["R1"],
+                "receiver_player_name": [f"WR {team}"],
+                "posteam": [team],
+            }
+        )
+        r = pl.DataFrame(
+            {
+                "rusher_id": ["Q1"],
+                "rusher_player_name": [f"QB {team}"],
+                "passer_player_name": [None],
+                "is_sack": [0],
+                "posteam": [team],
+            },
+            schema_overrides={"passer_player_name": pl.String},
+        )
+        return p, r
+
+    war = pl.DataFrame({"player_id": ["Q1", "R1"], "position": ["QB", "WR"]})
+    got = MODULE._labels([frames("SPLIT"), frames("PASS")], war).sort("player_id")
+    assert got.select("player_id", "team").rows() == [("Q1", "PASS"), ("R1", "SPLIT")]
+    assert MODULE._labels([frames("PASS")], war).sort("player_id")["team"].to_list() == ["PASS", "PASS"]

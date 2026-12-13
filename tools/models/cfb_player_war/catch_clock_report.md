@@ -67,7 +67,7 @@ percentile intervals from a bootstrap that resamples games.
 |---|---|---|
 | mean run-off | 5.4298 | [5.3817, 5.4802] |
 | median | 5 | [5, 5] |
-| 10% trimmed mean | 5.1877 | [5.1594, 5.3696] |
+| 10% trimmed mean (by cumulative weight, exactly 10% per tail) | 5.2350 | [5.1924, 5.2802] |
 | intercept | 4.8775 | [4.8118, 4.9424] |
 | slope (s per air yard) | 0.0439 | [0.0408, 0.0471] |
 | **line at the non-zero-YAC completions' mean air yards** | **5.0972** | [5.0422, 5.1531] |

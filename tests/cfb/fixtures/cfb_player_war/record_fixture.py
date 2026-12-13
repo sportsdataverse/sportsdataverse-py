@@ -5,9 +5,9 @@ Writes, next to this file, for one season through ``max_week``:
 * ``pbp_<season>_w01_<max_week>.parquet``: every row of the regular-season games whose home team is in the
   SEC or the Big Ten (all their opponents' plays too), with the columns :func:`cfb_player_war` reads plus
   ``fixed_drive``, ``pass`` and ``penalty_declined``, in the release's row order;
-* ``rosters_<season>.parquet``: ``season``, ``athlete_id`` and ``position_abbreviation``, every listing of
+* ``rosters_<season>_w01_<max_week>.parquet``: ``season``, ``athlete_id`` and ``position_abbreviation``, every listing of
   each player in that pbp (so the most-listed rule sees them all);
-* ``schedule_<season>.parquet``: those games' schedule rows (the FBS and neutral-site flags).
+* ``schedule_<season>_w01_<max_week>.parquet``: those games' schedule rows (the FBS and neutral-site flags).
 
 Usage::
 
@@ -20,7 +20,6 @@ downloading it, and attaches the season type as ``load_cfb_pbp`` does.
 from __future__ import annotations
 
 import argparse
-import warnings
 from pathlib import Path
 
 import polars as pl
@@ -47,7 +46,7 @@ def main(season: int, max_week: int, data_dir: Path | None) -> None:
         pbp = _attach_season_type(pl.read_parquet(data_dir / f"espn_cfb_pbp_play_by_play_{season}.parquet"))
     missing = sorted(set(PBP_COLUMNS) - set(pbp.columns))
     if missing:
-        warnings.warn(f"{season}: the play-by-play lacks {missing}; cfb_player_war rejects this fixture", stacklevel=1)
+        raise ValueError(f"{season}: the play-by-play lacks {missing}; cfb_player_war would reject this fixture")
     cols = [c for c in (*PBP_COLUMNS, *EXTRA) if c in pbp.columns]
     pbp = pbp.select(cols).filter(pl.col("game_id").is_in(games.implode()))
     tag = f"{season}_w01_{max_week:02d}"
@@ -59,11 +58,11 @@ def main(season: int, max_week: int, data_dir: Path | None) -> None:
         .filter(pl.col("athlete_id").is_in(ids.unique().implode()))
         .sort(["athlete_id", "position_abbreviation"])
     )
-    rosters.write_parquet(HERE / f"rosters_{season}.parquet", compression="gzip", compression_level=9)
+    rosters.write_parquet(HERE / f"rosters_{tag}.parquet", compression="gzip", compression_level=9)
     keep = ("game_id", "season", "week", "season_type", "home_id", "away_id", "home_division", "away_division")
     sched.filter(pl.col("game_id").is_in(games.implode())).select(
         *keep, "home_conference", "neutral_site"
-    ).write_parquet(HERE / f"schedule_{season}.parquet", compression="gzip", compression_level=9)
+    ).write_parquet(HERE / f"schedule_{tag}.parquet", compression="gzip", compression_level=9)
     print(tag, pbp.shape, rosters.shape, games.len())
 
 

@@ -19,9 +19,9 @@ Captured 2026-12-13. Used by `tests/cfb/test_cfb_player_war.py`.
 | `pbp_2026_w01_04.parquet` | the same for 2026 (100 games, 17,168 rows, 55 columns) | `record_fixture.py 2026 4` |
 | `pbp_2008_w01_04.parquet` | the same for 2008 (58 games, 9,739 rows, 54 columns: the asset has no `fixed_drive`) | `record_fixture.py 2008 4` |
 | `pbp_2004_w01_02.parquet` | the same for 2004, weeks 1-2 (18 games, 3,215 rows, 54 columns) | `record_fixture.py 2004 2` |
-| `rosters_<season>.parquet` | `season`, `athlete_id` (Int64), `position_abbreviation` from `load_cfb_rosters`, every listing of each player in that pbp: 1,374 / 1,517 / 867 / 378 rows | `record_fixture.py` |
-| `schedule_<season>.parquet` | those games' `load_cfb_schedule` rows: ids, week, season type, `home_division` / `away_division`, `home_conference`, `neutral_site` | `record_fixture.py` |
-| `golden_lme4_<tag>_models.csv` | every REML fit `cfb_player_war` makes on the fixture (3 in 2024, 4 in 2026, 2 in 2008), refit by `lmer`: each random-effect SD (`g0` passer or rusher, then the other factors in the order the fitter gets them), the residual SD, nobs and the REML criterion | `dump_frames.py`, then `record_golden.R` |
+| `rosters_<tag>.parquet` | `season`, `athlete_id` (Int64), `position_abbreviation` from `load_cfb_rosters`, every listing of each player in that pbp: 1,374 / 1,517 / 867 / 378 rows | `record_fixture.py` |
+| `schedule_<tag>.parquet` | those games' `load_cfb_schedule` rows: ids, week, season type, `home_division` / `away_division`, `home_conference`, `neutral_site` | `record_fixture.py` |
+| `golden_lme4_<tag>_models.csv` | every REML fit `cfb_player_war` makes on the fixture (3 in 2024, 6 in 2026, 2 in 2008), refit by `lmer`: each random-effect SD (`g0` passer or rusher, then the other factors in the order the fitter gets them), the residual SD, nobs and the REML criterion | `dump_frames.py`, then `record_golden.R` |
 | `golden_lme4_<tag>_ranef.csv` | the same fits' conditional modes (`ranef`): `fit`, `group` (`g0`..), `level` (the fitter's integer code) and `value` | `record_golden.R` |
 | `frame_2026_all_w01_04_air.parquet` | one model frame above 1,500 levels: the 2026 weeks 1-4 air model over every FBS offense (15,909 plays, 10 fixed-effect columns, 1,688 levels: passers, receivers, defenses), as `dump_frames.py` writes it (`y`, `x0..`, `g0..`) | `dump_frames.py 2026_all_w01_04`, fit 0 |
 | `golden_lme4_2026_all_w01_04_air_*.csv` | that frame refit by `lmer` (q 1,688; lme4 1.1 s, the Python fitter about 25 s on this box) | `record_golden.R` |

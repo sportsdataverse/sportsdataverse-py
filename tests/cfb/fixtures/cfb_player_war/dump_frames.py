@@ -28,6 +28,8 @@ HERE = Path(__file__).parent
 
 def main(tag: str, out: Path) -> None:
     out.mkdir(parents=True, exist_ok=True)
+    for old in out.glob(f"{tag}_fit*"):  # a refit with fewer fits must not leave a stale one behind
+        old.unlink()
     season = int(tag[:4])
     real = MODULE.fit_varying_intercepts
     calls: list[int] = []
@@ -52,7 +54,7 @@ def main(tag: str, out: Path) -> None:
     else:
         inputs = tuple(
             pl.read_parquet(HERE / f"{kind}_{name}.parquet")
-            for kind, name in (("pbp", tag), ("rosters", season), ("schedule", season))
+            for kind, name in (("pbp", tag), ("rosters", tag), ("schedule", tag))
         )
     MODULE.cfb_player_war(*inputs)
     print(tag, len(calls), "fits")

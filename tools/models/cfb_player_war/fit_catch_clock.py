@@ -20,7 +20,7 @@ snap to dead ball, so a longer run-off is clock-keeping (a late stop, a missed s
 of 20, 30 and 60 s and no cap are reported as a sensitivity.
 
 Estimate. Mean run-off (the expected clock decrement), with the median and a 10% trimmed mean as
-robustness checks, and an OLS line on ``air_yards``. The proposed constant is that line evaluated at
+robustness checks (the trim by cumulative weight, exactly 10% per tail), and an OLS line on ``air_yards``. The proposed constant is that line evaluated at
 the mean ``air_yards`` of the completions with non-zero yards after the catch, the only passes whose
 WPA the constant moves: an incompletion's air WPA is its whole WPA, and a zero-YAC catch is all air.
 95% CIs are percentile intervals from a bootstrap that resamples games.
@@ -29,6 +29,7 @@ WPA the constant moves: an incompletion's air WPA is its whole WPA, and a zero-Y
 from __future__ import annotations
 
 import argparse
+import os
 import urllib.request
 from pathlib import Path
 
@@ -61,8 +62,10 @@ COLS = [
 
 def load(data_dir: Path, season: int) -> pl.DataFrame:
     path = data_dir / f"espn_cfb_pbp_play_by_play_{season}.parquet"
-    if not path.exists():
-        urllib.request.urlretrieve(f"{BASE}/play_by_play_{season}.parquet", path)
+    if not path.exists():  # a partial download never takes the cached name (as derive_depth.fetch)
+        part = path.with_suffix(f".part{os.getpid()}")
+        urllib.request.urlretrieve(f"{BASE}/play_by_play_{season}.parquet", part)
+        os.replace(part, path)
     return pl.read_parquet(path, columns=COLS)
 
 
@@ -122,17 +125,31 @@ def wquantile(y: np.ndarray, w: np.ndarray, q: float) -> float:
     return float(y[o][np.searchsorted(cw, q * cw[-1])])
 
 
+def trimmed_mean(y: np.ndarray, w: np.ndarray, tail: float = 0.10) -> float:
+    """Weighted mean of ``y`` without the lowest and highest ``tail`` of the total weight. An observation that
+    straddles a cut keeps only its weight inside, so exactly ``tail`` goes from each end, ties included."""
+    o = np.argsort(y, kind="stable")
+    ys, ws = y[o], w[o]
+    hi_c = np.cumsum(ws)
+    lo_c, total = hi_c - ws, hi_c[-1]
+    kept = np.clip(np.minimum(hi_c, (1 - tail) * total) - np.maximum(lo_c, tail * total), 0.0, None)
+    return float((ys * kept).sum() / kept.sum())
+
+
+# self-check: 10 equal weights drop one per tail; a tie at the cut is cut partway, not kept whole
+assert trimmed_mean(np.arange(1.0, 11.0), np.ones(10)) == 5.5
+assert abs(trimmed_mean(np.array([0.0, 0.0, 1.0, 1.0, 1.0]), np.ones(5)) - 2.5 / 4) < 1e-12
+
+
 def estimates(y: np.ndarray, x: np.ndarray, w: np.ndarray, xbar_all: float) -> dict[str, float]:
     sw = w.sum()
     my, mx = (w * y).sum() / sw, (w * x).sum() / sw
     b = (w * (x - mx) * (y - my)).sum() / (w * (x - mx) ** 2).sum()
     a = my - b * mx
-    lo, hi = wquantile(y, w, 0.10), wquantile(y, w, 0.90)
-    k = (y >= lo) & (y <= hi)
     return {
         "mean": my,
         "median": wquantile(y, w, 0.5),
-        "trim10": float((y[k] * w[k]).sum() / w[k].sum()),
+        "trim10": trimmed_mean(y, w),
         "intercept": a,
         "slope_per_air_yd": b,
         "PROPOSED_at_yac_catch_mean_air": a + b * xbar_all,
