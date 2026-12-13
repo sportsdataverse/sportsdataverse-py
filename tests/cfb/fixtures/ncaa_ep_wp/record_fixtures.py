@@ -9,7 +9,9 @@ from __future__ import annotations
 
 import gzip
 import json
+import shutil
 import sys
+import tempfile
 from pathlib import Path
 
 import polars as pl
@@ -25,7 +27,7 @@ GAMES = [
     (1735920, 2019, 401112224),
 ]
 #: NCAA payload only, for the rule tests (not in the ESPN reference): 5336765 has two onside kicks the kicking
-#: team recovers; 689482 (2014, five overtimes) prints its OT snaps and titles its OT drives "0 - 0".
+#: team recovers; 689482 (2013, five overtimes) prints its OT snaps and titles its OT drives "0 - 0".
 PAYLOAD_ONLY = [5336765, 689482]
 PAYLOAD_KEYS = (
     "contest_id",
@@ -56,20 +58,30 @@ ESPN_COLS = {
 }
 
 
-def _payload(raw: Path, cid: int) -> None:
+def _payload(raw: Path, cid: int, out: Path) -> None:
     with gzip.open(raw / "mfb" / "json" / f"{cid}.json.gz", "rt", encoding="utf-8") as fh:
         payload = json.load(fh)
     keep = {k: payload.get(k) for k in PAYLOAD_KEYS}
-    with gzip.open(HERE / f"ncaa_{cid}.json.gz", "wt", encoding="utf-8") as fh:
+    with gzip.open(out / f"ncaa_{cid}.json.gz", "wt", encoding="utf-8") as fh:
         json.dump(keep, fh, separators=(",", ":"))
 
 
 def main(raw: Path) -> None:
+    # every file is written to a staging folder first and replaces the committed set only once
+    # both sources (the NCAA payloads and ESPN) are in, so a failure leaves no mixed fixtures
+    with tempfile.TemporaryDirectory() as tmp:
+        stage = Path(tmp)
+        _record(raw, stage)
+        for f in stage.iterdir():
+            shutil.copyfile(f, HERE / f.name)
+
+
+def _record(raw: Path, stage: Path) -> None:
     for cid in PAYLOAD_ONLY:
-        _payload(raw, cid)
+        _payload(raw, cid, stage)
     frames = []
     for cid, _season, gid in GAMES:
-        _payload(raw, cid)
+        _payload(raw, cid, stage)
         proc = CFBPlayProcess(gameId=gid)
         proc.espn_cfb_pbp()
         proc.run_processing_pipeline(fourth_down_probs=False, two_pt_probs=False)
@@ -77,7 +89,7 @@ def main(raw: Path) -> None:
         frames.append(
             plays.select(list(ESPN_COLS)).rename(ESPN_COLS).with_columns(espn_game_id=pl.lit(gid, dtype=pl.Int64))
         )
-    pl.concat(frames).write_parquet(HERE / "espn_reference.parquet")
+    pl.concat(frames).write_parquet(stage / "espn_reference.parquet")
 
 
 if __name__ == "__main__":

@@ -19,7 +19,7 @@ against the ESPN processor (`CFBPlayProcess`) on the same games. Captured 2026-1
 | 1735311 | 401112223 | 2019 | Army at Michigan | double overtime |
 | 1735920 | 401112224 | 2019 | Michigan at Wisconsin | regulation; a two-point try written "attempt ... good" |
 | 5336765 | - | 2024 | Illinois vs Purdue | NCAA payload only, for the rule tests: two onside kicks the kicking team recovers |
-| 689482 | - | 2014 | Stony Brook at Buffalo | NCAA payload only, for the rule tests: five overtimes printed, OT drives titled "0 - 0" |
+| 689482 | - | 2013 | Stony Brook at Buffalo | NCAA payload only, for the rule tests: five overtimes printed, OT drives titled "0 - 0" |
 
 - `ncaa_<contest>.json.gz`: the ncaa-mfb-football-raw payload (`mfb/json/<contest>.json.gz`), cut to the keys
   `to_cfbfastr` reads: `contest_id`, `season`, `espn_game_id`, `pbp`, `drives`, `linescore`, `drive_titles`,
@@ -35,9 +35,10 @@ Snaps and kickoffs are matched on period, offense side, kind (snap, kickoff, or 
 timeout or period marker), down, distance (goal to go as yards to goal) and yards to goal (a kickoff on side
 alone), then the nearest clock within 180 s (NCAA pages print the clock on only some snaps); when several
 NCAA rows find one ESPN row the nearest clock keeps it. ESPN files a try on its touchdown's row, so an NCAA
-touchdown takes on the EPA and WPA of the try printed after it. The gates (match rate, matched count, r and
-MAE of start, end and change of EP and WP, and the signed bias of start EP and WP, which must keep its
-sign when above 0.001) are the values observed at capture, rounded toward the measured side. The ESPN rows left unmatched are
+touchdown adds the EPA and WPA `add_ep_wp` returned for the try printed after it. The gates (match rate,
+matched count, r and MAE of start, end and change of EP and WP, and the bias of start EP and WP: both
+bounded in size, EP's also keeping its sign when above 0.001) are the values observed at capture, rounded
+toward the measured side. The ESPN rows left unmatched are
 pinned by (period, clock, down, distance, yards to goal); a new one fails the test. 1735311's overtime snaps
 have their own gate; 5336767's synthesized overtime rows are compared per possession.
 

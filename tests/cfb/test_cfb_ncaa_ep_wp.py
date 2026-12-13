@@ -339,7 +339,7 @@ def test_to_cfbfastr_numbers_overtime_periods_on_pages_that_print_ot_snaps():
 
 
 def test_to_cfbfastr_walks_printed_overtime_to_the_final_without_rebuilding_it():
-    # Buffalo vs Stony Brook 2014, 26-23 in five overtimes: the page prints every OT snap but
+    # Buffalo vs Stony Brook 2013, 26-23 in five overtimes: the page prints every OT snap but
     # titles the OT drives "0 - 0", and its scoring summary carries the OT running score
     plays = _ncaa(689482)
     assert not plays["ot_synthesized"].fill_null(False).any()  # nothing rebuilt a second time
@@ -442,25 +442,19 @@ def _ncaa_rows(cid: int, periods: pl.Expr) -> pl.DataFrame:
     plays = plays.with_columns(_clock=s["_clock"].round(0), _kick=s["_kick"], _try=s["_try"], _live=live)
     nxt = {
         c: pl.when(pl.col("_live") == True).then(pl.col(c)).shift(-1).backward_fill()
-        for c in ("_try", "ep_before", "ep_after", "wp_after")
-    }  # noqa: E712
-    td = (pl.col("_live") == True) & (pl.col("_try") == False) & (nxt["_try"] == True)  # noqa: E712
-    return (
-        plays.with_columns(
-            ep_after=pl.when(td)
-            .then(pl.col("ep_after") + nxt["ep_after"] - nxt["ep_before"])
-            .otherwise(pl.col("ep_after")),
-            wp_after=pl.when(td).then(nxt["wp_after"]).otherwise(pl.col("wp_after")),
-        )
-        .with_columns(
-            EPA=pl.col("ep_after") - pl.col("ep_before"),
-            wpa=pl.col("wp_after") - pl.col("wp_before"),
-        )
-        .filter(
-            periods,
-            pl.col("_try") == False,
-            pl.col("down").is_between(1, 4) | (pl.col("_kick") == True),
-        )  # noqa: E712
+        for c in ("_try", "ep_after", "wp_after", "EPA", "wpa")
+    }
+    td = (pl.col("_live") == True) & (pl.col("_try") == False) & (nxt["_try"] == True)
+    # the deltas add_ep_wp returned: a touchdown's plus its try's
+    return plays.with_columns(
+        ep_after=pl.when(td).then(pl.col("ep_after") + nxt["EPA"]).otherwise(pl.col("ep_after")),
+        wp_after=pl.when(td).then(nxt["wp_after"]).otherwise(pl.col("wp_after")),
+        EPA=pl.when(td).then(pl.col("EPA") + nxt["EPA"]).otherwise(pl.col("EPA")),
+        wpa=pl.when(td).then(pl.col("wpa") + nxt["wpa"]).otherwise(pl.col("wpa")),
+    ).filter(
+        periods,
+        pl.col("_try") == False,
+        pl.col("down").is_between(1, 4) | (pl.col("_kick") == True),
     )
 
 
@@ -468,7 +462,7 @@ def _kind(kick: pl.Expr) -> pl.Expr:
     """A row's kind for the match: a kickoff, a stoppage (a timeout or period marker carries the
     next snap's state), or a snap."""
     return (
-        pl.when(kick.fill_null(False) == True)  # noqa: E712
+        pl.when(kick.fill_null(False) == True)
         .then(pl.lit("kick"))
         .when(pl.col("play_type").is_in(["Timeout", "End Period", "Unknown"]))
         .then(pl.lit("stop"))
@@ -558,16 +552,16 @@ def _parity(cid: int, gid: int, periods: pl.Expr) -> dict[str, float]:
 
 
 def _assert_gate(observed: dict[str, float], gate: dict[str, float]) -> None:
-    """``*_r``, ``rate`` and ``n`` are floors, ``*_mae`` ceilings; a ``*_bias`` gate is signed: the
-    observed bias stays within the gate's size (a 0 gate holds it at 0) and, when above 0.001
-    (noise), keeps the gate's sign."""
+    """``*_r``, ``rate`` and ``n`` are floors, ``*_mae`` ceilings; a ``*_bias`` gate bounds the
+    observed bias's size (a 0 gate holds it at 0), and ``ep_bias`` keeps the gate's sign too (the
+    WP bias, within 0.001 of 0 in every game, is gated by size only)."""
     for k, v in gate.items():
         o = observed[k]
         if k.endswith("_mae"):
             assert o <= v, (k, observed)
         elif k.endswith("_bias"):
             assert abs(o) <= (abs(v) or 1e-6), (k, observed)
-            assert abs(o) <= 0.001 or o * v > 0, (k, observed)  # the sign of a bias above noise
+            assert k != "ep_bias" or abs(o) <= 0.001 or o * v > 0, (k, observed)
         else:
             assert o >= v, (k, observed)
 
@@ -709,7 +703,7 @@ def _ot_possessions(cid: int, gid: int) -> pl.DataFrame:
     n = (
         add_ep_wp(_ncaa(cid))
         .filter(pl.col("ot_synthesized") == True)
-        .select(  # noqa: E712
+        .select(
             pl.col("period").cast(pl.Int64),
             (pl.col("pos_team") == pl.col("home")).alias("is_home"),
             *_VALUES,
@@ -785,7 +779,7 @@ def test_row_with_no_offense_leaves_score_and_wp_alone():
 
 
 def test_second_overtime_possession_reads_the_second_flag():
-    # 689482 (2016) 4OT: Stony Brook throws an interception, Buffalo takes over tied at its 25
+    # 689482 (2013, five overtimes): Stony Brook throws an interception, Buffalo takes over tied at its 25
     out = add_ep_wp(_ncaa(689482))
     row = out.filter(pl.col("period") == 7, pl.col("pos_team") == "Buffalo", pl.col("play_type") == "Rush").row(
         0, named=True
@@ -837,6 +831,8 @@ def test_synthesized_overtime_possessions_match_espn():
     # walk-off touchdown with no try at 6 (ESPN 6.92, its touchdown value).
     m = _ot_possessions(5336767, 401628538)
     assert m.height == 2
+    for a in ("ep_before", "ep_after", "wp_before", "wp_after"):
+        assert m[a].is_finite().fill_null(False).all() and m[f"espn_{a}"].is_finite().fill_null(False).all(), a
     for a in ("ep_before", "wp_before", "wp_after"):
         assert (m[a] - m[f"espn_{a}"]).abs().max() <= 0.001, a
     assert (m["ep_after"] - m["espn_ep_after"]).abs().mean() <= 0.553
@@ -1021,3 +1017,115 @@ def test_two_point_miss_with_first_last_names(text):
 def test_game_ending_tied_settles_at_one_half():
     out = add_ep_wp(_game(_shootout_rows("H")[:11]))  # regulation ends 7-7, game complete
     assert out["wp_after"][-1] == 0.5 and out["home_wp_after"][-1] == 0.5
+
+
+# ---------------------------------------------------------------- round-4 / PR review rules
+def test_tied_regulation_end_is_not_complete():
+    # 1735311 prints "End of game" at regulation's end, tied 14-14, then plays overtime
+    for cut in (189, 193):  # on the line, and one overtime snap in
+        f = _ncaa(1735311, cut=cut, periods=("1", "2", "3", "4"))
+        assert f["game_completed"][0] is False
+        assert add_ep_wp(f)["wp_after"].drop_nulls().len() < f.height  # the latest play unsettled
+
+
+def test_touchdown_waiting_on_its_try_is_not_complete():
+    td = [*_ROWS[:16], (4, 0, 0, "H", 1, 10, 5, "Passing Touchdown", 9, 7)]
+    assert add_ep_wp(_game(td, completed=False))["wp_after"][-1] is None
+    # an overtime touchdown that wins it has no try
+    ot = [
+        *_ROWS[:16],
+        (4, 0, 0, "H", 1, 10, 65, "End Period", 3, 3),
+        (5, 0, 0, "H", 1, 10, 25, "Rushing Touchdown", 9, 3),
+    ]
+    assert add_ep_wp(_game(ot, completed=False))["wp_after"][-1] == 1.0
+
+    def walkoff(pbp: list) -> list:
+        # 5336765 (2024) ends regulation on a field goal at 0:00; make it a touchdown with no try yet
+        pbp = [r for r in pbp if "end of game" not in (r["play_text"] or "").lower()]
+        pbp[-1] = {
+            **pbp[-1],
+            "play_type": "rush",
+            "is_touchdown": True,
+            "fg_made": None,
+            "play_text": "(00:00) Doe,John rush for 20 yards to the PUR0, TOUCHDOWN.",
+        }
+        return pbp
+
+    page = _ncaa(5336765, cut=500, edit=walkoff)  # the page alone: no linescore, no overtime tabs
+    assert page.select("touchdown", "pos_team_score", "def_pos_team_score").row(-1) == (True, 46, 43)
+    assert page["game_completed"][0] is False
+    # 5336767 (2024) ends on Northwestern's walk-off overtime touchdown, which has no try
+    ot_page = _ncaa(5336767, edit=_end_line("Clock 00:00."))
+    assert ot_page.select("period", "touchdown").row(-1) == (5, True)
+    assert ot_page["game_completed"][0] is True
+
+
+def test_clock_rule_reads_the_period_of_the_printed_clock():
+    # a third quarter ending on a printed 0:00, then an unclocked fourth-quarter snap
+    rows = [*_ROWS[:14], (3, 0, 0, "H", 1, 10, 65, "Rush", 0, 7), (4, None, None, "H", 2, 10, 60, "Rush", 0, 7)]
+    out = add_ep_wp(_game(rows, completed=False))
+    assert out["ep_after"][-1] is None and out["wp_after"][-1] is None
+
+    def stale(pbp: list) -> list:
+        pbp = [*pbp]
+        pbp[149] = {**pbp[149], "play_text": pbp[149]["play_text"] + " clock 00:00."}
+        pbp[150] = {**pbp[150], "play_text": "Start of 4th quarter."}
+        return pbp
+
+    assert _ncaa(1735920, cut=152, periods=("1", "2", "3", "4"), edit=stale)["game_completed"][0] is False
+
+
+def test_leading_clock_of_the_2024_pages_counts():
+    # 5336765 (2024) without its "End of game" line, and with the field goal's trailing
+    # ", clock 00:00." cut: regulation's last printed clock is then only the leading "(00:00)" of
+    # "Olano,David field goal ... GOOD" (tying it), and overtime decides it
+
+    def lead_only(pbp: list) -> list:
+        pbp = _end_line(None)(pbp)
+        text = pbp[-1]["play_text"]
+        assert text.startswith("(00:00) Olano") and text.endswith(", clock 00:00.")
+        return [*pbp[:-1], {**pbp[-1], "play_text": text.removesuffix(", clock 00:00.")}]
+
+    assert _ncaa(5336765, edit=lead_only)["game_completed"][0] is True
+
+
+def test_two_point_ruling_not_its_replay_reprint():
+    assert _two_point_good("Doe,John rush attempt Successful. (Original Play: Doe,John rush attempt failed.)")
+    assert not _two_point_good("Doe,John rush attempt failed. (Original Play: Doe,John rush attempt Successful.)")
+
+
+def test_onside_kick_the_kicker_recovers_ends_in_its_direction():
+    # 5336765: Illinois's onside kick to the PUR25, Illinois snaps next; 1735920: Michigan's to the MICH44
+    for cid, text, want in ((5336765, "Moczulski,Ethan onside", 25), (1735920, "Moody, Jake kickoff 9 yards", 56)):
+        f = _ncaa(cid)
+        assert f.filter(pl.col("play_text").str.contains(text, literal=True))["yards_to_goal_end"][0] == want
+
+
+def test_printed_overtime_final_without_the_linescore():
+    # 689482 (2013, five overtimes): Buffalo wins 26-23 with or without the optional linescore
+    d = json.load(gzip.open(FIXTURES / "ncaa_689482.json.gz", "rt", encoding="utf-8"))
+    drives = _frame(d["drives"], DRIVES_SCHEMA)
+    f = to_cfbfastr(
+        _frame(d["pbp"], PBP_SCHEMA),
+        season=d["season"],
+        drives=drives,
+        ot_drives=drives,
+        drive_titles=_frame(d["drive_titles"], DRIVE_TITLES_SCHEMA),
+        scoring_summary=_frame(d["scoring_summary"], SCORING_SUMMARY_SCHEMA),
+    )
+    assert f.select("pos_team", "pos_team_score", "def_pos_team_score").row(-1) == ("Buffalo", 26, 23)
+    assert f.height == _ncaa(689482).height  # no overtime row added twice
+
+
+def test_overtime_possession_without_points_ends_at_zero_ep():
+    # 689482: Stony Brook's third-overtime interception ends its possession; Buffalo's turn follows
+    out = add_ep_wp(_ncaa(689482))
+    pick = out.filter(pl.col("period") == 7, pl.col("play_type") == "Interception Return").row(0, named=True)
+    assert pick["ep_after"] == 0.0 and pick["EPA"] == pytest.approx(-pick["ep_before"])
+
+
+def test_dead_ball_after_a_play_in_progress_has_zero_epa_wpa():
+    rows = [*_ROWS[:8], (1, 12, 10, "H", 2, 4, 69, "Timeout", 0, 7)]
+    out = add_ep_wp(_game(rows, completed=False))
+    assert out["ep_after"][7] is None  # the rush's result is not on the page yet
+    assert (out["EPA"][8], out["wpa"][8]) == (0.0, 0.0)

@@ -564,6 +564,7 @@ files = [
     "sportsdataverse/cfb/cfb_text_features.py",
     "sportsdataverse/cfb/cfb_ncaa_box.py",
     "sportsdataverse/cfb/cfb_ncaa_cfbfastr.py",
+    "sportsdataverse/cfb/cfb_ncaa_cfbfastr_extras.py",
     "sportsdataverse/cfb/cfb_ncaa_ep_wp.py",
     "sportsdataverse/cfb/cfb_opponent_adjust.py",
     "sportsdataverse/cfb/cfb_crosswalk.py",
