@@ -104,3 +104,31 @@ def test_illegal_fair_catch_signal_is_a_foul_not_a_fair_catch(play_id):
     row = _frame(game_id, name).filter(pl.col("id") == play_id).row(0, named=True)
     assert (row["kickoff_tb"], row["kickoff_fair_catch"], row["end.yardsToEndzone"]) == (False, False, ytez), why
     assert row["yds_kickoff_return"] == ret, (why, row["yds_kickoff_return"])
+
+
+#: play id -> (game id, capture, next-snap yards to the end zone, fair catch, why). A flag enforced after a kickoff
+#: touchback or a fair catch inside the 25 moves the ball off the 25; the touchback override used to put every such
+#: row back at 75 (ACC-2026-0222: 23 flagged fair catches and 24 touchbacks in an 82-game sample, none made worse).
+FLAGGED_TB_ROWS = {
+    # "fair catch ... at YSU04 PENALTY NDSU Offside 5 yards from YSU25 to YSU30"
+    401767513676: (401767513, "fair_catch/401767513_trimmed.json.gz", 70, True, "2025, offside from the 25"),
+    # "at COLO01 ... Offside, 5 yards from COLO25 to COLO30"
+    401856875446: (401856875, "fair_catch/401856875_trimmed.json.gz", 70, True, "2026, offside from the 25"),
+    # "at COLO14 ... Holding declined ... Personal Foul, 12 yards from COLO25 to COLO13": a declined foul in the text
+    401856875203: (401856875, "fair_catch/401856875_trimmed.json.gz", 87, True, "2026, half the distance"),
+    # "Touchback ... Block Below Waist, 12 yards from UCF25 to UCF13"
+    401856875501: (401856875, "fair_catch/401856875_trimmed.json.gz", 87, False, "2026, touchback then a foul"),
+}
+
+
+@pytest.mark.parametrize(
+    "play_id",
+    [pytest.param(p, marks=pytest.mark.xdist_group(f"cfb-fc-{v[0]}"), id=str(p)) for p, v in FLAGGED_TB_ROWS.items()],
+)
+def test_flag_after_a_touchback_moves_the_ball_off_the_25(play_id):
+    game_id, name, ytez, fair_catch, why = FLAGGED_TB_ROWS[play_id]
+    assert _next_snap_y2ez(_summary(name), play_id) == ytez, why
+    row = _frame(game_id, name).filter(pl.col("id") == play_id).row(0, named=True)
+    assert (row["kickoff_tb"], row["kickoff_fair_catch"]) == (True, fair_catch), why
+    assert row["end.yardsToEndzone"] == ytez, (why, row["end.yardsToEndzone"])
+    assert (row["end.down"], row["end.distance"]) == (1, 10), why

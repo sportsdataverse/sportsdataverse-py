@@ -23,13 +23,14 @@ Example:
 from __future__ import annotations
 
 import os
+import warnings
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
 import numpy as np
 import scipy.sparse as sp
-from scipy.sparse.linalg import cg
+from scipy.sparse.linalg import MatrixRankWarning, spsolve
 from sportsdataverse._common.metrics import (
     calibration_table as calibration_table,
     spearman_corr as spearman_corr,
@@ -79,6 +80,9 @@ class ImpactConfig:
     league_xg_rate_ev: float
     league_xg_rate_pp: float
     league_xg_rate_pk: float
+    # 2024 NHL all-situations design (1,119,562 rows x 2,018 columns): game-grouped 5-fold CV selects
+    # 1000, inside the grid, with either ridge solver; the earlier row-level random folds selected 100.
+    # The 5v5 (nhl_skater_war) and PWHL fits share this grid unmeasured.
     rapm_lambda_grid: list[float] = field(default_factory=lambda: [10.0, 100.0, 1000.0, 5000.0])
     penalty_goal_weight: float = 0.18
     faceoff_goal_weight: float = 0.02
@@ -294,18 +298,27 @@ def team_fullname_to_abbr(name: str) -> str | None:
 def weighted_ridge(X: Any, y: np.ndarray, w: np.ndarray, lam: float) -> np.ndarray:
     """Solve the weighted ridge normal equations ``(X'WX + lam*I)^-1 X'Wy``.
 
-    Dense path (``numpy.linalg.solve``) for small/dense ``X``; conjugate-gradient
-    (``scipy.sparse.linalg.cg``) for ``scipy.sparse`` ``X`` (the skater-RAPM design
-    matrix, ~thousands of columns).
+    Dense path (``numpy.linalg.solve``) for small/dense ``X``; a direct sparse solve
+    (``scipy.sparse.linalg.spsolve``) for ``scipy.sparse`` ``X`` (the skater-RAPM design
+    matrix, ~thousands of columns). Both are exact to rounding, so another implementation
+    (fastRhockey's R port) can match the coefficients.
 
     Args:
         X: design matrix, dense ``numpy.ndarray`` or any ``scipy.sparse`` matrix.
         y: response vector.
         w: nonnegative observation weights (e.g. stint duration in seconds).
-        lam: ridge penalty.
+        lam: ridge penalty; with ``lam > 0`` and ``w >= 0`` the system is positive definite.
 
     Returns:
-        The fitted coefficient vector.
+        numpy.ndarray: the coefficients, length ``X.shape[1]``.
+
+    Raises:
+        numpy.linalg.LinAlgError: the system is singular (for example ``lam=0`` with a
+            rank-deficient ``X``), on both paths; on the sparse path also when ``y`` or ``w`` holds
+            a non-finite value.
+
+    See Also:
+        fastRhockey's R port of the skater RAPM: https://fastRhockey.sportsdataverse.org
 
     Example:
         Quick start::
@@ -323,7 +336,11 @@ def weighted_ridge(X: Any, y: np.ndarray, w: np.ndarray, lam: float) -> np.ndarr
         A = (X.T @ W @ X).tocsc()
         A = A + lam * sp.identity(A.shape[0], format="csc")
         b = X.T @ (w * y)
-        beta, _ = cg(A, b, atol=1e-8, maxiter=10000)
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", MatrixRankWarning)
+            beta = np.asarray(spsolve(A, b), dtype=float)
+        if not np.isfinite(beta).all():
+            raise np.linalg.LinAlgError("weighted_ridge: non-finite solution (singular system, or non-finite y or w)")
         return beta
     X = np.asarray(X, float)
     A = X.T @ (w[:, None] * X) + lam * np.eye(X.shape[1])
