@@ -15,10 +15,10 @@ Captured 2026-12-13. Used by `tests/cfb/test_cfb_player_war.py`.
 
 | file | what | made by |
 |---|---|---|
-| `pbp_2024_w01_04.parquet` | ESPN CFB play-by-play 2024, regular-season weeks 1-4, every row of the 96 games with an SEC or Big Ten home team (15,834 rows, 53 columns) | `record_fixture.py 2024 4` |
-| `pbp_2026_w01_04.parquet` | the same for 2026 (100 games, 17,168 rows, 53 columns) | `record_fixture.py 2026 4` |
-| `pbp_2008_w01_04.parquet` | the same for 2008 (58 games, 9,739 rows, 52 columns: the asset has no `fixed_drive`) | `record_fixture.py 2008 4` |
-| `pbp_2004_w01_02.parquet` | the same for 2004, weeks 1-2 (18 games, 3,215 rows, 52 columns) | `record_fixture.py 2004 2` |
+| `pbp_2024_w01_04.parquet` | ESPN CFB play-by-play 2024, regular-season weeks 1-4, every row of the 96 games with an SEC or Big Ten home team (15,834 rows, 55 columns) | `record_fixture.py 2024 4` |
+| `pbp_2026_w01_04.parquet` | the same for 2026 (100 games, 17,168 rows, 55 columns) | `record_fixture.py 2026 4` |
+| `pbp_2008_w01_04.parquet` | the same for 2008 (58 games, 9,739 rows, 54 columns: the asset has no `fixed_drive`) | `record_fixture.py 2008 4` |
+| `pbp_2004_w01_02.parquet` | the same for 2004, weeks 1-2 (18 games, 3,215 rows, 54 columns) | `record_fixture.py 2004 2` |
 | `rosters_<season>.parquet` | `season`, `athlete_id` (Int64), `position_abbreviation` from `load_cfb_rosters`, every listing of each player in that pbp: 1,374 / 1,517 / 867 / 378 rows | `record_fixture.py` |
 | `schedule_<season>.parquet` | those games' `load_cfb_schedule` rows: ids, week, season type, `home_division` / `away_division`, `home_conference`, `neutral_site` | `record_fixture.py` |
 | `golden_lme4_<tag>_models.csv` | every REML fit `cfb_player_war` makes on the fixture (3 in 2024, 4 in 2026, 2 in 2008), refit by `lmer`: each random-effect SD (`g0` passer or rusher, then the other factors in the order the fitter gets them), the residual SD, nobs and the REML criterion | `dump_frames.py`, then `record_golden.R` |
@@ -29,7 +29,8 @@ Captured 2026-12-13. Used by `tests/cfb/test_cfb_player_war.py`.
 The pbp keeps the columns in `cfb_player_war.PBP_COLUMNS` (the naive WP features included) plus
 `fixed_drive`, `pass` and `penalty_declined`, in the release's row order. `game_play_number`, which orders
 the chained WPA, was added on 2026-12-13 from the same cached release assets, matched row by row (game id,
-`type.text`, EPA, down, passer and naive WP all equal on every row).
+`type.text`, EPA, down, passer and naive WP all equal on every row). `end.TimeSecsRem` and `end.adj_TimeSecsRem` (a touchdown's
+clock before its try) were added the same way on 2026-12-13.
 
 Why these cases: 2024 is a `pass` season (air yards on 0% of completions), 2026 a `split` season (98.4%),
 2008 a `qb` season (rosters list every player as `-`). 2026's four fits have every SD positive, so the
@@ -43,7 +44,7 @@ No R cfbWAR exists, so the oracle is lme4 itself on the port's own model frames:
 each fit's response, fixed-effect design and grouping codes, and `record_golden.R` fits
 `y ~ 0 + x0 + ... + (1 | g0) + ...` with `lme4::lmer(REML = TRUE)` (R 4.6.1, lme4 2.0.6) and records its
 SDs, REML criterion and every level's conditional mode. This checks the fitter on the CFB frames, not the
-frames themselves; the other tests pin those. Measured over the 10 fits: max per-level gap 7.3e-7.
+frames themselves; the other tests pin those. Measured over the 10 fits: max per-level gap 9.2e-7 (2026 fixture, fit 1; regenerated 2026-12-13 after the touchdown and replacement-depth changes moved the frames).
 
 Regenerate (`<frames>` any scratch folder):
 

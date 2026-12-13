@@ -15,14 +15,15 @@ at or above the snap clock, i.e. it often is not updated to the end of the play.
 
 Sample. Regular season, ``type.text == "Pass Incompletion"``, ``pass_attempt``, no sack, interception
 or penalty flag, ``air_yards`` not null (the air/yac window), both snap clocks parsed and in the same
-quarter, run-off in ``[1, MAX_DT]`` s. ``MAX_DT`` = 15 s is set a priori as the plausibility bound;
-20 s is reported as a sensitivity.
+quarter, run-off in ``[1, MAX_DT]`` s. ``MAX_DT`` = 15 s is a physical bound: no pass lasts 15 s from
+snap to dead ball, so a longer run-off is clock-keeping (a late stop, a missed start), not the play. Caps
+of 20, 30 and 60 s and no cap are reported as a sensitivity.
 
 Estimate. Mean run-off (the expected clock decrement), with the median and a 10% trimmed mean as
 robustness checks, and an OLS line on ``air_yards``. The proposed constant is that line evaluated at
-the mean ``air_yards`` of every non-sack attempt in the window (completions included): the constant is
-applied to every pass, while incompletions skew deep. 95% CIs are percentile intervals from a
-bootstrap that resamples games.
+the mean ``air_yards`` of the completions with non-zero yards after the catch, the only passes whose
+WPA the constant moves: an incompletion's air WPA is its whole WPA, and a zero-YAC catch is all air.
+95% CIs are percentile intervals from a bootstrap that resamples games.
 """
 
 from __future__ import annotations
@@ -43,7 +44,7 @@ DISPLAY_RE = r"^(\d{1,2}):(\d{2})$"
 COLS = [
     "game_id",
     "season_type",
-    "sequenceNumber",
+    "game_play_number",
     "period",
     "clock.displayValue",
     "text",
@@ -53,6 +54,8 @@ COLS = [
     "int",
     "penalty_flag",
     "air_yards",
+    "completion",
+    "yards_after_catch",
 ]
 
 
@@ -69,28 +72,33 @@ def mmss(col: str, pattern: str) -> pl.Expr:
 
 
 def build(df: pl.DataFrame, max_dt: int) -> tuple[pl.DataFrame, float, dict[str, int]]:
-    """Return (incompletion sample, mean air_yards of all window attempts, filter counts)."""
+    """Return (incompletion sample, mean air_yards of the window's non-zero-YAC completions, filter counts)."""
     df = (
         df.filter(pl.col("season_type") == "regular")
         .with_columns(snap=mmss("text", SNAP_RE), display=mmss("clock.displayValue", DISPLAY_RE))
-        .sort("game_id", "sequenceNumber")
+        .sort("game_id", "game_play_number")
     )
     snaps = df.filter(pl.col("snap").is_not_null()).select(
         "game_id",
-        "sequenceNumber",
+        "game_play_number",
         pl.col("period").shift(-1).over("game_id").alias("next_period"),
         pl.col("snap").shift(-1).over("game_id").alias("next_snap"),
     )
-    for k in ("game_id", "sequenceNumber"):
+    for k in ("game_id", "game_play_number"):
         assert df.schema[k] == snaps.schema[k], k
-    df = df.join(snaps, on=["game_id", "sequenceNumber"], how="left")
+    df = df.join(snaps, on=["game_id", "game_play_number"], how="left")
     window = df.filter(
         (pl.col("pass_attempt").fill_null(False) == True)  # noqa: E712
         & (pl.col("sack").fill_null(False) == False)  # noqa: E712
         & (pl.col("penalty_flag").fill_null(False) == False)  # noqa: E712
         & pl.col("air_yards").is_not_null()
     )
-    counts = {"window_attempts": window.height}
+    yac = window.filter(
+        (pl.col("completion").fill_null(False) == True)  # noqa: E712
+        & pl.col("yards_after_catch").is_not_null()
+        & (pl.col("yards_after_catch") != 0)
+    )
+    counts = {"window_attempts": window.height, "nonzero_yac_completions": yac.height}
     inc = window.filter((pl.col("type.text") == "Pass Incompletion") & (pl.col("int").fill_null(False) == False))  # noqa: E712
     counts["incompletions"] = inc.height
     inc = inc.filter(pl.col("snap").is_not_null() & (pl.col("next_period") == pl.col("period")))
@@ -105,7 +113,7 @@ def build(df: pl.DataFrame, max_dt: int) -> tuple[pl.DataFrame, float, dict[str,
     counts["dt_gt_max"] = inc.filter(pl.col("dt") > max_dt).height
     inc = inc.filter(pl.col("dt").is_between(1, max_dt))
     counts["sample"] = inc.height
-    return inc, float(window["air_yards"].mean()), counts
+    return inc, float(yac["air_yards"].mean()), counts
 
 
 def wquantile(y: np.ndarray, w: np.ndarray, q: float) -> float:
@@ -127,7 +135,7 @@ def estimates(y: np.ndarray, x: np.ndarray, w: np.ndarray, xbar_all: float) -> d
         "trim10": float((y[k] * w[k]).sum() / w[k].sum()),
         "intercept": a,
         "slope_per_air_yd": b,
-        "PROPOSED_at_window_mean_air": a + b * xbar_all,
+        "PROPOSED_at_yac_catch_mean_air": a + b * xbar_all,
     }
 
 
@@ -158,7 +166,9 @@ def report(season: int, data_dir: Path, n_boot: int, seed: int) -> None:
     inc, xbar_all, counts = build(raw, MAX_DT)
     print(f"\n== {season} regular season ==")
     print("filter counts:", counts)
-    print(f"mean air_yards: all window attempts {xbar_all:.3f}, sampled incompletions {inc['air_yards'].mean():.3f}")
+    print(
+        f"mean air_yards: non-zero-YAC completions {xbar_all:.3f}, sampled incompletions {inc['air_yards'].mean():.3f}"
+    )
     print("run-off distribution (s, count):", inc["dt"].value_counts().sort("dt").rows())
     disp = inc.filter(pl.col("dt_display").is_not_null())
     print(
@@ -168,7 +178,12 @@ def report(season: int, data_dir: Path, n_boot: int, seed: int) -> None:
     )
     show("primary sample", inc, xbar_all, n_boot, seed)
     show("excluding the last 2 min of each half", inc.filter(pl.col("two_min") == False), xbar_all, n_boot, seed)  # noqa: E712
-    show("MAX_DT = 20 s", build(raw, 20)[0], xbar_all, n_boot, seed)
+    print("cap sensitivity (cap, n, line at the evaluation point [95% CI], median):")
+    for cap in (15, 20, 30, 60, None):
+        sub = build(raw, cap if cap is not None else 1_000_000)[0]
+        est = fit(sub, xbar_all, n_boot, seed)
+        p, lo, hi = est["PROPOSED_at_yac_catch_mean_air"]
+        print(f"   | {cap or 'none'} | {sub.height} | {p:.4f} [{lo:.4f}, {hi:.4f}] | {est['median'][0]:g} |")
     bins = (
         inc.with_columns(air_bin=(pl.col("air_yards").clip(-5, 30) // 5) * 5)
         .group_by("air_bin")

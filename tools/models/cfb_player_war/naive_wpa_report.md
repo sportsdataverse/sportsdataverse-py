@@ -18,11 +18,14 @@ Owner decision 4 (spec `2026-12-13-cfbwar-design.md` §10) says cfbWAR uses naiv
 be shown sound before any model work. This report covers that check. Script:
 `tools/models/cfb_player_war/check_naive_wpa.py`.
 
-**Verdict: sound after a fix.** The published `wpa_naive` passes the zero-sum check (a) and correlates well
-with the spread `wpa` (c). It fails the per-game sum check (b): the median game misses by 0.04-0.05 and the
-90th percentile by 0.12-0.20. The published spread `wpa` fails (b) the same way. cfbWAR must use the
-**chained** naive WPA defined below. That version passes (b) in every game except truncated feeds and
-overtime shootouts whose WP is unknown.
+**Verdict: sound after two fixes.** The published `wpa_naive` passes the zero-sum check (a) and correlates
+well with the spread `wpa` (c). It fails the per-game sum check (b): the median game misses by 0.04-0.05 and
+the 90th percentile by 0.12-0.20. The published spread `wpa` fails (b) the same way. cfbWAR uses the
+**chained** naive WPA defined below, which holds (b) by construction: it telescopes, so a game misses only
+where a row's WPA is null (truncated feeds, overtime shootouts whose WP is unknown). Second fix: ESPN folds
+the try into the touchdown row, so the chain charged the try to the scorer. cfbWAR values a touchdown before
+its try (below) and puts the try on no player, so the shipped WPA misses (b) by exactly each game's tries
+(`try_wpa`; `tests/cfb/test_cfb_player_war.py::test_chained_wpa_sums_to_result`).
 
 ## Data
 
@@ -93,27 +96,137 @@ For the chained derivation, p50, p90 and p99 are 0.0000 in every season.
 In seasons with no null rows, the residual of that split is 0.0. The chain gaps exceed 0.01 in every failing
 game. The end gap exceeds 0.01 in only 0-2 games per season.
 
-Overtime and truncated feeds are not the cause. Failing games by (OT, truncated):
+Overtime and truncated feeds are not the cause. Failing regular-season games by (OT, truncated):
 
 | season | not OT, complete | not OT, truncated | OT, complete | OT, truncated |
 |---|---:|---:|---:|---:|
-| 2010 | 613 | 9 | 25 | 1 |
-| 2014 | 698 | 0 | 28 | 2 |
-| 2019 | 721 | 2 | 27 | 0 |
-| 2024 | 784 | 2 | 36 | 2 |
-| 2025 | 770 | 0 | 43 | 0 |
-| 2026 | 804 | 1 | 33 | 0 |
+| 2010 | 579 | 9 | 25 | 1 |
+| 2014 | 662 | 0 | 25 | 2 |
+| 2019 | 684 | 2 | 27 | 0 |
+| 2024 | 746 | 2 | 33 | 1 |
+| 2025 | 730 | 0 | 42 | 0 |
+| 2026 | 803 | 1 | 33 | 0 |
+
+Each row sums to the season's "pub fails" above.
 
 The published `wp_after` equals the next real row's `wp_before` on 87-91% of rows. For example, in 2025
 that holds on 138,451 of 156,153 real non-final rows. Where the two differ:
 
 - Most gaps are on rows where possession is kept. Their mean |gap| is 0.0011-0.0020. On possession changes
   it is 0.00001-0.00025.
-- By play type, the largest totals are on rushes, passing touchdowns, rushing touchdowns and pass plays.
 - The signed mean of the gap in the offense's view is within ±0.0004 in every season, for both possession groups.
 
 So the gaps are noise with mean zero, not a bias. Over about 170 plays they add up like a random walk, which
 is why the median game misses by about 0.04.
+
+**The evidence by play type.** The tables are the offense-view gap of the chain to the published WPA
+(`wp_after_naive - wp_before_naive`), over regular-season real rows except each game's last, before the
+touchdown fix ("chain", `wpa + try_wpa`) and as shipped ("shipped", `wpa`; `_prepare`). Rows that are not
+touchdowns are identical in both. Touchdowns by the defense (interception and fumble returns) show 0 before
+the fix because the published `wp_after` on a possession change is already the kickoff board, try included;
+the shipped gap there is the try taken back out.
+
+**2024** (regular season; top 12 types by total |chain - pub|, plus every touchdown type):
+
+| type | n | chain - pub mean | mean abs | shipped - pub mean | mean abs |
+|---|---|---|---|---|---|
+| Rush | 55,278 | -0.0002 | 0.0011 | -0.0002 | 0.0011 |
+| Passing Touchdown | 2,782 | +0.0027 | 0.0173 | +0.0021 | 0.0179 |
+| Rushing Touchdown | 2,903 | +0.0025 | 0.0148 | +0.0015 | 0.0155 |
+| Pass Reception | 30,066 | -0.0002 | 0.0012 | -0.0002 | 0.0012 |
+| Pass Incompletion | 19,709 | -0.0002 | 0.0011 | -0.0002 | 0.0011 |
+| Penalty | 8,835 | +0.0002 | 0.0021 | +0.0002 | 0.0021 |
+| Kickoff | 6,672 | -0.0000 | 0.0012 | -0.0000 | 0.0012 |
+| Kickoff Return (Offense) | 3,037 | -0.0012 | 0.0015 | -0.0012 | 0.0015 |
+| Field Goal Good | 2,044 | -0.0003 | 0.0018 | -0.0003 | 0.0018 |
+| Sack | 3,048 | -0.0002 | 0.0010 | -0.0002 | 0.0010 |
+| Fumble Recovery (Own) | 751 | -0.0005 | 0.0017 | -0.0005 | 0.0017 |
+| Blocked Field Goal | 70 | -0.0022 | 0.0137 | -0.0022 | 0.0137 |
+| Kickoff Return Touchdown | 36 | -0.0032 | 0.0181 | -0.0032 | 0.0181 |
+| Fumble Recovery (Own) Touchdown | 1 | -0.0144 | 0.0144 | -0.0144 | 0.0144 |
+| Blocked Punt Touchdown | 14 | +0.0000 | 0.0000 | +0.0000 | 0.0000 |
+| Fumble Recovery (Opponent) Touchdown | 10 | +0.0000 | 0.0000 | +0.0016 | 0.0016 |
+| Punt Return Touchdown | 37 | +0.0000 | 0.0000 | +0.0000 | 0.0000 |
+| Fumble Return Touchdown | 58 | +0.0000 | 0.0000 | -0.0004 | 0.0036 |
+| Interception Return Touchdown | 141 | +0.0000 | 0.0000 | +0.0006 | 0.0044 |
+| Blocked Field Goal Touchdown | 4 | +0.0000 | 0.0000 | +0.0000 | 0.0000 |
+
+**2025** (regular season; top 12 types by total |chain - pub|, plus every touchdown type):
+
+| type | n | chain - pub mean | mean abs | shipped - pub mean | mean abs |
+|---|---|---|---|---|---|
+| Rush | 57,296 | +0.0000 | 0.0010 | +0.0000 | 0.0010 |
+| Passing Touchdown | 2,711 | +0.0004 | 0.0172 | -0.0007 | 0.0187 |
+| Rushing Touchdown | 2,943 | +0.0021 | 0.0147 | +0.0015 | 0.0158 |
+| Pass Reception | 30,681 | -0.0001 | 0.0011 | -0.0001 | 0.0011 |
+| Pass Incompletion | 19,615 | -0.0001 | 0.0008 | -0.0001 | 0.0008 |
+| Kickoff | 8,172 | +0.0002 | 0.0015 | +0.0002 | 0.0015 |
+| Penalty | 8,526 | +0.0001 | 0.0013 | +0.0001 | 0.0013 |
+| Sack | 3,181 | +0.0000 | 0.0013 | +0.0000 | 0.0013 |
+| Field Goal Good | 2,121 | +0.0000 | 0.0013 | +0.0000 | 0.0013 |
+| Pass Completion | 412 | +0.0017 | 0.0035 | +0.0017 | 0.0035 |
+| Fumble Recovery (Own) | 654 | -0.0005 | 0.0020 | -0.0005 | 0.0020 |
+| Kickoff Return (Offense) | 1,535 | +0.0002 | 0.0008 | +0.0002 | 0.0008 |
+| Kickoff Return Touchdown | 43 | -0.0053 | 0.0213 | -0.0053 | 0.0213 |
+| Fumble Recovery (Own) Touchdown | 4 | -0.0030 | 0.0033 | -0.0051 | 0.0051 |
+| Punt Team Fumble Recovery Touchdown | 1 | -0.0012 | 0.0012 | -0.0012 | 0.0012 |
+| Blocked Punt Touchdown | 23 | +0.0000 | 0.0000 | +0.0000 | 0.0000 |
+| Fumble Recovery (Opponent) Touchdown | 21 | +0.0000 | 0.0000 | -0.0003 | 0.0033 |
+| Blocked Field Goal Touchdown | 2 | +0.0000 | 0.0000 | +0.0000 | 0.0000 |
+| Fumble Return Touchdown | 43 | +0.0000 | 0.0000 | -0.0000 | 0.0013 |
+| Punt Return Touchdown | 38 | +0.0000 | 0.0000 | +0.0000 | 0.0000 |
+| Interception Return Touchdown | 134 | +0.0000 | 0.0000 | +0.0010 | 0.0068 |
+
+**2026** (regular season; top 12 types by total |chain - pub|, plus every touchdown type):
+
+| type | n | chain - pub mean | mean abs | shipped - pub mean | mean abs |
+|---|---|---|---|---|---|
+| Rush | 56,426 | +0.0003 | 0.0013 | +0.0003 | 0.0013 |
+| Passing Touchdown | 2,716 | -0.0002 | 0.0169 | -0.0001 | 0.0191 |
+| Rushing Touchdown | 2,836 | +0.0024 | 0.0141 | +0.0026 | 0.0159 |
+| Pass Reception | 30,191 | +0.0002 | 0.0013 | +0.0002 | 0.0013 |
+| Kickoff | 9,500 | +0.0012 | 0.0025 | +0.0012 | 0.0025 |
+| Pass Incompletion | 19,202 | +0.0000 | 0.0010 | +0.0000 | 0.0010 |
+| Penalty | 8,459 | +0.0003 | 0.0022 | +0.0003 | 0.0022 |
+| Sack | 3,198 | -0.0002 | 0.0014 | -0.0002 | 0.0014 |
+| Fumble Recovery (Own) | 670 | -0.0003 | 0.0033 | -0.0003 | 0.0033 |
+| Field Goal Good | 2,070 | +0.0001 | 0.0005 | +0.0001 | 0.0005 |
+| Kickoff Return Touchdown | 40 | -0.0116 | 0.0232 | -0.0116 | 0.0232 |
+| Fumble Recovery (Opponent) | 796 | +0.0001 | 0.0010 | +0.0001 | 0.0010 |
+| Fumble Recovery (Own) Touchdown | 5 | -0.0033 | 0.0085 | -0.0035 | 0.0083 |
+| Punt Team Fumble Recovery Touchdown | 2 | -0.0024 | 0.0087 | -0.0024 | 0.0087 |
+| Fumble Return Touchdown | 26 | -0.0006 | 0.0006 | -0.0126 | 0.0138 |
+| Punt Return Touchdown | 50 | +0.0000 | 0.0000 | +0.0000 | 0.0000 |
+| Blocked Punt Touchdown | 8 | +0.0000 | 0.0000 | +0.0000 | 0.0000 |
+| Fumble Recovery (Opponent) Touchdown | 50 | +0.0000 | 0.0000 | -0.0047 | 0.0113 |
+| Blocked Field Goal Touchdown | 2 | +0.0000 | 0.0000 | +0.0000 | 0.0000 |
+| Interception Return Touchdown | 142 | +0.0000 | 0.0000 | +0.0036 | 0.0079 |
+| Missed Field Goal Return Touchdown | 1 | +0.0000 | 0.0000 | +0.0000 | 0.0000 |
+| Kickoff Team Fumble Recovery Touchdown | 1 | +0.0000 | 0.0000 | +0.0000 | 0.0000 |
+
+**Touchdowns and the try.** A touchdown row's end score already includes the try (6 points if it failed, 7
+or 8 if it was made); the next real row is the kickoff. The published `wp_after` on an offensive touchdown
+is the naive model's raw end state on that post-try score with possession kept (`_apply_wp_derivation`,
+`.otherwise(wa)`), neither the pre-try state nor the kickoff board. The chain (next row's `wp_before` minus
+this row's) therefore valued touchdown and try together and charged a failed try to the scorer. In 2026
+the chained WPA of 312 offensive touchdowns whose text names a missed, blocked or failed try averaged
+0.0421, against 0.0683 for the other 5,267; the try's part (`try_wpa`) averaged -0.0347 and +0.0023. In 2024:
+349 failed tries, `try_wpa` -0.0278; 5,359 others, +0.0030.
+
+The fix (`_touchdown_wpa`) values each scrimmage touchdown at the state before its try. In regulation that
+is the naive model on the kickoff state: the receiving team at its 25, 1st and 10, down the scorer's margin
+plus 6.92 (6 plus the 0.92 expected try that `cfb_pbp` credits a touchdown), the touchdown's end clock. In
+overtime it is `ot_touchdown_wp`, the try's expected value under that period's rules. The scorer is the side
+the score moved 6-8 points for, else the type's side (a few rows' types disagree with the score). The
+difference from the chained WPA is `try_wpa`, on no player. A made and a failed try after the same
+touchdown now give the scorer the same WPA (`test_try_goes_on_no_player`; with the fix reverted it fails, as
+does the per-game identity test).
+
+Other folds checked (2026, regular season): 206 `Penalty` rows follow a touchdown before the kickoff (mean
+WPA -0.0226). None is a model play, and the touchdown's chain stops at the penalty row, so the penalty's
+WP change lands on no player. Made field goals (2,092) and safeties (42) have no try: the next row is the
+kick, with the points already counted. No field goal row is a model play; 19 safeties are (sacks and rushes
+in the end zone), and their chain runs to the free kick.
 
 **Games that fail the chained check.** These failures are expected, and each is one of two kinds:
 
@@ -128,9 +241,11 @@ is why the median game misses by about 0.04.
   Some truncated games still pass because the missing part was small. Truncated games per season, passing
   or not: 2010: 12, 2014: 2, 2019: 2, 2024: 4, 2025: 0, 2026: 1.
 - **Overtime shootouts with unknown WP.** The deliberately null attempts drop out of the sum:
-  - 2024: 401628439 (error −0.095) and 401677180 (a bowl, also truncated: the feed reads 50-46, the final is
-    48-46).
+  - 2024: 401628439 (error −0.095).
   - 2026: 401858528 (error −0.630).
+
+  These lists and the table above count regular-season games only (cfbWAR's scope); the 2024 bowl
+  401677180 (truncated, with shootout attempts) also fails.
 
   Shootout games 401112489 (2019) and 401866418 (2026) pass.
 
@@ -186,6 +301,8 @@ order.
    - otherwise the feed is truncated and the row's WPA is null.
 4. Offense WPA = `home_wpa_naive` if `start.pos_team.id == homeTeamId`, else `-home_wpa_naive`.
    Defense WPA = −offense WPA.
+5. A scrimmage touchdown's offense WPA is then replaced by its value before the try minus `wp_before_naive`
+   (above); `try_wpa` keeps the difference, on no player.
 
 This is the convention sdv-py already ships for the NFL, which nflWAR consumes: `home_wpa = lead(home_wp) -
 home_wp`, with the end-of-game row set to the final value. It lives in `sportsdataverse/nfl/ep_wp.py` and
@@ -199,8 +316,9 @@ offense sign, and nulling the last row of a truncated feed.
 
 - The checks cover only the six seasons listed, and every division in each file. The FBS-only filter was
   not applied.
-- No trace was made of why touchdown rows carry the largest gaps between the published `wp_after` and the
-  next `wp_before`. The numbers above are measured; that cause is not.
+- Touchdown rows carry the largest gaps between the published `wp_after` and the next `wp_before` because
+  that `wp_after` is the model's end state with possession kept on the post-try score (traced above); the
+  gap's size per row is measured, not decomposed further.
 - The chained values come from cfbWAR's shipped `cfb_player_war._chained_naive_wpa`, which the script
   imports. The 2026-12-13 rerun with it reproduced every number above.
 
@@ -210,4 +328,5 @@ Run:
 .venv/Scripts/python.exe -X utf8 tools/models/cfb_player_war/check_naive_wpa.py <pbp_dir> --fails fails.csv
 ```
 
-The run took 5 seconds for all six seasons on 2026-12-13.
+The run took 8 seconds for all six seasons on 2026-12-13, with the per-type tables for 2024-2026 (those
+need `cfb_schedules_<season>.parquet` next to the pbp).

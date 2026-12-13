@@ -9,14 +9,16 @@ owner decision 6).
 Method. For each of the five depth keys, measure what the NFL multiple means in usage terms, then find the
 FBS depth with the same meaning.
 
-* Primary rule, **usage coverage**: in the NFL, the top ``depth * 32`` players by the stat (nflWAR's own
-  ranking) hold a share ``p`` of the position's league total. In FBS, the depth is the smallest player
-  count whose cumulative usage reaches ``p``, divided by that season's FBS team count.
+* Shipped rule, **usage coverage**: in the NFL, the top ``depth * 32`` players by the stat (nflWAR's own
+  ranking) hold a share ``p`` of the position's league total; ``p`` (mean over the NFL seasons, 3 dp) is
+  ``cfb_player_war.REPLACEMENT_SHARE``. Each FBS season's depth is the smallest player count whose usage
+  reaches ``p`` on that season's own model frames, divided by its FBS team count: computed by
+  ``cfb_player_war`` itself at run time, and printed here per season by running its own steps.
 * Check rule, **team share**: in the NFL, the player ranked ``depth * 32`` by his share of his team's
   targets (or rushes) has share ``c``. In FBS, the depth is the count of players at or above ``c``,
-  divided by the FBS team count.
+  divided by the FBS team count. Reported, not shipped.
 
-``p`` and ``c`` are the means over the NFL seasons. Model frames are built the way nflWAR builds them:
+``rec_targets`` (the ``qb`` seasons' one receiver pool) is calibrated on all NFL targets at 3 + 4 + 2 = 9. Model frames are built the way nflWAR builds them:
 NFL through ``nfl_player_war``'s own ``_positions_frame`` / ``_model_frames``; FBS from the ESPN pbp,
 regular season, FBS offenses (``load_cfb_schedule`` division), scrimmage plays that are not no-play
 penalties, positions the skill position each athlete is listed at most often in ``load_cfb_rosters``.
@@ -33,13 +35,18 @@ from __future__ import annotations
 import argparse
 import os
 import statistics
+import sys
 import tempfile
 import urllib.request
 from pathlib import Path
 
 import polars as pl
 
+import sportsdataverse.cfb.cfb_player_war  # noqa: F401 (the module itself, below)
 from sportsdataverse.cfb import load_cfb_rosters, load_cfb_schedule
+from sportsdataverse.cfb._season_type import _attach_season_type
+from sportsdataverse.cfb.cfb_player_war import REPLACEMENT_SHARE
+from sportsdataverse.football.player_war import _position_tables
 from sportsdataverse.nfl import load_nfl_pbp, load_nfl_rosters
 from sportsdataverse.nfl.nfl_player_war import (
     PBP_COLUMNS,
@@ -52,15 +59,23 @@ from sportsdataverse.nfl.nfl_player_war import (
 BASE = "https://github.com/sportsdataverse/sportsdataverse-data/releases/download"
 NFL_SEASONS = (2021, 2022, 2023, 2024, 2025)
 FBS_SEASONS = tuple(range(2014, 2027))
+QB_SEASONS = tuple(range(2004, 2014))
 NFL_TEAMS = 32
-#: depth key -> (positions, stat), as nflWAR's ``_replacement`` reads its position tables.
+#: nflWAR's depths, plus ``rec_targets``: the ``qb`` seasons' one receiver pool, all targets, at RB + WR + TE.
+NFL_DEPTH = {
+    **REPLACEMENT_DEPTH,
+    "rec_targets": sum(REPLACEMENT_DEPTH[k] for k in ("rb_targets", "wr_targets", "te_targets")),
+}
+#: depth key -> (positions, stat), as nflWAR's ``_replacement`` reads its position tables (no positions: all).
 KEYS: dict[str, tuple[tuple[str, ...], str]] = {
     "rb_targets": (("RB", "FB"), "targets"),
     "wr_targets": (("WR",), "targets"),
     "te_targets": (("TE",), "targets"),
     "rb_rushes": (("RB", "FB"), "rushes"),
     "wr_te_rushes": (("WR", "TE"), "rushes"),
+    "rec_targets": ((), "targets"),
 }
+W = sys.modules["sportsdataverse.cfb.cfb_player_war"]
 KTH = 6  # per-team depth profile: the 1st..6th most-used player at the position
 
 
@@ -68,7 +83,7 @@ KTH = 6  # per-team depth profile: the 1st..6th most-used player at the position
 def player_table(usage: pl.DataFrame, positions: tuple[str, ...], stat: str) -> pl.DataFrame:
     """One row per player with ``n`` (league count of ``stat``) and ``share`` (max share of a team's total)."""
     return (
-        usage.filter(pl.col("position").is_in(positions) & (pl.col(stat) > 0))
+        usage.filter((pl.col("position").is_in(positions) if positions else pl.lit(True)) & (pl.col(stat) > 0))
         .group_by("player_id")
         .agg(pl.col(stat).sum().alias("n"), (pl.col(stat) / pl.col(f"team_{stat}")).max().alias("share"))
         .sort(["n", "player_id"], descending=[True, False])
@@ -219,10 +234,53 @@ def fbs_usage(data_dir: Path, season: int) -> tuple[pl.DataFrame, int]:
     return usage_frame(rec, rush), n_teams
 
 
+def _local(data_dir: Path, name: str, season: int, loader) -> pl.DataFrame:  # noqa: ANN001
+    path = data_dir / f"{name}_{season}.parquet"
+    return pl.read_parquet(path) if path.exists() else loader([season])
+
+
+def shipped(data_dir: Path, season: int) -> tuple[str, int, dict[str, float], dict[str, tuple[int, int, float]]]:
+    """The season through ``cfb_player_war``'s own steps: its model set, ``n_teams``, the coverage depth it
+    ships, and per pool (cut, replacement pool size, the pool's share of the usage)."""
+    pbp = _attach_season_type(pl.read_parquet(fetch(data_dir, season)))
+    cols = [*W.PBP_COLUMNS, *(["fixed_drive"] if "fixed_drive" in pbp.columns else [])]
+    pbp = pbp.select(cols).with_columns(pl.col("season").cast(pl.Int64)).with_row_index("_row")
+    prepared = W._prepare(pbp, W._fbs_flags(_local(data_dir, "cfb_schedules", season, load_cfb_schedule)))
+    prepared = prepared.filter(pl.col("season") == season)
+    model_set = W._supported(season, prepared)[0]
+    if model_set == "split":
+        prepared = W._derive_air_yac_wpa(prepared)
+    if model_set == "qb":
+        positions = W._infer_qbs(W._plays(prepared))
+    else:
+        positions = W._positions_frame(_local(data_dir, "cfb_rosters", season, load_cfb_rosters))
+    pass_df, rush_df = W._model_frames(prepared, positions, model_set)
+    n = pl.concat([pass_df["posteam"], rush_df["posteam"]]).n_unique()
+    depth = W._coverage_depth(pass_df, rush_df, model_set, n)
+    tables = _position_tables(pass_df, rush_df, model_set)
+    if model_set == "qb":
+        pools = {"rec_targets": (tables["REC"], "targets")}
+    else:
+        wr_te = pl.concat([tables["TE"], tables["WR"].with_columns(pl.col("_order") + tables["TE"].height)])
+        pools = {
+            "rb_targets": (tables["RB"], "targets"),
+            "wr_targets": (tables["WR"], "targets"),
+            "te_targets": (tables["TE"], "targets"),
+            "rb_rushes": (tables["RB"], "rush_attempts"),
+            "wr_te_rushes": (wr_te, "rush_attempts"),
+        }
+    out = {}
+    for k, (tbl, stat) in pools.items():
+        cut = round(depth[k] * n)
+        ranked = tbl.sort([stat, "_order"], descending=[True, False])[stat]
+        out[k] = (cut, tbl.height - cut, float(ranked.slice(cut).sum() / ranked.sum()))
+    return model_set, n, depth, out
+
+
 def kth_profile(usage: pl.DataFrame, positions: tuple[str, ...], stat: str) -> list[float]:
     """Mean share of a team's ``stat`` held by its k-th most-used player at the positions, k = 1..KTH."""
     ranked = (
-        usage.filter(pl.col("position").is_in(positions) & (pl.col(stat) > 0))
+        usage.filter((pl.col("position").is_in(positions) if positions else pl.lit(True)) & (pl.col(stat) > 0))
         .with_columns((pl.col(stat) / pl.col(f"team_{stat}")).alias("s"))
         .with_columns(pl.col("s").rank("ordinal", descending=True).over("team").alias("k"))
     )
@@ -250,7 +308,7 @@ def main() -> None:
         assert u["team"].n_unique() == NFL_TEAMS, u["team"].n_unique()
         for key, (positions, stat) in KEYS.items():
             tbl = player_table(u, positions, stat)
-            cut = REPLACEMENT_DEPTH[key] * NFL_TEAMS
+            cut = NFL_DEPTH[key] * NFL_TEAMS
             p[key].append(coverage_at(tbl, cut))
             c[key].append(share_at(tbl, cut))
             nfl_prof[key].append(kth_profile(u, positions, stat))
@@ -265,63 +323,60 @@ def main() -> None:
     print("\n| key | nflWAR depth | p mean (min-max) | c mean (min-max) |\n|---|---|---|---|")
     for k in KEYS:
         print(
-            f"| {k} | {REPLACEMENT_DEPTH[k]} | {p_bar[k]:.3f} ({min(p[k]):.3f}-{max(p[k]):.3f}) "
+            f"| {k} | {NFL_DEPTH[k]} | {p_bar[k]:.3f} ({min(p[k]):.3f}-{max(p[k]):.3f}) "
             f"| {c_bar[k]:.4f} ({min(c[k]):.4f}-{max(c[k]):.4f}) |"
         )
 
-    # 2. the same meaning in FBS
-    d1: dict[str, list[float]] = {k: [] for k in KEYS}
-    d2: dict[str, list[float]] = {k: [] for k in KEYS}
-    fbs_prof: dict[str, list[list[float]]] = {k: [] for k in KEYS}
-    usages: dict[int, tuple[pl.DataFrame, int]] = {}
-    print("\n## FBS derived depth per season (unrounded)\n")
-    print("| season | n_teams | " + " | ".join(f"{k} cov / share" for k in KEYS) + " |")
-    print("|---|---|" + "---|" * len(KEYS))
+    print("\nshares (3 dp) = " + str({k: round(v, 3) for k, v in p_bar.items()}))
+    assert {k: round(v, 3) for k, v in p_bar.items()} == REPLACEMENT_SHARE, "REPLACEMENT_SHARE is stale"
+
+    # 2. what ships: each FBS season's coverage depth, computed by cfb_player_war on its own model frames
+    print("\n## FBS shipped depth per season (cfb_player_war._coverage_depth on the season's model frames)\n")
+    print("Each cell: depth (= cut / n_teams) / cut / replacement pool / the pool's share of the usage.\n")
+    keys = [k for k in KEYS if k != "rec_targets"]
+    print("| season | model set | n_teams | " + " | ".join(keys) + " |\n|---|---|---|" + "---|" * len(keys))
+    pool_share: dict[str, list[float]] = {k: [] for k in KEYS}
+    for y in FBS_SEASONS:
+        model_set, n, depth, pools = shipped(args.data_dir, y)
+        cells = []
+        for k in keys:
+            cut, pool, share = pools[k]
+            pool_share[k].append(share)
+            cells.append(f"{depth[k]:.2f} / {cut} / {pool} / {share:.3f}")
+        print(f"| {y} | {model_set} | {n} | " + " | ".join(cells) + " |", flush=True)
+    print("\n| season | model set | n_teams | rec_targets |\n|---|---|---|---|")
+    for y in QB_SEASONS:
+        if not (args.data_dir / f"espn_cfb_pbp_play_by_play_{y}.parquet").exists():
+            continue  # qb seasons are reported for the cached ones only (no download for a check table)
+        model_set, n, depth, pools = shipped(args.data_dir, y)
+        cut, pool, share = pools["rec_targets"]
+        pool_share["rec_targets"].append(share)
+        print(f"| {y} | {model_set} | {n} | {depth['rec_targets']:.2f} / {cut} / {pool} / {share:.3f} |", flush=True)
+    print("\n| key | NFL replacement share of usage (1 - p, mean) | FBS shipped, min-max |\n|---|---|---|")
+    for k in KEYS:
+        if pool_share[k]:
+            print(f"| {k} | {1 - p_bar[k]:.3f} | {min(pool_share[k]):.3f}-{max(pool_share[k]):.3f} |")
+
+    # 3. check rule on this script's own frames: the depth that matches the NFL's team-share cutoff
+    print("\n## Check rule: FBS depth at the NFL team-share cutoff c (this script's frames)\n")
+    print("| season | n_teams | " + " | ".join(keys) + " |\n|---|---|" + "---|" * len(keys))
+    nfl_prof_bar = {k: [statistics.fmean(s[i] for s in nfl_prof[k]) for i in range(KTH)] for k in keys}
+    fbs_prof: dict[str, list[list[float]]] = {k: [] for k in keys}
     for y in FBS_SEASONS:
         u, n = fbs_usage(args.data_dir, y)
-        usages[y] = (u, n)
         cells = []
-        for key, (positions, stat) in KEYS.items():
-            tbl = player_table(u, positions, stat)
-            d1[key].append(rank_at_coverage(tbl, p_bar[key]) / n)
-            d2[key].append(count_at_share(tbl, c_bar[key]) / n)
-            fbs_prof[key].append(kth_profile(u, positions, stat))
-            cells.append(f"{d1[key][-1]:.2f} / {d2[key][-1]:.2f}")
+        for k in keys:
+            positions, stat = KEYS[k]
+            cells.append(f"{count_at_share(player_table(u, positions, stat), c_bar[k]) / n:.2f}")
+            fbs_prof[k].append(kth_profile(u, positions, stat))
         print(f"| {y} | {n} | " + " | ".join(cells) + " |", flush=True)
-    proposed = {k: max(1, round(statistics.median(v))) for k, v in d1.items()}
-    print("\n| key | nflWAR | coverage median (min-max) | team-share median (min-max) | proposed |")
-    print("|---|---|---|---|---|")
-    for k in KEYS:
-        print(
-            f"| {k} | {REPLACEMENT_DEPTH[k]} | {statistics.median(d1[k]):.2f} ({min(d1[k]):.2f}-{max(d1[k]):.2f}) "
-            f"| {statistics.median(d2[k]):.2f} ({min(d2[k]):.2f}-{max(d2[k]):.2f}) | {proposed[k]} |"
-        )
 
-    # 3. per-team depth profile: mean share of team usage held by the k-th player at the position
+    # 4. per-team profile: mean share of team usage held by the k-th player at the position
     print("\n## Per-team profile: mean share of the team's total held by its k-th player (NFL / FBS)\n")
     print("| key | " + " | ".join(f"k={k}" for k in range(1, KTH + 1)) + " |\n|---|" + "---|" * KTH)
-    for key in KEYS:
-        nf = [statistics.fmean(s[i] for s in nfl_prof[key]) for i in range(KTH)]
-        fb = [statistics.fmean(s[i] for s in fbs_prof[key]) for i in range(KTH)]
-        print(f"| {key} | " + " | ".join(f"{a:.3f} / {b:.3f}" for a, b in zip(nf, fb)) + " |")
-
-    # 4. effect in FBS: nflWAR multiples x n_teams vs the proposed multiples
-    print("\n## FBS effect: nflWAR depth x n_teams vs proposed depth x n_teams\n")
-    print(
-        "| season | key | NFL-depth cut / cutoff n / pool / repl share | proposed cut / cutoff n / pool / repl share |"
-    )
-    print("|---|---|---|---|")
-    for y, (u, n) in usages.items():
-        for key, (positions, stat) in KEYS.items():
-            tbl = player_table(u, positions, stat)
-            a, b = effect(tbl, REPLACEMENT_DEPTH[key] * n), effect(tbl, proposed[key] * n)
-            print(
-                f"| {y} | {key} | {a['cut']} / {a['cutoff_n']} / {a['pool']} / {a['repl_share']:.3f} "
-                f"| {b['cut']} / {b['cutoff_n']} / {b['pool']} / {b['repl_share']:.3f} |"
-            )
-    print(f"\nrounded (not shipped) = {proposed}")
-    # shipped: the unrounded medians, cut at round(depth * n_teams), so each key keeps its NFL usage share
-    print(f"SHIPPED REPLACEMENT_DEPTH = { {k: round(statistics.median(v), 2) for k, v in d1.items()} }")
+    for k in keys:
+        fb = [statistics.fmean(s[i] for s in fbs_prof[k]) for i in range(KTH)]
+        print(f"| {k} | " + " | ".join(f"{a:.3f} / {b:.3f}" for a, b in zip(nfl_prof_bar[k], fb)) + " |")
 
 
 if __name__ == "__main__":

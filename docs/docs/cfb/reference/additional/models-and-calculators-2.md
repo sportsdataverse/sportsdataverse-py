@@ -593,7 +593,10 @@ The nflWAR method (Yurko, Ventura and Horowitz 2019, JQAS 15(3)) as
 models of win probability added fit by REML per season, each player's intercept taken as his WPA per play,
 and the difference from his position's pooled replacement-level intercept summed over his plays. FBS
 offenses only (FCS defenses are opponents), regular season only. WPA is the chained naive WPA (no pregame
-line). The module docstring of `sportsdataverse.cfb.cfb_player_war` lists every difference from the NFL.
+line), with a touchdown valued before its try: the try's WP change goes on no player. Each season's
+replacement depth is the fewest players whose usage reaches the share nflWAR's depth covers in the NFL
+(`REPLACEMENT_SHARE`), logged at INFO. The module docstring of `sportsdataverse.cfb.cfb_player_war`
+lists every difference from the NFL.
 
 The model set follows the data each season supports (`model_set`): `split` (air and yards-after-catch
 models; 2026 on), `pass` (one pass model; 2014 on) and `qb` (QBs only;

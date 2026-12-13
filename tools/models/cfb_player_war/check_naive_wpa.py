@@ -28,11 +28,18 @@ Two derivations are measured:
   is null (the overtime shootout attempts ``_ot_shootout_state_wp`` leaves unknown) keeps
   ``pub``. The offense view is the home view signed by ``start.pos_team.id``; the defense view
   is its negative, and away is the negative of home, so (a) holds by construction.
+* ``shipped``: what ``cfb_player_war`` fits, ``_prepare``'s ``wpa`` (regular season): the chain with each
+  touchdown valued before its try (``_touchdown_wpa``); ``try_wpa`` is what that leaves out.
+
+(b) holds for ``chain`` by construction (it telescopes), except on games with a null-WPA row; ``shipped``
+misses it by the game's ``try_wpa``. The evidence is the per-type gap table: chain and shipped against the
+published ``wp_after`` by ``type.text`` (``--gap-seasons``, which need ``cfb_schedules_<season>.parquet``
+next to the pbp).
 
 Usage::
 
     .venv/Scripts/python.exe -X utf8 tools/models/cfb_player_war/check_naive_wpa.py <pbp_dir> \
-        [--seasons 2010 2014 2019 2024 2025 2026] [--fails <csv>]
+        [--seasons 2010 2014 2019 2024 2025 2026] [--gap-seasons 2024 2025 2026] [--fails <csv>]
 
 ``<pbp_dir>`` holds ``espn_cfb_pbp_play_by_play_<season>.parquet`` from the release tag
 ``espn_cfb_pbp`` (``https://github.com/sportsdataverse/sportsdataverse-data/releases``).
@@ -45,6 +52,8 @@ import importlib
 from pathlib import Path
 
 import polars as pl
+
+from sportsdataverse.cfb._season_type import _attach_season_type
 
 # the package re-exports the function under the module's name; import_module returns the module itself
 WAR = importlib.import_module("sportsdataverse.cfb.cfb_player_war")
@@ -262,6 +271,46 @@ def check_c(df: pl.DataFrame, x: str, y: str, by_spread: bool = False) -> str:
     return out
 
 
+def type_gap(pbp_dir: Path, season: int) -> pl.DataFrame:
+    """Regular season, real rows except each game's last: the offense-view gap to the published WPA
+    (``wp_after - wp_before``) of the chain before the try fix (``wpa + try_wpa``) and of the shipped ``wpa``,
+    by ``type.text``."""
+    pbp = _attach_season_type(pl.read_parquet(pbp_dir / f"espn_cfb_pbp_play_by_play_{season}.parquet"))
+    cols = [*WAR.PBP_COLUMNS, *(["fixed_drive"] if "fixed_drive" in pbp.columns else [])]
+    pbp = pbp.select(cols).with_columns(pl.col("season").cast(pl.Int64)).with_row_index("_row")
+    sched = pl.read_parquet(pbp_dir / f"cfb_schedules_{season}.parquet")
+    prepared = WAR._prepare(pbp, WAR._fbs_flags(sched))
+    sign = pl.when(HOME).then(1.0).otherwise(-1.0)
+    pub = sign * (pl.col("home_wp_after_naive") - pl.col("home_wp_before_naive"))
+    last = pl.col("game_play_number") == pl.when(REAL).then(pl.col("game_play_number")).max().over("game_id")
+    d = prepared.filter(REAL & ~last & pl.col("wpa").is_not_null() & pub.is_not_null()).with_columns(
+        before=pl.col("wpa") + pl.col("try_wpa").fill_null(0.0) - pub, after=pl.col("wpa") - pub
+    )
+    return (
+        d.group_by("type.text")
+        .agg(
+            pl.len().alias("n"),
+            pl.col("before").mean().alias("mean_before"),
+            pl.col("before").abs().mean().alias("abs_before"),
+            pl.col("after").mean().alias("mean_after"),
+            pl.col("after").abs().mean().alias("abs_after"),
+            pl.col("before").abs().sum().alias("sum_abs_before"),
+        )
+        .sort("sum_abs_before", descending=True)
+    )
+
+
+def print_type_gap(t: pl.DataFrame, season: int, top: int = 12) -> None:
+    keep = t.head(top).vstack(t.slice(top).filter(pl.col("type.text").str.contains("Touchdown")))
+    print(f"\n#### {season}: gap to published WPA by type (offense view; top {top} by sum|gap| plus touchdowns)\n")
+    print("| type | n | chain - pub mean | mean abs | shipped - pub mean | mean abs |\n|---|---|---|---|---|---|")
+    for r in keep.iter_rows(named=True):
+        print(
+            f"| {r['type.text']} | {r['n']:,} | {r['mean_before']:+.4f} | {r['abs_before']:.4f} "
+            f"| {r['mean_after']:+.4f} | {r['abs_after']:.4f} |"
+        )
+
+
 def _selfcheck() -> None:
     """A synthetic game: the chain telescopes past a stale Timeout row; a truncated feed nulls the last row."""
     wb = [0.5, 0.5, 0.6, 0.8]  # the Timeout row carries the play before's stale board
@@ -294,7 +343,8 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("pbp_dir", type=Path)
     ap.add_argument("--seasons", type=int, nargs="+", default=[2010, 2014, 2019, 2024, 2025, 2026])
-    ap.add_argument("--fails", type=Path, default=None, help="CSV of games failing (b) for naive pub/chain")
+    ap.add_argument("--gap-seasons", type=int, nargs="*", default=[2024, 2025, 2026])
+    ap.add_argument("--fails", type=Path, default=None, help="CSV of regular-season games failing (b), naive")
     args = ap.parse_args()
     fails = []
     for y in args.seasons:
@@ -309,7 +359,7 @@ def main() -> None:
                 print(f"(b) {name} {kind} all: {summarize_b(g)}")
                 print(f"(b) {name} {kind} regular: {summarize_b(reg)}")
                 if name == "naive":
-                    bad = g.filter(pl.col("err").abs() > GAME_TOL)
+                    bad = reg.filter(pl.col("err").abs() > GAME_TOL)  # regular season only
                     if kind == "pub":
                         resid = bad.select((pl.col("err") - pl.col("end_gap") - pl.col("chain_gap")).abs().max()).item()
                         print(
@@ -322,7 +372,7 @@ def main() -> None:
                         cols += ["final_home", "final_away", "last_end_home", "last_end_away", "err"]
                         print(f"    failing={bad.height}: {bad.select(cols).rows()}")
                     fails.append(bad.with_columns(season=pl.lit(y), kind=pl.lit(kind)))
-                    unknown = g.filter(pl.col("null_rows") > 0)
+                    unknown = reg.filter(pl.col("null_rows") > 0)
                     print(f"    games with null-WPA rows: {unknown.height} {unknown['game_id'].to_list()[:10]}")
         real = df.filter(REAL & (pl.col("_at_last") == False) & pl.col("home_wpa_pub_naive").is_not_null())  # noqa: E712
         same = real.filter((pl.col("home_wpa_chain_naive") - pl.col("home_wpa_pub_naive")).abs() <= TOL).height
@@ -351,6 +401,8 @@ def main() -> None:
         print("(c)", check_c(df, "wpa_chain_naive", "wpa_chain"))
         print("(c)", check_c(df, "wpa_chain_naive", "wpa"))
         print("(c)", check_c(df, "wpa_chain_naive", "wpa_naive"))
+        if y in args.gap_seasons:
+            print_type_gap(type_gap(args.pbp_dir, y), y)
     if args.fails and fails:
         pl.concat(fails, how="diagonal_relaxed").write_csv(args.fails)
 

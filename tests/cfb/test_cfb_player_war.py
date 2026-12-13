@@ -11,7 +11,7 @@ import pandas as pd
 import polars as pl
 import pytest
 
-from sportsdataverse.cfb.cfb_player_war import CFB_PLAYER_WAR_SCHEMA, REPLACEMENT_DEPTH, cfb_player_war
+from sportsdataverse.cfb.cfb_player_war import CFB_PLAYER_WAR_SCHEMA, REPLACEMENT_SHARE, cfb_player_war
 from sportsdataverse.cfb.cfb_wp_overtime import ot_forced_two_point, ot_possession_over_wp, tie_value
 from sportsdataverse.football.player_war import NO_TARGET
 from sportsdataverse.football.varying_intercepts import fit_varying_intercepts
@@ -23,7 +23,8 @@ CORE = sys.modules["sportsdataverse.football.player_war"]
 FIXTURES = Path(__file__).parent / "fixtures" / "cfb_player_war"
 TAGS = {"2008_w01_04": "qb", "2024_w01_04": "pass", "2026_w01_04": "split"}
 #: Per-level intercepts against lme4's ``ranef``: the NFL's ``IPA_TOL`` (tests/nfl/test_nfl_player_war.py). Measured
-#: max over all 10 CFB fits: 7.3e-7 (the 2026 main-rush fit). Measured, not tuned: never loosen it.
+#: max over all 10 CFB fits: 9.2e-7 (the 2026 fixture's fit 1, after the touchdown and depth changes).
+#: Measured, not tuned: never loosen it.
 RANEF_TOL = 1e-6
 
 
@@ -74,7 +75,8 @@ def _assert_lme4(fit: object, tag: str, i: int) -> None:
     held here: the REML criterion within 1e-6 and the residual SD within 1e-7; every SD within 0.1% of the
     residual SD (``1e-3 * Residual``: the criterion is nearly flat in a tiny SD, so lme4 and this fitter can stop
     a hair apart there, which moves no intercept by more than :data:`RANEF_TOL`); every level's intercept within
-    :data:`RANEF_TOL`. Never lower a gate to make a fit pass: a miss is a fitter or frame bug.
+    :data:`RANEF_TOL`. Never lower a gate to make a fit pass: a miss is a fitter bug. The goldens fit lme4 on
+    frames this package dumps, so they catch fitter bugs, not frame bugs (a wrong frame fits the same in both).
     """
     models = pl.read_csv(FIXTURES / f"golden_lme4_{tag}_models.csv")
     ranef = pl.read_csv(FIXTURES / f"golden_lme4_{tag}_ranef.csv")
@@ -236,7 +238,7 @@ def _catch(**over: float) -> dict[str, float]:
 
 def test_catch_state_branches() -> None:
     """Hand-checked: the state where the pass arrives, for each branch."""
-    clock = {"half_secs": 1200 - 5.2546, "game_secs": 2100 - 5.2546, "period": 2.0, "season": 2026.0}
+    clock = {"half_secs": 1200 - 5.0972, "game_secs": 2100 - 5.0972, "period": 2.0, "season": 2026.0}
     # 3rd & 5 at the opponent's 60, 12 air yards: a first down at the 48
     assert _catch() == pytest.approx(
         {
@@ -250,6 +252,7 @@ def test_catch_state_branches() -> None:
             "def_to": 1.0,
             "flip": False,
             "ot_over": False,
+            "ot_td": False,
             **clock,
         }
     )
@@ -269,6 +272,7 @@ def test_catch_state_branches() -> None:
                 "def_to": 2.0,
                 "flip": True,
                 "ot_over": False,
+                "ot_td": False,
                 **clock,
             }
         )
@@ -286,12 +290,16 @@ def test_catch_state_branches() -> None:
             "def_to": 2.0,
             "flip": True,
             "ot_over": False,
+            "ot_td": False,
             **clock,
         }
     )
     # in overtime a turnover on downs ends the possession: no flip, valued by the overtime rules
     ot = _catch(**{"start.down": 4.0, "start.distance": 8.0, "air_yards": 3.0, "period": 5.0})
     assert ot["ot_over"] is True and ot["flip"] is False
+    # an overtime catch in the end zone is a touchdown valued by the overtime rules: no flip, no kickoff
+    ot_ez = _catch(**{"start.yardsToEndzone": 20.0, "air_yards": 25.0, "period": 5.0})
+    assert ot_ez["ot_td"] is True and ot_ez["flip"] is False and ot_ez["ot_over"] is False
     # the game clock stays in the first half, the half clock at 0 or above
     late = _catch(**{"start.TimeSecsRem": 3.0, "start.adj_TimeSecsRem": 1803.0})
     assert late["half_secs"] == 0.0 and late["game_secs"] == 1800.0
@@ -313,13 +321,15 @@ def test_air_yac_sums_to_wpa(prepared_2026: pl.DataFrame) -> None:
 
 
 def test_chained_wpa_sums_to_result(prepared_2026: pl.DataFrame) -> None:
-    """Per complete game with every WP present, the home chained WPA sums to the result minus the opening WP."""
+    """Per complete game with every WP present, the home WPA plus the tries it leaves out (``try_wpa``, on no
+    player) sums to the result minus the opening WP: the touchdowns' WPA misses the result by exactly the tries."""
     real = prepared_2026.filter(pl.col("type.text") != "Timeout")
-    home = pl.when(pl.col("start.pos_team.id") == pl.col("homeTeamId")).then(pl.col("wpa")).otherwise(-pl.col("wpa"))
+    sign = pl.when(pl.col("start.pos_team.id") == pl.col("homeTeamId")).then(1.0).otherwise(-1.0)
     games = (
         real.group_by("game_id")
         .agg(
-            home.sum().alias("total"),
+            (sign * pl.col("wpa")).sum().alias("wpa"),
+            (sign * pl.col("try_wpa")).sum().alias("tries"),
             pl.col("wpa").null_count().alias("nulls"),
             pl.col("home_wp_before_naive").null_count().alias("wp_nulls"),
             pl.col("home_wp_before_naive").sort_by("_row").first().alias("open"),
@@ -331,7 +341,34 @@ def test_chained_wpa_sums_to_result(prepared_2026: pl.DataFrame) -> None:
         .filter((pl.col("nulls") == 0) & (pl.col("wp_nulls") == 0))
     )
     assert games.height >= 90
-    assert games["total"].to_numpy() == pytest.approx((games["result"] - games["open"]).to_numpy(), abs=1e-9)
+    total = (games["wpa"] + games["tries"]).to_numpy()
+    assert total == pytest.approx((games["result"] - games["open"]).to_numpy(), abs=1e-9)
+    assert (games["tries"].abs() > 1e-3).sum() > 50  # the leftover is real, not a rounding
+
+
+def test_try_goes_on_no_player() -> None:
+    """A made and a failed try after the same touchdown give the scorer the same WPA: the touchdown is valued
+    before its try, and the try's WP change is left in ``try_wpa``. The failed try is built from the made one:
+    one point fewer on the touchdown row and the WP after it lowered for the scorer."""
+    pbp, _, sched = _inputs("2026_w01_04")
+    pbp = pbp.select(MODULE.PBP_COLUMNS).with_row_index("_row")
+    td = pbp.filter(pl.col("type.text") == "Passing Touchdown").row(0, named=True)
+    game = pbp.filter(pl.col("game_id") == td["game_id"])
+    home_scored = td["start.pos_team.id"] == td["homeTeamId"]
+    later = pl.col("game_play_number") > td["game_play_number"]
+    shift = -0.03 if home_scored else 0.03
+    score = "end.homeScore" if home_scored else "end.awayScore"
+    failed = game.with_columns(
+        pl.when(pl.col("_row") == td["_row"]).then(pl.col(score) - 1).otherwise(pl.col(score)).alias(score),
+        pl.when(later).then(pl.col("home_wp_before_naive") + shift).otherwise(pl.col("home_wp_before_naive")),
+    )
+    flags = MODULE._fbs_flags(sched)
+    made_row, failed_row = (
+        MODULE._prepare(g, flags).filter(pl.col("_row") == td["_row"]).row(0, named=True) for g in (game, failed)
+    )
+    assert made_row["wpa"] == pytest.approx(failed_row["wpa"], abs=1e-12)
+    # the chained value (touchdown and try together) differs by the failed try, which lands in try_wpa
+    assert failed_row["try_wpa"] - made_row["try_wpa"] == pytest.approx(-0.03, abs=1e-9)
 
 
 def test_chained_wpa_follows_play_order() -> None:
@@ -348,6 +385,16 @@ def test_chained_wpa_follows_play_order() -> None:
     joined = base.join(shuffled, on=["game_id", "game_play_number"], suffix="_s", validate="1:1")
     assert joined.height == pbp.height and joined["wpa"].null_count() < pbp.height
     assert joined.select(pl.col("wpa").eq_missing(pl.col("wpa_s")).all()).item()
+    # a game with some play numbers missing cannot be ordered: it raises (one with none keeps row order)
+    gap = pbp.with_columns(
+        pl.when(pl.int_range(pl.len()) == 5).then(None).otherwise(pl.col("game_play_number")).alias("game_play_number")
+    )
+    with pytest.raises(ValueError, match="lack game_play_number"):
+        wpa(gap)
+    none = pbp.filter(pl.col("game_id") == pbp["game_id"][0]).with_columns(
+        pl.lit(None, pl.Int64).alias("game_play_number")
+    )
+    assert wpa(none).height == none.height
 
 
 def test_overtime_catch_state(prepared_2026: pl.DataFrame) -> None:
@@ -391,7 +438,7 @@ def test_catch_state_meets_the_next_snap(prepared_2026: pl.DataFrame) -> None:
         & pl.col("wpa").is_not_null()
     )
     state = MODULE._catch_state(passes)
-    wp = MODULE._naive_wp(state.drop("flip", "ot_over", "second"), state["second"].to_numpy())
+    wp = MODULE._naive_wp(state.drop("flip", "ot_over", "ot_td", "second"), state["second"].to_numpy())
     raw = np.where(state["flip"].to_numpy(), 1.0 - wp, wp) - passes["wp_before_naive"].to_numpy()
     passes = passes.with_columns(pl.Series("raw", raw))
     clean = passes.filter(
@@ -407,7 +454,7 @@ def test_catch_state_meets_the_next_snap(prepared_2026: pl.DataFrame) -> None:
 
 
 def test_resample_keeps_drives_whole(prepared_2026: pl.DataFrame) -> None:
-    spec = MODULE._spec("split", 84)
+    spec = MODULE._spec("split", 84, {})
     drawn = MODULE._resample(prepared_2026, np.random.default_rng(7), spec)
     key = ["pos_team_id", "game_key", "drive_key"]
     size = prepared_2026.drop_nulls("pos_team_id").group_by(key).len()
@@ -433,16 +480,55 @@ def test_2004_penalty_guard() -> None:
 
 def test_fitted_constants() -> None:
     # tools/models/cfb_player_war/fit_catch_clock.py, catch_clock_report.md
-    assert pytest.approx(5.2546, abs=1e-4) == MODULE._CFB_PASS_TIME_ELAPSED
-    # tools/models/cfb_player_war/derive_depth.py, depth_report.md
-    assert {
-        "rb_targets": 3.0,
-        "wr_targets": 4.55,
-        "te_targets": 1.51,
-        "rb_rushes": 3.57,
-        "wr_te_rushes": 0.77,
-        "rec_targets": pytest.approx(9.06),
-    } == REPLACEMENT_DEPTH
+    assert pytest.approx(5.0972, abs=1e-4) == MODULE._CFB_PASS_TIME_ELAPSED
+    # the NFL calibration's mean coverage per key, as tools/models/cfb_player_war/depth_report.md prints it
+    report = (Path(__file__).parents[2] / "tools/models/cfb_player_war/depth_report.md").read_text(encoding="utf-8")
+    nfl_depth = {"rb_targets": 3, "wr_targets": 4, "te_targets": 2, "rb_rushes": 3, "wr_te_rushes": 1, "rec_targets": 9}
+    for key, share in REPLACEMENT_SHARE.items():
+        assert f"| {key} | {nfl_depth[key]} | {share:.3f} (" in report, key
+    assert REPLACEMENT_SHARE == {
+        "rb_targets": 0.957,
+        "wr_targets": 0.921,
+        "te_targets": 0.902,
+        "rb_rushes": 0.965,
+        "wr_te_rushes": 0.683,
+        "rec_targets": 0.935,
+    }
+
+
+def _usage_share(table: pl.DataFrame, stat: str, k: int) -> float:
+    ranked = table.sort([stat, "_order"], descending=[True, False])[stat]
+    return float(ranked.head(k).sum() / ranked.sum())
+
+
+def test_coverage_depth(prepared_2026: pl.DataFrame) -> None:
+    """Each pool's depth is the fewest players whose usage reaches its share: the top k reach it, the top k - 1
+    do not. Concentrating the usage (every RB target moved to the most-targeted RB) lowers the depth."""
+    _, rosters, _ = _inputs("2026_w01_04")
+    pass_df, rush_df = MODULE._model_frames(prepared_2026, MODULE._positions_frame(rosters), "pass")
+    n = pl.concat([pass_df["posteam"], rush_df["posteam"]]).n_unique()
+    depth = MODULE._coverage_depth(pass_df, rush_df, "pass", n)
+    tables = CORE._position_tables(pass_df, rush_df, "pass")
+    wr_te = pl.concat([tables["TE"], tables["WR"].with_columns(pl.col("_order") + tables["TE"].height)])
+    pools = {
+        "rb_targets": (tables["RB"], "targets"),
+        "wr_targets": (tables["WR"], "targets"),
+        "te_targets": (tables["TE"], "targets"),
+        "rb_rushes": (tables["RB"], "rush_attempts"),
+        "wr_te_rushes": (wr_te, "rush_attempts"),
+    }
+    for key, (table, stat) in pools.items():
+        k = round(depth[key] * n)
+        assert 1 < k < table.height, key
+        assert _usage_share(table, stat, k) >= REPLACEMENT_SHARE[key] > _usage_share(table, stat, k - 1), key
+        # the shared cut keeps exactly those k players above replacement
+        assert len(CORE.league_replacement(table, stat, depth[key], n)) == table.height - k, key
+    top = tables["RB"].sort(["targets", "_order"], descending=[True, False])["player_id"][0]
+    rb = pass_df["receiver_position"].is_in(["RB", "FB"])
+    piled = pass_df.with_columns(pl.when(rb).then(pl.lit(top)).otherwise(pl.col("receiver_id")).alias("receiver_id"))
+    assert MODULE._coverage_depth(piled, rush_df, "pass", n)["rb_targets"] < depth["rb_targets"]
+    qb = MODULE._coverage_depth(pass_df, rush_df, "qb", n)
+    assert set(qb) == {"rec_targets"} and qb["rec_targets"] > depth["wr_targets"]
 
 
 def test_pandas_return() -> None:
