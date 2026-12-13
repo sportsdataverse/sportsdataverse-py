@@ -14882,3 +14882,95 @@
   expected: kill
   note: >-
     Safeties and defensive twos count 2 in the rebuild.
+
+# --- ACC-2026-0364: nflfastR master air WP (add_air_yac_wp_variables, #625) in nfl/ep_wp.py ----------
+- id: nfl-air-wp-ball-moves
+  group: nfl-air-wp
+  finding: ACC-2026-0364
+  file: sportsdataverse/nfl/ep_wp.py
+  snippet: 'y_air = _r_ifelse(to, 100.0 - new_yl, new_yl).clip(1.0, 99.0)'
+  mutant: 'y_air = yl'
+  test: tests/nfl/test_ep_wp_air_yac.py -k air_state_moves_the_ball
+  expected: kill
+  note: >-
+    The air state is scored where the pass arrives, not at the snap (the v5 bug).
+- id: nfl-air-wp-end-zone-touchdown
+  group: nfl-air-wp
+  finding: ACC-2026-0364
+  file: sportsdataverse/nfl/ep_wp.py
+  snippet: '.when(c("ez"))'
+  mutant: '.when(pl.lit(False))'
+  test: tests/nfl/test_ep_wp_air_yac.py -k 'end_zone or nflfastr_master'
+  expected: kill
+  note: >-
+    A regulation end-zone throw is valued as a touchdown after its try.
+- id: nfl-air-wp-end-of-regulation
+  group: nfl-air-wp
+  finding: ACC-2026-0364
+  file: sportsdataverse/nfl/ep_wp.py
+  snippet: 'end_reg = (qtr == 4).fill_null(False)'
+  mutant: 'end_reg = (qtr == 99).fill_null(False)'
+  test: tests/nfl/test_ep_wp_air_yac.py -k regulation_ends_on_the_score
+  expected: kill
+  note: >-
+    A pass at the 4th-quarter gun is decided by the score.
+- id: nfl-air-wp-first-half-clock-floor
+  group: nfl-air-wp
+  finding: ACC-2026-0364
+  file: sportsdataverse/nfl/ep_wp.py
+  snippet: 'game = _r_ifelse(qtr <= 2, _r_pmax(gs, pl.lit(1800.0)), gs)'
+  mutant: 'game = gs'
+  test: tests/nfl/test_ep_wp_air_yac.py -k half_clock_clamps
+  expected: kill
+  note: >-
+    R air_clock() floors the first-half game clock at 1800.
+- id: nfl-air-wp-kick-start-break
+  group: nfl-air-wp
+  finding: ACC-2026-0364
+  file: sportsdataverse/nfl/ep_wp.py
+  snippet: '_AIR_TD_KICK_START_BREAKS: tuple[int, ...] = (2011, 2016, 2024, 2025)'
+  mutant: '_AIR_TD_KICK_START_BREAKS: tuple[int, ...] = (2012, 2016, 2024, 2025)'
+  test: tests/nfl/test_ep_wp_air_yac.py -k kickoff_start_by_regime
+  expected: kill
+  note: >-
+    wp_kickoff_start changes regime in 2011.
+- id: nfl-air-wp-conversion-rate
+  group: nfl-air-wp
+  finding: ACC-2026-0364
+  file: sportsdataverse/nfl/ep_wp.py
+  snippet: '_AIR_TD_CONVERSION_LATER: float = 0.96'
+  mutant: '_AIR_TD_CONVERSION_LATER: float = 0.94'
+  test: tests/nfl/test_ep_wp_air_yac.py -k weights_the_try_by_season
+  expected: kill
+  note: >-
+    conversion_value is 0.96 after 2022.
+- id: nfl-air-wp-conversion-null-season
+  group: nfl-air-wp
+  finding: ACC-2026-0364
+  file: sportsdataverse/nfl/ep_wp.py
+  snippet: '    return conv.when(season > _AIR_TD_CONVERSION[-1][0]).then(_AIR_TD_CONVERSION_LATER)'
+  mutant: '    return conv.otherwise(_AIR_TD_CONVERSION_LATER)'
+  test: tests/nfl/test_ep_wp_air_yac.py -k null_inputs
+  expected: kill
+  note: >-
+    R fcase has no default: a null season gives a null conversion rate.
+- id: nfl-air-wp-pmin-keeps-na
+  group: nfl-air-wp
+  finding: ACC-2026-0364
+  file: sportsdataverse/nfl/ep_wp.py
+  snippet: '    return _r_ifelse(a < b, a, b)'
+  mutant: '    return pl.min_horizontal(a, b)'
+  test: tests/nfl/test_ep_wp_air_yac.py -k r_na_rules
+  expected: kill
+  note: >-
+    R pmin returns NA on an NA input; polars min_horizontal skips it.
+- id: nfl-air-wp-turnover-swaps-timeouts
+  group: nfl-air-wp
+  finding: ACC-2026-0364
+  file: sportsdataverse/nfl/ep_wp.py
+  snippet: '_r_ifelse(swap, def_to, pos_to).alias("posteam_timeouts_remaining")'
+  mutant: 'pos_to.alias("posteam_timeouts_remaining")'
+  test: tests/nfl/test_ep_wp_air_yac.py -k turnover_on_downs_flips
+  expected: kill
+  note: >-
+    A turnover on downs is scored with the other team's timeouts.

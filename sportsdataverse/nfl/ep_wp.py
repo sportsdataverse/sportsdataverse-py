@@ -3742,6 +3742,7 @@ _AIR_YAC_EPA_REQUIRED: tuple[str, ...] = (
 #: §5 input columns ``_derive_air_yac_wpa`` needs (same degradation rule).
 _AIR_YAC_WPA_REQUIRED: tuple[str, ...] = (
     "game_id",
+    "season",
     "air_yards",
     "play_type",
     "yardline_100",
@@ -4107,13 +4108,12 @@ def _air_td_conversion(season: pl.Expr) -> pl.Expr:
 def _air_td_kick_start(season: pl.Expr) -> pl.Expr:
     """nflfastR master ``wp_kickoff_start(season)``: where the kickoff receiver starts.
 
-    R indexes ``kick_start`` by ``findInterval``, so a null season stays null.
+    R maps a missing season to the current rules (``regime[is.na(regime)] <- length(st)``).
     """
-    brk0, *brks = _AIR_TD_KICK_START_BREAKS
-    start = pl.when(season < brk0).then(_AIR_TD_KICK_START[0])
-    for brk, val in zip(brks, _AIR_TD_KICK_START[1:-1], strict=True):
-        start = start.when(season < brk).then(val)
-    return start.when(season >= _AIR_TD_KICK_START_BREAKS[-1]).then(_AIR_TD_KICK_START[-1])
+    start = pl.lit(_AIR_TD_KICK_START[-1])
+    for brk, val in reversed(list(zip(_AIR_TD_KICK_START_BREAKS, _AIR_TD_KICK_START[:-1], strict=True))):
+        start = pl.when(season < brk).then(val).otherwise(start)
+    return start
 
 
 def _combine_air_wp(flags: pl.DataFrame) -> pl.Series:
@@ -4134,10 +4134,12 @@ def _combine_air_wp(flags: pl.DataFrame) -> pl.Series:
 
 # Overtime is not nflfastR master's: master scores overtime air WP with its new overtime model,
 # which sdv-py has not ported (its overtime ``wp`` is still the closed form of
-# _apply_ot_wp_overlay). Overtime rows take the moved-ball state through the regulation booster, as
-# the v5 port did, so their air_wpa mixes two models: an end-zone catch that wins in sudden death is
-# valued at the 1, not as a win. Porting the overtime model for wp and air WP together belongs to
-# the NFL model rebuild.
+# _apply_ot_wp_overlay). Overtime rows take the moved-ball state through the regulation booster (the
+# v5 port also used the booster in overtime, on the snap's own spot), so their air_wpa mixes two
+# models: an end-zone catch that wins in sudden death is valued at the 1, not as a win. A
+# regular-season overtime pass at the gun is decided by the score (sdv-py's own rule: master hands
+# overtime to its overtime model). Porting that model for wp and air WP together belongs to the NFL
+# model rebuild.
 def _air_wp(pass_df: pl.DataFrame, receive_2h_ko: pl.Expr) -> pl.Series:
     """WP of the state where the pass arrives (nflfastR master ``add_air_yac_wp_variables``).
 
@@ -4161,11 +4163,7 @@ def _air_wp(pass_df: pl.DataFrame, receive_2h_ko: pl.Expr) -> pl.Series:
         f64("score_differential"),
     )
     qtr = f64("qtr")
-    season = (
-        pl.col("season").cast(pl.Int64)
-        if "season" in cols
-        else pl.col("game_id").str.slice(0, 4).cast(pl.Int64, strict=False)
-    )
+    season = pl.col("season").cast(pl.Int64)
     home0 = pl.when(pl.col("posteam") == pl.col("home_team")).then(1.0).otherwise(0.0)
     r2k0 = receive_2h_ko.cast(pl.Float64)
     pos_to, def_to = f64("posteam_timeouts_remaining"), f64("defteam_timeouts_remaining")

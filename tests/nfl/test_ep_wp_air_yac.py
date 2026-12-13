@@ -533,7 +533,8 @@ def test_air_wpa_matches_nflfastr_master_on_null_inputs() -> None:
     master run the same way: R's NA rules hold, including the 5 rows where R gives NA."""
     rows = pl.read_parquet(_AIR_WP_FIXTURES / "air_wp_null_probes.parquet")
     out = _derive_air_yac_wpa(rows)
-    assert out["air_wpa"].is_null().to_list() == rows["nflfastr_air_wpa"].is_null().to_list()
+    for col in ("air_wpa", "yac_wpa"):
+        assert out[col].is_null().to_list() == rows[f"nflfastr_{col}"].is_null().to_list(), col
     assert rows["nflfastr_air_wpa"].null_count() == 5
     for col in ("air_wpa", "yac_wpa"):
         np.testing.assert_allclose(
@@ -541,9 +542,9 @@ def test_air_wpa_matches_nflfastr_master_on_null_inputs() -> None:
         )
 
 
-def test_overtime_air_wpa_on_real_rows_stays_a_probability() -> None:
-    """Real overtime passes (overtime_games.parquet, SDV's own overtime wp): air WP stays in [0, 1], a
-    zero-YAC completion gives its wpa to the air, and the shares add up to wpa."""
+def test_overtime_air_wpa_on_real_rows_is_complete() -> None:
+    """Smoke check on real overtime passes (overtime_games.parquet): every row gets a value. It cannot
+    catch a wrong overtime value (any scorer in [0, 1] passes); the stubbed overtime tests pin those."""
     rows = pl.read_parquet(_AIR_WP_FIXTURES / "overtime_games.parquet").filter(
         (pl.col("qtr") > 4) & (pl.col("play_type") == "pass") & pl.col("air_yards").is_not_null()
     )
