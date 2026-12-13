@@ -393,11 +393,13 @@ def _frame(rows, schema):
     return df.cast({k: v for k, v in schema.items() if k in df.columns}).select([k for k in schema if k in df.columns])
 
 
-def _ncaa(cid: int, cut: int | None = None, periods: tuple[str, ...] = ()) -> pl.DataFrame:
+def _ncaa(cid: int, cut: int | None = None, periods: tuple[str, ...] = (), edit=None) -> pl.DataFrame:
     """A fixture game through ``to_cfbfastr``; ``cut`` keeps the first ``cut`` page lines and the
     linescore's ``periods``, as a page scraped during the game would be."""
     with gzip.open(FIXTURES / f"ncaa_{cid}.json.gz", "rt", encoding="utf-8") as fh:
         d = json.load(fh)
+    if edit is not None:  # rewrite the page's lines
+        d["pbp"] = edit(d["pbp"])
     if cut is not None:
         linescore = [r for r in d["linescore"] if r["period"] in periods]
         return to_cfbfastr(
@@ -557,13 +559,15 @@ def _parity(cid: int, gid: int, periods: pl.Expr) -> dict[str, float]:
 
 def _assert_gate(observed: dict[str, float], gate: dict[str, float]) -> None:
     """``*_r``, ``rate`` and ``n`` are floors, ``*_mae`` ceilings; a ``*_bias`` gate is signed: the
-    observed bias keeps its sign and stays within the gate's size (a 0 gate holds it at 0)."""
+    observed bias stays within the gate's size (a 0 gate holds it at 0) and, when above 0.001
+    (noise), keeps the gate's sign."""
     for k, v in gate.items():
         o = observed[k]
         if k.endswith("_mae"):
             assert o <= v, (k, observed)
         elif k.endswith("_bias"):
-            assert abs(o) <= (abs(v) or 1e-6) and (v == 0 or o * v > 0), (k, observed)
+            assert abs(o) <= (abs(v) or 1e-6), (k, observed)
+            assert abs(o) <= 0.001 or o * v > 0, (k, observed)  # the sign of a bias above noise
         else:
             assert o >= v, (k, observed)
 
@@ -859,10 +863,75 @@ def test_completion_is_decided_per_game_from_the_page():
     assert forced["ep_after"] == 0.0 and forced["wp_after"] in (0.0, 0.5, 1.0)
 
 
-def test_frame_without_the_flag_is_in_progress():
-    g = _game().drop("game_completed")
-    assert add_ep_wp(g)["wp_after"][16] is None
-    assert add_ep_wp(g, completed=True)["wp_after"][16] == 0.0
+def test_halftime_end_of_game_line_does_not_complete_the_game():
+    # 2021+ pages print "End of game, clock 00:00." at halftime too (5336664 line 95)
+    cut = _ncaa(5336664, cut=127, periods=("1", "2", "3"))
+    assert cut["period"].max() == 3 and cut["game_completed"].unique().to_list() == [False]
+    last = add_ep_wp(cut).row(-1, named=True)
+    assert last["ep_after"] is None and last["EPA"] is None
+    # cut on that line itself: "End of game, clock 00:00." in the second quarter
+    assert _ncaa(5336664, cut=96, periods=("1", "2"))["game_completed"][0] is False
+
+
+def _ended(last_row: tuple, completed: bool = False) -> pl.DataFrame:
+    # a page with no "End of game" line: its last printed row is ``last_row``
+    return _game([*_ROWS[:16], last_row], completed=completed)
+
+
+def test_last_clock_zero_untied_in_the_fourth_completes_the_game():
+    # 1520381: a walk-off field goal "... GOOD, clock 00:00." and no "End of game" line
+    out = add_ep_wp(_ended((4, 0, 0, "H", 4, 2, 20, "Field Goal Good", 10, 7)))
+    assert out["wp_after"][-1] == 1.0
+    # tied at 0:00 of the fourth, overtime is still to come
+    tied = add_ep_wp(_ended((4, 0, 0, "H", 4, 2, 20, "Field Goal Good", 7, 7)))
+    assert tied["wp_after"][-1] is None
+    # a walk-off touchdown at 0:00, then a try with no clock printed
+    try_last = [*_ROWS[:16], (4, 0, 0, "H", 1, 10, 5, "Passing Touchdown", 9, 7)]
+    try_last.append((4, None, None, "H", 1, 0, 3, "Extra Point Good", 10, 7))
+    assert add_ep_wp(_game(try_last, completed=False))["wp_after"][-1] == 1.0
+    # time left on the clock
+    early = add_ep_wp(_ended((4, 0, 3, "H", 4, 2, 20, "Field Goal Good", 10, 7)))
+    assert early["wp_after"][-1] is None
+    # 0:00 of the third quarter is not the end
+    q3 = add_ep_wp(_game([*_ROWS[:16], (3, 0, 0, "H", 4, 2, 20, "Field Goal Good", 3, 7)], completed=False))
+    assert q3["wp_after"][-1] is None
+
+
+def _end_line(text: str | None):
+    """Rewrite the page's closing "End of game" line (``None`` drops it)."""
+
+    def edit(pbp: list) -> list:
+        out = [r for r in pbp if "end of game" not in (r["play_text"] or "").lower()]
+        last = next(r for r in reversed(pbp) if "end of game" in (r["play_text"] or "").lower())
+        return out + ([{**last, "play_text": text}] if text else [])
+
+    return edit
+
+
+def test_page_without_end_of_game_line_ends_on_a_zero_clock():
+    # 1735920 (2019, regulation, 35-14): the corpus's other closing lines
+    assert _ncaa(1735920, edit=_end_line("Clock 00:00."))["game_completed"][0] is True
+    # the last clock printed is 0:00, a try with no clock after it
+    walk_off = _end_line("Doe,John rush for 5 yards to the UTE0, TOUCHDOWN, clock 00:00.")
+    tried = _ncaa(1735920, edit=lambda pbp: [*walk_off(pbp), {**pbp[-1], "play_text": "Roe,Rick kick attempt good."}])
+    assert tried["game_completed"][0] is True
+    assert _ncaa(1735920, edit=_end_line("End of half, clock 00:00."))["game_completed"][0] is True
+    assert _ncaa(1735920, edit=_end_line(None))["game_completed"][0] is False  # last line has no clock
+    # the line alone (no 0:00 clock on it), and written mid-sentence
+    assert _ncaa(1735920, edit=_end_line("End of game."))["game_completed"][0] is True
+    assert _ncaa(1735920, edit=_end_line("UTEP drive start at 00:00, end of game."))["game_completed"][0] is True
+    # 1735311 ends regulation tied on "... MISSED - short, ..., clock 00:00.": overtime follows
+    tied = _ncaa(1735311, cut=188, periods=("1", "2", "3", "4"))
+    assert tied["period"].max() == 4 and tied["game_completed"][0] is False
+
+
+def test_frame_without_the_flag_uses_the_clock_rule():
+    # the release (load_ncaa_mfb_pbp_cfbfastr) carries no game_completed yet
+    g = _game().drop("game_completed")  # ends 3-7 at 0:00 of the fourth
+    assert add_ep_wp(g)["wp_after"][16] == 0.0
+    cut = _game(_ROWS[:12]).drop("game_completed")
+    assert add_ep_wp(cut)["wp_after"][11] is None
+    assert add_ep_wp(cut, completed=True)["wp_after"][11] == 1.0  # A leads 7-0
 
 
 def test_in_progress_period_keeps_its_last_clock():

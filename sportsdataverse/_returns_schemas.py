@@ -13314,6 +13314,7 @@ SCHEMAS: dict[str, dict[str, pl.DataType]] = {
         "drive_result": pl.String,
         "drive_scoring": pl.Boolean,
         "ot_synthesized": pl.Boolean,
+        "game_completed": pl.Boolean,
         "lag_pos_team": pl.String,
         "lead_pos_team": pl.String,
         "lag_play_type": pl.String,

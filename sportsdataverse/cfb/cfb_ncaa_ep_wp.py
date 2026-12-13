@@ -196,22 +196,31 @@ def _state(df: pl.DataFrame, completed: bool | None = None) -> pl.DataFrame:
 
     clock = 60 * pl.col("clock.minutes") + pl.col("clock.seconds")
     row = pl.int_range(pl.len()).over("game_id", "period")
-    # a period is over when another follows it, or the game is complete
-    # a game is over when the caller says so, else when its page printed "End of game"
-    # (``to_cfbfastr``'s ``game_completed``); a frame without the flag is taken as in progress
-    if completed is not None:
-        done = pl.lit(completed)
-    elif "game_completed" in df.columns:
-        done = (pl.col("game_completed") == True).any().over("game_id")  # noqa: E712
-    else:
-        done = pl.lit(False)
-    period_over = (p < p.max().over("game_id")) | done
     home_to, away_to = _timeouts(df, home)
     out = df.with_columns(
         _is_home=home,
-        _done=done,
         _home_after=by_side("pos_team_score", "def_pos_team_score").forward_fill().over("game_id").fill_null(0),
         _away_after=by_side("def_pos_team_score", "pos_team_score").forward_fill().over("game_id").fill_null(0),
+    )
+    # A game is over when the caller says so; else when its page printed "End of game" in the
+    # fourth quarter or later (``to_cfbfastr``'s ``game_completed``), or its last printed clock
+    # reads 0:00 in the fourth quarter or later with the score not tied (the pages, about 2%,
+    # that print no such line, and frames without the flag). ponytail: an overtime game in
+    # progress after an untied possession reads complete; pass completed=False for live games.
+    if completed is not None:
+        done = pl.lit(completed)
+    else:
+        done = (
+            (p.last() >= 4)
+            & (clock.drop_nulls().last() == 0)
+            & (pl.col("_home_after").last() != pl.col("_away_after").last())
+        ).over("game_id")
+        if "game_completed" in df.columns:
+            done = done | (pl.col("game_completed") == True).any().over("game_id")  # noqa: E712
+    out = out.with_columns(_done=done.fill_null(False))
+    # a period is over when another follows it, or the game is complete
+    period_over = (p < p.max().over("game_id")) | pl.col("_done")
+    out = out.with_columns(
         # Many pages print the clock only on some snaps: the rest are interpolated by row
         # between the printed ones, a period opening at 15:00 and running down to 0:00 at its
         # end (a game in progress holds its last printed clock). Overtime has no clock (the
@@ -420,8 +429,10 @@ def add_ep_wp(
             (both after the play), ``play_type`` and ``kickoff_play``; ``ot_synthesized``,
             ``game_completed``, ``timeout_team`` and ``play_text`` are read when present.
         completed (bool | None): Whether every game in ``df`` is over. ``None`` (the
-            default) decides per game from ``game_completed`` (``to_cfbfastr`` sets it when
-            the page printed "End of game"; a frame without it counts as in progress). A
+            default) decides per game: over when ``game_completed`` is set (``to_cfbfastr``
+            sets it when the page printed "End of game" in the fourth quarter or later), or
+            when the last printed clock reads 0:00 in the fourth quarter or later with the
+            score not tied (pages without the line, and frames without the column). A
             completed game's last play settles on the final score; a game in progress leaves
             its latest play's ``ep_after`` / ``wp_after`` (and EPA / WPA) null, since what it
             led to is not on the page yet, and its latest clock where the page left it.

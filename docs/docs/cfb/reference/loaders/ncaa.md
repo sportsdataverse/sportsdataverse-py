@@ -192,6 +192,7 @@ Release: [ncaa_mfb_pbp_cfbfastr](https://github.com/sportsdataverse/sportsdatave
 | `drive_result` | String | Drive result code (`drive_`-prefixed; every drive-level column is carried with this prefix). |
 | `drive_scoring` | Boolean | Binary flag for a scoring drive. |
 | `ot_synthesized` | Boolean | Whether this row's overtime clock/period fields were synthesized rather than sourced directly -- stats.ncaa.org reports no running clock in overtime, so OT plays are assigned a synthetic countdown. |
+| `game_completed` | Boolean | Whether the page printed "End of game" in the fourth quarter or later (the game is over), repeated on every row; pages from 2021 also print it at halftime, which does not count. add_ep_wp reads it. |
 | `lag_pos_team` | String | Possession team on the previous play (lag value). |
 | `lead_pos_team` | String | Possession team on the next play (lead value). |
 | `lag_play_type` | String | Play type on the previous play (lag value). |

@@ -9639,6 +9639,7 @@ def load_ncaa_mfb_pbp_cfbfastr(seasons, return_as_pandas: bool = False):
         |drive_result                 |String  |
         |drive_scoring                |Boolean |
         |ot_synthesized               |Boolean |
+        |game_completed               |Boolean |
         |lag_pos_team                 |String  |
         |lead_pos_team                |String  |
         |lag_play_type                |String  |

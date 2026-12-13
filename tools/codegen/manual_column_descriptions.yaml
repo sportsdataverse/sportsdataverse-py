@@ -45611,6 +45611,8 @@ load_ncaa_mfb_pbp_cfbfastr:
   assist_tackle_2_player_name: Second of two tacklers the text names on a non-sack play ("First Last"); see assist_tackle_1_player_name.
   clock.minutes: Minutes remaining on the game clock at the start of the play (cfbfastR schema column).
   clock.seconds: Seconds remaining within the current minute on the game clock at the start of the play (cfbfastR schema column).
+  game_completed: Whether the page printed "End of game" in the fourth quarter or later (the game is over),
+    repeated on every row; pages from 2021 also print it at halftime, which does not count. add_ep_wp reads it.
   formation: The page's own formation label at the start of the play text ('Shotgun', 'No Huddle-Shotgun', 'Wildcat', 'Pistol',
     ...); null when the text names none.
   fumble_forced_player_name: Defender the text says forced the fumble ("forced by ..."), as "First Last".

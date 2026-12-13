@@ -70,6 +70,9 @@ _OT_MARKER_RE = re.compile(r"start of ot quarter", re.I)
 _NON_SNAP_TYPES = frozenset({None, "unknown", "drive_start", "period_marker", "timeout", "coin_toss"})
 _INT_BY_RE = re.compile(rf"intercepted by ({_NAME})")
 _RET_YDS_RE = re.compile(r"return (\d+) yards", re.I)
+_END_OF_GAME_RE = re.compile(r"end of game", re.I)
+# a printed clock: "..., clock 00:07." or the 2024 pages' leading "(00:44) ..."
+_PRINTED_CLOCK_RE = re.compile(r"clock (\d+):(\d+)|^\((\d+):(\d+)\)", re.I)
 # XP result. Anchored on the attempt (NC13): a bare "good" also reads out of a
 # tackler's name -- "kick attempt failed ( blocked by Yeoman,Corey) ... (Gooden,Darius)"
 # scored the missed kick. Both cases appear; "NO GOOD"/"no good" must not match.
@@ -758,8 +761,9 @@ def to_cfbfastr(
         ``return_as_pandas``) with one row per play (markers/furniture dropped)
         and the columns of :data:`CFBFASTR_SCHEMA`. Empty input returns a
         **zero-row frame carrying the documented schema**. ``game_completed`` is
-        True on every row when the page printed "End of game" (the game is over),
-        which :func:`~sportsdataverse.cfb.cfb_ncaa_ep_wp.add_ep_wp` reads.
+        True on every row when the page printed "End of game" in the fourth quarter
+        or later (pages from 2021 also print it at halftime, which does not count);
+        :func:`~sportsdataverse.cfb.cfb_ncaa_ep_wp.add_ep_wp` reads it.
 
         The parser's scramble, run / pass direction, pass depth, air yards and
         play-text flags (``cfb_ncaa_text_flags``) come through as they are, the
@@ -916,6 +920,12 @@ def to_cfbfastr(
     game_play_number = 0
     half_play_number = 0
     prev_half = 1
+    # the page prints "End of game" when the game is over, in the fourth quarter or later; pages
+    # from 2021 also print it at halftime ("Clock 00:00, end of game, ..." is the same line).
+    # ponytail: a game still in overtime after the line ending regulation reads complete; the
+    # caller's add_ep_wp(completed=) overrides it.
+    game_completed = False
+    last_period, last_clock = 0, -1
     prev_drive: "Optional[int]" = None
     rows: "list[dict[str, Any]]" = []
     drive_play_counter: "dict[int, int]" = {}
@@ -1095,6 +1105,12 @@ def to_cfbfastr(
             ot_period = ot_drive_period.get(r["drive_number"], ot_period)
             period = ot_period
         half = 1 if period <= 2 else 2 if period <= 4 else 3
+        if period >= 4 and _END_OF_GAME_RE.search(text):
+            game_completed = True
+        last_period = period
+        cm = _PRINTED_CLOCK_RE.search(text)
+        if cm:
+            last_clock = sum(int(g) for g in cm.groups() if g is not None)  # 0 only at 0:00
         if half != prev_half:
             half_play_number = 0
             prev_half = half
@@ -1539,10 +1555,10 @@ def to_cfbfastr(
                 score[last["pos_team"]] = want_pos
                 score[last["def_pos_team"]] = want_def
 
-    # the page prints "End of game" once the game is over: as its last line on most pages,
-    # ahead of the overtime it went to on some (1735311). ponytail: a game still in overtime
-    # after an "End of game" line reads complete; the caller's completed= overrides it.
-    game_completed = bool(pbp["play_text"].str.contains(r"(?i)^\s*end of game").any())
+    # no such line (about 2% of pages): the page ends in the fourth quarter or later, its last
+    # printed clock 0:00 ("... GOOD, clock 00:00.", "Clock 00:00."), with the score not tied
+    if last_period >= 4 and last_clock == 0 and len(set(score.values())) > 1:
+        game_completed = True
     df = pl.DataFrame(rows, schema=_ROW_SCHEMA)
     # window/lag bookkeeping over the ordered game
     df = df.with_columns(

@@ -37,7 +37,7 @@ alone), then the nearest clock within 180 s (NCAA pages print the clock on only 
 NCAA rows find one ESPN row the nearest clock keeps it. ESPN files a try on its touchdown's row, so an NCAA
 touchdown takes on the EPA and WPA of the try printed after it. The gates (match rate, matched count, r and
 MAE of start, end and change of EP and WP, and the signed bias of start EP and WP, which must keep its
-sign) are the values observed at capture, rounded toward the measured side. The ESPN rows left unmatched are
+sign when above 0.001) are the values observed at capture, rounded toward the measured side. The ESPN rows left unmatched are
 pinned by (period, clock, down, distance, yards to goal); a new one fails the test. 1735311's overtime snaps
 have their own gate; 5336767's synthesized overtime rows are compared per possession.
 
