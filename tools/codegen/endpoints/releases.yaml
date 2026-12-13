@@ -850,7 +850,7 @@ loaders:
   dataset_page: hoopR-nba-data/schedules
   # ESPN types some regular-season All-Star / Rising Stars games STD; retype them ALLSTAR.
   post_hook: sportsdataverse._common.schedule_types:_retype_exhibitions
-  notes: "type_abbreviation and type_id differ from the release for the regular-season All-Star and Rising Stars games ESPN files as STD (NBA 2013-2017 and 2019, the 2018-2020 Rising Stars, WNBA 2001-2002): the loader types them ALLSTAR (type_id 4); sportsdataverse._common.schedule_types.STD_TYPED_EXHIBITIONS lists them."
+  notes: "type_abbreviation and type_id differ from the release for the regular-season exhibitions ESPN files as STD (the 2013-2017 and 2019 All-Star games and the 2018-2020 Rising Stars): the loader types them ALLSTAR (type_id 4); sportsdataverse._common.schedule_types.STD_TYPED_EXHIBITIONS lists them."
   min_season: 1994
   example_args:
     seasons: 2024
@@ -976,7 +976,7 @@ loaders:
   dataset_page: wehoop-wnba-data/schedules
   # ESPN types two early regular-season All-Star games STD; retype them ALLSTAR.
   post_hook: sportsdataverse._common.schedule_types:_retype_exhibitions
-  notes: "type_abbreviation and type_id differ from the release for the regular-season All-Star and Rising Stars games ESPN files as STD (NBA 2013-2017 and 2019, the 2018-2020 Rising Stars, WNBA 2001-2002): the loader types them ALLSTAR (type_id 4); sportsdataverse._common.schedule_types.STD_TYPED_EXHIBITIONS lists them."
+  notes: "type_abbreviation and type_id differ from the release for the 2001 and 2002 All-Star games, which ESPN files as STD: the loader types them ALLSTAR (type_id 4); sportsdataverse._common.schedule_types.STD_TYPED_EXHIBITIONS lists them."
   min_season: 1997
   example_args:
     seasons: 2024

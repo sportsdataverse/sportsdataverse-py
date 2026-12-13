@@ -93,7 +93,7 @@ load_nba_pbp(seasons=2024)
 Release: [espn_nba_schedules](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_nba_schedules) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_nba_schedules/nba_schedule_{season}.parquet` · [dataset page](https://github.com/sportsdataverse/hoopR-nba-data/blob/main/docs/datasets/schedules.md)
 
 :::caution[Coverage]
-type_abbreviation and type_id differ from the release for the regular-season All-Star and Rising Stars games ESPN files as STD (NBA 2013-2017 and 2019, the 2018-2020 Rising Stars, WNBA 2001-2002): the loader types them ALLSTAR (type_id 4); sportsdataverse._common.schedule_types.STD_TYPED_EXHIBITIONS lists them.
+type_abbreviation and type_id differ from the release for the regular-season exhibitions ESPN files as STD (the 2013-2017 and 2019 All-Star games and the 2018-2020 Rising Stars): the loader types them ALLSTAR (type_id 4); sportsdataverse._common.schedule_types.STD_TYPED_EXHIBITIONS lists them.
 :::
 
 ### Returns {#load_nba_schedule-returns}

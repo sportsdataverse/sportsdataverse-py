@@ -588,9 +588,10 @@ def game_excitement(
     }
 
 
-#: The pro exhibitions (All-Star games, the 2018-20 Rising Stars). ESPN types the All-Star games
-#: ``ALLSTAR`` except the NBA's 2013-17 and 2019 ones and the Rising Stars (``STD``); every one of
-#: them names itself in ``notes_headline`` (checked on the 2002-26 NBA and 2006-25 WNBA schedules).
+#: The pro exhibitions (All-Star games, the 2018-20 Rising Stars). The schedule loaders type them all
+#: ``ALLSTAR`` (the raw release files the NBA's 2013-17 and 2019 All-Star games, the Rising Stars and
+#: the WNBA's 2001-02 All-Star games ``STD``); every NBA one, and every WNBA one from 2006, also names
+#: itself in ``notes_headline`` (checked on the 2002-26 NBA and 2006-25 WNBA schedules).
 _EXHIBITION_HEADLINE = r"(?i)all[- ]?star|rising stars"
 
 

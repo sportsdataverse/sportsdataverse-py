@@ -302,7 +302,22 @@ def test_a_season_without_a_schedule_is_refused(monkeypatch: pytest.MonkeyPatch)
     from sportsdataverse.nba.nba_player_box_expected import nba_player_season_box_rates
 
     box = pl.read_parquet(FIX / f"{NBA_SEASON}.parquet")
+    two = pl.concat([box, box.with_columns(pl.lit(2025, dtype=box.schema["season"]).alias("season"))])
+    monkeypatch.setattr(nba_loaders, "load_nba_player_boxscore", lambda seasons: two)
+    monkeypatch.setattr(nba_loaders, "load_nba_schedule", lambda seasons: _types("nba", 2024))
+    with pytest.raises(ValueError, match=r"no nba schedule for season\(s\) \[2025\]"):
+        nba_player_season_box_rates([2024, 2025])
+
+
+def test_a_game_the_schedule_lacks_is_kept_with_a_warning(monkeypatch: pytest.MonkeyPatch) -> None:
+    # a schedule asset a day behind the box: the Cup final it lacks stays in, and the wrapper says so
+    from sportsdataverse.nba import nba_loaders
+    from sportsdataverse.nba.nba_player_box_expected import nba_player_season_box_rates
+
+    box = pl.read_parquet(FIX / f"{NBA_SEASON}.parquet")
+    behind = _types("nba", 2024).filter(pl.col("game_id") != CUP_FINALS["nba", 2024])
     monkeypatch.setattr(nba_loaders, "load_nba_player_boxscore", lambda seasons: box)
-    monkeypatch.setattr(nba_loaders, "load_nba_schedule", lambda seasons: _types("nba", 2024).clear())
-    with pytest.raises(ValueError, match="no nba schedule for season"):
-        nba_player_season_box_rates(2024)
+    monkeypatch.setattr(nba_loaders, "load_nba_schedule", lambda seasons: behind)
+    with pytest.warns(UserWarning, match=f"1 nba regular-season game.*{CUP_FINALS['nba', 2024]}"):
+        rates = nba_player_season_box_rates(2024)
+    assert rates.filter(pl.col("athlete_id") == LEBRON)["games"].to_list() == [72]

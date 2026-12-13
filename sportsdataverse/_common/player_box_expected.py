@@ -54,6 +54,8 @@ stands alone.
 
 from __future__ import annotations
 
+import warnings
+
 import polars as pl
 
 from sportsdataverse._common.possessions import PRO_FT_POSSESSION_WEIGHT
@@ -442,6 +444,14 @@ def league_player_box_expected(league: str, seasons: int | list[int]) -> dict[st
         gap = set(box["season"].drop_nulls().to_list()) - set(schedule["season"].drop_nulls().to_list())
         if gap:
             raise ValueError(f"no {league} schedule for season(s) {sorted(gap)}: its Cup final cannot be dropped")
+        # a schedule asset a day behind the box: its newest games are untyped (a Cup final among them stays)
+        reg = box.filter(pl.col("season_type") == 2)["game_id"].cast(pl.Int64)
+        late = sorted(set(reg.drop_nulls().to_list()) - set(schedule["game_id"].cast(pl.Int64).drop_nulls().to_list()))
+        if late:
+            warnings.warn(
+                f"{len(late)} {league} regular-season game(s) not in the schedule, kept untyped: {late[:5]}",
+                stacklevel=2,
+            )
     rows = player_game_box_rows(box, league=league, schedule=schedule)
     return {
         "player_season_box_rates": player_season_box_rates(rows, league=league),
