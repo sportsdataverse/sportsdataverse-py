@@ -5,10 +5,15 @@
 # port must reproduce these player tables.
 #
 # Usage:
-#   Rscript record_golden.R <nflWAR checkout> <fixture dir>
+#   Rscript record_golden.R <nflWAR checkout> <fixture dir> [<pbp tag> [<max week>]]
 #
-# Reads  <fixture dir>/model_pbp_2017_w01_06.parquet and <fixture dir>/rosters_2017.parquet.
-# Writes <fixture dir>/golden_nflwar_2017_w01_06.csv and golden_nflwar_2017_w01_06_models.csv.
+# Reads  <fixture dir>/model_pbp_<pbp tag>.parquet (default 2017_w01_06) and rosters_<season>.parquet,
+# keeping weeks up to <max week> when given. Writes golden_nflwar_<out tag>.csv and
+# golden_nflwar_<out tag>_models.csv, where <out tag> is the pbp tag, or <season>_w01_<max week> with a
+# week cut. The recorded goldens:
+#   Rscript record_golden.R <nflWAR> <dir>                     # 2017_w01_06
+#   Rscript record_golden.R <nflWAR> <dir> 2017_w01_06 2       # 2017_w01_02, a part season
+#   Rscript record_golden.R <nflWAR> <dir> 2015                # 2015, a full season
 #
 # Two deliberate mappings, mirrored in sportsdataverse/nfl/nfl_player_war.py:
 # - Shotgun_Ind / No_Huddle_Ind come from the pbp's `shotgun` / `no_huddle` flags rather than a grep of
@@ -28,6 +33,8 @@ suppressPackageStartupMessages({
 args <- commandArgs(trailingOnly = TRUE)
 nflwar_dir <- args[1]
 fixture_dir <- args[2]
+pbp_tag <- if (length(args) >= 3) args[3] else "2017_w01_06"
+max_week <- if (length(args) >= 4) as.integer(args[4]) else NA_integer_
 
 for (f in c("model_functions.R", "replacement_level_functions.R", "war_functions.R")) {
   source(file.path(nflwar_dir, "R", f))
@@ -63,8 +70,12 @@ create_league_replacement_fn <- function(replacement_depth, positions, attempt_t
 }
 
 # --- map SDV model pbp onto the nflscrapR names ---------------------------------------------------
-pbp <- as.data.frame(read_parquet(file.path(fixture_dir, "model_pbp_2017_w01_06.parquet")))
-rosters <- as.data.frame(read_parquet(file.path(fixture_dir, "rosters_2017.parquet")))
+pbp <- as.data.frame(read_parquet(file.path(fixture_dir, sprintf("model_pbp_%s.parquet", pbp_tag))))
+season <- unique(pbp$season)
+stopifnot(length(season) == 1)
+if (!is.na(max_week)) pbp <- pbp[pbp$week <= max_week, ]
+out_tag <- if (is.na(max_week)) pbp_tag else sprintf("%d_w01_%02d", season, max_week)
+rosters <- as.data.frame(read_parquet(file.path(fixture_dir, sprintf("rosters_%d.parquet", season))))
 
 pbp <- pbp %>%
   dplyr::filter(season_type == "REG", two_point_attempt == 0) %>%
@@ -162,7 +173,7 @@ for (p in c("QB", "RB", "WR", "TE")) {
 }
 golden <- do.call(rbind, out)
 golden <- golden[order(golden$position, golden$Player_ID_Name), ]
-write.csv(golden, file.path(fixture_dir, "golden_nflwar_2017_w01_06.csv"), row.names = FALSE)
+write.csv(golden, file.path(fixture_dir, sprintf("golden_nflwar_%s.csv", out_tag)), row.names = FALSE)
 
 model_rows <- list()
 for (m in c("air_model", "yac_model", "qb_rush_model", "main_rush_model")) {
@@ -170,6 +181,6 @@ for (m in c("air_model", "yac_model", "qb_rush_model", "main_rush_model")) {
   model_rows[[m]] <- data.frame(model = m, term = vc$grp, sd = vc$sdcor, nobs = nrow(res[[m]]@frame),
                                 reml = lme4::REMLcrit(res[[m]]))
 }
-write.csv(do.call(rbind, model_rows), file.path(fixture_dir, "golden_nflwar_2017_w01_06_models.csv"),
+write.csv(do.call(rbind, model_rows), file.path(fixture_dir, sprintf("golden_nflwar_%s_models.csv", out_tag)),
           row.names = FALSE)
 cat("players", nrow(golden), "\n")

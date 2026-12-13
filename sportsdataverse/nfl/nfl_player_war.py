@@ -44,11 +44,19 @@ are pinned by ``tests/nfl/test_nfl_player_war.py``):
 * Players are keyed by GSIS id, not nflWAR's ``"Name-ID"`` string, so replacement-depth ties break by id
   (within nflWAR's table order: targets-table players before rush-only ones).
 * With no more players than a replacement depth (``n <= depth x 32``), no player is replacement level
-  and that position's WAR is null. nflWAR's ``slice((depth x 32 + 1):n())`` counts down when ``n`` is
-  that small and marks the last player. Full seasons never get there; part seasons can.
-* A pass whose completion is unknown is dropped, as R's ``ifelse`` makes it NA; a null
-  ``two_point_attempt`` or ``sack`` reads as 0.
+  and the component's WAR (receiving or rushing) of each player there with such plays is null, so his
+  total is too.
+  nflWAR's ``slice((depth x 32 + 1):n())`` counts down when ``n`` is that small and marks the last
+  player. Full seasons never get there; part seasons can. This is the only way WAR is null.
+* A null ``two_point_attempt`` or ``sack`` reads as 0.
+* A player-season listed at two skill positions equally often takes the alphabetically first.
 * A replicate that draws none of a player's drives scores him 0 WAR; nflWAR leaves him out of it.
+
+**Kept from the R package on purpose.** A player with no fitted intercept of a kind (no such plays, or
+every such play dropped for a missing covariate) has an intercept of 0, the league average, as nflWAR's
+``ifelse(is.na(iPA), 0, iPA)``. A replacement pool that made no plays of a kind (say, replacement QBs
+with no rushes) so has a baseline of 0 for it. A pass whose completion is unknown is dropped, as R's
+``ifelse`` makes it NA, and a run with no location has no gap, as R's.
 
 Positions come from a roster frame (:func:`sportsdataverse.nfl.load_nfl_rosters` by default, nflverse
 season rosters); nothing here reads PFF or Pro Football Reference data.
@@ -245,7 +253,10 @@ def _model_frames(pbp: pl.DataFrame, positions: pl.DataFrame) -> tuple[pl.DataFr
             [
                 pl.col("posteam").fill_null("NA"),
                 pl.col("run_location").fill_null("NA"),
-                pl.when(pl.col("run_location") == "middle")
+                # R's ifelse(RunLocation == "middle", ...) is NA when the location is
+                pl.when(pl.col("run_location").is_null())
+                .then(None)
+                .when(pl.col("run_location") == "middle")
                 .then(pl.lit("center"))
                 .otherwise(pl.col("run_gap"))
                 .fill_null("NA"),
@@ -318,7 +329,7 @@ def _full_join(left: pl.DataFrame, right: pl.DataFrame, counts: list[str]) -> pl
     """dplyr ``full_join`` order: the left keys sorted, then right-only keys sorted; missing counts are 0."""
     left = left.sort("player_id").with_columns(pl.lit(0).alias("_side"))
     right_only = right.join(left.select("player_id"), on="player_id", how="anti").sort("player_id")
-    joined = left.join(right, on="player_id", how="left")
+    joined = left.join(right, on="player_id", how="left", maintain_order="left")
     out = pl.concat([joined, right_only.with_columns(pl.lit(1).alias("_side"))], how="diagonal_relaxed")
     return out.with_columns([pl.col(c).fill_null(0).cast(pl.Int64) for c in counts]).with_row_index("_order")
 
@@ -467,11 +478,12 @@ def _value_added(pass_df: pl.DataFrame, rush_df: pl.DataFrame) -> dict[str, dict
     return out
 
 
-def _baseline(effects: dict[str, float], name: str) -> float:
-    """A pooled replacement level's intercept, or NaN when the fit has none: too few players at the
-    position to set a replacement level (their WAR is then null, not measured against the average), or
-    a resample that drew none of the pooled players' plays (left out of the interval)."""
-    return effects.get(name, float("nan"))
+def _baseline(effects: dict[str, float], name: str, members: frozenset[str]) -> float:
+    """A pooled replacement level's intercept. NaN when the position has no replacement level (too few
+    players, ``n <= depth x 32``): its WAR is then null rather than measured against the average. A pool
+    the fit has no plays for (none of that kind, or a resample that drew none) is 0, as nflWAR's
+    ``ifelse(is.na(iPA), 0, iPA)`` makes it."""
+    return effects.get(name, 0.0) if members else float("nan")
 
 
 def _above(plays: np.ndarray, ipa: np.ndarray, base: float) -> np.ndarray:
@@ -506,9 +518,9 @@ def _war(
             pl.Series("air_ipa", air),
             pl.Series("yac_ipa", yac),
             pl.Series("rush_ipa", rush),
-            pl.Series("air_war", _above(passes, air, _baseline(air_p, _REPL_QB))),
-            pl.Series("yac_war", _above(passes, yac, _baseline(yac_p, _REPL_QB))),
-            pl.Series("rush_war", _above(runs, rush, _baseline(qb_rush, _REPL_QB))),
+            pl.Series("air_war", _above(passes, air, _baseline(air_p, _REPL_QB, repl.qb))),
+            pl.Series("yac_war", _above(passes, yac, _baseline(yac_p, _REPL_QB, repl.qb))),
+            pl.Series("rush_war", _above(runs, rush, _baseline(qb_rush, _REPL_QB, repl.qb))),
         )
     )
     for position, rec_set, rec_name, rush_set, rush_name in (
@@ -536,9 +548,9 @@ def _war(
                 pl.Series("air_ipa", air),
                 pl.Series("yac_ipa", yac),
                 pl.Series("rush_ipa", rush),
-                pl.Series("air_war", _above(targets, air, _baseline(air_r, rec_name))),
-                pl.Series("yac_war", _above(targets, yac, _baseline(yac_r, rec_name))),
-                pl.Series("rush_war", _above(runs, rush, _baseline(main_rush, rush_name))),
+                pl.Series("air_war", _above(targets, air, _baseline(air_r, rec_name, rec_set))),
+                pl.Series("yac_war", _above(targets, yac, _baseline(yac_r, rec_name, rec_set))),
+                pl.Series("rush_war", _above(runs, rush, _baseline(main_rush, rush_name, rush_set))),
             )
         )
     out = pl.concat(frames, how="diagonal_relaxed")
@@ -562,15 +574,15 @@ def _resample(pbp: pl.DataFrame, rng: np.random.Generator) -> pl.DataFrame:
     plays varies by replicate as in nflWAR. Plays without a team are left out, as R's ``na.omit(teams)``."""
     # nflWAR pastes GameID-Drive, so a game's plays without a drive number form one cluster
     pbp = pbp.filter(pl.col("posteam").is_not_null()).with_columns(
-        pl.col("fixed_drive").fill_null(-1.0).alias("_drive")
+        pl.col("fixed_drive").fill_null(-1.0).alias("_drive"), pl.col("game_id").fill_null("NA").alias("_game")
     )
-    key = ["posteam", "game_id", "_drive"]
+    key = ["posteam", "_game", "_drive"]
     drives = pbp.select(key).unique().sort(key)
     draws = []
     for _, team in drives.group_by("posteam", maintain_order=True):
         draws.append(team[rng.integers(0, team.height, team.height)])
     # the inner join repeats a drive's plays once per draw (a drive drawn twice counts twice)
-    return pbp.join(pl.concat(draws), on=key, how="inner").drop("_drive")
+    return pbp.join(pl.concat(draws), on=key, how="inner").drop("_drive", "_game")
 
 
 def _labels(pass_df: pl.DataFrame, rush_df: pl.DataFrame) -> pl.DataFrame:
@@ -679,15 +691,16 @@ def nfl_player_war(
             Use 200 or more for a published interval (fewer warns). Each resample refits the four
             models, about 7 seconds per full season on a laptop. The interval is nflWAR's percentile
             interval: each resample re-estimates the shrinkage, so it is wide and need not be centered
-            on ``war`` or contain it.
-        seed (int): Seed for the resampling.
+            on ``war`` or contain it. Its coverage has not been measured. A player missing from a resample
+            scores 0 there, which pulls a low-volume player's interval toward 0.
+        seed (int): Seed for the resampling; each season draws from ``(seed, season)``.
         return_as_pandas (bool): Return a pandas DataFrame instead of polars.
 
     Returns:
         pl.DataFrame | pd.DataFrame: One row per season and rated player, sorted by season and descending
-        ``war`` (pandas when ``return_as_pandas``). The WAR columns are null for a position with too few
-        players for a replacement level (part seasons); the interval columns are null when fewer than two
-        resamples score the player:
+        ``war``, nulls last (pandas when ``return_as_pandas``). A WAR column is null only for a position
+        with too few players for a replacement level (``n <= depth x 32``, part seasons); the interval
+        columns are null when fewer than two resamples score the player:
 
         | col_name | type | description |
         |---|---|---|
@@ -759,9 +772,10 @@ def nfl_player_war(
         rosters = load_nfl_rosters(seasons)
     positions = _positions_frame(rosters)
 
-    rng = np.random.default_rng(seed)
     results = []
     for season in seasons:
+        # seeded per season, so a season's interval does not depend on which other seasons are passed
+        rng = np.random.default_rng([seed, season])
         season_pbp = pbp.filter((pl.col("season") == season) & (pl.col("season_type") == "REG"))
         if season_pbp["air_wpa"].is_null().all():
             warnings.warn(f"nfl_player_war: {season} has no air WPA, so it is skipped", stacklevel=2)
@@ -779,7 +793,7 @@ def nfl_player_war(
                 )
             boot = war.select(["player_id", "position"])
             for d in draws:
-                boot = boot.join(d, on=["player_id", "position"], how="left")
+                boot = boot.join(d, on=["player_id", "position"], how="left", maintain_order="left")
             mat = boot.select([f"b{b}" for b in range(n_boot)]).fill_null(0.0).to_numpy()
             war = war.with_columns(
                 pl.Series("war_sd", _nan_stat(lambda m: np.nanstd(m, axis=1, ddof=1), mat)),
@@ -800,6 +814,6 @@ def nfl_player_war(
             )
             .select([pl.col(c).cast(t) for c, t in NFL_PLAYER_WAR_SCHEMA.items()])
             .with_columns(pl.col(c).fill_nan(None) for c, t in NFL_PLAYER_WAR_SCHEMA.items() if t == pl.Float64)
-            .sort(["season", "war", "player_id"], descending=[False, True, False])
+            .sort(["season", "war", "player_id"], descending=[False, True, False], nulls_last=True)
         )
     return out.to_pandas() if return_as_pandas else out

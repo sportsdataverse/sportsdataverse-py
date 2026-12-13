@@ -15,10 +15,17 @@ Captured 2026-12-12. Used by `tests/nfl/test_nfl_player_war.py`.
 
 | file | what | made by |
 |---|---|---|
-| `model_pbp_2017_w01_06.parquet` | SDV `nfl_model_pbp` 2017, regular season weeks 1-6, pass and run rows, the 32 columns in `PBP_COLUMNS` (11,418 rows) | `record_fixture.py` |
-| `rosters_2017.parquet` | `season` (Int64), `gsis_id` (String), `position` (String) from the nflverse 2017 roster (`load_nfl_rosters`), 3,082 rows, one per player (the first listed), every position | `record_fixture.py` |
-| `golden_nflwar_2017_w01_06.csv` | nflWAR's own WPA-based, `qb_perc` output on the parquet above: 450 players | `record_golden.R` |
-| `golden_nflwar_2017_w01_06_models.csv` | the four lmer fits behind it: each random-effect SD, the residual SD, nobs and the REML criterion | `record_golden.R` |
+| `model_pbp_2017_w01_06.parquet` | SDV `nfl_model_pbp` 2017, regular season weeks 1-6, pass and run rows, the 32 columns in `PBP_COLUMNS` (11,418 rows) | `record_fixture.py 2017 6` |
+| `model_pbp_2015.parquet` | the same for the whole 2015 regular season (32,589 rows) | `record_fixture.py 2015` |
+| `rosters_2017.parquet`, `rosters_2015.parquet` | `season` (Int64), `gsis_id` (String), `position` (String) from the nflverse season roster (`load_nfl_rosters`), one row per player (the first listed), every position: 3,082 and 2,064 rows | `record_fixture.py` |
+| `golden_nflwar_<tag>.csv` | nflWAR's own WPA-based, `qb_perc` output: `2017_w01_06` (450 players), `2017_w01_02` (weeks 1-2 of the same parquet, 362), `2017_w01_01` (week 1, 288), `2015` (555) | `record_golden.R` |
+| `golden_nflwar_<tag>_models.csv` | the four lmer fits behind each: every random-effect SD, the residual SD, nobs and the REML criterion | `record_golden.R` |
+
+Why these cases: in the part seasons lme4 sets some player SDs to exactly 0, so those intercepts are 0 on
+both sides and test nothing. All of 2015 fits with every SD positive (2012 and 2014 do too; 2009-2011,
+2013, 2016 and 2017 each have a zero SD), so every position and component carries a value there. Week 1
+has no more RBs, WRs or TEs than their replacement depths, the one case where the port and nflWAR
+differ by design.
 
 ## Oracle
 
@@ -35,20 +42,26 @@ The golden files are produced by the R package itself, not a re-implementation:
   `Player_ID_Name`). Two-point tries and the postseason are dropped before the call, as nflWAR does.
   The roster is cut to the offensive skill positions (QB, RB, FB, WR, TE), as nflWAR's rosters were.
 
-Regenerate:
+Regenerate (`<nflWAR>` is a checkout at `3bbaad6`, `<dir>` this folder):
 
 ```sh
-uv run python tests/nfl/fixtures/nfl_player_war/record_fixture.py <path to model_pbp_2017.parquet>
-Rscript tests/nfl/fixtures/nfl_player_war/record_golden.R <path to an nflWAR checkout> tests/nfl/fixtures/nfl_player_war
+uv run python tests/nfl/fixtures/nfl_player_war/record_fixture.py 2017 6
+uv run python tests/nfl/fixtures/nfl_player_war/record_fixture.py 2015
+Rscript tests/nfl/fixtures/nfl_player_war/record_golden.R <nflWAR> <dir>
+Rscript tests/nfl/fixtures/nfl_player_war/record_golden.R <nflWAR> <dir> 2017_w01_06 2
+Rscript tests/nfl/fixtures/nfl_player_war/record_golden.R <nflWAR> <dir> 2017_w01_06 1
+Rscript tests/nfl/fixtures/nfl_player_war/record_golden.R <nflWAR> <dir> 2015
 ```
+
+Re-running the first golden on 2026-12-12 reproduced the committed file byte for byte (line endings aside).
 
 ## Known gaps
 
 - Ids are GSIS strings on both sides; nflWAR's `Player_ID_Name` is built as the id alone here.
 - The play-by-play holds only pass and run rows, so the resampling tests cannot see punt or kick
-  drives, and no replacement-depth edge (`n <= depth x 32`) occurs in the golden; that edge is pinned by
-  a synthetic test.
-- The first six weeks give singular lmer fits (a zero SD) in several models, as full seasons often do.
+  drives.
+- The first six weeks give singular lmer fits (a zero SD) in several models, as full seasons often do;
+  the 2015 golden is the one with every SD positive.
 
 ## Data provenance
 

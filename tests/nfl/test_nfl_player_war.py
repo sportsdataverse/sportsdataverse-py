@@ -1,9 +1,11 @@
-"""nfl_player_war: parity with nflWAR (R) on real 2017 play-by-play, and the REML fitter against lme4.
+"""nfl_player_war: parity with nflWAR (R) on real play-by-play, and the REML fitter against lme4.
 
 The golden CSVs are nflWAR's own output (``record_golden.R``) on the same fixture play-by-play; see the
-fixture README for provenance. Counts, the player set and the replacement flags must match exactly. The
-per-play intercepts are REML estimates from a numerical optimizer, so they match within 1e-6 (measured
-max 3e-7) and WAR within 1e-4 (measured max 2e-5).
+fixture README for provenance. Three cases: 2017 weeks 1-6 and 1-2 (part seasons, where lme4 sets some
+player SDs to 0) and all of 2015 (every SD positive, so every position and component carries a value).
+Counts, the player set and the replacement flags must match exactly. The per-play intercepts are REML
+estimates from a numerical optimizer, so they match within 1e-6 (measured max 3e-7) and WAR within 1e-4
+(measured max 2e-5). These tolerances were measured, not tuned: never loosen one to make a test pass.
 """
 
 from __future__ import annotations
@@ -16,7 +18,7 @@ import numpy as np
 import polars as pl
 import pytest
 
-from sportsdataverse.football.varying_intercepts import fit_varying_intercepts
+from sportsdataverse.football.varying_intercepts import VaryingInterceptFit, fit_varying_intercepts
 from sportsdataverse.nfl.nfl_player_war import (
     NFL_PLAYER_WAR_SCHEMA,
     PBP_COLUMNS,
@@ -30,42 +32,74 @@ from sportsdataverse.nfl.nfl_player_war import (
 FIXTURES = Path(__file__).parent / "fixtures" / "nfl_player_war"
 IPA_TOL = 1e-6
 WAR_TOL = 1e-4
+# the package re-exports the function under the module's name, so reach the module itself
+MODULE = sys.modules["sportsdataverse.nfl.nfl_player_war"]
+#: golden tag -> (pbp fixture, roster fixture, last week kept, players rated)
+CASES = {
+    "2017_w01_06": ("model_pbp_2017_w01_06", "rosters_2017", 6, 450),
+    "2017_w01_02": ("model_pbp_2017_w01_06", "rosters_2017", 2, 362),
+    "2015": ("model_pbp_2015", "rosters_2015", 17, 555),
+}
+#: lme4 VarCorr term -> this port's grouping factor, per model, in the port's fit order
+MODEL_TERMS = {
+    "air_model": ["Passer_ID_Name", "Receiver_ID_Name", "DefensiveTeam"],
+    "yac_model": ["Passer_ID_Name", "Receiver_ID_Name", "DefensiveTeam"],
+    "qb_rush_model": ["Rusher_ID_Name", "DefensiveTeam"],
+    "main_rush_model": ["Team_Side_Gap", "Rusher_ID_Name", "DefensiveTeam"],
+}
+
+
+def _read(name: str) -> pl.DataFrame:
+    return pl.read_parquet(FIXTURES / f"{name}.parquet")
 
 
 @pytest.fixture(scope="module")
 def pbp() -> pl.DataFrame:
-    return pl.read_parquet(FIXTURES / "model_pbp_2017_w01_06.parquet")
+    return _read("model_pbp_2017_w01_06")
 
 
 @pytest.fixture(scope="module")
 def rosters() -> pl.DataFrame:
-    return pl.read_parquet(FIXTURES / "rosters_2017.parquet")
+    return _read("rosters_2017")
 
 
-@pytest.fixture(scope="module")
-def war(pbp: pl.DataFrame, rosters: pl.DataFrame) -> pl.DataFrame:
-    return nfl_player_war(pbp, rosters)
+@pytest.fixture(scope="module", params=list(CASES))
+def case(request: pytest.FixtureRequest) -> dict[str, object]:
+    """One golden case: the port's output, every REML fit behind it, and the join with nflWAR's tables."""
+    tag = request.param
+    pbp_name, roster_name, last_week, players = CASES[tag]
+    fits: list[VaryingInterceptFit] = []
 
+    def spy(*a: object, **k: object) -> VaryingInterceptFit:
+        fits.append(fit_varying_intercepts(*a, **k))  # type: ignore[arg-type]
+        return fits[-1]
 
-@pytest.fixture(scope="module")
-def joined(war: pl.DataFrame) -> pl.DataFrame:
-    golden = pl.read_csv(FIXTURES / "golden_nflwar_2017_w01_06.csv", null_values="NA").rename(
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setattr(MODULE, "fit_varying_intercepts", spy)
+        war = nfl_player_war(_read(pbp_name).filter(pl.col("week") <= last_week), _read(roster_name))
+    golden = pl.read_csv(FIXTURES / f"golden_nflwar_{tag}.csv", null_values="NA").rename(
         {"Player_ID_Name": "player_id"}
     )
     assert golden["player_id"].dtype == war["player_id"].dtype == pl.String
-    return golden.join(war, on=["player_id", "position"], how="full", coalesce=True)
+    joined = golden.join(war, on=["player_id", "position"], how="full", coalesce=True)
+    models = pl.read_csv(FIXTURES / f"golden_nflwar_{tag}_models.csv")
+    return {"tag": tag, "war": war, "joined": joined, "fits": fits, "models": models, "players": players}
 
 
-def test_schema(war: pl.DataFrame) -> None:
+def test_schema(case: dict[str, object]) -> None:
+    war = case["war"]
+    assert isinstance(war, pl.DataFrame)
     assert war.schema == pl.Schema(NFL_PLAYER_WAR_SCHEMA)
-    assert war.height == 450
+    assert war.height == case["players"]
     assert war["player_id"].is_unique().all()
     assert war["n_boot"].unique().to_list() == [0]
     assert war["war_sd"].is_null().all()
 
 
-def test_same_players_as_nflwar(joined: pl.DataFrame) -> None:
-    assert joined.filter(pl.col("war").is_null()).height == 0, "players only nflWAR rated"
+def test_same_players_as_nflwar(case: dict[str, object]) -> None:
+    joined = case["joined"]
+    assert isinstance(joined, pl.DataFrame)
+    assert joined.filter(pl.col("season").is_null()).height == 0, "players only nflWAR rated"
     assert joined.filter(pl.col("total_WAR").is_null()).height == 0, "players only the port rated"
 
 
@@ -78,7 +112,9 @@ def test_same_players_as_nflwar(joined: pl.DataFrame) -> None:
         ("Targets", "targets"),
     ],
 )
-def test_counts_match(joined: pl.DataFrame, r_col: str, py_col: str) -> None:
+def test_counts_match(case: dict[str, object], r_col: str, py_col: str) -> None:
+    joined = case["joined"]
+    assert isinstance(joined, pl.DataFrame)
     rows = joined.filter(pl.col(r_col).is_not_null())
     assert rows.height > 0
     assert rows.filter(pl.col(r_col) != pl.col(py_col)).height == 0
@@ -92,7 +128,9 @@ def test_counts_match(joined: pl.DataFrame, r_col: str, py_col: str) -> None:
         ("Replacement_Level_Rusher", "replacement_rusher", ["RB", "WR", "TE"]),
     ],
 )
-def test_replacement_flags_match(joined: pl.DataFrame, r_col: str, py_col: str, positions: list[str]) -> None:
+def test_replacement_flags_match(case: dict[str, object], r_col: str, py_col: str, positions: list[str]) -> None:
+    joined = case["joined"]
+    assert isinstance(joined, pl.DataFrame)
     rows = joined.filter(pl.col("position").is_in(positions) & pl.col(r_col).is_not_null())
     assert rows.height > 0
     assert rows.filter((pl.col(r_col) == 1) != pl.col(py_col)).height == 0
@@ -111,37 +149,100 @@ def test_replacement_flags_match(joined: pl.DataFrame, r_col: str, py_col: str, 
         ("total_WAR", "war", WAR_TOL),
     ],
 )
-def test_values_match(joined: pl.DataFrame, r_col: str, py_col: str, tol: float) -> None:
+def test_values_match(case: dict[str, object], r_col: str, py_col: str, tol: float) -> None:
+    joined = case["joined"]
+    assert isinstance(joined, pl.DataFrame)
+    assert joined.filter(pl.col(r_col).is_null() != pl.col(py_col).is_null()).height == 0, "null on one side"
     diff = joined.select((pl.col(r_col) - pl.col(py_col)).abs().max()).item()
-    assert joined[py_col].abs().max() > 100 * tol, "values too small for the tolerance to mean anything"
     assert diff < tol
+    if case["tag"] != "2015" and joined[r_col].abs().max() == 0:
+        return  # a singular part-season fit: 0 on both sides; the 2015 case carries this column's values
+    assert joined[py_col].abs().max() > 100 * tol, "values too small for the tolerance to mean anything"
 
 
-def test_reml_fitter_matches_lme4(pbp: pl.DataFrame, rosters: pl.DataFrame) -> None:
-    """The QB-rush model's REML criterion and SDs equal lme4's on the same frame."""
-    from sportsdataverse.nfl.nfl_player_war import _relabel, _replacement, _position_tables, _with_team_rates
+@pytest.mark.parametrize("position", ["QB", "RB", "WR", "TE"])
+@pytest.mark.parametrize("component", ["air", "yac", "rush"])
+def test_every_cell_carries_a_value(case: dict[str, object], position: str, component: str) -> None:
+    """In the full season every lme4 SD is positive, so each position's value in each component is a real
+    number to match, not 0 on both sides (a broken relabel or level map would then show)."""
+    if case["tag"] != "2015":
+        pytest.skip("part seasons have singular fits, so some cells are 0 on both sides")
+    joined = case["joined"]
+    assert isinstance(joined, pl.DataFrame)
+    rows = joined.filter(pl.col("position") == position)
+    if (position, component) == ("TE", "rush"):
+        # WR and TE rushers share one 1 x 32 depth, so in 2015 almost every TE is a replacement-level
+        # rusher carrying the pooled intercept (small but not 0): TE rushing WAR is ~0 by construction
+        pooled = rows.filter(pl.col("replacement_rusher"))
+        assert pooled.height >= rows.height - 2
+        assert pooled["rush_iPA"].abs().max() > 10 * IPA_TOL
+        return
+    for r_col, tol in ((f"{component}_iPA", IPA_TOL), (f"{component}_WAR", WAR_TOL)):
+        assert rows[r_col].abs().max() > 100 * tol, f"{position} {r_col} is ~0 in nflWAR's own output"
 
-    pass_df, rush_df = _with_team_rates(*_model_frames(pbp, _positions_frame(rosters)))
-    pass_df, rush_df = _relabel(pass_df, rush_df, _replacement(pass_df, rush_df, _position_tables(pass_df, rush_df)))
-    qb = rush_df.filter(pl.col("rusher_position") == "QB")
-    X = np.column_stack(
-        [np.ones(qb.height)]
-        + [qb[c].to_numpy().astype(float) for c in ("home", "shotgun", "no_huddle", "pass_epa_att")]
+
+def test_reml_fits_match_lme4(case: dict[str, object]) -> None:
+    """Each of the four models: rows fit, the REML criterion and every SD equal lme4's on the same frame."""
+    fits, models = case["fits"], case["models"]
+    assert isinstance(fits, list) and isinstance(models, pl.DataFrame)
+    assert len(fits) == 4
+    for fit, (model, terms) in zip(fits, MODEL_TERMS.items()):
+        ref = models.filter(pl.col("model") == model)
+        sd = dict(zip(ref["term"], ref["sd"]))
+        assert fit.n_obs == ref["nobs"][0], model
+        assert fit.reml == pytest.approx(ref["reml"][0], abs=1e-6), model
+        # the criterion is nearly flat in a tiny SD, so lme4 and this fitter can stop a hair apart there;
+        # every SD agrees within 0.1% of the residual SD
+        assert fit.sd == pytest.approx([sd[t] for t in terms], abs=1e-3 * sd["Residual"]), model
+        assert fit.sigma == pytest.approx(sd["Residual"], rel=1e-6), model
+        assert fit.converged, model
+
+
+def test_part_season_without_replacement_level(pbp: pl.DataFrame, rosters: pl.DataFrame) -> None:
+    """Week 1 has no more RBs, WRs or TEs than their depths x 32. nflWAR's slice then counts down and marks
+    each such position's last player replacement level; the port marks none and leaves that component's
+    WAR (and the total) null. Every other cell matches nflWAR's own week-1 output."""
+    war = nfl_player_war(pbp.filter(pl.col("week") == 1), rosters)
+    golden = pl.read_csv(FIXTURES / "golden_nflwar_2017_w01_01.csv", null_values="NA").rename(
+        {"Player_ID_Name": "player_id"}
     )
-    codes = []
-    for g in ("rusher_level", "defteam"):
-        levels = sorted(qb[g].unique().to_list())
-        codes.append(np.searchsorted(levels, qb[g].to_numpy()))
-    fit = fit_varying_intercepts(qb["wpa"].to_numpy(), X, codes)
-    ref = pl.read_csv(FIXTURES / "golden_nflwar_2017_w01_06_models.csv").filter(pl.col("model") == "qb_rush_model")
-    sd = dict(zip(ref["term"], ref["sd"]))
-    assert fit.n_obs == ref["nobs"][0] == 867
-    assert fit.reml == pytest.approx(ref["reml"][0], abs=1e-6)
-    # the criterion is nearly flat in the tiny defense SD (1% of the residual SD), so lme4 and this fitter
-    # stop a hair apart there; both SDs agree within 0.1% of the residual SD
-    assert fit.sd == pytest.approx([sd["Rusher_ID_Name"], sd["DefensiveTeam"]], abs=1e-3 * sd["Residual"])
-    assert fit.sigma == pytest.approx(sd["Residual"], abs=1e-8)
-    assert fit.converged
+    joined = golden.join(war, on=["player_id", "position"], how="full", coalesce=True)
+    assert joined.height == war.height == golden.height == 288
+    for r_col, py_col in (("air_iPA", "air_ipa"), ("yac_iPA", "yac_ipa"), ("rush_iPA", "rush_ipa")):
+        assert joined[py_col].null_count() == 0
+        assert joined.select((pl.col(r_col) - pl.col(py_col)).abs().max()).item() < IPA_TOL, r_col
+    # (component, positions sharing one replacement pool, nflWAR's flag, the port's flag)
+    pools = [
+        (("air", "yac"), ["RB"], "Replacement_Level_Receiver", "replacement_receiver"),
+        (("air", "yac"), ["WR"], "Replacement_Level_Receiver", "replacement_receiver"),
+        (("air", "yac"), ["TE"], "Replacement_Level_Receiver", "replacement_receiver"),
+        (("rush",), ["RB"], "Replacement_Level_Rusher", "replacement_rusher"),
+        (("rush",), ["WR", "TE"], "Replacement_Level_Rusher", "replacement_rusher"),
+    ]
+    seen = {"null": 0, "match": 0}
+    for components, positions, r_flag, py_flag in pools:
+        rows = joined.filter(pl.col("position").is_in(positions))
+        if rows[py_flag].any():
+            seen["match"] += 1
+            for c in components:
+                assert rows[f"{c}_war"].null_count() == 0
+                assert rows.select((pl.col(f"{c}_WAR") - pl.col(f"{c}_war")).abs().max()).item() < WAR_TOL
+        else:
+            seen["null"] += 1
+            assert rows[r_flag].sum() == 1, f"nflWAR should mark only the last {positions} player"
+            plays = "targets" if r_flag.endswith("Receiver") else "rush_attempts"
+            for c in components:
+                # null for every player with such plays; 0 for one without, whatever the baseline
+                assert rows.filter(pl.col(plays) > 0)[f"{c}_war"].is_null().all(), (positions, c)
+                assert (rows.filter(pl.col(plays) == 0)[f"{c}_war"] == 0).all(), (positions, c)
+    assert seen["null"] > 0 and seen["match"] > 0, "the fixture no longer has both kinds of pool"
+    parts = pl.col("air_war").is_null() | pl.col("yac_war").is_null() | pl.col("rush_war").is_null()
+    assert joined.filter(pl.col("war").is_null() != parts).height == 0
+    rated = joined.filter(pl.col("war").is_not_null())
+    assert rated.height > 0 and rated.select((pl.col("total_WAR") - pl.col("war")).abs().max()).item() < WAR_TOL
+    # the nulls sort last
+    n_null = war["war"].null_count()
+    assert war.tail(n_null)["war"].null_count() == n_null
 
 
 def test_fitter_recovers_simulated_effects() -> None:
@@ -229,17 +330,6 @@ def test_league_replacement_depth_edge(n: int, expected: set[str]) -> None:
     assert set(_league_replacement(table.with_row_index("_order"), "targets", 1)) == expected
 
 
-def test_position_without_replacement_level_is_null(pbp: pl.DataFrame, rosters: pl.DataFrame) -> None:
-    """One week has too few TEs for a replacement level: their WAR is null, not measured against 0."""
-    out = nfl_player_war(pbp.filter(pl.col("week") == 1), rosters)
-    te = out.filter((pl.col("position") == "TE") & (pl.col("targets") > 0))
-    assert te.height > 0 and not te["replacement_receiver"].any()
-    assert te["air_war"].is_null().all() and te["war"].is_null().all()
-    assert te["air_ipa"].is_not_null().all()
-    qb = out.filter(pl.col("position") == "QB")
-    assert qb["replacement_passer"].any() and qb["air_war"].is_not_null().all()
-
-
 def test_resample_keeps_drives_whole_and_teams_apart(pbp: pl.DataFrame) -> None:
     pbp = pbp.with_columns(
         pl.when(pl.col("play_id") == pbp["play_id"][0]).then(None).otherwise(pl.col("posteam")).alias("posteam")
@@ -260,12 +350,24 @@ def test_resample_keeps_drives_whole_and_teams_apart(pbp: pl.DataFrame) -> None:
     assert total < size.height, "nothing was drawn twice"
 
 
-def test_bootstrap_interval(pbp: pl.DataFrame, rosters: pl.DataFrame) -> None:
+def test_bootstrap_interval(pbp: pl.DataFrame, rosters: pl.DataFrame, monkeypatch: pytest.MonkeyPatch) -> None:
     sub = pbp.filter(pl.col("week") <= 2)
     with pytest.warns(UserWarning, match="n_boot=3"):
         a = nfl_player_war(sub, rosters, n_boot=3, seed=11)
+    # replicates redraw drives (one _resample each) and keep the full-season replacement assignment
+    # (one _replacement per season, never per replicate)
+    calls = {"_resample": 0, "_replacement": 0}
+    for name in calls:
+        real = getattr(MODULE, name)
+
+        def counted(*args: object, _real: object = real, _name: str = name) -> object:
+            calls[_name] += 1
+            return _real(*args)  # type: ignore[operator]
+
+        monkeypatch.setattr(MODULE, name, counted)
     with pytest.warns(UserWarning, match="n_boot=3"):
         b = nfl_player_war(sub, rosters, n_boot=3, seed=11)
+    assert calls == {"_resample": 3, "_replacement": 1}
     assert a.equals(b), "same seed, different result"
     assert a["n_boot"].unique().to_list() == [3]
     rated = a.filter(pl.col("war").is_not_null())
@@ -276,12 +378,23 @@ def test_bootstrap_interval(pbp: pl.DataFrame, rosters: pl.DataFrame) -> None:
     assert a.select(["player_id", "war"]).equals(nfl_player_war(sub, rosters).select(["player_id", "war"]))
 
 
+def test_bootstrap_seeded_per_season(pbp: pl.DataFrame, rosters: pl.DataFrame) -> None:
+    """A season's interval does not depend on which other seasons are passed with it."""
+    p17 = pbp.filter(pl.col("week") == 1)
+    p15 = _read("model_pbp_2015").filter(pl.col("week") == 1)
+    both_rosters = pl.concat([_read("rosters_2015"), rosters])
+    with pytest.warns(UserWarning, match="n_boot=2"):
+        alone = nfl_player_war(p17, rosters, n_boot=2, seed=5)
+    with pytest.warns(UserWarning, match="n_boot=2"):
+        together = nfl_player_war(pl.concat([p15, p17]), both_rosters, n_boot=2, seed=5)
+    assert together["season"].unique().sort().to_list() == [2015, 2017]
+    assert together.filter(pl.col("season") == 2017).equals(alone)
+
+
 def test_unconverged_fit_warns(pbp: pl.DataFrame, rosters: pl.DataFrame, monkeypatch: pytest.MonkeyPatch) -> None:
-    # the package re-exports the function under the module's name, so reach the module itself
-    mod = sys.modules["sportsdataverse.nfl.nfl_player_war"]
-    real = mod.fit_varying_intercepts
+    real = MODULE.fit_varying_intercepts
     monkeypatch.setattr(
-        mod,
+        MODULE,
         "fit_varying_intercepts",
         lambda *a, **k: replace(real(*a, **k), converged=False),
     )
