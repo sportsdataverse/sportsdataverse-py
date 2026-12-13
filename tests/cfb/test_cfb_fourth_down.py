@@ -203,20 +203,25 @@ def test_bundled_fg_model_never_rises_with_distance(era):
     grid = np.zeros((55, 5))
     grid[:, 0], grid[:, 1 + era] = np.arange(1, 56), 1.0
     p = booster.predict(DMatrix(grid, feature_names=feats))
+    assert np.isfinite(p).all()
     rises = [int(y) + 17 for y, d in zip(range(2, 56), np.diff(p)) if d > 0]
     assert not rises, f"era{era}: make probability rises at kick distances {rises}"
 
 
 @pytest.mark.skipif(not FG_MODEL_AVAILABLE, reason="cfb4th FG model not bundled")
 def test_bundled_fg_model_was_fit_with_min_child_weight_5():
-    """A leaf under 30 hessian cover is impossible at the 2026-12-01 min_child_weight 30 (#1632)."""
+    """Leaf hessian cover is >= min_child_weight, and the booster keeps no training params (#1632).
+
+    The smallest leaf is 5.19 here and was 30.23 at the 2026-12-01 min_child_weight 30, so [5, 10)
+    pins 5 against 10 or more.
+    """
     import re
 
     from sportsdataverse.cfb import cfb_fourth_down
 
     dump = "".join(cfb_fourth_down.fg_model.get_dump(with_stats=True))
     covers = [float(c) for c in re.findall(r"leaf=[^,]+,cover=([0-9.eE+-]+)", dump)]
-    assert covers and min(covers) < 30
+    assert covers and 5 <= min(covers) < 10
 
 
 @pytest.mark.skipif(not FG_MODEL_AVAILABLE, reason="cfb4th FG model not bundled")
