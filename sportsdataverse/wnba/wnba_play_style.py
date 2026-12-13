@@ -236,13 +236,16 @@ def wnba_play_style_features(seasons: int | list[int]) -> pl.DataFrame:
         agg.join(shots, on=_KEY, how="left")
         .with_columns(
             # no attempts in the box: none to split and no makes to be assisted on
-            pl.when(fga == 0).then(0.0).otherwise(fga * pl.col("pbp_rim") / pl.col("pbp_fga")).alias("fga_rim"),
+            pl.when(fga == 0)
+            .then(0.0)
+            # capped at the box's two-point attempts (never binds 2006-2026), so the box's three share stands
+            .otherwise((fga * pl.col("pbp_rim") / pl.col("pbp_fga")).clip(upper_bound=fga - three))
+            .alias("fga_rim"),
             pl.when(fga == 0).then(0.0).otherwise(pl.col("assisted_share")).alias("assisted_share"),
         )
         .with_columns(
             three.alias("fga_three"),
-            # a guard (never fires 2006-2026): a rim share above the box's two-point share leaves no mid-range
-            (fga - three - pl.col("fga_rim")).clip(lower_bound=0.0).alias("fga_mid"),
+            (fga - three - pl.col("fga_rim")).alias("fga_mid"),
         )
     )
     role = counted.select(

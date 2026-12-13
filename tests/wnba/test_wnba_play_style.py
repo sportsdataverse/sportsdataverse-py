@@ -217,6 +217,32 @@ def test_edge_rows_neither_abort_nor_double(monkeypatch):
     )
 
 
+def test_rim_estimate_never_overruns_the_box_two_point_attempts(monkeypatch):
+    """When the play-by-play's rim share would exceed the box's two-point attempts, the rim estimate is capped
+    there: mid-range is zero and the three share stays the box's own threes over its attempts."""
+    box = _team_box()
+    reg = box.filter(pl.col("season_type") == 2)
+    star = reg.group_by("athlete_id").agg(pl.col("minutes").sum()).sort("minutes", descending=True)["athlete_id"][0]
+    fga, three = "field_goals_attempted", "three_point_field_goals_attempted"
+    # every attempt but one a three: the play-by-play's rim attempts overrun the one two-pointer left
+    skewed = box.with_columns(
+        pl.when((pl.col("athlete_id") == star) & (pl.col(fga) > 0))
+        .then(pl.col(fga) - 1)
+        .otherwise(pl.col(three))
+        .cast(box.schema[three])
+        .alias(three)
+    )
+    row = _team_features(monkeypatch, box=skewed).filter(pl.col("player_id") == str(star))
+    totals = skewed.filter((pl.col("athlete_id") == star) & (pl.col("season_type") == 2)).select(
+        pl.col(fga).sum(), pl.col(three).sum()
+    )
+    want = totals[three][0] / totals[fga][0]
+    assert row.height == 1
+    assert row["mid_share"][0] == 0.0
+    assert row["three_share"][0] == pytest.approx(want)
+    assert row["rim_share"][0] == pytest.approx(1 - want)
+
+
 def test_the_qualifier_is_relative_to_its_own_season(monkeypatch):
     """A season with half the minutes everywhere qualifies the same players: the cut is a quarter of that
     season's most minutes, not of every season's."""
