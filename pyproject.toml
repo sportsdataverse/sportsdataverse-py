@@ -786,6 +786,7 @@ files = [
     "sportsdataverse/wnba/wnba_team_luck.py",
     "sportsdataverse/wnba/wnba_playoff_series.py",
     "sportsdataverse/wnba/wnba_shot_zone_profiles.py",
+    "sportsdataverse/wnba/wnba_play_style.py",
     "sportsdataverse/wnba/wnba_player_war.py",
     "sportsdataverse/wnba/wnba_coach_seasons.py",
     "sportsdataverse/wnba/wnba_official_seasons.py",

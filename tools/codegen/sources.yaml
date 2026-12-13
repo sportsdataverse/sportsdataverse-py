@@ -1098,6 +1098,7 @@ categories:
       - sportsdataverse.wnba.wnba_playoff_series
       - sportsdataverse.nba.nba_shot_zone_profiles
       - sportsdataverse.wnba.wnba_shot_zone_profiles
+      - sportsdataverse.wnba.wnba_play_style
       - sportsdataverse.nba.nba_player_war
       - sportsdataverse.wnba.wnba_player_war
       - sportsdataverse.nba.nba_coach_seasons

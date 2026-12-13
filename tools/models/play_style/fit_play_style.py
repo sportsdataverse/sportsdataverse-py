@@ -1,4 +1,4 @@
-"""Fit the BB-D20 play-style archetype artifacts (NBA offense and defense players, NBA defense teams, MBB/WBB players).
+"""Fit the BB-D20 play-style archetype artifacts (NBA offense and defense players, NBA defense teams, MBB/WBB/WNBA players).
 
 For each model: read the committed feature corpus, choose ``k`` (and, for the NBA team models,
 the feature set: :data:`~sportsdataverse.nba.nba_play_style.NBA_TEAM_FEATURE_CANDIDATES`) on the
@@ -91,10 +91,32 @@ def _college(league: str) -> dict:
     }
 
 
+def _wnba() -> dict:
+    from sportsdataverse.wnba.wnba_play_style import (
+        WNBA_PLAY_STYLE_FEATURES,
+        WNBA_PLAY_STYLE_FIRST_SEASON,
+        WNBA_PLAY_STYLE_PHRASES,
+        wnba_play_style_features,
+    )
+
+    return {
+        "name": "wnba_play_style_player",
+        "path": ROOT / "sportsdataverse" / "nba" / "models" / "wnba_play_style_player.json",
+        "build": lambda: wnba_play_style_features(list(range(WNBA_PLAY_STYLE_FIRST_SEASON, 2027))),
+        "feature_sets": {"all": WNBA_PLAY_STYLE_FEATURES},
+        "phrases": WNBA_PLAY_STYLE_PHRASES,
+        "entity": "player_id",
+        "train": list(range(WNBA_PLAY_STYLE_FIRST_SEASON, 2023)),
+        "holdout": [2023, 2024, 2025, 2026],
+        "k_range": range(5, 10),
+    }
+
+
 MODELS = {
     **{f"nba_{s}_{e}": (lambda s=s, e=e: _nba(s, e)) for s, e in NBA_PLAY_STYLE_FIRST_SEASON},
     "mbb_player": lambda: _college("mens"),
     "wbb_player": lambda: _college("womens"),
+    "wnba_player": _wnba,
 }
 
 
