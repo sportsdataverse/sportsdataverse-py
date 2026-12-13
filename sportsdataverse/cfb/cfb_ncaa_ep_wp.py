@@ -251,7 +251,9 @@ def _completion(df: pl.DataFrame, completed: bool | None, clock: pl.Expr) -> pl.
         return pl.lit(completed)
     p, pt = pl.col("period"), pl.col("play_type")
     text = pl.col("play_text") if "play_text" in df.columns else pl.lit(None, dtype=pl.Utf8)
-    trailing = [text.str.extract(r"(?i)clock (\d+):(\d+)", g).cast(pl.Int64) for g in (1, 2)]
+    # the ruling only: a review's reprinted "(Original Play: ...)" can carry the overturned clock
+    ruled = text.str.replace(r"(?s)\s*(?:The previous play is under|\(Original Play:).*", "")
+    trailing = [ruled.str.extract(r"(?i)clock (\d+):(\d+)", g).cast(pl.Int64) for g in (1, 2)]
     printed = pl.when(p <= 4).then(pl.coalesce(60 * trailing[0] + trailing[1], clock))
     total = pl.col("_home_after") + pl.col("_away_after")
     # a penalty-only row between a touchdown and its try leaves the try waiting

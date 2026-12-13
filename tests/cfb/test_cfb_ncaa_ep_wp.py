@@ -1179,6 +1179,20 @@ def test_row_printing_both_clocks_ends_at_the_trailing_one():
     assert f["game_completed"][0] is True and _flag_free_done(f) is True
 
 
+def test_overturned_calls_reprinted_clock_is_not_the_final_clock():
+    # a review restored 3 seconds: the reprinted original play's 0:00 is not the game clock
+    run = {
+        "clock": "00:03",
+        "play_text": "Doe,John rush for 2 yards, clock 00:03. (Original Play: Doe,John rush for 4 yards, clock 00:00.)",
+    }
+    f = _page(run)
+    assert f["game_completed"][0] is False and _flag_free_done(f) is False
+    # the ruling prints no clock of its own: the reprint's 0:00 still does not count
+    bare = {**run, "play_text": "Doe,John rush for 2 yards. (Original Play: Doe,John rush for 4 yards, clock 00:00.)"}
+    f = _page(bare)
+    assert f["game_completed"][0] is False and _flag_free_done(f) is False
+
+
 def test_failed_try_on_the_touchdown_row_is_not_pending():
     f = _page({**_TD, "play_text": _TD["play_text"] + " Olano,David kick attempt failed."})
     assert f.select("pos_team_score", "def_pos_team_score").row(-1) == (46, 43)

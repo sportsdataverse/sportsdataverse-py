@@ -950,7 +950,8 @@ def to_cfbfastr(
         half = 1 if period <= 2 else 2 if period <= 4 else 3
         end_line = end_line or (period >= 4 and _END_OF_GAME_RE.search(text) is not None)
         # overtime has no game clock (its timeouts print "clock 15:00")
-        cm = next(reversed(list(_PRINTED_CLOCK_RE.finditer(text))), None) if period <= 4 else None
+        # the ruling's clock, not an overturned call's reprinted one
+        cm = next(reversed(list(_PRINTED_CLOCK_RE.finditer(ruled))), None) if period <= 4 else None
         if cm:
             clock_period, last_clock = period, sum(int(g) for g in cm.groups() if g is not None)  # 0 at 0:00
         if half != prev_half:
