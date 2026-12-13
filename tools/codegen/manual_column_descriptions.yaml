@@ -82438,6 +82438,39 @@ wbb_team_shot_zones:
   team_id: The team's ESPN team id (Int64).
   unlocated_fga: 'Attempts by the team with no real location (the WNBA''s 1997-2010 hoop-centre placeholders; 0 elsewhere):
     counted in fga, in no zone.'
+wnba_play_styles:
+  player_id: ESPN athlete id of the player, as text (the box and play-by-play releases' athlete id).
+  wnba_player_id: stats.wnba.com person id from the player crosswalk release (Int64); null where the ESPN athlete has no match.
+  season: Season (the WNBA season is its calendar year).
+  team_id: ESPN team id, as text, of the team she played the most regular-season minutes for (a traded player is one row).
+  player: Player's display name on ESPN.
+  min: Regular-season minutes; the qualifier is a quarter of the season's most minutes.
+  archetype: 'Play-style archetype: the label of the nearest frozen KMeans center to the player-season''s within-season z-scored
+    box, shot and lineup-role features.'
+  cluster: Index of the archetype's center in the bundled artifact (0-based).
+  dist_to_center: Euclidean distance (z-space) to the archetype's center; small means a prototypical example.
+  second_archetype: The next-nearest archetype, the style a hybrid leans toward.
+  margin: Distance to the second center minus distance to the nearest; small means a hybrid.
+wnba_play_style_features:
+  player_id: ESPN athlete id of the player, as text (the box and play-by-play releases' athlete id).
+  season: Season (the WNBA season is its calendar year).
+  team_id: ESPN team id, as text, of the team she played the most regular-season minutes for (a traded player is one row).
+  player: Player's display name on ESPN.
+  min: Regular-season minutes; the qualifier is a quarter of the season's most minutes.
+  usage: Possessions used (FGA + 0.44 FTA + TOV) per 100 minutes.
+  rim_share: Share of field-goal attempts at the rim (layups, dunks, tips), from the play-by-play's own attempts.
+  mid_share: Share of field-goal attempts from mid-range (the box's two-point attempts less the rim share of the box's attempts).
+  three_share: Share of field-goal attempts from three (the box's three-point attempts).
+  ftr: Free-throw attempts per field-goal attempt.
+  ast_per100: Assists per 100 minutes.
+  tov_pct: Turnovers per possession used.
+  oreb_pct: Offensive rebounds as a share of the player's rebounds.
+  reb_per100: Rebounds per 100 minutes.
+  blk_pct: Blocks per field-goal attempt.
+  stl_pct: Steals per field-goal attempt.
+  assisted_share: Share of made field goals with an assister on the play (play-by-play).
+  starter_share: Share of the player's games she started.
+  mpg_share: Minutes per game as a share of a 40-minute game.
 wnba_player_shot_zones:
   above_break_3_ast: Assisted makes by the player from above the break (every other three).
   above_break_3_ast_pct: Share of above_break_3_fgm that were assisted, over the makes (every make's assist is in its description);
