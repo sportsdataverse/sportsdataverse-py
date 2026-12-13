@@ -428,8 +428,8 @@ def report(out: Path) -> None:
         raise SystemExit(f"gate.parquet rows of {stale.to_list()} were scored under other parameters: re-run gate")
     res: dict = {"league": _d38.league_record()}
     res["fit"] = {k: v for k, v in json.loads((out / "fit.json").read_text(encoding="utf-8")).items() if k != "trace"}
-    if res["fit"].get("league", res["league"]) != res["league"]:  # fit.json from before the field: params tell
-        raise SystemExit(f"fit.json was fit for {res['fit']['league']['name']}, not --league {res['league']['name']}")
+    if res["fit"].get("league") != res["league"]:
+        raise SystemExit(f"fit.json names league {res['fit'].get('league')}, not --league {res['league']['name']}'s")
     if (out / "baseline_fit.json").exists():
         res["baseline_fit"] = json.loads((out / "baseline_fit.json").read_text(encoding="utf-8"))
     for lab, seasons in (("gate", GATE_SEASONS), ("fit", FIT_SEASONS)):
@@ -464,7 +464,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--raw", default=None, help="a -raw store checkout or http(s) base; default the league's on GitHub")
     a = ap.parse_args(argv)
     global BASELINE_PENALTY_GRID
-    _d38.LG = _d38.LEAGUES[a.league]  # the input readers and the box-prior padding
+    setattr(_d38, "LG", _d38.LEAGUES[a.league])  # the input readers and the box-prior padding
     BASELINE_PENALTY_GRID = BASELINE_PENALTY_GRIDS[a.league]
     a.raw = a.raw or _d38.LG.raw
     if a.stage == "inputs":

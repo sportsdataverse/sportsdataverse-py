@@ -131,6 +131,12 @@ class CurrentImpactParams:
     noise_var_fallback: float = CURRENT_IMPACT_NOISE_VAR_FALLBACK
 
 
+def _require_nba(possessions: pl.DataFrame, given: object, what: str) -> None:
+    """The NBA defaults apply to NBA games only: with ``given`` left None, other leagues raise."""
+    if given is None and (lg := _possessions_league(possessions)) != "00":
+        raise ValueError(f"league {lg} possessions: pass {what}")
+
+
 def _date(d: object) -> dt.date:
     return d if isinstance(d, dt.date) else dt.date.fromisoformat(str(d)[:10])
 
@@ -183,10 +189,8 @@ def current_impact_prior(
             from sportsdataverse.nba.nba_current_impact import current_impact_prior
             prior = current_impact_prior(logs_p, logs_t, possessions, bio, model_2025, "2024-10-22")
     """
-    if pad_poss is None:
-        if (lg := _possessions_league(possessions)) != "00":
-            raise ValueError(f"league {lg} possessions: pass pad_poss (WNBA: wnba_current_impact_prior)")
-        pad_poss = BOX_PRIOR_PAD_POSS
+    _require_nba(possessions, pad_poss, "pad_poss (WNBA: wnba_current_impact_prior)")
+    pad_poss = BOX_PRIOR_PAD_POSS if pad_poss is None else pad_poss
     day = _date(as_of)
     lo = day - dt.timedelta(days=window_days)
     dates = pl.col("game_date").cast(pl.Utf8).str.slice(0, 10).str.to_date()
@@ -229,6 +233,7 @@ class CurrentImpactFilter:
         self._drift = (p.drift_sd / 100.0) ** 2
         # pid -> (m_o, m_d, v_o, v_d, v_0): v_0 the deviation's variance with no game updates (prior weight)
         self._carry: dict[int, tuple[float, float, float, float, float]] = {}
+        self._since = 0.0  # drift days since this season opened
         self._team_of: dict[int, int] = {}
         self._last: dict[int, dt.date] = {}
         self._prior: dict[int, tuple[float, float]] = {}
@@ -260,6 +265,7 @@ class CurrentImpactFilter:
                 self.seen[i] = True
         self.m[-1] = self._level
         self.cov[-1, -1] = self.params.level_sd**2
+        self._since = 0.0
         if noise_var is not None:
             self._noise = float(noise_var)
         self.set_prior(self._prior)
@@ -285,6 +291,7 @@ class CurrentImpactFilter:
             idx = np.arange(self._L)
             self.cov[idx, idx] += self._drift * days
             self.v0 += self._drift * days
+            self._since += days
 
     def update_game(
         self, off: np.ndarray, de: np.ndarray, points: np.ndarray, teams: dict[int, int], day: dt.date
@@ -345,14 +352,17 @@ class CurrentImpactFilter:
         plus the prior in force for him (0 when he has none). Possessions count this season's games.
         ``w_o`` / ``w_d`` / ``w`` are the prior weights of the offense, defense and net rating (module
         docstring): posterior variance over the no-update variance, clipped to [0, 1] against rounding.
-        ``sd_o`` / ``sd_d`` / ``sd`` are the posterior SDs of the deviations, per 100. A carried player's
-        are his variances at his last game: no season shock or drift is added while he is away (as for the
-        prior weights), so a retired player's SD keeps its last value.
+        ``sd_o`` / ``sd_d`` / ``sd`` are the posterior SDs of the deviations, per 100. A carried player not
+        in this season's games so far gets the state :meth:`start_season` would give him: his last game's
+        variances plus this season's shock and the drift since it opened, and no offense-defense covariance
+        (it resets at a season start), so a date's row does not depend on which later dates are requested.
         """
         n = self._P
         out: dict[int, Rating] = {}
+        add = self._season + self._drift * self._since if n else 0.0
         for p, (mo, md, vo, vd, v0) in self._carry.items():
             po, pd_ = self._prior.get(p, (0.0, 0.0))
+            vo, vd, v0 = vo + add, vd + add, v0 + add
             out[p] = (po + 100.0 * mo, pd_ - 100.0 * md, po, pd_, 0, 0, self._last.get(p),
                       *_weights(vo, vd, 0.0, v0), *_sds(vo, vd, 0.0))  # fmt: skip
         for i in np.flatnonzero(self.seen[:n]) if n else []:
@@ -424,8 +434,7 @@ def run_current_impact(
     Raises:
         ValueError: If the possessions are not NBA games and ``params`` is not given (the NBA SDs would apply).
     """
-    if params is None and (lg := _possessions_league(possessions)) != "00":
-        raise ValueError(f"league {lg} possessions: pass params (WNBA: wnba_current_impact)")
+    _require_nba(possessions, params, "params (WNBA: wnba_current_impact)")
     filt = CurrentImpactFilter(params)
     games = _games(possessions)
     snaps = sorted({_date(d) for d in as_of})
@@ -542,6 +551,7 @@ def nba_current_impact(
     days = [_date(as_of)] if isinstance(as_of, (str, dt.date)) else [_date(d) for d in as_of]
     if not days:
         raise ValueError("as_of must hold at least one date")
+    _require_nba(possessions, params, "params (WNBA: wnba_current_impact)")  # before the as_of cut empties it
     cut = max(days)
     games = _games(possessions).filter(pl.col("game_date") < cut)
     pr = priors.with_columns(pl.col("prior_date").cast(pl.Utf8).str.slice(0, 10).str.to_date())

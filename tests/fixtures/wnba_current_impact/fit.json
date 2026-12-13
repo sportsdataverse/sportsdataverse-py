@@ -1,4 +1,10 @@
 {
+ "league": {
+  "name": "wnba",
+  "league_id": "10",
+  "pad_poss": 325.0,
+  "rapm_penalty": 1930.6977288832495
+ },
  "fit_seasons": [
   2007,
   2013

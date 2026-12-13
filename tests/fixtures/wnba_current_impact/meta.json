@@ -55,10 +55,10 @@
   "priors_2026.parquet": "6b3d5b8defff6e46fff8b4021d9659743cebd3b96a6a3a5cc56be497a2fd9e2e"
  },
  "fixture_sha256": {
-  "fit.json": "b8572cb53fc30c607e07516394d9dc28e2c61ada85ce7c2f3ec4a033b8013805",
+  "fit.json": "0766dac4e377b4f971604d7f337966134118328d2b2cd755e66078ede82e4753",
   "baseline_fit.json": "a3f78594c72e11f8568ea6c521723000853d8ce8489d3c6c3f0aaf32bcde23f8",
   "gate.parquet": "2e883dc58baa6615b808740954f8d7547d47a697bd3f8a6e64317b9f8d3e8cf9",
-  "report.json": "461745d014b377e1a033baabafc2f61f46e45c71137f17e5f0d859dc3b721f3b",
+  "report.json": "b42695484776c26666ebae401307f5a291ca06d255c17ac6dffe9cebe449fbff",
   "partition.json": "967aff656911db5bb5e3251da9657a253d7a41e6bd7601a9f5b30beec8c5cc85",
   "wnba_poss_2015_slice.parquet": "5fad4c761fc55b3ad4de429ddf3ca83277239a53f13012a07325b09fef3b11bc",
   "wnba_window_priors_2015_slice.parquet": "e275270f7bc2d9cd749cd9da0099b3b2bebabd3c102356947cee8dfe3f2ecd04"

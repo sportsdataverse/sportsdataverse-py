@@ -75,6 +75,8 @@ def test_the_nba_entry_points_refuse_wnba_games_at_nba_defaults(poss, priors) ->
         nba_current_impact(poss, priors, _ASOF)
     with pytest.raises(ValueError, match="league 10 possessions: pass params"):
         run_current_impact(poss, priors, [_ASOF])
+    with pytest.raises(ValueError, match="league 10 possessions: pass params"):  # every game on or after as_of
+        nba_current_impact(poss, priors, poss["game_date"].cast(pl.Utf8).str.slice(0, 10).min())
     with pytest.raises(ValueError, match="league 10 possessions: pass pad_poss"):
         current_impact_prior(poss.head(0), poss.head(0), poss, poss.head(0), None, _ASOF)  # type: ignore[arg-type]
 
@@ -86,6 +88,8 @@ def test_the_wnba_wrappers_refuse_other_leagues(poss, priors) -> None:
         wnba_current_impact(nba, priors, _ASOF)
     with pytest.raises(ValueError, match="league 00 possessions"):
         wnba_current_impact_prior(nba.head(0), nba.head(0), nba, nba.head(0), None, _ASOF)  # type: ignore[arg-type]
+    empty = wnba_current_impact(poss.head(0), priors, _ASOF)  # empty input is not a league: a typed empty frame
+    assert empty.height == 0 and empty.schema == pl.Schema(CURRENT_IMPACT_SCHEMA)
 
 
 def test_the_first_season_uses_the_wnba_noise_fallback(poss, priors) -> None:

@@ -42,8 +42,9 @@ uv run --frozen python tools/fit_current_impact.py gate OUT --league wnba
 uv run --frozen python tools/fit_current_impact.py report OUT --league wnba
 ```
 
-Two notes on provenance. `fit.json` predates the `league` field (review round 1 added it), so it has none;
-`report.json`'s `league` names the run, and `test_constants_cite_the_fit` pins the fitted values to the
-WNBA constants. The inputs, fit and gate ran from the working tree that was committed as `92359d41c31`
+Two notes on provenance. `fit.json` predates the `league` field (review round 1 added it): its `league`
+record was added by hand on 2026-12-13, nothing else in it changed, and `report` now refuses a `fit.json`
+that names no league or another one; `test_constants_cite_the_fit` pins the fitted values to the WNBA
+constants. The inputs, fit and gate ran from the working tree that was committed as `92359d41c31`
 (`meta.json` `code`); `report` re-ran after round 1. `meta.json` `noise_var_by_season` holds the per-season
 points variances behind the a priori first-season noise.

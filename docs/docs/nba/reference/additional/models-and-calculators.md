@@ -180,9 +180,10 @@ A player carried from an earlier season who is not in this one's matrix gets his
 plus the prior in force for him (0 when he has none). Possessions count this season's games.
 `w_o` / `w_d` / `w` are the prior weights of the offense, defense and net rating (module
 docstring): posterior variance over the no-update variance, clipped to [0, 1] against rounding.
-`sd_o` / `sd_d` / `sd` are the posterior SDs of the deviations, per 100. A carried player's
-are his variances at his last game: no season shock or drift is added while he is away (as for the
-prior weights), so a retired player's SD keeps its last value.
+`sd_o` / `sd_d` / `sd` are the posterior SDs of the deviations, per 100. A carried player not
+in this season's games so far gets the state `start_season` would give him: his last game's
+variances plus this season's shock and the drift since it opened, and no offense-defense covariance
+(it resets at a season start), so a date's row does not depend on which later dates are requested.
 
 #### CurrentImpactFilter.set_prior
 

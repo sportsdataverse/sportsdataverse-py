@@ -34,3 +34,6 @@ gate run, on a reviewer's request; their penalties come from 2007-2013 only (`ba
 | `report.json` | | `report`: pooled MSE per method, margins against the season-to-date rating with season-cluster bootstrap SE, ablations, margins by days into the season, `gate_pass`. |
 | `fit.json` | | `fit`: the fitted SDs, the objective and the Nelder-Mead trace. |
 | `baseline_fit.json` | | `gate`: the tuned baselines' 2007-2013 forward MSE per penalty and the pick (7,500 for both priors). |
+
+`fit.json`'s `league` record was added by hand on 2026-12-13 (NM-0407: `report` now refuses a `fit.json`
+that names no league or another one than `--league`); nothing else in it changed.

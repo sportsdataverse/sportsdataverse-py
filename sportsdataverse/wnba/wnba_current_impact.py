@@ -214,5 +214,6 @@ def wnba_current_impact(
 
 
 def _require_wnba(possessions: pl.DataFrame) -> None:
-    if (lg := _possessions_league(possessions)) != "10":
+    """Empty input passes: the shared functions return their typed empty frames for it."""
+    if possessions.height and (lg := _possessions_league(possessions)) != "10":
         raise ValueError(f"league {lg} possessions: the WNBA constants apply to WNBA games only")

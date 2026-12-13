@@ -300,6 +300,17 @@ def test_the_posterior_sd_falls_as_games_accumulate(poss, priors) -> None:
     assert u.height > 100 and ((got - 2 * u["prior_weight"] / u["o_prior_weight"]).abs() < 1e-6).all()
 
 
+def test_a_dates_rows_do_not_depend_on_later_dates(poss, priors) -> None:
+    """A returning player not yet in this season's games reports the season shock either way: requesting a
+    later date (which brings his return inside the cut) does not change an earlier date's row."""
+    d1, d2 = dt.date(2014, 11, 1), dt.date(2014, 11, 7)
+    alone = nba_current_impact(poss, priors, d1)
+    both = nba_current_impact(poss, priors, [d1, d2]).filter(pl.col("as_of") == d1)
+    assert alone.height > 100 and alone["player_id"].equals(both["player_id"])
+    for c in ("current_impact", "prior_weight", "o_current_impact_sd", "current_impact_sd"):
+        assert (alone[c] - both[c]).abs().max() < 1e-9, c
+
+
 def test_the_net_sd_subtracts_the_covariance() -> None:
     """``current_impact = o + d`` and the state's defense has the RAPM sign, so var(net) = vo + vd - 2 cov."""
     assert _sds(1e-4, 1e-4, 0.5e-4) == pytest.approx((1.0, 1.0, 1.0))
