@@ -24,6 +24,8 @@ GAMES = [
     (1735311, 2019, 401112223),
     (1735920, 2019, 401112224),
 ]
+#: NCAA payload only, for the rule tests (not in the ESPN reference): two onside kicks the kicking team recovers.
+PAYLOAD_ONLY = [5336765]
 PAYLOAD_KEYS = (
     "contest_id",
     "season",
@@ -48,14 +50,20 @@ ESPN_COLS = {
 }
 
 
+def _payload(raw: Path, cid: int) -> None:
+    with gzip.open(raw / "mfb" / "json" / f"{cid}.json.gz", "rt", encoding="utf-8") as fh:
+        payload = json.load(fh)
+    keep = {k: payload.get(k) for k in PAYLOAD_KEYS}
+    with gzip.open(HERE / f"ncaa_{cid}.json.gz", "wt", encoding="utf-8") as fh:
+        json.dump(keep, fh, separators=(",", ":"))
+
+
 def main(raw: Path) -> None:
+    for cid in PAYLOAD_ONLY:
+        _payload(raw, cid)
     frames = []
     for cid, _season, gid in GAMES:
-        with gzip.open(raw / "mfb" / "json" / f"{cid}.json.gz", "rt", encoding="utf-8") as fh:
-            payload = json.load(fh)
-        keep = {k: payload.get(k) for k in PAYLOAD_KEYS}
-        with gzip.open(HERE / f"ncaa_{cid}.json.gz", "wt", encoding="utf-8") as fh:
-            json.dump(keep, fh, separators=(",", ":"))
+        _payload(raw, cid)
         proc = CFBPlayProcess(gameId=gid)
         proc.espn_cfb_pbp()
         proc.run_processing_pipeline(fourth_down_probs=False, two_pt_probs=False)

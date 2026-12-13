@@ -61,14 +61,31 @@ _TRAILING_CLOCK_RE = re.compile(r"clock (\d{1,2}:\d{2})")
 # which the parser's own end-yard-line rule already reads.
 _PENALTY_SPOT_RE = re.compile(rf"\d+ yards? from {_YL_TOKEN} to ({_YL_TOKEN})(?!\w)", re.I)
 _QTR_MARKER_RE = re.compile(r"start of (\d)(?:st|nd|rd|th) quarter", re.I)
+# Pages through 2021 print overtime snaps after ONE "Start of OT quarter" line for the whole
+# overtime (sometimes riding an "End of game" line), not one per overtime period.
+_OT_MARKER_RE = re.compile(r"start of ot quarter", re.I)
+# Row types that are not a snap (None: a line the parser cannot classify, such as "Change of
+# possession, ..."): a drive holding only these (the empty drive a page opens after the last
+# overtime possession) is not an overtime possession.
+_NON_SNAP_TYPES = frozenset({None, "unknown", "drive_start", "period_marker", "timeout", "coin_toss"})
 _INT_BY_RE = re.compile(rf"intercepted by ({_NAME})")
 _RET_YDS_RE = re.compile(r"return (\d+) yards", re.I)
 # XP result. Anchored on the attempt (NC13): a bare "good" also reads out of a
 # tackler's name -- "kick attempt failed ( blocked by Yeoman,Corey) ... (Gooden,Darius)"
 # scored the missed kick. Both cases appear; "NO GOOD"/"no good" must not match.
 _KICK_GOOD_RE = re.compile(r"attempt\s+good", re.I)
+# NC20: a two-point try is good on "rush attempt Successful" (2025 pages) and "rush attempt good" /
+# "pass attempt to Black, Tarik good" (pages through 2021); "failed" / "no good" is a miss.
+_TWO_POINT_GOOD_RE = re.compile(r"(?:pass|run|rush) attempt(?: to [^()]*?)? (?:successful|good)\b", re.I)
+_TWO_POINT_MISS_RE = re.compile(r"\bno good\b|\bfailed\b|unsuccessful", re.I)
 # the try printed on the touchdown's own row (2019-era pages): "..., HARRIS, Clayton kick attempt good."
-_SAME_ROW_TRY_RE = re.compile(r"kick attempt good|(?:pass|run|rush) attempt successful", re.I)
+_SAME_ROW_TRY_RE = re.compile(rf"kick attempt good|{_TWO_POINT_GOOD_RE.pattern}", re.I)
+
+
+def _two_point_good(text: str) -> bool:
+    m = _TWO_POINT_GOOD_RE.search(text)
+    return m is not None and not _TWO_POINT_MISS_RE.search(text, m.start())
+
 
 #: play rows that are game furniture, not plays (dropped from the cfbfastR frame
 #: after they've fed the stateful pass).
@@ -1022,6 +1039,17 @@ def to_cfbfastr(
     last_play_of_drive: "dict[int, int]" = {
         r["drive_number"]: i for i, r in enumerate(all_rows) if r["drive_number"] is not None
     }
+    # NC18: overtime on pages that print its snaps. Each period is two possessions, so
+    # the k-th overtime drive with a snap (k from 0) plays in period 5 + k // 2, and the
+    # clock reads 0:00 there as on ESPN (the page reprints the 15:00 it opened with).
+    ot_start = next((i for i, r in enumerate(all_rows) if _OT_MARKER_RE.search(r["play_text"] or "")), None)
+    ot_drive_period: "dict[int, int]" = {}
+    if ot_start is not None:
+        for r in all_rows[ot_start + 1 :]:
+            dn = r["drive_number"]
+            if dn is not None and dn not in ot_drive_period and r["play_type"] not in _NON_SNAP_TYPES:
+                ot_drive_period[dn] = 5 + len(ot_drive_period) // 2
+    ot_period = 5
 
     for i, r in enumerate(all_rows):
         text = r["play_text"] or ""
@@ -1044,7 +1072,11 @@ def to_cfbfastr(
         if qm:
             marker_period = int(qm.group(1))
         period = max(drive_period.get(r["drive_number"]) or 0, marker_period)
-        half = 1 if period <= 2 else 2
+        if ot_start is not None and i >= ot_start:
+            # a drive with no snap (the trailing empty one) stays in the period before it
+            ot_period = ot_drive_period.get(r["drive_number"], ot_period)
+            period = ot_period
+        half = 1 if period <= 2 else 2 if period <= 4 else 3
         if half != prev_half:
             half_play_number = 0
             prev_half = half
@@ -1099,7 +1131,7 @@ def to_cfbfastr(
                     last_td_team = offense
                 if r["play_type"] not in ("extra_point", "two_point"):
                     tm = _SAME_ROW_TRY_RE.search(text)
-                    if tm:
+                    if tm and (tm.group(0).lower().startswith("kick") or _two_point_good(text[tm.start() :])):
                         try_pts = 1 if tm.group(0).lower().startswith("kick") else 2
                         if last_td_team == defense:
                             pts_def += try_pts
@@ -1114,7 +1146,7 @@ def to_cfbfastr(
                     pts_def += 1
                 else:
                     pts_off += 1
-            if r["play_type"] == "two_point" and "successful" in text.lower():
+            if r["play_type"] == "two_point" and _two_point_good(text):
                 if try_team == defense:
                     pts_def += 2
                 else:
@@ -1126,6 +1158,13 @@ def to_cfbfastr(
         if try_team == defense:
             # the kicking team owns the try row: swap possession so the row's labels
             # agree with the side the point was awarded to (NC16)
+            offense, defense = defense, offense
+            pts_off, pts_def = pts_def, pts_off
+        elif kicker is not None and offense == kicker and defense is not None:
+            # NC19: cfbfastR, like ESPN, keeps every kickoff on the RECEIVING team. A page files
+            # some in the kicking team's drive: an onside kick the kicker recovers (which then
+            # reads as the change of possession it is), or a kickoff printed at the end of the
+            # scoring drive or the half's opening drive.
             offense, defense = defense, offense
             pts_off, pts_def = pts_def, pts_off
         if last_play_of_drive.get(r["drive_number"]) == i:
@@ -1142,7 +1181,7 @@ def to_cfbfastr(
         if not clock:
             cm = _TRAILING_CLOCK_RE.search(text)
             clock = cm.group(1) if cm else None
-        secs = _clock_secs(clock)
+        secs = _clock_secs(clock) if period <= 4 else 0
         time_secs_rem = (4 - period) * 900 + secs if secs is not None and period <= 4 else None
 
         side, num = r["yard_line_side"], r["yard_line_number"]

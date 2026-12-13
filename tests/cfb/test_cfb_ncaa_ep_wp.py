@@ -250,6 +250,60 @@ def test_empty_frame_and_missing_columns():
         add_ep_wp(_game().drop("kickoff_play"))
 
 
+# ---------------------------------------------------------------- to_cfbfastr on real pages
+def _next_snap_team(df: pl.DataFrame) -> pl.Series:
+    snap = ~pl.col("play_type").is_in(["Timeout", "End Period", "Unknown", "Penalty"]) & ~pl.col("kickoff_play")
+    return df.select(pl.when(snap).then(pl.col("pos_team")).shift(-1).backward_fill()).to_series()
+
+
+def test_to_cfbfastr_numbers_overtime_periods_on_pages_that_print_ot_snaps():
+    # Army at Michigan 2019 (2OT): one "Start of OT quarter" line, then four possessions
+    plays = _ncaa(1735311)
+    marker = plays["play_text"].str.contains("Start of OT quarter").arg_true()[0]
+    ot = plays[marker:]
+    assert (ot["period"] >= 5).all()
+    assert plays[:marker]["period"].max() == 4
+    assert ot["half"].unique().to_list() == [3]
+    assert ot.select(pl.col("clock.minutes", "clock.seconds").unique()).rows() == [(0, 0)]
+    assert ot["TimeSecsRem"].null_count() == ot.height
+    firsts = (
+        ot.filter(pl.col("down").is_not_null(), ~pl.col("play_type").is_in(["Unknown", "Timeout"]))
+        .group_by("period", maintain_order=True)
+        .agg(pl.col("pos_team").unique(maintain_order=True))
+    )
+    assert firsts.rows() == [(5, ["Army West Point", "Michigan"]), (6, ["Michigan", "Army West Point"])]
+
+
+def test_to_cfbfastr_keeps_an_onside_kick_on_the_receiving_team():
+    # Illinois vs Purdue 2024: both onside kicks are recovered by the team that kicked
+    plays = _ncaa(5336765)
+    plays = plays.with_columns(_next=_next_snap_team(plays))
+    onside = plays.filter(pl.col("play_text").str.contains("(?i)onside"))
+    assert onside["pos_team"].to_list() == ["Purdue", "Illinois"]
+    assert onside["_next"].to_list() == ["Illinois", "Purdue"]
+    assert onside["pos_team_score"].to_list() == [3, 40]  # the receiver's score, not the kicker's
+
+
+def test_to_cfbfastr_scores_a_two_point_try_written_as_good():
+    # Wisconsin vs Michigan 2019: "Patterson, Shea pass attempt to Black, Tarik good." (pages
+    # through 2021 write a made try "good"; 2025 pages write "Successful")
+    plays = _ncaa(1735920)
+    i = plays["play_text"].str.contains("pass attempt to Black, Tarik good").arg_true()[0]
+    assert plays["pos_team_score"][i] == 8
+    after = plays[i + 1 :]
+    # the 2 points were booked on Wisconsin's next punt, ten rows later
+    assert after.filter(pl.col("pos_team") == "Michigan")["pos_team_score"].min() >= 8
+    assert after.filter(pl.col("pos_team") == "Wisconsin")["def_pos_team_score"].min() >= 8
+
+
+def test_onside_kick_recovered_by_the_kicker_flips_ep_and_wp():
+    out = add_ep_wp(_ncaa(5336765)).with_row_index("i")
+    for i in out.filter(pl.col("play_text").str.contains("(?i)onside"))["i"]:
+        assert out["ep_after"][i] == pytest.approx(-out["ep_before"][i + 1])
+        assert out["wp_after"][i] == pytest.approx(1 - out["wp_before"][i + 1])
+        assert out["EPA"][i] < 0  # the receiving team lost the ball at the kicker's 40-something
+
+
 # ---------------------------------------------------------------- ESPN parity
 def _frame(rows, schema):
     if not rows:
@@ -297,13 +351,12 @@ PARITY = {
 }
 
 
-@pytest.mark.parametrize(("cid", "gid"), list(PARITY))
-def test_ep_wp_parity_with_espn_processor(cid, gid):
-    rate_min, ep_r_min, ep_mae_max, wp_r_min, wp_mae_max = PARITY[(cid, gid)]
+def _parity(cid: int, gid: int, periods: pl.Expr) -> tuple[float, float, float, float, float]:
+    """(match rate, EP r, EP MAE, WP r, WP MAE) of ``add_ep_wp`` against the ESPN processor."""
     plays = add_ep_wp(_ncaa(cid))
     n = (
         plays.with_columns(_clock=_state(plays)["_clock"].round(0))
-        .filter(pl.col("period") <= 4, pl.col("down").is_between(1, 4))
+        .filter(periods, pl.col("down").is_between(1, 4))
         .select(
             pl.col("period").cast(pl.Int64),
             (pl.col("pos_team") == pl.col("home")).alias("is_home"),
@@ -319,7 +372,7 @@ def test_ep_wp_parity_with_espn_processor(cid, gid):
     )
     e = (
         pl.read_parquet(FIXTURES / "espn_reference.parquet")
-        .filter(pl.col("espn_game_id") == gid, pl.col("period") <= 4, pl.col("down").is_between(1, 4))
+        .filter(pl.col("espn_game_id") == gid, periods, pl.col("down").is_between(1, 4))
         .with_row_index("erow")
         .select(
             "erow",
@@ -349,13 +402,35 @@ def test_ep_wp_parity_with_espn_processor(cid, gid):
         .drop_nulls("erow")
         .unique("erow", keep="first", maintain_order=True)
     )
-    rate = m.height / e.height
-    ep_r = np.corrcoef(m["ep_before"], m["espn_ep"])[0, 1]
-    wp_r = np.corrcoef(m["wp_before"], m["espn_wp"])[0, 1]
-    ep_mae = (m["ep_before"] - m["espn_ep"]).abs().mean()
-    wp_mae = (m["wp_before"] - m["espn_wp"]).abs().mean()
-    assert rate >= rate_min, rate
-    assert ep_r >= ep_r_min, ep_r
-    assert ep_mae <= ep_mae_max, ep_mae
-    assert wp_r >= wp_r_min, wp_r
-    assert wp_mae <= wp_mae_max, wp_mae
+    return (
+        m.height / e.height,
+        float(np.corrcoef(m["ep_before"], m["espn_ep"])[0, 1]),
+        float((m["ep_before"] - m["espn_ep"]).abs().mean()),
+        float(np.corrcoef(m["wp_before"], m["espn_wp"])[0, 1]),
+        float((m["wp_before"] - m["espn_wp"]).abs().mean()),
+    )
+
+
+def _assert_gate(observed, gate) -> None:
+    rate, ep_r, ep_mae, wp_r, wp_mae = observed
+    rate_min, ep_r_min, ep_mae_max, wp_r_min, wp_mae_max = gate
+    assert rate >= rate_min, observed
+    assert ep_r >= ep_r_min, observed
+    assert ep_mae <= ep_mae_max, observed
+    assert wp_r >= wp_r_min, observed
+    assert wp_mae <= wp_mae_max, observed
+
+
+@pytest.mark.parametrize(("cid", "gid"), list(PARITY))
+def test_ep_wp_parity_with_espn_processor(cid, gid):
+    _assert_gate(_parity(cid, gid, pl.col("period") <= 4), PARITY[(cid, gid)])
+
+
+#: Overtime snaps of 1735311 (2OT), the only fixture game whose page prints them. Observed
+#: 2026-12-13 after NC18 numbered its overtime periods: 0.8947 (17 of 19 ESPN snaps) /
+#: 1.0000 / 8e-8 / 1.0000 / 1e-8 (the matched snaps score exactly as ESPN's).
+OT_PARITY = (0.89, 0.999, 0.001, 0.999, 0.001)
+
+
+def test_ep_wp_parity_with_espn_processor_in_overtime():
+    _assert_gate(_parity(1735311, 401112223, pl.col("period") >= 5), OT_PARITY)

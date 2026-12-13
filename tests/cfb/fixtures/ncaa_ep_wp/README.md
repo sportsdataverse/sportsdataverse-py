@@ -17,7 +17,8 @@ against the ESPN processor (`CFBPlayProcess`) on the same games. Captured 2026-1
 | 5336664 | 401628449 | 2024 | FIU at Indiana | regulation |
 | 5336767 | 401628538 | 2024 | Northwestern at Purdue | overtime (NCAA prints no OT snaps; synthesized OT rows) |
 | 1735311 | 401112223 | 2019 | Army at Michigan | double overtime |
-| 1735920 | 401112224 | 2019 | Michigan at Wisconsin | regulation |
+| 1735920 | 401112224 | 2019 | Michigan at Wisconsin | regulation; a two-point try written "attempt ... good" |
+| 5336765 | - | 2024 | Illinois vs Purdue | NCAA payload only, for the rule tests: two onside kicks the kicking team recovers |
 
 - `ncaa_<contest>.json.gz`: the ncaa-mfb-football-raw payload (`mfb/json/<contest>.json.gz`), cut to the keys
   `to_cfbfastr` reads: `contest_id`, `season`, `espn_game_id`, `pbp`, `drives`, `linescore`, `drive_titles`,
