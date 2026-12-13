@@ -130,7 +130,7 @@ One row per player on either team: `player_id, team_id`, `stat_<stat>_exp` and `
 
 WNBA per-36 points, rebounds and assists per player-season, ranked, with the season usage.
 
-Over the regular season (a playoff or play-in game is measured against it; an All-Star weekend game is left out), from ESPN's player box. `pts_per36` / `reb_per36` /
+Over the regular season (a playoff or play-in game is measured against it; an All-Star weekend game and the Cup final are left out), from ESPN's player box. `pts_per36` / `reb_per36` /
 `ast_per36` are 36 x the total / minutes, each with `_n` (the minutes) and
 `_rank` / `_pct` among the season's players whose minutes reach the rate's gate (the
 minutes at which it is half signal on odd / even games). `usg_pct` is the season usage
@@ -452,7 +452,7 @@ WNBA player totals per playoff series against the regular season (league_id='10'
 
 **Returns**
 
-One row per player who played (minutes above zero) in a final game of the series, keyed `(season, series_id, team_id, athlete_id)` with `athlete_display_name`: `games`, `min` and the summed counts as `nba_playoff_series_teams`; `<stat>_pg` per game for `min`, `pts`, `reb`, `ast`, `stl`, `blk`, `tov` and `fg3m`, plus `ts_pct` (`PTS / (2 * (FGA + 0.44 * FTA))`); `reg_games` and `reg_<stat>_pg` / `reg_ts_pct` over the player's regular season (every team played for; null with none); and `<stat>_pg_diff` / `ts_pct_diff`, series minus regular season.
+One row per player who played (minutes above zero) in a final game of the series, keyed `(season, series_id, team_id, athlete_id)` with `athlete_display_name`: `games`, `min` and the summed counts as `nba_playoff_series_teams`; `<stat>_pg` per game for `min`, `pts`, `reb`, `ast`, `stl`, `blk`, `tov` and `fg3m`, plus `ts_pct` (`PTS / (2 * (FGA + 0.44 * FTA))`); `reg_games` and `reg_<stat>_pg` / `reg_ts_pct` over the player's regular season (every team played for, without the All-Star games and the Cup final; null with none); and `<stat>_pg_diff` / `ts_pct_diff`, series minus regular season.
 
 | col_name | type | description |
 |---|---|---|

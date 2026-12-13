@@ -9,6 +9,7 @@ import polars as pl
 import pytest
 
 from sportsdataverse._common.player_box_expected import (
+    EXHIBITION_TYPES,
     EXPECTED_COEFS,
     MODEL_FIRST_SEASON,
     PER36_MIN_N,
@@ -28,6 +29,19 @@ LEAGUES = list(CAPTURES)
 LEAGUE_SEASON = "wnba_player_box_2025_league"
 ALL_STAR = 401781604
 ALL_STAR_TEAMS = ["TEAM CLARK", "TEAM COLLIER"]
+# Every game of the NBA's 2024 season: the All-Star game (401623259) and the In-Season Tournament final,
+# Lakers v Pacers (401607495). LeBron James (1966) played both: 73 season_type 2 games, 71 in the record.
+NBA_SEASON = "nba_player_box_2024_league"
+LEBRON = 1966
+# ESPN's schedule type of every pro season_type 2 game, NBA 2002-2027 and WNBA 2002-2026 (README).
+PRO_TYPES = "pro_schedule_types"
+# Every NBA Cup and WNBA Commissioner's Cup final, one a season (the leagues' own records; 2024 WNBA:
+# Liberty v Lynx, 2024-06-25)
+CUP_FINALS = {
+    ("nba", 2024): 401607495, ("nba", 2025): 401734908, ("nba", 2026): 401809839, ("nba", 2027): 401909456,
+    ("wnba", 2021): 401353913, ("wnba", 2022): 401430112, ("wnba", 2023): 401507376, ("wnba", 2024): 401677672,
+    ("wnba", 2025): 401736430, ("wnba", 2026): 401857321,
+}  # fmt: skip
 
 
 def _rows(league: str) -> pl.DataFrame:
@@ -203,3 +217,55 @@ def test_college_keeps_every_game() -> None:
     assert _games(rows) == _games(box) and rows.filter(pl.col("game_id") == ALL_STAR).height > 0
     pro = player_game_box_rows(box, league="wnba")
     assert rows.height - pro.height == rows.filter(pl.col("game_id") == ALL_STAR).height
+
+
+def _types(league: str, season: int) -> pl.DataFrame:
+    t = pl.read_parquet(FIX / f"{PRO_TYPES}.parquet")
+    return t.filter((pl.col("league") == league) & (pl.col("season") == season))
+
+
+def test_the_schedule_types_every_cup_final_cc_and_nothing_else() -> None:
+    t = pl.read_parquet(FIX / f"{PRO_TYPES}.parquet")
+    cc = t.filter(pl.col("type_abbreviation") == "CC")
+    assert {(lg, s): g for lg, s, g in cc.select("league", "season", "game_id").iter_rows()} == CUP_FINALS
+    assert set(t["type_abbreviation"].unique().to_list()) == {"STD", "ALLSTAR", "CC"}
+    assert set(EXHIBITION_TYPES) == {"ALLSTAR", "CC"}
+
+
+@pytest.mark.parametrize(
+    ("league", "season", "capture", "exhibitions"),
+    [
+        ("wnba", 2025, LEAGUE_SEASON, {ALL_STAR, CUP_FINALS["wnba", 2025]}),
+        ("nba", 2024, NBA_SEASON, {401623259, CUP_FINALS["nba", 2024]}),
+    ],
+)
+def test_the_cup_final_and_the_all_star_game_are_all_that_drops(
+    league: str, season: int, capture: str, exhibitions: set[int]
+) -> None:
+    box = pl.read_parquet(FIX / f"{capture}.parquet")
+    rows = player_game_box_rows(box, league=league, schedule=_types(league, season))
+    assert _games(box) - _games(rows) == exhibitions
+    # every franchise plays the same number of games once the final is out
+    n = rows.filter(pl.col("season_type") == 2).group_by("team_id").agg(pl.col("game_id").n_unique().alias("n"))
+    assert n["n"].n_unique() == 1
+    # without the schedule only the All-Star game drops: game counts can't tell the final from the
+    # finalists' other meetings
+    assert _games(box) - _games(player_game_box_rows(box, league=league)) == exhibitions - {CUP_FINALS[league, season]}
+
+
+def test_lebron_2024_reads_71_games() -> None:
+    box = pl.read_parquet(FIX / f"{NBA_SEASON}.parquet")
+    played = (pl.col("minutes").fill_null(0.0) > 0) & (pl.col("did_not_play").fill_null(False) == False)  # noqa: E712
+    assert box.filter(played & (pl.col("athlete_id") == LEBRON) & (pl.col("season_type") == 2)).height == 73
+    rates = player_season_box_rates(player_game_box_rows(box, league="nba", schedule=_types("nba", 2024)), league="nba")
+    lebron = rates.filter(pl.col("athlete_id") == LEBRON).row(0, named=True)
+    assert lebron["games"] == 71 and lebron["team_id"] == 13
+
+
+def test_the_count_rule_keeps_a_cut_of_the_season_whole() -> None:
+    # the rows of five teams' players: the other teams appear thinly, always opposite a franchise, so
+    # nothing but the All-Star game (thin on both sides) drops
+    box = pl.read_parquet(FIX / f"{LEAGUE_SEASON}.parquet")
+    keep = box.filter(pl.col("season_type") == 2)["team_id"].unique().sort().head(5).implode()
+    cut = box.filter(pl.col("team_id").is_in(keep) | (pl.col("game_id") == ALL_STAR))
+    assert _games(cut) - _games(player_game_box_rows(cut, league="wnba")) == {ALL_STAR}

@@ -58,15 +58,14 @@ def rows(league: str, seasons: range, data: Path | None) -> pl.DataFrame:
     """The played player-game rows of the seasons, through the producer's own reader."""
     mod = importlib.import_module(f"sportsdataverse.{league}.{league}_loaders")
     load = mod.__dict__[f"load_{league}_player_boxscore"]
-    return pl.concat(
-        [
-            # "_v2": rows without the All-Star games (EXHIBITION_SHARE); a cache from before them is not reused
-            _cached(
-                data, f"{league}_pbx_rows_v2_{s}.parquet", lambda s=s: player_game_box_rows(load([s]), league=league)
-            )
-            for s in seasons
-        ]
-    )
+    sched = mod.__dict__[f"load_{league}_schedule"] if league in ("nba", "wnba") else None
+
+    def one(s: int) -> pl.DataFrame:
+        return player_game_box_rows(load([s]), league=league, schedule=sched([s]) if sched else None)
+
+    # "_v3": rows without the All-Star games and the Cup finals (EXHIBITION_SHARE, EXHIBITION_TYPES); a
+    # cache from before them is not reused
+    return pl.concat([_cached(data, f"{league}_pbx_rows_v3_{s}.parquet", lambda s=s: one(s)) for s in seasons])
 
 
 def _design(e: pl.DataFrame) -> pl.DataFrame:

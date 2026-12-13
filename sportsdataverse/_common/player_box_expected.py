@@ -20,10 +20,11 @@ other basketball season tables. A playoff or play-in game gets an expectation fr
 season, with nothing to leave out. ESPN also files the pros' All-Star weekend games (the All-Star
 games, and the NBA's Rising Stars USA v World of 2018-2020) as ``season_type`` 2, under teams of
 their own (Western Conf All-Stars, Team Stripes, World, Team WNBA, TEAM CLARK); every row of a game
-with such a team is dropped from both tables (:data:`EXHIBITION_SHARE`). A college season is left
-whole: its non-Division I opponents play a game or two in it too. The NBA Cup and WNBA
-Commissioner's Cup finals, which the leagues leave out of the regular-season record, are franchise
-games ESPN files as ``season_type`` 2, and stay in.
+with such a team is dropped from both tables (:data:`EXHIBITION_SHARE`). The NBA Cup and WNBA
+Commissioner's Cup finals, which the leagues leave out of the regular-season record, are
+``season_type`` 2 games between two franchises; ESPN's schedule types them ``CC`` (the All-Star
+games ``ALLSTAR``), and a game the schedule gives one of :data:`EXHIBITION_TYPES` is dropped too.
+A college season is left whole: its non-Division I opponents play a game or two in it too.
 
 **Usage** is the box formula ``100 * uses * (team minutes / 5) / (minutes * team uses)`` with
 ``uses = FGA + 0.44 FTA + TOV`` and the team sums taken over the players of that team-game (team
@@ -60,6 +61,7 @@ from sportsdataverse._common.league_context import MIN_COHORT_PLAYERS, attach_ra
 
 __all__ = [
     "EXHIBITION_SHARE",
+    "EXHIBITION_TYPES",
     "EXPECTED_COEFS",
     "FIT_MIN_RATE_GAMES",
     "MODEL_FIRST_SEASON",
@@ -101,6 +103,14 @@ LEAGUES = ("nba", "wnba", "mbb", "wbb")
 #: A pro team with fewer than this share of its season's median ``season_type`` 2 games per team is
 #: an exhibition team, and every row of a game it played is dropped.
 EXHIBITION_SHARE = 0.25
+# The schedule release's type_abbreviation of a season_type 2 game (load_{nba,wnba}_schedule, NBA 2002-2027
+# and WNBA 2002-2026, checked 2026-12-12): STD for a franchise game, ALLSTAR for the All-Star games (NBA 24,
+# WNBA 20; not the NBA's Rising Stars of 2018-2020, which EXHIBITION_SHARE finds), CC for the Cup finals
+# (NBA 2024-2027, WNBA 2021-2026, one a season). Game counts alone can't find a Cup final: its two teams
+# play each other two to four times a season, and a season in progress has no "one game over".
+#: ESPN's schedule types of a pro ``season_type`` 2 game that is not part of the regular-season record:
+#: the All-Star games and the NBA Cup / WNBA Commissioner's Cup finals.
+EXHIBITION_TYPES = ("ALLSTAR", "CC")
 
 # Fitted by tools/fit_player_box_expected.py on the train seasons of its SPANS (2022-2024, WNBA
 # 2021-2023) in sportsdataverse-py #1191 (e3f17549a61); refit and paste, never hand-tune.
@@ -185,25 +195,46 @@ def _check_league(league: str) -> None:
         raise ValueError(f"league {league!r} is not one of {LEAGUES}")
 
 
-def _drop_exhibitions(player_box: pl.DataFrame) -> pl.DataFrame:
-    """The rows of a pro player box without its exhibition games (:data:`EXHIBITION_SHARE`).
+def _drop_exhibitions(player_box: pl.DataFrame, schedule: pl.DataFrame | None = None) -> pl.DataFrame:
+    """The rows of a pro player box without its exhibition games.
 
-    Teams are measured against the other teams of the input's season, so it must hold whole seasons
-    (or a season to date): an input of one player's rows, say, sets a traded player's teams against
-    each other, and the team he played few games for looks like an exhibition team. A row with a null
-    ``season`` or ``season_type`` never counts toward one (the releases have none).
+    A game is an exhibition when every team in it plays under :data:`EXHIBITION_SHARE` of the
+    season's median games, or when ``schedule`` (``load_{nba,wnba}_schedule`` rows: ``game_id``,
+    ``season_type``, ``type_abbreviation``) types it ``season_type`` 2 and one of
+    :data:`EXHIBITION_TYPES`. Teams are measured against the other teams of the input's season, so
+    it should hold whole seasons (or a season to date). A cut of the season (the rows of the
+    playoff teams' players, say) keeps its thin teams' games, which always have a franchise
+    opposite; it loses a game only where both sides are thin (one player's rows, say, setting a
+    traded player's two teams against each other). A row with a null ``season`` or
+    ``season_type`` never counts toward one (the releases have none).
     """
     reg = player_box.filter(
         (pl.col("season_type") == 2) & pl.col("season").is_not_null() & pl.col("team_id").is_not_null()
     )
     games = reg.group_by("season", "team_id").agg(pl.col("game_id").n_unique().alias("_games"))
-    cut = EXHIBITION_SHARE * pl.col("_games").median().over("season")
-    exhibition_teams = games.filter(pl.col("_games") < cut).select("season", "team_id")
-    exhibition_games = reg.join(exhibition_teams, on=["season", "team_id"], how="semi").select("game_id").unique()
-    return player_box.join(exhibition_games, on="game_id", how="anti", maintain_order="left")
+    thin = games.select(
+        "season",
+        "team_id",
+        (pl.col("_games") < EXHIBITION_SHARE * pl.col("_games").median().over("season")).alias("_thin"),
+    )
+    drop = (
+        reg.select("season", "game_id", "team_id")
+        .unique()
+        .join(thin, on=["season", "team_id"])
+        .group_by("game_id")
+        .agg(pl.col("_thin").all())
+        .filter(pl.col("_thin"))
+        .select("game_id")
+    )
+    if schedule is not None:
+        typed = schedule.filter((pl.col("season_type") == 2) & pl.col("type_abbreviation").is_in(EXHIBITION_TYPES))
+        drop = pl.concat([drop, typed.select(pl.col("game_id").cast(player_box.schema["game_id"]))])
+    return player_box.join(drop.unique(), on="game_id", how="anti", maintain_order="left")
 
 
-def player_game_box_rows(player_box: pl.DataFrame, *, league: str) -> pl.DataFrame:
+def player_game_box_rows(
+    player_box: pl.DataFrame, *, league: str, schedule: pl.DataFrame | None = None
+) -> pl.DataFrame:
     """The played player-games of an ESPN player box, with the game's usage.
 
     Args:
@@ -211,12 +242,16 @@ def player_game_box_rows(player_box: pl.DataFrame, *, league: str) -> pl.DataFra
             seasons for the pros, whose exhibitions are found against the season's other teams).
         league: ``"nba"``, ``"wnba"``, ``"mbb"`` or ``"wbb"``: the pros' rates read the regular
             season (``in_rate``), college's every game.
+        schedule: The pros' ``load_{lg}_schedule`` rows for the same seasons (``game_id``,
+            ``season_type``, ``type_abbreviation``); without it a Cup final stays in. Ignored for
+            college.
 
     Returns:
         :data:`PLAYER_GAME_ROWS_SCHEMA` rows, one per player-game with minutes above 0 and not
         ``did_not_play``. A pro game with an exhibition team (one with fewer than
-        :data:`EXHIBITION_SHARE` of the season's median ``season_type`` 2 games per team) has no
-        rows. ``usg_pct`` (and ``team_uses``) is null for a team-game where a played player lacks
+        :data:`EXHIBITION_SHARE` of the season's median ``season_type`` 2 games per team), or one
+        ``schedule`` types as one of :data:`EXHIBITION_TYPES` (the All-Star games and the Cup
+        finals), has no rows. ``usg_pct`` (and ``team_uses``) is null for a team-game where a played player lacks
         FGA, FTA or turnovers.
 
     Raises:
@@ -226,7 +261,7 @@ def player_game_box_rows(player_box: pl.DataFrame, *, league: str) -> pl.DataFra
     if player_box.is_empty():
         return pl.DataFrame(schema=PLAYER_GAME_ROWS_SCHEMA)
     if league in ("nba", "wnba"):
-        player_box = _drop_exhibitions(player_box)
+        player_box = _drop_exhibitions(player_box, schedule)
     played = (pl.col("minutes").fill_null(0.0) > 0) & (pl.col("did_not_play").fill_null(False) == False)  # noqa: E712
     uses = (pl.col("field_goals_attempted") + FT_WEIGHT * pl.col("free_throws_attempted") + pl.col("turnovers")).cast(
         pl.Float64
@@ -392,7 +427,10 @@ def league_player_box_expected(league: str, seasons: int | list[int]) -> dict[st
     _check_league(league)
     wanted = [seasons] if isinstance(seasons, int) else list(seasons)
     mod = importlib.import_module(f"sportsdataverse.{league}.{league}_loaders")
-    rows = player_game_box_rows(mod.__dict__[f"load_{league}_player_boxscore"](wanted), league=league)
+    schedule = mod.__dict__[f"load_{league}_schedule"](wanted) if league in ("nba", "wnba") else None
+    rows = player_game_box_rows(
+        mod.__dict__[f"load_{league}_player_boxscore"](wanted), league=league, schedule=schedule
+    )
     return {
         "player_season_box_rates": player_season_box_rates(rows, league=league),
         "player_game_expected_box": player_game_expected_box(rows, league=league),

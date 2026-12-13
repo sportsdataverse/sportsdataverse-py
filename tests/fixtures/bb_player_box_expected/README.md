@@ -19,6 +19,13 @@ Real captures for `tests/nba/test_nba_player_box_expected.py` (`sportsdataverse.
   All-Star game ESPN files as `season_type` 2 (401781604, TEAM CLARK v TEAM COLLIER) and the 13
   franchises' 44 games (45 for the Commissioner's Cup finalists). Its team 17 rows equal the team-17
   capture. Captured 2026-12-12.
+- `nba_player_box_2024_league.parquet`: every row of the NBA's 2024 season in the same release and
+  columns: the All-Star game (401623259) and the In-Season Tournament final, Lakers v Pacers (401607495),
+  both `season_type` 2. LeBron James (1966) has 73 played `season_type` 2 games, 71 in the record.
+  Captured 2026-12-12.
+- `pro_schedule_types.parquet`: `league, season, season_type, game_id, type_abbreviation` of every
+  `season_type` 2 game in `load_nba_schedule` (2002-2027) and `load_wnba_schedule` (2002-2026): `STD`,
+  `ALLSTAR` or `CC` (the ten Cup finals). Captured 2026-12-12.
 - `<lg>_fit.json`: the output of `tools/fit_player_box_expected.py --league <lg> --write` on the
   releases of 2026-11-13: the train / holdout spans, the model coefficients (`coefs`, pasted into
   `EXPECTED_COEFS`), the per-36 gates (`per36_gates`, pasted into `PER36_MIN_N`) with each curve's
