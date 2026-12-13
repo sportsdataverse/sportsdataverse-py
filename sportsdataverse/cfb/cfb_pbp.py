@@ -3197,7 +3197,13 @@ def _merge_ot_sequence(by_id: pl.DataFrame) -> pl.DataFrame:
     re-keyed rows instead: 401760426's 2nd-down sack ...802 (seq 165) and San Diego State's timeout
     ...794 (166) both sort after its 4th-down incompletion ...792 (167), so ...792 read a timeout left.
     A number inside the snaps' range is trusted; any other row keeps its ``id`` slot, after the largest
-    trusted number before it. On a shared number the snap goes first.
+    trusted number before it. On a shared number the earlier period goes first, then the snap.
+
+    A timeout with a wall clock goes after the last snap the wall clock puts before it, whatever its number:
+    it can keep the number of an earlier snap (401757286: Western Kentucky's ...878 at 187, called after the
+    188 snap), share the number of the snap it was called before (401858496: Indiana's ...688 at 151, a minute
+    before the 151 snap), or carry a foreign one (401752749: Texas's ...943 at 214, before the first snap at
+    215; 401862694: ...833 and ...834 at 112, between the two two-point tries).
     """
     seq = pl.col("sequenceNumber").cast(pl.Int64, strict=False)
     admin = pl.col("type.text").str.contains(_ADMIN_ROW_RE).fill_null(False)
@@ -3205,28 +3211,28 @@ def _merge_ot_sequence(by_id: pl.DataFrame) -> pl.DataFrame:
     if lo is None:
         return by_id
     trusted = seq.is_between(lo, hi).fill_null(False)
-    by_id = by_id.with_columns(_after=seq)
-    if "wallclock" in by_id.columns:
-        # a timeout can keep the number of an earlier snap (401757286: Western Kentucky's ...878 at 187, called
-        # after the 188 snap by the wall clock): it goes after the last snap the wall clock puts before it
-        w = pl.col("wallclock").cast(pl.Utf8)
-        snaps = by_id.filter(trusted & ~admin).select(_sw=w, _sa=seq)
-        timeouts = by_id.with_row_index("_i").filter(trusted & (pl.col("type.text") == "Timeout")).select("_i", _tw=w)
-        late = (
-            timeouts.join(snaps, how="cross")
-            .filter(pl.col("_sw") < pl.col("_tw"))
-            .group_by("_i")
-            .agg(pl.col("_sa").max())
-        )
-        by_id = (
-            by_id.with_row_index("_i")
-            .join(late, on="_i", how="left", maintain_order="left")
-            .with_columns(_after=pl.max_horizontal(seq, "_sa"))
-            .drop("_i", "_sa")
-        )
     anchor = pl.when(trusted).then(seq).cum_max().forward_fill().fill_null(lo - 1)
-    key = pl.when(trusted).then(pl.col("_after") * 2).otherwise(anchor * 2 + 1)
-    return by_id.sort(key, admin, pl.col("id"), maintain_order=True).drop("_after")
+    key = pl.when(trusted).then(seq * 2).otherwise(anchor * 2 + 1)
+    if "wallclock" in by_id.columns:
+        w = pl.col("wallclock").cast(pl.Utf8)
+        clocked = (pl.col("type.text") == "Timeout") & w.is_not_null()
+        snaps = by_id.filter(trusted & ~admin & w.is_not_null()).select(_sw=w, _sa=seq)
+        if snaps.height:
+            by_id = by_id.with_row_index("_i")
+            late = (
+                by_id.filter(clocked)
+                .select("_i", _tw=w)
+                .join(snaps, how="cross")
+                .filter(pl.col("_sw") < pl.col("_tw"))
+                .group_by("_i")
+                .agg(pl.col("_sa").max())
+            )
+            by_id = by_id.join(late, on="_i", how="left", maintain_order="left").drop("_i")
+            # a timeout stamped before every snap goes first
+            key = pl.when(clocked).then(pl.col("_sa").fill_null(lo - 1) * 2 + 1).otherwise(key)
+    # an "End of OT." row shares the number of the next period's first snap (401866418: ...795 and ...801 at 163)
+    period = pl.col("period.number").cast(pl.Int32, strict=False)
+    return by_id.sort(key, period, admin, pl.col("id"), maintain_order=True).drop("_sa", strict=False)
 
 
 def _sort_plays_ot_aware(plays_df: pl.DataFrame) -> pl.DataFrame:
@@ -3275,11 +3281,15 @@ def _sort_plays_ot_aware(plays_df: pl.DataFrame) -> pl.DataFrame:
         seq_scheme = (ot.select(seq.min()).item() or 0) >= 100_000_000
         s_seq, s_id = backsteps(by_seq), backsteps(by_id)
         ot = by_seq if s_seq < s_id or (s_seq == s_id and seq_scheme) else by_id
-        # the 2025+ vendor feed: id order with its sequence numbers merged in (:func:`_merge_ot_sequence`)
+        # the 2025+ vendor feed, whichever order won: id order with its sequence numbers merged in
+        # (:func:`_merge_ot_sequence`); 401866418's sequence order left a timeout before the snap it followed
         season = ot["season"].cast(pl.Int32, strict=False).max() if "season" in ot.columns else None
-        if ot is by_id and (season or 0) >= 2025:
+        if (season or 0) >= 2025 and (ot is by_id or not seq_scheme):
+            # scored on the snaps: an admin row's score is stamped when it is entered (401752764's timeout
+            # ...879 already reads the touchdown it was called before; "End of OT." rows read 34-17)
+            snaps = ~pl.col("type.text").str.contains(_ADMIN_ROW_RE).fill_null(False)
             merged = _merge_ot_sequence(by_id)
-            ot = merged if backsteps(merged) <= s_id else by_id
+            ot = merged if backsteps(merged.filter(snaps)) <= backsteps(ot.filter(snaps)) else ot
     else:
         ot = by_seq
     return pl.concat([non_ot, ot])

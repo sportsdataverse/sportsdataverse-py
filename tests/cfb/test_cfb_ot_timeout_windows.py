@@ -120,6 +120,27 @@ def test_snap_after_a_timeout_reads_it_used(game_id: int, play_id: int, state: t
     assert _states(_run(game_id))[play_id] == state
 
 
+# 2025+ vendor feeds, timeouts the wall clock places against their sequence number: 401858496's Indiana timeout ...688
+# shares 151 with the snap after it; 401752749's Texas timeout ...943 (214) and 401752764's Auburn timeout ...879 (198)
+# carry numbers outside the snaps' range; 401862694's ...833 and ...834 (112) fall between two two-point tries; and
+# 401866418's sequence order (which beats id order there) filed Jacksonville State's ...787 before the 3rd-down ...780.
+# (start home, start away, end home, end away)
+@pytest.mark.filterwarnings("ignore::sportsdataverse.errors.DefaultOddsWarning")
+@pytest.mark.parametrize(
+    ("game_id", "play_id", "state"),
+    [
+        (401858496, 401858496686, (1, 0, 1, 0)),
+        (401752749, 401752749941, (1, 0, 1, 0)),
+        (401752764, 401752764877, (1, 0, 1, 0)),
+        (401862694, 401862694831, (0, 0, 0, 0)),
+        (401866418, 401866418780, (0, 1, 0, 1)),
+    ],
+)
+def test_timeout_placed_by_the_wall_clock(game_id: int, play_id: int, state: tuple[int, int, int, int]) -> None:
+    folder = "" if game_id == 401866418 else "ot_timeouts"
+    assert _states(_process(game_id, _summary(game_id, folder=folder)))[play_id] == state
+
+
 # Overtime counts where the linescore is not the truth (ACC-2026-0222): 2001-2009 feeds collapse every overtime into
 # one "OT" linescore entry, so the count comes from the drives. 213070145 is "Final/7OT"; 252812711 (OT column 20-23,
 # "Final/OT") and 272870068 (69-67, "Final/OT") play 5 and 4 overtimes by their drives.
