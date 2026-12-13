@@ -498,10 +498,10 @@ Fetches `CatchShoot` and `PullUpShot` (two calls), scores each with the
 shared engine, joins on `season`, `player_id` and `team_id` (dtypes
 asserted equal both sides first; `player_name` and `position_bucket` are
 taken from either side, catch-&-shoot first, since stats.nba can spell a
-name differently across the two endpoints), and computes `shot_diet_delta = (cs_pts_oe / cs_fga) -
-(pu_pts_oe / pu_fga)` (null-safe on zero attempts) -- positive means the
-player's efficiency edge comes from catch-&-shoot, negative from
-off-the-dribble.
+name differently across the two endpoints), and computes
+`shot_diet_delta = (cs_pts_oe / cs_fga) - (pu_pts_oe / pu_fga)`
+(null-safe on zero attempts) -- positive means the player's efficiency edge
+comes from catch-&-shoot, negative from off-the-dribble.
 
 **Parameters**
 

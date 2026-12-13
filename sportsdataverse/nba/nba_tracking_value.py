@@ -252,10 +252,14 @@ def _season_label(season: "int | str") -> int:
 
 
 def _as_season_list(seasons: "int | str | list") -> list:
-    """Normalize the public ``seasons`` argument to a list."""
-    if isinstance(seasons, (list, tuple)):
-        return list(seasons)
-    return [seasons]
+    """Normalize the public ``seasons`` argument to a list, one entry per season label."""
+    if not isinstance(seasons, (list, tuple)):
+        return [seasons]
+    # A repeated season (2017 and "2016-17") would stack its rows twice.
+    picked: dict = {}
+    for season in seasons:
+        picked.setdefault(_season_label(season), season)
+    return list(picked.values())
 
 
 def _finalize_schema(df: pl.DataFrame, schema: "dict[str, pl.DataType]") -> pl.DataFrame:
@@ -874,10 +878,10 @@ def nba_tracking_shot_diet_value(
     shared engine, joins on ``season``, ``player_id`` and ``team_id`` (dtypes
     asserted equal both sides first; ``player_name`` and ``position_bucket`` are
     taken from either side, catch-&-shoot first, since stats.nba can spell a
-    name differently across the two endpoints), and computes ``shot_diet_delta = (cs_pts_oe / cs_fga) -
-    (pu_pts_oe / pu_fga)`` (null-safe on zero attempts) -- positive means the
-    player's efficiency edge comes from catch-&-shoot, negative from
-    off-the-dribble.
+    name differently across the two endpoints), and computes
+    ``shot_diet_delta = (cs_pts_oe / cs_fga) - (pu_pts_oe / pu_fga)``
+    (null-safe on zero attempts) -- positive means the player's efficiency edge
+    comes from catch-&-shoot, negative from off-the-dribble.
 
     Args:
         seasons: A single season or list of seasons.
