@@ -7781,6 +7781,7 @@
   "nfl_play_call_tendencies": "analytics",
   "nfl_player_projection": "models-and-calculators-11",
   "nfl_player_props": "analytics",
+  "nfl_player_war": "models-and-calculators-11",
   "nfl_players_crosswalk": "ids-and-crosswalks",
   "nfl_predict_games": "analytics",
   "nfl_punter_value": "analytics",

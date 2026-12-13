@@ -70,6 +70,57 @@ proj.sort("proj_ppg", descending=True).head()
 proj_pd = nfl_player_projection([2021, 2022, 2023], 2024, return_as_pandas=True)
 ```
 
+### nfl_player_war {#nfl_player_war}
+
+`nfl_player_war(pbp: 'pl.DataFrame', rosters: 'pl.DataFrame | None' = None, *, n_boot: 'int' = 0, seed: 'int' = 2018, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+
+Offensive player wins above replacement per season, by the nflWAR method (WPA-based).
+
+Ports nflWAR (Yurko, Ventura and Horowitz 2019, JQAS 15(3); R package `ryurko/nflWAR`) onto SDV's
+NFL model play-by-play: four varying-intercept models of win probability added (air, yards after
+catch, QB rushing, other rushing) fit by REML per season, each player's intercept taken as his WPA per
+play, and the difference from his position's pooled replacement-level intercept summed over his plays.
+QBs, RBs (and FBs), WRs and TEs are rated; regular season only. The module docstring of
+`sportsdataverse.nfl.nfl_player_war` lists the method and every deliberate difference from the R
+package.
+
+Each season is fit on its own. `n_boot` adds nflWAR's drive-level resampling interval: every team's
+drives are redrawn with replacement, the four models refit, and the replacement assignment held at
+the full-season fit's.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `pbp` | `pl.DataFrame` |  | SDV NFL model play-by-play, as `sportsdataverse.nfl.load_nfl_model_pbp` returns it (the columns in `PBP_COLUMNS`). Any number of seasons; postseason rows are ignored. Air and yards-after-catch WPA start in 2006 in that release; a season without them is skipped with a warning. |
+| `rosters` | `pl.DataFrame \| None` | `None` | Season rosters with `season`, `gsis_id` and `position`. Each player-season takes the position listed most often. `None` loads `sportsdataverse.nfl.load_nfl_rosters` for the seasons in `pbp`. |
+| `n_boot` | `int` | `0` | Drive-level resamples for the interval columns; 0 (the default) leaves them null. Use 200 or more for a published interval (fewer warns). Each resample refits the four models, about 7 seconds per full season on a laptop. The interval is nflWAR's percentile interval: each resample re-estimates the shrinkage, so it is wide and need not be centered on `war` or contain it. |
+| `seed` | `int` | `2018` | Seed for the resampling. |
+| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
+
+**Returns**
+
+pl.DataFrame | pd.DataFrame: One row per season and rated player, sorted by season and descending `war` (pandas when `return_as_pandas`). The WAR columns are null for a position with too few players for a replacement level (part seasons); the interval columns are null when fewer than two resamples score the player: | col_name | type | description | |---|---|---| | season | Int64 | NFL season. | | player_id | String | GSIS player id (`00-00xxxxx`). | | player_name | String | The name the play-by-play gives him most often that season. | | position | String | `QB`, `RB` (RB and FB), `WR` or `TE`, from the roster. | | team | String | Team he made the most model plays for that season. | | pass_attempts | Int64 | Targeted passes in the pass models (QBs; 0 for others). | | sacks | Int64 | Sacks taken, rated as rushes (QBs; 0 for others). | | rush_attempts | Int64 | Rushes in the rush models, scrambles included, sacks excluded. | | targets | Int64 | Targets in the pass models (RB, WR, TE; 0 for QBs). | | replacement_passer | Boolean | QB pooled into the replacement level (under 10% of every team's QB plays); null for others. | | replacement_receiver | Boolean | Receiver past his position's league depth by targets; null for QBs. | | replacement_rusher | Boolean | Non-QB rusher past his position's league depth by rushes; null for QBs. | | air_ipa | Float64 | Air-yards WPA added per pass (QB) or target (others): the model intercept. | | yac_ipa | Float64 | Yards-after-catch WPA added per pass or target. | | rush_ipa | Float64 | WPA added per rush (QBs: rushes and sacks). | | air_war | Float64 | Air wins above replacement: plays x (`air_ipa` - replacement level's). | | yac_war | Float64 | Yards-after-catch wins above replacement. | | rush_war | Float64 | Rushing wins above replacement. | | war | Float64 | Total wins above replacement (the three parts summed). | | war_sd | Float64 | Standard deviation of `war` over the drive resamples; null when `n_boot` is 0. | | war_lower | Float64 | 2.5th percentile of `war` over the drive resamples; null when `n_boot` is 0. | | war_upper | Float64 | 97.5th percentile of `war` over the drive resamples; null when `n_boot` is 0. | | n_boot | Int64 | Drive resamples behind the interval (0 when none). |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | If `pbp` or `rosters` lacks a required column, or `n_boot` is negative. |
+
+**Example**
+
+```python
+from sportsdataverse.nfl import load_nfl_model_pbp, nfl_player_war
+war = nfl_player_war(load_nfl_model_pbp([2024]))
+war.filter(war["position"] == "QB").head(10)
+
+# With a drive-resampled interval
+
+war = nfl_player_war(load_nfl_model_pbp([2024]), n_boot=200)
+war.select(["player_name", "position", "war", "war_lower", "war_upper"]).head()
+```
+
 ### nfl_ratings {#nfl_ratings}
 
 `nfl_ratings(seasons: 'int | list[int]', *, as_of_date: 'datetime.date | None' = None, config: 'RatingsConfig | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
