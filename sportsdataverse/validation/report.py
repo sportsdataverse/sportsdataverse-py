@@ -605,6 +605,12 @@ def _sample_ids(result: RuleResult) -> list[Any]:
     return out
 
 
+def _severity(rule: Rule, league: str, source: str, season: int | None) -> Severity:
+    """The rule's severity for this game, capped at ``warn`` where :data:`_WARN_ONLY` lists it for the source."""
+    severity = rule.severity_for(league, season)
+    return Severity.WARN if severity is Severity.ERROR and rule.id in _WARN_ONLY.get(source, {}) else severity
+
+
 def validate_game(
     frame: pl.DataFrame,
     league: str,
@@ -680,9 +686,7 @@ def validate_game(
         if not rule.applies(league, source):
             continue
         counts[result.rule] = result.n_violations
-        severity = rule.severity_for(league, season)
-        if severity is Severity.ERROR and result.rule in _WARN_ONLY.get(source, {}):
-            severity = Severity.WARN
+        severity = _severity(rule, league, source, season)
         if severity is Severity.INFO:
             continue
         finding = Finding(
