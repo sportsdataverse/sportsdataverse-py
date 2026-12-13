@@ -14827,7 +14827,7 @@
   file: sportsdataverse/cfb/cfb_pbp.py
   snippet: '            and not last["_late"][0]'
   mutant: '            and True'
-  test: tests/cfb/test_cfb_final_score_gaps.py -k lone_stale_filing
+  test: tests/cfb/test_cfb_final_score_gaps.py -k stale_filing_the_clock_test_moves
   expected: kill
   note: >-
     The stale-block rule runs only when the game would end on a stale filing the clock test leaves in place; opened up,
@@ -14846,7 +14846,7 @@
   group: cfb-final-score-gaps
   finding: NM-0405
   file: sportsdataverse/cfb/cfb_pbp.py
-  snippet: "& cand\n                & (pl.col(\"scoringPlay\") != True)  # noqa: E712"
+  snippet: "& cand\n                & (pl.col(\"scoringPlay\") != True)"
   mutant: "& cand"
   test: tests/cfb/test_cfb_final_score_gaps.py -k stale_block_rule
   expected: kill

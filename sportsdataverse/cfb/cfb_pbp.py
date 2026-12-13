@@ -2606,52 +2606,17 @@ def _spot_side_map(play_df: pl.DataFrame) -> pl.DataFrame:
     )
 
 
-def _reorder_late_inserts(plays_df: pl.DataFrame) -> pl.DataFrame:
-    """Move plays ESPN inserted late (2014+ feed) back to where their sequence says they belong.
+def _flag_stale_post_final(df: pl.DataFrame, cand: pl.Expr) -> pl.DataFrame:
+    """Flag a stale block filed after "End of 4th quarter" as late, when the game would end on it.
 
-    ESPN occasionally adds a play after the fact with a fresh, *later* ``id`` but the
-    ``sequenceNumber`` and clock of its true position, so id order shows it 30+ rows late
-    and the EP/WP lag reads a foreign play's end state (401856766 p130: EPA +7.30 for a
-    7-yard run). A row is a late insert when its sequence drops below the running maximum
-    AND its clock is earlier than the previous row's. It moves to just after the last
-    unflagged row with a smaller sequence, and only when that neighbourhood is its own
-    drive (the target row or the one after it). Measured on the published seasons: 2025
-    286 better / 18 worse neighbourhoods, 2014-24 <=3 worse per season; pre-2014
-    ``sequenceNumber`` is not chronological and the detector is catastrophic there, so
-    the pass is gated to season >= 2014 (ledger section 3.3e).
-
-    When the game would end on a block ESPN filed after "End of 4th quarter" at a stale score (its
-    last scored row is such a filing, unflagged by the clock test and off the header's final),
-    every non-scoring play in that block is late too, whatever its clock, and one goes when an
-    in-place row has its sequence and text (a re-issued copy). 2025's 401757303, 401761635 and
-    401762508 ended on such a block.
+    A non-scoring play filed after the regulation-ending marker ("End of 4th quarter") at a score
+    that is not the marker's is a stale late filing, whatever its clock: ESPN filed a whole block
+    at one clock (401762508's three Memphis incompletions at Q2 0:23) or at the marker's own 0:00
+    (401757303), so the clock test flags only the block's first row, if any, and the rest end the
+    game on their stale score. 2025's 401757303, 401761635 and 401762508 ended on such a block.
+    Sets ``_late`` and ``_post`` on those rows; ``df`` carries the ``_late``/``_post``/``_per``
+    working columns of ``_reorder_late_inserts``.
     """
-    needed = {"season", "drive.id", "start.adj_TimeSecsRem"}
-    if not needed <= set(plays_df.columns) or plays_df.height < 3:
-        return plays_df
-    if (plays_df["season"].cast(pl.Int32, strict=False).max() or 0) < 2014:
-        return plays_df
-    df = plays_df.with_row_index("_pos").with_columns(
-        _seq=pl.col("sequenceNumber").cast(pl.Int64, strict=False),
-        _t=pl.col("start.adj_TimeSecsRem").cast(pl.Float64, strict=False),
-        _drv=pl.col("drive.id").cast(pl.Utf8),
-        _per=pl.col("period.number").cast(pl.Int32, strict=False),
-    )
-    cand = (
-        (pl.col("_seq") < pl.col("_seq").cum_max())
-        & (pl.col("_per") < 5)
-        & ~pl.col("type.text").str.contains("(?i)timeout|end")
-    )
-    # A non-scoring play filed after the regulation-ending marker ("End of 4th quarter") at a score
-    # that is not the marker's is a stale late filing, whatever its clock: ESPN filed a whole block
-    # at one clock (401762508's three Memphis incompletions at Q2 0:23) or at the marker's own 0:00
-    # (401757303), so the clock test below flags only the block's first row, if any, and the rest
-    # end the game on their stale score.
-    # null anywhere (first row's shift, a null sequence) means "not late", and the
-    # row must stay a valid target candidate rather than vanish from both filters
-    df = df.with_columns(
-        _late=(cand & (pl.col("_t") > pl.col("_t").shift(1) + 5)).fill_null(False), _post=pl.lit(False)
-    )
     finals = ("homeFinalScore", "awayFinalScore")
     if {"homeScore", "awayScore", "scoringPlay", *finals} <= set(df.columns):
         reg_end = ((pl.col("_per") == 4) & pl.col("type.text").str.contains(r"(?i)^end\b")).fill_null(False)
@@ -2660,7 +2625,7 @@ def _reorder_late_inserts(plays_df: pl.DataFrame) -> pl.DataFrame:
             _stale=(
                 reg_end.cum_max().shift(1).fill_null(False)
                 & cand
-                & (pl.col("scoringPlay") != True)  # noqa: E712
+                & (pl.col("scoringPlay") != True)
                 & ((pl.col("homeScore") != marker[0]) | (pl.col("awayScore") != marker[1]))
             ).fill_null(False)
         )
@@ -2678,12 +2643,17 @@ def _reorder_late_inserts(plays_df: pl.DataFrame) -> pl.DataFrame:
         ):
             df = df.with_columns(_late=pl.col("_late") | pl.col("_stale"), _post=pl.col("_stale"))
         df = df.drop("_stale")
-    if not df["_late"].any():
-        return plays_df
-    # A stale filing with an in-place row of the same sequence and text (bar the leading clock) is
-    # ESPN re-issuing a play it has in place, and goes (401761635's 10-7 copy, three of 401757303's
-    # 42-23 copies). A shared sequence alone is not enough: ESPN reuses one for a different play
-    # (401752755 seq 43), and those move like any late insert.
+    return df
+
+
+def _drop_reissued_copies(df: pl.DataFrame) -> pl.DataFrame:
+    """Drop stale post-final filings that re-issue a play ESPN already has in place.
+
+    A stale filing with an in-place row of the same sequence and text (bar the leading clock) is
+    ESPN re-issuing a play it has in place, and goes (401761635's 10-7 copy, three of 401757303's
+    42-23 copies). A shared sequence alone is not enough: ESPN reuses one for a different play
+    (401752755 seq 43), and those move like any late insert. ``_pos`` is renumbered after the drop.
+    """
     if "text" in df.columns:
         df = df.with_columns(_txt=pl.col("text").str.replace(r"^\(\d+:\d+\)\s*", "").str.to_lowercase())
         in_place = df.filter(pl.col("_late") == False).select("_seq", "_txt").unique().with_columns(_dup=pl.lit(True))
@@ -2693,6 +2663,79 @@ def _reorder_late_inserts(plays_df: pl.DataFrame) -> pl.DataFrame:
             .drop("_pos", "_txt", "_dup")
             .with_row_index("_pos")
         )
+    return df
+
+
+def _add_try_targets(df: pl.DataFrame, target: pl.DataFrame) -> pl.DataFrame:
+    """Give a late try row the slot right after its touchdown.
+
+    A try row fails the drive test when ESPN files it under a pseudo drive ("...0") or
+    sequences it past the kickoff that follows (401628559: a defensive two with id
+    ...104999903 and sequence 102998955, after the next drive's kneel). It belongs right
+    after its touchdown: the last one sequenced before it in the same period. Only
+    defensive twos meet this in 2014-2026 (7 rows, 2020-24).
+    """
+    tries = df.filter(pl.col("_late") & pl.col("type.text").is_in(_TRY_TYPES)).join(target, on="_pos", how="anti")
+    if tries.height:
+        tds = df.filter((pl.col("_late") == False) & pl.col("type.text").str.contains("(?i)touchdown")).select(
+            _tpos="_pos", _tseq="_seq", _tper="_per"
+        )
+        target = pl.concat(
+            [
+                target,
+                tries.select("_pos", "_seq", "_per")
+                .join(tds, how="cross")
+                .filter((pl.col("_tseq") < pl.col("_seq")) & (pl.col("_tper") == pl.col("_per")))
+                .sort("_tseq")
+                .group_by("_pos")
+                .agg(pl.col("_tpos").last()),
+            ]
+        )
+    return target
+
+
+def _reorder_late_inserts(plays_df: pl.DataFrame) -> pl.DataFrame:
+    """Move plays ESPN inserted late (2014+ feed) back to where their sequence says they belong.
+
+    ESPN occasionally adds a play after the fact with a fresh, *later* ``id`` but the
+    ``sequenceNumber`` and clock of its true position, so id order shows it 30+ rows late
+    and the EP/WP lag reads a foreign play's end state (401856766 p130: EPA +7.30 for a
+    7-yard run). A row is a late insert when its sequence drops below the running maximum
+    AND its clock is earlier than the previous row's. It moves to just after the last
+    unflagged row with a smaller sequence, and only when that neighbourhood is its own
+    drive (the target row or the one after it). Measured on the published seasons: 2025
+    286 better / 18 worse neighbourhoods, 2014-24 <=3 worse per season; pre-2014
+    ``sequenceNumber`` is not chronological and the detector is catastrophic there, so
+    the pass is gated to season >= 2014 (ledger section 3.3e).
+
+    Stale filings after "End of 4th quarter" are flagged by ``_flag_stale_post_final`` and their
+    re-issued copies dropped by ``_drop_reissued_copies``.
+    """
+    needed = {"season", "drive.id", "start.adj_TimeSecsRem"}
+    if not needed <= set(plays_df.columns) or plays_df.height < 3:
+        return plays_df
+    if (plays_df["season"].cast(pl.Int32, strict=False).max() or 0) < 2014:
+        return plays_df
+    df = plays_df.with_row_index("_pos").with_columns(
+        _seq=pl.col("sequenceNumber").cast(pl.Int64, strict=False),
+        _t=pl.col("start.adj_TimeSecsRem").cast(pl.Float64, strict=False),
+        _drv=pl.col("drive.id").cast(pl.Utf8),
+        _per=pl.col("period.number").cast(pl.Int32, strict=False),
+    )
+    cand = (
+        (pl.col("_seq") < pl.col("_seq").cum_max())
+        & (pl.col("_per") < 5)
+        & ~pl.col("type.text").str.contains("(?i)timeout|end")
+    )
+    # null anywhere (first row's shift, a null sequence) means "not late", and the
+    # row must stay a valid target candidate rather than vanish from both filters
+    df = df.with_columns(
+        _late=(cand & (pl.col("_t") > pl.col("_t").shift(1) + 5)).fill_null(False), _post=pl.lit(False)
+    )
+    df = _flag_stale_post_final(df, cand)
+    if not df["_late"].any():
+        return plays_df
+    df = _drop_reissued_copies(df)
     plays_df = df.drop("_pos", "_seq", "_t", "_drv", "_per", "_late", "_post")
     if not df["_late"].any():
         return plays_df
@@ -2716,27 +2759,7 @@ def _reorder_late_inserts(plays_df: pl.DataFrame) -> pl.DataFrame:
         .filter((pl.col("_tdrv") == pl.col("_drv")) | (pl.col("_ndrv") == pl.col("_drv")))
         .select("_pos", "_tpos")
     )
-    # A try row fails the drive test when ESPN files it under a pseudo drive ("...0") or
-    # sequences it past the kickoff that follows (401628559: a defensive two with id
-    # ...104999903 and sequence 102998955, after the next drive's kneel). It belongs right
-    # after its touchdown: the last one sequenced before it in the same period. Only
-    # defensive twos meet this in 2014-2026 (7 rows, 2020-24).
-    tries = df.filter(pl.col("_late") & pl.col("type.text").is_in(_TRY_TYPES)).join(target, on="_pos", how="anti")
-    if tries.height:
-        tds = df.filter((pl.col("_late") == False) & pl.col("type.text").str.contains("(?i)touchdown")).select(
-            _tpos="_pos", _tseq="_seq", _tper="_per"
-        )
-        target = pl.concat(
-            [
-                target,
-                tries.select("_pos", "_seq", "_per")
-                .join(tds, how="cross")
-                .filter((pl.col("_tseq") < pl.col("_seq")) & (pl.col("_tper") == pl.col("_per")))
-                .sort("_tseq")
-                .group_by("_pos")
-                .agg(pl.col("_tpos").last()),
-            ]
-        )
+    target = _add_try_targets(df, target)
     if target.height == 0:
         return plays_df
     return (
@@ -6073,11 +6096,11 @@ class CFBPlayProcess(object):
 
         return play_df
 
-    def __add_team_score_variables(self, play_df):
-        """
-        Creates the following columns in play_df:
-            * Team Score variables
-            * Fix change of poss variables
+    def _repaired_running_scores(self, play_df) -> tuple:
+        """Return the (home, away) running-score lists, repaired against the header final.
+
+        ``_repair_scores`` first; when the result still ends off the final, a rebuild from ESPN's
+        ``scoringPlays`` that adds up to it; otherwise the repaired feed, with a log warning.
         """
         finals = (play_df["homeFinalScore"].max(), play_df["awayFinalScore"].max())
         scoring = play_df["scoringPlay"].to_list()
@@ -6111,6 +6134,15 @@ class CFBPlayProcess(object):
                     away[-1],
                     *finals,
                 )
+        return home, away
+
+    def __add_team_score_variables(self, play_df):
+        """
+        Creates the following columns in play_df:
+            * Team Score variables
+            * Fix change of poss variables
+        """
+        home, away = self._repaired_running_scores(play_df)
         play_df = (
             play_df.with_columns(
                 pos_team=pl.col("start.pos_team.id"),
