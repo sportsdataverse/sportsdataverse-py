@@ -24,8 +24,8 @@ Captured 2026-12-12. Used by `tests/nfl/test_nfl_player_war.py`.
 Why these cases: in the part seasons lme4 sets some player SDs to exactly 0, so those intercepts are 0 on
 both sides and test nothing. All of 2015 fits with every SD positive (2012 and 2014 do too; 2009-2011,
 2013, 2016 and 2017 each have a zero SD), so every position and component carries a value there. Week 1
-has no more RBs, WRs or TEs than their replacement depths, the one case where the port and nflWAR
-differ by design.
+has no more targeted RBs, WRs or TEs, nor RB rushers, than their replacement depths: the case where the
+port and nflWAR differ by design.
 
 ## Oracle
 

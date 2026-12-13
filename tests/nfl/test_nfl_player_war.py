@@ -194,13 +194,15 @@ def test_reml_fits_match_lme4(case: dict[str, object]) -> None:
         # the criterion is nearly flat in a tiny SD, so lme4 and this fitter can stop a hair apart there;
         # every SD agrees within 0.1% of the residual SD
         assert fit.sd == pytest.approx([sd[t] for t in terms], abs=1e-3 * sd["Residual"]), model
-        assert fit.sigma == pytest.approx(sd["Residual"], rel=1e-6), model
+        # measured over all 12 fits: max 2.5e-8 (a part-season main-rush fit); 1e-8 held for QB rushing alone
+        assert fit.sigma == pytest.approx(sd["Residual"], abs=1e-7), model
         assert fit.converged, model
 
 
 def test_part_season_without_replacement_level(pbp: pl.DataFrame, rosters: pl.DataFrame) -> None:
-    """Week 1 has no more RBs, WRs or TEs than their depths x 32. nflWAR's slice then counts down and marks
-    each such position's last player replacement level; the port marks none and leaves that component's
+    """Week 1 has no more targeted RBs, WRs or TEs, nor RB rushers, than their depths x 32 (only the shared
+    WR+TE rush pool is deeper). nflWAR's slice then counts down and marks each such pool's last player
+    replacement level; the port marks none and leaves that component's
     WAR (and the total) null. Every other cell matches nflWAR's own week-1 output."""
     war = nfl_player_war(pbp.filter(pl.col("week") == 1), rosters)
     golden = pl.read_csv(FIXTURES / "golden_nflwar_2017_w01_01.csv", null_values="NA").rename(
@@ -219,25 +221,30 @@ def test_part_season_without_replacement_level(pbp: pl.DataFrame, rosters: pl.Da
         (("rush",), ["RB"], "Replacement_Level_Rusher", "replacement_rusher"),
         (("rush",), ["WR", "TE"], "Replacement_Level_Rusher", "replacement_rusher"),
     ]
-    seen = {"null": 0, "match": 0}
+    seen: dict[str, list[str]] = {"null": [], "match": []}
     for components, positions, r_flag, py_flag in pools:
         rows = joined.filter(pl.col("position").is_in(positions))
         if rows[py_flag].any():
-            seen["match"] += 1
+            seen["match"].append(f"{'/'.join(positions)} {components[0]}")
             for c in components:
                 assert rows[f"{c}_war"].null_count() == 0
                 assert rows.select((pl.col(f"{c}_WAR") - pl.col(f"{c}_war")).abs().max()).item() < WAR_TOL
         else:
-            seen["null"] += 1
+            seen["null"].append(f"{'/'.join(positions)} {components[0]}")
             assert rows[r_flag].sum() == 1, f"nflWAR should mark only the last {positions} player"
             plays = "targets" if r_flag.endswith("Receiver") else "rush_attempts"
             for c in components:
                 # null for every player with such plays; 0 for one without, whatever the baseline
                 assert rows.filter(pl.col(plays) > 0)[f"{c}_war"].is_null().all(), (positions, c)
                 assert (rows.filter(pl.col(plays) == 0)[f"{c}_war"] == 0).all(), (positions, c)
-    assert seen["null"] > 0 and seen["match"] > 0, "the fixture no longer has both kinds of pool"
+    # week 1: every receiving pool and the RB rushing pool are at or under depth; the WR+TE rush pool is not
+    assert seen == {"null": ["RB air", "WR air", "TE air", "RB rush"], "match": ["WR/TE rush"]}
     parts = pl.col("air_war").is_null() | pl.col("yac_war").is_null() | pl.col("rush_war").is_null()
     assert joined.filter(pl.col("war").is_null() != parts).height == 0
+    qb = joined.filter(pl.col("position") == "QB")
+    for c in ("air", "yac", "rush"):
+        assert qb[f"{c}_war"].null_count() == 0
+        assert qb.select((pl.col(f"{c}_WAR") - pl.col(f"{c}_war")).abs().max()).item() < WAR_TOL, f"QB {c}"
     rated = joined.filter(pl.col("war").is_not_null())
     assert rated.height > 0 and rated.select((pl.col("total_WAR") - pl.col("war")).abs().max()).item() < WAR_TOL
     # the nulls sort last
@@ -411,6 +418,9 @@ def test_bad_inputs(pbp: pl.DataFrame, rosters: pl.DataFrame) -> None:
         nfl_player_war(pbp, rosters.drop("gsis_id"))
     with pytest.raises(ValueError, match="must be String"):
         nfl_player_war(pbp.with_columns(pl.lit(1).alias("passer_player_id")), rosters)
+    one_game = pbp.filter(pl.col("game_id") == pbp["game_id"].drop_nulls().min())
+    with pytest.raises(ValueError, match="REML needs more rows"):
+        nfl_player_war(one_game, rosters)
 
 
 def test_no_regular_season_is_empty(pbp: pl.DataFrame, rosters: pl.DataFrame) -> None:

@@ -47,7 +47,11 @@ are pinned by ``tests/nfl/test_nfl_player_war.py``):
   and the component's WAR (receiving or rushing) of each player there with such plays is null, so his
   total is too.
   nflWAR's ``slice((depth x 32 + 1):n())`` counts down when ``n`` is that small and marks the last
-  player. Full seasons never get there; part seasons can. This is the only way WAR is null.
+  player. Full seasons never get there; part seasons can. Likewise, when every QB took at least 10% of
+  some team's QB plays (a slice of a few games), no QB is replacement level and QB WAR is null; nflWAR
+  errors there. These are the only ways WAR is null.
+* A resample that draws none of a replacement pool's players gives that pool a baseline of 0 (the
+  average); nflWAR's resampling errors on the empty table.
 * A null ``two_point_attempt`` or ``sack`` reads as 0.
 * A player-season listed at two skill positions equally often takes the alphabetically first.
 * A replicate that draws none of a player's drives scores him 0 WAR; nflWAR leaves him out of it.
@@ -237,6 +241,7 @@ def _model_frames(pbp: pl.DataFrame, positions: pl.DataFrame) -> tuple[pl.DataFr
             pos.rename({"player_id": f"{role}_id", "position": f"{role}_position"}),
             on=["season", f"{role}_id"],
             how="left",
+            maintain_order="left",
         )
     rec = pl.col("_reception")
     # R's ifelse(Reception == 1, ...) is NA on an unknown completion, which drops the play
@@ -294,7 +299,9 @@ def _with_team_rates(pass_df: pl.DataFrame, rush_df: pl.DataFrame) -> tuple[pl.D
     """Each team's EPA per pass and per rush over the model frames (nflWAR ``team_passing`` / ``team_rushing``)."""
     team_pass = pass_df.group_by("posteam").agg((pl.col("epa").sum() / pl.len()).alias("pass_epa_att"))
     team_rush = rush_df.group_by("posteam").agg((pl.col("epa").sum() / pl.len()).alias("rush_epa_att"))
-    add = lambda df: df.join(team_pass, on="posteam", how="left").join(team_rush, on="posteam", how="left")  # noqa: E731
+    add = lambda df: df.join(team_pass, on="posteam", how="left", maintain_order="left").join(  # noqa: E731
+        team_rush, on="posteam", how="left", maintain_order="left"
+    )
     return add(pass_df), add(rush_df)
 
 
@@ -481,7 +488,7 @@ def _value_added(pass_df: pl.DataFrame, rush_df: pl.DataFrame) -> dict[str, dict
 def _baseline(effects: dict[str, float], name: str, members: frozenset[str]) -> float:
     """A pooled replacement level's intercept. NaN when the position has no replacement level (too few
     players, ``n <= depth x 32``): its WAR is then null rather than measured against the average. A pool
-    the fit has no plays for (none of that kind, or a resample that drew none) is 0, as nflWAR's
+    the fit has no plays for (none of that kind) is 0, as nflWAR's
     ``ifelse(is.na(iPA), 0, iPA)`` makes it."""
     return effects.get(name, 0.0) if members else float("nan")
 
@@ -582,7 +589,7 @@ def _resample(pbp: pl.DataFrame, rng: np.random.Generator) -> pl.DataFrame:
     for _, team in drives.group_by("posteam", maintain_order=True):
         draws.append(team[rng.integers(0, team.height, team.height)])
     # the inner join repeats a drive's plays once per draw (a drive drawn twice counts twice)
-    return pbp.join(pl.concat(draws), on=key, how="inner").drop("_drive", "_game")
+    return pbp.join(pl.concat(draws), on=key, how="inner", maintain_order="right").drop("_drive", "_game")
 
 
 def _labels(pass_df: pl.DataFrame, rush_df: pl.DataFrame) -> pl.DataFrame:
@@ -621,7 +628,7 @@ def _labels(pass_df: pl.DataFrame, rush_df: pl.DataFrame) -> pl.DataFrame:
 
 
 def _nan_stat(stat: Callable[[np.ndarray], np.ndarray], mat: np.ndarray) -> np.ndarray:
-    """A per-player statistic over the resamples, skipping NaN (resamples without a baseline); NaN when
+    """A per-player statistic over the resamples, skipping NaN (a position without a replacement level); NaN when
     fewer than two resamples remain."""
     ok = (~np.isnan(mat)).sum(axis=1) >= 2
     out = np.full(mat.shape[0], np.nan)
@@ -729,7 +736,9 @@ def nfl_player_war(
         | n_boot | Int64 | Drive resamples behind the interval (0 when none). |
 
     Raises:
-        ValueError: If ``pbp`` or ``rosters`` lacks a required column, or ``n_boot`` is negative.
+        ValueError: If ``pbp`` or ``rosters`` lacks a required column, or ``n_boot`` is negative, or a
+            season's slice is too small to fit one of the four models (no plays of a kind, or no more
+            plays than fixed-effect columns; a single game can be).
 
     Example:
         One season::
@@ -800,7 +809,7 @@ def nfl_player_war(
                 pl.Series("war_lower", _nan_stat(lambda m: np.nanquantile(m, 0.025, axis=1), mat)),
                 pl.Series("war_upper", _nan_stat(lambda m: np.nanquantile(m, 0.975, axis=1), mat)),
             ).with_columns(pl.col(c).fill_nan(None) for c in ("war_sd", "war_lower", "war_upper"))
-        war = war.join(_labels(pass_df, rush_df), on="player_id", how="left").with_columns(
+        war = war.join(_labels(pass_df, rush_df), on="player_id", how="left", maintain_order="left").with_columns(
             pl.lit(season, dtype=pl.Int64).alias("season"), pl.lit(n_boot, dtype=pl.Int64).alias("n_boot")
         )
         results.append(war)

@@ -106,7 +106,7 @@ pl.DataFrame | pd.DataFrame: One row per season and rated player, sorted by seas
 
 | Exception | Description |
 |---|---|
-| `ValueError` | If `pbp` or `rosters` lacks a required column, or `n_boot` is negative. |
+| `ValueError` | If `pbp` or `rosters` lacks a required column, or `n_boot` is negative, or a season's slice is too small to fit one of the four models (no plays of a kind, or no more plays than fixed-effect columns; a single game can be). |
 
 **Example**
 
