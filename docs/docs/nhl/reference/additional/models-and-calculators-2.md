@@ -256,10 +256,8 @@ Solve the weighted ridge normal equations `(X'WX + lam*I)^-1 X'Wy`.
 
 Dense path (`numpy.linalg.solve`) for small/dense `X`; a direct sparse solve
 (`scipy.sparse.linalg.spsolve`) for `scipy.sparse` `X` (the skater-RAPM design
-matrix, ~thousands of columns). Both are exact to rounding. The sparse path used to
-be conjugate gradient with scipy's default `rtol=1e-5`, which stopped short of the
-solution, so the coefficients depended on when the iteration stopped and no other
-implementation (fastRhockey's R port) could match them.
+matrix, ~thousands of columns). Both are exact to rounding, so another implementation
+(fastRhockey's R port) can match the coefficients.
 
 **Parameters**
 
@@ -268,11 +266,17 @@ implementation (fastRhockey's R port) could match them.
 | `X` | `Any` |  | design matrix, dense `numpy.ndarray` or any `scipy.sparse` matrix. |
 | `y` | `ndarray` |  | response vector. |
 | `w` | `ndarray` |  | nonnegative observation weights (e.g. stint duration in seconds). |
-| `lam` | `float` |  | ridge penalty. |
+| `lam` | `float` |  | ridge penalty; with `lam > 0` and `w >= 0` the system is positive definite. |
 
 **Returns**
 
-The fitted coefficient vector.
+the coefficients, length `X.shape[1]`.
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `numpy.linalg.LinAlgError` | The system is singular (for example `lam=0` with a rank-deficient `X`), on both paths. |
 
 **Example**
 

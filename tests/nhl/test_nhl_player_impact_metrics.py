@@ -98,3 +98,14 @@ def test_team_fullname_to_abbr_known_and_unknown():
     assert team_fullname_to_abbr("Buffalo Sabres") == "BUF"
     assert team_fullname_to_abbr("New Jersey Devils") == "NJD"
     assert team_fullname_to_abbr("Not A Real Team") is None
+
+
+def test_weighted_ridge_sparse_singular_system_raises():
+    import scipy.sparse as sp
+
+    from sportsdataverse.nhl.nhl_player_impact_constants import weighted_ridge
+
+    # two identical columns and no penalty: X'WX is singular
+    X = sp.csr_matrix(np.array([[1.0, 1.0], [2.0, 2.0], [3.0, 3.0]]))
+    with pytest.raises(np.linalg.LinAlgError, match="singular"):
+        weighted_ridge(X, np.array([1.0, 2.0, 3.0]), np.ones(3), lam=0.0)
