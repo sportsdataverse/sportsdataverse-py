@@ -264,6 +264,7 @@ for the stuff flags and two broken end states (`tests/cfb/test_cfb_pbp_processor
 | 282570328 | 2008 | Utah Utes @ Utah State Aggies | 4 | trimmed | `summary_282570328_trimmed.json.gz` | `50d24c9978` 2026-09-26 #588 |
 | 282640084 | 2008 | Ball State Cardinals @ Indiana Hoosiers | 4 | trimmed | `summary_282640084_trimmed.json.gz` | `99484724be` 2026-10-01 #651 |
 | 282710130 | 2008 | Wisconsin Badgers @ Michigan Wolverines | 4 | trimmed | `summary_282710130_trimmed.json.gz` | `ffa116cd09` 2026-09-26 #586 |
+| 282992633 | 2008 | Alabama Crimson Tide @ Tennessee Volunteers | 4 | trimmed | `summary_282992633_trimmed.json.gz` | this PR, 2026-12-13, from `cfbfastR-cfb-raw` `6dd0d70f67` |
 | 292542649 | 2009 | Colorado Buffaloes @ Toledo Rockets | 4 | trimmed | `summary_292542649_trimmed.json.gz` | `ffa116cd09` 2026-09-26 #586 |
 | 292810142 | 2009 | Nebraska Cornhuskers @ Missouri Tigers | 4 | trimmed | `summary_292810142_trimmed.json.gz` | `ffa116cd09` 2026-09-26 #586 |
 | 293182305 | 2009 | Nebraska Cornhuskers @ Kansas Jayhawks | 4 | trimmed | `summary_293182305_trimmed.json.gz` | `ffa116cd09` 2026-09-26 #586 |

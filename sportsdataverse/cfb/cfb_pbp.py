@@ -3251,6 +3251,25 @@ _PUNT_OUTCOME_RE = r"(?i)return|fair catch|fair caught|downed|out-of-bounds|out 
 _PUNT_FIELD_OUTCOME_RE = r"(?i)fair catch|fair caught|downed|out-of-bounds|out of bounds|returned|returns for"
 
 
+def _punt_for_yards() -> pl.Expr:
+    """The punt's distance as the "punt for" clause states it, null when the clause states none.
+
+    The number is read only where it is followed by "yards"/"yds": "punt for 43 yards", "punt for -20 yds for a
+    SAFETY" (401032076). "punt for no gain" is 0 and "punt for a loss of 12 yards" is -12. Taking the first number
+    anywhere after "punt for" read 32 from "Team punt for no gain to the Alab 32" (282992633) and 1 from
+    "punt for a 1ST down" (a fake); 184 distinct corpus texts changed, every one a "no gain", a signed distance or
+    a clause with no distance.
+    """
+    text = pl.col("text")
+    return (
+        pl.when(text.str.contains(r"(?i)punt for no gain"))
+        .then(pl.lit(0, pl.Int32))
+        .when(text.str.contains(r"(?i)punt for a loss of \d+"))
+        .then(-1 * text.str.extract(r"(?i)punt for a loss of (\d+)", 1).cast(pl.Int32))
+        .otherwise(text.str.extract(r"(?i)punt for (-?\d+) (?:yds?|yards?)\b", 1).cast(pl.Int32))
+    )
+
+
 def _next_real_play(col: str) -> pl.Expr:
     """``col`` on the next row that is not an administrative row (up to two skipped)."""
     return (
@@ -7364,11 +7383,7 @@ class CFBPlayProcess(object):
                 # 2004-2026 sample that state no return: the next snap is exactly N yards behind
                 # the punt spot). cfbfastR reads the same clause unsigned (R/helper_pbp_add_yardage.R
                 # :235-240), so published +12 punts are a shared defect, reported for the R side.
-                yds_punted=pl.coalesce(
-                    pl.col("text").str.extract(r"(?i)(punt for \d+)").str.extract(r"(\d+)").cast(pl.Int32),
-                    -1 * pl.col("text").str.extract(r"(?i)punt for a loss of (\d+)", 1).cast(pl.Int32),
-                    _espn_text.jersey_punt_yards(),
-                ),
+                yds_punted=pl.coalesce(_punt_for_yards(), _espn_text.jersey_punt_yards()),
                 yds_punt_gained=pl.when(pl.col("punt") == True).then(pl.col("statYardage")).otherwise(None),
                 # a kick a penalty wiped out (NO PLAY) is no attempt, as nflverse's field_goal_attempt
                 fg_attempt=pl.when(
@@ -7920,10 +7935,8 @@ class CFBPlayProcess(object):
             .otherwise(None),
             yds_punted=pl.when((pl.col("punt") == True).and_(pl.col("punt_blocked") == True))
             .then(0)
-            .when((pl.col("punt") == True).and_(pl.col("text").str.contains(r"(?i)punt for a loss of \d+")))
-            .then(-1 * pl.col("text").str.extract(r"(?i)punt for a loss of (\d+)", 1).cast(pl.Int32))
             .when(pl.col("punt") == True)
-            .then(pl.col("text").str.extract(r"(?i)punt for (.+)").str.extract(r"(\d+)").cast(pl.Int32))
+            .then(_punt_for_yards())
             .otherwise(None),
             yds_punt_return=pl.when((pl.col("punt") == True).and_(pl.col("punt_tb") == True))
             .then(20)
