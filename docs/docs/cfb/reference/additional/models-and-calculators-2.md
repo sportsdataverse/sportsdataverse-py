@@ -624,7 +624,7 @@ pl.DataFrame | pd.DataFrame: One row per season and rated player, sorted by seas
 | col_name | type | description |
 |---|---|---|
 | `season` | Int64 | CFB season the WAR was fit on (FBS regular season only; each season is fit on its own). |
-| `player_id` | Int64 | ESPN athlete id. |
+| `player_id` | Int64 | ESPN athlete id of the rated player (Int64; the roster and play-by-play join key). |
 | `player_name` | String | The name the play-by-play gives the player most often that season. |
 | `position` | String | `QB`, `RB` (RB and FB), `WR` or `TE`, from the roster; `QB` for every rated player in a QB-only season (2004-2013). |
 | `team` | String | Team the player made the most model plays for that season. |
