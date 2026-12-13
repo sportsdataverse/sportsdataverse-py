@@ -4132,6 +4132,12 @@ def _combine_air_wp(flags: pl.DataFrame) -> pl.Series:
     ).to_series()
 
 
+# Overtime is not nflfastR master's: master scores overtime air WP with its new overtime model,
+# which sdv-py has not ported (its overtime ``wp`` is still the closed form of
+# _apply_ot_wp_overlay). Overtime rows take the moved-ball state through the regulation booster, as
+# the v5 port did, so their air_wpa mixes two models: an end-zone catch that wins in sudden death is
+# valued at the 1, not as a win. Porting the overtime model for wp and air WP together belongs to
+# the NFL model rebuild.
 def _air_wp(pass_df: pl.DataFrame, receive_2h_ko: pl.Expr) -> pl.Series:
     """WP of the state where the pass arrives (nflfastR master ``add_air_yac_wp_variables``).
 
@@ -4139,14 +4145,7 @@ def _air_wp(pass_df: pl.DataFrame, receive_2h_ko: pl.Expr) -> pl.Series:
     down, else the next down; a 4th-down throw short of it is a turnover on downs, scored from
     the other team and flipped back. Both clocks lose :data:`_PASS_TIME_ELAPSED` (R
     ``air_clock()``). A regulation end-zone catch is a touchdown valued after its try; a pass
-    at the final gun is decided by the score.
-
-    Overtime is not nflfastR master's: master scores overtime air WP with its new overtime
-    model, which sdv-py has not ported (its overtime ``wp`` is still the closed form of
-    :func:`_apply_ot_wp_overlay`). Overtime rows take the same moved-ball state through the
-    regulation booster, as the v5 port did, so their ``air_wpa`` mixes two models: an end-zone
-    catch that wins in sudden death is valued at the 1, not as a win. Porting the overtime
-    model for ``wp`` and air WP together is part of the NFL model rebuild.
+    at the final gun is decided by the score. Overtime: see the comment above.
     """
     import sportsdataverse.nfl.ep_wp as _self
 
@@ -4256,9 +4255,7 @@ def _derive_air_yac_wpa(df: pl.DataFrame) -> pl.DataFrame:
     * completion-gated ``comp_*`` variants and the 8 signed cumulative totals
       via :func:`_air_yac_family_block` (every ``cum_sum`` over ``game_id``).
 
-    Overtime rows use the moved-ball state through the regulation booster while their ``wp``
-    comes from the overtime closed form, so overtime ``air_wpa`` mixes two models (see
-    :func:`_air_wp`).
+    Overtime ``air_wpa`` mixes two models (see the comment above :func:`_air_wp`).
 
     Frames with no non-null ``air_yards`` or missing any
     :data:`_AIR_YAC_WPA_REQUIRED` input emit the family as all-null
