@@ -179,6 +179,73 @@ player_values = pl.DataFrame({"player_id": ["1"], "age": [26], "value": [10.0]})
 wnba_career_trajectory(player_values)
 ```
 
+### wnba_current_impact {#wnba_current_impact}
+
+`wnba_current_impact(possessions: 'pl.DataFrame', priors: 'pl.DataFrame', as_of: 'dt.date | str | Sequence[dt.date | str]', *, params: 'CurrentImpactParams | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+
+WNBA current impact: each player's expected offense / defense impact per 100 as of a date.
+
+`~sportsdataverse.nba.nba_current_impact.nba_current_impact` at `WNBA_CURRENT_IMPACT_PARAMS`,
+from games dated strictly before the date only.
+
+Gate (`tools/fit_current_impact.py --league wnba`, WNBA regular seasons 2014-2026, 28-day forward
+error): +7.77 bp of MSE against the season-to-date rating (season-cluster bootstrap 95% +6.22..+9.48),
+better in 13 of 13 seasons; +2.71 bp (95% +0.98..+4.58, 10 of 13) against the season-to-date rating at the
+window prior; +4.76 bp 84 or more days into a season.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `possessions` | `DataFrame` |  | Possession+lineup rows with `game_id`, `game_date`, `season`, `points`, `offense_team_id`, `defense_team_id`, `off_player_1..5`, `def_player_1..5`, from the first season the filter should learn from (regular season: the fit used `102` games). |
+| `priors` | `DataFrame` |  | Prior rows, e.g. one `wnba_current_impact_prior` per week; a game uses the latest `prior_date` on or before its date. |
+| `as_of` | `date \| str \| Sequence[date \| str]` |  | One date or several (one pass of the filter serves all of them). |
+| `params` | `CurrentImpactParams \| None` | `None` | The shock and decay SDs (default `WNBA_CURRENT_IMPACT_PARAMS`). |
+| `return_as_pandas` | `bool` | `False` | Return a `pandas.DataFrame` instead of polars. |
+
+**Returns**
+
+`~sportsdataverse.nba.nba_current_impact.CURRENT_IMPACT_SCHEMA`, one row per date and player seen before it: `o_current_impact` / `d_current_impact` / `current_impact` (per 100, `d` positive = good defense), the prior in force, the season-to-date possessions, the last game date and the prior weights.
+
+**Example**
+
+```python
+from sportsdataverse.wnba import wnba_current_impact
+cur = wnba_current_impact(possessions, priors, ["2026-06-15", "2026-08-01"])
+```
+
+### wnba_current_impact_prior {#wnba_current_impact_prior}
+
+`wnba_current_impact_prior(player_logs: 'pl.DataFrame', team_logs: 'pl.DataFrame', possessions: 'pl.DataFrame', bio: 'pl.DataFrame', model: 'BoxPriorModel', as_of: 'dt.date | str', *, window_days: 'int' = 365, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+
+The WNBA box prior v2 as of a date: `~sportsdataverse.nba.nba_current_impact.current_impact_prior`
+
+at `WNBA_BOX_PRIOR_PAD_POSS`.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `player_logs` | `DataFrame` |  | Per-player-game box lines (`leaguegamelog` `P`, league `10`) with `game_id` and `game_date`. |
+| `team_logs` | `DataFrame` |  | Per-team-game lines (`leaguegamelog` `T`). |
+| `possessions` | `DataFrame` |  | Possession+lineup rows of the same games (`game_id`, `points`, the lineups). |
+| `bio` | `DataFrame` |  | `player_id`, `age`, `height_in`, `position_num` for the season of `as_of`. |
+| `model` | `BoxPriorModel` |  | The WNBA `~sportsdataverse.nba.nba_box_prior.BoxPriorModel` for that season (trained by `tools/fit_box_prior_v2.py --league wnba` on other seasons only). |
+| `as_of` | `date \| str` |  | The date the prior is for. |
+| `window_days` | `int` | `365` | Days of box lines to score. |
+| `return_as_pandas` | `bool` | `False` | Return a `pandas.DataFrame` instead of polars. |
+
+**Returns**
+
+`~sportsdataverse.nba.nba_current_impact.CURRENT_IMPACT_PRIOR_SCHEMA`: one row per player on court in the window, `o_prior` / `d_prior` per 100 (`d` positive = good defense).
+
+**Example**
+
+```python
+from sportsdataverse.wnba import wnba_current_impact_prior
+prior = wnba_current_impact_prior(player_logs, team_logs, poss, bio, model_2026, "2026-05-08")
+```
+
 ### wnba_draft_model {#wnba_draft_model}
 
 `wnba_draft_model(draft_year: "'int | list[int]'", *, return_as_pandas: 'bool' = False) -> "'pl.DataFrame | pd.DataFrame'"`

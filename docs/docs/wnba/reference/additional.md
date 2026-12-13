@@ -95,6 +95,8 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [build_wnba_season_wp](additional/models-and-calculators.md#build_wnba_season_wp) | A WNBA season's play-by-play with win-probability columns joined in. |
 | [wnba_aging_curve](additional/models-and-calculators.md#wnba_aging_curve) | WNBA aging curve -- the NBA core bound to `league="wnba"`. |
 | [wnba_career_trajectory](additional/models-and-calculators.md#wnba_career_trajectory) | WNBA career trajectory -- the NBA core bound to `league="wnba"`. |
+| [wnba_current_impact](additional/models-and-calculators.md#wnba_current_impact) | WNBA current impact: each player's expected offense / defense impact per 100 as of a date. |
+| [wnba_current_impact_prior](additional/models-and-calculators.md#wnba_current_impact_prior) | The WNBA box prior v2 as of a date: `~sportsdataverse.nba.nba_current_impact.current_impact_prior` |
 | [wnba_draft_model](additional/models-and-calculators.md#wnba_draft_model) | Project WNBA prospect career value + draft probability from draft slot. |
 | [wnba_in_game_win_prob](additional/models-and-calculators.md#wnba_in_game_win_prob) | WNBA in-game win probability (league_id='10'). See sportsdataverse.nba.nba_game_predict.nba_in_game_win_prob. |
 | [wnba_predict_games](additional/models-and-calculators.md#wnba_predict_games) | WNBA vectorized pregame predictions (league_id='10'). See sportsdataverse.nba.nba_game_predict.nba_predict_games. |

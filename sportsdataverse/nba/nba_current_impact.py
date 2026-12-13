@@ -44,7 +44,7 @@ import numpy as np
 import pandas as pd
 import polars as pl
 
-from sportsdataverse.nba.nba_box_prior import BoxPriorModel, apply_box_prior, box_prior_features
+from sportsdataverse.nba.nba_box_prior import BOX_PRIOR_PAD_POSS, BoxPriorModel, apply_box_prior, box_prior_features
 
 #: SD (per 100 possessions) of a new player's deviation from his box prior, on offense and on defense.
 #: Fitted by ``tools/fit_current_impact.py`` (28-day forward error, NBA regular seasons 2007-2013; Nelder-Mead
@@ -111,6 +111,8 @@ class CurrentImpactParams:
         team_sd: SD added at a team change.
         drift_sd: SD of the daily drift, per square-root day.
         level_sd: SD of the league level at a season start.
+        noise_var_fallback: A possession's points variance for the input's first season (later seasons use
+            the previous season's).
     """
 
     entry_sd: float = CURRENT_IMPACT_ENTRY_SD
@@ -118,6 +120,7 @@ class CurrentImpactParams:
     team_sd: float = CURRENT_IMPACT_TEAM_SD
     drift_sd: float = CURRENT_IMPACT_DRIFT_SD
     level_sd: float = CURRENT_IMPACT_LEVEL_SD
+    noise_var_fallback: float = CURRENT_IMPACT_NOISE_VAR_FALLBACK
 
 
 def _date(d: object) -> dt.date:
@@ -133,6 +136,7 @@ def current_impact_prior(
     as_of: dt.date | str,
     *,
     window_days: int = CURRENT_IMPACT_PRIOR_WINDOW_DAYS,
+    pad_poss: float = BOX_PRIOR_PAD_POSS,
     return_as_pandas: bool = False,
 ) -> pl.DataFrame | pd.DataFrame:
     """The box prior v2 as of a date: features from the box lines of the ``window_days`` before it.
@@ -149,6 +153,9 @@ def current_impact_prior(
             not learn from it: :func:`~sportsdataverse.nba.nba_box_prior.box_prior_training_seasons`).
         as_of: The date the prior is for.
         window_days: Days of box lines to score.
+        pad_poss: The features' padding possessions (the ``pad_poss`` the ``model`` was trained at: the
+            NBA's :data:`~sportsdataverse.nba.nba_box_prior.BOX_PRIOR_PAD_POSS`, the WNBA's
+            :data:`~sportsdataverse.wnba.wnba_current_impact.WNBA_BOX_PRIOR_PAD_POSS`).
         return_as_pandas: Return a ``pandas.DataFrame`` instead of polars.
 
     Returns:
@@ -182,7 +189,7 @@ def current_impact_prior(
         out = pl.DataFrame({c: pl.Series([], dtype=t) for c, t in CURRENT_IMPACT_PRIOR_SCHEMA.items()})
     else:  # box lines and on-court counts from the same games: drop a window game with no possessions
         matched = poss["game_id"].unique().to_list()
-        feats = box_prior_features(player_logs, team_logs, poss, bio, game_ids=matched)
+        feats = box_prior_features(player_logs, team_logs, poss, bio, game_ids=matched, pad_poss=pad_poss)
         out = apply_box_prior(feats, model).select(
             "player_id", pl.lit(day, pl.Date).alias("prior_date"), "o_prior", "d_prior"
         )
@@ -215,7 +222,7 @@ class CurrentImpactFilter:
         self.pids: np.ndarray = np.zeros(0, dtype=np.int64)
         self._P = self._L = 0
         self.mu = np.zeros(0)
-        self._noise = CURRENT_IMPACT_NOISE_VAR_FALLBACK
+        self._noise = p.noise_var_fallback
 
     def start_season(self, pids: Sequence[int], noise_var: float | None = None) -> None:
         """Open a season for ``pids``: carried players get ``season_sd^2`` more variance, the level resets."""

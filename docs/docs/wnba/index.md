@@ -13,7 +13,7 @@ description: "sdv-py WNBA: endpoint references, dataset loaders and parsers for 
 | [sportsdataverse-data releases](#sportsdataverse-data-releases) | `github.com` | 43 | none |
 | [WNBA Stats API](#wnba-stats-api) | `stats.wnba.com` | 115 | none (curl_cffi chrome TLS impersonation) |
 | [Fox Sports API](#fox-sports-api) | `api.foxsports.com` | 26 | none |
-| [Additional functions](reference/additional) | hand-written wrappers & helpers | 131 | — |
+| [Additional functions](reference/additional) | hand-written wrappers & helpers | 133 | — |
 
 ## ESPN {#espn}
 
@@ -64,6 +64,8 @@ description: "sdv-py WNBA: endpoint references, dataset loaders and parsers for 
 - [`build_wnba_season_wp`](reference/additional/models-and-calculators#build_wnba_season_wp)
 - [`wnba_aging_curve`](reference/additional/models-and-calculators#wnba_aging_curve)
 - [`wnba_career_trajectory`](reference/additional/models-and-calculators#wnba_career_trajectory)
+- [`wnba_current_impact`](reference/additional/models-and-calculators#wnba_current_impact)
+- [`wnba_current_impact_prior`](reference/additional/models-and-calculators#wnba_current_impact_prior)
 - [`wnba_draft_model`](reference/additional/models-and-calculators#wnba_draft_model)
 - [`wnba_in_game_win_prob`](reference/additional/models-and-calculators#wnba_in_game_win_prob)
 - [`wnba_predict_games`](reference/additional/models-and-calculators#wnba_predict_games)

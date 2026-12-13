@@ -12903,6 +12903,8 @@
   "wnba_coach_careers": "analytics",
   "wnba_coach_seasons": "analytics",
   "wnba_crosswalks_from_archive": "ids-and-crosswalks",
+  "wnba_current_impact": "models-and-calculators",
+  "wnba_current_impact_prior": "models-and-calculators",
   "wnba_draft_lottery_odds": "analytics",
   "wnba_draft_model": "models-and-calculators",
   "wnba_enhanced_pbp": "play-by-play-processing",

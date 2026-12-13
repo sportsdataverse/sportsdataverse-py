@@ -230,7 +230,7 @@ Update on one game's possessions.
 
 ### CurrentImpactParams {#CurrentImpactParams}
 
-`CurrentImpactParams(entry_sd: 'float' = 0.983, season_sd: 'float' = 0.417, team_sd: 'float' = 0.026, drift_sd: 'float' = 0.0115, level_sd: 'float' = 0.05) -> None`
+`CurrentImpactParams(entry_sd: 'float' = 0.983, season_sd: 'float' = 0.417, team_sd: 'float' = 0.026, drift_sd: 'float' = 0.0115, level_sd: 'float' = 0.05, noise_var_fallback: 'float' = 1.3) -> None`
 
 The filter's shock and decay SDs, per 100 possessions (`level_sd` per possession).
 
@@ -243,6 +243,7 @@ The filter's shock and decay SDs, per 100 possessions (`level_sd` per possession
 | `team_sd` | `float` | `0.026` | SD added at a team change. |
 | `drift_sd` | `float` | `0.0115` | SD of the daily drift, per square-root day. |
 | `level_sd` | `float` | `0.05` | SD of the league level at a season start. |
+| `noise_var_fallback` | `float` | `1.3` | A possession's points variance for the input's first season (later seasons use the previous season's). |
 
 ### ExternalValidityResult {#ExternalValidityResult}
 
@@ -976,7 +977,7 @@ target = career_rapm_target(grams, ages, seasons=train, center=2015)
 
 ### current_impact_prior {#current_impact_prior}
 
-`current_impact_prior(player_logs: 'pl.DataFrame', team_logs: 'pl.DataFrame', possessions: 'pl.DataFrame', bio: 'pl.DataFrame', model: 'BoxPriorModel', as_of: 'dt.date | str', *, window_days: 'int' = 365, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+`current_impact_prior(player_logs: 'pl.DataFrame', team_logs: 'pl.DataFrame', possessions: 'pl.DataFrame', bio: 'pl.DataFrame', model: 'BoxPriorModel', as_of: 'dt.date | str', *, window_days: 'int' = 365, pad_poss: 'float' = 1000.0, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 The box prior v2 as of a date: features from the box lines of the `window_days` before it.
 
@@ -994,6 +995,7 @@ nothing from the date itself or later. The logs and possessions may span two sea
 | `model` | `BoxPriorModel` |  | The `~sportsdataverse.nba.nba_box_prior.BoxPriorModel` for that season (one that did not learn from it: `~sportsdataverse.nba.nba_box_prior.box_prior_training_seasons`). |
 | `as_of` | `date \| str` |  | The date the prior is for. |
 | `window_days` | `int` | `365` | Days of box lines to score. |
+| `pad_poss` | `float` | `1000.0` | The features' padding possessions (the `pad_poss` the `model` was trained at: the NBA's `~sportsdataverse.nba.nba_box_prior.BOX_PRIOR_PAD_POSS`, the WNBA's `~sportsdataverse.wnba.wnba_current_impact.WNBA_BOX_PRIOR_PAD_POSS`). |
 | `return_as_pandas` | `bool` | `False` | Return a `pandas.DataFrame` instead of polars. |
 
 **Returns**

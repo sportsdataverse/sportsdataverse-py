@@ -29,12 +29,19 @@ Stages (each skips work already on disk under ``OUT``):
 The gate, fixed before it ran: the filter's pooled 28-day forward MSE over 2014-2026 is lower than the
 season-to-date rating's, and the 2.5% quantile of the season-cluster bootstrap margin is above zero.
 
+``--league wnba`` (NM-0407) runs every stage on WNBA regular seasons with the same season split (filter from
+2006, fit 2007-2013, gate 2014-2026) and the same gate rule, on ``--d38`` = the ``fit_box_prior_v2.py --league
+wnba`` output: the WNBA's own box prior and padding, first-season noise
+(:data:`~sportsdataverse.wnba.wnba_current_impact.WNBA_CURRENT_IMPACT_NOISE_VAR_FALLBACK`) and baseline
+penalty grid. ``tests/fixtures/wnba_current_impact`` commits that run.
+
 Usage::
 
     uv run --frozen python tools/fit_current_impact.py inputs OUT --d38 DIR --poss-dir DIR --raw DIR
     uv run --frozen python tools/fit_current_impact.py fit OUT
     uv run --frozen python tools/fit_current_impact.py gate OUT
     uv run --frozen python tools/fit_current_impact.py report OUT
+    uv run --frozen python tools/fit_current_impact.py inputs OUT --league wnba --d38 DIR ...  # every stage
 """
 
 from __future__ import annotations
@@ -53,8 +60,14 @@ from scipy import stats
 from scipy.optimize import minimize
 
 from sportsdataverse.nba.nba_box_prior import apply_box_prior, box_prior_features
-from sportsdataverse.nba.nba_current_impact import CurrentImpactParams, current_impact_prior, run_current_impact
+from sportsdataverse.nba.nba_current_impact import (
+    CURRENT_IMPACT_NOISE_VAR_FALLBACK,
+    CurrentImpactParams,
+    current_impact_prior,
+    run_current_impact,
+)
 from sportsdataverse.nba.nba_reml_rapm import nba_reml_rapm
+from sportsdataverse.wnba.wnba_current_impact import WNBA_CURRENT_IMPACT_NOISE_VAR_FALLBACK
 
 _spec = importlib.util.spec_from_file_location("fit_box_prior_v2", Path(__file__).with_name("fit_box_prior_v2.py"))
 _d38 = importlib.util.module_from_spec(_spec)
@@ -70,8 +83,16 @@ STEP_DAYS = 7
 HORIZON_DAYS = 28
 REF_POSS = 20_000
 BOOT = 10_000
-#: Penalties the tuned season-to-date baselines choose from on :data:`FIT_SEASONS` (3,728 = ADJ_RAPM_PENALTY).
-BASELINE_PENALTY_GRID = (3_728.0, 7_500.0, 15_000.0, 30_000.0, 60_000.0)
+#: Penalties the tuned season-to-date baselines choose from on :data:`FIT_SEASONS`, per league: the league's
+#: ADJ_RAPM_PENALTY (NBA 3,728, WNBA 2,683), then the same round steps. The WNBA's also steps down twice
+#: (x1/2, x1/4): its first run picked 2,683, the grid's bottom, and a pick at the edge is not a tuned baseline.
+BASELINE_PENALTY_GRIDS = {
+    "nba": (3_728.0, 7_500.0, 15_000.0, 30_000.0, 60_000.0),
+    "wnba": (671.0, 1_341.0, 2_683.0, 7_500.0, 15_000.0, 30_000.0, 60_000.0, 120_000.0),
+}
+BASELINE_PENALTY_GRID = BASELINE_PENALTY_GRIDS["nba"]  # the league of this run (main() rebinds it)
+#: A possession's points variance for the filter's first season (2006), per league.
+NOISE_VAR_FALLBACK = {"nba": CURRENT_IMPACT_NOISE_VAR_FALLBACK, "wnba": WNBA_CURRENT_IMPACT_NOISE_VAR_FALLBACK}
 _OFF = [f"off_player_{i}" for i in range(1, 6)]
 _DEF = [f"def_player_{i}" for i in range(1, 6)]
 _KEEP = ["game_id", "game_date", "season", "points", "offense_team_id", "defense_team_id", *_OFF, *_DEF]
@@ -98,12 +119,13 @@ def _season_inputs(s: int, d38: Path, poss_dir: str | None, raw: str) -> tuple[p
     poss = frames[s][0].with_columns(pl.lit(s, pl.Int64).alias("season")).select(_KEEP)
     both = [pl.concat([frames[t][k] for t in (s - 1, s)], how="diagonal_relaxed") for k in range(3)]
     rows = []
+    pad = _d38.LG.pad_poss
     for d in eval_dates(poss["game_date"]):
-        w = current_impact_prior(both[1], both[2], both[0], bio, model, d)
+        w = current_impact_prior(both[1], both[2], both[0], bio, model, d, pad_poss=pad)
         rows.append(w.with_columns(pl.lit("window").alias("kind")))
         gids = poss.filter(pl.col("game_date") < d)["game_id"].unique().to_list()
         if gids:
-            f = box_prior_features(frames[s][1], frames[s][2], frames[s][0], bio, game_ids=gids)
+            f = box_prior_features(frames[s][1], frames[s][2], frames[s][0], bio, game_ids=gids, pad_poss=pad)
             rows.append(
                 apply_box_prior(f, model).select(
                     "player_id",
@@ -192,7 +214,10 @@ def _filter_scores(data: _Data, params: CurrentImpactParams, seasons: range) -> 
 
 def _params(x: np.ndarray) -> CurrentImpactParams:
     e, s, t, d = np.exp(x)
-    return CurrentImpactParams(entry_sd=float(e), season_sd=float(s), team_sd=float(t), drift_sd=float(d))
+    return CurrentImpactParams(
+        entry_sd=float(e), season_sd=float(s), team_sd=float(t), drift_sd=float(d),
+        noise_var_fallback=NOISE_VAR_FALLBACK[_d38.LG.name],
+    )  # fmt: skip
 
 
 def fit(out: Path) -> None:
@@ -429,12 +454,15 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="fit_current_impact")
     ap.add_argument("stage", choices=["inputs", "fit", "gate", "report"])
     ap.add_argument("out", type=Path)
+    ap.add_argument("--league", choices=sorted(_d38.LEAGUES), default="nba")
     ap.add_argument("--d38", type=Path, default=None)
     ap.add_argument("--poss-dir", default=None)
-    ap.add_argument(
-        "--raw", default="https://raw.githubusercontent.com/sportsdataverse/hoopR-nba-stats-raw/main/nba_stats/json"
-    )
+    ap.add_argument("--raw", default=None, help="a -raw store checkout or http(s) base; default the league's on GitHub")
     a = ap.parse_args(argv)
+    global BASELINE_PENALTY_GRID
+    _d38.LG = _d38.LEAGUES[a.league]  # the input readers and the box-prior padding
+    BASELINE_PENALTY_GRID = BASELINE_PENALTY_GRIDS[a.league]
+    a.raw = a.raw or _d38.LG.raw
     if a.stage == "inputs":
         inputs(a.out, a.d38, a.poss_dir, a.raw)
     elif a.stage == "fit":
