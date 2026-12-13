@@ -17,6 +17,12 @@ rules for the rows that have no next snap to read are kept:
   separate-try rows are scored); a try starts at 0.92 and ends at the points it made;
 * a kickoff starts from the touchback spot (1st and 10 at the 25, the 20 before 2012:
   :func:`~sportsdataverse.cfb.model_vars.cfb_touchback_yardline_expr`);
+* overtime has no clock, so an overtime snap is not scored by ``ep_model`` (which would read
+  it as the last snap of a half) but by the overtime drive model,
+  :func:`~sportsdataverse.cfb.cfb_wp_overtime.ot_drive_ep`: P(touchdown) times 7 plus
+  P(field goal) times 3 at the snap's down, distance and yards to goal (4.67 at 1st and 10
+  from the 25), as the ESPN processor scores it. A two-point shootout period keeps the try
+  values below;
 * the last play of a half (and of regulation) ends at 0 expected points, as does an
   overtime possession that does not score; the last play of a completed game ends at win
   probability 1, 0 or 0.5 (a tie) from the final score;
@@ -52,6 +58,8 @@ import polars as pl
 from sportsdataverse.cfb.cfb_ncaa_cfbfastr import _TRY_ON_ROW_RE
 from sportsdataverse.cfb.cfb_wp_overtime import (
     adjust_wp,
+    ot_drive_ep,
+    ot_drive_rows,
     ot_forced_two_point,
     ot_possession_over_wp,
     ot_shootout_attempt_wp,
@@ -554,7 +562,15 @@ def _score_ep(s: pl.DataFrame) -> pl.DataFrame:
     flip = pl.when(_same_team() == True).then(1.0).otherwise(-1.0)
     is_try = pl.col("_try") == True
     ep_start = _ep(_ep_features(s)) if s.height else np.empty(0)
-    s = s.with_columns(_ep_b=pl.when(is_try).then(pl.lit(_TRY_EP)).otherwise(pl.Series(ep_start, dtype=pl.Float64)))
+    # an overtime snap has no clock for the EP model: the overtime drive model values the possession
+    ot_ep = ot_drive_ep(*(s[c].cast(pl.Float64).to_numpy() for c in ("_ytg", "_down", "_dist")))
+    s = s.with_columns(
+        _ep_b=pl.when(is_try)
+        .then(pl.lit(_TRY_EP))
+        .when(ot_drive_rows(pl.col("period"), pl.col("season")))
+        .then(pl.Series(ot_ep, dtype=pl.Float64))
+        .otherwise(pl.Series(ep_start, dtype=pl.Float64))
+    )
     nxt_try = _next_live("_try", live).fill_null(False)
     try_adj = pl.when(nxt_try == True).then(_TRY_EP * flip).otherwise(0.0)
     scored = pl.col("_pts") != 0
