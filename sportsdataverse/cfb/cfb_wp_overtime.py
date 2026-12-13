@@ -231,13 +231,21 @@ def ot_drive_ep(ytg: npt.ArrayLike, down: npt.ArrayLike, distance: npt.ArrayLike
     model's own class values (``model_vars.ep_class_to_score_mapping``). The drive model
     reads down, distance and yards to goal, so the value moves snap by snap: 4.67 at 1st and
     10 from the 25, 3.58 at 3rd and 10 from the 25, 5.97 at 1st and goal from the 3. The
-    fit's curve in yards turns back up past midfield, where no real overtime snap is (a
-    mirrored or degenerate ESPN spot), so the yards are held at 50 there.
+    fit's curve in yards turns back up past midfield, where an overtime snap is almost always
+    a mirrored or degenerate ESPN spot (1 of 684 drive rows in the 37 ESPN overtime fixtures,
+    243040130's "1st & 10 at 75", a mirrored 25), so the yards are held at 50 there. A
+    missing down reads as 1st and a missing distance as 10 (or goal to go), and a distance of
+    0 or less inside the 10 (ESPN's goal-to-go end state) as goal to go; only a missing yards
+    to goal returns NaN.
+
+    The value is gross: it has no class for a defensive score, so a pick-six books about
+    -11.7 (minus the drive EP, then the return touchdown), and in a forced two-point period a
+    touchdown with its try is worth about 6.9, not the 7 used here, as in regulation.
 
     Args:
         ytg: Yards to the goal line.
-        down: The down (1-4).
-        distance: Yards to go for a first down.
+        down: The down (1-4); NaN reads as 1st.
+        distance: Yards to go for a first down; NaN reads as 10 or goal to go.
 
     Returns:
         Expected points per row, from the offense's side.
@@ -248,7 +256,10 @@ def ot_drive_ep(ytg: npt.ArrayLike, down: npt.ArrayLike, distance: npt.ArrayLike
             from sportsdataverse.cfb.cfb_wp_overtime import ot_drive_ep
             ot_drive_ep([25], [1], [10])  # array([4.67])
     """
-    p = _drive_probs(np.minimum(_f(ytg), 50.0), down, distance)
+    y, dn, dist = np.broadcast_arrays(_f(ytg), _f(down), _f(distance))
+    dist = np.where(np.isnan(dist) | ((dist <= 0) & (y <= 10)), np.minimum(10.0, y), dist)
+    # a NaN down sets no down dummy in drive_design, which is 1st down
+    p = _drive_probs(np.minimum(y, 50.0), dn, dist)
     return np.asarray(ep_class_to_score_mapping[0] * p[:, 0] + ep_class_to_score_mapping[2] * p[:, 1], dtype=float)
 
 
@@ -279,7 +290,7 @@ def ot_drive_rows(period: pl.Expr, season: pl.Expr) -> pl.Expr:
     shootout_from = pl.lit(None, dtype=pl.Int64)
     for first_season, first_period in OT_SHOOTOUT_FROM_PERIOD:
         shootout_from = pl.when(season >= first_season).then(first_period).otherwise(shootout_from)
-    return ((period >= 5) & ~(period >= shootout_from).fill_null(False)).fill_null(False)
+    return ((period >= 5) & season.is_not_null() & ~(period >= shootout_from).fill_null(False)).fill_null(False)
 
 
 def _g(margin: np.ndarray, tie: Any) -> np.ndarray:

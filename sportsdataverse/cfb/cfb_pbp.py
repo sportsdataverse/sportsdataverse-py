@@ -792,13 +792,12 @@ from sportsdataverse.cfb.cfb_wp_overtime import (
 )
 
 
-def _ot_drive_ep_on(play_df: pl.DataFrame, side: str, ep: np.ndarray) -> np.ndarray:
-    """``ep`` with each overtime drive row (:func:`ot_drive_rows`) replaced by the drive model at its
-    ``side`` ("start" or "end") state; a row with no state (the drive model's NaN) keeps ``ep``."""
+def _ot_drive_ep_on(play_df: pl.DataFrame, state: tuple[str, str, str], ep: np.ndarray) -> np.ndarray:
+    """``ep`` with each overtime drive row (:func:`ot_drive_rows`) replaced by the drive model at the
+    ``state`` columns (yards to goal, down, distance); a row with no yards to goal (the drive model's
+    NaN) keeps ``ep``."""
     is_ot = play_df.select(_ot_drive_rows(pl.col("period"), pl.col("season"))).to_series().to_numpy()
-    ot_ep = _ot_drive_ep(
-        *(play_df[f"{side}.{c}"].cast(pl.Float64).to_numpy() for c in ("yardsToEndzone", "down", "distance"))
-    )
+    ot_ep = _ot_drive_ep(*(play_df[c].cast(pl.Float64).to_numpy() for c in state))
     return np.where(is_ot & ~np.isnan(ot_ep), ot_ep, ep)
 
 
@@ -1259,6 +1258,18 @@ def _penalty_before_try() -> pl.Expr:
     t = pl.col("type.text")
     nxt = pl.when(t.is_in(_CLOCK_STOPPAGES)).then(None).otherwise(t).backward_fill().shift(-1)
     return ((t == "Penalty") & nxt.is_in(_TRY_TYPES)).fill_null(False)
+
+
+def _penalty_typed_try() -> pl.Expr:
+    """A try ESPN typed "Penalty": the row right after a touchdown (clock stoppages skipped) whose
+    text names the attempt (400869817, overtime 2017: "Fourcade, Chase pass attempt failed
+    (intercepted), PENALTY USA offside defense ..."). Its state is the try's spot (1st and 3 at the 3),
+    so without the pin it read as a snap and counted the try a second time.
+    """
+    t = pl.col("type.text")
+    prev = pl.when(t.is_in(_CLOCK_STOPPAGES)).then(None).otherwise(t).forward_fill().shift(1)
+    attempt = pl.col("text").str.contains(r"(?i)\b(?:pass|rush|run|kick) attempt (?:failed|successful|good)|conversion")
+    return ((t == "Penalty") & prev.str.contains("Touchdown") & attempt).fill_null(False)
 
 
 #: The text of a try the defence returned for two, whatever ESPN typed the row. Shapes,
@@ -10021,10 +10032,18 @@ class CFBPlayProcess(object):
         # at 1st and 10 from the 25, where the possession is worth 4.67). The overtime drive model values it
         # instead (cfb_wp_overtime.ot_drive_ep), at the start state and at the end state, which is the next
         # snap's for a play the offense keeps; the scoring and turnover rows below take their points or 0, and
-        # the tries keep their 0.92, as in regulation. A two-point shootout period and a row with no state
-        # (the drive model returns NaN) keep the EP model.
+        # the tries keep their 0.92, as in regulation. The penalty counterfactual is valued the same way, so
+        # EPA_penalty_direct compares like with like. A two-point shootout period and a row with no yards to
+        # goal (the drive model returns NaN) keep the EP model.
         ot_rows = _ot_drive_rows(pl.col("period"), pl.col("season"))
-        EP_start, EP_end = _ot_drive_ep_on(play_df, "start", EP_start), _ot_drive_ep_on(play_df, "end", EP_end)
+        EP_start, EP_end, EP_penalty_cf = (
+            _ot_drive_ep_on(play_df, state, ep)
+            for state, ep in (
+                (("start.yardsToEndzone", "start.down", "start.distance"), EP_start),
+                (("end.yardsToEndzone", "end.down", "end.distance"), EP_end),
+                (("_cf_y2ez", "_cf_down", "_cf_distance"), EP_penalty_cf),
+            )
+        )
 
         play_df = play_df.with_columns(
             EP_start_touchback=pl.lit(EP_start_touchback),
@@ -10282,8 +10301,11 @@ class CFBPlayProcess(object):
                 # A penalty walked off before a try is dead-ball: the try's 0.92 on both
                 # sides (the model scored ESPN's placeholder start, EP ~5.4, EPA -0.7 on
                 # average over 2004-13's ~850 such rows).
-                EP_start=pl.when(_penalty_before_try()).then(0.92).otherwise(pl.col("EP_start")),
-                EP_end=pl.when(_penalty_before_try())
+                # In overtime a try ESPN typed "Penalty" gets the same pin (_penalty_typed_try).
+                EP_start=pl.when(_penalty_before_try() | (ot_rows & _penalty_typed_try()))
+                .then(0.92)
+                .otherwise(pl.col("EP_start")),
+                EP_end=pl.when(_penalty_before_try() | (ot_rows & _penalty_typed_try()))
                 .then(0.92)
                 .when(
                     pl.col("type.text").is_in(_TRY_TYPES)
@@ -10410,7 +10432,7 @@ class CFBPlayProcess(object):
                 # EP_between of a penalty applies. 2004-13 made kicks at 0:00 booked -0.92
                 # through the end-of-half branch, and "X extra point BLOCKED, Navy penalty
                 # 35 yard face mask" folded a spot gap in (+0.92).
-                .when(pl.col("type.text").is_in(_TRY_TYPES))
+                .when(pl.col("type.text").is_in(_TRY_TYPES) | (ot_rows & _penalty_typed_try()))
                 .then(pl.col("EP_end") - pl.col("EP_start"))
                 .when(
                     (_SCORED_OR_TWO_POINT_RUSH.not_())

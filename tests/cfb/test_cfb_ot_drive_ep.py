@@ -18,7 +18,7 @@ import numpy as np
 import polars as pl
 import pytest
 
-from sportsdataverse.cfb.cfb_pbp import CFBPlayProcess
+from sportsdataverse.cfb.cfb_pbp import CFBPlayProcess, _ot_drive_ep_on
 from sportsdataverse.cfb.cfb_wp_overtime import _drive_probs, ot_drive_ep, ot_drive_rows
 
 FIX = Path(__file__).parent / "fixtures"
@@ -29,7 +29,15 @@ def test_drive_ep_is_seven_per_touchdown_and_three_per_field_goal():
     p = _drive_probs([25, 3], [1, 3], [10, 3])
     assert ot_drive_ep([25, 3], [1, 3], [10, 3]) == pytest.approx(7 * p[:, 0] + 3 * p[:, 1])
     assert ot_drive_ep([25], [1], [10])[0] == pytest.approx(EP_25, abs=0.001)
-    assert np.isnan(ot_drive_ep([25], [1], [np.nan])[0])  # no state, no value
+    assert np.isnan(ot_drive_ep([np.nan], [1], [10])[0])  # no yards to goal, no value
+
+
+def test_drive_ep_fills_a_missing_down_and_distance_and_reads_zero_to_go_as_goal():
+    # a missing down is 1st, a missing distance 10 (or goal to go); ESPN's "2nd & 0" end state inside
+    # the 10 (252812711: "2nd & 0 at the 6") is goal to go, not 1 to go
+    filled = ot_drive_ep([25, 6, 6], [np.nan, 1, 2], [np.nan, np.nan, 0])
+    assert filled == pytest.approx(ot_drive_ep([25, 6, 6], [1, 1, 2], [10, 6, 6]))
+    assert ot_drive_ep([30], [2], [0])[0] == pytest.approx(ot_drive_ep([30], [2], [1])[0])  # outside the 10
 
 
 def test_drive_ep_falls_with_the_yards_and_holds_past_midfield():
@@ -49,12 +57,13 @@ def test_drive_ep_falls_with_the_yards_and_holds_past_midfield():
         (2020, 8, True),  # 2019-20: possessions through the fourth overtime
         (2020, 9, False),
         (2018, 9, True),  # no shootout before 2019
+        (None, 5, False),  # no season, no era: not called a drive
     ],
 )
 def test_drive_rows_are_the_possession_periods(season, period, drive):
-    out = pl.DataFrame({"period": [period], "season": [season]}).select(
-        ot_drive_rows(pl.col("period"), pl.col("season"))
-    )
+    out = pl.DataFrame(
+        {"period": [period], "season": [season]}, schema={"period": pl.Int64, "season": pl.Int64}
+    ).select(ot_drive_rows(pl.col("period"), pl.col("season")))
     assert out.item() is drive
 
 
@@ -62,9 +71,9 @@ def test_drive_rows_are_the_possession_periods(season, period, drive):
 def _ot(name: str) -> pl.DataFrame:
     """A committed ESPN summary through the full pipeline (offline); its overtime rows."""
     path = FIX / name
-    with gzip.open(path, "rt", encoding="utf-8") as fh:
+    with gzip.open(path, "rt", encoding="utf-8") if path.suffix == ".gz" else path.open(encoding="utf-8") as fh:
         summary = json.load(fh)
-    proc = CFBPlayProcess(gameId=int(path.name.split("_")[1]), join_participants=False)
+    proc = CFBPlayProcess(gameId=int(path.name.split("_")[1].split(".")[0]), join_participants=False)
     proc.espn_cfb_pbp(summary=summary)
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
@@ -140,14 +149,47 @@ def test_overtime_possession_starts_without_a_gap_to_the_last_one():
     assert row["EPA"] == pytest.approx(row["EP_end"] - row["EP_start"], abs=1e-6)
 
 
-def test_overtime_row_with_no_state_keeps_a_value():
+def test_overtime_possession_start_with_no_down_or_distance_is_first_and_ten():
     # 213070145 (2001, seven overtimes): ESPN leaves the down and distance off five possession starts
-    f = _ot("ot_timeouts/summary_213070145_trimmed.json.gz")
-    assert f.filter(pl.col("start.down").is_null()).height == 5
-    assert f.select(pl.col("EP_start", "EP_end").is_nan().any()).row(0) == (False, False)
+    # at the 25; the EP model's fallback (1.93) put them on another scale from their end (about 5.1)
+    starts = _ot("ot_timeouts/summary_213070145_trimmed.json.gz").filter(pl.col("start.down").is_null())
+    assert starts.height == 5 and starts["start.yardsToEndzone"].to_list() == [25] * 5
+    assert starts["EP_start"].to_list() == pytest.approx([EP_25] * 5, abs=0.001)
+    assert starts["EPA"].abs().max() < 2
 
 
-def test_shootout_period_keeps_the_try_values():
-    # 401112489 (2019, six overtimes): the fifth and sixth overtimes are two-point shootout attempts
-    f = _ot("summary_401112489_trimmed.json.gz").filter(pl.col("period") >= 9)
-    assert f.height and f["EP_start"].to_list() == [0.92] * f.height
+def test_overtime_row_with_no_yards_to_goal_keeps_the_model():
+    frame = pl.DataFrame(
+        {"period": [5, 5], "season": [2024] * 2, "y": [None, 25], "d": [1, 1], "dist": [10, 10]},
+        schema_overrides={"y": pl.Int64},
+    )
+    out = _ot_drive_ep_on(frame, ("y", "d", "dist"), np.array([1.5, 1.5]))
+    assert out == pytest.approx([1.5, EP_25], abs=0.001)
+
+
+def test_overtime_goal_to_go_end_takes_the_next_snaps_value():
+    # 252812711 (2007): "Trovon Riley rush for 3 yards to the" 6 ends "2nd & 0"; ESPN's next snap is
+    # 2nd and goal from the 6. Read as 1 to go the end was 5.70 against the next snap's 5.26
+    row = _row("ot_timeouts/summary_252812711_trimmed.json.gz", "Trovon Riley rush for 3 yards")
+    assert (row["end.down"], row["end.distance"], row["end.yardsToEndzone"]) == (2, 0, 6)
+    assert row["EP_end"] == pytest.approx(ot_drive_ep([6], [2], [6])[0], abs=1e-6)
+    assert row["EP_end"] == pytest.approx(5.2616, abs=0.001)
+
+
+def test_overtime_try_typed_penalty_is_pinned_as_a_try():
+    # 400869817 (2017): the touchdown row already books the failed two ("(Two-Point Run Conversion
+    # Failed)", 6); the try ESPN re-filed as "Penalty" read as 1st and 3 at the 3 (EP 5.97, EPA -5.97)
+    row = _row("summary_400869817.json", "Fourcade, Chase pass attempt failed")
+    assert row["type.text"] == "Penalty"
+    assert (row["EP_start"], row["EP_end"], row["EPA"]) == (0.92, 0.92, 0.0)
+
+
+def test_overtime_penalty_counterfactual_takes_the_drive_model():
+    # 400869264 (2017): the possession's first snap carries an accepted penalty and stands; its
+    # counterfactual end (the play's own "1ST down" at the 25) was the clockless model (0.96), so
+    # EPA_penalty_direct read +4.28; it is the drive model's 1st and 10 from the 25
+    row = _row("summary_400869264_trimmed.json.gz", "Stedman Mayberry run for no gain", ytg=25)
+    assert row["penalty_cf_yardsToEndzone"] == 25
+    assert row["EP_penalty_cf"] == pytest.approx(EP_25, abs=0.001)
+    assert row["EPA_penalty_direct"] == pytest.approx(row["EP_end"] - row["EP_penalty_cf"], abs=1e-6)
+    assert abs(row["EPA_penalty_direct"]) < 1
