@@ -1,0 +1,70 @@
+"""Re-record the NCAA EP/WP parity fixtures (see README.md). Not run by the test suite.
+
+Usage (from the repo root; needs a local ncaa-mfb-football-raw checkout and ESPN access)::
+
+    uv run python tests/cfb/fixtures/ncaa_ep_wp/record_fixtures.py <path-to-ncaa-mfb-football-raw>
+"""
+
+from __future__ import annotations
+
+import gzip
+import json
+import sys
+from pathlib import Path
+
+import polars as pl
+
+from sportsdataverse.cfb.cfb_pbp import CFBPlayProcess
+
+HERE = Path(__file__).parent
+#: (stats.ncaa.org contest id, season, ESPN game id)
+GAMES = [
+    (5336664, 2024, 401628449),
+    (5336767, 2024, 401628538),
+    (1735311, 2019, 401112223),
+    (1735920, 2019, 401112224),
+]
+PAYLOAD_KEYS = (
+    "contest_id",
+    "season",
+    "espn_game_id",
+    "pbp",
+    "drives",
+    "linescore",
+    "drive_titles",
+    "scoring_summary",
+)
+ESPN_COLS = {
+    "period.number": "period",
+    "clock.minutes": "clock_minutes",
+    "clock.seconds": "clock_seconds",
+    "start.is_home": "is_home",
+    "start.down": "down",
+    "start.distance": "distance",
+    "start.yardsToEndzone": "yards_to_goal",
+    "type.text": "play_type",
+    "EP_start": "ep_before",
+    "wp_before_naive": "wp_before",
+}
+
+
+def main(raw: Path) -> None:
+    frames = []
+    for cid, _season, gid in GAMES:
+        with gzip.open(raw / "mfb" / "json" / f"{cid}.json.gz", "rt", encoding="utf-8") as fh:
+            payload = json.load(fh)
+        keep = {k: payload.get(k) for k in PAYLOAD_KEYS}
+        with gzip.open(HERE / f"ncaa_{cid}.json.gz", "wt", encoding="utf-8") as fh:
+            json.dump(keep, fh, separators=(",", ":"))
+        proc = CFBPlayProcess(gameId=gid)
+        proc.espn_cfb_pbp()
+        proc.run_processing_pipeline(fourth_down_probs=False, two_pt_probs=False)
+        plays = proc.plays_frame
+        frames.append(
+            plays.select(list(ESPN_COLS)).rename(ESPN_COLS).with_columns(espn_game_id=pl.lit(gid, dtype=pl.Int64))
+        )
+    pl.concat(frames).write_parquet(HERE / "espn_reference.parquet")
+
+
+if __name__ == "__main__":
+    main(Path(sys.argv[1]))

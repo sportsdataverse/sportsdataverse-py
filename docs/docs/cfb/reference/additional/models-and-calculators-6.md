@@ -1,7 +1,7 @@
 ---
 title: "College football — additional Python functions — Models and calculators: normalize_pbp–win_prob"
 sidebar_label: "Models and calculators: normalize_pbp–win_prob"
-sidebar_position: 12
+sidebar_position: 13
 description: "College football — additional Python functions — Models and calculators: normalize_pbp–win_prob — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # College football — additional Python functions — Models and calculators: normalize_pbp–win_prob

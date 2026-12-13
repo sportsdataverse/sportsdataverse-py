@@ -1,7 +1,7 @@
 ---
 title: "College football — additional Python functions — On3 Recruit Database"
 sidebar_label: "On3 Recruit Database"
-sidebar_position: 4
+sidebar_position: 5
 description: "College football — additional Python functions — On3 Recruit Database — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # College football — additional Python functions — On3 Recruit Database

@@ -2087,6 +2087,19 @@ cfb_hierarchical_ratings:
   hfa: Home-field advantage in points from this fit, applied off neutral sites (one value per fit).
   tau_team: Fitted between-team spread of strength in points.
   sigma_obs: Fitted per-game residual spread of the margin in points.
+add_ep_wp:
+  ep_before: Expected points of the offense at the snap (kickoff from the touchback spot; try 0.92).
+  ep_after: "Expected points of the same offense after the play: the next live snap's EP (negated on a change of possession), the points on a scoring play or try, 0 at the end of a half."
+  EPA: ep_after - ep_before; 0 on a timeout, period marker or other dead ball.
+  wp_before: Offense win probability at the snap from wp_naive (no spread); timeouts imputed at 3 per team per half and 1 per overtime period, never decremented; a try holds the expected board at the ensuing kickoff.
+  wp_after: Offense win probability after the play (the next live snap's WP from this offense's view; 1 or 0 on the game's last play).
+  wpa: wp_after - wp_before.
+  def_wp_before: Defense win probability at the snap (1 - wp_before).
+  def_wp_after: Defense win probability after the play (1 - wp_after).
+  home_wp_before: Home team win probability at the snap.
+  away_wp_before: Away team win probability at the snap.
+  home_wp_after: Home team win probability after the play.
+  away_wp_after: Away team win probability after the play.
 cfb_predict_games:
   away_team_id: Away team ESPN id (character; the ratings `team_id` join key).
   exp_margin: Expected home scoring margin in points (net_points_scale * net rating differential + the ridge-native home-field
