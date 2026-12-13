@@ -105,21 +105,12 @@ def main() -> None:
     assert pub["player_id"].dtype == ours["player_id"].dtype == pl.String
     assert pub["player_id"].null_count() == 0, "an nflWAR id did not parse"
     assert ours.select(["season", "player_id"]).is_unique().all()
-    # nflWAR rated every (id, position) pair a roster held, so a player listed twice has two rows
+    # nflWAR keyed players by "Name-ID", so one id under two name spellings (C.Benson- / L.Coles-00-0018958)
+    # is two rows splitting his plays: sum them back into one player-season
     dupes = pub.height - pub.unique(["season", "player_id"]).height
-    # keep the duplicate whose position is the port's, else nflWAR's first
-    pub = (
-        pub.join(
-            ours.select(["season", "player_id", pl.col("position").alias("_ours")]),
-            on=["season", "player_id"],
-            how="left",
-        )
-        .with_columns((pl.col("position") != pl.col("_ours")).fill_null(True).alias("_other"))
-        .with_row_index("_i")
-        .sort(["_other", "_i"])
-        .unique(["season", "player_id"], keep="first", maintain_order=True)
-        .sort("_i")
-        .drop("_ours", "_other", "_i")
+    sums = ["Pass_Attempts", "Rush_Attempts", "Sacks", "Targets", "air_WAR", "yac_WAR", "rush_WAR", "total_WAR"]
+    pub = pub.group_by(["season", "player_id"], maintain_order=True).agg(
+        pl.col("Player_ID_Name").first(), pl.col("position").first(), pl.col(sums).sum()
     )
     both = pub.join(ours, on=["season", "player_id"], how="inner", suffix="_sdv", validate="1:1")
     lines = [
@@ -147,7 +138,7 @@ def main() -> None:
     lines += [
         "",
         f"Matched {matched} of {pub.height} nflWAR player-seasons ({matched / pub.height:.1%}; {dupes} "
-        f"duplicate id rows dropped first); the port rates {ours.height} ({matched / ours.height:.1%} of them "
+        f"duplicate-id rows summed first); the port rates {ours.height} ({matched / ours.height:.1%} of them "
         "matched).",
         f"Position agreement on matched rows: {both.filter(pl.col('position') == pl.col('position_sdv')).height / matched:.1%}.",
         "Unmatched nflWAR player-seasons: "
