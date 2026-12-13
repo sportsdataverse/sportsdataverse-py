@@ -10374,6 +10374,9 @@ load_cfb_pbp:
     text''s; null on a no-play.'
   awayFinalScore: Final score of the away team from the ESPN game header, repeated on every play of the game; the processing
     step checks the running score at the last play against it.
+  awayScore: Away team's running score after the play -- ESPN's awayScore with feed errors repaired (a score rises
+    only on or right after a scoring play); when the repaired score still misses the header final and ESPN's scoring
+    summary adds up to it, rebuilt from that summary.
   awayTeamAbbrev: ESPN's away-team Abbrev for the game, stamped on every play.
   awayTeamId: ESPN's away-team Id for the game, stamped on every play.
   awayTeamMascot: ESPN's away-team Mascot for the game, stamped on every play.
@@ -10444,7 +10447,7 @@ load_cfb_pbp:
   end.ExpScoreDiff_Time_Ratio: ESPN's `ExpScoreDiff_Time_Ratio` value for the play state at the end of the play.
   end.TimeSecsRem: Seconds remaining in the half carried as this play's end state; currently the preceding row's clock stamp.
   end.adj_TimeSecsRem: ESPN's `adj_TimeSecsRem` value for the play state at the end of the play.
-  end.awayScore: ESPN's `awayScore` value for the play state at the end of the play.
+  end.awayScore: Away team's score at the end of the play -- the repaired `awayScore` (not the raw ESPN value).
   end.awayTeamTimeouts: ESPN's `awayTeamTimeouts` value for the play state at the end of the play.
   end.defPosTeamTimeouts: ESPN's `defPosTeamTimeouts` value for the play state at the end of the play.
   end.def_pos_team.id: ESPN's `def_pos_team.id` value for the play state at the end of the play.
@@ -10454,7 +10457,7 @@ load_cfb_pbp:
   end.down: ESPN's `down` value for the play state at the end of the play.
   end.downDistanceText: ESPN's `downDistanceText` value for the play state at the end of the play.
   end.elapsed_share: ESPN's `elapsed_share` value for the play state at the end of the play.
-  end.homeScore: ESPN's `homeScore` value for the play state at the end of the play.
+  end.homeScore: Home team's score at the end of the play -- the repaired `homeScore` (not the raw ESPN value).
   end.homeTeamTimeouts: ESPN's `homeTeamTimeouts` value for the play state at the end of the play.
   end.is_home: ESPN's `is_home` value for the play state at the end of the play.
   end.posTeamTimeouts: ESPN's `posTeamTimeouts` value for the play state at the end of the play.
@@ -10538,6 +10541,9 @@ load_cfb_pbp:
   homeFavorite: True when the home team was favoured by the spread.
   homeFinalScore: Final score of the home team from the ESPN game header, repeated on every play of the game; the processing
     step checks the running score at the last play against it.
+  homeScore: Home team's running score after the play -- ESPN's homeScore with feed errors repaired (a score rises
+    only on or right after a scoring play); when the repaired score still misses the header final and ESPN's scoring
+    summary adds up to it, rebuilt from that summary.
   homeTeamAbbrev: ESPN's home-team Abbrev for the game, stamped on every play.
   homeTeamId: ESPN's home-team Id for the game, stamped on every play.
   homeTeamMascot: ESPN's home-team Mascot for the game, stamped on every play.
@@ -10933,7 +10939,7 @@ load_cfb_pbp:
   start.TimeSecsRem: Seconds remaining in the half from ESPN's clock stamp for this play, which is the end-of-play time in 2005
     and 2007+ (the snap time in 2004 and most of 2006); tops out at 1800.
   start.adj_TimeSecsRem: ESPN's `adj_TimeSecsRem` value for the play state at the start of the play.
-  start.awayScore: ESPN's `awayScore` value for the play state at the start of the play.
+  start.awayScore: Away team's score at the start of the play -- the previous play's repaired `awayScore` (0 on the first play).
   start.awayTeamTimeouts: ESPN's `awayTeamTimeouts` value for the play state at the start of the play.
   start.defPosTeamTimeouts: ESPN's `defPosTeamTimeouts` value for the play state at the start of the play.
   start.def_pos_team.id: ESPN's `def_pos_team.id` value for the play state at the start of the play.
@@ -10943,7 +10949,7 @@ load_cfb_pbp:
   start.down: ESPN's `down` value for the play state at the start of the play.
   start.downDistanceText: ESPN's `downDistanceText` value for the play state at the start of the play.
   start.elapsed_share: ESPN's `elapsed_share` value for the play state at the start of the play.
-  start.homeScore: ESPN's `homeScore` value for the play state at the start of the play.
+  start.homeScore: Home team's score at the start of the play -- the previous play's repaired `homeScore` (0 on the first play).
   start.homeTeamTimeouts: ESPN's `homeTeamTimeouts` value for the play state at the start of the play.
   start.is_home: ESPN's `is_home` value for the play state at the start of the play.
   start.posTeamTimeouts: ESPN's `posTeamTimeouts` value for the play state at the start of the play.

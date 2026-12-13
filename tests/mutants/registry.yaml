@@ -14846,7 +14846,7 @@
   group: cfb-final-score-gaps
   finding: NM-0405
   file: sportsdataverse/cfb/cfb_pbp.py
-  snippet: "& cand\n                & (pl.col(\"scoringPlay\") != True)"
+  snippet: "& cand\n                & (pl.col(\"scoringPlay\") == False)"
   mutant: "& cand"
   test: tests/cfb/test_cfb_final_score_gaps.py -k stale_block_rule
   expected: kill

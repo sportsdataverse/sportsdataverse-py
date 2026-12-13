@@ -199,7 +199,9 @@ def test_a_scoring_summary_rebuild_counts_each_kind_and_refuses_what_it_cannot_p
     ids, pat = [1, 2, 3, 4], [None, 1, None, None]
     plays = [_sp(2, 10, "TD"), _sp(3, 20, "FG"), _sp(4, 10, "SF")]
     assert _scores_from_scoring_plays(ids, pat, plays, 10, 20, (9, 3)) == ([0, 7, 7, 9], [0, 0, 3, 3])
-    assert _scores_from_scoring_plays(ids, pat, [*plays[:2], _sp(4, 20, "D2P")], 10, 20, (7, 5)) is not None
+    # the defensive two lands on its own row (id 4), not on the away field goal before it
+    d2p = [*plays[:2], _sp(4, 20, "D2P")]
+    assert _scores_from_scoring_plays(ids, pat, d2p, 10, 20, (7, 5)) == ([0, 7, 7, 7], [0, 0, 3, 5])
     assert _scores_from_scoring_plays(ids, pat, plays, 10, 20, (10, 3)) is None  # does not add up
     assert _scores_from_scoring_plays(ids, pat, [_sp(9, 10, "FG")], 10, 20, (3, 0)) is None  # no such play
     assert _scores_from_scoring_plays(ids, pat, [_sp(2, 99, "FG")], 10, 20, (3, 0)) is None  # no such team

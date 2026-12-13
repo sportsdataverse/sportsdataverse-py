@@ -224,10 +224,10 @@ The input frame with the EPA derivation applied. `EP_start` is rewritten to `0.9
 | `A_score_diff` | Int64 | Away team's score minus the home team's, from the away perspective. |
 | `lag_homeScore` | Int64 | Value of homeScore on the previous play, used for sequence-aware derivations. |
 | `lag_awayScore` | Int64 | Value of awayScore on the previous play, used for sequence-aware derivations. |
-| `start.homeScore` | Int64 | ESPN's `homeScore` value for the play state at the start of the play. |
-| `start.awayScore` | Int64 | ESPN's `awayScore` value for the play state at the start of the play. |
-| `end.homeScore` | Int64 | ESPN's `homeScore` value for the play state at the end of the play. |
-| `end.awayScore` | Int64 | ESPN's `awayScore` value for the play state at the end of the play. |
+| `start.homeScore` | Int64 | Home team's score at the start of the play -- the previous play's repaired `homeScore` (0 on the first play). |
+| `start.awayScore` | Int64 | Away team's score at the start of the play -- the previous play's repaired `awayScore` (0 on the first play). |
+| `end.homeScore` | Int64 | Home team's score at the end of the play -- the repaired `homeScore` (not the raw ESPN value). |
+| `end.awayScore` | Int64 | Away team's score at the end of the play -- the repaired `awayScore` (not the raw ESPN value). |
 | `pos_team_score` | Int64 | Possession team's score after the play. |
 | `def_pos_team_score` | Int64 | Defensive team's score after the play. |
 | `start.pos_team_score` | Int64 | ESPN's `pos_team_score` value for the play state at the start of the play. |

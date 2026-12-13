@@ -2625,7 +2625,7 @@ def _flag_stale_post_final(df: pl.DataFrame, cand: pl.Expr) -> pl.DataFrame:
             _stale=(
                 reg_end.cum_max().shift(1).fill_null(False)
                 & cand
-                & (pl.col("scoringPlay") != True)
+                & (pl.col("scoringPlay") == False)
                 & ((pl.col("homeScore") != marker[0]) | (pl.col("awayScore") != marker[1]))
             ).fill_null(False)
         )
@@ -6149,21 +6149,7 @@ class CFBPlayProcess(object):
                 def_pos_team=pl.col("start.def_pos_team.id"),
             )
             .with_columns(
-                is_home=pl.col("pos_team") == pl.col("homeTeamId"),
-                # --- Team Score variables ------
-                lag_homeScore=pl.col("homeScore").shift(1),
-                lag_awayScore=pl.col("awayScore").shift(1),
-            )
-            .with_columns(
-                lag_HA_score_diff=pl.col("lag_homeScore") - pl.col("lag_awayScore"),
-                HA_score_diff=pl.col("homeScore") - pl.col("awayScore"),
-            )
-            .with_columns(
-                net_HA_score_pts=pl.col("HA_score_diff") - pl.col("lag_HA_score_diff"),
-                H_score_diff=pl.col("homeScore") - pl.col("lag_homeScore"),
-                A_score_diff=pl.col("awayScore") - pl.col("lag_awayScore"),
-            )
-            .with_columns(
+                # Installed before the lags so the score-difference columns read the repaired score.
                 # Score repair. ESPN's per-row score is wrong on about 0.7% of rows: a one-row
                 # dip or spike that the next row does not repeat (2005 401207158 goes 3-1 ->
                 # 7-1 -> 3-0 on a 5-yard run; 2021 401309611 shows 29-10 on two timeout rows
@@ -6193,6 +6179,21 @@ class CFBPlayProcess(object):
                 # Florida's safety, back to 15 eleven rows later on Florida's touchdown).
                 homeScore=pl.Series(home, dtype=play_df.schema["homeScore"]),
                 awayScore=pl.Series(away, dtype=play_df.schema["awayScore"]),
+            )
+            .with_columns(
+                is_home=pl.col("pos_team") == pl.col("homeTeamId"),
+                # --- Team Score variables ------
+                lag_homeScore=pl.col("homeScore").shift(1),
+                lag_awayScore=pl.col("awayScore").shift(1),
+            )
+            .with_columns(
+                lag_HA_score_diff=pl.col("lag_homeScore") - pl.col("lag_awayScore"),
+                HA_score_diff=pl.col("homeScore") - pl.col("awayScore"),
+            )
+            .with_columns(
+                net_HA_score_pts=pl.col("HA_score_diff") - pl.col("lag_HA_score_diff"),
+                H_score_diff=pl.col("homeScore") - pl.col("lag_homeScore"),
+                A_score_diff=pl.col("awayScore") - pl.col("lag_awayScore"),
             )
             .drop(["lag_homeScore", "lag_awayScore"])
             .with_columns(
