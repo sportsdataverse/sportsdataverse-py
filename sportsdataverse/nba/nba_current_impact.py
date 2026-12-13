@@ -175,7 +175,7 @@ def current_impact_prior(
         ValueError: If ``game_id`` has a different dtype in the logs and the possessions, or the window has
             games but none of their possessions (a silent empty prior otherwise; a window game without
             possessions is left out of the box lines too, so both come from the same games), or the
-            possessions are WNBA games and ``pad_poss`` is not given (the NBA padding would apply).
+            possessions are not NBA games and ``pad_poss`` is not given (the NBA padding would apply).
 
     Example:
         Opening night's prior is last season's box lines::
@@ -184,8 +184,8 @@ def current_impact_prior(
             prior = current_impact_prior(logs_p, logs_t, possessions, bio, model_2025, "2024-10-22")
     """
     if pad_poss is None:
-        if _possessions_league(possessions) == "10":
-            raise ValueError("WNBA possessions: pass pad_poss, or call wnba_current_impact_prior")
+        if (lg := _possessions_league(possessions)) != "00":
+            raise ValueError(f"league {lg} possessions: pass pad_poss (WNBA: wnba_current_impact_prior)")
         pad_poss = BOX_PRIOR_PAD_POSS
     day = _date(as_of)
     lo = day - dt.timedelta(days=window_days)
@@ -218,7 +218,8 @@ class CurrentImpactFilter:
     not: ponytail, carry the block if a gate ever wants it).
 
     Args:
-        params: The shock and decay SDs.
+        params: The shock and decay SDs. The default is the NBA's: for WNBA games pass
+            :data:`~sportsdataverse.wnba.wnba_current_impact.WNBA_CURRENT_IMPACT_PARAMS`.
     """
 
     def __init__(self, params: CurrentImpactParams | None = None) -> None:
@@ -344,7 +345,9 @@ class CurrentImpactFilter:
         plus the prior in force for him (0 when he has none). Possessions count this season's games.
         ``w_o`` / ``w_d`` / ``w`` are the prior weights of the offense, defense and net rating (module
         docstring): posterior variance over the no-update variance, clipped to [0, 1] against rounding.
-        ``sd_o`` / ``sd_d`` / ``sd`` are the posterior SDs of the deviations, per 100.
+        ``sd_o`` / ``sd_d`` / ``sd`` are the posterior SDs of the deviations, per 100. A carried player's
+        are his variances at his last game: no season shock or drift is added while he is away (as for the
+        prior weights), so a retired player's SD keeps its last value.
         """
         n = self._P
         out: dict[int, Rating] = {}
@@ -412,12 +415,17 @@ def run_current_impact(
         priors: :data:`CURRENT_IMPACT_PRIOR_SCHEMA` rows; a game uses the latest ``prior_date`` on or before
             its date (the caller builds each from games before that date: :func:`current_impact_prior`).
         as_of: Snapshot dates; a snapshot holds every game dated strictly before it.
-        params: The shock and decay SDs.
+        params: The shock and decay SDs (default the NBA's; other leagues must pass theirs).
 
     Returns:
         ``{as_of: (season, ratings)}``: ``ratings`` as :meth:`CurrentImpactFilter.ratings`, ``season`` of
         the last game before the date (0 when none).
+
+    Raises:
+        ValueError: If the possessions are not NBA games and ``params`` is not given (the NBA SDs would apply).
     """
+    if params is None and (lg := _possessions_league(possessions)) != "00":
+        raise ValueError(f"league {lg} possessions: pass params (WNBA: wnba_current_impact)")
     filt = CurrentImpactFilter(params)
     games = _games(possessions)
     snaps = sorted({_date(d) for d in as_of})
@@ -521,8 +529,8 @@ def nba_current_impact(
         the model's own, a floor on the error). ``season`` is that of the last game before the date.
 
     Raises:
-        ValueError: If ``as_of`` holds no date, or the possessions are WNBA games and ``params`` is not given
-            (the NBA SDs would apply).
+        ValueError: If ``as_of`` holds no date, or the possessions are not NBA games and ``params`` is not
+            given (the NBA SDs would apply).
 
     Example:
         Ratings on two dates from three seasons of possessions and weekly priors::
@@ -534,8 +542,6 @@ def nba_current_impact(
     days = [_date(as_of)] if isinstance(as_of, (str, dt.date)) else [_date(d) for d in as_of]
     if not days:
         raise ValueError("as_of must hold at least one date")
-    if params is None and _possessions_league(possessions) == "10":
-        raise ValueError("WNBA possessions: pass params, or call wnba_current_impact")
     cut = max(days)
     games = _games(possessions).filter(pl.col("game_date") < cut)
     pr = priors.with_columns(pl.col("prior_date").cast(pl.Utf8).str.slice(0, 10).str.to_date())

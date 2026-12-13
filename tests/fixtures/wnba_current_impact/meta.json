@@ -62,5 +62,40 @@
   "partition.json": "967aff656911db5bb5e3251da9657a253d7a41e6bd7601a9f5b30beec8c5cc85",
   "wnba_poss_2015_slice.parquet": "5fad4c761fc55b3ad4de429ddf3ca83277239a53f13012a07325b09fef3b11bc",
   "wnba_window_priors_2015_slice.parquet": "e275270f7bc2d9cd749cd9da0099b3b2bebabd3c102356947cee8dfe3f2ecd04"
+ },
+ "noise_var_by_season": {
+  "what": "var(points, ddof=1) over full-lineup regular-season (102) possessions, per season; the a priori WNBA_CURRENT_IMPACT_NOISE_VAR_FALLBACK sits inside this range",
+  "values": {
+   "1997": 1.1541,
+   "1998": 1.1511,
+   "1999": 1.1917,
+   "2000": 1.1947,
+   "2001": 1.1851,
+   "2002": 1.194,
+   "2003": 1.2056,
+   "2004": 1.1919,
+   "2005": 1.1804,
+   "2006": 1.2174,
+   "2007": 1.2324,
+   "2008": 1.2131,
+   "2009": 1.2377,
+   "2010": 1.2473,
+   "2011": 1.2337,
+   "2012": 1.2613,
+   "2013": 1.2034,
+   "2014": 1.2017,
+   "2015": 1.2196,
+   "2016": 1.2459,
+   "2017": 1.2662,
+   "2018": 1.401,
+   "2019": 1.3265,
+   "2020": 1.3177,
+   "2021": 1.3363,
+   "2022": 1.3382,
+   "2023": 1.349,
+   "2024": 1.3361,
+   "2025": 1.3607,
+   "2026": 1.3805
+  }
  }
 }

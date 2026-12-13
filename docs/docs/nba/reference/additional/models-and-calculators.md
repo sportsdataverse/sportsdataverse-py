@@ -1,10 +1,10 @@
 ---
-title: "NBA — additional Python functions — Models and calculators: AdjRapmModel–game_page"
-sidebar_label: "Models and calculators: AdjRapmModel–game_page"
+title: "NBA — additional Python functions — Models and calculators: AdjRapmModel–game_minutes"
+sidebar_label: "Models and calculators: AdjRapmModel–game_minutes"
 sidebar_position: 13
-description: "NBA — additional Python functions — Models and calculators: AdjRapmModel–game_page — function reference in sdv-py, the SportsDataverse Python package."
+description: "NBA — additional Python functions — Models and calculators: AdjRapmModel–game_minutes — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# NBA — additional Python functions — Models and calculators: AdjRapmModel–game_page
+# NBA — additional Python functions — Models and calculators: AdjRapmModel–game_minutes
 
 ### AdjRapmModel {#AdjRapmModel}
 
@@ -147,7 +147,7 @@ not: ponytail, carry the block if a gate ever wants it).
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `params` | `CurrentImpactParams \| None` | `None` | The shock and decay SDs. |
+| `params` | `CurrentImpactParams \| None` | `None` | The shock and decay SDs. The default is the NBA's: for WNBA games pass `~sportsdataverse.wnba.wnba_current_impact.WNBA_CURRENT_IMPACT_PARAMS`. |
 
 **Methods**
 
@@ -180,7 +180,9 @@ A player carried from an earlier season who is not in this one's matrix gets his
 plus the prior in force for him (0 when he has none). Possessions count this season's games.
 `w_o` / `w_d` / `w` are the prior weights of the offense, defense and net rating (module
 docstring): posterior variance over the no-update variance, clipped to [0, 1] against rounding.
-`sd_o` / `sd_d` / `sd` are the posterior SDs of the deviations, per 100.
+`sd_o` / `sd_d` / `sd` are the posterior SDs of the deviations, per 100. A carried player's
+are his variances at his last game: no season shock or drift is added while he is away (as for the
+prior weights), so a retired player's SD keeps its last value.
 
 #### CurrentImpactFilter.set_prior
 
@@ -1014,7 +1016,7 @@ nothing from the date itself or later. The logs and possessions may span two sea
 
 | Exception | Description |
 |---|---|
-| `ValueError` | If `game_id` has a different dtype in the logs and the possessions, or the window has games but none of their possessions (a silent empty prior otherwise; a window game without possessions is left out of the box lines too, so both come from the same games), or the possessions are WNBA games and `pad_poss` is not given (the NBA padding would apply). |
+| `ValueError` | If `game_id` has a different dtype in the logs and the possessions, or the window has games but none of their possessions (a silent empty prior otherwise; a window game without possessions is left out of the box lines too, so both come from the same games), or the possessions are not NBA games and `pad_poss` is not given (the NBA padding would apply). |
 
 **Example**
 
@@ -1417,54 +1419,4 @@ game_minutes(5)  # 53
 # A double-overtime men's college game (two halves + two OTs)
 
 game_minutes(4, league="mbb")  # 50
-```
-
-### game_page_frames {#game_page_frames}
-
-`game_page_frames(final: 'dict', *, league_id: 'Optional[str]' = None, league: 'Optional[str]' = None, rated_home_prob: 'Optional[float]' = None, shot_cells: 'Optional[pl.DataFrame]' = None) -> 'dict[str, object]'`
-
-Everything the Game on Paper basketball game page needs, from one `espn_<league>_pbp` payload.
-
-Reads the game's regulation (`format.regulation.periods`, else the season cutoff of
-`game_regulation_periods`) and neutral site (`header.competitions[0].neutralSite`),
-runs the league's hoopR / wehoop converters (`helper_<league>_play_by_play` /
-`helper_<league>_team_box` / `helper_<league>_player_box`) and then
-`game_page_tables`. The sdv-db nightly stage calls `game_page_tables` directly on
-the warehouse's copies of the same frames.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `final` | `dict` |  | The dict `espn_<league>_pbp(..., return_parsed=False)` returns (for example `~sportsdataverse.nba.nba_pbp.espn_nba_pbp`). |
-| `league_id` | `Optional[str]` | `None` | Legacy alias: `"00"` NBA / `"10"` WNBA. |
-| `league` | `Optional[str]` | `None` | `"nba"`, `"wnba"`, `"mbb"` or `"wbb"` (default NBA). |
-| `rated_home_prob` | `Optional[float]` | `None` | The game's rated pregame home win probability, the prior when there is no line (NBA / WNBA: `~sportsdataverse.nba.nba_rated_prior.nba_rated_priors`). |
-| `shot_cells` | `Optional[DataFrame]` | `None` | The league's shot counts as of the game date (`~sportsdataverse.nba.nba_game_expected.shot_cells`), for the expected points of `team_game_expected`; `None` leaves its expected columns null. |
-
-**Returns**
-
-`{"pbp", "team_box", "team_game_rates", "player_box", "player_game_rates", "team_game_splits", "player_game_splits", "team_game_expected", "periods", "prior", "league", "regulation_periods", "period_kind", "neutral_site"}`; see `game_page_tables` for the shared keys. Missing boxes retain empty identifier columns. Team rates need both team rows, and player rates also need player rows. Unavailable rates are empty frames with their documented columns.
-
-**Raises**
-
-| Exception | Description |
-|---|---|
-| `ValueError` | If the league is unknown or `league` contradicts `league_id`. |
-| `KeyError` | If `final` lacks the `header` or `plays` keys the converters read. |
-| `polars.exceptions.ColumnNotFoundError` | If a converter frame lacks a column the derivations need. |
-
-**Example**
-
-```python
-from sportsdataverse.nba.nba_game_page import game_page_frames
-from sportsdataverse.nba.nba_pbp import espn_nba_pbp
-frames = game_page_frames(espn_nba_pbp(401766458, return_parsed=False))
-frames["pbp"].select("text", "home_win_prob", "wp_delta").head()
-
-# A men's college game
-
-from sportsdataverse.mbb.mbb_pbp import espn_mbb_pbp
-frames = game_page_frames(espn_mbb_pbp(401830342, return_parsed=False), league="mbb")
-frames["regulation_periods"], frames["period_kind"], frames["periods"]  # (2, 'half', 4)
 ```

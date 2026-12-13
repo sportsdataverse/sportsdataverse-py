@@ -205,7 +205,7 @@ window prior; +4.76 bp 84 or more days into a season.
 
 **Returns**
 
-`~sportsdataverse.nba.nba_current_impact.CURRENT_IMPACT_SCHEMA`, one row per date and player seen before it: `o_current_impact` / `d_current_impact` / `current_impact` (per 100, `d` positive = good defense), the prior in force, the season-to-date possessions, the last game date and the prior weights.
+`~sportsdataverse.nba.nba_current_impact.CURRENT_IMPACT_SCHEMA`, one row per date and player seen before it: `o_current_impact` / `d_current_impact` / `current_impact` (per 100, `d` positive = good defense), the prior in force, the season-to-date possessions, the last game date, the prior weights, and the posterior SDs `o_current_impact_sd` / `d_current_impact_sd` / `current_impact_sd` (per 100; the model's own, a floor on the error).
 
 | col_name | type | description |
 |---|---|---|
@@ -231,7 +231,7 @@ window prior; +4.76 bp 84 or more days into a season.
 
 | Exception | Description |
 |---|---|
-| `ValueError` | If `as_of` holds no date. |
+| `ValueError` | If `as_of` holds no date, or the possessions are not WNBA games. |
 
 **Example**
 
@@ -276,7 +276,7 @@ The WNBA box prior v2 as of a date, from the box lines of the window before it.
 
 | Exception | Description |
 |---|---|
-| `ValueError` | If `game_id` has a different dtype in the logs and the possessions, or the window has games but none of their possessions. |
+| `ValueError` | If the possessions are not WNBA games (`game_id` prefix `10`), `game_id` has a different dtype in the logs and the possessions, or the window has games but none of their possessions. |
 
 **Example**
 

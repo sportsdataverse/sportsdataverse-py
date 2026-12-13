@@ -24,6 +24,7 @@ from sportsdataverse.nba.nba_current_impact import (
     nba_current_impact,
     run_current_impact,
 )
+from sportsdataverse.nba.nba_current_impact import _sds
 from sportsdataverse.nba.nba_rapm import build_rapm_design
 from sportsdataverse.nba.nba_reml_rapm import fit_reml_prior_ridge
 
@@ -286,10 +287,20 @@ def test_the_posterior_sd_falls_as_games_accumulate(poss, priors) -> None:
     """A player who plays between two dates ends with a smaller posterior SD; the net SD uses the covariance."""
     d1, d2 = dt.date(2014, 11, 1), dt.date(2014, 11, 7)
     r = nba_current_impact(poss, priors, [d1, d2])
-    a, b = (r.filter(pl.col("as_of") == d).select("player_id", "off_poss", "o_current_impact_sd") for d in (d1, d2))
-    j = a.join(b, on="player_id", suffix="_2").filter(pl.col("off_poss_2") > pl.col("off_poss") + 50)
-    assert j.height > 100 and (j["o_current_impact_sd_2"] < j["o_current_impact_sd"]).all()
-    sd = r.select("o_current_impact_sd", "d_current_impact_sd", "current_impact_sd")
-    assert (sd.min_horizontal() > 0).all()
-    assert (r["current_impact_sd"] <= r["o_current_impact_sd"] + r["d_current_impact_sd"] + 1e-9).all()
-    assert (r["current_impact_sd"] != (r["o_current_impact_sd"] ** 2 + r["d_current_impact_sd"] ** 2).sqrt()).any()
+    for side, n in (("o", "off_poss"), ("d", "def_poss")):
+        sd = f"{side}_current_impact_sd"
+        a, b = (r.filter(pl.col("as_of") == d).select("player_id", n, sd) for d in (d1, d2))
+        j = a.join(b, on="player_id", suffix="_2").filter(pl.col(f"{n}_2") > pl.col(n) + 50)
+        assert j.height > 100 and (j[f"{sd}_2"] < j[sd]).all(), side
+    assert (r.select("o_current_impact_sd", "d_current_impact_sd", "current_impact_sd").min_horizontal() > 0).all()
+    # The net SD and the net prior weight share the covariance term: with equal offense / defense no-update
+    # variances, sd^2 / sd_o^2 = 2 w / w_o wherever no weight is clipped.
+    u = r.filter(pl.all_horizontal(pl.col("o_prior_weight", "prior_weight").is_between(1e-6, 1 - 1e-6)))
+    got = u["current_impact_sd"] ** 2 / u["o_current_impact_sd"] ** 2
+    assert u.height > 100 and ((got - 2 * u["prior_weight"] / u["o_prior_weight"]).abs() < 1e-6).all()
+
+
+def test_the_net_sd_subtracts_the_covariance() -> None:
+    """``current_impact = o + d`` and the state's defense has the RAPM sign, so var(net) = vo + vd - 2 cov."""
+    assert _sds(1e-4, 1e-4, 0.5e-4) == pytest.approx((1.0, 1.0, 1.0))
+    assert _sds(1e-4, 1e-4, -0.5e-4)[2] == pytest.approx(3.0**0.5)
