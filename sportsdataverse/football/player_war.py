@@ -76,7 +76,8 @@ class PlayerWarSpec:
     Attributes:
         name (str): The public function's name, prefixed to its warnings.
         n_teams (int | Mapping[int, int]): League size behind the replacement depths, or ``{season: n}``.
-        depth (Mapping[str, int]): Replacement depths in multiples of ``n_teams``. ``split`` and ``pass``
+        depth (Mapping[str, float]): Replacement depths in multiples of ``n_teams`` (the pool is
+            ``round(depth * n_teams)`` players). ``split`` and ``pass``
             read ``rb_targets``, ``wr_targets``, ``te_targets``, ``rb_rushes`` and ``wr_te_rushes``; ``qb``
             reads ``rec_targets``.
         qb_play_share (float): A QB is not replacement level when he took at least this share of some
@@ -91,7 +92,7 @@ class PlayerWarSpec:
 
     name: str
     n_teams: int | Mapping[int, int]
-    depth: Mapping[str, int]
+    depth: Mapping[str, float]
     qb_play_share: float = 0.10
     model_set: ModelSet = "split"
     covariates: tuple[str, ...] = ("home",)
@@ -194,10 +195,11 @@ def _full_join(left: pl.DataFrame, right: pl.DataFrame, counts: list[str]) -> pl
     return out.with_columns([pl.col(c).fill_null(0).cast(pl.Int64) for c in counts]).with_row_index("_order")
 
 
-def league_replacement(table: pl.DataFrame, stat: str, depth: int, n_teams: int) -> frozenset[str]:
-    """Players ranked past ``depth * n_teams`` by ``stat`` (a stable descending sort of nflWAR's table
-    order, ``_order``). Empty when the table holds no more players than that: no replacement level."""
-    cut = depth * n_teams
+def league_replacement(table: pl.DataFrame, stat: str, depth: float, n_teams: int) -> frozenset[str]:
+    """Players ranked past ``round(depth * n_teams)`` by ``stat`` (a stable descending sort of nflWAR's table
+    order, ``_order``). Empty when the table holds no more players than that: no replacement level. An
+    integer ``depth`` (nflWAR's) cuts at exactly ``depth * n_teams``."""
+    cut = round(depth * n_teams)
     if table.height <= cut:
         return frozenset()
     ranked = table.sort([stat, "_order"], descending=[True, False])

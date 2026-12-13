@@ -50,10 +50,11 @@ def published(path: str) -> pl.DataFrame:
 
 def _code_hash() -> str:
     """The port's source: a cache directory per version of the code."""
+    import sportsdataverse.football.player_war as core
     import sportsdataverse.football.varying_intercepts as fitter
 
     mod = sys.modules["sportsdataverse.nfl.nfl_player_war"]
-    text = b"".join(Path(m.__file__).read_bytes() for m in (mod, fitter) if m.__file__)
+    text = b"".join(Path(m.__file__).read_bytes() for m in (mod, core, fitter) if m.__file__)
     return hashlib.sha256(text).hexdigest()[:12]
 
 

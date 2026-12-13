@@ -1,10 +1,62 @@
 ---
-title: "College football — additional Python functions — Models and calculators: cfb_simulations–fit_field"
-sidebar_label: "Models and calculators: cfb_simulations–fit_field"
+title: "College football — additional Python functions — Models and calculators: cfb_roster–fit_field"
+sidebar_label: "Models and calculators: cfb_roster–fit_field"
 sidebar_position: 9
-description: "College football — additional Python functions — Models and calculators: cfb_simulations–fit_field — function reference in sdv-py, the SportsDataverse Python package."
+description: "College football — additional Python functions — Models and calculators: cfb_roster–fit_field — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# College football — additional Python functions — Models and calculators: cfb_simulations–fit_field
+# College football — additional Python functions — Models and calculators: cfb_roster–fit_field
+
+### cfb_roster_talent {#cfb_roster_talent}
+
+`cfb_roster_talent(seasons: 'int | list[int]', *, division: 'str' = 'fbs', composite_247: 'pl.DataFrame | None' = None, max_class_size: 'int' = 25, rank_decay: 'float' = 0.75, recruits: 'pl.DataFrame | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+
+Team-talent composite per team-season (247 Team Talent Composite style).
+
+Talent is the class-recency-weighted sum of per-recruit star points over the
+trailing eligible recruiting classes (window = the length of the division's
+`class_recency_weights`). When a 247 team-talent snapshot is supplied via
+`composite_247`, its value overrides the derived composite for matched
+team-seasons (the derived value remains the fallback).
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `seasons` | `int \| list[int]` |  | Target season or list of seasons to rate. |
+| `division` | `str` | `'fbs'` | Division slug for `get_constants` (star points, weights). |
+| `composite_247` | `DataFrame \| None` | `None` | Optional frame with `season` (Int64), `team_id` (Utf8), `talent_247` (Float64). Join-key dtypes are asserted. |
+| `max_class_size` | `int` | `25` | Top-N recruits per class that count toward `talent_composite`, ranked by star points. Defaults to the FBS limit of 25 initial counters. Raise it only deliberately: an uncapped sum measures class VOLUME, which put Air Force 7th nationally on 200 signees at a 0.000 blue-chip ratio. Largely superseded by `rank_decay`; retained as a hard floor. |
+| `rank_decay` | `float` | `0.75` | Diminishing-returns exponent on a recruit's rank within their class (see `_RANK_DECAY`). 0.0 restores the flat sum. The default 0.75 was selected by sweeping against Spearman with actual wins, not chosen by taste. |
+| `recruits` | `DataFrame \| None` | `None` | Pre-loaded per-recruit frame (the `load_recruit_classes` contract). Supplying it SKIPS the 247 fetch entirely, which is what the cfbfastR-cfb-data producer does when compiling from the raw store: a class is immutable once signed, but the composite spans a 4-season window, so fetching live re-pulled the same frozen classes once per target season (~20 min per call). Callers passing this own the frame's completeness. |
+| `return_as_pandas` | `bool` | `False` | If True, return a pandas DataFrame; otherwise polars. |
+
+**Returns**
+
+Per `(season, team_id)`: `team` (Utf8), `talent_composite` (Float64), `talent_rank` (Int64 dense rank desc within season), `blue_chip_ratio` (Float64), `n_recruits` (Int64). Zero-row (typed) when no recruits load.
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season the talent composite describes (trailing eligible classes aggregated). |
+| `team_id` | String | 247Sports signed-institution team key as a string (integer-origin; joins to the recruit feed, not ESPN). |
+| `team` | String | 247Sports full team name - the cross-source name-join key (the recruit-feed and talent-feed id spaces differ). |
+| `talent_composite` | Float64 | Class-recency-weighted sum of per-recruit star points (247 Team Talent Composite style); the 247 snapshot value when composite_247 is supplied. |
+| `talent_rank` | Int64 | Dense rank on talent_composite descending within season (best = 1). |
+| `blue_chip_ratio` | Float64 | Share of the trailing four signing classes rated 4+ stars. |
+| `n_recruits` | Int64 | Total signees across the trailing recruiting-class window. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | If `composite_247` is supplied without the documented schema. |
+
+**Example**
+
+```python
+from sportsdataverse.cfb.cfb_roster_talent import cfb_roster_talent
+tal = cfb_roster_talent(2023)
+tal.sort("talent_rank").head(10)
+```
 
 ### cfb_simulations {#cfb_simulations}
 

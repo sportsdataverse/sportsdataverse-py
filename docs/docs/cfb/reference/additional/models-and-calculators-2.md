@@ -1,10 +1,10 @@
 ---
-title: "College football — additional Python functions — Models and calculators: cfb_adjusted–cfb_roster"
-sidebar_label: "Models and calculators: cfb_adjusted–cfb_roster"
+title: "College football — additional Python functions — Models and calculators: cfb_adjusted–cfb_recruiting"
+sidebar_label: "Models and calculators: cfb_adjusted–cfb_recruiting"
 sidebar_position: 8
-description: "College football — additional Python functions — Models and calculators: cfb_adjusted–cfb_roster — function reference in sdv-py, the SportsDataverse Python package."
+description: "College football — additional Python functions — Models and calculators: cfb_adjusted–cfb_recruiting — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# College football — additional Python functions — Models and calculators: cfb_adjusted–cfb_roster
+# College football — additional Python functions — Models and calculators: cfb_adjusted–cfb_recruiting
 
 ### cfb_adjusted_breakdowns {#cfb_adjusted_breakdowns}
 
@@ -582,6 +582,61 @@ df = pl.DataFrame({"season": [2011, 2012]})
 print(df.select(cfb_kickoff_out_of_bounds_spot_expr(pl.col("season"))).to_series().to_list())  # [40, 35]
 ```
 
+### cfb_player_war {#cfb_player_war}
+
+`cfb_player_war(pbp: 'pl.DataFrame', rosters: 'pl.DataFrame | None' = None, schedule: 'pl.DataFrame | None' = None, *, model_set: 'ModelSet' = 'auto', n_boot: 'int' = 0, seed: 'int' = 2018, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+
+Offensive player wins above replacement per season for FBS players, by the nflWAR method (naive WPA).
+
+The nflWAR method (Yurko, Ventura and Horowitz 2019, JQAS 15(3)) as
+`sportsdataverse.nfl.nfl_player_war` implements it, on SDV's ESPN CFB play-by-play: varying-intercept
+models of win probability added fit by REML per season, each player's intercept taken as his WPA per play,
+and the difference from his position's pooled replacement-level intercept summed over his plays. FBS
+offenses only (FCS defenses are opponents), regular season only. WPA is the chained naive WPA (no pregame
+line). The module docstring of `sportsdataverse.cfb.cfb_player_war` lists every difference from the NFL.
+
+The model set follows the data each season supports (`model_set`): `split` (air and yards-after-catch
+models; 2026, or a 2025 slice from Week 9), `pass` (one pass model; 2014 on) and `qb` (QBs only;
+2004-2013). `pass_war`
+is the column to compare across seasons. From 2021 to 2024 ESPN names the target on fewer incompletions
+(68.6-81.9% of attempts carry one, against 87.8-88.9% in 2014-2020), so receivers' WAR there leans on the
+incompletions that do; a pass with no target is charged to its passer alone.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `pbp` | `pl.DataFrame` |  | SDV ESPN CFB play-by-play, as `sportsdataverse.cfb.load_cfb_pbp` returns it (the columns in `PBP_COLUMNS`), in its row order (the chained WPA follows it within a game). Any number of seasons; postseason rows are ignored. |
+| `rosters` | `pl.DataFrame \| None` | `None` | Season rosters with `season`, `athlete_id` and `position_abbreviation`. Each player-season takes the skill position listed most often. `None` loads `sportsdataverse.cfb.load_cfb_rosters` for the seasons from 2014 in `pbp`. |
+| `schedule` | `pl.DataFrame \| None` | `None` | The schedule (`game_id`, `home_id`, `away_id`, `home_division`, `away_division`, `neutral_site`) for the FBS and neutral-site flags. `None` loads `sportsdataverse.cfb.load_cfb_schedule` for the seasons in `pbp`. |
+| `model_set` | `str` | `'auto'` | `auto` (the default) fits each season with the richest set it supports and warns for each season that is not `split`. `split`, `pass` or `qb` fits that set, and raises for a season that cannot support it (a lower set is always allowed). |
+| `n_boot` | `int` | `0` | Drive-level resamples for the interval columns; 0 (the default) leaves them null. Use 200 or more for a published interval (under 100 warns). nflWAR's percentile interval: each resample re-estimates the shrinkage, so it is wide and need not contain `war`. A player a resample misses scores 0 there. |
+| `seed` | `int` | `2018` | Seed for the resampling; each season draws from `(seed, season)`. |
+| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
+
+**Returns**
+
+pl.DataFrame | pd.DataFrame: One row per season and rated player, sorted by season and descending `war`, nulls last; columns `CFB_PLAYER_WAR_SCHEMA`. `model_set` and `n_teams` (the season's FBS offenses) are on every row. `pass_war` is `air_war + yac_war` in `split` and the pass model's WAR otherwise; `air_*` / `yac_*` are null outside `split` and `pass_*` / `air_*` / `yac_*` hold no receiving value for a QB-only season's receivers (they are not rated). `war = pass_war + rush_war`. A WAR column is null only when a position has no replacement level (too few players in a part season, or every QB at or above 10% of some team's QB plays).
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | If `pbp`, `rosters` or `schedule` lacks a required column; an id is not an integer; or `n_boot` or `model_set` is invalid. Also when a season cannot support an explicit `model_set`, leaves no pass or no rush plays once joined to the rosters, or is too small to fit a model. |
+
+**Example**
+
+```python
+from sportsdataverse.cfb import cfb_player_war, load_cfb_pbp
+war = cfb_player_war(load_cfb_pbp([2024]))
+war.filter(war["position"] == "QB").head(10)
+
+# The 2025 Week 9+ slice with the air / yards-after-catch split
+
+pbp = load_cfb_pbp([2025])
+war = cfb_player_war(pbp.filter(pbp["week"] >= 9), model_set="split")
+```
+
 ### cfb_predict_games {#cfb_predict_games}
 
 `cfb_predict_games(games: 'pl.DataFrame', ratings: 'pl.DataFrame', *, era: 'str' = 'modern', model: "Literal['closed_form', 'hierarchical']" = 'closed_form', hierarchical: 'pl.DataFrame | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
@@ -832,56 +887,4 @@ Per team: `season` (Int64, = target), `team_id` (Utf8 ESPN id), `pred_wins`, `pr
 from sportsdataverse.cfb import cfb_recruiting_projection
 proj = cfb_recruiting_projection(2024)
 proj.sort("pred_wins", descending=True).head(10)
-```
-
-### cfb_roster_talent {#cfb_roster_talent}
-
-`cfb_roster_talent(seasons: 'int | list[int]', *, division: 'str' = 'fbs', composite_247: 'pl.DataFrame | None' = None, max_class_size: 'int' = 25, rank_decay: 'float' = 0.75, recruits: 'pl.DataFrame | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
-
-Team-talent composite per team-season (247 Team Talent Composite style).
-
-Talent is the class-recency-weighted sum of per-recruit star points over the
-trailing eligible recruiting classes (window = the length of the division's
-`class_recency_weights`). When a 247 team-talent snapshot is supplied via
-`composite_247`, its value overrides the derived composite for matched
-team-seasons (the derived value remains the fallback).
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `seasons` | `int \| list[int]` |  | Target season or list of seasons to rate. |
-| `division` | `str` | `'fbs'` | Division slug for `get_constants` (star points, weights). |
-| `composite_247` | `DataFrame \| None` | `None` | Optional frame with `season` (Int64), `team_id` (Utf8), `talent_247` (Float64). Join-key dtypes are asserted. |
-| `max_class_size` | `int` | `25` | Top-N recruits per class that count toward `talent_composite`, ranked by star points. Defaults to the FBS limit of 25 initial counters. Raise it only deliberately: an uncapped sum measures class VOLUME, which put Air Force 7th nationally on 200 signees at a 0.000 blue-chip ratio. Largely superseded by `rank_decay`; retained as a hard floor. |
-| `rank_decay` | `float` | `0.75` | Diminishing-returns exponent on a recruit's rank within their class (see `_RANK_DECAY`). 0.0 restores the flat sum. The default 0.75 was selected by sweeping against Spearman with actual wins, not chosen by taste. |
-| `recruits` | `DataFrame \| None` | `None` | Pre-loaded per-recruit frame (the `load_recruit_classes` contract). Supplying it SKIPS the 247 fetch entirely, which is what the cfbfastR-cfb-data producer does when compiling from the raw store: a class is immutable once signed, but the composite spans a 4-season window, so fetching live re-pulled the same frozen classes once per target season (~20 min per call). Callers passing this own the frame's completeness. |
-| `return_as_pandas` | `bool` | `False` | If True, return a pandas DataFrame; otherwise polars. |
-
-**Returns**
-
-Per `(season, team_id)`: `team` (Utf8), `talent_composite` (Float64), `talent_rank` (Int64 dense rank desc within season), `blue_chip_ratio` (Float64), `n_recruits` (Int64). Zero-row (typed) when no recruits load.
-
-| col_name | type | description |
-|---|---|---|
-| `season` | Int64 | Season the talent composite describes (trailing eligible classes aggregated). |
-| `team_id` | String | 247Sports signed-institution team key as a string (integer-origin; joins to the recruit feed, not ESPN). |
-| `team` | String | 247Sports full team name - the cross-source name-join key (the recruit-feed and talent-feed id spaces differ). |
-| `talent_composite` | Float64 | Class-recency-weighted sum of per-recruit star points (247 Team Talent Composite style); the 247 snapshot value when composite_247 is supplied. |
-| `talent_rank` | Int64 | Dense rank on talent_composite descending within season (best = 1). |
-| `blue_chip_ratio` | Float64 | Share of the trailing four signing classes rated 4+ stars. |
-| `n_recruits` | Int64 | Total signees across the trailing recruiting-class window. |
-
-**Raises**
-
-| Exception | Description |
-|---|---|
-| `ValueError` | If `composite_247` is supplied without the documented schema. |
-
-**Example**
-
-```python
-from sportsdataverse.cfb.cfb_roster_talent import cfb_roster_talent
-tal = cfb_roster_talent(2023)
-tal.sort("talent_rank").head(10)
 ```
