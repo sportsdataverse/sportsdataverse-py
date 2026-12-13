@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import os
 import tempfile
 import sys
 import time
@@ -46,17 +47,25 @@ def published(path: str) -> pl.DataFrame:
     )
 
 
-def _code_hash() -> str:
-    """The port's source, so a cached season is reused only by the code that made it."""
+def _cache_key(pbp_dir: str | None) -> str:
+    """The port's source and the play-by-play files (path, size, mtime), so a cached season is reused only
+    for the same code and inputs. Release play-by-play and rosters are keyed by name only: pass a fresh
+    ``--cache`` after a republish."""
     import sportsdataverse.football.varying_intercepts as fitter
 
     mod = sys.modules["sportsdataverse.nfl.nfl_player_war"]
     text = b"".join(Path(m.__file__).read_bytes() for m in (mod, fitter) if m.__file__)
+    if pbp_dir:
+        for f in sorted(Path(pbp_dir).glob("model_pbp_*.parquet")):
+            st = f.stat()
+            text += f"{f.resolve()}:{st.st_size}:{st.st_mtime_ns}".encode()
+    else:
+        text += b"release"
     return hashlib.sha256(text).hexdigest()[:12]
 
 
 def port(pbp_dir: str | None, cache: Path) -> pl.DataFrame:
-    cache = cache / _code_hash()
+    cache = cache / _cache_key(pbp_dir)
     cache.mkdir(parents=True, exist_ok=True)
     frames = []
     for season in SEASONS:
@@ -68,7 +77,9 @@ def port(pbp_dir: str | None, cache: Path) -> pl.DataFrame:
                 else load_nfl_model_pbp([season])
             )
             t = time.time()
-            nfl_player_war(pbp, load_nfl_rosters([season])).write_parquet(path)
+            tmp = path.with_suffix(f".{os.getpid()}.tmp")
+            nfl_player_war(pbp, load_nfl_rosters([season])).write_parquet(tmp)
+            os.replace(tmp, path)  # a killed or concurrent run never leaves a partial cache file
             print(f"{season}: {time.time() - t:.1f}s")
         frames.append(pl.read_parquet(path))
     return pl.concat(frames)

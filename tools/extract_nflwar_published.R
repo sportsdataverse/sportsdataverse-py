@@ -21,7 +21,9 @@ out <- list()
 for (season in 2009:2017) {
   dest <- file.path(out_dir, sprintf("wpa_model_results_%d.rds", season))
   if (!file.exists(dest)) {
-    download.file(sprintf("%s/wpa_model_results_%d.rds", base, season), dest, mode = "wb", quiet = TRUE)
+    tmp <- paste0(dest, ".part")
+    download.file(sprintf("%s/wpa_model_results_%d.rds", base, season), tmp, mode = "wb", quiet = TRUE)
+    stopifnot(file.rename(tmp, dest))  # a failed download never leaves a partial .rds behind
   }
   res <- readRDS(dest)
   for (pos in c("QB", "RB", "WR", "TE")) {
