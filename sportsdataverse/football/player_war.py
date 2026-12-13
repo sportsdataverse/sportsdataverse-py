@@ -22,7 +22,8 @@ String.
 **Model sets.** ``split`` fits nflWAR's four models (air, yards after catch, QB rush, non-QB rush).
 ``pass`` merges air and yards after catch into one model of the whole play's ``wpa`` (no pass location).
 ``qb`` fits the pass model (no receiver position) and the QB-rush model and rates QBs only; receivers are
-intercepts, pooled past ``depth["rec_targets"] x n_teams`` by targets.
+intercepts, pooled past ``depth["rec_targets"] x n_teams`` by targets. With
+``qbs_from_pass_model``, ``split`` also fits the ``pass`` model and rates QBs from it alone.
 """
 
 from __future__ import annotations
@@ -88,6 +89,9 @@ class PlayerWarSpec:
         team_col (str): The raw play-by-play's offense column (resampling is within offense).
         game_col (str): Its game id column (String).
         drive_col (str): Its drive column; a null drive is one cluster per game.
+        qbs_from_pass_model (bool): In ``split``, also fit the ``pass`` model on the same frame and rate QBs
+            from it (``pass_ipa`` / ``pass_war``, baseline its replacement QB intercept; their ``air_*`` and
+            ``yac_*`` are null). Receivers keep the air / yards-after-catch split.
     """
 
     name: str
@@ -100,6 +104,7 @@ class PlayerWarSpec:
     team_col: str = "posteam"
     game_col: str = "game_id"
     drive_col: str = "fixed_drive"
+    qbs_from_pass_model: bool = False
 
 
 @dataclass(frozen=True)
@@ -372,7 +377,8 @@ def _value_added(
 ) -> Effects:
     """nflWAR ``estimate_player_value_added`` with the WPA formulas: each model's ``{group: {level:
     intercept}}``. ``split`` fits ``air``, ``yac``, ``qb_rush`` and ``main_rush``; ``pass`` fits ``pass``,
-    ``qb_rush`` and ``main_rush``; ``qb`` fits ``pass`` and ``qb_rush``."""
+    ``qb_rush`` and ``main_rush``; ``qb`` fits ``pass`` and ``qb_rush``. ``spec.qbs_from_pass_model`` adds
+    ``pass`` to ``split``."""
 
     def fit(df: pl.DataFrame, y: str, X: np.ndarray, groups: list[str]) -> dict[str, dict[str, float]]:
         return _fit(df, y, X, groups, fitter, spec.name)
@@ -403,8 +409,8 @@ def _value_added(
             ]
         )
         out["yac"] = fit(yac_df, "yac_wpa_result", yac_X, groups)
-    else:
-        terms = [*_base(pass_df, pass_terms), *([rec_dummies] if spec.model_set == "pass" else [])]
+    if spec.model_set != "split" or spec.qbs_from_pass_model:
+        terms = [*_base(pass_df, pass_terms), *([rec_dummies] if spec.model_set != "qb" else [])]
         out["pass"] = fit(pass_df, "wpa", np.column_stack([*terms, _col(pass_df, "rush_epa_att")]), groups)
 
     qb_df = rush_df.filter(pl.col("rusher_position") == "QB")
@@ -434,13 +440,16 @@ def _above(plays: np.ndarray, ipa: np.ndarray, base: float) -> np.ndarray:
     return np.where(plays > 0, plays * (ipa - base), 0.0)
 
 
-def _war(tables: dict[str, pl.DataFrame], repl: Replacement, effects: Effects, model_set: ModelSet) -> pl.DataFrame:
+def _war(tables: dict[str, pl.DataFrame], repl: Replacement, effects: Effects, spec: PlayerWarSpec) -> pl.DataFrame:
     """nflWAR ``calculate_above_replacement`` + ``convert_prob_to_wins`` for every position table.
 
     ``<part>_ipa`` / ``<part>_war`` for ``air``, ``yac``, ``pass`` and ``rush`` (null for a part the model
-    set does not fit); ``pass_war`` is ``air_war + yac_war`` in ``split``, and ``war = pass_war + rush_war``.
+    set does not fit); ``pass_war`` is ``air_war + yac_war`` in ``split`` (a QB's own ``pass_war`` with
+    ``spec.qbs_from_pass_model``), and ``war = pass_war + rush_war``.
     """
+    model_set = spec.model_set
     parts = ("air", "yac") if model_set == "split" else ("pass",)
+    qb_parts = ("pass",) if spec.qbs_from_pass_model else parts
 
     def score(
         part: str, eff: dict[str, float], ids: list[str], plays: np.ndarray, pool: str, members: frozenset[str]
@@ -461,7 +470,7 @@ def _war(tables: dict[str, pl.DataFrame], repl: Replacement, effects: Effects, m
             pl.Series("replacement_passer", [p in repl.qb for p in ids]),
             pl.lit(None, dtype=pl.Boolean).alias("replacement_receiver"),
             pl.lit(None, dtype=pl.Boolean).alias("replacement_rusher"),
-            *(s for p in parts for s in score(p, effects[p]["passer_level"], model_id, passes, REPL_QB, repl.qb)),
+            *(s for p in qb_parts for s in score(p, effects[p]["passer_level"], model_id, passes, REPL_QB, repl.qb)),
             *score("rush", effects["qb_rush"]["rusher_level"], model_id, runs, REPL_QB, repl.qb),
         )
     ]
@@ -493,14 +502,15 @@ def _war(tables: dict[str, pl.DataFrame], repl: Replacement, effects: Effects, m
                 *score("rush", effects["main_rush"]["rusher_level"], rush_id, runs, rush_name, rush_set),
             )
         )
-    out = pl.concat(frames, how="diagonal_relaxed").with_columns(
-        pl.lit(None, dtype=pl.Float64).alias(f"{p}_{kind}")
-        for p in ("air", "yac", "pass")
-        if p not in parts
-        for kind in ("ipa", "war")
+    out = pl.concat(frames, how="diagonal_relaxed")
+    out = out.with_columns(
+        pl.lit(None, dtype=pl.Float64).alias(c)
+        for c in (f"{p}_{kind}" for p in ("air", "yac", "pass") for kind in ("ipa", "war"))
+        if c not in out.columns
     )
     if model_set == "split":
-        out = out.with_columns((pl.col("air_war") + pl.col("yac_war")).alias("pass_war"))
+        # the QBs' own pass_war when they come from the pass model; air + yac for everyone else
+        out = out.with_columns(pl.coalesce("pass_war", pl.col("air_war") + pl.col("yac_war")).alias("pass_war"))
     return out.with_columns((pl.col("pass_war") + pl.col("rush_war")).alias("war"))
 
 
@@ -540,7 +550,7 @@ def season_war(
     if repl is None:
         repl = find_replacement(pass_df, rush_df, tables, spec)
     pass_df, rush_df = _relabel(pass_df, rush_df, repl)
-    return _war(tables, repl, _value_added(pass_df, rush_df, spec, fitter), spec.model_set), repl
+    return _war(tables, repl, _value_added(pass_df, rush_df, spec, fitter), spec), repl
 
 
 def resample(pbp: pl.DataFrame, rng: np.random.Generator, spec: PlayerWarSpec) -> pl.DataFrame:

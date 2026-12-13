@@ -619,7 +619,7 @@ incompletions that do; a pass with no target is charged to its passer alone.
 
 **Returns**
 
-pl.DataFrame | pd.DataFrame: One row per season and rated player, sorted by season and descending `war`, nulls last; columns `CFB_PLAYER_WAR_SCHEMA`. `model_set` and `n_teams` (the season's FBS offenses) are on every row. `pass_war` is `air_war + yac_war` in `split` and the pass model's WAR otherwise; `air_*` / `yac_*` are null outside `split` and `pass_*` / `air_*` / `yac_*` hold no receiving value for a QB-only season's receivers (they are not rated). `war = pass_war + rush_war`. A WAR column is null only when a position has no replacement level (too few players in a part season, or every QB at or above 10% of some team's QB plays).
+pl.DataFrame | pd.DataFrame: One row per season and rated player, sorted by season and descending `war`, nulls last; columns `CFB_PLAYER_WAR_SCHEMA`. `model_set` and `n_teams` (the season's FBS offenses) are on every row. `pass_war` is the pass model's WAR, except for receivers in `split`, where it is `air_war + yac_war` (their `pass_ipa` is null); `air_*` / `yac_*` are null for QBs and outside `split`, and `pass_*` / `air_*` / `yac_*` hold no receiving value for a QB-only season's receivers (they are not rated). `war = pass_war + rush_war`. A WAR column is null only when a position has no replacement level (too few players in a part season, or every QB at or above 10% of some team's QB plays).
 
 **Raises**
 

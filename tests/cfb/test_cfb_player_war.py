@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import dataclasses
 import sys
 import warnings
 from pathlib import Path
@@ -96,10 +97,11 @@ def _assert_lme4(fit: object, tag: str, i: int) -> None:
 
 @pytest.mark.parametrize("tag", list(TAGS))
 def test_reml_fits_match_lme4(runs: dict, tag: str) -> None:
-    """Every fit (3 in ``pass``, 4 in ``split``, 2 in ``qb``) equals lme4's: :func:`_assert_lme4`."""
+    """Every fit (3 in ``pass``, 5 in ``split``: air, yac, pass, QB rush, other rush; 2 in ``qb``) equals
+    lme4's: :func:`_assert_lme4`."""
     _, fits = runs[tag]
     n = pl.read_csv(FIXTURES / f"golden_lme4_{tag}_models.csv")["fit"].n_unique()
-    assert len(fits) == n == {"qb": 2, "pass": 3, "split": 4}[TAGS[tag]]
+    assert len(fits) == n == {"qb": 2, "pass": 3, "split": 5}[TAGS[tag]]
     for i, fit in enumerate(fits):
         _assert_lme4(fit, tag, i)
 
@@ -124,12 +126,44 @@ def test_output_schema_and_model_sets(runs: dict) -> None:
         positions = set(war["position"].unique())
         assert positions == ({"QB"} if model_set == "qb" else {"QB", "RB", "WR", "TE"}), tag
         assert war.filter(pl.col("player_id").is_null()).height == 0
-        # the air / yac split exists only in split; pass_war is the sum there
-        split = war.select(pl.col("air_war").null_count() + pl.col("yac_war").null_count()).item()
-        assert (split == 0) == (model_set == "split")
+        # the air / yac split exists only for split receivers; their pass_war is the sum, a QB's is the pass model's
+        qb, rec = war.filter(pl.col("position") == "QB"), war.filter(pl.col("position") != "QB")
+        assert qb["air_war"].null_count() == qb["yac_war"].null_count() == qb.height, tag
+        assert qb["pass_ipa"].null_count() == qb["pass_war"].null_count() == 0, tag
+        split = rec.select(pl.col("air_war").null_count() + pl.col("yac_war").null_count()).item()
+        assert (rec.height > 0 and split == 0) == (model_set == "split"), tag
         if model_set == "split":
-            assert war["pass_war"].to_numpy() == pytest.approx((war["air_war"] + war["yac_war"]).to_numpy())
+            assert rec["pass_ipa"].null_count() == rec.height
+            assert rec["pass_war"].to_numpy() == pytest.approx((rec["air_war"] + rec["yac_war"]).to_numpy())
         assert war["war"].to_numpy() == pytest.approx((war["pass_war"] + war["rush_war"]).to_numpy())
+
+
+def test_split_rates_qbs_from_the_pass_model() -> None:
+    """In ``split`` (``qbs_from_pass_model``), a QB's ``pass_*`` equal a ``pass`` run's on the same frames and his
+    ``air_*`` / ``yac_*`` are null; receivers' rows equal those of a split run without the switch."""
+    pbp, rosters, sched = _inputs("2026_w01_04")
+    prepared = MODULE._prepare(pbp.select(MODULE.PBP_COLUMNS).with_row_index("_row"), MODULE._fbs_flags(sched))
+    split = MODULE._derive_air_yac_wpa(prepared)
+    pass_df, rush_df = MODULE._model_frames(split, MODULE._positions_frame(rosters), "split")
+    n = pl.concat([pass_df["posteam"], rush_df["posteam"]]).n_unique()
+    spec = MODULE._spec("split", n, MODULE._coverage_depth(pass_df, rush_df, "split", n))
+    assert spec.qbs_from_pass_model
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        on, repl = MODULE._season_war(pass_df, rush_df, None, spec)
+        off, _ = MODULE._season_war(pass_df, rush_df, repl, dataclasses.replace(spec, qbs_from_pass_model=False))
+        one, _ = MODULE._season_war(pass_df, rush_df, repl, dataclasses.replace(spec, model_set="pass"))
+    key = ["position", "player_id"]
+    qb = on.filter(pl.col("position") == "QB").sort(key)
+    want = one.filter(pl.col("position") == "QB").sort(key)
+    assert qb.height > 20 and qb["player_id"].to_list() == want["player_id"].to_list()
+    assert qb.select(pl.col("air_ipa", "air_war", "yac_ipa", "yac_war").is_null().all()).row(0) == (True,) * 4
+    for c in ("pass_ipa", "pass_war", "rush_war", "war"):
+        np.testing.assert_allclose(qb[c].to_numpy(), want[c].to_numpy(), rtol=0, atol=1e-12, err_msg=c)
+    assert qb["pass_war"].std() > 0  # the pass model is fit, not a constant
+    rec = on.filter(pl.col("position") != "QB").sort(key)
+    assert rec.height > 100
+    assert rec.select(off.columns).equals(off.filter(pl.col("position") != "QB").sort(key))
 
 
 def test_auto_one_model_set_per_season_and_explicit_raises() -> None:
@@ -180,10 +214,10 @@ def test_bad_inputs_and_empty() -> None:
 
 def test_no_target_interception_lowers_its_passer(monkeypatch: pytest.MonkeyPatch) -> None:
     """A pass with no target (every CFB interception) stays in the pass frame under ``No_target`` and is
-    charged to its passer: his ``air_ipa`` is lower than in a copy of the model frame without that play.
-    (Dropping the pbp row would not test it: the chained WPA hands the swing to the play before.) 2026,
-    where every passer SD is positive."""
-    pbp, rosters, sched = _inputs("2026_w01_04", max_week=2)
+    charged to its passer: his ``pass_ipa`` is lower than in a copy of the model frame without that play.
+    (Dropping the pbp row would not test it: the chained WPA hands the swing to the play before.) 2026 weeks
+    1-4: the pass model's passer SD is 0 over weeks 1-2."""
+    pbp, rosters, sched = _inputs("2026_w01_04")
     prepared = MODULE._prepare(pbp.select(MODULE.PBP_COLUMNS).with_row_index("_row"), MODULE._fbs_flags(sched))
     split = MODULE._derive_air_yac_wpa(prepared)
     pass_df, rush_df = MODULE._model_frames(split, MODULE._positions_frame(rosters), "split")
@@ -203,8 +237,8 @@ def test_no_target_interception_lowers_its_passer(monkeypatch: pytest.MonkeyPatc
         base = cfb_player_war(pbp, rosters, sched)
         monkeypatch.setattr(MODULE, "_model_frames", without_pick)
         dropped = cfb_player_war(pbp, rosters, sched)
-    before = base.filter(pl.col("player_id") == passer)["air_ipa"].item()
-    after = dropped.filter(pl.col("player_id") == passer)["air_ipa"].item()
+    before = base.filter(pl.col("player_id") == passer)["pass_ipa"].item()
+    after = dropped.filter(pl.col("player_id") == passer)["pass_ipa"].item()
     assert after > before
     # nobody is credited with a target for it, and its passer with an attempt
     tables = CORE._position_tables(pass_df, rush_df, "split")

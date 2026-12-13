@@ -13,7 +13,8 @@ The method is nflWAR's (Yurko, Ventura and Horowitz 2019, JQAS 15(3)), as
    ``home_wp_before_naive`` minus its own, so a game's WPA sums to its result minus the opening WP; the
    release's ``wpa_naive`` does not (its median game misses by 0.04-0.05).
 3. **Model set by season** (``model_set``). ``split`` fits nflWAR's four models: air WPA, yards-after-catch WPA,
-   QB rushing and other rushing. ``pass`` merges air and yards after catch into one model of the whole play's
+   QB rushing and other rushing, and rates receivers from them; it also fits the ``pass`` model and rates QBs
+   from that alone, so their ``air_*`` and ``yac_*`` are null. ``pass`` merges air and yards after catch into one model of the whole play's
    WPA. ``qb`` fits the pass and QB-rush models and rates QBs only. ``split`` needs air yards on at least half
    the season's completions (ESPN has them from 2025 Week 9; the 2025 season as a whole falls short) and
    ``pass`` needs roster positions (2014 on; before that ESPN rosters list every player as ``-``).
@@ -233,6 +234,8 @@ def _spec(model_set: str, n_teams: int, depth: dict[str, float]) -> PlayerWarSpe
         team_col="pos_team_id",
         game_col="game_key",
         drive_col="drive_key",
+        # the split air model puts starters below the low-leverage replacement QBs (model card, README)
+        qbs_from_pass_model=model_set == "split",
     )
 
 
@@ -940,8 +943,9 @@ def cfb_player_war(
     Returns:
         pl.DataFrame | pd.DataFrame: One row per season and rated player, sorted by season and descending ``war``,
         nulls last; columns ``CFB_PLAYER_WAR_SCHEMA``. ``model_set`` and ``n_teams`` (the season's FBS offenses)
-        are on every row. ``pass_war`` is ``air_war + yac_war`` in ``split`` and the pass model's WAR otherwise;
-        ``air_*`` / ``yac_*`` are null outside ``split`` and ``pass_*`` / ``air_*`` / ``yac_*`` hold no receiving
+        are on every row. ``pass_war`` is the pass model's WAR, except for receivers in ``split``, where it is
+        ``air_war + yac_war`` (their ``pass_ipa`` is null); ``air_*`` / ``yac_*`` are null for QBs and outside
+        ``split``, and ``pass_*`` / ``air_*`` / ``yac_*`` hold no receiving
         value for a QB-only season's receivers (they are not rated). ``war = pass_war + rush_war``. A WAR column
         is null only when a position has no replacement level (too few players in a part season, or every QB
         at or above 10% of some team's QB plays).
