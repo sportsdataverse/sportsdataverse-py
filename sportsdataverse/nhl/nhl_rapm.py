@@ -387,7 +387,8 @@ def nhl_skater_rapm(
         league: ``"nhl"`` or ``"pwhl"`` -- selects the ridge lambda-grid via
             ``LEAGUE_CONSTANTS`` when ``lam`` is not given.
         lam: an explicit ridge penalty; ``None`` selects via game-grouped k-fold CV over
-            ``LEAGUE_CONSTANTS[league].rapm_lambda_grid``.
+            ``LEAGUE_CONSTANTS[league].rapm_lambda_grid`` (whole games held out; with a
+            single game the stint is the unit, so its stints fall on both sides of a split).
         as_of: forwarded to ``build_stints`` -- the leakage-boundary cutoff.
         strength_states: restrict the design matrix to these ``strength_state`` values
             (e.g. ``["5v5"]`` for an even-strength-only fit, as used by
