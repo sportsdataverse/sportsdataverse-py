@@ -37,7 +37,7 @@ GET /api/v1/teams/{teamId} — single team detail.
 | `team_code` | String | Internal team code. |
 | `file_code` | String | File code abbreviation. |
 | `abbreviation` | String | Short abbreviation. |
-| `team_name` | String | Team name. |
+| `team_name` | String | Team nickname without the location. |
 | `location_name` | String | Team location (city). |
 | `first_year_of_play` | String | First year the franchise played. |
 | `short_name` | String | Short display name. |

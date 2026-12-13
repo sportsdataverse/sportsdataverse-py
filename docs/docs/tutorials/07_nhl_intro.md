@@ -61,7 +61,7 @@ are the **premium native NHL feed** — start there.
 | [`espn_nhl_teams`](../nhl/reference/additional/espn.md#espn_nhl_teams) | ESPN team directory | ESPN |
 | [`espn_nhl_schedule`](../nhl/reference/additional/espn.md#espn_nhl_schedule) | ESPN schedule for a date | ESPN |
 | [`espn_nhl_pbp`](../nhl/reference/additional/espn.md#espn_nhl_pbp) | ESPN play-by-play (a dict) | ESPN |
-| [`espn_nhl_standings`](../nhl/reference/site.md#espn_nhl_standings) | ESPN standings | ESPN |
+| [`espn_nhl_standings`](../nhl/reference/site/other.md#espn_nhl_standings) | ESPN standings | ESPN |
 
 
 ## 🔌 Setup
@@ -1103,7 +1103,7 @@ like `401675111`.
 | [`espn_nhl_teams`](../nhl/reference/additional/espn.md#espn_nhl_teams) | ESPN team directory |
 | [`espn_nhl_schedule`](../nhl/reference/additional/espn.md#espn_nhl_schedule) | schedule for a date |
 | [`espn_nhl_pbp`](../nhl/reference/additional/espn.md#espn_nhl_pbp) | play-by-play (a dict) |
-| [`espn_nhl_standings`](../nhl/reference/site.md#espn_nhl_standings) | standings |
+| [`espn_nhl_standings`](../nhl/reference/site/other.md#espn_nhl_standings) | standings |
 
 
 

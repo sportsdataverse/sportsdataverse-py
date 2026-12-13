@@ -23,19 +23,26 @@ toc_max_heading_level: 2
 | [espn_cricket_game_team_leaders](core/game.md#espn_cricket_game_team_leaders) | Deprecated, removed in 0.4.0. Event competitor leaders. |
 | [espn_cricket_game_odds](core/game.md#espn_cricket_game_odds) | Deprecated, removed in 0.4.0. Event odds. |
 | [espn_cricket_game_probabilities](core/game.md#espn_cricket_game_probabilities) | Deprecated, removed in 0.4.0. Event probabilities. |
-| [espn_cricket_game_plays](core/game.md#espn_cricket_game_plays) | Deprecated, removed in 0.4.0. Event plays. |
-| [espn_cricket_game_play](core/game.md#espn_cricket_game_play) | Deprecated, removed in 0.4.0. Event play. |
-| [espn_cricket_game_play_personnel](core/game.md#espn_cricket_game_play_personnel) | Deprecated, removed in 0.4.0. Event play personnel. |
-| [espn_cricket_game_situation](core/game.md#espn_cricket_game_situation) | Deprecated, removed in 0.4.0. Event situation. |
-| [espn_cricket_game_status](core/game.md#espn_cricket_game_status) | Deprecated, removed in 0.4.0. Event status. |
-| [espn_cricket_game_officials](core/game.md#espn_cricket_game_officials) | Deprecated, removed in 0.4.0. Event officials. |
-| [espn_cricket_game_broadcasts](core/game.md#espn_cricket_game_broadcasts) | Deprecated, removed in 0.4.0. Event broadcasts. |
-| [espn_cricket_game_predictor](core/game.md#espn_cricket_game_predictor) | Deprecated, removed in 0.4.0. Event predictor. |
-| [espn_cricket_game_powerindex](core/game.md#espn_cricket_game_powerindex) | Deprecated, removed in 0.4.0. Event power index. |
+| [espn_cricket_game_plays](core/game-2.md#espn_cricket_game_plays) | Deprecated, removed in 0.4.0. Event plays. |
+| [espn_cricket_game_play](core/game-2.md#espn_cricket_game_play) | Deprecated, removed in 0.4.0. Event play. |
+| [espn_cricket_game_play_personnel](core/game-2.md#espn_cricket_game_play_personnel) | Deprecated, removed in 0.4.0. Event play personnel. |
+| [espn_cricket_game_situation](core/game-2.md#espn_cricket_game_situation) | Deprecated, removed in 0.4.0. Event situation. |
+| [espn_cricket_game_status](core/game-2.md#espn_cricket_game_status) | Deprecated, removed in 0.4.0. Event status. |
+| [espn_cricket_game_officials](core/game-2.md#espn_cricket_game_officials) | Deprecated, removed in 0.4.0. Event officials. |
+| [espn_cricket_game_broadcasts](core/game-2.md#espn_cricket_game_broadcasts) | Deprecated, removed in 0.4.0. Event broadcasts. |
+| [espn_cricket_game_predictor](core/game-2.md#espn_cricket_game_predictor) | Deprecated, removed in 0.4.0. Event predictor. |
+| [espn_cricket_game_powerindex](core/game-2.md#espn_cricket_game_powerindex) | Deprecated, removed in 0.4.0. Event power index. |
 | [espn_cricket_game_propbets](core/game-2.md#espn_cricket_game_propbets) | Deprecated, removed in 0.4.0. Event prop bets. |
 | [espn_cricket_game_leaders](core/game-2.md#espn_cricket_game_leaders) | Deprecated, removed in 0.4.0. Event leaders. |
 | [espn_cricket_game_scoringplays](core/game-2.md#espn_cricket_game_scoringplays) | Deprecated, removed in 0.4.0. Event scoring plays. |
 | [espn_cricket_game_official_detail](core/game-2.md#espn_cricket_game_official_detail) | Deprecated, removed in 0.4.0. Event official detail. |
+
+## League
+
+| Function | Summary |
+|---|---|
+| [espn_cricket_league_root](core/league.md#espn_cricket_league_root) | Deprecated, removed in 0.4.0. League root. |
+| [espn_cricket_league_notes](core/league.md#espn_cricket_league_notes) | Deprecated, removed in 0.4.0. League notes. |
 
 ## Player
 
@@ -75,12 +82,12 @@ toc_max_heading_level: 2
 | [espn_cricket_season_teams](core/season.md#espn_cricket_season_teams) | Deprecated, removed in 0.4.0. Season teams. |
 | [espn_cricket_season_team](core/season.md#espn_cricket_season_team) | Deprecated, removed in 0.4.0. Season team. |
 | [espn_cricket_season_players](core/season.md#espn_cricket_season_players) | Deprecated, removed in 0.4.0. Season athletes. |
-| [espn_cricket_season_coaches](core/season.md#espn_cricket_season_coaches) | Deprecated, removed in 0.4.0. Season coaches. |
-| [espn_cricket_season_draft](core/season.md#espn_cricket_season_draft) | Deprecated, removed in 0.4.0. Season draft. |
-| [espn_cricket_season_draft_round_picks](core/season.md#espn_cricket_season_draft_round_picks) | Deprecated, removed in 0.4.0. Season draft round picks. |
-| [espn_cricket_season_futures](core/season.md#espn_cricket_season_futures) | Deprecated, removed in 0.4.0. Season futures. |
-| [espn_cricket_season_freeagents](core/season.md#espn_cricket_season_freeagents) | Deprecated, removed in 0.4.0. Season free agents. |
-| [espn_cricket_season_powerindex](core/season.md#espn_cricket_season_powerindex) | Deprecated, removed in 0.4.0. Season power index. |
+| [espn_cricket_season_coaches](core/season-2.md#espn_cricket_season_coaches) | Deprecated, removed in 0.4.0. Season coaches. |
+| [espn_cricket_season_draft](core/season-2.md#espn_cricket_season_draft) | Deprecated, removed in 0.4.0. Season draft. |
+| [espn_cricket_season_draft_round_picks](core/season-2.md#espn_cricket_season_draft_round_picks) | Deprecated, removed in 0.4.0. Season draft round picks. |
+| [espn_cricket_season_futures](core/season-2.md#espn_cricket_season_futures) | Deprecated, removed in 0.4.0. Season futures. |
+| [espn_cricket_season_freeagents](core/season-2.md#espn_cricket_season_freeagents) | Deprecated, removed in 0.4.0. Season free agents. |
+| [espn_cricket_season_powerindex](core/season-2.md#espn_cricket_season_powerindex) | Deprecated, removed in 0.4.0. Season power index. |
 | [espn_cricket_season_powerindex_leaders](core/season-2.md#espn_cricket_season_powerindex_leaders) | Deprecated, removed in 0.4.0. Season power index leaders. |
 | [espn_cricket_season_awards](core/season-2.md#espn_cricket_season_awards) | Deprecated, removed in 0.4.0. Season awards. |
 
@@ -88,7 +95,6 @@ toc_max_heading_level: 2
 
 | Function | Summary |
 |---|---|
-| [espn_cricket_league_root](core/other.md#espn_cricket_league_root) | Deprecated, removed in 0.4.0. League root. |
 | [espn_cricket_seasons](core/other.md#espn_cricket_seasons) | Deprecated, removed in 0.4.0. Seasons. |
 | [espn_cricket_games](core/other.md#espn_cricket_games) | Deprecated, removed in 0.4.0. Events. |
 | [espn_cricket_game](core/other.md#espn_cricket_game) | Deprecated, removed in 0.4.0. Event. |
@@ -108,5 +114,4 @@ toc_max_heading_level: 2
 | [espn_cricket_award](core/other.md#espn_cricket_award) | Deprecated, removed in 0.4.0. Award. |
 | [espn_cricket_standings_core](core/other.md#espn_cricket_standings_core) | Deprecated, removed in 0.4.0. Standings core. |
 | [espn_cricket_leaders_core](core/other.md#espn_cricket_leaders_core) | Deprecated, removed in 0.4.0. All-time league leaders. ESPN ignores `season` here (nba with and without `season=2015` returned the same career totals, … |
-| [espn_cricket_league_notes](core/other.md#espn_cricket_league_notes) | Deprecated, removed in 0.4.0. League notes. |
 | [espn_cricket_talentpicks](core/other.md#espn_cricket_talentpicks) | Deprecated, removed in 0.4.0. Talentpicks. |

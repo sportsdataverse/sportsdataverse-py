@@ -44,43 +44,43 @@ One game's espn.com play-by-play page data. The gamepackageJSON block is a Site 
 | `ejected` | String | Ejected. |
 | `reason` | String | Reason. |
 | `completions/passing_attempts` | String | Pass completion ratio for the player in the box score, expressed as completions divided by pass attempts. |
-| `passing_yards` | String | Numeric yards by the passer_player_name, including yards gained in pass plays with laterals. This should equal official passing statistics. |
+| `passing_yards` | String | Total passing yards gained by the player in the game. |
 | `yards_per_pass_attempt` | String | Average passing yards gained per pass attempt by the player in the box score. |
 | `passing_touchdowns` | String | Number of touchdown passes thrown by the player in the box score. |
 | `interceptions` | String | The number of interceptions thrown. |
 | `sacks_sack_yards_lost` | String | Combined sack statistics for the player, including sack count and total yards lost by the opposing offense. |
 | `adj_qbr` | String | ESPN's Adjusted Quarterback Rating for the player, measuring overall passing efficiency on a 0-100 scale. |
 | `qb_rating` | String | Traditional passer rating for the quarterback in the box score, calculated from completions, yards, touchdowns, and interceptions. |
-| `rushing_attempts` | String |  |
+| `rushing_attempts` | String | Number of rushing attempts (carries) by the player in the game. |
 | `rushing_yards` | String | Numeric yards by the rusher_player_name, excluding yards gained in rush plays with laterals. This should equal official rushing statistics but could miss yards gained in rush plays with laterals. Please see the description of `lateral_rusher_player_name` for further information. |
-| `yards_per_rush_attempt` | String |  |
+| `yards_per_rush_attempt` | String | Average rushing yards per carry for the player in the game. |
 | `rushing_touchdowns` | String | Number of rushing touchdowns scored by the player in the box score. |
 | `long_rushing` | String | Longest single rushing gain recorded by the player in the game. |
-| `receptions` | String | The number of pass receptions. Lateral receptions officially don't count as reception. |
-| `receiving_yards` | String | Numeric yards by the receiver_player_name, excluding yards gained in pass plays with laterals. This should equal official receiving statistics but could miss yards gained in pass plays with laterals. Please see the description of `lateral_receiver_player_name` for further information. |
+| `receptions` | String | Number of passes the player caught in the game. |
+| `receiving_yards` | String | Total receiving yards gained by the player on catches in the game. |
 | `yards_per_reception` | String | Average receiving yards gained per reception by the player in the box score. |
 | `receiving_touchdowns` | String | Number of receiving touchdowns scored by the player in the box score. |
 | `long_reception` | String | Longest single reception recorded by the player in the game. |
 | `receiving_targets` | String | Number of passing targets directed at the receiver during the game. |
 | `fumbles` | String | Number of fumbles committed by the player in the box score. |
-| `fumbles_lost` | String |  |
-| `fumbles_recovered` | String |  |
+| `fumbles_lost` | String | Number of fumbles by the player that the opponent recovered. |
+| `fumbles_recovered` | String | Number of fumbles the player recovered in the game. |
 | `total_tackles` | String | Total tackles recorded by the player, including both solo and assisted tackles. |
 | `solo_tackles` | String | Number of unassisted tackles recorded by the player in the box score. |
 | `sacks` | String | The Number of times sacked. |
-| `tackles_for_loss` | String |  |
+| `tackles_for_loss` | String | Number of tackles the player made behind the line of scrimmage for a loss of yards. |
 | `passes_defended` | String | Number of pass plays disrupted or broken up by the defensive player in the game. |
 | `qb_hits` | String | Number of times the player made contact with the opposing quarterback after or during a pass attempt. |
 | `defensive_touchdowns` | String | Number of touchdowns scored by the player via defensive plays such as interception or fumble returns. |
-| `interception_yards` | String |  |
+| `interception_yards` | String | Total yards the player gained returning interceptions in the game. |
 | `interception_touchdowns` | String | Number of touchdowns scored by the player on interception return plays. |
-| `kick_returns` | String |  |
-| `kick_return_yards` | String |  |
+| `kick_returns` | String | Number of kickoffs the player returned in the game. |
+| `kick_return_yards` | String | Total yards the player gained on kickoff returns in the game. |
 | `yards_per_kick_return` | String | Average yards gained per kick return by the player in the box score. |
 | `long_kick_return` | String | Longest single kick return yardage recorded by the player in the game. |
 | `kick_return_touchdowns` | String | Number of touchdowns scored on kick returns by the player in the box score. |
-| `punt_returns` | String |  |
-| `punt_return_yards` | String |  |
+| `punt_returns` | String | Number of punts the player returned in the game. |
+| `punt_return_yards` | String | Total yards the player gained on punt returns in the game. |
 | `yards_per_punt_return` | String | Average yards gained per punt return by the player in the box score. |
 | `long_punt_return` | String | Longest single punt return yardage recorded by the player in the game. |
 | `punt_return_touchdowns` | String | Number of touchdowns scored on punt returns by the player in the box score. |
@@ -91,7 +91,7 @@ One game's espn.com play-by-play page data. The gamepackageJSON block is a Site 
 | `punts_inside20` | String | Number of punts by the player that were downed or stopped inside the opposing team's 20-yard line. |
 | `long_punt` | String | Distance of the longest individual punt executed by the player in the game. |
 | `field_goals_made/field_goal_attempts` | String | Field goal conversion ratio for the player, expressed as field goals made divided by attempts. |
-| `field_goal_pct` | String |  |
+| `field_goal_pct` | String | Percentage of field goal attempts the kicker made in the game, as a display string. |
 | `long_field_goal_made` | String | Distance of the longest successful field goal kicked by the player in the game. |
 | `extra_points_made/extra_point_attempts` | String | Extra point conversion ratio for the player, expressed as extra points made divided by attempts. |
 | `total_kicking_points` | String | Total points contributed by the player through field goals and extra points in the game. |
@@ -193,12 +193,12 @@ One game's espn.com play-by-play page data. The gamepackageJSON block is a Site 
 | `team_uid` | String | Team uid. |
 | `team_location` | String | Team location. |
 | `losses` | String | Losses. |
-| `points_against` | String |  |
-| `points_for` | String |  |
-| `ties` | String |  |
+| `points_against` | String | Total points the team has allowed over the standings period. |
+| `points_for` | String | Total points the team has scored over the standings period. |
+| `ties` | String | Number of tied games in the team's record. |
 | `win_percent` | String | Win percent. |
 | `wins` | String | Wins. |
-| `overall` | String |  |
+| `overall` | String | Team's overall record as a display string: wins-losses, or wins-draws-losses in soccer (e.g., "26-7-5"). |
 
 **format**
 
@@ -291,35 +291,35 @@ One game's espn.com play-by-play page data. The gamepackageJSON block is a Site 
 | `id` | Int64 | Id. |
 | `description` | String | Description. |
 | `yards` | Int64 | The number of receiving yards |
-| `is_score` | Boolean |  |
-| `offensive_plays` | Int64 |  |
+| `is_score` | Boolean | Whether the drive ended in a score. |
+| `offensive_plays` | Int64 | Number of offensive plays run during the drive (e.g., 18). |
 | `result` | String | The number of points the home team scored minus the number of points the visiting team scored. Equals h_score - v_score. Is NA for games which haven't yet been played. Convenient for evaluating against the spread bets. |
-| `short_display_result` | String |  |
-| `display_result` | String |  |
-| `plays` | String |  |
+| `short_display_result` | String | Abbreviated result of the drive (e.g., "TD"). |
+| `display_result` | String | Full-text result of the drive (e.g., "Touchdown"). |
+| `plays` | String | JSON-encoded list of the plays that made up the drive. |
 | `team_id` | Int64 | Team id. |
 | `team_name` | String | Full display name of the team. |
 | `team_abbreviation` | String | Team abbreviation. |
 | `team_display_name` | String | Team display name. |
-| `team_short_display_name` | String |  |
+| `team_short_display_name` | String | Short display name of the team on offense for the drive (e.g., "Notre Dame"). |
 | `team_logos` | String | Team logos. |
-| `start_period_type` | String |  |
+| `start_period_type` | String | Type of period in which the drive started (e.g., "quarter"). |
 | `start_period_number` | Int64 | Period or quarter number in which the drive or sequence began. |
 | `start_clock_display_value` | String | Game clock time displayed at the start of the drive or scoring sequence. |
-| `start_yard_line` | Int64 |  |
-| `start_text` | String |  |
-| `end_period_type` | String |  |
+| `start_yard_line` | Int64 | Yard line at which the drive started, measured 0-100 from the home team's goal line, so the home team's own 30 reads 30 and the visitors' own 12 reads 88. |
+| `start_text` | String | Field-position text for where the drive started (e.g., "ND 25"). |
+| `end_period_type` | String | Type of period in which the drive ended (e.g., "quarter"). |
 | `end_period_number` | Int64 | Period or quarter number in which the drive or sequence ended. |
 | `end_clock_display_value` | String | Game clock time displayed at the end of the drive or scoring sequence. |
 | `end_yard_line` | Int64 | String indicating the yardline at the end of the given play consisting of team half and yard line number. |
-| `end_text` | String |  |
+| `end_text` | String | Field-position text for where the drive ended (e.g., "OSU 0"). |
 | `time_elapsed_display_value` | String | Human-readable duration of time elapsed during the drive or scoring sequence. |
 
 **drive_plays**
 
 | col_name | type | description |
 |---|---|---|
-| `drive_id` | Int64 |  |
+| `drive_id` | Int64 | Identifier of the drive that contains the play. |
 | `drive_sequence` | Int64 | Sequential position of the drive within the game's broadcast or play-by-play listing. |
 | `id` | Int64 | Id. |
 | `sequence_number` | String | Sequence number. |
@@ -327,37 +327,37 @@ One game's espn.com play-by-play page data. The gamepackageJSON block is a Site 
 | `away_score` | Int64 | Away score. |
 | `home_score` | Int64 | Home score. |
 | `scoring_play` | Boolean | Scoring play. |
-| `priority` | Boolean |  |
-| `modified` | String |  |
+| `priority` | Boolean | ESPN flag marking whether the play is flagged as a priority (key) play. |
+| `modified` | String | UTC timestamp of the play record's last modification (e.g., "2025-01-21T04:28Z"). |
 | `wallclock` | String | Wallclock. |
 | `team_participants` | String | Teams or participants associated with a specific drive or sequence in the broadcast record. |
-| `is_penalty` | Boolean |  |
-| `stat_yardage` | Int64 |  |
-| `is_turnover` | Boolean |  |
+| `is_penalty` | Boolean | Whether the play was a penalty. |
+| `stat_yardage` | Int64 | Yards gained on the play for statistical purposes; negative for a loss. |
+| `is_turnover` | Boolean | Whether the play resulted in a turnover. |
 | `type_id` | Int64 | Type id. |
 | `type_text` | String | Type text. |
-| `type_abbreviation` | String |  |
+| `type_abbreviation` | String | Abbreviation of the play type (e.g., "K" for kickoff). |
 | `period_number` | Int64 | Period number. |
 | `clock_display_value` | String | Clock display value. |
-| `start_down` | Int64 |  |
-| `start_distance` | Int64 |  |
-| `start_yard_line` | Int64 |  |
-| `start_yards_to_endzone` | Int64 |  |
-| `start_team_id` | Int64 |  |
-| `end_down` | Int64 |  |
-| `end_distance` | Int64 |  |
+| `start_down` | Int64 | Down at the start of the play: 1 to 4, with 0 on kickoffs and conversion tries and -1 where a possession ends. |
+| `start_distance` | Int64 | Yards needed for a first down at the start of the play. |
+| `start_yard_line` | Int64 | Yard line where the play started. |
+| `start_yards_to_endzone` | Int64 | Yards from the line of scrimmage to the end zone at the start of the play. |
+| `start_team_id` | Int64 | ESPN team id of the team in possession at the start of the play. |
+| `end_down` | Int64 | Down at the end of the play: 1 to 4, with 0 on kickoffs and conversion tries and -1 where a possession ends. |
+| `end_distance` | Int64 | Yards needed for a first down at the end of the play. |
 | `end_yard_line` | Int64 | String indicating the yardline at the end of the given play consisting of team half and yard line number. |
-| `end_yards_to_endzone` | Int64 |  |
-| `end_down_distance_text` | String |  |
-| `end_short_down_distance_text` | String |  |
-| `end_possession_text` | String |  |
-| `end_team_id` | Int64 |  |
-| `start_down_distance_text` | String |  |
-| `start_short_down_distance_text` | String |  |
-| `start_possession_text` | String |  |
-| `scoring_type_name` | String |  |
-| `scoring_type_display_name` | String |  |
-| `scoring_type_abbreviation` | String |  |
+| `end_yards_to_endzone` | Int64 | Yards from the ball to the end zone at the end of the play. |
+| `end_down_distance_text` | String | Down, distance and spot at the end of the play (e.g., "1st & 10 at ND 25"). |
+| `end_short_down_distance_text` | String | Short down and distance at the end of the play (e.g., "1st & 10"). |
+| `end_possession_text` | String | Field-position text for the ball at the end of the play (e.g., "ND 25"). |
+| `end_team_id` | Int64 | ESPN team id of the team in possession at the end of the play. |
+| `start_down_distance_text` | String | Down, distance and spot at the start of the play (e.g., "1st & 10 at ND 25"). |
+| `start_short_down_distance_text` | String | Short down and distance at the start of the play (e.g., "1st & 10"). |
+| `start_possession_text` | String | Field-position text for the ball at the start of the play (e.g., "ND 25"). |
+| `scoring_type_name` | String | Machine-readable name of the scoring type for a scoring play (e.g., "touchdown"). |
+| `scoring_type_display_name` | String | Display name of the scoring type for a scoring play (e.g., "Touchdown"). |
+| `scoring_type_abbreviation` | String | Abbreviation of the scoring type for a scoring play (e.g., "TD"). |
 | `point_after_attempt_id` | Int64 |  |
 | `point_after_attempt_text` | String |  |
 | `point_after_attempt_abbreviation` | String |  |
@@ -373,9 +373,9 @@ One game's espn.com play-by-play page data. The gamepackageJSON block is a Site 
 | `home_score` | Int64 | Home score. |
 | `type_id` | Int64 | Type id. |
 | `type_text` | String | Type text. |
-| `type_abbreviation` | String |  |
+| `type_abbreviation` | String | Abbreviation of the scoring play type (e.g., "TD"). |
 | `period_number` | Int64 | Period number. |
-| `clock_value` | Float64 |  |
+| `clock_value` | Float64 | Game clock when the scoring play happened, in seconds remaining in the period (e.g., 315.0). |
 | `clock_display_value` | String | Clock display value. |
 | `team_id` | Int64 | Team id. |
 | `team_uid` | String | Team uid. |
@@ -384,9 +384,9 @@ One game's espn.com play-by-play page data. The gamepackageJSON block is a Site 
 | `team_links` | String | Team links. |
 | `team_logo` | String | Team logo. |
 | `team_logos` | String | Team logos. |
-| `scoring_type_name` | String |  |
-| `scoring_type_display_name` | String |  |
-| `scoring_type_abbreviation` | String |  |
+| `scoring_type_name` | String | Machine-readable name of the scoring type (e.g., "touchdown"). |
+| `scoring_type_display_name` | String | Display name of the scoring type (e.g., "Touchdown"). |
+| `scoring_type_abbreviation` | String | Abbreviation of the scoring type (e.g., "TD"). |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -439,43 +439,43 @@ One game's espn.com box-score page data, parsed like a Site v2 summary. For foot
 | `ejected` | String | Ejected. |
 | `reason` | String | Reason. |
 | `completions/passing_attempts` | String | Pass completion ratio for the player in the box score, expressed as completions divided by pass attempts. |
-| `passing_yards` | String | Numeric yards by the passer_player_name, including yards gained in pass plays with laterals. This should equal official passing statistics. |
+| `passing_yards` | String | Total passing yards gained by the player in the game. |
 | `yards_per_pass_attempt` | String | Average passing yards gained per pass attempt by the player in the box score. |
 | `passing_touchdowns` | String | Number of touchdown passes thrown by the player in the box score. |
 | `interceptions` | String | The number of interceptions thrown. |
 | `sacks_sack_yards_lost` | String | Combined sack statistics for the player, including sack count and total yards lost by the opposing offense. |
 | `adj_qbr` | String | ESPN's Adjusted Quarterback Rating for the player, measuring overall passing efficiency on a 0-100 scale. |
 | `qb_rating` | String | Traditional passer rating for the quarterback in the box score, calculated from completions, yards, touchdowns, and interceptions. |
-| `rushing_attempts` | String |  |
+| `rushing_attempts` | String | Number of rushing attempts (carries) by the player in the game. |
 | `rushing_yards` | String | Numeric yards by the rusher_player_name, excluding yards gained in rush plays with laterals. This should equal official rushing statistics but could miss yards gained in rush plays with laterals. Please see the description of `lateral_rusher_player_name` for further information. |
-| `yards_per_rush_attempt` | String |  |
+| `yards_per_rush_attempt` | String | Average rushing yards per carry for the player in the game. |
 | `rushing_touchdowns` | String | Number of rushing touchdowns scored by the player in the box score. |
 | `long_rushing` | String | Longest single rushing gain recorded by the player in the game. |
-| `receptions` | String | The number of pass receptions. Lateral receptions officially don't count as reception. |
-| `receiving_yards` | String | Numeric yards by the receiver_player_name, excluding yards gained in pass plays with laterals. This should equal official receiving statistics but could miss yards gained in pass plays with laterals. Please see the description of `lateral_receiver_player_name` for further information. |
+| `receptions` | String | Number of passes the player caught in the game. |
+| `receiving_yards` | String | Total receiving yards gained by the player on catches in the game. |
 | `yards_per_reception` | String | Average receiving yards gained per reception by the player in the box score. |
 | `receiving_touchdowns` | String | Number of receiving touchdowns scored by the player in the box score. |
 | `long_reception` | String | Longest single reception recorded by the player in the game. |
 | `receiving_targets` | String | Number of passing targets directed at the receiver during the game. |
 | `fumbles` | String | Number of fumbles committed by the player in the box score. |
-| `fumbles_lost` | String |  |
-| `fumbles_recovered` | String |  |
+| `fumbles_lost` | String | Number of fumbles by the player that the opponent recovered. |
+| `fumbles_recovered` | String | Number of fumbles the player recovered in the game. |
 | `total_tackles` | String | Total tackles recorded by the player, including both solo and assisted tackles. |
 | `solo_tackles` | String | Number of unassisted tackles recorded by the player in the box score. |
 | `sacks` | String | The Number of times sacked. |
-| `tackles_for_loss` | String |  |
+| `tackles_for_loss` | String | Number of tackles the player made behind the line of scrimmage for a loss of yards. |
 | `passes_defended` | String | Number of pass plays disrupted or broken up by the defensive player in the game. |
 | `qb_hits` | String | Number of times the player made contact with the opposing quarterback after or during a pass attempt. |
 | `defensive_touchdowns` | String | Number of touchdowns scored by the player via defensive plays such as interception or fumble returns. |
-| `interception_yards` | String |  |
+| `interception_yards` | String | Total yards the player gained returning interceptions in the game. |
 | `interception_touchdowns` | String | Number of touchdowns scored by the player on interception return plays. |
-| `kick_returns` | String |  |
-| `kick_return_yards` | String |  |
+| `kick_returns` | String | Number of kickoffs the player returned in the game. |
+| `kick_return_yards` | String | Total yards the player gained on kickoff returns in the game. |
 | `yards_per_kick_return` | String | Average yards gained per kick return by the player in the box score. |
 | `long_kick_return` | String | Longest single kick return yardage recorded by the player in the game. |
 | `kick_return_touchdowns` | String | Number of touchdowns scored on kick returns by the player in the box score. |
-| `punt_returns` | String |  |
-| `punt_return_yards` | String |  |
+| `punt_returns` | String | Number of punts the player returned in the game. |
+| `punt_return_yards` | String | Total yards the player gained on punt returns in the game. |
 | `yards_per_punt_return` | String | Average yards gained per punt return by the player in the box score. |
 | `long_punt_return` | String | Longest single punt return yardage recorded by the player in the game. |
 | `punt_return_touchdowns` | String | Number of touchdowns scored on punt returns by the player in the box score. |
@@ -486,7 +486,7 @@ One game's espn.com box-score page data, parsed like a Site v2 summary. For foot
 | `punts_inside20` | String | Number of punts by the player that were downed or stopped inside the opposing team's 20-yard line. |
 | `long_punt` | String | Distance of the longest individual punt executed by the player in the game. |
 | `field_goals_made/field_goal_attempts` | String | Field goal conversion ratio for the player, expressed as field goals made divided by attempts. |
-| `field_goal_pct` | String |  |
+| `field_goal_pct` | String | Percentage of field goal attempts the kicker made in the game, as a display string. |
 | `long_field_goal_made` | String | Distance of the longest successful field goal kicked by the player in the game. |
 | `extra_points_made/extra_point_attempts` | String | Extra point conversion ratio for the player, expressed as extra points made divided by attempts. |
 | `total_kicking_points` | String | Total points contributed by the player through field goals and extra points in the game. |
@@ -588,12 +588,12 @@ One game's espn.com box-score page data, parsed like a Site v2 summary. For foot
 | `team_uid` | String | Team uid. |
 | `team_location` | String | Team location. |
 | `losses` | String | Losses. |
-| `points_against` | String |  |
-| `points_for` | String |  |
-| `ties` | String |  |
+| `points_against` | String | Total points the team has allowed over the standings period. |
+| `points_for` | String | Total points the team has scored over the standings period. |
+| `ties` | String | Number of tied games in the team's record. |
 | `win_percent` | String | Win percent. |
 | `wins` | String | Wins. |
-| `overall` | String |  |
+| `overall` | String | Team's overall record as a display string: wins-losses, or wins-draws-losses in soccer (e.g., "26-7-5"). |
 
 **format**
 
@@ -686,35 +686,35 @@ One game's espn.com box-score page data, parsed like a Site v2 summary. For foot
 | `id` | Int64 | Id. |
 | `description` | String | Description. |
 | `yards` | Int64 | The number of receiving yards |
-| `is_score` | Boolean |  |
-| `offensive_plays` | Int64 |  |
+| `is_score` | Boolean | Whether the drive ended in a score. |
+| `offensive_plays` | Int64 | Number of offensive plays run during the drive (e.g., 18). |
 | `result` | String | The number of points the home team scored minus the number of points the visiting team scored. Equals h_score - v_score. Is NA for games which haven't yet been played. Convenient for evaluating against the spread bets. |
-| `short_display_result` | String |  |
-| `display_result` | String |  |
-| `plays` | String |  |
+| `short_display_result` | String | Abbreviated result of the drive (e.g., "TD"). |
+| `display_result` | String | Full-text result of the drive (e.g., "Touchdown"). |
+| `plays` | String | JSON-encoded list of the plays that made up the drive. |
 | `team_id` | Int64 | Team id. |
 | `team_name` | String | Full display name of the team. |
 | `team_abbreviation` | String | Team abbreviation. |
 | `team_display_name` | String | Team display name. |
-| `team_short_display_name` | String |  |
+| `team_short_display_name` | String | Short display name of the team on offense for the drive (e.g., "Notre Dame"). |
 | `team_logos` | String | Team logos. |
-| `start_period_type` | String |  |
+| `start_period_type` | String | Type of period in which the drive started (e.g., "quarter"). |
 | `start_period_number` | Int64 | Period or quarter number in which the drive or sequence began. |
 | `start_clock_display_value` | String | Game clock time displayed at the start of the drive or scoring sequence. |
-| `start_yard_line` | Int64 |  |
-| `start_text` | String |  |
-| `end_period_type` | String |  |
+| `start_yard_line` | Int64 | Yard line at which the drive started, measured 0-100 from the home team's goal line, so the home team's own 30 reads 30 and the visitors' own 12 reads 88. |
+| `start_text` | String | Field-position text for where the drive started (e.g., "ND 25"). |
+| `end_period_type` | String | Type of period in which the drive ended (e.g., "quarter"). |
 | `end_period_number` | Int64 | Period or quarter number in which the drive or sequence ended. |
 | `end_clock_display_value` | String | Game clock time displayed at the end of the drive or scoring sequence. |
 | `end_yard_line` | Int64 | String indicating the yardline at the end of the given play consisting of team half and yard line number. |
-| `end_text` | String |  |
+| `end_text` | String | Field-position text for where the drive ended (e.g., "OSU 0"). |
 | `time_elapsed_display_value` | String | Human-readable duration of time elapsed during the drive or scoring sequence. |
 
 **drive_plays**
 
 | col_name | type | description |
 |---|---|---|
-| `drive_id` | Int64 |  |
+| `drive_id` | Int64 | Identifier of the drive that contains the play. |
 | `drive_sequence` | Int64 | Sequential position of the drive within the game's broadcast or play-by-play listing. |
 | `id` | Int64 | Id. |
 | `sequence_number` | String | Sequence number. |
@@ -722,37 +722,37 @@ One game's espn.com box-score page data, parsed like a Site v2 summary. For foot
 | `away_score` | Int64 | Away score. |
 | `home_score` | Int64 | Home score. |
 | `scoring_play` | Boolean | Scoring play. |
-| `priority` | Boolean |  |
-| `modified` | String |  |
+| `priority` | Boolean | ESPN flag marking whether the play is flagged as a priority (key) play. |
+| `modified` | String | UTC timestamp of the play record's last modification (e.g., "2025-01-21T04:28Z"). |
 | `wallclock` | String | Wallclock. |
 | `team_participants` | String | Teams or participants associated with a specific drive or sequence in the broadcast record. |
-| `is_penalty` | Boolean |  |
-| `stat_yardage` | Int64 |  |
-| `is_turnover` | Boolean |  |
+| `is_penalty` | Boolean | Whether the play was a penalty. |
+| `stat_yardage` | Int64 | Yards gained on the play for statistical purposes; negative for a loss. |
+| `is_turnover` | Boolean | Whether the play resulted in a turnover. |
 | `type_id` | Int64 | Type id. |
 | `type_text` | String | Type text. |
-| `type_abbreviation` | String |  |
+| `type_abbreviation` | String | Abbreviation of the play type (e.g., "K" for kickoff). |
 | `period_number` | Int64 | Period number. |
 | `clock_display_value` | String | Clock display value. |
-| `start_down` | Int64 |  |
-| `start_distance` | Int64 |  |
-| `start_yard_line` | Int64 |  |
-| `start_yards_to_endzone` | Int64 |  |
-| `start_team_id` | Int64 |  |
-| `end_down` | Int64 |  |
-| `end_distance` | Int64 |  |
+| `start_down` | Int64 | Down at the start of the play: 1 to 4, with 0 on kickoffs and conversion tries and -1 where a possession ends. |
+| `start_distance` | Int64 | Yards needed for a first down at the start of the play. |
+| `start_yard_line` | Int64 | Yard line where the play started. |
+| `start_yards_to_endzone` | Int64 | Yards from the line of scrimmage to the end zone at the start of the play. |
+| `start_team_id` | Int64 | ESPN team id of the team in possession at the start of the play. |
+| `end_down` | Int64 | Down at the end of the play: 1 to 4, with 0 on kickoffs and conversion tries and -1 where a possession ends. |
+| `end_distance` | Int64 | Yards needed for a first down at the end of the play. |
 | `end_yard_line` | Int64 | String indicating the yardline at the end of the given play consisting of team half and yard line number. |
-| `end_yards_to_endzone` | Int64 |  |
-| `end_down_distance_text` | String |  |
-| `end_short_down_distance_text` | String |  |
-| `end_possession_text` | String |  |
-| `end_team_id` | Int64 |  |
-| `start_down_distance_text` | String |  |
-| `start_short_down_distance_text` | String |  |
-| `start_possession_text` | String |  |
-| `scoring_type_name` | String |  |
-| `scoring_type_display_name` | String |  |
-| `scoring_type_abbreviation` | String |  |
+| `end_yards_to_endzone` | Int64 | Yards from the ball to the end zone at the end of the play. |
+| `end_down_distance_text` | String | Down, distance and spot at the end of the play (e.g., "1st & 10 at ND 25"). |
+| `end_short_down_distance_text` | String | Short down and distance at the end of the play (e.g., "1st & 10"). |
+| `end_possession_text` | String | Field-position text for the ball at the end of the play (e.g., "ND 25"). |
+| `end_team_id` | Int64 | ESPN team id of the team in possession at the end of the play. |
+| `start_down_distance_text` | String | Down, distance and spot at the start of the play (e.g., "1st & 10 at ND 25"). |
+| `start_short_down_distance_text` | String | Short down and distance at the start of the play (e.g., "1st & 10"). |
+| `start_possession_text` | String | Field-position text for the ball at the start of the play (e.g., "ND 25"). |
+| `scoring_type_name` | String | Machine-readable name of the scoring type for a scoring play (e.g., "touchdown"). |
+| `scoring_type_display_name` | String | Display name of the scoring type for a scoring play (e.g., "Touchdown"). |
+| `scoring_type_abbreviation` | String | Abbreviation of the scoring type for a scoring play (e.g., "TD"). |
 | `point_after_attempt_id` | Int64 |  |
 | `point_after_attempt_text` | String |  |
 | `point_after_attempt_abbreviation` | String |  |
@@ -768,9 +768,9 @@ One game's espn.com box-score page data, parsed like a Site v2 summary. For foot
 | `home_score` | Int64 | Home score. |
 | `type_id` | Int64 | Type id. |
 | `type_text` | String | Type text. |
-| `type_abbreviation` | String |  |
+| `type_abbreviation` | String | Abbreviation of the scoring play type (e.g., "TD"). |
 | `period_number` | Int64 | Period number. |
-| `clock_value` | Float64 |  |
+| `clock_value` | Float64 | Game clock when the scoring play happened, in seconds remaining in the period (e.g., 315.0). |
 | `clock_display_value` | String | Clock display value. |
 | `team_id` | Int64 | Team id. |
 | `team_uid` | String | Team uid. |
@@ -779,9 +779,9 @@ One game's espn.com box-score page data, parsed like a Site v2 summary. For foot
 | `team_links` | String | Team links. |
 | `team_logo` | String | Team logo. |
 | `team_logos` | String | Team logos. |
-| `scoring_type_name` | String |  |
-| `scoring_type_display_name` | String |  |
-| `scoring_type_abbreviation` | String |  |
+| `scoring_type_name` | String | Machine-readable name of the scoring type (e.g., "touchdown"). |
+| `scoring_type_display_name` | String | Display name of the scoring type (e.g., "Touchdown"). |
+| `scoring_type_abbreviation` | String | Abbreviation of the scoring type (e.g., "TD"). |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -821,55 +821,55 @@ espn.com schedule page data, one row per game: up to 7 days starting at `date` (
 | col_name | type | description |
 |---|---|---|
 | `game_id` | Int64 | ESPN event id. |
-| `uid` | String |  |
+| `uid` | String | ESPN universal event identifier in the form s:sport~l:league~e:event (e.g., "s:20~l:23~e:401636892"). |
 | `date` | String | Match start timestamp (ISO 8601, UTC). |
 | `name` | String | Full event name (e.g. 'Team A at Team B'). |
 | `short_name` | String | Abbreviated event name (e.g. 'TA @ TB'). |
 | `season_year` | Int64 | Integer season year ESPN assigns the event (e.g. 2025 for the 2025-26 season). |
 | `season_type` | Int64 | ESPN season-type id of the event's season: 1 preseason, 2 regular season, 3 postseason, 4 offseason for the US leagues; soccer competitions carry their own competition-specific ids (e.g. 13481). |
 | `season_slug` | String | ESPN slug of the event's season type (e.g. 'regular-season', 'post-season'; soccer competitions use their own, such as 'final' or 'torneo-apertura'). |
-| `status_type_id` | Int64 |  |
-| `status_type_name` | String |  |
-| `status_type_state` | String |  |
-| `status_type_completed` | Boolean |  |
-| `status_type_description` | String |  |
-| `status_type_detail` | String |  |
-| `status_type_short_detail` | String |  |
+| `status_type_id` | Int64 | ESPN status-type id for the game's state, stored as an integer (e.g., 3 for final). |
+| `status_type_name` | String | ESPN status-type constant name (e.g., "STATUS_FINAL"). |
+| `status_type_state` | String | Coarse game state: "pre" before the game starts, "in" while it is live, "post" once it is finished. |
+| `status_type_completed` | Boolean | Whether the game has finished (TRUE once the status is final). |
+| `status_type_description` | String | Short human-readable status label (e.g., "Final"). |
+| `status_type_detail` | String | Full status text shown for the game (e.g., "Final"); while live it carries the clock and period. |
+| `status_type_short_detail` | String | Abbreviated status text shown on the scoreboard (e.g., "Final"). |
 | `status_clock` | Float64 | Game clock in seconds as ESPN reports it: time remaining in the period for clock sports, elapsed seconds for soccer (e.g. 5400.0 at full time); 0.0 once a game has ended. |
-| `status_display_clock` | String |  |
+| `status_display_clock` | String | Game clock as ESPN displays it: minutes and seconds in most sports (e.g., "0:00"), seconds with a decimal late in a basketball period (e.g., "0.0"), or elapsed minutes with stoppage time in soccer (e.g., "90'+12'"). |
 | `status_period` | Int64 | Current or final period number (quarter, half, inning or period, depending on the sport). |
 | `neutral_site` | Boolean | Whether the match is played at a neutral venue. |
-| `conference_competition` | Boolean |  |
-| `attendance` | Int64 |  |
-| `venue_id` | Int64 |  |
-| `venue_full_name` | String |  |
-| `venue_city` | String |  |
-| `venue_state` | String |  |
-| `venue_indoor` | Boolean |  |
+| `conference_competition` | Boolean | Whether the game is played between teams of the same conference. |
+| `attendance` | Int64 | Reported attendance at the game, as an integer count of people (e.g., 45310). |
+| `venue_id` | Int64 | ESPN identifier of the venue where the game is played. |
+| `venue_full_name` | String | Full name of the stadium or venue (e.g., "Mountain America Stadium"). |
+| `venue_city` | String | City where the venue is located (e.g., "Tempe"). |
+| `venue_state` | String | State abbreviation of the venue's address (e.g., "AZ"). |
+| `venue_indoor` | Boolean | Whether the venue is indoors (TRUE) or outdoors (FALSE). |
 | `broadcast` | String | Every network name of the competition in feed order, deduped and ", "-joined (an entry with no names gives its market); "" when the game lists no broadcast. |
 | `note` | String | Event note text from the competition (e.g. a series or game label such as 'World Series - Game 1', or a shootout result); an empty string when there is none. |
-| `home_id` | Int64 |  |
-| `home_name` | String |  |
-| `home_abbreviation` | String |  |
-| `home_display_name` | String |  |
-| `home_location` | String |  |
-| `home_color` | String |  |
-| `home_alternate_color` | String |  |
-| `home_logo` | String |  |
+| `home_id` | Int64 | ESPN team id of the home team (e.g., 9). |
+| `home_name` | String | Nickname of the home team without its location (e.g., "Sun Devils"). |
+| `home_abbreviation` | String | Abbreviation of the home team (e.g., "ASU"). |
+| `home_display_name` | String | Full display name of the home team, location plus nickname (e.g., "Arizona State Sun Devils"). |
+| `home_location` | String | Location or school name of the home team (e.g., "Arizona State"). |
+| `home_color` | String | Primary team color of the home team as a hex RGB string without the leading hash (e.g., "ffc627"). |
+| `home_alternate_color` | String | Alternate team color of the home team as a hex RGB string without the leading hash (e.g., "8c1d40"). |
+| `home_logo` | String | URL of the home team's logo image (e.g., "https://a.espncdn.com/i/teamlogos/ncaa/500/9.png"). |
 | `home_score` | String | Home team's score. For cricket, the innings string (e.g. '161/5 (18/20 ov, target 156)'). |
-| `home_winner` | Boolean |  |
-| `home_rank` | String |  |
-| `away_id` | Int64 |  |
-| `away_name` | String |  |
-| `away_abbreviation` | String |  |
-| `away_display_name` | String |  |
-| `away_location` | String |  |
-| `away_color` | String |  |
-| `away_alternate_color` | String |  |
-| `away_logo` | String |  |
+| `home_winner` | Boolean | Whether the home team won the game; TRUE for the winner. |
+| `home_rank` | String | Home team's current curated ranking (e.g., AP/CFP poll position); ESPN uses 99 for unranked teams. |
+| `away_id` | Int64 | ESPN team id of the away team. |
+| `away_name` | String | Nickname of the away team without its location (e.g., "Utes"). |
+| `away_abbreviation` | String | Abbreviation of the away team (e.g., "UTAH"). |
+| `away_display_name` | String | Full display name of the away team, location plus nickname (e.g., "Utah Utes"). |
+| `away_location` | String | Location or school name of the away team (e.g., "Utah"). |
+| `away_color` | String | Primary team color of the away team as a hex RGB string without the leading hash. |
+| `away_alternate_color` | String | Alternate team color of the away team as a hex RGB string without the leading hash. |
+| `away_logo` | String | URL of the away team's logo image. |
 | `away_score` | String | Away team's score. For cricket, the innings string. |
-| `away_winner` | Boolean |  |
-| `away_rank` | String |  |
+| `away_winner` | Boolean | Whether the away team won the game; TRUE for the winner. |
+| `away_rank` | String | Away team's current curated ranking (e.g., AP/CFP poll position); ESPN uses 99 for unranked teams. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -909,55 +909,55 @@ espn.com scoreboard page data for one day (one week for football), one row per g
 | col_name | type | description |
 |---|---|---|
 | `game_id` | Int64 | ESPN event id. |
-| `uid` | String |  |
+| `uid` | String | ESPN universal event identifier in the form s:sport~l:league~e:event (e.g., "s:20~l:23~e:401636892"). |
 | `date` | String | Match start timestamp (ISO 8601, UTC). |
 | `name` | String | Full event name (e.g. 'Team A at Team B'). |
 | `short_name` | String | Abbreviated event name (e.g. 'TA @ TB'). |
 | `season_year` | Int64 | Integer season year ESPN assigns the event (e.g. 2025 for the 2025-26 season). |
 | `season_type` | Int64 | ESPN season-type id of the event's season: 1 preseason, 2 regular season, 3 postseason, 4 offseason for the US leagues; soccer competitions carry their own competition-specific ids (e.g. 13481). |
 | `season_slug` | String | ESPN slug of the event's season type (e.g. 'regular-season', 'post-season'; soccer competitions use their own, such as 'final' or 'torneo-apertura'). |
-| `status_type_id` | Int64 |  |
-| `status_type_name` | String |  |
-| `status_type_state` | String |  |
-| `status_type_completed` | Boolean |  |
-| `status_type_description` | String |  |
-| `status_type_detail` | String |  |
-| `status_type_short_detail` | String |  |
+| `status_type_id` | Int64 | ESPN status-type id for the game's state, stored as an integer (e.g., 3 for final). |
+| `status_type_name` | String | ESPN status-type constant name (e.g., "STATUS_FINAL"). |
+| `status_type_state` | String | Coarse game state: "pre" before the game starts, "in" while it is live, "post" once it is finished. |
+| `status_type_completed` | Boolean | Whether the game has finished (TRUE once the status is final). |
+| `status_type_description` | String | Short human-readable status label (e.g., "Final"). |
+| `status_type_detail` | String | Full status text shown for the game (e.g., "Final"); while live it carries the clock and period. |
+| `status_type_short_detail` | String | Abbreviated status text shown on the scoreboard (e.g., "Final"). |
 | `status_clock` | Float64 | Game clock in seconds as ESPN reports it: time remaining in the period for clock sports, elapsed seconds for soccer (e.g. 5400.0 at full time); 0.0 once a game has ended. |
-| `status_display_clock` | String |  |
+| `status_display_clock` | String | Game clock as ESPN displays it: minutes and seconds in most sports (e.g., "0:00"), seconds with a decimal late in a basketball period (e.g., "0.0"), or elapsed minutes with stoppage time in soccer (e.g., "90'+12'"). |
 | `status_period` | Int64 | Current or final period number (quarter, half, inning or period, depending on the sport). |
 | `neutral_site` | Boolean | Whether the match is played at a neutral venue. |
-| `conference_competition` | Boolean |  |
-| `attendance` | Int64 |  |
-| `venue_id` | Int64 |  |
-| `venue_full_name` | String |  |
-| `venue_city` | String |  |
-| `venue_state` | String |  |
-| `venue_indoor` | Boolean |  |
+| `conference_competition` | Boolean | Whether the game is played between teams of the same conference. |
+| `attendance` | Int64 | Reported attendance at the game, as an integer count of people (e.g., 45310). |
+| `venue_id` | Int64 | ESPN identifier of the venue where the game is played. |
+| `venue_full_name` | String | Full name of the stadium or venue (e.g., "Mountain America Stadium"). |
+| `venue_city` | String | City where the venue is located (e.g., "Tempe"). |
+| `venue_state` | String | State abbreviation of the venue's address (e.g., "AZ"). |
+| `venue_indoor` | Boolean | Whether the venue is indoors (TRUE) or outdoors (FALSE). |
 | `broadcast` | String | Every network name of the competition in feed order, deduped and ", "-joined (an entry with no names gives its market); "" when the game lists no broadcast. |
 | `note` | String | Event note text from the competition (e.g. a series or game label such as 'World Series - Game 1', or a shootout result); an empty string when there is none. |
-| `home_id` | Int64 |  |
-| `home_name` | String |  |
-| `home_abbreviation` | String |  |
-| `home_display_name` | String |  |
-| `home_location` | String |  |
-| `home_color` | String |  |
-| `home_alternate_color` | String |  |
-| `home_logo` | String |  |
+| `home_id` | Int64 | ESPN team id of the home team (e.g., 9). |
+| `home_name` | String | Nickname of the home team without its location (e.g., "Sun Devils"). |
+| `home_abbreviation` | String | Abbreviation of the home team (e.g., "ASU"). |
+| `home_display_name` | String | Full display name of the home team, location plus nickname (e.g., "Arizona State Sun Devils"). |
+| `home_location` | String | Location or school name of the home team (e.g., "Arizona State"). |
+| `home_color` | String | Primary team color of the home team as a hex RGB string without the leading hash (e.g., "ffc627"). |
+| `home_alternate_color` | String | Alternate team color of the home team as a hex RGB string without the leading hash (e.g., "8c1d40"). |
+| `home_logo` | String | URL of the home team's logo image (e.g., "https://a.espncdn.com/i/teamlogos/ncaa/500/9.png"). |
 | `home_score` | String | Home team's score. For cricket, the innings string (e.g. '161/5 (18/20 ov, target 156)'). |
-| `home_winner` | Boolean |  |
-| `home_rank` | String |  |
-| `away_id` | Int64 |  |
-| `away_name` | String |  |
-| `away_abbreviation` | String |  |
-| `away_display_name` | String |  |
-| `away_location` | String |  |
-| `away_color` | String |  |
-| `away_alternate_color` | String |  |
-| `away_logo` | String |  |
+| `home_winner` | Boolean | Whether the home team won the game; TRUE for the winner. |
+| `home_rank` | String | Home team's current curated ranking (e.g., AP/CFP poll position); ESPN uses 99 for unranked teams. |
+| `away_id` | Int64 | ESPN team id of the away team. |
+| `away_name` | String | Nickname of the away team without its location (e.g., "Utes"). |
+| `away_abbreviation` | String | Abbreviation of the away team (e.g., "UTAH"). |
+| `away_display_name` | String | Full display name of the away team, location plus nickname (e.g., "Utah Utes"). |
+| `away_location` | String | Location or school name of the away team (e.g., "Utah"). |
+| `away_color` | String | Primary team color of the away team as a hex RGB string without the leading hash. |
+| `away_alternate_color` | String | Alternate team color of the away team as a hex RGB string without the leading hash. |
+| `away_logo` | String | URL of the away team's logo image. |
 | `away_score` | String | Away team's score. For cricket, the innings string. |
-| `away_winner` | Boolean |  |
-| `away_rank` | String |  |
+| `away_winner` | Boolean | Whether the away team won the game; TRUE for the winner. |
+| `away_rank` | String | Away team's current curated ranking (e.g., AP/CFP poll position); ESPN uses 99 for unranked teams. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 

@@ -190,6 +190,41 @@ def test_fg_make_prob_decreases_with_distance():
 
 
 @pytest.mark.skipif(not FG_MODEL_AVAILABLE, reason="cfb4th FG model not bundled")
+@pytest.mark.parametrize("era", range(4))
+def test_bundled_fg_model_never_rises_with_distance(era):
+    """Every yard 1-55 in every era (#1632): the 2026-12-01 booster rose at 33 and 44 yards in every era, 56 in the current one."""
+    from xgboost import DMatrix
+
+    from sportsdataverse.cfb import cfb_fourth_down
+
+    booster = cfb_fourth_down.fg_model
+    feats = list(booster.feature_names)
+    assert feats == ["yards_to_goal", "era0", "era1", "era2", "era3"]
+    grid = np.zeros((55, 5))
+    grid[:, 0], grid[:, 1 + era] = np.arange(1, 56), 1.0
+    p = booster.predict(DMatrix(grid, feature_names=feats))
+    assert np.isfinite(p).all()
+    rises = [int(y) + 17 for y, d in zip(range(2, 56), np.diff(p)) if d > 0]
+    assert not rises, f"era{era}: make probability rises at kick distances {rises}"
+
+
+@pytest.mark.skipif(not FG_MODEL_AVAILABLE, reason="cfb4th FG model not bundled")
+def test_bundled_fg_model_was_fit_with_min_child_weight_5():
+    """Leaf hessian cover is >= min_child_weight, and the booster keeps no training params (#1632).
+
+    The smallest leaf is 5.19 here and was 30.23 at the 2026-12-01 min_child_weight 30, so [5, 10)
+    pins 5 against 10 or more.
+    """
+    import re
+
+    from sportsdataverse.cfb import cfb_fourth_down
+
+    dump = "".join(cfb_fourth_down.fg_model.get_dump(with_stats=True))
+    covers = [float(c) for c in re.findall(r"leaf=[^,]+,cover=([0-9.eE+-]+)", dump)]
+    assert covers and 5 <= min(covers) < 10
+
+
+@pytest.mark.skipif(not FG_MODEL_AVAILABLE, reason="cfb4th FG model not bundled")
 def test_fg_make_prob_is_float64():
     # xgboost predicts float32; kept as float32, the 0.9 clamp and fg_wp's (1 - make_prob) round in
     # float32 too (NumPy 2 scalar promotion), ~3e-8 that go_boost multiplies by 100.
@@ -467,8 +502,8 @@ def test_go_wp_is_nan_for_a_play_with_no_yard_line(fourth_down_rows):
 # surface reads (302 rows; 293 with a finite oracle); provenance in
 # tests/cfb/fixtures/README.md. Floors are the values measured on the slice
 # (2026-10-11, `get_4th_down_probs(slice)` vs the cfb4th columns), rounded to the
-# safe side at 1e-4 and never lowered (one exception: the 2026-12-01 retrain re-baselined the bounds
-# noted per row below, on the owner's approval; investigated and re-measured in #1449). The surface is spread-sign-critical (the
+# safe side at 1e-4 and never lowered except on the owner's approval (the 2026-12-01 retrain, the R3 refit and the
+# 2026-12-12 FG refit (#1632) re-baselined the bounds noted per row below; investigated and re-measured in #1449). The surface is spread-sign-critical (the
 # live run: cfbfastR's opposite-sign `spread` collapses go_wp corr to 0.39), which a
 # bounds-only test cannot see; the level floors also catch an affine bias that keeps
 # the correlation at 1.0.
@@ -487,10 +522,13 @@ CFB4TH_FLOORS = {
     # booster on the 2026 holdout): go_wp MAE, go_boost corr and go_boost MAE re-baselined on the owner's approval to
     # the values measured on the refit. This is parity with cfb4th's separate 2014-2020 R model, not a quality bound;
     # R3's holdout gate scores real outcomes. Before R3: go_wp 0.0142 MAE; go_boost 0.7815 corr / 0.9871 MAE.
+    # 2026-12-12 fg_model refit (#1632, owner-approved: monotone in distance, min_child_weight 5): fg_wp MAE and
+    # go_boost MAE re-baselined to the values measured on it (cfb4th scores FG with its own older model).
+    # Before it: fg_wp 0.0157 MAE (0.015679), go_boost 0.9994 MAE (0.999372).
     "go_wp": (0.9981, 0.0143, 0.1136, 290),  # 0.99815 / 0.014229 / 0.113066 (n=293, R3)
-    "fg_wp": (0.9976, 0.0157, 0.1163, 290),  # 0.99769 / 0.015679 / 0.116208 (n=293)
+    "fg_wp": (0.9976, 0.0158, 0.1163, 290),  # 0.99769 / 0.015730 / 0.116208 (n=293, #1632 FG refit)
     "punt_wp": (0.9969, 0.0180, 0.1621, 215),  # 0.99692 / 0.017954 / 0.162050 (n=218)
-    "go_boost": (0.7766, 0.9994, 6.8780, 290),  # 0.77664 / 0.999372 / 6.858381 (first difference, pct-pts; R3)
+    "go_boost": (0.7766, 1.0000, 6.8780, 290),  # 0.77674 / 0.999984 / 6.858381 (first difference, pct-pts; R3, #1632)
 }
 
 

@@ -42,7 +42,7 @@ Release: [espn_cfb_rosters](https://github.com/sportsdataverse/sportsdataverse-d
 | `weight` | Float64 | Listed weight in pounds. Null where ESPN has no figure, which is common outside Division I. |
 | `display_weight` | String | Weight as ESPN renders it for display, e.g. 215 lbs. |
 | `height` | Float64 | Listed height in inches. Null where ESPN has no figure. |
-| `display_height` | String | Height as ESPN renders it for display, e.g. 6' 3\". |
+| `display_height` | String | Height as ESPN renders it for display, e.g. 6' 3". |
 | `age` | Float64 | Athlete's age as of the payload capture, not as of any particular game. Treat it as approximate. |
 | `date_of_birth` | String | Birth date ESPN publishes, as text. Sparsely populated and worth validating before use. |
 | `hand_type` | String | Handedness ESPN records, mostly meaningful for quarterbacks and kickers. |

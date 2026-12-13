@@ -983,7 +983,7 @@ GET /api/v1/venues/{venueId} — single venue detail.
 
 | col_name | type | description |
 |---|---|---|
-| `id` | Int64 | Id. |
+| `id` | Int64 | Numeric identifier of the venue in the source's own id system. |
 | `name` | String | Display name. |
 | `link` | String | API link to the game feed. |
 | `active` | Boolean | Whether the player is currently active. |

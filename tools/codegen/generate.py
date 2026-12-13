@@ -1486,17 +1486,24 @@ def _return_table(schema_name: str | None, league: str | None = None) -> str:
     if not d:
         return ""
 
-    def tbl(cols) -> str:
+    def cell(c: dict, section: str) -> str:
+        stored, name = c.get("description", ""), c.get("name", "")
+        # A frame's column reads its ``<section>.<col>`` manual key first, as the autodoc path and
+        # extract_residual_columns._uncovered do: a drive's ``plays`` and a play's are different.
+        keyed = section and _table_cell_desc(
+            stored, league, f"{section}.{name}", d.get("schema"), r_dict_key=schema_name
+        )
+        return keyed or _table_cell_desc(stored, league, name, d.get("schema"), r_dict_key=schema_name)
+
+    def tbl(cols, section: str = "") -> str:
         head = "| col_name | type | description |\n|---|---|---|\n"
         return head + "".join(
-            f"| `{c['name']}` | {_doc_dtype(c.get('type', ''))} | "
-            f"{_table_cell_desc(c.get('description', ''), league, c.get('name', ''), d.get('schema'), r_dict_key=schema_name)} |\n"
-            for c in cols
+            f"| `{c['name']}` | {_doc_dtype(c.get('type', ''))} | {cell(c, section)} |\n" for c in cols
         )
 
     if d.get("kind") == "frames":
         blocks = [blk for blk in d.get("frames", []) if blk.get("columns")]
-        return "\n".join(f"**{blk['section']}**\n\n{tbl(blk['columns'])}" for blk in blocks)
+        return "\n".join(f"**{blk['section']}**\n\n{tbl(blk['columns'], blk['section'])}" for blk in blocks)
     cols = d.get("columns", [])
     return tbl(cols) if cols else ""
 

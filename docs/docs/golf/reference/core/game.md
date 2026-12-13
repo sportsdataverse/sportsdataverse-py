@@ -27,87 +27,87 @@ Event competition.
 
 | col_name | type | description |
 |---|---|---|
-| `$ref` | String |  |
-| `attendance` | Int64 |  |
-| `boxscore_available` | Boolean |  |
-| `bracket_available` | Boolean |  |
-| `commentary_available` | Boolean |  |
-| `competitors` | String |  |
-| `conference_competition` | Boolean |  |
-| `conversation_available` | Boolean |  |
-| `date` | String |  |
-| `division_competition` | Boolean |  |
-| `gamecast_available` | Boolean |  |
-| `guid` | String |  |
-| `highlights_available` | Boolean |  |
-| `id` | Int64 |  |
-| `lineup_available` | Boolean |  |
-| `links` | String |  |
-| `live_available` | Boolean |  |
-| `necessary` | Boolean |  |
-| `neutral_site` | Boolean |  |
-| `notes` | String |  |
-| `on_watch_espn` | Boolean |  |
-| `pickcenter_available` | Boolean |  |
-| `play_by_play_available` | Boolean |  |
-| `possession_arrow_available` | Boolean |  |
-| `preview_available` | Boolean |  |
-| `recap_available` | Boolean |  |
-| `recent` | Boolean |  |
-| `series` | String |  |
-| `shot_chart_available` | Boolean |  |
-| `summary_available` | Boolean |  |
-| `tickets_available` | Boolean |  |
-| `time_valid` | Boolean |  |
-| `timeouts_available` | Boolean |  |
-| `uid` | String |  |
-| `wallclock_available` | Boolean |  |
-| `boxscore_source_description` | String |  |
-| `boxscore_source_id` | Int64 |  |
-| `boxscore_source_state` | String |  |
-| `broadcasts_$ref` | String |  |
-| `details_$ref` | String |  |
-| `format_overtime_clock` | Float64 |  |
-| `format_overtime_display_name` | String |  |
-| `format_overtime_slug` | String |  |
-| `format_regulation_clock` | Float64 |  |
-| `format_regulation_display_name` | String |  |
-| `format_regulation_periods` | Int64 |  |
-| `format_regulation_slug` | String |  |
-| `game_source_description` | String |  |
-| `game_source_id` | Int64 |  |
-| `game_source_state` | String |  |
-| `linescore_source_description` | String |  |
-| `linescore_source_id` | Int64 |  |
-| `linescore_source_state` | String |  |
-| `odds_$ref` | String |  |
-| `officials_$ref` | String |  |
-| `play_by_play_source_description` | String |  |
-| `play_by_play_source_id` | Int64 |  |
-| `play_by_play_source_state` | String |  |
-| `power_indexes_$ref` | String |  |
-| `predictor_$ref` | String |  |
-| `probabilities_$ref` | String |  |
-| `relevancy_$ref` | String |  |
-| `situation_$ref` | String |  |
-| `stats_source_description` | String |  |
-| `stats_source_id` | Int64 |  |
-| `stats_source_state` | String |  |
-| `status_$ref` | String |  |
-| `type_abbreviation` | String |  |
-| `type_id` | Int64 |  |
-| `type_slug` | String |  |
-| `type_text` | String |  |
-| `type_type` | String |  |
-| `venue_$ref` | String |  |
-| `venue_address_city` | String |  |
-| `venue_address_state` | String |  |
-| `venue_full_name` | String |  |
-| `venue_grass` | Boolean |  |
-| `venue_guid` | String |  |
-| `venue_id` | Int64 |  |
-| `venue_images` | String |  |
-| `venue_indoor` | Boolean |  |
+| `$ref` | String | URL of the ESPN Core API resource for this competition (the event's competition record). |
+| `attendance` | Int64 | Reported number of spectators at the game (e.g., 17341). |
+| `boxscore_available` | Boolean | Whether a boxscore is available for the competition. |
+| `bracket_available` | Boolean | Whether a tournament bracket is available for the competition. |
+| `commentary_available` | Boolean | Whether text commentary is available for the competition. |
+| `competitors` | String | JSON-encoded list of the competing teams, each with its id, uid, home/away designation, order, winner flag, and $ref links to its team, score, linescores, leaders, record, roster and statistics resources. |
+| `conference_competition` | Boolean | Whether the game is played between teams in the same conference. |
+| `conversation_available` | Boolean | Whether a fan conversation or chat feature is available for the competition. |
+| `date` | String | Scheduled start date and time of the competition in UTC, ISO 8601 form (e.g., "2023-11-09T01:00Z"). |
+| `division_competition` | Boolean | Whether the game is played between teams in the same division. |
+| `gamecast_available` | Boolean | Whether the Gamecast live game tracker is available for the competition. |
+| `guid` | String | Globally unique identifier (UUID) ESPN assigns to the competition. |
+| `highlights_available` | Boolean | Whether video highlights are available for the competition. |
+| `id` | Int64 | ESPN numeric identifier of the competition, which matches the event id (e.g., 401584793). |
+| `lineup_available` | Boolean | Whether lineup information is available for the competition. |
+| `links` | String | JSON-encoded list of web links for the competition, each with href, text, short text, language, relation types, and external and premium flags. |
+| `live_available` | Boolean | Whether live coverage is available for the competition. |
+| `necessary` | Boolean | ESPN flag indicating the competition is a necessary game. Its precise meaning is not documented. |
+| `neutral_site` | Boolean | Whether the game is played at a neutral site rather than a team's home venue. |
+| `notes` | String | JSON-encoded list of notes attached to the competition, such as special event headlines. |
+| `on_watch_espn` | Boolean | Whether the game is available to watch on ESPN platforms. |
+| `pickcenter_available` | Boolean | Whether betting odds and pick information (Pickcenter) are available for the competition. |
+| `play_by_play_available` | Boolean | Whether play-by-play data is available for the competition. |
+| `possession_arrow_available` | Boolean | Whether a possession arrow indicator is available for the competition. |
+| `preview_available` | Boolean | Whether a game preview is available for the competition. |
+| `recap_available` | Boolean | Whether a game recap is available for the competition. |
+| `recent` | Boolean | ESPN flag indicating whether the competition is considered recent. |
+| `series` | String | JSON-encoded list of series information for the matchup, including description, title, type, start date, summary (e.g., "MIL leads series 1-0"), total competitions, completion flag, competitor win/tie records, and linked events. |
+| `shot_chart_available` | Boolean | Whether a shot chart is available for the competition. |
+| `summary_available` | Boolean | Whether a game summary is available for the competition. |
+| `tickets_available` | Boolean | Whether ticket information is available for the competition. |
+| `time_valid` | Boolean | Whether the scheduled start time is confirmed as valid. |
+| `timeouts_available` | Boolean | Whether timeout tracking data is available for the competition. |
+| `uid` | String | ESPN universal identifier for the competition (e.g., "s:40~l:46~e:401584793~c:401584793"), encoding sport, league, event and competition. |
+| `wallclock_available` | Boolean | Whether wall-clock time data is available for the competition. |
+| `boxscore_source_description` | String | Description of the data source that supplies the boxscore (e.g., "scrubbed"). |
+| `boxscore_source_id` | Int64 | Numeric identifier of the data source that supplies the boxscore. |
+| `boxscore_source_state` | String | Coverage level of the boxscore data source (e.g., "full"). |
+| `broadcasts_$ref` | String | URL of the ESPN Core API resource listing the broadcasts for this competition. |
+| `details_$ref` | String | URL of the ESPN Core API resource with the play details for this competition. |
+| `format_overtime_clock` | Float64 | Length of an overtime period in seconds (e.g., 300.0). |
+| `format_overtime_display_name` | String | Display name for an overtime period unit (e.g., "Quarter"). |
+| `format_overtime_slug` | String | Slug for the overtime period unit (e.g., "quarter"). |
+| `format_regulation_clock` | Float64 | Length of a regulation period in seconds (e.g., 720.0). |
+| `format_regulation_display_name` | String | Display name for a regulation period unit (e.g., "Quarter"). |
+| `format_regulation_periods` | Int64 | Number of periods in regulation (e.g., 4). |
+| `format_regulation_slug` | String | Slug for the regulation period unit (e.g., "quarter"). |
+| `game_source_description` | String | Description of the data source for the game-level data (e.g., "basic/manual"). |
+| `game_source_id` | Int64 | Numeric identifier of the data source for the game-level data. |
+| `game_source_state` | String | Coverage level of the game data source (e.g., "basic"). |
+| `linescore_source_description` | String | Description of the data source that supplies the linescores (e.g., "basic/manual"). |
+| `linescore_source_id` | Int64 | Numeric identifier of the data source that supplies the linescores. |
+| `linescore_source_state` | String | Coverage level of the linescore data source (e.g., "basic"). |
+| `odds_$ref` | String | URL of the ESPN Core API resource with the betting odds for this competition. |
+| `officials_$ref` | String | URL of the ESPN Core API resource listing the officials for this competition. |
+| `play_by_play_source_description` | String | Description of the data source that supplies play-by-play data (e.g., "feed"). |
+| `play_by_play_source_id` | Int64 | Numeric identifier of the data source that supplies play-by-play data. |
+| `play_by_play_source_state` | String | Coverage level of the play-by-play data source (e.g., "full"). |
+| `power_indexes_$ref` | String | URL of the ESPN Core API resource with the power index ratings for this competition. |
+| `predictor_$ref` | String | URL of the ESPN Core API resource with the matchup predictor for this competition. |
+| `probabilities_$ref` | String | URL of the ESPN Core API resource with the win probabilities for this competition. |
+| `relevancy_$ref` | String | URL of the ESPN Core API resource with the relevancy data for this competition. |
+| `situation_$ref` | String | URL of the ESPN Core API resource with the current game situation for this competition. |
+| `stats_source_description` | String | Description of the data source that supplies statistics (e.g., "scrubbed"). |
+| `stats_source_id` | Int64 | Numeric identifier of the data source that supplies statistics. |
+| `stats_source_state` | String | Coverage level of the statistics data source (e.g., "full"). |
+| `status_$ref` | String | URL of the ESPN Core API resource with the status (clock, period, completion state) of this competition. |
+| `type_abbreviation` | String | Abbreviation of the competition type (e.g., "STD"). |
+| `type_id` | Int64 | Numeric identifier of the competition type (e.g., 1 for standard). |
+| `type_slug` | String | Slug of the competition type (e.g., "standard"). |
+| `type_text` | String | Display label of the competition type (e.g., "Standard"). |
+| `type_type` | String | Type code of the competition (e.g., "standard"). |
+| `venue_$ref` | String | URL of the ESPN Core API resource for the venue hosting this competition. |
+| `venue_address_city` | String | City where the venue is located (e.g., "Milwaukee"). |
+| `venue_address_state` | String | State or region abbreviation where the venue is located (e.g., "WI"). |
+| `venue_full_name` | String | Full name of the venue (e.g., "Fiserv Forum"). |
+| `venue_grass` | Boolean | Whether the venue's playing surface is natural grass. |
+| `venue_guid` | String | Globally unique identifier (UUID) ESPN assigns to the venue. |
+| `venue_id` | Int64 | ESPN numeric identifier of the venue (e.g., 5777). |
+| `venue_images` | String | JSON-encoded list of venue images, each with its URL, alt text, width, height, and relation. |
+| `venue_indoor` | Boolean | Whether the venue is an indoor facility. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -145,20 +145,20 @@ Event competitors.
 
 | col_name | type | description |
 |---|---|---|
-| `$ref` | String |  |
-| `home_away` | String |  |
-| `id` | Int64 |  |
-| `order` | Int64 |  |
-| `type` | String |  |
-| `uid` | String |  |
-| `winner` | Boolean |  |
-| `leaders_$ref` | String |  |
-| `linescores_$ref` | String |  |
-| `record_$ref` | String |  |
-| `roster_$ref` | String |  |
-| `score_$ref` | String |  |
-| `statistics_$ref` | String |  |
-| `team_$ref` | String |  |
+| `$ref` | String | URL of the ESPN Core API event competitor resource for this team in the event's competition. |
+| `home_away` | String | Whether the competitor is the home or away side in this event ("home" or "away"). |
+| `id` | Int64 | ESPN team identifier for the competitor, the same id used in the team resource (e.g., 15). |
+| `order` | Int64 | Zero-based display order of the competitor within the event; the home team is typically 0 and the away team 1. |
+| `type` | String | Kind of competitor entity, e.g. "team". |
+| `uid` | String | ESPN universal identifier for the competitor team, composed of sport, league and team ids (e.g., "s:40~l:46~t:15"). |
+| `winner` | Boolean | Whether this competitor won the event (true for the winner, false for the loser). |
+| `leaders_$ref` | String | URL of the ESPN Core API resource listing this competitor's statistical leaders for the event. |
+| `linescores_$ref` | String | URL of the ESPN Core API resource with this competitor's per-period line scores for the event. |
+| `record_$ref` | String | URL of the ESPN Core API resource with this competitor's win-loss record in the event. |
+| `roster_$ref` | String | URL of the ESPN Core API resource listing the players on this competitor's roster for the event. |
+| `score_$ref` | String | URL of the ESPN Core API resource holding this competitor's final score for the event. |
+| `statistics_$ref` | String | URL of the ESPN Core API resource with this competitor's team statistics for the event. |
+| `team_$ref` | String | URL of the ESPN Core API team resource for this competitor in the given season. |
 | `count` | Int64 | Total items in the ESPN collection across every page (the page envelope's count), the same on every row; more than the row count means this is one page of several (pass the wrapper's limit= or page=). |
 | `page_count` | Int64 | Pages the collection spans at the requested limit (the page envelope's pageCount), the same on every row; above 1 means rows are missing from this frame. |
 
@@ -199,20 +199,20 @@ Event competitor.
 
 | col_name | type | description |
 |---|---|---|
-| `$ref` | String |  |
-| `home_away` | String |  |
-| `id` | Int64 |  |
-| `order` | Int64 |  |
-| `type` | String |  |
-| `uid` | String |  |
-| `winner` | Boolean |  |
-| `leaders_$ref` | String |  |
-| `linescores_$ref` | String |  |
-| `record_$ref` | String |  |
-| `roster_$ref` | String |  |
-| `score_$ref` | String |  |
-| `statistics_$ref` | String |  |
-| `team_$ref` | String |  |
+| `$ref` | String | URL of the ESPN Core API resource for this event competitor (one team's entry in the game), which the row was loaded from. |
+| `home_away` | String | Whether the competitor is the home or the away side in the event (e.g., "home"). |
+| `id` | Int64 | ESPN identifier of the competitor, which is the team's ID within the event. |
+| `order` | Int64 | Display order of the competitor within the event's competitors list, starting at 0. |
+| `type` | String | Kind of competitor entity, e.g. "team" for team sports. |
+| `uid` | String | ESPN universal identifier string for the competitor, composed of sport, league, event and competitor segments. |
+| `winner` | Boolean | True if this competitor won the event, false otherwise. |
+| `leaders_$ref` | String | URL of the ESPN Core API resource listing this competitor's statistical leaders for the event. |
+| `linescores_$ref` | String | URL of the ESPN Core API resource with this competitor's per-period linescores (points scored in each period) for the event. |
+| `record_$ref` | String | URL of the ESPN Core API resource with this competitor's win-loss record entries. |
+| `roster_$ref` | String | URL of the ESPN Core API resource listing this competitor's roster for the event. |
+| `score_$ref` | String | URL of the ESPN Core API resource holding this competitor's score for the event. |
+| `statistics_$ref` | String | URL of the ESPN Core API resource with this competitor's team statistics for the event. |
+| `team_$ref` | String | URL of the ESPN Core API resource for the team this competitor represents. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -339,17 +339,17 @@ Event status.
 
 | col_name | type | description |
 |---|---|---|
-| `$ref` | String |  |
-| `clock` | Float64 |  |
-| `display_clock` | String |  |
-| `period` | Int64 |  |
-| `type_completed` | Boolean |  |
-| `type_description` | String |  |
-| `type_detail` | String |  |
-| `type_id` | Int64 |  |
-| `type_name` | String |  |
-| `type_short_detail` | String |  |
-| `type_state` | String |  |
+| `$ref` | String | URL of the ESPN Core API event status resource for this event (the status of one game). |
+| `clock` | Float64 | Seconds remaining on the game clock in the current period, as a number (e.g., 0.0 when a period has ended). |
+| `display_clock` | String | Game clock formatted for display (e.g., "0.0"). |
+| `period` | Int64 | Number of the period the game is in or ended in (e.g., 4 for the fourth quarter). |
+| `type_completed` | Boolean | Whether the game has finished (true once the status is final). |
+| `type_description` | String | Short description of the event status (e.g., "Final"). |
+| `type_detail` | String | Detailed status text shown for the event (e.g., "Final"). |
+| `type_id` | Int64 | ESPN numeric identifier of the status type (e.g., 3 for a final game). |
+| `type_name` | String | ESPN constant name of the status type (e.g., "STATUS_FINAL"). |
+| `type_short_detail` | String | Abbreviated status text for compact display (e.g., "Final"). |
+| `type_state` | String | Coarse game state: "pre" for not started, "in" for in progress, "post" for finished (e.g., "post"). |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -387,27 +387,27 @@ Event broadcasts.
 
 | col_name | type | description |
 |---|---|---|
-| `channel` | Int64 |  |
-| `lang` | String |  |
-| `partnered` | Boolean |  |
-| `priority` | Int64 |  |
-| `region` | String |  |
-| `slug` | String |  |
-| `station` | String |  |
-| `competition_$ref` | String |  |
-| `market_id` | Int64 |  |
-| `market_type` | String |  |
-| `media_$ref` | String |  |
-| `media_call_letters` | String |  |
-| `media_id` | Int64 |  |
-| `media_logos` | String |  |
-| `media_name` | String |  |
-| `media_short_name` | String |  |
-| `media_slug` | String |  |
-| `type_id` | Int64 |  |
-| `type_long_name` | String |  |
-| `type_short_name` | String |  |
-| `type_slug` | String |  |
+| `channel` | Int64 | ESPN numeric channel identifier for the broadcast outlet carrying the event (e.g., 846). |
+| `lang` | String | Language code of the broadcast (e.g., "en"). |
+| `partnered` | Boolean | Whether the broadcast outlet is flagged as an ESPN partner (true/false). |
+| `priority` | Int64 | Display priority of this broadcast among the event's listings; lower numbers rank first (e.g., 1). |
+| `region` | String | Region code where the broadcast is available (e.g., "us"). |
+| `slug` | String | URL-style slug for this broadcast listing (e.g., "fanduel-sn-wi"). |
+| `station` | String | Station or network label the broadcast airs on (e.g., "FanDuel SN WI"). |
+| `competition_$ref` | String | URL of the ESPN Core API competition resource for the event these broadcasts belong to. |
+| `market_id` | Int64 | ESPN identifier of the broadcast market (e.g., 2). |
+| `market_type` | String | Market the broadcast serves, such as "Home" or "Away" (e.g., "Home"). |
+| `media_$ref` | String | URL of the ESPN Core API media resource describing the broadcasting outlet. |
+| `media_call_letters` | String | Call letters or short station label of the media outlet (e.g., "FanDuel SN WI"). |
+| `media_id` | Int64 | ESPN identifier of the media outlet (e.g., 846). |
+| `media_logos` | String | JSON-encoded list of logo image nodes for the media outlet, each with href, alt, width, height, rel and lastUpdated. |
+| `media_name` | String | Full name of the media outlet (e.g., "FanDuel Sports Network Wisconsin"). |
+| `media_short_name` | String | Abbreviated name of the media outlet (e.g., "FanDuel SN WI"). |
+| `media_slug` | String | URL-style slug for the media outlet (e.g., "fanduel-sports-network-wisconsin"). |
+| `type_id` | Int64 | ESPN identifier of the broadcast type (e.g., 1 for television). |
+| `type_long_name` | String | Full name of the broadcast type (e.g., "Television"). |
+| `type_short_name` | String | Abbreviated name of the broadcast type (e.g., "TV"). |
+| `type_slug` | String | URL-style slug for the broadcast type (e.g., "tv"). |
 | `count` | Int64 | Total items in the ESPN collection across every page (the page envelope's count), the same on every row; more than the row count means this is one page of several (pass the wrapper's limit= or page=). |
 | `page_count` | Int64 | Pages the collection spans at the requested limit (the page envelope's pageCount), the same on every row; above 1 means rows are missing from this frame. |
 

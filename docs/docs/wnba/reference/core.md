@@ -26,15 +26,15 @@ toc_max_heading_level: 2
 | [espn_wnba_game_plays](core/game.md#espn_wnba_game_plays) | Event plays. |
 | [espn_wnba_game_play](core/game.md#espn_wnba_game_play) | Event play. |
 | [espn_wnba_game_play_personnel](core/game.md#espn_wnba_game_play_personnel) | Event play personnel. |
-| [espn_wnba_game_situation](core/game.md#espn_wnba_game_situation) | Event situation. |
-| [espn_wnba_game_status](core/game.md#espn_wnba_game_status) | Event status. |
-| [espn_wnba_game_broadcasts](core/game.md#espn_wnba_game_broadcasts) | Event broadcasts. |
-| [espn_wnba_game_predictor](core/game.md#espn_wnba_game_predictor) | Event predictor. |
-| [espn_wnba_game_powerindex](core/game.md#espn_wnba_game_powerindex) | Event power index. |
-| [espn_wnba_game_propbets](core/game.md#espn_wnba_game_propbets) | Event prop bets. |
-| [espn_wnba_game_leaders](core/game.md#espn_wnba_game_leaders) | Event leaders. |
-| [espn_wnba_game_scoringplays](core/game.md#espn_wnba_game_scoringplays) | Event scoring plays. |
-| [espn_wnba_game_official_detail](core/game.md#espn_wnba_game_official_detail) | Event official detail. |
+| [espn_wnba_game_situation](core/game-2.md#espn_wnba_game_situation) | Event situation. |
+| [espn_wnba_game_status](core/game-2.md#espn_wnba_game_status) | Event status. |
+| [espn_wnba_game_broadcasts](core/game-2.md#espn_wnba_game_broadcasts) | Event broadcasts. |
+| [espn_wnba_game_predictor](core/game-2.md#espn_wnba_game_predictor) | Event predictor. |
+| [espn_wnba_game_powerindex](core/game-2.md#espn_wnba_game_powerindex) | Event power index. |
+| [espn_wnba_game_propbets](core/game-2.md#espn_wnba_game_propbets) | Event prop bets. |
+| [espn_wnba_game_leaders](core/game-2.md#espn_wnba_game_leaders) | Event leaders. |
+| [espn_wnba_game_scoringplays](core/game-2.md#espn_wnba_game_scoringplays) | Event scoring plays. |
+| [espn_wnba_game_official_detail](core/game-2.md#espn_wnba_game_official_detail) | Event official detail. |
 
 ## Player
 
@@ -80,8 +80,8 @@ toc_max_heading_level: 2
 | [espn_wnba_season_futures](core/season.md#espn_wnba_season_futures) | Season futures. |
 | [espn_wnba_season_freeagents](core/season.md#espn_wnba_season_freeagents) | Season free agents. |
 | [espn_wnba_season_powerindex](core/season.md#espn_wnba_season_powerindex) | Season power index. |
-| [espn_wnba_season_powerindex_leaders](core/season.md#espn_wnba_season_powerindex_leaders) | Season power index leaders. |
-| [espn_wnba_season_awards](core/season.md#espn_wnba_season_awards) | Season awards. |
+| [espn_wnba_season_powerindex_leaders](core/season-2.md#espn_wnba_season_powerindex_leaders) | Season power index leaders. |
+| [espn_wnba_season_awards](core/season-2.md#espn_wnba_season_awards) | Season awards. |
 
 ## Other
 

@@ -103,7 +103,7 @@ def safe(label, thunk):
 
 ## 📡 Scoreboard — today's (and recent) matches
 
-[`espn_cricket_scoreboard`](../cricket/reference/site.md#espn_cricket_scoreboard)
+[`espn_cricket_scoreboard`](../cricket/reference/site/other.md#espn_cricket_scoreboard)
 hits the Site v2 scoreboard endpoint for the given `league=` slug.
 By default (``) it routes the payload through
 `parse_cricket_scoreboard` and returns a tidy polars frame.
@@ -198,7 +198,7 @@ if isinstance(raw_board, dict):
 
 ## 🏆 Standings
 
-[`espn_cricket_standings`](../cricket/reference/site.md#espn_cricket_standings)
+[`espn_cricket_standings`](../cricket/reference/site/other.md#espn_cricket_standings)
 returns the league table for a given season. The ESPN cricket standings payload
 uses a `children` hierarchy (groups/divisions) rather than the flat `groups` shape
 used in most other ESPN sports.
@@ -271,7 +271,7 @@ versions of whatever ESPN ships — they vary by tournament format.
 
 ## 🃏 Match summary — the full scorecard
 
-[`espn_cricket_summary`](../cricket/reference/site.md#espn_cricket_summary) is the
+[`espn_cricket_summary`](../cricket/reference/site/other.md#espn_cricket_summary) is the
 richest endpoint: a single call returns **8 frames** that collectively make up the
 entire matchcard.
 
@@ -533,7 +533,7 @@ else:
 
 ## 📰 News
 
-[`espn_cricket_news`](../cricket/reference/site.md#espn_cricket_news)
+[`espn_cricket_news`](../cricket/reference/site/other.md#espn_cricket_news)
 follows the universal wrapper contract — it returns a polars frame by default,
 using the shared `parse_news` parser from
 `_common_espn_parsers`.
