@@ -111,12 +111,15 @@ def _regular_season(loader: Callable[..., pl.DataFrame], seasons: Sequence[int],
 def _record_games(box: pl.DataFrame, seasons: Sequence[int]) -> pl.DataFrame:
     """The box rows of the regular-season record games (the module docstring's exhibition rules)."""
     schedule = pl.concat(
-        [load_wnba_schedule([s]).select("game_id", "season_type", "type_abbreviation") for s in seasons],
+        [load_wnba_schedule([s]).select("game_id", "season", "season_type", "type_abbreviation") for s in seasons],
         how="diagonal_relaxed",
     )
+    have = set(schedule.get_column("season").unique().to_list()) if "season" in schedule.columns else set()
+    if missing := sorted(set(box.get_column("season").unique().to_list()) - have):
+        raise SeasonNotFoundError(f"no WNBA schedule for season(s) {missing}: it types the exhibition games")
     typed = schedule.filter((pl.col("season_type") == 2) & pl.col("type_abbreviation").is_in(_EXHIBITION_TYPES))
-    typed = typed.select(pl.col("game_id").cast(box.schema["game_id"]))
-    return _drop_exhibitions(box).join(typed, on="game_id", how="anti")
+    assert typed.schema["game_id"] == box.schema["game_id"], (typed.schema["game_id"], box.schema["game_id"])
+    return _drop_exhibitions(box).join(typed.select("game_id"), on="game_id", how="anti")
 
 
 def _shot_features(pbp: pl.DataFrame) -> pl.DataFrame:
@@ -126,12 +129,12 @@ def _shot_features(pbp: pl.DataFrame) -> pl.DataFrame:
     count toward the assisted share.
     """
     shots = pbp.filter(
-        (pl.col("shooting_play") == True)  # noqa: E712
+        (pl.col("shooting_play") == True)
         & pl.col("athlete_id_1").is_not_null()
-        & ~pl.col("type_text").str.contains(_FREE_THROW)
+        & ~pl.col("type_text").fill_null("").str.contains(_FREE_THROW)
         & ~pl.col("text").fill_null("").str.contains(_FREE_THROW)
     )
-    made = pl.col("scoring_play") == True  # noqa: E712
+    made = pl.col("scoring_play") == True
     return (
         shots.with_columns(
             pl.col("athlete_id_1").cast(pl.Int64).cast(pl.Utf8).alias("player_id"),
@@ -160,9 +163,21 @@ def wnba_play_style_features(seasons: int | list[int]) -> pl.DataFrame:
         :data:`WNBA_PLAY_STYLE_FEATURES`. Empty input returns that schema with zero rows.
 
     Raises:
-        SeasonNotFoundError: A season before :data:`WNBA_PLAY_STYLE_FIRST_SEASON`.
+        SeasonNotFoundError: A season before :data:`WNBA_PLAY_STYLE_FIRST_SEASON`, or a requested
+            season whose schedule or play-by-play release is missing.
+        ValueError: A qualifier with box attempts and no play-by-play shots.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.wnba import wnba_play_style_features
+            feats = wnba_play_style_features(2025)
+            feats.sort("min", descending=True).head()
+
+    See Also:
+        :func:`wnba_play_styles`: the archetypes assigned from these features.
     """
-    seasons_list = [seasons] if isinstance(seasons, int) else list(seasons)
+    seasons_list = sorted({seasons} if isinstance(seasons, int) else set(seasons))  # a repeat is one season
     if any(s < WNBA_PLAY_STYLE_FIRST_SEASON for s in seasons_list):
         raise SeasonNotFoundError(f"season cannot be less than {WNBA_PLAY_STYLE_FIRST_SEASON}")
     box_cols = [
@@ -213,7 +228,11 @@ def wnba_play_style_features(seasons: int | list[int]) -> pl.DataFrame:
     fga, three = pl.col("field_goals_attempted"), pl.col("three_point_field_goals_attempted")
     counted = (
         agg.join(shots, on=_KEY, how="left")
-        .with_columns((fga * pl.col("pbp_rim") / pl.col("pbp_fga")).alias("fga_rim"))
+        .with_columns(
+            # no attempts in the box: none to split and no makes to be assisted on
+            pl.when(fga == 0).then(0.0).otherwise(fga * pl.col("pbp_rim") / pl.col("pbp_fga")).alias("fga_rim"),
+            pl.when(fga == 0).then(0.0).otherwise(pl.col("assisted_share")).alias("assisted_share"),
+        )
         .with_columns(
             three.alias("fga_three"),
             # a guard (never fires 2006-2026): a rim share above the box's two-point share leaves no mid-range
@@ -234,7 +253,7 @@ def wnba_play_style_features(seasons: int | list[int]) -> pl.DataFrame:
     )
     out = out.select(*_KEY, "team_id", "player", "min", *WNBA_PLAY_STYLE_FEATURES)
     gaps = out.filter(pl.any_horizontal(pl.col(WNBA_PLAY_STYLE_FEATURES).is_null()))
-    if gaps.height:  # a qualifier with box attempts and no play-by-play shots: no rim share to give her
+    if gaps.height:  # box attempts and no play-by-play shots: no rim share to give her (no attempts: all zero)
         raise ValueError(f"{gaps.height} qualifiers have no play-by-play shots: {gaps.select(_KEY).head(5).rows()}")
     return out
 
@@ -290,12 +309,20 @@ def wnba_play_styles(seasons: int | list[int], *, return_as_pandas: bool = False
         ``cluster``, ``dist_to_center``, ``second_archetype`` and ``margin``. Empty input returns
         that schema.
 
+    Raises:
+        SeasonNotFoundError: As :func:`wnba_play_style_features`.
+        ValueError: As :func:`wnba_play_style_features`.
+
     Example:
         Quick start::
 
             from sportsdataverse.wnba import wnba_play_styles
             styles = wnba_play_styles(2026)
             styles.group_by("archetype").len()
+
+    See Also:
+        :func:`wnba_play_style_features`: the features behind the archetypes.
+        :func:`sportsdataverse.mbb.mbb_play_style.mbb_play_styles`: the college version on the same core.
     """
     ids = ["player_id", "season", "team_id", "player", "min"]
     cols = ["player_id", "wnba_player_id", "season", "team_id", "player", "min", *ASSIGN_SCHEMA]

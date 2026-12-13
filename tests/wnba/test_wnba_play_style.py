@@ -176,17 +176,60 @@ def test_a_qualifier_without_play_by_play_shots_raises(monkeypatch):
         _team_features(monkeypatch, shots=_team_shots().filter(pl.col("athlete_id_1") != star))
     with pytest.raises(SeasonNotFoundError, match="2025"):
         _team_features(monkeypatch, shots=pl.DataFrame())
+    with pytest.raises(SeasonNotFoundError, match="schedule"):  # no schedule: the exhibitions can't be told apart
+        _team_features(monkeypatch, schedule=_team_schedule().head(0))
+
+
+def test_edge_rows_neither_abort_nor_double(monkeypatch):
+    """A repeated season is one season; a qualifier with no box attempts gets zero shot shares (not an
+    error); a shooting play with a null type still counts when its text is not a free throw."""
+    base = _team_features(monkeypatch)
+    monkeypatch.setattr(wps, "load_wnba_player_boxscore", lambda seasons: _team_box())
+    assert_frame_equal(wps.wnba_play_style_features([2025, 2025]).sort("player_id"), base.sort("player_id"))
+    box = _team_box().filter(pl.col("season_type") == 2)
+    star = box.group_by("athlete_id").agg(pl.col("minutes").sum()).sort("minutes", descending=True)["athlete_id"][0]
+    shooters = [
+        "field_goals_attempted",
+        "field_goals_made",
+        "three_point_field_goals_attempted",
+        "three_point_field_goals_made",
+    ]
+    no_shots = _team_box().with_columns(
+        [
+            pl.when(pl.col("athlete_id") == star).then(0).otherwise(pl.col(c)).cast(_team_box().schema[c]).alias(c)
+            for c in shooters
+            if c in _team_box().columns
+        ]
+    )
+    shots = _team_shots().filter(pl.col("athlete_id_1") != star)
+    row = _team_features(monkeypatch, box=no_shots, shots=shots).filter(pl.col("player_id") == str(star))
+    assert row.height == 1 and row.select("rim_share", "mid_share", "three_share").row(0) == (0.0, 0.0, 0.0)
+    null_type = _team_shots().with_columns(
+        pl.when(pl.col("shooting_play") & pl.col("type_text").str.contains("(?i)jump"))
+        .then(None)
+        .otherwise(pl.col("type_text"))
+        .alias("type_text")
+    )
+    nulled = _team_features(monkeypatch, shots=null_type)
+    assert_frame_equal(
+        nulled.select("player_id", "three_share", "rim_share").sort("player_id"),
+        base.select("player_id", "three_share", "rim_share").sort("player_id"),
+    )
 
 
 def test_the_qualifier_is_relative_to_its_own_season(monkeypatch):
     """A season with half the minutes everywhere qualifies the same players: the cut is a quarter of that
     season's most minutes, not of every season's."""
-    relabel = lambda df: df.with_columns(pl.lit(2024, dtype=df.schema["season"]).alias("season"))  # noqa: E731
+
+    def relabel(df: pl.DataFrame) -> pl.DataFrame:
+        return df.with_columns(pl.lit(2024, dtype=df.schema["season"]).alias("season"))
+
     half = relabel(_team_box()).with_columns(pl.col("minutes") / 2)
     box, shots = pl.concat([half, _team_box()]), pl.concat([relabel(_team_shots()), _team_shots()])
     monkeypatch.setattr(wps, "load_wnba_player_boxscore", lambda seasons: box.filter(pl.col("season").is_in(seasons)))
     monkeypatch.setattr(wps, "load_wnba_pbp", lambda seasons: shots.filter(pl.col("season").is_in(seasons)))
-    monkeypatch.setattr(wps, "load_wnba_schedule", lambda seasons: _team_schedule())
+    sched = pl.concat([relabel(_team_schedule()), _team_schedule()])
+    monkeypatch.setattr(wps, "load_wnba_schedule", lambda seasons: sched.filter(pl.col("season").is_in(seasons)))
     feats = wps.wnba_play_style_features([2024, 2025])
     by = {s: set(feats.filter(pl.col("season") == s)["player_id"].to_list()) for s in (2024, 2025)}
     assert len(by[2025]) == TEAM_QUALIFIERS and by[2024] == by[2025]
