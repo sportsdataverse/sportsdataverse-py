@@ -40,19 +40,19 @@ no live API). Click any name for the full reference.
 |---|---|---|
 | [`espn_mbb_teams`](../mbb/reference/additional/highlights.md#espn_mbb_teams) | Every D-I team (grab `team_id`s) | 🟥 ESPN ⭐ |
 | [`espn_mbb_schedule`](../mbb/reference/additional/highlights.md#espn_mbb_schedule) | Games + results for a date / window | 🟥 ESPN ⭐ |
-| [`espn_mbb_scoreboard`](../mbb/reference/site.md#espn_mbb_scoreboard) | Rich scoreboard for a date (status, lines, odds) | 🟥 ESPN ⭐ |
-| [`espn_mbb_standings`](../mbb/reference/site.md#espn_mbb_standings) | Conference standings, one row per team | 🟥 ESPN ⭐ |
-| [`espn_mbb_rankings`](../mbb/reference/site.md#espn_mbb_rankings) | AP / Coaches poll (in-season) | 🟥 ESPN ⭐ |
-| [`espn_mbb_summary`](../mbb/reference/site.md#espn_mbb_summary) | Full game summary: box, plays, win prob | 🟥 ESPN ⭐ |
-| [`espn_mbb_team_roster`](../mbb/reference/site.md#espn_mbb_team_roster) | A team's roster | 🟥 ESPN ⭐ |
+| [`espn_mbb_scoreboard`](../mbb/reference/site/other.md#espn_mbb_scoreboard) | Rich scoreboard for a date (status, lines, odds) | 🟥 ESPN ⭐ |
+| [`espn_mbb_standings`](../mbb/reference/site/other.md#espn_mbb_standings) | Conference standings, one row per team | 🟥 ESPN ⭐ |
+| [`espn_mbb_rankings`](../mbb/reference/site/other.md#espn_mbb_rankings) | AP / Coaches poll (in-season) | 🟥 ESPN ⭐ |
+| [`espn_mbb_summary`](../mbb/reference/site/other.md#espn_mbb_summary) | Full game summary: box, plays, win prob | 🟥 ESPN ⭐ |
+| [`espn_mbb_team_roster`](../mbb/reference/site/team.md#espn_mbb_team_roster) | A team's roster | 🟥 ESPN ⭐ |
 | [`espn_mbb_pbp`](../mbb/reference/additional/highlights.md#espn_mbb_pbp) | Event-level play-by-play for a game | 🟥 ESPN ⭐ |
 | [`espn_mbb_game_rosters`](../mbb/reference/additional/highlights.md#espn_mbb_game_rosters) | Who dressed + started for one game | 🟥 ESPN ⭐ |
 | [`espn_mbb_player_stats`](../mbb/reference/additional/highlights.md#espn_mbb_player_stats) | A player's season stat line | 🟥 ESPN ⭐ |
 | [`fox_mbb_league_leaders`](../mbb/reference/additional/fox-sports-api.md#fox_mbb_league_leaders) | Stat leaders (scoring, rebounds, …) | 🦊 Fox ⭐ |
 | [`fox_mbb_standings`](../mbb/reference/additional/fox-sports-api.md#fox_mbb_standings) | Fox conference standings for a team | 🦊 Fox ⭐ |
 | [`fox_mbb_team_roster`](../mbb/reference/additional/fox-sports-api.md#fox_mbb_team_roster) | Fox roster for a team | 🦊 Fox |
-| [`espn_mbb_team_schedule`](../mbb/reference/site.md#espn_mbb_team_schedule) | One team's full season schedule | 🟥 ESPN ⭐ |
-| [`espn_mbb_conferences`](../mbb/reference/site.md#espn_mbb_conferences) | Conference / group catalog | 🟥 ESPN ⭐ |
+| [`espn_mbb_team_schedule`](../mbb/reference/site/team.md#espn_mbb_team_schedule) | One team's full season schedule | 🟥 ESPN ⭐ |
+| [`espn_mbb_conferences`](../mbb/reference/site/other.md#espn_mbb_conferences) | Conference / group catalog | 🟥 ESPN ⭐ |
 | [`load_mbb_schedule`](../mbb/reference/loaders/other.md#load_mbb_schedule) | Whole-season schedule parquet | 📦 loader |
 | [`load_mbb_player_boxscore`](../mbb/reference/loaders/player.md#load_mbb_player_boxscore) | Season player box scores | 📦 loader |
 | [`load_mbb_team_boxscore`](../mbb/reference/loaders/team.md#load_mbb_team_boxscore) | Season team box scores | 📦 loader |
@@ -172,7 +172,7 @@ sched = safe(
 
 ## 📊 The rich scoreboard
 
-[`espn_mbb_scoreboard`](../mbb/reference/site.md#espn_mbb_scoreboard) is the
+[`espn_mbb_scoreboard`](../mbb/reference/site/other.md#espn_mbb_scoreboard) is the
 deluxe version: for a given date it returns status, broadcast, betting lines and
 team line scores — 50 columns wide. Defaults to polars; we peek at a tidy slice.
 
@@ -210,7 +210,7 @@ out
 
 ## 🏆 Conference standings
 
-[`espn_mbb_standings`](../mbb/reference/site.md#espn_mbb_standings) returns one
+[`espn_mbb_standings`](../mbb/reference/site/other.md#espn_mbb_standings) returns one
 row per team for a season with wins, losses, win pct, point differential and
 conference grouping. Great for a quick power look across the league.
 
@@ -314,7 +314,7 @@ out
 ### Recipe 2 — Look up a team's roster 👥 (ESPN)
 
 Grab a `team_id` from `espn_mbb_teams`, then
-[`espn_mbb_team_roster`](../mbb/reference/site.md#espn_mbb_team_roster) returns
+[`espn_mbb_team_roster`](../mbb/reference/site/team.md#espn_mbb_team_roster) returns
 the current roster. Here we resolve UConn (the 2024 champs) by abbreviation so
 the recipe is self-contained.
 
@@ -608,7 +608,7 @@ pbox = sdv.mbb.load_mbb_player_boxscore(seasons=[2024])
 
 ### Recipe 8 — One conference's power board 🏟️ (ESPN, join)
 
-[`espn_mbb_conferences`](../mbb/reference/site.md#espn_mbb_conferences) is the group catalog; [`espn_mbb_standings`](../mbb/reference/site.md#espn_mbb_standings) carries a `group_name` per team. Filter standings to a single league — here the Big 12 — to get a clean intra-conference pecking order.
+[`espn_mbb_conferences`](../mbb/reference/site/other.md#espn_mbb_conferences) is the group catalog; [`espn_mbb_standings`](../mbb/reference/site/other.md#espn_mbb_standings) carries a `group_name` per team. Filter standings to a single league — here the Big 12 — to get a clean intra-conference pecking order.
 
 
 ```python
@@ -664,7 +664,7 @@ out
 
 ### Recipe 9 — A team's full season schedule 🗓️ (ESPN)
 
-[`espn_mbb_team_schedule`](../mbb/reference/site.md#espn_mbb_team_schedule) returns every game on one team's slate for a season — matchup name, week and season type — perfect for building an opponent list. We use UConn's 2024 championship run.
+[`espn_mbb_team_schedule`](../mbb/reference/site/team.md#espn_mbb_team_schedule) returns every game on one team's slate for a season — matchup name, week and season type — perfect for building an opponent list. We use UConn's 2024 championship run.
 
 
 ```python
@@ -848,7 +848,7 @@ pbox_pd["is_dd"] = (pbox_pd[["points", "rebounds", "assists"]] >= 10).sum(axis=1
 
 ## 🧾 One call, the whole game: `espn_mbb_summary`
 
-[`espn_mbb_summary`](../mbb/reference/site.md#espn_mbb_summary) is the Swiss
+[`espn_mbb_summary`](../mbb/reference/site/other.md#espn_mbb_summary) is the Swiss
 army knife — a single `event_id` returns a dict with team & player box scores,
 play-by-play, win probability, leaders, officials and more. Let's grab the team
 box score from that 2024 title game.

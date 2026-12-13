@@ -58,7 +58,7 @@ espn_cfb_teams_site()
 
 ### See Also {#espn_cfb_teams_site-see-also}
 
-- [`espn_cfb_teams_core`](../core/other.md#espn_cfb_teams_core) — the Core v2 index of team `$ref` pointers.
+- [`espn_cfb_teams_core`](../core/team.md#espn_cfb_teams_core) — the Core v2 index of team `$ref` pointers.
 
 ## espn_cfb_team
 
@@ -78,47 +78,47 @@ Team.
 
 | col_name | type | description |
 |---|---|---|
-| `team_abbreviation` | String | Team abbreviation. |
-| `team_alternate_color` | String | Alternate team color. |
-| `team_color` | String | Primary team color. |
-| `team_display_name` | String | Full team display name. |
-| `team_franchise_$ref` | String |  |
-| `team_franchise_abbreviation` | String |  |
-| `team_franchise_color` | String |  |
-| `team_franchise_display_name` | String |  |
-| `team_franchise_id` | Int64 |  |
-| `team_franchise_is_active` | Boolean |  |
-| `team_franchise_location` | String |  |
-| `team_franchise_name` | String |  |
-| `team_franchise_short_display_name` | String |  |
-| `team_franchise_slug` | String |  |
-| `team_franchise_team_$ref` | String |  |
-| `team_franchise_uid` | String |  |
-| `team_franchise_venue_$ref` | String |  |
-| `team_franchise_venue_address_city` | String |  |
-| `team_franchise_venue_address_state` | String |  |
-| `team_franchise_venue_full_name` | String |  |
-| `team_franchise_venue_grass` | Boolean |  |
-| `team_franchise_venue_guid` | String |  |
-| `team_franchise_venue_id` | Int64 |  |
-| `team_franchise_venue_images` | String |  |
-| `team_franchise_venue_indoor` | Boolean |  |
-| `team_franchise_venue_short_name` | String |  |
-| `team_groups_id` | Int64 |  |
-| `team_groups_is_conference` | Boolean |  |
-| `team_groups_parent_id` | Int64 |  |
-| `team_id` | Int64 | ESPN team id. |
-| `team_is_active` | Boolean |  |
-| `team_links` | String |  |
-| `team_location` | String | Team location / school name. |
-| `team_logos` | String |  |
-| `team_name` | String | Team nickname. |
-| `team_next_event` | String |  |
-| `team_record_items` | String |  |
-| `team_short_display_name` | String | Short team display name. |
-| `team_slug` | String | Team slug for the stat row. |
-| `team_standing_summary` | String |  |
-| `team_uid` | String |  |
+| `team_abbreviation` | String | Short uppercase team code used by ESPN (e.g., "CHI"). |
+| `team_alternate_color` | String | Secondary team color as a hex RGB string without the leading hash (e.g., "000000"). |
+| `team_color` | String | Primary team color as a hex RGB string without the leading hash (e.g., "ce1141"). |
+| `team_display_name` | String | Full team name including location and nickname (e.g., "Chicago Bulls"). |
+| `team_franchise_$ref` | String | URL of the ESPN Core API franchise resource the team belongs to. |
+| `team_franchise_abbreviation` | String | Short uppercase code for the franchise, as given on the franchise resource. |
+| `team_franchise_color` | String | Franchise primary color as a hex RGB string without the leading hash. |
+| `team_franchise_display_name` | String | Full franchise name including location and nickname. |
+| `team_franchise_id` | Int64 | ESPN numeric identifier of the franchise. |
+| `team_franchise_is_active` | Boolean | Whether the franchise is currently active (true) or defunct (false). |
+| `team_franchise_location` | String | Location (city or region) portion of the franchise name. |
+| `team_franchise_name` | String | Nickname portion of the franchise name, without the location. |
+| `team_franchise_short_display_name` | String | Shortened display name of the franchise, typically the nickname. |
+| `team_franchise_slug` | String | Lowercase hyphenated URL slug identifying the franchise. |
+| `team_franchise_team_$ref` | String | URL of the ESPN Core API team resource that the franchise currently fields. |
+| `team_franchise_uid` | String | ESPN universal identifier string for the franchise, composed of sport, league and franchise/team ids. |
+| `team_franchise_venue_$ref` | String | URL of the ESPN Core API venue resource for the franchise's home venue. |
+| `team_franchise_venue_address_city` | String | City where the franchise's home venue is located (e.g., "Chicago"). |
+| `team_franchise_venue_address_state` | String | Two-letter state abbreviation where the franchise's home venue is located (e.g., "IL"). |
+| `team_franchise_venue_full_name` | String | Full official name of the franchise's home venue (e.g., "United Center"). |
+| `team_franchise_venue_grass` | Boolean | Whether the franchise's home venue has a natural grass playing surface. |
+| `team_franchise_venue_guid` | String | ESPN globally unique identifier (GUID) of the franchise's home venue. |
+| `team_franchise_venue_id` | Int64 | ESPN numeric identifier of the franchise's home venue. |
+| `team_franchise_venue_images` | String | JSON-encoded list of image nodes (href, width, height, rel) for the franchise's home venue. |
+| `team_franchise_venue_indoor` | Boolean | Whether the franchise's home venue is an indoor facility. |
+| `team_franchise_venue_short_name` | String | Shortened name of the franchise's home venue (e.g., "United Center"). |
+| `team_groups_id` | Int64 | ESPN numeric identifier of the group (such as a division or conference) the team belongs to. |
+| `team_groups_is_conference` | Boolean | Whether the team's group is a conference (true) rather than a division (false). |
+| `team_groups_parent_id` | Int64 | ESPN numeric identifier of the parent group that contains the team's group. |
+| `team_id` | Int64 | ESPN numeric identifier of the team (e.g., 4). |
+| `team_is_active` | Boolean | Whether the team is currently active in the league. |
+| `team_links` | String | JSON-encoded list of ESPN web links for the team (e.g., clubhouse), each with href, rel, text and language. |
+| `team_location` | String | Location portion of the team name, usually the city or region (e.g., "Chicago"). |
+| `team_logos` | String | JSON-encoded list of team logo image nodes, each with href, width, height, rel and last-updated timestamp. |
+| `team_name` | String | Team nickname without the location. |
+| `team_next_event` | String | JSON-encoded list of the team's upcoming scheduled event(s). |
+| `team_record_items` | String | JSON-encoded list of the team's record entries (e.g., overall, home, road), each with a summary and stats. |
+| `team_short_display_name` | String | Shortened team display name, typically the nickname (e.g., "Bulls"). |
+| `team_slug` | String | Lowercase hyphenated URL slug for the team (e.g., "chicago-bulls"). |
+| `team_standing_summary` | String | Text summary of the team's current standing, such as its rank within its division or conference. |
+| `team_uid` | String | ESPN universal identifier string for the team, composed of sport, league and team ids (e.g., "s:40~l:46~t:4"). |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -138,7 +138,7 @@ espn_cfb_team(team_id='4')
 
 ### See Also {#espn_cfb_team-see-also}
 
-- [`espn_cfb_team_core`](../core/other.md#espn_cfb_team_core) — the same team from Core v2.
+- [`espn_cfb_team_core`](../core/team.md#espn_cfb_team_core) — the same team from Core v2.
 
 ## espn_cfb_team_roster
 
@@ -159,7 +159,7 @@ Team roster.
 
 | col_name | type | description |
 |---|---|---|
-| `position_group` | String | Position group of the recruits (e.g. Offensive Line, Defensive Back). |
+| `position_group` | String | Roster section the athlete is listed under, as the payload labels it (e.g., "Pitchers", "offense", "OFFENSE"). |
 | `id` | Int64 | Id. |
 | `uid` | String | Uid. |
 | `guid` | String | Guid. |
@@ -180,9 +180,9 @@ Team roster.
 | `birth_place_city` | String | Birth place city. |
 | `birth_place_state` | String | Birth place state. |
 | `birth_place_country` | String | Birth place country. |
-| `birth_place_display_text` | String |  |
+| `birth_place_display_text` | String | Athlete's birthplace formatted for display, usually city and state or city and country (e.g., "Owasso, OK", "Avesta, SWE"). |
 | `birth_country_alternate_id` | Int64 | Alternate identifier for the athlete's country of birth used in ESPN's country-flag reference system. |
-| `birth_country_abbreviation` | String |  |
+| `birth_country_abbreviation` | String | Abbreviation of the athlete's country of birth (e.g., "USA"). |
 | `college_id` | Int64 | College id. |
 | `college_guid` | String | College guid. |
 | `college_mascot` | String | College mascot. |
@@ -200,14 +200,14 @@ Team roster.
 | `position_display_name` | String | Position display name. |
 | `position_abbreviation` | String | Position abbreviation. |
 | `position_leaf` | Boolean | Position leaf. |
-| `position_parent_id` | Int64 | ESPN id of the parent position. |
-| `position_parent_name` | String |  |
-| `position_parent_display_name` | String |  |
-| `position_parent_abbreviation` | String |  |
-| `position_parent_leaf` | Boolean |  |
+| `position_parent_id` | Int64 | ESPN identifier of the parent position group that the athlete's position belongs to (e.g., 70 for Offense). |
+| `position_parent_name` | String | Name of the parent position group that the athlete's position belongs to (e.g., "Offense"). |
+| `position_parent_display_name` | String | Display name of the parent position group the athlete's position rolls up to (e.g., "Offense"). |
+| `position_parent_abbreviation` | String | Abbreviation of the parent position group (e.g., "OFF"). |
+| `position_parent_leaf` | Boolean | Whether the parent position node is a leaf in ESPN's position hierarchy; false for group-level parents such as Offense. |
 | `experience_years` | Int64 | Experience years. |
-| `experience_display_value` | String |  |
-| `experience_abbreviation` | String |  |
+| `experience_display_value` | String | Athlete's class or experience level as shown on ESPN (e.g., "Sophomore"). |
+| `experience_abbreviation` | String | Abbreviation of the athlete's class or experience level (e.g., "SO"). |
 | `status_id` | Int64 | Status id. |
 | `status_name` | String | Status name. |
 | `status_type` | String | Status type. |

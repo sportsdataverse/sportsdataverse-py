@@ -2296,6 +2296,17 @@ coach:
   stanley_cup: Number of Stanley Cup championships won by the coach as a head coach.
   top100_player_link: URL to the coach's entry on the NHL's Top 100 Players list, if applicable.
   twitter: Twitter (X) handle or URL associated with the coach.
+  $ref: URL of the ESPN Core API coach resource for this coach or manager, including the coach id and a language query parameter.
+  birth_place_city: City where the coach was born (e.g., "Brooklyn").
+  birth_place_state: Two-letter state abbreviation of the coach's birthplace (e.g., "NY").
+  career_records: JSON-encoded list of '$ref' links to the ESPN Core API career record resources for this coach.
+  coach_seasons: JSON-encoded list of '$ref' links to the ESPN Core API coach-season resources, one per season in which the
+    coach managed.
+  experience: Number of years of experience the coach has, as an integer (e.g., 2).
+  first_name: Coach's given name.
+  id: Numeric identifier of the coach in the source's own id system.
+  last_name: Coach's family name.
+  uid: ESPN universal identifier for the coach, combining sport, league and coach ids (e.g., "s:1~l:10~co:1").
 coach_career:
   active_coach: Indicates whether the coach is currently active as an NHL head coach.
   coach_name: Full display name of the NHL head coach.
@@ -11604,7 +11615,7 @@ load_cfb_rosters:
     0 entry means no recruiting profile was matched.
   citizenship: Citizenship ESPN records for the athlete; sparsely populated and mostly present for international players.
   date_of_birth: Birth date ESPN publishes, as text. Sparsely populated and worth validating before use.
-  display_height: Height as ESPN renders it for display, e.g. 6' 3\".
+  display_height: Height as ESPN renders it for display, e.g. 6' 3".
   display_name: Name ESPN shows in most surfaces, generally first plus last.
   display_weight: Weight as ESPN renders it for display, e.g. 215 lbs.
   division: NCAA classification of the athlete's team that season (fbs, fcs, d2, d3, d2_d3, naia), resolved from ESPN's group
@@ -20256,6 +20267,20 @@ transactions:
   status: Transaction status (e.g. 'complete', 'failed').
   transaction_id: Sleeper transaction id, as a string.
   type: Transaction type (e.g. 'waiver', 'free_agent', 'trade').
+  date: Timestamp of the transaction in UTC ISO 8601 form (e.g., "2026-10-06T07:00Z").
+  description: Text summary of the roster move, including the action, player position and player name (e.g., "Waived G Terrell
+    Brown Jr.").
+  team_abbreviation: Short abbreviation of the team involved in the transaction (e.g., "UTAH").
+  team_alternate_color: Secondary brand color of the team as a hex RGB string without the leading hash (e.g., "79a3dc").
+  team_color: Primary brand color of the team as a hex RGB string without the leading hash (e.g., "4e008e").
+  team_display_name: Full display name of the team involved in the transaction, including location and nickname (e.g., "Utah
+    Jazz").
+  team_id: ESPN numeric identifier of the team involved in the transaction (e.g., 26).
+  team_links: JSON-encoded list of ESPN web link nodes for the team, such as its clubhouse page, each with href, text, language
+    and rel.
+  team_location: Location portion of the team's name, usually the city or state (e.g., "Utah").
+  team_logos: JSON-encoded list of logo image nodes for the team, each with href, width, height, rel and last-updated timestamp.
+  team_name: Nickname of the team without the location (e.g., "Jazz").
 trending_adds:
   count: Number of Sleeper leagues that added the player over the lookback window.
 trending_news:
@@ -65366,6 +65391,43 @@ scoreboard:
   status_detail: Human-readable status detail (e.g. 'Final', the over/innings summary).
   status_period: 'Current or final period number (quarter, half, inning or period, depending on the sport).'
   venue: Full name of the venue where the match was played.
+  attendance: Reported attendance at the game, as an integer count of people (e.g., 45310).
+  away_abbreviation: Abbreviation of the away team (e.g., "UTAH").
+  away_alternate_color: Alternate team color of the away team as a hex RGB string without the leading hash.
+  away_color: Primary team color of the away team as a hex RGB string without the leading hash.
+  away_display_name: Full display name of the away team, location plus nickname (e.g., "Utah Utes").
+  away_id: ESPN team id of the away team.
+  away_location: Location or school name of the away team (e.g., "Utah").
+  away_logo: URL of the away team's logo image.
+  away_name: Nickname of the away team without its location (e.g., "Utes").
+  away_rank: Away team's current curated ranking (e.g., AP/CFP poll position); ESPN uses 99 for unranked teams.
+  away_winner: Whether the away team won the game; TRUE for the winner.
+  conference_competition: Whether the game is played between teams of the same conference.
+  home_abbreviation: Abbreviation of the home team (e.g., "ASU").
+  home_alternate_color: Alternate team color of the home team as a hex RGB string without the leading hash (e.g., "8c1d40").
+  home_color: Primary team color of the home team as a hex RGB string without the leading hash (e.g., "ffc627").
+  home_display_name: Full display name of the home team, location plus nickname (e.g., "Arizona State Sun Devils").
+  home_id: ESPN team id of the home team (e.g., 9).
+  home_location: Location or school name of the home team (e.g., "Arizona State").
+  home_logo: URL of the home team's logo image (e.g., "https://a.espncdn.com/i/teamlogos/ncaa/500/9.png").
+  home_name: Nickname of the home team without its location (e.g., "Sun Devils").
+  home_rank: Home team's current curated ranking (e.g., AP/CFP poll position); ESPN uses 99 for unranked teams.
+  home_winner: Whether the home team won the game; TRUE for the winner.
+  status_display_clock: 'Game clock as ESPN displays it: minutes and seconds in most sports (e.g., "0:00"), seconds with a decimal
+    late in a basketball period (e.g., "0.0"), or elapsed minutes with stoppage time in soccer (e.g., "90''+12''").'
+  status_type_completed: Whether the game has finished (TRUE once the status is final).
+  status_type_description: Short human-readable status label (e.g., "Final").
+  status_type_detail: Full status text shown for the game (e.g., "Final"); while live it carries the clock and period.
+  status_type_id: ESPN status-type id for the game's state, stored as an integer (e.g., 3 for final).
+  status_type_name: ESPN status-type constant name (e.g., "STATUS_FINAL").
+  status_type_short_detail: Abbreviated status text shown on the scoreboard (e.g., "Final").
+  status_type_state: 'Coarse game state: "pre" before the game starts, "in" while it is live, "post" once it is finished.'
+  uid: ESPN universal event identifier in the form s:sport~l:league~e:event (e.g., "s:20~l:23~e:401636892").
+  venue_city: City where the venue is located (e.g., "Tempe").
+  venue_full_name: Full name of the stadium or venue (e.g., "Mountain America Stadium").
+  venue_id: ESPN identifier of the venue where the game is played.
+  venue_indoor: Whether the venue is indoors (TRUE) or outdoors (FALSE).
+  venue_state: State abbreviation of the venue's address (e.g., "AZ").
 scoreboardv2:
   pts_ot10: Points scored by the team in overtime period 10.
   pts_ot2: Points scored by the team in overtime period 2.
@@ -65606,6 +65668,7 @@ season_teams:
     an empty string for the leagues where CBS carries no StubHub performer.
   count: Total items in the ESPN collection across every page (the page envelope's count), the same on every row; more than the row count means this is one page of several (pass the wrapper's limit= or page=).
   page_count: Pages the collection spans at the requested limit (the page envelope's pageCount), the same on every row; above 1 means rows are missing from this frame.
+  $ref: URL of the ESPN Core API season-team resource the row links to, i.e. one team's entry within the season (e.g., "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2024/teams/1").
 shiftcharts:
   detail_code: Numeric code identifying the specific detail type or sub-category within the shift or event record.
   event_details: Serialized details describing the on-ice event associated with the shift, such as play type and participants.
@@ -67099,6 +67162,14 @@ standings:
   wild_card_percent: The team's winning percentage in games that count toward wildcard standings positioning.
   win_pctg: Team's overall win percentage (wins divided by games played), as reported by the NHL api-web standings endpoint.
   wins: Number of matches the team has won.
+  home_losses: Number of home games the team has lost.
+  home_ties: Number of home games the team has tied.
+  home_wins: Number of home games the team has won.
+  ot_losses: Number of games the team has lost in overtime, as published in the standings stats.
+  ot_wins: Number of games the team has won in overtime, as published in the standings stats.
+  road_losses: Number of road (away) games the team has lost.
+  road_ties: Number of road (away) games the team has tied.
+  road_wins: Number of road (away) games the team has won.
 summary:
   accurate_crosses: Number of crosses into the opponent's area completed successfully by the team.
   accurate_long_balls: Number of long-ball passes completed successfully by the team during the match.
@@ -67282,6 +67353,104 @@ summary:
   yards_per_reception: Average receiving yards gained per reception by the player in the box score.
   yellow_cards: Total number of yellow cards received by the team during the match.
   ytd_goals: Year-to-date goal total for the player entering or through this game.
+  boxscore_player.field_goal_pct: Percentage of field goal attempts the kicker made in the game, as a display string.
+  boxscore_player.fumbles_lost: Number of fumbles by the player that the opponent recovered.
+  boxscore_player.fumbles_recovered: Number of fumbles the player recovered in the game.
+  boxscore_player.interception_yards: Total yards the player gained returning interceptions in the game.
+  boxscore_player.kick_return_yards: Total yards the player gained on kickoff returns in the game.
+  boxscore_player.kick_returns: Number of kickoffs the player returned in the game.
+  boxscore_player.passing_yards: Total passing yards gained by the player in the game.
+  boxscore_player.punt_return_yards: Total yards the player gained on punt returns in the game.
+  boxscore_player.punt_returns: Number of punts the player returned in the game.
+  boxscore_player.receiving_yards: Total receiving yards gained by the player on catches in the game.
+  boxscore_player.receptions: Number of passes the player caught in the game.
+  boxscore_player.rushing_attempts: Number of rushing attempts (carries) by the player in the game.
+  boxscore_player.tackles_for_loss: Number of tackles the player made behind the line of scrimmage for a loss of yards.
+  boxscore_player.yards_per_rush_attempt: Average rushing yards per carry for the player in the game.
+  broadcasts.lang: Language code of the broadcast (e.g., "en").
+  broadcasts.media_call_letters: Call letters of the broadcast outlet (e.g., "ERADM").
+  broadcasts.media_name: Name of the broadcast outlet or network (e.g., "ESPN Radio").
+  broadcasts.media_short_name: Short name of the broadcast outlet or network (e.g., "ESPN").
+  broadcasts.station: 'Broadcast station or feed as the payload names it: a network or streaming name for most feeds (e.g.,
+    "ESPN+"), a numeric feed id for some radio feeds.'
+  broadcasts.type_long_name: Full label for the broadcast medium (e.g., "Radio").
+  broadcasts.type_short_name: Short label for the broadcast medium (e.g., "TV", "Radio").
+  broadcasts.type_slug: URL-style slug for the broadcast medium (e.g., "radio").
+  drive_plays.drive_id: Identifier of the drive that contains the play.
+  drive_plays.end_distance: Yards needed for a first down at the end of the play.
+  drive_plays.end_down: 'Down at the end of the play: 1 to 4, with 0 on kickoffs and conversion tries and -1 where a possession
+    ends.'
+  drive_plays.end_down_distance_text: Down, distance and spot at the end of the play (e.g., "1st & 10 at ND 25").
+  drive_plays.end_possession_text: Field-position text for the ball at the end of the play (e.g., "ND 25").
+  drive_plays.end_short_down_distance_text: Short down and distance at the end of the play (e.g., "1st & 10").
+  drive_plays.end_team_id: ESPN team id of the team in possession at the end of the play.
+  drive_plays.end_yards_to_endzone: Yards from the ball to the end zone at the end of the play.
+  drive_plays.is_penalty: Whether the play was a penalty.
+  drive_plays.is_turnover: Whether the play resulted in a turnover.
+  drive_plays.modified: UTC timestamp of the play record's last modification (e.g., "2025-01-21T04:28Z").
+  drive_plays.priority: ESPN flag marking whether the play is flagged as a priority (key) play.
+  drive_plays.scoring_type_abbreviation: Abbreviation of the scoring type for a scoring play (e.g., "TD").
+  drive_plays.scoring_type_display_name: Display name of the scoring type for a scoring play (e.g., "Touchdown").
+  drive_plays.scoring_type_name: Machine-readable name of the scoring type for a scoring play (e.g., "touchdown").
+  drive_plays.start_distance: Yards needed for a first down at the start of the play.
+  drive_plays.start_down: 'Down at the start of the play: 1 to 4, with 0 on kickoffs and conversion tries and -1 where a possession
+    ends.'
+  drive_plays.start_down_distance_text: Down, distance and spot at the start of the play (e.g., "1st & 10 at ND 25").
+  drive_plays.start_possession_text: Field-position text for the ball at the start of the play (e.g., "ND 25").
+  drive_plays.start_short_down_distance_text: Short down and distance at the start of the play (e.g., "1st & 10").
+  drive_plays.start_team_id: ESPN team id of the team in possession at the start of the play.
+  drive_plays.start_yard_line: Yard line where the play started.
+  drive_plays.start_yards_to_endzone: Yards from the line of scrimmage to the end zone at the start of the play.
+  drive_plays.stat_yardage: Yards gained on the play for statistical purposes; negative for a loss.
+  drive_plays.type_abbreviation: Abbreviation of the play type (e.g., "K" for kickoff).
+  drives.display_result: Full-text result of the drive (e.g., "Touchdown").
+  drives.end_period_type: Type of period in which the drive ended (e.g., "quarter").
+  drives.end_text: Field-position text for where the drive ended (e.g., "OSU 0").
+  drives.is_score: Whether the drive ended in a score.
+  drives.offensive_plays: Number of offensive plays run during the drive (e.g., 18).
+  drives.plays: JSON-encoded list of the plays that made up the drive.
+  drives.short_display_result: Abbreviated result of the drive (e.g., "TD").
+  drives.start_period_type: Type of period in which the drive started (e.g., "quarter").
+  drives.start_text: Field-position text for where the drive started (e.g., "ND 25").
+  drives.start_yard_line: Yard line at which the drive started, measured 0-100 from the home team's goal line, so the home team's
+    own 30 reads 30 and the visitors' own 12 reads 88.
+  drives.team_short_display_name: Short display name of the team on offense for the drive (e.g., "Notre Dame").
+  game_info.attendance: Reported attendance at the game, as a head count.
+  game_info.venue_city: City where the venue is located (e.g., "Atlanta").
+  game_info.venue_full_name: Full name of the venue where the game was played.
+  game_info.venue_id: ESPN identifier for the venue where the game was played (e.g., "5348").
+  header.id: ESPN event identifier for the game.
+  header.league_name: Full name of the league or competition the game belongs to.
+  header.neutral_site: Whether the game was played at a neutral site rather than a team's home venue.
+  header.season_year: Calendar year in which the season starts (e.g., 2024).
+  header.status_description: Short human-readable description of the game status (e.g., "Final").
+  header.status_name: ESPN status code for the game's current state (e.g., "STATUS_FINAL").
+  header.time_valid: Whether ESPN considers the game's scheduled time valid (true) or still tentative (false).
+  header.uid: ESPN universal identifier for the game event, composed of sport, league and event ids (e.g., "s:20~l:23~e:401677192").
+  leaders.athlete_id: ESPN athlete identifier of the stat leader.
+  leaders.athlete_position: Position abbreviation of the stat leader.
+  leaders.category: Stat category the leader ranks in, as ESPN's camelCase key.
+  leaders.summary: Condensed stat line for the leader, as ESPN displays it.
+  leaders.team_id: ESPN team identifier of the team the stat leader plays for (e.g., "87").
+  leaders.value: Numeric value of the leader's stat in the category.
+  plays.modified: UTC timestamp of the play record's last modification (e.g., "2025-01-21T04:28Z").
+  scoring_plays.clock_value: Game clock when the scoring play happened, in seconds remaining in the period (e.g., 315.0).
+  scoring_plays.scoring_type_abbreviation: Abbreviation of the scoring type (e.g., "TD").
+  scoring_plays.scoring_type_display_name: Display name of the scoring type (e.g., "Touchdown").
+  scoring_plays.scoring_type_name: Machine-readable name of the scoring type (e.g., "touchdown").
+  scoring_plays.type_abbreviation: Abbreviation of the scoring play type (e.g., "TD").
+  standings.games_played: Number of games the team has played in the standings period.
+  standings.losses: Number of losses in the team's record.
+  standings.overall: 'Team''s overall record as a display string: wins-losses, or wins-draws-losses in soccer (e.g., "26-7-5").'
+  standings.point_differential: 'Scoring margin over the standings period: points scored minus allowed, or goal difference in
+    soccer.'
+  standings.points_against: Total points the team has allowed over the standings period.
+  standings.points_for: Total points the team has scored over the standings period.
+  standings.team: Display name of the team in the standings entry (e.g., "Indiana").
+  standings.team_id: ESPN team identifier for the standings entry (e.g., "84").
+  standings.team_uid: ESPN universal identifier for the team in the standings entry (e.g., "s:20~l:23~t:84").
+  standings.ties: Number of tied games in the team's record.
+  standings.wins: Number of wins in the team's record.
 synergyplaytypes:
   efg_pct: Effective field goal percentage on the play type, as a decimal.
   fgmx: Field goals missed on the play type.
@@ -67725,6 +67894,18 @@ team_roster:
   status: Roster status (e.g. Active).
   uid: ESPN universal id for the athlete.
   weight: Athlete weight in pounds.
+  birth_country_abbreviation: Abbreviation of the athlete's country of birth (e.g., "USA").
+  birth_place_display_text: Athlete's birthplace formatted for display, usually city and state or city and country (e.g., "Owasso,
+    OK", "Avesta, SWE").
+  experience_abbreviation: Abbreviation of the athlete's class or experience level (e.g., "SO").
+  experience_display_value: Athlete's class or experience level as shown on ESPN (e.g., "Sophomore").
+  position_group: Roster section the athlete is listed under, as the payload labels it (e.g., "Pitchers", "offense", "OFFENSE").
+  position_parent_abbreviation: Abbreviation of the parent position group (e.g., "OFF").
+  position_parent_display_name: Display name of the parent position group the athlete's position rolls up to (e.g., "Offense").
+  position_parent_id: ESPN identifier of the parent position group that the athlete's position belongs to (e.g., 70 for Offense).
+  position_parent_leaf: Whether the parent position node is a leaf in ESPN's position hierarchy; false for group-level parents
+    such as Offense.
+  position_parent_name: Name of the parent position group that the athlete's position belongs to (e.g., "Offense").
 team_schedule:
   competitions: 'Competition detail (list of dicts, stringified): competitors, venue, status.'
   date: Event timestamp (ISO 8601, UTC).
@@ -67741,6 +67922,7 @@ team_schedule:
   time_valid: Whether the event time is confirmed.
   week_text: Human-readable label for the week or scheduling block in which the event falls (e.g., 'Week 3', 'Bowl Week'),
     as returned by the ESPN schedule API.
+  week_number: Numeric week of the season in which the event is scheduled, counted within the season type.
 team_shot_speed_detail:
   hardest_shots: Serialized list of the hardest individual shot records associated with the team's players.
   shot_speed_details: Serialized shot-speed breakdown object containing aggregate and top-speed metrics for the team.
@@ -77184,6 +77366,7 @@ athlete_eventlog:
 athlete_contracts:
   count: Total items in the ESPN collection across every page (the page envelope's count), the same on every row; more than the row count means this is one page of several (pass the wrapper's limit= or page=).
   page_count: Pages the collection spans at the requested limit (the page envelope's pageCount), the same on every row; above 1 means rows are missing from this frame.
+  $ref: URL of the ESPN Core API athlete resource (the athlete's contract listing entry) that this row links to, e.g. "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/4239/".
 athlete_injuries:
   $ref: Core v2 URL of this injury record (.../seasons/{season}/athletes/{athlete_id}/injuries/{id}).
   athlete_$ref: Core v2 URL of the injured athlete for the requested season.
@@ -77212,81 +77395,447 @@ athlete_injuries:
 athlete_seasons:
   count: Total items in the ESPN collection across every page (the page envelope's count), the same on every row; more than the row count means this is one page of several (pass the wrapper's limit= or page=).
   page_count: Pages the collection spans at the requested limit (the page envelope's pageCount), the same on every row; above 1 means rows are missing from this frame.
+  $ref: URL of the ESPN Core API season resource (e.g., .../leagues/nba/seasons/2020) that the athlete has a record in; one
+    row per listed season.
 athlete_statisticslog:
   count: Always null, since the statisticslog payload ships its rows under entries with no page envelope.
   page_count: Always null, since the statisticslog payload ships its rows under entries with no page envelope.
+  season_$ref: URL of the ESPN Core API season resource that the statistics log entry belongs to (e.g., the NBA 2020 season).
+  statistics: JSON-encoded list of the athlete's statistics entries for the season, each holding a type (e.g., "total"), a team
+    reference and a link to the ESPN Core API statistics resource.
 athletes_index:
   count: Total items in the ESPN collection across every page (the page envelope's count), the same on every row; more than the row count means this is one page of several (pass the wrapper's limit= or page=).
   page_count: Pages the collection spans at the requested limit (the page envelope's pageCount), the same on every row; above 1 means rows are missing from this frame.
+  $ref: URL of the ESPN Core API athlete resource that this row links to, one entry per athlete in the league's athletes index
+    (e.g., "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/44316").
 awards:
   count: Total items in the ESPN collection across every page (the page envelope's count), the same on every row; more than the row count means this is one page of several (pass the wrapper's limit= or page=).
   page_count: Pages the collection spans at the requested limit (the page envelope's pageCount), the same on every row; above 1 means rows are missing from this frame.
+  $ref: URL of the ESPN Core API resource for an individual award (e.g., an award entry under the league's awards collection),
+    which can be fetched for the award's details.
 event_broadcasts:
   count: Total items in the ESPN collection across every page (the page envelope's count), the same on every row; more than the row count means this is one page of several (pass the wrapper's limit= or page=).
   page_count: Pages the collection spans at the requested limit (the page envelope's pageCount), the same on every row; above 1 means rows are missing from this frame.
+  channel: ESPN numeric channel identifier for the broadcast outlet carrying the event (e.g., 846).
+  competition_$ref: URL of the ESPN Core API competition resource for the event these broadcasts belong to.
+  lang: Language code of the broadcast (e.g., "en").
+  market_id: ESPN identifier of the broadcast market (e.g., 2).
+  market_type: Market the broadcast serves, such as "Home" or "Away" (e.g., "Home").
+  media_$ref: URL of the ESPN Core API media resource describing the broadcasting outlet.
+  media_call_letters: Call letters or short station label of the media outlet (e.g., "FanDuel SN WI").
+  media_id: ESPN identifier of the media outlet (e.g., 846).
+  media_logos: JSON-encoded list of logo image nodes for the media outlet, each with href, alt, width, height, rel and lastUpdated.
+  media_name: Full name of the media outlet (e.g., "FanDuel Sports Network Wisconsin").
+  media_short_name: Abbreviated name of the media outlet (e.g., "FanDuel SN WI").
+  media_slug: URL-style slug for the media outlet (e.g., "fanduel-sports-network-wisconsin").
+  partnered: Whether the broadcast outlet is flagged as an ESPN partner (true/false).
+  priority: Display priority of this broadcast among the event's listings; lower numbers rank first (e.g., 1).
+  region: Region code where the broadcast is available (e.g., "us").
+  slug: URL-style slug for this broadcast listing (e.g., "fanduel-sn-wi").
+  station: Station or network label the broadcast airs on (e.g., "FanDuel SN WI").
+  type_id: ESPN identifier of the broadcast type (e.g., 1 for television).
+  type_long_name: Full name of the broadcast type (e.g., "Television").
+  type_short_name: Abbreviated name of the broadcast type (e.g., "TV").
+  type_slug: URL-style slug for the broadcast type (e.g., "tv").
 event_competitors:
   count: Total items in the ESPN collection across every page (the page envelope's count), the same on every row; more than the row count means this is one page of several (pass the wrapper's limit= or page=).
   page_count: Pages the collection spans at the requested limit (the page envelope's pageCount), the same on every row; above 1 means rows are missing from this frame.
+  $ref: URL of the ESPN Core API event competitor resource for this team in the event's competition.
+  home_away: Whether the competitor is the home or away side in this event ("home" or "away").
+  id: ESPN team identifier for the competitor, the same id used in the team resource (e.g., 15).
+  leaders_$ref: URL of the ESPN Core API resource listing this competitor's statistical leaders for the event.
+  linescores_$ref: URL of the ESPN Core API resource with this competitor's per-period line scores for the event.
+  order: Zero-based display order of the competitor within the event; the home team is typically 0 and the away team 1.
+  record_$ref: URL of the ESPN Core API resource with this competitor's win-loss record in the event.
+  roster_$ref: URL of the ESPN Core API resource listing the players on this competitor's roster for the event.
+  score_$ref: URL of the ESPN Core API resource holding this competitor's final score for the event.
+  statistics_$ref: URL of the ESPN Core API resource with this competitor's team statistics for the event.
+  team_$ref: URL of the ESPN Core API team resource for this competitor in the given season.
+  type: Kind of competitor entity, e.g. "team".
+  uid: ESPN universal identifier for the competitor team, composed of sport, league and team ids (e.g., "s:40~l:46~t:15").
+  winner: Whether this competitor won the event (true for the winner, false for the loser).
 event_odds:
   count: Total items in the ESPN collection across every page (the page envelope's count), the same on every row; more than the row count means this is one page of several (pass the wrapper's limit= or page=).
   page_count: Pages the collection spans at the requested limit (the page envelope's pageCount), the same on every row; above 1 means rows are missing from this frame.
+  $ref: URL of the ESPN Core API odds resource for this event from a single betting provider.
+  away_team_odds_close_money_line_alternate_display_value: Away team's closing moneyline in American-odds display form (e.g.,
+    "+450").
+  away_team_odds_close_money_line_american: Away team's closing moneyline as an American-odds string (e.g., "+450").
+  away_team_odds_close_money_line_decimal: Away team's closing moneyline expressed as decimal odds (e.g., 5.5).
+  away_team_odds_close_money_line_display_value: Away team's closing moneyline in fractional-odds display form (e.g., "9/2").
+  away_team_odds_close_money_line_fraction: Away team's closing moneyline as fractional odds (e.g., "9/2").
+  away_team_odds_close_money_line_value: Away team's closing moneyline as a numeric decimal-odds value (e.g., 5.5).
+  away_team_odds_close_point_spread_alternate_display_value: Away team's closing point-spread line in signed display form (e.g.,
+    "+12").
+  away_team_odds_close_point_spread_american: Away team's closing point-spread line as a signed string (e.g., "+12").
+  away_team_odds_close_spread_alternate_display_value: American-odds price on the away team's closing spread bet, in display
+    form (e.g., "-111").
+  away_team_odds_close_spread_american: American-odds price on the away team's closing spread bet (e.g., "-111").
+  away_team_odds_close_spread_decimal: Decimal-odds price on the away team's closing spread bet (e.g., 1.9).
+  away_team_odds_close_spread_display_value: Fractional-odds price on the away team's closing spread bet (e.g., "100/111").
+  away_team_odds_close_spread_fraction: Fractional odds on the away team's closing spread bet (e.g., "100/111").
+  away_team_odds_close_spread_value: Numeric decimal-odds price on the away team's closing spread bet (e.g., 1.9).
+  away_team_odds_current_money_line_alternate_display_value: Away team's current moneyline in American-odds display form (e.g.,
+    "+450").
+  away_team_odds_current_money_line_american: Away team's current moneyline as an American-odds string (e.g., "+450").
+  away_team_odds_current_money_line_decimal: Away team's current moneyline expressed as decimal odds (e.g., 5.5).
+  away_team_odds_current_money_line_display_value: Away team's current moneyline in fractional-odds display form (e.g., "9/2").
+  away_team_odds_current_money_line_fraction: Away team's current moneyline as fractional odds (e.g., "9/2").
+  away_team_odds_current_money_line_value: Away team's current moneyline as a numeric decimal-odds value (e.g., 5.5).
+  away_team_odds_current_point_spread_alternate_display_value: Away team's current point-spread line in signed display form
+    (e.g., "+12").
+  away_team_odds_current_point_spread_american: Away team's current point-spread line as a signed string (e.g., "+12").
+  away_team_odds_current_spread_alternate_display_value: American-odds price on the away team's current spread bet, in display
+    form (e.g., "-111").
+  away_team_odds_current_spread_american: American-odds price on the away team's current spread bet (e.g., "-111").
+  away_team_odds_current_spread_decimal: Decimal-odds price on the away team's current spread bet (e.g., 1.9).
+  away_team_odds_current_spread_display_value: Fractional-odds price on the away team's current spread bet (e.g., "100/111").
+  away_team_odds_current_spread_fraction: Fractional odds on the away team's current spread bet (e.g., "100/111").
+  away_team_odds_current_spread_value: Numeric decimal-odds price on the away team's current spread bet (e.g., 1.9).
+  away_team_odds_favorite: Whether the away team is the betting favorite for the game.
+  away_team_odds_money_line: Away team's current moneyline as an integer in American odds (e.g., 450).
+  away_team_odds_open_favorite: Whether the away team was the betting favorite at the opening line.
+  away_team_odds_open_money_line_alternate_display_value: Away team's opening moneyline in American-odds display form (e.g.,
+    "+550").
+  away_team_odds_open_money_line_american: Away team's opening moneyline as an American-odds string (e.g., "+550").
+  away_team_odds_open_money_line_decimal: Away team's opening moneyline expressed as decimal odds (e.g., 6.5).
+  away_team_odds_open_money_line_display_value: Away team's opening moneyline in fractional-odds display form (e.g., "11/2").
+  away_team_odds_open_money_line_fraction: Away team's opening moneyline as fractional odds (e.g., "11/2").
+  away_team_odds_open_money_line_value: Away team's opening moneyline as a numeric decimal-odds value (e.g., 6.5).
+  away_team_odds_open_point_spread_alternate_display_value: Away team's opening point-spread line in signed display form (e.g.,
+    "+12.5").
+  away_team_odds_open_point_spread_american: Away team's opening point-spread line as a signed string (e.g., "+12.5").
+  away_team_odds_open_spread_alternate_display_value: American-odds price on the away team's opening spread bet, in display
+    form (e.g., "-120").
+  away_team_odds_open_spread_american: American-odds price on the away team's opening spread bet (e.g., "-120").
+  away_team_odds_open_spread_decimal: Decimal-odds price on the away team's opening spread bet (e.g., 1.83).
+  away_team_odds_open_spread_display_value: Fractional-odds price on the away team's opening spread bet (e.g., "5/6").
+  away_team_odds_open_spread_fraction: Fractional odds on the away team's opening spread bet (e.g., "5/6").
+  away_team_odds_open_spread_value: Numeric decimal-odds price on the away team's opening spread bet (e.g., 1.83).
+  away_team_odds_spread_odds: American-odds price on the away team's spread bet (e.g., -111.0).
+  away_team_odds_team_$ref: URL of the ESPN Core API team resource (season-specific) for the away team.
+  away_team_odds_underdog: Whether the away team is the betting underdog for the game.
+  close_over_alternate_display_value: Closing price on the over bet in American-odds display form (e.g., "-111").
+  close_over_american: Closing price on the over bet as an American-odds string (e.g., "-111").
+  close_over_decimal: Closing price on the over bet as decimal odds (e.g., 1.9).
+  close_over_display_value: Closing price on the over bet in fractional-odds display form (e.g., "100/111").
+  close_over_fraction: Closing price on the over bet as fractional odds (e.g., "100/111").
+  close_over_value: Closing price on the over bet as a numeric decimal-odds value (e.g., 1.9).
+  close_total_alternate_display_value: Closing game total points line in display form (e.g., "227").
+  close_total_american: Closing game total points line as a string (e.g., "227").
+  close_total_decimal: Closing game total points line as a number (e.g., 227.0).
+  close_total_display_value: Closing game total points line in display form (e.g., "227").
+  close_total_fraction: Closing game total points line as a string in the fraction field (e.g., "227").
+  close_total_value: Closing game total points line as a numeric value (e.g., 227.0).
+  close_under_alternate_display_value: Closing price on the under bet in American-odds display form (e.g., "-111").
+  close_under_american: Closing price on the under bet as an American-odds string (e.g., "-111").
+  close_under_decimal: Closing price on the under bet as decimal odds (e.g., 1.9).
+  close_under_display_value: Closing price on the under bet in fractional-odds display form (e.g., "100/111").
+  close_under_fraction: Closing price on the under bet as fractional odds (e.g., "100/111").
+  close_under_value: Closing price on the under bet as a numeric decimal-odds value (e.g., 1.9).
+  current_over_alternate_display_value: Current price on the over bet in American-odds display form (e.g., "-111").
+  current_over_american: Current price on the over bet as an American-odds string (e.g., "-111").
+  current_over_decimal: Current price on the over bet as decimal odds (e.g., 1.9).
+  current_over_display_value: Current price on the over bet in fractional-odds display form (e.g., "100/111").
+  current_over_fraction: Current price on the over bet as fractional odds (e.g., "100/111").
+  current_over_value: Current price on the over bet as a numeric decimal-odds value (e.g., 1.9).
+  current_total_alternate_display_value: Current game total points line in display form (e.g., "227").
+  current_total_american: Current game total points line as a string (e.g., "227").
+  current_total_decimal: Current game total points line as a number (e.g., 227.0).
+  current_total_display_value: Current game total points line in display form (e.g., "227").
+  current_total_fraction: Current game total points line as a string in the fraction field (e.g., "227").
+  current_total_value: Current game total points line as a numeric value (e.g., 227.0).
+  current_under_alternate_display_value: Current price on the under bet in American-odds display form (e.g., "-111").
+  current_under_american: Current price on the under bet as an American-odds string (e.g., "-111").
+  current_under_decimal: Current price on the under bet as decimal odds (e.g., 1.9).
+  current_under_display_value: Current price on the under bet in fractional-odds display form (e.g., "100/111").
+  current_under_fraction: Current price on the under bet as fractional odds (e.g., "100/111").
+  current_under_value: Current price on the under bet as a numeric decimal-odds value (e.g., 1.9).
+  details: Short text summary of the current point spread, giving the favored team's abbreviation and the line (e.g., "MIL -12").
+  home_team_odds_close_money_line_alternate_display_value: Home team's closing moneyline in American-odds display form (e.g.,
+    "-700").
+  home_team_odds_close_money_line_american: Home team's closing moneyline as an American-odds string (e.g., "-700").
+  home_team_odds_close_money_line_decimal: Home team's closing moneyline expressed as decimal odds (e.g., 1.14).
+  home_team_odds_close_money_line_display_value: Home team's closing moneyline in fractional-odds display form (e.g., "1/7").
+  home_team_odds_close_money_line_fraction: Home team's closing moneyline as fractional odds (e.g., "1/7").
+  home_team_odds_close_money_line_value: Home team's closing moneyline as a numeric decimal-odds value (e.g., 1.14).
+  home_team_odds_close_point_spread_alternate_display_value: Home team's closing point-spread line in signed display form (e.g.,
+    "-12").
+  home_team_odds_close_point_spread_american: Home team's closing point-spread line as a signed string (e.g., "-12").
+  home_team_odds_close_point_spread_decimal: Home team's closing point-spread line as a number; negative means favored (e.g.,
+    -12.0).
+  home_team_odds_close_point_spread_display_value: Home team's closing point-spread line in display form (e.g., "-12").
+  home_team_odds_close_point_spread_fraction: Home team's closing point-spread line as a string in the fraction field (e.g.,
+    "-12").
+  home_team_odds_close_point_spread_value: Home team's closing point-spread line as a numeric value; negative means favored
+    (e.g., -12.0).
+  home_team_odds_close_spread_alternate_display_value: American-odds price on the home team's closing spread bet, in display
+    form (e.g., "-111").
+  home_team_odds_close_spread_american: American-odds price on the home team's closing spread bet (e.g., "-111").
+  home_team_odds_close_spread_decimal: Decimal-odds price on the home team's closing spread bet (e.g., 1.9).
+  home_team_odds_close_spread_display_value: Fractional-odds price on the home team's closing spread bet (e.g., "100/111").
+  home_team_odds_close_spread_fraction: Fractional odds on the home team's closing spread bet (e.g., "100/111").
+  home_team_odds_close_spread_value: Numeric decimal-odds price on the home team's closing spread bet (e.g., 1.9).
+  home_team_odds_current_money_line_alternate_display_value: Home team's current moneyline in American-odds display form (e.g.,
+    "-700").
+  home_team_odds_current_money_line_american: Home team's current moneyline as an American-odds string (e.g., "-700").
+  home_team_odds_current_money_line_decimal: Home team's current moneyline expressed as decimal odds (e.g., 1.14).
+  home_team_odds_current_money_line_display_value: Home team's current moneyline in fractional-odds display form (e.g., "1/7").
+  home_team_odds_current_money_line_fraction: Home team's current moneyline as fractional odds (e.g., "1/7").
+  home_team_odds_current_money_line_value: Home team's current moneyline as a numeric decimal-odds value (e.g., 1.14).
+  home_team_odds_current_point_spread_alternate_display_value: Home team's current point-spread line in signed display form
+    (e.g., "-12").
+  home_team_odds_current_point_spread_american: Home team's current point-spread line as a signed string (e.g., "-12").
+  home_team_odds_current_point_spread_decimal: Home team's current point-spread line as a number; negative means favored (e.g.,
+    -12.0).
+  home_team_odds_current_point_spread_display_value: Home team's current point-spread line in display form (e.g., "-12").
+  home_team_odds_current_point_spread_fraction: Home team's current point-spread line as a string in the fraction field (e.g.,
+    "-12").
+  home_team_odds_current_point_spread_value: Home team's current point-spread line as a numeric value; negative means favored
+    (e.g., -12.0).
+  home_team_odds_current_spread_alternate_display_value: American-odds price on the home team's current spread bet, in display
+    form (e.g., "-111").
+  home_team_odds_current_spread_american: American-odds price on the home team's current spread bet (e.g., "-111").
+  home_team_odds_current_spread_decimal: Decimal-odds price on the home team's current spread bet (e.g., 1.9).
+  home_team_odds_current_spread_display_value: Fractional-odds price on the home team's current spread bet (e.g., "100/111").
+  home_team_odds_current_spread_fraction: Fractional odds on the home team's current spread bet (e.g., "100/111").
+  home_team_odds_current_spread_value: Numeric decimal-odds price on the home team's current spread bet (e.g., 1.9).
+  home_team_odds_favorite: Whether the home team is the betting favorite for the game.
+  home_team_odds_money_line: Home team's current moneyline as an integer in American odds (e.g., -700).
+  home_team_odds_open_favorite: Whether the home team was the betting favorite at the opening line.
+  home_team_odds_open_money_line_alternate_display_value: Home team's opening moneyline in American-odds display form (e.g.,
+    "-1000").
+  home_team_odds_open_money_line_american: Home team's opening moneyline as an American-odds string (e.g., "-1000").
+  home_team_odds_open_money_line_decimal: Home team's opening moneyline expressed as decimal odds (e.g., 1.1).
+  home_team_odds_open_money_line_display_value: Home team's opening moneyline in fractional-odds display form (e.g., "1/10").
+  home_team_odds_open_money_line_fraction: Home team's opening moneyline as fractional odds (e.g., "1/10").
+  home_team_odds_open_money_line_value: Home team's opening moneyline as a numeric decimal-odds value (e.g., 1.1).
+  home_team_odds_open_point_spread_alternate_display_value: Home team's opening point-spread line in signed display form (e.g.,
+    "-12.5").
+  home_team_odds_open_point_spread_american: Home team's opening point-spread line as a signed string (e.g., "-12.5").
+  home_team_odds_open_point_spread_decimal: Home team's opening point-spread line as a number; negative means favored (e.g.,
+    -12.5).
+  home_team_odds_open_point_spread_display_value: Home team's opening point-spread line in display form (e.g., "-12.5").
+  home_team_odds_open_point_spread_fraction: Home team's opening point-spread line as a string in the fraction field (e.g.,
+    "-12.5").
+  home_team_odds_open_point_spread_value: Home team's opening point-spread line as a numeric value; negative means favored (e.g.,
+    -12.5).
+  home_team_odds_open_spread_alternate_display_value: American-odds price on the home team's opening spread bet, in display
+    form (e.g., "-120").
+  home_team_odds_open_spread_american: American-odds price on the home team's opening spread bet (e.g., "-120").
+  home_team_odds_open_spread_decimal: Decimal-odds price on the home team's opening spread bet (e.g., 1.83).
+  home_team_odds_open_spread_display_value: Fractional-odds price on the home team's opening spread bet (e.g., "5/6").
+  home_team_odds_open_spread_fraction: Fractional odds on the home team's opening spread bet (e.g., "5/6").
+  home_team_odds_open_spread_value: Numeric decimal-odds price on the home team's opening spread bet (e.g., 1.83).
+  home_team_odds_spread_odds: American-odds price on the home team's spread bet (e.g., -111.0).
+  home_team_odds_team_$ref: URL of the ESPN Core API team resource (season-specific) for the home team.
+  home_team_odds_underdog: Whether the home team is the betting underdog for the game.
+  moneyline_winner: Whether the moneyline bet is flagged as a winner in the provider's grading; false when the bet lost or has
+    not been settled.
+  open_over_alternate_display_value: Opening price on the over bet in American-odds display form (e.g., "-120").
+  open_over_american: Opening price on the over bet as an American-odds string (e.g., "-120").
+  open_over_decimal: Opening price on the over bet as decimal odds (e.g., 1.83).
+  open_over_display_value: Opening price on the over bet in fractional-odds display form (e.g., "5/6").
+  open_over_fraction: Opening price on the over bet as fractional odds (e.g., "5/6").
+  open_over_value: Opening price on the over bet as a numeric decimal-odds value (e.g., 1.83).
+  open_total_alternate_display_value: Opening game total points line in display form (e.g., "229").
+  open_total_american: Opening game total points line as a string (e.g., "229").
+  open_total_decimal: Opening game total points line as a number (e.g., 229.0).
+  open_total_display_value: Opening game total points line in display form (e.g., "229").
+  open_total_fraction: Opening game total points line as a string in the fraction field (e.g., "229").
+  open_total_value: Opening game total points line as a numeric value (e.g., 229.0).
+  open_under_alternate_display_value: Opening price on the under bet in American-odds display form (e.g., "-120").
+  open_under_american: Opening price on the under bet as an American-odds string (e.g., "-120").
+  open_under_decimal: Opening price on the under bet as decimal odds (e.g., 1.83).
+  open_under_display_value: Opening price on the under bet in fractional-odds display form (e.g., "5/6").
+  open_under_fraction: Opening price on the under bet as fractional odds (e.g., "5/6").
+  open_under_value: Opening price on the under bet as a numeric decimal-odds value (e.g., 1.83).
+  over_odds: American odds price on the over side of the game total (e.g., -111).
+  over_under: Game total points line the over/under bet is set against (e.g., 227).
+  prop_bets_$ref: URL of the ESPN Core API prop-bets resource for this event and provider.
+  provider_$ref: URL of the ESPN Core API provider resource for the sportsbook that supplied these odds.
+  provider_id: ESPN identifier of the odds provider (e.g., 50).
+  provider_name: Name of the sportsbook supplying the odds (e.g., "BetfairSportsbook").
+  provider_priority: Display priority rank of the odds provider; lower numbers are preferred (e.g., 0).
+  spread: Point spread line from the home team's perspective; negative means the home team is favored (e.g., -12.0).
+  spread_winner: Whether the point-spread bet is flagged as a winner in the provider's grading; false when the bet lost or has
+    not been settled.
+  under_odds: American odds price on the under side of the game total (e.g., -111).
 event_officials:
   count: Total items in the ESPN collection across every page (the page envelope's count), the same on every row; more than the row count means this is one page of several (pass the wrapper's limit= or page=).
   page_count: Pages the collection spans at the requested limit (the page envelope's pageCount), the same on every row; above 1 means rows are missing from this frame.
+  $ref: URL of the ESPN Core API resource for this official's assignment to the event (the event-official record).
+  display_name: Official's full name as ESPN displays it (e.g., "Rodney Mott").
+  first_name: Official's given name (e.g., "Rodney").
+  full_name: Official's full name, first and last (e.g., "Rodney Mott").
+  id: ESPN numeric identifier for the game official.
+  last_name: Official's family name (e.g., "Mott").
+  order: Position of the official in the event's officiating crew listing, starting at 1.
+  position_display_name: Display label for the official's role in the game (e.g., "Referee").
+  position_id: ESPN numeric identifier for the official's role (e.g., 40 for Referee).
+  position_name: Name of the official's role in the game (e.g., "Referee").
 event_probabilities:
   count: Total items in the ESPN collection across every page (the page envelope's count), the same on every row; more than the row count means this is one page of several (pass the wrapper's limit= or page=).
   page_count: Pages the collection spans at the requested limit (the page envelope's pageCount), the same on every row; above 1 means rows are missing from this frame.
+  $ref: URL of the ESPN Core API event probability resource for this play in the game, linking to the win-probability record
+    itself.
+  away_team_$ref: URL of the ESPN Core API season team resource for the away team in this game.
+  away_win_percentage: Away team's win probability at this point in the game, as a fraction from 0 to 1 (e.g., 0.165).
+  competition_$ref: URL of the ESPN Core API competition (event) resource this probability belongs to.
+  home_team_$ref: URL of the ESPN Core API season team resource for the home team in this game.
+  home_win_percentage: Home team's win probability at this point in the game, as a fraction from 0 to 1 (e.g., 0.835).
+  last_modified: UTC timestamp of the last update to this probability record, in ISO 8601 form (e.g., "2023-11-09T04:10Z").
+  play_$ref: URL of the ESPN Core API play resource this probability is calculated for.
+  sequence_number: Sequence number of the play this probability is tied to, stored as text (e.g., "4"); orders the probabilities
+    through the game.
+  source_description: Description of the data source that supplied the probability (e.g., "feed").
+  source_id: Identifier of the data source that supplied the probability (e.g., 2).
+  source_state: State of the data from the source (e.g., "full"), indicating how complete the feed is.
+  spread_cover_prob_home: Probability that the home team covers the point spread, as a fraction from 0 to 1. Often 0.0 when
+    the feed supplies no spread model.
+  spread_push_prob: Probability that the game lands exactly on the point spread (a push), as a fraction from 0 to 1. Often 0.0
+    when the feed supplies no spread model.
+  tie_percentage: Probability of a tie at this point in the game, as a fraction from 0 to 1. Typically 0.0 in sports where games
+    cannot end tied.
+  total_over_prob: Probability that the combined score goes over the game total, as a fraction from 0 to 1. Often 0.0 when the
+    feed supplies no totals model.
 events:
   count: Total items in the ESPN collection across every page (the page envelope's count), the same on every row; more than the row count means this is one page of several (pass the wrapper's limit= or page=).
   page_count: Pages the collection spans at the requested limit (the page envelope's pageCount), the same on every row; above 1 means rows are missing from this frame.
+  $ref: URL of the ESPN Core API event resource the row links to, e.g. "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/events/{event_id}".
 franchises:
   count: Total items in the ESPN collection across every page (the page envelope's count), the same on every row; more than the row count means this is one page of several (pass the wrapper's limit= or page=).
   page_count: Pages the collection spans at the requested limit (the page envelope's pageCount), the same on every row; above 1 means rows are missing from this frame.
+  $ref: URL of the ESPN Core API franchise resource this row links to (e.g., "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/franchises/1"),
+    which returns that franchise's full record.
 positions:
   count: Total items in the ESPN collection across every page (the page envelope's count), the same on every row; more than the row count means this is one page of several (pass the wrapper's limit= or page=).
   page_count: Pages the collection spans at the requested limit (the page envelope's pageCount), the same on every row; above 1 means rows are missing from this frame.
+  $ref: URL of the ESPN Core API position resource this row links to (e.g., http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/positions/0),
+    which holds the position's details.
 recruiting_athletes:
   count: Total items in the ESPN collection across every page (the page envelope's count), the same on every row; more than the row count means this is one page of several (pass the wrapper's limit= or page=).
   page_count: Pages the collection spans at the requested limit (the page envelope's pageCount), the same on every row; above 1 means rows are missing from this frame.
+  $ref: URL of the ESPN Core API resource for this recruit's recruiting-class entry in the recruiting rankings.
+  activity: Activity indicator for the recruit as reported by ESPN (e.g., "1"); the digest does not define its scale.
+  analysis: JSON-encoded list of ESPN analysis entries for the recruit, each with an id and a type (e.g., "raw").
+  athlete_alternate_id: Alternate numeric identifier for the recruit in ESPN's system (e.g., 5158949).
+  athlete_display_name: Recruit's full name as displayed (e.g., "Lamar Brown").
+  athlete_first_name: Recruit's first name (e.g., "Lamar").
+  athlete_full_name: Recruit's full name (e.g., "Lamar Brown").
+  athlete_height: Recruit's height in inches (e.g., 77.0).
+  athlete_high_school_address_address1: Street address of the recruit's high school (e.g., "46 Dalrymple Dr").
+  athlete_high_school_address_city: City where the recruit's high school is located (e.g., "Baton Rouge").
+  athlete_high_school_address_state: Full state name where the recruit's high school is located (e.g., "Louisiana").
+  athlete_high_school_address_state_abbreviation: Two-letter state abbreviation for the recruit's high school location (e.g.,
+    "LA").
+  athlete_high_school_address_zip_code: ZIP code of the recruit's high school (e.g., "70803").
+  athlete_high_school_id: ESPN identifier for the recruit's high school (e.g., 14166).
+  athlete_high_school_name: Name of the recruit's high school (e.g., "University Laboratory School").
+  athlete_high_school_proper_name: Formal name of the recruit's high school (e.g., "University Laboratory School").
+  athlete_hometown_city: City of the recruit's hometown (e.g., "Baton Rouge").
+  athlete_hometown_state: Full state name of the recruit's hometown (e.g., "Louisiana").
+  athlete_hometown_state_abbreviation: Two-letter state abbreviation of the recruit's hometown (e.g., "LA").
+  athlete_id: ESPN recruiting identifier for the athlete (e.g., 256474).
+  athlete_last_name: Recruit's last name (e.g., "Brown").
+  athlete_links: JSON-encoded list of ESPN web links for the recruit, such as the player card, each with href, rel, text and
+    language.
+  athlete_position_abbreviation: Abbreviation of the recruit's position (e.g., "DT").
+  athlete_position_id: ESPN identifier for the recruit's position (e.g., 7).
+  athlete_short_name: Recruit's abbreviated name, first initial and last name (e.g., "L. Brown").
+  athlete_weight: Recruit's weight in pounds (e.g., 285.0).
+  attributes: JSON-encoded list of the recruit's ranking attributes, each with an abbreviation, display name, display value,
+    name, type and numeric value (e.g., overall rank "RK").
+  grade: ESPN's numeric scouting grade for the recruit (e.g., 94).
+  grade_display_value: Scouting grade formatted as display text (e.g., "94").
+  recruiting_class: Year of the recruiting class the athlete belongs to, generally the year of high school graduation (e.g.,
+    2026).
+  schools: JSON-encoded list of schools tied to the recruit, each with a recruiting status, a team $ref link to the ESPN Core
+    API team resource, and a visit timestamp.
+  status_description: Text description of the recruit's current recruiting status (e.g., "Signed").
+  status_id: Numeric code for the recruit's current recruiting status (e.g., 3 for "Signed").
 recruiting_rankings:
   count: Total items in the ESPN collection across every page (the page envelope's count), the same on every row; more than the row count means this is one page of several (pass the wrapper's limit= or page=).
   page_count: Pages the collection spans at the requested limit (the page envelope's pageCount), the same on every row; above 1 means rows are missing from this frame.
+  $ref: URL of the ESPN Core API resource for a recruiting class ranking item, which the row links to.
 recruiting_years:
   count: Total items in the ESPN collection across every page (the page envelope's count), the same on every row; more than the row count means this is one page of several (pass the wrapper's limit= or page=).
   page_count: Pages the collection spans at the requested limit (the page envelope's pageCount), the same on every row; above 1 means rows are missing from this frame.
+  $ref: URL of the ESPN Core API recruiting year resource for a recruiting class, one per row, e.g. http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/recruiting/2024.
 season_athletes:
   count: Total items in the ESPN collection across every page (the page envelope's count), the same on every row; more than the row count means this is one page of several (pass the wrapper's limit= or page=).
   page_count: Pages the collection spans at the requested limit (the page envelope's pageCount), the same on every row; above 1 means rows are missing from this frame.
+  $ref: URL of the ESPN Core API athlete resource for this season (e.g., an NBA athlete record under a given season), which
+    links to that athlete's full season-scoped detail.
 season_awards:
   count: Total items in the ESPN collection across every page (the page envelope's count), the same on every row; more than the row count means this is one page of several (pass the wrapper's limit= or page=).
   page_count: Pages the collection spans at the requested limit (the page envelope's pageCount), the same on every row; above 1 means rows are missing from this frame.
+  $ref: URL of the ESPN Core API season award resource (e.g., the NBA MVP) for the season that this row links to.
 season_futures:
   count: Total items in the ESPN collection across every page (the page envelope's count), the same on every row; more than the row count means this is one page of several (pass the wrapper's limit= or page=).
   page_count: Pages the collection spans at the requested limit (the page envelope's pageCount), the same on every row; above 1 means rows are missing from this frame.
+  $ref: URL of the ESPN Core API resource for this season futures market (e.g., the league championship winner market for a
+    given season).
+  display_name: Human-readable label for the futures market (e.g., "NBA Championship Winner").
+  futures: JSON-encoded list of futures entries for the market, each with the odds provider (id, name, priority, active flag)
+    and the sportsbook lines pairing a team reference with its odds value (e.g., "+440").
+  id: Numeric ESPN identifier for the futures market (e.g., 2564).
+  name: Short name of the futures market (e.g., "NBA - Winner").
+  type: Machine-readable key for the kind of futures market (e.g., "winLeague").
 season_group_children:
   count: Total items in the ESPN collection across every page (the page envelope's count), the same on every row; more than the row count means this is one page of several (pass the wrapper's limit= or page=).
   page_count: Pages the collection spans at the requested limit (the page envelope's pageCount), the same on every row; above 1 means rows are missing from this frame.
+  $ref: URL of the ESPN Core API season group resource (a child group of the parent season group, such as a conference or division
+    within a season) that this row links to.
 season_group_teams:
   count: Total items in the ESPN collection across every page (the page envelope's count), the same on every row; more than the row count means this is one page of several (pass the wrapper's limit= or page=).
   page_count: Pages the collection spans at the requested limit (the page envelope's pageCount), the same on every row; above 1 means rows are missing from this frame.
+  $ref: URL of the ESPN Core API team resource for each team in the season group, which can be fetched for the full team record.
 season_groups:
   count: Total items in the ESPN collection across every page (the page envelope's count), the same on every row; more than the row count means this is one page of several (pass the wrapper's limit= or page=).
   page_count: Pages the collection spans at the requested limit (the page envelope's pageCount), the same on every row; above 1 means rows are missing from this frame.
+  $ref: URL of the ESPN Core API resource for a season group (e.g., a conference or division) within the season, as listed in
+    the collection's items.
 season_powerindex:
   count: Total items in the ESPN collection across every page (the page envelope's count), the same on every row; more than the row count means this is one page of several (pass the wrapper's limit= or page=).
   page_count: Pages the collection spans at the requested limit (the page envelope's pageCount), the same on every row; above 1 means rows are missing from this frame.
+  team_$ref: URL of the ESPN Core API team resource for the team this power-index row describes.
 season_powerindex_leaders:
   count: Total items in the ESPN collection across every page (the page envelope's count), the same on every row; more than the row count means this is one page of several (pass the wrapper's limit= or page=).
   page_count: Pages the collection spans at the requested limit (the page envelope's pageCount), the same on every row; above 1 means rows are missing from this frame.
+  display_name: Human-readable label for the power-index category the leaders are ranked on (e.g., "BPI Leader").
+  leaders: JSON-encoded list of the top teams for this power-index category, each with a display value, short display value
+    (such as a win-loss record), numeric value, and a team reference link.
+  name: Short machine-readable identifier of the power-index category (e.g., "bpi").
 season_qbr_week:
   count: Total items in the ESPN collection across every page (the page envelope's count), the same on every row; more than the row count means this is one page of several (pass the wrapper's limit= or page=).
   page_count: Pages the collection spans at the requested limit (the page envelope's pageCount), the same on every row; above 1 means rows are missing from this frame.
+  athlete_$ref: URL of the ESPN Core API athlete resource for the quarterback this weekly QBR row belongs to.
+  season_$ref: URL of the ESPN Core API season resource (e.g., the 2024 NFL season) the QBR row applies to.
+  splits_abbreviation: Short label of the split the QBR stats cover (e.g., "Any" for all situations).
+  splits_categories: JSON-encoded list of QBR stat categories for the split (e.g., General), each holding its stats with name,
+    abbreviation, display name, description, value and display value.
+  splits_id: Identifier of the QBR split, as an integer (e.g., 0 for the overall total).
+  splits_name: Name of the QBR split the stats cover (e.g., "TOTAL" for the overall figures).
+  team_$ref: URL of the ESPN Core API team resource for the quarterback's team in that season.
 season_recruits:
   count: Total items in the ESPN collection across every page (the page envelope's count), the same on every row; more than the row count means this is one page of several (pass the wrapper's limit= or page=).
   page_count: Pages the collection spans at the requested limit (the page envelope's pageCount), the same on every row; above 1 means rows are missing from this frame.
+  $ref: URL of the ESPN Core API recruit resource for this row's recruit in the season recruiting class, which can be fetched
+    for the full recruit record.
 season_type_corrections:
   count: Total items in the ESPN collection across every page (the page envelope's count), the same on every row; more than the row count means this is one page of several (pass the wrapper's limit= or page=).
   page_count: Pages the collection spans at the requested limit (the page envelope's pageCount), the same on every row; above 1 means rows are missing from this frame.
+  athlete_$ref: URL of the ESPN Core API athlete resource (for the season in question) whose statistics were corrected in this
+    row.
+  competition_$ref: URL of the ESPN Core API competition resource (the specific game) to which the stat correction applies.
+  split_stats_abbreviation: Short label for the split type, which is "Stat Correction" for rows in this table.
+  split_stats_categories: JSON-encoded list of stat categories (e.g., defensive) holding the corrected statistics, each with
+    its name, abbreviation, and a list of stats with name, description, displayValue, and numeric value.
+  split_stats_id: Identifier of the split type, as an integer (e.g., 0 for stat corrections).
+  split_stats_name: Machine name of the split type (e.g., "statCorrection").
+  team_$ref: URL of the ESPN Core API team resource (for the season in question) for the team of the athlete whose stats were
+    corrected.
 season_type_leaders:
   season: Season of the leaderboard, read from the payload's $ref (/seasons/<year>/).
   season_type: Season type of the leaderboard (e.g., 2 regular season, 3 postseason; soccer uses 1), read from the payload's
@@ -77309,27 +77858,51 @@ season_type_leaders:
 season_types:
   count: Total items in the ESPN collection across every page (the page envelope's count), the same on every row; more than the row count means this is one page of several (pass the wrapper's limit= or page=).
   page_count: Pages the collection spans at the requested limit (the page envelope's pageCount), the same on every row; above 1 means rows are missing from this frame.
+  $ref: URL of the ESPN Core API season-type resource for the season (e.g., preseason, regular season, postseason), as listed
+    in the collection's items array.
 season_week_events:
   count: Total items in the ESPN collection across every page (the page envelope's count), the same on every row; more than the row count means this is one page of several (pass the wrapper's limit= or page=).
   page_count: Pages the collection spans at the requested limit (the page envelope's pageCount), the same on every row; above 1 means rows are missing from this frame.
+  $ref: URL of the ESPN Core API event resource for a game in the requested season week (e.g., "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401671789").
 season_week_rankings:
   count: Total items in the ESPN collection across every page (the page envelope's count), the same on every row; more than the row count means this is one page of several (pass the wrapper's limit= or page=).
   page_count: Pages the collection spans at the requested limit (the page envelope's pageCount), the same on every row; above 1 means rows are missing from this frame.
+  $ref: URL of the ESPN Core API resource for a ranking poll in the season-week rankings collection (e.g., the AP Top 25 for
+    that week), which the row links to.
 season_weeks:
   count: Total items in the ESPN collection across every page (the page envelope's count), the same on every row; more than the row count means this is one page of several (pass the wrapper's limit= or page=).
   page_count: Pages the collection spans at the requested limit (the page envelope's pageCount), the same on every row; above 1 means rows are missing from this frame.
+  $ref: URL of the ESPN Core API season-week resource for this row, i.e. one week (or phase window) within a season, e.g. "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2024/types/2/weeks/1".
 seasons:
   count: Total items in the ESPN collection across every page (the page envelope's count), the same on every row; more than the row count means this is one page of several (pass the wrapper's limit= or page=).
   page_count: Pages the collection spans at the requested limit (the page envelope's pageCount), the same on every row; above 1 means rows are missing from this frame.
+  $ref: URL of the ESPN Core API season resource that this row links to (e.g., ".../leagues/nba/seasons/2027").
 talentpicks:
   count: Total items in the ESPN collection across every page (the page envelope's count), the same on every row; more than the row count means this is one page of several (pass the wrapper's limit= or page=).
   page_count: Pages the collection spans at the requested limit (the page envelope's pageCount), the same on every row; above 1 means rows are missing from this frame.
+  pick_competition_$ref: URL of the ESPN Core API event (competition) resource the expert's pick applies to.
+  pick_competitor_$ref: URL of the ESPN Core API competitor resource for the team the expert picked to win the game.
+  pick_correct: Whether the expert's pick turned out correct (true) or incorrect (false) once the game was decided.
+  pick_person_display_name: Full display name of the expert (analyst or columnist) who made the pick (e.g., "Matt Bowen").
+  pick_person_first_name: First name of the expert who made the pick (e.g., "Matt").
+  pick_person_headshot_alt: Alt text for the expert's headshot image, typically the expert's full name.
+  pick_person_headshot_href: URL of the expert's headshot image on ESPN's CDN.
+  pick_person_id: ESPN numeric identifier for the expert who made the pick (e.g., 2329).
+  pick_person_last_name: Last name of the expert who made the pick (e.g., "Bowen").
+  week_record_display_value: Win-loss record shown on the expert's weekly entry, as display text (e.g., "38-25"); it does not
+    equal that week's own wins and losses, so read it as a running record.
+  week_record_season_$ref: URL of the ESPN Core API season resource that the expert's weekly record belongs to.
+  week_record_stats: JSON-encoded list of the expert's weekly record stat entries (e.g., wins and losses), each with name, abbreviation,
+    display value and numeric value.
 tournaments:
   count: Total items in the ESPN collection across every page (the page envelope's count), the same on every row; more than the row count means this is one page of several (pass the wrapper's limit= or page=).
   page_count: Pages the collection spans at the requested limit (the page envelope's pageCount), the same on every row; above 1 means rows are missing from this frame.
+  $ref: URL of the ESPN Core API tournament resource this row links to (e.g., "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/tournaments/1").
 venues:
   count: Total items in the ESPN collection across every page (the page envelope's count), the same on every row; more than the row count means this is one page of several (pass the wrapper's limit= or page=).
   page_count: Pages the collection spans at the requested limit (the page envelope's pageCount), the same on every row; above 1 means rows are missing from this frame.
+  $ref: URL of the ESPN Core API venue resource this row links to (e.g., "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/venues/14"),
+    which returns the venue's full details.
 build_player_xwalk:
   player_key: Normalized name-code (diacritics folded, upper-cased, trailing dots dropped) that joins possessions to rosters.
 build_person_keys:
@@ -89569,3 +90142,798 @@ dunkscoreleaders:
   defensive_contest_level: How hard the dunk was contested, 0-100 as nba.com reports it.
   possible_attempted_charge: Whether a defender may have tried to draw a charge on the dunk.
   video_available: Whether nba.com has a video clip of the dunk.
+athlete_core:
+  $ref: URL of the ESPN Core API resource for this athlete (the athlete record in the league's athletes collection).
+  active: Whether the athlete is currently active on a roster (true) or not (false).
+  age: Athlete's age in years as of the payload's capture date.
+  alternate_ids_sdr: Athlete's alternate identifier from the SDR data provider, stored as text (e.g., "2282752").
+  birth_place_city: City where the athlete was born (e.g., "Chicago").
+  birth_place_state: State or region abbreviation where the athlete was born (e.g., "IL").
+  college_$ref: URL of the ESPN Core API college resource for the school the athlete attended.
+  college_athlete_$ref: URL of the ESPN Core API college athlete resource linking this player to their college-league athlete
+    record.
+  contracts_$ref: URL of the ESPN Core API contracts resource for this athlete.
+  date_of_birth: Athlete's birth date and time as an ISO 8601 UTC timestamp (e.g., "1988-10-27T07:00Z").
+  debut_year: Four-digit year of the athlete's professional debut season in the league (e.g., 2010).
+  display_height: Height formatted for display in feet and inches (e.g., 6' 6").
+  display_name: Athlete's full name as shown on ESPN (e.g., "Evan Turner").
+  display_weight: Weight formatted for display in pounds (e.g., "220 lbs").
+  draft_display_text: 'Human-readable draft summary with year, round and pick (e.g., "Year: 2010 Round: 1 Pick: 2").'
+  draft_pick_$ref: URL of the ESPN Core API draft pick resource for the pick used on this athlete.
+  draft_round: Round of the league draft in which the athlete was selected (e.g., 1).
+  draft_selection: Overall pick number at which the athlete was selected in the draft (e.g., 2).
+  draft_team_$ref: URL of the ESPN Core API team resource for the team that drafted the athlete, scoped to the draft season.
+  draft_year: Four-digit year of the draft in which the athlete was selected (e.g., 2010).
+  experience_years: Number of professional seasons of experience the athlete has accumulated (e.g., 10).
+  first_name: Athlete's given name (e.g., "Evan").
+  full_name: Athlete's complete name, first and last (e.g., "Evan Turner").
+  guid: ESPN globally unique identifier (UUID string) for the athlete.
+  hand_abbreviation: Abbreviation of the athlete's dominant hand (e.g., "L" or "R").
+  hand_display_value: Display label for the athlete's dominant hand (e.g., "Left").
+  hand_type: Uppercase code for the athlete's dominant hand (e.g., "LEFT").
+  headshot_alt: Alt text for the athlete's headshot image, typically the athlete's name.
+  headshot_href: URL of the athlete's headshot image on the ESPN CDN.
+  height: Athlete's height in inches (e.g., 78.0).
+  id: ESPN numeric athlete identifier (e.g., 4239).
+  jersey: Jersey number the athlete wears, stored as text (e.g., "1").
+  last_name: Athlete's family name (e.g., "Turner").
+  linked: Whether the athlete record is linked to related ESPN entities or pages (true/false).
+  links: JSON-encoded list of ESPN web link nodes for the athlete (e.g., the player card), each with href, rel, text, language
+    and premium/external flags.
+  position_$ref: URL of the ESPN Core API position resource for the athlete's position.
+  position_abbreviation: Abbreviation of the athlete's position (e.g., "G").
+  position_display_name: Full display label of the athlete's position (e.g., "Guard").
+  position_id: ESPN numeric identifier of the athlete's position (e.g., 3).
+  position_leaf: Whether the position is a leaf node in ESPN's position hierarchy, i.e., has no sub-positions (true/false).
+  position_name: Name of the athlete's position (e.g., "Guard").
+  seasons_$ref: URL of the ESPN Core API resource listing the seasons the athlete has played.
+  short_name: Abbreviated athlete name, first initial plus last name (e.g., "E. Turner").
+  slug: URL-friendly lowercase hyphenated athlete name used in ESPN links (e.g., "evan-turner").
+  statistics_$ref: URL of the ESPN Core API statistics resource for this athlete.
+  statisticslog_$ref: URL of the ESPN Core API statistics log resource listing the athlete's statistics by season and team.
+  status_abbreviation: Short label for the athlete's roster status (e.g., "Inactive").
+  status_id: ESPN numeric identifier of the athlete's roster status (e.g., 2).
+  status_name: Name of the athlete's roster status (e.g., "Inactive").
+  status_type: Lowercase code for the athlete's roster status type (e.g., "inactive").
+  team_$ref: URL of the ESPN Core API team resource for the athlete's team, scoped to a season.
+  type: Sport type of the athlete record (e.g., "basketball").
+  uid: ESPN universal identifier string encoding sport, league and athlete ids (e.g., "s:40~l:46~a:4239").
+  weight: Athlete's weight in pounds (e.g., 220.0).
+athlete_hotzones:
+  count: Total number of hot zone records returned for the athlete across all pages; 0 when no hot zone data is available.
+  items: JSON-encoded list of the athlete's hot zone entries (batting or pitching zone data) from the ESPN Core API response;
+    the list is empty when the athlete has no hot zone data.
+  page_count: Total number of pages available for the hot zones request, given the page size.
+  page_index: Current page number of the paginated hot zones response (e.g., 1).
+  page_size: Maximum number of hot zone items returned per page (e.g., 25).
+athlete_overview:
+  athlete_display_name: Full display name of the athlete as shown on ESPN.
+  athlete_id: ESPN's numeric identifier for the athlete the overview describes.
+  athlete_jersey: Jersey number the athlete wears, stored as text.
+  athlete_position: Abbreviation of the position the athlete plays.
+  athlete_short_name: Abbreviated athlete name in first-initial form.
+  athlete_team_abbreviation: Short abbreviation of the athlete's current team.
+  athlete_team_id: ESPN numeric identifier of the team the athlete currently plays for.
+  avg_assists: Average assists per game over the split. Stored as text.
+  avg_blocks: Average blocked shots per game over the split. Stored as text.
+  avg_fouls: Average personal fouls committed per game over the split. Stored as text.
+  avg_minutes: Average minutes played per game over the split. Stored as text.
+  avg_points: Average points scored per game over the split. Stored as text.
+  avg_rebounds: Average total rebounds per game over the split. Stored as text.
+  avg_steals: Average steals per game over the split. Stored as text.
+  avg_turnovers: Average turnovers committed per game over the split. Stored as text.
+  field_goal_pct: Field goal percentage over the split, as made field goals divided by attempts, times 100. Stored as text.
+  free_throw_pct: Free throw percentage over the split, on a 0-100 scale. Stored as text.
+  games_played: Number of games played over the split (e.g., "705"). Stored as text.
+  split_name: Display label of the statistics split the row summarizes (e.g., "Career").
+  three_point_pct: Three-point field goal percentage over the split, on a 0-100 scale. Stored as text.
+athlete_splits:
+  descriptions: JSON-encoded list of full-text descriptions for each stat column in the splits table, in the same order as labels
+    and names (e.g., "Games Played").
+  display_name: Display title of the splits set, usually naming the season it covers (e.g., "2019-20 Splits").
+  display_names: JSON-encoded list of display names for each stat column in the splits table, in the same order as labels and
+    names (e.g., "Games Played").
+  filters: JSON-encoded list of filter definitions that can be applied to the splits, each with a name, display name, selected
+    value and available options (e.g., the league filter set to "nba").
+  labels: JSON-encoded list of abbreviated column labels for each stat in the splits table (e.g., "GP").
+  names: JSON-encoded list of camelCase stat identifiers for each stat column in the splits table (e.g., "gamesPlayed").
+  split_categories: JSON-encoded list of split categories, each holding named splits (e.g., "All Splits") with their stat values
+    aligned to the labels and names lists.
+award:
+  count: Total number of award records matching the request across all pages; 0 when the response contains no awards.
+  items: JSON-encoded list of award entries returned for the request, typically ESPN Core API reference links to individual
+    award resources.
+  page_count: Total number of pages available for the award listing at the current page size.
+  page_index: Page number of this response within the paginated award listing, starting at 0 in this payload.
+  page_size: Maximum number of award items returned per page (e.g., 25).
+coach_record:
+  $ref: URL of the ESPN Core API resource for this coach's record (e.g., the MLB coach record endpoint for a given coach id).
+  display_value: Win-loss record as a display string for this record split (e.g., "129-140").
+  id: Identifier of the record split within the coach's records (e.g., 0 for the overall total).
+  name: Name of the record split (e.g., "Total").
+  stats: JSON-encoded list of stat objects for this record split, each with name, displayName, abbreviation, description, type
+    and numeric value (e.g., wins and losses).
+  summary: Short text summary of the coach's record for this split, as wins-losses (e.g., "129-140").
+  type: Type label of the record split (e.g., "Total").
+  value: Winning percentage for this record split as a decimal fraction between 0 and 1 (e.g., 0.4796).
+conferences:
+  abbreviation: Short abbreviation of the conference or division group.
+  name: Name of the conference or division group.
+event:
+  $ref: URL of the ESPN Core API resource for this event (game), the canonical link to the event record.
+  competitions: JSON-encoded list of the event's competition nodes, each holding the matchup details (teams, status, and similar)
+    for the game.
+  date: Scheduled start date and time of the event in ISO 8601 UTC form (e.g., "2025-10-22T00:00Z").
+  id: ESPN numeric identifier for the event (game).
+  league_$ref: URL of the ESPN Core API league resource (e.g., the NBA) that the event belongs to.
+  links: JSON-encoded list of web link objects for the event, each with a relation type and an href URL.
+  name: Full event name, normally the matchup written as away team at home team.
+  season_$ref: URL of the ESPN Core API season resource that the event belongs to.
+  season_type_$ref: URL of the ESPN Core API season type resource (e.g., regular season or postseason) that the event belongs
+    to.
+  short_name: Abbreviated event name using team abbreviations, normally away at home.
+  time_valid: Whether the event's scheduled start time is confirmed. True means the listed time is valid, and false means it
+    is a placeholder.
+  uid: ESPN universal identifier string for the event, which combines the sport, league and event id.
+  venues: JSON-encoded list of venue nodes where the event is played, with fields such as venue name, address and indoor flag.
+event_competition:
+  $ref: URL of the ESPN Core API resource for this competition (the event's competition record).
+  attendance: Reported number of spectators at the game (e.g., 17341).
+  boxscore_available: Whether a boxscore is available for the competition.
+  boxscore_source_description: Description of the data source that supplies the boxscore (e.g., "scrubbed").
+  boxscore_source_id: Numeric identifier of the data source that supplies the boxscore.
+  boxscore_source_state: Coverage level of the boxscore data source (e.g., "full").
+  bracket_available: Whether a tournament bracket is available for the competition.
+  broadcasts_$ref: URL of the ESPN Core API resource listing the broadcasts for this competition.
+  commentary_available: Whether text commentary is available for the competition.
+  competitors: JSON-encoded list of the competing teams, each with its id, uid, home/away designation, order, winner flag, and
+    $ref links to its team, score, linescores, leaders, record, roster and statistics resources.
+  conference_competition: Whether the game is played between teams in the same conference.
+  conversation_available: Whether a fan conversation or chat feature is available for the competition.
+  date: Scheduled start date and time of the competition in UTC, ISO 8601 form (e.g., "2023-11-09T01:00Z").
+  details_$ref: URL of the ESPN Core API resource with the play details for this competition.
+  division_competition: Whether the game is played between teams in the same division.
+  format_overtime_clock: Length of an overtime period in seconds (e.g., 300.0).
+  format_overtime_display_name: Display name for an overtime period unit (e.g., "Quarter").
+  format_overtime_slug: Slug for the overtime period unit (e.g., "quarter").
+  format_regulation_clock: Length of a regulation period in seconds (e.g., 720.0).
+  format_regulation_display_name: Display name for a regulation period unit (e.g., "Quarter").
+  format_regulation_periods: Number of periods in regulation (e.g., 4).
+  format_regulation_slug: Slug for the regulation period unit (e.g., "quarter").
+  game_source_description: Description of the data source for the game-level data (e.g., "basic/manual").
+  game_source_id: Numeric identifier of the data source for the game-level data.
+  game_source_state: Coverage level of the game data source (e.g., "basic").
+  gamecast_available: Whether the Gamecast live game tracker is available for the competition.
+  guid: Globally unique identifier (UUID) ESPN assigns to the competition.
+  highlights_available: Whether video highlights are available for the competition.
+  id: ESPN numeric identifier of the competition, which matches the event id (e.g., 401584793).
+  linescore_source_description: Description of the data source that supplies the linescores (e.g., "basic/manual").
+  linescore_source_id: Numeric identifier of the data source that supplies the linescores.
+  linescore_source_state: Coverage level of the linescore data source (e.g., "basic").
+  lineup_available: Whether lineup information is available for the competition.
+  links: JSON-encoded list of web links for the competition, each with href, text, short text, language, relation types, and
+    external and premium flags.
+  live_available: Whether live coverage is available for the competition.
+  necessary: ESPN flag indicating the competition is a necessary game. Its precise meaning is not documented.
+  neutral_site: Whether the game is played at a neutral site rather than a team's home venue.
+  notes: JSON-encoded list of notes attached to the competition, such as special event headlines.
+  odds_$ref: URL of the ESPN Core API resource with the betting odds for this competition.
+  officials_$ref: URL of the ESPN Core API resource listing the officials for this competition.
+  on_watch_espn: Whether the game is available to watch on ESPN platforms.
+  pickcenter_available: Whether betting odds and pick information (Pickcenter) are available for the competition.
+  play_by_play_available: Whether play-by-play data is available for the competition.
+  play_by_play_source_description: Description of the data source that supplies play-by-play data (e.g., "feed").
+  play_by_play_source_id: Numeric identifier of the data source that supplies play-by-play data.
+  play_by_play_source_state: Coverage level of the play-by-play data source (e.g., "full").
+  possession_arrow_available: Whether a possession arrow indicator is available for the competition.
+  power_indexes_$ref: URL of the ESPN Core API resource with the power index ratings for this competition.
+  predictor_$ref: URL of the ESPN Core API resource with the matchup predictor for this competition.
+  preview_available: Whether a game preview is available for the competition.
+  probabilities_$ref: URL of the ESPN Core API resource with the win probabilities for this competition.
+  recap_available: Whether a game recap is available for the competition.
+  recent: ESPN flag indicating whether the competition is considered recent.
+  relevancy_$ref: URL of the ESPN Core API resource with the relevancy data for this competition.
+  series: JSON-encoded list of series information for the matchup, including description, title, type, start date, summary (e.g.,
+    "MIL leads series 1-0"), total competitions, completion flag, competitor win/tie records, and linked events.
+  shot_chart_available: Whether a shot chart is available for the competition.
+  situation_$ref: URL of the ESPN Core API resource with the current game situation for this competition.
+  stats_source_description: Description of the data source that supplies statistics (e.g., "scrubbed").
+  stats_source_id: Numeric identifier of the data source that supplies statistics.
+  stats_source_state: Coverage level of the statistics data source (e.g., "full").
+  status_$ref: URL of the ESPN Core API resource with the status (clock, period, completion state) of this competition.
+  summary_available: Whether a game summary is available for the competition.
+  tickets_available: Whether ticket information is available for the competition.
+  time_valid: Whether the scheduled start time is confirmed as valid.
+  timeouts_available: Whether timeout tracking data is available for the competition.
+  type_abbreviation: Abbreviation of the competition type (e.g., "STD").
+  type_id: Numeric identifier of the competition type (e.g., 1 for standard).
+  type_slug: Slug of the competition type (e.g., "standard").
+  type_text: Display label of the competition type (e.g., "Standard").
+  type_type: Type code of the competition (e.g., "standard").
+  uid: ESPN universal identifier for the competition (e.g., "s:40~l:46~e:401584793~c:401584793"), encoding sport, league, event
+    and competition.
+  venue_$ref: URL of the ESPN Core API resource for the venue hosting this competition.
+  venue_address_city: City where the venue is located (e.g., "Milwaukee").
+  venue_address_state: State or region abbreviation where the venue is located (e.g., "WI").
+  venue_full_name: Full name of the venue (e.g., "Fiserv Forum").
+  venue_grass: Whether the venue's playing surface is natural grass.
+  venue_guid: Globally unique identifier (UUID) ESPN assigns to the venue.
+  venue_id: ESPN numeric identifier of the venue (e.g., 5777).
+  venue_images: JSON-encoded list of venue images, each with its URL, alt text, width, height, and relation.
+  venue_indoor: Whether the venue is an indoor facility.
+  wallclock_available: Whether wall-clock time data is available for the competition.
+event_competitor:
+  $ref: URL of the ESPN Core API resource for this event competitor (one team's entry in the game), which the row was loaded
+    from.
+  home_away: Whether the competitor is the home or the away side in the event (e.g., "home").
+  id: ESPN identifier of the competitor, which is the team's ID within the event.
+  leaders_$ref: URL of the ESPN Core API resource listing this competitor's statistical leaders for the event.
+  linescores_$ref: URL of the ESPN Core API resource with this competitor's per-period linescores (points scored in each period)
+    for the event.
+  order: Display order of the competitor within the event's competitors list, starting at 0.
+  record_$ref: URL of the ESPN Core API resource with this competitor's win-loss record entries.
+  roster_$ref: URL of the ESPN Core API resource listing this competitor's roster for the event.
+  score_$ref: URL of the ESPN Core API resource holding this competitor's score for the event.
+  statistics_$ref: URL of the ESPN Core API resource with this competitor's team statistics for the event.
+  team_$ref: URL of the ESPN Core API resource for the team this competitor represents.
+  type: Kind of competitor entity, e.g. "team" for team sports.
+  uid: ESPN universal identifier string for the competitor, composed of sport, league, event and competitor segments.
+  winner: True if this competitor won the event, false otherwise.
+event_competitor_roster:
+  $ref: URL of the ESPN Core API resource for this team's event roster, the list of players listed for the team in the game.
+  active: Whether the player is marked active for the game (true) or inactive (false).
+  did_not_play: Whether the player did not play in the game (true) or appeared in it (false); a reason such as a coach's decision
+    may accompany it.
+  ejected: Whether the player was ejected from the game (true) or not (false).
+  starter: Whether the player was in the starting lineup for the game (true) or came off the bench (false).
+event_official_detail:
+  $ref: URL of the ESPN Core API resource for this official's assignment on the event (e.g., an event-scoped officials entry
+    for a referee).
+  display_name: Full display name of the game official (e.g., "Rodney Mott").
+  first_name: Given name of the game official (e.g., "Rodney").
+  full_name: Full name of the game official, first and last (e.g., "Rodney Mott").
+  id: ESPN numeric identifier for the game official.
+  last_name: Family name of the game official (e.g., "Mott").
+  order: Position of the official in the event's officiating crew listing, starting at 1.
+  position_display_name: Display label for the official's role on the crew (e.g., "Referee").
+  position_id: ESPN numeric identifier for the official's role (e.g., 40 for Referee).
+  position_name: Name of the official's role on the crew (e.g., "Referee").
+event_play:
+  $ref: URL of the ESPN Core API resource for this play within its event.
+  alternative_text: Alternate play-by-play description of the play, often with extra context such as who gains possession (e.g.,
+    "Jalen Duren vs. Brook Lopez (Cade Cunningham gains possession)").
+  away_score: Away team's score immediately after this play.
+  clock_display_value: Game clock remaining in the period when the play occurred, as displayed (e.g., "12:00").
+  clock_value: Game clock remaining in the period when the play occurred, in seconds (e.g., 720.0).
+  coordinate_x: X coordinate of the play's location on the playing surface; a large negative placeholder value (e.g., -214748340)
+    appears when no location is recorded.
+  coordinate_y: Y coordinate of the play's location on the playing surface; a large negative placeholder value (e.g., -214748365)
+    appears when no location is recorded.
+  home_score: Home team's score immediately after this play.
+  id: Unique ESPN identifier for the play, built from the event id plus a play suffix (e.g., 4015847934).
+  modified: UTC timestamp, to the minute, of the last modification to the play record (e.g., "2023-11-09T01:10Z").
+  participants: JSON-encoded list of players involved in the play, each with an order and ESPN Core API links to the athlete,
+    position and statistics resources.
+  period_display_value: Label of the period in which the play occurred (e.g., "1st Quarter").
+  period_number: Number of the period (quarter, half or period, by sport) in which the play occurred; overtime periods continue
+    the count.
+  points_attempted: Number of points the play attempted (e.g., 2 or 3 for a field goal attempt, 1 for a free throw), 0 for non-shot
+    plays.
+  priority: Whether ESPN flags the play as a priority (highlighted) play.
+  probability_$ref: URL of the ESPN Core API win probability resource tied to this play within the event.
+  score_value: Points scored on the play (0 if no points were scored).
+  scoring_play: Whether the play resulted in points being scored.
+  sequence_number: Ordering number of the play within the game, stored as text; sorts plays chronologically.
+  shooting_play: Whether the play is a shot attempt (made or missed).
+  team_$ref: URL of the ESPN Core API team resource (for the season) for the team the play is credited to.
+  text: Play-by-play description of the play (e.g., "Jalen Duren vs. Brook Lopez (Cade Cunningham gains possession)").
+  type_id: ESPN identifier for the play type (e.g., 615 for a jump ball).
+  type_text: Name of the play type (e.g., "Jumpball").
+  valid: Whether the play record is valid (not voided or removed).
+  wallclock: UTC timestamp of when the play happened in real time (e.g., "2023-11-09T01:10:45Z").
+event_plays:
+  $ref: URL of the ESPN Core API resource for this individual play within the event's plays collection.
+  alternative_text: Alternate full-sentence description of the play, often naming the players involved (e.g., "Jalen Duren vs.
+    Brook Lopez (Cade Cunningham gains possession)").
+  away_score: Away team's score immediately after this play.
+  clock_display_value: Game clock remaining in the period when the play occurred, as a minutes:seconds string (e.g., "12:00").
+  clock_value: Game clock remaining in the period when the play occurred, in seconds (e.g., 720.0).
+  coordinate_x: X coordinate of the play on the court shot-chart grid. Very large negative placeholder values (around -214748340)
+    appear when no location is recorded.
+  coordinate_y: Y coordinate of the play on the court shot-chart grid. Very large negative placeholder values (around -214748365)
+    appear when no location is recorded.
+  home_score: Home team's score immediately after this play.
+  id: ESPN identifier for the play, built from the event id plus a play sequence suffix.
+  modified: UTC timestamp of the play's last modification, formatted to the minute (e.g., "2023-11-09T01:10Z").
+  period_display_value: Label of the period in which the play occurred (e.g., "1st Quarter").
+  period_number: Number of the period in which the play occurred (e.g., 1 for the first quarter).
+  points_attempted: 'Points the play attempted to score: 0 for non-shot plays, otherwise 1 for a free throw, 2 for a two-point
+    shot or 3 for a three-point shot.'
+  priority: Whether ESPN flags the play as a priority (highlighted) play.
+  probability_$ref: URL of the ESPN Core API win probability resource tied to this play in the event.
+  score_value: Points scored on the play; 0 when no points were scored.
+  scoring_play: Whether the play resulted in points being scored.
+  sequence_number: Sequence number ordering the plays within the event, stored as text (e.g., "4").
+  shooting_play: Whether the play was a shot attempt.
+  short_alternative_text: Abbreviated alternate description of the play using shortened player names (e.g., "B. Lopez blocks
+    C. Cunningham 's 6-foot two point shot").
+  short_text: Abbreviated description of the play using shortened player names (e.g., "B. Lopez blocks C. Cunningham 's 6-foot
+    two point shot").
+  team_$ref: URL of the ESPN Core API resource for the team the play is attributed to, for the season.
+  text: Full text description of the play (e.g., "Jalen Duren vs. Brook Lopez (Cade Cunningham gains possession)").
+  type_id: ESPN identifier of the play type (e.g., 615 for a jump ball).
+  type_text: Name of the play type (e.g., "Jumpball").
+  valid: Whether the play record is flagged as valid by ESPN.
+  wallclock: UTC wall-clock timestamp of when the play occurred, in ISO 8601 form (e.g., "2023-11-09T01:10:45Z").
+event_powerindex:
+  count: Total number of power index entries (one per team) in the full result set for the event.
+  items: JSON-encoded list of reference objects, each holding a '$ref' URL to the ESPN Core API power index resource for one
+    team in the event.
+  page_count: Total number of pages available for this paginated response.
+  page_index: One-based index of the page returned in this response (e.g., 1).
+  page_size: Maximum number of items the API returns per page (e.g., 25).
+event_predictor:
+  $ref: URL of the ESPN Core API event-predictor resource for this game, which holds the matchup projections (BPI for basketball,
+    FPI for football).
+  away_team_statistics: JSON-encoded list of predictor statistics for the away team, such as the game projection (win probability
+    percentage), each with its name, display name, description, display value and numeric value.
+  away_team_team_$ref: URL of the ESPN Core API season-specific team resource for the away team.
+  home_team_team_$ref: URL of the ESPN Core API season-specific team resource for the home team.
+  last_modified: UTC timestamp of the most recent update to the predictor run, in ISO 8601 form (e.g., "2024-06-28T05:09Z").
+  name: Full matchup title for the game in the form "Away Team at Home Team" (e.g., "Detroit Pistons at Milwaukee Bucks").
+  short_name: Abbreviated matchup title in the form "AWAY @ HOME" using team abbreviations (e.g., "DET @ MIL").
+event_situation:
+  $ref: URL of the ESPN Core API event situation resource for this game, which holds the live foul, timeout and last-play state.
+  away_fouls_bonus_state: Foul bonus status of the away team in the current period (e.g., "DOUBLE").
+  away_fouls_fouls_to_give: Number of team fouls the away team can still commit in the current period before the opponent is
+    awarded bonus free throws.
+  away_fouls_team_fouls: Total team fouls committed by the away team over the game so far.
+  away_fouls_team_fouls_current: Team fouls committed by the away team in the current period.
+  away_timeouts_timeouts_current: Away team's timeouts value that ESPN reports as current (the payload's timeouts.current).
+  away_timeouts_timeouts_remaining_current: Number of timeouts the away team has remaining in the current period.
+  home_fouls_bonus_state: Foul bonus status of the home team in the current period (e.g., "DOUBLE").
+  home_fouls_fouls_to_give: Number of team fouls the home team can still commit in the current period before the opponent is
+    awarded bonus free throws.
+  home_fouls_team_fouls: Total team fouls committed by the home team over the game so far.
+  home_fouls_team_fouls_current: Team fouls committed by the home team in the current period.
+  home_timeouts_timeouts_current: Home team's timeouts value that ESPN reports as current (the payload's timeouts.current).
+  home_timeouts_timeouts_remaining_current: Number of timeouts the home team has remaining in the current period.
+  last_play_$ref: URL of the ESPN Core API play resource for the most recent play in the game.
+event_status:
+  $ref: URL of the ESPN Core API event status resource for this event (the status of one game).
+  clock: Seconds remaining on the game clock in the current period, as a number (e.g., 0.0 when a period has ended).
+  display_clock: Game clock formatted for display (e.g., "0.0").
+  period: Number of the period the game is in or ended in (e.g., 4 for the fourth quarter).
+  type_completed: Whether the game has finished (true once the status is final).
+  type_description: Short description of the event status (e.g., "Final").
+  type_detail: Detailed status text shown for the event (e.g., "Final").
+  type_id: ESPN numeric identifier of the status type (e.g., 3 for a final game).
+  type_name: ESPN constant name of the status type (e.g., "STATUS_FINAL").
+  type_short_detail: Abbreviated status text for compact display (e.g., "Final").
+  type_state: 'Coarse game state: "pre" for not started, "in" for in progress, "post" for finished (e.g., "post").'
+fpi:
+  bpi: ESPN Basketball Power Index, the team's overall strength rating on a net points scale. Higher is better (e.g., 7.431).
+  bpidefense: Defensive component of the team's BPI, on a points scale. Higher means a stronger defense.
+  bpioffense: Offensive component of the team's BPI, on a points scale. Higher means a stronger offense.
+  bpirank: Team's rank among all teams by BPI, where 1 is the strongest.
+  numlosses: Number of losses the team has recorded so far in the season.
+  numwins: Number of wins the team has recorded so far in the season.
+  playoffbpi: Team's BPI rating as used for playoff projections, on a net points scale.
+  probmakeconfchamp: Probability that the team reaches the conference finals, as a percentage.
+  probmakeconfsemi: Probability that the team reaches the conference semifinals, as a percentage.
+  probmakeplayoffs: Probability that the team makes the playoffs, as a percentage.
+  probmaketitlegame: Probability that the team reaches the title game or final series, as a percentage.
+  probno1draftpick: Probability that the team gets the number 1 overall draft pick, as a percentage.
+  probwindiv: Probability that the team wins its division, as a percentage.
+  probwintitle: Probability that the team wins the league championship, as a percentage.
+  projdraftslot: Projected position of the team in the upcoming draft order.
+  projectedl: Projected final regular-season loss total for the team.
+  projectedw: Projected final regular-season win total for the team.
+  season.displayName: Display label of the season (e.g., "2023-24").
+  season.endDate: ISO 8601 timestamp for the end of the season (e.g., "2024-06-21T06:59:00.000+00:00").
+  season.startDate: ISO 8601 timestamp for the start of the season (e.g., "2023-10-05T07:00:00.000+00:00").
+  season.type.endDate: ISO 8601 timestamp for the end of the season type (e.g., regular season).
+  season.type.id: ESPN identifier for the season type, as text (e.g., "2" for Regular Season).
+  season.type.name: Name of the season type (e.g., "Regular Season").
+  season.type.startDate: ISO 8601 timestamp for the start of the season type.
+  season.type.type: Numeric code for the season type (e.g., 2 for regular season).
+  season.year: Year ESPN uses to label the season. For a season that crosses calendar years, basketball and hockey leagues use
+    the year it ends (2024 for 2023-24); American football and soccer use the year it starts.
+  team_abbreviation: Short uppercase team code (e.g., "BOS").
+  team_display_name: Full team name including location (e.g., "Boston Celtics").
+  team_id: ESPN team identifier, stored as an integer (e.g., 2).
+  team_nickname: Team nickname without the location (e.g., "Celtics").
+  team_short_display_name: Shortened team name, usually the nickname alone (e.g., "Celtics").
+  team_uid: ESPN universal identifier for the team, composed of sport, league and team segments (e.g., "s:40~l:46~t:2").
+franchise:
+  $ref: URL of the ESPN Core API franchise resource for this franchise.
+  abbreviation: Short alphabetic code for the franchise (e.g., "BOS").
+  color: Primary brand color of the franchise as a hex RGB string without the leading hash (e.g., "008348").
+  display_name: Full franchise name combining location and nickname (e.g., "Boston Celtics").
+  id: Numeric identifier of the franchise in the source's own id system.
+  is_active: Whether the franchise is currently active in the league.
+  location: City or region the franchise represents (e.g., "Boston").
+  name: Franchise nickname without the location (e.g., "Celtics").
+  short_display_name: Shortened display name for the franchise, usually the nickname (e.g., "Celtics").
+  slug: Lowercase hyphenated URL-friendly identifier for the franchise (e.g., "boston-celtics").
+  team_$ref: URL of the ESPN Core API season-specific team resource linked to this franchise.
+  uid: ESPN universal identifier for the franchise, composed of sport, league and franchise ids (e.g., "s:40~l:46~f:2").
+  venue_$ref: URL of the ESPN Core API venue resource for the franchise's home arena.
+  venue_address_city: City where the franchise's home venue is located (e.g., "Boston").
+  venue_address_state: Two-letter state abbreviation where the home venue is located (e.g., "MA").
+  venue_full_name: Full official name of the franchise's home venue (e.g., "TD Garden").
+  venue_grass: Whether the home venue has a natural grass playing surface; false for indoor venues such as basketball arenas.
+  venue_guid: Globally unique identifier (GUID) of the home venue.
+  venue_id: ESPN numeric identifier of the home venue.
+  venue_images: JSON-encoded list of image nodes for the home venue, each with alt text, height, width, href URL and rel tags.
+  venue_indoor: Whether the home venue is an indoor facility.
+  venue_short_name: Abbreviated or alternate name of the home venue (e.g., "TD Banknorth Garden").
+league_root:
+  $ref: URL of the ESPN Core API resource for this league record (e.g., the NBA league root).
+  abbreviation: Short abbreviation of the league (e.g., "NBA").
+  athletes_$ref: URL of the ESPN Core API athletes resource for the league.
+  awards_$ref: URL of the ESPN Core API awards resource for the league.
+  calendar_$ref: URL of the ESPN Core API calendar resource for the league.
+  color: Primary brand color of the league, as a hex RGB string without the leading hash (e.g., "253b73").
+  display_name: Display name of the league (e.g., "NBA").
+  draft_$ref: URL of the ESPN Core API draft resource for the league's current season.
+  events_$ref: URL of the ESPN Core API events resource listing the league's games.
+  franchises_$ref: URL of the ESPN Core API franchises resource for the league.
+  gender: Gender of the league's competitors, as an uppercase string (e.g., "MALE").
+  group_$ref: URL of the ESPN Core API group resource (league-level group within the current season type).
+  groups_$ref: URL of the ESPN Core API groups resource (conferences/divisions) for the current season type.
+  guid: ESPN globally unique identifier (UUID) for the league.
+  id: ESPN numeric identifier for the league (e.g., 46 for the NBA).
+  is_tournament: Whether the league is a tournament-style competition rather than a standing league.
+  leaders_$ref: URL of the ESPN Core API statistical leaders resource for the league.
+  links: JSON-encoded list of link nodes for the league's ESPN web pages, each with href, text, rel, language and access flags.
+  logos: JSON-encoded list of league logo image nodes, each with href, width, height, rel and last-updated timestamp.
+  name: Full official name of the league (e.g., "National Basketball Association").
+  notes_$ref: URL of the ESPN Core API notes resource for the league.
+  rankings_$ref: URL of the ESPN Core API rankings resource for the league.
+  season_$ref: URL of the ESPN Core API resource for the league's current season.
+  season_athletes_$ref: URL of the ESPN Core API athletes resource for the current season.
+  season_coaches_$ref: URL of the ESPN Core API coaches resource for the current season.
+  season_display_name: Display label of the current season (e.g., "2026-27").
+  season_end_date: End date and time of the current season as an ISO 8601 UTC timestamp (e.g., "2027-06-26T06:59Z").
+  season_futures_$ref: URL of the ESPN Core API futures (betting odds) resource for the current season.
+  season_power_index_leaders_$ref: URL of the ESPN Core API power index leaders resource for the current season.
+  season_power_indexes_$ref: URL of the ESPN Core API power indexes resource for the current season.
+  season_rankings_$ref: URL of the ESPN Core API rankings resource for the current season.
+  season_start_date: Start date and time of the current season as an ISO 8601 UTC timestamp (e.g., "2026-09-30T07:00Z").
+  season_type_$ref: URL of the ESPN Core API resource for the current season type (e.g., preseason, regular season).
+  season_type_abbreviation: Short abbreviation of the current season type (e.g., "pre").
+  season_type_corrections_$ref: URL of the ESPN Core API corrections resource for the current season type.
+  season_type_end_date: End date and time of the current season type as an ISO 8601 UTC timestamp (e.g., "2026-10-20T06:59Z").
+  season_type_groups_$ref: URL of the ESPN Core API groups resource for the current season type.
+  season_type_has_groups: Whether the current season type has groups (conferences/divisions).
+  season_type_has_legs: Whether the current season type is split into legs.
+  season_type_has_standings: Whether standings are published for the current season type.
+  season_type_id: ESPN identifier of the current season type (e.g., 1 for preseason).
+  season_type_name: Name of the current season type (e.g., "Preseason").
+  season_type_slug: URL-friendly identifier of the current season type (e.g., "preseason").
+  season_type_start_date: Start date and time of the current season type as an ISO 8601 UTC timestamp (e.g., "2026-09-30T07:00Z").
+  season_type_type: Numeric code of the current season type (e.g., 1 for preseason).
+  season_type_weeks_$ref: URL of the ESPN Core API weeks resource for the current season type.
+  season_type_year: Season year the current season type belongs to (e.g., 2027).
+  season_types_$ref: URL of the ESPN Core API resource listing all season types for the current season.
+  season_types_count: Total number of season types in the current season (e.g., 5).
+  season_types_items: JSON-encoded list of season type nodes for the current season, each with id, name, abbreviation, dates,
+    and links to groups, weeks and corrections.
+  season_types_page_count: Total number of pages in the season types listing.
+  season_types_page_index: Index of the current page of the season types listing (1-based).
+  season_types_page_size: Number of season types returned per page in the listing.
+  season_year: Year ESPN uses to label the current season. For a season that crosses calendar years, basketball and hockey leagues
+    use the year it ends (2027 for 2026-27); American football and soccer use the year it starts.
+  seasons_$ref: URL of the ESPN Core API resource listing all seasons for the league.
+  short_name: Short name of the league (e.g., "NBA").
+  slug: URL-friendly lowercase identifier for the league (e.g., "nba").
+  teams_$ref: URL of the ESPN Core API teams resource for the league's current season.
+  transactions_$ref: URL of the ESPN Core API transactions resource for the league.
+  uid: ESPN universal identifier for the league, combining sport and league ids (e.g., "s:40~l:46").
+position:
+  $ref: URL of the ESPN Core API position resource for this position (e.g., Point Guard).
+  abbreviation: Short code for the position (e.g., "PG").
+  display_name: Full human-readable label for the position (e.g., "Point Guard").
+  id: ESPN numeric identifier for the position within the positions resource (e.g., 1).
+  leaf: Whether the position is a leaf in the position hierarchy, meaning it has no more specific child positions; TRUE for
+    specific positions like Point Guard.
+  name: Name of the position as ESPN labels it (e.g., "Point Guard").
+  parent_$ref: URL of the ESPN Core API position resource for this position's parent in the hierarchy, such as a broader position
+    group (e.g., Guard).
+season_coaches:
+  $ref: URL of the ESPN Core API coach resource for a head coach in the given season, nested under the season's coaches listing
+    (e.g., .../leagues/nba/seasons/2024/coaches/...).
+season_group:
+  $ref: URL of the ESPN Core API season group resource for this group (e.g., the college football FBS group) within a season.
+  children_$ref: URL of the ESPN Core API resource listing the child groups (such as conferences) nested under this season group.
+  id: ESPN numeric identifier of the season group (e.g., 80 for FBS).
+  is_conference: Whether the group is a conference (true) or a higher-level grouping such as a division or subdivision (false).
+  links: JSON-encoded list of ESPN web link nodes for the group, such as its standings page, each with href, rel, text, and
+    language fields.
+  midsize_name: Mid-length display name of the group (e.g., "FBS").
+  name: Full display name of the season group (e.g., "FBS").
+  parent_$ref: URL of the ESPN Core API resource for the parent group that contains this season group.
+  season_$ref: URL of the ESPN Core API season resource this group belongs to.
+  short_name: Abbreviated display name of the season group (e.g., "FBS").
+  slug: URL-friendly lowercase identifier of the group (e.g., "fbs").
+  standings_$ref: URL of the ESPN Core API standings resource for this season group.
+  teams_$ref: URL of the ESPN Core API resource listing the teams in this season group.
+  uid: ESPN universal identifier of the group, composed of sport, league, and group parts (e.g., "s:20~l:23~g:80").
+season_info:
+  $ref: URL of the ESPN Core API season resource for this league season (e.g., the NBA 2024 season).
+  awards_$ref: URL of the ESPN Core API resource listing the awards for this season.
+  display_name: Display label for the season (e.g., "2023-24").
+  end_date: UTC timestamp when the season ends, in ISO 8601 form (e.g., "2024-06-21T06:59Z").
+  futures_$ref: URL of the ESPN Core API resource with futures (betting) markets for this season.
+  leaders_$ref: URL of the ESPN Core API resource with statistical leaders for this season.
+  power_index_leaders_$ref: URL of the ESPN Core API resource with power index leaders for this season.
+  power_indexes_$ref: URL of the ESPN Core API resource listing the power indexes for this season.
+  rankings_$ref: URL of the ESPN Core API resource with rankings for this season.
+  start_date: UTC timestamp when the season starts, in ISO 8601 form (e.g., "2023-10-05T07:00Z").
+  type_$ref: URL of the ESPN Core API season type resource for the current season type (e.g., regular season).
+  type_abbreviation: Short code for the current season type (e.g., "reg").
+  type_corrections_$ref: URL of the ESPN Core API resource listing corrections for the current season type.
+  type_end_date: UTC timestamp when the current season type ends, in ISO 8601 form (e.g., "2024-04-15T06:59Z").
+  type_groups_$ref: URL of the ESPN Core API resource listing the groups (e.g., conferences) for the current season type.
+  type_has_groups: Whether the current season type is organized into groups such as conferences or divisions.
+  type_has_legs: Whether the current season type is played in legs, i.e. multi-game rounds.
+  type_has_standings: Whether standings are kept for the current season type.
+  type_id: ESPN identifier for the current season type (e.g., 2 for regular season).
+  type_leaders_$ref: URL of the ESPN Core API resource with statistical leaders for the current season type.
+  type_name: Full name of the current season type (e.g., "Regular Season").
+  type_slug: URL-friendly slug for the current season type (e.g., "regular-season").
+  type_start_date: UTC timestamp when the current season type starts, in ISO 8601 form (e.g., "2023-10-24T07:00Z").
+  type_type: Numeric code for the season type (e.g., 2 for regular season).
+  type_weeks_$ref: URL of the ESPN Core API resource listing the weeks of the current season type.
+  type_year: Season year the current season type belongs to (e.g., 2024).
+  types_$ref: URL of the ESPN Core API resource listing all season types (preseason, regular season, etc.) for this season.
+  types_count: Total number of season types available for this season (e.g., 5).
+  types_items: JSON-encoded list of the season types for this season, each with id, name, abbreviation, start and end dates,
+    and links to its related resources.
+  types_page_count: Total number of pages in the paginated season types listing.
+  types_page_index: One-based index of the current page in the season types listing.
+  types_page_size: Maximum number of season types returned per page.
+  year: Year ESPN uses to label the season. For a season that crosses calendar years, basketball and hockey leagues use the
+    year it ends (2024 for 2023-24); American football and soccer use the year it starts.
+season_pointer:
+  $ref: URL of the ESPN Core API season resource for this league season (e.g., the NBA 2027 season), which this pointer row
+    links to.
+  athletes_$ref: URL of the ESPN Core API resource listing the athletes for this season.
+  coaches_$ref: URL of the ESPN Core API resource listing the coaches for this season.
+  display_name: Display label for the season, typically spanning two calendar years (e.g., "2026-27").
+  end_date: ISO 8601 UTC timestamp for the end of the season, including the postseason (e.g., "2027-06-26T06:59Z").
+  futures_$ref: URL of the ESPN Core API resource with the futures (betting futures markets) for this season.
+  power_index_leaders_$ref: URL of the ESPN Core API resource listing the power index leaders for this season.
+  power_indexes_$ref: URL of the ESPN Core API resource listing the power index entries for this season.
+  rankings_$ref: URL of the ESPN Core API resource listing the rankings for this season.
+  start_date: ISO 8601 UTC timestamp for the start of the season (e.g., "2026-09-30T07:00Z").
+  type_$ref: URL of the ESPN Core API season-type resource for the current season type (e.g., preseason, regular season).
+  type_abbreviation: Short abbreviation of the current season type (e.g., "pre").
+  type_corrections_$ref: URL of the ESPN Core API resource with corrections for the current season type.
+  type_end_date: ISO 8601 UTC timestamp for the end of the current season type (e.g., "2026-10-20T06:59Z").
+  type_groups_$ref: URL of the ESPN Core API resource listing the groups (e.g., conferences or divisions) for the current season
+    type.
+  type_has_groups: Whether the current season type is organized into groups such as conferences or divisions.
+  type_has_legs: Whether the current season type is played in legs (e.g., two-leg ties).
+  type_has_standings: Whether standings are tracked for the current season type.
+  type_id: ESPN identifier of the current season type (e.g., 1 for preseason).
+  type_name: Full name of the current season type (e.g., "Preseason").
+  type_slug: URL-friendly slug of the current season type (e.g., "preseason").
+  type_start_date: ISO 8601 UTC timestamp for the start of the current season type (e.g., "2026-09-30T07:00Z").
+  type_type: Numeric code of the current season type (e.g., 1 for preseason).
+  type_weeks_$ref: URL of the ESPN Core API resource listing the weeks within the current season type.
+  type_year: Season year the current season type belongs to (e.g., 2027).
+  types_$ref: URL of the ESPN Core API resource listing all season types for this season.
+  types_count: Total number of season types available for the season (e.g., 5).
+  types_items: JSON-encoded list of season-type objects for the season, each with id, name, abbreviation, start and end dates,
+    standings/groups flags, and links to weeks, groups and corrections.
+  types_page_count: Total number of pages in the paginated season-types listing.
+  types_page_index: Index of the current page in the paginated season-types listing, starting at 1.
+  types_page_size: Maximum number of season types returned per page in the listing.
+  year: Year ESPN uses to label the season. For a season that crosses calendar years, basketball and hockey leagues use the
+    year it ends (2027 for 2026-27); American football and soccer use the year it starts.
+season_team:
+  $ref: URL of the ESPN Core API season-team resource for this team in the given season.
+  abbreviation: Short abbreviation for the team, typically three letters (e.g., "CHI").
+  against_the_spread_records_$ref: URL of the ESPN Core API resource listing the team's against-the-spread betting records for
+    the season.
+  alternate_color: Secondary brand color of the team as a hex RGB string without the leading hash (e.g., "000000").
+  awards_$ref: URL of the ESPN Core API resource listing awards for the team in the season.
+  coaches_$ref: URL of the ESPN Core API resource listing the team's coaches for the season.
+  color: Primary brand color of the team as a hex RGB string without the leading hash (e.g., "ce1141").
+  depth_charts_$ref: URL of the ESPN Core API resource for the team's depth charts in the season.
+  display_name: Full team name combining location and nickname (e.g., "Chicago Bulls").
+  events_$ref: URL of the ESPN Core API resource listing the team's events (games) in the season.
+  franchise_$ref: URL of the ESPN Core API franchise resource the team belongs to.
+  groups_$ref: URL of the ESPN Core API resource for the team's group (conference/division) in the season.
+  guid: ESPN globally unique identifier (UUID) for the team.
+  id: ESPN numeric identifier for the team (e.g., 4).
+  injuries_$ref: URL of the ESPN Core API resource listing the team's current injuries.
+  is_active: Whether the team is currently active in the league.
+  is_all_star: Whether the team is an All-Star exhibition team rather than a regular franchise team.
+  leaders_$ref: URL of the ESPN Core API resource with the team's statistical leaders for the season.
+  links: JSON-encoded list of ESPN web link nodes for the team (e.g., clubhouse page), each with href, text, language, rel and
+    premium/external flags.
+  location: Geographic location of the team, usually the city (e.g., "Chicago").
+  logos: JSON-encoded list of team logo image nodes, each with href, width, height, rel and last-updated timestamp.
+  name: Team nickname without the location (e.g., "Bulls").
+  notes_$ref: URL of the ESPN Core API resource listing notes attached to the team.
+  ranks_$ref: URL of the ESPN Core API resource with the team's rankings for the season.
+  record_$ref: URL of the ESPN Core API resource with the team's win-loss record for the season.
+  short_display_name: Shortened display name of the team, usually the nickname (e.g., "Bulls").
+  slug: URL-friendly lowercase hyphenated team identifier (e.g., "chicago-bulls").
+  statistics_$ref: URL of the ESPN Core API resource with the team's season statistics.
+  transactions_$ref: URL of the ESPN Core API resource listing the team's transactions in the season.
+  uid: ESPN universal identifier string encoding sport, league and team (e.g., "s:40~l:46~t:4").
+  venue_$ref: URL of the ESPN Core API venue resource for the team's home arena.
+  venue_address_city: City where the team's home venue is located (e.g., "Chicago").
+  venue_address_state: State abbreviation where the home venue is located (e.g., "IL").
+  venue_full_name: Full name of the team's home venue (e.g., "United Center").
+  venue_grass: Whether the home venue has a natural grass playing surface.
+  venue_guid: ESPN globally unique identifier (UUID) for the home venue.
+  venue_id: ESPN numeric identifier for the home venue (e.g., 1847).
+  venue_images: JSON-encoded list of image nodes for the home venue, each with href, width, height and rel.
+  venue_indoor: Whether the home venue is an indoor facility.
+  venue_short_name: Short name of the team's home venue (e.g., "United Center").
+season_type:
+  $ref: URL of the ESPN Core API season-type resource this row describes (a season-type node under a league season, e.g., regular
+    season or postseason).
+  abbreviation: Short label for the season type (e.g., "reg" for the regular season).
+  corrections_$ref: URL of the ESPN Core API resource listing stat corrections for this season type.
+  end_date: ISO 8601 timestamp for when the season type ends (e.g., "2025-01-06T07:59Z").
+  groups_$ref: URL of the ESPN Core API resource listing the groups (conferences and divisions) for this season type.
+  has_groups: Whether the season type is divided into groups such as conferences and divisions.
+  has_legs: Whether the season type is played in multiple legs, as in two-leg ties; usually false for leagues that play single
+    games.
+  has_standings: Whether ESPN publishes standings for this season type.
+  id: ESPN identifier of the season type, as a string-like integer (e.g., 2 for the regular season).
+  leaders_$ref: URL of the ESPN Core API resource listing statistical leaders for this season type.
+  name: Full display name of the season type (e.g., "Regular Season").
+  slug: URL-friendly lowercase identifier for the season type (e.g., "regular-season").
+  start_date: ISO 8601 timestamp for when the season type begins (e.g., "2024-09-05T07:00Z").
+  type: Numeric code of the season type within the season (1 preseason, 2 regular season, 3 postseason, 4 offseason).
+  weeks_$ref: URL of the ESPN Core API resource listing the weeks that make up this season type.
+  year: Calendar year of the season that this season type belongs to (e.g., 2024).
+season_week:
+  $ref: URL of the ESPN Core API resource for this season week (a week within a season type of the league).
+  end_date: End date and time of the week as an ISO 8601 UTC timestamp (e.g., "2024-09-11T06:59Z").
+  number: Week number within the season type, starting at 1 (e.g., 1).
+  rankings_$ref: URL of the ESPN Core API rankings resource for this season week.
+  start_date: Start date and time of the week as an ISO 8601 UTC timestamp (e.g., "2024-09-04T07:00Z").
+  text: Display label for the week (e.g., "Week 1").
+season_week_powerindex:
+  accomplishment: Power index measure of the team's accomplishments to date, such as results weighed against schedule difficulty,
+    stored as text.
+  accomplishmentrank: The team's league rank on the accomplishment measure.
+  adjavgingamewp: Adjusted average in-game win probability for the team across its games, stored as text.
+  adjavgingamewprank: The team's league rank by adjusted average in-game win probability.
+  adjlosses: Adjusted loss total from the power index model, stored as text.
+  adjwinpctrank: The team's league rank by adjusted win percentage.
+  adjwins: Adjusted win total from the power index model, stored as text.
+  avgingamewp: The team's average in-game win probability across its games played, on a 0-100 percentage scale.
+  avgingamewprank: The team's league rank by average in-game win probability.
+  avgsosrank: The team's league rank for average strength of schedule across its games.
+  defefficiency: Defensive efficiency on a 0-100 scale, based on the defense's contribution to scoring.
+  defefficiencyrank: The team's league rank in defensive efficiency, where 1 is best.
+  epadefense: 'Defensive component of the team''s FPI: the defense''s contribution to the expected point margin against an average
+    opponent, in points.'
+  epaoffense: 'Offensive component of the team''s FPI: the offense''s contribution to the expected point margin against an average
+    opponent, in points.'
+  epaspecialteams: 'Special-teams component of the team''s FPI: the special teams'' contribution to the expected point margin
+    against an average opponent, in points.'
+  fpi: Football Power Index, a measure of the team's true strength on a net-points scale (e.g., 7.6). Higher is stronger.
+  fpirank: The team's league rank by Football Power Index, where 1 is the strongest.
+  gamecontrol: Power index measure of how much of its games the team has controlled, stored as text.
+  gamecontrolrank: The team's league rank on the game control measure.
+  last_updated: UTC timestamp of the last update to the team's power index entry, as an ISO 8601 string (e.g., "2024-10-29T17:42Z").
+  offefficiency: Offensive efficiency on a 0-100 scale, based on the offense's contribution to scoring (e.g., 73.2).
+  offefficiencyrank: The team's league rank in offensive efficiency, where 1 is best.
+  probwinconf: Model probability that the team wins its conference, on a 0-100 percentage scale, stored as text (empty where
+    the league has no conference title).
+  probwindiv: Model probability that the team wins its division, on a 0-100 percentage scale (e.g., 64.6).
+  probwinout: Model probability that the team wins all of its remaining games, including any conference championship game, on
+    a 0-100 percentage scale (e.g., 0.9).
+  projectedl: Projected number of regular-season losses for the team, from the power index model.
+  projectedt: Projected number of regular-season ties for the team, from the power index model.
+  projectedw: Projected number of regular-season wins for the team, from the power index model.
+  run_date_time_key: Numeric key for the model run that produced the ratings, formatted yyyymmddhhmmss (e.g., 20241029134240).
+  season: Season year the power index ratings apply to (e.g., 2024).
+  sosremainingrank: The team's league rank for strength of its remaining schedule.
+  stefficiency: Special teams efficiency on a 0-100 scale, based on special teams' contribution to scoring.
+  stefficiencyrank: The team's league rank in special teams efficiency, where 1 is best.
+  team_id: ESPN numeric team identifier, parsed from the team's Core API reference URL (e.g., 12).
+  totefficiency: Overall team efficiency on a 0-100 scale, combining offense, defense and special teams.
+  totefficiencyrank: The team's league rank in overall efficiency, where 1 is best.
+team:
+  team_abbreviation: Short uppercase team code used by ESPN (e.g., "CHI").
+  team_alternate_color: Secondary team color as a hex RGB string without the leading hash (e.g., "000000").
+  team_color: Primary team color as a hex RGB string without the leading hash (e.g., "ce1141").
+  team_display_name: Full team name including location and nickname (e.g., "Chicago Bulls").
+  team_franchise_$ref: URL of the ESPN Core API franchise resource the team belongs to.
+  team_franchise_abbreviation: Short uppercase code for the franchise, as given on the franchise resource.
+  team_franchise_color: Franchise primary color as a hex RGB string without the leading hash.
+  team_franchise_display_name: Full franchise name including location and nickname.
+  team_franchise_id: ESPN numeric identifier of the franchise.
+  team_franchise_is_active: Whether the franchise is currently active (true) or defunct (false).
+  team_franchise_location: Location (city or region) portion of the franchise name.
+  team_franchise_name: Nickname portion of the franchise name, without the location.
+  team_franchise_short_display_name: Shortened display name of the franchise, typically the nickname.
+  team_franchise_slug: Lowercase hyphenated URL slug identifying the franchise.
+  team_franchise_team_$ref: URL of the ESPN Core API team resource that the franchise currently fields.
+  team_franchise_uid: ESPN universal identifier string for the franchise, composed of sport, league and franchise/team ids.
+  team_franchise_venue_$ref: URL of the ESPN Core API venue resource for the franchise's home venue.
+  team_franchise_venue_address_city: City where the franchise's home venue is located (e.g., "Chicago").
+  team_franchise_venue_address_state: Two-letter state abbreviation where the franchise's home venue is located (e.g., "IL").
+  team_franchise_venue_full_name: Full official name of the franchise's home venue (e.g., "United Center").
+  team_franchise_venue_grass: Whether the franchise's home venue has a natural grass playing surface.
+  team_franchise_venue_guid: ESPN globally unique identifier (GUID) of the franchise's home venue.
+  team_franchise_venue_id: ESPN numeric identifier of the franchise's home venue.
+  team_franchise_venue_images: JSON-encoded list of image nodes (href, width, height, rel) for the franchise's home venue.
+  team_franchise_venue_indoor: Whether the franchise's home venue is an indoor facility.
+  team_franchise_venue_short_name: Shortened name of the franchise's home venue (e.g., "United Center").
+  team_groups_id: ESPN numeric identifier of the group (such as a division or conference) the team belongs to.
+  team_groups_is_conference: Whether the team's group is a conference (true) rather than a division (false).
+  team_groups_parent_id: ESPN numeric identifier of the parent group that contains the team's group.
+  team_id: ESPN numeric identifier of the team (e.g., 4).
+  team_is_active: Whether the team is currently active in the league.
+  team_links: JSON-encoded list of ESPN web links for the team (e.g., clubhouse), each with href, rel, text and language.
+  team_location: Location portion of the team name, usually the city or region (e.g., "Chicago").
+  team_logos: JSON-encoded list of team logo image nodes, each with href, width, height, rel and last-updated timestamp.
+  team_name: Team nickname without the location.
+  team_next_event: JSON-encoded list of the team's upcoming scheduled event(s).
+  team_record_items: JSON-encoded list of the team's record entries (e.g., overall, home, road), each with a summary and stats.
+  team_short_display_name: Shortened team display name, typically the nickname (e.g., "Bulls").
+  team_slug: Lowercase hyphenated URL slug for the team (e.g., "chicago-bulls").
+  team_standing_summary: Text summary of the team's current standing, such as its rank within its division or conference.
+  team_uid: ESPN universal identifier string for the team, composed of sport, league and team ids (e.g., "s:40~l:46~t:4").
+team_core:
+  $ref: URL of the ESPN Core API resource for this team in the given season (the team record itself).
+  abbreviation: Short uppercase team code used by ESPN (e.g., "CHI").
+  against_the_spread_records_$ref: URL of the ESPN Core API resource listing the team's against-the-spread betting records for
+    the season.
+  alternate_color: Secondary team brand color as a hex RGB string without the leading hash (e.g., "000000").
+  athletes_$ref: URL of the ESPN Core API resource listing the athletes on the team's roster for the season.
+  awards_$ref: URL of the ESPN Core API resource listing awards associated with the team for the season.
+  coaches_$ref: URL of the ESPN Core API resource listing the team's coaches.
+  color: Primary team brand color as a hex RGB string without the leading hash (e.g., "ce1141").
+  depth_charts_$ref: URL of the ESPN Core API resource for the team's depth charts for the season.
+  display_name: Full team name combining location and nickname (e.g., "Chicago Bulls").
+  events_$ref: URL of the ESPN Core API resource listing the team's events (games) for the season.
+  franchise_$ref: URL of the ESPN Core API resource for the franchise the team belongs to.
+  groups_$ref: URL of the ESPN Core API resource for the league groups (conference/division) the team belongs to in the season.
+  guid: ESPN globally unique identifier (UUID) for the team.
+  id: ESPN numeric team identifier (e.g., 4).
+  injuries_$ref: URL of the ESPN Core API resource listing the team's current injuries.
+  is_active: Whether the team is currently active in the league.
+  is_all_star: Whether the team is an All-Star exhibition team rather than a regular franchise team.
+  links: JSON-encoded list of ESPN web link nodes for the team (e.g., the clubhouse page), each with href, rel, text, language
+    and premium/external flags.
+  location: Geographic location portion of the team name (e.g., "Chicago").
+  logos: JSON-encoded list of team logo image nodes, each with href, width, height, rel and last-updated timestamp.
+  name: Team nickname without the location (e.g., "Bulls").
+  notes_$ref: URL of the ESPN Core API resource listing notes attached to the team.
+  odds_records_$ref: URL of the ESPN Core API resource listing the team's betting odds records for the season.
+  ranks_$ref: URL of the ESPN Core API resource listing the team's rankings for the season.
+  record_$ref: URL of the ESPN Core API resource for the team's win-loss records for the season.
+  short_display_name: Shortened display name of the team, typically the nickname (e.g., "Bulls").
+  slug: Lowercase hyphenated URL slug for the team (e.g., "chicago-bulls").
+  transactions_$ref: URL of the ESPN Core API resource listing the team's transactions for the season.
+  uid: ESPN universal identifier string encoding sport, league and team (e.g., "s:40~l:46~t:4").
+  venue_$ref: URL of the ESPN Core API resource for the team's home venue.
+  venue_address_city: City where the team's home venue is located (e.g., "Chicago").
+  venue_address_state: Two-letter state abbreviation where the home venue is located (e.g., "IL").
+  venue_full_name: Full name of the team's home venue (e.g., "United Center").
+  venue_grass: Whether the home venue has a natural grass playing surface.
+  venue_guid: ESPN globally unique identifier (UUID) for the home venue.
+  venue_id: ESPN numeric identifier for the home venue (e.g., 1847).
+  venue_images: JSON-encoded list of image nodes for the home venue, each with href, width, height and rel.
+  venue_indoor: Whether the home venue is an indoor facility.
+  venue_short_name: Shortened name of the home venue (e.g., "United Center").
+venue:
+  $ref: URL of the ESPN Core API venue resource this row links to (e.g., "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/venues/3663").
+  full_name: Full official name of the venue (e.g., "Burke-Tarr Stadium").
+  grass: Whether the venue's playing surface is natural grass (true) or artificial turf (false).
+  guid: ESPN globally unique identifier (UUID string) for the venue.
+  id: Numeric identifier of the venue in the source's own id system.
+  indoor: Whether the venue is an indoor (enclosed or domed) stadium (true) or an outdoor one (false).

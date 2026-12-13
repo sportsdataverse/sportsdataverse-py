@@ -37,8 +37,8 @@ its END year (2026 is 2025-26) and space requests at least a second apart, so be
 | [`del_standings`](../del/reference/del_esports.md#del_standings) | DEL standings |
 | [`del_shots`](../del/reference/del_esports.md#del_shots) | One DEL game's shots with rink coordinates |
 | [`khl_standings`](../khl/reference/khl_rest.md#khl_standings) | KHL regular-season standings |
-| [`espn_mch_standings`](../mch/reference/site.md#espn_mch_standings) | NCAA men's hockey standings |
-| [`espn_wch_scoreboard`](../wch/reference/site.md#espn_wch_scoreboard) | NCAA women's hockey scoreboard |
+| [`espn_mch_standings`](../mch/reference/site/other.md#espn_mch_standings) | NCAA men's hockey standings |
+| [`espn_wch_scoreboard`](../wch/reference/site/other.md#espn_wch_scoreboard) | NCAA women's hockey scoreboard |
 
 ## 🔌 Setup
 

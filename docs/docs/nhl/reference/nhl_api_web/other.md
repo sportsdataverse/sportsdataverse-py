@@ -425,13 +425,13 @@ Pull the NHL standings.
 | `home_goal_differential` | Int64 | Net goal differential (goals-for minus goals-against) accumulated across all home games played in the current season. |
 | `home_goals_against` | Int64 | Total number of goals allowed by the team in home games during the current season. |
 | `home_goals_for` | Int64 | Total number of goals scored by the team in home games during the current season. |
-| `home_losses` | Int64 | Losses at home. |
+| `home_losses` | Int64 | Number of home games the team has lost. |
 | `home_ot_losses` | Int64 | Home overtime losses. |
 | `home_points` | Int64 |  |
 | `home_regulation_plus_ot_wins` | Int64 | Number of home wins achieved in regulation or overtime (excluding shootout decisions) in the current season. |
 | `home_regulation_wins` | Int64 | Number of home wins achieved in regulation time (within 60 minutes) in the current season. |
-| `home_ties` | Int64 | Ties at home. |
-| `home_wins` | Int64 | Wins at home. |
+| `home_ties` | Int64 | Number of home games the team has tied. |
+| `home_wins` | Int64 | Number of home games the team has won. |
 | `l10_games_played` | Int64 | Number of games included in the team's last-10-games performance window (typically 10, may be lower early in the season). |
 | `l10_goal_differential` | Int64 | Net goal differential (goals-for minus goals-against) across the team's most recent 10 games. |
 | `l10_goals_against` | Int64 | Total goals allowed by the team across its most recent 10 games. |
@@ -448,7 +448,7 @@ Pull the NHL standings.
 | `league_road_sequence` | Int64 | Team's rank league-wide based solely on road-game results in the NHL api-web standings. |
 | `league_sequence` | Int64 | Team's seeding position within the league. |
 | `losses` | Int64 | Number of matches the team has lost. |
-| `ot_losses` | Int64 | Overtime losses. |
+| `ot_losses` | Int64 | Number of games the team has lost in overtime, as published in the standings stats. |
 | `point_pctg` | Float64 | Points percentage. |
 | `points` | Int64 | Competition points. |
 | `regulation_plus_ot_win_pctg` | Float64 | Fraction of games won in regulation or overtime (excluding shootout decisions), used as a tiebreaker metric in NHL standings. |
@@ -459,13 +459,13 @@ Pull the NHL standings.
 | `road_goal_differential` | Int64 | Net goal differential (goals-for minus goals-against) accumulated across all road games played in the current season. |
 | `road_goals_against` | Int64 | Total number of goals allowed by the team in road games during the current season. |
 | `road_goals_for` | Int64 | Total number of goals scored by the team in road games during the current season. |
-| `road_losses` | Int64 | Losses on the road. |
+| `road_losses` | Int64 | Number of road (away) games the team has lost. |
 | `road_ot_losses` | Int64 | Road overtime losses. |
 | `road_points` | Int64 | Total standings points earned by the team in road games during the current season. |
 | `road_regulation_plus_ot_wins` | Int64 | Number of road wins achieved in regulation or overtime (excluding shootout decisions) in the current season. |
 | `road_regulation_wins` | Int64 | Number of road wins achieved in regulation time (within 60 minutes) in the current season. |
-| `road_ties` | Int64 | Ties on the road. |
-| `road_wins` | Int64 | Wins on the road. |
+| `road_ties` | Int64 | Number of road (away) games the team has tied. |
+| `road_wins` | Int64 | Number of road (away) games the team has won. |
 | `season_id` | Int64 | Season identifier. |
 | `shootout_losses` | Int64 | Shootout losses. |
 | `shootout_wins` | Int64 | Shootout wins. |
