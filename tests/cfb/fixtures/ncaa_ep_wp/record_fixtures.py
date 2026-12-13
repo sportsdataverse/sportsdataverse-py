@@ -84,15 +84,16 @@ def main(raw: Path) -> None:
     moved: list[str] = []
     try:
         for f in sorted(stage.iterdir()):
-            moved.append(f.name)
             if (HERE / f.name).exists():
                 os.replace(HERE / f.name, backup / f.name)
+            moved.append(f.name)  # only once its backup, if any, is in place
             os.replace(f, HERE / f.name)
     except BaseException:
         for n in moved:
-            (HERE / n).unlink(missing_ok=True)
             if (backup / n).exists():
                 os.replace(backup / n, HERE / n)
+            else:  # it was new
+                (HERE / n).unlink(missing_ok=True)
         shutil.rmtree(tmp, ignore_errors=True)
         raise
     shutil.rmtree(tmp, ignore_errors=True)
