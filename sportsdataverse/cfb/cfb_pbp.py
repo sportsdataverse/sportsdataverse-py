@@ -387,6 +387,12 @@ def _fair_catch_spot() -> pl.Expr:
 _REST_SPOT_RE = r"(?i)\b(?:at|to) (?:the )?(?:[A-Za-z&.'()-]+ ?){1,3}?\d{1,2}\b"
 
 
+#: A flag enforced to a spot after a kickoff touchback or fair catch: "... at YSU04 PENALTY NDSU Offside
+#: 5 yards from YSU25 to YSU30" (2025 feed), "... at the TEXASAM 2 TEXAS A&M Penalty, Defensive Offside
+#: (-5 Yards) to the NWSt 30" (2014-2024). Offsetting and declined-only fouls name no spot after the penalty.
+_KICK_PENALTY_ENFORCED_RE = r"(?i)penalty.*\bto (?:the )?[A-Za-z&.'()-]+ ?\d{1,2}\b"
+
+
 def _last_spot_number() -> pl.Expr:
     """The yard-line number of the last ``_REST_SPOT_RE`` spot in the play's text, null without one."""
     return (
@@ -9692,7 +9698,17 @@ class CFBPlayProcess(object):
             .with_columns(
                 # B5: the flagged penalty's END state is also a touchback (the ensuing
                 # kickoff), alongside the existing kickoff_tb handling.
-                pl.when((pl.col("kickoff_tb") == True).or_(pl.col("penalty_assessed_on_kickoff") == True))
+                # A flag enforced after the touchback or fair catch moves the ball off the 25 to the text's
+                # last spot, always the receiver's side (a foul moves it at most 15 yards from the 25):
+                # 401767513676 "fair catch ... at YSU04 PENALTY NDSU Offside 5 yards from YSU25 to YSU30"
+                # snaps at 70, not 75.
+                pl.when(
+                    (pl.col("kickoff_tb") == True)
+                    .and_(pl.col("text").str.contains(_KICK_PENALTY_ENFORCED_RE))
+                    .and_(_last_spot_number().is_not_null()),
+                )
+                .then(100 - _last_spot_number())
+                .when((pl.col("kickoff_tb") == True).or_(pl.col("penalty_assessed_on_kickoff") == True))
                 .then(cfb_touchback_yardline_expr(pl.col("season")))
                 .otherwise(pl.col("end.yardsToEndzone"))
                 .alias("end.yardsToEndzone"),

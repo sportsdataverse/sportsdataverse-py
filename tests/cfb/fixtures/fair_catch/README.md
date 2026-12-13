@@ -8,7 +8,7 @@
 
 # Kickoff fair-catch spot captures
 
-Five ESPN college-football summary payloads for `tests/cfb/test_cfb_kickoff_fair_catch_spot.py`, which also reads
+Seven ESPN college-football summary payloads for `tests/cfb/test_cfb_kickoff_fair_catch_spot.py`, which also reads
 `../supp002/401761641_trimmed.json.gz`.
 
 - **Source:** `https://site.api.espn.com/apis/site/v2/sports/football/college-football/summary?event=<game_id>`,
@@ -28,4 +28,10 @@ Five ESPN college-football summary payloads for `tests/cfb/test_cfb_kickoff_fair
     Yards) to the WKent 2", a returned kick and a foul (next snap at 98, return 14).
   - 400933913 (Auburn @ Georgia, 2017): fair catches at the Geo 21 and 27 before the 2018 rule, dead at the spot
     (next snaps at 79 and 73).
+- **Added 2026-12-13** (ACC-2026-0222), copied from `cfbfastR-cfb-raw` `6dd0d70f67`, same form: a flag enforced after
+  a kickoff touchback or a fair catch inside the 25 (the next snap is off the 25):
+  - 401767513 (Youngstown State @ North Dakota State, 2025): "at YSU04 PENALTY NDSU Offside 5 yards from YSU25 to
+    YSU30" (next snap at 70).
+  - 401856875 (UCF @ Colorado, 2026): fair catches with offside (70) and with a declined foul plus a 12-yard personal
+    foul (87), and a touchback followed by a 12-yard block below the waist (87).
 - Play ids are ESPN's; the test casts them to Int64.
