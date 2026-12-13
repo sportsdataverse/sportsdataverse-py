@@ -183,11 +183,21 @@ def test_the_league_flag_sets_the_tools(tmp_path, report) -> None:
 
 
 def test_a_directory_keeps_its_league(tmp_path) -> None:
-    """A WNBA run refuses a directory an NBA run wrote (its cached inputs, gate rows, tuned penalties)."""
-    (tmp_path / "league.txt").write_bytes(b"nba")
-    with pytest.raises(SystemExit, match="holds league nba"):
-        fit.main(["report", str(tmp_path), "--league", "wnba"])
-    fit._d38.LG, fit.BASELINE_PENALTY_GRID = fit._d38.LEAGUES["nba"], fit.BASELINE_PENALTY_GRIDS["nba"]
+    """A WNBA run refuses a directory an NBA run wrote (its cached inputs, gate rows, tuned penalties):
+    marked, or written before the mark (its fit.json names the league, or it holds unmarked inputs)."""
+    nba_fit = (_ROOT / "tests" / "fixtures" / "bb_current_impact" / "fit.json").read_bytes()
+    cases = {
+        "marked": ("league.txt", b"nba", "nba"),
+        "fit": ("fit.json", nba_fit, "nba"),
+        "poss": ("poss_2014.parquet", b"", "unknown"),
+    }
+    for d, (name, body, held) in cases.items():
+        (tmp_path / d).mkdir()
+        (tmp_path / d / name).write_bytes(body)
+        with pytest.raises(SystemExit, match=f"holds league {held}"):
+            fit.main(["inputs", str(tmp_path / d), "--league", "wnba"])
+    assert fit._d38.LG.name == "nba"  # refused before the league was switched
+    assert not (tmp_path / "fit" / "league.txt").exists()
 
 
 def test_gate_covers_every_method_date_and_possession(gate) -> None:

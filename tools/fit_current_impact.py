@@ -454,6 +454,17 @@ def report(out: Path) -> None:
             )
 
 
+def _dir_league(out: Path) -> str | None:
+    """The league ``out``'s cached files belong to: its ``league.txt``, else its ``fit.json``'s; ``"unknown"``
+    for an unmarked directory that already holds stage output; None for a new or empty one."""
+    if (out / "league.txt").exists():
+        return (out / "league.txt").read_text(encoding="utf-8").strip()
+    if (out / "fit.json").exists():
+        return json.loads((out / "fit.json").read_text()).get("league", {}).get("name", "unknown")
+    held = [*out.glob("poss_*.parquet"), *out.glob("priors_*.parquet"), out / "gate.parquet", out / "baseline_fit.json"]
+    return "unknown" if any(f.exists() for f in held) else None
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="fit_current_impact")
     ap.add_argument("stage", choices=["inputs", "fit", "gate", "report"])
@@ -463,17 +474,17 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--poss-dir", default=None)
     ap.add_argument("--raw", default=None, help="a -raw store checkout or http(s) base; default the league's on GitHub")
     a = ap.parse_args(argv)
+    # one directory, one league: its cached inputs, gate rows and tuned penalties are that league's
+    held = _dir_league(a.out)
+    if held not in (None, a.league):
+        raise SystemExit(f"{a.out} holds league {held}; use another directory for --league {a.league}")
     global BASELINE_PENALTY_GRID
     setattr(_d38, "LG", _d38.LEAGUES[a.league])  # the input readers and the box-prior padding
     BASELINE_PENALTY_GRID = BASELINE_PENALTY_GRIDS[a.league]
     a.raw = a.raw or _d38.LG.raw
-    # one directory, one league: its cached inputs, gate rows and tuned penalties are that league's
-    mark = a.out / "league.txt"
-    if mark.exists() and mark.read_text(encoding="utf-8").strip() != a.league:
-        raise SystemExit(f"{a.out} holds league {mark.read_text(encoding='utf-8').strip()}; use another directory")
     if a.stage != "report":
         a.out.mkdir(parents=True, exist_ok=True)
-        mark.write_bytes(a.league.encode())
+        (a.out / "league.txt").write_bytes(a.league.encode())
     if a.stage == "inputs":
         inputs(a.out, a.d38, a.poss_dir, a.raw)
     elif a.stage == "fit":
