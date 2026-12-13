@@ -3749,6 +3749,7 @@ _AIR_YAC_WPA_REQUIRED: tuple[str, ...] = (
     "down",
     "half_seconds_remaining",
     "game_seconds_remaining",
+    "qtr",
     "score_differential",
     "posteam_timeouts_remaining",
     "defteam_timeouts_remaining",
@@ -4092,19 +4093,27 @@ def _wp_from_score(sd: pl.Expr) -> pl.Expr:
 
 
 def _air_td_conversion(season: pl.Expr) -> pl.Expr:
-    """nflfastR master ``conversion_value(season)``: the try's success rate after a touchdown."""
-    conv = pl.lit(_AIR_TD_CONVERSION_LATER)
-    for last, p in reversed(_AIR_TD_CONVERSION):
-        conv = pl.when(season <= last).then(p).otherwise(conv)
-    return conv
+    """nflfastR master ``conversion_value(season)``: the try's success rate after a touchdown.
+
+    An R ``fcase`` with no default, so a null season stays null.
+    """
+    (last0, p0), *rest = _AIR_TD_CONVERSION
+    conv = pl.when(season <= last0).then(p0)
+    for last, p in rest:
+        conv = conv.when(season <= last).then(p)
+    return conv.when(season > _AIR_TD_CONVERSION[-1][0]).then(_AIR_TD_CONVERSION_LATER)
 
 
 def _air_td_kick_start(season: pl.Expr) -> pl.Expr:
-    """nflfastR master ``wp_kickoff_start(season)``: where the kickoff receiver starts."""
-    start = pl.lit(_AIR_TD_KICK_START[-1])
-    for brk, val in reversed(list(zip(_AIR_TD_KICK_START_BREAKS, _AIR_TD_KICK_START[:-1], strict=True))):
-        start = pl.when(season < brk).then(val).otherwise(start)
-    return start
+    """nflfastR master ``wp_kickoff_start(season)``: where the kickoff receiver starts.
+
+    R indexes ``kick_start`` by ``findInterval``, so a null season stays null.
+    """
+    brk0, *brks = _AIR_TD_KICK_START_BREAKS
+    start = pl.when(season < brk0).then(_AIR_TD_KICK_START[0])
+    for brk, val in zip(brks, _AIR_TD_KICK_START[1:-1], strict=True):
+        start = start.when(season < brk).then(val)
+    return start.when(season >= _AIR_TD_KICK_START_BREAKS[-1]).then(_AIR_TD_KICK_START[-1])
 
 
 def _combine_air_wp(flags: pl.DataFrame) -> pl.Series:
@@ -4130,9 +4139,14 @@ def _air_wp(pass_df: pl.DataFrame, receive_2h_ko: pl.Expr) -> pl.Series:
     down, else the next down; a 4th-down throw short of it is a turnover on downs, scored from
     the other team and flipped back. Both clocks lose :data:`_PASS_TIME_ELAPSED` (R
     ``air_clock()``). A regulation end-zone catch is a touchdown valued after its try; a pass
-    at the final gun is decided by the score. Overtime rows use the same moved-ball state and
-    the regulation scorer, not nflfastR master's overtime model: sdv-py's overtime ``wp`` is the
-    v5 closed form, and ``air_wpa = air_wp - wp`` needs both from one model.
+    at the final gun is decided by the score.
+
+    Overtime is not nflfastR master's: master scores overtime air WP with its new overtime
+    model, which sdv-py has not ported (its overtime ``wp`` is still the closed form of
+    :func:`_apply_ot_wp_overlay`). Overtime rows take the same moved-ball state through the
+    regulation booster, as the v5 port did, so their ``air_wpa`` mixes two models: an end-zone
+    catch that wins in sudden death is valued at the 1, not as a win. Porting the overtime
+    model for ``wp`` and air WP together is part of the NFL model rebuild.
     """
     import sportsdataverse.nfl.ep_wp as _self
 
@@ -4147,7 +4161,7 @@ def _air_wp(pass_df: pl.DataFrame, receive_2h_ko: pl.Expr) -> pl.Series:
         f64("down"),
         f64("score_differential"),
     )
-    qtr = f64("qtr") if "qtr" in cols else pl.lit(1.0)
+    qtr = f64("qtr")
     season = (
         pl.col("season").cast(pl.Int64)
         if "season" in cols
@@ -4242,8 +4256,9 @@ def _derive_air_yac_wpa(df: pl.DataFrame) -> pl.DataFrame:
     * completion-gated ``comp_*`` variants and the 8 signed cumulative totals
       via :func:`_air_yac_family_block` (every ``cum_sum`` over ``game_id``).
 
-    Overtime rows use the same moved-ball state through the regulation scorer (see
-    :func:`_air_wp` for why not nflfastR master's overtime model).
+    Overtime rows use the moved-ball state through the regulation booster while their ``wp``
+    comes from the overtime closed form, so overtime ``air_wpa`` mixes two models (see
+    :func:`_air_wp`).
 
     Frames with no non-null ``air_yards`` or missing any
     :data:`_AIR_YAC_WPA_REQUIRED` input emit the family as all-null
@@ -4272,7 +4287,7 @@ def _derive_air_yac_wpa(df: pl.DataFrame) -> pl.DataFrame:
     # _add_wp_aux does; ``_r2k_col`` names whichever column holds it.
     if "receive_2h_ko" in df.columns:
         _r2k_col = "receive_2h_ko"
-    elif "qtr" in df.columns and "defteam" in df.columns:
+    elif "defteam" in df.columns:
         df = df.with_columns(
             pl.when(
                 (pl.col("qtr") <= 2) & (pl.col("posteam") == pl.col("defteam").drop_nulls().first().over("game_id"))
@@ -5014,9 +5029,8 @@ def enrich_nfl_pbp(
     raw = _derive_wpa(raw, keep_wp_team=True)
     raw = _add_wp_post(raw)
 
-    # 4b. Air/YAC WPA family — nflfastR add_air_yac_wp_variables (a naive-WP
-    #     re-score on the air-yards state; the R OT branch is dead code
-    #     upstream — see _derive_air_yac_wpa).
+    # 4b. Air/YAC WPA family — nflfastR master add_air_yac_wp_variables (naive WP of the
+    #     state where the pass arrives; overtime keeps the regulation scorer, see _air_wp).
     raw = _self._derive_air_yac_wpa(raw)
 
     # 5. CP / CPOE.

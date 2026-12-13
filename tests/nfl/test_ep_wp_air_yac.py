@@ -3,7 +3,7 @@
 Faithful port targets (nflfastR ``R/helper_add_ep_wp.R``):
 
 * ``add_air_yac_ep`` / ``add_air_yac_ep_variables`` -> ``_derive_air_yac_epa``
-* ``add_air_yac_wp`` / ``add_air_yac_wp_variables`` -> ``_derive_air_yac_wpa``
+* ``add_air_yac_wp`` / ``add_air_yac_wp_variables`` -> ``_derive_air_yac_wpa`` (nflfastR master)
 * ``add_ep_variables`` totals block (L735-801)      -> ``_add_epa_running_totals``
 * ``add_wp_variables`` totals block (L1252-1324)    -> ``_add_wpa_running_totals``
 * ``vegas_home_wpa`` (L1153)                        -> kept by ``_derive_wpa``
@@ -21,15 +21,15 @@ two scorer seams:
   the test doubles as proof the air-yards state substitution reached the
   scorer.
 * ``ep_wp._score_wp_naive`` -> constant array, so ``air_wpa = airWP - wp`` is
-  hand-computable.
+  hand-computable; ``recorded_air_states`` also keeps each feature frame it scores
+  (the air state, then the two after-touchdown states).
 
-The bundled real models are exercised once in structural (non-numeric) tests.
-
-The nflfastR OT branch of ``add_air_yac_wp_variables`` is dead code upstream
-(``helper_add_ep_wp.R`` line 1907 re-assigns ``pass_overtime_df`` from the
-untouched main-branch frame immediately before writing back), so a faithful
-port applies the main-branch formula to overtime rows too — pinned by
-``test_wpa_overtime_rows_use_main_branch_formula``.
+The bundled real models are exercised in structural tests and in
+``test_air_wpa_matches_nflfastr_master_on_real_rows``, which compares against
+nflfastR master's own ``add_air_yac_wp_variables`` run with sdv-py's WP booster on
+real nflverse rows. Overtime is not ported to nflfastR master's overtime model (see
+``ep_wp._air_wp``); ``test_overtime_*`` and ``test_regular_season_overtime_*`` pin
+what sdv-py does instead.
 """
 
 from __future__ import annotations
@@ -424,6 +424,14 @@ def test_air_state_line_to_gain_capped_by_goal_and_ball_kept_in_field(recorded_a
     assert air["ydstogo"].to_list() == [5.0, 15.0]
 
 
+def test_air_state_keeps_r_na_rules(recorded_air_states: list[pl.DataFrame]) -> None:
+    """R's pmin / pmax / fifelse return NA on an NA input, where polars min/max_horizontal skip it."""
+    _derive_air_yac_wpa(_frame([_pass(ydstogo=None), _pass(qtr=2.0, half_seconds_remaining=None)]))
+    air = recorded_air_states[0]
+    assert air["ydstogo"].to_list() == [None, 5.0]
+    assert air["half_seconds_remaining"].to_list()[1] is None
+
+
 def test_turnover_on_downs_flips_the_whole_state(recorded_air_states: list[pl.DataFrame]) -> None:
     """4th & 10, a 6-yard throw from the 40: the other team has 1st & 10 at its 66, leading by 7."""
     out = _derive_air_yac_wpa(
@@ -447,7 +455,29 @@ def test_end_zone_catch_is_a_touchdown_after_the_try(recorded_air_states: list[p
     assert out["air_wpa"][0] == pytest.approx(1.0 - 0.55 - 0.5)
 
 
-@pytest.mark.parametrize(("season", "start"), [(2010, 72.0), (2015, 78.0), (2023, 75.0), (2024, 70.0), (2026, 69.0)])
+@pytest.mark.parametrize(("season", "conv"), [(2014, 0.99), (2015, 0.94), (2022, 0.94), (2023, 0.96)])
+def test_end_zone_catch_weights_the_try_by_season(monkeypatch: pytest.MonkeyPatch, season: int, conv: float) -> None:
+    """WP stubbed as 0.5 + score/100: up 3, the other team trails by 10 after a PAT, by 9 after a missed one."""
+
+    def fake_wp_naive(feat: pl.DataFrame) -> np.ndarray:
+        return 0.5 + feat["score_differential"].to_numpy() / 100.0
+
+    monkeypatch.setattr(ep_wp, "_score_wp_naive", fake_wp_naive)
+    out = _derive_air_yac_wpa(_frame([_pass(season=season, yardline_100=12.0, air_yards=15.0, score_differential=3.0)]))
+    assert out["air_wpa"][0] == pytest.approx(1.0 - (conv * 0.40 + (1.0 - conv) * 0.41) - 0.5)
+
+
+def test_air_wpa_without_qtr_is_null(recorded_air_states: list[pl.DataFrame]) -> None:
+    """``qtr`` decides the clock floor and the end of regulation, so a frame without it emits nulls."""
+    out = _derive_air_yac_wpa(_frame([_pass()]).drop("qtr"))
+    assert out["air_wpa"].null_count() == out.height == 1
+    assert recorded_air_states == []
+
+
+@pytest.mark.parametrize(
+    ("season", "start"),
+    [(2010, 72.0), (2011, 78.0), (2015, 78.0), (2016, 75.0), (2023, 75.0), (2024, 70.0), (2025, 69.0), (2026, 69.0)],
+)
 def test_after_td_kickoff_start_by_regime(recorded_air_states: list[pl.DataFrame], season: int, start: float) -> None:
     _derive_air_yac_wpa(_frame([_pass(season=season, yardline_100=5.0, air_yards=5.0)]))
     assert recorded_air_states[1]["yardline_100"][0] == start
@@ -488,11 +518,40 @@ def test_regular_season_overtime_ends_on_the_score(recorded_air_states: list[pl.
 def test_air_wpa_matches_nflfastr_master_on_real_rows() -> None:
     """975 real nflverse regulation passes (2010/13/19/24/25) against nflfastR master's own
     add_air_yac_wp_variables, run with sdv-py's WP booster (record_air_wp_oracle.R)."""
-    rows = pl.read_parquet(Path(__file__).parents[1] / "fixtures" / "nfl_ep_wp" / "air_wp_rows.parquet")
+    rows = pl.read_parquet(_AIR_WP_FIXTURES / "air_wp_rows.parquet")
     out = _derive_air_yac_wpa(rows)
     assert out["air_wpa"].null_count() == rows["nflfastr_air_wpa"].null_count() == 0
     np.testing.assert_allclose(out["air_wpa"].to_numpy(), rows["nflfastr_air_wpa"].to_numpy(), atol=1e-7)
     np.testing.assert_allclose(out["yac_wpa"].to_numpy(), rows["nflfastr_yac_wpa"].to_numpy(), atol=1e-7)
+
+
+_AIR_WP_FIXTURES = Path(__file__).parents[1] / "fixtures" / "nfl_ep_wp"
+
+
+def test_air_wpa_matches_nflfastr_master_on_null_inputs() -> None:
+    """20 captured rows with one input nulled or moved each (air_wp_null_probes.parquet), against nflfastR
+    master run the same way: R's NA rules hold, including the 5 rows where R gives NA."""
+    rows = pl.read_parquet(_AIR_WP_FIXTURES / "air_wp_null_probes.parquet")
+    out = _derive_air_yac_wpa(rows)
+    assert out["air_wpa"].is_null().to_list() == rows["nflfastr_air_wpa"].is_null().to_list()
+    assert rows["nflfastr_air_wpa"].null_count() == 5
+    for col in ("air_wpa", "yac_wpa"):
+        np.testing.assert_allclose(
+            out[col].to_numpy(), rows[f"nflfastr_{col}"].to_numpy(), atol=1e-7, equal_nan=True, err_msg=col
+        )
+
+
+def test_overtime_air_wpa_on_real_rows_stays_a_probability() -> None:
+    """Real overtime passes (overtime_games.parquet, SDV's own overtime wp): air WP stays in [0, 1], a
+    zero-YAC completion gives its wpa to the air, and the shares add up to wpa."""
+    rows = pl.read_parquet(_AIR_WP_FIXTURES / "overtime_games.parquet").filter(
+        (pl.col("qtr") > 4) & (pl.col("play_type") == "pass") & pl.col("air_yards").is_not_null()
+    )
+    assert rows.height >= 30
+    out = _derive_air_yac_wpa(rows).filter(pl.col("two_point_attempt") != 1)
+    air_wp = out["air_wpa"] + out["wp"]
+    assert air_wp.null_count() == 0 and air_wp.min() >= 0.0 and air_wp.max() <= 1.0
+    np.testing.assert_allclose((out["air_wpa"] + out["yac_wpa"]).to_numpy(), out["wpa"].to_numpy(), atol=1e-9)
 
 
 def test_air_wpa_all_columns_float64_and_totals_reset(stub_air_scorers: None) -> None:
