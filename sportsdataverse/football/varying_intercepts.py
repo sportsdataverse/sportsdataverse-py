@@ -24,7 +24,7 @@ Used by :func:`sportsdataverse.nfl.nfl_player_war`; football-agnostic so a colle
 from __future__ import annotations
 
 import threading
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
 import numpy as np
@@ -96,6 +96,112 @@ def _keep_columns(X: np.ndarray) -> np.ndarray:
     return np.array(keep, dtype=np.int64)
 
 
+def _checked(
+    y: np.ndarray, X: np.ndarray, groups: Sequence[np.ndarray]
+) -> tuple[np.ndarray, np.ndarray, list[np.ndarray], list[int], np.ndarray, int]:
+    """Validated float arrays, integer codes, level counts, the identifiable X columns and the REML dof."""
+    y = np.asarray(y, dtype=np.float64)
+    X = np.asarray(X, dtype=np.float64)
+    n = y.shape[0]
+    if n == 0 or X.shape[0] != n:
+        raise ValueError(f"y has {n} rows and X has {X.shape[0]}; both must be equal and non-zero")
+    codes = [np.asarray(g, dtype=np.int64) for g in groups]
+    sizes = []
+    for k, g in enumerate(codes):
+        if g.shape[0] != n:
+            raise ValueError(f"grouping factor {k} has {g.shape[0]} rows, expected {n}")
+        size = int(g.max()) + 1 if g.size else 0
+        if size == 0 or np.bincount(g, minlength=size).min() == 0:
+            raise ValueError(f"grouping factor {k} has a level with no rows")
+        sizes.append(size)
+    if not codes:
+        raise ValueError("at least one grouping factor is required")
+    keep = _keep_columns(X)
+    p = len(keep)
+    if n - p <= 0:
+        raise ValueError(f"{n} rows for {p} fixed-effect columns; REML needs more rows than columns")
+    return y, X, codes, sizes, keep, n - p
+
+
+@dataclass(frozen=True)
+class _Normal:
+    """The cross products one REML criterion evaluation needs."""
+
+    ZtZ: np.ndarray
+    ZtX: np.ndarray
+    Zty: np.ndarray
+    XtX: np.ndarray
+    Xty: np.ndarray
+    yty: float
+    eye: np.ndarray
+    factor_of_level: np.ndarray
+    dof: int
+
+
+def _normal_equations(
+    y: np.ndarray, Xk: np.ndarray, codes: list[np.ndarray], sizes: list[int], dof: int
+) -> tuple[_Normal, np.ndarray]:
+    """Cross products of the sparse random-effects design with itself, ``Xk`` and ``y``, and the level offsets."""
+    n, n_factors = y.shape[0], len(codes)
+    offsets = np.concatenate([[0], np.cumsum(sizes)])
+    q = int(offsets[-1])
+    rows = np.tile(np.arange(n), n_factors)
+    cols = np.concatenate([g + offsets[k] for k, g in enumerate(codes)])
+    Z = csc_matrix((np.ones(n * n_factors), (rows, cols)), shape=(n, q))
+    ZtZ = (Z.T @ Z).toarray()
+    ZtX = np.asarray(Z.T @ Xk)
+    Zty = np.asarray(Z.T @ y).ravel()
+    XtX = Xk.T @ Xk
+    Xty = Xk.T @ y
+    yty = float(y @ y)
+    eye = np.eye(q)
+    factor_of_level: np.ndarray = np.repeat(np.arange(n_factors), sizes)
+
+    return _Normal(ZtZ, ZtX, Zty, XtX, Xty, yty, eye, factor_of_level, dof), offsets
+
+
+def _solve(theta: np.ndarray, m: _Normal) -> tuple[float, np.ndarray, np.ndarray, float]:
+    """REML criterion, fixed effects, BLUPs and residual sum of squares at ``theta`` (lme4's PLS step)."""
+    lam = theta[m.factor_of_level]
+    A = lam[:, None] * m.ZtZ * lam[None, :] + m.eye
+    L, _ = cho_factor(A, lower=True, check_finite=False)
+    L = np.tril(L)
+    RZX = solve_triangular(L, lam[:, None] * m.ZtX, lower=True, check_finite=False)
+    cu = solve_triangular(L, lam * m.Zty, lower=True, check_finite=False)
+    RX, _ = cho_factor(m.XtX - RZX.T @ RZX, lower=False, check_finite=False)
+    RX = np.triu(RX)
+    cb = solve_triangular(RX, m.Xty - RZX.T @ cu, trans="T", lower=False, check_finite=False)
+    r2 = max(m.yty - float(cu @ cu) - float(cb @ cb), float(np.finfo(float).tiny))
+    dev = (
+        2.0 * float(np.sum(np.log(np.diag(L))))
+        + 2.0 * float(np.sum(np.log(np.diag(RX))))
+        + m.dof * (1.0 + np.log(2.0 * np.pi * r2 / m.dof))
+    )
+    beta = solve_triangular(RX, cb, lower=False, check_finite=False)
+    u = solve_triangular(L, cu - RZX @ beta, trans="T", lower=True, check_finite=False)
+    return dev, beta, lam * u, r2
+
+
+def _escape_boundary(
+    run: Callable[[np.ndarray], tuple[np.ndarray, float, bool]], theta: np.ndarray, best: float, converged: bool
+) -> tuple[np.ndarray, float, bool]:
+    """Restart each theta_k stuck at 0 off the boundary; keep any lower criterion.
+
+    A search can settle on a theta_k = 0 face that is not the optimum (lme4's BOBYQA can too, but its trust
+    region usually walks off it)."""
+    for _ in range(theta.shape[0]):
+        improved = False
+        for k in map(int, np.flatnonzero(theta < BOUNDARY_ESCAPE[0])):
+            x0 = theta.copy()
+            x0[k] = max(BOUNDARY_ESCAPE[1], float(theta.max()))
+            cand, value, ok = run(x0)
+            if value < best - 1e-9:
+                theta, best, converged, improved = cand, value, ok, True
+        if not improved:
+            break
+    return theta, best, converged
+
+
 def fit_varying_intercepts(
     y: np.ndarray,
     X: np.ndarray,
@@ -137,67 +243,14 @@ def fit_varying_intercepts(
         * :func:`sportsdataverse.nfl.nfl_player_war` -- the nflWAR port built on it
         * `lme4 <https://cran.r-project.org/package=lme4>`_ -- the R package whose fit this reproduces
     """
-    y = np.asarray(y, dtype=np.float64)
-    X = np.asarray(X, dtype=np.float64)
-    n = y.shape[0]
-    if n == 0 or X.shape[0] != n:
-        raise ValueError(f"y has {n} rows and X has {X.shape[0]}; both must be equal and non-zero")
-    codes = [np.asarray(g, dtype=np.int64) for g in groups]
-    sizes = []
-    for k, g in enumerate(codes):
-        if g.shape[0] != n:
-            raise ValueError(f"grouping factor {k} has {g.shape[0]} rows, expected {n}")
-        size = int(g.max()) + 1 if g.size else 0
-        if size == 0 or np.bincount(g, minlength=size).min() == 0:
-            raise ValueError(f"grouping factor {k} has a level with no rows")
-        sizes.append(size)
-    n_factors = len(codes)
-    if n_factors == 0:
-        raise ValueError("at least one grouping factor is required")
-
-    keep = _keep_columns(X)
+    y, X, codes, sizes, keep, dof = _checked(y, X, groups)
+    n, n_factors = y.shape[0], len(codes)
     Xk = X[:, keep]
-    p = Xk.shape[1]
-    offsets = np.concatenate([[0], np.cumsum(sizes)])
-    q = int(offsets[-1])
-    rows = np.tile(np.arange(n), n_factors)
-    cols = np.concatenate([g + offsets[k] for k, g in enumerate(codes)])
-    Z = csc_matrix((np.ones(n * n_factors), (rows, cols)), shape=(n, q))
-    ZtZ = (Z.T @ Z).toarray()
-    ZtX = np.asarray(Z.T @ Xk)
-    Zty = np.asarray(Z.T @ y).ravel()
-    XtX = Xk.T @ Xk
-    Xty = Xk.T @ y
-    yty = float(y @ y)
-    eye = np.eye(q)
-    factor_of_level: np.ndarray = np.repeat(np.arange(n_factors), sizes)
-    dof = n - p
-    if dof <= 0:
-        raise ValueError(f"{n} rows for {p} fixed-effect columns; REML needs more rows than columns")
-
-    def _solve(theta: np.ndarray) -> tuple[float, np.ndarray, np.ndarray, float]:
-        lam = theta[factor_of_level]
-        A = lam[:, None] * ZtZ * lam[None, :] + eye
-        L, _ = cho_factor(A, lower=True, check_finite=False)
-        L = np.tril(L)
-        RZX = solve_triangular(L, lam[:, None] * ZtX, lower=True, check_finite=False)
-        cu = solve_triangular(L, lam * Zty, lower=True, check_finite=False)
-        RX, _ = cho_factor(XtX - RZX.T @ RZX, lower=False, check_finite=False)
-        RX = np.triu(RX)
-        cb = solve_triangular(RX, Xty - RZX.T @ cu, trans="T", lower=False, check_finite=False)
-        r2 = max(yty - float(cu @ cu) - float(cb @ cb), float(np.finfo(float).tiny))
-        dev = (
-            2.0 * float(np.sum(np.log(np.diag(L))))
-            + 2.0 * float(np.sum(np.log(np.diag(RX))))
-            + dof * (1.0 + np.log(2.0 * np.pi * r2 / dof))
-        )
-        beta = solve_triangular(RX, cb, lower=False, check_finite=False)
-        u = solve_triangular(L, cu - RZX @ beta, trans="T", lower=True, check_finite=False)
-        return dev, beta, lam * u, r2
+    m, offsets = _normal_equations(y, Xk, codes, sizes, dof)
 
     def _criterion(theta: np.ndarray) -> float:
         try:
-            return _solve(theta)[0]
+            return _solve(theta, m)[0]
         except np.linalg.LinAlgError:
             return np.inf
 
@@ -221,21 +274,8 @@ def fit_varying_intercepts(
 
     start = np.ones(n_factors) if theta0 is None else np.asarray(theta0, dtype=np.float64)
     with _BLAS_LOCK, threadpool_limits(limits=1):
-        theta, best, converged = _run(start)
-        # A search can settle on a theta_k = 0 face that is not the optimum (lme4's BOBYQA can too, but
-        # its trust region usually walks off it). Restart each zero component off the boundary; keep any
-        # lower criterion.
-        for _ in range(n_factors):
-            improved = False
-            for k in map(int, np.flatnonzero(theta < BOUNDARY_ESCAPE[0])):
-                x0 = theta.copy()
-                x0[k] = max(BOUNDARY_ESCAPE[1], float(theta.max()))
-                cand, value, ok = _run(x0)
-                if value < best - 1e-9:
-                    theta, best, converged, improved = cand, value, ok, True
-            if not improved:
-                break
-        dev, beta_k, blups, r2 = _solve(theta)
+        theta, _, converged = _escape_boundary(_run, *_run(start))
+        dev, beta_k, blups, r2 = _solve(theta, m)
     sigma = float(np.sqrt(r2 / dof))
     beta = np.full(X.shape[1], np.nan)
     beta[keep] = beta_k

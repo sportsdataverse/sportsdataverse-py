@@ -210,9 +210,12 @@ def _positions_frame(rosters: pl.DataFrame) -> pl.DataFrame:
 def _model_frames(pbp: pl.DataFrame, positions: pl.DataFrame) -> tuple[pl.DataFrame, pl.DataFrame]:
     """nflWAR's ``add_model_variables`` + ``prepare_model_data``: the pass and rush model frames."""
     pos = positions.select(["season", "player_id", "position"])
-    flag = lambda c: pl.col(c).fill_null(0) == 1  # noqa: E731
+
+    def flag(c: str) -> pl.Expr:
+        return pl.col(c).fill_null(0) == 1
+
     plays = (
-        pbp.filter((pl.col("season_type") == "REG") & (flag("two_point_attempt") == False))  # noqa: E712
+        pbp.filter((pl.col("season_type") == "REG") & (flag("two_point_attempt") == False))
         .with_columns(
             pl.when(flag("sack"))
             .then(pl.lit("sack"))
@@ -244,10 +247,11 @@ def _model_frames(pbp: pl.DataFrame, positions: pl.DataFrame) -> tuple[pl.DataFr
             maintain_order="left",
         )
     rec = pl.col("_reception")
+
     # R's ifelse(Reception == 1, ...) is NA on an unknown completion, which drops the play
-    result = lambda part, whole: (  # noqa: E731
-        pl.when(rec.is_null()).then(None).when(rec == True).then(part).otherwise(whole)  # noqa: E712
-    )
+    def result(part: pl.Expr, whole: pl.Expr) -> pl.Expr:
+        return pl.when(rec.is_null()).then(None).when(rec == True).then(part).otherwise(whole)
+
     plays = plays.with_columns(
         result(pl.col("air_wpa"), pl.col("wpa")).alias("air_wpa_result"),
         result(pl.col("yac_wpa"), pl.col("wpa")).alias("yac_wpa_result"),
@@ -299,9 +303,12 @@ def _with_team_rates(pass_df: pl.DataFrame, rush_df: pl.DataFrame) -> tuple[pl.D
     """Each team's EPA per pass and per rush over the model frames (nflWAR ``team_passing`` / ``team_rushing``)."""
     team_pass = pass_df.group_by("posteam").agg((pl.col("epa").sum() / pl.len()).alias("pass_epa_att"))
     team_rush = rush_df.group_by("posteam").agg((pl.col("epa").sum() / pl.len()).alias("rush_epa_att"))
-    add = lambda df: df.join(team_pass, on="posteam", how="left", maintain_order="left").join(  # noqa: E731
-        team_rush, on="posteam", how="left", maintain_order="left"
-    )
+
+    def add(df: pl.DataFrame) -> pl.DataFrame:
+        return df.join(team_pass, on="posteam", how="left", maintain_order="left").join(
+            team_rush, on="posteam", how="left", maintain_order="left"
+        )
+
     return add(pass_df), add(rush_df)
 
 
@@ -439,7 +446,7 @@ def _fit(df: pl.DataFrame, y: str, X: np.ndarray, group_cols: list[str]) -> dict
         warnings.warn(
             f"nfl_player_war: the {y} model ({df.height} plays) did not converge", RuntimeWarning, stacklevel=2
         )
-    return {g: dict(zip(labels[k], fit.effects[k].tolist())) for k, g in enumerate(group_cols)}
+    return {g: dict(zip(labels[k], fit.effects[k].tolist(), strict=True)) for k, g in enumerate(group_cols)}
 
 
 def _base(df: pl.DataFrame) -> list[np.ndarray]:
@@ -452,9 +459,13 @@ def _value_added(pass_df: pl.DataFrame, rush_df: pl.DataFrame) -> dict[str, dict
     rec_dummies = _dummies(pass_df["receiver_position"], rec_levels)
     loc_dummies = _dummies(pass_df["pass_location"], _factor_levels(pass_df["pass_location"]))
     air_X = np.column_stack(
-        _base(pass_df)
-        + [pass_df["qb_hit"].to_numpy().astype(np.float64), rec_dummies, loc_dummies]
-        + [pass_df["rush_epa_att"].to_numpy().astype(np.float64)]
+        [
+            *_base(pass_df),
+            pass_df["qb_hit"].to_numpy().astype(np.float64),
+            rec_dummies,
+            loc_dummies,
+            pass_df["rush_epa_att"].to_numpy().astype(np.float64),
+        ]
     )
     groups = ["passer_level", "receiver_level", "defteam"]
     out = {"air": _fit(pass_df, "air_wpa_result", air_X, groups)}
@@ -466,21 +477,27 @@ def _value_added(pass_df: pl.DataFrame, rush_df: pl.DataFrame) -> dict[str, dict
     yac_rec = rec_dummies[keep]
     yac_loc = _dummies(yac_df["pass_location"], _factor_levels(yac_df["pass_location"]))
     yac_X = np.column_stack(
-        _base(yac_df)
-        + [yac_df["qb_hit"].to_numpy().astype(np.float64), air_yards, yac_rec, yac_loc]
-        + [yac_df["rush_epa_att"].to_numpy().astype(np.float64), air_yards[:, None] * yac_rec]
+        [
+            *_base(yac_df),
+            yac_df["qb_hit"].to_numpy().astype(np.float64),
+            air_yards,
+            yac_rec,
+            yac_loc,
+            yac_df["rush_epa_att"].to_numpy().astype(np.float64),
+            air_yards[:, None] * yac_rec,
+        ]
     )
     out["yac"] = _fit(yac_df, "yac_wpa_result", yac_X, groups)
 
     qb_df = rush_df.filter(pl.col("rusher_position") == "QB")
     if qb_df.height:
-        qb_X = np.column_stack(_base(qb_df) + [qb_df["pass_epa_att"].to_numpy().astype(np.float64)])
+        qb_X = np.column_stack([*_base(qb_df), qb_df["pass_epa_att"].to_numpy().astype(np.float64)])
         out["qb_rush"] = _fit(qb_df, "wpa", qb_X, ["rusher_level", "defteam"])
     else:
         out["qb_rush"] = {"rusher_level": {}}
     main_df = rush_df.filter(pl.col("rusher_position") != "QB")
     pos_dummies = _dummies(main_df["rusher_position"], _factor_levels(main_df["rusher_position"], reference="RB"))
-    main_X = np.column_stack(_base(main_df) + [pos_dummies, main_df["pass_epa_att"].to_numpy().astype(np.float64)])
+    main_X = np.column_stack([*_base(main_df), pos_dummies, main_df["pass_epa_att"].to_numpy().astype(np.float64)])
     out["main_rush"] = _fit(main_df, "wpa", main_X, ["team_side_gap", "rusher_level", "defteam"])
     return out
 
@@ -612,14 +629,17 @@ def _labels(pass_df: pl.DataFrame, rush_df: pl.DataFrame) -> pl.DataFrame:
             ),
         ]
     )
-    mode = lambda col: (  # noqa: E731
-        rows.drop_nulls(col)
-        .group_by(["player_id", col])
-        .agg(pl.len().alias("n"))
-        .sort(["player_id", "n", col], descending=[False, True, False])
-        .unique(subset="player_id", keep="first", maintain_order=True)
-        .drop("n")
-    )
+
+    def mode(col: str) -> pl.DataFrame:
+        return (
+            rows.drop_nulls(col)
+            .group_by(["player_id", col])
+            .agg(pl.len().alias("n"))
+            .sort(["player_id", "n", col], descending=[False, True, False])
+            .unique(subset="player_id", keep="first", maintain_order=True)
+            .drop("n")
+        )
+
     return (
         mode("name")
         .rename({"name": "player_name"})
@@ -635,6 +655,97 @@ def _nan_stat(stat: Callable[[np.ndarray], np.ndarray], mat: np.ndarray) -> np.n
     if ok.any():
         out[ok] = stat(mat[ok])
     return out
+
+
+def _check_inputs(pbp: pl.DataFrame, n_boot: int) -> None:
+    """Raise on a negative ``n_boot``, missing play-by-play columns or non-String ids; warn on few resamples."""
+    if n_boot < 0:
+        raise ValueError(f"n_boot must be >= 0, got {n_boot}")
+    if 0 < n_boot < 100:
+        warnings.warn(
+            f"n_boot={n_boot}: the 2.5th and 97.5th percentiles of so few resamples are close to their extremes",
+            stacklevel=3,
+        )
+    missing = set(PBP_COLUMNS) - set(pbp.columns)
+    if missing:
+        raise ValueError(f"pbp lacks column(s) {sorted(missing)}")
+    bad = [c for c in PBP_COLUMNS if c.endswith("_player_id") and pbp.schema[c] not in (pl.String, pl.Null)]
+    if bad:
+        raise ValueError(f"pbp id column(s) {bad} must be String (GSIS ids such as '00-0033873')")
+
+
+def _one_season(
+    season_pbp: pl.DataFrame, positions: pl.DataFrame, n_boot: int, rng: np.random.Generator, season: int
+) -> pl.DataFrame | None:
+    """One regular season's WAR rows, labelled; ``None`` (with a warning) when it lacks air WPA."""
+    # seeded per season, so a season's interval does not depend on which other seasons are passed
+    # 2003 and 2004 carry air WPA on a handful of plays: a season is fit only when most completions have it
+    completions = season_pbp.filter(pl.col("complete_pass") == 1)["air_wpa"]
+    if completions.is_empty() or completions.is_not_null().mean() < 0.5:
+        warnings.warn(
+            f"nfl_player_war: {season} has air WPA on under half its completions, so it is skipped", stacklevel=3
+        )
+        return None
+    pass_df, rush_df = _model_frames(season_pbp, positions)
+    if pass_df.is_empty() or rush_df.is_empty():
+        raise ValueError(
+            f"nfl_player_war: {season} has no {'pass' if pass_df.is_empty() else 'rush'} plays left for the "
+            "models; check that the rosters' gsis_id values match the play-by-play's player ids"
+        )
+    war, repl = _season_war(pass_df, rush_df, None)
+    war, used = _with_interval(war, season_pbp, positions, repl, n_boot, rng, season)
+    war = war.join(_labels(pass_df, rush_df), on="player_id", how="left", maintain_order="left").with_columns(
+        pl.lit(season, dtype=pl.Int64).alias("season"), pl.lit(used, dtype=pl.Int64).alias("n_boot")
+    )
+    return war
+
+
+def _with_interval(
+    war: pl.DataFrame,
+    season_pbp: pl.DataFrame,
+    positions: pl.DataFrame,
+    repl: _Replacement,
+    n_boot: int,
+    rng: np.random.Generator,
+    season: int,
+) -> tuple[pl.DataFrame, int]:
+    """``war`` with nflWAR's drive-resampled interval columns, and the number of resamples used (a resample
+    too thin to fit is dropped with a warning). ``n_boot`` 0 returns ``war`` unchanged."""
+    if not n_boot:
+        return war, 0
+    draws: list[pl.DataFrame] = []
+    for _ in range(n_boot):
+        bp, br = _model_frames(_resample(season_pbp, rng), positions)
+        try:
+            draw = _season_war(bp, br, repl)[0]
+        except ValueError:  # a resample of a small slice too thin to fit one of the models
+            continue
+        draws.append(draw.select(["player_id", "position", pl.col("war").alias(f"b{len(draws)}")]))
+    used = len(draws)
+    if used < n_boot:
+        warnings.warn(
+            f"nfl_player_war: {n_boot - used} of {n_boot} {season} resamples were too thin to fit and were dropped",
+            stacklevel=3,
+        )
+    if not used:  # every resample too thin: the point estimates stand, the interval is unknown
+        return war.with_columns(
+            pl.lit(None, dtype=pl.Float64).alias(c) for c in ("war_sd", "war_lower", "war_upper")
+        ), 0
+    boot = war.select(["player_id", "position"])
+    for d in draws:
+        boot = boot.join(d, on=["player_id", "position"], how="left", maintain_order="left")
+    mat = boot.select([f"b{b}" for b in range(used)]).fill_null(0.0).to_numpy()
+    war = war.with_columns(
+        pl.Series("war_sd", _nan_stat(lambda m: np.nanstd(m, axis=1, ddof=1), mat)),
+        pl.Series("war_lower", _nan_stat(lambda m: np.nanquantile(m, 0.025, axis=1), mat)),
+        pl.Series("war_upper", _nan_stat(lambda m: np.nanquantile(m, 0.975, axis=1), mat)),
+    ).with_columns(
+        # the replacement levels are held fixed, so a WAR undefined in the fit is undefined in every
+        # resample (where a player the draw missed would otherwise score 0)
+        pl.when(pl.col("war").fill_nan(None).is_null()).then(None).otherwise(pl.col(c).fill_nan(None)).alias(c)
+        for c in ("war_sd", "war_lower", "war_upper")
+    )
+    return war, used
 
 
 @overload
@@ -694,22 +805,20 @@ def nfl_player_war(
         rosters (pl.DataFrame | None): Season rosters with ``season``, ``gsis_id`` and ``position``. Each
             player-season takes the position listed most often. ``None`` loads
             :func:`sportsdataverse.nfl.load_nfl_rosters` for the seasons in ``pbp``.
-        n_boot (int): Drive-level resamples for the interval columns; 0 (the default) leaves them null.
-            Use 200 or more for a published interval (fewer warns). Each resample refits the four
-            models, about 7 seconds per full season on a laptop. The interval is nflWAR's percentile
-            interval: each resample re-estimates the shrinkage, so it is wide and need not be centered
-            on ``war`` or contain it. Its coverage has not been measured. A player missing from a resample
-            scores 0 there, which pulls a low-volume player's interval toward 0.
+        n_boot (int): Drive-level resamples for the interval columns; 0 (the default) leaves them null. Use 200
+            or more for a published interval (fewer warns); each refits the four models (about 6 s a season).
+            nflWAR's percentile interval: each resample re-estimates the shrinkage, so it is wide and need not
+            contain ``war``; its coverage is unmeasured. A player a resample misses scores 0 there.
         seed (int): Seed for the resampling; each season draws from ``(seed, season)``.
         return_as_pandas (bool): Return a pandas DataFrame instead of polars.
 
     Returns:
         pl.DataFrame | pd.DataFrame: One row per season and rated player, sorted by season and descending
-        ``war``, nulls last (pandas when ``return_as_pandas``). A WAR column is null only when a position
-        has no replacement level: too few players (``n <= depth x 32``, part seasons), or, for QBs, every
-        QB at or above 10% of some team's QB plays. The interval columns are null when fewer than two
-        resamples score the player, and always for a null ``war``. A resample too thin to fit (small slices) is
-        dropped with a warning, and ``n_boot`` counts the resamples used. Columns: ``NFL_PLAYER_WAR_SCHEMA`` (the reference page's returns table).
+        ``war``, nulls last (pandas when ``return_as_pandas``); columns ``NFL_PLAYER_WAR_SCHEMA`` (the returns
+        table on the reference page). A WAR column is null only when a position has no replacement level: too
+        few players (``n <= depth x 32``, part seasons) or, for QBs, every QB at or above 10% of some team's QB
+        plays. The interval columns are null when fewer than two resamples score the player, and for a null
+        ``war``. A resample too thin to fit is dropped with a warning; ``n_boot`` counts those used.
 
     Raises:
         ValueError: If ``pbp`` or ``rosters`` lacks a required column, or ``n_boot`` is negative, or a
@@ -734,19 +843,7 @@ def nfl_player_war(
         * :func:`sportsdataverse.football.varying_intercepts.fit_varying_intercepts` -- the REML fitter
         * `nflWAR <https://github.com/ryurko/nflWAR>`_ -- the R package this ports
     """
-    if n_boot < 0:
-        raise ValueError(f"n_boot must be >= 0, got {n_boot}")
-    if 0 < n_boot < 100:
-        warnings.warn(
-            f"n_boot={n_boot}: the 2.5th and 97.5th percentiles of so few resamples are close to their extremes",
-            stacklevel=2,
-        )
-    missing = set(PBP_COLUMNS) - set(pbp.columns)
-    if missing:
-        raise ValueError(f"pbp lacks column(s) {sorted(missing)}")
-    bad = [c for c in PBP_COLUMNS if c.endswith("_player_id") and pbp.schema[c] not in (pl.String, pl.Null)]
-    if bad:
-        raise ValueError(f"pbp id column(s) {bad} must be String (GSIS ids such as '00-0033873')")
+    _check_inputs(pbp, n_boot)
     pbp = pbp.select(PBP_COLUMNS).with_columns(pl.col("season").cast(pl.Int64))
     seasons = sorted(pbp.filter(pl.col("season_type") == "REG")["season"].unique().drop_nulls().to_list())
     if not seasons:
@@ -760,58 +857,10 @@ def nfl_player_war(
 
     results = []
     for season in seasons:
-        # seeded per season, so a season's interval does not depend on which other seasons are passed
-        rng = np.random.default_rng([seed, season])
         season_pbp = pbp.filter((pl.col("season") == season) & (pl.col("season_type") == "REG"))
-        # 2003 and 2004 carry air WPA on a handful of plays: a season is fit only when most completions have it
-        completions = season_pbp.filter(pl.col("complete_pass") == 1)["air_wpa"]
-        if completions.is_empty() or completions.is_not_null().mean() < 0.5:
-            warnings.warn(
-                f"nfl_player_war: {season} has air WPA on under half its completions, so it is skipped", stacklevel=2
-            )
-            continue
-        pass_df, rush_df = _model_frames(season_pbp, positions)
-        if pass_df.is_empty() or rush_df.is_empty():
-            raise ValueError(
-                f"nfl_player_war: {season} has no {'pass' if pass_df.is_empty() else 'rush'} plays left for the "
-                "models; check that the rosters' gsis_id values match the play-by-play's player ids"
-            )
-        war, repl = _season_war(pass_df, rush_df, None)
-        used = 0
-        if n_boot:
-            draws: list[pl.DataFrame] = []
-            for _ in range(n_boot):
-                bp, br = _model_frames(_resample(season_pbp, rng), positions)
-                try:
-                    draw = _season_war(bp, br, repl)[0]
-                except ValueError:  # a resample of a small slice too thin to fit one of the models
-                    continue
-                draws.append(draw.select(["player_id", "position", pl.col("war").alias(f"b{len(draws)}")]))
-            used = len(draws)
-            if used < n_boot:
-                warnings.warn(
-                    f"nfl_player_war: {n_boot - used} of {n_boot} {season} resamples were too thin to fit and "
-                    "were dropped",
-                    stacklevel=2,
-                )
-            boot = war.select(["player_id", "position"])
-            for d in draws:
-                boot = boot.join(d, on=["player_id", "position"], how="left", maintain_order="left")
-            mat = boot.select([f"b{b}" for b in range(used)]).fill_null(0.0).to_numpy()
-            war = war.with_columns(
-                pl.Series("war_sd", _nan_stat(lambda m: np.nanstd(m, axis=1, ddof=1), mat)),
-                pl.Series("war_lower", _nan_stat(lambda m: np.nanquantile(m, 0.025, axis=1), mat)),
-                pl.Series("war_upper", _nan_stat(lambda m: np.nanquantile(m, 0.975, axis=1), mat)),
-            ).with_columns(
-                # the replacement levels are held fixed, so a WAR undefined in the fit is undefined in every
-                # resample (where a player the draw missed would otherwise score 0)
-                pl.when(pl.col("war").fill_nan(None).is_null()).then(None).otherwise(pl.col(c).fill_nan(None)).alias(c)
-                for c in ("war_sd", "war_lower", "war_upper")
-            )
-        war = war.join(_labels(pass_df, rush_df), on="player_id", how="left", maintain_order="left").with_columns(
-            pl.lit(season, dtype=pl.Int64).alias("season"), pl.lit(used, dtype=pl.Int64).alias("n_boot")
-        )
-        results.append(war)
+        war = _one_season(season_pbp, positions, n_boot, np.random.default_rng([seed, season]), season)
+        if war is not None:
+            results.append(war)
     if not results:
         out = _empty()
     else:

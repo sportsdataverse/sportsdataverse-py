@@ -187,9 +187,9 @@ def test_reml_fits_match_lme4(case: dict[str, object]) -> None:
     fits, models = case["fits"], case["models"]
     assert isinstance(fits, list) and isinstance(models, pl.DataFrame)
     assert len(fits) == 4
-    for fit, (model, terms) in zip(fits, MODEL_TERMS.items()):
+    for fit, (model, terms) in zip(fits, MODEL_TERMS.items(), strict=True):
         ref = models.filter(pl.col("model") == model)
-        sd = dict(zip(ref["term"], ref["sd"]))
+        sd = dict(zip(ref["term"], ref["sd"], strict=True))
         assert fit.n_obs == ref["nobs"][0], model
         assert fit.reml == pytest.approx(ref["reml"][0], abs=1e-6), model
         # the criterion is nearly flat in a tiny SD, so lme4 and this fitter can stop a hair apart there;
@@ -350,7 +350,10 @@ def test_resample_keeps_drives_whole_and_teams_apart(pbp: pl.DataFrame) -> None:
     mult = drawn.group_by(key).len().join(size, on=key, how="left", suffix="_orig")
     assert mult["len_orig"].null_count() == 0
     assert (mult["len"] % mult["len_orig"] == 0).all()
-    drives = lambda df: df.select(key).unique().group_by("posteam").len()  # noqa: E731
+
+    def drives(df: pl.DataFrame) -> pl.DataFrame:
+        return df.select(key).unique().group_by("posteam").len()
+
     # drawn with replacement within each team, so a team's distinct drives can only shrink
     both = drives(drawn).join(drives(pbp.drop_nulls("posteam")), on="posteam", suffix="_orig")
     assert both.height == 32 and both.filter(pl.col("len") > pl.col("len_orig")).height == 0
@@ -447,6 +450,23 @@ def test_thin_resample_is_dropped_and_null_war_has_no_interval(
     assert undefined.height > 0  # week 1 has positions without a replacement level
     assert undefined["war_lower"].null_count() == undefined.height
     assert war.filter(pl.col("war").is_not_null())["war_lower"].null_count() < war.height // 2
+
+
+def test_every_resample_too_thin_keeps_point_estimates(
+    pbp: pl.DataFrame, rosters: pl.DataFrame, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    real = MODULE._season_war
+
+    def point_only(pass_df: pl.DataFrame, rush_df: pl.DataFrame, repl: Any) -> Any:
+        if repl is not None:  # every resample (they pass the fit's replacement sets)
+            raise ValueError("too thin")
+        return real(pass_df, rush_df, repl)
+
+    monkeypatch.setattr(MODULE, "_season_war", point_only)
+    week1 = pbp.filter(pl.col("week") == 1)
+    with pytest.warns(UserWarning, match="n_boot=2"), pytest.warns(UserWarning, match="2 of 2 2017 resamples"):
+        war = nfl_player_war(week1, rosters, n_boot=2)
+    assert war.equals(nfl_player_war(week1, rosters).with_columns(pl.lit(0, dtype=pl.Int64).alias("n_boot")))
 
 
 def test_no_regular_season_is_empty(pbp: pl.DataFrame, rosters: pl.DataFrame) -> None:

@@ -94,13 +94,13 @@ the full-season fit's.
 |---|---|---|---|
 | `pbp` | `pl.DataFrame` |  | SDV NFL model play-by-play, as `sportsdataverse.nfl.load_nfl_model_pbp` returns it (the columns in `PBP_COLUMNS`). Any number of seasons; postseason rows are ignored. Air and yards-after-catch WPA start in 2006 in that release; a season without them on at least half its completions is skipped with a warning. |
 | `rosters` | `pl.DataFrame \| None` | `None` | Season rosters with `season`, `gsis_id` and `position`. Each player-season takes the position listed most often. `None` loads `sportsdataverse.nfl.load_nfl_rosters` for the seasons in `pbp`. |
-| `n_boot` | `int` | `0` | Drive-level resamples for the interval columns; 0 (the default) leaves them null. Use 200 or more for a published interval (fewer warns). Each resample refits the four models, about 7 seconds per full season on a laptop. The interval is nflWAR's percentile interval: each resample re-estimates the shrinkage, so it is wide and need not be centered on `war` or contain it. Its coverage has not been measured. A player missing from a resample scores 0 there, which pulls a low-volume player's interval toward 0. |
+| `n_boot` | `int` | `0` | Drive-level resamples for the interval columns; 0 (the default) leaves them null. Use 200 or more for a published interval (fewer warns); each refits the four models (about 6 s a season). nflWAR's percentile interval: each resample re-estimates the shrinkage, so it is wide and need not contain `war`; its coverage is unmeasured. A player a resample misses scores 0 there. |
 | `seed` | `int` | `2018` | Seed for the resampling; each season draws from `(seed, season)`. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
 **Returns**
 
-pl.DataFrame | pd.DataFrame: One row per season and rated player, sorted by season and descending `war`, nulls last (pandas when `return_as_pandas`). A WAR column is null only when a position has no replacement level: too few players (`n <= depth x 32`, part seasons), or, for QBs, every QB at or above 10% of some team's QB plays. The interval columns are null when fewer than two resamples score the player, and always for a null `war`. A resample too thin to fit (small slices) is dropped with a warning, and `n_boot` counts the resamples used. Columns: `NFL_PLAYER_WAR_SCHEMA` (the reference page's returns table).
+pl.DataFrame | pd.DataFrame: One row per season and rated player, sorted by season and descending `war`, nulls last (pandas when `return_as_pandas`); columns `NFL_PLAYER_WAR_SCHEMA` (the returns table on the reference page). A WAR column is null only when a position has no replacement level: too few players (`n <= depth x 32`, part seasons) or, for QBs, every QB at or above 10% of some team's QB plays. The interval columns are null when fewer than two resamples score the player, and for a null `war`. A resample too thin to fit is dropped with a warning; `n_boot` counts those used.
 
 | col_name | type | description |
 |---|---|---|
