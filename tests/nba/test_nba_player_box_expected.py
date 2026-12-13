@@ -23,6 +23,11 @@ FIX = Path(__file__).resolve().parents[1] / "fixtures" / "bb_player_box_expected
 CAPTURES = {"nba": "nba_player_box_2025_team2", "wnba": "wnba_player_box_2025_team17",
             "mbb": "mbb_player_box_2026_team150", "wbb": "wbb_player_box_2026_team41"}  # fmt: skip
 LEAGUES = list(CAPTURES)
+# Every team of the WNBA's 2025 season (the team-17 capture is a slice of it), with the All-Star game ESPN
+# files as season_type 2: TEAM CLARK v TEAM COLLIER, game 401781604.
+LEAGUE_SEASON = "wnba_player_box_2025_league"
+ALL_STAR = 401781604
+ALL_STAR_TEAMS = ["TEAM CLARK", "TEAM COLLIER"]
 
 
 def _rows(league: str) -> pl.DataFrame:
@@ -139,3 +144,62 @@ def test_empty_frames_keep_the_schema() -> None:
     assert player_season_box_rates(rows, league="nba").schema == pl.Schema(PLAYER_SEASON_BOX_RATES_SCHEMA)
     with pytest.raises(ValueError, match="league"):
         player_game_box_rows(pl.DataFrame(), league="nhl")
+
+
+def _league_season() -> pl.DataFrame:
+    return pl.read_parquet(FIX / f"{LEAGUE_SEASON}.parquet")
+
+
+def _games(rows: pl.DataFrame) -> set[int]:
+    return set(rows["game_id"].unique().to_list())
+
+
+def test_all_star_game_is_dropped_for_the_pros() -> None:
+    box = _league_season()
+    star = box.filter(pl.col("team_display_name").is_in(ALL_STAR_TEAMS))
+    assert _games(star) == {ALL_STAR} and (star["season_type"] == 2).all()
+    rows = player_game_box_rows(box, league="wnba")
+    assert ALL_STAR not in _games(rows)
+    # every franchise game stays: 13 teams, 44 games each (45 for the Commissioner's Cup finalists)
+    reg = rows.filter(pl.col("season_type") == 2).group_by("team_id").agg(pl.col("game_id").n_unique().alias("n"))
+    assert reg.height == 13 and set(reg["n"].to_list()) == {44, 45}
+    assert _games(rows) == _games(box) - {ALL_STAR}
+    # the season line counts a player's franchise games only and never names the All-Star team
+    played = (pl.col("minutes").fill_null(0.0) > 0) & (pl.col("did_not_play").fill_null(False) == False)  # noqa: E712
+    want = (
+        box.filter(played & (pl.col("season_type") == 2) & (pl.col("team_display_name").is_in(ALL_STAR_TEAMS) == False))  # noqa: E712
+        .group_by("athlete_id")
+        .agg(pl.col("game_id").n_unique().alias("want"))
+        .with_columns(pl.col("athlete_id").cast(pl.Int64))
+    )
+    rates = player_season_box_rates(rows, league="wnba")
+    j = rates.join(want, on="athlete_id", how="full", coalesce=True)
+    assert j.height == rates.height == want.height and (j["games"] == j["want"]).all()
+    assert set(rates["team_id"].to_list()).isdisjoint(set(star["team_id"].to_list()))
+    e = player_game_expected_box(rows, league="wnba")
+    assert ALL_STAR not in _games(e) and e.height == rows.height
+
+
+def test_early_season_and_one_game_inputs_keep_every_game() -> None:
+    box = _league_season()
+    # the season as it stood on each day: before the All-Star game nothing is dropped (on the first days
+    # every team has played only a game or two), from it on only that game
+    star_day = box.filter(pl.col("game_id") == ALL_STAR)["game_date"].min()
+    for day in box["game_date"].unique().sort().to_list():
+        so_far = box.filter(pl.col("game_date") <= day)
+        got = _games(player_game_box_rows(so_far, league="wnba"))
+        assert got == _games(so_far) - ({ALL_STAR} if day >= star_day else set()), day
+    # one game is kept whole, whichever it is (alone, the All-Star game has no season to stand out in)
+    for game in (box["game_id"].min(), ALL_STAR):
+        one = box.filter(pl.col("game_id") == game)
+        assert player_game_box_rows(one, league="wnba").height == player_game_box_rows(one, league="wbb").height > 0
+
+
+def test_college_keeps_every_game() -> None:
+    # the same rows read as college keep the All-Star game: a college season's non-Division I
+    # opponents play a game or two in it, so nothing there is cut on game counts
+    box = _league_season()
+    rows = player_game_box_rows(box, league="wbb")
+    assert _games(rows) == _games(box) and rows.filter(pl.col("game_id") == ALL_STAR).height > 0
+    pro = player_game_box_rows(box, league="wnba")
+    assert rows.height - pro.height == rows.filter(pl.col("game_id") == ALL_STAR).height
