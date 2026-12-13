@@ -69,6 +69,43 @@ def test_shot_diet_pandas_output():
     assert isinstance(out, pd.DataFrame)
 
 
+def test_shot_diet_joins_on_ids_when_names_differ():
+    # Real 2017 spellings: stats.nba names these players differently in the two endpoints.
+    cs_rows = [
+        [1626171, "Bobby Portis", 1610612741, 120.0, 140.0],
+        [202685, "Jonas Valančiūnas", 1610612761, 40.0, 38.0],
+        [201939, "Stephen Curry", 1610612744, 200.0, 260.0],
+    ]
+    pu_rows = [
+        [1626171, "Bobby Portis Jr.", 1610612741, 90.0, 80.0],
+        [202685, "Jonas Valanciunas", 1610612761, 30.0, 30.0],
+        [201939, "Stephen Curry", 1610612744, 250.0, 290.0],
+        [1628369, "Jayson Tatum", 1610612738, 50.0, 45.0],  # pull-up only
+    ]
+
+    def payload(prefix, rows):
+        headers = ["PLAYER_ID", "PLAYER_NAME", "TEAM_ID", f"{prefix}_FGA", f"{prefix}_PTS"]
+        return {"resultSets": [{"name": "LeagueDashPtStats", "headers": headers, "rowSet": rows}]}
+
+    def fake_get(**kw):
+        if kw.get("pt_measure_type") == "CatchShoot":
+            return payload("CATCH_SHOOT", cs_rows)
+        return payload("PULL_UP", pu_rows)
+
+    out = nba_tracking_shot_diet_value(2017, by_position=False, _get_fn=fake_get)
+    assert out.height == 4
+    rows = {r["player_id"]: r for r in out.iter_rows(named=True)}
+    for pid, name in (("1626171", "Bobby Portis"), ("202685", "Jonas Valančiūnas")):
+        r = rows[pid]
+        assert r["player_name"] == name  # catch-&-shoot spelling wins
+        assert r["cs_fga"] is not None and r["pu_fga"] is not None
+        assert r["shot_diet_delta"] is not None
+    # A one-sided player keeps its name and position from the side it has.
+    tatum = rows["1628369"]
+    assert tatum["player_name"] == "Jayson Tatum" and tatum["position_bucket"] == "all"
+    assert tatum["cs_fga"] is None and tatum["shot_diet_delta"] is None
+
+
 def test_shot_diet_empty_is_zero_row_schema():
     out = nba_tracking_shot_diet_value(2024, _get_fn=lambda **kw: {"resultSets": []})
     assert out.height == 0 and out.columns == _SHOT_DIET_SCHEMA

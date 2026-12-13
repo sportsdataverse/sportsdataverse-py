@@ -871,8 +871,10 @@ def nba_tracking_shot_diet_value(
     """Catch-&-shoot vs pull-up points-over-expected, per player-season.
 
     Fetches ``CatchShoot`` and ``PullUpShot`` (two calls), scores each with the
-    shared engine, joins on ``player_id`` (dtype-asserted ``Utf8`` both sides
-    first), and computes ``shot_diet_delta = (cs_pts_oe / cs_fga) -
+    shared engine, joins on ``season``, ``player_id`` and ``team_id`` (dtypes
+    asserted equal both sides first; ``player_name`` and ``position_bucket`` are
+    taken from either side, catch-&-shoot first, since stats.nba can spell a
+    name differently across the two endpoints), and computes ``shot_diet_delta = (cs_pts_oe / cs_fga) -
     (pu_pts_oe / pu_fga)`` (null-safe on zero attempts) -- positive means the
     player's efficiency edge comes from catch-&-shoot, negative from
     off-the-dribble.
@@ -938,16 +940,24 @@ def nba_tracking_shot_diet_value(
     if "pu_oe" in pu.columns:
         pu = pu.rename({"pu_oe": "pu_pts_oe"})
 
-    identity_cols = ["season", "player_id", "player_name", "team_id", "position_bucket"]
+    # Join on ids only: stats.nba spells a name differently across the two endpoints in
+    # one season ("Bobby Portis" vs "Bobby Portis Jr."), which split a player in two.
+    id_keys = ["season", "player_id", "team_id"]
     if cs.height > 0 and pu.height > 0:
-        assert cs.schema["player_id"] == pu.schema["player_id"], "player_id dtype mismatch before cs/pu join"
-        join_keys = [c for c in identity_cols if c in cs.columns and c in pu.columns]
-        pu_extra = pu.select([*join_keys, "pu_fga", "pu_pts", "pu_pts_oe"])
-        out = cs.join(pu_extra, on=join_keys, how="full", coalesce=True)
+        join_keys = [c for c in id_keys if c in cs.columns and c in pu.columns]
+        for k in join_keys:
+            assert cs.schema[k] == pu.schema[k], f"{k} dtype mismatch before cs/pu join"
+        pu_labels = [c for c in ("player_name", "position_bucket") if c in pu.columns and c not in join_keys]
+        pu_extra = pu.select([*join_keys, *pu_labels, "pu_fga", "pu_pts", "pu_pts_oe"])
+        out = cs.join(pu_extra, on=join_keys, how="full", coalesce=True, suffix="_pu")
+        both = [c for c in pu_labels if f"{c}_pu" in out.columns]
+        out = out.with_columns(pl.coalesce(c, f"{c}_pu").alias(c) for c in both).drop(f"{c}_pu" for c in both)
     elif cs.height > 0:
         out = cs
     else:
         out = pu
+    keys = [c for c in id_keys if c in out.columns]
+    assert out.n_unique(subset=keys) == out.height, f"shot diet repeats a {keys} key"
 
     for col in ("cs_fga", "cs_pts", "cs_pts_oe", "pu_fga", "pu_pts", "pu_pts_oe"):
         if col not in out.columns:
