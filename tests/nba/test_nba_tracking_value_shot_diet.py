@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import polars as pl
+import pytest
 
 from sportsdataverse.nba.nba_tracking_value import nba_tracking_shot_diet_value
 
@@ -67,6 +68,53 @@ def test_shot_diet_pandas_output():
 
     out = nba_tracking_shot_diet_value(2024, by_position=False, return_as_pandas=True, _get_fn=_fake_get)
     assert isinstance(out, pd.DataFrame)
+
+
+_BUCKETS = {"1626171": "big", "202685": "big", "201939": "guard", "1628369": "wing", "1630173": "big"}
+
+
+@pytest.mark.parametrize("by_position", [False, True])
+@pytest.mark.parametrize("seasons", [2017, [2017, "2016-17"]])  # a repeated season must not stack rows
+def test_shot_diet_joins_on_ids_when_names_differ(by_position, seasons):
+    # Real 2017 spellings: stats.nba names these players differently in the two endpoints.
+    cs_rows = [
+        [1626171, "Bobby Portis", 1610612741, 120.0, 140.0],
+        [202685, "Jonas Valančiūnas", 1610612761, 40.0, 38.0],
+        [201939, "Stephen Curry", 1610612744, 200.0, 260.0],
+        [1630173, "Precious Achiuwa", None, 20.0, 22.0],  # team id missing on both sides
+    ]
+    pu_rows = [
+        [1626171, "Bobby Portis Jr.", 1610612741, 90.0, 80.0],
+        [202685, "Jonas Valanciunas", 1610612761, 30.0, 30.0],
+        [201939, "Stephen Curry", 1610612744, 250.0, 290.0],
+        [1628369, "Jayson Tatum", 1610612738, 50.0, 45.0],  # pull-up only
+        [1630173, "Precious Achiuwa", None, 10.0, 8.0],
+    ]
+
+    def payload(prefix, rows):
+        headers = ["PLAYER_ID", "PLAYER_NAME", "TEAM_ID", f"{prefix}_FGA", f"{prefix}_PTS"]
+        return {"resultSets": [{"name": "LeagueDashPtStats", "headers": headers, "rowSet": rows}]}
+
+    def fake_get(**kw):
+        if kw.get("pt_measure_type") == "CatchShoot":
+            return payload("CATCH_SHOOT", cs_rows)
+        return payload("PULL_UP", pu_rows)
+
+    positions = pl.DataFrame({"player_id": list(_BUCKETS), "position_bucket": list(_BUCKETS.values())})
+    out = nba_tracking_shot_diet_value(seasons, by_position=by_position, positions=positions, _get_fn=fake_get)
+    assert out.height == 5
+    rows = {r["player_id"]: r for r in out.iter_rows(named=True)}
+    for pid, name in (("1626171", "Bobby Portis"), ("202685", "Jonas Valančiūnas"), ("1630173", "Precious Achiuwa")):
+        r = rows[pid]
+        assert r["player_name"] == name  # catch-&-shoot spelling wins
+        assert r["cs_fga"] is not None and r["pu_fga"] is not None
+        assert r["shot_diet_delta"] is not None
+    for pid, r in rows.items():
+        assert r["position_bucket"] == (_BUCKETS[pid] if by_position else "all")
+    # A one-sided player keeps its name from the side it has.
+    tatum = rows["1628369"]
+    assert tatum["player_name"] == "Jayson Tatum"
+    assert tatum["cs_fga"] is None and tatum["shot_diet_delta"] is None
 
 
 def test_shot_diet_empty_is_zero_row_schema():
