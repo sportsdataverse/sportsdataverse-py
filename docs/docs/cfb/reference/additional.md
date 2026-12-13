@@ -39,6 +39,12 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [load_cfb_betting_lines](additional/sportsdataverse-data-releases.md#load_cfb_betting_lines) | Load college football betting lines information |
 | [load_cfb_rosters_crosswalk](additional/sportsdataverse-data-releases.md#load_cfb_rosters_crosswalk) | Load the current ESPN x Fox CFB rosters crosswalk (single snapshot). |
 
+## stats.ncaa.org
+
+| Function | Summary |
+|---|---|
+| [add_ep_wp](additional/stats-ncaa-org.md#add_ep_wp) | Add expected points and win probability to the NCAA cfbfastR play frame. |
+
 ## On3 Recruit Database
 
 | Function | Summary |

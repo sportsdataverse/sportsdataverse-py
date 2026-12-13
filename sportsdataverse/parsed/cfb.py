@@ -339,6 +339,7 @@ from sportsdataverse.cfb import yahoo_cfb_team_season_stats as _raw_yahoo_cfb_te
 from sportsdataverse.cfb import yahoo_cfb_team_season_stats_legacy as _raw_yahoo_cfb_team_season_stats_legacy
 from sportsdataverse.cfb import yahoo_cfb_teams as _raw_yahoo_cfb_teams
 from sportsdataverse.cfb import CFBPlayProcess as CFBPlayProcess  # noqa: F401
+from sportsdataverse.cfb import add_ep_wp as add_ep_wp  # noqa: F401
 from sportsdataverse.cfb import add_era_columns as add_era_columns  # noqa: F401
 from sportsdataverse.cfb import add_play_type_canonical as add_play_type_canonical  # noqa: F401
 from sportsdataverse.cfb import assert_rating_scale as assert_rating_scale  # noqa: F401
@@ -547,6 +548,7 @@ from sportsdataverse.cfb import win_prob_from_margin as win_prob_from_margin  # 
 
 __all__ = [
     "CFBPlayProcess",
+    "add_ep_wp",
     "add_era_columns",
     "add_play_type_canonical",
     "assert_rating_scale",

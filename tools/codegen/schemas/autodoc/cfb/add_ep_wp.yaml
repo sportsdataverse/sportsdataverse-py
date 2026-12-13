@@ -1,0 +1,40 @@
+schema: add_ep_wp
+kind: dataframe
+hand_authored: true
+columns:
+- name: ep_before
+  type: double
+  description: ''
+- name: ep_after
+  type: double
+  description: ''
+- name: EPA
+  type: double
+  description: ''
+- name: wp_before
+  type: double
+  description: ''
+- name: wp_after
+  type: double
+  description: ''
+- name: wpa
+  type: double
+  description: ''
+- name: def_wp_before
+  type: double
+  description: ''
+- name: def_wp_after
+  type: double
+  description: ''
+- name: home_wp_before
+  type: double
+  description: ''
+- name: away_wp_before
+  type: double
+  description: ''
+- name: home_wp_after
+  type: double
+  description: ''
+- name: away_wp_after
+  type: double
+  description: ''

@@ -32,8 +32,13 @@ from typing import TYPE_CHECKING, Any, Optional, Union
 
 import polars as pl
 
-from sportsdataverse.cfb.cfb_ncaa_text_flags import _kick_downed, _kick_went_out
-from sportsdataverse.cfb.model_vars import CFB_KICKOFF_FAIR_CATCH_TOUCHBACK_FROM
+from sportsdataverse.cfb.cfb_ncaa_cfbfastr_extras import (
+    _FLAGS as _FLAGS,  # re-exported: the tests read it from here
+    _actor_names,
+    _first_last,
+    _native_extras,
+    _norm_team,
+)
 from sportsdataverse.cfb.cfb_ncaa_pbp import (
     _NAME,
     _RECOVERED_BY_RE,
@@ -61,14 +66,43 @@ _TRAILING_CLOCK_RE = re.compile(r"clock (\d{1,2}:\d{2})")
 # which the parser's own end-yard-line rule already reads.
 _PENALTY_SPOT_RE = re.compile(rf"\d+ yards? from {_YL_TOKEN} to ({_YL_TOKEN})(?!\w)", re.I)
 _QTR_MARKER_RE = re.compile(r"start of (\d)(?:st|nd|rd|th) quarter", re.I)
+# Pages through 2021 print overtime snaps after ONE "Start of OT quarter" line for the whole
+# overtime (sometimes riding an "End of game" line), not one per overtime period.
+_OT_MARKER_RE = re.compile(r"start of ot quarter", re.I)
+# Row types that are not a snap (None: a line the parser cannot classify, such as "Change of
+# possession, ..."): a drive holding only these (the empty drive a page opens after the last
+# overtime possession) is not an overtime possession.
+_NON_SNAP_TYPES = frozenset({None, "unknown", "drive_start", "period_marker", "timeout", "coin_toss"})
 _INT_BY_RE = re.compile(rf"intercepted by ({_NAME})")
 _RET_YDS_RE = re.compile(r"return (\d+) yards", re.I)
+_END_OF_GAME_RE = re.compile(r"end of game", re.I)
+# a printed clock: "..., clock 00:07." or the 2024 pages' leading "(00:44) ..." (a row printing
+# both, "(00:03) ... GOOD, clock 00:00.", ends at the trailing one)
+_PRINTED_CLOCK_RE = re.compile(r"clock (\d+):(\d+)|^\((\d+):(\d+)\)", re.I)
+#: a try attempted on the touchdown's own row, made or not ("..., TOUCHDOWN. X kick attempt failed.")
+_TRY_ON_ROW_RE = re.compile(r"touchdown.*\b(?:kick|pass|run|rush) attempt\b", re.I)
 # XP result. Anchored on the attempt (NC13): a bare "good" also reads out of a
 # tackler's name -- "kick attempt failed ( blocked by Yeoman,Corey) ... (Gooden,Darius)"
 # scored the missed kick. Both cases appear; "NO GOOD"/"no good" must not match.
 _KICK_GOOD_RE = re.compile(r"attempt\s+good", re.I)
+# NC20: a two-point try is good on "rush attempt Successful" (2025 pages) and "rush attempt good" /
+# "pass attempt to Black, Tarik good" (pages through 2021), the word not a player's surname: not "Good, Sam"
+# (a capitalized given name after the comma; "Successful PENALTY ..." still counts) and not past a " by "
+# ("... deflected by Sam Good"). "failed" / "no good" is a miss, and so is an incompletion, an
+# interception or a break-up.
+_TWO_POINT_GOOD_RE = re.compile(
+    r"(?:pass|run|rush) attempt(?: to (?:(?! by )[^()])*?)? (?:successful|good)\b(?!,\s*(?-i:[A-Z][a-z]))", re.I
+)
+_TWO_POINT_MISS_RE = re.compile(r"\bno good\b|\bfailed\b|unsuccessful|incomplete|intercept|broken up", re.I)
 # the try printed on the touchdown's own row (2019-era pages): "..., HARRIS, Clayton kick attempt good."
-_SAME_ROW_TRY_RE = re.compile(r"kick attempt good|(?:pass|run|rush) attempt successful", re.I)
+_SAME_ROW_TRY_RE = re.compile(rf"kick attempt good|{_TWO_POINT_GOOD_RE.pattern}", re.I)
+
+
+def _two_point_good(text: str) -> bool:
+    text = _REVIEW_RE.split(text, 1)[0]  # the ruling, not a review's reprinted "(Original Play: ...)"
+    m = _TWO_POINT_GOOD_RE.search(text)
+    return m is not None and not _TWO_POINT_MISS_RE.search(text, m.start())
+
 
 #: play rows that are game furniture, not plays (dropped from the cfbfastR frame
 #: after they've fed the stateful pass).
@@ -245,6 +279,7 @@ CFBFASTR_SCHEMA: "dict[str, pl.DataType]" = {
     "drive_result": pl.Utf8,
     "drive_scoring": pl.Boolean,
     "ot_synthesized": pl.Boolean,
+    "game_completed": pl.Boolean,
     # window/lag bookkeeping (appended after the stateful pass)
     "lag_pos_team": pl.Utf8,
     "lead_pos_team": pl.Utf8,
@@ -271,175 +306,6 @@ _WINDOW_COLS = (
 )
 
 _ROW_SCHEMA: "dict[str, pl.DataType]" = {k: t for k, t in CFBFASTR_SCHEMA.items() if k not in _WINDOW_COLS}
-
-
-def _norm_team(name: "str | None") -> str:
-    """Normalize a team label for cross-surface matching: the linescore and the
-    drive titles can disagree on variant spellings ('Saint Anselm' vs
-    'St. Anselm')."""
-    s = (name or "").lower().strip()
-    s = re.sub(r"\bsaint\b", "st.", s)
-    return re.sub(r"[^a-z0-9&]+", " ", s).strip()
-
-
-#: a name suffix, never a first name and never title-cased ("III" is not "Iii").
-_SUFFIX_TOKENS = frozenset({"jr", "jr.", "sr", "sr.", "ii", "ii.", "iii", "iii.", "iv", "iv.", "v", "v."})
-
-#: "Last, Suffix,First" (2025: "Didio, Jr.,Mark") and the 2019 pages' "LAST, Suffix"
-#: with no first name at all ("GILLIAM, Jr."). A roman-numeral suffix carries no
-#: period, which is what keeps a "Smith,V." first initial out of this branch.
-_LAST_SUFFIX_FIRST_RE = re.compile(r"^(?P<last>[^,]+),\s*(?P<suffix>Jr\.?|Sr\.?|II|III|IV|V)(?:,\s*(?P<first>.+))?$")
-
-
-def _title_token(token: str) -> str:
-    """Title-case a 2019-era shouted surname ("HARRIS" -> "Harris"); leave the rest alone.
-
-    Deliberately conservative: only a token whose letters are ALL uppercase and at
-    least three long is touched, so a two-letter token ("JR", "AJ"), a suffix, a
-    mixed-case source ("McCord", "O'Brien") and the page's own "TEAM" survive. Each
-    letter run is capitalized separately, so "ALEXANDER-STEVE" -> "Alexander-Steve"
-    and "O'BRIEN" -> "O'Brien"; an all-caps "MCDONALD" cannot be told from a real
-    "Mcdonald", so it is not guessed at.
-    """
-    letters = re.sub(r"[^A-Za-z]", "", token)
-    if len(letters) < 3 or not letters.isupper() or token.lower() in _SUFFIX_TOKENS or letters.upper() == "TEAM":
-        return token
-    return re.sub(r"[A-Za-z]+", lambda m: m.group(0).capitalize(), token)
-
-
-def _first_last(name: "str | None", *, teams: "Optional[list[str]]" = None) -> "str | None":
-    """NCAA 'Last[ Suffix],First' -> cfbfastR 'First Last Suffix'.
-
-    A 2019-era 'First Last' is already in that form (bar the shouted surname, see
-    :func:`_title_token`), a 2025 jersey prefix ("#95 K.Kimble") is dropped, and a
-    comma-separated suffix stays a suffix instead of becoming the first name
-    ("Didio, Jr.,Mark" -> "Mark Didio Jr.", not "Jr. Didio"). ``teams``: the game's
-    two team labels -- the 2025 pages print the team as the carrier on a team rush
-    ("Shotgun Butler rush middle for 18 yards loss"), which cfbfastR writes as
-    "TEAM" (16,008 published rows) and the 2019 pages already do.
-    """
-    if not name:
-        return name
-    name = re.sub(r"^#\d{1,2}\s", "", name)
-    if teams and any(_norm_team(name) == _norm_team(t) for t in teams):
-        return "TEAM"
-    m = _LAST_SUFFIX_FIRST_RE.match(name)
-    if m:
-        parts = [m.group("first"), m.group("last"), m.group("suffix")]
-    elif "," in name:
-        last, first = name.split(",", 1)
-        parts = [first, last]
-    else:
-        parts = [name]
-    return " ".join(_title_token(tok) for part in parts if part for tok in part.split())
-
-
-def _actor_names(r: dict[str, Any], is_sack: bool, teams: list[str] | None = None) -> dict[str, Any]:
-    """The parser's tacklers, defenders, penalized player and try unit as cfbfastR "First Last" columns.
-
-    Tacklers follow ESPN's CFB participant encoding: one name is a solo tackle, two are two
-    assisted tackles (``assist_tackle_1/2``; NCAA never names a third, so the nflverse
-    ``tackle_with_assist_1`` slot has nothing to hold here), and on a sack the bracketed names
-    are the sackers, filed only under ``sack_player_*`` so the tackle columns never count a sack
-    twice. ``formation`` stays the page's own label
-    ("Shotgun", "No Huddle-Shotgun", ...). A team the page prints in a player's place ("... return
-    0 yards (WestConn).") names no player, so it is dropped rather than written as "TEAM".
-    """
-
-    def player(name: str | None) -> str | None:
-        out = _first_last(name, teams=teams)
-        return None if out == "TEAM" else out
-
-    t1, t2 = player(r.get("tackler_1")), player(r.get("tackler_2"))
-    if t1 is None:
-        t1, t2 = t2, None
-    tackles = not is_sack and t1 is not None
-    return {
-        "solo_tackle_1_player_name": t1 if tackles and t2 is None else None,
-        "assist_tackle_1_player_name": t1 if tackles and t2 is not None else None,
-        "assist_tackle_2_player_name": t2 if tackles else None,
-        "sack_player_name": t1 if is_sack else None,
-        "sack_player_name2": t2 if is_sack else None,
-        "qb_hurry_player_name": player(r.get("hurrier_1")),
-        "qb_hurry_player_name2": player(r.get("hurrier_2")),
-        "pass_breakup_player_name": player(r.get("broken_up_by")),
-        "fumble_forced_player_name": player(r.get("forced_by")),
-        "penalty_player_name": player(r.get("penalty_player")),
-        "holder_player_name": player(r.get("holder")),
-        "long_snapper_player_name": player(r.get("long_snapper")),
-        "formation": r.get("formation"),
-        "out_of_bounds": r.get("out_of_bounds"),
-    }
-
-
-#: "fair catch by Vanhorse,Solomon at IND09": the catch's yard line, on the receiving team's side.
-_FAIR_CATCH_SPOT_RE = re.compile(r"(?i)fair catch by .+? at [^\d,]*?(\d{1,2})\b")
-#: The parser's native extras and play-text flags the cfbfastR frame carries as they are: 0/1 flags become booleans
-#: (null stays null: the older grammar cannot say, ``cfb_ncaa_text_flags``), names become "First Last".
-_PASSED_THROUGH = (
-    "qb_scramble",
-    "run_direction",
-    "pass_depth",
-    "pass_direction",
-    "air_yards",
-    "replay_or_challenge_result",
-    "timeout_team",
-)
-_FLAGS = (
-    "pass_breakup",
-    "qb_hurry",
-    "kickoff_onside",
-    "touchback",
-    "muffed",
-    "kick_blocked",
-    "qb_spike",
-    "targeting",
-    "lateral",
-)
-
-
-def _native_extras(
-    r: dict[str, Any], pt: str | None, season: int | None, teams: list[str] | None = None
-) -> dict[str, Any]:
-    """The parser's native extras and play-text flags, cfbfastR-typed (see ``_PASSED_THROUGH`` / ``_FLAGS``).
-
-    ``replay_or_challenge`` stays a 0/1 integer, as the ESPN CFB release has it. The text's ``touchback`` also
-    counts an end-zone interception or fumble; ``kickoff_tb`` / ``punt_tb`` are the ESPN processor's kick-only
-    flags, with its 2018 rule that a kickoff fair-caught at or inside the 25 (or at no stated spot) is a
-    touchback. ``kickoff_fair_catch`` / ``kickoff_oob`` / ``punt_oob`` are the kick's own (``_kick_went_out``); there
-    are ``kickoff_downed`` / ``punt_downed``, null where the kick states no outcome (``_kick_downed``). A wiped-out
-    run is no scramble (the no-play rule clears the touchbacks); ``qb_scramble`` stays null
-    on a play that was never a run.
-    """
-    out: dict[str, Any] = {k: r.get(k) for k in _PASSED_THROUGH}
-    out.update({k: None if r.get(k) is None else bool(r[k]) for k in _FLAGS})
-    review = r.get("replay_or_challenge")
-    out["replay_or_challenge"] = None if review is None else int(review)
-    if r.get("no_play") and out["qb_scramble"] is not None:
-        out["qb_scramble"] = False
-    text = r.get("play_text") or ""
-    spot = _FAIR_CATCH_SPOT_RE.search(text)
-    fair_catch_tb = (
-        pt == "kickoff"
-        and bool(r.get("fair_catch"))
-        and season is not None
-        and season >= CFB_KICKOFF_FAIR_CATCH_TOUCHBACK_FROM
-        and not (spot and int(spot.group(1)) > 25)
-    )
-    out["kickoff_tb"] = None if out["touchback"] is None else (out["touchback"] and pt == "kickoff") or fair_catch_tb
-    out["punt_tb"] = None if out["touchback"] is None else out["touchback"] and pt == "punt"
-    out["kickoff_fair_catch"] = pt == "kickoff" and bool(r.get("fair_catch"))
-    ruled = _REVIEW_RE.split(text, 1)[0]
-    kick_out = _kick_went_out(ruled)
-    out["kickoff_oob"] = pt == "kickoff" and kick_out
-    out["punt_oob"] = pt == "punt" and kick_out
-    downed = _kick_downed(ruled) if pt in ("kickoff", "punt") else False
-    out["kickoff_downed"] = downed if pt == "kickoff" else False
-    out["punt_downed"] = downed if pt == "punt" else False
-    for key in ("muffed_player_name", "kick_block_player_name"):
-        name = _first_last(r.get(key), teams=teams)
-        out[key] = None if name == "TEAM" else name  # a team in a player's place names no player
-    return out
 
 
 def _clock_secs(clock: "str | None") -> "int | None":
@@ -734,7 +600,16 @@ def to_cfbfastr(
         A ``polars.DataFrame`` (or ``pandas.DataFrame`` when
         ``return_as_pandas``) with one row per play (markers/furniture dropped)
         and the columns of :data:`CFBFASTR_SCHEMA`. Empty input returns a
-        **zero-row frame carrying the documented schema**.
+        **zero-row frame carrying the documented schema**. ``game_completed`` is
+        True on every row when the score is not tied and either the page printed "End
+        of game" in the fourth quarter or later (pages from 2021 also print it at
+        halftime, which does not count) or, without that line, its last printed clock
+        reads 0:00 in the fourth quarter or later (overtime has no game clock) with no
+        touchdown waiting on its try. In overtime the line that ended regulation makes
+        the game read True as soon as the overtime score is untied, after any untied
+        possession, even while overtime goes on: pass ``completed=False`` to
+        :func:`~sportsdataverse.cfb.cfb_ncaa_ep_wp.add_ep_wp` (which reads the flag) for
+        a live game.
 
         The parser's scramble, run / pass direction, pass depth, air yards and
         play-text flags (``cfb_ncaa_text_flags``) come through as they are, the
@@ -891,6 +766,9 @@ def to_cfbfastr(
     game_play_number = 0
     half_play_number = 0
     prev_half = 1
+    # completion evidence (settled after the walk): an "End of game" line in the fourth quarter
+    # or later (pages from 2021 also print it at halftime), and the last printed clock's period
+    end_line, clock_period, last_clock = False, 0, -1
     prev_drive: "Optional[int]" = None
     rows: "list[dict[str, Any]]" = []
     drive_play_counter: "dict[int, int]" = {}
@@ -900,12 +778,16 @@ def to_cfbfastr(
     # TD after the last titled drive), so the game's last drive snaps to its
     # final regulation running-score instead.
     last_reg_summary: "Optional[tuple[int, int]]" = None
+    last_summary: "Optional[tuple[int, int]]" = None  # overtime included
     if scoring_summary is not None and scoring_summary.height:
         reg = scoring_summary.filter(
             (pl.col("period") <= 4) & pl.col("score_away").is_not_null() & pl.col("score_home").is_not_null()
         )
         if reg.height:
             last_reg_summary = (reg["score_away"][-1], reg["score_home"][-1])
+        scored = scoring_summary.filter(pl.col("score_away").is_not_null() & pl.col("score_home").is_not_null())
+        if scored.height:
+            last_summary = (scored["score_away"][-1], scored["score_home"][-1])
     last_drive_number = max(checkpoint) if checkpoint else None
     # official per-team finals from the linescore (name-normalized onto the
     # title team labels) -- the arbiter when the titles and the scoring
@@ -982,6 +864,12 @@ def to_cfbfastr(
             if cp is not None and _final_matches(cp):
                 score[snap_first], score[snap_second] = cp
                 return
+            # NC21: an overtime game's last titled drive is an OT drive, and 2014 pages title
+            # OT drives "0 - 0": the regulation summary set the final back to the tie. The
+            # summary's own last running score is the final when the linescore agrees.
+            if ot_drive_period and last_summary is not None and _final_matches(last_summary):
+                score[snap_first], score[snap_second] = last_summary
+                return
             if _final_matches(last_reg_summary) or sum(last_reg_summary) >= sum(cp or (0, 0)):
                 score[snap_first], score[snap_second] = last_reg_summary
                 return
@@ -1022,6 +910,17 @@ def to_cfbfastr(
     last_play_of_drive: "dict[int, int]" = {
         r["drive_number"]: i for i, r in enumerate(all_rows) if r["drive_number"] is not None
     }
+    # NC18: overtime on pages that print its snaps. Each period is two possessions, so
+    # the k-th overtime drive with a snap (k from 0) plays in period 5 + k // 2, and the
+    # clock reads 0:00 there as on ESPN (the page reprints the 15:00 it opened with).
+    ot_start = next((i for i, r in enumerate(all_rows) if _OT_MARKER_RE.search(r["play_text"] or "")), None)
+    ot_drive_period: "dict[int, int]" = {}
+    if ot_start is not None:
+        for r in all_rows[ot_start + 1 :]:
+            dn = r["drive_number"]
+            if dn is not None and dn not in ot_drive_period and r["play_type"] not in _NON_SNAP_TYPES:
+                ot_drive_period[dn] = 5 + len(ot_drive_period) // 2
+    ot_period = 5
 
     for i, r in enumerate(all_rows):
         text = r["play_text"] or ""
@@ -1044,7 +943,17 @@ def to_cfbfastr(
         if qm:
             marker_period = int(qm.group(1))
         period = max(drive_period.get(r["drive_number"]) or 0, marker_period)
-        half = 1 if period <= 2 else 2
+        if ot_start is not None and i >= ot_start:
+            # a drive with no snap (the trailing empty one) stays in the period before it
+            ot_period = ot_drive_period.get(r["drive_number"], ot_period)
+            period = ot_period
+        half = 1 if period <= 2 else 2 if period <= 4 else 3
+        end_line = end_line or (period >= 4 and _END_OF_GAME_RE.search(text) is not None)
+        # overtime has no game clock (its timeouts print "clock 15:00")
+        # the ruling's clock, not an overturned call's reprinted one
+        cm = next(reversed(list(_PRINTED_CLOCK_RE.finditer(ruled))), None) if period <= 4 else None
+        if cm:
+            clock_period, last_clock = period, sum(int(g) for g in cm.groups() if g is not None)  # 0 at 0:00
         if half != prev_half:
             half_play_number = 0
             prev_half = half
@@ -1099,7 +1008,7 @@ def to_cfbfastr(
                     last_td_team = offense
                 if r["play_type"] not in ("extra_point", "two_point"):
                     tm = _SAME_ROW_TRY_RE.search(text)
-                    if tm:
+                    if tm and (tm.group(0).lower().startswith("kick") or _two_point_good(text[tm.start() :])):
                         try_pts = 1 if tm.group(0).lower().startswith("kick") else 2
                         if last_td_team == defense:
                             pts_def += try_pts
@@ -1114,7 +1023,7 @@ def to_cfbfastr(
                     pts_def += 1
                 else:
                     pts_off += 1
-            if r["play_type"] == "two_point" and "successful" in text.lower():
+            if r["play_type"] == "two_point" and _two_point_good(text):
                 if try_team == defense:
                     pts_def += 2
                 else:
@@ -1126,6 +1035,13 @@ def to_cfbfastr(
         if try_team == defense:
             # the kicking team owns the try row: swap possession so the row's labels
             # agree with the side the point was awarded to (NC16)
+            offense, defense = defense, offense
+            pts_off, pts_def = pts_def, pts_off
+        elif kicker is not None and offense == kicker and defense is not None:
+            # NC19: cfbfastR, like ESPN, keeps every kickoff on the RECEIVING team. A page files
+            # some in the kicking team's drive: an onside kick the kicker recovers (which then
+            # reads as the change of possession it is), or a kickoff printed at the end of the
+            # scoring drive or the half's opening drive.
             offense, defense = defense, offense
             pts_off, pts_def = pts_def, pts_off
         if last_play_of_drive.get(r["drive_number"]) == i:
@@ -1142,7 +1058,7 @@ def to_cfbfastr(
         if not clock:
             cm = _TRAILING_CLOCK_RE.search(text)
             clock = cm.group(1) if cm else None
-        secs = _clock_secs(clock)
+        secs = _clock_secs(clock) if period <= 4 else 0
         time_secs_rem = (4 - period) * 900 + secs if secs is not None and period <= 4 else None
 
         side, num = r["yard_line_side"], r["yard_line_number"]
@@ -1328,6 +1244,9 @@ def to_cfbfastr(
                 cur["yards_to_goal_end"] = 75
             elif cur["yards_to_goal_end"] is None and nxt is not None and nxt["half"] == cur["half"]:
                 cur["yards_to_goal_end"] = nxt["yards_to_goal"]
+            elif nxt is not None and nxt["half"] == cur["half"] and nxt["pos_team"] == cur["def_pos_team"]:
+                # the kicking team kept the ball (an onside kick it recovered): its direction
+                cur["yards_to_goal_end"] = 100 - cur["yards_to_goal_end"]
         elif nxt is not None and nxt["half"] == cur["half"] and None not in (cur["pos_team"], nxt["pos_team"]):
             if nxt["pos_team"] == cur["pos_team"]:
                 continue
@@ -1360,7 +1279,10 @@ def to_cfbfastr(
     # the graduated parse_cfb_ncaa_drives frame carries the whole game; only
     # its overtime rows (period 5+) feed the synthesis.
     ot_rows = ot_drives.filter(pl.col("period") > 4) if ot_drives is not None and ot_drives.height else None
-    if rows and not pbp_reaches_final and ot_rows is not None and ot_rows.height:
+    # NC21: only a page that prints no overtime snap is rebuilt (2022+ pages); one that prints
+    # them was walked above, and rebuilding it counted every OT possession twice.
+    # ponytail: page-level, not per possession; a page printing only part of its OT keeps the gap.
+    if rows and not pbp_reaches_final and not ot_drive_period and ot_rows is not None and ot_rows.height:
         ot_checkpoints = (
             scoring_summary.filter(pl.col("period") > 4).to_dicts()
             if scoring_summary is not None and scoring_summary.height
@@ -1479,9 +1401,33 @@ def to_cfbfastr(
                 score[last["pos_team"]] = want_pos
                 score[last["def_pos_team"]] = want_def
 
+    # Over when the score is not tied and the page printed "End of game" in the fourth quarter or
+    # later, or (no such line, about 2% of pages) its last printed clock reads 0:00 there with no
+    # touchdown waiting on its try. ponytail: an overtime game whose score is untied after any
+    # possession reads complete (the line that ended regulation counts), as does an untimed down owed
+    # after a defensive foul at 0:00 (the page cannot tell); add_ep_wp(completed=) overrides it.
+    # (regulation only: an overtime touchdown that wins it has no try; a penalty-only row between
+    # the touchdown and its try leaves it waiting)
+    final_row = next(
+        (
+            x
+            for x in reversed(rows)
+            if x["orig_play_type"] not in ("timeout", "period_marker") and x["play_type"] != "Penalty"
+        ),
+        None,
+    )
+    try_due = (
+        final_row is not None
+        and final_row["period"] <= 4
+        and bool(final_row["touchdown"])
+        and not _TRY_ON_ROW_RE.search(final_row["play_text"] or "")
+    )
+    clock_end = clock_period >= 4 and last_clock == 0 and not try_due
+    game_completed = len(set(score.values())) > 1 and (end_line or clock_end)
     df = pl.DataFrame(rows, schema=_ROW_SCHEMA)
     # window/lag bookkeeping over the ordered game
     df = df.with_columns(
+        pl.lit(game_completed).alias("game_completed"),
         pl.col("pos_team").shift(1).alias("lag_pos_team"),
         pl.col("pos_team").shift(-1).alias("lead_pos_team"),
         pl.col("play_type").shift(1).alias("lag_play_type"),

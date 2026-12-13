@@ -1,7 +1,7 @@
 ---
 title: "College football — additional Python functions — Yahoo Sports Shangrila"
 sidebar_label: "Yahoo Sports Shangrila"
-sidebar_position: 5
+sidebar_position: 6
 description: "College football — additional Python functions — Yahoo Sports Shangrila — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # College football — additional Python functions — Yahoo Sports Shangrila

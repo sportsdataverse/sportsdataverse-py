@@ -1,7 +1,7 @@
 ---
 title: "College football — additional Python functions — Models and calculators: cfb_adjusted–cfb_recruiting"
 sidebar_label: "Models and calculators: cfb_adjusted–cfb_recruiting"
-sidebar_position: 8
+sidebar_position: 9
 description: "College football — additional Python functions — Models and calculators: cfb_adjusted–cfb_recruiting — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # College football — additional Python functions — Models and calculators: cfb_adjusted–cfb_recruiting
