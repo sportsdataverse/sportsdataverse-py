@@ -41,7 +41,7 @@ team ("Timeout Other") is not charged.
 
 | col_name | type | description |
 |---|---|---|
-| `ep_before` | Float64 | Expected points of the offense at the snap (kickoff from the touchback spot; try 0.92). |
+| `ep_before` | Float64 | Expected points of the offense at the snap (kickoff from the touchback spot; try 0.92). An overtime snap outside a two-point shootout takes the overtime drive model's P(touchdown) x 7 + P(field goal) x 3 at its down, distance and yards to goal (4.67 at 1st and 10 from the 25), as the ESPN path does. |
 | `ep_after` | Float64 | Expected points of the same offense after the play: the next live snap's EP (negated on a change of possession), the points on a scoring play or try, 0 at the end of a half and after an overtime possession that does not score; null on an unresolved transition (no later live play yet in a game not over), so a made field goal still carries 3. |
 | `EPA` | Float64 | ep_after - ep_before; 0 on a timeout, period marker or other dead ball; null where ep_after is. |
 | `wp_before` | Float64 | Offense win probability at the snap from wp_naive (no spread); timeouts counted from the page's "Timeout <team>" rows, starting at 3 per team per half and 1 per overtime window, each named timeout charging its team once (an adjacent repeat counts once, never below 0); a try holds the expected board at the ensuing kickoff. |

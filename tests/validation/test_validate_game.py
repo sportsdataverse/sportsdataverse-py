@@ -291,7 +291,8 @@ def test_ncaa_aliases_carry_the_mappers_own_values():
 
     frame = _ncaa_frame()
     view = _as_source(frame, "ncaa")
-    assert set(SOURCE_COLUMNS["ncaa"]) <= set(view.columns)
+    # the EP aliases read add_ep_wp's columns: test_ncaa_ep_wp_rules_evaluate_on_the_scored_frame
+    assert set(SOURCE_COLUMNS["ncaa"]) - {"EP_start", "EP_end"} <= set(view.columns)
     for espn, native in (
         ("start.yardsToEndzone", "yards_to_goal"),
         ("end.yardsToEndzone", "yards_to_goal_end"),
@@ -355,13 +356,58 @@ def test_every_ncaa_rule_is_evaluated_or_explicitly_not_applicable():
     }
     unsupported = set(NOT_APPLICABLE["ncaa"])
     assert unsupported <= catalog, sorted(unsupported - catalog)  # no typo'd rule id
-    results = inv.evaluate(_as_source(_ncaa_frame(), "ncaa"), league="cfb")
+    from sportsdataverse.cfb import add_ep_wp
+
+    # scored, as ncaa-mfb-football-data's QA gate validates it
+    results = inv.evaluate(_as_source(add_ep_wp(_ncaa_frame()), "ncaa"), league="cfb")
     evaluated = {r.rule for r in results} - unsupported
     assert evaluated | unsupported == catalog, sorted(catalog - evaluated - unsupported)
     # an evaluated rule with an empty denominator is a silent skip wearing a hat,
     # unless its scope waits on an event this one game did not produce
     empty = {r.rule for r in results if r.rule in evaluated and not r.n_checked}
     assert empty <= {"flags.offense_td_flag_on_return_td"}, sorted(empty)
+
+
+#: The EP / WP rules that judge ``add_ep_wp``'s columns on the NCAA path; the rest of the
+#: ``ep.*`` / ``wp.*`` / ``epa.*`` family is in ``NOT_APPLICABLE["ncaa"]`` with its reason.
+NCAA_EP_WP_RULES = {
+    "ep.start_range",
+    "ep.end_range_non_scoring",
+    "ep.offense_td_end_not_realized",
+    "wp.wp_before_range",
+    "wp.wp_after_range",
+    "wp.home_wp_continuity",
+}
+
+
+def test_ncaa_ep_wp_rules_evaluate_on_the_scored_frame():
+    """add_ep_wp's columns are judged for source="ncaa": these six rules check rows and pass, the
+    other seven of the family stay not applicable, and an unscored frame leaves all six unevaluated."""
+    from sportsdataverse.cfb import add_ep_wp
+
+    family = {r for r in NOT_APPLICABLE["ncaa"] if r.split(".")[0] in ("ep", "wp", "epa")}
+    assert family == {
+        "ep.epa_identity",
+        "ep.offense_td_pat_in_text_unresolved",
+        "ep.offense_td_failed_try_scored_as_made",
+        "wp.home_wp_after_complemented",
+        "wp.final_home_wp_matches_result",
+        "wp.wpa_sums_to_result",
+        "epa.team_sum_matches_box",
+    }
+    from sportsdataverse.validation.report import _as_source
+
+    scored = add_ep_wp(_ncaa_frame())
+    report = validate_game(scored, "cfb", source="ncaa")
+    assert not NCAA_EP_WP_RULES & (set(report.not_applicable) | set(report.counts_by_rule))  # in scope, passing
+    view = _as_source(scored, "ncaa")
+    assert view["EP_start"].to_list() == scored["ep_before"].to_list()
+    assert view["EP_end"].to_list() == scored["ep_after"].to_list()
+    checked = {r.rule: r for r in inv.evaluate(view, league="cfb")}
+    for rule in NCAA_EP_WP_RULES:
+        assert checked[rule].n_checked > 0 and checked[rule].n_violations == 0, (rule, checked[rule])
+    unscored = {r.rule for r in inv.evaluate(_as_source(_ncaa_frame(), "ncaa"), league="cfb")}
+    assert not NCAA_EP_WP_RULES & unscored
 
 
 def test_not_applicable_is_reported_and_suppresses_the_rule():

@@ -171,8 +171,8 @@ def test_degenerate_end_before_another_overtime_period_is_left_alone():
     400548284's OT1 "Devontae Booker run for 4 yds to the OrgSt 19" (degenerate end) is followed by the same
     team's 3rd & 4 at the 19, which ESPN files under OT2 (a period label error: the drive continues). The clause
     keeps a period break in overtime, so the row keeps base's end (down 0, the own 99; EPA -2.80, -2.24 on the
-    2026-12-01 EP) where the next snap would give 0.21. It is the only EPA row the clause decides in the 2,591-game
-    sweep.
+    2026-12-01 EP, 0.08 on the 2026-12-13 overtime drive EP, which holds the own 99 at midfield) where the next
+    snap would give 0.21. It is the only EPA row the clause decides in the 2,591-game sweep.
     """
     row = (
         _frame(400548284, "ex34/400548284_trimmed.json.gz")
@@ -180,7 +180,7 @@ def test_degenerate_end_before_another_overtime_period_is_left_alone():
         .row(0, named=True)
     )
     assert (row["end.down"], row["end.distance"], row["end.yardsToEndzone"]) == (0, 4, 99), row["end.down"]
-    assert abs(row["EPA"] - -2.241607189178467) <= 1e-5, row["EPA"]
+    assert abs(row["EPA"] - 0.07823904227320799) <= 1e-5, row["EPA"]
 
 
 @pytest.mark.xdist_group("cfb-ex34-401752915")

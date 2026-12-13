@@ -292,6 +292,10 @@ SOURCE_COLUMNS: dict[str, dict[str, pl.Expr]] = {
         "end.awayScore": pl.when(pl.col("pos_team") == pl.col("away"))
         .then(pl.col("pos_team_score"))
         .otherwise(pl.col("def_pos_team_score")),
+        # ``sportsdataverse.cfb.add_ep_wp`` scores the frame with the ESPN path's models; its
+        # wp_before / wp_after / home_wp_* already carry the ESPN names
+        "EP_start": pl.col("ep_before"),
+        "EP_end": pl.col("ep_after"),
     },
 }
 # the start scores are the end scores shifted, so they are built from the end
@@ -323,23 +327,20 @@ NOT_APPLICABLE: dict[str, dict[str, str]] = {
         "timeouts.timeout_row_not_charged": "stats.ncaa.org carries no timeouts-remaining counters",
         "timeouts.timeout_row_charged_both": "stats.ncaa.org carries no timeouts-remaining counters",
         "timeouts.charged_on_non_timeout_row": "stats.ncaa.org carries no timeouts-remaining counters",
-        # --- no EP / WP model on this path ---------------------------------
-        # ``to_cfbfastr`` maps raw text to cfbfastR names and runs no model
-        # ("Model outputs (EPA/WP/...) are out of scope by design"), so there
-        # is no EP_start / EP_end / EPA / wp_* column to judge.
-        "ep.start_range": "no EP model runs on the stats.ncaa.org mapper path",
-        "ep.end_range_non_scoring": "no EP model runs on the stats.ncaa.org mapper path",
-        "ep.epa_identity": "no EP model runs on the stats.ncaa.org mapper path",
-        "ep.offense_td_end_not_realized": "no EP model runs on the stats.ncaa.org mapper path",
-        "ep.offense_td_pat_in_text_unresolved": "no EP model runs on the stats.ncaa.org mapper path",
-        "ep.offense_td_failed_try_scored_as_made": "no EP model runs on the stats.ncaa.org mapper path",
-        "wp.wp_before_range": "no WP model runs on the stats.ncaa.org mapper path",
-        "wp.wp_after_range": "no WP model runs on the stats.ncaa.org mapper path",
-        "wp.home_wp_continuity": "no WP model runs on the stats.ncaa.org mapper path",
-        "wp.home_wp_after_complemented": "no WP model runs on the stats.ncaa.org mapper path",
-        "wp.final_home_wp_matches_result": "no WP model runs on the stats.ncaa.org mapper path",
-        "wp.wpa_sums_to_result": "no WP model runs on the stats.ncaa.org mapper path",
-        "epa.team_sum_matches_box": "no EP model runs on the stats.ncaa.org mapper path",
+        # --- EP / WP: ``add_ep_wp`` scores the frame (ep_before / ep_after / EPA / wp_*). The
+        # range, touchdown-end and home-WP continuity rules evaluate on it; these do not -------
+        "ep.epa_identity": "add_ep_wp sets EPA = ep_after - ep_before on every row (0 on a dead ball, "
+        "which carries its state), so the identity holds by construction; the rule also reads ESPN's "
+        "penalty_in_text / end_of_half overlays, which this frame does not carry",
+        "ep.offense_td_pat_in_text_unresolved": "stats.ncaa.org prints the try on its own row after the "
+        "touchdown, so no touchdown row's text carries it (0 of 42 touchdowns in the fixture games)",
+        "ep.offense_td_failed_try_scored_as_made": "stats.ncaa.org prints the try on its own row after the "
+        "touchdown, so no touchdown row's text carries it (0 of 42 touchdowns in the fixture games)",
+        "wp.home_wp_after_complemented": "cfbfastR carries one possession per row (start and end team "
+        "are the same column), so the rule's possession-change scope is always empty",
+        "wp.final_home_wp_matches_result": "needs the ESPN summary header's final score, which this path never has",
+        "wp.wpa_sums_to_result": "needs the ESPN summary header's final score, which this path never has",
+        "epa.team_sum_matches_box": "no box score to sum the team EPA against on this path",
         # --- needs the ESPN summary / box, which this path never has --------
         "score.final_matches_header": "no ESPN summary header; the NCAA producer checks the final "
         "against the official linescore in its own qa_pbp_vs_linescore artefact",

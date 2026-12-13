@@ -15,6 +15,7 @@ from sportsdataverse.cfb.cfb_ncaa_cfbfastr import _two_point_good
 from sportsdataverse.cfb.cfb_ncaa_box import DRIVES_SCHEMA, LINESCORE_SCHEMA, SCORING_SUMMARY_SCHEMA
 from sportsdataverse.cfb.cfb_ncaa_ep_wp import _state
 from sportsdataverse.cfb.cfb_ncaa_pbp import DRIVE_TITLES_SCHEMA, PBP_SCHEMA
+from sportsdataverse.cfb.cfb_wp_overtime import ot_drive_ep
 
 FIXTURES = Path(__file__).parent / "fixtures" / "ncaa_ep_wp"
 ADDED = [
@@ -677,10 +678,10 @@ OT_PARITY: dict[str, float] = {
     "rate": 0.947,
     "ep_before_r": 0.999,
     "ep_before_mae": 0.001,
-    "ep_after_r": 0.998,
-    "ep_after_mae": 0.023,
-    "EPA_r": 0.997,
-    "EPA_mae": 0.023,
+    "ep_after_r": 0.999,
+    "ep_after_mae": 0.01,
+    "EPA_r": 0.999,
+    "EPA_mae": 0.01,
     "wp_before_r": 0.999,
     "wp_before_mae": 0.001,
     "wp_after_r": 0.999,
@@ -826,16 +827,16 @@ def test_finished_period_runs_down_to_zero():
 
 def test_synthesized_overtime_possessions_match_espn():
     # 5336767 (2024): the page prints no overtime snap, so each possession is one synthesized
-    # row. Starts and end WP match ESPN; end EP differs where the row cannot carry the drive:
-    # Purdue's failed possession ends at 0 (ESPN 0.185, its last snap's EP), Northwestern's
-    # walk-off touchdown with no try at 6 (ESPN 6.92, its touchdown value).
+    # row. Starts (the drive model's 4.67 at 1st and 10 from the 25), end WP and Purdue's failed
+    # possession (0) match ESPN; Northwestern's walk-off touchdown with no try ends at 6 (ESPN
+    # 6.92, its touchdown value).
     m = _ot_possessions(5336767, 401628538)
     assert m.height == 2
     for a in ("ep_before", "ep_after", "wp_before", "wp_after"):
         assert m[a].is_finite().fill_null(False).all() and m[f"espn_{a}"].is_finite().fill_null(False).all(), a
     for a in ("ep_before", "wp_before", "wp_after"):
         assert (m[a] - m[f"espn_{a}"]).abs().max() <= 0.001, a
-    assert (m["ep_after"] - m["espn_ep_after"]).abs().mean() <= 0.553
+    assert (m["ep_after"] - m["espn_ep_after"]).abs().mean() <= 0.46
 
 
 # ---------------------------------------------------------------- round-2 review rules
@@ -1121,7 +1122,24 @@ def test_overtime_possession_without_points_ends_at_zero_ep():
     # 689482: Stony Brook's third-overtime interception ends its possession; Buffalo's turn follows
     out = add_ep_wp(_ncaa(689482))
     pick = out.filter(pl.col("period") == 7, pl.col("play_type") == "Interception Return").row(0, named=True)
+    drive = ot_drive_ep([pick["yards_to_goal"]], [pick["down"]], [pick["distance"]])[0]
+    assert pick["ep_before"] == pytest.approx(drive)  # the overtime drive model, not the clockless EP model
     assert pick["ep_after"] == 0.0 and pick["EPA"] == pytest.approx(-pick["ep_before"])
+
+
+def test_overtime_snaps_take_the_drive_model_and_a_touchdown_nets_seven_less_it():
+    # 1735311 (2019, two overtimes): Army's first-overtime touchdown possession from the 25
+    out = add_ep_wp(_ncaa(1735311))
+    army = out.filter(pl.col("period") == 5, pl.col("pos_team") == "Army West Point")
+    army = army.filter(pl.col("play_type") != "Unknown")  # the page's possession-change lines
+    snaps = army.filter(~pl.col("play_type").str.contains("Extra Point"))
+    first = snaps.row(0, named=True)
+    assert (first["down"], first["distance"], first["yards_to_goal"]) == (1, 10, 25)
+    assert first["ep_before"] == pytest.approx(4.669, abs=0.001)
+    drive = ot_drive_ep(*(snaps[c].cast(pl.Float64).to_numpy() for c in ("yards_to_goal", "down", "distance")))
+    assert snaps["ep_before"].to_numpy() == pytest.approx(drive)  # every snap at its own state
+    # ep_after carries to the next snap, so the possession's EPA telescopes to points scored less 4.67
+    assert army["EPA"].sum() == pytest.approx(7 - 4.669, abs=0.001)
 
 
 def test_dead_ball_after_a_play_in_progress_has_zero_epa_wpa():

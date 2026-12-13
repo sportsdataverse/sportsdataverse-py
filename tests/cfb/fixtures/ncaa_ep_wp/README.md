@@ -29,7 +29,9 @@ against the ESPN processor (`CFBPlayProcess`) on the same games. Captured 2026-1
   distance, yards to goal, play type, `kickoff_play`, and the start, end and change of EP and WP:
   `EP_start` / `EP_end` / `EPA` as `ep_before` / `ep_after` / `EPA`, and `wp_before_naive` /
   `wp_after_naive` / `wpa_naive` as `wp_before` / `wp_after` / `wpa`. Re-captured 2026-12-13 with the end
-  states; the start columns are unchanged.
+  states; the start columns are unchanged. Re-captured again 2026-12-13 with the overtime drive EP
+  (`cfb_wp_overtime.ot_drive_ep`): only overtime EP rows changed (26 overtime rows; regulation EP and every WP
+  equal), and the overtime gates were re-derived from the new values.
 
 Snaps and kickoffs are matched on period, offense side, kind (snap, kickoff, or a stoppage row such as a
 timeout or period marker), down, distance (goal to go as yards to goal) and yards to goal (a kickoff on side

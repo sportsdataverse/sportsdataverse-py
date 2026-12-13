@@ -406,8 +406,8 @@ A pandas copy of `pbp_df` plus `fg_make_prob`, `make_fg_wp`, `miss_fg_wp` and `f
 | `penalty_assessed_on_kickoff` | Boolean | Whether a penalty was assessed on a kickoff; such plays take the kickoff/touchback win-probability handling. |
 | `start.yardsToEndzone.touchback` | Int64 | ESPN's `yardsToEndzone.touchback` value for the play state at the start of the play. |
 | `EP_start_touchback` | Float64 | Expected points the offense would have had from a touchback on this play. |
-| `EP_start` | Float64 | Expected points for the offense at the start of the play. |
-| `EP_end` | Float64 | Expected points for the offense at the end of the play. |
+| `EP_start` | Float64 | Expected points for the offense at the start of the play. An overtime snap outside a two-point shootout takes the overtime drive model's P(touchdown) x 7 + P(field goal) x 3 at its down, distance and yards to goal (4.67 at 1st and 10 from the 25), since the EP model reads a clock overtime does not have. |
+| `EP_end` | Float64 | Expected points for the offense at the end of the play. In overtime outside a two-point shootout: the drive model at the end state while the offense keeps the ball, the points on a scoring play, 0 when the possession ends without points. |
 | `EP_penalty_cf` | Float64 | Counterfactual expected points for the penalty branch -- the EP had the alternative penalty outcome been taken (null unless a penalty decision existed). |
 | `penalty_cf_yardsToEndzone` | Float64 | Yards to the end zone in the counterfactual penalty branch. |
 | `lag_EP_end` | Float64 | Value of EP_end on the previous play, used for sequence-aware derivations. |

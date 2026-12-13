@@ -58,6 +58,7 @@ from xgboost import Booster, DMatrix
 
 from sportsdataverse._xgb import xgb_threads as _xgb_threads
 from sportsdataverse.cfb.model_cards import _MODEL_DIR, load_model_card
+from sportsdataverse.cfb.model_vars import OT_SHOOTOUT_FROM_PERIOD, ep_class_to_score_mapping
 
 __all__ = [
     "DRIVE_DESIGN_COLUMNS",
@@ -66,6 +67,8 @@ __all__ = [
     "adjust_wp",
     "drive_design",
     "infer_second_possession",
+    "ot_drive_ep",
+    "ot_drive_rows",
     "ot_first_team",
     "ot_forced_two_point",
     "ot_live_wp",
@@ -216,6 +219,67 @@ def _drive_probs(ytg: npt.ArrayLike, down: npt.ArrayLike, distance: npt.ArrayLik
 def _p25() -> np.ndarray:
     """Drive outcome from a fresh overtime possession: 1st and 10 at the 25."""
     return _drive_probs([25], [1], [10])[0]
+
+
+def ot_drive_ep(ytg: npt.ArrayLike, down: npt.ArrayLike, distance: npt.ArrayLike) -> np.ndarray:
+    """Expected points of the offense's overtime possession at a live snap.
+
+    Overtime has no clock, so the EP model, which reads the time left in the half, scores
+    every overtime snap as the half's last (about 1.6 at 1st and 10 from the 25). The
+    possession instead ends in a touchdown, a field goal or nothing, with the probabilities of
+    the drive model the overtime win probability rolls, and those are worth 7, 3 and 0, the EP
+    model's own class values (``model_vars.ep_class_to_score_mapping``). The drive model
+    reads down, distance and yards to goal, so the value moves snap by snap: 4.67 at 1st and
+    10 from the 25, 3.58 at 3rd and 10 from the 25, 5.97 at 1st and goal from the 3. The
+    fit's curve in yards turns back up past midfield, where no real overtime snap is (a
+    mirrored or degenerate ESPN spot), so the yards are held at 50 there.
+
+    Args:
+        ytg: Yards to the goal line.
+        down: The down (1-4).
+        distance: Yards to go for a first down.
+
+    Returns:
+        Expected points per row, from the offense's side.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.cfb.cfb_wp_overtime import ot_drive_ep
+            ot_drive_ep([25], [1], [10])  # array([4.67])
+    """
+    p = _drive_probs(np.minimum(_f(ytg), 50.0), down, distance)
+    return np.asarray(ep_class_to_score_mapping[0] * p[:, 0] + ep_class_to_score_mapping[2] * p[:, 1], dtype=float)
+
+
+def ot_drive_rows(period: pl.Expr, season: pl.Expr) -> pl.Expr:
+    """Rows of an overtime period played as possessions from the 25, which :func:`ot_drive_ep` values.
+
+    A two-point shootout period (:data:`~sportsdataverse.cfb.model_vars.OT_SHOOTOUT_FROM_PERIOD`)
+    is one attempt each, not a drive, and is left out. A try inside a drive period keeps its own
+    value (0.92).
+
+    Args:
+        period: The period number (5 and up is overtime).
+        season: The season, which picks the shootout era.
+
+    Returns:
+        A boolean expression, False on a null period or season.
+
+    Example:
+        Quick start::
+
+            import polars as pl
+            from sportsdataverse.cfb.cfb_wp_overtime import ot_drive_rows
+
+            pl.DataFrame({"period": [4, 5, 7], "season": [2024] * 3}).select(
+                ot_drive_rows(pl.col("period"), pl.col("season"))
+            )  # False, True, False
+    """
+    shootout_from = pl.lit(None, dtype=pl.Int64)
+    for first_season, first_period in OT_SHOOTOUT_FROM_PERIOD:
+        shootout_from = pl.when(season >= first_season).then(first_period).otherwise(shootout_from)
+    return ((period >= 5) & ~(period >= shootout_from).fill_null(False)).fill_null(False)
 
 
 def _g(margin: np.ndarray, tie: Any) -> np.ndarray:

@@ -780,6 +780,8 @@ from sportsdataverse.cfb.model_cards import card_features as _card_features
 from sportsdataverse.cfb.cfb_wp_overtime import (
     adjust_wp as _adjust_wp,
     infer_second_possession as _infer_second,
+    ot_drive_ep as _ot_drive_ep,
+    ot_drive_rows as _ot_drive_rows,
     ot_first_team as _ot_first_team,
     ot_forced_two_point as _ot_forced_two_point,
     ot_possession_over_wp as _ot_possession_over_wp,
@@ -788,6 +790,17 @@ from sportsdataverse.cfb.cfb_wp_overtime import (
     ot_touchdown_wp as _ot_touchdown_wp,
     tie_value as _tie_value,
 )
+
+
+def _ot_drive_ep_on(play_df: pl.DataFrame, side: str, ep: np.ndarray) -> np.ndarray:
+    """``ep`` with each overtime drive row (:func:`ot_drive_rows`) replaced by the drive model at its
+    ``side`` ("start" or "end") state; a row with no state (the drive model's NaN) keeps ``ep``."""
+    is_ot = play_df.select(_ot_drive_rows(pl.col("period"), pl.col("season"))).to_series().to_numpy()
+    ot_ep = _ot_drive_ep(
+        *(play_df[f"{side}.{c}"].cast(pl.Float64).to_numpy() for c in ("yardsToEndzone", "down", "distance"))
+    )
+    return np.where(is_ot & ~np.isnan(ot_ep), ot_ep, ep)
+
 
 # Feature orders come from each booster's published card, not restated here. The DMatrix
 # is built from a pandas frame whose columns are renamed to these exact
@@ -10004,6 +10017,15 @@ class CFBPlayProcess(object):
         EP_penalty_cf_parts = ep_model.predict(DMatrix(cf_data))
         EP_penalty_cf = self.__calculate_ep_exp_val(EP_penalty_cf_parts)
 
+        # Overtime has no clock, so the EP model reads every overtime snap as the last of a half (about 1.6
+        # at 1st and 10 from the 25, where the possession is worth 4.67). The overtime drive model values it
+        # instead (cfb_wp_overtime.ot_drive_ep), at the start state and at the end state, which is the next
+        # snap's for a play the offense keeps; the scoring and turnover rows below take their points or 0, and
+        # the tries keep their 0.92, as in regulation. A two-point shootout period and a row with no state
+        # (the drive model returns NaN) keep the EP model.
+        ot_rows = _ot_drive_rows(pl.col("period"), pl.col("season"))
+        EP_start, EP_end = _ot_drive_ep_on(play_df, "start", EP_start), _ot_drive_ep_on(play_df, "end", EP_end)
+
         play_df = play_df.with_columns(
             EP_start_touchback=pl.lit(EP_start_touchback),
             EP_start=pl.lit(EP_start),
@@ -10216,13 +10238,14 @@ class CFBPlayProcess(object):
                 # Blocked PAT
                 .when(pl.col("type.text").is_in(["Blocked PAT"]))
                 .then(0)
-                # Flips for Turnovers that aren't kickoffs
+                # Flips for Turnovers that aren't kickoffs. In overtime the possession is over at 0: the other
+                # team starts its own from the 25 (or the game is over), never from where this play ended.
                 .when(
                     ((pl.col("type.text").is_in(end_change_vec)).or_(pl.col("downs_turnover") == True)).and_(
                         pl.col("type.text").is_in(kickoff_vec) == False,
                     ),
                 )
-                .then(pl.col("EP_end") * -1)
+                .then(pl.when(ot_rows).then(0.0).otherwise(pl.col("EP_end") * -1))
                 # Flips for Turnovers that are kickoffs
                 .when(pl.col("type.text").is_in(kickoff_turnovers))
                 .then(pl.col("EP_end") * -1)
@@ -10340,6 +10363,9 @@ class CFBPlayProcess(object):
                     .shift(1)
                     == True
                 )
+                .then(0.0)
+                # an overtime possession starts fresh from the 25: no gap to the last one's end
+                .when(ot_rows & (pl.col("lag_change_of_pos_team") == True))
                 .then(0.0)
                 .when(pl.col("lag_change_of_pos_team") == True)
                 .then(pl.col("EP_start") + pl.col("lag_EP_end"))

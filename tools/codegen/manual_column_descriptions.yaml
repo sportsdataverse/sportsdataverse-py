@@ -2088,7 +2088,7 @@ cfb_hierarchical_ratings:
   tau_team: Fitted between-team spread of strength in points.
   sigma_obs: Fitted per-game residual spread of the margin in points.
 add_ep_wp:
-  ep_before: Expected points of the offense at the snap (kickoff from the touchback spot; try 0.92).
+  ep_before: "Expected points of the offense at the snap (kickoff from the touchback spot; try 0.92). An overtime snap outside a two-point shootout takes the overtime drive model's P(touchdown) x 7 + P(field goal) x 3 at its down, distance and yards to goal (4.67 at 1st and 10 from the 25), as the ESPN path does."
   ep_after: "Expected points of the same offense after the play: the next live snap's EP (negated on a change of possession), the points on a scoring play or try, 0 at the end of a half and after an overtime possession that does not score; null on an unresolved transition (no later live play yet in a game not over), so a made field goal still carries 3."
   EPA: ep_after - ep_before; 0 on a timeout, period marker or other dead ball; null where ep_after is.
   wp_before: Offense win probability at the snap from wp_naive (no spread); timeouts counted from the page's "Timeout <team>" rows, starting at 3 per team per half and 1 per overtime window, each named timeout charging its team once (an adjacent repeat counts once, never below 0); a try holds the expected board at the ensuing kickoff.
@@ -10366,10 +10366,10 @@ load_cfb_pbp:
   EPA_success_standard_down: True when the play on a standard down was successful by EPA.
   EPA_success_standard_down_EPA: EPA on successful plays on a standard down.
   EP_between: Change in expected points across the play, before penalty adjustment.
-  EP_end: Expected points for the offense at the end of the play.
+  EP_end: "Expected points for the offense at the end of the play. In overtime outside a two-point shootout: the drive model at the end state while the offense keeps the ball, the points on a scoring play, 0 when the possession ends without points."
   EP_penalty_cf: Counterfactual expected points for the penalty branch -- the EP had the alternative penalty outcome been taken
     (null unless a penalty decision existed).
-  EP_start: Expected points for the offense at the start of the play.
+  EP_start: "Expected points for the offense at the start of the play. An overtime snap outside a two-point shootout takes the overtime drive model's P(touchdown) x 7 + P(field goal) x 3 at its down, distance and yards to goal (4.67 at 1st and 10 from the 25), since the EP model reads a clock overtime does not have."
   EP_start_touchback: Expected points the offense would have had from a touchback on this play.
   HA_score_diff: Home score minus away score for the play.
   H_score_diff: Home team's score minus the away team's, from the home perspective.
@@ -84378,6 +84378,8 @@ build_nfl_season:
     stoppage; -EP_start on an unscored play that ends a half (this rule wins); otherwise plus EP_between (the gap from
     the previous play's end EP, sign-adjusted for a possession change) on a play whose text carries a penalty and that
     is neither a kickoff nor typed "Penalty".
+  EP_end: Expected points for the offense at the end of the play.
+  EP_start: Expected points for the offense at the start of the play.
   aborted_play: Binary indicator (1/0) that the play text contains "Aborted" (a botched snap or exchange), nflfastR's
     clean_pbp rule.
   after_timeout: Binary indicator (1/0) that this is the first snap after a team timeout, with no down or kick between
