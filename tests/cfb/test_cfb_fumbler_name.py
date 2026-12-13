@@ -140,6 +140,92 @@ def _fumbler(text: str) -> str | None:
             "MIA02 recovered by MIA #11 C.Beck at MIA02, End Of Play",
             None,
         ),
+        # 2026-12-13 (ACC-0222): spaced yard lines, Last,First, ESPN's ", fumbled," carrier lines
+        # 401761649225 (2025): spaced yard line before the stats.ncaa team placeholder -- was "Old Dominion"
+        (
+            "No Huddle-Shotgun Old Dominion rush middle for 5 yards loss to the TU 10 fumbled by Old Dominion at TU 10 "
+            "recovered by ODU #1 C.Joseph at TU 10, End Of Play",
+            None,
+        ),
+        # 401856776374 (2026) -- was "Georgia Tech"
+        (
+            "(00:57) No Huddle-Shotgun Georgia Tech rush middle for 5 yards loss to the GT 38 fumbled by Georgia Tech at "
+            "GT 38 recovered by GT  #15 A.Mendoza at GT 38, End Of Play",
+            None,
+        ),
+        # spaced yard line, named fumbler (2026 GT feed) -- unchanged
+        (
+            "(07:15) Shotgun #29 J.Searcy rush middle for 9 yards gain to the GT 07 fumbled by #29 J.Searcy at GT 11 "
+            "forced by #1 C.Spaulding recovered by GT  #14 J.Duclona at GT 07, End Of Play",
+            "J.Searcy",
+        ),
+        # 401757261103874001 (2025): Last,First -- was "Odom"
+        (
+            "Amari Odom run for 5 yds to the KENN 49 Odom,Amari rush middle for 5 yards to the ASU43, fumble by Odom,Amari "
+            "recovered by ASU Yowe,Trenton",
+            "Amari Odom",
+        ),
+        # stats.ncaa Last,First behind a yard-line subject -- was null
+        (
+            "No Huddle-Shotgun Ivey,Trexler rush middle for 0 yards to the TLS08 fumbled by Ivey,Trexler at TLS08",
+            "Trexler Ivey",
+        ),
+        # 401752692102979801 (2025): nameless ESPN line -- was "of"
+        ("run for a loss of 17 yards to the TENN 5 fumbled, recovered by ETSU Ryan Barrett", None),
+        # 401286293103968301 (2021) -- was "or"
+        ("Ryan O'Keefe run for 13 yds to the UConn 11 fumbled, recovered by UConn Eric Watts", "Ryan O'Keefe"),
+        # 292620275007 (2009) -- was "h Brown rush"
+        (
+            "Zach Brown rush for 4 yards, fumbled, forced by SeQuan Stanley, recovered by Woffd Tommy Irvin at the Woffd 18.",
+            "Zach Brown",
+        ),
+        # 292972641010 (2009) -- was "a Nwachukwu"
+        (
+            "Jerrod Johnson pass complete to Uzoma Nwachukwu for 18 yards, fumbled, forced by Bront Bird, recovered by TexTc "
+            "Franklin Mitchem at the TexAM 38.",
+            "Uzoma Nwachukwu",
+        ),
+        # 292972641052 (2009): the returner, not the tackler -- was "iley Harvey"
+        (
+            "Donnie Carona kickoff for 66 yards returned by Lionel Smith, tackled by Riley Harvey for 18 yards, fumbled, "
+            "recovered by TexTc Baron Batch at the TexTc 36.",
+            "Lionel Smith",
+        ),
+        # 292830183014 (2009): the interceptor -- was null
+        (
+            "Robert Sands middle pass intercepted by Bud Tribbey at the WVirg 28, returned for a loss of 3 yards to the "
+            "Syrac 11, fumbled, forced by Noel Devine, recovered by WVirg Noel Devine at the Syrac 11.",
+            "Bud Tribbey",
+        ),
+        # 282430252193 (2008): the sacked passer -- was null
+        (
+            "Patrick Grace sacked by Coleby Clawson for a loss of 11 yards, fumbled, recovered by BYU Brett Denney at the "
+            "NIowa 15.",
+            "Patrick Grace",
+        ),
+        # 2005 fumble return after the fumble: A's fumble, not the returner B
+        (
+            "Allan Evridge rush for 4 yards, fumbled at the KanSt 34, recovered by Sylvester Brinkley, returned by Sylvester "
+            "Brinkley for 4 yards at the KanSt 30.",
+            "Allan Evridge",
+        ),
+        # 252602572148 (2005): a hand-on chain is the last carrier's -- unchanged
+        (
+            "Cody Hull rush for 20 yards, Tom Johnson for 11 yards, fumbled at the McNSt 36, recovered by Team at the McNSt 25 "
+            "for a 1ST down.",
+            "Tom Johnson",
+        ),
+        # 313370228010 (2011): reviewed and overturned -- stays null
+        (
+            "Logan Thomas rush for a loss of 1 yard, fumbled, forced by Stephone Anthony, recovered by Clem Andre Branch at "
+            "the VTech 24.  Play reviewed and overturned (runner originally ruled down by contact).",
+            None,
+        ),
+        # 313160024047 (2011) -- was ".  Ruling on field of a"
+        (
+            "Tyler Gaffney rush for 7 yards to the Oregn 44.  Ruling on field of a fumble was reviewed and overturned.",
+            None,
+        ),
     ],
 )
 def test_published_fumble_rows(text, expected):

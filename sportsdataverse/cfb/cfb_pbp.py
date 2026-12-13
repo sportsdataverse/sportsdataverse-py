@@ -264,23 +264,39 @@ _PASSER_PREAMBLE = (
 )
 
 _FUMBLER_NAME = r"(?-i:[A-Z][\w'.\-]*(?:\s[A-Z][\w'.\-]*){0,2})"
+#: stats.ncaa's "Last,First" ("fumbled by Ivey,Trexler", "fumble by Davis, Nate"), read back as "First Last".
+_FUMBLER_LAST_FIRST = r"(?i)fumbled? by\s+(?:#\d+\s+)?(?-i:([A-Z][\w'\-]*),\s?([A-Z][\w'\-]*))"
+#: The ball carrier of ESPN's own ", fumbled," line (2005-13, and the 2014+ "X run for 13 yds to the UConn 11
+#: fumbled"): the returner, the interceptor, the receiver, else the rusher or sacked passer who opens the text.
+_FUMBLE_CARRIERS = (
+    r"(?i)\breturned by\s+(" + _FUMBLER_NAME + ")",
+    r"(?i)\bintercepted by\s+(" + _FUMBLER_NAME + ")",
+    r"(?i)\bpass complete to\s+(" + _FUMBLER_NAME + ")",
+    r"^(?:\(\d{1,2}:\d{2}\)\s*)?(" + _FUMBLER_NAME + r")\s+(?i:rush|run|scramble|sacked)\b",
+)
 
 
 def _fumbler_name(text: pl.Expr, legacy: pl.Expr) -> pl.Expr:
     """The fumbler named by the play text, else null; ``legacy`` is the fixed-window fragment fallback.
 
-    "<Name> fumbled" first (optional #NN jersey), then "fumbled by <Name>", then ``legacy``. These
-    shapes are not the fumbler, measured over the 2004-2026 releases (46,272 fumble-text rows):
+    "<Name> fumbled" first (optional #NN jersey), then "fumbled by <Name>" ("fumbled by Ivey,Trexler"
+    read as "Trexler Ivey"), then the ball carrier of ESPN's own ", fumbled," line ("John Clay rush
+    for 21 yards, fumbled", "returned by Blake Wylie for 9 yards, fumbled"; 51,958 fumble-text plays
+    2001-2026, 10,600 of them named by it and 7,500 fixed from a cut fragment), then ``legacy``
+    where it starts with a capital ("h Brown rush", "of", "acked" -- 5,422 plays -- are no names).
+    These shapes are not the fumbler, measured over the 2004-2026 releases (46,272 fumble-text rows):
 
     * a capital "Fumble" is the scoring-summary noun, not the verb: "Darron Lee 61 Yd Fumble
       Return" captured "Yd" (490 rows) and "X Fumble Recovery in End Zone" the recoverer. Such a
       line names only the returner, so the legacy fallback (which reads him as the fumbler) is off,
       and a bare "Yd" off the lowercase "61 Yd fumble recovery" is no name.
     * the subject of "<X> fumble(d) by <Y>" is the team or the yard line ("Wildcats fumble by
-      Darren Sproles (KSU)", stats.ncaa "to the WYO08 fumbled by #13 C.Purdy"). Y is taken only
-      in those two whole-name shapes (2004's "fumble by Y (TEAM)", a #NN jersey before it): the
-      stats.ncaa team placeholder ("fumbled by Navy at", "fumbled by Miami (FL) at") and
-      "Last,First" ("fumbled by Kitna,Jalen") stay null.
+      Darren Sproles (KSU)", stats.ncaa "to the WYO08 fumbled by #13 C.Purdy", spaced "to the TU 10
+      fumbled by"). Y is taken only in the whole-name shapes (2004's "fumble by Y (TEAM)", a #NN
+      jersey before it, "Last,First"): the stats.ncaa team placeholder ("fumbled by Navy at",
+      "fumbled by Old Dominion at TU 10", "fumbled by Miami (FL) at") stays null.
+    * the carrier is not read past a lateral, a hand-on chain ("A rush for 20 yards, B for 11 yards,
+      fumbled" is B's, which ``legacy`` keeps) or a 2011 "reviewed and overturned" note.
     * "for a SAFETY TEAM fumbled", "for a TD Ladevin Fair fumbled": the score tag is no part of the name.
     * stats.ncaa's replay text keeps the overturned call after the ruling ("... CALL OVERTURNED.
       (Original Play: ... fumbled by #0 C.Bell ...)", 2023's "(OVERTURNED PLAY: ...)"): only the
@@ -291,7 +307,19 @@ def _fumbler_name(text: pl.Expr, legacy: pl.Expr) -> pl.Expr:
     before = (
         r"(?i)(?:for a (?-i:SAFETY|TD)\s+)?(?:#\d+\s+)?(" + _FUMBLER_NAME + r")\s+(?-i:fumbled?|FUMBLED?)(\s+by\b)?"
     )
-    subject_is_not_fumbler = ruling.str.extract(before, 2).is_not_null()
+    # stats.ncaa's subject is the yard line, joined ("to the WYO08 fumbled by") or spaced ("to the TU 10 fumbled by")
+    subject_is_not_fumbler = ruling.str.extract(before, 2).is_not_null() | ruling.str.contains(
+        r"(?-i:[A-Z][A-Za-z&.]*) \d{1,2}\s+(?-i:fumbled?|FUMBLED?)\s+by\b"
+    )
+    lf = r"^(?-i:Jr|Sr|II|III|IV|V)\.?$"  # "fumble by Dix, Jr.,Stephen": a suffix is no first name
+    last_first = pl.when(ruling.str.extract(_FUMBLER_LAST_FIRST, 2).str.contains(lf) == False).then(  # noqa: E712
+        pl.concat_str(
+            [ruling.str.extract(_FUMBLER_LAST_FIRST, 2), ruling.str.extract(_FUMBLER_LAST_FIRST, 1)], separator=" "
+        )
+    )
+    # the carrier is read before the first "fumble" only: "..., fumbled, recovered by B, returned by B" is A's fumble
+    head = ruling.str.extract(r"(?i)^(.*?)fumble", 1)
+    carrier = pl.coalesce([head.str.extract(c, 1) for c in _FUMBLE_CARRIERS])
     after = r"(?i)fumbled? by\s+(?:#\d+\s+)?(" + _FUMBLER_NAME + ")"
     after_whole = r"(?i)fumbled? by\s+#\d+\s+(" + _FUMBLER_NAME + r")|fumble by\s+(" + _FUMBLER_NAME + r")\s*\("
     summary = (
@@ -302,10 +330,11 @@ def _fumbler_name(text: pl.Expr, legacy: pl.Expr) -> pl.Expr:
     named = ruling.str.extract(before, 1)
     return (
         pl.when(subject_is_not_fumbler)
-        .then(pl.coalesce(ruling.str.extract(after_whole, 1), ruling.str.extract(after_whole, 2)))
+        .then(pl.coalesce(ruling.str.extract(after_whole, 1), ruling.str.extract(after_whole, 2), last_first))
         .otherwise(
             pl.coalesce(
                 pl.when(named.str.contains(r"^(?:Yds?|Yards?|SAFETY|TD)$") == False).then(named),  # noqa: E712
+                last_first,
                 ruling.str.extract(after, 1),
                 # the legacy chain reads the whole text's first "fumble" window: not on a summary line, a
                 # replay (ESPN's own lead-in can carry the overturned fumble: "pass complete to for 7 yds
@@ -315,7 +344,23 @@ def _fumbler_name(text: pl.Expr, legacy: pl.Expr) -> pl.Expr:
                     (ruling.str.contains(summary) == False)  # noqa: E712
                     & (text.str.contains(review) == False)  # noqa: E712
                     & named.is_null()
-                ).then(legacy),
+                ).then(
+                    pl.coalesce(
+                        # a lateral hands the ball on, and a 2011 "reviewed and overturned" note voids the fumble: no carrier
+                        # and neither does a hand-on chain ("A rush for 20 yards, B for 11 yards, fumbled": B's)
+                        pl.when(
+                            (ruling.str.contains(r"(?i)\blateral|\boverturned") == False)  # noqa: E712
+                            & (
+                                head.str.contains(r",\s*" + _FUMBLER_NAME + r"\s+for\s+(?:-?\d|no gain|a loss)")
+                                == False
+                            )  # noqa: E712
+                            & (carrier != "Team")
+                        ).then(carrier),
+                        # the 25-character window cuts names and clauses ("h Brown rush", "of", "acked"):
+                        # only a capture that starts a word in capitals can be a name
+                        pl.when(legacy.str.contains(r"^\s*[A-Z]")).then(legacy),
+                    )
+                ),
             )
         )
     )
@@ -12338,7 +12383,8 @@ class CFBPlayProcess(object):
         ("rusher_player_name", "rusher_player_id", "pos_team"),
         ("passer_player_name", "passer_player_id", "pos_team"),
         ("receiver_player_name", "receiver_player_id", "pos_team"),
-        ("fumble_player_name", "fumble_player_id", "pos_team"),
+        # the returner's side on a kick or interception return, else the offense (__attach_player_ids)
+        ("fumble_player_name", "fumble_player_id", "__fumbler_team"),
         ("sack_player_name", "sack_player_id", "def_pos_team"),
         ("sack_player_name2", "sack_player_id2", "def_pos_team"),
         ("interception_player_name", "interception_player_id", "def_pos_team"),
@@ -12668,6 +12714,20 @@ class CFBPlayProcess(object):
 
         # 4) attach {type}_player_id (fill nulls only; preserve participant ids)
         _RESOLVED = pl.Struct([pl.Field("name", pl.Utf8), pl.Field("id", pl.Int64)])
+        # a fumble after a kick or interception return is the returner's: "#8 B.White return 2 yards ... fumbled by
+        # #8 B.White" is the receiving team's, and pos_team (ESPN files a kick's fumble under the kicking team) can
+        # hold another B. White (40185684643) or none (401862790182, "#4 F.Mukuba")
+        if {"pos_team", "def_pos_team", "text"} <= set(play_df.columns):
+            returned = pl.col("text").str.extract(r"(?i)^(.*?)fumble", 1).str.contains(r"(?i)\breturn").fill_null(False)
+            sides = [pl.col(c) for c in ("punt_return_team", "return_team") if c in play_df.columns]
+            play_df = play_df.with_columns(
+                pl.when(returned)
+                .then(pl.coalesce([*sides, pl.col("def_pos_team")]))
+                .otherwise(pl.col("pos_team"))
+                .alias("__fumbler_team")
+            )
+        elif "pos_team" in play_df.columns:
+            play_df = play_df.with_columns(pl.col("pos_team").alias("__fumbler_team"))
         exprs = []
         for name_col, id_col, team_col in self._PLAYER_ID_TEAM_MAP:
             if name_col not in play_df.columns or team_col not in play_df.columns:
@@ -12692,7 +12752,7 @@ class CFBPlayProcess(object):
                 [c for c in play_df.columns if c.startswith("__res_")],
             )
 
-        return self.__attach_jersey_ids(play_df, roster)
+        return self.__attach_jersey_ids(play_df.drop("__fumbler_team", strict=False), roster)
 
     def __attach_jersey_ids(self, play_df, roster):
         """Step 5 of ``__attach_player_ids``: a player the text names by jersey ("#94 B.Mohr") gets the
