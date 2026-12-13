@@ -107,7 +107,20 @@ def main() -> None:
     assert ours.select(["season", "player_id"]).is_unique().all()
     # nflWAR rated every (id, position) pair a roster held, so a player listed twice has two rows
     dupes = pub.height - pub.unique(["season", "player_id"]).height
-    pub = pub.unique(["season", "player_id"], keep="first", maintain_order=True)
+    # keep the duplicate whose position is the port's, else nflWAR's first
+    pub = (
+        pub.join(
+            ours.select(["season", "player_id", pl.col("position").alias("_ours")]),
+            on=["season", "player_id"],
+            how="left",
+        )
+        .with_columns((pl.col("position") != pl.col("_ours")).fill_null(True).alias("_other"))
+        .with_row_index("_i")
+        .sort(["_other", "_i"])
+        .unique(["season", "player_id"], keep="first", maintain_order=True)
+        .sort("_i")
+        .drop("_ours", "_other", "_i")
+    )
     both = pub.join(ours, on=["season", "player_id"], how="inner", suffix="_sdv", validate="1:1")
     lines = [
         "| group | metric | player-seasons | players | Spearman [95% CI] | Pearson [95% CI] |",
