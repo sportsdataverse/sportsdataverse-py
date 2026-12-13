@@ -21,9 +21,15 @@ out <- list()
 for (season in 2009:2017) {
   dest <- file.path(out_dir, sprintf("wpa_model_results_%d.rds", season))
   if (!file.exists(dest)) {
+    url <- sprintf("%s/wpa_model_results_%d.rds", base, season)
     tmp <- paste0(dest, ".part")
-    download.file(sprintf("%s/wpa_model_results_%d.rds", base, season), tmp, mode = "wb", quiet = TRUE)
-    stopifnot(file.rename(tmp, dest))  # a failed download never leaves a partial .rds behind
+    # download.file() can fail by error or by a nonzero status; either way no partial file is kept
+    ok <- tryCatch(download.file(url, tmp, mode = "wb", quiet = TRUE) == 0, error = function(e) FALSE)
+    if (!ok) {
+      unlink(tmp)
+      stop("download failed: ", url)
+    }
+    stopifnot(file.rename(tmp, dest))
   }
   res <- readRDS(dest)
   for (pos in c("QB", "RB", "WR", "TE")) {
