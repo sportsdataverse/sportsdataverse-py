@@ -357,6 +357,7 @@ from sportsdataverse.nfl import nfl_play_call_probabilities as nfl_play_call_pro
 from sportsdataverse.nfl import nfl_play_call_tendencies as nfl_play_call_tendencies  # noqa: F401
 from sportsdataverse.nfl import nfl_player_projection as nfl_player_projection  # noqa: F401
 from sportsdataverse.nfl import nfl_player_props as nfl_player_props  # noqa: F401
+from sportsdataverse.nfl import nfl_player_war as nfl_player_war  # noqa: F401
 from sportsdataverse.nfl import nfl_players_crosswalk as nfl_players_crosswalk  # noqa: F401
 from sportsdataverse.nfl import nfl_predict_games as nfl_predict_games  # noqa: F401
 from sportsdataverse.nfl import nfl_punter_value as nfl_punter_value  # noqa: F401
@@ -709,6 +710,7 @@ __all__ = [
     "nfl_play_call_tendencies",
     "nfl_player_projection",
     "nfl_player_props",
+    "nfl_player_war",
     "nfl_players_crosswalk",
     "nfl_predict_games",
     "nfl_punter_value",

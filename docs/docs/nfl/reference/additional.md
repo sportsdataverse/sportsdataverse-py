@@ -181,6 +181,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [nfl_kicker_rating](additional/models-and-calculators-10.md#nfl_kicker_rating) | Environment-adjusted kicker FG-over-expected ratings. |
 | [nfl_line_grades](additional/models-and-calculators-10.md#nfl_line_grades) | Team-season OL pass-block + DL pass-rush grades (opponent-adjusted, EB-shrunk). |
 | [nfl_player_projection](additional/models-and-calculators-11.md#nfl_player_projection) | Marcel-style next-season player projection with delta-method aging. |
+| [nfl_player_war](additional/models-and-calculators-11.md#nfl_player_war) | Offensive player wins above replacement per season, by the nflWAR method (WPA-based). |
 | [nfl_ratings](additional/models-and-calculators-11.md#nfl_ratings) | One row per team: the native NFL ratings spine (off/def/ST EPA + EPA per drive). |
 | [nfl_simulations](additional/models-and-calculators-11.md#nfl_simulations) | Simulate an NFL season from a schedule with (partially) missing results. |
 | [nfl_usage_projection](additional/models-and-calculators-11.md#nfl_usage_projection) | Project next-season target share, air-yards share, and WOPR. |
