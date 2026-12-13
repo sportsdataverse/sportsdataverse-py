@@ -24,8 +24,9 @@ Scripts and reports behind the constants in `sportsdataverse/cfb/cfb_player_war.
 a replacement level) on ESPN play-by-play with naive chained WPA. One model set per season, by the data it
 supports: `split` from 2026, `pass` for 2014-2025, `qb` (QBs only) for 2004-2013.
 
-**QBs come from the one pass model in every season.** In `split` the package fits the air, yards-after-catch,
-pass, QB-rush and other-rush models (5 fits; `PlayerWarSpec.qbs_from_pass_model`). Receivers, RBs and TEs take
+**QBs come from the one pass model in every season.** In `split` the package fits the air, yards-after-catch, QB-rush and
+other-rush models, then the pass and QB-rush models again on the `pass` frame (6 fits;
+`cfb_player_war._QBS_FROM_PASS_MODEL`, core field `PlayerWarSpec.qbs_only`). Receivers, RBs and TEs take
 `pass_war = air_war + yac_war`; QBs take `pass_ipa` / `pass_war` from the pass model, measured against that model's
 replacement-QB intercept, and their `air_*` / `yac_*` are null. Rushing is unchanged; `war = pass_war + rush_war`.
 
@@ -36,16 +37,18 @@ so starters fall below them.
 
 | 2026 full season, point estimate | QB WAR | skill WAR |
 |---|---:|---:|
-| split, QBs from the air + YAC models (rejected) | -115.5 | 262.8 |
-| split, QBs from the pass model (ships) | 26.8 | 262.8 |
-| `model_set="pass"` | 35.6 | 272.8 |
+| split, QBs from the air + YAC models (rejected; before the touchdown fixes) | -115.5 | 262.8 |
+| split, QBs from the pass model (ships) | 49.2 | 256.4 |
+| `model_set="pass"` | 49.2 | 268.1 |
 
 The rejected split QB WAR correlates 0.43 with the `pass` run's (Pearson; Spearman 0.17; 424 QBs). The shipped
-split QBs correlate 0.992 with it (Spearman 0.965). They differ from it mainly because the split frame has 593 fewer
-passes (49,083 against 49,676): it drops targeted passes without a direction or with an unknown completion. Skill rows are identical with and without the switch.
+split QB rows equal the `pass` run's (425 QBs, largest WAR difference 0): the QB fit uses the `pass` frame, its
+replacement depth and pools. The split frame itself has 593 fewer passes (49,068 against 49,661): it keeps only
+targeted passes with air yards and a direction, and the dropped ones are mostly completions without air yards
+(their completion is never null). Skill rows are identical with and without the switch.
 
 **Untested option B.** Fit the split models on competitive plays only (naive WP between 5% and 95% at the
 snap), so the replacement QBs are measured on the same kind of play as starters. Not run; a research option.
 
-**Cost.** The extra pass fit took 35.4 s of the 138.6 s 2026 split run (49,083 plays, 1,836 levels; peak
-1,159 MB). The bootstrap fits it again on every resample.
+**Cost.** The QBs' pass and QB-rush fits on the `pass` frame took 39.3 s (37.8 + 1.5) of the 136.1 s 2026
+split run (49,661 plays, 1,836 levels; peak 1,257 MB). The bootstrap fits them again on every resample.

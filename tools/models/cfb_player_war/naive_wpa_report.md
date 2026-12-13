@@ -8,6 +8,7 @@
   - [(b) Per-game sum = result − opening home WP: published fails, chained passes](#b-per-game-sum--result-%E2%88%92-opening-home-wp-published-fails-chained-passes)
   - [(c) Correlation with the spread `wpa` on scrimmage plays: sensible, no season looks off](#c-correlation-with-the-spread-wpa-on-scrimmage-plays-sensible-no-season-looks-off)
   - [The derivation cfbWAR must use](#the-derivation-cfbwar-must-use)
+  - [Touchdowns whose score lags](#touchdowns-whose-score-lags)
   - [Not verified](#not-verified)
 
 <!-- END doctoc generated TOC please keep comment here to allow auto update -->
@@ -302,7 +303,8 @@ order.
 4. Offense WPA = `home_wpa_naive` if `start.pos_team.id == homeTeamId`, else `-home_wpa_naive`.
    Defense WPA = −offense WPA.
 5. A scrimmage touchdown's offense WPA is then replaced by its value before the try minus `wp_before_naive`
-   (above); `try_wpa` keeps the difference, on no player.
+   (above); `try_wpa` keeps the difference, on no player. A scrimmage row without a touchdown type whose score
+   moves 6-8 points gives its whole WPA to `try_wpa` and its own WPA is null (next section).
 
 This is the convention sdv-py already ships for the NFL, which nflWAR consumes: `home_wpa = lead(home_wp) -
 home_wp`, with the end-of-game row set to the final value. It lives in `sportsdataverse/nfl/ep_wp.py` and
@@ -311,6 +313,37 @@ defined alike.
 
 A synthetic self-check runs at the start of the script. It covers telescoping past a stale Timeout row, the
 offense sign, and nulling the last row of a truncated feed.
+
+## Touchdowns whose score lags
+
+ESPN's score does not always move on the touchdown row. Counts are for the 2026 regular season (5,968 typed
+scrimmage touchdowns), from the shipped `_prepare`:
+
+- **39 touchdowns (37 games) never move the score on their row or the next.** The chain sees no score, so
+  their chained WPA is near 0. They keep their type-based value (the scorer is credited), and `try_wpa` takes
+  the rest: -4.39 in total.
+- **42 scrimmage rows without a touchdown type move the score 6-8 points.** 8 follow one of the 39 stale
+  touchdowns (ESPN's score catching up), 4 read as touchdowns in their text (`touchdown`, a kick or a
+  conversion), and 30 read as ordinary plays. Their chained WPA, 3.65 in total, carries a touchdown the play
+  did not score (or, for the 4, did score but was not typed). It moves to `try_wpa` and their `wpa` is null,
+  so they are left out of the models.
+
+Rules compared on those rows:
+
+| rule | stale touchdowns | the 42 untyped rows |
+|---|---|---|
+| type (round 2) | credited to the scorer | 42 credited with a touchdown's WPA: the catch-up rows double-count |
+| score moved 6-8 | 39 scorers get ~0 | 38 non-scoring plays credited with a touchdown |
+| type, untyped rows on no player (ships) | credited to the scorer | 4 real touchdowns uncredited |
+
+The shipped rule removes the double count and leaves 4 touchdowns uncredited, the fewest misattributed rows
+of the three. Kick and punt returns that move the score are not scrimmage plays and are not modeled either way.
+
+Made-kick touchdowns (score moved 7) are valued at the state before the try, so their `try_wpa` is about 0.
+2026 regular season, regulation: offense 5,118 rows, median |`try_wpa`| 1.7e-8, p95 0.015; defense 196 rows,
+median 1.3e-8, p95 0.009 (`test_made_kick_touchdown_leaves_no_try` pins the 2026 weeks 1-4 fixture). A
+second-quarter touchdown at 0:00 is valued at the second-half kickoff, and in overtime a defensive touchdown
+ends the game (NCAA): the offense's WP after it is 0.
 
 ## Not verified
 

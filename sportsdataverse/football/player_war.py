@@ -22,8 +22,7 @@ String.
 **Model sets.** ``split`` fits nflWAR's four models (air, yards after catch, QB rush, non-QB rush).
 ``pass`` merges air and yards after catch into one model of the whole play's ``wpa`` (no pass location).
 ``qb`` fits the pass model (no receiver position) and the QB-rush model and rates QBs only; receivers are
-intercepts, pooled past ``depth["rec_targets"] x n_teams`` by targets. With
-``qbs_from_pass_model``, ``split`` also fits the ``pass`` model and rates QBs from it alone.
+intercepts, pooled past ``depth["rec_targets"] x n_teams`` by targets.
 """
 
 from __future__ import annotations
@@ -31,7 +30,7 @@ from __future__ import annotations
 import warnings
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
-from typing import Literal
+from typing import Literal, TypeVar
 
 import numpy as np
 import polars as pl
@@ -89,9 +88,8 @@ class PlayerWarSpec:
         team_col (str): The raw play-by-play's offense column (resampling is within offense).
         game_col (str): Its game id column (String).
         drive_col (str): Its drive column; a null drive is one cluster per game.
-        qbs_from_pass_model (bool): In ``split``, also fit the ``pass`` model on the same frame and rate QBs
-            from it (``pass_ipa`` / ``pass_war``, baseline its replacement QB intercept; their ``air_*`` and
-            ``yac_*`` are null). Receivers keep the air / yards-after-catch split.
+        qbs_only (bool): Rate QBs only: skip the non-QB rush model and the receiver and rusher rows, as ``qb``
+            does, while the pass model keeps its receiver positions and depth pools.
     """
 
     name: str
@@ -104,7 +102,7 @@ class PlayerWarSpec:
     team_col: str = "posteam"
     game_col: str = "game_id"
     drive_col: str = "fixed_drive"
-    qbs_from_pass_model: bool = False
+    qbs_only: bool = False
 
 
 @dataclass(frozen=True)
@@ -377,8 +375,7 @@ def _value_added(
 ) -> Effects:
     """nflWAR ``estimate_player_value_added`` with the WPA formulas: each model's ``{group: {level:
     intercept}}``. ``split`` fits ``air``, ``yac``, ``qb_rush`` and ``main_rush``; ``pass`` fits ``pass``,
-    ``qb_rush`` and ``main_rush``; ``qb`` fits ``pass`` and ``qb_rush``. ``spec.qbs_from_pass_model`` adds
-    ``pass`` to ``split``."""
+    ``qb_rush`` and ``main_rush``; ``qb`` fits ``pass`` and ``qb_rush``."""
 
     def fit(df: pl.DataFrame, y: str, X: np.ndarray, groups: list[str]) -> dict[str, dict[str, float]]:
         return _fit(df, y, X, groups, fitter, spec.name)
@@ -409,8 +406,8 @@ def _value_added(
             ]
         )
         out["yac"] = fit(yac_df, "yac_wpa_result", yac_X, groups)
-    if spec.model_set != "split" or spec.qbs_from_pass_model:
-        terms = [*_base(pass_df, pass_terms), *([rec_dummies] if spec.model_set != "qb" else [])]
+    else:
+        terms = [*_base(pass_df, pass_terms), *([rec_dummies] if spec.model_set == "pass" else [])]
         out["pass"] = fit(pass_df, "wpa", np.column_stack([*terms, _col(pass_df, "rush_epa_att")]), groups)
 
     qb_df = rush_df.filter(pl.col("rusher_position") == "QB")
@@ -419,7 +416,7 @@ def _value_added(
         out["qb_rush"] = fit(qb_df, "wpa", qb_X, ["rusher_level", "defteam"])
     else:
         out["qb_rush"] = {"rusher_level": {}}
-    if spec.model_set != "qb":
+    if spec.model_set != "qb" and not spec.qbs_only:
         main_df = rush_df.filter(pl.col("rusher_position") != "QB")
         pos = _dummies(main_df["rusher_position"], _factor_levels(main_df["rusher_position"], reference="RB"))
         main_X = np.column_stack([*_base(main_df, spec.covariates), pos, _col(main_df, "pass_epa_att")])
@@ -440,16 +437,15 @@ def _above(plays: np.ndarray, ipa: np.ndarray, base: float) -> np.ndarray:
     return np.where(plays > 0, plays * (ipa - base), 0.0)
 
 
-def _war(tables: dict[str, pl.DataFrame], repl: Replacement, effects: Effects, spec: PlayerWarSpec) -> pl.DataFrame:
+def _war(
+    tables: dict[str, pl.DataFrame], repl: Replacement, effects: Effects, model_set: ModelSet, qbs_only: bool = False
+) -> pl.DataFrame:
     """nflWAR ``calculate_above_replacement`` + ``convert_prob_to_wins`` for every position table.
 
     ``<part>_ipa`` / ``<part>_war`` for ``air``, ``yac``, ``pass`` and ``rush`` (null for a part the model
-    set does not fit); ``pass_war`` is ``air_war + yac_war`` in ``split`` (a QB's own ``pass_war`` with
-    ``spec.qbs_from_pass_model``), and ``war = pass_war + rush_war``.
+    set does not fit); ``pass_war`` is ``air_war + yac_war`` in ``split``, and ``war = pass_war + rush_war``.
     """
-    model_set = spec.model_set
     parts = ("air", "yac") if model_set == "split" else ("pass",)
-    qb_parts = ("pass",) if spec.qbs_from_pass_model else parts
 
     def score(
         part: str, eff: dict[str, float], ids: list[str], plays: np.ndarray, pool: str, members: frozenset[str]
@@ -470,13 +466,13 @@ def _war(tables: dict[str, pl.DataFrame], repl: Replacement, effects: Effects, s
             pl.Series("replacement_passer", [p in repl.qb for p in ids]),
             pl.lit(None, dtype=pl.Boolean).alias("replacement_receiver"),
             pl.lit(None, dtype=pl.Boolean).alias("replacement_rusher"),
-            *(s for p in qb_parts for s in score(p, effects[p]["passer_level"], model_id, passes, REPL_QB, repl.qb)),
+            *(s for p in parts for s in score(p, effects[p]["passer_level"], model_id, passes, REPL_QB, repl.qb)),
             *score("rush", effects["qb_rush"]["rusher_level"], model_id, runs, REPL_QB, repl.qb),
         )
     ]
     pools = (
         ()
-        if model_set == "qb"
+        if model_set == "qb" or qbs_only
         else (
             ("RB", repl.rb_rec, REPL_RB_REC, repl.rb_rush, REPL_RB_RUSH),
             ("WR", repl.wr_rec, REPL_WR_REC, repl.wr_te_rush, REPL_WR_TE_RUSH),
@@ -502,15 +498,14 @@ def _war(tables: dict[str, pl.DataFrame], repl: Replacement, effects: Effects, s
                 *score("rush", effects["main_rush"]["rusher_level"], rush_id, runs, rush_name, rush_set),
             )
         )
-    out = pl.concat(frames, how="diagonal_relaxed")
-    out = out.with_columns(
-        pl.lit(None, dtype=pl.Float64).alias(c)
-        for c in (f"{p}_{kind}" for p in ("air", "yac", "pass") for kind in ("ipa", "war"))
-        if c not in out.columns
+    out = pl.concat(frames, how="diagonal_relaxed").with_columns(
+        pl.lit(None, dtype=pl.Float64).alias(f"{p}_{kind}")
+        for p in ("air", "yac", "pass")
+        if p not in parts
+        for kind in ("ipa", "war")
     )
     if model_set == "split":
-        # the QBs' own pass_war when they come from the pass model; air + yac for everyone else
-        out = out.with_columns(pl.coalesce("pass_war", pl.col("air_war") + pl.col("yac_war")).alias("pass_war"))
+        out = out.with_columns((pl.col("air_war") + pl.col("yac_war")).alias("pass_war"))
     return out.with_columns((pl.col("pass_war") + pl.col("rush_war")).alias("war"))
 
 
@@ -550,7 +545,7 @@ def season_war(
     if repl is None:
         repl = find_replacement(pass_df, rush_df, tables, spec)
     pass_df, rush_df = _relabel(pass_df, rush_df, repl)
-    return _war(tables, repl, _value_added(pass_df, rush_df, spec, fitter), spec), repl
+    return _war(tables, repl, _value_added(pass_df, rush_df, spec, fitter), spec.model_set, spec.qbs_only), repl
 
 
 def resample(pbp: pl.DataFrame, rng: np.random.Generator, spec: PlayerWarSpec) -> pl.DataFrame:
@@ -639,27 +634,31 @@ def _nan_stat(stat: Callable[[np.ndarray], np.ndarray], mat: np.ndarray) -> np.n
     return out
 
 
+_Frames = TypeVar("_Frames")
+_Pools = TypeVar("_Pools")
+
+
 def with_interval(
     war: pl.DataFrame,
-    repl: Replacement,
+    repl: _Pools,
     n_boot: int,
     season: int,
     spec: PlayerWarSpec,
     *,
-    draw: Callable[[], tuple[pl.DataFrame, pl.DataFrame]],
-    fit_season: Callable[[pl.DataFrame, pl.DataFrame, Replacement], tuple[pl.DataFrame, Replacement]],
+    draw: Callable[[], _Frames],
+    fit_season: Callable[[_Frames, _Pools], tuple[pl.DataFrame, _Pools]],
 ) -> tuple[pl.DataFrame, int]:
     """``war`` with nflWAR's drive-resampled interval columns.
 
     Args:
         war (pl.DataFrame): The season's WAR rows (:func:`season_war`).
-        repl (Replacement): The pools found in the fit, held in every resample.
+        repl: The pools found in the fit (a :class:`Replacement`, or whatever ``fit_season`` holds), held in every
+            resample.
         n_boot (int): Resamples to draw; 0 returns ``war`` unchanged.
         season (int): The season, for the warning.
         spec (PlayerWarSpec): The league settings (``name`` prefixes the warning).
-        draw (Callable[[], tuple[pl.DataFrame, pl.DataFrame]]): Returns one resample's model frames (see
-            :func:`resample`).
-        fit_season (Callable): ``fit_season(pass_df, rush_df, repl)`` refits a resample with the pools held.
+        draw (Callable): Returns one resample's model frames (see :func:`resample`), e.g. ``(pass_df, rush_df)``.
+        fit_season (Callable): ``fit_season(frames, repl)`` refits a resample's frames with the pools held.
 
     Returns:
         tuple[pl.DataFrame, int]: ``war`` plus ``war_sd``, ``war_lower`` and ``war_upper`` (the 2.5th and
@@ -677,9 +676,9 @@ def with_interval(
         return war, 0
     draws: list[pl.DataFrame] = []
     for _ in range(n_boot):
-        bp, br = draw()
+        frames = draw()
         try:
-            fitted = fit_season(bp, br, repl)[0]
+            fitted = fit_season(frames, repl)[0]
         except ValueError:  # a resample of a small slice too thin to fit one of the models
             continue
         draws.append(fitted.select(["player_id", "position", pl.col("war").alias(f"b{len(draws)}")]))

@@ -345,7 +345,7 @@ def _one_season(
         season,
         _spec(),
         draw=lambda: _model_frames(_resample(season_pbp, rng), positions),
-        fit_season=_season_war,
+        fit_season=lambda frames, held: _season_war(*frames, held),
     )
     war = war.join(labels(pass_df, rush_df), on="player_id", how="left", maintain_order="left").with_columns(
         pl.lit(season, dtype=pl.Int64).alias("season"), pl.lit(used, dtype=pl.Int64).alias("n_boot")

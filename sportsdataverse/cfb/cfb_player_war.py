@@ -13,9 +13,10 @@ The method is nflWAR's (Yurko, Ventura and Horowitz 2019, JQAS 15(3)), as
    ``home_wp_before_naive`` minus its own, so a game's WPA sums to its result minus the opening WP; the
    release's ``wpa_naive`` does not (its median game misses by 0.04-0.05).
 3. **Model set by season** (``model_set``). ``split`` fits nflWAR's four models: air WPA, yards-after-catch WPA,
-   QB rushing and other rushing, and rates receivers from them; it also fits the ``pass`` model and rates QBs
-   from that alone, so their ``air_*`` and ``yac_*`` are null. ``pass`` merges air and yards after catch into one model of the whole play's
-   WPA. ``qb`` fits the pass and QB-rush models and rates QBs only. ``split`` needs air yards on at least half
+   QB rushing and other rushing, and rates receivers from them. It rates QBs from the ``pass`` and QB-rush
+   models fit on the ``pass`` frame, as a ``model_set="pass"`` run does (the split frame drops targeted passes
+   without air yards or a direction), so their ``air_*`` and ``yac_*`` are null. ``pass`` merges air and yards
+   after catch into one model of the whole play's WPA. ``qb`` fits the pass and QB-rush models and rates QBs only. ``split`` needs air yards on at least half
    the season's completions (ESPN has them from 2025 Week 9; the 2025 season as a whole falls short) and
    ``pass`` needs roster positions (2014 on; before that ESPN rosters list every player as ``-``).
 4. **Replacement level.** A QB under 10% of every team's QB plays is replacement level. Receivers and non-QB
@@ -155,6 +156,10 @@ _ID_COLUMNS = (
 #: ``roster_coverage_espn.csv``).
 QB_PLAY_SHARE: float = 0.10
 
+#: In ``split``, rate QBs from the one pass model fit on the ``pass`` frame, as a ``model_set="pass"`` run
+#: does (owner decision A, 2026-12-13; ``tools/models/cfb_player_war/README.md``, "Model card").
+_QBS_FROM_PASS_MODEL = True
+
 #: Usage shares that set each season's replacement depth: per pool, the fewest players (ranked as nflWAR ranks
 #: them) whose targets or rushes reach the share are above replacement, the rest are replacement level. Each
 #: share is what nflWAR's own depth (RB 3, WR 4, TE 2, WR+TE rushers 1, x 32 teams) covers in the NFL, the
@@ -222,7 +227,7 @@ CFB_PLAYER_WAR_SCHEMA: dict[str, type[pl.DataType]] = {
 }
 
 
-def _spec(model_set: str, n_teams: int, depth: dict[str, float]) -> PlayerWarSpec:
+def _spec(model_set: str, n_teams: int, depth: dict[str, float], qbs_only: bool = False) -> PlayerWarSpec:
     """The shared pipeline's CFB settings for one season, read from the module constants at call time."""
     return PlayerWarSpec(
         name="cfb_player_war",
@@ -234,8 +239,7 @@ def _spec(model_set: str, n_teams: int, depth: dict[str, float]) -> PlayerWarSpe
         team_col="pos_team_id",
         game_col="game_key",
         drive_col="drive_key",
-        # the split air model puts starters below the low-leverage replacement QBs (model card, README)
-        qbs_from_pass_model=model_set == "split",
+        qbs_only=qbs_only,
     )
 
 
@@ -414,32 +418,62 @@ def _naive_wp(state: pl.DataFrame, second: np.ndarray | None = None) -> np.ndarr
 
 
 def _touchdown_wpa(frame: pl.DataFrame) -> pl.DataFrame:
-    """``frame`` with each touchdown's ``wpa`` valued at the touchdown alone, and ``try_wpa``, what that removed.
+    """``frame`` with each touchdown's ``wpa`` valued at the touchdown alone, and ``try_wpa``: WPA on no player.
 
     ESPN folds the try into the touchdown row (its end score counts the try), and the next row is the kickoff,
     so the chained WPA charged the try to the scorer: a failed kick or two-point try debited him. A scrimmage
     touchdown (:data:`_TD_OFFENSE`, :data:`_TD_DEFENSE`; read from the type, as ESPN's score can lag a row; the
     scorer is the side the score moved 6-8 points for, else the type's) is valued instead at the state before
-    the try:
-    in regulation the scorer kicks off up :data:`_TD_POINTS` (the 0.92 expected try that ``cfb_pbp`` credits a
-    touchdown, as :func:`_catch_state` values an end-zone catch), the receiver at the 25 with the clock where
-    the touchdown ended; in overtime :func:`ot_touchdown_wp` (the try's expected value under that period's
-    rules). ``try_wpa`` (offense view, null elsewhere) is the chained WPA minus that value: the try, and any
-    penalty walked off before the kickoff. It goes on no player, so a game's home WPA no longer sums to the
-    result minus the opening WP: it misses by the game's ``try_wpa``. Field goals and safeties have no try:
-    their next row is the kick with the points already counted.
+    the try (:func:`_touchdown_value`). A touchdown with a null chained WPA (the last row of a truncated feed)
+    stays null.
+
+    ``try_wpa`` (offense view, null elsewhere) is what that left out: the try and any penalty walked off before
+    the kickoff, and when ESPN's score never moves on the touchdown row or the next (39 touchdowns in 2026), the
+    touchdown's whole value, as the chain saw no score. A scrimmage row whose score moves a touchdown's 6-8
+    points without a touchdown type is ESPN's score catching up on a later play (38 of 42 in 2026; 4 read as
+    mis-typed touchdowns): its whole chained WPA moves to ``try_wpa`` and its ``wpa`` is null, so the play is
+    left out of the models rather than credited with a score it did not make (``naive_wpa_report.md``). A
+    game's home ``wpa`` plus ``try_wpa`` still sums to the result minus the opening WP. Field goals and safeties
+    have no try: their next row is the kick with the points already counted.
     """
-    # the scorer: the score's move when it is a touchdown's (6-8 points), else the type's side
     home = pl.col("start.pos_team.id") == pl.col("homeTeamId")
     margin = (pl.col("end.homeScore") - pl.col("end.awayScore")).cast(pl.Float64)
     moved = pl.when(home).then(margin).otherwise(-margin) - pl.col("pos_score_diff_start").cast(pl.Float64)
     by_score = pl.when(moved.is_between(6, 8)).then(True).when(moved.is_between(-8, -6)).then(False)
     is_td = pl.col("type.text").is_in(_TD_OFFENSE + _TD_DEFENSE).fill_null(False)
     off = is_td & pl.coalesce(by_score, pl.col("type.text").is_in(_TD_OFFENSE))
-    frame = frame.with_columns(off.alias("_td_off"), (is_td & ~off).alias("_td_def"))
-    td = frame.filter((pl.col("_td_off") | pl.col("_td_def")) & pl.col("wp_before_naive").is_not_null())
+    stray = ~is_td & by_score.is_not_null() & pl.col("scrimmage_play").fill_null(False)
+    frame = frame.with_columns(off.alias("_td_off"), (is_td & ~off).alias("_td_def"), stray.alias("_stray"))
+    td = frame.filter(
+        (pl.col("_td_off") | pl.col("_td_def")) & pl.col("wp_before_naive").is_not_null() & pl.col("wpa").is_not_null()
+    )
     if td.is_empty():
-        return frame.drop("_td_off", "_td_def").with_columns(pl.lit(None, dtype=pl.Float64).alias("try_wpa"))
+        frame = frame.with_columns(pl.lit(None, dtype=pl.Float64).alias("try_wpa"))
+    else:
+        td_wpa = pl.Series("_td_wpa", _touchdown_value(td)) - td["wp_before_naive"].cast(pl.Float64)
+        td = td.select("_row", td_wpa, (pl.col("wpa") - td_wpa).alias("try_wpa"))
+        frame = (
+            frame.join(td, on="_row", how="left", maintain_order="left")
+            .with_columns(pl.coalesce("_td_wpa", "wpa").alias("wpa"))
+            .drop("_td_wpa")
+        )
+    stray = pl.col("_stray")
+    return frame.with_columns(
+        pl.when(stray).then(pl.col("wpa")).otherwise(pl.col("try_wpa")).alias("try_wpa"),
+        pl.when(stray).then(None).otherwise(pl.col("wpa")).alias("wpa"),
+    ).drop("_td_off", "_td_def", "_stray")
+
+
+def _touchdown_value(td: pl.DataFrame) -> np.ndarray:
+    """The offense's WP right after each touchdown row of ``td``, before the try (:func:`_touchdown_wpa`).
+
+    In regulation the scorer kicks off up :data:`_TD_POINTS` (the 0.92 expected try that ``cfb_pbp`` credits a
+    touchdown, as :func:`_catch_state` values an end-zone catch), the receiver at the 25 with the clock where
+    the touchdown ended; a second-quarter touchdown at 0:00 is valued at the second-half kickoff instead (the
+    team receiving it, 30:00 left, 3 timeouts each). In overtime it is :func:`ot_touchdown_wp` (the try's
+    expected value under that period's rules), and a defensive touchdown ends the game (NCAA): the offense's
+    WP is 0.
+    """
 
     def f(c: str) -> pl.Expr:
         return pl.col(c).cast(pl.Float64)
@@ -448,27 +482,35 @@ def _touchdown_wpa(frame: pl.DataFrame) -> pl.DataFrame:
     r2k, is_home = f("start.pos_team_receives_2H_kickoff"), f("start.is_home")
     pos_to, def_to = f("start.posTeamTimeouts"), f("start.defPosTeamTimeouts")
     game = f("end.adj_TimeSecsRem")
-    # regulation: the receiver's snap at its 25 (the offense when the defense scored)
+    half = (period == 2) & (f("end.TimeSecsRem") <= 0)
+    # the team receiving next: the side scored on, or at the half the team receiving the second-half kickoff
+    recv_off = pl.when(half).then(r2k == 1.0).otherwise(~off)
+    after = pl.when(off).then(sd + _TD_POINTS).otherwise(sd - _TD_POINTS)  # the offense's margin after it
     kick = td.select(
-        pl.when(off & (period <= 2)).then(1.0 - r2k).otherwise(r2k).alias("r2k"),
-        f("end.TimeSecsRem").alias("half_secs"),
-        pl.when(period <= 2).then(game.clip(lower_bound=1800.0)).otherwise(game).alias("game_secs"),
-        pl.when(off).then(-(sd + _TD_POINTS)).otherwise(sd - _TD_POINTS).alias("score_diff"),
+        pl.when(half).then(0.0).when(recv_off | (period > 2)).then(r2k).otherwise(1.0 - r2k).alias("r2k"),
+        pl.when(half).then(1800.0).otherwise(f("end.TimeSecsRem")).alias("half_secs"),
+        pl.when(half)
+        .then(1800.0)
+        .when(period <= 2)
+        .then(game.clip(lower_bound=1800.0))
+        .otherwise(game)
+        .alias("game_secs"),
+        pl.when(recv_off).then(after).otherwise(-after).alias("score_diff"),
         pl.lit(1.0).alias("down"),
         pl.lit(10.0).alias("distance"),
         pl.lit(_KICKOFF_YTG).alias("ytg"),
-        pl.when(off).then(1.0 - is_home).otherwise(is_home).alias("home"),
-        pl.when(off).then(def_to).otherwise(pos_to).alias("pos_to"),
-        pl.when(off).then(pos_to).otherwise(def_to).alias("def_to"),
-        period.alias("period"),
+        pl.when(recv_off).then(is_home).otherwise(1.0 - is_home).alias("home"),
+        pl.when(half).then(3.0).when(recv_off).then(pos_to).otherwise(def_to).alias("pos_to"),
+        pl.when(half).then(3.0).when(recv_off).then(def_to).otherwise(pos_to).alias("def_to"),
+        pl.when(half).then(3.0).otherwise(period).alias("period"),
         f("season").alias("season"),
     )
-    off_np = td["_td_off"].to_numpy()
     receiver = _naive_wp(kick)
-    value = np.where(off_np, 1.0 - receiver, receiver)
+    value = np.where(td.select(recv_off).to_series().to_numpy(), receiver, 1.0 - receiver)
     # overtime: the scorer's margin before the touchdown, the try's expected value under the period's rules
     ot = td["period"].cast(pl.Float64).fill_null(0.0).to_numpy() >= 5
     if ot.any():
+        off_np = td["_td_off"].to_numpy()
         sd_np = td["pos_score_diff_start"].cast(pl.Float64).to_numpy()
         scorer_margin = np.where(off_np, sd_np, -sd_np)
         scorer_second = td.select(pl.when(off).then(pl.col("_ot_second")).otherwise(~pl.col("_ot_second")))
@@ -478,15 +520,9 @@ def _touchdown_wpa(frame: pl.DataFrame) -> pl.DataFrame:
             infer_second_possession(scorer_second.to_series().to_numpy(), scorer_margin),
             ot_forced_two_point(td["season"].to_numpy(), td["period"].to_numpy()),
         )
-        value = np.where(ot, np.where(off_np, v, 1.0 - v), value)
-    td_wpa = pl.Series("_td_wpa", value) - td["wp_before_naive"].cast(pl.Float64)
-    td = td.select("_row", td_wpa, (pl.col("wpa") - td_wpa).alias("try_wpa"))
-    return (
-        frame.drop("_td_off", "_td_def")
-        .join(td, on="_row", how="left", maintain_order="left")
-        .with_columns(pl.coalesce("_td_wpa", "wpa").alias("wpa"))
-        .drop("_td_wpa")
-    )
+        # a defensive score in overtime ends the game (NCAA): the offense's WP is 0
+        value = np.where(ot, np.where(off_np, v, 0.0), value)
+    return np.asarray(value, dtype=np.float64)
 
 
 def _catch_state(passes: pl.DataFrame) -> pl.DataFrame:
@@ -817,26 +853,43 @@ def _one_season(
     else:
         assert rosters is not None
         positions = rosters
-    pass_df, rush_df = _model_frames(season_pbp, positions, model_set)
-    if pass_df.is_empty() or rush_df.is_empty():
-        raise ValueError(
-            f"cfb_player_war: {season} has no {'pass' if pass_df.is_empty() else 'rush'} plays left for the "
-            "models; check that the rosters' athlete_id values match the play-by-play's player ids"
-        )
-    n_teams = pl.concat([pass_df["posteam"], rush_df["posteam"]]).n_unique()
-    # the depth comes from the full-season frames and is held for every resample
-    depth = _coverage_depth(pass_df, rush_df, model_set, n_teams)
-    _LOG.info("cfb_player_war: %s %s replacement depth %s (n_teams %s)", season, model_set, depth, n_teams)
-    spec = _spec(model_set, n_teams, depth)
-    war, repl = _season_war(pass_df, rush_df, None, spec)
+    # split rates receivers from the split fit and QBs from a pass fit of the pass frame (the plays and pools a
+    # model_set="pass" run uses): the split air model puts starters below the low-leverage replacement QBs
+    fits = (model_set, "pass") if model_set == "split" and _QBS_FROM_PASS_MODEL else (model_set,)
+    frames = [_model_frames(season_pbp, positions, ms) for ms in fits]
+    specs = []
+    for k, (ms, (p, r)) in enumerate(zip(fits, frames, strict=True)):
+        if p.is_empty() or r.is_empty():
+            raise ValueError(
+                f"cfb_player_war: {season} has no {'pass' if p.is_empty() else 'rush'} plays left for the "
+                "models; check that the rosters' athlete_id values match the play-by-play's player ids"
+            )
+        n = pl.concat([p["posteam"], r["posteam"]]).n_unique()
+        # the depth comes from the full-season frames and is held for every resample
+        depth = _coverage_depth(p, r, ms, n)
+        _LOG.info("cfb_player_war: %s %s replacement depth %s (n_teams %s)", season, ms, depth, n)
+        specs.append(_spec(ms, n, depth, qbs_only=k > 0))
+    n_teams = specs[0].n_teams
+    pass_df, rush_df = frames[-1]  # the pass frame holds every play the split frame does
+
+    def fit(fs: list[tuple[pl.DataFrame, pl.DataFrame]], held: tuple) -> tuple[pl.DataFrame, tuple]:
+        out = [_season_war(p, r, h, sp) for (p, r), h, sp in zip(fs, held, specs, strict=True)]
+        war = out[0][0]
+        if len(out) > 1:  # the QBs' rows from the pass fit, everyone else's from the split fit
+            war = pl.concat(
+                [war.filter(pl.col("position") != "QB"), out[1][0].select(war.columns)], how="vertical_relaxed"
+            )
+        return war, tuple(h for _, h in out)
+
+    war, repl = fit(frames, (None,) * len(fits))
     war, used = with_interval(
         war,
         repl,
         n_boot,
         season,
-        spec,
-        draw=lambda: _model_frames(_resample(season_pbp, rng, spec), positions, model_set),
-        fit_season=lambda p, r, held: _season_war(p, r, held, spec),
+        specs[0],
+        draw=lambda: [_model_frames(bp, positions, ms) for bp in [_resample(season_pbp, rng, specs[0])] for ms in fits],
+        fit_season=fit,
     )
     names = (
         season_pbp.filter(pl.col("pos_team").is_not_null())
