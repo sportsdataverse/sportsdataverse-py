@@ -276,7 +276,7 @@ the coefficients, length `X.shape[1]`.
 
 | Exception | Description |
 |---|---|
-| `numpy.linalg.LinAlgError` | The system is singular (for example `lam=0` with a rank-deficient `X`), on both paths. |
+| `numpy.linalg.LinAlgError` | The system is singular (for example `lam=0` with a rank-deficient `X`), on both paths; on the sparse path also when `y` or `w` holds a non-finite value. |
 
 **Example**
 

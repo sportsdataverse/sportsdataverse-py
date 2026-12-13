@@ -311,7 +311,8 @@ def weighted_ridge(X: Any, y: np.ndarray, w: np.ndarray, lam: float) -> np.ndarr
 
     Raises:
         numpy.linalg.LinAlgError: the system is singular (for example ``lam=0`` with a
-            rank-deficient ``X``), on both paths.
+            rank-deficient ``X``), on both paths; on the sparse path also when ``y`` or ``w`` holds
+            a non-finite value.
 
     See Also:
         fastRhockey's R port of the skater RAPM: https://fastRhockey.sportsdataverse.org
@@ -336,7 +337,7 @@ def weighted_ridge(X: Any, y: np.ndarray, w: np.ndarray, lam: float) -> np.ndarr
             warnings.simplefilter("ignore", MatrixRankWarning)
             beta = np.asarray(spsolve(A, b), dtype=float)
         if not np.isfinite(beta).all():
-            raise np.linalg.LinAlgError("weighted_ridge: singular system (lam too small for X)")
+            raise np.linalg.LinAlgError("weighted_ridge: non-finite solution (singular system, or non-finite y or w)")
         return beta
     X = np.asarray(X, float)
     A = X.T @ (w[:, None] * X) + lam * np.eye(X.shape[1])
