@@ -390,6 +390,9 @@ def load_nba_schedule(seasons, return_as_pandas: bool = False):
         |team_box                  |Boolean                                                |
         |player_box                |Boolean                                                |
 
+    Note:
+        type_abbreviation and type_id differ from the release for the regular-season All-Star and Rising Stars games ESPN files as STD (NBA 2013-2017 and 2019, the 2018-2020 Rising Stars, WNBA 2001-2002): the loader types them ALLSTAR (type_id 4); sportsdataverse._common.schedule_types.STD_TYPED_EXHIBITIONS lists them.
+
     Raises:
         SeasonNotFoundError: if a requested season is below 1994.
 

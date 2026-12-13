@@ -105,8 +105,9 @@ LEAGUES = ("nba", "wnba", "mbb", "wbb")
 EXHIBITION_SHARE = 0.25
 # The schedule release's type_abbreviation of a season_type 2 game (load_{nba,wnba}_schedule, NBA 2002-2027
 # and WNBA 2002-2026, checked 2026-12-12): STD for a franchise game, ALLSTAR for the All-Star games (NBA 24,
-# WNBA 20), CC for the Cup finals (NBA 2024-2027, WNBA 2021-2026, one a season). ESPN files the All-Star games
-# of NBA 2013-2017 and 2019 and WNBA 2001-2002 and the NBA's Rising Stars of 2018-2020 as STD; the schedule
+# WNBA 20), CC for the Cup finals (NBA 2024-2027, WNBA 2021-2026, one a season). Its STD-filed exhibitions (a
+# scan of NBA 1994-2027 and WNBA 1997-2026, 2026-12-13: the All-Star games of NBA 2013-2017 and 2019 and
+# WNBA 2001-2002 and the NBA's Rising Stars of 2018-2020) are fixed at load: the schedule
 # loaders retype them ALLSTAR (schedule_types.STD_TYPED_EXHIBITIONS), and EXHIBITION_SHARE stays the
 # backstop for a box read without the schedule or a game ESPN mistypes next. Game counts alone can't find a Cup
 # final: its two teams play each other two to four times a season, and a season in progress has no "one
@@ -227,7 +228,7 @@ def _drop_exhibitions(player_box: pl.DataFrame, schedule: pl.DataFrame | None = 
         .join(thin, on=["season", "team_id"])
         .group_by("game_id")
         .agg(pl.col("_thin").all(), pl.len().alias("_teams"))
-        .filter((pl.col("_thin") == True) & (pl.col("_teams") > 1))  # noqa: E712
+        .filter((pl.col("_thin") == True) & (pl.col("_teams") > 1))
         .select("game_id")
     )
     if schedule is not None:
@@ -425,17 +426,23 @@ def league_player_box_expected(league: str, seasons: int | list[int]) -> dict[st
         ``{"player_season_box_rates": ..., "player_game_expected_box": ...}``.
 
     Raises:
-        ValueError: If ``league`` is not one of the four.
+        ValueError: If ``league`` is not one of the four, or a pro season has player box rows but
+            no schedule rows.
     """
     import importlib
 
     _check_league(league)
     wanted = [seasons] if isinstance(seasons, int) else list(seasons)
     mod = importlib.import_module(f"sportsdataverse.{league}.{league}_loaders")
-    schedule = mod.__dict__[f"load_{league}_schedule"](wanted) if league in ("nba", "wnba") else None
-    rows = player_game_box_rows(
-        mod.__dict__[f"load_{league}_player_boxscore"](wanted), league=league, schedule=schedule
-    )
+    box = mod.__dict__[f"load_{league}_player_boxscore"](wanted)
+    schedule = None
+    if league in ("nba", "wnba"):
+        schedule = mod.__dict__[f"load_{league}_schedule"](wanted)
+        # a season with box rows but no schedule asset would keep its Cup final: refuse it
+        gap = set(box["season"].drop_nulls().to_list()) - set(schedule["season"].drop_nulls().to_list())
+        if gap:
+            raise ValueError(f"no {league} schedule for season(s) {sorted(gap)}: its Cup final cannot be dropped")
+    rows = player_game_box_rows(box, league=league, schedule=schedule)
     return {
         "player_season_box_rates": player_season_box_rates(rows, league=league),
         "player_game_expected_box": player_game_expected_box(rows, league=league),

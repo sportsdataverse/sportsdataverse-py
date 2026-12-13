@@ -46,7 +46,7 @@ def test_the_hook_retypes_them_and_nothing_else() -> None:
         out.filter(hit).select((pl.col("type_abbreviation") == "ALLSTAR") & (pl.col("type_id") == 4)).to_series().all()
     )
     # the controls (the ALLSTAR game, the franchise game, the 1997 playoff row) come back untouched
-    assert out.filter(hit == False).equals(raw.filter(hit == False))  # noqa: E712
+    assert out.filter(hit == False).equals(raw.filter(hit == False))
     assert out.schema == raw.schema
 
 
@@ -68,3 +68,18 @@ def test_the_generated_loader_applies_the_hook(
     monkeypatch.setattr(mod, "_read_release_parquet", lambda url: rows)
     sched = getattr(mod, f"load_{lg}_schedule")(season)
     assert sched.filter(pl.col("id") == game)["type_abbreviation"].to_list() == ["ALLSTAR"]
+
+
+def test_only_a_regular_season_row_is_retyped() -> None:
+    # a pinned id outside season_type 2 (none exists in the releases) is left as the release has it
+    row = _rows().filter(pl.col("id") == 400829482).with_columns(pl.lit(3, dtype=pl.Int32).alias("season_type"))
+    assert _retype_exhibitions(row).equals(row)
+
+
+def test_a_season_with_no_release_asset_gives_the_empty_frame(monkeypatch: pytest.MonkeyPatch) -> None:
+    from sportsdataverse.nba import nba_loaders
+
+    monkeypatch.setattr(nba_loaders, "_read_release_parquet", lambda url: None)
+    with pytest.warns(UserWarning, match="no data for season"):
+        out = nba_loaders.load_nba_schedule(2016)
+    assert out.height == 0 and {"id", "type_abbreviation", "type_id"} <= set(out.columns)

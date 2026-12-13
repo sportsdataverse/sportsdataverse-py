@@ -270,7 +270,7 @@ def test_the_count_rule_keeps_a_thin_team_opposite_a_franchise() -> None:
     reg = box.filter(pl.col("season_type") == 2)
     keep = reg["team_id"].unique().sort().head(5)
     kept_games = reg.filter(pl.col("team_id").is_in(keep.implode()))["game_id"].unique().implode()
-    other = reg.filter(pl.col("game_id").is_in(kept_games) & (pl.col("team_id").is_in(keep.implode()) == False))  # noqa: E712
+    other = reg.filter(pl.col("game_id").is_in(kept_games) & (pl.col("team_id").is_in(keep.implode()) == False))
     thin_team = other["team_id"][0]
     thin_games = other.filter(pl.col("team_id") == thin_team)["game_id"].unique().sort().head(2)
     assert thin_games.len() == 2
@@ -294,3 +294,15 @@ def test_the_nba_wrapper_loads_the_schedule_so_lebron_2024_reads_71(monkeypatch:
     monkeypatch.setattr(nba_loaders, "load_nba_schedule", lambda seasons: _types("nba", 2024))
     rates = nba_player_season_box_rates(2024)
     assert rates.filter(pl.col("athlete_id") == LEBRON)["games"].to_list() == [71]
+
+
+def test_a_season_without_a_schedule_is_refused(monkeypatch: pytest.MonkeyPatch) -> None:
+    # its Cup final could not be found, so the wrapper refuses rather than publish an extra game
+    from sportsdataverse.nba import nba_loaders
+    from sportsdataverse.nba.nba_player_box_expected import nba_player_season_box_rates
+
+    box = pl.read_parquet(FIX / f"{NBA_SEASON}.parquet")
+    monkeypatch.setattr(nba_loaders, "load_nba_player_boxscore", lambda seasons: box)
+    monkeypatch.setattr(nba_loaders, "load_nba_schedule", lambda seasons: _types("nba", 2024).clear())
+    with pytest.raises(ValueError, match="no nba schedule for season"):
+        nba_player_season_box_rates(2024)
