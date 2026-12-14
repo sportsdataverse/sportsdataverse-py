@@ -12,14 +12,14 @@
  "provenance": {
   "script": "python/tools/fit_paper_index.py --score-shipped",
   "league": "cfb",
-  "scored_at": "2026-12-04T16:59:39+00:00",
+  "scored_at": "2026-12-14T21:41:51+00:00",
   "sportsdataverse": {
    "version": "0.2.0",
-   "git_sha": "09ceb8da451d4c6dc33c2049f1ab80c70219c612"
+   "git_sha": "9ee5e25ee6be3b946d69eeae4b4aaa8fa9d8d860"
   },
   "pbp_source": "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_cfb_pbp/play_by_play_{season}.parquet",
   "train_seasons": "2016-2023",
-  "train_games": 6648,
+  "train_games": 6657,
   "holdout_seasons": [
    2024,
    2025
@@ -28,20 +28,20 @@
    "2024": {
     "input": {
      "source": "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_cfb_pbp/play_by_play_2024.parquet",
-     "bytes": 57138162,
-     "updated_at": "2026-12-03T15:54:23Z"
+     "bytes": 58179338,
+     "updated_at": "2026-12-14T11:20:08Z"
     },
     "games_in_pbp": 946,
     "non_franchise_dropped": [],
     "after_join": 946,
-    "after_filters": 945,
-    "games": 945
+    "after_filters": 946,
+    "games": 946
    },
    "2025": {
     "input": {
      "source": "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_cfb_pbp/play_by_play_2025.parquet",
-     "bytes": 62250412,
-     "updated_at": "2026-12-03T13:05:00Z"
+     "bytes": 63416102,
+     "updated_at": "2026-12-14T10:44:17Z"
     },
     "games_in_pbp": 956,
     "non_franchise_dropped": [],
@@ -53,63 +53,63 @@
   "train_season_inputs": {
    "2016": {
     "source": "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_cfb_pbp/play_by_play_2016.parquet",
-    "bytes": 53796477,
-    "updated_at": "2026-12-03T22:57:32Z"
+    "bytes": 54802060,
+    "updated_at": "2026-12-14T15:39:52Z"
    },
    "2017": {
     "source": "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_cfb_pbp/play_by_play_2017.parquet",
-    "bytes": 53323943,
-    "updated_at": "2026-12-03T22:12:33Z"
+    "bytes": 54301491,
+    "updated_at": "2026-12-14T15:06:27Z"
    },
    "2018": {
     "source": "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_cfb_pbp/play_by_play_2018.parquet",
-    "bytes": 54419160,
-    "updated_at": "2026-12-03T21:34:51Z"
+    "bytes": 55448033,
+    "updated_at": "2026-12-14T14:33:07Z"
    },
    "2019": {
     "source": "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_cfb_pbp/play_by_play_2019.parquet",
-    "bytes": 53990531,
-    "updated_at": "2026-12-03T20:51:19Z"
+    "bytes": 55022204,
+    "updated_at": "2026-12-14T13:58:50Z"
    },
    "2020": {
     "source": "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_cfb_pbp/play_by_play_2020.parquet",
-    "bytes": 34832843,
-    "updated_at": "2026-12-03T20:17:02Z"
+    "bytes": 35510143,
+    "updated_at": "2026-12-14T13:32:09Z"
    },
    "2021": {
     "source": "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_cfb_pbp/play_by_play_2021.parquet",
-    "bytes": 50816395,
-    "updated_at": "2026-12-03T19:46:59Z"
+    "bytes": 51798722,
+    "updated_at": "2026-12-14T13:02:04Z"
    },
    "2022": {
     "source": "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_cfb_pbp/play_by_play_2022.parquet",
-    "bytes": 51490912,
-    "updated_at": "2026-12-03T19:14:22Z"
+    "bytes": 52467526,
+    "updated_at": "2026-12-14T12:29:19Z"
    },
    "2023": {
     "source": "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_cfb_pbp/play_by_play_2023.parquet",
-    "bytes": 52612111,
-    "updated_at": "2026-12-03T17:01:43Z"
+    "bytes": 53598229,
+    "updated_at": "2026-12-14T11:55:55Z"
    }
   },
-  "holdout_games": 1901,
+  "holdout_games": 1902,
   "league_pts_per_opp": 3.3603,
-  "train_pts_per_opp_on_these_rows": 3.3656,
+  "train_pts_per_opp_on_these_rows": 3.3683,
   "neutral_filled_team_games": 17,
-  "holdout_brier": 0.0671,
-  "holdout_log_loss": 0.2202,
-  "holdout_accuracy": 0.9085,
-  "holdout_resolution": 0.1647,
-  "holdout_reliability": 0.0006,
-  "holdout_uncertainty": 0.2319,
-  "epa_only_brier": 0.0915,
+  "holdout_brier": 0.0669,
+  "holdout_log_loss": 0.2185,
+  "holdout_accuracy": 0.9064,
+  "holdout_resolution": 0.1648,
+  "holdout_reliability": 0.0007,
+  "holdout_uncertainty": 0.2317,
+  "epa_only_brier": 0.093,
   "epa_only_paired": {
-   "n": 1901,
-   "mean_delta": -0.0243,
-   "se": 0.0041,
+   "n": 1902,
+   "mean_delta": -0.0262,
+   "se": 0.004,
    "ci95": [
-    -0.0325,
-    -0.0162
+    -0.0342,
+    -0.0174
    ],
    "bootstrap_draws": 1000,
    "seed": 0,
@@ -118,62 +118,62 @@
   "calibration": [
    {
     "bin": "0.0-0.1",
-    "n": 440,
-    "mean_p": 0.0233,
-    "mean_y": 0.0386
+    "n": 441,
+    "mean_p": 0.0239,
+    "mean_y": 0.0385
    },
    {
     "bin": "0.1-0.2",
-    "n": 106,
-    "mean_p": 0.1398,
-    "mean_y": 0.1887
+    "n": 101,
+    "mean_p": 0.1416,
+    "mean_y": 0.1782
    },
    {
     "bin": "0.2-0.3",
     "n": 60,
-    "mean_p": 0.2518,
+    "mean_p": 0.2496,
     "mean_y": 0.2333
    },
    {
     "bin": "0.3-0.4",
-    "n": 53,
-    "mean_p": 0.3526,
-    "mean_y": 0.3585
+    "n": 55,
+    "mean_p": 0.3537,
+    "mean_y": 0.4
    },
    {
     "bin": "0.4-0.5",
-    "n": 56,
-    "mean_p": 0.4502,
-    "mean_y": 0.4821
+    "n": 57,
+    "mean_p": 0.451,
+    "mean_y": 0.4912
    },
    {
     "bin": "0.5-0.6",
-    "n": 52,
-    "mean_p": 0.5533,
-    "mean_y": 0.5962
+    "n": 51,
+    "mean_p": 0.552,
+    "mean_y": 0.5098
    },
    {
     "bin": "0.6-0.7",
-    "n": 50,
-    "mean_p": 0.6495,
-    "mean_y": 0.66
+    "n": 57,
+    "mean_p": 0.65,
+    "mean_y": 0.7018
    },
    {
     "bin": "0.7-0.8",
-    "n": 83,
-    "mean_p": 0.7497,
-    "mean_y": 0.8072
+    "n": 78,
+    "mean_p": 0.7498,
+    "mean_y": 0.8333
    },
    {
     "bin": "0.8-0.9",
-    "n": 123,
-    "mean_p": 0.8569,
-    "mean_y": 0.9024
+    "n": 122,
+    "mean_p": 0.8573,
+    "mean_y": 0.8934
    },
    {
     "bin": "0.9-1.0",
-    "n": 878,
-    "mean_p": 0.9833,
+    "n": 880,
+    "mean_p": 0.9832,
     "mean_y": 0.9875
    }
   ],
@@ -257,207 +257,207 @@
    "expectedHomeShare": 0.004703028643123277
   },
   {
-   "gameId": "401762503",
+   "gameId": "401778317",
    "season": 2025,
-   "homeScore": 14,
-   "awayScore": 13,
-   "home": {
-    "successRate": 0.484375,
-    "explosiveRate": 0.046875,
-    "explosivenessEpa": 0.9049531759754303,
-    "ptsPerOpp": 4.666666666666667,
-    "oppConversion": 0.6666666666666666,
-    "avgStartYardsToEndzone": 75.83333333333333,
-    "avgStartEp": 1.822376192655119,
-    "havocAllowedRate": 0.015625,
-    "turnoversCommitted": 0.0
-   },
-   "away": {
-    "successRate": 0.6086956521739131,
-    "explosiveRate": 0.06521739130434782,
-    "explosivenessEpa": 0.904454840613263,
-    "ptsPerOpp": 1.75,
-    "oppConversion": 0.75,
-    "avgStartYardsToEndzone": 73.83333333333333,
-    "avgStartEp": 1.9796861978384026,
-    "havocAllowedRate": 0.06521739130434782,
-    "turnoversCommitted": 0.0
-   },
-   "expectedHomeShare": 0.04351823605135625
-  },
-  {
-   "gameId": "401628419",
-   "season": 2024,
    "homeScore": 10,
-   "awayScore": 20,
+   "awayScore": 22,
    "home": {
-    "successRate": 0.5084745762711864,
-    "explosiveRate": 0.03389830508474576,
-    "explosivenessEpa": 0.8012356191873551,
+    "successRate": 0.38461538461538464,
+    "explosiveRate": 0.046153846153846156,
+    "explosivenessEpa": 1.0752977108955384,
     "ptsPerOpp": 1.75,
     "oppConversion": 0.5,
-    "avgStartYardsToEndzone": 75.36363636363636,
-    "avgStartEp": 1.9121453304445046,
-    "havocAllowedRate": 0.22033898305084745,
-    "turnoversCommitted": 2.0
-   },
-   "away": {
-    "successRate": 0.4305555555555556,
-    "explosiveRate": 0.05555555555555555,
-    "explosivenessEpa": 0.9831704502144167,
-    "ptsPerOpp": 2.3333333333333335,
-    "oppConversion": 0.6666666666666666,
-    "avgStartYardsToEndzone": 68.63636363636364,
-    "avgStartEp": 2.158672365148241,
-    "havocAllowedRate": 0.2222222222222222,
-    "turnoversCommitted": 0.0
-   },
-   "expectedHomeShare": 0.16047981914608536
-  },
-  {
-   "gameId": "401752940",
-   "season": 2025,
-   "homeScore": 27,
-   "awayScore": 23,
-   "home": {
-    "successRate": 0.375,
-    "explosiveRate": 0.109375,
-    "explosivenessEpa": 1.4543282712499301,
-    "ptsPerOpp": 3.5,
-    "oppConversion": 0.8333333333333334,
-    "avgStartYardsToEndzone": 72.5,
-    "avgStartEp": 2.0311514670412936,
-    "havocAllowedRate": 0.078125,
+    "avgStartYardsToEndzone": 72.1,
+    "avgStartEp": 2.0147647841655854,
+    "havocAllowedRate": 0.2153846153846154,
     "turnoversCommitted": 0.0
    },
    "away": {
-    "successRate": 0.5714285714285714,
-    "explosiveRate": 0.05714285714285714,
-    "explosivenessEpa": 1.0678073294460773,
-    "ptsPerOpp": 3.0,
-    "oppConversion": 0.42857142857142855,
-    "avgStartYardsToEndzone": 73.54545454545455,
-    "avgStartEp": 1.9224291536916958,
-    "havocAllowedRate": 0.07142857142857142,
-    "turnoversCommitted": 2.0
+    "successRate": 0.44594594594594594,
+    "explosiveRate": 0.02702702702702703,
+    "explosivenessEpa": 1.077227094859788,
+    "ptsPerOpp": 1.4,
+    "oppConversion": 0.8,
+    "avgStartYardsToEndzone": 70.0909090909091,
+    "avgStartEp": 2.0966044253060496,
+    "havocAllowedRate": 0.16216216216216217,
+    "turnoversCommitted": 0.0
    },
-   "expectedHomeShare": 0.451102704908296
+   "expectedHomeShare": 0.04630375430527409
   },
   {
-   "gameId": "401635580",
+   "gameId": "401643786",
    "season": 2024,
-   "homeScore": 38,
+   "homeScore": 20,
    "awayScore": 28,
    "home": {
-    "successRate": 0.46774193548387094,
-    "explosiveRate": 0.0967741935483871,
-    "explosivenessEpa": 1.3865367626321727,
-    "ptsPerOpp": 3.625,
-    "oppConversion": 0.875,
-    "avgStartYardsToEndzone": 64.2,
-    "avgStartEp": 2.3406265682656935,
-    "havocAllowedRate": 0.06451612903225806,
-    "turnoversCommitted": 0.0
-   },
-   "away": {
-    "successRate": 0.5675675675675675,
-    "explosiveRate": 0.0945945945945946,
-    "explosivenessEpa": 1.0133625130568231,
-    "ptsPerOpp": 4.666666666666667,
-    "oppConversion": 0.6666666666666666,
-    "avgStartYardsToEndzone": 71.9090909090909,
-    "avgStartEp": 2.0384019976471657,
-    "havocAllowedRate": 0.05405405405405406,
-    "turnoversCommitted": 1.0
-   },
-   "expectedHomeShare": 0.7530006543194574
-  },
-  {
-   "gameId": "401762475",
-   "season": 2025,
-   "homeScore": 54,
-   "awayScore": 26,
-   "home": {
-    "successRate": 0.4639175257731959,
-    "explosiveRate": 0.09278350515463918,
-    "explosivenessEpa": 1.218729297320048,
-    "ptsPerOpp": 4.083333333333333,
-    "oppConversion": 0.6666666666666666,
-    "avgStartYardsToEndzone": 64.625,
-    "avgStartEp": 2.298807960590718,
-    "havocAllowedRate": 0.05154639175257732,
-    "turnoversCommitted": 4.0
-   },
-   "away": {
-    "successRate": 0.2903225806451613,
-    "explosiveRate": 0.06451612903225806,
-    "explosivenessEpa": 1.7492093642552693,
-    "ptsPerOpp": 4.6,
-    "oppConversion": 0.8,
-    "avgStartYardsToEndzone": 67.3529411764706,
-    "avgStartEp": 2.282997746892129,
-    "havocAllowedRate": 0.0967741935483871,
-    "turnoversCommitted": 4.0
-   },
-   "expectedHomeShare": 0.9059570126670755
-  },
-  {
-   "gameId": "401636941",
-   "season": 2024,
-   "homeScore": 45,
-   "awayScore": 17,
-   "home": {
-    "successRate": 0.5625,
-    "explosiveRate": 0.0625,
-    "explosivenessEpa": 1.0225758128696019,
-    "ptsPerOpp": 3.888888888888889,
-    "oppConversion": 0.7777777777777778,
-    "avgStartYardsToEndzone": 73.36363636363636,
-    "avgStartEp": 2.0124862692114864,
-    "havocAllowedRate": 0.0375,
-    "turnoversCommitted": 0.0
-   },
-   "away": {
-    "successRate": 0.5094339622641509,
-    "explosiveRate": 0.1320754716981132,
-    "explosivenessEpa": 1.4475466001916815,
+    "successRate": 0.4262295081967213,
+    "explosiveRate": 0.04918032786885246,
+    "explosivenessEpa": 1.1984973836403627,
     "ptsPerOpp": 2.3333333333333335,
-    "oppConversion": 0.5,
-    "avgStartYardsToEndzone": 76.9,
-    "avgStartEp": 1.791818778007999,
-    "havocAllowedRate": 0.11320754716981132,
+    "oppConversion": 0.6666666666666666,
+    "avgStartYardsToEndzone": 72.5,
+    "avgStartEp": 1.9748909082526567,
+    "havocAllowedRate": 0.04918032786885246,
     "turnoversCommitted": 2.0
    },
-   "expectedHomeShare": 0.9695349537623194
+   "away": {
+    "successRate": 0.42857142857142855,
+    "explosiveRate": 0.015873015873015872,
+    "explosivenessEpa": 1.0012333437248513,
+    "ptsPerOpp": 4.2,
+    "oppConversion": 0.6,
+    "avgStartYardsToEndzone": 67.3,
+    "avgStartEp": 2.2199087523562553,
+    "havocAllowedRate": 0.047619047619047616,
+    "turnoversCommitted": 0.0
+   },
+   "expectedHomeShare": 0.16419107831973148
   },
   {
-   "gameId": "401754619",
+   "gameId": "401752879",
    "season": 2025,
-   "homeScore": 55,
-   "awayScore": 16,
+   "homeScore": 20,
+   "awayScore": 17,
    "home": {
-    "successRate": 0.5421686746987951,
-    "explosiveRate": 0.0963855421686747,
-    "explosivenessEpa": 1.1574926998880175,
-    "ptsPerOpp": 4.666666666666667,
-    "oppConversion": 0.8888888888888888,
-    "avgStartYardsToEndzone": 68.21428571428571,
-    "avgStartEp": 2.2145479449065393,
-    "havocAllowedRate": 0.060240963855421686,
+    "successRate": 0.4189189189189189,
+    "explosiveRate": 0.04054054054054054,
+    "explosivenessEpa": 1.1649441416225126,
+    "ptsPerOpp": 1.0,
+    "oppConversion": 0.42857142857142855,
+    "avgStartYardsToEndzone": 75.06666666666666,
+    "avgStartEp": 1.9571117554743471,
+    "havocAllowedRate": 0.16216216216216217,
+    "turnoversCommitted": 3.0
+   },
+   "away": {
+    "successRate": 0.36363636363636365,
+    "explosiveRate": 0.06493506493506493,
+    "explosivenessEpa": 1.2307264895311423,
+    "ptsPerOpp": 1.4,
+    "oppConversion": 0.4,
+    "avgStartYardsToEndzone": 72.78571428571429,
+    "avgStartEp": 2.0294921637421437,
+    "havocAllowedRate": 0.2077922077922078,
+    "turnoversCommitted": 1.0
+   },
+   "expectedHomeShare": 0.4602841206648022
+  },
+  {
+   "gameId": "401754373",
+   "season": 2025,
+   "homeScore": 24,
+   "awayScore": 17,
+   "home": {
+    "successRate": 0.4393939393939394,
+    "explosiveRate": 0.09090909090909091,
+    "explosivenessEpa": 1.1688419452001308,
+    "ptsPerOpp": 2.8,
+    "oppConversion": 0.6,
+    "avgStartYardsToEndzone": 69.72727272727273,
+    "avgStartEp": 2.0922925115840165,
+    "havocAllowedRate": 0.16666666666666666,
     "turnoversCommitted": 1.0
    },
    "away": {
-    "successRate": 0.32653061224489793,
-    "explosiveRate": 0.08163265306122448,
-    "explosivenessEpa": 1.7231506407260895,
-    "ptsPerOpp": 3.5,
-    "oppConversion": 0.5,
-    "avgStartYardsToEndzone": 70.53846153846153,
-    "avgStartEp": 2.0617455687515878,
-    "havocAllowedRate": 0.061224489795918366,
+    "successRate": 0.33783783783783783,
+    "explosiveRate": 0.0945945945945946,
+    "explosivenessEpa": 1.8232521784305573,
+    "ptsPerOpp": 1.1666666666666667,
+    "oppConversion": 0.3333333333333333,
+    "avgStartYardsToEndzone": 74.33333333333333,
+    "avgStartEp": 1.9573514169024513,
+    "havocAllowedRate": 0.10810810810810811,
     "turnoversCommitted": 0.0
    },
-   "expectedHomeShare": 0.9926145233896151
+   "expectedHomeShare": 0.7460801743256991
+  },
+  {
+   "gameId": "401635620",
+   "season": 2024,
+   "homeScore": 34,
+   "awayScore": 23,
+   "home": {
+    "successRate": 0.3333333333333333,
+    "explosiveRate": 0.12698412698412698,
+    "explosivenessEpa": 1.7493341394833155,
+    "ptsPerOpp": 4.5,
+    "oppConversion": 0.6666666666666666,
+    "avgStartYardsToEndzone": 68.75,
+    "avgStartEp": 2.2274521728440626,
+    "havocAllowedRate": 0.1111111111111111,
+    "turnoversCommitted": 0.0
+   },
+   "away": {
+    "successRate": 0.3382352941176471,
+    "explosiveRate": 0.07352941176470588,
+    "explosivenessEpa": 1.6066376333651335,
+    "ptsPerOpp": 3.25,
+    "oppConversion": 1.0,
+    "avgStartYardsToEndzone": 77.84615384615384,
+    "avgStartEp": 1.8273744143252846,
+    "havocAllowedRate": 0.19117647058823528,
+    "turnoversCommitted": 1.0
+   },
+   "expectedHomeShare": 0.90657478645557
+  },
+  {
+   "gameId": "401760400",
+   "season": 2025,
+   "homeScore": 33,
+   "awayScore": 14,
+   "home": {
+    "successRate": 0.47619047619047616,
+    "explosiveRate": 0.07936507936507936,
+    "explosivenessEpa": 1.0832913597424825,
+    "ptsPerOpp": 2.8,
+    "oppConversion": 0.6,
+    "avgStartYardsToEndzone": 74.4,
+    "avgStartEp": 1.9645568263681645,
+    "havocAllowedRate": 0.06349206349206349,
+    "turnoversCommitted": 0.0
+   },
+   "away": {
+    "successRate": 0.4375,
+    "explosiveRate": 0.10416666666666667,
+    "explosivenessEpa": 1.4334202167533694,
+    "ptsPerOpp": 2.3333333333333335,
+    "oppConversion": 0.3333333333333333,
+    "avgStartYardsToEndzone": 81.2,
+    "avgStartEp": 1.6403527623704774,
+    "havocAllowedRate": 0.20833333333333334,
+    "turnoversCommitted": 1.0
+   },
+   "expectedHomeShare": 0.9699979751684084
+  },
+  {
+   "gameId": "401752726",
+   "season": 2025,
+   "homeScore": 30,
+   "awayScore": 14,
+   "home": {
+    "successRate": 0.5362318840579711,
+    "explosiveRate": 0.13043478260869565,
+    "explosivenessEpa": 1.3560943039687905,
+    "ptsPerOpp": 2.625,
+    "oppConversion": 0.75,
+    "avgStartYardsToEndzone": 75.55555555555556,
+    "avgStartEp": 1.9012312563834652,
+    "havocAllowedRate": 0.10144927536231885,
+    "turnoversCommitted": 1.0
+   },
+   "away": {
+    "successRate": 0.4339622641509434,
+    "explosiveRate": 0.05660377358490566,
+    "explosivenessEpa": 1.1978180505659268,
+    "ptsPerOpp": 2.3333333333333335,
+    "oppConversion": 0.3333333333333333,
+    "avgStartYardsToEndzone": 74.22222222222223,
+    "avgStartEp": 1.9485748366318711,
+    "havocAllowedRate": 0.07547169811320754,
+    "turnoversCommitted": 2.0
+   },
+   "expectedHomeShare": 0.9926186095361953
   },
   {
    "gameId": "401754640",

@@ -47,21 +47,22 @@ inputs differ by up to 0.12 in `explosivenessEpa` and 1 in `turnoversCommitted`,
 share by up to 0.127). A refit on the
 rebuilt rows was measured and declined (holdout Brier 0.0672 against the shipped
 weights' 0.0671; refit minus kept, paired: +0.0001, 95% CI [-0.0004, +0.0006]; calibration error worse): `WEIGHTS`
-and the oracle stay as fitted.
+and the oracle stay as fitted. `espn_cfb_pbp` 2016-2025 was republished again at rev 23
+(assets updated 2026-12-14), and this file was re-scored on it with the weights unchanged.
 
 This file is Game on Paper's trainer scoring the rebuilt rows with the shipped weights
 instead of fitting: `python/tools/fit_paper_index.py --league cfb --score-shipped`,
 which builds the trainer's per-game panel from today's `espn_cfb_pbp`, fills the
 no-opportunity neutral with the shipped `LEAGUE_PTS_PER_OPP` (the rows' own train
-average, 3.3656, is recorded beside it), runs the trainer's train/serve parity check
+average, 3.3683, is recorded beside it), runs the trainer's train/serve parity check
 and picks 12 holdout games across the range of shares, as the fitter does.
 
 - Source: Game on Paper `python/tests/fixtures/paper_index_parity_cfb.json`, scored
-  2026-12-04 with sportsdataverse 0.2.0 (`09ceb8da`).
+  2026-12-14 with sportsdataverse 0.2.0 (`9ee5e25e`).
 - Contents: the shipped `weights`, a `provenance` (holdout seasons and per-season
-  game counts, 1,901 holdout games, Brier 0.0671, resolution, reliability,
+  game counts, 1,902 holdout games, Brier 0.0669, resolution, reliability,
   calibration bins, the field-position curve fingerprint, the fit's gates re-checked
-  with the paired EPA-only rule: mean -0.0243, se 0.0041) and 12 `games` with the
+  with the paired EPA-only rule: mean -0.0262, se 0.0040) and 12 `games` with the
   trainer's inputs and `expectedHomeShare`. The scoring refuses to write a fixture
   whose weights fail a gate.
 - The full-season checks (`test_population_is_the_trainers`,
@@ -80,9 +81,9 @@ projected to `paper_index.PBP_COLUMNS` (23 columns), sorted by
 `game_id, game_play_number`. Ids are as released: `game_id`, `pos_team_id`,
 `homeTeamId`, `awayTeamId` all Int64.
 
-- cfb (2,015 rows): the parity fixture's 12 games, captured 2026-12-04 from the
-  rebuilt `espn_cfb_pbp` release assets `play_by_play_{2024,2025}.parquet`
-  (sha256 `09ee72ce...`, `e4810768...`).
+- cfb (1,984 rows): the parity fixture's 12 games, captured 2026-12-14 from the
+  rev 23 `espn_cfb_pbp` release assets `play_by_play_{2024,2025}.parquet`
+  (sha256 `c39fdfda...`, `f0ea7e5b...`).
 - nfl (2,061 rows): the NFL oracle's 12 games, captured 2026-10-03 from the
   `nfl-data` build output `out/espn_nfl/pbp/play_by_play_{2022..2025}.parquet`
   written 2026-09-15 (the `espn_nfl_pbp` assets the NFL fit read; sha256 2022
@@ -98,7 +99,7 @@ The GOP python oracle run on the parquet rows above: `paper_index.compute` (ship
 4-decimal weights; the field-position curves whose sha256 match the fixtures'
 `fp_curve`), per game `homeId`, `awayId`, `homeShare`, `margins` and both sides'
 inputs (`home`, `away`), in fixture game order. nfl: `game-on-paper-app` `770ba849`,
-over the NFL oracle's games. cfb: `game-on-paper-app` `3be5dafd` (2026-12-04), over the
+over the NFL oracle's games. cfb: `game-on-paper-app` `6a5782ec` (2026-12-14), over the
 parity fixture's games, run with `paper_index_parity_cfb.json` in place of
 `paper_index_oracle.json` below (each share matched the parity fixture's to `1e-9`).
 The files were written by this script, run from `game-on-paper-app/python` with GOP's

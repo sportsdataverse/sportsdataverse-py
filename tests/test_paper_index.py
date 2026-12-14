@@ -136,7 +136,7 @@ def test_oracle_fixtures_are_the_pinned_copies(league):
 
 
 #: the cfb parity fixture's canonical-JSON sha256; GOP's test_paper_index.py pins the same value
-PARITY_SHA256 = "921be0852aed0765d79a9d14de322cfa8425db36d6b8c599d5582c8687e7d6ee"
+PARITY_SHA256 = "2fe46bc03426378de481c9024ab52642c964e0278f072e4db4e1bfc119c204a2"
 
 
 def test_parity_fixture_is_the_pinned_copy():
