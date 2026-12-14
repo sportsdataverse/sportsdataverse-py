@@ -466,7 +466,7 @@ cfb_player_war:
   n_boot: Drive resamples behind the interval (0 when none; a resample too thin to fit is not counted).
   n_teams: FBS offenses in the season, the base of the replacement depths.
   pass_attempts: Passes in the QB pass model, sacks excluded (QBs; 0 for others).
-  pass_ipa: 'Whole-play WPA added per pass or target from the one pass model (QBs in every season, receivers in `pass`).'
+  pass_ipa: 'Whole-play WPA added per pass or target from the one pass model (QBs in every season, receivers in `pass`; null for receivers in `split`).'
   pass_war: 'Passing or receiving wins above replacement; `air_war + yac_war` for receivers in `split`.'
   player_id: ESPN athlete id of the rated player (Int64; the roster and play-by-play join key).
   player_name: The name the play-by-play gives the player most often that season.
