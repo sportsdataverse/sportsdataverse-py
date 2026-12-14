@@ -25,22 +25,20 @@ Fit spans (from ``SPLITS`` in fit_paper_index.py; :data:`TRAIN_SEASONS`,
 ====== ========== =============== =========== ============ ============= ==============
 league fitted     train seasons   train games holdout      holdout games holdout Brier
 ====== ========== =============== =========== ============ ============= ==============
-cfb    2026-09-07 2016-2023       6,637       2024-2025    1,894         0.0657
+cfb    2026-12-14 2016-2023       6,657       2024-2025    1,902         0.0668
 nfl    2026-09-15 2016-2021       1,615       2022-2025    1,137         0.1174
 ====== ========== =============== =========== ============ ============= ==============
 
-(The cfb oracle fixture was regenerated 2026-09-15 with the 2026-09-07 weights.)
+(The cfb fit read the rev 23 ``espn_cfb_pbp`` republish of 2026-12-14.)
 Holdout Brier is as measured on the pbp each fit read. The NFL release the fit read
-still reproduces it (0.1174, every season's game count exact). ``espn_cfb_pbp`` was
-rebuilt after the fit (sportsdataverse-py #643-#651) and republished again at rev 23
-(2026-12-14): on the rev 23 2024-2025 files the same weights score 1,902 games at
-Brier 0.0669 (0.0701 in 2024, 0.0636 in 2025), still under the fit's 0.09 gate. A refit on the rebuilt pbp was measured and declined
-(Brier 0.0672; refit minus kept, paired: +0.0001, 95% CI [-0.0004, +0.0006];
-calibration error worse; Game on Paper #637, closed), so the weights stay. On the
-rev 23 rows they still clear every fit gate (paired vs EPA-only -0.0262, se 0.0040,
-wider than the fit's -0.0147 mostly because the EPA-only baseline is worse there:
-0.0930 against 0.0805), and the tests check this port against Game on Paper's
-scoring of those rows with them (its cfb parity fixture).
+still reproduces it (0.1174, every season's game count exact). The cfb weights were
+refit on the rev 23 rows: against the 2026-09-07 weights on the same rows the refit
+ties (Brier 0.0668 against 0.0669; paired -0.0001, 95% CI [-0.0007, +0.0005]) and
+ships so the weights are fitted on the rows the release serves (Game on Paper #574).
+Its paired EPA-only gap (-0.0263, se 0.0042) is wider than the 2026-09-07 fit's
+-0.0147 mostly because the EPA-only baseline is worse on the rebuilt rows (0.0930
+against 0.0805). The tests also check this port against Game on Paper's scoring of
+today's rows with the shipped weights (its cfb parity fixture).
 
 A season inside the train span is IN-SAMPLE: its shares were part of the fit.
 Holdout seasons were scored out of sample, though not fully clean -- both leagues'
@@ -93,21 +91,21 @@ __all__ = [
 # Fitted by game-on-paper-app/python/tools/fit_paper_index.py, copied verbatim from
 # GOP python/paper_index.py (770ba849). A margin the active-set fit pins to zero
 # would ship as 0.0; neither league pins one today.
-# cfb: train 2016-2023 / holdout 2024-2025.
+# cfb: fitted 2026-12-14 on the rev 23 espn_cfb_pbp, train 2016-2023 / holdout 2024-2025.
 # nfl: train 2016-2021 / holdout 2022-2025 (holdout widened for power after the
 # 2024-25 holdout failed the paired EPA-only gate), on espn_nfl_pbp with
 # scoring_opp keyed to start.yardsToEndzone (sportsdataverse-py #495), made field
 # goals counted in points per opportunity, Pro Bowls dropped.
 WEIGHTS: dict[str, dict[str, float]] = {
     "cfb": {
-        "success": 23.8447,
-        "explosive": 2.8098,
-        "explosive_epa": 3.2703,
-        "opp_conversion": 3.4280,
-        "pts_per_opp": 0.1860,
-        "field_position": 4.0046,
-        "havoc": 5.9958,
-        "turnovers": 0.6005,
+        "success": 22.7221,
+        "explosive": 3.3119,
+        "explosive_epa": 2.7242,
+        "opp_conversion": 3.3665,
+        "pts_per_opp": 0.2147,
+        "field_position": 4.1075,
+        "havoc": 5.8943,
+        "turnovers": 0.6146,
     },
     "nfl": {
         "success": 8.0168,
@@ -123,7 +121,7 @@ WEIGHTS: dict[str, dict[str, float]] = {
 
 #: league average points per scoring opportunity over the train seasons' fitted games:
 #: the neutral ``pts_per_opp`` of a team with no opportunity trips (a fitted constant)
-LEAGUE_PTS_PER_OPP: dict[str, float] = {"cfb": 3.3603, "nfl": 3.7306}
+LEAGUE_PTS_PER_OPP: dict[str, float] = {"cfb": 3.3683, "nfl": 3.7306}
 
 #: whether a made field goal (a NON-scrimmage row flagged ``scoring_opp``) counts toward
 #: points per opportunity; the college weights were fitted without them

@@ -124,7 +124,7 @@ def test_bundled_curve_is_the_fitted_curve(league):
 #: the same two values, so a refit there fails its own test until the new fixtures and WEIGHTS
 #: are ported here and both pins move together.
 ORACLE_SHA256 = {
-    "cfb": "f43e18a4af93c40aa28987a55411cedaa19bdc7f80aca626e202d38567108f5e",
+    "cfb": "fe402b6cbf480945200c3e5bb7f7ac9821a0e5be28e07df091ded590659f03ad",
     "nfl": "a13bb9528754d8dac7e8a6698571a8d761fce1548c842c3e899fb93006035c57",
 }
 
@@ -136,7 +136,7 @@ def test_oracle_fixtures_are_the_pinned_copies(league):
 
 
 #: the cfb parity fixture's canonical-JSON sha256; GOP's test_paper_index.py pins the same value
-PARITY_SHA256 = "2fe46bc03426378de481c9024ab52642c964e0278f072e4db4e1bfc119c204a2"
+PARITY_SHA256 = "c147bcbef41c1555b1b9a7c018196fc66b81cbdc814e374b27ae8641d3a6150c"
 
 
 def test_parity_fixture_is_the_pinned_copy():
