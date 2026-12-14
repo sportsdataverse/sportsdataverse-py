@@ -642,8 +642,8 @@ pl.DataFrame | pd.DataFrame: One row per season and rated player, sorted by seas
 | `yac_ipa` | Float64 | Yards-after-catch WPA added per target (receivers in `split`; null otherwise). |
 | `pass_ipa` | Float64 | Whole-play WPA added per pass or target from the one pass model (QBs in every season, receivers in `pass`). |
 | `rush_ipa` | Float64 | WPA added per rush (QBs: rushes and sacks). |
-| `air_war` | Float64 | Air wins above replacement: plays x (`air_ipa` - replacement level's). |
-| `yac_war` | Float64 | Yards-after-catch wins above replacement. |
+| `air_war` | Float64 | Air wins above replacement: plays x (`air_ipa` - replacement level's); receivers in `split`, null otherwise. |
+| `yac_war` | Float64 | Yards-after-catch wins above replacement (receivers in `split`; null otherwise). |
 | `pass_war` | Float64 | Passing or receiving wins above replacement; `air_war + yac_war` for receivers in `split`. |
 | `rush_war` | Float64 | Rushing wins above replacement. |
 | `war` | Float64 | Total wins above replacement, `pass_war + rush_war`. |

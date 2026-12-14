@@ -31,17 +31,17 @@ Release: [cfb_player_war](https://github.com/sportsdataverse/sportsdataverse-dat
 | `replacement_rusher` | Boolean | Non-QB rusher past his position's per-season FBS depth by rushes; null for QBs. |
 | `air_ipa` | Float64 | Air-yards WPA added per target: the model intercept (receivers in `split`; null otherwise). |
 | `yac_ipa` | Float64 | Yards-after-catch WPA added per target (receivers in `split`; null otherwise). |
-| `pass_ipa` | Float64 | Whole-play WPA added per pass or target from the one pass model (QBs in every season, receivers in `pass`). |
+| `pass_ipa` | Float64 | Whole-play WPA added per pass or target from the one pass model (QBs in every season, receivers in `pass`; null for receivers in `split`). |
 | `rush_ipa` | Float64 | WPA added per rush (QBs: rushes and sacks). |
-| `air_war` | Float64 | Air wins above replacement: plays x (`air_ipa` - replacement level's). |
-| `yac_war` | Float64 | Yards-after-catch wins above replacement. |
+| `air_war` | Float64 | Air wins above replacement: plays x (`air_ipa` - replacement level's); receivers in `split`, null otherwise. |
+| `yac_war` | Float64 | Yards-after-catch wins above replacement (receivers in `split`; null otherwise). |
 | `pass_war` | Float64 | Passing or receiving wins above replacement; `air_war + yac_war` for receivers in `split`. |
 | `rush_war` | Float64 | Rushing wins above replacement. |
 | `war` | Float64 | Total wins above replacement, `pass_war + rush_war`. |
-| `war_sd` | Float64 | Standard deviation of `war` over the drive resamples; null when `n_boot` is 0. |
-| `war_lower` | Float64 | 2.5th percentile of `war` over the drive resamples; null when `n_boot` is 0. |
-| `war_upper` | Float64 | 97.5th percentile of `war` over the drive resamples; null when `n_boot` is 0. |
-| `n_boot` | Int64 | Drive resamples behind the interval (0 when none; a resample too thin to fit is not counted). |
+| `war_sd` | Float64 | Standard deviation of `war` over the drive resamples. |
+| `war_lower` | Float64 | 2.5th percentile of `war` over the drive resamples. |
+| `war_upper` | Float64 | 97.5th percentile of `war` over the drive resamples. |
+| `n_boot` | Int64 | Drive resamples behind the interval (50 in the published release; a resample too thin to fit is not counted). |
 
 ```python
 load_cfb_player_war(seasons=2024)

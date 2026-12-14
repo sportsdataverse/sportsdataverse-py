@@ -461,7 +461,7 @@ cfb_drive_ep_responses:
   drives: Drives the offense had in the game.
 cfb_player_war:
   air_ipa: 'Air-yards WPA added per target: the model intercept (receivers in `split`; null otherwise).'
-  air_war: 'Air wins above replacement: plays x (`air_ipa` - replacement level''s).'
+  air_war: 'Air wins above replacement: plays x (`air_ipa` - replacement level''s); receivers in `split`, null otherwise.'
   model_set: 'Pass models the season was fit with: `split` (air/YAC, 2026), `pass` (one pass model, 2014-2025) or `qb` (QBs only, 2004-2013).'
   n_boot: Drive resamples behind the interval (0 when none; a resample too thin to fit is not counted).
   n_teams: FBS offenses in the season, the base of the replacement depths.
@@ -487,7 +487,7 @@ cfb_player_war:
   war_sd: 'Standard deviation of `war` over the drive resamples; null when `n_boot` is 0.'
   war_upper: '97.5th percentile of `war` over the drive resamples; null when `n_boot` is 0.'
   yac_ipa: 'Yards-after-catch WPA added per target (receivers in `split`; null otherwise).'
-  yac_war: Yards-after-catch wins above replacement.
+  yac_war: Yards-after-catch wins above replacement (receivers in `split`; null otherwise).
 elo_ratings:
   home_elo_pre: Home team's Elo rating before the game (never includes the game's own result).
   away_elo_pre: Away team's Elo rating before the game.
@@ -11370,12 +11370,12 @@ load_cfb_player_box:
   yardsPerRushAttempt: Yards gained per rushing attempt.
 load_cfb_player_war:
   air_ipa: 'Air-yards WPA added per target: the model intercept (receivers in `split`; null otherwise).'
-  air_war: 'Air wins above replacement: plays x (`air_ipa` - replacement level''s).'
+  air_war: 'Air wins above replacement: plays x (`air_ipa` - replacement level''s); receivers in `split`, null otherwise.'
   model_set: 'Pass models the season was fit with: `split` (air/YAC, 2026), `pass` (one pass model, 2014-2025) or `qb` (QBs only, 2004-2013).'
-  n_boot: Drive resamples behind the interval (0 when none; a resample too thin to fit is not counted).
+  n_boot: Drive resamples behind the interval (50 in the published release; a resample too thin to fit is not counted).
   n_teams: FBS offenses in the season, the base of the replacement depths.
   pass_attempts: Passes in the QB pass model, sacks excluded (QBs; 0 for others).
-  pass_ipa: 'Whole-play WPA added per pass or target from the one pass model (QBs in every season, receivers in `pass`).'
+  pass_ipa: 'Whole-play WPA added per pass or target from the one pass model (QBs in every season, receivers in `pass`; null for receivers in `split`).'
   pass_war: 'Passing or receiving wins above replacement; `air_war + yac_war` for receivers in `split`.'
   player_id: ESPN athlete id of the rated player (Int64; the roster and play-by-play join key).
   player_name: The name the play-by-play gives the player most often that season.
@@ -11392,11 +11392,11 @@ load_cfb_player_war:
   team: Team the player made the most model plays for that season.
   team_id: ESPN team id of `team`.
   war: 'Total wins above replacement, `pass_war + rush_war`.'
-  war_lower: '2.5th percentile of `war` over the drive resamples; null when `n_boot` is 0.'
-  war_sd: 'Standard deviation of `war` over the drive resamples; null when `n_boot` is 0.'
-  war_upper: '97.5th percentile of `war` over the drive resamples; null when `n_boot` is 0.'
+  war_lower: '2.5th percentile of `war` over the drive resamples.'
+  war_sd: 'Standard deviation of `war` over the drive resamples.'
+  war_upper: '97.5th percentile of `war` over the drive resamples.'
   yac_ipa: 'Yards-after-catch WPA added per target (receivers in `split`; null otherwise).'
-  yac_war: Yards-after-catch wins above replacement.
+  yac_war: Yards-after-catch wins above replacement (receivers in `split`; null otherwise).
 load_cfb_players_crosswalk:
   cbs_player_id: CBS Sports player id matched to the ESPN athlete for this team and season (e.g. '26698324'); null when no
     CBS box score in the season names the player. Filled 87-100% of rows from 2016.
