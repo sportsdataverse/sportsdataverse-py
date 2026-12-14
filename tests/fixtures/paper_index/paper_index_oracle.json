@@ -12,7 +12,7 @@
  "provenance": {
   "script": "python/tools/fit_paper_index.py",
   "league": "cfb",
-  "fitted_at": "2026-12-14T21:40:47+00:00",
+  "fitted_at": "2026-12-14T22:17:39+00:00",
   "sportsdataverse": {
    "version": "0.2.0",
    "git_sha": "9ee5e25ee6be3b946d69eeae4b4aaa8fa9d8d860"
@@ -252,7 +252,7 @@
   },
   "holdout_contamination": {
    "field_position_curve": "cfb_field_position_ep.parquet: isotonic fit on 2018-2021 drives (predates the holdout)",
-   "ep_model": "cfb ep_model.ubj: training_seasons 2004-2025 per its model card, holdout seasons included; the EPA, success and explosiveness inputs carry it",
+   "ep_model": "cfb ep_model.ubj: training_seasons 2004-2026 per its model card, holdout seasons included; the EPA, success and explosiveness inputs carry it",
    "curve_sensitivity": null
   },
   "gates": {

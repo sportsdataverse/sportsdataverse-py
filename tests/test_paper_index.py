@@ -124,7 +124,7 @@ def test_bundled_curve_is_the_fitted_curve(league):
 #: the same two values, so a refit there fails its own test until the new fixtures and WEIGHTS
 #: are ported here and both pins move together.
 ORACLE_SHA256 = {
-    "cfb": "fe402b6cbf480945200c3e5bb7f7ac9821a0e5be28e07df091ded590659f03ad",
+    "cfb": "eebc9fc29b3f5312f3c1cce43131b3d27583818e206a328d6b5f6ba6217a94a7",
     "nfl": "a13bb9528754d8dac7e8a6698571a8d761fce1548c842c3e899fb93006035c57",
 }
 
@@ -502,7 +502,9 @@ def test_holdout_seasons_clear_the_fit_gates(league):
     sd 1.04 / 1.10, share of teams beyond +-2 0.036 / 0.058 (a normal curve: 0.046), so cfb's
     bounds are |mean| < 0.05 and beyond +-2 < 0.08. nfl keeps the earlier bounds until it is
     re-measured: with 32 teams, 3 beyond +-2 (0.094) happens by chance in ~19% of seasons. The mean
-    is not vacuous: the 8-game filter drops the FCS rows, so luck no longer sums to 0."""
+    is not vacuous: the 8-game filter drops the FCS rows, so luck no longer sums to 0. At the
+    2026-12-14 refit on the rev 23 pbp the cfb holdout Brier is 0.0668 (2024 0.0697, 2025 0.0638)
+    and these bounds hold unchanged."""
     prov = ORACLE[league]["provenance"]
     games = pl.concat(
         [paper_index_games(pbp, league) for pbp in _local_seasons(league, prov["holdout_seasons"]).values()]
