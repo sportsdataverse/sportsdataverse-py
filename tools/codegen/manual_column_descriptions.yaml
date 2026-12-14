@@ -473,7 +473,7 @@ cfb_player_war:
   position: '`QB`, `RB` (RB and FB), `WR` or `TE`, from the roster; `QB` for every rated player in a QB-only season (2004-2013).'
   replacement_passer: 'QB pooled into the replacement level (under 10% of every team''s QB plays); null for others.'
   replacement_receiver: Receiver past his position's per-season FBS depth by targets; null for QBs.
-  replacement_rusher: Non-QB rusher past his position's per-season FBS depth by rushes; null for QBs.
+  replacement_rusher: Non-QB rusher past the per-season FBS depth by rushes of his rushing pool (RBs alone; WRs and TEs ranked together); null for QBs.
   rush_attempts: Rushes in the rush models, scrambles included, sacks excluded.
   rush_ipa: 'WPA added per rush (QBs: rushes and sacks).'
   rush_war: Rushing wins above replacement.
@@ -11382,7 +11382,7 @@ load_cfb_player_war:
   position: '`QB`, `RB` (RB and FB), `WR` or `TE`, from the roster; `QB` for every rated player in a QB-only season (2004-2013).'
   replacement_passer: 'QB pooled into the replacement level (under 10% of every team''s QB plays); null for others.'
   replacement_receiver: Receiver past his position's per-season FBS depth by targets; null for QBs.
-  replacement_rusher: Non-QB rusher past his position's per-season FBS depth by rushes; null for QBs.
+  replacement_rusher: Non-QB rusher past the per-season FBS depth by rushes of his rushing pool (RBs alone; WRs and TEs ranked together); null for QBs.
   rush_attempts: Rushes in the rush models, scrambles included, sacks excluded.
   rush_ipa: 'WPA added per rush (QBs: rushes and sacks).'
   rush_war: Rushing wins above replacement.
@@ -53539,7 +53539,7 @@ nfl_player_war:
   position: '`QB`, `RB` (RB and FB), `WR` or `TE`, from the roster.'
   replacement_passer: 'QB pooled into the replacement level (under 10% of every team''s QB plays); null for others.'
   replacement_receiver: Receiver past his position's league depth by targets; null for QBs.
-  replacement_rusher: Non-QB rusher past his position's league depth by rushes; null for QBs.
+  replacement_rusher: Non-QB rusher past the league depth by rushes of his rushing pool (RBs alone; WRs and TEs ranked together); null for QBs.
   rush_attempts: Rushes in the rush models, scrambles included, sacks excluded.
   rush_ipa: 'WPA added per rush (QBs: rushes and sacks).'
   rush_war: Rushing wins above replacement.
