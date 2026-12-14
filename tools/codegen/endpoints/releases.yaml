@@ -41,6 +41,14 @@ loaders:
     seasons: 2024
   id_int64:
   - team_id
+- fn: load_cfb_player_war
+  league: cfb
+  base: sdv_releases
+  url: cfb_player_war/cfb_player_war_{season}.parquet
+  tag: cfb_player_war
+  min_season: 2004
+  example_args:
+    seasons: 2024
 - fn: load_cfb_recruits
   league: cfb
   base: sdv_releases

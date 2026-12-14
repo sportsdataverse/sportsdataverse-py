@@ -7,6 +7,46 @@ toc_max_heading_level: 2
 ---
 # CFB dataset loaders — Player
 
+## load_cfb_player_war
+
+Release: [cfb_player_war](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/cfb_player_war) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/cfb_player_war/cfb_player_war_{season}.parquet`
+### Returns {#load_cfb_player_war-returns}
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | CFB season the WAR was fit on (FBS regular season only; each season is fit on its own). |
+| `player_id` | Int64 | ESPN athlete id of the rated player (Int64; the roster and play-by-play join key). |
+| `player_name` | String | The name the play-by-play gives the player most often that season. |
+| `position` | String | `QB`, `RB` (RB and FB), `WR` or `TE`, from the roster; `QB` for every rated player in a QB-only season (2004-2013). |
+| `team` | String | Team the player made the most model plays for that season. |
+| `team_id` | Int64 | ESPN team id of `team`. |
+| `model_set` | String | Pass models the season was fit with: `split` (air/YAC, 2026), `pass` (one pass model, 2014-2025) or `qb` (QBs only, 2004-2013). |
+| `n_teams` | Int64 | FBS offenses in the season, the base of the replacement depths. |
+| `pass_attempts` | Int64 | Passes in the QB pass model, sacks excluded (QBs; 0 for others). |
+| `sacks` | Int64 | Sacks taken, rated as rushes (QBs; 0 for others). |
+| `rush_attempts` | Int64 | Rushes in the rush models, scrambles included, sacks excluded. |
+| `targets` | Int64 | Targets in the receiver pass models (RB, WR, TE; 0 for QBs). |
+| `replacement_passer` | Boolean | QB pooled into the replacement level (under 10% of every team's QB plays); null for others. |
+| `replacement_receiver` | Boolean | Receiver past his position's per-season FBS depth by targets; null for QBs. |
+| `replacement_rusher` | Boolean | Non-QB rusher past his position's per-season FBS depth by rushes; null for QBs. |
+| `air_ipa` | Float64 | Air-yards WPA added per target: the model intercept (receivers in `split`; null otherwise). |
+| `yac_ipa` | Float64 | Yards-after-catch WPA added per target (receivers in `split`; null otherwise). |
+| `pass_ipa` | Float64 | Whole-play WPA added per pass or target from the one pass model (QBs in every season, receivers in `pass`). |
+| `rush_ipa` | Float64 | WPA added per rush (QBs: rushes and sacks). |
+| `air_war` | Float64 | Air wins above replacement: plays x (`air_ipa` - replacement level's). |
+| `yac_war` | Float64 | Yards-after-catch wins above replacement. |
+| `pass_war` | Float64 | Passing or receiving wins above replacement; `air_war + yac_war` for receivers in `split`. |
+| `rush_war` | Float64 | Rushing wins above replacement. |
+| `war` | Float64 | Total wins above replacement, `pass_war + rush_war`. |
+| `war_sd` | Float64 | Standard deviation of `war` over the drive resamples; null when `n_boot` is 0. |
+| `war_lower` | Float64 | 2.5th percentile of `war` over the drive resamples; null when `n_boot` is 0. |
+| `war_upper` | Float64 | 97.5th percentile of `war` over the drive resamples; null when `n_boot` is 0. |
+| `n_boot` | Int64 | Drive resamples behind the interval (0 when none; a resample too thin to fit is not counted). |
+
+```python
+load_cfb_player_war(seasons=2024)
+```
+
 ## load_cfb_players_crosswalk
 
 Release: [cfb_crosswalk](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/cfb_crosswalk) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/cfb_crosswalk/cfb_players_crosswalk_{season}.parquet`
