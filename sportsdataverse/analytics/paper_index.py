@@ -33,8 +33,9 @@ nfl    2026-09-15 2016-2021       1,615       2022-2025    1,137         0.1174
 Holdout Brier is as measured on the pbp each fit read. The NFL release the fit read
 still reproduces it (0.1174, every season's game count exact). The cfb weights were
 refit on the rev 23 rows: against the 2026-09-07 weights on the same rows the refit
-ties (Brier 0.0668 against 0.0669; paired -0.0001, 95% CI [-0.0007, +0.0005]) and
-ships so the weights are fitted on the rows the release serves (Game on Paper #574).
+ties (Brier 0.0668 against 0.0669; paired -0.0001, 95% CI [-0.0007, +0.0005]; calibration
+error 0.0187 against 0.0188) and ships so the weights are fitted on the rows the release
+serves (Game on Paper #574).
 Its paired EPA-only gap (-0.0263, se 0.0042) is wider than the 2026-09-07 fit's
 -0.0147 mostly because the EPA-only baseline is worse on the rebuilt rows (0.0930
 against 0.0805). The tests also check this port against Game on Paper's scoring of
@@ -89,7 +90,7 @@ __all__ = [
 ]
 
 # Fitted by game-on-paper-app/python/tools/fit_paper_index.py, copied verbatim from
-# GOP python/paper_index.py (770ba849). A margin the active-set fit pins to zero
+# GOP python/paper_index.py (nfl: 770ba849; cfb: the 2026-12-14 refit, game-on-paper-app#574). A margin the active-set fit pins to zero
 # would ship as 0.0; neither league pins one today.
 # cfb: fitted 2026-12-14 on the rev 23 espn_cfb_pbp, train 2016-2023 / holdout 2024-2025.
 # nfl: train 2016-2021 / holdout 2022-2025 (holdout widened for power after the

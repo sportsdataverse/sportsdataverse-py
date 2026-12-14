@@ -98,7 +98,7 @@ The GOP python oracle run on the parquet rows above: `paper_index.compute` (ship
 4-decimal weights; the field-position curves whose sha256 match the fixtures'
 `fp_curve`), per game `homeId`, `awayId`, `homeShare`, `margins` and both sides'
 inputs (`home`, `away`), in fixture game order. nfl: `game-on-paper-app` `770ba849`,
-over the NFL oracle's games. cfb: `game-on-paper-app` `4971f5b2` (2026-12-14), over the
+over the NFL oracle's games. cfb: Game on Paper's 2026-12-14 refit (game-on-paper-app#574), over the
 parity fixture's games, run with `paper_index_parity_cfb.json` in place of
 `paper_index_oracle.json` below (each share matched the parity fixture's to `1e-9`).
 The files were written by this script, run from `game-on-paper-app/python` with GOP's
