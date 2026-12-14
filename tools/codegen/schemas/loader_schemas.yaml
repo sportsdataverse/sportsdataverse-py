@@ -6297,6 +6297,63 @@ load_cfb_player_box:
   type: Int64
 - name: is_postseason
   type: Boolean
+load_cfb_player_war:
+- name: season
+  type: Int64
+- name: player_id
+  type: Int64
+- name: player_name
+  type: String
+- name: position
+  type: String
+- name: team
+  type: String
+- name: team_id
+  type: Int64
+- name: model_set
+  type: String
+- name: n_teams
+  type: Int64
+- name: pass_attempts
+  type: Int64
+- name: sacks
+  type: Int64
+- name: rush_attempts
+  type: Int64
+- name: targets
+  type: Int64
+- name: replacement_passer
+  type: Boolean
+- name: replacement_receiver
+  type: Boolean
+- name: replacement_rusher
+  type: Boolean
+- name: air_ipa
+  type: Float64
+- name: yac_ipa
+  type: Float64
+- name: pass_ipa
+  type: Float64
+- name: rush_ipa
+  type: Float64
+- name: air_war
+  type: Float64
+- name: yac_war
+  type: Float64
+- name: pass_war
+  type: Float64
+- name: rush_war
+  type: Float64
+- name: war
+  type: Float64
+- name: war_sd
+  type: Float64
+- name: war_lower
+  type: Float64
+- name: war_upper
+  type: Float64
+- name: n_boot
+  type: Int64
 load_cfb_players_crosswalk:
 - name: season
   type: Int32

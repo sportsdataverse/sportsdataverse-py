@@ -115,7 +115,7 @@ pl.DataFrame | pd.DataFrame: One row per season and rated player, sorted by seas
 | `targets` | Int64 | Targets in the pass models (RB, WR, TE; 0 for QBs). |
 | `replacement_passer` | Boolean | QB pooled into the replacement level (under 10% of every team's QB plays); null for others. |
 | `replacement_receiver` | Boolean | Receiver past his position's league depth by targets; null for QBs. |
-| `replacement_rusher` | Boolean | Non-QB rusher past his position's league depth by rushes; null for QBs. |
+| `replacement_rusher` | Boolean | Non-QB rusher past the league depth by rushes of his rushing pool (RBs alone; WRs and TEs ranked together); null for QBs. |
 | `air_ipa` | Float64 | Air-yards WPA added per pass (QB) or target (others): the model intercept. |
 | `yac_ipa` | Float64 | Yards-after-catch WPA added per pass or target. |
 | `rush_ipa` | Float64 | WPA added per rush (QBs: rushes and sacks). |

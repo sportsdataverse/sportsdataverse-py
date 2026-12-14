@@ -16,6 +16,7 @@ Pipeline: scrape / raw → enrich → release asset → `load_*()`
 | `load_cfb_pbp` | [espn_cfb_pbp](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_cfb_pbp) | — |
 | `load_cfb_ratings` | [cfb_ratings](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/cfb_ratings) | — |
 | `load_cfb_recruiting_proj` | [cfb_recruiting_proj](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/cfb_recruiting_proj) | — |
+| `load_cfb_player_war` | [cfb_player_war](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/cfb_player_war) | — |
 | `load_cfb_recruits` | [cfb_recruits](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/cfb_recruits) | — |
 | `load_cfb_returning_production` | [cfb_returning_production](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/cfb_returning_production) | — |
 | `load_cfb_rosters` | [espn_cfb_rosters](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_cfb_rosters) | — |
@@ -140,6 +141,7 @@ Pipeline: scrape / raw → enrich → release asset → `load_*()`
 
 | Function | Summary |
 |---|---|
+| [load_cfb_player_war](loaders/player.md#load_cfb_player_war) | Release: cfb_player_war · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/cfb_player_war/cfb_player_war_{season}.parquet` |
 | [load_cfb_players_crosswalk](loaders/player.md#load_cfb_players_crosswalk) | Release: cfb_crosswalk · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/cfb_crosswalk/cfb_players_crosswalk_{season}.parquet` |
 | [load_cfb_player_box](loaders/player.md#load_cfb_player_box) | Release: espn_cfb_player_box · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_cfb_player_box/player_box_{season}.parquet` |
 | [load_cfb_player_aliases](loaders/player.md#load_cfb_player_aliases) | Release: cfb_groups · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/cfb_groups/cfb_player_aliases.parquet` |

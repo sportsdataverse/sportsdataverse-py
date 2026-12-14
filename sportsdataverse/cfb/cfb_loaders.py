@@ -22,6 +22,7 @@ __all__ = [
     "load_cfb_pbp",
     "load_cfb_ratings",
     "load_cfb_recruiting_proj",
+    "load_cfb_player_war",
     "load_cfb_recruits",
     "load_cfb_returning_production",
     "load_cfb_rosters",
@@ -904,6 +905,82 @@ def load_cfb_recruiting_proj(seasons, return_as_pandas: bool = False):
     # Producers shipped this id with differing dtypes across releases; pin it here
     # so a cross-dataset join cannot silently match nothing.
     out = _cast_ids_int64(out, ["team_id"])
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_cfb_player_war(seasons, return_as_pandas: bool = False):
+    """Load cfb_player_war (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/cfb_player_war
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2004).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name             |type    |
+        |:--------------------|:-------|
+        |season               |Int64   |
+        |player_id            |Int64   |
+        |player_name          |String  |
+        |position             |String  |
+        |team                 |String  |
+        |team_id              |Int64   |
+        |model_set            |String  |
+        |n_teams              |Int64   |
+        |pass_attempts        |Int64   |
+        |sacks                |Int64   |
+        |rush_attempts        |Int64   |
+        |targets              |Int64   |
+        |replacement_passer   |Boolean |
+        |replacement_receiver |Boolean |
+        |replacement_rusher   |Boolean |
+        |air_ipa              |Float64 |
+        |yac_ipa              |Float64 |
+        |pass_ipa             |Float64 |
+        |rush_ipa             |Float64 |
+        |air_war              |Float64 |
+        |yac_war              |Float64 |
+        |pass_war             |Float64 |
+        |rush_war             |Float64 |
+        |war                  |Float64 |
+        |war_sd               |Float64 |
+        |war_lower            |Float64 |
+        |war_upper            |Float64 |
+        |n_boot               |Int64   |
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2004.
+
+    Example:
+        Quick start::
+
+            load_cfb_player_war(seasons=2024)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2004:
+            raise SeasonNotFoundError("season cannot be less than 2004")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/cfb_player_war/cfb_player_war_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_cfb_player_war: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_cfb_player_war")
+    )
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
