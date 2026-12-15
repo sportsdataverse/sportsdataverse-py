@@ -114,7 +114,7 @@ magnus_game(game_id=77779)
 
 ## magnus_lineups
 
-Game roster from the game sheet: one row per dressed player, with the person id, the per-game participant id, jersey, licence number, position, captaincy and MVP flag.
+Game roster from the game sheet: one row per dressed player, with the person id, the per-game participant id, jersey, license number, position, captaincy and MVP flag.
 
 **Endpoint URL:** `GET https://liguemagnus.com/rencontre/{game_id}/`
 
@@ -138,9 +138,9 @@ Game roster from the game sheet: one row per dressed player, with the person id,
 | `player_name` | String | Player name (SURNAME First). |
 | `jersey_number` | String | Jersey number worn in this game (string as published). |
 | `registered_jersey_number` | String | Registered jersey number of the person; can differ from the one worn. |
-| `licence_number` | String | FFHG licence number (string; keeps leading zeros). |
+| `licence_number` | String | FFHG license number (string; keeps leading zeros). |
 | `position_code` | String | Position code: A (attaquant), D (défenseur), GB (gardien de but). |
-| `position` | String | Position in English: forward, defence or goalie. |
+| `position` | String | Position in English: forward, defense or goalie. |
 | `captaincy` | String | C (captain) or A (alternate captain); null otherwise. |
 | `is_mvp` | Boolean | Whether the player was named his team's MVP of the game. |
 | `photo_url` | String | Photo thumbnail URL of the player. |
@@ -188,7 +188,7 @@ Play-by-play from the game sheet: goals, penalties, shots, faceoffs, goalie chan
 | `game_seconds` | Int64 | Elapsed game seconds (the sheet's temps). |
 | `team_id` | Int64 | Team id of the event's team (Int64; for a faceoff, the winning team). |
 | `team_abbreviation` | String | Abbreviation of the event's team. |
-| `player_id` | Int64 | Person id (Int64, stable across games) of the acting player; the scorer, the shooter, the penalised player or the faceoff winner. Null on goalie changes, timeouts and bench penalties. |
+| `player_id` | Int64 | Person id (Int64, stable across games) of the acting player; the scorer, the shooter, the penalized player or the faceoff winner. Null on goalie changes, timeouts and bench penalties. |
 | `player_name` | String | Name of the acting player (SURNAME First). |
 | `assist1_player_id` | Int64 | Person id of the first assist on a goal (Int64). |
 | `assist1_player_name` | String | Name of the first assist on a goal. |

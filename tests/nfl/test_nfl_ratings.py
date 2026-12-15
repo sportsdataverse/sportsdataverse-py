@@ -280,7 +280,7 @@ def _competitive_plays(extra_rows=None):
 def _mini_plays():
     # Home venue is balanced across teams: with a single fixed home team the
     # UNPENALIZED home column is collinear with that team's offense indicator,
-    # and the ridge (which only penalises team coefficients) lets HFA absorb
+    # and the ridge (which only penalizes team coefficients) lets HFA absorb
     # the whole signal -- team coefs shrink to ~0 and ordering is undefined.
     rows = []
     for _ in range(30):
@@ -382,7 +382,7 @@ def test_ratings_config_rejects_a_negative_home_prior_weight():
 def test_the_prior_weight_tapers_to_exactly_zero_at_the_last_regular_season_game(season, weeks, games):
     cfg = RatingsConfig()
     assert npc.nfl_regular_season_weeks(season) == weeks
-    assert npc.nfl_regular_season_games(season) == games  # 2022: BUF-CIN cancelled
+    assert npc.nfl_regular_season_games(season) == games  # 2022: BUF-CIN canceled
     w = [npc.hfa_prior_weight(season, n, cfg) for n in range(games + 5)]  # past it: playoff games
     assert w[0] == cfg.hfa_prior_games
     assert all(a > b for a, b in zip(w[: games + 1], w[1 : games + 1]))  # strictly down to the end

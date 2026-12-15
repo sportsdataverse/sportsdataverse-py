@@ -495,7 +495,7 @@ def _play_type_label(r: "dict[str, Any]", return_td: bool = False) -> str:
     """Map the NCAA structural play_type to the cfbfastR play_type vocabulary.
 
     ``return_td``: a touchdown scored by the team NOT in possession at the snap
-    (for a kickoff: by the receiving team), labelled the way cfbfastR does.
+    (for a kickoff: by the receiving team), labeled the way cfbfastR does.
     """
     pt, td = r["play_type"], bool(r["is_touchdown"])
     blocked = "blocked" in (r["play_text"] or "").lower()

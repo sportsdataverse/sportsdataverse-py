@@ -201,7 +201,7 @@ easl_player:
   dob: Date of birth, 'YYYY-MM-DD' (a public biography field; 1980-10-05 to 2023-10-16
     in the data, so the latest values are implausible); 5 players have none.
   gender: MALE on all 552 rows.
-  height_cm: Height in centimetres; 43 of 552 players have none.
+  height_cm: Height in centimeters; 43 of 552 players have none.
   height_feet: 'Not yet populated upstream: null in every full body observed (2026-10-12),
     so its meaning is unverified; the 2026-27 bodies start filling some of these columns,
     so it is typed from its family (String).'
@@ -218,7 +218,7 @@ easl_player:
   nationality: ISO 3166-1 alpha-3 code of the player's nationality; 36 codes occur,
     KOR 119, USA 102, JPN 81, PHL 80, TWN 61, CHN 22, MNG 16, HKG 15, MAC 13 ('PHI'
     also appears once, a non-ISO spelling of PHL).
-  organization_id: 'DataCore organisation id: b1e0z (EASL).'
+  organization_id: 'DataCore organization id: b1e0z (EASL).'
   player_id: 'playerId: DataCore person UUID v1 (key space: EASL persons, the same
     id as the box score''s `personId`; joins /players, leaders and play-by-play players).
     Not a team id.'
@@ -606,7 +606,7 @@ easl_players:
     in the data, so the latest values are implausible); 5 players have none. Null
     on some rows.
   gender: MALE on all 552 rows.
-  height_cm: Height in centimetres; 43 of 552 players have none. Null on some rows.
+  height_cm: Height in centimeters; 43 of 552 players have none. Null on some rows.
   height_feet: Height in feet and inches as a string (6'9); null for most players.
   jersey_number: Jersey number as a string. Present ONLY in the roster variant of
     /players (seasonId + teamId) and on /players/{playerId}; missing from the unfiltered
@@ -619,7 +619,7 @@ easl_players:
   nationality: ISO 3166-1 alpha-3 code of the player's nationality; 36 codes occur,
     KOR 119, USA 102, JPN 81, PHL 80, TWN 61, CHN 22, MNG 16, HKG 15, MAC 13 ('PHI'
     also appears once, a non-ISO spelling of PHL).
-  organization_id: 'DataCore organisation id: b1e0z (EASL).'
+  organization_id: 'DataCore organization id: b1e0z (EASL).'
   player_id: 'playerId: DataCore person UUID v1 (key space: EASL persons, the same
     id as the box score''s `personId`; joins /players, leaders and play-by-play players).
     Not a team id.'
@@ -746,7 +746,7 @@ easl_seasons:
   gender: MALE (EASL is a men's competition).
   name: Season label ('EASL 24-25' = 2024-25).
   name_latin: Season label in Latin script; null on some seasons.
-  organization_id: 'DataCore organisation id of the league: b1e0z (EASL) on every
+  organization_id: 'DataCore organization id of the league: b1e0z (EASL) on every
     row.'
   profile_id: DataCore profile UUID v1 of the competition (joins nothing in this API).
   representation: CLUB (club teams, not national teams).
@@ -836,7 +836,7 @@ easl_team:
   name_native: 'Alternative name: the native-script name of some Japanese clubs (for
     example 宇都宮ブレックス for Utsunomiya Brex), blank for most clubs; for players it usually
     equals nameFullLocal. Despite the field name it is not always Latin script.'
-  organization_id: 'DataCore organisation id: b1e0z (EASL).'
+  organization_id: 'DataCore organization id: b1e0z (EASL).'
   primary_color: 'Not yet populated upstream: null in every full body observed (2026-10-12),
     so its meaning is unverified; the 2026-27 bodies start filling some of these columns,
     so it is typed from its family (String).'
@@ -1773,10 +1773,10 @@ easl_teams:
     example 宇都宮ブレックス for Utsunomiya Brex), blank for most clubs; for players it usually
     equals nameFullLocal. Despite the field name it is not always Latin script. Null
     on some rows.'
-  organization_id: 'DataCore organisation id: b1e0z (EASL).'
-  primary_color: Club colour as a 6-digit hex string without '#'; '000000' is a placeholder
+  organization_id: 'DataCore organization id: b1e0z (EASL).'
+  primary_color: Club color as a 6-digit hex string without '#'; '000000' is a placeholder
     on several clubs.
-  secondary_color: Club colour as a 6-digit hex string without '#'; '000000' is a
+  secondary_color: Club color as a 6-digit hex string without '#'; '000000' is a
     placeholder on several clubs.
   standard: 'Competition standard: ELITE.'
   status: ACTIVE for teams in the current season (the only ones /teams lists), INACTIVE
@@ -1786,7 +1786,7 @@ easl_teams:
     play-by-play teams). Not a player id.'
   team_row_id: The sync server's own integer row id of the team (not a DataCore id;
     inactive teams interleave, so ids of /teams rows have gaps).
-  tertiary_color: Club colour as a 6-digit hex string without '#'; '000000' is a placeholder
+  tertiary_color: Club color as a 6-digit hex string without '#'; '000000' is a placeholder
     on several clubs.
   twitter_username: Club X / Twitter handle; most clubs have none. Null on some rows.
   updated_at: When the sync server last synced the row, ISO 8601 with milliseconds

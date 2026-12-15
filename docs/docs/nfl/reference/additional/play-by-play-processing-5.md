@@ -368,7 +368,7 @@ A polars DataFrame, one row per play (plus, while `summary.phase` is `INGAME`, o
 | `punt_wp_diff` | Float64 |  |
 | `fg_wp_diff` | Float64 |  |
 | `fourth_down_recommendation` | String |  |
-| `play_type_nfl` | String | nflverse NFL play type (PASS, RUSH, SACK, INTERCEPTION, KICK_OFF, PENALTY, TIMEOUT, ...) -- the Shield feed's playType with an intercepted pass labelled INTERCEPTION, as nflverse labels it. |
+| `play_type_nfl` | String | nflverse NFL play type (PASS, RUSH, SACK, INTERCEPTION, KICK_OFF, PENALTY, TIMEOUT, ...) -- the Shield feed's playType with an intercepted pass labeled INTERCEPTION, as nflverse labels it. |
 | `drive` | Int64 | Numeric drive number in the game. |
 | `aborted_play` | Int64 | Binary indicator (1/0) that the play description contains "Aborted" (a botched snap or exchange), nflfastR's clean_pbp rule. |
 | `success` | Float64 | Binary indicator whether epa > 0 in the given play. |

@@ -144,7 +144,7 @@ _RETRYABLE_STATUS = frozenset({403, 408, 429, 500, 502, 503, 504})
 _PERMANENT_403_HOSTS = frozenset({"api.nfl.com", "premium.pff.com", "comp.uefa.com", "kenpom.com", "herhoopstats.com"})
 
 # Total seconds one ``download`` call may sleep between retries (A-N11).
-# ``_MAX_RETRY_AFTER`` bounds ONE honoured ``Retry-After``; without a total, four of
+# ``_MAX_RETRY_AFTER`` bounds ONE honored ``Retry-After``; without a total, four of
 # them parked a call for 8 minutes that ``timeout`` does not bound. A retry whose wait
 # would cross it is not made: the last response is returned (or the last error raised).
 _MAX_TOTAL_RETRY_WAIT = 180.0
@@ -154,7 +154,7 @@ _LONG_RETRY_WAIT = 10.0
 
 # Status retries reuse the loop but get their OWN small cap so a genuinely
 # permanent 403/forbidden can't spin the full ``num_retries`` (16 requests /
-# ~51s) before returning — and so we don't hammer a host already signalling
+# ~51s) before returning — and so we don't hammer a host already signaling
 # "back off." Connection-exception retries still use the full ``num_retries``.
 _MAX_STATUS_RETRIES = 4
 
@@ -379,7 +379,7 @@ class _Unset:
 
     ``timeout=None`` is meaningful to ``requests``: it means *no* timeout, wait
     forever. Defaulting the parameter to ``None`` would have quietly reinterpreted
-    that as "use 30s", changing behaviour for any caller who passed it deliberately.
+    that as "use 30s", changing behavior for any caller who passed it deliberately.
     No caller in this repo does -- both variable call sites are typed ``int`` -- but
     ``download`` is public API, so the two cases stay distinguishable.
     """
@@ -510,7 +510,7 @@ def download(
         Precedence for ``timeout`` / ``num_retries`` is **explicit argument >
         environment > default**. The environment is read at CALL time, not import
         time, so a test or CI step can set it after the module is imported. A
-        malformed or non-positive env value is ignored in favour of the default
+        malformed or non-positive env value is ignored in favor of the default
         rather than raising -- this runs on every request, so a typo must not take
         the process down.
 
@@ -562,7 +562,7 @@ def download(
         .. _httpx: https://www.python-httpx.org
     """
     # Resolve HERE, not in the signature: reading the env at call time means a test
-    # (or a CI step) can set it after import and still be honoured. Precedence is
+    # (or a CI step) can set it after import and still be honored. Precedence is
     # explicit argument > environment > default. Only an OMITTED argument consults
     # the environment -- an explicit ``timeout=None`` still means "no timeout" and
     # is forwarded to requests unchanged.
@@ -630,7 +630,7 @@ def download(
     permanent_403 = urlsplit(str(url)).hostname in _PERMANENT_403_HOSTS
     for attempt in range(attempts):
         # A connection error must not reuse the previous attempt's response: its Retry-After would
-        # be honoured again and spend the wait budget on a stale answer.
+        # be honored again and spend the wait budget on a stale answer.
         response = None
         try:
             send = session.post if body else session.get
@@ -1017,7 +1017,7 @@ class ColumnJanitor:
 
     Importing ``sportsdataverse`` registers it. ``clean_names()`` snake-cases every column with
     :func:`underscore`; ``to_pascal_case`` / ``to_camel_case`` / ``to_kebab_case`` are deprecated
-    (0.2.0; removed in 0.4.0) in favour of ``df.rename`` with :func:`camelize` / :func:`kebabize`.
+    (0.2.0; removed in 0.4.0) in favor of ``df.rename`` with :func:`camelize` / :func:`kebabize`.
 
     Example:
         Snake-case a frame's columns::

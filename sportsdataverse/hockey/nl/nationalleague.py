@@ -458,7 +458,7 @@ def nl_lineups(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """One game's lineups: every dressed player by unit, with licence number, position and line.
+    """One game's lineups: every dressed player by unit, with license number, position and line.
 
     Endpoint: ``GET https://www.nationalleague.ch/api/games/{game_id}``
     Example URL: https://www.nationalleague.ch/api/games/20261105000325
@@ -626,7 +626,7 @@ def nl_shots(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """One game's shot attempts with rink location (metres) and expected goals (xG); NL games only.
+    """One game's shot attempts with rink location (meters) and expected goals (xG); NL games only.
 
     Endpoint: ``GET https://www.nationalleague.ch/api/games/{game_id}``
     Example URL: https://www.nationalleague.ch/api/games/20261105000325
@@ -878,7 +878,7 @@ def nl_player_season(
     Example URL: https://www.nationalleague.ch/api/player/305519?season=2026&phase=4940
 
     Args:
-        player_id: SIHF licence number (player_id in nl_player_stats; joins the sihf family's player_id), e.g. 305519.
+        player_id: SIHF license number (player_id in nl_player_stats; joins the sihf family's player_id), e.g. 305519.
         season: Omitted = the current season: /player/305519 without it answered 2027 (gp 7; 51 for season=2026). Season END year: `2026` = 2025/26. Diffing 2026 vs 2027 changes every list, and /player/{playerId} gp (51 vs 7), so it scopes. Lists are served for 2019-2027 (the app's season picker, /api/content/metadata `seasons`) and patchily before: 2012 and 2017 answered, 2010/2014/2015/2016/2018 answered `[]` (probed 2026-10-12).
         phase: SIHF phase id (see x-phase-ids). On /player, omitting it served the regular season (byte-identical to phase=4940); that default is assumed but unverified on this route. Phase ids change every season; whether the metadata ids apply to 2027 is unverified.
         return_parsed: parse the payload through parse_nationalleague_player_stats -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.

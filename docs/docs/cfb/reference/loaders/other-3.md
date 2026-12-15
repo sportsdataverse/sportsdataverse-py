@@ -162,7 +162,7 @@ load_cfb_adjusted_breakdowns(seasons=2024)
 Release: [cfb_special_teams_phase](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/cfb_special_teams_phase) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/cfb_special_teams_phase/cfb_special_teams_phase_{season}.parquet`
 
 :::caution[Coverage]
-Every phase is low-reliability on one season (shrunk split-half .19-.41 on 2014-2023). Kick returns are labelled noisier: the one phase whose shrunk value is less reliable split-half than its raw value on 2014-2023 (.259 vs .267), so read a kick return value or rank as a weak signal. A team with no opportunity in a phase (or no rated FG attempt) gets a trailing rank with no meaning: filter on the phase's _n (or fg_att) not null.
+Every phase is low-reliability on one season (shrunk split-half .19-.41 on 2014-2023). Kick returns are labeled noisier: the one phase whose shrunk value is less reliable split-half than its raw value on 2014-2023 (.259 vs .267), so read a kick return value or rank as a weak signal. A team with no opportunity in a phase (or no rated FG attempt) gets a trailing rank with no meaning: filter on the phase's _n (or fg_att) not null.
 :::
 
 ### Returns {#load_cfb_special_teams_phase-returns}
@@ -190,7 +190,7 @@ Every phase is low-reliability on one season (shrunk split-half .19-.41 on 2014-
 | `punt_return_rank` | Float64 | Rank of punt_return_epa_shrunk among the season's rated teams (highest = 1, ties averaged); a team with no opportunity gets a trailing rank with no meaning, so filter on punt_return_n not null. |
 | `kick_return_n` | Int64 | Opportunities in the phase: opponent kickoffs received with EPA outside garbage time (the n in the shrinkage); null when none. |
 | `kick_return_epa_raw` | Float64 | Raw value: the receiving team's EPA per kickoff received, mean over its opportunities outside garbage time; null when none. |
-| `kick_return_epa_shrunk` | Float64 | Display value: kick return EPA per opportunity shrunk toward the season's league mean of the phase by n / (n + 119.5); null when none. Labelled noisier: kick returns are the one phase whose shrunk value was less reliable split-half than the raw value on 2014-2023 (.259 vs .267), so read it as a weak signal. |
+| `kick_return_epa_shrunk` | Float64 | Display value: kick return EPA per opportunity shrunk toward the season's league mean of the phase by n / (n + 119.5); null when none. Labeled noisier: kick returns are the one phase whose shrunk value was less reliable split-half than the raw value on 2014-2023 (.259 vs .267), so read it as a weak signal. |
 | `kick_return_epa_per_game` | Float64 | The shrunk kick return EPA per opportunity above the league mean, times the team's opportunities per game: EPA the phase adds per game; null when none. Noisier phase: see kick_return_epa_shrunk. |
 | `kick_return_rank` | Float64 | Rank of kick_return_epa_shrunk among the season's rated teams (highest = 1, ties averaged); a team with no opportunity gets a trailing rank with no meaning, so filter on kick_return_n not null. Noisier phase: see kick_return_epa_shrunk. |
 | `st_epa_per_game` | Float64 | Special-teams EPA per game: the sum of the four phases' per-game values (a phase with no opportunities adds 0), kick returns included. Field goals are not included. |

@@ -387,7 +387,7 @@ def _repair_entities(text: str) -> str:
 
 #: A stated yardage: "no gain", "12 yds", "a loss of 9 yards", "-2 yards", "a 25 yard touchdown".
 #: The unit is required, so a spot ("to the Bayl 24") is never read as yardage, and a spot that
-#: does carry one ("to the 50 yard line") is recognised and refused.
+#: does carry one ("to the 50 yard line") is recognized and refused.
 _STATED_YARDS_RE = r"(?i)(no gain)|(loss of )?(-)?(\d+)[\s-]*(?:yds?|yards?)\b(\s+line)?"
 
 #: A loss stated after the number -- ESPN's 2021+ vendor text, "rush middle for 3 yards loss", "caught
@@ -1075,7 +1075,7 @@ def _ot_end_state_wp(play_df, naive: bool):
     overtime rules value them: a finished possession at the end margin, or a
     touchdown whose try is still to come. Since 2014 ESPN puts the try on the
     touchdown row (``pointAfterAttempt``, and the end margin moves 7 or 8), and then
-    the realised margin is what the possession ended at. Possession changes borrow
+    the realized margin is what the possession ended at. Possession changes borrow
     the next row instead.
     """
     kept = (pl.col("start.pos_team.id") == pl.col("end.pos_team.id")).fill_null(False)
@@ -1125,8 +1125,8 @@ def _type_espn_scored_rows(play_df: pl.DataFrame) -> pl.DataFrame:
     """Type the rows ESPN scored that no text rule did: the score kind and side from the row.
 
     The last pass of the play-type fixes. A row ESPN marks ``scoringPlay`` whose type is still
-    not a score realised the play's model end state instead of the points. Who scored is the
-    start team's margin change on the row: +6 to +8 the offence, -6 to -8 the defence, +3 a
+    not a score realized the play's model end state instead of the points. Who scored is the
+    start team's margin change on the row: +6 to +8 the offense, -6 to -8 the defense, +3 a
     field goal. Where ESPN's scoreboard does not move on the row (2006-11 feeds freeze it
     across a pick-six) the play family says, if the text or ESPN's ``scoringType`` says
     touchdown. On the 20,080 finals of 2004-26 that is ~650 rows, among them frozen-board
@@ -1164,7 +1164,7 @@ def _type_espn_scored_rows(play_df: pl.DataFrame) -> pl.DataFrame:
     fam_fumble = tx.str.contains(r"(?i)fumble")
     fam_pass = ty.str.contains(r"(?i)^pass|reception|completion") | tx.str.contains(r"(?i)\bpass(?:ed)?\b")
     fam_rush = ty.is_in(["Rush", "Sack"]) | tx.str.contains(r"(?i)\brush|\brun\b|\bsacked\b|\bscrambl")
-    # the defence's plays: an interception, its fumble recovery, a blocked kick returned
+    # the defense's plays: an interception, its fumble recovery, a blocked kick returned
     defence_family = (
         fam_int
         | (ty == "Fumble Recovery (Opponent)")
@@ -1195,7 +1195,7 @@ def _type_espn_scored_rows(play_df: pl.DataFrame) -> pl.DataFrame:
         )
         .when(scored & defence & fam_kick)
         .then(pl.lit("Kickoff Team Fumble Recovery Touchdown"))
-        # the defence scores on a rush or pass only through a turnover: a fumble, or a sack's
+        # the defense scores on a rush or pass only through a turnover: a fumble, or a sack's
         # (2005-07: "Joel Klatt sacked by Stryker Sulak at the Colo 0 for a loss of 8 yards.");
         # "run for 3 yds for a TD" with the runner's margin falling is left as it is
         .when(
@@ -1230,7 +1230,7 @@ _TRY_TYPES = (
     "Two Point Pass",
     "Two Point Rush",
     "Blocked PAT",
-    # the defence returning the try for two is still a try: without this the model scored
+    # the defense returning the try for two is still a try: without this the model scored
     # the kicking team's snap from the 3 as first-and-goal (EP ~5.7) and the -2 EP_end made
     # it EPA ~-7.7
     "Defensive 2pt Conversion",
@@ -1282,7 +1282,7 @@ def _penalty_typed_try() -> pl.Expr:
     return ((pl.col("period") >= 5) & (t == "Penalty") & prev.str.contains("Touchdown") & attempt).fill_null(False)
 
 
-#: The text of a try the defence returned for two, whatever ESPN typed the row. Shapes,
+#: The text of a try the defense returned for two, whatever ESPN typed the row. Shapes,
 #: all 2007-13 (2014+ ESPN types the row "Defensive 2pt Conversion" itself): "... returned
 #: for 2-point defensive conversion by X", "... returned by X for defensive PAT", "...
 #: returned for 2 defensive point conversion by X" (2008), "Blocked PAT returned by X for a
@@ -1302,9 +1302,9 @@ def _ot_no_touchdown_before(columns) -> pl.Expr:
     The season's rule set (:data:`~sportsdataverse.cfb.model_vars.OT_SHOOTOUT_FROM_PERIOD`)
     decides: none before 2019; in 2019-20 every period from the fifth overtime (period 9) on,
     from 2021 every period from the third (period 7) on. ESPN's period label is not reliable
-    in overtime, so a shootout-era row labelled earlier also counts when its last play
+    in overtime, so a shootout-era row labeled earlier also counts when its last play
     (dead-ball rows skipped) was not a touchdown: 401628439 (2024) files its attempts as
-    period 5. And a row labelled inside the shootout counts even after a touchdown, which
+    period 5. And a row labeled inside the shootout counts even after a touchdown, which
     ESPN files out of order (401112489's winning try, period 10, follows the two
     second-overtime touchdowns). A touchdown ESPN typed as the play ("... fumbled, recovered
     by Navy Jake Zuzek in the end zone for a TD", typed "Rush", 322802005 in overtime)
@@ -1722,7 +1722,7 @@ def _apply_wp_derivation(play_df, wp_before_raw, wp_touchback_raw, wp_after_raw,
             #
             # Left uncorrected these are not small errors. 515 of the 867 published a
             # |WPA| above 0.5 -- wp 0.020 -> 0.982 on an unsportsmanlike-conduct flag --
-            # and the subset's mean WPA sat at +0.145 where WPA should centre on zero.
+            # and the subset's mean WPA sat at +0.145 where WPA should center on zero.
             # Taking lead_wp_before unflipped leaves 6 above 0.5 and a mean of +0.011.
             #
             # Scoring plays follow the same rule (the NFL twin in nfl/ep_wp.py already
@@ -2072,7 +2072,7 @@ _DEGENERATE_END_TYPES_RE = r"^(?:Rush|Pass|Pass Reception|Pass Incompletion|Pass
 #: a row that follows a play without being a scrimmage snap of the team that ran it
 _NOT_A_SNAP_RE = r"(?i)kickoff|onside|extra point|two.point|2pt|coin toss"
 
-#: ESPN's down-and-distance text for a ``start.distance`` of 0 that is not labelled
+#: ESPN's down-and-distance text for a ``start.distance`` of 0 that is not labeled
 #: "Goal", and the "at <spot>" tail both texts share.
 #: Play types after which the next snap starts a new series.
 _POSSESSION_END_RE = (
@@ -2461,13 +2461,13 @@ def _parse_penalty_spot(row):
 _RECOVERY_TOKEN_RE = re.compile(r"(?i)recovered by\s+(?:the\s+)?([A-Za-z&][A-Za-z&.'\-]*)")
 #: 2004-06 texts name the recoverer and put the school in parentheses after the
 #: name: "recovered by Omar Jacobs (BGSU)". Matched on the text after the token.
-#: The run of capitalised words starting at the token ("AlbSt Kimar Martin", "Troy Smith").
+#: The run of capitalized words starting at the token ("AlbSt Kimar Martin", "Troy Smith").
 _CAPITALISED_RUN_RE = re.compile(r"[A-Z][A-Za-z&.'\-]*(?:\s+[A-Z][A-Za-z&.'\-]*){0,2}")
 _RECOVERER_TEAM_PAREN_RE = re.compile(r"[A-Za-z.' \-]{0,40}?\(([A-Za-z&.]{2,10})\)")
 
 
 def _is_plain_word(tok):
-    """A capitalised lower-case word ("Omar", "Tenn"), as opposed to a vendor code ("AlbSt", "SFLA")."""
+    """A capitalized lower-case word ("Omar", "Tenn"), as opposed to a vendor code ("AlbSt", "SFLA")."""
     return len(tok) > 1 and tok[0].isupper() and tok[1:].islower()
 
 
@@ -2479,12 +2479,12 @@ def _recovery_token_side(tok, row, *, paren=False):
     a penalty team token. Two token shapes get a stricter score, because the
     loose letter-subsequence tier misreads them:
 
-    * a plain capitalised word may be the recoverer's first name ("recovered
+    * a plain capitalized word may be the recoverer's first name ("recovered
       by Omar Jacobs"): it matches exactly, by prefix ("Houst"), as the mascot
       ("Hilltoppers"), or as a vowel-dropped spelling of the school name itself
       ("Eastrn", "Prdue", "Lvile"). "Omar" fits only by reaching into the mascot
       ("OKLAHOMA" + "SOONERS"), so it charges no one.
-    * a 2004-06 parenthesised code ("(OSU)" for Oregon State) is an initialism:
+    * a 2004-06 parenthesized code ("(OSU)" for Oregon State) is an initialism:
       it matches exactly, by mascot, by prefix only from three letters ("(GA)"
       is Georgia, though Georgia Southern's abbreviation GASO starts with it),
       then by initialism on a tie. "OSU" is also a letter subsequence of
@@ -2529,7 +2529,7 @@ def _parse_recovery_sides(row):
 
     One entry per clause (a ball that changes hands twice has two), each
     ``"home"`` / ``"away"`` or None when the clause names no team. A
-    parenthesised school after the recoverer's name ("recovered by Omar Jacobs
+    parenthesized school after the recoverer's name ("recovered by Omar Jacobs
     (BGSU)") is preferred to the first word when it names a side. Reads the overturn-stripped text in
     ``row["_clean_text"]`` and the team name columns. Measured on the published
     2010 / 2016 / 2022 seasons, resolving mixed-case tokens lifts team
@@ -2551,7 +2551,7 @@ def _parse_recovery_sides(row):
         run = _CAPITALISED_RUN_RE.match(text, m.start(1))
         words = run.group(0).split() if run else [tok]
         if len(words) == 2 and not tok.isupper():
-            # Exactly two capitalised words then a clause ("recovered by Troy Smith at the ...")
+            # Exactly two capitalized words then a clause ("recovered by Troy Smith at the ...")
             # is the recoverer's name, not school + player ("recovered by AlbSt Kimar Martin").
             # It names a team only as a whole school spelling ("Eastrn Michigan").
             sides.append(_two_word_school_side("".join(words), row))
@@ -2585,9 +2585,9 @@ def _jersey_key(jersey, first, last, *, initial=True):
 
 
 #: A name as the 2025+ vendor text writes it: "B.Mohr", "M.Abou Jaoude", "J.van den Berg", "A.Holmes Jr.",
-#: "R.Aguirre, Jr.". A suffix, a lowercase particle or a capitalised word continues it; any other word ends it
+#: "R.Aguirre, Jr.". A suffix, a lowercase particle or a capitalized word continues it; any other word ends it
 #: ("PENALTY", "and", "for", "return"), as do a comma (other than before a suffix), a period and "(". In the 2025-26
-#: text the only multi-word surname it reads is "Abou Jaoude"; a capitalised clause word straight after a name
+#: text the only multi-word surname it reads is "Abou Jaoude"; a capitalized clause word straight after a name
 #: ("B.Mohr End Of Play", no comma) would join it, and none does.
 _JERSEY_FORM_NAME = (
     r"[A-Za-z]\.\s?[A-Za-z][A-Za-z'\-]*"
@@ -2600,7 +2600,7 @@ _QB_HURRY_JERSEY_RE = (
     rf"(?:\s+and\s+#(?P<jersey2>\d{{1,2}})\s+(?P<name2>{_JERSEY_FORM_NAME}))?"
 )
 #: The pre-2014 form, a full name: "hurried by Kalvin Cressel.", "hurried by T.J. Greenstone.". Two to four
-#: capitalised words, so "hurried by Team.", "hurried by PENALTY SYR ..." and the 2022-24 "hurried by HARVEY,
+#: capitalized words, so "hurried by Team.", "hurried by PENALTY SYR ..." and the 2022-24 "hurried by HARVEY,
 #: Jahfari" give no name.
 _QB_HURRY_FULL_NAME_RE = r"(?i:hurried by)\s+(?P<name>[A-Z][A-Za-z.'\-]*(?:\s[A-Z][a-z][A-Za-z'\-]*){1,3})"
 
@@ -2723,7 +2723,7 @@ _END_SPOT_RE = r"(?i)to the " + _SPOT_TOKEN_RE
 
 
 def _spot_key(abbr: pl.Expr) -> pl.Expr:
-    """Normalise a text abbreviation for matching: upper-case, no spaces or dots."""
+    """Normalize a text abbreviation for matching: upper-case, no spaces or dots."""
     return abbr.str.to_uppercase().str.replace_all(r"[ .]", "")
 
 
@@ -2738,7 +2738,7 @@ def _spot_side_map(play_df: pl.DataFrame) -> pl.DataFrame:
     50 is skipped (it votes for both).
 
     Returns:
-        polars.DataFrame: ``_catch_abbr`` (normalised key) -> ``_catch_team``
+        polars.DataFrame: ``_catch_abbr`` (normalized key) -> ``_catch_team``
         (team id, same dtype as ``pos_team``); empty when the frame lacks the
         columns the vote needs.
     """
@@ -2876,9 +2876,9 @@ def _reorder_late_inserts(plays_df: pl.DataFrame) -> pl.DataFrame:
     and the EP/WP lag reads a foreign play's end state (401856766 p130: EPA +7.30 for a
     7-yard run). A row is a late insert when its sequence drops below the running maximum
     AND its clock is earlier than the previous row's. It moves to just after the last
-    unflagged row with a smaller sequence, and only when that neighbourhood is its own
+    unflagged row with a smaller sequence, and only when that neighborhood is its own
     drive (the target row or the one after it). Measured on the published seasons: 2025
-    286 better / 18 worse neighbourhoods, 2014-24 <=3 worse per season; pre-2014
+    286 better / 18 worse neighborhoods, 2014-24 <=3 worse per season; pre-2014
     ``sequenceNumber`` is not chronological and the detector is catastrophic there, so
     the pass is gated to season >= 2014 (ledger section 3.3e).
 
@@ -3031,7 +3031,7 @@ def _drop_feed_snapshot_copies(plays_df: pl.DataFrame) -> pl.DataFrame:
     disagree on ``awayScore`` in 115 plays). Only a replayed drive is touched, one where at
     least two plays other than timeouts have a later copy: a drive with a single stray copy is
     left to the adjacent-copy rule and ``_drop_espn_play_copies``, which place it by its
-    neighbours (a copy the id sort strands outside its drive goes, the one inside stays). A
+    neighbors (a copy the id sort strands outside its drive goes, the one inside stays). A
     repeated timeout goes only inside a replayed drive too: a team may call two timeouts back
     to back (icing a kicker twice; 401013351, Wisconsin at 0:03), and that pair is identical
     on every key. Rows with no text, end-of-period rows and rows at a period-edge clock (0:00 or
@@ -3099,7 +3099,7 @@ def _drop_espn_play_copies(plays_df: pl.DataFrame) -> pl.DataFrame:
       after it (2007-15). It goes; the texted twin stays.
     * **Copy outside its drive** -- the same play (drive, period, clock, start state, type and
       text) filed under a second id that the id sort puts outside its drive, where neither
-      neighbour is in that drive (401420836: an 11:58 rush among the 14:43 plays two drives
+      neighbor is in that drive (401420836: an 11:58 rush among the 14:43 plays two drives
       earlier, and a 10:44 punt after the next drive's first run). The stranded copy goes;
       the copy inside its drive stays, so a down replayed in its own drive is never touched.
       A clock that half its period's rows share (a clockless feed's 0:00, an old overtime's
@@ -3172,7 +3172,7 @@ def _drop_espn_play_copies(plays_df: pl.DataFrame) -> pl.DataFrame:
 def _drop_stranded_copies(df: pl.DataFrame, same: list[str], marker: pl.Expr) -> pl.DataFrame:
     """Drop the copy outside its drive (see :func:`_drop_espn_play_copies`).
 
-    A row goes when neither neighbour is in its drive and a row inside the drive matches it on
+    A row goes when neither neighbor is in its drive and a row inside the drive matches it on
     ``same``. A clock that half its period's rows share tells no plays apart (401327913 reads 0:00
     on 95% of its rows, and its touchback kickoffs all sit in drive 1), so such a row is never
     called a copy.
@@ -3275,7 +3275,7 @@ def _place_out_of_scheme_plays(plays_df: pl.DataFrame) -> pl.DataFrame:
 
     401425418 files a third-quarter kickoff (Q3 5:14; between the 5:20 and 5:14 plays in the
     feed) under the id ``4014254180`` among 18-digit ids, so the id sort made it the game's first
-    row. A row moves only when its id's width differs from both neighbours' AND its period breaks
+    row. A row moves only when its id's width differs from both neighbors' AND its period breaks
     the order there: a feed whose ids change width as they count (the 2025+ vendor feed) already
     runs in period order and is left alone, and a wrong period LABEL under a well-formed id
     (401628439) is not a sort problem; :func:`_warn_period_steps_back` names it.
@@ -3464,7 +3464,7 @@ from sportsdataverse.cfb.cfb_player_slots import (
     _trusted_fumble_parts,
 )
 
-#: The recoverer named after "recovered by [TEAM] [#NN]" with no jersey to anchor on: two to three capitalised
+#: The recoverer named after "recovered by [TEAM] [#NN]" with no jersey to anchor on: two to three capitalized
 #: tokens. Tried AFTER ``cfb_player_slots._RECOVERED_BY_JERSEY_RE``.
 _RECOVERED_BY_NAME_RE = (
     r"(?i)recovered by\s+(?:(?-i:[A-Z]{2,6})\s+)?(?:#\d+\s+)?((?-i:[A-Z][\w'.\-]*(?:\s[A-Z][\w'.\-]*){1,2}))"
@@ -3852,7 +3852,7 @@ def _credit_rush_to_spot_of_foul(play_df: pl.DataFrame) -> pl.DataFrame:
     for 14 yards gain (7) ... PENALTY ARK Holding ... 10 yards from ARK32 to ARK22" (ESPN's box: 7). The number is
     taken only where ESPN's ``statYardage`` agrees: on a play typed as a rush ESPN's box follows ``statYardage``
     (a carry the feed types as a penalty, ``rush`` False, is not reached here), and the parenthetical alone
-    can be wrong ("for 1 yard gain (-19)" on a fumble the defence returned, 401762869; "for 5 yards gain (10)" on a
+    can be wrong ("for 1 yard gain (-19)" on a fumble the defense returned, 401762869; "for 5 yards gain (10)" on a
     defensive foul, 401862693). On 21 rusher-games the box matched 2 before and 17 after (the rest are QBs, whose
     college box nets sack yards). Called by :func:`_credit_to_spot_of_foul`. A touchdown a penalty nullified keeps the run to the spot
     ("rush left for 14 yards gain (3) to the UMD00 TOUCHDOWN nullified by penalty", ESPN's box: 3); a NO PLAY's
@@ -4539,7 +4539,7 @@ class CFBPlayProcess(object):
         # dropping the clock clause removes 302 further rows in 19 games -- 241 in 4
         # games whose feed files the same drive twice under two drive ids (clocks 1-23s
         # apart) and 61 whose duplicate sits in the same drive (up to 244s apart, the
-        # feed re-entering the row with a neighbouring play's clock). Every one of the
+        # feed re-entering the row with a neighboring play's clock). Every one of the
         # 302 carries the same text, start state AND end.yardsToEndzone as the row it
         # duplicates; none is a real replayed down (per-season A -> new: 2004 1 -> 1,
         # 2005 5 -> 9, 2014 11 -> 12, 2019 60 -> 60, 2022 100 -> 155, 2024 30 -> 158,
@@ -4558,7 +4558,7 @@ class CFBPlayProcess(object):
                 text_dupe=pl.lit(False),
             )
             # Pre-2014 onside-kick-recovered rows ("Onside kick recovered by ...") carry the label
-            # "Kickoff Return (Defense)". Normalised here, before anything reads kickoff_vec: the
+            # "Kickoff Return (Defense)". Normalized here, before anything reads kickoff_vec: the
             # possession flip below puts pos_team on the receiving team, as for every other onside
             # kick, and the kick flags see a kickoff (renamed later, both were wrong).
             .with_columns(
@@ -4672,7 +4672,7 @@ class CFBPlayProcess(object):
             )
             .with_columns(
                 # ESPN's end.team on a scoring play is the scorer (it agrees with scoringPlays[]
-                # on every touchdown 2004-26). A row whose text is the offence's own touchdown
+                # on every touchdown 2004-26). A row whose text is the offense's own touchdown
                 # -- a rush or a pass, no turnover, return or kick in it -- but whose start.team
                 # is the other side names the wrong team at the snap (243110264 "Shelton Sampson
                 # (UW) rushed left side for a 5 yard touchdown." started as Notre Dame's;
@@ -4939,7 +4939,7 @@ class CFBPlayProcess(object):
                 # ~99, so EP_end was scored as if the offense were on its own 1-yard
                 # line after every snap and EPA ran about -2.6/play. It reached the
                 # published percentiles as a 1st-percentile early-down EPA of -2.97,
-                # roughly six times every neighbouring season.
+                # roughly six times every neighboring season.
                 #
                 # A re-scrape does NOT fix this -- the committed raw is byte-identical
                 # to what ESPN serves today. The recovery is local: `end.yard` is the
@@ -5226,10 +5226,10 @@ class CFBPlayProcess(object):
                 # The next play is trustworthy here precisely because this row describes
                 # nothing: across the 22 such rows whose next play keeps the same
                 # possession the two disagree 17 times, by a mean of 14 yards, and every
-                # disagreement checked resolves in the next play's favour ("kickoff
+                # disagreement checked resolves in the next play's favor ("kickoff
                 # MURRAY ST Penalty, Delay Of Game to the MurrS 30" holds 30 while the
                 # next snap starts at 75, Texas Tech on their own 25). This does NOT
-                # generalise to kickoff penalties whose text DOES describe a kick --
+                # generalize to kickoff penalties whose text DOES describe a kick --
                 # tested and rejected, it moves 256 of 843 rows and overwrites correct
                 # values with the next row's inherited error.
                 pl.when(
@@ -5487,7 +5487,7 @@ class CFBPlayProcess(object):
                 .alias("type.text"),
             )
             .with_columns(
-                # 2007-13 types a try the defence returned for two as the kick it started as:
+                # 2007-13 types a try the defense returned for two as the kick it started as:
                 # "extra point BLOCKED returned for 2-point defensive conversion by Leon
                 # McFadden." (Extra Point Missed), "pass attempt failed (intercepted), returned
                 # by Hamlin, M for defensive PAT." (Extra Point Good). It scored 0 or +1 for the
@@ -5506,9 +5506,9 @@ class CFBPlayProcess(object):
                 # then "fumbled, recovered by KU JONES, Emory two-point conversion rushing
                 # attempt failed; conversion is no good ...". As "Unknown" the model scored it
                 # as a scrimmage snap. Typed as the try, it moves back behind its touchdown
-                # (_place_tries_filed_after_the_kickoff) and realises nothing there, the
-                # touchdown having realised it. The only such row 2004-26; the untyped
-                # overtime copies of shootout attempts (401426542's parenthesised rows) are
+                # (_place_tries_filed_after_the_kickoff) and realizes nothing there, the
+                # touchdown having realized it. The only such row 2004-26; the untyped
+                # overtime copies of shootout attempts (401426542's parenthesized rows) are
                 # left alone.
                 .when(
                     (pl.col("type.text") == "Unknown")
@@ -5700,7 +5700,7 @@ class CFBPlayProcess(object):
                 # zero: 302602440's rushing touchdown read EP 0.1). The snap's down is the end
                 # state of the play before it when that play ended at the snap's spot (219 of
                 # the 248 such rows 2007-13, a change of possession included: ESPN's end state is
-                # already the new offence's); otherwise first down, and goal to go inside the 10.
+                # already the new offense's); otherwise first down, and goal to go inside the 10.
                 _merged_td.then(pl.when(_prev_spot_ok).then(_prev_play("end.down")).otherwise(pl.lit(1)))
                 .otherwise(pl.col("start.down"))
                 .alias("start.down"),
@@ -6476,7 +6476,7 @@ class CFBPlayProcess(object):
                 # one-row deviations in the 2004-2026 sample return to the previous score
                 # after one row, 19% after two).
                 #
-                # Each row is judged against the last ACCEPTED score. Two vectorised passes
+                # Each row is judged against the last ACCEPTED score. Two vectorized passes
                 # judged it against the feed's previous row, so the row after a reverted
                 # glitch looked like an unconfirmed rise and was reverted to the glitch:
                 # 401762835 shows 14-21 on the kickoff after BGSU ties it 21-21, and the dip
@@ -6940,9 +6940,9 @@ class CFBPlayProcess(object):
                 # Touchdown") and "... pass intercepted by #14 R.Pleasant at ARK49 #14 R.Pleasant
                 # return 49 yards to the ARK00 TOUCHDOWN" (2025+); a fumble: "... fumbled by #7
                 # at UL30 forced by #1 recovered by LT #9 at UL30 #9 return 30 yards to the UL00
-                # TOUCHDOWN" (2025+, typed "Fumble Recovery (Opponent)"). The row realised the
+                # TOUCHDOWN" (2025+, typed "Fumble Recovery (Opponent)"). The row realized the
                 # thrower's EP after a turnover (EPA about +0.5) or an offensive touchdown (+7)
-                # instead of the defence's touchdown. The text says the turnover was returned
+                # instead of the defense's touchdown. The text says the turnover was returned
                 # for the score and the thrower's margin fell by 6 or more; where ESPN's start
                 # team is the returner, the row is left as it is.
                 pl.when(
@@ -6958,13 +6958,13 @@ class CFBPlayProcess(object):
                     & (pl.col("type.text") == "Fumble Recovery (Opponent)"),
                 )
                 .then(pl.lit("Fumble Recovery (Opponent) Touchdown"))
-                # A field goal the defence returned for the score, typed as the kick: "Nico
+                # A field goal the defense returned for the score, typed as the kick: "Nico
                 # Grasu 42 yard field goal BLOCKED, Zack Follett for 65 yards return for a
                 # TOUCHDOWN." / "Ross Thevenot 46 yard field goal GOOD, Quentin Cotton for 44
                 # yards, to the Tulan 0 for a TOUCHDOWN." (2007-13, and two 2025-26 rows;
                 # ESPN's score gives the kicker nothing). As "Field Goal Good" the row
-                # realised the kicker's made field goal (EP_end 3). The blocked and missed
-                # field-goal return touchdowns are the defence's scoring types.
+                # realized the kicker's made field goal (EP_end 3). The blocked and missed
+                # field-goal return touchdowns are the defense's scoring types.
                 .when(
                     defence_scored_td
                     & pl.col("type.text").is_in(["Field Goal Good", "Field Goal Missed"])
@@ -6979,18 +6979,18 @@ class CFBPlayProcess(object):
                 # Vroman kickoff for 69 yards returned by Curtis Marsh, fumbled, recovered by
                 # Utah Elijah Wesson at the UthSt 20, Elijah Wesson for 20 yards, to the UthSt
                 # 0 for a TOUCHDOWN." The kickoff fumble rule above typed it the receiver's
-                # "Kickoff Return Touchdown", so the receiver realised the kicking team's 6.
+                # "Kickoff Return Touchdown", so the receiver realized the kicking team's 6.
                 .when(
                     defence_scored_td
                     & (pl.col("type.text") == "Kickoff Return Touchdown")
                     & (pl.col("fumble_vec") == True)  # noqa: E712
                 )
                 .then(pl.lit("Kickoff Team Fumble Recovery Touchdown"))
-                # The offence's own fumble recovered for the score: "Keenan Reynolds rush for no
+                # The offense's own fumble recovered for the score: "Keenan Reynolds rush for no
                 # gain, fumbled, recovered by Navy Jake Zuzek in the end zone for a TOUCHDOWN"
                 # (typed "Rush"; also "Pass Completion", "Fumble Recovery (Own)"). The rush and
                 # pass touchdown rules leave out every fumble, so the row kept its
-                # scrimmage type and realised the model's end state instead of the touchdown.
+                # scrimmage type and realized the model's end state instead of the touchdown.
                 .when(
                     offence_scored_td
                     & (pl.col("fumble_vec") == True)  # noqa: E712
@@ -7193,7 +7193,7 @@ class CFBPlayProcess(object):
                 # -- T/F flag conditions penalty_declined
                 # The second branch is NOT redundant: ESPN labels most penalty
                 # plays as "Penalty", but writes plenty of them onto a normally
-                # labelled play ("Pass Incompletion", "Rush"). Gating only on
+                # labeled play ("Pass Incompletion", "Rush"). Gating only on
                 # the play label missed 576 of 894 "declined" texts in 2025.
                 penalty_declined=(
                     ((pl.col("type.text") == "Penalty") | pl.col("text").str.contains("(?i)penalty"))
@@ -7426,7 +7426,7 @@ class CFBPlayProcess(object):
                     ),
                 )
                 .then(
-                    # The parenthesised form, "(15 Yards)". The prior expression here
+                    # The parenthesized form, "(15 Yards)". The prior expression here
                     # was the same ".{0,4} before yards" fragment capture the comment
                     # above records as producing garbage, and its alternation was
                     # mis-grouped besides -- group 1 exists only in the first branch, so
@@ -7600,7 +7600,7 @@ class CFBPlayProcess(object):
                 # kept for the generic labels of 2004-2013 ("Pass Completion" with "for a 44
                 # yard touchdown") but never for a return, fumble, kick or defensive type.
                 # ESPN's type alone does not catch every return TD: 2005-2007 pick-sixes
-                # are labelled "Passing Touchdown", so the text -- which says the ball was
+                # are labeled "Passing Touchdown", so the text -- which says the ball was
                 # intercepted or lost and THEN scored -- gates ahead of the label (O3).
                 pass_td=pl.when(_touchdown_negated())
                 .then(False)
@@ -7939,7 +7939,7 @@ class CFBPlayProcess(object):
                 .otherwise(None)
                 .alias("extra_point_result"),
                 # two_point_conv_result: "success" | "failure" | null (non-TD plays). The
-                # offence's result, as in nflfastR: when the defence returns the try the value
+                # offense's result, as in nflfastR: when the defense returns the try the value
                 # can be ITS two (401525860: "Two Point Rush", value 2, score +6, and a
                 # "Defensive 2pt Conversion" row next). Where the row's net points settle it -- 8
                 # (touchdown and two) or 6, either sign -- the scoreboard wins. The 2004-26 corpus has
@@ -7966,7 +7966,7 @@ class CFBPlayProcess(object):
             ]
         play_df = play_df.with_columns(scoring_exprs)
 
-        # The defence's return of a try for two, flagged (as nflverse and the NFL processor do)
+        # The defense's return of a try for two, flagged (as nflverse and the NFL processor do)
         # on the one row that carries its -2: the "Defensive 2pt Conversion" row, else a
         # touchdown row whose text folds the return in with no such row after it -- 2010's
         # "... for a TOUCHDOWN. Cam Miller extra point blocked returned by Kenny Okoro for two
@@ -9240,7 +9240,7 @@ class CFBPlayProcess(object):
             (pl.col("season") < CFB_ESPN_TRY_ON_TD_ROW_FROM)
             & (
                 pl.col("type.text").is_in(["Extra Point Good", "Extra Point Missed"])
-                # a kicked try the defence returned, retyped above; 2014+ counts it on the TD row
+                # a kicked try the defense returned, retyped above; 2014+ counts it on the TD row
                 | (
                     (pl.col("type.text") == "Defensive 2pt Conversion")
                     & pl.col("text").str.contains(r"(?i)extra point|\bpat\b").fill_null(False)
@@ -9296,11 +9296,11 @@ class CFBPlayProcess(object):
     def __add_two_point_cols(self, play_df):
         """nflfastR's ``two_point_attempt`` / ``two_point_pass`` / ``two_point_rush`` (Boolean), one row per try.
 
-        The offence's try is on its own row (a ``_TWO_POINT_TRY_TYPES`` row: 2004-13, 2020+, overtime) or folded
+        The offense's try is on its own row (a ``_TWO_POINT_TRY_TYPES`` row: 2004-13, 2020+, overtime) or folded
         into its touchdown row (2014+): "(X pass to Y for Two-Point Conversion)", "(Two-Point Run Conversion
         Failed)", the 2025+ "... TOUCHDOWN, clock 01:34 #98 R.Harris rush attempt failed", or ESPN's
         ``pointAfterAttempt`` alone. A touchdown row whose try has its own row after it leaves the try to that
-        row (282432641 writes it on both). A try the defence returned counts once: on the touchdown row when it
+        row (282432641 writes it on both). A try the defense returned counts once: on the touchdown row when it
         names the try ("Two Point Rush" / failure, 401525860), else on the "Defensive 2pt Conversion" row that
         does ("Evans, D. pass attempt failed (intercepted), returned by Hamlin, M for defensive PAT.",
         272650152). A kick returned for two is no two-point try, nor is a try a penalty wiped out (the re-try
@@ -9317,7 +9317,7 @@ class CFBPlayProcess(object):
             pl.col("pointAfterAttempt.text").cast(pl.Utf8) if "pointAfterAttempt.text" in has else pl.lit(None, pl.Utf8)
         )
         result = pl.col("two_point_conv_result") if "two_point_conv_result" in has else pl.lit(None, pl.Utf8)
-        # the offence's words: the defence's return of a kick ("... returned by Kenny Okoro for two point
+        # the offense's words: the defense's return of a kick ("... returned by Kenny Okoro for two point
         # conversion", 302450154) and a review's "(Original Play: ...)" are not the try
         words = (
             text.str.replace_all(_DEFENSIVE_TRY_RETURN, "")
@@ -9330,7 +9330,7 @@ class CFBPlayProcess(object):
             # not a bare "2 pt": "(Kyle Brindza PAT blocked, returned by defense for 2 pt conv)" is a kick
             words.str.extract(r"\(([^()]*(?:conversion|(?:two|2) pt (?:pass|rush))[^()]*)\)", 1),
             # a kick cannot be intercepted: "... for a TD, (Phil Jurkovec intercepted )" (401234597, no
-            # pointAfterAttempt; the defence's row reads only "Trey Morrison return for defensive PAT")
+            # pointAfterAttempt; the defense's row reads only "Trey Morrison return for defensive PAT")
             words.str.extract(r"\(([^()]*\bintercepted\b[^()]*)\)", 1),
             # the whole sentence, so a 2004-13 passer written before the words is read: "... for a
             # TOUCHDOWN. Graham Harrell pass to Detron Lewis two-point conversion GOOD."
@@ -9932,7 +9932,7 @@ class CFBPlayProcess(object):
                 # R834-7: possession, not the fumble attribution, which called 401856674165, the
                 # retained-fumble companion row of 401856674175, lost until EX-3.4-d) and the same team snaps next,
                 # that snap's start IS this play's end (yardLine and yard too). The same-team check is
-                # a defence if change_of_pos_team is wrong at source; no corpus row decides it today
+                # a defense if change_of_pos_team is wrong at source; no corpus row decides it today
                 # (registry: retired cfb-supp002-no-same-team-check). The next snap must be in the same
                 # period or the same half of regulation, both rows in regulation (_in_same_half, R905-2,
                 # WB-cfb-4: an overtime period hands the ball back to the team that just had it; it moves 0 rows
@@ -10136,7 +10136,7 @@ class CFBPlayProcess(object):
         )
         play_df = play_df.with_columns(
             # a fourth-down play that did not convert would have been the other
-            # team's ball: out of scope rather than modelled
+            # team's ball: out of scope rather than modeled
             _cf_ok=_cf_scope.and_(pl.col("_cf_play_yards").is_not_null()).and_(
                 (pl.col("_cf_converted") == True).or_(pl.col("start.down") < 4),
             ),
@@ -10233,7 +10233,7 @@ class CFBPlayProcess(object):
         # Conversion Failed)" (2014-26), and 2014's "(Two pt pass, X pass to Y GOOD)" / "(Two
         # pt rush, X GOOD)" (37 rows, all good; ESPN's score +8), which name no "conversion"
         # and took the 6.92 unknown. Not a bare "2 pt": 400547980's "PAT blocked, returned by
-        # defense for 2 pt conv" is the defence's two.
+        # defense for 2 pt conv" is the defense's two.
         two_pt_named = _lower.str.contains(r"(?i)conversion|(?:two|2) pt (?:pass|rush)")
         two_pt_failed = two_pt_named.and_(_lower.str.contains(r"(?i)failed"))
         two_pt_good = two_pt_named.and_(_lower.str.contains(r"(?i)failed") == False)
@@ -10323,7 +10323,7 @@ class CFBPlayProcess(object):
                 # Defense TD
                 .when(pl.col("type.text").is_in(defense_score_vec))
                 .then(-6.92)
-                # Offense TD + a try the defence returned for two, folded into the row
+                # Offense TD + a try the defense returned for two, folded into the row
                 # (defensive_two_point_conv above): 6 - 2
                 .when(
                     (pl.col("type.text").is_in(offense_score_vec)).and_(pl.col("defensive_two_point_conv") == True)  # noqa: E712
@@ -10374,7 +10374,7 @@ class CFBPlayProcess(object):
                 .then(0)
                 # Two Point Pass/Rush Missed: 2004-06 "2 point pass from X to Y is no good", and
                 # 2019-26 overtime-shootout attempts "Two-Point Conversion failed" / "#1 X pass
-                # attempt failed" (14 rows, which read as good and realised 2). A shootout row
+                # attempt failed" (14 rows, which read as good and realized 2). A shootout row
                 # with no text is read from ESPN's scoringPlay.
                 .when(
                     (pl.col("type.text").is_in(["Two Point Pass", "Two Point Rush"])).and_(
@@ -10419,7 +10419,7 @@ class CFBPlayProcess(object):
                 .otherwise(pl.col("EP_end")),
             )
             .with_columns(
-                # A try row that repeats a try already realised realises nothing (EPA 0):
+                # A try row that repeats a try already realized realizes nothing (EPA 0):
                 # the row right after a touchdown whose EP_end already carries its try
                 # (2007-13: "... for a TOUCHDOWN. Two-point conversion attempt, Ben Olson
                 # pass FAILED." then the same text again as its own row, 272720204; or a
@@ -10555,7 +10555,7 @@ class CFBPlayProcess(object):
             .with_columns(
                 EPA=pl.when(pl.col("type.text").is_in(["Timeout"]))
                 .then(0)
-                # A try row realises its own result, EP_end - EP_start, whatever the clock
+                # A try row realizes its own result, EP_end - EP_start, whatever the clock
                 # or the penalty text on it: its start is pinned at 0.92 and its end is the
                 # try's points, so neither the end-of-half loss of the possession nor the
                 # EP_between of a penalty applies. 2004-13 made kicks at 0:00 booked -0.92
@@ -11194,7 +11194,7 @@ class CFBPlayProcess(object):
         # restated for the scorer. ESPN ends the touchdown at down -1 on the scorer's own 1,
         # which the model read as the scorer pinned at its goal line, so every 2004-13 try
         # started below its board (made-XP WPA median +0.016, and +0.007 on a miss). The
-        # try's wp_after is the same view with the try's realised points
+        # try's wp_after is the same view with the try's realized points
         # (_apply_wp_derivation): the touchdown, the try and the kickoff read one board, and
         # the try's WPA is its result. A try filed without a kickoff after it (overtime, the
         # end of regulation) keeps the touchdown's own end state.
@@ -11244,7 +11244,7 @@ class CFBPlayProcess(object):
             before_try.alias("_before_try"),
             (start_team == end_team).fill_null(False).alias("_kept"),
             # a two by the try row's type, or by the touchdown's own attempt text when the
-            # try that follows is the defence's (a Defensive 2pt Conversion names no attempt)
+            # try that follows is the defense's (a Defensive 2pt Conversion names no attempt)
             (
                 _next(t, dead).is_in(
                     ["Two-Point Conversion Good", "Two-Point Conversion Missed", "Two Point Pass", "Two Point Rush"]
@@ -12617,7 +12617,7 @@ class CFBPlayProcess(object):
         ("punt_block_player_name", "punt_block_player_id", "return_team"),
         ("fg_return_player_name", "fg_return_player_id", "return_team"),
         ("punt_block_return_player_name", "punt_block_return_player_id", "return_team"),
-        # ponytail: the offence's roster, so a lateral on an interception or fumble return falls back
+        # ponytail: the offense's roster, so a lateral on an interception or fumble return falls back
         # to the globally unique name. A lateral_team column if those need their side.
         ("lateral_player_name", "lateral_player_id", "pos_team"),
         # the name tiers are the hurrier's fallback: __attach_player_ids tries jersey + surname first
@@ -12775,7 +12775,7 @@ class CFBPlayProcess(object):
         present_names = [nc for nc, _, _ in self._PLAYER_ID_TEAM_MAP if nc in play_df.columns]
         if present_names:
             # 1a) shed a trailing "(TEAM)". This one is unconditional: a trailing
-            #     parenthesised team code is never part of a person's name, so
+            #     parenthesized team code is never part of a person's name, so
             #     stripping it can't destroy information.
             #
             #     The narrative-tail strip is NOT done here -- it is applied in

@@ -321,16 +321,16 @@ The 12 ACTIVE EASL teams (historical teams resolve only through easl_team).
 | `age_group` | String | Age group: SENIOR; null on some inactive teams. |
 | `gender` | String | Competition gender of the team: MALE (the EASL is a men's competition). |
 | `status` | String | ACTIVE for teams in the current season (the only ones /teams lists), INACTIVE for historical teams (only via /teams/{teamId}). |
-| `primary_color` | String | Club colour as a 6-digit hex string without '#'; '000000' is a placeholder on several clubs. |
-| `secondary_color` | String | Club colour as a 6-digit hex string without '#'; '000000' is a placeholder on several clubs. |
-| `tertiary_color` | String | Club colour as a 6-digit hex string without '#'; '000000' is a placeholder on several clubs. |
+| `primary_color` | String | Club color as a 6-digit hex string without '#'; '000000' is a placeholder on several clubs. |
+| `secondary_color` | String | Club color as a 6-digit hex string without '#'; '000000' is a placeholder on several clubs. |
+| `tertiary_color` | String | Club color as a 6-digit hex string without '#'; '000000' is a placeholder on several clubs. |
 | `logo` | String | Club logo URL on the Sportradar DataCore asset CDN (images.dc.connect.sportradar.com/b1e0z/...). |
 | `website` | String | Club website URL; most clubs have none. Null on some rows. |
 | `facebook_username` | String | Club Facebook handle; most clubs have none. Null on some rows. |
 | `twitter_username` | String | Club X / Twitter handle; most clubs have none. Null on some rows. |
 | `instagram_username` | String | Club Instagram handle; some clubs have none. Null on some rows. |
 | `wikipedia_url` | String | Not yet populated upstream: null in every full body observed (2026-10-12), so its meaning is unverified; the 2026-27 bodies start filling some of these columns, so it is typed from its family (String). |
-| `organization_id` | String | DataCore organisation id: b1e0z (EASL). |
+| `organization_id` | String | DataCore organization id: b1e0z (EASL). |
 | `created_at` | String | When the sync server inserted the row, 'YYYY-MM-DD HH:MM:SS' (a different format from updatedAt; zone unstated, UTC assumed). |
 | `updated_at` | String | When the sync server last synced the row, ISO 8601 with milliseconds and Z (UTC). |
 
@@ -387,7 +387,7 @@ One team's directory entry; resolves the historical teams easl_teams does not li
 | `twitter_username` | String | Club X / Twitter handle; most clubs have none. |
 | `instagram_username` | String | Club Instagram handle; some clubs have none. |
 | `wikipedia_url` | String | Club Wikipedia URL (DataCore column); empty for every ACTIVE team. |
-| `organization_id` | String | DataCore organisation id: b1e0z (EASL). |
+| `organization_id` | String | DataCore organization id: b1e0z (EASL). |
 | `created_at` | String | When the sync server inserted the row, 'YYYY-MM-DD HH:MM:SS' (a different format from updatedAt; zone unstated, UTC assumed). |
 | `updated_at` | String | When the sync server last synced the row, ISO 8601 with milliseconds and Z (UTC). |
 

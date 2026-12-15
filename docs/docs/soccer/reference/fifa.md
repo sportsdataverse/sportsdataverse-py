@@ -42,11 +42,11 @@ Match calendar of a competition season (first page; results and fixtures).
 | `attendance` | String | Attendance. |
 | `id_match` | String | FIFA match id (Utf8 join key). |
 | `match_day` | String | Match day (round) within the stage. |
-| `stage_name` | String | Localised stage name (e.g. First Stage), JSON list of `{Locale, Description}` objects. |
-| `group_name` | String | Localised group name (e.g. Group A), JSON list of `{Locale, Description}` objects. |
-| `competition_name` | String | Localised competition name, JSON list of `{Locale, Description}` objects. |
-| `season_name` | String | Localised season name, JSON list of `{Locale, Description}` objects. |
-| `season_short_name` | String | Localised short season name, JSON list of `{Locale, Description}` objects (often empty). |
+| `stage_name` | String | Localized stage name (e.g. First Stage), JSON list of `{Locale, Description}` objects. |
+| `group_name` | String | Localized group name (e.g. Group A), JSON list of `{Locale, Description}` objects. |
+| `competition_name` | String | Localized competition name, JSON list of `{Locale, Description}` objects. |
+| `season_name` | String | Localized season name, JSON list of `{Locale, Description}` objects. |
+| `season_short_name` | String | Localized short season name, JSON list of `{Locale, Description}` objects (often empty). |
 | `date` | String | Kick-off in UTC (ISO 8601). |
 | `local_date` | String | Kick-off in venue local time (ISO 8601; the trailing Z is not a UTC marker). |
 | `home_team_score` | Int64 | Home team: goals scored. |
@@ -69,7 +69,7 @@ Match calendar of a competition season (first page; results and fixtures).
 | `place_holder_a` | String | Draw placeholder for the home slot, e.g. A1 (group A, position 1). |
 | `place_holder_b` | String | Draw placeholder for the away slot, e.g. A2 (group A, position 2). |
 | `ball_possession` | String | Ball-possession block (null when not tracked). |
-| `officials` | String | Match officials, JSON list (OfficialId, OfficialType, IdCountry, localised Name / NameShort). |
+| `officials` | String | Match officials, JSON list (OfficialId, OfficialType, IdCountry, localized Name / NameShort). |
 | `match_status` | Int64 | Match status code (FIFA integer enum: 0 = played, 1 = to be played). |
 | `result_type` | Int64 | Result-type code (FIFA integer enum). |
 | `match_number` | Int64 | Match number within the season. |
@@ -81,7 +81,7 @@ Match calendar of a competition season (first page; results and fixtures).
 | `weather_temperature` | String | Weather: temperature (null in the captures). |
 | `weather_wind_speed` | String | Weather: wind speed (null in the captures). |
 | `weather_type` | String | Weather: condition code (null in the captures). |
-| `weather_type_localized` | String | Weather: localised condition, JSON list of `{Locale, Description}` objects. |
+| `weather_type_localized` | String | Weather: localized condition, JSON list of `{Locale, Description}` objects. |
 | `home_score` | Int64 | Home team: goals scored. |
 | `home_side` | String | Home team: side marker (null in the captures). |
 | `home_id_team` | String | Home team: FIFA team id (Utf8 join key). |
@@ -90,7 +90,7 @@ Match calendar of a competition season (first page; results and fixtures).
 | `home_tactics` | String | Home team: formation, e.g. 4-2-3-1. |
 | `home_team_type` | Int64 | Home team: team-type code (FIFA integer enum: 0 = club, 1 = national team). |
 | `home_age_type` | Int64 | Home team: age-category code (FIFA integer enum; 7 = senior). |
-| `home_team_name` | String | Home team: localised name, JSON list of `{Locale, Description}` objects. |
+| `home_team_name` | String | Home team: localized name, JSON list of `{Locale, Description}` objects. |
 | `home_abbreviation` | String | Home team: abbreviation (e.g. ARG, FWC 2026). |
 | `home_short_club_name` | String | Home team: short English team name. |
 | `home_football_type` | Int64 | Home team: football discipline code (FIFA integer enum; 0 = eleven-a-side football). |
@@ -104,21 +104,21 @@ Match calendar of a competition season (first page; results and fixtures).
 | `away_tactics` | String | Away team: formation, e.g. 4-2-3-1. |
 | `away_team_type` | Int64 | Away team: team-type code (FIFA integer enum: 0 = club, 1 = national team). |
 | `away_age_type` | Int64 | Away team: age-category code (FIFA integer enum; 7 = senior). |
-| `away_team_name` | String | Away team: localised name, JSON list of `{Locale, Description}` objects. |
+| `away_team_name` | String | Away team: localized name, JSON list of `{Locale, Description}` objects. |
 | `away_abbreviation` | String | Away team: abbreviation (e.g. ARG, FWC 2026). |
 | `away_short_club_name` | String | Away team: short English team name. |
 | `away_football_type` | Int64 | Away team: football discipline code (FIFA integer enum; 0 = eleven-a-side football). |
 | `away_gender` | Int64 | Away team: gender code (FIFA integer enum: 1 = men, 2 = women). |
 | `away_id_association` | String | Away team: three-letter code of the member association, e.g. ARG. |
 | `stadium_id_stadium` | String | Stadium: FIFA stadium id (Utf8 join key). |
-| `stadium_name` | String | Stadium: localised name, JSON list of `{Locale, Description}` objects. |
+| `stadium_name` | String | Stadium: localized name, JSON list of `{Locale, Description}` objects. |
 | `stadium_capacity` | String | Stadium: seating capacity. |
 | `stadium_web_address` | String | Stadium: website URL. |
 | `stadium_built` | String | Stadium: year built, as an ISO 8601 date. |
 | `stadium_roof` | Boolean | Stadium: whether the stadium is roofed. |
 | `stadium_turf` | String | Stadium: pitch surface (null in the captures). |
 | `stadium_id_city` | String | Stadium: city id (Utf8 join key). |
-| `stadium_city_name` | String | Stadium: localised city name, JSON list of `{Locale, Description}` objects. |
+| `stadium_city_name` | String | Stadium: localized city name, JSON list of `{Locale, Description}` objects. |
 | `stadium_id_country` | String | Stadium: three-letter FIFA country code, e.g. ARG. |
 | `stadium_postal_code` | String | Stadium: postal code. |
 | `stadium_street` | String | Stadium: street address. |
@@ -171,7 +171,7 @@ One competition by id.
 | col_name | type | description |
 |---|---|---|
 | `id_competition` | String | FIFA competition id (17 = FIFA World Cup; Utf8 join key). |
-| `name` | String | Localised name, JSON list of `{Locale, Description}` objects. |
+| `name` | String | Localized name, JSON list of `{Locale, Description}` objects. |
 | `id_confederation` | String | Confederation code (e.g. UEFA, CONMEBOL); a JSON list on competitions and seasons. |
 | `id_member_association` | String | Member-association codes (e.g. ENG), JSON list. |
 | `id_owner` | String | Code of the body that owns the competition (FIFA or a confederation). |
@@ -220,7 +220,7 @@ All FIFA competitions (first page).
 | col_name | type | description |
 |---|---|---|
 | `id_competition` | String | FIFA competition id (17 = FIFA World Cup; Utf8 join key). |
-| `name` | String | Localised name, JSON list of `{Locale, Description}` objects. |
+| `name` | String | Localized name, JSON list of `{Locale, Description}` objects. |
 | `id_confederation` | String | Confederation code (e.g. UEFA, CONMEBOL); a JSON list on competitions and seasons. |
 | `id_member_association` | String | Member-association codes (e.g. ENG), JSON list. |
 | `id_owner` | String | Code of the body that owns the competition (FIFA or a confederation). |
@@ -273,9 +273,9 @@ Matches live right now across FIFA competitions.
 | `id_season` | String | FIFA season id (285023 = FIFA World Cup 2026; Utf8 join key). |
 | `coverage_level` | Int64 | Data-coverage level of the match (integer). |
 | `id_competition` | String | FIFA competition id (17 = FIFA World Cup; Utf8 join key). |
-| `competition_name` | String | Localised competition name, JSON list of `{Locale, Description}` objects. |
-| `season_name` | String | Localised season name, JSON list of `{Locale, Description}` objects. |
-| `season_short_name` | String | Localised short season name, JSON list of `{Locale, Description}` objects (often empty). |
+| `competition_name` | String | Localized competition name, JSON list of `{Locale, Description}` objects. |
+| `season_name` | String | Localized season name, JSON list of `{Locale, Description}` objects. |
+| `season_short_name` | String | Localized short season name, JSON list of `{Locale, Description}` objects (often empty). |
 | `result_type` | Int64 | Result-type code (FIFA integer enum). |
 | `match_day` | String | Match day (round) within the stage. |
 | `match_number` | String | Match number within the season. |
@@ -296,22 +296,22 @@ Matches live right now across FIFA competitions.
 | `period` | Int64 | Match period code (FIFA integer enum). |
 | `territorial_possesion` | String | Territorial possession block (sic: the API's spelling; null in the captures). |
 | `territorial_third_possesion` | String | Territorial possession by third (sic: the API's spelling; null in the captures). |
-| `officials` | String | Match officials, JSON list (OfficialId, OfficialType, IdCountry, localised Name / NameShort). |
+| `officials` | String | Match officials, JSON list (OfficialId, OfficialType, IdCountry, localized Name / NameShort). |
 | `match_status` | Int64 | Match status code (FIFA integer enum: 0 = played, 1 = to be played). |
-| `group_name` | String | Localised group name (e.g. Group A), JSON list of `{Locale, Description}` objects. |
-| `stage_name` | String | Localised stage name (e.g. First Stage), JSON list of `{Locale, Description}` objects. |
+| `group_name` | String | Localized group name (e.g. Group A), JSON list of `{Locale, Description}` objects. |
+| `stage_name` | String | Localized stage name (e.g. First Stage), JSON list of `{Locale, Description}` objects. |
 | `officiality_status` | Int64 | Officiality code of the result (FIFA integer enum). |
 | `time_defined` | Boolean | Whether the kick-off time is confirmed. |
 | `is_updateable` | String | IsUpdateable flag from the API (null in the captures). |
 | `stadium_id_stadium` | String | Stadium: FIFA stadium id (Utf8 join key). |
-| `stadium_name` | String | Stadium: localised name, JSON list of `{Locale, Description}` objects. |
+| `stadium_name` | String | Stadium: localized name, JSON list of `{Locale, Description}` objects. |
 | `stadium_capacity` | Int64 | Stadium: seating capacity. |
 | `stadium_web_address` | String | Stadium: website URL. |
 | `stadium_built` | String | Stadium: year built, as an ISO 8601 date. |
 | `stadium_roof` | Boolean | Stadium: whether the stadium is roofed. |
 | `stadium_turf` | String | Stadium: pitch surface (null in the captures). |
 | `stadium_id_city` | String | Stadium: city id (Utf8 join key). |
-| `stadium_city_name` | String | Stadium: localised city name, JSON list of `{Locale, Description}` objects. |
+| `stadium_city_name` | String | Stadium: localized city name, JSON list of `{Locale, Description}` objects. |
 | `stadium_id_country` | String | Stadium: three-letter FIFA country code, e.g. ARG. |
 | `stadium_postal_code` | String | Stadium: postal code. |
 | `stadium_street` | String | Stadium: street address. |
@@ -333,10 +333,10 @@ Matches live right now across FIFA competitions.
 | `home_team_team_type` | Int64 | Home team: team-type code (FIFA integer enum: 0 = club, 1 = national team). |
 | `home_team_age_type` | Int64 | Home team: age-category code (FIFA integer enum; 7 = senior). |
 | `home_team_tactics` | String | Home team: formation, e.g. 4-2-3-1. |
-| `home_team_team_name` | String | Home team: localised team name, JSON list of `{Locale, Description}` objects. |
+| `home_team_team_name` | String | Home team: localized team name, JSON list of `{Locale, Description}` objects. |
 | `home_team_abbreviation` | String | Home team: abbreviation (e.g. ARG, FWC 2026). |
-| `home_team_coaches` | String | Home team: coaches, JSON list (IdCoach, IdCountry, Role, localised Name / Alias, ...). |
-| `home_team_players` | String | Home team: line-up, JSON list (IdPlayer, ShirtNumber, Status, Captain, Position, localised PlayerName, ...). |
+| `home_team_coaches` | String | Home team: coaches, JSON list (IdCoach, IdCountry, Role, localized Name / Alias, ...). |
+| `home_team_players` | String | Home team: line-up, JSON list (IdPlayer, ShirtNumber, Status, Captain, Position, localized PlayerName, ...). |
 | `home_team_bookings` | String | Home team: cards, JSON list (Card, Period, Minute, IdPlayer, IdTeam, ...). |
 | `home_team_goals` | String | Home team: goals, JSON list (Type, Period, Minute, IdPlayer, IdAssistPlayer, IdTeam, ...). |
 | `home_team_substitutions` | String | Home team: substitutions, JSON list (Period, Minute, IdPlayerOff, IdPlayerOn, Reason, ...). |
@@ -353,10 +353,10 @@ Matches live right now across FIFA competitions.
 | `away_team_team_type` | Int64 | Away team: team-type code (FIFA integer enum: 0 = club, 1 = national team). |
 | `away_team_age_type` | Int64 | Away team: age-category code (FIFA integer enum; 7 = senior). |
 | `away_team_tactics` | String | Away team: formation, e.g. 4-2-3-1. |
-| `away_team_team_name` | String | Away team: localised team name, JSON list of `{Locale, Description}` objects. |
+| `away_team_team_name` | String | Away team: localized team name, JSON list of `{Locale, Description}` objects. |
 | `away_team_abbreviation` | String | Away team: abbreviation (e.g. ARG, FWC 2026). |
-| `away_team_coaches` | String | Away team: coaches, JSON list (IdCoach, IdCountry, Role, localised Name / Alias, ...). |
-| `away_team_players` | String | Away team: line-up, JSON list (IdPlayer, ShirtNumber, Status, Captain, Position, localised PlayerName, ...). |
+| `away_team_coaches` | String | Away team: coaches, JSON list (IdCoach, IdCountry, Role, localized Name / Alias, ...). |
+| `away_team_players` | String | Away team: line-up, JSON list (IdPlayer, ShirtNumber, Status, Captain, Position, localized PlayerName, ...). |
 | `away_team_bookings` | String | Away team: cards, JSON list (Card, Period, Minute, IdPlayer, IdTeam, ...). |
 | `away_team_goals` | String | Away team: goals, JSON list (Type, Period, Minute, IdPlayer, IdAssistPlayer, IdTeam, ...). |
 | `away_team_substitutions` | String | Away team: substitutions, JSON list (Period, Minute, IdPlayerOff, IdPlayerOn, Reason, ...). |
@@ -408,11 +408,11 @@ Players matching a name (first page).
 | col_name | type | description |
 |---|---|---|
 | `id_player` | String | FIFA player id (Utf8 join key). |
-| `name` | String | Localised name, JSON list of `{Locale, Description}` objects. |
-| `alias` | String | Localised alias, JSON list of `{Locale, Description}` objects. |
+| `name` | String | Localized name, JSON list of `{Locale, Description}` objects. |
+| `alias` | String | Localized alias, JSON list of `{Locale, Description}` objects. |
 | `birth_date` | String | Date of birth (ISO 8601). |
 | `weight` | Float64 | Weight in kilograms. |
-| `height` | Float64 | Height in centimetres. |
+| `height` | Float64 | Height in centimeters. |
 | `birth_place` | String | Place of birth (a city name or a country code). |
 | `id_country` | String | Three-letter FIFA country code, e.g. ARG. |
 | `international_caps` | Int64 | International appearances (caps). |
@@ -423,7 +423,7 @@ Players matching a name (first page).
 | `twitter_account` | String | Twitter / X handle (null in the captures). |
 | `preferred_foot` | Int64 | Preferred-foot code (FIFA integer enum; 9999 when unset). |
 | `media_content` | String | Media content entries, JSON list (empty in the captures). |
-| `localized_twitter_accounts` | String | Localised Twitter / X handles (null in the captures). |
+| `localized_twitter_accounts` | String | Localized Twitter / X handles (null in the captures). |
 | `goals` | Int64 | Goals credited to the player. |
 | `player_picture` | String | Player picture block (null in the captures). |
 | `is_updateable` | String | IsUpdateable flag from the API (null in the captures). |
@@ -468,8 +468,8 @@ Seasons of a competition (first page).
 | col_name | type | description |
 |---|---|---|
 | `id_season` | String | FIFA season id (285023 = FIFA World Cup 2026; Utf8 join key). |
-| `name` | String | Localised name, JSON list of `{Locale, Description}` objects. |
-| `short_name` | String | Localised short name, JSON list of `{Locale, Description}` objects (often empty). |
+| `name` | String | Localized name, JSON list of `{Locale, Description}` objects. |
+| `short_name` | String | Localized short name, JSON list of `{Locale, Description}` objects (often empty). |
 | `abbreviation` | String | Abbreviation (e.g. ARG, FWC 2026). |
 | `id_member_association` | String | Member-association codes (e.g. ENG), JSON list. |
 | `id_confederation` | String | Confederation code (e.g. UEFA, CONMEBOL); a JSON list on competitions and seasons. |
@@ -521,14 +521,14 @@ Stadiums (first page).
 | col_name | type | description |
 |---|---|---|
 | `id_stadium` | String | FIFA stadium id (Utf8 join key). |
-| `name` | String | Localised name, JSON list of `{Locale, Description}` objects. |
+| `name` | String | Localized name, JSON list of `{Locale, Description}` objects. |
 | `capacity` | String | Seating capacity. |
 | `web_address` | String | Website URL. |
 | `built` | String | Year built, as an ISO 8601 date. |
 | `roof` | Boolean | Whether the stadium is roofed. |
 | `turf` | String | Pitch surface (null in the captures). |
 | `id_city` | String | City id (Utf8 join key). |
-| `city_name` | String | Localised city name, JSON list of `{Locale, Description}` objects. |
+| `city_name` | String | Localized city name, JSON list of `{Locale, Description}` objects. |
 | `id_country` | String | Three-letter FIFA country code, e.g. ARG. |
 | `postal_code` | String | Postal code. |
 | `street` | String | Street address. |
@@ -586,11 +586,11 @@ One team by id.
 | `age_type` | Int64 | Age-category code (FIFA integer enum; 7 = senior). |
 | `football_type` | Int64 | Football discipline code (FIFA integer enum; 0 = eleven-a-side football). |
 | `gender` | Int64 | Gender code (FIFA integer enum: 1 = men, 2 = women). |
-| `name` | String | Localised name, JSON list of `{Locale, Description}` objects. |
+| `name` | String | Localized name, JSON list of `{Locale, Description}` objects. |
 | `id_association` | String | Three-letter code of the member association, e.g. ARG. |
 | `id_city` | String | City id (Utf8 join key). |
 | `headquarters` | String | Headquarters (null in the captures). |
-| `training_centre` | String | Training centre (null in the captures). |
+| `training_centre` | String | Training center (null in the captures). |
 | `official_site` | String | Official website (null in the captures). |
 | `city` | String | City of the team's headquarters. |
 | `id_country` | String | Three-letter FIFA country code, e.g. ARG. |
@@ -603,7 +603,7 @@ One team by id.
 | `stadium` | String | Home stadium block (null in the captures). |
 | `picture_url` | String | Image URL template with `{format}` and `{size}` placeholders. |
 | `thumbnail_url` | String | Thumbnail image URL (null in the captures). |
-| `display_name` | String | Localised display name (e.g. ARG), JSON list of `{Locale, Description}` objects. |
+| `display_name` | String | Localized display name (e.g. ARG), JSON list of `{Locale, Description}` objects. |
 | `content` | String | Editorial content entries, JSON list (empty in the captures). |
 | `is_updateable` | String | IsUpdateable flag from the API (null in the captures). |
 | `properties_id_ifes` | String | IFES cross-reference id (Utf8). |
@@ -652,11 +652,11 @@ Teams matching a name (first page).
 | `age_type` | Int64 | Age-category code (FIFA integer enum; 7 = senior). |
 | `football_type` | Int64 | Football discipline code (FIFA integer enum; 0 = eleven-a-side football). |
 | `gender` | Int64 | Gender code (FIFA integer enum: 1 = men, 2 = women). |
-| `name` | String | Localised name, JSON list of `{Locale, Description}` objects. |
+| `name` | String | Localized name, JSON list of `{Locale, Description}` objects. |
 | `id_association` | String | Three-letter code of the member association, e.g. ARG. |
 | `id_city` | String | City id (Utf8 join key). |
 | `headquarters` | String | Headquarters (null in the captures). |
-| `training_centre` | String | Training centre (null in the captures). |
+| `training_centre` | String | Training center (null in the captures). |
 | `official_site` | String | Official website (null in the captures). |
 | `city` | String | City of the team's headquarters. |
 | `id_country` | String | Three-letter FIFA country code, e.g. ARG. |
@@ -669,7 +669,7 @@ Teams matching a name (first page).
 | `stadium` | String | Home stadium block (null in the captures). |
 | `picture_url` | String | Image URL template with `{format}` and `{size}` placeholders. |
 | `thumbnail_url` | String | Thumbnail image URL (null in the captures). |
-| `display_name` | String | Localised display name (e.g. ARG), JSON list of `{Locale, Description}` objects. |
+| `display_name` | String | Localized display name (e.g. ARG), JSON list of `{Locale, Description}` objects. |
 | `content` | String | Editorial content entries, JSON list (empty in the captures). |
 | `is_updateable` | String | IsUpdateable flag from the API (null in the captures). |
 | `properties_id_ifes` | String | IFES cross-reference id (Utf8). |

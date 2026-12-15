@@ -138,7 +138,7 @@ GAME_ENDPOINTS: Dict[str, Dict[str, str]] = {
     "lineups": {
         "parser": "parse_magnus_lineups",
         "summary": "Game roster from the game sheet: one row per dressed player, with the person id, the "
-        "per-game participant id, jersey, licence number, position, captaincy and MVP flag.",
+        "per-game participant id, jersey, license number, position, captaincy and MVP flag.",
     },
     "shootout": {
         "parser": "parse_magnus_shootout",

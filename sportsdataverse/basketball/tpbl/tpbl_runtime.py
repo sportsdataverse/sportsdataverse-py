@@ -23,7 +23,7 @@ answers 200 with an empty body (no rules, no crawl-delay). Measured against the 
 * **Error vocabulary.** ``NoDataError``: HTTP 404 (an unknown id answers a Laravel ``text/html`` 404 page), a season
   the list does not hold, a legitimately empty list (no standings, roster, shots or games). ``ValueError``: a
   non-integer id or season, HTTP 400 / 422 (the player game log without ``division_id`` answers 422).
-  ``AssetFetchError``: any other non-200 (429 / 5xx after three attempts, spaced by ``dl_utils.download`` and honouring
+  ``AssetFetchError``: any other non-200 (429 / 5xx after three attempts, spaced by ``dl_utils.download`` and honoring
   ``Retry-After``), a dead connection, a non-JSON or error-envelope body, an unfinished game and every wrong-scope body
   above. The player game log with an UNKNOWN ``division_id`` answers HTTP 500 deterministically: that route is
   fetched without 500 in its retry set, so it fails after one request.
@@ -59,7 +59,7 @@ TIMEOUT = 60
 RETRY_STATUSES = frozenset({429, 500, 502, 503, 504})
 #: The player game log answers a deterministic HTTP 500 for an unknown ``division_id``: never retried.
 RETRY_NO_500 = RETRY_STATUSES - {500}
-#: Court bounds of a shot, in millimetres (a 28 m x 15 m court).
+#: Court bounds of a shot, in millimeters (a 28 m x 15 m court).
 COURT_X = 28000
 COURT_Y = 15000
 FINISHED = "COMPLETED"

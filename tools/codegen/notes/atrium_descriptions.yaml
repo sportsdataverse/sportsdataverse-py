@@ -426,7 +426,7 @@ atrium_players:
   bib: Jersey number, as text.
   date_of_birth: Player's date of birth.
   entity_id: Team UUID the player is rostered with that season.
-  height: Height as an integer, centimetres presumed (unit unverified); null when
+  height: Height as an integer, centimeters presumed (unit unverified); null when
     the site gives none.
   image_url: URL of the Sportradar-hosted image (400 px).
   name: Player name as the site prints it.
@@ -570,7 +570,7 @@ atrium_standings_summary:
   wins: Games won; -1 for two teams in the 2025-26 LNB table (an administrative ranking,
     unverified), kept as sent (team, this table).
 atrium_team:
-  color: 'Team colour from the banner, hex string with its #.'
+  color: 'Team color from the banner, hex string with its #.'
   entity_id: Team UUID, decoded from the page's tab links (the body does not echo
     it elsewhere).
   logo_url: URL of the banner's team logo.

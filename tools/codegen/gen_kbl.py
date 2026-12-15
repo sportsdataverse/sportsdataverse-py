@@ -386,7 +386,7 @@ LOCAL: Dict[str, str] = {
     "team_code": _TEAM,
     "side": "Which side of the game the row belongs to: home or away.",
     "period": "Period number: 1-4 for the quarters, 5, 6, ... for the overtimes (the wire says X1 in the play-by-play, EQ1 in the match chart).",
-    "period_label": "Period label: Q1-Q4, then OT1, OT2, ... (normalised from the wire's X1 / EQ1 / eq1).",
+    "period_label": "Period label: Q1-Q4, then OT1, OT2, ... (normalized from the wire's X1 / EQ1 / eq1).",
     "score": "Points scored by the side in that period.",
     "action_number": "1-based position of the event in the feed, which is in game order (the wire's n is 0 on every row of some games).",
     "clock_seconds_left": "Seconds left in the period (minutes_left * 60 + seconds_left); quarters are 10 minutes, overtimes 5.",
@@ -673,7 +673,7 @@ NOTES = [
     "chart is empty: a zero-row frame); advanced rates are filled from 1997-98 on (the vendor computes them from the box); "
     "screen assists and deflections are 0 before the recent seasons. fg is TWO-point field goals made (dunks included), "
     "fgt all field goals, and a made dunk is its own row in the play-by-play. Shot x/y are pixels on the site's 726 x 412 "
-    "full-court image; basket names the target end and teams switch at half-time, so normalise with basket before "
+    "full-court image; basket names the target end and teams switch at half-time, so normalize with basket before "
     "stacking shots.",
 ]
 

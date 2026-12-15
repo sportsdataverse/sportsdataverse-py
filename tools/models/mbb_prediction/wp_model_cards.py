@@ -2,7 +2,7 @@
 
 The college side of #1116's NBA / WNBA cards (``tools/models/nba_prediction/wp_model_cards.py``), whose
 ``card_metrics``, ``prior_probs`` and ``prior_gate`` are imported here, not re-implemented. Two steps, so
-every number on a card comes from a committed artefact:
+every number on a card comes from a committed artifact:
 
 1. ``evaluate`` (network: the ESPN pbp / schedule / team-box releases). Every finished, untied game of the
    holdout season (2026) and the confirmation season (2024) goes through ``score_win_prob`` with the

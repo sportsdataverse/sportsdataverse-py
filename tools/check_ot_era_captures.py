@@ -8,16 +8,16 @@ Prints one line per rule set naming the capture that covers it, then
 A capture covers a rule set when its ESPN header season falls inside the set, its plays reach the
 period that set's rule is about (so a test can tell the sets apart, which is what C-M6 asks for),
 and its game id is named in the league's ``tests/<league>/fixtures/README.md``. Rule ids are the
-maintainers' rule-catalogue labels.
+maintainers' rule-catalog labels.
 
 CFB: overtime from the 25 since 1996, a two-point try forced from the third overtime; 2019-20 add the
 two-point shootout from the fifth overtime (period 9); from 2021 the try is forced from the second
 overtime and the shootout starts in the third (period 7). The check reads ESPN's period LABEL, not an
-overtime count: 401112489 reaches "period 9" only through its winning try, labelled period 10, because
+overtime count: 401112489 reaches "period 9" only through its winning try, labeled period 10, because
 ESPN files overtimes 1-5 as period 5 and the two touchdowns as period 6. A test that tells the CFB sets
 apart (plan task 3.2) must derive the overtime number from the possession sequence.
 
-NFL, any overtime (period 5), cut where the code's behaviour changes (``model_vars.OVERTIME_FORMATS``):
+NFL, any overtime (period 5), cut where the code's behavior changes (``model_vars.OVERTIME_FORMATS``):
 sudden death before 2012, modified sudden death from 2012 (``nfl-2012-...``; the 2017 cut to 10 minutes
 changes only the period length, which no branch reads), both teams possess from 2025 (``nfl-2025-...``;
 the quality-program ledger wrote 2024+, but 2024 still played the 2012 rule). The 2012 cut is guarded

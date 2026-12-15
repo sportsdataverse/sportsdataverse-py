@@ -1,6 +1,6 @@
 """Model cards for the NBA / WNBA in-game WP boosters, and the holdout gate for the rated pregame prior (BB-D25).
 
-Two steps, so every number on a card comes from a committed artefact:
+Two steps, so every number on a card comes from a committed artifact:
 
 1. ``evaluate`` (network: the ESPN pbp / schedule and the stats possessions releases). For each league:
 
@@ -18,7 +18,7 @@ Two steps, so every number on a card comes from a committed artefact:
      through :func:`~sportsdataverse.nba.nba_game_page.score_win_prob`: Brier, log loss, Cox
      calibration slope and calibration-in-the-large by period (live rows; the settled horn rows are
      scored apart as ``final``), the final minute, the decile reliability table, and the horn /
-     final-minute behaviour of ``train_in_game_wp.late_game_metrics``. Scored with ``line_or_hfa``
+     final-minute behavior of ``train_in_game_wp.late_game_metrics``. Scored with ``line_or_hfa``
      and ``line_or_rated``, and (NBA, where nearly every game has a line) with the line withheld,
      which is the case the rated prior serves.
 

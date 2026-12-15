@@ -355,7 +355,7 @@ def _athlete(player: Mapping[str, Any], ids: Mapping[str, Tuple[str, str]]) -> D
 
     An unmapped ``gsisPlayerId`` keeps a **null** ``id`` and the Shield short name --
     ``NFLPlayProcess.__attach_player_ids`` skips a row with no id, so an unmapped
-    player degrades to the pre-Phase-5 behaviour instead of poisoning the name->id map
+    player degrades to the pre-Phase-5 behavior instead of poisoning the name->id map
     with a wrong athlete.
     """
     gsis = player.get("gsisPlayerId")
@@ -453,7 +453,7 @@ def fetch_shield_box(
 
     Two GETs against ``api.nfl.com`` through the shared bearer-token runtime. Each is
     independently fail-open: a box must never cost the game, so a failure returns None
-    for that half and the summary simply ships without it (the pre-Phase-5 behaviour).
+    for that half and the summary simply ships without it (the pre-Phase-5 behavior).
 
     Args:
         shield_game_id: The Shield game uuid.

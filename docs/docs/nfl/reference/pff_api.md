@@ -89,7 +89,7 @@ toc_max_heading_level: 2
 | [pff_api_team_list](pff_api/team.md#pff_api_team_list) | List a season's teams, franchise groups and schedule |
 | [pff_api_team_overview](pff_api/team.md#pff_api_team_overview) | Season-to-date team report, one row per team |
 | [pff_api_team_summary](pff_api/team.md#pff_api_team_summary) | Per-game team report for one franchise, one row per game |
-| [pff_api_team_directory](pff_api/team.md#pff_api_team_directory) | The league's teams for a season, with ids, slugs, colours and groups |
+| [pff_api_team_directory](pff_api/team.md#pff_api_team_directory) | The league's teams for a season, with ids, slugs, colors and groups |
 | [pff_api_team_stats](pff_api/team.md#pff_api_team_stats) | Team stats table for one category, every value ranked against the scope |
 | [pff_api_team_roster](pff_api/team.md#pff_api_team_roster) | A team's depth-chart roster with grades, ranks and snap counts |
 | [pff_api_team_schedule](pff_api/team.md#pff_api_team_schedule) | A team's season schedule, with results and strength of schedule |

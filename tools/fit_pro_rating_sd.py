@@ -12,9 +12,9 @@ measure of how far the prior misses. On seasons outside the fit the preseason 80
 last season's final ratings, regressed) is compared with the season's own final ratings, the
 possession ridge on every regular-season game at a near-zero penalty (:data:`TRUTH_LAMBDA`), so the
 truth is not shrunk toward average. Per returning team ``miss = final net - prior net`` (both
-centred on the league). The final rating's own sampling variance ``s2 / (n_off + lam) +
+centered on the league). The final rating's own sampling variance ``s2 / (n_off + lam) +
 s2 / (n_def + lam)`` is subtracted: ``V = T / (T - 1) * mean(miss^2) - mean(noise)`` (``T`` teams;
-the factor undoes the within-season centring), the variance of the prior's
+the factor undoes the within-season centering), the variance of the prior's
 real miss. Matching the draw's preseason variance ``2 s2_prior / k`` to it gives
 ``k = 2 * mean(s2_prior) / mean(V)`` over the train seasons (``s2_prior`` last season's, the one the
 sim uses). Expansion teams are left out (their prior is a quantile default, not a regressed rating).
@@ -25,7 +25,7 @@ mass at both cutoffs (0.05 where too few seasons for an SE) and the no-op check 
 
 **Result (2026-11-25): not shipped; the sim keeps the penalty.** The gate run used the first
 fit (NBA k 3,090, preseason sd 3.0 per 100 against 5.8 shipped; WNBA k 1,200, 4.6 against 11.4).
-With the centring correction above the fit is NBA k 2,950 (sd 3.06), WNBA k 1,060 (sd 4.95); not
+With the centering correction above the fit is NBA k 2,950 (sd 3.06), WNBA k 1,060 (sd 4.95); not
 re-gated, since a third look at 2010-2017 can only be a comparison.
 
 * NBA preseason: a real but narrow FAIL, 80% coverage 0.746 against a mass of 0.822 (tolerance
@@ -39,7 +39,7 @@ re-gated, since a third look at 2010-2017 can only be a comparison.
 
 **Re-gate (2026-11-26), consistent form, fresh seasons.** The sim now draws per side
 ``(lam / (n + lam))^2 * s2 / k + n * s2 / (n + lam)^2`` (``nba_season_sim.PRIOR_MISS_POSS``), with the
-centring-corrected ``k``, gated once on NBA 1998 2000-2009 and WNBA 1998 1999 2003-2009 under a
+centering-corrected ``k``, gated once on NBA 1998 2000-2009 and WNBA 1998 1999 2003-2009 under a
 pre-registration. WNBA passed and ships ``k = 1060``; NBA failed at the preseason (0.704 against 0.823,
 too narrow) and keeps ``k = lam``. The numbers are in the constant's comment.
 

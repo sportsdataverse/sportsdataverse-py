@@ -20,7 +20,7 @@ Which words are names is decided from the corpus, not a word list:
   when it spans many seasons, and one player's name when it spans few;
 * one that frequent and always beside the same word on one side is a fixed
   phrase (``No Huddle-Shotgun``, ``Offensive holding``) -> vocabulary; common
-  surnames and first names have hundreds of different neighbours -> ``{P}``;
+  surnames and first names have hundreds of different neighbors -> ``{P}``;
 * an ALL-CAPS token in most games of its seasons is vocabulary (``TD``).
 
     python tools/play_text_audit/templates.py --data <data dir>     # reads plays_raw.parquet
@@ -41,10 +41,10 @@ ERAS = ((2004, 2006, "2004-06"), (2007, 2013, "2007-13"), (2014, 2019, "2014-19"
 LOWER_VOCAB_FRAC = 0.003  # lowercase word in >= 0.3% of games is vocabulary
 PHRASE_MIN_GAMES = 150  # more games than any one player's career text spans
 TEAM_SHARE = 0.8  # one team (or, ALL-CAPS only, 5 teams: "KENTUCKY") in >= 80% of its games -> a team
-FIXED_NEIGHBOURS = 8  # <= this many distinct neighbouring words on one side -> fixed phrase
+FIXED_NEIGHBOURS = 8  # <= this many distinct neighboring words on one side -> fixed phrase
 CAPS_COVERAGE = 0.5  # ALL-CAPS token in >= half the games of the seasons it appears in -> vocabulary ("TD")
 PLAYER_MAX_SEASONS = 6  # few teams AND few seasons -> one player's name, not a team
-NEIGHBOUR_CAP = 50  # stop collecting neighbours past this; only "<= 8" matters
+NEIGHBOUR_CAP = 50  # stop collecting neighbors past this; only "<= 8" matters
 
 TOKEN = r"[^\W\d_](?:[^\W\d_]|['\-])*"  # Unicode letters ("José"); no dots: "M.Chiumento" -> M, Chiumento
 WORD_OR_SLOT_RE = re.compile(r"\{[A-Z]+\}|" + TOKEN)  # slots first so {T}'s "T" is never a word
@@ -130,7 +130,7 @@ def build_vocab(rows, n_games: int) -> tuple[frozenset[str], frozenset[str]]:
             season_games[season] += 1
             last_gid = gid
         toks = WORD_OR_SLOT_RE.findall(s)
-        words = [t for t in toks if t[0] != "{"]  # neighbours are words: skip slots and punctuation
+        words = [t for t in toks if t[0] != "{"]  # neighbors are words: skip slots and punctuation
         for i, w in enumerate(words):
             if not w.islower():
                 if len(prev[w]) <= NEIGHBOUR_CAP:
@@ -164,7 +164,7 @@ def build_vocab(rows, n_games: int) -> tuple[frozenset[str], frozenset[str]]:
         elif min(len(prev[w]), len(nxt[w])) <= FIXED_NEIGHBOURS:
             vocab.add(w)
         elif w.isupper() and n / sum(season_games[x] for x in seasons[w]) >= CAPS_COVERAGE:
-            vocab.add(w)  # "for a TD": too many contexts for the neighbour test, but in most games of its era
+            vocab.add(w)  # "for a TD": too many contexts for the neighbor test, but in most games of its era
     vocab |= FORCE_VOCAB
     return frozenset(vocab), frozenset(team_tok - FORCE_VOCAB)
 

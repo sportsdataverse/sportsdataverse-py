@@ -368,7 +368,7 @@ polymarket_gamma_markets(ascending='false', closed='false', limit='3', order='vo
 
 ## polymarket_gamma_tags
 
-Tags used to categorise Gamma events and markets.
+Tags used to categorize Gamma events and markets.
 
 **Endpoint URL:** `GET https://gamma-api.polymarket.com/tags`
 
@@ -735,8 +735,8 @@ One Polymarket US market by its gateway id.
 | `manual_activation` | Boolean | Whether the market is opened for trading by hand rather than on a schedule. |
 | `sports_market_type` | String | Sports market type (e.g. "moneyline", "futures"). |
 | `market_sides` | String | JSON-encoded list of the market's two sides, each with its id, description, price, long flag and team (name, abbreviation, league, record, logos, colors and provider ids). |
-| `outcomes` | String | JSON array serialised inside a string naming the outcomes (e.g. "[\"Chargers\",\"Titans\"]"). |
-| `outcome_prices` | String | JSON array serialised inside a string of each outcome's price, in the order of `outcomes`; a resolved market reads "1" for the winner and "0" for the loser. |
+| `outcomes` | String | JSON array serialized inside a string naming the outcomes (e.g. "[\"Chargers\",\"Titans\"]"). |
+| `outcome_prices` | String | JSON array serialized inside a string of each outcome's price, in the order of `outcomes`; a resolved market reads "1" for the winner and "0" for the loser. |
 | `ep3_status` | String | Status code from Polymarket US's EP3 system (e.g. "EXPIRED"); the API does not document EP3. |
 | `status` | String | Market status code (e.g. "MARKET_STATUS_RESOLVED"). |
 | `asset_price_terms` | String | JSON-encoded price terms for markets on an asset price; null for sports markets. |
@@ -818,8 +818,8 @@ One Polymarket US market by its slug.
 | `manual_activation` | Boolean | Whether the market is opened for trading by hand rather than on a schedule. |
 | `sports_market_type` | String | Sports market type (e.g. "moneyline", "futures"). |
 | `market_sides` | String | JSON-encoded list of the market's two sides, each with its id, description, price, long flag and team (name, abbreviation, league, record, logos, colors and provider ids). |
-| `outcomes` | String | JSON array serialised inside a string naming the outcomes (e.g. "[\"Chargers\",\"Titans\"]"). |
-| `outcome_prices` | String | JSON array serialised inside a string of each outcome's price, in the order of `outcomes`; a resolved market reads "1" for the winner and "0" for the loser. |
+| `outcomes` | String | JSON array serialized inside a string naming the outcomes (e.g. "[\"Chargers\",\"Titans\"]"). |
+| `outcome_prices` | String | JSON array serialized inside a string of each outcome's price, in the order of `outcomes`; a resolved market reads "1" for the winner and "0" for the loser. |
 | `ep3_status` | String | Status code from Polymarket US's EP3 system (e.g. "EXPIRED"); the API does not document EP3. |
 | `status` | String | Market status code (e.g. "MARKET_STATUS_RESOLVED"). |
 | `asset_price_terms` | String | JSON-encoded price terms for markets on an asset price; null for sports markets. |
@@ -941,8 +941,8 @@ Markets on the Polymarket US exchange, offset-paged and filterable by active or 
 | `manual_activation` | Boolean | Whether the market is opened for trading by hand rather than on a schedule. |
 | `sports_market_type` | String | Sports market type (e.g. "moneyline", "futures"). |
 | `market_sides` | String | JSON-encoded list of the market's two sides, each with its id, description, price, long flag and team (name, abbreviation, league, record, logos, colors and provider ids). |
-| `outcomes` | String | JSON array serialised inside a string naming the outcomes (e.g. "[\"Chargers\",\"Titans\"]"). |
-| `outcome_prices` | String | JSON array serialised inside a string of each outcome's price, in the order of `outcomes`; a resolved market reads "1" for the winner and "0" for the loser. |
+| `outcomes` | String | JSON array serialized inside a string naming the outcomes (e.g. "[\"Chargers\",\"Titans\"]"). |
+| `outcome_prices` | String | JSON array serialized inside a string of each outcome's price, in the order of `outcomes`; a resolved market reads "1" for the winner and "0" for the loser. |
 | `ep3_status` | String | Status code from Polymarket US's EP3 system (e.g. "EXPIRED"); the API does not document EP3. |
 | `status` | String | Market status code (e.g. "MARKET_STATUS_RESOLVED"). |
 | `asset_price_terms` | String | JSON-encoded price terms for markets on an asset price; null for sports markets. |

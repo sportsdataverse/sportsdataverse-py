@@ -4,7 +4,7 @@ The data comes from the Canadian Elite Basketball League's own stats API (``api.
 CEBL Stats Hub): seasons, standings, franchises, rosters, team and player statistic tables (totals or per game),
 leaders, player profiles, season and career rows, game logs and the schedule with results, 2019 on. **CEBL's own
 API, owner-approved gray area.** There is no box-score, play-by-play or shot route: ``cebl_games`` and
-``cebl_player_gamelog`` carry ``genius_match_id``, the Genius LiveStats match id (organisation ``CEBL``) that joins
+``cebl_player_gamelog`` carry ``genius_match_id``, the Genius LiveStats match id (organization ``CEBL``) that joins
 the ``genius`` family, where they live.
 
 The season is the calendar year (May to August) = the END year, so there is no mapping. The wrappers read a public

@@ -558,7 +558,7 @@ def test_every_retry_attempt_waits_its_turn_and_5xx_exhausts_to_assetfetcherror(
     with pytest.raises(AssetFetchError, match="503"):
         aba_pkg.aba_game(game_no=6, season=2026)
     assert len(adapter.calls) == R.ATTEMPTS == len(waits.urls)  # each attempt went through the polite session
-    assert waits.slept and max(waits.slept) >= 2  # Retry-After honoured
+    assert waits.slept and max(waits.slept) >= 2  # Retry-After honored
 
 
 def test_a_transient_429_then_200_succeeds(site, waits):

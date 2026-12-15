@@ -579,7 +579,7 @@ _PREFIX = {"offense": "off_", "defense": "def_"}
 def _styles(
     seasons: int | list[int], entity: str, ids: dict[str, pl.DataType], names: dict[str, pl.DataType]
 ) -> pl.DataFrame:
-    """Each modelled side's assignments for ``entity``, full-joined on the ``ids``, then the ``names`` columns."""
+    """Each modeled side's assignments for ``entity``, full-joined on the ``ids``, then the ``names`` columns."""
     key = list(ids)
     parts, meta = [], []
     for side, prefix in _PREFIX.items():

@@ -29,7 +29,7 @@ Pull a team's full-season schedule.
 | `club_previous_season` | Int64 | Indicator for whether the game belongs to the club's prior completed season (1 = previous season, 0 otherwise). |
 | `club_current_season` | Int64 | Indicator for whether the game falls within the current season for the requesting club (1 = current season, 0 otherwise). |
 | `club_next_season` | Int64 | Indicator for whether the game belongs to the club's next upcoming season (1 = next season, 0 otherwise). |
-| `club_timezone` | String | IANA timezone identifier for the home club's arena, used to localise game start times in the schedule. |
+| `club_timezone` | String | IANA timezone identifier for the home club's arena, used to localize game start times in the schedule. |
 | `id` | Int64 | Unique player identifier. |
 | `season` | Int64 | Season year (echoed from arg). |
 | `game_type` | Int64 | Game type the row belongs to. |

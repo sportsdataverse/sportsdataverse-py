@@ -336,7 +336,7 @@ Play-by-play of a finished game: every action with shot coordinates, running sco
 | `clock` | String | Game clock remaining in the period as 'mm:ss', counting down from 10:00. |
 | `user_time_utc` | String | Wall-clock time the scorer logged the action, 'HH:MM:SS', UTC (inferred: game 50 tipped at 18:40 Israel time and its first tick reads 15:42). |
 | `type` | String | Action type: game, quarter, clock, substitution, shot, freeThrow, rebound, assist, steal, turnover, block, deflection, foul, foul-drawn or timeout. |
-| `subtype` | String | Subtype by type: shot jump-shot / lay-up / dunk; rebound offensive / defensive; turnover bad-pass, ball-handling, travelling, ...; foul personal / technical / unsportsmanlike; start-of-game, end-of-quarter, ... |
+| `subtype` | String | Subtype by type: shot jump-shot / lay-up / dunk; rebound offensive / defensive; turnover bad-pass, ball-handling, traveling, ...; foul personal / technical / unsportsmanlike; start-of-game, end-of-quarter, ... |
 | `team_id` | Int64 | Segev team id of the acting side (stable across seasons); null on game-level actions. |
 | `player_id` | Int64 | Segev player id (key space: Segev players, stable across seasons: Jaylen Hoard = 1000 in games 50 and 419); null on team lines and on actions without a player. Not an IBBA player-season id. |
 | `team_side` | String | Side of the game: home or away (the feed's homeTeam / awayTeam; an action's parameters.team 1 = home, 2 = away). |

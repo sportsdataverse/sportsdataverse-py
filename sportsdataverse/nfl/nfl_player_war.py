@@ -322,7 +322,7 @@ def _check_inputs(pbp: pl.DataFrame, n_boot: int) -> None:
 def _one_season(
     season_pbp: pl.DataFrame, positions: pl.DataFrame, n_boot: int, rng: np.random.Generator, season: int
 ) -> pl.DataFrame | None:
-    """One regular season's WAR rows, labelled; ``None`` (with a warning) when it lacks air WPA."""
+    """One regular season's WAR rows, labeled; ``None`` (with a warning) when it lacks air WPA."""
     # seeded per season, so a season's interval does not depend on which other seasons are passed
     # 2003 and 2004 carry air WPA on a handful of plays: a season is fit only when most completions have it
     completions = season_pbp.filter(pl.col("complete_pass") == 1)["air_wpa"]

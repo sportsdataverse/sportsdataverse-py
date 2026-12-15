@@ -24,7 +24,7 @@ API (2026-10-12):
 * **Error vocabulary.** ``NoDataError``: HTTP 404 (unknown game or player), a season the list lacks, an empty list or
   zeroed answer for an unknown id, and a finished game without play-by-play or shots (TBF has them from 2025-26 only).
   ``ValueError``: an argument that is not an integer / known competition, HTTP 400 / 422. ``AssetFetchError``: any
-  other non-200 (429 / 502 / 503 / 504 retried, ``Retry-After`` honoured; a 500 is not retried), a dead connection,
+  other non-200 (429 / 502 / 503 / 504 retried, ``Retry-After`` honored; a 500 is not retried), a dead connection,
   a non-JSON or error-envelope body, a 3xx, an unfinished game, and every wrong-scope body above.
 
 Every attempt, retries included, goes through a ``basketball_runtime.PoliteSession`` and so waits its turn (at

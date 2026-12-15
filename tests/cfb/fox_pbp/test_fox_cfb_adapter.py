@@ -303,7 +303,7 @@ def test_a_reversal_keeps_the_calls_no_play_when_the_ruling_restates_its_foul():
     from sportsdataverse.football.fox_common import _overturned
 
     # 2026 game 43898: the ruling restates the accepted Roughing the Passer but drops "No Play." -- the
-    # interception stays wiped and the offence keeps the ball
+    # interception stays wiped and the offense keeps the ball
     foul = "PENALTY on SCAR-T.Pikes, Roughing the Passer, 15 yards, accepted."
     text = (
         f"J.Mateer pass INTERCEPTED at OKLA 22. {foul} No Play. The Replay Official reviewed the targeting and the "

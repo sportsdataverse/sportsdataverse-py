@@ -22,7 +22,7 @@ What this module owns, and why each piece is not optional:
   through this module -- mirrors the field on every away-offense play: 50.0%/53.7% of spots right and EP_start r 0.16/0.53 on the
   two 2026 games measured (``2026-09-16-cfb-alt-sources/B_fox.md`` §7).
 * **Possession from the drive, never from the play's image.** ``play.image.altText`` names the
-  team *credited* with the play (the sacker, the interceptor, the penalised club) in CFB and a
+  team *credited* with the play (the sacker, the interceptor, the penalized club) in CFB and a
   *player headshot* in NFL. The drive group's ``entityLink.contentUri`` is the team with the
   ball -- the **receiving** team on a kickoff, which is why ``start.team`` is flipped there to
   ESPN's kicking-team convention.
@@ -97,7 +97,7 @@ _STOPPAGE = frozenset({"Timeout", "Official Timeout", "Two-minute warning", "End
 #: summaries carry the next-half snap's spot on only 3 of those 41.
 _HALF_BOUNDARY = frozenset({"End of Half", "End of Game"})
 
-#: ESPN type ids on which the offence keeps the ball where it left it, so a play with no next
+#: ESPN type ids on which the offense keeps the ball where it left it, so a play with no next
 #: snap (the last row of a final, the newest row of every live poll) still has a derivable end
 #: spot: ``start - statYardage``. On a turnover or a kick the yardage says nothing about where
 #: the next team starts, so those keep their own start rather than a guess.
@@ -223,7 +223,7 @@ def _fox_odds_override(odds: Any, home_full_name: Optional[str]) -> Optional[Dic
     half the reason it is worth keeping at the end of the failover order: without one the
     processor falls back to a 2.5 / 55.5 default that moves ``wp_before`` on every row.
 
-    Returns None rather than a partial dict when the spread or the favourite cannot be read --
+    Returns None rather than a partial dict when the spread or the favorite cannot be read --
     a made-up line is worse than the documented default.
     """
     if not isinstance(odds, Mapping) or not home_full_name:
@@ -399,7 +399,7 @@ def _overturned(description: str, league: str) -> Tuple[str, str, str]:
         ruling = f"{ruling} No Play."
     if restated and "no play" in call.lower():
         # the ruling restates the call's accepted foul but drops its "No Play." (2026 game 43898: an interception
-        # wiped by Roughing the Passer; the offence kept the ball), so the play stays wiped
+        # wiped by Roughing the Passer; the offense kept the ball), so the play stays wiped
         ruling = f"{ruling} No Play." if "no play" not in ruling.lower() else ruling
     if league == "cfb":
         return ruling, f"{ruling} CALL OVERTURNED. (Original Play: {call})", call
@@ -444,7 +444,7 @@ def _classify(
 ) -> Tuple[str, Optional[str]]:
     """``(ESPN type id, scoring side)`` for one Fox row.
 
-    The scoring side is **not** always the offence: a pick six, a punt or kickoff return
+    The scoring side is **not** always the offense: a pick six, a punt or kickoff return
     touchdown and a fumble return touchdown are scored by the other club, and typing them off
     possession would flip their end state a hundred yards (the same defect the #540 review
     found on a strip-sack touchdown).
@@ -503,7 +503,7 @@ def _classify(
         return "39", recovering
     if fumble:
         return ("9", None) if recovering == offence else ("29", None)
-    # before SACK: a sack in the end zone is a safety, scored by the defence
+    # before SACK: a sack in the end zone is a safety, scored by the defense
     if "safety" in low:
         return "20", other
     if "SACK" in codes:
@@ -576,7 +576,7 @@ def _stat_yardage(
     * a **kick, punt or interception** is booked as the *return*, in the returning team's
       direction -- never the kick's own flight, which is what the shipped CFB adapter used and
       what inflated ``advBoxScore.team.total_yards`` to 1.8x ESPN's;
-    * everything else is the first event's displacement in the offence's direction.
+    * everything else is the first event's displacement in the offense's direction.
     """
     if type_id in ("59", "60", "18", "38"):
         match = _FG_YARDS_RE.search(str(play.get("playDescription") or ""))
@@ -663,8 +663,8 @@ def _trailing_end(play: Dict[str, Any], team_ids: Mapping[str, str], home_side: 
     Only a plain scrimmage snap keeps the ball, so only those are derived.
 
     **Fourth down short of the sticks is the exception**: the ball turns over where it lies,
-    and ESPN writes that row's end in the DEFENCE's frame at 1st & 10 -- 51 of 51 such rows in
-    the ESPN summaries of this capture. Keeping the offence's frame is a ~100-yard, multi-EPA
+    and ESPN writes that row's end in the DEFENSE's frame at 1st & 10 -- 51 of 51 such rows in
+    the ESPN summaries of this capture. Keeping the offense's frame is a ~100-yard, multi-EPA
     error on the highest-leverage snap in football, on the newest row of a live poll: 50 rows
     of the 7,184 in the capture would be served that way (#545 finding 1, same class).
 
@@ -688,7 +688,7 @@ def _trailing_end(play: Dict[str, Any], team_ids: Mapping[str, str], home_side: 
     # distance 0 is goal-to-go, where the sticks are the goal line: a row that kept the ball
     # (so it is not a touchdown type) came up short by definition.
     short = gained < int(distance) if distance else True
-    # A lost fumble hands the ball to the recovering side; keeping the offence's frame would make the processor
+    # A lost fumble hands the ball to the recovering side; keeping the offense's frame would make the processor
     # fold a type 80 back to "Fumble Recovery (Own)" on the newest row of a live poll (#1601 review). A No Play or a
     # safety hands nothing over. The ball is where the play's last event ends: on the 2026 lost fumbles that do have
     # a next snap that spot matches it on 39 of 43 strip-sacks and 102 of 110 others, the snap spot on 0 and 5.
@@ -755,7 +755,7 @@ def _fill_end_state(plays: List[Dict[str, Any]], team_ids: Mapping[str, str], ho
 
     Two shapes take ESPN's own scoring convention instead: a **touchdown** ends at the goal
     line the scoring team was attacking, credited to the club the play says scored -- the
-    defence on a pick six, a punt return or a strip-sack return -- and a **made field goal**
+    defense on a pick six, a punt return or a strip-sack return -- and a **made field goal**
     ends where it was kicked from, credited to the kicking team, not at the ensuing kickoff.
     """
     for index, play in enumerate(plays):
@@ -872,8 +872,8 @@ def _fox_to_espn_summary(
         espn_uid_league: ESPN's numeric league slot for the ``uid`` strings (28 NFL, 23 CFB).
         team_meta: Optional per-ESPN-team-id metadata (``abbreviation``, ``color``,
             ``alternateColor``) from the league's own franchise table. Used **only** to prefer
-            ESPN's own abbreviation and franchise colours over Fox's; nothing is invented when
-            it is absent (college football has no such table and falls back to Fox's colours).
+            ESPN's own abbreviation and franchise colors over Fox's; nothing is invented when
+            it is absent (college football has no such table and falls back to Fox's colors).
         text_aliases: Extra ``play-text club code -> header club code`` fixes for codes Fox's
             text spells differently from its own header (NFL: ``JAC`` for ``JAX``).
         odds: ``{gameSpread, overUnder, homeFavorite, gameSpreadAvailable, overUnderAvailable}``; becomes the
@@ -1069,7 +1069,7 @@ def _fox_to_espn_summary(
             and "no play" not in told
             and "safety" not in told
         ):
-            # ESPN's NFL feed books a sack whose fumble the defence recovers, or returns for a score, as "Sack Opp
+            # ESPN's NFL feed books a sack whose fumble the defense recovers, or returns for a score, as "Sack Opp
             # Fumble Recovery" (2025-26: all 133); the processor folds it back by possession, like the Shield adapter.
             # A No Play or a safety is not a recovery the processor can fold by possession, so it keeps its 29.
             shown = "80"
@@ -1254,7 +1254,7 @@ def _season_from(header: Optional[Mapping[str, Any]]) -> Optional[int]:
 def _hex_colour(value: Any) -> Optional[str]:
     """Fox's ``"1, 164, 31, 53"`` (alpha, r, g, b) -> ``"a41f35"``, or None.
 
-    The only colour any Fox payload states. It matters for college football, where there is no
+    The only color any Fox payload states. It matters for college football, where there is no
     ESPN franchise table to read one from and Game on Paper styles the header with it.
     """
     parts = [part.strip() for part in str(value or "").split(",")]

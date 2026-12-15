@@ -3,7 +3,7 @@
 The data comes from the Sportpress CMS behind bnxtleague.com (``bnxt.sportpress.info/api/v1``): the
 schedule, standings, rosters and statistics of the BNXT League from 2021-22, box scores for four of the
 five seasons since, and play-by-play with court x/y for 2021-22 and 2026-27. ``sportpress_game_slider``
-carries the ``genius_id`` that joins the ``genius`` family (organisation ``BNXT``), which has play-by-play
+carries the ``genius_id`` that joins the ``genius`` family (organization ``BNXT``), which has play-by-play
 for the other seasons.
 
 Seasons are END years (2026 = 2025-26). Everything but the season routes is keyed by the competition id

@@ -2,7 +2,7 @@
 
 The app API behind the National League site: schedule, playoff trees, game pages (events,
 lineups, box scores, team stats and the only NL shot locations with xG) and season player and
-team tables keyed by the SIHF licence number. ``player_id`` joins the ``sihf`` family's
+team tables keyed by the SIHF license number. ``player_id`` joins the ``sihf`` family's
 ``player_id`` (both ``Int64``), and ``game_id`` is the same SIHF game id on both.
 
 robots.txt disallows ``/api``. The owner approved building on it on 2026-10-12 for polite,

@@ -27,7 +27,7 @@ ambiguous contest lands on NULL rather than a guess:
 
 1. ``exact`` -- ``(game_date, home_espn_team_id, away_espn_team_id)``.
 2. ``date_window`` -- same key, ESPN date shifted +/-1 day. Late tip-offs and
-   timezone handling put a handful of games on the neighbouring date.
+   timezone handling put a handful of games on the neighboring date.
 3. ``unordered_pair`` -- exact date, home/away treated as an unordered pair.
    Neutral-site games are the bulk of this tier: the NCAA and ESPN sides
    disagree about which side is nominally "home".

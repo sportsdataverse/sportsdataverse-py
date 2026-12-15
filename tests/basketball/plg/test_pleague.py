@@ -543,7 +543,7 @@ def test_every_retry_attempt_waits_its_turn_and_5xx_exhausts_to_assetfetcherror(
     with pytest.raises(AssetFetchError, match="503"):
         plg_pkg.pleague_game(gid=197)
     assert len(calls) == R.ATTEMPTS == len(waits.urls)  # each attempt waited
-    assert waits.slept and max(waits.slept) >= 7  # Retry-After honoured on 503
+    assert waits.slept and max(waits.slept) >= 7  # Retry-After honored on 503
 
 
 def test_a_transient_429_then_200_succeeds_and_honours_retry_after(site, waits):

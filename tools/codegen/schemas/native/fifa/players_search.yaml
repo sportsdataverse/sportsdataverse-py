@@ -2,10 +2,10 @@ columns:
 - description: FIFA player id (Utf8 join key).
   name: id_player
   type: character
-- description: Localised name, JSON list of `{Locale, Description}` objects.
+- description: Localized name, JSON list of `{Locale, Description}` objects.
   name: name
   type: character
-- description: Localised alias, JSON list of `{Locale, Description}` objects.
+- description: Localized alias, JSON list of `{Locale, Description}` objects.
   name: alias
   type: character
 - description: Date of birth (ISO 8601).
@@ -14,7 +14,7 @@ columns:
 - description: Weight in kilograms.
   name: weight
   type: numeric
-- description: Height in centimetres.
+- description: Height in centimeters.
   name: height
   type: numeric
 - description: Place of birth (a city name or a country code).
@@ -47,7 +47,7 @@ columns:
 - description: Media content entries, JSON list (empty in the captures).
   name: media_content
   type: character
-- description: Localised Twitter / X handles (null in the captures).
+- description: Localized Twitter / X handles (null in the captures).
   name: localized_twitter_accounts
   type: character
 - description: Goals credited to the player.

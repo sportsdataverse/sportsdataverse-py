@@ -42,7 +42,7 @@ A polars/pandas DataFrame by default; the body or page record (`dict` / `list`):
 | `action_type` | String | Shot value: 2pt or 3pt |
 | `sub_type` | String | Shot type (layup, drivinglayup, jumpshot, pullupjumpshot, dunk, ...) |
 | `result` | Int64 | Shot result: 1 = made, 0 = missed. |
-| `x` | Float64 | Court x, PERCENT of the full court length (0-100, float), along the long axis. Not normalised to one basket: a team attacks one end in periods 1-2 and the other end in periods 3-4 (ESAKE 2902690: team 1 mean x 90 and 86 in P1-P2, 11 and 19 in P3-P4). Which end x = 0 is, and which end team 1 starts at, are unverified |
+| `x` | Float64 | Court x, PERCENT of the full court length (0-100, float), along the long axis. Not normalized to one basket: a team attacks one end in periods 1-2 and the other end in periods 3-4 (ESAKE 2902690: team 1 mean x 90 and 86 in P1-P2, 11 and 19 in P3-P4). Which end x = 0 is, and which end team 1 starts at, are unverified |
 | `y` | Float64 | Court y, PERCENT of the full court width (0-100, float), across the court (observed 1.7-97.2). Origin side unverified |
 | `player` | String | Shooter's display name as the org enters it, in the local script when it uses one. |
 | `shirt_number` | String | Shooter's shirt number (string) |
@@ -483,7 +483,7 @@ A polars/pandas DataFrame by default; the body or page record (`dict` / `list`):
 | `action_type` | String | Shot value: 2pt or 3pt |
 | `sub_type` | String | Shot type (layup, drivinglayup, jumpshot, pullupjumpshot, dunk, ...) |
 | `result` | Int64 | Shot result: 1 = made, 0 = missed. |
-| `x` | Float64 | Court x, PERCENT of the full court length (0-100, float), along the long axis. Not normalised to one basket: a team attacks one end in periods 1-2 and the other end in periods 3-4 (ESAKE 2902690: team 1 mean x 90 and 86 in P1-P2, 11 and 19 in P3-P4). Which end x = 0 is, and which end team 1 starts at, are unverified |
+| `x` | Float64 | Court x, PERCENT of the full court length (0-100, float), along the long axis. Not normalized to one basket: a team attacks one end in periods 1-2 and the other end in periods 3-4 (ESAKE 2902690: team 1 mean x 90 and 86 in P1-P2, 11 and 19 in P3-P4). Which end x = 0 is, and which end team 1 starts at, are unverified |
 | `y` | Float64 | Court y, PERCENT of the full court width (0-100, float), across the court (observed 1.7-97.2). Origin side unverified |
 | `player` | String | Shooter's display name as the org enters it, in the local script when it uses one. |
 | `shirt_number` | String | Shooter's shirt number (string) |

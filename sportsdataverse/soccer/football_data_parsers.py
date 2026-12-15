@@ -61,7 +61,7 @@ def parse_football_data(
         One row per match (or per upcoming fixture), snake_cased, with the
         source's unnamed trailing columns dropped. A zero-row frame when the
         payload is ``None``, blank or header-only. Text that is not CSV cannot be
-        recognised as such -- a one-line HTML body is a valid one-column CSV -- so
+        recognized as such -- a one-line HTML body is a valid one-column CSV -- so
         the runtime rejects an HTML response before it reaches here.
         Malformed payloads yield a zero-row frame rather than an exception.
 

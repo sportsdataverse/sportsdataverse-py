@@ -1,12 +1,12 @@
 """Per-competition convenience families over the multi-competition basketball platforms.
 
 FIBA (GDAP + game pages), Genius LiveStats and Sportradar Atrium each serve many competitions through one
-parameterised family (``comp`` / ``org`` + ``comp_id`` / ``website_id``). ``mint_fiba(entry)``,
+parameterized family (``comp`` / ``org`` + ``comp_id`` / ``website_id``). ``mint_fiba(entry)``,
 ``mint_genius(entry)`` and ``mint_atrium(entry)`` bind one registry entry (see
 ``tools/codegen/basketball_competitions.yaml``, shipped as :mod:`._competitions_registry`) and return a dict of
 ``<prefix>_<suffix>`` callables, like HockeyTech's ``build_family``. Only the headline frames are minted
 (schedule, standings, teams, the box / play-by-play / shots of a game, and the competition listing): the full
-surface stays on the parameterised wrappers, so a new competition costs one registry line and ~8 functions.
+surface stays on the parameterized wrappers, so a new competition costs one registry line and ~8 functions.
 
 Each homes' ``*_competitions_runtime`` module calls the minter and spreads the result into its namespace; the
 minted callables carry that module as ``__module__`` so they file under the platform's source in the docs.
@@ -49,7 +49,7 @@ _CACHE: "OrderedDict[tuple, Any]" = OrderedDict()
 
 
 def _cached(key: tuple, fetch: Callable[[], Any]) -> Any:
-    """``fetch()`` memoised per process for an hour: every minted call needs the same listing, so don't refetch it.
+    """``fetch()`` memoized per process for an hour: every minted call needs the same listing, so don't refetch it.
 
     Bounded: at most :data:`_CACHE_MAX` entries, least recently used evicted first.
     """

@@ -77,7 +77,7 @@ backend, add sdvplot's own extra: `pip install "sdvplot[plotly]"` or `"sdvplot[a
 Installing the package puts an `sdv` console script on your path. It resolves names
 to ESPN ids, searches the function index and controls the package-wide HTTP response
 cache, without writing any Python. On a terminal it prints styled cards and tables
-(team cards in the team's own colours, tables sized to the window); piped or with
+(team cards in the team's own colors, tables sized to the window); piped or with
 `NO_COLOR` set, the output is plain. The `--json` flag prints JSON for piping to
 `jq`; put it before the subcommand (`sdv --json find-team ...`), which both CLIs
 below accept. The new CLI also takes it after the subcommand. `sdv --help` and `sdv <command> --help`

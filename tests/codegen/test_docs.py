@@ -225,7 +225,7 @@ def test_companion_notes_do_not_shadow_autodoc_names():
 
 
 def test_flat_reference_page_heads_with_the_family_notes():
-    # A family's docstring notes (licence, owner rulings, sanctions flags) must reach the docs
+    # A family's docstring notes (license, owner rulings, sanctions flags) must reach the docs
     # site: the per-function reference blocks have no Notes section of their own.
     from tools.codegen import generate as _gen
 

@@ -57,7 +57,7 @@ SEASON_P = (
     "from 1998-99, the calendar year for NBL1 and the NBL / WNBL winter seasons up to 1998. END 1998 and 1999 both "
     "read Rosetta year 1998, which holds two seasons; the matches frame keeps the one asked for."
 )
-ORG_P = "Organisation: nbl (men's NBL), wnbl (women's) or nbl1 (the second tier, men's and women's conferences)."
+ORG_P = "Organization: nbl (men's NBL), wnbl (women's) or nbl1 (the second tier, men's and women's conferences)."
 TYPE_P = (
     "Season type: all (every type of the year), regular (includes finals), preseason, in_season (cups, Blitz, "
     "NBAxNBL, All-Star) or test."
@@ -113,7 +113,7 @@ ENDPOINTS: Dict[str, Entry] = {
         "/{org}/seasons",
         P.parse_nbl_rosetta_seasons,
         ["org__seasons"],
-        "Every season of an organisation: regular, preseason, in-season cups and test seasons, with dates.",
+        "Every season of an organization: regular, preseason, in-season cups and test seasons, with dates.",
         {"path_params": [_ORG], "extra_params": [_LIMIT], "example_args": {"org": "nbl"}},
     ),
     "seasons_current": (
@@ -141,7 +141,7 @@ ENDPOINTS: Dict[str, Entry] = {
         "/{org}/teams",
         P.parse_nbl_rosetta_teams,
         ["org__teams"],
-        "Every team record of an organisation: current, defunct, exhibition and development sides.",
+        "Every team record of an organization: current, defunct, exhibition and development sides.",
         {"path_params": [_ORG], "extra_params": [_LIMIT], "example_args": {"org": "nbl"}},
     ),
     "match_by_id": (
@@ -325,7 +325,7 @@ ENDPOINTS: Dict[str, Entry] = {
         "/next/match/for/{org}/{season}",
         P.parse_nbl_rosetta_next_match,
         ["next__match__for__org__year"],
-        "The organisation's next scheduled match (empty between seasons).",
+        "The organization's next scheduled match (empty between seasons).",
         {"path_params": [_ORG, _SEASON], "example_args": {"org": "nbl", "season": 2027}},
     ),
     "next_match_team": (
@@ -333,7 +333,7 @@ ENDPOINTS: Dict[str, Entry] = {
         "/next/match/for/team/{team_code}/{org}/{season}",
         P.parse_nbl_rosetta_next_match,
         ["next__match__for__team__team_code__org__year"],
-        "Next match; the team segment is ignored by Rosetta (the body is the organisation's next match).",
+        "Next match; the team segment is ignored by Rosetta (the body is the organization's next match).",
         {
             "path_params": [_p("team_code", TEAM_CODE), _ORG, _SEASON],
             "example_args": {"team_code": "PER", "org": "nbl", "season": 2027},
@@ -431,7 +431,7 @@ def _md_index(md: Dict[str, Dict[str, str]], short: str) -> Dict[str, str]:
 _START = "Rosetta year"
 #: Parser-built columns and the id rules (a column no md row describes).
 LOCAL: Dict[str, str] = {
-    "org": "Organisation the row belongs to: nbl, wnbl or nbl1. From the row's competition, else from the request.",
+    "org": "Organization the row belongs to: nbl, wnbl or nbl1. From the row's competition, else from the request.",
     "season_end_year": (
         "sdv season key: the END year of the season (2026 = 2025-26), derived from season_year (a START year for the "
         "NBL and WNBL from 1998-99, a calendar year for NBL1 and the 1979-1997 winter seasons; year 1998 is split on "
@@ -707,7 +707,7 @@ NOTES = [
     "provider changed from Genius Sports to Sportradar DataCore that year). nbl_rosetta_match_pbp has the full "
     "event log with shot x/y for 2025-26 and, in the same shape, back to 2011-12 (WNBL about 2014-15). Matches "
     "from 1979 have box scores only.",
-    "One host serves three organisations; pass org='nbl' (default), 'wnbl' or 'nbl1'. NBL1 is the second tier "
+    "One host serves three organizations; pass org='nbl' (default), 'wnbl' or 'nbl1'. NBL1 is the second tier "
     "(men's and women's conferences, calendar-year seasons).",
     "Season = the END year (2026 = 2025-26) everywhere. Rosetta's own year is the START year for the NBL and WNBL "
     "from 1998-99 and a calendar year for NBL1 and the 1979-1997 winter seasons; the runtime maps it. Year 1998 "

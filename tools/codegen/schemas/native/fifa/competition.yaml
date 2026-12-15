@@ -2,7 +2,7 @@ columns:
 - description: FIFA competition id (17 = FIFA World Cup; Utf8 join key).
   name: id_competition
   type: character
-- description: Localised name, JSON list of `{Locale, Description}` objects.
+- description: Localized name, JSON list of `{Locale, Description}` objects.
   name: name
   type: character
 - description: Confederation code (e.g. UEFA, CONMEBOL); a JSON list on competitions

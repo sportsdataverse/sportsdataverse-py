@@ -34,7 +34,7 @@ if TYPE_CHECKING:
 __all__ = ["DRIVE_TITLES_SCHEMA", "PBP_SCHEMA", "parse_cfb_ncaa_drive_titles", "parse_cfb_ncaa_pbp"]
 
 # A player name, in any of the page generations' forms (case-SENSITIVE inside the
-# case-insensitive play regexes: names are capitalised, the narrative is not):
+# case-insensitive play regexes: names are capitalized, the narrative is not):
 #   * official "Last[ Suffix],First" -- "Wilborn Jr.,James", "Smith, Danny", "McKENZIE, D"
 #   * 2019-era "First Last" -- "Joe Burrow", "C. Ed.-Helaire", "K. Duncan Jr.", or a lone
 #     surname ("ALEXANDER-STEVE"); anchored by the play verb that follows it
@@ -391,7 +391,7 @@ def _yards_gained(text: str) -> "int | None":
 
 
 def _tacklers(text: str) -> "tuple[str | None, str | None]":
-    """The (up to two) tacklers in the play's last parenthesised group.
+    """The (up to two) tacklers in the play's last parenthesized group.
 
     2025 pages separate them with ";". 2019-era pages arrive damaged: the separator is
     a mangled ":" ("MORGAN, D.J.3aPAUL, Keyshawn") or gone entirely, one name running

@@ -6,7 +6,7 @@ so ``pl.from_pandas`` rejects it and the fallback runs on both. ``astype(str)`` 
 changed 15 columns of the committed ``right_rail_2024_scf_g7.json`` leaders frame.
 
 pandas 3's default string dtype keeps a missing value missing under ``astype(str)``, but its opt-out
-``future.infer_string = False`` (pandas 2.3's behaviour) does not, so the test runs under that option: the bug
+``future.infer_string = False`` (pandas 2.3's behavior) does not, so the test runs under that option: the bug
 then shows on CI's pandas 3 as well as on the floor.
 """
 

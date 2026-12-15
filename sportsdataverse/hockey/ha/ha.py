@@ -740,7 +740,7 @@ def ha_skater_stats(
         season: Season END year (2026 = 2025/26); the site's START-year key is sent as season - 1. Omitted = the season in progress. Stats and standings start in 2005/06 (2006).
         phase: Game type: HA regular season, HAPlayoff playoffs, HAkval playout (relegation series).
         category: Stats category (column set), one of summary, points, goals, time_on_ice, power_play, penalty_kill, equal_strength, penalties, plus_minus, faceoffs, offensive, defensive, shootouts, corsi_fenwick_pdo. Anything else answers zero rows.
-        position: Position filter (back = defence).
+        position: Position filter (back = defense).
         ages: Age-group filter.
         team_side: Home / away split.
         team: Team filter: all, or one team of the site's filter list (values not probed).

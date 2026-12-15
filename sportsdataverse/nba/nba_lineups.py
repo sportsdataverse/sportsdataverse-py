@@ -1037,7 +1037,7 @@ def players_on_court_from_rotation(
     if enhanced_pbp.is_empty():
         return pl.DataFrame(schema=LINEUPS_SCHEMA)
 
-    # Accept both capitalisation variants.
+    # Accept both capitalization variants.
     home_stints = rotation.get("HomeTeam") or rotation.get("homeTeam") or []
     away_stints = rotation.get("AwayTeam") or rotation.get("awayTeam") or []
 

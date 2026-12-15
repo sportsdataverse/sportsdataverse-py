@@ -244,7 +244,7 @@ def home_prior(
     """Pregame home win probability for the in-game model, and where it came from.
 
     ``home_team_spread`` is the signed expected home margin the basketball pbp frames carry
-    (positive when the home side is favoured). With no line, every basketball pickcenter helper leaves
+    (positive when the home side is favored). With no line, every basketball pickcenter helper leaves
     it ``None`` (older releases carry an invented ``+2.5``), so the value is only trusted when
     ``game_spread_available`` is true. A line
     already prices the venue. Without one the prior is ``rated_home_prob`` when given (the NBA / WNBA

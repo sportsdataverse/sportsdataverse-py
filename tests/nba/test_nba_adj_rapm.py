@@ -26,7 +26,7 @@ def test_rto_posterior_matches_closed_form() -> None:
     y = y + 1.1  # a league-like points-per-possession level, which the unpenalized intercept carries
     fit = _fit_prior_ridge(X, y, prior_mean, alphas=np.array([10.0]), n_samples=4000, seed=1)
     lam = 10.0
-    Xc = Xd - Xd.mean(axis=0)  # the intercept-fitted ridge is the ridge on the centred design
+    Xc = Xd - Xd.mean(axis=0)  # the intercept-fitted ridge is the ridge on the centered design
     yp = y - Xd @ prior_mean
     XtX = Xc.T @ Xc
     delta = np.linalg.solve(XtX + lam * np.eye(twoP), Xc.T @ (yp - yp.mean()))

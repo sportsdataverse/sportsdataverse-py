@@ -467,7 +467,7 @@ All NFL players (large; fetch at most once per day).
 | `number` | Int64 | Jersey number as the source lists it. |
 | `injury_start_date` | String |  |
 | `metadata` | String |  |
-| `height` | String | Player's height as the source encodes it (PFF uses feet and inches without a separator, 602 = 6'02"; others use inches or centimetres). |
+| `height` | String | Player's height as the source encodes it (PFF uses feet and inches without a separator, 602 = 6'02"; others use inches or centimeters). |
 | `search_rank` | Int64 |  |
 | `fantasy_data_id` | String | FantasyData player id, as a string. |
 | `espn_id` | String | ESPN athlete id, as a string. |

@@ -15,7 +15,7 @@ that parser's ``_FORMATION_RE`` / ``_tacklers`` / ``_PENALTY_RE`` and of the NFL
 * ``replay_or_challenge`` / ``replay_or_challenge_result``: "under automatic review", "CALL UPHELD",
   "CALL OVERTURNED. (Original Play: ...)"; a review whose text states no ruling is ``denied``, as nflfastR's is.
 * ``holder_player_name`` / ``long_snapper_player_name``: "(H: #39 A.Ruggles, LS: #59 M.Allen)".
-* ``text_tackler_1_player_name`` / ``text_tackler_2_player_name``: the play's last parenthesised names
+* ``text_tackler_1_player_name`` / ``text_tackler_2_player_name``: the play's last parenthesized names
   ("(#22 L.Overton; #17 L.Brooks)"), never a group after the penalty note or on a sack (those name the
   penalized player and the sacker, who have their own columns).
 * ``text_penalty_player_name``: the first penalized player ("PENALTY UCF Holding (#73 H.Tabansi)",
@@ -69,7 +69,7 @@ _SUFFIX = r"(?:,?\s(?:Jr|Sr)\.?|\s(?:II|III|IV|V))?"
 _LAST_FIRST_RE = rf"^([A-Z]{_CHARS}+(?:\s(?:Jr|Sr|II|III|IV|V)\.?)?,\s?[A-Z]{_CHARS}*)$"
 _FIRST_LAST_RE = rf"^([A-Z]{_CHARS}*\s[A-Z]{_CHARS}*{_SUFFIX})$"
 
-#: A parenthesised group that names no tackler: a clock "(15:00)", a count "(6)", the kick crew, or an
+#: A parenthesized group that names no tackler: a clock "(15:00)", a count "(6)", the kick crew, or an
 #: ESPN-plain PAT / two-point note "(Isaiah Hankins KICK)", "(... Pass to ... for Two-Point Conversion)".
 _NOT_TACKLERS_RE = r"^\((?:H:|LS:|[\d:]+\))|(?i:\bkick\b|\bpass\b|\brun\b|conversion)"
 

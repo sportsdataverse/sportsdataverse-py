@@ -45,7 +45,7 @@ BOX_PRIOR_LEAVE_SEASON_OUT_THROUGH: int = 2005
 #: Ridge penalty of the prior regression on standardized features. Against possession weights summing
 #: to millions it is a numerical guard, not a shrinkage choice.
 BOX_PRIOR_RIDGE_ALPHA: float = 1.0
-#: Age the aging curve is centred at.
+#: Age the aging curve is centered at.
 BOX_PRIOR_AGE_CENTER: float = 27.0
 
 _RATES: list[str] = ["pts", "fg3m", "fga", "fta", "ast", "oreb", "dreb", "stl", "blk", "tov", "pf"]
@@ -128,7 +128,7 @@ def season_gram(possessions: pl.DataFrame) -> SeasonGram:
 
 
 def _age_lookup(ages: pl.DataFrame, season: int, pids: np.ndarray) -> np.ndarray:
-    """Centred, /10 ages of ``pids`` in ``season`` (a missing age is the centre: no aging term)."""
+    """Centered, /10 ages of ``pids`` in ``season`` (a missing age is the center: no aging term)."""
     a = ages.filter(pl.col("season") == season)
     look = dict(zip(a["player_id"].cast(pl.Int64).to_list(), a["age"].to_list(), strict=True))
     vals = [look.get(int(p)) for p in pids]
@@ -160,7 +160,7 @@ def career_rapm_target(
         ages: ``player_id`` (Int64), ``season`` (Int64), ``age`` (Float64) rows. A missing age is
             taken as :data:`BOX_PRIOR_AGE_CENTER`.
         seasons: The seasons to fit over.
-        center: The season the time weight is centred on (the season the prior is for).
+        center: The season the time weight is centered on (the season the prior is for).
         half_life: Half-life of the time weight, in seasons.
         penalty: Ridge penalty on the career coefficients; default the NBA plain-RAPM penalty.
         return_as_pandas: Return a ``pandas.DataFrame`` instead of polars.
@@ -284,8 +284,8 @@ def box_prior_features(
     Per-100 rates come from :func:`~sportsdataverse.nba.nba_box_logs.box_features`. Each rate (and
     minutes per game) is taken relative to the season's on-court-possession-weighted league mean and
     padded toward it: ``(x - league) * poss / (poss + pad_poss)``, ``poss`` the player's offensive
-    on-court possessions. Context: age (centred at 27, and squared), height relative to the league mean,
-    listed position (1-5, centred at 3), and the mean over his offensive possessions of his four
+    on-court possessions. Context: age (centered at 27, and squared), height relative to the league mean,
+    listed position (1-5, centered at 3), and the mean over his offensive possessions of his four
     teammates' and five opponents' padded points, assists and rebounds per 100.
 
     Args:

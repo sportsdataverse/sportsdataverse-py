@@ -5,7 +5,7 @@ Each row names the shared body and every module that used to carry its own copy.
 * identity -- each former copy's name is now bound to the one shared function, so a fix reaches
   every caller;
 * equality at the merge commit -- the shared body's canonical key (``tests/_body_key.py``: sha256 of the
-  module's own field-by-field serialisation of the AST, neither ``ast.dump`` nor ``ast.unparse``, after
+  module's own field-by-field serialization of the AST, neither ``ast.dump`` nor ``ast.unparse``, after
   stripping name, decorators, docstring, annotations and parameter names, so it is the same on Python
   3.10-3.14) equals the deleted copies'. Re-pinned under that key in PRE-1008 M-3. A deliberate change to a
   shared body updates its pin; the rows marked "current body" pin a body changed on purpose after the merge.

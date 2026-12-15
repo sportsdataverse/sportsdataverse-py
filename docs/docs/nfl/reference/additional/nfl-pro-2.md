@@ -166,7 +166,7 @@ bd["category"].unique().to_list()
 
 `nfl_ngs_yac_oe(seasons: 'Union[int, Sequence[int]]', *, min_receptions: 'int' = 10, return_as_pandas: 'bool' = False, _loader: 'Optional[Callable[..., pl.DataFrame]]' = None) -> 'Union[pl.DataFrame, pd.DataFrame]'`
 
-YAC over expected per receiver-season, stabilised with EB shrinkage.
+YAC over expected per receiver-season, stabilized with EB shrinkage.
 
 `yac_oe_raw` is the NGS-shipped `avg_yac_above_expectation` passed
 through unchanged (per-reception yards after catch minus the NGS

@@ -344,11 +344,11 @@ NOTES_TEXT = [
     "Season is the calendar year (May to August) = the sdv END year: no mapping. The first season is 2019. An unknown "
     "season, team or player answers an empty list, which the runtime raises as NoDataError. Ids are CEBL's own; a "
     "relocated franchise has two team ids (cebl_teams lists all 15).",
-    "This API has no box-score, play-by-play or shot route. They live in Genius LiveStats (organisation CEBL, "
+    "This API has no box-score, play-by-play or shot route. They live in Genius LiveStats (organization CEBL, "
     "see the genius family): cebl_games and cebl_player_gamelog carry the Genius match id as genius_match_id, parsed "
-    "from the stats URLs (derived, not fetched; the match of a cancelled game may have no data). home_team_id is "
+    "from the stats URLs (derived, not fetched; the match of a canceled game may have no data). home_team_id is "
     "Genius team 1 and away_team_id team 2 (checked on match 2600563).",
-    "Some completed schedule rows have null scores (2026), and a cancelled game has status CANELLED (the API's "
+    "Some completed schedule rows have null scores (2026), and a canceled game has status CANELLED (the API's "
     "spelling) with null or zero scores. The schedule lists unplayed games too, so no wrapper refuses an unfinished "
     "game. Aggregates are decimal strings upstream and Float64 here. Players' names, nationality and birth date are "
     "the public bio; no contact data is served.",
@@ -374,7 +374,7 @@ LOCAL: Dict[str, str] = {
     "is_league_row": "True on the one league row of a team table (null team_id and names): the league's own figures, "
     "where played counts team-games and, in TOTALS, points equals points_against.",
     "genius_match_id": "Genius LiveStats match id parsed from the stats URL (the join to the genius family, "
-    "organisation CEBL, where play-by-play and shots live). Derived from the URL, not fetched; null when the URL "
+    "organization CEBL, where play-by-play and shots live). Derived from the URL, not fetched; null when the URL "
     "is absent.",
     "statistic": "Statistic this leader row ranks, the body's key for the list: POINTS, REBOUNDS, ASSISTS, "
     "TARGET_SCORES and the other names the request asked for.",
@@ -411,7 +411,7 @@ LOCAL_BY: Dict[str, Dict[str, str]] = {
         "home_team_logo_url": "URL of the home team's logo image as the games feed lists it (a team-level asset, the same on every game of that team in the season).",
         "away_team_logo_url": "URL of the away team's logo image as the games feed lists it (a team-level asset, the same on every game of that team in the season).",
         "season": "Season of the game: the year of start_time_utc (the calendar year = the sdv END year).",
-        "period": "Last period played when the API sets it (seen only on a cancelled game, which carried period 3); "
+        "period": "Last period played when the API sets it (seen only on a canceled game, which carried period 3); "
         "null on a finished game.",
     },
     "news": {

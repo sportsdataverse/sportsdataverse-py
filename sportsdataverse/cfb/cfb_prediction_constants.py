@@ -204,9 +204,9 @@ CFB_CONSTANTS: dict[str, PredictConfig] = {
         margin_sd=17.0386,
         net_points_scale=40.3653,
         # TOTALS ARE UNTOUCHED BY THIS REFIT, deliberately. `predict_total`
-        # parameterises as `intercept + scale*sum4 + pace_scale*game_pace`
-        # where sum4 is FOUR ratings (both offences AND both defences) and
-        # game_pace is MULTIPLICATIVE and league-normalised
+        # parameterizes as `intercept + scale*sum4 + pace_scale*game_pace`
+        # where sum4 is FOUR ratings (both offenses AND both defenses) and
+        # game_pace is MULTIPLICATIVE and league-normalized
         # (home_pace*away_pace/avg). The refit in cfb_higher_models fits a
         # different model -- two offensive ratings, additive raw pace -- so its
         # coefficients are not interchangeable with these names.
@@ -215,7 +215,7 @@ CFB_CONSTANTS: dict[str, PredictConfig] = {
         # and blew total MAE-vs-market from <=5.25 to 13.66. Identical field
         # names, different meanings: the same unit confusion that let hfa_epa
         # and net_points_scale drift apart. Refit these against THIS
-        # parameterisation before changing them.
+        # parameterization before changing them.
         # Refit 2026-08-06 on 2017-2023, validated on a 2024 holdout (n=616).
         # The previous trio was stale: it scored 13.3592 where a plain refit on
         # the same games scores 13.0891 (+0.270) and the pace-blend refit

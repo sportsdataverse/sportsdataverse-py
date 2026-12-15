@@ -14,7 +14,7 @@ that client. Measured live (2026-10-12):
 * **Retries.** Every attempt (the priming GET and the POST alike) runs inside
   :func:`sportsdataverse.hockey.euro_hockey_runtime._polite`: it starts at least one second after the
   host's previous answer finished. A dead connection, a 429 or a
-  5xx is retried up to :data:`ATTEMPTS` times in all, with an exponential back-off that honours a
+  5xx is retried up to :data:`ATTEMPTS` times in all, with an exponential back-off that honors a
   ``Retry-After`` header (capped at two minutes); the last failure raises
   :class:`~sportsdataverse.errors.AssetFetchError`.
 * **307 = rotated WAF cookie.** A POST that answers 307 re-primes the session and is retried once; a
@@ -296,7 +296,7 @@ def _post(
 ) -> Any:
     """One checked POST of ``form`` to ``url`` within the primed session (see :func:`_get`)."""
     site = _site(url)
-    # ponytail: one global lock (sessions, re-primes and retries all serialise); per-site locks if it ever matters
+    # ponytail: one global lock (sessions, re-primes and retries all serialize); per-site locks if it ever matters
     with _lock:
         session = _sessions.get(site)
         if session is None:

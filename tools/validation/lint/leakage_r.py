@@ -121,7 +121,7 @@ def _analyze_parsedata(rows: list[dict[str, str]], rel: str) -> list[Finding]:
     Args:
         rows: Parsed ``utils::getParseData`` rows (columns include ``id``,
             ``parent``, ``token``, ``text``, ``line1``).
-        rel: Display path for the analysed source file.
+        rel: Display path for the analyzed source file.
 
     Returns:
         One WARN ``needs_judgment`` Finding per ungrouped lag/cumulative call.

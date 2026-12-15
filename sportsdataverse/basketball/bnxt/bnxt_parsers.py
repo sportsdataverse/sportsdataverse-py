@@ -4,7 +4,7 @@ The data comes from the Sportpress CMS behind bnxtleague.com (``bnxt.sportpress.
 ``parse_sportpress_*`` takes the dict a wrapper returns with ``return_parsed=False`` (the body, with the
 request stamped under ``_request`` by ``bnxt_runtime``) and follows the package parser contract: a polars
 frame by default, pandas with ``return_as_pandas=True``, snake_case columns, and a zero-row frame with the
-documented columns and dtypes, never an exception, for an empty or unrecognised input.
+documented columns and dtypes, never an exception, for an empty or unrecognized input.
 
 **Dtypes** are pinned by column name, never sampled: the 3-row refs captures type a rate as an integer
 whenever the sample happens to hold whole numbers, and the full bodies mix ``42`` and ``41.7`` in one
@@ -24,14 +24,14 @@ the zone is assumed to be the league's local time and is unverified); ``birth_da
 * ``roster_id``: one player on one competition team in one season (new for every team and season);
   ``player_id`` is the person, stable across seasons and teams.
 * ``game_id``: unique across seasons. ``genius_id`` (``sportpress_game_slider`` only) is the Genius
-  Sports LiveStats match id of organisation ``BNXT``: the join to the ``genius`` family.
+  Sports LiveStats match id of organization ``BNXT``: the join to the ``genius`` family.
 * Names differ by language and sponsor ("Okapi Aalst Playoff"): never join on names.
 
 **Sides.** ``team_side`` is ``home`` / ``away`` (the provider's ``is_home`` or ``side`` 1 / 2).
 
 **Personal data.** The runtime drops contact and social fields; a player's ``birth_date`` is public on
 the site and is kept. ``nationality_code`` is dirty (lower-case variants, ``USA/BEL`` pairs, the empty
-string, ``HOL``): normalise before joining.
+string, ``HOL``): normalize before joining.
 
 **Provider names are kept.** ``throw_*`` are field goals (two- plus three-pointers), ``free_throw_*``
 free throws, ``defensive_foul`` fouls DRAWN, ``value`` the efficiency rating (PIR with fouls drawn),
@@ -877,7 +877,7 @@ def parse_sportpress_game_slider(
         columns: documented columns to guarantee (added as null strings when missing).
 
     Returns:
-        One row per game. ``genius_id`` is the Genius Sports LiveStats match id (organisation ``BNXT``),
+        One row per game. ``genius_id`` is the Genius Sports LiveStats match id (organization ``BNXT``),
         the join to the ``genius`` family; it is null for the 2020-21 competition. A window, not a list:
         use ``sportpress_schedule`` for a complete season.
         A malformed or empty body parses to a zero-row frame with the documented columns.
@@ -1241,7 +1241,7 @@ def parse_sportpress_player_games(
 def parse_sportpress_game_find(
     raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
 ) -> Frame:
-    """One game: teams, scores, phase, venue and neighbouring games.
+    """One game: teams, scores, phase, venue and neighboring games.
 
     Args:
         raw: the dict ``sportpress_game_find(..., return_parsed=False)`` returns (the body with ``_request``).

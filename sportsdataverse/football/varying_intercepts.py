@@ -180,7 +180,7 @@ def _solve(theta: np.ndarray, m: _Normal) -> tuple[float, np.ndarray, np.ndarray
     beta = solve_triangular(RX, cb, lower=False, check_finite=False)
     u = solve_triangular(L, cu - RZX @ beta, trans="T", lower=True, check_finite=False)
     r2 = m.yty - float(cu @ cu) - float(cb @ cb)
-    if r2 <= 1e-8 * m.yty:  # the subtraction cancelled (a large mean, a near-exact fit): use the residuals
+    if r2 <= 1e-8 * m.yty:  # the subtraction canceled (a large mean, a near-exact fit): use the residuals
         resid = m.y - m.Xk @ beta - m.Z @ (lam * u)
         r2 = float(resid @ resid + u @ u)
     r2 = max(r2, float(np.finfo(float).tiny))

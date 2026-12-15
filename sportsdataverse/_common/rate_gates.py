@@ -14,7 +14,7 @@ it is never ranked.
 Fitted by ``tools/fit_rate_gates.py`` on each league's train seasons (its ``SPANS``; the later
 holdout seasons are scored in ``tests/tools/test_fit_rate_gates.py``), from the ESPN team box
 scores (team rates) and the BB-D6 game impact box (on/off). The study behind the unit choice
-(real denominator against possessions everywhere, and the published conventions) is summarised
+(real denominator against possessions everywhere, and the published conventions) is summarized
 in sportsdataverse-py #1126.
 
 * :data:`TEAM_MIN_N` gates the team rates (``{lg}_team_season_rates``, and the BB-D3 rates

@@ -773,8 +773,8 @@ One season's box-prior features: league-relative, padded box rates plus player a
 Per-100 rates come from `~sportsdataverse.nba.nba_box_logs.box_features`. Each rate (and
 minutes per game) is taken relative to the season's on-court-possession-weighted league mean and
 padded toward it: `(x - league) * poss / (poss + pad_poss)`, `poss` the player's offensive
-on-court possessions. Context: age (centred at 27, and squared), height relative to the league mean,
-listed position (1-5, centred at 3), and the mean over his offensive possessions of his four
+on-court possessions. Context: age (centered at 27, and squared), height relative to the league mean,
+listed position (1-5, centered at 3), and the mean over his offensive possessions of his four
 teammates' and five opponents' padded points, assists and rebounds per 100.
 
 **Parameters**
@@ -947,7 +947,7 @@ re-read) and solved by one Cholesky factorization.
 | `grams` | `Mapping[int, SeasonGram]` |  | `{season: SeasonGram}`; must hold every season of `seasons`. |
 | `ages` | `DataFrame` |  | `player_id` (Int64), `season` (Int64), `age` (Float64) rows. A missing age is taken as `BOX_PRIOR_AGE_CENTER`. |
 | `seasons` | `Sequence[int]` |  | The seasons to fit over. |
-| `center` | `int` |  | The season the time weight is centred on (the season the prior is for). |
+| `center` | `int` |  | The season the time weight is centered on (the season the prior is for). |
 | `half_life` | `float` | `4.0` | Half-life of the time weight, in seasons. |
 | `penalty` | `float \| None` | `None` | Ridge penalty on the career coefficients; default the NBA plain-RAPM penalty. |
 | `return_as_pandas` | `bool` | `False` | Return a `pandas.DataFrame` instead of polars. |
@@ -1229,7 +1229,7 @@ prior on the intercept `c`. The restricted (REML) likelihood integrates `b` and 
     (n - 1) log RSS + log |M| - P log lambda_o - P log lambda_d,
     M = Xc'Xc + diag(lambda),  RSS = min_d |yc' - Xc d|^2 + d' diag(lambda) d,
 
-`Xc` / `yc'` the centred design and prior-residualized response. Its gradient in
+`Xc` / `yc'` the centered design and prior-residualized response. Its gradient in
 `log lambda_o` is `lambda_o ((n - 1) |d_o|^2 / RSS + tr_o(M^-1)) - P` (and likewise for defense),
 so a bounded quasi-Newton search finds the pair in a few dozen `2P x 2P` Cholesky factorizations.
 
@@ -1331,7 +1331,7 @@ Per ESPN game: opening and closing spread, total and moneylines, the no-vig mark
 
 **Returns**
 
-One row per game with a line, `GAME_LINES_SCHEMA`: `game_id`, `season`, the odds `event_id` (the one with the most quotes when the crosswalk maps two events to a game), `n_books` (books with a closing quote), `spread_home_open` / `_close` (betting convention, negative when home is favoured), `total_open` / `_close`, `ml_home` / `ml_away` `_open` / `_close` (American), `market_home_wp` / `market_away_wp` `_open` / `_close` (no vig, the pair sums to 1), and for completed games `home_margin`, `ats_result` (`"home"` / `"away"` / `"push"`: who covered the closing spread) and `total_result` (`"over"` / `"under"` / `"push"` against the closing total). A column the books did not quote is null; an empty frame with those columns when nothing matches.
+One row per game with a line, `GAME_LINES_SCHEMA`: `game_id`, `season`, the odds `event_id` (the one with the most quotes when the crosswalk maps two events to a game), `n_books` (books with a closing quote), `spread_home_open` / `_close` (betting convention, negative when home is favored), `total_open` / `_close`, `ml_home` / `ml_away` `_open` / `_close` (American), `market_home_wp` / `market_away_wp` `_open` / `_close` (no vig, the pair sums to 1), and for completed games `home_margin`, `ats_result` (`"home"` / `"away"` / `"push"`: who covered the closing spread) and `total_result` (`"over"` / `"under"` / `"push"` against the closing total). A column the books did not quote is null; an empty frame with those columns when nothing matches.
 
 | col_name | type | description |
 |---|---|---|
@@ -1339,8 +1339,8 @@ One row per game with a line, `GAME_LINES_SCHEMA`: `game_id`, `season`, the odds
 | `season` | Int32 | ESPN season of the game, from the schedule. |
 | `event_id` | String | Odds-store event id the lines come from (the one with the most quotes when two map to the game). |
 | `n_books` | UInt32 | Sportsbooks with a closing (pre-tip) quote on the game. |
-| `spread_home_open` | Float64 | Median opening spread on ESPN's home team, betting convention (negative when home is favoured). |
-| `spread_home_close` | Float64 | Median closing spread on ESPN's home team, betting convention (negative when home is favoured). |
+| `spread_home_open` | Float64 | Median opening spread on ESPN's home team, betting convention (negative when home is favored). |
+| `spread_home_close` | Float64 | Median closing spread on ESPN's home team, betting convention (negative when home is favored). |
 | `total_open` | Float64 | Median opening game total (over/under points). |
 | `total_close` | Float64 | Median closing game total (over/under points). |
 | `ml_home_open` | Float64 | Median opening moneyline on the home team, American odds (median taken on the decimal price). |

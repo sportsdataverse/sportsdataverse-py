@@ -102,7 +102,7 @@ def _browser_login(email: str, password: str, timeout_ms: int = 60000) -> str:
 
     The flow is three steps in a non-fixed order (email -> passkey offer ->
     password), so it is driven as a state machine. ``/account/sign-in-biometric``
-    reads like a post-login passkey *enrolment* page and is actually a sign-in
+    reads like a post-login passkey *enrollment* page and is actually a sign-in
     *offer* with no password field -- a fixed email-then-password sequence stops
     there having submitted nothing.
     """

@@ -106,7 +106,7 @@ endpoints:
   path: /tags
   returns_schema: native/polymarket/gamma_tags
   short: gamma_tags
-  summary: Tags used to categorise Gamma events and markets.
+  summary: Tags used to categorize Gamma events and markets.
 - example_args:
     token_id: '14940935985254400645996902276818598247231942791302218826999289776538227075176'
   extra_params:

@@ -269,7 +269,7 @@ One row per `(season, official)`: `season`, `official_id` (Int64), `official_nam
 |---|---|---|
 | `season` | Int64 | Season, named by the year it ends (the WNBA season is its calendar year). |
 | `official_id` | Int64 | ESPN official id where the officials release carries one (WNBA, WBB); null where it has names only (NBA, MBB). |
-| `official_name` | String | Official's name, whitespace-normalised; the key when official_id is null. |
+| `official_name` | String | Official's name, whitespace-normalized; the key when official_id is null. |
 | `games` | Int64 | Completed games of the season type the officials table lists the official on. |
 | `fouls_per_game` | Float64 | Both teams' fouls per game (ESPN team box fouls), over fouls_per_game_n games. |
 | `fouls_per_game_n` | Int64 | Games with a two-team box behind fouls_per_game. |

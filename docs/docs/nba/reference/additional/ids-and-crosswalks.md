@@ -205,7 +205,7 @@ Build the NBA cross-source team crosswalk (ESPN / NBA Stats / Fox).
 
 One row per ESPN team, keyed on `espn_team_id`. ESPN and Stats team
 endpoints are current-season snapshots, so `season` is a stamp;
-historical relocations are not back-modelled.
+historical relocations are not back-modeled.
 
 **Parameters**
 

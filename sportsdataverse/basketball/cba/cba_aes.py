@@ -179,7 +179,7 @@ def encrypt_body(obj: Any, key: bytes) -> str:
     """The wire form of a response: a JSON string literal holding base64 of the ciphertext (tests / fixtures only).
 
     Args:
-        obj: the JSON-serialisable response body.
+        obj: the JSON-serializable response body.
         key: the 16-byte AES-128 key.
 
     Returns:

@@ -86,7 +86,7 @@ Roster of one competition team (current entries only).
 | `player_id` | Int64 | Player id (key space: sportpress persons): stable across seasons and teams, distinct from roster_id. Not a Genius or FIBA person id. |
 | `first_name` | String | Given name of the player as entered in the CMS. |
 | `last_name` | String | Family name of the player as entered in the CMS. |
-| `nationality_code` | String | Nationality code in FIBA style (USA, BEL, NED): DIRTY, with lower-case variants, '/'-joined pairs (USA/BEL), the empty string and 'HOL'; normalise before joining. |
+| `nationality_code` | String | Nationality code in FIBA style (USA, BEL, NED): DIRTY, with lower-case variants, '/'-joined pairs (USA/BEL), the empty string and 'HOL'; normalize before joining. |
 | `birth_date` | String | Date of birth as shown on the public player page; null when unknown. |
 
 **`return_parsed=False`** — the raw body (`dict`): `{'data': ...}` (the settings object for the site config, the nine-category object for the rankings) with contact fields dropped, plus `_request` (the season, competition, team, roster or game ids asked for).
@@ -175,7 +175,7 @@ Per-game averages of each player of a competition team.
 | `player_id` | Int64 | Player id (key space: sportpress persons): stable across seasons and teams, distinct from roster_id. Not a Genius or FIBA person id. |
 | `first_name` | String | Given name of the player as entered in the CMS. |
 | `last_name` | String | Family name of the player as entered in the CMS. |
-| `nationality_code` | String | Nationality code in FIBA style (USA, BEL, NED): DIRTY, with lower-case variants, '/'-joined pairs (USA/BEL), the empty string and 'HOL'; normalise before joining. |
+| `nationality_code` | String | Nationality code in FIBA style (USA, BEL, NED): DIRTY, with lower-case variants, '/'-joined pairs (USA/BEL), the empty string and 'HOL'; normalize before joining. |
 | `birth_date` | String | Date of birth as shown on the public player page; null when unknown. |
 | `played_games` | Int64 | Games the player played in the season. |
 | `games_started` | Int64 | Games started (a count, not a mean). |

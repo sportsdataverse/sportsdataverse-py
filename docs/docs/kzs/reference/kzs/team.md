@@ -82,7 +82,7 @@ Team totals of a final game's box score, one row per side.
 | col_name | type | description |
 |---|---|---|
 | `match_id` | Int64 | Match id: the federation key of a game, global across seasons (joins kzs_matches and kzs_match). |
-| `team_side` | String | Which side of the match the row belongs to: home (the organiser, firstTeam on the wire) or away. |
+| `team_side` | String | Which side of the match the row belongs to: home (the organizer, firstTeam on the wire) or away. |
 | `team_id` | Int64 | Team id: one club team in one season (joins kzs_teams); not the match-team id and not the club id. |
 | `team_name` | String | Name of the team for the season, sponsor included. |
 | `minutes` | Float64 | Team minutes: the sum of its players (200.0 = 5 x 40; 0.0 on 2015-16 team lines). |
@@ -206,11 +206,11 @@ Teams entered in a competition.
 | `sport_hall_name` | String | Name of the venue (sports hall) where the game is played or the team is based. |
 | `name` | String | Team name for the season (sponsor name included). |
 | `code` | String | Team 3-letter code. |
-| `home_jersey_color` | String | Home jersey colour, hex '#RRGGBB'. |
-| `guest_jersey_color` | String | Away jersey colour, hex. |
+| `home_jersey_color` | String | Home jersey color, hex '#RRGGBB'. |
+| `guest_jersey_color` | String | Away jersey color, hex. |
 | `logo_uuid` | String | Team logo: image file id, served at https://api.kzs.si/public/images/{uuid}. |
-| `home_team_color` | String | Home colour, hex. |
-| `guest_team_color` | String | Away colour, hex. |
+| `home_team_color` | String | Home color, hex. |
+| `guest_team_color` | String | Away color, hex. |
 | `short_name` | String | Team short name ('' when none). |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
@@ -231,7 +231,7 @@ kzs_teams(competition_id=579)
 
 ## kzs_team
 
-Team profile: club, home hall, colours and the competitions the team entered.
+Team profile: club, home hall, colors and the competitions the team entered.
 
 **Endpoint URL:** `GET https://api.kzs.si/api/v1/public/teams/{team_id}`
 
@@ -271,8 +271,8 @@ Team profile: club, home hall, colours and the competitions the team entered.
 | `season_is_active` | Boolean | True for the current season only (2026/2027 on 2026-10-12). |
 | `season_active` | Boolean | Same as `isActive`. |
 | `short_name` | String | Team short name ('' when none). |
-| `home_jersey_color` | String | Home jersey colour, hex '#RRGGBB'. |
-| `guest_jersey_color` | String | Away jersey colour, hex. |
+| `home_jersey_color` | String | Home jersey color, hex '#RRGGBB'. |
+| `guest_jersey_color` | String | Away jersey color, hex. |
 | `logo_uuid` | String | Logo: image file id, served at https://api.kzs.si/public/images/{uuid}. |
 | `season` | Int64 | Season of the registration. |
 | `competitions` | String | Competitions of the team this season (id, name, rule, phases). |
@@ -318,7 +318,7 @@ A team's record, form and best players in one competition (the body echoes neith
 | `lost` | Int64 | Losses in the competition. |
 | `last_games` | String | Recent results, 'W' or 'L' per game (order unverified). |
 | `best_points_player_id` | Int64 | Player id (KZS player registry). Joins to /players/{playerId}, box-score and play-by-play `playerId`. |
-| `best_points_player_identification_number` | Int64 | Player's KZS registration (licence) number; a different key space from the player id, used by no captured route. |
+| `best_points_player_identification_number` | Int64 | Player's KZS registration (license) number; a different key space from the player id, used by no captured route. |
 | `best_points_player_person_id` | Int64 | Person id: the federation's person record behind a player, coach or official; a different key space from player, coach and official ids. |
 | `best_points_player_person_first_name` | String | The player's given name. |
 | `best_points_player_person_last_name` | String | The player's family name. |
@@ -333,7 +333,7 @@ A team's record, form and best players in one competition (the body echoes neith
 | `best_points_player_positions` | String | Unobserved: null, or an empty array, in every sample, so its type and meaning are unconfirmed. |
 | `best_average_points` | Float64 | That player's points per game. |
 | `best_rebounds_player_id` | Int64 | Player id (KZS player registry). Joins to /players/{playerId}, box-score and play-by-play `playerId`. |
-| `best_rebounds_player_identification_number` | Int64 | Player's KZS registration (licence) number; a different key space from the player id, used by no captured route. |
+| `best_rebounds_player_identification_number` | Int64 | Player's KZS registration (license) number; a different key space from the player id, used by no captured route. |
 | `best_rebounds_player_person_id` | Int64 | Person id: the federation's person record behind a player, coach or official; a different key space from player, coach and official ids. |
 | `best_rebounds_player_person_first_name` | String | The player's given name. |
 | `best_rebounds_player_person_last_name` | String | The player's family name. |
@@ -348,7 +348,7 @@ A team's record, form and best players in one competition (the body echoes neith
 | `best_rebounds_player_positions` | String | Unobserved: null, or an empty array, in every sample, so its type and meaning are unconfirmed. |
 | `best_average_rebounds` | Float64 | That player's rebounds per game. |
 | `best_assists_player_id` | Int64 | Player id (KZS player registry). Joins to /players/{playerId}, box-score and play-by-play `playerId`. |
-| `best_assists_player_identification_number` | Int64 | Player's KZS registration (licence) number; a different key space from the player id, used by no captured route. |
+| `best_assists_player_identification_number` | Int64 | Player's KZS registration (license) number; a different key space from the player id, used by no captured route. |
 | `best_assists_player_person_id` | Int64 | Person id: the federation's person record behind a player, coach or official; a different key space from player, coach and official ids. |
 | `best_assists_player_person_first_name` | String | The player's given name. |
 | `best_assists_player_person_last_name` | String | The player's family name. |

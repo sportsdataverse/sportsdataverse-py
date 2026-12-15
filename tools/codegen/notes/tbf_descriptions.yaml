@@ -453,7 +453,7 @@ tbf_player_career:
   ft_attempted: Free throws attempted (freeThowsAttempted).
   ft_made: Free throws made (the API spells the field freeThows).
   games: Games played (macSayisi = game count).
-  height_cm: Height in centimetres from the profile; null when TBF has none.
+  height_cm: Height in centimeters from the profile; null when TBF has none.
   nationality: Nationality as a TURKISH country name from the profile (country).
   off_rebounds: Offensive rebounds in that season and competition.
   person_id: TBF person id of the player asked for (the player_id argument).
@@ -572,10 +572,10 @@ tbf_shots:
   side: Side of the shooting team (isHome).
   x: 'Court x position: integer percent (0-100) of the LENGTH of a horizontal full
     court from the LEFT baseline (baskets near 5 and 95); teams change ends at half-time.
-    Metres (x / 100 x 28) are an inference.'
+    Meters (x / 100 x 28) are an inference.'
   y: 'Court y position: integer percent (0-100) of the court WIDTH from the BOTTOM
     sideline (baskets near 50), verified from the app''s drawing code (top = 100 -
-    y). Metres (y / 100 x 15) are an inference.'
+    y). Meters (y / 100 x 15) are an inference.'
 tbf_standings:
   activity_id: 'Activity id (faaliyet = activity; key space: TBF league-SEASONS, new
     every season: BSL 2026-27 = 22214, BSL 2025-26 = 20728, TBL 2026-27 = 22215, KBSL
@@ -725,7 +725,7 @@ tbf_team_roster:
   efficiency_per_game: Efficiency rating per game (verimlilikPuani).
   first_name: Given name as registered with TBF, mixed case ('Yiğitcan').
   games: Games played (macSayisi = game count).
-  height_cm: Height in centimetres; null when TBF has none.
+  height_cm: Height in centimeters; null when TBF has none.
   jersey_number: Shirt number as a string, so '0' and '00' stay distinct.
   last_name: Family name as registered with TBF, mixed case ('Saybir').
   nationality: Nationality as a TURKISH country name (country); there is no code on

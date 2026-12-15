@@ -99,7 +99,7 @@ def test_frame_is_polars_snake_case_one_row_per_event(raw_events: list) -> None:
 def test_first_shot_coordinates_match_the_raw_json(raw_events: list) -> None:
     shot = next(e for e in raw_events if e["type"]["name"] == "Shot")
     raw_x, raw_y = shot["location"]
-    # Provider units: kloppy centres StatsBomb's 1-yard cells, so raw [112, 49] reads (111.5, 48.5).
+    # Provider units: kloppy centers StatsBomb's 1-yard cells, so raw [112, 49] reads (111.5, 48.5).
     row = (
         soccer_events_to_frame(_dataset(coordinates="statsbomb"))
         .filter(pl.col("event_id") == shot["id"])

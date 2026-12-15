@@ -1,6 +1,6 @@
 """Generator-level checks for the Bart Torvik flat-API families.
 
-Per-league parser/wrapper behaviour lives in ``tests/mbb/test_mbb_torvik.py`` and
+Per-league parser/wrapper behavior lives in ``tests/mbb/test_mbb_torvik.py`` and
 ``tests/wbb/test_wbb_bart_wbb.py``; this module only asserts what the *generator*
 is responsible for: the wrappers exist under their canonical names and the
 ``raw_types`` declaration in the endpoint YAML reaches the emitted annotation

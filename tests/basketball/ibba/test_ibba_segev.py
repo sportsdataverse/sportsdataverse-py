@@ -447,7 +447,7 @@ def test_retries_wait_their_turn_and_honour_retry_after(site, waits):
     adapter = site(handler)
     assert ibba_pkg.ibba_segev_game_info(game_id=50).height == 1
     assert len(adapter.calls) == 3 and len(waits.urls) == 3  # one polite wait per attempt, retries included
-    assert max(waits.slept) >= 9.0  # Retry-After honoured
+    assert max(waits.slept) >= 9.0  # Retry-After honored
 
 
 def test_a_dead_connection_is_a_fetch_error_naming_only_the_exception_class(monkeypatch, waits):

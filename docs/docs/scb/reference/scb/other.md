@@ -731,7 +731,7 @@ Player profile by season-player id: bio, position, club and previous clubs.
 | `birth_date` | String | Date of birth, YYYY-MM-DD. |
 | `position` | String | Position: POINT_GUARD, SHOOTING_GUARD, SMALL_FORWARD, POWER_FORWARD, CENTER. |
 | `shirt_number` | String | Jersey number. A number or a numeric string across rows. |
-| `height` | Float64 | Height in metres (float32 noise: 1.77 arrives as 1.7699999809265137). |
+| `height` | Float64 | Height in meters (float32 noise: 1.77 arrives as 1.7699999809265137). |
 | `weight` | Int64 | Weight in kg; 0 when unknown. |
 | `nationalities` | String | Nationalities, ISO 3166-1 alpha-2 codes. |
 | `is_all_star` | Boolean | All-Star selection flag. |

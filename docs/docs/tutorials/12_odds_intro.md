@@ -108,7 +108,7 @@ out
 
 [`toa_sports_odds`](../odds/reference/additional.md#toa_sports_odds) is the workhorse. It returns **long
 format** — one row per *event × bookmaker × market × outcome* — which is
-exactly the shape you want for filtering and modelling. Knobs:
+exactly the shape you want for filtering and modeling. Knobs:
 
 - `regions` — bookmaker regions: `us`, `us2`, `uk`, `eu`, `au` (comma-separate to mix).
 - `markets` — `h2h` (moneyline), `spreads`, `totals`, `outrights`, … (comma-separated).
@@ -737,4 +737,4 @@ odds.toa_sports_odds_history(sport="americanfootball_nfl", date="2023-11-29T22:4
 - Full reference: the **Betting → Odds** section in the sidebar.
 - R user? The same surface lives in [oddsapiR](https://oddsapir.sportsdataverse.org).
 
-Happy modelling — may your closing line value be ever positive! 📈
+Happy modeling — may your closing line value be ever positive! 📈

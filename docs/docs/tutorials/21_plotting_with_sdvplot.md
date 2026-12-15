@@ -1,6 +1,6 @@
 ---
 title: Plotting with sdvplot tutorial
-description: "sportsdataverse-py fetches the data; sdvplot draws it with the right team logos and colours."
+description: "sportsdataverse-py fetches the data; sdvplot draws it with the right team logos and colors."
 sidebar_label: Plotting with sdvplot
 sidebar_position: 21
 custom_edit_url: https://github.com/sportsdataverse/sportsdataverse-py/edit/main/examples/notebooks/21_plotting_with_sdvplot.ipynb
@@ -10,9 +10,9 @@ custom_edit_url: https://github.com/sportsdataverse/sportsdataverse-py/edit/main
 
 > This page is the executed notebook [`21_plotting_with_sdvplot.ipynb`](https://github.com/sportsdataverse/sportsdataverse-py/blob/main/examples/notebooks/21_plotting_with_sdvplot.ipynb): [download it](https://raw.githubusercontent.com/sportsdataverse/sportsdataverse-py/main/examples/notebooks/21_plotting_with_sdvplot.ipynb) to run it yourself.
 
-`sportsdataverse-py` fetches the data; [`sdvplot`](https://sdvplot.sportsdataverse.org/) draws it with the right **team logos and colours**. It resolves a team abbreviation, name or provider id across the leagues it indexes, picks the mark of the right era for a season, and hands colours to any plotting library through plain strings and dicts. Here you will turn a season of nflverse play-by-play into two team-branded charts.
+`sportsdataverse-py` fetches the data; [`sdvplot`](https://sdvplot.sportsdataverse.org/) draws it with the right **team logos and colors**. It resolves a team abbreviation, name or provider id across the leagues it indexes, picks the mark of the right era for a season, and hands colors to any plotting library through plain strings and dicts. Here you will turn a season of nflverse play-by-play into two team-branded charts.
 
-`sdvplot` is the Python counterpart of the R package [sdvplotR](https://sdvplotR.sportsdataverse.org/). Team names, logos and colours belong to their leagues and teams; `sdvplot` ships no image files and fetches the marks at run time from the SportsDataverse logo archive.
+`sdvplot` is the Python counterpart of the R package [sdvplotR](https://sdvplotR.sportsdataverse.org/). Team names, logos and colors belong to their leagues and teams; `sdvplot` ships no image files and fetches the marks at run time from the SportsDataverse logo archive.
 
 ## 🧰 The toolbox
 
@@ -20,9 +20,9 @@ custom_edit_url: https://github.com/sportsdataverse/sportsdataverse-py/edit/main
 |---|---|
 | [`load_nfl_pbp`](../nfl/reference/loaders/pbp.md#load_nfl_pbp) | sdv-py: the nflfastR play-by-play the charts are built from |
 | `sdvplot.resolve` | Team abbreviations, names or ids mapped to one team id per league |
-| `sdvplot.team_colors` / `sdvplot.palette` | Primary or secondary colours, as a list or as a `{team: colour}` dict |
+| `sdvplot.team_colors` / `sdvplot.palette` | Primary or secondary colors, as a list or as a `{team: colour}` dict |
 | `sdvplot.logo_url` | A team's mark as a URL |
-| `sdvplot.teams` | The bundled team index: ids, names, conferences and colours |
+| `sdvplot.teams` | The bundled team index: ids, names, conferences and colors |
 | `sdvplot.add_logos` | Draw logos at `(x, y)` points on matplotlib, plotly, altair and other plots |
 | `sdvplot.axis_logos` | Replace an axis' team tick labels with logos |
 
@@ -51,7 +51,7 @@ SEASON = 2024
 
 ## 🏈 Team EPA from play-by-play
 
-[`load_nfl_pbp`](../nfl/reference/loaders/pbp.md#load_nfl_pbp) reads a season of nflfastR play-by-play. Expected points added (`epa`) per rush or pass play, by the team with the ball (`posteam`) and by the team defending (`defteam`), gives each club an offence and a defence number. The two frames share the abbreviation as the join key, both `String`.
+[`load_nfl_pbp`](../nfl/reference/loaders/pbp.md#load_nfl_pbp) reads a season of nflfastR play-by-play. Expected points added (`epa`) per rush or pass play, by the team with the ball (`posteam`) and by the team defending (`defteam`), gives each club an offense and a defense number. The two frames share the abbreviation as the join key, both `String`.
 
 
 ```python
@@ -88,7 +88,7 @@ team_epa.sort("off_epa", descending=True).head(8)
 
 ## 🔎 From an abbreviation to a team
 
-`sdvplot.resolve` turns whatever you have into one team id for a league. `OAK` and `LV` are the same franchise, so both resolve to the Raiders. `palette` and `team_colors` return the colours, and `logo_url` the mark; pass `season=` to get the mark that team wore then.
+`sdvplot.resolve` turns whatever you have into one team id for a league. `OAK` and `LV` are the same franchise, so both resolve to the Raiders. `palette` and `team_colors` return the colors, and `logo_url` the mark; pass `season=` to get the mark that team wore then.
 
 
 ```python
@@ -141,7 +141,7 @@ index.select("abbr", "name", "conference", "color_primary", "color_secondary").h
 
 ## 📈 Chart 1: every team as its logo
 
-`add_logos(ax, x, y, teams, league=...)` draws one logo per point, in data coordinates. Offence is on the x axis; defence is on the y axis, flipped so that the best defences (fewest EPA per play allowed) sit at the top. The top right is the best of both.
+`add_logos(ax, x, y, teams, league=...)` draws one logo per point, in data coordinates. Offense is on the x axis; defense is on the y axis, flipped so that the best defenses (fewest EPA per play allowed) sit at the top. The top right is the best of both.
 
 
 ```python
@@ -165,9 +165,9 @@ plt.show()
 
 
 
-## 📊 Chart 2: team-coloured bars with logos on the axis
+## 📊 Chart 2: team-colored bars with logos on the axis
 
-`team_colors` returns one colour per team, in the order you pass them, so it feeds `ax.bar(color=...)` directly. `axis_logos` then swaps the abbreviation tick labels for the logos; call it after the bars are drawn.
+`team_colors` returns one color per team, in the order you pass them, so it feeds `ax.bar(color=...)` directly. `axis_logos` then swaps the abbreviation tick labels for the logos; call it after the bars are drawn.
 
 
 ```python

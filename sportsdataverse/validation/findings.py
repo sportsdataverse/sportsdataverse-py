@@ -12,7 +12,7 @@ class Severity(str, Enum):
     """How serious a fired rule is: ``error`` fails a gate, ``warn`` needs judgment, ``info`` is coverage.
 
     Example:
-        Compare by member, serialise by value::
+        Compare by member, serialize by value::
 
             from sportsdataverse.validation.findings import Severity
             Severity("warn") is Severity.WARN, Severity.ERROR.value
@@ -45,7 +45,7 @@ class Finding:
         sample: up to a handful of offending rows.
 
     Example:
-        Record one and serialise it::
+        Record one and serialize it::
 
             from sportsdataverse.validation.findings import Finding, Severity
             f = Finding("pbp_invariants", Severity.ERROR, "nfl", "pbp_2024", "score.delta: 1/180 violate")

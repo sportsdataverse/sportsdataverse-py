@@ -348,7 +348,7 @@ def test_reference_block_marks_where_a_body_endpoint_param_travels_and_lists_rai
     assert "| API Parameter | Python | Pattern | Required | Nullable | Description |" in plain  # no body: unchanged
     assert "| In |" not in plain
     assert "### Raises {#b_rows-raises}" in rows
-    # one row: the vocabulary meaning, then the YAML qualifier (capitalised, pipe-escaped)
+    # one row: the vocabulary meaning, then the YAML qualifier (capitalized, pipe-escaped)
     assert (
         "| `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. Bad \\| input |"
         in rows

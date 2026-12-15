@@ -90,7 +90,7 @@ Season totals of every player of a club in one season.
 | `person_full_name_en` | String | Full name, 'Last First', English. |
 | `person_gender` | Int64 | Person gender: 1 on every sampled (male) person. |
 | `birth_date` | String | Birth date (ISO 8601 date) of a player: public bio, kept; coaches' and officials' birth data is never output. |
-| `height` | Int64 | Height in centimetres. |
+| `height` | Int64 | Height in centimeters. |
 | `weight` | Int64 | Weight in kilograms. |
 | `player_position` | Int64 | Player position code from the host (1 point guard, 2 shooting guard, 3 small forward ... 5 center; see position_id for the named position). |
 

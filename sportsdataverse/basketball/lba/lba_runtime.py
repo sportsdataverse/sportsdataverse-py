@@ -4,7 +4,7 @@ Every request goes through :data:`SESSION`, a :class:`~sportsdataverse.basketbal
 that waits :data:`INTERVAL` (2 s, the ``Crawl-delay`` in the site's ``robots.txt``) before **every** attempt, retries
 included, then through the shared ``basketball_runtime._get`` (404 -> ``NoDataError``, 400 / 422 -> ``ValueError``,
 any other non-2xx, a dead connection or a non-JSON / empty 200 -> ``AssetFetchError``; ``Retry-After`` on a 429 /
-503 is honoured by the transport).
+503 is honored by the transport).
 
 Measured against the live site (2026-10-12):
 

@@ -150,7 +150,7 @@ def magnus_lineups(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Game roster from the game sheet: one row per dressed player, with the person id, the per-game participant id, jersey, licence number, position, captaincy and MVP flag.
+    """Game roster from the game sheet: one row per dressed player, with the person id, the per-game participant id, jersey, license number, position, captaincy and MVP flag.
 
     Endpoint: ``GET https://liguemagnus.com/rencontre/{game_id}/``
     Example URL: https://liguemagnus.com/rencontre/77779/

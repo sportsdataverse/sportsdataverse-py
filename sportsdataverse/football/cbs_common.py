@@ -11,7 +11,7 @@ the *surface* rather than about the football is owned once here:
   times and a lookup tries three weeks, so one unreachable page re-billed per game is ~45
   requests and minutes of wall clock **per game** on Game on Paper's request path.
 * **Fetching.** The four NAPI bodies, and which of them are optional per league.
-* **Presentation.** Text normalisation, the status block, the stoppage row CBS never emits,
+* **Presentation.** Text normalization, the status block, the stoppage row CBS never emits,
   and the small type/int helpers the projections are written on.
 
 The play-by-play projection itself is **not** shared: ESPN's play-type vocabulary, its text

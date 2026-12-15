@@ -142,7 +142,7 @@ _RUSHING: dict[str, str] = {
     "rush10_p_yds": "Rush attempts that gained 10 or more yards, season total.",
     "rush15_p_mph": "Rush attempts on which the ball carrier reached 15+ mph, " + _NGS + ".",
     "rush20_p_mph": "Rush attempts on which the ball carrier reached 20+ mph, " + _NGS + ".",
-    "eff": "Rushing efficiency: distance travelled per rushing yard gained (lower is more direct), "
+    "eff": "Rushing efficiency: distance traveled per rushing yard gained (lower is more direct), "
     + _NGS
     + " (nflverse ``efficiency``).",
     "st_box_pct": "Share of rush attempts against a stacked box (8 or more defenders), " + _NGS + ".",

@@ -190,7 +190,7 @@ Every game of one season, all divisions, played and scheduled, with teams, venue
 | `away_score` | Int64 | Away team final score (points scored); null before tip-off. |
 | `recap_url` | String | YouTube recap URL; null when the game has none (the list can omit it, the game detail carries it). |
 | `live_stream_url` | String | YouTube live-stream URL of the game; null when the API omits it. |
-| `judgement_report_url` | String | URL of the referees' judgement report (a Google Drive file); null when none. |
+| `judgement_report_url` | String | URL of the referees' judgment report (a Google Drive file); null when none. |
 | `ticket_url` | String | URL of the ticket page; null on most rows. |
 
 **`return_parsed=False`** — the raw body (`dict`): the API's JSON object, or a list body wrapped as `{'data': [...]}`, plus `_request` (the season, game, division, team or player asked for and the ids the runtime resolved).
@@ -349,7 +349,7 @@ Header of one finished game: teams with scores, venue, status, quarters, tip-off
 | `away_score` | Int64 | Away team final score (points scored); null before tip-off. |
 | `recap_url` | String | YouTube recap URL; null when the game has none (the list can omit it, the game detail carries it). |
 | `live_stream_url` | String | YouTube live-stream URL of the game; null when the API omits it. |
-| `judgement_report_url` | String | URL of the referees' judgement report (a Google Drive file); null when none. |
+| `judgement_report_url` | String | URL of the referees' judgment report (a Google Drive file); null when none. |
 | `ticket_url` | String | URL of the ticket page; null on most rows. |
 
 **`return_parsed=False`** — the raw body (`dict`): the API's JSON object, or a list body wrapped as `{'data': [...]}`, plus `_request` (the season, game, division, team or player asked for and the ids the runtime resolved).
@@ -441,7 +441,7 @@ The registered roster of one team in one division (birth dates omitted).
 | `alt_name` | String | Romanized name (e.g. 'Chian Kuang-Chien'); '' when none. |
 | `number` | String | Jersey number as text (so '0' and '00' stay distinct). |
 | `position` | String | Playing position as a PascalCase enum: PointGuard, ShootingGuard, SmallForward, PowerForward, Center, and the combinations PointGuardAndShootingGuard, ShootingGuardAndSmallForward, SmallForwardAndPowerForward and PowerForwardAndCenter; '' when unset. |
-| `height_cm` | Int64 | Height in centimetres. |
+| `height_cm` | Int64 | Height in centimeters. |
 | `weight_kg` | Float64 | Weight in kilograms (a number; fractions possible). |
 | `nationality` | String | Nationality text: 'Local' for a Taiwan-born player, '' when unset. |
 | `national_identity` | String | Player category: 'Local' (Taiwanese), '' when unset (foreign and naturalized categories use other strings). |
@@ -489,8 +489,8 @@ Every field-goal attempt of one team in one division with its court position (op
 | `team_id` | Int64 | TPBL team id (key space: TPBL teams = franchises, 2-8 so far; stable across seasons): the {team_id} of the division team routes. Not the GoHoops franchise id and not the squad id. |
 | `rounds` | String | The quarter filter asked for, comma-separated ('1' or '1,2'); null when all quarters were asked. |
 | `is_made` | Boolean | True when the shot went in. |
-| `point_x` | Int64 | Shot position in MILLIMETRES, 0-28000 along the court length (a 28 m court). The hoops sit at x = 1575 (offense_basket 0) and x = 26425 (offense_basket 1), y = 7500. Verified on 2,971 shots of one team: the made rate within 1.2 m of the hoop is 62-71 %. Which baseline is x = 0 is unverified. |
-| `point_y` | Int64 | Shot position in MILLIMETRES, 0-15000 across the court (a 15 m court). The hoops sit at x = 1575 (offense_basket 0) and x = 26425 (offense_basket 1), y = 7500. The direction of y is unverified. |
+| `point_x` | Int64 | Shot position in MILLIMETERS, 0-28000 along the court length (a 28 m court). The hoops sit at x = 1575 (offense_basket 0) and x = 26425 (offense_basket 1), y = 7500. Verified on 2,971 shots of one team: the made rate within 1.2 m of the hoop is 62-71 %. Which baseline is x = 0 is unverified. |
+| `point_y` | Int64 | Shot position in MILLIMETERS, 0-15000 across the court (a 15 m court). The hoops sit at x = 1575 (offense_basket 0) and x = 26425 (offense_basket 1), y = 7500. The direction of y is unverified. |
 | `offense_basket` | Int64 | Basket the team attacked: 0 = the hoop at x = 1575, 1 = the hoop at x = 26425. |
 
 **`return_parsed=False`** — the raw body (`dict`): the API's JSON object, or a list body wrapped as `{'data': [...]}`, plus `_request` (the season, game, division, team or player asked for and the ids the runtime resolved).

@@ -50,7 +50,7 @@ def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Union[Dict, 
         ValueError: barttorvik.com answered 400 / 422 -- the request is wrong.
         AssetFetchError: any other non-2xx or a connection failure after retries, or
             the empty 200 barttorvik answers a blocked request with, an HTML page
-            (its transient-outage answer), or a JSON-labelled body that does not decode.
+            (its transient-outage answer), or a JSON-labeled body that does not decode.
     """
     clean = {k: v for k, v in (params or {}).items() if v is not None}
     headers = kwargs.pop("headers", None) or {"User-Agent": _UA}
@@ -59,6 +59,6 @@ def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Union[Dict, 
     _check_response(resp, url)
     ctype = (resp.headers.get("content-type") or "").lower() if getattr(resp, "headers", None) else ""
     if "json" in ctype:
-        # A JSON-labelled body that will not decode is a failed fetch, never text to parse.
+        # A JSON-labeled body that will not decode is a failed fetch, never text to parse.
         return _json_body(resp, url)
     return _text_body(resp, url, html=False)  # every barttorvik file is CSV or JSON; a page is its outage answer

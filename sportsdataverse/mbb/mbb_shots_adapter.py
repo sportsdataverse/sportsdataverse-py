@@ -189,7 +189,7 @@ def period_and_sec_left(minute: float, *, league: str, season: int) -> "tuple[in
     except (TypeError, ValueError):
         return None, None
     # NaN passes `m < 0` and then explodes in the floor division; +inf
-    # overflows. Both must honour the (None, None) contract, not crash.
+    # overflows. Both must honor the (None, None) contract, not crash.
     if not math.isfinite(m) or m < 0:
         return None, None
 

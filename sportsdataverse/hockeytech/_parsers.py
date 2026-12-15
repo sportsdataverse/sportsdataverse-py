@@ -494,7 +494,7 @@ def _parse_pbp_b(events: List[Any], game_id: Any = None) -> List[Dict[str, Any]]
     is identical.  The ``"timeout"`` event type is handled by the default
     (identity) branch in ``_parse_pbp_a``, which emits a row with
     ``event="timeout"`` and ``player_id=None`` -- consistent with how
-    ``_parse_pbp_a`` handles unrecognised event types.
+    ``_parse_pbp_a`` handles unrecognized event types.
     """
     return _parse_pbp_a(events, game_id=game_id)
 
@@ -695,7 +695,7 @@ def parse_leaders(payload: Any, return_as_pandas: bool = False) -> Any:
 
 
 def _shots_by_period_to_records(sbp: Any) -> List[Dict[str, Any]]:
-    """Normalise ``shotsByPeriod`` into a list of flat row dicts.
+    """Normalize ``shotsByPeriod`` into a list of flat row dicts.
 
     The PWHL ``gc/gamesummary`` endpoint returns::
 

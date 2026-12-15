@@ -13,7 +13,7 @@ Two shapes feed this family:
 Each public ``parse_pleague_*`` takes the dict a wrapper returns with ``return_parsed=False`` (the record, with the
 request stamped under ``_request`` by ``pleague_runtime``) and follows the package parser contract: a polars frame
 by default, pandas with ``return_as_pandas=True``, snake_case columns, and a zero-row frame with the documented
-columns and dtypes, never an exception, for an empty or unrecognised input.
+columns and dtypes, never an exception, for an empty or unrecognized input.
 
 **Season** is the END year (2025 = the site's slug ``"2024-25"``); ``season_slug`` keeps the slug. The site has no
 season parameter outside the page paths: games are keyed by ``gid``.

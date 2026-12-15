@@ -597,7 +597,7 @@ def test_retries_wait_their_turn_and_honour_retry_after(site, waits):
     adapter = site(handler)
     assert bnxt_pkg.sportpress_club_seasons().height == 1
     assert len(adapter.api_calls()) == 3 and len(waits.urls) == len(adapter.calls) == 5  # bundle(2) + three attempts
-    assert max(waits.slept) >= 7.0  # Retry-After honoured, not just the exponential delay
+    assert max(waits.slept) >= 7.0  # Retry-After honored, not just the exponential delay
 
 
 def test_a_server_that_never_recovers_is_a_fetch_failure_after_three_attempts(site, waits):

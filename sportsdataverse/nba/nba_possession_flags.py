@@ -830,7 +830,7 @@ def two_for_one_summary(
             two_for_one_summary(poss).sort("go_rate", descending=True).head()
 
         See Also:
-            * :func:`add_two_for_one_flags` -- the flags this summarises.
+            * :func:`add_two_for_one_flags` -- the flags this summarizes.
     """
     if n_boot < 1:
         raise ValueError(f"n_boot must be at least 1, not {n_boot}")

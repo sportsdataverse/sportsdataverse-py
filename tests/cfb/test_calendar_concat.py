@@ -107,7 +107,7 @@ def test_calendar_reads_the_real_payload(module, fn_name, fixture, leagues):
 def test_dropping_one_optional_key_no_longer_breaks_the_concat(module, fn_name, fixture, leagues):
     drifted = _drop_optional_key_from_first_block(_payload(fixture))
 
-    # Pre-fix behaviour: the very same frames blow up under `how="vertical"`.
+    # Pre-fix behavior: the very same frames blow up under `how="vertical"`.
     import pandas as pd
 
     frames = [

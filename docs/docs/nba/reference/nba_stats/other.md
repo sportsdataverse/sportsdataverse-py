@@ -761,7 +761,7 @@ Handle scores, one row per handle (a ball-handling possession segment) scoring 6
 | `hand_switch_count` | Int64 | Times the ball switched hands. |
 | `total_maneuvers` | Int64 | Dribble moves nba.com counts as maneuvers in the handle (its own count; not always the sum of the through-the-legs, behind-the-back and spin counts). |
 | `spin_count` | Int64 | Spin moves in the handle. |
-| `total_distance` | Float64 | Distance the ball handler travelled during the handle, in feet. |
+| `total_distance` | Float64 | Distance the ball handler traveled during the handle, in feet. |
 | `max_speed` | Float64 | Ball handler's top speed during the handle (nba.com does not publish the unit; 2025-26 rows run about 8 to 25). |
 | `start_distance_to_basket` | Float64 | Ball handler's distance from the basket when the handle began, in feet. |
 | `end_distance_to_basket` | Float64 | Ball handler's distance from the basket when the handle ended, in feet. |

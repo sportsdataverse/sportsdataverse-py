@@ -557,7 +557,7 @@ Load the CC0 Transfermarkt clubs table: one row per club of the first-tier leagu
 
 About 800 clubs, each with its league, squad profile and stadium as of its last season in the dataset.
 A snapshot current to 2026-07-06 (not refreshed), read on every call from the release mirror.
-Licence: CC0 1.0.
+License: CC0 1.0.
 
 **Parameters**
 
@@ -614,7 +614,7 @@ soccer_espn_transfermarkt_team_crosswalk(league="eng.1").join(clubs, on="club_id
 Load the CC0 Transfermarkt competitions table: the leagues and cups the dataset covers.
 
 65 competitions: first-tier domestic leagues, domestic cups and international club competitions, read
-on every call from the release mirror. Licence: CC0 1.0.
+on every call from the release mirror. License: CC0 1.0.
 
 **Parameters**
 
@@ -667,7 +667,7 @@ comps.filter(pl.col("sub_type") == "first_tier")
 Load the CC0 Transfermarkt market-value history: one row per player and valuation date.
 
 About 656,000 valuations, from 2000 to 2026-06-12 (the snapshot is not refreshed), read on every call from
-the release mirror. Licence: CC0 1.0.
+the release mirror. License: CC0 1.0.
 
 **Parameters**
 
@@ -716,7 +716,7 @@ Load the CC0 Transfermarkt players table: one row per player, with current club 
 
 About 50,000 players: everyone who appeared for a club of the first-tier leagues the dataset covers
 (Premier League, LaLiga, Bundesliga, Serie A, Ligue 1, MLS, Liga MX and about 20 more). A snapshot
-current to 2026-07-06 (not refreshed), read on every call from the release mirror. Licence: CC0 1.0.
+current to 2026-07-06 (not refreshed), read on every call from the release mirror. License: CC0 1.0.
 
 **Parameters**
 
@@ -741,10 +741,10 @@ polars.DataFrame | pandas.DataFrame: one row per `player_id` (Int64). `current_c
 | `city_of_birth` | String | City of birth, as Transfermarkt writes it (may carry trailing non-breaking spaces). |
 | `country_of_citizenship` | String | First citizenship Transfermarkt lists. |
 | `date_of_birth` | Date | Player's date of birth as Transfermarkt records it (Date); null for about 50 players. |
-| `sub_position` | String | Detailed position (e.g. 'Centre-Forward', 'Left-Back'). |
+| `sub_position` | String | Detailed position (e.g. 'Center-Forward', 'Left-Back'). |
 | `position` | String | Position group - 'Goalkeeper', 'Defender', 'Midfield', 'Attack' or 'Missing'. |
 | `foot` | String | Preferred foot - 'right', 'left' or 'both'; null when unknown. |
-| `height_in_cm` | Int64 | Height in centimetres. |
+| `height_in_cm` | Int64 | Height in centimeters. |
 | `contract_expiration_date` | Date | Date the player's current contract ends; null when unknown. |
 | `agent_name` | String | Player's agency as Transfermarkt lists it. |
 | `image_url` | String | URL of the player's Transfermarkt portrait. |
@@ -784,7 +784,7 @@ players.sort("market_value_in_eur", descending=True, nulls_last=True).head(10)
 Load the CC0 Transfermarkt transfers table: one row per player move between clubs, with its fee.
 
 About 175,000 transfers involving the clubs the dataset covers, to the 2025-26 season (the snapshot is
-current to 2026-07-06 and not refreshed), read on every call from the release mirror. Licence: CC0 1.0.
+current to 2026-07-06 and not refreshed), read on every call from the release mirror. License: CC0 1.0.
 
 **Parameters**
 
@@ -989,7 +989,7 @@ How the winner won it, for one or many soccer matches: edges in goals, the momen
 | `unit` | String | Always goals: the scoring unit the edges are priced in. |
 | `winner_value` | Float64 | Winner's value for the edge in the edge's own unit: points for a points edge, a rate for a rate edge. |
 | `loser_value` | Float64 | Loser's value for the edge, in the same unit as winner_value. |
-| `points_worth` | Float64 | The winner's edge in the sport's scoring unit: the winner's points from the edge less the loser's. Positive favours the winner. |
+| `points_worth` | Float64 | The winner's edge in the sport's scoring unit: the winner's points from the edge less the loser's. Positive favors the winner. |
 | `rank` | Int64 | Rank of the edge within the game by points_worth, 1 = largest; equal worths keep the edge list's order. |
 
 `moment`:

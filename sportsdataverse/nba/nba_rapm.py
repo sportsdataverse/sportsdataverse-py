@@ -30,7 +30,7 @@ DEFAULT_RAPM_ALPHAS: np.ndarray = np.logspace(2, 5, 8)
 #: ``tools/fit_rapm_penalty.py`` (run 2026-11-06): the point of its grid (steps of x1.18) that
 #: minimizes the game-grouped 10-fold CV error summed over the complete regular seasons from 1997
 #: (NBA through 2025-26, WNBA through 2026; 30 each) of the ``{nba,wnba}_stats_possessions`` releases.
-#: NBA 2,683: its neighbours lose 0.05 / 0.09 basis points of MSE (SE 0.03 across seasons) and 5,179
+#: NBA 2,683: its neighbors lose 0.05 / 0.09 basis points of MSE (SE 0.03 across seasons) and 5,179
 #: loses 1.07 (all 30 seasons prefer 2,683 to it). WNBA 1,931: 2,276 is within noise (0.05 basis
 #: points, SE 0.06), 1,638 loses 0.14 and 5,179 loses 2.6. The penalty is the per-possession noise
 #: variance over the prior variance of a player's coefficient, which does not depend on a season's
@@ -229,7 +229,7 @@ def _possessions_league(possessions: pl.DataFrame | None = None, league_id: str 
 def ridge_rapm_coef(X: csr_matrix, y: np.ndarray, alpha: float) -> np.ndarray:
     """The intercept-fitted ridge coefficients of ``y`` on ``X`` at ``alpha``, solved exactly.
 
-    The intercept is not penalized: the design is centred through its Gram matrix (``X'X - n m m'``),
+    The intercept is not penalized: the design is centered through its Gram matrix (``X'X - n m m'``),
     so the solve is one dense ``2P x 2P`` system and no iterative tolerance enters the result.
 
     Args:
@@ -241,7 +241,7 @@ def ridge_rapm_coef(X: csr_matrix, y: np.ndarray, alpha: float) -> np.ndarray:
         The ``(2P,)`` (or ``(2P, k)``) coefficients.
 
     Raises:
-        ValueError: If ``alpha`` is not positive (the centred Gram matrix is singular without it).
+        ValueError: If ``alpha`` is not positive (the centered Gram matrix is singular without it).
 
     Example:
         The coefficients :func:`nba_rapm` reports, before the per-100 scaling::

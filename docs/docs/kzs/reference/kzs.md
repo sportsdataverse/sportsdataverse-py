@@ -17,7 +17,7 @@ toc_max_heading_level: 2
 
 > **Note:** Errors are HTTP 400 for everything (an unknown id and a bad parameter alike), so the runtime raises ValueError for it, never an empty frame. List routes default to 150 rows with no truncation signal: every list wrapper asks for a large limit and refuses a full page. The play-by-play and box-score wrappers, the leaderboards, teams, rounds and playing days each make one extra, cached request (the match header or the competition) to prove the answer is the one asked for and the game is final.
 
-> **Note:** Coverage: scores from 2007/08; box scores and play-by-play from 2015/16. Some 2020/21 men's games have a box score but no play-by-play (NoDataError): the Genius data.json (genius_match_id in kzs_matches) is the fallback. Shot x/y are Genius court percent; side (LEFT/RIGHT) names the basket end and teams switch ends at half time, so normalise with side before stacking shots. Advanced box-score fields are 0 in every observed game.
+> **Note:** Coverage: scores from 2007/08; box scores and play-by-play from 2015/16. Some 2020/21 men's games have a box score but no play-by-play (NoDataError): the Genius data.json (genius_match_id in kzs_matches) is the fallback. Shot x/y are Genius court percent; side (LEFT/RIGHT) names the basket end and teams switch ends at half time, so normalize with side before stacking shots. Advanced box-score fields are 0 in every observed game.
 
 **See also** (this API family):
 
@@ -39,7 +39,7 @@ toc_max_heading_level: 2
 | [kzs_team_leaderboard](kzs/team.md#kzs_team_leaderboard) | Team leaderboard of a competition for one stat category (total, per-game average and single-game best). |
 | [kzs_team_box_score](kzs/team.md#kzs_team_box_score) | Team totals of a final game's box score, one row per side. |
 | [kzs_teams](kzs/team.md#kzs_teams) | Teams entered in a competition. |
-| [kzs_team](kzs/team.md#kzs_team) | Team profile: club, home hall, colours and the competitions the team entered. |
+| [kzs_team](kzs/team.md#kzs_team) | Team profile: club, home hall, colors and the competitions the team entered. |
 | [kzs_team_general](kzs/team.md#kzs_team_general) | A team's record, form and best players in one competition (the body echoes neither id). |
 
 ## Other

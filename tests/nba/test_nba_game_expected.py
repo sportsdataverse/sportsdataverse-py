@@ -198,7 +198,7 @@ def test_expected_columns_with_cells(monkeypatch: pytest.MonkeyPatch, history: p
     # the zones' and the totals' points over expected agree
     zones = e.select(pl.sum_horizontal([f"{z}_poe" for z in ge.ZONES])).to_series()
     assert ((zones - e["poe"]).abs() < 1e-9).all()
-    # each team's expected defence is the other's expected offence
+    # each team's expected defense is the other's expected offense
     assert e["xdrtg"].to_list() == e["xortg"].reverse().to_list()
     assert e["drtg"].to_list() == e["ortg"].reverse().to_list()
     assert ((e["xortg"] - 100 * (e["points"] - e["poe"]) / e["possessions"]).abs() < 1e-9).all()

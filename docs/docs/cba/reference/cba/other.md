@@ -373,7 +373,7 @@ Registered rosters of both sides with player bio fields (the season registration
 | `season_id` | Int64 | Season START year (2025 = the 2025-26 season). The sdv season key is the END year = season + 1; map at the boundary. Same value as season. |
 | `season_name` | String | Unobserved: null in every sample. |
 | `season_year` | String | Unobserved: null in every sample. |
-| `team_cba_id` | Int64 | teamId again as an integer (29128); meaning unverified beyond equalling team_id in the sample. |
+| `team_cba_id` | Int64 | teamId again as an integer (29128); meaning unverified beyond equaling team_id in the sample. |
 | `team_cn_alias` | String | Team short name (Chinese) in that season. |
 | `team_cn_name` | String | Team full legal name (Chinese), e.g. 浙江广厦雄狮俱乐部浙商证券篮球队 'Zhejiang Guangsha Lions Club Zheshang Securities basketball team'. |
 | `team_en_alias` | String | Team code or English city name as registered: a three-letter code on recent rows ('ZGL', 'SBW'), an English city name on older ones ('Guangdong', 'Sichuan'), '' when none. |
@@ -455,9 +455,9 @@ Play-by-play of a finished game, every period merged, oldest first (Chinese text
 |---|---|---|
 | `schedule_id` | Int64 | CBA game id (key space: CBA games, ONE global 9-digit sequence 100xxxxxx across seasons and match types; the {scheduleId} of every game route). Stamped by the runtime from the request; null on a body parsed without it. |
 | `bt_textual_format` | String | Second copy of the description; equal to textualFormat on every sampled row (unverified difference). |
-| `color` | String | Hex colour of the acting team (homeColor or visitingColor). |
+| `color` | String | Hex color of the acting team (homeColor or visitingColor). |
 | `distance` | String | Unobserved: null in every sample (a shot distance slot). The API has NO shot x/y coordinates. |
-| `home_color` | String | Home team colour '#RRGGBB'. |
+| `home_color` | String | Home team color '#RRGGBB'. |
 | `home_score` | Int64 | Home team points after the play. NOT monotone row by row: a substitution row can carry a stale score (2017 game, Q1 0:40); the game's final score is the maximum. |
 | `minutes` | Int64 | Game clock, minutes REMAINING in the period (counts down: 10 or 12 at the start, depending on the era). |
 | `player_cn_names` | String | Names (Chinese surnames/short names) of the players in textualFormat, in order of mention (shooter or fouler first, then assister, rebounder or fouled player). 0-3 names. There are NO player ids in the play-by-play. |
@@ -470,7 +470,7 @@ Play-by-play of a finished game, every period merged, oldest first (Chinese text
 | `team_cn_alias3` | String | Unobserved: null in every sample (a team-name slot). |
 | `textual_format` | String | Play description sentence (Chinese) naming the players; the phrase glossary translates every form seen. Team names inside it can be a different era's name than the game header (a 2025-26 text reads 浙江方兴渡队). Sentence forms ({P} a player, {T} a team): {T}队换人，{P}换下了{P} = {T} substitution, {P} replaces {P}; {P}三分跳投不中，{P}获得防守篮板 = {P} three-point jump shot, misses, {P} gets the defensive rebound; {P}带球上篮得分 = {P} layup (driving), scores; {P}两罚，第二罚命中 = {P} takes two free throws, free throw 2 made; {P}在对方投篮时犯规 (造成了犯规) = {P} shooting foul on the opponent's shot (drawn by an unnamed player); {P}接到{P}的助攻，跳投，三分入网 = {P} receives an assist from {P}, jump shot, three-pointer made; the full glossary is in cba_glossary.yaml. |
 | `type` | Int64 | Team the play belongs to: 1 = home, 2 = visiting (checked on all 667 rows of two games: color equals homeColor when 1 and visitingColor when 2). See the code table. |
-| `visiting_color` | String | Visiting team colour '#RRGGBB'. |
+| `visiting_color` | String | Visiting team color '#RRGGBB'. |
 | `visitor_score` | Int64 | Visiting team points after the play (same caveat as homeScore). |
 
 **`return_parsed=False`** — the raw DECRYPTED JSON (`list` or `dict`); a game route that answers an object also carries `_request` (the game id), and play-by-play is merged over every period into `{records, total}`.

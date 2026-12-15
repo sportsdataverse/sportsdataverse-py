@@ -266,7 +266,7 @@ def _one_event(ox: float, oy: float, team_id, home_team_id) -> pl.DataFrame:
 
 
 def test_add_coord_transforms_centre_ice_is_origin_in_every_frame():
-    """Canvas (300, 150) is centre ice: (0, 0) in the fixed, right and vertical frames."""
+    """Canvas (300, 150) is center ice: (0, 0) in the fixed, right and vertical frames."""
     from sportsdataverse.hockeytech._analytics import add_coord_transforms
 
     for team in ("1", "3"):  # home, then visitor

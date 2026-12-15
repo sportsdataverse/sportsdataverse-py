@@ -242,7 +242,7 @@ def _pair(kind: str, among: str, step: int) -> dict[str, pl.Expr]:
 
 
 def _linked(kind: str, among: str, step: int, max_gap: int = _LINK_GAP) -> pl.Expr:
-    """True where that neighbouring row is the other team's ``kind``, in the period, at most 24 s away."""
+    """True where that neighboring row is the other team's ``kind``, in the period, at most 24 s away."""
     n = _pair(kind, among, step)
     gap = (n["game_seconds"] - pl.col("game_seconds")) * -step
     ok = n[kind] & (n["event_team"] != pl.col("event_team")) & (n["period"] == pl.col("period"))

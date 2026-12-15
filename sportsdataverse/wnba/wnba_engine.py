@@ -1,7 +1,7 @@
 """WNBA possession-engine shims — thin fetchers over the league-agnostic nba/ cores (league_id=10).
 
 The WNBA uses the same NBA Stats API family (stats.wnba.com) and the same
-JSON envelope shape as the NBA.  All heavy lifting — PBP normalisation,
+JSON envelope shape as the NBA.  All heavy lifting — PBP normalization,
 rotation-based on-court inference, possession segmentation, RAPM ridge
 regression — is performed by the shared ``sportsdataverse.nba`` cores with
 ``league_id="10"`` forwarded where applicable (only
@@ -10,7 +10,7 @@ regression — is performed by the shared ``sportsdataverse.nba`` cores with
 
 Public surface
 --------------
-- :func:`wnba_enhanced_pbp`   — normalised play-by-play frame
+- :func:`wnba_enhanced_pbp`   — normalized play-by-play frame
 - :func:`wnba_on_court`       — 10-player rotation-keyed frame (home+away ×5)
 - :func:`wnba_possessions`    — possession-level stint matrix (off+def ×5)
 - :func:`wnba_play_context`   — possessions + the CTG play-context surface
@@ -125,7 +125,7 @@ def _fetch_box(game_id: str) -> dict:
 
 
 def _enhanced(game_id: str) -> pl.DataFrame:
-    """Return the normalised enhanced PBP frame for *game_id* (WNBA)."""
+    """Return the normalized enhanced PBP frame for *game_id* (WNBA)."""
     return enhanced_pbp_from_payload(_fetch_pbp(game_id), league_id=_WNBA_LEAGUE_ID)
 
 
@@ -139,7 +139,7 @@ def wnba_enhanced_pbp(
     *,
     return_as_pandas: bool = False,
 ) -> Union[pl.DataFrame, pd.DataFrame]:
-    """Return a normalised enhanced play-by-play frame for a WNBA game.
+    """Return a normalized enhanced play-by-play frame for a WNBA game.
 
     Fetches the raw ``playbyplayv3`` payload from ``stats.wnba.com`` via
     :func:`~sportsdataverse.wnba.wnba_stats.wnba_stats_playbyplayv3` then

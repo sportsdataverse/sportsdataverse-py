@@ -33,7 +33,7 @@ One game's player box score: goals, assists, shots, faceoffs, ice time, goaltend
 | `game_id` | Int64 | SIHF game id `<season(4)><competition(4)><sequence(6)>` (Int64; e.g. 20261105000325, 1105 = National League). The same id as the sihf family's game_id; its first four digits are the season END year. |
 | `team_side` | String | home or away: the side of the team this row belongs to. |
 | `team_id` | Int64 | SIHF team id (Int64; e.g. 101151 = HC Davos). The same key space as the sihf family's team_id. |
-| `player_id` | Int64 | SIHF licence number (Int64; e.g. 305519 = Tobias Geisser). Joins the sihf family's player_id and every SIHF *LicenceNr. |
+| `player_id` | Int64 | SIHF license number (Int64; e.g. 305519 = Tobias Geisser). Joins the sihf family's player_id and every SIHF *LicenceNr. |
 | `number` | String | Sweater number, a string |
 | `first_name` | String | First (given) name of the player |
 | `last_name` | String | Last (family) name of the player |
@@ -104,7 +104,7 @@ Season stats for every player, with playerId.
 
 | col_name | type | description |
 |---|---|---|
-| `player_id` | Int64 | SIHF licence number (Int64; e.g. 305519 = Tobias Geisser). Joins the sihf family's player_id and every SIHF *LicenceNr. |
+| `player_id` | Int64 | SIHF license number (Int64; e.g. 305519 = Tobias Geisser). Joins the sihf family's player_id and every SIHF *LicenceNr. |
 | `first_name` | String | First (given) name of the player |
 | `last_name` | String | Last (family) name of the player |
 | `team_id` | Int64 | SIHF team id (Int64; e.g. 101151 = HC Davos). The same key space as the sihf family's team_id. |
@@ -276,7 +276,7 @@ One player's season stats.
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
-| `player_id` | `player_id` |  | `Y` |  | SIHF licence number (player_id in nl_player_stats; joins the sihf family's player_id), e.g. 305519. |
+| `player_id` | `player_id` |  | `Y` |  | SIHF license number (player_id in nl_player_stats; joins the sihf family's player_id), e.g. 305519. |
 | `season` | `season` |  |  | `Y` | Omitted = the current season: /player/305519 without it answered 2027 (gp 7; 51 for season=2026). Season END year: `2026` = 2025/26. Diffing 2026 vs 2027 changes every list, and /player/{playerId} gp (51 vs 7), so it scopes. Lists are served for 2019-2027 (the app's season picker, /api/content/metadata `seasons`) and patchily before: 2012 and 2017 answered, 2010/2014/2015/2016/2018 answered `[]` (probed 2026-10-12). |
 | `phase` | `phase` |  |  | `Y` | SIHF phase id (see x-phase-ids). On /player, omitting it served the regular season (byte-identical to phase=4940); that default is assumed but unverified on this route. Phase ids change every season; whether the metadata ids apply to 2027 is unverified. |
 
@@ -286,7 +286,7 @@ One player's season stats.
 
 | col_name | type | description |
 |---|---|---|
-| `player_id` | Int64 | SIHF licence number (Int64; e.g. 305519 = Tobias Geisser). Joins the sihf family's player_id and every SIHF *LicenceNr. |
+| `player_id` | Int64 | SIHF license number (Int64; e.g. 305519 = Tobias Geisser). Joins the sihf family's player_id and every SIHF *LicenceNr. |
 | `first_name` | String | First (given) name of the player |
 | `last_name` | String | Last (family) name of the player |
 | `team_id` | Int64 | SIHF team id (Int64; e.g. 101151 = HC Davos). The same key space as the sihf family's team_id. |

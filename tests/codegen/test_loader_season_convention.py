@@ -180,7 +180,7 @@ def test_shifted_loaders_document_the_season_column_divergence():
     while unshifted siblings read ``2024`` for that same real season. Silence
     here reads as "season means the same thing everywhere", which is false --
     and downstream partitioners key off this column, so the wrong reading
-    overwrites the neighbouring season rather than duplicating it.
+    overwrites the neighboring season rather than duplicating it.
     """
     import importlib
 

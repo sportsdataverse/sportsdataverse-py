@@ -148,7 +148,7 @@ def test_shots_join_the_pbp_shoot_lines_and_resolve_the_shooter():
     assert shots.height == pbp.height == 122
     assert sorted(round(v, 4) for v in shots["x"]) == sorted(round(v, 4) for v in pbp["x"])
     assert shots["made"].sum() == pbp.filter(pl.col("log_param4") == "1").height == 49
-    assert set(shots["team_side"]) == {"home", "away"}  # the feed's 0/1 side code, normalised
+    assert set(shots["team_side"]) == {"home", "away"}  # the feed's 0/1 side code, normalized
     assert shots["player_id"].null_count() == 0
     # a shot's resolved player belongs to the shooting side's roster, under that shirt number
     box = P.parse_feb_player_box(_full("BoxScore"))
@@ -539,7 +539,7 @@ def test_retries_wait_their_turn_and_honour_retry_after(site, waits):
     adapter = site(handler)
     assert feb_pkg.feb_leaders(game_id=GAME).height == 24
     assert len(adapter.api_calls()) == 3 and len(waits.urls) == len(adapter.calls) == 4  # home + three attempts
-    assert max(waits.slept) >= 7.0  # Retry-After honoured, not just the exponential delay
+    assert max(waits.slept) >= 7.0  # Retry-After honored, not just the exponential delay
 
 
 def test_a_server_that_never_recovers_is_a_fetch_failure_after_three_attempts(site, waits):

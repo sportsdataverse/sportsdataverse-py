@@ -99,7 +99,7 @@ def _flatten_header(col: Any) -> str:
         return ""
     # pandas disambiguates a repeated LAST level with a ".N" suffix. When the stem
     # already appears earlier in the tuple, that column is the unlabelled twin of a
-    # labelled one -- i.e. a rank cell -- so report it blank and let
+    # labeled one -- i.e. a rank cell -- so report it blank and let
     # _dedupe_headers name it <previous>_rk.
     last, stem = parts[-1], _DUP_SUFFIX.sub("", parts[-1])
     if not last or (stem != last and stem in parts[:-1]):
@@ -107,7 +107,7 @@ def _flatten_header(col: Any) -> str:
     # Dedupe by FIRST occurrence, not just adjacent repeats. A site that repeats its
     # header block inside <thead> (KenPom re-renders its 2-row header every ~40 rows,
     # which pandas reads as 20 header levels) yields ("Strength of Schedule", "NetRtg")
-    # ten times over; collapsing only neighbours would emit that pair ten times.
+    # ten times over; collapsing only neighbors would emit that pair ten times.
     out: list[str] = []
     for part in parts:
         if part and part not in out:
@@ -119,7 +119,7 @@ def _dedupe_headers(names: list[str]) -> list[str]:
     """Resolve KenPom/HHS header collisions into stable column names.
 
     Both sites render each metric as a value cell followed by an unlabelled (or
-    identically-labelled) rank cell. Flattening the two-row ``<thead>`` therefore
+    identically-labeled) rank cell. Flattening the two-row ``<thead>`` therefore
     yields blanks and consecutive duplicates. One rule handles both: **a blank
     name, or a repeat of the name before it, becomes** ``<previous>_rk`` -- which
     reproduces the ``AdjO`` / ``AdjO.Rk`` pairing the ~44 hardcoded

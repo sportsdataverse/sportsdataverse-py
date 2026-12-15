@@ -644,7 +644,7 @@ out
 
 [`load_nba_stats_shots`](../nba/reference/loaders/stats-2.md#load_nba_stats_shots) carries the stats API's shot locations
 (`x_legacy` / `y_legacy`, tenths of a foot from the hoop). [sdvplot](https://sdvplot.sportsdataverse.org/)'s `court_coords` moves them onto
-the court `surface("nba")` draws, here for the season's highest-volume shooter, in team colours.
+the court `surface("nba")` draws, here for the season's highest-volume shooter, in team colors.
 
 
 ```python

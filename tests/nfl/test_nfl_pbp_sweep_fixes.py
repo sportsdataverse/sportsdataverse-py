@@ -546,7 +546,7 @@ def test_a_penalty_in_field_goal_formation_is_not_a_field_goal_attempt(nyg_phi_2
 
 def test_mistyped_two_minute_warning_rows_are_admin_rows(mia_den_2002, mia_cin_2004):
     """ESPN types the 2002-04 two-minute-warning rows as a play; retype them."""
-    # 2002: ESPN labelled them "Missed Field Goal Return", which booked fg_attempt
+    # 2002: ESPN labeled them "Missed Field Goal Return", which booked fg_attempt
     for play_id in (2210130071207, 2210130073201):
         r = _row(mia_den_2002, play_id)
         assert r["text"].strip() == "2 minute warning."
@@ -679,17 +679,17 @@ def test_defensive_two_point_conversion_is_scored_as_a_try() -> None:
     assert r["home_wp_after"] == pytest.approx(kickoff["home_wp_before"])
 
 
-# --- two_point_conv_result is the offence's try ---------------------------------------------------
+# --- two_point_conv_result is the offense's try ---------------------------------------------------
 
 
 def test_two_point_result_is_the_offences_when_the_defence_returns_the_try() -> None:
     """401030824: DEN's try fails and LAC returns it for two (Q4 10:10, DEN down 3-14).
 
     The text carries both results -- "ATTEMPT FAILS. DEFENSIVE TWO-POINT ATTEMPT. C.Hayward
-    intercepted the try attempt. ATTEMPT SUCCEEDS." -- and the SUCCEEDS is the defence's.
+    intercepted the try attempt. ATTEMPT SUCCEEDS." -- and the SUCCEEDS is the defense's.
     Reading it booked DEN a made two: two_point_conv_result "success" and a touchdown EP_end
     of 8. The standalone "Defensive 2pt Conversion" row that follows carries the -2, so the
-    touchdown realises 6.
+    touchdown realizes 6.
     """
     plays = _process(401030824)
     td = plays.filter(
@@ -710,8 +710,8 @@ def test_defensive_two_folded_into_the_touchdown_row_nets_four() -> None:
     """401671740: PHI blocks TB's extra point and K.Ringo returns it for two (Q3 6:49, TB 24-14).
 
     ESPN emits no "Defensive 2pt Conversion" row here: the return rides in the touchdown row's
-    text. That row published EP_end 6 (a missed kick) and no row carried the defence's -2. It
-    now realises 6 - 2 = 4 and carries defensive_two_point_conv, as nflverse flags the try row.
+    text. That row published EP_end 6 (a missed kick) and no row carried the defense's -2. It
+    now realizes 6 - 2 = 4 and carries defensive_two_point_conv, as nflverse flags the try row.
     Where ESPN does emit the standalone row (401030824), the flag and the -2 stay on it alone.
     """
     plays = _process(401671740)
@@ -907,7 +907,7 @@ def test_a_try_hands_to_the_kickoff_through_every_penalty_walked_off_before_it()
     """261022011 (2006): an extra point, two penalties walked off on the kickoff spot, then
     the kickoff. Every penalty in the run is dead-ball on the kickoff's board: the try's
     wp_after is the kickoff's wp_before restated for the kicking team, and neither penalty
-    row moves win probability. (With only the last penalty recognised, the try never
+    row moves win probability. (With only the last penalty recognized, the try never
     reached the kickoff's board.)
     """
     rows = _process(261022011).sort("game_play_number").to_dicts()

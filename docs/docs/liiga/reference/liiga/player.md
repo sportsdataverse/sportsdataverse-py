@@ -43,9 +43,9 @@ Roster and bio of every player in a season range.
 | `first_name` | String | Player's first name. |
 | `last_name` | String | Player's last name. |
 | `role` | String | Position: CENTER, LEFT_WING, RIGHT_WING, LEFT_DEFENSEMAN, RIGHT_DEFENSEMAN, SEVENTH_DEFENSEMAN, GOALIE. |
-| `role_code` | String | Position code, Finnish: KH = centre, VL/OL = left/right wing, VP/OP = left/right defence, 7. P = seventh defenceman, MV = goalkeeper. |
+| `role_code` | String | Position code, Finnish: KH = center, VL/OL = left/right wing, VP/OP = left/right defense, 7. P = seventh defenceman, MV = goalkeeper. |
 | `handedness` | String | Shoots LEFT or RIGHT. |
-| `height` | Int64 | Player's height in centimetres. |
+| `height` | Int64 | Player's height in centimeters. |
 | `weight` | Int64 | Player's weight in kilograms. |
 | `rookie` | Boolean | True when Liiga flags the player as a rookie. |
 | `jersey` | Int64 | Jersey (sweater) number the player wore. |
@@ -101,7 +101,7 @@ One player's bio, teams by season and active seasons.
 | `first_name` | String | Player's first name. |
 | `last_name` | String | Player's last name. |
 | `handedness` | String | Shoots LEFT or RIGHT. |
-| `height` | Int64 | Player's height in centimetres. |
+| `height` | Int64 | Player's height in centimeters. |
 | `is_suspended` | Boolean | True when the player is listed as suspended. |
 | `is_removed` | Boolean | Removed from the roster. |
 | `nationality_code` | String | Player's nationality, 3-letter country code (e.g. FIN). |

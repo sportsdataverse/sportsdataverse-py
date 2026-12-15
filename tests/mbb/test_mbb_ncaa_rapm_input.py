@@ -4,7 +4,7 @@ The published ``ncaa_{mbb,wbb}_possessions`` datasets key players by NAME-CODE
 (``ANTONIA.BATES.``), not by id. ``team_rosters`` is the bridge: it carries
 ``player_id`` alongside ``player`` in the same name-code format.
 
-Two entities in that data look like absence but must be modelled as presence,
+Two entities in that data look like absence but must be modeled as presence,
 and both would corrupt RAPM silently if ingested naively:
 
 * ``TEAM`` occupies a player slot but is a pseudo-player (team rebounds and

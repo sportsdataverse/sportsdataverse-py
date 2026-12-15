@@ -9,7 +9,7 @@ carry an access key**: ``pleague_preciser_runtime`` scrubs ``key=`` values from 
 
 Each public ``parse_pleague_preciser_*`` follows the package parser contract: a polars frame by default, pandas with
 ``return_as_pandas=True``, snake_case columns, and a zero-row frame with the documented columns and dtypes, never an
-exception, for an empty or unrecognised input.
+exception, for an empty or unrecognized input.
 
 **Id key spaces.** ``game_uuid``: the Preciser game (a version-1 uuid), found only on the site's game page (and empty
 there before 2022-23, so these routes have no data for 2020-21 and 2021-22). ``team_uuid``: the Preciser team, the

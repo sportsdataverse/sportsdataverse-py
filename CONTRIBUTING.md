@@ -127,7 +127,7 @@ without the mutation registry.
 The badges follow every finished `main` run, including one whose coverage gate or a test
 failed: that run still measured coverage, so the badge shows the drop rather than an older,
 higher number. A badge keeps its last published value only when a run produced no coverage
-report at all (it was cancelled, or failed before the suite ran); it never shows a number
+report at all (it was canceled, or failed before the suite ran); it never shows a number
 no run measured. That holds for both badges: the Codecov one shows the last report Codecov
 received, so a run that dies before its upload, or whose upload fails (the step does not
 fail the job), leaves it at the previous report.
@@ -267,7 +267,7 @@ dispatch. Its jobs:
   README badges (see [Coverage numbers](#coverage-numbers)).
 - **`mutation registry (I/N)`** (nightly and on dispatch): see [Mutation registry](#mutation-registry).
 - **`nightly red -> tracking issue`**: a red nightly coverage or mutants run opens, or comments on,
-  one issue labelled `nightly:red`.
+  one issue labeled `nightly:red`.
 
 ### The scoreboard and its baselines
 
@@ -490,7 +490,7 @@ py.sportsdataverse.org.
 
 **The default docs always track the code.** The unversioned `docs/docs/`
 tree is the live `current` version, served at the root `/docs/`
-(`lastVersion: 'current'`, labelled **main (latest)**). So any docs change you push to
+(`lastVersion: 'current'`, labeled **main (latest)**). So any docs change you push to
 `main` appears at the default URL on the next Vercel build — **no
 re-versioning needed**. Frozen per-release archives live at `/docs/<x.y.z>/`
 and are never touched by edits to `current`.

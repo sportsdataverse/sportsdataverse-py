@@ -329,7 +329,7 @@ fixed.filter(pl.col("order_repair").is_not_null()).select("game_id", "game_play_
 
 `wnba_enhanced_pbp(game_id: 'str', *, return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
 
-Return a normalised enhanced play-by-play frame for a WNBA game.
+Return a normalized enhanced play-by-play frame for a WNBA game.
 
 Fetches the raw `playbyplayv3` payload from `stats.wnba.com` via
 `~sportsdataverse.wnba.wnba_stats.wnba_stats_playbyplayv3` then

@@ -13,9 +13,9 @@ toc_max_heading_level: 2
 
 > **Note:** Season is the calendar year (May to August) = the sdv END year: no mapping. The first season is 2019. An unknown season, team or player answers an empty list, which the runtime raises as NoDataError. Ids are CEBL's own; a relocated franchise has two team ids (cebl_teams lists all 15).
 
-> **Note:** This API has no box-score, play-by-play or shot route. They live in Genius LiveStats (organisation CEBL, see the genius family): cebl_games and cebl_player_gamelog carry the Genius match id as genius_match_id, parsed from the stats URLs (derived, not fetched; the match of a cancelled game may have no data). home_team_id is Genius team 1 and away_team_id team 2 (checked on match 2600563).
+> **Note:** This API has no box-score, play-by-play or shot route. They live in Genius LiveStats (organization CEBL, see the genius family): cebl_games and cebl_player_gamelog carry the Genius match id as genius_match_id, parsed from the stats URLs (derived, not fetched; the match of a canceled game may have no data). home_team_id is Genius team 1 and away_team_id team 2 (checked on match 2600563).
 
-> **Note:** Some completed schedule rows have null scores (2026), and a cancelled game has status CANELLED (the API's spelling) with null or zero scores. The schedule lists unplayed games too, so no wrapper refuses an unfinished game. Aggregates are decimal strings upstream and Float64 here. Players' names, nationality and birth date are the public bio; no contact data is served.
+> **Note:** Some completed schedule rows have null scores (2026), and a canceled game has status CANELLED (the API's spelling) with null or zero scores. The schedule lists unplayed games too, so no wrapper refuses an unfinished game. Aggregates are decimal strings upstream and Float64 here. Players' names, nationality and birth date are the public bio; no contact data is served.
 
 **See also** (this API family):
 
@@ -316,25 +316,25 @@ Schedule and results of one season (regular season and finals), with the Genius 
 |---|---|---|
 | `season` | Int64 | Season of the game: the year of start_time_utc (the calendar year = the sdv END year). |
 | `game_id` | Int64 | CEBL game id (its own key space: 568 in 2019, 8 digits from 2025, e.g. 14708701). No route is keyed by it; the Genius match id is in `stats_url_en`. |
-| `genius_match_id` | Int64 | Genius LiveStats match id parsed from the stats URL (the join to the genius family, organisation CEBL, where play-by-play and shots live). Derived from the URL, not fetched; null when the URL is absent. |
+| `genius_match_id` | Int64 | Genius LiveStats match id parsed from the stats URL (the join to the genius family, organization CEBL, where play-by-play and shots live). Derived from the URL, not fetched; null when the URL is absent. |
 | `start_time_utc` | String | Scheduled tip-off, ISO 8601 in UTC ('2025-05-11T22:00:00Z'). |
 | `competition` | String | REGULAR (regular season) or FINALS (playoffs). |
-| `status` | String | Game status. Observed: COMPLETE (final) and CANELLED (sic: cancelled; 1 game in 2025, 2 in 2026). The Stats Hub also knows SCHEDULED, IN_PROGRESS, DELAYED and FINISHED. |
-| `period` | Int64 | Last period played when the API sets it (seen only on a cancelled game, which carried period 3); null on a finished game. |
+| `status` | String | Game status. Observed: COMPLETE (final) and CANELLED (sic: canceled; 1 game in 2025, 2 in 2026). The Stats Hub also knows SCHEDULED, IN_PROGRESS, DELAYED and FINISHED. |
+| `period` | Int64 | Last period played when the API sets it (seen only on a canceled game, which carried period 3); null on a finished game. |
 | `venue_name` | String | Arena name ('Edmonton EXPO Centre'). |
 | `home_team_id` | Int64 | CEBL team id (its own key space; not a Genius id). Joins /teams/ `id`, the games' `home_team_id` / `away_team_id`, `team_id` in player rows and the `team_id` / `vs_team_id` params. A relocated or renamed franchise has a second id: the Stats Hub groups 15+56 (Saskatchewan Rattlers, Saskatoon Mamba), 17+53 (Calgary Surge, Guelph Nighthawks), 19+55 (Brampton, Hamilton Honey Badgers) and 16+54 (Vancouver, Fraser Valley Bandits). The home team. |
 | `home_team_name` | String | Home team full English name. |
-| `home_team_score` | Int64 | Home team final score. On the 3 cancelled games: null, 0 or a partial score; before tip-off unobserved. |
+| `home_team_score` | Int64 | Home team final score. On the 3 canceled games: null, 0 or a partial score; before tip-off unobserved. |
 | `away_team_id` | Int64 | CEBL team id (its own key space; not a Genius id). Joins /teams/ `id`, the games' `home_team_id` / `away_team_id`, `team_id` in player rows and the `team_id` / `vs_team_id` params. A relocated or renamed franchise has a second id: the Stats Hub groups 15+56 (Saskatchewan Rattlers, Saskatoon Mamba), 17+53 (Calgary Surge, Guelph Nighthawks), 19+55 (Brampton, Hamilton Honey Badgers) and 16+54 (Vancouver, Fraser Valley Bandits). The away team. |
 | `away_team_name` | String | Away team full English name. |
-| `away_team_score` | Int64 | Away team final score. On the 3 cancelled games: null, 0 or a partial score; before tip-off unobserved. |
+| `away_team_score` | Int64 | Away team final score. On the 3 canceled games: null, 0 or a partial score; before tip-off unobserved. |
 | `home_team_logo_url` | String | URL of the home team's logo image as the games feed lists it (a team-level asset, the same on every game of that team in the season). |
 | `home_team_stats_url_en` | String | Home team's cebl.ca stats page (English). |
 | `home_team_stats_url_fr` | String | Home team's cebl.ca stats page (French). |
 | `away_team_logo_url` | String | URL of the away team's logo image as the games feed lists it (a team-level asset, the same on every game of that team in the season). |
 | `away_team_stats_url_en` | String | Away team's cebl.ca stats page (English). |
 | `away_team_stats_url_fr` | String | Away team's cebl.ca stats page (French). |
-| `stats_url_en` | String | Genius LiveStats box-score page, `https://fibalivestats.dcd.shared.geniussports.com/u/CEBL/{matchId}/`. The segment after `/u/CEBL/` is the Genius match id: the join to genius-livestats/ (org CEBL), whose `data/{matchId}/data.json` holds the box score, play-by-play and shot chart. Only match 2600563 is banked there; the others are derived, and cancelled (CANELLED) games carry a filled-in URL whose `data.json` is unverified. |
+| `stats_url_en` | String | Genius LiveStats box-score page, `https://fibalivestats.dcd.shared.geniussports.com/u/CEBL/{matchId}/`. The segment after `/u/CEBL/` is the Genius match id: the join to genius-livestats/ (org CEBL), whose `data/{matchId}/data.json` holds the box score, play-by-play and shot chart. Only match 2600563 is banked there; the others are derived, and canceled (CANELLED) games carry a filled-in URL whose `data.json` is unverified. |
 | `stats_url_fr` | String | The same Genius LiveStats page in French (`.../u/CEBL/{matchId}/index_fr_FR.html`). |
 | `cebl_stats_url_en` | String | The game page on cebl.ca, `https://www.cebl.ca/game?id={matchId}`: `id` is the Genius match id, not this row's `id`. |
 | `cebl_stats_url_fr` | String | The French cebl.ca game page (`https://www.cebl.ca/fr-ca/game?id={matchId}`). |
@@ -636,7 +636,7 @@ One player's game log: one row per game played, with the Genius match id of the 
 | `player_id` | Int64 | CEBL player id of the log asked for (from the request; the body does not echo it). |
 | `season` | Int64 | Season of the game: the year of game_date (the calendar year = the sdv END year). |
 | `game_date` | String | Tip-off of the game, ISO 8601 in UTC (same as the game's `start_time_utc`). |
-| `genius_match_id` | Int64 | Genius LiveStats match id parsed from the stats URL (the join to the genius family, organisation CEBL, where play-by-play and shots live). Derived from the URL, not fetched; null when the URL is absent. |
+| `genius_match_id` | Int64 | Genius LiveStats match id parsed from the stats URL (the join to the genius family, organization CEBL, where play-by-play and shots live). Derived from the URL, not fetched; null when the URL is absent. |
 | `team_abbreviated_name` | String | Three-letter code of the player's team in that game ('OTT'). |
 | `matchup` | String | '{TEAM} {team score} {vs or @} {opponent score} {OPP}': the player's team code and score first; `vs` = a home game, `@` = an away game ('OTT 91 @ 95 BHB'). |
 | `minutes` | Float64 | Minutes played as decimal minutes (26.4), not mm:ss; the API sends a string. |

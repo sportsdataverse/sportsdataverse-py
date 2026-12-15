@@ -73,7 +73,7 @@ __all__ = [
     "ncaa_mbb_team_stats",
 ]
 
-#: get_player_stats summarise group (``all_functions.R:2855`` / ``:2819``),
+#: get_player_stats summarize group (``all_functions.R:2855`` / ``:2819``),
 #: in the snake contract. Order doubles as the game-level sort order.
 _G6: tuple[str, ...] = ("game_id", "game_date", "home", "away", "event_team", "player_1")
 _GAME_KEYS: tuple[str, ...] = ("game_id", "game_date", "home", "away", "team", "player")
@@ -373,7 +373,7 @@ def _get_mins(pbp: pl.DataFrame) -> pl.DataFrame:
 
 
 def _count_aggs(rim_types: Sequence[str], simple: bool) -> list[pl.Expr]:
-    """The get_player_stats summarise block (``all_functions.R:2820-2841``
+    """The get_player_stats summarize block (``all_functions.R:2820-2841``
     simple / ``:2856-2939`` full). ``na.rm = T`` sums map to polars' native
     null-skipping sums (a null product contributes 0 either way)."""
     made = (pl.col("event_result") == "made").cast(pl.Int64)
@@ -418,7 +418,7 @@ def _count_aggs(rim_types: Sequence[str], simple: bool) -> list[pl.Expr]:
             (fg * made * ast).sum().alias("fgm_ast"),
         ]
 
-    # PBACK lag scope: `lag(Event_Type)` INSIDE summarise operates on the
+    # PBACK lag scope: `lag(Event_Type)` INSIDE summarize operates on the
     # grouped rows, i.e. within the (game, ..., player) group in frame order
     # (all_functions.R:2868-2873) — precomputed as _lag_grp.
     pback = (pl.col("_lag_grp") == "Offensive Rebound").cast(pl.Int64)
@@ -537,7 +537,7 @@ def ncaa_mbb_player_stats(
     """Aggregate bigballR-contract play-by-play into per-player box stats.
 
     Port of bigballR ``get_player_stats`` (``all_functions.R:2810-3177``) +
-    its ``get_mins`` helper (``:3240-3263``). Counting stats are summarised
+    its ``get_mins`` helper (``:3240-3263``). Counting stats are summarized
     per (game, team, player), assists counted from ``player_2``, minutes and
     offensive possessions derived from the ten on-court columns, and rates
     (FG%, TS%, eFG%, rim/mid splits, ...) computed from the counters and

@@ -66,7 +66,7 @@ kzs_box_score:
   team_id: 'Team id: one club team in one season (joins kzs_teams); not the match-team
     id and not the club id.'
   team_name: Name of the team for the season, sponsor included.
-  team_side: 'Which side of the match the row belongs to: home (the organiser, firstTeam
+  team_side: 'Which side of the match the row belongs to: home (the organizer, firstTeam
     on the wire) or away.'
   three_p_perc: The player's three-point percentage, 0-100.
   three_pa: The player's three-point field goals attempted.
@@ -159,8 +159,8 @@ kzs_match:
   first_team_best_performer_steals: Steals in the match.
   first_team_code: First team 3-letter code.
   first_team_forfeited: True when this team forfeited.
-  first_team_guest_jersey_color: First team away colour, hex.
-  first_team_home_jersey_color: First team home colour, hex.
+  first_team_guest_jersey_color: First team away color, hex.
+  first_team_home_jersey_color: First team home color, hex.
   first_team_id: 'Match-team id: this team''s entry in this one match (unique per
     match and side). Joins to play-by-play `matchTeamId`; NOT a team id. First (home)
     side.'
@@ -175,8 +175,8 @@ kzs_match:
   gender: MALE or FEMALE.
   genius_match_id: Genius LiveStats match id parsed from fiba_live_stats_url (org
     KZS); null before 2015/16.
-  guest_jersey_color: Away jersey colour, hex.
-  home_jersey_color: Home jersey colour, hex '#RRGGBB'.
+  guest_jersey_color: Away jersey color, hex.
+  home_jersey_color: Home jersey color, hex '#RRGGBB'.
   live_stats: True when the match has live stats (box score and play-by-play).
   match_evaluation_id: Id of the officials' evaluation record (internal; no public
     route).
@@ -184,7 +184,7 @@ kzs_match:
     and stats `matchId`.
   organiser_team_id: 'Team id: one club team in one season (Ilirija 2025-26 = 17551).
     Joins to /teams/{teamId}, standings `teamId`, box-score `teamId` and the `teamId`
-    query params. The organising (home) team.'
+    query params. The organizing (home) team.'
   referee1_id: Official id (referee/commissioner registry); a different key space
     from `person.id`. /referees/ and /commissioners/ are in the site bundle but not
     captured.
@@ -249,8 +249,8 @@ kzs_match:
   second_team_best_performer_steals: Steals in the match.
   second_team_code: Second team 3-letter code.
   second_team_forfeited: True when this team forfeited.
-  second_team_guest_jersey_color: Second team away colour, hex.
-  second_team_home_jersey_color: Second team home colour, hex.
+  second_team_guest_jersey_color: Second team away color, hex.
+  second_team_home_jersey_color: Second team home color, hex.
   second_team_id: 'Match-team id: this team''s entry in this one match (unique per
     match and side). Joins to play-by-play `matchTeamId`; NOT a team id. Second (away)
     side.'
@@ -319,8 +319,8 @@ kzs_matches:
     route).
   match_id: KZS match id. Joins to /matches/{matchId} (and its /playByPlay, /stats)
     and stats `matchId`.
-  organiser_team_id: Team id of the organiser (home) side; null in older headers,
-    which send an empty organiser.
+  organiser_team_id: Team id of the organizer (home) side; null in older headers,
+    which send an empty organizer.
   referee1_id: Official id (referee/commissioner registry); a different key space
     from `person.id`. /referees/ and /commissioners/ are in the site bundle but not
     captured.
@@ -429,7 +429,7 @@ kzs_pbp:
   team_application_id: 'Team-application id: the team''s registration (entry) for
     the season; play-by-play `teamApplicationId` is the same key space.'
   team_name: Team name for the season, sponsor included (e.g. 'Perspektiva Ilirija').
-  team_side: 'Which side of the match the row belongs to: home (the organiser, firstTeam
+  team_side: 'Which side of the match the row belongs to: home (the organizer, firstTeam
     on the wire) or away.'
   x: 'Location along the court length, 0-100 percent (see the coordinate section):
     shots, and from 2020-21 fouls and turnovers; 0.0 when the row has no location.'
@@ -442,7 +442,7 @@ kzs_pbp_players:
     kzs_matches and kzs_match).'
   player_id: Player id (KZS player registry). Joins to /players/{playerId}, box-score
     and play-by-play `playerId`. Players listed here are the first (home) team.
-  team_side: 'Which side of the match the row belongs to: home (the organiser, firstTeam
+  team_side: 'Which side of the match the row belongs to: home (the organizer, firstTeam
     on the wire) or away.'
 kzs_period_scores:
   first_team_score: First (home) team points in the period.
@@ -471,7 +471,7 @@ kzs_player:
   first_name: The player's given name.
   homegrown: True when the player counts as homegrown (domači igralec) for roster
     limits.
-  identification_number: Player's KZS registration (licence) number; a different key
+  identification_number: Player's KZS registration (license) number; a different key
     space from the player id, used by no captured route.
   last_name: The player's family name.
   nationality_alpha2_code: ISO 3166-1 alpha-2 country code.
@@ -523,7 +523,7 @@ kzs_player_stats:
   avga3: 'Per game: three-pointers attempted.'
   avgass: 'Per game: assists.'
   avgblag: 'Per game: own shots blocked (blocks against).'
-  avgblfv: 'Per game: blocks made (blocks in favour).'
+  avgblfv: 'Per game: blocks made (blocks in favor).'
   avgefficiency: 'Per game: efficiency (PIR).'
   avgm1: 'Per game: free throws made.'
   avgm2: 'Per game: two-pointers made.'
@@ -539,7 +539,7 @@ kzs_player_stats:
   avgst: 'Per game: steals.'
   avgtov: 'Per game: turnovers.'
   blag: 'Season total: own shots blocked (blocks against).'
-  blfv: 'Season total: blocks made (blocks in favour).'
+  blfv: 'Season total: blocks made (blocks in favor).'
   captain: Games as captain.
   competition_category: Category of the competition (code table).
   competition_gender: MALE or FEMALE competition.
@@ -581,7 +581,7 @@ kzs_roster:
   first_name: The player's given name.
   homegrown: True when the player counts as homegrown (domači igralec) for roster
     limits.
-  identification_number: Player's KZS registration (licence) number; a different key
+  identification_number: Player's KZS registration (license) number; a different key
     space from the player id, used by no captured route.
   jersey_number: Shirt number worn, sent as a string ('1', '55').
   last_name: The player's family name.
@@ -665,8 +665,8 @@ kzs_team:
   code: Team 3-letter code.
   competitions: Competitions of the team this season (id, name, rule, phases).
   gender: MALE or FEMALE.
-  guest_jersey_color: Away jersey colour, hex.
-  home_jersey_color: Home jersey colour, hex '#RRGGBB'.
+  guest_jersey_color: Away jersey color, hex.
+  home_jersey_color: Home jersey color, hex '#RRGGBB'.
   logo_uuid: 'Logo: image file id, served at https://api.kzs.si/public/images/{uuid}.'
   name: Team name for the season (sponsor name included).
   rank: 'Tier: FIRST-FOURTH or TOURNAMENT (code table).'
@@ -770,7 +770,7 @@ kzs_team_box_score:
   team_id: 'Team id: one club team in one season (joins kzs_teams); not the match-team
     id and not the club id.'
   team_name: Name of the team for the season, sponsor included.
-  team_side: 'Which side of the match the row belongs to: home (the organiser, firstTeam
+  team_side: 'Which side of the match the row belongs to: home (the organizer, firstTeam
     on the wire) or away.'
   three_p_perc: The team's three-point percentage, 0-100.
   three_pa: The team's three-point field goals attempted.
@@ -793,7 +793,7 @@ kzs_team_general:
     igralec) for roster limits.
   best_assists_player_id: Player id (KZS player registry). Joins to /players/{playerId},
     box-score and play-by-play `playerId`.
-  best_assists_player_identification_number: Player's KZS registration (licence) number;
+  best_assists_player_identification_number: Player's KZS registration (license) number;
     a different key space from the player id, used by no captured route.
   best_assists_player_nationality_alpha2_code: ISO 3166-1 alpha-2 country code.
   best_assists_player_nationality_alpha3_code: ISO 3166-1 alpha-3 country code.
@@ -817,7 +817,7 @@ kzs_team_general:
     for roster limits.
   best_points_player_id: Player id (KZS player registry). Joins to /players/{playerId},
     box-score and play-by-play `playerId`.
-  best_points_player_identification_number: Player's KZS registration (licence) number;
+  best_points_player_identification_number: Player's KZS registration (license) number;
     a different key space from the player id, used by no captured route.
   best_points_player_nationality_alpha2_code: ISO 3166-1 alpha-2 country code.
   best_points_player_nationality_alpha3_code: ISO 3166-1 alpha-3 country code.
@@ -838,7 +838,7 @@ kzs_team_general:
     igralec) for roster limits.
   best_rebounds_player_id: Player id (KZS player registry). Joins to /players/{playerId},
     box-score and play-by-play `playerId`.
-  best_rebounds_player_identification_number: Player's KZS registration (licence)
+  best_rebounds_player_identification_number: Player's KZS registration (license)
     number; a different key space from the player id, used by no captured route.
   best_rebounds_player_nationality_alpha2_code: ISO 3166-1 alpha-2 country code.
   best_rebounds_player_nationality_alpha3_code: ISO 3166-1 alpha-3 country code.
@@ -890,10 +890,10 @@ kzs_teams:
   competition_id: 'Competition id: one per competition per season (men''s first league
     2025/26 = 579, 2026/27 = 608).'
   gender: MALE or FEMALE.
-  guest_jersey_color: Away jersey colour, hex.
-  guest_team_color: Away colour, hex.
-  home_jersey_color: Home jersey colour, hex '#RRGGBB'.
-  home_team_color: Home colour, hex.
+  guest_jersey_color: Away jersey color, hex.
+  guest_team_color: Away color, hex.
+  home_jersey_color: Home jersey color, hex '#RRGGBB'.
+  home_team_color: Home color, hex.
   logo_uuid: 'Team logo: image file id, served at https://api.kzs.si/public/images/{uuid}.'
   name: Team name for the season (sponsor name included).
   rank: 'Tier: FIRST-FOURTH or TOURNAMENT (code table).'

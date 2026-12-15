@@ -10,7 +10,7 @@ layout drift (:class:`_NotParsed`) instead of guessing.
 Each public ``parse_lkl_*`` takes the dict the wrapper returns with ``return_parsed=False`` (the JSON body, or
 the page record, with the request stamped under ``_request`` by ``lkl_runtime``) and follows the package parser
 contract: a polars frame by default, pandas with ``return_as_pandas=True``, snake_case columns, and a zero-row
-frame with the documented columns and dtypes, never an exception, for an empty or unrecognised input.
+frame with the documented columns and dtypes, never an exception, for an empty or unrecognized input.
 
 **Dtypes** are pinned by column name (:data:`SPECS`), never sampled. The site sends percentages as strings
 (``"51.47"``, ``"63.6"``, ``"71.4%"``), ``x`` / ``y`` as decimal strings and some counts as strings; the parsers
@@ -549,7 +549,7 @@ def parse_lkl_game_info(raw: Any, *, return_as_pandas: bool = False, columns: Op
         offset; the zone is Europe/Vilnius by the site's own wording). ``referees`` is the page's name list as one
         string. ``coach`` / ``assistant_coach`` are the team's CURRENT staff on an old game; team name and slug are
         historical. The page carries no officials' contact or birth data; any such key would be dropped by the
-        runtime. Videos, logos and the UI config props are dropped. An empty or unrecognised input gives a zero-row
+        runtime. Videos, logos and the UI config props are dropped. An empty or unrecognized input gives a zero-row
         frame with the documented columns.
         Bad input is a typed zero-row frame.
 
@@ -611,7 +611,7 @@ def parse_lkl_game_players(
     Returns:
         One row per rostered player. ``player_id`` (lkl.lt persons, stable across seasons) and ``slug`` are the
         two keys: this frame is the slug -> id map for the box score, leaders and play-by-play, which carry the
-        slug only. ``jersey`` is a string. An empty or unrecognised input gives a zero-row frame.
+        slug only. ``jersey`` is a string. An empty or unrecognized input gives a zero-row frame.
         Bad input is a typed zero-row frame.
 
     Example:
@@ -1335,9 +1335,9 @@ def parse_lkl_shots(raw: Any, *, return_as_pandas: bool = False, columns: Option
     Returns:
         One row per attempt (free throws are not charted), periods ascending. The data is Genius LiveStats'. ``x``
         is the percent (0-100) of the court LENGTH from the left baseline of a horizontal full court (baskets
-        near 5 and 95) and ``y`` the percent of the WIDTH (baskets at 50); metres are ``x / 100 x 28`` and
+        near 5 and 95) and ``y`` the percent of the WIDTH (baskets at 50); meters are ``x / 100 x 28`` and
         ``y / 100 x 15``, an inference. Which sideline is ``y`` 0 is unverified. ``side`` is the basket half
-        (``LEFT`` = x < 50) except backcourt heaves, and teams switch baskets at half-time, so normalise to one
+        (``LEFT`` = x < 50) except backcourt heaves, and teams switch baskets at half-time, so normalize to one
         basket before plotting. ``area`` is a zone code, ``left`` / ``right`` from the shooter's view. The shooter
         is named by ``player_id`` (lkl.lt persons); ``player_slug`` is the reverse lookup through the runtime's
         roster (null on a bare body). The site charts shots from 2024-25 on. A body without shots gives a zero-row

@@ -75,7 +75,7 @@ def drop_abs_era_rows(pitches: pl.DataFrame, *, what: str) -> pl.DataFrame:
 
     Pitches from :data:`ABS_SEASON` on are measured at the middle of the plate against an
     ABS zone, so a frame that spans the boundary keeps only its pre-2026 rows for a
-    called-strike / framing fit, with a :class:`UserWarning` naming the catalogue entries.
+    called-strike / framing fit, with a :class:`UserWarning` naming the catalog entries.
     A frame entirely from 2026 on is one frame and is kept whole (a 2026 season build fits
     its own pitches). Scoring is not affected: callers still score every row and flag it
     ``abs_era``.

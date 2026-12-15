@@ -18,7 +18,7 @@ from sportsdataverse.cfb.cfb_pbp import _fill_missing
 
 
 def test_float_fill_really_is_a_noop_on_booleans() -> None:
-    """Pin the polars behaviour the helper exists to work around.
+    """Pin the polars behavior the helper exists to work around.
 
     If this ever starts failing, polars changed and the helper can be revisited --
     but silently keeping the workaround would then hide a real regression.

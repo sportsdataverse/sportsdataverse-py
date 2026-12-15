@@ -210,7 +210,7 @@ def elo_ratings(
                 means[lv] = {g: sum(v) / len(v) for g, v in by_group.items() if len(v) >= config.min_group_size}
             targets = {}
             for team in ratings:
-                for lv in levels:  # the finest group that is labelled and big enough
+                for lv in levels:  # the finest group that is labeled and big enough
                     g = labels[lv].get(team)
                     if g is not None and g in means[lv]:
                         targets[team] = means[lv][g]

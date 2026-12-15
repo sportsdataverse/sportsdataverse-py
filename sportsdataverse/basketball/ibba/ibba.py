@@ -627,7 +627,7 @@ def ibba_team(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """One team-season: standings line and club profile (colours, sponsors, social links, arena id).
+    """One team-season: standings line and club profile (colors, sponsors, social links, arena id).
 
     Endpoint: ``GET https://basket.co.il/ws/ws.asmx/TeamById``
     Example URL: https://basket.co.il/ws/ws.asmx/TeamById?team_id=1109&team_uid=10&cYear=2026

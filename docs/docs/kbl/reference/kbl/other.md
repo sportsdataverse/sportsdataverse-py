@@ -227,7 +227,7 @@ Points by period (quarters and overtimes) and side of a final game, from the gam
 | `side` | String | Which side of the game the row belongs to: home or away. |
 | `team_code` | String | Team code: the KBL club in that season (two-digit string with a leading zero, e.g. '50' = Changwon LG). Joins kbl_teams team_code; not stable across ownership changes (the Anyang club is '40' in 1997-98, '70' today). |
 | `period` | Int64 | Period number: 1-4 for the quarters, 5, 6, ... for the overtimes (the wire says X1 in the play-by-play, EQ1 in the match chart). |
-| `period_label` | String | Period label: Q1-Q4, then OT1, OT2, ... (normalised from the wire's X1 / EQ1 / eq1). |
+| `period_label` | String | Period label: Q1-Q4, then OT1, OT2, ... (normalized from the wire's X1 / EQ1 / eq1). |
 | `score` | Int64 | Points the side scored in the period. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
@@ -272,7 +272,7 @@ Play-by-play (the site's text cast) of a final game, one row per event, from 199
 | `action_number` | Int64 | 1-based position of the event in the feed, which is in game order (the wire's n is 0 on every row of some games). |
 | `event_number` | Int64 | Sequence number of the event in the game (1-based); 0 on every row of some games (e.g. S45G01N95), so order by array position. |
 | `period` | Int64 | Period number: 1-4 for the quarters, 5, 6, ... for the overtimes (the wire says X1 in the play-by-play, EQ1 in the match chart). |
-| `period_label` | String | Period label: Q1-Q4, then OT1, OT2, ... (normalised from the wire's X1 / EQ1 / eq1). |
+| `period_label` | String | Period label: Q1-Q4, then OT1, OT2, ... (normalized from the wire's X1 / EQ1 / eq1). |
 | `minutes_left` | Int64 | Minutes remaining in the period (10-minute quarters, 5-minute overtimes). |
 | `seconds_left` | Int64 | Seconds part of the time remaining (0-59). |
 | `clock_seconds_left` | Int64 | Seconds left in the period (minutes_left * 60 + seconds_left); quarters are 10 minutes, overtimes 5. |
@@ -332,7 +332,7 @@ Shot chart of a final game (2006-07 on): every charted shot with x/y pixels on t
 | `player_name_en` | String | Shooter's name in English / romanized. |
 | `team_code` | String | KBL team code (2-digit string, e.g. '50' = Changwon LG). Joins to /common/teamList `teamCode`, game `tcodeH`/`tcodeA`, `t` in text-cast. Not stable across ownership changes: the Anyang club is '40' (SBS) in 1997-98 and '70' today. D-League sides have their own codes (`teamCodeD`). |
 | `period` | Int64 | Period number: 1-4 for the quarters, 5, 6, ... for the overtimes (the wire says X1 in the play-by-play, EQ1 in the match chart). |
-| `period_label` | String | Period label: Q1-Q4, then OT1, OT2, ... (normalised from the wire's X1 / EQ1 / eq1). |
+| `period_label` | String | Period label: Q1-Q4, then OT1, OT2, ... (normalized from the wire's X1 / EQ1 / eq1). |
 | `x` | Int64 | Shot location x, pixels on the site's 726 x 412 full-court image (origin top-left, x along the court, right); see basket. |
 | `y` | Int64 | Shot location y, pixels on the 726 x 412 full-court image (origin top-left, y down). |
 | `made` | Boolean | True when the shot went in (wire o = 'O'), False when it missed ('X'). |
@@ -378,7 +378,7 @@ Lead tracker and score chart of a final game: home margin and both scores at eig
 | `game_code` | String | Competition inside the season, two digits: 01 regular season, 03 playoffs, 04 final, 07 EASL, 08 D-League stage 2, 10 All-Star, 11/13 cups, 14 Open Match Day. |
 | `game_no` | Int64 | Game number inside the competition (glkey): the N part of the gmkey. |
 | `period` | Int64 | Period number: 1-4 for the quarters, 5, 6, ... for the overtimes (the wire says X1 in the play-by-play, EQ1 in the match chart). |
-| `period_label` | String | Period label: Q1-Q4, then OT1, OT2, ... (normalised from the wire's X1 / EQ1 / eq1). |
+| `period_label` | String | Period label: Q1-Q4, then OT1, OT2, ... (normalized from the wire's X1 / EQ1 / eq1). |
 | `checkpoint` | Int64 | 1-based checkpoint inside the period: eight per period, evenly spaced is assumed (every 75 s of a quarter; unverified), the last at the period's end. |
 | `home_margin` | Int64 | Home margin (home minus away points) at the checkpoint. |
 | `home_score` | Int64 | Home team points: cumulative at the checkpoint on the score track, the final total (all periods summed) on a game row, the full-time score in the schedule. |

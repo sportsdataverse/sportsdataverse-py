@@ -707,8 +707,8 @@ LOCAL: Dict[str, str] = {
     "position_name_ru": "Position name in Russian.",
     "position_name_en": "Position name in English.",
     "player_hand": "Player's hand code from the host; null in every sample.",
-    "is_naturalized": "True for a naturalised player.",
-    "height": "Height in centimetres.",
+    "is_naturalized": "True for a naturalized player.",
+    "height": "Height in centimeters.",
     "weight": "Weight in kilograms.",
     "comp_id": "Competition id: a season-level id (50714 = 2025-26) or a stage id below it (50720), depending on the route; see the route's summary.",
     "param_id": "Leader category id (ParamID).",
@@ -771,7 +771,7 @@ LOCAL: Dict[str, str] = {
     "lost": "Games lost in the stage (top-level copy of standing_lose).",
     "team1_id": "Infobasket TeamID of team 1.",
     "team2_id": "Infobasket TeamID of team 2.",
-    "person_height": "Height in centimetres.",
+    "person_height": "Height in centimeters.",
     "person_weight": "Weight in kilograms.",
 }
 for _i in range(1, 5):
@@ -779,7 +779,7 @@ for _i in range(1, 5):
     LOCAL[f"away_q{_i}"] = f"Points of the away team in period {_i}."
 for _side in ("home", "away"):
     LOCAL[f"{_side}_team_id"] = f"Infobasket TeamID of the {_side} team."
-    LOCAL[f"{_side}_score"] = f"Final points of the {_side} team (an integer; 0 for a cancelled match)."
+    LOCAL[f"{_side}_score"] = f"Final points of the {_side} team (an integer; 0 for a canceled match)."
     for _k, _v in (("name", "name"), ("code", "short code")):
         for _lang_ in ("en", "ru"):
             LOCAL[f"{_side}_team_{_k}_{_lang_}"] = (
@@ -865,8 +865,8 @@ ROUTE: Dict[str, Dict[str, str]] = {
         "team_id": "Infobasket TeamID of the team the play belongs to; null for a play with no player.",
         "person_id": "Infobasket PersonID of the player of the line-up slot; null for a play with no player.",
         "play_zone": "Court zone code of a shot: 1-3 count as paint in the site's widget, 3-pointers sit in zones 7-12; the full map is unverified.",
-        "play_x": "Shot x in decimetres across the court, -75..75, origin at the basket centre (orientation from the renderer, unverified).",
-        "play_y": "Shot y in decimetres from the basket toward midcourt (about -16 baseline, 124 midcourt).",
+        "play_x": "Shot x in decimeters across the court, -75..75, origin at the basket center (orientation from the renderer, unverified).",
+        "play_y": "Shot y in decimeters from the basket toward midcourt (about -16 baseline, 124 midcourt).",
         "video_from": "Video clip start, Unix epoch seconds; 0 when none.",
         "video_to": "Video clip end, Unix epoch seconds; 0 when none.",
     },
@@ -1122,7 +1122,7 @@ COMMON_NOTES = [
     OWNER_FLAG,
     "Unofficial and unsupported: both hosts are keyless public JSON backends of vtb-league.com. No terms of use are "
     "published; robots.txt is a 404 on api.vtb-league.com and org.infobasket.su (no rules; vtb-league.com disallows only "
-    "/wp/wp-admin/). The runtime waits at least 1 s before every request, retries included, and honours Retry-After on "
+    "/wp/wp-admin/). The runtime waits at least 1 s before every request, retries included, and honors Retry-After on "
     "429 / 503. No key, cookie or proxy is used (live-verified direct from the droplet 2026-10-12).",
     "Seasons are END years (2026 = 2025-26) on both backends. Infobasket keys everything by competition id: "
     "vtb_infobasket_seasons maps the END year to the season-level CompID, and the season-keyed wrappers do that mapping "
@@ -1145,12 +1145,12 @@ INFOBASKET_NOTES = [
     "season than the one asked for is AssetFetchError too, as is a game that is not final (box score, plays and header "
     "need GameStatus 1) and a partial GetTeamStats page. An empty list is NoDataError.",
     "Coverage: calendars and box scores from 2009-10; play-by-play and shot x/y from 2022-23 only (earlier games give an "
-    "empty pbp frame), officials in the line-ups from 2022-23. Shot x/y are decimetres from the basket centre "
+    "empty pbp frame), officials in the line-ups from 2022-23. Shot x/y are decimeters from the basket center "
     "(orientation unverified). Counting statistics are null instead of 0 on the wire (the parsers fill 0), percentages "
     "and averages are comma-decimal strings (the parsers return floats), the paint statistics are broken and dropped, "
     "and dates come in three encodings (the parsers return ISO strings; .NET instants as Moscow time with its +03:00 "
     "offset).",
-    "Personal data: the runtime removes licence numbers, contact and operator-account fields for everyone and the birth "
+    "Personal data: the runtime removes license numbers, contact and operator-account fields for everyone and the birth "
     "dates, birth years and ages of coaches, referees and other officials from every body (also with "
     "return_parsed=False). Players' public bio (birth date, height, weight, nationality) is kept.",
     "Stage CompIDs: the team routes (TeamRoster, TeamStats, TeamGames) also accept a stage CompID; pass it as "

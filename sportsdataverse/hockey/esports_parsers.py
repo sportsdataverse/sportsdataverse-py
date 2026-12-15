@@ -614,7 +614,7 @@ def parse_esports_lineup(raw: Any, *, return_as_pandas: bool = False, columns: O
 
     Reads DEL's ``roster.json`` and the ``roster`` object inside an ICEHL / EIHL / Metal Ligaen
     ``game-header`` (``game-info``) body. ``slot`` is the three-digit line slot
-    ``<group><line><position>``: group 1 goalies (101, 102), 2 defence pairs, 3 forward lines.
+    ``<group><line><position>``: group 1 goalies (101, 102), 2 defense pairs, 3 forward lines.
     ``player_id`` is the ``playerId`` key space; ``match_player_id`` is the per-game roster entry and
     is the id the pbp and shot files do NOT use.
 

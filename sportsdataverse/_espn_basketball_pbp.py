@@ -36,7 +36,7 @@ def pickcenter_odds(
     The over/under is the first non-null one. One provider is enough.
 
     With no spread anywhere (the default, ``default_spread=None``, and hoopR / wehoop's
-    behaviour), a game gets a null spread, over/under (the provider's own, if it has one)
+    behavior), a game gets a null spread, over/under (the provider's own, if it has one)
     and home favorite, never an invented line. A numeric ``default_spread`` restores the
     old fallback (that spread, ``default_over_under``, home favored); no caller passes one.
     """

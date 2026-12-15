@@ -474,7 +474,7 @@ def nhl_team_ratings(
             Only played regular-season games of these seasons are rated (a
             scheduled game with no pbp, not yet played or postponed, is left
             out). Several seasons are pooled into one solve and every row is
-            labelled with the first season; call once per season, or use
+            labeled with the first season; call once per season, or use
             :func:`nhl_team_ratings_history`, for per-season ratings.
         league: ``"nhl"`` or ``"pwhl"`` -- resolves HFA/avg/shrink_k via
             :func:`sportsdataverse.nhl.nhl_prediction_constants.get_constants`.

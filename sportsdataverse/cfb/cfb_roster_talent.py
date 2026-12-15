@@ -53,7 +53,7 @@ _MAX_CLASS_SIZE = 25
 #:     rho   .2627  .2783  .2906  .2944  .2870  .2792  .2759
 #: 0.75 is the peak. Over the same sweep Air Force -- 0.000 blue-chip ratio,
 #: ~200 signees -- falls from 16th to 60th, so the curve fixes the volume
-#: artefact and improves predictive validity at the same time.
+#: artifact and improves predictive validity at the same time.
 _RANK_DECAY = 0.75
 
 #: Recruits requested per RDB page. 500 EXCEEDS what 247 can serve inside the
@@ -98,7 +98,7 @@ def _fetch_recruit_page(*, season: int, page: int) -> pl.DataFrame | None:
         SDV_PY_247_DELAY    seconds between pages (default 0.5)
         SDV_PY_247_BACKOFF  seconds added per failed attempt (default 2.0)
 
-    Only the FETCH is retried. Normalisation raises on genuine schema drift and
+    Only the FETCH is retried. Normalization raises on genuine schema drift and
     must not be swallowed by a retry loop.
     """
     attempts = max(1, int(_env_num("SDV_PY_247_RETRIES", 3, int)))

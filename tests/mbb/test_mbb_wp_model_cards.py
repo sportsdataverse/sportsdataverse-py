@@ -1,7 +1,7 @@
 """BB-D25: the men's / women's college in-game WP model cards and the college holdout gate.
 
 * The cards (``sportsdataverse/mbb/models/<lg>_in_game_wp.card.json``) are rebuilt here from the committed
-  artefacts by ``tools/models/mbb_prediction/wp_model_cards.py``; a hand edit or a stale card fails, and so does a
+  artifacts by ``tools/models/mbb_prediction/wp_model_cards.py``; a hand edit or a stale card fails, and so does a
   card whose metrics were scored with another booster or fit report (their sha256 is pinned). Recomputing the
   holdout metrics needs the network (``wp_model_cards.py evaluate``).
 * The holdout gate (the script's docstring has the rule and its derivation) replaces the retired

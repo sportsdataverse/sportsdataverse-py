@@ -1,7 +1,7 @@
 # Weekly check that the docs site's shared family theme still matches sdvplot's copy.
 #
 # The files listed in FILES below are byte-identical in sportsdataverse/sdvplot, where they are changed first,
-# and here: the stylesheet, the ejected 404 page, the three self-hosted fonts and their licences. A difference
+# and here: the stylesheet, the ejected 404 page, the three self-hosted fonts and their licenses. A difference
 # fails this job and the org workflow-health sweep reports it. It is deliberately not a PR gate: a theme
 # change lands in sdvplot first and is copied here afterwards. A failed fetch of any sdvplot file (HTTP
 # error, empty body) also fails the job: it never passes as "identical".

@@ -140,7 +140,7 @@ kbl_pbp:
   minutes_left: Minutes remaining in the period (10-minute quarters, 5-minute overtimes).
   period: 'Period number: 1-4 for the quarters, 5, 6, ... for the overtimes (the wire
     says X1 in the play-by-play, EQ1 in the match chart).'
-  period_label: 'Period label: Q1-Q4, then OT1, OT2, ... (normalised from the wire''s
+  period_label: 'Period label: Q1-Q4, then OT1, OT2, ... (normalized from the wire''s
     X1 / EQ1 / eq1).'
   player_name: Player name in Korean; absent on team and game events.
   player_name_en: Player name in English / romanized; absent on team and game events.
@@ -166,7 +166,7 @@ kbl_period_scores:
     game route and game frame.'
   period: 'Period number: 1-4 for the quarters, 5, 6, ... for the overtimes (the wire
     says X1 in the play-by-play, EQ1 in the match chart).'
-  period_label: 'Period label: Q1-Q4, then OT1, OT2, ... (normalised from the wire''s
+  period_label: 'Period label: Q1-Q4, then OT1, OT2, ... (normalized from the wire''s
     X1 / EQ1 / eq1).'
   score: Points the side scored in the period.
   season: Season END year (2026 = 2025-26), derived from season_code through the crosswalk
@@ -565,7 +565,7 @@ kbl_score_track:
     schedule.'
   period: 'Period number: 1-4 for the quarters, 5, 6, ... for the overtimes (the wire
     says X1 in the play-by-play, EQ1 in the match chart).'
-  period_label: 'Period label: Q1-Q4, then OT1, OT2, ... (normalised from the wire''s
+  period_label: 'Period label: Q1-Q4, then OT1, OT2, ... (normalized from the wire''s
     X1 / EQ1 / eq1).'
   season: Season END year (2026 = 2025-26), derived from season_code through the crosswalk
     (kbl_codes.SEASONS).
@@ -628,7 +628,7 @@ kbl_shots:
   pcode: KBL player code (six-digit string) of the shooter.
   period: 'Period number: 1-4 for the quarters, 5, 6, ... for the overtimes (the wire
     says X1 in the play-by-play, EQ1 in the match chart).'
-  period_label: 'Period label: Q1-Q4, then OT1, OT2, ... (normalised from the wire''s
+  period_label: 'Period label: Q1-Q4, then OT1, OT2, ... (normalized from the wire''s
     X1 / EQ1 / eq1).'
   player_name: Shooter's name in Korean.
   player_name_en: Shooter's name in English / romanized.

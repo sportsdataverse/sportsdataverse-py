@@ -68,9 +68,9 @@ _PREFIX_LABELS = [
     ("competition_logo_light_", "Competition light-theme logo: "),
     ("first_party_tickets_", "MLS-operated ticketing link: "),
     ("third_party_tickets_", "Third-party ticketing link: "),
-    ("club_color_one_", "Primary club colour: "),
-    ("club_color_two_", "Secondary club colour: "),
-    ("club_color_three_", "Tertiary club colour: "),
+    ("club_color_one_", "Primary club color: "),
+    ("club_color_two_", "Secondary club color: "),
+    ("club_color_three_", "Tertiary club color: "),
     ("league_promo_image_", "League promo image: "),
     ("priority_match_", "Priority-match window: "),
     ("qualification_", "Qualification band: "),
@@ -98,7 +98,7 @@ _PREFIX_LABELS = [
 
 # Curated prose for columns neither the OpenAPI spec nor the reference repo's
 # ``*-returns.md`` tables document -- almost all of it is site plumbing (brand
-# colours, kit colours, CMS bookkeeping, broadcast/ticketing links, social
+# colors, kit colors, CMS bookkeeping, broadcast/ticketing links, social
 # handles) rather than match data. Keyed by the *unprefixed* leaf name so one
 # entry covers every ``home_`` / ``away_`` / ``team_`` variant.
 _LEAF_DESCRIPTIONS = {
@@ -131,14 +131,14 @@ _LEAF_DESCRIPTIONS = {
     "list_of_clubs_clinched_x": "Reference list of clubs that have clinched, list variant x.",
     "list_of_clubs_clinched_y": "Reference list of clubs that have clinched, list variant y.",
     # --- branding / imagery ---
-    "background_color": "Brand background colour (hex).",
+    "background_color": "Brand background color (hex).",
     "logo_bw_slug": "Asset slug for the black-and-white logo.",
-    "logo_color_slug": "Asset slug for the full-colour logo.",
-    "logo_color_url": "URL of the full-colour logo asset.",
-    "crest_color_slug": "Asset slug for the full-colour club crest.",
+    "logo_color_slug": "Asset slug for the full-color logo.",
+    "logo_color_url": "URL of the full-color logo asset.",
+    "crest_color_slug": "Asset slug for the full-color club crest.",
     "bw_slug": "Asset slug for the black-and-white variant.",
-    "color_slug": "Asset slug for the full-colour variant.",
-    "color_url": "URL of the full-colour asset.",
+    "color_slug": "Asset slug for the full-color variant.",
+    "color_url": "URL of the full-color asset.",
     "background_image_slug": "Asset slug for the background image.",
     "asset_url": "URL of the image asset.",
     "format": "Image format of the asset.",
@@ -146,18 +146,18 @@ _LEAF_DESCRIPTIONS = {
     "thumbnail_url": "URL of the rendered thumbnail image.",
     "all_season_imagery": "Per-season crest/kit imagery variants, JSON-encoded.",
     "imagery": "CDN image URLs (crest/badge/photo variants), JSON-encoded.",
-    # --- kit + club colours ---
-    "shirt_main_color": "Main shirt colour name.",
-    "shirt_main_color_rgb": "Main shirt colour as an RGB hex string.",
-    "shirt_secondary_color": "Secondary shirt colour name.",
-    "shirt_secondary_color_rgb": "Secondary shirt colour as an RGB hex string.",
-    "shirt_number_color": "Shirt-number colour name.",
-    "shirt_number_color_rgb": "Shirt-number colour as an RGB hex string.",
-    "club_color": "Club colour name.",
-    "club_color_rgb": "Club colour as an RGB hex string.",
-    "primary_colour": "Club primary colour (hex).",
-    "secondary_colour": "Club secondary colour (hex).",
-    "text_colour": "Club text colour (hex).",
+    # --- kit + club colors ---
+    "shirt_main_color": "Main shirt color name.",
+    "shirt_main_color_rgb": "Main shirt color as an RGB hex string.",
+    "shirt_secondary_color": "Secondary shirt color name.",
+    "shirt_secondary_color_rgb": "Secondary shirt color as an RGB hex string.",
+    "shirt_number_color": "Shirt-number color name.",
+    "shirt_number_color_rgb": "Shirt-number color as an RGB hex string.",
+    "club_color": "Club color name.",
+    "club_color_rgb": "Club color as an RGB hex string.",
+    "primary_colour": "Club primary color (hex).",
+    "secondary_colour": "Club secondary color (hex).",
+    "text_colour": "Club text color (hex).",
     # --- broadcast / ticketing / commerce ---
     "broadcasters": "Broadcast listings for the match, JSON-encoded.",
     "club_broadcasters": "Club-specific broadcast listings, JSON-encoded.",
@@ -403,7 +403,7 @@ def describe(name: str, sources: Sequence[Dict[str, str]], *, leaf_fallback: boo
     1. an exact hit in ``sources`` (the spec's property docs, then the reference
        repo's ``*-returns.md`` tables);
     2. an exact hit in :data:`_LEAF_DESCRIPTIONS`, the curated prose for the site
-       plumbing neither of those documents (brand colours, CMS bookkeeping,
+       plumbing neither of those documents (brand colors, CMS bookkeeping,
        broadcast/ticketing links, social handles);
     3. a **prefixed** variant: ``json_normalize`` turns one nested object into many
        dotted columns, so ``home_short_name`` / ``away_short_name`` /

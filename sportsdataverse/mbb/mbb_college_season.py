@@ -666,7 +666,7 @@ def conference_auto_bids(results: pl.DataFrame, teams: pl.DataFrame, resume: pl.
     the champion is ineligible (Southern Indiana won the 2024 women's OVC final; UT Martin took
     the bid), and the eligible member with the best conference record when both finalists are.
     The ASUN and WAC give it to the regular-season leader instead (Bellarmine 2022, California
-    Baptist women 2021); that rule is not modelled. Before the final the projected auto-bid is the conference leader among eligible
+    Baptist women 2021); that rule is not modeled. Before the final the projected auto-bid is the conference leader among eligible
     teams still alive in the tournament (no tournament loss): best conference winning
     percentage, ties to the higher ``net_estimate``. Independents get none.
 
@@ -964,7 +964,7 @@ def _sim_state(
     g0 = col("rpi_games")
     # SoS over every scheduled Division I game, not only the played ones
     sos = (col("sos") * g0 + sched["opp_em_left"]) / np.maximum(g0 + sched["d1_left"], 1)
-    # standardised on the teams season_bracketology scores: nothing left to play reproduces resume_score
+    # standardized on the teams season_bracketology scores: nothing left to play reproduces resume_score
     pop = _selection_population(res, sched["d1_left"])
     base = w["adj_em_z"] * col("adj_em_z") + w["sos"] * _zscore(sos, pop)
     return base, {
@@ -1171,7 +1171,7 @@ def _select_field(score: np.ndarray, auto: np.ndarray, eligible: np.ndarray) -> 
 
 
 def _zscore(x: np.ndarray, pop: np.ndarray) -> np.ndarray:
-    """``x`` standardised on the team mask ``pop``, as ``project_bracket`` does; preseason, on every team."""
+    """``x`` standardized on the team mask ``pop``, as ``project_bracket`` does; preseason, on every team."""
     if pop.sum() < 2:
         pop = np.ones(x.shape[-1], dtype=bool)
     sd = x[..., pop].std(axis=-1, ddof=1, keepdims=True)

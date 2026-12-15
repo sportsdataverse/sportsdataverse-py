@@ -227,7 +227,7 @@ the era boundary, both drifted to a 2017 cut the trainer never used, and
 | `homeTeamNameAlt` | String | ESPN's home-team NameAlt for the game, stamped on every play. |
 | `awayTeamNameAlt` | String | ESPN's away-team NameAlt for the game, stamped on every play. |
 | `gameSpread` | Float64 | Point spread used as an input to the win-probability model. |
-| `homeFavorite` | Boolean | True when the home team was favoured by the spread. |
+| `homeFavorite` | Boolean | True when the home team was favored by the spread. |
 | `gameSpreadAvailable` | Boolean | True when a spread was available for the game. |
 | `overUnder` | Float64 | Over/under total used as a model input. |
 | `homeTeamSpread` | Float64 | ESPN's home-team Spread for the game, stamped on every play. |
@@ -672,7 +672,7 @@ calculate_completion_probability(df, season=2024)
 
 Expected points added: the change in EP across a play.
 
-Recomputes `ep` when it is absent, matching nflfastR's behaviour. Requires
+Recomputes `ep` when it is absent, matching nflfastR's behavior. Requires
 `ep_end` -- the expected points after the play -- because EPA is a
 difference and this function scores rows, not sequences.
 

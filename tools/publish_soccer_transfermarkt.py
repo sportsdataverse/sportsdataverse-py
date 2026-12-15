@@ -2,7 +2,7 @@
 
 Reads each table from its original published gzip CSV through the loaders' own source path (so the mirror carries
 exactly the dtypes ``load_soccer_transfermarkt_*`` serve), writes ``<table>.parquet``, a ``SHA256SUMS`` file and a
-``README.md`` naming the source, the CC0 1.0 licence and the snapshot date, then uploads them (``--upload``).
+``README.md`` naming the source, the CC0 1.0 license and the snapshot date, then uploads them (``--upload``).
 
 Run::
 

@@ -54,7 +54,7 @@ def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Union[Dict, 
         NoDataError: Savant answered 404.
         ValueError: Savant answered 400 / 422 -- the request is wrong.
         AssetFetchError: any other non-2xx or a connection failure after retries, or
-            an empty 200, a JSON-labelled body that does not decode, or an HTML page
+            an empty 200, a JSON-labeled body that does not decode, or an HTML page
             from an endpoint other than the two HTML leaderboards -- its error page is
             not data.
     """
@@ -64,7 +64,7 @@ def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Union[Dict, 
     _check_response(resp, url)
     ctype = (resp.headers.get("content-type") or "").lower() if getattr(resp, "headers", None) else ""
     if "json" in ctype:
-        # A JSON-labelled body that will not decode is a failed fetch, never text to parse.
+        # A JSON-labeled body that will not decode is a failed fetch, never text to parse.
         return _json_body(resp, url)
     # The path itself, not a substring: a query or a longer path naming a page must not allow HTML.
     return _text_body(resp, url, html=urlsplit(url).path.rstrip("/") in _HTML_PAGES)

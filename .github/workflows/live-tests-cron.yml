@@ -68,7 +68,7 @@ jobs:
           set -o pipefail
           # -W default: upstream-data warnings report here; the PR jobs enforce pytest.ini's `error`.
           # A command-line -W outranks pytest.ini's filterwarnings, so the two known kloppy notices
-          # (its unclosed spool buffer, see pytest.ini, and its StatsBomb licence notice) are re-ignored after it.
+          # (its unclosed spool buffer, see pytest.ini, and its StatsBomb license notice) are re-ignored after it.
           uv run --frozen pytest --maxfail=10 -rN -W default -W "ignore:Unclosed file <kloppy.infra.io.buffered_stream.BufferedStream:ResourceWarning" -W "ignore::UserWarning:kloppy._providers.statsbomb" 2>&1 | tee pytest-live.log
       - name: Run example notebooks (nbmake)
         # !cancelled(): run even when the live tests failed, so a drift week still gets the notebook signal.
@@ -124,7 +124,7 @@ jobs:
       # so we don't fan out into a stream of duplicates. Closing the
       # issue (e.g. after fixing the regression) resets state.
       - name: Open / update drift tracking issue
-        # main only (a branch dispatch tests that branch, not main); a timed-out pytest step ends 'cancelled'.
+        # main only (a branch dispatch tests that branch, not main); a timed-out pytest step ends 'canceled'.
         # A failed tutorial render shows as a red tutorials-refresh run instead.
         if: >-
           ${{ github.ref == 'refs/heads/main' && (needs.live.outputs.pytest_status == 'failure'

@@ -15,7 +15,7 @@ Measured against the live host (2026-10-12):
 Error vocabulary. ``NoDataError``: HTTP 404, ``game not found``, a finished game with no actions.
 ``ValueError``: a ``game_id`` that is not a positive integer, an unknown method, HTTP 400 / 422.
 ``AssetFetchError``: any other non-200 (429 / 502 / 503 / 504 retried three times, spaced by
-``dl_utils.download`` and honouring ``Retry-After``), a dead connection, an empty or non-JSON body, an error
+``dl_utils.download`` and honoring ``Retry-After``), a dead connection, an empty or non-JSON body, an error
 or changed envelope, a wrong-scope or unfinished game.
 
 Every attempt, retries included, goes through the shared ``basketball_runtime.SESSION`` and so waits its turn

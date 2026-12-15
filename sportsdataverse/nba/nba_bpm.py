@@ -122,7 +122,7 @@ def _recursive_team_center(df: pl.DataFrame, col: str, out: str, *, target: floa
     Exits early when the max per-team absolute deviation of the min-weighted mean from ``target``
     is below 1e-9.  If the roster geometry makes the constraint infeasible (e.g. four of five
     players are true 5.0 centers), the iteration converges to the closest feasible point without
-    raising — this mirrors B-Ref's own algorithm behaviour.
+    raising — this mirrors B-Ref's own algorithm behavior.
     """
     work = df.select(["player_id", "team_id", "min", col]).rename({col: "_v"})
     for _ in range(iters):

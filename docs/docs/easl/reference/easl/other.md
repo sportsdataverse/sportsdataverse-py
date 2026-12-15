@@ -77,7 +77,7 @@ Every configured EASL season (the four editions 2023-24 to 2026-27) with its Dat
 | `end_date` | Date | Last scheduled day of the season, local date YYYY-MM-DD. |
 | `competition_id` | String | DataCore competition UUID v1 (key space: competitions); the same 77a790d8-ad01-11ed-8355-01b87a3904c0 on all four seasons: EASL is one competition with one season per edition. |
 | `profile_id` | String | DataCore profile UUID v1 of the competition (joins nothing in this API). |
-| `organization_id` | String | DataCore organisation id of the league: b1e0z (EASL) on every row. |
+| `organization_id` | String | DataCore organization id of the league: b1e0z (EASL) on every row. |
 | `age_group` | String | Age group of the competition: SENIOR. |
 | `event_type` | String | DataCore event type: FIXTURE (a game schedule). |
 | `gender` | String | MALE (EASL is a men's competition). |

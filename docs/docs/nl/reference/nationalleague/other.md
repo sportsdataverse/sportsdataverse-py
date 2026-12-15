@@ -441,7 +441,7 @@ nl_pbp(game_id=20261105000325)
 
 ## nl_lineups
 
-One game's lineups: every dressed player by unit, with licence number, position and line.
+One game's lineups: every dressed player by unit, with license number, position and line.
 
 **Endpoint URL:** `GET https://www.nationalleague.ch/api/games/{game_id}`
 
@@ -461,7 +461,7 @@ One game's lineups: every dressed player by unit, with licence number, position 
 | `team_side` | String | home or away: the side of the team this row belongs to. |
 | `team_id` | Int64 | SIHF team id (Int64; e.g. 101151 = HC Davos). The same key space as the sihf family's team_id. |
 | `unit` | String | Lineup group: goalkeeper, or the line number 1-4 as a string. |
-| `player_id` | Int64 | SIHF licence number (Int64; e.g. 305519 = Tobias Geisser). Joins the sihf family's player_id and every SIHF *LicenceNr. |
+| `player_id` | Int64 | SIHF license number (Int64; e.g. 305519 = Tobias Geisser). Joins the sihf family's player_id and every SIHF *LicenceNr. |
 | `position` | String | goalkeeper, defender or forwarder (sic) |
 | `line` | Int64 | Line number, an integer (goalkeepers 1-2 = first / backup) |
 | `first_name` | String | First (given) name of the player |
@@ -489,7 +489,7 @@ nl_lineups(game_id=20261105000325)
 
 ## nl_shots
 
-One game's shot attempts with rink location (metres) and expected goals (xG); NL games only.
+One game's shot attempts with rink location (meters) and expected goals (xG); NL games only.
 
 **Endpoint URL:** `GET https://www.nationalleague.ch/api/games/{game_id}`
 
@@ -508,7 +508,7 @@ One game's shot attempts with rink location (metres) and expected goals (xG); NL
 | `game_id` | Int64 | SIHF game id `<season(4)><competition(4)><sequence(6)>` (Int64; e.g. 20261105000325, 1105 = National League). The same id as the sihf family's game_id; its first four digits are the season END year. |
 | `team_side` | String | home or away: the side of the team this row belongs to. |
 | `team_id` | Int64 | SIHF team id (Int64; e.g. 101151 = HC Davos). The same key space as the sihf family's team_id. |
-| `player_id` | Int64 | SIHF licence number (Int64; e.g. 305519 = Tobias Geisser). Joins the sihf family's player_id and every SIHF *LicenceNr. |
+| `player_id` | Int64 | SIHF license number (Int64; e.g. 305519 = Tobias Geisser). Joins the sihf family's player_id and every SIHF *LicenceNr. |
 | `player_number` | String | Shooter's sweater number, from the game's lineup (a string). |
 | `player_first_name` | String | Shooter's first name, from the game's lineup. |
 | `player_last_name` | String | Shooter's last name, from the game's lineup. |
@@ -516,8 +516,8 @@ One game's shot attempts with rink location (metres) and expected goals (xG); NL
 | `time` | Int64 | Game clock elapsed in seconds (period 2 starts at 1200) |
 | `strength` | String | Strength: EQ (even), PP (power play), PK (shorthanded) |
 | `shot_type` | String | Outcome: SOG (saved shot on goal), MISS, POST, BLOCK, GOAL |
-| `pos_x` | Float64 | Across-ice position in metres, 0-30 (rink width). Both axes run in metres on a 30 x 60 m rink. |
-| `pos_y` | Float64 | Distance in metres from the end boards of the attacked end, 0-60 along the rink length. Shots are mirrored to one attacking end (inferred); above 30 is a shot from beyond centre; the goal line is 4 m out. |
+| `pos_x` | Float64 | Across-ice position in meters, 0-30 (rink width). Both axes run in meters on a 30 x 60 m rink. |
+| `pos_y` | Float64 | Distance in meters from the end boards of the attacked end, 0-60 along the rink length. Shots are mirrored to one attacking end (inferred); above 30 is a shot from beyond center; the goal line is 4 m out. |
 | `pos_x_percentage` | Float64 | posX / 30 (verified on 475 shots) |
 | `pos_y_percentage` | Float64 | pos_y / 24, the depth of the app's zone drawing; above 1 for long shots. |
 | `video_time` | Int64 | Seconds into the game video (= unix - unixStart; verified on 475 shots) |
@@ -562,7 +562,7 @@ Top scorers (same row shape as /player).
 
 | col_name | type | description |
 |---|---|---|
-| `player_id` | Int64 | SIHF licence number (Int64; e.g. 305519 = Tobias Geisser). Joins the sihf family's player_id and every SIHF *LicenceNr. |
+| `player_id` | Int64 | SIHF license number (Int64; e.g. 305519 = Tobias Geisser). Joins the sihf family's player_id and every SIHF *LicenceNr. |
 | `first_name` | String | First (given) name of the player |
 | `last_name` | String | Last (family) name of the player |
 | `team_id` | Int64 | SIHF team id (Int64; e.g. 101151 = HC Davos). The same key space as the sihf family's team_id. |
@@ -791,7 +791,7 @@ Standings with team season stats.
 | `gsow` | Int64 | Shootout wins; duplicate of gwpe (equal on every 2026 row) |
 | `gfd` | Int64 | Goals by defenders |
 | `gff` | Int64 | Goals by forwards |
-| `gfi` | Int64 | Goals by import (non-Swiss-licence) players (inferred; cf. the sihf/ teamGoalPosNation table) |
+| `gfi` | Int64 | Goals by import (non-Swiss-license) players (inferred; cf. the sihf/ teamGoalPosNation table) |
 | `gasow` | Int64 | Shootout losses; duplicate of glpe (equal on every 2026 row) |
 | `pp` | Int64 | Power-play time, seconds |
 | `bp` | Int64 | Shorthanded (box-play) time, seconds |
@@ -836,7 +836,7 @@ Standings with team season stats.
 | `ps_percentage` | Float64 | Shootout success percentage, 0-100 |
 | `attendance` | Int64 | Average home attendance (spec / hg) |
 | `capacity` | Int64 | Arena capacity (cap / hg) |
-| `utilization` | Float64 | Capacity utilisation, 100 * spec / cap |
+| `utilization` | Float64 | Capacity utilization, 100 * spec / cap |
 | `soggp` | Float64 | Shots on goal per game |
 | `sslotgp` | Float64 | Slot shots per game |
 | `shmgp` | Float64 | Missed shots per game |

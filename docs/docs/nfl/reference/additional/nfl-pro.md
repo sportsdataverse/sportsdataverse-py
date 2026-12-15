@@ -450,22 +450,22 @@ under 1 while `man_rate + zone_rate == 1` exactly.
 
 **Returns**
 
-One row per `(season, defteam)` with `plays` (labelled plays only), `man_rate`, `zone_rate` and `cover_0_rate` ... `cover_6_rate`. Un-charted seasons (all labels null, e.g. 2024+) return a zero-row frame with the documented schema.
+One row per `(season, defteam)` with `plays` (labeled plays only), `man_rate`, `zone_rate` and `cover_0_rate` ... `cover_6_rate`. Un-charted seasons (all labels null, e.g. 2024+) return a zero-row frame with the documented schema.
 
 | col_name | type | description |
 |---|---|---|
 | `season` | Int64 | NFL season (YYYY), derived from the nflverse game id. |
 | `defteam` | String | Defensive team abbreviation (the non-possession team of the game). |
-| `plays` | Int64 | Number of charted (labelled) defensive plays in the denominator; unlabelled plays are dropped. |
-| `man_rate` | Float64 | Share of labelled plays charted as man coverage. man_rate + zone_rate == 1 exactly. |
-| `zone_rate` | Float64 | Share of labelled plays charted as zone coverage. |
-| `cover_0_rate` | Float64 | Share of labelled plays charted as COVER_0. 2_MAN and PREVENT calls stay in the denominator without a dedicated column, so the cover_*_rate columns sum to slightly under 1. |
-| `cover_1_rate` | Float64 | Share of labelled plays charted as COVER_1. |
-| `cover_2_rate` | Float64 | Share of labelled plays charted as COVER_2. |
-| `cover_3_rate` | Float64 | Share of labelled plays charted as COVER_3. |
-| `cover_4_rate` | Float64 | Share of labelled plays charted as COVER_4. |
-| `cover_5_rate` | Float64 | Share of labelled plays charted as COVER_5. |
-| `cover_6_rate` | Float64 | Share of labelled plays charted as COVER_6. |
+| `plays` | Int64 | Number of charted (labeled) defensive plays in the denominator; unlabelled plays are dropped. |
+| `man_rate` | Float64 | Share of labeled plays charted as man coverage. man_rate + zone_rate == 1 exactly. |
+| `zone_rate` | Float64 | Share of labeled plays charted as zone coverage. |
+| `cover_0_rate` | Float64 | Share of labeled plays charted as COVER_0. 2_MAN and PREVENT calls stay in the denominator without a dedicated column, so the cover_*_rate columns sum to slightly under 1. |
+| `cover_1_rate` | Float64 | Share of labeled plays charted as COVER_1. |
+| `cover_2_rate` | Float64 | Share of labeled plays charted as COVER_2. |
+| `cover_3_rate` | Float64 | Share of labeled plays charted as COVER_3. |
+| `cover_4_rate` | Float64 | Share of labeled plays charted as COVER_4. |
+| `cover_5_rate` | Float64 | Share of labeled plays charted as COVER_5. |
+| `cover_6_rate` | Float64 | Share of labeled plays charted as COVER_6. |
 
 **Example**
 
@@ -479,7 +479,7 @@ print(df.sort("man_rate", descending=True).head())
 
 `nfl_ngs_microsite_chart(season: 'int' = 2024, season_type: 'str' = 'REG', week=None, chart_type=None, team_id=None, limit: 'int' = 100, offset: 'int' = 0, return_as_pandas: 'bool' = False)`
 
-NGS microsite chart catalogue -- one row per rendered player chart image.
+NGS microsite chart catalog -- one row per rendered player chart image.
 
 Wraps `/api/content/microsite/chart`; records live under `charts` and each
 carries the chart `imageName`/`type` (`qb-grid`, `pass`, `route`,
@@ -670,7 +670,7 @@ hl.select(["gameId", "playId", "isHighlight"]).head()
 
 `nfl_ngs_ryoe(seasons: 'Union[int, Sequence[int]]', *, min_attempts: 'int' = 20, return_as_pandas: 'bool' = False, _loader: 'Optional[Callable[..., pl.DataFrame]]' = None) -> 'Union[pl.DataFrame, pd.DataFrame]'`
 
-Rush yards over expected per rusher-season, stabilised with EB shrinkage.
+Rush yards over expected per rusher-season, stabilized with EB shrinkage.
 
 `ryoe_per_att_raw` is the NGS-shipped
 `rush_yards_over_expected_per_att` passed through unchanged (the NGS

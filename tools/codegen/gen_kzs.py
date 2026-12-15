@@ -360,7 +360,7 @@ ENDPOINTS: Dict[str, Entry] = {
         _R_TEAM,
         P.parse_kzs_team,
         _one(_R_TEAM, "17551", {"team_id": 17551}),
-        "Team profile: club, home hall, colours and the competitions the team entered.",
+        "Team profile: club, home hall, colors and the competitions the team entered.",
         {"path_params": [_p("team_id", TEAM_ID)], "example_args": {"team_id": 17551}},
     ),
     "team_general": (
@@ -462,7 +462,7 @@ _CTX_SEASON = "Season END year (2026/2027 = 2027), from the row's own season nam
 _CTX_SEASON_ID = "Opaque KZS season id (27 = 2026/2027); the sdv season is the END year in season."
 _CTX_COMP = "Competition id: one per competition per season (men's first league 2025/26 = 579, 2026/27 = 608)."
 _CTX_MATCH = "Match id: the federation key of a game, global across seasons (joins kzs_matches and kzs_match)."
-_CTX_SIDE = "Which side of the match the row belongs to: home (the organiser, firstTeam on the wire) or away."
+_CTX_SIDE = "Which side of the match the row belongs to: home (the organizer, firstTeam on the wire) or away."
 _CTX_TEAM = "Team id: one club team in one season (joins kzs_teams); not the match-team id and not the club id."
 
 #: Descriptions of parser-built columns, by column name (apply to every wrapper that has the column).
@@ -479,7 +479,7 @@ LOCAL: Dict[str, str] = {
     "group_name": "Group name inside the phase (null when the table is the phase's own).",
     "phase_id": "Phase id inside one competition (regular season, play-offs, finals).",
     "genius_match_id": "Genius LiveStats match id parsed from fiba_live_stats_url (org KZS); null before 2015/16.",
-    "organiser_team_id": "Team id of the organiser (home) side; null in older headers, which send an empty organiser.",
+    "organiser_team_id": "Team id of the organizer (home) side; null in older headers, which send an empty organizer.",
     "action_number": "1-based position of the action in the feed, which is in game order.",
     "total_minutes": "Length of the game in whole minutes, as sent with the minute-by-minute score.",
     "roster_entry_id": "Roster entry id (the team-player row; not the player_id).",
@@ -710,7 +710,7 @@ NOTES = [
     "Coverage: scores from 2007/08; box scores and play-by-play from 2015/16. Some 2020/21 men's games have a box "
     "score but no play-by-play (NoDataError): the Genius data.json (genius_match_id in kzs_matches) is the fallback. "
     "Shot x/y are Genius court percent; side (LEFT/RIGHT) names the basket end and teams switch ends at half time, "
-    "so normalise with side before stacking shots. Advanced box-score fields are 0 in every observed game.",
+    "so normalize with side before stacking shots. Advanced box-score fields are 0 in every observed game.",
 ]
 
 

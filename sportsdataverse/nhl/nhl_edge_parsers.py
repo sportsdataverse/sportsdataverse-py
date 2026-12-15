@@ -180,7 +180,7 @@ def parse_edge_detail(payload: Dict, return_as_pandas: bool = False) -> pl.DataF
         return_as_pandas: Return ``pandas.DataFrame`` instead of polars.
 
     Returns:
-        ``pl.DataFrame`` (or pandas) with one row summarising the detail
+        ``pl.DataFrame`` (or pandas) with one row summarizing the detail
         payload, columns auto-flattened. Returns a zero-row frame when
         ``payload`` is empty.
     """

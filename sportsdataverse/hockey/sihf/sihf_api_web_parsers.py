@@ -13,7 +13,7 @@ The SIHF statistics API serves two body shapes:
 * **The game page** (``/gameoverview?alias=gameDetail&searchQuery={game_id}``) -- one
   object per game: the event timeline (``summary.periods[]`` with ``goals``,
   ``fouls``, ``goalkeepers``, ``revokedGoals``, plus ``summary.shootout.shoots``),
-  ``lineUps``, the ``players`` roster (licence number -> name / jersey), five embedded
+  ``lineUps``, the ``players`` roster (license number -> name / jersey), five embedded
   tables in ``stats`` (per-side player and goalie box scores, team stats), and the game
   header (league, phase, venue, officials, score). Each game wrapper reads one part.
 
@@ -21,7 +21,7 @@ Every frame follows the package parser contract: polars by default, pandas via
 ``return_as_pandas=True``, snake_cased columns, and a zero-row frame (never an
 exception) on an empty or malformed payload. The game frames keep their documented
 columns even when empty. Ids (``game_id``, ``team_id``, ``player_id``, the SIHF
-licence numbers, ``league_id``, ``phase_id``) are ``Int64`` join keys; a licence
+license numbers, ``league_id``, ``phase_id``) are ``Int64`` join keys; a license
 number of ``0`` means "no player" upstream and becomes null.
 
 The ``language`` query parameter translates only part of a body: status names,
@@ -279,7 +279,7 @@ def _int(value: Any) -> Optional[int]:
 
 
 def _licence(value: Any) -> Optional[int]:
-    """A SIHF licence number / id as ``int``; ``0`` (the API's "nobody") -> ``None``."""
+    """A SIHF license number / id as ``int``; ``0`` (the API's "nobody") -> ``None``."""
     n = _int(value)
     return n if n else None
 
@@ -472,7 +472,7 @@ def parse_sihf_table(
     league column), every ``*_id`` is ``Int64``, and ``row_type`` is ``"data"``, or
     ``"average"`` / ``"total"`` for the summary rows SIHF mixes into the team and goalie
     tables: the league-average row and the attendance table's ``Total`` row, both on the
-    pseudo-team ``100000`` (``Durchschnitt`` / ``Total``). A summary row is recognised from
+    pseudo-team ``100000`` (``Durchschnitt`` / ``Total``). A summary row is recognized from
     ``highlightedPositions`` or, failing that, from its pseudo-team, whose ``team_id`` and
     ``team_acronym`` are null so it never joins to a real team. An empty ``rank`` alone is
     not a summary row: every goaltender below the qualification line has one.
@@ -631,7 +631,7 @@ def _roster(game: Mapping[str, Any]) -> Dict[int, Mapping[str, Any]]:
 
 
 def _person(roster: Mapping[int, Mapping[str, Any]], licence: Any, prefix: str = "player") -> Dict[str, Any]:
-    """``{prefix}_id`` / ``{prefix}_name`` (+ ``player_jersey`` for the player) for a licence number."""
+    """``{prefix}_id`` / ``{prefix}_name`` (+ ``player_jersey`` for the player) for a license number."""
     pid = _licence(licence)
     p = (roster.get(pid) if pid is not None else None) or {}
     out = {f"{prefix}_id": pid, f"{prefix}_name": p.get("fullName")}
@@ -709,7 +709,7 @@ def parse_sihf_pbp(
     ``CC-Offiside``) or ``shootout`` (one row per attempt, after every period). Events are
     ordered by ``game_seconds`` (elapsed game time from ``time``, ``"mm:ss"``) and numbered
     by ``event_index``. Player names and jerseys are resolved from the game's ``players``
-    roster by licence number.
+    roster by license number.
 
     Goal rows carry ``goal_tags`` as SIHF prints them (``"PP1,GWG"``), ``strength`` (the
     first tag: ``EQ``, ``PP1``, ``SH1``, ...), the running ``score_home`` / ``score_away``
@@ -845,7 +845,7 @@ def parse_sihf_pbp(
 def _side_tables(game: Mapping[str, Any], alias: str) -> pl.DataFrame:
     """The per-side ``stats`` tables ``{alias}Home`` + ``{alias}Away``, stacked with side / team / player ids."""
     details = _obj(game.get("details"))
-    # (team, jersey) -> licence; a jersey two roster players share maps to None rather than a guess.
+    # (team, jersey) -> license; a jersey two roster players share maps to None rather than a guess.
     by_jersey: Dict[tuple, Optional[int]] = {}
     for pid, p in _roster(game).items():
         tid, jersey = _licence(p.get("teamId")), _int(p.get("jerseyNumber"))
@@ -936,7 +936,7 @@ def parse_sihf_game_player_stats(
     """Parse a SIHF ``gameoverview`` body into the skater box score, one row per player per side.
 
     Stacks the page's ``gamePlayerStatsHome`` and ``gamePlayerStatsAway`` tables, tagged with
-    ``team_side`` / ``team_id`` / ``team_name``. ``player_id`` (the SIHF licence number) is
+    ``team_side`` / ``team_id`` / ``team_name``. ``player_id`` (the SIHF license number) is
     resolved from the roster by team and jersey. Each side ends with its ``row_type =
     "total"`` row (no player). Time-on-ice columns stay ``"mm:ss"`` strings;
     ``faceoffs_percent`` is null (``"-"`` upstream) for a player with no faceoffs.

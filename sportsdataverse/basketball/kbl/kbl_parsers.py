@@ -38,7 +38,7 @@ year of its winter, and ``season_grade`` 2 tells it from the KBL).
   MVPs, the directory). The play-by-play carries NO ``pcode``: join its ``player_name`` to the game's box score
   ``player_name`` **and** ``team_code`` (names can repeat across teams).
 * ``period`` (Int64) is 1-4 for the quarters and 5, 6, ... for overtimes; ``period_label`` is ``Q1``-``Q4``, ``OT1`` ...
-  The wire says ``X1`` in the play-by-play but ``EQ1`` / ``eq1`` in the match chart; both are normalised.
+  The wire says ``X1`` in the play-by-play but ``EQ1`` / ``eq1`` in the match chart; both are normalized.
 
 **Dates and clock.** ``game_date`` and the other dates are ``Date`` (KST, parsed from ``YYYYMMDD``). ``game_start`` /
 ``game_end`` stay ``HHMM`` strings. Percentages are 0-100. Minutes are ``play_min`` plus ``play_sec`` seconds.
@@ -1347,7 +1347,7 @@ def parse_kbl_standings(raw: Any, *, return_as_pandas: bool = False) -> Frame:
         return_as_pandas: return a pandas frame instead of polars.
 
     Returns:
-        One row per team: rank, record, home/away splits, streaks, last five results, and the team's season totals (``ast``, ``defr``, ``offr``, ``to`` ... renamed from the route's capitalised keys). Zero rows, typed from the returns schema, for an empty or malformed body.
+        One row per team: rank, record, home/away splits, streaks, last five results, and the team's season totals (``ast``, ``defr``, ``offr``, ``to`` ... renamed from the route's capitalized keys). Zero rows, typed from the returns schema, for an empty or malformed body.
 
     Raises:
         This parser does not raise on a malformed body; it returns a zero-row frame typed from the returns schema.

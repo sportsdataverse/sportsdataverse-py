@@ -106,7 +106,7 @@ Team goals by scorer: forwards, defensemen and import players (totals and shares
 | `goals_for_fw_percent` | Float64 | Share of goals by forwards, percent. |
 | `goals_for_df` | Int64 | Goals by defencemen. |
 | `goals_for_df_percent` | Float64 | Share of goals by defencemen, percent. |
-| `goals_for_im` | Int64 | Goals by import (foreign-licence) players. |
+| `goals_for_im` | Int64 | Goals by import (foreign-license) players. |
 | `goals_for_im_percent` | Float64 | Share of goals by import players, percent. |
 | `sow_goals_for` | Int64 | Deciding shootout goals scored. |
 | `sow_goals_against` | Int64 | Deciding shootout goals conceded. |
@@ -578,7 +578,7 @@ sihf_team_faceoffs_by_zone_per_game(season=2026, league_id=1)
 
 ## sihf_team_attendance
 
-Team home attendance per season: home games, total and average spectators, average arena capacity and utilisation.
+Team home attendance per season: home games, total and average spectators, average arena capacity and utilization.
 
 **Endpoint URL:** `GET https://data.sihf.ch/statistic/api/cms/table`
 
@@ -607,7 +607,7 @@ Team home attendance per season: home games, total and average spectators, avera
 | `spectators` | Int64 | Total home attendance (SIHF prints a ’ thousands separator; dropped here). |
 | `stadium_capacity_quotient` | Float64 | Average arena capacity. |
 | `spectators_quotient` | Float64 | Average home attendance per game. |
-| `stadium_capacity_percent` | Float64 | Average arena utilisation, percent. |
+| `stadium_capacity_percent` | Float64 | Average arena utilization, percent. |
 | `row_type` | String | "data" for a regular row; "average" (league average) or "total" (attendance total) for a summary row SIHF mixes into the table. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.

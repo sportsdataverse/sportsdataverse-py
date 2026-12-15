@@ -1,7 +1,7 @@
 """NBA / WNBA WAR and VORP (BB-D26): ``nba.player_war``.
 
 Our own wins and value above replacement, from our own ratings: BPM, RAPM (``adj_rapm``) and
-BOBAN (``boban_filtered_skill``) of the ``nba_player_impact`` release, team-anchored and centred
+BOBAN (``boban_filtered_skill``) of the ``nba_player_impact`` release, team-anchored and centered
 by :mod:`sportsdataverse._common.player_war`, which documents the method, the replacement level
 and the minutes basis. ``league_id="10"`` reads the WNBA releases;
 :mod:`sportsdataverse.wnba.wnba_player_war` binds it.
@@ -142,7 +142,7 @@ def nba_player_war(
 
     Each rating is anchored to the team (its players' possession-weighted mean rating over the
     season is the team's net rating / 5; it is a season constraint, not an estimate for each
-    five-man lineup) and centred on the league, so 0 is a league-average player. ``vorp`` is points per
+    five-man lineup) and centered on the league, so 0 is a league-average player. ``vorp`` is points per
     100 team possessions above a replacement player over one team's season of possessions
     (a full season of possessions at ``R + 1`` per 100 is a VORP of 1); ``war`` is wins above replacement. A replacement-level
     player has 0, and a season's ``war`` adds up to the league's wins minus those of a team of

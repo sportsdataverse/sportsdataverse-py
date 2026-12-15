@@ -3,7 +3,7 @@
 Each ``parse_toa_*`` flattens one :mod:`sportsdataverse.odds.the_odds_api` wrapper's
 raw JSON into a tidy frame. The odds-bearing endpoints (``/odds`` and the per-event
 ``/events/{id}/odds``) are unrolled to **long** form -- one row per
-event x bookmaker x market x outcome -- which is the shape downstream modelling
+event x bookmaker x market x outcome -- which is the shape downstream modeling
 wants; the list endpoints (``/sports``, ``/events``, ``/scores``,
 ``/participants``) flatten one row per record.
 

@@ -97,7 +97,7 @@ Club roster (current season only): one row per player.
 | `firstname` | String | First name in Russian |
 | `jn` | Int64 | Jersey number (not an id; 0 on a team event) |
 | `age` | Int64 | Player age in years |
-| `favorite` | Boolean | Front-end favourite flag of the signed-in user (always False here) |
+| `favorite` | Boolean | Front-end favorite flag of the signed-in user (always False here) |
 | `link` | String | Relative khl.ru page path |
 
 **`return_parsed=False`** — the raw khl.ru envelope `Dict` (`{status, data, errors}`).

@@ -433,7 +433,7 @@ ROUTE: Dict[str, Dict[str, str]] = {
         "team_id": _CTX_TEAM,
         "year": "Season START year of the player entry (2026 = 2026-27).",
         **_PLAYER_NAMES,
-        "height": "Player's height in centimetres.",
+        "height": "Player's height in centimeters.",
         "weight": "Player's weight in kilograms.",
     },
     "roster_coach": {
@@ -451,7 +451,7 @@ ROUTE: Dict[str, Dict[str, str]] = {
     "players": _PLAYER_NAMES,
     "player": {
         **_PLAYER_NAMES,
-        "height": "Player's height in centimetres.",
+        "height": "Player's height in centimeters.",
         "weight": "Player's weight in kilograms.",
     },
     "player_stats": {"player_id": "Player id (global: one id for a whole career); the request's player."},
@@ -613,7 +613,7 @@ def _endpoint(short: str, entry: Entry) -> Dict[str, Any]:
 NOTES = [
     "Unofficial and unsupported: these wrappers read the JSON API that the Next.js site www.legabasket.it itself "
     'calls. The site\'s terms say "Non è consentito copiare … dati e informazioni senza autorizzazione scritta" '
-    "(copying data and information without written authorisation is not allowed), except for personal, "
+    "(copying data and information without written authorization is not allowed), except for personal, "
     "non-commercial use. The owner accepted the restriction for this intake on 2026-10-12. Payloads are not "
     "redistributed as release assets, and any published data release of this source needs separate sign-off.",
     "robots.txt allows /api and sets Crawl-delay: 2. The runtime waits 2 s before every request, retries included. "

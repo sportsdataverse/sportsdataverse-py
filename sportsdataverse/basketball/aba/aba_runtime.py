@@ -28,7 +28,7 @@ Seven routes: four server-rendered pages (match, calendar, standings, player) an
   ``[]`` or blank (2016-17 and earlier have no shot chart or minute chart), a season before 2001-02.
   ``ValueError``: HTTP 400 / 422, an argument that is not an integer, a ``league`` other than ``aba`` / ``aba2``.
   ``AssetFetchError``: any other non-200 (429 / 5xx after three attempts, spaced by ``dl_utils.download`` and
-  honouring ``Retry-After``), a dead connection, a non-HTML page or non-JSON helper, a page for another scope, an
+  honoring ``Retry-After``), a dead connection, a non-HTML page or non-JSON helper, a page for another scope, an
   unfinished game, a redirect to anywhere else, a helper that does not belong to the game, and layout drift.
 
 Every attempt, retries included, goes through the shared ``basketball_runtime.SESSION`` and so waits its turn (at

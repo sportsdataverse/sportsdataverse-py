@@ -458,7 +458,7 @@ def test_lottery_tie_shares_chances_whatever_the_tiebreak() -> None:
 
     WNBA rule (CBS on the 2027 lottery): HOU (formerly CONN) 22-66 and TOR 11-33 tie at .250, so
     their combinations are pooled and divided evenly. The sim orders tied slots by the current
-    season's record (CBS names head-to-head as the first tiebreaker; not modelled) and ignores
+    season's record (CBS names head-to-head as the first tiebreaker; not modeled) and ignores
     the odd extra combination, which goes to the tiebreak loser. Here the current records differ.
     """
     comb = np.array([22 / 88, 11 / 44, 26 / 88, 31 / 88])

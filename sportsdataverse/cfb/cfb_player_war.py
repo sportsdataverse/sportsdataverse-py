@@ -874,7 +874,7 @@ def _one_season(
     rng: np.random.Generator,
     season: int,
 ) -> pl.DataFrame:
-    """One regular season's WAR rows, labelled."""
+    """One regular season's WAR rows, labeled."""
     supported, why = _supported(season, season_pbp)
     if model_set == "auto":
         model_set = supported

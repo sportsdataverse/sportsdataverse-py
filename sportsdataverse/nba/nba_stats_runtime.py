@@ -30,7 +30,7 @@ class _DefaultSeason(str):
 # year that month falls, keyed by league, by endpoint (any league) or by "league endpoint".
 # Measured on stats.nba.com 2026-10-05: the 2025-26 NBA season opened October 21; the G League
 # "Regular Season" (the default SeasonType) ran 2025-12-19 to 2026-03-28, the Tip-Off Tournament
-# before it is not in it; the Summer League labelled "2026-27" was played 2026-07-09 to 07-19;
+# before it is not in it; the Summer League labeled "2026-27" was played 2026-07-09 to 07-19;
 # draft-combine SeasonYear "2026-27" holds the May 2026 combine; G League playoffs (leaguegamelog,
 # SeasonType=Playoffs) began 2023-03-28, 2024-04-02, 2025-04-01 and 2026-03-31; NBA All-Star games
 # (leaguegamefinder, SeasonType="All Star") 2019-02-17, 2020-02-16, 2022-02-20, 2023-02-19,
@@ -40,7 +40,7 @@ class _DefaultSeason(str):
 _FIRST_ROWS = {
     "00": (11, 0),  # NBA: tips off late October
     "20": (1, 1),  # G League: regular season from late December
-    "15": (8, 0),  # Summer League: July, labelled by its own year
+    "15": (8, 0),  # Summer League: July, labeled by its own year
     "10": (6, 0),  # WNBA: tips off mid-May
     "draftcombine": (6, 0),  # the mid-May combine, whichever league asks
     "00 drafthistory": (7, 0),  # the late-June draft
@@ -56,7 +56,7 @@ _FIRST_ROWS = {
 def _latest_season(
     league_id: str = "00", endpoint: str = "", today: Optional[date] = None, season_type: Optional[str] = None
 ) -> str:
-    """The latest season that has rows on ``today``, labelled for ``league_id``.
+    """The latest season that has rows on ``today``, labeled for ``league_id``.
 
     ``"2025-26"`` style for the NBA, G League (``"20"``) and Summer League (``"15"``); a year for the
     WNBA (``"10"``) and for ``drafthistory``. ``endpoint`` picks the draft rules,

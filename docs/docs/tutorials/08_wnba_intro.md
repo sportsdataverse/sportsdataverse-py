@@ -734,7 +734,7 @@ threes.join(team_names, on='team_id', how='left').select(
 
 [`load_wnba_stats_shots`](../wnba/reference/loaders/stats.md#load_wnba_stats_shots) carries the stats API's shot locations
 (`x_legacy` / `y_legacy`, tenths of a foot from the hoop). [sdvplot](https://sdvplot.sportsdataverse.org/)'s `court_coords` moves them onto
-the court `surface("wnba")` draws, here for the season's highest-volume shooter, in team colours.
+the court `surface("wnba")` draws, here for the season's highest-volume shooter, in team colors.
 
 
 ```python
@@ -960,7 +960,7 @@ scoring_leaders
 
 ## 📦 Bulk loaders (`load_wnba_*`)
 
-The `load_wnba_*` family reads pre-built **parquet releases** (whole seasons at once) instead of calling the live API per game — perfect for season-long analysis. They return polars by default (`return_as_pandas=True` for pandas). A few favourites:
+The `load_wnba_*` family reads pre-built **parquet releases** (whole seasons at once) instead of calling the live API per game — perfect for season-long analysis. They return polars by default (`return_as_pandas=True` for pandas). A few favorites:
 
 | Loader | Whole-season… |
 |---|---|

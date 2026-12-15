@@ -140,7 +140,7 @@ COMMON: Dict[str, str] = {
     "team_a_official_name": "Official name of team A: the country for a national team, the club for a club team.",
     "team_b_official_name": "Official name of team B: the country for a national team, the club for a club team.",
     "venue_name": "Name of the arena the game is played in.",
-    "height_in_cm": "Player height in centimetres.",
+    "height_in_cm": "Player height in centimeters.",
     "organisation_id": "Stable federation or club id (Int64), the same in every competition and season (64 = Germany).",
     "points_for": "Points the team scored in the group's games.",
     "profile_code": "Team code (FIBA country code or club abbreviation).",

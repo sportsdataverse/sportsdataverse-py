@@ -55,7 +55,7 @@ def _pwhl_props_box(seasons: Any) -> pl.DataFrame:
 
     ``team_abbrev`` is the schedule's team name (the ``team`` key :func:`pwhl_team_ratings`
     emits), resolved by ``team_id``; ``game_date`` is ``game_info``'s ISO date; ``LD`` / ``RD``
-    become ``D`` so the defence prior applies.
+    become ``D`` so the defense prior applies.
     """
     from sportsdataverse.pwhl.pwhl_loaders import (
         load_pwhl_game_info,
