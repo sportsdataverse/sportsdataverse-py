@@ -263,22 +263,25 @@ def test_an_unknown_shootout_attempt_stays_unknown_in_a_game_in_progress() -> No
 def test_a_shootout_attempts_team_is_read_from_the_score_not_the_end_team():
     """ACC-0203: since 2025 a made attempt's end team is the other team too (401856866 3OT: BYU's
     successful attempt ends with Kansas), so the scorer is the team whose score went up by 2. Both
-    attempts filed under the home team: the first is the home team's, the second the away team's."""
+    attempts filed under the home team: the first is the home team's, the second the away team's.
+    Period 8: the made attempt is already right, so the failed one is the other team's. Period 9: a
+    score that lags the attempts (margins +4 then +2, as in 401677180) does not start level, so the
+    margins name no one and both rows are left as filed."""
     df = pl.DataFrame(
         {
-            "season": [2025] * 3,
-            "period.number": [6, 7, 7],
-            "type.text": ["Extra Point Good", "Two Point Pass", "Two Point Pass"],
-            "start.pos_team.id": pl.Series([1, 1, 1], dtype=pl.Int32),
-            "end.team.id": pl.Series([2, 2, 1], dtype=pl.Int32),
-            "scoringPlay": [True, True, True],
-            "homeScore": [35, 37, 37],
-            "awayScore": [35, 35, 37],
-            "homeTeamId": [1] * 3,
-            "awayTeamId": [2] * 3,
+            "season": [2025] * 7,
+            "period.number": [6, 7, 7, 8, 8, 9, 9],
+            "type.text": ["Extra Point Good"] + ["Two Point Pass"] * 6,
+            "start.pos_team.id": pl.Series([1, 1, 1, 1, 1, 2, 2], dtype=pl.Int32),
+            "end.team.id": pl.Series([2, 2, 1, 2, 1, 1, 1], dtype=pl.Int32),
+            "scoringPlay": [True, True, True, True, False, True, True],
+            "homeScore": [35, 37, 37, 39, 39, 43, 43],
+            "awayScore": [35, 35, 37, 37, 37, 39, 41],
+            "homeTeamId": [1] * 7,
+            "awayTeamId": [2] * 7,
         }
     )
     out = df.with_columns(_shootout_attempt().alias("_so_attempt")).select(
         _shootout_attempt_team(pl.col("_so_attempt")).fill_null(pl.col("start.pos_team.id"))
     )
-    assert out.to_series().to_list() == [1, 1, 2]
+    assert out.to_series().to_list() == [1, 1, 2, 1, 2, 2, 2]

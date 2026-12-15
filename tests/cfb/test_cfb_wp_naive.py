@@ -96,13 +96,14 @@ def test_apply_wp_derivation_naive_suffix_independent():
     assert out["wpa_naive"].to_list() == pytest.approx([-0.08, -0.08, -0.08])
 
 
-def _chain_frame(types, teams, periods, texts, scoring=None):
-    """A one-game frame with the period, half and text the wp_after chain's guards read (ACC-0222)."""
+def _chain_frame(types, teams, periods, texts, scoring=None, yards=None):
+    """A one-game frame with the period, half, text and spot the wp_after chain's guards read (ACC-0222)."""
     n = len(types)
     return pl.DataFrame(
         {
             "type.text": types,
             "text": texts,
+            "start.yardsToEndzone": yards or [25] * n,
             "start.pos_team.id": teams,
             "end.pos_team.id": teams,
             "period.number": periods,
@@ -147,12 +148,41 @@ def test_a_try_espn_typed_as_a_snap_starts_where_the_touchdown_ended():
         [2] * 4,
         ["run for 3 yds", "pass for 9 yds for a TOUCHDOWN", "pass incomplete", "kickoff for 65 yds"],
         scoring=[False, True, False, False],
+        yards=[12, 9, 3, 35],
     )
     before = np.array([0.60, 0.62, 0.90, 0.75])
     after = np.array([0.61, 0.70, 0.66, 0.76])
     out = _apply_wp_derivation(df, before, np.full(4, 0.25), after)
     assert out["wp_before"].to_list()[:3] == pytest.approx([0.60, 0.62, 0.70])
     assert out["wp_after"].to_list()[:3] == pytest.approx([0.62, 0.70, 0.75])
+
+
+def test_the_snap_after_an_overtime_touchdown_is_not_taken_for_a_try():
+    """ACC-0222: ESPN can file the next possession under the touchdown's overtime period (401643724:
+    Hankerson's run from the 25 right after a touchdown). That snap is not a try: away from the try spot
+    and not named as an attempt, it keeps its own board instead of the touchdown's end state (0.70)."""
+    df = _chain_frame(
+        ["Rush", "Rushing Touchdown", "Rush"],
+        [1, 1, 1],
+        [5] * 3,
+        ["run for 4 yds", "run for 21 yds for a TOUCHDOWN", "run for 6 yds"],
+        scoring=[False, True, False],
+        yards=[25, 21, 25],
+    )
+    before = np.array([0.60, 0.62, 0.40])
+    after = np.array([0.61, 0.70, 0.45])
+    out = _apply_wp_derivation(df, before, before, after)
+    assert out["wp_before"].to_list() == pytest.approx([0.60, 0.62, 0.40])
+    # nor is a snap from the try spot after a touchdown ESPN did not score (a reversed one)
+    df = _chain_frame(
+        ["Rush", "Passing Touchdown", "Pass Incompletion"],
+        [1, 1, 1],
+        [2] * 3,
+        ["run for 3 yds", "pass for 9 yds for a TOUCHDOWN", "pass incomplete"],
+        yards=[12, 9, 3],
+    )
+    out = _apply_wp_derivation(df, before, before, after)
+    assert out["wp_before"].to_list() == pytest.approx([0.60, 0.62, 0.40])
 
 
 def test_live_pipeline_emits_naive_wp():
