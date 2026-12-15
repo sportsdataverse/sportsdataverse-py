@@ -148,21 +148,31 @@ PASS_DIRECTION_RE = (
 )
 
 #: A run's direction, from the phrase that names it in the rush clause: the gap the runner
-#: took ("left end", "right tackle", "left guard", 2003-04's "rushed right side"), "up the
-#: middle" / 2012's "up middle", or the college vendor's verb-led "rush left|middle|right"
-#: ("scrambles right end" reads too). Group 0 is the phrase; :func:`rush_direction` reads the
-#: direction word out of it. ``\b`` rather than a trailing space reads a phrase that ends the
-#: text or a clause ("Edwards,Tye rush middle.", "rush up the middle, fumbled").
+#: took ("left end", "right tackle", "left guard"), "up the middle" / 2012's "up middle", or a
+#: verb-led direction -- the college vendor's "rush left|middle|right", 2003-04's "rushed right
+#: side" ("scrambles right end" reads as a gap) -- or a bare side before the yardage, "D.Henry
+#: left for 5 yards", which is how the Yahoo NFL re-skin (:mod:`sportsdataverse.nfl.yahoo_pbp`)
+#: writes the side Yahoo gives without a gap. A pass phrase never reads: its side is followed by
+#: "to" ("pass incomplete short left to N.Gray"). Group 0 is the phrase; :func:`rush_direction`
+#: reads the direction word out of it. ``\b`` rather than a trailing space reads a phrase that
+#: ends the text or a clause ("Edwards,Tye rush middle.", "rush up the middle, fumbled"). It is
+#: case-sensitive on purpose: ESPN writes directions in lower case, and "MIDDLE TENN penalty" /
+#: "Kneel down by Middle Tenn." name a team. A bare "left side" names none ("Cutback to the
+#: left side" in a 2010 NFL note).
 RUSH_DIRECTION_RE = (
-    r"\b(?:(?:left|right)\s+(?:end|tackle|guard|side)|up\s+(?:the\s+)?middle"
-    r"|(?:rush|rushes|rushed|run|runs|scrambles)\s+(?:left|middle|right))\b"
+    r"\b(?:(?:left|right)\s+(?:end|tackle|guard)|up\s+(?:the\s+)?middle"
+    r"|(?:rush|rushes|rushed|run|runs|scrambles)\s+(?:left|middle|right)|(?:left|right)\s+for)\b"
 )
-#: Where the rush clause ends: a penalty, a two-point try, or a lateral, each of which can name
-#: a direction of its own ("Jalen Hurts 1 Yd Rush TWO-POINT CONVERSION ATTEMPT. S.Barkley
-#: rushes right guard."). Group-less; :func:`rush_direction` drops the text from it on. A
-#: fumble does not end it: the college feed repeats the run after "fumbled" ("Cameren Smith
-#: run for a loss of 12 yards ... fumbled, ... Smith,Cameren rush left for loss of 12 yards").
-RUSH_CLAUSE_END_RE = r"(?i)\b(?:penalty|two-point conversion|lateral)\b.*$"
+#: Where the rush clause ends: a penalty, a two-point try ("two-point conversion", "2-point",
+#: "2pt"), or a lateral, each of which can name a direction of its own ("Jalen Hurts 1 Yd Rush
+#: TWO-POINT CONVERSION ATTEMPT. S.Barkley rushes right guard."). Group 1 is the text before
+#: the first one; :func:`rush_direction` keeps only that, across line breaks. A clause that
+#: opens the text ends nothing, since group 1 must hold at least one character: a penalty
+#: written first leaves the run after it, and a try's own row keeps its direction. A fumble
+#: does not end the clause either: the college feed repeats the run after "fumbled" ("Cameren
+#: Smith run for a loss of 12 yards ... fumbled, ... Smith,Cameren rush left for loss of 12
+#: yards").
+RUSH_CLAUSE_END_RE = r"(?is)^(.+?)\b(?:penalty|(?:two|2)[- ]?point(?:\s+conversion)?|2pt|lateral)\b.*$"
 
 
 def _text(col: str) -> pl.Expr:
@@ -228,7 +238,7 @@ def returned_for_touchdown(col: str = "text") -> pl.Expr:
 def rush_direction(col: str = "text") -> pl.Expr:
     """A run's direction, read from the rush clause only (:data:`RUSH_DIRECTION_RE`).
 
-    The text is cut at the first penalty, two-point try or lateral
+    The text is cut at the first penalty, two-point try or lateral after its start
     (:data:`RUSH_CLAUSE_END_RE`) and the direction comes from a gap phrase in what is
     left, so a pass phrase on a run-typed row ("pass incomplete short left to N.Gray.
     PENALTY on KC-P.Mahomes, Illegal Forward Pass") or a two-point try's "rushes right
@@ -249,7 +259,7 @@ def rush_direction(col: str = "text") -> pl.Expr:
             df = pl.DataFrame({"text": ["(9:12) S.Barkley left end to DAL 40 for 8 yards (D.Bland).", "Edwards,Tye rush middle."]})
             df.with_columns(v=rush_direction())["v"].to_list()  # ["left", "middle"]
     """
-    phrase = _text(col).str.replace(RUSH_CLAUSE_END_RE, "").str.extract(RUSH_DIRECTION_RE, 0)
+    phrase = _text(col).str.replace(RUSH_CLAUSE_END_RE, "${1}").str.extract(RUSH_DIRECTION_RE, 0)
     return phrase.str.extract(r"(left|middle|right)", 1)
 
 

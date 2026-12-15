@@ -194,72 +194,92 @@ def test_nfl_matrix_fields_agree_with_nflverse_columns():
 @pytest.mark.parametrize(
     "text,direction",
     [
-        # Real ESPN play text from the espn_nfl_pbp / espn_cfb_pbp releases. NFL gap phrases:
+        # Verbatim play text from the espn_nfl_pbp / espn_cfb_pbp releases, with season, game_id and play id.
+        # NFL gap phrases:
+        # 2024 401671798 4016717981531
         (
             "D.Achane left guard to MIA 7 for 1 yard (A.Mosby).PENALTY on GB-K.Enagbare, Defensive Offside, 5 yards, "
             "enforced at MIA 6 - No Play.",
             "left",
         ),
+        # 2024 401671848 401671848855
         ("T.Hill left end pushed ob at NYJ 21 for 6 yards (B.Echols).", "left"),
-        (
-            "J.Mason right tackle for 16 yards, TOUCHDOWN. W.Reichard extra point is GOOD, Center-A.DePaola, "
-            "Holder-R.Wright.",
-            "right",
-        ),
-        (
-            "(13:24) J.Cutler scrambles up the middle to MIN 11 for 2 yards. J.Cutler pass incomplete short left to "
-            "E.Bennett.",
-            "middle",
-        ),
-        # 2003-04 feed (both leagues): "rushed left|right side"
+        # 2025 401772510 4017725102803
+        ("(Shotgun) J.Hurts scrambles right end to PHI 23 for 8 yards (K.Murray).", "right"),
+        # 2025 401772510 4017725103861
+        ("(Shotgun) J.Hurts scrambles up the middle to DAL 33 for 4 yards (K.Clark).", "middle"),
+        # 2003-04 feed (both leagues): "rushed left|right side". 2003 230914012 2309140121502; 2004 243110251 2431102512205
         ("Priest Holmes (KAN) rushed left side for 15 yards.", "left"),
         ("Cedric Benson (TEX) rushed right side for 18 yards.", "right"),
-        # College: the vendor's verb-led "rush left|middle|right", 2012's "rush up middle"
-        ("Cook,Cam rush middle.", "middle"),  # sentence-final: the loose match missed it
+        # College: the 2025+ vendor's "rush left|middle|right". 2026 401856766 401856766215
+        ("(13:14) #7 B.Hall rush right for 0 yards to the UNC35 (#11 M.Short)", "right"),
+        # sentence-final: the loose match missed it. 2024 401636866 401636866102934701
+        ("Cook,Cam rush middle.", "middle"),
+        # comma-bounded: the loose match missed it. 2012 322592653 322592653042
         (
             "Jameon Lewis rush right, fumbled, recovered by MisSt Jameon Lewis at the Troy 32, Jameon Lewis for 2 "
             "yards, to the Troy 30, tackled by Dimitri Miles.",
             "right",
-        ),  # comma: the loose match missed it
+        ),
+        # 2012 322450151 322450151152
         (
             "Michael Dobson rush up the middle, fumbled, forced by Brandon Grier, recovered by AppSt Ronald Blair at "
             "the ECaro 40, Ronald Blair for a loss of 3 yards, to the ECaro 43, tackled by Jeremy Grove.",
             "middle",
         ),
+        # 2012's "rush up middle". 2012 323292638 323292638073
         (
             "ROSS, Charles rush up middle for 4 yards to the UTEP0, TOUCHDOWN, clock 14:54, BOSWELL, Chris kick "
             "attempt GOOD.",
             "middle",
         ),
-        # the feed repeats the run after "fumbled": a fumble does not end the rush clause
+        # The feed repeats the run after "fumbled": a fumble does not end the rush clause.
+        # 2025 401761589 401761589103975801
         (
             "Cameren Smith run for a loss of 12 yards to the APP 23 Cameren Smith fumbled, recovered by APP Kyle "
-            "Arnholt Smith,Cameren rush left for loss of 12 yards to the APP15",
+            "Arnholt  Smith,Cameren rush left for loss of 12 yards to the APP15, fumble by Smith,Cameren recovered "
+            "by APP Arnholt,Kyle, Arnholt,Kyle rush (King,Jonny).",
             "left",
         ),
-        # A direction outside the rush clause is not the run's (each read one by the loose match):
+        # A direction outside the rush clause is not the run's (the loose match read each one).
+        # 2025 401772741 4017727413115: an illegal forward pass typed Rush
         (
             "(Shotgun) P.Mahomes pass incomplete short left to N.Gray.PENALTY on KC-P.Mahomes, Illegal Forward Pass, "
             "5 yards, enforced at BLT 15.",
             None,
         ),
+        # 2024 401671736 4016717363800: the try's gap, not the touchdown run's
         (
             "Saquon Barkley 4 Yd Rush TWO-POINT CONVERSION ATTEMPT. S.Barkley rushes right guard. ATTEMPT SUCCEEDS.",
             None,
         ),
+        # 2010 301017019 3010170194045: an aborted snap, then a pass
         (
             "(Shotgun) D.Stanton to DET 17 for -8 yards (C.Canty). FUMBLES (C.Canty), and recovers at DET 17. "
             "D.Stanton pass incomplete short right to N.Burleson (A.Ross).",
             None,
         ),
-        # "Middle Tennessee" is a team, not a direction
+        # Case-sensitive on purpose: "Middle Tennessee" is a team, not a direction.
+        # 2012 322730059 322730059129; 2026 401871055 401871055747; 2012 322522393 322522393058
         ("Benny Cunningham rush for 5 yards to the GTech 38, MIDDLE TENN penalty 10 yard holding accepted.", None),
         ("(00:55) Kneel down by Middle Tenn. at FIU03 for loss of 2 yards", None),
-        ("Jeremiah Bryson rush for 7 yards to the MTnSt 6, tackled by Brent Harstad.", None),
+        (
+            "Jeremiah Bryson rush for 7 yards to the MTnSt 6, tackled by Brent Harstad, MIDDLE TENN penalty 6 yard "
+            "personal foul on N/A accepted.",
+            None,
+        ),
+        # The Yahoo NFL re-skin's shape (yahoo_pbp/to_espn_summary.py): a side with no gap, before the
+        # yardage. tests/nfl/yahoo_pbp/test_to_espn_summary.py checks it on a real Yahoo game.
+        ("T.Etienne left for 4 yards (tackled by D.Godchaux).", "left"),
+        # Not release text: no run-typed row of the 2003-26 seasons measured opens with a penalty or a
+        # try, so these pin the design -- a clause that opens the text does not end the rush clause.
+        ("PENALTY on DAL-T.Smith, False Start, 5 yards, declined. E.Elliott left end to DAL 40 for 4 yards.", "left"),
+        ("TWO-POINT CONVERSION ATTEMPT. S.Barkley rushes right guard. ATTEMPT SUCCEEDS.", "right"),
+        (None, None),
     ],
 )
-def test_rush_direction(text: str, direction):
-    df = pl.DataFrame({"text": [text], "pass": [False], "rush": [True]})
+def test_rush_direction(text: str | None, direction):
+    df = pl.DataFrame({"text": [text], "pass": [False], "rush": [True]}, schema_overrides={"text": pl.Utf8})
     result = _apply_matrix_exprs(df)
     assert result["rush_direction"][0] == direction, f"text={text!r}"
 

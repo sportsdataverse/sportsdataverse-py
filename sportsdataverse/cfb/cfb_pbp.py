@@ -7519,7 +7519,7 @@ class CFBPlayProcess(object):
                 .then(pl.col("text").str.extract(_espn_text.PASS_DIRECTION_RE, 1))
                 .otherwise(None),
                 # Rush direction from the rush clause's gap phrase ("rush left", "left end",
-                # "up the middle", 2004's "rushed right side"), not from a later clause
+                # "up the middle", 2003-04's "rushed right side"), not from a later clause
                 # (football/espn_text.py RUSH_DIRECTION_RE / rush_direction).
                 rush_direction=pl.when(pl.col("rush") == True).then(_espn_text.rush_direction("text")).otherwise(None),
                 # QB pressured into a hurried throw -- ESPN appends "QB hurried by

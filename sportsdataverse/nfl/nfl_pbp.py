@@ -4020,7 +4020,7 @@ class NFLPlayProcess(object):
                 .then(pl.col("text").str.extract(_PASS_DIRECTION_RE, 1))
                 .otherwise(None),
                 # Rush direction from the rush clause's gap phrase ("left end", "up the
-                # middle", 2003's "rushed right side"), not from a later clause: a two-point
+                # middle", 2003-04's "rushed right side"), not from a later clause: a two-point
                 # try's "rushes right guard" or an illegal forward pass's "pass incomplete
                 # short left" (football/espn_text.py RUSH_DIRECTION_RE / rush_direction).
                 rush_direction=pl.when(pl.col("rush") == True).then(_rush_direction("text")).otherwise(None),
