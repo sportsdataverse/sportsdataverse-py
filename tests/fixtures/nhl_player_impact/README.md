@@ -54,7 +54,7 @@ are genuinely behind a paid subscription that wasn't available at the time. Both
 
 - **MoneyPuck** (`moneypuck.com/moneypuck/playerData/seasonSummary/2024/regular/*.csv`)
   is a **public, unauthenticated download**, free for non-commercial use with credit
-  (see <https://moneypuck.com/about.htm> -- **Data: MoneyPuck.com**). The 2026-07-08
+  (terms: <https://moneypuck.com/data.htm>, "free to use for non-commercial purposes"; credit: **Data: MoneyPuck.com**). The 2026-07-08
   capture attempt hit a Cloudflare "Data License" bandwidth-cost notice page (still HTTP
   200!) not because the endpoint is blocked, but because it keys off `User-Agent` and
   flags this package's default identifying UA (`"sportsdataverse-py"`) as a scraper --
@@ -65,7 +65,7 @@ are genuinely behind a paid subscription that wasn't available at the time. Both
   goals` (same sign convention as `nhl_goalie_gsax`), keyed on MoneyPuck's native NHL
   `playerId` (a true id crosswalk, like the internal data).
 - **MoneyPuck per-shot xGoal** (`moneypuck.com/moneypuck/playerData/shots/shots_2024.zip`,
-  same public/license-free download + browser-UA gotcha) -- `mp_shots_sample.parquet`,
+  same public download, non-commercial terms and browser-UA gotcha) -- `mp_shots_sample.parquet`,
   captured 2026-07-13 by `dev/nhl_player_impact/capture_mp_shots.py`. It is MoneyPuck's
   **independent** per-shot `xGoal` (a different xG model, different features) for the same
   3 games, the concurrent-validity oracle for the NHL-booster xG (T5 R5,
