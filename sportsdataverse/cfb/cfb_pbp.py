@@ -1322,6 +1322,22 @@ def _ot_no_touchdown_before(columns) -> pl.Expr:
     return shootout_from.is_not_null() & in_shootout
 
 
+def _shootout_attempt_team() -> pl.Expr:
+    """``start.pos_team.id`` for a made shootout attempt filed under the other team, else null.
+
+    Only in a period whose two attempts share a start team (one of them is then wrong): the
+    made one whose ``end.team.id`` differs takes it. A failed attempt's end team is not the
+    attempter (401866418), so nothing else is read from it.
+    """
+    attempt = (_ot_no_touchdown_before(()) & pl.col("type.text").is_in(_TRY_TYPES)).fill_null(False)
+    team = pl.col("start.pos_team.id")
+    attempts = team.filter(attempt)
+    shared = (attempts.len() == 2) & (attempts.n_unique() == 1)
+    end = pl.col("end.team.id")
+    fix = attempt & (pl.col("scoringPlay") == True) & (end != team)  # noqa: E712
+    return pl.when(shared.over("period.number") & fix).then(end)
+
+
 def _ot_shootout_state_wp(play_df, naive: bool):
     """Two-point shootout attempts: ``(mask, wp_before, wp_after)`` for the row's team.
 
@@ -1507,6 +1523,12 @@ def _apply_wp_derivation(play_df, wp_before_raw, wp_touchback_raw, wp_after_raw,
     kick_board = pl.when(kick_team == team).then(kick_wb).otherwise(1 - kick_wb)
     # the team of the row lead_wp_before is read from (EX-3.4-b: never a Timeout row)
     lead_team = _next(team, t == "Timeout")
+    # its period and half: a board carries across a quarter of one half, not into another overtime period
+    # (401112489 files a sixth-overtime attempt right after a second-overtime touchdown)
+    period, lead_period = pl.col("period.number"), _next(pl.col("period.number"), t == "Timeout")
+    lead_same_stretch = (lead_period == period) | (
+        (period < 5) & (lead_period < 5) & (_next(pl.col("half"), t == "Timeout") == pl.col("half"))
+    )
 
     return (
         play_df.with_columns(
@@ -1625,8 +1647,6 @@ def _apply_wp_derivation(play_df, wp_before_raw, wp_touchback_raw, wp_after_raw,
                 ),
             )
             .then(1 - pl.col(lwb))
-            .when((pl.col("kickoff_onside") == True).and_(pl.col("change_of_pos_team") == True))
-            .then(pl.col(wa))
             # B6: the flip below converts lead_wp_before -- which is stated in the
             # NEXT play's possession perspective -- into this row's perspective. That
             # is only a conversion when the next play really is the other team's
@@ -1663,6 +1683,12 @@ def _apply_wp_derivation(play_df, wp_before_raw, wp_touchback_raw, wp_after_raw,
             .then(pl.col(lwb))
             .when(pl.col("start.pos_team.id") != pl.col("end.pos_team.id"))
             .then(1 - pl.col(lwb))
+            # ACC-0222: every other play hands over too, as the NFL does (nflfastR: wpa = lead wp - wp).
+            # The model's own end state read ESPN's end block, which on 9-13% of plays is not the next
+            # snap's start (spot, clock, a dead-ball row between), so per-game WPA summed to the result
+            # only on average. The next real play's board, restated for this play's team, makes it telescope.
+            .when(pl.col(lwb).is_not_null() & lead_team.is_not_null() & team.is_not_null() & lead_same_stretch)
+            .then(pl.when(lead_team == team).then(pl.col(lwb)).otherwise(1 - pl.col(lwb)))
             .otherwise(pl.col(wa))
             .alias(wa),
         )
@@ -1975,6 +2001,14 @@ def _spot_from_text(txt, row):
 _ADMIN_ROW_RE = r"(?i)^(?:timeout|end period|end of (?:half|game)|official)"
 #: rows that stop the clock without a snap; possession reads across them (EX-3.4-b)
 _STOPPAGE_TYPES = ["Timeout", "End Period", "End of Half"]
+#: the snap state a Timeout row takes from the next real snap (ACC-0348)
+_TIMEOUT_START_STATE = (
+    "start.down",
+    "start.distance",
+    "start.yardsToEndzone",
+    "start.yardLine",
+    "start.downDistanceText",
+)
 #: EX-3.4-c: the play types whose degenerate end block takes the next snap's start
 _DEGENERATE_END_TYPES_RE = r"^(?:Rush|Pass|Pass Reception|Pass Incompletion|Pass Completion|Sack|Penalty)$"
 #: a row that follows a play without being a scrimmage snap of the team that ran it
@@ -4633,6 +4667,13 @@ class CFBPlayProcess(object):
                 .alias("start.pos_team.id"),
             )
             .with_columns(
+                # ACC-0203: a shootout period is one attempt each, but ESPN can file both under one team
+                # (401282146 3OT: Auburn's T.J. Finley under Alabama; 5 of 15 two-attempt periods 2019-26).
+                # The made attempt's end.team is the scorer (as on the touchdowns above), so that row is
+                # its team's; the shootout WP then reads each team's own margin instead of flipping.
+                _shootout_attempt_team().fill_null(pl.col("start.pos_team.id")).alias("start.pos_team.id"),
+            )
+            .with_columns(
                 pl.when(pl.col("start.pos_team.id") == init["homeTeamId"])
                 .then(init["awayTeamId"])
                 .otherwise(init["homeTeamId"])
@@ -5922,6 +5963,25 @@ class CFBPlayProcess(object):
             pl.col("type.text").str.contains("(?i)end of|(?i)coin toss|(?i)end period|(?i)wins toss") == False,
         )
         _warn_period_steps_back(play_df, self.gameId)
+        # ACC-0348 (R905-4): a Timeout row is the state between two snaps, but ESPN files the caller's stale
+        # start on it (401864518 "Timeout UNLV": 1st & 10 at the 66 after NDSU's 2nd & 7 at the 31). Once
+        # R834-13 made such a row the offense's, the stale down read as a skip inside the drive (down_skips
+        # 2026: 353 rows in a 120-game sample, 16 after). When the next real snap (in the final order: tries
+        # and late inserts are placed by now) is the same team's in the same half, the row takes its start,
+        # which wp_before also reads.
+        play_df = play_df.with_columns(
+            pl.when(
+                (pl.col("type.text") == "Timeout")
+                & (_next_real_play("start.pos_team.id") == pl.col("start.pos_team.id"))
+                & _next_real_play("start.down").is_between(1, 4)
+                & (_next_real_play("type.text").str.contains(_NOT_A_SNAP_RE) == False)  # noqa: E712
+                & _in_same_half(_next_real_play)
+            )
+            .then(_next_real_play(c))
+            .otherwise(pl.col(c))
+            .alias(c)
+            for c in _TIMEOUT_START_STATE
+        )
         # A half or game that ends on a Timeout row ends on the play before it (C-NF-12): end_of_half
         # reads the next row that is not a Timeout, and a Timeout row never takes it.
         half_play = pl.col("type.text").fill_null("") != "Timeout"

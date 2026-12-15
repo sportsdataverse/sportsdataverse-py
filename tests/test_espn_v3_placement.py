@@ -216,8 +216,9 @@ MAP_FAULTS = [
     # ESPN credits Vujacic with the rebound v3 credits to Joakim Noah (3rd 8:00)
     ("nba", 400899619, 2017, 259, 339, "Sasha Vujacic", 2421, 2756, 3224, 201149),
 ]
-# Every aligned row of these games, so a pair the substitution filter dropped would show.
-SUB_ALIGNED = {400579359: 457, 400579382: 504, 401810422: 465, 401736182: 399, 400899895: 496, 400899619: 422}
+# Every aligned row of these games, so a pair the substitution filter dropped would show (401810422: 466 with its
+# 4th-quarter "Challenge" request, a timeout since ACC-0318).
+SUB_ALIGNED = {400579359: 457, 400579382: 504, 401810422: 466, 401736182: 399, 400899895: 496, 400899619: 422}
 # The substitutions of these games left unpaired (game_play_number), so a lost sub cannot hide behind a gain elsewhere.
 # Each set is the unpaired subs without the substitution filter, less those the filter pairs (400579382: 66, 67;
 # 401810422: 159): the filter leaves no sub unpaired that was paired without it.

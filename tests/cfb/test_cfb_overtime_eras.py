@@ -115,6 +115,16 @@ def test_2021_on_the_third_overtime_opens_the_shootout() -> None:
     assert attempts["two_pt_recommendation"].null_count() == 3
 
 
+def test_a_shootout_attempt_filed_under_the_other_team_is_its_scorers() -> None:
+    """ACC-0203: ESPN files both third-overtime attempts of 401282146 under Alabama (333). The made attempt's
+    ``end.team`` is the scorer, so T.J. Finley's is Auburn's (2), and its margin is Auburn's own (-2, not 2)."""
+    plays = _plays(401282146)
+    attempts = plays.filter((pl.col("period") == 7) & pl.col("type.text").is_in(_TWO_POINT))
+    assert attempts["text"].str.contains("Finley").to_list() == [False, True]
+    assert attempts["start.pos_team.id"].cast(pl.Int64).to_list() == [333, 2]
+    assert attempts["pos_score_diff_start"].cast(pl.Int64).to_list() == [0, -2]
+
+
 def test_2021_on_a_third_overtime_attempt_after_the_second_overtime_touchdown() -> None:
     """401524025, Arizona @ USC 2023, three overtimes: "Caleb Williams Run for Two-Point Conversion"
     (period 7, the third overtime) won it right after Austin Jones's second-overtime touchdown, whose

@@ -62,7 +62,7 @@ All plays from the requested games/seasons, concatenated with schema-union seman
 | `type.text` | String | ESPN's text label for the play type. |
 | `period.number` | Int64 | Period (quarter) number in which the play occurred. |
 | `clock.displayValue` | String | Game clock at the play, as the displayed mm:ss string. |
-| `start.down` | Int64 | ESPN's `down` value for the play state at the start of the play. |
+| `start.down` | Int64 | ESPN's `down` value for the play state at the start of the play; on a Timeout row, the next snap's down when that snap is the same team's in the same half. |
 | `start.distance` | Int64 | ESPN's `distance` value for the play state at the start of the play. |
 | `start.yardLine` | Int64 | ESPN's `yardLine` value for the play state at the start of the play. |
 | `start.yardsToEndzone` | Int64 | ESPN's `yardsToEndzone` value for the play state at the start of the play. |
@@ -487,7 +487,7 @@ All plays from the requested games/seasons, concatenated with schema-union seman
 | `home_wp` | Float64 | Estimated win probability for the home team. |
 | `away_wp` | Float64 | Estimated win probability for the away team. |
 | `wp_before_naive` | Float64 | Pre-snap possession-team win probability from the spread-free (naive) WP model. |
-| `wp_after_naive` | Float64 | End-of-play possession-team win probability from the naive model, after the game-logic adjustment chain. |
+| `wp_after_naive` | Float64 | End-of-play possession-team win probability from the naive model, after the game-logic adjustment chain, which takes the next real play's wp_before_naive restated for this play's team (within a period, or a half of regulation), so a game's wpa_naive telescopes. |
 | `wpa_naive` | Float64 | Win probability added on the play under the spread-free (naive) model. |
 | `def_wp_before_naive` | Float64 | Pre-snap defense win probability under the naive model (1 - wp_before_naive). |
 | `def_wp_after_naive` | Float64 | End-of-play defense win probability under the naive model. |

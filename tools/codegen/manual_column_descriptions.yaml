@@ -10999,7 +10999,7 @@ load_cfb_pbp:
   start.def_pos_team.name: ESPN's `def_pos_team.name` value for the play state at the start of the play.
   start.def_pos_team_score: ESPN's `def_pos_team_score` value for the play state at the start of the play.
   start.distance: ESPN's `distance` value for the play state at the start of the play.
-  start.down: ESPN's `down` value for the play state at the start of the play.
+  start.down: ESPN's `down` value for the play state at the start of the play; on a Timeout row, the next snap's down when that snap is the same team's in the same half.
   start.downDistanceText: ESPN's `downDistanceText` value for the play state at the start of the play.
   start.elapsed_share: ESPN's `elapsed_share` value for the play state at the start of the play.
   start.homeScore: Home team's score at the start of the play -- the previous play's repaired `homeScore` (0 on the first play).
@@ -11076,7 +11076,7 @@ load_cfb_pbp:
   type.id: ESPN's numeric identifier for the play type.
   type.text: ESPN's text label for the play type.
   under_2: Whether the play began with two minutes or less remaining in the half.
-  wp_after_naive: End-of-play possession-team win probability from the naive model, after the game-logic adjustment chain.
+  wp_after_naive: End-of-play possession-team win probability from the naive model, after the game-logic adjustment chain, which takes the next real play's wp_before_naive restated for this play's team (within a period, or a half of regulation), so a game's wpa_naive telescopes.
   wp_before_naive: Pre-snap possession-team win probability from the spread-free (naive) WP model.
   wp_fail: Mean win probability given the fourth-down attempt fails.
   wp_succeed: Mean win probability across yardage outcomes given the fourth-down attempt converts.

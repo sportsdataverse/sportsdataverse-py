@@ -166,7 +166,7 @@ A pandas copy of `pbp_df` plus: * `two_pt_wp` -- `prob_2pt * wp(pts=2) + (1 - pr
 | `type.abbreviation` | String | ESPN's abbreviation for the play type. |
 | `period.number` | Int64 | Period (quarter) number in which the play occurred. |
 | `clock.displayValue` | String | Game clock at the play, as the displayed mm:ss string. |
-| `start.down` | Int64 | ESPN's `down` value for the play state at the start of the play. |
+| `start.down` | Int64 | ESPN's `down` value for the play state at the start of the play; on a Timeout row, the next snap's down when that snap is the same team's in the same half. |
 | `start.distance` | Int64 | ESPN's `distance` value for the play state at the start of the play. |
 | `start.yardLine` | Int64 | ESPN's `yardLine` value for the play state at the start of the play. |
 | `start.yardsToEndzone` | Int64 | ESPN's `yardsToEndzone` value for the play state at the start of the play. |
@@ -461,7 +461,7 @@ A pandas copy of `pbp_df` plus: * `two_pt_wp` -- `prob_2pt * wp(pts=2) + (1 - pr
 | `wp_touchback` | Float64 | Win probability the offense would have had starting from a touchback. |
 | `wp_before_naive` | Float64 | Pre-snap possession-team win probability from the spread-free (naive) WP model. |
 | `wp_touchback_naive` | Float64 | Naive-model win probability for the kickoff-touchback substitute state, used as the pre-snap WP on kickoffs. |
-| `wp_after_naive` | Float64 | End-of-play possession-team win probability from the naive model, after the game-logic adjustment chain. |
+| `wp_after_naive` | Float64 | End-of-play possession-team win probability from the naive model, after the game-logic adjustment chain, which takes the next real play's wp_before_naive restated for this play's team (within a period, or a half of regulation), so a game's wpa_naive telescopes. |
 | `def_wp_before_naive` | Float64 | Pre-snap defense win probability under the naive model (1 - wp_before_naive). |
 | `home_wp_before_naive` | Float64 | Pre-snap naive win probability mapped to the home team. |
 | `away_wp_before_naive` | Float64 | Pre-snap naive win probability mapped to the away team. |
