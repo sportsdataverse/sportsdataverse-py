@@ -10,6 +10,7 @@ import polars as pl
 from tools.validation.checks import (
     boundary_leakage,
     boxscore_parity,
+    boxscore_parity_nfl,
     boxscore_parity_player,
     combo_drift,
     constant_column,
@@ -46,6 +47,7 @@ _CHECKS = (
     rate_anomaly,
     boxscore_parity,
     boxscore_parity_player,
+    boxscore_parity_nfl,
     pbp_integrity,
     phantom_possessions,
 )
