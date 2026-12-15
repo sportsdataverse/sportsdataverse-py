@@ -297,6 +297,9 @@ def test_empty_page_carries_the_order_columns() -> None:
         "home_running_score",
         "away_running_score",
         "score_source",
+        "home_score_rebuilt",
+        "away_score_rebuilt",
+        "score_rebuilt_flag",
     ]
     assert parse_ncaa_bb_game_pbp("", "0").columns == list(PBP_SCHEMA)
 
@@ -346,6 +349,9 @@ def test_running_score_without_a_line_score_total_keeps_the_posted_score() -> No
     assert _running_score(rows, "H", "A", (2, 3)) == ([(2, 0), (2, 0), (2, 3)], "rebuilt")
     assert _running_score(rows, "H", "A", None) == ([(2, 0), (2, 0), (2, 3)], "ncaa")
     assert _running_score([], "H", "A", None) == ([], "ncaa")
+    # no parsed shot: a 0-0 line score is not "reached" by a 0-0 rebuild
+    scoreless = [{"event_result": None, "shot_value": None, "event_team": "H", "home_score": 0, "away_score": 0}]
+    assert _running_score(scoreless, "H", "A", (0, 0)) == ([(0, 0)], "ncaa")
 
 
 def test_running_score_orients_a_home_first_page() -> None:
@@ -386,3 +392,62 @@ def test_running_score_without_made_shot_evidence_keeps_the_posted_orientation()
     assert on.select("home_running_score", "away_running_score").row(-1) == (81, 48)
     assert on["home_running_score"].to_list() == on["home_score"].fill_null(strategy="forward").fill_null(0).to_list()
     assert on["away_running_score"].to_list() == on["away_score"].fill_null(strategy="forward").fill_null(0).to_list()
+    # nor a rebuilt score: with no shot parsed it would read 0-0 all game, so it is null
+    assert on.select("home_score_rebuilt", "away_score_rebuilt", "score_rebuilt_flag").null_count().row(0) == (476,) * 3
+
+
+@pytest.mark.parametrize(
+    ("contest", "source", "rebuilt_final", "n_flag"),
+    [
+        ("239521", "rebuilt", (78, 72), 8),  # a one-row score typo
+        ("239656", "rebuilt", (82, 81), 7),  # a period-boundary score
+        ("239546", "ncaa", (107, 73), 220),  # a half-boundary dip whose rebuild misses the line score (103-71)
+    ],
+)
+def test_rebuilt_score_never_dips_and_flags_where_it_differs(
+    contest: str, source: str, rebuilt_final: tuple, n_flag: int
+) -> None:
+    # ACC-2026-0129: three of the audit's 3,486 released dip games.
+    on = _parse(contest, order_repairs=True)
+    assert _dips(on, "home_score", "away_score") == 1  # the posted score stays as the page has it
+    assert _dips(on, "home_score_rebuilt", "away_score_rebuilt") == 0
+    assert on.select("home_score_rebuilt", "away_score_rebuilt").row(-1) == rebuilt_final
+    assert on["score_source"].unique().to_list() == [source]
+    assert on["score_rebuilt_flag"].null_count() == 0
+    assert on["score_rebuilt_flag"].sum() == n_flag
+    if source == "rebuilt":  # the P6 running score is the rebuild when it reproduces the line score
+        assert on["home_score_rebuilt"].equals(on["home_running_score"])
+        assert on["away_score_rebuilt"].equals(on["away_running_score"])
+    else:  # otherwise P6 carries the posted score, dip and all, and the flag marks where the rebuild differs
+        assert _dips(on, "home_running_score", "away_running_score") == 1
+        differ = (pl.col("home_score_rebuilt") != pl.col("home_running_score")) | (
+            pl.col("away_score_rebuilt") != pl.col("away_running_score")
+        )
+        assert on["score_rebuilt_flag"].equals(on.select(differ.alias("score_rebuilt_flag")).to_series())
+
+
+def test_rebuilt_flag_reads_a_home_first_page_oriented() -> None:
+    # 1613299 posts its score home-first (78-67 on the last row for Maryland 67, Illinois 78). The flag compares
+    # the rebuild with the posted pair oriented to the made shots' teams, so only 2 rows differ, not every one.
+    page = FX.parent / "bigballr" / "html" / "pbp_1613299.html"
+    on = parse_ncaa_bb_game_pbp(page.read_text(encoding="utf-8", errors="replace"), "1613299", order_repairs=True)
+    assert on.select("home_score_rebuilt", "away_score_rebuilt").row(-1) == (67, 78)
+    assert on.select("home_score", "away_score").row(-1) == (78, 67)
+    assert on["score_rebuilt_flag"].sum() == 2
+    assert not on["score_rebuilt_flag"][-1]
+
+
+def test_rebuilt_score_on_a_wbb_quarter_boundary_dip() -> None:
+    # 321580 (WBB 2017, quarters): a sub at 00:00 of the 2nd quarter posts the 1st quarter's 19-20 after 30-37.
+    from sportsdataverse.scrape.ncaa.parse import wbb_period_model
+
+    page = (FX / "pbp_321580.html").read_text(encoding="utf-8")
+    on = parse_ncaa_bb_game_pbp(page, "321580", period_model=wbb_period_model("2017"), order_repairs=True)
+    assert _dips(on, "home_score", "away_score") == 1
+    assert _dips(on, "home_score_rebuilt", "away_score_rebuilt") == 0
+    assert on["score_source"].unique().to_list() == ["rebuilt"]
+    assert on.select("home_score_rebuilt", "away_score_rebuilt").row(-1) == (75, 66)  # the line score's totals
+    flagged = on.filter(pl.col("score_rebuilt_flag") == True)
+    assert flagged.select(
+        "period", "clock", "home_score", "away_score", "home_score_rebuilt", "away_score_rebuilt"
+    ).rows() == [(2, "00:00", 19, 20, 30, 37)]

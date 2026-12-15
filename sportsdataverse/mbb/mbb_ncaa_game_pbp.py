@@ -706,11 +706,12 @@ def parse_ncaa_bb_game_pbp(
             :3202), so a foul-drawn opening is never transition, and it compares each row's own
             team to the offense, so a ``Commits Foul`` opening is transition on the defense's rows
             only, whichever team fouled. Parity tests pass False.
-        order_repairs: When True, apply the event-order policy's stats.ncaa.org rules
-            (``mbb_ncaa_pbp_order``: carried sort score, repair ``oreb_after_missed_last_ft``)
-            and append ``game_play_number`` (1..n), ``order_repair`` (the repair that moved the row, else null)
-            and the P6 running score ``home_running_score``/``away_running_score``/``score_source`` (see
-            ``_running_score``; posted scores stay). Default False: bigballR's order and 108 columns.
+        order_repairs: When True, apply the event-order policy's stats.ncaa.org rules (``mbb_ncaa_pbp_order``:
+            carried sort score, repair ``oreb_after_missed_last_ft``) and append ``game_play_number`` (1..n),
+            ``order_repair`` (the repair that moved the row), the P6 running score ``home_running_score``/
+            ``away_running_score``/``score_source`` and the never-dipping ``home_score_rebuilt``/
+            ``away_score_rebuilt``/``score_rebuilt_flag``, NOT reconciled to the line score (``score_source``
+            "rebuilt" says they reach it; see ``_order_series``). Default False: bigballR's order, 108 columns.
         mens: A men's game, for the men's shot clock in ``is_foul_to_give`` (35 through 2014-15); False: 30.
 
     Page format: the layout bigballR reads, i.e. 2019-era and current
@@ -721,7 +722,7 @@ def parse_ncaa_bb_game_pbp(
     Returns:
         A 108-column polars frame (bigballR's 35, the 9 LiveStats qualifier columns, the 52 shared
         descriptors of ``mbb_ncaa_descriptors``, then its 12 possession-context and game-state columns,
-        with the ``in_penalty`` qualifier filled from the team-foul count; 113 with ``order_repairs``),
+        with the ``in_penalty`` qualifier filled from the team-foul count; 116 with ``order_repairs``),
         one row per event in bigballR's arranged order (the
         repaired order with ``order_repairs``); a zero-row frame with the documented schema when
         the page has no usable play-by-play.
