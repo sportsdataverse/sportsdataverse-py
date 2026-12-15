@@ -4739,7 +4739,19 @@ def _add_fourth_down_decisions(
     # first-possession lookup sees every play, not just the 4th-down subset.
     df = _ensure_home_opening_kickoff(df)
 
-    fourth = df.filter((pl.col("down") == 4) & pl.col("yardline_100").is_not_null())
+    # The overtime model values an overtime fourth down by its possession number, which only the full
+    # game gives; derive it here (fixed_drive when present, as the calculator reads it) for the subset.
+    scored = df
+    if (
+        "ot_possession" not in df.columns
+        and {"game_id", "qtr", "posteam"} <= set(df.columns)
+        and ("drive" in df.columns or "fixed_drive" in df.columns)
+        and (df["qtr"].cast(pl.Float64) > 4).fill_null(False).any()
+    ):
+        scored = df.with_columns(
+            pl.Series("ot_possession", _ot_wp.ot_possession_number(df, prefer_fixed_drive=True), dtype=pl.Float64)
+        )
+    fourth = scored.filter((pl.col("down") == 4) & pl.col("yardline_100").is_not_null())
 
     if fourth.height == 0:
         return _with_null_decisions(df)

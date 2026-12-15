@@ -15214,3 +15214,165 @@
   expected: kill
   note: >-
     pat_data swaps the timeouts with the teams.
+- id: nfl-4th-ot-regulation-swapped-in
+  group: nfl-4th-ot
+  finding: ACC-2026-0112
+  file: sportsdataverse/nfl/nfl_fourth_down.py
+  snippet: '    d["_ot"] = ot'
+  mutant: '    d["_ot"] = np.zeros(len(d), dtype=bool)'
+  test: tests/nfl/test_nfl_fourth_down.py -k surface_uses_the_overtime_model
+  expected: kill
+  note: >-
+    Overtime fourth downs fall back to the regulation valuation (nfl4th's booster averaged with the
+    regulation WP) instead of nflfastR's overtime model.
+- id: nfl-4th-ot-nfl4th-clock
+  group: nfl-4th-ot
+  finding: ACC-2026-0112
+  file: sportsdataverse/nfl/nfl_fourth_down.py
+  snippet: 'secs[rows] = d["quarter_seconds_remaining"]'
+  mutant: 'secs[rows] = d["game_seconds_remaining"]'
+  test: tests/nfl/test_nfl_fourth_down.py -k surface_uses_the_overtime_model
+  expected: kill
+  note: >-
+    nfl4th's prepared clock adds 900 seconds in overtime; the overtime model reads the period clock.
+- id: nfl-4th-ot-conversion-keeps-the-possession
+  group: nfl-4th-ot
+  finding: ACC-2026-0112
+  file: sportsdataverse/nfl/nfl_fourth_down.py
+  snippet: 'phase=p0[idx] + (event[idx] == _OT_RECOVER),'
+  mutant: 'phase=p0[idx] + 1,'
+  test: tests/nfl/test_nfl_fourth_down.py -k overtime_branches_match
+  expected: kill
+  note: >-
+    A conversion is valued as if it started the next possession.
+- id: nfl-4th-ot-stop-keeps-the-possession-number
+  group: nfl-4th-ot
+  finding: ACC-2026-0112
+  file: sportsdataverse/nfl/nfl_fourth_down.py
+  snippet: "            team=opp[idx],\n            phase=p0[idx] + 1,\n            lead=-d0[idx],"
+  mutant: "            team=opp[idx],\n            phase=p0[idx],\n            lead=-d0[idx],"
+  test: tests/nfl/test_nfl_fourth_down.py -k overtime_branches_match
+  expected: kill
+  note: >-
+    After a stop the other team's snap is the next possession. (A sign flip of the lead there is an
+    equivalent mutant: a stop that hands over the ball is always tied, the rest are terminal.)
+- id: nfl-4th-ot-espn-possession-number
+  group: nfl-4th-ot
+  finding: ACC-2026-0112
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: 'extra.append(pl.col("_ot_possession").alias("ot_possession"))'
+  mutant: 'extra.append(pl.lit(1.0).alias("ot_possession"))'
+  test: tests/nfl/test_nfl_pbp_game_state.py -k overtime_fourth_downs_carry
+  expected: kill
+  note: >-
+    The ESPN path numbers overtime possessions from the whole game's drives.
+- id: nfl-4th-ot-enrich-whole-game-possession
+  group: nfl-4th-ot
+  finding: ACC-2026-0112
+  file: sportsdataverse/nfl/ep_wp.py
+  snippet: '    fourth = scored.filter('
+  mutant: '    fourth = df.filter('
+  test: tests/nfl/test_nfl_fourth_down.py -k whole_game
+  expected: kill
+  note: >-
+    enrich_nfl_pbp numbers overtime possessions on the whole game before it scores the fourth downs.
+- id: nfl-4th-ot-go-override-dropped
+  group: nfl-4th-ot
+  finding: ACC-2026-0112
+  file: sportsdataverse/nfl/nfl_fourth_down.py
+  snippet: '        wp[ot] = _ot_branch_wp(sub, event, sub["yardline_100"].to_numpy(), sub["ydstogo"].to_numpy())'
+  mutant: '        pass'
+  test: tests/nfl/test_nfl_fourth_down.py -k overtime_go_for_it
+  expected: kill
+  note: >-
+    get_go_wp's overtime outcomes keep the regulation valuation.
+- id: nfl-4th-ot-punt-override-dropped
+  group: nfl-4th-ot
+  finding: ACC-2026-0112
+  file: sportsdataverse/nfl/nfl_fourth_down.py
+  snippet: '        wp[ot] = _ot_branch_wp(f[ot], event[ot], yl100[ot], f["ydstogo"].to_numpy()[ot])'
+  mutant: '        pass'
+  test: tests/nfl/test_nfl_fourth_down.py -k punt_and_missed
+  expected: kill
+  note: >-
+    get_punt_wp's overtime landings keep the regulation valuation.
+- id: nfl-4th-ot-miss-at-the-line
+  group: nfl-4th-ot
+  finding: ACC-2026-0112
+  file: sportsdataverse/nfl/nfl_fourth_down.py
+  snippet: '            sub, np.full(m, _OT_STOP, dtype=object), miss_yl[ot], np.where(miss_yl[ot] < 10, miss_yl[ot], 10.0)'
+  mutant: '            sub, np.full(m, _OT_STOP, dtype=object), yl[ot], np.where(yl[ot] < 10, yl[ot], 10.0)'
+  test: tests/nfl/test_nfl_fourth_down.py -k punt_and_missed
+  expected: kill
+  note: >-
+    A missed kick hands the other team the ball 8 yards behind the line, from its own side.
+- id: nfl-4th-ot-espn-drive-order
+  group: nfl-4th-ot
+  finding: ACC-2026-0112
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: '        .then(pl.col("_row").min().over("drive.id"))'
+  mutant: '        .then(pl.lit(0))'
+  test: tests/nfl/test_nfl_pbp_game_state.py -k espn_overtime_drives
+  expected: kill
+  note: >-
+    Each ESPN drive id is numbered by its first play; a per-window row index numbers every drive 1.
+- id: nfl-4th-ot-fourth-downs-only-warns
+  group: nfl-4th-ot
+  finding: ACC-2026-0112
+  file: sportsdataverse/nfl/nfl_fourth_down.py
+  snippet: '    if fourth_downs_only and "ot_possession" not in d and not np.isnan(phase).all():'
+  mutant: '    if False:'
+  test: tests/nfl/test_nfl_fourth_down.py -k fourth_downs_alone_warn
+  expected: kill
+  note: >-
+    Possession numbers counted on fourth downs alone are wrong; the caller is told.
+- id: nfl-4th-ot-go-touchdown-as-conversion
+  group: nfl-4th-ot
+  finding: ACC-2026-0112
+  file: sportsdataverse/nfl/nfl_fourth_down.py
+  snippet: 'np.where(yl_after == 0, _OT_TD, _OT_KEEP)'
+  mutant: 'np.where(yl_after == 0, _OT_KEEP, _OT_KEEP)'
+  test: tests/nfl/test_nfl_fourth_down.py -k touchdowns_return
+  expected: kill
+  note: >-
+    A go-for-it touchdown is valued as the try, not as a first down at the goal line.
+- id: nfl-4th-ot-punt-return-touchdown
+  group: nfl-4th-ot
+  finding: ACC-2026-0112
+  file: sportsdataverse/nfl/nfl_fourth_down.py
+  snippet: 'event = np.where(ya == 100, _OT_LOSS,'
+  mutant: 'event = np.where(ya == 100, _OT_STOP,'
+  test: tests/nfl/test_nfl_fourth_down.py -k touchdowns_return
+  expected: kill
+  note: >-
+    A punt returned for a touchdown ends the game in overtime.
+- id: nfl-4th-ot-punt-muff-recovered
+  group: nfl-4th-ot
+  finding: ACC-2026-0112
+  file: sportsdataverse/nfl/nfl_fourth_down.py
+  snippet: 'np.where(muff == 1, _OT_RECOVER, _OT_STOP)'
+  mutant: 'np.where(muff == 1, _OT_STOP, _OT_STOP)'
+  test: tests/nfl/test_nfl_fourth_down.py -k touchdowns_return
+  expected: kill
+  note: >-
+    A muff recovered by the punting team is its new possession, not the receiving team's.
+- id: nfl-4th-ot-go-unknown-is-nan
+  group: nfl-4th-ot
+  finding: ACC-2026-0112
+  file: sportsdataverse/nfl/nfl_fourth_down.py
+  snippet: '        unknown = np.isin(np.arange(n), long.loc[ot & np.isnan(wp), "go_index"].to_numpy())'
+  mutant: '        unknown = np.zeros(n, dtype=bool)'
+  test: tests/nfl/test_nfl_fourth_down.py -k without_a_possession_number
+  expected: kill
+  note: >-
+    An overtime go outcome the model can't value must leave go_wp NaN; the weighted sum reads it as 0.
+- id: nfl-4th-ot-punt-unknown-is-nan
+  group: nfl-4th-ot
+  finding: ACC-2026-0112
+  file: sportsdataverse/nfl/nfl_fourth_down.py
+  snippet: '        unknown = np.isin(np.arange(n), sup.loc[ot & np.isnan(wp), "punt_index"].to_numpy())'
+  mutant: '        unknown = np.zeros(n, dtype=bool)'
+  test: tests/nfl/test_nfl_fourth_down.py -k without_a_possession_number
+  expected: kill
+  note: >-
+    An overtime punt landing the model can't value must leave punt_wp NaN; the weighted sum reads it as 0.
