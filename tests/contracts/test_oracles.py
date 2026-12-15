@@ -25,7 +25,7 @@ def test_reference_frame_casts_float_key_to_producer_int(monkeypatch):
     ref_data = pl.DataFrame(
         {
             "game_id": pl.Series(["2024_01_KC_BAL"], dtype=pl.Utf8),
-            "play_id": pl.Series([100.0], dtype=pl.Float64),  # R serialises ints as Float64
+            "play_id": pl.Series([100.0], dtype=pl.Float64),  # R serializes ints as Float64
             "ep": pl.Series([2.5], dtype=pl.Float64),
         }
     )

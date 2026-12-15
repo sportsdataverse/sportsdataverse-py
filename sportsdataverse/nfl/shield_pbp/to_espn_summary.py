@@ -82,12 +82,12 @@ ESPN_PLAY_TYPES: Dict[str, Tuple[str, Optional[str]]] = {
     "80": ("Sack Opp Fumble Recovery", "SFOP"),
 }
 
-#: ESPN team id -> (nflverse abbreviation, primary, alternate hex colour). The colours style
+#: ESPN team id -> (nflverse abbreviation, primary, alternate hex color). The colors style
 #: Game on Paper's header; the abbreviation is the reverse lookup that turns an nflverse
 #: schedule row into ESPN team ids when no id map is available (Game on Paper calls dispatch
 #: with the ESPN event id alone).
 # ponytail: static snapshot of the 32 franchises keyed by ESPN's own franchise id, which is
-# stable across relocations. If a rebrand ever moves a colour, add the column to the id map's
+# stable across relocations. If a rebrand ever moves a color, add the column to the id map's
 # TEAM_SCHEMA rather than growing this table.
 _ESPN_TEAMS: Dict[str, Tuple[str, str, str]] = {
     "1": ("ATL", "a71930", "000000"),
@@ -196,7 +196,7 @@ def _abs_yard_line(yard_line: Optional[str], home_abbr: Optional[str]) -> Option
 
     ESPN's ``yardLine`` is one absolute field coordinate shared by both teams (verified on
     every 2025 crosswalked game), while ``yardsToEndzone`` is relative to ``start.team``.
-    The side abbreviation is normalised out of the feed's gamebook scheme first
+    The side abbreviation is normalized out of the feed's gamebook scheme first
     (``LAR`` -> ``LA``), exactly as the parser does for ``yardline_100``.
     """
     if not yard_line or not home_abbr:
@@ -800,7 +800,7 @@ def _boxscore(
     """``summary.boxscore`` from Shield's player/team statistics, or ESPN's empty shape.
 
     The ESPN team blocks are taken straight off the header's competitors, so the box and
-    the header can never disagree about a club's id, abbreviation or colours.
+    the header can never disagree about a club's id, abbreviation or colors.
     """
     if not (player_stats or team_stats):
         return {"teams": [], "players": []}
@@ -918,7 +918,7 @@ def _fill_end_state(emitted: List[Tuple[int, Dict[str, Any]]], home_id: str, sco
     snap's start -- which is how ESPN builds it too, and why it must not stop at a drive
     boundary (a punt ends in the receiving team's frame, on the next drive's first row).
     A scoring play instead takes ESPN's own convention (``down = -1``, the goal line, zero to
-    the end zone, credited to the team the feed says scored -- the defence on a return
+    the end zone, credited to the team the feed says scored -- the defense on a return
     touchdown); the last play of a live feed has no next
     snap and keeps its own start. Clock-stoppage rows carry no state of their own, so they
     are skipped when looking for the next snap -- ESPN's end spot on the play before a
@@ -938,7 +938,7 @@ def _fill_end_state(emitted: List[Tuple[int, Dict[str, Any]]], home_id: str, sco
         ) in ("TD", "FG", "SF")
         if play["scoringPlay"] and scored:
             # the team **credited with the score**, not the team that snapped it: on a return
-            # touchdown they are opposite sides, and crediting the offence flips the end spot
+            # touchdown they are opposite sides, and crediting the offense flips the end spot
             # 100 yards and re-types the play ("Punt Return Touchdown" became "Punt Team Fumble
             # Recovery Touchdown", worth 14 EPA on the row).
             team = scoring_teams.get(play["id"]) or play["start"]["team"]["id"]
@@ -1095,7 +1095,7 @@ def _shield_adapter(league: str, espn_id: int, ctx: Any) -> Any:
 
     Hands over to the next source (``SourceUnavailable``) when the game is not mapped to a
     Shield uuid, when the fetch fails, or when Shield has no drive chart for it -- the state
-    every pre-kickoff game is in, and the state a **cancelled** game stays in (2022 week 17
+    every pre-kickoff game is in, and the state a **canceled** game stays in (2022 week 17
     BUF-CIN has a Shield payload and no nflverse row; ESPN then serves it).
     """
     from sportsdataverse.football.sources.dispatch import AdaptedGame, SourceUnavailable
@@ -1140,7 +1140,7 @@ def _shield_adapter(league: str, espn_id: int, ctx: Any) -> Any:
     # as the gamedetails fetch: an offline caller that injected ``ctx.payload`` gets no
     # surprise network, and passes ``player_stats=``/``team_stats=`` to
     # :func:`shield_to_espn_summary` itself when it has them. Fail-open inside
-    # :func:`fetch_shield_box`: no box is the pre-Phase-5 behaviour, never an error.
+    # :func:`fetch_shield_box`: no box is the pre-Phase-5 behavior, never an error.
     player_stats = team_stats = None
     if fetch_box and shield_game_id:
         from sportsdataverse.nfl.shield_pbp.box import fetch_shield_box
@@ -1248,7 +1248,7 @@ def _idmap_row_from_schedule(espn_id: int) -> Optional[Dict[str, Any]]:
         "week": week,
         # The date is the CBS resolver's only guard against matching the wrong game: without it
         # ``_match_card`` joins on the club pair alone, and the postseason path tries three
-        # neighbouring weeks, so a regular-season meeting of the same two clubs on one of those
+        # neighboring weeks, so a regular-season meeting of the same two clubs on one of those
         # pages would resolve as this game. ``gameday`` is a bare ET calendar date, which
         # ``cbs_pbp.game_id._et_date`` already handles.
         "kickoff_utc": game.get("gameday"),

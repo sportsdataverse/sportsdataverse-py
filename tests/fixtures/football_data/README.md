@@ -18,7 +18,7 @@ copied here from the maintainers' captures.
 | `extra_league.csv` | `https://www.football-data.co.uk/new/BRA.csv` | 25 |
 | `fixtures.csv` | `https://www.football-data.co.uk/fixtures.csv` | 94 |
 
-The BOM is stripped and line endings are normalised to `\n`; nothing is
+The BOM is stripped and line endings are normalized to `\n`; nothing is
 redacted (these are public downloads with no personal data beyond referee
 names).
 

@@ -182,7 +182,7 @@ Player box score of one finished game (2001-02 on): minutes, points, shooting sp
 | `assists` | Int64 | Assists made (the Ass column). |
 | `steals` | Int64 | Steals made (the St column). |
 | `turnovers` | Int64 | Turnovers (To). Null on did-not-play rows (played = false). |
-| `blocks` | Int64 | Shots blocked by this player or team (Blck Fv, 'in favour'). Null on did-not-play rows (played = false). |
+| `blocks` | Int64 | Shots blocked by this player or team (Blck Fv, 'in favor'). Null on did-not-play rows (played = false). |
 | `blocks_against` | Int64 | Own shots blocked by an opponent (Blck Ag, 'against'). Null on did-not-play rows (played = false). |
 | `fouls` | Int64 | Fouls committed (Foul Cm). Null on did-not-play rows (played = false). |
 | `fouls_drawn` | Int64 | Fouls drawn / received (Foul Rv). Null on did-not-play rows (played = false). |
@@ -253,7 +253,7 @@ Team totals of one finished game: the Team Compare table, home then away.
 | `assists` | Int64 | Assists made (the Ass column). |
 | `steals` | Int64 | Steals made (the St column). |
 | `turnovers` | Int64 | Turnovers (To). |
-| `blocks` | Int64 | Shots blocked by this player or team (Blck Fv, 'in favour'). |
+| `blocks` | Int64 | Shots blocked by this player or team (Blck Fv, 'in favor'). |
 | `blocks_against` | Int64 | Own shots blocked by an opponent (Blck Ag, 'against'). |
 | `fouls` | Int64 | Fouls committed (Foul Cm). |
 | `fouls_drawn` | Int64 | Fouls drawn / received (Foul Rv). |
@@ -315,8 +315,8 @@ Play-by-play of one finished game (2017-18 on), in game order: shots, rebounds, 
 | `player_id` | Int64 | ABA player id (global: one person keeps one id across seasons and both leagues, e.g. Carlik Jones = 4807), cast to an integer. Join on it, never on the printed name. |
 | `player_name` | String | Name as the play-by-play prints it: 'SURNAME I' upper case (the trailing '.' belongs to the event text on the page and is dropped). |
 | `text` | String | Event text in English after the player's name: '<action> (<qualifier>)', 'in starting lineup', or the whole text of a team / game row ('(defensive)', 'Timeout', 'start of 1. quarter'). Null on bare-clock rows ('10:00' with nothing else, opening some periods). |
-| `action` | String | text without its parenthesised qualifier; see the action table below the route. Null on team rows (they print only '(qualifier)') and bare-clock rows. |
-| `qualifier` | String | The parenthesised part of text (shot type, rebound side, free-throw 'n of m', foul or turnover type); see the qualifier table. Null when the text has none. |
+| `action` | String | text without its parenthesized qualifier; see the action table below the route. Null on team rows (they print only '(qualifier)') and bare-clock rows. |
+| `qualifier` | String | The parenthesized part of text (shot type, rebound side, free-throw 'n of m', foul or turnover type); see the qualifier table. Null when the text has none. |
 
 **`return_parsed=False`** — the raw record (`dict`): the page record (the refs capture shape) or, for the three live-match helpers, `{'rows': [...]}`, plus `_request` (kind, season, sez, league and the game or player asked for).
 
@@ -605,7 +605,7 @@ One player's bio for one season and league: club, position, height, birth date a
 | `team_id` | Int64 | ABA club id (global: the same id in every season and in both leagues, e.g. Partizan = 22 in 2008-09 and 2025-26). Joins every frame that carries it; the calendar has club names only. |
 | `club` | String | Club name of the 'Club:' row. |
 | `position` | String | Position in English as printed ('Guard' on the sample). |
-| `height_cm` | Int64 | Height in centimetres ('185 cm'). |
+| `height_cm` | Int64 | Height in centimeters ('185 cm'). |
 | `birth_date` | String | Date of birth, ISO 'YYYY-MM-DD' (public player bio). |
 | `birth_place` | String | Place of birth as printed, 'City, COUNTRY' ('Cincinnati, USA'). |
 | `nationality` | String | Sporting nationality, a three-letter code as printed ('SSD' = South Sudan; IOC/FIBA-style codes). |
@@ -672,7 +672,7 @@ One player's game log for one season and league: one row per game with the box-s
 | `assists` | Int64 | Assists made (the Ass column). |
 | `steals` | Int64 | Steals made (the St column). |
 | `turnovers` | Int64 | Turnovers (To). |
-| `blocks` | Int64 | Shots blocked by this player or team (Blck Fv, 'in favour'). |
+| `blocks` | Int64 | Shots blocked by this player or team (Blck Fv, 'in favor'). |
 | `blocks_against` | Int64 | Own shots blocked by an opponent (Blck Ag, 'against'). |
 | `fouls` | Int64 | Fouls committed (Foul Cm). |
 | `fouls_drawn` | Int64 | Fouls drawn / received (Foul Rv). |

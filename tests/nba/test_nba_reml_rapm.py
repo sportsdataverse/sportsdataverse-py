@@ -1,4 +1,4 @@
-"""REML-penalised prior-informed RAPM (``nba_reml_rapm``, BB-D38) on the real 2023-24 possessions slice.
+"""REML-penalized prior-informed RAPM (``nba_reml_rapm``, BB-D38) on the real 2023-24 possessions slice.
 
 Fixture: ``tests/fixtures/bb_box_prior_v2`` (README there): the first 100 regular-season games of 2023-24
 from the ``nba_stats_possessions`` release, and a real prior (the 2022-23 career-target rows).

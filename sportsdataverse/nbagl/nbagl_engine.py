@@ -1,7 +1,7 @@
 """G-League possession-engine shims — thin fetchers over the league-agnostic nba/ cores (league_id=20).
 
 The NBA G-League uses the same NBA Stats API family (stats.nba.com) and the
-same JSON envelope shape as the NBA.  All heavy lifting — PBP normalisation,
+same JSON envelope shape as the NBA.  All heavy lifting — PBP normalization,
 rotation-based on-court inference, possession segmentation, RAPM ridge
 regression — is performed by the shared ``sportsdataverse.nba`` cores with
 ``league_id="20"`` forwarded where applicable (only
@@ -10,7 +10,7 @@ regression — is performed by the shared ``sportsdataverse.nba`` cores with
 
 Public surface
 --------------
-- :func:`nbagl_enhanced_pbp`    — normalised play-by-play frame
+- :func:`nbagl_enhanced_pbp`    — normalized play-by-play frame
 - :func:`nbagl_on_court`        — 10-player rotation-keyed frame (home+away ×5)
 - :func:`nbagl_possessions`     — possession-level stint matrix (off+def ×5)
 - :func:`nbagl_rapm_from_games` — per-player RAPM over a list of games
@@ -67,7 +67,7 @@ def _fetch_box(game_id: str) -> dict:
 
 
 def _enhanced(game_id: str) -> pl.DataFrame:
-    """Return the normalised enhanced PBP frame for *game_id* (G-League)."""
+    """Return the normalized enhanced PBP frame for *game_id* (G-League)."""
     return enhanced_pbp_from_payload(_fetch_pbp(game_id), league_id=_GLEAGUE_LEAGUE_ID)
 
 
@@ -81,7 +81,7 @@ def nbagl_enhanced_pbp(
     *,
     return_as_pandas: bool = False,
 ) -> Union[pl.DataFrame, pd.DataFrame]:
-    """Return a normalised enhanced play-by-play frame for a G-League game.
+    """Return a normalized enhanced play-by-play frame for a G-League game.
 
     Fetches the raw ``playbyplayv3`` payload from ``stats.nba.com`` via
     :func:`~sportsdataverse.nba.nba_stats.nba_stats_playbyplayv3` then

@@ -5,7 +5,7 @@ routes, no play-by-play. Each public ``parse_tpbl_*`` takes what the wrapper ret
 (the JSON body, a list wrapped as ``{"data": [...]}``, with the request stamped under ``_request`` by
 ``tpbl_runtime``) or a bare body, and follows the package parser contract: a polars frame by default, pandas with
 ``return_as_pandas=True``, snake_case columns, and a zero-row frame with the documented columns and dtypes, never an
-exception, for an empty or unrecognised input.
+exception, for an empty or unrecognized input.
 
 **Dtypes** are pinned by column name (:data:`SPECS`), never sampled. The API sends percentages as one-decimal
 strings (``"57.1"``) and attendance as a string; the parsers cast at the boundary. Every id is ``Int64``; shirt
@@ -898,7 +898,7 @@ def parse_tpbl_game(raw: Any, *, return_as_pandas: bool = False, columns: Option
     Returns:
         One row with the columns of ``tpbl_games`` (so the two stack). ``season`` and ``season_id`` are null here: a
         game detail does not name its season (``gohoops_season_id`` does). The recap, live-stream and
-        judgement-report links are filled on a detail and may be missing on a list row. The referees are in
+        judgment-report links are filled on a detail and may be missing on a list row. The referees are in
         ``tpbl_referees``. A body without a game gives a zero-row frame.
         Bad input is a typed zero-row frame.
 
@@ -1309,8 +1309,8 @@ def parse_tpbl_team_shots(
         columns: documented columns to guarantee (added as nulls when missing).
 
     Returns:
-        One row per field-goal attempt of the team (its offense only). ``point_x`` is millimetres along the court
-        length (0-28000), ``point_y`` millimetres across (0-15000); ``offense_basket`` 0 attacks the hoop at
+        One row per field-goal attempt of the team (its offense only). ``point_x`` is millimeters along the court
+        length (0-28000), ``point_y`` millimeters across (0-15000); ``offense_basket`` 0 attacks the hoop at
         x = 1575, 1 the hoop at x = 26425. Which baseline is x = 0 and which sideline is y = 0 are unverified. There
         is NO shooter, game, quarter or time field, and the body names no team or division, so ``division_id`` and
         ``team_id`` come from the request stamp (null on a bare body). ``rounds`` is the quarter filter asked for

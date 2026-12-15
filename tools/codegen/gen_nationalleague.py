@@ -95,7 +95,7 @@ ENDPOINTS: List[Tuple[str, str, str, str, Tuple[str, ...], Any]] = [
         "parse_nationalleague_lineups",
         _GAME_FULL,
         ("lineupHome.[].players.[].",),
-        "One game's lineups: every dressed player by unit, with licence number, position and line.",
+        "One game's lineups: every dressed player by unit, with license number, position and line.",
     ),
     (
         "player_box",
@@ -119,7 +119,7 @@ ENDPOINTS: List[Tuple[str, str, str, str, Tuple[str, ...], Any]] = [
         "parse_nationalleague_shots",
         _GAME_FULL,
         ("shotsHome.[].",),
-        "One game's shot attempts with rink location (metres) and expected goals (xG); NL games only.",
+        "One game's shot attempts with rink location (meters) and expected goals (xG); NL games only.",
     ),
     ("player_stats", "/player", "parse_nationalleague_player_stats", "full/player_2026_4940.json", ("[].",), None),
     ("top_scorers", "/player/topscorer", "parse_nationalleague_player_stats", "player__topscorer", ("[].",), None),
@@ -144,7 +144,7 @@ _PATH_DOC = {
     "game_id": "SIHF game id, 14 digits `<season(4)><competition(4)><sequence(6)>` (game_id in nl_schedule; the same "
     "id as the sihf family's game_id), e.g. 20261105000325.",
     "team_id": "SIHF team id (team_id in nl_standings; the same id as the sihf family's team_id), e.g. 101144 = EV Zug.",
-    "player_id": "SIHF licence number (player_id in nl_player_stats; joins the sihf family's player_id), e.g. 305519.",
+    "player_id": "SIHF license number (player_id in nl_player_stats; joins the sihf family's player_id), e.g. 305519.",
 }
 
 # The game page ignores ``season`` (the game id fixes it; dropping it served the same game), so the
@@ -178,7 +178,7 @@ _GAME_ID = (
 )
 _TEAM_ID = "SIHF team id (Int64; e.g. 101151 = HC Davos). The same key space as the sihf family's team_id."
 _PLAYER_ID = (
-    "SIHF licence number (Int64; e.g. 305519 = Tobias Geisser). Joins the sihf family's player_id and every "
+    "SIHF license number (Int64; e.g. 305519 = Tobias Geisser). Joins the sihf family's player_id and every "
     "SIHF *LicenceNr."
 )
 _VIMEO = "Vimeo video id (Int64): vimeo.com/<id>."
@@ -207,10 +207,10 @@ _DERIVED: Dict[str, str] = {
     "penalties": "Penalties taken (upstream `fo`: fo2 + fo5 + fo10 + gm + mp). Not faceoffs: see face_offs / fot.",
     "faceoffs": "Faceoffs taken (upstream `fo`: fow + fol). Not penalties.",
     "faceoffs_percentage": "Faceoff win percentage (upstream `foPercentage`); -1 without faceoffs.",
-    "pos_x": "Across-ice position in metres, 0-30 (rink width). Both axes run in metres on a 30 x 60 m rink.",
+    "pos_x": "Across-ice position in meters, 0-30 (rink width). Both axes run in meters on a 30 x 60 m rink.",
     "pos_y": (
-        "Distance in metres from the end boards of the attacked end, 0-60 along the rink length. Shots are mirrored "
-        "to one attacking end (inferred); above 30 is a shot from beyond centre; the goal line is 4 m out."
+        "Distance in meters from the end boards of the attacked end, 0-60 along the rink length. Shots are mirrored "
+        "to one attacking end (inferred); above 30 is a shot from beyond center; the goal line is 4 m out."
     ),
     "pos_y_percentage": "pos_y / 24, the depth of the app's zone drawing; above 1 for long shots.",
     "xg": (

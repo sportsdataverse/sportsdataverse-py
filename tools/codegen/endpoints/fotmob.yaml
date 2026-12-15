@@ -10,7 +10,7 @@ docstring:
     note: the site these routes render; unofficial JSON, keyless as of 2026-10-05
     url: https://www.fotmob.com/
   - name: iamglitch404/fotmob
-    note: community route catalogue the capture set was seeded from
+    note: community route catalog the capture set was seeded from
     url: https://github.com/iamglitch404/fotmob
 endpoints:
 - parser: parse_fotmob

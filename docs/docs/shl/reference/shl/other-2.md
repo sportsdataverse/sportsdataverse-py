@@ -167,11 +167,11 @@ Stats table of one module for an ssgt (standings, players, goalies, teams, games
 | `info_last_name` | String | Surname (family name) of the player. |
 | `info_birth_date` | String | Date of birth (YYYY-MM-DD). |
 | `info_number` | Int64 | Jersey (shirt) number of the player. |
-| `info_position` | String | Position code (CE = centre, LW, RW, D, GK, F); N/A in the athlete game logs. |
+| `info_position` | String | Position code (CE = center, LW, RW, D, GK, F); N/A in the athlete game logs. |
 | `info_shoots` | String | Shooting side (L / R; Left / Right). |
 | `info_weight_value` | Int64 | Weight of the player in kilograms. |
 | `info_weight_format` | String | Unit of value: kg. |
-| `info_height_value` | Int64 | Height of the player in centimetres. |
+| `info_height_value` | Int64 | Height of the player in centimeters. |
 | `info_height_format` | String | Unit of value: cm. |
 | `info_player_media_id` | Int64 | Media-library id of the portrait (joins to /api/media; not a player id). |
 | `info_player_media_media_string` | String | Media reference (type\|source\|id). |

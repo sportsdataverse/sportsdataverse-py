@@ -7,7 +7,7 @@ One league-agnostic core, :func:`rolling_windows`, over a long *events* frame
 
 Windows count EVENTS (dropbacks, targets, carries, plays, field-goal attempts),
 not games, so a backup's last 100 dropbacks compare fairly with a starter's.
-Windows cross season boundaries; a row is labelled with the season its data
+Windows cross season boundaries; a row is labeled with the season its data
 runs through.
 
 Example:
@@ -416,7 +416,7 @@ def rolling_windows(
           populated (not padded by a short career). Consumers building a "hottest"
           list should filter on this first.
         * ``team_id`` / ``entity_name``: taken from the entity's single latest event
-          through ``season``, so a player who changed teams mid-season is labelled
+          through ``season``, so a player who changed teams mid-season is labeled
           with their current team.
         * ``delta_prev_rank``: 1 = biggest riser, ties share the lowest rank; null
           unless ``qualified`` and ``prev`` exists.

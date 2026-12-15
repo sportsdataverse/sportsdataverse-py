@@ -19,7 +19,7 @@ Dtypes are pinned (see :mod:`sportsdataverse.basketball.fiba_hub.fiba_frames`).
 **Ids** (one dtype per id, ``Int64``): ``player_id`` is global across competitions and roles;
 ``team_id`` is per team PER COMPETITION (Germany: 279569 at the 2023 World Cup, 281545 at Paris
 2024), so key a team across seasons on ``organisation_id`` (64 = Germany, stable); ``club_id`` on a
-roster row is a club's organisation id; ``game_id`` is global; ``competition_id`` is one per
+roster row is a club's organization id; ``game_id`` is global; ``competition_id`` is one per
 edition; ``competition_marketing_name_id`` names the competition family (201 = World Cup, 112 = BCL).
 ``group_id`` is a string (``"A"``-style group code, not an integer id).
 

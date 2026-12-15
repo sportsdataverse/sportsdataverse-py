@@ -1105,7 +1105,7 @@ One row per Division I team, best `resume_score` first: record, NET-estimate and
 | `at_large_rank` | Int64 | Order among eligible teams without an auto-bid, by resume_score (1 = best). Null for auto-bids and ineligible teams. |
 | `bid` | Boolean | In the projected 68-team field. |
 | `projected_seed` | Int64 | Projected seed line, 1-16. The last four at-large teams and the four worst auto-bids play the First Four in pairs, so every line has four slots. Null outside the field. |
-| `at_large_prob` | Float64 | At-large probability: a logistic in resume_score centred midway between the last at-large team in and the first out. |
+| `at_large_prob` | Float64 | At-large probability: a logistic in resume_score centered midway between the last at-large team in and the first out. |
 | `bubble` | String | last_four_byes (at-large ranks 29-32 with 36 at-large slots), last_four_in (33-36), first_four_out (37-40), next_four_out (41-44); null otherwise. |
 
 **Example**

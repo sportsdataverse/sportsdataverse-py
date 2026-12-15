@@ -184,13 +184,13 @@ LEAGUE_CONSTANTS: dict[str, LeagueConstants] = {
     #     applied in nhl_market.predict_total as
     #     avg_total_goals + total_scale * (raw_total - 2 * avg_xgf).
     #     The raw total is even-strength xG, so its mean is 2 * avg_xgf (3.999 observed);
-    #     centring on avg_total_goals until 2026-11-11 put every total ~2 goals low.
+    #     centering on avg_total_goals until 2026-11-11 put every total ~2 goals low.
     # Walk-forward holdout (fitted on 2022-23 only), 2023-24 / 2024-25 / 2025-26, before -> after:
     #   Brier 0.2390 / 0.2383 / 0.2451 -> 0.2362 / 0.2399 / 0.2417;
     #   mean home win prob 0.571 / 0.570 / 0.571 -> 0.522 / 0.521 / 0.522
     #     (actual 0.541 / 0.569 / 0.521);
     #   total bias -0.25 / -0.07 / -0.31 and MAE 1.87 / 1.89 / 1.87 unchanged (avg_xgf is both the
-    #     rating shrinkage target and the total's centre, so its level cancels). Those totals were
+    #     rating shrinkage target and the total's center, so its level cancels). Those totals were
     #     scored against the old label below, which counted every scoring shootout attempt.
     # Re-run 2026-11-18 on the nhl_pbp_full republished 2026-11-14: hfa / margin_sd / total_scale
     #   reproduce to 4 dp and avg_xgf to the shipped 2 dp (its seasons above average 1.999); the
@@ -277,13 +277,13 @@ LEAGUE_CONSTANTS: dict[str, LeagueConstants] = {
     # coordinate xG 2026-07-12), OUT-OF-SAMPLE, as a byproduct of the PWHL xG
     # backtest (see sportsdataverse.pwhl.pwhl_xg_proxy + the held-out
     # fitter/report script tools/models/pwhl_prediction/build_pwhl_xg_fixture.py):
-    # grid-search minimising Brier of Phi(exp_margin/margin_sd) on the 2025
+    # grid-search minimizing Brier of Phi(exp_margin/margin_sd) on the 2025
     # season's 78 as-of games ONLY (xG model for that fit from 2024, a
     # strictly-prior season), with the held-out 2026 season kept entirely out
     # of the fit. Same method the NHL margin_sd comment above describes, but on
     # a held-out split (an earlier cut fit sd in-sample on all 244 games, which
     # made the beats-naive gate non-falsifiable -- Phi(m/sd)->0.5=naive as sd
-    # grows, so the in-sample minimiser can never lose to naive). The seeded
+    # grows, so the in-sample minimizer can never lose to naive). The seeded
     # 2.35 was a real-world-goal-margin-scale guess; the model's exp_margin is
     # heavily shrink-compressed (shrink_k=25 against ~10-20 games/team/season,
     # std ~0.065), so the correctly-scaled sigma is much smaller: 1.19 paired

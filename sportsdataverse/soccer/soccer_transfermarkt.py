@@ -3,7 +3,7 @@
 The tables are the CC0 1.0 Transfermarkt dataset, a snapshot current to 2026-07-06 that is not being
 refreshed, so 2026-27 squads, transfers and values are absent. Each loader reads the table's parquet from the
 ``soccer_transfermarkt`` sportsdataverse-data release (a mirror, with sha256s and a README naming source and
-licence; the hashes are for audit, the loader does not check them); when that cannot be read it warns and reads
+license; the hashes are for audit, the loader does not check them); when that cannot be read it warns and reads
 the original gzip CSV instead, typing the ids at this boundary. Either way ``player_id``, ``club_id`` and every ``*_club_id`` are the Int64 Transfermarkt ids;
 competition ids such as ``"GB1"`` stay text.
 
@@ -179,7 +179,7 @@ def load_soccer_transfermarkt_players(*, return_as_pandas: bool = False) -> pl.D
 
     About 50,000 players: everyone who appeared for a club of the first-tier leagues the dataset covers
     (Premier League, LaLiga, Bundesliga, Serie A, Ligue 1, MLS, Liga MX and about 20 more). A snapshot
-    current to 2026-07-06 (not refreshed), read on every call from the release mirror. Licence: CC0 1.0.
+    current to 2026-07-06 (not refreshed), read on every call from the release mirror. License: CC0 1.0.
 
     Args:
         return_as_pandas: Return a pandas DataFrame instead of polars.
@@ -221,7 +221,7 @@ def load_soccer_transfermarkt_clubs(*, return_as_pandas: bool = False) -> pl.Dat
 
     About 800 clubs, each with its league, squad profile and stadium as of its last season in the dataset.
     A snapshot current to 2026-07-06 (not refreshed), read on every call from the release mirror.
-    Licence: CC0 1.0.
+    License: CC0 1.0.
 
     Args:
         return_as_pandas: Return a pandas DataFrame instead of polars.
@@ -261,7 +261,7 @@ def load_soccer_transfermarkt_player_valuations(*, return_as_pandas: bool = Fals
     """Load the CC0 Transfermarkt market-value history: one row per player and valuation date.
 
     About 656,000 valuations, from 2000 to 2026-06-12 (the snapshot is not refreshed), read on every call from
-    the release mirror. Licence: CC0 1.0.
+    the release mirror. License: CC0 1.0.
 
     Args:
         return_as_pandas: Return a pandas DataFrame instead of polars.
@@ -301,7 +301,7 @@ def load_soccer_transfermarkt_transfers(*, return_as_pandas: bool = False) -> pl
     """Load the CC0 Transfermarkt transfers table: one row per player move between clubs, with its fee.
 
     About 175,000 transfers involving the clubs the dataset covers, to the 2025-26 season (the snapshot is
-    current to 2026-07-06 and not refreshed), read on every call from the release mirror. Licence: CC0 1.0.
+    current to 2026-07-06 and not refreshed), read on every call from the release mirror. License: CC0 1.0.
 
     Args:
         return_as_pandas: Return a pandas DataFrame instead of polars.
@@ -341,7 +341,7 @@ def load_soccer_transfermarkt_competitions(*, return_as_pandas: bool = False) ->
     """Load the CC0 Transfermarkt competitions table: the leagues and cups the dataset covers.
 
     65 competitions: first-tier domestic leagues, domestic cups and international club competitions, read
-    on every call from the release mirror. Licence: CC0 1.0.
+    on every call from the release mirror. License: CC0 1.0.
 
     Args:
         return_as_pandas: Return a pandas DataFrame instead of polars.

@@ -23,7 +23,7 @@ What changed from the 2026-07 single-season fit (the late-game flatness, BB-D28 
    NBA the pregame spread through :func:`home_prior` (what :func:`score_win_prob` serves),
    WNBA (no lines in the release) the weekly as-of ratings prior the WNBA release enrichment
    serves (``wnba_win_prob._pregame_probs`` with the same HFA fallback).
-2. Clock. Plays are tagged with :func:`ot_adjusted_seconds` before featurising, the same
+2. Clock. Plays are tagged with :func:`ot_adjusted_seconds` before featurizing, the same
    transform ``score_win_prob`` applies at serve time (overtime plays carry the period clock).
 3. Feature. ``margin_per_sqrt_sec`` = ``score_diff / sqrt(sec_left + 1)`` (the Brownian-motion
    lead-over-remaining-volatility term) lets a tree express "a fixed lead is worth more as time

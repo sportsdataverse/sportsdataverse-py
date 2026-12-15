@@ -583,7 +583,7 @@ ROUTE: Dict[str, Dict[str, str]] = {
     "team": {
         "entity_id": "Team UUID, decoded from the page's tab links (the body does not echo it elsewhere).",
         "name": "Team name from the page banner.",
-        "color": "Team colour from the banner, hex string with its #.",
+        "color": "Team color from the banner, hex string with its #.",
         "logo_url": "URL of the banner's team logo.",
     },
     "players": {
@@ -593,7 +593,7 @@ ROUTE: Dict[str, Dict[str, str]] = {
         "entity_id": "Team UUID the player is rostered with that season.",
         "position_code": "Position code (C, PG, SF, ...), language-independent.",
         "position_name": "Position name in the site's language.",
-        "height": "Height as an integer, centimetres presumed (unit unverified); null when the site gives none.",
+        "height": "Height as an integer, centimeters presumed (unit unverified); null when the site gives none.",
         "status": "Player status in the site's language (Actif, Blesse).",
     },
     "player": {

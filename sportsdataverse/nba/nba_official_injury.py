@@ -22,7 +22,7 @@ The PDF parser is word-position based (``pdfplumber``), not a table extractor:
 2025-26+ reports have no vertical rules, so ``extract_table()`` returns only the
 header there. Column bounds come from the header line repeated on every page;
 a line carrying a player name, a status or ``NOT YET SUBMITTED`` is a row, and
-every other line is a wrapped fragment. Reason cells are vertically centred, so
+every other line is a wrapped fragment. Reason cells are vertically centered, so
 a row with an empty reason owns the fragment just above AND just below it; a
 fragment before the first row of a page continues the previous page's last row.
 Game, matchup and team carry forward across rows and pages. ``x_tolerance=1.5``
@@ -237,7 +237,7 @@ def _claim_adjacent(seq: list[tuple]) -> None:
 
 
 def _attach_reasons(anchors: list[dict[str, Any]], frags: list[tuple], rows: list[dict[str, Any]]) -> None:
-    """Reason cells are vertically centred: a reason-less row owns the fragment just
+    """Reason cells are vertically centered: a reason-less row owns the fragment just
     above and just below it; a fragment before a page's first row continues the
     previous page's last row; leftovers go to the nearest row."""
     seq = sorted(

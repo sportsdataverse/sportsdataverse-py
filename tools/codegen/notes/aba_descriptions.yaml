@@ -1,6 +1,6 @@
 aba_box_players:
   assists: Assists made (the Ass column).
-  blocks: Shots blocked by this player or team (Blck Fv, 'in favour'). Null on did-not-play
+  blocks: Shots blocked by this player or team (Blck Fv, 'in favor'). Null on did-not-play
     rows (played = false).
   blocks_against: Own shots blocked by an opponent (Blck Ag, 'against'). Null on did-not-play
     rows (played = false).
@@ -70,7 +70,7 @@ aba_box_players:
     the site ranks players by. Null on did-not-play rows (played = false).'
 aba_box_teams:
   assists: Assists made (the Ass column).
-  blocks: Shots blocked by this player or team (Blck Fv, 'in favour').
+  blocks: Shots blocked by this player or team (Blck Fv, 'in favor').
   blocks_against: Own shots blocked by an opponent (Blck Ag, 'against').
   fg2_att: 2-point field goals attempted (FG2 A).
   fg2_made: 2-point field goals made (FG2 M).
@@ -222,7 +222,7 @@ aba_game:
   when: Date-and-time line verbatim (English weekday, dd.mm.yyyy, hh:mm, time-zone
     label).
 aba_pbp:
-  action: text without its parenthesised qualifier; see the action table below the
+  action: text without its parenthesized qualifier; see the action table below the
     route. Null on team rows (they print only '(qualifier)') and bare-clock rows.
   away_score: Away score after this event, as home_score.
   clock: Clock in the period, 'mm:ss' REMAINING (counts down from 10:00; overtime
@@ -244,7 +244,7 @@ aba_pbp:
     printed name.'
   player_name: 'Name as the play-by-play prints it: ''SURNAME I'' upper case (the
     trailing ''.'' belongs to the event text on the page and is dropped).'
-  qualifier: The parenthesised part of text (shot type, rebound side, free-throw 'n
+  qualifier: The parenthesized part of text (shot type, rebound side, free-throw 'n
     of m', foul or turnover type); see the qualifier table. Null when the text has
     none.
   season: 'Season END year (2026 = 2025-26): the site''s START-year key sez (25) plus
@@ -281,7 +281,7 @@ aba_player:
   career: The Clubs box, one free-text line per stint, oldest first, joined with ';
     ' ('2021/22 - Texas Legends; 2024-27 - Partizan Mozzart Bet').
   club: Club name of the 'Club:' row.
-  height_cm: Height in centimetres ('185 cm').
+  height_cm: Height in centimeters ('185 cm').
   league: 'League label: aba (ABA League, lea 1) or aba2 (ABA League 2, lea 2), the
     wrapper''s league argument.'
   league_id: 'League code, the site''s lea: 1 = ABA League, 2 = ABA League 2.'
@@ -299,7 +299,7 @@ aba_player:
     the calendar has club names only.'
 aba_player_games:
   assists: Assists made (the Ass column).
-  blocks: Shots blocked by this player or team (Blck Fv, 'in favour').
+  blocks: Shots blocked by this player or team (Blck Fv, 'in favor').
   blocks_against: Own shots blocked by an opponent (Blck Ag, 'against').
   fg2_att: 2-point field goals attempted (FG2 A).
   fg2_made: 2-point field goals made (FG2 M).

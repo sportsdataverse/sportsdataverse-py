@@ -26,4 +26,4 @@ year as the releases stamp it.
 
 These releases were fit before #1137, so their `o_adj_rapm` /
 `d_adj_rapm` still carry the no-intercept offsets (about +11 / -10). The rank tests do not depend
-on the values being centred: they check the grammar (gates, direction, percentile formula, cohort).
+on the values being centered: they check the grammar (gates, direction, percentile formula, cohort).

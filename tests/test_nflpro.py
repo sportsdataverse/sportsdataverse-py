@@ -1,6 +1,6 @@
 """Tests for the NFL Pro (Next Gen Stats) parser and runtime.
 
-The runtime tests pin the two behaviours that were discovered by measuring the
+The runtime tests pin the two behaviors that were discovered by measuring the
 live API and that a caller cannot see for themselves: an unsupported query param
 comes back as HTTP 200 with an empty body, and responses truncate silently at the
 page size.

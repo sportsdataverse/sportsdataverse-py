@@ -3,7 +3,7 @@
 nflfastR's ``aborted_play`` is ``desc`` containing the fixed string ``"Aborted"``
 (``helper_additional_functions.R``, ``clean_pbp``); ``play_type_nfl`` is the NFL feed's raw play type.
 
-* Shield (``nfl_model_pbp``): the feed's own ``playType``, with an intercepted ``PASS`` labelled
+* Shield (``nfl_model_pbp``): the feed's own ``playType``, with an intercepted ``PASS`` labeled
   ``INTERCEPTION`` as nflverse's feed does (every 2024 intercepted pass; 99.94% of 2024 plays agree).
 * ESPN (``espn_nfl_pbp``): no NFL play type in the feed, so a lookup from ESPN ``type.text`` plus the
   processor's own penalty / sack / pass / rush flags, fit on the even seasons 2006-2024 (98.5-99.5% on every

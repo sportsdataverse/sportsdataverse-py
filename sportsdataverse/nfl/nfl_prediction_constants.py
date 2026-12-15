@@ -193,12 +193,12 @@ def nfl_regular_season_weeks(season: int) -> int:
     return 18 if season >= 2021 else 17
 
 
-#: Regular-season games nflverse schedules that never kicked off (2022 week 17 BUF-CIN, cancelled).
+#: Regular-season games nflverse schedules that never kicked off (2022 week 17 BUF-CIN, canceled).
 _NFL_CANCELLED_GAMES = {2022: 1}
 
 
 def nfl_regular_season_games(season: int) -> int:
-    """Regular-season games ``season`` holds (1999 on): teams x games per team / 2, less cancelled games.
+    """Regular-season games ``season`` holds (1999 on): teams x games per team / 2, less canceled games.
 
     31 teams through 2001, 32 from 2002; 16 games a team through 2020, 17 from 2021. Matches the
     nflverse schedule of every season 1999-2025 (2022: 271).

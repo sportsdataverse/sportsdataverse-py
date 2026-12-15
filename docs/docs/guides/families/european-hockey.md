@@ -17,7 +17,7 @@ league.
 | Import from | League | Source |
 |---|---|---|
 | `sportsdataverse.hockey.del_` | DEL (Germany) | the league's public eSports S3 feed |
-| `sportsdataverse.hockey.icehl` | ICE Hockey League (Austria and neighbours) | the same eSports feed family |
+| `sportsdataverse.hockey.icehl` | ICE Hockey League (Austria and neighbors) | the same eSports feed family |
 | `sportsdataverse.hockey.eihl` | Elite Ice Hockey League (UK) | the same eSports feed family |
 | `sportsdataverse.hockey.metal` | Metal Ligaen (Denmark) | the same eSports feed family |
 | `sportsdataverse.hockey.elh` | Czech Extraliga | hokej.cz |

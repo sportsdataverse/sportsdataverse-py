@@ -1020,7 +1020,7 @@ def test_summary_winprobability_empty_for_nhl():
 # Four summary sections are sparse for past games (broadcasts /
 # againstTheSpread / pickcenter / odds — ESPN typically only populates
 # these for live or upcoming games). We capture the cross-league
-# behaviour explicitly so a future regression that breaks any of these
+# behavior explicitly so a future regression that breaks any of these
 # parsers shows up immediately.
 
 

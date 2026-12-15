@@ -65,7 +65,7 @@ def test_fox_events_keep_only_in_window_games() -> None:
 
 
 def test_fox_events_fetch_a_box_only_for_a_played_game() -> None:
-    # A cancelled or postponed game is settled (eventStatus 3) but not final: its box would be empty and,
+    # A canceled or postponed game is settled (eventStatus 3) but not final: its box would be empty and,
     # once stored, never fetched again. It still counts as settled, so the page is not listed again.
     page = Path(__file__).parent / "fixtures/crosswalk_alt/raw/fox/wbb/scores_segment/2021/20201207.json"
     games, _ = xh._fox_events(json.loads(page.read_text()), xh.season_window("wbb", 2021))

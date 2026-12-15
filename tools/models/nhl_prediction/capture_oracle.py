@@ -40,7 +40,7 @@ def _norm_abbr(a: str) -> str:
 
 
 def capture_moneypuck_teams() -> pl.DataFrame:
-    """Fetch MoneyPuck's teams.csv (5on5 situation) and normalise to per-game rates.
+    """Fetch MoneyPuck's teams.csv (5on5 situation) and normalize to per-game rates.
 
     MoneyPuck's plain ``requests`` default User-Agent gets served a data-license
     notice instead of the CSV; a realistic browser User-Agent + Referer resolves

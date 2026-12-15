@@ -169,7 +169,7 @@ A team page (summary tab): the team and its last and next game.
 | `website_id` | Int64 | Site config id the body came from (12 LNB, 14 LNBP, 3 NBL1, 13 El Salvador, 22 Panama, 236 Austria, 326 Montenegro), read from the body's links.self. |
 | `entity_id` | String | Team UUID, decoded from the page's tab links (the body does not echo it elsewhere). |
 | `name` | String | Team name from the page banner. |
-| `color` | String | Team colour from the banner, hex string with its #. |
+| `color` | String | Team color from the banner, hex string with its #. |
 | `logo_url` | String | URL of the banner's team logo. |
 | `previous_fixture_id` | String | Game UUID of the last played game shown on the team page. |
 | `previous_round` | String | Round of the last played game as the site words it (e.g. 30). |

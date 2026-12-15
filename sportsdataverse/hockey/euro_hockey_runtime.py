@@ -76,7 +76,7 @@ def _polite(url: str, min_interval: float = MIN_INTERVAL) -> Iterator[None]:
     host = urlsplit(url).netloc
     with _lock:
         host_lock = _host_locks.setdefault(host, threading.RLock())
-    with host_lock:  # ponytail: requests to one host serialise; that is the rule, not a limitation
+    with host_lock:  # ponytail: requests to one host serialize; that is the rule, not a limitation
         _polite_wait(url, min_interval)
         try:
             yield

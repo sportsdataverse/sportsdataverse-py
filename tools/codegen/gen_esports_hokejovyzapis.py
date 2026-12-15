@@ -362,7 +362,7 @@ DERIVED = {
     "shot_result_id": "Shot result code, the same value as match_shot_resutl_id: 4 = goal (verified); 1, 2 and 3 "
     "(on goal / missed / blocked in the widgets) are unverified.",
     "is_goal": "True when the shot result code is 4 (goal).",
-    "slot": "Line slot, three digits <group><line><position>: group 1 = goalies (101, 102), 2 = defence pairs, "
+    "slot": "Line slot, three digits <group><line><position>: group 1 = goalies (101, 102), 2 = defense pairs, "
     "3 = forward lines.",
     "loser_id": "Player id (playerId key space) of the faceoff loser (DEL spells the key losser, ICEHL looser).",
     "loser_name": "Full name of the faceoff loser.",

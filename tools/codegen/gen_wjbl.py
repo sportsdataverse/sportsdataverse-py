@@ -358,7 +358,7 @@ LOCAL: Dict[str, str] = {
     "away_score": "Away points after the play, parsed from score ('HOME-AWAY'); null on plays that carry no score.",
     "wins": "Wins in the record, parsed from win_lost ('23勝5負' = 23 wins).",
     "losses": "Losses in the record, parsed from win_lost ('23勝5負' = 5 losses).",
-    "player_height_cm": "Height in whole centimetres, parsed from player_height ('179cm').",
+    "player_height_cm": "Height in whole centimeters, parsed from player_height ('179cm').",
     "player_weight_kg": "Weight in whole kilograms, parsed from player_weight ('77kg').",
     "team_comment": "Free text the league shows with the roster (captains and other notes, HTML with <br>), as sent.",
     "coach_id": "Head coach id (coach_id of the site's coach page); the head coach is not in the staff rows.",
@@ -549,7 +549,7 @@ NOTES = [
     "error envelope (AssetFetchError). Coverage: schedules from 1999-2000, box scores from 2013-14, play-by-play and the "
     "period stats from 2018-19 (earlier games answer [] on the /pbp routes: NoDataError). No route carries shot "
     "coordinates.",
-    "Personal data: the organiser's contact details (phones, e-mail) and the player's blood type are never output, and "
+    "Personal data: the organizer's contact details (phones, e-mail) and the player's blood type are never output, and "
     "phone numbers and e-mail addresses inside free text are replaced by [redacted-phone] / [redacted-email]. Do not add "
     "them back. Player bio fields and referee names are public and stay.",
 ]

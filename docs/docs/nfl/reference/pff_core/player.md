@@ -278,7 +278,7 @@ LEGACY (premium.pff.com cookie auth; prefer the pff_api_* Developer API wrappers
 | `dob` | String | Player's date of birth (YYYY-MM-DD). |
 | `draft` | String | Draft-selection details for the player (year, round, pick, and franchise) as returned by the source API, JSON-stringified. |
 | `first_name` | String | Player's first name as the source lists it. |
-| `height` | Float64 | Player's height as the source encodes it (PFF uses feet and inches without a separator, 602 = 6'02"; others use inches or centimetres). |
+| `height` | Float64 | Player's height as the source encodes it (PFF uses feet and inches without a separator, 602 = 6'02"; others use inches or centimeters). |
 | `id` | Float64 | PFF numeric player id, the key of the player-scoped endpoints. |
 | `jersey_number` | String | Jersey number as a string. |
 | `last_name` | String | Player's last name as the source lists it. |

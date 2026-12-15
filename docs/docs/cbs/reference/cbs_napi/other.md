@@ -198,7 +198,7 @@ Get the resource endpoint registry
 | `summary` | String |  |
 | `notes` | String |  |
 | `methods` | String | JSON-encoded list of HTTP verbs the endpoint accepts; every entry in the captured registry allows GET only. |
-| `formats` | String | JSON-encoded list of response serialisations the endpoint can emit, json throughout the captured registry. |
+| `formats` | String | JSON-encoded list of response serializations the endpoint can emit, json throughout the captured registry. |
 | `parameters` | String | JSON-encoded list of parameter descriptors, each carrying name, required, dataType, paramType (path or query), an optional allowedValues enumeration and CBS's own prose description. |
 | `versions_allowed` | String | JSON-encoded list of API versions the endpoint will serve, e.g. ["v1"]. |
 | `versions_current` | String | API version the endpoint serves when the caller does not pin one, e.g. v1. |
@@ -527,8 +527,8 @@ Get a league resource
 | `sport_id` | Int64 |  |
 | `league_type` | String | Single-character CBS classification code for the league; all seventeen captured leagues carry M and CBS does not publish the rest of the code set. |
 | `teams` | String |  |
-| `color_primary` | String | Primary brand colour of the league as six hex digits, inconsistently prefixed with a hash (#003369 for the NFL, 002D72 for MLB); null for the leagues CBS carries no palette for. |
-| `color_secondary` | String | Secondary brand colour of the league as six hex digits, with the same inconsistent hash prefix as color_primary; null where CBS carries no palette. |
+| `color_primary` | String | Primary brand color of the league as six hex digits, inconsistently prefixed with a hash (#003369 for the NFL, 002D72 for MLB); null for the leagues CBS carries no palette for. |
+| `color_secondary` | String | Secondary brand color of the league as six hex digits, with the same inconsistent hash prefix as color_primary; null where CBS carries no palette. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -703,9 +703,9 @@ Get team resources associated to a season
 | `league_id` | Int64 |  |
 | `division_id` | Int64 |  |
 | `ticket_url` | String | StubHub ticket-purchase URL for the team, either a bare /performer/{id} link or a slugged team-tickets link; an empty string for the leagues where CBS carries no StubHub performer. |
-| `color_hex_dex` | String | Six-digit team colour drawn from CBS's own colour index, with no leading hash and an empty string where unset; it can differ slightly from color_primary_hex (96223E against 97233f for the Arizona Cardinals). |
-| `color_primary_hex` | String | Team's primary colour as six hex digits with no leading hash, e.g. 97233f. |
-| `color_secondary_hex` | String | Team's secondary colour as six hex digits with no leading hash, e.g. 000000. |
+| `color_hex_dex` | String | Six-digit team color drawn from CBS's own color index, with no leading hash and an empty string where unset; it can differ slightly from color_primary_hex (96223E against 97233f for the Arizona Cardinals). |
+| `color_primary_hex` | String | Team's primary color as six hex digits with no leading hash, e.g. 97233f. |
+| `color_secondary_hex` | String | Team's secondary color as six hex digits with no leading hash, e.g. 000000. |
 | `players` | String |  |
 | `league` | String |  |
 | `standings` | String | Nested standings sub-resource for the team, JSON-encoded when present; null unless the request asked for it through the endpoint's resources parameter, which defaults to none. |

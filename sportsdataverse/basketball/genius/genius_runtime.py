@@ -25,7 +25,7 @@ host (an org without hosted pages, or an unknown ORG), a recent-games window wit
 with no matches. ``ValueError``: HTTP 400 / 422, a URL that is not a Genius route. ``AssetFetchError``: every other
 failure, which means the answer is unknown, not empty:
 
-* a non-200 (429 / 5xx after three attempts, honouring ``Retry-After``; the HTTP 500 "A website error has occurred"
+* a non-200 (429 / 5xx after three attempts, honoring ``Retry-After``; the HTTP 500 "A website error has occurred"
   page, an intermittent host-side failure), the CloudFront block, a dead connection. A dead connection and a 429 /
   5xx carry ``transient = True``; every other ``AssetFetchError`` is a definitive refusal;
 * an error envelope or a body of the wrong kind (not JSON, an HTML page where JSON was asked, a page cut off before
@@ -103,7 +103,7 @@ def _body_text(resp: Any) -> str:
 
     ``requests`` decodes a ``text/html`` answer without a ``charset`` as ISO-8859-1, which turns the
     UTF-8 pages Genius serves (e.g. French and Greek team and competition names) into mojibake. A
-    declared charset is honoured; bytes that are not valid UTF-8 fall back to ``resp.text``.
+    declared charset is honored; bytes that are not valid UTF-8 fall back to ``resp.text``.
     """
     content = getattr(resp, "content", None)
     headers = getattr(resp, "headers", None) or {}

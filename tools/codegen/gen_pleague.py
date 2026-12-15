@@ -333,7 +333,7 @@ SITE_NOTES = [
     "Unofficial use of a public source: these wrappers read pleagueofficial.com (P. LEAGUE+, Taiwan's men's league), "
     "keyless, behind Cloudflare (the runtime needs curl_cffi: pip install curl_cffi). Release flag: the data release "
     "needs owner sign-off. The site's /user-policy (members' terms, section 11) reserves all content on the site to "
-    "the service and its rights holders and forbids use, copying, adaptation or distribution without authorisation "
+    "the service and its rights holders and forbids use, copying, adaptation or distribution without authorization "
     "(it says nothing about automated access); robots.txt holds only Cloudflare content-signal comment lines with no "
     "Allow, Disallow or Crawl-delay rule. Use for reference only; payloads are not redistributed as release assets. "
     "The runtime waits at least 1 s before every request, retries included.",
@@ -508,7 +508,7 @@ SITE_BY: Dict[str, Dict[str, str]] = {
         "2021-22 rows only; null from 2022-23.",
         "usage_pct": "Usage percentage as the site prints it, 0-100; the standard usage formula reproduces it on only "
         "685 of 3,932 rows, so the formula is unverified. 2020-21 and 2021-22 rows only.",
-        "position": "Position code on some 2020-21 and 2021-22 rows ('G' guard, 'F' forward, 'C' centre); null on the "
+        "position": "Position code on some 2020-21 and 2021-22 rows ('G' guard, 'F' forward, 'C' center); null on the "
         "rest and from 2022-23.",
         "ortg": "Offensive rating: the team's points scored per 100 offensive possessions while the player was on court "
         "(2022-23 on; null before)." + _BOX_NOTE,
@@ -570,7 +570,7 @@ SITE_BY: Dict[str, Dict[str, str]] = {
         f"games (82 phrases plus the blank row; an unseen phrase is refused as layout drift). The code = meaning [Traditional Chinese "
         f"phrase, events]: {ACTION_TABLE}.",
         "action_zh": f"The action phrase as printed, Traditional Chinese (灌籃得分 = dunk, made; '#35 辛巴 灌籃得分' = "
-        f"'#35 {{player}} dunk, made'); blank on an unlabelled row. The 82 observed phrases = action code (events): "
+        f"'#35 {{player}} dunk, made'); blank on an unlabeled row. The 82 observed phrases = action code (events): "
         f"{ACTION_ZH_TABLE}.",
         "action_en": "English meaning of the action code (see action); null for a code outside the observed table.",
         "text_zh": "The whole printed text of the play, e.g. '#35 辛巴 灌籃得分' = '#35 {player} dunk, made'.",
@@ -582,7 +582,7 @@ SITE_BY: Dict[str, Dict[str, str]] = {
         "score_away": "Away score after the play, from the 'A - H' cell (AWAY first, unlike the box); null on plays that "
         "print no score (substitutions, rebounds, jump balls).",
         "score_home": "Home score after the play, from the 'A - H' cell; null when the play prints no score.",
-        "x": "Shot / play x: PERCENT (0-100) of the court LENGTH in the PHYSICAL court frame (not normalised per team): "
+        "x": "Shot / play x: PERCENT (0-100) of the court LENGTH in the PHYSICAL court frame (not normalized per team): "
         "baskets near x = 5 and x = 95, teams swap ends at half-time. The Preciser shot list uses a home-attacks-95 "
         "frame: x_vendor = 100 - x in the halves where the home team attacks x < 50. Null on plays without a "
         "location. Court 28.75 m long.",
@@ -659,10 +659,10 @@ SITE_BY: Dict[str, Dict[str, str]] = {
         "name_en": "Player name in Latin letters.",
         "team_zh": "Current team's short name in Traditional Chinese.",
         "team_en": "Current team's English name.",
-        "position": "Position letter: G guard, F forward, C centre.",
+        "position": "Position letter: G guard, F forward, C center.",
         "nickname": "Nickname (綽號); null when blank.",
         "tenure": "Years of service (年資) as the page prints it, with a prime character ('0‘').",
-        "height_cm": "Height in centimetres (身高).",
+        "height_cm": "Height in centimeters (身高).",
         "weight_kg": "Weight in kilograms (體重).",
         "birthplace_zh": "Birthplace in Traditional Chinese (出生地; a country for foreign players). The date of birth "
         "is dropped on purpose.",
@@ -707,7 +707,7 @@ VENDOR_LOCAL: Dict[str, str] = {
     "team_uuid": _TEAM_UUID,
     "home_team_uuid": _TEAM_UUID,
     "away_team_uuid": _TEAM_UUID,
-    "color": "Team colour as a CSS hex string.",
+    "color": "Team color as a CSS hex string.",
     "logo_url": "Team logo url (photonew.preciser.io/plg/teams/{team uuid}.png).",
     "team_name_zh": "Team full name in Traditional Chinese (臺北富邦勇士 = Taipei Fubon Braves, 桃園璞園領航猿 = Taoyuan "
     "Pauian Pilots, 新竹御頂攻城獅 = Hsinchu Toplus Lioneers, 福爾摩沙夢想家 = Formosa Dreamers, 高雄鋼鐵人 = Kaohsiung "
@@ -744,7 +744,7 @@ VENDOR_BY: Dict[str, Dict[str, str]] = {
         "in the halves where the home team attacks x < 50 (held for 166 of the 168 shots of gid 197 matched to the "
         "play-by-play; one shot differs in y only). Which sideline is y = 0 is unverified. Court 15.25 m wide.",
         "message_zh": "Play text in Traditional Chinese, '{player}(未)投(進){distance}公尺遠的{shot}' = '{player} made / "
-        "missed a {distance} m {shot}'; the distance is in metres and matches x / y.",
+        "missed a {distance} m {shot}'; the distance is in meters and matches x / y.",
         "has_video": "True when the shot has a clip. The clip url is never kept: it carries a vendor access key.",
     },
     "summary_teams": {

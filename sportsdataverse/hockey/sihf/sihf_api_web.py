@@ -2104,7 +2104,7 @@ def sihf_team_attendance(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Team home attendance per season: home games, total and average spectators, average arena capacity and utilisation.
+    """Team home attendance per season: home games, total and average spectators, average arena capacity and utilization.
 
     Endpoint: ``GET https://data.sihf.ch/statistic/api/cms/table``
     Example URL: https://data.sihf.ch/statistic/api/cms/table?alias=teamSpectator&searchQuery=1%2F%2F1&language=en&filterBy=Season&filterQuery=2026

@@ -144,8 +144,8 @@ def test_the_try_folds_onto_its_touchdown_not_onto_the_row_before_it():
 
 
 def test_a_defensive_touchdown_ends_in_the_scoring_teams_frame():
-    """A fumble returned by the defence (``score_pts`` is negative) must be credited to the
-    defence: crediting possession flips the end spot 100 yards and ~14 EPA."""
+    """A fumble returned by the defense (``score_pts`` is negative) must be credited to the
+    defense: crediting possession flips the end spot 100 yards and ~14 EPA."""
     served = summary("final_fbs_6386337")
     home_id, away_id = GAMES["final_fbs_6386337"][2], GAMES["final_fbs_6386337"][3]
     returns = [p for p in plays(served) if p["type"]["text"] == "Fumble Recovery (Opponent) Touchdown"]
@@ -200,7 +200,7 @@ def test_a_trailing_kick_takes_the_end_spot_the_page_states():
     )[0]
     punt = [p for p in plays(served) if p["type"]["text"] == "Punt"][-1]
     assert punt["start"]["yardsToEndzone"] == 44
-    # MUTATION TARGET. ``to_cfbfastr`` flips ``yards_to_goal_end`` into the new offence's frame
+    # MUTATION TARGET. ``to_cfbfastr`` flips ``yards_to_goal_end`` into the new offense's frame
     # only on the arm that can see the next snap, so on the trailing row it hands back **5** --
     # the spot in the PUNTING team's frame. Emitting that verbatim, credited to the punting
     # team, says North Dakota St. ended 5 yards from scoring immediately after punting the ball

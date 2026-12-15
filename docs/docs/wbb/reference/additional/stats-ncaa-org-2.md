@@ -209,7 +209,7 @@ A recursive state machine over three lists: `curr_lineup` (the current
 candidate), `fallback_lineups` (time-matching lineups whose raw events
 did not contain `curr_pbp` -- kept as fallbacks), and `stashed_lineups`
 (lineups pulled from the iterator but not yet stepped into, available for
-future shots). The branch cases (labelled 2.1-2.4 in the Scala):
+future shots). The branch cases (labeled 2.1-2.4 in the Scala):
 
 * **2.1** -- no time-matching lineup left: return the fallbacks.
 * **2.2** -- the next lineup starts *after* the shot: no match, stash it.

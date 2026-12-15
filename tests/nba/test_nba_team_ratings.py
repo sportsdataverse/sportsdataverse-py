@@ -248,7 +248,7 @@ def test_nba_team_ratings_public_entry_point(monkeypatch: pytest.MonkeyPatch) ->
 def test_zero_possession_shell_row_is_dropped() -> None:
     """Twin of the MBB/WBB guard: an all-zero boxscore shell must not reach the fixed point.
 
-    `poss == 0` makes the rating infinite and the league mean the engine centres
+    `poss == 0` makes the rating infinite and the league mean the engine centers
     on infinite with it, so one shell row would take every team non-finite (it
     did, in published mbb_ratings_2011 / wbb_ratings_2015).
     """

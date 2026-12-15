@@ -42,7 +42,7 @@ never carried the offset of the adjusted RAPM releases fit before sportsdatavers
 ``d_adj_rapm`` about +11 / -11, fit without an intercept).
 
 Each value carries ``<m>_se``, a standard error clustered by game: the ridge sandwich
-``(G + aI)^-1 M (G + aI)^-1`` with ``G`` the centred Gram matrix and ``M`` the sum over games of the
+``(G + aI)^-1 M (G + aI)^-1`` with ``G`` the centered Gram matrix and ``M`` the sum over games of the
 outer product of each game's residual score. It measures sampling noise around the shrunk estimate,
 not the shrinkage bias, so a component whose ``_se`` is near its spread across players is noise
 (year over year, WNBA 2024 to 2025, the weakest component, ``d_efg_rapm``, repeats at Spearman 0.13).
@@ -130,7 +130,7 @@ def factor_targets(possessions: pl.DataFrame, pts_per_fga: float) -> pl.DataFram
 def _ridge(X: csr_matrix, Y: np.ndarray, alpha: float, games: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """The intercept-fitted ridge of every column of ``Y`` at one ``alpha``, solved exactly, with game-clustered SEs.
 
-    Centring the sparse design is done on its Gram matrix (``X'X - n m m'``), so the solve is one
+    Centering the sparse design is done on its Gram matrix (``X'X - n m m'``), so the solve is one
     dense ``2P x 2P`` system for all responses: no iterative solver, whose tolerance would break the
     sum of the parts.
 
@@ -156,7 +156,7 @@ def _ridge(X: csr_matrix, Y: np.ndarray, alpha: float, games: np.ndarray) -> tup
     var = np.empty_like(coef)
     cov = np.empty((P, Y.shape[1]))
     for k in range(Y.shape[1]):
-        # each game's score of the centred design, (x_i - m) * e_i summed over its rows
+        # each game's score of the centered design, (x_i - m) * e_i summed over its rows
         # summed by game while sparse: a dense (n, 2P) score is ~2 GB for an NBA season
         score = (by_game @ X.multiply(resid[:, [k]]).tocsr()).toarray() - np.outer(by_game @ resid[:, k], mean)
         lever = inv @ score.T  # (2P, games)

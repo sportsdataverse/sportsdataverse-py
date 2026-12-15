@@ -71,8 +71,8 @@ The current season's games (CMS records, decoded from the schedule page): slug, 
 | `home_team_document_id` | String | Home team: CMS (Strapi) document id (string; stable across drafts and locales). |
 | `home_team_name` | String | Home team: short club name (the teams list's name). |
 | `home_team_code` | String | Display code of the home team (AIK, MoDo, MORA, NVIF, ÖIK), not the StatNet id. |
-| `home_team_main_color_hex` | String | Home team: primary colour (hex). |
-| `home_team_alternate_color_hex` | String | Home team: secondary colour (hex). |
+| `home_team_main_color_hex` | String | Home team: primary color (hex). |
+| `home_team_alternate_color_hex` | String | Home team: secondary color (hex). |
 | `home_team_team_arena` | String | Home team: home arena. |
 | `home_team_arena_address` | String | Home team: postal address of the arena (multi-line, newline-separated). |
 | `home_team_arena_latitude` | Float64 | Home team: arena latitude, decimal degrees. |
@@ -88,8 +88,8 @@ The current season's games (CMS records, decoded from the schedule page): slug, 
 | `away_team_document_id` | String | Away team: CMS (Strapi) document id (string; stable across drafts and locales). |
 | `away_team_name` | String | Away team: short club name (the teams list's name). |
 | `away_team_code` | String | Display code of the away team, not the StatNet id. |
-| `away_team_main_color_hex` | String | Away team: primary colour (hex). |
-| `away_team_alternate_color_hex` | String | Away team: secondary colour (hex). |
+| `away_team_main_color_hex` | String | Away team: primary color (hex). |
+| `away_team_alternate_color_hex` | String | Away team: secondary color (hex). |
 | `away_team_team_arena` | String | Away team: home arena. |
 | `away_team_arena_address` | String | Away team: postal address of the arena (multi-line, newline-separated). |
 | `away_team_arena_latitude` | Float64 | Away team: arena latitude, decimal degrees. |
@@ -176,8 +176,8 @@ One game's CMS record by slug (2025/26 onward): StatNet game number and team ids
 | `home_team_document_id` | String | Home team: CMS (Strapi) document id (string; stable across drafts and locales). |
 | `home_team_name` | String | Home team: short club name (the teams list's name). |
 | `home_team_code` | String | Display code of the home team (AIK, MoDo, MORA, NVIF, ÖIK), not the StatNet id. |
-| `home_team_main_color_hex` | String | Home team: primary colour (hex). |
-| `home_team_alternate_color_hex` | String | Home team: secondary colour (hex). |
+| `home_team_main_color_hex` | String | Home team: primary color (hex). |
+| `home_team_alternate_color_hex` | String | Home team: secondary color (hex). |
 | `home_team_team_arena` | String | Home team: home arena. |
 | `home_team_arena_address` | String | Home team: postal address of the arena (multi-line, newline-separated). |
 | `home_team_arena_latitude` | Float64 | Home team: arena latitude, decimal degrees. |
@@ -193,8 +193,8 @@ One game's CMS record by slug (2025/26 onward): StatNet game number and team ids
 | `away_team_document_id` | String | Away team: CMS (Strapi) document id (string; stable across drafts and locales). |
 | `away_team_name` | String | Away team: short club name (the teams list's name). |
 | `away_team_code` | String | Display code of the away team, not the StatNet id. |
-| `away_team_main_color_hex` | String | Away team: primary colour (hex). |
-| `away_team_alternate_color_hex` | String | Away team: secondary colour (hex). |
+| `away_team_main_color_hex` | String | Away team: primary color (hex). |
+| `away_team_alternate_color_hex` | String | Away team: secondary color (hex). |
 | `away_team_team_arena` | String | Away team: home arena. |
 | `away_team_arena_address` | String | Away team: postal address of the arena (multi-line, newline-separated). |
 | `away_team_arena_latitude` | Float64 | Away team: arena latitude, decimal degrees. |
@@ -423,7 +423,7 @@ Skater stats of a season, one category (column set) per call. Names and StatNet 
 | `season` | `season` | body |  |  | `Y` | Season END year (2026 = 2025/26); the site's START-year key is sent as season - 1. Omitted = the season in progress. Stats and standings start in 2005/06 (2006). |
 | `phase` | `phase` | body |  |  | `Y` | Game type: HA regular season, HAPlayoff playoffs, HAkval playout (relegation series). |
 | `categories` | `category` | body |  |  | `Y` | Stats category (column set), one of summary, points, goals, time_on_ice, power_play, penalty_kill, equal_strength, penalties, plus_minus, faceoffs, offensive, defensive, shootouts, corsi_fenwick_pdo. Anything else answers zero rows. |
-| `position` | `position` | body |  |  | `Y` | Position filter (back = defence). |
+| `position` | `position` | body |  |  | `Y` | Position filter (back = defense). |
 | `ages` | `ages` | body |  |  | `Y` | Age-group filter. |
 | `team_side` | `team_side` | body |  |  | `Y` | Home / away split. |
 | `team` | `team` | body |  |  | `Y` | Team filter: all, or one team of the site's filter list (values not probed). |
@@ -667,7 +667,7 @@ Current-season top 25 of one metric, with the StatNet player id (the only stats 
 | `team_code` | String | Display code of the team (AIK, MoDo, MORA, NVIF, ÖIK), not the StatNet id. |
 | `team_statnet_id` | String | StatNet team id (AIK, MODO, MIK, NYB, OSIK), not the display code. |
 | `jersey_number` | Int64 | Jersey number of the player. |
-| `position` | String | Playing position: F forward, D defence (G goalkeeper on goalie metrics). |
+| `position` | String | Playing position: F forward, D defense (G goalkeeper on goalie metrics). |
 | `metric` | String | Metric code (echo of the request metric). |
 | `metric_value` | String | Value of the metric (a count, a percentage or a clock, as text). |
 | `player_statnet_id` | Int64 | StatNet player id (the same id space as SHL's isa id, verified on one player). |
@@ -679,7 +679,7 @@ Current-season top 25 of one metric, with the StatNet player id (the only stats 
 | `headshot_medium` | String | Medium headshot URL. |
 | `team_logo` | String | Logo URL of the player's team. |
 | `team_name` | String | Team label as shown on the card (the display team code). |
-| `team_main_color` | String | Team primary colour (hex). |
+| `team_main_color` | String | Team primary color (hex). |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -725,11 +725,11 @@ One team's players from the CMS directory: CMS ids, position, jersey, birth date
 | `headshots_small` | String | Headshot URL (small rendition). |
 | `headshots_thumb` | String | Headshot URL (thumb rendition). |
 | `headshots_medium` | String | Headshot URL (medium rendition). |
-| `position_code` | String | Playing position code (CE centre, LW left wing, ...); positionName spells it out in English. |
+| `position_code` | String | Playing position code (CE center, LW left wing, ...); positionName spells it out in English. |
 | `jersey_number` | Int64 | Jersey number of the player. |
 | `birth_date` | String | Birth date, YYYY-MM-DD. |
 | `country` | String | Nationality, IOC/ISO alpha-3 code (SWE, NOR). |
-| `height` | Int64 | Player height in centimetres. |
+| `height` | Int64 | Player height in centimeters. |
 | `weight` | Int64 | Player weight in kilograms. |
 | `shoots` | String | Shoots / catches: L or R. |
 | `youth_team` | String | Youth (development) club. |
@@ -740,7 +740,7 @@ One team's players from the CMS directory: CMS ids, position, jersey, birth date
 | `team_cms_id` | Int64 | CMS (Strapi) record id of the team (81 = AIK). |
 | `team_document_id` | String | CMS (Strapi) document id of the team. |
 | `team_code` | String | Display code of the team (AIK, MoDo, MORA, NVIF, ÖIK), not the StatNet id. |
-| `team_main_color_hex` | String | Primary colour of the team (hex). |
+| `team_main_color_hex` | String | Primary color of the team (hex). |
 | `team_name` | String | Team label as shown on the card (the display team code). |
 | `team_logo_url` | String | Logo URL of the team. |
 

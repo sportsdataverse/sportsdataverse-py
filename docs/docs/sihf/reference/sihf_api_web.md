@@ -60,7 +60,7 @@ toc_max_heading_level: 2
 | [sihf_team_faceoffs](sihf_api_web/team.md#sihf_team_faceoffs) | Team faceoffs per season: taken, won, lost, per game, and win percentage overall and by zone. |
 | [sihf_team_faceoffs_by_zone](sihf_api_web/team.md#sihf_team_faceoffs_by_zone) | Team faceoffs by zone (offensive, neutral, defensive) per season: taken, won, lost and win percentage. |
 | [sihf_team_faceoffs_by_zone_per_game](sihf_api_web/team.md#sihf_team_faceoffs_by_zone_per_game) | Team faceoffs by zone (offensive, neutral, defensive) per game: taken, won and lost. |
-| [sihf_team_attendance](sihf_api_web/team.md#sihf_team_attendance) | Team home attendance per season: home games, total and average spectators, average arena capacity and utilisation. |
+| [sihf_team_attendance](sihf_api_web/team.md#sihf_team_attendance) | Team home attendance per season: home games, total and average spectators, average arena capacity and utilization. |
 
 ## Other
 

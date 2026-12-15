@@ -240,7 +240,7 @@ endpoints:
     - back
     - goalkeeper
     default: all
-    description: Position filter (back = defence).
+    description: Position filter (back = defense).
     name: position
     query_key: position
     type: str

@@ -142,7 +142,7 @@ endpoints:
   path: /TeamById
   returns_schema: native/ibba/team
   short: team
-  summary: 'One team-season: standings line and club profile (colours, sponsors, social
+  summary: 'One team-season: standings line and club profile (colors, sponsors, social
     links, arena id).'
 - example_args:
     season: 2026

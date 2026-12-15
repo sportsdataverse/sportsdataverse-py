@@ -30,7 +30,7 @@ on:
 concurrency:
   # PR runs get their own group, so a PR can never displace a queued publishing run on main.
   group: ${{ github.event_name == 'pull_request' && format('docs-index-pr-{0}', github.ref) || 'docs-index' }}
-  # never cancel mid-publish: a cancelled run could leave a mismatched gz/manifest pair
+  # never cancel mid-publish: a canceled run could leave a mismatched gz/manifest pair
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:

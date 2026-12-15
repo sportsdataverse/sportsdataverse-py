@@ -180,7 +180,7 @@ pff_api_team_summary(franchise_id=7, league='nfl', season=2022)
 
 ## pff_api_team_directory
 
-The league's teams for a season, with ids, slugs, colours and groups
+The league's teams for a season, with ids, slugs, colors and groups
 
 **Endpoint URL:** `GET https://api.pff.com/v2/{league}/teams`
 
@@ -203,8 +203,8 @@ The league's teams for a season, with ids, slugs, colours and groups
 | `city` | String | City or place name PFF lists for the team (e.g. "Arizona"); null when PFF has none. |
 | `nickname` | String | Team nickname (e.g. "Cardinals"); null when PFF has none. |
 | `abbreviation` | String | Short display code for the team (e.g. "ARZ"): the directory's short code when it has one, else PFF's abbreviation; null when neither exists. |
-| `primary_color` | String | Team primary colour as a hex string (e.g. "#97233f"); null when PFF has no colours for the team. |
-| `secondary_color` | String | Team secondary colour as a hex string (e.g. "#ffffff"); null when PFF has no colours for the team. |
+| `primary_color` | String | Team primary color as a hex string (e.g. "#97233f"); null when PFF has no colors for the team. |
+| `secondary_color` | String | Team secondary color as a hex string (e.g. "#ffffff"); null when PFF has no colors for the team. |
 | `group_ids` | String | Ids of the conference, division or tier groups the team belongs to, joined with ";" (e.g. "6;10"); they resolve against the groups list in the raw response. Empty string for none. |
 
 **`return_parsed=False`** — The decoded JSON body. /v1 routes return the Premium Stats envelope (`{report_slug: rows}`); /v2 routes return `{..meta.., columns, rows}`..

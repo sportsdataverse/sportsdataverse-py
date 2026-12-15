@@ -140,7 +140,7 @@ class TestValidateBoxScore:
         #
         # DELIBERATE DIVERGENCE FROM THE SCALA ORACLE. Upstream
         # ExtractorUtils.scala treats this as bad_lineup and rejects the game;
-        # this test asserted that behaviour. Rejecting is catastrophic rather
+        # this test asserted that behavior. Rejecting is catastrophic rather
         # than cautious, because every game a team plays carries the same
         # roster -- so one colliding pair deleted the team's ENTIRE season from
         # `lineups`, `matchup_stints` and `possessions`. Measured across
@@ -191,7 +191,7 @@ class TestSiblingDisambiguation:
         assert len(set(codes)) == 3, codes
 
     def test_identical_full_names_still_raise(self):
-        """A true ambiguity is NOT a coding artefact -- it must still fail."""
+        """A true ambiguity is NOT a coding artifact -- it must still fail."""
         out = validate_box_score(_TEAM, ["Smith, John", "Smith, John"])
         # build_sub_error returns a bare ParseError, not a list of them.
         assert isinstance(out, ParseError), type(out)

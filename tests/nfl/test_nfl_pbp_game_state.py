@@ -196,7 +196,7 @@ def test_timeouts_reset_at_the_start_of_the_second_half(frame):
 
 def test_decision_views_carry_home_favoured_positive_spread_line(run):
     # DraftKings: JAX (home) -8.5. nflverse spread_line is positive when the home
-    # team is favoured (the convention the nfl4th models were trained on).
+    # team is favored (the convention the nfl4th models were trained on).
     _, out, seen = run
     assert np.ravel(out["homeTeamSpread"]).tolist() == [8.5]
     assert seen["fourth"] and seen["two_pt"]

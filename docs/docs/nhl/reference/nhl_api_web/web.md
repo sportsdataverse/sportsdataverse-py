@@ -39,8 +39,8 @@ Pull the play-by-play feed for one NHL game.
 | `details_event_owner_team_id` | Int64 | NHL api-web team identifier for the team credited with or responsible for the play event in the play-by-play feed. |
 | `details_losing_player_id` | Int64 | NHL api-web player identifier for the skater who lost the faceoff on a faceoff event in the play-by-play feed. |
 | `details_winning_player_id` | Int64 | NHL api-web player identifier for the skater who won the faceoff on a faceoff event in the play-by-play feed. |
-| `details_x_coord` | Float64 | Horizontal rink coordinate (feet from centre ice, positive toward right side) of the play event location in the NHL api-web play-by-play feed. |
-| `details_y_coord` | Float64 | Vertical rink coordinate (feet from centre ice, positive toward one end) of the play event location in the NHL api-web play-by-play feed. |
+| `details_x_coord` | Float64 | Horizontal rink coordinate (feet from center ice, positive toward right side) of the play event location in the NHL api-web play-by-play feed. |
+| `details_y_coord` | Float64 | Vertical rink coordinate (feet from center ice, positive toward one end) of the play event location in the NHL api-web play-by-play feed. |
 | `details_zone_code` | String | Ice zone where the play event occurred, coded as 'O' (offensive), 'D' (defensive), or 'N' (neutral) relative to the event owner team in the play-by-play feed. |
 | `details_shot_type` | String | Classification of the shot attempt (e.g., wrist shot, slap shot, backhand, deflection) as provided in the NHL api-web play-by-play details. |
 | `details_shooting_player_id` | Int64 | NHL api-web player identifier for the skater who took the shot on a shot-on-goal, missed-shot, or blocked-shot event in the play-by-play feed. |

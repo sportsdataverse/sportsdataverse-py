@@ -124,7 +124,7 @@ All plays from the requested games/seasons, concatenated with schema-union seman
 | `homeTeamNameAlt` | String | ESPN's home-team NameAlt for the game, stamped on every play. |
 | `awayTeamNameAlt` | String | ESPN's away-team NameAlt for the game, stamped on every play. |
 | `gameSpread` | Float64 | Point spread used as an input to the win-probability model. |
-| `homeFavorite` | Boolean | True when the home team was favoured by the spread. |
+| `homeFavorite` | Boolean | True when the home team was favored by the spread. |
 | `gameSpreadAvailable` | Boolean | True when a spread was available for the game. |
 | `overUnder` | Float64 | Over/under total used as a model input. |
 | `roof` | String | One of 'dome', 'outdoors', 'closed', 'open' indicating indicating the roof status of the stadium the game was played in. (Source: Pro-Football-Reference) |

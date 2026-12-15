@@ -336,7 +336,7 @@ Play-by-play events with shot coordinates (2023/24 on).
 | `variant_g_m_time` | String | Game-misconduct minutes in the penalty. Numeric value sent as a string. |
 | `variant_m_p_time` | String | Match-penalty minutes. Numeric value sent as a string. |
 | `variant_description` | String | Text description (penalty, media). |
-| `offence` | String | Penalty offence code (e.g. CROSS, HOOK, TRIP). |
+| `offence` | String | Penalty offense code (e.g. CROSS, HOOK, TRIP). |
 | `did_render_in_penalty_shot` | Boolean | Whether the penalty led to a penalty shot. |
 | `home_goals` | Int64 | Home goals after this event (running score). |
 | `away_goals` | Int64 | Away goals after this event (running score). |
@@ -478,7 +478,7 @@ Player head-to-head for a matchup.
 | `position_code` | String | Position code (GK, D, F; CE / LW / RW in stats rows); N/A when unknown. |
 | `age_value` | Int64 | Age of the player in whole years. |
 | `age_format` | String | Unit of value: years. |
-| `height_value` | Int64 | Height of the player in centimetres. |
+| `height_value` | Int64 | Height of the player in centimeters. |
 | `height_format` | String | Unit of value: cm. |
 | `weight_value` | Int64 | Weight of the player in kilograms. |
 | `weight_format` | String | Unit of value: kg. |
@@ -607,7 +607,7 @@ Current roster of a team, grouped by position.
 
 | col_name | type | description |
 |---|---|---|
-| `position` | String | Position group label: Målvakter = goalkeepers, Backar = defencemen, Forwards. |
+| `position` | String | Position group label: Målvakter = goalkeepers, Backar = defensemen, Forwards. |
 | `position_code` | String | Position code (GK, D, F; CE / LW / RW in stats rows); N/A when unknown. |
 | `player_type` | String | Roster role of the player (unverified). |
 | `gender` | String | Sex of the athlete or team (male / female). |

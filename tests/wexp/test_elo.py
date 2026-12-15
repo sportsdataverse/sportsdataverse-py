@@ -178,7 +178,7 @@ def test_elo_season_start_target_ignores_this_seasons_games_and_old_teams():
 
     def season_two(margin: float, switcher_conf: str) -> pl.DataFrame:
         # week 1: a cross-conference game whose result must not reach A7's target;
-        # week 2: A7's first game, and A2 (an "A" team last season) now labelled B
+        # week 2: A7's first game, and A2 (an "A" team last season) now labeled B
         s2 = pl.DataFrame(
             {
                 "game_id": ["w1", "w2", "w3"],
@@ -393,7 +393,7 @@ def test_elo_predictor_carries_the_fallback_columns():
 
 def test_elo_division_label_follows_last_season():
     # every conference is one team (too small), so the division decides. X beats Y in seasons 1-2;
-    # X0 plays season 2 labelled Y, so in season 3 it shares Y0's target (the Y mean, below init).
+    # X0 plays season 2 labeled Y, so in season 3 it shares Y0's target (the Y mean, below init).
     # A stale label would put X0 in X, whose six other teams are too few: init, not the Y mean.
     rows = []
     for season in (1, 2):

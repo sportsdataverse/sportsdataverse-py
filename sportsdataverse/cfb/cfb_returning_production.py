@@ -162,7 +162,7 @@ _RETURNING_SCHEMA: dict[str, pl.PolarsDataType] = {
     #: the ESPN box (2004 alone). Back-tested against 2005, where both sources
     #: exist, the play-text route tracks the box route at r=0.73 with a -0.085
     #: bias: it ranks teams well but reads systematically LOW, so a consumer
-    #: comparing 2004 against its neighbours on level must filter on this.
+    #: comparing 2004 against its neighbors on level must filter on this.
     "is_estimated": pl.Boolean,
 }
 
@@ -750,7 +750,7 @@ def _with_defense_source(prod_prev: pl.DataFrame, season: int) -> tuple[pl.DataF
 
     2014+ reads play participants, 2004-2013 play-by-play splash ids. When that
     source yields nothing (a missing release), the box's own defense is kept and
-    labelled ``"box"`` rather than silently dropping defense.
+    labeled ``"box"`` rather than silently dropping defense.
     """
     if season >= _PARTICIPANTS_FLOOR:
         defense, basis = _defense_from_participants(season), "participants"
@@ -789,7 +789,7 @@ def cfb_returning_production(
         is parsed from CFBD play text because ESPN's player box starts in 2004.
         Back-tested on 2005, where both sources exist, that route tracks the box
         route at r=0.73 (MAE 0.11) but reads about 0.085 LOW. It ranks teams
-        well; it is not on the same level as its neighbours, so filter on this
+        well; it is not on the same level as its neighbors, so filter on this
         flag before comparing 2004 against another season. 2004 also carries a
         null ``def_returning`` -- 2003 play text has no defensive ids.
 

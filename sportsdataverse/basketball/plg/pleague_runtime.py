@@ -9,7 +9,7 @@ the play-by-play, JSON whose ``data`` is an HTML table). Measured against the li
   fetched with ``curl_cffi`` (``impersonate="chrome"``; an optional dependency, ``pip install curl_cffi`` or
   ``sportsdataverse[all]``). The shared ``basketball_runtime.SESSION`` is a ``requests`` session, so this runtime waits
   its turn itself: **every attempt, retries included, calls** ``_polite_wait`` (at least 1 s per host). 429 / 502 /
-  503 / 504 are retried (three attempts, ``Retry-After`` honoured on 429 / 503); 500 is **not** (the site answers 500
+  503 / 504 are retried (three attempts, ``Retry-After`` honored on 429 / 503); 500 is **not** (the site answers 500
   for an unknown id). ``robots.txt`` is only Cloudflare content-signal comment lines: no ``Crawl-delay``, nothing
   disallowed.
 * **Season key.** The site names seasons by slug (``"2024-25"``). The public key is the END year: ``season=2025`` ->
@@ -122,7 +122,7 @@ def _retry_after(resp: Any) -> float:
 def _fetch(url: str, params: Optional[Dict[str, Any]] = None) -> Any:
     """The final response of a request; EVERY attempt waits its turn, 429 / 502 / 503 / 504 retry.
 
-    ``Retry-After`` is honoured on 429 and 503. A connection failure that outlives the attempts is an
+    ``Retry-After`` is honored on 429 and 503. A connection failure that outlives the attempts is an
     ``AssetFetchError`` naming only the exception class.
     """
     for attempt in range(ATTEMPTS):

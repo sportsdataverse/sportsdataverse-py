@@ -308,7 +308,7 @@ Load the draft-combine summary table (`nba_stats_draft_combine`, `draftcombinest
 Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_stats_draft_combine
 
 One row per combine participant: measurements, athletic testing and the
-shooting drills summarised as `"made-attempted"` text.
+shooting drills summarized as `"made-attempted"` text.
 
 **Parameters**
 

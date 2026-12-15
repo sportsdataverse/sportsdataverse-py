@@ -31,7 +31,7 @@ One match's header (the same body as nbl_rosetta_match): status, scores, venue, 
 
 | col_name | type | description |
 |---|---|---|
-| `org` | String | Organisation the row belongs to: nbl, wnbl or nbl1. From the row's competition, else from the request. |
+| `org` | String | Organization the row belongs to: nbl, wnbl or nbl1. From the row's competition, else from the request. |
 | `match_id` | String | DataCore fixture id (UUID v1); equal to `id`. |
 | `match_status` | String | Status of the match in Rosetta's words (complete for a finished game): box score and play-by-play of any other status are partial. |
 | `start_time_datetime` | String | Tip-off, UTC; same value as start_time. |

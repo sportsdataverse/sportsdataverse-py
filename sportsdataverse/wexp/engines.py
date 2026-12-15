@@ -1095,7 +1095,7 @@ def build_predictor(
                 z=params.get("z", 400.0),
                 hfa=params.get("hfa", 65.0),
                 carryover=carryover,
-                # option A (2026-12-03): regress toward the conference mean, a small or unlabelled conference
+                # option A (2026-12-03): regress toward the conference mean, a small or unlabeled conference
                 # toward the division mean; the oracle must carry the group columns
                 # (cfb_market_oracle_from_lines(group_columns=True))
                 season_start_group="conference" if config.prior == "carryover_conference" else None,

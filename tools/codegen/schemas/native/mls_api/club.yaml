@@ -35,76 +35,76 @@ columns:
 - description: Stadium name
   name: stadium_name
   type: character
-- description: 'Primary club colour: club colour name.'
+- description: 'Primary club color: club color name.'
   name: club_color_one_club_color
   type: character
-- description: 'Primary club colour: club colour as an RGB hex string.'
+- description: 'Primary club color: club color as an RGB hex string.'
   name: club_color_one_club_color_rgb
   type: character
-- description: 'Secondary club colour: club colour name.'
+- description: 'Secondary club color: club color name.'
   name: club_color_two_club_color
   type: character
-- description: 'Secondary club colour: club colour as an RGB hex string.'
+- description: 'Secondary club color: club color as an RGB hex string.'
   name: club_color_two_club_color_rgb
   type: character
-- description: 'Tertiary club colour: club colour name.'
+- description: 'Tertiary club color: club color name.'
   name: club_color_three_club_color
   type: character
-- description: 'Tertiary club colour: club colour as an RGB hex string.'
+- description: 'Tertiary club color: club color as an RGB hex string.'
   name: club_color_three_club_color_rgb
   type: character
-- description: 'First-choice kit: main shirt colour name.'
+- description: 'First-choice kit: main shirt color name.'
   name: shirt_one_shirt_main_color
   type: character
-- description: 'First-choice kit: main shirt colour as an RGB hex string.'
+- description: 'First-choice kit: main shirt color as an RGB hex string.'
   name: shirt_one_shirt_main_color_rgb
   type: character
-- description: 'First-choice kit: secondary shirt colour name.'
+- description: 'First-choice kit: secondary shirt color name.'
   name: shirt_one_shirt_secondary_color
   type: character
-- description: 'First-choice kit: secondary shirt colour as an RGB hex string.'
+- description: 'First-choice kit: secondary shirt color as an RGB hex string.'
   name: shirt_one_shirt_secondary_color_rgb
   type: character
-- description: 'First-choice kit: shirt-number colour name.'
+- description: 'First-choice kit: shirt-number color name.'
   name: shirt_one_shirt_number_color
   type: character
-- description: 'First-choice kit: shirt-number colour as an RGB hex string.'
+- description: 'First-choice kit: shirt-number color as an RGB hex string.'
   name: shirt_one_shirt_number_color_rgb
   type: character
-- description: 'Second-choice kit: main shirt colour name.'
+- description: 'Second-choice kit: main shirt color name.'
   name: shirt_two_shirt_main_color
   type: character
-- description: 'Second-choice kit: main shirt colour as an RGB hex string.'
+- description: 'Second-choice kit: main shirt color as an RGB hex string.'
   name: shirt_two_shirt_main_color_rgb
   type: character
-- description: 'Second-choice kit: secondary shirt colour name.'
+- description: 'Second-choice kit: secondary shirt color name.'
   name: shirt_two_shirt_secondary_color
   type: character
-- description: 'Second-choice kit: secondary shirt colour as an RGB hex string.'
+- description: 'Second-choice kit: secondary shirt color as an RGB hex string.'
   name: shirt_two_shirt_secondary_color_rgb
   type: character
-- description: 'Second-choice kit: shirt-number colour name.'
+- description: 'Second-choice kit: shirt-number color name.'
   name: shirt_two_shirt_number_color
   type: character
-- description: 'Second-choice kit: shirt-number colour as an RGB hex string.'
+- description: 'Second-choice kit: shirt-number color as an RGB hex string.'
   name: shirt_two_shirt_number_color_rgb
   type: character
-- description: 'Third-choice kit: main shirt colour name.'
+- description: 'Third-choice kit: main shirt color name.'
   name: shirt_three_shirt_main_color
   type: character
-- description: 'Third-choice kit: main shirt colour as an RGB hex string.'
+- description: 'Third-choice kit: main shirt color as an RGB hex string.'
   name: shirt_three_shirt_main_color_rgb
   type: character
-- description: 'Third-choice kit: secondary shirt colour name.'
+- description: 'Third-choice kit: secondary shirt color name.'
   name: shirt_three_shirt_secondary_color
   type: character
-- description: 'Third-choice kit: secondary shirt colour as an RGB hex string.'
+- description: 'Third-choice kit: secondary shirt color as an RGB hex string.'
   name: shirt_three_shirt_secondary_color_rgb
   type: character
-- description: 'Third-choice kit: shirt-number colour name.'
+- description: 'Third-choice kit: shirt-number color name.'
   name: shirt_three_shirt_number_color
   type: character
-- description: 'Third-choice kit: shirt-number colour as an RGB hex string.'
+- description: 'Third-choice kit: shirt-number color as an RGB hex string.'
   name: shirt_three_shirt_number_color_rgb
   type: character
 kind: dataframe

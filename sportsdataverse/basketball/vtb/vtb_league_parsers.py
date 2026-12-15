@@ -195,7 +195,7 @@ def parse_vtb_league_matches(
         One row per match: ids (``match_id``, ``phase_id``, ``hosting_team_id``, ``venue_id``), the competition, stage and
         match number, status and times, the venue, the home and away team (id, score as an integer, name, code, region in
         English and Russian), the quarter points (``home_q1`` ... ``away_q4``, overtime points summed into ``home_ot`` /
-        ``away_ot``, and the raw ``points_by_quarters`` as a JSON string) and the site's subtitle and label. Cancelled
+        ``away_ot``, and the raw ``points_by_quarters`` as a JSON string) and the site's subtitle and label. Canceled
         games stay in the list with score 0. Zero rows for an empty or malformed body.
 
     Raises:

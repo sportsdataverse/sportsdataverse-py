@@ -342,7 +342,7 @@ def mine_item_list(txt_path: Path) -> dict[str, str]:
 
 
 # ---------------------------------------------------------------------------
-# YAML serialisation helpers
+# YAML serialization helpers
 # ---------------------------------------------------------------------------
 
 

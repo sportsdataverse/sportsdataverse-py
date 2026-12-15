@@ -182,7 +182,7 @@ joined.filter(pl.col("x").is_not_null()).head()
 Aggregate bigballR-contract play-by-play into per-player box stats.
 
 Port of bigballR `get_player_stats` (`all_functions.R:2810-3177`) +
-its `get_mins` helper (`:3240-3263`). Counting stats are summarised
+its `get_mins` helper (`:3240-3263`). Counting stats are summarized
 per (game, team, player), assists counted from `player_2`, minutes and
 offensive possessions derived from the ten on-court columns, and rates
 (FG%, TS%, eFG%, rim/mid splits, ...) computed from the counters and
@@ -388,7 +388,7 @@ given lineup always occupies the same columns.
 | `away_score` | Int64 | Away team's score on the possession's first event row (the page's running score after that event). |
 | `pts` | Int64 | Points scored on the possession, summing shot_value (3, 2, or 1 for a free throw) over its made shots. |
 | `is_assisted` | Int64 | Count of the possession's events that carry a second player (player_2), usually 0 or 1 -- a count, not a flag, kept from bigballR's get_possessions for parity. |
-| `is_transition` | Int64 | 1 when the possession is a transition possession, else 0: its first event (a steal or a shot type, or a foul in the possessing team's favour) came within 10 seconds of the possession start and the previous possession ended on a terminal event. Null when any event of the possession has no flag. |
+| `is_transition` | Int64 | 1 when the possession is a transition possession, else 0: its first event (a steal or a shot type, or a foul in the possessing team's favor) came within 10 seconds of the possession start and the previous possession ended on a terminal event. Null when any event of the possession has no flag. |
 | `is_garbage_time` | Int64 | 1 when any event of the possession falls in garbage time, else 0. Garbage time starts at the first event with a margin of 25+ inside the last 10 minutes of regulation (or later), 20+ inside the last 5 or 15+ inside the last 2, while at most 3 of the two teams' 10 starters are on the floor, and lasts to the end of the game. Null when any event has no flag. |
 | `start_event_type` | String | Event type of the play immediately before the possession's first event (what started it, e.g. a defensive rebound or a made basket). Null for a game's first possession (fix_cross_game_leak=True, the default). |
 | `first_shot_time` | Int64 | Seconds into the possession (poss_length) at its first field-goal attempt; null when the possession had no shot. |

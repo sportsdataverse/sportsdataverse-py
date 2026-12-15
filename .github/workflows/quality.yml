@@ -297,7 +297,7 @@ jobs:
           color = "brightgreen" if hand >= 90 else "green" if hand >= 80 else "yellow" if hand >= 70 else "orange"
           badges = {
               "coverage.json": {"label": "coverage", "message": f"{hand:.1f}%", "color": color},
-              # Not gated, so a neutral colour: the whole package, generated code included.
+              # Not gated, so a neutral color: the whole package, generated code included.
               "coverage-all.json": {"label": "coverage (all, incl. generated)", "message": f"{total:.1f}%", "color": "informational"},
           }
           for name, body in badges.items():
@@ -344,14 +344,14 @@ jobs:
     # 250 rows (avg 12.0); N=11 would give 8.7. The owner chose 8 shards with a 20-min timeout: fewer
     # runners held at once over the fastest feedback. Add a shard or raise the timeout when the slowest
     # shard nears ~16 min. 10-21: the providers sync (#962, 386 rows) ran shard 8 to the 20-min limit
-    # (48 rows, finished OK at 20:08 and was cancelled), so the timeout went to 30 at 8 shards, keeping
+    # (48 rows, finished OK at 20:08 and was canceled), so the timeout went to 30 at 8 shards, keeping
     # the runner count; at ~22 s/row that holds to roughly 600 rows.
     # 10-21: the main -> providers sync brought the registry to 574 rows, so the matrix went to 10
     # shards, keeping the 30-min timeout.
     # 10-22: the main -> nfl sync (#982) brought it to 661 rows and shard 1/10 hit the 30-min limit
     # (every row it reached was killed), so the matrix went to 12 shards (~55 rows each).
     # 10-25: at 714 rows (~71/shard) shard 1 finished at 30m05s on run 40176467860 ("70 killed,
-    # 0 survived") and was cancelled by the limit at 10 shards. Timeout -> 45; with the 12 shards above
+    # 0 survived") and was canceled by the limit at 10 shards. Timeout -> 45; with the 12 shards above
     # (~22 s/row) that holds to roughly 1,400 rows.
     # 2026-11-30: nightly (schedule) and on demand, not on every merge -- on merges it was 61% of all
     # runner minutes (12 shards x ~34 min) and 24% of shards went red on main, after the merge. A PR now
@@ -393,11 +393,11 @@ jobs:
 
   nightly-red:
     # The nightly jobs no longer gate a merge, so a red one opens (or comments on) a single tracking
-    # issue labelled `nightly:red` instead of waiting for someone to read the Actions tab.
+    # issue labeled `nightly:red` instead of waiting for someone to read the Actions tab.
     name: nightly red -> tracking issue
     needs: [coverage, mutants]
     # != 'success', not == 'failure': a job or shard that hits timeout-minutes ends `cancelled`, and the
-    # matrix result with it. !cancelled() still skips a run cancelled as a whole.
+    # matrix result with it. !cancelled() still skips a run canceled as a whole.
     if: ${{ !cancelled() && github.event_name == 'schedule' && (needs.coverage.result != 'success' || needs.mutants.result != 'success') }}
     runs-on: ubuntu-latest
     permissions:

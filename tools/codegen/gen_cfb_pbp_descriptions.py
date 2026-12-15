@@ -19,7 +19,7 @@ Verified while writing (see the module for line refs):
     second level 0.5*(adj-3) (CFB; NFL used adj-4, half a yard short of the carry).
   * opportunity_run WAS `rush AND yards <= 4` -- the inverse of the cfbfastR
     oracle. FIXED (2026-08) to `rush AND yards >= 4`; the column descriptions
-    scope the old behaviour to assets published before that fix.
+    scope the old behavior to assets published before that fix.
   * opp_highlight_yards was consequently identically 0 in every published row
     (verified across 162,950 plays in 2024): the inverted gate required <=4
     rushing yards while highlight_yards only accrues at >=4, so the two could
@@ -124,7 +124,7 @@ STATIC: dict[str, str] = {
     "overUnderAvailable": (
         "False when overUnder is the 55.5 default (the line had a spread and no total), True for a market total; null when an odds_override did not say. Absent from releases built before the column existed."
     ),
-    "homeFavorite": "True when the home team was favoured by the spread.",
+    "homeFavorite": "True when the home team was favored by the spread.",
     # --- game / clock metadata --------------------------------------------
     "playType": "ESPN's play-type label for the play.",
     "period.number": "Period (quarter) number in which the play occurred.",

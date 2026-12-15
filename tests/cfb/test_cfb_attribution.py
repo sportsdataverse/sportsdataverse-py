@@ -1051,7 +1051,7 @@ def test_penalty_side_three_letter_consonant_skeleton():
             },
             "Rush",
         ),
-        # a fumble the defence returned for the score (2020-26, typed "Fumble Recovery (Opponent)")
+        # a fumble the defense returned for the score (2020-26, typed "Fumble Recovery (Opponent)")
         (
             {
                 "type.text": "Fumble Recovery (Opponent)",
@@ -1091,7 +1091,7 @@ def test_penalty_side_three_letter_consonant_skeleton():
             },
             "Interception Return",
         ),
-        # a field goal the defence returned for the score (2007-13, typed as the kick)
+        # a field goal the defense returned for the score (2007-13, typed as the kick)
         (
             {
                 "type.text": "Field Goal Good",
@@ -1154,7 +1154,7 @@ def test_penalty_side_three_letter_consonant_skeleton():
             },
             "Kickoff Return Touchdown",
         ),
-        # the offence's own fumble recovered in the end zone (typed "Rush")
+        # the offense's own fumble recovered in the end zone (typed "Rush")
         (
             {
                 "type.text": "Rush",

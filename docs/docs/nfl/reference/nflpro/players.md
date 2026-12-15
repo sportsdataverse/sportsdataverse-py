@@ -271,7 +271,7 @@ GET /api/secured/stats/players-offense/rushing/season — one row per rusher for
 | `rush10_p_yds` | Int64 | Rush attempts that gained 10 or more yards, season total. |
 | `rush15_p_mph` | Int64 | Rush attempts on which the ball carrier reached 15+ mph, per Next Gen Stats. |
 | `rush20_p_mph` | Int64 | Rush attempts on which the ball carrier reached 20+ mph, per Next Gen Stats. |
-| `eff` | Float64 | Rushing efficiency: distance travelled per rushing yard gained (lower is more direct), per Next Gen Stats (nflverse `efficiency`). |
+| `eff` | Float64 | Rushing efficiency: distance traveled per rushing yard gained (lower is more direct), per Next Gen Stats (nflverse `efficiency`). |
 | `in_t_pct` | Float64 |  |
 | `st_box_pct` | Float64 | Share of rush attempts against a stacked box (8 or more defenders), per Next Gen Stats. |
 | `under_pct` | Float64 |  |
@@ -373,7 +373,7 @@ GET /api/secured/stats/players-offense/rushing/week — one row per rusher per w
 | `rush10_p_yds` | Int64 | Rush attempts that gained 10 or more yards in the game. |
 | `rush15_p_mph` | Int64 | Rush attempts on which the ball carrier reached 15+ mph, per Next Gen Stats. |
 | `rush20_p_mph` | Int64 | Rush attempts on which the ball carrier reached 20+ mph, per Next Gen Stats. |
-| `eff` | Float64 | Rushing efficiency: distance travelled per rushing yard gained (lower is more direct), per Next Gen Stats (nflverse `efficiency`). |
+| `eff` | Float64 | Rushing efficiency: distance traveled per rushing yard gained (lower is more direct), per Next Gen Stats (nflverse `efficiency`). |
 | `in_t_pct` | Float64 |  |
 | `st_box_pct` | Int64 | Share of rush attempts against a stacked box (8 or more defenders), per Next Gen Stats. |
 | `under_pct` | Float64 |  |

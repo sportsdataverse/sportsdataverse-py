@@ -129,7 +129,7 @@ def test_touchback_punt_distance_is_the_distance_to_the_goal_line():
 
 
 def test_parsed_punt_distance_is_never_overwritten():
-    # geometry says 45; the text's 40 stands and is labelled text
+    # geometry says 45; the text's 40 stands and is labeled text
     out = _run(
         _punt("Wilson Berry punt for 40 yds, fair catch by Zavion Thomas at the MSST 5", 2023, 50, 95, ret=0, dist=40),
         _snap(2023, 95),
@@ -408,7 +408,7 @@ def test_punt_out_of_bounds_is_derived_unlike_a_kickoff_out_of_bounds():
 def test_negative_parsed_values_are_not_treated_as_missing():
     # "punt for a loss of N" stores -N and a punt returned backwards stores a negative
     # return (both real, parsed upstream): a negative is a value, not a null, so it is
-    # kept, labelled "text", and the distance derived from it stays right.
+    # kept, labeled "text", and the distance derived from it stays right.
     out = _run(
         _punt("Johnny Ayers punt for a loss of 12 yards", 2005, 90, 98, ret=0, dist=-12),
         _snap(2005, 98),

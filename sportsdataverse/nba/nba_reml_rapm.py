@@ -71,7 +71,7 @@ class RemlFit:
 
 
 def _centred(X: csr_matrix, y: np.ndarray) -> tuple[np.ndarray, np.ndarray, float, np.ndarray]:
-    """``(Xc'Xc, Xc'yc, yc'yc, column means)`` with ``Xc`` / ``yc`` centred, without densifying ``X``."""
+    """``(Xc'Xc, Xc'yc, yc'yc, column means)`` with ``Xc`` / ``yc`` centered, without densifying ``X``."""
     n = X.shape[0]
     mean = np.asarray(X.mean(axis=0), dtype=np.float64).ravel()
     gram = (X.T @ X).toarray() - n * np.outer(mean, mean)
@@ -116,7 +116,7 @@ def fit_reml_prior_ridge(
         (n - 1) log RSS + log |M| - P log lambda_o - P log lambda_d,
         M = Xc'Xc + diag(lambda),  RSS = min_d |yc' - Xc d|^2 + d' diag(lambda) d,
 
-    ``Xc`` / ``yc'`` the centred design and prior-residualized response. Its gradient in
+    ``Xc`` / ``yc'`` the centered design and prior-residualized response. Its gradient in
     ``log lambda_o`` is ``lambda_o ((n - 1) |d_o|^2 / RSS + tr_o(M^-1)) - P`` (and likewise for defense),
     so a bounded quasi-Newton search finds the pair in a few dozen ``2P x 2P`` Cholesky factorizations.
 

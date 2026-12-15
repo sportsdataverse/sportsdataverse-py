@@ -274,7 +274,7 @@ def _to_pandas(df) -> pd.DataFrame:
 
     Raises:
         KeyError: when a required source column is absent. Substituting ``NaN``
-            instead -- the previous behaviour -- did not fail anywhere near the
+            instead -- the previous behavior -- did not fail anywhere near the
             mistake: the NaN poisoned the turnover bucketing, the pivot came back
             missing a bucket, and the caller died several frames later with
             ``AttributeError: 'float' object has no attribute 'to_numpy'``, which
@@ -646,7 +646,7 @@ def get_go_wp(pbp_df) -> pd.DataFrame:
     wp = np.where(succ_alive & (adj < 40) & (new_def_to == 2), 1.0, wp)
     # `pos_diff` here is the POST-turnover value, already negated above, so
     # `> 0` means the team that just TOOK the ball leads and can kneel it out --
-    # which is why the offence's win probability goes to zero. `< 0` inverted
+    # which is why the offense's win probability goes to zero. `< 0` inverted
     # it and pinned a team that turned the ball over while LEADING to a certain
     # loss (cfb4th decision_functions.R:365-367, #395).
     fail_lead = (turnover == 1) & (pos_diff > 0)

@@ -181,7 +181,7 @@ Season totals of every player of every team of a season.
 | `person_full_name_en` | String | Full name, 'Last First', English. |
 | `person_gender` | Int64 | Person gender: 1 on every sampled (male) person. |
 | `birth_date` | String | Birth date (ISO 8601 date) of a player: public bio, kept; coaches' and officials' birth data is never output. |
-| `height` | Int64 | Height in centimetres. |
+| `height` | Int64 | Height in centimeters. |
 | `weight` | Int64 | Weight in kilograms. |
 | `player_position` | Int64 | Player position code from the host (1 point guard, 2 shooting guard, 3 small forward ... 5 center; see position_id for the named position). |
 
@@ -462,8 +462,8 @@ Club profile: names, region, country, status.
 | `team_region` | Int64 | Infobasket region id of the club's city. |
 | `team_country` | Int64 | Country id of the club (1 = Russia, unverified). |
 | `team_logo` | Int64 | Logo flag; 0 in the samples. |
-| `team_uniform1` | Int64 | First uniform colour code. |
-| `team_uniform2` | Int64 | Second uniform colour code. |
+| `team_uniform1` | Int64 | First uniform color code. |
+| `team_uniform2` | Int64 | Second uniform color code. |
 | `team_status` | Int64 | Club record status (1 active). |
 | `team_record_id` | Int64 | Id of the club-record name (CurrentTeamName.TeamID, 2259 for team 2650): a different key space from team_id. |
 

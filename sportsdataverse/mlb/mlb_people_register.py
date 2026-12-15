@@ -59,7 +59,7 @@ def load_mlb_chadwick_register(return_as_pandas: bool = False) -> pl.DataFrame |
 
     One row per person (players, managers, umpires, coaches in any league) with their id in each
     provider the register tracks, names, birth/death dates and first/last seasons. The 16
-    ``people`` shards are read from the register's GitHub repository on every call. Licence:
+    ``people`` shards are read from the register's GitHub repository on every call. License:
     ODC-By 1.0; credit the Chadwick Baseball Bureau when you redistribute derived data.
 
     Args:
@@ -136,7 +136,7 @@ def load_mlb_chadwick_register(return_as_pandas: bool = False) -> pl.DataFrame |
             )
 
     See Also:
-        * `Chadwick register`_ -- the upstream register and its licence
+        * `Chadwick register`_ -- the upstream register and its license
         * `baseballr`_ -- R sibling package (``chadwick_player_lu()`` reads the same shards)
 
         .. _Chadwick register: https://github.com/chadwickbureau/register

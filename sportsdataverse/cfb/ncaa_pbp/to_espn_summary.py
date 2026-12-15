@@ -87,7 +87,7 @@ _TRY_TYPES = frozenset({"Extra Point Good", "Extra Point Missed", "Two Point Pas
 #: Labels that stop the clock rather than describing a snap; the play *before* one of these ends
 #: at the next real snap's spot, not at the stoppage row's.
 _STOPPAGE = frozenset({"Timeout", "End Period", "End of Half", "End of Game"})
-#: Labels on which the offence keeps the ball, so a row with no next snap still has a derivable
+#: Labels on which the offense keeps the ball, so a row with no next snap still has a derivable
 #: end spot from its own yardage.
 _KEEPS_THE_BALL = frozenset({"Rush", "Pass Reception", "Pass Incompletion", "Sack", "Penalty"})
 
@@ -175,7 +175,7 @@ def _participants_frame(rows: Sequence[Mapping[str, Any]]) -> pl.DataFrame | Non
 
 
 def _norm(name: Optional[str]) -> str:
-    """Normalise a team label for cross-surface matching (the mapper's own rule)."""
+    """Normalize a team label for cross-surface matching (the mapper's own rule)."""
     from sportsdataverse.cfb.cfb_ncaa_cfbfastr import _norm_team
 
     return _norm_team(name)
@@ -333,14 +333,14 @@ def _trailing_end(play: Dict[str, Any], home_id: str, away_id: str) -> Dict[str,
     yardage says nothing about where the next team starts -- keeps the start spot.
 
     **The frame is the trailing row's problem too, not just the spot.** ``to_cfbfastr`` flips
-    ``yards_to_goal_end`` into the new offence's frame only on the arm that can see the next snap
+    ``yards_to_goal_end`` into the new offense's frame only on the arm that can see the next snap
     (``cfb_ncaa_cfbfastr``'s ``nxt is not None`` branch), so on the row that has none the spot is
-    still in the OLD offence's frame -- and the club in ``start.team.id`` no longer has the ball.
+    still in the OLD offense's frame -- and the club in ``start.team.id`` no longer has the ball.
     Passing both through said the punting team ended **5** yards from scoring right after punting
     it away (``truncated_6386315``; the same contest's complete page states 95, for the receiving
     team). A kickoff is the exception the mapper documents -- that row already sits with the
     receiving team, so its spot needs no flip, only its club -- and a safety keeps the old
-    offence's frame by cfbfastR convention.
+    offense's frame by cfbfastR convention.
     """
     start = play["start"]
     to_endzone = play.pop("_yards_to_goal_end", None)
@@ -428,9 +428,9 @@ def _fill_end_state(plays: List[Dict[str, Any]], home_id: str, away_id: str) -> 
     team's frame on the first row of the next drive.
 
     A **touchdown** takes ESPN's scoring end state: ``down -1``, ``distance 0``,
-    ``yardsToEndzone 0``, credited to **the team the feed says scored**. That is the defence on a
+    ``yardsToEndzone 0``, credited to **the team the feed says scored**. That is the defense on a
     pick six or a blocked-kick return -- ``score_pts`` is signed relative to the team in
-    possession, so a negative value names the defence, and crediting possession instead would
+    possession, so a negative value names the defense, and crediting possession instead would
     flip the spot 100 yards.
     """
     for i, play in enumerate(plays):
@@ -805,7 +805,7 @@ def _ncaa_to_espn_summary(
         to_endzone = row.get("yards_to_goal")
         touchdown = bool(row.get("touchdown"))
         # ``score_pts`` is signed relative to the team in possession, so a negative value on a
-        # touchdown names the DEFENCE as the scorer (a pick six, a blocked-kick return).
+        # touchdown names the DEFENSE as the scorer (a pick six, a blocked-kick return).
         scoring_team = None
         if touchdown:
             points = int(row.get("score_pts") or 0)

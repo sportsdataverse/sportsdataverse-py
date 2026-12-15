@@ -34,7 +34,7 @@ Ids and their key spaces (every numeric id is ``Int64``; none is ever a float):
   ``attempt_id`` (a shootout attempt), ``venue_id``, ``club_id`` (the legal entity behind a
   team), ``standings_id``.
 * ``licence_number`` (FFHG ``code_adherent``) and ``event_id`` (``BUT99238``) are ``String``:
-  licence numbers keep their leading zeros.
+  license numbers keep their leading zeros.
 
 Staff birth dates are never output (the runtime drops ``staffs[].ddn``; no parser reads it).
 """
@@ -739,7 +739,7 @@ def parse_magnus_pbp(raw: Any, *, return_as_pandas: bool = False) -> Frame:
         One row per event: ``event_type`` in English (``goal``, ``penalty``, ``shot``,
         ``faceoff``, ``goalie_change``, ``timeout``) beside ``event_type_raw`` (``BUT``,
         ``SANCTION``, ``TIR``, ``ENGA``, ``REMPLACANT``, ``TEMPS_MORT``), period and clock,
-        team, the acting player (scorer, shooter, penalised player, faceoff winner),
+        team, the acting player (scorer, shooter, penalized player, faceoff winner),
         assists, the goalie, faceoff takers, goal strength, penalty details, goalie changes
         and the on-ice player lists of a goal; zero rows when empty.
 
@@ -803,7 +803,7 @@ def parse_magnus_lineups(raw: Any, *, return_as_pandas: bool = False) -> Frame:
     Returns:
         One row per player: ``player_id`` (the person id, stable across games) beside
         ``player_participant_id`` (this game's roster entry, the key the sheet's on-ice lists
-        and MVPs use), name, the jersey worn and the registered one, FFHG licence number,
+        and MVPs use), name, the jersey worn and the registered one, FFHG license number,
         position (``forward`` / ``defence`` / ``goalie``), captaincy (``C`` / ``A``) and
         whether the player was named the team's MVP; zero rows when empty.
 

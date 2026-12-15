@@ -19,7 +19,7 @@ Credentials resolve from ``email=`` / ``password=`` on the call, else from
 Verified against a live subscription on 2026-09-02: the Django login (CSRF token
 plus a matching ``Referer``) succeeds, ``/stats/ncaa/research/team_single_seasons/``
 returns all 362 D-I teams for 2024, and a team page yields both its stat tables and
-its roster. wehoop's family was never live-checked, so two of its behaviours were
+its roster. wehoop's family was never live-checked, so two of its behaviors were
 corrected here -- see :func:`_team_links` for the row-wise link extraction, and
 ``sportsdataverse._html_tables`` for the ``<audio>`` widget that contaminates
 player names.

@@ -27,7 +27,7 @@ docstring:
     2020/21 men''s games have a box score but no play-by-play (NoDataError): the Genius
     data.json (genius_match_id in kzs_matches) is the fallback. Shot x/y are Genius
     court percent; side (LEFT/RIGHT) names the basket end and teams switch ends at
-    half time, so normalise with side before stacking shots. Advanced box-score fields
+    half time, so normalize with side before stacking shots. Advanced box-score fields
     are 0 in every observed game.'
   raises:
   - 'sportsdataverse.errors.NoDataError: the API has nothing for the request (an empty
@@ -441,7 +441,7 @@ endpoints:
     type: int
   returns_schema: native/kzs/team
   short: team
-  summary: 'Team profile: club, home hall, colours and the competitions the team entered.'
+  summary: 'Team profile: club, home hall, colors and the competitions the team entered.'
 - example_args:
     competition_id: 579
     team_id: 17551

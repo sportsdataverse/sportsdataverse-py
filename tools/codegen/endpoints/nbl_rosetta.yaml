@@ -13,7 +13,7 @@ docstring:
     that year). nbl_rosetta_match_pbp has the full event log with shot x/y for 2025-26
     and, in the same shape, back to 2011-12 (WNBL about 2014-15). Matches from 1979
     have box scores only.'
-  - One host serves three organisations; pass org='nbl' (default), 'wnbl' or 'nbl1'.
+  - One host serves three organizations; pass org='nbl' (default), 'wnbl' or 'nbl1'.
     NBL1 is the second tier (men's and women's conferences, calendar-year seasons).
   - Season = the END year (2026 = 2025-26) everywhere. Rosetta's own year is the START
     year for the NBL and WNBL from 1998-99 and a calendar year for NBL1 and the 1979-1997
@@ -59,14 +59,14 @@ endpoints:
     - wnbl
     - nbl1
     default: nbl
-    description: 'Organisation: nbl (men''s NBL), wnbl (women''s) or nbl1 (the second
+    description: 'Organization: nbl (men''s NBL), wnbl (women''s) or nbl1 (the second
       tier, men''s and women''s conferences).'
     name: org
     required: false
     type: str
   returns_schema: native/nbl_rosetta/seasons
   short: seasons
-  summary: 'Every season of an organisation: regular, preseason, in-season cups and
+  summary: 'Every season of an organization: regular, preseason, in-season cups and
     test seasons, with dates.'
 - example_args:
     org: nbl
@@ -78,7 +78,7 @@ endpoints:
     - wnbl
     - nbl1
     default: nbl
-    description: 'Organisation: nbl (men''s NBL), wnbl (women''s) or nbl1 (the second
+    description: 'Organization: nbl (men''s NBL), wnbl (women''s) or nbl1 (the second
       tier, men''s and women''s conferences).'
     name: org
     required: false
@@ -116,7 +116,7 @@ endpoints:
     - wnbl
     - nbl1
     default: nbl
-    description: 'Organisation: nbl (men''s NBL), wnbl (women''s) or nbl1 (the second
+    description: 'Organization: nbl (men''s NBL), wnbl (women''s) or nbl1 (the second
       tier, men''s and women''s conferences).'
     name: org
     required: false
@@ -153,14 +153,14 @@ endpoints:
     - wnbl
     - nbl1
     default: nbl
-    description: 'Organisation: nbl (men''s NBL), wnbl (women''s) or nbl1 (the second
+    description: 'Organization: nbl (men''s NBL), wnbl (women''s) or nbl1 (the second
       tier, men''s and women''s conferences).'
     name: org
     required: false
     type: str
   returns_schema: native/nbl_rosetta/teams
   short: teams
-  summary: 'Every team record of an organisation: current, defunct, exhibition and
+  summary: 'Every team record of an organization: current, defunct, exhibition and
     development sides.'
 - example_args:
     match_id: b217a699-4bef-11f0-bc08-933162362355
@@ -271,7 +271,7 @@ endpoints:
     - wnbl
     - nbl1
     default: nbl
-    description: 'Organisation: nbl (men''s NBL), wnbl (women''s) or nbl1 (the second
+    description: 'Organization: nbl (men''s NBL), wnbl (women''s) or nbl1 (the second
       tier, men''s and women''s conferences).'
     name: org
     required: false
@@ -309,7 +309,7 @@ endpoints:
     - wnbl
     - nbl1
     default: nbl
-    description: 'Organisation: nbl (men''s NBL), wnbl (women''s) or nbl1 (the second
+    description: 'Organization: nbl (men''s NBL), wnbl (women''s) or nbl1 (the second
       tier, men''s and women''s conferences).'
     name: org
     required: false
@@ -343,7 +343,7 @@ endpoints:
     - wnbl
     - nbl1
     default: nbl
-    description: 'Organisation: nbl (men''s NBL), wnbl (women''s) or nbl1 (the second
+    description: 'Organization: nbl (men''s NBL), wnbl (women''s) or nbl1 (the second
       tier, men''s and women''s conferences).'
     name: org
     required: false
@@ -371,7 +371,7 @@ endpoints:
     - wnbl
     - nbl1
     default: nbl
-    description: 'Organisation: nbl (men''s NBL), wnbl (women''s) or nbl1 (the second
+    description: 'Organization: nbl (men''s NBL), wnbl (women''s) or nbl1 (the second
       tier, men''s and women''s conferences).'
     name: org
     required: false
@@ -423,7 +423,7 @@ endpoints:
     - wnbl
     - nbl1
     default: nbl
-    description: 'Organisation: nbl (men''s NBL), wnbl (women''s) or nbl1 (the second
+    description: 'Organization: nbl (men''s NBL), wnbl (women''s) or nbl1 (the second
       tier, men''s and women''s conferences).'
     name: org
     required: false
@@ -448,7 +448,7 @@ endpoints:
     - wnbl
     - nbl1
     default: nbl
-    description: 'Organisation: nbl (men''s NBL), wnbl (women''s) or nbl1 (the second
+    description: 'Organization: nbl (men''s NBL), wnbl (women''s) or nbl1 (the second
       tier, men''s and women''s conferences).'
     name: org
     required: false
@@ -478,7 +478,7 @@ endpoints:
     - wnbl
     - nbl1
     default: nbl
-    description: 'Organisation: nbl (men''s NBL), wnbl (women''s) or nbl1 (the second
+    description: 'Organization: nbl (men''s NBL), wnbl (women''s) or nbl1 (the second
       tier, men''s and women''s conferences).'
     name: org
     required: false
@@ -525,7 +525,7 @@ endpoints:
     - wnbl
     - nbl1
     default: nbl
-    description: 'Organisation: nbl (men''s NBL), wnbl (women''s) or nbl1 (the second
+    description: 'Organization: nbl (men''s NBL), wnbl (women''s) or nbl1 (the second
       tier, men''s and women''s conferences).'
     name: org
     required: false
@@ -559,7 +559,7 @@ endpoints:
     - wnbl
     - nbl1
     default: nbl
-    description: 'Organisation: nbl (men''s NBL), wnbl (women''s) or nbl1 (the second
+    description: 'Organization: nbl (men''s NBL), wnbl (women''s) or nbl1 (the second
       tier, men''s and women''s conferences).'
     name: org
     required: false
@@ -579,7 +579,7 @@ endpoints:
     - wnbl
     - nbl1
     default: nbl
-    description: 'Organisation: nbl (men''s NBL), wnbl (women''s) or nbl1 (the second
+    description: 'Organization: nbl (men''s NBL), wnbl (women''s) or nbl1 (the second
       tier, men''s and women''s conferences).'
     name: org
     required: false
@@ -594,7 +594,7 @@ endpoints:
     type: int
   returns_schema: native/nbl_rosetta/next_match
   short: next_match
-  summary: The organisation's next scheduled match (empty between seasons).
+  summary: The organization's next scheduled match (empty between seasons).
 - example_args:
     org: nbl
     season: 2027
@@ -612,7 +612,7 @@ endpoints:
     - wnbl
     - nbl1
     default: nbl
-    description: 'Organisation: nbl (men''s NBL), wnbl (women''s) or nbl1 (the second
+    description: 'Organization: nbl (men''s NBL), wnbl (women''s) or nbl1 (the second
       tier, men''s and women''s conferences).'
     name: org
     required: false
@@ -627,7 +627,7 @@ endpoints:
     type: int
   returns_schema: native/nbl_rosetta/next_match_team
   short: next_match_team
-  summary: Next match; the team segment is ignored by Rosetta (the body is the organisation's
+  summary: Next match; the team segment is ignored by Rosetta (the body is the organization's
     next match).
 - example_args:
     org: nbl
@@ -640,7 +640,7 @@ endpoints:
     - wnbl
     - nbl1
     default: nbl
-    description: 'Organisation: nbl (men''s NBL), wnbl (women''s) or nbl1 (the second
+    description: 'Organization: nbl (men''s NBL), wnbl (women''s) or nbl1 (the second
       tier, men''s and women''s conferences).'
     name: org
     required: false

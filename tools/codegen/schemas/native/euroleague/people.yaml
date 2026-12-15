@@ -67,7 +67,7 @@ columns:
 - description: 'Person: country name.'
   name: person_country_name
   type: character
-- description: 'Person: height in centimetres.'
+- description: 'Person: height in centimeters.'
   name: person_height
   type: integer
 - description: 'Person: weight in kilograms.'

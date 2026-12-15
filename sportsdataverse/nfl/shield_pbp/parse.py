@@ -235,7 +235,7 @@ def _drive_ranges(drives: List[Dict[str, Any]]) -> List[tuple[float, float, Opti
     ``endedPlaySequenceNumber: null`` (also ``endedPlayId`` / ``endedDescription``
     null) — still carries its ``teamId`` and ``startedPlaySequenceNumber``, so it
     gets a synthetic end: the next drive's start (exclusive) when a later drive
-    exists, else ``+inf``. Dropping it (the pre-live behaviour) left every play of
+    exists, else ``+inf``. Dropping it (the pre-live behavior) left every play of
     the current drive with a null ``posteam``, hence null ``defteam`` /
     ``yardline_100`` / ``score_differential`` and a ``fixed_drive`` that never
     advanced. Finals are unaffected: every drive there has both endpoints.

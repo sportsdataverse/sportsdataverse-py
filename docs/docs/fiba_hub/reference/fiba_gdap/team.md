@@ -38,12 +38,12 @@ A team's games with each team's leaders.
 | `team_a_from` | String | How team A qualified for this slot; null in group play. |
 | `team_b_from` | String | How team B qualified for this slot; null in group play. |
 | `team_a_team_id` | Int64 | Competition team id: one per team per competition (Germany = 279569 at the 2023 World Cup, 281545 at Paris 2024). Joins getgdapcompetitionteamrosterbyteamid / getgdapcompetitionteamstatisticsbyteamid gdapTeamId; not an organisationId. |
-| `team_a_organisation_id` | Int64 | Organisation id, stable across competitions and seasons: the national federation for a national team (64 = Germany), the club for a club team (396 = Filou Oostende). Same key space as nationalFederationId, clubId, play-by-play oId and the game page's T_<id>. |
+| `team_a_organisation_id` | Int64 | Organization id, stable across competitions and seasons: the national federation for a national team (64 = Germany), the club for a club team (396 = Filou Oostende). Same key space as nationalFederationId, clubId, play-by-play oId and the game page's T_<id>. |
 | `team_a_code` | String | Team code (national: FIBA country code; club: a club abbreviation such as OOST). |
 | `team_a_official_name` | String | Official name of team A: the country for a national team, the club for a club team. |
 | `team_a_short_name` | String | Short name of team A: the country code for a national team, the club's short name for a club. |
 | `team_b_team_id` | Int64 | Competition team id: one per team per competition (Germany = 279569 at the 2023 World Cup, 281545 at Paris 2024). Joins getgdapcompetitionteamrosterbyteamid / getgdapcompetitionteamstatisticsbyteamid gdapTeamId; not an organisationId. |
-| `team_b_organisation_id` | Int64 | Organisation id, stable across competitions and seasons: the national federation for a national team (64 = Germany), the club for a club team (396 = Filou Oostende). Same key space as nationalFederationId, clubId, play-by-play oId and the game page's T_<id>. |
+| `team_b_organisation_id` | Int64 | Organization id, stable across competitions and seasons: the national federation for a national team (64 = Germany), the club for a club team (396 = Filou Oostende). Same key space as nationalFederationId, clubId, play-by-play oId and the game page's T_<id>. |
 | `team_b_code` | String | Team code (national: FIBA country code; club: a club abbreviation such as NANT). |
 | `team_b_official_name` | String | Official name of team B: the country for a national team, the club for a club team. |
 | `team_b_short_name` | String | Short name of team B: the country code for a national team, the club's short name for a club. |
@@ -257,7 +257,7 @@ Coaches of every team of a competition.
 | `coach_display_order` | Int64 | Display order; null when unset. |
 | `is_on_final_roster` | Boolean | True when on the final (12-player) roster. |
 | `nationalities` | String | Nationalities (FIBA codes on player info; country objects on rosters and officials). Stored as a JSON string. |
-| `coach_license_organisation_name` | String | Federation that issued the coaching licence. |
+| `coach_license_organisation_name` | String | Federation that issued the coaching license. |
 | `coach_license_country_code` | String | FIBA code of the licensing federation's country. |
 | `final_roster_member_status_code` | String | Roster entry status; always null in the samples, values unverified. |
 
@@ -409,7 +409,7 @@ Teams of a competition with their profile (final ranking, per-game averages).
 | `team_code` | String | Team abbreviation (FIBA country code or club abbreviation). |
 | `short_name` | String | Short team name: the country code for a national team, the club's short name for a club. |
 | `profile_team_id` | Int64 | Competition team id: one per team per competition (Germany = 279569 at the 2023 World Cup, 281545 at Paris 2024). Joins getgdapcompetitionteamrosterbyteamid / getgdapcompetitionteamstatisticsbyteamid gdapTeamId; not an organisationId. |
-| `profile_organisation_id` | Int64 | Organisation id, stable across competitions and seasons: the national federation for a national team (64 = Germany), the club for a club team (396 = Filou Oostende). Same key space as nationalFederationId, clubId, play-by-play oId and the game page's T_<id>. |
+| `profile_organisation_id` | Int64 | Organization id, stable across competitions and seasons: the national federation for a national team (64 = Germany), the club for a club team (396 = Filou Oostende). Same key space as nationalFederationId, clubId, play-by-play oId and the game page's T_<id>. |
 | `profile_name` | String | Team name as registered for the competition. |
 | `profile_code` | String | Team code (FIBA country code or club abbreviation). |
 | `profile_country_name` | String | Country of the team, in English. |
@@ -433,7 +433,7 @@ Teams of a competition with their profile (final ranking, per-game averages).
 | `profile_competition_id` | Int64 | FIBA competition id (GDAP key space): one per edition (2023 World Cup = 208182, BCL 2024-25 = 208850); gdapCompetitionId. |
 | `status_code` | String | Team entry status: APPR approved. |
 | `status_name` | String | Team entry status label (Approved). |
-| `organisation_id` | Int64 | Organisation id, stable across competitions and seasons: the national federation for a national team (64 = Germany), the club for a club team (396 = Filou Oostende). Same key space as nationalFederationId, clubId, play-by-play oId and the game page's T_<id>. |
+| `organisation_id` | Int64 | Organization id, stable across competitions and seasons: the national federation for a national team (64 = Germany), the club for a club team (396 = Filou Oostende). Same key space as nationalFederationId, clubId, play-by-play oId and the game page's T_<id>. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 

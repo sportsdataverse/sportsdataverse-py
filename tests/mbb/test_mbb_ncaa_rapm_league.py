@@ -389,7 +389,7 @@ def _noisy_resolved(n_poss=4000, n_games=20, seed=0, h7_boost=0.25):
     NO two players are perfectly collinear -- the always-together five of the
     deterministic fixtures above would pin the starters' SEs at the prior and
     invert every "more minutes, smaller SE" comparison. Duke's h7 lifts the
-    offence by ``h7_boost`` ppp, so the design carries signal AND noise (the
+    offense by ``h7_boost`` ppp, so the design carries signal AND noise (the
     deterministic fixtures have near-zero residuals, where a residual-variance
     SE is degenerate).
     """

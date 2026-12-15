@@ -97,19 +97,19 @@ columns:
 - description: ''
   name: home_abbreviation
   type: character
-- description: 'Home club: brand background colour (hex).'
+- description: 'Home club: brand background color (hex).'
   name: home_background_color
   type: character
 - description: 'Home club: asset slug for the black-and-white logo.'
   name: home_logo_bw_slug
   type: character
-- description: 'Home club: asset slug for the full-colour logo.'
+- description: 'Home club: asset slug for the full-color logo.'
   name: home_logo_color_slug
   type: character
-- description: 'Home club: URL of the full-colour logo asset.'
+- description: 'Home club: URL of the full-color logo asset.'
   name: home_logo_color_url
   type: character
-- description: 'Home club: asset slug for the full-colour club crest.'
+- description: 'Home club: asset slug for the full-color club crest.'
   name: home_crest_color_slug
   type: character
 - description: 'Home club: identifier of the eCal calendar-subscription widget.'
@@ -134,19 +134,19 @@ columns:
 - description: ''
   name: away_abbreviation
   type: character
-- description: 'Away club: brand background colour (hex).'
+- description: 'Away club: brand background color (hex).'
   name: away_background_color
   type: character
 - description: 'Away club: asset slug for the black-and-white logo.'
   name: away_logo_bw_slug
   type: character
-- description: 'Away club: asset slug for the full-colour logo.'
+- description: 'Away club: asset slug for the full-color logo.'
   name: away_logo_color_slug
   type: character
-- description: 'Away club: URL of the full-colour logo asset.'
+- description: 'Away club: URL of the full-color logo asset.'
   name: away_logo_color_url
   type: character
-- description: 'Away club: asset slug for the full-colour club crest.'
+- description: 'Away club: asset slug for the full-color club crest.'
   name: away_crest_color_slug
   type: character
 - description: 'Away club: identifier of the eCal calendar-subscription widget.'

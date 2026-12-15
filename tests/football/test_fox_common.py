@@ -1,4 +1,4 @@
-"""League-neutral Fox adapter behaviour, on trimmed real captures. Offline: zero network.
+"""League-neutral Fox adapter behavior, on trimmed real captures. Offline: zero network.
 
 The three mutation tests at the bottom are the point of this file: each one re-runs the
 projection with one repair disabled and asserts the output goes wrong. A gate that cannot go
@@ -226,11 +226,11 @@ def test_the_last_snap_of_a_half_does_not_end_at_the_next_half_kickoff(nfl_summa
 
 
 def test_a_live_poll_ending_on_a_failed_fourth_down_turns_the_ball_over(cfb_final):
-    """MUTATION TARGET -- ``_trailing_end`` keeping the offence's frame on a fourth-down stop.
+    """MUTATION TARGET -- ``_trailing_end`` keeping the offense's frame on a fourth-down stop.
 
     The newest row of a live poll is the row Game on Paper renders. ESPN writes a turnover on
-    downs in the DEFENCE's frame at 1st & 10 (51 of 51 such rows in the capture's ESPN
-    summaries); keeping the offence's puts the ball ~100 yards from where it is.
+    downs in the DEFENSE's frame at 1st & 10 (51 of 51 such rows in the capture's ESPN
+    summaries); keeping the offense's puts the ball ~100 yards from where it is.
     """
     summary, _ = _fox_cfb_to_espn_summary(_live_through(cfb_final, 167), CFB_ROW)
     last = _plays(summary)[-1]
@@ -239,7 +239,7 @@ def test_a_live_poll_ending_on_a_failed_fourth_down_turns_the_ball_over(cfb_fina
     assert last["end"]["team"]["id"] == CFB_ROW["home_espn_team_id"]
     assert (last["end"]["down"], last["end"]["distance"]) == (1, 10)
     assert last["end"]["yardsToEndzone"] == 100 - last["start"]["yardsToEndzone"]
-    # a fourth down the offence CONVERTS keeps the ball, so the flip must not be unconditional
+    # a fourth down the offense CONVERTS keeps the ball, so the flip must not be unconditional
     converted = [
         p
         for p in _plays(summary)

@@ -149,7 +149,7 @@ One player's career: a row per season and competition with totals (birth date is
 | `person_id` | Int64 | TBF person id of the player asked for (the player_id argument). |
 | `player_name` | String | Player's full name from the profile (the same on every row). |
 | `nationality` | String | Nationality as a TURKISH country name from the profile (country). |
-| `height_cm` | Int64 | Height in centimetres from the profile; null when TBF has none. |
+| `height_cm` | Int64 | Height in centimeters from the profile; null when TBF has none. |
 | `season_label` | String | Career season as TBF writes it (seasonCode), e.g. 2025-2026. |
 | `season` | Int64 | Career season END year, read from the season label. |
 | `team_name` | String | Team the player represented that season, uppercase with Turkish letters (teamName). |

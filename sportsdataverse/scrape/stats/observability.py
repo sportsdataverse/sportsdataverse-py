@@ -1,4 +1,4 @@
-"""Sweep observability: heartbeat, miss categorisation, proxy health, degradation alerts.
+"""Sweep observability: heartbeat, miss categorization, proxy health, degradation alerts.
 
 A multi-hour sweep that only logs at season boundaries is silent for 30-60 minutes
 at a stretch, reports one opaque "misses" number, and gives no view of the proxy

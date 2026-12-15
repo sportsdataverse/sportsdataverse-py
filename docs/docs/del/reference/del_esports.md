@@ -109,7 +109,7 @@ Season player stats of one team in one competition, one row per player.
 | `surname` | String | Player's last (family) name. |
 | `date_of_birth` | String | Birth date `YYYY-MM-DD`. |
 | `active` | Boolean | True when the player is active on the team. |
-| `position` | String | Position code: `GK` goalie, `DE` defence, `FW` / `FO` forward (FO meaning unverified). |
+| `position` | String | Position code: `GK` goalie, `DE` defense, `FW` / `FO` forward (FO meaning unverified). |
 | `stick` | String | Handedness: `left` or `right`; null when unknown. |
 | `weight` | Int64 | Weight in kg; `0` placeholder when unknown. |
 | `height` | Int64 | Height in cm; `0` placeholder when unknown. |
@@ -241,7 +241,7 @@ Every faceoff of one match: time, dot, winner and loser.
 | `time` | Int64 | Seconds of game time from the opening face-off (0-3600 in regulation, continuing through overtime). |
 | `realtime` | String | Wall-clock local time, `YYYY-MM-DD HH:MM:SS`. |
 | `position` | String | Face-off dot: `BULY_CENTRAL` or `BULY_{HOME\|AWAY}_{DEFENSE\|BLUE}_{LEFT\|RIGHT}`. |
-| `position_shortcut` | String | Short dot code, e.g. `C`, `HDL` (home defence left), `HDR`. |
+| `position_shortcut` | String | Short dot code, e.g. `C`, `HDL` (home defense left), `HDR`. |
 | `winner_id` | Int64 | Player id (player key space, per bucket, stable across games and seasons); joins to `playerId` in rosters, events, boxscores and leaderboards. |
 | `winner_name` | String | Player full name (first and last). |
 | `loser_id` | Int64 | Player id (playerId key space) of the faceoff loser (DEL spells the key losser, ICEHL looser). |
@@ -446,13 +446,13 @@ Game roster of one match by line slot, one row per dressed player.
 | col_name | type | description |
 |---|---|---|
 | `team_side` | String | Team of the row: home or visitor. |
-| `slot` | String | Line slot, three digits <group><line><position>: group 1 = goalies (101, 102), 2 = defence pairs, 3 = forward lines. |
+| `slot` | String | Line slot, three digits <group><line><position>: group 1 = goalies (101, 102), 2 = defense pairs, 3 = forward lines. |
 | `player_id` | Int64 | Player id (player key space, per bucket, stable across games and seasons); joins to `playerId` in rosters, events, boxscores and leaderboards. |
 | `match_player_id` | Int64 | Match-player id (one row per player per game; a different key space from the player id); joins to `matchPlayerId` in the same game's roster and events only. |
 | `name` | String | Player's first (given) name. |
 | `surname` | String | Player's last (family) name. |
 | `jersey` | Int64 | Player jersey (sweater) number. |
-| `position` | String | Position code: `GK` goalie, `DE` defence, `FW` / `FO` forward (FO meaning unverified). |
+| `position` | String | Position code: `GK` goalie, `DE` defense, `FW` / `FO` forward (FO meaning unverified). |
 | `captain` | Boolean | True for the team captain. |
 | `starting_six` | Boolean | True for the six players who started the game. |
 
@@ -543,7 +543,7 @@ Player boxscore of one team in one match, one row per player.
 | `surname` | String | Player's last (family) name. |
 | `date_of_birth` | String | Birth date `YYYY-MM-DD`. |
 | `active` | Boolean | True when the player is active on the team. |
-| `position` | String | Position code: `GK` goalie, `DE` defence, `FW` / `FO` forward (FO meaning unverified). |
+| `position` | String | Position code: `GK` goalie, `DE` defense, `FW` / `FO` forward (FO meaning unverified). |
 | `stick` | String | Handedness: `left` or `right`; null when unknown. |
 | `weight` | Int64 | Weight in kg; `0` placeholder when unknown. |
 | `height` | Int64 | Height in cm; `0` placeholder when unknown. |
@@ -750,8 +750,8 @@ Shots of one match with rink coordinates and result, one row per shot.
 | `last_name` | String | Last name of the shooter. |
 | `team_id` | Int64 | Team id (team key space, per bucket, stable across seasons); joins to `league-matches` `home.id` / `guest.id` and the `{team_id}` path param. |
 | `match_shot_resutl_id` | Int64 | Shot result code (the provider's typo kept): `4` = goal; `1` / `2` / `3` probably on goal / missed / blocked (unverified). A code, not a joinable id. |
-| `coordinate_x` | Float64 | Shot x along the rink LENGTH, centre ice = 0, about -100..100 (units unverified, plausibly percent of half-length). Normalised to the attacking direction: each team keeps one sign for the whole game, the home team positive in the three sample games. DEL sends two-decimal floats, ICEHL and EIHL whole numbers (`-71.0`). |
-| `coordinate_y` | Float64 | Shot y across the rink WIDTH, centre line = 0, about -100..100 (units and which board is positive unverified). DEL two-decimal floats, ICEHL and EIHL whole numbers. |
+| `coordinate_x` | Float64 | Shot x along the rink LENGTH, center ice = 0, about -100..100 (units unverified, plausibly percent of half-length). Normalized to the attacking direction: each team keeps one sign for the whole game, the home team positive in the three sample games. DEL sends two-decimal floats, ICEHL and EIHL whole numbers (`-71.0`). |
+| `coordinate_y` | Float64 | Shot y across the rink WIDTH, center line = 0, about -100..100 (units and which board is positive unverified). DEL two-decimal floats, ICEHL and EIHL whole numbers. |
 | `real_date` | String | Wall-clock local time, `YYYY-MM-DD HH:MM:SS`. |
 | `polygon` | String | Rink area of the shot, `{home\|away}_{top\|center\|bottom\|defense}_polygon` (DEL). |
 | `time` | Int64 | Seconds of game time from the opening face-off (0-3600 in regulation, continuing through overtime). |

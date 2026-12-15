@@ -620,7 +620,7 @@ def espn_fantasy_league_transactions(
         game: Fantasy game: ffl (football), fba (men's basketball), flb (baseball), fhl (hockey), wfba (women's basketball).
         season: ESPN's season id: the START year for ffl (2026 = the fall 2026 season), the END year for fba / fhl (2026-27 = 2027); flb and wfba fit in one year. espn_fantasy_games gives each game's current one.
         league_id: Public league id (league_id in espn_fantasy_league_directory). A private league answers HTTP 401 without its owner's cookies and is out of scope.
-        scoring_period_id: Scoring period. Honoured for past periods; a recent or omitted period returns the league's current activity (pending and future moves). Not a complete ledger.
+        scoring_period_id: Scoring period. Honored for past periods; a recent or omitted period returns the league's current activity (pending and future moves). Not a complete ledger.
         return_parsed: parse the payload through parse_espn_fantasy_league_transactions -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.

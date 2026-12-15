@@ -716,7 +716,7 @@ def test_retries_wait_their_turn_and_honour_retry_after(site, waits):
     adapter = site(_lkl({"leaders": flaky}))
     assert _call("leaders", game_id=GAME).height == 60
     assert len(adapter.calls) == 4 and len(waits.urls) == 4  # the page + three attempts, each throttled
-    assert max(waits.slept) >= 7.0  # Retry-After honoured, not just the exponential delay
+    assert max(waits.slept) >= 7.0  # Retry-After honored, not just the exponential delay
 
 
 def test_a_server_that_never_recovers_is_a_fetch_failure_after_three_attempts(site, waits):

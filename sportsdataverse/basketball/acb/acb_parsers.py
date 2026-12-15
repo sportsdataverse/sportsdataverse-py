@@ -4,7 +4,7 @@ One JSON host (``api2.acb.com``), 33 routes, 45 frames. Each public ``parse_acb_
 returns with ``return_parsed=False`` (the body, with the request stamped under ``_request`` by
 ``acb_runtime``) and follows the package parser contract: a polars frame by default, pandas with
 ``return_as_pandas=True``, snake_case columns, and a zero-row frame with the documented columns and dtypes,
-never an exception, for an empty or unrecognised input. Several wrappers read one route (the match header feeds
+never an exception, for an empty or unrecognized input. Several wrappers read one route (the match header feeds
 ``acb_match_header`` and ``acb_period_scores``; the box score feeds ``acb_player_box``, ``acb_team_box`` and
 ``acb_box_info``), so fetch it once and parse it as many ways as needed.
 
@@ -20,8 +20,8 @@ dates ``Date``. Shirt numbers stay strings (``"0"`` and ``"00"`` differ).
 * ``team_id``: a SEASON-TEAM entry (one club in one competition edition), NEW every season (Barca = 4467 in
   Liga 2026-27). ``club_id`` is the stable club (2 = Barca, 9 = Real Madrid): the ``club_id`` request argument
   and the only id that follows a club across seasons. Never join teams of different seasons on ``team_id``.
-* ``player_id``: the ACB licence number, one key across the box score, play-by-play, shots, leaders, rosters
-  and the player routes (``playerLicenceId`` / ``playerLicense`` request params). Older licences start
+* ``player_id``: the ACB license number, one key across the box score, play-by-play, shots, leaders, rosters
+  and the player routes (``playerLicenceId`` / ``playerLicense`` request params). Older licenses start
   ``2020...``, recent ones ``3000...``. ``person_id`` (rosters, search) is the same number for players and
   coaches.
 * ``edition_id``: season START year - 1935 (91 = 2026-27). ``season`` is the END year (``edition_id + 1936``,
@@ -105,7 +105,7 @@ Frame = Union[pl.DataFrame, pd.DataFrame]
 _REQUEST = "_request"
 #: ``season`` (END year) = ``edition_id`` + this.
 _SEASON_OFFSET = 1936
-#: Match ids from 2020-21 on start around 100000 and use the millimetre shot grid; older ids use a 0-100 grid.
+#: Match ids from 2020-21 on start around 100000 and use the millimeter shot grid; older ids use a 0-100 grid.
 _NEW_MATCH_ID = 50000
 _SIDES = ("home", "away")
 
@@ -1707,7 +1707,7 @@ def parse_acb_player_box(raw: Any, *, return_as_pandas: bool = False, columns: O
         One row per team, period and player. ``quarter`` 0 is the whole game, 1-4 the periods, 5+
         overtime (games before about 2010 carry only quarter 0). ``team_side`` is home or away (the feed
         lists the home team first). ``play_time`` is ``'mm:ss'`` and ``seconds_played`` the same in
-        seconds; counts are ``Int64``. ``player_id`` is the ACB licence number; ``game_role`` is the
+        seconds; counts are ``Int64``. ``player_id`` is the ACB license number; ``game_role`` is the
         Spanish position.
         A body that is empty or not this route's gives a zero-row frame with the documented columns and dtypes.
         The parser never raises on data; the wrapper raises NoDataError / AssetFetchError before
@@ -1815,11 +1815,11 @@ def parse_acb_shots(raw: Any, *, return_as_pandas: bool = False, columns: Option
 
     Returns:
         One row per attempt. Two coordinate systems share ``pos_x`` / ``pos_y``, told apart by
-        ``coord_system``: ``mm`` (match ids from 2020-21) is millimetres from the centre of the attacked
+        ``coord_system``: ``mm`` (match ids from 2020-21) is millimeters from the center of the attacked
         basket, every shot mirrored to one basket, ``pos_x`` towards midcourt and ``pos_y`` across the
-        court (negative = the shooter's left); ``x_basket_m`` / ``y_basket_m`` are those in metres.
+        court (negative = the shooter's left); ``x_basket_m`` / ``y_basket_m`` are those in meters.
         ``grid`` (up to 2019-20) is a 0-100 percent grid over the full court, NOT mirrored (teams switch
-        ends at half time), and has no basket-relative metres (null). Free throws are (0, 0) with a null
+        ends at half time), and has no basket-relative meters (null). Free throws are (0, 0) with a null
         ``zone``; legacy zones are unreliable. The inference of units and origin is the refs' (arc and
         sideline fit), not documented by ACB. ``player_name`` comes from the game's shooter list.
         A body that is empty or not this route's gives a zero-row frame with the documented columns and dtypes.
@@ -2097,7 +2097,7 @@ def parse_acb_player_advanced_stats(
 
     Returns:
         One row per statistic group and statistic, with the same value columns as
-        ``acb_match_advanced_stats``. ``player_id`` is the requested licence (the body names no player).
+        ``acb_match_advanced_stats``. ``player_id`` is the requested license (the body names no player).
         A body that is empty or not this route's gives a zero-row frame with the documented columns and dtypes.
         The parser never raises on data; the wrapper raises NoDataError / AssetFetchError before
         parsing.
@@ -2546,8 +2546,8 @@ def parse_acb_current_roster(
 
     Returns:
         One row per person; ``role`` is player or staff (head coach and assistants). ``person_id`` is
-        the ACB licence number (a player's ``player_id``). ``height_cm`` is the player's height in
-        centimetres (null for staff); ``age`` is the age now; ``nationality`` is Spanish and
+        the ACB license number (a player's ``player_id``). ``height_cm`` is the player's height in
+        centimeters (null for staff); ``age`` is the age now; ``nationality`` is Spanish and
         ``nationality_iso`` its ISO alpha-2 code. ``temporary_roster`` is true while the roster is
         provisional. Absence lists are not parsed.
         A body that is empty or not this route's gives a zero-row frame with the documented columns and dtypes.
@@ -2685,9 +2685,9 @@ def parse_acb_player_data(
         columns: documented columns to guarantee (added as null strings when the parser lacks them).
 
     Returns:
-        One row. ``birth_date`` is a date (the API sends DD-MM-YYYY); ``height_m`` is metres (the API
+        One row. ``birth_date`` is a date (the API sends DD-MM-YYYY); ``height_m`` is meters (the API
         sends ``'2,20'``, a decimal comma); ``birth_country`` / ``nationality`` are Spanish with ISO
-        alpha-2 in ``*_iso``; ``licensing`` is the licence code as sent (for example ``EUR`` or
+        alpha-2 in ``*_iso``; ``licensing`` is the license code as sent (for example ``EUR`` or
         ``JFL``; meanings unverified). The current team columns are the
         player's team entry for the edition.
         A body that is empty or not this route's gives a zero-row frame with the documented columns and dtypes.
@@ -2852,7 +2852,7 @@ def parse_acb_search(raw: Any, *, return_as_pandas: bool = False, columns: Optio
     Returns:
         One row per hit; ``kind`` is player, team or coach. The sample holds players only (``teams`` and
         ``coaches`` came back empty), so the team and coach row shapes are unverified. ``person_id`` is
-        the licence number for players and coaches (a team hit carries its team entry id).
+        the license number for players and coaches (a team hit carries its team entry id).
         A body that is empty or not this route's gives a zero-row frame with the documented columns and dtypes.
         The parser never raises on data; the wrapper raises NoDataError / AssetFetchError before
         parsing.

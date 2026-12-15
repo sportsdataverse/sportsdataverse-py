@@ -3,7 +3,7 @@
 Every public ``parse_tbf_*`` takes the dict a wrapper returns with ``return_parsed=False`` -- the API envelope
 ``{data, isSuccess, message, problemDetails}`` plus the request stamped under ``_request`` by ``tbf_runtime`` -- and
 follows the package parser contract: a polars frame by default, pandas with ``return_as_pandas=True``, snake_case
-columns, and a zero-row frame with the documented columns and dtypes, never an exception, for an empty or unrecognised
+columns, and a zero-row frame with the documented columns and dtypes, never an exception, for an empty or unrecognized
 input.
 
 **Dtypes** are pinned by column name (:data:`SPECS`), never sampled. The API sends ids as ``22214`` or ``22214.0``
@@ -26,7 +26,7 @@ percentages as integers on the box score and as decimal strings on the team tabl
   different key space (``shot_player_id``): join shots to box rows on name + shirt number + side. Play-by-play carries
   no player id at all.
 
-Personal data (birth dates, contact fields) is dropped; photos, logos and colours are dropped too.
+Personal data (birth dates, contact fields) is dropped; photos, logos and colors are dropped too.
 """
 
 from __future__ import annotations
@@ -859,7 +859,7 @@ if set(ROWS) != set(TABLES):  # an explicit check (an ``assert`` vanishes under 
 
 
 def parse(short: str, raw: Any, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None) -> Frame:
-    """The ``short`` frame of an enveloped body; a typed zero-row frame for anything unrecognised.
+    """The ``short`` frame of an enveloped body; a typed zero-row frame for anything unrecognized.
 
     Args:
         short: the table name (a key of :data:`ROWS`).
@@ -890,7 +890,7 @@ def parse_tbf_seasons(raw: Any, *, return_as_pandas: bool = False, columns: Opti
         columns: documented columns to guarantee (added as nulls when missing).
 
     Returns:
-        One row per season, newest first. ``season`` is the END year of the label (2026-2027 -> 2027); ``international`` marks the odd ``UA-`` seasons. An empty or unrecognised body gives a zero-row frame with the documented columns and dtypes.
+        One row per season, newest first. ``season`` is the END year of the label (2026-2027 -> 2027); ``international`` marks the odd ``UA-`` seasons. An empty or unrecognized body gives a zero-row frame with the documented columns and dtypes.
         Bad input is a typed zero-row frame.
 
     Example:
@@ -912,7 +912,7 @@ def parse_tbf_leagues(raw: Any, *, return_as_pandas: bool = False, columns: Opti
         columns: documented columns to guarantee (added as nulls when missing).
 
     Returns:
-        One row per league: BSL, TBL, KBSL, TKBL, TB2L and the youth leagues with their ``activity_id``. An empty or unrecognised body gives a zero-row frame with the documented columns and dtypes.
+        One row per league: BSL, TBL, KBSL, TKBL, TB2L and the youth leagues with their ``activity_id``. An empty or unrecognized body gives a zero-row frame with the documented columns and dtypes.
         Bad input is a typed zero-row frame.
 
     Example:
@@ -936,7 +936,7 @@ def parse_tbf_league_seasons(
         columns: documented columns to guarantee (added as nulls when missing).
 
     Returns:
-        One row per season of the league, newest first. An empty or unrecognised body gives a zero-row frame with the documented columns and dtypes.
+        One row per season of the league, newest first. An empty or unrecognized body gives a zero-row frame with the documented columns and dtypes.
         Bad input is a typed zero-row frame.
 
     Example:
@@ -958,7 +958,7 @@ def parse_tbf_weeks(raw: Any, *, return_as_pandas: bool = False, columns: Option
         columns: documented columns to guarantee (added as nulls when missing).
 
     Returns:
-        One row per week in play order; ``week`` is the value the schedule and standings take. An empty or unrecognised body gives a zero-row frame with the documented columns and dtypes.
+        One row per week in play order; ``week`` is the value the schedule and standings take. An empty or unrecognized body gives a zero-row frame with the documented columns and dtypes.
         Bad input is a typed zero-row frame.
 
     Example:
@@ -980,7 +980,7 @@ def parse_tbf_standings(raw: Any, *, return_as_pandas: bool = False, columns: Op
         columns: documented columns to guarantee (added as nulls when missing).
 
     Returns:
-        One row per team and group. Tie-break detail rows (``tiedRows``) are not included. An empty or unrecognised body gives a zero-row frame with the documented columns and dtypes.
+        One row per team and group. Tie-break detail rows (``tiedRows``) are not included. An empty or unrecognized body gives a zero-row frame with the documented columns and dtypes.
         Bad input is a typed zero-row frame.
 
     Example:
@@ -1002,7 +1002,7 @@ def parse_tbf_schedule(raw: Any, *, return_as_pandas: bool = False, columns: Opt
         columns: documented columns to guarantee (added as nulls when missing).
 
     Returns:
-        One row per game. Scores are null before the game; ``status_id`` 1 = played, 4 = not played, 19 = no date yet. An empty or unrecognised body gives a zero-row frame with the documented columns and dtypes.
+        One row per game. Scores are null before the game; ``status_id`` 1 = played, 4 = not played, 19 = no date yet. An empty or unrecognized body gives a zero-row frame with the documented columns and dtypes.
         Bad input is a typed zero-row frame.
 
     Example:
@@ -1026,7 +1026,7 @@ def parse_tbf_daily_matches(
         columns: documented columns to guarantee (added as nulls when missing).
 
     Returns:
-        One row per game with its ``group_name`` (the competition group the app shows). An empty or unrecognised body gives a zero-row frame with the documented columns and dtypes.
+        One row per game with its ``group_name`` (the competition group the app shows). An empty or unrecognized body gives a zero-row frame with the documented columns and dtypes.
         Bad input is a typed zero-row frame.
 
     Example:
@@ -1050,7 +1050,7 @@ def parse_tbf_game_header(
         columns: documented columns to guarantee (added as nulls when missing).
 
     Returns:
-        One row. An empty or unrecognised body gives a zero-row frame with the documented columns and dtypes.
+        One row. An empty or unrecognized body gives a zero-row frame with the documented columns and dtypes.
         Bad input is a typed zero-row frame.
 
     Example:
@@ -1074,7 +1074,7 @@ def parse_tbf_game_players(
         columns: documented columns to guarantee (added as nulls when missing).
 
     Returns:
-        One row per rostered player. The header carries no usable player id; join on name + shirt number + side. An empty or unrecognised body gives a zero-row frame with the documented columns and dtypes.
+        One row per rostered player. The header carries no usable player id; join on name + shirt number + side. An empty or unrecognized body gives a zero-row frame with the documented columns and dtypes.
         Bad input is a typed zero-row frame.
 
     Example:
@@ -1096,7 +1096,7 @@ def parse_tbf_player_box(raw: Any, *, return_as_pandas: bool = False, columns: O
         columns: documented columns to guarantee (added as nulls when missing).
 
     Returns:
-        One row per player who is on the sheet; ``is_starter`` marks the starting five (none flagged in 2006-07). An empty or unrecognised body gives a zero-row frame with the documented columns and dtypes.
+        One row per player who is on the sheet; ``is_starter`` marks the starting five (none flagged in 2006-07). An empty or unrecognized body gives a zero-row frame with the documented columns and dtypes.
         Bad input is a typed zero-row frame.
 
     Example:
@@ -1118,7 +1118,7 @@ def parse_tbf_team_box(raw: Any, *, return_as_pandas: bool = False, columns: Opt
         columns: documented columns to guarantee (added as nulls when missing).
 
     Returns:
-        Two rows: home, then away. Minutes are the players' summed seconds. An empty or unrecognised body gives a zero-row frame with the documented columns and dtypes.
+        Two rows: home, then away. Minutes are the players' summed seconds. An empty or unrecognized body gives a zero-row frame with the documented columns and dtypes.
         Bad input is a typed zero-row frame.
 
     Example:
@@ -1140,7 +1140,7 @@ def parse_tbf_pbp(raw: Any, *, return_as_pandas: bool = False, columns: Optional
         columns: documented columns to guarantee (added as nulls when missing).
 
     Returns:
-        One row per event. Games before 2025-26 raise NoDataError. The feed has no player id. An empty or unrecognised body gives a zero-row frame with the documented columns and dtypes.
+        One row per event. Games before 2025-26 raise NoDataError. The feed has no player id. An empty or unrecognized body gives a zero-row frame with the documented columns and dtypes.
         Bad input is a typed zero-row frame.
 
     Example:
@@ -1162,7 +1162,7 @@ def parse_tbf_shots(raw: Any, *, return_as_pandas: bool = False, columns: Option
         columns: documented columns to guarantee (added as nulls when missing).
 
     Returns:
-        One row per attempt. ``x`` and ``y`` are percentages of a horizontal full court. An empty or unrecognised body gives a zero-row frame with the documented columns and dtypes.
+        One row per attempt. ``x`` and ``y`` are percentages of a horizontal full court. An empty or unrecognized body gives a zero-row frame with the documented columns and dtypes.
         Bad input is a typed zero-row frame.
 
     Example:
@@ -1186,7 +1186,7 @@ def parse_tbf_period_scores(
         columns: documented columns to guarantee (added as nulls when missing).
 
     Returns:
-        One row per side and period (home first). An empty or unrecognised body gives a zero-row frame with the documented columns and dtypes.
+        One row per side and period (home first). An empty or unrecognized body gives a zero-row frame with the documented columns and dtypes.
         Bad input is a typed zero-row frame.
 
     Example:
@@ -1208,7 +1208,7 @@ def parse_tbf_highlights(raw: Any, *, return_as_pandas: bool = False, columns: O
         columns: documented columns to guarantee (added as nulls when missing).
 
     Returns:
-        One row per statistic with the home and away value. An empty or unrecognised body gives a zero-row frame with the documented columns and dtypes.
+        One row per statistic with the home and away value. An empty or unrecognized body gives a zero-row frame with the documented columns and dtypes.
         Bad input is a typed zero-row frame.
 
     Example:
@@ -1232,7 +1232,7 @@ def parse_tbf_game_leaders(
         columns: documented columns to guarantee (added as nulls when missing).
 
     Returns:
-        One row per leader, best first within a category. An empty or unrecognised body gives a zero-row frame with the documented columns and dtypes.
+        One row per leader, best first within a category. An empty or unrecognized body gives a zero-row frame with the documented columns and dtypes.
         Bad input is a typed zero-row frame.
 
     Example:
@@ -1254,7 +1254,7 @@ def parse_tbf_players(raw: Any, *, return_as_pandas: bool = False, columns: Opti
         columns: documented columns to guarantee (added as nulls when missing).
 
     Returns:
-        One row per registered player. Birth dates are not returned. An empty or unrecognised body gives a zero-row frame with the documented columns and dtypes.
+        One row per registered player. Birth dates are not returned. An empty or unrecognized body gives a zero-row frame with the documented columns and dtypes.
         Bad input is a typed zero-row frame.
 
     Example:
@@ -1278,7 +1278,7 @@ def parse_tbf_player_career(
         columns: documented columns to guarantee (added as nulls when missing).
 
     Returns:
-        One row per career season and competition. Totals and averages rows are not included. An empty or unrecognised body gives a zero-row frame with the documented columns and dtypes.
+        One row per career season and competition. Totals and averages rows are not included. An empty or unrecognized body gives a zero-row frame with the documented columns and dtypes.
         Bad input is a typed zero-row frame.
 
     Example:
@@ -1300,7 +1300,7 @@ def parse_tbf_leaders(raw: Any, *, return_as_pandas: bool = False, columns: Opti
         columns: documented columns to guarantee (added as nulls when missing).
 
     Returns:
-        Up to 20 rows per ``kind`` (``total`` and ``average``), best first. An empty or unrecognised body gives a zero-row frame with the documented columns and dtypes.
+        Up to 20 rows per ``kind`` (``total`` and ``average``), best first. An empty or unrecognized body gives a zero-row frame with the documented columns and dtypes.
         Bad input is a typed zero-row frame.
 
     Example:
@@ -1322,7 +1322,7 @@ def parse_tbf_teams(raw: Any, *, return_as_pandas: bool = False, columns: Option
         columns: documented columns to guarantee (added as nulls when missing).
 
     Returns:
-        One row per team registration. An empty or unrecognised body gives a zero-row frame with the documented columns and dtypes.
+        One row per team registration. An empty or unrecognized body gives a zero-row frame with the documented columns and dtypes.
         Bad input is a typed zero-row frame.
 
     Example:
@@ -1346,7 +1346,7 @@ def parse_tbf_team_player_stats(
         columns: documented columns to guarantee (added as nulls when missing).
 
     Returns:
-        One row per player. An empty or unrecognised body gives a zero-row frame with the documented columns and dtypes.
+        One row per player. An empty or unrecognized body gives a zero-row frame with the documented columns and dtypes.
         Bad input is a typed zero-row frame.
 
     Example:
@@ -1368,7 +1368,7 @@ def parse_tbf_team_games(raw: Any, *, return_as_pandas: bool = False, columns: O
         columns: documented columns to guarantee (added as nulls when missing).
 
     Returns:
-        One row per game of the team (scheduled games included). An empty or unrecognised body gives a zero-row frame with the documented columns and dtypes.
+        One row per game of the team (scheduled games included). An empty or unrecognized body gives a zero-row frame with the documented columns and dtypes.
         Bad input is a typed zero-row frame.
 
     Example:
@@ -1392,7 +1392,7 @@ def parse_tbf_team_roster(
         columns: documented columns to guarantee (added as nulls when missing).
 
     Returns:
-        One row per rostered person. Birth dates are not returned. An empty or unrecognised body gives a zero-row frame with the documented columns and dtypes.
+        One row per rostered person. Birth dates are not returned. An empty or unrecognized body gives a zero-row frame with the documented columns and dtypes.
         Bad input is a typed zero-row frame.
 
     Example:
@@ -1414,7 +1414,7 @@ def parse_tbf_team_staff(raw: Any, *, return_as_pandas: bool = False, columns: O
         columns: documented columns to guarantee (added as nulls when missing).
 
     Returns:
-        One row per staff member. An empty or unrecognised body gives a zero-row frame with the documented columns and dtypes.
+        One row per staff member. An empty or unrecognized body gives a zero-row frame with the documented columns and dtypes.
         Bad input is a typed zero-row frame.
 
     Example:

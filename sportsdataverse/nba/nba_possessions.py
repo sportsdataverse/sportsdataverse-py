@@ -1708,7 +1708,7 @@ def _fetch_box_periods(
     )
 
     # ``combined`` maps period -> range payload; JSON keys are strings on disk /
-    # over URL, but a live in-process build could hand back ints. Normalise to
+    # over URL, but a live in-process build could hand back ints. Normalize to
     # ``{int period: payload}`` up to n_periods, dropping empty periods.
     out: Dict[int, dict] = {}
     for period in range(1, n_periods + 1):

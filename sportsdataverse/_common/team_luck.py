@@ -190,7 +190,7 @@ def season_records(results: pl.DataFrame) -> pl.DataFrame:
 
     A row with no team or opponent id is dropped with a warning, and so is a tied row. A final
     score cannot be tied, so it is a game never
-    played (the stats schedule lists the cancelled 2013-04-16 Celtics-Pacers game at 0-0; ESPN
+    played (the stats schedule lists the canceled 2013-04-16 Celtics-Pacers game at 0-0; ESPN
     marks 33 college games 0-0 Final) or a bad score (two women's college games, 56-56 and 27-27).
 
     Args:

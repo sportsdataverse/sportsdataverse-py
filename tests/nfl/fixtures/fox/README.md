@@ -9,7 +9,7 @@
 # Fox (Bifrost) NFL fixtures
 
 Real captures from `api.foxsports.com/bifrost/v1/nfl/event/{id}/{data,odds}`, trimmed to the
-fields the adapter reads (header teams + status + colours; per play the id, title, description,
+fields the adapter reads (header teams + status + colors; per play the id, title, description,
 period, clock and the `modalPlay` event geometry). Nothing here is synthetic. The trimmer is
 `background-research/2026-09-17-football-sources-program/s2-fox/make_fixtures.py`.
 

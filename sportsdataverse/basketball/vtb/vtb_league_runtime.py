@@ -1,7 +1,7 @@
 """Runtime for the generated ``vtb_league`` wrappers (VTB United League schedule API, ``api.vtb-league.com/v2``).
 
 Every request goes through the shared :data:`sportsdataverse.basketball.basketball_runtime.SESSION`, which waits at least
-one second before **every** attempt, retries included (``dl_utils.download`` honours ``Retry-After`` on 429 / 503). The
+one second before **every** attempt, retries included (``dl_utils.download`` honors ``Retry-After`` on 429 / 503). The
 API needs no key, cookie or proxy (probed direct from a cloud host at 1 request per second,
 no throttling), so no proxy variable is read. ``api.vtb-league.com/robots.txt`` is a 404 (no rules).
 

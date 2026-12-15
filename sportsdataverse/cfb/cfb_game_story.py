@@ -36,7 +36,7 @@ The moment is the play with the largest ``|wpa|`` (turned to the home side), amo
   priced for the wrong team, the snap before a last-second field goal read as ending at the 1 with no
   time left), so the ``wpa`` is not the play's. Timeout rows in between are passed over (their own
   ``home_wp_before`` can be stale) and widen the tolerance to ``0.15``, since a timeout moves the next
-  play's starting state on its own; across a period break a play is not judged. ``0.05`` is a judgement
+  play's starting state on its own; across a period break a play is not judged. ``0.05`` is a judgment
   inside the working range (about 0.03 to 0.09: from 0.10 the Ohio State-Michigan 2026 misread at 0.091
   passes); a play whose after-state is misread is left out, not re-measured.
 
@@ -231,7 +231,7 @@ def _players(p: pl.DataFrame) -> pl.DataFrame:
 def _moment_candidate(q: pl.DataFrame) -> pl.Expr:
     """True on the plays of ``q`` whose ``wpa`` may be the moment (the rules in the module docstring).
 
-    The expression reads each play's neighbours, so it must run on ``q`` in game order (``game_id``, then
+    The expression reads each play's neighbors, so it must run on ``q`` in game order (``game_id``, then
     ``game_play_number``); ``q`` is read only for its column names.
     """
     g = "game_id"

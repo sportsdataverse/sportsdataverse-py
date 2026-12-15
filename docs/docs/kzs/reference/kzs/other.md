@@ -256,7 +256,7 @@ Matches of a competition (optionally inside a from/to window) with the Genius Li
 | `season_id` | Int64 | Season id: OPAQUE, not a year (1 = 2000/2001 ... 27 = 2026/2027, 31 = 1991/1992). The season `name` is 'START/END'; the sdv season is the END year (the second half of `name`). |
 | `season` | Int64 | Season END year (2026/2027 = 2027), from the row's own season name or id, else from the request. |
 | `genius_match_id` | Int64 | Genius LiveStats match id parsed from fiba_live_stats_url (org KZS); null before 2015/16. |
-| `organiser_team_id` | Int64 | Team id of the organiser (home) side; null in older headers, which send an empty organiser. |
+| `organiser_team_id` | Int64 | Team id of the organizer (home) side; null in older headers, which send an empty organizer. |
 | `round` | Int64 | Round (matchday) number within the phase. |
 | `fiba_live_stats_url` | String | Genius Sports LiveStats URL 'https://fibalivestats.dcd.shared.geniussports.com/u/KZS/{geniusMatchId}/'; the number is the Genius match id that keys genius-livestats/ data.json. Absent before 2015-16 (no live stats). |
 | `game_index` | Int64 | Game number within the round (fixture order). |
@@ -360,7 +360,7 @@ Match header: teams, scores, venue, officials' names, best performers and status
 | `season_id` | Int64 | Opaque KZS season id (27 = 2026/2027); the sdv season is the END year in season. |
 | `season` | Int64 | Season END year (2026/2027 = 2027), from the row's own season name or id, else from the request. |
 | `genius_match_id` | Int64 | Genius LiveStats match id parsed from fiba_live_stats_url (org KZS); null before 2015/16. |
-| `organiser_team_id` | Int64 | Team id: one club team in one season (Ilirija 2025-26 = 17551). Joins to /teams/{teamId}, standings `teamId`, box-score `teamId` and the `teamId` query params. The organising (home) team. |
+| `organiser_team_id` | Int64 | Team id: one club team in one season (Ilirija 2025-26 = 17551). Joins to /teams/{teamId}, standings `teamId`, box-score `teamId` and the `teamId` query params. The organizing (home) team. |
 | `round` | Int64 | Round (matchday) number within the phase. |
 | `fiba_live_stats_url` | String | Genius Sports LiveStats URL 'https://fibalivestats.dcd.shared.geniussports.com/u/KZS/{geniusMatchId}/'; the number is the Genius match id that keys genius-livestats/ data.json. Absent before 2015-16 (no live stats). |
 | `game_index` | Int64 | Game number within the round (fixture order). |
@@ -369,8 +369,8 @@ Match header: teams, scores, venue, officials' names, best performers and status
 | `first_team_id` | Int64 | Match-team id: this team's entry in this one match (unique per match and side). Joins to play-by-play `matchTeamId`; NOT a team id. First (home) side. |
 | `first_team_team_id` | Int64 | Team id: one club team in one season (Ilirija 2025-26 = 17551). Joins to /teams/{teamId}, standings `teamId`, box-score `teamId` and the `teamId` query params. |
 | `first_team_name` | String | First (home) team name; absent on 2007-08 headers. |
-| `first_team_home_jersey_color` | String | First team home colour, hex. |
-| `first_team_guest_jersey_color` | String | First team away colour, hex. |
+| `first_team_home_jersey_color` | String | First team home color, hex. |
+| `first_team_guest_jersey_color` | String | First team away color, hex. |
 | `first_team_logo_uuid` | String | First (home) team logo: image file id, served at https://api.kzs.si/public/images/{uuid}. |
 | `first_team_code` | String | First team 3-letter code. |
 | `first_team_forfeited` | Boolean | True when this team forfeited. |
@@ -388,8 +388,8 @@ Match header: teams, scores, venue, officials' names, best performers and status
 | `second_team_id` | Int64 | Match-team id: this team's entry in this one match (unique per match and side). Joins to play-by-play `matchTeamId`; NOT a team id. Second (away) side. |
 | `second_team_team_id` | Int64 | Team id: one club team in one season (Ilirija 2025-26 = 17551). Joins to /teams/{teamId}, standings `teamId`, box-score `teamId` and the `teamId` query params. |
 | `second_team_name` | String | Second (away) team name; absent on 2007-08 headers. |
-| `second_team_home_jersey_color` | String | Second team home colour, hex. |
-| `second_team_guest_jersey_color` | String | Second team away colour, hex. |
+| `second_team_home_jersey_color` | String | Second team home color, hex. |
+| `second_team_guest_jersey_color` | String | Second team away color, hex. |
 | `second_team_logo_uuid` | String | Second (away) team logo: image file id, served at https://api.kzs.si/public/images/{uuid}. |
 | `second_team_code` | String | Second team 3-letter code. |
 | `second_team_forfeited` | Boolean | True when this team forfeited. |
@@ -444,8 +444,8 @@ Match header: teams, scores, venue, officials' names, best performers and status
 | `live_stats` | Boolean | True when the match has live stats (box score and play-by-play). |
 | `without_stats` | Boolean | True when the match keeps no statistics. |
 | `delegated` | Boolean | True once officials are assigned to the match. |
-| `home_jersey_color` | String | Home jersey colour, hex '#RRGGBB'. |
-| `guest_jersey_color` | String | Away jersey colour, hex. |
+| `home_jersey_color` | String | Home jersey color, hex '#RRGGBB'. |
+| `guest_jersey_color` | String | Away jersey color, hex. |
 | `bests` | String | Each team's top player per stat. |
 | `match_evaluation_id` | Int64 | Id of the officials' evaluation record (internal; no public route). |
 
@@ -525,7 +525,7 @@ Play-by-play of a final game (2015/16 on, with gaps), one row per action with sh
 |---|---|---|
 | `match_id` | Int64 | Match id: the federation key of a game, global across seasons (joins kzs_matches and kzs_match). |
 | `action_number` | Int64 | 1-based position of the action in the feed, which is in game order. |
-| `team_side` | String | Which side of the match the row belongs to: home (the organiser, firstTeam on the wire) or away. |
+| `team_side` | String | Which side of the match the row belongs to: home (the organizer, firstTeam on the wire) or away. |
 | `source` | String | Feed the action came from: GENIUS_SPORTS in every sample. |
 | `clock` | String | Time remaining in the period, 'MM:SS:CC' (minutes, seconds, hundredths): '09:56:00' = 9:56 left. |
 | `action_type` | String | Action type (code table). |
@@ -586,7 +586,7 @@ The players the play-by-play feed lists for each side of a final game.
 | col_name | type | description |
 |---|---|---|
 | `match_id` | Int64 | Match id: the federation key of a game, global across seasons (joins kzs_matches and kzs_match). |
-| `team_side` | String | Which side of the match the row belongs to: home (the organiser, firstTeam on the wire) or away. |
+| `team_side` | String | Which side of the match the row belongs to: home (the organizer, firstTeam on the wire) or away. |
 | `player_id` | Int64 | Player id (KZS player registry). Joins to /players/{playerId}, box-score and play-by-play `playerId`. Players listed here are the first (home) team. |
 | `first_name` | String | The home player's (as in the feed) given name. |
 | `last_name` | String | The home player's (as in the feed) family name. |
@@ -626,7 +626,7 @@ Box score of a final game (2015/16 on): one row per player of both teams.
 | col_name | type | description |
 |---|---|---|
 | `match_id` | Int64 | Match id: the federation key of a game, global across seasons (joins kzs_matches and kzs_match). |
-| `team_side` | String | Which side of the match the row belongs to: home (the organiser, firstTeam on the wire) or away. |
+| `team_side` | String | Which side of the match the row belongs to: home (the organizer, firstTeam on the wire) or away. |
 | `team_id` | Int64 | Team id: one club team in one season (joins kzs_teams); not the match-team id and not the club id. |
 | `team_name` | String | Name of the team for the season, sponsor included. |
 | `minutes` | Float64 | The player's minutes played, decimal minutes (39.67 = 39 min 40 s); the team line sums its players (225.0 = 5 x 45 with overtime). |
@@ -864,7 +864,7 @@ A team's roster in one competition (the rows carry no team or competition id).
 | `competition_id` | Int64 | Competition id: one per competition per season (men's first league 2025/26 = 579, 2026/27 = 608). |
 | `roster_entry_id` | Int64 | Person id: the federation's person record behind a player, coach or official; a different key space from player, coach and official ids. |
 | `player_id` | Int64 | Player id (KZS player registry). Joins to /players/{playerId}, box-score and play-by-play `playerId`. |
-| `identification_number` | Int64 | Player's KZS registration (licence) number; a different key space from the player id, used by no captured route. |
+| `identification_number` | Int64 | Player's KZS registration (license) number; a different key space from the player id, used by no captured route. |
 | `person_id` | Int64 | Person id: the federation's person record behind a player, coach or official; a different key space from player, coach and official ids. |
 | `first_name` | String | The player's given name. |
 | `last_name` | String | The player's family name. |

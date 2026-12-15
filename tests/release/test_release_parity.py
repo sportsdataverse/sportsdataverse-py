@@ -671,7 +671,7 @@ def test_upload_release_sidecars_cleans_up_its_temp_dir():
 
 
 def test_write_release_sidecars_defaults_to_now(tmp_path):
-    """A live publish stamps the current moment -- unchanged behaviour."""
+    """A live publish stamps the current moment -- unchanged behavior."""
     from sportsdataverse.release import write_release_sidecars
 
     write_release_sidecars(tmp_path)

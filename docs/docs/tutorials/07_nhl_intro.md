@@ -191,10 +191,10 @@ out
 
 ### 🗺️ Chart: the game's shots on the rink
 
-`details_x_coord` / `details_y_coord` are feet from centre ice, the frame sportypy's NHL rink uses, so
+`details_x_coord` / `details_y_coord` are feet from center ice, the frame sportypy's NHL rink uses, so
 [sdvplot](https://sdvplot.sportsdataverse.org/)'s `surface("nhl")` takes them as they are. Teams switch ends
 each period, so each side's shots are turned to one end: the home team attacks right, the visitors left.
-The schedule frame from above supplies the team abbreviations for the colours.
+The schedule frame from above supplies the team abbreviations for the colors.
 
 
 ```python

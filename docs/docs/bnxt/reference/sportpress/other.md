@@ -397,7 +397,7 @@ Every roster entry of a season: player, team, jersey, height, weight and positio
 | `player_id` | Int64 | Player id (key space: sportpress persons): stable across seasons and teams, distinct from roster_id. Not a Genius or FIBA person id. |
 | `first_name` | String | Given name of the player as entered in the CMS. |
 | `last_name` | String | Family name of the player as entered in the CMS. |
-| `nationality_code` | String | Nationality code in FIBA style (USA, BEL, NED): DIRTY, with lower-case variants, '/'-joined pairs (USA/BEL), the empty string and 'HOL'; normalise before joining. |
+| `nationality_code` | String | Nationality code in FIBA style (USA, BEL, NED): DIRTY, with lower-case variants, '/'-joined pairs (USA/BEL), the empty string and 'HOL'; normalize before joining. |
 | `birth_date` | String | Date of birth as shown on the public player page; null when unknown. |
 
 **`return_parsed=False`** — the raw body (`dict`): `{'data': ...}` (the settings object for the site config, the nine-category object for the rankings) with contact fields dropped, plus `_request` (the season, competition, team, roster or game ids asked for).
@@ -482,7 +482,7 @@ One roster entry with its player, team and season.
 | `player_id` | Int64 | Player id (key space: sportpress persons): stable across seasons and teams, distinct from roster_id. Not a Genius or FIBA person id. |
 | `first_name` | String | Given name of the player as entered in the CMS. |
 | `last_name` | String | Family name of the player as entered in the CMS. |
-| `nationality_code` | String | Nationality code in FIBA style (USA, BEL, NED): DIRTY, with lower-case variants, '/'-joined pairs (USA/BEL), the empty string and 'HOL'; normalise before joining. |
+| `nationality_code` | String | Nationality code in FIBA style (USA, BEL, NED): DIRTY, with lower-case variants, '/'-joined pairs (USA/BEL), the empty string and 'HOL'; normalize before joining. |
 | `birth_date` | String | Date of birth as shown on the public player page; null when unknown. |
 | `uu_team_id` | Int64 | Stable club key across seasons of the team. |
 | `team` | String | Team display name including the sponsor. |

@@ -112,7 +112,7 @@ scb_team_statistics(display_type='MAIN_ROUND', season=2026)
 
 ## scb_team
 
-Club profile: names, code, home page, ticket shop, year joined and honours.
+Club profile: names, code, home page, ticket shop, year joined and honors.
 
 **Endpoint URL:** `GET https://api.basketball-bundesliga.de/teams/{team_id}`
 
@@ -139,7 +139,7 @@ Club profile: names, code, home page, ticket shop, year joined and honours.
 | `ticket_url` | String | Ticket shop URL. |
 | `year_joined_bbl` | Int64 | Year the club joined the league. |
 | `order_id` | Int64 | Display order of the club on the site; null on some clubs. |
-| `best_achievements` | String | Honours, German free text (Deutscher Meister = German champion, Pokalsieger = cup winner, Vizepokalsieger = cup runner-up). |
+| `best_achievements` | String | Honors, German free text (Deutscher Meister = German champion, Pokalsieger = cup winner, Vizepokalsieger = cup runner-up). |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -230,7 +230,7 @@ Per club, the current roster, one row per player (BBL only).
 | `birth_date` | String | Date of birth, YYYY-MM-DD. |
 | `position` | String | Position: POINT_GUARD, SHOOTING_GUARD, SMALL_FORWARD, POWER_FORWARD, CENTER. |
 | `shirt_number` | String | Jersey number as sent (a string: it can be `00`). |
-| `height` | Float64 | Height in metres (float32 noise: 1.77 arrives as 1.7699999809265137). |
+| `height` | Float64 | Height in meters (float32 noise: 1.77 arrives as 1.7699999809265137). |
 | `weight` | Int64 | Weight in kg; 0 when unknown. |
 | `nationalities` | String | Nationalities, ISO 3166-1 alpha-2 codes. |
 | `is_all_star` | Boolean | All-Star selection flag. |

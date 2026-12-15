@@ -51,7 +51,7 @@ Header of one game: league, phase, teams, final and per-period score and shots, 
 | `status_id` | Int64 | SIHF game-status id (12 = finished). |
 | `status_name` | String | Game-status name; German whatever the language (e.g., "Ende"). |
 | `status_percent` | Int64 | Game progress, 0-100 (100 once the game is over). |
-| `status_canceled` | Boolean | Whether the game was cancelled. |
+| `status_canceled` | Boolean | Whether the game was canceled. |
 | `home_team_id` | Int64 | SIHF team id of the home team. |
 | `home_team_name` | String | Home team display name. |
 | `home_team_acronym` | String | Home team abbreviation. |
@@ -132,7 +132,7 @@ Skater box score of one game, both sides, with ice time and faceoffs.
 | `time_on_ice_pp` | String | Power-play ice time, "mm:ss". |
 | `time_on_ice_pk` | String | Penalty-kill ice time, "mm:ss". |
 | `row_type` | String | "data" per player, "total" for the side's total row. |
-| `player_id` | Int64 | SIHF licence number of the player (Int64 join key), resolved from the game's roster. |
+| `player_id` | Int64 | SIHF license number of the player (Int64 join key), resolved from the game's roster. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -183,7 +183,7 @@ Goaltender box score of one game, both sides.
 | `goals_against_average` | Float64 | Goals against per 60 minutes in this game. |
 | `penalty_in_minutes` | Int64 | Penalty minutes. |
 | `row_type` | String | "data" for every row: a game goalie box has no summary rows. |
-| `player_id` | Int64 | SIHF licence number of the player (Int64 join key), resolved from the game's roster. |
+| `player_id` | Int64 | SIHF license number of the player (Int64 join key), resolved from the game's roster. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -265,7 +265,7 @@ Lineups of one game by unit and slot, plus the absentees.
 | `team_id` | Int64 | SIHF team id (Int64 join key). |
 | `unit` | String | Lineup unit: "goalkeeper", "defense_left" / "_right", "forward_left" / "_center" / "_right", "other"; null for an absentee. |
 | `slot` | Int64 | 1-based position in SIHF's listing of the unit. |
-| `player_id` | Int64 | SIHF licence number of the player (Int64 join key), resolved from the game's roster. |
+| `player_id` | Int64 | SIHF license number of the player (Int64 join key), resolved from the game's roster. |
 | `player_name` | String | Player name from the game's roster, last name first. |
 | `player_jersey` | Int64 | Jersey number from the game's roster. |
 | `is_captain` | Boolean | Whether the lineup tags the player as captain. |

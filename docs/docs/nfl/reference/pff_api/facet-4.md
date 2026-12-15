@@ -22,12 +22,12 @@ League-wide passing-under-pressure leaderboard
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
-| `league` | `league` |  |  | `Y` | League slug for the leaderboard commands — exactly nfl, ncaa, hs, aaf and ufl are recognised; anything else is rejected. |
+| `league` | `league` |  |  | `Y` | League slug for the leaderboard commands — exactly nfl, ncaa, hs, aaf and ufl are recognized; anything else is rejected. |
 | `season` | `season` |  |  | `Y` | Season for the leaderboard commands. |
 | `week` | `week` |  |  | `Y` | Week filter. |
 | `franchise_id` | `franchise_id` |  |  | `Y` | Franchise (team) id. |
 | `game_id` | `game_id` |  |  | `Y` | Single-game filter, facet family only, forwarded uncoerced. |
-| `division` | `division` |  |  | `Y` | NCAA division fan-out, facet family only, and **only honoured when league=ncaa** — for any other league it is ignored entirely. |
+| `division` | `division` |  |  | `Y` | NCAA division fan-out, facet family only, and **only honored when league=ncaa** — for any other league it is ignored entirely. |
 
 ### Returns {#pff_api_facet_passing_pressure-returns}
 
@@ -276,12 +276,12 @@ League-wide passing summary leaderboard
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
-| `league` | `league` |  |  | `Y` | League slug for the leaderboard commands — exactly nfl, ncaa, hs, aaf and ufl are recognised; anything else is rejected. |
+| `league` | `league` |  |  | `Y` | League slug for the leaderboard commands — exactly nfl, ncaa, hs, aaf and ufl are recognized; anything else is rejected. |
 | `season` | `season` |  |  | `Y` | Season for the leaderboard commands. |
 | `week` | `week` |  |  | `Y` | Week filter. |
 | `franchise_id` | `franchise_id` |  |  | `Y` | Franchise (team) id. |
 | `game_id` | `game_id` |  |  | `Y` | Single-game filter, facet family only, forwarded uncoerced. |
-| `division` | `division` |  |  | `Y` | NCAA division fan-out, facet family only, and **only honoured when league=ncaa** — for any other league it is ignored entirely. |
+| `division` | `division` |  |  | `Y` | NCAA division fan-out, facet family only, and **only honored when league=ncaa** — for any other league it is ignored entirely. |
 
 ### Returns {#pff_api_facet_passing_summary-returns}
 
@@ -365,12 +365,12 @@ League-wide receiving-by-concept leaderboard
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
-| `league` | `league` |  |  | `Y` | League slug for the leaderboard commands — exactly nfl, ncaa, hs, aaf and ufl are recognised; anything else is rejected. |
+| `league` | `league` |  |  | `Y` | League slug for the leaderboard commands — exactly nfl, ncaa, hs, aaf and ufl are recognized; anything else is rejected. |
 | `season` | `season` |  |  | `Y` | Season for the leaderboard commands. |
 | `week` | `week` |  |  | `Y` | Week filter. |
 | `franchise_id` | `franchise_id` |  |  | `Y` | Franchise (team) id. |
 | `game_id` | `game_id` |  |  | `Y` | Single-game filter, facet family only, forwarded uncoerced. |
-| `division` | `division` |  |  | `Y` | NCAA division fan-out, facet family only, and **only honoured when league=ncaa** — for any other league it is ignored entirely. |
+| `division` | `division` |  |  | `Y` | NCAA division fan-out, facet family only, and **only honored when league=ncaa** — for any other league it is ignored entirely. |
 
 ### Returns {#pff_api_facet_receiving_concept-returns}
 
@@ -481,12 +481,12 @@ League-wide receiving-versus-coverage leaderboard
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
-| `league` | `league` |  |  | `Y` | League slug for the leaderboard commands — exactly nfl, ncaa, hs, aaf and ufl are recognised; anything else is rejected. |
+| `league` | `league` |  |  | `Y` | League slug for the leaderboard commands — exactly nfl, ncaa, hs, aaf and ufl are recognized; anything else is rejected. |
 | `season` | `season` |  |  | `Y` | Season for the leaderboard commands. |
 | `week` | `week` |  |  | `Y` | Week filter. |
 | `franchise_id` | `franchise_id` |  |  | `Y` | Franchise (team) id. |
 | `game_id` | `game_id` |  |  | `Y` | Single-game filter, facet family only, forwarded uncoerced. |
-| `division` | `division` |  |  | `Y` | NCAA division fan-out, facet family only, and **only honoured when league=ncaa** — for any other league it is ignored entirely. |
+| `division` | `division` |  |  | `Y` | NCAA division fan-out, facet family only, and **only honored when league=ncaa** — for any other league it is ignored entirely. |
 
 ### Returns {#pff_api_facet_receiving_coverage-returns}
 

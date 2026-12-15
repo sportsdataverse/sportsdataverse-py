@@ -34,7 +34,7 @@ One row per `(season, team_id)` (the stats.nba.com team id, Int64) with `games` 
 | `games` | Int64 | The team's regular-season games with a field-goal attempt by or against it. |
 | `fga` | Int64 | Field-goal attempts by the team (regular-season games). |
 | `fgm` | Int64 | Field goals made by the team. |
-| `unlocated_fga` | Int64 | Attempts by the team with no real location (the WNBA's 1997-2010 hoop-centre placeholders; 0 elsewhere): counted in fga, in no zone. |
+| `unlocated_fga` | Int64 | Attempts by the team with no real location (the WNBA's 1997-2010 hoop-center placeholders; 0 elsewhere): counted in fga, in no zone. |
 | `rim_fga` | Int64 | Attempts by the team at the rim (the restricted area: shot_distance under 4 ft). |
 | `rim_fgm` | Int64 | Makes by the team at the rim (the restricted area: shot_distance under 4 ft). |
 | `rim_ast` | Int64 | Assisted makes by the team at the rim (the restricted area: shot_distance under 4 ft). |
@@ -49,7 +49,7 @@ One row per `(season, team_id)` (the stats.nba.com team id, Int64) with `games` 
 | `above_break_3_ast` | Int64 | Assisted makes by the team from above the break (every other three). |
 | `opp_fga` | Int64 | Allowed: Field-goal attempts by the team's opponents (regular-season games). |
 | `opp_fgm` | Int64 | Allowed: Field goals made by the team's opponents. |
-| `opp_unlocated_fga` | Int64 | Allowed: Attempts by the team's opponents with no real location (the WNBA's 1997-2010 hoop-centre placeholders; 0 elsewhere): counted in opp_fga, in no zone. |
+| `opp_unlocated_fga` | Int64 | Allowed: Attempts by the team's opponents with no real location (the WNBA's 1997-2010 hoop-center placeholders; 0 elsewhere): counted in opp_fga, in no zone. |
 | `opp_rim_fga` | Int64 | Allowed: Attempts by the team's opponents at the rim (the restricted area: shot_distance under 4 ft). |
 | `opp_rim_fgm` | Int64 | Allowed: Makes by the team's opponents at the rim (the restricted area: shot_distance under 4 ft). |
 | `opp_rim_ast` | Int64 | Allowed: Assisted makes by the team's opponents at the rim (the restricted area: shot_distance under 4 ft). |

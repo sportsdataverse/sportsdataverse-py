@@ -7,7 +7,7 @@ docstring:
     curl_cffi: pip install curl_cffi). Release flag: the data release needs owner
     sign-off. The site''s /user-policy (members'' terms, section 11) reserves all
     content on the site to the service and its rights holders and forbids use, copying,
-    adaptation or distribution without authorisation (it says nothing about automated
+    adaptation or distribution without authorization (it says nothing about automated
     access); robots.txt holds only Cloudflare content-signal comment lines with no
     Allow, Disallow or Crawl-delay rule. Use for reference only; payloads are not
     redistributed as release assets. The runtime waits at least 1 s before every request,

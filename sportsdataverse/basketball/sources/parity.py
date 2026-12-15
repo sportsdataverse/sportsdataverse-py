@@ -16,7 +16,7 @@ selectable in Game on Paper, only once every game of a real captured corpus pass
 * the order of the free-throw and technical-foul rows;
 * the shot-coordinate error in feet (median and p95) and the share of ESPN's located shots located;
 * the Pearson correlation of the home win probability, aligned on play id, with each source's own prior
-  and with the prior equalised (the alternate re-scored with ESPN's line and neutral-site flag, through
+  and with the prior equalized (the alternate re-scored with ESPN's line and neutral-site flag, through
   :func:`~sportsdataverse.nba.nba_game_page.score_win_prob`).
 
 A source with its own play ids (:data:`OWN_PLAY_IDS`: stats.ncaa.org, BB-D16) has its plays paired with ESPN's by

@@ -19,12 +19,12 @@ _HEX = re.compile(r"^[0-9a-fA-F]{6}$")
 
 
 def _hex(value: Any) -> Optional[str]:
-    """``"ba0c2f"`` -> ``"#ba0c2f"``; anything that is not a six-digit hex colour -> ``None``."""
+    """``"ba0c2f"`` -> ``"#ba0c2f"``; anything that is not a six-digit hex color -> ``None``."""
     return f"#{value}" if isinstance(value, str) and _HEX.match(value) else None
 
 
 def swatch(value: Any) -> Text:
-    """A two-cell colour block followed by the hex code, or the raw value when it is not a colour."""
+    """A two-cell color block followed by the hex code, or the raw value when it is not a color."""
     colour = _hex(value)
     if colour is None:
         return Text(str(value or "—"), style="dim")
@@ -49,7 +49,7 @@ def _facts(rows: Iterable[tuple[str, Any]]) -> Table:
 
 
 def team_card(team: Mapping[str, Any], league: str) -> Panel:
-    """One ESPN team as a card bordered in the team's own colour."""
+    """One ESPN team as a card bordered in the team's own color."""
     colours = Text.assemble(swatch(team.get("color")), "  ", swatch(team.get("alternateColor")))
     clubhouse = _link(team, "clubhouse")
     logo = next((lg.get("href") for lg in team.get("logos") or [] if lg.get("href")), None)

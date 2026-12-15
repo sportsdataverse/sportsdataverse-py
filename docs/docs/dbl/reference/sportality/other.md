@@ -384,15 +384,15 @@ Post-game team comparison (2023/24 on).
 | `home_team_left_value` | Int64 | Value of the left-hand statistic of the comparison row. |
 | `home_team_right_type` | String | Stat code of the right value (2PA = two-pointers attempted). |
 | `home_team_right_value` | Int64 | Value of the right-hand statistic of the comparison row. |
-| `home_team_center_type` | String | Stat code of the centre value (2PPerc = two-point percentage). |
-| `home_team_center_value` | Int64 | Centre value (percentage as an integer 0-100). |
+| `home_team_center_type` | String | Stat code of the center value (2PPerc = two-point percentage). |
+| `home_team_center_value` | Int64 | Center value (percentage as an integer 0-100). |
 | `away_team_side_translate_key` | String | Translation key of the comparison row's label (s_2P, s_3P, s_FT, ...); the site translates it. |
 | `away_team_left_type` | String | Stat code of the left value (2PM = two-pointers made). |
 | `away_team_left_value` | Int64 | Value of the left-hand statistic of the comparison row. |
 | `away_team_right_type` | String | Stat code of the right value (2PA = two-pointers attempted). |
 | `away_team_right_value` | Int64 | Value of the right-hand statistic of the comparison row. |
-| `away_team_center_type` | String | Stat code of the centre value (2PPerc = two-point percentage). |
-| `away_team_center_value` | Int64 | Centre value (percentage as an integer 0-100). |
+| `away_team_center_type` | String | Stat code of the center value (2PPerc = two-point percentage). |
+| `away_team_center_value` | Int64 | Center value (percentage as an integer 0-100). |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -735,8 +735,8 @@ Stats table of one module for a season (players, teams, games, standings).
 | `info_gender` | String | Gender of the person as recorded by the site (male in every row seen). |
 | `info_weight_value` | Int64 | Weight of the player in kilograms. |
 | `info_weight_format` | String | Unit of the value (kg). Values: `kg` = kilograms. |
-| `info_height_value` | Int64 | Height of the player in centimetres. |
-| `info_height_format` | String | Unit of the value (cm). Values: `cm` = centimetres. |
+| `info_height_value` | Int64 | Height of the player in centimeters. |
+| `info_height_format` | String | Unit of the value (cm). Values: `cm` = centimeters. |
 | `info_team_uuid` | String | Team uuid (platform key space); joins /sports-v2/teams/{team_uuid}. |
 | `info_team_name` | String | Name of the team. |
 | `info_team_code` | String | Three-letter team code. |

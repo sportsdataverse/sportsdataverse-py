@@ -92,7 +92,7 @@ Games of a season in ONE month (default: the season's latest month) with teams, 
 | `game_status` | String | Game state: 'fixed' = final (confirmed result), 'scheduled' = not played yet (seen on 26-27 games); the site's JS also handles 'live', 'canceled' and 'delayed'. The capture banks only 'fixed' games. |
 | `box_flg` | Int64 | Box-score flag (integer). 1 on every sampled game, scheduled ones included, so it does NOT prove a box score exists. |
 | `pbp_flg` | Int64 | Play-by-play flag: 1 = /pbp/* routes have data (2018-19 onward), 0 = not (they answer []). |
-| `cancel_flg` | Int64 | Cancelled flag: 1 = cancelled, 0 = not. |
+| `cancel_flg` | Int64 | Canceled flag: 1 = canceled, 0 = not. |
 | `delay_flg` | Int64 | Postponed flag: 1 = postponed, 0 = not. |
 | `ot_flg` | Int64 | Overtime flag: 1 = the game went to overtime, 0 = not. |
 | `home_team_id` | Int64 | Home team: Franchise id team_id (key space: W League franchises, STABLE across seasons and sponsor renames: 13 = Toyota Antelopes, 12 = Denso Iris, 8 = ENEOS Sunflowers; all-star sides have their own ids, e.g. 591). The team_id of /team/roster and of the site's /team/roster/?team_id=. Not season_team_id. |
@@ -479,7 +479,7 @@ Players of a team in a season phase, with the head coach.
 | `early_entry` | Int64 | Early-entry player (アーリーエントリー, a student who joined before graduating): 1 = yes, 0 = no. |
 | `picture` | String | Player photo path relative to https://www.wjbl.org. |
 | `foreign_national_flg` | Int64 | Foreign national (外国籍 icon): 1 = yes, 0 = no. |
-| `naturalized_flg` | Int64 | Naturalised player (帰化 icon): 1 = yes, 0 = no. |
+| `naturalized_flg` | Int64 | Naturalized player (帰化 icon): 1 = yes, 0 = no. |
 
 **`return_parsed=False`** — the raw body (`dict`): the route's JSON (a bare list as `{'items': [...]}`) plus `_request` (the ids asked for, with `season` the END year).
 

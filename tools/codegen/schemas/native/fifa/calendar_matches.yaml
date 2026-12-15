@@ -20,21 +20,21 @@ columns:
 - description: Match day (round) within the stage.
   name: match_day
   type: character
-- description: Localised stage name (e.g. First Stage), JSON list of `{Locale, Description}`
+- description: Localized stage name (e.g. First Stage), JSON list of `{Locale, Description}`
     objects.
   name: stage_name
   type: character
-- description: Localised group name (e.g. Group A), JSON list of `{Locale, Description}`
+- description: Localized group name (e.g. Group A), JSON list of `{Locale, Description}`
     objects.
   name: group_name
   type: character
-- description: Localised competition name, JSON list of `{Locale, Description}` objects.
+- description: Localized competition name, JSON list of `{Locale, Description}` objects.
   name: competition_name
   type: character
-- description: Localised season name, JSON list of `{Locale, Description}` objects.
+- description: Localized season name, JSON list of `{Locale, Description}` objects.
   name: season_name
   type: character
-- description: Localised short season name, JSON list of `{Locale, Description}` objects
+- description: Localized short season name, JSON list of `{Locale, Description}` objects
     (often empty).
   name: season_short_name
   type: character
@@ -105,7 +105,7 @@ columns:
 - description: Ball-possession block (null when not tracked).
   name: ball_possession
   type: character
-- description: Match officials, JSON list (OfficialId, OfficialType, IdCountry, localised
+- description: Match officials, JSON list (OfficialId, OfficialType, IdCountry, localized
     Name / NameShort).
   name: officials
   type: character
@@ -142,7 +142,7 @@ columns:
 - description: 'Weather: condition code (null in the captures).'
   name: weather_type
   type: character
-- description: 'Weather: localised condition, JSON list of `{Locale, Description}`
+- description: 'Weather: localized condition, JSON list of `{Locale, Description}`
     objects.'
   name: weather_type_localized
   type: character
@@ -171,7 +171,7 @@ columns:
 - description: 'Home team: age-category code (FIFA integer enum; 7 = senior).'
   name: home_age_type
   type: integer
-- description: 'Home team: localised name, JSON list of `{Locale, Description}` objects.'
+- description: 'Home team: localized name, JSON list of `{Locale, Description}` objects.'
   name: home_team_name
   type: character
 - description: 'Home team: abbreviation (e.g. ARG, FWC 2026).'
@@ -215,7 +215,7 @@ columns:
 - description: 'Away team: age-category code (FIFA integer enum; 7 = senior).'
   name: away_age_type
   type: integer
-- description: 'Away team: localised name, JSON list of `{Locale, Description}` objects.'
+- description: 'Away team: localized name, JSON list of `{Locale, Description}` objects.'
   name: away_team_name
   type: character
 - description: 'Away team: abbreviation (e.g. ARG, FWC 2026).'
@@ -237,7 +237,7 @@ columns:
 - description: 'Stadium: FIFA stadium id (Utf8 join key).'
   name: stadium_id_stadium
   type: character
-- description: 'Stadium: localised name, JSON list of `{Locale, Description}` objects.'
+- description: 'Stadium: localized name, JSON list of `{Locale, Description}` objects.'
   name: stadium_name
   type: character
 - description: 'Stadium: seating capacity.'
@@ -258,7 +258,7 @@ columns:
 - description: 'Stadium: city id (Utf8 join key).'
   name: stadium_id_city
   type: character
-- description: 'Stadium: localised city name, JSON list of `{Locale, Description}`
+- description: 'Stadium: localized city name, JSON list of `{Locale, Description}`
     objects.'
   name: stadium_city_name
   type: character

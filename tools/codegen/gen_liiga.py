@@ -546,7 +546,7 @@ MD_REWRITE: Dict[str, str] = {
     "First name.": "Player's first name.",
     "General info.": "Club history and facts as an HTML table, in Finnish (founding year, titles, ...).",
     "Goalkeeper.": "True when the player is a goalkeeper.",
-    "Height, cm.": "Player's height in centimetres.",
+    "Height, cm.": "Player's height in centimeters.",
     "Injured.": "True when the player is listed as injured.",
     "Is u 2 #0.": "True when Liiga flags the player as under 20 (U20).",
     "Jersey number.": "Jersey (sweater) number the player wears.",
@@ -602,7 +602,7 @@ _VS = {
     "points": "Points",
     "shots": "Shots",
 }
-_FACEOFF_ZONES = {"center": "at centre ice", "defence": "in the defensive zone", "offence": "in the offensive zone"}
+_FACEOFF_ZONES = {"center": "at center ice", "defence": "in the defensive zone", "offence": "in the offensive zone"}
 _NULL26 = "null for every player in the 2026 captures"
 
 #: Route-specific descriptions (keyed by wrapper short or md section) that replace a returns-md

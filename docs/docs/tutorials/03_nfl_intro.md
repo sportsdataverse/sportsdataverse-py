@@ -480,7 +480,7 @@ cols = ["leader_playerName", "leader_teamAbbr", "leader_maxSpeed", "leader_yards
 
 ## 📦 nflverse loaders: the bulk-data workhorses
 
-For full-season modelling you want the **nflverse release parquets** — the
+For full-season modeling you want the **nflverse release parquets** — the
 exact same assets that power nflfastR / nflreadr / nflreadpy. These are
 versioned, cached releases (very reliable), so we call them directly.
 
@@ -551,10 +551,10 @@ pbp.shape
 
 
 
-### 📈 Chart: the last game of the season in team colours
+### 📈 Chart: the last game of the season in team colors
 
 nflverse's `home_wp` is the home side's win probability on each play. [sdvplot](https://sdvplot.sportsdataverse.org/)'s
-`team_colors` gives each club its colour, so the area above 0.5 belongs to the home team.
+`team_colors` gives each club its color, so the area above 0.5 belongs to the home team.
 
 
 ```python
@@ -922,7 +922,7 @@ rush_lb
 
 ### Recipe 6 — The most efficient offenses (EPA/play) 📈
 
-Expected points added is the modeller's favourite efficiency yardstick. Average `epa` over every run/pass in [`load_nfl_pbp`](../nfl/reference/loaders/pbp.md#load_nfl_pbp) to rank offenses.
+Expected points added is the modeler's favorite efficiency yardstick. Average `epa` over every run/pass in [`load_nfl_pbp`](../nfl/reference/loaders/pbp.md#load_nfl_pbp) to rank offenses.
 
 
 ```python

@@ -216,7 +216,7 @@ _LEAF: Dict[str, str] = {
     "passport_name": "Given name as on the passport.",
     "passport_surname": "Surname as on the passport.",
     "jersey_name": "Name printed on the jersey.",
-    "height": "Height in centimetres.",
+    "height": "Height in centimeters.",
     "weight": "Weight in kilograms.",
     "birth_date": "Date of birth (ISO 8601).",
     "instagram_account": "Instagram handle.",

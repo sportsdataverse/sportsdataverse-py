@@ -616,7 +616,7 @@ def calculate_win_probability(df, *, season=None, return_as_pandas=False):
 def calculate_epa(df, *, season=None, return_as_pandas=False):
     """Expected points added: the change in EP across a play.
 
-    Recomputes ``ep`` when it is absent, matching nflfastR's behaviour. Requires
+    Recomputes ``ep`` when it is absent, matching nflfastR's behavior. Requires
     ``ep_end`` -- the expected points after the play -- because EPA is a
     difference and this function scores rows, not sequences.
 

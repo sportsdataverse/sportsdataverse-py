@@ -266,7 +266,7 @@ def _frame():
     }
     # the aggregate contract widened (explosive rate, unit attribution): the
     # shared fixture stays scrimmage-only, so every kick flag is off and the
-    # one away turnover (row 8) is an interception the offence threw
+    # one away turnover (row 8) is an interception the offense threw
     base.update(
         {
             "EPA_explosive": [False, True, False, True, False, False, False, False, True, False],
@@ -487,7 +487,7 @@ def test_scrimmage_only_game_lands_everything_on_offense_or_defense():
     out = situational_stats.create_situational_stats(_frame(), HOME, AWAY)
     a = out["teams"][AWAY]
     pu = a["penalties_situational"]["by_unit"]
-    # the one accepted flag is on team 20's own snap -> offence, 15 yards
+    # the one accepted flag is on team 20's own snap -> offense, 15 yards
     assert pu["offense"] == {"n": 1, "yards": 15, "auto_first": 0, "epa_swing": -1.5}
     assert pu["defense"]["n"] == 0 and pu["special_teams"]["n"] == 0
     for ph in ("kickoff", "kickoff_return", "punt", "punt_return", "fg_xp"):
@@ -574,7 +574,7 @@ def test_special_teams_phases_file_by_kicking_and_return_side():
     out = situational_stats.create_situational_stats(_st_frame(), HOME, AWAY)
     h, a = out["teams"][HOME], out["teams"][AWAY]
     # team 20 lost a muffed punt: an ST turnover on the RETURN side, and the
-    # offence/defence buckets stay empty because it was never a scrimmage snap
+    # offense/defense buckets stay empty because it was never a scrimmage snap
     tu = a["turnovers"]["by_unit"]
     assert tu["special_teams"]["n"] == 1 and tu["special_teams"]["punt_return"]["n"] == 1
     assert tu["special_teams"]["punt_return"]["fumbles_lost"] == 1

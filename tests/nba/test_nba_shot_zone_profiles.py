@@ -2,7 +2,7 @@
 
 Fixtures (``tests/fixtures/bb_shot_zones``, README there; none synthetic): the first 120
 regular-season games of the 2024-25 NBA ``nba_stats_shots`` release, and the first 40 of the 2010
-and 2025 WNBA ``wnba_stats_shots`` releases (2010 is a hoop-centre placeholder season).
+and 2025 WNBA ``wnba_stats_shots`` releases (2010 is a hoop-center placeholder season).
 
 The gates here: every attempt lands in exactly one zone or is unlocated, so the four zone counts
 plus ``unlocated_fga`` add up to ``fga``, for players, teams and opponents alike; and the corner
@@ -108,7 +108,7 @@ def test_corner_three_geometry_wnba(name: str, line: int) -> None:
 
 
 def test_wnba_placeholders_are_unlocated() -> None:
-    """WNBA 2010: the hoop-centre placeholder attempts count in fga and in no zone; 2025 has none."""
+    """WNBA 2010: the hoop-center placeholder attempts count in fga and in no zone; 2025 has none."""
     s = _shots("wnba_stats_shots_2010")
     placeholders = s.filter((pl.col("x_legacy") == 0) & (pl.col("y_legacy") == 0)).height
     assert placeholders == 944  # observed on the fixture

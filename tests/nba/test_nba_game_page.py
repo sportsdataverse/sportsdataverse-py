@@ -44,7 +44,7 @@ def test_home_prior_uses_the_signed_home_spread() -> None:
     p, src = gp.home_prior(3.0, True)
     assert src == "spread" and p == pytest.approx(win_prob_from_margin(3.0))
     p_dog, _ = gp.home_prior(-3.0, True)
-    assert p_dog == pytest.approx(1 - p)  # away favoured by 3 mirrors home favoured by 3
+    assert p_dog == pytest.approx(1 - p)  # away favored by 3 mirrors home favored by 3
 
 
 def test_home_prior_without_a_line_is_home_court_only() -> None:

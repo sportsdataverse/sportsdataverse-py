@@ -2,7 +2,7 @@
 
 Infobasket is the stats platform of the Russian basketball federation and serves the VTB United League's game, team and
 player widgets. Every request goes through the shared :data:`sportsdataverse.basketball.basketball_runtime.SESSION`, which
-waits at least one second before **every** attempt, retries included (``dl_utils.download`` honours ``Retry-After`` on
+waits at least one second before **every** attempt, retries included (``dl_utils.download`` honors ``Retry-After`` on
 429 / 503). The host needs no key, cookie or proxy (probed direct from a cloud host at 1
 request per second, no throttling), so no proxy variable is read. ``org.infobasket.su/robots.txt`` is a 404 (no rules).
 
@@ -33,7 +33,7 @@ What the live host does (probed 2026-10-12):
   ``AssetFetchError``, and so is a ``GetOnline`` stub (fewer than two ``GameTeams``).
 * **Pages.** ``GetTeamStats`` is paged (``Count``, ``Page``, ``Pages``); a body that is not the whole single page is
   ``AssetFetchError``.
-* **Personal data.** :func:`_scrub` removes federation licence numbers, contact and operator-account fields for everyone,
+* **Personal data.** :func:`_scrub` removes federation license numbers, contact and operator-account fields for everyone,
   and birth dates, birth years and ages for coaches, referees and other officials, from every body before it is returned
   (so also from ``return_parsed=False``). Players' public bio (birth date, height, weight, nationality) is kept.
 """
@@ -87,7 +87,7 @@ _BETTING = frozenset({"bet"})
 
 
 def _scrub(body: Any, whole_body_is_coach: bool = False) -> Any:
-    """``body`` without contact data, licence numbers and betting blocks, and without coaches' / officials' birth data.
+    """``body`` without contact data, license numbers and betting blocks, and without coaches' / officials' birth data.
 
     Args:
         body: a parsed Infobasket body.

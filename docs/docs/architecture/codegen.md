@@ -144,4 +144,4 @@ Regenerate before pushing. A stale tree is green locally and red in CI.
 `tools/codegen/build_docs_index.py` imports `generate` and `spec` to build the
 sdv-docs MCP retrieval index (`sdv_docs_v1.sqlite`), published to the rolling
 `docs-index` release by `.github/workflows/docs-index.yml`. The index is a build
-artefact and is never committed; its inputs are already drift-gated here.
+artifact and is never committed; its inputs are already drift-gated here.

@@ -232,7 +232,7 @@ LOCAL: Dict[str, str] = {
     "game_id": "FEB game id (one global sequence): the {gameId} of every LiveStats route and the p= of Partido.aspx. "
     "Game bodies do not print it, so it comes from the request; a frame parsed from a bare body has a null game_id.",
     "team_side": "Side of the game the row belongs to: home or away (the feed's TEAM[0] / TEAM[1], or its 1/2 and 0/1 "
-    "side codes, normalised).",
+    "side codes, normalized).",
     "team_id": "Team-season id (key space: FEB team registrations; a NEW id every season, e.g. HLA Alicante = 979989 in "
     "2025-26 and 1008687 in 2026-27). Joins the schedule's home_team_id / away_team_id; not a club or player id.",
     "team": "Team name as registered for the season (sponsor name, uppercase: 'HLA ALICANTE').",
@@ -253,9 +253,9 @@ LOCAL: Dict[str, str] = {
     "clock": "Game clock REMAINING in the period as 'mm:ss' (it counts down from 10:00).",
     "clock_seconds": "The clock as whole seconds remaining in the period (08:34 = 514), derived by the parser.",
     "x": "Court x position: percent (0-100) of the length of a horizontal full-court image, origin top-left. Teams "
-    "change ends at half-time; metres (x/100 x 28) are an unverified inference.",
+    "change ends at half-time; meters (x/100 x 28) are an unverified inference.",
     "y": "Court y position: percent (0-100) of the width of a horizontal full-court image from the top edge; baskets "
-    "sit near y = 50. Metres (y/100 x 15) are an unverified inference.",
+    "sit near y = 50. Meters (y/100 x 15) are an unverified inference.",
     "comp_id": "Competition id (constant across seasons): 115 Primera FEB (LEB Oro), 118 Segunda FEB, 210 Liga "
     "Femenina Endesa, 214 LF Challenge, 218 LF-2, 111 Tercera FEB. Not the site's menu group.",
     "competition": "Competition name as printed that season, uppercase ('PRIMERA FEB'; 2020-21 'LIGA LEB ORO').",
@@ -320,7 +320,7 @@ LOCAL_BY: Dict[str, Dict[str, str]] = {
         "team_side": "Side of the acting team: home (feed code 1) or away (2); null on period lines.",
         "team_id": "Team-season id of the acting team (new every season); null on period lines and 2020-21 games.",
         "player_id": "FEB person id of the actor (stable across seasons); null on team, period and 2020-21 lines.",
-        "license_id": "Per-season player licence id of the actor (changes when the player re-registers; "
+        "license_id": "Per-season player license id of the actor (changes when the player re-registers; "
         "A. Jorda Rodriguez = 10901171 in 2025-26, 11266668 in 2026-27). Null on team and period lines and 2020-21 games.",
         "action": "Action code: shoot, fthrow, rebound, assist, recovery (steal), lose (turnover), blockshot, foul, "
         "subst, timeout, period. Null on 2020-21 games.",
@@ -339,12 +339,12 @@ LOCAL_BY: Dict[str, Dict[str, str]] = {
             for n, text in {
                 1: "Action parameter 1 (string). Team and player actions: a pseudo-GUID '00000000-0000-000{side}-0000-"
                 "{game id, 12 digits}' (side 1 home, 2 away); period lines: the period number.",
-                2: "Action parameter 2 (string). The actor's licence id on shoot, fthrow, foul, rebound, assist, "
+                2: "Action parameter 2 (string). The actor's license id on shoot, fthrow, foul, rebound, assist, "
                 "recovery and blockshot lines; period lines: '0' start, '1' end; lose: '0' or '1' (meaning unverified).",
-                3: "Action parameter 3 (string). fthrow: '1' made, '0' missed; subst: the outgoing player's licence; "
+                3: "Action parameter 3 (string). fthrow: '1' made, '0' missed; subst: the outgoing player's license; "
                 "foul: a foul-type code. Others unverified.",
-                4: "Action parameter 4 (string). shoot and fthrow: '1' made, '0' missed; foul: the licence of the "
-                "fouled player; lose: a licence (role unverified).",
+                4: "Action parameter 4 (string). shoot and fthrow: '1' made, '0' missed; foul: the license of the "
+                "fouled player; lose: a license (role unverified).",
                 5: "Action parameter 5 (string); action-dependent, meaning unverified.",
                 6: "Action parameter 6 (string). shoot: shot value '2' or '3'; fthrow: '1'; foul: free throws awarded.",
                 7: "Action parameter 7 (string); action-dependent, meaning unverified.",

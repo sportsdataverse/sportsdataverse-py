@@ -5,7 +5,7 @@ Every ASMX op answers ``{"<key>": [row, ...]}`` where every value is a STRING: n
 and stamps the request under ``_request``; each public ``parse_ibba_*`` here takes that dict and follows the
 package parser contract: a polars frame by default, pandas with ``return_as_pandas=True``, snake_case
 columns, and a zero-row frame with the documented columns and dtypes (never an untyped
-``pl.DataFrame()``, never an exception) for an empty or unrecognised body.
+``pl.DataFrame()``, never an exception) for an empty or unrecognized body.
 
 **Dtypes** are pinned by column name in :data:`SPECS`, never sampled, so a frame parsed from any one body has
 the schema of every other. Ids are ``Int64`` (cast once, here, from the digit strings; a non-digit string is
@@ -323,7 +323,7 @@ def parse_ibba_configuration(
 
     Returns:
         A frame with the ``configuration`` schema in ``SPECS``: ids ``Int64``, counts ``Int64`` or ``Float64`` as
-        pinned there, dates ``Date``, text HTML-unescaped. An empty, malformed or unrecognised body gives a
+        pinned there, dates ``Date``, text HTML-unescaped. An empty, malformed or unrecognized body gives a
         zero-row frame with the same columns and dtypes, so two empty frames concatenate.
         Bad input is a zero-row frame. The fetch errors (``NoDataError``, ``AssetFetchError``) come
         from ``ibba_configuration`` itself.
@@ -350,7 +350,7 @@ def parse_ibba_boards(raw: Any, *, return_as_pandas: bool = False, columns: Opti
 
     Returns:
         A frame with the ``boards`` schema in ``SPECS``: ids ``Int64``, counts ``Int64`` or ``Float64`` as
-        pinned there, dates ``Date``, text HTML-unescaped. An empty, malformed or unrecognised body gives a
+        pinned there, dates ``Date``, text HTML-unescaped. An empty, malformed or unrecognized body gives a
         zero-row frame with the same columns and dtypes, so two empty frames concatenate.
         Bad input is a zero-row frame. The fetch errors (``NoDataError``, ``AssetFetchError``) come
         from ``ibba_boards`` itself.
@@ -377,7 +377,7 @@ def parse_ibba_boards_ex(raw: Any, *, return_as_pandas: bool = False, columns: O
 
     Returns:
         A frame with the ``boards_ex`` schema in ``SPECS``: ids ``Int64``, counts ``Int64`` or ``Float64`` as
-        pinned there, dates ``Date``, text HTML-unescaped. An empty, malformed or unrecognised body gives a
+        pinned there, dates ``Date``, text HTML-unescaped. An empty, malformed or unrecognized body gives a
         zero-row frame with the same columns and dtypes, so two empty frames concatenate.
         Bad input is a zero-row frame. The fetch errors (``NoDataError``, ``AssetFetchError``) come
         from ``ibba_boards_ex`` itself.
@@ -404,7 +404,7 @@ def parse_ibba_teams(raw: Any, *, return_as_pandas: bool = False, columns: Optio
 
     Returns:
         A frame with the ``teams`` schema in ``SPECS``: ids ``Int64``, counts ``Int64`` or ``Float64`` as
-        pinned there, dates ``Date``, text HTML-unescaped. An empty, malformed or unrecognised body gives a
+        pinned there, dates ``Date``, text HTML-unescaped. An empty, malformed or unrecognized body gives a
         zero-row frame with the same columns and dtypes, so two empty frames concatenate.
         Bad input is a zero-row frame. The fetch errors (``NoDataError``, ``AssetFetchError``) come
         from ``ibba_teams`` itself.
@@ -431,7 +431,7 @@ def parse_ibba_team(raw: Any, *, return_as_pandas: bool = False, columns: Option
 
     Returns:
         A frame with the ``team`` schema in ``SPECS``: ids ``Int64``, counts ``Int64`` or ``Float64`` as
-        pinned there, dates ``Date``, text HTML-unescaped. An empty, malformed or unrecognised body gives a
+        pinned there, dates ``Date``, text HTML-unescaped. An empty, malformed or unrecognized body gives a
         zero-row frame with the same columns and dtypes, so two empty frames concatenate.
         Bad input is a zero-row frame. The fetch errors (``NoDataError``, ``AssetFetchError``) come
         from ``ibba_team`` itself.
@@ -458,7 +458,7 @@ def parse_ibba_players(raw: Any, *, return_as_pandas: bool = False, columns: Opt
 
     Returns:
         A frame with the ``players`` schema in ``SPECS``: ids ``Int64``, counts ``Int64`` or ``Float64`` as
-        pinned there, dates ``Date``, text HTML-unescaped. An empty, malformed or unrecognised body gives a
+        pinned there, dates ``Date``, text HTML-unescaped. An empty, malformed or unrecognized body gives a
         zero-row frame with the same columns and dtypes, so two empty frames concatenate.
         Bad input is a zero-row frame. The fetch errors (``NoDataError``, ``AssetFetchError``) come
         from ``ibba_players`` itself.
@@ -485,7 +485,7 @@ def parse_ibba_player(raw: Any, *, return_as_pandas: bool = False, columns: Opti
 
     Returns:
         A frame with the ``player`` schema in ``SPECS``: ids ``Int64``, counts ``Int64`` or ``Float64`` as
-        pinned there, dates ``Date``, text HTML-unescaped. An empty, malformed or unrecognised body gives a
+        pinned there, dates ``Date``, text HTML-unescaped. An empty, malformed or unrecognized body gives a
         zero-row frame with the same columns and dtypes, so two empty frames concatenate.
         Bad input is a zero-row frame. The fetch errors (``NoDataError``, ``AssetFetchError``) come
         from ``ibba_player`` itself.
@@ -512,7 +512,7 @@ def parse_ibba_coaches(raw: Any, *, return_as_pandas: bool = False, columns: Opt
 
     Returns:
         A frame with the ``coaches`` schema in ``SPECS``: ids ``Int64``, counts ``Int64`` or ``Float64`` as
-        pinned there, dates ``Date``, text HTML-unescaped. An empty, malformed or unrecognised body gives a
+        pinned there, dates ``Date``, text HTML-unescaped. An empty, malformed or unrecognized body gives a
         zero-row frame with the same columns and dtypes, so two empty frames concatenate.
         Bad input is a zero-row frame. The fetch errors (``NoDataError``, ``AssetFetchError``) come
         from ``ibba_coaches`` itself.
@@ -539,7 +539,7 @@ def parse_ibba_box_score(raw: Any, *, return_as_pandas: bool = False, columns: O
 
     Returns:
         A frame with the ``box_score`` schema in ``SPECS``: ids ``Int64``, counts ``Int64`` or ``Float64`` as
-        pinned there, dates ``Date``, text HTML-unescaped. An empty, malformed or unrecognised body gives a
+        pinned there, dates ``Date``, text HTML-unescaped. An empty, malformed or unrecognized body gives a
         zero-row frame with the same columns and dtypes, so two empty frames concatenate.
         Bad input is a zero-row frame. The fetch errors (``NoDataError``, ``AssetFetchError``) come
         from ``ibba_box_score`` itself.
@@ -568,7 +568,7 @@ def parse_ibba_player_stats(
 
     Returns:
         A frame with the ``player_stats`` schema in ``SPECS``: ids ``Int64``, counts ``Int64`` or ``Float64`` as
-        pinned there, dates ``Date``, text HTML-unescaped. An empty, malformed or unrecognised body gives a
+        pinned there, dates ``Date``, text HTML-unescaped. An empty, malformed or unrecognized body gives a
         zero-row frame with the same columns and dtypes, so two empty frames concatenate.
         Bad input is a zero-row frame. The fetch errors (``NoDataError``, ``AssetFetchError``) come
         from ``ibba_player_stats`` itself.
@@ -597,7 +597,7 @@ def parse_ibba_stats_types(
 
     Returns:
         A frame with the ``stats_types`` schema in ``SPECS``: ids ``Int64``, counts ``Int64`` or ``Float64`` as
-        pinned there, dates ``Date``, text HTML-unescaped. An empty, malformed or unrecognised body gives a
+        pinned there, dates ``Date``, text HTML-unescaped. An empty, malformed or unrecognized body gives a
         zero-row frame with the same columns and dtypes, so two empty frames concatenate.
         Bad input is a zero-row frame. The fetch errors (``NoDataError``, ``AssetFetchError``) come
         from ``ibba_stats_types`` itself.
@@ -624,7 +624,7 @@ def parse_ibba_leaders(raw: Any, *, return_as_pandas: bool = False, columns: Opt
 
     Returns:
         A frame with the ``leaders`` schema in ``SPECS``: ids ``Int64``, counts ``Int64`` or ``Float64`` as
-        pinned there, dates ``Date``, text HTML-unescaped. An empty, malformed or unrecognised body gives a
+        pinned there, dates ``Date``, text HTML-unescaped. An empty, malformed or unrecognized body gives a
         zero-row frame with the same columns and dtypes, so two empty frames concatenate.
         Bad input is a zero-row frame. The fetch errors (``NoDataError``, ``AssetFetchError``) come
         from ``ibba_leaders`` itself.
@@ -653,7 +653,7 @@ def parse_ibba_team_stats(
 
     Returns:
         A frame with the ``team_stats`` schema in ``SPECS``: ids ``Int64``, counts ``Int64`` or ``Float64`` as
-        pinned there, dates ``Date``, text HTML-unescaped. An empty, malformed or unrecognised body gives a
+        pinned there, dates ``Date``, text HTML-unescaped. An empty, malformed or unrecognized body gives a
         zero-row frame with the same columns and dtypes, so two empty frames concatenate.
         Bad input is a zero-row frame. The fetch errors (``NoDataError``, ``AssetFetchError``) come
         from ``ibba_team_stats`` itself.
@@ -680,7 +680,7 @@ def parse_ibba_games(raw: Any, *, return_as_pandas: bool = False, columns: Optio
 
     Returns:
         A frame with the ``games`` schema in ``SPECS``: ids ``Int64``, counts ``Int64`` or ``Float64`` as
-        pinned there, dates ``Date``, text HTML-unescaped. An empty, malformed or unrecognised body gives a
+        pinned there, dates ``Date``, text HTML-unescaped. An empty, malformed or unrecognized body gives a
         zero-row frame with the same columns and dtypes, so two empty frames concatenate.
         Bad input is a zero-row frame. The fetch errors (``NoDataError``, ``AssetFetchError``) come
         from ``ibba_games`` itself.
@@ -707,7 +707,7 @@ def parse_ibba_games_ex(raw: Any, *, return_as_pandas: bool = False, columns: Op
 
     Returns:
         A frame with the ``games_ex`` schema in ``SPECS``: ids ``Int64``, counts ``Int64`` or ``Float64`` as
-        pinned there, dates ``Date``, text HTML-unescaped. An empty, malformed or unrecognised body gives a
+        pinned there, dates ``Date``, text HTML-unescaped. An empty, malformed or unrecognized body gives a
         zero-row frame with the same columns and dtypes, so two empty frames concatenate.
         Bad input is a zero-row frame. The fetch errors (``NoDataError``, ``AssetFetchError``) come
         from ``ibba_games_ex`` itself.
@@ -736,7 +736,7 @@ def parse_ibba_games_by_team(
 
     Returns:
         A frame with the ``games_by_team`` schema in ``SPECS``: ids ``Int64``, counts ``Int64`` or ``Float64`` as
-        pinned there, dates ``Date``, text HTML-unescaped. An empty, malformed or unrecognised body gives a
+        pinned there, dates ``Date``, text HTML-unescaped. An empty, malformed or unrecognized body gives a
         zero-row frame with the same columns and dtypes, so two empty frames concatenate.
         Bad input is a zero-row frame. The fetch errors (``NoDataError``, ``AssetFetchError``) come
         from ``ibba_games_by_team`` itself.

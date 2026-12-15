@@ -1952,12 +1952,12 @@ def pff_api_facet_offense_summary(
     Example URL: https://api.pff.com/v1/facet/offense/summary?league=nfl&season=2022
 
     Args:
-        league: League slug for the leaderboard commands — exactly nfl, ncaa, hs, aaf and ufl are recognised; anything else is rejected.
+        league: League slug for the leaderboard commands — exactly nfl, ncaa, hs, aaf and ufl are recognized; anything else is rejected.
         season: Season for the leaderboard commands.
         week: Week filter.
         franchise_id: Franchise (team) id.
         game_id: Single-game filter, facet family only, forwarded uncoerced.
-        division: NCAA division fan-out, facet family only, and **only honoured when league=ncaa** — for any other league it is ignored entirely.
+        division: NCAA division fan-out, facet family only, and **only honored when league=ncaa** — for any other league it is ignored entirely.
         headers: optional headers dict reused across calls; an ``Authorization: Bearer <key>`` here wins over ``api_key=`` (a keyword accepted by every wrapper) and the ``PFF_API_KEY`` / ``SDV_PY_PFF_API_KEY`` environment. With no key anywhere the call raises RuntimeError -- there is no anonymous access.
         return_parsed: parse the payload through parse_pff_report -> polars DataFrame (default True). Pass return_parsed=False for The decoded JSON body. /v1 routes return the Premium Stats envelope (``{report_slug: rows}``); /v2 routes return ``{..meta.., columns, rows}``..
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -2025,12 +2025,12 @@ def pff_api_facet_offense_blocking(
     Example URL: https://api.pff.com/v1/facet/offense/blocking?league=nfl&season=2022
 
     Args:
-        league: League slug for the leaderboard commands — exactly nfl, ncaa, hs, aaf and ufl are recognised; anything else is rejected.
+        league: League slug for the leaderboard commands — exactly nfl, ncaa, hs, aaf and ufl are recognized; anything else is rejected.
         season: Season for the leaderboard commands.
         week: Week filter.
         franchise_id: Franchise (team) id.
         game_id: Single-game filter, facet family only, forwarded uncoerced.
-        division: NCAA division fan-out, facet family only, and **only honoured when league=ncaa** — for any other league it is ignored entirely.
+        division: NCAA division fan-out, facet family only, and **only honored when league=ncaa** — for any other league it is ignored entirely.
         headers: optional headers dict reused across calls; an ``Authorization: Bearer <key>`` here wins over ``api_key=`` (a keyword accepted by every wrapper) and the ``PFF_API_KEY`` / ``SDV_PY_PFF_API_KEY`` environment. With no key anywhere the call raises RuntimeError -- there is no anonymous access.
         return_parsed: parse the payload through parse_pff_report -> polars DataFrame (default True). Pass return_parsed=False for The decoded JSON body. /v1 routes return the Premium Stats envelope (``{report_slug: rows}``); /v2 routes return ``{..meta.., columns, rows}``..
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -2098,12 +2098,12 @@ def pff_api_facet_offense_pass_blocking(
     Example URL: https://api.pff.com/v1/facet/offense/pass_blocking?league=nfl&season=2022
 
     Args:
-        league: League slug for the leaderboard commands — exactly nfl, ncaa, hs, aaf and ufl are recognised; anything else is rejected.
+        league: League slug for the leaderboard commands — exactly nfl, ncaa, hs, aaf and ufl are recognized; anything else is rejected.
         season: Season for the leaderboard commands.
         week: Week filter.
         franchise_id: Franchise (team) id.
         game_id: Single-game filter, facet family only, forwarded uncoerced.
-        division: NCAA division fan-out, facet family only, and **only honoured when league=ncaa** — for any other league it is ignored entirely.
+        division: NCAA division fan-out, facet family only, and **only honored when league=ncaa** — for any other league it is ignored entirely.
         headers: optional headers dict reused across calls; an ``Authorization: Bearer <key>`` here wins over ``api_key=`` (a keyword accepted by every wrapper) and the ``PFF_API_KEY`` / ``SDV_PY_PFF_API_KEY`` environment. With no key anywhere the call raises RuntimeError -- there is no anonymous access.
         return_parsed: parse the payload through parse_pff_report -> polars DataFrame (default True). Pass return_parsed=False for The decoded JSON body. /v1 routes return the Premium Stats envelope (``{report_slug: rows}``); /v2 routes return ``{..meta.., columns, rows}``..
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -2171,12 +2171,12 @@ def pff_api_facet_offense_run_blocking(
     Example URL: https://api.pff.com/v1/facet/offense/run_blocking?league=nfl&season=2022
 
     Args:
-        league: League slug for the leaderboard commands — exactly nfl, ncaa, hs, aaf and ufl are recognised; anything else is rejected.
+        league: League slug for the leaderboard commands — exactly nfl, ncaa, hs, aaf and ufl are recognized; anything else is rejected.
         season: Season for the leaderboard commands.
         week: Week filter.
         franchise_id: Franchise (team) id.
         game_id: Single-game filter, facet family only, forwarded uncoerced.
-        division: NCAA division fan-out, facet family only, and **only honoured when league=ncaa** — for any other league it is ignored entirely.
+        division: NCAA division fan-out, facet family only, and **only honored when league=ncaa** — for any other league it is ignored entirely.
         headers: optional headers dict reused across calls; an ``Authorization: Bearer <key>`` here wins over ``api_key=`` (a keyword accepted by every wrapper) and the ``PFF_API_KEY`` / ``SDV_PY_PFF_API_KEY`` environment. With no key anywhere the call raises RuntimeError -- there is no anonymous access.
         return_parsed: parse the payload through parse_pff_report -> polars DataFrame (default True). Pass return_parsed=False for The decoded JSON body. /v1 routes return the Premium Stats envelope (``{report_slug: rows}``); /v2 routes return ``{..meta.., columns, rows}``..
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -2244,12 +2244,12 @@ def pff_api_facet_passing_allowed_pressure(
     Example URL: https://api.pff.com/v1/facet/passing/allowed_pressure?league=nfl&season=2022
 
     Args:
-        league: League slug for the leaderboard commands — exactly nfl, ncaa, hs, aaf and ufl are recognised; anything else is rejected.
+        league: League slug for the leaderboard commands — exactly nfl, ncaa, hs, aaf and ufl are recognized; anything else is rejected.
         season: Season for the leaderboard commands.
         week: Week filter.
         franchise_id: Franchise (team) id.
         game_id: Single-game filter, facet family only, forwarded uncoerced.
-        division: NCAA division fan-out, facet family only, and **only honoured when league=ncaa** — for any other league it is ignored entirely.
+        division: NCAA division fan-out, facet family only, and **only honored when league=ncaa** — for any other league it is ignored entirely.
         headers: optional headers dict reused across calls; an ``Authorization: Bearer <key>`` here wins over ``api_key=`` (a keyword accepted by every wrapper) and the ``PFF_API_KEY`` / ``SDV_PY_PFF_API_KEY`` environment. With no key anywhere the call raises RuntimeError -- there is no anonymous access.
         return_parsed: parse the payload through parse_pff_report -> polars DataFrame (default True). Pass return_parsed=False for The decoded JSON body. /v1 routes return the Premium Stats envelope (``{report_slug: rows}``); /v2 routes return ``{..meta.., columns, rows}``..
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -2317,12 +2317,12 @@ def pff_api_facet_passing_concept(
     Example URL: https://api.pff.com/v1/facet/passing/concept?league=nfl&season=2022
 
     Args:
-        league: League slug for the leaderboard commands — exactly nfl, ncaa, hs, aaf and ufl are recognised; anything else is rejected.
+        league: League slug for the leaderboard commands — exactly nfl, ncaa, hs, aaf and ufl are recognized; anything else is rejected.
         season: Season for the leaderboard commands.
         week: Week filter.
         franchise_id: Franchise (team) id.
         game_id: Single-game filter, facet family only, forwarded uncoerced.
-        division: NCAA division fan-out, facet family only, and **only honoured when league=ncaa** — for any other league it is ignored entirely.
+        division: NCAA division fan-out, facet family only, and **only honored when league=ncaa** — for any other league it is ignored entirely.
         headers: optional headers dict reused across calls; an ``Authorization: Bearer <key>`` here wins over ``api_key=`` (a keyword accepted by every wrapper) and the ``PFF_API_KEY`` / ``SDV_PY_PFF_API_KEY`` environment. With no key anywhere the call raises RuntimeError -- there is no anonymous access.
         return_parsed: parse the payload through parse_pff_report -> polars DataFrame (default True). Pass return_parsed=False for The decoded JSON body. /v1 routes return the Premium Stats envelope (``{report_slug: rows}``); /v2 routes return ``{..meta.., columns, rows}``..
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -2390,12 +2390,12 @@ def pff_api_facet_passing_depth(
     Example URL: https://api.pff.com/v1/facet/passing/depth?league=nfl&season=2022
 
     Args:
-        league: League slug for the leaderboard commands — exactly nfl, ncaa, hs, aaf and ufl are recognised; anything else is rejected.
+        league: League slug for the leaderboard commands — exactly nfl, ncaa, hs, aaf and ufl are recognized; anything else is rejected.
         season: Season for the leaderboard commands.
         week: Week filter.
         franchise_id: Franchise (team) id.
         game_id: Single-game filter, facet family only, forwarded uncoerced.
-        division: NCAA division fan-out, facet family only, and **only honoured when league=ncaa** — for any other league it is ignored entirely.
+        division: NCAA division fan-out, facet family only, and **only honored when league=ncaa** — for any other league it is ignored entirely.
         headers: optional headers dict reused across calls; an ``Authorization: Bearer <key>`` here wins over ``api_key=`` (a keyword accepted by every wrapper) and the ``PFF_API_KEY`` / ``SDV_PY_PFF_API_KEY`` environment. With no key anywhere the call raises RuntimeError -- there is no anonymous access.
         return_parsed: parse the payload through parse_pff_report -> polars DataFrame (default True). Pass return_parsed=False for The decoded JSON body. /v1 routes return the Premium Stats envelope (``{report_slug: rows}``); /v2 routes return ``{..meta.., columns, rows}``..
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -2463,12 +2463,12 @@ def pff_api_facet_passing_detail(
     Example URL: https://api.pff.com/v1/facet/passing/detail?league=nfl&season=2022
 
     Args:
-        league: League slug for the leaderboard commands — exactly nfl, ncaa, hs, aaf and ufl are recognised; anything else is rejected.
+        league: League slug for the leaderboard commands — exactly nfl, ncaa, hs, aaf and ufl are recognized; anything else is rejected.
         season: Season for the leaderboard commands.
         week: Week filter.
         franchise_id: Franchise (team) id.
         game_id: Single-game filter, facet family only, forwarded uncoerced.
-        division: NCAA division fan-out, facet family only, and **only honoured when league=ncaa** — for any other league it is ignored entirely.
+        division: NCAA division fan-out, facet family only, and **only honored when league=ncaa** — for any other league it is ignored entirely.
         headers: optional headers dict reused across calls; an ``Authorization: Bearer <key>`` here wins over ``api_key=`` (a keyword accepted by every wrapper) and the ``PFF_API_KEY`` / ``SDV_PY_PFF_API_KEY`` environment. With no key anywhere the call raises RuntimeError -- there is no anonymous access.
         return_parsed: parse the payload through parse_pff_report -> polars DataFrame (default True). Pass return_parsed=False for The decoded JSON body. /v1 routes return the Premium Stats envelope (``{report_slug: rows}``); /v2 routes return ``{..meta.., columns, rows}``..
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -2536,12 +2536,12 @@ def pff_api_facet_passing_pressure(
     Example URL: https://api.pff.com/v1/facet/passing/pressure?league=nfl&season=2022
 
     Args:
-        league: League slug for the leaderboard commands — exactly nfl, ncaa, hs, aaf and ufl are recognised; anything else is rejected.
+        league: League slug for the leaderboard commands — exactly nfl, ncaa, hs, aaf and ufl are recognized; anything else is rejected.
         season: Season for the leaderboard commands.
         week: Week filter.
         franchise_id: Franchise (team) id.
         game_id: Single-game filter, facet family only, forwarded uncoerced.
-        division: NCAA division fan-out, facet family only, and **only honoured when league=ncaa** — for any other league it is ignored entirely.
+        division: NCAA division fan-out, facet family only, and **only honored when league=ncaa** — for any other league it is ignored entirely.
         headers: optional headers dict reused across calls; an ``Authorization: Bearer <key>`` here wins over ``api_key=`` (a keyword accepted by every wrapper) and the ``PFF_API_KEY`` / ``SDV_PY_PFF_API_KEY`` environment. With no key anywhere the call raises RuntimeError -- there is no anonymous access.
         return_parsed: parse the payload through parse_pff_report -> polars DataFrame (default True). Pass return_parsed=False for The decoded JSON body. /v1 routes return the Premium Stats envelope (``{report_slug: rows}``); /v2 routes return ``{..meta.., columns, rows}``..
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -2609,12 +2609,12 @@ def pff_api_facet_passing_summary(
     Example URL: https://api.pff.com/v1/facet/passing/summary?league=nfl&season=2022
 
     Args:
-        league: League slug for the leaderboard commands — exactly nfl, ncaa, hs, aaf and ufl are recognised; anything else is rejected.
+        league: League slug for the leaderboard commands — exactly nfl, ncaa, hs, aaf and ufl are recognized; anything else is rejected.
         season: Season for the leaderboard commands.
         week: Week filter.
         franchise_id: Franchise (team) id.
         game_id: Single-game filter, facet family only, forwarded uncoerced.
-        division: NCAA division fan-out, facet family only, and **only honoured when league=ncaa** — for any other league it is ignored entirely.
+        division: NCAA division fan-out, facet family only, and **only honored when league=ncaa** — for any other league it is ignored entirely.
         headers: optional headers dict reused across calls; an ``Authorization: Bearer <key>`` here wins over ``api_key=`` (a keyword accepted by every wrapper) and the ``PFF_API_KEY`` / ``SDV_PY_PFF_API_KEY`` environment. With no key anywhere the call raises RuntimeError -- there is no anonymous access.
         return_parsed: parse the payload through parse_pff_report -> polars DataFrame (default True). Pass return_parsed=False for The decoded JSON body. /v1 routes return the Premium Stats envelope (``{report_slug: rows}``); /v2 routes return ``{..meta.., columns, rows}``..
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -2682,12 +2682,12 @@ def pff_api_facet_receiving_concept(
     Example URL: https://api.pff.com/v1/facet/receiving/concept?league=nfl&season=2022
 
     Args:
-        league: League slug for the leaderboard commands — exactly nfl, ncaa, hs, aaf and ufl are recognised; anything else is rejected.
+        league: League slug for the leaderboard commands — exactly nfl, ncaa, hs, aaf and ufl are recognized; anything else is rejected.
         season: Season for the leaderboard commands.
         week: Week filter.
         franchise_id: Franchise (team) id.
         game_id: Single-game filter, facet family only, forwarded uncoerced.
-        division: NCAA division fan-out, facet family only, and **only honoured when league=ncaa** — for any other league it is ignored entirely.
+        division: NCAA division fan-out, facet family only, and **only honored when league=ncaa** — for any other league it is ignored entirely.
         headers: optional headers dict reused across calls; an ``Authorization: Bearer <key>`` here wins over ``api_key=`` (a keyword accepted by every wrapper) and the ``PFF_API_KEY`` / ``SDV_PY_PFF_API_KEY`` environment. With no key anywhere the call raises RuntimeError -- there is no anonymous access.
         return_parsed: parse the payload through parse_pff_report -> polars DataFrame (default True). Pass return_parsed=False for The decoded JSON body. /v1 routes return the Premium Stats envelope (``{report_slug: rows}``); /v2 routes return ``{..meta.., columns, rows}``..
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -2755,12 +2755,12 @@ def pff_api_facet_receiving_coverage(
     Example URL: https://api.pff.com/v1/facet/receiving/coverage?league=nfl&season=2022
 
     Args:
-        league: League slug for the leaderboard commands — exactly nfl, ncaa, hs, aaf and ufl are recognised; anything else is rejected.
+        league: League slug for the leaderboard commands — exactly nfl, ncaa, hs, aaf and ufl are recognized; anything else is rejected.
         season: Season for the leaderboard commands.
         week: Week filter.
         franchise_id: Franchise (team) id.
         game_id: Single-game filter, facet family only, forwarded uncoerced.
-        division: NCAA division fan-out, facet family only, and **only honoured when league=ncaa** — for any other league it is ignored entirely.
+        division: NCAA division fan-out, facet family only, and **only honored when league=ncaa** — for any other league it is ignored entirely.
         headers: optional headers dict reused across calls; an ``Authorization: Bearer <key>`` here wins over ``api_key=`` (a keyword accepted by every wrapper) and the ``PFF_API_KEY`` / ``SDV_PY_PFF_API_KEY`` environment. With no key anywhere the call raises RuntimeError -- there is no anonymous access.
         return_parsed: parse the payload through parse_pff_report -> dict of polars DataFrames (default True). Pass return_parsed=False for The decoded JSON body. /v1 routes return the Premium Stats envelope (``{report_slug: rows}``); /v2 routes return ``{..meta.., columns, rows}``..
         return_as_pandas: with return_parsed, return a dict of pandas DataFrames (same keys) instead of polars.
@@ -2828,12 +2828,12 @@ def pff_api_facet_receiving_depth(
     Example URL: https://api.pff.com/v1/facet/receiving/depth?league=nfl&season=2022
 
     Args:
-        league: League slug for the leaderboard commands — exactly nfl, ncaa, hs, aaf and ufl are recognised; anything else is rejected.
+        league: League slug for the leaderboard commands — exactly nfl, ncaa, hs, aaf and ufl are recognized; anything else is rejected.
         season: Season for the leaderboard commands.
         week: Week filter.
         franchise_id: Franchise (team) id.
         game_id: Single-game filter, facet family only, forwarded uncoerced.
-        division: NCAA division fan-out, facet family only, and **only honoured when league=ncaa** — for any other league it is ignored entirely.
+        division: NCAA division fan-out, facet family only, and **only honored when league=ncaa** — for any other league it is ignored entirely.
         headers: optional headers dict reused across calls; an ``Authorization: Bearer <key>`` here wins over ``api_key=`` (a keyword accepted by every wrapper) and the ``PFF_API_KEY`` / ``SDV_PY_PFF_API_KEY`` environment. With no key anywhere the call raises RuntimeError -- there is no anonymous access.
         return_parsed: parse the payload through parse_pff_report -> polars DataFrame (default True). Pass return_parsed=False for The decoded JSON body. /v1 routes return the Premium Stats envelope (``{report_slug: rows}``); /v2 routes return ``{..meta.., columns, rows}``..
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -2901,12 +2901,12 @@ def pff_api_facet_receiving_scheme(
     Example URL: https://api.pff.com/v1/facet/receiving/scheme?league=nfl&season=2022
 
     Args:
-        league: League slug for the leaderboard commands — exactly nfl, ncaa, hs, aaf and ufl are recognised; anything else is rejected.
+        league: League slug for the leaderboard commands — exactly nfl, ncaa, hs, aaf and ufl are recognized; anything else is rejected.
         season: Season for the leaderboard commands.
         week: Week filter.
         franchise_id: Franchise (team) id.
         game_id: Single-game filter, facet family only, forwarded uncoerced.
-        division: NCAA division fan-out, facet family only, and **only honoured when league=ncaa** — for any other league it is ignored entirely.
+        division: NCAA division fan-out, facet family only, and **only honored when league=ncaa** — for any other league it is ignored entirely.
         headers: optional headers dict reused across calls; an ``Authorization: Bearer <key>`` here wins over ``api_key=`` (a keyword accepted by every wrapper) and the ``PFF_API_KEY`` / ``SDV_PY_PFF_API_KEY`` environment. With no key anywhere the call raises RuntimeError -- there is no anonymous access.
         return_parsed: parse the payload through parse_pff_report -> polars DataFrame (default True). Pass return_parsed=False for The decoded JSON body. /v1 routes return the Premium Stats envelope (``{report_slug: rows}``); /v2 routes return ``{..meta.., columns, rows}``..
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -2974,12 +2974,12 @@ def pff_api_facet_receiving_summary(
     Example URL: https://api.pff.com/v1/facet/receiving/summary?league=nfl&season=2022
 
     Args:
-        league: League slug for the leaderboard commands — exactly nfl, ncaa, hs, aaf and ufl are recognised; anything else is rejected.
+        league: League slug for the leaderboard commands — exactly nfl, ncaa, hs, aaf and ufl are recognized; anything else is rejected.
         season: Season for the leaderboard commands.
         week: Week filter.
         franchise_id: Franchise (team) id.
         game_id: Single-game filter, facet family only, forwarded uncoerced.
-        division: NCAA division fan-out, facet family only, and **only honoured when league=ncaa** — for any other league it is ignored entirely.
+        division: NCAA division fan-out, facet family only, and **only honored when league=ncaa** — for any other league it is ignored entirely.
         headers: optional headers dict reused across calls; an ``Authorization: Bearer <key>`` here wins over ``api_key=`` (a keyword accepted by every wrapper) and the ``PFF_API_KEY`` / ``SDV_PY_PFF_API_KEY`` environment. With no key anywhere the call raises RuntimeError -- there is no anonymous access.
         return_parsed: parse the payload through parse_pff_report -> polars DataFrame (default True). Pass return_parsed=False for The decoded JSON body. /v1 routes return the Premium Stats envelope (``{report_slug: rows}``); /v2 routes return ``{..meta.., columns, rows}``..
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -3047,12 +3047,12 @@ def pff_api_facet_rushing_direction(
     Example URL: https://api.pff.com/v1/facet/rushing/direction?league=nfl&season=2022
 
     Args:
-        league: League slug for the leaderboard commands — exactly nfl, ncaa, hs, aaf and ufl are recognised; anything else is rejected.
+        league: League slug for the leaderboard commands — exactly nfl, ncaa, hs, aaf and ufl are recognized; anything else is rejected.
         season: Season for the leaderboard commands.
         week: Week filter.
         franchise_id: Franchise (team) id.
         game_id: Single-game filter, facet family only, forwarded uncoerced.
-        division: NCAA division fan-out, facet family only, and **only honoured when league=ncaa** — for any other league it is ignored entirely.
+        division: NCAA division fan-out, facet family only, and **only honored when league=ncaa** — for any other league it is ignored entirely.
         headers: optional headers dict reused across calls; an ``Authorization: Bearer <key>`` here wins over ``api_key=`` (a keyword accepted by every wrapper) and the ``PFF_API_KEY`` / ``SDV_PY_PFF_API_KEY`` environment. With no key anywhere the call raises RuntimeError -- there is no anonymous access.
         return_parsed: parse the payload through parse_pff_report -> polars DataFrame (default True). Pass return_parsed=False for The decoded JSON body. /v1 routes return the Premium Stats envelope (``{report_slug: rows}``); /v2 routes return ``{..meta.., columns, rows}``..
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -3120,12 +3120,12 @@ def pff_api_facet_rushing_summary(
     Example URL: https://api.pff.com/v1/facet/rushing/summary?league=nfl&season=2022
 
     Args:
-        league: League slug for the leaderboard commands — exactly nfl, ncaa, hs, aaf and ufl are recognised; anything else is rejected.
+        league: League slug for the leaderboard commands — exactly nfl, ncaa, hs, aaf and ufl are recognized; anything else is rejected.
         season: Season for the leaderboard commands.
         week: Week filter.
         franchise_id: Franchise (team) id.
         game_id: Single-game filter, facet family only, forwarded uncoerced.
-        division: NCAA division fan-out, facet family only, and **only honoured when league=ncaa** — for any other league it is ignored entirely.
+        division: NCAA division fan-out, facet family only, and **only honored when league=ncaa** — for any other league it is ignored entirely.
         headers: optional headers dict reused across calls; an ``Authorization: Bearer <key>`` here wins over ``api_key=`` (a keyword accepted by every wrapper) and the ``PFF_API_KEY`` / ``SDV_PY_PFF_API_KEY`` environment. With no key anywhere the call raises RuntimeError -- there is no anonymous access.
         return_parsed: parse the payload through parse_pff_report -> polars DataFrame (default True). Pass return_parsed=False for The decoded JSON body. /v1 routes return the Premium Stats envelope (``{report_slug: rows}``); /v2 routes return ``{..meta.., columns, rows}``..
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -3193,12 +3193,12 @@ def pff_api_facet_defense_coverage(
     Example URL: https://api.pff.com/v1/facet/defense/coverage?league=nfl&season=2022
 
     Args:
-        league: League slug for the leaderboard commands — exactly nfl, ncaa, hs, aaf and ufl are recognised; anything else is rejected.
+        league: League slug for the leaderboard commands — exactly nfl, ncaa, hs, aaf and ufl are recognized; anything else is rejected.
         season: Season for the leaderboard commands.
         week: Week filter.
         franchise_id: Franchise (team) id.
         game_id: Single-game filter, facet family only, forwarded uncoerced.
-        division: NCAA division fan-out, facet family only, and **only honoured when league=ncaa** — for any other league it is ignored entirely.
+        division: NCAA division fan-out, facet family only, and **only honored when league=ncaa** — for any other league it is ignored entirely.
         headers: optional headers dict reused across calls; an ``Authorization: Bearer <key>`` here wins over ``api_key=`` (a keyword accepted by every wrapper) and the ``PFF_API_KEY`` / ``SDV_PY_PFF_API_KEY`` environment. With no key anywhere the call raises RuntimeError -- there is no anonymous access.
         return_parsed: parse the payload through parse_pff_report -> polars DataFrame (default True). Pass return_parsed=False for The decoded JSON body. /v1 routes return the Premium Stats envelope (``{report_slug: rows}``); /v2 routes return ``{..meta.., columns, rows}``..
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -3266,12 +3266,12 @@ def pff_api_facet_defense_coverage_scheme(
     Example URL: https://api.pff.com/v1/facet/defense/coverage_scheme?league=nfl&season=2022
 
     Args:
-        league: League slug for the leaderboard commands — exactly nfl, ncaa, hs, aaf and ufl are recognised; anything else is rejected.
+        league: League slug for the leaderboard commands — exactly nfl, ncaa, hs, aaf and ufl are recognized; anything else is rejected.
         season: Season for the leaderboard commands.
         week: Week filter.
         franchise_id: Franchise (team) id.
         game_id: Single-game filter, facet family only, forwarded uncoerced.
-        division: NCAA division fan-out, facet family only, and **only honoured when league=ncaa** — for any other league it is ignored entirely.
+        division: NCAA division fan-out, facet family only, and **only honored when league=ncaa** — for any other league it is ignored entirely.
         headers: optional headers dict reused across calls; an ``Authorization: Bearer <key>`` here wins over ``api_key=`` (a keyword accepted by every wrapper) and the ``PFF_API_KEY`` / ``SDV_PY_PFF_API_KEY`` environment. With no key anywhere the call raises RuntimeError -- there is no anonymous access.
         return_parsed: parse the payload through parse_pff_report -> polars DataFrame (default True). Pass return_parsed=False for The decoded JSON body. /v1 routes return the Premium Stats envelope (``{report_slug: rows}``); /v2 routes return ``{..meta.., columns, rows}``..
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -3339,12 +3339,12 @@ def pff_api_facet_defense_coverage_matchup(
     Example URL: https://api.pff.com/v1/facet/defense/coverage_matchup?league=nfl&season=2022
 
     Args:
-        league: League slug for the leaderboard commands — exactly nfl, ncaa, hs, aaf and ufl are recognised; anything else is rejected.
+        league: League slug for the leaderboard commands — exactly nfl, ncaa, hs, aaf and ufl are recognized; anything else is rejected.
         season: Season for the leaderboard commands.
         week: Week filter.
         franchise_id: Franchise (team) id.
         game_id: Single-game filter, facet family only, forwarded uncoerced.
-        division: NCAA division fan-out, facet family only, and **only honoured when league=ncaa** — for any other league it is ignored entirely.
+        division: NCAA division fan-out, facet family only, and **only honored when league=ncaa** — for any other league it is ignored entirely.
         headers: optional headers dict reused across calls; an ``Authorization: Bearer <key>`` here wins over ``api_key=`` (a keyword accepted by every wrapper) and the ``PFF_API_KEY`` / ``SDV_PY_PFF_API_KEY`` environment. With no key anywhere the call raises RuntimeError -- there is no anonymous access.
         return_parsed: parse the payload through parse_pff_report -> dict of polars DataFrames (default True). Pass return_parsed=False for The decoded JSON body. /v1 routes return the Premium Stats envelope (``{report_slug: rows}``); /v2 routes return ``{..meta.., columns, rows}``..
         return_as_pandas: with return_parsed, return a dict of pandas DataFrames (same keys) instead of polars.
@@ -3412,12 +3412,12 @@ def pff_api_facet_defense_pass_rush(
     Example URL: https://api.pff.com/v1/facet/defense/pass_rush?league=nfl&season=2022
 
     Args:
-        league: League slug for the leaderboard commands — exactly nfl, ncaa, hs, aaf and ufl are recognised; anything else is rejected.
+        league: League slug for the leaderboard commands — exactly nfl, ncaa, hs, aaf and ufl are recognized; anything else is rejected.
         season: Season for the leaderboard commands.
         week: Week filter.
         franchise_id: Franchise (team) id.
         game_id: Single-game filter, facet family only, forwarded uncoerced.
-        division: NCAA division fan-out, facet family only, and **only honoured when league=ncaa** — for any other league it is ignored entirely.
+        division: NCAA division fan-out, facet family only, and **only honored when league=ncaa** — for any other league it is ignored entirely.
         headers: optional headers dict reused across calls; an ``Authorization: Bearer <key>`` here wins over ``api_key=`` (a keyword accepted by every wrapper) and the ``PFF_API_KEY`` / ``SDV_PY_PFF_API_KEY`` environment. With no key anywhere the call raises RuntimeError -- there is no anonymous access.
         return_parsed: parse the payload through parse_pff_report -> polars DataFrame (default True). Pass return_parsed=False for The decoded JSON body. /v1 routes return the Premium Stats envelope (``{report_slug: rows}``); /v2 routes return ``{..meta.., columns, rows}``..
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -3485,12 +3485,12 @@ def pff_api_facet_defense_run(
     Example URL: https://api.pff.com/v1/facet/defense/run?league=nfl&season=2022
 
     Args:
-        league: League slug for the leaderboard commands — exactly nfl, ncaa, hs, aaf and ufl are recognised; anything else is rejected.
+        league: League slug for the leaderboard commands — exactly nfl, ncaa, hs, aaf and ufl are recognized; anything else is rejected.
         season: Season for the leaderboard commands.
         week: Week filter.
         franchise_id: Franchise (team) id.
         game_id: Single-game filter, facet family only, forwarded uncoerced.
-        division: NCAA division fan-out, facet family only, and **only honoured when league=ncaa** — for any other league it is ignored entirely.
+        division: NCAA division fan-out, facet family only, and **only honored when league=ncaa** — for any other league it is ignored entirely.
         headers: optional headers dict reused across calls; an ``Authorization: Bearer <key>`` here wins over ``api_key=`` (a keyword accepted by every wrapper) and the ``PFF_API_KEY`` / ``SDV_PY_PFF_API_KEY`` environment. With no key anywhere the call raises RuntimeError -- there is no anonymous access.
         return_parsed: parse the payload through parse_pff_report -> polars DataFrame (default True). Pass return_parsed=False for The decoded JSON body. /v1 routes return the Premium Stats envelope (``{report_slug: rows}``); /v2 routes return ``{..meta.., columns, rows}``..
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -3558,12 +3558,12 @@ def pff_api_facet_defense_summary(
     Example URL: https://api.pff.com/v1/facet/defense/summary?league=nfl&season=2022
 
     Args:
-        league: League slug for the leaderboard commands — exactly nfl, ncaa, hs, aaf and ufl are recognised; anything else is rejected.
+        league: League slug for the leaderboard commands — exactly nfl, ncaa, hs, aaf and ufl are recognized; anything else is rejected.
         season: Season for the leaderboard commands.
         week: Week filter.
         franchise_id: Franchise (team) id.
         game_id: Single-game filter, facet family only, forwarded uncoerced.
-        division: NCAA division fan-out, facet family only, and **only honoured when league=ncaa** — for any other league it is ignored entirely.
+        division: NCAA division fan-out, facet family only, and **only honored when league=ncaa** — for any other league it is ignored entirely.
         headers: optional headers dict reused across calls; an ``Authorization: Bearer <key>`` here wins over ``api_key=`` (a keyword accepted by every wrapper) and the ``PFF_API_KEY`` / ``SDV_PY_PFF_API_KEY`` environment. With no key anywhere the call raises RuntimeError -- there is no anonymous access.
         return_parsed: parse the payload through parse_pff_report -> polars DataFrame (default True). Pass return_parsed=False for The decoded JSON body. /v1 routes return the Premium Stats envelope (``{report_slug: rows}``); /v2 routes return ``{..meta.., columns, rows}``..
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -3631,12 +3631,12 @@ def pff_api_facet_field_goal_summary(
     Example URL: https://api.pff.com/v1/facet/field_goal/summary?league=nfl&season=2022
 
     Args:
-        league: League slug for the leaderboard commands — exactly nfl, ncaa, hs, aaf and ufl are recognised; anything else is rejected.
+        league: League slug for the leaderboard commands — exactly nfl, ncaa, hs, aaf and ufl are recognized; anything else is rejected.
         season: Season for the leaderboard commands.
         week: Week filter.
         franchise_id: Franchise (team) id.
         game_id: Single-game filter, facet family only, forwarded uncoerced.
-        division: NCAA division fan-out, facet family only, and **only honoured when league=ncaa** — for any other league it is ignored entirely.
+        division: NCAA division fan-out, facet family only, and **only honored when league=ncaa** — for any other league it is ignored entirely.
         headers: optional headers dict reused across calls; an ``Authorization: Bearer <key>`` here wins over ``api_key=`` (a keyword accepted by every wrapper) and the ``PFF_API_KEY`` / ``SDV_PY_PFF_API_KEY`` environment. With no key anywhere the call raises RuntimeError -- there is no anonymous access.
         return_parsed: parse the payload through parse_pff_report -> polars DataFrame (default True). Pass return_parsed=False for The decoded JSON body. /v1 routes return the Premium Stats envelope (``{report_slug: rows}``); /v2 routes return ``{..meta.., columns, rows}``..
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -3704,12 +3704,12 @@ def pff_api_facet_kickoff_summary(
     Example URL: https://api.pff.com/v1/facet/kickoff/summary?league=nfl&season=2022
 
     Args:
-        league: League slug for the leaderboard commands — exactly nfl, ncaa, hs, aaf and ufl are recognised; anything else is rejected.
+        league: League slug for the leaderboard commands — exactly nfl, ncaa, hs, aaf and ufl are recognized; anything else is rejected.
         season: Season for the leaderboard commands.
         week: Week filter.
         franchise_id: Franchise (team) id.
         game_id: Single-game filter, facet family only, forwarded uncoerced.
-        division: NCAA division fan-out, facet family only, and **only honoured when league=ncaa** — for any other league it is ignored entirely.
+        division: NCAA division fan-out, facet family only, and **only honored when league=ncaa** — for any other league it is ignored entirely.
         headers: optional headers dict reused across calls; an ``Authorization: Bearer <key>`` here wins over ``api_key=`` (a keyword accepted by every wrapper) and the ``PFF_API_KEY`` / ``SDV_PY_PFF_API_KEY`` environment. With no key anywhere the call raises RuntimeError -- there is no anonymous access.
         return_parsed: parse the payload through parse_pff_report -> polars DataFrame (default True). Pass return_parsed=False for The decoded JSON body. /v1 routes return the Premium Stats envelope (``{report_slug: rows}``); /v2 routes return ``{..meta.., columns, rows}``..
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -3777,12 +3777,12 @@ def pff_api_facet_punting_summary(
     Example URL: https://api.pff.com/v1/facet/punting/summary?league=nfl&season=2022
 
     Args:
-        league: League slug for the leaderboard commands — exactly nfl, ncaa, hs, aaf and ufl are recognised; anything else is rejected.
+        league: League slug for the leaderboard commands — exactly nfl, ncaa, hs, aaf and ufl are recognized; anything else is rejected.
         season: Season for the leaderboard commands.
         week: Week filter.
         franchise_id: Franchise (team) id.
         game_id: Single-game filter, facet family only, forwarded uncoerced.
-        division: NCAA division fan-out, facet family only, and **only honoured when league=ncaa** — for any other league it is ignored entirely.
+        division: NCAA division fan-out, facet family only, and **only honored when league=ncaa** — for any other league it is ignored entirely.
         headers: optional headers dict reused across calls; an ``Authorization: Bearer <key>`` here wins over ``api_key=`` (a keyword accepted by every wrapper) and the ``PFF_API_KEY`` / ``SDV_PY_PFF_API_KEY`` environment. With no key anywhere the call raises RuntimeError -- there is no anonymous access.
         return_parsed: parse the payload through parse_pff_report -> polars DataFrame (default True). Pass return_parsed=False for The decoded JSON body. /v1 routes return the Premium Stats envelope (``{report_slug: rows}``); /v2 routes return ``{..meta.., columns, rows}``..
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -3850,12 +3850,12 @@ def pff_api_facet_return_summary(
     Example URL: https://api.pff.com/v1/facet/return/summary?league=nfl&season=2022
 
     Args:
-        league: League slug for the leaderboard commands — exactly nfl, ncaa, hs, aaf and ufl are recognised; anything else is rejected.
+        league: League slug for the leaderboard commands — exactly nfl, ncaa, hs, aaf and ufl are recognized; anything else is rejected.
         season: Season for the leaderboard commands.
         week: Week filter.
         franchise_id: Franchise (team) id.
         game_id: Single-game filter, facet family only, forwarded uncoerced.
-        division: NCAA division fan-out, facet family only, and **only honoured when league=ncaa** — for any other league it is ignored entirely.
+        division: NCAA division fan-out, facet family only, and **only honored when league=ncaa** — for any other league it is ignored entirely.
         headers: optional headers dict reused across calls; an ``Authorization: Bearer <key>`` here wins over ``api_key=`` (a keyword accepted by every wrapper) and the ``PFF_API_KEY`` / ``SDV_PY_PFF_API_KEY`` environment. With no key anywhere the call raises RuntimeError -- there is no anonymous access.
         return_parsed: parse the payload through parse_pff_report -> polars DataFrame (default True). Pass return_parsed=False for The decoded JSON body. /v1 routes return the Premium Stats envelope (``{report_slug: rows}``); /v2 routes return ``{..meta.., columns, rows}``..
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -3923,12 +3923,12 @@ def pff_api_facet_special_summary(
     Example URL: https://api.pff.com/v1/facet/special/summary?league=nfl&season=2022
 
     Args:
-        league: League slug for the leaderboard commands — exactly nfl, ncaa, hs, aaf and ufl are recognised; anything else is rejected.
+        league: League slug for the leaderboard commands — exactly nfl, ncaa, hs, aaf and ufl are recognized; anything else is rejected.
         season: Season for the leaderboard commands.
         week: Week filter.
         franchise_id: Franchise (team) id.
         game_id: Single-game filter, facet family only, forwarded uncoerced.
-        division: NCAA division fan-out, facet family only, and **only honoured when league=ncaa** — for any other league it is ignored entirely.
+        division: NCAA division fan-out, facet family only, and **only honored when league=ncaa** — for any other league it is ignored entirely.
         headers: optional headers dict reused across calls; an ``Authorization: Bearer <key>`` here wins over ``api_key=`` (a keyword accepted by every wrapper) and the ``PFF_API_KEY`` / ``SDV_PY_PFF_API_KEY`` environment. With no key anywhere the call raises RuntimeError -- there is no anonymous access.
         return_parsed: parse the payload through parse_pff_report -> polars DataFrame (default True). Pass return_parsed=False for The decoded JSON body. /v1 routes return the Premium Stats envelope (``{report_slug: rows}``); /v2 routes return ``{..meta.., columns, rows}``..
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -4360,7 +4360,7 @@ def pff_api_team_directory(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """The league's teams for a season, with ids, slugs, colours and groups
+    """The league's teams for a season, with ids, slugs, colors and groups
 
     Endpoint: ``GET https://api.pff.com/v2/{league}/teams``
     Example URL: https://api.pff.com/v2/nfl/teams?season=2022

@@ -20,7 +20,7 @@ box drops out of the box rates, a game without a usable last period out of ``pac
 site game out of the two home rates. They are not ranked.
 
 An official is keyed by ESPN's ``official_id`` where the release carries one (WNBA, WBB) and by
-name elsewhere (NBA, MBB carry names only); the name is whitespace-normalised.
+name elsewhere (NBA, MBB carry names only); the name is whitespace-normalized.
 
 **Internal** -- not re-exported at the top-level ``sportsdataverse`` package.
 """
@@ -88,7 +88,7 @@ def _empty(schema: dict[str, pl.DataType]) -> pl.DataFrame:
 
 
 def _box_turnovers(team_box: pl.DataFrame, league: str) -> pl.Expr:
-    """Team turnovers for the possession estimate: the game page's rule, vectorised over games."""
+    """Team turnovers for the possession estimate: the game page's rule, vectorized over games."""
     from sportsdataverse.nba.nba_game_page import _team_tov
 
     if league in ("nba", "wnba"):

@@ -10,7 +10,7 @@ Three modes
 ~~~~~~~~~~~
 
 * ``"off"`` (default) — no caching, every call hits the network.
-  Behaviour is identical to pre-0.0.51.
+  Behavior is identical to pre-0.0.51.
 * ``"memory"`` — in-process dict. Lost on interpreter restart.
 * ``"filesystem"`` — JSON files under
   ``~/.cache/sportsdataverse/`` (or ``$SDV_PY_CACHE_DIR`` if set).
@@ -268,7 +268,7 @@ def _is_entry(path: Path) -> bool:
 def _cache_dir() -> Path:
     """Resolve the filesystem cache directory.
 
-    Honours ``$SDV_PY_CACHE_DIR`` for users who want to put the cache
+    Honors ``$SDV_PY_CACHE_DIR`` for users who want to put the cache
     on a fast SSD / tmpfs / project-local directory. Defaults to
     ``~/.cache/sportsdataverse/``.
     """
@@ -316,7 +316,7 @@ class CachedResponse:
         # The cache only stores bodies that decoded as JSON (``dl_utils.download``), and ``.text``
         # re-serializes JSON, so a hit IS JSON: say so, or a getter that branches on the
         # Content-Type (statcast, torvik, the basketball runtimes) reads it as text (B-M10, B-GB-04).
-        # ponytail: a JSON body a host labelled text/plain comes back labelled JSON; store the
+        # ponytail: a JSON body a host labeled text/plain comes back labeled JSON; store the
         # original content type with the entry if a getter ever needs that distinction.
         self.headers = CaseInsensitiveDict({"X-From-Cache": "1", "Content-Type": "application/json"})
 

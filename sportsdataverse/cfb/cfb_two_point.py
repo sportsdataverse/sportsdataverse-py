@@ -28,7 +28,7 @@ Probability sources
   ``binary:logistic`` booster). Its three features, **in order**, are
   ``posteam_spread, posteam_total, pos_score_diff`` (the margin after the
   touchdown, before the try). cfb4th hardcodes ``prob_2pt = 0.45``; we use the
-  model instead. It carries no era term: tries are labelled almost only from 2014;
+  model instead. It carries no era term: tries are labeled almost only from 2014;
   out of season an era variant (with looser settings) did worse and a season trend
   only tied (``two_pt_model.gate.json``, ``selection``).
 * ``prob_xp`` -- the empirical CFB extra-point make rate

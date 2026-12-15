@@ -231,7 +231,7 @@ ENDPOINTS: Dict[str, Entry] = {
                 _q(
                     "position",
                     "position",
-                    "Position filter (back = defence).",
+                    "Position filter (back = defense).",
                     choices=["all", "forward", "back", "goalkeeper"],
                     default="all",
                 ),
@@ -387,7 +387,7 @@ LOCAL: Dict[str, str] = {
     "goals": "Goals scored by the team (goals for).",
     "ties": "Ties (0 in the overtime era).",
     "goal_difference": "Goal difference.",
-    "height": "Player height in centimetres.",
+    "height": "Player height in centimeters.",
     "name": "Short club name (the teams list's name).",
     "full_name": "Full club name (the teams list's fullName).",
     "arena": "Arena the game is played in, as the games table names it.",
@@ -414,7 +414,7 @@ LOCAL: Dict[str, str] = {
     "updated_at": "CMS update time of the record (ISO 8601 UTC).",
     "published_at": "CMS publish time of the record (ISO 8601 UTC).",
     "team_document_id": "CMS (Strapi) document id of the team.",
-    "team_main_color_hex": "Primary colour of the team (hex).",
+    "team_main_color_hex": "Primary color of the team (hex).",
     **{f"headshots_{size}": f"Headshot URL ({size} rendition)." for size in ("large", "medium", "small", "thumb")},
     **{
         f"{side}_{col}": f"{side.capitalize()} team: {text}"

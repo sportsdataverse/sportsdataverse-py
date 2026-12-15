@@ -152,7 +152,7 @@ endpoints:
     type: int
   returns_schema: native/nationalleague/lineups
   short: lineups
-  summary: 'One game''s lineups: every dressed player by unit, with licence number,
+  summary: 'One game''s lineups: every dressed player by unit, with license number,
     position and line.'
 - example_args:
     game_id: 20261105000325
@@ -194,7 +194,7 @@ endpoints:
     type: int
   returns_schema: native/nationalleague/shots
   short: shots
-  summary: One game's shot attempts with rink location (metres) and expected goals
+  summary: One game's shot attempts with rink location (meters) and expected goals
     (xG); NL games only.
 - example_args:
     phase: 4940
@@ -304,7 +304,7 @@ endpoints:
   parser: parse_nationalleague_player_stats
   path: /player/{player_id}
   path_params:
-  - description: SIHF licence number (player_id in nl_player_stats; joins the sihf
+  - description: SIHF license number (player_id in nl_player_stats; joins the sihf
       family's player_id), e.g. 305519.
     name: player_id
     required: true

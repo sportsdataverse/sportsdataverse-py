@@ -820,7 +820,7 @@ def parse_scb_games_recent(raw: Any, *, return_as_pandas: bool = False, columns:
 
     ``bucket`` is ``past`` (finished), ``present`` (today / live) or ``future`` (scheduled). The body holds
     the same game shape as :func:`parse_scb_games`; ``latest_period`` is an integer here (a ``Q4`` string
-    on ``/games``), normalised to the period number in both.
+    on ``/games``), normalized to the period number in both.
 
     Args:
         raw: the ``/games/recent`` body (``{past, present, future}``).
@@ -1137,7 +1137,7 @@ def parse_scb_season_player(raw: Any, *, return_as_pandas: bool = False, columns
     """``/season-players/{seasonPlayerId}`` -> one row: the player profile of that engagement.
 
     ``season_player_id`` is the id asked for; ``active_season_player_id`` is the player's current one.
-    ``height`` is metres and ``weight`` kilograms. ``nationalities`` is comma-joined ISO codes;
+    ``height`` is meters and ``weight`` kilograms. ``nationalities`` is comma-joined ISO codes;
     ``previous_teams`` and ``season_ids`` stay JSON lists.
 
     Args:

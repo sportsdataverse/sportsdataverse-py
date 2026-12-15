@@ -348,7 +348,7 @@ LOCAL: Dict[str, str] = {
     "player_status": "The player's registration status in the season (ACTIVE, INACTIVE or UNREGISTERED).",
     "year": "START year of the season (2025 = EASL 25-26); the sdv season (END year) is year + 1.",
     "jersey_number": "Jersey number as a string ('00' and '0' are distinct).",
-    "height_cm": "Height in centimetres; null for some players.",
+    "height_cm": "Height in centimeters; null for some players.",
     "weight_kg": "Weight in kilograms; null for some players.",
     "height_feet": "Height in feet as the server sends it (a string); null for most players.",
     "weight_lbs": "Weight in pounds; null for most players.",
@@ -572,11 +572,11 @@ def _endpoint(short: str, entry: Entry) -> Dict[str, Any]:
 
 NOTES = [
     "WARNING: UNOFFICIAL THIRD-PARTY INTERMEDIARY. These wrappers read easl.joshricha.com/api/v1, an Express server run "
-    "by an individual. It is not EASL's and not Sportradar's: it mirrors Sportradar DataCore (organisation b1e0z) into "
+    "by an individual. It is not EASL's and not Sportradar's: it mirrors Sportradar DataCore (organization b1e0z) into "
     "SQLite and serves it keyless, and it can change or vanish without notice. Its routes, field names (steak, "
     "facebook_username) and sync freshness are the proxy author's. A first-party DataCore feed needs credentials this "
     "package does not have. The host serves no robots.txt (404) and states no terms; the runtime waits at least 1 s "
-    "before every request, retries included, and honours Retry-After. Payloads are not redistributed as release assets.",
+    "before every request, retries included, and honors Retry-After. Payloads are not redistributed as release assets.",
     "Seasons are END years (2026 = EASL 25-26). The server's season key is the START year; easl_runtime reads the "
     "season list, maps the END year to the DataCore seasonId and defaults to the ACTIVE season. Four editions exist "
     "(2023-24 to 2026-27). The server defaults to the active season on /matches, /standings and /leaders; the runtime "

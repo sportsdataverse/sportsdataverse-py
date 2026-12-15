@@ -232,9 +232,9 @@ Player-stats leaderboard for a season (paginated).
 | `team_editorial_website_url` | String | Club editorial: official website URL. |
 | `team_editorial_shop_url` | String | Club editorial: club shop URL. |
 | `team_editorial_tickets_url` | String | Club editorial: ticketing URL. |
-| `team_editorial_club_primary_colour` | String | Club editorial: club primary colour (hex). |
-| `team_editorial_club_secondary_colour` | String | Club editorial: club secondary colour (hex). |
-| `team_editorial_club_text_colour` | String | Club editorial: club text colour (hex). |
+| `team_editorial_club_primary_colour` | String | Club editorial: club primary color (hex). |
+| `team_editorial_club_secondary_colour` | String | Club editorial: club secondary color (hex). |
+| `team_editorial_club_text_colour` | String | Club editorial: club text color (hex). |
 | `editorial_player_role_within_team` | String | Editorial metadata: editorial description of the player's role in the side. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
@@ -343,9 +343,9 @@ Matches across one or more seasons within a US-format date window.
 | `home_editorial_website_url` | String | Home club editorial: official website URL. |
 | `home_editorial_shop_url` | String | Home club editorial: club shop URL. |
 | `home_editorial_tickets_url` | String | Home club editorial: ticketing URL. |
-| `home_editorial_club_primary_colour` | String | Home club editorial: club primary colour (hex). |
-| `home_editorial_club_secondary_colour` | String | Home club editorial: club secondary colour (hex). |
-| `home_editorial_club_text_colour` | String | Home club editorial: club text colour (hex). |
+| `home_editorial_club_primary_colour` | String | Home club editorial: club primary color (hex). |
+| `home_editorial_club_secondary_colour` | String | Home club editorial: club secondary color (hex). |
+| `home_editorial_club_text_colour` | String | Home club editorial: club text color (hex). |
 | `away_team_id` | String | Away club: Composite Team id (Utf8 join key). |
 | `away_provider_id` | String | Away club: underlying StatsPerform/Opta provider id (e.g. `opta:...`). |
 | `away_short_name` | String | Away club: short team name. |
@@ -369,9 +369,9 @@ Matches across one or more seasons within a US-format date window.
 | `away_editorial_website_url` | String | Away club editorial: official website URL. |
 | `away_editorial_shop_url` | String | Away club editorial: club shop URL. |
 | `away_editorial_tickets_url` | String | Away club editorial: ticketing URL. |
-| `away_editorial_club_primary_colour` | String | Away club editorial: club primary colour (hex). |
-| `away_editorial_club_secondary_colour` | String | Away club editorial: club secondary colour (hex). |
-| `away_editorial_club_text_colour` | String | Away club editorial: club text colour (hex). |
+| `away_editorial_club_primary_colour` | String | Away club editorial: club primary color (hex). |
+| `away_editorial_club_secondary_colour` | String | Away club editorial: club secondary color (hex). |
+| `away_editorial_club_text_colour` | String | Away club editorial: club text color (hex). |
 | `match_set_match_set_id` | String | Match day (round): Composite match-day (match set) id. |
 | `match_set_provider_id` | String | Match day (round): underlying StatsPerform/Opta provider id (e.g. `opta:...`). |
 | `match_set_name` | String | Match day (round): stage display name. |
@@ -561,9 +561,9 @@ Team-stats leaderboard for a season.
 | `editorial_website_url` | String | Editorial metadata: official website URL. |
 | `editorial_shop_url` | String | Editorial metadata: club shop URL. |
 | `editorial_tickets_url` | String | Editorial metadata: ticketing URL. |
-| `editorial_club_primary_colour` | String | Editorial metadata: club primary colour (hex). |
-| `editorial_club_secondary_colour` | String | Editorial metadata: club secondary colour (hex). |
-| `editorial_club_text_colour` | String | Editorial metadata: club text colour (hex). |
+| `editorial_club_primary_colour` | String | Editorial metadata: club primary color (hex). |
+| `editorial_club_secondary_colour` | String | Editorial metadata: club secondary color (hex). |
+| `editorial_club_text_colour` | String | Editorial metadata: club text color (hex). |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -632,9 +632,9 @@ Teams participating in a season.
 | `editorial_website_url` | String | Editorial metadata: official website URL. |
 | `editorial_shop_url` | String | Editorial metadata: club shop URL. |
 | `editorial_tickets_url` | String | Editorial metadata: ticketing URL. |
-| `editorial_club_primary_colour` | String | Editorial metadata: club primary colour (hex). |
-| `editorial_club_secondary_colour` | String | Editorial metadata: club secondary colour (hex). |
-| `editorial_club_text_colour` | String | Editorial metadata: club text colour (hex). |
+| `editorial_club_primary_colour` | String | Editorial metadata: club primary color (hex). |
+| `editorial_club_secondary_colour` | String | Editorial metadata: club secondary color (hex). |
+| `editorial_club_text_colour` | String | Editorial metadata: club text color (hex). |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 

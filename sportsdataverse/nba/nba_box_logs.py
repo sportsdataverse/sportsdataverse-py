@@ -226,7 +226,7 @@ def nba_player_identity(player_logs: pl.DataFrame) -> pl.DataFrame:
     # Order the teams INSIDE each aggregation rather than pre-sorting and trusting
     # group_by to preserve that order -- polars only guarantees preservation with
     # maintain_order, so a pre-sort would leave BOTH the primary pick and the teams
-    # string resting on undocumented behaviour. Ties break on team_id so a rebuild
+    # string resting on undocumented behavior. Ties break on team_id so a rebuild
     # stays byte-identical.
     _by, _desc = ["_team_min", "team_id"], [True, False]
     _first = lambda c: pl.col(c).sort_by(_by, descending=_desc).first().alias(c)  # noqa: E731

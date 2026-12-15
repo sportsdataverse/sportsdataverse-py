@@ -80,8 +80,8 @@ Release: [espn_cfb_teams](https://github.com/sportsdataverse/sportsdataverse-dat
 | `name` | String | Team nickname as ESPN stores it, e.g. Crimson Tide, without the school or location prefix. |
 | `nickname` | String | ESPN's alternate short label for the team; often the school shorthand rather than the mascot, and it can duplicate name. |
 | `location` | String | School or city ESPN attaches to the team, e.g. Alabama. Combined with name to build display_name. |
-| `color` | String | Primary team colour ESPN publishes, as a hex string without the leading hash. Useful for plotting; null for teams ESPN has no branding for. |
-| `alternate_color` | String | Secondary team colour as a hex string without the leading hash. Frequently null outside Division I. |
+| `color` | String | Primary team color ESPN publishes, as a hex string without the leading hash. Useful for plotting; null for teams ESPN has no branding for. |
+| `alternate_color` | String | Secondary team color as a hex string without the leading hash. Frequently null outside Division I. |
 | `is_active` | Boolean | ESPN's flag for whether the program was active that season. Do not use it as a division filter -- it stays true for teams ESPN has stopped classifying. |
 | `is_all_star` | Boolean | ESPN's own all-star marker. It is unreliable on its own: it catches only about a third of the exhibition squads ESPN files inside the FBS and FCS groups, which is why is_exhibition exists. |
 | `is_exhibition` | Boolean | Derived marker for bowl all-star and exhibition squads that ESPN files alongside real programs. Combine as is_fbs and not is_exhibition to count actual FBS teams -- 133 rather than 145 in 2023. |
@@ -119,7 +119,7 @@ Release: [espn_cfb_teams](https://github.com/sportsdataverse/sportsdataverse-dat
 | `timezone` | String | Olson timezone for the school's location, e.g. America/Chicago. Handy for converting kickoff timestamps to local time. |
 | `latitude` | Float64 | Latitude of the school or its stadium in decimal degrees, for mapping and travel-distance work. |
 | `longitude` | Float64 | Longitude of the school or its stadium in decimal degrees. |
-| `elevation` | String | Stadium elevation in metres. Carried as text on the source feed, so cast it before doing arithmetic. |
+| `elevation` | String | Stadium elevation in meters. Carried as text on the source feed, so cast it before doing arithmetic. |
 | `capacity` | Int64 | Listed seating capacity of the home stadium. Null where the feed has no figure, which is common below Division I. |
 | `dome` | Boolean | Whether the stadium is domed per the CollegeFootballData feed. Compare with venue_indoor, ESPN's answer to the same question. |
 | `grass` | Boolean | Whether the playing surface is grass per the CollegeFootballData feed. Compare with venue_grass from ESPN. |

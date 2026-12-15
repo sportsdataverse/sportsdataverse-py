@@ -24,7 +24,7 @@ broadcast one event per kind and the `match` + period-1 stat tabs. **Birth dates
 | `standings_1374.html` | `https://www.vhlru.ru/en/standings/league/1374/` |
 | `stats_players_1374.html` | `https://www.vhlru.ru/en/stats/players/1374/` |
 | `player_34418.html` | `https://www.vhlru.ru/en/players/34418/` (skater, full card) |
-| `team_460279.html` | `https://www.vhlru.ru/en/teams/460279/` (Kristall: officials, honours) |
+| `team_460279.html` | `https://www.vhlru.ru/en/teams/460279/` (Kristall: officials, honors) |
 
 **Full page** (`full/report_899223.html`): `https://www.vhlru.ru/en/report/1374/?idgame=899223`, fetched
 untruncated on 2026-10-12 (324 KB). Only the `<script>`, `<style>`, `<svg>` and `<noscript>` blocks were removed

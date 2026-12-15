@@ -57,6 +57,6 @@ def test_zero_is_a_real_yardline_not_a_sentinel() -> None:
 
 
 def test_null_end_yardline_still_falls_back() -> None:
-    """The original behaviour for a genuinely absent end state is preserved."""
+    """The original behavior for a genuinely absent end state is preserved."""
     df = pl.DataFrame({"end.yardLine": [None], "end.yardsToEndzone": [45], "end.yard": [70]})
     assert _apply_guard(df)["end.yardsToEndzone"].to_list() == [70]

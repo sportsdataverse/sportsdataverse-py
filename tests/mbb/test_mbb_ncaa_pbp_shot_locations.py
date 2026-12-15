@@ -65,7 +65,7 @@ def test_a_time_pair_whose_shooters_disagree_is_dropped(
     mbb27: tuple[pl.DataFrame, pl.DataFrame, pl.DataFrame],
 ) -> None:
     pbp, shots, _ = mbb27
-    # Sullivan's first shot, re-labelled to another shooter id: the same second no longer pairs it.
+    # Sullivan's first shot, re-labeled to another shooter id: the same second no longer pairs it.
     sullivan = (pl.col("contest_id") == "6650600") & (pl.col("shooter_player_id") == "12337824")
     first = shots.with_row_index("_i").filter(sullivan)["_i"][0]
     relabelled = (

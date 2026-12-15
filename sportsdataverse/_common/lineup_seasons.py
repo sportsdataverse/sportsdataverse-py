@@ -356,7 +356,7 @@ def lineup_seasons_league_averages(
         level: The population label (``"nba"``, ``"wnba"``, ``"mbb"``, ``"wbb"``), which also
             picks the sample gates of :data:`~sportsdataverse._common.rate_gates.TEAM_MIN_N`.
         min_poss: The same gate the table was ranked with.
-        zones: Summarise the shot-zone rates too.
+        zones: Summarize the shot-zone rates too.
 
     Returns:
         One row per ``(season, unit size, metric)`` in

@@ -322,7 +322,7 @@ def test_flat_parsers_on_synthetic_payloads():
 
 def test_parse_pbp_b_dialect_one_row_per_event():
     """Dialect b (OHL/WHL/QMJHL) emits the same nested {event, details}
-    wire format as dialect a; _parse_pbp_b normalises to the same row schema.
+    wire format as dialect a; _parse_pbp_b normalizes to the same row schema.
 
     Live-capture confirmed (2026-06-09) that OHL, WHL, and QMJHL all use the
     nested ``{"event": ..., "details": {...}}`` structure, not a flat schema.

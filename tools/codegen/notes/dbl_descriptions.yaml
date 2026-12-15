@@ -16,8 +16,8 @@ sportality_athlete_career:
   info_first_name: Given (first) name(s) of the player.
   info_full_name: Full display name of the player.
   info_gender: Gender of the person as recorded by the site (male in every row seen).
-  info_height_format: 'Unit of the value (cm). Values: `cm` = centimetres.'
-  info_height_value: Height of the player in centimetres.
+  info_height_format: 'Unit of the value (cm). Values: `cm` = centimeters.'
+  info_height_value: Height of the player in centimeters.
   info_is_in_squad: Whether the player is in the team's current squad.
   info_jersey_number: Jersey number ('N/A' on career rows).
   info_last_name: Family name (surname) of the player.
@@ -58,7 +58,7 @@ sportality_athlete_details:
   deleted: Soft-delete flag.
   first_name: Given (first) name(s) of the player.
   gender: Gender of the person as recorded by the site (male in every row seen).
-  height: Height of the player in centimetres.
+  height: Height of the player in centimeters.
   last_modified: Last-modified timestamp.
   last_name: Family name (surname) of the player.
   metadata: Free metadata (always empty).
@@ -76,8 +76,8 @@ sportality_athlete_profile:
   full_name: Full display name of the player.
   gender: 'Gender of the team or player: male or female (every record on this host
     is male).'
-  height_format: 'Unit of the value (cm). Values: `cm` = centimetres.'
-  height_value: Height of the player in centimetres.
+  height_format: 'Unit of the value (cm). Values: `cm` = centimeters.'
+  height_value: Height of the player in centimeters.
   is_in_squad: Whether the player is in the team's current squad.
   jersey_number: Jersey (shirt) number of the player.
   last_name: Family name (surname) of the player.
@@ -511,8 +511,8 @@ sportality_player_h2h:
   first_name: Given (first) name(s) of the player.
   full_name: Full display name of the player.
   gender: Gender of the person as recorded by the site (male in every row seen).
-  height_format: 'Unit of the value (cm). Values: `cm` = centimetres.'
-  height_value: Height of the player in centimetres.
+  height_format: 'Unit of the value (cm). Values: `cm` = centimeters.'
+  height_value: Height of the player in centimeters.
   is_in_squad: Whether the player is in the squad.
   jersey_number: Jersey (shirt) number of the player.
   last_name: Family name (surname) of the player.
@@ -561,16 +561,16 @@ sportality_player_h2h:
   weight_format: 'Unit of the value (kg). Values: `kg` = kilograms.'
   weight_value: Weight of the player in kilograms.
 sportality_post_game_team_stats:
-  away_team_center_type: Stat code of the centre value (2PPerc = two-point percentage).
-  away_team_center_value: Centre value (percentage as an integer 0-100).
+  away_team_center_type: Stat code of the center value (2PPerc = two-point percentage).
+  away_team_center_value: Center value (percentage as an integer 0-100).
   away_team_left_type: Stat code of the left value (2PM = two-pointers made).
   away_team_left_value: Value of the left-hand statistic of the comparison row.
   away_team_right_type: Stat code of the right value (2PA = two-pointers attempted).
   away_team_right_value: Value of the right-hand statistic of the comparison row.
   away_team_side_translate_key: Translation key of the comparison row's label (s_2P,
     s_3P, s_FT, ...); the site translates it.
-  home_team_center_type: Stat code of the centre value (2PPerc = two-point percentage).
-  home_team_center_value: Centre value (percentage as an integer 0-100).
+  home_team_center_type: Stat code of the center value (2PPerc = two-point percentage).
+  home_team_center_value: Center value (percentage as an integer 0-100).
   home_team_left_type: Stat code of the left value (2PM = two-pointers made).
   home_team_left_value: Value of the left-hand statistic of the comparison row.
   home_team_right_type: Stat code of the right value (2PA = two-pointers attempted).
@@ -777,8 +777,8 @@ sportality_stats_info:
   info_full_name: Full display name of the player.
   info_game_id: Genius match id of the row (Genius key space).
   info_gender: Gender of the person as recorded by the site (male in every row seen).
-  info_height_format: 'Unit of the value (cm). Values: `cm` = centimetres.'
-  info_height_value: Height of the player in centimetres.
+  info_height_format: 'Unit of the value (cm). Values: `cm` = centimeters.'
+  info_height_value: Height of the player in centimeters.
   info_home_team_id: Genius team id of the home team (Genius key space).
   info_last_name: Family name (surname) of the player.
   info_name: Name of the team.

@@ -156,13 +156,13 @@ Release: [mlb_pitches](https://github.com/sportsdataverse/sportsdataverse-data/r
 | `end_speed` | Float64 | Speed crossing the plate in mph. statsapi `pitchData`, measured fill: ~0% before 2007, 45.7% in 2007 (mid-season PITCHf/x rollout across ballparks), 96.6% in 2008, ~100% from 2015. Null for pitches the system never tracked. |
 | `spin_rate` | Float64 | Spin rate in rpm. statsapi `pitchData`, measured fill: ~0% before 2007, 45.7% in 2007 (mid-season PITCHf/x rollout across ballparks), 96.6% in 2008, ~100% from 2015. Null for pitches the system never tracked. |
 | `extension` | Float64 | Release extension toward the plate in feet. Later than the rest of `pitchData`: measured 0% through 2016 and ~100% from 2017, so it is null for the 2007-2016 PITCHf/x seasons that do carry speed and spin. |
-| `px` | Float64 | Horizontal location crossing the plate in feet from the plate's centre, catcher's view. statsapi `pitchData`, measured fill: ~0% before 2007, 45.7% in 2007 (mid-season PITCHf/x rollout across ballparks), 96.6% in 2008, ~100% from 2015. Null for pitches the system never tracked. |
+| `px` | Float64 | Horizontal location crossing the plate in feet from the plate's center, catcher's view. statsapi `pitchData`, measured fill: ~0% before 2007, 45.7% in 2007 (mid-season PITCHf/x rollout across ballparks), 96.6% in 2008, ~100% from 2015. Null for pitches the system never tracked. |
 | `pz` | Float64 | Height crossing the plate in feet above the ground. statsapi `pitchData`, measured fill: ~0% before 2007, 45.7% in 2007 (mid-season PITCHf/x rollout across ballparks), 96.6% in 2008, ~100% from 2015. Null for pitches the system never tracked. |
 | `sz_top` | Float64 | Top of the batter's strike zone in feet. Derived from the batter, not `pitchData`, so it is populated back to 1988. |
 | `sz_bot` | Float64 | Bottom of the batter's strike zone in feet. Derived from the batter, not `pitchData`, so it is populated back to 1988. |
 | `launch_speed` | Float64 | Exit velocity off the bat in mph. statsapi `hitData`, Statcast-era and batted balls only: null before 2015 and ~17% populated after, which is the share of pitches put in play rather than a coverage gap. |
 | `launch_angle` | Float64 | Vertical launch angle in degrees. statsapi `hitData`, Statcast-era and batted balls only: null before 2015 and ~17% populated after, which is the share of pitches put in play rather than a coverage gap. |
-| `total_distance` | Float64 | Batted-ball distance travelled in feet. statsapi `hitData`, Statcast-era and batted balls only: null before 2015 and ~17% populated after, which is the share of pitches put in play rather than a coverage gap. |
+| `total_distance` | Float64 | Batted-ball distance traveled in feet. statsapi `hitData`, Statcast-era and batted balls only: null before 2015 and ~17% populated after, which is the share of pitches put in play rather than a coverage gap. |
 | `trajectory` | String | Batted-ball trajectory (`ground_ball`, `line_drive`, `fly_ball`, `popup`). Legacy scorer field, batted balls only: ~20% populated in every season back to 1988, and present long before Statcast. |
 | `hardness` | String | Scorer's contact-quality grade (`soft`, `medium`, `hard`). Legacy scorer field, batted balls only: ~20% populated in every season back to 1988, and present long before Statcast. |
 
@@ -707,15 +707,15 @@ One season-less file, seasons 2001 on: one row per MLB venue per season (regular
 | `retro_park_id` | String | Retrosheet park id (e.g. "BOS07") from the MLB Stats API's cross-reference; null for most spring-training and minor-league parks. |
 | `left_line_ft` | Int32 | Distance in feet from home plate to the fence at the left-field foul pole. |
 | `left_ft` | Int32 | Distance in feet from home plate to the fence at MLB's left-field marker. |
-| `left_center_ft` | Int32 | Distance in feet from home plate to the fence at MLB's left-centre marker; a park may re-label which point this is (Oracle Park's reads 364 through 2019, then the 399 ft deep left-centre). |
-| `center_ft` | Int32 | Distance in feet from home plate to the fence in straightaway centre field. |
-| `right_center_ft` | Int32 | Distance in feet from home plate to the fence at MLB's right-centre marker. |
+| `left_center_ft` | Int32 | Distance in feet from home plate to the fence at MLB's left-center marker; a park may re-label which point this is (Oracle Park's reads 364 through 2019, then the 399 ft deep left-center). |
+| `center_ft` | Int32 | Distance in feet from home plate to the fence in straightaway center field. |
+| `right_center_ft` | Int32 | Distance in feet from home plate to the fence at MLB's right-center marker. |
 | `right_ft` | Int32 | Distance in feet from home plate to the fence at MLB's right-field marker. |
 | `right_line_ft` | Int32 | Distance in feet from home plate to the fence at the right-field foul pole. |
 | `capacity` | Int32 | Seating capacity that season. |
 | `turf_type` | String | Playing surface: "Grass" or "Artificial Turf". |
 | `roof_type` | String | Roof: "Open", "Retractable" or "Dome". |
-| `azimuth_deg` | Float64 | MLB's azimuthAngle: degrees clockwise from north of the line from home plate to centre field (Fenway Park 45, Progressive Field 0). |
+| `azimuth_deg` | Float64 | MLB's azimuthAngle: degrees clockwise from north of the line from home plate to center field (Fenway Park 45, Progressive Field 0). |
 | `elevation_ft` | Int32 | Elevation of the venue in feet above sea level. |
 | `latitude` | Float64 | Latitude of the venue in decimal degrees. |
 | `longitude` | Float64 | Longitude of the venue in decimal degrees. |

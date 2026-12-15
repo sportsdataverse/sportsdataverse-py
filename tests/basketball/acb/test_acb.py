@@ -143,7 +143,7 @@ def test_box_score_adds_up_to_the_header_and_the_team_totals():
     assert info["attendance"].unique().to_list() == [5342]
     assert info["head_coach"].to_list() == ["Aleksander Sekulic", "Xavier Albert"]
     assert "; " in info["referees"][0] and "; " in info["assistant_coaches"][0]
-    # play_time and seconds_played agree, ids are the licence number
+    # play_time and seconds_played agree, ids are the license number
     one = whole.filter(pl.col("player_id") == 30003361).row(0, named=True)
     assert (one["play_time"], one["seconds_played"], one["shirt_number"], one["is_starter"]) == (
         "23:42",
@@ -186,7 +186,7 @@ def test_shots_join_the_pbp_and_branch_on_the_coordinate_system():
     made = shots.filter(pl.col("made") == True)  # noqa: E712
     fg = pbp.filter(pl.col("play_type").is_in([93, 94, 100]))
     assert made.filter(pl.col("play_type") != 92).height == fg.height  # every made field goal is in both
-    # a join on the licence number keeps one dtype
+    # a join on the license number keeps one dtype
     assert shots.schema["player_id"] == pbp.schema["player_id"] == pl.Int64
     assert (
         shots.join(pbp.select("player_id", "player_name").unique("player_id"), on="player_id", how="left").height == 188
@@ -776,7 +776,7 @@ def test_other_statuses_retry_wait_their_turn_and_honour_retry_after(site, waits
     adapter = site(handler)
     assert acb_pkg.acb_lead_tracker(match_id=MATCH).height == 97
     assert len(adapter.api()) == 3 and len(waits.urls) == len(adapter.calls) == 3
-    assert max(waits.slept) >= 7.0  # Retry-After honoured, not just the exponential delay
+    assert max(waits.slept) >= 7.0  # Retry-After honored, not just the exponential delay
 
 
 def test_a_server_that_never_recovers_is_a_fetch_failure_after_three_attempts(site, waits):

@@ -70,7 +70,7 @@ pleague_box_players:
     was on court (signed). Null on did-not-play rows.'
   points: Points scored. Null on did-not-play rows.
   position: Position code on some 2020-21 and 2021-22 rows ('G' guard, 'F' forward,
-    'C' centre); null on the rest and from 2022-23.
+    'C' center); null on the rest and from 2022-23.
   random_id: 'The 8-character page id of /player/{id} (same space as player_page_id).
     Reliable from 2022-23 only: on 2020-21 and 2021-22 rows it is wrong for most players
     (gid 13 gives Lai Ting-En the page of Kao Kuo-Hao), so never join across eras
@@ -250,7 +250,7 @@ pleague_pbp:
   action_en: English meaning of the action code (see action); null for a code outside
     the observed table.
   action_zh: 'The action phrase as printed, Traditional Chinese (灌籃得分 = dunk, made;
-    ''#35 辛巴 灌籃得分'' = ''#35 {player} dunk, made''); blank on an unlabelled row. The
+    ''#35 辛巴 灌籃得分'' = ''#35 {player} dunk, made''); blank on an unlabeled row. The
     82 observed phrases = action code (events): 搶到防守籃板 = reb_def (29,537); 下場休息 =
     sub_out (25,532); 替換上場 = sub_in (25,505); 三分球不進 = fg3_missed (17,046); 造成對手犯規
     = foul_drawn (17,035); 助攻 = ast (17,020); 個人犯規 = foul_personal (15,745); 搶到進攻籃板
@@ -333,7 +333,7 @@ pleague_pbp:
     a clip (about 3 in 4). The clip urls are never kept: they carry a vendor access
     key.'
   x: 'Shot / play x: PERCENT (0-100) of the court LENGTH in the PHYSICAL court frame
-    (not normalised per team): baskets near x = 5 and x = 95, teams swap ends at half-time.
+    (not normalized per team): baskets near x = 5 and x = 95, teams swap ends at half-time.
     The Preciser shot list uses a home-attacks-95 frame: x_vendor = 100 - x in the
     halves where the home team attacks x < 50. Null on plays without a location. Court
     28.75 m long.'
@@ -354,7 +354,7 @@ pleague_player:
   birthplace_zh: Birthplace in Traditional Chinese (出生地; a country for foreign players).
     The date of birth is dropped on purpose.
   education: Education lines (學歷) as printed, joined with '; '.
-  height_cm: Height in centimetres (身高).
+  height_cm: Height in centimeters (身高).
   jersey: Shirt number as printed, a string ('0', '00' and '10' differ).
   name_en: Player name in Latin letters.
   name_zh: Player name as printed (Traditional Chinese, or a transliteration for foreign
@@ -364,7 +364,7 @@ pleague_player:
     page's trackPlayer() call, e.g. 40 = Lai Ting-En. NOT the 8-character page id.
   player_page_id: The 8-character page id of /player/{id} (e.g. '1JbPozLB'). The box
     random_id on 2022-23+ rows; NOT the box player_id.
-  position: 'Position letter: G guard, F forward, C centre.'
+  position: 'Position letter: G guard, F forward, C center.'
   status_zh: 'Player status (身份): 洋將 = import (foreign player), 本土 = local (Taiwanese)
     player.'
   team_en: Current team's English name.
@@ -401,7 +401,7 @@ pleague_player_seasons:
   table: 'totals (the 累計 table: season totals) or averages (the 平均 table: per game).'
   tov: Turnovers (total / per game; 失誤).
 pleague_preciser_injury:
-  color: Team colour as a CSS hex string.
+  color: Team color as a CSS hex string.
   game_uuid: 'Preciser game uuid (key space: the vendor''s games, a version-1 uuid),
     the uuid asked for; ``uuid`` of pleague_game.'
   injury_report: The team's injury report as a JSON string; null when the vendor sent
@@ -488,7 +488,7 @@ pleague_preciser_shots:
     New Taipei Kings); 7 = 3c3a601a-358a-11ed-ab92-711c34ed1298 (獵鷹, TSG Ghosthawks);
     8 = bf957f5a-9389-11f0-812c-a38482ec4d30 (洋基工程, Yankey Ark).'
   message_zh: Play text in Traditional Chinese, '{player}(未)投(進){distance}公尺遠的{shot}'
-    = '{player} made / missed a {distance} m {shot}'; the distance is in metres and
+    = '{player} made / missed a {distance} m {shot}'; the distance is in meters and
     matches x / y.
   period: 'Period number: 1-4, 5 and up for overtime (OT1 = 5).'
   period_label: 'Period label: Q1-Q4, then OT1, OT2.'
@@ -532,7 +532,7 @@ pleague_preciser_summary_teams:
   biggest_lead: The team's largest lead in points.
   biggest_scoring_run: The team's longest unanswered scoring run, in points.
   blocks: Team blocks made (the comparison block).
-  color: Team colour as a CSS hex string.
+  color: Team color as a CSS hex string.
   fast_break_points: Team fast-break points.
   fg2_pct: Team 2-point percentage 0-100.
   fg3_pct: Team 3-point percentage 0-100.

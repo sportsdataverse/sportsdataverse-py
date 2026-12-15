@@ -272,7 +272,7 @@ def parse_mls_match(
         Seven sub-frames, all present even when the payload is empty:
         ``"match_information"`` (one row: competition, season, kickoff, result,
         period timings), ``"environment"`` (one row: stadium, weather, attendance),
-        ``"teams"`` (two rows, one per ``side``: formation, kit colours, team ids),
+        ``"teams"`` (two rows, one per ``side``: formation, kit colors, team ids),
         ``"players"`` (lineup rows with ``side``, ``person_id``,
         ``playing_position``, ``shirt_number``, ``starting``), ``"staff"``
         (coaching + official staff with a ``staff_group`` column), ``"referees"``

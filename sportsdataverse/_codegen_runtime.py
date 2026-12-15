@@ -304,7 +304,7 @@ def _zero_padded(text: pl.Series) -> bool:
 
     The text-to-number casts in the HTML / CSV parsers call a cast lossless when it
     invents no nulls; a leading zero before a digit is the case that check misses
-    (jersey ``"00"`` and ``"0"`` both become 0, colour ``"000000"`` becomes 0). Such a
+    (jersey ``"00"`` and ``"0"`` both become 0, color ``"000000"`` becomes 0). Such a
     column stays text (A-M18, B-M18, B-M19).
     """
     return bool(text.str.contains(_ZERO_PADDED).any())
@@ -867,7 +867,7 @@ def _fetch_release_parquet(url: str) -> pl.DataFrame:
     re-raised at once, without a second fetch. The classification is a one-byte ranged
     GET, so it never re-downloads the asset (A-N10).
 
-    The read honours ``SDV_PY_HTTP_TIMEOUT`` (default 30 s per socket operation), like the
+    The read honors ``SDV_PY_HTTP_TIMEOUT`` (default 30 s per socket operation), like the
     rest of the HTTP layer, so a server that accepts the connection and never answers is a
     failed fetch, not a hang.
 

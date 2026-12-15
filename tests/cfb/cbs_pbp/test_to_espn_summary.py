@@ -92,7 +92,7 @@ MICH_IU_ROW = {
     "away_espn_team_id": "130",
 }
 #: Kent State at Oklahoma, 2025 week 6 -- a strip-sack returned for a touchdown. CBS's subplays
-#: name the club that **lost** the ball as the offence; only the drive's outcome says otherwise.
+#: name the club that **lost** the ball as the offense; only the drive's outcome says otherwise.
 KENT_OU_ROW = {
     "league": "cfb",
     "season": 2025,
@@ -351,7 +351,7 @@ def test_a_two_point_try_is_folded_and_scores_two():
 
 
 def test_a_penalty_against_the_defence_keeps_the_offences_frame():
-    """A CBS penalty subplay names the **penalised** club; its yardage is still the offence's.
+    """A CBS penalty subplay names the **penalized** club; its yardage is still the offense's.
 
     Red when the penalty row is flipped like any other row whose subplay names another club:
     the two flagged rows here would come out 15 and 20 yards from the end zone instead of 85
@@ -378,7 +378,7 @@ def test_a_blocked_field_goal_keeps_the_kicking_teams_frame():
 
 
 def test_a_strip_sack_touchdown_is_credited_to_the_defence():
-    """CBS types a strip-sack return as the offence's own play; the drive's outcome says no.
+    """CBS types a strip-sack return as the offense's own play; the drive's outcome says no.
 
     Red when the scorer comes from the subplay rather than the drive's result: the row is typed
     a sack/rushing touchdown, credited to the club that **lost** the ball, and
@@ -437,9 +437,9 @@ def test_the_newest_play_ends_where_its_own_yardage_puts_it(osu_tex_cbs):
 def test_a_failed_fourth_down_with_no_next_snap_turns_the_ball_over(osu_tex_cbs):
     """The newest row of a live poll on 4th & 2 short: the ball changes hands where it lies.
 
-    Red when ``_trailing_end`` keeps the offence's frame: the top of the page would say the
-    offence still has it 12 yards out, instead of the defence 88 from its own end zone. ESPN's
-    own captured summaries write the defence at 1st & 10 on 50 of 50 failed fourth downs.
+    Red when ``_trailing_end`` keeps the offense's frame: the top of the page would say the
+    offense still has it 12 yards out, instead of the defense 88 from its own end zone. ESPN's
+    own captured summaries write the defense at 1st & 10 on 50 of 50 failed fourth downs.
     """
     live = copy.deepcopy(osu_tex_cbs)
     plays = sorted(live["plays"]["plays"], key=lambda p: int(p["id"]))[:39]

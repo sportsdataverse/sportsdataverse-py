@@ -95,7 +95,7 @@ _EVENT_TYPE = {
     "penalty": "PENALTY",
     "goalie_change": "GOALIE_CHANGE",
 }
-# HockeyTech shot types -> the NHL api-web spellings `nhl_xg` normalises ("Default" / null -> null).
+# HockeyTech shot types -> the NHL api-web spellings `nhl_xg` normalizes ("Default" / null -> null).
 _SHOT_TYPE = {"Wrist": "wrist", "Snap": "snap", "Slap": "slap", "Backhand": "backhand", "Tip": "tip-in"}
 _REGULATION_PERIOD_SECONDS = 1200
 

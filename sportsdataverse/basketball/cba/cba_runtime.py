@@ -31,7 +31,7 @@ plays do not reach; a game without play-by-play (the site has none for 2009-10) 
 
 **Error vocabulary.** ``NoDataError``: HTTP 404, a game without play-by-play. ``ValueError``: a non-integer id or
 season, HTTP 400 / 422. ``AssetFetchError``: any other non-200 (429 / 502 / 503 / 504 retried three times, spaced and
-honouring ``Retry-After``; HTTP 500 is NOT retried: this API answers it for a body it dislikes), a dead connection, an
+honoring ``Retry-After``; HTTP 500 is NOT retried: this API answers it for a body it dislikes), a dead connection, an
 empty or undecryptable body, an unfinished game, and every wrong-scope body.
 
 Every attempt, retries included, goes through ``basketball_runtime.SESSION`` and waits its turn (>= 1 s per host).

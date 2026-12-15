@@ -484,9 +484,9 @@ LOCAL: Dict[str, str] = {
     "category": "Statistic category: the leaderCategory code (Turkish, e.g. VerimlilikPuani = efficiency rating) on "
     "game leaders, the wrapper's statistic (points, assists, ...) on season leaders.",
     "x": "Court x position: integer percent (0-100) of the LENGTH of a horizontal full court from the LEFT baseline "
-    "(baskets near 5 and 95); teams change ends at half-time. Metres (x / 100 x 28) are an inference.",
+    "(baskets near 5 and 95); teams change ends at half-time. Meters (x / 100 x 28) are an inference.",
     "y": "Court y position: integer percent (0-100) of the court WIDTH from the BOTTOM sideline (baskets near 50), "
-    "verified from the app's drawing code (top = 100 - y). Metres (y / 100 x 15) are an inference.",
+    "verified from the app's drawing code (top = 100 - y). Meters (y / 100 x 15) are an inference.",
 }
 
 #: Per-wrapper descriptions where a column means something different or is derived.
@@ -667,7 +667,7 @@ LOCAL_BY: Dict[str, Dict[str, str]] = {
         "person_id": "TBF person id of the player asked for (the player_id argument).",
         "player_name": "Player's full name from the profile (the same on every row).",
         "nationality": "Nationality as a TURKISH country name from the profile (country).",
-        "height_cm": "Height in centimetres from the profile; null when TBF has none.",
+        "height_cm": "Height in centimeters from the profile; null when TBF has none.",
         "season_label": "Career season as TBF writes it (seasonCode), e.g. 2025-2026.",
         "team_name": "Team the player represented that season, uppercase with Turkish letters (teamName).",
         "assists": "Assists in that season and competition.",
@@ -774,7 +774,7 @@ LOCAL_BY: Dict[str, Dict[str, str]] = {
         "team_process_id": "Team-season id of the request (key space: TBF team registrations).",
         "person_id": "TBF person id (personId; key space: TBF persons).",
         "nationality": "Nationality as a TURKISH country name (country); there is no code on this route.",
-        "height_cm": "Height in centimetres; null when TBF has none.",
+        "height_cm": "Height in centimeters; null when TBF has none.",
         "seconds_played": "Season time on court in seconds (sure 'hh:mm:ss').",
         "points_per_game": "Points per game (sayi).",
         "efficiency_per_game": "Efficiency rating per game (verimlilikPuani).",

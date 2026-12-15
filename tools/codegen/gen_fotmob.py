@@ -8,7 +8,7 @@ Reads the frozen spec + captures from the maintainers' private reference checkou
 (``$SDV_REFS_REPO``) and emits:
 
 * ``tools/codegen/endpoints/fotmob.yaml`` -- one endpoint per GET route (14). Every
-  route is query-parameterised; the build asserts no path token is named ``{league}``
+  route is query-parameterized; the build asserts no path token is named ``{league}``
   / ``{sport}``, which the renderer would substitute as an ESPN slug and blank.
   ``/api/trendingnews`` sits at the host root and carries its own ``servers`` in the
   spec, so it gets an endpoint-level ``host`` override (the ``gen_mls.py`` mechanism).
@@ -162,7 +162,7 @@ def main() -> None:
                 {
                     "name": "iamglitch404/fotmob",
                     "url": "https://github.com/iamglitch404/fotmob",
-                    "note": "community route catalogue the capture set was seeded from",
+                    "note": "community route catalog the capture set was seeded from",
                 },
             ],
         },

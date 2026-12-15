@@ -107,7 +107,7 @@ def test_parquet_round_trip_and_schema_drift(idmap, tmp_path):
 def test_odds_override_from_row():
     assert _odds_override_from_row(None) is None
     assert _odds_override_from_row({"spread_line": None, "total_line": 40.5}) is None
-    # nflverse spread_line = home margin: JAX -8.5 favourite at home -> +8.5, homeFavorite
+    # nflverse spread_line = home margin: JAX -8.5 favorite at home -> +8.5, homeFavorite
     assert _odds_override_from_row({"spread_line": 8.5, "total_line": 40.5}) == {
         "gameSpread": 8.5,
         "overUnder": 40.5,

@@ -9,11 +9,11 @@ stdlib ``html.parser`` DOM that refuses layout drift (:class:`_NotParsed`) inste
 Each public ``parse_bleague_*`` takes what the wrapper returns with ``return_parsed=False`` (the context, or the
 page record, with the request stamped under ``_request`` by ``bleague_runtime``) and follows the package parser
 contract: a polars frame by default, pandas with ``return_as_pandas=True``, snake_case columns, and a zero-row
-frame with the documented columns and dtypes, never an exception, for an empty or unrecognised input.
+frame with the documented columns and dtypes, never an exception, for an empty or unrecognized input.
 
 **Two feeds, one frame.** The ``v2`` feed (B1/B2 from 2020-21) and the ``v1`` feed (B3, B1/B2 2018-2020, and the
 2016-17 / 2017-18 embed) differ in id types (strings vs integers), date formats, placeholders and a few codes.
-Every parser normalises them at the boundary: **dtypes are pinned by column name** (:data:`SPECS`), never sampled,
+Every parser normalizes them at the boundary: **dtypes are pinned by column name** (:data:`SPECS`), never sampled,
 and a ``feed`` column (``v1`` / ``v2``) says which one a row came from. Where a code differs between feeds (the
 team-rebound codes 18 / 19) the English label in ``action`` follows the feed.
 
@@ -819,7 +819,7 @@ def parse_bleague_shots(raw: Any, *, return_as_pandas: bool = False, columns: Op
     Returns:
         One row per field-goal attempt (``ActionCD1`` 1-6) with a location, oldest first. ``x`` is the percent
         (0-100) of the court LENGTH from the ``left`` baseline and ``y`` the percent of the WIDTH (the baskets sit
-        near x = 5 and 95 at y = 50). Which sideline is y = 0 is unverified, and metres (x / 100 x 28,
+        near x = 5 and 95 at y = 50). Which sideline is y = 0 is unverified, and meters (x / 100 x 28,
         y / 100 x 15) are an inference. ``side`` (``left`` / ``right``) names the basket a shot is charted at, from
         2025-26 only; teams change ends at half-time. ``in_paint`` is null on the B3 feed, whose 2PT codes do not
         split by paint. Locations exist from 2022-23 on the ``v2`` feed only: any other game gives a zero-row frame.

@@ -254,7 +254,7 @@ def _crosswalk() -> Dict[str, str]:
 def _ncaa_team_ids(html: str) -> Dict[str, str]:
     """``{team label: ncaa_team_id}`` from a contest page's ``/teams/{id}`` links.
 
-    Every tab of a contest links both clubs; the labelled anchor carries the full team name
+    Every tab of a contest links both clubs; the labeled anchor carries the full team name
     ("FIU Panthers"), which is what matches the linescore's shorter name ("FIU") by prefix.
     """
     out: Dict[str, str] = {}

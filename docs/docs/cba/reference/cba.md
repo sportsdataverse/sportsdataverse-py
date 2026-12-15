@@ -34,7 +34,7 @@ toc_max_heading_level: 2
 
 | Function | Summary |
 |---|---|
-| [cba_game_info](cba/game.md#cba_game_info) | Game report header: both teams, score, tip-off time and colours. |
+| [cba_game_info](cba/game.md#cba_game_info) | Game report header: both teams, score, tip-off time and colors. |
 | [cba_game_team_shots](cba/game.md#cba_game_team_shots) | Shot-zone profile of the two teams of a game. NOT game data: the teams' current season table. |
 | [cba_game_team_four](cba/game.md#cba_game_team_four) | Four-factors table of the two teams of a game. NOT game data: the teams' previous season table. |
 

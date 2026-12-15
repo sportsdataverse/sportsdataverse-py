@@ -1071,7 +1071,7 @@ def parse_atrium_team(raw: Any, *, return_as_pandas: bool = False) -> Frame:
 def parse_atrium_players(raw: Any, *, return_as_pandas: bool = False) -> Frame:
     """A ``persons`` body -> one row per player of the season, with bio columns.
 
-    ``height`` is an integer where the site gives one (centimetres; unit unverified) and null
+    ``height`` is an integer where the site gives one (centimeters; unit unverified) and null
     otherwise. ``position_code`` / ``position_name`` follow the site locale (the name is
     translated, the code is not). ``person_id`` is stable across seasons and sites.
 

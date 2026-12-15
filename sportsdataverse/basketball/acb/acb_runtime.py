@@ -13,7 +13,7 @@ One host, 33 JSON routes, measured against the live API (2026-10-12):
   that omits ``season`` serves the current edition.
 * **Silent wrong answers, all refused** (fail closed, type-strict compares): a body whose echoed filters
   (``selectedFilters.season`` / ``competition`` / ``round`` / ``week``, ``matchId``, ``clubId``, the player's
-  licence, the competition ids) differ from the request, whose team rows belong to another edition, or whose
+  license, the competition ids) differ from the request, whose team rows belong to another edition, or whose
   rows do not involve the asked club or search term. Routes that echo nothing of the request (most match routes
   answer by ``matchId`` alone) are checked for the envelope only.
 * **Error vocabulary.** ``{}``: HTTP 204 / 205 (a match outside a playoff series), which parses to zero rows.
@@ -25,7 +25,7 @@ One host, 33 JSON routes, measured against the live API (2026-10-12):
   and match panels of a live or scheduled game are partial and refused), and a rejected key.
 
 Every attempt, retries included, goes through the shared ``basketball_runtime.SESSION`` and so waits its turn
-(at least 1 s per host); ``Retry-After`` on 429 / 503 is honoured by ``dl_utils.download``.
+(at least 1 s per host); ``Retry-After`` on 429 / 503 is honored by ``dl_utils.download``.
 """
 
 from __future__ import annotations

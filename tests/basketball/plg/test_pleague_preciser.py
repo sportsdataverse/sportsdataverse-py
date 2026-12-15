@@ -422,7 +422,7 @@ def test_every_retry_attempt_waits_its_turn_and_5xx_exhausts(vendor, waits):
     adapter = vendor(_bodies({SUMMARY: (503, {**JSON, "Retry-After": "2"}, "busy")}))
     with pytest.raises(AssetFetchError, match="503"):
         plg_pkg.pleague_preciser_summary_teams(uuid=UUID)
-    assert len(adapter.calls) == R.ATTEMPTS == len(waits.urls) and max(waits.slept) >= 2  # Retry-After honoured
+    assert len(adapter.calls) == R.ATTEMPTS == len(waits.urls) and max(waits.slept) >= 2  # Retry-After honored
 
 
 def test_a_transient_429_then_200_succeeds(vendor, waits):

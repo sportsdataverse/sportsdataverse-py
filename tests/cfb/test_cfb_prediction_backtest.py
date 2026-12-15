@@ -222,7 +222,7 @@ def test_beats_superseded_constants_on_proper_scoring_rules() -> None:
     Asserted rather than merely documented, because the two metrics the
     current constants LOSE (threshold accuracy, 0.5-boundary discrimination)
     are improper -- they reward confident correctness without punishing
-    confident wrongness. Optimising those is how the predecessor ended up with
+    confident wrongness. Optimizing those is how the predecessor ended up with
     a calibration slope of 0.55. A comparison, not a threshold, so this
     survives any future refit.
     """

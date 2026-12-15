@@ -153,7 +153,7 @@ def _leaguegamelog_raw() -> dict:
 def test_season_index_from_store_filesystem(tmp_path):
     """Discovery takes an END year and reads the END-year directory: since the
     2026-09-30 re-key both halves of the store key the END year. Getting this
-    wrong compiles a season from a neighbouring season's games and raises
+    wrong compiles a season from a neighboring season's games and raises
     nothing."""
     p = tmp_path / "leaguegamelog" / "2024" / "regular-season.json"  # 2023-24
     p.parent.mkdir(parents=True)
@@ -165,7 +165,7 @@ def test_season_index_from_store_filesystem(tmp_path):
 
 
 def test_season_index_reads_the_matching_season_not_its_neighbour(tmp_path):
-    """The regression guard for the off-by-one: with BOTH neighbouring captures
+    """The regression guard for the off-by-one: with BOTH neighboring captures
     present, discovery for 2024 (=2023-24) must return the 2023-24 ids, and the
     ids it returns must live in the per-game directory for that same season --
     i.e. the two halves of the store agree."""

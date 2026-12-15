@@ -673,7 +673,7 @@ def test_a_500_is_not_retried_but_429_and_5xx_gateways_are_and_honour_retry_afte
     adapter = site(_tbf({"/Match/mac-header": flaky}))
     assert _call("game_header", match_id=GAME).height == 1
     assert len(adapter.calls) == 3 and len(waits.urls) == 3  # every attempt, retries included, waits its turn
-    assert max(waits.slept) >= 7.0  # Retry-After honoured, not just the exponential delay
+    assert max(waits.slept) >= 7.0  # Retry-After honored, not just the exponential delay
 
 
 def test_a_server_that_never_recovers_is_a_fetch_failure_after_three_attempts(site, waits):

@@ -15,7 +15,7 @@ the wrappers call `season=2027`. File names are the route with `/` -> `__` and b
 game variant. No auth value is stored here.
 
 **Full bodies** (`full/`): fetched untruncated on 2026-10-12 through `scb_runtime._get` itself (key derived at run
-time, 1 s apart, 6 requests in all), then re-serialised compact. Dtypes and the returns-schemas of the box score,
+time, 1 s apart, 6 requests in all), then re-serialized compact. Dtypes and the returns-schemas of the box score,
 the games page and the season stat tables are derived from these, not from the 3-row captures, because the API
 sends a rate as an integer when it is whole (`threePointShotSuccessPercent: 50`, `fieldGoalsMadePerGame: 6`) and a
 count as a string in the team line (`"12000"`).

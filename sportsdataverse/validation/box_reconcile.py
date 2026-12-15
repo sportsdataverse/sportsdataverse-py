@@ -630,7 +630,7 @@ def _rates(box: dict[str, Any] | None) -> Any:
 
 
 def _mirror(box: dict[str, Any] | None, teams: set[int]) -> Any:
-    """``box.sections_mirror_off_def`` -- one team's offence is the other's defence."""
+    """``box.sections_mirror_off_def`` -- one team's offense is the other's defense."""
     tally = _Tally()
     if len(teams) != 2:
         return tally.result("box.sections_mirror_off_def", "the two teams' mirrored box totals agree")
@@ -704,7 +704,7 @@ def _drive_rows(scrimmage: pl.DataFrame) -> pl.DataFrame:
     """One row per drive, as ``create_box_score`` builds its drive metrics (CFB and NFL alike).
 
     Drive-level columns repeat on every play, so they are read once per drive. ESPN files the
-    snap after a turnover under the drive that just ended, so only the labelled owner's snaps
+    snap after a turnover under the drive that just ended, so only the labeled owner's snaps
     (``drive.team.abbreviation`` matched to the home/away abbreviation) count, unless none of a
     drive's snaps are the owner's (swapped labels). A ``drive_start`` of 0 or less is missing.
     """

@@ -208,13 +208,13 @@ columns:
 - description: 'Home club editorial: ticketing URL.'
   name: home_editorial_tickets_url
   type: character
-- description: 'Home club editorial: club primary colour (hex).'
+- description: 'Home club editorial: club primary color (hex).'
   name: home_editorial_club_primary_colour
   type: character
-- description: 'Home club editorial: club secondary colour (hex).'
+- description: 'Home club editorial: club secondary color (hex).'
   name: home_editorial_club_secondary_colour
   type: character
-- description: 'Home club editorial: club text colour (hex).'
+- description: 'Home club editorial: club text color (hex).'
   name: home_editorial_club_text_colour
   type: character
 - description: 'Away club: Composite Team id (Utf8 join key).'
@@ -288,13 +288,13 @@ columns:
 - description: 'Away club editorial: ticketing URL.'
   name: away_editorial_tickets_url
   type: character
-- description: 'Away club editorial: club primary colour (hex).'
+- description: 'Away club editorial: club primary color (hex).'
   name: away_editorial_club_primary_colour
   type: character
-- description: 'Away club editorial: club secondary colour (hex).'
+- description: 'Away club editorial: club secondary color (hex).'
   name: away_editorial_club_secondary_colour
   type: character
-- description: 'Away club editorial: club text colour (hex).'
+- description: 'Away club editorial: club text color (hex).'
   name: away_editorial_club_text_colour
   type: character
 - description: 'Match day (round): Composite match-day (match set) id.'

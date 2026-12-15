@@ -28,7 +28,7 @@ The API is the JSON backend of the bnxtleague.com web app. Measured against the 
   player averages and career routes have no echo and are checked for shape only.
 * **Error vocabulary.** ``NoDataError``: HTTP 404, an empty ``data`` list, an empty ranking.
   ``ValueError``: HTTP 400 / 422, an id or season that is not an integer. ``AssetFetchError``: any other
-  non-200 (429 / 5xx after three attempts, spaced by ``dl_utils.download`` and honouring ``Retry-After``),
+  non-200 (429 / 5xx after three attempts, spaced by ``dl_utils.download`` and honoring ``Retry-After``),
   a dead connection, a rejected key, a non-JSON body, an error envelope, a changed envelope, an
   unfinished game and any body for another season, competition, team or game than the one asked for.
 

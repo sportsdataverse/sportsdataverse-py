@@ -606,8 +606,8 @@ Every field-goal attempt of a finished game (2024-25 onward) with its court posi
 | `player_slug` | String | lkl.lt player slug (key space: lkl.lt persons; the {slug} of lkl.lt/zaidejai/{slug}, stable across seasons). Join key to lkl_game_players.slug. |
 | `type` | String | 2pt or 3pt (free throws are not in the chart). |
 | `made` | Boolean | True when the shot was made, false when missed. |
-| `x` | Float64 | Court x position: percent (0-100) of the LENGTH of a horizontal full court from the left baseline (baskets near 5 and 95). Teams switch baskets at half-time; metres (x / 100 x 28) are an inference. |
-| `y` | Float64 | Court y position: percent (0-100) of the court WIDTH (baskets at 50). Metres (y / 100 x 15) are an inference; which sideline is y = 0 is unverified. |
+| `x` | Float64 | Court x position: percent (0-100) of the LENGTH of a horizontal full court from the left baseline (baskets near 5 and 95). Teams switch baskets at half-time; meters (x / 100 x 28) are an inference. |
+| `y` | Float64 | Court y position: percent (0-100) of the court WIDTH (baskets at 50). Meters (y / 100 x 15) are an inference; which sideline is y = 0 is unverified. |
 | `side` | String | Basket half the shot is at: LEFT (x < 50) or RIGHT, except backcourt heaves (area backcourt). |
 | `area` | String | Court zone code (e.g. inthepaint, underbasket, outsideleft); left and right are from the shooter's view, so zones are point-symmetric between the two baskets. |
 

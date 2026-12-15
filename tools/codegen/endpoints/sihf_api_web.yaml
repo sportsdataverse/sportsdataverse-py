@@ -852,7 +852,7 @@ endpoints:
   returns_schema: native/sihf_api_web/team_faceoffs_by_zone_per_game
 - short: team_attendance
   summary: 'Team home attendance per season: home games, total and average spectators, average arena capacity
-    and utilisation.'
+    and utilization.'
   path: /table
   fixed_params:
     alias: teamSpectator

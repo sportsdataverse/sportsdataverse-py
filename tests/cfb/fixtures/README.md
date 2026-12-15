@@ -88,9 +88,9 @@ overtime its rule is about; `tools/check_ot_era_captures.py` checks them.
 The check reads ESPN's period LABEL, not an overtime count: on 401112489 ESPN files overtimes 1-5 as
 period 5, so the label alone cannot tell the third overtime from the fifth. The processor's gate
 (`_ot_no_touchdown_before`, table `model_vars.OT_SHOOTOUT_FROM_PERIOD`) therefore takes a try as a
-shootout attempt when the season has a shootout and the row is either labelled inside it or not
+shootout attempt when the season has a shootout and the row is either labeled inside it or not
 preceded by a touchdown; `tests/cfb/test_cfb_overtime_eras.py` holds one test per rule set (401628439,
-whose attempts are labelled 5, 9 and 12, covers 2021+ alongside 401282146). Two captures pin the table's
+whose attempts are labeled 5, 9 and 12, covers 2021+ alongside 401282146). Two captures pin the table's
 cuts, both trimmed from `cfbfastR-cfb-raw/cfb/json/raw/<id>.json` (committed there 2026-07-29,
 `5c7cc45df3`) for task 3.2:
 

@@ -7,7 +7,7 @@ wild from the site itself, and the reference capture notes record a
 ``_codegen_runtime._get`` sends no headers at all, so this thin wrapper adds that
 Referer plus a browser User-Agent and otherwise defers entirely to
 :func:`sportsdataverse.dl_utils.download` -- same retry budget, same 404 ->
-``NoDataError`` behaviour, no second HTTP path.
+``NoDataError`` behavior, no second HTTP path.
 
 Callers can still override either header by passing ``headers=`` through; the
 supplied mapping wins key-by-key.

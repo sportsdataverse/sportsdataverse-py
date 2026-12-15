@@ -16,11 +16,11 @@ docstring:
     which the runtime raises as NoDataError. Ids are CEBL''s own; a relocated franchise
     has two team ids (cebl_teams lists all 15).'
   - 'This API has no box-score, play-by-play or shot route. They live in Genius LiveStats
-    (organisation CEBL, see the genius family): cebl_games and cebl_player_gamelog
+    (organization CEBL, see the genius family): cebl_games and cebl_player_gamelog
     carry the Genius match id as genius_match_id, parsed from the stats URLs (derived,
-    not fetched; the match of a cancelled game may have no data). home_team_id is
+    not fetched; the match of a canceled game may have no data). home_team_id is
     Genius team 1 and away_team_id team 2 (checked on match 2600563).'
-  - Some completed schedule rows have null scores (2026), and a cancelled game has
+  - Some completed schedule rows have null scores (2026), and a canceled game has
     status CANELLED (the API's spelling) with null or zero scores. The schedule lists
     unplayed games too, so no wrapper refuses an unfinished game. Aggregates are decimal
     strings upstream and Float64 here. Players' names, nationality and birth date

@@ -93,7 +93,7 @@ _PAT_TYPES = frozenset({"EXTRA_POINT_ATTEMPT", "TWO_POINT_PASS", "TWO_POINT_RUSH
 #: ESPN ``type.text`` values that stop the clock rather than describing a snap. The end state of
 #: the play *before* one of these is the next real snap's spot, not the stoppage row's.
 _STOPPAGE = frozenset({"Timeout", "End Period", "End of Half", "End of Game"})
-#: ESPN type ids on which the offence keeps the ball where it left it, so a play with no next
+#: ESPN type ids on which the offense keeps the ball where it left it, so a play with no next
 #: snap still has a derivable end spot (``start - statYardage``). Every other type either
 #: changes possession or is a kick, where the yardage says nothing about the next spot.
 _KEEPS_THE_BALL = frozenset({"3", "5", "7", "24"})
@@ -212,7 +212,7 @@ def _trailing_end(play: dict[str, Any], home_id: str) -> dict[str, Any]:
     reports. Measured against the 30 captured ESPN summaries, that was 27 of the 89 rows where
     the two feeds put the ball in different places.
 
-    On a plain scrimmage snap (:data:`_KEEPS_THE_BALL`) the offence keeps the ball, so the end
+    On a plain scrimmage snap (:data:`_KEEPS_THE_BALL`) the offense keeps the ball, so the end
     spot is ``start - statYardage``. On a turnover or a kick the yardage says nothing about
     where the next team starts and the start spot is still the least-wrong answer, so those are
     left alone rather than guessed at.
@@ -243,7 +243,7 @@ def _fill_end_state(plays: list[dict[str, Any]], home_id: str, scoring_teams: Ma
     Two rows instead take ESPN's own scoring convention, measured on the captured ESPN
     summaries: a **touchdown** ends at the goal line the scoring team was attacking
     (``down -1``, ``yardsToEndzone 0``) credited to **the team the feed says scored** -- the
-    defence on a pick six, where crediting the offence would flip the spot 100 yards -- and a
+    defense on a pick six, where crediting the offense would flip the spot 100 yards -- and a
     **made field goal** ends where it was kicked from (``down -1``, ``distance -1``, the kick's
     own spot) credited to the kicking team -- not at the ensuing kickoff, which is what the next
     snap would say. Read off the raw captured summaries: every made field goal in ESPN's own
@@ -533,7 +533,7 @@ def _drive_chart(
 ) -> tuple[list[dict[str, Any]], dict[str, Any] | None]:
     """``(drives.previous, drives.current)`` from Yahoo's drive chart; ``current`` only while the game is live."""
     event_id, home_id, away_id = ids
-    # drives: Yahoo's own playList, with any row it lists nowhere (a PAT's neighbours, a
+    # drives: Yahoo's own playList, with any row it lists nowhere (a PAT's neighbors, a
     # between-drives administrative row) attached to the drive that precedes it.
     drives_raw = [d for d in (game.get("drives") or []) if isinstance(d, dict)]
     owner: dict[Any, Any] = {}

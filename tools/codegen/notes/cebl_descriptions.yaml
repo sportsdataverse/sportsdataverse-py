@@ -8,7 +8,7 @@ cebl_games:
   away_team_logo_url: URL of the away team's logo image as the games feed lists it
     (a team-level asset, the same on every game of that team in the season).
   away_team_name: Away team full English name.
-  away_team_score: 'Away team final score. On the 3 cancelled games: null, 0 or a
+  away_team_score: 'Away team final score. On the 3 canceled games: null, 0 or a
     partial score; before tip-off unobserved.'
   away_team_stats_url_en: Away team's cebl.ca stats page (English).
   away_team_stats_url_fr: Away team's cebl.ca stats page (French).
@@ -21,7 +21,7 @@ cebl_games:
   game_id: 'CEBL game id (its own key space: 568 in 2019, 8 digits from 2025, e.g.
     14708701). No route is keyed by it; the Genius match id is in `stats_url_en`.'
   genius_match_id: Genius LiveStats match id parsed from the stats URL (the join to
-    the genius family, organisation CEBL, where play-by-play and shots live). Derived
+    the genius family, organization CEBL, where play-by-play and shots live). Derived
     from the URL, not fetched; null when the URL is absent.
   home_team_id: 'CEBL team id (its own key space; not a Genius id). Joins /teams/
     `id`, the games'' `home_team_id` / `away_team_id`, `team_id` in player rows and
@@ -32,11 +32,11 @@ cebl_games:
   home_team_logo_url: URL of the home team's logo image as the games feed lists it
     (a team-level asset, the same on every game of that team in the season).
   home_team_name: Home team full English name.
-  home_team_score: 'Home team final score. On the 3 cancelled games: null, 0 or a
+  home_team_score: 'Home team final score. On the 3 canceled games: null, 0 or a
     partial score; before tip-off unobserved.'
   home_team_stats_url_en: Home team's cebl.ca stats page (English).
   home_team_stats_url_fr: Home team's cebl.ca stats page (French).
-  period: Last period played when the API sets it (seen only on a cancelled game,
+  period: Last period played when the API sets it (seen only on a canceled game,
     which carried period 3); null on a finished game.
   season: 'Season of the game: the year of start_time_utc (the calendar year = the
     sdv END year).'
@@ -45,9 +45,9 @@ cebl_games:
     The segment after `/u/CEBL/` is the Genius match id: the join to genius-livestats/
     (org CEBL), whose `data/{matchId}/data.json` holds the box score, play-by-play
     and shot chart. Only match 2600563 is banked there; the others are derived, and
-    cancelled (CANELLED) games carry a filled-in URL whose `data.json` is unverified.'
+    canceled (CANELLED) games carry a filled-in URL whose `data.json` is unverified.'
   stats_url_fr: The same Genius LiveStats page in French (`.../u/CEBL/{matchId}/index_fr_FR.html`).
-  status: 'Game status. Observed: COMPLETE (final) and CANELLED (sic: cancelled; 1
+  status: 'Game status. Observed: COMPLETE (final) and CANELLED (sic: canceled; 1
     game in 2025, 2 in 2026). The Stats Hub also knows SCHEDULED, IN_PROGRESS, DELAYED
     and FINISHED.'
   tickets_url_en: Ticket-sales page for the game (English).
@@ -111,7 +111,7 @@ cebl_player_gamelog:
     `id` is the Genius match id (the join to genius-livestats/).'
   game_stats_url_fr: French cebl.ca game page (`https://www.cebl.ca/fr-ca/game?id={matchId}`).
   genius_match_id: Genius LiveStats match id parsed from the stats URL (the join to
-    the genius family, organisation CEBL, where play-by-play and shots live). Derived
+    the genius family, organization CEBL, where play-by-play and shots live). Derived
     from the URL, not fetched; null when the URL is absent.
   is_target_scorer: True when the player made the basket that reached the Elam Ending
     target score and ended the game.

@@ -1,13 +1,13 @@
 """NBL / WNBL / NBL1 (Australia) wrappers (codegen flat-API family ``nbl_rosetta``).
 
-The data comes from Rosetta, the JSON proxy behind nbl.com.au, which serves three organisations from
+The data comes from Rosetta, the JSON proxy behind nbl.com.au, which serves three organizations from
 one host: the NBL (men's top flight), the WNBL (women's) and NBL1 (the second tier). **It is this
 package's only source of NBL 2025-26 play-by-play**: ESPN's ``nbl`` feed has box scores for that season
 but no plays (the stats provider changed from Genius Sports to Sportradar DataCore in 2025-26), while
 :func:`nbl_rosetta_match_pbp` has the full event log with shot x/y, and the same shape back to 2011-12
 (WNBL about 2014-15). Box scores reach back to 1979.
 
-Seasons are END years (2026 = 2025-26) and ``org`` picks the organisation (``"nbl"`` by default,
+Seasons are END years (2026 = 2025-26) and ``org`` picks the organization (``"nbl"`` by default,
 ``"wnbl"``, ``"nbl1"``). Entity ids (``match_id``, ``team_id``, ``player_id``, ``season_id``) are
 DataCore ids and join across routes. Several wrappers read the same route (the match page feeds
 ``nbl_rosetta_match``, ``_match_player_box``, ``_match_team_box``, ``_match_player_period_box`` and

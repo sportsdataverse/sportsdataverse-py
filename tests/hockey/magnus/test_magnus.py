@@ -310,7 +310,7 @@ def test_lineups_player_id_is_the_person_id_and_mvps_join_by_participant():
     assert set(mvps["player_participant_id"].to_list()) == {m["participant_joueur_id"] for m in sheet["mvps"]}
     assert sorted(mvps["home_away"].to_list()) == ["away", "home"]
     assert not {m["id"] for m in sheet["mvps"]} & set(lineups["player_id"].to_list())  # mvps[].id is a record id
-    assert lineups["licence_number"].str.len_chars().min() == 6  # licence numbers keep leading zeros
+    assert lineups["licence_number"].str.len_chars().min() == 6  # license numbers keep leading zeros
     assert set(lineups["position"].to_list()) == {"forward", "defence", "goalie"}
     assert set(lineups["captaincy"].drop_nulls().to_list()) == {"C", "A"}
 

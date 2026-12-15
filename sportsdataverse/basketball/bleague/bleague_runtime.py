@@ -19,7 +19,7 @@ Two keyless hosts. Measured against the live site (2026-10-12):
 * **Error vocabulary.** ``NoDataError``: no source holds the game, HTTP 404, a schedule day without games.
   ``ValueError``: a non-integer argument or HTTP 400 / 422. ``AssetFetchError``: everything else.
 
-Every attempt, retries included (429 / 5xx, ``Retry-After`` honoured by ``dl_utils.download``), goes through the
+Every attempt, retries included (429 / 5xx, ``Retry-After`` honored by ``dl_utils.download``), goes through the
 shared ``basketball_runtime.SESSION`` and waits its turn (>= 1 s per host); ``robots.txt`` sets ``Crawl-delay``
 only for msnbot (10) and bingbot (30). Contact and birth-date keys are replaced by ``<redacted>`` in every body.
 """

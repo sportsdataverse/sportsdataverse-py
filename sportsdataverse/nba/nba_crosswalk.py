@@ -399,7 +399,7 @@ def nba_team_crosswalk(
 
     One row per ESPN team, keyed on ``espn_team_id``. ESPN and Stats team
     endpoints are current-season snapshots, so ``season`` is a stamp;
-    historical relocations are not back-modelled.
+    historical relocations are not back-modeled.
 
     Args:
         season: Season year per hoopR convention (``2026`` = 2025-26).

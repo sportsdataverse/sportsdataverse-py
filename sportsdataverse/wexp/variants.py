@@ -19,7 +19,7 @@ cannot exist):
   D4 market-distilled) rather than replacing it.
 - ``carryover_conference`` is an Elo season-start rule, so it needs
   ``elo_margin``: each team regresses toward last season's conference mean,
-  a too-small or unlabelled conference falls back to the division mean, then
+  a too-small or unlabeled conference falls back to the division mean, then
   to ``EloConfig.init`` (1500). It reads the ``conference`` / ``division``
   columns, so it is a college-football variant: the oracle must carry them
   (``cfb_market_oracle_from_lines(..., group_columns=True)``), and a sweep

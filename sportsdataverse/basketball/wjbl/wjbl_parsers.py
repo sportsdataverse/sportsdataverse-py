@@ -517,7 +517,7 @@ def parse_wjbl_game_info(raw: Any, *, return_as_pandas: bool = False) -> Frame:
         One row: the edition and phase, the date (``game_date`` as sent, Japanese, and ``game_day`` ISO), the times
         (JST), the venue, the ticket, stream and other links, the cancel / delay flags, ``game_status``, the content
         flags, the referee names, the free-text ``comment`` and ``report`` and the ``home_`` / ``away_`` team names.
-        The organiser's contact details are never output and phone numbers or e-mail addresses inside free text are
+        The organizer's contact details are never output and phone numbers or e-mail addresses inside free text are
         replaced. Zero rows for an empty or malformed body.
 
     Raises:
@@ -942,7 +942,7 @@ def parse_wjbl_roster(raw: Any, *, return_as_pandas: bool = False) -> Frame:
         One row per player: the edition and phase (``league_id``, ``season``, ``season_id``), ``season_team_id`` (the
         team in that phase; not ``team_id``), ``team_id``, the head coach (``coach_id``, ``coach_name``), the team's
         free-text ``team_comment``, then ``player_id``, ``player_name``, ``player_number`` (a string), the captain,
-        transfer, rookie, foreign-national and naturalised flags and ``position`` (empty in practice). Zero rows for an
+        transfer, rookie, foreign-national and naturalized flags and ``position`` (empty in practice). Zero rows for an
         empty or malformed body.
 
     Raises:

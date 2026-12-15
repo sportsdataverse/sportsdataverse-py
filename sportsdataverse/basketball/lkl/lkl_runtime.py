@@ -22,7 +22,7 @@ the live site (2026-10-12):
   not list, a season with no played games, and a finished game without play-by-play or shots (the site charts both
   from 2024-25 only). ``ValueError``: a game id or season that is not an integer, HTTP 400 / 422.
   ``AssetFetchError``: any other non-200 (429 / 5xx after three attempts, spaced by ``dl_utils.download`` and
-  honouring ``Retry-After``), a dead connection, a non-JSON or non-HTML body, an empty or error body, an unfinished
+  honoring ``Retry-After``), a dead connection, a non-JSON or non-HTML body, an empty or error body, an unfinished
   game, an unplayed game's page, and every wrong-scope body above.
 
 Every attempt, retries included, goes through the shared ``basketball_runtime.SESSION`` and so waits its turn (at

@@ -101,7 +101,7 @@ class Endpoint:
     # Per-league override of ``example_args`` for the generated docs/examples, keyed
     # by league prefix (``{"cfb": {"week": 12, ...}}``). A league listed here uses
     # that dict INSTEAD of ``example_args`` (not merged), so a league that ignores a
-    # default example param (football and ``date``) can swap in ones it honours.
+    # default example param (football and ``date``) can swap in ones it honors.
     league_example_args: Dict[str, Dict[str, object]] = field(default_factory=dict)
     # Per-league override of a query param's DEFAULT, keyed by league prefix
     # (``{"mbb": {"groups": 50}}``). Unlike ``league_example_args`` this changes the
@@ -297,7 +297,7 @@ class Loader:
     # What the sdv-py loader does when a requested season has no published asset:
     # ``skip`` (default; the generated loaders -- the season is dropped) or ``raise``
     # (the hand-written nfl_loaders -- ``NoDataError``). Machine-readable so ports
-    # that generate every entry (sdv-js) can honour the difference; sdv-py's own
+    # that generate every entry (sdv-js) can honor the difference; sdv-py's own
     # generated output does not read it.
     on_missing: str = "skip"
     # ``{season_type: url}`` for a per-season dataset the producer also publishes for another

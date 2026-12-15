@@ -274,7 +274,7 @@ def period_of(label: object) -> Tuple[Optional[int], Optional[str]]:
         label: the wire label (text-cast ``X1``, match-chart ``EQ1`` or ``eq1``, quarter ``Q1`` or ``q1``).
 
     Returns:
-        ``(period, label)`` with the label normalised to ``Q1``-``Q4`` / ``OT1``, ``OT2`` ...; ``(None, None)`` for
+        ``(period, label)`` with the label normalized to ``Q1``-``Q4`` / ``OT1``, ``OT2`` ...; ``(None, None)`` for
         anything else.
     """
     import re

@@ -74,19 +74,19 @@ Release: [espn_cfb_rosters](https://github.com/sportsdataverse/sportsdataverse-d
 | `draft_year` | String | Year the athlete was drafted, as text. |
 | `draft_selection` | String | Overall selection number in that draft, as text. |
 | `draft_team_href` | String | URL of the drafting team's ESPN resource, from which the team can be resolved. |
-| `team_guid` | String | Opaque ESPN global identifier of the athlete's team, denormalised onto the roster row. |
+| `team_guid` | String | Opaque ESPN global identifier of the athlete's team, denormalized onto the roster row. |
 | `team_uid` | String | ESPN's fully-qualified resource key for the team. |
 | `team_slug` | String | URL fragment ESPN uses for the team. |
-| `team_location` | String | School or city ESPN attaches to the team, denormalised for convenience. |
+| `team_location` | String | School or city ESPN attaches to the team, denormalized for convenience. |
 | `team_name` | String | Team nickname as ESPN stores it, e.g. Crimson Tide. |
 | `team_nickname` | String | ESPN's alternate short label for the team, often the school shorthand. |
 | `team_abbreviation` | String | Short team code ESPN displays, e.g. ALA. Not unique across divisions, so join on team_id. |
 | `team_display_name` | String | Full team name as ESPN renders it, location plus nickname. |
 | `team_short_display_name` | String | Condensed team label ESPN uses where space is tight. |
-| `team_color` | String | Primary team colour as a hex string without the leading hash, denormalised from the team record. |
-| `team_alternate_color` | String | Secondary team colour as a hex string without the leading hash. |
+| `team_color` | String | Primary team color as a hex string without the leading hash, denormalized from the team record. |
+| `team_alternate_color` | String | Secondary team color as a hex string without the leading hash. |
 | `team_alternate_ids_sdr` | String | ESPN's secondary SDR identifier for the team. |
-| `is_active` | Boolean | Whether ESPN marks the team as active. Denormalised from the team record and reflects capture time. |
+| `is_active` | Boolean | Whether ESPN marks the team as active. Denormalized from the team record and reflects capture time. |
 | `is_all_star` | Boolean | Whether the team is one of the all-star or exhibition squads ESPN files alongside real programs. Filter these out for a true roster count. |
 | `logo_href` | String | URL of the team's primary logo on ESPN's CDN. |
 | `logo_dark_href` | String | URL of the dark-background variant of the team logo. |
