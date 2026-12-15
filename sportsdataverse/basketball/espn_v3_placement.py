@@ -182,7 +182,9 @@ def _espn_class(df: pl.DataFrame) -> pl.Expr:
         ("foul", r"(?i)foul|charge|block|take|technical|flagrant"),
         ("jump_ball", r"(?i)jump ?ball"),
         ("sub", r"(?i)substitution"),
-        ("timeout", r"(?i)time ?out"),
+        # a coach's challenge request ("Challenge") is the timeout v3 files it as ("Timeout: Coach Challenge");
+        # its ruling ("Coach's Challenge (Overturned)") is v3's Instant Replay
+        ("timeout", r"(?i)time ?out|^challenge$"),
         ("period", r"(?i)(end|start) (of )?(period|game|quarter)"),
         ("replay", r"(?i)replay|challenge|review"),
         ("ejection", r"(?i)^ejection"),

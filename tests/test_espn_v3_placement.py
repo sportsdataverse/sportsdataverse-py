@@ -942,3 +942,12 @@ def test_a_placed_rebound_follows_its_miss_only_when_the_release_team_id_is_read
     assert tick(without) == ["Offensive Rebound", "Jump Shot", "Defensive Rebound"]
     a, b = with_team["game_play_number"].to_list(), without["game_play_number"].to_list()
     assert sorted(a) == sorted(b) and sum(x != y for x, y in zip(a, b, strict=True)) == 2
+
+
+def test_a_challenge_request_is_the_timeout_v3_files_and_its_ruling_a_replay():
+    """ACC-0318: ESPN's "Challenge" row is the timeout a coach spends on it (v3 ``Timeout: Coach Challenge``);
+    the ruling ("Coach's Challenge (Overturned)", "Ref-Initiated Review (Stands)") is v3's ``Instant Replay``.
+    Classed as a replay, the request had no v3 action of its class and fell out of the alignment."""
+    types = ["Challenge", "Coach's Challenge (Overturned)", "Ref-Initiated Review (Stands)", "Full Timeout"]
+    df = pl.DataFrame({"type_text": types})
+    assert df.select(placement._espn_class(df))[:, 0].to_list() == ["timeout", "replay", "replay", "timeout"]
