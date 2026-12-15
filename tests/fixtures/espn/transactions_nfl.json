@@ -1,0 +1,98 @@
+{
+ "timestamp": "2026-12-15T18:15:57Z",
+ "status": "success",
+ "season": {
+  "year": 2026,
+  "type": 2,
+  "name": "Regular Season",
+  "displayName": "2026"
+ },
+ "requestedYear": {
+  "year": 2026,
+  "displayName": "2026"
+ },
+ "count": 2565,
+ "pageIndex": 1,
+ "pageSize": 500,
+ "pageCount": 6,
+ "transactions": [
+  {
+   "date": "2026-12-14T08:00Z",
+   "description": "Signed TE Qadir Ismail from the practice squad to the active roster. Signed TE Rivaldo Fairweather to the practice squad.",
+   "team": {
+    "id": "3",
+    "location": "Chicago",
+    "name": "Bears",
+    "abbreviation": "CHI",
+    "displayName": "Chicago Bears",
+    "color": "0b1c3a",
+    "alternateColor": "e64100"
+   }
+  },
+  {
+   "date": "2026-12-14T08:00Z",
+   "description": "Placed DB Chuck Clark on the reserve/suspended list.",
+   "team": {
+    "id": "8",
+    "location": "Detroit",
+    "name": "Lions",
+    "abbreviation": "DET",
+    "displayName": "Detroit Lions",
+    "color": "0076b6",
+    "alternateColor": "bbbbbb"
+   }
+  },
+  {
+   "date": "2026-12-14T08:00Z",
+   "description": "Waived DT Jordon Riley.",
+   "team": {
+    "id": "9",
+    "location": "Green Bay",
+    "name": "Packers",
+    "abbreviation": "GB",
+    "displayName": "Green Bay Packers",
+    "color": "204e32",
+    "alternateColor": "ffb612"
+   }
+  },
+  {
+   "date": "2026-12-14T08:00Z",
+   "description": "Waived DB Cameron Mitchell.",
+   "team": {
+    "id": "11",
+    "location": "Indianapolis",
+    "name": "Colts",
+    "abbreviation": "IND",
+    "displayName": "Indianapolis Colts",
+    "color": "003b75",
+    "alternateColor": "ffffff"
+   }
+  },
+  {
+   "date": "2026-12-14T08:00Z",
+   "description": "Placed OT Chukwuebuka Godrick on injured reserve. Signed CB Tyrique Stevenson Sr. to the practice squad. Released LB Amari Gainer from the practice squad.",
+   "team": {
+    "id": "15",
+    "location": "Miami",
+    "name": "Dolphins",
+    "abbreviation": "MIA",
+    "displayName": "Miami Dolphins",
+    "color": "008e97",
+    "alternateColor": "fc4c02"
+   }
+  },
+  {
+   "date": "2026-12-14T08:00Z",
+   "description": "Signed DT Eric Gregory from the practice squad to the active roster. Waived DT Christian Barmore with a non-injury settlement. Signed DT Tommy Akingbesote to the practice squad.",
+   "team": {
+    "id": "17",
+    "location": "New England",
+    "name": "Patriots",
+    "abbreviation": "NE",
+    "displayName": "New England Patriots",
+    "color": "002a5c",
+    "alternateColor": "c60c30"
+   }
+  }
+ ]
+}

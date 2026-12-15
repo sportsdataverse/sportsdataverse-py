@@ -13,10 +13,17 @@ generated API-endpoint wrappers (those have their own reference pages).
 
 | Function | Summary |
 |---|---|
+| [espn_coaches_snapshot](python-helpers/espn.md#espn_coaches_snapshot) | Fetch a season's head coaches: the Core v2 list, then each coach's `$ref` in turn. |
 | [espn_depthcharts_snapshot](python-helpers/espn.md#espn_depthcharts_snapshot) | Fetch today's depth chart for every team in a league, stamped with the date. |
+| [espn_event_odds_snapshot](python-helpers/espn.md#espn_event_odds_snapshot) | Fetch the scoreboard odds for `start_date` .. `start_date + days` in each league. |
+| [espn_futures_snapshot](python-helpers/espn.md#espn_futures_snapshot) | Fetch the Core v2 futures markets for one or more leagues. |
 | [espn_injuries_snapshot](python-helpers/espn.md#espn_injuries_snapshot) | Fetch today's injury report for one or more leagues, stamped with the date. |
+| [espn_transactions_snapshot](python-helpers/espn.md#espn_transactions_snapshot) | Fetch the league `transactions` feed (500 rows a page) for one or more leagues. |
 | [pregame_state_as_of](python-helpers/espn.md#pregame_state_as_of) | Keep the snapshot rows that were known at decision time `t`. |
 | [xfl_pbp](python-helpers/espn.md#xfl_pbp) | Enriched XFL play-by-play (EP/EPA/WP/WPA/CP/CPOE). |
+| [yahoo_injuries_snapshot](python-helpers/espn.md#yahoo_injuries_snapshot) | Fetch Yahoo's league injury report for one or more leagues (one request each). |
+| [yahoo_odds_snapshot](python-helpers/espn.md#yahoo_odds_snapshot) | Fetch Yahoo's playbook game odds for one or more leagues (one request each). |
+| [yahoo_transactions_snapshot](python-helpers/espn.md#yahoo_transactions_snapshot) | Fetch Yahoo's per-team transaction pages for the given teams. |
 
 ## PFF Premium Stats (LEGACY)
 

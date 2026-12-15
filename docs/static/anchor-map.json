@@ -10284,8 +10284,12 @@
   "cricket_wpa": "models-and-calculators",
   "defense_vs_position": "analytics",
   "deserved_wins": "models-and-calculators",
+  "espn_coaches_snapshot": "espn",
   "espn_depthcharts_snapshot": "espn",
+  "espn_event_odds_snapshot": "espn",
+  "espn_futures_snapshot": "espn",
   "espn_injuries_snapshot": "espn",
+  "espn_transactions_snapshot": "espn",
   "find_athlete": "ids-and-crosswalks",
   "find_event": "ids-and-crosswalks",
   "find_team": "ids-and-crosswalks",
@@ -10493,7 +10497,10 @@
   "shot_attempts": "analytics",
   "shot_events": "analytics",
   "wch_ratings": "models-and-calculators",
-  "xfl_pbp": "espn"
+  "xfl_pbp": "espn",
+  "yahoo_injuries_snapshot": "espn",
+  "yahoo_odds_snapshot": "espn",
+  "yahoo_transactions_snapshot": "espn"
  },
  "/docs/reference/subpackages/wexp": {
   "EloConfig": "models-and-calculators",

@@ -1,0 +1,487 @@
+{
+ "data": {
+  "leagues": [
+   {
+    "nbaGames": [
+     {
+      "gameId": "nba.g.2026121505",
+      "status": "PREGAME",
+      "statusDisplayName": "7:00 PM CST",
+      "displayName": "San Antonio @ Cleveland",
+      "league": {
+       "name": "National Basketball Association",
+       "fullName": "nba",
+       "displayShort": "NBA",
+       "shortName": "NBA",
+       "sport": {
+        "name": "Basketball"
+       }
+      },
+      "startDate": "2026-12-15-06:00",
+      "startTime": "2026-12-15T19:00:00-06:00",
+      "awayTeamId": "nba.t.24",
+      "awayTeam": {
+       "fullName": "San Antonio Spurs",
+       "teamId": "nba.t.24",
+       "primaryColor": "c4ced4",
+       "secondaryColor": "000000",
+       "displayName": "San Antonio",
+       "abbreviation": "SA",
+       "location": "San Antonio",
+       "playoffSeeds": []
+      },
+      "homeTeamId": "nba.t.5",
+      "homeTeam": {
+       "fullName": "Cleveland Cavaliers",
+       "teamId": "nba.t.5",
+       "primaryColor": "71243c",
+       "secondaryColor": "000000",
+       "displayName": "Cleveland",
+       "abbreviation": "CLE",
+       "location": "Cleveland",
+       "playoffSeeds": []
+      },
+      "awayScore": null,
+      "homeScore": null,
+      "season": 2026,
+      "seasonPhase": "REGULAR_SEASON",
+      "tournamentId": null,
+      "winningTeamId": null,
+      "gameOddsSummary": {
+       "pregameOddsDisplay": "-5.5, O/U 223.5",
+       "favoriteId": "nba.t.24",
+       "underdogTeamPredictedScore": 109.0,
+       "favoriteTeamPredictedScore": 114.5
+      },
+      "bets": [
+       {
+        "baseCategory": "SPREAD",
+        "eventState": "PREGAME",
+        "name": "Game Matchup Spread",
+        "closeTime": "2026-12-16T01:00:00Z",
+        "shortName": "Game Matchup Spread",
+        "type": "SPREAD",
+        "status": "AVAILABLE",
+        "options": [
+         {
+          "id": 817509529,
+          "americanOdds": -111,
+          "decimalOdds": "1.900",
+          "name": "Cleveland +5.5",
+          "shortName": "+5.5",
+          "status": "AVAILABLE",
+          "gameIds": [],
+          "playerIds": [],
+          "teams": [
+           {
+            "displayName": "Cleveland",
+            "abbreviation": "CLE",
+            "teamId": "nba.t.5",
+            "fullName": "Cleveland Cavaliers"
+           }
+          ],
+          "teamIds": [
+           "nba.t.5"
+          ],
+          "isCorrect": null,
+          "optionDetails": [
+           {
+            "value": "5.5",
+            "key": "points"
+           }
+          ],
+          "wagerPercentage": "23.72"
+         },
+         {
+          "id": 817509530,
+          "americanOdds": -110,
+          "decimalOdds": "1.909",
+          "name": "San Antonio -5.5",
+          "shortName": "-5.5",
+          "status": "AVAILABLE",
+          "gameIds": [],
+          "playerIds": [],
+          "teams": [
+           {
+            "displayName": "San Antonio",
+            "abbreviation": "SA",
+            "teamId": "nba.t.24",
+            "fullName": "San Antonio Spurs"
+           }
+          ],
+          "teamIds": [
+           "nba.t.24"
+          ],
+          "isCorrect": null,
+          "optionDetails": [
+           {
+            "value": "-5.5",
+            "key": "points"
+           }
+          ],
+          "wagerPercentage": "76.28"
+         }
+        ],
+        "provider": "ACTION_NETWORK",
+        "id": 271129650
+       },
+       {
+        "baseCategory": "TOTALS",
+        "eventState": "PREGAME",
+        "name": "Game Matchup Total",
+        "closeTime": "2026-12-16T01:00:00Z",
+        "shortName": "Game Matchup Total",
+        "type": "OVER_UNDER",
+        "status": "AVAILABLE",
+        "options": [
+         {
+          "id": 817509531,
+          "americanOdds": -108,
+          "decimalOdds": "1.925",
+          "name": "Under 223.5",
+          "shortName": "U 223.5",
+          "status": "AVAILABLE",
+          "gameIds": [],
+          "playerIds": [],
+          "teams": [],
+          "teamIds": [],
+          "isCorrect": null,
+          "optionDetails": [
+           {
+            "value": "223.5",
+            "key": "under"
+           }
+          ],
+          "wagerPercentage": "13.15"
+         },
+         {
+          "id": 817509532,
+          "americanOdds": -112,
+          "decimalOdds": "1.892",
+          "name": "Over 223.5",
+          "shortName": "O 223.5",
+          "status": "AVAILABLE",
+          "gameIds": [],
+          "playerIds": [],
+          "teams": [],
+          "teamIds": [],
+          "isCorrect": null,
+          "optionDetails": [
+           {
+            "value": "223.5",
+            "key": "over"
+           }
+          ],
+          "wagerPercentage": "86.85"
+         }
+        ],
+        "provider": "ACTION_NETWORK",
+        "id": 271129651
+       },
+       {
+        "baseCategory": "MONEY_LINE",
+        "eventState": "PREGAME",
+        "name": "Game Matchup Moneyline",
+        "closeTime": "2026-12-16T01:00:00Z",
+        "shortName": "Game Matchup Moneyline",
+        "type": "MONEY_LINE",
+        "status": "AVAILABLE",
+        "options": [
+         {
+          "id": 817511462,
+          "americanOdds": -217,
+          "decimalOdds": "1.461",
+          "name": "San Antonio",
+          "shortName": "-217",
+          "status": "AVAILABLE",
+          "gameIds": [],
+          "playerIds": [],
+          "teams": [
+           {
+            "displayName": "San Antonio",
+            "abbreviation": "SA",
+            "teamId": "nba.t.24",
+            "fullName": "San Antonio Spurs"
+           }
+          ],
+          "teamIds": [
+           "nba.t.24"
+          ],
+          "isCorrect": null,
+          "optionDetails": [],
+          "wagerPercentage": "85.96"
+         },
+         {
+          "id": 817511463,
+          "americanOdds": 177,
+          "decimalOdds": "2.770",
+          "name": "Cleveland",
+          "shortName": "+177",
+          "status": "AVAILABLE",
+          "gameIds": [],
+          "playerIds": [],
+          "teams": [
+           {
+            "displayName": "Cleveland",
+            "abbreviation": "CLE",
+            "teamId": "nba.t.5",
+            "fullName": "Cleveland Cavaliers"
+           }
+          ],
+          "teamIds": [
+           "nba.t.5"
+          ],
+          "isCorrect": null,
+          "optionDetails": [],
+          "wagerPercentage": "14.04"
+         }
+        ],
+        "provider": "ACTION_NETWORK",
+        "id": 271130640
+       }
+      ]
+     },
+     {
+      "gameId": "nba.g.2026121522",
+      "status": "PREGAME",
+      "statusDisplayName": "10:00 PM CST",
+      "displayName": "Denver @ Portland",
+      "league": {
+       "name": "National Basketball Association",
+       "fullName": "nba",
+       "displayShort": "NBA",
+       "shortName": "NBA",
+       "sport": {
+        "name": "Basketball"
+       }
+      },
+      "startDate": "2026-12-15-06:00",
+      "startTime": "2026-12-15T22:00:00-06:00",
+      "awayTeamId": "nba.t.7",
+      "awayTeam": {
+       "fullName": "Denver Nuggets",
+       "teamId": "nba.t.7",
+       "primaryColor": "0e2240",
+       "secondaryColor": "fec524",
+       "displayName": "Denver",
+       "abbreviation": "DEN",
+       "location": "Denver",
+       "playoffSeeds": []
+      },
+      "homeTeamId": "nba.t.22",
+      "homeTeam": {
+       "fullName": "Portland Trail Blazers",
+       "teamId": "nba.t.22",
+       "primaryColor": "e03a3e",
+       "secondaryColor": "000000",
+       "displayName": "Portland",
+       "abbreviation": "POR",
+       "location": "Portland",
+       "playoffSeeds": []
+      },
+      "awayScore": null,
+      "homeScore": null,
+      "season": 2026,
+      "seasonPhase": "REGULAR_SEASON",
+      "tournamentId": null,
+      "winningTeamId": null,
+      "gameOddsSummary": {
+       "pregameOddsDisplay": "-1.5, O/U 234.5",
+       "favoriteId": "nba.t.7",
+       "underdogTeamPredictedScore": 116.5,
+       "favoriteTeamPredictedScore": 118.0
+      },
+      "bets": [
+       {
+        "baseCategory": "MONEY_LINE",
+        "eventState": "PREGAME",
+        "name": "Game Matchup Moneyline",
+        "closeTime": "2026-12-16T04:00:00Z",
+        "shortName": "Game Matchup Moneyline",
+        "type": "MONEY_LINE",
+        "status": "AVAILABLE",
+        "options": [
+         {
+          "id": 817523496,
+          "americanOdds": 110,
+          "decimalOdds": "2.100",
+          "name": "Portland",
+          "shortName": "+110",
+          "status": "AVAILABLE",
+          "gameIds": [],
+          "playerIds": [],
+          "teams": [
+           {
+            "displayName": "Portland",
+            "abbreviation": "POR",
+            "teamId": "nba.t.22",
+            "fullName": "Portland Trail Blazers"
+           }
+          ],
+          "teamIds": [
+           "nba.t.22"
+          ],
+          "isCorrect": null,
+          "optionDetails": [],
+          "wagerPercentage": "34.8"
+         },
+         {
+          "id": 817523497,
+          "americanOdds": -130,
+          "decimalOdds": "1.769",
+          "name": "Denver",
+          "shortName": "-130",
+          "status": "AVAILABLE",
+          "gameIds": [],
+          "playerIds": [],
+          "teams": [
+           {
+            "displayName": "Denver",
+            "abbreviation": "DEN",
+            "teamId": "nba.t.7",
+            "fullName": "Denver Nuggets"
+           }
+          ],
+          "teamIds": [
+           "nba.t.7"
+          ],
+          "isCorrect": null,
+          "optionDetails": [],
+          "wagerPercentage": "65.2"
+         }
+        ],
+        "provider": "ACTION_NETWORK",
+        "id": 271136572
+       },
+       {
+        "baseCategory": "SPREAD",
+        "eventState": "PREGAME",
+        "name": "Game Matchup Spread",
+        "closeTime": "2026-12-16T04:00:00Z",
+        "shortName": "Game Matchup Spread",
+        "type": "SPREAD",
+        "status": "AVAILABLE",
+        "options": [
+         {
+          "id": 817523498,
+          "americanOdds": -118,
+          "decimalOdds": "1.847",
+          "name": "Denver -1.5",
+          "shortName": "-1.5",
+          "status": "AVAILABLE",
+          "gameIds": [],
+          "playerIds": [],
+          "teams": [
+           {
+            "displayName": "Denver",
+            "abbreviation": "DEN",
+            "teamId": "nba.t.7",
+            "fullName": "Denver Nuggets"
+           }
+          ],
+          "teamIds": [
+           "nba.t.7"
+          ],
+          "isCorrect": null,
+          "optionDetails": [
+           {
+            "value": "-1.5",
+            "key": "points"
+           }
+          ],
+          "wagerPercentage": "68.93"
+         },
+         {
+          "id": 817523499,
+          "americanOdds": -108,
+          "decimalOdds": "1.930",
+          "name": "Portland +1.5",
+          "shortName": "+1.5",
+          "status": "AVAILABLE",
+          "gameIds": [],
+          "playerIds": [],
+          "teams": [
+           {
+            "displayName": "Portland",
+            "abbreviation": "POR",
+            "teamId": "nba.t.22",
+            "fullName": "Portland Trail Blazers"
+           }
+          ],
+          "teamIds": [
+           "nba.t.22"
+          ],
+          "isCorrect": null,
+          "optionDetails": [
+           {
+            "value": "1.5",
+            "key": "points"
+           }
+          ],
+          "wagerPercentage": "31.07"
+         }
+        ],
+        "provider": "ACTION_NETWORK",
+        "id": 271136573
+       },
+       {
+        "baseCategory": "TOTALS",
+        "eventState": "PREGAME",
+        "name": "Game Matchup Total",
+        "closeTime": "2026-12-16T04:00:00Z",
+        "shortName": "Game Matchup Total",
+        "type": "OVER_UNDER",
+        "status": "AVAILABLE",
+        "options": [
+         {
+          "id": 817523500,
+          "americanOdds": -115,
+          "decimalOdds": "1.869",
+          "name": "Over 234.5",
+          "shortName": "O 234.5",
+          "status": "AVAILABLE",
+          "gameIds": [],
+          "playerIds": [],
+          "teams": [],
+          "teamIds": [],
+          "isCorrect": null,
+          "optionDetails": [
+           {
+            "value": "234.5",
+            "key": "over"
+           }
+          ],
+          "wagerPercentage": "72.78"
+         },
+         {
+          "id": 817523501,
+          "americanOdds": -105,
+          "decimalOdds": "1.952",
+          "name": "Under 234.5",
+          "shortName": "U 234.5",
+          "status": "AVAILABLE",
+          "gameIds": [],
+          "playerIds": [],
+          "teams": [],
+          "teamIds": [],
+          "isCorrect": null,
+          "optionDetails": [
+           {
+            "value": "234.5",
+            "key": "under"
+           }
+          ],
+          "wagerPercentage": "27.22"
+         }
+        ],
+        "provider": "ACTION_NETWORK",
+        "id": 271136574
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "extensions": {}
+}

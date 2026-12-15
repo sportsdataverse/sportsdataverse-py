@@ -11,6 +11,7 @@
   - [Leaders (byathlete) captures (2026-10-26)](#leaders-byathlete-captures-2026-10-26)
   - [Core v2 teams, standings and injuries captures (2026-12-03)](#core-v2-teams-standings-and-injuries-captures-2026-12-03)
   - [Core v2 athlete and leaders parser captures (2026-12-05, #1520)](#core-v2-athlete-and-leaders-parser-captures-2026-12-05-1520)
+  - [Daily snapshot captures (2026-12-15)](#daily-snapshot-captures-2026-12-15)
 
 <!-- END doctoc generated TOC please keep comment here to allow auto update -->
 
@@ -266,3 +267,22 @@ Each now has its own parser (`parse_athlete_career_stats`, `parse_athlete_eventl
 | `athlete_eventlog_nhl_3895074_p2.json` | espn_core_v2 `athlete_eventlog` | nhl | <https://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/athletes/3895074/eventlog?page=2>; page 2 of 2, the other 6 of 31 games |
 | `season_type_leaders_mlb_2024_2.json` | espn_core_v2 `season_type_leaders` | mlb | <https://sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/seasons/2024/types/2/leaders>; 20 categories, 500 rows, 11 leaders without a team link (`opponentAvg`) |
 | `season_type_leaders_eng1_2025_1.json` | espn_core_v2 `season_type_leaders` | soccer (eng.1) | <https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/seasons/2025/types/1/leaders>; 12 categories, 300 rows, with soccer's `shortDisplayValue` |
+
+## Daily snapshot captures (2026-12-15)
+
+Captured live from a residential IP on 2026-12-15 for the daily surfaces of `sportsdataverse/espn_snapshots.py`
+(`parse_transactions_snapshot`, `parse_coaches_snapshot`, `parse_futures_snapshot`, `parse_event_odds_snapshot`), used by
+`tests/test_espn_snapshots.py`. Trimmed to a few rows with real values; `logos` / `links` dropped.
+
+| file | endpoint | notes |
+|---|---|---|
+| `transactions_nfl.json` | <https://site.api.espn.com/apis/site/v2/sports/football/nfl/transactions?limit=500> | first 6 of the 500 on page 1 (`count` 2565, `pageCount` 6), every top-level key kept |
+| `transactions_cfb.json` | <https://site.api.espn.com/apis/site/v2/sports/football/college-football/transactions?limit=500> | as captured: HTTP 200 with `count: 0` and no `transactions` key (MBB and WBB answer the same) |
+| `season_coaches_nfl.json` | <https://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/coaches?limit=500> | as captured: 32 `$ref`-only items |
+| `season_coach_nfl.json` | the first item's `$ref` (coach 4872749) | as captured: `experience: 0`, `team.$ref` .../teams/22 |
+| `season_coach_mbb.json` | <https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/seasons/2027/coaches/32116> | as captured: no `experience` key, `team.$ref` .../teams/2 |
+| `season_futures_nfl.json` | <https://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/futures> | 2 of 21 markets (1208 Regular Season MVP, athlete books; 1561 Super Bowl Winner, team books), 4 books each |
+| `season_futures_wbb.json` | <https://sports.core.api.espn.com/v2/sports/basketball/leagues/womens-college-basketball/seasons/2027/futures> | as captured: no markets |
+| `scoreboard_odds_nba.json` | <https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard> | 2 pregame events, each with one DraftKings `odds` entry (moneyline / pointSpread / total, open and close); `footer`, broadcasts, leaders, venue and competitor stats dropped |
+| `scoreboard_odds_nfl.json` | <https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20261217> | the one pregame event that day (401873124), same trim |
+| `scoreboard_odds_nfl_final.json` | <https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard> | 2 of 15 week-15 events, all final and carrying no `odds` |
