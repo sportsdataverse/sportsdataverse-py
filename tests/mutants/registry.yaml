@@ -15192,3 +15192,53 @@
   expected: kill
   note: >-
     Possession numbers counted on fourth downs alone are wrong; the caller is told.
+- id: nfl-4th-ot-go-touchdown-as-conversion
+  group: nfl-4th-ot
+  finding: ACC-2026-0112
+  file: sportsdataverse/nfl/nfl_fourth_down.py
+  snippet: 'np.where(yl_after == 0, _OT_TD, _OT_KEEP)'
+  mutant: 'np.where(yl_after == 0, _OT_KEEP, _OT_KEEP)'
+  test: tests/nfl/test_nfl_fourth_down.py -k touchdowns_return
+  expected: kill
+  note: >-
+    A go-for-it touchdown is valued as the try, not as a first down at the goal line.
+- id: nfl-4th-ot-punt-return-touchdown
+  group: nfl-4th-ot
+  finding: ACC-2026-0112
+  file: sportsdataverse/nfl/nfl_fourth_down.py
+  snippet: 'event = np.where(ya == 100, _OT_LOSS,'
+  mutant: 'event = np.where(ya == 100, _OT_STOP,'
+  test: tests/nfl/test_nfl_fourth_down.py -k touchdowns_return
+  expected: kill
+  note: >-
+    A punt returned for a touchdown ends the game in overtime.
+- id: nfl-4th-ot-punt-muff-recovered
+  group: nfl-4th-ot
+  finding: ACC-2026-0112
+  file: sportsdataverse/nfl/nfl_fourth_down.py
+  snippet: 'np.where(muff == 1, _OT_RECOVER, _OT_STOP)'
+  mutant: 'np.where(muff == 1, _OT_STOP, _OT_STOP)'
+  test: tests/nfl/test_nfl_fourth_down.py -k touchdowns_return
+  expected: kill
+  note: >-
+    A muff recovered by the punting team is its new possession, not the receiving team's.
+- id: nfl-4th-ot-go-unknown-is-nan
+  group: nfl-4th-ot
+  finding: ACC-2026-0112
+  file: sportsdataverse/nfl/nfl_fourth_down.py
+  snippet: '        unknown = np.isin(np.arange(n), long.loc[ot & np.isnan(wp), "go_index"].to_numpy())'
+  mutant: '        unknown = np.zeros(n, dtype=bool)'
+  test: tests/nfl/test_nfl_fourth_down.py -k without_a_possession_number
+  expected: kill
+  note: >-
+    An overtime go outcome the model can't value must leave go_wp NaN; the weighted sum reads it as 0.
+- id: nfl-4th-ot-punt-unknown-is-nan
+  group: nfl-4th-ot
+  finding: ACC-2026-0112
+  file: sportsdataverse/nfl/nfl_fourth_down.py
+  snippet: '        unknown = np.isin(np.arange(n), sup.loc[ot & np.isnan(wp), "punt_index"].to_numpy())'
+  mutant: '        unknown = np.zeros(n, dtype=bool)'
+  test: tests/nfl/test_nfl_fourth_down.py -k without_a_possession_number
+  expected: kill
+  note: >-
+    An overtime punt landing the model can't value must leave punt_wp NaN; the weighted sum reads it as 0.

@@ -649,7 +649,7 @@ def test_overtime_punt_and_missed_kick_are_valued_at_the_realized_spot(monkeypat
 
     With the punt landing distribution put entirely on the realized spot, each 2019-2025 overtime punt the
     other team fielded is worth nflverse's WP at its next snap; each missed kick whose next snap is at
-    nfl4th's spot (8 yards behind the line, 8 of the 15 misses) is worth it too.
+    nfl4th's spot (8 yards behind the line, 8 of the 11 misses) is worth it too.
     """
     from sportsdataverse.nfl import nfl_fourth_down as mod
 
@@ -702,3 +702,103 @@ def test_overtime_possessions_counted_on_fourth_downs_alone_warn() -> None:
     with pytest.warns(RuntimeWarning, match="fourth downs alone"):
         d = _prepare(fourth.to_pandas())
     assert d["_ot_phase"].tolist() == [1.0, 2.0, 3.0]
+
+
+def test_overtime_touchdowns_return_touchdowns_and_muffs_take_their_branch(monkeypatch) -> None:
+    """The go and punt paths route a touchdown, a return touchdown and a muff to their own overtime branch.
+
+    2025_09_JAX_LV and 2025_13_DEN_WAS went for it and scored: with the yards put on the realized gain,
+    ``go_wp`` is the better try (``_ot_branch_wp``'s touchdown value, which test
+    ``..._at_the_next_snap`` ties to nflverse's try snap). 2023_01_BUF_NYJ and 2023_14_LA_BAL punted and
+    lost on the return: ``punt_wp`` is 0. 2022_06_DEN_LAC muffed a punt back to the punting team:
+    ``punt_wp`` is nflverse's WP at that team's next snap.
+    """
+    import pandas as pd
+
+    from sportsdataverse.nfl import nfl_fourth_down as mod
+
+    monkeypatch.setattr(mod, "_try_load", lambda name: object())
+    monkeypatch.setattr(mod, "_calc_wp", lambda d: np.full(len(d), 0.999))
+    prep, branch, nxt = _ot_realized_branches()
+    me = prep["posteam"].to_numpy()
+
+    tds = np.flatnonzero((branch == mod._OT_TD) & prep["play_type"].isin(["run", "pass"]).to_numpy())
+    assert sorted(prep["game_id"].iloc[tds]) == ["2025_09_JAX_LV", "2025_13_DEN_WAS"]
+    rows = _ot_rows_at_next_snap(prep, tds, nxt)
+    gain = rows["yardline_100"].to_numpy().astype(int)  # the gain that reaches the end zone
+
+    def realized(d):
+        long = pd.DataFrame({"go_index": d["go_index"].to_numpy(), "gain": gain, "prob": 1.0})
+        return long.merge(d, on="go_index", how="left")
+
+    monkeypatch.setattr(mod, "_fd_long_frame", realized)
+    got = get_go_wp(pl.from_pandas(rows))["go_wp"].to_numpy()
+    want = mod._ot_branch_wp(
+        mod._prepare(rows), np.full(len(tds), mod._OT_TD, dtype=object), np.zeros(len(tds)), np.full(len(tds), 2.0)
+    )
+    # DEN_WAS scored trailing by 7 on the second possession: going for two (0.49 from the 2) is its better try
+    assert np.abs(got - want).max() < 1e-12 and (np.abs(want - 0.999) > 0.01).all(), (got, want)
+
+    def punt_with(i, yardline_after, muff):
+        rows = prep.drop(columns=[c for c in prep.columns if c.startswith("_ot")]).iloc[[i]].copy()
+        if nxt[i] is not None:
+            rows["quarter_seconds_remaining"] = float(nxt[i]["quarter_seconds_remaining"]) + mod._OT_RUNOFF
+        land = pl.DataFrame(
+            {
+                "yardline_100": [float(rows["yardline_100"].iloc[0])],
+                "yardline_after": [yardline_after],
+                "pct": [1.0],
+                "muff": [muff],
+            }
+        )
+        monkeypatch.setattr(mod, "_load_punt_data", lambda: land)
+        return get_punt_wp(pl.from_pandas(rows))["punt_wp"].iloc[0]
+
+    returned = np.flatnonzero(branch == mod._OT_LOSS)
+    assert sorted(prep["game_id"].iloc[returned]) == ["2023_01_BUF_NYJ", "2023_14_LA_BAL"]
+    for i in returned:  # punt_data marks a return touchdown with yardline_after == 100
+        assert punt_with(i, 100.0, 0) == 0.0
+
+    muffed = np.flatnonzero(branch == mod._OT_RECOVER)
+    assert list(prep["game_id"].iloc[muffed]) == ["2022_06_DEN_LAC"]
+    i = muffed[0]  # a muff leaves the ball with the punting team at yardline_after (its own frame)
+    got = punt_with(i, float(nxt[i]["yardline_100"]), 1)
+    assert abs(got - _next_snap_wp(nxt[i], me[i])) < 1e-6, got
+
+
+def test_overtime_fourth_downs_without_a_possession_number_are_nan(monkeypatch) -> None:
+    """An overtime fourth down the model can't value (no possession number) has no decision, never a 0.
+
+    The go and punt options are probability-weighted sums over outcomes; an unknown outcome must leave the
+    option unknown, not drop out as 0 (which recommended "go" on every such row).
+    """
+    import pandas as pd
+
+    from sportsdataverse.nfl import nfl_fourth_down as mod
+
+    monkeypatch.setattr(mod, "_try_load", lambda name: object())
+    monkeypatch.setattr(mod, "_calc_wp", lambda d: np.full(len(d), 0.999))
+
+    def even(d):  # an even yards distribution: every outcome counts
+        gains = np.arange(-10, 66)
+        long = pd.DataFrame(
+            {
+                "go_index": np.repeat(d["go_index"].to_numpy(), gains.size),
+                "gain": np.tile(gains, len(d)),
+                "prob": 1.0 / gains.size,
+            }
+        )
+        return long.merge(d, on="go_index", how="left")
+
+    monkeypatch.setattr(mod, "_fd_long_frame", even)
+    fix = pl.read_parquet(OT_FOURTH_DOWNS).sort("game_id", "play_id")
+    fourth = fix.filter(
+        (pl.col("down") == 4)
+        & pl.col("play_type").is_in(["run", "pass", "punt", "field_goal"])
+        & (pl.col("penalty") != 1)
+    ).drop("drive", "fixed_drive")
+    with pytest.warns(RuntimeWarning, match="without a possession number"):
+        out = get_4th_down_probs(fourth)
+    for c in ("go_wp", "wp_succeed", "wp_fail", "fg_wp", "punt_wp", "go_boost"):
+        assert out[c].isna().all(), c
+    assert out["fourth_down_recommendation"].isna().all()

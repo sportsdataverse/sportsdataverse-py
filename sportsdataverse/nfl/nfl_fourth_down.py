@@ -73,10 +73,12 @@ each branch's state goes through the model's own rules for the game (sudden deat
 death, both teams possess). A conversion keeps the possession; a stop, a miss or a punt hands the other
 team the next possession at the spot, or ends the game when the team had to score; a made field goal
 hands it the kickoff or wins; a touchdown is valued as the try that follows. The model needs the
-overtime possession number: an ``ot_possession`` column, else ``game_id`` and ``drive``
-(``fixed_drive`` when present), as :func:`sportsdataverse.nfl.ep_wp.calculate_win_probability` reads
-it. Score a whole game's overtime, or pass ``ot_possession``: the number counts the possessions in the
-frame. Regulation rows are unchanged.
+overtime possession number: an ``ot_possession`` column, else ``game_id`` and ``drive`` (read as
+``fixed_drive`` when both are present), as :func:`sportsdataverse.nfl.ep_wp.calculate_win_probability` reads
+it. The number counts the possessions in the frame, so a frame of fourth downs alone gets it wrong (that
+warns): score overtime through :func:`sportsdataverse.nfl.ep_wp.enrich_nfl_pbp`, which counts it on the
+whole game, or pass ``ot_possession``. An overtime row without one gets NaN decision columns. Regulation
+rows are unchanged.
 """
 
 from __future__ import annotations
@@ -459,7 +461,7 @@ def _add_ot_snap_columns(d: pd.DataFrame, *, fourth_downs_only: bool = False) ->
     ``_ot_d0`` the deciding team's lead at the snap, ``_ot_post`` the postseason flag (``season_type``,
     else the week in ``game_id``) and ``_ot_phase`` the possession number: an ``ot_possession``
     column when the frame has one (the enrich path derives it on the full game), else from ``game_id``
-    and ``drive`` (``fixed_drive`` when present), as :func:`calculate_win_probability` does. An overtime
+    and ``drive`` (read as ``fixed_drive`` when both are present), as :func:`calculate_win_probability` does. An overtime
     row without a possession number can't be valued; its decision columns are NaN, with a warning.
     ``fourth_downs_only``: the caller's overtime rows were all fourth downs, so a number derived from the
     drives here misses the possessions between them; that warns too.
@@ -507,7 +509,8 @@ def _add_ot_snap_columns(d: pd.DataFrame, *, fourth_downs_only: bool = False) ->
 
 
 def _ot_spread(team: np.ndarray, d: pd.DataFrame) -> np.ndarray:
-    """``team``'s spread (positive when it is favored), NaN without a spread line or home team."""
+    """``team``'s spread (positive when it is favored); NaN without a spread line or home team, which the model
+    reads as 0 (the calculator's rule; nflfastR's pbp path gives the home team 1.5 instead)."""
     sl = d["spread_line"].to_numpy().astype(float)
     home = d["home_team"].to_numpy()
     return np.where(team == home, sl, -sl)
@@ -1030,6 +1033,8 @@ def get_go_wp(pbp_df: Union[pl.DataFrame, "pd.DataFrame"]) -> pd.DataFrame:
 
     Warns:
         RuntimeWarning: once per unobtainable nfl4th model (``fd_model.ubj`` / ``wp_model.ubj``); its columns are NaN.
+        RuntimeWarning: an overtime fourth down without a possession number (its columns are NaN), or
+            possession numbers counted on fourth downs alone (see :func:`get_4th_down_probs`).
 
     Raises:
         FileNotFoundError: ``SDV_PY_MODELS_STRICT=1`` and an nfl4th model cannot be obtained.
@@ -1043,7 +1048,8 @@ def get_go_wp(pbp_df: Union[pl.DataFrame, "pd.DataFrame"]) -> pd.DataFrame:
             from sportsdataverse.nfl.nfl_fourth_down import get_go_wp
 
             pbp = load_nfl_pbp([2023])
-            fourth = pbp.filter((pl.col("down") == 4) & pl.col("yardline_100").is_not_null())
+            # regulation fourth downs; enrich_nfl_pbp scores overtime ones with their possession number
+            fourth = pbp.filter((pl.col("down") == 4) & pl.col("yardline_100").is_not_null() & (pl.col("qtr") <= 4))
             out = get_go_wp(fourth)
             print(out[["go_wp", "first_down_prob"]].head())
     """
@@ -1170,6 +1176,12 @@ def get_go_wp(pbp_df: Union[pl.DataFrame, "pd.DataFrame"]) -> pd.DataFrame:
     out["first_down_prob"] = merged["first_down_prob"].to_numpy()
     out["wp_succeed"] = merged["wp_succeed"].to_numpy()
     out["wp_fail"] = merged["wp_fail"].to_numpy()
+    if ot.any():
+        # an overtime outcome the model can't value (no possession number) leaves the option unknown; the
+        # sums above would read it as 0
+        unknown = np.isin(np.arange(n), long.loc[ot & np.isnan(wp), "go_index"].to_numpy())
+        for c in ("go_wp", "wp_succeed", "wp_fail"):
+            out[c] = np.where(unknown, np.nan, out[c].to_numpy())
     return out
 
 
@@ -1198,6 +1210,8 @@ def get_fg_wp(pbp_df: Union[pl.DataFrame, "pd.DataFrame"]) -> pd.DataFrame:
 
     Warns:
         RuntimeWarning: once per unobtainable nfl4th model (``fd_model.ubj`` / ``wp_model.ubj``); its columns are NaN.
+        RuntimeWarning: an overtime fourth down without a possession number (its columns are NaN), or
+            possession numbers counted on fourth downs alone (see :func:`get_4th_down_probs`).
 
     Raises:
         FileNotFoundError: ``SDV_PY_MODELS_STRICT=1`` and an nfl4th model cannot be obtained.
@@ -1211,7 +1225,8 @@ def get_fg_wp(pbp_df: Union[pl.DataFrame, "pd.DataFrame"]) -> pd.DataFrame:
             from sportsdataverse.nfl.nfl_fourth_down import get_fg_wp
 
             pbp = load_nfl_pbp([2023])
-            fourth = pbp.filter((pl.col("down") == 4) & pl.col("yardline_100").is_not_null())
+            # regulation fourth downs; enrich_nfl_pbp scores overtime ones with their possession number
+            fourth = pbp.filter((pl.col("down") == 4) & pl.col("yardline_100").is_not_null() & (pl.col("qtr") <= 4))
             out = get_fg_wp(fourth)
             print(out[["fg_make_prob", "fg_wp"]].head())
     """
@@ -1302,6 +1317,8 @@ def get_punt_wp(pbp_df: Union[pl.DataFrame, "pd.DataFrame"]) -> pd.DataFrame:
 
     Warns:
         RuntimeWarning: once per unobtainable nfl4th model (``fd_model.ubj`` / ``wp_model.ubj``); its columns are NaN.
+        RuntimeWarning: an overtime fourth down without a possession number (its columns are NaN), or
+            possession numbers counted on fourth downs alone (see :func:`get_4th_down_probs`).
 
     Raises:
         FileNotFoundError: ``SDV_PY_MODELS_STRICT=1`` and an nfl4th model cannot be obtained.
@@ -1315,7 +1332,8 @@ def get_punt_wp(pbp_df: Union[pl.DataFrame, "pd.DataFrame"]) -> pd.DataFrame:
             from sportsdataverse.nfl.nfl_fourth_down import get_punt_wp
 
             pbp = load_nfl_pbp([2023])
-            fourth = pbp.filter((pl.col("down") == 4) & pl.col("yardline_100").is_not_null())
+            # regulation fourth downs; enrich_nfl_pbp scores overtime ones with their possession number
+            fourth = pbp.filter((pl.col("down") == 4) & pl.col("yardline_100").is_not_null() & (pl.col("qtr") <= 4))
             out = get_punt_wp(fourth)
             print(out[["punt_wp"]].head())
     """
@@ -1386,6 +1404,9 @@ def get_punt_wp(pbp_df: Union[pl.DataFrame, "pd.DataFrame"]) -> pd.DataFrame:
     merged = pd.DataFrame({"punt_index": np.arange(n)}).merge(agg, on="punt_index", how="left")
     out = base.copy()
     out["punt_wp"] = merged["punt_wp"].to_numpy()
+    if ot.any():  # an overtime landing the model can't value leaves the punt unknown (the sum reads it as 0)
+        unknown = np.isin(np.arange(n), sup.loc[ot & np.isnan(wp), "punt_index"].to_numpy())
+        out["punt_wp"] = np.where(unknown, np.nan, out["punt_wp"].to_numpy())
     return out
 
 
@@ -1416,6 +1437,10 @@ def get_4th_down_probs(pbp_df: Union[pl.DataFrame, "pd.DataFrame"]) -> pd.DataFr
         A pandas copy of ``pbp_df`` with the decision columns added.  Empty input
         returns the input plus empty decision columns.
 
+    Warns:
+        RuntimeWarning: once per unobtainable nfl4th model (its columns are NaN); an overtime fourth down
+            without a possession number (its columns are NaN); possession numbers counted on fourth downs alone.
+
     Raises:
         FileNotFoundError: in strict mode, for a missing nfl4th model (warns otherwise; see :func:`get_go_wp`).
         XGBoostError: a cached nfl4th booster is corrupt.
@@ -1428,7 +1453,8 @@ def get_4th_down_probs(pbp_df: Union[pl.DataFrame, "pd.DataFrame"]) -> pd.DataFr
             from sportsdataverse.nfl.nfl_fourth_down import get_4th_down_probs
 
             pbp = load_nfl_pbp([2023])
-            fourth = pbp.filter((pl.col("down") == 4) & pl.col("yardline_100").is_not_null())
+            # regulation fourth downs; enrich_nfl_pbp scores overtime ones with their possession number
+            fourth = pbp.filter((pl.col("down") == 4) & pl.col("yardline_100").is_not_null() & (pl.col("qtr") <= 4))
             out = get_4th_down_probs(fourth)
             print(out[["go_wp", "punt_wp", "fg_wp", "go_boost", "fourth_down_recommendation"]].head())
     """
