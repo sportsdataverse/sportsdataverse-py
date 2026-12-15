@@ -18,8 +18,13 @@ explosive plays and rate, EPA (``epa``, split into ``rush_epa`` /
 ``epa_per_target`` (a play with no EPA adds 0 to the sum and still counts as a
 rush or target), **target share** and **first-down share** of the
 team, red-zone (``rz_play``, inside the 20) and scoring-opportunity
-(``scoring_opp``, inside the 40) touches / targets / touchdowns, and
-third-down conversions vs expected (the league's distance curve).
+(``scoring_opp``, inside the 40) touches / targets / touchdowns, the
+**red-zone touch and target shares** (``rz_touches`` / ``rz_targets`` over
+the team's ``team_rz_touches`` / ``team_rz_targets``, every standing red-zone
+play), **aDOT** (``adot`` = ``air_yards`` / ``air_yards_targets``: air yards
+summed over the targets that carry them, so a target with no catch spot counts
+in ``targets`` only), and third-down conversions vs expected (the league's
+distance curve).
 
 ``position_group_usage`` -- the same usage columns summed per
 (pos_team, position group) when the participants carry positions or a game
@@ -38,10 +43,10 @@ frame (``tackler_player_ids`` / ``assisted_by_player_ids``); empty without it.
 
 ``position_group_tackles`` -- tackles summed per (def_pos_team, group).
 
-``team_usage`` -- one row per pos_team: targets, rushes, first downs,
+``team_usage`` -- one row per pos_team: targets, rushes, touches, first downs,
 **third downs converted over expected**, and the **red-zone** and
-**scoring-opportunity efficiencies** (trips, plays, TD rate, points per
-trip, success rate, EPA per play, conversion rate).
+**scoring-opportunity efficiencies** (trips, plays, touches, TD rate, points
+per trip, success rate, EPA per play, conversion rate).
 
 ``drive_scripting`` -- one row per (pos_team, script) where ``scripted`` is
 the team's first two drives of each half and ``non_scripted`` the rest:
@@ -248,7 +253,7 @@ def _standing_scrimmage(plays: pl.DataFrame) -> pl.DataFrame:
         exprs.append(
             (pl.col(c).cast(dt, strict=False).fill_null(False) if c in df.columns else pl.lit(False)).alias(f"u_{c}")
         )
-    for c in ("EPA", "statYardage", "yds_rushed", "yds_receiving"):
+    for c in ("EPA", "statYardage", "yds_rushed", "yds_receiving", "air_yards"):
         exprs.append(
             (pl.col(c).cast(pl.Float64, strict=False) if c in df.columns else pl.lit(None, dtype=pl.Float64)).alias(
                 f"u_{c}"
@@ -355,6 +360,10 @@ def _usage_agg(long: pl.DataFrame, keys: list[str]) -> pl.DataFrame:
         rz_targets=(is_target & pl.col("u_rz_play")).sum(),
         rz_touches=(touch & pl.col("u_rz_play")).sum(),
         rz_touchdowns=(pl.col("u_rz_play") & pl.col("u_touchdown")).sum(),
+        # aDOT's two halves: a target with no air yards (no catch spot in the text) is in
+        # targets but in neither half, so adot is the mean over the targets that carry one
+        air_yards=pl.col("u_air_yards").filter(is_target & pl.col("u_air_yards").is_not_null()).sum(),
+        air_yards_targets=(is_target & pl.col("u_air_yards").is_not_null()).sum(),
         so_rushes=(is_rush & pl.col("u_scoring_opp")).sum(),
         so_targets=(is_target & pl.col("u_scoring_opp")).sum(),
         so_touches=(touch & pl.col("u_scoring_opp")).sum(),
@@ -376,6 +385,7 @@ def _usage_rates(df: pl.DataFrame, team_totals: Optional[pl.DataFrame]) -> pl.Da
         epa_per_opportunity=_rate("epa", "opportunities"),
         epa_per_rush=_rate("rush_epa", "rushes"),
         epa_per_target=_rate("target_epa", "targets"),
+        adot=_rate("air_yards", "air_yards_targets"),
         rz_touchdown_rate=_rate("rz_touchdowns", "rz_touches"),
         so_touchdown_rate=_rate("so_touchdowns", "so_touches"),
         third_down_rate=_rate("third_down_conversions", "third_down_opportunities"),
@@ -386,6 +396,8 @@ def _usage_rates(df: pl.DataFrame, team_totals: Optional[pl.DataFrame]) -> pl.Da
             target_share=_rate("targets", "team_targets"),
             first_down_share=_rate("first_downs", "team_first_downs"),
             touch_share=_rate("touches", "team_touches"),
+            rz_touch_share=_rate("rz_touches", "team_rz_touches"),
+            rz_target_share=_rate("rz_targets", "team_rz_targets"),
         )
     return df
 
@@ -393,10 +405,15 @@ def _usage_rates(df: pl.DataFrame, team_totals: Optional[pl.DataFrame]) -> pl.Da
 def _team_totals(df: pl.DataFrame) -> pl.DataFrame:
     """Team denominators for the shares, from EVERY standing scrimmage play (an
     unattributed target still counts against the team), so shares sum to at most one."""
+    touch = pl.col("u_rush") | (pl.col("u_target") & pl.col("u_completion"))
     return df.group_by("pos_team").agg(
         team_targets=pl.col("u_target").sum(),
         team_first_downs=pl.col("u_first_down_created").sum(),
-        team_touches=(pl.col("u_rush") | (pl.col("u_target") & pl.col("u_completion"))).sum(),
+        team_touches=touch.sum(),
+        # the red-zone denominators: the player's rz_touches / rz_targets definition
+        # (a rush or a reception / a target, on a play inside the 20) over the whole team
+        team_rz_touches=(touch & pl.col("u_rz_play")).sum(),
+        team_rz_targets=(pl.col("u_target") & pl.col("u_rz_play")).sum(),
     )
 
 
@@ -629,6 +646,7 @@ def _zone_eff(df: pl.DataFrame, drv: pl.DataFrame, flag: str, prefix: str) -> pl
             f"{prefix}_touchdowns": pl.col("u_touchdown").sum(),
             f"{prefix}_targets": pl.col("u_target").sum(),
             f"{prefix}_rushes": pl.col("u_rush").sum(),
+            f"{prefix}_touches": (pl.col("u_rush") | (pl.col("u_target") & pl.col("u_completion"))).sum(),
         }
     )
     trips = (
@@ -665,6 +683,7 @@ def _team_rows(df: pl.DataFrame, drv: pl.DataFrame, curve: Optional[pl.DataFrame
         rushes=pl.col("u_rush").sum(),
         targets=pl.col("u_target").sum(),
         completions=pl.col("u_completion").sum(),
+        touches=(pl.col("u_rush") | (pl.col("u_target") & pl.col("u_completion"))).sum(),
         first_downs=pl.col("u_first_down_created").sum(),
         touchdowns=pl.col("u_touchdown").sum(),
         explosive_plays=pl.col("u_EPA_explosive").sum(),
@@ -1475,6 +1494,7 @@ _RATE_COLS = {
     "epa_per_opportunity",
     "epa_per_rush",
     "epa_per_target",
+    "adot",
     "rz_touchdown_rate",
     "so_touchdown_rate",
     "third_down_rate",
@@ -1482,6 +1502,8 @@ _RATE_COLS = {
     "target_share",
     "first_down_share",
     "touch_share",
+    "rz_touch_share",
+    "rz_target_share",
     "tackle_share",
     "epa_per_play",
     "yards_per_play",
@@ -1509,6 +1531,18 @@ _RATE_COLS = {
     "punt_return_avg",
     "punt_net_yards",
 }
+#: count columns added after the first releases, in groups that arrive together, with the
+#: dtype a padded legacy frame's all-null (``pl.Null``) column is cast to before summing. A
+#: season row (one season, one key) with any game that lacks a group reports the whole group
+#: as null, so its rates are null too: summing only the newer games would understate a total
+#: and pair it with the wrong denominator (a share over every game's touches).
+_LATE_GROUPS: tuple[tuple[tuple[str, Any], ...], ...] = (
+    (("rush_epa", pl.Float64), ("target_epa", pl.Float64)),
+    (("air_yards", pl.Float64), ("air_yards_targets", pl.Int64)),
+    (("team_rz_touches", pl.Int64), ("team_rz_targets", pl.Int64)),
+    (("touches", pl.Int64),),
+    (("rz_touches", pl.Int64), ("so_touches", pl.Int64)),
+)
 
 
 def aggregate_usage_box(section: str, frames: list[pl.DataFrame]) -> pl.DataFrame:
@@ -1516,7 +1550,13 @@ def aggregate_usage_box(section: str, frames: list[pl.DataFrame]) -> pl.DataFram
 
     The season leaderboard for a section is its per-game rows (with a
     ``season`` / ``game_id`` stamp) summed on the section's identity keys,
-    rates recomputed from the sums so a leaderboard never averages averages.
+    rates recomputed from the sums so a leaderboard never averages averages:
+    a season ``adot`` is the summed ``air_yards`` over the summed
+    ``air_yards_targets``, and a season share is the player's count over the
+    team totals of the games he played. A count added after the first
+    releases (the rush / target EPA split, aDOT's halves, the red-zone team
+    totals, ``team_usage``'s touches) is null on a season row whose games
+    include one built before it, and so are the rates read from it.
 
     Args:
         section: one of :data:`SECTIONS`.
@@ -1542,15 +1582,20 @@ def aggregate_usage_box(section: str, frames: list[pl.DataFrame]) -> pl.DataFram
         # rows built before scrimmage_tackle_points existed can't split their credits: a season
         # mixing them with newer rows aggregates as the old rows do, sharing on every credit
         df = df.drop("scrimmage_tackle_points")
-    # rows built before the rush / target split carry no rush_epa / target_epa: summing only the
-    # newer games over every game's rushes / targets would understate the rate, so an output row
-    # (one season, one player) with any such game reports the split as null, and others keep it
-    split = [c for c in ("rush_epa", "target_epa") if c in df.columns]
-    if split:
+    # rows built before a late group (the rush / target split, aDOT's halves, the red-zone team
+    # totals) carry none of it: an output row (one season, one player) with any such game reports
+    # the group as null, and others keep it (see _LATE_GROUPS). Player rows have always carried
+    # touches / rz_touches / so_touches (only team_usage gained them), so those groups never
+    # fire on a player section.
+    late = [[(c, dt) for c, dt in group if c in df.columns] for group in _LATE_GROUPS]
+    late = [g for g in late if g]
+    if late:
         # an all-null column (pl.from_dicts on padded legacy rows) is dtype Null, which is not
         # numeric and would never be summed
-        df = df.with_columns(pl.col(c).cast(pl.Float64) for c in split)
-    split_gap = [pl.any_horizontal([pl.col(c).is_null() for c in split]).any().alias("_split_gap")] if split else []
+        df = df.with_columns(pl.col(c).cast(dt) for g in late for c, dt in g)
+    split_gap = [
+        pl.any_horizontal([pl.col(c).is_null() for c, _ in g]).any().alias(f"_gap{i}") for i, g in enumerate(late)
+    ]
     ident = [k for k in _SUM_KEYS[section] if k in df.columns]
     if "season" in df.columns:
         ident = ["season", *ident]
@@ -1585,10 +1630,10 @@ def aggregate_usage_box(section: str, frames: list[pl.DataFrame]) -> pl.DataFram
         + split_gap
         + [pl.len().alias("games")]
     )
-    if split:
-        g = g.with_columns(
-            [pl.when(pl.col("_split_gap")).then(None).otherwise(pl.col(c)).alias(c) for c in split]
-        ).drop("_split_gap")
+    for i, grp in enumerate(late):
+        g = g.with_columns([pl.when(pl.col(f"_gap{i}")).then(None).otherwise(pl.col(c)).alias(c) for c, _ in grp]).drop(
+            f"_gap{i}"
+        )
     if labels:
         g = g.select(*ident, pl.exclude(*ident, "_player"))
         keys = [k for k in ident if k not in labels]
@@ -1614,11 +1659,20 @@ def aggregate_usage_box(section: str, frames: list[pl.DataFrame]) -> pl.DataFram
                 _rate("rush_epa", "rushes").alias("epa_per_rush"),
                 _rate("target_epa", "targets").alias("epa_per_target"),
             ]
+        if {"air_yards", "air_yards_targets"} <= have:
+            # aDOT from the season's summed air yards over its targets that carry them, never
+            # a mean of game averages
+            exprs.append(_rate("air_yards", "air_yards_targets").alias("adot"))
         if {"team_targets", "team_first_downs", "team_touches"} <= have:
             exprs += [
                 _rate("targets", "team_targets").alias("target_share"),
                 _rate("first_downs", "team_first_downs").alias("first_down_share"),
                 _rate("touches", "team_touches").alias("touch_share"),
+            ]
+        if {"team_rz_touches", "team_rz_targets"} <= have:
+            exprs += [
+                _rate("rz_touches", "team_rz_touches").alias("rz_touch_share"),
+                _rate("rz_targets", "team_rz_targets").alias("rz_target_share"),
             ]
     if {"tackles", "assists"} <= have:
         g = g.with_columns(tackle_points=pl.col("tackles") + 0.5 * pl.col("assists"))

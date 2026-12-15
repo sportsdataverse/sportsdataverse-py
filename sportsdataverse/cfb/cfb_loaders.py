@@ -6411,6 +6411,8 @@ def load_cfb_usage_players(seasons, return_as_pandas: bool = False):
         |rz_targets               |Int64   |
         |rz_touches               |Int64   |
         |rz_touchdowns            |Int64   |
+        |air_yards                |Float64 |
+        |air_yards_targets        |Int64   |
         |so_rushes                |Int64   |
         |so_targets               |Int64   |
         |so_touches               |Int64   |
@@ -6421,6 +6423,8 @@ def load_cfb_usage_players(seasons, return_as_pandas: bool = False):
         |team_targets             |Int64   |
         |team_first_downs         |Int64   |
         |team_touches             |Int64   |
+        |team_rz_touches          |Int64   |
+        |team_rz_targets          |Int64   |
         |games                    |UInt32  |
         |fd_td_rate               |Float64 |
         |explosive_rate           |Float64 |
@@ -6432,9 +6436,12 @@ def load_cfb_usage_players(seasons, return_as_pandas: bool = False):
         |third_down_over_expected |Float64 |
         |epa_per_rush             |Float64 |
         |epa_per_target           |Float64 |
+        |adot                     |Float64 |
         |target_share             |Float64 |
         |first_down_share         |Float64 |
         |touch_share              |Float64 |
+        |rz_touch_share           |Float64 |
+        |rz_target_share          |Float64 |
 
     Note:
         position_group is null for seasons whose play-by-play carried no participant positions.
@@ -6514,6 +6521,8 @@ def load_cfb_usage_position_groups(seasons, return_as_pandas: bool = False):
         |rz_targets               |Int64   |
         |rz_touches               |Int64   |
         |rz_touchdowns            |Int64   |
+        |air_yards                |Float64 |
+        |air_yards_targets        |Int64   |
         |so_rushes                |Int64   |
         |so_targets               |Int64   |
         |so_touches               |Int64   |
@@ -6524,6 +6533,8 @@ def load_cfb_usage_position_groups(seasons, return_as_pandas: bool = False):
         |team_targets             |Int64   |
         |team_first_downs         |Int64   |
         |team_touches             |Int64   |
+        |team_rz_touches          |Int64   |
+        |team_rz_targets          |Int64   |
         |games                    |UInt32  |
         |fd_td_rate               |Float64 |
         |explosive_rate           |Float64 |
@@ -6535,9 +6546,12 @@ def load_cfb_usage_position_groups(seasons, return_as_pandas: bool = False):
         |third_down_over_expected |Float64 |
         |epa_per_rush             |Float64 |
         |epa_per_target           |Float64 |
+        |adot                     |Float64 |
         |target_share             |Float64 |
         |first_down_share         |Float64 |
         |touch_share              |Float64 |
+        |rz_touch_share           |Float64 |
+        |rz_target_share          |Float64 |
 
     Note:
         Needs ESPN play participants: rows exist only for seasons whose play-by-play carried player positions.
@@ -6727,6 +6741,7 @@ def load_cfb_usage_teams(seasons, return_as_pandas: bool = False):
         |rushes                   |Int64   |
         |targets                  |Int64   |
         |completions              |Int64   |
+        |touches                  |Int64   |
         |first_downs              |Int64   |
         |touchdowns               |Int64   |
         |explosive_plays          |Int64   |
@@ -6741,6 +6756,7 @@ def load_cfb_usage_teams(seasons, return_as_pandas: bool = False):
         |rz_touchdowns            |Int64   |
         |rz_targets               |Int64   |
         |rz_rushes                |Int64   |
+        |rz_touches               |Int64   |
         |rz_trips                 |Int64   |
         |rz_points                |Float64 |
         |so_plays                 |Int64   |
@@ -6749,6 +6765,7 @@ def load_cfb_usage_teams(seasons, return_as_pandas: bool = False):
         |so_touchdowns            |Int64   |
         |so_targets               |Int64   |
         |so_rushes                |Int64   |
+        |so_touches               |Int64   |
         |so_trips                 |Int64   |
         |so_points                |Float64 |
         |games                    |UInt32  |
@@ -6795,6 +6812,9 @@ def load_cfb_usage_teams(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_cfb_usage_teams")
     )
+    from sportsdataverse.football._usage_split import _usage_teams_post_hook  # deferred: the hook may call this module
+
+    out = _usage_teams_post_hook(out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 

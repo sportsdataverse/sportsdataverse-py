@@ -1,0 +1,275 @@
+"""Season aDOT and the red-zone team totals in the usage box, on real CFB and NFL games (offline).
+
+CFB: NC State vs Florida State, 2025 (401754598, ``tests/cfb/fixtures/summary_401754598.json``, the
+capture ``tests/cfb/test_cfb_box_air_yards.py`` reads: its play text names catch and thrown-to spots).
+NFL: 401872922 (the ``tests/nfl/fixtures`` summary + core play items ``test_usage_epa_split.py`` reads).
+
+The oracle is the play frame itself: air yards and red-zone touches summed straight from the standing
+scrimmage plays, independent of the box's long-row build. The season tests split one real game into
+its two halves and sum them back: the full game is the oracle for the season sums.
+"""
+
+from __future__ import annotations
+
+import gzip
+import json
+from pathlib import Path
+from typing import Any
+
+import polars as pl
+import pytest
+
+from sportsdataverse.football.play_participants import (
+    athlete_lookup_from_summary,
+    play_participants_from_items,
+)
+from sportsdataverse.football.usage_box import aggregate_usage_box, create_usage_box
+from sportsdataverse.validation.box_reconcile import _rates, _shares
+
+pytestmark = pytest.mark.filterwarnings("ignore::sportsdataverse.errors.DefaultOddsWarning")
+
+HERE = Path(__file__).parent
+CFB_FIX = HERE.parent / "cfb" / "fixtures"
+NFL_FIX = HERE.parent / "nfl" / "fixtures"
+CFB_GAME = 401754598
+NFL_GAME = 401872922
+_ADOT = ("air_yards", "air_yards_targets")
+_RZ = ("team_rz_touches", "team_rz_targets")
+
+
+def _cfb_plays(monkeypatch: pytest.MonkeyPatch) -> pl.DataFrame:
+    from sportsdataverse.cfb.cfb_pbp import CFBPlayProcess
+
+    summary = json.loads((CFB_FIX / f"summary_{CFB_GAME}.json").read_text(encoding="utf-8"))
+
+    class _Resp:
+        def json(self) -> dict[str, Any]:
+            return summary
+
+    monkeypatch.setattr("sportsdataverse.cfb.cfb_pbp.download", lambda *a, **k: _Resp())
+    proc = CFBPlayProcess(gameId=CFB_GAME)
+    proc.join_participants = False
+    proc.espn_cfb_pbp()
+    proc.run_processing_pipeline()
+    return pl.from_dicts(proc.plays_json, infer_schema_length=None)
+
+
+def _nfl_plays() -> tuple[pl.DataFrame, pl.DataFrame]:
+    from sportsdataverse.nfl import NFLPlayProcess
+
+    summary = json.loads((NFL_FIX / f"summary_{NFL_GAME}.json").read_text(encoding="utf-8"))
+    with gzip.open(NFL_FIX / f"plays_{NFL_GAME}.json.gz", "rt", encoding="utf-8") as fh:
+        items = json.load(fh)["items"]
+    parts = play_participants_from_items(items, NFL_GAME, athlete_lookup=athlete_lookup_from_summary(summary))
+    proc = NFLPlayProcess(gameId=NFL_GAME, participants=parts)
+    proc.espn_nfl_pbp(summary=summary)
+    out = proc.run_processing_pipeline()
+    return pl.from_dicts(out["plays"], infer_schema_length=None), parts
+
+
+@pytest.fixture(scope="module", params=["cfb", "nfl"])
+def game(request) -> dict[str, Any]:
+    if request.param == "cfb":
+        with pytest.MonkeyPatch.context() as mp:
+            plays = _cfb_plays(mp)
+        parts, league = None, "cfb"
+    else:
+        plays, parts = _nfl_plays()
+        league = "nfl"
+
+    def build(p: pl.DataFrame) -> dict[str, Any]:
+        return create_usage_box(p, parts, league=league)
+
+    box = build(plays)
+    return {
+        "league": league,
+        "plays": plays,
+        "build": build,
+        "box": box,
+        "pu": pl.from_dicts(box["player_usage"], infer_schema_length=None),
+        "tu": pl.from_dicts(box["team_usage"], infer_schema_length=None),
+    }
+
+
+def _standing(plays: pl.DataFrame) -> pl.DataFrame:
+    return plays.filter(
+        (pl.col("scrimmage_play") == True)  # noqa: E712
+        & (pl.col("penalty_no_play").fill_null(False) == False)  # noqa: E712
+    )
+
+
+def _flag(c: str) -> pl.Expr:
+    return pl.col(c).cast(pl.Boolean, strict=False).fill_null(False)
+
+
+def test_the_fixture_has_air_yards_on_most_targets(game):
+    t = _standing(game["plays"]).filter(_flag("target"))
+    n_air = t["air_yards"].is_not_null().sum()
+    # the column is real data, not an all-null pass-through: most targets carry a spot
+    assert t.height > 20 and n_air > 0.6 * t.height
+
+
+def test_adot_matches_the_plays(game):
+    t = _standing(game["plays"]).filter(_flag("target") & pl.col("receiver_player_id").is_not_null())
+    oracle = (
+        t.filter(pl.col("air_yards").is_not_null())
+        .group_by(pl.col("receiver_player_id").cast(pl.Utf8).alias("player_id"))
+        .agg(air=pl.col("air_yards").cast(pl.Float64).sum(), n=pl.len())
+    )
+    pu = game["pu"].filter(pl.col("player_id").is_not_null())
+    joined = pu.join(oracle, on="player_id", how="inner")
+    assert joined.height >= 4
+    assert (joined["air_yards"] == joined["air"]).all()
+    assert (joined["air_yards_targets"] == joined["n"]).all()
+    assert ((joined["adot"] - joined["air"] / joined["n"]).abs() < 1e-9).all()
+    # a target with no spot counts in targets only, and a pure rusher has no aDOT
+    assert (pu["air_yards_targets"] <= pu["targets"]).all()
+    rushers = pu.filter(pl.col("targets") == 0)
+    assert rushers.height > 0
+    assert (rushers["air_yards_targets"] == 0).all() and rushers["adot"].is_null().all()
+
+
+def test_team_red_zone_totals_match_the_plays_and_team_usage(game):
+    s = _standing(game["plays"]).filter(_flag("rz_play"))
+    touch = _flag("rush") | (_flag("target") & _flag("completion"))
+    oracle = s.group_by(pl.col("pos_team").cast(pl.Int64)).agg(
+        rz_touch=touch.sum().cast(pl.Int64), rz_tgt=_flag("target").sum().cast(pl.Int64)
+    )
+    tu = game["tu"].with_columns(pl.col("pos_team").cast(pl.Int64))
+    joined = tu.join(oracle, on="pos_team", how="inner")
+    assert joined.height == 2
+    assert (joined["rz_touches"] == joined["rz_touch"]).all()
+    assert (joined["rz_targets"] == joined["rz_tgt"]).all()
+    assert (joined["rz_touch"] > 0).any()
+    # each player row carries his team's totals, the denominator the shares divide by
+    pu = game["pu"].with_columns(pl.col("pos_team").cast(pl.Int64)).join(oracle, on="pos_team", how="inner")
+    assert (pu["team_rz_touches"] == pu["rz_touch"]).all()
+    assert (pu["team_rz_targets"] == pu["rz_tgt"]).all()
+
+
+def test_red_zone_shares_are_the_players_count_over_the_team_and_sum_to_at_most_one(game):
+    pu = game["pu"]
+    for share, num, den in (
+        ("rz_touch_share", "rz_touches", "team_rz_touches"),
+        ("rz_target_share", "rz_targets", "team_rz_targets"),
+    ):
+        has = pu.filter(pl.col(den) > 0)
+        assert has.height > 0, share
+        assert ((has[share] - has[num] / has[den]).abs() < 1e-9).all(), share
+        assert pu.filter(pl.col(den) == 0)[share].is_null().all(), share
+        sums = has.group_by("pos_team").agg(pl.col(share).sum())
+        assert (sums[share] <= 1.0 + 1e-9).all(), share
+    # the box's own reconcile checks agree (they were blind to touch_share: team_usage had no touches)
+    chk = _shares(game["box"])
+    assert chk.n_checked > 0 and chk.n_violations == 0
+
+
+def test_box_reconcile_checks_the_new_rates_and_catches_a_wrong_one(game):
+    rows = game["box"]["player_usage"]
+    clean = _rates({"player_usage": rows})
+    assert clean.n_checked > 0 and clean.n_violations == 0
+    for rate, den in (("adot", "air_yards_targets"), ("rz_touch_share", "team_rz_touches")):
+        bad = [dict(r) for r in rows]
+        i = next(k for k, r in enumerate(bad) if r[den])
+        bad[i][rate] = bad[i][rate] + 1.0
+        assert _rates({"player_usage": bad}).n_violations == 1, rate
+
+
+def _halves(game: dict[str, Any]) -> list[pl.DataFrame]:
+    """The game's two halves, each built as its own 'game' and stamped like a released row."""
+    plays = game["plays"]
+    period = pl.col("period").cast(pl.Int64, strict=False) if "period" in plays.columns else pl.col("qtr")
+    out = []
+    for gid, half in ((1, plays.filter(period <= 2)), (2, plays.filter(period > 2))):
+        rows = pl.from_dicts(game["build"](half)["player_usage"], infer_schema_length=None)
+        out.append(rows.with_columns(season=pl.lit(2025), game_id=pl.lit(gid)))
+    return out
+
+
+def test_season_adot_is_summed_air_yards_over_summed_targets_not_a_mean_of_games(game):
+    h1, h2 = _halves(game)
+    lb = aggregate_usage_box("player_usage", [h1, h2]).filter(pl.col("player_id").is_not_null())
+    full = (
+        game["pu"]
+        .filter(pl.col("player_id").is_not_null())
+        .select("player_id", f_air=pl.col("air_yards"), f_n=pl.col("air_yards_targets"), f_adot=pl.col("adot"))
+    )
+    joined = lb.join(full, on="player_id", how="inner")
+    assert joined.height >= 4
+    # the halves sum back to the whole game: the full game is the oracle for a season row
+    assert (joined["air_yards"] == joined["f_air"]).all()
+    assert (joined["air_yards_targets"] == joined["f_n"]).all()
+    has = joined.filter(pl.col("f_n") > 0)
+    assert ((has["adot"] - has["f_adot"]).abs() < 1e-9).all()
+    # and that is not the mean of the two halves' aDOTs for at least one player targeted in both
+    both = (
+        h1.select("player_id", a1=pl.col("adot"), n1=pl.col("air_yards_targets"))
+        .join(h2.select("player_id", a2=pl.col("adot"), n2=pl.col("air_yards_targets")), on="player_id")
+        .filter((pl.col("n1") > 0) & (pl.col("n2") > 0) & (pl.col("n1") != pl.col("n2")))
+        .join(lb.select("player_id", "adot"), on="player_id")
+    )
+    assert both.height > 0
+    assert (((both["a1"] + both["a2"]) / 2 - both["adot"]).abs() > 1e-6).any()
+
+
+def test_season_red_zone_shares_sum_the_team_totals_of_the_games_played(game):
+    h1, h2 = _halves(game)
+    lb = aggregate_usage_box("player_usage", [h1, h2]).filter(pl.col("player_id").is_not_null())
+    in_both = set(h1["player_id"].drop_nulls()) & set(h2["player_id"].drop_nulls())
+    full = game["pu"].filter(pl.col("player_id").is_in(sorted(in_both)))
+    joined = lb.join(
+        full.select("player_id", *(pl.col(c).alias(f"f_{c}") for c in (*_RZ, "rz_touch_share", "rz_target_share"))),
+        on="player_id",
+        how="inner",
+    )
+    assert joined.height >= 2
+    # a player in both halves played the whole 'season': his totals and shares are the full game's
+    for c in (*_RZ, "rz_touch_share", "rz_target_share"):
+        assert (joined[c].is_null() == joined[f"f_{c}"].is_null()).all(), c
+        both = joined.filter(pl.col(c).is_not_null())
+        assert ((both[c] - both[f"f_{c}"]).abs() < 1e-9).all(), c
+    for share, num, den in (
+        ("rz_touch_share", "rz_touches", "team_rz_touches"),
+        ("rz_target_share", "rz_targets", "team_rz_targets"),
+    ):
+        has = lb.filter(pl.col(den) > 0)
+        assert ((has[share] - has[num] / has[den]).abs() < 1e-9).all(), share
+
+
+def test_a_game_built_before_the_columns_nulls_only_its_own_players_group(game):
+    h1, h2 = _halves(game)
+    legacy = h2.drop(*_ADOT, "adot", *_RZ, "rz_touch_share", "rz_target_share")
+    lb = aggregate_usage_box("player_usage", [h1, legacy]).filter(pl.col("player_id").is_not_null())
+    only_new = set(h1["player_id"].drop_nulls()) - set(legacy["player_id"].drop_nulls())
+    in_legacy = set(legacy["player_id"].drop_nulls())
+    assert only_new and in_legacy
+    old = lb.filter(pl.col("player_id").is_in(sorted(in_legacy)))
+    for c in (*_ADOT, "adot", *_RZ, "rz_touch_share", "rz_target_share"):
+        assert old[c].is_null().all(), c
+    # rz_touches (always released) still sums over both games; only the late group goes null
+    assert old["rz_touches"].is_not_null().all()
+    new = lb.filter(pl.col("player_id").is_in(sorted(only_new)))
+    assert new["air_yards_targets"].is_not_null().all() and new["team_rz_touches"].is_not_null().all()
+
+
+def test_a_season_of_legacy_rows_alone_has_no_late_columns(game):
+    h1, _ = _halves(game)
+    late = (*_ADOT, "adot", *_RZ, "rz_touch_share", "rz_target_share")
+    lb = aggregate_usage_box("player_usage", [h1.drop(*late)])
+    assert not set(late) & set(lb.columns)
+    assert "touch_share" in lb.columns
+
+
+def test_team_usage_season_sums_touches_and_nulls_a_legacy_mix(game):
+    tu = pl.from_dicts(game["box"]["team_usage"], infer_schema_length=None).with_columns(season=pl.lit(2025))
+    two = aggregate_usage_box("team_usage", [tu.with_columns(game_id=pl.lit(1)), tu.with_columns(game_id=pl.lit(2))])
+    one = tu.sort("pos_team")
+    two = two.sort("pos_team")
+    for c in ("touches", "rz_touches", "so_touches"):
+        assert (two[c] == 2 * one[c]).all(), c
+    mixed = aggregate_usage_box(
+        "team_usage", [tu.with_columns(game_id=pl.lit(1)), tu.drop("touches", "rz_touches", "so_touches")]
+    )
+    for c in ("touches", "rz_touches", "so_touches"):
+        assert mixed[c].is_null().all(), c
+    assert mixed["rz_targets"].is_not_null().all()

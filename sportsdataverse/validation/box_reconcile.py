@@ -356,6 +356,10 @@ _RATE_CHECKS: tuple[tuple[str, str, str, str], ...] = (
     ("position_group_usage", "epa_per_opportunity", "epa", "opportunities"),
     ("position_group_usage", "epa_per_rush", "rush_epa", "rushes"),
     ("position_group_usage", "epa_per_target", "target_epa", "targets"),
+    ("player_usage", "adot", "air_yards", "air_yards_targets"),
+    ("position_group_usage", "adot", "air_yards", "air_yards_targets"),
+    ("player_usage", "rz_touch_share", "rz_touches", "team_rz_touches"),
+    ("player_usage", "rz_target_share", "rz_targets", "team_rz_targets"),
     ("player_usage", "success_rate", "successful_plays", "opportunities"),
     ("player_usage", "explosive_rate", "explosive_plays", "opportunities"),
     ("player_usage", "fd_td_rate", "fd_or_td", "opportunities"),
@@ -387,6 +391,8 @@ _SHARE_CHECKS: tuple[tuple[str, str, str], ...] = (
     ("target_share", "targets", "targets"),
     ("first_down_share", "first_downs", "first_downs"),
     ("touch_share", "touches", "touches"),
+    ("rz_touch_share", "rz_touches", "rz_touches"),
+    ("rz_target_share", "rz_targets", "rz_targets"),
 )
 
 

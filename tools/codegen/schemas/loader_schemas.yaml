@@ -12319,6 +12319,10 @@ load_cfb_usage_players:
   type: Int64
 - name: rz_touchdowns
   type: Int64
+- name: air_yards
+  type: Float64
+- name: air_yards_targets
+  type: Int64
 - name: so_rushes
   type: Int64
 - name: so_targets
@@ -12338,6 +12342,10 @@ load_cfb_usage_players:
 - name: team_first_downs
   type: Int64
 - name: team_touches
+  type: Int64
+- name: team_rz_touches
+  type: Int64
+- name: team_rz_targets
   type: Int64
 - name: games
   type: UInt32
@@ -12361,11 +12369,17 @@ load_cfb_usage_players:
   type: Float64
 - name: epa_per_target
   type: Float64
+- name: adot
+  type: Float64
 - name: target_share
   type: Float64
 - name: first_down_share
   type: Float64
 - name: touch_share
+  type: Float64
+- name: rz_touch_share
+  type: Float64
+- name: rz_target_share
   type: Float64
 load_cfb_usage_position_group_tackles:
 - name: season
@@ -12435,6 +12449,10 @@ load_cfb_usage_position_groups:
   type: Int64
 - name: rz_touchdowns
   type: Int64
+- name: air_yards
+  type: Float64
+- name: air_yards_targets
+  type: Int64
 - name: so_rushes
   type: Int64
 - name: so_targets
@@ -12454,6 +12472,10 @@ load_cfb_usage_position_groups:
 - name: team_first_downs
   type: Int64
 - name: team_touches
+  type: Int64
+- name: team_rz_touches
+  type: Int64
+- name: team_rz_targets
   type: Int64
 - name: games
   type: UInt32
@@ -12477,11 +12499,17 @@ load_cfb_usage_position_groups:
   type: Float64
 - name: epa_per_target
   type: Float64
+- name: adot
+  type: Float64
 - name: target_share
   type: Float64
 - name: first_down_share
   type: Float64
 - name: touch_share
+  type: Float64
+- name: rz_touch_share
+  type: Float64
+- name: rz_target_share
   type: Float64
 load_cfb_usage_st_blocks:
 - name: season
@@ -12778,6 +12806,8 @@ load_cfb_usage_teams:
   type: Int64
 - name: completions
   type: Int64
+- name: touches
+  type: Int64
 - name: first_downs
   type: Int64
 - name: touchdowns
@@ -12806,6 +12836,8 @@ load_cfb_usage_teams:
   type: Int64
 - name: rz_rushes
   type: Int64
+- name: rz_touches
+  type: Int64
 - name: rz_trips
   type: Int64
 - name: rz_points
@@ -12821,6 +12853,8 @@ load_cfb_usage_teams:
 - name: so_targets
   type: Int64
 - name: so_rushes
+  type: Int64
+- name: so_touches
   type: Int64
 - name: so_trips
   type: Int64
