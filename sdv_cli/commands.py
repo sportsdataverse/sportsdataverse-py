@@ -306,15 +306,35 @@ def _route_call_help(tokens: List[str]) -> List[str]:
     return [CALL_HELP if i > after and t in ("--help", "-h") else t for i, t in enumerate(tokens)]
 
 
+def _json_first(tokens: List[str]) -> List[str]:
+    """``--json`` is a global flag; accept it anywhere by moving it to the front."""
+    if "--json" not in tokens:
+        return tokens
+    return ["--json", *(t for t in tokens if t != "--json")]
+
+
+def _utf8_streams() -> None:
+    """Redirected stdout/stderr on Windows default to cp1252, which can't write names such as Dončić.
+
+    A terminal is left alone (the console writes Unicode itself); a pipe or file gets UTF-8.
+    """
+    for stream in (sys.stdout, sys.stderr):
+        encoding = (getattr(stream, "encoding", None) or "").lower().replace("-", "")
+        if encoding != "utf8" and hasattr(stream, "reconfigure") and not stream.isatty():
+            stream.reconfigure(encoding="utf-8")
+
+
 def run(argv: Optional[List[str]] = None) -> int:
     """Parse ``argv`` (``None`` reads ``sys.argv[1:]``), run the command and return the exit code."""
-    tokens = _route_call_help(sys.argv[1:] if argv is None else list(argv))
+    tokens = _json_first(_route_call_help(sys.argv[1:] if argv is None else list(argv)))
+    _utf8_streams()
     _state["json"] = False
     try:
         result = app.meta(tokens, result_action="return_value", exit_on_error=False, print_error=True)
     except CycloptsError:
         return 2  # cyclopts already printed the usage error
-    except (ValueError, RuntimeError, sqlite3.Error) as e:
+    except (ValueError, RuntimeError, TypeError, OSError, sqlite3.Error) as e:
+        # TypeError: a function given arguments it doesn't take; OSError: an output path that can't be written
         print(f"sdv: {e}", file=sys.stderr)
         return 2
     except Exception as e:
