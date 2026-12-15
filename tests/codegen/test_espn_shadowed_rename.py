@@ -9,6 +9,7 @@ only as ``sportsdataverse.<lg>.<lg>_espn_ext.espn_<lg>_<short>``. The generator'
 
 from __future__ import annotations
 
+import contextlib
 import importlib
 import importlib.util
 import inspect
@@ -77,7 +78,9 @@ def test_the_generated_wrapper_is_public_under_its_new_name_and_requests_the_sam
     seen = []
     monkeypatch.setattr(ext, "_get", lambda u, **kw: seen.append(u) or {})
     kwargs = {"team_id": 1} if "team_id" in inspect.signature(fn).parameters else {}
-    fn(return_parsed=False, **kwargs)
+    # the Site v2 calendar is 404 in every league and deprecated (2026-12-15): it warns, then requests as before
+    with pytest.warns(DeprecationWarning) if new.endswith("_calendar_site") else contextlib.nullcontext():
+        fn(return_parsed=False, **kwargs)
     assert seen == [url]
     # R903-5: the docstring says a different, hand-written function holds the bare name
     assert f"``sportsdataverse.{prefix}.{old}`` is a different, hand-written function" in fn.__doc__

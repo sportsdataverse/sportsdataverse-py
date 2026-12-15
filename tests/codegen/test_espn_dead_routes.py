@@ -1,0 +1,173 @@
+"""The ESPN wrappers recorded as dead on 2026-10-07, re-probed with real ids on 2026-12-15.
+
+Each fixed wrapper is replayed on its 2026-12-15 capture (``tests/fixtures/espn/README.md``): the URL it
+requests is the route ESPN links (the ``$ref`` of the parent document), and the frame matches the capture
+and the columns the generated docs promise. The routes that stay dead warn ``DeprecationWarning``.
+"""
+
+from __future__ import annotations
+
+import importlib
+import json
+from pathlib import Path
+
+import pytest
+import yaml
+
+from tools.codegen import generate, spec
+
+_FX = Path(__file__).resolve().parents[1] / "fixtures" / "espn"
+_SCHEMAS = generate.ROOT / "tools" / "codegen" / "schemas"
+_LEAGUES = {lg.prefix: lg for lg in spec.load_leagues(generate.ENDPOINTS / "leagues.yaml").leagues}
+_CORE = "https://sports.core.api.espn.com/v2/sports"
+_WEB = "https://site.web.api.espn.com/apis/common/v3/sports"
+_SEEN: dict = {}
+
+
+def _capture(stem: str) -> dict:
+    return json.loads((_FX / f"{stem}.json").read_text(encoding="utf-8"))
+
+
+def _module(prefix: str):
+    lg = _LEAGUES[prefix]
+    pkg = f"sportsdataverse.{lg.group}.{prefix}" if lg.group else f"sportsdataverse.{prefix}"
+    return importlib.import_module(f"{pkg}.{prefix}_espn_ext")
+
+
+def _call(monkeypatch, prefix: str, fn_name: str, payload: dict, **kwargs):
+    """Call the wrapper against a stub ``_get``; return (requested url, parsed result)."""
+    mod = _module(prefix)
+    _SEEN.clear()
+
+    def fake_get(url, params=None, **_kw):
+        _SEEN.update(url=url, params=dict(params or {}))
+        return payload
+
+    monkeypatch.setattr(mod, "_get", fake_get)
+    return _SEEN, getattr(mod, fn_name)(**kwargs)
+
+
+def _columns(schema: str, section: str | None = None) -> list:
+    doc = yaml.safe_load((_SCHEMAS / f"{schema}.yaml").read_text(encoding="utf-8"))
+    assert "unverified" not in doc, schema
+    if section is None:
+        return [c["name"] for c in doc["columns"]]
+    (frame,) = [f for f in doc["frames"] if f["section"] == section]
+    return [c["name"] for c in frame["columns"]]
+
+
+def test_game_team_record_reads_the_records_route(monkeypatch):
+    payload = _capture("event_competitor_record_nba")
+    seen, frame = _call(monkeypatch, "nba", "espn_nba_game_team_record", payload, event_id=401937107, team_id=30)
+    assert (
+        seen["url"] == f"{_CORE}/basketball/leagues/nba/events/401937107/competitions/401937107/competitors/30/records"
+    )
+    assert frame["name"].to_list() == [item["name"] for item in payload["items"]]
+    assert frame.columns == _columns("event_competitor_record")
+
+
+def test_game_propbets_reads_one_books_props(monkeypatch):
+    payload = _capture("event_propbets_nfl")
+    seen, frame = _call(monkeypatch, "nfl", "espn_nfl_game_propbets", payload, event_id=401873133, provider_id=100)
+    assert seen["url"] == f"{_CORE}/football/leagues/nfl/events/401873133/competitions/401873133/odds/100/propBets"
+    assert seen["params"] == {"limit": 500}  # ESPN pages at 25 without a limit
+    assert frame.height == payload["count"] == len(payload["items"]) > 0
+    assert frame.columns == _columns("event_propbets")
+
+
+def test_game_leaders_parses_the_categories(monkeypatch):
+    payload = _capture("event_leaders_nfl")
+    seen, frame = _call(monkeypatch, "nfl", "espn_nfl_game_leaders", payload, event_id=401873098)
+    assert seen["url"] == f"{_CORE}/football/leagues/nfl/events/401873098/competitions/401873098/leaders"
+    assert frame.height == sum(len(c["leaders"]) for c in payload["categories"]) > 0
+    assert set(frame["category_name"].to_list()) == {c["name"] for c in payload["categories"] if c["leaders"]}
+    assert frame.columns == _columns("event_leaders")
+
+
+def test_coach_season_reads_the_season_coach_route(monkeypatch):
+    payload = _capture("coach_season_nba")
+    seen, frame = _call(monkeypatch, "nba", "espn_nba_coach_season", payload, coach_id=52120, season=2027)
+    assert seen["url"] == f"{_CORE}/basketball/leagues/nba/seasons/2027/coaches/52120"
+    assert frame["id"].cast(str).to_list() == [str(payload["id"])]
+    assert frame.columns == _columns("coach_season")
+
+
+def test_player_awards_fetches_every_award(monkeypatch):
+    payload = _capture("athlete_awards_nba")
+    seen, frame = _call(monkeypatch, "nba", "espn_nba_player_awards", payload, athlete_id=1966)
+    assert seen["params"] == {"limit": 500}
+    assert frame.height == payload["count"] == len(payload["items"]) > 25  # more than ESPN's default page
+    assert frame.columns == _columns("athlete_awards")
+
+
+def test_league_calendar_lists_every_game_day(monkeypatch):
+    payload = _capture("league_calendar_nba")
+    seen, frame = _call(monkeypatch, "nba", "espn_nba_league_calendar", payload)
+    assert seen["url"] == f"{_CORE}/basketball/leagues/nba/calendar/ondays"
+    assert frame["date"].to_list() == payload["eventDate"]["dates"]
+    assert frame["calendar_type"].unique().to_list() == ["ondays"]
+    assert frame.columns == _columns("league_calendar")
+    seen, _ = _call(monkeypatch, "nba", "espn_nba_league_calendar", payload, calendar_type="offdays")
+    assert seen["url"] == f"{_CORE}/basketball/leagues/nba/calendar/offdays"
+
+
+def test_league_calendar_parser_gives_documented_columns_when_empty():
+    from sportsdataverse._common_espn_parsers import parse_league_calendar
+
+    assert parse_league_calendar({"eventDate": {"dates": []}}).columns == _columns("league_calendar")
+
+
+def test_season_draft_rounds_gives_one_row_per_pick(monkeypatch):
+    payload = _capture("season_draft_rounds_nba")
+    seen, frame = _call(monkeypatch, "nba", "espn_nba_season_draft_rounds", payload, season=2026)
+    assert seen["url"] == f"{_CORE}/basketball/leagues/nba/seasons/2026/draft/rounds"
+    assert frame.height == sum(len(r["picks"]) for r in payload["items"]) > 0
+    assert frame["round_number"].unique().sort().to_list() == [r["number"] for r in payload["items"]]
+    assert frame.columns == _columns("season_draft_rounds")
+
+
+@pytest.mark.parametrize(("prefix", "slug", "group"), [("nfl", "nfl", 9), ("cfb", "college-football", 80)])
+def test_season_qbr_defaults_to_a_group(monkeypatch, prefix, slug, group):
+    payload = _capture("season_qbr_nfl")
+    seen, frame = _call(monkeypatch, prefix, f"espn_{prefix}_season_qbr", payload, season=2025)
+    assert seen["url"] == f"{_CORE}/football/leagues/{slug}/seasons/2025/types/2/groups/{group}/qbr/0"
+    assert frame["athlete_id"].n_unique() == payload["count"] == len(payload["items"])
+    assert frame.filter(frame["stat_name"] == "qbr").height == payload["count"]
+    assert frame.columns == _columns("season_qbr")
+
+
+def test_player_vs_player_reads_a_batter_pitcher_split(monkeypatch):
+    payload = _capture("athlete_vs_athlete_mlb")
+    seen, frame = _call(monkeypatch, "mlb", "espn_mlb_player_vs_player", payload, athlete_id=39832, opp_id=32081)
+    assert seen["url"] == f"{_CORE}/baseball/leagues/mlb/athletes/39832/vsathlete/32081"
+    assert frame.height == sum(len(c["stats"]) for c in payload["splits"]["categories"]) > 0
+    assert set(frame["opposing_athlete_id"].to_list()) == {32081}
+    assert frame.columns == _columns("athlete_vs_athlete")
+
+
+def test_player_bio_returns_team_history_and_awards(monkeypatch):
+    payload = _capture("athlete_bio_nba")
+    seen, out = _call(monkeypatch, "nba", "espn_nba_player_bio", payload, athlete_id=1966)
+    assert seen["url"] == f"{_WEB}/basketball/nba/athletes/1966/bio"
+    assert out["team_history"]["display_name"].to_list() == [t["displayName"] for t in payload["teamHistory"]]
+    assert out["awards"]["name"].to_list() == [a["name"] for a in payload["awards"]]
+    for section, frame in out.items():
+        assert frame.columns == _columns("athlete_bio", section)
+
+
+@pytest.mark.parametrize(
+    ("fn", "kwargs"),
+    [
+        ("espn_nba_calendar_site", {}),
+        ("espn_nba_season_draft_round_picks", {"season": 2026, "round_num": 1}),
+        ("espn_nba_game_scoringplays", {"event_id": 401937107}),
+        ("espn_nba_player_notes", {"athlete_id": 1966}),
+        ("espn_nba_player_records", {"athlete_id": 1966}),
+        ("espn_nba_league_notes", {}),
+        ("espn_nba_season_freeagents", {"season": 2027}),
+        ("espn_nba_player_info", {"athlete_id": 1966}),
+    ],
+)
+def test_dead_routes_warn(monkeypatch, fn, kwargs):
+    with pytest.warns(DeprecationWarning, match=rf"{fn} is deprecated and will be removed in 0\.4\.0.*2026-12-15"):
+        _call(monkeypatch, "nba", fn, {}, return_parsed=False, **kwargs)

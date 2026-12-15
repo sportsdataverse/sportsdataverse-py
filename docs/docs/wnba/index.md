@@ -9,7 +9,7 @@ description: "sdv-py WNBA: endpoint references, dataset loaders and parsers for 
 
 | Source | APIs / hosts | Functions | Auth |
 |---|---|---:|---|
-| [ESPN](#espn) | `cdn.espn.com`, `site.api.espn.com`, `site.web.api.espn.com` +1 more | 127 | none |
+| [ESPN](#espn) | `cdn.espn.com`, `site.api.espn.com`, `site.web.api.espn.com` +1 more | 129 | none |
 | [sportsdataverse-data releases](#sportsdataverse-data-releases) | `github.com` | 47 | none |
 | [WNBA Stats API](#wnba-stats-api) | `stats.wnba.com` | 115 | none (curl_cffi chrome TLS impersonation) |
 | [Fox Sports API](#fox-sports-api) | `api.foxsports.com` | 26 | none |
@@ -19,9 +19,9 @@ description: "sdv-py WNBA: endpoint references, dataset loaders and parsers for 
 
 | Reference | Functions |
 |---|---:|
-| [ESPN site API (v2)](reference/site) | 24 |
-| [ESPN web API (v3)](reference/web) | 5 |
-| [ESPN core API (v2)](reference/core) | 81 |
+| [ESPN site API (v2)](reference/site) | 23 |
+| [ESPN web API (v3)](reference/web) | 6 |
+| [ESPN core API (v2)](reference/core) | 83 |
 | [ESPN FPI API (fitt v3)](reference/fitt) | 1 |
 | [ESPN CDN API (cdn.espn.com)](reference/cdn) | 4 |
 | [Hand-written wrappers](reference/additional/espn) | 12 |

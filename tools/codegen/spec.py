@@ -103,10 +103,11 @@ class Endpoint:
     # that dict INSTEAD of ``example_args`` (not merged), so a league that ignores a
     # default example param (football and ``date``) can swap in ones it honors.
     league_example_args: Dict[str, Dict[str, object]] = field(default_factory=dict)
-    # Per-league override of a query param's DEFAULT, keyed by league prefix
+    # Per-league override of a query or path param's DEFAULT, keyed by league prefix
     # (``{"mbb": {"groups": 50}}``). Unlike ``league_example_args`` this changes the
     # generated signature: ESPN's college basketball scoreboard without ``groups`` is a
-    # short featured list, so the mbb / wbb wrappers default to Division I.
+    # short featured list, so the mbb / wbb wrappers default to Division I (and the season
+    # QBR route is 404 without a group, so nfl / cfb default ``group_id`` to 9 / 80).
     league_defaults: Dict[str, Dict[str, object]] = field(default_factory=dict)
     # ``{replacement: <short>, note: <text>}``: the wrapper still works but warns
     # DeprecationWarning on every call (removed in LOADER_DEPRECATION_REMOVED_IN).
@@ -672,11 +673,11 @@ def validate_league_keys(apis: List[EspnApi], cfg: "LeaguesConfig") -> None:
                     f"{api.api}.{ep.short}: exclude_leagues names unknown league slug(s) "
                     f"{sorted(set(ep.exclude_leagues) - slugs)} (ESPN slugs such as usa.1, not prefixes)"
                 )
-            params = {p.python_name for p in ep.query_params}
+            params = {p.python_name for p in (*ep.query_params, *ep.path_params)}
             for prefix, values in ep.league_defaults.items():
                 if set(values) - params:
                     raise SpecError(
-                        f"{api.api}.{ep.short}: league_defaults[{prefix}] names unknown query param(s) "
+                        f"{api.api}.{ep.short}: league_defaults[{prefix}] names unknown param(s) "
                         f"{sorted(set(values) - params)}"
                     )
             if set(ep.deprecated) - {"replacement", "note"}:

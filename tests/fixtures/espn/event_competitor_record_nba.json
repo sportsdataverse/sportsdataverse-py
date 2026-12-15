@@ -1,0 +1,478 @@
+{
+ "count": 5,
+ "items": [
+  {
+   "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/events/401937107/competitions/401937107/competitors/30/records/900?lang=en&region=us",
+   "abbreviation": "Game",
+   "description": "Overall Record",
+   "displayName": "Record Year To Date",
+   "displayValue": "5-17",
+   "id": "900",
+   "name": "overall",
+   "shortDisplayName": "YTD",
+   "stats": [
+    {
+     "abbreviation": "OTL",
+     "description": "Number of Overtime Losses",
+     "displayName": "Overtime Losses",
+     "displayValue": "0",
+     "name": "OTLosses",
+     "shortDisplayName": "OTL",
+     "type": "otlosses",
+     "value": 0.0
+    },
+    {
+     "abbreviation": "OTW",
+     "description": "Number of Overtime Wins",
+     "displayName": "Overtime Wins",
+     "displayValue": "0",
+     "name": "OTWins",
+     "shortDisplayName": "OT Wins",
+     "type": "otwins",
+     "value": 0.0
+    },
+    {
+     "abbreviation": "OPP PPG",
+     "description": "Opponent Points Per Game",
+     "displayName": "Opponent Points Per Game",
+     "displayValue": "5.2",
+     "name": "avgPointsAgainst",
+     "shortDisplayName": "OPP PPG",
+     "type": "avgpointsagainst",
+     "value": 5.181818
+    },
+    {
+     "abbreviation": "PPG",
+     "description": "Points Per Game",
+     "displayName": "Points Per Game",
+     "displayValue": "4.7",
+     "name": "avgPointsFor",
+     "shortDisplayName": "PPG",
+     "type": "avgpointsfor",
+     "value": 4.681818
+    },
+    {
+     "abbreviation": "DIFF",
+     "description": "Average Point Differential",
+     "displayName": "Average Point Differential",
+     "displayValue": "-0.5",
+     "name": "differential",
+     "shortDisplayName": "DIFF",
+     "type": "differential",
+     "value": -0.5
+    },
+    {
+     "abbreviation": "DPCT",
+     "description": "Division Winning Percentage",
+     "displayName": "Division Win Percentage",
+     "displayValue": "0.500",
+     "name": "divisionWinPercent",
+     "shortDisplayName": "DPCT",
+     "type": "divisionwinpercent",
+     "value": 0.5
+    },
+    {
+     "abbreviation": "GB",
+     "description": "Games Back",
+     "displayName": "Games Back",
+     "displayValue": "11.5",
+     "name": "gamesBehind",
+     "shortDisplayName": "GB",
+     "type": "gamesbehind",
+     "value": 11.5
+    },
+    {
+     "abbreviation": "GP",
+     "description": "Games Played",
+     "displayName": "Games Played",
+     "displayValue": "22",
+     "name": "gamesPlayed",
+     "shortDisplayName": "GP",
+     "type": "gamesplayed",
+     "value": 22.0
+    },
+    {
+     "abbreviation": "LPCT",
+     "description": "League Winning Percentage",
+     "displayName": "League Win Percentage",
+     "displayValue": "0.000",
+     "name": "leagueWinPercent",
+     "shortDisplayName": "LPCT",
+     "type": "leaguewinpercent",
+     "value": 0.0
+    },
+    {
+     "abbreviation": "L",
+     "description": "Losses",
+     "displayName": "Losses",
+     "displayValue": "17",
+     "name": "losses",
+     "shortDisplayName": "L",
+     "type": "losses",
+     "value": 17.0
+    },
+    {
+     "abbreviation": "SEED",
+     "description": "Projected seed in the NBA Playoffs, according to BPI",
+     "displayName": "Position",
+     "displayValue": "14",
+     "name": "playoffSeed",
+     "shortDisplayName": "POS",
+     "type": "playoffseed",
+     "value": 14.0
+    },
+    {
+     "abbreviation": "DIFF",
+     "description": "Point Differential",
+     "displayName": "Point Differential",
+     "displayValue": "-11",
+     "name": "pointDifferential",
+     "shortDisplayName": "DIFF",
+     "type": "pointdifferential",
+     "value": -11.0
+    },
+    {
+     "abbreviation": "PTS",
+     "description": "Total Points",
+     "displayName": "Points",
+     "displayValue": "-6.0",
+     "name": "points",
+     "shortDisplayName": "PTS",
+     "type": "points",
+     "value": -6.0
+    },
+    {
+     "abbreviation": "PA",
+     "description": "Total Points Against",
+     "displayName": "Points Against",
+     "displayValue": "114",
+     "name": "pointsAgainst",
+     "shortDisplayName": "PA",
+     "type": "pointsagainst",
+     "value": 114.0
+    },
+    {
+     "abbreviation": "PF",
+     "description": "Total Points For",
+     "displayName": "Points For",
+     "displayValue": "103",
+     "name": "pointsFor",
+     "shortDisplayName": "PF",
+     "type": "pointsfor",
+     "value": 103.0
+    },
+    {
+     "abbreviation": "STRK",
+     "description": "Current Streak",
+     "displayName": "Streak",
+     "displayValue": "L3",
+     "name": "streak",
+     "shortDisplayName": "STRK",
+     "type": "streak",
+     "value": -3.0
+    },
+    {
+     "abbreviation": "T",
+     "description": "Ties",
+     "displayName": "Ties",
+     "displayValue": "0",
+     "name": "ties",
+     "shortDisplayName": "T",
+     "type": "ties",
+     "value": 0.0
+    },
+    {
+     "abbreviation": "PCT",
+     "description": "Winning Percentage",
+     "displayName": "Win Percentage",
+     "displayValue": ".227",
+     "name": "winPercent",
+     "shortDisplayName": "PCT",
+     "type": "winpercent",
+     "value": 0.22727273
+    },
+    {
+     "abbreviation": "W",
+     "description": "Wins",
+     "displayName": "Wins",
+     "displayValue": "5",
+     "name": "wins",
+     "shortDisplayName": "W",
+     "type": "wins",
+     "value": 5.0
+    },
+    {
+     "abbreviation": "GA",
+     "description": "Games Ahead",
+     "displayName": "Games Ahead",
+     "displayValue": "-",
+     "name": "gamesAhead",
+     "shortDisplayName": "GA",
+     "type": "gamesahead",
+     "value": 0.0
+    }
+   ],
+   "summary": "5-17",
+   "type": "total",
+   "value": 0.22727272727272727
+  },
+  {
+   "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/events/401937107/competitions/401937107/competitors/30/records/33?lang=en&region=us",
+   "description": "Home Record",
+   "displayName": "Home",
+   "displayValue": "4-8",
+   "id": "33",
+   "name": "Home",
+   "shortDisplayName": "HOME",
+   "stats": [
+    {
+     "abbreviation": "W",
+     "description": "Wins",
+     "displayName": "Wins",
+     "displayValue": "4",
+     "name": "wins",
+     "shortDisplayName": "W",
+     "type": "wins",
+     "value": 4.0
+    },
+    {
+     "abbreviation": "L",
+     "description": "Losses",
+     "displayName": "Losses",
+     "displayValue": "8",
+     "name": "losses",
+     "shortDisplayName": "L",
+     "type": "losses",
+     "value": 8.0
+    },
+    {
+     "abbreviation": "T",
+     "description": "Ties",
+     "displayName": "Ties",
+     "displayValue": "0",
+     "name": "ties",
+     "shortDisplayName": "T",
+     "type": "ties",
+     "value": 0.0
+    },
+    {
+     "abbreviation": "PCT",
+     "description": "Winning Percentage",
+     "displayName": "Win Percentage",
+     "displayValue": ".333",
+     "name": "winPercent",
+     "shortDisplayName": "PCT",
+     "type": "winpercent",
+     "value": 0.3333333432674408
+    },
+    {
+     "abbreviation": "OTL",
+     "description": "Number of Overtime Losses",
+     "displayName": "Overtime Losses",
+     "displayValue": "0",
+     "name": "OTLosses",
+     "shortDisplayName": "OTL",
+     "type": "otlosses",
+     "value": 0.0
+    }
+   ],
+   "summary": "4-8",
+   "type": "home",
+   "value": 0.3333333333333333
+  },
+  {
+   "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/events/401937107/competitions/401937107/competitors/30/records/34?lang=en&region=us",
+   "description": "Away Record",
+   "displayName": "Road",
+   "displayValue": "1-9",
+   "id": "34",
+   "name": "Road",
+   "shortDisplayName": "AWAY",
+   "stats": [
+    {
+     "abbreviation": "W",
+     "description": "Wins",
+     "displayName": "Wins",
+     "displayValue": "1",
+     "name": "wins",
+     "shortDisplayName": "W",
+     "type": "wins",
+     "value": 1.0
+    },
+    {
+     "abbreviation": "L",
+     "description": "Losses",
+     "displayName": "Losses",
+     "displayValue": "9",
+     "name": "losses",
+     "shortDisplayName": "L",
+     "type": "losses",
+     "value": 9.0
+    },
+    {
+     "abbreviation": "T",
+     "description": "Ties",
+     "displayName": "Ties",
+     "displayValue": "0",
+     "name": "ties",
+     "shortDisplayName": "T",
+     "type": "ties",
+     "value": 0.0
+    },
+    {
+     "abbreviation": "PCT",
+     "description": "Winning Percentage",
+     "displayName": "Win Percentage",
+     "displayValue": ".100",
+     "name": "winPercent",
+     "shortDisplayName": "PCT",
+     "type": "winpercent",
+     "value": 0.10000000149011612
+    },
+    {
+     "abbreviation": "OTL",
+     "description": "Number of Overtime Losses",
+     "displayName": "Overtime Losses",
+     "displayValue": "1",
+     "name": "OTLosses",
+     "shortDisplayName": "OTL",
+     "type": "otlosses",
+     "value": 1.0
+    }
+   ],
+   "summary": "1-9",
+   "type": "road",
+   "value": 0.1
+  },
+  {
+   "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/events/401937107/competitions/401937107/competitors/30/records/60?lang=en&region=us",
+   "description": "Division Record",
+   "displayName": "DIV",
+   "displayValue": "3-3",
+   "id": "60",
+   "name": "vs. Div.",
+   "shortDisplayName": "DIV",
+   "stats": [
+    {
+     "abbreviation": "W",
+     "description": "Wins",
+     "displayName": "Wins",
+     "displayValue": "3",
+     "name": "wins",
+     "shortDisplayName": "W",
+     "type": "wins",
+     "value": 3.0
+    },
+    {
+     "abbreviation": "L",
+     "description": "Losses",
+     "displayName": "Losses",
+     "displayValue": "3",
+     "name": "losses",
+     "shortDisplayName": "L",
+     "type": "losses",
+     "value": 3.0
+    },
+    {
+     "abbreviation": "T",
+     "description": "Ties",
+     "displayName": "Ties",
+     "displayValue": "0",
+     "name": "ties",
+     "shortDisplayName": "T",
+     "type": "ties",
+     "value": 0.0
+    },
+    {
+     "abbreviation": "DPCT",
+     "description": "Division Winning Percentage",
+     "displayName": "Division Win Percentage",
+     "displayValue": "0.500",
+     "name": "divisionWinPercent",
+     "shortDisplayName": "DPCT",
+     "type": "divisionwinpercent",
+     "value": 0.5
+    },
+    {
+     "abbreviation": "OTL",
+     "description": "Number of Overtime Losses",
+     "displayName": "Overtime Losses",
+     "displayValue": "0",
+     "name": "OTLosses",
+     "shortDisplayName": "OTL",
+     "type": "otlosses",
+     "value": 0.0
+    }
+   ],
+   "summary": "3-3",
+   "type": "vsdiv",
+   "value": 0.5
+  },
+  {
+   "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/events/401937107/competitions/401937107/competitors/30/records/61?lang=en&region=us",
+   "description": "Conference Record",
+   "displayName": "CONF",
+   "displayValue": "0-0",
+   "id": "61",
+   "name": "vs. Conf.",
+   "shortDisplayName": "CONF",
+   "stats": [
+    {
+     "abbreviation": "W",
+     "description": "Wins",
+     "displayName": "Wins",
+     "displayValue": "0",
+     "name": "wins",
+     "shortDisplayName": "W",
+     "type": "wins",
+     "value": 0.0
+    },
+    {
+     "abbreviation": "L",
+     "description": "Losses",
+     "displayName": "Losses",
+     "displayValue": "0",
+     "name": "losses",
+     "shortDisplayName": "L",
+     "type": "losses",
+     "value": 0.0
+    },
+    {
+     "abbreviation": "T",
+     "description": "Ties",
+     "displayName": "Ties",
+     "displayValue": "0",
+     "name": "ties",
+     "shortDisplayName": "T",
+     "type": "ties",
+     "value": 0.0
+    },
+    {
+     "abbreviation": "LPCT",
+     "description": "League Winning Percentage",
+     "displayName": "League Win Percentage",
+     "displayValue": "0.000",
+     "name": "leagueWinPercent",
+     "shortDisplayName": "LPCT",
+     "type": "leaguewinpercent",
+     "value": 0.0
+    },
+    {
+     "abbreviation": "OTL",
+     "description": "Number of Overtime Losses",
+     "displayName": "Overtime Losses",
+     "displayValue": "0",
+     "name": "OTLosses",
+     "shortDisplayName": "OTL",
+     "type": "otlosses",
+     "value": 0.0
+    }
+   ],
+   "summary": "0-0",
+   "type": "vsconf"
+  }
+ ],
+ "pageCount": 1,
+ "pageIndex": 1,
+ "pageSize": 25
+}

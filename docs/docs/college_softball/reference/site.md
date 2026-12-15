@@ -7,7 +7,7 @@ toc_max_heading_level: 2
 ---
 # College softball — ESPN site API (v2)
 
-`sportsdataverse.baseball.college_softball` — 25 endpoints.
+`sportsdataverse.baseball.college_softball` — 24 endpoints.
 
 ## Team
 
@@ -31,15 +31,14 @@ toc_max_heading_level: 2
 |---|---|
 | [espn_college_softball_scoreboard](site/other.md#espn_college_softball_scoreboard) | Scoreboard. |
 | [espn_college_softball_summary](site/other.md#espn_college_softball_summary) | Summary. |
-| [espn_college_softball_calendar](site/other.md#espn_college_softball_calendar) | Calendar. |
+| [espn_college_softball_calendar](site/other.md#espn_college_softball_calendar) | Deprecated, removed in 0.4.0; use `espn_college_softball_league_calendar` instead. ESPN answers this league route with HTTP 404. |
 | [espn_college_softball_news](site/other.md#espn_college_softball_news) | News. |
 | [espn_college_softball_injuries](site/other.md#espn_college_softball_injuries) | Injuries. |
 | [espn_college_softball_transactions](site/other.md#espn_college_softball_transactions) | Transactions. |
 | [espn_college_softball_conferences](site/other.md#espn_college_softball_conferences) | Conferences. |
 | [espn_college_softball_statistics_league](site/other.md#espn_college_softball_statistics_league) | Statistics league. |
 | [espn_college_softball_draft](site/other.md#espn_college_softball_draft) | Draft. |
-| [espn_college_softball_player_info](site/other.md#espn_college_softball_player_info) | Athlete info. |
-| [espn_college_softball_player_bio](site/other.md#espn_college_softball_player_bio) | Athlete bio. |
+| [espn_college_softball_player_info](site/other.md#espn_college_softball_player_info) | Deprecated, removed in 0.4.0; use `espn_college_softball_player_core` instead. ESPN answers this athlete route with HTTP 404. |
 | [espn_college_softball_player_news](site/other.md#espn_college_softball_player_news) | Deprecated, removed in 0.4.0; use `espn_college_softball_player_overview` instead. ESPN answers this athlete route with no news of the athlete. The overview's … |
 | [espn_college_softball_standings](site/other.md#espn_college_softball_standings) | Standings. |
 | [espn_college_softball_rankings](site/other.md#espn_college_softball_rankings) | Rankings. |

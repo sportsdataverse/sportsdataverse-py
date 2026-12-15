@@ -1,0 +1,940 @@
+{
+ "awards": [
+  {
+   "displayCount": "4x",
+   "id": "45",
+   "league": "nba",
+   "name": "All-NBA 2nd Team",
+   "seasons": [
+    "2025",
+    "2021",
+    "2007",
+    "2005"
+   ]
+  },
+  {
+   "displayCount": "4x",
+   "id": "46",
+   "league": "nba",
+   "name": "All-NBA 3rd Team",
+   "seasons": [
+    "2024",
+    "2023",
+    "2022",
+    "2019"
+   ]
+  },
+  {
+   "displayCount": "1x",
+   "id": "377",
+   "league": "nba",
+   "name": "NBA Cup MVP",
+   "seasons": [
+    "2024"
+   ]
+  },
+  {
+   "displayCount": "1x",
+   "id": "378",
+   "league": "nba",
+   "name": "NBA Cup All-Tournament Team",
+   "seasons": [
+    "2024"
+   ]
+  },
+  {
+   "displayCount": "4x",
+   "id": "43",
+   "league": "nba",
+   "name": "Finals MVP",
+   "seasons": [
+    "2020",
+    "2016",
+    "2013",
+    "2012"
+   ]
+  },
+  {
+   "displayCount": "13x",
+   "id": "44",
+   "league": "nba",
+   "name": "All-NBA 1st Team",
+   "seasons": [
+    "2020",
+    "2018",
+    "2017",
+    "2016",
+    "2015",
+    "2014",
+    "2013",
+    "2012",
+    "2011",
+    "2010",
+    "2009",
+    "2008",
+    "2006"
+   ]
+  },
+  {
+   "displayCount": "3x",
+   "id": "53",
+   "league": "nba",
+   "name": "All-Star MVP",
+   "seasons": [
+    "2018",
+    "2008",
+    "2006"
+   ]
+  },
+  {
+   "displayCount": "1x",
+   "id": "50",
+   "league": "nba",
+   "name": "All-Defensive 2nd Team",
+   "seasons": [
+    "2014"
+   ]
+  },
+  {
+   "displayCount": "4x",
+   "id": "33",
+   "league": "nba",
+   "name": "MVP",
+   "seasons": [
+    "2013",
+    "2012",
+    "2010",
+    "2009"
+   ]
+  },
+  {
+   "displayCount": "5x",
+   "id": "49",
+   "league": "nba",
+   "name": "All-Defensive 1st Team",
+   "seasons": [
+    "2013",
+    "2012",
+    "2011",
+    "2010",
+    "2009"
+   ]
+  },
+  {
+   "displayCount": "1x",
+   "id": "35",
+   "league": "nba",
+   "name": "Rookie of the Year",
+   "seasons": [
+    "2004"
+   ]
+  },
+  {
+   "displayCount": "1x",
+   "id": "47",
+   "league": "nba",
+   "name": "All-Rookie 1st Team",
+   "seasons": [
+    "2004"
+   ]
+  }
+ ],
+ "teamHistory": [
+  {
+   "displayName": "Philadelphia 76ers",
+   "id": "20",
+   "isActive": true,
+   "links": [
+    {
+     "href": "https://www.espn.com/nba/team/_/name/phi/philadelphia-76ers",
+     "isExternal": false,
+     "isPremium": false,
+     "language": "en",
+     "rel": [
+      "clubhouse",
+      "desktop",
+      "team"
+     ],
+     "shortText": "Clubhouse",
+     "text": "Clubhouse"
+    },
+    {
+     "href": "https://www.espn.com/nba/team/roster/_/name/phi/philadelphia-76ers",
+     "isExternal": false,
+     "isPremium": false,
+     "language": "en",
+     "rel": [
+      "roster",
+      "desktop",
+      "team"
+     ],
+     "shortText": "Roster",
+     "text": "Roster"
+    },
+    {
+     "href": "sportscenter://x-callback-url/showClubhouse?uid=s:40~l:46~t:20&section=roster",
+     "isExternal": false,
+     "isPremium": false,
+     "language": "en",
+     "rel": [
+      "roster",
+      "sportscenter",
+      "app",
+      "team"
+     ],
+     "shortText": "Roster",
+     "text": "Roster"
+    },
+    {
+     "href": "https://www.espn.com/nba/team/stats/_/name/phi/philadelphia-76ers",
+     "isExternal": false,
+     "isPremium": false,
+     "language": "en",
+     "rel": [
+      "stats",
+      "desktop",
+      "team"
+     ],
+     "shortText": "Statistics",
+     "text": "Statistics"
+    },
+    {
+     "href": "sportscenter://x-callback-url/showClubhouse?uid=s:40~l:46~t:20&section=stats",
+     "isExternal": false,
+     "isPremium": false,
+     "language": "en",
+     "rel": [
+      "stats",
+      "sportscenter",
+      "app",
+      "team"
+     ],
+     "shortText": "Statistics",
+     "text": "Statistics"
+    },
+    {
+     "href": "https://www.espn.com/nba/team/schedule/_/name/phi",
+     "isExternal": false,
+     "isPremium": false,
+     "language": "en",
+     "rel": [
+      "schedule",
+      "desktop",
+      "team"
+     ],
+     "shortText": "Schedule",
+     "text": "Schedule"
+    },
+    {
+     "href": "sportscenter://x-callback-url/showClubhouse?uid=s:40~l:46~t:20&section=scores",
+     "isExternal": false,
+     "isPremium": false,
+     "language": "en",
+     "rel": [
+      "schedule",
+      "sportscenter",
+      "app",
+      "team"
+     ],
+     "shortText": "Schedule",
+     "text": "Schedule"
+    },
+    {
+     "href": "https://www.espn.com/nba/team/photos/_/name/phi",
+     "isExternal": false,
+     "isPremium": false,
+     "language": "en",
+     "rel": [
+      "photos",
+      "desktop",
+      "team"
+     ],
+     "shortText": "photos",
+     "text": "photos"
+    },
+    {
+     "href": "https://www.vividseats.com/philadelphia-76ers-tickets--sports-nba-basketball/performer/668?wsUser=717",
+     "isExternal": true,
+     "isPremium": false,
+     "language": "en",
+     "rel": [
+      "tickets",
+      "desktop",
+      "team"
+     ],
+     "shortText": "Tickets",
+     "text": "Tickets"
+    },
+    {
+     "href": "https://www.espn.com/nba/draft/teams/_/name/phi/philadelphia-76ers",
+     "isExternal": false,
+     "isPremium": true,
+     "language": "en",
+     "rel": [
+      "draftpicks",
+      "desktop",
+      "team"
+     ],
+     "shortText": "Draft Picks",
+     "text": "Draft Picks"
+    },
+    {
+     "href": "https://www.espn.com/nba/team/transactions/_/name/phi",
+     "isExternal": false,
+     "isPremium": false,
+     "language": "en",
+     "rel": [
+      "transactions",
+      "desktop",
+      "team"
+     ],
+     "shortText": "Transactions",
+     "text": "Transactions"
+    },
+    {
+     "href": "https://www.espn.com/nba/team/injuries/_/name/phi",
+     "isExternal": false,
+     "isPremium": false,
+     "language": "en",
+     "rel": [
+      "injuries",
+      "desktop",
+      "team"
+     ],
+     "shortText": "Injuries",
+     "text": "Injuries"
+    },
+    {
+     "href": "https://www.espn.com/nba/team/depth/_/name/phi",
+     "isExternal": false,
+     "isPremium": false,
+     "language": "en",
+     "rel": [
+      "depthchart",
+      "desktop",
+      "team"
+     ],
+     "shortText": "Depth Chart",
+     "text": "Depth Chart"
+    },
+    {
+     "href": "sportscenter://x-callback-url/showClubhouse?uid=s:40~l:46~t:20&section=depthchart",
+     "isExternal": false,
+     "isPremium": false,
+     "language": "en",
+     "rel": [
+      "depthchart",
+      "sportscenter",
+      "app",
+      "team"
+     ],
+     "shortText": "Depth Chart",
+     "text": "Depth Chart"
+    }
+   ],
+   "logo": "https://a.espncdn.com/i/teamlogos/nba/500/phi.png",
+   "logoDark": "https://a.espncdn.com/i/teamlogos/nba/500-dark/phi.png",
+   "seasonCount": "1",
+   "seasons": "2026-CURRENT",
+   "slug": "philadelphia-76ers",
+   "uid": "s:40~l:46~t:20"
+  },
+  {
+   "displayName": "Los Angeles Lakers",
+   "id": "13",
+   "isActive": true,
+   "links": [
+    {
+     "href": "https://www.espn.com/nba/team/_/name/lal/los-angeles-lakers",
+     "isExternal": false,
+     "isPremium": false,
+     "language": "en",
+     "rel": [
+      "clubhouse",
+      "desktop",
+      "team"
+     ],
+     "shortText": "Clubhouse",
+     "text": "Clubhouse"
+    },
+    {
+     "href": "https://www.espn.com/nba/team/roster/_/name/lal/los-angeles-lakers",
+     "isExternal": false,
+     "isPremium": false,
+     "language": "en",
+     "rel": [
+      "roster",
+      "desktop",
+      "team"
+     ],
+     "shortText": "Roster",
+     "text": "Roster"
+    },
+    {
+     "href": "sportscenter://x-callback-url/showClubhouse?uid=s:40~l:46~t:13&section=roster",
+     "isExternal": false,
+     "isPremium": false,
+     "language": "en",
+     "rel": [
+      "roster",
+      "sportscenter",
+      "app",
+      "team"
+     ],
+     "shortText": "Roster",
+     "text": "Roster"
+    },
+    {
+     "href": "https://www.espn.com/nba/team/stats/_/name/lal/los-angeles-lakers",
+     "isExternal": false,
+     "isPremium": false,
+     "language": "en",
+     "rel": [
+      "stats",
+      "desktop",
+      "team"
+     ],
+     "shortText": "Statistics",
+     "text": "Statistics"
+    },
+    {
+     "href": "sportscenter://x-callback-url/showClubhouse?uid=s:40~l:46~t:13&section=stats",
+     "isExternal": false,
+     "isPremium": false,
+     "language": "en",
+     "rel": [
+      "stats",
+      "sportscenter",
+      "app",
+      "team"
+     ],
+     "shortText": "Statistics",
+     "text": "Statistics"
+    },
+    {
+     "href": "https://www.espn.com/nba/team/schedule/_/name/lal",
+     "isExternal": false,
+     "isPremium": false,
+     "language": "en",
+     "rel": [
+      "schedule",
+      "desktop",
+      "team"
+     ],
+     "shortText": "Schedule",
+     "text": "Schedule"
+    },
+    {
+     "href": "sportscenter://x-callback-url/showClubhouse?uid=s:40~l:46~t:13&section=scores",
+     "isExternal": false,
+     "isPremium": false,
+     "language": "en",
+     "rel": [
+      "schedule",
+      "sportscenter",
+      "app",
+      "team"
+     ],
+     "shortText": "Schedule",
+     "text": "Schedule"
+    },
+    {
+     "href": "https://www.espn.com/nba/team/photos/_/name/lal",
+     "isExternal": false,
+     "isPremium": false,
+     "language": "en",
+     "rel": [
+      "photos",
+      "desktop",
+      "team"
+     ],
+     "shortText": "photos",
+     "text": "photos"
+    },
+    {
+     "href": "https://www.vividseats.com/los-angeles-lakers-tickets--sports-nba-basketball/performer/483?wsUser=717",
+     "isExternal": true,
+     "isPremium": false,
+     "language": "en",
+     "rel": [
+      "tickets",
+      "desktop",
+      "team"
+     ],
+     "shortText": "Tickets",
+     "text": "Tickets"
+    },
+    {
+     "href": "https://www.espn.com/nba/draft/teams/_/name/lal/los-angeles-lakers",
+     "isExternal": false,
+     "isPremium": true,
+     "language": "en",
+     "rel": [
+      "draftpicks",
+      "desktop",
+      "team"
+     ],
+     "shortText": "Draft Picks",
+     "text": "Draft Picks"
+    },
+    {
+     "href": "https://www.espn.com/nba/team/transactions/_/name/lal",
+     "isExternal": false,
+     "isPremium": false,
+     "language": "en",
+     "rel": [
+      "transactions",
+      "desktop",
+      "team"
+     ],
+     "shortText": "Transactions",
+     "text": "Transactions"
+    },
+    {
+     "href": "https://www.espn.com/nba/team/injuries/_/name/lal",
+     "isExternal": false,
+     "isPremium": false,
+     "language": "en",
+     "rel": [
+      "injuries",
+      "desktop",
+      "team"
+     ],
+     "shortText": "Injuries",
+     "text": "Injuries"
+    },
+    {
+     "href": "https://www.espn.com/nba/team/depth/_/name/lal",
+     "isExternal": false,
+     "isPremium": false,
+     "language": "en",
+     "rel": [
+      "depthchart",
+      "desktop",
+      "team"
+     ],
+     "shortText": "Depth Chart",
+     "text": "Depth Chart"
+    },
+    {
+     "href": "sportscenter://x-callback-url/showClubhouse?uid=s:40~l:46~t:13&section=depthchart",
+     "isExternal": false,
+     "isPremium": false,
+     "language": "en",
+     "rel": [
+      "depthchart",
+      "sportscenter",
+      "app",
+      "team"
+     ],
+     "shortText": "Depth Chart",
+     "text": "Depth Chart"
+    }
+   ],
+   "logo": "https://a.espncdn.com/i/teamlogos/nba/500/lal.png",
+   "logoDark": "https://a.espncdn.com/i/teamlogos/nba/500-dark/lal.png",
+   "seasonCount": "8",
+   "seasons": "2018-2026",
+   "slug": "los-angeles-lakers",
+   "uid": "s:40~l:46~t:13"
+  },
+  {
+   "displayName": "Cleveland Cavaliers",
+   "id": "5",
+   "isActive": true,
+   "links": [
+    {
+     "href": "https://www.espn.com/nba/team/_/name/cle/cleveland-cavaliers",
+     "isExternal": false,
+     "isPremium": false,
+     "language": "en",
+     "rel": [
+      "clubhouse",
+      "desktop",
+      "team"
+     ],
+     "shortText": "Clubhouse",
+     "text": "Clubhouse"
+    },
+    {
+     "href": "https://www.espn.com/nba/team/roster/_/name/cle/cleveland-cavaliers",
+     "isExternal": false,
+     "isPremium": false,
+     "language": "en",
+     "rel": [
+      "roster",
+      "desktop",
+      "team"
+     ],
+     "shortText": "Roster",
+     "text": "Roster"
+    },
+    {
+     "href": "sportscenter://x-callback-url/showClubhouse?uid=s:40~l:46~t:5&section=roster",
+     "isExternal": false,
+     "isPremium": false,
+     "language": "en",
+     "rel": [
+      "roster",
+      "sportscenter",
+      "app",
+      "team"
+     ],
+     "shortText": "Roster",
+     "text": "Roster"
+    },
+    {
+     "href": "https://www.espn.com/nba/team/stats/_/name/cle/cleveland-cavaliers",
+     "isExternal": false,
+     "isPremium": false,
+     "language": "en",
+     "rel": [
+      "stats",
+      "desktop",
+      "team"
+     ],
+     "shortText": "Statistics",
+     "text": "Statistics"
+    },
+    {
+     "href": "sportscenter://x-callback-url/showClubhouse?uid=s:40~l:46~t:5&section=stats",
+     "isExternal": false,
+     "isPremium": false,
+     "language": "en",
+     "rel": [
+      "stats",
+      "sportscenter",
+      "app",
+      "team"
+     ],
+     "shortText": "Statistics",
+     "text": "Statistics"
+    },
+    {
+     "href": "https://www.espn.com/nba/team/schedule/_/name/cle",
+     "isExternal": false,
+     "isPremium": false,
+     "language": "en",
+     "rel": [
+      "schedule",
+      "desktop",
+      "team"
+     ],
+     "shortText": "Schedule",
+     "text": "Schedule"
+    },
+    {
+     "href": "sportscenter://x-callback-url/showClubhouse?uid=s:40~l:46~t:5&section=scores",
+     "isExternal": false,
+     "isPremium": false,
+     "language": "en",
+     "rel": [
+      "schedule",
+      "sportscenter",
+      "app",
+      "team"
+     ],
+     "shortText": "Schedule",
+     "text": "Schedule"
+    },
+    {
+     "href": "https://www.espn.com/nba/team/photos/_/name/cle",
+     "isExternal": false,
+     "isPremium": false,
+     "language": "en",
+     "rel": [
+      "photos",
+      "desktop",
+      "team"
+     ],
+     "shortText": "photos",
+     "text": "photos"
+    },
+    {
+     "href": "https://www.vividseats.com/cleveland-cavaliers-tickets--sports-nba-basketball/performer/182?wsUser=717",
+     "isExternal": true,
+     "isPremium": false,
+     "language": "en",
+     "rel": [
+      "tickets",
+      "desktop",
+      "team"
+     ],
+     "shortText": "Tickets",
+     "text": "Tickets"
+    },
+    {
+     "href": "https://www.espn.com/nba/draft/teams/_/name/cle/cleveland-cavaliers",
+     "isExternal": false,
+     "isPremium": true,
+     "language": "en",
+     "rel": [
+      "draftpicks",
+      "desktop",
+      "team"
+     ],
+     "shortText": "Draft Picks",
+     "text": "Draft Picks"
+    },
+    {
+     "href": "https://www.espn.com/nba/team/transactions/_/name/cle",
+     "isExternal": false,
+     "isPremium": false,
+     "language": "en",
+     "rel": [
+      "transactions",
+      "desktop",
+      "team"
+     ],
+     "shortText": "Transactions",
+     "text": "Transactions"
+    },
+    {
+     "href": "https://www.espn.com/nba/team/injuries/_/name/cle",
+     "isExternal": false,
+     "isPremium": false,
+     "language": "en",
+     "rel": [
+      "injuries",
+      "desktop",
+      "team"
+     ],
+     "shortText": "Injuries",
+     "text": "Injuries"
+    },
+    {
+     "href": "https://www.espn.com/nba/team/depth/_/name/cle",
+     "isExternal": false,
+     "isPremium": false,
+     "language": "en",
+     "rel": [
+      "depthchart",
+      "desktop",
+      "team"
+     ],
+     "shortText": "Depth Chart",
+     "text": "Depth Chart"
+    },
+    {
+     "href": "sportscenter://x-callback-url/showClubhouse?uid=s:40~l:46~t:5&section=depthchart",
+     "isExternal": false,
+     "isPremium": false,
+     "language": "en",
+     "rel": [
+      "depthchart",
+      "sportscenter",
+      "app",
+      "team"
+     ],
+     "shortText": "Depth Chart",
+     "text": "Depth Chart"
+    }
+   ],
+   "logo": "https://a.espncdn.com/i/teamlogos/nba/500/cle.png",
+   "logoDark": "https://a.espncdn.com/i/teamlogos/nba/500-dark/cle.png",
+   "seasonCount": "11",
+   "seasons": "2003-2010, 2014-2018",
+   "slug": "cleveland-cavaliers",
+   "uid": "s:40~l:46~t:5"
+  },
+  {
+   "displayName": "Miami Heat",
+   "id": "14",
+   "isActive": true,
+   "links": [
+    {
+     "href": "https://www.espn.com/nba/team/_/name/mia/miami-heat",
+     "isExternal": false,
+     "isPremium": false,
+     "language": "en",
+     "rel": [
+      "clubhouse",
+      "desktop",
+      "team"
+     ],
+     "shortText": "Clubhouse",
+     "text": "Clubhouse"
+    },
+    {
+     "href": "https://www.espn.com/nba/team/roster/_/name/mia/miami-heat",
+     "isExternal": false,
+     "isPremium": false,
+     "language": "en",
+     "rel": [
+      "roster",
+      "desktop",
+      "team"
+     ],
+     "shortText": "Roster",
+     "text": "Roster"
+    },
+    {
+     "href": "sportscenter://x-callback-url/showClubhouse?uid=s:40~l:46~t:14&section=roster",
+     "isExternal": false,
+     "isPremium": false,
+     "language": "en",
+     "rel": [
+      "roster",
+      "sportscenter",
+      "app",
+      "team"
+     ],
+     "shortText": "Roster",
+     "text": "Roster"
+    },
+    {
+     "href": "https://www.espn.com/nba/team/stats/_/name/mia/miami-heat",
+     "isExternal": false,
+     "isPremium": false,
+     "language": "en",
+     "rel": [
+      "stats",
+      "desktop",
+      "team"
+     ],
+     "shortText": "Statistics",
+     "text": "Statistics"
+    },
+    {
+     "href": "sportscenter://x-callback-url/showClubhouse?uid=s:40~l:46~t:14&section=stats",
+     "isExternal": false,
+     "isPremium": false,
+     "language": "en",
+     "rel": [
+      "stats",
+      "sportscenter",
+      "app",
+      "team"
+     ],
+     "shortText": "Statistics",
+     "text": "Statistics"
+    },
+    {
+     "href": "https://www.espn.com/nba/team/schedule/_/name/mia",
+     "isExternal": false,
+     "isPremium": false,
+     "language": "en",
+     "rel": [
+      "schedule",
+      "desktop",
+      "team"
+     ],
+     "shortText": "Schedule",
+     "text": "Schedule"
+    },
+    {
+     "href": "sportscenter://x-callback-url/showClubhouse?uid=s:40~l:46~t:14&section=scores",
+     "isExternal": false,
+     "isPremium": false,
+     "language": "en",
+     "rel": [
+      "schedule",
+      "sportscenter",
+      "app",
+      "team"
+     ],
+     "shortText": "Schedule",
+     "text": "Schedule"
+    },
+    {
+     "href": "https://www.espn.com/nba/team/photos/_/name/mia",
+     "isExternal": false,
+     "isPremium": false,
+     "language": "en",
+     "rel": [
+      "photos",
+      "desktop",
+      "team"
+     ],
+     "shortText": "photos",
+     "text": "photos"
+    },
+    {
+     "href": "https://www.vividseats.com/miami-heat-tickets--sports-nba-basketball/performer/533?wsUser=717",
+     "isExternal": true,
+     "isPremium": false,
+     "language": "en",
+     "rel": [
+      "tickets",
+      "desktop",
+      "team"
+     ],
+     "shortText": "Tickets",
+     "text": "Tickets"
+    },
+    {
+     "href": "https://www.espn.com/nba/draft/teams/_/name/mia/miami-heat",
+     "isExternal": false,
+     "isPremium": true,
+     "language": "en",
+     "rel": [
+      "draftpicks",
+      "desktop",
+      "team"
+     ],
+     "shortText": "Draft Picks",
+     "text": "Draft Picks"
+    },
+    {
+     "href": "https://www.espn.com/nba/team/transactions/_/name/mia",
+     "isExternal": false,
+     "isPremium": false,
+     "language": "en",
+     "rel": [
+      "transactions",
+      "desktop",
+      "team"
+     ],
+     "shortText": "Transactions",
+     "text": "Transactions"
+    },
+    {
+     "href": "https://www.espn.com/nba/team/injuries/_/name/mia",
+     "isExternal": false,
+     "isPremium": false,
+     "language": "en",
+     "rel": [
+      "injuries",
+      "desktop",
+      "team"
+     ],
+     "shortText": "Injuries",
+     "text": "Injuries"
+    },
+    {
+     "href": "https://www.espn.com/nba/team/depth/_/name/mia",
+     "isExternal": false,
+     "isPremium": false,
+     "language": "en",
+     "rel": [
+      "depthchart",
+      "desktop",
+      "team"
+     ],
+     "shortText": "Depth Chart",
+     "text": "Depth Chart"
+    },
+    {
+     "href": "sportscenter://x-callback-url/showClubhouse?uid=s:40~l:46~t:14&section=depthchart",
+     "isExternal": false,
+     "isPremium": false,
+     "language": "en",
+     "rel": [
+      "depthchart",
+      "sportscenter",
+      "app",
+      "team"
+     ],
+     "shortText": "Depth Chart",
+     "text": "Depth Chart"
+    }
+   ],
+   "logo": "https://a.espncdn.com/i/teamlogos/nba/500/mia.png",
+   "logoDark": "https://a.espncdn.com/i/teamlogos/nba/500-dark/mia.png",
+   "seasonCount": "4",
+   "seasons": "2010-2014",
+   "slug": "miami-heat",
+   "uid": "s:40~l:46~t:14"
+  }
+ ]
+}

@@ -55,12 +55,14 @@ _PER_LEAGUE = {
 }
 # One recorded capture per parser, for every league without its own recording.
 _DEFAULT = {
+    "parse_athlete_bio": "athlete_bio_nba",
     "parse_athlete_career_stats": "athlete_career_stats_nba",
     "parse_athlete_eventlog": "athlete_eventlog_nba",
     "parse_athlete_gamelog": "athlete_gamelog_nba",
     "parse_athlete_overview": "athlete_overview_nba",
     "parse_athlete_splits": "athlete_splits_nba",
     "parse_athlete_stats": "athlete_stats_nba",
+    "parse_athlete_vs_athlete": "athlete_vs_athlete_mlb",
     "parse_coaches": "season_coaches_nba",
     "parse_core_leaders": "season_type_leaders_nba",
     "parse_draft": "season_draft_nba",
@@ -71,6 +73,7 @@ _DEFAULT = {
     "parse_fpi": "fpi_nba",
     "parse_groups": "conferences_nba",
     "parse_items": "seasons_nba",
+    "parse_league_calendar": "league_calendar_nba",
     "parse_single_entity": "team_core_nba",
     "parse_transactions": "transactions_nba",
     "parse_weekly_powerindex": "season_week_powerindex_nfl",
@@ -78,6 +81,7 @@ _DEFAULT = {
     "parse_leaders": "leaders_nba",
     "parse_news": "news_nba",
     "parse_rankings": "rankings_cfb",
+    "parse_season_qbr": "season_qbr_nfl",
     "parse_scoreboard": "scoreboard_nba",
     "parse_standings": "standings_nba",
     "parse_summary": "summary_nba",

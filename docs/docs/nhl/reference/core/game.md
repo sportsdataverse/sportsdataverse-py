@@ -1,11 +1,11 @@
 ---
-title: "NHL — ESPN core API (v2) — Game: competition–situation"
-sidebar_label: "Game: competition–situation"
+title: "NHL — ESPN core API (v2) — Game: competition–play"
+sidebar_label: "Game: competition–play"
 sidebar_position: 1
-description: "NHL — ESPN core API (v2) — Game: competition–situation — function reference in sdv-py, the SportsDataverse Python package."
+description: "NHL — ESPN core API (v2) — Game: competition–play — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---
-# NHL — ESPN core API (v2) — Game: competition–situation
+# NHL — ESPN core API (v2) — Game: competition–play
 
 ## espn_nhl_game_competition
 
@@ -358,11 +358,11 @@ espn_nhl_game_team_statistics(event_id='401584793', team_id='4')
 
 ## espn_nhl_game_team_record
 
-Event competitor record.
+A team's records going into one game (overall, home, road, ...): one row per record.
 
-**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/events/{event_id}/competitions/{cid}/competitors/{team_id}/record`
+**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/events/{event_id}/competitions/{cid}/competitors/{team_id}/records`
 
-**Valid URL:** [https://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/events/401584793/competitions/401584793/competitors/4/record](https://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/events/401584793/competitions/401584793/competitors/4/record)
+**Valid URL:** [https://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/events/401892894/competitions/401892894/competitors/2/records](https://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/events/401892894/competitions/401892894/competitors/2/records)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
@@ -372,9 +372,24 @@ Event competitor record.
 
 ### Returns {#espn_nhl_game_team_record-returns}
 
-**`return_parsed=True`** (default) — the output of `parse_single_entity`; pass `return_as_pandas=True` for a `pandas.DataFrame`.
+**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
 
-No returns table is published for this endpoint: no capture: 404 in nba, nfl, mlb, nhl, wnba, cfb, mbb, wbb with the documented example arguments (2026-10-07).
+| col_name | type | description |
+|---|---|---|
+| `$ref` | String | Core v2 URL of this record. |
+| `abbreviation` | String | Short label of the record (e.g., "Game", "Home"). |
+| `description` | String | ESPN's description of the record (e.g., "Overall Record"). |
+| `display_name` | String | Full name of the record (e.g., "Record Year To Date"). |
+| `display_value` | String | The record as ESPN displays it, wins-losses (e.g., "5-17"). |
+| `id` | Int64 | ESPN record id (e.g., 900 for the overall record). |
+| `name` | String | ESPN record key (e.g., "overall", "home", "road"). |
+| `short_display_name` | String | Short name of the record (e.g., "YTD"). |
+| `stats` | String | JSON-encoded list of the record's stats (wins, losses, overtime losses, win percent, ...). |
+| `summary` | String | The record as a wins-losses string (e.g., "5-17"). |
+| `type` | String | ESPN record type (e.g., "total", "home", "road"). |
+| `value` | Float64 | The record's win fraction (wins over games). |
+| `count` | Int64 | Number of records ESPN lists for the team in this game, across every page. |
+| `page_count` | Int64 | Number of pages at the requested page size. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -389,7 +404,7 @@ No returns table is published for this endpoint: no capture: 404 in nba, nfl, ml
 ### Example {#espn_nhl_game_team_record-example}
 
 ```python
-espn_nhl_game_team_record(event_id='401584793', team_id='4')
+espn_nhl_game_team_record(event_id='401892894', team_id='2')
 ```
 
 ## espn_nhl_game_team_leaders
@@ -857,54 +872,4 @@ No returns table is published for this endpoint: parser: parse_items returns no 
 
 ```python
 espn_nhl_game_play_personnel(event_id='401584793', play_id='1')
-```
-
-## espn_nhl_game_situation
-
-Event situation.
-
-**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/events/{event_id}/competitions/{cid}/situation`
-
-**Valid URL:** [https://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/events/401584793/competitions/401584793/situation](https://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/events/401584793/competitions/401584793/situation)
-
-| API Parameter | Python | Pattern | Required | Nullable | Description |
-|---|---|:---:|:---:|:---:|---|
-| `event_id` | `event_id` |  | `Y` |  | event_id path parameter. |
-| `cid` | `cid` |  |  | `Y` | cid path parameter. |
-
-### Returns {#espn_nhl_game_situation-returns}
-
-**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
-
-| col_name | type | description |
-|---|---|---|
-| `$ref` | String | URL of the ESPN Core API event situation resource for this game, which holds the live foul, timeout and last-play state. |
-| `away_fouls_bonus_state` | String | Foul bonus status of the away team in the current period (e.g., "DOUBLE"). |
-| `away_fouls_fouls_to_give` | Int64 | Number of team fouls the away team can still commit in the current period before the opponent is awarded bonus free throws. |
-| `away_fouls_team_fouls` | Int64 | Total team fouls committed by the away team over the game so far. |
-| `away_fouls_team_fouls_current` | Int64 | Team fouls committed by the away team in the current period. |
-| `away_timeouts_timeouts_current` | Int64 | Away team's timeouts value that ESPN reports as current (the payload's timeouts.current). |
-| `away_timeouts_timeouts_remaining_current` | Int64 | Number of timeouts the away team has remaining in the current period. |
-| `home_fouls_bonus_state` | String | Foul bonus status of the home team in the current period (e.g., "DOUBLE"). |
-| `home_fouls_fouls_to_give` | Int64 | Number of team fouls the home team can still commit in the current period before the opponent is awarded bonus free throws. |
-| `home_fouls_team_fouls` | Int64 | Total team fouls committed by the home team over the game so far. |
-| `home_fouls_team_fouls_current` | Int64 | Team fouls committed by the home team in the current period. |
-| `home_timeouts_timeouts_current` | Int64 | Home team's timeouts value that ESPN reports as current (the payload's timeouts.current). |
-| `home_timeouts_timeouts_remaining_current` | Int64 | Number of timeouts the home team has remaining in the current period. |
-| `last_play_$ref` | String | URL of the ESPN Core API play resource for the most recent play in the game. |
-
-**`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
-
-### Raises {#espn_nhl_game_situation-raises}
-
-| Exception | Description |
-|---|---|
-| `NoDataError` | The host answered 404 -- the requested resource does not exist. |
-| `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
-| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
-
-### Example {#espn_nhl_game_situation-example}
-
-```python
-espn_nhl_game_situation(event_id='401584793')
 ```

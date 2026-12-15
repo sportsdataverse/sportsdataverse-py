@@ -7,7 +7,7 @@ toc_max_heading_level: 2
 ---
 # Women's college basketball — ESPN site API (v2)
 
-`sportsdataverse.wbb` — 25 endpoints.
+`sportsdataverse.wbb` — 24 endpoints.
 
 ## Team
 
@@ -31,15 +31,14 @@ toc_max_heading_level: 2
 |---|---|
 | [espn_wbb_scoreboard](site/other.md#espn_wbb_scoreboard) | Scoreboard. |
 | [espn_wbb_summary](site/other.md#espn_wbb_summary) | Summary. |
-| [espn_wbb_calendar_site](site/other.md#espn_wbb_calendar_site) | Calendar. |
+| [espn_wbb_calendar_site](site/other.md#espn_wbb_calendar_site) | Deprecated, removed in 0.4.0; use `espn_wbb_league_calendar` instead. ESPN answers this league route with HTTP 404. |
 | [espn_wbb_news](site/other.md#espn_wbb_news) | News. |
 | [espn_wbb_injuries](site/other.md#espn_wbb_injuries) | Injuries. |
 | [espn_wbb_transactions](site/other.md#espn_wbb_transactions) | Transactions. |
 | [espn_wbb_conferences](site/other.md#espn_wbb_conferences) | Conferences. |
 | [espn_wbb_statistics_league](site/other.md#espn_wbb_statistics_league) | Statistics league. |
 | [espn_wbb_draft](site/other.md#espn_wbb_draft) | Draft. |
-| [espn_wbb_player_info](site/other.md#espn_wbb_player_info) | Athlete info. |
-| [espn_wbb_player_bio](site/other.md#espn_wbb_player_bio) | Athlete bio. |
+| [espn_wbb_player_info](site/other.md#espn_wbb_player_info) | Deprecated, removed in 0.4.0; use `espn_wbb_player_core` instead. ESPN answers this athlete route with HTTP 404. |
 | [espn_wbb_player_news](site/other.md#espn_wbb_player_news) | Deprecated, removed in 0.4.0; use `espn_wbb_player_overview` instead. ESPN answers this athlete route with no news of the athlete. The overview's parsed frame … |
 | [espn_wbb_standings_site](site/other.md#espn_wbb_standings_site) | Standings. |
 | [espn_wbb_rankings](site/other.md#espn_wbb_rankings) | Rankings. |

@@ -1,0 +1,556 @@
+{
+ "$ref": "http://sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/athletes/39832/vsathlete/32081?lang=en&region=us",
+ "athlete": {
+  "$ref": "http://sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/athletes/39832?lang=en&region=us"
+ },
+ "opposingAthlete": {
+  "$ref": "http://sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/athletes/32081?lang=en&region=us"
+ },
+ "splits": {
+  "abbreviation": "bvp",
+  "categories": [
+   {
+    "abbreviation": "b",
+    "displayName": "Batting",
+    "name": "batting",
+    "shortDisplayName": "Batting",
+    "stats": [
+     {
+      "abbreviation": "GP",
+      "description": "Games Played",
+      "displayName": "Games Played",
+      "displayValue": "0",
+      "name": "gamesPlayed",
+      "shortDisplayName": "GP",
+      "value": 0.0
+     },
+     {
+      "abbreviation": "G",
+      "description": "The number of games played by a team.",
+      "displayName": "Team Games Played",
+      "displayValue": "0",
+      "name": "teamGamesPlayed",
+      "shortDisplayName": "G",
+      "value": 0.0
+     },
+     {
+      "abbreviation": "HBP",
+      "description": "The number of times a player has been by a pitch.",
+      "displayName": "Hit By Pitch",
+      "displayValue": "0",
+      "name": "hitByPitch",
+      "shortDisplayName": "HBP",
+      "value": 0.0
+     },
+     {
+      "abbreviation": "GO",
+      "description": "The number of ground outs made by a player or team.",
+      "displayName": "Ground Balls",
+      "displayValue": "6",
+      "name": "groundBalls",
+      "shortDisplayName": "GO",
+      "value": 6.0
+     },
+     {
+      "abbreviation": "SO",
+      "description": "The number of times a player strikes out.",
+      "displayName": "Strikeouts",
+      "displayValue": "9",
+      "name": "strikeouts",
+      "shortDisplayName": "K",
+      "value": 9.0
+     },
+     {
+      "abbreviation": "RBI",
+      "description": "The number of runs scored by a batter's play.",
+      "displayName": "Runs Batted In",
+      "displayValue": "3",
+      "name": "RBIs",
+      "shortDisplayName": "RBI",
+      "value": 3.0
+     },
+     {
+      "abbreviation": "SH",
+      "description": "The number of sacrifice bunts that allow baserunners to advance",
+      "displayName": "Sacrifice Hit",
+      "displayValue": "0",
+      "name": "sacHits",
+      "shortDisplayName": "SH",
+      "value": 0.0
+     },
+     {
+      "abbreviation": "H",
+      "description": "The number of hits.",
+      "displayName": "Hits",
+      "displayValue": "4",
+      "name": "hits",
+      "shortDisplayName": "H",
+      "value": 4.0
+     },
+     {
+      "abbreviation": "SB",
+      "description": "The number of bases stolen.",
+      "displayName": "Stolen Bases",
+      "displayValue": "0",
+      "name": "stolenBases",
+      "shortDisplayName": "SB",
+      "value": 0.0
+     },
+     {
+      "abbreviation": "BB",
+      "description": "The number of times a batter reaches base on four balls",
+      "displayName": "Walks",
+      "displayValue": "1",
+      "name": "walks",
+      "shortDisplayName": "BB",
+      "value": 1.0
+     },
+     {
+      "abbreviation": "CI",
+      "description": "Catcher Interference",
+      "displayName": "Catcher Interference",
+      "displayValue": "0",
+      "name": "catcherInterference",
+      "shortDisplayName": "CI",
+      "value": 0.0
+     },
+     {
+      "abbreviation": "R",
+      "description": "The number of runs scored.",
+      "displayName": "Runs",
+      "displayValue": "1",
+      "name": "runs",
+      "shortDisplayName": "R",
+      "value": 1.0
+     },
+     {
+      "abbreviation": "GIDP",
+      "description": "The number of times a batter grounds into a double play.",
+      "displayName": "Ground Into Double Play",
+      "displayValue": "0",
+      "name": "GIDPs",
+      "shortDisplayName": "GIDP",
+      "value": 0.0
+     },
+     {
+      "abbreviation": "SF",
+      "description": "The number of times a batter advances a runner with a fly out.",
+      "displayName": "Sacrifice Flies",
+      "displayValue": "0",
+      "name": "sacFlies",
+      "shortDisplayName": "SF",
+      "value": 0.0
+     },
+     {
+      "abbreviation": "AB",
+      "description": "The number of times a batter comes up to bat not counting walks and sacrifices.",
+      "displayName": "At Bats",
+      "displayValue": "30",
+      "name": "atBats",
+      "shortDisplayName": "AB",
+      "value": 30.0
+     },
+     {
+      "abbreviation": "HR",
+      "description": "The number of hits that allowed the batter to round the bases and score without the aid of an error of the defense.",
+      "displayName": "Home Runs",
+      "displayValue": "1",
+      "name": "homeRuns",
+      "shortDisplayName": "HR",
+      "value": 1.0
+     },
+     {
+      "abbreviation": "GSHR",
+      "description": "The number of hits that allowed the batter and 3 of his teammates to round the bases and score without the aid of an error of the defense.",
+      "displayName": "Grand Slam Home Runs",
+      "displayValue": "0",
+      "name": "grandSlamHomeRuns",
+      "shortDisplayName": "GSHR",
+      "value": 0.0
+     },
+     {
+      "abbreviation": "LOB",
+      "description": "The number runners remain on base after the batter makes an out at the plate.",
+      "displayName": "Runners Left On Base",
+      "displayValue": "0",
+      "name": "runnersLeftOnBase",
+      "shortDisplayName": "LOB",
+      "value": 0.0
+     },
+     {
+      "abbreviation": "3B",
+      "description": "The number of hits that result in the batter reaching 3rd base without the aid of an error.",
+      "displayName": "Triples",
+      "displayValue": "0",
+      "name": "triples",
+      "shortDisplayName": "3B",
+      "value": 0.0
+     },
+     {
+      "abbreviation": "GW RBI",
+      "description": "The number of times a batter has a RBI that results in the batter's team winning the game.",
+      "displayName": "Game Winning RBIs",
+      "displayValue": "1",
+      "name": "gameWinningRBIs",
+      "shortDisplayName": "GW RBI",
+      "value": 1.0
+     },
+     {
+      "abbreviation": "IBB",
+      "description": "The number of times that a batter is walked by four intentionally thrown balls by the pitcher.",
+      "displayName": "Intentional Walks",
+      "displayValue": "0",
+      "name": "intentionalWalks",
+      "shortDisplayName": "IBB",
+      "value": 0.0
+     },
+     {
+      "abbreviation": "2B",
+      "description": "The number of times that a batter reaches second base as the result of a hit without an error being committed.",
+      "displayName": "Doubles",
+      "displayValue": "1",
+      "name": "doubles",
+      "shortDisplayName": "2B",
+      "value": 1.0
+     },
+     {
+      "abbreviation": "FO",
+      "description": "The number of time a batter flies out.",
+      "displayName": "Fly Balls",
+      "displayValue": "15",
+      "name": "flyBalls",
+      "shortDisplayName": "FO",
+      "value": 15.0
+     },
+     {
+      "abbreviation": "CS",
+      "description": "The number of times that a baserunner attempts to steal a base but is thrown out.",
+      "displayName": "Caught Stealing",
+      "displayValue": "0",
+      "name": "caughtStealing",
+      "shortDisplayName": "CS",
+      "value": 0.0
+     },
+     {
+      "abbreviation": "P",
+      "description": "The number of pitches faced.",
+      "displayName": "Pitches",
+      "displayValue": "126",
+      "name": "pitches",
+      "shortDisplayName": "P",
+      "value": 126.0
+     },
+     {
+      "abbreviation": "GS",
+      "description": "The number of games that a batter starts.",
+      "displayName": "Games Started",
+      "displayValue": "10",
+      "name": "gamesStarted",
+      "shortDisplayName": "GS",
+      "value": 10.0
+     },
+     {
+      "abbreviation": "PAB",
+      "description": "The number of times a batter has come in off the bench to pinch hit for another batter.",
+      "displayName": "Pinch At Bats",
+      "displayValue": "0",
+      "name": "pinchAtBats",
+      "shortDisplayName": "PAB",
+      "value": 0.0
+     },
+     {
+      "abbreviation": "PH",
+      "description": "The number of times a batter has in off the bench to pinch hit for another batter and gotten a hit.",
+      "displayName": "Pinch Hits",
+      "displayValue": "0",
+      "name": "pinchHits",
+      "shortDisplayName": "PH",
+      "value": 0.0
+     },
+     {
+      "abbreviation": "RTG",
+      "description": "Player Rating",
+      "displayName": "Player Rating",
+      "displayValue": "0.0",
+      "name": "playerRating",
+      "shortDisplayName": "RTG",
+      "value": 0.0
+     },
+     {
+      "abbreviation": "QUAL",
+      "description": "Whether a batter is qualified in terms of at bats",
+      "displayName": "Is Qualified",
+      "displayValue": "0",
+      "name": "isQualified",
+      "shortDisplayName": "QUAL",
+      "value": 0.0
+     },
+     {
+      "abbreviation": "QUAL STL",
+      "description": "Whether a player is qualified in number of stolen base attempts.",
+      "displayName": "Is Qualified In Steals",
+      "displayValue": "0",
+      "name": "isQualifiedSteals",
+      "shortDisplayName": "QUAL STL",
+      "value": 0.0
+     },
+     {
+      "abbreviation": "TB",
+      "description": "The number of bases calculated as 1 for a 1B, 2 for a 2B, 3 for a 3B and 4 for a HR.",
+      "displayName": "Total Bases",
+      "displayValue": "8",
+      "name": "totalBases",
+      "shortDisplayName": "TB",
+      "value": 8.0
+     },
+     {
+      "abbreviation": "PA",
+      "description": "The number of times a batter comes up to bat.",
+      "displayName": "Plate Appearances",
+      "displayValue": "31",
+      "name": "plateAppearances",
+      "shortDisplayName": "PA",
+      "value": 31.0
+     },
+     {
+      "abbreviation": "PROJ HR",
+      "description": "The number of home runs is expected to accumulate.",
+      "displayName": "Projected Home Runs",
+      "displayValue": "0.0",
+      "name": "projectedHomeRuns",
+      "shortDisplayName": "PROJ HR",
+      "value": 0.0
+     },
+     {
+      "abbreviation": "XBH",
+      "description": "The number of hits that are greater than singles.",
+      "displayName": "Extra Base Hits",
+      "displayValue": "2",
+      "name": "extraBaseHits",
+      "shortDisplayName": "XBH",
+      "value": 2.0
+     },
+     {
+      "abbreviation": "RC",
+      "description": "The estimate of how many runs a player has created.",
+      "displayName": "Runs Created",
+      "displayValue": "0.8",
+      "name": "runsCreated",
+      "shortDisplayName": "RC",
+      "value": 0.84052277
+     },
+     {
+      "abbreviation": "AVG",
+      "description": "The average number of times the batter reached successfully on base due to a hit: hits / atBats",
+      "displayName": "Batting Average",
+      "displayValue": ".133",
+      "name": "avg",
+      "shortDisplayName": "AVG",
+      "value": 0.13333334
+     },
+     {
+      "abbreviation": "PH%",
+      "description": "The batting when a batter pinch hits.",
+      "displayName": "Pinch Hit Average",
+      "displayValue": ".000",
+      "name": "pinchAvg",
+      "shortDisplayName": "PH%",
+      "value": 0.0
+     },
+     {
+      "abbreviation": "SLG",
+      "description": "Slugging percentage is a metric that is meant to measuring how many bases the hitter safely advances to after making contact with the ball: (totalBases / atBats)",
+      "displayName": "Slugging Percentage",
+      "displayValue": ".267",
+      "name": "slugAvg",
+      "shortDisplayName": "SLG",
+      "value": 0.26666668
+     },
+     {
+      "abbreviation": "SECA",
+      "description": "The average of extra bases gained via hits, walks and stolen bases versus at bats.",
+      "displayName": "Secondary Average",
+      "displayValue": ".167",
+      "name": "secondaryAvg",
+      "shortDisplayName": "SECA",
+      "value": 0.16666667
+     },
+     {
+      "abbreviation": "OBP",
+      "description": "The ratio of the number of times the batter reached base per plate appearnce: (hits + walks + hbp / plateAppearances)",
+      "displayName": "On Base Percentage",
+      "displayValue": ".161",
+      "name": "onBasePct",
+      "shortDisplayName": "OBP",
+      "value": 0.16129032
+     },
+     {
+      "abbreviation": "OPS",
+      "description": "The average calculated by adding up on-base percentage and slugging percentage.",
+      "displayName": "OBP Pct + SLG Pct",
+      "displayValue": ".428",
+      "name": "OPS",
+      "shortDisplayName": "OPS",
+      "value": 0.427957
+     },
+     {
+      "abbreviation": "GO/FO",
+      "description": "The ratio of ground outs to fly outs.",
+      "displayName": "Ground To Fly Ball Ratio",
+      "displayValue": "0.4",
+      "name": "groundToFlyRatio",
+      "shortDisplayName": "GO/FO",
+      "value": 0.4
+     },
+     {
+      "abbreviation": "RC/27",
+      "description": "The estimated number of runs created per 27 outs played.",
+      "displayName": "Runs Created Per 27 Outs",
+      "displayValue": "0.9",
+      "name": "runsCreatedPer27Outs",
+      "shortDisplayName": "RC/27",
+      "value": 0.87285054
+     },
+     {
+      "abbreviation": "RTG",
+      "description": "Batter Rating",
+      "displayName": "Batter Rating",
+      "displayValue": "17.0",
+      "name": "batterRating",
+      "shortDisplayName": "RTG",
+      "value": 17.0
+     },
+     {
+      "abbreviation": "AB/HR",
+      "description": "The ratio of at bats per home run hit.",
+      "displayName": "At Bats Per Home Run",
+      "displayValue": "30.0",
+      "name": "atBatsPerHomeRun",
+      "shortDisplayName": "AB/HR",
+      "value": 30.0
+     },
+     {
+      "abbreviation": "SB%",
+      "description": "The percentage of stolen bases successfully stolen by a baserunner.",
+      "displayName": "Stolen Base Percentage",
+      "displayValue": "0.00",
+      "name": "stolenBasePct",
+      "shortDisplayName": "SB%",
+      "value": 0.0
+     },
+     {
+      "abbreviation": "P/PA",
+      "description": "The average number of pitches a batter sees per plate appearance.",
+      "displayName": "Pitches Per Plate Appearance",
+      "displayValue": "4.06",
+      "name": "pitchesPerPlateAppearance",
+      "shortDisplayName": "P/PA",
+      "value": 4.064516
+     },
+     {
+      "abbreviation": "ISOP",
+      "description": "The measure of a batter's ability to hit for extra bases, calculated by subtracting batting average from slugging percentage.",
+      "displayName": "Isolated Power",
+      "displayValue": ".133",
+      "name": "isolatedPower",
+      "shortDisplayName": "ISOP",
+      "value": 0.13333334
+     },
+     {
+      "abbreviation": "BB/K",
+      "description": "The number of walks to the number of strikeouts by a batter.",
+      "displayName": "Walk To Strikeout Ratio",
+      "displayValue": "0.11",
+      "name": "walkToStrikeoutRatio",
+      "shortDisplayName": "BB/K",
+      "value": 0.11111111
+     },
+     {
+      "abbreviation": "BB/PA",
+      "description": "The ratio of walks to plate appearances for a batter.",
+      "displayName": "Walks Per Plate Appearance",
+      "displayValue": ".032",
+      "name": "walksPerPlateAppearance",
+      "shortDisplayName": "BB/PA",
+      "value": 0.032258064
+     },
+     {
+      "abbreviation": "SECMBA",
+      "description": "The metric calculated by subtracting batitng average from secondary average.",
+      "displayName": "Secondary Average Minus Batting Average",
+      "displayValue": ".033",
+      "name": "secondaryAvgMinusBA",
+      "shortDisplayName": "SECMBA",
+      "value": 0.03333333
+     },
+     {
+      "abbreviation": "RP",
+      "description": "The estimation of how many runs a batter has contributed.",
+      "displayName": "Runs Produced",
+      "displayValue": "4.0",
+      "name": "runsProduced",
+      "shortDisplayName": "RP",
+      "value": 4.0
+     },
+     {
+      "abbreviation": "RR",
+      "description": "The ratio of runs scored to plate appearances by a batter.",
+      "displayName": "Runs Ratio",
+      "displayValue": "3.0",
+      "name": "runsRatio",
+      "shortDisplayName": "RR",
+      "value": 3.0
+     },
+     {
+      "abbreviation": "PR",
+      "description": "The metric that attempts to measure a batter's patience.",
+      "displayName": "Patience Ratio",
+      "displayValue": "0.3",
+      "name": "patienceRatio",
+      "shortDisplayName": "PR",
+      "value": 0.29462367
+     },
+     {
+      "abbreviation": "BIPA",
+      "description": "The average of a batter when the ball is put in play or batting average without factoring at bats that result in a home run or a strikeout.",
+      "displayName": "Balls In Play Average",
+      "displayValue": "0.2",
+      "name": "BIPA",
+      "shortDisplayName": "BIPA",
+      "value": 0.15
+     },
+     {
+      "abbreviation": "MLB",
+      "description": "The MLB rating.",
+      "displayName": "MLB Rating",
+      "displayValue": "0.0",
+      "name": "MLBRating",
+      "shortDisplayName": "MLB",
+      "value": 0.0
+     },
+     {
+      "abbreviation": "OWAR",
+      "description": "Offensive Wins Above Replacement.",
+      "displayName": "Offensive Wins Above Replacement",
+      "displayValue": "0.0",
+      "name": "offWARBR",
+      "shortDisplayName": "OWAR",
+      "value": 0.0
+     },
+     {
+      "abbreviation": "WAR",
+      "description": "Wins Above Replacement.",
+      "displayName": "Wins Above Replacement",
+      "displayValue": "0.0",
+      "name": "WARBR",
+      "shortDisplayName": "WAR",
+      "value": 0.0
+     }
+    ],
+    "summary": "4-30, HR, 2B, 3 RBI, R, BB, 9 K"
+   }
+  ],
+  "id": "32081",
+  "name": "bvpCareer"
+ }
+}
