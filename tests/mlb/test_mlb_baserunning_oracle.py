@@ -73,3 +73,27 @@ def test_baserunning_rejects_float_ids():
     board = pl.read_parquet(f"{FIXTURE_DIR}/lb_sprint_speed_2024.parquet")
     with pytest.raises(ValueError, match="ids must be integers or text"):
         mlb_baserunning_value(pitches, board.with_columns(pl.col("player_id").cast(pl.Float64)))
+
+
+def test_baserunning_normalizes_text_ids_and_guards_the_board():
+    """A padded or spaced text id must still meet the pitches' runner id; duplicates and no-match raise."""
+    import pytest
+
+    pitches = pl.read_parquet(f"{FIXTURE_DIR}/pitches_2024-06.parquet")
+    board = pl.read_parquet(f"{FIXTURE_DIR}/lb_sprint_speed_2024.parquet")
+    expected = mlb_baserunning_value(pitches, board)
+    padded = board.with_columns((" 0" + pl.col("player_id") + " ").alias("player_id"))
+    assert mlb_baserunning_value(pitches, padded).equals(expected)
+    with pytest.raises(ValueError, match="more than once"):
+        mlb_baserunning_value(pitches, pl.concat([board, board]))
+    with pytest.raises(ValueError, match="not whole numbers"):
+        mlb_baserunning_value(pitches, board.with_columns(pl.lit("x1").alias("player_id")))
+    nobody = board.with_columns(("9" + pl.col("player_id")).alias("player_id"))
+    with pytest.raises(ValueError, match="no runner in the pitches"):
+        mlb_baserunning_value(pitches, nobody)
+
+
+def test_baserunning_output_is_sorted_with_a_runner_id_tiebreak():
+    pitches = pl.read_parquet(f"{FIXTURE_DIR}/pitches_2024-06.parquet")
+    out = mlb_baserunning_value(pitches, pl.read_parquet(f"{FIXTURE_DIR}/lb_sprint_speed_2024.parquet"))
+    assert out.equals(out.sort(["baserunning_runs", "runner_id"], descending=[True, False]))

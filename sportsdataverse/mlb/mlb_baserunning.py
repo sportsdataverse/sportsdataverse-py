@@ -148,7 +148,9 @@ def _sprint_speed_by_runner(sprint_speed: "pl.DataFrame") -> "pl.DataFrame":
     """``runner_id`` (Utf8) + ``sprint_speed`` from a sprint-speed frame keyed by ``runner_id`` or ``player_id``.
 
     The Savant leaderboard names the id ``player_id`` (Int64 from the wrapper, text in some exports).
-    Integer ids become their exact digits; a float id raises rather than turning into ``"123.0"``.
+    Every id is normalized to its integer digits, the form :func:`advancement_opportunities` reads from
+    the pitches, so ``" 0677951"`` and ``677951`` meet ``"677951"``. A float id or a non-numeric one raises
+    rather than silently matching no runner, and so does a runner listed twice.
     """
     key = "runner_id" if "runner_id" in sprint_speed.columns else "player_id"
     if key not in sprint_speed.columns or "sprint_speed" not in sprint_speed.columns:
@@ -158,7 +160,17 @@ def _sprint_speed_by_runner(sprint_speed: "pl.DataFrame") -> "pl.DataFrame":
     dtype = sprint_speed.schema[key]
     if dtype.is_float():
         raise ValueError(f"sprint_speed.{key} is {dtype}; ids must be integers or text")
-    return sprint_speed.select(pl.col(key).cast(pl.Utf8).alias("runner_id"), "sprint_speed")
+    digits = pl.col(key).str.strip_chars() if dtype == pl.Utf8 else pl.col(key)
+    try:
+        out = sprint_speed.select(digits.cast(pl.Int64, strict=True).cast(pl.Utf8).alias("runner_id"), "sprint_speed")
+    except pl.exceptions.InvalidOperationError as e:
+        raise ValueError(f"sprint_speed.{key} holds ids that are not whole numbers: {e}") from e
+    dupes = out.filter(pl.col("runner_id").is_duplicated())["runner_id"].unique().sort()
+    if dupes.len():
+        raise ValueError(
+            f"sprint_speed lists {dupes.len()} runners more than once (e.g. {dupes[0]}); pass one season's board"
+        )
+    return out
 
 
 def mlb_baserunning_value(
@@ -171,8 +183,9 @@ def mlb_baserunning_value(
     """Per-runner baserunning runs from extra-bases-taken above expected.
 
     Expected extra-base probability is an empirical rate by ``(opp_type,
-    speed_bin)``; ``baserunning_runs = extra_bases_above_expected *
-    RUN_VALUES["extra_base"]``.
+    speed_bin)``, fitted on the same ``events`` (each runner's own plays included); a runner who is not
+    on the sprint-speed board has no speed bin and is scored against a flat 0.5.
+    ``baserunning_runs = extra_bases_above_expected * RUN_VALUES["extra_base"]``.
 
     Args:
         events: Pitch-level frame passed to
@@ -220,6 +233,8 @@ def mlb_baserunning_value(
     joined = opps.join(spd.select("runner_id", "sprint_speed"), on="runner_id", how="left").with_columns(
         (pl.col("sprint_speed") / speed_bin).floor().cast(pl.Int64, strict=False).alias("speed_b")
     )
+    if spd.height and joined["sprint_speed"].null_count() == joined.height:
+        raise ValueError("no runner in the pitches is on the sprint-speed board; check that both use MLBAM ids")
     rate = joined.group_by(["opp_type", "speed_b"]).agg(pl.col("took_extra").mean().alias("expected_rate"))
     rv = RUN_VALUES["extra_base"]
 
