@@ -89,6 +89,18 @@ class RawRepo:
             entries.append(Entry(path=path, name=path.rsplit("/", 1)[-1], oid=oid))
         return entries
 
+    def list_subdirs(self, rel: str) -> list[str]:
+        """Names of the committed directories directly under ``rel``; [] when it is absent."""
+        rel = rel.strip("/")
+        out = self._git("ls-tree", "-z", "--full-tree", "HEAD", "--", rel + "/")
+        names = []
+        for rec in out.split(b"\0"):
+            if rec:
+                meta, _, path = rec.decode("utf-8").partition("\t")
+                if meta.split(" ")[1] == "tree":
+                    names.append(path.rsplit("/", 1)[-1])
+        return names
+
     def _sparse(self) -> bool:
         proc = subprocess.run(
             ["git", "-C", str(self.root), "config", "--get", "core.sparseCheckout"],

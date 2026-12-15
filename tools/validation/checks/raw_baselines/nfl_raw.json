@@ -26,10 +26,10 @@
     "boxscore": {
      "keys": {
       "players": {
-       "always": 0.76,
-       "present": 0.76,
+       "always": 1.0,
+       "present": 1.0,
        "types": {
-        "array": 0.76
+        "array": 1.0
        }
       },
       "teams": {
@@ -94,7 +94,7 @@
        }
       }
      },
-     "n_files": 17
+     "n_files": 24
     },
     "drives": {
      "keys": {
@@ -106,7 +106,7 @@
        }
       }
      },
-     "n_files": 113
+     "n_files": 149
     },
     "format": {
      "keys": {
@@ -137,17 +137,17 @@
     "gameInfo": {
      "keys": {
       "attendance": {
-       "always": 0.8261,
-       "present": 0.8261,
+       "always": 1.0,
+       "present": 1.0,
        "types": {
-        "number": 0.8261
+        "number": 1.0
        }
       },
       "officials": {
-       "always": 0.8116,
-       "present": 0.8116,
+       "always": 0.9733,
+       "present": 0.9733,
        "types": {
-        "array": 0.8116
+        "array": 0.9733
        }
       },
       "venue": {
@@ -158,7 +158,7 @@
        }
       }
      },
-     "n_files": 138
+     "n_files": 150
     },
     "header": {
      "keys": {
@@ -170,10 +170,10 @@
        }
       },
       "gameNote": {
-       "always": 0.2133,
-       "present": 0.2133,
+       "always": 0.0667,
+       "present": 0.0667,
        "types": {
-        "string": 0.2133
+        "string": 0.0667
        }
       },
       "id": {
@@ -198,10 +198,10 @@
        }
       },
       "marquee": {
-       "always": 0.0067,
-       "present": 0.0067,
+       "always": 0.0267,
+       "present": 0.0267,
        "types": {
-        "object": 0.0067
+        "object": 0.0267
        }
       },
       "season": {
@@ -252,34 +252,7 @@
        }
       }
      },
-     "n_files": 136
-    },
-    "lastFiveGames[]": {
-     "keys": {
-      "displayOrder": {
-       "always": 1.0,
-       "present": 1.0,
-       "types": {
-        "number": 1.0
-       }
-      },
-      "events": {
-       "always": 1.0,
-       "present": 1.0,
-       "types": {
-        "array": 0.6389,
-        "empty": 0.3611
-       }
-      },
-      "team": {
-       "always": 1.0,
-       "present": 1.0,
-       "types": {
-        "object": 1.0
-       }
-      }
-     },
-     "n_files": 36
+     "n_files": 149
     },
     "leaders[]": {
      "keys": {
@@ -303,10 +276,10 @@
     "meta": {
      "keys": {
       "firstPlayWallClock": {
-       "always": 0.7333,
-       "present": 0.7333,
+       "always": 0.9667,
+       "present": 0.9667,
        "types": {
-        "string": 0.7333
+        "string": 0.9667
        }
       },
       "gameState": {
@@ -331,17 +304,17 @@
        }
       },
       "lastPlayWallClock": {
-       "always": 0.7333,
-       "present": 0.7333,
+       "always": 0.9667,
+       "present": 0.9667,
        "types": {
-        "string": 0.7333
+        "string": 0.9667
        }
       },
       "lastUpdatedAt": {
-       "always": 0.7333,
-       "present": 0.7333,
+       "always": 0.9667,
+       "present": 0.9667,
        "types": {
-        "string": 0.7333
+        "string": 0.9667
        }
       },
       "picker_topic": {
@@ -352,10 +325,10 @@
        }
       },
       "syncUrl": {
-       "always": 0.7333,
-       "present": 0.7333,
+       "always": 0.9667,
+       "present": 0.9667,
        "types": {
-        "string": 0.7333
+        "string": 0.9667
        }
       }
      },
@@ -371,10 +344,10 @@
        }
       },
       "details": {
-       "always": 0.9798,
-       "present": 0.9798,
+       "always": 0.9817,
+       "present": 0.9817,
        "types": {
-        "string": 0.9798
+        "string": 0.9817
        }
       },
       "footer": {
@@ -420,17 +393,17 @@
        }
       },
       "overOdds": {
-       "always": 1.0,
-       "present": 1.0,
+       "always": 0.9908,
+       "present": 0.9908,
        "types": {
-        "number": 1.0
+        "number": 0.9908
        }
       },
       "overUnder": {
-       "always": 1.0,
-       "present": 1.0,
+       "always": 0.9908,
+       "present": 0.9908,
        "types": {
-        "number": 1.0
+        "number": 0.9908
        }
       },
       "pointSpread": {
@@ -448,17 +421,17 @@
        }
       },
       "showTeamLogos": {
-       "always": 0.0707,
-       "present": 0.0707,
+       "always": 0.211,
+       "present": 0.211,
        "types": {
-        "bool": 0.0707
+        "bool": 0.211
        }
       },
       "spread": {
-       "always": 0.9798,
-       "present": 0.9798,
+       "always": 0.9817,
+       "present": 0.9817,
        "types": {
-        "number": 0.9798
+        "number": 0.9817
        }
       },
       "total": {
@@ -469,40 +442,14 @@
        }
       },
       "underOdds": {
-       "always": 1.0,
-       "present": 1.0,
+       "always": 0.9908,
+       "present": 0.9908,
        "types": {
-        "number": 1.0
+        "number": 0.9908
        }
       }
      },
-     "n_files": 99
-    },
-    "predictor": {
-     "keys": {
-      "awayTeam": {
-       "always": 1.0,
-       "present": 1.0,
-       "types": {
-        "object": 1.0
-       }
-      },
-      "header": {
-       "always": 1.0,
-       "present": 1.0,
-       "types": {
-        "string": 1.0
-       }
-      },
-      "homeTeam": {
-       "always": 1.0,
-       "present": 1.0,
-       "types": {
-        "object": 1.0
-       }
-      }
-     },
-     "n_files": 23
+     "n_files": 109
     },
     "scoringPlays[]": {
      "keys": {
@@ -542,7 +489,7 @@
        }
       },
       "scoringType": {
-       "always": 0.9912,
+       "always": 1.0,
        "present": 1.0,
        "types": {
         "object": 1.0
@@ -570,7 +517,7 @@
        }
       }
      },
-     "n_files": 113
+     "n_files": 149
     },
     "standings": {
      "keys": {
@@ -585,45 +532,115 @@
        "always": 1.0,
        "present": 1.0,
        "types": {
-        "array": 0.9067,
-        "empty": 0.0933
+        "array": 0.9933,
+        "empty": 0.0067
        }
       },
       "header": {
-       "always": 0.9067,
-       "present": 0.9067,
+       "always": 0.9933,
+       "present": 0.9933,
        "types": {
-        "string": 0.9067
+        "string": 0.9933
        }
       },
       "isSameConference": {
-       "always": 0.9067,
-       "present": 0.9067,
+       "always": 0.9933,
+       "present": 0.9933,
        "types": {
-        "bool": 0.9067
+        "bool": 0.9933
        }
       }
      },
      "n_files": 150
     },
-    "ticketsInfo": {
+    "tuneInPrompt": {
      "keys": {
-      "seatSituation": {
+      "alternateColor": {
        "always": 1.0,
        "present": 1.0,
        "types": {
-        "object": 1.0
+        "string": 1.0
        }
       },
-      "tickets": {
+      "backgroundImages": {
+       "always": 0.3333,
+       "present": 0.3333,
+       "types": {
+        "array": 0.3333
+       }
+      },
+      "caption": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "color": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "description": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "id": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "imageType": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "images": {
        "always": 1.0,
        "present": 1.0,
        "types": {
         "array": 1.0
        }
+      },
+      "isAutomated": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "rating": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "shortText": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "title": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
       }
      },
-     "n_files": 23
+     "n_files": 3
     },
     "winprobability[]": {
      "keys": {
@@ -649,7 +666,7 @@
        }
       }
      },
-     "n_files": 113
+     "n_files": 149
     }
    },
    "top": {
@@ -668,14 +685,14 @@
     "broadcasts": {
      "present": 1.0,
      "types": {
-      "array": 0.1133,
-      "empty": 0.8867
+      "array": 0.16,
+      "empty": 0.84
      }
     },
     "drives": {
-     "present": 0.7533,
+     "present": 0.9933,
      "types": {
-      "object": 0.7533
+      "object": 0.9933
      }
     },
     "format": {
@@ -687,8 +704,7 @@
     "gameInfo": {
      "present": 1.0,
      "types": {
-      "empty": 0.08,
-      "object": 0.92
+      "object": 1.0
      }
     },
     "header": {
@@ -698,15 +714,9 @@
      }
     },
     "injuries": {
-     "present": 0.9067,
+     "present": 0.9933,
      "types": {
-      "array": 0.9067
-     }
-    },
-    "lastFiveGames": {
-     "present": 0.24,
-     "types": {
-      "array": 0.24
+      "array": 0.9933
      }
     },
     "leaders": {
@@ -730,20 +740,14 @@
     "pickcenter": {
      "present": 1.0,
      "types": {
-      "array": 0.66,
-      "empty": 0.34
-     }
-    },
-    "predictor": {
-     "present": 0.1533,
-     "types": {
-      "object": 0.1533
+      "array": 0.7267,
+      "empty": 0.2733
      }
     },
     "scoringPlays": {
-     "present": 0.7533,
+     "present": 0.9933,
      "types": {
-      "array": 0.7533
+      "array": 0.9933
      }
     },
     "standings": {
@@ -752,10 +756,10 @@
       "object": 1.0
      }
     },
-    "ticketsInfo": {
-     "present": 0.1533,
+    "tuneInPrompt": {
+     "present": 0.02,
      "types": {
-      "object": 0.1533
+      "object": 0.02
      }
     },
     "wallclockAvailable": {
@@ -767,8 +771,8 @@
     "winprobability": {
      "present": 1.0,
      "types": {
-      "array": 0.7533,
-      "empty": 0.2467
+      "array": 0.9933,
+      "empty": 0.0067
      }
     }
    }
@@ -831,8 +835,8 @@
        "always": 1.0,
        "present": 1.0,
        "types": {
-        "array": 0.4467,
-        "empty": 0.5533
+        "array": 0.48,
+        "empty": 0.52
        }
       },
       "streamingNetworks": {
@@ -891,7 +895,7 @@
        }
       }
      },
-     "n_files": 123
+     "n_files": 150
     },
     "externalIds[]": {
      "keys": {
@@ -1042,8 +1046,8 @@
        "always": 1.0,
        "present": 1.0,
        "types": {
-        "null": 0.0488,
-        "string": 0.9512
+        "null": 0.06,
+        "string": 0.94
        }
       },
       "yardLine": {
@@ -1054,7 +1058,7 @@
        }
       }
      },
-     "n_files": 123
+     "n_files": 150
     },
     "ticketVendors[]": {
      "keys": {
@@ -1131,8 +1135,8 @@
     "category": {
      "present": 1.0,
      "types": {
-      "null": 0.7867,
-      "string": 0.2133
+      "null": 0.8133,
+      "string": 0.1867
      }
     },
     "date": {
@@ -1144,8 +1148,7 @@
     "driveChart": {
      "present": 1.0,
      "types": {
-      "null": 0.18,
-      "object": 0.82
+      "object": 1.0
      }
     },
     "extensions": {
@@ -1167,9 +1170,9 @@
      }
     },
     "hideCategory": {
-     "present": 0.58,
+     "present": 0.5533,
      "types": {
-      "bool": 0.58
+      "bool": 0.5533
      }
     },
     "homeTeam": {
@@ -1229,8 +1232,7 @@
     "summary": {
      "present": 1.0,
      "types": {
-      "null": 0.18,
-      "object": 0.82
+      "object": 1.0
      }
     },
     "taggedVideos": {

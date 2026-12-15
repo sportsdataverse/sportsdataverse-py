@@ -17,11 +17,13 @@ each over the repo's own schedule/manifest and its committed captures:
   the sampled captures against the committed baseline
   (``raw_baselines/<source>.json``). See :func:`check_schema_drift` for the
   ERROR/WARN split.
-* ``raw_freshness``: in season (some game dated in the last ``freshness_days``
-  that should be over by now), the newest capture of a completed game lags the
-  newest completed game by at most ``freshness_days``; a window whose games are
-  none marked completed means the schedule itself stopped updating. Out of
-  season it reports INFO only, so the off-season never false-alarms.
+* ``raw_freshness`` (every family): in season (some game dated in the last
+  ``freshness_days`` that should be over by now), the newest capture of a
+  completed game lags the newest completed game by at most ``freshness_days``;
+  a window whose games are none marked completed means the schedule itself
+  stopped updating. Out of season it reports INFO only, so the off-season never
+  false-alarms, unless captures are newer than the whole schedule (then the
+  schedule lost the season: ERROR).
 
 Cost is bounded: listings come from ``git ls-tree`` (trees only), and only
 ``sample_newest + sample_random`` captures per family are read. The random part
@@ -66,6 +68,8 @@ SAMPLE_CAP = 20
 #: Child keys made only of digits are ids (``timeouts.{team_id}``), not schema.
 ID_KEY = "{id}"
 _SOFT_TYPES = frozenset({"null", "empty"})
+#: Drift kinds that are an ERROR when they persist in the newest captures (else WARN).
+_GATED_KINDS = frozenset({"missing key", "type change", "emptied"})
 
 
 # --------------------------------------------------------------------------- config
@@ -281,6 +285,30 @@ def _numeric_max(ids: list[str]) -> int | None:
 # --------------------------------------------------------------------------- checks
 
 
+def captures_ahead(
+    repo: RawRepo, fam: dict[str, Any], sched: pl.DataFrame, captured: dict[str, Entry], partitioned: bool
+) -> list[str]:
+    """Captures newer than everything the schedule knows: the schedule fell behind the scraper.
+
+    Numeric ids (ESPN and NHL ids grow over time): every listed capture id above
+    the largest scheduled id. Season-partitioned layout, in addition: every
+    capture under a season directory newer than the newest scheduled season,
+    which also covers non-numeric ids such as nfl-raw's ``2026_18_TEN_HOU``. A
+    flat layout with non-numeric ids has no order to compare, so nothing is
+    reported for it (no registered source has that layout).
+    """
+    ahead: set[str] = set()
+    top_known = _numeric_max(sched.get_column(_fid(fam)).drop_nulls().to_list())
+    if top_known is not None:
+        ahead |= {i for i in captured if i.isdigit() and int(i) > top_known}
+    top_season = sched.get_column("season").max()
+    if partitioned and isinstance(top_season, int):
+        parent = fam["dir"].split("{season}")[0].rstrip("/")
+        newer = [int(d) for d in repo.list_subdirs(parent) if d.isdigit() and int(d) > top_season]
+        ahead |= set(list_family(repo, fam, newer)[0])
+    return sorted(ahead, reverse=True)
+
+
 def check_completeness(
     cfg: dict[str, Any],
     fam_name: str,
@@ -290,8 +318,12 @@ def check_completeness(
     partitioned: bool,
     seasons: list[int],
     as_of: dt.date,
+    ahead: list[str] | None = None,
 ) -> list[Finding]:
-    """Completed, due games without a capture; captures the schedule lacks."""
+    """Completed, due games without a capture; captures the schedule lacks.
+
+    ``ahead`` holds the captures :func:`captures_ahead` found newer than the whole schedule.
+    """
     fid = _fid(fam)
     due_by = as_of - dt.timedelta(days=int(cfg["grace_days"]))
     scoped = sched.filter(pl.col("season").is_in(seasons))
@@ -301,8 +333,7 @@ def check_completeness(
     missing = due.filter(~pl.col(fid).is_in(cap_ids.implode())).sort("date", descending=True)
     known = (scoped if partitioned else sched).get_column(fid).drop_nulls().to_list()
     orphans = sorted(set(captured) - set(known), reverse=True)
-    top_known = _numeric_max(known)
-    ahead = [i for i in orphans if top_known is not None and i.isdigit() and int(i) > top_known]
+    ahead = ahead or []
     other = [i for i in orphans if i not in set(ahead)]
     loc = {"family": fam_name, "dir": fam["dir"], "seasons": seasons}
     n = int(cfg["missing_sample"])
@@ -330,7 +361,7 @@ def check_completeness(
                 "raw_completeness",
                 Severity.ERROR,
                 cfg,
-                f"{fam_name}: {len(ahead)} capture(s) newer than every scheduled game (max id {top_known}): "
+                f"{fam_name}: {len(ahead)} capture(s) newer than every scheduled game: "
                 "the schedule fell behind the scraper",
                 locator={**loc, "kind": "schedule_behind"},
                 metric=float(len(ahead)),
@@ -359,6 +390,7 @@ def check_pairing(
     sched: pl.DataFrame,
     first: tuple[str, dict[str, Entry]],
     other: tuple[str, dict[str, Entry]],
+    fid: str = "id",
 ) -> list[Finding]:
     """Games captured in one family but not its sibling (same id key and layout).
 
@@ -366,7 +398,7 @@ def check_pairing(
     one family only (a bowl game's raw preview before its final exists) is normal.
     """
     (a, ca), (b, cb) = first, other
-    pending = set(sched.filter(~pl.col("completed")).get_column("id").to_list())
+    pending = set(sched.filter(~pl.col("completed")).get_column(fid).drop_nulls().to_list())
     out = []
     for x, cx, y, cy in ((a, ca, b, cb), (b, cb, a, ca)):
         only = sorted(set(cx) - set(cy) - pending, reverse=True)
@@ -478,6 +510,9 @@ def _compare_level(
                 acc["new type"][(where + key, t)].append(gid)
             elif t not in known:
                 acc["type change"][(where + key, t, "/".join(sorted(known)))].append(gid)
+        never_soft = bool(known) and not (set(b["types"]) & _SOFT_TYPES)
+        if base_n >= MIN_REQUIRED_FILES and never_soft and types and types <= _SOFT_TYPES:
+            acc["emptied"][(where + key, "/".join(sorted(types)))].append(gid)
     if base_n >= MIN_REQUIRED_FILES:
         for key, b in base.items():
             if b[required_field] >= 1.0 and key not in always_seen:
@@ -496,9 +531,11 @@ def check_schema_drift(
     an upstream API or scraper change looks like, since it hits every capture
     after it. The same miss in older or scattered captures is game-to-game
     payload variance (an ESPN game with no odds has no ``pickcenter`` spread) and
-    is a WARN that needs judgment. A new key, or a first concrete type for a key
-    the baseline only saw null or empty, is always a WARN: no downstream parser
-    reads it yet.
+    is a WARN that needs judgment. A key whose every baseline value was concrete
+    that now holds only ``null`` / ``{}`` / ``[]`` (a section that emptied out)
+    follows the same persisting-ERROR / scattered-WARN rule. A new key, or a
+    first concrete type for a key the baseline only saw null or empty, is always
+    a WARN: no downstream parser reads it yet.
     """
     loc = {"family": fam_name}
     if baseline is None or fam_name not in baseline.get("families", {}):
@@ -530,10 +567,10 @@ def check_schema_drift(
     newest = {gid for gid, _ in sigs[: int(cfg["sample_newest"])]}
     persist_at = max(1, (len(newest) + 1) // 2)
     out = []
-    for kind in ("missing key", "type change", "new key", "new type"):
+    for kind in ("missing key", "type change", "emptied", "new key", "new type"):
         groups: dict[Severity, list[tuple[tuple[str, ...], list[str]]]] = defaultdict(list)
         for k, ids in acc.get(kind, {}).items():
-            gated = kind in ("missing key", "type change") and len(newest.intersection(ids)) >= persist_at
+            gated = kind in _GATED_KINDS and len(newest.intersection(ids)) >= persist_at
             groups[Severity.ERROR if gated else Severity.WARN].append((k, ids))
         for sev, items in groups.items():
             ranked = sorted(items, key=lambda kv: (-len(kv[1]), kv[0]))
@@ -572,8 +609,14 @@ def check_freshness(
     sched: pl.DataFrame,
     captured: dict[str, Entry],
     as_of: dt.date,
+    ahead: list[str] | None = None,
 ) -> list[Finding]:
-    """Capture lag behind the newest completed game, in season only."""
+    """Capture lag behind the newest completed game, in season only.
+
+    An empty window reads as the off-season unless captures are ahead of the
+    schedule (:func:`captures_ahead`): then the schedule lost the current
+    season, and the quiet window is the schedule's, not the league's.
+    """
     n = int(cfg["freshness_days"])
     fid = _fid(fam)
     due_by = as_of - dt.timedelta(days=int(cfg["grace_days"]))
@@ -583,13 +626,26 @@ def check_freshness(
     newest_cap = _max_date(done.filter(pl.col(fid).is_in(list(captured))))
     loc = {"family": fam_name, "as_of": str(as_of), "freshness_days": n}
     facts = f"newest completed game {newest_done}, newest captured {newest_cap}"
+    if window.height == 0 and ahead:
+        return [
+            _finding(
+                "raw_freshness",
+                Severity.ERROR,
+                cfg,
+                f"{fam_name}: no game due in the last {n} days, but {len(ahead)} capture(s) are newer than every "
+                f"scheduled game, so the schedule is stale, not out of season; {facts}",
+                locator=loc,
+                metric=float(len(ahead)),
+                sample=[{"id": i} for i in ahead[:5]],
+            )
+        ]
     if window.height == 0:
         return [
             _finding(
                 "raw_freshness",
                 Severity.INFO,
                 cfg,
-                f"off-season as of {as_of} (no game due in the last {n} days); {facts}",
+                f"{fam_name}: off-season as of {as_of} (no game due in the last {n} days); {facts}",
                 locator=loc,
             )
         ]
@@ -599,8 +655,8 @@ def check_freshness(
                 "raw_freshness",
                 Severity.ERROR,
                 cfg,
-                f"schedule stale: {window.height} game(s) dated {as_of - dt.timedelta(days=n)}..{due_by}, "
-                f"none marked completed; {facts}",
+                f"{fam_name}: schedule stale: none of the {window.height} game(s) dated "
+                f"{as_of - dt.timedelta(days=n)}..{due_by} is marked completed; {facts}",
                 locator=loc,
                 metric=float(window.height),
                 sample=[
@@ -627,6 +683,24 @@ def check_freshness(
 
 
 # --------------------------------------------------------------------------- driver
+
+
+def baseline_worse(path: tuple[str, ...], old: float, new: float) -> bool:
+    """Refresh-guard comparator: a gated baseline value that a refresh would weaken.
+
+    The drift check gates on shares of exactly 1.0: a key ``present`` (or, in a
+    list section, ``always``) in every baseline file is required, and a key whose
+    every baseline value had one concrete type must not change type or empty out.
+    A refresh that drops such a share below 1.0 silently stops that key being
+    checked, so it is worse. Shares already below 1.0 move with every re-sample
+    and gate nothing, so their changes are not. A removed key or type is always
+    worse (:func:`~tools.validation.checks._refresh_guard.changes_for_the_worse`).
+    """
+    if old < 1.0 or new >= old or not path:
+        return False
+    leaf = path[-1]
+    is_type = len(path) >= 2 and path[-2] == "types" and leaf not in _SOFT_TYPES
+    return leaf in ("present", "always") or is_type
 
 
 def baseline_path(name: str, baseline_dir: Path | None = None) -> Path:
@@ -657,11 +731,20 @@ def _sample_for(
     sched: pl.DataFrame,
     captured: dict[str, Entry],
     seasons: list[int],
+    as_of: dt.date,
     rand: int,
     seed: str,
 ) -> list[str]:
+    """Sample only completed games dated on or before ``as_of``.
+
+    A pregame capture (an upcoming game's preview, with no plays or box score)
+    would otherwise sit at the head of the newest-first sample, read as missing
+    keys in the drift check and dilute a baseline's "present in every file".
+    """
     fid = _fid(fam)
-    scoped = sched.filter(pl.col("season").is_in(seasons) & pl.col(fid).is_not_null())
+    scoped = sched.filter(
+        pl.col("season").is_in(seasons) & pl.col(fid).is_not_null() & pl.col("completed") & (pl.col("date") <= as_of)
+    )
     return pick_sample(captured, scoped, fid, int(cfg["sample_newest"]), rand, seed)
 
 
@@ -708,23 +791,25 @@ def run_source(
     findings: list[Finding] = []
     coverage: dict[str, Any] = {"commit": head, "seasons": seasons, "as_of": str(as_of), "families": {}}
     listed: dict[str, tuple[dict[str, Entry], bool]] = {}
-    for i, (fam_name, fam) in enumerate(cfg["families"].items()):
+    for fam_name, fam in cfg["families"].items():
         captured, partitioned = listed[fam_name] = list_family(repo, fam, seasons)
-        findings += check_completeness(cfg, fam_name, fam, sched, captured, partitioned, seasons, as_of)
+        ahead = captures_ahead(repo, fam, sched, captured, partitioned)
+        findings += check_completeness(cfg, fam_name, fam, sched, captured, partitioned, seasons, as_of, ahead)
         sample = _sample_for(
-            cfg, fam, sched, captured, seasons, int(cfg["sample_random"]), f"{name}:{fam_name}:{as_of}"
+            cfg, fam, sched, captured, seasons, as_of, int(cfg["sample_random"]), f"{name}:{fam_name}:{as_of}"
         )
         integrity, sigs = check_integrity(cfg, fam_name, fam, repo, sched, captured, sample)
         findings += integrity
         findings += check_schema_drift(cfg, fam_name, sigs, baseline)
-        if i == 0:
-            findings += check_freshness(cfg, fam_name, fam, sched, captured, as_of)
+        findings += check_freshness(cfg, fam_name, fam, sched, captured, as_of, ahead)
         coverage["families"][fam_name] = {"listed": len(captured), "sampled": len(sample), "parsed": len(sigs)}
     fams = list(cfg["families"].items())
     for fam_name, fam in fams[1:]:
         first_name, first = fams[0]
         if _fid(fam) == _fid(first) and ("{season}" in fam["dir"]) == ("{season}" in first["dir"]):
-            findings += check_pairing(cfg, sched, (first_name, listed[first_name][0]), (fam_name, listed[fam_name][0]))
+            findings += check_pairing(
+                cfg, sched, (first_name, listed[first_name][0]), (fam_name, listed[fam_name][0]), _fid(first)
+            )
     findings.append(
         _finding(
             "raw_coverage",
@@ -766,14 +851,12 @@ def refresh(
     for fam_name, fam in cfg["families"].items():
         captured, _ = list_family(repo, fam, seasons)
         rand = int(cfg["baseline_sample"]) - int(cfg["sample_newest"])
-        sample = _sample_for(cfg, fam, sched, captured, seasons, rand, f"baseline:{name}:{fam_name}")
+        sample = _sample_for(cfg, fam, sched, captured, seasons, as_of, rand, f"baseline:{name}:{fam_name}")
         _, sigs = check_integrity(cfg, fam_name, fam, repo, sched, captured, sample)
         families[fam_name] = build_baseline([s for _, s in sigs])
         print(f"{name}/{fam_name}: {len(sigs)} captures measured")
     payload = {"source": name, "repo": cfg["repo"], "commit": repo.head(), "seasons": seasons, "families": families}
-    return write_guarded(
-        baseline_path(name, baseline_dir), payload, lambda _p, _o, _n: False, accept_worse=accept_worse
-    )
+    return write_guarded(baseline_path(name, baseline_dir), payload, baseline_worse, accept_worse=accept_worse)
 
 
 def main(argv: list[str]) -> int:

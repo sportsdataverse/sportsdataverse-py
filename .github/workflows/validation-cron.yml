@@ -357,6 +357,12 @@ jobs:
             // ERRORs gate every dataset. A few checks report WARN by design but
             // must still surface: a parity regression or a run that did not
             // happen would otherwise read as "drift resolved".
+            // Deliberately NOT gated: the -raw checks' WARNs (orphan captures,
+            // unpaired families, scattered schema drift, new keys). They come from
+            // a sample that rotates with the run date, so they appear and vanish
+            // week to week; gating them would open and close the issue at random.
+            // The -raw ERRORs (missing captures, persisting drift, stale schedules)
+            // gate like any other.
             const GATED_WARN = new Set(['boxscore_parity_nfl', 'run_skipped']);
             const gating = f => f && (f.severity === 'error' || (f.severity === 'warn' && GATED_WARN.has(f.check)));
             let anyError = false;

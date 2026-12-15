@@ -110,8 +110,8 @@
        "always": 1.0,
        "present": 1.0,
        "types": {
-        "array": 0.0933,
-        "empty": 0.9067
+        "array": 0.1333,
+        "empty": 0.8667
        }
       },
       "st_kickers": {
@@ -133,8 +133,7 @@
        "always": 1.0,
        "present": 1.0,
        "types": {
-        "array": 0.9933,
-        "empty": 0.0067
+        "array": 1.0
        }
       },
       "st_team": {
@@ -336,10 +335,10 @@
        }
       },
       "stationKey": {
-       "always": 0.1071,
-       "present": 0.125,
+       "always": 0.1111,
+       "present": 0.1296,
        "types": {
-        "string": 0.125
+        "string": 0.1296
        }
       },
       "type": {
@@ -350,7 +349,7 @@
        }
       }
      },
-     "n_files": 56
+     "n_files": 54
     },
     "drives": {
      "keys": {
@@ -453,7 +452,7 @@
        "always": 1.0,
        "present": 1.0,
        "types": {
-        "null": 0.1544,
+        "null": 0.1812,
         "string": 1.0
        }
       },
@@ -461,7 +460,7 @@
        "always": 1.0,
        "present": 1.0,
        "types": {
-        "null": 0.1544,
+        "null": 0.1812,
         "number": 0.3289,
         "string": 0.6711
        }
@@ -470,7 +469,7 @@
        "always": 1.0,
        "present": 1.0,
        "types": {
-        "null": 0.1208,
+        "null": 0.1477,
         "string": 1.0
        }
       },
@@ -478,7 +477,7 @@
        "always": 1.0,
        "present": 1.0,
        "types": {
-        "null": 0.1544,
+        "null": 0.1812,
         "string": 1.0
        }
       },
@@ -486,16 +485,16 @@
        "always": 1.0,
        "present": 1.0,
        "types": {
-        "null": 0.8456,
+        "null": 0.8591,
         "string": 1.0
        }
       },
       "citizenship": {
-       "always": 0.0336,
-       "present": 0.0336,
+       "always": 0.047,
+       "present": 0.047,
        "types": {
-        "null": 0.0336,
-        "string": 0.0336
+        "null": 0.047,
+        "string": 0.047
        }
       },
       "date_of_birth": {
@@ -540,7 +539,7 @@
        "always": 1.0,
        "present": 1.0,
        "types": {
-        "null": 0.0671,
+        "null": 0.0738,
         "string": 1.0
        }
       },
@@ -548,7 +547,7 @@
        "always": 1.0,
        "present": 1.0,
        "types": {
-        "null": 0.0671,
+        "null": 0.0738,
         "string": 1.0
        }
       },
@@ -556,7 +555,7 @@
        "always": 1.0,
        "present": 1.0,
        "types": {
-        "null": 0.0671,
+        "null": 0.0738,
         "number": 1.0
        }
       },
@@ -571,7 +570,7 @@
        "always": 1.0,
        "present": 1.0,
        "types": {
-        "null": 0.1745,
+        "null": 0.2081,
         "string": 1.0
        }
       },
@@ -579,7 +578,7 @@
        "always": 1.0,
        "present": 1.0,
        "types": {
-        "null": 0.1745,
+        "null": 0.2081,
         "string": 1.0
        }
       },
@@ -587,7 +586,7 @@
        "always": 1.0,
        "present": 1.0,
        "types": {
-        "null": 0.1745,
+        "null": 0.2081,
         "string": 1.0
        }
       },
@@ -633,7 +632,7 @@
        "always": 1.0,
        "present": 1.0,
        "types": {
-        "null": 0.9664,
+        "null": 0.9799,
         "string": 1.0
        }
       },
@@ -641,7 +640,7 @@
        "always": 1.0,
        "present": 1.0,
        "types": {
-        "null": 0.9664,
+        "null": 0.9799,
         "string": 1.0
        }
       },
@@ -678,7 +677,7 @@
        "always": 1.0,
        "present": 1.0,
        "types": {
-        "null": 0.2013,
+        "null": 0.1879,
         "string": 1.0
        }
       },
@@ -686,7 +685,7 @@
        "always": 1.0,
        "present": 1.0,
        "types": {
-        "null": 0.3423,
+        "null": 0.3087,
         "string": 1.0
        }
       },
@@ -719,11 +718,11 @@
        }
       },
       "middle_name": {
-       "always": 0.0268,
-       "present": 0.0268,
+       "always": 0.0134,
+       "present": 0.0134,
        "types": {
-        "null": 0.0268,
-        "string": 0.0268
+        "null": 0.0134,
+        "string": 0.0134
        }
       },
       "order": {
@@ -779,7 +778,7 @@
        "always": 0.3289,
        "present": 0.3289,
        "types": {
-        "null": 0.0336,
+        "null": 0.0201,
         "string": 0.3289
        }
       },
@@ -852,7 +851,7 @@
        "always": 1.0,
        "present": 1.0,
        "types": {
-        "null": 0.0671,
+        "null": 0.0336,
         "string": 1.0
        }
       },
@@ -1195,87 +1194,87 @@
        }
       },
       "assisted_by_position_id": {
-       "always": 0.56,
-       "present": 0.56,
+       "always": 0.5667,
+       "present": 0.5667,
        "types": {
-        "null": 0.56,
-        "string": 0.56
+        "null": 0.5667,
+        "string": 0.5667
        }
       },
       "forced_by_player_id": {
-       "always": 0.4133,
-       "present": 0.4133,
+       "always": 0.4333,
+       "present": 0.4333,
        "types": {
-        "null": 0.4133,
-        "string": 0.4133
+        "null": 0.4333,
+        "string": 0.4333
        }
       },
       "forced_by_player_ids": {
-       "always": 0.4133,
-       "present": 0.4133,
+       "always": 0.4333,
+       "present": 0.4333,
        "types": {
-        "string": 0.4133
+        "string": 0.4333
        }
       },
       "forced_by_player_name": {
-       "always": 0.4133,
-       "present": 0.4133,
+       "always": 0.4333,
+       "present": 0.4333,
        "types": {
-        "null": 0.4133,
-        "string": 0.4133
+        "null": 0.4333,
+        "string": 0.4333
        }
       },
       "forced_by_player_names": {
-       "always": 0.4133,
-       "present": 0.4133,
+       "always": 0.4333,
+       "present": 0.4333,
        "types": {
-        "string": 0.4133
+        "string": 0.4333
        }
       },
       "forced_by_position_id": {
-       "always": 0.2733,
-       "present": 0.2733,
+       "always": 0.3133,
+       "present": 0.3133,
        "types": {
-        "null": 0.2733,
-        "string": 0.2733
+        "null": 0.3133,
+        "string": 0.3133
        }
       },
       "fumbler_player_id": {
-       "always": 0.5933,
-       "present": 0.5933,
+       "always": 0.5867,
+       "present": 0.5867,
        "types": {
-        "null": 0.5933,
-        "string": 0.5933
+        "null": 0.5867,
+        "string": 0.5867
        }
       },
       "fumbler_player_ids": {
-       "always": 0.5933,
-       "present": 0.5933,
+       "always": 0.5867,
+       "present": 0.5867,
        "types": {
-        "string": 0.5933
+        "string": 0.5867
        }
       },
       "fumbler_player_name": {
-       "always": 0.5933,
-       "present": 0.5933,
+       "always": 0.5867,
+       "present": 0.5867,
        "types": {
-        "null": 0.5933,
-        "string": 0.5933
+        "null": 0.5867,
+        "string": 0.5867
        }
       },
       "fumbler_player_names": {
-       "always": 0.5933,
-       "present": 0.5933,
+       "always": 0.5867,
+       "present": 0.5867,
        "types": {
-        "string": 0.5933
+        "string": 0.5867
        }
       },
       "fumbler_position_id": {
-       "always": 0.4467,
-       "present": 0.4467,
+       "always": 0.46,
+       "present": 0.46,
        "types": {
-        "null": 0.4467,
-        "string": 0.4467
+        "null": 0.46,
+        "string": 0.46
        }
       },
       "game_id": {
@@ -1316,11 +1315,11 @@
        }
       },
       "kicker_position_id": {
-       "always": 0.56,
-       "present": 0.56,
+       "always": 0.5667,
+       "present": 0.5667,
        "types": {
-        "null": 0.56,
-        "string": 0.56
+        "null": 0.5667,
+        "string": 0.5667
        }
       },
       "pass_defender_player_id": {
@@ -1354,11 +1353,11 @@
        }
       },
       "pass_defender_position_id": {
-       "always": 0.56,
-       "present": 0.56,
+       "always": 0.5667,
+       "present": 0.5667,
        "types": {
-        "null": 0.56,
-        "string": 0.56
+        "null": 0.5667,
+        "string": 0.5667
        }
       },
       "passer_player_id": {
@@ -1392,117 +1391,117 @@
        }
       },
       "passer_position_id": {
-       "always": 0.56,
-       "present": 0.56,
+       "always": 0.5667,
+       "present": 0.5667,
        "types": {
-        "null": 0.56,
-        "string": 0.56
+        "null": 0.5667,
+        "string": 0.5667
        }
       },
       "pat_passer_player_id": {
-       "always": 0.2467,
-       "present": 0.2467,
+       "always": 0.24,
+       "present": 0.24,
        "types": {
-        "null": 0.2467,
-        "string": 0.2467
+        "null": 0.24,
+        "string": 0.24
        }
       },
       "pat_passer_player_ids": {
-       "always": 0.2467,
-       "present": 0.2467,
+       "always": 0.24,
+       "present": 0.24,
        "types": {
-        "string": 0.2467
+        "string": 0.24
        }
       },
       "pat_passer_player_name": {
-       "always": 0.2467,
-       "present": 0.2467,
+       "always": 0.24,
+       "present": 0.24,
        "types": {
-        "null": 0.2467,
-        "string": 0.2467
+        "null": 0.24,
+        "string": 0.24
        }
       },
       "pat_passer_player_names": {
-       "always": 0.2467,
-       "present": 0.2467,
+       "always": 0.24,
+       "present": 0.24,
        "types": {
-        "string": 0.2467
+        "string": 0.24
        }
       },
       "pat_passer_position_id": {
-       "always": 0.1467,
-       "present": 0.1467,
+       "always": 0.1333,
+       "present": 0.1333,
        "types": {
-        "null": 0.1467,
-        "string": 0.1467
+        "null": 0.1333,
+        "string": 0.1333
        }
       },
       "pat_scorer_player_id": {
-       "always": 0.9933,
-       "present": 0.9933,
+       "always": 1.0,
+       "present": 1.0,
        "types": {
-        "null": 0.9933,
-        "string": 0.9933
+        "null": 1.0,
+        "string": 1.0
        }
       },
       "pat_scorer_player_ids": {
-       "always": 0.9933,
-       "present": 0.9933,
+       "always": 1.0,
+       "present": 1.0,
        "types": {
-        "string": 0.9933
+        "string": 1.0
        }
       },
       "pat_scorer_player_name": {
-       "always": 0.9933,
-       "present": 0.9933,
+       "always": 1.0,
+       "present": 1.0,
        "types": {
-        "null": 0.9933,
-        "string": 0.9933
+        "null": 1.0,
+        "string": 1.0
        }
       },
       "pat_scorer_player_names": {
-       "always": 0.9933,
-       "present": 0.9933,
+       "always": 1.0,
+       "present": 1.0,
        "types": {
-        "string": 0.9933
+        "string": 1.0
        }
       },
       "pat_scorer_position_id": {
-       "always": 0.5533,
-       "present": 0.5533,
+       "always": 0.5667,
+       "present": 0.5667,
        "types": {
-        "null": 0.5533,
-        "string": 0.5533
+        "null": 0.5667,
+        "string": 0.5667
        }
       },
       "penalized_player_id": {
-       "always": 0.9867,
-       "present": 0.9867,
+       "always": 0.98,
+       "present": 0.98,
        "types": {
-        "null": 0.9867,
-        "string": 0.9867
+        "null": 0.98,
+        "string": 0.98
        }
       },
       "penalized_player_ids": {
-       "always": 0.9867,
-       "present": 0.9867,
+       "always": 0.98,
+       "present": 0.98,
        "types": {
-        "string": 0.9867
+        "string": 0.98
        }
       },
       "penalized_player_name": {
-       "always": 0.9867,
-       "present": 0.9867,
+       "always": 0.98,
+       "present": 0.98,
        "types": {
-        "null": 0.9867,
-        "string": 0.9867
+        "null": 0.98,
+        "string": 0.98
        }
       },
       "penalized_player_names": {
-       "always": 0.9867,
-       "present": 0.9867,
+       "always": 0.98,
+       "present": 0.98,
        "types": {
-        "string": 0.9867
+        "string": 0.98
        }
       },
       "penalized_position_id": {
@@ -1551,11 +1550,11 @@
        }
       },
       "punter_position_id": {
-       "always": 0.56,
-       "present": 0.56,
+       "always": 0.5667,
+       "present": 0.5667,
        "types": {
-        "null": 0.56,
-        "string": 0.56
+        "null": 0.5667,
+        "string": 0.5667
        }
       },
       "receiver_player_id": {
@@ -1589,49 +1588,49 @@
        }
       },
       "receiver_position_id": {
-       "always": 0.56,
-       "present": 0.56,
+       "always": 0.5667,
+       "present": 0.5667,
        "types": {
-        "null": 0.56,
-        "string": 0.56
+        "null": 0.5667,
+        "string": 0.5667
        }
       },
       "recoverer_player_id": {
-       "always": 0.58,
-       "present": 0.58,
+       "always": 0.5733,
+       "present": 0.5733,
        "types": {
-        "null": 0.58,
-        "string": 0.58
+        "null": 0.5733,
+        "string": 0.5733
        }
       },
       "recoverer_player_ids": {
-       "always": 0.58,
-       "present": 0.58,
+       "always": 0.5733,
+       "present": 0.5733,
        "types": {
-        "string": 0.58
+        "string": 0.5733
        }
       },
       "recoverer_player_name": {
-       "always": 0.58,
-       "present": 0.58,
+       "always": 0.5733,
+       "present": 0.5733,
        "types": {
-        "null": 0.58,
-        "string": 0.58
+        "null": 0.5733,
+        "string": 0.5733
        }
       },
       "recoverer_player_names": {
-       "always": 0.58,
-       "present": 0.58,
+       "always": 0.5733,
+       "present": 0.5733,
        "types": {
-        "string": 0.58
+        "string": 0.5733
        }
       },
       "recoverer_position_id": {
-       "always": 0.4133,
-       "present": 0.4133,
+       "always": 0.4267,
+       "present": 0.4267,
        "types": {
-        "null": 0.4133,
-        "string": 0.4133
+        "null": 0.4267,
+        "string": 0.4267
        }
       },
       "returner_player_id": {
@@ -1665,11 +1664,11 @@
        }
       },
       "returner_position_id": {
-       "always": 0.56,
-       "present": 0.56,
+       "always": 0.5667,
+       "present": 0.5667,
        "types": {
-        "null": 0.56,
-        "string": 0.56
+        "null": 0.5667,
+        "string": 0.5667
        }
       },
       "rusher_player_id": {
@@ -1703,49 +1702,49 @@
        }
       },
       "rusher_position_id": {
+       "always": 0.5667,
+       "present": 0.5667,
+       "types": {
+        "null": 0.5667,
+        "string": 0.5667
+       }
+      },
+      "sacked_by_player_id": {
+       "always": 0.9933,
+       "present": 0.9933,
+       "types": {
+        "null": 0.9933,
+        "string": 0.9933
+       }
+      },
+      "sacked_by_player_ids": {
+       "always": 0.9933,
+       "present": 0.9933,
+       "types": {
+        "string": 0.9933
+       }
+      },
+      "sacked_by_player_name": {
+       "always": 0.9933,
+       "present": 0.9933,
+       "types": {
+        "null": 0.9933,
+        "string": 0.9933
+       }
+      },
+      "sacked_by_player_names": {
+       "always": 0.9933,
+       "present": 0.9933,
+       "types": {
+        "string": 0.9933
+       }
+      },
+      "sacked_by_position_id": {
        "always": 0.56,
        "present": 0.56,
        "types": {
         "null": 0.56,
         "string": 0.56
-       }
-      },
-      "sacked_by_player_id": {
-       "always": 0.9867,
-       "present": 0.9867,
-       "types": {
-        "null": 0.9867,
-        "string": 0.9867
-       }
-      },
-      "sacked_by_player_ids": {
-       "always": 0.9867,
-       "present": 0.9867,
-       "types": {
-        "string": 0.9867
-       }
-      },
-      "sacked_by_player_name": {
-       "always": 0.9867,
-       "present": 0.9867,
-       "types": {
-        "null": 0.9867,
-        "string": 0.9867
-       }
-      },
-      "sacked_by_player_names": {
-       "always": 0.9867,
-       "present": 0.9867,
-       "types": {
-        "string": 0.9867
-       }
-      },
-      "sacked_by_position_id": {
-       "always": 0.5467,
-       "present": 0.5467,
-       "types": {
-        "null": 0.5467,
-        "string": 0.5467
        }
       },
       "scorer_player_id": {
@@ -1779,11 +1778,11 @@
        }
       },
       "scorer_position_id": {
-       "always": 0.56,
-       "present": 0.56,
+       "always": 0.5667,
+       "present": 0.5667,
        "types": {
-        "null": 0.56,
-        "string": 0.56
+        "null": 0.5667,
+        "string": 0.5667
        }
       },
       "tackler_player_id": {
@@ -1817,11 +1816,11 @@
        }
       },
       "tackler_position_id": {
-       "always": 0.56,
-       "present": 0.56,
+       "always": 0.5667,
+       "present": 0.5667,
        "types": {
-        "null": 0.56,
-        "string": 0.56
+        "null": 0.5667,
+        "string": 0.5667
        }
       }
      },
@@ -1870,7 +1869,7 @@
        "present": 1.0,
        "types": {
         "null": 1.0,
-        "number": 0.9733
+        "number": 0.98
        }
       },
       "EPA_kickoff": {
@@ -2102,7 +2101,7 @@
        "present": 1.0,
        "types": {
         "null": 1.0,
-        "number": 0.7867
+        "number": 0.7933
        }
       },
       "EP_start": {
@@ -2602,7 +2601,7 @@
        "always": 1.0,
        "present": 1.0,
        "types": {
-        "null": 0.08,
+        "null": 0.06,
         "string": 1.0
        }
       },
@@ -2610,7 +2609,7 @@
        "always": 1.0,
        "present": 1.0,
        "types": {
-        "null": 0.6133,
+        "null": 0.6067,
         "string": 1.0
        }
       },
@@ -2618,7 +2617,7 @@
        "always": 1.0,
        "present": 1.0,
        "types": {
-        "null": 0.08,
+        "null": 0.06,
         "number": 1.0
        }
       },
@@ -2626,7 +2625,7 @@
        "always": 1.0,
        "present": 1.0,
        "types": {
-        "null": 0.08,
+        "null": 0.06,
         "string": 1.0
        }
       },
@@ -2634,7 +2633,7 @@
        "always": 1.0,
        "present": 1.0,
        "types": {
-        "null": 0.08,
+        "null": 0.06,
         "number": 1.0
        }
       },
@@ -2670,7 +2669,7 @@
        "always": 1.0,
        "present": 1.0,
        "types": {
-        "null": 0.08,
+        "null": 0.06,
         "string": 1.0
        }
       },
@@ -2678,7 +2677,7 @@
        "always": 1.0,
        "present": 1.0,
        "types": {
-        "null": 0.1267,
+        "null": 0.1133,
         "string": 0.9933
        }
       },
@@ -2784,7 +2783,7 @@
        "always": 1.0,
        "present": 1.0,
        "types": {
-        "null": 0.14,
+        "null": 0.1067,
         "string": 1.0
        }
       },
@@ -3077,7 +3076,7 @@
        "present": 1.0,
        "types": {
         "null": 1.0,
-        "string": 0.9933
+        "string": 1.0
        }
       },
       "fake_fg": {
@@ -3108,7 +3107,7 @@
        "present": 1.0,
        "types": {
         "null": 1.0,
-        "number": 0.0467
+        "number": 0.0733
        }
       },
       "fg_block_player_name": {
@@ -3116,7 +3115,7 @@
        "present": 1.0,
        "types": {
         "null": 1.0,
-        "string": 0.0467
+        "string": 0.0733
        }
       },
       "fg_kicker_player_id": {
@@ -3124,7 +3123,7 @@
        "present": 1.0,
        "types": {
         "null": 1.0,
-        "number": 0.9733
+        "number": 0.98
        }
       },
       "fg_kicker_player_jersey": {
@@ -3132,7 +3131,7 @@
        "present": 1.0,
        "types": {
         "null": 1.0,
-        "string": 0.9733
+        "string": 0.98
        }
       },
       "fg_kicker_player_name": {
@@ -3140,7 +3139,7 @@
        "present": 1.0,
        "types": {
         "null": 1.0,
-        "string": 0.9733
+        "string": 0.98
        }
       },
       "fg_kicker_player_position": {
@@ -3148,7 +3147,7 @@
        "present": 1.0,
        "types": {
         "null": 1.0,
-        "string": 0.9667
+        "string": 0.9733
        }
       },
       "fg_made": {
@@ -3211,7 +3210,7 @@
        "present": 1.0,
        "types": {
         "null": 1.0,
-        "string": 0.9733
+        "string": 0.98
        }
       },
       "firstD_by_kickoff": {
@@ -3296,7 +3295,7 @@
        "always": 1.0,
        "present": 1.0,
        "types": {
-        "null": 0.1733,
+        "null": 0.18,
         "string": 1.0
        }
       },
@@ -3327,7 +3326,7 @@
        "present": 1.0,
        "types": {
         "null": 1.0,
-        "number": 0.42
+        "number": 0.44
        }
       },
       "fumble_forced_player_jersey": {
@@ -3335,7 +3334,7 @@
        "present": 1.0,
        "types": {
         "null": 1.0,
-        "string": 0.42
+        "string": 0.44
        }
       },
       "fumble_forced_player_name": {
@@ -3343,7 +3342,7 @@
        "present": 1.0,
        "types": {
         "null": 1.0,
-        "string": 0.42
+        "string": 0.44
        }
       },
       "fumble_forced_player_position": {
@@ -3351,7 +3350,7 @@
        "present": 1.0,
        "types": {
         "null": 1.0,
-        "string": 0.4133
+        "string": 0.4333
        }
       },
       "fumble_lost": {
@@ -3373,7 +3372,7 @@
        "present": 1.0,
        "types": {
         "null": 1.0,
-        "number": 0.76
+        "number": 0.7467
        }
       },
       "fumble_player_jersey": {
@@ -3381,7 +3380,7 @@
        "present": 1.0,
        "types": {
         "null": 1.0,
-        "string": 0.76
+        "string": 0.7467
        }
       },
       "fumble_player_name": {
@@ -3389,7 +3388,7 @@
        "present": 1.0,
        "types": {
         "null": 1.0,
-        "string": 0.76
+        "string": 0.7467
        }
       },
       "fumble_player_position": {
@@ -3397,7 +3396,7 @@
        "present": 1.0,
        "types": {
         "null": 1.0,
-        "string": 0.7533
+        "string": 0.74
        }
       },
       "fumble_recovered": {
@@ -3412,7 +3411,7 @@
        "present": 1.0,
        "types": {
         "null": 1.0,
-        "number": 0.8
+        "number": 0.7867
        }
       },
       "fumble_recovered_player_jersey": {
@@ -3420,7 +3419,7 @@
        "present": 1.0,
        "types": {
         "null": 1.0,
-        "string": 0.8067
+        "string": 0.7867
        }
       },
       "fumble_recovered_player_name": {
@@ -3428,7 +3427,7 @@
        "present": 1.0,
        "types": {
         "null": 1.0,
-        "string": 0.8267
+        "string": 0.8067
        }
       },
       "fumble_recovered_player_position": {
@@ -3436,7 +3435,7 @@
        "present": 1.0,
        "types": {
         "null": 1.0,
-        "string": 0.7933
+        "string": 0.78
        }
       },
       "fumble_recovery_team": {
@@ -3444,7 +3443,7 @@
        "present": 1.0,
        "types": {
         "null": 1.0,
-        "number": 0.8333
+        "number": 0.8133
        }
       },
       "fumble_vec": {
@@ -3459,7 +3458,7 @@
        "present": 1.0,
        "types": {
         "null": 1.0,
-        "number": 0.8267
+        "number": 0.8067
        }
       },
       "gameSpread": {
@@ -3714,7 +3713,7 @@
        "present": 1.0,
        "types": {
         "null": 1.0,
-        "number": 0.56
+        "number": 0.6133
        }
       },
       "int_td": {
@@ -3736,7 +3735,7 @@
        "present": 1.0,
        "types": {
         "null": 1.0,
-        "number": 0.7733
+        "number": 0.8067
        }
       },
       "interception_player_jersey": {
@@ -3744,7 +3743,7 @@
        "present": 1.0,
        "types": {
         "null": 1.0,
-        "string": 0.7733
+        "string": 0.8067
        }
       },
       "interception_player_name": {
@@ -3752,7 +3751,7 @@
        "present": 1.0,
        "types": {
         "null": 1.0,
-        "string": 0.7733
+        "string": 0.8067
        }
       },
       "interception_player_position": {
@@ -3760,7 +3759,7 @@
        "present": 1.0,
        "types": {
         "null": 1.0,
-        "string": 0.7667
+        "string": 0.8
        }
       },
       "interception_team": {
@@ -4076,7 +4075,7 @@
        "present": 1.0,
        "types": {
         "null": 1.0,
-        "number": 0.0467
+        "number": 0.0267
        }
       },
       "lateral_player_name": {
@@ -4084,7 +4083,7 @@
        "present": 1.0,
        "types": {
         "null": 1.0,
-        "string": 0.0467
+        "string": 0.0267
        }
       },
       "lead_half": {
@@ -4123,14 +4122,14 @@
        "present": 1.0,
        "types": {
         "bool": 1.0,
-        "null": 0.1267
+        "null": 0.1067
        }
       },
       "lead_start_distance": {
        "always": 1.0,
        "present": 1.0,
        "types": {
-        "null": 0.1267,
+        "null": 0.1067,
         "number": 1.0
        }
       },
@@ -4138,7 +4137,7 @@
        "always": 1.0,
        "present": 1.0,
        "types": {
-        "null": 0.1267,
+        "null": 0.1067,
         "number": 1.0
        }
       },
@@ -4146,7 +4145,7 @@
        "always": 1.0,
        "present": 1.0,
        "types": {
-        "null": 0.1733,
+        "null": 0.1533,
         "string": 1.0
        }
       },
@@ -4154,7 +4153,7 @@
        "always": 1.0,
        "present": 1.0,
        "types": {
-        "null": 0.1267,
+        "null": 0.1067,
         "number": 1.0
        }
       },
@@ -4162,7 +4161,7 @@
        "always": 1.0,
        "present": 1.0,
        "types": {
-        "null": 0.1267,
+        "null": 0.1067,
         "string": 1.0
        }
       },
@@ -4211,7 +4210,7 @@
        "present": 1.0,
        "types": {
         "null": 1.0,
-        "number": 0.7133
+        "number": 0.7
        }
       },
       "long_snapper_player_jersey": {
@@ -4235,7 +4234,7 @@
        "present": 1.0,
        "types": {
         "null": 1.0,
-        "string": 0.7133
+        "string": 0.7
        }
       },
       "make_fg_wp": {
@@ -4346,7 +4345,7 @@
        "always": 1.0,
        "present": 1.0,
        "types": {
-        "null": 0.04,
+        "null": 0.0333,
         "string": 1.0
        }
       },
@@ -4567,7 +4566,7 @@
        "present": 1.0,
        "types": {
         "null": 1.0,
-        "number": 0.7867
+        "number": 0.7933
        }
       },
       "penalty_count": {
@@ -4619,7 +4618,7 @@
        "present": 1.0,
        "types": {
         "null": 1.0,
-        "number": 0.94
+        "number": 0.9467
        }
       },
       "penalty_in_text": {
@@ -4634,7 +4633,7 @@
        "present": 1.0,
        "types": {
         "bool": 1.0,
-        "null": 0.8
+        "null": 0.8267
        }
       },
       "penalty_no_play": {
@@ -4656,7 +4655,7 @@
        "present": 1.0,
        "types": {
         "null": 1.0,
-        "number": 0.9867
+        "number": 0.98
        }
       },
       "penalty_player_jersey": {
@@ -4664,7 +4663,7 @@
        "present": 1.0,
        "types": {
         "null": 1.0,
-        "string": 0.9867
+        "string": 0.98
        }
       },
       "penalty_player_name": {
@@ -4672,7 +4671,7 @@
        "present": 1.0,
        "types": {
         "null": 1.0,
-        "string": 0.9933
+        "string": 0.9867
        }
       },
       "penalty_player_position": {
@@ -4680,7 +4679,7 @@
        "present": 1.0,
        "types": {
         "null": 1.0,
-        "string": 0.98
+        "string": 0.9733
        }
       },
       "penalty_safety": {
@@ -4703,7 +4702,7 @@
        "present": 1.0,
        "types": {
         "null": 1.0,
-        "string": 0.9933
+        "string": 1.0
        }
       },
       "penalty_spot_yardline": {
@@ -4711,7 +4710,7 @@
        "present": 1.0,
        "types": {
         "null": 1.0,
-        "number": 0.9933
+        "number": 1.0
        }
       },
       "penalty_spot_yardsToEndzone": {
@@ -4719,7 +4718,7 @@
        "present": 1.0,
        "types": {
         "null": 1.0,
-        "number": 0.9933
+        "number": 1.0
        }
       },
       "penalty_team_id": {
@@ -4927,7 +4926,7 @@
        "present": 1.0,
        "types": {
         "null": 1.0,
-        "number": 0.0467
+        "number": 0.06
        }
       },
       "punt_block_player_name": {
@@ -4935,7 +4934,7 @@
        "present": 1.0,
        "types": {
         "null": 1.0,
-        "string": 0.0467
+        "string": 0.0667
        }
       },
       "punt_block_return_player_id": {
@@ -4943,7 +4942,7 @@
        "present": 1.0,
        "types": {
         "null": 1.0,
-        "number": 0.0133
+        "number": 0.02
        }
       },
       "punt_block_return_player_name": {
@@ -4951,7 +4950,7 @@
        "present": 1.0,
        "types": {
         "null": 1.0,
-        "string": 0.0133
+        "string": 0.02
        }
       },
       "punt_blocked": {
@@ -5118,7 +5117,7 @@
        "present": 1.0,
        "types": {
         "null": 1.0,
-        "number": 0.7
+        "number": 0.7067
        }
       },
       "qb_hurry_player_id2": {
@@ -5126,7 +5125,7 @@
        "present": 1.0,
        "types": {
         "null": 1.0,
-        "number": 0.2
+        "number": 0.2333
        }
       },
       "qb_hurry_player_jersey": {
@@ -5134,7 +5133,7 @@
        "present": 1.0,
        "types": {
         "null": 1.0,
-        "string": 0.7
+        "string": 0.7067
        }
       },
       "qb_hurry_player_jersey2": {
@@ -5142,7 +5141,7 @@
        "present": 1.0,
        "types": {
         "null": 1.0,
-        "string": 0.2
+        "string": 0.2333
        }
       },
       "qb_hurry_player_name": {
@@ -5150,7 +5149,7 @@
        "present": 1.0,
        "types": {
         "null": 1.0,
-        "string": 0.7
+        "string": 0.7067
        }
       },
       "qb_hurry_player_name2": {
@@ -5158,7 +5157,7 @@
        "present": 1.0,
        "types": {
         "null": 1.0,
-        "string": 0.2
+        "string": 0.2333
        }
       },
       "qb_hurry_player_position": {
@@ -5166,7 +5165,7 @@
        "present": 1.0,
        "types": {
         "null": 1.0,
-        "string": 0.6933
+        "string": 0.7
        }
       },
       "qb_hurry_player_position2": {
@@ -5174,7 +5173,7 @@
        "present": 1.0,
        "types": {
         "null": 1.0,
-        "string": 0.2
+        "string": 0.2333
        }
       },
       "qb_spike": {
@@ -5228,7 +5227,7 @@
        "present": 1.0,
        "types": {
         "null": 1.0,
-        "number": 0.8133
+        "number": 0.7867
        }
       },
       "recovery_team_2": {
@@ -5236,7 +5235,7 @@
        "present": 1.0,
        "types": {
         "null": 1.0,
-        "number": 0.0267
+        "number": 0.0333
        }
       },
       "replay_or_challenge": {
@@ -5251,7 +5250,7 @@
        "present": 1.0,
        "types": {
         "null": 1.0,
-        "string": 0.4267
+        "string": 0.4533
        }
       },
       "return_team": {
@@ -5351,7 +5350,7 @@
        "present": 1.0,
        "types": {
         "null": 1.0,
-        "number": 0.9667
+        "number": 0.9733
        }
       },
       "sack_player_id": {
@@ -5359,7 +5358,7 @@
        "present": 1.0,
        "types": {
         "null": 1.0,
-        "number": 0.9867
+        "number": 0.9933
        }
       },
       "sack_player_id2": {
@@ -5367,7 +5366,7 @@
        "present": 1.0,
        "types": {
         "null": 1.0,
-        "number": 0.3333
+        "number": 0.34
        }
       },
       "sack_player_jersey": {
@@ -5375,7 +5374,7 @@
        "present": 1.0,
        "types": {
         "null": 1.0,
-        "string": 0.9867
+        "string": 0.9933
        }
       },
       "sack_player_jersey2": {
@@ -5383,7 +5382,7 @@
        "present": 1.0,
        "types": {
         "null": 1.0,
-        "string": 0.3333
+        "string": 0.34
        }
       },
       "sack_player_name": {
@@ -5391,7 +5390,7 @@
        "present": 1.0,
        "types": {
         "null": 1.0,
-        "string": 0.9867
+        "string": 0.9933
        }
       },
       "sack_player_name2": {
@@ -5399,7 +5398,7 @@
        "present": 1.0,
        "types": {
         "null": 1.0,
-        "string": 0.3333
+        "string": 0.34
        }
       },
       "sack_player_position": {
@@ -5407,7 +5406,7 @@
        "present": 1.0,
        "types": {
         "null": 1.0,
-        "string": 0.98
+        "string": 0.9867
        }
       },
       "sack_player_position2": {
@@ -5415,7 +5414,7 @@
        "present": 1.0,
        "types": {
         "null": 1.0,
-        "string": 0.3267
+        "string": 0.3333
        }
       },
       "sack_players": {
@@ -5423,7 +5422,7 @@
        "present": 1.0,
        "types": {
         "null": 1.0,
-        "string": 0.98
+        "string": 0.9867
        }
       },
       "sack_team": {
@@ -5445,7 +5444,7 @@
        "present": 1.0,
        "types": {
         "null": 1.0,
-        "number": 0.9667
+        "number": 0.9733
        }
       },
       "safety": {
@@ -5569,7 +5568,7 @@
        "always": 1.0,
        "present": 1.0,
        "types": {
-        "null": 0.3267,
+        "null": 0.3133,
         "string": 1.0
        }
       },
@@ -5660,6 +5659,7 @@
        "always": 1.0,
        "present": 1.0,
        "types": {
+        "null": 0.0067,
         "number": 1.0
        }
       },
@@ -5667,6 +5667,7 @@
        "always": 1.0,
        "present": 1.0,
        "types": {
+        "null": 0.0067,
         "number": 1.0
        }
       },
@@ -5970,7 +5971,7 @@
        "present": 1.0,
        "types": {
         "null": 1.0,
-        "number": 0.86
+        "number": 0.88
        }
       },
       "tackle_for_loss_2_player_jersey": {
@@ -5978,7 +5979,7 @@
        "present": 1.0,
        "types": {
         "null": 1.0,
-        "string": 0.86
+        "string": 0.8733
        }
       },
       "tackle_for_loss_2_player_name": {
@@ -5986,7 +5987,7 @@
        "present": 1.0,
        "types": {
         "null": 1.0,
-        "string": 0.8667
+        "string": 0.88
        }
       },
       "tackle_for_loss_2_player_position": {
@@ -5994,7 +5995,7 @@
        "present": 1.0,
        "types": {
         "null": 1.0,
-        "string": 0.8467
+        "string": 0.8667
        }
       },
       "tackle_with_assist_1_player_id": {
@@ -6108,7 +6109,7 @@
        "present": 1.0,
        "types": {
         "null": 1.0,
-        "string": 0.9933
+        "string": 0.9867
        }
       },
       "text_tackler_1_player_name": {
@@ -6139,7 +6140,7 @@
        "present": 1.0,
        "types": {
         "null": 1.0,
-        "number": 0.9133
+        "number": 0.9333
        }
       },
       "turnover_vec": {
@@ -6168,7 +6169,7 @@
        "present": 1.0,
        "types": {
         "null": 1.0,
-        "string": 0.3
+        "string": 0.3133
        }
       },
       "two_point_pass": {
@@ -6183,7 +6184,7 @@
        "present": 1.0,
        "types": {
         "null": 1.0,
-        "number": 0.2467
+        "number": 0.24
        }
       },
       "two_point_passer_player_jersey": {
@@ -6191,7 +6192,7 @@
        "present": 1.0,
        "types": {
         "null": 1.0,
-        "string": 0.2467
+        "string": 0.24
        }
       },
       "two_point_passer_player_name": {
@@ -6199,7 +6200,7 @@
        "present": 1.0,
        "types": {
         "null": 1.0,
-        "string": 0.2467
+        "string": 0.24
        }
       },
       "two_point_passer_player_position": {
@@ -6207,7 +6208,7 @@
        "present": 1.0,
        "types": {
         "null": 1.0,
-        "string": 0.2467
+        "string": 0.24
        }
       },
       "two_point_receiver_player_id": {
@@ -6215,7 +6216,7 @@
        "present": 1.0,
        "types": {
         "null": 1.0,
-        "number": 0.2133
+        "number": 0.2067
        }
       },
       "two_point_receiver_player_jersey": {
@@ -6223,7 +6224,7 @@
        "present": 1.0,
        "types": {
         "null": 1.0,
-        "string": 0.2133
+        "string": 0.2067
        }
       },
       "two_point_receiver_player_name": {
@@ -6231,7 +6232,7 @@
        "present": 1.0,
        "types": {
         "null": 1.0,
-        "string": 0.2133
+        "string": 0.2067
        }
       },
       "two_point_receiver_player_position": {
@@ -6239,7 +6240,7 @@
        "present": 1.0,
        "types": {
         "null": 1.0,
-        "string": 0.2133
+        "string": 0.2067
        }
       },
       "two_point_rush": {
@@ -6317,7 +6318,7 @@
        "always": 1.0,
        "present": 1.0,
        "types": {
-        "null": 0.04,
+        "null": 0.0333,
         "string": 1.0
        }
       },
@@ -6339,7 +6340,7 @@
        "always": 1.0,
        "present": 1.0,
        "types": {
-        "null": 0.2133,
+        "null": 0.2,
         "string": 1.0
        }
       },
@@ -6441,7 +6442,7 @@
        "present": 1.0,
        "types": {
         "null": 1.0,
-        "string": 0.0067
+        "string": 0.0133
        }
       },
       "xp_blocked": {
@@ -6456,7 +6457,7 @@
        "present": 1.0,
        "types": {
         "null": 1.0,
-        "number": 0.9933
+        "number": 1.0
        }
       },
       "xp_kicker_player_jersey": {
@@ -6464,7 +6465,7 @@
        "present": 1.0,
        "types": {
         "null": 1.0,
-        "string": 0.9933
+        "string": 1.0
        }
       },
       "xp_kicker_player_name": {
@@ -6472,7 +6473,7 @@
        "present": 1.0,
        "types": {
         "null": 1.0,
-        "string": 0.9933
+        "string": 1.0
        }
       },
       "xp_kicker_player_position": {
@@ -6480,7 +6481,7 @@
        "present": 1.0,
        "types": {
         "null": 1.0,
-        "string": 0.9867
+        "string": 0.9933
        }
       },
       "xp_made": {
@@ -6519,7 +6520,7 @@
        "present": 1.0,
        "types": {
         "null": 1.0,
-        "number": 0.9733
+        "number": 0.98
        }
       },
       "yds_fumble_return": {
@@ -6527,7 +6528,7 @@
        "present": 1.0,
        "types": {
         "null": 1.0,
-        "number": 0.1067
+        "number": 0.0933
        }
       },
       "yds_int_return": {
@@ -6535,7 +6536,7 @@
        "present": 1.0,
        "types": {
         "null": 1.0,
-        "number": 0.6067
+        "number": 0.6867
        }
       },
       "yds_kickoff": {
@@ -6631,7 +6632,7 @@
        "present": 1.0,
        "types": {
         "null": 1.0,
-        "number": 0.98
+        "number": 0.9867
        }
       }
      },
@@ -6657,8 +6658,8 @@
        "always": 1.0,
        "present": 1.0,
        "types": {
-        "array": 0.9,
-        "empty": 0.1
+        "array": 0.9267,
+        "empty": 0.0733
        }
       },
       "pageCount": {
@@ -6758,7 +6759,7 @@
        }
       },
       "type": {
-       "always": 0.98,
+       "always": 0.9867,
        "present": 1.0,
        "types": {
         "object": 1.0
@@ -6873,10 +6874,10 @@
        }
       },
       "groups": {
-       "always": 0.5733,
-       "present": 0.5733,
+       "always": 0.5933,
+       "present": 0.5933,
        "types": {
-        "object": 0.5733
+        "object": 0.5933
        }
       },
       "guid": {
@@ -7112,7 +7113,7 @@
        }
       }
      },
-     "n_files": 117
+     "n_files": 121
     },
     "winprobability[]": {
      "keys": {
@@ -7169,8 +7170,8 @@
     "broadcasts": {
      "present": 1.0,
      "types": {
-      "array": 0.3733,
-      "empty": 0.6267
+      "array": 0.36,
+      "empty": 0.64
      }
     },
     "count": {
@@ -7364,8 +7365,8 @@
     "videos": {
      "present": 1.0,
      "types": {
-      "array": 0.78,
-      "empty": 0.22
+      "array": 0.8067,
+      "empty": 0.1933
      }
     },
     "week": {
@@ -7407,10 +7408,10 @@
     "boxscore": {
      "keys": {
       "players": {
-       "always": 0.86,
-       "present": 0.86,
+       "always": 1.0,
+       "present": 1.0,
        "types": {
-        "array": 0.86
+        "array": 1.0
        }
       },
       "teams": {
@@ -7468,10 +7469,10 @@
        }
       },
       "stationKey": {
-       "always": 0.1282,
-       "present": 0.1282,
+       "always": 0.16,
+       "present": 0.16,
        "types": {
-        "string": 0.1282
+        "string": 0.16
        }
       },
       "type": {
@@ -7482,7 +7483,7 @@
        }
       }
      },
-     "n_files": 39
+     "n_files": 50
     },
     "drives": {
      "keys": {
@@ -7494,7 +7495,7 @@
        }
       }
      },
-     "n_files": 129
+     "n_files": 150
     },
     "format": {
      "keys": {
@@ -7525,10 +7526,10 @@
     "gameInfo": {
      "keys": {
       "attendance": {
-       "always": 0.86,
-       "present": 0.86,
+       "always": 1.0,
+       "present": 1.0,
        "types": {
-        "number": 0.86
+        "number": 1.0
        }
       },
       "venue": {
@@ -7551,10 +7552,10 @@
        }
       },
       "gameNote": {
-       "always": 0.2,
-       "present": 0.2,
+       "always": 0.1733,
+       "present": 0.1733,
        "types": {
-        "string": 0.2
+        "string": 0.1733
        }
       },
       "id": {
@@ -7576,6 +7577,13 @@
        "present": 1.0,
        "types": {
         "array": 1.0
+       }
+      },
+      "marquee": {
+       "always": 0.0067,
+       "present": 0.0067,
+       "types": {
+        "object": 0.0067
        }
       },
       "season": {
@@ -7736,33 +7744,7 @@
        }
       }
      },
-     "n_files": 85
-    },
-    "predictor": {
-     "keys": {
-      "awayTeam": {
-       "always": 1.0,
-       "present": 1.0,
-       "types": {
-        "object": 1.0
-       }
-      },
-      "header": {
-       "always": 1.0,
-       "present": 1.0,
-       "types": {
-        "string": 1.0
-       }
-      },
-      "homeTeam": {
-       "always": 1.0,
-       "present": 1.0,
-       "types": {
-        "object": 1.0
-       }
-      }
-     },
-     "n_files": 14
+     "n_files": 90
     },
     "scoringPlays[]": {
      "keys": {
@@ -7802,7 +7784,7 @@
        }
       },
       "scoringType": {
-       "always": 1.0,
+       "always": 0.9933,
        "present": 1.0,
        "types": {
         "object": 1.0
@@ -7823,14 +7805,14 @@
        }
       },
       "type": {
-       "always": 0.9922,
+       "always": 0.9867,
        "present": 1.0,
        "types": {
         "object": 1.0
        }
       }
      },
-     "n_files": 129
+     "n_files": 150
     },
     "standings": {
      "keys": {
@@ -7845,22 +7827,21 @@
        "always": 1.0,
        "present": 1.0,
        "types": {
-        "array": 0.98,
-        "empty": 0.02
+        "array": 1.0
        }
       },
       "header": {
-       "always": 0.98,
-       "present": 0.98,
+       "always": 1.0,
+       "present": 1.0,
        "types": {
-        "string": 0.98
+        "string": 1.0
        }
       },
       "isSameConference": {
-       "always": 0.98,
-       "present": 0.98,
+       "always": 1.0,
+       "present": 1.0,
        "types": {
-        "bool": 0.98
+        "bool": 1.0
        }
       }
      },
@@ -7967,7 +7948,7 @@
        }
       }
      },
-     "n_files": 96
+     "n_files": 121
     },
     "winprobability[]": {
      "keys": {
@@ -7993,7 +7974,7 @@
        }
       }
      },
-     "n_files": 129
+     "n_files": 150
     }
    },
    "top": {
@@ -8012,15 +7993,14 @@
     "broadcasts": {
      "present": 1.0,
      "types": {
-      "array": 0.26,
-      "empty": 0.74
+      "array": 0.3333,
+      "empty": 0.6667
      }
     },
     "drives": {
      "present": 1.0,
      "types": {
-      "empty": 0.14,
-      "object": 0.86
+      "object": 1.0
      }
     },
     "format": {
@@ -8068,22 +8048,20 @@
     "pickcenter": {
      "present": 1.0,
      "types": {
-      "array": 0.5667,
-      "empty": 0.4333
+      "array": 0.6,
+      "empty": 0.4
      }
     },
     "predictor": {
      "present": 1.0,
      "types": {
-      "empty": 0.9067,
-      "object": 0.0933
+      "empty": 1.0
      }
     },
     "scoringPlays": {
      "present": 1.0,
      "types": {
-      "array": 0.86,
-      "empty": 0.14
+      "array": 1.0
      }
     },
     "standings": {
@@ -8095,15 +8073,14 @@
     "videos": {
      "present": 1.0,
      "types": {
-      "array": 0.64,
-      "empty": 0.36
+      "array": 0.8067,
+      "empty": 0.1933
      }
     },
     "winprobability": {
      "present": 1.0,
      "types": {
-      "array": 0.86,
-      "empty": 0.14
+      "array": 1.0
      }
     }
    }

@@ -60,8 +60,13 @@ Scope: the `scan_seasons` (2) latest seasons with a completed game on or before
    filename names (or the schedule's `inner_id_column` value). ERROR.
 2. **`raw_completeness`**. Completed games of the scanned seasons dated before
    `as_of - grace_days` with no capture in a family: ERROR with the count and up
-   to `missing_sample` ids. Captures with a numeric id above every scheduled id:
-   ERROR (the schedule fell behind the scraper). Other captures the schedule
+   to `missing_sample` ids. Captures newer than the whole schedule: ERROR (the
+   schedule fell behind the scraper). Flat layouts compare numeric ids with the
+   largest scheduled id; season-partitioned layouts flag every capture in a
+   season directory newer than the newest scheduled season, which covers
+   non-numeric ids such as nfl-raw's Shield `2026_18_TEN_HOU`. A flat layout
+   with non-numeric ids cannot be ordered, so it gets no such check (no
+   registered source has one). Other captures the schedule
    lacks, and completed games captured in one family but not its sibling: WARN,
    needs judgment (exhibitions, pre-schedule history and re-keyed games are real
    cases).
@@ -81,22 +86,30 @@ Scope: the `scan_seasons` (2) latest seasons with a completed game on or before
      `participants.2.*` column) is scattered. On 2026-12-15 the scattered kind
      was the only kind present, in 3 sources, and gating on it would have filed
      an issue every week for data nobody can fix.
+   - a key whose every baseline value had a concrete type that now holds only
+     `null`, `{}` or `[]` (a section that emptied out): same persisting-ERROR /
+     scattered-WARN rule.
    - a new key, or a first concrete type for a key the baseline only saw null or
      empty: WARN, needs judgment (nothing downstream reads it yet).
+
+   Both the check sample and the baseline sample hold only completed games dated
+   on or before `as_of`: a pregame capture (a preview with no plays or box
+   score) would otherwise head the newest-first sample and read as missing keys.
 
    `tools/codegen/schemas/` was considered as the baseline and does not fit: it
    holds the column schemas of the *parsed* frames (`summary/<league>.yaml`
    lists `boxscore_player` columns and so on), not the key sets of the raw
    payloads the `-raw` repos commit (the `final` payloads are scraper output with
    their own keys such as `advBoxScore`, `game_rosters`, `processing_version`).
-4. **`raw_freshness`** (first family only). In season means some scheduled game
+4. **`raw_freshness`** (every family). In season means some scheduled game
    is dated in `[as_of - freshness_days, as_of - grace_days]`. Off-season: INFO
    only, never an alarm. In season: if none of those games is marked completed,
    ERROR (the schedule stopped updating); otherwise ERROR when the newest
    captured completed game lags the newest completed game by more than
-   `freshness_days` (3 for basketball and hockey, 8 for football). A schedule
-   that lost the current season entirely reads as off-season here, which is why
-   check 2 has the schedule-behind ERROR.
+   `freshness_days` (3 for basketball and hockey, 8 for football). An empty
+   window with captures newer than the whole schedule (check 2's
+   schedule-behind signal) is an ERROR, not the off-season: the schedule lost
+   the current season (fastRhockey-nhl-raw on 2026-12-15).
 
 Each run ends with an INFO `raw_coverage` finding (commit, seasons, files
 listed and read per family).
@@ -118,11 +131,23 @@ listed and read per family).
 
 `python -m tools.validation.checks.raw_capture --refresh <source|all>` measures
 `baseline_sample` (150) captures per family (the 20 newest plus 130 from a fixed
-seed) and writes through `_refresh_guard.write_guarded`. Shares are numeric
-leaves, so a key or type the committed baseline has and the new measurement
-lacks counts as removed and blocks the write until it is explained and accepted
-with `--accept-worse[=families/<family>/top/<key>,...]`. A refresh therefore
-cannot silently accept a dropped field.
+seed) and writes through `_refresh_guard.write_guarded` with the
+`baseline_worse` comparator. Two kinds of change block the write until each is
+explained and accepted with `--accept-worse[=families/<family>/top/<key>,...]`:
+a key or type the committed baseline has and the new measurement lacks, and a
+gated share that falls from 1.0 (a key `present` or `always` in every file, or
+a concrete type seen in every file), because below 1.0 the drift check stops
+treating that key as required. Shares already below 1.0 gate nothing and move
+with every re-sample, so their changes are written. A refresh therefore cannot
+silently drop a field or stop checking one.
+
+The 2026-12-15 re-measure after the completed-only sampling change was refused
+for cfb_raw (17 values) and nfl_raw (46) and accepted after review: every
+removed key was pregame-only (`predictor`, `ticketsInfo`, `lastFiveGames`,
+empty `drives` / `scoringPlays` / `winprobability`, null Shield `summary` /
+`driveChart`), and the four shares that fell from 1.0 were real game variance
+in the new sample (cfb `scoringPlays[].scoringType` 0.9933; nfl
+`pickcenter[].overOdds` / `overUnder` / `underOdds` 0.9908).
 
 ## CLI and cron
 
@@ -136,8 +161,20 @@ cannot silently accept a dropped field.
 
 ## Out of scope / follow-ups
 
-- Other `-raw` repos (baseballr-mlb-raw's manifest layout, fastRhockey-pwhl-raw,
-  hoopR-nba-stats-raw, the `ncaa-*` and `pff-*` repos) are config entries once their
-  schedule/manifest is mapped.
+- Checked 2026-12-15 and not registered, because each needs new code (the
+  owner allowed config-only additions):
+  - fastRhockey-pwhl-raw: `pwhl/pwhl_schedule_master.parquet` stores
+    `game_date` without a year (`"Fri, Apr 3"`), so due dates and freshness
+    need a season-aware date parser. Its layout (`pwhl/json/{final,raw}/{id}.json`)
+    and `game_status` values (`Final`, `Final OT`, `Final SO`, ...) fit otherwise.
+  - baseballr-mlb-raw (mid-migration by lane G; read only from `origin/main`):
+    there is no single schedule file. The manifest is one CSV per season
+    (`mlb/raw/manifest/{season}.csv`, columns `game_pk`, `game_date`, `season`,
+    `status_code`, `statsapi_path`, ...), so it needs CSV and multi-file
+    schedule support. Captures are `mlb/raw/statsapi/{season}/{game_pk}.json.gz`,
+    which the season-partitioned family config already handles. Measure its
+    baselines only from seasons already pushed to `origin/main`.
+- hoopR-nba-stats-raw and the `ncaa-*` and `pff-*` repos are config entries once
+  their schedule or manifest is mapped.
 - A Tier-2 reviewer for the needs-judgment WARNs (orphans, scattered drift)
   could reuse `sdv-harness-triage`.
