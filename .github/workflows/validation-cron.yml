@@ -33,6 +33,10 @@
 #                   asset pattern: <table>_202*.parquet  (recent seasons, as above)
 #                   glob root    : $SDV_VALIDATION_NFL_DATA_ROOT/nfl/espn/<table>/
 #
+#   -raw sources  : every source in tools/validation/raw_sources.json (the
+#                   scraping domain), sparse-cloned from its GitHub repo; see the
+#                   "Validate -raw captures" step.
+#
 # Triggers:
 #   * schedule        — every Monday at 12:00 UTC
 #   * workflow_dispatch — manual trigger for ad-hoc validation outside the
@@ -280,6 +284,50 @@ jobs:
             > findings_nfl_espn_adv_team.json
 
       # -----------------------------------------------------------------------
+      # Scraping domain: the -raw capture repos registered in
+      # tools/validation/raw_sources.json (spec:
+      # tools/validation/specs/2026-12-15-raw-captures-design.md).
+      # Each repo is a depth-1, blob-less, sparse clone: the CLI lists captures
+      # from the trees and fetches only the schedule and the sampled captures,
+      # one batch each, so no -raw repo is ever fully downloaded.
+      # One findings_<source>.json per source, with the same run_error sentinel
+      # as the datasets above and a gated run_skipped WARN when a clone fails.
+      # -----------------------------------------------------------------------
+      - name: Validate -raw captures
+        env:
+          SDV_VALIDATION_RAW_ROOT: ${{ github.workspace }}/validation-raw
+        run: |
+          cfg=tools/validation/raw_sources.json
+          for src in $(jq -r '.sources | keys_unsorted[]' "$cfg"); do
+            repo=$(jq -r --arg s "$src" '.sources[$s].repo' "$cfg")
+            league=$(jq -r --arg s "$src" '.sources[$s].league' "$cfg")
+            dest="${SDV_VALIDATION_RAW_ROOT}/$(jq -r --arg s "$src" '.sources[$s].checkout' "$cfg")"
+            out="findings_${src}.json"
+            if ! git clone -q --depth 1 --filter=blob:none --sparse "https://github.com/${repo}.git" "$dest" 2>"clone_${src}.log" \
+                || ! git -C "$dest" sparse-checkout set --no-cone /README.md 2>>"clone_${src}.log"; then
+              echo "::notice::${src} — clone of ${repo} failed; skipping source"
+              jq -n --arg ds "$src" --arg d "$league" --arg r "$repo" \
+                '[{check: "run_skipped", severity: "warn", domain: $d, dataset: $ds, needs_judgment: true,
+                   message: ($ds + " not validated: the sparse clone of " + $r + " failed")}]' > "$out"
+              continue
+            fi
+            set +e
+            timeout 900 uv run --frozen python -m tools.validation.cli raw --source "$src" --json \
+              > "$out" 2>"validate_${src}.log"
+            exit_code=$?
+            set -e
+            # Exit 1 with a valid array is the CLI's documented "ERROR findings";
+            # anything else without a valid array is a crash or a timeout.
+            if ! jq -e 'type == "array"' "$out" >/dev/null 2>&1; then
+              log_tail=$(tail -c 500 "validate_${src}.log" 2>/dev/null || true)
+              jq -n --arg code "${exit_code}" --arg log "${log_tail}" --arg ds "$src" --arg d "$league" \
+                '[{check: "run_error", severity: "error", domain: $d, dataset: $ds, needs_judgment: false,
+                   message: ($ds + " raw validation CLI exited " + $code + " without leaving valid findings JSON: " + $log)}]' \
+                > "$out"
+            fi
+          done
+
+      # -----------------------------------------------------------------------
       # Aggregate findings and open/update the drift tracking issue
       # -----------------------------------------------------------------------
       - name: Aggregate findings and file drift issue
@@ -298,6 +346,13 @@ jobs:
             // treat it as "no findings" and continue — never let a read or parse
             // failure abort the aggregation.
             const datasets = ['cfb_model_pbp', 'nfl_model_pbp', 'nfl_espn_adv_team'];
+            // The -raw sources come from their config, so a new source needs no edit here.
+            try {
+              const raw = JSON.parse(fs.readFileSync('tools/validation/raw_sources.json', 'utf8'));
+              datasets.push(...Object.keys(raw.sources));
+            } catch (e) {
+              core.warning(`Could not read tools/validation/raw_sources.json (${e.message}); -raw sources not aggregated.`);
+            }
             const allFindings = {};
             // ERRORs gate every dataset. A few checks report WARN by design but
             // must still surface: a parity regression or a run that did not
