@@ -28,6 +28,10 @@
 #                                  regressions and the glob auto-extends through
 #                                  model_pbp_2029.parquet.)
 #                   glob root    : $SDV_VALIDATION_NFL_DATA_ROOT/out/
+#   nfl_espn_adv_team : sportsdataverse/sportsdataverse-data @ espn_nfl_adv_team,
+#                   espn_nfl_adv_passing, espn_nfl_adv_team_usage, espn_nfl_team_box
+#                   asset pattern: <table>_202*.parquet  (recent seasons, as above)
+#                   glob root    : $SDV_VALIDATION_NFL_DATA_ROOT/nfl/espn/<table>/
 #
 # Triggers:
 #   * schedule        — every Monday at 12:00 UTC
@@ -131,7 +135,7 @@ jobs:
           # were destroyed. An uncaught traceback also exits 1, so the exit code
           # cannot discriminate -- but the findings file can: a completed run
           # leaves a valid JSON array, a crash leaves it empty or truncated.
-          if [ "${exit_code}" -ne 0 ] && ! jq -e 'type == "array"' findings_cfb_model_pbp.json >/dev/null 2>&1; then
+          if ! jq -e 'type == "array"' findings_cfb_model_pbp.json >/dev/null 2>&1; then
             log_tail=$(tail -c 500 validate_cfb.log 2>/dev/null || true)
             jq -n --arg code "${exit_code}" --arg log "${log_tail}" \
               '[{check: "run_error", severity: "error", domain: "cfb",
@@ -205,7 +209,7 @@ jobs:
           # were destroyed. An uncaught traceback also exits 1, so the exit code
           # cannot discriminate -- but the findings file can: a completed run
           # leaves a valid JSON array, a crash leaves it empty or truncated.
-          if [ "${exit_code}" -ne 0 ] && ! jq -e 'type == "array"' findings_nfl_model_pbp.json >/dev/null 2>&1; then
+          if ! jq -e 'type == "array"' findings_nfl_model_pbp.json >/dev/null 2>&1; then
             log_tail=$(tail -c 500 validate_nfl.log 2>/dev/null || true)
             jq -n --arg code "${exit_code}" --arg log "${log_tail}" \
               '[{check: "run_error", severity: "error", domain: "nfl",
@@ -217,6 +221,63 @@ jobs:
       - name: Skip nfl_model_pbp (no data)
         if: steps.dl_nfl.outputs.available != 'true'
         run: echo '[]' > findings_nfl_model_pbp.json
+
+      # -----------------------------------------------------------------------
+      # Dataset: nfl_espn_adv_team (Game on Paper's NFL team box)
+      # Releases: sportsdataverse/sportsdataverse-data @ espn_nfl_adv_team,
+      #           espn_nfl_adv_passing, espn_nfl_adv_team_usage, espn_nfl_team_box
+      # Glob root: $SDV_VALIDATION_NFL_DATA_ROOT/nfl/espn/<table>/
+      # boxscore_parity_nfl grades the adv tables against ESPN's official team
+      # box (and the committed nflverse oracle); all four tables are small
+      # (<1MB a season). Recent seasons only, as for nfl_model_pbp.
+      # -----------------------------------------------------------------------
+      - name: Download nfl_espn_adv_team parquet
+        id: dl_nfl_box
+        run: |
+          available=true
+          for table in adv_team adv_passing adv_team_usage team_box; do
+            dest="${SDV_VALIDATION_NFL_DATA_ROOT}/nfl/espn/${table}"
+            mkdir -p "$dest"
+            if ! gh release download "espn_nfl_${table}" \
+                -R sportsdataverse/sportsdataverse-data \
+                --pattern "${table}_202*.parquet" \
+                --dir "$dest" \
+                --clobber 2>&1 || ! ls "$dest"/${table}_202*.parquet >/dev/null 2>&1; then
+              echo "::notice::nfl_espn_adv_team — espn_nfl_${table} unavailable; skipping dataset"
+              available=false
+            fi
+          done
+          echo "available=${available}" >> "$GITHUB_OUTPUT"
+
+      - name: Run validation — nfl_espn_adv_team
+        id: validate_nfl_box
+        if: steps.dl_nfl_box.outputs.available == 'true'
+        run: |
+          set +e
+          uv run --frozen python -m tools.validation.cli run \
+            --dataset nfl_espn_adv_team \
+            --json > findings_nfl_espn_adv_team.json 2>validate_nfl_box.log
+          exit_code=$?
+          set -e
+          # Exit 1 with a valid array is the CLI's documented "ERROR findings";
+          # anything else without a valid array is a crash (see nfl_model_pbp).
+          if ! jq -e 'type == "array"' findings_nfl_espn_adv_team.json >/dev/null 2>&1; then
+            log_tail=$(tail -c 500 validate_nfl_box.log 2>/dev/null || true)
+            jq -n --arg code "${exit_code}" --arg log "${log_tail}" \
+              '[{check: "run_error", severity: "error", domain: "nfl",
+                 dataset: "nfl_espn_adv_team", needs_judgment: false,
+                 message: ("nfl_espn_adv_team validation CLI exited " + $code + " without leaving valid findings JSON: " + $log)}]' \
+              > findings_nfl_espn_adv_team.json
+          fi
+
+      # A run that did not happen must not read as a clean one.
+      - name: Skip nfl_espn_adv_team (no data)
+        if: steps.dl_nfl_box.outputs.available != 'true'
+        run: |
+          jq -n '[{check: "run_skipped", severity: "warn", domain: "nfl",
+                   dataset: "nfl_espn_adv_team", needs_judgment: true,
+                   message: "nfl_espn_adv_team not validated: an espn_nfl_* release asset was unavailable"}]' \
+            > findings_nfl_espn_adv_team.json
 
       # -----------------------------------------------------------------------
       # Aggregate findings and open/update the drift tracking issue
@@ -236,8 +297,13 @@ jobs:
             // (file missing / empty / truncated / non-JSON). In every such case
             // treat it as "no findings" and continue — never let a read or parse
             // failure abort the aggregation.
-            const datasets = ['cfb_model_pbp', 'nfl_model_pbp'];
+            const datasets = ['cfb_model_pbp', 'nfl_model_pbp', 'nfl_espn_adv_team'];
             const allFindings = {};
+            // ERRORs gate every dataset. A few checks report WARN by design but
+            // must still surface: a parity regression or a run that did not
+            // happen would otherwise read as "drift resolved".
+            const GATED_WARN = new Set(['boxscore_parity_nfl', 'run_skipped']);
+            const gating = f => f && (f.severity === 'error' || (f.severity === 'warn' && GATED_WARN.has(f.check)));
             let anyError = false;
             for (const ds of datasets) {
               const path = `findings_${ds}.json`;
@@ -262,7 +328,7 @@ jobs:
                 core.warning(`Could not parse ${path} (${e.message}) — treating ${ds} as no findings.`);
               }
               allFindings[ds] = findings;
-              if (findings.some(f => f && f.severity === 'error')) {
+              if (findings.some(gating)) {
                 anyError = true;
               }
             }
@@ -282,7 +348,7 @@ jobs:
                   owner: context.repo.owner,
                   repo:  context.repo.repo,
                   issue_number: issue.number,
-                  body: `Validation cron on **${today}** found no ERROR findings — drift resolved.\n\nRun: ${runUrl}`,
+                  body: `Validation cron on **${today}** found no gating findings — drift resolved.\n\nRun: ${runUrl}`,
                 });
                 await github.rest.issues.update({
                   owner: context.repo.owner,
@@ -303,9 +369,9 @@ jobs:
               ``,
             ];
             for (const [ds, findings] of Object.entries(allFindings)) {
-              const errors = findings.filter(f => f.severity === 'error');
+              const errors = findings.filter(gating);
               if (errors.length === 0) continue;
-              lines.push(`## \`${ds}\` — ${errors.length} ERROR finding(s)`);
+              lines.push(`## \`${ds}\` — ${errors.length} gating finding(s) (ERROR, or a gated WARN)`);
               lines.push('');
               lines.push('| check | message |');
               lines.push('|---|---|');

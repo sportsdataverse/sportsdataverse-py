@@ -26,6 +26,10 @@ whenever present, so the triage list never hides behind its own baseline.
 
     python -m tools.validation.checks.pbp_integrity --refresh cfb_pbp
     python -m tools.validation.checks.pbp_integrity --report cfb_pbp games.parquet
+
+A refresh that would raise a ceiling's per-game rate, or remove one, is refused until rerun
+with ``--accept-worse`` (or ``--accept-worse=PATH[,PATH]`` for named values only);
+explain each one in the commit that lands the file.
 """
 
 from __future__ import annotations
@@ -35,6 +39,7 @@ from pathlib import Path
 
 import polars as pl
 
+from tools.validation.checks._refresh_guard import Worse, parse_accept, write_guarded
 from sportsdataverse.validation.findings import CheckContext, Finding, Severity
 
 _FLOOR_DIR = Path(__file__).parent / "parity_floors"
@@ -305,7 +310,34 @@ def run(dataset: str, frame: pl.DataFrame, ctx: CheckContext) -> list[Finding]:
     return findings
 
 
-def _refresh(dataset: str) -> int:
+def ceiling_rose(old: dict, new: dict) -> Worse:
+    """Comparator for :func:`write_guarded`: a ceiling is worse when its per-game rate rose.
+
+    Ceilings scale with the season's game count (an in-progress season grows),
+    so a new ceiling is worse only above the old one scaled to the new count.
+
+    Args:
+        old: The committed ceilings payload.
+        new: The payload about to be written.
+
+    Returns:
+        The comparator.
+    """
+    og, ng = old.get("games", {}), new.get("games", {})
+
+    def worse(path: tuple[str, ...], o: float, n: float) -> bool:
+        if path[0] != "ceilings":
+            return False
+        season = path[-1]
+        if og.get(season) and ng.get(season):
+            # n / ng > o / og, in integers: no rounding slack to ratchet on.
+            return n * og[season] > o * ng[season]
+        return n > o
+
+    return worse
+
+
+def _refresh(dataset: str, *, accept_worse: bool | tuple[str, ...] = False) -> int:
     from tools.validation.registry import resolve
 
     frame, _ = resolve(dataset)
@@ -315,12 +347,13 @@ def _refresh(dataset: str) -> int:
     ceilings: dict[str, dict[str, int]] = {name: {str(s): 0 for s in seasons} for name in INDICATORS}
     for row in counts.to_dicts():
         ceilings[row["indicator"]][str(row["season"])] = row["count"]
-    _FLOOR_DIR.mkdir(parents=True, exist_ok=True)
-    with floor_path(dataset).open("w", encoding="utf-8", newline="\n") as fh:
-        n_games = {str(s): n for s, n in games.group_by("season").len().iter_rows()}
-        json.dump({"dataset": dataset, "ceilings": ceilings, "games": n_games}, fh, indent=1, sort_keys=True)
-        fh.write("\n")
-    print(f"wrote {floor_path(dataset)}")
+    n_games = {str(s): n for s, n in games.group_by("season").len().iter_rows()}
+    payload = {"dataset": dataset, "ceilings": ceilings, "games": n_games}
+    fp = floor_path(dataset)
+    old = json.loads(fp.read_text(encoding="utf-8")) if fp.exists() else {}
+    if rc := write_guarded(fp, payload, ceiling_rose(old, payload), accept_worse=accept_worse):
+        return rc
+    print(f"wrote {fp}")
     return 0
 
 
@@ -339,8 +372,9 @@ if __name__ == "__main__":
     import sys
 
     args = sys.argv[1:]
+    args, accept = parse_accept(args)
     if len(args) == 2 and args[0] == "--refresh":
-        sys.exit(_refresh(args[1]))
+        sys.exit(_refresh(args[1], accept_worse=accept))
     if len(args) == 3 and args[0] == "--report":
         sys.exit(_report(args[1], args[2]))
     print(__doc__)

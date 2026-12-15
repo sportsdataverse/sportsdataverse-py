@@ -9,7 +9,7 @@
 #
 # key            base column name; the resolver strips _off/_def/_margin,
 #                _pass/_rush and _rank/_pct/_n/_pos_pct/_conf_pct
-# label          full title (Game on Paper SDV_BASE_METRIC_TITLES, verbatim)
+# label          full title (Game on Paper SDV_BASE_METRIC_TITLES, verbatim, where it has the key)
 # short          column header; the resolver rewrites it per phase (EPA/Play -> EPA/DB)
 # axis           chart axis label
 # format         num2 | num1 | pct1 | int  (GOP [1,2,2] | [1,2,1] | [100,2,1] | [1,2,0])
@@ -211,6 +211,27 @@
   qualifier: targets
   glossary_slug: null
   variants: {}
+# comppct counts pass attempts, not dropbacks; dropbacks is the nearest qualifier the schema allows
+- key: comppct
+  label: Completion %
+  short: Cmp %
+  axis: Completion rate (%)
+  format: pct1
+  polarity: higher
+  family: efficiency
+  qualifier: dropbacks
+  glossary_slug: null
+  variants: {}
+- key: cpoe
+  label: CPOE
+  short: CPOE
+  axis: Completion % over expected (pct pts)
+  format: num1
+  polarity: higher
+  family: efficiency
+  qualifier: dropbacks
+  glossary_slug: null
+  variants: {}
 
 # --- explosiveness --------------------------------------------------------
 - key: explosive
@@ -360,6 +381,26 @@
   polarity: higher
   family: volume
   qualifier: null
+  glossary_slug: null
+  variants: {}
+- key: passing_td
+  label: Passing TDs
+  short: Pass TD
+  axis: Passing touchdowns
+  format: int
+  polarity: higher
+  family: volume
+  qualifier: dropbacks
+  glossary_slug: null
+  variants: {}
+- key: pass_int
+  label: Interceptions
+  short: INT
+  axis: Interceptions thrown
+  format: int
+  polarity: lower
+  family: volume
+  qualifier: dropbacks
   glossary_slug: null
   variants: {}
 

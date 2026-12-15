@@ -22,6 +22,10 @@ Refresh the floors with::
     python -m tools.validation.checks.boxscore_parity_player --refresh cfb_pbp
 
 only after confirming a parity CHANGE is an improvement.
+
+A refresh that would lower or remove a committed value is refused until rerun
+with ``--accept-worse`` (or ``--accept-worse=PATH[,PATH]`` for named values only);
+explain each one in the commit that lands the file.
 """
 
 from __future__ import annotations
@@ -33,6 +37,7 @@ from pathlib import Path
 
 import polars as pl
 
+from tools.validation.checks._refresh_guard import lower_is_worse, parse_accept, write_guarded
 from sportsdataverse.validation.findings import CheckContext, Finding, Severity
 
 _FLOOR_DIR = Path(__file__).parent / "parity_floors"
@@ -524,7 +529,7 @@ def run(dataset: str, frame: pl.DataFrame, ctx: CheckContext) -> list[Finding]:
     return findings
 
 
-def _refresh(dataset: str) -> int:
+def _refresh(dataset: str, *, accept_worse: bool | tuple[str, ...] = False) -> int:
     from tools.validation.registry import resolve
 
     frame, _ = resolve(dataset)
@@ -539,10 +544,8 @@ def _refresh(dataset: str) -> int:
             if row[col] is not None:
                 floors.setdefault(f"{row['category']}.{row['stat']}", {})[row["era"]] = round(row[col], 2)
         payload[floors_key] = floors
-    _FLOOR_DIR.mkdir(parents=True, exist_ok=True)
-    with floor_path(dataset).open("w", encoding="utf-8", newline="\n") as fh:
-        json.dump(payload, fh, indent=1, sort_keys=True)
-        fh.write("\n")
+    if rc := write_guarded(floor_path(dataset), payload, lower_is_worse, accept_worse=accept_worse):
+        return rc
     print(f"wrote {floor_path(dataset)}: {measured.height} (category, stat, era) rows")
     return 0
 
@@ -551,7 +554,8 @@ if __name__ == "__main__":
     import sys
 
     args = sys.argv[1:]
+    args, accept = parse_accept(args)
     if len(args) == 2 and args[0] == "--refresh":
-        sys.exit(_refresh(args[1]))
+        sys.exit(_refresh(args[1], accept_worse=accept))
     print(__doc__)
     sys.exit(2)
