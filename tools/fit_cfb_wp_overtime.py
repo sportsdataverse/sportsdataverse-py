@@ -13,9 +13,17 @@ extrapolation. This script fits what turns that into P(win | state):
   Scorers combine ``(1 - q) * wp_regulation + q * tie_value``.
 * ``overtime.spread_slope`` -- P(win | overtime reached) = sigmoid(slope * spread).
 * ``overtime.drive_model`` -- P(touchdown / field goal / no score) for the current
-  overtime possession, a multinomial logistic on (yards to goal, down, distance),
-  which :mod:`sportsdataverse.cfb.cfb_wp_overtime` rolls through the overtime rules.
-* ``overtime.live_bound`` -- the floor/ceiling on a live overtime snap's value.
+  overtime possession, a multinomial logistic on (yards to goal, down, distance, the
+  offense's pregame spread), which :mod:`sportsdataverse.cfb.cfb_wp_overtime` rolls
+  through the overtime rules.
+* ``overtime.live_bound`` -- the floor/ceiling on a live overtime snap's value, fitted
+  with a bounded 1-D minimizer and required to be interior.
+
+``--overtime-only`` (sdv-py #633 / ACC-0203, ACC-0304) refits only the overtime roll on
+top of the shipped card: the drive model's ``spread/10`` coefficients with every other
+coefficient held at its shipped value, then the bound. ``wp_ot_reach.ubj``, the spread
+slope and the base drive coefficients stay byte-for-byte, so regulation WP and the
+overtime drive EP (``ot_drive_ep``, which reads the drive at spread 0) don't move.
 
 Seasons: fit on 2004-2021 (early stopping on 2019-2021 held out of a 2004-2018 fit),
 report on 2022-2025. Everything is written to the model card, which the runtime
@@ -35,6 +43,7 @@ Usage::
 
     uv run python -m tools.fit_cfb_wp_overtime --pbp-root /mnt/sdv_repos/cfbfastR-cfb-data/cfb \
         --report /tmp/wp_overtime_report.md --fixture-dir tests/cfb/fixtures/wp_overtime
+    uv run python -m tools.fit_cfb_wp_overtime --overtime-only --pbp-root ... --fixture-dir ...
 """
 
 from __future__ import annotations
@@ -48,7 +57,7 @@ from pathlib import Path
 import numpy as np
 import polars as pl
 import xgboost as xgb
-from scipy.optimize import minimize_scalar
+from scipy.optimize import minimize, minimize_scalar
 from sklearn.linear_model import LogisticRegression
 
 from sportsdataverse.cfb import cfb_wp_overtime as rt
@@ -89,8 +98,11 @@ Q_PARAMS = {
 DRIVE_CLASSES = ["touchdown", "field_goal", "no_score"]
 #: Try conversion rates: the rates the try board in cfb_pbp.__process_wpa pins.
 P_XP, P_2PT = 0.92, 0.46
-#: Candidate bounds for a live overtime snap, chosen by 2004-21 log loss.
-BOUNDS = (0.0, 0.01, 0.02, 0.03, 0.05, 0.08, 0.10)
+#: The bound is fitted on (0, BOUND_MAX) by a bounded 1-D minimizer on 2004-21 log loss; a fit within
+#: BOUND_EDGE of either end fails (the 2026-12-01 grid stopped at 0.10 with the loss still falling).
+BOUND_MAX, BOUND_EDGE = 0.49, 0.005
+#: The 2026-10-30 spec's grid, whose 2004-21 log loss the card records beside the fitted bound.
+BOUNDS = (0.0, 0.02, 0.05, 0.08, 0.10, 0.12, 0.15, 0.20, 0.25)
 #: What was compared on 2022-25 while the method was designed (recorded, not hidden).
 CAVEATS = [
     "The regulation boosters being corrected were trained on 2004-2026, so the 2022-25 holdout is "
@@ -103,9 +115,14 @@ CAVEATS = [
     "A trial q with the shipped features and hyperparameters was early-stopped on 2022-25 and its "
     "2022-25 regulation calibration inspected before the design was fixed; the shipped q early-stops "
     "on 2019-21 only.",
-    "live_bound was chosen at the top of its grid (0.10) with the 2004-21 log loss still falling: it "
-    "shrinks live overtime snaps for noisy labels, and fourth-down overtime branches mix those bounded "
-    "values with unbounded terminal ones. It never touches regulation.",
+    "live_bound shrinks live overtime snaps for noisy labels, and fourth-down overtime branches mix "
+    "those bounded values with unbounded terminal ones. It never touches regulation. Since the "
+    "2026-12-15 refit it is fitted after the impossible-state rule (ot_state_impossible), which took "
+    "the 2004-21 optimum from past 0.25 to the interior.",
+    "The impossible-state rule and the spread/10 drive term were chosen on 2004-21 and 2022-25 snaps "
+    "while the method was designed (2026-12-15), against the alternatives of a second_level drive "
+    "column (fit on drive outcomes, worse on both windows) and a shrink of level states toward the "
+    "tie value (fit on 2004-21, it overshoots 2022-25).",
     "q has no spread feature: favoured leaders' overtime rate is over-predicted and underdog leaders' "
     "under-predicted by about 0.01-0.02 at 5-10 minutes (a WP effect under 0.01).",
 ]
@@ -156,6 +173,8 @@ def load_states(root: Path, seasons: range) -> pl.DataFrame:
                 drive_fg=(pl.col("type.text") == "Field Goal Good")
                 .any()
                 .over("game_id", "period", "start.pos_team.id"),
+                # the same rule the pbp uses: has the period's first team scored on an earlier row
+                first_scored=rt.ot_first_scored(f.columns, ["game_id", "period"]),
             )
             .with_columns(
                 ot_second=(pl.col("period") >= 5) & (pl.col("start.pos_team.id") != pl.col("first_team")),
@@ -224,6 +243,7 @@ def brier_delta_ci(game: np.ndarray, before: np.ndarray, after: np.ndarray, y: n
 
 
 def ot_inputs(f: pl.DataFrame) -> tuple:
+    """:func:`~sportsdataverse.cfb.cfb_wp_overtime.ot_live_wp`'s arguments, as ``cfb_pbp`` passes them."""
     return (
         f["pos_score_diff_start"].to_numpy(),
         f["start.down"].to_numpy(),
@@ -231,7 +251,57 @@ def ot_inputs(f: pl.DataFrame) -> tuple:
         f["start.yardsToEndzone"].to_numpy(),
         rt.tie_value(f["start.pos_team_spread"].to_numpy()),
         f["ot_second"].to_numpy(),
+        rt.ot_forced_two_point(f["season"].to_numpy(), f["period"].to_numpy()),
+        f["first_scored"].to_numpy(),
     )
+
+
+def drive_labels(f: pl.DataFrame) -> np.ndarray:
+    return np.where(f["drive_td"].to_numpy(), 0, np.where(f["drive_fg"].to_numpy(), 1, 2))
+
+
+def fit_spread_column(ot_train: pl.DataFrame, coef: np.ndarray, intercept: np.ndarray) -> np.ndarray:
+    """The ``spread/10`` coefficients by maximum likelihood, every other coefficient held fixed.
+
+    The no-score class is the reference (0), so a pick'em (spread 0) is exactly the shipped model.
+    """
+    label = drive_labels(ot_train)
+    X = rt.drive_design(
+        ot_train["start.yardsToEndzone"],
+        ot_train["start.down"],
+        ot_train["start.distance"],
+        ot_train["start.pos_team_spread"].to_numpy(),
+    )
+    fixed = X[:, :-1] @ coef[:, :-1].T + intercept
+    sp = X[:, -1]
+
+    def nll(k: np.ndarray) -> float:
+        z = fixed + sp[:, None] * np.array([k[0], k[1], 0.0])[None, :]
+        z = z - z.max(axis=1, keepdims=True)
+        return float(-np.mean(z[np.arange(len(label)), label] - np.log(np.exp(z).sum(axis=1))))
+
+    res = minimize(nll, np.zeros(2), method="BFGS", options={"gtol": 1e-8})
+    assert res.success, res.message
+    return np.array([res.x[0], res.x[1], 0.0])
+
+
+def choose_bound(ot_train: pl.DataFrame) -> tuple[float, dict]:
+    """``live_bound`` by a bounded 1-D minimizer on 2004-21 log loss, through the runtime at bound 0.
+
+    Fails when the fit lands within :data:`BOUND_EDGE` of either end of ``(0, BOUND_MAX)``.
+    """
+    raw = rt.ot_live_wp(*ot_inputs(ot_train))  # bound 0.0 while choosing
+    y = ot_train["won"].cast(pl.Float64).to_numpy()
+    res = minimize_scalar(
+        lambda b: scores(np.clip(raw, b, 1 - b), y)["logloss"],
+        bounds=(0.0, BOUND_MAX),
+        method="bounded",
+        options={"xatol": 1e-5},
+    )
+    bound = round(float(res.x), 4)
+    assert BOUND_EDGE < bound < BOUND_MAX - BOUND_EDGE, f"live_bound {bound} is at an end of (0, {BOUND_MAX})"
+    grid = {str(b): scores(np.clip(raw, b, 1 - b), y)["logloss"] for b in BOUNDS}
+    return bound, {"fitted": scores(np.clip(raw, bound, 1 - bound), y)["logloss"], "grid": grid}
 
 
 def calibration_table(f: pl.DataFrame, before: str, after: str) -> pl.DataFrame:
@@ -301,8 +371,13 @@ def fit(args: argparse.Namespace, regulation: pl.DataFrame, overtime: pl.DataFra
 
     # --- OT drive outcome: multinomial logistic, C = sklearn's default -----------------------------
     ot_train = between(overtime, TRAIN)
-    label = np.where(ot_train["drive_td"].to_numpy(), 0, np.where(ot_train["drive_fg"].to_numpy(), 1, 2))
-    design = rt.drive_design(ot_train["start.yardsToEndzone"], ot_train["start.down"], ot_train["start.distance"])
+    label = drive_labels(ot_train)
+    design = rt.drive_design(
+        ot_train["start.yardsToEndzone"],
+        ot_train["start.down"],
+        ot_train["start.distance"],
+        ot_train["start.pos_team_spread"].to_numpy(),
+    )
     drive = LogisticRegression(C=1.0, max_iter=5000).fit(design, label)
 
     args.out.mkdir(parents=True, exist_ok=True)
@@ -344,15 +419,48 @@ def fit(args: argparse.Namespace, regulation: pl.DataFrame, overtime: pl.DataFra
     card_path = args.out / "wp_ot_reach.card.json"
     _reload(card_path, card)
     # the runtime reproduces the fitted drive model (the design is shared, not copied)
-    check = rt._drive_probs(ot_train["start.yardsToEndzone"], ot_train["start.down"], ot_train["start.distance"])
+    check = rt._drive_probs(
+        ot_train["start.yardsToEndzone"],
+        ot_train["start.down"],
+        ot_train["start.distance"],
+        ot_train["start.pos_team_spread"].to_numpy(),
+    )
     assert np.allclose(check, drive.predict_proba(design), atol=1e-4), "runtime drive model != fitted"
 
-    # --- live bound: chosen on 2004-21 overtime snaps, through the runtime ----------------------
-    raw = rt.ot_live_wp(*ot_inputs(ot_train))  # bound 0.0 while choosing
-    y = ot_train["won"].cast(pl.Float64).to_numpy()
-    losses = {b: scores(np.clip(raw, b, 1 - b), y)["logloss"] for b in BOUNDS}
-    card["overtime"]["live_bound"] = min(losses, key=losses.get)
-    card["overtime"]["live_bound_train_logloss"] = {str(k): v for k, v in losses.items()}
+    # --- live bound: fitted on 2004-21 overtime snaps, through the runtime ----------------------
+    card["overtime"]["live_bound"], card["overtime"]["live_bound_train_logloss"] = choose_bound(ot_train)
+    _reload(card_path, card)
+
+
+def refit_overtime(args: argparse.Namespace, overtime: pl.DataFrame) -> None:
+    """``--overtime-only``: the ``spread/10`` drive coefficients and the bound on the shipped card.
+
+    Everything else in the card -- ``wp_ot_reach.ubj``, its sha256, the spread slope, the base drive
+    coefficients, the try rates -- is kept as shipped.
+    """
+    card_path = args.out / "wp_ot_reach.card.json"
+    card = json.loads(card_path.read_text(encoding="utf-8"))
+    dm = card["overtime"]["drive_model"]
+    n_base = len(rt.DRIVE_DESIGN_COLUMNS) - 1
+    base = np.asarray(dm["coef"], dtype=float)[:, :n_base]
+    intercept = np.asarray(dm["intercept"], dtype=float)
+    ot_train = between(overtime, TRAIN)
+    spread = fit_spread_column(ot_train, np.column_stack([base, np.zeros(3)]), intercept)
+    dm["features"] = rt.DRIVE_DESIGN_COLUMNS
+    dm["coef"] = np.round(np.column_stack([base, spread]), 6).tolist()
+    dm["spread_column"] = {
+        "fit": "maximum likelihood with every other coefficient at its 2026-12-01 value (no-score class = 0)",
+        "fit_date": dt.date.today().isoformat(),
+        "training_rows": ot_train.height,
+    }
+    card["overtime"]["live_bound"] = 0.0
+    _reload(card_path, card)
+    card["overtime"]["live_bound"], card["overtime"]["live_bound_train_logloss"] = choose_bound(ot_train)
+    card["overtime"]["impossible_states"] = (
+        "valued at tie_value: anyone ahead at a live snap, the first team not level, the second team "
+        "level after the first team scored in the period (cfb_wp_overtime.ot_state_impossible)"
+    )
+    card["caveats"] = CAVEATS
     _reload(card_path, card)
 
 
@@ -368,6 +476,8 @@ def evaluate(args: argparse.Namespace, regulation: pl.DataFrame, overtime: pl.Da
     )
     oth = between(overtime, HOLDOUT)
     oth = oth.with_columns(wp_after_fix=pl.Series(rt.ot_live_wp(*ot_inputs(oth))))
+    tied_ot = (oth["pos_score_diff_start"] == 0).to_numpy()
+    level_ot = tied_ot & oth["ot_second"].to_numpy()
 
     y_reg = hold["won"].cast(pl.Float64).to_numpy()
     game = hold["game_id"].to_numpy()
@@ -399,12 +509,22 @@ def evaluate(args: argparse.Namespace, regulation: pl.DataFrame, overtime: pl.Da
             "before": scores(oth["wp_before"].to_numpy(), y_ot),
             "after": scores(oth["wp_after_fix"].to_numpy(), y_ot),
             "flat_half": scores(np.full(len(y_ot), 0.5), y_ot),
+            # mean predicted - won on tied snaps and on the second team's level snaps (sdv-py #633 gates)
+            "tied_gap": round(float(oth["wp_after_fix"].to_numpy()[tied_ot].mean() - y_ot[tied_ot].mean()), 4),
+            "second_level_gap": round(
+                float(oth["wp_after_fix"].to_numpy()[level_ot].mean() - y_ot[level_ot].mean()), 4
+            ),
         },
         "q_logloss_holdout": scores(hold["q"].to_numpy(), hold["reached_ot"].cast(pl.Float64).to_numpy())["logloss"],
     }
     card_path = args.out / "wp_ot_reach.card.json"
     card = json.loads(card_path.read_text(encoding="utf-8"))
-    card["holdout_metrics"] = metrics
+    if args.overtime_only:
+        # the regulation blocks belong to q and the boosters, which this refit does not touch: they keep
+        # the values (and fixtures) of the fit that made them, and only the overtime block is re-scored
+        card["holdout_metrics"]["overtime"] = metrics["overtime"]
+    else:
+        card["holdout_metrics"] = metrics
     # the booster these metrics were computed with (a test pins it), and the caveats as they stand
     card["sha256"] = hashlib.sha256((args.out / "wp_ot_reach.ubj").read_bytes()).hexdigest()
     card["caveats"] = CAVEATS
@@ -414,9 +534,14 @@ def evaluate(args: argparse.Namespace, regulation: pl.DataFrame, overtime: pl.Da
     if args.fixture_dir:
         # the holdout rows the endgame test re-scores through the runtime (tied late + overtime)
         args.fixture_dir.mkdir(parents=True, exist_ok=True)
-        hold.filter(pl.Series(tied_late)).select(
-            "season", "game_id", "game_play_number", *wp_start_columns, "wp_before", "wp_before_naive", "won"
-        ).write_parquet(args.fixture_dir / "tied_last_2m_2022_2025.parquet")
+        if not args.overtime_only:
+            hold.filter(pl.Series(tied_late)).select(
+                "season", "game_id", "game_play_number", *wp_start_columns, "wp_before", "wp_before_naive", "won"
+            ).write_parquet(args.fixture_dir / "tied_last_2m_2022_2025.parquet")
+            # every Q4 one-score snap: the correction must hold or improve calibration there, not only tied
+            hold.filter((pl.col("period") == 4) & (pl.col("pos_score_diff_start").abs() <= 8)).select(
+                "season", "game_id", "game_play_number", *wp_start_columns, "wp_before", "won"
+            ).write_parquet(args.fixture_dir / "q4_one_score_2022_2025.parquet")
         oth.select(
             "season",
             "game_id",
@@ -428,13 +553,10 @@ def evaluate(args: argparse.Namespace, regulation: pl.DataFrame, overtime: pl.Da
             "start.yardsToEndzone",
             "start.pos_team_spread",
             "ot_second",
+            "first_scored",
             "wp_before",
             "won",
         ).write_parquet(args.fixture_dir / "overtime_2022_2025.parquet")
-        # every Q4 one-score snap: the correction must hold or improve calibration there, not only tied
-        hold.filter((pl.col("period") == 4) & (pl.col("pos_score_diff_start").abs() <= 8)).select(
-            "season", "game_id", "game_play_number", *wp_start_columns, "wp_before", "won"
-        ).write_parquet(args.fixture_dir / "q4_one_score_2022_2025.parquet")
 
     if args.report:
         # Overtime labels are noisy per play (ESPN possession errors), so also score whole
@@ -479,6 +601,11 @@ def main() -> None:
     ap.add_argument("--fixture-dir", type=Path, default=None, help="write the holdout rows the tests re-score")
     ap.add_argument("--nthread", type=int, default=8)
     ap.add_argument("--skip-fit", action="store_true", help="re-score the holdout with the committed artifacts")
+    ap.add_argument(
+        "--overtime-only",
+        action="store_true",
+        help="refit only the drive model's spread/10 column and the bound on the shipped card (q is kept)",
+    )
     args = ap.parse_args()
 
     states = base_wp(load_states(args.pbp_root, range(TRAIN[0], HOLDOUT[1] + 1)), args.out)
@@ -488,7 +615,9 @@ def main() -> None:
         & pl.col("start.yardsToEndzone").is_between(1, 99)
         & pl.col("start.distance").is_between(1, 99)
     )
-    if not args.skip_fit:
+    if args.overtime_only:
+        refit_overtime(args, overtime)
+    elif not args.skip_fit:
         fit(args, regulation, overtime)
     evaluate(args, regulation, overtime)
 

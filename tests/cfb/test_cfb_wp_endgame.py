@@ -46,6 +46,7 @@ ODDS = {
     401761656: (-4.0, 56.5),
     401761665: (11.0, 47.5),
     401762461: (-12.25, 56.25),
+    401677087: (-1.5, 66.5),  # play_by_play_2024 (South Florida @ San Jose State, Hawaii Bowl)
 }
 
 
@@ -260,13 +261,11 @@ def test_tied_late_holdout_rows_are_calibrated_through_the_runtime():
     assert _brier(after, y) < _brier(before, y) - 0.02
 
 
-def test_overtime_holdout_rows_beat_a_coin_flip_through_the_runtime():
-    # 2022-25 overtime scrimmage snaps with the possession order the pbp computes.
-    from sportsdataverse.cfb.cfb_wp_overtime import ot_live_wp, tie_value as tv
+def _overtime_holdout():
+    """The 2022-25 overtime holdout scored through the runtime as ``cfb_pbp`` scores it."""
+    from sportsdataverse.cfb.cfb_wp_overtime import ot_forced_two_point, ot_live_wp, tie_value as tv
 
     f = pl.read_parquet(HOLDOUT / "overtime_2022_2025.parquet")
-    assert f.height >= 1300
-    y = f["won"].cast(pl.Float64).to_numpy()
     p = ot_live_wp(
         f["pos_score_diff_start"].to_numpy(),
         f["start.down"].to_numpy(),
@@ -274,17 +273,98 @@ def test_overtime_holdout_rows_beat_a_coin_flip_through_the_runtime():
         f["start.yardsToEndzone"].to_numpy(),
         tv(f["start.pos_team_spread"].to_numpy()),
         f["ot_second"].to_numpy(),
+        ot_forced_two_point(f["season"].to_numpy(), f["period"].to_numpy()),
+        f["first_scored"].to_numpy(),
     )
+    return f, p, f["won"].cast(pl.Float64).to_numpy()
+
+
+def test_overtime_holdout_rows_beat_a_coin_flip_through_the_runtime():
+    # 2022-25 overtime scrimmage snaps with the possession order the pbp computes.
+    f, p, y = _overtime_holdout()
+    assert f.height >= 1300
     flat = np.full(len(y), 0.5)
     assert _brier(p, y) < _brier(flat, y) - 0.01
     assert _logloss(p, y) < _logloss(flat, y)
     assert _brier(f["wp_before"].to_numpy(), y) > 0.35  # the booster's overtime, for scale
     # The level of the commonest state, a tied snap. Observed at the 2026-09-30 refit: 0.584
-    # predicted vs 0.496 won (the booster: 0.936). The residual is the second team still level
-    # after the first came up empty (first snaps 0.883 vs 0.763 won, n=38); the first team
-    # level is close (0.481 vs 0.520). The band is that observed gap, rounded up.
-    tied = f["pos_score_diff_start"].to_numpy() == 0
-    assert abs(p[tied].mean() - y[tied].mean()) < 0.10
+    # predicted vs 0.496 won (the booster: 0.936), band 0.10. The residual was the second team
+    # "level" on snaps the rules can't produce (ot_state_impossible). Observed at the 2026-12-15
+    # refit on these 1,391 rows: tied +0.0462 (the 2026-12-01 card on the same rows: +0.0737) and the
+    # second team level -0.0393 (+0.0806). The bands are those observed gaps rounded up; only tighten them.
+    m = f["pos_score_diff_start"].to_numpy()
+    tied = m == 0
+    level = tied & f["ot_second"].to_numpy()
+    assert abs(p[tied].mean() - y[tied].mean()) < 0.047
+    assert abs(p[level].mean() - y[level].mean()) < 0.040
+
+
+def test_overtime_states_the_rules_cannot_produce_are_worth_the_tie_value():
+    # 2022-25 holdout: 211 live overtime snaps carry a margin their possession order can't have
+    # (anyone ahead, the first team not level, the second team level after the first team scored):
+    # late scores and mis-filed periods in ESPN's feed. Their teams won 0.536; the rules read the
+    # second team "level" at about 0.9. The 124 consistent second-team level snaps keep the rules'
+    # value, and the rules are right there: 0.891 predicted, 0.887 won.
+    from sportsdataverse.cfb.cfb_wp_overtime import _params, ot_state_impossible, tie_value as tv
+
+    f, p, y = _overtime_holdout()
+    m, sec, fs = f["pos_score_diff_start"].to_numpy(), f["ot_second"].to_numpy(), f["first_scored"].to_numpy()
+    bad = ot_state_impossible(m, sec, fs)
+    assert bad.sum() >= 200 and abs(y[bad].mean() - 0.5) < 0.06
+    b = _params()["bound"]
+    assert np.allclose(p[bad], np.clip(tv(f["start.pos_team_spread"].to_numpy())[bad], b, 1 - b))
+    clean_level = (m == 0) & sec & ~fs
+    assert clean_level.sum() >= 100
+    assert abs(p[clean_level].mean() - y[clean_level].mean()) < 0.01
+    assert p[clean_level].mean() > 0.85  # not shrunk toward the tie value
+
+
+def test_impossible_overtime_states_by_rule():
+    from sportsdataverse.cfb.cfb_wp_overtime import ot_state_impossible
+
+    #           first level, first behind, second ahead, second level, same after a first score, second behind
+    margin = [0, -3, 7, 0, 0, -7]
+    second = [False, False, True, True, True, True]
+    scored = [False, False, False, False, True, True]
+    assert ot_state_impossible(margin, second, scored).tolist() == [False, True, True, False, True, False]
+    assert ot_state_impossible(margin, second).tolist() == [False, True, True, False, False, False]
+    assert not ot_state_impossible([np.nan], [False]).any()
+
+
+def test_first_scored_follows_the_first_teams_score_in_real_overtimes():
+    # Akron (first) scores on its first overtime snap; Kent State's snaps after it are second, behind
+    # by the touchdown and its kick: a state the rules allow, so its value is the rules'.
+    # Louisiana is second and level after ULM's interception: nobody has scored.
+    from sportsdataverse.cfb.cfb_pbp import _ot_first_scored, _ot_second
+
+    for game_id, expect in ((401762856, True), (401761665, False)):
+        plays = _plays(game_id)
+        f = plays.with_columns(
+            fs=pl.Series(_ot_first_scored(plays)),
+            sec=pl.Series(list(_ot_second(plays, "start.pos_team.id")), dtype=pl.Boolean),
+        ).filter((pl.col("period") == 5) & pl.col("sec") & pl.col("start.down").is_between(1, 4))
+        assert f.height and f["fs"].to_list() == [expect] * f.height, game_id
+    kent = _plays(401762856).filter(pl.col("period") == 5)
+    assert _ot_first_scored(kent, inclusive=True)[0] and not _ot_first_scored(kent)[0]  # the touchdown row
+
+
+def test_the_overtime_start_agrees_with_the_tie_value_regulation_ends_on():
+    # ACC-0304: regulation ends a tied game on tie_value(spread); the first overtime snap is the
+    # roll for the team that got the ball. Averaged over the coin toss the two should agree. With
+    # a spread-free drive model a 30-point favorite's 0.742 at the horn read 0.556 at the toss;
+    # the spread/10 drive term (2026-12-15) brings it to 0.677. Observed max gap over +-30: 0.0651.
+    from sportsdataverse.cfb.cfb_wp_overtime import ot_live_wp, tie_value as tv
+
+    gaps = []
+    for spread in (-30, -14, -7, 0, 7, 14, 30):
+        t = float(tv([spread])[0])
+        first = ot_live_wp([0], [1], [10], [25], [t], [False])[0]
+        other_first = ot_live_wp([0], [1], [10], [25], [1 - t], [False])[0]
+        toss = 0.5 * first + 0.5 * (1 - other_first)
+        gaps.append(abs(toss - t))
+        assert (toss - 0.5) * spread >= 0  # the favorite stays the favorite
+    assert max(gaps) < 0.066
+    assert gaps[3] < 1e-9  # a pick'em is exactly level
 
 
 def test_the_card_pins_the_boosters_it_corrects():
@@ -326,8 +406,25 @@ def test_the_card_records_a_disjoint_holdout_that_the_fix_improves():
     # Ceilings are the values the 2026-09-30 refit observed: a refit may only hold or improve
     # them, never raise them to pass.
     assert m["q4"]["after"]["brier"] <= 0.07289
-    assert m["overtime"]["after"]["brier"] <= 0.22276
+    # 2026-12-15 refit (impossible states, spread/10, fitted bound) on the rebuilt 1,391-row overtime
+    # holdout: Brier 0.21073, log loss 0.60536 (the 2026-12-01 card on those rows: 0.21907 / 0.63391).
+    assert m["overtime"]["after"]["brier"] <= 0.2108
+    assert m["overtime"]["after"]["logloss"] <= 0.6054
     assert m["overtime"]["after"]["logloss"] < m["overtime"]["flat_half"]["logloss"]
+    assert abs(m["overtime"]["tied_gap"]) < 0.047 and abs(m["overtime"]["second_level_gap"]) < 0.040
+
+
+def test_the_live_bound_is_fitted_inside_its_range():
+    # The 2026-12-01 grid stopped at its top (0.10) with the 2004-21 log loss still falling; the
+    # bound is now fitted by a bounded minimizer and the fit fails at an end (tools/fit_cfb_wp_overtime.py).
+    from sportsdataverse.cfb.model_cards import load_model_card
+    from tools.fit_cfb_wp_overtime import BOUND_EDGE, BOUND_MAX
+
+    ot = load_model_card("wp_ot_reach")["overtime"]
+    b, losses = ot["live_bound"], ot["live_bound_train_logloss"]
+    assert BOUND_EDGE < b < BOUND_MAX - BOUND_EDGE
+    assert losses["fitted"] <= min(losses["grid"].values()) + 1e-5
+    assert ot["drive_model"]["features"][-1] == "spread/10" and len(ot["drive_model"]["coef"][0]) == 8
 
 
 def test_q4_one_score_holdout_rows_hold_calibration_through_the_runtime():
@@ -404,3 +501,29 @@ def test_possession_order_is_inferred_from_the_margin_only_when_unknown():
     got = infer_second_possession([True, None, False, None], [0, -3, 0, 0])
     assert got.tolist() == [True, True, False, False]
     assert infer_second_possession(None, [0, 7]).tolist() == [False, True]
+
+
+def test_a_misfiled_overtime_is_valued_at_the_tie_and_its_timeouts_are_level_with_the_snap():
+    # South Florida @ San José State, Hawaii Bowl 2024 (ESPN's captured summary). ESPN files San José
+    # State's second-overtime possession (rows 215-220, level after both teams scored touchdowns in
+    # the first) under period 5, so it reads as the second team level after South Florida scored: a
+    # state the rules can't produce (published ~0.90, San José State lost). Since 2026-12-15 those rows
+    # read the tie value. The three "Timeout San José State" rows before the first overtime snap read
+    # 0.94 / 0.89 / 0.92 between a 0.49 horn and that snap; they now carry the snap's board (ACC-0304).
+    from sportsdataverse.cfb.cfb_wp_overtime import _params, tie_value as tv
+
+    plays = _plays(401677087)
+    rows = {r["game_play_number"]: r for r in plays.iter_rows(named=True)}
+    b = _params()["bound"]
+    for n in range(215, 221):
+        r = rows[n]
+        assert r["period"] == 5 and r["start.pos_team.id"] == 23 and r["pos_score_diff_start"] == 0
+        assert abs(r["wp_before"] - np.clip(tv([r["start.pos_team_spread"]])[0], b, 1 - b)) < 1e-5, n
+    first_snap = rows[202]
+    assert first_snap["type.text"] == "Pass Reception" and first_snap["start.pos_team.id"] == 58
+    for n in (199, 200, 201):
+        r = rows[n]
+        assert r["type.text"] == "Timeout" and r["start.pos_team.id"] == 23
+        assert abs(r["wp_before"] - (1 - first_snap["wp_before"])) < 1e-6 and r["wpa"] == 0
+    # the horn: the last regulation play hands its board to the first snap with no spike between
+    assert abs(rows[197]["wp_after"] - rows[199]["wp_before"]) < 1e-6

@@ -71,7 +71,8 @@
         "down==3",
         "down==4",
         "log1p(distance)",
-        "(down==4)*log1p(distance)"
+        "(down==4)*log1p(distance)",
+        "spread/10"
       ],
       "coef": [
         [
@@ -81,7 +82,8 @@
           -0.558946,
           -0.905257,
           -0.216021,
-          -0.085614
+          -0.085614,
+          0.240185
         ],
         [
           0.131807,
@@ -90,7 +92,8 @@
           0.342913,
           0.620481,
           0.099465,
-          -0.004867
+          -0.004867,
+          0.22976
         ],
         [
           0.668759,
@@ -99,7 +102,8 @@
           0.216033,
           0.284775,
           0.116557,
-          0.090482
+          0.090482,
+          0.0
         ]
       ],
       "intercept": [
@@ -107,25 +111,37 @@
         -0.667682,
         -1.131503
       ],
-      "training_rows": 7533
+      "training_rows": 7533,
+      "spread_column": {
+        "fit": "maximum likelihood with every other coefficient at its 2026-12-01 value (no-score class = 0)",
+        "fit_date": "2026-12-15",
+        "training_rows": 7646
+      }
     },
-    "live_bound": 0.1,
+    "live_bound": 0.0603,
     "live_bound_train_logloss": {
-      "0.0": 0.74072,
-      "0.01": 0.68094,
-      "0.02": 0.67654,
-      "0.03": 0.67399,
-      "0.05": 0.66968,
-      "0.08": 0.66274,
-      "0.1": 0.65805
-    }
+      "fitted": 0.61599,
+      "grid": {
+        "0.0": 0.61741,
+        "0.02": 0.61612,
+        "0.05": 0.61602,
+        "0.08": 0.61614,
+        "0.1": 0.61637,
+        "0.12": 0.61679,
+        "0.15": 0.618,
+        "0.2": 0.62125,
+        "0.25": 0.62604
+      }
+    },
+    "impossible_states": "valued at tie_value: anyone ahead at a live snap, the first team not level, the second team level after the first team scored in the period (cfb_wp_overtime.ot_state_impossible)"
   },
   "caveats": [
     "The regulation boosters being corrected were trained on 2004-2026, so the 2022-25 holdout is out of sample only for the correction (q, the spread slope, the drive model, the bound).",
     "During development the drive model's C (0.01-10), known vs inferred possession order and the try rates were compared on 2022-25 before the design was fixed; C = 1.0 is sklearn's default and the try rates are the ones cfb_pbp already pins.",
     "Overtime labels are noisy: ESPN's overtime feed has possession and score errors, so about 15% of live overtime snaps carry a margin their possession order cannot have.",
     "A trial q with the shipped features and hyperparameters was early-stopped on 2022-25 and its 2022-25 regulation calibration inspected before the design was fixed; the shipped q early-stops on 2019-21 only.",
-    "live_bound was chosen at the top of its grid (0.10) with the 2004-21 log loss still falling: it shrinks live overtime snaps for noisy labels, and fourth-down overtime branches mix those bounded values with unbounded terminal ones. It never touches regulation.",
+    "live_bound shrinks live overtime snaps for noisy labels, and fourth-down overtime branches mix those bounded values with unbounded terminal ones. It never touches regulation. Since the 2026-12-15 refit it is fitted after the impossible-state rule (ot_state_impossible), which took the 2004-21 optimum from past 0.25 to the interior.",
+    "The impossible-state rule and the spread/10 drive term were chosen on 2004-21 and 2022-25 snaps while the method was designed (2026-12-15), against the alternatives of a second_level drive column (fit on drive outcomes, worse on both windows) and a shrink of level states toward the tie value (fit on 2004-21, it overshoots 2022-25).",
     "q has no spread feature: favoured leaders' overtime rate is over-predicted and underdog leaders' under-predicted by about 0.01-0.02 at 5-10 minutes (a WP effect under 0.01)."
   ],
   "holdout_metrics": {
@@ -194,20 +210,22 @@
     },
     "overtime": {
       "before": {
-        "n": 1336,
-        "brier": 0.38631,
-        "logloss": 1.36039
+        "n": 1391,
+        "brier": 0.36414,
+        "logloss": 1.29051
       },
       "after": {
-        "n": 1336,
-        "brier": 0.22181,
-        "logloss": 0.6408
+        "n": 1391,
+        "brier": 0.21073,
+        "logloss": 0.60536
       },
       "flat_half": {
-        "n": 1336,
+        "n": 1391,
         "brier": 0.25,
         "logloss": 0.69315
-      }
+      },
+      "tied_gap": 0.0462,
+      "second_level_gap": -0.0393
     },
     "q_logloss_holdout": 0.15823
   },
