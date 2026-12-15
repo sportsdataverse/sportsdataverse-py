@@ -264,11 +264,12 @@ strength and rolls the games up into:
   the era `quality_win_threshold`.
 - `game_control` -- mean postgame win expectancy `Phi(actual_margin /
   margin_sd)`, i.e. how *dominant* the results were, not just win/loss.
-- `wab` -- legacy wins above a fixed rating: actual wins minus the expected
-  wins of a team rated `bubble_adj_net` (0.0 in the modern era, an average
-  team) playing the same schedule, priced the original flat way (the flat
-  `net_points_scale` slope, `2 * hfa_epa` home field on the team's actual
-  side). Kept for compatibility; `wins_above_bubble` is the bubble measure.
+- `wins_above_fixed_rating` -- wins above a fixed rating: actual wins minus
+  the expected wins of a team rated `bubble_adj_net` (0.0 in the modern era,
+  an average team) playing the same schedule, priced the original flat way (the
+  flat `net_points_scale` slope, `2 * hfa_epa` home field on the team's
+  actual side). Not a bubble measure: `wins_above_bubble` is. `wab` is a
+  deprecated alias of it, returned for one more release.
 - reference-team schedule strength, record difficulty and
   `wins_above_bubble`: the win probability of a fixed reference team (the
   5th, 25th or 12th-best rated FBS team, or an average one) on the team's
@@ -303,7 +304,7 @@ strength and rolls the games up into:
 
 **Returns**
 
-One row per team: `season`, `team_id` (Utf8), `sos`, `sos_rank` (Int64 dense rank, best = 1), `quality_wins` (Int64), `game_control` (Float64), `wab` (Float64), then the reference-team columns (Float64): for each reference `top5` / `top25` / `bubble` (the 5th / 25th / 12th-best rated FBS team) / `average` (rating 0), `sos_<ref>_past` / `_remaining` / `_season` (the reference team's mean win probability over completed, unplayed and all games, at the team's site, an FCS opponent a sure win) and `record_difficulty_<ref>` (the probability it wins at least as many of the completed games as the team did), and `wins_above_bubble` (wins minus the 12th-best team's expected wins), `win_quality`, `loss_quality`, `expected_wins` and `luck` (these two null for an unrated team), `capped_margin_net` and `capped_margin_net_fbs` (points per game against an average FBS team on a neutral field; null for a non-FBS team, and for every team while the games do not yet link all of them). Zero-row (typed) when no games are available.
+One row per team: `season`, `team_id` (Utf8), `sos`, `sos_rank` (Int64 dense rank, best = 1), `quality_wins` (Int64), `game_control` (Float64), `wins_above_fixed_rating` (Float64), then the reference-team columns (Float64): for each reference `top5` / `top25` / `bubble` (the 5th / 25th / 12th-best rated FBS team) / `average` (rating 0), `sos_<ref>_past` / `_remaining` / `_season` (the reference team's mean win probability over completed, unplayed and all games, at the team's site, an FCS opponent a sure win) and `record_difficulty_<ref>` (the probability it wins at least as many of the completed games as the team did), and `wins_above_bubble` (wins minus the 12th-best team's expected wins), `win_quality`, `loss_quality`, `expected_wins` and `luck` (these two null for an unrated team), `capped_margin_net` and `capped_margin_net_fbs` (points per game against an average FBS team on a neutral field; null for a non-FBS team, and for every team while the games do not yet link all of them). Last, `wab`: a deprecated copy of `wins_above_fixed_rating`, dropped in the next release. Zero-row (typed) when no games are available.
 
 | col_name | type | description |
 |---|---|---|
@@ -313,7 +314,7 @@ One row per team: `season`, `team_id` (Utf8), `sos`, `sos_rank` (Int64 dense ran
 | `sos_rank` | Int64 | Dense rank on sos descending (toughest schedule = 1). |
 | `quality_wins` | Int64 | Count of wins over opponents with adj_net at or above the era quality-win threshold. |
 | `game_control` | Float64 | Mean postgame win expectancy Phi(actual_margin / margin_sd) across played games - how dominant the results were, not just win/loss. |
-| `wab` | Float64 | Wins above bubble - actual wins minus a bubble-quality team's expected wins over the same schedule. |
+| `wab` | Float64 | Deprecated alias of wins_above_fixed_rating (same values), returned for one more release; it is not wins above bubble (that is wins_above_bubble). |
 | `sos_top5_past` | Float64 | Mean probability that the 5th-best rated FBS team would win the team's completed games (before as_of_date when it is set) at the team's site; an FCS opponent counts as a sure win; an unrated FBS opponent is left out. |
 | `sos_top5_remaining` | Float64 | Mean probability that the 5th-best rated FBS team would win the team's games not yet played (null when none remain) at the team's site; an FCS opponent counts as a sure win; an unrated FBS opponent is left out. |
 | `sos_top5_season` | Float64 | Mean probability that the 5th-best rated FBS team would win the team's every scheduled game at the team's site; an FCS opponent counts as a sure win; an unrated FBS opponent is left out. |

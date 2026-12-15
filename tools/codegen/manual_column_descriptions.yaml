@@ -2162,7 +2162,11 @@ cfb_resume:
   sos: Rating-based strength of schedule - mean opponent adj_net over played games.
   sos_rank: Dense rank on sos descending (toughest schedule = 1).
   team_id: Team ESPN id (character join key).
-  wab: Wins above bubble - actual wins minus a bubble-quality team's expected wins over the same schedule.
+  wins_above_fixed_rating: Wins above a fixed rating - actual wins minus the expected wins of a team rated bubble_adj_net
+    (0.0 in the modern era, an average team) on the same schedule, priced with the flat net_points_scale slope. Not a
+    bubble measure; wins_above_bubble is.
+  wab: Deprecated alias of wins_above_fixed_rating (same values), returned for one more release; it is not wins above
+    bubble (that is wins_above_bubble).
   sos_top5_past: "Mean probability that the 5th-best rated FBS team would win the team's completed games (before as_of_date when it is set) at the team's site; an FCS opponent counts as a sure win; an unrated FBS opponent is left out."
   sos_top5_remaining: "Mean probability that the 5th-best rated FBS team would win the team's games not yet played (null when none remain) at the team's site; an FCS opponent counts as a sure win; an unrated FBS opponent is left out."
   sos_top5_season: "Mean probability that the 5th-best rated FBS team would win the team's every scheduled game at the team's site; an FCS opponent counts as a sure win; an unrated FBS opponent is left out."

@@ -108,11 +108,11 @@ def _bootstrap_mean(x: np.ndarray, rng: np.random.Generator, n: int = 2000) -> t
 
 
 def d4(root: Path, cache: Path, out: Path) -> None:
-    """Win / loss quality vs the selection-day committee ranking, against ``wab`` (the D1-D3 committee gate)."""
+    """Win / loss quality vs the selection-day committee ranking, against ``wins_above_fixed_rating`` (legacy ``wab``; the D1-D3 committee gate)."""
     sys.path.insert(0, str(root / "python"))
     from cfb_data_build.summaries_input import prepare_plays_input
 
-    cols = {"wab": True, "win_quality": True, "loss_quality": False}  # True when larger is better
+    cols = {"wins_above_fixed_rating": True, "win_quality": True, "loss_quality": False}  # True when larger is better
     rows = []
     for season in [*TRAIN, *HOLDOUT]:
         body = json.loads((cache / f"cfp_{season}.json").read_text())
@@ -146,18 +146,18 @@ def d4(root: Path, cache: Path, out: Path) -> None:
     rng = np.random.default_rng(20261127)
     summary = []
     for col in ("win_quality", "loss_quality"):
-        diff = (train[col] - train["wab"]).to_numpy()
+        diff = (train[col] - train["wins_above_fixed_rating"]).to_numpy()
         lo, hi = _bootstrap_mean(diff, rng)
         summary.append(
             {
                 "metric": col,
                 "train_mean": train[col].mean(),
-                "wab_train_mean": train["wab"].mean(),
+                "wab_train_mean": train["wins_above_fixed_rating"].mean(),
                 "diff_mean": float(diff.mean()),
                 "diff_lo95": lo,
                 "diff_hi95": hi,
                 "holdout_mean": hold[col].mean(),
-                "wab_holdout_mean": hold["wab"].mean(),
+                "wab_holdout_mean": hold["wins_above_fixed_rating"].mean(),
                 "gate": "PASS" if diff.mean() >= 0 else "FAIL",
             }
         )
