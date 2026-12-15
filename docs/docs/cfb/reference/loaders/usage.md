@@ -221,7 +221,7 @@ Release: [espn_cfb_usage_teams](https://github.com/sportsdataverse/sportsdataver
 | `rushes` | Int64 | Rushing plays among the standing scrimmage plays. |
 | `targets` | Int64 | Pass plays with a targeted receiver (the target flag). |
 | `completions` | Int64 | Completed passes among the standing scrimmage plays. |
-| `touches` | Int64 | Rushes plus completions among the standing scrimmage plays -- the per-game team total; a player's team_touches sums it over the games the player appeared in. Null on a season row whose games include one built before the column was added. |
+| `touches` | Int64 | Rushes plus completions among the standing scrimmage plays -- the team's total over the season's games; a player's team_touches is the same total over the games the player appeared in. Null on a season row whose games include one built before the column was added. |
 | `first_downs` | Int64 | Scrimmage plays that created a first down (first_down_created). |
 | `touchdowns` | Int64 | Scrimmage plays that scored an offensive touchdown. |
 | `explosive_plays` | Int64 | Scrimmage plays flagged EPA_explosive on the play-by-play. |
@@ -236,7 +236,7 @@ Release: [espn_cfb_usage_teams](https://github.com/sportsdataverse/sportsdataver
 | `rz_touchdowns` | Int64 | Red-zone plays that scored an offensive touchdown. |
 | `rz_targets` | Int64 | Red-zone pass plays with a targeted receiver. |
 | `rz_rushes` | Int64 | Red-zone rushing plays. |
-| `rz_touches` | Int64 | Red-zone rushes plus completions (rz_play: 20 or fewer yards to the end zone at the snap) -- the per-game team total; a player's team_rz_touches sums it over the games the player appeared in. Null on a season row whose games include one built before the column was added. |
+| `rz_touches` | Int64 | Red-zone rushes plus completions (rz_play: 20 or fewer yards to the end zone at the snap) -- the team's total over the season's games; a player's team_rz_touches is the same total over the games the player appeared in. Null on a season row whose games include one built before the column was added. |
 | `rz_trips` | Int64 | Drives with at least one red-zone play. |
 | `rz_points` | Float64 | Drive points (touchdown 7, field goal 3, from drive.result) summed over the drives that reached the red zone. |
 | `so_plays` | Int64 | Scrimmage plays snapped in scoring-opportunity territory (scoring_opp: 40 or fewer yards to the end zone at the snap). |

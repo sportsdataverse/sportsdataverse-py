@@ -17,13 +17,15 @@ explosive plays and rate, EPA (``epa``, split into ``rush_epa`` /
 ``target_epa``) with ``epa_per_opportunity`` / ``epa_per_rush`` /
 ``epa_per_target`` (a play with no EPA adds 0 to the sum and still counts as a
 rush or target), **target share** and **first-down share** of the
-team, red-zone (``rz_play``, inside the 20) and scoring-opportunity
-(``scoring_opp``, inside the 40) touches / targets / touchdowns, the
+team, red-zone (``rz_play``, 20 or fewer yards to the end zone) and scoring-opportunity
+(``scoring_opp``, 40 or fewer) touches / targets / touchdowns, the
 **red-zone touch and target shares** (``rz_touches`` / ``rz_targets`` over
 the team's ``team_rz_touches`` / ``team_rz_targets``, every standing red-zone
 play), **aDOT** (``adot`` = ``air_yards`` / ``air_yards_targets``: air yards
 summed over the targets that carry them, so a target with no catch spot counts
-in ``targets`` only), and third-down conversions vs expected (the league's
+in ``targets`` only; CFB only: NFL play-by-play charts air yards on completions
+alone, so for ``league="nfl"`` the three are null rather than air yards per
+reception), and third-down conversions vs expected (the league's
 distance curve).
 
 ``position_group_usage`` -- the same usage columns summed per
@@ -411,7 +413,7 @@ def _team_totals(df: pl.DataFrame) -> pl.DataFrame:
         team_first_downs=pl.col("u_first_down_created").sum(),
         team_touches=touch.sum(),
         # the red-zone denominators: the player's rz_touches / rz_targets definition
-        # (a rush or a reception / a target, on a play inside the 20) over the whole team
+        # (a rush or a reception / a target, on a play 20 or fewer yards from the end zone) over the whole team
         team_rz_touches=(touch & pl.col("u_rz_play")).sum(),
         team_rz_targets=(pl.col("u_target") & pl.col("u_rz_play")).sum(),
     )
@@ -1435,6 +1437,15 @@ def create_usage_box(
             group = pl.DataFrame()
     else:
         player, group = pl.DataFrame(), pl.DataFrame()
+    if league == "nfl":
+        # NFL pbp charts air_yards on completions only, so a per-target aDOT would really be air yards
+        # per reception: leave the three null (aggregate_usage_box then nulls the season) instead
+        no_air = [
+            pl.lit(None, pl.Float64).alias("air_yards"),
+            pl.lit(None, pl.Int64).alias("air_yards_targets"),
+            pl.lit(None, pl.Float64).alias("adot"),
+        ]
+        player, group = (f.with_columns(no_air) if f.height else f for f in (player, group))
 
     tackles_long = (
         _tackle_rows(participants, plays, positions, _roster_teams(rosters))

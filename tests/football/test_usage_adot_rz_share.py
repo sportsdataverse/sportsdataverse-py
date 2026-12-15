@@ -104,12 +104,32 @@ def _flag(c: str) -> pl.Expr:
 
 def test_the_fixture_has_air_yards_on_most_targets(game):
     t = _standing(game["plays"]).filter(_flag("target"))
-    n_air = t["air_yards"].is_not_null().sum()
-    # the column is real data, not an all-null pass-through: most targets carry a spot
-    assert t.height > 20 and n_air > 0.6 * t.height
+    inc = t.filter(~_flag("completion"))
+    if game["league"] == "nfl":
+        # NFL charts air yards on completions alone: the reason the box leaves NFL aDOT null
+        assert inc.height > 0 and inc["air_yards"].is_null().all()
+        return
+    # the column is real data, not an all-null pass-through: most targets carry a spot, incompletions too
+    assert t.height > 20 and t["air_yards"].is_not_null().sum() > 0.6 * t.height
+    assert inc.height > 5 and inc["air_yards"].is_not_null().sum() > 0.6 * inc.height
+
+
+def test_nfl_leaves_adot_null_rather_than_air_yards_per_reception(game):
+    if game["league"] != "nfl":
+        pytest.skip("CFB charts air yards on every spotted target")
+    for section in ("player_usage", "position_group_usage"):
+        rows = pl.from_dicts(game["box"][section], infer_schema_length=None)
+        assert rows.height > 0, section
+        for c in (*_ADOT, "adot"):
+            assert rows[c].is_null().all(), (section, c)
+    h1, h2 = _halves(game)
+    lb = aggregate_usage_box("player_usage", [h1, h2])
+    assert lb["adot"].is_null().all() and lb["air_yards_targets"].is_null().all()
 
 
 def test_adot_matches_the_plays(game):
+    if game["league"] == "nfl":
+        pytest.skip("NFL aDOT is null by design")
     t = _standing(game["plays"]).filter(_flag("target") & pl.col("receiver_player_id").is_not_null())
     oracle = (
         t.filter(pl.col("air_yards").is_not_null())
@@ -168,7 +188,8 @@ def test_box_reconcile_checks_the_new_rates_and_catches_a_wrong_one(game):
     rows = game["box"]["player_usage"]
     clean = _rates({"player_usage": rows})
     assert clean.n_checked > 0 and clean.n_violations == 0
-    for rate, den in (("adot", "air_yards_targets"), ("rz_touch_share", "team_rz_touches")):
+    checks = (("adot", "air_yards_targets"), ("rz_touch_share", "team_rz_touches"))
+    for rate, den in checks[game["league"] == "nfl" :]:
         bad = [dict(r) for r in rows]
         i = next(k for k, r in enumerate(bad) if r[den])
         bad[i][rate] = bad[i][rate] + 1.0
@@ -189,6 +210,12 @@ def _halves(game: dict[str, Any]) -> list[pl.DataFrame]:
 def test_season_adot_is_summed_air_yards_over_summed_targets_not_a_mean_of_games(game):
     h1, h2 = _halves(game)
     lb = aggregate_usage_box("player_usage", [h1, h2]).filter(pl.col("player_id").is_not_null())
+    # the late columns leave the season sum on the loader's documented dtypes
+    want = {"air_yards": pl.Float64, "air_yards_targets": pl.Int64, "adot": pl.Float64}
+    want |= {c: pl.Int64 for c in _RZ} | {"rz_touch_share": pl.Float64, "rz_target_share": pl.Float64}
+    assert {c: lb.schema[c] for c in want} == want
+    if game["league"] == "nfl":
+        return
     full = (
         game["pu"]
         .filter(pl.col("player_id").is_not_null())
@@ -249,7 +276,8 @@ def test_a_game_built_before_the_columns_nulls_only_its_own_players_group(game):
     # rz_touches (always released) still sums over both games; only the late group goes null
     assert old["rz_touches"].is_not_null().all()
     new = lb.filter(pl.col("player_id").is_in(sorted(only_new)))
-    assert new["air_yards_targets"].is_not_null().all() and new["team_rz_touches"].is_not_null().all()
+    assert new["team_rz_touches"].is_not_null().all()
+    assert game["league"] == "nfl" or new["air_yards_targets"].is_not_null().all()
 
 
 def test_a_season_of_legacy_rows_alone_has_no_late_columns(game):
@@ -295,3 +323,28 @@ def test_a_game_with_no_red_zone_play_counts_zero_and_keeps_the_season(game):
     full = tu.filter(pl.col("pos_team").cast(pl.Utf8) == str(team))
     assert season["rz_touches"].item() == full["rz_touches"].item() > 0
     assert season["so_touches"].item() == full["so_touches"].item() + row["so_touches"].item()
+
+
+def test_an_unattributed_red_zone_rush_counts_for_the_team_not_a_player(game):
+    """The team denominators count every standing red-zone play, a rush with no rusher id included."""
+    plays = game["plays"]
+    rush_id = "rusher_player_id" if "rusher_player_id" in plays.columns else None
+    assert rush_id, plays.columns
+    rz_rush = _flag("rz_play") & _flag("rush") & pl.col(rush_id).is_not_null()
+    s = _standing(plays)
+    target = s.filter(rz_rush).row(0, named=True)
+    key = "id" if "id" in plays.columns else "play_id"
+    # the box attributes a rusher by id, else by name: blank both
+    who = [c for c in (rush_id, "rusher_player_name") if c in plays.columns]
+    blanked = plays.with_columns(
+        pl.when(pl.col(key) == target[key]).then(None).otherwise(pl.col(c)).alias(c) for c in who
+    )
+    pu = pl.from_dicts(game["build"](blanked)["player_usage"], infer_schema_length=None)
+    team = str(target["pos_team"])
+
+    def side(df: pl.DataFrame) -> pl.DataFrame:
+        return df.filter(pl.col("pos_team").cast(pl.Utf8) == team)
+
+    before, after = side(game["pu"]), side(pu)
+    assert after["team_rz_touches"].unique().to_list() == before["team_rz_touches"].unique().to_list()
+    assert after["rz_touches"].sum() == before["rz_touches"].sum() - 1

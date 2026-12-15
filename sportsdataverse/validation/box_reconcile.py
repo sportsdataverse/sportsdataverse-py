@@ -360,6 +360,8 @@ _RATE_CHECKS: tuple[tuple[str, str, str, str], ...] = (
     ("position_group_usage", "adot", "air_yards", "air_yards_targets"),
     ("player_usage", "rz_touch_share", "rz_touches", "team_rz_touches"),
     ("player_usage", "rz_target_share", "rz_targets", "team_rz_targets"),
+    ("position_group_usage", "rz_touch_share", "rz_touches", "team_rz_touches"),
+    ("position_group_usage", "rz_target_share", "rz_targets", "team_rz_targets"),
     ("player_usage", "success_rate", "successful_plays", "opportunities"),
     ("player_usage", "explosive_rate", "explosive_plays", "opportunities"),
     ("player_usage", "fd_td_rate", "fd_or_td", "opportunities"),
