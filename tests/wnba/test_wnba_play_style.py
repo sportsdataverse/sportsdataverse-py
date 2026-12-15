@@ -120,11 +120,24 @@ def test_exhibition_games_leave_the_record(monkeypatch):
     gone = ~pl.col("game_id").is_in([cup, allstar])
     stripped = _team_features(monkeypatch, box=_team_box().filter(gone), shots=_team_shots().filter(gone))
     assert_frame_equal(_team_features(monkeypatch, schedule=sched).sort("player_id"), stripped.sort("player_id"))
-    one_game = mine.head(1).with_columns(
-        pl.lit(1, dtype=mine.schema["game_id"]).alias("game_id"),
-        pl.lit(99, dtype=mine.schema["team_id"]).alias("team_id"),
+    # an exhibition between two teams with no other game (98 and 99): the count rule drops it untyped. The
+    # fixture is one team's box, so a second franchise (its rows under team 97, other athlete ids and no
+    # minutes, so nobody new qualifies) keeps the season's median a franchise's; one team alone would leave
+    # the two exhibition teams the median.
+    team = _team_box()
+    other = team.with_columns(
+        pl.lit(97, dtype=team.schema["team_id"]).alias("team_id"),
+        (pl.col("athlete_id") + 10**7).alias("athlete_id"),
+        pl.lit(0.0, dtype=team.schema["minutes"]).alias("minutes"),
     )
-    padded = _team_features(monkeypatch, box=pl.concat([_team_box(), one_game]))
+    one_game = pl.concat(
+        mine.head(1).with_columns(
+            pl.lit(1, dtype=mine.schema["game_id"]).alias("game_id"),
+            pl.lit(t, dtype=mine.schema["team_id"]).alias("team_id"),
+        )
+        for t in (98, 99)
+    )
+    padded = _team_features(monkeypatch, box=pl.concat([team, other, one_game]))
     assert padded.filter(pl.col("player_id") == str(star))["min"].item() == pytest.approx(base)
 
 

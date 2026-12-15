@@ -19,6 +19,8 @@ from __future__ import annotations
 
 import polars as pl
 
+from sportsdataverse._common.player_box_expected import _drop_exhibitions
+
 __all__ = [
     "PLAYER_SHIFT_STATS",
     "ROUND_CODES",
@@ -415,26 +417,36 @@ def _ts(pts: pl.Expr, fga: pl.Expr, fta: pl.Expr) -> pl.Expr:
     return pl.when(att > 0).then(pts / (2 * att))
 
 
-def playoff_series_players(games: pl.DataFrame, player_box: pl.DataFrame) -> pl.DataFrame:
+def playoff_series_players(
+    games: pl.DataFrame, player_box: pl.DataFrame, schedule: pl.DataFrame | None = None
+) -> pl.DataFrame:
     """Each player's series totals and per-game line, against the player's regular season per game.
 
     Args:
         games: :func:`playoff_series_games` output.
-        player_box: ESPN player box rows for the season, regular season (``season_type`` 2) and
-            postseason (``load_nba_player_boxscore``): ``game_id``, ``season``, ``season_type``,
+        player_box: ESPN player box rows for the whole season, regular season (``season_type`` 2)
+            and postseason (``load_nba_player_boxscore``): ``game_id``, ``season``, ``season_type``,
             ``athlete_id``, ``athlete_display_name``, ``team_id``, ``minutes``, ``did_not_play``
-            and the :data:`SERIES_BOX_STATS` columns.
+            and the :data:`SERIES_BOX_STATS` columns. Its exhibitions are left out of the regular
+            season as the player box tables leave them out
+            (:data:`~sportsdataverse._common.player_box_expected.EXHIBITION_SHARE`).
+        schedule: The season's ``load_{lg}_schedule`` rows (``game_id``, ``season_type``,
+            ``type_abbreviation``): a regular-season game it types as one of
+            :data:`~sportsdataverse._common.player_box_expected.EXHIBITION_TYPES` (the All-Star
+            games, the Cup final) is left out too. Without it a Cup final stays in.
 
     Returns:
         :data:`SERIES_PLAYERS_SCHEMA` rows, one per player who played in a final game of the
         series. ``games`` and the totals count the games played (not marked did-not-play, with
         minutes or any box count; a 0.0-minute cameo with a stat counts); ``<stat>_pg`` divides
         by those games, ``reg_<stat>_pg`` is the same over the player's regular season (every
-        team played for; null with no regular-season game) and ``<stat>_pg_diff`` is series
+        team played for, without the exhibitions: the All-Star games and, with ``schedule``, the
+        Cup final; null with no regular-season game) and ``<stat>_pg_diff`` is series
         minus regular season. ``ts_pct`` is true shooting, ``PTS / (2 * (FGA + 0.44 * FTA))``.
 
     Raises:
-        polars.exceptions.ColumnNotFoundError: If ``player_box`` lacks a column named above.
+        polars.exceptions.ColumnNotFoundError: If ``player_box`` or ``schedule`` lacks a column
+            named above.
 
     See Also:
         :func:`playoff_series_games`, :func:`playoff_series_teams`.
@@ -444,12 +456,17 @@ def playoff_series_players(games: pl.DataFrame, player_box: pl.DataFrame) -> pl.
 
             from sportsdataverse.nba import load_nba_player_boxscore, load_nba_schedule
             from sportsdataverse._common.playoff_series import playoff_series_games, playoff_series_players
-            games = playoff_series_games(load_nba_schedule([2025]), league="nba")
-            players = playoff_series_players(games, load_nba_player_boxscore([2025]))
+            schedule = load_nba_schedule([2025])
+            players = playoff_series_players(
+                playoff_series_games(schedule, league="nba"), load_nba_player_boxscore([2025]), schedule
+            )
     """
     finals = games.filter(pl.col("completed") == True)
     finals = finals.select("season", "series_id", "game_id")
-    return player_box_totals(finals, player_box, key="series_id", on=["game_id"], schema=SERIES_PLAYERS_SCHEMA)
+    if finals.height == 0 or player_box.is_empty():
+        return pl.DataFrame(schema=SERIES_PLAYERS_SCHEMA)
+    box = _drop_exhibitions(player_box, schedule)
+    return player_box_totals(finals, box, key="series_id", on=["game_id"], schema=SERIES_PLAYERS_SCHEMA)
 
 
 def player_box_totals(

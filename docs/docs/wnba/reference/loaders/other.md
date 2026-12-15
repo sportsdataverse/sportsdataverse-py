@@ -91,6 +91,11 @@ load_wnba_pbp(seasons=2024)
 ## load_wnba_schedule
 
 Release: [espn_wnba_schedules](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_wnba_schedules) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_wnba_schedules/wnba_schedule_{season}.parquet` · [dataset page](https://github.com/sportsdataverse/wehoop-wnba-data/blob/main/docs/datasets/schedules.md)
+
+:::caution[Coverage]
+type_abbreviation and type_id differ from the release for the 2001 and 2002 All-Star games, which ESPN files as STD: the loader types them ALLSTAR (type_id 4); sportsdataverse._common.schedule_types.STD_TYPED_EXHIBITIONS lists them.
+:::
+
 ### Returns {#load_wnba_schedule-returns}
 
 | col_name | type | description |

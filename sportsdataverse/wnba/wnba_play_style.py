@@ -12,8 +12,8 @@ Where it differs from college:
 * **Regular-season record games only.** ESPN files the All-Star game and (2021+) the Commissioner's
   Cup final as ``season_type`` 2; a game the schedule types ``ALLSTAR`` or ``CC`` is dropped. The pro
   player-box rule (``EXHIBITION_SHARE`` in :mod:`sportsdataverse._common.player_box_expected`) also
-  drops a game of a team with a sliver of the season's games: a guard for an All-Star game the
-  schedule leaves untyped (none in 2006-2026; the NBA has some).
+  drops a game between teams that each have a sliver of the season's games: a guard for an All-Star
+  game the schedule leaves untyped (none in 2006-2026).
 * **Shot split.** The ESPN WNBA play-by-play gives a missed shot ``score_value`` 0, so the three-
   point attempts come from the box and the rim share (layup, dunk, tip) from the play-by-play: its
   share of the play-by-play's own field-goal attempts, applied to the box's. The two sources' attempt

@@ -144,7 +144,7 @@ def nba_playoff_series_players(
         ``min`` and the summed counts as :func:`nba_playoff_series_teams`; ``<stat>_pg`` per
         game for ``min``, ``pts``, ``reb``, ``ast``, ``stl``, ``blk``, ``tov`` and ``fg3m``,
         plus ``ts_pct`` (``PTS / (2 * (FGA + 0.44 * FTA))``); ``reg_games`` and ``reg_<stat>_pg``
-        / ``reg_ts_pct`` over the player's regular season (every team played for; null with none);
+        / ``reg_ts_pct`` over the player's regular season (every team played for, without the All-Star games and the Cup final; null with none);
         and ``<stat>_pg_diff`` / ``ts_pct_diff``, series minus regular season.
 
     Raises:
@@ -160,6 +160,9 @@ def nba_playoff_series_players(
             p = nba_playoff_series_players(2025)
             p.filter(p["series_id"] == "2025-11-25").sort("pts_pg_diff", descending=True).head()
     """
-    games, seasons_list, (_, load_player_box) = _games(seasons, league_id)
-    out = playoff_series_players(games, load_player_box(seasons_list))
+    league, load_schedule, _, load_player_box = _loaders(league_id)
+    seasons_list = [seasons] if isinstance(seasons, int) else list(seasons)
+    schedule = load_schedule(seasons_list)
+    games = playoff_series_games(schedule, league=league)
+    out = playoff_series_players(games, load_player_box(seasons_list), schedule)
     return out.to_pandas() if return_as_pandas else out

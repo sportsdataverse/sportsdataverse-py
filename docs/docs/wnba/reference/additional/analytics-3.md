@@ -111,7 +111,7 @@ minutes; `<s>_exp` scales that by the game's usage and minutes against his seaso
 (a Poisson model fitted on earlier seasons, scored on later held-out ones). Both use the
 season without this game (over the regular season (a playoff or play-in game is measured against it)), so a game is never in its own baseline.
 `<s>_exp` is null before the model's first held-out season and where a usage is unknown.
-An All-Star weekend game (ESPN files it as a regular-season game) has no row.
+An All-Star weekend game or the Commissioner's Cup final (ESPN files both as regular-season games) has no row.
 
 **Parameters**
 
@@ -279,7 +279,7 @@ One row per player on either team: `player_id, team_id`, `stat_<stat>_exp` and `
 
 WNBA per-36 points, rebounds and assists per player-season, ranked, with the season usage.
 
-Over the regular season (a playoff or play-in game is measured against it; an All-Star weekend game is left out), from ESPN's player box. `pts_per36` / `reb_per36` /
+Over the regular season (a playoff or play-in game is measured against it; an All-Star weekend game and the Commissioner's Cup final are left out), from ESPN's player box. `pts_per36` / `reb_per36` /
 `ast_per36` are 36 x the total / minutes, each with `_n` (the minutes) and
 `_rank` / `_pct` among the season's players whose minutes reach the rate's gate (the
 minutes at which it is half signal on odd / even games). `usg_pct` is the season usage

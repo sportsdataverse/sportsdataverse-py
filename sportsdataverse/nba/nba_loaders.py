@@ -390,6 +390,9 @@ def load_nba_schedule(seasons, return_as_pandas: bool = False):
         |team_box                  |Boolean                                                |
         |player_box                |Boolean                                                |
 
+    Note:
+        type_abbreviation and type_id differ from the release for the regular-season exhibitions ESPN files as STD (the 2013-2017 and 2019 All-Star games and the 2018-2020 Rising Stars): the loader types them ALLSTAR (type_id 4); sportsdataverse._common.schedule_types.STD_TYPED_EXHIBITIONS lists them.
+
     Raises:
         SeasonNotFoundError: if a requested season is below 1994.
 
@@ -417,6 +420,9 @@ def load_nba_schedule(seasons, return_as_pandas: bool = False):
     out = (
         pl.concat(frames, how="diagonal_relaxed") if frames else _empty_from_schema("loader_schemas:load_nba_schedule")
     )
+    from sportsdataverse._common.schedule_types import _retype_exhibitions  # deferred: the hook may call this module
+
+    out = _retype_exhibitions(out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 

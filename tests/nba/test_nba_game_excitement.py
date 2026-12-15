@@ -300,7 +300,7 @@ def test_exhibitions_on_the_real_pro_schedules() -> None:
     sched = pl.read_parquet(EXHIBITION_SCHEDULE)
     ids = set(gp._exhibition_ids(sched))
     by_lg = {lg: set(sched.filter(pl.col("league") == lg)["game_id"]) & ids for lg in ("nba", "wnba")}
-    # 24 typed ALLSTAR, the 2013-17 and 2019 All-Star games typed STD, and the 2018-20 Rising Stars
+    # the raw release: 24 typed ALLSTAR, the 2013-17 and 2019 All-Star games typed STD, and the 2018-20 Rising Stars
     assert len(by_lg["nba"]) == 33 and len(by_lg["wnba"]) == 16
     # the STD-typed ones are caught by their headline
     assert {400436572, 400517994, 400606285, 400829482, 400935635, 401098037} <= by_lg["nba"]

@@ -29,6 +29,11 @@ from sportsdataverse.nba.nba_playoff_series import nba_playoff_series
 
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures" / "bb_playoff_series"
 LEAGUES = ("nba", "wnba")
+# The 2025 All-Star games ESPN files as season_type 2 (NBA: the two semifinals and the final) and the
+# 2025 NBA Cup final (Thunder v Bucks), which ESPN's schedule types CC
+ALL_STAR = {"nba": {401752955, 401752956, 401752957}, "wnba": {401781604}}
+NBA_CUP_FINAL_2025 = 401734908
+PRO_TYPES = Path(__file__).resolve().parents[1] / "fixtures" / "bb_player_box_expected" / "pro_schedule_types.parquet"
 
 
 @cache
@@ -180,11 +185,40 @@ def test_series_player_totals_are_the_sum_of_the_game_boxes(lg: str) -> None:
         pl.col("game_id").cast(pl.Int64)
     )
     po = rows.join(games.filter(pl.col("series_id") == top["series_id"]).select("game_id"), on="game_id")
+    # the top scorer was an All-Star: ESPN files those games (the NBA's 2025 semifinal and final) as
+    # regular season, and they are not in his baseline
     reg = rows.filter(pl.col("season_type") == 2)
+    star = reg.filter(pl.col("game_id").is_in(pl.Series(sorted(ALL_STAR[lg]), dtype=pl.Int64).implode()))
+    assert star.height > 0
+    reg = reg.join(star.select("game_id"), on="game_id", how="anti")
     assert (top["games"], top["pts"]) == (po.height, po["points"].sum())
     assert top["reg_games"] == reg.height
     assert top["reg_pts_pg"] == pytest.approx(reg["points"].sum() / reg.height)
     assert top["pts_pg_diff"] == pytest.approx(po["points"].sum() / po.height - reg["points"].sum() / reg.height)
+
+
+def test_the_cup_final_leaves_the_regular_season_baseline_with_the_schedule() -> None:
+    """The 2025 NBA Cup final (Thunder v Bucks) is in a Thunder player's regular season until the schedule
+    names it CC; with the schedule his baseline is one game shorter, and nobody else's moves."""
+    games, box = _games("nba"), _read("nba", "player_box")
+    sched = pl.read_parquet(PRO_TYPES).filter((pl.col("league") == "nba") & (pl.col("season") == 2025))
+    keys = ["season", "series_id", "team_id", "athlete_id"]
+    without = playoff_series_players(games, box)
+    with_ = playoff_series_players(games, box, sched)
+    j = without.join(with_, on=keys, suffix="_s")
+    assert j.height == without.height == with_.height
+    final = box.filter((pl.col("game_id") == NBA_CUP_FINAL_2025) & (pl.col("minutes").fill_null(0) > 0))
+    in_final = pl.col("athlete_id").is_in(final["athlete_id"].cast(pl.Int64).implode())
+    moved = j.filter(pl.col("reg_games") != pl.col("reg_games_s"))
+    assert moved.height > 0 and (moved["reg_games"] - moved["reg_games_s"] == 1).all()
+    assert moved.select(in_final.all()).item()
+    assert j.filter(in_final).height == moved.height
+
+
+def test_an_empty_player_box_gives_the_empty_schema() -> None:
+    # a season whose player box is not out yet: no rows, no columns to drop exhibitions from
+    out = playoff_series_players(_games("nba"), pl.DataFrame())
+    assert out.height == 0 and out.schema == pl.Schema(SERIES_PLAYERS_SCHEMA)
 
 
 def test_wins_to_clinch() -> None:
@@ -282,3 +316,35 @@ def test_string_team_ids_order_as_numbers_in_the_series_id() -> None:
     sched = _read("nba", "schedule")
     as_str = sched.with_columns(pl.col("home_id", "away_id").cast(pl.Utf8))
     assert set(playoff_series_games(as_str, league="nba")["series_id"]) == set(_games("nba")["series_id"])
+
+
+def _typed_schedule(lg: str) -> pl.DataFrame:
+    # the fixture's postseason schedule plus the season's regular-season types (the All-Star games, the Cup final)
+    sched = pl.read_parquet(PRO_TYPES).filter((pl.col("league") == lg) & (pl.col("season") == 2025)).drop("league")
+    return pl.concat([_read(lg, "schedule"), sched], how="diagonal_relaxed")
+
+
+@pytest.mark.parametrize("lg", LEAGUES)
+def test_a_cut_of_the_season_loses_only_the_typed_exhibitions(lg: str) -> None:
+    """The fixture holds only playoff players' rows, so a team seen through one traded player looks thin;
+    its games (no other team's rows) stay, and only the schedule's All-Star games and Cup final drop."""
+    from sportsdataverse._common.player_box_expected import EXHIBITION_TYPES, _drop_exhibitions
+
+    box, sched = _read(lg, "player_box"), _typed_schedule(lg)
+    reg = box.filter(pl.col("season_type") == 2)
+    typed = sched.filter((pl.col("season_type") == 2) & pl.col("type_abbreviation").is_in(EXHIBITION_TYPES))
+    want = set(typed["game_id"].to_list()) & set(reg["game_id"].to_list())
+    gone = set(reg["game_id"].to_list()) - set(_drop_exhibitions(box, sched)["game_id"].to_list())
+    assert ALL_STAR[lg] <= want and gone == want
+
+
+def test_the_nba_wrapper_passes_the_schedule_to_the_baseline(monkeypatch: pytest.MonkeyPatch) -> None:
+    from sportsdataverse.nba import nba_loaders
+    from sportsdataverse.nba.nba_playoff_series import nba_playoff_series_players
+
+    sched, box = _typed_schedule("nba"), _read("nba", "player_box")
+    monkeypatch.setattr(nba_loaders, "load_nba_schedule", lambda seasons: sched)
+    monkeypatch.setattr(nba_loaders, "load_nba_player_boxscore", lambda seasons: box)
+    want = playoff_series_players(playoff_series_games(sched, league="nba"), box, sched)
+    assert nba_playoff_series_players(2025).equals(want)
+    assert not want.equals(playoff_series_players(_games("nba"), box))
