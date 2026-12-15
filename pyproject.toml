@@ -1162,4 +1162,8 @@ files = [
     # 4.4
     "sportsdataverse/providers/cbs/cbs_napi_runtime.py",
     "tools/models/mbb_prediction/fit_pregame_calibration.py",
+    # venue weather (ACC-2026-0121)
+    "sportsdataverse/venues/__init__.py",
+    "sportsdataverse/venues/geo.py",
+    "sportsdataverse/venues/weather.py",
 ]
