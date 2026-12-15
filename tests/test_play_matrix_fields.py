@@ -268,6 +268,28 @@ def test_nfl_matrix_fields_agree_with_nflverse_columns():
             "personal foul on N/A accepted.",
             None,
         ),
+        # cfbfastR's R output: rows of its tests/testthat/fixtures/parity/direction_oracle.parquet, where R's
+        # .pbp_add_pass_direction_cols() matches sdv-py on every row (test-parity_air_yards.R).
+        # 2004's "rushed up the middle". 2004 242670248 2426702481810
+        ("Kevin Kolb (HOU) rushed up the middle for a 7 yard touchdown.", "middle"),
+        # "rush over left tackle". 2010 303270193 303270193170
+        (
+            "Thomas Merriweather rush over left tackle for 1 yard to the MiaOh 36, tackled by Adrian Robinson.",
+            "left",
+        ),
+        # The 2025 vendor with a declined penalty after the run. 2025 401752773 401752773492
+        (
+            "(04:17) Shotgun #20 D.Washington rush middle for 1 yard loss to the EIU04 (#24 N.Vecchiarelli) PENALTY "
+            "ALA Holding declined",
+            "middle",
+        ),
+        # The 2025 vendor's "No Huddle-Shotgun" opener. 2025 401752773 401752773672
+        (
+            "(03:26) No Huddle-Shotgun #0 A.Dear rush left for 8 yards gain to the EIU14 (#49 J.Garza; #24 N.Vecchiarelli)",
+            "left",
+        ),
+        # A run that states no direction. 2023 401520145 401520145103849908
+        ("Deion Hankins run for 4 yds to the UTEP 29", None),
         # The Yahoo NFL re-skin's shape (yahoo_pbp/to_espn_summary.py): a side with no gap, before the
         # yardage. tests/nfl/yahoo_pbp/test_to_espn_summary.py checks it on a real Yahoo game.
         ("T.Etienne left for 4 yards (tackled by D.Godchaux).", "left"),
