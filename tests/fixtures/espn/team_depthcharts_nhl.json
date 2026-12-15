@@ -1,0 +1,1024 @@
+{
+ "depthchart": [
+  {
+   "id": "1",
+   "name": "Default",
+   "positions": {
+    "c": {
+     "athletes": [
+      {
+       "displayName": "Roman Kantserov",
+       "guid": "2a82a1aa-5c5d-34b5-905b-545140876c15",
+       "id": "5149231",
+       "injuries": [
+        {
+         "date": "2026-12-01T06:54Z",
+         "longComment": "Kantserov had gone a couple of games without a point, but this was his fourth multi-point effort in his last six games. The 22-year-old is handling the top-line center job pretty well for the Blackhawks in the absence of Connor Bedard. Kantserov is up to 15 goals, seven assists, 48 shots on net and a minus-6 rating across 28 appearances this season.",
+         "shortComment": "Kantserov notched two assists, two shots on goal and a plus-2 rating in Monday's 3-2 win over the Jets.",
+         "status": "active"
+        }
+       ],
+       "rank": 1,
+       "shortName": "R. Kantserov",
+       "uid": "s:70~l:90~a:5149231"
+      },
+      {
+       "displayName": "Frank Nazar",
+       "guid": "eaefc73c-7040-3079-8649-1888c3d490f1",
+       "id": "5080157",
+       "injuries": [
+        {
+         "date": "2026-12-07T18:45Z",
+         "longComment": "Nazar had gone six games without a goal, picking up just one assist in that span. While he initially did well when Connor Bedad (shoulder) got hurt again, Nazar's cooled off, which will likely lead to him staying in a middle-six spot. He has 13 goals, five assists, 56 shots on net, 25 hits, 15 blocked shots, 15 PIM and a minus-19 rating over 29 appearances. The multi-category upside is apparent, but consistency is still a work in progress for the 22-year-old center.",
+         "shortComment": "Nazar scored a goal on three shots in Sunday's 4-2 loss to the Oilers.",
+         "status": "active"
+        }
+       ],
+       "rank": 2,
+       "shortName": "F. Nazar",
+       "uid": "s:70~l:90~a:5080157"
+      },
+      {
+       "displayName": "Ryan Greene",
+       "guid": "0825d246-a9cb-386b-99d2-90559e09e02f",
+       "id": "5080227",
+       "injuries": [
+        {
+         "date": "2026-12-11T19:01Z",
+         "longComment": "Greene was out of the lineup for the previous three games, including one absence due to an illness. The 23-year-old replaced Oliver Moore in the lineup. All of the Blackhawks' young forwards appear to be on notice, leading to some risk in rostering them in fantasy, as they could be scratched if their performance dips. Greene hasn't done much this year in a middle-six role, earning six points, 29 shots on net, 30 hits and a minus-8 rating across 30 appearances.",
+         "shortComment": "Greene scored a goal on two shots, added two hits and blocked two shots in Thursday's 5-2 loss to the Jets.",
+         "status": "active"
+        }
+       ],
+       "rank": 3,
+       "shortName": "R. Greene",
+       "uid": "s:70~l:90~a:5080227"
+      },
+      {
+       "displayName": "Luke Glendening",
+       "guid": "56c4fb59-aded-8180-fad7-d1c48c4b7b73",
+       "id": "2335062",
+       "injuries": [
+        {
+         "date": "2026-11-22T19:07Z",
+         "longComment": "Glendening hasn't registered a point in four NHL appearances this season, but he has contributed two shots on net, four hits and one blocked shot. Glendening will battle for a bottom-six role with the Blackhawks.",
+         "shortComment": "Chicago claimed Glendening off waivers from the Rangers on Sunday, Elliotte Friedman of Sportsnet reports.",
+         "status": "active"
+        }
+       ],
+       "rank": 4,
+       "shortName": "L. Glendening",
+       "uid": "s:70~l:90~a:2335062"
+      },
+      {
+       "displayName": "Landon Slaggert",
+       "guid": "d3e9704f-2014-39f5-a352-c774f9f49b45",
+       "id": "4697787",
+       "injuries": [
+        {
+         "date": "2026-11-27T18:31Z",
+         "longComment": "Slaggert will head to Chicago for the first time since he was placed on waivers ahead of the 2026-27 regular season. Dillon Boucher was also recalled from AHL Rockford on Friday, which could indicate that Tyler Bertuzzi (illness) will remain sidelined. With the IceHogs this season, the 24-year-old Slaggert has posted four goals and 10 points across 20 appearances. Slaggert has a solid chance to play Friday, given the urgent nature of his call-up.",
+         "shortComment": "Slaggert was recalled from AHL Rockford on Friday, per Ben Pope of the Chicago Sun-Times.",
+         "status": "active"
+        }
+       ],
+       "rank": 5,
+       "shortName": "L. Slaggert",
+       "uid": "s:70~l:90~a:4697787"
+      },
+      {
+       "displayName": "Connor Bedard",
+       "guid": "81ddb57f-8400-39c1-b2d4-82079f1ae2c0",
+       "id": "5149125",
+       "injuries": [
+        {
+         "date": "2026-11-24T02:56Z",
+         "longComment": "Bedard and the Blackhawks elected to go the surgical route rather than rehabbing with respect to the 21-year-old's shoulder injury, and his recovery timeline has now come into focus. The 2023 No. 1 overall pick was placed on injured reserve Sunday, which freed up a roster spot for the team. Roman Kantserov has been centering the top line of late, and he looked good in that role with six points over the weekend in games against Calgary and Vancouver, so he could be the biggest beneficiary of Bedard's absence.",
+         "shortComment": "Bedard underwent successful shoulder surgery Monday and is expected to make a full recovery in approximately four months, the Blackhawks announced.",
+         "status": "Injured Reserve",
+         "type": {
+          "abbreviation": "IR",
+          "description": "injury reserve",
+          "id": "5",
+          "name": "INJURY_STATUS_IR"
+         }
+        }
+       ],
+       "rank": 6,
+       "shortName": "C. Bedard",
+       "uid": "s:70~l:90~a:5149125"
+      }
+     ],
+     "position": {
+      "abbreviation": "C",
+      "displayName": "Center",
+      "id": "1",
+      "leaf": true,
+      "name": "Center",
+      "parent": {
+       "abbreviation": "F",
+       "displayName": "Forward",
+       "id": "20",
+       "leaf": true,
+       "name": "Forward"
+      }
+     }
+    },
+    "g": {
+     "athletes": [
+      {
+       "displayName": "Spencer Knight",
+       "guid": "18eb1d53-87f7-8e83-7d87-f30aa4f10f04",
+       "id": "4565234",
+       "injuries": [
+        {
+         "date": "2026-12-13T15:00Z",
+         "longComment": "Knight endured a particularly difficult outing as Chicago surrendered three shorthanded goals, leaving him exposed to several dangerous scoring opportunities. The Blackhawks have been outscored 30-8 during their six-game losing streak, a dramatic reversal following six consecutive wins. Knight's fantasy outlook remains challenging given Chicago's recent defensive breakdowns and lack of offensive support, though the extended break before Friday's matchup against Ottawa on Dec. 18 could help the team turn things around. Knight is having a down year, and his 3.54 GAA and .884 save percentage are the lowest marks of his seven-year NHL career.",
+         "shortComment": "Knight stopped 24 of 31 shots in Saturday's 7-1 loss to Utah.",
+         "status": "active"
+        }
+       ],
+       "rank": 1,
+       "shortName": "S. Knight",
+       "uid": "s:70~l:90~a:4565234"
+      },
+      {
+       "displayName": "Drew Commesso",
+       "guid": "b065d960-0db3-36a9-b77d-188d9ddb61e8",
+       "id": "4697450",
+       "injuries": [
+        {
+         "date": "2026-12-11T14:31Z",
+         "longComment": "It was another rough night for Chicago's defenders, as Winnipeg seemed to be able to pass the puck around at will in the attacking zone, leaving Commesso in a compromised position on multiple occasions. The young netminder has lost three straight decisions to begin the month of December, but since making his season debut Nov. 22, Commesso has delivered a 2.52 GAA and .910 save percentage in six outings as he pushes to take more work in the crease away from Spencer Knight.",
+         "shortComment": "Commesso stopped 28 of 32 shots in Thursday's 5-2 loss to the Jets, with Winnipeg's final goal getting scored into an empty net.",
+         "status": "active"
+        }
+       ],
+       "rank": 2,
+       "shortName": "D. Commesso",
+       "uid": "s:70~l:90~a:4697450"
+      }
+     ],
+     "position": {
+      "abbreviation": "G",
+      "displayName": "Goaltender",
+      "id": "5",
+      "leaf": false,
+      "name": "Goaltender"
+     }
+    },
+    "ld": {
+     "athletes": [
+      {
+       "displayName": "Alex Vlasic",
+       "guid": "5ffbdbfc-0374-a30d-37c7-20fdfa91b65e",
+       "id": "4565266",
+       "injuries": [
+        {
+         "date": "2026-11-08T06:32Z",
+         "longComment": "Vlasic has a pair of two-assist games this season, but he's been held scoreless in his 16 other outings. The 25-year-old defenseman has started to see a little residual power-play time, but he's not expected to be a major factor in that situation. For the year, he's at four helpers, 19 shots on net, 30 blocked shots, 10 PIM and a minus-3 rating over 18 appearances.",
+         "shortComment": "Rinzel notched two assists, two hits and two blocked shots in Saturday's 9-2 loss to the Hurricanes.",
+         "status": "active"
+        }
+       ],
+       "rank": 1,
+       "shortName": "A. Vlasic",
+       "uid": "s:70~l:90~a:4565266"
+      },
+      {
+       "displayName": "Wyatt Kaiser",
+       "guid": "db6bf342-453d-3765-a540-06d905a31a7c",
+       "id": "4697717",
+       "injuries": [
+        {
+         "date": "2026-12-01T05:51Z",
+         "longComment": "Kaiser has found the back of the net in both appearances since returning from a three-game suspension, and he logged a career-high workload Monday. The 24-year-old defenseman is taking on more responsibility with Bowen Byram (upper body) sidelined, including opportunities on the man advantage. Whether Kaiser can sustain this level of offensive production remains to be seen, but his expanding role makes him an interesting short-term pickup in deeper leagues.",
+         "shortComment": "Kaiser scored a goal on two shots and added a power-play assist in Monday's 3-2 win over the Jets.",
+         "status": "active"
+        }
+       ],
+       "rank": 2,
+       "shortName": "W. Kaiser",
+       "uid": "s:70~l:90~a:4697717"
+      },
+      {
+       "displayName": "Ethan Del Mastro",
+       "guid": "2d807d70-4eae-368b-a23b-b9fe0c52bded",
+       "id": "4894726",
+       "injuries": [
+        {
+         "date": "2026-11-05T15:53Z",
+         "longComment": "The 23-year-old blueliner produced his first career multi-point night, having a hand in tallies by Roman Kantserov and Frank Nazar as Chicago tried to climb out of an early 3-0 hole. Del Mastro is getting some extra run with Bowen Byram (upper body) sidelined, suiting up for six of the last nine games and averaging 12:34 in ice time on the bottom pairing while delivering 14 hits and putting seven shots on net. Wednesday's points were his first of the season.",
+         "shortComment": "Del Mastro recorded two assists, one shorthanded, in Wednesday's 5-3 loss to the Panthers.",
+         "status": "active"
+        }
+       ],
+       "rank": 3,
+       "shortName": "E. Del Mastro",
+       "uid": "s:70~l:90~a:4894726"
+      },
+      {
+       "displayName": "Kevin Korchinski",
+       "guid": "471ac77f-5edd-38d9-80c7-03d69f64960d",
+       "id": "5080148",
+       "injuries": [
+        {
+         "date": "2026-12-13T16:37Z",
+         "longComment": "Following a four-game absence, Korchinski will be available to play against Ottawa in Germany in the 2026 NHL Global Series. The Blackhawks leave for Dusseldorf on Monday to play against the Senators on Friday and Sunday. Korchinski has one assist, eight shots on net, three blocked shots and one hit in nine appearances for Chicago this season.",
+         "shortComment": "Korchinski (upper body) was activated from injured reserve Sunday.",
+         "status": "active"
+        }
+       ],
+       "rank": 4,
+       "shortName": "K. Korchinski",
+       "uid": "s:70~l:90~a:5080148"
+      },
+      {
+       "displayName": "Bowen Byram",
+       "guid": "318ccb1d-830a-902d-de61-f3c1fa6e2297",
+       "id": "4565225",
+       "injuries": [
+        {
+         "date": "2026-12-13T03:26Z",
+         "longComment": "Byram is not guaranteed to play, but he is far enough along in the recovery process that it's a possibility. The 25-year-old missed his 27th consecutive game Saturday versus the Mammoth. The Blackhawks play the Senators on Friday and Sunday in Germany, which are the last two games before the holiday break for the team.",
+         "shortComment": "Byram (upper body) will join the Blackhawks on their trip to Germany for the NHL Global Series, Ben Pope of the Chicago Sun-Times reports Saturday.",
+         "status": "Injured Reserve",
+         "type": {
+          "abbreviation": "IR",
+          "description": "injury reserve",
+          "id": "5",
+          "name": "INJURY_STATUS_IR"
+         }
+        }
+       ],
+       "rank": 5,
+       "shortName": "B. Byram",
+       "uid": "s:70~l:90~a:4565225"
+      }
+     ],
+     "position": {
+      "abbreviation": "LD",
+      "displayName": "Left Defense",
+      "id": "13",
+      "leaf": true,
+      "name": "Left Defense",
+      "parent": {
+       "abbreviation": "D",
+       "displayName": "Defense",
+       "id": "4",
+       "leaf": true,
+       "name": "Defense"
+      }
+     }
+    },
+    "lw": {
+     "athletes": [
+      {
+       "displayName": "Anton Frondell",
+       "guid": "a477b87c-2ea8-3894-8f6d-85cba5701ec7",
+       "id": "5291935",
+       "injuries": [
+        {
+         "date": "2026-12-11T18:59Z",
+         "longComment": "While the goal was a positive -- it's his third in the last six games -- Frondell and the Blackhawks' top line got caved in for much of the contest. The 19-year-old forward has been playing on the wing lately alongside Roman Kantserov, though losing the third member of that line, Tyler Bertuzzi (undisclosed), likely played a part in the unit's struggles. Frondell has seven goals, nine assists, 59 shots on net, 25 hits, 23 blocked shots and a minus-15 rating across 32 appearances as a rookie this season.",
+         "shortComment": "Frondell scored a goal on five shots and went minus-4 in Thursday's 5-2 loss to the Jets.",
+         "status": "active"
+        }
+       ],
+       "rank": 1,
+       "shortName": "A. Frondell",
+       "uid": "s:70~l:90~a:5291935"
+      },
+      {
+       "displayName": "Oliver Moore",
+       "guid": "4852b423-76c1-3310-a826-d31de7df5fb3",
+       "id": "5149194",
+       "injuries": [
+        {
+         "date": "2026-11-28T01:45Z",
+         "longComment": "Moore helped out on both of Andrew Mangiapane's tallies. This performance snapped a four-game slide for Moore, though he had a three-game point streak prior to that. For the season, the 21-year-old forward is up to three goals, five helpers, 36 shots on net, 20 hits, 10 PIM and a minus-5 rating over 25 appearances, primarily from a middle-six role.",
+         "shortComment": "Moore logged two power-play assists, two shots on goal and two hits in Friday's 2-1 win over the Rangers.",
+         "status": "active"
+        }
+       ],
+       "rank": 2,
+       "shortName": "O. Moore",
+       "uid": "s:70~l:90~a:5149194"
+      },
+      {
+       "displayName": "Jordan Greenway",
+       "guid": "16ee1dee-996d-4120-d671-4334b87c6fb6",
+       "id": "3900260",
+       "injuries": [
+        {
+         "date": "2026-12-01T00:21Z",
+         "longComment": "Greenway will return to Chicago's lineup after a two-game absence due to an upper-body injury. The 29-year-old winger has posted a goal, three points, 22 shots on net, 39 hits and eight blocked shots over 19 appearances this season. He's expected to slot into the team's third line on the left wing.",
+         "shortComment": "Greenway (upper body) will play in Monday's road clash against the Jets, per the NHL Media Site.",
+         "status": "Day-To-Day",
+         "type": {
+          "abbreviation": "DD",
+          "description": "day-to-day",
+          "id": "6",
+          "name": "INJURY_STATUS_DAYTODAY"
+         }
+        }
+       ],
+       "rank": 3,
+       "shortName": "J. Greenway",
+       "uid": "s:70~l:90~a:3900260"
+      },
+      {
+       "displayName": "Cole Smith",
+       "guid": "98ef42df-89c0-3e69-972d-ba23cdd0000b",
+       "id": "4197130",
+       "injuries": [
+        {
+         "date": "2026-11-26T07:30Z",
+         "longComment": "Smith got a piece of an Ethan Del Mastro shot to deflect in the Blackhawks' first goal. This was Smith's second tally in his last four games, and he has four points over his last five outings to give Chicago some depth offense. On the year, the veteran winger has three goals, four assists, 26 shots on net, 55 hits, 14 PIM and a minus-7 rating through 25 appearances.",
+         "shortComment": "Smith scored a goal, added two PIM and logged three hits in Wednesday's 3-1 win over the Kraken.",
+         "status": "active"
+        }
+       ],
+       "rank": 4,
+       "shortName": "C. Smith",
+       "uid": "s:70~l:90~a:4197130"
+      }
+     ],
+     "position": {
+      "abbreviation": "LW",
+      "displayName": "Left Wing",
+      "id": "2",
+      "leaf": true,
+      "name": "Left Wing",
+      "parent": {
+       "abbreviation": "F",
+       "displayName": "Forward",
+       "id": "20",
+       "leaf": true,
+       "name": "Forward"
+      }
+     }
+    },
+    "rd": {
+     "athletes": [
+      {
+       "displayName": "Sam Rinzel",
+       "guid": "485c72ef-7177-3dc7-8e4d-42552a87bb63",
+       "id": "5080173",
+       "injuries": [
+        {
+         "date": "2026-12-09T15:18Z",
+         "longComment": "Rinzel registered his third goal of the campaign while tying Tyler Bertuzzi for the team lead in shots on net. The 22-year-old defenseman handled the largest power-play workload among Chicago's blueliners and continues to receive substantial offensive opportunities with Bowen Byram (upper body) and Kevin Korchinski (upper body) sidelined. Rinzel's growing responsibilities make him an intriguing option in deeper fantasy leagues, particularly those that reward shot volume.",
+         "shortComment": "Rinzel scored a goal on five shots in Tuesday's 5-3 loss to the Penguins.",
+         "status": "active"
+        }
+       ],
+       "rank": 1,
+       "shortName": "S. Rinzel",
+       "uid": "s:70~l:90~a:5080173"
+      },
+      {
+       "displayName": "Ian Cole",
+       "guid": "a0eedfc3-3be1-2c6c-04de-a496ab648eca",
+       "id": "4991",
+       "injuries": [
+        {
+         "date": "2026-11-18T08:24Z",
+         "longComment": "The helper was Cole's first point as a Blackhawk. The 37-year-old defenseman has added 15 shots on net, 17 hits, 34 blocked shots, eight PIM and an even plus-minus rating over 21 appearances. Cole provides a steadying defensive presence for a young blue line, so he'll likely be in the lineup regardless of his performance on offense.",
+         "shortComment": "Cole notched an assist and two hits in Tuesday's 6-3 win over the Maple Leafs.",
+         "status": "active"
+        }
+       ],
+       "rank": 2,
+       "shortName": "I. Cole",
+       "uid": "s:70~l:90~a:4991"
+      },
+      {
+       "displayName": "Artyom Levshunov",
+       "guid": "88f52345-e3b4-37d3-b7f7-5e024cf2346c",
+       "id": "5206648",
+       "injuries": [
+        {
+         "date": "2026-12-13T19:17Z",
+         "longComment": "While it was another ugly game for the Blackhawks, Levshunov was able to snap a 24-game point drought. He had gone minus-15 with 34 hits and 22 blocked shots in that span, which led to a healthy scratch Thursday versus the Jets before his return to the lineup Saturday. Levshunov's defensive play remains a major work in progress, making his place in the lineup far from secure despite the Blackhawks' overall troubles in their own zone. What's really been disappointing is his offense -- the 21-year-old has just four points with 38 shots on net, a minus-16 rating, 49 hits and 32 blocked shots across 33 appearances this season.",
+         "shortComment": "Levshunov notched an assist, two shots on goal, four hits and two blocked shots in Saturday's 7-1 loss to the Mammoth.",
+         "status": "active"
+        }
+       ],
+       "rank": 3,
+       "shortName": "A. Levshunov",
+       "uid": "s:70~l:90~a:5206648"
+      },
+      {
+       "displayName": "Ryan Ellis",
+       "guid": "470ee0ee-4b53-3032-fb15-b47f62fbd592",
+       "id": "5169",
+       "injuries": [],
+       "rank": 4,
+       "shortName": "R. Ellis",
+       "uid": "s:70~l:90~a:5169"
+      }
+     ],
+     "position": {
+      "abbreviation": "RD",
+      "displayName": "Right Defense",
+      "id": "14",
+      "leaf": true,
+      "name": "Right Defense",
+      "parent": {
+       "abbreviation": "D",
+       "displayName": "Defense",
+       "id": "4",
+       "leaf": true,
+       "name": "Defense"
+      }
+     }
+    },
+    "rw": {
+     "athletes": [
+      {
+       "displayName": "Tyler Bertuzzi",
+       "guid": "50755306-4ed0-23c5-0875-94f1777c53bd",
+       "id": "3042056",
+       "injuries": [
+        {
+         "date": "2026-12-12T23:41Z",
+         "longComment": "Bertuzzi left Thursday's game before its conclusion, but he won't end up missing a full contest due to the injury. He has seven goals and 15 points in 29 appearances in 2026-27.",
+         "shortComment": "Bertuzzi (undisclosed) is slated to play Saturday versus Utah, per CHGO Blackhawks.",
+         "status": "active"
+        }
+       ],
+       "rank": 1,
+       "shortName": "T. Bertuzzi",
+       "uid": "s:70~l:90~a:3042056"
+      },
+      {
+       "displayName": "Ryan Donato",
+       "guid": "73cf96bb-e45a-6590-b955-7cc61eb0173e",
+       "id": "3115033",
+       "injuries": [
+        {
+         "date": "2026-11-22T03:12Z",
+         "longComment": "Donato battled in front of the net to get position on the defender before lifting a rebound of a point shot over Dustin Wolf. It made the score 2-1 early in the second frame. Donato has four goals, three assists, 27 shots, 18 hits and nine blocked shots in 23 games this season, and now he's skating on the top line. Those are middling numbers, but opportunity is knocking. Remember -- Donato put up a 62-point season as recently as 2024-25.",
+         "shortComment": "Donato scored a goal in Saturday's 4-3 overtime win over the Flames.",
+         "status": "active"
+        }
+       ],
+       "rank": 2,
+       "shortName": "R. Donato",
+       "uid": "s:70~l:90~a:3115033"
+      },
+      {
+       "displayName": "Teuvo Teravainen",
+       "guid": "527b7e6b-0eb4-f008-c346-1e2bf42b60ee",
+       "id": "2592095",
+       "injuries": [
+        {
+         "date": "2026-12-13T15:02Z",
+         "longComment": "Teravainen provided Chicago's only offensive contribution before Utah responded with seven unanswered goals. The Finnish winger continues to receive regular power-play opportunities, but the Blackhawks have failed to convert any of their 14 chances with the man advantage during their six-game losing streak. That prolonged special-teams drought significantly limits Teravainen's fantasy upside, particularly given his relatively modest shooting volume and reliance on playmaking production. He averages just 0.86 shots on goal per game this season.",
+         "shortComment": "Teravainen scored a goal on his lone shot in Saturday's 7-1 loss to the Mammoth.",
+         "status": "active"
+        }
+       ],
+       "rank": 3,
+       "shortName": "T. Teravainen",
+       "uid": "s:70~l:90~a:2592095"
+      },
+      {
+       "displayName": "Andrew Mangiapane",
+       "guid": "5f0f475f-2ff2-c30a-e53b-c2bf49e769d0",
+       "id": "3149619",
+       "injuries": [
+        {
+         "date": "2026-12-09T19:15Z",
+         "longComment": "Mangiapane has picked up the pace with four goals and an assist over his last seven contests. The 30-year-old is getting steady playing time after injuries and healthy scratches cost him time in the early going. Mangiapane is at four goals, three assists, 17 shots on net, 14 blocked shots, 12 PIM and 11 hits through 19 appearances this season. He is a depth option at best in fantasy, though most formats will have better players available.",
+         "shortComment": "Mangiapane scored a goal in Tuesday's 5-3 loss to the Penguins.",
+         "status": "active"
+        }
+       ],
+       "rank": 4,
+       "shortName": "A. Mangiapane",
+       "uid": "s:70~l:90~a:3149619"
+      },
+      {
+       "displayName": "Dillon Boucher",
+       "guid": "bce2a3d5-7a10-3f49-b4b5-fd7f48598005",
+       "id": "5090524",
+       "injuries": [
+        {
+         "date": "2026-12-11T19:03Z",
+         "longComment": "The helper was Boucher's first NHL point in 10 games. The 29-year-old is a late bloomer -- he's playing on an NHL contract for the first time this season after spending the last three years between the ECHL and AHL. Boucher has just four shots on net to go with 19 hits and 29 PIM, so he'll be a source of the rough stuff with little scoring upside.",
+         "shortComment": "Boucher posted an assist in Thursday's 5-2 loss to the Jets.",
+         "status": "active"
+        }
+       ],
+       "rank": 5,
+       "shortName": "D. Boucher",
+       "uid": "s:70~l:90~a:5090524"
+      },
+      {
+       "displayName": "Patrick Kane",
+       "guid": "7646526a-8436-e728-6575-1b1f5d62e0bb",
+       "id": "3735",
+       "injuries": [
+        {
+         "date": "2026-12-13T03:28Z",
+         "longComment": "Kane is not guaranteed to be activated from injured reserve during the trip, but he's close enough to be in the mix. Kane has missed nine games already. The Blackhawks face the Senators for two games, the first of which is Friday.",
+         "shortComment": "Kane (lower body) will join the Blackhawks on their trip to Germany for the NHL Global Series, Ben Pope of the Chicago Sun-Times reports Saturday.",
+         "status": "Injured Reserve",
+         "type": {
+          "abbreviation": "IR",
+          "description": "injury reserve",
+          "id": "5",
+          "name": "INJURY_STATUS_IR"
+         }
+        }
+       ],
+       "rank": 6,
+       "shortName": "P. Kane",
+       "uid": "s:70~l:90~a:3735"
+      }
+     ],
+     "position": {
+      "abbreviation": "RW",
+      "displayName": "Right Wing",
+      "id": "3",
+      "leaf": true,
+      "name": "Right Wing",
+      "parent": {
+       "abbreviation": "F",
+       "displayName": "Forward",
+       "id": "20",
+       "leaf": true,
+       "name": "Forward"
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "91",
+   "name": "Power Play",
+   "positions": {
+    "c": {
+     "athletes": [
+      {
+       "displayName": "Frank Nazar",
+       "guid": "eaefc73c-7040-3079-8649-1888c3d490f1",
+       "id": "5080157",
+       "injuries": [
+        {
+         "date": "2026-12-07T18:45Z",
+         "longComment": "Nazar had gone six games without a goal, picking up just one assist in that span. While he initially did well when Connor Bedad (shoulder) got hurt again, Nazar's cooled off, which will likely lead to him staying in a middle-six spot. He has 13 goals, five assists, 56 shots on net, 25 hits, 15 blocked shots, 15 PIM and a minus-19 rating over 29 appearances. The multi-category upside is apparent, but consistency is still a work in progress for the 22-year-old center.",
+         "shortComment": "Nazar scored a goal on three shots in Sunday's 4-2 loss to the Oilers.",
+         "status": "active"
+        }
+       ],
+       "rank": 1,
+       "shortName": "F. Nazar",
+       "uid": "s:70~l:90~a:5080157"
+      },
+      {
+       "displayName": "Ryan Greene",
+       "guid": "0825d246-a9cb-386b-99d2-90559e09e02f",
+       "id": "5080227",
+       "injuries": [
+        {
+         "date": "2026-12-11T19:01Z",
+         "longComment": "Greene was out of the lineup for the previous three games, including one absence due to an illness. The 23-year-old replaced Oliver Moore in the lineup. All of the Blackhawks' young forwards appear to be on notice, leading to some risk in rostering them in fantasy, as they could be scratched if their performance dips. Greene hasn't done much this year in a middle-six role, earning six points, 29 shots on net, 30 hits and a minus-8 rating across 30 appearances.",
+         "shortComment": "Greene scored a goal on two shots, added two hits and blocked two shots in Thursday's 5-2 loss to the Jets.",
+         "status": "active"
+        }
+       ],
+       "rank": 2,
+       "shortName": "R. Greene",
+       "uid": "s:70~l:90~a:5080227"
+      }
+     ],
+     "position": {
+      "abbreviation": "C",
+      "displayName": "Center",
+      "id": "1",
+      "leaf": true,
+      "name": "Center",
+      "parent": {
+       "abbreviation": "F",
+       "displayName": "Forward",
+       "id": "20",
+       "leaf": true,
+       "name": "Forward"
+      }
+     }
+    },
+    "ld": {
+     "athletes": [
+      {
+       "displayName": "Roman Kantserov",
+       "guid": "2a82a1aa-5c5d-34b5-905b-545140876c15",
+       "id": "5149231",
+       "injuries": [
+        {
+         "date": "2026-12-01T06:54Z",
+         "longComment": "Kantserov had gone a couple of games without a point, but this was his fourth multi-point effort in his last six games. The 22-year-old is handling the top-line center job pretty well for the Blackhawks in the absence of Connor Bedard. Kantserov is up to 15 goals, seven assists, 48 shots on net and a minus-6 rating across 28 appearances this season.",
+         "shortComment": "Kantserov notched two assists, two shots on goal and a plus-2 rating in Monday's 3-2 win over the Jets.",
+         "status": "active"
+        }
+       ],
+       "rank": 1,
+       "shortName": "R. Kantserov",
+       "uid": "s:70~l:90~a:5149231"
+      },
+      {
+       "displayName": "Ryan Donato",
+       "guid": "73cf96bb-e45a-6590-b955-7cc61eb0173e",
+       "id": "3115033",
+       "injuries": [
+        {
+         "date": "2026-11-22T03:12Z",
+         "longComment": "Donato battled in front of the net to get position on the defender before lifting a rebound of a point shot over Dustin Wolf. It made the score 2-1 early in the second frame. Donato has four goals, three assists, 27 shots, 18 hits and nine blocked shots in 23 games this season, and now he's skating on the top line. Those are middling numbers, but opportunity is knocking. Remember -- Donato put up a 62-point season as recently as 2024-25.",
+         "shortComment": "Donato scored a goal in Saturday's 4-3 overtime win over the Flames.",
+         "status": "active"
+        }
+       ],
+       "rank": 2,
+       "shortName": "R. Donato",
+       "uid": "s:70~l:90~a:3115033"
+      }
+     ],
+     "position": {
+      "abbreviation": "LD",
+      "displayName": "Left Defense",
+      "id": "13",
+      "leaf": true,
+      "name": "Left Defense",
+      "parent": {
+       "abbreviation": "D",
+       "displayName": "Defense",
+       "id": "4",
+       "leaf": true,
+       "name": "Defense"
+      }
+     }
+    },
+    "lw": {
+     "athletes": [
+      {
+       "displayName": "Anton Frondell",
+       "guid": "a477b87c-2ea8-3894-8f6d-85cba5701ec7",
+       "id": "5291935",
+       "injuries": [
+        {
+         "date": "2026-12-11T18:59Z",
+         "longComment": "While the goal was a positive -- it's his third in the last six games -- Frondell and the Blackhawks' top line got caved in for much of the contest. The 19-year-old forward has been playing on the wing lately alongside Roman Kantserov, though losing the third member of that line, Tyler Bertuzzi (undisclosed), likely played a part in the unit's struggles. Frondell has seven goals, nine assists, 59 shots on net, 25 hits, 23 blocked shots and a minus-15 rating across 32 appearances as a rookie this season.",
+         "shortComment": "Frondell scored a goal on five shots and went minus-4 in Thursday's 5-2 loss to the Jets.",
+         "status": "active"
+        }
+       ],
+       "rank": 1,
+       "shortName": "A. Frondell",
+       "uid": "s:70~l:90~a:5291935"
+      },
+      {
+       "displayName": "Andrew Mangiapane",
+       "guid": "5f0f475f-2ff2-c30a-e53b-c2bf49e769d0",
+       "id": "3149619",
+       "injuries": [
+        {
+         "date": "2026-12-09T19:15Z",
+         "longComment": "Mangiapane has picked up the pace with four goals and an assist over his last seven contests. The 30-year-old is getting steady playing time after injuries and healthy scratches cost him time in the early going. Mangiapane is at four goals, three assists, 17 shots on net, 14 blocked shots, 12 PIM and 11 hits through 19 appearances this season. He is a depth option at best in fantasy, though most formats will have better players available.",
+         "shortComment": "Mangiapane scored a goal in Tuesday's 5-3 loss to the Penguins.",
+         "status": "active"
+        }
+       ],
+       "rank": 2,
+       "shortName": "A. Mangiapane",
+       "uid": "s:70~l:90~a:3149619"
+      }
+     ],
+     "position": {
+      "abbreviation": "LW",
+      "displayName": "Left Wing",
+      "id": "2",
+      "leaf": true,
+      "name": "Left Wing",
+      "parent": {
+       "abbreviation": "F",
+       "displayName": "Forward",
+       "id": "20",
+       "leaf": true,
+       "name": "Forward"
+      }
+     }
+    },
+    "rd": {
+     "athletes": [
+      {
+       "displayName": "Sam Rinzel",
+       "guid": "485c72ef-7177-3dc7-8e4d-42552a87bb63",
+       "id": "5080173",
+       "injuries": [
+        {
+         "date": "2026-12-09T15:18Z",
+         "longComment": "Rinzel registered his third goal of the campaign while tying Tyler Bertuzzi for the team lead in shots on net. The 22-year-old defenseman handled the largest power-play workload among Chicago's blueliners and continues to receive substantial offensive opportunities with Bowen Byram (upper body) and Kevin Korchinski (upper body) sidelined. Rinzel's growing responsibilities make him an intriguing option in deeper fantasy leagues, particularly those that reward shot volume.",
+         "shortComment": "Rinzel scored a goal on five shots in Tuesday's 5-3 loss to the Penguins.",
+         "status": "active"
+        }
+       ],
+       "rank": 1,
+       "shortName": "S. Rinzel",
+       "uid": "s:70~l:90~a:5080173"
+      },
+      {
+       "displayName": "Artyom Levshunov",
+       "guid": "88f52345-e3b4-37d3-b7f7-5e024cf2346c",
+       "id": "5206648",
+       "injuries": [
+        {
+         "date": "2026-12-13T19:17Z",
+         "longComment": "While it was another ugly game for the Blackhawks, Levshunov was able to snap a 24-game point drought. He had gone minus-15 with 34 hits and 22 blocked shots in that span, which led to a healthy scratch Thursday versus the Jets before his return to the lineup Saturday. Levshunov's defensive play remains a major work in progress, making his place in the lineup far from secure despite the Blackhawks' overall troubles in their own zone. What's really been disappointing is his offense -- the 21-year-old has just four points with 38 shots on net, a minus-16 rating, 49 hits and 32 blocked shots across 33 appearances this season.",
+         "shortComment": "Levshunov notched an assist, two shots on goal, four hits and two blocked shots in Saturday's 7-1 loss to the Mammoth.",
+         "status": "active"
+        }
+       ],
+       "rank": 2,
+       "shortName": "A. Levshunov",
+       "uid": "s:70~l:90~a:5206648"
+      }
+     ],
+     "position": {
+      "abbreviation": "RD",
+      "displayName": "Right Defense",
+      "id": "14",
+      "leaf": true,
+      "name": "Right Defense",
+      "parent": {
+       "abbreviation": "D",
+       "displayName": "Defense",
+       "id": "4",
+       "leaf": true,
+       "name": "Defense"
+      }
+     }
+    },
+    "rw": {
+     "athletes": [
+      {
+       "displayName": "Tyler Bertuzzi",
+       "guid": "50755306-4ed0-23c5-0875-94f1777c53bd",
+       "id": "3042056",
+       "injuries": [
+        {
+         "date": "2026-12-12T23:41Z",
+         "longComment": "Bertuzzi left Thursday's game before its conclusion, but he won't end up missing a full contest due to the injury. He has seven goals and 15 points in 29 appearances in 2026-27.",
+         "shortComment": "Bertuzzi (undisclosed) is slated to play Saturday versus Utah, per CHGO Blackhawks.",
+         "status": "active"
+        }
+       ],
+       "rank": 1,
+       "shortName": "T. Bertuzzi",
+       "uid": "s:70~l:90~a:3042056"
+      },
+      {
+       "displayName": "Teuvo Teravainen",
+       "guid": "527b7e6b-0eb4-f008-c346-1e2bf42b60ee",
+       "id": "2592095",
+       "injuries": [
+        {
+         "date": "2026-12-13T15:02Z",
+         "longComment": "Teravainen provided Chicago's only offensive contribution before Utah responded with seven unanswered goals. The Finnish winger continues to receive regular power-play opportunities, but the Blackhawks have failed to convert any of their 14 chances with the man advantage during their six-game losing streak. That prolonged special-teams drought significantly limits Teravainen's fantasy upside, particularly given his relatively modest shooting volume and reliance on playmaking production. He averages just 0.86 shots on goal per game this season.",
+         "shortComment": "Teravainen scored a goal on his lone shot in Saturday's 7-1 loss to the Mammoth.",
+         "status": "active"
+        }
+       ],
+       "rank": 2,
+       "shortName": "T. Teravainen",
+       "uid": "s:70~l:90~a:2592095"
+      }
+     ],
+     "position": {
+      "abbreviation": "RW",
+      "displayName": "Right Wing",
+      "id": "3",
+      "leaf": true,
+      "name": "Right Wing",
+      "parent": {
+       "abbreviation": "F",
+       "displayName": "Forward",
+       "id": "20",
+       "leaf": true,
+       "name": "Forward"
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "92",
+   "name": "Penalty Kill",
+   "positions": {
+    "c": {
+     "athletes": [
+      {
+       "displayName": "Luke Glendening",
+       "guid": "56c4fb59-aded-8180-fad7-d1c48c4b7b73",
+       "id": "2335062",
+       "injuries": [
+        {
+         "date": "2026-11-22T19:07Z",
+         "longComment": "Glendening hasn't registered a point in four NHL appearances this season, but he has contributed two shots on net, four hits and one blocked shot. Glendening will battle for a bottom-six role with the Blackhawks.",
+         "shortComment": "Chicago claimed Glendening off waivers from the Rangers on Sunday, Elliotte Friedman of Sportsnet reports.",
+         "status": "active"
+        }
+       ],
+       "rank": 1,
+       "shortName": "L. Glendening",
+       "uid": "s:70~l:90~a:2335062"
+      },
+      {
+       "displayName": "Frank Nazar",
+       "guid": "eaefc73c-7040-3079-8649-1888c3d490f1",
+       "id": "5080157",
+       "injuries": [
+        {
+         "date": "2026-12-07T18:45Z",
+         "longComment": "Nazar had gone six games without a goal, picking up just one assist in that span. While he initially did well when Connor Bedad (shoulder) got hurt again, Nazar's cooled off, which will likely lead to him staying in a middle-six spot. He has 13 goals, five assists, 56 shots on net, 25 hits, 15 blocked shots, 15 PIM and a minus-19 rating over 29 appearances. The multi-category upside is apparent, but consistency is still a work in progress for the 22-year-old center.",
+         "shortComment": "Nazar scored a goal on three shots in Sunday's 4-2 loss to the Oilers.",
+         "status": "active"
+        }
+       ],
+       "rank": 2,
+       "shortName": "F. Nazar",
+       "uid": "s:70~l:90~a:5080157"
+      }
+     ],
+     "position": {
+      "abbreviation": "C",
+      "displayName": "Center",
+      "id": "1",
+      "leaf": true,
+      "name": "Center",
+      "parent": {
+       "abbreviation": "F",
+       "displayName": "Forward",
+       "id": "20",
+       "leaf": true,
+       "name": "Forward"
+      }
+     }
+    },
+    "d": {
+     "athletes": [
+      {
+       "displayName": "Ian Cole",
+       "guid": "a0eedfc3-3be1-2c6c-04de-a496ab648eca",
+       "id": "4991",
+       "injuries": [
+        {
+         "date": "2026-11-18T08:24Z",
+         "longComment": "The helper was Cole's first point as a Blackhawk. The 37-year-old defenseman has added 15 shots on net, 17 hits, 34 blocked shots, eight PIM and an even plus-minus rating over 21 appearances. Cole provides a steadying defensive presence for a young blue line, so he'll likely be in the lineup regardless of his performance on offense.",
+         "shortComment": "Cole notched an assist and two hits in Tuesday's 6-3 win over the Maple Leafs.",
+         "status": "active"
+        }
+       ],
+       "rank": 1,
+       "shortName": "I. Cole",
+       "uid": "s:70~l:90~a:4991"
+      },
+      {
+       "displayName": "Alex Vlasic",
+       "guid": "5ffbdbfc-0374-a30d-37c7-20fdfa91b65e",
+       "id": "4565266",
+       "injuries": [
+        {
+         "date": "2026-11-08T06:32Z",
+         "longComment": "Vlasic has a pair of two-assist games this season, but he's been held scoreless in his 16 other outings. The 25-year-old defenseman has started to see a little residual power-play time, but he's not expected to be a major factor in that situation. For the year, he's at four helpers, 19 shots on net, 30 blocked shots, 10 PIM and a minus-3 rating over 18 appearances.",
+         "shortComment": "Rinzel notched two assists, two hits and two blocked shots in Saturday's 9-2 loss to the Hurricanes.",
+         "status": "active"
+        }
+       ],
+       "rank": 1,
+       "shortName": "A. Vlasic",
+       "uid": "s:70~l:90~a:4565266"
+      },
+      {
+       "displayName": "Wyatt Kaiser",
+       "guid": "db6bf342-453d-3765-a540-06d905a31a7c",
+       "id": "4697717",
+       "injuries": [
+        {
+         "date": "2026-12-01T05:51Z",
+         "longComment": "Kaiser has found the back of the net in both appearances since returning from a three-game suspension, and he logged a career-high workload Monday. The 24-year-old defenseman is taking on more responsibility with Bowen Byram (upper body) sidelined, including opportunities on the man advantage. Whether Kaiser can sustain this level of offensive production remains to be seen, but his expanding role makes him an interesting short-term pickup in deeper leagues.",
+         "shortComment": "Kaiser scored a goal on two shots and added a power-play assist in Monday's 3-2 win over the Jets.",
+         "status": "active"
+        }
+       ],
+       "rank": 2,
+       "shortName": "W. Kaiser",
+       "uid": "s:70~l:90~a:4697717"
+      },
+      {
+       "displayName": "Ethan Del Mastro",
+       "guid": "2d807d70-4eae-368b-a23b-b9fe0c52bded",
+       "id": "4894726",
+       "injuries": [
+        {
+         "date": "2026-11-05T15:53Z",
+         "longComment": "The 23-year-old blueliner produced his first career multi-point night, having a hand in tallies by Roman Kantserov and Frank Nazar as Chicago tried to climb out of an early 3-0 hole. Del Mastro is getting some extra run with Bowen Byram (upper body) sidelined, suiting up for six of the last nine games and averaging 12:34 in ice time on the bottom pairing while delivering 14 hits and putting seven shots on net. Wednesday's points were his first of the season.",
+         "shortComment": "Del Mastro recorded two assists, one shorthanded, in Wednesday's 5-3 loss to the Panthers.",
+         "status": "active"
+        }
+       ],
+       "rank": 2,
+       "shortName": "E. Del Mastro",
+       "uid": "s:70~l:90~a:4894726"
+      }
+     ],
+     "position": {
+      "abbreviation": "D",
+      "displayName": "Defense",
+      "id": "4",
+      "leaf": true,
+      "name": "Defense",
+      "parent": {
+       "abbreviation": "S",
+       "displayName": "Skater",
+       "id": "27",
+       "leaf": false,
+       "name": "Skater"
+      }
+     }
+    },
+    "lw": {
+     "athletes": [
+      {
+       "displayName": "Cole Smith",
+       "guid": "98ef42df-89c0-3e69-972d-ba23cdd0000b",
+       "id": "4197130",
+       "injuries": [
+        {
+         "date": "2026-11-26T07:30Z",
+         "longComment": "Smith got a piece of an Ethan Del Mastro shot to deflect in the Blackhawks' first goal. This was Smith's second tally in his last four games, and he has four points over his last five outings to give Chicago some depth offense. On the year, the veteran winger has three goals, four assists, 26 shots on net, 55 hits, 14 PIM and a minus-7 rating through 25 appearances.",
+         "shortComment": "Smith scored a goal, added two PIM and logged three hits in Wednesday's 3-1 win over the Kraken.",
+         "status": "active"
+        }
+       ],
+       "rank": 1,
+       "shortName": "C. Smith",
+       "uid": "s:70~l:90~a:4197130"
+      },
+      {
+       "displayName": "Teuvo Teravainen",
+       "guid": "527b7e6b-0eb4-f008-c346-1e2bf42b60ee",
+       "id": "2592095",
+       "injuries": [
+        {
+         "date": "2026-12-13T15:02Z",
+         "longComment": "Teravainen provided Chicago's only offensive contribution before Utah responded with seven unanswered goals. The Finnish winger continues to receive regular power-play opportunities, but the Blackhawks have failed to convert any of their 14 chances with the man advantage during their six-game losing streak. That prolonged special-teams drought significantly limits Teravainen's fantasy upside, particularly given his relatively modest shooting volume and reliance on playmaking production. He averages just 0.86 shots on goal per game this season.",
+         "shortComment": "Teravainen scored a goal on his lone shot in Saturday's 7-1 loss to the Mammoth.",
+         "status": "active"
+        }
+       ],
+       "rank": 2,
+       "shortName": "T. Teravainen",
+       "uid": "s:70~l:90~a:2592095"
+      }
+     ],
+     "position": {
+      "abbreviation": "LW",
+      "displayName": "Left Wing",
+      "id": "2",
+      "leaf": true,
+      "name": "Left Wing",
+      "parent": {
+       "abbreviation": "F",
+       "displayName": "Forward",
+       "id": "20",
+       "leaf": true,
+       "name": "Forward"
+      }
+     }
+    }
+   }
+  }
+ ],
+ "season": {
+  "name": "Regular Season",
+  "type": 2,
+  "year": 2027
+ },
+ "status": "success",
+ "team": {
+  "abbreviation": "CHI",
+  "clubhouse": "https://www.espn.com/nhl/team/_/name/chi/chicago-blackhawks",
+  "color": "e31937",
+  "displayName": "Chicago Blackhawks",
+  "id": "4",
+  "location": "Chicago",
+  "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/chi.png",
+  "name": "Blackhawks",
+  "recordSummary": "12-20-2",
+  "seasonSummary": "2026-27",
+  "standingSummary": "8th in Central Division"
+ },
+ "timestamp": "2026-12-15T19:51:01Z"
+}

@@ -20,7 +20,7 @@ so a full multi-league snapshot is one request per league per day.
 
 The team ``depthcharts`` endpoint is the module's second surface and has the same
 character -- current state, no history -- but is priced per team rather than per
-league (NFL 32, NBA 30, MLB 30). ESPN publishes no depth chart at all for NHL,
+league (NFL 32, NBA 30, MLB 30, NHL 32). ESPN publishes no depth chart at all for the
 WNBA or college football: those answer 200 with the ``depthchart`` key absent.
 
 The third surface is the scoreboard's ``probables`` (NHL starting goalies, MLB starting
@@ -407,11 +407,13 @@ def espn_injuries_snapshot(
 
 #: Leagues whose ESPN ``teams/{team_id}/depthcharts`` payload carries a
 #: ``depthchart`` block. Measured live on 2026-09-02: ``nfl`` 3 groups / ~68
-#: athletes per team, ``mlb`` 1 group / ~76, ``nba`` 1 / ~39. ``nhl``, ``wnba``
-#: and ``college-football`` answer 200 with the key absent entirely -- ESPN
-#: publishes no depth chart for them, so polling those leagues is wasted
-#: requests, not an empty dataset. Re-probe before adding one.
-ESPN_DEPTHCHART_LEAGUES: tuple[str, ...] = ("nfl", "nba", "mlb")
+#: athletes per team, ``mlb`` 1 group / ~76, ``nba`` 1 / ~39. ``nhl`` answered
+#: without the key then (preseason) and with 3 groups (Default, Power Play,
+#: Penalty Kill) / ~43 athletes on teams 1, 4, 10 and 25 on 2026-12-15. ``wnba``
+#: and ``college-football`` answer 200 with the key absent entirely (re-checked
+#: 2026-12-15) -- ESPN publishes no depth chart for them, so polling those leagues
+#: is wasted requests, not an empty dataset. Re-probe before adding one.
+ESPN_DEPTHCHART_LEAGUES: tuple[str, ...] = ("nfl", "nba", "mlb", "nhl")
 
 #: One row per athlete SLOT. A depth chart is a group (NFL ships three -- an
 #: offensive package, a defensive front and special teams) of positions, each an

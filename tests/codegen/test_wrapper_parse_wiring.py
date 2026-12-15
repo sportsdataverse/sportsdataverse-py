@@ -53,6 +53,16 @@ _PER_LEAGUE = {
     "parse_rankings": "rankings",
     "parse_athlete_stats": "athlete_stats",
 }
+# Endpoints served their OWN capture whatever parser they declare (ACC-0336): ``parse_items`` reads these payloads
+# to no rows, so routing one back to it fails the rows > 0 check below instead of matching the parser it names.
+_ENDPOINT = {
+    "statistics_league": "statistics_league_nfl",
+    "draft": "draft_nba",
+    "team_depthcharts": "team_depthcharts_nfl",
+    "leaders_core": "leaders_core_nba",
+    "event_competitor_leaders": "event_competitor_leaders_nba",
+    "event_play_personnel": "event_play_personnel_nhl",
+}
 # One recorded capture per parser, for every league without its own recording.
 _DEFAULT = {
     "parse_athlete_career_stats": "athlete_career_stats_nba",
@@ -177,7 +187,8 @@ def test_espn_wrapper_returns_its_parsers_answer(monkeypatch, prefix):
         parser = _parser_home(v.parser, lg.sport)
         # the generator's value, not the wrapper's: checked on an empty payload below
         documented = {"documented_table": v.documented_table} if v.documented_table else {}
-        for stem in _stems(v.parser, prefix):  # a league's recording can hold no rows (NCAA injuries)
+        stems = [_ENDPOINT[v.short]] if v.short in _ENDPOINT else _stems(v.parser, prefix)
+        for stem in stems:  # a league's recording can hold no rows (NCAA injuries)
             key = (v.parser, stem, documented.get("documented_table"))
             if key not in expected:
                 expected[key] = parser(json.loads(_capture(stem)), **documented)
@@ -205,5 +216,5 @@ def test_espn_wrapper_returns_its_parsers_answer(monkeypatch, prefix):
 def test_every_wrapper_parser_has_a_recorded_capture():
     used = {v.parser for lg in _CFG.leagues for v in generate._espn_league_views(lg, _apis(), _CFG.hosts) if v.parser}
     assert used <= set(_DEFAULT), f"add a recorded capture to _DEFAULT for {sorted(used - set(_DEFAULT))}"
-    missing = [stem for stem in _DEFAULT.values() if not (_FX / f"{stem}.json").exists()]
+    missing = [stem for stem in [*_DEFAULT.values(), *_ENDPOINT.values()] if not (_FX / f"{stem}.json").exists()]
     assert not missing, missing

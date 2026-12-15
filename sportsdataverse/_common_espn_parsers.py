@@ -1538,6 +1538,7 @@ def parse_athlete_eventlog(payload: Dict, return_as_pandas: bool = False) -> pl.
 _CORE_LEADERS_SCHEMA: Dict[str, Any] = {
     "season": pl.Int64,
     "season_type": pl.Int64,
+    "event_id": pl.Int64,
     "category_name": pl.String,
     "category_display_name": pl.String,
     "category_short_display_name": pl.String,
@@ -1548,6 +1549,7 @@ _CORE_LEADERS_SCHEMA: Dict[str, Any] = {
     "value": pl.Float64,
     "display_value": pl.String,
     "short_display_value": pl.String,
+    "active": pl.Boolean,
     "athlete_ref": pl.String,
     "team_ref": pl.String,
     "statistics_ref": pl.String,
@@ -1563,7 +1565,9 @@ def parse_core_leaders(payload: Dict, return_as_pandas: bool = False) -> pl.Data
     with its ``leaders[]``: ``value``, ``displayValue`` (soccer adds ``shortDisplayValue``) and
     ``athlete``, ``team`` and ``statistics`` links. ESPN lists 25 leaders a category. The
     all-time ``leaders_core`` and the per-game ``event_competitor_leaders`` answer the same shape;
-    their ``$ref`` names no season, so ``season`` and ``season_type`` are null there.
+    their ``$ref`` names no season, so ``season`` and ``season_type`` are null there. ``event_id``
+    comes from the per-game payload's ``$ref`` (null elsewhere), and ``active`` is the all-time
+    leaders' flag for a player still active (null where ESPN gives none).
 
     ``sort_order`` is the leader's place in the category's list, from 1. It is a position, not a
     rank: tied values still count up. The athlete and team names are not inline; ``athlete_id``
@@ -1575,19 +1579,21 @@ def parse_core_leaders(payload: Dict, return_as_pandas: bool = False) -> pl.Data
         return_as_pandas: Return a ``pandas.DataFrame`` instead of polars.
 
     Returns:
-        pl.DataFrame: Columns ``season`` and ``season_type`` (Int64, from the payload's ``$ref``),
-        ``category_name``, ``category_display_name``,
+        pl.DataFrame: Columns ``season``, ``season_type`` and ``event_id`` (Int64, from the payload's
+        ``$ref``), ``category_name``, ``category_display_name``,
         ``category_short_display_name``, ``category_abbreviation``, ``sort_order``, ``athlete_id``,
         ``team_id`` (Int64), ``value`` (Float64), ``display_value``, ``short_display_value``,
-        ``athlete_ref``, ``team_ref`` and ``statistics_ref``; zero rows with those columns when no
+        ``active`` (Boolean), ``athlete_ref``, ``team_ref`` and ``statistics_ref``; zero rows with those columns when no
         category lists a leader.
     """
     season, season_type = _ref_season(payload)
+    event_id = _ref_id(payload, "events")
     rows = []
     for cat in (c for c in payload.get("categories") or [] if isinstance(c, dict)):
         identity = {
             "season": season,
             "season_type": season_type,
+            "event_id": event_id,
             "category_name": cat.get("name"),
             "category_display_name": cat.get("displayName"),
             "category_short_display_name": cat.get("shortDisplayName"),
@@ -1604,6 +1610,7 @@ def parse_core_leaders(payload: Dict, return_as_pandas: bool = False) -> pl.Data
                     "value": _number(leader.get("value")),
                     "display_value": leader.get("displayValue"),
                     "short_display_value": leader.get("shortDisplayValue"),
+                    "active": leader.get("active") if isinstance(leader.get("active"), bool) else None,
                     "athlete_ref": _ref_url(leader.get("athlete")),
                     "team_ref": _ref_url(leader.get("team")),
                     "statistics_ref": _ref_url(leader.get("statistics")),
@@ -1637,6 +1644,7 @@ _STATISTICS_LEAGUE_SCHEMA: Dict[str, Any] = {
     "team_display_name": pl.String,
     "value": pl.Float64,
     "display_value": pl.String,
+    "short_display_value": pl.String,
 }
 
 
@@ -1645,10 +1653,15 @@ def parse_statistics_league(payload: Dict, return_as_pandas: bool = False) -> pl
     """Parse a Site v2 league ``statistics`` response into one row per category and leader.
 
     Input: raw payload from ``espn_{league}_statistics_league()``: top-level ``league``,
-    ``season`` (``year``, ``type``), ``status``, ``timestamp`` and ``stats``, one split
-    (``name``: ``"TOTAL"`` / ``"Season"``) whose ``categories[]`` each list up to 50
-    ``leaders[]`` with ``value``, ``displayValue`` and inline ``athlete`` and ``team`` objects.
-    The NBA answers without ``stats`` (zero rows); the WNBA and college basketball answer 404.
+    ``season`` (``year``, ``type``), ``status``, ``timestamp`` and ``stats``. In the NFL, NHL,
+    college football and men's college basketball ``stats`` is one split (``name``: ``"TOTAL"`` /
+    ``"Season"``) whose ``categories[]`` each list up to 50 ``leaders[]`` with ``value``,
+    ``displayValue`` and inline ``athlete`` and ``team`` objects. Soccer sends ``stats`` as the
+    category list itself (goals, assists), with no split, the team only on the athlete, and a
+    ``shortDisplayValue``. The NBA, G League, NBL, Olympic and Summer League basketball, college hockey,
+    college baseball and softball, the UFL, XFL, CFL and the Women's World Cup answer without ``stats``
+    (zero rows); the WNBA and women's college basketball answer 404, FIBA 400, and MLB answered rows one
+    probe and 404 the next (2026-12-15).
 
     ``sort_order`` is the leader's place in the category's list, from 1: a position, not a rank.
 
@@ -1661,13 +1674,16 @@ def parse_statistics_league(payload: Dict, return_as_pandas: bool = False) -> pl
         ``category_display_name``, ``category_short_display_name``, ``category_abbreviation``,
         ``sort_order``, ``athlete_id`` (Int64), ``athlete_display_name``, ``athlete_short_name``,
         ``athlete_jersey``, ``team_id`` (Int64), ``team_abbreviation``, ``team_display_name``,
-        ``value`` (Float64) and ``display_value``; zero rows with those columns when no category
-        lists a leader.
+        ``value`` (Float64), ``display_value`` and ``short_display_value`` (soccer only); zero rows with
+        those columns when no category lists a leader.
     """
     season = _dict(payload.get("season"))
-    stats = _dict(payload.get("stats"))
+    stats = payload.get("stats")
+    # soccer: stats IS the category list; elsewhere one split object holding categories[]
+    categories = stats if isinstance(stats, list) else _dict(stats).get("categories") or []
+    split_name = _dict(stats).get("name")
     rows = []
-    for cat in (c for c in stats.get("categories") or [] if isinstance(c, dict)):
+    for cat in (c for c in categories if isinstance(c, dict)):
         leaders = (ld for ld in cat.get("leaders") or [] if isinstance(ld, dict))
         for n, leader in enumerate(leaders, start=1):
             athlete = _dict(leader.get("athlete"))
@@ -1676,7 +1692,7 @@ def parse_statistics_league(payload: Dict, return_as_pandas: bool = False) -> pl
                 {
                     "season": _int_or_none(season.get("year")),
                     "season_type": _int_or_none(season.get("type")),
-                    "split_name": stats.get("name"),
+                    "split_name": split_name,
                     "category_name": cat.get("name"),
                     "category_display_name": cat.get("displayName"),
                     "category_short_display_name": cat.get("shortDisplayName"),
@@ -1691,6 +1707,7 @@ def parse_statistics_league(payload: Dict, return_as_pandas: bool = False) -> pl
                     "team_display_name": team.get("displayName"),
                     "value": _number(leader.get("value")),
                     "display_value": leader.get("displayValue"),
+                    "short_display_value": leader.get("shortDisplayValue"),
                 }
             )
     return _typed_frame(rows, _STATISTICS_LEAGUE_SCHEMA, return_as_pandas)
@@ -1801,9 +1818,9 @@ def parse_team_depthcharts(payload: Dict, return_as_pandas: bool = False) -> pl.
 
     Input: raw payload from ``espn_{league}_team_depthcharts()``: top-level ``season``, ``team``,
     ``timestamp`` and ``depthchart[]``, each a group (NFL: an offensive package, a defensive front and
-    special teams; NHL: even strength, power play, penalty kill) whose ``positions`` map a slot key
-    (``wr1``) to a ``position`` and its ordered ``athletes[]``. The WNBA and college basketball answer
-    without ``depthchart`` (zero rows).
+    special teams; NHL: "Default", "Power Play" and "Penalty Kill") whose ``positions`` map a slot key
+    (``wr1``) to a ``position`` and its ordered ``athletes[]``. The WNBA, college football and college
+    basketball answer without ``depthchart`` (zero rows, 2026-12-15).
 
     This is :func:`sportsdataverse.espn_snapshots.parse_depthchart_snapshot` without the two columns a
     snapshot stamps on (``as_of_date``, ``league``): ``depth_rank`` is the athlete's place in the slot's

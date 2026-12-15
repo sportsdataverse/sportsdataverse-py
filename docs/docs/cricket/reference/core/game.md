@@ -470,6 +470,7 @@ Deprecated, removed in 0.4.0. Event competitor leaders.
 |---|---|---|
 | `season` | Int64 | Null on a game's leaders (its $ref names no season). |
 | `season_type` | Int64 | Null on a game's leaders (its $ref names no season type). |
+| `event_id` | Int64 | ESPN event (game) id, read from the payload's $ref. |
 | `category_name` | String | ESPN stat key of the game leaderboard (e.g., "points", "passingYards"). |
 | `category_display_name` | String | Full name of the game leaderboard (e.g., "Points"). |
 | `category_short_display_name` | String | Short name of the game leaderboard (e.g., "PTS"). |
@@ -480,6 +481,7 @@ Deprecated, removed in 0.4.0. Event competitor leaders.
 | `value` | Float64 | The athlete's value of the category's stat in the game. |
 | `display_value` | String | The value as ESPN displays it. |
 | `short_display_value` | String | Short form of the value; soccer only, null in these leagues. |
+| `active` | Boolean | Null on a game's leaders (only the all-time leaders carry the flag). |
 | `athlete_ref` | String | Core v2 URL of the athlete for that season. |
 | `team_ref` | String | Core v2 URL of the team for that season. |
 | `statistics_ref` | String | Core v2 URL of the athlete's box-score statistics for the game. |

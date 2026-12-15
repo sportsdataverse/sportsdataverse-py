@@ -78,7 +78,7 @@ toc_max_heading_level: 2
 | [espn_soccer_season_coaches](core/season.md#espn_soccer_season_coaches) | Season coaches. |
 | [espn_soccer_season_draft](core/season.md#espn_soccer_season_draft) | Season draft. |
 | [espn_soccer_season_draft_round_picks](core/season.md#espn_soccer_season_draft_round_picks) | Season draft round picks. |
-| [espn_soccer_season_futures](core/season.md#espn_soccer_season_futures) | Season futures. |
+| [espn_soccer_season_futures](core/season-2.md#espn_soccer_season_futures) | Season futures. |
 | [espn_soccer_season_freeagents](core/season-2.md#espn_soccer_season_freeagents) | Season free agents. |
 | [espn_soccer_season_powerindex](core/season-2.md#espn_soccer_season_powerindex) | Season power index. |
 | [espn_soccer_season_powerindex_leaders](core/season-2.md#espn_soccer_season_powerindex_leaders) | Season power index leaders. |

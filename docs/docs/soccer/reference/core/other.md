@@ -921,6 +921,7 @@ All-time league leaders. ESPN ignores `season` here (nba with and without `seaso
 |---|---|---|
 | `season` | Int64 | Null on this all-time leaderboard (its $ref names no season). |
 | `season_type` | Int64 | Null on this all-time leaderboard (its $ref names no season type). |
+| `event_id` | Int64 | Null on this all-time leaderboard (only the per-game leaders' $ref names an event). |
 | `category_name` | String | ESPN stat key of the leaderboard (e.g., "points", "passingYards"). |
 | `category_display_name` | String | Full name of the leaderboard (e.g., "Points"). |
 | `category_short_display_name` | String | Short name of the leaderboard (e.g., "PTS"). |
@@ -931,6 +932,7 @@ All-time league leaders. ESPN ignores `season` here (nba with and without `seaso
 | `value` | Float64 | The leader's career value of the category's stat. |
 | `display_value` | String | The value as ESPN displays it (e.g., "38387"). |
 | `short_display_value` | String | Short form of the value; soccer only, null in these leagues. |
+| `active` | Boolean | Whether the leader is still an active player, as ESPN flags it on the all-time leaderboard. |
 | `athlete_ref` | String | Core v2 URL of the athlete. |
 | `team_ref` | String | Core v2 URL of the athlete's team for the season the link names. |
 | `statistics_ref` | String | Core v2 URL of the athlete's career statistics. |

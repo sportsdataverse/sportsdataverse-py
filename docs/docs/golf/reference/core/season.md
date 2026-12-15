@@ -391,6 +391,7 @@ Season type leaders.
 |---|---|---|
 | `season` | Int64 | Season of the leaderboard, read from the payload's $ref (/seasons/<year>/). |
 | `season_type` | Int64 | Season type of the leaderboard (e.g., 2 regular season, 3 postseason; soccer uses 1), read from the payload's $ref (/types/<type>/). |
+| `event_id` | Int64 | Null on a season leaderboard (only the per-game leaders' $ref names an event). |
 | `category_name` | String | ESPN stat key of the leaderboard (e.g., "pointsPerGame", "passingYards", "goalsLeaders"). |
 | `category_display_name` | String | Full name of the leaderboard (e.g., "Points Per Game"). |
 | `category_short_display_name` | String | Short name of the leaderboard (e.g., "PPG"). |
@@ -401,6 +402,7 @@ Season type leaders.
 | `value` | Float64 | The leader's value of the category's stat. |
 | `display_value` | String | The value as ESPN displays it; soccer gives a summary here instead (e.g., "Matches: 35, Goals: 27"). |
 | `short_display_value` | String | Short form of the soccer summary (e.g., "M: 35, G: 27: A: 8"); soccer only, null elsewhere. |
+| `active` | Boolean | Null on a season leaderboard (only the all-time leaders carry the flag). |
 | `athlete_ref` | String | Core v2 URL of the athlete for that season. |
 | `team_ref` | String | Core v2 URL of the athlete's team for that season. |
 | `statistics_ref` | String | Core v2 URL of the athlete's full statistics for that season and season type. |

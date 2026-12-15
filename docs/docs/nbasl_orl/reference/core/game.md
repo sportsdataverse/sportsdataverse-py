@@ -414,6 +414,7 @@ Event competitor leaders.
 |---|---|---|
 | `season` | Int64 | Null on a game's leaders (its $ref names no season). |
 | `season_type` | Int64 | Null on a game's leaders (its $ref names no season type). |
+| `event_id` | Int64 | ESPN event (game) id, read from the payload's $ref. |
 | `category_name` | String | ESPN stat key of the game leaderboard (e.g., "points", "passingYards"). |
 | `category_display_name` | String | Full name of the game leaderboard (e.g., "Points"). |
 | `category_short_display_name` | String | Short name of the game leaderboard (e.g., "PTS"). |
@@ -424,6 +425,7 @@ Event competitor leaders.
 | `value` | Float64 | The athlete's value of the category's stat in the game. |
 | `display_value` | String | The value as ESPN displays it. |
 | `short_display_value` | String | Short form of the value; soccer only, null in these leagues. |
+| `active` | Boolean | Null on a game's leaders (only the all-time leaders carry the flag). |
 | `athlete_ref` | String | Core v2 URL of the athlete for that season. |
 | `team_ref` | String | Core v2 URL of the team for that season. |
 | `statistics_ref` | String | Core v2 URL of the athlete's box-score statistics for the game. |
@@ -837,52 +839,4 @@ Event play.
 
 ```python
 espn_nbasl_orl_game_play(event_id='401584793', play_id='1')
-```
-
-## espn_nbasl_orl_game_play_personnel
-
-Event play personnel.
-
-**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba-summer-orlando/events/{event_id}/competitions/{cid}/plays/{play_id}/personnel`
-
-**Valid URL:** [https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba-summer-orlando/events/401584793/competitions/401584793/plays/1/personnel](https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba-summer-orlando/events/401584793/competitions/401584793/plays/1/personnel)
-
-| API Parameter | Python | Pattern | Required | Nullable | Description |
-|---|---|:---:|:---:|:---:|---|
-| `event_id` | `event_id` |  | `Y` |  | event_id path parameter. |
-| `play_id` | `play_id` |  | `Y` |  | play_id path parameter. |
-| `cid` | `cid` |  |  | `Y` | cid path parameter. |
-
-### Returns {#espn_nbasl_orl_game_play_personnel-returns}
-
-**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
-
-| col_name | type | description |
-|---|---|---|
-| `event_id` | Int64 | ESPN event (game) id, read from the payload's $ref. |
-| `competition_id` | Int64 | ESPN competition id, read from the payload's $ref (the event id for a single-competition game). |
-| `play_id` | Int64 | ESPN play id, read from the payload's $ref. |
-| `team_id` | Int64 | ESPN team id of the athlete's side, read from the competitor link. |
-| `athlete_id` | Int64 | ESPN athlete id, read from the entry's athlete link. |
-| `position_id` | Int64 | ESPN position id the athlete is listed at, read from the entry's position link. |
-| `whereabouts_id` | Int64 | ESPN id of the athlete's whereabouts on the play (1 = in play). |
-| `whereabouts_name` | String | ESPN key of the athlete's whereabouts (e.g., "ROSTER_WHEREABOUTS_IN_PLAY"). |
-| `whereabouts_description` | String | The whereabouts as ESPN describes it (e.g., "In Play"). |
-| `athlete_ref` | String | Core v2 URL of the athlete for that season. |
-| `statistics_ref` | String | Core v2 URL of the athlete's statistics for the game. |
-
-**`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
-
-### Raises {#espn_nbasl_orl_game_play_personnel-raises}
-
-| Exception | Description |
-|---|---|
-| `NoDataError` | The host answered 404 -- the requested resource does not exist. |
-| `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
-| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
-
-### Example {#espn_nbasl_orl_game_play_personnel-example}
-
-```python
-espn_nbasl_orl_game_play_personnel(event_id='401584793', play_id='1')
 ```

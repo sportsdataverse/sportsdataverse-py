@@ -3,7 +3,7 @@
 Every offline assertion runs against a REAL captured payload from
 ``tests/fixtures/espn/`` (injuries: 32 NFL teams / 800 athlete records, 23 CFB
 teams / 27 records; depth charts: one team each for NFL 68 slots / MLB 76 /
-NBA 39, plus an NHL capture that carries no depth chart at all) — not a
+NBA 39 / NHL 45, plus a preseason NHL capture that carries no depth chart at all) — not a
 hand-written fixture. The bugs this module can plausibly
 ship (a lost athlete id, a float-stringified id, an empty payload counted as a
 row) are all invisible to a synthetic capture.
@@ -415,7 +415,7 @@ def test_the_slot_key_is_what_makes_the_grain_unique():
 
 
 def test_a_league_espn_publishes_no_depthchart_for_yields_no_rows():
-    """NHL answers 200 with the ``depthchart`` key absent entirely. That is an
+    """NHL answered 200 with the ``depthchart`` key absent entirely (preseason, 2026-09-02). That is an
     observation of nothing -- zero rows carrying the schema, never a placeholder
     row that a caller would count, persist, or publish as data."""
     df = _depthchart("nhl")
@@ -474,9 +474,14 @@ def test_depthchart_unknown_league_raises_rather_than_returning_empty():
 
 
 def test_depthchart_league_roster_is_documented():
-    """nhl/wnba/cfb are absent on purpose: ESPN publishes no depth chart for them
-    (probed live 2026-09-02, 3 teams each, key absent on every response)."""
-    assert ESPN_DEPTHCHART_LEAGUES == ("nfl", "nba", "mlb")
+    """wnba/cfb are absent on purpose: ESPN publishes no depth chart for them (probed live 2026-09-02,
+    3 teams each, and 2026-12-15, key absent on every response). NHL joined on 2026-12-15: 3 groups on
+    teams 1, 4, 10 and 25 (``team_depthcharts_nhl.json``)."""
+    assert ESPN_DEPTHCHART_LEAGUES == ("nfl", "nba", "mlb", "nhl")
+    nhl = parse_depthchart_snapshot(load_fixture("espn", "team_depthcharts_nhl"), league="nhl")
+    assert nhl.height == 45 and nhl["group_name"].unique().sort().to_list() == [
+        "Default", "Penalty Kill", "Power Play"
+    ]  # fmt: skip
 
 
 @skip_if_no_live
