@@ -605,3 +605,69 @@ def test_the_overtime_functions_broadcast_scalars_against_arrays():
     assert ot_touchdown_wp(0, [0.3, 0.7], [False, True]).shape == (2,)
     # a null possession order is inferred from the margin, a null first-scored flag reads False
     assert ot_state_impossible([0, 0, 3], [np.nan, True, None], [False, np.nan, None]).tolist() == [False, False, True]
+
+
+def test_a_period_filed_as_scoring_rows_names_its_first_team():
+    # ESPN files some overtime periods as scoring rows at down 0 (published play_by_play rows). Reading
+    # only downs 1-4 named the touchdown's team first in 12 such 2022-25 periods and left 26 with no
+    # first team at all; the first play with a team that is not a stoppage or a flag decides it.
+    from sportsdataverse.cfb.cfb_wp_overtime import ot_first_scored, ot_first_team
+
+    f = pl.DataFrame(
+        {
+            # 401634108 (2024) OT1: Vanderbilt's field goal, then the other team's winning touchdown;
+            # 401525464 (2023) OT1: the scoring rows (Timeout, field goal, touchdown) ahead of the drives;
+            # 401677087 (2024) OT3: a two-point shootout period, both attempts filed under San José State
+            "game_id": [401634108] * 2 + [401525464] * 4 + [401677087] * 2,
+            "period": [5, 5, 5, 5, 5, 5, 7, 7],
+            "start.down": [0, 1, 0, 0, 1, 1, 0, 0],
+            "type.text": [
+                "Field Goal Good",
+                "Passing Touchdown",
+                "Timeout",
+                "Field Goal Good",
+                "Rushing Touchdown",
+                "Rush",
+                "Two Point Pass",
+                "Two Point Pass",
+            ],
+            "start.pos_team.id": [16, 304, 103, 103, 2459, 103, 58, 58],
+        }
+    )
+    first = f.select(ot_first_team(f.columns)).to_series().to_list()
+    assert first == [16, 16, 103, 103, 103, 103, 58, 58]
+    # the touchdown team answers the field goal: it is second, and the first team has scored
+    assert f.select(ot_first_scored(f.columns)).to_series().to_list() == [
+        False,
+        True,
+        False,
+        False,
+        True,
+        True,
+        False,
+        False,
+    ]
+
+
+def test_regulation_timeout_rows_take_the_next_snaps_board():
+    # A regulation Timeout row is the same stoppage as an overtime one: filed under the team that called it
+    # with the previous row's stale start, the booster read 401762461's "Timeout Western Michigan" at 0:03
+    # of a tied fourth quarter at home 0.533 against the next snap's 0.292, and 401761665's "Timeout
+    # Louisiana" at 3:40 at 0.657 against 0.509 (two of the 44 of 3,192 regulation Timeout rows of the 404
+    # reprocessed 2014-25 overtime games more than 0.10 off the next snap). It now takes that snap's board.
+    checked = 0
+    for gid in (401762461, 401761665):
+        plays = _plays(gid).with_row_index("i")
+        real = plays.filter(pl.col("type.text") != "Timeout")
+        for r in plays.filter((pl.col("type.text") == "Timeout") & (pl.col("period") <= 4)).iter_rows(named=True):
+            nxt = real.filter(pl.col("i") > r["i"]).head(1)
+            if not nxt.height or nxt["half"][0] != r["half"] or nxt["period"][0] > 4:
+                continue
+            n = nxt.row(0, named=True)
+            want = n["wp_before"] if n["start.pos_team.id"] == r["start.pos_team.id"] else 1 - n["wp_before"]
+            assert abs(r["wp_before"] - want) < 1e-6, (gid, r["text"])
+            assert abs(r["home_wp_before"] - n["home_wp_before"]) < 1e-6 and r["wpa"] == 0
+            checked += 1
+    assert checked >= 10
+    late = _row(401762461, "Timeout Western Michigan, clock 00:03")
+    assert abs(late["home_wp_before"] - 0.292) < 0.005
