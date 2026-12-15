@@ -15217,7 +15217,7 @@
 - id: nfl-4th-ot-regulation-swapped-in
   group: nfl-4th-ot
   finding: ACC-2026-0112
-  file: sportsdataverse/nfl/nfl_fourth_down.py
+  file: sportsdataverse/nfl/_nfl_fourth_down_ot.py
   snippet: '    d["_ot"] = ot'
   mutant: '    d["_ot"] = np.zeros(len(d), dtype=bool)'
   test: tests/nfl/test_nfl_fourth_down.py -k surface_uses_the_overtime_model
@@ -15228,7 +15228,7 @@
 - id: nfl-4th-ot-nfl4th-clock
   group: nfl-4th-ot
   finding: ACC-2026-0112
-  file: sportsdataverse/nfl/nfl_fourth_down.py
+  file: sportsdataverse/nfl/_nfl_fourth_down_ot.py
   snippet: 'secs[rows] = d["quarter_seconds_remaining"]'
   mutant: 'secs[rows] = d["game_seconds_remaining"]'
   test: tests/nfl/test_nfl_fourth_down.py -k surface_uses_the_overtime_model
@@ -15238,7 +15238,7 @@
 - id: nfl-4th-ot-conversion-keeps-the-possession
   group: nfl-4th-ot
   finding: ACC-2026-0112
-  file: sportsdataverse/nfl/nfl_fourth_down.py
+  file: sportsdataverse/nfl/_nfl_fourth_down_ot.py
   snippet: 'phase=p0[idx] + (event[idx] == _OT_RECOVER),'
   mutant: 'phase=p0[idx] + 1,'
   test: tests/nfl/test_nfl_fourth_down.py -k overtime_branches_match
@@ -15248,7 +15248,7 @@
 - id: nfl-4th-ot-stop-keeps-the-possession-number
   group: nfl-4th-ot
   finding: ACC-2026-0112
-  file: sportsdataverse/nfl/nfl_fourth_down.py
+  file: sportsdataverse/nfl/_nfl_fourth_down_ot.py
   snippet: "            team=opp[idx],\n            phase=p0[idx] + 1,\n            lead=-d0[idx],"
   mutant: "            team=opp[idx],\n            phase=p0[idx],\n            lead=-d0[idx],"
   test: tests/nfl/test_nfl_fourth_down.py -k overtime_branches_match
@@ -15279,7 +15279,7 @@
 - id: nfl-4th-ot-go-override-dropped
   group: nfl-4th-ot
   finding: ACC-2026-0112
-  file: sportsdataverse/nfl/nfl_fourth_down.py
+  file: sportsdataverse/nfl/_nfl_fourth_down_ot.py
   snippet: '        wp[ot] = _ot_branch_wp(sub, event, sub["yardline_100"].to_numpy(), sub["ydstogo"].to_numpy())'
   mutant: '        pass'
   test: tests/nfl/test_nfl_fourth_down.py -k overtime_go_for_it
@@ -15289,7 +15289,7 @@
 - id: nfl-4th-ot-punt-override-dropped
   group: nfl-4th-ot
   finding: ACC-2026-0112
-  file: sportsdataverse/nfl/nfl_fourth_down.py
+  file: sportsdataverse/nfl/_nfl_fourth_down_ot.py
   snippet: '        wp[ot] = _ot_branch_wp(f[ot], event[ot], yl100[ot], f["ydstogo"].to_numpy()[ot])'
   mutant: '        pass'
   test: tests/nfl/test_nfl_fourth_down.py -k punt_and_missed
@@ -15299,9 +15299,9 @@
 - id: nfl-4th-ot-miss-at-the-line
   group: nfl-4th-ot
   finding: ACC-2026-0112
-  file: sportsdataverse/nfl/nfl_fourth_down.py
+  file: sportsdataverse/nfl/_nfl_fourth_down_ot.py
   snippet: '            sub, np.full(m, _OT_STOP, dtype=object), miss_yl[ot], np.where(miss_yl[ot] < 10, miss_yl[ot], 10.0)'
-  mutant: '            sub, np.full(m, _OT_STOP, dtype=object), yl[ot], np.where(yl[ot] < 10, yl[ot], 10.0)'
+  mutant: '            sub, np.full(m, _OT_STOP, dtype=object), sub["yardline_100"].to_numpy().astype(float), np.where(sub["yardline_100"].to_numpy() < 10, sub["yardline_100"].to_numpy().astype(float), 10.0)'
   test: tests/nfl/test_nfl_fourth_down.py -k punt_and_missed
   expected: kill
   note: >-
@@ -15319,7 +15319,7 @@
 - id: nfl-4th-ot-fourth-downs-only-warns
   group: nfl-4th-ot
   finding: ACC-2026-0112
-  file: sportsdataverse/nfl/nfl_fourth_down.py
+  file: sportsdataverse/nfl/_nfl_fourth_down_ot.py
   snippet: '    if fourth_downs_only and "ot_possession" not in d and not np.isnan(phase).all():'
   mutant: '    if False:'
   test: tests/nfl/test_nfl_fourth_down.py -k fourth_downs_alone_warn
@@ -15329,7 +15329,7 @@
 - id: nfl-4th-ot-go-touchdown-as-conversion
   group: nfl-4th-ot
   finding: ACC-2026-0112
-  file: sportsdataverse/nfl/nfl_fourth_down.py
+  file: sportsdataverse/nfl/_nfl_fourth_down_ot.py
   snippet: 'np.where(yl_after == 0, _OT_TD, _OT_KEEP)'
   mutant: 'np.where(yl_after == 0, _OT_KEEP, _OT_KEEP)'
   test: tests/nfl/test_nfl_fourth_down.py -k touchdowns_return
@@ -15339,7 +15339,7 @@
 - id: nfl-4th-ot-punt-return-touchdown
   group: nfl-4th-ot
   finding: ACC-2026-0112
-  file: sportsdataverse/nfl/nfl_fourth_down.py
+  file: sportsdataverse/nfl/_nfl_fourth_down_ot.py
   snippet: 'event = np.where(ya == 100, _OT_LOSS,'
   mutant: 'event = np.where(ya == 100, _OT_STOP,'
   test: tests/nfl/test_nfl_fourth_down.py -k touchdowns_return
@@ -15349,7 +15349,7 @@
 - id: nfl-4th-ot-punt-muff-recovered
   group: nfl-4th-ot
   finding: ACC-2026-0112
-  file: sportsdataverse/nfl/nfl_fourth_down.py
+  file: sportsdataverse/nfl/_nfl_fourth_down_ot.py
   snippet: 'np.where(muff == 1, _OT_RECOVER, _OT_STOP)'
   mutant: 'np.where(muff == 1, _OT_STOP, _OT_STOP)'
   test: tests/nfl/test_nfl_fourth_down.py -k touchdowns_return

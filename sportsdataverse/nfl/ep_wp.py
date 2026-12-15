@@ -1300,6 +1300,36 @@ def _try_scenario(rows: pl.DataFrame, points: Union[float, pl.Series]) -> pl.Dat
     )
 
 
+def _regulation_try_kickoff_rows(df: pl.DataFrame) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """The ``(kickoff, one point try, two point try)`` row masks :func:`_apply_try_kickoff_wp_overlay` values.
+
+    The tries and kickoffs as ``add_wp_variables`` finds them (:func:`~sportsdataverse.nfl._ot_wp._try_kinds`,
+    plus the rows :func:`_lead_kickoff_expr` scores as kickoffs), regulation only: a kickoff needs a known
+    quarter, a try only not to be in overtime.
+    """
+    ko, pat, two = _ot_wp._try_kinds(df)
+    ko = ko | df.select(_lead_kickoff_expr(df)).to_series().to_numpy()
+    if "qtr" in df.columns:
+        qtr = df["qtr"].cast(pl.Float64).to_numpy()
+        with np.errstate(invalid="ignore"):
+            ot = qtr > 4
+            ko = ko & (qtr <= 4)  # R: which(... & qtr <= 4), so a missing quarter is not a kickoff here
+        pat, two = pat & ~ot, two & ~ot  # R: drops the qtr > 4 rows, so a missing quarter stays
+    return ko, pat, two
+
+
+def _try_make_prob(rows: pl.DataFrame, two: np.ndarray) -> np.ndarray:
+    """Each try's make probability: the two point try's from its spot (``two``), else the kick's (from the 15)."""
+    return np.where(
+        two,
+        _ot_wp._two_point_prob(rows["yardline_100"].cast(pl.Float64).to_numpy()),
+        _ot_wp.pat_make_prob(
+            rows["season"].cast(pl.Float64).to_numpy(),
+            rows["roof"].cast(pl.Utf8).to_list() if "roof" in rows.columns else [None] * rows.height,
+        ),
+    )
+
+
 def _apply_try_kickoff_wp_overlay(df: pl.DataFrame, *, league: str = "nfl") -> pl.DataFrame:
     """Value regulation tries and kickoffs as nflfastR's ``add_wp_variables`` does after the WP models run.
 
@@ -1347,14 +1377,7 @@ def _apply_try_kickoff_wp_overlay(df: pl.DataFrame, *, league: str = "nfl") -> p
         return df
     import sportsdataverse.nfl.ep_wp as _self
 
-    ko, pat, two = _ot_wp._try_kinds(df)
-    ko = ko | df.select(_lead_kickoff_expr(df)).to_series().to_numpy()
-    if "qtr" in df.columns:
-        qtr = df["qtr"].cast(pl.Float64).to_numpy()
-        with np.errstate(invalid="ignore"):
-            ot = qtr > 4
-            ko = ko & (qtr <= 4)  # R: which(... & qtr <= 4), so a missing quarter is not a kickoff here
-        pat, two = pat & ~ot, two & ~ot  # R: drops the qtr > 4 rows, so a missing quarter stays
+    ko, pat, two = _regulation_try_kickoff_rows(df)
     if not (ko | pat | two).any():
         return df
     missing = [c for c in _TRY_KICKOFF_WP_COLUMNS if c not in df.columns]
@@ -1382,14 +1405,7 @@ def _apply_try_kickoff_wp_overlay(df: pl.DataFrame, *, league: str = "nfl") -> p
     tries = np.flatnonzero(pat | two)
     if tries.size:
         rows = rows_of[tries]
-        p_make = np.where(
-            two[tries],
-            _ot_wp._two_point_prob(rows["yardline_100"].cast(pl.Float64).to_numpy()),
-            _ot_wp.pat_make_prob(
-                rows["season"].cast(pl.Float64).to_numpy(),
-                rows["roof"].cast(pl.Utf8).to_list() if "roof" in rows.columns else [None] * rows.height,
-            ),
-        )
+        p_make = _try_make_prob(rows, two[tries])
         miss_wp, miss_vegas = score(_try_scenario(rows, 0.0))
         made_wp, made_vegas = score(_try_scenario(rows, pl.Series(np.where(two[tries], 2.0, 1.0))))
         wp[tries] = 1 - (p_make * made_wp + (1 - p_make) * miss_wp)
@@ -4655,6 +4671,24 @@ def _ensure_home_opening_kickoff(df: pl.DataFrame) -> pl.DataFrame:
     )
 
 
+def _with_ot_possession(df: pl.DataFrame) -> pl.DataFrame:
+    """``df`` with an ``ot_possession`` column when it has overtime rows and none, for the fourth-down subset.
+
+    The overtime model values an overtime fourth down by its possession number, which only the full
+    game gives; derive it here (fixed_drive when present, as the calculator reads it) for the subset.
+    """
+    if (
+        "ot_possession" not in df.columns
+        and {"game_id", "qtr", "posteam"} <= set(df.columns)
+        and ("drive" in df.columns or "fixed_drive" in df.columns)
+        and (df["qtr"].cast(pl.Float64) > 4).fill_null(False).any()
+    ):
+        return df.with_columns(
+            pl.Series("ot_possession", _ot_wp.ot_possession_number(df, prefer_fixed_drive=True), dtype=pl.Float64)
+        )
+    return df
+
+
 def _add_fourth_down_decisions(
     df: pl.DataFrame,
     *,
@@ -4739,18 +4773,7 @@ def _add_fourth_down_decisions(
     # first-possession lookup sees every play, not just the 4th-down subset.
     df = _ensure_home_opening_kickoff(df)
 
-    # The overtime model values an overtime fourth down by its possession number, which only the full
-    # game gives; derive it here (fixed_drive when present, as the calculator reads it) for the subset.
-    scored = df
-    if (
-        "ot_possession" not in df.columns
-        and {"game_id", "qtr", "posteam"} <= set(df.columns)
-        and ("drive" in df.columns or "fixed_drive" in df.columns)
-        and (df["qtr"].cast(pl.Float64) > 4).fill_null(False).any()
-    ):
-        scored = df.with_columns(
-            pl.Series("ot_possession", _ot_wp.ot_possession_number(df, prefer_fixed_drive=True), dtype=pl.Float64)
-        )
+    scored = _with_ot_possession(df)
     fourth = scored.filter((pl.col("down") == 4) & pl.col("yardline_100").is_not_null())
 
     if fourth.height == 0:

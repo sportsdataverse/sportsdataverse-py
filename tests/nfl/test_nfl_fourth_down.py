@@ -17,6 +17,7 @@ import numpy as np
 import polars as pl
 import pytest
 
+from sportsdataverse.nfl import _nfl_fourth_down_ot as ot_mod
 from sportsdataverse.nfl.nfl_fourth_down import (
     FD_MODEL_AVAILABLE,
     WP_MODEL_AVAILABLE,
@@ -445,16 +446,16 @@ def _ot_realized_branches():
         later = later[later["vegas_wp"].notna() & later["posteam"].notna()]
         nx = later.iloc[0] if len(later) else None
         if r.play_type == "field_goal":
-            b = mod._OT_FG if r.field_goal_result == "made" else mod._OT_STOP
+            b = ot_mod._OT_FG if r.field_goal_result == "made" else ot_mod._OT_STOP
         elif r.touchdown == 1:
-            b = mod._OT_TD if r.td_team == r.posteam else mod._OT_LOSS
+            b = ot_mod._OT_TD if r.td_team == r.posteam else ot_mod._OT_LOSS
         elif r.play_type == "punt" or r.fourth_down_failed == 1 or r.interception == 1 or r.fumble_lost == 1:
-            b = mod._OT_STOP
+            b = ot_mod._OT_STOP
         else:
             assert r.fourth_down_converted == 1, (r.game_id, r.play_id)
-            b = mod._OT_KEEP
-        if b == mod._OT_STOP and nx is not None and nx["posteam"] == r.posteam:
-            b = mod._OT_RECOVER  # a muffed punt the punting team recovered
+            b = ot_mod._OT_KEEP
+        if b == ot_mod._OT_STOP and nx is not None and nx["posteam"] == r.posteam:
+            b = ot_mod._OT_RECOVER  # a muffed punt the punting team recovered
         branch.append(b)
         nxt.append(nx)
     return mod._prepare(pd.DataFrame(dec)), np.array(branch, dtype=object), nxt
@@ -472,8 +473,6 @@ def test_overtime_branches_match_the_overtime_model_at_the_next_snap() -> None:
     the penalty snaps): 138 next snaps agree to 7e-9, and 25 of the 28 game-ending plays are worth 0 or 1
     (the other three ended tied on the clock).
     """
-    from sportsdataverse.nfl import nfl_fourth_down as mod
-
     prep, branch, nxt = _ot_realized_branches()
     me = prep["original_posteam"].to_numpy()
     compared = 0
@@ -481,19 +480,19 @@ def test_overtime_branches_match_the_overtime_model_at_the_next_snap() -> None:
     for i, nx in enumerate(nxt):
         one = prep.iloc[[i]].copy()
         if nx is None:
-            val = mod._ot_branch_wp(one, branch[i : i + 1], np.array([np.nan]), np.array([10.0]))[0]
-            if branch[i] == mod._OT_FG and one["_ot_d0"].item() + 3 > 0:
+            val = ot_mod._ot_branch_wp(one, branch[i : i + 1], np.array([np.nan]), np.array([10.0]))[0]
+            if branch[i] == ot_mod._OT_FG and one["_ot_d0"].item() + 3 > 0:
                 assert val == 1.0, (one["game_id"].item(), val)
                 ended["won"] += 1
-            elif branch[i] in (mod._OT_LOSS, mod._OT_STOP) and val in (0.0, 1.0):
+            elif branch[i] in (ot_mod._OT_LOSS, ot_mod._OT_STOP) and val in (0.0, 1.0):
                 assert val == 0.0, (one["game_id"].item(), val)
                 ended["lost"] += 1
             continue
-        one["_ot_secs"] = float(nx["quarter_seconds_remaining"]) + mod._OT_RUNOFF
+        one["_ot_secs"] = float(nx["quarter_seconds_remaining"]) + ot_mod._OT_RUNOFF
         ref = nx["vegas_wp"] if nx["posteam"] == me[i] else 1.0 - nx["vegas_wp"]
-        if branch[i] == mod._OT_TD:
+        if branch[i] == ot_mod._OT_TD:
             kind = "twopt" if isinstance(nx["two_point_conv_result"], str) else "pat"
-            val = mod._ot_states(
+            val = ot_mod._ot_states(
                 one,
                 kind=np.array([kind], dtype=object),
                 team=me[i : i + 1],
@@ -502,14 +501,15 @@ def test_overtime_branches_match_the_overtime_model_at_the_next_snap() -> None:
                 yardline=np.array([2.0 if kind == "twopt" else 15.0]),
                 ydstogo=np.array([2.0]),
             )[0]
-            assert val <= mod._ot_branch_wp(one, branch[i : i + 1], np.array([np.nan]), np.array([2.0]))[0]
+            assert val <= ot_mod._ot_branch_wp(one, branch[i : i + 1], np.array([np.nan]), np.array([2.0]))[0]
         else:
             ytg = float(nx["ydstogo"]) if np.isfinite(nx["ydstogo"]) else 10.0
-            val = mod._ot_branch_wp(one, branch[i : i + 1], np.array([float(nx["yardline_100"])]), np.array([ytg]))[0]
+            spot = np.array([float(nx["yardline_100"])])
+            val = ot_mod._ot_branch_wp(one, branch[i : i + 1], spot, np.array([ytg]))[0]
         assert abs(val - ref) < 1e-6, (one["game_id"].item(), one["play_id"].item(), branch[i], val, ref)
         compared += 1
     assert compared >= 138  # measured
-    assert set(branch) >= {mod._OT_KEEP, mod._OT_STOP, mod._OT_FG, mod._OT_TD}
+    assert set(branch) >= {ot_mod._OT_KEEP, ot_mod._OT_STOP, ot_mod._OT_FG, ot_mod._OT_TD}
     assert ended["won"] >= 15 and ended["lost"] >= 10  # measured: 15 walk-off kicks; 8 stops, 2 return TDs
 
 
@@ -529,12 +529,12 @@ def test_overtime_fourth_down_surface_uses_the_overtime_model(monkeypatch) -> No
     rows = prep.drop(columns=[c for c in prep.columns if c.startswith("_ot")])
     # made kicks with a next snap, or that won the game (not a tying kick at the gun)
     lead = prep["_ot_d0"].to_numpy()
-    fg = np.array([i for i in np.flatnonzero(branch == mod._OT_FG) if nxt[i] is not None or lead[i] + 3 > 0])
+    fg = np.array([i for i in np.flatnonzero(branch == ot_mod._OT_FG) if nxt[i] is not None or lead[i] + 3 > 0])
     rows = rows.iloc[fg].copy()
     for j, i in enumerate(fg):
         if nxt[i] is not None:  # put the snap at the kickoff's clock (the surface takes 6 s off)
             rows.iloc[j, rows.columns.get_loc("quarter_seconds_remaining")] = (
-                float(nxt[i]["quarter_seconds_remaining"]) + mod._OT_RUNOFF
+                float(nxt[i]["quarter_seconds_remaining"]) + ot_mod._OT_RUNOFF
             )
     out = get_fg_wp(pl.from_pandas(rows))
     me = rows["posteam"].to_numpy()
@@ -586,12 +586,10 @@ def test_enrich_derives_the_overtime_possession_number_on_the_whole_game(monkeyp
 
 def _ot_rows_at_next_snap(prep, idx, nxt):
     """The decisions ``idx`` as raw rows with the snap moved to the next snap's clock (the surface takes 6 s off)."""
-    from sportsdataverse.nfl import nfl_fourth_down as mod
-
     rows = prep.drop(columns=[c for c in prep.columns if c.startswith("_ot")]).iloc[idx].copy()
     qsr = rows.columns.get_loc("quarter_seconds_remaining")
     for j, i in enumerate(idx):
-        rows.iloc[j, qsr] = float(nxt[i]["quarter_seconds_remaining"]) + mod._OT_RUNOFF
+        rows.iloc[j, qsr] = float(nxt[i]["quarter_seconds_remaining"]) + ot_mod._OT_RUNOFF
     return rows
 
 
@@ -614,7 +612,7 @@ def test_overtime_go_for_it_is_valued_at_the_realized_spot(monkeypatch) -> None:
 
     prep, branch, nxt = _ot_realized_branches()
     went = (
-        np.isin(branch, [mod._OT_KEEP, mod._OT_STOP])
+        np.isin(branch, [ot_mod._OT_KEEP, ot_mod._OT_STOP])
         & prep["play_type"].isin(["run", "pass"]).to_numpy()
         & (prep["interception"] != 1).to_numpy()
         & (prep["fumble_lost"] != 1).to_numpy()
@@ -622,7 +620,7 @@ def test_overtime_go_for_it_is_valued_at_the_realized_spot(monkeypatch) -> None:
     yl, gained = prep["yardline_100"].to_numpy(), prep["yards_gained"].to_numpy()
 
     def at_the_spot(i) -> bool:  # the next snap is where the gain puts it (nflverse moves a few by a yard)
-        spot = yl[i] - gained[i] if branch[i] == mod._OT_KEEP else 100 - (yl[i] - gained[i])
+        spot = yl[i] - gained[i] if branch[i] == ot_mod._OT_KEEP else 100 - (yl[i] - gained[i])
         return nxt[i] is not None and nxt[i]["yardline_100"] == spot
 
     idx = np.array([i for i in np.flatnonzero(went) if at_the_spot(i)])
@@ -659,7 +657,7 @@ def test_overtime_punt_and_missed_kick_are_valued_at_the_realized_spot(monkeypat
     me = prep["posteam"].to_numpy()
     punts = [
         i
-        for i in np.flatnonzero((prep["play_type"] == "punt").to_numpy() & (branch == mod._OT_STOP))
+        for i in np.flatnonzero((prep["play_type"] == "punt").to_numpy() & (branch == ot_mod._OT_STOP))
         if nxt[i] is not None and nxt[i]["posteam"] != me[i]
     ]
     assert len(punts) >= 82  # measured: 82 fielded overtime punts
@@ -680,7 +678,7 @@ def test_overtime_punt_and_missed_kick_are_valued_at_the_realized_spot(monkeypat
     yl = prep["yardline_100"].to_numpy()
     misses = [
         i
-        for i in np.flatnonzero((prep["play_type"] == "field_goal").to_numpy() & (branch == mod._OT_STOP))
+        for i in np.flatnonzero((prep["play_type"] == "field_goal").to_numpy() & (branch == ot_mod._OT_STOP))
         if nxt[i] is not None and nxt[i]["posteam"] != me[i] and nxt[i]["yardline_100"] == 100 - yl[i] - 8
     ]
     assert len(misses) >= 8  # measured
@@ -722,7 +720,7 @@ def test_overtime_touchdowns_return_touchdowns_and_muffs_take_their_branch(monke
     prep, branch, nxt = _ot_realized_branches()
     me = prep["posteam"].to_numpy()
 
-    tds = np.flatnonzero((branch == mod._OT_TD) & prep["play_type"].isin(["run", "pass"]).to_numpy())
+    tds = np.flatnonzero((branch == ot_mod._OT_TD) & prep["play_type"].isin(["run", "pass"]).to_numpy())
     assert sorted(prep["game_id"].iloc[tds]) == ["2025_09_JAX_LV", "2025_13_DEN_WAS"]
     rows = _ot_rows_at_next_snap(prep, tds, nxt)
     gain = rows["yardline_100"].to_numpy().astype(int)  # the gain that reaches the end zone
@@ -733,8 +731,8 @@ def test_overtime_touchdowns_return_touchdowns_and_muffs_take_their_branch(monke
 
     monkeypatch.setattr(mod, "_fd_long_frame", realized)
     got = get_go_wp(pl.from_pandas(rows))["go_wp"].to_numpy()
-    want = mod._ot_branch_wp(
-        mod._prepare(rows), np.full(len(tds), mod._OT_TD, dtype=object), np.zeros(len(tds)), np.full(len(tds), 2.0)
+    want = ot_mod._ot_branch_wp(
+        mod._prepare(rows), np.full(len(tds), ot_mod._OT_TD, dtype=object), np.zeros(len(tds)), np.full(len(tds), 2.0)
     )
     # DEN_WAS scored trailing by 7 on the second possession: going for two (0.49 from the 2) is its better try
     assert np.abs(got - want).max() < 1e-12 and (np.abs(want - 0.999) > 0.01).all(), (got, want)
@@ -742,7 +740,7 @@ def test_overtime_touchdowns_return_touchdowns_and_muffs_take_their_branch(monke
     def punt_with(i, yardline_after, muff):
         rows = prep.drop(columns=[c for c in prep.columns if c.startswith("_ot")]).iloc[[i]].copy()
         if nxt[i] is not None:
-            rows["quarter_seconds_remaining"] = float(nxt[i]["quarter_seconds_remaining"]) + mod._OT_RUNOFF
+            rows["quarter_seconds_remaining"] = float(nxt[i]["quarter_seconds_remaining"]) + ot_mod._OT_RUNOFF
         land = pl.DataFrame(
             {
                 "yardline_100": [float(rows["yardline_100"].iloc[0])],
@@ -754,12 +752,12 @@ def test_overtime_touchdowns_return_touchdowns_and_muffs_take_their_branch(monke
         monkeypatch.setattr(mod, "_load_punt_data", lambda: land)
         return get_punt_wp(pl.from_pandas(rows))["punt_wp"].iloc[0]
 
-    returned = np.flatnonzero(branch == mod._OT_LOSS)
+    returned = np.flatnonzero(branch == ot_mod._OT_LOSS)
     assert sorted(prep["game_id"].iloc[returned]) == ["2023_01_BUF_NYJ", "2023_14_LA_BAL"]
     for i in returned:  # punt_data marks a return touchdown with yardline_after == 100
         assert punt_with(i, 100.0, 0) == 0.0
 
-    muffed = np.flatnonzero(branch == mod._OT_RECOVER)
+    muffed = np.flatnonzero(branch == ot_mod._OT_RECOVER)
     assert list(prep["game_id"].iloc[muffed]) == ["2022_06_DEN_LAC"]
     i = muffed[0]  # a muff leaves the ball with the punting team at yardline_after (its own frame)
     got = punt_with(i, float(nxt[i]["yardline_100"]), 1)

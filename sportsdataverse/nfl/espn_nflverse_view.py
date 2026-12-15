@@ -1041,15 +1041,14 @@ def espn_nfl_pbp_nflverse(
 ) -> pl.DataFrame:
     """ESPN NFL play-by-play in nflverse ``play_by_play`` names, conventions and dtypes.
 
-    Turns :class:`~sportsdataverse.nfl.NFLPlayProcess` output (``plays_frame``, one game or many, or the
-    published ``espn_nfl_pbp`` release) into nflverse's play-by-play: the keys, teams, field position,
-    clock, down and distance, scores, timeouts, play types, the 0/1 play flags, yardage, nflfastR's
-    description columns (``run_gap``, ``shotgun``, ``out_of_bounds``, ``penalty_type``, ...), drive and series
-    detail, with ``schedule`` nflverse's game columns (nflfastR's ``add_game_data``), with ``players`` the
-    GSIS player ids and names, and with ``enrich`` nflfastR's model columns
-    (:func:`~sportsdataverse.nfl.ep_wp.enrich_nfl_pbp`: EP / EPA / WP / WPA, try values, the air / YAC
-    splits). It is additive: the cfbfastR-shape ESPN frame is not changed. Nothing is fetched unless ``enrich``
-    needs the unbundled xYAC model (cached on first use; skipped without ESPN air yards).
+    Turns :class:`~sportsdataverse.nfl.NFLPlayProcess` output (``plays_frame``, one game or many, or the published
+    ``espn_nfl_pbp`` release) into nflverse's play-by-play: the keys, teams, field position, clock, down and distance,
+    scores, timeouts, play types, the 0/1 play flags, yardage, nflfastR's description columns (``run_gap``, ``shotgun``,
+    ``out_of_bounds``, ``penalty_type``, ...), drive and series detail, with ``schedule`` nflverse's game columns
+    (nflfastR's ``add_game_data``), with ``players`` the GSIS player ids and names, and with ``enrich`` nflfastR's model
+    columns (:func:`~sportsdataverse.nfl.ep_wp.enrich_nfl_pbp`: EP / EPA / WP / WPA, try values, the air / YAC splits).
+    It is additive: the cfbfastR-shape ESPN frame is not changed. Nothing is fetched unless ``enrich`` needs the
+    unbundled xYAC model (cached on first use; skipped without ESPN air yards).
 
     Conventions follow nflverse, not ESPN: ``game_id`` is nflverse's ``YYYY_WW_AWAY_HOME`` and ``play_id`` the
     GSIS play id ESPN embeds in its play ``id`` (2006 on), so the frame joins nflverse ``play_by_play`` on

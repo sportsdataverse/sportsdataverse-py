@@ -988,6 +988,35 @@ def _resolved_total_flag(flag: bool | None, spread_available: bool, total: float
     return bool(spread_available) and math.isfinite(float(total)) and float(total) != _DEFAULT_TOTAL
 
 
+def _validated_odds_override(odds_override: object) -> dict:
+    """``CFBPlayProcess``'s ``odds_override``, validated and coerced (its flags read strictly, the total's resolved).
+
+    Raises:
+        ValueError: ``odds_override`` is not a dict, lacks a required key, or carries a flag that does not parse.
+    """
+    if not isinstance(odds_override, dict):
+        raise ValueError(
+            "odds_override must be a dict with keys {gameSpread, overUnder, homeFavorite, gameSpreadAvailable}",
+        )
+    required = {"gameSpread", "overUnder", "homeFavorite", "gameSpreadAvailable"}
+    missing = required.difference(odds_override)
+    if missing:
+        raise ValueError(f"odds_override is missing required keys: {sorted(missing)}")
+    spread_available = _required_flag(odds_override["gameSpreadAvailable"], "gameSpreadAvailable")
+    total = float(odds_override["overUnder"])
+    return {
+        "gameSpread": float(odds_override["gameSpread"]),
+        "overUnder": total,
+        "homeFavorite": _required_flag(odds_override["homeFavorite"], "homeFavorite"),
+        "gameSpreadAvailable": spread_available,
+        "overUnderAvailable": _resolved_total_flag(
+            _optional_flag(odds_override.get("overUnderAvailable"), "overUnderAvailable"),
+            spread_available,
+            total,
+        ),
+    }
+
+
 def _odds_columns(init: dict) -> dict[str, pl.Expr]:
     """The game's odds model inputs and their availability flags, one value on every play.
 
@@ -4280,27 +4309,7 @@ class CFBPlayProcess(object):
                 R837-2, ACC-2026-0112).
         """
         if odds_override is not None:
-            if not isinstance(odds_override, dict):
-                raise ValueError(
-                    "odds_override must be a dict with keys {gameSpread, overUnder, homeFavorite, gameSpreadAvailable}",
-                )
-            required = {"gameSpread", "overUnder", "homeFavorite", "gameSpreadAvailable"}
-            missing = required.difference(odds_override)
-            if missing:
-                raise ValueError(f"odds_override is missing required keys: {sorted(missing)}")
-            spread_available = _required_flag(odds_override["gameSpreadAvailable"], "gameSpreadAvailable")
-            total = float(odds_override["overUnder"])
-            odds_override = {
-                "gameSpread": float(odds_override["gameSpread"]),
-                "overUnder": total,
-                "homeFavorite": _required_flag(odds_override["homeFavorite"], "homeFavorite"),
-                "gameSpreadAvailable": spread_available,
-                "overUnderAvailable": _resolved_total_flag(
-                    _optional_flag(odds_override.get("overUnderAvailable"), "overUnderAvailable"),
-                    spread_available,
-                    total,
-                ),
-            }
+            odds_override = _validated_odds_override(odds_override)
         self.gameId = int(gameId)
         # self.logger = logger
         self.ran_pipeline = False
