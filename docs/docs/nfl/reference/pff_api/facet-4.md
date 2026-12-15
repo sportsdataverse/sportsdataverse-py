@@ -154,8 +154,8 @@ League-wide passing-under-pressure leaderboard
 | `team` | String | Team abbreviation the player is credited to for the range. |
 | `no_blitz_attempts` | Float64 | Number of pass attempts when not blitzed. |
 | `pressure_accuracy_percent` | Float64 | Percentage of aimed passes charted as accurate by PFF when under pressure. |
-| `no_blitz_hit_as_threw` | Float64 | Number of attempts on which the passer was hit as he threw when not blitzed, as charted by PFF. |
-| `pressure_hit_as_threw` | Float64 | Number of attempts on which the passer was hit as he threw when under pressure, as charted by PFF. |
+| `no_blitz_hit_as_threw` | Float64 | Number of attempts on which the passer was hit as they threw when not blitzed, as charted by PFF. |
+| `pressure_hit_as_threw` | Float64 | Number of attempts on which the passer was hit as they threw when under pressure, as charted by PFF. |
 | `blitz_pressure_to_sack_rate` | Float64 | Percentage of pressured dropbacks that ended in a sack when blitzed. |
 | `declined_penalties` | Float64 | Number of declined penalties committed by the player. |
 | `no_blitz_btt_rate` | Float64 | Big-time throws as a percentage of qualifying attempts when not blitzed, per PFF charting. |
@@ -170,7 +170,7 @@ League-wide passing-under-pressure leaderboard
 | `pressure_def_gen_pressures` | Float64 | Number of defense-generated pressures on the player's dropbacks when under pressure, as charted by PFF. |
 | `pressure_grades_pass` | Float64 | PFF passing grade (0-100) when under pressure. |
 | `no_blitz_qb_rating` | Float64 | Traditional NFL passer rating when not blitzed. |
-| `blitz_hit_as_threw` | Float64 | Number of attempts on which the passer was hit as he threw when blitzed, as charted by PFF. |
+| `blitz_hit_as_threw` | Float64 | Number of attempts on which the passer was hit as they threw when blitzed, as charted by PFF. |
 | `pressure_ypa` | Float64 | Yards gained per pass attempt when under pressure. |
 | `blitz_grades_pass_route` | Float64 | PFF receiving (route) grade for the player (0-100) when blitzed. |
 | `pressure_avg_time_to_throw` | Float64 | Average time to throw per dropback, in seconds from snap to release, when under pressure. |
@@ -189,7 +189,7 @@ League-wide passing-under-pressure leaderboard
 | `no_blitz_grades_pass_route` | Float64 | PFF receiving (route) grade for the player (0-100) when not blitzed. |
 | `no_pressure_accuracy_percent` | Float64 | Percentage of aimed passes charted as accurate by PFF from a clean pocket (no pressure). |
 | `no_blitz_twp_rate` | Float64 | Turnover-worthy plays as a percentage of qualifying attempts when not blitzed, per PFF charting. |
-| `no_pressure_hit_as_threw` | Float64 | Number of attempts on which the passer was hit as he threw from a clean pocket (no pressure), as charted by PFF. |
+| `no_pressure_hit_as_threw` | Float64 | Number of attempts on which the passer was hit as they threw from a clean pocket (no pressure), as charted by PFF. |
 | `no_pressure_grades_pass` | Float64 | PFF passing grade (0-100) from a clean pocket (no pressure). |
 | `no_pressure_positive_epa_percent` | Float64 | Percentage of dropbacks with positive expected points added from a clean pocket (no pressure). |
 | `pressure_spikes` | Float64 | Number of clock-stopping spikes when under pressure. |
@@ -298,7 +298,7 @@ League-wide passing summary leaderboard
 | `draft_season` | Float64 | Draft class (year) of the player. |
 | `team_name` | String | Team name/abbreviation the player is credited to for the range. |
 | `grades_pass` | Float64 | PFF passing grade (0-100). |
-| `hit_as_threw` | Float64 | Plays where the quarterback was hit as he threw. |
+| `hit_as_threw` | Float64 | Plays where the quarterback was hit as they threw. |
 | `first_downs` | Float64 | Passing first downs. |
 | `jersey_number` | String | Jersey number (string; zero-padded, e.g. "09"). |
 | `sack_percent` | Float64 | Sack rate (sacks per dropback). |

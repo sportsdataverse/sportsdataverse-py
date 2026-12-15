@@ -58,8 +58,8 @@ def test_game_control_tracks_fpi_game_control() -> None:
 
 
 def test_wab_tracks_fpi_strength_of_record() -> None:
-    """Wins-above-bubble vs FPI Strength-of-Record (Accomplishment) rank (observed 0.977)."""
-    r = abs(spearman_corr(_JOINED["wab"].to_numpy(), _JOINED["fpi_sor_rank"].to_numpy()))
+    """wins_above_fixed_rating (legacy wab) vs FPI Strength-of-Record (Accomplishment) rank (observed 0.977)."""
+    r = abs(spearman_corr(_JOINED["wins_above_fixed_rating"].to_numpy(), _JOINED["fpi_sor_rank"].to_numpy()))
     assert r >= 0.93, r
 
 

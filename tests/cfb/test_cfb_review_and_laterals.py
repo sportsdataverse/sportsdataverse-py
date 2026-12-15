@@ -93,3 +93,23 @@ def test_a_fumble_replay_took_away_is_no_fumble():
     reviewed and overturned." """
     play = _play(313160024, 313160024047)
     assert (play["fumble_vec"], play["yds_rushed"]) == (False, 7)
+
+
+@pytest.mark.parametrize(
+    ("game_id", "play_id", "name"),
+    [
+        # "... caught at TSU30, for 13 yards to the TSU23 lateral to #2 N.Amachree, End Of Play, 1ST DOWN":
+        # the capture ran on into ", End Of Play, 1ST D" and the name check nulled the whole of it.
+        (401866410, 401866410684, "N.Amachree"),
+        # "... rush left for 7 yards loss to the WKU12 lateral to WKU for 0 yards to the WKU12, End Of Play":
+        # "WKU for 0 yards ..." slipped past the team-placeholder check and was cut down to "WKU" later.
+        (401864432, 401864432289, None),
+    ],
+)
+def test_the_lateral_name_ends_at_its_clause(game_id, play_id, name):
+    """ACC-0344 follow-up: the lateral name stops at the clause after it ("for", "to the", a comma
+    before "End Of Play" or a lowercase word), so a team placeholder is dropped and a name is kept.
+    Captures: 2026 games 401866410 and 401864432 from cfbfastR-cfb-raw, trimmed (fixtures README)."""
+    play = _play(game_id, play_id)
+    assert play["lateral_play"] is True
+    assert play["lateral_player_name"] == name

@@ -31,16 +31,16 @@ One row per `(season, player_id)` of a D1 team: `player_name`, `team_id`, `teams
 | `season` | Int64 | Season, named by the year it ends (2025 is 2024-25). |
 | `player_id` | String | The player's ESPN athlete id, as text (the box-score id the college player-value models key on). |
 | `player_name` | String | Player name, from the box score. |
-| `team_id` | String | ESPN team id of the Division I team he played the most possessions for. |
-| `teams` | Int64 | How many Division I teams he played for. |
-| `team_ids` | String | Every team he played for that season, comma-separated, most possessions first (the first is team_id); roster_tiers puts him on each. |
+| `team_id` | String | ESPN team id of the Division I team they played the most possessions for. |
+| `teams` | Int64 | How many Division I teams they played for. |
+| `team_ids` | String | Every team they played for that season, comma-separated, most possessions first (the first is team_id); roster_tiers puts them on each. |
 | `conference_id` | String | ESPN conference id of team_id that season (college_teams over the schedule release); null for a team the schedule gives no Division I conference. |
 | `min` | Float64 | Minutes in the season's box scores. |
 | `poss` | Float64 | Possessions: minutes / 40 * the team's adjusted tempo (mbb_team_ratings adj_tempo, possessions per 40 minutes). College has no published on-court possessions for every game. The minutes basis of vorp and war. |
 | `rating` | Float64 | Points per 100 possessions above an average Division I player: box BPM (mbb_box_bpm, model 1 of the player-value spine), re-anchored to the team (team mean = adjusted efficiency margin minus the D1 mean, / 5) and centered so the D1 possession-weighted mean is 0. |
 | `vorp` | Float64 | Value over replacement player: (rating - R) * poss / the season's possessions per D1 team, R the league's replacement level (REPLACEMENT_LEVEL; MBB -1.66, WBB -1.99 per 100). A season of possessions at R + 1 is a VORP of 1. |
 | `war` | Float64 | Wins above replacement against an average D1 schedule: (rating - R) * poss / 100 / points per win (PTS_PER_WIN; MBB 38.91, WBB 47.10). 0 at replacement level; a replacement team wins about .35. |
-| `war_lo` | Float64 | Low end of the nominal 90% interval for war (5th percentile of 1000 bootstrap replicates, each team-season seeded on its own): each team-season's games resampled with replacement (a game's player possessions, team possessions and margin move together), then his possessions, the team net rating, the anchoring and the centering recomputed. The source ratings and the replacement level are held fixed, so this is the sampling uncertainty of the team side and the playing time (in college the replicate's adjusted net rating is the adjusted rating plus the change in the raw one); box BPM's own sampling error is in no column. |
+| `war_lo` | Float64 | Low end of the nominal 90% interval for war (5th percentile of 1000 bootstrap replicates, each team-season seeded on its own): each team-season's games resampled with replacement (a game's player possessions, team possessions and margin move together), then their possessions, the team net rating, the anchoring and the centering recomputed. The source ratings and the replacement level are held fixed, so this is the sampling uncertainty of the team side and the playing time (in college the replicate's adjusted net rating is the adjusted rating plus the change in the raw one); box BPM's own sampling error is in no column. |
 | `war_hi` | Float64 | High end of the nominal 90% interval for war (95th percentile of the same 1000 game-resampled replicates as war_lo). |
 | `vorp_rank` | Float64 | Rank of vorp within the season among every player (1 = most; ties average); null under 10 players. |
 | `war_rank` | Float64 | Rank of war within the season among every player (1 = most; ties average); null under 10 players. |
@@ -49,19 +49,19 @@ One row per `(season, player_id)` of a D1 team: `player_name`, `team_id`, `teams
 | `vorp_n` | Int64 | Sample size of vorp: on-court possessions, rounded. |
 | `war_n` | Int64 | Sample size of war: on-court possessions, rounded. |
 | `war_tier` | String | Depth-ladder tier by WAR percentile within the season's tier cohort, the players with on-court possessions of at least a tenth of the season's possessions per team (TIER_MIN_POSS_SHARE): Star (95 or more), Starter (80 to under 95), Rotation (50 to under 80), Bench (20 to under 50), Fringe (under 20), about the top 5%, then 15%, 30%, 30% and 20%, to within a player at each floor. The percentile is 100 * (n + 1 - rank) / (n + 1) among the cohort, not war_pct. Null under the possession floor (a call-up who barely played) and in a season whose cohort is under ten players. |
-| `war_tier_conf` | String | war_tier's ladder within the season's conference (his team_id's), over the same possession floor: Star (95 or more), Starter (80 to under 95), Rotation (50 to under 80), Bench (20 to under 50), Fringe (under 20). Null under the floor, with no conference, or in a conference whose cohort is under ten players. |
-| `pts_pg` | Float64 | Points per game he played (minutes over 0), from the ESPN box rows of his Division I games. |
-| `reb_pg` | Float64 | Rebounds per game he played (minutes over 0), from the ESPN box rows of his Division I games. |
-| `ast_pg` | Float64 | Assists per game he played (minutes over 0), from the ESPN box rows of his Division I games. |
+| `war_tier_conf` | String | war_tier's ladder within the season's conference (their team_id's), over the same possession floor: Star (95 or more), Starter (80 to under 95), Rotation (50 to under 80), Bench (20 to under 50), Fringe (under 20). Null under the floor, with no conference, or in a conference whose cohort is under ten players. |
+| `pts_pg` | Float64 | Points per game they played (minutes over 0), from the ESPN box rows of their Division I games. |
+| `reb_pg` | Float64 | Rebounds per game they played (minutes over 0), from the ESPN box rows of their Division I games. |
+| `ast_pg` | Float64 | Assists per game they played (minutes over 0), from the ESPN box rows of their Division I games. |
 | `pts_pg_rank` | Float64 | Rank of pts_pg among the season's players with at least the games gate (1 game); 1 = most, ties averaged. Null under ten ranked players. |
 | `reb_pg_rank` | Float64 | Rank of reb_pg among the season's players with at least the games gate (2 games); 1 = most, ties averaged. Null under ten ranked players. |
 | `ast_pg_rank` | Float64 | Rank of ast_pg among the season's players with at least the games gate (2 games); 1 = most, ties averaged. Null under ten ranked players. |
 | `pts_pg_pct` | Float64 | Percentile of pts_pg_rank: 100 * (n + 1 - rank) / (n + 1), n the ranked players. |
 | `reb_pg_pct` | Float64 | Percentile of reb_pg_rank: 100 * (n + 1 - rank) / (n + 1), n the ranked players. |
 | `ast_pg_pct` | Float64 | Percentile of ast_pg_rank: 100 * (n + 1 - rank) / (n + 1), n the ranked players. |
-| `pts_pg_n` | Int64 | Games behind pts_pg: the games he played (0 with no box line). |
-| `reb_pg_n` | Int64 | Games behind reb_pg: the games he played (0 with no box line). |
-| `ast_pg_n` | Int64 | Games behind ast_pg: the games he played (0 with no box line). |
+| `pts_pg_n` | Int64 | Games behind pts_pg: the games they played (0 with no box line). |
+| `reb_pg_n` | Int64 | Games behind reb_pg: the games they played (0 with no box line). |
+| `ast_pg_n` | Int64 | Games behind ast_pg: the games they played (0 with no box line). |
 
 **Example**
 

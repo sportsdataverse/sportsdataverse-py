@@ -40,7 +40,7 @@ Per-player box score of a game, per period (quarter 0 = the whole game).
 | `team` | String | Team name as registered for that season (sponsor names change; the club id does not). |
 | `team_abbr` | String | Three-letter team abbreviation (BAR, RMB, VBC). |
 | `quarter` | Int64 | Period of the row: 0 = the whole game, 1-4 quarters, 5+ overtimes. |
-| `player_id` | Int64 | ACB license number: the person id everywhere. A player's box-score `player.id`, his play-by-play and shot `playerLicenseId` and the `playerLicenceId` / `playerLicense` request params hold the same number (all 24 players of match 105401 match). 20209407 = Edy Tavares. Older licenses start 2020..., recent ones 3000.... |
+| `player_id` | Int64 | ACB license number: the person id everywhere. A player's box-score `player.id`, their play-by-play and shot `playerLicenseId` and the `playerLicenceId` / `playerLicense` request params hold the same number (all 24 players of match 105401 match). 20209407 = Edy Tavares. Older licenses start 2020..., recent ones 3000.... |
 | `player_name` | String | Display (sporting) name ('Edy Tavares') |
 | `first_name` | String | Legal first name(s) |
 | `last_name` | String | Legal last name(s) |
@@ -112,8 +112,8 @@ One player's advanced statistics in a game against his season and win/loss split
 | `stat` | String | Statistic in snake_case (efg_pct, ts_pct, ast_pct, usage-style ratios, pace ...). |
 | `match_value` | Float64 | The statistic in this game (the API's partido). |
 | `season_value` | Float64 | The player's value over the season (temporada). |
-| `win_value` | Float64 | The player's value in his team's wins. |
-| `loss_value` | Float64 | The player's value in his team's losses. |
+| `win_value` | Float64 | The player's value in their team's wins. |
+| `loss_value` | Float64 | The player's value in their team's losses. |
 | `season_diff` | Float64 | Game value minus season value (temporadaDiff). |
 | `win_diff` | Float64 | Game value minus the wins value (winDiff). |
 | `loss_diff` | Float64 | Game value minus the losses value (lossDiff). |

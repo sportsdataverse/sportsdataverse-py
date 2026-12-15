@@ -12,7 +12,7 @@ toc_max_heading_level: 2
 Release: [espn_nfl_usage_players](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_nfl_usage_players) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_nfl_usage_players/usage_players_{season}.parquet`
 
 :::caution[Coverage]
-2005 has no asset: ESPN's 2005 NFL feed carries no play text, so no usage rows exist for it. position_group is null before 2014, when the feed starts carrying participant positions. A season with no asset raises NoDataError.
+Published 2002-2026. position_group is null before 2014, when the feed starts carrying participant positions. A season with no asset raises NoDataError.
 :::
 
 ### Returns {#load_nfl_usage_players-returns}
@@ -23,8 +23,8 @@ Release: [espn_nfl_usage_players](https://github.com/sportsdataverse/sportsdatav
 | `pos_team_id` | Int64 | ESPN team id of the possession team (offense); joins to the ESPN teams and schedule datasets on team_id. |
 | `pos_team` | String | Display name of the possession team (offense), as carried on the released play-by-play (e.g. "Kansas City Chiefs", "Georgia Bulldogs"). |
 | `player_id` | String | ESPN athlete id of the player, as a string; null when the play-by-play named the player without an id (the row is then keyed on the name). |
-| `player_name` | String | Player display name, as carried on the play-by-play participants; the season row carries the most frequent non-null name over his games, so a renamed player with a player_id keeps one row per team (a row with no player_id is keyed on its name, so a rename there splits it). |
-| `position_group` | String | Position group of the player (QB, RB, WR, TE, OL, DL, LB, DB, K, P, ...) resolved from the play participants' ESPN position ids; null when no participant row carried a position for the player; the season row carries his most frequent non-null group, so a game with no group does not split his season. |
+| `player_name` | String | Player display name, as carried on the play-by-play participants; the season row carries the most frequent non-null name over their games, so a renamed player with a player_id keeps one row per team (a row with no player_id is keyed on its name, so a rename there splits it). |
+| `position_group` | String | Position group of the player (QB, RB, WR, TE, OL, DL, LB, DB, K, P, ...) resolved from the play participants' ESPN position ids; null when no participant row carried a position for the player; the season row carries their most frequent non-null group, so a game with no group does not split their season. |
 | `rushes` | Int64 | Rushing attempts on which the player was the rusher, on standing scrimmage plays (plays nullified by penalty are excluded). |
 | `targets` | Int64 | Pass targets on which the player was the receiver, complete or not, on standing scrimmage plays. |
 | `receptions` | Int64 | Targets the player caught (completed passes). |
@@ -38,6 +38,8 @@ Release: [espn_nfl_usage_players](https://github.com/sportsdataverse/sportsdatav
 | `explosive_plays` | Int64 | Rushes and targets of the player flagged EPA_explosive on the play-by-play. |
 | `successful_plays` | Int64 | Rushes and targets of the player flagged EPA_success (positive EPA) on the play-by-play. |
 | `epa` | Float64 | Play EPA summed over the player's rushes and targets. |
+| `rush_epa` | Float64 | Play EPA summed over the player's rushes, the rush part of epa (a rush with no EPA adds 0). |
+| `target_epa` | Float64 | Play EPA summed over the player's targets, the target part of epa (a target with no EPA adds 0). |
 | `rz_rushes` | Int64 | Rushes by the player snapped in the red zone (rz_play: 20 or fewer yards to the end zone at the snap). |
 | `rz_targets` | Int64 | Targets of the player snapped in the red zone. |
 | `rz_touches` | Int64 | Touches (rushes plus receptions) by the player snapped in the red zone. |
@@ -61,6 +63,8 @@ Release: [espn_nfl_usage_players](https://github.com/sportsdataverse/sportsdatav
 | `so_touchdown_rate` | Float64 | so_touchdowns / so_touches; null with no scoring-opportunity touches. |
 | `third_down_rate` | Float64 | third_down_conversions / third_down_opportunities; null with no third downs. |
 | `third_down_over_expected` | Float64 | third_down_conversions minus third_down_expected: conversions above the distance-adjusted expectation; null when no curve was available. |
+| `epa_per_rush` | Float64 | rush_epa / rushes; null with no rushes. |
+| `epa_per_target` | Float64 | target_epa / targets; null with no targets. |
 | `target_share` | Float64 | targets / team_targets: the player's share of the team's targets over the same games. |
 | `first_down_share` | Float64 | first_downs / team_first_downs: the player's share of the team's first downs. |
 | `touch_share` | Float64 | touches / team_touches: the player's share of the team's touches. |
@@ -98,6 +102,8 @@ Built from ESPN play participants, which the NFL feed carries from 2014; earlier
 | `explosive_plays` | Int64 | Rushes and targets of the position group flagged EPA_explosive on the play-by-play. |
 | `successful_plays` | Int64 | Rushes and targets of the position group flagged EPA_success (positive EPA) on the play-by-play. |
 | `epa` | Float64 | Play EPA summed over the position group's rushes and targets. |
+| `rush_epa` | Float64 | Play EPA summed over the position group's rushes, the rush part of epa (a rush with no EPA adds 0). |
+| `target_epa` | Float64 | Play EPA summed over the position group's targets, the target part of epa (a target with no EPA adds 0). |
 | `rz_rushes` | Int64 | Rushes by the position group snapped in the red zone (rz_play: 20 or fewer yards to the end zone at the snap). |
 | `rz_targets` | Int64 | Targets of the position group snapped in the red zone. |
 | `rz_touches` | Int64 | Touches (rushes plus receptions) by the position group snapped in the red zone. |
@@ -121,6 +127,8 @@ Built from ESPN play participants, which the NFL feed carries from 2014; earlier
 | `so_touchdown_rate` | Float64 | so_touchdowns / so_touches; null with no scoring-opportunity touches. |
 | `third_down_rate` | Float64 | third_down_conversions / third_down_opportunities; null with no third downs. |
 | `third_down_over_expected` | Float64 | third_down_conversions minus third_down_expected: conversions above the distance-adjusted expectation; null when no curve was available. |
+| `epa_per_rush` | Float64 | rush_epa / rushes; null with no rushes. |
+| `epa_per_target` | Float64 | target_epa / targets; null with no targets. |
 | `target_share` | Float64 | targets / team_targets: the position group's share of the team's targets over the same games. |
 | `first_down_share` | Float64 | first_downs / team_first_downs: the position group's share of the team's first downs. |
 | `touch_share` | Float64 | touches / team_touches: the position group's share of the team's touches. |
@@ -145,8 +153,8 @@ Built from ESPN play participants (tackler / assist ids), which the NFL feed car
 | `def_pos_team_id` | Int64 | ESPN team id of the play's defense (the NFL build passes no game roster, so a tackle is not moved to the tackler's own team); joins to the ESPN teams dataset on team_id. |
 | `def_pos_team` | String | Display name of the play's defense. The NFL build passes no game roster, so every tackle stays with the play's defense, including kickoff / punt coverage tackles and tackles after a turnover. |
 | `player_id` | String | ESPN athlete id of the player, as a string; null when the play-by-play named the player without an id (the row is then keyed on the name). |
-| `player_name` | String | Player display name, as carried on the play-by-play participants; the season row carries the most frequent non-null name over his games, so a renamed player with a player_id keeps one row per team (a row with no player_id is keyed on its name, so a rename there splits it). |
-| `position_group` | String | Position group of the player (QB, RB, WR, TE, OL, DL, LB, DB, K, P, ...) resolved from the play participants' ESPN position ids; null when no participant row carried a position for the player; the season row carries his most frequent non-null group, so a game with no group does not split his season. |
+| `player_name` | String | Player display name, as carried on the play-by-play participants; the season row carries the most frequent non-null name over their games, so a renamed player with a player_id keeps one row per team (a row with no player_id is keyed on its name, so a rename there splits it). |
+| `position_group` | String | Position group of the player (QB, RB, WR, TE, OL, DL, LB, DB, K, P, ...) resolved from the play participants' ESPN position ids; null when no participant row carried a position for the player; the season row carries their most frequent non-null group, so a game with no group does not split their season. |
 | `tackles` | Int64 | Solo tackles credited to the player in the play participants (tackler_player_ids). |
 | `assists` | Int64 | Assisted tackles credited to the player in the play participants (assisted_by_player_ids). |
 | `scrimmage_tackle_points` | Float64 | tackle_points (tackles plus 0.5 times assists) earned on the defense's own standing scrimmage snaps only -- kickoff, punt and field-goal coverage, plays a penalty wiped out and tackles after a turnover are excluded; tackle_share's numerator. |
@@ -194,7 +202,7 @@ load_nfl_usage_position_group_tackles(seasons=2024)
 Release: [espn_nfl_usage_teams](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_nfl_usage_teams) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_nfl_usage_teams/usage_teams_{season}.parquet`
 
 :::caution[Coverage]
-Published 2002-2026 (2005 is built from ESPN's play-text-less 2005 feed, so it is thin). A season with no asset raises NoDataError.
+Published 2002-2026. A season with no asset raises NoDataError.
 :::
 
 ### Returns {#load_nfl_usage_teams-returns}
@@ -256,7 +264,7 @@ load_nfl_usage_teams(seasons=2024)
 Release: [espn_nfl_usage_drive_scripting](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_nfl_usage_drive_scripting) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_nfl_usage_drive_scripting/usage_drive_scripting_{season}.parquet`
 
 :::caution[Coverage]
-Published 2002-2026 (2005 is thin: ESPN's 2005 feed carries no play text). A season with no asset raises NoDataError.
+Published 2002-2026. A season with no asset raises NoDataError.
 :::
 
 ### Returns {#load_nfl_usage_drive_scripting-returns}
@@ -292,7 +300,7 @@ load_nfl_usage_drive_scripting(seasons=2024)
 Release: [espn_nfl_usage_st_kickers](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_nfl_usage_st_kickers) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_nfl_usage_st_kickers/usage_st_kickers_{season}.parquet`
 
 :::caution[Coverage]
-No asset for 2005-2007 (2005 has no play text upstream); a season with no asset raises NoDataError.
+Published 2002-2026; a season with no asset raises NoDataError.
 :::
 
 ### Returns {#load_nfl_usage_st_kickers-returns}
@@ -303,7 +311,7 @@ No asset for 2005-2007 (2005 has no play text upstream); a season with no asset 
 | `pos_team_id` | Int64 | ESPN team id of the kicking team (the kicker's own team); joins to the ESPN teams and schedule datasets on team_id. |
 | `pos_team` | String | Display name of the kicking team (the kicker's own team), as carried on the released play-by-play (e.g. "Kansas City Chiefs", "Georgia Bulldogs"). |
 | `player_id` | String | ESPN athlete id of the player, as a string; null when the play-by-play named the player without an id (the row is then keyed on the name). |
-| `player_name` | String | Player display name, as carried on the play-by-play participants; the season row carries the most frequent non-null name over his games, so a renamed player with a player_id keeps one row per team (a row with no player_id is keyed on its name, so a rename there splits it). |
+| `player_name` | String | Player display name, as carried on the play-by-play participants; the season row carries the most frequent non-null name over their games, so a renamed player with a player_id keeps one row per team (a row with no player_id is keyed on its name, so a rename there splits it). |
 | `kickoffs` | Int64 | Kickoffs by the kicker that stood (kicks nullified by penalty are excluded). |
 | `kickoff_yards` | Float64 | Kickoff distance summed over the kickoffs (yds_kickoff). |
 | `kickoff_touchbacks` | Int64 | Kickoffs that resulted in a touchback. |
@@ -342,7 +350,7 @@ load_nfl_usage_st_kickers(seasons=2024)
 Release: [espn_nfl_usage_st_punters](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_nfl_usage_st_punters) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_nfl_usage_st_punters/usage_st_punters_{season}.parquet`
 
 :::caution[Coverage]
-No asset for 2005-2007 (2005 has no play text upstream); a season with no asset raises NoDataError.
+Published 2002-2026; a season with no asset raises NoDataError.
 :::
 
 ### Returns {#load_nfl_usage_st_punters-returns}
@@ -353,7 +361,7 @@ No asset for 2005-2007 (2005 has no play text upstream); a season with no asset 
 | `pos_team_id` | Int64 | ESPN team id of the punting team (the punter's own team); joins to the ESPN teams and schedule datasets on team_id. |
 | `pos_team` | String | Display name of the punting team (the punter's own team), as carried on the released play-by-play (e.g. "Kansas City Chiefs", "Georgia Bulldogs"). |
 | `player_id` | String | ESPN athlete id of the player, as a string; null when the play-by-play named the player without an id (the row is then keyed on the name). |
-| `player_name` | String | Player display name, as carried on the play-by-play participants; the season row carries the most frequent non-null name over his games, so a renamed player with a player_id keeps one row per team (a row with no player_id is keyed on its name, so a rename there splits it). |
+| `player_name` | String | Player display name, as carried on the play-by-play participants; the season row carries the most frequent non-null name over their games, so a renamed player with a player_id keeps one row per team (a row with no player_id is keyed on its name, so a rename there splits it). |
 | `punts` | Int64 | Punts by the punter that stood (punts nullified by penalty are excluded). |
 | `punt_yards` | Float64 | Gross punt distance summed over the punts (yds_punted). |
 | `punt_touchbacks` | Int64 | Punts that resulted in a touchback. |
@@ -383,7 +391,7 @@ load_nfl_usage_st_punters(seasons=2024)
 Release: [espn_nfl_usage_st_returners](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_nfl_usage_st_returners) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_nfl_usage_st_returners/usage_st_returners_{season}.parquet`
 
 :::caution[Coverage]
-No asset for 2005-2007 (2005 has no play text upstream); a season with no asset raises NoDataError.
+Published 2002-2026; a season with no asset raises NoDataError.
 :::
 
 ### Returns {#load_nfl_usage_st_returners-returns}
@@ -394,7 +402,7 @@ No asset for 2005-2007 (2005 has no play text upstream); a season with no asset 
 | `pos_team_id` | Int64 | ESPN team id of the returning team (the returner's own team); joins to the ESPN teams and schedule datasets on team_id. |
 | `pos_team` | String | Display name of the returning team (the returner's own team), as carried on the released play-by-play (e.g. "Kansas City Chiefs", "Georgia Bulldogs"). |
 | `player_id` | String | ESPN athlete id of the player, as a string; null when the play-by-play named the player without an id (the row is then keyed on the name). |
-| `player_name` | String | Player display name, as carried on the play-by-play participants; the season row carries the most frequent non-null name over his games, so a renamed player with a player_id keeps one row per team (a row with no player_id is keyed on its name, so a rename there splits it). |
+| `player_name` | String | Player display name, as carried on the play-by-play participants; the season row carries the most frequent non-null name over their games, so a renamed player with a player_id keeps one row per team (a row with no player_id is keyed on its name, so a rename there splits it). |
 | `kick_returns` | Int64 | Kickoff returns by the returner (kickoffs that were neither a touchback, onside, out of bounds nor fair caught). |
 | `kick_return_yards` | Float64 | Kickoff return yards summed over the returns (yds_kickoff_return). |
 | `kick_return_tds` | Int64 | Kickoff returns that scored a touchdown. |
@@ -418,7 +426,7 @@ load_nfl_usage_st_returners(seasons=2024)
 Release: [espn_nfl_usage_st_blocks](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_nfl_usage_st_blocks) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_nfl_usage_st_blocks/usage_st_blocks_{season}.parquet`
 
 :::caution[Coverage]
-Published from 2007 (no block participants earlier); a season with no asset raises NoDataError.
+Published from 2005 (no block participants earlier); a season with no asset raises NoDataError.
 :::
 
 ### Returns {#load_nfl_usage_st_blocks-returns}
@@ -429,7 +437,7 @@ Published from 2007 (no block participants earlier); a season with no asset rais
 | `def_pos_team_id` | Int64 | ESPN team id of the team that made the block (the defense on the kick). |
 | `def_pos_team` | String | Display name of the team that made the block (the defense on the kick). |
 | `player_id` | String | ESPN athlete id of the player, as a string; null when the play-by-play named the player without an id (the row is then keyed on the name). |
-| `player_name` | String | Player display name, as carried on the play-by-play participants; the season row carries the most frequent non-null name over his games, so a renamed player with a player_id keeps one row per team (a row with no player_id is keyed on its name, so a rename there splits it). |
+| `player_name` | String | Player display name, as carried on the play-by-play participants; the season row carries the most frequent non-null name over their games, so a renamed player with a player_id keeps one row per team (a row with no player_id is keyed on its name, so a rename there splits it). |
 | `punt_blocks` | Int64 | Punts the player blocked (credited as the punt_block_player on the play). |
 | `fg_blocks` | Int64 | Field-goal attempts the player blocked (credited as the fg_block_player on the play). |
 | `blocks` | Int64 | punt_blocks plus fg_blocks. |
@@ -444,7 +452,7 @@ load_nfl_usage_st_blocks(seasons=2024)
 Release: [espn_nfl_usage_st_team](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_nfl_usage_st_team) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_nfl_usage_st_team/usage_st_team_{season}.parquet`
 
 :::caution[Coverage]
-Published 2002-2026 (2005 is thin: ESPN's 2005 feed carries no play text). A season with no asset raises NoDataError.
+Published 2002-2026. A season with no asset raises NoDataError.
 :::
 
 ### Returns {#load_nfl_usage_st_team-returns}

@@ -12,7 +12,7 @@ toc_max_heading_level: 2
 Release: [espn_nfl_team_tendencies](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_nfl_team_tendencies) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_nfl_team_tendencies/team_tendencies_{season}.parquet`
 
 :::caution[Coverage]
-Published 2002-2026 (2005 is thin: ESPN's 2005 feed carries no play text). A season with no asset raises NoDataError.
+Published 2002-2026. A season with no asset raises NoDataError.
 :::
 
 ### Returns {#load_nfl_team_tendencies-returns}

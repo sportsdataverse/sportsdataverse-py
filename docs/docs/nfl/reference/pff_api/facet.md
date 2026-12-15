@@ -334,7 +334,7 @@ League-wide pressure-allowed leaderboard
 | `player_game_count` | Float64 | Number of games the player appeared in during the period covered. |
 | `eligible_season` | Float64 | Season (year) of the player's NFL draft eligibility, per PFF player metadata. |
 | `hurries_allowed` | Float64 | Number of hurries allowed on the player's dropbacks, as charted by PFF. |
-| `self_percent` | Float64 | Share of allowed pressures attributed to the quarterback himself, expressed as a percentage. |
+| `self_percent` | Float64 | Share of allowed pressures attributed to the quarterback themself, expressed as a percentage. |
 | `pressures_rt` | Float64 | Number of allowed pressures PFF attributes to right tackle. |
 | `pressures_allowed` | Float64 | Total pressures allowed on the quarterback's dropbacks, as attributed by PFF. |
 | `pressures_ol_te` | Float64 | Number of allowed pressures PFF attributes to the offensive line and tight ends combined. |
@@ -349,7 +349,7 @@ League-wide pressure-allowed leaderboard
 | `ce_percent` | Float64 | Share of allowed pressures attributed to center, expressed as a percentage. |
 | `position` | String | PFF position code the player is listed at (e.g. QB, HB, FB, WR, TE, T, G, C, ED, DI, LB, CB, S, K, P). |
 | `pressures_te` | Float64 | Number of allowed pressures PFF attributes to tight ends. |
-| `pressures_self` | Float64 | Number of allowed pressures PFF attributes to the quarterback himself. |
+| `pressures_self` | Float64 | Number of allowed pressures PFF attributes to the quarterback themself. |
 | `lg_percent` | Float64 | Share of allowed pressures attributed to left guard, expressed as a percentage. |
 | `player` | String | Player's display name as PFF lists it. |
 | `rt_percent` | Float64 | Share of allowed pressures attributed to right tackle, expressed as a percentage. |
@@ -471,13 +471,13 @@ League-wide passing-by-concept leaderboard
 | `screen_grades_pass_route` | Float64 | PFF receiving (route) grade for the player (0-100) on screen passes. |
 | `screen_grades_offense_penalty` | Float64 | PFF offensive penalty grade for the player (0-100) on screen passes. |
 | `npa_spikes` | Float64 | Number of clock-stopping spikes on non-play-action dropbacks. |
-| `screen_hit_as_threw` | Float64 | Number of attempts on which the passer was hit as he threw on screen passes, as charted by PFF. |
+| `screen_hit_as_threw` | Float64 | Number of attempts on which the passer was hit as they threw on screen passes, as charted by PFF. |
 | `no_screen_aimed_passes` | Float64 | Number of aimed passes (attempts excluding throwaways, spikes, batted passes and throws made while hit) excluding screen passes, as charted by PFF. |
 | `screen_drops` | Float64 | Number of catchable passes dropped by receivers on screen passes. |
 | `screen_ypa` | Float64 | Yards gained per pass attempt on screen passes. |
 | `npa_twp_rate` | Float64 | Turnover-worthy plays as a percentage of qualifying attempts on non-play-action dropbacks, per PFF charting. |
 | `screen_accuracy_percent` | Float64 | Percentage of aimed passes charted as accurate by PFF on screen passes. |
-| `npa_hit_as_threw` | Float64 | Number of attempts on which the passer was hit as he threw on non-play-action dropbacks, as charted by PFF. |
+| `npa_hit_as_threw` | Float64 | Number of attempts on which the passer was hit as they threw on non-play-action dropbacks, as charted by PFF. |
 | `pa_accuracy_percent` | Float64 | Percentage of aimed passes charted as accurate by PFF on play-action dropbacks. |
 | `pa_def_gen_pressures` | Float64 | Number of defense-generated pressures on the player's dropbacks on play-action dropbacks, as charted by PFF. |
 | `screen_avg_depth_of_target` | Float64 | Average depth of target in air yards on screen passes. |
@@ -529,7 +529,7 @@ League-wide passing-by-concept leaderboard
 | `no_screen_avg_depth_of_target` | Float64 | Average depth of target in air yards excluding screen passes. |
 | `pa_grades_hands_fumble` | Float64 | PFF hands (fumble) grade for the player, reflecting ball security (0-100) on play-action dropbacks. |
 | `no_screen_completion_percent` | Float64 | Percentage of pass attempts completed excluding screen passes. |
-| `pa_hit_as_threw` | Float64 | Number of attempts on which the passer was hit as he threw on play-action dropbacks, as charted by PFF. |
+| `pa_hit_as_threw` | Float64 | Number of attempts on which the passer was hit as they threw on play-action dropbacks, as charted by PFF. |
 | `pa_grades_offense_penalty` | Float64 | PFF offensive penalty grade for the player (0-100) on play-action dropbacks. |
 | `npa_dropbacks_percent` | Float64 | Share of the player's total dropbacks that came on non-play-action dropbacks, expressed as a percentage. |
 | `npa_grades_pass` | Float64 | PFF passing grade (0-100) on non-play-action dropbacks. |
@@ -537,7 +537,7 @@ League-wide passing-by-concept leaderboard
 | `screen_first_downs` | Float64 | Number of passing first downs gained on screen passes. |
 | `npa_completion_percent` | Float64 | Percentage of pass attempts completed on non-play-action dropbacks. |
 | `no_screen_grades_run_block` | Float64 | PFF run-blocking grade for the player (0-100) excluding screen passes. |
-| `no_screen_hit_as_threw` | Float64 | Number of attempts on which the passer was hit as he threw excluding screen passes, as charted by PFF. |
+| `no_screen_hit_as_threw` | Float64 | Number of attempts on which the passer was hit as they threw excluding screen passes, as charted by PFF. |
 | `screen_turnover_worthy_plays` | Float64 | Number of turnover-worthy plays on screen passes, plays PFF charts as deserving of a turnover. |
 | `npa_avg_depth_of_target` | Float64 | Average depth of target in air yards on non-play-action dropbacks. |
 | `npa_dropbacks` | Float64 | Number of dropbacks on non-play-action dropbacks. |

@@ -73,11 +73,13 @@ def test_second_team_trailing_by_six_hand_check():
 def test_first_team_up_six_after_a_failed_try_hand_check():
     # The first team's possession ends at +6 (touchdown, try failed). The other team answers
     # from the 25: a touchdown (drive-model probability a) brings it to level, and ITS try is
-    # the one the period's rule governs; a field goal or nothing loses. tie = 0.3.
-    a = _p25()[0]
+    # the one the period's rule governs; a field goal or nothing loses. tie = 0.3, so the other
+    # team is the favorite, and its drive reads its own pregame spread (the spread/10 column).
     p = _params()
     t = 0.3
     other_tie = 1.0 - t
+    a = _p25(float(np.log(other_tie / t) / p["slope"]))[0]
+    assert a > _p25()[0]  # a favorite scores touchdowns more often than a pick'em
     kick_try = max(p["p_xp"] + (1 - p["p_xp"]) * other_tie, p["p_2pt"] + (1 - p["p_2pt"]) * other_tie)
     two_try = p["p_2pt"] + (1 - p["p_2pt"]) * other_tie
     assert ot_possession_over_wp([6], [t], [False]) == pytest.approx([1.0 - a * kick_try])

@@ -57,14 +57,26 @@ def test_seasonal_loader_resolves_the_tag_and_stem(monkeypatch, stem):
     assert out.height == 1
 
 
+# Where each release starts: the participant-based tables need ESPN play participants (2014+), and the
+# blocks table block participants (2008+); every other table starts with the 2004 play-by-play.
+_FLOOR = {
+    "usage_position_groups": 2014,
+    "usage_tackles": 2014,
+    "usage_position_group_tackles": 2014,
+    "usage_st_blocks": 2008,
+}
+
+
 @pytest.mark.parametrize("stem", SEASONAL)
-def test_seasonal_loader_is_exported_and_floored_at_2004(stem):
+def test_seasonal_loader_is_exported_and_floored_at_its_first_release(stem):
     fn = getattr(cfb, f"load_cfb_{stem}")
     assert fn is getattr(_mod, f"load_cfb_{stem}")
     assert list(inspect.signature(fn).parameters) == ["seasons", "return_as_pandas"]
     assert f"espn_cfb_{stem}" in fn.__doc__
+    floor = _FLOOR.get(stem, 2004)
+    assert f"(>= {floor})" in fn.__doc__
     with pytest.raises(SeasonNotFoundError):
-        fn(seasons=2003)
+        fn(seasons=floor - 1)
 
 
 def test_missing_season_is_skipped_with_a_warning_and_concat_is_diagonal(monkeypatch):

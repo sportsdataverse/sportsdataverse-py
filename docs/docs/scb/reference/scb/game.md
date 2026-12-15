@@ -165,7 +165,7 @@ Box score of a finished game: one row per player line of both teams (2002-03 on)
 | `season` | Int64 | Season END year (2026 = 2025-26), the sdv key; the API's `season_id` plus one. |
 | `side` | String | `home` or `guest` (the away side), for the team the row belongs to. |
 | `team_id` | String | Club id; equal to `seasonTeamId` in every sample. Joins to /teams/{teamId}. |
-| `season_player_id` | String | Season-player id: one player's engagement with one club (kept across seasons while he stays, new after a move; see README). Joins to box-score `seasonPlayer.id`, action `seasonPlayerId` and /season-players/{seasonPlayerId}. |
+| `season_player_id` | String | Season-player id: one player's engagement with one club (kept across seasons while they stay, new after a move; see README). Joins to box-score `seasonPlayer.id`, action `seasonPlayerId` and /season-players/{seasonPlayerId}. |
 | `real_player_id` | Int64 | Global person id: the same across clubs and seasons. Joins to `realPlayerId` everywhere. |
 | `first_name` | String | Player's given name. |
 | `last_name` | String | Player's family name. |
@@ -354,7 +354,7 @@ Play-by-play of a finished game with shot x/y (BBL 2008-09 on, DBBL 2024-25 on).
 | `is_successful` | Boolean | Made / successful (shots, free throws); for other types see the action-type table. |
 | `season_team_id` | String | Season-team id; equal to the club `teamId` in every sample (BBL 2005-2026, DBBL 2024-2026). |
 | `side` | String | `home` or `guest` (the away side), for the team the row belongs to. |
-| `season_player_id` | String | Season-player id: one player's engagement with one club (kept across seasons while he stays, new after a move; see README). Joins to box-score `seasonPlayer.id`, action `seasonPlayerId` and /season-players/{seasonPlayerId}. Null on team and period rows. |
+| `season_player_id` | String | Season-player id: one player's engagement with one club (kept across seasons while they stay, new after a move; see README). Joins to box-score `seasonPlayer.id`, action `seasonPlayerId` and /season-players/{seasonPlayerId}. Null on team and period rows. |
 | `assisting_season_player_id` | String | Season-player id of the assisting player; only on assisted made shots. Joins to box-score `seasonPlayer.id` and action `seasonPlayerId`. |
 | `shot_x` | Int64 | Shot x on the site's half-court chart (0-280 across, 140 through the rim); null without a location. Scale and orientation unverified. |
 | `shot_y` | Int64 | Shot y along the court from behind the baseline (rim near 45, arc top near 147); null without a location. Scale and orientation unverified. |

@@ -243,6 +243,11 @@ PAT_YARDLINE_POST_2015: int = 15
 #: First season of the 15-yard PAT (effective 2015-09-10).
 PAT_FIRST_SEASON_FROM_15: int = 2015
 
+#: First season nflfastR's ``add_nflscrapr_mutations()`` scores the row before a kickoff as a kickoff (its
+#: ``lead_ko``, ``season > 2000``: "things too messed up before"); ``ep_wp._lead_kickoff_expr`` is the consumer.
+#: An nflfastR data convention, not a rule change.
+LEAD_KO_FIRST_SEASON: int = 2001
+
 
 # ---------------------------------------------------------------------------
 # Overtime formats

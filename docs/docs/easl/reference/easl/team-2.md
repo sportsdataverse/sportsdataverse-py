@@ -92,7 +92,7 @@ A team's cumulative season statistics: totals, per-game rates and the opponent's
 | `free_throws_percentage` | Float64 | Free-throw percentage on a 0-100 scale. Season total of the team's finished games. |
 | `games` | Int64 | Finished games counted in this line. Season total of the team's finished games. |
 | `index_of_success` | Int64 | Index of success: efficiency + fouls drawn - personal fouls - technical fouls - blocks received (verified on all 2,143 played player-games). It differs from pir only in which fouls it subtracts. Season total of the team's finished games. |
-| `losses` | Int64 | Games lost (for a player: by his team while he is in the line). Season total of the team's finished games. |
+| `losses` | Int64 | Games lost (for a player: by their team while they are in the line). Season total of the team's finished games. |
 | `minutes` | String | Playing time as an ISO 8601 duration PT{m}M{s}S with the minutes NOT wrapped at 60 (PT27M53S; a team's is the sum of its players', PT200M for a 40-minute game, PT250M with one overtime). Season total of the team's finished games. |
 | `offensive_rating` | Int64 | Not yet populated upstream: null in every full body observed (2026-10-12), so its meaning is unverified; the 2026-27 bodies start filling some of these columns, so it is typed from its family (Int64). |
 | `pir` | Int64 | Performance index rating: efficiency + fouls drawn - total fouls - blocks received (verified on all 2,143 played player-games). Season total of the team's finished games. |
@@ -192,7 +192,7 @@ A team's cumulative season statistics: totals, per-game rates and the opponent's
 | `turnovers_team` | Int64 | Team turnovers not charged to a player (shot-clock and similar violations). Season total of the team's finished games. |
 | `turnovers_team_against` | Int64 | Opponent's figure in the same games: team turnovers not charged to a player (shot-clock and similar violations). Season total of the team's finished games. |
 | `turnovers_team_against_per_game` | Float64 | Opponent's figure in the same games: team turnovers not charged to a player (shot-clock and similar violations). Per-game average: the total divided by `games`. |
-| `wins` | Int64 | Games won (for a player: by his team while he is in the line). Season total of the team's finished games. |
+| `wins` | Int64 | Games won (for a player: by their team while they are in the line). Season total of the team's finished games. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 

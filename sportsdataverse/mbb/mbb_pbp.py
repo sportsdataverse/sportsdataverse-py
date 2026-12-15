@@ -456,14 +456,14 @@ def helper_mbb_pbp_features(game_id, pbp_txt, init):
             awayTeamAbbrev=pl.lit(init["awayTeamAbbrev"]),
             awayTeamNameAlt=pl.lit(init["awayTeamNameAlt"]),
             # A game with no line keeps these null (helper_mbb_pickcenter), so homeTeamSpread is null too.
-            gameSpread=pl.lit(init["gameSpread"], dtype=pl.Float64).abs(),
+            gameSpread=pl.lit(init["gameSpread"], dtype=pl.Float64),  # ESPN home line, negative = home favored
             homeFavorite=pl.lit(init["homeFavorite"], dtype=pl.Boolean),
             gameSpreadAvailable=pl.lit(init["gameSpreadAvailable"]),
         )
         .with_columns(
             homeTeamSpread=pl.when(pl.col("homeFavorite") == True)
-            .then(pl.col("gameSpread"))
-            .otherwise(-1 * pl.col("gameSpread")),
+            .then(pl.col("gameSpread").abs())
+            .otherwise(-1 * pl.col("gameSpread").abs()),
         )
         .with_columns(
             pl.col("period.number").cast(pl.Int32).alias("period.number"),

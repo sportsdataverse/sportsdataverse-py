@@ -138,7 +138,7 @@ Technical fouls and games of every coach of a club in one season.
 | `display_number` | String | Coach order (1 head coach). |
 | `is_active` | Boolean | True while the person is on the current roster. |
 | `active_status` | String | Unobserved: null in every sample, so its type and meaning are unconfirmed. |
-| `foul_c` | Int64 | Technical fouls on the head coach for his own conduct (scoresheet 'C'). |
+| `foul_c` | Int64 | Technical fouls on the head coach for their own conduct (scoresheet 'C'). |
 | `foul_b` | Int64 | Technical fouls on the head coach for bench conduct (scoresheet 'B'). |
 | `foul_d` | Int64 | Unobserved: null in every sample, so its type and meaning are unconfirmed. |
 | `foul` | Int64 | Personal fouls committed. The wire's null is 0 here (null counts are filled). |

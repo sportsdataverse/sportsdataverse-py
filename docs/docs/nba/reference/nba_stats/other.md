@@ -461,7 +461,7 @@ Dunk scores, one row per dunk; 2024-25 onward.
 | `through_the_legs` | Boolean | Whether the ball went between the dunker's legs. |
 | `alley_oop` | Boolean | Whether the dunk finished an alley-oop pass (`passer_id` is set exactly on these and self-oops). |
 | `tip_in` | Boolean | Whether the dunk tipped in a missed shot (`shooter_id` is set exactly on these). |
-| `self_oop` | Boolean | Whether the dunker threw the lob to himself or herself (`passer_id` is the dunker). |
+| `self_oop` | Boolean | Whether the dunker threw the lob to themself (`passer_id` is the dunker). |
 | `player_rotation` | Float64 | Dunker's body rotation in the air, in degrees. |
 | `player_lateral_speed` | Float64 | Dunker's sideways speed at takeoff (nba.com does not publish the unit). |
 | `ball_distance_traveled` | Float64 | Distance the ball moved during the dunk motion (nba.com does not publish the unit). |
@@ -677,7 +677,7 @@ Gravity leaders, one row per qualified player; 2025-26 onward.
 | `team_name` | String | Team nickname (e.g. `Thunder`; `Aces` in the WNBA); the city is `team_city`. |
 | `team_city` | String | Team city or region (e.g. `Oklahoma City`; `Las Vegas` in the WNBA). |
 | `frames` | Int64 | Tracking frames counted for the player; the four `*frames` columns below sum to it. |
-| `gravityscore` | Float64 | Gravity score: nba.com's model of how much defensive attention the player draws (higher = pulls defenders toward him or her; can be negative). Unpublished formula. |
+| `gravityscore` | Float64 | Gravity score: nba.com's model of how much defensive attention the player draws (higher = pulls defenders toward them; can be negative). Unpublished formula. |
 | `avggravityscore` | Float64 | nba.com's averaged gravity score, a second aggregation of the same measure (its weighting is unpublished; in the NBA 2025-26 it differs from `gravityscore` by up to about 3). |
 | `onballperimeterframes` | Int64 | Tracking frames with the player with the ball on the perimeter. |
 | `onballperimetergravityscore` | Float64 | Gravity score on the frames with the player with the ball on the perimeter. |

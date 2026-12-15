@@ -223,7 +223,7 @@ Per club, the current roster, one row per player (BBL only).
 | `season` | Int64 | Season END year (2026 = 2025-26), the sdv key; the API's `season_id` plus one. |
 | `season_id` | Int64 | Season, START year (2026 = 2026-27). |
 | `season_team_id` | String | Season-team id; equal to the club `teamId` in every sample (BBL 2005-2026, DBBL 2024-2026). |
-| `season_player_id` | String | Season-player id: one player's engagement with one club (kept across seasons while he stays, new after a move). Joins box-score lines, actions, records and `scb_season_player`. |
+| `season_player_id` | String | Season-player id: one player's engagement with one club (kept across seasons while they stay, new after a move). Joins box-score lines, actions, records and `scb_season_player`. |
 | `real_player_id` | Int64 | Global person id: the same across clubs and seasons. Joins to `realPlayerId` everywhere. |
 | `first_name` | String | Player's given name. |
 | `last_name` | String | Player's family name. |
