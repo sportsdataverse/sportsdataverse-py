@@ -13721,6 +13721,30 @@
   test: tests/nba/test_nba_playoff_series.py::test_a_zero_minute_cameo_with_a_stat_counts_as_played
   expected: kill
   note: A 0.0-minute cameo with a stat (ESPN lists a dozen a season) would drop out of the games and the totals.
+
+- id: bb-playoff-series-key-by-venue-hi
+  group: bb-playoff-series
+  finding: bb-d43-playoff-series
+  file: sportsdataverse/_common/playoff_series.py
+  snippet: '    hi = pl.max_horizontal(pl.col("home_id", "away_id").cast(pl.Int64))'
+  mutant: '    hi = pl.col("away_id").cast(pl.Int64)'
+  test: tests/nba/test_nba_playoff_series.py::test_nba_2025_bracket_and_finals
+  expected: kill
+  note: >-
+    The series key's upper id would follow the venue, so a series would split by who hosted. The
+    lo half has its own row (bb-playoff-series-key-by-venue). N6 of the #1361 review.
+
+- id: bb-playoff-series-ids-order-as-numbers
+  group: bb-playoff-series
+  finding: bb-d43-playoff-series
+  file: sportsdataverse/_common/playoff_series.py
+  snippet: "    lo = pl.min_horizontal(pl.col(\"home_id\", \"away_id\").cast(pl.Int64))\n    hi = pl.max_horizontal(pl.col(\"home_id\", \"away_id\").cast(pl.Int64))"
+  mutant: "    lo = pl.min_horizontal(pl.col(\"home_id\", \"away_id\"))\n    hi = pl.max_horizontal(pl.col(\"home_id\", \"away_id\"))"
+  test: tests/nba/test_nba_playoff_series.py::test_string_team_ids_order_as_numbers_in_the_series_id
+  expected: kill
+  note: >-
+    A String id release would order "9" above "10", so the series id would name the teams in the
+    other order. N6 of the #1361 review.
 # --- CFB adjusted EPA: one garbage-time rule for the fit and a team's own EPA (A3) ----------------
 - id: cfb-adjusted-epa-fit-margin-rule
   group: cfb-adjustment

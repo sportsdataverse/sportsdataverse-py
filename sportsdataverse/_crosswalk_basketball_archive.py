@@ -25,7 +25,9 @@ Matching, in order:
    on normalized name, tie-broken by jersey, with
    :func:`~sportsdataverse._common_crosswalk_basketball.fuzzy_match`. A name the
    two sources write in a different word order (ESPN "Yang Hansen", Stats "Hansen
-   Yang") pairs in a last tier when no other leftover on either side has those words. The
+   Yang") pairs in a last tier when no other leftover on either side has those words. An
+   ESPN athlete the two sources name differently (ESPN "Ronald Murray", Stats "Flip Murray")
+   takes the Stats name from an alias table keyed by ESPN athlete id. The
    per-game pairs are then voted into one row per ESPN athlete per team.
 
 Exhibition sides (All-Star, Rising Stars, ``TEAM SPOON``...) are dropped from the
@@ -86,6 +88,20 @@ _TEAM_PAIR_FLOOR = 0.5
 _ROSTER_PAIR_FLOOR = 5
 
 _MATCH_KEYS = "game_id+team+name+jersey"
+
+# ESPN athletes whose stats.nba name no tier pairs (exact, Jaro-Winkler, word order), mapped to the
+# stats name's normalize_name() key. Keyed by ESPN athlete id, not name, so a namesake keeps their own key;
+# the key still pairs only inside a (game, team) block. Found in the 2002-2027 rebuild's unmatched list.
+_ESPN_NAME_ALIASES = {
+    "1713": "nene hilario",  # ESPN "Nene"
+    "1777": "flip murray",  # ESPN "Ronald Murray"
+    "2447": "vassilis spanoulis",  # ESPN "Vasileios Spanoulis"
+    "2450": "dj mbenga",  # ESPN "Didier Ilunga-Mbenga"
+    "6546": "gustavo ayon",  # ESPN "Gustavo Alfonso Ayon"
+    "6636": "viacheslav kravtsov",  # ESPN "Slava Kravtsov"
+    "2585629": "gigi datome",  # ESPN "Luigi Datome"
+    "4065836": "omari spellman",  # ESPN "Omari Rasulala Spellman"
+}
 
 
 def _load_json(path: Path) -> Any:
@@ -468,22 +484,30 @@ def _player_crosswalk(
             pl.col("athlete_position").cast(pl.Utf8).alias("espn_position"),
         )
         .filter(pl.col("espn_athlete_id").is_not_null() & pl.col("espn_team_id").is_not_null())
-        .join(espn_games.select("espn_game_id", "game_date"), on="espn_game_id", how="left")
+        .join(espn_games.select("espn_game_id", "game_date"), on="espn_game_id", how="left", maintain_order="left")
     )
 
     # Matched games -> block per (ESPN game, ESPN team); the Stats side reaches it through the team pairs.
+    # fuzzy_match consumes each block's rows greedily in frame order, so every join below keeps the
+    # left frame's order: the same inputs always give the same pairs.
     matched = schedule_xwalk.filter(pl.col("match_method") == "both").select("espn_game_id", f"{p}_game_id")
     to_espn = pairs.select(f"{p}_team_id", "espn_team_id")
     block = pl.concat_str([pl.col("espn_game_id"), pl.col("espn_team_id").cast(pl.Utf8)], separator="|")
-    left = espn.join(matched, on="espn_game_id").with_columns(block.alias("block"))
+    left = espn.join(matched, on="espn_game_id", maintain_order="left").with_columns(block.alias("block"))
+    left_keys = [
+        _ESPN_NAME_ALIASES.get(aid) or normalize_name(name)
+        for aid, name in zip(left["espn_athlete_id"].to_list(), left["espn_full_name"].to_list(), strict=True)
+    ]
     left = left.select(
         "block",
         "espn_team_id",
         pl.col("espn_athlete_id").alias("id"),
-        pl.Series("name_key", [normalize_name(v) for v in left["espn_full_name"].to_list()], dtype=pl.Utf8),
+        pl.Series("name_key", left_keys, dtype=pl.Utf8),
         pl.col("espn_jersey").alias("jersey"),
     )
-    right = stats_players.join(matched, on=f"{p}_game_id").join(to_espn, on=f"{p}_team_id")
+    right = stats_players.join(matched, on=f"{p}_game_id", maintain_order="left").join(
+        to_espn, on=f"{p}_team_id", maintain_order="left"
+    )
     right = right.select(
         block.alias("block"),
         pl.col(pid).alias("id"),
@@ -494,18 +518,23 @@ def _player_crosswalk(
     keys = ["espn_team_id", "espn_athlete_id"]
     best = vote_block_matches(left, right, min_confidence).rename({"right_id": pid})
 
-    latest_espn = espn.sort("game_date", nulls_last=False).unique(keys, keep="last", maintain_order=False)
+    # stable sorts: "last" is the last game, and the feed's order among rows of one date
+    latest_espn = espn.sort("game_date", nulls_last=False, maintain_order=True).unique(
+        keys, keep="last", maintain_order=True
+    )
     stats_latest = (
-        stats_players.join(stats_games.select(f"{p}_game_id", "game_date"), on=f"{p}_game_id", how="left")
-        .join(to_espn, on=f"{p}_team_id")
-        .sort("game_date", nulls_last=False)
-        .unique([pid, "espn_team_id"], keep="last")
+        stats_players.join(
+            stats_games.select(f"{p}_game_id", "game_date"), on=f"{p}_game_id", how="left", maintain_order="left"
+        )
+        .join(to_espn, on=f"{p}_team_id", maintain_order="left")
+        .sort("game_date", nulls_last=False, maintain_order=True)
+        .unique([pid, "espn_team_id"], keep="last", maintain_order=True)
         .select(pid, "espn_team_id", pname, pjersey, ppos)
     )
     assert best.schema[pid] == stats_latest.schema[pid], f"{pid} dtype mismatch"
     out = (
-        latest_espn.join(best, on=keys, how="left")
-        .join(stats_latest, on=[pid, "espn_team_id"], how="left")
+        latest_espn.join(best, on=keys, how="left", maintain_order="left")
+        .join(stats_latest, on=[pid, "espn_team_id"], how="left", maintain_order="left")
         .with_columns(
             pl.lit(season, dtype=pl.Int32).alias("season"),
             pl.col("espn_full_name")
@@ -627,7 +656,11 @@ def vote_block_matches(left: pl.DataFrame, right: pl.DataFrame, min_confidence: 
                 "match_confidence": pl.Float64,
             }
         )
-    ).join(left.select("block", pl.col("id").alias("left_id"), "espn_team_id"), on=["block", "left_id"])
+    ).join(
+        left.select("block", pl.col("id").alias("left_id"), "espn_team_id"),
+        on=["block", "left_id"],
+        maintain_order="left",
+    )
 
     # Denominator = games where the athlete matched anyone, so the score is agreement, not presence.
     games_seen = (

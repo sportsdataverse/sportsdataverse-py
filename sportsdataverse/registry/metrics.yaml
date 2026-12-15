@@ -211,6 +211,26 @@
   qualifier: targets
   glossary_slug: null
   variants: {}
+- key: comppct
+  label: Completion %
+  short: Cmp %
+  axis: Completion rate (%)
+  format: pct1
+  polarity: higher
+  family: efficiency
+  qualifier: dropbacks
+  glossary_slug: null
+  variants: {}
+- key: cpoe
+  label: CPOE
+  short: CPOE
+  axis: Completion % over expected
+  format: num1
+  polarity: higher
+  family: efficiency
+  qualifier: dropbacks
+  glossary_slug: null
+  variants: {}
 
 # --- explosiveness --------------------------------------------------------
 - key: explosive
@@ -360,6 +380,26 @@
   polarity: higher
   family: volume
   qualifier: null
+  glossary_slug: null
+  variants: {}
+- key: passing_td
+  label: Passing TDs
+  short: Pass TD
+  axis: Passing touchdowns
+  format: int
+  polarity: higher
+  family: volume
+  qualifier: dropbacks
+  glossary_slug: null
+  variants: {}
+- key: pass_int
+  label: Interceptions
+  short: INT
+  axis: Interceptions thrown
+  format: int
+  polarity: lower
+  family: volume
+  qualifier: dropbacks
   glossary_slug: null
   variants: {}
 

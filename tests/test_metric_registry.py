@@ -126,6 +126,20 @@ def test_resolve_splits_side_phase_and_suffix():
     assert resolve("EPAplay")["side"] is None
 
 
+def test_the_passing_table_columns_resolve():
+    """cfb.passing and nfl.passing carry these columns (comppct 0-1; nfl cpoe in percentage points)."""
+    got = {
+        c: (resolve(c)["key"], resolve(c)["format"], resolve(c)["polarity"])
+        for c in ("comppct", "cpoe", "passing_td", "pass_int_rank")
+    }
+    assert got == {
+        "comppct": ("comppct", "pct1", "higher"),
+        "cpoe": ("cpoe", "num1", "higher"),
+        "passing_td": ("passing_td", "int", "higher"),
+        "pass_int_rank": ("pass_int", "int", "lower"),
+    }
+
+
 def test_def_flips_polarity_and_a_margin_is_always_higher():
     assert resolve("third_down_distance_def")["polarity"] == "higher"
     assert resolve("havoc_off")["polarity"] == "lower"

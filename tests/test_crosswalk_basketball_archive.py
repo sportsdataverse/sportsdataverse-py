@@ -146,6 +146,34 @@ def test_name_written_in_the_other_order_matches() -> None:
     assert others["match_method"].unique().to_list() == ["exact_name"]
 
 
+@pytest.mark.parametrize(("espn_id", "matched"), [(1777, True), (1966, False)])
+def test_espn_name_alias_pairs_only_its_own_athlete(espn_id: int, matched: bool) -> None:
+    """ESPN "Ronald Murray" (1777) is Stats' "Flip Murray": no name tier pairs them, the alias does.
+
+    The alias is keyed by ESPN athlete id, so the same rename on another athlete stays unmatched.
+    """
+    schedule, rosters = _espn("nba")
+    lebron = pl.col("athlete_id") == 1966
+    rosters = rosters.with_columns(
+        pl.when(lebron).then(pl.lit(espn_id, dtype=pl.Int32)).otherwise(pl.col("athlete_id")).alias("athlete_id"),
+        pl.when(lebron)
+        .then(pl.lit("Ronald Murray"))
+        .otherwise(pl.col("athlete_display_name"))
+        .alias("athlete_display_name"),
+    )
+    stats = read_stats_archive(F / "nba_stats" / "json", "nba", 2015)
+    stats["players"] = stats["players"].with_columns(
+        pl.when(pl.col("nba_player_id") == "2544")
+        .then(pl.lit("Flip Murray"))
+        .otherwise(pl.col("nba_player_name"))
+        .alias("nba_player_name")
+    )
+    player = build_archive_crosswalks("nba", 2015, schedule, rosters, stats)["player"]
+    row = player.filter(pl.col("espn_athlete_id") == str(espn_id))
+    expected = [("2544", "exact_name")] if matched else [(None, "unmatched")]
+    assert row.select("nba_player_id", "match_method").rows() == expected
+
+
 def test_name_order_tier_needs_one_open_candidate_with_two_tokens() -> None:
     """The order-free tier only takes a unique leftover pair, and never a one-word name."""
     left = pl.DataFrame(
