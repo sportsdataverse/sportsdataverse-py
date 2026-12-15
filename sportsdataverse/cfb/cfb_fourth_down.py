@@ -83,6 +83,7 @@ from sportsdataverse.cfb.model_vars import (
     CFB_MODEL_ERA_CUTS,
     _cfb_touchback_yardline_np,
     ep_class_to_score_mapping,
+    _ep_features_for,
 )
 from sportsdataverse.cfb.cfb_wp_overtime import (
     adjust_wp as _adjust_wp,
@@ -337,7 +338,8 @@ def _predict_ep(state: pd.DataFrame) -> np.ndarray:
             "down_4": (down == 4).astype(int),
             "pos_score_diff_start": state["pos_score_diff_start"].to_numpy().astype(float),
         }
-    )[EP_FEATURES]
+    )
+    X = _ep_features_for(X, state["period"].to_numpy(), EP_FEATURES)
     probs = _ep_model.predict(DMatrix(X))
     if probs.ndim == 1:
         probs = probs.reshape(-1, len(_EP_SCORES))

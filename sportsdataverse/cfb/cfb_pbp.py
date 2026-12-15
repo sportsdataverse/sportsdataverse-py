@@ -735,6 +735,7 @@ from sportsdataverse.cfb.model_vars import (
     end_change_vec,
     ep_class_to_score_mapping,
     ep_end_columns,
+    _ep_features_for,
     ep_final_names,
     ep_start_columns,
     ep_start_touchback_columns,
@@ -10054,7 +10055,9 @@ class CFBPlayProcess(object):
         start_touchback_data.columns = ep_final_names
         # self.logger.info(start_data.iloc[[36]].to_json(orient="records"))
 
-        dtest_start_touchback = DMatrix(start_touchback_data)
+        dtest_start_touchback = DMatrix(
+            _ep_features_for(start_touchback_data, play_df["period"], ep_model.feature_names)
+        )
         EP_start_touchback_parts = ep_model.predict(dtest_start_touchback)
         EP_start_touchback = self.__calculate_ep_exp_val(EP_start_touchback_parts)
 
@@ -10062,7 +10065,7 @@ class CFBPlayProcess(object):
         start_data.columns = ep_final_names
         # self.logger.info(start_data.iloc[[36]].to_json(orient="records"))
 
-        dtest_start = DMatrix(start_data)
+        dtest_start = DMatrix(_ep_features_for(start_data, play_df["period"], ep_model.feature_names))
         EP_start_parts = ep_model.predict(dtest_start)
         EP_start = self.__calculate_ep_exp_val(EP_start_parts)
 
@@ -10261,7 +10264,8 @@ class CFBPlayProcess(object):
         end_data = play_df[ep_end_columns]
         end_data.columns = ep_final_names
         # self.logger.info(end_data.iloc[[36]].to_json(orient="records"))
-        dtest_end = DMatrix(end_data)
+        # the end state's half is the play's own: a play that ends a half keeps its period
+        dtest_end = DMatrix(_ep_features_for(end_data, play_df["period"], ep_model.feature_names))
         EP_end_parts = ep_model.predict(dtest_end)
 
         EP_end = self.__calculate_ep_exp_val(EP_end_parts)
@@ -10352,7 +10356,9 @@ class CFBPlayProcess(object):
             pl.col("pos_score_diff_end"),
         )
         cf_data.columns = ep_final_names
-        EP_penalty_cf_parts = ep_model.predict(DMatrix(cf_data))
+        EP_penalty_cf_parts = ep_model.predict(
+            DMatrix(_ep_features_for(cf_data, play_df["period"], ep_model.feature_names))
+        )
         EP_penalty_cf = self.__calculate_ep_exp_val(EP_penalty_cf_parts)
 
         # Overtime has no clock, so the EP model reads every overtime snap as the last of a half (about 1.6
@@ -11232,6 +11238,7 @@ class CFBPlayProcess(object):
             "_diff",
         )
         features.columns = ep_final_names
+        features = _ep_features_for(features, spot["period"], ep_model.feature_names)
         ep = pl.Series("_ep", self.__calculate_ep_exp_val(ep_model.predict(DMatrix(features))), dtype=pl.Float64)
         fixed = spot.with_columns(ep).select(
             "_qb_row",

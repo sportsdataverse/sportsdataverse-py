@@ -73,6 +73,7 @@ from sportsdataverse.cfb.model_vars import (
     OT_SHOOTOUT_FROM_PERIOD,
     cfb_touchback_yardline_expr,
     ep_class_to_score_mapping,
+    ep_half_feature,
 )
 
 if TYPE_CHECKING:
@@ -374,6 +375,8 @@ def _ep_features(df: pl.DataFrame) -> pl.DataFrame:
         pl.col("_dist").cast(pl.Float64).alias("distance"),
         *[(pl.col("_down") == d).cast(pl.Float64).alias(f"down_{d}") for d in (1, 2, 3, 4)],
         pl.col("_psd").cast(pl.Float64).alias("pos_score_diff_start"),
+        # read only by a booster whose card lists it (cfbfastR-cfb-data ACC-2026-0311)
+        (pl.col("period") >= 3).cast(pl.Float64).alias(ep_half_feature),
     )
 
 

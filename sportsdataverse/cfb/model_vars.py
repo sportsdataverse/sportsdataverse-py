@@ -92,6 +92,53 @@ ep_final_names = [
     "down_4",
     "pos_score_diff_start",
 ]
+#: The EP half feature (cfbfastR-cfb-data ACC-2026-0311): 1 from the third period on, overtime
+#: included, else 0. ``TimeSecsRem`` is the seconds left in the half, so without it the last two
+#: minutes of Q2 and of Q4 read as one state. The bundled 8-feature ``ep_model`` does not read it;
+#: a booster whose ``feature_names`` list it gets it from :func:`_ep_features_for`.
+ep_half_feature = "is_second_half"
+
+
+def _ep_features_for(features: Any, period: Any, feature_names: Any) -> Any:
+    """Lay the EP feature frame out for one booster: the shipped 8 features, or those plus the half.
+
+    Every EP call site builds the 8 ``ep_final_names`` columns and passes them through here, so the
+    package scores the bundled booster and a booster trained with ``is_second_half`` alike: the
+    booster's own ``feature_names`` decide what it is fed.
+
+    Args:
+        features: polars or pandas frame whose columns are ``ep_final_names``.
+        period: each row's period (the state's own quarter; overtime is 5 and up), array-like.
+            A null period leaves the half feature missing.
+        feature_names: the booster's ``feature_names``; ``None`` returns ``features`` unchanged.
+
+    Returns:
+        A frame of the same type whose columns are exactly ``feature_names``.
+
+    Raises:
+        ValueError: When the booster asks for a feature this builder does not make.
+
+    Example:
+        Quick start::
+
+            X = _ep_features_for(X8, play_df["period"], ep_model.feature_names)
+    """
+    if feature_names is None:
+        return features
+    names = list(feature_names)
+    unknown = [n for n in names if n not in ep_final_names and n != ep_half_feature]
+    if unknown:
+        raise ValueError(f"the EP booster asks for features this package does not build: {unknown}")
+    if ep_half_feature in names:
+        p = np.asarray(period, dtype=np.float64)
+        half = np.where(np.isnan(p), np.nan, (p >= 3).astype(np.float64))
+        if isinstance(features, pl.DataFrame):
+            features = features.with_columns(pl.Series(ep_half_feature, half, dtype=pl.Float64))
+        else:
+            features = features.assign(**{ep_half_feature: half})
+    return features.select(names) if isinstance(features, pl.DataFrame) else features[names]
+
+
 wp_final_names = [
     "pos_team_receives_2H_kickoff",
     "spread_time",

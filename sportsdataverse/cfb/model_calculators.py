@@ -20,6 +20,7 @@ import xgboost
 from xgboost import DMatrix
 
 from sportsdataverse.cfb.model_cards import card_era_contract, card_features
+from sportsdataverse.cfb.model_vars import ep_half_feature
 
 __all__ = [
     "calculate_completion_probability",
@@ -126,6 +127,13 @@ def normalize_pbp_columns(df: pl.DataFrame, model: str) -> pl.DataFrame:
                     if c not in out.columns  # never overwrite a caller's column
                 ]
             )
+
+    # The EP half feature (cfbfastR-cfb-data ACC-2026-0311) is derived from the period the same way,
+    # and only when the card asks for it: the bundled 8-feature EP card does not.
+    if ep_half_feature in card_features(model) and ep_half_feature not in out.columns:
+        period = next((c for c in ("period", "start.period") if c in out.columns), None)
+        if period is not None:
+            out = out.with_columns((pl.col(period).cast(pl.Float64) >= 3).cast(pl.Float64).alias(ep_half_feature))
     return out
 
 

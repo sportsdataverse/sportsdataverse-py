@@ -394,7 +394,12 @@ def _naive_wp(state: pl.DataFrame, second: np.ndarray | None = None) -> np.ndarr
     from xgboost import DMatrix
 
     from sportsdataverse.cfb.cfb_pbp import ep_model, wp_naive_model
-    from sportsdataverse.cfb.model_vars import ep_class_to_score_mapping, ep_final_names, wp_naive_final_names
+    from sportsdataverse.cfb.model_vars import (
+        ep_class_to_score_mapping,
+        _ep_features_for,
+        ep_final_names,
+        wp_naive_final_names,
+    )
 
     s = state.with_columns(pl.all().cast(pl.Float64))
     ep_x = s.select(
@@ -405,7 +410,7 @@ def _naive_wp(state: pl.DataFrame, second: np.ndarray | None = None) -> np.ndarr
         pl.col("score_diff").alias("pos_score_diff_start"),
     )
     assert ep_x.columns == ep_final_names
-    probs = ep_model.predict(DMatrix(ep_x))
+    probs = ep_model.predict(DMatrix(_ep_features_for(ep_x, s["period"], ep_model.feature_names)))
     ep = probs @ np.array([ep_class_to_score_mapping[k] for k in range(probs.shape[1])], dtype=np.float64)
     wp_x = s.with_columns(pl.Series("_ep", ep)).select(
         pl.col("r2k").alias("pos_team_receives_2H_kickoff"),
