@@ -137,6 +137,8 @@ def _game_sums(sc: pl.DataFrame) -> pl.DataFrame:
             .agg(
                 drives=pl.len(),
                 **{f"{m}__num": v.sum() for m, (v, _) in _DRIVE_METRICS.items()},
+                # each its own denominator: a drive whose first snap has no spot has no start
+                **{f"{m}__den": v.is_not_null().sum() for m, (v, _) in _DRIVE_METRICS.items()},
             )
         )
         agg = []
@@ -150,7 +152,7 @@ def _game_sums(sc: pl.DataFrame) -> pl.DataFrame:
             .rename({team: "team", opp: "opponent"})
             .with_columns(side=pl.lit(side))
         )
-    return pl.concat(parts).with_columns(**{f"{m}__den": pl.col("drives") for m in _DRIVE_METRICS})
+    return pl.concat(parts)
 
 
 def _rate(num: str, den: str) -> pl.Expr:
@@ -223,8 +225,8 @@ def nfl_team_week_profile(
             and season type wanted (season to date runs through the postseason weeks). Needs ``season``, ``week``,
             ``season_type``, ``game_id``, ``play_id``, ``posteam``, ``defteam``, ``play_type``, ``epa``,
             ``success``, ``down``, ``yards_gained``, ``cpoe``, ``wp``, ``half_seconds_remaining``,
-            ``game_seconds_remaining``, ``fixed_drive``, ``yardline_100``, ``xpass``, ``shotgun`` and
-            ``no_huddle``.
+            ``game_seconds_remaining``, ``fixed_drive``, ``yardline_100``, ``xpass``, ``qb_dropback``,
+            ``shotgun`` and ``no_huddle``.
         return_as_pandas: Return a pandas ``DataFrame`` instead of polars.
 
     Returns:
@@ -265,5 +267,11 @@ def nfl_team_week_profile(
     missing = [c for c in _REQUIRED if c not in df.columns]
     if missing:
         raise KeyError(f"nfl_team_week_profile: plays are missing required columns {missing}")
+    repeated = df.filter(df.select("game_id", "play_id").is_duplicated())
+    if repeated.height:
+        # a game given twice with the same ids would be summed into one game, doubling it
+        raise ValueError(
+            f"nfl_team_week_profile: repeated (game_id, play_id) plays, e.g. {repeated.row(0, named=True)['game_id']}"
+        )
     out = _profile(_game_sums(_scrimmage(df)))
     return out.to_pandas() if return_as_pandas else out

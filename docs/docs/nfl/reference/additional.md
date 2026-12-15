@@ -174,7 +174,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [get_punt_wp](additional/models-and-calculators-10.md#get_punt_wp) | Expected win probability of punting on 4th down (nfl4th `get_punt_wp`). |
 | [home_team_roof](additional/models-and-calculators-10.md#home_team_roof) | The roof of *team*'s home stadium in *season*, from `NFL_HOME_ROOF_BY_SEASON`. |
 | [load_nfl_fp_curve](additional/models-and-calculators-10.md#load_nfl_fp_curve) | Load the bundled NFL EP-by-yardline curve (no network). |
-| [nfl_adjusted_breakdowns](additional/models-and-calculators-10.md#nfl_adjusted_breakdowns) | Season opponent-adjusted NFL team breakdowns, shrunk toward the league mean for display. |
+| [nfl_adjusted_breakdowns](additional/models-and-calculators-10.md#nfl_adjusted_breakdowns) | Season NFL team breakdowns, raw and shrunk toward the league mean for display; every `_adj` is null. |
 | [nfl_adjusted_epa_ledger](additional/models-and-calculators-11.md#nfl_adjusted_epa_ledger) | A team's season opponent-adjusted net EPA per play, game by game, for the NFL. |
 | [nfl_compute_results](additional/models-and-calculators-11.md#nfl_compute_results) | Compute NFL game results for one week of a season simulation. |
 | [nfl_draft_projection](additional/models-and-calculators-11.md#nfl_draft_projection) | Draft outcome projection for one draft class. |

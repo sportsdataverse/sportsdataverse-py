@@ -117,7 +117,7 @@ def nfl_adjusted_breakdowns(
     metrics: Sequence[str] | None = None,
     return_as_pandas: bool = False,
 ) -> pl.DataFrame | pd.DataFrame:
-    """Season opponent-adjusted NFL team breakdowns, shrunk toward the league mean for display.
+    """Season NFL team breakdowns, raw and shrunk toward the league mean for display; every ``_adj`` is null.
 
     :func:`sportsdataverse.cfb.cfb_adjusted_breakdowns` on an NFL frame: each breakdown is a slice of the pass and
     run plays that are not garbage time by the score-margin rule and a response (EPA, the success flag or the

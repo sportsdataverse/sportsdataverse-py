@@ -158,6 +158,36 @@ def test_a_game_given_twice_raises(plays: pl.DataFrame) -> None:
         nfl_team_week_profile(pl.concat([once, once.with_columns(game_id=pl.col("game_id") + "_dup")]))
 
 
+def test_the_same_plays_given_twice_raise(plays: pl.DataFrame) -> None:
+    with pytest.raises(ValueError, match="repeated"):
+        nfl_team_week_profile(pl.concat([plays, plays.filter(pl.col("week") == 1)]))
+
+
+def test_a_drive_with_no_start_spot_is_not_a_start(plays: pl.DataFrame, prof: pl.DataFrame) -> None:
+    """A drive whose first snap has no yardline_100 counts in epa_per_drive, not in drive_start_yardline_100."""
+    sc = plays.filter(_SCRIMMAGE).sort("game_id", "play_id")
+    first = sc.group_by("game_id", "fixed_drive", maintain_order=True).agg(pl.col("play_id").first())
+    gid, drive, pid = (
+        sc.join(first, on=["game_id", "fixed_drive", "play_id"]).select("game_id", "fixed_drive", "play_id").row(0)
+    )
+    blank = plays.with_columns(
+        yardline_100=pl.when((pl.col("game_id") == gid) & (pl.col("play_id") == pid))
+        .then(None)
+        .otherwise(pl.col("yardline_100"))
+    )
+    out = nfl_team_week_profile(blank)
+    team = sc.filter((pl.col("game_id") == gid) & (pl.col("play_id") == pid))["posteam"].item()
+    key = (pl.col("game_id") == gid) & (pl.col("team") == team) & (pl.col("side") == "off")
+    starts = (
+        sc.filter((pl.col("game_id") == gid) & (pl.col("posteam") == team))
+        .group_by("fixed_drive")
+        .agg(pl.col("yardline_100").first(), pl.col("play_id").first())
+        .filter(pl.col("fixed_drive") != drive)
+    )
+    assert out.filter(key)["drive_start_yardline_100"].item() == pytest.approx(starts["yardline_100"].mean())
+    assert out.filter(key)["epa_per_drive"].item() == prof.filter(key)["epa_per_drive"].item()
+
+
 def test_neutral_window_excludes_late_half_and_lopsided_snaps(plays: pl.DataFrame, prof: pl.DataFrame) -> None:
     """Flip every non-neutral snap to a pass: the neutral tendencies do not move and the all-plays ones do."""
     outside = _SCRIMMAGE & ~_NEUTRAL

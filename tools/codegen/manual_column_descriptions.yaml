@@ -91682,8 +91682,9 @@ nfl_special_teams_phase:
   st_epa_per_game: 'Special-teams EPA per game: the sum of the four phases'' per-game values (a phase with no opportunities
     adds 0). Field goals are not included.'
   st_rank: Rank of st_epa_per_game (highest = 1, ties averaged).
-  fg_att: 'Field-goal attempts rated: attempts outside garbage time with EPA and a kicker id. An attempt tried
-    before fourth down, where nfl_model_pbp has no fg_make_prob, is scored with the same bundled field-goal model.'
+  fg_att: 'Field-goal attempts rated: attempts outside garbage time with EPA, a kicker id and a make probability.
+    An attempt tried before fourth down, where nfl_model_pbp has no fg_make_prob, is scored with the same bundled
+    field-goal model when it has a spot and a season; if that model cannot load it stays unrated (with a warning).'
   fg_moe_raw: 'Raw field-goal makes over expected per attempt: mean of fg_made minus fg_make_prob over the team''s rated attempts.'
   fg_moe_shrunk: 'Display value: each kicker''s makes over expected per attempt shrunk toward the season''s league mean with
     a beta-binomial prior of 116.0 attempts (n / (n + 116.0)), averaged over the team''s kickers by attempts.'
@@ -91798,8 +91799,10 @@ nfl_team_week_profile:
     drive (sum of the drive''s scrimmage-play EPA); null in the first game.'
   epa_per_drive_std_rank: 'Rank of epa_per_drive_std among that week''s rows of the same side (1 = best: offense highest,
     defense lowest; ties share the lower rank).'
-  drive_start_yardline_100: 'This game: mean yards from the opponent''s end zone at the drive''s first scrimmage snap.'
+  drive_start_yardline_100: 'This game: mean yards to the end zone the offense attacks at the drive''s first scrimmage
+    snap, over drives whose first snap has a spot (on a def row, the opposing offense''s distance).'
   drive_start_yardline_100_std: 'Season to date entering the game (strictly earlier weeks, numerators and denominators summed):
-    mean yards from the opponent''s end zone at the drive''s first scrimmage snap; null in the first game.'
+    mean yards to the end zone the offense attacks at the drive''s first scrimmage snap (on a def row, the opposing
+    offense''s distance); null in the first game.'
   drive_start_yardline_100_std_rank: 'Rank of drive_start_yardline_100_std among that week''s rows of the same side (1 = best:
     offense lowest, defense highest; ties share the lower rank).'

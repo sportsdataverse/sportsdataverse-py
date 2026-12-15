@@ -19,7 +19,8 @@ garbage-time rule is the college one, as :func:`sportsdataverse.nfl.nfl_adjusted
 ``nfl_model_pbp`` scores ``fg_make_prob`` in its fourth-down block, so it is null on a field goal tried on first,
 second or third down: the end-of-half and walk-off kicks (2024: 103 of 1,166 attempts). Those are scored here
 with the same bundled field-goal model on the same inputs (spot, roof, era), which reproduces the column exactly
-on every fourth-down attempt, so every attempt is rated.
+on every fourth-down attempt. An attempt with no spot or season, or any attempt when the model cannot load
+(which warns), stays unrated.
 """
 
 from __future__ import annotations

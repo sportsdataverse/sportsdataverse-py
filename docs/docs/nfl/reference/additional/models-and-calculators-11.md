@@ -712,7 +712,7 @@ One row per team, keyed by the nflverse abbreviation in both `team_id` and `pos_
 | `kick_return_rank` | Float64 | Rank of kick_return_epa_shrunk (highest = 1, ties averaged). |
 | `st_epa_per_game` | Float64 | Special-teams EPA per game: the sum of the four phases' per-game values (a phase with no opportunities adds 0). Field goals are not included. |
 | `st_rank` | Float64 | Rank of st_epa_per_game (highest = 1, ties averaged). |
-| `fg_att` | Int64 | Field-goal attempts rated: attempts outside garbage time with EPA and a kicker id. An attempt tried before fourth down, where nfl_model_pbp has no fg_make_prob, is scored with the same bundled field-goal model. |
+| `fg_att` | Int64 | Field-goal attempts rated: attempts outside garbage time with EPA, a kicker id and a make probability. An attempt tried before fourth down, where nfl_model_pbp has no fg_make_prob, is scored with the same bundled field-goal model when it has a spot and a season; if that model cannot load it stays unrated (with a warning). |
 | `fg_moe_raw` | Float64 | Raw field-goal makes over expected per attempt: mean of fg_made minus fg_make_prob over the team's rated attempts. |
 | `fg_moe_shrunk` | Float64 | Display value: each kicker's makes over expected per attempt shrunk toward the season's league mean with a beta-binomial prior of 116.0 attempts (n / (n + 116.0)), averaged over the team's kickers by attempts. |
 | `fg_rank` | Float64 | Rank of fg_moe_shrunk (highest = 1, ties averaged). |
@@ -751,7 +751,7 @@ league rank. See the module docstring for the definitions.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `plays` | `DataFrame \| DataFrame` |  | One NFL season of nflverse-schema play-by-play (`nfl_model_pbp`), polars or pandas, every play type and season type wanted (season to date runs through the postseason weeks). Needs `season`, `week`, `season_type`, `game_id`, `play_id`, `posteam`, `defteam`, `play_type`, `epa`, `success`, `down`, `yards_gained`, `cpoe`, `wp`, `half_seconds_remaining`, `game_seconds_remaining`, `fixed_drive`, `yardline_100`, `xpass`, `shotgun` and `no_huddle`. |
+| `plays` | `DataFrame \| DataFrame` |  | One NFL season of nflverse-schema play-by-play (`nfl_model_pbp`), polars or pandas, every play type and season type wanted (season to date runs through the postseason weeks). Needs `season`, `week`, `season_type`, `game_id`, `play_id`, `posteam`, `defteam`, `play_type`, `epa`, `success`, `down`, `yards_gained`, `cpoe`, `wp`, `half_seconds_remaining`, `game_seconds_remaining`, `fixed_drive`, `yardline_100`, `xpass`, `qb_dropback`, `shotgun` and `no_huddle`. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas `DataFrame` instead of polars. |
 
 **Returns**
@@ -828,8 +828,8 @@ One row per (game, team, side), sorted by `season`, `week`, `game_id`, `side`, `
 | `epa_per_drive` | Float64 | This game: EPA per drive (sum of the drive's scrimmage-play EPA). |
 | `epa_per_drive_std` | Float64 | Season to date entering the game (strictly earlier weeks, numerators and denominators summed): EPA per drive (sum of the drive's scrimmage-play EPA); null in the first game. |
 | `epa_per_drive_std_rank` | Int64 | Rank of epa_per_drive_std among that week's rows of the same side (1 = best: offense highest, defense lowest; ties share the lower rank). |
-| `drive_start_yardline_100` | Float64 | This game: mean yards from the opponent's end zone at the drive's first scrimmage snap. |
-| `drive_start_yardline_100_std` | Float64 | Season to date entering the game (strictly earlier weeks, numerators and denominators summed): mean yards from the opponent's end zone at the drive's first scrimmage snap; null in the first game. |
+| `drive_start_yardline_100` | Float64 | This game: mean yards to the end zone the offense attacks at the drive's first scrimmage snap, over drives whose first snap has a spot (on a def row, the opposing offense's distance). |
+| `drive_start_yardline_100_std` | Float64 | Season to date entering the game (strictly earlier weeks, numerators and denominators summed): mean yards to the end zone the offense attacks at the drive's first scrimmage snap (on a def row, the opposing offense's distance); null in the first game. |
 | `drive_start_yardline_100_std_rank` | Int64 | Rank of drive_start_yardline_100_std among that week's rows of the same side (1 = best: offense lowest, defense highest; ties share the lower rank). |
 
 **Raises**
