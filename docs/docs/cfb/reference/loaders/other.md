@@ -72,7 +72,7 @@ ESPN's college football injury list as captured daily (a few days missed): one r
 | `team_id` | Int64 | ESPN team id (Int64; joins to the ESPN roster and schedule assets). |
 | `team_display_name` | String | Team's full display name on ESPN (e.g. Florida Gators). |
 | `injury_id` | Int64 | ESPN identifier of the injury record. |
-| `athlete_id` | Int64 | ESPN athlete id (Int64), recovered from the player-card link because ESPN omits athlete.id on this endpoint. |
+| `athlete_id` | Int64 | ESPN athlete id (Int64), recovered from the player-card link (or the headshot URL) because ESPN omits athlete.id on this endpoint. |
 | `athlete_display_name` | String | Athlete's full name on ESPN. |
 | `athlete_short_name` | String | Athlete's short name on ESPN (e.g. K. Jackson). |
 | `athlete_position` | String | Position abbreviation (e.g. WR, PK). |

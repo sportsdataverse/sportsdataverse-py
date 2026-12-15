@@ -26,23 +26,23 @@ _CODEGEN = _ROOT / "tools" / "codegen"
 _FIXTURES = _ROOT / "tests" / "fixtures" / "model_release_loaders"
 _BASE = "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/"
 
-# fn -> (league package, fixture file stem, first published season). Every fixture is the
-# published 2026 asset; the first seasons are the tags' oldest assets as listed on 2026-12-14.
+# fn -> (league package, fixture file stem). Every fixture is the first 3 rows of the published
+# 2026 asset. The first published season is releases.yaml's min_season; the live test reads it.
 _LOADERS = {
-    "load_cfb_injuries": ("cfb", "injuries_2026", 2026),
-    "load_nba_current_impact": ("nba", "nba_current_impact_2026", 2007),
-    "load_nba_shot_value": ("nba", "nba_shot_value_2026", 1997),
-    "load_nba_shot_xfg": ("nba", "nba_shot_xfg_2026", 1997),
-    "load_nba_tracking_value": ("nba", "nba_tracking_value_2026", 2014),
-    "load_nba_playtype": ("nba", "nba_playtype_2026", 2016),
-    "load_nba_play_context_team": ("nba", "nba_play_context_team_2026", 1997),
-    "load_nba_play_context_lineup": ("nba", "nba_play_context_lineup_2026", 1997),
-    "load_nba_play_context_player": ("nba", "nba_play_context_player_2026", 1997),
-    "load_nba_play_context_shots": ("nba", "nba_play_context_shots_2026", 1997),
-    "load_wnba_current_impact": ("wnba", "wnba_current_impact_2026", 2007),
-    "load_wnba_shot_value_players": ("wnba", "wnba_shot_value_players_2026", 1997),
-    "load_wnba_shot_value_teams": ("wnba", "wnba_shot_value_teams_2026", 1997),
-    "load_wnba_playtype_impact": ("wnba", "wnba_playtype_impact_matchup_drapm_2026", 2023),
+    "load_cfb_injuries": ("cfb", "injuries_2026"),
+    "load_nba_current_impact": ("nba", "nba_current_impact_2026"),
+    "load_nba_shot_value": ("nba", "nba_shot_value_2026"),
+    "load_nba_shot_xfg": ("nba", "nba_shot_xfg_2026"),
+    "load_nba_tracking_value": ("nba", "nba_tracking_value_2026"),
+    "load_nba_playtype": ("nba", "nba_playtype_2026"),
+    "load_nba_play_context_team": ("nba", "nba_play_context_team_2026"),
+    "load_nba_play_context_lineup": ("nba", "nba_play_context_lineup_2026"),
+    "load_nba_play_context_player": ("nba", "nba_play_context_player_2026"),
+    "load_nba_play_context_shots": ("nba", "nba_play_context_shots_2026"),
+    "load_wnba_current_impact": ("wnba", "wnba_current_impact_2026"),
+    "load_wnba_shot_value_players": ("wnba", "wnba_shot_value_players_2026"),
+    "load_wnba_shot_value_teams": ("wnba", "wnba_shot_value_teams_2026"),
+    "load_wnba_playtype_impact": ("wnba", "wnba_playtype_impact_matchup_drapm_2026"),
 }
 _LIVE_SEASON = 2026
 # The NBA tags also publish the in-progress 2026-27 season (2027); the live check reads it too.
@@ -126,10 +126,21 @@ def test_missing_season_returns_the_declared_empty_frame(fn: str, monkeypatch: p
 
 
 @pytest.mark.parametrize("fn", sorted(_LOADERS))
-def test_floor_is_the_first_published_season(fn: str) -> None:
-    assert _entry(fn)["min_season"] == _LOADERS[fn][2]
+def test_seasons_below_the_floor_raise(fn: str) -> None:
     with pytest.raises(SeasonNotFoundError):
-        getattr(_module(fn), fn)(_LOADERS[fn][2] - 1)
+        getattr(_module(fn), fn)(_entry(fn)["min_season"] - 1)
+
+
+def test_cfb_injuries_casts_string_ids_to_int64(monkeypatch: pytest.MonkeyPatch) -> None:
+    fn = "load_cfb_injuries"
+    mod = _module(fn)
+    as_str = _fixture(fn).with_columns(pl.col("team_id", "athlete_id").cast(pl.String))
+    monkeypatch.setattr(mod, "_read_release_parquet", lambda url: as_str)
+
+    out = getattr(mod, fn)(_LIVE_SEASON)
+
+    assert out.schema["team_id"] == pl.Int64
+    assert out.schema["athlete_id"] == pl.Int64
 
 
 @pytest.mark.parametrize("fn", sorted(_LOADERS))
@@ -151,9 +162,12 @@ def test_loader_is_exported(fn: str) -> None:
 
 
 @skip_if_no_live
-@pytest.mark.parametrize("fn,season", [(fn, s) for fn in sorted(_LOADERS) for s in _LIVE_SEASONS[_LOADERS[fn][0]]])
+@pytest.mark.parametrize(
+    "fn,season",
+    [(fn, s) for fn in sorted(_LOADERS) for s in sorted({_entry(fn)["min_season"], *_LIVE_SEASONS[_LOADERS[fn][0]]})],
+)
 def test_published_parquet_matches_the_declared_schema(fn: str, season: int) -> None:
-    """The real asset must load non-empty with exactly the declared columns and dtypes."""
+    """The first published season and the live seasons load non-empty with the declared columns, in order."""
     import sportsdataverse
 
     league = getattr(sportsdataverse, _LOADERS[fn][0])
@@ -161,3 +175,4 @@ def test_published_parquet_matches_the_declared_schema(fn: str, season: int) -> 
 
     assert df.height > 0, f"{fn}({season}) is empty: check the url, tag or stem"
     assert dict(df.schema) == _declared(fn)
+    assert list(df.columns) == list(_declared(fn))

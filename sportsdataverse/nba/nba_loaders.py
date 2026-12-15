@@ -4379,7 +4379,7 @@ def load_nba_current_impact(seasons, return_as_pandas: bool = False):
         |prior_weight     |Float64 |
 
     Note:
-        One row per player per weekly as_of date: the player's current impact entering that date, from the box prior and the games played before it. Filter to one as_of for a point-in-time table; never use a row whose as_of is after the decision date. Lists players whose last game is within 365 days of as_of; only regular-season games count. Season is the ending year, so 2026 is 2025-26.
+        One row per player per weekly as_of date: the player's current impact entering that date, from the box prior and the games played before it. Filter to one as_of for a point-in-time table; never use a row whose as_of is after the decision date. Lists players whose last game is within 365 days of as_of; only regular-season games count. The last rating date can fall several days before the regular season ends, so those final games are not rated. Season is the ending year, so 2026 is 2025-26.
 
     Raises:
         SeasonNotFoundError: if a requested season is below 2007.
@@ -4443,7 +4443,7 @@ def load_nba_shot_value(seasons, return_as_pandas: bool = False):
         |selection_quality     |Float64 |
 
     Note:
-        One row per shooter per season: makes and points above the shot-make model's expectation, regressed shooting talent and shot-selection quality. The shot-make booster was trained on the 2022-23 to 2024-25 regular seasons, so xfg before 2018-19 is an extrapolation; it reads the play-by-play shot label, so it credits part of the shooter's skill to the shot. Season is the ending year, so 2026 is 2025-26.
+        One row per shooter per season: makes and points above the shot-make model's expectation, regressed shooting talent and shot-selection quality. The shot-make booster was trained on the 2022-23 to 2024-25 regular seasons and its walk-forward check starts in 2018-19, so xfg before then is not validated (recentering still matches each season's make rate); it reads the play-by-play shot label, so it credits part of the shooter's skill to the shot. Season is the ending year, so 2026 is 2025-26.
 
     Raises:
         SeasonNotFoundError: if a requested season is below 1997.
@@ -4511,7 +4511,7 @@ def load_nba_shot_xfg(seasons, return_as_pandas: bool = False):
         |xpoints        |Float64 |
 
     Note:
-        One row per field-goal attempt, scored by the shot-make model (xfg, xpoints). The shot-make booster was trained on the 2022-23 to 2024-25 regular seasons, so xfg before 2018-19 is an extrapolation; it reads the play-by-play shot label, so it credits part of the shooter's skill to the shot. Season is the ending year, so 2026 is 2025-26.
+        One row per field-goal attempt, scored by the shot-make model (xfg, xpoints). The shot-make booster was trained on the 2022-23 to 2024-25 regular seasons and its walk-forward check starts in 2018-19, so xfg before then is not validated (recentering still matches each season's make rate); it reads the play-by-play shot label, so it credits part of the shooter's skill to the shot. Season is the ending year, so 2026 is 2025-26.
 
     Raises:
         SeasonNotFoundError: if a requested season is below 1997.
@@ -4766,7 +4766,7 @@ def load_nba_play_context_team(seasons, return_as_pandas: bool = False):
         |halfcourt_pts_per_100        |Float64 |
 
     Note:
-        One row per offense per season: transition and halfcourt scoring splits. Regular season only. Before 2017-18 the play-by-play blanks the score on non-scoring rows, which the garbage-time margin rule reads. Season is the ending year, so 2026 is 2025-26.
+        One row per offense per season: transition and halfcourt scoring splits. Regular season only. Before 2017-18 the feed writes 0-0 on non-scoring rows; the garbage-time margin rule reads that as a blank and keeps the running score. Season is the ending year, so 2026 is 2025-26.
 
     Raises:
         SeasonNotFoundError: if a requested season is below 1997.
@@ -4838,7 +4838,7 @@ def load_nba_play_context_lineup(seasons, return_as_pandas: bool = False):
         |freq_off_live_rebound        |Float64 |
 
     Note:
-        One row per five-player offensive lineup per season: transition and halfcourt scoring splits. Regular season only. Before 2017-18 the play-by-play blanks the score on non-scoring rows, which the garbage-time margin rule reads. Season is the ending year, so 2026 is 2025-26.
+        One row per five-player offensive lineup per season: transition and halfcourt scoring splits. Regular season only. Before 2017-18 the feed writes 0-0 on non-scoring rows; the garbage-time margin rule reads that as a blank and keeps the running score. Season is the ending year, so 2026 is 2025-26.
 
     Raises:
         SeasonNotFoundError: if a requested season is below 1997.
@@ -4910,7 +4910,7 @@ def load_nba_play_context_player(seasons, return_as_pandas: bool = False):
         |off_transition_pts_added_per_100 |Float64 |
 
     Note:
-        One row per player per offense per season: the offense's play-context splits with the player on and off the floor. Regular season only. Before 2017-18 the play-by-play blanks the score on non-scoring rows, which the garbage-time margin rule reads. Season is the ending year, so 2026 is 2025-26.
+        One row per player per offense per season: the offense's play-context splits with the player on and off the floor. Regular season only. Before 2017-18 the feed writes 0-0 on non-scoring rows; the garbage-time margin rule reads that as a blank and keeps the running score. Season is the ending year, so 2026 is 2025-26.
 
     Raises:
         SeasonNotFoundError: if a requested season is below 1997.
@@ -4975,7 +4975,7 @@ def load_nba_play_context_shots(seasons, return_as_pandas: bool = False):
         |shot_context          |String  |
 
     Note:
-        One row per shot with its play context (transition or halfcourt, putback, second chance, assisted). Regular season only. Before 2017-18 the play-by-play blanks the score on non-scoring rows, which the garbage-time margin rule reads. Season is the ending year, so 2026 is 2025-26.
+        One row per shot with its play context (transition or halfcourt, putback, second chance, assisted). Regular season only. Before 2017-18 the feed writes 0-0 on non-scoring rows; the garbage-time margin rule reads that as a blank and keeps the running score. Season is the ending year, so 2026 is 2025-26.
 
     Raises:
         SeasonNotFoundError: if a requested season is below 1997.

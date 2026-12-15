@@ -12,7 +12,7 @@ toc_max_heading_level: 2
 Release: [nba_play_context](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_play_context) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_play_context/nba_play_context_team_{season}.parquet`
 
 :::caution[Coverage]
-One row per offense per season: transition and halfcourt scoring splits. Regular season only. Before 2017-18 the play-by-play blanks the score on non-scoring rows, which the garbage-time margin rule reads. Season is the ending year, so 2026 is 2025-26.
+One row per offense per season: transition and halfcourt scoring splits. Regular season only. Before 2017-18 the feed writes 0-0 on non-scoring rows; the garbage-time margin rule reads that as a blank and keeps the running score. Season is the ending year, so 2026 is 2025-26.
 :::
 
 ### Returns {#load_nba_play_context_team-returns}
@@ -44,7 +44,7 @@ load_nba_play_context_team(seasons=2026)
 Release: [nba_play_context](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_play_context) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_play_context/nba_play_context_lineup_{season}.parquet`
 
 :::caution[Coverage]
-One row per five-player offensive lineup per season: transition and halfcourt scoring splits. Regular season only. Before 2017-18 the play-by-play blanks the score on non-scoring rows, which the garbage-time margin rule reads. Season is the ending year, so 2026 is 2025-26.
+One row per five-player offensive lineup per season: transition and halfcourt scoring splits. Regular season only. Before 2017-18 the feed writes 0-0 on non-scoring rows; the garbage-time margin rule reads that as a blank and keeps the running score. Season is the ending year, so 2026 is 2025-26.
 :::
 
 ### Returns {#load_nba_play_context_lineup-returns}
@@ -82,7 +82,7 @@ load_nba_play_context_lineup(seasons=2026)
 Release: [nba_play_context](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_play_context) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_play_context/nba_play_context_player_{season}.parquet`
 
 :::caution[Coverage]
-One row per player per offense per season: the offense's play-context splits with the player on and off the floor. Regular season only. Before 2017-18 the play-by-play blanks the score on non-scoring rows, which the garbage-time margin rule reads. Season is the ending year, so 2026 is 2025-26.
+One row per player per offense per season: the offense's play-context splits with the player on and off the floor. Regular season only. Before 2017-18 the feed writes 0-0 on non-scoring rows; the garbage-time margin rule reads that as a blank and keeps the running score. Season is the ending year, so 2026 is 2025-26.
 :::
 
 ### Returns {#load_nba_play_context_player-returns}
@@ -120,7 +120,7 @@ load_nba_play_context_player(seasons=2026)
 Release: [nba_play_context](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_play_context) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_play_context/nba_play_context_shots_{season}.parquet`
 
 :::caution[Coverage]
-One row per shot with its play context (transition or halfcourt, putback, second chance, assisted). Regular season only. Before 2017-18 the play-by-play blanks the score on non-scoring rows, which the garbage-time margin rule reads. Season is the ending year, so 2026 is 2025-26.
+One row per shot with its play context (transition or halfcourt, putback, second chance, assisted). Regular season only. Before 2017-18 the feed writes 0-0 on non-scoring rows; the garbage-time margin rule reads that as a blank and keeps the running score. Season is the ending year, so 2026 is 2025-26.
 :::
 
 ### Returns {#load_nba_play_context_shots-returns}
@@ -139,7 +139,7 @@ One row per shot with its play context (transition or halfcourt, putback, second
 | `ctg_shot_zone` | String | CTG zone: at_rim (under 4 ft), short_mid (4-14 ft), long_mid (14 ft to the arc), corner_3 or arc_3. |
 | `is_assisted` | Boolean | True for a made shot the play-by-play credits with an assist. |
 | `is_putback` | Boolean | Unassisted two by the player who got the offensive rebound, within 2 seconds of it. |
-| `is_second_chance_shot` | Boolean | The shooting team rebounded earlier in the same possession. About 3% of 2026 putbacks read false, where the rebound falls outside the possession window. |
+| `is_second_chance_shot` | Boolean | The shooting team rebounded earlier in the same possession. About 2.6% of 2026 putbacks read false, where the rebound falls outside the possession window. |
 | `shot_context` | String | transition, putback or halfcourt. Transition wins over putback (CTG's rule). Every shot is kept, garbage time included. |
 
 ```python

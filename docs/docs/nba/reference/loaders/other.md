@@ -471,7 +471,7 @@ load_nba_schedule_crosswalk(seasons=2026)
 Release: [nba_current_impact](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_current_impact) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_current_impact/nba_current_impact_{season}.parquet`
 
 :::caution[Coverage]
-One row per player per weekly as_of date: the player's current impact entering that date, from the box prior and the games played before it. Filter to one as_of for a point-in-time table; never use a row whose as_of is after the decision date. Lists players whose last game is within 365 days of as_of; only regular-season games count. Season is the ending year, so 2026 is 2025-26.
+One row per player per weekly as_of date: the player's current impact entering that date, from the box prior and the games played before it. Filter to one as_of for a point-in-time table; never use a row whose as_of is after the decision date. Lists players whose last game is within 365 days of as_of; only regular-season games count. The last rating date can fall several days before the regular season ends, so those final games are not rated. Season is the ending year, so 2026 is 2025-26.
 :::
 
 ### Returns {#load_nba_current_impact-returns}
@@ -489,7 +489,7 @@ One row per player per weekly as_of date: the player's current impact entering t
 | `off_poss` | Int64 | Offensive possessions this season before as_of (0 for a player carried from an earlier season who has not played in this one). |
 | `def_poss` | Int64 | Defensive possessions this season before as_of. |
 | `last_game_date` | Date | Date of the player's last game before as_of in the input. |
-| `o_prior_weight` | Float64 | Prior weight of o_current_impact (0-1): the offensive deviation's posterior variance over its variance with no game updates. Equals the box prior's weight in the estimate while the prior is fixed and no shock falls between the player's games, and sits above it with shocks. 1 before their first game; falls as the player's games (this season's and carried earlier ones) accumulate, and a season, team-change or drift shock raises it. |
+| `o_prior_weight` | Float64 | Prior weight of o_current_impact (0-1): the offensive deviation's posterior variance over its variance with no game updates. Equals the box prior's weight in the estimate while the prior is fixed and no shock falls between the player's games, and sits above it with shocks. Near 1 for a player with few games; falls as the player's games (this season's and carried earlier ones) accumulate, and a season, team-change or drift shock raises it. |
 | `d_prior_weight` | Float64 | Prior weight of d_current_impact (0-1): the same variance ratio for the defensive deviation. |
 | `prior_weight` | Float64 | Prior weight of current_impact (0-1): the net (offense + defense) deviation's posterior variance over its no-update variance. |
 
@@ -502,7 +502,7 @@ load_nba_current_impact(seasons=2026)
 Release: [nba_shot_value](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_shot_value) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_shot_value/nba_shot_value_{season}.parquet`
 
 :::caution[Coverage]
-One row per shooter per season: makes and points above the shot-make model's expectation, regressed shooting talent and shot-selection quality. The shot-make booster was trained on the 2022-23 to 2024-25 regular seasons, so xfg before 2018-19 is an extrapolation; it reads the play-by-play shot label, so it credits part of the shooter's skill to the shot. Season is the ending year, so 2026 is 2025-26.
+One row per shooter per season: makes and points above the shot-make model's expectation, regressed shooting talent and shot-selection quality. The shot-make booster was trained on the 2022-23 to 2024-25 regular seasons and its walk-forward check starts in 2018-19, so xfg before then is not validated (recentering still matches each season's make rate); it reads the play-by-play shot label, so it credits part of the shooter's skill to the shot. Season is the ending year, so 2026 is 2025-26.
 :::
 
 ### Returns {#load_nba_shot_value-returns}
@@ -532,7 +532,7 @@ load_nba_shot_value(seasons=2026)
 Release: [nba_shot_value](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_shot_value) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_shot_value/nba_shot_xfg_{season}.parquet`
 
 :::caution[Coverage]
-One row per field-goal attempt, scored by the shot-make model (xfg, xpoints). The shot-make booster was trained on the 2022-23 to 2024-25 regular seasons, so xfg before 2018-19 is an extrapolation; it reads the play-by-play shot label, so it credits part of the shooter's skill to the shot. Season is the ending year, so 2026 is 2025-26.
+One row per field-goal attempt, scored by the shot-make model (xfg, xpoints). The shot-make booster was trained on the 2022-23 to 2024-25 regular seasons and its walk-forward check starts in 2018-19, so xfg before then is not validated (recentering still matches each season's make rate); it reads the play-by-play shot label, so it credits part of the shooter's skill to the shot. Season is the ending year, so 2026 is 2025-26.
 :::
 
 ### Returns {#load_nba_shot_xfg-returns}
@@ -545,7 +545,7 @@ One row per field-goal attempt, scored by the shot-make model (xfg, xpoints). Th
 | `period` | Int64 | Period of the shot (5 and up are overtimes). |
 | `clock` | String | Game clock remaining in the period at the shot, ISO 8601 duration (e.g. PT11M36.00S). |
 | `team_id` | Int64 | NBA stats id of the shooting team. |
-| `person_id` | Int64 | NBA stats person id of the shooter. |
+| `person_id` | Int64 | NBA stats person id of the shooter (load_nba_shot_value calls it player_id). |
 | `shot_value` | Int64 | Points the shot is worth if made (2 or 3). |
 | `shot_distance` | Int64 | Shot distance in feet as the play-by-play records it (whole feet). The model does not read it; it uses the distance from x_legacy / y_legacy. |
 | `x_legacy` | Int64 | Shot location, tenths of a foot left or right of the hoop. |
