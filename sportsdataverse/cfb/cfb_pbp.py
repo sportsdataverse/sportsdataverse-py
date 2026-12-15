@@ -11190,6 +11190,7 @@ class CFBPlayProcess(object):
             "start.TimeSecsRem",
             "pos_score_diff_start",
             "penalty_no_play",
+            "period",
         )
         if any(c not in play_df.columns for c in required):
             return play_df.with_columns(pl.col("EPA").cast(pl.Float64).alias("qb_epa"))

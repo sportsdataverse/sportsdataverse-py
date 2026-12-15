@@ -91,7 +91,8 @@ def normalize_pbp_columns(df: pl.DataFrame, model: str) -> pl.DataFrame:
         model: Bundle stem, used to look up which features are wanted.
 
     Returns:
-        ``df`` plus any alias columns that could be resolved.
+        ``df`` plus any alias columns that could be resolved, the EP one-hot downs and, when the
+        card lists it, ``is_second_half`` (1 from the third period on).
 
     Example:
         Quick start::

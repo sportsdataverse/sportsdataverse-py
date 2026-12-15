@@ -102,9 +102,11 @@ ep_half_feature = "is_second_half"
 def _ep_features_for(features: Any, period: Any, feature_names: Any) -> Any:
     """Lay the EP feature frame out for one booster: the shipped 8 features, or those plus the half.
 
-    Every EP call site builds the 8 ``ep_final_names`` columns and passes them through here, so the
-    package scores the bundled booster and a booster trained with ``is_second_half`` alike: the
-    booster's own ``feature_names`` decide what it is fed.
+    ``cfb_pbp``, player WAR and fourth-down decisions build the 8 ``ep_final_names`` columns and pass
+    them through here with the booster's ``feature_names`` (fourth down: the card's, which a test holds
+    equal to the booster's). The card calculators and the stats.ncaa.org path go through
+    ``model_calculators.predict_from_card`` instead, which selects the card's features. Either way the
+    bundled booster and a booster trained with ``is_second_half`` are both fed what they ask for.
 
     Args:
         features: polars or pandas frame whose columns are ``ep_final_names``.

@@ -94,7 +94,7 @@ def test_half_booster_scores_a_real_game(monkeypatch):
     proc.run_processing_pipeline()
     plays = proc.plays_frame
     # start (touchback and as-is), end and the penalty counterfactual, at least
-    assert len(calls) >= 4
+    assert len(calls) == 5  # EP_start_touchback, EP_start, EP_end, the penalty counterfactual, qb_epa's re-spot
     for cols, half, p in calls:
         assert cols == HALF_NAMES
         np.testing.assert_array_equal(half, (p >= 3).astype(float))
@@ -134,3 +134,124 @@ def test_fourth_down_ep_feeds_the_half(monkeypatch):
     ep = cfb_fourth_down._predict_ep(state)
     assert seen == [HALF_NAMES]
     assert ep.shape == (2,)
+
+
+def test_ep_card_and_booster_name_the_same_features():
+    """Fourth down and the card calculators read the card, cfb_pbp the booster: a retrain must ship both."""
+    from sportsdataverse.cfb.model_cards import card_features
+
+    assert list(cfb_pbp.ep_model.feature_names) == card_features("ep_model")
+    assert cfb_fourth_down.EP_FEATURES == card_features("ep_model")
+
+
+def test_fourth_down_half_value_is_the_period(monkeypatch):
+    seen = []
+    real = cfb_fourth_down._ep_features_for
+
+    def spy(features, period, names):
+        out = real(features, period, names)
+        seen.append((np.asarray(out[ep_half_feature], dtype=float), np.asarray(period, dtype=float)))
+        return out
+
+    state = pd.DataFrame(
+        {
+            "TimeSecsRem": [100.0] * 4,
+            "yards_to_goal": [40.0] * 4,
+            "distance": [4.0] * 4,
+            "down": [4] * 4,
+            "pos_score_diff_start": [3.0] * 4,
+            "period": [1, 2, 3, 5],
+        }
+    )
+    monkeypatch.setattr(cfb_fourth_down, "EP_FEATURES", HALF_NAMES)
+    monkeypatch.setattr(cfb_fourth_down, "_ep_model", _half_booster())
+    monkeypatch.setattr(cfb_fourth_down, "_ep_features_for", spy)
+    cfb_fourth_down._predict_ep(state)
+    ((half, period),) = seen
+    np.testing.assert_array_equal(period, [1, 2, 3, 5])
+    np.testing.assert_array_equal(half, [0.0, 0.0, 1.0, 1.0])
+
+
+def _half_card(monkeypatch):
+    """The 9-feature booster in cfb_pbp and a card that lists the half, as a promoted retrain would ship."""
+    from sportsdataverse.cfb import model_calculators
+
+    booster = _half_booster()
+    real = model_calculators.card_features
+    monkeypatch.setattr(cfb_pbp, "ep_model", booster)
+    monkeypatch.setattr(model_calculators, "card_features", lambda m: HALF_NAMES if m == "ep_model" else real(m))
+    return booster
+
+
+def test_card_calculator_derives_the_half(monkeypatch):
+    from sportsdataverse.cfb.model_calculators import calculate_expected_points, normalize_pbp_columns
+
+    _half_card(monkeypatch)
+    pbp = pl.DataFrame(
+        {
+            "start.TimeSecsRem": [100.0, 100.0, 100.0],
+            "start.yardsToEndzone": [40.0, 40.0, 40.0],
+            "start.distance": [4.0, 4.0, 4.0],
+            "start.down": [1, 2, 3],
+            "pos_score_diff_start": [0.0, 0.0, 0.0],
+            "period": [2, 3, 6],
+        }
+    )
+    assert normalize_pbp_columns(pbp, "ep_model")[ep_half_feature].to_list() == [0.0, 1.0, 1.0]
+    out = calculate_expected_points(pbp)
+    assert out.height == 3
+
+
+def test_ncaa_ep_feeds_the_half(monkeypatch):
+    from sportsdataverse.cfb import cfb_ncaa_ep_wp
+
+    _half_card(monkeypatch)
+    s = pl.DataFrame(
+        {
+            "_tsr": [100.0, 100.0],
+            "_ytg": [40.0, 40.0],
+            "_dist": [4.0, 4.0],
+            "_down": [1, 1],
+            "_psd": [0.0, 0.0],
+            "period": [2, 4],
+        }
+    )
+    feats = cfb_ncaa_ep_wp._ep_features(s)
+    assert feats[ep_half_feature].to_list() == [0.0, 1.0]
+    assert cfb_ncaa_ep_wp._ep(feats).shape == (2,)
+
+
+def test_player_war_naive_wp_feeds_the_half(monkeypatch):
+    import importlib
+
+    cfb_player_war = importlib.import_module("sportsdataverse.cfb.cfb_player_war")
+
+    seen = []
+    real = _ep_features_for
+
+    def spy(features, period, names):
+        out = real(features, period, names)
+        seen.append(list(out.columns))
+        return out
+
+    _half_card(monkeypatch)
+    monkeypatch.setattr("sportsdataverse.cfb.model_vars._ep_features_for", spy)
+    state = pl.DataFrame(
+        {
+            "r2k": [0, 1],
+            "half_secs": [100, 100],
+            "game_secs": [1000, 100],
+            "score_diff": [0, 0],
+            "down": [1, 1],
+            "distance": [10, 10],
+            "ytg": [75, 75],
+            "home": [1, 0],
+            "pos_to": [3, 3],
+            "def_to": [3, 3],
+            "period": [2, 4],
+            "season": [2025, 2025],
+        }
+    )
+    wp = cfb_player_war._naive_wp(state)
+    assert seen == [HALF_NAMES]
+    assert wp.shape == (2,)
