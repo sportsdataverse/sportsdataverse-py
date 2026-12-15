@@ -142,7 +142,7 @@ Athlete career stats.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/nfl/athletes/{athlete_id}/statistics[/{stat_type}]`
 
-**Valid URL:** [https://sports.core.api.espn.com/v2/sports/football/leagues/nfl/athletes/4239/statistics](https://sports.core.api.espn.com/v2/sports/football/leagues/nfl/athletes/4239/statistics)
+**Valid URL:** [https://sports.core.api.espn.com/v2/sports/football/leagues/nfl/athletes/3139477/statistics](https://sports.core.api.espn.com/v2/sports/football/leagues/nfl/athletes/3139477/statistics)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
@@ -177,7 +177,7 @@ Athlete career stats.
 ### Example {#espn_nfl_player_career_stats-example}
 
 ```python
-espn_nfl_player_career_stats(athlete_id='4239')
+espn_nfl_player_career_stats(athlete_id='3139477')
 ```
 
 ## espn_nfl_player_statisticslog

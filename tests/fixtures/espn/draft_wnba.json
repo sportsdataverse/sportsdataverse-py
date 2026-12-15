@@ -1,0 +1,1839 @@
+{
+ "displayName": "2024 Women's National Basketball Association Draft",
+ "picks": [
+  {
+   "athlete": {
+    "alternativeId": "4433403",
+    "attributes": [
+     {
+      "abbreviation": "POS RK",
+      "displayName": "Rank",
+      "displayValue": "1",
+      "name": "rank"
+     },
+     {
+      "abbreviation": "OVR RK",
+      "displayName": "Overall",
+      "displayValue": "1",
+      "name": "overall"
+     }
+    ],
+    "displayHeight": "6'0\"",
+    "displayName": "Caitlin Clark",
+    "guid": "5ec40e1c-3104-322e-b80f-f358ea26aad4",
+    "headshot": {
+     "href": "https://a.espncdn.com/i/headshots/womens-college-basketball/players/full/4433403.png"
+    },
+    "id": "108565",
+    "link": "https://www.espn.com/wnba/player/_/id/4433403/caitlin-clark",
+    "position": {
+     "id": "1"
+    },
+    "proLink": "https://www.espn.com/wnba/player/_/id/4433403/caitlin-clark",
+    "team": {
+     "abbreviation": "IOWA",
+     "location": "Iowa",
+     "name": "Hawkeyes",
+     "shortDisplayName": "Iowa"
+    },
+    "uid": "s:40~l:59~a:4433403"
+   },
+   "overall": 1,
+   "pick": 1,
+   "round": 1,
+   "status": "SELECTION_MADE",
+   "teamId": "5",
+   "traded": false
+  },
+  {
+   "athlete": {
+    "alternativeId": "4433404",
+    "attributes": [
+     {
+      "abbreviation": "POS RK",
+      "displayName": "Rank",
+      "displayValue": "1",
+      "name": "rank"
+     },
+     {
+      "abbreviation": "OVR RK",
+      "displayName": "Overall",
+      "displayValue": "2",
+      "name": "overall"
+     }
+    ],
+    "displayHeight": "6'4\"",
+    "displayName": "Cameron Brink",
+    "guid": "a476e0ef-dad6-3c94-b251-dc9cbb1bf8af",
+    "headshot": {
+     "href": "https://a.espncdn.com/i/headshots/womens-college-basketball/players/full/4433404.png"
+    },
+    "id": "108566",
+    "link": "https://www.espn.com/wnba/player/_/id/4433404/cameron-brink",
+    "position": {
+     "id": "6"
+    },
+    "proLink": "https://www.espn.com/wnba/player/_/id/4433404/cameron-brink",
+    "team": {
+     "abbreviation": "STAN",
+     "location": "Stanford",
+     "name": "Cardinal",
+     "shortDisplayName": "Stanford"
+    },
+    "uid": "s:40~l:59~a:4433404"
+   },
+   "overall": 2,
+   "pick": 2,
+   "round": 1,
+   "status": "SELECTION_MADE",
+   "teamId": "6",
+   "traded": false
+  },
+  {
+   "athlete": {
+    "alternativeId": "4433405",
+    "attributes": [
+     {
+      "abbreviation": "POS RK",
+      "displayName": "Rank",
+      "displayValue": "1",
+      "name": "rank"
+     },
+     {
+      "abbreviation": "OVR RK",
+      "displayName": "Overall",
+      "displayValue": "4",
+      "name": "overall"
+     }
+    ],
+    "displayHeight": "6'7\"",
+    "displayName": "Kamilla Cardoso",
+    "guid": "4a4b0ff3-1dd7-31fc-8a29-220b6a17722c",
+    "headshot": {
+     "href": "https://a.espncdn.com/i/headshots/womens-college-basketball/players/full/4433405.png"
+    },
+    "id": "108569",
+    "link": "https://www.espn.com/wnba/player/_/id/4433405/kamilla-cardoso",
+    "position": {
+     "id": "9"
+    },
+    "proLink": "https://www.espn.com/wnba/player/_/id/4433405/kamilla-cardoso",
+    "team": {
+     "abbreviation": "SC",
+     "location": "South Carolina",
+     "name": "Gamecocks",
+     "shortDisplayName": "South Carolina"
+    },
+    "uid": "s:40~l:59~a:4433405"
+   },
+   "overall": 3,
+   "pick": 3,
+   "round": 1,
+   "status": "SELECTION_MADE",
+   "teamId": "19",
+   "tradeNote": "From PHX",
+   "traded": true
+  },
+  {
+   "athlete": {
+    "alternativeId": "4433630",
+    "attributes": [
+     {
+      "abbreviation": "POS RK",
+      "displayName": "Rank",
+      "displayValue": "1",
+      "name": "rank"
+     },
+     {
+      "abbreviation": "OVR RK",
+      "displayName": "Overall",
+      "displayValue": "3",
+      "name": "overall"
+     }
+    ],
+    "displayHeight": "6'2\"",
+    "displayName": "Rickea Jackson",
+    "guid": "bf28c328-c1c8-30f0-be04-d5eeaec2c856",
+    "headshot": {
+     "href": "https://a.espncdn.com/i/headshots/womens-college-basketball/players/full/4433630.png"
+    },
+    "id": "108567",
+    "link": "https://www.espn.com/wnba/player/_/id/4433630/rickea-jackson",
+    "position": {
+     "id": "5"
+    },
+    "proLink": "https://www.espn.com/wnba/player/_/id/4433630/rickea-jackson",
+    "team": {
+     "abbreviation": "TENN",
+     "location": "Tennessee",
+     "name": "Lady Volunteers",
+     "shortDisplayName": "Tennessee"
+    },
+    "uid": "s:40~l:59~a:4433630"
+   },
+   "overall": 4,
+   "pick": 4,
+   "round": 1,
+   "status": "SELECTION_MADE",
+   "teamId": "6",
+   "tradeNote": "From SEA",
+   "traded": true
+  },
+  {
+   "athlete": {
+    "alternativeId": "4432865",
+    "attributes": [
+     {
+      "abbreviation": "POS RK",
+      "displayName": "Rank",
+      "displayValue": "1",
+      "name": "rank"
+     },
+     {
+      "abbreviation": "OVR RK",
+      "displayName": "Overall",
+      "displayValue": "6",
+      "name": "overall"
+     }
+    ],
+    "displayHeight": "5'10\"",
+    "displayName": "Jacy Sheldon",
+    "guid": "5d2a7a9d-9110-3d82-b373-0e795cb29fc2",
+    "headshot": {
+     "href": "https://a.espncdn.com/i/headshots/womens-college-basketball/players/full/4432865.png"
+    },
+    "id": "108570",
+    "link": "https://www.espn.com/wnba/player/_/id/4432865/jacy-sheldon",
+    "position": {
+     "id": "2"
+    },
+    "proLink": "https://www.espn.com/wnba/player/_/id/4432865/jacy-sheldon",
+    "team": {
+     "abbreviation": "OSU",
+     "location": "Ohio State",
+     "name": "Buckeyes",
+     "shortDisplayName": "Ohio State"
+    },
+    "uid": "s:40~l:59~a:4432865"
+   },
+   "overall": 5,
+   "pick": 5,
+   "round": 1,
+   "status": "SELECTION_MADE",
+   "teamId": "3",
+   "tradeNote": "From CHI",
+   "traded": true
+  },
+  {
+   "athlete": {
+    "alternativeId": "4433408",
+    "attributes": [
+     {
+      "abbreviation": "POS RK",
+      "displayName": "Rank",
+      "displayValue": "2",
+      "name": "rank"
+     },
+     {
+      "abbreviation": "OVR RK",
+      "displayName": "Overall",
+      "displayValue": "5",
+      "name": "overall"
+     }
+    ],
+    "displayHeight": "6'3\"",
+    "displayName": "Aaliyah Edwards",
+    "guid": "60595614-8481-3d6c-98be-1a1ee34424cf",
+    "headshot": {
+     "href": "https://a.espncdn.com/i/headshots/womens-college-basketball/players/full/4433408.png"
+    },
+    "id": "108568",
+    "link": "https://www.espn.com/wnba/player/_/id/4433408/aaliyah-edwards",
+    "position": {
+     "id": "6"
+    },
+    "proLink": "https://www.espn.com/wnba/player/_/id/4433408/aaliyah-edwards",
+    "team": {
+     "abbreviation": "CONN",
+     "location": "UConn",
+     "name": "Huskies",
+     "shortDisplayName": "UConn"
+    },
+    "uid": "s:40~l:59~a:4433408"
+   },
+   "overall": 6,
+   "pick": 6,
+   "round": 1,
+   "status": "SELECTION_MADE",
+   "teamId": "16",
+   "traded": false
+  },
+  {
+   "athlete": {
+    "alternativeId": "4433402",
+    "attributes": [
+     {
+      "abbreviation": "POS RK",
+      "displayName": "Rank",
+      "displayValue": "3",
+      "name": "rank"
+     },
+     {
+      "abbreviation": "OVR RK",
+      "displayName": "Overall",
+      "displayValue": "7",
+      "name": "overall"
+     }
+    ],
+    "displayHeight": "6'3\"",
+    "displayName": "Angel Reese",
+    "guid": "198d799e-9709-3062-8402-34f309bf151e",
+    "headshot": {
+     "href": "https://a.espncdn.com/i/headshots/womens-college-basketball/players/full/4433402.png"
+    },
+    "id": "108572",
+    "link": "https://www.espn.com/wnba/player/_/id/4433402/angel-reese",
+    "position": {
+     "id": "6"
+    },
+    "proLink": "https://www.espn.com/wnba/player/_/id/4433402/angel-reese",
+    "team": {
+     "abbreviation": "LSU",
+     "location": "LSU",
+     "name": "Tigers",
+     "shortDisplayName": "LSU"
+    },
+    "uid": "s:40~l:59~a:4433402"
+   },
+   "overall": 7,
+   "pick": 7,
+   "round": 1,
+   "status": "SELECTION_MADE",
+   "teamId": "19",
+   "tradeNote": "From MIN",
+   "traded": true
+  },
+  {
+   "athlete": {
+    "alternativeId": "5105752",
+    "attributes": [
+     {
+      "abbreviation": "POS RK",
+      "displayName": "Rank",
+      "displayValue": "3",
+      "name": "rank"
+     },
+     {
+      "abbreviation": "OVR RK",
+      "displayName": "Overall",
+      "displayValue": "16",
+      "name": "overall"
+     }
+    ],
+    "displayHeight": "6'2\"",
+    "displayName": "Alissa Pili",
+    "guid": "3dc539a9-acc2-3377-a234-0e969c2dc6e8",
+    "headshot": {
+     "href": "https://a.espncdn.com/i/headshots/womens-college-basketball/players/full/5105752.png"
+    },
+    "id": "108574",
+    "link": "https://www.espn.com/wnba/player/_/id/5105752/alissa-pili",
+    "position": {
+     "id": "5"
+    },
+    "proLink": "https://www.espn.com/wnba/player/_/id/5105752/alissa-pili",
+    "team": {
+     "abbreviation": "UTAH",
+     "location": "Utah",
+     "name": "Utes",
+     "shortDisplayName": "Utah"
+    },
+    "uid": "s:40~l:59~a:5105752"
+   },
+   "overall": 8,
+   "pick": 8,
+   "round": 1,
+   "status": "SELECTION_MADE",
+   "teamId": "8",
+   "tradeNote": "From CHI via ATL and LAS",
+   "traded": true
+  },
+  {
+   "athlete": {
+    "alternativeId": "5208982",
+    "attributes": [
+     {
+      "abbreviation": "POS RK",
+      "displayName": "Rank",
+      "displayValue": "3",
+      "name": "rank"
+     },
+     {
+      "abbreviation": "OVR RK",
+      "displayName": "Overall",
+      "displayValue": "15",
+      "name": "overall"
+     }
+    ],
+    "displayHeight": "5'9\"",
+    "displayName": "Carla Leite",
+    "guid": "fd8b301a-a297-3515-a852-42f2eabda167",
+    "headshot": {
+     "href": "https://a.espncdn.com/i/headshots/wnba/players/full/5208982.png"
+    },
+    "id": "108581",
+    "leagueAffiliation": "France",
+    "link": "https://www.espn.com/wnba/player/_/id/5208982/carla-leite",
+    "position": {
+     "id": "2"
+    },
+    "proLink": "https://www.espn.com/wnba/player/_/id/5208982/carla-leite",
+    "team": {
+     "abbreviation": "France",
+     "location": "France",
+     "name": "France",
+     "shortDisplayName": "France"
+    },
+    "uid": "s:40~l:59~a:5208982"
+   },
+   "overall": 9,
+   "pick": 9,
+   "round": 1,
+   "status": "SELECTION_MADE",
+   "teamId": "3",
+   "traded": false
+  },
+  {
+   "athlete": {
+    "alternativeId": "5208981",
+    "attributes": [
+     {
+      "abbreviation": "POS RK",
+      "displayName": "Rank",
+      "displayValue": "3",
+      "name": "rank"
+     },
+     {
+      "abbreviation": "OVR RK",
+      "displayName": "Overall",
+      "displayValue": "9",
+      "name": "overall"
+     }
+    ],
+    "displayHeight": "5'11\"",
+    "displayName": "Leila Lacan",
+    "guid": "9d9d26db-061d-39a8-81cd-f49f20ca6fe3",
+    "headshot": {
+     "href": "https://a.espncdn.com/i/headshots/wnba/players/full/5208981.png"
+    },
+    "id": "108577",
+    "leagueAffiliation": "France",
+    "link": "https://www.espn.com/wnba/player/_/id/5208981/leila-lacan",
+    "position": {
+     "id": "1"
+    },
+    "proLink": "https://www.espn.com/wnba/player/_/id/5208981/leila-lacan",
+    "team": {
+     "abbreviation": "France",
+     "location": "France",
+     "name": "France",
+     "shortDisplayName": "France"
+    },
+    "uid": "s:40~l:59~a:5208981"
+   },
+   "overall": 10,
+   "pick": 10,
+   "round": 1,
+   "status": "SELECTION_MADE",
+   "teamId": "18",
+   "traded": false
+  },
+  {
+   "athlete": {
+    "alternativeId": "4433661",
+    "attributes": [
+     {
+      "abbreviation": "POS RK",
+      "displayName": "Rank",
+      "displayValue": "2",
+      "name": "rank"
+     },
+     {
+      "abbreviation": "OVR RK",
+      "displayName": "Overall",
+      "displayValue": "10",
+      "name": "overall"
+     }
+    ],
+    "displayHeight": "6'0\"",
+    "displayName": "Marquesha Davis",
+    "guid": "b874b97f-d497-3810-8d88-22f7f1e120d4",
+    "headshot": {
+     "href": "https://a.espncdn.com/i/headshots/womens-college-basketball/players/full/4433661.png"
+    },
+    "id": "108612",
+    "link": "https://www.espn.com/wnba/player/_/id/4433661/marquesha-davis",
+    "position": {
+     "id": "5"
+    },
+    "proLink": "https://www.espn.com/wnba/player/_/id/4433661/marquesha-davis",
+    "team": {
+     "abbreviation": "MISS",
+     "location": "Ole Miss",
+     "name": "Rebels",
+     "shortDisplayName": "Ole Miss"
+    },
+    "uid": "s:40~l:59~a:4433661"
+   },
+   "overall": 11,
+   "pick": 11,
+   "round": 1,
+   "status": "SELECTION_MADE",
+   "teamId": "9",
+   "traded": false
+  },
+  {
+   "athlete": {
+    "alternativeId": "5209202",
+    "attributes": [
+     {
+      "abbreviation": "POS RK",
+      "displayName": "Rank",
+      "displayValue": "4",
+      "name": "rank"
+     },
+     {
+      "abbreviation": "OVR RK",
+      "displayName": "Overall",
+      "displayValue": "13",
+      "name": "overall"
+     }
+    ],
+    "displayHeight": "6'1\"",
+    "displayName": "Nyadiew Puoch",
+    "guid": "6303c62d-cb1c-3f1f-af17-5eaa16fadc80",
+    "headshot": {
+     "href": "https://a.espncdn.com/i/headshots/wnba/players/full/5209202.png"
+    },
+    "id": "108578",
+    "leagueAffiliation": "Australia",
+    "link": "https://www.espn.com/wnba/player/_/id/5209202/nyadiew-puoch",
+    "position": {
+     "id": "6"
+    },
+    "proLink": "https://www.espn.com/wnba/player/_/id/5209202/nyadiew-puoch",
+    "team": {
+     "abbreviation": "Australia",
+     "location": "Australia",
+     "name": "Australia",
+     "shortDisplayName": "Australia"
+    },
+    "uid": "s:40~l:59~a:5209202"
+   },
+   "overall": 12,
+   "pick": 12,
+   "round": 1,
+   "status": "SELECTION_MADE",
+   "teamId": "20",
+   "tradeNote": "From LV via LAS",
+   "traded": true
+  },
+  {
+   "athlete": {
+    "alternativeId": "4433675",
+    "attributes": [
+     {
+      "abbreviation": "POS RK",
+      "displayName": "Rank",
+      "displayValue": "10",
+      "name": "rank"
+     },
+     {
+      "abbreviation": "OVR RK",
+      "displayName": "Overall",
+      "displayValue": "89",
+      "name": "overall"
+     }
+    ],
+    "displayHeight": "6'0\"",
+    "displayName": "Brynna Maxwell",
+    "guid": "432179c2-fa49-3ebe-bf70-17750e9c50f2",
+    "headshot": {
+     "href": "https://a.espncdn.com/i/headshots/womens-college-basketball/players/full/4433675.png"
+    },
+    "id": "108584",
+    "link": "https://www.espn.com/wnba/player/_/id/4433675/brynna-maxwell",
+    "position": {
+     "id": "2"
+    },
+    "proLink": "https://www.espn.com/wnba/player/_/id/4433675/brynna-maxwell",
+    "team": {
+     "abbreviation": "GONZ",
+     "location": "Gonzaga",
+     "name": "Bulldogs",
+     "shortDisplayName": "Gonzaga"
+    },
+    "uid": "s:40~l:59~a:4433675"
+   },
+   "overall": 13,
+   "pick": 1,
+   "round": 2,
+   "status": "SELECTION_MADE",
+   "teamId": "19",
+   "tradeNote": "From PHX",
+   "traded": true
+  },
+  {
+   "athlete": {
+    "alternativeId": "4433468",
+    "attributes": [
+     {
+      "abbreviation": "POS RK",
+      "displayName": "Rank",
+      "displayValue": "2",
+      "name": "rank"
+     },
+     {
+      "abbreviation": "OVR RK",
+      "displayName": "Overall",
+      "displayValue": "8",
+      "name": "overall"
+     }
+    ],
+    "displayHeight": "5'11\"",
+    "displayName": "Nika Mühl",
+    "guid": "6ccd795b-c2d1-3e5d-ab3d-43722555ea0d",
+    "headshot": {
+     "href": "https://a.espncdn.com/i/headshots/womens-college-basketball/players/full/4433468.png"
+    },
+    "id": "108582",
+    "link": "https://www.espn.com/wnba/player/_/id/4433468/nika-muhl",
+    "position": {
+     "id": "1"
+    },
+    "proLink": "https://www.espn.com/wnba/player/_/id/4433468/nika-muhl",
+    "team": {
+     "abbreviation": "CONN",
+     "location": "UConn",
+     "name": "Huskies",
+     "shortDisplayName": "UConn"
+    },
+    "uid": "s:40~l:59~a:4433468"
+   },
+   "overall": 14,
+   "pick": 2,
+   "round": 2,
+   "status": "SELECTION_MADE",
+   "teamId": "14",
+   "traded": false
+  },
+  {
+   "athlete": {
+    "alternativeId": "4432864",
+    "attributes": [
+     {
+      "abbreviation": "POS RK",
+      "displayName": "Rank",
+      "displayValue": "5",
+      "name": "rank"
+     },
+     {
+      "abbreviation": "OVR RK",
+      "displayName": "Overall",
+      "displayValue": "14",
+      "name": "overall"
+     }
+    ],
+    "displayHeight": "5'11\"",
+    "displayName": "Celeste Taylor",
+    "guid": "7c9fc138-210a-38f4-a8d8-99bd110af96f",
+    "headshot": {
+     "href": "https://a.espncdn.com/i/headshots/womens-college-basketball/players/full/4432864.png"
+    },
+    "id": "108587",
+    "link": "https://www.espn.com/wnba/player/_/id/4432864/celeste-taylor",
+    "position": {
+     "id": "1"
+    },
+    "proLink": "https://www.espn.com/wnba/player/_/id/4432864/celeste-taylor",
+    "team": {
+     "abbreviation": "OSU",
+     "location": "Ohio State",
+     "name": "Buckeyes",
+     "shortDisplayName": "Ohio State"
+    },
+    "uid": "s:40~l:59~a:4432864"
+   },
+   "overall": 15,
+   "pick": 3,
+   "round": 2,
+   "status": "SELECTION_MADE",
+   "teamId": "5",
+   "traded": false
+  },
+  {
+   "athlete": {
+    "alternativeId": "4595236",
+    "attributes": [
+     {
+      "abbreviation": "POS RK",
+      "displayName": "Rank",
+      "displayValue": "2",
+      "name": "rank"
+     },
+     {
+      "abbreviation": "OVR RK",
+      "displayName": "Overall",
+      "displayValue": "11",
+      "name": "overall"
+     }
+    ],
+    "displayHeight": "5'5\"",
+    "displayName": "Dyaisha Fair",
+    "guid": "5179653e-2951-3929-8dbe-dafcc069bcc9",
+    "headshot": {
+     "href": "https://a.espncdn.com/i/headshots/womens-college-basketball/players/full/4595236.png"
+    },
+    "id": "108573",
+    "link": "https://www.espn.com/wnba/player/_/id/4595236/dyaisha-fair",
+    "position": {
+     "id": "2"
+    },
+    "proLink": "https://www.espn.com/wnba/player/_/id/4595236/dyaisha-fair",
+    "team": {
+     "abbreviation": "SYR",
+     "location": "Syracuse",
+     "name": "Orange",
+     "shortDisplayName": "Syracuse"
+    },
+    "uid": "s:40~l:59~a:4595236"
+   },
+   "overall": 16,
+   "pick": 4,
+   "round": 2,
+   "status": "SELECTION_MADE",
+   "teamId": "17",
+   "tradeNote": "From LAS",
+   "traded": true
+  },
+  {
+   "athlete": {
+    "alternativeId": "4433353",
+    "attributes": [
+     {
+      "abbreviation": "POS RK",
+      "displayName": "Rank",
+      "displayValue": "22",
+      "name": "rank"
+     },
+     {
+      "abbreviation": "OVR RK",
+      "displayName": "Overall",
+      "displayValue": "105",
+      "name": "overall"
+     }
+    ],
+    "displayHeight": "6'2\"",
+    "displayName": "Esmery Martinez",
+    "guid": "004a84e5-d4a2-34af-988d-9f128e9e1576",
+    "headshot": {
+     "href": "https://a.espncdn.com/i/headshots/womens-college-basketball/players/full/4433353.png"
+    },
+    "id": "108615",
+    "link": "https://www.espn.com/wnba/player/_/id/4433353/esmery-martinez",
+    "position": {
+     "id": "6"
+    },
+    "proLink": "https://www.espn.com/wnba/player/_/id/4433353/esmery-martinez",
+    "team": {
+     "abbreviation": "ARIZ",
+     "location": "Arizona",
+     "name": "Wildcats",
+     "shortDisplayName": "Arizona"
+    },
+    "uid": "s:40~l:59~a:4433353"
+   },
+   "overall": 17,
+   "pick": 5,
+   "round": 2,
+   "status": "SELECTION_MADE",
+   "teamId": "9",
+   "tradeNote": "From CHI",
+   "traded": true
+  },
+  {
+   "athlete": {
+    "alternativeId": "4398907",
+    "attributes": [
+     {
+      "abbreviation": "POS RK",
+      "displayName": "Rank",
+      "displayValue": "15",
+      "name": "rank"
+     },
+     {
+      "abbreviation": "OVR RK",
+      "displayName": "Overall",
+      "displayValue": "101",
+      "name": "overall"
+     }
+    ],
+    "displayHeight": "6'0\"",
+    "displayName": "Kate Martin",
+    "guid": "296ab5a3-2d52-084d-9972-b8422769f4a2",
+    "headshot": {
+     "href": "https://a.espncdn.com/i/headshots/womens-college-basketball/players/full/4398907.png"
+    },
+    "id": "108608",
+    "link": "https://www.espn.com/wnba/player/_/id/4398907/kate-martin",
+    "position": {
+     "id": "2"
+    },
+    "proLink": "https://www.espn.com/wnba/player/_/id/4398907/kate-martin",
+    "team": {
+     "abbreviation": "IOWA",
+     "location": "Iowa",
+     "name": "Hawkeyes",
+     "shortDisplayName": "Iowa"
+    },
+    "uid": "s:40~l:59~a:4398907"
+   },
+   "overall": 18,
+   "pick": 6,
+   "round": 2,
+   "status": "SELECTION_MADE",
+   "teamId": "17",
+   "tradeNote": "From WSH",
+   "traded": true
+  },
+  {
+   "athlete": {
+    "alternativeId": "4898989",
+    "attributes": [
+     {
+      "abbreviation": "POS RK",
+      "displayName": "Rank",
+      "displayValue": "3",
+      "name": "rank"
+     },
+     {
+      "abbreviation": "OVR RK",
+      "displayName": "Overall",
+      "displayValue": "20",
+      "name": "overall"
+     }
+    ],
+    "displayHeight": "6'6\"",
+    "displayName": "Taiyanna Jackson",
+    "guid": "8d087ffb-dfa1-3ea7-b078-925363e2b24c",
+    "headshot": {
+     "href": "https://a.espncdn.com/i/headshots/womens-college-basketball/players/full/4898989.png"
+    },
+    "id": "108605",
+    "link": "https://www.espn.com/wnba/player/_/id/4898989/taiyanna-jackson",
+    "position": {
+     "id": "9"
+    },
+    "proLink": "https://www.espn.com/wnba/player/_/id/4898989/taiyanna-jackson",
+    "team": {
+     "abbreviation": "KU",
+     "location": "Kansas",
+     "name": "Jayhawks",
+     "shortDisplayName": "Kansas"
+    },
+    "uid": "s:40~l:59~a:4898989"
+   },
+   "overall": 19,
+   "pick": 7,
+   "round": 2,
+   "status": "SELECTION_MADE",
+   "teamId": "18",
+   "tradeNote": "From MIN",
+   "traded": true
+  },
+  {
+   "athlete": {
+    "alternativeId": "5208983",
+    "attributes": [
+     {
+      "abbreviation": "POS RK",
+      "displayName": "Rank",
+      "displayValue": "7",
+      "name": "rank"
+     },
+     {
+      "abbreviation": "OVR RK",
+      "displayName": "Overall",
+      "displayValue": "22",
+      "name": "overall"
+     }
+    ],
+    "displayHeight": "5'11\"",
+    "displayName": "Isobel  Borlase",
+    "guid": "c3bdc5c0-306d-3749-90c4-fced7e62b5b0",
+    "headshot": {
+     "href": "https://a.espncdn.com/i/headshots/wnba/players/full/5208983.png"
+    },
+    "id": "108571",
+    "leagueAffiliation": "Australia",
+    "link": "https://www.espn.com/wnba/player/_/id/5208983/isobel-borlase",
+    "position": {
+     "id": "1"
+    },
+    "proLink": "https://www.espn.com/wnba/player/_/id/5208983/isobel-borlase",
+    "team": {
+     "abbreviation": "Australia",
+     "location": "Australia",
+     "name": "Australia",
+     "shortDisplayName": "Australia"
+    },
+    "uid": "s:40~l:59~a:5208983"
+   },
+   "overall": 20,
+   "pick": 8,
+   "round": 2,
+   "status": "SELECTION_MADE",
+   "teamId": "20",
+   "traded": false
+  },
+  {
+   "athlete": {
+    "alternativeId": "4433365",
+    "attributes": [
+     {
+      "abbreviation": "POS RK",
+      "displayName": "Rank",
+      "displayValue": "36",
+      "name": "rank"
+     },
+     {
+      "abbreviation": "OVR RK",
+      "displayName": "Overall",
+      "displayValue": "71",
+      "name": "overall"
+     }
+    ],
+    "displayHeight": "5'8\"",
+    "displayName": "Kaylynne Truong",
+    "guid": "8d1e2aeb-23bf-3029-b7b2-3b3d34f8bb4a",
+    "headshot": {
+     "href": "https://a.espncdn.com/i/headshots/womens-college-basketball/players/full/4433365.png"
+    },
+    "id": "108678",
+    "link": "https://www.espn.com/wnba/player/_/id/4433365/kaylynne-truong",
+    "position": {
+     "id": "1"
+    },
+    "proLink": "https://www.espn.com/wnba/player/_/id/4433365/kaylynne-truong",
+    "team": {
+     "abbreviation": "GONZ",
+     "location": "Gonzaga",
+     "name": "Bulldogs",
+     "shortDisplayName": "Gonzaga"
+    },
+    "uid": "s:40~l:59~a:4433365"
+   },
+   "overall": 21,
+   "pick": 9,
+   "round": 2,
+   "status": "SELECTION_MADE",
+   "teamId": "16",
+   "tradeNote": "From DAL",
+   "traded": true
+  },
+  {
+   "athlete": {
+    "alternativeId": "4598223",
+    "attributes": [
+     {
+      "abbreviation": "POS RK",
+      "displayName": "Rank",
+      "displayValue": "4",
+      "name": "rank"
+     },
+     {
+      "abbreviation": "OVR RK",
+      "displayName": "Overall",
+      "displayValue": "12",
+      "name": "overall"
+     }
+    ],
+    "displayHeight": "6'0\"",
+    "displayName": "Helena Pueyo",
+    "guid": "9f1b7404-e2e3-3417-ab55-bb1f8133da10",
+    "headshot": {
+     "href": "https://a.espncdn.com/i/headshots/womens-college-basketball/players/full/4598223.png"
+    },
+    "id": "108868",
+    "link": "https://www.espn.com/wnba/player/_/id/4598223/helena-pueyo",
+    "position": {
+     "id": "1"
+    },
+    "proLink": "https://www.espn.com/wnba/player/_/id/4598223/helena-pueyo",
+    "team": {
+     "abbreviation": "ARIZ",
+     "location": "Arizona",
+     "name": "Wildcats",
+     "shortDisplayName": "Arizona"
+    },
+    "uid": "s:40~l:59~a:4598223"
+   },
+   "overall": 22,
+   "pick": 10,
+   "round": 2,
+   "status": "SELECTION_MADE",
+   "teamId": "18",
+   "traded": false
+  },
+  {
+   "athlete": {
+    "alternativeId": "4398726",
+    "attributes": [
+     {
+      "abbreviation": "POS RK",
+      "displayName": "Rank",
+      "displayValue": "4",
+      "name": "rank"
+     },
+     {
+      "abbreviation": "OVR RK",
+      "displayName": "Overall",
+      "displayValue": "21",
+      "name": "overall"
+     }
+    ],
+    "displayHeight": "6'5\"",
+    "displayName": "Jessika Carter",
+    "guid": "1fe8d07b-ecf9-6605-f05c-eaade3878d71",
+    "headshot": {
+     "href": "https://a.espncdn.com/i/headshots/womens-college-basketball/players/full/4398726.png"
+    },
+    "id": "108575",
+    "link": "https://www.espn.com/wnba/player/_/id/4398726/jessika-carter",
+    "position": {
+     "id": "9"
+    },
+    "proLink": "https://www.espn.com/wnba/player/_/id/4398726/jessika-carter",
+    "team": {
+     "abbreviation": "MSST",
+     "location": "Mississippi State",
+     "name": "Bulldogs",
+     "shortDisplayName": "Mississippi St"
+    },
+    "uid": "s:40~l:59~a:4398726"
+   },
+   "overall": 23,
+   "pick": 11,
+   "round": 2,
+   "status": "SELECTION_MADE",
+   "teamId": "9",
+   "traded": false
+  },
+  {
+   "athlete": {
+    "alternativeId": "4433309",
+    "attributes": [
+     {
+      "abbreviation": "POS RK",
+      "displayName": "Rank",
+      "displayValue": "2",
+      "name": "rank"
+     },
+     {
+      "abbreviation": "OVR RK",
+      "displayName": "Overall",
+      "displayValue": "17",
+      "name": "overall"
+     }
+    ],
+    "displayHeight": "6'6\"",
+    "displayName": "Elizabeth Kitley",
+    "guid": "7ed6567f-147b-37c8-b8f6-687a33f08e7b",
+    "headshot": {
+     "href": "https://a.espncdn.com/i/headshots/womens-college-basketball/players/full/4433309.png"
+    },
+    "id": "108579",
+    "link": "https://www.espn.com/wnba/player/_/id/4433309/elizabeth-kitley",
+    "position": {
+     "id": "9"
+    },
+    "proLink": "https://www.espn.com/wnba/player/_/id/4433309/elizabeth-kitley",
+    "team": {
+     "abbreviation": "VT",
+     "location": "Virginia Tech",
+     "name": "Hokies",
+     "shortDisplayName": "Virginia Tech"
+    },
+    "uid": "s:40~l:59~a:4433309"
+   },
+   "overall": 24,
+   "pick": 12,
+   "round": 2,
+   "status": "SELECTION_MADE",
+   "teamId": "17",
+   "traded": false
+  },
+  {
+   "athlete": {
+    "alternativeId": "4433293",
+    "attributes": [
+     {
+      "abbreviation": "POS RK",
+      "displayName": "Rank",
+      "displayValue": "6",
+      "name": "rank"
+     },
+     {
+      "abbreviation": "OVR RK",
+      "displayName": "Overall",
+      "displayValue": "18",
+      "name": "overall"
+     }
+    ],
+    "displayHeight": "5'9\"",
+    "displayName": "Charisma Osborne",
+    "guid": "9a1f2121-6f0f-3df3-8c6c-f460c9e2beed",
+    "headshot": {
+     "href": "https://a.espncdn.com/i/headshots/womens-college-basketball/players/full/4433293.png"
+    },
+    "id": "108576",
+    "link": "https://www.espn.com/wnba/player/_/id/4433293/charisma-osborne",
+    "position": {
+     "id": "1"
+    },
+    "proLink": "https://www.espn.com/wnba/player/_/id/4433293/charisma-osborne",
+    "team": {
+     "abbreviation": "UCLA",
+     "location": "UCLA",
+     "name": "Bruins",
+     "shortDisplayName": "UCLA"
+    },
+    "uid": "s:40~l:59~a:4433293"
+   },
+   "overall": 25,
+   "pick": 1,
+   "round": 3,
+   "status": "SELECTION_MADE",
+   "teamId": "11",
+   "traded": false
+  },
+  {
+   "athlete": {
+    "alternativeId": "4433643",
+    "attributes": [
+     {
+      "abbreviation": "POS RK",
+      "displayName": "Rank",
+      "displayValue": "5",
+      "name": "rank"
+     },
+     {
+      "abbreviation": "OVR RK",
+      "displayName": "Overall",
+      "displayValue": "24",
+      "name": "overall"
+     }
+    ],
+    "displayHeight": "6'3\"",
+    "displayName": "Mackenzie Holmes",
+    "guid": "50c2fa38-e22a-3ea0-80d8-c6f7be8001ae",
+    "headshot": {
+     "href": "https://a.espncdn.com/i/headshots/womens-college-basketball/players/full/4433643.png"
+    },
+    "id": "108580",
+    "link": "https://www.espn.com/wnba/player/_/id/4433643/mackenzie-holmes",
+    "position": {
+     "id": "6"
+    },
+    "proLink": "https://www.espn.com/wnba/player/_/id/4433643/mackenzie-holmes",
+    "team": {
+     "abbreviation": "IU",
+     "location": "Indiana",
+     "name": "Hoosiers",
+     "shortDisplayName": "Indiana"
+    },
+    "uid": "s:40~l:59~a:4433643"
+   },
+   "overall": 26,
+   "pick": 2,
+   "round": 3,
+   "status": "SELECTION_MADE",
+   "teamId": "14",
+   "traded": false
+  },
+  {
+   "athlete": {
+    "alternativeId": "4595156",
+    "attributes": [
+     {
+      "abbreviation": "POS RK",
+      "displayName": "Rank",
+      "displayValue": "13",
+      "name": "rank"
+     },
+     {
+      "abbreviation": "OVR RK",
+      "displayName": "Overall",
+      "displayValue": "37",
+      "name": "overall"
+     }
+    ],
+    "displayHeight": "6'0\"",
+    "displayName": "Leilani Correa",
+    "guid": "a281a9fd-4bab-3404-8038-f485a308bcd6",
+    "headshot": {
+     "href": "https://a.espncdn.com/i/headshots/womens-college-basketball/players/full/4595156.png"
+    },
+    "id": "108644",
+    "link": "https://www.espn.com/wnba/player/_/id/4595156/leilani-correa",
+    "position": {
+     "id": "1"
+    },
+    "proLink": "https://www.espn.com/wnba/player/_/id/4595156/leilani-correa",
+    "team": {
+     "abbreviation": "FLA",
+     "location": "Florida",
+     "name": "Gators",
+     "shortDisplayName": "Florida"
+    },
+    "uid": "s:40~l:59~a:4595156"
+   },
+   "overall": 27,
+   "pick": 3,
+   "round": 3,
+   "status": "SELECTION_MADE",
+   "teamId": "5",
+   "traded": false
+  },
+  {
+   "athlete": {
+    "alternativeId": "4398749",
+    "attributes": [
+     {
+      "abbreviation": "POS RK",
+      "displayName": "Rank",
+      "displayValue": "4",
+      "name": "rank"
+     },
+     {
+      "abbreviation": "OVR RK",
+      "displayName": "Overall",
+      "displayValue": "19",
+      "name": "overall"
+     }
+    ],
+    "displayHeight": "6'0\"",
+    "displayName": "McKenzie Forbes",
+    "guid": "eddd665d-385d-c495-27b8-f4eb94e7a58c",
+    "headshot": {
+     "href": "https://a.espncdn.com/i/headshots/womens-college-basketball/players/full/4398749.png"
+    },
+    "id": "108611",
+    "link": "https://www.espn.com/wnba/player/_/id/4398749/mckenzie-forbes",
+    "position": {
+     "id": "5"
+    },
+    "proLink": "https://www.espn.com/wnba/player/_/id/4398749/mckenzie-forbes",
+    "team": {
+     "abbreviation": "USC",
+     "location": "USC",
+     "name": "Trojans",
+     "shortDisplayName": "USC"
+    },
+    "uid": "s:40~l:59~a:4398749"
+   },
+   "overall": 28,
+   "pick": 4,
+   "round": 3,
+   "status": "SELECTION_MADE",
+   "teamId": "6",
+   "traded": false
+  },
+  {
+   "athlete": {
+    "alternativeId": "4433363",
+    "attributes": [
+     {
+      "abbreviation": "POS RK",
+      "displayName": "Rank",
+      "displayValue": "9",
+      "name": "rank"
+     },
+     {
+      "abbreviation": "OVR RK",
+      "displayName": "Overall",
+      "displayValue": "88",
+      "name": "overall"
+     }
+    ],
+    "displayHeight": "5'9\"",
+    "displayName": "Jaz Shelley",
+    "guid": "781ebb27-ec57-3d9b-bb17-e8b7bb48f4f7",
+    "headshot": {
+     "href": "https://a.espncdn.com/i/headshots/womens-college-basketball/players/full/4433363.png"
+    },
+    "id": "108583",
+    "link": "https://www.espn.com/wnba/player/_/id/4433363/jaz-shelley",
+    "position": {
+     "id": "2"
+    },
+    "proLink": "https://www.espn.com/wnba/player/_/id/4433363/jaz-shelley",
+    "team": {
+     "abbreviation": "NEB",
+     "location": "Nebraska",
+     "name": "Cornhuskers",
+     "shortDisplayName": "Nebraska"
+    },
+    "uid": "s:40~l:59~a:4433363"
+   },
+   "overall": 29,
+   "pick": 5,
+   "round": 3,
+   "status": "SELECTION_MADE",
+   "teamId": "11",
+   "tradeNote": "From CHI",
+   "traded": true
+  },
+  {
+   "athlete": {
+    "displayHeight": "6'0\"",
+    "displayName": "Nastja Claessens",
+    "id": "108869",
+    "leagueAffiliation": "Belgium",
+    "position": {
+     "id": "2"
+    },
+    "team": {
+     "abbreviation": "Belgium",
+     "location": "Belgium",
+     "name": "Belgium",
+     "shortDisplayName": "Belgium"
+    }
+   },
+   "overall": 30,
+   "pick": 6,
+   "round": 3,
+   "status": "SELECTION_MADE",
+   "teamId": "16",
+   "traded": false
+  },
+  {
+   "athlete": {
+    "alternativeId": "4594726",
+    "attributes": [
+     {
+      "abbreviation": "POS RK",
+      "displayName": "Rank",
+      "displayValue": "14",
+      "name": "rank"
+     },
+     {
+      "abbreviation": "OVR RK",
+      "displayName": "Overall",
+      "displayValue": "99",
+      "name": "overall"
+     }
+    ],
+    "displayHeight": "6'1\"",
+    "displayName": "Kiki Jefferson",
+    "guid": "bc6e684b-71ff-3e47-9b95-ba0eab9eeaf9",
+    "headshot": {
+     "href": "https://a.espncdn.com/i/headshots/womens-college-basketball/players/full/4594726.png"
+    },
+    "id": "108604",
+    "link": "https://www.espn.com/wnba/player/_/id/4594726/kiki-jefferson",
+    "position": {
+     "id": "2"
+    },
+    "proLink": "https://www.espn.com/wnba/player/_/id/4594726/kiki-jefferson",
+    "team": {
+     "abbreviation": "LOU",
+     "location": "Louisville",
+     "name": "Cardinals",
+     "shortDisplayName": "Louisville"
+    },
+    "uid": "s:40~l:59~a:4594726"
+   },
+   "overall": 31,
+   "pick": 7,
+   "round": 3,
+   "status": "SELECTION_MADE",
+   "teamId": "8",
+   "traded": false
+  },
+  {
+   "athlete": {
+    "alternativeId": "5209602",
+    "attributes": [
+     {
+      "abbreviation": "POS RK",
+      "displayName": "Rank",
+      "displayValue": "6",
+      "name": "rank"
+     },
+     {
+      "abbreviation": "OVR RK",
+      "displayName": "Overall",
+      "displayValue": "81",
+      "name": "overall"
+     }
+    ],
+    "displayHeight": "5'7\"",
+    "displayName": "Matilde Villa",
+    "guid": "acc8fab0-55d7-3742-ba4b-68265fbc728a",
+    "id": "108756",
+    "leagueAffiliation": "Italy",
+    "link": "https://www.espn.com/wnba/player/_/id/5209602/matilde-villa",
+    "position": {
+     "id": "2"
+    },
+    "proLink": "https://www.espn.com/wnba/player/_/id/5209602/matilde-villa",
+    "team": {
+     "abbreviation": "Italy",
+     "location": "Italy",
+     "name": "Italy",
+     "shortDisplayName": "Italy"
+    },
+    "uid": "s:40~l:59~a:5209602"
+   },
+   "overall": 32,
+   "pick": 8,
+   "round": 3,
+   "status": "SELECTION_MADE",
+   "teamId": "20",
+   "traded": false
+  },
+  {
+   "athlete": {
+    "alternativeId": "4433632",
+    "attributes": [
+     {
+      "abbreviation": "POS RK",
+      "displayName": "Rank",
+      "displayValue": "8",
+      "name": "rank"
+     },
+     {
+      "abbreviation": "OVR RK",
+      "displayName": "Overall",
+      "displayValue": "83",
+      "name": "overall"
+     }
+    ],
+    "displayHeight": "6'0\"",
+    "displayName": "Ashley Owusu",
+    "guid": "b96569e7-499e-39b4-9174-1318856eb155",
+    "headshot": {
+     "href": "https://a.espncdn.com/i/headshots/womens-college-basketball/players/full/4433632.png"
+    },
+    "id": "108859",
+    "link": "https://www.espn.com/wnba/player/_/id/4433632/ashley-owusu",
+    "position": {
+     "id": "2"
+    },
+    "proLink": "https://www.espn.com/wnba/player/_/id/4433632/ashley-owusu",
+    "team": {
+     "abbreviation": "PSU",
+     "location": "Penn State",
+     "name": "Lady Lions",
+     "shortDisplayName": "Penn State"
+    },
+    "uid": "s:40~l:59~a:4433632"
+   },
+   "overall": 33,
+   "pick": 9,
+   "round": 3,
+   "status": "SELECTION_MADE",
+   "teamId": "3",
+   "traded": false
+  },
+  {
+   "athlete": {
+    "alternativeId": "4594973",
+    "attributes": [
+     {
+      "abbreviation": "POS RK",
+      "displayName": "Rank",
+      "displayValue": "4",
+      "name": "rank"
+     },
+     {
+      "abbreviation": "OVR RK",
+      "displayName": "Overall",
+      "displayValue": "23",
+      "name": "overall"
+     }
+    ],
+    "displayHeight": "5'11\"",
+    "displayName": "Abbey Hsu",
+    "guid": "bc29f221-8f62-3026-9acf-9b31837b31c0",
+    "headshot": {
+     "href": "https://a.espncdn.com/i/headshots/womens-college-basketball/players/full/4594973.png"
+    },
+    "id": "108586",
+    "link": "https://www.espn.com/wnba/player/_/id/4594973/abbey-hsu",
+    "position": {
+     "id": "2"
+    },
+    "proLink": "https://www.espn.com/wnba/player/_/id/4594973/abbey-hsu",
+    "team": {
+     "abbreviation": "COLU",
+     "location": "Columbia",
+     "name": "Lions",
+     "shortDisplayName": "Columbia"
+    },
+    "uid": "s:40~l:59~a:4594973"
+   },
+   "overall": 34,
+   "pick": 10,
+   "round": 3,
+   "status": "SELECTION_MADE",
+   "teamId": "18",
+   "traded": false
+  },
+  {
+   "athlete": {
+    "alternativeId": "4433382",
+    "attributes": [
+     {
+      "abbreviation": "POS RK",
+      "displayName": "Rank",
+      "displayValue": "6",
+      "name": "rank"
+     },
+     {
+      "abbreviation": "OVR RK",
+      "displayName": "Overall",
+      "displayValue": "26",
+      "name": "overall"
+     }
+    ],
+    "displayHeight": "6'2\"",
+    "displayName": "Kaitlyn Davis",
+    "guid": "bd713760-855f-3bbb-8689-177755734794",
+    "headshot": {
+     "href": "https://a.espncdn.com/i/headshots/womens-college-basketball/players/full/4433382.png"
+    },
+    "id": "108633",
+    "link": "https://www.espn.com/wnba/player/_/id/4433382/kaitlyn-davis",
+    "position": {
+     "id": "6"
+    },
+    "proLink": "https://www.espn.com/wnba/player/_/id/4433382/kaitlyn-davis",
+    "team": {
+     "abbreviation": "USC",
+     "location": "USC",
+     "name": "Trojans",
+     "shortDisplayName": "USC"
+    },
+    "uid": "s:40~l:59~a:4433382"
+   },
+   "overall": 35,
+   "pick": 11,
+   "round": 3,
+   "status": "SELECTION_MADE",
+   "teamId": "9",
+   "traded": false
+  },
+  {
+   "athlete": {
+    "alternativeId": "4432861",
+    "attributes": [
+     {
+      "abbreviation": "POS RK",
+      "displayName": "Rank",
+      "displayValue": "13",
+      "name": "rank"
+     },
+     {
+      "abbreviation": "OVR RK",
+      "displayName": "Overall",
+      "displayValue": "108",
+      "name": "overall"
+     }
+    ],
+    "displayHeight": "6'6\"",
+    "displayName": "Angel Jackson",
+    "guid": "da040aee-a6d5-3e23-830c-82302a22ed9d",
+    "headshot": {
+     "href": "https://a.espncdn.com/i/headshots/womens-college-basketball/players/full/4432861.png"
+    },
+    "id": "108618",
+    "link": "https://www.espn.com/wnba/player/_/id/4432861/angel-jackson",
+    "position": {
+     "id": "9"
+    },
+    "proLink": "https://www.espn.com/wnba/player/_/id/4432861/angel-jackson",
+    "team": {
+     "abbreviation": "JKST",
+     "location": "Jackson State",
+     "name": "Lady Tigers",
+     "shortDisplayName": "Jackson St"
+    },
+    "uid": "s:40~l:59~a:4432861"
+   },
+   "overall": 36,
+   "pick": 12,
+   "round": 3,
+   "status": "SELECTION_MADE",
+   "teamId": "17",
+   "traded": false
+  }
+ ],
+ "positions": [
+  {
+   "abbreviation": "C",
+   "displayName": "Center",
+   "id": "9"
+  },
+  {
+   "abbreviation": "SF",
+   "displayName": "Small Forward",
+   "id": "5"
+  },
+  {
+   "abbreviation": "PF",
+   "displayName": "Power Forward",
+   "id": "6"
+  },
+  {
+   "abbreviation": "PG",
+   "displayName": "Point Guard",
+   "id": "1"
+  },
+  {
+   "abbreviation": "SG",
+   "displayName": "Shooting Guard",
+   "id": "2"
+  }
+ ],
+ "rounds": 3,
+ "shortDisplayName": "2024 WNBA Draft",
+ "status": {
+  "description": "Completed",
+  "name": "COMPLETED",
+  "round": 3,
+  "state": "post"
+ },
+ "teams": [
+  {
+   "abbreviation": "ATL",
+   "darkLogo": "https://a.espncdn.com/i/teamlogos/wnba/500-dark/atl.png",
+   "displayName": "Atlanta Dream",
+   "id": "20",
+   "link": "https://www.espn.com/wnba/draft/teams/_/name/atl/atlanta-dream",
+   "location": "Atlanta",
+   "logo": "https://a.espncdn.com/i/teamlogos/wnba/500/atl.png",
+   "name": "Dream",
+   "record": {
+    "season": 2023,
+    "standing": "3rd in Eastern Conference",
+    "summary": "19-21"
+   },
+   "shortDisplayName": "Dream",
+   "uid": "s:40~l:59~t:20"
+  },
+  {
+   "abbreviation": "CHI",
+   "darkLogo": "https://a.espncdn.com/i/teamlogos/wnba/500-dark/chi.png",
+   "displayName": "Chicago Sky",
+   "id": "19",
+   "link": "https://www.espn.com/wnba/draft/teams/_/name/chi/chicago-sky",
+   "location": "Chicago",
+   "logo": "https://a.espncdn.com/i/teamlogos/wnba/500/chi.png",
+   "name": "Sky",
+   "record": {
+    "season": 2023,
+    "standing": "4th in Eastern Conference",
+    "summary": "18-22"
+   },
+   "shortDisplayName": "Sky",
+   "uid": "s:40~l:59~t:19"
+  },
+  {
+   "abbreviation": "CON",
+   "darkLogo": "https://a.espncdn.com/i/teamlogos/wnba/500-dark/con.png",
+   "displayName": "Connecticut Sun",
+   "id": "18",
+   "link": "https://www.espn.com/wnba/draft/teams/_/name/con/connecticut-sun",
+   "location": "Connecticut",
+   "logo": "https://a.espncdn.com/i/teamlogos/wnba/500/con.png",
+   "name": "Sun",
+   "record": {
+    "season": 2023
+   },
+   "shortDisplayName": "Sun",
+   "uid": "s:40~l:59~t:18"
+  },
+  {
+   "abbreviation": "DAL",
+   "darkLogo": "https://a.espncdn.com/i/teamlogos/wnba/500-dark/dal.png",
+   "displayName": "Dallas Wings",
+   "id": "3",
+   "link": "https://www.espn.com/wnba/draft/teams/_/name/dal/dallas-wings",
+   "location": "Dallas",
+   "logo": "https://a.espncdn.com/i/teamlogos/wnba/500/dal.png",
+   "name": "Wings",
+   "record": {
+    "season": 2023,
+    "standing": "2nd in Western Conference",
+    "summary": "22-18"
+   },
+   "shortDisplayName": "Wings",
+   "uid": "s:40~l:59~t:3"
+  },
+  {
+   "abbreviation": "GS",
+   "darkLogo": "https://a.espncdn.com/i/teamlogos/wnba/500-dark/scoreboard/gs.png",
+   "displayName": "Golden State Valkyries",
+   "id": "129689",
+   "link": "https://www.espn.com/wnba/draft/teams/_/name/gs/golden-state-valkyries",
+   "location": "Golden State",
+   "logo": "https://a.espncdn.com/i/teamlogos/wnba/500/scoreboard/gs.png",
+   "name": "Valkyries",
+   "record": {
+    "season": 2023
+   },
+   "shortDisplayName": "Valkyries",
+   "uid": "s:40~l:59~t:129689"
+  },
+  {
+   "abbreviation": "IND",
+   "darkLogo": "https://a.espncdn.com/i/teamlogos/wnba/500-dark/ind.png",
+   "displayName": "Indiana Fever",
+   "id": "5",
+   "link": "https://www.espn.com/wnba/draft/teams/_/name/ind/indiana-fever",
+   "location": "Indiana",
+   "logo": "https://a.espncdn.com/i/teamlogos/wnba/500/ind.png",
+   "name": "Fever",
+   "record": {
+    "season": 2023,
+    "standing": "5th in Eastern Conference",
+    "summary": "13-27"
+   },
+   "shortDisplayName": "Fever",
+   "uid": "s:40~l:59~t:5"
+  },
+  {
+   "abbreviation": "LA",
+   "darkLogo": "https://a.espncdn.com/i/teamlogos/wnba/500-dark/la.png",
+   "displayName": "Los Angeles Sparks",
+   "id": "6",
+   "link": "https://www.espn.com/wnba/draft/teams/_/name/la/los-angeles-sparks",
+   "location": "Los Angeles",
+   "logo": "https://a.espncdn.com/i/teamlogos/wnba/500/la.png",
+   "name": "Sparks",
+   "record": {
+    "season": 2023,
+    "standing": "4th in Western Conference",
+    "summary": "17-23"
+   },
+   "shortDisplayName": "Sparks",
+   "uid": "s:40~l:59~t:6"
+  },
+  {
+   "abbreviation": "LV",
+   "darkLogo": "https://a.espncdn.com/i/teamlogos/wnba/500-dark/lv.png",
+   "displayName": "Las Vegas Aces",
+   "id": "17",
+   "link": "https://www.espn.com/wnba/draft/teams/_/name/lv/las-vegas-aces",
+   "location": "Las Vegas",
+   "logo": "https://a.espncdn.com/i/teamlogos/wnba/500/lv.png",
+   "name": "Aces",
+   "record": {
+    "season": 2023,
+    "standing": "1st in Western Conference",
+    "summary": "34-6"
+   },
+   "shortDisplayName": "Aces",
+   "uid": "s:40~l:59~t:17"
+  },
+  {
+   "abbreviation": "MIN",
+   "darkLogo": "https://a.espncdn.com/i/teamlogos/wnba/500-dark/min.png",
+   "displayName": "Minnesota Lynx",
+   "id": "8",
+   "link": "https://www.espn.com/wnba/draft/teams/_/name/min/minnesota-lynx",
+   "location": "Minnesota",
+   "logo": "https://a.espncdn.com/i/teamlogos/wnba/500/min.png",
+   "name": "Lynx",
+   "record": {
+    "season": 2023,
+    "standing": "3rd in Western Conference",
+    "summary": "19-21"
+   },
+   "shortDisplayName": "Lynx",
+   "uid": "s:40~l:59~t:8"
+  },
+  {
+   "abbreviation": "NY",
+   "darkLogo": "https://a.espncdn.com/i/teamlogos/wnba/500-dark/ny.png",
+   "displayName": "New York Liberty",
+   "id": "9",
+   "link": "https://www.espn.com/wnba/draft/teams/_/name/ny/new-york-liberty",
+   "location": "New York",
+   "logo": "https://a.espncdn.com/i/teamlogos/wnba/500/ny.png",
+   "name": "Liberty",
+   "record": {
+    "season": 2023,
+    "standing": "1st in Eastern Conference",
+    "summary": "32-8"
+   },
+   "shortDisplayName": "Liberty",
+   "uid": "s:40~l:59~t:9"
+  },
+  {
+   "abbreviation": "PHX",
+   "darkLogo": "https://a.espncdn.com/i/teamlogos/wnba/500-dark/phx.png",
+   "displayName": "Phoenix Mercury",
+   "id": "11",
+   "link": "https://www.espn.com/wnba/draft/teams/_/name/phx/phoenix-mercury",
+   "location": "Phoenix",
+   "logo": "https://a.espncdn.com/i/teamlogos/wnba/500/scoreboard/phx.png",
+   "name": "Mercury",
+   "record": {
+    "season": 2023,
+    "standing": "6th in Western Conference",
+    "summary": "9-31"
+   },
+   "shortDisplayName": "Mercury",
+   "uid": "s:40~l:59~t:11"
+  },
+  {
+   "abbreviation": "SEA",
+   "darkLogo": "https://a.espncdn.com/i/teamlogos/wnba/500-dark/scoreboard/sea.png",
+   "displayName": "Seattle Storm",
+   "id": "14",
+   "link": "https://www.espn.com/wnba/draft/teams/_/name/sea/seattle-storm",
+   "location": "Seattle",
+   "logo": "https://a.espncdn.com/i/teamlogos/wnba/500/scoreboard/sea.png",
+   "name": "Storm",
+   "record": {
+    "season": 2023,
+    "standing": "5th in Western Conference",
+    "summary": "11-29"
+   },
+   "shortDisplayName": "Storm",
+   "uid": "s:40~l:59~t:14"
+  },
+  {
+   "abbreviation": "WSH",
+   "darkLogo": "https://a.espncdn.com/i/teamlogos/wnba/500-dark/scoreboard/wsh.png",
+   "displayName": "Washington Mystics",
+   "id": "16",
+   "link": "https://www.espn.com/wnba/draft/teams/_/name/wsh/washington-mystics",
+   "location": "Washington",
+   "logo": "https://a.espncdn.com/i/teamlogos/wnba/500/scoreboard/wsh.png",
+   "name": "Mystics",
+   "record": {
+    "season": 2023,
+    "standing": "2nd in Eastern Conference",
+    "summary": "19-21"
+   },
+   "shortDisplayName": "Mystics",
+   "uid": "s:40~l:59~t:16"
+  }
+ ],
+ "uid": "s:40~l:59~e:draft~y:2024",
+ "year": 2024
+}

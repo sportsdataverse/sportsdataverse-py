@@ -155,7 +155,7 @@ power-index, and drive-level detail out of the box.
 
 ### 📋 UFL: the scoreboard
 
-[`espn_ufl_scoreboard(dates=YYYYMMDD)`](../ufl/reference/site.md#espn_ufl_scoreboard)
+[`espn_ufl_scoreboard(dates=YYYYMMDD)`](../ufl/reference/site/other.md#espn_ufl_scoreboard)
 returns the game slate for a specific date. The raw payload is a dict whose
 `events` key holds one entry per game with nested team and status objects.
 By default you get a flat polars frame; pass `return_parsed=False` for the dict.
@@ -204,7 +204,7 @@ else:
 
 ### 🏫 UFL: teams
 
-[`espn_ufl_teams_site()`](../ufl/reference/site.md#espn_ufl_teams_site)
+[`espn_ufl_teams_site()`](../ufl/reference/site/team.md#espn_ufl_teams_site)
 lists every team with its `team_id` — the key you feed into every
 team-scoped call (`espn_ufl_team_schedule`, `espn_ufl_team_roster`, etc.).
 There are no required arguments.
@@ -262,7 +262,7 @@ else:
 
 ### 📊 UFL: standings
 
-[`espn_ufl_standings()`](../ufl/reference/site.md#espn_ufl_standings)
+[`espn_ufl_standings()`](../ufl/reference/site/other.md#espn_ufl_standings)
 returns the conference / division standings table. Pair with the
 team `id` from the teams frame to build a standings dashboard.
 
@@ -302,7 +302,7 @@ else:
 
 ### 📅 UFL: team schedule
 
-[`espn_ufl_team_schedule(team_id=, season=)`](../ufl/reference/site.md#espn_ufl_team_schedule)
+[`espn_ufl_team_schedule(team_id=, season=)`](../ufl/reference/site/team.md#espn_ufl_team_schedule)
 returns one row per game for a single team's season — useful for building
 a results table or joining standings context onto a game-log.
 
@@ -344,7 +344,7 @@ else:
 
 ### 🏟️ UFL: game summary & play-by-play
 
-[`espn_ufl_summary(event_id=)`](../ufl/reference/site.md#espn_ufl_summary)
+[`espn_ufl_summary(event_id=)`](../ufl/reference/site/other.md#espn_ufl_summary)
 returns the full ~700 KB Site v2 summary payload — box score, plays, drives,
 scoring plays, leaders, odds, and more. You can extract any sub-frame directly
 from the raw dict, or use the `parse_summary` parser (see the architecture
@@ -1589,8 +1589,8 @@ player_info
 
 ### Recipe 4 — News & injuries for any league 📰
 
-[`espn_{prefix}_news()`](../ufl/reference/site.md#espn_ufl_news) and
-[`espn_{prefix}_injuries()`](../ufl/reference/site.md#espn_ufl_injuries)
+[`espn_{prefix}_news()`](../ufl/reference/site/other.md#espn_ufl_news) and
+[`espn_{prefix}_injuries()`](../ufl/reference/site/other.md#espn_ufl_injuries)
 need no arguments — just call them for the latest feed. The cell below asks for
 the raw dicts with `return_parsed=False`; leave it out for parsed frames where a
 parser is registered.

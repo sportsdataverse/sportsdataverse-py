@@ -560,6 +560,21 @@ endpoints:
   parser: parse_athlete_career_stats
   example_args:
     athlete_id: '4239'
+  league_example_args:  # an athlete of each league (4239 is an NBA id); live-checked 2026-12-15
+    nfl:
+      athlete_id: '3139477'
+    mlb:
+      athlete_id: '33912'
+    nhl:
+      athlete_id: '3735'
+    wnba:
+      athlete_id: '3142055'
+    cfb:
+      athlete_id: '4427238'
+    mbb:
+      athlete_id: '4611413'
+    wbb:
+      athlete_id: '4703591'
 - short: athlete_statisticslog
   returns_schema: athlete_statisticslog
   scope: universal
@@ -973,10 +988,31 @@ endpoints:
   example_args:
     event_id: '401584793'
     team_id: '4'
-  league_example_args:
+  league_example_args:  # a played game and one of its teams per league; live-checked 2026-12-15
     nba:
       event_id: '401584793'
       team_id: '15'
+    nfl:
+      event_id: '401671803'
+      team_id: '29'
+    mlb:
+      event_id: '401569534'
+      team_id: '16'
+    nhl:
+      event_id: '401560286'
+      team_id: '5'
+    wnba:
+      event_id: '401620360'
+      team_id: '16'
+    cfb:
+      event_id: '401628543'
+      team_id: '2483'
+    mbb:
+      event_id: '401599524'
+      team_id: '46'
+    wbb:
+      event_id: '401603353'
+      team_id: '2628'
 - short: event_competitor_record
   returns_schema: event_competitor_record
   scope: universal
@@ -1011,10 +1047,35 @@ endpoints:
     type: int|str
     required: false
     default_from: event_id
-  parser: parse_items
+  parser: parse_core_leaders
   example_args:
     event_id: '401584793'
     team_id: '4'
+  league_example_args:  # a played game and one of its teams per league; live-checked 2026-12-15
+    nba:
+      event_id: '401584793'
+      team_id: '15'
+    nfl:
+      event_id: '401671803'
+      team_id: '29'
+    mlb:
+      event_id: '401569534'
+      team_id: '16'
+    nhl:
+      event_id: '401560286'
+      team_id: '5'
+    wnba:
+      event_id: '401620360'
+      team_id: '16'
+    cfb:
+      event_id: '401628543'
+      team_id: '2483'
+    mbb:
+      event_id: '401599524'
+      team_id: '46'
+    wbb:
+      event_id: '401603353'
+      team_id: '2628'
 - short: event_odds
   returns_schema: event_odds
   scope: universal
@@ -1114,14 +1175,29 @@ endpoints:
     type: int|str
     required: false
     default_from: event_id
-  parser: parse_items
+  parser: parse_event_play_personnel
   example_args:
     event_id: '401584793'
     play_id: '1'
-  league_example_args:
+  league_example_args:  # a play of a played game per league; only NHL lists entries, football plays 404 (2026-12-15)
     nba:
       event_id: '401584793'
       play_id: '4015847934'
+    mlb:
+      event_id: '401569534'
+      play_id: '4015695340001050021'
+    nhl:
+      event_id: '401560286'
+      play_id: '401560286000000530'
+    wnba:
+      event_id: '401620360'
+      play_id: '40162036012'
+    mbb:
+      event_id: '401599524'
+      play_id: '401599524101815001'
+    wbb:
+      event_id: '401603353'
+      play_id: '401603353101915401'
 - short: event_situation
   returns_schema: event_situation
   scope: universal
@@ -1483,7 +1559,7 @@ endpoints:
   summary: >-
     All-time league leaders. ESPN ignores ``season`` here (nba with and without
     ``season=2015`` returned the same career totals, 2026-11-17).
-  parser: parse_items
+  parser: parse_core_leaders
   docstring:
     notes:
     - >-
