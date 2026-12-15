@@ -274,6 +274,7 @@ from sportsdataverse.nba import load_dunks_threes_stats as load_dunks_threes_sta
 from sportsdataverse.nba import load_epm as load_epm  # noqa: F401
 from sportsdataverse.nba import load_lebron_daily as load_lebron_daily  # noqa: F401
 from sportsdataverse.nba import load_lebron_season as load_lebron_season  # noqa: F401
+from sportsdataverse.nba import load_nba_current_impact as load_nba_current_impact  # noqa: F401
 from sportsdataverse.nba import load_nba_depth_charts as load_nba_depth_charts  # noqa: F401
 from sportsdataverse.nba import load_nba_draft as load_nba_draft  # noqa: F401
 from sportsdataverse.nba import load_nba_game_rosters as load_nba_game_rosters  # noqa: F401
@@ -282,15 +283,22 @@ from sportsdataverse.nba import load_nba_group_seasons as load_nba_group_seasons
 from sportsdataverse.nba import load_nba_groups as load_nba_groups  # noqa: F401
 from sportsdataverse.nba import load_nba_officials as load_nba_officials  # noqa: F401
 from sportsdataverse.nba import load_nba_pbp as load_nba_pbp  # noqa: F401
+from sportsdataverse.nba import load_nba_play_context_lineup as load_nba_play_context_lineup  # noqa: F401
+from sportsdataverse.nba import load_nba_play_context_player as load_nba_play_context_player  # noqa: F401
+from sportsdataverse.nba import load_nba_play_context_shots as load_nba_play_context_shots  # noqa: F401
+from sportsdataverse.nba import load_nba_play_context_team as load_nba_play_context_team  # noqa: F401
 from sportsdataverse.nba import load_nba_player_aliases as load_nba_player_aliases  # noqa: F401
 from sportsdataverse.nba import load_nba_player_boxscore as load_nba_player_boxscore  # noqa: F401
 from sportsdataverse.nba import load_nba_player_core as load_nba_player_core  # noqa: F401
 from sportsdataverse.nba import load_nba_player_crosswalk as load_nba_player_crosswalk  # noqa: F401
 from sportsdataverse.nba import load_nba_player_impact as load_nba_player_impact  # noqa: F401
 from sportsdataverse.nba import load_nba_player_season_stats as load_nba_player_season_stats  # noqa: F401
+from sportsdataverse.nba import load_nba_playtype as load_nba_playtype  # noqa: F401
 from sportsdataverse.nba import load_nba_rosters as load_nba_rosters  # noqa: F401
 from sportsdataverse.nba import load_nba_schedule as load_nba_schedule  # noqa: F401
 from sportsdataverse.nba import load_nba_schedule_crosswalk as load_nba_schedule_crosswalk  # noqa: F401
+from sportsdataverse.nba import load_nba_shot_value as load_nba_shot_value  # noqa: F401
+from sportsdataverse.nba import load_nba_shot_xfg as load_nba_shot_xfg  # noqa: F401
 from sportsdataverse.nba import load_nba_shots as load_nba_shots  # noqa: F401
 from sportsdataverse.nba import load_nba_standings as load_nba_standings  # noqa: F401
 from sportsdataverse.nba import load_nba_stats_coaches as load_nba_stats_coaches  # noqa: F401
@@ -336,6 +344,7 @@ from sportsdataverse.nba import load_nba_team_boxscore as load_nba_team_boxscore
 from sportsdataverse.nba import load_nba_team_crosswalk as load_nba_team_crosswalk  # noqa: F401
 from sportsdataverse.nba import load_nba_team_group_seasons as load_nba_team_group_seasons  # noqa: F401
 from sportsdataverse.nba import load_nba_team_season_stats as load_nba_team_season_stats  # noqa: F401
+from sportsdataverse.nba import load_nba_tracking_value as load_nba_tracking_value  # noqa: F401
 from sportsdataverse.nba import load_rapm_ryan_davis as load_rapm_ryan_davis  # noqa: F401
 from sportsdataverse.nba import load_shot_make_model as load_shot_make_model  # noqa: F401
 from sportsdataverse.nba import luck_adjusted_response as luck_adjusted_response  # noqa: F401
@@ -793,6 +802,7 @@ __all__ = [
     "load_epm",
     "load_lebron_daily",
     "load_lebron_season",
+    "load_nba_current_impact",
     "load_nba_depth_charts",
     "load_nba_draft",
     "load_nba_game_rosters",
@@ -801,15 +811,22 @@ __all__ = [
     "load_nba_groups",
     "load_nba_officials",
     "load_nba_pbp",
+    "load_nba_play_context_lineup",
+    "load_nba_play_context_player",
+    "load_nba_play_context_shots",
+    "load_nba_play_context_team",
     "load_nba_player_aliases",
     "load_nba_player_boxscore",
     "load_nba_player_core",
     "load_nba_player_crosswalk",
     "load_nba_player_impact",
     "load_nba_player_season_stats",
+    "load_nba_playtype",
     "load_nba_rosters",
     "load_nba_schedule",
     "load_nba_schedule_crosswalk",
+    "load_nba_shot_value",
+    "load_nba_shot_xfg",
     "load_nba_shots",
     "load_nba_standings",
     "load_nba_stats_coaches",
@@ -853,6 +870,7 @@ __all__ = [
     "load_nba_team_crosswalk",
     "load_nba_team_group_seasons",
     "load_nba_team_season_stats",
+    "load_nba_tracking_value",
     "load_rapm_ryan_davis",
     "load_shot_make_model",
     "luck_adjusted_response",

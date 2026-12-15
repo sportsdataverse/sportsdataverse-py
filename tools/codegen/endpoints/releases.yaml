@@ -49,6 +49,18 @@ loaders:
   min_season: 2004
   example_args:
     seasons: 2024
+- fn: load_cfb_injuries
+  league: cfb
+  base: sdv_releases
+  url: espn_cfb_injuries/injuries_{season}.parquet
+  tag: espn_cfb_injuries
+  notes: "ESPN's college football injury list as captured daily (a few days missed): one row per listed injury per as_of_date, so an injury that stays listed repeats on every snapshot. Filter to one as_of_date for the list on that day. ESPN lists few college injuries (3 teams in 2026). Capture began 2026-09-03; ESPN serves only the current list, so earlier dates cannot be backfilled."
+  min_season: 2026
+  id_int64:
+  - team_id
+  - athlete_id
+  example_args:
+    seasons: 2026
 - fn: load_cfb_recruits
   league: cfb
   base: sdv_releases
@@ -1697,6 +1709,42 @@ loaders:
     boban_projected_sd: darko_projected_sd
   example_args:
     seasons: 2024
+- fn: load_wnba_current_impact
+  league: wnba
+  base: sdv_releases
+  url: wnba_current_impact/wnba_current_impact_{season}.parquet
+  tag: wnba_current_impact
+  notes: "One row per player per as_of date (weekly, plus the day after the season's last game): the player's current impact entering that date, from the box prior and the games played before it. Filter to one as_of for a point-in-time table; never use a row whose as_of is after the decision date. Lists players whose last game is within 365 days of as_of; only regular-season games count."
+  min_season: 2007
+  example_args:
+    seasons: 2026
+- fn: load_wnba_shot_value_players
+  league: wnba
+  base: sdv_releases
+  url: wnba_shot_value/wnba_shot_value_players_{season}.parquet
+  tag: wnba_shot_value
+  notes: "One row per shooter per season: points above the zone model's expectation and shot-selection quality."
+  min_season: 1997
+  example_args:
+    seasons: 2026
+- fn: load_wnba_shot_value_teams
+  league: wnba
+  base: sdv_releases
+  url: wnba_shot_value/wnba_shot_value_teams_{season}.parquet
+  tag: wnba_shot_value
+  notes: "One row per team per season: points above the zone model's expectation."
+  min_season: 1997
+  example_args:
+    seasons: 2026
+- fn: load_wnba_playtype_impact
+  league: wnba
+  base: sdv_releases
+  url: wnba_playtype_impact/wnba_playtype_impact_matchup_drapm_{season}.parquet
+  tag: wnba_playtype_impact
+  notes: "One row per defender per season: matchup defensive RAPM (matchup_drapm) from stats.wnba.com's matchup data, which starts in 2023."
+  min_season: 2023
+  example_args:
+    seasons: 2026
 - fn: load_ncaa_baseball_pbp
   league: mlb
   base: sdv_releases
@@ -1782,6 +1830,87 @@ loaders:
     boban_projected_sd: darko_projected_sd
   example_args:
     seasons: 2024
+- fn: load_nba_current_impact
+  league: nba
+  base: sdv_releases
+  url: nba_current_impact/nba_current_impact_{season}.parquet
+  tag: nba_current_impact
+  notes: "One row per player per weekly as_of date: the player's current impact entering that date, from the box prior and the games played before it. Filter to one as_of for a point-in-time table; never use a row whose as_of is after the decision date. Lists players whose last game is within 365 days of as_of; only regular-season games count. The last rating date can fall several days before the regular season ends, so those final games are not rated. Season is the ending year, so 2026 is 2025-26."
+  min_season: 2007
+  example_args:
+    seasons: 2026
+- fn: load_nba_shot_value
+  league: nba
+  base: sdv_releases
+  url: nba_shot_value/nba_shot_value_{season}.parquet
+  tag: nba_shot_value
+  notes: "One row per shooter per season: makes and points above the shot-make model's expectation, regressed shooting talent and shot-selection quality. The shot-make booster was trained on the 2022-23 to 2024-25 regular seasons and its walk-forward check starts in 2018-19, so xfg before then is not validated (recentering still matches each season's make rate); it reads the play-by-play shot label, so it credits part of the shooter's skill to the shot. Season is the ending year, so 2026 is 2025-26."
+  min_season: 1997
+  example_args:
+    seasons: 2026
+- fn: load_nba_shot_xfg
+  league: nba
+  base: sdv_releases
+  url: nba_shot_value/nba_shot_xfg_{season}.parquet
+  tag: nba_shot_value
+  notes: "One row per field-goal attempt, scored by the shot-make model (xfg, xpoints). The shot-make booster was trained on the 2022-23 to 2024-25 regular seasons and its walk-forward check starts in 2018-19, so xfg before then is not validated (recentering still matches each season's make rate); it reads the play-by-play shot label, so it credits part of the shooter's skill to the shot. Season is the ending year, so 2026 is 2025-26."
+  min_season: 1997
+  example_args:
+    seasons: 2026
+- fn: load_nba_tracking_value
+  league: nba
+  base: sdv_releases
+  url: nba_tracking_value/nba_tracking_value_{season}.parquet
+  tag: nba_tracking_value
+  notes: "One row per player per season from stats.nba's player-tracking tables: rebounding, passing, drive, shot-diet, touch and rim-protection value over a role-bucket expectation. Season is the ending year, so 2026 is 2025-26."
+  min_season: 2014
+  example_args:
+    seasons: 2026
+- fn: load_nba_playtype
+  league: nba
+  base: sdv_releases
+  url: nba_playtype/nba_playtype_{season}.parquet
+  tag: nba_playtype
+  notes: "One row per team per season: opponent-adjusted points per possession by Synergy play type and offensive play-type frequencies. Season is the ending year, so 2026 is 2025-26."
+  min_season: 2016
+  example_args:
+    seasons: 2026
+- fn: load_nba_play_context_team
+  league: nba
+  base: sdv_releases
+  url: nba_play_context/nba_play_context_team_{season}.parquet
+  tag: nba_play_context
+  notes: "One row per offense per season: transition and halfcourt scoring splits. Regular season only. Before 2017-18 the feed writes 0-0 on non-scoring rows; the garbage-time margin rule reads that as a blank and keeps the running score. Season is the ending year, so 2026 is 2025-26."
+  min_season: 1997
+  example_args:
+    seasons: 2026
+- fn: load_nba_play_context_lineup
+  league: nba
+  base: sdv_releases
+  url: nba_play_context/nba_play_context_lineup_{season}.parquet
+  tag: nba_play_context
+  notes: "One row per five-player offensive lineup per season: transition and halfcourt scoring splits. Regular season only. Before 2017-18 the feed writes 0-0 on non-scoring rows; the garbage-time margin rule reads that as a blank and keeps the running score. Season is the ending year, so 2026 is 2025-26."
+  min_season: 1997
+  example_args:
+    seasons: 2026
+- fn: load_nba_play_context_player
+  league: nba
+  base: sdv_releases
+  url: nba_play_context/nba_play_context_player_{season}.parquet
+  tag: nba_play_context
+  notes: "One row per player per offense per season: the offense's play-context splits with the player on and off the floor. Regular season only. Before 2017-18 the feed writes 0-0 on non-scoring rows; the garbage-time margin rule reads that as a blank and keeps the running score. Season is the ending year, so 2026 is 2025-26."
+  min_season: 1997
+  example_args:
+    seasons: 2026
+- fn: load_nba_play_context_shots
+  league: nba
+  base: sdv_releases
+  url: nba_play_context/nba_play_context_shots_{season}.parquet
+  tag: nba_play_context
+  notes: "One row per shot with its play context (transition or halfcourt, putback, second chance, assisted). Regular season only. Before 2017-18 the feed writes 0-0 on non-scoring rows; the garbage-time margin rule reads that as a blank and keeps the running score. Season is the ending year, so 2026 is 2025-26."
+  min_season: 1997
+  example_args:
+    seasons: 2026
 - fn: load_nhl_game_info
   league: nhl
   base: sdv_releases

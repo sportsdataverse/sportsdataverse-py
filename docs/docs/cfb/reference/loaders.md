@@ -17,6 +17,7 @@ Pipeline: scrape / raw → enrich → release asset → `load_*()`
 | `load_cfb_ratings` | [cfb_ratings](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/cfb_ratings) | — |
 | `load_cfb_recruiting_proj` | [cfb_recruiting_proj](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/cfb_recruiting_proj) | — |
 | `load_cfb_player_war` | [cfb_player_war](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/cfb_player_war) | — |
+| `load_cfb_injuries` | [espn_cfb_injuries](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_cfb_injuries) | — |
 | `load_cfb_recruits` | [cfb_recruits](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/cfb_recruits) | — |
 | `load_cfb_returning_production` | [cfb_returning_production](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/cfb_returning_production) | — |
 | `load_cfb_rosters` | [espn_cfb_rosters](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_cfb_rosters) | — |
@@ -199,6 +200,7 @@ Pipeline: scrape / raw → enrich → release asset → `load_*()`
 |---|---|
 | [load_cfb_ratings](loaders/other.md#load_cfb_ratings) | Release: cfb_ratings · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/cfb_ratings/cfb_ratings_{season}.parquet` |
 | [load_cfb_recruiting_proj](loaders/other.md#load_cfb_recruiting_proj) | Release: cfb_recruiting_proj · asset … |
+| [load_cfb_injuries](loaders/other.md#load_cfb_injuries) | Release: espn_cfb_injuries · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_cfb_injuries/injuries_{season}.parquet` |
 | [load_cfb_recruits](loaders/other.md#load_cfb_recruits) | Release: cfb_recruits · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/cfb_recruits/cfb_recruits_{season}.parquet` |
 | [load_cfb_returning_production](loaders/other.md#load_cfb_returning_production) | Release: cfb_returning_production · asset … |
 | [load_cfb_drives](loaders/other.md#load_cfb_drives) | Release: espn_cfb_drives · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_cfb_drives/drives_{season}.parquet` |

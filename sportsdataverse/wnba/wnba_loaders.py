@@ -36,6 +36,10 @@ __all__ = [
     "load_wnba_team_crosswalk",
     "load_wnba_player_core",
     "load_wnba_player_impact",
+    "load_wnba_current_impact",
+    "load_wnba_shot_value_players",
+    "load_wnba_shot_value_teams",
+    "load_wnba_playtype_impact",
     "load_wnba_stats_coaches",
     "load_wnba_stats_draft",
     "load_wnba_stats_game_rosters",
@@ -1561,6 +1565,256 @@ def load_wnba_player_impact(seasons, return_as_pandas: bool = False):
             "boban_projected_rating": "darko_projected_rating",
             "boban_projected_sd": "darko_projected_sd",
         },
+    )
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_wnba_current_impact(seasons, return_as_pandas: bool = False):
+    """Load wnba_current_impact (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/wnba_current_impact
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2007).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name            |type    |
+        |:-------------------|:-------|
+        |player_id           |Int64   |
+        |as_of               |Date    |
+        |season              |Int64   |
+        |o_current_impact    |Float64 |
+        |d_current_impact    |Float64 |
+        |current_impact      |Float64 |
+        |o_prior             |Float64 |
+        |d_prior             |Float64 |
+        |off_poss            |Int64   |
+        |def_poss            |Int64   |
+        |last_game_date      |Date    |
+        |o_prior_weight      |Float64 |
+        |d_prior_weight      |Float64 |
+        |prior_weight        |Float64 |
+        |o_current_impact_sd |Float64 |
+        |d_current_impact_sd |Float64 |
+        |current_impact_sd   |Float64 |
+
+    Note:
+        One row per player per as_of date (weekly, plus the day after the season's last game): the player's current impact entering that date, from the box prior and the games played before it. Filter to one as_of for a point-in-time table; never use a row whose as_of is after the decision date. Lists players whose last game is within 365 days of as_of; only regular-season games count.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2007.
+
+    Example:
+        Quick start::
+
+            load_wnba_current_impact(seasons=2026)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2007:
+            raise SeasonNotFoundError("season cannot be less than 2007")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/wnba_current_impact/wnba_current_impact_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_wnba_current_impact: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_wnba_current_impact")
+    )
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_wnba_shot_value_players(seasons, return_as_pandas: bool = False):
+    """Load wnba_shot_value (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/wnba_shot_value
+
+    Args:
+        seasons: an int or iterable of seasons (>= 1997).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name              |type    |
+        |:---------------------|:-------|
+        |season                |Int64   |
+        |player_id             |Int64   |
+        |fga                   |Int64   |
+        |fgm                   |Int64   |
+        |points                |Float64 |
+        |xpoints               |Float64 |
+        |exp_makes             |Float64 |
+        |points_above_expected |Float64 |
+        |raw_above_pct         |Float64 |
+        |talent_pct            |Float64 |
+        |xev_per_shot          |Float64 |
+        |league_xev_per_shot   |Float64 |
+        |selection_quality     |Float64 |
+
+    Note:
+        One row per shooter per season: points above the zone model's expectation and shot-selection quality.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 1997.
+
+    Example:
+        Quick start::
+
+            load_wnba_shot_value_players(seasons=2026)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 1997:
+            raise SeasonNotFoundError("season cannot be less than 1997")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/wnba_shot_value/wnba_shot_value_players_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_wnba_shot_value_players: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_wnba_shot_value_players")
+    )
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_wnba_shot_value_teams(seasons, return_as_pandas: bool = False):
+    """Load wnba_shot_value (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/wnba_shot_value
+
+    Args:
+        seasons: an int or iterable of seasons (>= 1997).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name              |type    |
+        |:---------------------|:-------|
+        |season                |Int64   |
+        |team_id               |Int64   |
+        |team_tricode          |String  |
+        |fga                   |Int64   |
+        |fgm                   |Int64   |
+        |points                |Float64 |
+        |xpoints               |Float64 |
+        |points_above_expected |Float64 |
+        |fg_pct                |Float64 |
+        |xev_per_shot          |Float64 |
+        |pps                   |Float64 |
+
+    Note:
+        One row per team per season: points above the zone model's expectation.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 1997.
+
+    Example:
+        Quick start::
+
+            load_wnba_shot_value_teams(seasons=2026)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 1997:
+            raise SeasonNotFoundError("season cannot be less than 1997")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/wnba_shot_value/wnba_shot_value_teams_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_wnba_shot_value_teams: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_wnba_shot_value_teams")
+    )
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_wnba_playtype_impact(seasons, return_as_pandas: bool = False):
+    """Load wnba_playtype_impact (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/wnba_playtype_impact
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2023).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name      |type    |
+        |:-------------|:-------|
+        |season        |Int64   |
+        |player_id     |Int64   |
+        |player_name   |String  |
+        |matchup_drapm |Float64 |
+        |matchup_poss  |Float64 |
+
+    Note:
+        One row per defender per season: matchup defensive RAPM (matchup_drapm) from stats.wnba.com's matchup data, which starts in 2023.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2023.
+
+    Example:
+        Quick start::
+
+            load_wnba_playtype_impact(seasons=2026)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2023:
+            raise SeasonNotFoundError("season cannot be less than 2023")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/wnba_playtype_impact/wnba_playtype_impact_matchup_drapm_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_wnba_playtype_impact: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_wnba_playtype_impact")
     )
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
