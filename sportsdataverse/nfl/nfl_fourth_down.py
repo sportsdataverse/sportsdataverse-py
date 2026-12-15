@@ -408,6 +408,11 @@ def _prepare(df: pd.DataFrame) -> pd.DataFrame:
     d["outdoors"] = (d["model_roof"] == "outdoors").astype(int)
     qtr = d["qtr"].to_numpy()
     d["home_receive_2h_ko"] = np.where(qtr <= 2, np.where(d["home_opening_kickoff"].to_numpy() == 1, -1, 1), 0)
+    with np.errstate(invalid="ignore"):
+        # a frame whose overtime rows are all fourth downs can't number the possessions between them
+        ot_fourth_only = "down" not in d or bool(
+            (pd.to_numeric(d["down"], errors="coerce").to_numpy(dtype=float)[qtr.astype(float) > 4] == 4).all()
+        )
     d["down"] = 4
     qsr = d["quarter_seconds_remaining"].to_numpy()
     d["half_seconds_remaining"] = np.where((qtr == 2) | (qtr == 4), qsr, qsr + 900)
@@ -426,7 +431,7 @@ def _prepare(df: pd.DataFrame) -> pd.DataFrame:
         is_away, d["posteam_timeouts_remaining"].to_numpy(), d["defteam_timeouts_remaining"].to_numpy()
     )
     d["original_posteam"] = d["posteam"]
-    _add_ot_snap_columns(d)
+    _add_ot_snap_columns(d, fourth_downs_only=ot_fourth_only)
     return d
 
 
@@ -446,7 +451,7 @@ _OT_RECOVER = "recover"  # the deciding team gets the ball back on a new possess
 _OT_RUNOFF = 6.0
 
 
-def _add_ot_snap_columns(d: pd.DataFrame) -> None:
+def _add_ot_snap_columns(d: pd.DataFrame, *, fourth_downs_only: bool = False) -> None:
     """Add the overtime model's inputs of each overtime snap to the prepared frame, in place.
 
     ``_ot`` flags the overtime rows (``qtr > 4``); only they get values. ``_ot_secs`` is the clock left in
@@ -456,6 +461,8 @@ def _add_ot_snap_columns(d: pd.DataFrame) -> None:
     column when the frame has one (the enrich path derives it on the full game), else from ``game_id``
     and ``drive`` (``fixed_drive`` when present), as :func:`calculate_win_probability` does. An overtime
     row without a possession number can't be valued; its decision columns are NaN, with a warning.
+    ``fourth_downs_only``: the caller's overtime rows were all fourth downs, so a number derived from the
+    drives here misses the possessions between them; that warns too.
     """
     qtr = d["qtr"].to_numpy().astype(float)
     with np.errstate(invalid="ignore"):
@@ -482,6 +489,13 @@ def _add_ot_snap_columns(d: pd.DataFrame) -> None:
     ot_phase = np.full(n, np.nan)
     ot_phase[rows] = phase
     d["_ot_phase"] = ot_phase
+    if fourth_downs_only and "ot_possession" not in d and not np.isnan(phase).all():
+        warnings.warn(
+            "Overtime possession numbers counted on the fourth downs alone miss the possessions between them; "
+            "add an ot_possession column numbered on the whole game (enrich_nfl_pbp does).",
+            RuntimeWarning,
+            stacklevel=3,
+        )
     missing = int(np.isnan(phase).sum())
     if missing:
         warnings.warn(
@@ -581,7 +595,9 @@ def _ot_branch_wp(d: pd.DataFrame, event: np.ndarray, yardline: np.ndarray, ydst
         term = np.zeros(idx.size)
         cont = np.zeros(idx.size)
         for j, i in enumerate(idx):
-            for w, v, _ty, _p2, _di in _ot_wp._ot_trans(str(snap.rule[i]), int(snap.p[i]), float(d0[i]), kind):
+            # the model's transitions read the lead as its mapped score state (_ot_rows_scrimmage)
+            lead = float(_ot_wp.OT_D_SET[snap.di[i]])
+            for w, v, _ty, _p2, _di in _ot_wp._ot_trans(str(snap.rule[i]), int(snap.p[i]), lead, kind):
                 if v is None:
                     cont[j] += w
                 else:
@@ -1117,10 +1133,11 @@ def get_go_wp(pbp_df: Union[pl.DataFrame, "pd.DataFrame"]) -> pd.DataFrame:
     ot = long["_ot"].to_numpy().astype(bool) if "_ot" in long.columns else np.zeros(len(long), dtype=bool)
     if ot.any():
         sub = long[ot]
+        tov = sub["turnover"].to_numpy() == 1
+        yl_after = sub["yardline_100"].to_numpy()
+        # a loss behind the goal line is a safety, which ends the game under every overtime rule
         event = np.where(
-            sub["turnover"].to_numpy() == 1,
-            _OT_STOP,
-            np.where(sub["yardline_100"].to_numpy() == 0, _OT_TD, _OT_KEEP),
+            tov & (yl_after <= 0), _OT_LOSS, np.where(tov, _OT_STOP, np.where(yl_after == 0, _OT_TD, _OT_KEEP))
         )
         wp[ot] = _ot_branch_wp(sub, event, sub["yardline_100"].to_numpy(), sub["ydstogo"].to_numpy())
     long["vegas_wp"] = wp
@@ -1390,7 +1407,10 @@ def get_4th_down_probs(pbp_df: Union[pl.DataFrame, "pd.DataFrame"]) -> pd.DataFr
 
     Args:
         pbp_df: Play-by-play frame (polars or pandas) of fourth-down situations (the nflverse-shape output of
-            :func:`load_nfl_pbp`; see module docstring for required columns).
+            :func:`load_nfl_pbp`; see module docstring for required columns). Overtime rows also need their
+            possession number: an ``ot_possession`` column counted on the whole game (``enrich_nfl_pbp``
+            adds these columns that way), else ``game_id`` and ``drive``; counted on fourth downs alone it
+            misses possessions, which warns.
 
     Returns:
         A pandas copy of ``pbp_df`` with the decision columns added.  Empty input

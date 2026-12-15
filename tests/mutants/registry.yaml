@@ -15142,3 +15142,53 @@
   expected: kill
   note: >-
     enrich_nfl_pbp numbers overtime possessions on the whole game before it scores the fourth downs.
+- id: nfl-4th-ot-go-override-dropped
+  group: nfl-4th-ot
+  finding: ACC-2026-0112
+  file: sportsdataverse/nfl/nfl_fourth_down.py
+  snippet: '        wp[ot] = _ot_branch_wp(sub, event, sub["yardline_100"].to_numpy(), sub["ydstogo"].to_numpy())'
+  mutant: '        pass'
+  test: tests/nfl/test_nfl_fourth_down.py -k overtime_go_for_it
+  expected: kill
+  note: >-
+    get_go_wp's overtime outcomes keep the regulation valuation.
+- id: nfl-4th-ot-punt-override-dropped
+  group: nfl-4th-ot
+  finding: ACC-2026-0112
+  file: sportsdataverse/nfl/nfl_fourth_down.py
+  snippet: '        wp[ot] = _ot_branch_wp(f[ot], event[ot], yl100[ot], f["ydstogo"].to_numpy()[ot])'
+  mutant: '        pass'
+  test: tests/nfl/test_nfl_fourth_down.py -k punt_and_missed
+  expected: kill
+  note: >-
+    get_punt_wp's overtime landings keep the regulation valuation.
+- id: nfl-4th-ot-miss-at-the-line
+  group: nfl-4th-ot
+  finding: ACC-2026-0112
+  file: sportsdataverse/nfl/nfl_fourth_down.py
+  snippet: '            sub, np.full(m, _OT_STOP, dtype=object), miss_yl[ot], np.where(miss_yl[ot] < 10, miss_yl[ot], 10.0)'
+  mutant: '            sub, np.full(m, _OT_STOP, dtype=object), yl[ot], np.where(yl[ot] < 10, yl[ot], 10.0)'
+  test: tests/nfl/test_nfl_fourth_down.py -k punt_and_missed
+  expected: kill
+  note: >-
+    A missed kick hands the other team the ball 8 yards behind the line, from its own side.
+- id: nfl-4th-ot-espn-drive-order
+  group: nfl-4th-ot
+  finding: ACC-2026-0112
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: '        .then(pl.col("_row").min().over("drive.id"))'
+  mutant: '        .then(pl.lit(0))'
+  test: tests/nfl/test_nfl_pbp_game_state.py -k espn_overtime_drives
+  expected: kill
+  note: >-
+    Each ESPN drive id is numbered by its first play; a per-window row index numbers every drive 1.
+- id: nfl-4th-ot-fourth-downs-only-warns
+  group: nfl-4th-ot
+  finding: ACC-2026-0112
+  file: sportsdataverse/nfl/nfl_fourth_down.py
+  snippet: '    if fourth_downs_only and "ot_possession" not in d and not np.isnan(phase).all():'
+  mutant: '    if False:'
+  test: tests/nfl/test_nfl_fourth_down.py -k fourth_downs_alone_warn
+  expected: kill
+  note: >-
+    Possession numbers counted on fourth downs alone are wrong; the caller is told.

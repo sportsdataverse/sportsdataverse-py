@@ -701,3 +701,16 @@ def test_nfl_pbp_json_returns_the_attached_payload(summary):
     payload = proc.espn_nfl_pbp(summary=summary)
     assert proc.nfl_pbp_json() is payload
     assert proc.json is payload and isinstance(proc.json, dict) and "drives" in proc.json
+
+
+def test_espn_overtime_drives_are_numbered_in_the_order_they_appear(den_cin_run):
+    # The overtime possession number counts drives; the ESPN frame numbers each drive id by its first play.
+    from sportsdataverse.nfl.nfl_pbp import _espn_ot_possession_frame
+
+    proc, _, _ = den_cin_run
+    f = proc.plays_frame
+    fr = _espn_ot_possession_frame(f, 401671835).with_row_index("i")
+    numbered = fr.filter(pl.col("drive").is_not_null())
+    assert numbered["drive"].n_unique() == f["drive.id"].drop_nulls().n_unique() > 20
+    first = numbered.group_by("drive").agg(pl.col("i").min()).sort("drive")["i"]
+    assert first.is_sorted() and first.n_unique() == first.len()

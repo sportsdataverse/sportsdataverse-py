@@ -272,14 +272,20 @@ row's exact float32 bytes. Columns: `model, key, x (list[f32]), pred (list[f32])
 
 Read by `tests/nfl/test_nfl_fourth_down.py` (the `overtime` tests): every overtime row (`qtr > 4`) of the 84
 games of 2019-2025 with an overtime fourth-down decision (a run, pass, punt or field goal on 4th down), 1,936
-rows, 172 decisions. Overtime rows alone are enough: the possession number reads only them. `wp` / `vegas_wp`
-are nflverse's own, from nflfastR's overtime model (#644), which `_ot_wp` reproduces on all 1,684 valued
-rows to 3e-8; the tests check that each realized branch, valued at the next snap's spot and clock, is that
-next snap's `vegas_wp`.
+rows, 172 decisions. Overtime rows alone are enough: the possession number reads only them. `game_id` is a
+String and `play_id` a Float64, as in nflverse.
 
-- **Recorded** 2026-12-15 from the nflverse `play_by_play_{season}` releases with
-  `uv run python tests/nfl/fixtures/record_overtime_fourth_downs.py` (a capture, not a regenerator: a rerun
-  after nflverse republishes may pick up changed values).
+- **Two accuracies.** `wp` / `vegas_wp` are nflverse's own, from nflfastR's overtime model (#644);
+  `_ot_wp.ot_win_probability` reproduces `vegas_wp` on all 1,684 valued rows to 3e-8. The tests value
+  each realized branch at the next snap's spot and clock and compare with that snap's `vegas_wp`: 138
+  agree to 7e-9, against a 1e-6 tolerance.
+- **Left out by the tests:** the 6 penalty snaps (the spot and the down are the penalty's), three plays that
+  ended the game tied on the clock (2019_01_DET_ARI, 2022_13_WAS_NYG, 2025_04_GB_DAL), and go or
+  missed-kick outcomes whose next snap nflverse spots elsewhere than the play implies (one turnover on
+  downs a yard off; misses away from nfl4th's 8 yards behind the line).
+- **Recorded** 2026-12-15 from the nflverse `play_by_play_{season}` releases (`nflverse/nflverse-data`
+  tag `pbp`, read through `load_nfl_pbp`) with `uv run python tests/nfl/fixtures/record_overtime_fourth_downs.py`
+  (a capture, not a regenerator: a rerun after nflverse republishes may pick up changed values).
 
 ## ESPN Total QBR slice (`espn_qbr_2023_slice.parquet`, task 2.7)
 

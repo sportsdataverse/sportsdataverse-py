@@ -4505,7 +4505,8 @@ def _add_fourth_down_decisions(
     scored = df
     if (
         "ot_possession" not in df.columns
-        and not _ot_wp.missing_ot_inputs(df)
+        and {"game_id", "qtr", "posteam"} <= set(df.columns)
+        and ("drive" in df.columns or "fixed_drive" in df.columns)
         and (df["qtr"].cast(pl.Float64) > 4).fill_null(False).any()
     ):
         scored = df.with_columns(

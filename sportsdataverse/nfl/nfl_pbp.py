@@ -1593,6 +1593,30 @@ _OPTIONAL_PLAY_COLS: dict[str, pl.DataType] = {
 _FG_BLOCKED_TEXT = r"(?i)\bfield goal\b[^.]*\bblocked\b|\bfg blocked\b"
 
 
+def _espn_ot_possession_frame(play_df: pl.DataFrame, game_id: int | str) -> pl.DataFrame:
+    """The ESPN plays as the overtime possession number reads them (``_ot_wp.ot_possession_number``).
+
+    One row per play, in play order: ``game_id``, ``qtr`` (the period), ``posteam`` (the offense's id),
+    ``drive`` (the play's drive numbered in the order the drives first appear; null without a drive id) and
+    ``kickoff_attempt`` (kickoffs don't change the possession).
+    """
+    return play_df.with_columns(pl.int_range(pl.len()).alias("_row")).select(
+        pl.lit(str(game_id)).alias("game_id"),
+        pl.col("period").cast(pl.Float64).alias("qtr"),
+        pl.col("start.pos_team.id").cast(pl.Utf8).alias("posteam"),
+        pl.when(pl.col("drive.id").is_not_null())
+        .then(pl.col("_row").min().over("drive.id"))
+        .rank("dense")
+        .cast(pl.Float64)
+        .alias("drive"),
+        (
+            pl.col("kickoff_play").cast(pl.Float64)
+            if "kickoff_play" in play_df.columns
+            else pl.lit(None, dtype=pl.Float64)
+        ).alias("kickoff_attempt"),
+    )
+
+
 class NFLPlayProcess(object):
     """Process ESPN NFL play-by-play feeds into a tidy game-level dictionary.
 
@@ -7007,29 +7031,23 @@ class NFLPlayProcess(object):
             play_df.select((pl.col("period") > 4).fill_null(False).any()).item()
         )
         if has_ot:
-            first_row = pl.int_range(pl.len()).min().over("drive.id")
-            ot_frame = play_df.select(
-                pl.lit(str(self.gameId)).alias("game_id"),
-                pl.col("period").cast(pl.Float64).alias("qtr"),
-                pl.col("start.pos_team.id").cast(pl.Utf8).alias("posteam"),
-                pl.when(pl.col("drive.id").is_not_null()).then(first_row).rank("dense").cast(pl.Float64).alias("drive"),
-                (
-                    pl.col("kickoff_play").cast(pl.Float64)
-                    if "kickoff_play" in play_df.columns
-                    else pl.lit(None, dtype=pl.Float64)
-                ).alias("kickoff_attempt"),
-            )
             src = play_df.with_columns(
-                pl.Series("_ot_possession", _ot_wp.ot_possession_number(ot_frame), dtype=pl.Float64)
+                pl.Series(
+                    "_ot_possession",
+                    _ot_wp.ot_possession_number(_espn_ot_possession_frame(play_df, self.gameId)),
+                    dtype=pl.Float64,
+                )
             )
             extra.append(pl.col("_ot_possession").alias("ot_possession"))
-        if "seasonType" in play_df.columns:
-            extra.append(
-                pl.when(pl.col("seasonType").cast(pl.Int64) == 3)
-                .then(pl.lit("POST"))
-                .otherwise(pl.lit("REG"))
-                .alias("season_type")
-            )
+        # without ESPN's season type every game reads as regular season (a null season_type is REG), never
+        # as a week parsed out of the numeric ESPN id
+        extra.append(
+            (
+                pl.when(pl.col("seasonType").cast(pl.Int64) == 3).then(pl.lit("POST")).otherwise(pl.lit("REG"))
+                if "seasonType" in play_df.columns
+                else pl.lit(None, dtype=pl.Utf8)
+            ).alias("season_type")
+        )
 
         # a 4th-down decision is a snap: timeouts, two-minute warnings and period ends
         # carry the down but are not plays (nflverse has no such rows to score)

@@ -336,7 +336,13 @@ def test_go_wp_on_a_full_nflverse_frame_is_not_fragmented():
     """A "first" agg over every one of nflverse's ~370 columns fragmented the frame (3 warnings a call)."""
     from pathlib import Path
 
+    from sportsdataverse.nfl import _ot_wp
+
     pbp = pl.read_parquet(Path(__file__).parents[1] / "fixtures" / "nfl_ep_wp" / "overtime_games.parquet")
+    # the overtime possession number is counted on the whole game, before the fourth downs are picked out
+    pbp = pbp.with_columns(
+        pl.Series("ot_possession", _ot_wp.ot_possession_number(pbp, prefer_fixed_drive=True), dtype=pl.Float64)
+    )
     fourth = pbp.filter((pl.col("down") == 4) & pl.col("ydstogo").is_not_null() & pl.col("yardline_100").is_not_null())
     out = get_go_wp(fourth)
     assert len(out) == fourth.height and out["go_wp"].notna().all()
@@ -502,9 +508,9 @@ def test_overtime_branches_match_the_overtime_model_at_the_next_snap() -> None:
             val = mod._ot_branch_wp(one, branch[i : i + 1], np.array([float(nx["yardline_100"])]), np.array([ytg]))[0]
         assert abs(val - ref) < 1e-6, (one["game_id"].item(), one["play_id"].item(), branch[i], val, ref)
         compared += 1
-    assert compared >= 130
+    assert compared >= 138  # measured
     assert set(branch) >= {mod._OT_KEEP, mod._OT_STOP, mod._OT_FG, mod._OT_TD}
-    assert ended["won"] >= 15 and ended["lost"] >= 8
+    assert ended["won"] >= 15 and ended["lost"] >= 10  # measured: 15 walk-off kicks; 8 stops, 2 return TDs
 
 
 def test_overtime_fourth_down_surface_uses_the_overtime_model(monkeypatch) -> None:
@@ -512,13 +518,13 @@ def test_overtime_fourth_down_surface_uses_the_overtime_model(monkeypatch) -> No
 
     A made field goal's ``make_fg_wp`` at the kickoff's clock is nflverse's WP of that kickoff (or 1 when
     the kick won the game), and a miss by a team trailing on the second possession is worth 0. Offline:
-    the regulation valuation (``_calc_wp``, the nfl4th booster averaged with the regulation WP) is a
-    constant stand-in and the download-on-demand boosters a placeholder; the overtime rows use neither.
+    the regulation valuation (``_calc_wp``, the nfl4th booster averaged with the regulation WP) is an
+    impossible constant (0.999) and the download-on-demand boosters a placeholder; the overtime rows use neither.
     """
     from sportsdataverse.nfl import nfl_fourth_down as mod
 
     monkeypatch.setattr(mod, "_try_load", lambda name: object())
-    monkeypatch.setattr(mod, "_calc_wp", lambda d: np.full(len(d), 0.5))
+    monkeypatch.setattr(mod, "_calc_wp", lambda d: np.full(len(d), 0.999))
     prep, branch, nxt = _ot_realized_branches()
     rows = prep.drop(columns=[c for c in prep.columns if c.startswith("_ot")])
     # made kicks with a next snap, or that won the game (not a tying kick at the gun)
@@ -537,12 +543,12 @@ def test_overtime_fourth_down_surface_uses_the_overtime_model(monkeypatch) -> No
         ref = 1.0 if nx is None else (nx["vegas_wp"] if nx["posteam"] == me[j] else 1.0 - nx["vegas_wp"])
         assert abs(out["make_fg_wp"].iloc[j] - ref) < 1e-6, (rows["game_id"].iloc[j], out["make_fg_wp"].iloc[j], ref)
 
-    assert len(fg) >= 20
+    assert len(fg) >= 38  # measured: 38 made kicks with a next snap or that won
 
     # trailing on the second possession: a miss loses
     must = prep[(prep["_ot_phase"] == 2) & (prep["_ot_d0"] < 0)]
     must = must.drop(columns=[c for c in must.columns if c.startswith("_ot")])
-    assert len(must) >= 3
+    assert len(must) >= 20  # measured
     assert np.array_equal(get_fg_wp(pl.from_pandas(must))["miss_fg_wp"].to_numpy(), np.zeros(len(must)))
 
 
@@ -576,3 +582,123 @@ def test_enrich_derives_the_overtime_possession_number_on_the_whole_game(monkeyp
     assert (got["ot_possession"] == got["expected"]).all()
     den_cin = got.filter(pl.col("game_id") == "2024_17_DEN_CIN").sort("play_id")["ot_possession"].to_list()
     assert den_cin == [1.0, 2.0, 4.0]
+
+
+def _ot_rows_at_next_snap(prep, idx, nxt):
+    """The decisions ``idx`` as raw rows with the snap moved to the next snap's clock (the surface takes 6 s off)."""
+    from sportsdataverse.nfl import nfl_fourth_down as mod
+
+    rows = prep.drop(columns=[c for c in prep.columns if c.startswith("_ot")]).iloc[idx].copy()
+    qsr = rows.columns.get_loc("quarter_seconds_remaining")
+    for j, i in enumerate(idx):
+        rows.iloc[j, qsr] = float(nxt[i]["quarter_seconds_remaining"]) + mod._OT_RUNOFF
+    return rows
+
+
+def _next_snap_wp(nx, team) -> float:
+    return float(nx["vegas_wp"] if nx["posteam"] == team else 1.0 - nx["vegas_wp"])
+
+
+def test_overtime_go_for_it_is_valued_at_the_realized_spot(monkeypatch) -> None:
+    """``get_go_wp`` builds each overtime go outcome's state and values it with the overtime model.
+
+    With the yards distribution put entirely on the realized gain, ``go_wp`` of each 2019-2025 overtime
+    conversion short of the end zone and each turnover on downs whose next snap is at that spot is
+    nflverse's WP at the next snap: the
+    spot after the gain, and the flip to the other team on a turnover, are the surface's own. Offline:
+    the regulation valuation is an impossible constant (0.999) the overtime rows must not use.
+    """
+    import pandas as pd
+
+    from sportsdataverse.nfl import nfl_fourth_down as mod
+
+    prep, branch, nxt = _ot_realized_branches()
+    went = (
+        np.isin(branch, [mod._OT_KEEP, mod._OT_STOP])
+        & prep["play_type"].isin(["run", "pass"]).to_numpy()
+        & (prep["interception"] != 1).to_numpy()
+        & (prep["fumble_lost"] != 1).to_numpy()
+    )
+    yl, gained = prep["yardline_100"].to_numpy(), prep["yards_gained"].to_numpy()
+
+    def at_the_spot(i) -> bool:  # the next snap is where the gain puts it (nflverse moves a few by a yard)
+        spot = yl[i] - gained[i] if branch[i] == mod._OT_KEEP else 100 - (yl[i] - gained[i])
+        return nxt[i] is not None and nxt[i]["yardline_100"] == spot
+
+    idx = np.array([i for i in np.flatnonzero(went) if at_the_spot(i)])
+    assert len(idx) >= 20  # measured: 14 conversions and 6 turnovers on downs (one more is spotted a yard off)
+    rows = _ot_rows_at_next_snap(prep, idx, nxt)
+    gain = rows["yards_gained"].to_numpy().astype(int)
+
+    def realized(d):
+        long = pd.DataFrame({"go_index": d["go_index"].to_numpy(), "gain": gain, "prob": 1.0})
+        return long.merge(d, on="go_index", how="left")
+
+    monkeypatch.setattr(mod, "_try_load", lambda name: object())
+    monkeypatch.setattr(mod, "_calc_wp", lambda d: np.full(len(d), 0.999))
+    monkeypatch.setattr(mod, "_fd_long_frame", realized)
+    out = get_go_wp(pl.from_pandas(rows))
+    me = rows["posteam"].to_numpy()
+    for j, i in enumerate(idx):
+        ref = _next_snap_wp(nxt[i], me[j])
+        assert abs(out["go_wp"].iloc[j] - ref) < 1e-6, (rows["game_id"].iloc[j], branch[i], out["go_wp"].iloc[j], ref)
+
+
+def test_overtime_punt_and_missed_kick_are_valued_at_the_realized_spot(monkeypatch) -> None:
+    """``get_punt_wp`` / ``get_fg_wp`` hand the other team the next possession where the ball lands.
+
+    With the punt landing distribution put entirely on the realized spot, each 2019-2025 overtime punt the
+    other team fielded is worth nflverse's WP at its next snap; each missed kick whose next snap is at
+    nfl4th's spot (8 yards behind the line, 8 of the 15 misses) is worth it too.
+    """
+    from sportsdataverse.nfl import nfl_fourth_down as mod
+
+    monkeypatch.setattr(mod, "_try_load", lambda name: object())
+    monkeypatch.setattr(mod, "_calc_wp", lambda d: np.full(len(d), 0.999))
+    prep, branch, nxt = _ot_realized_branches()
+    me = prep["posteam"].to_numpy()
+    punts = [
+        i
+        for i in np.flatnonzero((prep["play_type"] == "punt").to_numpy() & (branch == mod._OT_STOP))
+        if nxt[i] is not None and nxt[i]["posteam"] != me[i]
+    ]
+    assert len(punts) >= 82  # measured: 82 fielded overtime punts
+    for i in punts:
+        rows = _ot_rows_at_next_snap(prep, np.array([i]), nxt)
+        land = pl.DataFrame(
+            {
+                "yardline_100": [float(rows["yardline_100"].iloc[0])],
+                "yardline_after": [100.0 - float(nxt[i]["yardline_100"])],
+                "pct": [1.0],
+                "muff": [0],
+            }
+        )
+        monkeypatch.setattr(mod, "_load_punt_data", lambda land=land: land)
+        got = get_punt_wp(pl.from_pandas(rows))["punt_wp"].iloc[0]
+        assert abs(got - _next_snap_wp(nxt[i], me[i])) < 1e-6, (rows["game_id"].iloc[0], got)
+
+    yl = prep["yardline_100"].to_numpy()
+    misses = [
+        i
+        for i in np.flatnonzero((prep["play_type"] == "field_goal").to_numpy() & (branch == mod._OT_STOP))
+        if nxt[i] is not None and nxt[i]["posteam"] != me[i] and nxt[i]["yardline_100"] == 100 - yl[i] - 8
+    ]
+    assert len(misses) >= 8  # measured
+    rows = _ot_rows_at_next_snap(prep, np.array(misses), nxt)
+    got = get_fg_wp(pl.from_pandas(rows))["miss_fg_wp"].to_numpy()
+    ref = np.array([_next_snap_wp(nxt[i], me[i]) for i in misses])
+    assert np.abs(got - ref).max() < 1e-6, list(zip(rows["game_id"], got, ref, strict=True))
+
+
+def test_overtime_possessions_counted_on_fourth_downs_alone_warn() -> None:
+    """A fourth-downs-only frame without ``ot_possession`` numbers its overtime possessions wrong; that warns.
+
+    DEN @ CIN 2024's third overtime punt is the fourth possession; on its three punts alone it reads as the third.
+    """
+    from sportsdataverse.nfl.nfl_fourth_down import _prepare
+
+    fix = pl.read_parquet(OT_FOURTH_DOWNS).filter(pl.col("game_id") == "2024_17_DEN_CIN").sort("play_id")
+    fourth = fix.filter((pl.col("down") == 4) & pl.col("play_type").is_in(["run", "pass", "punt", "field_goal"]))
+    with pytest.warns(RuntimeWarning, match="fourth downs alone"):
+        d = _prepare(fourth.to_pandas())
+    assert d["_ot_phase"].tolist() == [1.0, 2.0, 3.0]
