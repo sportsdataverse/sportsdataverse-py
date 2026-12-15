@@ -70,15 +70,23 @@ def prepared_2026() -> pl.DataFrame:
 def _assert_lme4(fit: object, tag: str, i: int) -> None:
     """One fit against lme4's ``lmer`` on the same frame (``record_golden.R``).
 
-    The gates are the NFL's (``tests/nfl/test_nfl_player_war.py``), measured there over nflWAR's 12 fits, except
-    the REML criterion: the NFL holds it to a symmetric 1e-6, this file to at most 1e-6 above lme4's and 1e-4
-    below it. A criterion below lme4's is a better optimum, not a miss (2024 weeks 1-4 fit 2, two SDs near 0,
-    lands 2.0e-6 below; 2026 weeks 1-4 fit 0 lands 1.1e-5 below on Linux CI), and the lower bound, 5e-9 of this
-    criterion and 2e-8 of the smallest, only catches a different objective. The residual SD within 1e-7; every
-    SD within 0.1% of the residual SD (``1e-3 * Residual``: the criterion is nearly flat in a tiny SD, so lme4 and this fitter can stop
-    a hair apart there, which moves no intercept by more than :data:`RANEF_TOL`); every level's intercept within
-    :data:`RANEF_TOL`. Never lower a gate to make a fit pass: a miss is a fitter bug. The goldens fit lme4 on
-    frames this package dumps, so they catch fitter bugs, not frame bugs (a wrong frame fits the same in both).
+    The gates are the NFL's (``tests/nfl/test_nfl_player_war.py``, measured over nflWAR's 12 fits), except that the
+    REML criterion's band is one-sided here:
+
+    - the REML criterion at most 1e-6 above lme4's (never a worse optimum) and at most 1e-4 below it. Both fit
+      the same criterion (``varying_intercepts`` reports lme4's REMLcrit), so a value below lme4's is a better
+      optimum, not a miss: 2024 weeks 1-4 fit 2 lands 2.0e-6 below, 2026 weeks 1-4 fit 0 1.1e-5 below on Linux
+      CI. The 1e-4 (5e-9 of that criterion, 4e-8 of the smallest golden) only catches a different objective,
+      such as ML for REML, which moves it by far more. The NFL holds a symmetric 1e-6;
+    - the residual SD within 1e-7;
+    - every SD within 0.1% of the residual SD (``1e-3 * Residual``: the criterion is nearly flat in a tiny SD,
+      so lme4 and this fitter can stop a hair apart there, which moves no intercept by more than
+      :data:`RANEF_TOL`);
+    - every level's intercept within :data:`RANEF_TOL`.
+
+    Never lower a gate to make a fit pass: a miss is a fitter bug (the lower REML bound moved only for fits on
+    the better side). The goldens fit lme4 on frames this package dumps, so they catch fitter bugs, not frame
+    bugs (a wrong frame fits the same in both).
     """
     models = pl.read_csv(FIXTURES / f"golden_lme4_{tag}_models.csv")
     ranef = pl.read_csv(FIXTURES / f"golden_lme4_{tag}_ranef.csv")
