@@ -11941,7 +11941,7 @@ load_cfb_receiving:
     rank, so a lower-is-better metric still scores 100 at its best. Null when the metric is null, when position_group is null,
     or when fewer than 10 qualifiers in the group have the metric. Rows with a null metric are excluded from the denominator.
   catchpct_rank: Season rank of catchpct with the best catch rate first, computed only for receivers clearing the leaderboard
-    minimum of 1.875 targets per team game and using averaged ranks for ties.
+    minimum of 1.875 targets per team game, ties sharing the best place (1, 2, 2, 4).
   comp: Completed passes.
   comp_pct: Percentile position (0-100) of the player's completions among qualifying players that season.
   comp_pos_pct: Percentile (0-100) of completions among receivers clearing the leaderboard minimum of 1.875 targets per team
@@ -12774,7 +12774,6 @@ load_cfb_team_summaries:
     team on offense. Null when the team has no rows in that split; read it as 0.'
   EPAplay_off_rush_rank: 'National rank of the team''s EPA per play on rush plays with the team on offense, where 1 is best.
     Null when the metric is null or the column holds fewer than two distinct values: unranked, not last.'
-  paper_index_wins: Games the team actually won among the paper_index_games_n the Paper Index scored, the result deserved_wins is set against (0 when the team has no scored game).
   TEPA_def: Total EPA summed over every play, with the team on defense (i.e. allowed to opponents).
   TEPA_def_conf_pct: Percentile (0-100) of total EPA summed over every play with the team on defense (i.e. allowed to opponents)
     among teams in the same conference, where 100 is best. Direction is already encoded in the matching rank, so a lower-is-better
@@ -12900,9 +12899,10 @@ load_cfb_team_summaries:
     the metric is null, for an FBS Independent (not a conference), or when fewer than 5 teams in the conference have the metric.
     Rows with a null metric are excluded from the denominator.
   def_strength_faced_rank: 'National rank of def_strength_faced, where 1 = toughest slate (the strongest opposing defenses,
-    i.e. the lowest def_strength_faced). Ties share the average rank. Null when def_strength_faced is null: unranked, not
-    last.'
-  deserved_wins: 'Sum of the team''s paper_share over the games in the row''s span: the wins the Paper Index says its play earned (sportsdataverse.analytics.paper_index.deserved_wins).'
+    i.e. the lowest def_strength_faced). Ties share the best place (1, 2, 2, 4). Null when def_strength_faced is null: unranked,
+    not last.'
+  deserved_wins: 'Sum of the team''s paper_share over the games in the row''s span: the wins the Paper Index says its play
+    earned (sportsdataverse.analytics.paper_index.deserved_wins).'
   drive_start_ep_def: Average expected points (EP) at the first snap of a drive, over the drives the side owned, with the
     team on defense (i.e. allowed to opponents).
   drive_start_ep_def_conf_pct: Percentile (0-100) of average expected points (EP) at the first snap of a drive, over the drives
@@ -13416,9 +13416,12 @@ load_cfb_team_summaries:
     plays with the team on offense, where 1 is best. Null when the metric is null or the column holds fewer than two distinct
     values: unranked, not last.'
   luck_wins: wins minus deserved_wins; positive means the team won more games than its play deserved.
-  luck_wins_rank: 'National rank of luck_wins, 1 = the most wins above what its play deserved. Null when luck_wins is null: unranked, not last.'
-  luck_z: 'luck_wins / sqrt(sum(p * (1 - p))) over the team''s game shares p: luck in standard deviations of a sum of independent Bernoulli(p) wins; null when that variance is 0.'
-  luck_z_rank: 'National rank of luck_z, 1 = the luckiest in standard deviations. Null when luck_z is null: unranked, not last.'
+  luck_wins_rank: 'National rank of luck_wins, 1 = the most wins above what its play deserved. Null when luck_wins is null:
+    unranked, not last.'
+  luck_z: 'luck_wins / sqrt(sum(p * (1 - p))) over the team''s game shares p: luck in standard deviations of a sum of independent
+    Bernoulli(p) wins; null when that variance is 0.'
+  luck_z_rank: 'National rank of luck_z, 1 = the luckiest in standard deviations. Null when luck_z is null: unranked, not
+    last.'
   net_adj_epa: 'Net opponent-adjusted EPA per play: adj_off_epa minus adj_def_epa. Higher is better.'
   net_adj_epa_conf_pct: Percentile (0-100) of net_adj_epa among teams in the same conference, where 100 is best. Direction
     is already encoded in the matching rank, so a lower-is-better metric still scores 100 at its best. Null when the metric
@@ -13505,7 +13508,7 @@ load_cfb_team_summaries:
     the metric is null, for an FBS Independent (not a conference), or when fewer than 5 teams in the conference have the metric.
     Rows with a null metric are excluded from the denominator.
   off_strength_faced_rank: 'National rank of off_strength_faced, where 1 = toughest slate (the strongest opposing offenses).
-    Ties share the average rank. Null when off_strength_faced is null: unranked, not last.'
+    Ties share the best place (1, 2, 2, 4). Null when off_strength_faced is null: unranked, not last.'
   opportunity_rate_def: Opportunity rate -- the share of rushes gaining 4 or more yards, with the team on defense (i.e. allowed
     to opponents).
   opportunity_rate_def_conf_pct: Percentile (0-100) of opportunity rate -- the share of rushes gaining 4 or more yards with
@@ -13580,8 +13583,13 @@ load_cfb_team_summaries:
   opportunity_rate_off_rush_rank: 'National rank of the team''s opportunity rate -- the share of rushes gaining 4 or more
     yards on rush plays with the team on offense, where 1 is best. Null when the metric is null or the column holds fewer
     than two distinct values: unranked, not last.'
-  paper_index_games_n: Games in the row's span that the Paper Index scored for the team (completed, not tied, both sides at least 20 scrimmage snaps); deserved_wins and luck are sums over these games.
-  paper_index_span: 'Where the season sits relative to the Paper Index fit (sportsdataverse.analytics.paper_index TRAIN_SEASONS / HOLDOUT_SEASONS): train (in-sample, its games were part of the fit), holdout (scored out of sample) or out_of_span (scored, never seen by the fit).'
+  paper_index_games_n: Games in the row's span that the Paper Index scored for the team (completed, not tied, both sides at
+    least 20 scrimmage snaps); deserved_wins and luck are sums over these games.
+  paper_index_span: 'Where the season sits relative to the Paper Index fit (sportsdataverse.analytics.paper_index TRAIN_SEASONS
+    / HOLDOUT_SEASONS): train (in-sample, its games were part of the fit), holdout (scored out of sample) or out_of_span (scored,
+    never seen by the fit).'
+  paper_index_wins: Games the team actually won among the paper_index_games_n the Paper Index scored, the result deserved_wins
+    is set against (0 when the team has no scored game).
   passrate_def: Share of plays that were pass plays, with the team on defense (i.e. allowed to opponents).
   passrate_def_conf_pct: Percentile (0-100) of share of plays that were pass plays with the team on defense (i.e. allowed
     to opponents) among teams in the same conference, where 100 is best. Direction is already encoded in the matching rank,
@@ -13839,13 +13847,14 @@ load_cfb_team_summaries:
     the team on offense. Null when the team has no rows in that split; read it as 0.'
   playsgame_off_rush_rank: 'National rank of the team''s plays run per game on rush plays with the team on offense, where
     1 is best. Null when the metric is null or the column holds fewer than two distinct values: unranked, not last.'
-  pts_per_drive_def: 'Drive-result points per drive, attributed to the drive''s owner (not always points the team scored or
-    allowed; see the return-touchdown note). A drive is one with at least one run or pass snap (kneel-downs excluded) in an
-    FBS-vs-FBS game, charged only to its owner: ESPN''s drive team, or the team with the most snaps in it when that label
-    fits none of its snaps. It scores its ESPN drive result, 7 for a touchdown, 3 for a field goal and 0 otherwise. A drive
-    ESPN labels as a return touchdown ("INT TD", "PUNT RETURN TD") scores 0, but a return or defensive touchdown on a drive
-    ESPN labels plain "TD" is credited to the drive''s owner, the team that gave it up. Counted on opponents'' drives against
-    the team''s defense. Lower is better. Null when opponents owned no drive.'
+  pts_per_drive_def: 'Points per drive, attributed to the drive''s owner: 7 for a touchdown (whatever the try), 3 for a field
+    goal. A drive is one with at least one run or pass snap (kneel-downs excluded) in an FBS-vs-FBS game, charged only to
+    its owner: ESPN''s drive team, or the team with the most snaps in it when that label fits none of its snaps. It scores
+    its ESPN drive result, 7 for a touchdown, 3 for a field goal and 0 otherwise, except where the label misleads and the
+    plays decide: a drive ESPN labels with the clock or nothing ("END OF HALF", "END OF GAME", "Not provided") scores the
+    owner''s own touchdown or field goal, and a drive labelled "TD" whose touchdown was the defense''s (a pick-six, a fumble
+    or punt return) scores 0. A drive ESPN labels as a return touchdown ("INT TD", "PUNT RETURN TD") scores 0. Counted on
+    opponents'' drives against the team''s defense. Lower is better. Null when opponents owned no drive.'
   pts_per_drive_def_conf_pct: Percentile (0-100) of pts_per_drive_def among teams in the same conference, where 100 is best.
     Direction is already encoded in the matching rank, so a lower-is-better metric still scores 100 at its best. Null when
     the metric is null, for an FBS Independent (not a conference), or when fewer than 5 teams in the conference have the metric.
@@ -13854,22 +13863,23 @@ load_cfb_team_summaries:
     it is computed over. 0 when there were none, and pts_per_drive_def is then null. Can sit slightly below drives_def, which
     also counts drive ids holding only a stray snap.'
   pts_per_drive_def_rank: 'National rank of pts_per_drive_def, where 1 is best (fewest points allowed per drive). Ties share
-    the average rank. Null when pts_per_drive_def is null: unranked, not last.'
+    the best place (1, 2, 2, 4). Null when pts_per_drive_def is null: unranked, not last.'
   pts_per_drive_margin: 'pts_per_drive_off minus pts_per_drive_def: attributed drive-result points per owned drive minus those
     per opponents'' owned drive. Null when either side is null. Higher is better.'
   pts_per_drive_margin_conf_pct: Percentile (0-100) of pts_per_drive_margin among teams in the same conference, where 100
     is best. Direction is already encoded in the matching rank, so a lower-is-better metric still scores 100 at its best.
     Null when the metric is null, for an FBS Independent (not a conference), or when fewer than 5 teams in the conference
     have the metric. Rows with a null metric are excluded from the denominator.
-  pts_per_drive_margin_rank: 'National rank of pts_per_drive_margin, 1 = largest margin. Ties share the average rank. Null
-    when pts_per_drive_margin is null: unranked, not last.'
-  pts_per_drive_off: 'Drive-result points per drive, attributed to the drive''s owner (not always points the team scored or
-    allowed; see the return-touchdown note). A drive is one with at least one run or pass snap (kneel-downs excluded) in an
-    FBS-vs-FBS game, charged only to its owner: ESPN''s drive team, or the team with the most snaps in it when that label
-    fits none of its snaps. It scores its ESPN drive result, 7 for a touchdown, 3 for a field goal and 0 otherwise. A drive
-    ESPN labels as a return touchdown ("INT TD", "PUNT RETURN TD") scores 0, but a return or defensive touchdown on a drive
-    ESPN labels plain "TD" is credited to the drive''s owner, the team that gave it up. Counted on the team''s own drives.
-    Higher is better. Null when the team owned no drive.'
+  pts_per_drive_margin_rank: 'National rank of pts_per_drive_margin, 1 = largest margin. Ties share the best place (1, 2,
+    2, 4). Null when pts_per_drive_margin is null: unranked, not last.'
+  pts_per_drive_off: 'Points per drive, attributed to the drive''s owner: 7 for a touchdown (whatever the try), 3 for a field
+    goal. A drive is one with at least one run or pass snap (kneel-downs excluded) in an FBS-vs-FBS game, charged only to
+    its owner: ESPN''s drive team, or the team with the most snaps in it when that label fits none of its snaps. It scores
+    its ESPN drive result, 7 for a touchdown, 3 for a field goal and 0 otherwise, except where the label misleads and the
+    plays decide: a drive ESPN labels with the clock or nothing ("END OF HALF", "END OF GAME", "Not provided") scores the
+    owner''s own touchdown or field goal, and a drive labelled "TD" whose touchdown was the defense''s (a pick-six, a fumble
+    or punt return) scores 0. A drive ESPN labels as a return touchdown ("INT TD", "PUNT RETURN TD") scores 0. Counted on
+    the team''s own drives. Higher is better. Null when the team owned no drive.'
   pts_per_drive_off_conf_pct: Percentile (0-100) of pts_per_drive_off among teams in the same conference, where 100 is best.
     Direction is already encoded in the matching rank, so a lower-is-better metric still scores 100 at its best. Null when
     the metric is null, for an FBS Independent (not a conference), or when fewer than 5 teams in the conference have the metric.
@@ -13877,12 +13887,12 @@ load_cfb_team_summaries:
   pts_per_drive_off_n: 'Sample size behind pts_per_drive_off: the number of the team''s own drives it is computed over. 0
     when there were none, and pts_per_drive_off is then null. Can sit slightly below drives_off, which also counts drive ids
     holding only a stray snap.'
-  pts_per_drive_off_rank: 'National rank of pts_per_drive_off, where 1 is best (most points per drive). Ties share the average
-    rank. Null when pts_per_drive_off is null: unranked, not last.'
+  pts_per_drive_off_rank: 'National rank of pts_per_drive_off, where 1 is best (most points per drive). Ties share the best
+    place (1, 2, 2, 4). Null when pts_per_drive_off is null: unranked, not last.'
   pts_per_opp_def: Points per scoring opportunity. A scoring opportunity is a drive with a run or pass snap at or inside the
-    opponent 40, charged only to the drive's owner (ESPN's drive team); it scores its ESPN drive result, 7 for a touchdown,
-    3 for a field goal and 0 otherwise. Counted on opponents' drives against the team's defense. Null when opponents had no
-    scoring opportunity.
+    opponent 40, charged only to the drive's owner (ESPN's drive team); it scores the drive as pts_per_drive does, 7 for the
+    owner's touchdown, 3 for its field goal and 0 otherwise. Counted on opponents' drives against the team's defense. Null
+    when opponents had no scoring opportunity.
   pts_per_opp_def_conf_pct: Percentile (0-100) of pts_per_opp_def among teams in the same conference, where 100 is best. Direction
     is already encoded in the matching rank, so a lower-is-better metric still scores 100 at its best. Null when the metric
     is null, for an FBS Independent (not a conference), or when fewer than 5 teams in the conference have the metric. Rows
@@ -13899,8 +13909,9 @@ load_cfb_team_summaries:
   pts_per_opp_margin_rank: 'National rank of pts_per_opp_margin, 1 = largest margin. Null when pts_per_opp_margin is null:
     unranked, not last.'
   pts_per_opp_off: Points per scoring opportunity. A scoring opportunity is a drive with a run or pass snap at or inside the
-    opponent 40, charged only to the drive's owner (ESPN's drive team); it scores its ESPN drive result, 7 for a touchdown,
-    3 for a field goal and 0 otherwise. Counted on the team's own drives. Null when the team had no scoring opportunity.
+    opponent 40, charged only to the drive's owner (ESPN's drive team); it scores the drive as pts_per_drive does, 7 for the
+    owner's touchdown, 3 for its field goal and 0 otherwise. Counted on the team's own drives. Null when the team had no scoring
+    opportunity.
   pts_per_opp_off_conf_pct: Percentile (0-100) of pts_per_opp_off among teams in the same conference, where 100 is best. Direction
     is already encoded in the matching rank, so a lower-is-better metric still scores 100 at its best. Null when the metric
     is null, for an FBS Independent (not a conference), or when fewer than 5 teams in the conference have the metric. Rows
@@ -15069,7 +15080,6 @@ load_cfb_team_summaries_weekly:
     team on offense. Null when the team has no rows in that split; read it as 0.'
   EPAplay_off_rush_rank: 'National rank of the team''s EPA per play on rush plays with the team on offense, where 1 is best.
     Null when the metric is null or the column holds fewer than two distinct values: unranked, not last.'
-  paper_index_wins: Games the team actually won among the paper_index_games_n the Paper Index scored, the result deserved_wins is set against (0 when the team has no scored game).
   TEPA_def: Total EPA summed over every play, with the team on defense (i.e. allowed to opponents).
   TEPA_def_conf_pct: Percentile (0-100) of total EPA summed over every play with the team on defense (i.e. allowed to opponents)
     among teams in the same conference, where 100 is best. Direction is already encoded in the matching rank, so a lower-is-better
@@ -15195,9 +15205,10 @@ load_cfb_team_summaries_weekly:
     the metric is null, for an FBS Independent (not a conference), or when fewer than 5 teams in the conference have the metric.
     Rows with a null metric are excluded from the denominator.
   def_strength_faced_rank: 'National rank of def_strength_faced, where 1 = toughest slate (the strongest opposing defenses,
-    i.e. the lowest def_strength_faced). Ties share the average rank. Null when def_strength_faced is null: unranked, not
-    last.'
-  deserved_wins: 'Sum of the team''s paper_share over the games in the row''s span: the wins the Paper Index says its play earned (sportsdataverse.analytics.paper_index.deserved_wins).'
+    i.e. the lowest def_strength_faced). Ties share the best place (1, 2, 2, 4). Null when def_strength_faced is null: unranked,
+    not last.'
+  deserved_wins: 'Sum of the team''s paper_share over the games in the row''s span: the wins the Paper Index says its play
+    earned (sportsdataverse.analytics.paper_index.deserved_wins).'
   drive_start_ep_def: Average expected points (EP) at the first snap of a drive, over the drives the side owned, with the
     team on defense (i.e. allowed to opponents).
   drive_start_ep_def_conf_pct: Percentile (0-100) of average expected points (EP) at the first snap of a drive, over the drives
@@ -15711,9 +15722,12 @@ load_cfb_team_summaries_weekly:
     plays with the team on offense, where 1 is best. Null when the metric is null or the column holds fewer than two distinct
     values: unranked, not last.'
   luck_wins: wins minus deserved_wins; positive means the team won more games than its play deserved.
-  luck_wins_rank: 'National rank of luck_wins, 1 = the most wins above what its play deserved. Null when luck_wins is null: unranked, not last.'
-  luck_z: 'luck_wins / sqrt(sum(p * (1 - p))) over the team''s game shares p: luck in standard deviations of a sum of independent Bernoulli(p) wins; null when that variance is 0.'
-  luck_z_rank: 'National rank of luck_z, 1 = the luckiest in standard deviations. Null when luck_z is null: unranked, not last.'
+  luck_wins_rank: 'National rank of luck_wins, 1 = the most wins above what its play deserved. Null when luck_wins is null:
+    unranked, not last.'
+  luck_z: 'luck_wins / sqrt(sum(p * (1 - p))) over the team''s game shares p: luck in standard deviations of a sum of independent
+    Bernoulli(p) wins; null when that variance is 0.'
+  luck_z_rank: 'National rank of luck_z, 1 = the luckiest in standard deviations. Null when luck_z is null: unranked, not
+    last.'
   net_adj_epa: 'Net opponent-adjusted EPA per play: adj_off_epa minus adj_def_epa. Higher is better.'
   net_adj_epa_conf_pct: Percentile (0-100) of net_adj_epa among teams in the same conference, where 100 is best. Direction
     is already encoded in the matching rank, so a lower-is-better metric still scores 100 at its best. Null when the metric
@@ -15800,7 +15814,7 @@ load_cfb_team_summaries_weekly:
     the metric is null, for an FBS Independent (not a conference), or when fewer than 5 teams in the conference have the metric.
     Rows with a null metric are excluded from the denominator.
   off_strength_faced_rank: 'National rank of off_strength_faced, where 1 = toughest slate (the strongest opposing offenses).
-    Ties share the average rank. Null when off_strength_faced is null: unranked, not last.'
+    Ties share the best place (1, 2, 2, 4). Null when off_strength_faced is null: unranked, not last.'
   opportunity_rate_def: Opportunity rate -- the share of rushes gaining 4 or more yards, with the team on defense (i.e. allowed
     to opponents).
   opportunity_rate_def_conf_pct: Percentile (0-100) of opportunity rate -- the share of rushes gaining 4 or more yards with
@@ -15875,8 +15889,13 @@ load_cfb_team_summaries_weekly:
   opportunity_rate_off_rush_rank: 'National rank of the team''s opportunity rate -- the share of rushes gaining 4 or more
     yards on rush plays with the team on offense, where 1 is best. Null when the metric is null or the column holds fewer
     than two distinct values: unranked, not last.'
-  paper_index_games_n: Games in the row's span that the Paper Index scored for the team (completed, not tied, both sides at least 20 scrimmage snaps); deserved_wins and luck are sums over these games.
-  paper_index_span: 'Where the season sits relative to the Paper Index fit (sportsdataverse.analytics.paper_index TRAIN_SEASONS / HOLDOUT_SEASONS): train (in-sample, its games were part of the fit), holdout (scored out of sample) or out_of_span (scored, never seen by the fit).'
+  paper_index_games_n: Games in the row's span that the Paper Index scored for the team (completed, not tied, both sides at
+    least 20 scrimmage snaps); deserved_wins and luck are sums over these games.
+  paper_index_span: 'Where the season sits relative to the Paper Index fit (sportsdataverse.analytics.paper_index TRAIN_SEASONS
+    / HOLDOUT_SEASONS): train (in-sample, its games were part of the fit), holdout (scored out of sample) or out_of_span (scored,
+    never seen by the fit).'
+  paper_index_wins: Games the team actually won among the paper_index_games_n the Paper Index scored, the result deserved_wins
+    is set against (0 when the team has no scored game).
   passrate_def: Share of plays that were pass plays, with the team on defense (i.e. allowed to opponents).
   passrate_def_conf_pct: Percentile (0-100) of share of plays that were pass plays with the team on defense (i.e. allowed
     to opponents) among teams in the same conference, where 100 is best. Direction is already encoded in the matching rank,
@@ -16134,13 +16153,14 @@ load_cfb_team_summaries_weekly:
     the team on offense. Null when the team has no rows in that split; read it as 0.'
   playsgame_off_rush_rank: 'National rank of the team''s plays run per game on rush plays with the team on offense, where
     1 is best. Null when the metric is null or the column holds fewer than two distinct values: unranked, not last.'
-  pts_per_drive_def: 'Drive-result points per drive, attributed to the drive''s owner (not always points the team scored or
-    allowed; see the return-touchdown note). A drive is one with at least one run or pass snap (kneel-downs excluded) in an
-    FBS-vs-FBS game, charged only to its owner: ESPN''s drive team, or the team with the most snaps in it when that label
-    fits none of its snaps. It scores its ESPN drive result, 7 for a touchdown, 3 for a field goal and 0 otherwise. A drive
-    ESPN labels as a return touchdown ("INT TD", "PUNT RETURN TD") scores 0, but a return or defensive touchdown on a drive
-    ESPN labels plain "TD" is credited to the drive''s owner, the team that gave it up. Counted on opponents'' drives against
-    the team''s defense. Lower is better. Null when opponents owned no drive.'
+  pts_per_drive_def: 'Points per drive, attributed to the drive''s owner: 7 for a touchdown (whatever the try), 3 for a field
+    goal. A drive is one with at least one run or pass snap (kneel-downs excluded) in an FBS-vs-FBS game, charged only to
+    its owner: ESPN''s drive team, or the team with the most snaps in it when that label fits none of its snaps. It scores
+    its ESPN drive result, 7 for a touchdown, 3 for a field goal and 0 otherwise, except where the label misleads and the
+    plays decide: a drive ESPN labels with the clock or nothing ("END OF HALF", "END OF GAME", "Not provided") scores the
+    owner''s own touchdown or field goal, and a drive labelled "TD" whose touchdown was the defense''s (a pick-six, a fumble
+    or punt return) scores 0. A drive ESPN labels as a return touchdown ("INT TD", "PUNT RETURN TD") scores 0. Counted on
+    opponents'' drives against the team''s defense. Lower is better. Null when opponents owned no drive.'
   pts_per_drive_def_conf_pct: Percentile (0-100) of pts_per_drive_def among teams in the same conference, where 100 is best.
     Direction is already encoded in the matching rank, so a lower-is-better metric still scores 100 at its best. Null when
     the metric is null, for an FBS Independent (not a conference), or when fewer than 5 teams in the conference have the metric.
@@ -16149,22 +16169,23 @@ load_cfb_team_summaries_weekly:
     it is computed over. 0 when there were none, and pts_per_drive_def is then null. Can sit slightly below drives_def, which
     also counts drive ids holding only a stray snap.'
   pts_per_drive_def_rank: 'National rank of pts_per_drive_def, where 1 is best (fewest points allowed per drive). Ties share
-    the average rank. Null when pts_per_drive_def is null: unranked, not last.'
+    the best place (1, 2, 2, 4). Null when pts_per_drive_def is null: unranked, not last.'
   pts_per_drive_margin: 'pts_per_drive_off minus pts_per_drive_def: attributed drive-result points per owned drive minus those
     per opponents'' owned drive. Null when either side is null. Higher is better.'
   pts_per_drive_margin_conf_pct: Percentile (0-100) of pts_per_drive_margin among teams in the same conference, where 100
     is best. Direction is already encoded in the matching rank, so a lower-is-better metric still scores 100 at its best.
     Null when the metric is null, for an FBS Independent (not a conference), or when fewer than 5 teams in the conference
     have the metric. Rows with a null metric are excluded from the denominator.
-  pts_per_drive_margin_rank: 'National rank of pts_per_drive_margin, 1 = largest margin. Ties share the average rank. Null
-    when pts_per_drive_margin is null: unranked, not last.'
-  pts_per_drive_off: 'Drive-result points per drive, attributed to the drive''s owner (not always points the team scored or
-    allowed; see the return-touchdown note). A drive is one with at least one run or pass snap (kneel-downs excluded) in an
-    FBS-vs-FBS game, charged only to its owner: ESPN''s drive team, or the team with the most snaps in it when that label
-    fits none of its snaps. It scores its ESPN drive result, 7 for a touchdown, 3 for a field goal and 0 otherwise. A drive
-    ESPN labels as a return touchdown ("INT TD", "PUNT RETURN TD") scores 0, but a return or defensive touchdown on a drive
-    ESPN labels plain "TD" is credited to the drive''s owner, the team that gave it up. Counted on the team''s own drives.
-    Higher is better. Null when the team owned no drive.'
+  pts_per_drive_margin_rank: 'National rank of pts_per_drive_margin, 1 = largest margin. Ties share the best place (1, 2,
+    2, 4). Null when pts_per_drive_margin is null: unranked, not last.'
+  pts_per_drive_off: 'Points per drive, attributed to the drive''s owner: 7 for a touchdown (whatever the try), 3 for a field
+    goal. A drive is one with at least one run or pass snap (kneel-downs excluded) in an FBS-vs-FBS game, charged only to
+    its owner: ESPN''s drive team, or the team with the most snaps in it when that label fits none of its snaps. It scores
+    its ESPN drive result, 7 for a touchdown, 3 for a field goal and 0 otherwise, except where the label misleads and the
+    plays decide: a drive ESPN labels with the clock or nothing ("END OF HALF", "END OF GAME", "Not provided") scores the
+    owner''s own touchdown or field goal, and a drive labelled "TD" whose touchdown was the defense''s (a pick-six, a fumble
+    or punt return) scores 0. A drive ESPN labels as a return touchdown ("INT TD", "PUNT RETURN TD") scores 0. Counted on
+    the team''s own drives. Higher is better. Null when the team owned no drive.'
   pts_per_drive_off_conf_pct: Percentile (0-100) of pts_per_drive_off among teams in the same conference, where 100 is best.
     Direction is already encoded in the matching rank, so a lower-is-better metric still scores 100 at its best. Null when
     the metric is null, for an FBS Independent (not a conference), or when fewer than 5 teams in the conference have the metric.
@@ -16172,12 +16193,12 @@ load_cfb_team_summaries_weekly:
   pts_per_drive_off_n: 'Sample size behind pts_per_drive_off: the number of the team''s own drives it is computed over. 0
     when there were none, and pts_per_drive_off is then null. Can sit slightly below drives_off, which also counts drive ids
     holding only a stray snap.'
-  pts_per_drive_off_rank: 'National rank of pts_per_drive_off, where 1 is best (most points per drive). Ties share the average
-    rank. Null when pts_per_drive_off is null: unranked, not last.'
+  pts_per_drive_off_rank: 'National rank of pts_per_drive_off, where 1 is best (most points per drive). Ties share the best
+    place (1, 2, 2, 4). Null when pts_per_drive_off is null: unranked, not last.'
   pts_per_opp_def: Points per scoring opportunity. A scoring opportunity is a drive with a run or pass snap at or inside the
-    opponent 40, charged only to the drive's owner (ESPN's drive team); it scores its ESPN drive result, 7 for a touchdown,
-    3 for a field goal and 0 otherwise. Counted on opponents' drives against the team's defense. Null when opponents had no
-    scoring opportunity.
+    opponent 40, charged only to the drive's owner (ESPN's drive team); it scores the drive as pts_per_drive does, 7 for the
+    owner's touchdown, 3 for its field goal and 0 otherwise. Counted on opponents' drives against the team's defense. Null
+    when opponents had no scoring opportunity.
   pts_per_opp_def_conf_pct: Percentile (0-100) of pts_per_opp_def among teams in the same conference, where 100 is best. Direction
     is already encoded in the matching rank, so a lower-is-better metric still scores 100 at its best. Null when the metric
     is null, for an FBS Independent (not a conference), or when fewer than 5 teams in the conference have the metric. Rows
@@ -16194,8 +16215,9 @@ load_cfb_team_summaries_weekly:
   pts_per_opp_margin_rank: 'National rank of pts_per_opp_margin, 1 = largest margin. Null when pts_per_opp_margin is null:
     unranked, not last.'
   pts_per_opp_off: Points per scoring opportunity. A scoring opportunity is a drive with a run or pass snap at or inside the
-    opponent 40, charged only to the drive's owner (ESPN's drive team); it scores its ESPN drive result, 7 for a touchdown,
-    3 for a field goal and 0 otherwise. Counted on the team's own drives. Null when the team had no scoring opportunity.
+    opponent 40, charged only to the drive's owner (ESPN's drive team); it scores the drive as pts_per_drive does, 7 for the
+    owner's touchdown, 3 for its field goal and 0 otherwise. Counted on the team's own drives. Null when the team had no scoring
+    opportunity.
   pts_per_opp_off_conf_pct: Percentile (0-100) of pts_per_opp_off among teams in the same conference, where 100 is best. Direction
     is already encoded in the matching rank, so a lower-is-better metric still scores 100 at its best. Null when the metric
     is null, for an FBS Independent (not a conference), or when fewer than 5 teams in the conference have the metric. Rows
