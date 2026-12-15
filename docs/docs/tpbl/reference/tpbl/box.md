@@ -45,7 +45,7 @@ Whole-game box score lines of every player on either team sheet, keyed by GoHoop
 | `status` | String | Registration status of the player on the squad as of the request, not at game time: 'official', or 'withdrawn' / 'WITHDRAWN' (one state in two spellings: the player left the squad later; most withdrawn players still played). |
 | `roster_status` | String | Roster registration status as an upper-case enum: 'OFFICIAL' in the 2026-27 preseason game; null in the 2024-25 and 2025-26 box scores (an era difference in the feed). |
 | `is_starting` | Boolean | True when the player was in the starting five. |
-| `entered` | Boolean | True when the player has a stat line (he entered the game; a few such players have 0 seconds on court); false for a registered player who did not play, whose stats are all null. |
+| `entered` | Boolean | True when the player has a stat line (they entered the game; a few such players have 0 seconds on court); false for a registered player who did not play, whose stats are all null. |
 | `time_on_court` | Int64 | Seconds on court by the player over the whole game (436 = 7:16). A team quarter sums its five players: 3600 = 5 x 720 s (12-minute quarter), 1500 = 5 x 300 s (5-minute overtime). |
 | `score` | Int64 | Points scored by the player over the whole game. The stat keys are absent for a player who did not enter the game (11 keys in all); a few players who did not play carry them with time_on_court 0. |
 | `plus_minus` | Int64 | Plus/minus: the team's point differential while the player was on court (standard definition; not independently checked). |

@@ -522,6 +522,8 @@ def load_cfb_pbp(seasons, return_as_pandas: bool = False):
         |yards_after_catch                       |Int64   |
         |kickoff_return_player_name              |String  |
         |punt_return_player_name                 |String  |
+        |lateral_play                            |Boolean |
+        |lateral_player_name                     |String  |
         |xp_attempt                              |Boolean |
         |xp_made                                 |Boolean |
         |xp_kicker_player_name                   |String  |
@@ -581,6 +583,9 @@ def load_cfb_pbp(seasons, return_as_pandas: bool = False):
         |penalty_side                            |String  |
         |penalty_yards_net                       |Int64   |
         |penalty_team_id                         |Int64   |
+        |two_point_attempt                       |Boolean |
+        |two_point_pass                          |Boolean |
+        |two_point_rush                          |Boolean |
         |new_down                                |Int64   |
         |new_distance                            |Int64   |
         |under_2                                 |Boolean |
@@ -661,6 +666,7 @@ def load_cfb_pbp(seasons, return_as_pandas: bool = False):
         |EPA_fg                                  |Float64 |
         |EPA_punt                                |Float64 |
         |EPA_kickoff                             |Float64 |
+        |qb_epa                                  |Float64 |
         |start.ExpScoreDiff_touchback            |Float64 |
         |start.ExpScoreDiff                      |Float64 |
         |start.ExpScoreDiff_Time_Ratio_touchback |Float64 |
@@ -727,6 +733,7 @@ def load_cfb_pbp(seasons, return_as_pandas: bool = False):
         |punt_block_player_id                    |Int64   |
         |fg_return_player_id                     |Int64   |
         |punt_block_return_player_id             |Null    |
+        |lateral_player_id                       |Int64   |
         |go_wp                                   |Float64 |
         |first_down_prob                         |Float64 |
         |wp_succeed                              |Float64 |
@@ -6389,7 +6396,7 @@ def load_cfb_usage_players(seasons, return_as_pandas: bool = False):
         |season                   |Int64   |
         |pos_team_id              |Int64   |
         |pos_team                 |String  |
-        |player_id                |String  |
+        |player_id                |Int64   |
         |player_name              |String  |
         |position_group           |String  |
         |rushes                   |Int64   |
@@ -6475,6 +6482,9 @@ def load_cfb_usage_players(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_cfb_usage_players")
     )
+    # Producers shipped this id with differing dtypes across releases; pin it here
+    # so a cross-dataset join cannot silently match nothing.
+    out = _cast_ids_int64(out, ["player_id"])
     from sportsdataverse.football._usage_split import (
         _usage_players_post_hook,
     )  # deferred: the hook may call this module
@@ -6489,7 +6499,7 @@ def load_cfb_usage_position_groups(seasons, return_as_pandas: bool = False):
     Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_cfb_usage_position_groups
 
     Args:
-        seasons: an int or iterable of seasons (>= 2004).
+        seasons: an int or iterable of seasons (>= 2014).
         return_as_pandas: return a pandas DataFrame instead of polars.
 
     Returns:
@@ -6554,10 +6564,10 @@ def load_cfb_usage_position_groups(seasons, return_as_pandas: bool = False):
         |rz_target_share          |Float64 |
 
     Note:
-        Needs ESPN play participants: rows exist only for seasons whose play-by-play carried player positions.
+        Needs ESPN play participants with player positions, so the release starts in 2014.
 
     Raises:
-        SeasonNotFoundError: if a requested season is below 2004.
+        SeasonNotFoundError: if a requested season is below 2014.
 
     Example:
         Quick start::
@@ -6566,8 +6576,8 @@ def load_cfb_usage_position_groups(seasons, return_as_pandas: bool = False):
     """
     frames, missing = [], []
     for season in _as_season_list(seasons):
-        if int(season) < 2004:
-            raise SeasonNotFoundError("season cannot be less than 2004")
+        if int(season) < 2014:
+            raise SeasonNotFoundError("season cannot be less than 2014")
         df = _read_release_parquet(
             f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_cfb_usage_position_groups/usage_position_groups_{season}.parquet"
         )
@@ -6599,33 +6609,35 @@ def load_cfb_usage_tackles(seasons, return_as_pandas: bool = False):
     Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_cfb_usage_tackles
 
     Args:
-        seasons: an int or iterable of seasons (>= 2004).
+        seasons: an int or iterable of seasons (>= 2014).
         return_as_pandas: return a pandas DataFrame instead of polars.
 
     Returns:
         A polars (or pandas) DataFrame; seasons with no published asset are
         skipped with a warning rather than raising (404-safe).
 
-        |col_name           |type    |
-        |:------------------|:-------|
-        |season             |Int64   |
-        |def_pos_team_id    |Int64   |
-        |def_pos_team       |String  |
-        |player_id          |String  |
-        |player_name        |String  |
-        |position_group     |String  |
-        |tackles            |Int64   |
-        |assists            |Int64   |
-        |tackle_points      |Float64 |
-        |games              |UInt32  |
-        |team_tackle_points |Float64 |
-        |tackle_share       |Float64 |
+        |col_name                     |type    |
+        |:----------------------------|:-------|
+        |season                       |Int64   |
+        |def_pos_team_id              |Int64   |
+        |def_pos_team                 |String  |
+        |player_id                    |Int64   |
+        |player_name                  |String  |
+        |position_group               |String  |
+        |tackles                      |Int64   |
+        |assists                      |Int64   |
+        |scrimmage_tackle_points      |Float64 |
+        |tackle_points                |Float64 |
+        |games                        |UInt32  |
+        |team_tackle_points           |Float64 |
+        |team_scrimmage_tackle_points |Float64 |
+        |tackle_share                 |Float64 |
 
     Note:
-        Needs ESPN play participants (tackler / assist ids); a season without them has no rows, and position_group is null when no participant carried a position.
+        Needs ESPN play participants (tackler / assist ids), so the release starts in 2014; position_group is null when no participant carried a position.
 
     Raises:
-        SeasonNotFoundError: if a requested season is below 2004.
+        SeasonNotFoundError: if a requested season is below 2014.
 
     Example:
         Quick start::
@@ -6634,8 +6646,8 @@ def load_cfb_usage_tackles(seasons, return_as_pandas: bool = False):
     """
     frames, missing = [], []
     for season in _as_season_list(seasons):
-        if int(season) < 2004:
-            raise SeasonNotFoundError("season cannot be less than 2004")
+        if int(season) < 2014:
+            raise SeasonNotFoundError("season cannot be less than 2014")
         df = _read_release_parquet(
             f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_cfb_usage_tackles/usage_tackles_{season}.parquet"
         )
@@ -6653,6 +6665,9 @@ def load_cfb_usage_tackles(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_cfb_usage_tackles")
     )
+    # Producers shipped this id with differing dtypes across releases; pin it here
+    # so a cross-dataset join cannot silently match nothing.
+    out = _cast_ids_int64(out, ["player_id"])
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -6662,31 +6677,33 @@ def load_cfb_usage_position_group_tackles(seasons, return_as_pandas: bool = Fals
     Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_cfb_usage_position_group_tackles
 
     Args:
-        seasons: an int or iterable of seasons (>= 2004).
+        seasons: an int or iterable of seasons (>= 2014).
         return_as_pandas: return a pandas DataFrame instead of polars.
 
     Returns:
         A polars (or pandas) DataFrame; seasons with no published asset are
         skipped with a warning rather than raising (404-safe).
 
-        |col_name           |type    |
-        |:------------------|:-------|
-        |season             |Int64   |
-        |def_pos_team_id    |Int64   |
-        |def_pos_team       |String  |
-        |position_group     |String  |
-        |tackles            |Int64   |
-        |assists            |Int64   |
-        |tackle_points      |Float64 |
-        |games              |UInt32  |
-        |team_tackle_points |Float64 |
-        |tackle_share       |Float64 |
+        |col_name                     |type    |
+        |:----------------------------|:-------|
+        |season                       |Int64   |
+        |def_pos_team_id              |Int64   |
+        |def_pos_team                 |String  |
+        |position_group               |String  |
+        |tackles                      |Int64   |
+        |assists                      |Int64   |
+        |scrimmage_tackle_points      |Float64 |
+        |tackle_points                |Float64 |
+        |games                        |UInt32  |
+        |team_tackle_points           |Float64 |
+        |team_scrimmage_tackle_points |Float64 |
+        |tackle_share                 |Float64 |
 
     Note:
-        Needs ESPN play participants with player positions; a season without them has no rows.
+        Needs ESPN play participants with player positions, so the release starts in 2014.
 
     Raises:
-        SeasonNotFoundError: if a requested season is below 2004.
+        SeasonNotFoundError: if a requested season is below 2014.
 
     Example:
         Quick start::
@@ -6695,8 +6712,8 @@ def load_cfb_usage_position_group_tackles(seasons, return_as_pandas: bool = Fals
     """
     frames, missing = [], []
     for season in _as_season_list(seasons):
-        if int(season) < 2004:
-            raise SeasonNotFoundError("season cannot be less than 2004")
+        if int(season) < 2014:
+            raise SeasonNotFoundError("season cannot be less than 2014")
         df = _read_release_parquet(
             f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_cfb_usage_position_group_tackles/usage_position_group_tackles_{season}.parquet"
         )
@@ -6903,7 +6920,7 @@ def load_cfb_usage_st_kickers(seasons, return_as_pandas: bool = False):
         |season                       |Int64   |
         |pos_team_id                  |Int64   |
         |pos_team                     |String  |
-        |player_id                    |String  |
+        |player_id                    |Int64   |
         |player_name                  |String  |
         |kickoffs                     |Int64   |
         |kickoff_yards                |Float64 |
@@ -6963,6 +6980,9 @@ def load_cfb_usage_st_kickers(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_cfb_usage_st_kickers")
     )
+    # Producers shipped this id with differing dtypes across releases; pin it here
+    # so a cross-dataset join cannot silently match nothing.
+    out = _cast_ids_int64(out, ["player_id"])
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -6984,7 +7004,7 @@ def load_cfb_usage_st_punters(seasons, return_as_pandas: bool = False):
         |season                    |Int64   |
         |pos_team_id               |Int64   |
         |pos_team                  |String  |
-        |player_id                 |String  |
+        |player_id                 |Int64   |
         |player_name               |String  |
         |punts                     |Int64   |
         |punt_yards                |Float64 |
@@ -7035,6 +7055,9 @@ def load_cfb_usage_st_punters(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_cfb_usage_st_punters")
     )
+    # Producers shipped this id with differing dtypes across releases; pin it here
+    # so a cross-dataset join cannot silently match nothing.
+    out = _cast_ids_int64(out, ["player_id"])
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -7056,7 +7079,7 @@ def load_cfb_usage_st_returners(seasons, return_as_pandas: bool = False):
         |season            |Int64   |
         |pos_team_id       |Int64   |
         |pos_team          |String  |
-        |player_id         |String  |
+        |player_id         |Int64   |
         |player_name       |String  |
         |kick_returns      |Int64   |
         |kick_return_yards |Float64 |
@@ -7101,6 +7124,9 @@ def load_cfb_usage_st_returners(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_cfb_usage_st_returners")
     )
+    # Producers shipped this id with differing dtypes across releases; pin it here
+    # so a cross-dataset join cannot silently match nothing.
+    out = _cast_ids_int64(out, ["player_id"])
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -7110,7 +7136,7 @@ def load_cfb_usage_st_blocks(seasons, return_as_pandas: bool = False):
     Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_cfb_usage_st_blocks
 
     Args:
-        seasons: an int or iterable of seasons (>= 2004).
+        seasons: an int or iterable of seasons (>= 2008).
         return_as_pandas: return a pandas DataFrame instead of polars.
 
     Returns:
@@ -7122,15 +7148,18 @@ def load_cfb_usage_st_blocks(seasons, return_as_pandas: bool = False):
         |season          |Int64  |
         |def_pos_team_id |Int64  |
         |def_pos_team    |String |
-        |player_id       |String |
+        |player_id       |Int64  |
         |player_name     |String |
         |punt_blocks     |Int64  |
         |fg_blocks       |Int64  |
         |blocks          |Int64  |
         |games           |UInt32 |
 
+    Note:
+        Published from 2008: earlier play-by-play carries no block participants.
+
     Raises:
-        SeasonNotFoundError: if a requested season is below 2004.
+        SeasonNotFoundError: if a requested season is below 2008.
 
     Example:
         Quick start::
@@ -7139,8 +7168,8 @@ def load_cfb_usage_st_blocks(seasons, return_as_pandas: bool = False):
     """
     frames, missing = [], []
     for season in _as_season_list(seasons):
-        if int(season) < 2004:
-            raise SeasonNotFoundError("season cannot be less than 2004")
+        if int(season) < 2008:
+            raise SeasonNotFoundError("season cannot be less than 2008")
         df = _read_release_parquet(
             f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_cfb_usage_st_blocks/usage_st_blocks_{season}.parquet"
         )
@@ -7158,6 +7187,9 @@ def load_cfb_usage_st_blocks(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_cfb_usage_st_blocks")
     )
+    # Producers shipped this id with differing dtypes across releases; pin it here
+    # so a cross-dataset join cannot silently match nothing.
+    out = _cast_ids_int64(out, ["player_id"])
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 

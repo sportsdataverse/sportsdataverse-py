@@ -43,7 +43,7 @@ GET /api/secured/stats/defense/overview/season — one row per defender for the 
 | `ngs_position_group` | String | Position group of ngs_position; null when ngs_position is null. |
 | `gp` | Int64 | Games played in the season (and season type) -- the denominator of every `*_pg` per-game column. |
 | `gs` | Int64 | Games started in the season. |
-| `tg` | Int64 | Games the player's team played while he was on the roster; equals gp in sampled data. |
+| `tg` | Int64 | Games the player's team played while they were on the roster; equals gp in sampled data. |
 | `total_tg` | Int64 | Total games the player's team played in the season type (17 for a full regular season). |
 | `snap` | Int64 | Defensive snaps played, season total. |
 | `snap_pct` | Float64 | Share of the team's defensive snaps the player played (snap / team_snap). |
@@ -119,7 +119,7 @@ GET /api/secured/stats/defense/overview/week — one row per defender per week �
 | `ngs_position_group` | String | Position group of ngs_position; null when ngs_position is null. |
 | `gp` | Int64 | Games played in the season (and season type) -- the denominator of every `*_pg` per-game column. |
 | `gs` | Int64 | Games started in the season. |
-| `tg` | Int64 | Games the player's team played while he was on the roster; equals gp in sampled data. |
+| `tg` | Int64 | Games the player's team played while they were on the roster; equals gp in sampled data. |
 | `total_tg` | Int64 | Total games the player's team played in the season type (17 for a full regular season). |
 | `week_slug` | String | Week slug of the game (e.g. 'WEEK_1', 'WEEK_18'); the week scope of the row. |
 | `game_id` | Int64 | NFL game id as an integer (e.g. 2024090900, the date followed by a two-digit sequence). |
@@ -201,7 +201,7 @@ GET /api/secured/stats/defense/nearest/season — one row per defender for the s
 | `ngs_position_group` | String | Position group of ngs_position; null when ngs_position is null. |
 | `gp` | Int64 | Games played in the season (and season type) -- the denominator of every `*_pg` per-game column. |
 | `gs` | Int64 | Games started in the season. |
-| `tg` | Int64 | Games the player's team played while he was on the roster; equals gp in sampled data. |
+| `tg` | Int64 | Games the player's team played while they were on the roster; equals gp in sampled data. |
 | `total_tg` | Int64 | Total games the player's team played in the season type (17 for a full regular season). |
 | `cov` | Int64 |  |
 | `cov_nd` | Int64 |  |
@@ -214,7 +214,7 @@ GET /api/secured/stats/defense/nearest/season — one row per defender for the s
 | `catch_nd` | Float64 | Catch rate allowed as the nearest defender (rec_nd / tgt_nd), as a fraction. |
 | `croe_nd` | Float64 | Catch rate over expected allowed as the nearest defender (actual minus expected catch rate), per Next Gen Stats. |
 | `tgt_epa_nd` | Float64 | Total expected points added allowed on targets where the player was the nearest defender. |
-| `tgt_r_nd` | Float64 | Target rate as the nearest defender: share of coverage snaps on which the receiver he covered was targeted. |
+| `tgt_r_nd` | Float64 | Target rate as the nearest defender: share of coverage snaps on which the receiver they covered was targeted. |
 | `sep` | Float64 | Average separation in yards allowed at pass arrival as the nearest defender, per Next Gen Stats. |
 | `twf_pct` | Float64 |  |
 | `bh_pct` | Float64 |  |
@@ -277,7 +277,7 @@ GET /api/secured/stats/defense/nearest/week — one row per defender per week �
 | `ngs_position_group` | String | Position group of ngs_position; null when ngs_position is null. |
 | `gp` | Int64 | Games played in the season (and season type) -- the denominator of every `*_pg` per-game column. |
 | `gs` | Int64 | Games started in the season. |
-| `tg` | Int64 | Games the player's team played while he was on the roster; equals gp in sampled data. |
+| `tg` | Int64 | Games the player's team played while they were on the roster; equals gp in sampled data. |
 | `total_tg` | Int64 | Total games the player's team played in the season type (17 for a full regular season). |
 | `week_slug` | String | Week slug of the game (e.g. 'WEEK_1', 'WEEK_18'); the week scope of the row. |
 | `game_id` | Int64 | NFL game id as an integer (e.g. 2024090900, the date followed by a two-digit sequence). |
@@ -297,7 +297,7 @@ GET /api/secured/stats/defense/nearest/week — one row per defender per week �
 | `catch_nd` | Float64 | Catch rate allowed as the nearest defender (rec_nd / tgt_nd), as a fraction. |
 | `croe_nd` | Float64 | Catch rate over expected allowed as the nearest defender (actual minus expected catch rate), per Next Gen Stats. |
 | `tgt_epa_nd` | Float64 | Total expected points added allowed on targets where the player was the nearest defender. |
-| `tgt_r_nd` | Float64 | Target rate as the nearest defender: share of coverage snaps on which the receiver he covered was targeted. |
+| `tgt_r_nd` | Float64 | Target rate as the nearest defender: share of coverage snaps on which the receiver they covered was targeted. |
 | `sep` | Float64 | Average separation in yards allowed at pass arrival as the nearest defender, per Next Gen Stats. |
 | `twf_pct` | Int64 |  |
 | `bh_pct` | Float64 |  |

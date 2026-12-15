@@ -508,7 +508,7 @@ Each team's season leaders before a game, by category.
 | `metric` | String | Leader category in snake_case (the API's key, e.g. rating, points, rebounds, assists). |
 | `rank` | Int64 | Place in the category list, 1 = the leader, in the order the feed lists them. |
 | `value` | Float64 | The player's season value in the category before this game (a total or an average depending on the category). |
-| `player_id` | Int64 | ACB license number: the person id everywhere. A player's box-score `player.id`, his play-by-play and shot `playerLicenseId` and the `playerLicenceId` / `playerLicense` request params hold the same number (all 24 players of match 105401 match). 20209407 = Edy Tavares. Older licenses start 2020..., recent ones 3000.... |
+| `player_id` | Int64 | ACB license number: the person id everywhere. A player's box-score `player.id`, their play-by-play and shot `playerLicenseId` and the `playerLicenceId` / `playerLicense` request params hold the same number (all 24 players of match 105401 match). 20209407 = Edy Tavares. Older licenses start 2020..., recent ones 3000.... |
 | `player_name` | String | Display (sporting) name ('Edy Tavares') |
 | `first_name` | String | Legal first name(s) |
 | `last_name` | String | Legal last name(s) |

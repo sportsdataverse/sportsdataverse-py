@@ -142,7 +142,7 @@ Game roster from the game sheet: one row per dressed player, with the person id,
 | `position_code` | String | Position code: A (attaquant), D (défenseur), GB (gardien de but). |
 | `position` | String | Position in English: forward, defence or goalie. |
 | `captaincy` | String | C (captain) or A (alternate captain); null otherwise. |
-| `is_mvp` | Boolean | Whether the player was named his team's MVP of the game. |
+| `is_mvp` | Boolean | Whether the player was named their team's MVP of the game. |
 | `photo_url` | String | Photo thumbnail URL of the player. |
 
 **`return_parsed=False`** — the game sheet `Dict` extracted from the page's embedded JSON (staff birth dates removed).

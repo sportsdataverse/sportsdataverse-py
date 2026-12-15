@@ -12,21 +12,21 @@ description: "NFL — additional Python functions — Play-by-play processing: e
 
 ESPN NFL play-by-play in nflverse `play_by_play` names, conventions and dtypes.
 
-Turns `~sportsdataverse.nfl.NFLPlayProcess` output (`plays_frame`, one game or many, or the
-published `espn_nfl_pbp` release) into nflverse's play-by-play: the keys, teams, field position,
-clock, down and distance, scores, timeouts, play types, the 0/1 play flags, yardage, nflfastR's
-description columns (`run_gap`, `shotgun`, `out_of_bounds`, `penalty_type`, ...), drive and series
-detail, with `schedule` nflverse's game columns (nflfastR's `add_game_data`), with `players` the
-GSIS player ids and names, and with `enrich` nflfastR's model columns
-(`~sportsdataverse.nfl.ep_wp.enrich_nfl_pbp`: EP / EPA / WP / WPA, try values, the air / YAC
-splits). It is additive: the cfbfastR-shape ESPN frame is not changed. Nothing is fetched unless `enrich`
-needs the unbundled xYAC model (cached on first use; skipped without ESPN air yards).
+Turns `~sportsdataverse.nfl.NFLPlayProcess` output (`plays_frame`, one game or many, or the published
+`espn_nfl_pbp` release) into nflverse's play-by-play: the keys, teams, field position, clock, down and distance,
+scores, timeouts, play types, the 0/1 play flags, yardage, nflfastR's description columns (`run_gap`, `shotgun`,
+`out_of_bounds`, `penalty_type`, ...), drive and series detail, with `schedule` nflverse's game columns
+(nflfastR's `add_game_data`), with `players` the GSIS player ids and names, and with `enrich` nflfastR's model
+columns (`~sportsdataverse.nfl.ep_wp.enrich_nfl_pbp`: EP / EPA / WP / WPA, try values, the air / YAC splits).
+It is additive: the cfbfastR-shape ESPN frame is not changed. Nothing is fetched unless `enrich` needs the
+unbundled xYAC model (cached on first use; skipped without ESPN air yards).
 
 Conventions follow nflverse, not ESPN: `game_id` is nflverse's `YYYY_WW_AWAY_HOME` and `play_id` the
 GSIS play id ESPN embeds in its play `id` (2006 on), so the frame joins nflverse `play_by_play` on
 `(game_id, play_id)`. Teams come from the team ids and the game id, never from ESPN's abbreviations, in
 the franchise's current abbreviation as nflverse writes them (`LA` for the 2007 Rams). A kickoff
-belongs to the receiving team; a timeout row has no possession, down or field position; an offensive
+belongs to the receiving team, and one a penalty wipes out stays a kickoff (`kickoff_attempt` 0 on a "No Play"
+re-kick, 1 on every other kick); a timeout row has no possession, down or field position; an offensive
 touchdown counts as a first down; a declined penalty is no penalty. With `split_pats` the try ESPN
 folds into a touchdown row (2014 on) gets its own `extra_point` / two-point row
 (`~sportsdataverse.nfl.split_pat_rows`) and the touchdown row's scores leave the try's points out.

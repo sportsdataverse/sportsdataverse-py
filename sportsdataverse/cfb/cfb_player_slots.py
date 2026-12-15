@@ -382,8 +382,9 @@ def _add_cfb_fumbler(
 
 
 #: Columns added to the processed pbp after some seasons were built (#1544's text flags, the possession flags, the
-#: fixed drives and series):
-#: each comes back in its documented dtype, null in a season built before it.
+#: fixed drives and series, the lateral / qb_epa / two-point columns):
+#: each comes back in its documented dtype, null in a season built before it. lateral_player_name is an all-null
+#: (Null-typed) column in the 2017-20 assets, whose texts never name a lateral.
 _LATE_COLUMNS: dict[str, type[pl.DataType]] = {
     "yds_penalty": pl.Int64,
     "qb_spike": pl.Int64,
@@ -405,6 +406,13 @@ _LATE_COLUMNS: dict[str, type[pl.DataType]] = {
     "series": pl.Int64,
     "series_success": pl.Int64,
     "series_result": pl.String,
+    "lateral_play": pl.Boolean,
+    "lateral_player_name": pl.String,
+    "lateral_player_id": pl.Int64,
+    "qb_epa": pl.Float64,
+    "two_point_attempt": pl.Boolean,
+    "two_point_pass": pl.Boolean,
+    "two_point_rush": pl.Boolean,
 }
 
 

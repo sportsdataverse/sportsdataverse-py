@@ -425,7 +425,8 @@ from sportsdataverse.nfl import load_nfl_pbp
 from sportsdataverse.nfl.nfl_fourth_down import get_fg_wp
 
 pbp = load_nfl_pbp([2023])
-fourth = pbp.filter((pl.col("down") == 4) & pl.col("yardline_100").is_not_null())
+# regulation fourth downs; enrich_nfl_pbp scores overtime ones with their possession number
+fourth = pbp.filter((pl.col("down") == 4) & pl.col("yardline_100").is_not_null() & (pl.col("qtr") <= 4))
 out = get_fg_wp(fourth)
 print(out[["fg_make_prob", "fg_wp"]].head())
 ```
@@ -470,7 +471,8 @@ from sportsdataverse.nfl import load_nfl_pbp
 from sportsdataverse.nfl.nfl_fourth_down import get_go_wp
 
 pbp = load_nfl_pbp([2023])
-fourth = pbp.filter((pl.col("down") == 4) & pl.col("yardline_100").is_not_null())
+# regulation fourth downs; enrich_nfl_pbp scores overtime ones with their possession number
+fourth = pbp.filter((pl.col("down") == 4) & pl.col("yardline_100").is_not_null() & (pl.col("qtr") <= 4))
 out = get_go_wp(fourth)
 print(out[["go_wp", "first_down_prob"]].head())
 ```
@@ -515,7 +517,8 @@ from sportsdataverse.nfl import load_nfl_pbp
 from sportsdataverse.nfl.nfl_fourth_down import get_punt_wp
 
 pbp = load_nfl_pbp([2023])
-fourth = pbp.filter((pl.col("down") == 4) & pl.col("yardline_100").is_not_null())
+# regulation fourth downs; enrich_nfl_pbp scores overtime ones with their possession number
+fourth = pbp.filter((pl.col("down") == 4) & pl.col("yardline_100").is_not_null() & (pl.col("qtr") <= 4))
 out = get_punt_wp(fourth)
 print(out[["punt_wp"]].head())
 ```

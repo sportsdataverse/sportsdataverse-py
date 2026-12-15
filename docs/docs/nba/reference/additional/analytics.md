@@ -112,7 +112,7 @@ The input frame with a `ctg_shot_zone` Utf8 column appended (null on non-field-g
 | `challenge_outcome` | String | Ruling of an Instant Replay row from `sub_type`: overturned (`Overturn`, the G League's `Changed`), stands or supported; null off replay rows and on one that names no ruling. |
 | `is_ref_review` | Boolean | True on an Instant Replay row that is not a coach's challenge (the referees' own review); False otherwise. |
 | `challenge_timeout_retained` | Boolean | False except on a coach's challenge, where it is null: v3 does not say whether the challenger kept its timeout. |
-| `is_offensive_rebound` | Boolean | True on a rebound by the team of the last missed shot or free throw in the event order, team rebounds included; False otherwise. Independent of is_deadball_rebound: the dead-ball board after a shooter's non-final miss is his team's, so offensive too. |
+| `is_offensive_rebound` | Boolean | True on a rebound by the team of the last missed shot or free throw in the event order, team rebounds included; False otherwise. Independent of is_deadball_rebound: the dead-ball board after a shooter's non-final miss is their team's, so offensive too. |
 | `is_deadball_rebound` | Boolean | True on a rebound after a missed free throw that is not the trip's last (its ft_number below ft_attempts); False otherwise. |
 | `is_team_play` | Boolean | True on a rebound, turnover, field goal or free throw credited to the team: a `person_id` set and either equal to `team_id` or with `team_id` 0; False otherwise. |
 | `player_fouls` | Int64 | On a foul row, the fouler's personal fouls so far, this one included, from the description's `(P4.T3)` (the 4), Int32; null on other rows and on a foul whose description carries no counter. |

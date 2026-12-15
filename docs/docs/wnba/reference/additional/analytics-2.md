@@ -396,7 +396,7 @@ The WNBA play-style features, one row per qualifying regular-season player-seaso
 |---|---|---|
 | `player_id` | String | ESPN athlete id of the player, as text (the box and play-by-play releases' athlete id). |
 | `season` | Int64 | Season (the WNBA season is its calendar year). |
-| `team_id` | String | ESPN team id, as text, of the team she played the most regular-season minutes for (a traded player is one row). |
+| `team_id` | String | ESPN team id, as text, of the team they played the most regular-season minutes for (a traded player is one row). |
 | `player` | String | Player's display name on ESPN. |
 | `min` | Float64 | Regular-season minutes; the qualifier is a quarter of the season's most minutes. |
 | `usage` | Float64 | Possessions used (FGA + 0.44 FTA + TOV) per 100 minutes. |
@@ -411,7 +411,7 @@ The WNBA play-style features, one row per qualifying regular-season player-seaso
 | `blk_pct` | Float64 | Blocks per field-goal attempt. |
 | `stl_pct` | Float64 | Steals per field-goal attempt. |
 | `assisted_share` | Float64 | Share of made field goals with an assister on the play (play-by-play). |
-| `starter_share` | Float64 | Share of the player's games she started. |
+| `starter_share` | Float64 | Share of the player's games they started. |
 | `mpg_share` | Float64 | Minutes per game as a share of a 40-minute game. |
 
 **Raises**
@@ -455,7 +455,7 @@ One row per qualifying regular-season `(player_id, season)`: `player_id` / `team
 | `player_id` | String | ESPN athlete id of the player, as text (the box and play-by-play releases' athlete id). |
 | `wnba_player_id` | Int64 | stats.wnba.com person id from the player crosswalk release (Int64); null where the ESPN athlete has no match. |
 | `season` | Int64 | Season (the WNBA season is its calendar year). |
-| `team_id` | String | ESPN team id, as text, of the team she played the most regular-season minutes for (a traded player is one row). |
+| `team_id` | String | ESPN team id, as text, of the team they played the most regular-season minutes for (a traded player is one row). |
 | `player` | String | Player's display name on ESPN. |
 | `min` | Float64 | Regular-season minutes; the qualifier is a quarter of the season's most minutes. |
 | `archetype` | String | Play-style archetype: the label of the nearest frozen KMeans center to the player-season's within-season z-scored box, shot and lineup-role features. |

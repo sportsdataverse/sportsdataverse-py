@@ -1,0 +1,1181 @@
+{
+  "tag": "cfb_model_artifacts",
+  "repo": "sportsdataverse/sportsdataverse-data",
+  "captured": "2026-12-15",
+  "model_version": "2026.12.12",
+  "generated": "2026-12-15",
+  "assets": {
+    "cfb_cp_model.card.json": {
+      "sha256": "0a22fa5fe8274e25efd91c2689a081715418ec0dff00256969e0ebd8a9384610",
+      "bytes": 1186,
+      "content": {
+        "model_type": "cpoe",
+        "xgboost_version": "3.2.0",
+        "objective": "binary:logistic",
+        "features": [
+          "down",
+          "distance",
+          "yards_to_goal",
+          "score_diff",
+          "seconds_remaining",
+          "is_home",
+          "period",
+          "passing_down"
+        ],
+        "n_features": 8,
+        "label": "completion",
+        "training_seasons": [
+          2004,
+          2026
+        ],
+        "in_sample": true,
+        "in_sample_reason": "Fit by cfbfastR-cfb-data python/cfb_model_build/cpoe/cli.py (--variant both), which trains the shipped booster on every pass play it loads ('Training on full dataset'; --loso only evaluates): the cfbfastR-cfb-raw final JSONs for seasons 2004-2026, reprocessed with sdv-py 9d7bfe0093, 1,253,662 plays (the run's log; the per-season LOSO folds in loso_cv.json sum to it). No season was withheld, so every 2004-2026 score this booster produces is in-sample.",
+        "n_training_rows": 1253662,
+        "hyperparameters": {
+          "objective": "binary:logistic",
+          "eta": 0.025,
+          "gamma": 5,
+          "subsample": 0.8,
+          "colsample_bytree": 0.8,
+          "max_depth": 4,
+          "min_child_weight": 6,
+          "eval_metric": "logloss"
+        },
+        "source": "cfb_final_json",
+        "trained_date": "2026-12-01",
+        "xgb_device": "cuda"
+      }
+    },
+    "cfb_cp_model.ubj": {
+      "sha256": "8204cc33f43573fb9512763ed3ef55552aea1ddb4f84fbe798c1d62b1e76dd4d",
+      "bytes": 740186,
+      "features": [
+        "down",
+        "distance",
+        "yards_to_goal",
+        "score_diff",
+        "seconds_remaining",
+        "is_home",
+        "period",
+        "passing_down"
+      ],
+      "n_features": 8,
+      "num_class": 0,
+      "objective": "binary:logistic",
+      "base_score": "[5.6244826E-1]",
+      "card": "cfb_cp_model.card.json"
+    },
+    "cfb_cp_model_air_yards.card.json": {
+      "sha256": "1bc1e035104ff1a32a6d542361e231ca33c04bfe7f5e17799f6a9a82bedd6b61",
+      "bytes": 1256,
+      "content": {
+        "model_type": "cpoe_air_yards",
+        "xgboost_version": "3.2.0",
+        "objective": "binary:logistic",
+        "features": [
+          "down",
+          "distance",
+          "yards_to_goal",
+          "score_diff",
+          "seconds_remaining",
+          "is_home",
+          "period",
+          "passing_down",
+          "air_yards",
+          "pass_is_middle",
+          "qb_hurry"
+        ],
+        "n_features": 11,
+        "label": "completion",
+        "training_seasons": [
+          2025,
+          2026
+        ],
+        "in_sample": true,
+        "in_sample_reason": "Fit by cfbfastR-cfb-data python/cfb_model_build/cpoe/cli.py (air_yards variant) on every loaded play with air_yards from MIN_SEASON_AIR_YARDS = 2025 on: seasons 2025-2026 of the cfbfastR-cfb-raw final JSONs reprocessed with sdv-py 9d7bfe0093, 75,502 plays (2025: 23,954, 2026: 51,548). No season was withheld, so every score this booster produces on those seasons is in-sample; out-of-sample error is a GroupKFold(5) by game (cv_air_yards.json), not a holdout.",
+        "n_training_rows": 75502,
+        "hyperparameters": {
+          "objective": "binary:logistic",
+          "eta": 0.025,
+          "gamma": 5,
+          "subsample": 0.8,
+          "colsample_bytree": 0.8,
+          "max_depth": 4,
+          "min_child_weight": 6,
+          "eval_metric": "logloss"
+        },
+        "source": "cfb_final_json",
+        "trained_date": "2026-12-01",
+        "xgb_device": "cuda"
+      }
+    },
+    "cfb_cp_model_air_yards.ubj": {
+      "sha256": "63c3fd23f5ad58f17dc16034c170f3cb8fdbf96cb45ed1eed6af8375b16955ea",
+      "bytes": 572230,
+      "features": [
+        "down",
+        "distance",
+        "yards_to_goal",
+        "score_diff",
+        "seconds_remaining",
+        "is_home",
+        "period",
+        "passing_down",
+        "air_yards",
+        "pass_is_middle",
+        "qb_hurry"
+      ],
+      "n_features": 11,
+      "num_class": 0,
+      "objective": "binary:logistic",
+      "base_score": "[6.271489E-1]",
+      "card": "cfb_cp_model_air_yards.card.json"
+    },
+    "cfb_field_position_ep.parquet": {
+      "sha256": "b793c8d2ab93004d683c0d2067e33f6919730ee241b355fbe8dbfb0ab41e0fd5",
+      "bytes": 1395
+    },
+    "ep_model.card.json": {
+      "sha256": "bca6b5dc4de8b804fa98a0c16a5c933ec21faa5caa20ac8e72ddc9a75c3ee4a8",
+      "bytes": 1351,
+      "content": {
+        "model_type": "ep",
+        "xgboost_version": "3.2.0",
+        "objective": "multi:softprob",
+        "features": [
+          "TimeSecsRem",
+          "yards_to_goal",
+          "distance",
+          "down_1",
+          "down_2",
+          "down_3",
+          "down_4",
+          "pos_score_diff_start"
+        ],
+        "n_features": 8,
+        "label": "next_score_label",
+        "training_seasons": [
+          2004,
+          2026
+        ],
+        "in_sample": true,
+        "in_sample_reason": "Fit by cfbfastR-cfb-data python/cfb_model_build/model_training/cli.py train-ep on the whole training_frame (python/pbp_full.parquet, the stage-10 corpus built from the cfbfastR-cfb-raw finals reprocessed with sdv-py 9d7bfe0093 (0.2.0b1+9d7bfe00.17): 23 seasons, 2004-2026, 2,336,419 rows); no season was withheld, so every 2004-2026 score this booster produces is in-sample. Out-of-season error is measured by leave-one-season-out CV (model_training/validate.py loso_cv), not by a holdout of this artifact.",
+        "n_training_rows": 2336419,
+        "hyperparameters": {
+          "booster": "gbtree",
+          "objective": "multi:softprob",
+          "eval_metric": "mlogloss",
+          "num_class": 7,
+          "eta": 0.025,
+          "gamma": 1,
+          "subsample": 0.8,
+          "colsample_bytree": 0.8,
+          "max_depth": 5,
+          "min_child_weight": 1
+        },
+        "source": "cfb_final_json",
+        "trained_date": "2026-12-01",
+        "xgb_device": "cuda",
+        "num_boost_round": 525,
+        "training_frame": "pbp_full.parquet"
+      }
+    },
+    "ep_model.ubj": {
+      "sha256": "88fb8ceebca9601be076616c241ec96f77806cd4ba3f3c684a0928fc50c6859b",
+      "bytes": 9449635,
+      "features": [
+        "TimeSecsRem",
+        "yards_to_goal",
+        "distance",
+        "down_1",
+        "down_2",
+        "down_3",
+        "down_4",
+        "pos_score_diff_start"
+      ],
+      "n_features": 8,
+      "num_class": 7,
+      "objective": "multi:softprob",
+      "base_score": "[2.0125012E0,1.3311076E0,1.2023381E0,2.7657676E-1,-2.8179345E0,-2.9557657E0,9.511776E-1]",
+      "card": "ep_model.card.json"
+    },
+    "fd_model.card.json": {
+      "sha256": "dca2ffeb79a22eb4b2c4cdcd1aa3bd1886fa84c4ca984d37f65accefab6e0c63",
+      "bytes": 1800,
+      "content": {
+        "model_type": "fourth_down",
+        "xgboost_version": "3.2.0",
+        "objective": "multi:softprob",
+        "features": [
+          "down",
+          "distance",
+          "yards_to_goal",
+          "posteam_total",
+          "posteam_spread",
+          "era0",
+          "era1",
+          "era2",
+          "era3"
+        ],
+        "n_features": 9,
+        "label": "statYardage",
+        "training_seasons": [
+          2004,
+          2025
+        ],
+        "n_training_rows": 436625,
+        "hyperparameters": {
+          "booster": "gbtree",
+          "objective": "multi:softprob",
+          "eval_metric": "mlogloss",
+          "num_class": 76,
+          "eta": 0.07,
+          "gamma": 4.325037e-09,
+          "subsample": 0.5385424,
+          "colsample_bytree": 0.6666667,
+          "max_depth": 4,
+          "min_child_weight": 7,
+          "seed": 0
+        },
+        "source": "cfbfastR-cfb-data python/pbp_full.parquet (stage-10 corpus, sha256 2792b17e...)",
+        "trained_date": "2026-12-02",
+        "era_contract": {
+          "encoding": "one_hot",
+          "cuts": [
+            2006,
+            2013,
+            2020
+          ],
+          "buckets": [
+            "<=2006",
+            "2007-2013",
+            "2014-2020",
+            ">=2021"
+          ],
+          "note": "season <= cuts[0] -> 0, <= cuts[1] -> 1, <= cuts[2] -> 2, else 3. Both encodings share these cuts; they differ only in SHAPE.",
+          "columns": [
+            "era0",
+            "era1",
+            "era2",
+            "era3"
+          ]
+        },
+        "holdout_seasons": [
+          2026,
+          2026
+        ],
+        "holdout_scope": "season 2026, season_type 2, the 824 games frozen in cfbfastR-cfb-data models/fourth_down/fd_rebuild_holdout.json (25,326 3rd/4th-down rush/pass plays); disjoint from training_seasons. Refit by cfbfastR-cfb-data fourth_down/rebuild_gate.py refit-r3 under models/fourth_down/PREREG_fd_refit_r3.md (non-inferiority to the previous booster; an owner-approved second look at that holdout); record in gate_record.",
+        "num_boost_round": 157,
+        "xgb_device": "cuda",
+        "gate_record": "fd_model.gate.json"
+      }
+    },
+    "fd_model.gate.json": {
+      "sha256": "c40a2257e66d41acedfa055ac786f7aa41db98efce17966aaca8564375e306ca",
+      "bytes": 1513,
+      "content_sha256": "ca4f9df12f5dbfb48a0188c8958e46d654a2d2f09e01489da1162cbad3311fae"
+    },
+    "fd_model.r1_baseline.ubj": {
+      "sha256": "31db81a09e6b03e4986df9cd5a401efee8fbc963588d1bf205ef1dc31b936504",
+      "bytes": 16142245
+    },
+    "fd_model.ubj": {
+      "sha256": "12b55633a46d956bd3aa5495c4015e81db06b767e8741d5a2358e40823035e88",
+      "bytes": 16279593,
+      "features": [
+        "down",
+        "distance",
+        "yards_to_goal",
+        "posteam_total",
+        "posteam_spread",
+        "era0",
+        "era1",
+        "era2",
+        "era3"
+      ],
+      "n_features": 9,
+      "num_class": 76,
+      "objective": "multi:softprob",
+      "base_score": "[1.0630832E0,1.4087391E-1,3.4732294E-1,4.5777273E-1,4.610796E-1,6.2231684E-1,7.961445E-1,1.0666928E0,1.4601235E0,1.7889538E0,4.623093E0,2.8133461E0,2.9233384E0,2.8379462E0,2.7305863E0,2.6625137E0,2.5521224E0,2.4412527E0,2.3114386E0,2.2239583E0,2.0876544E0,1.980597E0,1.861968E0,1.7059841E0,1.5645733E0,1.4763155E0,1.309741E0,1.1602364E0,1.0267868E0,9.013891E-1,8.1816435E-1,6.651368E-1,5.3382444E-1,4.2311144E-1,3.221736E-1,2.578311E-1,8.201122E-2,-2.0945549E-2,-5.1181793E-2,-1.7950535E-1,-2.2903681E-1,-3.6479568E-1,-4.9580097E-1,-5.333319E-1,-6.019211E-1,-6.5663767E-1,-7.4241304E-1,-8.023076E-1,-9.4941044E-1,-9.5522547E-1,-1.0425129E0,-1.181076E0,-1.2413297E0,-1.2702079E0,-1.3651357E0,-1.4380198E0,-1.4963951E0,-1.5982599E0,-1.6019645E0,-1.9437408E0,-1.798161E0,-1.8118019E0,-1.9595361E0,-2.0482678E0,-1.9809918E0,-2.0897093E0,-2.158514E0,-2.3506784E0,-2.2254572E0,-2.4323988E0,-2.3274107E0,-2.7505226E0,-2.4759083E0,-2.5887709E0,-2.7862682E0,4.4096947E-2]",
+      "card": "fd_model.card.json"
+    },
+    "fg_model.card.json": {
+      "sha256": "4b0fbe63c98908b7b2b628b62cfabbbca22f05f84f8641ae7f4cbfcd521ed783",
+      "bytes": 4849,
+      "content": {
+        "model_type": "fg",
+        "xgboost_version": "3.2.0",
+        "objective": "binary:logistic",
+        "features": [
+          "yards_to_goal",
+          "era0",
+          "era1",
+          "era2",
+          "era3"
+        ],
+        "n_features": 5,
+        "label": "fg_made",
+        "training_seasons": [
+          2004,
+          2026
+        ],
+        "n_training_rows": 44835,
+        "hyperparameters": {
+          "objective": "binary:logistic",
+          "eval_metric": "logloss",
+          "max_depth": 3,
+          "eta": 0.1,
+          "subsample": 0.8,
+          "min_child_weight": 5,
+          "monotone_constraints": {
+            "yards_to_goal": -1
+          }
+        },
+        "source": "cfb_final_json",
+        "trained_date": "2026-12-12",
+        "era_contract": {
+          "encoding": "one_hot",
+          "cuts": [
+            2006,
+            2013,
+            2020
+          ],
+          "buckets": [
+            "<=2006",
+            "2007-2013",
+            "2014-2020",
+            ">=2021"
+          ],
+          "note": "season <= cuts[0] -> 0, <= cuts[1] -> 1, <= cuts[2] -> 2, else 3. Both encodings share these cuts; they differ only in SHAPE.",
+          "columns": [
+            "era0",
+            "era1",
+            "era2",
+            "era3"
+          ]
+        },
+        "xgb_device": "cpu",
+        "num_boost_round": 60,
+        "training_frame": "pbp_full.parquet",
+        "in_sample": true,
+        "in_sample_reason": "Fit by cfbfastR-cfb-data python -m cfb_model_build.model_training train-fg (FG_PARAMS: monotone-decreasing in yards_to_goal, min_child_weight 5; sdv-py #1632, owner pick 2026-12-12) on the rows of the training_frame (pbp_full.parquet, the same frame as the 2026-12-01 fit) that fg_matrix(era_onehot=True) keeps: field-goal attempts, yards_to_goal 1-55. No season was withheld, so every 2004-2026 score this booster produces is in-sample. Out-of-season: leave-one-season-out Brier 0.17389 vs 0.17395 for the 2026-12-01 recipe on the same folds (paired season-clustered 95% CI [-0.00010, -0.00002]), calibration slope 0.977; the make probability never rises with distance in any era, and it is flat from 61 yards (0.16-0.21 in the eras before 2021, 0.31 since; the 2026-12-01 fit was flat from 58 at 0.30-0.41), where 39 of 44,835 attempts sit; LOSO observed vs predicted by era and distance band is in the cfbfastR-cfb-data record models/refit_checks/2026-12-12.json.",
+        "gate": {
+          "rule": "(there is no registered FG gate; min_child_weight 5 was picked from a 30/10/5 comparison on these same folds, so clause 2 is a non-inferiority check of a recipe chosen on them, and clauses 1 and 4 are the ones a bad fit would fail; committed as cfb_model_build.model_training.refit_checks):\n  1. the fitted fg_model.ubj never rises with distance on a 1..55 yards_to_goal grid in any era;\n  2. LOSO Brier, new recipe minus the shipped recipe (min_child_weight 30, unconstrained) on the\n     same season folds: season-clustered bootstrap upper bound < +0.0005 (non-inferior);\n  3. LOSO Brier, new minus the base rate: upper bound < 0;\n  4. LOSO calibration slope in [0.9, 1.1] and |mean prediction - observed| <= 0.01.",
+          "passed": true,
+          "paired": {
+            "new-shipped_recipe": {
+              "brier_diff": -6.111059530890503e-05,
+              "lo": -0.00010199797058445797,
+              "hi": -2.2015127317714133e-05,
+              "t_lo": -0.00010412142437016137,
+              "t_hi": -1.809976624764869e-05,
+              "seasons_better": 16,
+              "seasons": 23
+            },
+            "new-base": {
+              "brier_diff": -0.021137143026183525,
+              "lo": -0.022331308685203357,
+              "hi": -0.01994240472922913,
+              "t_lo": -0.02241907309328063,
+              "t_hi": -0.01985521295908642,
+              "seasons_better": 23,
+              "seasons": 23
+            }
+          },
+          "arms": {
+            "new": {
+              "n": 44835,
+              "observed": 0.7345377495260399,
+              "mean_pred": 0.7344207776553976,
+              "brier": 0.17389024892746194,
+              "logloss": 0.5223668282687084,
+              "ece": 0.0032197309853813244,
+              "auc": 0.7125987482884023,
+              "slope": 0.9771902473405831,
+              "sd_pred": 0.14796961402669273,
+              "p05": 0.4805864691734314,
+              "p95": 0.9408573508262634
+            },
+            "shipped_recipe": {
+              "n": 44835,
+              "observed": 0.7345377495260399,
+              "mean_pred": 0.7342797138724981,
+              "brier": 0.17395135952277085,
+              "logloss": 0.5225311824953535,
+              "ece": 0.003528891472403298,
+              "auc": 0.7123405107439151,
+              "slope": 0.9908502387690583,
+              "sd_pred": 0.14613344481470855,
+              "p05": 0.4827946424484253,
+              "p95": 0.939116895198822
+            },
+            "base": {
+              "n": 44835,
+              "observed": 0.7345377495260399,
+              "mean_pred": 0.7344012956231667,
+              "brier": 0.19502739195364543,
+              "logloss": 0.5787836998924407,
+              "ece": 0.01681913410456579,
+              "auc": 0.4721328304168146,
+              "slope": -21.440971133760797,
+              "sd_pred": 0.0008986017911321562,
+              "p05": 0.7326207010973904,
+              "p95": 0.735862595773246
+            }
+          },
+          "record": "cfbfastR-cfb-data models/refit_checks/2026-12-12.json"
+        }
+      }
+    },
+    "fg_model.refit_checks.json": {
+      "sha256": "6e267ea72aad7850aeb3a129bbf535142cde3493873d79643a63b1579af4d522",
+      "bytes": 13209
+    },
+    "fg_model.ubj": {
+      "sha256": "77518927703aafba116390e08ca79a5b436bfdf775730461082118fbff6ca463",
+      "bytes": 69083,
+      "features": [
+        "yards_to_goal",
+        "era0",
+        "era1",
+        "era2",
+        "era3"
+      ],
+      "n_features": 5,
+      "num_class": 0,
+      "objective": "binary:logistic",
+      "base_score": "[7.345377E-1]",
+      "card": "fg_model.card.json"
+    },
+    "pgwp_model.card.json": {
+      "sha256": "36e4395adc2accfc3fcf0a541ad25b568117f44b268446571d3ca6d4a8caf234",
+      "bytes": 467,
+      "content": {
+        "model_type": "pregame_wp",
+        "xgboost_version": "3.2.0",
+        "objective": null,
+        "features": [
+          "5FRDiff"
+        ],
+        "n_features": 1,
+        "label": "PtsDiff",
+        "training_seasons": null,
+        "n_training_rows": null,
+        "hyperparameters": null,
+        "source": "cfb_final_json",
+        "trained_date": "2026-06-22",
+        "mu": 0.0,
+        "std": 16.46099090576172,
+        "n_estimators": 10,
+        "note": "pgwp_model — NOT bundled into sdv-py. Track 4 analytic artifact."
+      }
+    },
+    "pgwp_model.ubj": {
+      "sha256": "27fe6bbfcd60e02b44853cb7e16a772722af1f69ebcab6ef8cb54ee61a82730d",
+      "bytes": 43919,
+      "features": [
+        "5FRDiff"
+      ],
+      "n_features": 1,
+      "num_class": 0,
+      "objective": "reg:squarederror",
+      "base_score": "[6.505213E-19]",
+      "card": "pgwp_model.card.json"
+    },
+    "punt_distribution.parquet": {
+      "sha256": "cc768a79587c85955f9deafbe47d63d6fdf25884e21e82534af51ce8ed7dd037",
+      "bytes": 29677
+    },
+    "qbr_model.card.json": {
+      "sha256": "e25cc56fc260ba1f6d77db9208b467f0882c94f90f22b5ed8c4d9bfdb88ebf44",
+      "bytes": 1646,
+      "content": {
+        "model_type": "qbr",
+        "xgboost_version": "3.2.0",
+        "objective": "reg:squarederror",
+        "features": [
+          "qbr_epa",
+          "sack_epa",
+          "pass_epa",
+          "rush_epa",
+          "pen_epa",
+          "era0",
+          "era1",
+          "era2",
+          "era3"
+        ],
+        "n_features": 9,
+        "label": "qbr",
+        "training_seasons": [
+          2004,
+          2025
+        ],
+        "holdout_seasons": [
+          2026,
+          2026
+        ],
+        "holdout_weeks": [
+          5,
+          14
+        ],
+        "holdout_scope": "season 2026, season_type 2, weeks 5-14 (1110 matched passer-games; ESPN had no week-14 labels at capture); disjoint from training_seasons. Fit by cfbfastR-cfb-data python/cfb_model_build/model_training/train_qbr.py and gated, without refitting, by its regate-qbr under models/qbr/PREREG_xqbr_regate_2026_r2.md (R2); record in gate_record.",
+        "n_training_rows": 32352,
+        "hyperparameters": {
+          "booster": "gbtree",
+          "objective": "reg:squarederror",
+          "eta": 0.1,
+          "subsample": 0.8,
+          "colsample_bytree": 0.8,
+          "max_depth": 4,
+          "min_child_weight": 1
+        },
+        "source": "adv_passing (served box score) + models/qbr/espn_qbr_labels.parquet",
+        "trained_date": "2026-12-02",
+        "era_contract": {
+          "encoding": "one_hot",
+          "cuts": [
+            2006,
+            2013,
+            2020
+          ],
+          "buckets": [
+            "<=2006",
+            "2007-2013",
+            "2014-2020",
+            ">=2021"
+          ],
+          "note": "season <= cuts[0] -> 0, <= cuts[1] -> 1, <= cuts[2] -> 2, else 3. Both encodings share these cuts; they differ only in SHAPE.",
+          "columns": [
+            "era0",
+            "era1",
+            "era2",
+            "era3"
+          ]
+        },
+        "num_boost_round": 45,
+        "arm": "no_spread",
+        "gate_record": "qbr_model.gate.json",
+        "xgb_device": "cpu"
+      }
+    },
+    "qbr_model.gate.json": {
+      "sha256": "b0bac5cfc0d6e0fd5450d23bf08a544a8bfcde42122af8178778de9940f41942",
+      "bytes": 1735,
+      "content_sha256": "201e5cf5a49758c71dd89f25ff198f74aed4ababc38390a1df3d63a3e5a2a76c"
+    },
+    "qbr_model.ubj": {
+      "sha256": "1b91924bb5457a0d49aaca1ca84c4085c8d078e2b6a44043e1d3cbfee0ae76ad",
+      "bytes": 78093,
+      "features": [
+        "qbr_epa",
+        "sack_epa",
+        "pass_epa",
+        "rush_epa",
+        "pen_epa",
+        "era0",
+        "era1",
+        "era2",
+        "era3"
+      ],
+      "n_features": 9,
+      "num_class": 0,
+      "objective": "reg:squarederror",
+      "base_score": "[5.423737E1]",
+      "card": "qbr_model.card.json"
+    },
+    "two_pt_model.card.json": {
+      "sha256": "3be1676605ade94eabcb8e6af8e2865382f04f7d125fcbfd154260c0794034e9",
+      "bytes": 1874,
+      "content": {
+        "model_type": "two_pt",
+        "xgboost_version": "3.2.0",
+        "objective": "binary:logistic",
+        "features": [
+          "posteam_spread",
+          "posteam_total",
+          "pos_score_diff"
+        ],
+        "n_features": 3,
+        "label": "two_point_success",
+        "training_seasons": [
+          2004,
+          2026
+        ],
+        "n_training_rows": 3560,
+        "hyperparameters": {
+          "objective": "binary:logistic",
+          "eval_metric": "logloss",
+          "max_depth": 2,
+          "eta": 0.05,
+          "subsample": 0.9,
+          "min_child_weight": 40
+        },
+        "source": "cfb_final_json",
+        "trained_date": "2026-12-12",
+        "xgb_device": "cpu",
+        "num_boost_round": 25,
+        "training_frame": "pbp_full.parquet",
+        "label_seasons": [
+          2004,
+          2026
+        ],
+        "label_rows_by_season": {
+          "2004": 98,
+          "2007": 1,
+          "2008": 2,
+          "2009": 3,
+          "2010": 7,
+          "2013": 1,
+          "2014": 131,
+          "2015": 184,
+          "2016": 207,
+          "2017": 193,
+          "2018": 225,
+          "2019": 193,
+          "2020": 211,
+          "2021": 258,
+          "2022": 319,
+          "2023": 359,
+          "2024": 424,
+          "2025": 395,
+          "2026": 349
+        },
+        "in_sample": true,
+        "in_sample_reason": "Fit by cfbfastR-cfb-data python -m cfb_model_build.model_training.two_pt_gate on the rows of the training_frame (pbp_full.parquet: 2,336,419 rows, 2004-2026) that two_pt_matrix keeps: every try sdv-py flags two_point_attempt (folded into an offensive or defensive touchdown row, or on its own row), seen from the trying team and labelled from the scoreboard (pos_score_pts 8/6, -8/-6 or 2/0 = made/failed). No season was withheld, so every score this booster produces on 2004-2026 is in-sample. n_training_rows = 3,560 is that filter applied to the frame. Out-of-season error is the leave-one-season-out record in two_pt_model.gate.json, not a holdout of this artifact. ESPN's 2004-13 touchdown rows rarely carry the try, so 3,448 of the rows are 2014-2026; earlier scores are out-of-label extrapolation."
+      }
+    },
+    "two_pt_model.gate.json": {
+      "sha256": "03ddef51b1344c9f603a480555b8120b9dce208489ba2457fbac5d775b92c2b1",
+      "bytes": 18007,
+      "content_sha256": "81675a3ee905a5330e14124695d32180800a7cd8c097b856be5353a8567ac8b3"
+    },
+    "two_pt_model.ubj": {
+      "sha256": "04df2d1a7b4b7f7880c96870621ecbefa275215706ad73ba86e6723f4c574c8f",
+      "bytes": 22475,
+      "features": [
+        "posteam_spread",
+        "posteam_total",
+        "pos_score_diff"
+      ],
+      "n_features": 3,
+      "num_class": 0,
+      "objective": "binary:logistic",
+      "base_score": "[4.252809E-1]",
+      "card": "two_pt_model.card.json"
+    },
+    "wp_naive.card.json": {
+      "sha256": "b03e70ef9591ba85c9b4bf274d7db1e422273b92f1855005a89c54478f488ba6",
+      "bytes": 2034,
+      "content": {
+        "model_type": "wp_naive",
+        "xgboost_version": "3.2.0",
+        "objective": "binary:logistic",
+        "features": [
+          "pos_team_receives_2H_kickoff",
+          "TimeSecsRem",
+          "adj_TimeSecsRem",
+          "ExpScoreDiff_Time_Ratio",
+          "pos_score_diff_start",
+          "down",
+          "distance",
+          "yards_to_goal",
+          "is_home",
+          "pos_team_timeouts_rem_before",
+          "def_pos_team_timeouts_rem_before",
+          "period"
+        ],
+        "n_features": 12,
+        "label": "label",
+        "training_seasons": [
+          2004,
+          2026
+        ],
+        "in_sample": true,
+        "in_sample_reason": "Fit by cfbfastR-cfb-data python/cfb_model_build/model_training/cli.py train-wp --variant naive on the whole training_frame (python/pbp_full.parquet, the stage-10 corpus built from the cfbfastR-cfb-raw finals reprocessed with sdv-py 9d7bfe0093 (0.2.0b1+9d7bfe00.17): 23 seasons, 2004-2026, 2,336,419 rows); no season was withheld, so every 2004-2026 score this booster produces is in-sample. Out-of-season error is measured by leave-one-season-out CV (model_training/loso_oof_extra.py write_wp_period_oof(variant=\"naive\"); validate.py loso_cv has no naive path), not by a holdout of this artifact.",
+        "n_training_rows": 2336419,
+        "hyperparameters": {
+          "booster": "gbtree",
+          "objective": "binary:logistic",
+          "eval_metric": "logloss",
+          "eta": 0.2,
+          "gamma": 0,
+          "subsample": 0.8,
+          "colsample_bytree": 0.8,
+          "max_depth": 4,
+          "min_child_weight": 1
+        },
+        "source": "cfb_final_json",
+        "trained_date": "2026-12-01",
+        "xgb_device": "cuda",
+        "num_boost_round": 65,
+        "training_frame": "pbp_full.parquet",
+        "feature_semantics": {
+          "pos_team_receives_2H_kickoff": "Trained on the corrected published flag (true only on the opening kicker's first-half possessions, false for both teams after halftime): the 2004-2026 frame was rebuilt from finals reprocessed after task 2.6 (C-NF-2). sdv-py feeds the booster the published start./end. flag; the C-NF-2 shim (1 - is_home, cfb_pbp._as_trained_2h_flag) that the previous artifact needed is retired with this retrain."
+        }
+      }
+    },
+    "wp_naive.ubj": {
+      "sha256": "2a9473474ea168ba8a91e853f8a16ab28c823aa9b0ead8729087661ed284287e",
+      "bytes": 109858,
+      "features": [
+        "pos_team_receives_2H_kickoff",
+        "TimeSecsRem",
+        "adj_TimeSecsRem",
+        "ExpScoreDiff_Time_Ratio",
+        "pos_score_diff_start",
+        "down",
+        "distance",
+        "yards_to_goal",
+        "is_home",
+        "pos_team_timeouts_rem_before",
+        "def_pos_team_timeouts_rem_before",
+        "period"
+      ],
+      "n_features": 12,
+      "num_class": 0,
+      "objective": "binary:logistic",
+      "base_score": "[5.0321496E-1]",
+      "card": "wp_naive.card.json"
+    },
+    "wp_ot_reach.card.json": {
+      "sha256": "97ada2ce0e00cf787ee8ede15198f592276aeeaaf5a7e9d68c8d8c2fa3e9539e",
+      "bytes": 7020,
+      "content": {
+        "model_type": "wp_ot_reach",
+        "xgboost_version": "3.3.0",
+        "objective": "binary:logistic",
+        "features": [
+          "adj_TimeSecsRem",
+          "pos_score_diff_start",
+          "down",
+          "distance",
+          "yards_to_goal",
+          "pos_team_timeouts_rem_before",
+          "def_pos_team_timeouts_rem_before",
+          "period"
+        ],
+        "n_features": 8,
+        "label": "game reached overtime",
+        "training_seasons": [
+          2004,
+          2021
+        ],
+        "early_stopping": {
+          "fit_seasons": [
+            2004,
+            2018
+          ],
+          "valid_seasons": [
+            2019,
+            2021
+          ]
+        },
+        "holdout_seasons": [
+          2022,
+          2025
+        ],
+        "n_training_rows": 2443381,
+        "hyperparameters": {
+          "objective": "binary:logistic",
+          "eval_metric": "logloss",
+          "eta": 0.05,
+          "max_depth": 5,
+          "min_child_weight": 50,
+          "subsample": 0.8,
+          "colsample_bytree": 0.9,
+          "tree_method": "hist",
+          "seed": 0
+        },
+        "num_boost_round": 410,
+        "source": "cfbfastR-cfb-data cfb/pbp/parquet/play_by_play_{season}.parquet (published)",
+        "trained_date": "2026-12-01",
+        "fitting_script": "tools/fit_cfb_wp_overtime.py",
+        "corrects": {
+          "wp_spread.ubj": "e0895bd32fd12c730468f877209c6eeebffc27a80936c26d0996a2e4f2528a89",
+          "wp_naive.ubj": "2a9473474ea168ba8a91e853f8a16ab28c823aa9b0ead8729087661ed284287e"
+        },
+        "overtime": {
+          "spread_slope": 0.035248,
+          "spread_slope_training_games": 566,
+          "p_extra_point": 0.92,
+          "p_two_point": 0.46,
+          "possession_order": "first snap of the period that is not one of ['Timeout', 'End Period', 'Penalty']",
+          "drive_model": {
+            "classes": [
+              "touchdown",
+              "field_goal",
+              "no_score"
+            ],
+            "features": [
+              "ytg/25",
+              "(ytg/25)^2",
+              "down==2",
+              "down==3",
+              "down==4",
+              "log1p(distance)",
+              "(down==4)*log1p(distance)",
+              "spread/10"
+            ],
+            "coef": [
+              [
+                -0.800566,
+                0.205483,
+                -0.261398,
+                -0.558946,
+                -0.905257,
+                -0.216021,
+                -0.085614,
+                0.240185
+              ],
+              [
+                0.131807,
+                -0.103413,
+                0.167355,
+                0.342913,
+                0.620481,
+                0.099465,
+                -0.004867,
+                0.22976
+              ],
+              [
+                0.668759,
+                -0.10207,
+                0.094043,
+                0.216033,
+                0.284775,
+                0.116557,
+                0.090482,
+                0.0
+              ]
+            ],
+            "intercept": [
+              1.799185,
+              -0.667682,
+              -1.131503
+            ],
+            "training_rows": 7533,
+            "spread_column": {
+              "fit": "maximum likelihood with every other coefficient at its 2026-12-01 value (no-score class = 0)",
+              "fit_date": "2026-12-15",
+              "training_rows": 7646
+            }
+          },
+          "live_bound": 0.0603,
+          "live_bound_train_logloss": {
+            "fitted": 0.61599,
+            "grid": {
+              "0.0": 0.61741,
+              "0.02": 0.61612,
+              "0.05": 0.61602,
+              "0.08": 0.61614,
+              "0.1": 0.61637,
+              "0.12": 0.61679,
+              "0.15": 0.618,
+              "0.2": 0.62125,
+              "0.25": 0.62604
+            }
+          },
+          "impossible_states": "valued at tie_value: anyone ahead at a live snap, the first team not level, the second team level after the first team scored in the period (cfb_wp_overtime.ot_state_impossible)"
+        },
+        "caveats": [
+          "The regulation boosters being corrected were trained on 2004-2026, so the 2022-25 holdout is out of sample only for the correction (q, the spread slope, the drive model, the bound).",
+          "During development the drive model's C (0.01-10), known vs inferred possession order and the try rates were compared on 2022-25 before the design was fixed; C = 1.0 is sklearn's default and the try rates are the ones cfb_pbp already pins.",
+          "Overtime labels are noisy: ESPN's overtime feed has possession and score errors, so about 18% of 2004-25 live overtime snaps (15% in 2022-25) carry a margin their possession order cannot have; since 2026-12-15 those are valued at the tie value (ot_state_impossible).",
+          "2026-12-15 refit, 2014-21 window: the second overtime got worse (Brier 0.205 -> 0.213, ECE 0.055 -> 0.066, 346 snaps) while every other period and 2022-25's second overtime (0.212 -> 0.179) improved.",
+          "A trial q with the shipped features and hyperparameters was early-stopped on 2022-25 and its 2022-25 regulation calibration inspected before the design was fixed; the shipped q early-stops on 2019-21 only.",
+          "live_bound shrinks live overtime snaps for noisy labels, and fourth-down overtime branches mix those bounded values with unbounded terminal ones. It never touches regulation. Since the 2026-12-15 refit it is fitted after the impossible-state rule (ot_state_impossible), which took the 2004-21 optimum from past 0.25 to the interior.",
+          "The impossible-state rule and the spread/10 drive term were chosen on 2004-21 and 2022-25 snaps while the method was designed (2026-12-15), against the alternatives of a second_level drive column (fit on drive outcomes, worse on both windows) and a shrink of level states toward the tie value (fit on 2004-21, it overshoots 2022-25).",
+          "q has no spread feature: favoured leaders' overtime rate is over-predicted and underdog leaders' under-predicted by about 0.01-0.02 at 5-10 minutes (a WP effect under 0.01)."
+        ],
+        "holdout_metrics": {
+          "regulation": {
+            "before": {
+              "n": 480428,
+              "brier": 0.11281,
+              "logloss": 0.34625
+            },
+            "after": {
+              "n": 480428,
+              "brier": 0.11259,
+              "logloss": 0.34599
+            },
+            "brier_delta": {
+              "delta": -0.00022,
+              "ci95": [
+                -0.000383,
+                -2.2e-05
+              ]
+            },
+            "naive_before": {
+              "n": 480428,
+              "brier": 0.13695,
+              "logloss": 0.4119
+            },
+            "naive_after": {
+              "n": 480428,
+              "brier": 0.13671,
+              "logloss": 0.41111
+            }
+          },
+          "q4": {
+            "before": {
+              "n": 120265,
+              "brier": 0.07355,
+              "logloss": 0.23051
+            },
+            "after": {
+              "n": 120265,
+              "brier": 0.07273,
+              "logloss": 0.22766
+            },
+            "brier_delta": {
+              "delta": -0.000822,
+              "ci95": [
+                -0.001285,
+                -0.000324
+              ]
+            }
+          },
+          "tied_last_2m": {
+            "before": {
+              "n": 1340,
+              "brier": 0.24822,
+              "logloss": 0.75056
+            },
+            "after": {
+              "n": 1340,
+              "brier": 0.21431,
+              "logloss": 0.61788
+            },
+            "won": 0.6478,
+            "mean_before": 0.79,
+            "mean_after": 0.655
+          },
+          "overtime": {
+            "before": {
+              "n": 1391,
+              "brier": 0.36414,
+              "logloss": 1.29051
+            },
+            "after": {
+              "n": 1391,
+              "brier": 0.21073,
+              "logloss": 0.60536
+            },
+            "flat_half": {
+              "n": 1391,
+              "brier": 0.25,
+              "logloss": 0.69315
+            },
+            "tied_gap": 0.0462,
+            "second_level_gap": -0.0393
+          },
+          "q_logloss_holdout": 0.15823
+        },
+        "sha256": "89f1239f0349602f6a24b9de463504587fd897289f73a469e25434ec588bd638"
+      }
+    },
+    "wp_ot_reach.ubj": {
+      "sha256": "89f1239f0349602f6a24b9de463504587fd897289f73a469e25434ec588bd638",
+      "bytes": 897644,
+      "features": [
+        "adj_TimeSecsRem",
+        "pos_score_diff_start",
+        "down",
+        "distance",
+        "yards_to_goal",
+        "pos_team_timeouts_rem_before",
+        "def_pos_team_timeouts_rem_before",
+        "period"
+      ],
+      "n_features": 8,
+      "num_class": 0,
+      "objective": "binary:logistic",
+      "base_score": "[4.2266842E-2]",
+      "card": "wp_ot_reach.card.json"
+    },
+    "wp_spread.card.json": {
+      "sha256": "bfe3764a513fdf2e30dcccfab9d9f357b79803c1d931c2333e0ac48409cf43f0",
+      "bytes": 2002,
+      "content": {
+        "model_type": "wp_spread",
+        "xgboost_version": "3.2.0",
+        "objective": "binary:logistic",
+        "features": [
+          "pos_team_receives_2H_kickoff",
+          "spread_time",
+          "TimeSecsRem",
+          "adj_TimeSecsRem",
+          "ExpScoreDiff_Time_Ratio",
+          "pos_score_diff_start",
+          "down",
+          "distance",
+          "yards_to_goal",
+          "is_home",
+          "pos_team_timeouts_rem_before",
+          "def_pos_team_timeouts_rem_before",
+          "period"
+        ],
+        "n_features": 13,
+        "label": "label",
+        "training_seasons": [
+          2004,
+          2026
+        ],
+        "in_sample": true,
+        "in_sample_reason": "Fit by cfbfastR-cfb-data python/cfb_model_build/model_training/cli.py train-wp --variant spread on the whole training_frame (python/pbp_full.parquet, the stage-10 corpus built from the cfbfastR-cfb-raw finals reprocessed with sdv-py 9d7bfe0093 (0.2.0b1+9d7bfe00.17): 23 seasons, 2004-2026, 2,336,419 rows); no season was withheld, so every 2004-2026 score this booster produces is in-sample. Out-of-season error is measured by leave-one-season-out CV (model_training/validate.py loso_cv), not by a holdout of this artifact.",
+        "n_training_rows": 2336419,
+        "hyperparameters": {
+          "booster": "gbtree",
+          "objective": "binary:logistic",
+          "eval_metric": "logloss",
+          "eta": 0.02,
+          "gamma": 0.3445502,
+          "subsample": 0.7204741,
+          "colsample_bytree": 0.5714286,
+          "max_depth": 5,
+          "min_child_weight": 14
+        },
+        "source": "cfb_final_json",
+        "trained_date": "2026-12-01",
+        "xgb_device": "cuda",
+        "num_boost_round": 760,
+        "training_frame": "pbp_full.parquet",
+        "feature_semantics": {
+          "pos_team_receives_2H_kickoff": "Trained on the corrected published flag (true only on the opening kicker's first-half possessions, false for both teams after halftime): the 2004-2026 frame was rebuilt from finals reprocessed after task 2.6 (C-NF-2). sdv-py feeds the booster the published start./end. flag; the C-NF-2 shim (1 - is_home, cfb_pbp._as_trained_2h_flag) that the previous artifact needed is retired with this retrain."
+        }
+      }
+    },
+    "wp_spread.ubj": {
+      "sha256": "e0895bd32fd12c730468f877209c6eeebffc27a80936c26d0996a2e4f2528a89",
+      "bytes": 1966110,
+      "features": [
+        "pos_team_receives_2H_kickoff",
+        "spread_time",
+        "TimeSecsRem",
+        "adj_TimeSecsRem",
+        "ExpScoreDiff_Time_Ratio",
+        "pos_score_diff_start",
+        "down",
+        "distance",
+        "yards_to_goal",
+        "is_home",
+        "pos_team_timeouts_rem_before",
+        "def_pos_team_timeouts_rem_before",
+        "period"
+      ],
+      "n_features": 13,
+      "num_class": 0,
+      "objective": "binary:logistic",
+      "base_score": "[5.0321496E-1]",
+      "card": "wp_spread.card.json"
+    },
+    "xpass_model.card.json": {
+      "sha256": "7b1f63a43ab64de84f1dea473cb5ad69e7a970d07f16ff8dfd7b5061b211ac8a",
+      "bytes": 1819,
+      "content": {
+        "model_type": "xpass",
+        "xgboost_version": "3.2.0",
+        "objective": "binary:logistic",
+        "features": [
+          "down",
+          "distance",
+          "yards_to_goal",
+          "pos_score_diff",
+          "TimeSecsRem",
+          "era",
+          "period"
+        ],
+        "n_features": 7,
+        "label": "is_pass",
+        "training_seasons": [
+          2004,
+          2026
+        ],
+        "in_sample": true,
+        "in_sample_reason": "Fit by cfbfastR-cfb-data python/cfb_model_build/model_training/cli.py train-xpass on the rows of the training_frame (python/pbp_full.parquet, the stage-10 corpus built from the cfbfastR-cfb-raw finals reprocessed with sdv-py 9d7bfe0093 (0.2.0b1+9d7bfe00.17): 23 seasons, 2004-2026, 2,336,419 rows) that xpass_matrix (designed pass or run plays) keeps; no season was withheld, so every 2004-2026 score this booster produces is in-sample. n_training_rows = 2,012,943 is computed: that filter applied to the frame (the trainer's card carries the frame height). Out-of-season error is measured by leave-one-season-out CV (model_training/validate.py loso_cv), not by a holdout of this artifact.",
+        "n_training_rows": 2012943,
+        "hyperparameters": {
+          "objective": "binary:logistic",
+          "eval_metric": "logloss",
+          "max_depth": 5,
+          "eta": 0.1,
+          "subsample": 0.8,
+          "colsample_bytree": 0.8,
+          "min_child_weight": 20
+        },
+        "source": "cfb_final_json",
+        "trained_date": "2026-12-01",
+        "xgb_device": "cuda",
+        "era_contract": {
+          "encoding": "ordinal",
+          "cuts": [
+            2006,
+            2013,
+            2020
+          ],
+          "buckets": [
+            "<=2006",
+            "2007-2013",
+            "2014-2020",
+            ">=2021"
+          ],
+          "note": "season <= cuts[0] -> 0, <= cuts[1] -> 1, <= cuts[2] -> 2, else 3. Both encodings share these cuts; they differ only in SHAPE.",
+          "columns": [
+            "era"
+          ]
+        },
+        "num_boost_round": 150,
+        "training_frame": "pbp_full.parquet"
+      }
+    },
+    "xpass_model.ubj": {
+      "sha256": "d61d096591edb63cb7f77a0c893ff224149367e4e0c1aa39d7e9f5114591e8fb",
+      "bytes": 399866,
+      "features": [
+        "down",
+        "distance",
+        "yards_to_goal",
+        "pos_score_diff",
+        "TimeSecsRem",
+        "era",
+        "period"
+      ],
+      "n_features": 7,
+      "num_class": 0,
+      "objective": "binary:logistic",
+      "base_score": "[4.8583838E-1]",
+      "card": "xpass_model.card.json"
+    },
+    "xrepa_final.card.json": {
+      "sha256": "b506fc9dc0ed3f086959cb97c72d7f7bbb346c4ec5a1eadee497af16139c8f11",
+      "bytes": 343,
+      "content": {
+        "pygam_version": "0.12.0",
+        "season_range": [
+          2015,
+          2025
+        ],
+        "n_rushers": 920,
+        "trained_date": "2026-12-04",
+        "model_formula": "LinearGAM(s(0) + s(1))",
+        "features": [
+          "epa_per_play",
+          "success"
+        ],
+        "target": "unadjusted_epa",
+        "note": "xREPA analytical artifact — NOT bundled into sdv-py."
+      }
+    },
+    "xrepa_final.pkl": {
+      "sha256": "23c8d969b90330d2295f455bf5e1593c8d98c1f5eed7ebfd9e76507efbfb4acf",
+      "bytes": 16827,
+      "features": [
+        "epa_per_play",
+        "success"
+      ],
+      "n_features": 2,
+      "card": "xrepa_final.card.json"
+    }
+  }
+}

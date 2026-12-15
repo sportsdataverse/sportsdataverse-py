@@ -26,7 +26,7 @@ fourth-down rows and adds the combined option columns plus:
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `pbp_df` | `Union[DataFrame, 'DataFrame']` |  | Play-by-play frame (polars or pandas) of fourth-down situations (the nflverse-shape output of `load_nfl_pbp`; see module docstring for required columns). |
+| `pbp_df` | `Union[DataFrame, 'DataFrame']` |  | Play-by-play frame (polars or pandas) of fourth-down situations (the nflverse-shape output of `load_nfl_pbp`; see module docstring for required columns). Overtime rows also need their possession number: an `ot_possession` column counted on the whole game (`enrich_nfl_pbp` adds these columns that way), else `game_id` and `drive`; counted on fourth downs alone it misses possessions, which warns. |
 
 **Returns**
 
@@ -379,7 +379,8 @@ from sportsdataverse.nfl import load_nfl_pbp
 from sportsdataverse.nfl.nfl_fourth_down import get_4th_down_probs
 
 pbp = load_nfl_pbp([2023])
-fourth = pbp.filter((pl.col("down") == 4) & pl.col("yardline_100").is_not_null())
+# regulation fourth downs; enrich_nfl_pbp scores overtime ones with their possession number
+fourth = pbp.filter((pl.col("down") == 4) & pl.col("yardline_100").is_not_null() & (pl.col("qtr") <= 4))
 out = get_4th_down_probs(fourth)
 print(out[["go_wp", "punt_wp", "fg_wp", "go_boost", "fourth_down_recommendation"]].head())
 ```

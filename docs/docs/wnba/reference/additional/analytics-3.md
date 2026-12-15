@@ -191,15 +191,15 @@ One row per `(season, team_id, player_id)`: `games` on the floor and `team_games
 | `off_rtg_on` | Float64 | Offensive rating with the player on the floor: pts_on per 100 poss_on; null with no possessions. |
 | `def_rtg_on` | Float64 | Defensive rating with the player on the floor: opp_pts_on per 100 opp_poss_on; null with no possessions. |
 | `net_rtg_on` | Float64 | Net rating with the player on the floor: off_rtg_on - def_rtg_on; null when either is null. |
-| `minutes_off` | Float64 | Game-clock minutes with the player off the floor: the rest of the team's games in his span with it, a game-date approximation of stats.nba.com's roster window (from his first game for the team, or the day after his last for an earlier team that season, to the day before his first for a later team, else the season's end), the games he missed inside it included. |
-| `poss_off` | Int64 | The team's offensive possessions with the player off the floor: the rest of the team's games in his span with it, a game-date approximation of stats.nba.com's roster window (from his first game for the team, or the day after his last for an earlier team that season, to the day before his first for a later team, else the season's end), the games he missed inside it included (a possession belongs to the five on the floor when it starts). |
-| `opp_poss_off` | Int64 | The team's defensive possessions with the player off the floor: the rest of the team's games in his span with it, a game-date approximation of stats.nba.com's roster window (from his first game for the team, or the day after his last for an earlier team that season, to the day before his first for a later team, else the season's end), the games he missed inside it included. |
-| `pts_off` | Int64 | The team's points with the player off the floor: the rest of the team's games in his span with it, a game-date approximation of stats.nba.com's roster window (from his first game for the team, or the day after his last for an earlier team that season, to the day before his first for a later team, else the season's end), the games he missed inside it included, each scoring action credited to the lineup at that action (a free throw to the lineup at the last foul). |
-| `opp_pts_off` | Int64 | The opponent's points with the player off the floor: the rest of the team's games in his span with it, a game-date approximation of stats.nba.com's roster window (from his first game for the team, or the day after his last for an earlier team that season, to the day before his first for a later team, else the season's end), the games he missed inside it included, credited as pts_off is. |
+| `minutes_off` | Float64 | Game-clock minutes with the player off the floor: the rest of the team's games in their span with it, a game-date approximation of stats.nba.com's roster window (from their first game for the team, or the day after their last for an earlier team that season, to the day before their first for a later team, else the season's end), the games they missed inside it included. |
+| `poss_off` | Int64 | The team's offensive possessions with the player off the floor: the rest of the team's games in their span with it, a game-date approximation of stats.nba.com's roster window (from their first game for the team, or the day after their last for an earlier team that season, to the day before their first for a later team, else the season's end), the games they missed inside it included (a possession belongs to the five on the floor when it starts). |
+| `opp_poss_off` | Int64 | The team's defensive possessions with the player off the floor: the rest of the team's games in their span with it, a game-date approximation of stats.nba.com's roster window (from their first game for the team, or the day after their last for an earlier team that season, to the day before their first for a later team, else the season's end), the games they missed inside it included. |
+| `pts_off` | Int64 | The team's points with the player off the floor: the rest of the team's games in their span with it, a game-date approximation of stats.nba.com's roster window (from their first game for the team, or the day after their last for an earlier team that season, to the day before their first for a later team, else the season's end), the games they missed inside it included, each scoring action credited to the lineup at that action (a free throw to the lineup at the last foul). |
+| `opp_pts_off` | Int64 | The opponent's points with the player off the floor: the rest of the team's games in their span with it, a game-date approximation of stats.nba.com's roster window (from their first game for the team, or the day after their last for an earlier team that season, to the day before their first for a later team, else the season's end), the games they missed inside it included, credited as pts_off is. |
 | `plus_minus_off` | Int64 | pts_off - opp_pts_off. |
-| `off_rtg_off` | Float64 | Offensive rating with the player off the floor: the rest of the team's games in his span with it, a game-date approximation of stats.nba.com's roster window (from his first game for the team, or the day after his last for an earlier team that season, to the day before his first for a later team, else the season's end), the games he missed inside it included: pts_off per 100 poss_off; null with no possessions. |
-| `def_rtg_off` | Float64 | Defensive rating with the player off the floor: the rest of the team's games in his span with it, a game-date approximation of stats.nba.com's roster window (from his first game for the team, or the day after his last for an earlier team that season, to the day before his first for a later team, else the season's end), the games he missed inside it included: opp_pts_off per 100 opp_poss_off; null with no possessions. |
-| `net_rtg_off` | Float64 | Net rating with the player off the floor: the rest of the team's games in his span with it, a game-date approximation of stats.nba.com's roster window (from his first game for the team, or the day after his last for an earlier team that season, to the day before his first for a later team, else the season's end), the games he missed inside it included: off_rtg_off - def_rtg_off; null when either is null. |
+| `off_rtg_off` | Float64 | Offensive rating with the player off the floor: the rest of the team's games in their span with it, a game-date approximation of stats.nba.com's roster window (from their first game for the team, or the day after their last for an earlier team that season, to the day before their first for a later team, else the season's end), the games they missed inside it included: pts_off per 100 poss_off; null with no possessions. |
+| `def_rtg_off` | Float64 | Defensive rating with the player off the floor: the rest of the team's games in their span with it, a game-date approximation of stats.nba.com's roster window (from their first game for the team, or the day after their last for an earlier team that season, to the day before their first for a later team, else the season's end), the games they missed inside it included: opp_pts_off per 100 opp_poss_off; null with no possessions. |
+| `net_rtg_off` | Float64 | Net rating with the player off the floor: the rest of the team's games in their span with it, a game-date approximation of stats.nba.com's roster window (from their first game for the team, or the day after their last for an earlier team that season, to the day before their first for a later team, else the season's end), the games they missed inside it included: off_rtg_off - def_rtg_off; null when either is null. |
 | `off_rtg_diff` | Float64 | On-off offensive rating: off_rtg_on - off_rtg_off; null when either is null. |
 | `def_rtg_diff` | Float64 | On-off defensive rating: def_rtg_on - def_rtg_off; null when either is null. |
 | `net_rtg_diff` | Float64 | On-off net rating: net_rtg_on - net_rtg_off; null when either is null. |
@@ -250,28 +250,28 @@ One row per player on either team: `player_id, team_id`, `stat_<stat>_exp` and `
 | col_name | type | description |
 |---|---|---|
 | `player_id` | String | ESPN athlete id (Utf8). |
-| `team_id` | String | ESPN team id (Utf8) of the player's team in his latest game with positive minutes before the as-of cut (All-Star exhibition games left out), so a traded player projects for his new team. |
-| `stat_pts_exp` | Float64 | Expected points if he plays, per-minute rate (shrunk toward his minutes-and-role tier's) x mean minutes when playing x the pace factor. |
-| `stat_reb_exp` | Float64 | Expected rebounds if he plays, on the same basis. |
-| `stat_ast_exp` | Float64 | Expected assists if he plays, on the same basis. |
-| `stat_fg3m_exp` | Float64 | Expected made threes if he plays, on the same basis. |
-| `minutes_exp` | Float64 | Expected minutes: the player's minutes for his current team over the summed minutes for that team of every player returned on it (minutes a player since traded away logged for it are left out), all before the as-of cut (a game sat counts as zero), x 200; a team's rows sum to 200. The stat_*_exp lines assume the player plays; this does not. |
+| `team_id` | String | ESPN team id (Utf8) of the player's team in their latest game with positive minutes before the as-of cut (All-Star exhibition games left out), so a traded player projects for their new team. |
+| `stat_pts_exp` | Float64 | Expected points if they play, per-minute rate (shrunk toward their minutes-and-role tier's) x mean minutes when playing x the pace factor. |
+| `stat_reb_exp` | Float64 | Expected rebounds if they play, on the same basis. |
+| `stat_ast_exp` | Float64 | Expected assists if they play, on the same basis. |
+| `stat_fg3m_exp` | Float64 | Expected made threes if they play, on the same basis. |
+| `minutes_exp` | Float64 | Expected minutes: the player's minutes for their current team over the summed minutes for that team of every player returned on it (minutes a player since traded away logged for it are left out), all before the as-of cut (a game sat counts as zero), x 200; a team's rows sum to 200. The stat_*_exp lines assume the player plays; this does not. |
 | `pace_proj` | Float64 | Projected game possessions from the two teams' adjusted paces; the league-norm pace stands in for a team with no ratings row yet. |
-| `stat_stl_exp` | Float64 | Expected steals if he plays, on the same basis; null when the box logs carry no steals. |
-| `stat_blk_exp` | Float64 | Expected blocks if he plays, on the same basis; null when the box logs carry no blocks. |
-| `stat_tov_exp` | Float64 | Expected turnovers if he plays, on the same basis; null when the box logs carry no turnovers. |
-| `stat_fgm_exp` | Float64 | Expected made field goals if he plays, on the same basis; null when the box logs carry none. |
-| `stat_ftm_exp` | Float64 | Expected made free throws if he plays, on the same basis; null when the box logs carry none. |
-| `stat_pts_recent_exp` | Float64 | Expected points if he plays, from his last 10 games (rates shrunk toward the same tier prior) x his last-10 mean minutes x the pace factor; the mixture's second line. Null in the WNBA (no fitted mixture). |
-| `stat_reb_recent_exp` | Float64 | Expected rebounds if he plays, from his last 10 games (rates shrunk toward the same tier prior) x his last-10 mean minutes x the pace factor; the mixture's second line. Null in the WNBA (no fitted mixture). |
-| `stat_ast_recent_exp` | Float64 | Expected assists if he plays, from his last 10 games (rates shrunk toward the same tier prior) x his last-10 mean minutes x the pace factor; the mixture's second line. Null in the WNBA (no fitted mixture). |
-| `stat_fg3m_recent_exp` | Float64 | Expected made threes if he plays, from his last 10 games (rates shrunk toward the same tier prior) x his last-10 mean minutes x the pace factor; the mixture's second line. Null in the WNBA (no fitted mixture). |
-| `stat_stl_recent_exp` | Float64 | Expected steals if he plays, from his last 10 games (rates shrunk toward the same tier prior) x his last-10 mean minutes x the pace factor; the mixture's second line. Null in the WNBA (no fitted mixture). |
-| `stat_blk_recent_exp` | Float64 | Expected blocks if he plays, from his last 10 games (rates shrunk toward the same tier prior) x his last-10 mean minutes x the pace factor; the mixture's second line. Null in the WNBA (no fitted mixture). |
-| `stat_tov_recent_exp` | Float64 | Expected turnovers if he plays, from his last 10 games (rates shrunk toward the same tier prior) x his last-10 mean minutes x the pace factor; the mixture's second line. Null in the WNBA (no fitted mixture). |
-| `stat_fgm_recent_exp` | Float64 | Expected field goals made if he plays, from his last 10 games (rates shrunk toward the same tier prior) x his last-10 mean minutes x the pace factor; the mixture's second line. Null in the WNBA (no fitted mixture). |
-| `stat_ftm_recent_exp` | Float64 | Expected free throws made if he plays, from his last 10 games (rates shrunk toward the same tier prior) x his last-10 mean minutes x the pace factor; the mixture's second line. Null in the WNBA (no fitted mixture). |
-| `recent_weight` | Float64 | Weight on the recent line in the prop mixture, logistic(a + b x \|last-10 minus season mean minutes\| / his season minutes SD); 0 with 10 or fewer earlier games, where the two windows coincide. Null in the WNBA (no fitted mixture). |
+| `stat_stl_exp` | Float64 | Expected steals if they play, on the same basis; null when the box logs carry no steals. |
+| `stat_blk_exp` | Float64 | Expected blocks if they play, on the same basis; null when the box logs carry no blocks. |
+| `stat_tov_exp` | Float64 | Expected turnovers if they play, on the same basis; null when the box logs carry no turnovers. |
+| `stat_fgm_exp` | Float64 | Expected made field goals if they play, on the same basis; null when the box logs carry none. |
+| `stat_ftm_exp` | Float64 | Expected made free throws if they play, on the same basis; null when the box logs carry none. |
+| `stat_pts_recent_exp` | Float64 | Expected points if they play, from their last 10 games (rates shrunk toward the same tier prior) x their last-10 mean minutes x the pace factor; the mixture's second line. Null in the WNBA (no fitted mixture). |
+| `stat_reb_recent_exp` | Float64 | Expected rebounds if they play, from their last 10 games (rates shrunk toward the same tier prior) x their last-10 mean minutes x the pace factor; the mixture's second line. Null in the WNBA (no fitted mixture). |
+| `stat_ast_recent_exp` | Float64 | Expected assists if they play, from their last 10 games (rates shrunk toward the same tier prior) x their last-10 mean minutes x the pace factor; the mixture's second line. Null in the WNBA (no fitted mixture). |
+| `stat_fg3m_recent_exp` | Float64 | Expected made threes if they play, from their last 10 games (rates shrunk toward the same tier prior) x their last-10 mean minutes x the pace factor; the mixture's second line. Null in the WNBA (no fitted mixture). |
+| `stat_stl_recent_exp` | Float64 | Expected steals if they play, from their last 10 games (rates shrunk toward the same tier prior) x their last-10 mean minutes x the pace factor; the mixture's second line. Null in the WNBA (no fitted mixture). |
+| `stat_blk_recent_exp` | Float64 | Expected blocks if they play, from their last 10 games (rates shrunk toward the same tier prior) x their last-10 mean minutes x the pace factor; the mixture's second line. Null in the WNBA (no fitted mixture). |
+| `stat_tov_recent_exp` | Float64 | Expected turnovers if they play, from their last 10 games (rates shrunk toward the same tier prior) x their last-10 mean minutes x the pace factor; the mixture's second line. Null in the WNBA (no fitted mixture). |
+| `stat_fgm_recent_exp` | Float64 | Expected field goals made if they play, from their last 10 games (rates shrunk toward the same tier prior) x their last-10 mean minutes x the pace factor; the mixture's second line. Null in the WNBA (no fitted mixture). |
+| `stat_ftm_recent_exp` | Float64 | Expected free throws made if they play, from their last 10 games (rates shrunk toward the same tier prior) x their last-10 mean minutes x the pace factor; the mixture's second line. Null in the WNBA (no fitted mixture). |
+| `recent_weight` | Float64 | Weight on the recent line in the prop mixture, logistic(a + b x \|last-10 minus season mean minutes\| / their season minutes SD); 0 with 10 or fewer earlier games, where the two windows coincide. Null in the WNBA (no fitted mixture). |
 
 ### wnba_player_season_box_rates {#wnba_player_season_box_rates}
 
@@ -441,9 +441,9 @@ One row per `(season, player_id)` (stats.nba.com ids, Int64): `player_name`, `te
 | `season` | Int64 | Season, named by the year it ends (2026 is 2025-26; the WNBA season is its calendar year). |
 | `player_id` | Int64 | stats.nba.com player id. |
 | `player_name` | String | Player name, from the player impact release. |
-| `team_id` | Int64 | stats.nba.com team id of the team he played the most possessions for. |
-| `teams` | Int64 | How many teams he played for in the regular season. |
-| `team_ids` | String | Every team he played for that season, comma-separated, most possessions first (the first is team_id); roster_tiers puts him on each. |
+| `team_id` | Int64 | stats.nba.com team id of the team they played the most possessions for. |
+| `teams` | Int64 | How many teams they played for in the regular season. |
+| `team_ids` | String | Every team they played for that season, comma-separated, most possessions first (the first is team_id); roster_tiers puts them on each. |
 | `min` | Float64 | Regular-season minutes (the player impact release's). |
 | `poss` | Float64 | On-court possessions, offensive plus defensive over 2, counted from the stats.nba.com possessions (every possession row, BB-D3's convention). The minutes basis of vorp and war. |
 | `rating` | Float64 | Points per 100 possessions above a league-average player: the mean of rating_bpm, rating_rapm and rating_boban. |
@@ -452,7 +452,7 @@ One row per `(season, player_id)` (stats.nba.com ids, Int64): `player_name`, `te
 | `rating_boban` | Float64 | Our BOBAN (boban_filtered_skill) per 100, team-anchored and centered like rating_bpm. |
 | `vorp` | Float64 | Value over replacement player: (rating - R) * poss / the season's possessions per team, R the league's replacement level (REPLACEMENT_LEVEL; NBA -1.98, WNBA -3.18 per 100). On that scale a season of possessions at R + 1 is a VORP of 1. |
 | `war` | Float64 | Wins above replacement: (rating - R) * poss / 100 / points per win (PTS_PER_WIN; NBA 31.56, WNBA 31.31). 0 at replacement level; a season's war adds up to the league's wins minus a team of replacement players' (.189 NBA 2024-25, .104 WNBA 2025). |
-| `war_lo` | Float64 | Low end of the nominal 90% interval for war (5th percentile of 1000 bootstrap replicates, each team-season seeded on its own): each team-season's games resampled with replacement (a game's player possessions, team possessions and margin move together), then his possessions, the team net rating, the anchoring and the centering recomputed. The source ratings and the replacement level are held fixed, so this is the sampling uncertainty of the team side and the playing time; the war_bpm / war_rapm / war_boban spread is the source uncertainty. |
+| `war_lo` | Float64 | Low end of the nominal 90% interval for war (5th percentile of 1000 bootstrap replicates, each team-season seeded on its own): each team-season's games resampled with replacement (a game's player possessions, team possessions and margin move together), then their possessions, the team net rating, the anchoring and the centering recomputed. The source ratings and the replacement level are held fixed, so this is the sampling uncertainty of the team side and the playing time; the war_bpm / war_rapm / war_boban spread is the source uncertainty. |
 | `war_hi` | Float64 | High end of the nominal 90% interval for war (95th percentile of the same 1000 game-resampled replicates as war_lo). |
 | `war_bpm` | Float64 | war from rating_bpm alone. Every source shares the league's replacement level, so war_bpm, war_rapm and war_boban add up to the same league total. |
 | `war_rapm` | Float64 | war from rating_rapm alone. |
@@ -464,18 +464,18 @@ One row per `(season, player_id)` (stats.nba.com ids, Int64): `player_name`, `te
 | `vorp_n` | Int64 | Sample size of vorp: on-court possessions, rounded. |
 | `war_n` | Int64 | Sample size of war: on-court possessions, rounded. |
 | `war_tier` | String | Depth-ladder tier by WAR percentile within the season's tier cohort, the players with on-court possessions of at least a tenth of the season's possessions per team (TIER_MIN_POSS_SHARE): Star (95 or more), Starter (80 to under 95), Rotation (50 to under 80), Bench (20 to under 50), Fringe (under 20), about the top 5%, then 15%, 30%, 30% and 20%, to within a player at each floor. The percentile is 100 * (n + 1 - rank) / (n + 1) among the cohort, not war_pct. Null under the possession floor (a call-up who barely played) and in a season whose cohort is under ten players. |
-| `pts_pg` | Float64 | Points per game he played (minutes over 0), from the regular-season stats game logs. |
-| `reb_pg` | Float64 | Rebounds per game he played (minutes over 0), from the regular-season stats game logs. |
-| `ast_pg` | Float64 | Assists per game he played (minutes over 0), from the regular-season stats game logs. |
+| `pts_pg` | Float64 | Points per game they played (minutes over 0), from the regular-season stats game logs. |
+| `reb_pg` | Float64 | Rebounds per game they played (minutes over 0), from the regular-season stats game logs. |
+| `ast_pg` | Float64 | Assists per game they played (minutes over 0), from the regular-season stats game logs. |
 | `pts_pg_rank` | Float64 | Rank of pts_pg among the season's players with at least the games gate (1 game); 1 = most, ties averaged. Null under ten ranked players. |
 | `reb_pg_rank` | Float64 | Rank of reb_pg among the season's players with at least the games gate (1 game); 1 = most, ties averaged. Null under ten ranked players. |
 | `ast_pg_rank` | Float64 | Rank of ast_pg among the season's players with at least the games gate (1 game); 1 = most, ties averaged. Null under ten ranked players. |
 | `pts_pg_pct` | Float64 | Percentile of pts_pg_rank: 100 * (n + 1 - rank) / (n + 1), n the ranked players. |
 | `reb_pg_pct` | Float64 | Percentile of reb_pg_rank: 100 * (n + 1 - rank) / (n + 1), n the ranked players. |
 | `ast_pg_pct` | Float64 | Percentile of ast_pg_rank: 100 * (n + 1 - rank) / (n + 1), n the ranked players. |
-| `pts_pg_n` | Int64 | Games behind pts_pg: the games he played (0 with no box line). |
-| `reb_pg_n` | Int64 | Games behind reb_pg: the games he played (0 with no box line). |
-| `ast_pg_n` | Int64 | Games behind ast_pg: the games he played (0 with no box line). |
+| `pts_pg_n` | Int64 | Games behind pts_pg: the games they played (0 with no box line). |
+| `reb_pg_n` | Int64 | Games behind reb_pg: the games they played (0 with no box line). |
+| `ast_pg_n` | Int64 | Games behind ast_pg: the games they played (0 with no box line). |
 
 ### wnba_player_wowy {#wnba_player_wowy}
 

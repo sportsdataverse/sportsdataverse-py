@@ -19,7 +19,7 @@ from pathlib import Path
 import polars as pl
 import pytest
 
-from sportsdataverse.nfl import NFLPlayProcess, espn_nfl_pbp_nflverse
+from sportsdataverse.nfl import NFLPlayProcess, _ot_wp, ep_wp, espn_nfl_pbp_nflverse
 
 FIX = Path(__file__).parent / "fixtures"
 GAMES = {401671740: "2024_04_PHI_TB", 400554340: "2014_11_MIN_CHI", 271209010: "2007_14_SD_TEN"}
@@ -508,6 +508,47 @@ def test_a_penalized_kickoff_is_the_receivers_kickoff():
         assert row[c].item() == row[f"{c}__nv"].item(), c
     ko = j.filter(pl.col("play_type__nv") == "kickoff")
     assert (ko["posteam"] == ko["posteam__nv"]).all() and (ko["play_type"] == "kickoff").all()
+
+
+def test_kickoff_attempt_and_play_type_follow_nflverse_on_kickoffs():
+    """A kickoff a penalty wipes out ("No Play", re-kicked) is nflverse's kickoff with ``kickoff_attempt`` 0, however
+    ESPN types it; a penalty after the kick (a nullified return touchdown) keeps the attempt (four 2024 games)."""
+    plays = pl.read_parquet(FIX / "espn_nflverse_view" / "espn_pbp_kickoffs_2024.parquet")
+    nv = pl.read_parquet(FIX / "nflverse" / "espn_nflverse_view_kickoffs_2024.parquet")
+    j = espn_nfl_pbp_nflverse(plays).join(nv, on=["game_id", "play_id"], suffix="__nv")
+    assert j.height == nv.height == 45
+    assert (j["play_type"] == "kickoff").all()
+    known = j.filter(pl.col("kickoff_attempt__nv").is_not_null())
+    assert (known["kickoff_attempt"] == known["kickoff_attempt__nv"].cast(pl.Int64)).all()
+    assert known.filter(pl.col("kickoff_attempt__nv") == 0).height >= 2
+    nullified = j.filter(pl.col("desc__nv").str.contains("NULLIFIED", literal=True))
+    assert nullified.height >= 1 and (nullified["kickoff_attempt"] == 1).all()
+    # nflverse leaves the flag NA on a no-play its feed gives no play stats (penalty NA too); the view says 0
+    assert (j.filter(pl.col("kickoff_attempt__nv").is_null())["kickoff_attempt"] == 0).all()
+
+
+def test_a_touchdown_row_with_its_folded_try_is_not_a_try():
+    """ESPN's touchdown text carries its try ("... TOUCHDOWN.M.Prater extra point is GOOD"). A row with a down is
+    never a try to nflfastR's PAT fix (no nflverse row with a down is one, 1999-2025), so its WP stays the play's."""
+    folded = _view().filter(pl.col("down").is_not_null() & pl.col("desc").str.contains("extra point", literal=True))
+    assert folded.height >= 10
+    _, pat, two = _ot_wp._try_kinds(folded)
+    assert not (pat | two).any()
+
+
+@pytest.mark.parametrize("split", [True, False])
+def test_a_halfs_last_snap_and_a_touchdown_are_not_lead_ko(split):
+    """ESPN has no END QUARTER 2 row before the third quarter's kickoff and can fold a try into the touchdown row:
+    nflfastR's ``lead_ko`` (the row before a kickoff, valued as a kickoff) never takes a snap or a touchdown."""
+    before_kick = 0
+    for e in GAMES:
+        view = espn_nfl_pbp_nflverse(_plays(e), _schedule(), split_pats=split)
+        assert {"season", "qtr", "down", "touchdown", "kickoff_attempt", "desc"} <= set(view.columns)
+        next_kick = (pl.col("kickoff_attempt").shift(-1).over("game_id") == 1).fill_null(False)
+        before_kick += view.filter(next_kick & (pl.col("down").is_not_null() | (pl.col("touchdown") == 1))).height
+        lead = view.filter(ep_wp._lead_kickoff_expr(view))
+        assert lead.filter(pl.col("down").is_not_null() | (pl.col("touchdown") == 1)).height == 0, e
+    assert before_kick >= 3  # the half's last snaps (and, unsplit, the touchdowns) are there to leave alone
 
 
 def test_a_defensive_touchdowns_try_takes_the_scorers_timeouts():
