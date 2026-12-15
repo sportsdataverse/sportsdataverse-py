@@ -703,15 +703,16 @@ Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba
 
 Reads `leagueseasonmatchups_regular-season_{per_mode}_{END year}.parquet`
 from `nba_stats_matchups`: one row per (offensive player, defensive player)
-pair. The tag publishes this table for the regular season only; the
-position roll-up lives in `load_nba_stats_matchups_rollup`.
+pair. It reads the regular-season files only (the tag also has
+`leagueseasonmatchups_playoffs_*` files); the position roll-up lives in
+`load_nba_stats_matchups_rollup`.
 
 **Parameters**
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `seasons` | `int \| Iterable[int]` |  | Season START year(s), e.g. `2024` for 2024-25 (the asset is keyed by the END year; the loader translates). 2017 (2017-18) is the earliest season on the tag. |
-| `per_mode` | `str \| Iterable[str] \| None` | `None` | `"pergame"` and/or `"totals"`; `None` reads both. `matchup_min` is `"MM:SS"` text in `totals` files and decimal minutes in `pergame` files, so reading both makes it String; counting columns widen to Float64. Pass one `per_mode` to keep the native dtypes. |
+| `per_mode` | `str \| Iterable[str] \| None` | `None` | `"pergame"` and/or `"totals"`; `None` reads both. `matchup_min` is `"MM:SS"` text in `totals` files and decimal minutes in `pergame` files, so reading both makes it String; counting columns (Int64 in `totals` files through 2025-26, Float64 in 2026-27 and in `pergame` files) widen to Float64. Pass one `per_mode` to keep the native dtypes. |
 | `return_as_pandas` | `bool` | `False` | If True, returns a pandas dataframe. If False, returns a polars dataframe. |
 
 **Returns**
@@ -746,10 +747,10 @@ One row per matchup pair per per mode (about 140,000 per season and per mode). `
 | `matchup_ftm` | Float64 | Free throws made by the offensive player on fouls by the defender. |
 | `matchup_fta` | Float64 | Free throws attempted by the offensive player on fouls by the defender. |
 | `sfl` | Float64 | Shooting fouls committed by the defender on the offensive player. |
+| `matchup_time_sec` | Float64 | Time matched up in seconds; in every 'totals' file and no 'pergame' file (null on 'pergame' rows). |
 | `season` | Int64 | END year of the NBA season (2025 = 2024-25) -- the published asset's own stamp, one more than the `seasons` argument. |
 | `season_type` | String | Season type of the source file: 'regular-season' or 'playoffs' (the release file-name token). |
 | `per_mode` | String | Aggregation of the source file: 'pergame' (per-game averages) or 'totals' (season totals); stamped from the file name when the rows lack it. |
-| `matchup_time_sec` | Float64 | Time matched up in seconds; present only in early 'totals' files (e.g. 2017-18). |
 
 **Raises**
 

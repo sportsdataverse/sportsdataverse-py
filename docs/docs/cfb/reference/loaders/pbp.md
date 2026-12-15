@@ -425,6 +425,8 @@ ESPN restarts the week number at 1 for the postseason, so week <= N alone pulls 
 | `yards_after_catch` | Int64 |  |
 | `kickoff_return_player_name` | String | Name of the player returning the kickoff, when the play was returned. |
 | `punt_return_player_name` | String | Name of the player returning the punt, when the punt was returned. |
+| `lateral_play` | Boolean | True when the play's text names a lateral ("lateral to ...", "laterals back to ...", 2004's "took lateral"); 2017-20 texts never name one. |
+| `lateral_player_name` | String | The first player to take a lateral on the play, as the text names him (nflfastR's lateral_receiver); null when there is no lateral or no name was read. |
 | `xp_attempt` | Boolean | Whether an extra-point kick was attempted on the play. |
 | `xp_made` | Boolean | Whether the extra-point kick was successful. |
 | `xp_kicker_player_name` | String | Name of the kicker attempting the extra point. |
@@ -484,6 +486,9 @@ ESPN restarts the week number at 1 for the postseason, so week <= N alone pulls 
 | `penalty_side` | String | Which side committed the penalty -- 'off' (offense) or 'def' (defense). |
 | `penalty_yards_net` | Int64 | Net yardage assessed for the penalty, signed relative to the possession team (observed -25 to 25). |
 | `penalty_team_id` | Int64 | Team id of the side that committed the penalty. |
+| `two_point_attempt` | Boolean | True on the offense's two-point try, counted once: its own try row, else the touchdown row it is folded into, else a "Defensive 2pt Conversion" row that names it. A kick returned for two, or a try a penalty wiped out, is not one. |
+| `two_point_pass` | Boolean | True on a two-point try ESPN types as a pass (its row type or pointAfterAttempt.text), else whose own words describe a pass or an interception. |
+| `two_point_rush` | Boolean | True on a two-point try ESPN types as a rush, else whose own words describe a run; a try that names neither is False in both two_point_pass and two_point_rush. |
 | `new_down` | Int64 | Down after the play, including any penalty enforcement. |
 | `new_distance` | Int64 | Distance to go after the play, including any penalty enforcement. |
 | `under_2` | Boolean | Whether the play began with two minutes or less remaining in the half. |
@@ -564,6 +569,7 @@ ESPN restarts the week number at 1 for the postseason, so week <= N alone pulls 
 | `EPA_fg` | Float64 | EPA credited to the play on field-goal attempts. |
 | `EPA_punt` | Float64 | EPA credited to the play on punt plays. |
 | `EPA_kickoff` | Float64 | EPA credited to the play on kickoff plays. |
+| `qb_epa` | Float64 | nflfastR's qb_epa: EPA, except on a completion the receiver then fumbled away, where the play is re-spotted as if he were tackled at the catch's gain (6 seconds run) and qb_epa is that state's expected points (negated on a turnover on downs) minus EP_start. Null wherever EPA is. |
 | `start.ExpScoreDiff_touchback` | Float64 | ESPN's `ExpScoreDiff_touchback` value for the play state at the start of the play. |
 | `start.ExpScoreDiff` | Float64 | ESPN's `ExpScoreDiff` value for the play state at the start of the play. |
 | `start.ExpScoreDiff_Time_Ratio_touchback` | Float64 | ESPN's `ExpScoreDiff_Time_Ratio_touchback` value for the play state at the start of the play. |
@@ -630,6 +636,7 @@ ESPN restarts the week number at 1 for the postseason, so week <= N alone pulls 
 | `punt_block_player_id` | Int64 | ESPN athlete id of the player who blocked the punt. |
 | `fg_return_player_id` | Int64 | ESPN athlete id of the player who returned the blocked or missed field goal. |
 | `punt_block_return_player_id` | Null | ESPN athlete id of the player who returned the blocked punt. |
+| `lateral_player_id` | Int64 | ESPN athlete id of lateral_player_name, matched on the offense's roster (else the globally unique name); null when unmatched. |
 | `go_wp` | Float64 | Win probability from going for it on fourth down: conversion-probability-weighted mean of the success and failure states (cfb4th port). |
 | `first_down_prob` | Float64 | Modeled probability of converting the fourth down when going for it. |
 | `wp_succeed` | Float64 | Mean win probability across yardage outcomes given the fourth-down attempt converts. |

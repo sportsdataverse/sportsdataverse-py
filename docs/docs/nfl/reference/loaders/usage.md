@@ -12,7 +12,7 @@ toc_max_heading_level: 2
 Release: [espn_nfl_usage_players](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_nfl_usage_players) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_nfl_usage_players/usage_players_{season}.parquet`
 
 :::caution[Coverage]
-2005 has no asset: ESPN's 2005 NFL feed carries no play text, so no usage rows exist for it. position_group is null before 2014, when the feed starts carrying participant positions. A season with no asset raises NoDataError.
+Published 2002-2026. position_group is null before 2014, when the feed starts carrying participant positions. A season with no asset raises NoDataError.
 :::
 
 ### Returns {#load_nfl_usage_players-returns}
@@ -38,6 +38,8 @@ Release: [espn_nfl_usage_players](https://github.com/sportsdataverse/sportsdatav
 | `explosive_plays` | Int64 | Rushes and targets of the player flagged EPA_explosive on the play-by-play. |
 | `successful_plays` | Int64 | Rushes and targets of the player flagged EPA_success (positive EPA) on the play-by-play. |
 | `epa` | Float64 | Play EPA summed over the player's rushes and targets. |
+| `rush_epa` | Float64 | Play EPA summed over the player's rushes, the rush part of epa (a rush with no EPA adds 0). |
+| `target_epa` | Float64 | Play EPA summed over the player's targets, the target part of epa (a target with no EPA adds 0). |
 | `rz_rushes` | Int64 | Rushes by the player snapped in the red zone (rz_play: 20 or fewer yards to the end zone at the snap). |
 | `rz_targets` | Int64 | Targets of the player snapped in the red zone. |
 | `rz_touches` | Int64 | Touches (rushes plus receptions) by the player snapped in the red zone. |
@@ -61,6 +63,8 @@ Release: [espn_nfl_usage_players](https://github.com/sportsdataverse/sportsdatav
 | `so_touchdown_rate` | Float64 | so_touchdowns / so_touches; null with no scoring-opportunity touches. |
 | `third_down_rate` | Float64 | third_down_conversions / third_down_opportunities; null with no third downs. |
 | `third_down_over_expected` | Float64 | third_down_conversions minus third_down_expected: conversions above the distance-adjusted expectation; null when no curve was available. |
+| `epa_per_rush` | Float64 | rush_epa / rushes; null with no rushes. |
+| `epa_per_target` | Float64 | target_epa / targets; null with no targets. |
 | `target_share` | Float64 | targets / team_targets: the player's share of the team's targets over the same games. |
 | `first_down_share` | Float64 | first_downs / team_first_downs: the player's share of the team's first downs. |
 | `touch_share` | Float64 | touches / team_touches: the player's share of the team's touches. |
@@ -98,6 +102,8 @@ Built from ESPN play participants, which the NFL feed carries from 2014; earlier
 | `explosive_plays` | Int64 | Rushes and targets of the position group flagged EPA_explosive on the play-by-play. |
 | `successful_plays` | Int64 | Rushes and targets of the position group flagged EPA_success (positive EPA) on the play-by-play. |
 | `epa` | Float64 | Play EPA summed over the position group's rushes and targets. |
+| `rush_epa` | Float64 | Play EPA summed over the position group's rushes, the rush part of epa (a rush with no EPA adds 0). |
+| `target_epa` | Float64 | Play EPA summed over the position group's targets, the target part of epa (a target with no EPA adds 0). |
 | `rz_rushes` | Int64 | Rushes by the position group snapped in the red zone (rz_play: 20 or fewer yards to the end zone at the snap). |
 | `rz_targets` | Int64 | Targets of the position group snapped in the red zone. |
 | `rz_touches` | Int64 | Touches (rushes plus receptions) by the position group snapped in the red zone. |
@@ -121,6 +127,8 @@ Built from ESPN play participants, which the NFL feed carries from 2014; earlier
 | `so_touchdown_rate` | Float64 | so_touchdowns / so_touches; null with no scoring-opportunity touches. |
 | `third_down_rate` | Float64 | third_down_conversions / third_down_opportunities; null with no third downs. |
 | `third_down_over_expected` | Float64 | third_down_conversions minus third_down_expected: conversions above the distance-adjusted expectation; null when no curve was available. |
+| `epa_per_rush` | Float64 | rush_epa / rushes; null with no rushes. |
+| `epa_per_target` | Float64 | target_epa / targets; null with no targets. |
 | `target_share` | Float64 | targets / team_targets: the position group's share of the team's targets over the same games. |
 | `first_down_share` | Float64 | first_downs / team_first_downs: the position group's share of the team's first downs. |
 | `touch_share` | Float64 | touches / team_touches: the position group's share of the team's touches. |
@@ -194,7 +202,7 @@ load_nfl_usage_position_group_tackles(seasons=2024)
 Release: [espn_nfl_usage_teams](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_nfl_usage_teams) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_nfl_usage_teams/usage_teams_{season}.parquet`
 
 :::caution[Coverage]
-Published 2002-2026 (2005 is built from ESPN's play-text-less 2005 feed, so it is thin). A season with no asset raises NoDataError.
+Published 2002-2026. A season with no asset raises NoDataError.
 :::
 
 ### Returns {#load_nfl_usage_teams-returns}
@@ -256,7 +264,7 @@ load_nfl_usage_teams(seasons=2024)
 Release: [espn_nfl_usage_drive_scripting](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_nfl_usage_drive_scripting) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_nfl_usage_drive_scripting/usage_drive_scripting_{season}.parquet`
 
 :::caution[Coverage]
-Published 2002-2026 (2005 is thin: ESPN's 2005 feed carries no play text). A season with no asset raises NoDataError.
+Published 2002-2026. A season with no asset raises NoDataError.
 :::
 
 ### Returns {#load_nfl_usage_drive_scripting-returns}
@@ -292,7 +300,7 @@ load_nfl_usage_drive_scripting(seasons=2024)
 Release: [espn_nfl_usage_st_kickers](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_nfl_usage_st_kickers) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_nfl_usage_st_kickers/usage_st_kickers_{season}.parquet`
 
 :::caution[Coverage]
-No asset for 2005-2007 (2005 has no play text upstream); a season with no asset raises NoDataError.
+Published 2002-2026; a season with no asset raises NoDataError.
 :::
 
 ### Returns {#load_nfl_usage_st_kickers-returns}
@@ -342,7 +350,7 @@ load_nfl_usage_st_kickers(seasons=2024)
 Release: [espn_nfl_usage_st_punters](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_nfl_usage_st_punters) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_nfl_usage_st_punters/usage_st_punters_{season}.parquet`
 
 :::caution[Coverage]
-No asset for 2005-2007 (2005 has no play text upstream); a season with no asset raises NoDataError.
+Published 2002-2026; a season with no asset raises NoDataError.
 :::
 
 ### Returns {#load_nfl_usage_st_punters-returns}
@@ -383,7 +391,7 @@ load_nfl_usage_st_punters(seasons=2024)
 Release: [espn_nfl_usage_st_returners](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_nfl_usage_st_returners) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_nfl_usage_st_returners/usage_st_returners_{season}.parquet`
 
 :::caution[Coverage]
-No asset for 2005-2007 (2005 has no play text upstream); a season with no asset raises NoDataError.
+Published 2002-2026; a season with no asset raises NoDataError.
 :::
 
 ### Returns {#load_nfl_usage_st_returners-returns}
@@ -418,7 +426,7 @@ load_nfl_usage_st_returners(seasons=2024)
 Release: [espn_nfl_usage_st_blocks](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_nfl_usage_st_blocks) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_nfl_usage_st_blocks/usage_st_blocks_{season}.parquet`
 
 :::caution[Coverage]
-Published from 2007 (no block participants earlier); a season with no asset raises NoDataError.
+Published from 2005 (no block participants earlier); a season with no asset raises NoDataError.
 :::
 
 ### Returns {#load_nfl_usage_st_blocks-returns}
@@ -444,7 +452,7 @@ load_nfl_usage_st_blocks(seasons=2024)
 Release: [espn_nfl_usage_st_team](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_nfl_usage_st_team) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_nfl_usage_st_team/usage_st_team_{season}.parquet`
 
 :::caution[Coverage]
-Published 2002-2026 (2005 is thin: ESPN's 2005 feed carries no play text). A season with no asset raises NoDataError.
+Published 2002-2026. A season with no asset raises NoDataError.
 :::
 
 ### Returns {#load_nfl_usage_st_team-returns}
