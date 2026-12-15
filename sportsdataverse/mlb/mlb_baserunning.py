@@ -144,6 +144,23 @@ def advancement_opportunities(events: "pl.DataFrame") -> "pl.DataFrame":
     return pl.concat([first_to_third, second_to_home, tag_up], how="vertical_relaxed")
 
 
+def _sprint_speed_by_runner(sprint_speed: "pl.DataFrame") -> "pl.DataFrame":
+    """``runner_id`` (Utf8) + ``sprint_speed`` from a sprint-speed frame keyed by ``runner_id`` or ``player_id``.
+
+    The Savant leaderboard names the id ``player_id`` (Int64 from the wrapper, text in some exports).
+    Integer ids become their exact digits; a float id raises rather than turning into ``"123.0"``.
+    """
+    key = "runner_id" if "runner_id" in sprint_speed.columns else "player_id"
+    if key not in sprint_speed.columns or "sprint_speed" not in sprint_speed.columns:
+        raise ValueError(
+            f"sprint_speed needs a runner_id or player_id column and sprint_speed; got {sprint_speed.columns}"
+        )
+    dtype = sprint_speed.schema[key]
+    if dtype.is_float():
+        raise ValueError(f"sprint_speed.{key} is {dtype}; ids must be integers or text")
+    return sprint_speed.select(pl.col(key).cast(pl.Utf8).alias("runner_id"), "sprint_speed")
+
+
 def mlb_baserunning_value(
     events: "pl.DataFrame",
     sprint_speed: "pl.DataFrame",
@@ -164,7 +181,8 @@ def mlb_baserunning_value(
             oracle for MiLB.
         sprint_speed: A
             :func:`sportsdataverse.mlb.mlb_statcast.mlb_statcast_leaderboard_sprint_speed`
-            frame with ``runner_id`` (Utf8) and ``sprint_speed``.
+            frame as returned: its ``player_id`` (integer or text) is the runner's MLBAM id. A frame that
+            already has ``runner_id`` is used as is. Plus ``sprint_speed`` (ft/sec).
         speed_bin: Bin width (ft/sec) for the sprint-speed bucket. Defaults
             to ``1.0``.
         return_as_pandas: Return a pandas DataFrame instead of polars.
@@ -196,7 +214,7 @@ def mlb_baserunning_value(
         out = pl.DataFrame(schema=_VALUE_SCHEMA)
         return out.to_pandas() if return_as_pandas else out
 
-    spd = sprint_speed.with_columns(pl.col("runner_id").cast(pl.Utf8))
+    spd = _sprint_speed_by_runner(sprint_speed)
     assert opps.schema["runner_id"] == spd.schema["runner_id"], "runner_id dtype mismatch before sprint-speed join"
 
     joined = opps.join(spd.select("runner_id", "sprint_speed"), on="runner_id", how="left").with_columns(
@@ -212,7 +230,7 @@ def mlb_baserunning_value(
         scored.group_by("runner_id")
         .agg(pl.len().alias("opportunities"), pl.col("extra_gain").sum().alias("extra_bases_above_expected"))
         .with_columns((pl.col("extra_bases_above_expected") * rv).alias("baserunning_runs"))
-        .sort("baserunning_runs", descending=True)
+        .sort(["baserunning_runs", "runner_id"], descending=[True, False])  # ties: a stable order run to run
         .select("runner_id", "opportunities", "extra_bases_above_expected", "baserunning_runs")
     )
     return out.to_pandas() if return_as_pandas else out

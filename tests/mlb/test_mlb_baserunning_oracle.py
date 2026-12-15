@@ -45,3 +45,31 @@ def test_baserunning_pipeline_wires_on_real_capture():
 
     j = mine.join(sav.select("runner_id", "runner_runs_tot"), on="runner_id", how="inner")
     assert j.height >= 20, f"join produced only {j.height} runners against the real leaderboard"
+
+
+def test_baserunning_takes_the_leaderboard_frame_as_returned():
+    """The documented input is the sprint-speed leaderboard itself, keyed by ``player_id``.
+
+    Before the fix this raised ColumnNotFoundError (runner_id). The leaderboard as captured (text
+    ``player_id``), as the wrapper returns it (Int64) and with a hand-built ``runner_id`` must give the
+    same answer.
+    """
+    pitches = pl.read_parquet(f"{FIXTURE_DIR}/pitches_2024-06.parquet")
+    board = pl.read_parquet(f"{FIXTURE_DIR}/lb_sprint_speed_2024.parquet")
+    expected = mlb_baserunning_value(
+        pitches, board.with_columns(pl.col("player_id").cast(pl.Int64).cast(pl.Utf8).alias("runner_id"))
+    )
+    as_text = mlb_baserunning_value(pitches, board)
+    as_int = mlb_baserunning_value(pitches, board.with_columns(pl.col("player_id").cast(pl.Int64)))
+    assert expected.height > 0
+    assert as_text.equals(expected) and as_int.equals(expected)
+    assert not as_int["runner_id"].str.contains(r"\.").any(), "ids must not be float strings"
+
+
+def test_baserunning_rejects_float_ids():
+    import pytest
+
+    pitches = pl.read_parquet(f"{FIXTURE_DIR}/pitches_2024-06.parquet")
+    board = pl.read_parquet(f"{FIXTURE_DIR}/lb_sprint_speed_2024.parquet")
+    with pytest.raises(ValueError, match="ids must be integers or text"):
+        mlb_baserunning_value(pitches, board.with_columns(pl.col("player_id").cast(pl.Float64)))

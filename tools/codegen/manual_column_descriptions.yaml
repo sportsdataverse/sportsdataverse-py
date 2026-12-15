@@ -91867,3 +91867,8 @@ nfl_team_week_profile:
     EPA and a down; on a def row, the opposing offense''s distance); null in the first game.'
   drive_start_yardline_100_std_rank: 'Rank of drive_start_yardline_100_std among that week''s rows of the same side (1 = best:
     offense lowest, defense highest; ties share the lower rank).'
+mlb_baserunning_value:
+  runner_id: MLBAM player id of the runner, as text (e.g., "660271"); the sprint-speed leaderboard's player_id.
+  opportunities: Number of advancement opportunities the runner faced in the input pitches (first to third, second to home and tag-ups).
+  extra_bases_above_expected: Sum over the runner's opportunities of took-the-extra-base (0 or 1) minus the expected rate for that opportunity type and sprint-speed bin.
+  baserunning_runs: Extra bases above expected times the run value of an extra base (RUN_VALUES["extra_base"]), in runs; higher is better.
