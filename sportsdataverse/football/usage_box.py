@@ -1559,6 +1559,20 @@ _LATE_GROUPS: tuple[tuple[tuple[str, Any], ...], ...] = (
 )
 
 
+def _late_groups(df: pl.DataFrame) -> tuple[pl.DataFrame, list[list[tuple[str, Any]]]]:
+    """The :data:`_LATE_GROUPS` columns ``df`` carries, cast to their dtypes.
+
+    Rows built before a late group (the rush / target split, aDOT's halves, the red-zone team
+    totals) carry none of it: an output row (one season, one player) with any such game reports
+    the group as null, and others keep it. Player rows have always carried touches / rz_touches /
+    so_touches (only team_usage gained them), so those groups never fire on a player section.
+    """
+    late = [g for g in ([(c, dt) for c, dt in group if c in df.columns] for group in _LATE_GROUPS) if g]
+    # an all-null column (pl.from_dicts on padded legacy rows) is dtype Null, which is not numeric
+    # and would never be summed
+    return (df.with_columns(pl.col(c).cast(dt) for g in late for c, dt in g) if late else df), late
+
+
 def aggregate_usage_box(section: str, frames: list[pl.DataFrame]) -> pl.DataFrame:
     """Sum per-game section rows over games and recompute every rate.
 
@@ -1599,17 +1613,7 @@ def aggregate_usage_box(section: str, frames: list[pl.DataFrame]) -> pl.DataFram
         # rows built before scrimmage_tackle_points existed can't split their credits: a season
         # mixing them with newer rows aggregates as the old rows do, sharing on every credit
         df = df.drop("scrimmage_tackle_points")
-    # rows built before a late group (the rush / target split, aDOT's halves, the red-zone team
-    # totals) carry none of it: an output row (one season, one player) with any such game reports
-    # the group as null, and others keep it (see _LATE_GROUPS). Player rows have always carried
-    # touches / rz_touches / so_touches (only team_usage gained them), so those groups never
-    # fire on a player section.
-    late = [[(c, dt) for c, dt in group if c in df.columns] for group in _LATE_GROUPS]
-    late = [g for g in late if g]
-    if late:
-        # an all-null column (pl.from_dicts on padded legacy rows) is dtype Null, which is not
-        # numeric and would never be summed
-        df = df.with_columns(pl.col(c).cast(dt) for g in late for c, dt in g)
+    df, late = _late_groups(df)
     split_gap = [
         pl.any_horizontal([pl.col(c).is_null() for c, _ in g]).any().alias(f"_gap{i}") for i, g in enumerate(late)
     ]
@@ -1648,9 +1652,8 @@ def aggregate_usage_box(section: str, frames: list[pl.DataFrame]) -> pl.DataFram
         + [pl.len().alias("games")]
     )
     for i, grp in enumerate(late):
-        g = g.with_columns([pl.when(pl.col(f"_gap{i}")).then(None).otherwise(pl.col(c)).alias(c) for c, _ in grp]).drop(
-            f"_gap{i}"
-        )
+        gap = pl.col(f"_gap{i}")
+        g = g.with_columns(pl.when(gap).then(None).otherwise(pl.col(c)).alias(c) for c, _ in grp).drop(f"_gap{i}")
     if labels:
         g = g.select(*ident, pl.exclude(*ident, "_player"))
         keys = [k for k in ident if k not in labels]
