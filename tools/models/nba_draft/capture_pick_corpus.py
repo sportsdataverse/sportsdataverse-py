@@ -5,7 +5,7 @@ Writes, under ``tests/fixtures/nba_draft/``:
 - ``pick_corpus.parquet``: every drafted player, draft classes 2003-2019.
   Columns: ``player_id:Utf8``, ``draft_year``, ``overall_pick``,
   ``player_name``, ``career_value``, ``rookie_value``, ``soph_value``,
-  ``rookie_min``.
+  ``rookie_min``, ``value_4y``.
   - Picks come from the ``nba_stats_draft`` release. That release stamps a
     draft with the END year of the season it opens, so the 2013 draft reads
     2014 and is shifted back here.
@@ -14,6 +14,9 @@ Writes, under ``tests/fixtures/nba_draft/``:
     ``nba_stats_player_season_stats`` release (regular season, totals, base),
     counting seasons after the draft only.
   - ``rookie_*`` is the first such season and ``soph_value`` the second.
+  - ``value_4y`` is the fixed-horizon label of ``REGATE_PREREGISTRATION.md``: the seasons ending
+    ``draft_year + 1`` through ``draft_year + 4``, a season not played counting 0.
+  - Seasons through 2025-26 only; the season in progress is never read.
   - A pick who never played gets 0.
   - Classes after 2019 are left out on purpose: 2020-2023 were spent as the rebuild's
     test windows and 2024-2025 is the unscored rookie reserve.
@@ -22,12 +25,17 @@ Writes, under ``tests/fixtures/nba_draft/``:
   ``pre_draft_features`` output), and ``draft_raw.parquet`` (the 2019 class as
   the ``nba_stats_draft`` release publishes it), for offline replay tests.
 
-Run: ``uv run python tools/models/nba_draft/capture_pick_corpus.py`` (network: GitHub releases +
-api-live.euroleague.net; never stats.nba.com).
+- ``post_<first>_<last>.parquet`` (``--post FIRST LAST``): the same labels plus ``first_season``
+  for classes after the corpus, written only for a window ``REGATE_PREREGISTRATION.md`` lets the
+  re-gate score.
+
+Run: ``uv run python tools/models/nba_draft/capture_pick_corpus.py [--corpus-only | --post FIRST LAST]``
+(network: GitHub releases + api-live.euroleague.net; never stats.nba.com).
 """
 
 from __future__ import annotations
 
+import argparse
 from pathlib import Path
 
 import polars as pl
@@ -39,6 +47,8 @@ from sportsdataverse.nba.nba_loaders import load_nba_stats_draft, load_nba_stats
 FIXTURE_DIR = Path("tests/fixtures/nba_draft")
 FIRST_CLASS, LAST_CLASS = 2003, 2019
 REPLAY_CLASS = 2019
+LAST_SEASON_START = 2025  # the 2025-26 season; the season in progress is never read
+HORIZON = 4  # value_4y: seasons from the draft (REGATE_PREREGISTRATION.md)
 
 
 def draft_picks(classes: list[int]) -> pl.DataFrame:
@@ -82,9 +92,9 @@ def season_values(seasons: list[int]) -> pl.DataFrame:
     )
 
 
-def corpus() -> pl.DataFrame:
-    picks = draft_picks(list(range(FIRST_CLASS, LAST_CLASS + 1)))
-    want = list(range(FIRST_CLASS, 2026))  # through the 2025-26 season
+def corpus(first: int = FIRST_CLASS, last: int = LAST_CLASS) -> pl.DataFrame:
+    picks = draft_picks(list(range(first, last + 1)))
+    want = list(range(first, LAST_SEASON_START + 1))  # through the 2025-26 season, never a season in progress
     sv = season_values(want)
     assert picks.schema["player_id"] == sv.schema["player_id"] == pl.Utf8
     # a skipped season asset would shift every later season into "rookie" / "soph" and shrink careers;
@@ -101,10 +111,44 @@ def corpus() -> pl.DataFrame:
         pl.col("vorp").first().alias("rookie_value"),
         pl.col("vorp").get(1, null_on_oob=True).alias("soph_value"),
         pl.col("min").first().alias("rookie_min"),
+        # fixed horizon: the seasons ending draft_year + 1 .. draft_year + HORIZON (a season not played adds 0)
+        pl.col("vorp").filter(pl.col("season") <= pl.col("draft_year") + HORIZON).sum().alias("value_4y"),
+    )
+    labels = ("career_value", "rookie_value", "soph_value", "rookie_min", "value_4y")
+    # value_4y is complete only for a class whose fourth season has ended
+    assert last + HORIZON <= LAST_SEASON_START + 1, f"class {last} has no complete {HORIZON}-season window"
+    return (
+        picks.join(agg, on="player_id", how="left")
+        .with_columns(pl.col(c).fill_null(0.0) for c in labels)
+        .sort("draft_year", "overall_pick")
+    )
+
+
+def post_2019_labels(first: int, last: int) -> pl.DataFrame:
+    """Labels for classes after the corpus, for the pre-registered re-gate windows (``REGATE_PREREGISTRATION.md``).
+
+    Same formula and season cut as :func:`corpus`, plus ``first_season`` (END year of the first season
+    played, null for a pick who has not played), so a window can drop picks whose second season is unobserved.
+    """
+    picks = draft_picks(list(range(first, last + 1)))
+    sv = season_values(list(range(first, LAST_SEASON_START + 1)))
+    assert picks.schema["player_id"] == sv.schema["player_id"] == pl.Utf8
+    assert sv["season"].max() == LAST_SEASON_START + 1, "the 2025-26 season is missing from the capture"
+    post = (
+        sv.join(picks.select("player_id", "draft_year"), on="player_id")
+        .filter(pl.col("season") > pl.col("draft_year"))
+        .sort("season")
+    )
+    agg = post.group_by("player_id").agg(
+        pl.col("vorp").first().alias("rookie_value"),
+        pl.col("vorp").get(1, null_on_oob=True).alias("soph_value"),
+        pl.col("min").first().alias("rookie_min"),
+        pl.col("vorp").filter(pl.col("season") <= pl.col("draft_year") + HORIZON).sum().alias("value_4y"),
+        pl.col("season").first().alias("first_season"),
     )
     return (
         picks.join(agg, on="player_id", how="left")
-        .with_columns(pl.col(c).fill_null(0.0) for c in ("career_value", "rookie_value", "soph_value", "rookie_min"))
+        .with_columns(pl.col(c).fill_null(0.0) for c in ("rookie_value", "soph_value", "rookie_min", "value_4y"))
         .sort("draft_year", "overall_pick")
     )
 
@@ -165,11 +209,29 @@ def replay_slices(picks: pl.DataFrame) -> None:
     load_nba_stats_draft(seasons=[REPLAY_CLASS]).write_parquet(out / "draft_raw.parquet")
 
 
-def main() -> None:
+def main(argv: list[str] | None = None) -> None:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--corpus-only", action="store_true", help="skip the 2019 pre-draft replay slices")
+    ap.add_argument(
+        "--post",
+        nargs=2,
+        type=int,
+        metavar=("FIRST", "LAST"),
+        help="write post_<FIRST>_<LAST>.parquet (labels of classes after the corpus) instead of the corpus",
+    )
+    args = ap.parse_args(argv)
+    if args.post:
+        first, last = args.post
+        assert first > LAST_CLASS, "classes up to 2019 belong in pick_corpus.parquet"
+        p = post_2019_labels(first, last)
+        p.write_parquet(FIXTURE_DIR / f"post_{first}_{last}.parquet")
+        print(f"post_{first}_{last}.parquet: {p.height} picks")
+        return
     c = corpus()
     c.write_parquet(FIXTURE_DIR / "pick_corpus.parquet")
     print(f"pick_corpus.parquet: {c.height} picks, classes {c['draft_year'].min()}-{c['draft_year'].max()}")
-    replay_slices(draft_picks([REPLAY_CLASS]))
+    if not args.corpus_only:
+        replay_slices(draft_picks([REPLAY_CLASS]))
 
 
 if __name__ == "__main__":
