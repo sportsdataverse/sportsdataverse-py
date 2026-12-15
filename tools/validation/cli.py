@@ -55,11 +55,24 @@ _CHECKS = (
 _LINTERS: dict[str, ModuleType] = {"python": leakage_python, "r": leakage_r}
 
 
+def _checks_by_name() -> dict[str, ModuleType]:
+    return {mod.__name__.rsplit(".", 1)[-1]: mod for mod in _CHECKS}
+
+
+def _unknown_checks(names: list[str]) -> str | None:
+    """Error text naming the unknown checks in ``names``, or ``None`` when all exist."""
+    known = _checks_by_name()
+    unknown = sorted(set(names) - set(known))
+    return f"unknown check(s) {unknown}; choose from {sorted(known)}" if unknown else None
+
+
 def _check_names(value: str) -> list[str]:
-    """``--checks`` value as a list of names; an empty selection is an error, not a clean run of nothing."""
+    """``--checks`` value as a list of names; an empty or unknown selection is a usage error (exit 2)."""
     names = [c.strip() for c in value.split(",") if c.strip()]
     if not names:
         raise argparse.ArgumentTypeError("--checks needs at least one check name")
+    if error := _unknown_checks(names):
+        raise argparse.ArgumentTypeError(error)
     return names
 
 
@@ -67,11 +80,9 @@ def _select_checks(names: list[str] | None) -> tuple[ModuleType, ...]:
     """The ``_CHECKS`` modules named in ``names`` (all of them when ``None``), in run order."""
     if names is None:
         return _CHECKS
-    by_name = {mod.__name__.rsplit(".", 1)[-1]: mod for mod in _CHECKS}
-    unknown = sorted(set(names) - set(by_name))
-    if unknown:
-        raise ValueError(f"unknown check(s) {unknown}; choose from {sorted(by_name)}")
-    return tuple(mod for name, mod in by_name.items() if name in names)
+    if error := _unknown_checks(names):
+        raise ValueError(error)
+    return tuple(mod for name, mod in _checks_by_name().items() if name in names)
 
 
 def run_dataset(dataset: str, release: str | None = None, checks: list[str] | None = None) -> list[dict]:

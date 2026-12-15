@@ -26,19 +26,18 @@ def test_run_dataset_aggregates_findings(monkeypatch):
     assert any(d["check"] == "schema_contract" and d["severity"] == "error" for d in out)
 
 
-def test_run_dataset_runs_only_the_named_checks(monkeypatch):
-    """``checks`` restricts the run: the bad join-key dtype goes unreported when schema_contract is not named."""
-    frame = pl.DataFrame({"game_id": ["1", "2"], "epa": [0.1, 0.2]})
-    ctx = CheckContext(
-        domain="nfl",
-        dataset="nfl_pbp",
-        schema={"game_id": "Int64", "epa": "Float64"},
-        required_columns=("game_id",),
-        join_keys=("game_id",),
-    )
-    monkeypatch.setattr(registry, "resolve", lambda dataset, release=None: (frame, ctx))
-    out = cli.run_dataset("nfl_pbp", checks=["boxscore_parity", "boxscore_parity_player"])
-    assert not any(d["check"] == "schema_contract" for d in out)
+def test_run_dataset_runs_exactly_the_named_checks(monkeypatch):
+    """Each check records its call: exactly the two named ones run, in registry order, and nothing else."""
+    ran = []
+    for mod in cli._CHECKS:
+        name = mod.__name__.rsplit(".", 1)[-1]
+        monkeypatch.setattr(mod, "run", lambda dataset, frame, ctx, name=name: ran.append(name) or [])
+    monkeypatch.setattr(registry, "resolve", lambda dataset, release=None: (pl.DataFrame(), None))
+    cli.run_dataset("cfb_pbp", checks=["boxscore_parity_player", "boxscore_parity"])
+    assert ran == ["boxscore_parity", "boxscore_parity_player"]
+    ran.clear()
+    cli.run_dataset("cfb_pbp")
+    assert len(ran) == len(cli._CHECKS)
 
 
 def test_run_dataset_rejects_an_unknown_check():
@@ -46,6 +45,16 @@ def test_run_dataset_rejects_an_unknown_check():
 
     with pytest.raises(ValueError, match="boxscore_parity_cfb"):
         cli.run_dataset("cfb_pbp", checks=["boxscore_parity_cfb"])
+
+
+def test_main_rejects_an_unknown_check_as_a_usage_error(capsys):
+    """A typo in ``--checks`` exits 2 with argparse's message, not a ValueError traceback (exit 1)."""
+    import pytest
+
+    with pytest.raises(SystemExit) as exc:
+        cli.main(["run", "--dataset", "cfb_pbp", "--checks", "boxscore_parity,boxscore_parity_cfb", "--json"])
+    assert exc.value.code == 2
+    assert "boxscore_parity_cfb" in capsys.readouterr().err
 
 
 def test_main_passes_checks_through(monkeypatch):
@@ -71,6 +80,21 @@ def test_the_cron_runs_cfb_pbp_parity_and_gates_its_warns():
     assert '"espn_cfb_player_box:player_box:player_box"' in cron  # the player check needs ESPN's player box
     assert "'cfb_pbp']" in cron
     assert "'boxscore_parity', 'boxscore_parity_player'" in cron
+
+
+def test_the_cron_reports_a_missing_findings_file_as_not_run():
+    """A dataset whose steps never ran (an earlier step failed) must not read as clean and close the issue."""
+    from pathlib import Path
+
+    cron = Path(".github/workflows/validation-cron.yml").read_text(encoding="utf-8")
+    assert "treating ${ds} as no findings" not in cron
+    for why in ("'is missing'", "'is empty'", "'is not a JSON array'", "`could not be parsed"):
+        assert f"findings = notRun(ds, {why}" in cron
+    assert "check: 'run_skipped', severity: 'warn'" in cron  # gated by GATED_WARN
+    # ...and a cancelled run validated nothing, so it neither opens nor closes the issue
+    assert "name: Aggregate findings and file drift issue" in cron
+    step = cron.split("name: Aggregate findings and file drift issue", 1)[1].split("uses:", 1)[0]
+    assert "if: ${{ !cancelled() }}" in step
 
 
 def test_main_rejects_an_empty_checks_value():
