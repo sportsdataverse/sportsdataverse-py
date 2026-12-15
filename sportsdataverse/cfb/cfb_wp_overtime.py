@@ -34,7 +34,7 @@ Two corrections turn that into P(win | state), both fitted by
   first team has already scored in the period (``first_scored``). They are ESPN feed
   defects -- a score posted late, a second overtime filed under the first -- and the
   rules' value for them was confidently wrong: the second team "level" after a first-team
-  touchdown read 0.90 and won about half the time (2014-25).
+  score read 0.90 and won 0.54 (2004-21) and 0.63 (2022-25).
 
 The correction is only valid for the boosters it was fitted against: the card pins
 their sha256, and a test fails when either is swapped, so a WP retrain (above all one
@@ -493,13 +493,13 @@ def ot_state_impossible(
     second team never snaps ahead (the period is over). After the first team has scored, the second
     team can't snap level either: it trails by the score. ESPN's overtime feed produces all three
     (a score posted late, a second overtime filed under the first, a possession credited to the
-    wrong team): 10% of 2004-25 live overtime snaps.
+    wrong team): 18% of 2004-25 live overtime snaps (1,619 of 9,037; 15% in 2022-25).
 
     Args:
         margin: The offense's margin at the snap.
         second: Whether the offense is second in its period.
         first_scored: Whether the first team has scored earlier in the period
-            (:func:`ot_first_scored`); ``None`` skips that check.
+            (:func:`ot_first_scored`); ``None`` skips that check, and a null or NaN flag reads False.
 
     Returns:
         A boolean array; a NaN margin is never impossible.
@@ -515,7 +515,9 @@ def ot_state_impossible(
     sec = np.broadcast_to(np.asarray(second, dtype=bool), m.shape)
     bad = (m > 0) | (~sec & (m != 0) & ~np.isnan(m))
     if first_scored is not None:
-        bad = bad | (sec & (m == 0) & np.broadcast_to(np.asarray(first_scored, dtype=bool), m.shape))
+        flag = pd.to_numeric(pd.Series(np.asarray(first_scored, dtype=object).ravel()), errors="coerce")
+        scored = np.broadcast_to((flag.fillna(0).to_numpy() != 0).reshape(np.shape(first_scored)), m.shape)
+        bad = bad | (sec & (m == 0) & scored)
     return np.asarray(bad, dtype=bool)
 
 

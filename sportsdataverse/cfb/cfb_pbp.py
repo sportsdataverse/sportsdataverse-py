@@ -1686,6 +1686,9 @@ def _apply_wp_derivation(play_df, wp_before_raw, wp_touchback_raw, wp_after_raw,
                 .then(_next(pl.col(wb), t == "Timeout"))
                 .otherwise(1 - _next(pl.col(wb), t == "Timeout"))
             )
+            # A game in progress whose newest row is that Timeout has no next snap yet and keeps the row's
+            # own value until it posts: ESPN usually stamps the Timeout with the coming snap's start state
+            # (the previous snap's board is further off: > 0.10 on 57 of 252 such 2014-25 rows).
             .otherwise(pl.col(wb))
             .alias(wb),
         )

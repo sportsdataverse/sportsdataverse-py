@@ -262,7 +262,11 @@ def test_tied_late_holdout_rows_are_calibrated_through_the_runtime():
 
 
 def _overtime_holdout():
-    """The 2022-25 overtime holdout scored through the runtime as ``cfb_pbp`` scores it."""
+    """The 2022-25 overtime holdout through ``ot_live_wp`` with ``cfb_pbp``'s arguments (forced try, first_scored).
+
+    The 12 snaps of shootout periods (2021+, period 7 on) are valued as drives here, as in the card's metrics;
+    ``cfb_pbp`` values those rows with the shootout rule.
+    """
     from sportsdataverse.cfb.cfb_wp_overtime import ot_forced_two_point, ot_live_wp, tie_value as tv
 
     f = pl.read_parquet(HOLDOUT / "overtime_2022_2025.parquet")
@@ -285,6 +289,8 @@ def test_overtime_holdout_rows_beat_a_coin_flip_through_the_runtime():
     assert f.height >= 1300
     flat = np.full(len(y), 0.5)
     assert _brier(p, y) < _brier(flat, y) - 0.01
+    # the runtime itself under the card's ceilings (observed 0.21073 / 0.60536 at the 2026-12-15 refit)
+    assert _brier(p, y) <= 0.2108 and _logloss(p, y) <= 0.6054
     assert _logloss(p, y) < _logloss(flat, y)
     assert _brier(f["wp_before"].to_numpy(), y) > 0.35  # the booster's overtime, for scale
     # The level of the commonest state, a tied snap. Observed at the 2026-09-30 refit: 0.584
@@ -527,3 +533,57 @@ def test_a_misfiled_overtime_is_valued_at_the_tie_and_its_timeouts_are_level_wit
         assert abs(r["wp_before"] - (1 - first_snap["wp_before"])) < 1e-6 and r["wpa"] == 0
     # the horn: the last regulation play hands its board to the first snap with no spike between
     assert abs(rows[197]["wp_after"] - rows[199]["wp_before"]) < 1e-6
+    # San José State's fourth down at the 2 in that possession has no board: it read FG 0.977 / go 0.765
+    fourth = rows[220]
+    assert fourth["start.down"] == 4 and fourth["pos_score_diff_start"] == 0
+    for col in ("go_wp", "fg_wp", "punt_wp", "wp_succeed", "go_boost"):
+        assert fourth[col] is None or np.isnan(fourth[col]), col
+    assert fourth["fourth_down_recommendation"] is None
+    assert 0 < fourth["first_down_prob"] < 1  # the conversion odds don't read the margin
+    # a consistent fourth down in the same game keeps its board: San José State's 4th and goal at -7
+    assert rows[214]["fourth_down_recommendation"] == "go" and rows[214]["go_wp"] > 0.1
+
+
+def test_end_states_count_the_rows_own_first_team_score(monkeypatch):
+    # cfb_pbp scores start states against scores on EARLIER rows of the period and end states against
+    # scores up to and including the row: Akron's first-snap touchdown in 401762856 ends with the first
+    # team having scored, so a second-team end state there at level would be impossible.
+    from sportsdataverse.cfb import cfb_pbp
+
+    seen = []
+    real = cfb_pbp._adjust_wp
+
+    def spy(wp, X, second=None, forced=None, first_scored=None):
+        seen.append(first_scored)
+        return real(wp, X, second=second, forced=forced, first_scored=first_scored)
+
+    monkeypatch.setattr(cfb_pbp, "_adjust_wp", spy)
+    _plays.cache_clear()
+    try:
+        plays = _plays(401762856)
+    finally:
+        _plays.cache_clear()
+    td = int(np.flatnonzero((plays["period"] == 5).to_numpy())[0])  # Akron's first overtime snap, the touchdown
+    assert plays["type.text"][td] == "Passing Touchdown"
+    calls = [c for c in seen if c is not None and len(c) == plays.height]
+    assert len(calls) >= 2  # the start and the end state of each WP surface
+    assert any(not c[td] for c in calls) and any(c[td] for c in calls)
+    assert all(c[td + 1] for c in calls)  # Kent State's first snap: Akron has scored either way
+
+
+def test_a_card_without_the_spread_column_is_the_model_it_was_fitted_as(monkeypatch):
+    # The 2026-12-01 card has 7 drive columns; read now, its spread/10 coefficients are 0.
+    import copy
+
+    from sportsdataverse.cfb import cfb_wp_overtime as rt
+
+    card = copy.deepcopy(rt.load_model_card("wp_ot_reach"))
+    card["overtime"]["drive_model"]["coef"] = [row[:7] for row in card["overtime"]["drive_model"]["coef"]]
+    at_zero = rt._drive_probs([25, 3], [1, 3], [10, 3], [0.0, 0.0])
+    monkeypatch.setattr(rt, "load_model_card", lambda name: card)
+    rt._params.cache_clear()
+    try:
+        assert rt._params()["coef"].shape == (3, 8) and not rt._params()["coef"][:, -1].any()
+        assert np.allclose(rt._drive_probs([25, 3], [1, 3], [10, 3], [14.0, -14.0]), at_zero)
+    finally:
+        rt._params.cache_clear()

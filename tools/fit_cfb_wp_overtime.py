@@ -110,8 +110,11 @@ CAVEATS = [
     "During development the drive model's C (0.01-10), known vs inferred possession order and the "
     "try rates were compared on 2022-25 before the design was fixed; C = 1.0 is sklearn's default "
     "and the try rates are the ones cfb_pbp already pins.",
-    "Overtime labels are noisy: ESPN's overtime feed has possession and score errors, so about 15% "
-    "of live overtime snaps carry a margin their possession order cannot have.",
+    "Overtime labels are noisy: ESPN's overtime feed has possession and score errors, so about 18% "
+    "of 2004-25 live overtime snaps (15% in 2022-25) carry a margin their possession order cannot have; "
+    "since 2026-12-15 those are valued at the tie value (ot_state_impossible).",
+    "2026-12-15 refit, 2014-21 window: the second overtime got worse (Brier 0.205 -> 0.213, ECE 0.055 -> "
+    "0.066, 346 snaps) while every other period and 2022-25's second overtime (0.212 -> 0.179) improved.",
     "A trial q with the shipped features and hyperparameters was early-stopped on 2022-25 and its "
     "2022-25 regulation calibration inspected before the design was fixed; the shipped q early-stops "
     "on 2019-21 only.",
@@ -334,7 +337,7 @@ def calibration_table(f: pl.DataFrame, before: str, after: str) -> pl.DataFrame:
 
 def _reload(card_path: Path, card: dict) -> None:
     """Write the card and make the runtime re-read it."""
-    card_path.write_text(json.dumps(card, indent=2) + "\n", encoding="utf-8")
+    card_path.write_text(json.dumps(card, indent=2) + "\n", encoding="utf-8", newline="\n")
     load_model_card.cache_clear()
     rt._params.cache_clear()
     rt._q_model.cache_clear()
@@ -528,7 +531,7 @@ def evaluate(args: argparse.Namespace, regulation: pl.DataFrame, overtime: pl.Da
     # the booster these metrics were computed with (a test pins it), and the caveats as they stand
     card["sha256"] = hashlib.sha256((args.out / "wp_ot_reach.ubj").read_bytes()).hexdigest()
     card["caveats"] = CAVEATS
-    card_path.write_text(json.dumps(card, indent=2) + "\n", encoding="utf-8")
+    card_path.write_text(json.dumps(card, indent=2) + "\n", encoding="utf-8", newline="\n")
     print(json.dumps(metrics, indent=2))
 
     if args.fixture_dir:

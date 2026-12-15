@@ -90,6 +90,7 @@ from sportsdataverse.cfb.cfb_wp_overtime import (
     ot_forced_two_point as _ot_forced_two_point,
     ot_live_wp as _ot_live_wp,
     ot_possession_over_wp as _ot_possession_over_wp,
+    ot_state_impossible as _ot_state_impossible,
     ot_touchdown_wp as _ot_touchdown_wp,
     regulation_final_wp as _regulation_final_wp,
     tie_value as _tie_value,
@@ -1082,7 +1083,9 @@ def get_4th_down_probs(pbp_df) -> pd.DataFrame:
 
     * ``fourth_down_recommendation`` -- the max-WP choice among ``{go, punt,
       field_goal}`` (NaN options are excluded; when the FG model isn't bundled,
-      ``field_goal`` is excluded from the comparison).
+      ``field_goal`` is excluded from the comparison). An overtime state its
+      possession order can't have (``cfb_wp_overtime.ot_state_impossible``) has
+      no board: its WP columns are NaN and the recommendation is None.
     * ``go_wp_diff`` / ``punt_wp_diff`` / ``fg_wp_diff`` -- each option's WP minus
       the recommended option's WP (the recommended option's diff is 0, the others
       <= 0). NaN where the option WP is NaN.
@@ -1178,6 +1181,17 @@ def get_4th_down_probs(pbp_df) -> pd.DataFrame:
     out["miss_fg_wp"] = fg["miss_fg_wp"].to_numpy()
     out["fg_wp"] = fg["fg_wp"].to_numpy()
     out["punt_wp"] = punt["punt_wp"].to_numpy()
+
+    # An overtime state its possession order can't have (cfb_wp_overtime.ot_state_impossible: a late score
+    # or a mis-filed period in ESPN's feed) has no board: every option would be valued on a state that did
+    # not happen (401677087's mis-filed second overtime read FG 0.977 / go 0.765 on a "level after the
+    # other team scored" snap). The branches are NaN and there is no recommendation, as for a row with no
+    # option available. The conversion and make probabilities don't read the margin and stay.
+    ot, margin, _, second, _, first_scored = _ot_rows(_to_pandas(pbp_df))
+    impossible = ot & _ot_state_impossible(margin, second, first_scored)
+    if impossible.any():
+        for c in ("go_wp", "wp_succeed", "wp_fail", "make_fg_wp", "miss_fg_wp", "fg_wp", "punt_wp"):
+            out.loc[impossible, c] = np.nan
 
     go_wp = out["go_wp"].to_numpy().astype(float)
     fg_wp = out["fg_wp"].to_numpy().astype(float)
