@@ -15,8 +15,9 @@ Data source (read-only)
     ``width_bucket(p, 0, 1, 10)`` bins (bin 11 = p exactly 1.0), outcome ``home_score > away_score`` on the
     game's last ``nba.pbp`` row (by ``game_play_number``). Unlike October, a game counts only when
     ``nba.schedule`` marks it completed (the live writer fills ``play_wp`` mid-game) and its last pbp row is
-    not tied (a data defect: some 2004-07 games end their pbp level). The queries return both flags per
-    game; ``analyze`` drops those games and reports how many (``excluded``). ``all_seasons`` stays
+    not tied (a data defect: some 2004-07 games end their pbp level), and its last-row winner matches the
+    schedule's final (a truncated pbp can disagree, e.g. 401468786). The queries return the three flags per
+    game (``final``, ``tie``, ``ymatch``); ``analyze`` drops those games and reports how many (``excluded``). ``all_seasons`` stays
     October's query verbatim, unfiltered, for comparison with October's number only.
     The published ESPN pbp releases carry no WP column; scoring them through ``score_win_prob`` is what
     ``wp_model_cards.py evaluate`` does for the card (live rows of the holdout season only), so the
@@ -88,12 +89,15 @@ OCT_2026 = {  # bin: (plays, mean_pred, obs), the October 2026 check
     9: (1596847, 0.846, 0.847), 10: (2371974, 0.964, 0.969), 11: (37980, 1.000, 0.998),
 }  # fmt: skip
 
-#: Per game: the outcome on its last pbp row, whether that row is tied, and whether the schedule marks it final.
+#: Per game: the last pbp row's outcome, whether that row is tied, whether the schedule marks the game final,
+#: and whether the outcome matches the schedule's final winner (DISTINCT ON breaks a play-number tie by pbp id).
 _RES = (
     "SELECT DISTINCT ON (p.game_id) p.game_id, (p.home_score > p.away_score)::int AS y, "
     "(p.home_score = p.away_score)::int AS tie, (EXISTS (SELECT 1 FROM nba.schedule s "
-    "WHERE s.game_id = p.game_id AND s.status_type_completed))::int AS final "
-    "FROM nba.pbp p {where} ORDER BY p.game_id, p.game_play_number DESC"
+    "WHERE s.game_id = p.game_id AND s.status_type_completed))::int AS final, "
+    "COALESCE((SELECT max((s.home_score > s.away_score)::int) FROM nba.schedule s "
+    "WHERE s.game_id = p.game_id AND s.status_type_completed) = (p.home_score > p.away_score)::int, false)::int "
+    "AS ymatch FROM nba.pbp p {where} ORDER BY p.game_id, p.game_play_number DESC, p.id DESC"
 )
 #: October's per-game outcome, verbatim (no final or tie flag): ``all_seasons`` only.
 _RES_OCT = (
@@ -114,14 +118,15 @@ def cells_sql(seasons: list[int]) -> str:
         "w AS (SELECT w.game_id, w.season, w.prior_source, (w.pregame_home_prob >= 0.5)::int AS home_fav, "
         "CASE WHEN w.period_number <= 2 THEN 'p1-2' WHEN w.period_number = 3 THEN 'p3' "
         "WHEN w.period_number = 4 THEN 'p4' ELSE 'ot' END AS phase, w.home_win_prob AS p, "
-        "LEAST(GREATEST(w.home_win_prob, 1e-6), 1 - 1e-6) AS pc, r.y, r.tie, r.final "
+        "LEAST(GREATEST(w.home_win_prob, 1e-6), 1 - 1e-6) AS pc, r.y, r.tie, r.final, r.ymatch "
         f"FROM nba.play_wp w JOIN res r USING (game_id) WHERE w.season IN ({s}) AND w.home_win_prob IS NOT NULL), "
         "cells AS (SELECT game_id, season, prior_source, home_fav, phase, width_bucket(p, 0, 1, 10) AS bin, p, pc, y, "
-        "tie, final FROM w UNION ALL "
-        f"SELECT game_id, season, prior_source, home_fav, phase, {AWAY_BIN6} AS bin, p, pc, y, tie, final "
+        "tie, final, ymatch FROM w UNION ALL "
+        f"SELECT game_id, season, prior_source, home_fav, phase, {AWAY_BIN6} AS bin, p, pc, y, tie, final, ymatch "
         "FROM w WHERE p > 0.4 AND p <= 0.5) "
         "SELECT game_id, season, prior_source, home_fav, phase, bin, count(*) AS n, sum(p) AS sp, sum(p * p) AS sp2, "
-        "sum(ln(pc)) AS slp, sum(ln(1 - pc)) AS sl1p, max(y) AS y, max(tie) AS tie, max(final) AS final "
+        "sum(ln(pc)) AS slp, sum(ln(1 - pc)) AS sl1p, max(y) AS y, max(tie) AS tie, max(final) AS final, "
+        "max(ymatch) AS ymatch "
         "FROM cells GROUP BY 1, 2, 3, 4, 5, 6 ORDER BY 1, 5, 6"
     )
 
@@ -131,9 +136,9 @@ def fine_sql(seasons: list[int]) -> str:
     s = _in(seasons)
     return (
         f"WITH res AS ({_RES.format(where=f'WHERE p.season IN ({s})')}) "
-        "SELECT w.season, r.final, r.tie, width_bucket(w.home_win_prob, 0, 1, 200) AS fbin, count(*) AS n, "
+        "SELECT w.season, r.final, r.tie, r.ymatch, width_bucket(w.home_win_prob, 0, 1, 200) AS fbin, count(*) AS n, "
         "sum(w.home_win_prob) AS sp, sum(r.y) AS sy FROM nba.play_wp w JOIN res r USING (game_id) "
-        f"WHERE w.season IN ({s}) AND w.home_win_prob IS NOT NULL GROUP BY 1, 2, 3, 4 ORDER BY 1, 2, 3, 4"
+        f"WHERE w.season IN ({s}) AND w.home_win_prob IS NOT NULL GROUP BY 1, 2, 3, 4, 5 ORDER BY 1, 2, 3, 4, 5"
     )
 
 
@@ -162,7 +167,8 @@ def pull(out_dir: Path, evaluate: list[int], context: list[int]) -> None:
     no secret reaches the process list or a traceback.
     """
     out_dir.mkdir(parents=True, exist_ok=True)
-    env = os.environ | {"PGOPTIONS": "-c default_transaction_read_only=on -c statement_timeout=900000"}
+    ours = "-c default_transaction_read_only=on -c statement_timeout=900000"
+    env = os.environ | {"PGOPTIONS": f"{os.environ.get('PGOPTIONS', '')} {ours}".strip()}  # ours last: they win
     for name, q in queries(evaluate, context).items():
         with open(out_dir / f"{name}.csv", "wb") as fh:
             cmd = ["psql", "-X", "-q", "-v", "ON_ERROR_STOP=1"]
@@ -189,7 +195,8 @@ def _rng(key: str) -> np.random.Generator:
 
 
 #: Games that count: final in the schedule, and not tied on the last pbp row.
-COUNTED = (pl.col("final") == 1) & (pl.col("tie") == 0)
+#: The outcome is the last pbp row's; it must also agree with the schedule's final winner (``ymatch``).
+COUNTED = (pl.col("final") == 1) & (pl.col("tie") == 0) & (pl.col("ymatch") == 1)
 
 
 class Recheck:
@@ -198,7 +205,8 @@ class Recheck:
     def __init__(self, cells: pl.DataFrame, fine: pl.DataFrame) -> None:
         assert cells["game_id"].dtype == pl.Int64, "game_id must load as Int64"
         for frame in (cells, fine):
-            assert {"final", "tie"} <= set(frame.columns), "pull with this script: the final / tie flags are missing"
+            if not {"final", "tie", "ymatch"} <= set(frame.columns):
+                raise ValueError("pull with this script: the final / tie / ymatch flags are missing")
         dropped = cells.filter(~COUNTED & (pl.col("bin") > 0))
         self.excluded = {
             str(s): {
@@ -206,6 +214,9 @@ class Recheck:
                 "plays": int(g["n"].sum()),
                 "not_final": g.filter(pl.col("final") == 0)["game_id"].n_unique(),
                 "tied_last_row": g.filter(pl.col("tie") == 1)["game_id"].n_unique(),
+                "winner_mismatch": g.filter((pl.col("final") == 1) & (pl.col("tie") == 0) & (pl.col("ymatch") == 0))[
+                    "game_id"
+                ].n_unique(),
             }
             for (s,), g in dropped.group_by("season")
         }
@@ -374,9 +385,11 @@ def tables(res: dict[str, Any], all_seasons: pl.DataFrame | None) -> str:
     out = [
         f"Game-clustered bootstrap: B={B}, seed {SEED} per table, games resampled within season; 95% percentile CIs."
     ]
-    excl = res["excluded"] or {"none": {"games": 0, "plays": 0, "not_final": 0, "tied_last_row": 0}}
-    out.append("Excluded games (not final in the schedule, or tied on the last pbp row): " + "; ".join(
-        f"{s}: {e['games']} games / {e['plays']:,} plays ({e['not_final']} not final, {e['tied_last_row']} tied)"
+    excl = res["excluded"] or {
+        "none": {"games": 0, "plays": 0, "not_final": 0, "tied_last_row": 0, "winner_mismatch": 0}
+    }
+    out.append("Excluded games (not final, tied last pbp row, or a winner that differs from the schedule): " + "; ".join(
+        f"{s}: {e['games']} games / {e['plays']:,} plays ({e['not_final']} not final, {e['tied_last_row']} tied, {e['winner_mismatch']} winner differs from the schedule)"
         for s, e in sorted(excl.items())))  # fmt: skip
     for k, r in res["reliability"].items():
         out += [f"\n## {k}: {r['games']:,} games, {r['plays']:,} plays, home win rate {r['home_win_rate']:.3f}\n",

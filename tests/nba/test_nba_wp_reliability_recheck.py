@@ -49,7 +49,7 @@ def test_reliability_sums_match_the_counted_cells_and_the_bootstrap_is_reproduci
     b = rc.Recheck(cells, fine).reliability([2026, 2027])
     assert a == b
     main = cells.filter(pl.col("bin") > 0, pl.col("season").is_in([2026, 2027]))
-    assert main["final"].min() == 1 and main["tie"].max() == 0
+    assert main["final"].min() == 1 and main["tie"].max() == 0 and main["ymatch"].min() == 1
     assert a["plays"] == main["n"].sum() == sum(x["n"] for x in a["bins"])
     assert a["games"] == main["game_id"].n_unique() == 60
     six = main.filter(pl.col("bin") == 6)
@@ -65,10 +65,43 @@ def test_a_game_tied_on_its_last_pbp_row_is_dropped() -> None:
     tied = cells.filter(pl.col("game_id") == 251215016)
     assert tied.height > 0 and tied["tie"].min() == 1 and tied["final"].min() == 1
     r = rc.Recheck(cells, fine)
-    assert r.excluded == {"2006": {"games": 1, "plays": int(tied.filter(pl.col("bin") > 0)["n"].sum()),
-                                   "not_final": 0, "tied_last_row": 1}}  # fmt: skip
+    assert r.excluded["2006"] == {"games": 1, "plays": int(tied.filter(pl.col("bin") > 0)["n"].sum()),
+                                  "not_final": 0, "tied_last_row": 1, "winner_mismatch": 0}  # fmt: skip
     assert 251215016 not in r.cells["game_id"].to_list()
     assert not r.cells.filter(~rc.COUNTED).height
+
+
+def test_a_game_whose_pbp_winner_differs_from_the_schedule_is_dropped() -> None:
+    """401468786 (2022-23) is final 113-119 in the schedule, but its pbp stops at 89-85: the outcome is wrong."""
+    cells, fine = _load()
+    bad = cells.filter(pl.col("game_id") == 401468786)
+    assert bad.height > 0 and bad["final"].min() == 1 and bad["tie"].max() == 0 and bad["ymatch"].max() == 0
+    r = rc.Recheck(cells, fine)
+    assert r.excluded["2023"] == {"games": 1, "plays": int(bad.filter(pl.col("bin") > 0)["n"].sum()),
+                                  "not_final": 0, "tied_last_row": 0, "winner_mismatch": 1}  # fmt: skip
+    assert 401468786 not in r.cells["game_id"].to_list()
+
+
+def test_the_bootstrap_resamples_whole_games_within_each_season() -> None:
+    """Every replicate draws exactly each season's game count from that season (strata), one weight per game,
+    and the reliability CI is the one those game weights give (not a resample of cells)."""
+    cells, fine = _load()
+    r = rc.Recheck(cells, fine)
+    main = r.cells.filter(pl.col("bin") > 0, pl.col("season").is_in([2026, 2027]))
+    games = main.group_by("game_id", "season").agg(pl.col("n", "sp", "sy").sum()).sort("game_id")
+    seasons = games["season"].to_numpy()
+    w = r._weights(seasons, "probe")
+    assert w.shape == (rc.B, games.height)
+    for s in (2026, 2027):
+        assert (w[:, seasons == s].sum(axis=1) == (seasons == s).sum()).all()
+    # the reference: bin 6's gap CI from the same game weights, rebuilt from per-game sums
+    six = main.filter(pl.col("bin") == 6).group_by("game_id").agg(pl.col("n", "sp", "sy").sum())
+    per = games.select("game_id").join(six, on="game_id", how="left").fill_null(0)
+    w = r._weights(seasons, "reliability|[2026, 2027]")
+    n, sp, sy = (per[c].to_numpy().astype(float) for c in ("n", "sp", "sy"))
+    ref = rc._ci((w @ sp - w @ sy) / (w @ n))
+    row = next(x for x in r.reliability([2026, 2027])["bins"] if x["bin"] == 6)
+    assert row["gap_ci"] == pytest.approx(ref)
 
 
 def test_a_ci_does_not_depend_on_what_ran_before_it() -> None:

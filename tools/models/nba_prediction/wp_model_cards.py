@@ -35,6 +35,7 @@ Usage::
     uv run python tools/models/nba_prediction/wp_model_cards.py evaluate --league nba
     uv run python tools/models/nba_prediction/wp_model_cards.py evaluate --league wnba
     uv run python tools/models/nba_prediction/wp_model_cards.py evaluate --league nba --holdout-only  # holdout alone
+    uv run python tools/models/nba_prediction/wp_model_cards.py stamp   # provenance from git, no scoring
     uv run python tools/models/nba_prediction/wp_model_cards.py card
     uv run python tools/models/nba_prediction/wp_model_cards.py asof-fixture   # the as-of test fixture
 """
@@ -46,6 +47,7 @@ import datetime as dt
 import hashlib
 import importlib.util
 import json
+import subprocess
 import sys
 from pathlib import Path
 from typing import Any
@@ -62,7 +64,8 @@ REPO = HERE.parents[2]
 MODELS_DIR = REPO / "sportsdataverse" / "nba" / "models"
 FIXTURE_DIR = REPO / "tests" / "fixtures" / "nba_prediction"
 _spec = importlib.util.spec_from_file_location("train_in_game_wp", HERE / "train_in_game_wp.py")
-assert _spec is not None and _spec.loader is not None
+if _spec is None or _spec.loader is None:
+    raise ImportError("train_in_game_wp.py beside this script did not load")
 fit = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(fit)
 sys.path.insert(0, str(REPO / "tools"))
@@ -108,8 +111,9 @@ def _cal(y: np.ndarray, p: np.ndarray) -> dict[str, float]:
 
 
 #: The deciles' uncertainty. Plays within a game share its outcome, so a play-level interval is far too
-#: narrow (a decile of 30,000+ plays spans only a few hundred games): resample whole games. B and the seed
-#: match the ACC-2026-0341 reliability re-run (``nba_wp_reliability_recheck.py``).
+#: narrow (a decile of 30,000+ plays spans only a few hundred games): resample whole games. B and the base
+#: seed are the ACC-2026-0341 recheck's (``nba_wp_reliability_recheck.py``, which derives one generator per
+#: table from that seed, so its CIs are not draw-for-draw these).
 RELIABILITY_CI = {
     "method": "percentile bootstrap, resampling whole games with replacement",
     "cluster": "game",
@@ -153,9 +157,63 @@ def reliability_with_ci(game_id: np.ndarray, y: np.ndarray, p: np.ndarray, n_bin
     return rows
 
 
-#: The day the committed card metrics were first scored (BB-D25; the fixture README's read date). A
-#: card-metrics json written before ``evaluate`` stamped its sections carries no date of its own.
-FIRST_SCORED_ON = "2026-11-05"
+#: The card-metrics sections that are scored together, and the keys their provenance is stamped under.
+SECTIONS = {
+    "prior_gate": (("prior_gate", "prior_gate_by_season"), "prior_gate_scored_on", "prior_gate_commit"),
+    "holdout": (("holdout",), "holdout_scored_on", "holdout_commit"),
+}
+
+
+def _require(ok: bool, message: str) -> None:
+    """An explicit check that survives ``python -O`` (unlike ``assert``)."""
+    if not ok:
+        raise RuntimeError(message)
+
+
+def _git(*args: str) -> str:
+    out = subprocess.run(["git", "-C", str(REPO), *args], capture_output=True, text=True, check=False)
+    _require(out.returncode == 0, f"git {' '.join(args)} failed: {out.stderr.strip()}")
+    return out.stdout
+
+
+def scoring_commit() -> dict[str, str]:
+    """Today and the commit the scoring code is at; the tracked tree must be clean, so the commit IS the code."""
+    _require(
+        not _git("status", "--porcelain", "--untracked-files=no").strip(),
+        "commit the code before scoring: the provenance must name the commit that scored",
+    )
+    return {"scored_on": dt.date.today().isoformat(), "commit": _git("rev-parse", "--short=11", "HEAD").strip()}
+
+
+def section_provenance(path: Path, keys: tuple[str, ...]) -> dict[str, str]:
+    """The commit (and its date) that last changed ``keys`` of a committed card-metrics json, from git history.
+
+    Walks the file's commits newest first; the provenance is the oldest commit of the newest run whose
+    ``keys`` equal the working copy's. A working copy that differs from every commit has no provenance.
+    """
+    rel = path.resolve().relative_to(REPO.resolve()).as_posix()
+    current = json.loads(path.read_text(encoding="utf-8"))
+    found = None
+    for line in _git("log", "--format=%H %cs", "--", rel).splitlines():
+        sha, date = line.split()
+        old = json.loads(_git("show", f"{sha}:{rel}"))
+        if all(old.get(k) == current.get(k) for k in keys):
+            found = {"scored_on": date, "commit": sha[:11]}
+        elif found is not None:
+            break
+    _require(found is not None, f"{rel}: {keys} match no commit; score with evaluate, or commit them first")
+    return found  # type: ignore[return-value]
+
+
+def stamp(path: Path) -> dict[str, Any]:
+    """Fill a card-metrics json's missing provenance keys from git history (no network, no scoring)."""
+    report = json.loads(path.read_text(encoding="utf-8"))
+    for keys, on, commit in SECTIONS.values():
+        if on not in report or commit not in report:
+            prov = section_provenance(path, keys)
+            report[on], report[commit] = prov["scored_on"], prov["commit"]
+    path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8", newline="\n")
+    return report
 
 
 def _sha(path: Path) -> str:
@@ -202,7 +260,7 @@ def season_games(lg: str, season: int, pbp: pl.DataFrame, cache: Path) -> pl.Dat
         (pl.col("h") > pl.col("a")).cast(pl.Float64).alias("y")
     )
     rated = nba_rated_priors(season, league_id=LEAGUE_IDS[lg]).select("game_id", "neutral_site", "rated_home_prob")
-    assert finals.schema["game_id"] == rated.schema["game_id"], "game_id dtype differs between pbp and priors"
+    _require(finals.schema["game_id"] == rated.schema["game_id"], "game_id dtype differs between pbp and priors")
     out = finals.join(rated, on="game_id", how="left", validate="1:1").with_columns(
         pl.lit(season, dtype=pl.Int32).alias("season"), pl.col("neutral_site").fill_null(False)
     )
@@ -323,7 +381,9 @@ def evaluate(lg: str, cache: Path, *, holdout_only: bool = False) -> dict[str, A
     """Score the prior gate and the booster's holdout; ``holdout_only`` re-scores the holdout alone.
 
     ``holdout_only`` keeps the committed prior gate and its fixture as they are (the model lifecycle ledger
-    pins the gate's paired figure) and replaces only ``holdout``, stamped with the date it was scored.
+    pins the gate's paired figure) and replaces only ``holdout``. Each section is stamped with the date it
+    was scored and the commit that scored it (``SECTIONS``); a kept gate keeps its own, or gets them from
+    git history (:func:`section_provenance`).
     """
     lid = LEAGUE_IDS[lg]
     holdout = fit.LEAGUES[lid]["holdout"]
@@ -344,7 +404,7 @@ def evaluate(lg: str, cache: Path, *, holdout_only: bool = False) -> dict[str, A
     passes = {"line_or_hfa": (False, False), "line_or_rated": (True, False)}
     if lg == "nba":  # nearly every NBA game has a line: score the lineless case the rated prior serves
         passes |= {"lineless_hfa": (False, True), "lineless_rated": (True, True)}
-    assert hold_pbp is not None
+    _require(hold_pbp is not None, f"{lg}: no pbp for the holdout season {holdout}")
     import xgboost as xgb
 
     holdout_block = {
@@ -355,16 +415,24 @@ def evaluate(lg: str, cache: Path, *, holdout_only: bool = False) -> dict[str, A
         report = json.loads(path.read_text(encoding="utf-8"))
         # the kept gate and the re-scored holdout must share the booster, the fit report and the rated
         # prior's constants (the rated passes score with them); anything else needs a full evaluate
-        assert report["booster_sha256"] == _sha(MODELS_DIR / fit.LEAGUES[lid]["artifact"]), "new booster: full evaluate"
-        assert report["fit_report_sha256"] == _sha(HERE / f"in_game_wp_{lg}_holdout.json"), "new fit: full evaluate"
-        assert report["rated_prior_constants"] == rated_prior_constants(lid), "new prior constants: full evaluate"
-        report.setdefault("prior_gate_scored_on", FIRST_SCORED_ON)
-        report["holdout_scored_on"] = dt.date.today().isoformat()
+        booster_sha = _sha(MODELS_DIR / fit.LEAGUES[lid]["artifact"])
+        _require(report["booster_sha256"] == booster_sha, f"{lg}: a new booster needs a full evaluate")
+        fit_sha = _sha(HERE / f"in_game_wp_{lg}_holdout.json")
+        _require(report["fit_report_sha256"] == fit_sha, f"{lg}: a new fit report needs a full evaluate")
+        constants = rated_prior_constants(lid)
+        _require(report["rated_prior_constants"] == constants, f"{lg}: new prior constants need a full evaluate")
+        keys, on, commit = SECTIONS["prior_gate"]
+        if on not in report or commit not in report:
+            prov = section_provenance(path, keys)
+            report[on], report[commit] = prov["scored_on"], prov["commit"]
+        now = scoring_commit()
+        report["holdout_scored_on"], report["holdout_commit"] = now["scored_on"], now["commit"]
         if xgb.__version__ != report["xgboost_version"]:  # the gate keeps the version it was scored with
             report["holdout_xgboost_version"] = xgb.__version__
         report["holdout"] = holdout_block
         path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8", newline="\n")
         return report
+    now = scoring_commit()
     report = {
         "league": lg,
         "booster_holdout_season": holdout,
@@ -372,12 +440,14 @@ def evaluate(lg: str, cache: Path, *, holdout_only: bool = False) -> dict[str, A
         "fit_report_sha256": _sha(HERE / f"in_game_wp_{lg}_holdout.json"),
         "rated_prior_constants": rated_prior_constants(lid),
         "xgboost_version": xgb.__version__,
-        "prior_gate_scored_on": dt.date.today().isoformat(),
+        "prior_gate_scored_on": now["scored_on"],
+        "prior_gate_commit": now["commit"],
         "prior_gate": prior_gate(gate_rows),
         "prior_gate_by_season": {
             str(s): prior_gate(gate_rows.filter(pl.col("season") == s)) for s in PRIOR_HOLDOUT[lg]
         },
-        "holdout_scored_on": dt.date.today().isoformat(),
+        "holdout_scored_on": now["scored_on"],
+        "holdout_commit": now["commit"],
         "holdout": holdout_block,
     }
     path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8", newline="\n")
@@ -414,11 +484,16 @@ def build_card(lg: str) -> dict[str, Any]:
 
     booster = xgb.Booster()
     booster.load_model(str(artifact))
-    assert booster.attr("holdout_season") == str(fitted["holdout_season"]) == str(metrics["booster_holdout_season"])
-    assert booster.feature_names == fitted["features"], "booster features differ from the fit report"
+    _require(
+        booster.attr("holdout_season") == str(fitted["holdout_season"]) == str(metrics["booster_holdout_season"]),
+        f"{lg}: the booster, fit report and card metrics name different holdout seasons",
+    )
+    _require(booster.feature_names == fitted["features"], "booster features differ from the fit report")
     # the metrics must have been scored with THIS booster and fit report: rerun ``evaluate`` after a refit
-    assert metrics["booster_sha256"] == _sha(artifact), f"{lg} card metrics were scored with another booster"
-    assert metrics["fit_report_sha256"] == _sha(HERE / f"in_game_wp_{lg}_holdout.json"), "fit report changed"
+    _require(metrics["booster_sha256"] == _sha(artifact), f"{lg} card metrics were scored with another booster")
+    _require(metrics["fit_report_sha256"] == _sha(HERE / f"in_game_wp_{lg}_holdout.json"), "fit report changed")
+    missing = [k for _, on, commit in SECTIONS.values() for k in (on, commit) if k not in metrics]
+    _require(not missing, f"{lg} card metrics lack {missing}: run `wp_model_cards.py stamp`")
     params = fitted["params"]
     return {
         "model_type": f"{lg}_in_game_wp",
@@ -442,8 +517,9 @@ def build_card(lg: str) -> dict[str, Any]:
             "baseline": fitted["baseline"],
             "refit": fitted["refit"],
         },
-        "holdout_metrics_scored_on": metrics.get("holdout_scored_on", FIRST_SCORED_ON),
-        "holdout_metrics": _with_gap(metrics["holdout"]),
+        "holdout_metrics_scored_on": metrics["holdout_scored_on"],
+        "holdout_metrics_commit": metrics["holdout_commit"],
+        "holdout_metrics": metrics["holdout"],
         # the deciles carry clustered CIs once ``evaluate`` has run with this script (WNBA: not yet rerun)
         **(
             {"reliability_ci": RELIABILITY_CI}
@@ -456,7 +532,8 @@ def build_card(lg: str) -> dict[str, Any]:
             "line_or_hfa": "home_prior without it (the default): the line, else home court",
             "constants": metrics["rated_prior_constants"],
             "holdout_seasons": PRIOR_HOLDOUT[lg],
-            "gate_scored_on": metrics.get("prior_gate_scored_on", FIRST_SCORED_ON),
+            "gate_scored_on": metrics["prior_gate_scored_on"],
+            "gate_commit": metrics["prior_gate_commit"],
             "gate": metrics["prior_gate"],
             "gate_by_season": metrics["prior_gate_by_season"],
         },
@@ -464,35 +541,20 @@ def build_card(lg: str) -> dict[str, Any]:
     }
 
 
-def _with_gap(holdout: dict[str, Any]) -> dict[str, Any]:
-    """Each decile with its point ``gap`` beside ``gap_ci``; a json scored before the field gets it from the
-    rounded ``mean_pred - mean_actual`` (within 1e-4 of the unrounded gap)."""
-    out = {}
-    for name, block in holdout.items():
-        rows = []
-        for r in block["reliability_deciles"]:
-            if "gap_ci" in r and "gap" not in r:
-                r = {k: v for k, v in r.items() if k != "gap_ci"} | {
-                    "gap": round(r["mean_pred"] - r["mean_actual"], 4),
-                    "gap_ci": r["gap_ci"],
-                }
-            rows.append(r)
-        out[name] = block | {"reliability_deciles": rows}
-    return out
-
-
 def _rescore_caveat(fitted: dict[str, Any], metrics: dict[str, Any]) -> list[str]:
-    """Why ``fit_holdout`` and ``holdout_metrics`` differ once the holdout was re-scored after the fit."""
-    scored = metrics.get("holdout_scored_on", FIRST_SCORED_ON)
-    if scored == FIRST_SCORED_ON:
+    """When the holdout and the gate were scored at different commits: the dates and commits, as recorded."""
+    if (metrics["holdout_scored_on"], metrics["holdout_commit"]) == (
+        metrics["prior_gate_scored_on"],
+        metrics["prior_gate_commit"],
+    ):
         return []
     live = metrics["holdout"]["line_or_hfa"]["live"]
     return [
-        f"fit_holdout (Brier {fitted['refit']['brier']:.5f} over {fitted['refit']['plays']:,} plays) was scored "
-        f"at fit time; holdout_metrics re-scored the same booster on {scored} (line_or_hfa live Brier "
-        f"{live['brier']:.5f} over {live['n']:,} live rows) on the published release as it stood then, whose "
-        f"lines and plays had changed since the fit. The prior gate was scored "
-        f"{metrics.get('prior_gate_scored_on', FIRST_SCORED_ON)}."
+        f"Scored at different commits: holdout_metrics on {metrics['holdout_scored_on']} at "
+        f"{metrics['holdout_commit']} (line_or_hfa live Brier {live['brier']:.5f} over {live['n']:,} live rows), "
+        f"the prior gate on {metrics['prior_gate_scored_on']} at {metrics['prior_gate_commit']}. fit_holdout "
+        f"(Brier {fitted['refit']['brier']:.5f} over {fitted['refit']['plays']:,} plays) is the fit report's, "
+        "scored when the booster was fit."
     ]
 
 
@@ -513,6 +575,7 @@ def main(argv: list[str] | None = None) -> int:
         "--holdout-only", action="store_true", help="re-score the booster holdout only (keep the prior gate)"
     )
     sub.add_parser("card")
+    sub.add_parser("stamp", help="fill missing provenance keys of the card-metrics jsons from git history")
     sub.add_parser("asof-fixture")
     args = ap.parse_args(argv)
     if args.cmd == "evaluate":
@@ -520,6 +583,11 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps({"prior_gate": report["prior_gate"]}, indent=2))
     elif args.cmd == "asof-fixture":
         print(write_asof_fixture())
+    elif args.cmd == "stamp":
+        for lg in LEAGUE_IDS:
+            path = HERE / f"in_game_wp_{lg}_card_metrics.json"
+            report = stamp(path)
+            print(path, {k: report[k] for _, on, commit in SECTIONS.values() for k in (on, commit)})
     else:
         write_cards()
     return 0
