@@ -34,6 +34,12 @@ Caveat recorded with the pins: N1 already read the ``current`` arm's 2024-2025 h
 ``pre598``), so that arm's holdout is not untouched; this gate's holdout comparison is new only in its
 reference arm.
 
+Result (2026-12-14, scored after the pins were committed; plays: the local nfl-data
+``nfl/model_pbp`` 1999-2026 files written 2026-12-13): **FAIL on the 2014-2023 part, holdout not
+scored.** 2,126 games; MAE ``efficiency`` 10.650 vs ``current`` 10.578; pooled delta -0.071
+(95% cluster bootstrap [-0.148, +0.003]), so the upper bound is not below 0. No season is above
++0.25 (largest 2015 +0.214). ``efficiency_ratings`` stays on its engine.
+
 Usage::
 
     python tools/validation/nfl_efficiency_n14_gate.py predict --out DIR [--pbp-dir DIR] 2014 ... 2025
@@ -96,7 +102,9 @@ def predict(season: int, pbp_dir: Path | None) -> pl.DataFrame:
     out = []
     for w in sorted(games.filter(pl.col("week") >= 4)["week"].unique().to_list()):
         ok = long.filter(pl.col("week") < w).group_by("t").agg(n=pl.len()).filter(pl.col("n") >= 3)["t"]
-        wk = games.filter((pl.col("week") == w) & pl.col("home_team").is_in(ok) & pl.col("away_team").is_in(ok))
+        wk = games.filter(
+            (pl.col("week") == w) & pl.col("home_team").is_in(ok.implode()) & pl.col("away_team").is_in(ok.implode())
+        )
         prior = plays.filter(pl.col("week") < w)
         for arm, r in ((REF, rate_efficiency(prior, season)), (CAND, rate_current(prior))):
             assert r.schema["team_id"] == wk.schema["home_team"], (r.schema["team_id"], wk.schema["home_team"])
