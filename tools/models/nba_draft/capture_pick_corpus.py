@@ -36,6 +36,7 @@ Run: ``uv run python tools/models/nba_draft/capture_pick_corpus.py [--corpus-onl
 from __future__ import annotations
 
 import argparse
+import json
 from pathlib import Path
 
 import polars as pl
@@ -49,6 +50,8 @@ FIRST_CLASS, LAST_CLASS = 2003, 2019
 REPLAY_CLASS = 2019
 LAST_SEASON_START = 2025  # the 2025-26 season; the season in progress is never read
 HORIZON = 4  # value_4y: seasons from the draft (REGATE_PREREGISTRATION.md)
+RESERVE = (2024, 2025)  # the unscored rookie reserve
+REGATE_RESULTS = Path("tools/models/nba_draft/regate_results.json")
 
 
 def draft_picks(classes: list[int]) -> pl.DataFrame:
@@ -68,6 +71,11 @@ def season_values(seasons: list[int]) -> pl.DataFrame:
         & (pl.col("measure_type") == "base")
     )
     assert ss.group_by("player_id", "season").len()["len"].max() == 1, "one row per player-season expected"
+    return box_vorp(ss)
+
+
+def box_vorp(ss: pl.DataFrame) -> pl.DataFrame:
+    """Per player-season box value above replacement (``vorp``) from season totals (``season`` = END year)."""
     pos = pl.col("fga") + 0.44 * pl.col("fta") + pl.col("tov")
     p = pos.clip(1.0, None)
     rates = ss.with_columns(
@@ -92,6 +100,14 @@ def season_values(seasons: list[int]) -> pl.DataFrame:
     )
 
 
+def horizon_value(horizon: int = HORIZON) -> pl.Expr:
+    """``value_4y`` aggregation: ``vorp`` over the seasons ending ``draft_year + 1 .. draft_year + horizon``.
+
+    Applied per player to post-draft season rows; a season not played adds 0.
+    """
+    return pl.col("vorp").filter(pl.col("season") <= pl.col("draft_year") + horizon).sum().alias("value_4y")
+
+
 def corpus(first: int = FIRST_CLASS, last: int = LAST_CLASS) -> pl.DataFrame:
     picks = draft_picks(list(range(first, last + 1)))
     want = list(range(first, LAST_SEASON_START + 1))  # through the 2025-26 season, never a season in progress
@@ -111,8 +127,7 @@ def corpus(first: int = FIRST_CLASS, last: int = LAST_CLASS) -> pl.DataFrame:
         pl.col("vorp").first().alias("rookie_value"),
         pl.col("vorp").get(1, null_on_oob=True).alias("soph_value"),
         pl.col("min").first().alias("rookie_min"),
-        # fixed horizon: the seasons ending draft_year + 1 .. draft_year + HORIZON (a season not played adds 0)
-        pl.col("vorp").filter(pl.col("season") <= pl.col("draft_year") + HORIZON).sum().alias("value_4y"),
+        horizon_value(),
     )
     labels = ("career_value", "rookie_value", "soph_value", "rookie_min", "value_4y")
     # value_4y is complete only for a class whose fourth season has ended
@@ -129,11 +144,18 @@ def post_2019_labels(first: int, last: int) -> pl.DataFrame:
 
     Same formula and season cut as :func:`corpus`, plus ``first_season`` (END year of the first season
     played, null for a pick who has not played), so a window can drop picks whose second season is unobserved.
+    ``value_4y`` is null for a class whose fourth season has not ended. A window touching the 2024-2025
+    reserve is refused unless :func:`reserve_guard` allows it.
     """
+    reserve_guard(first, last)
     picks = draft_picks(list(range(first, last + 1)))
-    sv = season_values(list(range(first, LAST_SEASON_START + 1)))
+    want = list(range(first, LAST_SEASON_START + 1))
+    sv = season_values(want)
     assert picks.schema["player_id"] == sv.schema["player_id"] == pl.Utf8
-    assert sv["season"].max() == LAST_SEASON_START + 1, "the 2025-26 season is missing from the capture"
+    # as in corpus(): a skipped season asset would shift later seasons into "rookie" / "soph"
+    missing = sorted({y + 1 for y in want} - set(sv["season"].unique().to_list()))
+    assert not missing, f"season assets missing from the capture: {missing}"
+    assert sv["season"].max() == LAST_SEASON_START + 1, "a season after 2025-26 leaked into the capture"
     post = (
         sv.join(picks.select("player_id", "draft_year"), on="player_id")
         .filter(pl.col("season") > pl.col("draft_year"))
@@ -143,14 +165,37 @@ def post_2019_labels(first: int, last: int) -> pl.DataFrame:
         pl.col("vorp").first().alias("rookie_value"),
         pl.col("vorp").get(1, null_on_oob=True).alias("soph_value"),
         pl.col("min").first().alias("rookie_min"),
-        pl.col("vorp").filter(pl.col("season") <= pl.col("draft_year") + HORIZON).sum().alias("value_4y"),
+        horizon_value(),
         pl.col("season").first().alias("first_season"),
     )
     return (
         picks.join(agg, on="player_id", how="left")
         .with_columns(pl.col(c).fill_null(0.0) for c in ("rookie_value", "soph_value", "rookie_min", "value_4y"))
+        # a class whose fourth season has not ended has no value_4y: null, never a truncated sum
+        .with_columns(
+            pl.when(pl.col("draft_year") + HORIZON <= LAST_SEASON_START + 1)
+            .then(pl.col("value_4y"))
+            .otherwise(None)
+            .alias("value_4y")
+        )
         .sort("draft_year", "overall_pick")
     )
+
+
+def reserve_guard(first: int, last: int, results: Path = REGATE_RESULTS) -> None:
+    """Refuse a window touching the 2024-2025 rookie reserve unless rookie_projection passed every holdout gate.
+
+    ``REGATE_PREREGISTRATION.md`` scores the reserve only after a full holdout pass. The owner's 2026-12-15
+    override shipped the intervals, not a pass, so it does not unlock the reserve.
+    """
+    if last < RESERVE[0] or first > RESERVE[1]:
+        return
+    res = json.loads(results.read_text(encoding="utf-8")) if results.exists() else {}
+    if not res.get("models", {}).get("rookie_projection", {}).get("holdout_pass", False):
+        raise SystemExit(
+            f"classes {first}-{last} touch the {RESERVE[0]}-{RESERVE[1]} rookie reserve, and rookie_projection "
+            "has not passed its holdout gates: the reserve stays unscored (REGATE_PREREGISTRATION.md)"
+        )
 
 
 def replay_slices(picks: pl.DataFrame) -> None:

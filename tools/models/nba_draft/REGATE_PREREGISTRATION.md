@@ -11,6 +11,7 @@
   - [Prediction intervals (80% nominal)](#prediction-intervals-80%25-nominal)
   - [Gates (every one required, per gated label)](#gates-every-one-required-per-gated-label)
   - [Ship rule](#ship-rule)
+  - [Appended 2026-12-15: result and owner override (the text above is unchanged)](#appended-2026-12-15-result-and-owner-override-the-text-above-is-unchanged)
 
 <!-- END doctoc generated TOC please keep comment here to allow auto update -->
 
@@ -125,3 +126,25 @@ A model ships its change (the fixed-horizon `value_4y` curve and interval column
 that model passes every gate it reaches. A failing model keeps its current artifact and columns,
 and the failure is written up with its numbers. Every number on a shipped card comes from the
 committed gate script, never typed by hand.
+
+## Appended 2026-12-15: result and owner override (the text above is unchanged)
+
+Result (`regate_results.json`, commit eff5ee7076d): every gated label FAILED the level gate and passed
+the rest, on the 2016-2019 holdout (n = 240).
+
+| label | level: mean bias vs +/-15% | rank | MAE ratio (<= 1.02) | 80% coverage ([0.75, 0.85]) |
+|---|---|---|---|---|
+| `value_4y` | **-0.284 FAIL** | tie, pass | 0.958 pass | 0.783 pass |
+| `rookie_value` | **-0.350 FAIL** | tie, pass | 0.970 pass | 0.800 pass |
+| `soph_value` | **-0.270 FAIL** | tie, pass | 0.943 pass | 0.800 pass |
+
+Under the ship rule above, nothing would ship. **Owner override, 2026-12-15 20:56Z: "Ship the
+intervals anyway".** The interval columns ship on `nba_draft_model` (`proj_value_4y` and its
+`_p10` / `_p90`) and `nba_rookie_projection` (`proj_rookie_value_*`, `proj_soph_value_*`). The
+gates, thresholds and FAIL verdict stand as recorded; nothing is relabeled a pass, and the ledger
+status stays `baseline_tied`. The curves' level runs about 30% low against 2016-2019 outcomes, most
+likely from era inflation of the box-value label, so the values are best read as ranks; coverage
+held, but around that low center. `proj_soph_value` now uses the selected `recent` curve, so its
+interval sits around the curve it was validated with. The override does not unlock the 2024-2025
+reserve: it stays unscored. The 2020-2022 `value_4y` level is spent (diagnostic bias -0.424), so the
+next fresh `value_4y` window is the 2023 class, once its fourth season ends.

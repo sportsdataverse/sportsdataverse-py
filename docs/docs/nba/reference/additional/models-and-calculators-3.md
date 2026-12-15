@@ -518,8 +518,20 @@ draft classes 2003-2015) score the class
   played (the corpus labels the first and second seasons played, so a
   pick stashed or injured in year one is labeled from his first season
   on the floor; `proj_avail_pct` is still for `draft_year + 1`).
-- `proj_soph_value`: box value of the second season played.
+- `proj_soph_value`: box value of the second season played. Its curve is the 2003-2015 fit
+  rescaled to the 2011-2015 classes' mean, the level design the re-gate picked on training
+  classes only.
 - `proj_rookie_min`: minutes in the first season played.
+- `*_p10` / `*_p90`: an 80% interval around `proj_rookie_value` and `proj_soph_value`,
+  from the 10th / 90th percentile of the training residuals in the pick's band (1-14, 15-30,
+  31-60).
+
+**Read the values as ranks.** In the pre-registered re-gate
+(`tools/models/nba_draft/REGATE_PREREGISTRATION.md`) the curves' level ran about 30% low
+against the 2016-2019 outcomes (mean bias -35% rookie, -27% second season, outside the +/-15%
+gate), most likely because the box-value label inflates with the era. Interval coverage held
+(80% of 2016-2019 picks inside the 80% interval for both), but around that low center. The level
+gate FAILED; the owner shipped the intervals anyway (2026-12-15).
 
 Each curve ranks a class exactly as the pick does, so it ties the pick
 baseline by construction. On the 2016-2019 holdout Spearman is 0.477 for
@@ -540,7 +552,7 @@ columns.
 
 **Returns**
 
-One row per pick (1-60) of each class. |col_name |type | |:-----------------|:-------| |player_id |String | |draft_year |Int64 | |overall_pick |Int64 | |player_name |String | |proj_rookie_value |Float64 | |proj_soph_value |Float64 | |proj_rookie_min |Float64 | |proj_avail_pct |Float64 | |pro_tier |String | With `pre_draft_features=True` it adds the same college and EuroLeague columns as `nba_draft_model`. - `proj_avail_pct` falls back to 0.75 when availability has no row for the pick. - An empty or unpublished class returns the zero-row schema.
+One row per pick (1-60) of each class. |col_name |type | |:-----------------|:-------| |player_id |String | |draft_year |Int64 | |overall_pick |Int64 | |player_name |String | |proj_rookie_value |Float64 | |proj_rookie_value_p10 |Float64 | |proj_rookie_value_p90 |Float64 | |proj_soph_value |Float64 | |proj_soph_value_p10 |Float64 | |proj_soph_value_p90 |Float64 | |proj_rookie_min |Float64 | |proj_avail_pct |Float64 | |pro_tier |String | With `pre_draft_features=True` it adds the same college and EuroLeague columns as `nba_draft_model`. - `proj_avail_pct` falls back to 0.75 when availability has no row for the pick. - An empty or unpublished class returns the zero-row schema.
 
 | col_name | type | description |
 |---|---|---|
@@ -548,8 +560,12 @@ One row per pick (1-60) of each class. |col_name |type | |:-----------------|:--
 | `draft_year` | Int64 | Draft year (the June the class was picked). |
 | `overall_pick` | Int64 | Overall pick number, 1-60. |
 | `player_name` | String | Name of the pick as the draft history publishes it. |
-| `proj_rookie_value` | Float64 | Projected box value of the first NBA season the pick plays (not necessarily the season after the draft), from a pick curve fit on draft classes 2003-2015. |
-| `proj_soph_value` | Float64 | Projected box value of the second NBA season the pick plays, from a pick curve. |
+| `proj_rookie_value` | Float64 | Projected box value of the first NBA season the pick plays (not necessarily the season after the draft), from a pick curve fit on draft classes 2003-2015. Read it as a rank: its level ran about 30% low against 2016-2019 outcomes (bias -35%, failing the 15% level gate), likely from era inflation of the value label. |
+| `proj_rookie_value_p10` | Float64 | Lower end of the 80% interval of proj_rookie_value (curve + 10th percentile of the training residuals in the pick band). Coverage held on 2016-2019 (80%) but around a center that runs low. |
+| `proj_rookie_value_p90` | Float64 | Upper end of the 80% interval of proj_rookie_value (curve + 90th percentile of the training residuals in the pick band). Coverage held on 2016-2019 (80%) but around a center that runs low. |
+| `proj_soph_value` | Float64 | Projected box value of the second NBA season the pick plays, from a pick curve rescaled to the 2011-2015 classes. Read it as a rank: its level ran about 30% low against 2016-2019 outcomes (bias -27%, failing the 15% level gate), likely from era inflation of the value label. |
+| `proj_soph_value_p10` | Float64 | Lower end of the 80% interval of proj_soph_value (curve + 10th percentile of the training residuals in the pick band). Coverage held on 2016-2019 (80%) but around a center that runs low. |
+| `proj_soph_value_p90` | Float64 | Upper end of the 80% interval of proj_soph_value (curve + 90th percentile of the training residuals in the pick band). Coverage held on 2016-2019 (80%) but around a center that runs low. |
 | `proj_rookie_min` | Float64 | Projected minutes in the first NBA season the pick plays, from a pick curve (floored at 0). |
 | `proj_avail_pct` | Float64 | Projected share of games available in the debut season, from nba_availability; 0.75 when it has no row for the pick. Never folded into the value columns. |
 | `pro_tier` | String | Pick band: lottery (1-14), first_round (15-30) or second_round (31-60). |

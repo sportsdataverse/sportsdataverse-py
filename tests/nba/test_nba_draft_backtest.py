@@ -67,13 +67,16 @@ def test_refit_reproduces_bundled_curves(corpus: pl.DataFrame) -> None:
     from tools.models.nba_draft.fit_pick_curve import fit_all
 
     for art, targets in (
-        (_load_artifact(), ["career_value"]),
+        (_load_artifact(), ["career_value", "value_4y"]),
         (_load_rookie_artifact(), ["rookie_value", "soph_value", "rookie_min"]),
     ):
         assert art["kind"] == "pick_curve" and art["training_script"] == "tools/models/nba_draft/fit_pick_curve.py"
         assert art["train_classes"] == [2003, 2015] and art["holdout_classes"] == [2016, 2019]
         curves, _ = fit_all(corpus, targets)
         for t in targets:
+            if art.get("intervals", {}).get(t, {}).get("design") == "recent":
+                # the re-gate's rescaled curve; test_nba_draft_regate.py pins it against regate_results.json
+                continue
             assert curves[t]["intercept"] == pytest.approx(art["curves"][t]["intercept"], abs=1e-9)
             assert curves[t]["coef"] == pytest.approx(art["curves"][t]["coef"], abs=1e-9)
 

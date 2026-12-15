@@ -166,6 +166,13 @@ fixtures below come from `tools/models/nba_draft/capture_pick_corpus.py`
   `tools/models/nba_draft/regate_pick_curves.py`. Reported there, never
   gated or fitted on. The 2024-2025 rookie reserve is not captured: the
   re-gate failed on 2016-2019, so it stays unscored.
+- **`horizon_player_seasons.parquet`** (52 rows, 2026-12-15): the
+  `nba_stats_player_season_stats` release rows (regular season, totals, base;
+  `season` = END year, through 2025-26) of the first three picks of 2016 and
+  2017, the columns `box_vorp` reads. Cut from the release copy the 2026-11-25
+  rebuild cached; it reproduces their corpus `value_4y` exactly, so
+  `test_nba_draft_regate.py` can show the label uses four seasons, not three
+  or five. `player_id:Utf8`.
 - **`pre_draft_2019/`**: each pre-draft source the optional
   `pre_draft_features=True` columns read, cut to the rows the 2019 picks can
   match.

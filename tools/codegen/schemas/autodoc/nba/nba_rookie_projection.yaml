@@ -17,7 +17,19 @@ columns:
 - name: proj_rookie_value
   type: double
   description: ''
+- name: proj_rookie_value_p10
+  type: double
+  description: ''
+- name: proj_rookie_value_p90
+  type: double
+  description: ''
 - name: proj_soph_value
+  type: double
+  description: ''
+- name: proj_soph_value_p10
+  type: double
+  description: ''
+- name: proj_soph_value_p90
   type: double
   description: ''
 - name: proj_rookie_min

@@ -11,7 +11,10 @@ Gated labels: ``value_4y`` (``draft_value``), ``rookie_value`` and ``soph_value`
    interval coverage, each with a two-stage class-clustered bootstrap interval (B=4000).
 
 ``--diagnostic`` adds the 2020-2022 ``value_4y`` window (reported, not gated). ``--reserve`` scores the
-2024-2025 rookie reserve, and refuses unless both rookie labels passed every holdout gate in the results file.
+2024-2025 rookie reserve, and refuses unless both rookie labels passed every holdout gate in this run's
+in-memory ``run()`` output (``capture_pick_corpus.reserve_guard`` reads the committed results file instead).
+The 95% intervals are percentile bootstraps over G=4 holdout classes (G=3 on 2020-2022): too few clusters to be
+reliable, so they are reported, never gated.
 
 Writes ``tools/models/nba_draft/regate_results.json``. Offline: reads ``tests/fixtures/nba_draft/``
 (``pick_corpus.parquet`` and the ``post_*.parquet`` windows written by ``capture_pick_corpus.py --post``).

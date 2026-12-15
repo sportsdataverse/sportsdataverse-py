@@ -13,6 +13,13 @@
         -145.21165766542134,
         31.773140034270916
       ]
+    },
+    "value_4y": {
+      "intercept": 150.55668861995417,
+      "coef": [
+        -34.819516058888695,
+        -3.123200559392104
+      ]
     }
   },
   "train_classes": [
@@ -29,8 +36,88 @@
       "holdout_spearman_curve": 0.5709,
       "holdout_spearman_pick": 0.5709,
       "holdout_n": 240
+    },
+    "value_4y": {
+      "holdout_spearman_curve": 0.5519,
+      "holdout_spearman_pick": 0.5519,
+      "holdout_n": 240
     }
   },
   "training_script": "tools/models/nba_draft/fit_pick_curve.py",
-  "corpus": "tests/fixtures/nba_draft/pick_corpus.parquet"
+  "corpus": "tests/fixtures/nba_draft/pick_corpus.parquet",
+  "intervals": {
+    "value_4y": {
+      "design": "pooled",
+      "bands": [
+        [
+          1,
+          14
+        ],
+        [
+          15,
+          30
+        ],
+        [
+          31,
+          60
+        ]
+      ],
+      "q": [
+        [
+          -81.433904,
+          95.919146
+        ],
+        [
+          -48.648562,
+          90.529595
+        ],
+        [
+          -25.703496,
+          36.968487
+        ]
+      ],
+      "q_se": [
+        [
+          4.7713,
+          10.2448
+        ],
+        [
+          2.5918,
+          7.6668
+        ],
+        [
+          1.5964,
+          4.1358
+        ]
+      ],
+      "nominal": 0.8,
+      "holdout_coverage80": 0.7833,
+      "holdout_coverage80_ci95": [
+        0.7,
+        0.8625
+      ],
+      "holdout_relative_bias": -0.2842,
+      "holdout_relative_bias_ci95": [
+        -0.4262,
+        -0.0718
+      ],
+      "holdout_mae_ratio": 0.9577,
+      "holdout_gates": {
+        "rank": true,
+        "level": false,
+        "accuracy": true,
+        "coverage": true
+      }
+    }
+  },
+  "regate": {
+    "preregistration": "tools/models/nba_draft/REGATE_PREREGISTRATION.md",
+    "results": "tools/models/nba_draft/regate_results.json",
+    "verdict": "FAIL (level gate); intervals shipped by owner override",
+    "override": {
+      "date": "2026-12-15T20:56Z",
+      "owner_words": "Ship the intervals anyway",
+      "note": "The pre-registered ship rule withheld the change after the level gate failed. The owner overrode it for the interval columns only. Gate thresholds and the FAIL verdict are unchanged; see holdout_gates."
+    }
+  }
 }
