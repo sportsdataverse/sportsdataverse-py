@@ -238,9 +238,16 @@ def _running_score(
     ``"ncaa"``. Either way the posted ``home_score``/``away_score`` stay as the page has them.
     """
     rebuilt = _rebuilt_score(rows, home, away)
-    if rebuilt and rebuilt[-1] == final:
+    if _p6_source(rows, rebuilt, final) == "rebuilt":
         return rebuilt, "rebuilt"
     return _posted_score(rows, home, away), "ncaa"
+
+
+def _p6_source(rows: list[dict[str, Any]], rebuilt: list[tuple[int, int]], final: tuple[int, int] | None) -> str:
+    """``"rebuilt"`` when the rebuild reaches ``final`` on a page that parses a shot, else ``"ncaa"``
+    (a page with no parsed shot and a 0-0 line score would otherwise "reach" it at 0-0)."""
+    shots = any(r["shot_value"] is not None for r in rows)
+    return "rebuilt" if shots and rebuilt and rebuilt[-1] == final else "ncaa"
 
 
 def _order_series(rows: list[dict[str, Any]], home: str, away: str, final: tuple[int, int] | None) -> list[pl.Series]:
@@ -256,12 +263,15 @@ def _order_series(rows: list[dict[str, Any]], home: str, away: str, final: tuple
     rows where the rebuilt pair differs from the posted score as ``_posted_score`` reads it; that is a
     score error on the page or a same-second ordering difference (a row sorted ahead of the basket its
     posted score already counts; 3 of 239656's 7 flagged rows). All three are null on a page that
-    parses no shot (no row carries a ``shot_value``), where a rebuild would be 0-0 throughout.
+    parses no shot (no row carries a ``shot_value``), where a rebuild would be 0-0 throughout, and
+    ``score_source`` is then ``"ncaa"``. A page where only some shots parse gets a small non-null
+    rebuilt score that misses the line score: ``score_source`` ``"ncaa"`` and flags on most rows.
     """
-    score, source = _running_score(rows, home, away, final)
-    rebuilt = score if source == "rebuilt" else _rebuilt_score(rows, home, away)
+    rebuilt, posted = _rebuilt_score(rows, home, away), _posted_score(rows, home, away)
+    source = _p6_source(rows, rebuilt, final)
+    score = rebuilt if source == "rebuilt" else posted
     if any(r["shot_value"] is not None for r in rows):
-        flag = [rb != po for rb, po in zip(rebuilt, _posted_score(rows, home, away))]
+        flag = [rb != po for rb, po in zip(rebuilt, posted)]
     else:
         rebuilt, flag = [(None, None)] * len(rows), [None] * len(rows)
     return [
