@@ -253,6 +253,8 @@ def test_penalty_box_has_both_teams(monkeypatch):
     box = _box(monkeypatch, 401754598)
     have_pen = {r["pos_team"]: r.get("penalty_yards") for r in box["team"]}
     assert 52 in have_pen and 152 in have_pen
+    # yds_penalty is signed by the fouling side in the offense's frame; a team's charge is the magnitude
+    assert all(v > 0 for v in have_pen.values())
 
 
 def test_mirrored_end_yardline_is_repaired(monkeypatch):
