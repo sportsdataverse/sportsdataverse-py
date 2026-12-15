@@ -15,6 +15,10 @@ Derivations beyond raw flags, per the metrics note:
   10-19 / deep 20+). ESPN's own pass_depth label (deep = 20+ air yards) is
   empty before 2025 Week 9, so the buckets read air_yards: one definition for
   every season, with a short/medium edge the label does not draw.
+- score state: the margin at the SNAP (``pos_score_diff_start``, else
+  ``pos_score_diff``), as ``football.tendencies`` reads it. ``pos_score_diff`` is
+  the score after the play, so a go-ahead touchdown counted as "leading".
+  Leading/tied/trailing, the pace split and the garbage-time mask all use it.
 """
 
 from __future__ import annotations
@@ -220,6 +224,10 @@ def create_situational_stats(
         frame = frame.filter(window_expr)
         if frame.height == 0:
             return None
+    # the offense's margin at the snap (C17); the after-play value only when the
+    # frame does not carry the start one, the fallback football.tendencies uses
+    snap = "pos_score_diff_start" if "pos_score_diff_start" in frame.columns else "pos_score_diff"
+    frame = frame.with_columns(pl.col(snap).alias("_snap_score_diff"))
 
     scrim = frame.filter(_TRUE("scrimmage_play"))
     # Whether the SELECTED WINDOW straddles halftime, decided once from the
@@ -419,9 +427,9 @@ def create_situational_stats(
         # --- score-state splits ---------------------------------------------
         states = {}
         for name, expr in (
-            ("leading", pl.col("pos_score_diff") > 0),
-            ("tied", pl.col("pos_score_diff") == 0),
-            ("trailing", pl.col("pos_score_diff") < 0),
+            ("leading", pl.col("_snap_score_diff") > 0),
+            ("tied", pl.col("_snap_score_diff") == 0),
+            ("trailing", pl.col("_snap_score_diff") < 0),
         ):
             ss = mine.filter(expr)
             states[name] = {
@@ -515,7 +523,7 @@ def create_situational_stats(
         if mine.height > 1:
             ordered = (
                 mine.sort("game_play_number")
-                .select(["drive.id", "period", "start.adj_TimeSecsRem", "pos_score_diff"])
+                .select(["drive.id", "period", "start.adj_TimeSecsRem", "_snap_score_diff"])
                 .to_dicts()
             )
             for i in range(len(ordered) - 1):
@@ -523,7 +531,7 @@ def create_situational_stats(
                 if a["drive.id"] == b["drive.id"] and a["period"] == b["period"]:
                     dt = (a["start.adj_TimeSecsRem"] or 0) - (b["start.adj_TimeSecsRem"] or 0)
                     if 0 < dt <= 60:
-                        secs.append((dt, a["period"], a["pos_score_diff"] or 0))
+                        secs.append((dt, a["period"], a["_snap_score_diff"] or 0))
 
         def pace(rows):
             return _num(sum(r[0] for r in rows) / len(rows), 1) if rows else None
@@ -544,7 +552,7 @@ def create_situational_stats(
             t["pace"].pop("second_half", None)
 
         # --- garbage-time filter (derived): the spice-level heuristic -------
-        margin = pl.col("pos_score_diff").fill_null(0).abs()
+        margin = pl.col("_snap_score_diff").fill_null(0).abs()
         garbage = (
             ((pl.col("period") == 2) & (margin > 38))
             | ((pl.col("period") == 3) & (margin > 28))
