@@ -12,11 +12,13 @@ export const meta = {
 // Registered datasets (tools/validation/registry.py DATASETS) and lint targets
 // (LINT_TARGETS). Must stay in sync with the registry — enforced by
 // tests/contracts/test_workflow_registry_sync.py (drift fails CI).
-const DATASETS = ['cfb_model_pbp', 'nfl_model_pbp', 'cfb_passing', 'cfb_rushing', 'cfb_receiving', 'cfb_percentiles', 'nfl_percentiles', 'cfb_team_summaries', 'cfb_rosters_crosswalk', 'cfb_rb_eval', 'cfb_pbp', 'nfl_espn_adv_team']
+const DATASETS = ['cfb_model_pbp', 'nfl_model_pbp', 'cfb_passing', 'cfb_rushing', 'cfb_receiving', 'cfb_percentiles', 'nfl_percentiles', 'cfb_team_summaries', 'cfb_rosters_crosswalk', 'cfb_rb_eval', 'cfb_pbp', 'nfl_espn_adv_team', 'nba_espn_pbp', 'wnba_espn_pbp', 'mbb_espn_pbp', 'wbb_espn_pbp']
 const LINT_TARGETS = ['nfl_native_pbp', 'sdv_nfl_ep_wp', 'cfb_data_r']
 
 // finding.check -> the sdv-toolkit judgment agent that adjudicates it.
-// Every check that emits needs_judgment=True has exactly one consumer here.
+// Every check that emits needs_judgment=True has one consumer here, except the box-parity checks
+// (boxscore_parity_nfl, boxscore_parity_bball): no reviewer agent exists for them, so stage 2
+// logs theirs as unadjudicated and the cron's drift issue carries them to a human.
 const CHECK_TO_AGENT = {
   extraction: 'sdv-toolkit:extraction-semantics-reviewer',
   sweep: 'sdv-toolkit:anomaly-triage-reviewer',
