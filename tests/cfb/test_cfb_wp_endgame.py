@@ -289,7 +289,8 @@ def test_overtime_holdout_rows_beat_a_coin_flip_through_the_runtime():
     assert f.height >= 1300
     flat = np.full(len(y), 0.5)
     assert _brier(p, y) < _brier(flat, y) - 0.01
-    # the runtime itself under the card's ceilings (observed 0.21073 / 0.60536 at the 2026-12-15 refit)
+    # the runtime itself under the card's ceilings (observed 0.21073 / 0.60536 at the 2026-12-15 refit; 0.20841 /
+    # 0.60022 once ot_first_team stopped requiring a down of 1-4 and 18 rows' possession order was relabeled)
     assert _brier(p, y) <= 0.2108 and _logloss(p, y) <= 0.6054
     assert _logloss(p, y) < _logloss(flat, y)
     assert _brier(f["wp_before"].to_numpy(), y) > 0.35  # the booster's overtime, for scale
@@ -653,8 +654,9 @@ def test_regulation_timeout_rows_take_the_next_snaps_board():
     # A regulation Timeout row is the same stoppage as an overtime one: filed under the team that called it
     # with the previous row's stale start, the booster read 401762461's "Timeout Western Michigan" at 0:03
     # of a tied fourth quarter at home 0.533 against the next snap's 0.292, and 401761665's "Timeout
-    # Louisiana" at 3:40 at 0.657 against 0.509 (two of the 44 of 3,192 regulation Timeout rows of the 404
-    # reprocessed 2014-25 overtime games more than 0.10 off the next snap). It now takes that snap's board.
+    # Louisiana" at 3:40 at 0.657 against 0.509: two of the 44 regulation Timeout rows, of the 3,192 with a next
+    # snap in the same quarter in the 404 reprocessed 2014-25 overtime games, more than 0.10 off that snap's
+    # board. It now takes the board.
     checked = 0
     for gid in (401762461, 401761665):
         plays = _plays(gid).with_row_index("i")

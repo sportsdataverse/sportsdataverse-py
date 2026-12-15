@@ -179,7 +179,7 @@ def ot_first_scored(columns: Any, keys: Optional[list[str]] = None, inclusive: b
     :func:`ot_first_team`. Rows must be in play order within each group.
 
     Args:
-        columns: The frame's column names (``start.down`` / ``type.text`` are used when present).
+        columns: The frame's column names (``type.text`` is used when present).
         keys: Grouping columns; defaults to ``game_id`` (when present) and ``period``.
         inclusive: Count this row's own score too (an end state).
 
