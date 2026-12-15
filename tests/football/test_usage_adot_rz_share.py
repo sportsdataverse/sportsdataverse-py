@@ -182,6 +182,19 @@ def test_red_zone_shares_are_the_players_count_over_the_team_and_sum_to_at_most_
     # the box's own reconcile checks agree (they were blind to touch_share: team_usage had no touches)
     chk = _shares(game["box"])
     assert chk.n_checked > 0 and chk.n_violations == 0
+    # a box built before the red-zone shares has rz_targets on both sides but no rz_target_share:
+    # not a violation (it has no share to check), while a null share on a new box still is
+    legacy = {
+        **game["box"],
+        "player_usage": [
+            {k: v for k, v in r.items() if k not in ("rz_touch_share", "rz_target_share")}
+            for r in game["box"]["player_usage"]
+        ],
+    }
+    assert _shares(legacy).n_violations == 0
+    nulled = [dict(r) for r in game["box"]["player_usage"]]
+    next(r for r in nulled if r["rz_targets"])["rz_target_share"] = None
+    assert _shares({**game["box"], "player_usage": nulled}).n_violations == 1
 
 
 def test_box_reconcile_checks_the_new_rates_and_catches_a_wrong_one(game):

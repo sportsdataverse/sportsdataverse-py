@@ -828,7 +828,9 @@ def _shares(box: dict[str, Any] | None) -> Any:
             tid = _tid(row.get("pos_team"))
             share, num = _num(row.get(share_col)), _num(row.get(num_col))
             den = _num((totals.get(tid) or {}).get(team_col)) if tid is not None else None
-            if tid is None or num is None or den is None or den == 0:
+            # a box built before share_col existed has its counts but not the share: skip it, as
+            # _rates does; a share that is present but null still fails
+            if share_col not in row or tid is None or num is None or den is None or den == 0:
                 continue
             tally.compare(
                 _RATE_TOL,
