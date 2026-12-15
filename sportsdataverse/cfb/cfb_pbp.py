@@ -6,6 +6,7 @@ import copy
 import html
 import json
 import logging
+import math
 import os
 import re
 import time
@@ -415,6 +416,11 @@ _STATED_YARDS_RE = r"(?i)(no gain)|(loss of )?(-)?(\d+)[\s-]*(?:yds?|yards?)\b(\
 #: A loss stated after the number -- ESPN's 2021+ vendor text, "rush middle for 3 yards loss", "caught
 #: at ARK23, for 1 yard loss", "for a 2 yard loss" -- which the "for N" readers take as a gain.
 _FOR_N_YARDS_LOSS_RE = r"(?i)for (?:a )?(\d+) y(?:ar)?ds? loss"
+# A completion's text up to a lateral that follows the catch (group 1); the lateral's own
+# yards belong to the ball carrier it reached, not the receiver. ESPN also writes "lat. to"
+# (2014+: "for 7 yds to the ND 40 lat. to Jordan Faison for a loss of 1 yard"); the word forms
+# follow ``football.espn_text``'s rush-clause cut.
+_LATERAL_AFTER_CATCH_RE = r"(?is)(complete\b.*?)\s*,?\s*\b(?:lateral(?:s|l?ed)?\b|lat\.).*"
 #: The returner clause with no "for": "Shaun Carney return -2 yards to the AFA10" (2005-2007) and
 #: the vendor template's "#16 M.Beltran, Jr. return 18 yards", whatever the name's shape.
 _RETURN_N_YARDS_RE = r"(?i)\breturn (-?\d+ yards?)\b"
@@ -804,6 +810,7 @@ from sportsdataverse.cfb.cfb_wp_overtime import (
     infer_second_possession as _infer_second,
     ot_drive_ep as _ot_drive_ep,
     ot_drive_rows as _ot_drive_rows,
+    ot_first_scored as _ot_first_scored_expr,
     ot_first_team as _ot_first_team,
     ot_forced_two_point as _ot_forced_two_point,
     ot_possession_over_wp as _ot_possession_over_wp,
@@ -966,6 +973,75 @@ def _required_flag(value: object, key: str) -> bool:
     return flag
 
 
+def _resolved_total_flag(flag: bool | None, spread_available: bool, total: float) -> bool:
+    """``overUnderAvailable`` for an ``odds_override``, never None (ACC-2026-0112).
+
+    An override that says (``flag`` True/False) is taken as is. One that does not (the key missing,
+    None, or a pandas NaN) was left null, and the cfb-raw reprocess passes no key, so the published
+    ``espn_cfb_pbp`` carried the column null in every season. It resolves to True only when a market
+    line was found: a market spread and a total other than the 55.5 default. A market total of exactly
+    55.5 reads False then; a producer that knows passes the key. EPA / WP read ``overUnder`` and
+    ``gameSpread``, never the flag.
+    """
+    if flag is not None:
+        return flag
+    return bool(spread_available) and math.isfinite(float(total)) and float(total) != _DEFAULT_TOTAL
+
+
+def _validated_odds_override(odds_override: object) -> dict:
+    """``CFBPlayProcess``'s ``odds_override``, validated and coerced (its flags read strictly, the total's resolved).
+
+    Raises:
+        ValueError: ``odds_override`` is not a dict, lacks a required key, or carries a flag that does not parse.
+    """
+    if not isinstance(odds_override, dict):
+        raise ValueError(
+            "odds_override must be a dict with keys {gameSpread, overUnder, homeFavorite, gameSpreadAvailable}",
+        )
+    required = {"gameSpread", "overUnder", "homeFavorite", "gameSpreadAvailable"}
+    missing = required.difference(odds_override)
+    if missing:
+        raise ValueError(f"odds_override is missing required keys: {sorted(missing)}")
+    spread_available = _required_flag(odds_override["gameSpreadAvailable"], "gameSpreadAvailable")
+    total = float(odds_override["overUnder"])
+    return {
+        "gameSpread": float(odds_override["gameSpread"]),
+        "overUnder": total,
+        "homeFavorite": _required_flag(odds_override["homeFavorite"], "homeFavorite"),
+        "gameSpreadAvailable": spread_available,
+        "overUnderAvailable": _resolved_total_flag(
+            _optional_flag(odds_override.get("overUnderAvailable"), "overUnderAvailable"),
+            spread_available,
+            total,
+        ),
+    }
+
+
+def _odds_columns(init: dict) -> dict[str, pl.Expr]:
+    """The game's odds model inputs and their availability flags, one value on every play.
+
+    The flags are Boolean and never null (ACC-2026-0112): True only when a market line was found. A None
+    flag raises rather than read as False.
+    """
+    return {
+        "gameSpread": pl.lit(float(np.asarray(init["gameSpread"]).item())).abs(),
+        "homeFavorite": pl.lit(bool(np.asarray(init["homeFavorite"]).item())),
+        "gameSpreadAvailable": pl.lit(
+            _required_flag(init["gameSpreadAvailable"], "gameSpreadAvailable"), dtype=pl.Boolean
+        ),
+        "overUnder": pl.lit(float(np.asarray(init["overUnder"]).item())),
+        "overUnderAvailable": pl.lit(
+            _required_flag(init["overUnderAvailable"], "overUnderAvailable"), dtype=pl.Boolean
+        ),
+    }
+
+
+#: The home team's signed spread (positive when home is favored), from the columns above.
+_HOME_TEAM_SPREAD = (
+    pl.when(pl.col("homeFavorite") == True).then(pl.col("gameSpread")).otherwise(-1 * pl.col("gameSpread"))
+)
+
+
 def _warn_default_total(game_id, odds_source, total) -> None:
     """Warn that a game with a market spread has no market total (R828-3): the total is a default.
 
@@ -1044,6 +1120,17 @@ def _ot_second(play_df, team_col: str):
     )["s"].to_numpy()
 
 
+def _ot_first_scored(play_df, inclusive: bool = False):
+    """Per row: has the period's first team scored on an earlier row (this one too when ``inclusive``)?
+
+    None when the frame lacks the columns. A second-team snap at level after that score is a feed defect
+    the overtime WP values at the tie value (``cfb_wp_overtime.ot_state_impossible``).
+    """
+    if not {"period", "start.pos_team.id", "type.text"}.issubset(play_df.columns):
+        return None
+    return play_df.select(_ot_first_scored_expr(play_df.columns, inclusive=inclusive).alias("s"))["s"].to_numpy()
+
+
 def _ot_forced(play_df):
     """Per row: must a touchdown in this period be followed by a two-point try? None when unknown."""
     if not {"season", "period"}.issubset(play_df.columns):
@@ -1055,9 +1142,13 @@ def _ot_forced(play_df):
 
 
 def _with_ot_second(play_df):
-    """``play_df`` plus ``ot_second_possession`` (the fourth-down and two-point surfaces read it)."""
+    """``play_df`` plus ``ot_second_possession`` and ``ot_first_scored`` (the fourth-down and two-point surfaces read them)."""
     second = _ot_second(play_df, "start.pos_team.id")
-    return play_df if second is None else play_df.with_columns(pl.Series("ot_second_possession", second))
+    if second is None:
+        return play_df
+    out = play_df.with_columns(pl.Series("ot_second_possession", second))
+    first_scored = _ot_first_scored(play_df)
+    return out if first_scored is None else out.with_columns(pl.Series("ot_first_scored", first_scored))
 
 
 def _wp_predict(play_df, model, names, tb_cols, start_cols, end_cols):
@@ -1081,10 +1172,18 @@ def _wp_predict(play_df, model, names, tb_cols, start_cols, end_cols):
     return (
         _adjust_wp(model.predict(DMatrix(tb)), tb, forced=forced).astype(np.float32),
         _adjust_wp(
-            model.predict(DMatrix(start)), start, second=_ot_second(play_df, "start.pos_team.id"), forced=forced
+            model.predict(DMatrix(start)),
+            start,
+            second=_ot_second(play_df, "start.pos_team.id"),
+            forced=forced,
+            first_scored=_ot_first_scored(play_df),
         ).astype(np.float32),
         _adjust_wp(
-            model.predict(DMatrix(end)), end, second=_ot_second(play_df, "end.pos_team.id"), forced=forced
+            model.predict(DMatrix(end)),
+            end,
+            second=_ot_second(play_df, "end.pos_team.id"),
+            forced=forced,
+            first_scored=_ot_first_scored(play_df, inclusive=True),
         ).astype(np.float32),
     )
 
@@ -1609,6 +1708,7 @@ def _apply_wp_derivation(play_df, wp_before_raw, wp_touchback_raw, wp_after_raw,
     # and the next real row has a board of its own: _next back-fills nulls, so without this a row
     # before a board-less row would borrow a later row's board but restate it for the next row's team
     lead_has_board = _next(pl.col(wb).is_not_null(), t == "Timeout")
+    ot_period = (pl.col("period") >= 5).fill_null(False) if "period" in play_df.columns else pl.lit(False)
 
     return (
         play_df.with_columns(
@@ -1637,6 +1737,33 @@ def _apply_wp_derivation(play_df, wp_before_raw, wp_touchback_raw, wp_after_raw,
             .then(pl.when(team == td_end).then(td_wp_after).otherwise(1 - td_wp_after))
             .when(penalty_before_kick & kick_team.is_not_null())
             .then(kick_board)
+            .otherwise(pl.col(wb))
+            .alias(wb),
+        )
+        .with_columns(
+            # ACC-0304: an overtime Timeout row is filed under whichever team called it, with the
+            # start state of the row before, so the overtime rules value a stale, often impossible
+            # state: 401677087's three "Timeout San José State" rows before the first overtime snap
+            # read 0.94 / 0.89 / 0.92 between a 0.50 horn and a 0.51 first snap (27 of 281 overtime
+            # Timeout rows in 2014-25 sat more than 0.10 off the next snap's board). The row is a
+            # stoppage: it takes the next real snap's board in its period, restated for its team. Its
+            # WPA stays 0 (wp_after = wp_before below) and the chain already reads past it.
+            pl.when(
+                (t == "Timeout")
+                & ot_period
+                & lead_has_board
+                & lead_same_stretch
+                & lead_team.is_not_null()
+                & team.is_not_null()
+            )
+            .then(
+                pl.when(lead_team == team)
+                .then(_next(pl.col(wb), t == "Timeout"))
+                .otherwise(1 - _next(pl.col(wb), t == "Timeout"))
+            )
+            # A game in progress whose newest row is that Timeout has no next snap yet and keeps the row's
+            # own value until it posts: ESPN usually stamps the Timeout with the coming snap's start state
+            # (the previous snap's board is further off: > 0.10 on 57 of 252 such 2014-25 rows).
             .otherwise(pl.col(wb))
             .alias(wb),
         )
@@ -3937,6 +4064,27 @@ _ENFORCED_FROM_RE = r"yards? from (\w+?\d+) to "
 _NO_PLAY_TEXT = r"(?i)\bno play\b"
 
 
+def _fumble_recovery_pick() -> pl.Expr:
+    """A pass ESPN typed a fumble recovery whose text says it was intercepted (the returner fumbled).
+
+    It is an interception and an attempt, never a completion: "C.Del Rio-Wilson pass intercepted by
+    #30 D.Lunan ... fumbled by #30 D.Lunan" (401761640491). Returns a Boolean expression that is never
+    null (``completion`` negates it).
+    """
+    return (
+        pl.col("type.text").is_in(
+            [
+                "Fumble Recovery (Opponent)",
+                "Fumble Recovery (Opponent) Touchdown",
+                "Fumble Recovery (Own)",
+                "Fumble Recovery (Own) Touchdown",
+            ]
+        )
+        & (pl.col("pass") == True)
+        & _ruling_text().str.contains("(?i)pass intercepted")
+    ).fill_null(False)
+
+
 def _erase_no_play_snap(play_df: pl.DataFrame) -> pl.DataFrame:
     """A snap ESPN ruled NO PLAY but typed as a play is no rush, completion or attempt, and gains nothing.
 
@@ -4121,12 +4269,13 @@ class CFBPlayProcess(object):
                 core-odds endpoint or fall back to defaults. Validated + coerced here.
                 An optional ``overUnderAvailable`` key says whether ``overUnder`` is a
                 market total (True/False, ``"true"``/``"false"``/``"1"``/``"0"``, or
-                None; anything else raises ``ValueError``). A missing key means UNKNOWN:
-                the payload value and the play column are null, never a guess, because a
-                producer that filled 55.5 itself cannot say so without the key. EPA / WP
-                are unchanged by the flag. External overrides should carry it; a rebuild
-                of a game whose total was defaulted passes ``overUnderAvailable=False``
-                and warns.
+                None; anything else raises ``ValueError``). Without it (missing, None or
+                a pandas NaN) it resolves to True only for a market spread with a total
+                other than the 55.5 default, so the payload value and the play column are
+                never null; a market total of exactly 55.5 then reads False, so a
+                producer that knows passes the key. EPA / WP are unchanged by the flag. A
+                rebuild of a game whose total was defaulted passes
+                ``overUnderAvailable=False`` and warns.
             game_roster: optional pre-fetched game roster (the list of athlete
                 records from :func:`~sportsdataverse.cfb.cfb_game_rosters.espn_cfb_game_rosters`,
                 or the ``{"data": [...]}`` wrapper). Used by ``__attach_player_ids``
@@ -4155,26 +4304,12 @@ class CFBPlayProcess(object):
         Attributes:
             odds_source: provenance of the resolved spread —
                 "summary_pickcenter" | "core_odds_api" | "default" | "injected".
-            overUnderAvailable: False when ``overUnder`` is the 55.5 default rather than a
-                market total, None when an ``odds_override`` did not say (also a payload
-                key and a play column, R837-2, R895-1).
+            overUnderAvailable: True only when ``overUnder`` is a market total, False when
+                it is the 55.5 default; never None (also a payload key and a play column,
+                R837-2, ACC-2026-0112).
         """
         if odds_override is not None:
-            if not isinstance(odds_override, dict):
-                raise ValueError(
-                    "odds_override must be a dict with keys {gameSpread, overUnder, homeFavorite, gameSpreadAvailable}",
-                )
-            required = {"gameSpread", "overUnder", "homeFavorite", "gameSpreadAvailable"}
-            missing = required.difference(odds_override)
-            if missing:
-                raise ValueError(f"odds_override is missing required keys: {sorted(missing)}")
-            odds_override = {
-                "gameSpread": float(odds_override["gameSpread"]),
-                "overUnder": float(odds_override["overUnder"]),
-                "homeFavorite": _required_flag(odds_override["homeFavorite"], "homeFavorite"),
-                "gameSpreadAvailable": _required_flag(odds_override["gameSpreadAvailable"], "gameSpreadAvailable"),
-                "overUnderAvailable": _optional_flag(odds_override.get("overUnderAvailable"), "overUnderAvailable"),
-            }
+            odds_override = _validated_odds_override(odds_override)
         self.gameId = int(gameId)
         # self.logger = logger
         self.ran_pipeline = False
@@ -4384,15 +4519,16 @@ class CFBPlayProcess(object):
         )
         # before the size guards, which would otherwise read a feed's repeated snapshots as corruption
         pbp_txt["plays"] = _drop_feed_snapshot_copies(pbp_txt["plays"])
-        if (len(pbp_txt["plays"]) < 50) and (
+        n_plays = len(pbp_txt["plays"])
+        if (n_plays < 50 or n_plays > 500) and (
             pbp_txt.get("header").get("competitions")[0].get("status").get("type").get("completed") == True
         ):
-            logger.debug(f"{self.gameId}: appear to be too few plays ({len(pbp_txt['plays'])}) for a completed game")
-            return pbp_txt
-        if (len(pbp_txt["plays"]) > 500) and (
-            pbp_txt.get("header").get("competitions")[0].get("status").get("type").get("completed") == True
-        ):
-            logger.debug(f"{self.gameId}: appear to be too many plays ({len(pbp_txt['plays'])}) for a completed game")
+            many = "many" if n_plays > 500 else "few"
+            logger.debug(f"{self.gameId}: appear to be too {many} plays ({n_plays}) for a completed game")
+            # the game gets no EPA / WP, but its plays still say which line it had (ACC-2026-0112)
+            pbp_txt["plays"] = (
+                pbp_txt["plays"].with_columns(**_odds_columns(init)).with_columns(homeTeamSpread=_HOME_TEAM_SPREAD)
+            )
             return pbp_txt
         # Sparse old games can omit nested per-play objects entirely: pd.json_normalize
         # only emits a `start.*`/`end.*`/`period.*`/`clock.*`/`type.*` column when at least
@@ -4473,17 +4609,9 @@ class CFBPlayProcess(object):
                 awayTeamAbbrev=pl.lit(str(init["awayTeamAbbrev"])),
                 homeTeamNameAlt=pl.lit(str(init["homeTeamNameAlt"])),
                 awayTeamNameAlt=pl.lit(str(init["awayTeamNameAlt"])),
-                gameSpread=pl.lit(float(np.asarray(init["gameSpread"]).item())).abs(),
-                homeFavorite=pl.lit(bool(np.asarray(init["homeFavorite"]).item())),
-                gameSpreadAvailable=pl.lit(init["gameSpreadAvailable"]),
-                overUnder=pl.lit(float(np.asarray(init["overUnder"]).item())),
-                overUnderAvailable=pl.lit(init["overUnderAvailable"], dtype=pl.Boolean),
+                **_odds_columns(init),
             )
-            .with_columns(
-                homeTeamSpread=pl.when(pl.col("homeFavorite") == True)
-                .then(pl.col("gameSpread"))
-                .otherwise(-1 * pl.col("gameSpread")),
-            )
+            .with_columns(homeTeamSpread=_HOME_TEAM_SPREAD)
             .with_columns(
                 pl.col("period.number").cast(pl.Int32),
                 # Clock is always "MM:SS" → exactly 2 fields. Polars 1.x deprecated
@@ -5856,8 +5984,7 @@ class CFBPlayProcess(object):
                 # a rebuild of a default-odds game is still a default-odds game (R828-2)
                 _warn_default_odds(self.gameId, self.odds_source, self.gameSpread, self.overUnder)
             elif self.overUnderAvailable is False:
-                # and a rebuild of a defaulted total is still a defaulted total (R837-2); None (an
-                # override that does not say) is unknown, not a default (R895-1)
+                # and a rebuild of a defaulted total is still a defaulted total (R837-2)
                 _warn_default_total(self.gameId, self.odds_source, self.overUnder)
             return {
                 "gameSpread": self.gameSpread,
@@ -6331,7 +6458,14 @@ class CFBPlayProcess(object):
                     )
                     .or_(
                         (pl.col("type.text") == "Fumble Recovery (Opponent) Touchdown").and_(
-                            pl.col("text").str.contains(r"(?i)pass complete|pass incomplete"),
+                            pl.col("text").str.contains(r"(?i)pass complete|pass incomplete|pass intercepted"),
+                        ),
+                    )
+                    # a strip-sack returned for a score is a pass play, as it is on every other
+                    # fumble type (2011: 312460025139 and 312462638135 were neither pass nor sack)
+                    .or_(
+                        (pl.col("type.text") == "Fumble Recovery (Opponent) Touchdown").and_(
+                            pl.col("text").str.contains("(?i)sacked"),
                         ),
                     )
                     .or_(
@@ -6649,6 +6783,13 @@ class CFBPlayProcess(object):
         _scored_td = (pl.col("td_play") == True) & (pl.col("scoringPlay") == True)  # noqa: E712
         offence_scored_td = _scored_td & (_margin_change >= 6)
         defence_scored_td = _scored_td & (_margin_change <= -6)
+        # ESPN's scorer (end.team, as scoringPlays[] credits it) is the snap team; a frame without
+        # the team ids (a unit test's slice) has no scorer to read
+        _scorer_is_snap_team = (
+            pl.col("end.team.id").cast(pl.Int64) == pl.col("start.team.id").cast(pl.Int64)
+            if {"end.team.id", "start.team.id"} <= set(play_df.columns)
+            else pl.lit(False)
+        )
         # --------------------------------------------------
         # --- Legacy / pre-2014 ESPN label normalization ----
         # These raw labels appear only in older seasons (verified 2004-2013); every
@@ -7014,6 +7155,26 @@ class CFBPlayProcess(object):
                     & pl.col("type.text").is_in(
                         ["Rush", "Pass Completion", "Pass Reception", "Pass", "Sack", "Fumble Recovery (Own)"]
                     )
+                )
+                .then(pl.lit("Fumble Recovery (Own) Touchdown"))
+                # An interception the offense got back and took in: "Stephen Calvert pass
+                # intercepted for a TD Lee Moses return for 15 yds for a TD Lee Moses fumbled,
+                # recovered by Liber Khaleb Coleman, return for 21 yds" (401013365). ESPN types it
+                # an interception return, so the passer's own team's seven landed as the
+                # defense's; ESPN's scorer (end.team, as scoringPlays[] credits it) is the snap
+                # team. The interception stays on the passer (int reads it from the text).
+                .when(
+                    (pl.col("scoringPlay") == True)  # noqa: E712
+                    & pl.col("type.text").is_in(
+                        [
+                            "Pass Interception Return",
+                            "Pass Interception Return Touchdown",
+                            "Interception Return",
+                            "Interception Return Touchdown",
+                        ]
+                    )
+                    & _scorer_is_snap_team
+                    & pl.col("text").str.contains(r"(?i)intercept.*fumbl")
                 )
                 .then(pl.lit("Fumble Recovery (Own) Touchdown"))
                 .otherwise(pl.col("type.text"))
@@ -7505,7 +7666,10 @@ class CFBPlayProcess(object):
                 .then(True)
                 .otherwise(False),
                 # --- Interceptions ------
-                int=pl.col("type.text").is_in(["Interception Return", "Interception Return Touchdown"]),
+                # A pick whose returner then fumbled, typed a fumble recovery, is an interception
+                # too, and not a completion below (2005 and 2025: 19 rows booked a completion)
+                int=pl.col("type.text").is_in(["Interception Return", "Interception Return Touchdown"])
+                | _fumble_recovery_pick(),  # also the pick fumbled back into the passer's own TD (401013365)
                 int_td=pl.col("type.text").is_in(["Interception Return Touchdown"]),
                 # --- Pass Completions, Attempts and Targets -------
                 # each type arm needs ``pass``: a run ``_type_espn_scored_rows`` retyped "Passing Touchdown"
@@ -7539,7 +7703,8 @@ class CFBPlayProcess(object):
                         )
                     )
                     .and_(pl.col("pass") == True)
-                    .and_(pl.col("text").str.contains("(?i)sacked") == False),
+                    .and_(pl.col("text").str.contains("(?i)sacked") == False)
+                    .and_(~_fumble_recovery_pick()),
                 )
                 .then(True)
                 .when(
@@ -8046,6 +8211,10 @@ class CFBPlayProcess(object):
         # clause booked it as receiving / rushing yards (O3). The guards still read the
         # whole text, so the "intercepted" -> 0 branches below still fire.
         _gain_text = _espn_text.before_turnover("cleaned_text")
+        # The receiver's own gain ends at a lateral after the catch: "complete to X ... for 12
+        # yards to the UTEP37 lateral to Y for 3 yards loss" read the lateral's "3 yards loss"
+        # as the catch's (401757309896: -3 for a 12-yard catch).
+        _catch_text = _gain_text.str.replace(_LATERAL_AFTER_CATCH_RE, "${1}")
         # A run's stated loss is read up to the turnover first, and past it only when the text
         # carries it nowhere else: 2023 files some fumbled runs twice ("run for 7 yds ... fumbled,
         # ... rush middle for 7 yards loss ..."), the loss only in the second copy (43 rows).
@@ -8145,25 +8314,26 @@ class CFBPlayProcess(object):
             yds_receiving=pl.when(
                 (pl.col("pass") == True)
                 .and_(pl.col("cleaned_text").str.contains(r"(?i)complete to"))
-                .and_(pl.col("cleaned_text").str.contains(r"(?i)for no gain")),
+                .and_(_catch_text.str.contains(r"(?i)for no gain")),
             )
             .then(0)
             .when(
                 (pl.col("pass") == True)
                 .and_(pl.col("cleaned_text").str.contains(r"(?i)complete to"))
-                .and_(pl.col("cleaned_text").str.contains(r"(?i)for a loss of")),
+                # "for loss of 6 yds" (no "a") is a loss too, as on the rush side
+                .and_(_catch_text.str.contains(r"(?i)for (?:a )?loss of")),
             )
-            .then(-1 * _gain_text.str.extract(r"(?i)for a loss of (\d+)").cast(pl.Int32))
+            .then(-1 * _catch_text.str.extract(r"(?i)for (?:a )?loss of (\d+)").cast(pl.Int32))
             .when(
                 (pl.col("pass") == True)
                 .and_(pl.col("cleaned_text").str.contains(r"(?i)complete to"))
                 # up to the turnover only: a review's "(Original Play: ... pass complete ... for 3
                 # yards loss)" after a sack's fumble is not this play's catch (401856783)
-                .and_(_gain_text.str.contains(_FOR_N_YARDS_LOSS_RE)),
+                .and_(_catch_text.str.contains(_FOR_N_YARDS_LOSS_RE)),
             )
-            .then(-1 * _gain_text.str.extract(_FOR_N_YARDS_LOSS_RE).cast(pl.Int32))
+            .then(-1 * _catch_text.str.extract(_FOR_N_YARDS_LOSS_RE).cast(pl.Int32))
             .when((pl.col("pass") == True).and_(pl.col("cleaned_text").str.contains(r"(?i)complete to")))
-            .then(_gain_text.str.extract(r"(?i)for (-?\d+)").cast(pl.Int32))
+            .then(_catch_text.str.extract(r"(?i)for (-?\d+)").cast(pl.Int32))
             .when(
                 (pl.col("pass") == True).and_(
                     pl.col("cleaned_text").str.contains(
@@ -8284,9 +8454,15 @@ class CFBPlayProcess(object):
             .when((pl.col("punt") == True).and_(pl.col("punt_blocked") == True))
             .then(_signed_yards(pl.col("text").str.extract(r"(?i)return\s+for (.+)"), before_fumble=True))
             .otherwise(None),
-            # "return for 3 yds" (2014+) and "returned for a 33 yard touchdown" (2004-06)
+            # "return for 3 yds" (2014+) and "returned for a 33 yard touchdown" (2004-06), read after
+            # the fumble: an interception or punt return before it is not the fumble's return
+            # ("pass intercepted by X, returned for 19 yards, fumbled by X ..." returned nothing)
             yds_fumble_return=pl.when((pl.col("fumble_vec") == True).and_(pl.col("kickoff_play") == False))
-            .then(_signed_yards(pl.col("text").str.extract(r"(?i)return(?:ed)?\s+for (.+)")))
+            .then(
+                pl.when(pl.col("text").str.contains("(?i)fumbl"))
+                .then(_signed_yards(pl.col("text").str.extract(r"(?is)fumbl.*?return(?:ed)?\s+for (.+)")))
+                .otherwise(_signed_yards(pl.col("text").str.extract(r"(?i)return(?:ed)?\s+for (.+)")))
+            )
             .otherwise(None),
             # The first number after "sacked" is the YARDLINE in 2004-2007 text --
             # "sacked by Pierre Bell at the ECaro 48 for a loss of 8 yards" -- so the
@@ -9163,6 +9339,9 @@ class CFBPlayProcess(object):
                         _ruling_text().str.extract(r"(?i)\blaterals?(?: back)? to (?:#\d+\s+)?(.{1,30})", 1),
                         _ruling_text().str.extract(r"(?i)^(.{1,40}?) took lateral\b", 1),
                     )
+                    # the name ends at the clause after it: "lateral to #2 N.Amachree, End Of Play"
+                    # (401866410), "lateral to WKU for 0 yards" (401864432, a team placeholder)
+                    .str.replace(r"(?:(?i:\s+for\b|\s+to the\b)|,\s*(?:End\b|[a-z\d])|,\s*$).*$", "")
                     .str.replace(r"(?i)\s+(?:touchdown|fumbled?)\b.*$", "")
                     .str.replace(r"\s*\(.*$", "")
                     # a placeholder, not a player: "lateral to N/A", "lateral to Team", "lateral to WKU"

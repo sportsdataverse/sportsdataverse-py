@@ -696,7 +696,8 @@ class DefaultOddsWarning(UserWarning):
     It also fires when the spread is a market line but the total is not (``gameSpreadAvailable``
     True, ``overUnderAvailable`` False): the default total feeds the fourth-down decision surface's
     implied team totals. The ``overUnderAvailable`` play column records that case per game, and an
-    ``odds_override`` rebuild that carries ``overUnderAvailable=False`` warns again.
+    ``odds_override`` rebuild whose total is not a market one warns again: one that carries
+    ``overUnderAvailable=False``, or one without the key whose total is the 55.5 default.
 
     Example:
         Strict mode for a producer::

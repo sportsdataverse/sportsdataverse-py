@@ -70,6 +70,17 @@ jobs:
           # A command-line -W outranks pytest.ini's filterwarnings, so the two known kloppy notices
           # (its unclosed spool buffer, see pytest.ini, and its StatsBomb license notice) are re-ignored after it.
           uv run --frozen pytest --maxfail=10 -rN -W default -W "ignore:Unclosed file <kloppy.infra.io.buffered_stream.BufferedStream:ResourceWarning" -W "ignore::UserWarning:kloppy._providers.statsbomb" 2>&1 | tee pytest-live.log
+      - name: CFB release cards vs the bundle (live)
+        # The cfb_model_artifacts release (read by cfbfastR) must carry the boosters, cards and gate
+        # records sdv-py bundles. The PR guard compares against a pin; this compares against the
+        # release itself, so a publish that moved the release away from the pin fails here, in its
+        # own step. Fix: docs/docs/architecture/model-lineage.md, "Publishing a CFB model".
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }} # read only: gh release view / download
+        run: |
+          set -o pipefail
+          uv run --frozen python tools/cfb_release_cards.py check --live | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Run example notebooks (nbmake)
         # !cancelled(): run even when the live tests failed, so a drift week still gets the notebook signal.
         if: ${{ !cancelled() }}

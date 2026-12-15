@@ -76,7 +76,7 @@ A player's game log in one division: one row per game played, with that game's w
 |---|---|---|
 | `player_id` | Int64 | TPBL player id (key space: TPBL players; one per person across seasons and teams): the {player_id} of the player routes. Not the GoHoops person id and not the roster id. |
 | `gohoops_person_id` | Int64 | GoHoops person id (key space: GoHoops persons; one per human). Not the TPBL player id and not the roster id. |
-| `gohoops_roster_id` | Int64 | GoHoops roster id (key space: GoHoops rosters = one player registered with one squad in one season; it changes when the player changes season or team). His roster in the division: join tpbl_box_players to tpbl_roster on it. Not the TPBL player id and not the person id. |
+| `gohoops_roster_id` | Int64 | GoHoops roster id (key space: GoHoops rosters = one player registered with one squad in one season; it changes when the player changes season or team). Their roster in the division: join tpbl_box_players to tpbl_roster on it. Not the TPBL player id and not the person id. |
 | `player` | String | Player name (Traditional Chinese, or a transliteration for foreign players). |
 | `division_id` | Int64 | TPBL division id (key space: TPBL divisions, one competition phase of one season; 1, 2, 5, 6, 7 = 2024-25, 8, 9, 11, 12, 35 = 2025-26, 655, 656 = 2026-27): the {division_id} of every division route. The division asked for. Not the GoHoops division id. |
 | `gohoops_division_id` | Int64 | GoHoops division id (key space: GoHoops divisions; e.g. 64 = the 2024-25 preseason, 65 = the 2024-25 regular season). Not the TPBL division id. |

@@ -22,8 +22,11 @@ nflverse frame).  Kickoffs have their EP model features substituted
 (the season's rule touchback `yardline_100`, `down=1`, `ydstogo=10`)
 before EP scoring and down-NA plays (PATs, two-point conversions) are
 scored on their own spot as 1st-and-10 — see
-`_apply_feature_substitution`.  Overtime `wp` / `vegas_wp` come
-from nflfastR's rule-aware overtime model (`_apply_ot_wp_overlay`).
+`_apply_feature_substitution`.  Regulation tries and kickoffs get
+nflfastR's try and kickoff `wp` / `vegas_wp` (the other team's, or the
+receiving team's, first snap after them; `_apply_try_kickoff_wp_overlay`),
+and overtime `wp` / `vegas_wp` come from nflfastR's rule-aware overtime
+model (`_apply_ot_wp_overlay`).
 
 The orchestrator is idempotent: stale `ep` / `epa` / `wp` / `wpa` /
 `cp` / `cpoe` / xYAC columns are recomputed on each call.

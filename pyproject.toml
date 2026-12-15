@@ -624,6 +624,7 @@ files = [
     "sportsdataverse/nfl/nfl_availability.py",
     "sportsdataverse/nfl/nfl_draft_model.py",
     "sportsdataverse/nfl/nfl_fourth_down.py",
+    "sportsdataverse/nfl/_nfl_fourth_down_ot.py",
     "sportsdataverse/nfl/nfl_gamescript.py",
     "sportsdataverse/nfl/nfl_kicker_rating.py",
     "sportsdataverse/nfl/nfl_player_war.py",

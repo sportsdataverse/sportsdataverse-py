@@ -494,6 +494,8 @@ loaders:
   min_season: 2004
   example_args:
     seasons: 2024
+  id_int64:
+  - player_id
   post_hook: sportsdataverse.football._usage_split:_usage_players_post_hook
   post_hook_columns:
     rush_epa: Float64
@@ -513,7 +515,7 @@ loaders:
   base: sdv_releases
   url: espn_cfb_usage_position_groups/usage_position_groups_{season}.parquet
   tag: espn_cfb_usage_position_groups
-  min_season: 2004
+  min_season: 2014
   example_args:
     seasons: 2024
   post_hook: sportsdataverse.football._usage_split:_usage_position_groups_post_hook
@@ -529,25 +531,27 @@ loaders:
     team_rz_targets: Int64
     rz_touch_share: Float64
     rz_target_share: Float64
-  notes: "Needs ESPN play participants: rows exist only for seasons whose play-by-play carried player positions."
+  notes: "Needs ESPN play participants with player positions, so the release starts in 2014."
 - fn: load_cfb_usage_tackles
   league: cfb
   base: sdv_releases
   url: espn_cfb_usage_tackles/usage_tackles_{season}.parquet
   tag: espn_cfb_usage_tackles
-  min_season: 2004
+  min_season: 2014
   example_args:
     seasons: 2024
-  notes: "Needs ESPN play participants (tackler / assist ids); a season without them has no rows, and position_group is null when no participant carried a position."
+  id_int64:
+  - player_id
+  notes: "Needs ESPN play participants (tackler / assist ids), so the release starts in 2014; position_group is null when no participant carried a position."
 - fn: load_cfb_usage_position_group_tackles
   league: cfb
   base: sdv_releases
   url: espn_cfb_usage_position_group_tackles/usage_position_group_tackles_{season}.parquet
   tag: espn_cfb_usage_position_group_tackles
-  min_season: 2004
+  min_season: 2014
   example_args:
     seasons: 2024
-  notes: "Needs ESPN play participants with player positions; a season without them has no rows."
+  notes: "Needs ESPN play participants with player positions, so the release starts in 2014."
 - fn: load_cfb_usage_teams
   league: cfb
   base: sdv_releases
@@ -577,6 +581,8 @@ loaders:
   min_season: 2004
   example_args:
     seasons: 2024
+  id_int64:
+  - player_id
 - fn: load_cfb_usage_st_punters
   league: cfb
   base: sdv_releases
@@ -585,6 +591,8 @@ loaders:
   min_season: 2004
   example_args:
     seasons: 2024
+  id_int64:
+  - player_id
 - fn: load_cfb_usage_st_returners
   league: cfb
   base: sdv_releases
@@ -593,14 +601,19 @@ loaders:
   min_season: 2004
   example_args:
     seasons: 2024
+  id_int64:
+  - player_id
 - fn: load_cfb_usage_st_blocks
   league: cfb
   base: sdv_releases
   url: espn_cfb_usage_st_blocks/usage_st_blocks_{season}.parquet
   tag: espn_cfb_usage_st_blocks
-  min_season: 2004
+  min_season: 2008
   example_args:
     seasons: 2024
+  id_int64:
+  - player_id
+  notes: "Published from 2008: earlier play-by-play carries no block participants."
 - fn: load_cfb_usage_st_team
   league: cfb
   base: sdv_releases
@@ -2538,7 +2551,7 @@ loaders:
 # ESPN NFL usage leaderboards + team / coach tendencies (sportsdataverse.football
 # usage_box / tendencies, built by nfl-data). Docs metadata only: NFL loaders are
 # hand-written in nfl_loaders.py (NFL is not in _GENERATED_LOADER_LEAGUES) and a
-# missing season raises NoDataError there. Per-tag coverage as published 2026-09-15
+# missing season raises NoDataError there. Per-tag coverage as published 2026-12-15
 # is in each entry's notes.
 - fn: load_nfl_usage_players
   league: nfl
@@ -2549,7 +2562,7 @@ loaders:
   min_season: 2002
   example_args:
     seasons: 2024
-  notes: "2005 has no asset: ESPN's 2005 NFL feed carries no play text, so no usage rows exist for it. position_group is null before 2014, when the feed starts carrying participant positions. A season with no asset raises NoDataError."
+  notes: "Published 2002-2026. position_group is null before 2014, when the feed starts carrying participant positions. A season with no asset raises NoDataError."
 - fn: load_nfl_usage_position_groups
   league: nfl
   base: sdv_releases
@@ -2589,7 +2602,7 @@ loaders:
   min_season: 2002
   example_args:
     seasons: 2024
-  notes: "Published 2002-2026 (2005 is built from ESPN's play-text-less 2005 feed, so it is thin). A season with no asset raises NoDataError."
+  notes: "Published 2002-2026. A season with no asset raises NoDataError."
 - fn: load_nfl_usage_drive_scripting
   league: nfl
   base: sdv_releases
@@ -2599,7 +2612,7 @@ loaders:
   min_season: 2002
   example_args:
     seasons: 2024
-  notes: "Published 2002-2026 (2005 is thin: ESPN's 2005 feed carries no play text). A season with no asset raises NoDataError."
+  notes: "Published 2002-2026. A season with no asset raises NoDataError."
 - fn: load_nfl_usage_st_kickers
   league: nfl
   base: sdv_releases
@@ -2609,7 +2622,7 @@ loaders:
   min_season: 2002
   example_args:
     seasons: 2024
-  notes: "No asset for 2005-2007 (2005 has no play text upstream); a season with no asset raises NoDataError."
+  notes: "Published 2002-2026; a season with no asset raises NoDataError."
 - fn: load_nfl_usage_st_punters
   league: nfl
   base: sdv_releases
@@ -2619,7 +2632,7 @@ loaders:
   min_season: 2002
   example_args:
     seasons: 2024
-  notes: "No asset for 2005-2007 (2005 has no play text upstream); a season with no asset raises NoDataError."
+  notes: "Published 2002-2026; a season with no asset raises NoDataError."
 - fn: load_nfl_usage_st_returners
   league: nfl
   base: sdv_releases
@@ -2629,7 +2642,7 @@ loaders:
   min_season: 2002
   example_args:
     seasons: 2024
-  notes: "No asset for 2005-2007 (2005 has no play text upstream); a season with no asset raises NoDataError."
+  notes: "Published 2002-2026; a season with no asset raises NoDataError."
 - fn: load_nfl_usage_st_blocks
   league: nfl
   base: sdv_releases
@@ -2639,7 +2652,7 @@ loaders:
   min_season: 2002
   example_args:
     seasons: 2024
-  notes: "Published from 2007 (no block participants earlier); a season with no asset raises NoDataError."
+  notes: "Published from 2005 (no block participants earlier); a season with no asset raises NoDataError."
 - fn: load_nfl_usage_st_team
   league: nfl
   base: sdv_releases
@@ -2649,7 +2662,7 @@ loaders:
   min_season: 2002
   example_args:
     seasons: 2024
-  notes: "Published 2002-2026 (2005 is thin: ESPN's 2005 feed carries no play text). A season with no asset raises NoDataError."
+  notes: "Published 2002-2026. A season with no asset raises NoDataError."
 - fn: load_nfl_team_tendencies
   league: nfl
   base: sdv_releases
@@ -2659,7 +2672,7 @@ loaders:
   min_season: 2002
   example_args:
     seasons: 2024
-  notes: "Published 2002-2026 (2005 is thin: ESPN's 2005 feed carries no play text). A season with no asset raises NoDataError."
+  notes: "Published 2002-2026. A season with no asset raises NoDataError."
 - fn: load_nfl_coach_tendencies
   league: nfl
   base: sdv_releases
@@ -2669,7 +2682,7 @@ loaders:
   min_season: 2002
   example_args:
     seasons: 2024
-  notes: "One row per (season, team, head coach). The coach comes from the nflverse schedule (home_coach / away_coach) per game, so a midseason change splits the season between both coaches; role is always \"HC\". Published 2002-2026 (2005 is thin). A season with no asset raises NoDataError."
+  notes: "One row per (season, team, head coach). The coach comes from the nflverse schedule (home_coach / away_coach) per game, so a midseason change splits the season between both coaches; role is always \"HC\". Published 2002-2026. A season with no asset raises NoDataError."
 - fn: load_nfl_coach_careers
   league: nfl
   base: sdv_releases

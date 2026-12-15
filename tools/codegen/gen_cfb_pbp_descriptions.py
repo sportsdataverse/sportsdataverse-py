@@ -119,10 +119,12 @@ STATIC: dict[str, str] = {
     "pos_score_diff_end": "Score differential from the possessing team's perspective at the end of the play.",
     # --- betting inputs ----------------------------------------------------
     "gameSpread": "Point spread used as an input to the win-probability model.",
-    "gameSpreadAvailable": "True when a spread was available for the game.",
+    "gameSpreadAvailable": (
+        "True when gameSpread / homeFavorite are a market line, False when no line was found and they are the neutral default model inputs."
+    ),
     "overUnder": "Over/under total used as a model input.",
     "overUnderAvailable": (
-        "False when overUnder is the 55.5 default (the line had a spread and no total), True for a market total; null when an odds_override did not say. Absent from releases built before the column existed."
+        "True when overUnder is a market total, False when it is the 55.5 default model input (no line, or a spread with no total); never null. An odds_override without the flag reads a market total of exactly 55.5 as False. Null in releases built before 2026-12-15, absent from releases built before the column existed."
     ),
     "homeFavorite": "True when the home team was favored by the spread.",
     # --- game / clock metadata --------------------------------------------

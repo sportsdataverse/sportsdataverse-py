@@ -25,6 +25,7 @@ stay 1-based as in R and are shifted where they index an array; the score index 
 from __future__ import annotations
 
 import warnings
+from collections.abc import Sequence
 from functools import lru_cache
 from pathlib import Path
 from typing import NamedTuple, Optional
@@ -392,6 +393,16 @@ def fg_make_prob(season: np.ndarray, roof: np.ndarray, yardline_100: np.ndarray)
     return out
 
 
+def pat_make_prob(season: np.ndarray, roof: Sequence[Optional[str]]) -> np.ndarray:
+    """``make_pat_prob`` of ``add_wp_variables()``: a one point kick is a field goal from the 15 since 2015, the 2 before.
+
+    A missing season has no spot, so its make probability is NaN (R's ``fifelse()`` keeps the NA).
+    """
+    with np.errstate(invalid="ignore"):
+        pat_spot = np.where(season >= PAT_FIRST_SEASON_FROM_15, 15.0, np.where(np.isnan(season), np.nan, 2.0))
+    return fg_make_prob(season, roof, pat_spot)
+
+
 def ot_possession_number(df: pl.DataFrame, *, prefer_fixed_drive: bool = False) -> np.ndarray:
     """``ot_possession_number()``: possession number of each overtime row (NaN outside overtime).
 
@@ -623,12 +634,14 @@ def _not_null(df: pl.DataFrame, col: str) -> pl.Expr:
     return pl.col(col).is_not_null() if col in df.columns else pl.lit(False)
 
 
-def _try_kinds(df: pl.DataFrame) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """The kickoff, one point try and two point try rows as ``add_wp_variables`` finds them.
+def _try_kind_exprs(df: pl.DataFrame) -> tuple[pl.Expr, pl.Expr, pl.Expr]:
+    """The kickoff, one point try and two point try rows of :func:`_try_kinds`, as boolean expressions.
 
-    While scoring WP nflfastR briefly sets ``kickoff_attempt = 1`` on the row before a re-kicked
-    kickoff (``helper_add_nflscrapr_mutations.R``) and restores it afterward; the published flag,
-    which is what this reads, is the restored one.
+    A missing value is ``False`` (R's ``which()``); a row can be both a one and a two point try here.
+    nflfastR's try text and try result tests carry no down guard. Here they need a row without a down:
+    on nflverse's play-by-play no row with a down matches them (1999-2025), but ESPN's text folds the
+    try into the touchdown row ("... TOUCHDOWN.M.Prater extra point is GOOD"), which
+    :func:`~sportsdataverse.nfl.espn_nfl_pbp_nflverse` keeps as the touchdown's ``desc``.
     """
     kick_att = (
         pl.col("kickoff_attempt").cast(pl.Float64)
@@ -636,23 +649,27 @@ def _try_kinds(df: pl.DataFrame) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
         else pl.lit(None, dtype=pl.Float64)
     )
     play_type = pl.col("play_type").cast(pl.Utf8) if "play_type" in df.columns else pl.lit(None, dtype=pl.Utf8)
-    pat_formation = (kick_att == 0) & ~_contains(df, "desc", "Onside Kick") & pl.col("down").is_null()
-    pat = (
-        (pat_formation & _contains(df, "desc", "Kick formation"))
-        | _contains(df, "desc", "extra point")
-        | _not_null(df, "extra_point_result")
+    no_down = pl.col("down").is_null()
+    pat_formation = (kick_att == 0) & ~_contains(df, "desc", "Onside Kick") & no_down
+    pat = (pat_formation & _contains(df, "desc", "Kick formation")) | (
+        no_down & (_contains(df, "desc", "extra point") | _not_null(df, "extra_point_result"))
     )
-    two_pt = (
-        (pat_formation & _contains(df, "desc", "Pass formation"))
-        | _contains(df, "desc", "TWO-POINT CONVERSION ATTEMPT")
-        | _not_null(df, "two_point_conv_result")
+    two_pt = (pat_formation & _contains(df, "desc", "Pass formation")) | (
+        no_down & (_contains(df, "desc", "TWO-POINT CONVERSION ATTEMPT") | _not_null(df, "two_point_conv_result"))
     )
     kickoff = (play_type == "kickoff") | (kick_att == 1)
-    flags = df.select(
-        kickoff.fill_null(False).alias("ko"),
-        pat.fill_null(False).alias("pat"),
-        two_pt.fill_null(False).alias("two"),
-    )
+    return kickoff.fill_null(False), pat.fill_null(False), two_pt.fill_null(False)
+
+
+def _try_kinds(df: pl.DataFrame) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """The kickoff, one point try and two point try rows as ``add_wp_variables`` finds them.
+
+    While scoring WP nflfastR briefly sets ``kickoff_attempt = 1`` on the row before a re-kicked
+    kickoff (``helper_add_nflscrapr_mutations.R``) and restores it afterward; the published flag,
+    which is what this reads, is the restored one.
+    """
+    kickoff, pat, two_pt = _try_kind_exprs(df)
+    flags = df.select(kickoff.alias("ko"), pat.alias("pat"), two_pt.alias("two"))
     two = flags["two"].to_numpy()
     return flags["ko"].to_numpy(), flags["pat"].to_numpy() & ~two, two
 
@@ -699,9 +716,7 @@ def ot_win_probability(df: pl.DataFrame) -> tuple[np.ndarray, np.ndarray]:
 
     roof = df["roof"].cast(pl.Utf8).to_list() if "roof" in df.columns else [None] * n
     yardline = _f64(df, "yardline_100")
-    with np.errstate(invalid="ignore"):
-        pat_spot = np.where(season >= PAT_FIRST_SEASON_FROM_15, 15.0, np.where(np.isnan(season), np.nan, 2.0))
-    p_make = fg_make_prob(season, roof, pat_spot)
+    p_make = pat_make_prob(season, roof)
     p_fg = fg_make_prob(season, roof, yardline)
 
     if "spread_line" in df.columns and "home_team" in df.columns:

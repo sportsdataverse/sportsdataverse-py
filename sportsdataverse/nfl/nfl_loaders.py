@@ -2179,10 +2179,9 @@ def load_nfl_ngs(seasons: List[int], dataset: str = "passing", return_as_pandas:
 #
 # Hand-written on purpose (NFL is not a generated-loader league), so the season
 # contract is the nfl_loaders one: a season with no published asset raises
-# ``NoDataError`` instead of being skipped. Coverage as published 2026-09-15
-# is uneven and lives in each docstring: ESPN's 2005 feed carries no play text
-# (its games are stubs), the participant-based sections start in 2014, and the
-# kicker / punter / returner tables have no 2005-2007 assets.
+# ``NoDataError`` instead of being skipped. Coverage as published 2026-12-15
+# lives in each docstring: 2002-2026 for most sections, from 2014 for the
+# participant-based ones (position groups, tackles) and from 2005 for blocks.
 
 _NFL_ESPN_FOOTBALL_FLOOR = 2002
 
@@ -2240,9 +2239,8 @@ def load_nfl_usage_players(seasons: List[int], return_as_pandas: bool = False) -
     :func:`sportsdataverse.football.usage_box.create_usage_box` and summed per
     season with :func:`~sportsdataverse.football.usage_box.aggregate_usage_box`.
 
-    Coverage: 2002-2026 except 2005 (ESPN's 2005 feed carries no play text, so
-    the season has no asset). ``position_group`` is null before 2014, when the
-    feed starts carrying participant positions.
+    Coverage: 2002-2026. ``position_group`` is null before 2014, when the feed
+    starts carrying participant positions.
 
     Args:
         seasons (List[int]): Seasons to load, as the season's starting calendar
@@ -2412,8 +2410,7 @@ def load_nfl_usage_teams(seasons: List[int], return_as_pandas: bool = False) -> 
     first downs, touchdowns, explosive / successful plays, EPA, third downs
     converted over expected, and the **red-zone** and **scoring-opportunity**
     efficiencies (trips, plays, touchdown rate, points per trip, success rate,
-    EPA per play). Coverage 2002-2026; 2005 is thin (ESPN's 2005 feed carries
-    no play text).
+    EPA per play). Coverage 2002-2026.
 
     Args:
         seasons (List[int]): Seasons to load, as the season's starting calendar
@@ -2452,8 +2449,7 @@ def load_nfl_usage_drive_scripting(seasons: List[int], return_as_pandas: bool = 
     One row per (season, possession team, ``script``), where ``"scripted"`` is
     the team's first two drives of each half and ``"non_scripted"`` the rest:
     drives, plays, EPA per play, success rate, yards per play, points per
-    drive, touchdown rate and scoring-opportunity rate. Coverage 2002-2026;
-    2005 is thin.
+    drive, touchdown rate and scoring-opportunity rate. Coverage 2002-2026.
 
     Args:
         seasons (List[int]): Seasons to load, as the season's starting calendar
@@ -2491,8 +2487,8 @@ def load_nfl_usage_st_kickers(seasons: List[int], return_as_pandas: bool = False
 
     One row per (season, kicking team, kicker): kickoffs (yards, touchbacks,
     onside, out of bounds) and the coverage allowed on them, field goals by
-    range (0-39, 40-49, 50+), long, blocked, EPA, and extra points. No asset
-    for 2005-2007.
+    range (0-39, 40-49, 50+), long, blocked, EPA, and extra points. Coverage
+    2002-2026.
 
     Args:
         seasons (List[int]): Seasons to load, as the season's starting calendar
@@ -2531,7 +2527,7 @@ def load_nfl_usage_st_punters(seasons: List[int], return_as_pandas: bool = False
     One row per (season, punting team, punter): punts, gross and net average
     (net = gross - return yards - 20 per touchback), long, inside the 20,
     touchbacks, fair catches, downed, out of bounds, blocked, returns allowed
-    and EPA. No asset for 2005-2007.
+    and EPA. Coverage 2002-2026.
 
     Args:
         seasons (List[int]): Seasons to load, as the season's starting calendar
@@ -2568,7 +2564,7 @@ def load_nfl_usage_st_returners(seasons: List[int], return_as_pandas: bool = Fal
     """Load the ESPN NFL returner leaderboard (``espn_nfl_usage_st_returners`` release).
 
     One row per (season, returning team, returner): kickoff and punt returns,
-    yards, average, long, touchdowns and EPA. No asset for 2005-2007.
+    yards, average, long, touchdowns and EPA. Coverage 2002-2026.
 
     Args:
         seasons (List[int]): Seasons to load, as the season's starting calendar
@@ -2605,7 +2601,7 @@ def load_nfl_usage_st_blocks(seasons: List[int], return_as_pandas: bool = False)
     """Load ESPN NFL punt and field-goal blocks per player (``espn_nfl_usage_st_blocks`` release).
 
     One row per (season, blocking team, player): punts blocked, field goals
-    blocked and their sum. Published from 2007.
+    blocked and their sum. Published from 2005; earlier seasons have no asset.
 
     Args:
         seasons (List[int]): Seasons to load, as the season's starting calendar
@@ -2644,7 +2640,7 @@ def load_nfl_usage_st_team(seasons: List[int], return_as_pandas: bool = False) -
     One row per (season, team): its own kicking, punting and returns, the
     coverage against it (returns, yards and touchdowns allowed on kickoffs and
     punts), field goals, and blocks made (``*_blocks_by``) and suffered.
-    Coverage 2002-2026; 2005 is thin.
+    Coverage 2002-2026.
 
     Args:
         seasons (List[int]): Seasons to load, as the season's starting calendar
@@ -2682,7 +2678,7 @@ def load_nfl_team_tendencies(seasons: List[int], return_as_pandas: bool = False)
 
     One row per (season, team) from the released play-by-play, built by
     ``nfl-data`` with :func:`sportsdataverse.football.tendencies.tendencies`.
-    Coverage 2002-2026; 2005 is thin (ESPN's 2005 feed carries no play text).
+    Coverage 2002-2026.
 
     Column families (offense; the ``def_`` twins are the same measures allowed
     while the team's defense was on the field): volume (games, plays, drives),
@@ -2744,7 +2740,7 @@ def load_nfl_coach_tendencies(seasons: List[int], return_as_pandas: bool = False
     columns with the plays attributed per game to the head coach on the
     nflverse schedule (``home_coach`` / ``away_coach``), so a midseason change
     splits the season between both coaches. ``role`` is always ``"HC"``.
-    Coverage 2002-2026; 2005 is thin.
+    Coverage 2002-2026.
 
     Column families (offense; the ``def_`` twins are the same measures allowed
     while the coach's defense was on the field): volume (games, plays, drives),
