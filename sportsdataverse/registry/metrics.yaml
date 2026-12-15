@@ -9,7 +9,7 @@
 #
 # key            base column name; the resolver strips _off/_def/_margin,
 #                _pass/_rush and _rank/_pct/_n/_pos_pct/_conf_pct
-# label          full title (Game on Paper SDV_BASE_METRIC_TITLES, verbatim)
+# label          full title (Game on Paper SDV_BASE_METRIC_TITLES, verbatim, where it has the key)
 # short          column header; the resolver rewrites it per phase (EPA/Play -> EPA/DB)
 # axis           chart axis label
 # format         num2 | num1 | pct1 | int  (GOP [1,2,2] | [1,2,1] | [100,2,1] | [1,2,0])

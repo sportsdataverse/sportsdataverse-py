@@ -13732,7 +13732,8 @@
   expected: kill
   note: >-
     The series key's upper id would follow the venue, so a series would split by who hosted. The
-    lo half has its own row (bb-playoff-series-key-by-venue). N6 of the #1361 review.
+    lo half has its own row (bb-playoff-series-key-by-venue). The playoff-series half of N6 in the #1361
+    review; its ridge half is college-ridge-prior-no-seed-penalty.
 
 - id: bb-playoff-series-ids-order-as-numbers
   group: bb-playoff-series
@@ -13744,7 +13745,37 @@
   expected: kill
   note: >-
     A String id release would order "9" above "10", so the series id would name the teams in the
-    other order. N6 of the #1361 review.
+    other order. The playoff-series half of N6 in the #1361 review.
+
+- id: bb-archive-alias-espn-side
+  group: bb-archive-name-alias
+  finding: bb-archive-name-alias
+  file: sportsdataverse/_crosswalk_basketball_archive.py
+  snippet: '        espn_alias.get(aid) or normalize_name(name)'
+  mutant: '        normalize_name(name)'
+  test: tests/test_crosswalk_basketball_archive.py -k nba_name_alias_pairs
+  expected: kill
+  note: ESPN "Ronald Murray" would keep its own name key and never pair with Stats "Flip Murray".
+
+- id: bb-archive-alias-stats-side
+  group: bb-archive-name-alias
+  finding: bb-archive-name-alias
+  file: sportsdataverse/_crosswalk_basketball_archive.py
+  snippet: '                stats_alias.get(rid) or normalize_name(name)'
+  mutant: '                normalize_name(name)'
+  test: tests/test_crosswalk_basketball_archive.py -k nba_name_alias_pairs
+  expected: kill
+  note: An aliased player whose stats.nba spelling differs from the table's key would go unmatched.
+
+- id: bb-archive-alias-nba-only
+  group: bb-archive-name-alias
+  finding: bb-archive-name-alias
+  file: sportsdataverse/_crosswalk_basketball_archive.py
+  snippet: '    aliases = _NBA_NAME_ALIASES if league == "nba" else {}'
+  mutant: '    aliases = _NBA_NAME_ALIASES'
+  test: tests/test_crosswalk_basketball_archive.py::test_nba_name_alias_is_not_applied_to_the_wnba
+  expected: kill
+  note: ESPN numbers WNBA athletes on their own, so a WNBA player holding an NBA alias id would lose their name.
 
 # --- CFB adjusted EPA: one garbage-time rule for the fit and a team's own EPA (A3) ----------------
 - id: cfb-adjusted-epa-fit-margin-rule
