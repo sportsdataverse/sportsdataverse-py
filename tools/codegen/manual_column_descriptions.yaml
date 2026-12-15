@@ -18293,8 +18293,8 @@ load_cfb_usage_players:
   target_share: 'targets / team_targets: the player''s share of the team''s targets over the same games.'
   targets: Pass targets on which the player was the receiver, complete or not, on standing scrimmage plays.
   team_first_downs: The team's first downs created on standing scrimmage plays over the same games -- the denominator of first_down_share.
-  team_rz_targets: 'The team''s red-zone targets (standing scrimmage targets snapped inside the 20) over the same games, whether or not a receiver was attributed -- the denominator of rz_target_share. Null on a season row whose games include one built before the column was added.'
-  team_rz_touches: 'The team''s red-zone touches (rushes plus completions on standing scrimmage plays snapped inside the 20, the rz_touches definition) over the same games, whether or not a player was attributed -- the denominator of rz_touch_share. Null on a season row whose games include one built before the column was added.'
+  team_rz_targets: 'The team''s red-zone targets (standing scrimmage targets snapped 20 or fewer yards from the end zone) over the same games, whether or not a receiver was attributed -- the denominator of rz_target_share. Null on a season row whose games include one built before the column was added.'
+  team_rz_touches: 'The team''s red-zone touches (rushes plus completions on standing scrimmage plays snapped 20 or fewer yards from the end zone, the rz_touches definition) over the same games, whether or not a player was attributed -- the denominator of rz_touch_share. Null on a season row whose games include one built before the column was added.'
   team_targets: The team's targets over the same games, counting every standing scrimmage target whether or not a receiver
     was attributed -- the denominator of target_share.
   team_touches: The team's rushes plus completions over the same games -- the denominator of touch_share.
@@ -18379,8 +18379,8 @@ load_cfb_usage_position_groups:
   target_share: 'targets / team_targets: the position group''s share of the team''s targets over the same games.'
   targets: Pass targets on which the position group was the receiver, complete or not, on standing scrimmage plays.
   team_first_downs: The team's first downs created on standing scrimmage plays over the same games -- the denominator of first_down_share.
-  team_rz_targets: 'The team''s red-zone targets (standing scrimmage targets snapped inside the 20) over the same games, whether or not a receiver was attributed -- the denominator of rz_target_share. Null on a season row whose games include one built before the column was added.'
-  team_rz_touches: 'The team''s red-zone touches (rushes plus completions on standing scrimmage plays snapped inside the 20, the rz_touches definition) over the same games, whether or not a player was attributed -- the denominator of rz_touch_share. Null on a season row whose games include one built before the column was added.'
+  team_rz_targets: 'The team''s red-zone targets (standing scrimmage targets snapped 20 or fewer yards from the end zone) over the same games, whether or not a receiver was attributed -- the denominator of rz_target_share. Null on a season row whose games include one built before the column was added.'
+  team_rz_touches: 'The team''s red-zone touches (rushes plus completions on standing scrimmage plays snapped 20 or fewer yards from the end zone, the rz_touches definition) over the same games, whether or not a player was attributed -- the denominator of rz_touch_share. Null on a season row whose games include one built before the column was added.'
   team_targets: The team's targets over the same games, counting every standing scrimmage target whether or not a receiver
     was attributed -- the denominator of target_share.
   team_touches: The team's rushes plus completions over the same games -- the denominator of touch_share.
@@ -18599,7 +18599,7 @@ load_cfb_usage_teams:
   rz_targets: Red-zone pass plays with a targeted receiver.
   rz_touchdown_rate: 'rz_touchdowns / rz_trips: touchdowns per red-zone trip; null with no trips.'
   rz_touchdowns: Red-zone plays that scored an offensive touchdown.
-  rz_touches: 'Red-zone rushes plus completions (rz_play: 20 or fewer yards to the end zone at the snap) -- the team''s red-zone touches, the total behind the player rz_touch_share. Null on a season row whose games include one built before the column was added.'
+  rz_touches: 'Red-zone rushes plus completions (rz_play: 20 or fewer yards to the end zone at the snap) -- the per-game team total; a player''s team_rz_touches sums it over the games the player appeared in. Null on a season row whose games include one built before the column was added.'
   rz_trips: Drives with at least one red-zone play.
   season: Season the rows were summed over, keyed by the season's starting calendar year -- the same season stamp the released
     play-by-play carries.
@@ -18629,7 +18629,7 @@ load_cfb_usage_teams:
     null when no curve was available.'
   third_down_rate: third_down_conversions / third_down_opportunities; null with no third downs.
   touchdowns: Scrimmage plays that scored an offensive touchdown.
-  touches: 'Rushes plus completions among the standing scrimmage plays -- the team total behind the player touch_share. Null on a season row whose games include one built before the column was added.'
+  touches: 'Rushes plus completions among the standing scrimmage plays -- the per-game team total; a player''s team_touches sums it over the games the player appeared in. Null on a season row whose games include one built before the column was added.'
 ahl_season_id:
   game_type_label: 'Game type read from the season name, first match wins: "preseason" (pre-season, preseason), "playoffs"
     (playoff, post), "exhibition", else "regular". One-off events such as all-star games are labelled "regular" too; season

@@ -273,3 +273,25 @@ def test_team_usage_season_sums_touches_and_nulls_a_legacy_mix(game):
     for c in ("touches", "rz_touches", "so_touches"):
         assert mixed[c].is_null().all(), c
     assert mixed["rz_targets"].is_not_null().all()
+
+
+def test_a_game_with_no_red_zone_play_counts_zero_and_keeps_the_season(game):
+    """A team with no red-zone play in a game has rz_touches 0 there, so its season total survives."""
+    plays = game["plays"]
+    team = game["tu"].sort("rz_touches", descending=True)["pos_team"][0]
+    same = pl.col("pos_team").cast(pl.Utf8) == str(team)
+    stripped = plays.filter(~(same & _flag("rz_play")) & ~(same & _flag("scoring_opp")))
+    tu2 = pl.from_dicts(game["build"](stripped)["team_usage"], infer_schema_length=None)
+    row = tu2.filter(pl.col("pos_team").cast(pl.Utf8) == str(team))
+    assert row["rz_touches"].item() == 0 and row["so_touches"].item() == 0
+    tu = game["tu"]
+    season = aggregate_usage_box(
+        "team_usage",
+        [
+            tu.with_columns(season=pl.lit(2025), game_id=pl.lit(1)),
+            tu2.with_columns(season=pl.lit(2025), game_id=pl.lit(2)),
+        ],
+    ).filter(pl.col("pos_team").cast(pl.Utf8) == str(team))
+    full = tu.filter(pl.col("pos_team").cast(pl.Utf8) == str(team))
+    assert season["rz_touches"].item() == full["rz_touches"].item() > 0
+    assert season["so_touches"].item() == full["so_touches"].item() + row["so_touches"].item()

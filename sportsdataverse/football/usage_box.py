@@ -698,6 +698,9 @@ def _team_rows(df: pl.DataFrame, drv: pl.DataFrame, curve: Optional[pl.DataFrame
     out = base.join(t3, on="pos_team", how="left")
     out = out.join(_zone_eff(df, drv, "rz_play", "rz"), on="pos_team", how="left")
     out = out.join(_zone_eff(df, drv, "scoring_opp", "so"), on="pos_team", how="left")
+    # a team with no play in a zone has no _zone_eff row: its touch counts there are 0, never the
+    # null aggregate_usage_box reads as "built before the column existed" (which would null its season)
+    out = out.with_columns(pl.col("rz_touches", "so_touches").fill_null(0))
 
     def _rate(num: str, den: str) -> pl.Expr:
         return pl.when(pl.col(den) > 0).then(pl.col(num) / pl.col(den)).otherwise(None)
@@ -1566,6 +1569,9 @@ def aggregate_usage_box(section: str, frames: list[pl.DataFrame]) -> pl.DataFram
     Returns:
         One row per identity key with the summed counts and recomputed rates;
         an empty frame when nothing was passed.
+
+    Raises:
+        KeyError: ``section`` is not one of :data:`SECTIONS`.
 
     Example:
         Season target-share leaderboard::
