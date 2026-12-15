@@ -316,7 +316,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [mbb_predict_games](additional/models-and-calculators-2.md#mbb_predict_games) | Vectorized pregame predictions for a schedule of games. |
 | [mbb_pregame_projections](additional/models-and-calculators-2.md#mbb_pregame_projections) | Rated pregame projection for every ESPN game of a college season, as of each game's date. |
 | [mbb_recruiting_projection](additional/models-and-calculators-2.md#mbb_recruiting_projection) | Expected freshman box-BPM per recruit + over/under-performance residual. |
-| [mbb_season_projections](additional/models-and-calculators-2.md#mbb_season_projections) | The daily `season_sim` table: projected W-L, conference standings, title and bid odds. |
+| [mbb_season_projections](additional/models-and-calculators-3.md#mbb_season_projections) | The daily `season_sim` table: projected W-L, conference standings, title and bid odds. |
 | [mbb_season_sim](additional/models-and-calculators-3.md#mbb_season_sim) | Monte Carlo the remaining schedule: expected wins + title odds. |
 | [mbb_shooter_talent](additional/models-and-calculators-3.md#mbb_shooter_talent) | Per-shooter EB-regressed make% over expected + points over expected. |
 | [mbb_shot_quality](additional/models-and-calculators-3.md#mbb_shot_quality) | Score each shot with `xmake` / `xpoints` from the cell table. |

@@ -1,10 +1,10 @@
 ---
-title: "Men's college basketball — additional Python functions — Models and calculators: build_o–mbb_season"
-sidebar_label: "Models and calculators: build_o–mbb_season"
+title: "Men's college basketball — additional Python functions — Models and calculators: build_o–mbb_recruiting"
+sidebar_label: "Models and calculators: build_o–mbb_recruiting"
 sidebar_position: 13
-description: "Men's college basketball — additional Python functions — Models and calculators: build_o–mbb_season — function reference in sdv-py, the SportsDataverse Python package."
+description: "Men's college basketball — additional Python functions — Models and calculators: build_o–mbb_recruiting — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# Men's college basketball — additional Python functions — Models and calculators: build_o–mbb_season
+# Men's college basketball — additional Python functions — Models and calculators: build_o–mbb_recruiting
 
 ### build_o_rtg {#build_o_rtg}
 
@@ -987,6 +987,36 @@ Load a season's schedule and team box and build its `adjustment_ledger`.
 
 One row per (season, game_id, team_id) in `LEDGER_SCHEMA`.
 
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season, named by the year it ends (2025 = 2024-25). |
+| `game_id` | String | ESPN game id (text). |
+| `date` | Date | Game date. |
+| `team_id` | String | ESPN team id (text) of the team this row describes. |
+| `opp_team_id` | String | ESPN team id (text) of its opponent. |
+| `is_home` | Boolean | True when the team is the home side. |
+| `neutral_site` | Boolean | True for a neutral-site game (no home edge). |
+| `poss` | Float64 | Possessions in the game (box estimate averaged over both teams). |
+| `off_eff` | Float64 | Points scored per 100 possessions in the game. |
+| `def_eff` | Float64 | Points allowed per 100 possessions in the game. |
+| `league_avg` | Float64 | The season's mean off_eff over every game row: the solver's baseline. |
+| `home_term` | Float64 | Home edge on the net rating for this row: +hfa at home, -hfa away, 0 neutral (split +-hfa/2 between the offense and defense terms). |
+| `opp_adj_o` | Float64 | The opponent's season adjusted offensive efficiency (adj_o) at the fixed point. |
+| `opp_adj_d` | Float64 | The opponent's season adjusted defensive efficiency (adj_d) at the fixed point. |
+| `opp_adj_em` | Float64 | The opponent's season adjusted efficiency margin (adj_em). |
+| `game_adj_o` | Float64 | The game's offensive term: off_eff - (opp_adj_d - league_avg) - home_term / 2. The team's adj_o is the mean of these over its games. |
+| `game_adj_d` | Float64 | The game's defensive term: def_eff - (opp_adj_o - league_avg) + home_term / 2. The team's adj_d is the mean over its games. |
+| `game_adj_em` | Float64 | game_adj_o - game_adj_d = (off_eff - def_eff) + opp_adj_em - home_term: the game's term in the season adj_em. |
+| `games` | Int64 | The team's games in the season (the solver's count). |
+| `weight` | Float64 | The game's weight in the team's season rating: 1 / games. |
+| `contribution_o` | Float64 | game_adj_o * weight: per team these sum to adj_o (to 1e-6). |
+| `contribution_d` | Float64 | game_adj_d * weight: per team these sum to adj_d (to 1e-6). |
+| `contribution_em` | Float64 | game_adj_em * weight: per team these sum to adj_em (to 1e-6). |
+| `adj_o` | Float64 | The team's season adjusted offensive efficiency (no preseason prior), solved to 1e-12; mbb_team_ratings stops at 1e-4, so it can differ by about 4e-4. |
+| `adj_d` | Float64 | The team's season adjusted defensive efficiency (no preseason prior), on the same basis as adj_o (lower is better). |
+| `adj_em` | Float64 | adj_o - adj_d: the team's season adjusted efficiency margin. |
+| `loo_influence` | Float64 | How far the team's adj_em would move without this game: adj_em minus the adj_em of a rerun without it (exact, from the graph-Laplacian form). Null for a team whose only game it is. |
+
 **Example**
 
 ```python
@@ -1336,93 +1366,4 @@ proj = mbb_recruiting_projection(2026)
 # Pipeline next step (one line)
 
 proj.sort("exp_box_bpm", descending=True).head(15)
-```
-
-### mbb_season_projections {#mbb_season_projections}
-
-`mbb_season_projections(season: 'int', *, as_of_date: 'datetime.date | None' = None, n_sims: 'int' = 10000, seed: 'int' = 0, league: 'str' = 'mens', ineligible: 'Iterable[str] | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
-
-The daily `season_sim` table: projected W-L, conference standings, title and bid odds.
-
-Loads the released ESPN schedule and team box, rates every team on the games strictly
-before `as_of_date`, and runs
-`~sportsdataverse.mbb.mbb_college_season.simulate_season`: the remaining regular
-season, the regular-season conference titles, every unfinished conference tournament
-(the auto-bid), and the 68-team field and its seeds, `n_sims` times from
-`numpy.random.default_rng(seed)`. The same arguments give the same table.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `season` | `int` |  | Season to project (e.g. `2024`). |
-| `as_of_date` | `date \| None` | `None` | Only use games strictly before this date; `None` uses every completed game (today's table). |
-| `n_sims` | `int` | `10000` | Simulated seasons. |
-| `seed` | `int` | `0` | RNG seed. |
-| `league` | `str` | `'mens'` | `"mens"` or `"womens"`. |
-| `ineligible` | `Iterable[str] \| None` | `None` | Team ids barred from the NCAA tournament (no bid; see `~sportsdataverse.mbb.mbb_bracketology.mbb_bracketology`). `None` (default) reads the bundled list. |
-| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
-
-**Returns**
-
-One row per Division I team: current and projected overall and conference W-L, the projected conference standing (`proj_conf_win_pct_rank`, 1 best within the conference), `reg_season_title_prob` (co-champions count), `conf_tourney_title_prob`, `auto_bid_prob` (the champion's, or the runner-up's when the champion is ineligible), `at_large_prob`, `bid_prob`, `seed_mean` (over sims with a bid), `seed_1_prob` .. `seed_16_prob`, and the chance to reach each NCAA tournament round, `reach_s16_prob` .. `reach_final_prob` and `champion_prob` (each sim's field plays the First Four and the 64-team bracket, seeded on the S-curve).
-
-| col_name | type | description |
-|---|---|---|
-| `season` | Int64 | Season, named by its end year (2024 is 2023-24). |
-| `as_of_date` | Date | The as-of date: only games strictly before it count as played. Null when every completed game is used. |
-| `team_id` | String | ESPN team id (Utf8). |
-| `team` | String | Team (ESPN location name). |
-| `conference_id` | String | ESPN conference id, read off the schedule (Utf8). |
-| `conference` | String | Conference short name. Null for independents, which get no auto-bid. |
-| `wins` | Int64 | Wins as of the date (every opponent). |
-| `losses` | Int64 | Losses as of the date. |
-| `conf_wins` | Int64 | Regular-season conference wins as of the date. |
-| `conf_losses` | Int64 | Regular-season conference losses as of the date. |
-| `proj_wins` | Float64 | Projected wins: played wins plus the mean simulated wins in the remaining regular-season games (conference tournaments not counted). |
-| `proj_losses` | Float64 | Projected losses, on the same games. |
-| `proj_conf_wins` | Float64 | Projected regular-season conference wins. |
-| `proj_conf_losses` | Float64 | Projected regular-season conference losses. |
-| `proj_conf_win_pct` | Float64 | proj_conf_wins / (proj_conf_wins + proj_conf_losses). |
-| `proj_conf_win_pct_rank` | Float64 | Projected conference standing: rank of proj_conf_win_pct within the conference, 1 is best, average ties. Null for independents. |
-| `proj_conf_win_pct_pct` | Float64 | Percentile of proj_conf_win_pct within the conference. |
-| `reg_season_title_prob` | Float64 | Share of sims with the conference's best regular-season conference winning percentage; co-champions all count, so a conference can sum past 1. |
-| `conf_tourney_title_prob` | Float64 | Share of sims winning the conference tournament (a played final is certain). Ineligible teams play it too, so this can differ from auto_bid_prob. |
-| `auto_bid_prob` | Float64 | Share of sims holding the conference's auto-bid: the tournament champion, or the runner-up when the champion is ineligible. |
-| `at_large_prob` | Float64 | Share of sims with an at-large bid. |
-| `bid_prob` | Float64 | Share of sims in the 68-team field (auto_bid_prob + at_large_prob). |
-| `seed_mean` | Float64 | Mean seed line over the sims with a bid; null when never in the field. |
-| `seed_1_prob` | Float64 | Share of all sims with a 1 seed (unconditional; the 16 lines sum to bid_prob). |
-| `seed_2_prob` | Float64 | Share of all sims with a 2 seed (unconditional; the 16 lines sum to bid_prob). |
-| `seed_3_prob` | Float64 | Share of all sims with a 3 seed (unconditional; the 16 lines sum to bid_prob). |
-| `seed_4_prob` | Float64 | Share of all sims with a 4 seed (unconditional; the 16 lines sum to bid_prob). |
-| `seed_5_prob` | Float64 | Share of all sims with a 5 seed (unconditional; the 16 lines sum to bid_prob). |
-| `seed_6_prob` | Float64 | Share of all sims with a 6 seed (unconditional; the 16 lines sum to bid_prob). |
-| `seed_7_prob` | Float64 | Share of all sims with a 7 seed (unconditional; the 16 lines sum to bid_prob). |
-| `seed_8_prob` | Float64 | Share of all sims with a 8 seed (unconditional; the 16 lines sum to bid_prob). |
-| `seed_9_prob` | Float64 | Share of all sims with a 9 seed (unconditional; the 16 lines sum to bid_prob). |
-| `seed_10_prob` | Float64 | Share of all sims with a 10 seed (unconditional; the 16 lines sum to bid_prob). |
-| `seed_11_prob` | Float64 | Share of all sims with a 11 seed (unconditional; the 16 lines sum to bid_prob). |
-| `seed_12_prob` | Float64 | Share of all sims with a 12 seed (unconditional; the 16 lines sum to bid_prob). |
-| `seed_13_prob` | Float64 | Share of all sims with a 13 seed (unconditional; the 16 lines sum to bid_prob). |
-| `seed_14_prob` | Float64 | Share of all sims with a 14 seed (unconditional; the 16 lines sum to bid_prob). |
-| `seed_15_prob` | Float64 | Share of all sims with a 15 seed (unconditional; the 16 lines sum to bid_prob). |
-| `seed_16_prob` | Float64 | Share of all sims with a 16 seed (unconditional; the 16 lines sum to bid_prob). |
-| `reach_s16_prob` | Float64 | Share of all sims in which the team reaches the Sweet 16 (unconditional: a sim without a bid counts as not reaching it). Null once an NCAA tournament game has been played. |
-| `reach_e8_prob` | Float64 | Share of all sims in which the team reaches the Elite Eight (unconditional, as reach_s16_prob). Null once an NCAA tournament game has been played. |
-| `reach_f4_prob` | Float64 | Share of all sims in which the team reaches the Final Four (unconditional, as reach_s16_prob). Null once an NCAA tournament game has been played. |
-| `reach_final_prob` | Float64 | Share of all sims in which the team reaches the national final (unconditional, as reach_s16_prob). Null once an NCAA tournament game has been played. |
-| `champion_prob` | Float64 | Share of all sims in which the team wins the NCAA tournament: the First Four, then the 64-team bracket, the seed lines snaked across the regions (S-curve, no conference or geography rules), every game neutral-site at the sim's ratings. Null once an NCAA tournament game has been played. |
-| `n_sims` | Int64 | Simulated seasons. |
-
-**Example**
-
-```python
-import datetime
-from sportsdataverse.mbb import mbb_season_projections
-odds = mbb_season_projections(2024, as_of_date=datetime.date(2024, 2, 1), n_sims=2000)
-
-# Pipeline next step (one line)
-
-odds.sort("bid_prob", descending=True).head(68)
 ```

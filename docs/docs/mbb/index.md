@@ -160,7 +160,7 @@ description: "sdv-py Men's college basketball: endpoint references, dataset load
 - [`mbb_predict_games`](reference/additional/models-and-calculators-2#mbb_predict_games)
 - [`mbb_pregame_projections`](reference/additional/models-and-calculators-2#mbb_pregame_projections)
 - [`mbb_recruiting_projection`](reference/additional/models-and-calculators-2#mbb_recruiting_projection)
-- [`mbb_season_projections`](reference/additional/models-and-calculators-2#mbb_season_projections)
+- [`mbb_season_projections`](reference/additional/models-and-calculators-3#mbb_season_projections)
 - [`mbb_season_sim`](reference/additional/models-and-calculators-3#mbb_season_sim)
 - [`mbb_shooter_talent`](reference/additional/models-and-calculators-3#mbb_shooter_talent)
 - [`mbb_shot_quality`](reference/additional/models-and-calculators-3#mbb_shot_quality)
