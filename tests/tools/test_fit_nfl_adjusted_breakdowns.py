@@ -63,5 +63,5 @@ def test_committed_table_is_the_current_mapping_on_2024() -> None:
     got = pl.DataFrame(fit.season_rows(_kept_plays(_breakdown_plays(plays)), 2024))
     exp = pl.read_csv(TABLE).filter(pl.col("season") == 2024)
     assert got.height == exp.height == 80
-    key = ["metric", "side"]
+    key = ["metric", "side", "value"]
     assert_frame_equal(got.select(exp.columns).sort(key), exp.sort(key), check_dtypes=False, abs_tol=1e-9)

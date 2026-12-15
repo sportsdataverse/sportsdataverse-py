@@ -678,7 +678,7 @@ combined per team by attempts. No opponent adjustment. In-sample and descriptive
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `plays` | `DataFrame \| DataFrame` |  | One NFL season of nflverse-schema play-by-play with a field-goal make probability (`nfl_model_pbp`), polars or pandas, every play type, with only the season types to rate (nfl-data rates the regular season). Needs `game_id`, `posteam`, `defteam`, `epa`, `play_type`, `field_goal_result`, `fg_make_prob`, `kicker_player_id`, `qtr` and `score_differential`. An attempt with no `fg_make_prob` is not rated. |
+| `plays` | `DataFrame \| DataFrame` |  | One NFL season of nflverse-schema play-by-play with a field-goal make probability (`nfl_model_pbp`), polars or pandas, every play type, with only the season types to rate (nfl-data rates the regular season). Needs `game_id`, `posteam`, `defteam`, `epa`, `play_type`, `field_goal_result`, `fg_make_prob`, `kicker_player_id`, `qtr`, `score_differential`, `season`, `yardline_100` and `roof`. A field goal with no `fg_make_prob` (one tried before fourth down) is scored with the bundled field-goal model. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas `DataFrame` instead of polars. |
 
 **Returns**
@@ -712,7 +712,7 @@ One row per team, keyed by the nflverse abbreviation in both `team_id` and `pos_
 | `kick_return_rank` | Float64 | Rank of kick_return_epa_shrunk (highest = 1, ties averaged). |
 | `st_epa_per_game` | Float64 | Special-teams EPA per game: the sum of the four phases' per-game values (a phase with no opportunities adds 0). Field goals are not included. |
 | `st_rank` | Float64 | Rank of st_epa_per_game (highest = 1, ties averaged). |
-| `fg_att` | Int64 | Field-goal attempts rated: attempts outside garbage time with EPA, a make probability and a kicker id. nflverse leaves fg_make_prob null on about 9% of attempts (2024: 103 of 1,166), which are not rated. |
+| `fg_att` | Int64 | Field-goal attempts rated: attempts outside garbage time with EPA and a kicker id. An attempt tried before fourth down, where nfl_model_pbp has no fg_make_prob, is scored with the same bundled field-goal model. |
 | `fg_moe_raw` | Float64 | Raw field-goal makes over expected per attempt: mean of fg_made minus fg_make_prob over the team's rated attempts. |
 | `fg_moe_shrunk` | Float64 | Display value: each kicker's makes over expected per attempt shrunk toward the season's league mean with a beta-binomial prior of 170.0 attempts (n / (n + 170.0)), averaged over the team's kickers by attempts. |
 | `fg_rank` | Float64 | Rank of fg_moe_shrunk (highest = 1, ties averaged). |
@@ -744,7 +744,7 @@ EPA and success overall, on early downs, passing and rushing; explosive pass and
 rushing, not `nfl_adjusted_breakdowns`' EPA rule); CPOE; EPA per drive
 and drive starting field position; and the neutral-script tendencies (pass rate, pass rate over expected,
 shotgun and no-huddle rates, seconds per play) and neutral EPA and success. Each metric also carries its season
-to date entering the game (strictly earlier weeks only, so it is safe as a pre-game feature) and that week's
+to date entering the game (strictly earlier weeks only, so no play from the game or later reaches it) and that week's
 league rank. See the module docstring for the definitions.
 
 **Parameters**
@@ -771,19 +771,19 @@ One row per (game, team, side), sorted by `season`, `week`, `game_id`, `side`, `
 | `drives` | Int64 | Drives on this side in the game (nflverse fixed_drive) with at least one scrimmage play. |
 | `games_std` | Int64 | Games the team played this season before this one. |
 | `plays_per_game_std` | Float64 | Scrimmage plays per game on this side over the games before this one; null in the first game. |
-| `epa_per_play` | Float64 | This game: ePA per play. |
+| `epa_per_play` | Float64 | This game: EPA per play. |
 | `epa_per_play_std` | Float64 | Season to date entering the game (strictly earlier weeks, numerators and denominators summed): EPA per play; null in the first game. |
 | `epa_per_play_std_rank` | Int64 | Rank of epa_per_play_std among that week's rows of the same side (1 = best: offense highest, defense lowest; ties share the lower rank). |
 | `success_rate` | Float64 | This game: success rate (share of plays with success = 1, positive EPA). |
 | `success_rate_std` | Float64 | Season to date entering the game (strictly earlier weeks, numerators and denominators summed): success rate (share of plays with success = 1, positive EPA); null in the first game. |
 | `success_rate_std_rank` | Int64 | Rank of success_rate_std among that week's rows of the same side (1 = best: offense highest, defense lowest; ties share the lower rank). |
-| `early_down_epa` | Float64 | This game: ePA per first- and second-down play. |
+| `early_down_epa` | Float64 | This game: EPA per first- and second-down play. |
 | `early_down_epa_std` | Float64 | Season to date entering the game (strictly earlier weeks, numerators and denominators summed): EPA per first- and second-down play; null in the first game. |
 | `early_down_epa_std_rank` | Int64 | Rank of early_down_epa_std among that week's rows of the same side (1 = best: offense highest, defense lowest; ties share the lower rank). |
 | `early_down_success_rate` | Float64 | This game: success rate on first and second downs. |
 | `early_down_success_rate_std` | Float64 | Season to date entering the game (strictly earlier weeks, numerators and denominators summed): success rate on first and second downs; null in the first game. |
 | `early_down_success_rate_std_rank` | Int64 | Rank of early_down_success_rate_std among that week's rows of the same side (1 = best: offense highest, defense lowest; ties share the lower rank). |
-| `pass_epa` | Float64 | This game: ePA per dropback (pass plays, sacks and scrambles included). |
+| `pass_epa` | Float64 | This game: EPA per dropback (pass plays, sacks and scrambles included). |
 | `pass_epa_std` | Float64 | Season to date entering the game (strictly earlier weeks, numerators and denominators summed): EPA per dropback (pass plays, sacks and scrambles included); null in the first game. |
 | `pass_epa_std_rank` | Int64 | Rank of pass_epa_std among that week's rows of the same side (1 = best: offense highest, defense lowest; ties share the lower rank). |
 | `pass_success_rate` | Float64 | This game: success rate on dropbacks. |
@@ -792,7 +792,7 @@ One row per (game, team, side), sorted by `season`, `week`, `game_id`, `side`, `
 | `explosive_pass_rate` | Float64 | This game: share of dropbacks gaining 20 or more yards. |
 | `explosive_pass_rate_std` | Float64 | Season to date entering the game (strictly earlier weeks, numerators and denominators summed): share of dropbacks gaining 20 or more yards; null in the first game. |
 | `explosive_pass_rate_std_rank` | Int64 | Rank of explosive_pass_rate_std among that week's rows of the same side (1 = best: offense highest, defense lowest; ties share the lower rank). |
-| `rush_epa` | Float64 | This game: ePA per designed run. |
+| `rush_epa` | Float64 | This game: EPA per designed run. |
 | `rush_epa_std` | Float64 | Season to date entering the game (strictly earlier weeks, numerators and denominators summed): EPA per designed run; null in the first game. |
 | `rush_epa_std_rank` | Int64 | Rank of rush_epa_std among that week's rows of the same side (1 = best: offense highest, defense lowest; ties share the lower rank). |
 | `rush_success_rate` | Float64 | This game: success rate on designed runs. |
@@ -804,7 +804,7 @@ One row per (game, team, side), sorted by `season`, `week`, `game_id`, `side`, `
 | `cpoe` | Float64 | This game: mean completion percentage over expected (nflverse cpoe) over dropbacks that carry one. |
 | `cpoe_std` | Float64 | Season to date entering the game (strictly earlier weeks, numerators and denominators summed): mean completion percentage over expected (nflverse cpoe) over dropbacks that carry one; null in the first game. |
 | `cpoe_std_rank` | Int64 | Rank of cpoe_std among that week's rows of the same side (1 = best: offense highest, defense lowest; ties share the lower rank). |
-| `neutral_epa_per_play` | Float64 | This game: ePA per neutral-script play. |
+| `neutral_epa_per_play` | Float64 | This game: EPA per neutral-script play. |
 | `neutral_epa_per_play_std` | Float64 | Season to date entering the game (strictly earlier weeks, numerators and denominators summed): EPA per neutral-script play; null in the first game. |
 | `neutral_epa_per_play_std_rank` | Int64 | Rank of neutral_epa_per_play_std among that week's rows of the same side (1 = best: offense highest, defense lowest; ties share the lower rank). |
 | `neutral_success_rate` | Float64 | This game: success rate on neutral-script plays. |
@@ -813,7 +813,7 @@ One row per (game, team, side), sorted by `season`, `week`, `game_id`, `side`, `
 | `neutral_pass_rate` | Float64 | This game: share of neutral-script plays that are dropbacks. |
 | `neutral_pass_rate_std` | Float64 | Season to date entering the game (strictly earlier weeks, numerators and denominators summed): share of neutral-script plays that are dropbacks; null in the first game. |
 | `neutral_pass_rate_std_rank` | Int64 | Rank of neutral_pass_rate_std among that week's rows of the same side (1 = highest; ties share the lower rank). |
-| `neutral_proe` | Float64 | This game: neutral-script pass rate over expected: mean of (dropback - xpass). |
+| `neutral_proe` | Float64 | This game: neutral-script pass rate over expected: mean of (dropback - xpass). nflfastR's xpass runs slightly above the dropback rate, so the league mean sits a little below zero (2024: about -0.016). |
 | `neutral_proe_std` | Float64 | Season to date entering the game (strictly earlier weeks, numerators and denominators summed): neutral-script pass rate over expected: mean of (dropback - xpass); null in the first game. |
 | `neutral_proe_std_rank` | Int64 | Rank of neutral_proe_std among that week's rows of the same side (1 = highest; ties share the lower rank). |
 | `neutral_shotgun_rate` | Float64 | This game: share of neutral-script snaps from shotgun. |
@@ -825,7 +825,7 @@ One row per (game, team, side), sorted by `season`, `week`, `game_id`, `side`, `
 | `neutral_seconds_per_play` | Float64 | This game: mean game-clock seconds since the previous scrimmage snap of the same drive, over neutral-script plays (pace). |
 | `neutral_seconds_per_play_std` | Float64 | Season to date entering the game (strictly earlier weeks, numerators and denominators summed): mean game-clock seconds since the previous scrimmage snap of the same drive, over neutral-script plays (pace); null in the first game. |
 | `neutral_seconds_per_play_std_rank` | Int64 | Rank of neutral_seconds_per_play_std among that week's rows of the same side (1 = highest; ties share the lower rank). |
-| `epa_per_drive` | Float64 | This game: ePA per drive (sum of the drive's scrimmage-play EPA). |
+| `epa_per_drive` | Float64 | This game: EPA per drive (sum of the drive's scrimmage-play EPA). |
 | `epa_per_drive_std` | Float64 | Season to date entering the game (strictly earlier weeks, numerators and denominators summed): EPA per drive (sum of the drive's scrimmage-play EPA); null in the first game. |
 | `epa_per_drive_std_rank` | Int64 | Rank of epa_per_drive_std among that week's rows of the same side (1 = best: offense highest, defense lowest; ties share the lower rank). |
 | `drive_start_yardline_100` | Float64 | This game: mean yards from the opponent's end zone at the drive's first scrimmage snap. |

@@ -1,4 +1,4 @@
-"""Opponent-adjusted NFL team breakdowns (success rate, down and half splits), shrunk for display.
+"""NFL team breakdowns (success rate, down and half splits), shrunk for display; none is opponent-adjusted yet.
 
 The NFL twin of :func:`sportsdataverse.cfb.cfb_adjusted_breakdowns`: the same breakdowns, opponent fit, plays rule
 and display shrinkage, on an nflverse-schema frame whose columns are mapped onto the ones the college function
@@ -6,9 +6,11 @@ reads (the mapping :func:`sportsdataverse.nfl.nfl_adjusted_epa_ledger` uses, plu
 publication table is the NFL's own: which breakdowns are published, whether adjusted (tier A) or raw with shrinkage
 (tier B), and each ``k``, were fitted by ``tools/fit_nfl_adjusted_breakdowns.py`` on NFL regular seasons 2014-2023
 with the college keep rule applied unchanged (it was frozen before any NFL season was scored); 2024-2025 is the
-holdout, reported only. The plays rule is not refit: garbage time is the college score-margin rule by quarter,
-the one :func:`sportsdataverse.nfl.nfl_adjusted_epa_ledger` and nfl-data's published ``net_adj_epa`` already apply to
-the NFL, so this board's all-plays EPA is that fit (a test holds them equal).
+holdout, reported only. Over 17-game seasons no breakdown passes the adjusted tier, so every published one is raw
+with shrinkage and every ``_adj`` column is null. Not refit: the plays rule (garbage time by the college
+score-margin rule) and the opponent fit, both as :func:`sportsdataverse.nfl.nfl_adjusted_epa_ledger` applies them,
+so the fit's all-plays EPA, published or not, equals the ledger's (a test holds them equal). That fit's ridge
+penalty is the college ``_ADJ_EPA_LAMBDA``, so the tier verdict is conditional on it.
 
 Slice flags, as the college play-by-play defines them:
 
@@ -17,7 +19,8 @@ Slice flags, as the college play-by-play defines them:
 * early downs: ``down`` 1-2; late downs: 3-4; standard down: first down, second and under 8, third or fourth and
   under 5; passing down: the rest of the downs 2-4;
 * red zone: ``yardline_100 <= 20``; quarters: ``qtr`` (overtime is period 5 and falls in no quarter slice);
-* pass / rush: ``play_type`` ``"pass"`` (dropbacks, so sacks and scrambles too) / ``"run"``.
+* pass / rush: ``play_type`` ``"pass"`` (sacks included) / ``"run"`` (scrambles included: nflverse codes a
+  scramble a run, and :func:`sportsdataverse.nfl.nfl_adjusted_epa_ledger` rates it as one).
 """
 
 from __future__ import annotations

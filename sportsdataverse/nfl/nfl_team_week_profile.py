@@ -9,17 +9,22 @@ Every metric comes in three columns:
 * ``<metric>``: that game's value;
 * ``<metric>_std``: the season to date ENTERING the game, from the team's games in strictly earlier weeks (sums of
   numerators over sums of denominators, never an average of averages); null in a team's first game. This is the
-  column a pre-game consumer reads: it holds nothing from the game itself or later;
+  column a pre-game consumer reads: it holds no play from the game itself or later (the per-play ``epa``,
+  ``wp``, ``xpass`` and ``cpoe`` are model outputs, and those models' training seasons may include this one);
 * ``<metric>_std_rank``: the rank of ``_std`` among that week's rows of the same side (teams on a bye have no
-  row, so a week ranks only the teams that play it; ties share the lower rank), 1 = best for
+  row, so a week ranks only the teams that play it, and a postseason week only its 2-12 teams; ties share the
+  lower rank), 1 = best for
   efficiency (offense highest, defense lowest; field position: offense starting closest to the end zone) and
   1 = highest for tendencies.
 
-Plays are scrimmage plays: ``play_type`` ``"pass"`` (dropbacks, sacks and scrambles included) or ``"run"`` with an
-``epa`` and a ``down`` (kneels, spikes, kicks, two-point tries and penalties with no play are not), the plays
+Plays are scrimmage plays: ``play_type`` ``"pass"`` or ``"run"`` with an ``epa`` and a ``down`` (kneels, spikes, kicks, two-point tries and penalties with no play are not), the plays
 :func:`nfl_adjusted_epa_ledger` rates. Tendencies (``neutral_*``) are on neutral-script
 plays only: win probability at the snap (``wp``, the offense's pre-snap model value) between 0.20 and 0.80 and more
-than two minutes left in the half. Explosive: a pass gaining 20 or more yards, a run 10 or more.
+than two minutes left in the half. A pass is a dropback (``qb_dropback``: passes, sacks and scrambles, though
+nflverse's ``play_type`` calls a scramble a ``"run"``), the split ``xpass`` predicts; a run is a designed run.
+Explosive: a dropback gaining 20 or more yards, a designed run 10 or more.
+``xpass`` is nflfastR's model and runs a little above the dropback rate (2024 neutral snaps: 59.0% expected,
+57.4% thrown), so the league's ``neutral_proe`` centers slightly below zero; compare teams, not the level.
 """
 
 from __future__ import annotations
@@ -57,12 +62,15 @@ _REQUIRED = (
     "fixed_drive",
     "yardline_100",
     "xpass",
+    "qb_dropback",
     "shotgun",
     "no_huddle",
 )
 
-_PASS = pl.col("play_type") == "pass"
-_RUN = pl.col("play_type") == "run"
+# a dropback (pass, sack or scramble: nflverse codes a scramble play_type "run") is a pass, the rest designed
+# runs: the split xpass predicts
+_PASS = pl.col("qb_dropback").fill_null(0) == 1
+_RUN = (pl.col("play_type") == "run") & ~_PASS
 _NEUTRAL = pl.col("wp").is_between(*NEUTRAL_WP) & (pl.col("half_seconds_remaining") > NEUTRAL_HALF_SECONDS)
 _ALL = pl.lit(True)
 
@@ -112,7 +120,7 @@ def _scrimmage(plays: pl.DataFrame) -> pl.DataFrame:
             .over("game_id", "fixed_drive")
             .cast(pl.Float64)
         )
-        # a clock that runs backwards is a source error (2 of ~20,000 neutral snaps in 2024), not a pace
+        # a clock that runs backwards is a source error (1 of 19,679 neutral snaps in 2024), not a pace
         .with_columns(_secs=pl.when(pl.col("_secs") >= 0).then(pl.col("_secs")))
     )
 
@@ -206,7 +214,7 @@ def nfl_team_week_profile(
     rushing, not :func:`nfl_adjusted_breakdowns`' EPA rule); CPOE; EPA per drive
     and drive starting field position; and the neutral-script tendencies (pass rate, pass rate over expected,
     shotgun and no-huddle rates, seconds per play) and neutral EPA and success. Each metric also carries its season
-    to date entering the game (strictly earlier weeks only, so it is safe as a pre-game feature) and that week's
+    to date entering the game (strictly earlier weeks only, so no play from the game or later reaches it) and that week's
     league rank. See the module docstring for the definitions.
 
     Args:
@@ -234,7 +242,7 @@ def nfl_team_week_profile(
         ValueError: If a team plays twice in one week of the input (a game included twice).
 
     Example:
-        A week's matchup: the home offense against the away defense entering the game::
+        A week's matchups: each offense against the defense it faces, entering the game::
 
             import polars as pl
             import sportsdataverse.nfl as nfl

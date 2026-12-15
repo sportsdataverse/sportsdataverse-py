@@ -91682,8 +91682,8 @@ nfl_special_teams_phase:
   st_epa_per_game: 'Special-teams EPA per game: the sum of the four phases'' per-game values (a phase with no opportunities
     adds 0). Field goals are not included.'
   st_rank: Rank of st_epa_per_game (highest = 1, ties averaged).
-  fg_att: 'Field-goal attempts rated: attempts outside garbage time with EPA, a make probability and a kicker id. nflverse
-    leaves fg_make_prob null on about 9% of attempts (2024: 103 of 1,166), which are not rated.'
+  fg_att: 'Field-goal attempts rated: attempts outside garbage time with EPA and a kicker id. An attempt tried
+    before fourth down, where nfl_model_pbp has no fg_make_prob, is scored with the same bundled field-goal model.'
   fg_moe_raw: 'Raw field-goal makes over expected per attempt: mean of fg_made minus fg_make_prob over the team''s rated attempts.'
   fg_moe_shrunk: 'Display value: each kicker''s makes over expected per attempt shrunk toward the season''s league mean with
     a beta-binomial prior of 170.0 attempts (n / (n + 170.0)), averaged over the team''s kickers by attempts.'
@@ -91700,7 +91700,7 @@ nfl_team_week_profile:
   drives: Drives on this side in the game (nflverse fixed_drive) with at least one scrimmage play.
   games_std: Games the team played this season before this one.
   plays_per_game_std: Scrimmage plays per game on this side over the games before this one; null in the first game.
-  epa_per_play: 'This game: ePA per play.'
+  epa_per_play: 'This game: EPA per play.'
   epa_per_play_std: 'Season to date entering the game (strictly earlier weeks, numerators and denominators summed): EPA per
     play; null in the first game.'
   epa_per_play_std_rank: 'Rank of epa_per_play_std among that week''s rows of the same side (1 = best: offense highest, defense
@@ -91710,7 +91710,7 @@ nfl_team_week_profile:
     rate (share of plays with success = 1, positive EPA); null in the first game.'
   success_rate_std_rank: 'Rank of success_rate_std among that week''s rows of the same side (1 = best: offense highest, defense
     lowest; ties share the lower rank).'
-  early_down_epa: 'This game: ePA per first- and second-down play.'
+  early_down_epa: 'This game: EPA per first- and second-down play.'
   early_down_epa_std: 'Season to date entering the game (strictly earlier weeks, numerators and denominators summed): EPA
     per first- and second-down play; null in the first game.'
   early_down_epa_std_rank: 'Rank of early_down_epa_std among that week''s rows of the same side (1 = best: offense highest,
@@ -91720,7 +91720,7 @@ nfl_team_week_profile:
     success rate on first and second downs; null in the first game.'
   early_down_success_rate_std_rank: 'Rank of early_down_success_rate_std among that week''s rows of the same side (1 = best:
     offense highest, defense lowest; ties share the lower rank).'
-  pass_epa: 'This game: ePA per dropback (pass plays, sacks and scrambles included).'
+  pass_epa: 'This game: EPA per dropback (pass plays, sacks and scrambles included).'
   pass_epa_std: 'Season to date entering the game (strictly earlier weeks, numerators and denominators summed): EPA per dropback
     (pass plays, sacks and scrambles included); null in the first game.'
   pass_epa_std_rank: 'Rank of pass_epa_std among that week''s rows of the same side (1 = best: offense highest, defense lowest;
@@ -91735,7 +91735,7 @@ nfl_team_week_profile:
     share of dropbacks gaining 20 or more yards; null in the first game.'
   explosive_pass_rate_std_rank: 'Rank of explosive_pass_rate_std among that week''s rows of the same side (1 = best: offense
     highest, defense lowest; ties share the lower rank).'
-  rush_epa: 'This game: ePA per designed run.'
+  rush_epa: 'This game: EPA per designed run.'
   rush_epa_std: 'Season to date entering the game (strictly earlier weeks, numerators and denominators summed): EPA per designed
     run; null in the first game.'
   rush_epa_std_rank: 'Rank of rush_epa_std among that week''s rows of the same side (1 = best: offense highest, defense lowest;
@@ -91755,7 +91755,7 @@ nfl_team_week_profile:
     percentage over expected (nflverse cpoe) over dropbacks that carry one; null in the first game.'
   cpoe_std_rank: 'Rank of cpoe_std among that week''s rows of the same side (1 = best: offense highest, defense lowest; ties
     share the lower rank).'
-  neutral_epa_per_play: 'This game: ePA per neutral-script play.'
+  neutral_epa_per_play: 'This game: EPA per neutral-script play.'
   neutral_epa_per_play_std: 'Season to date entering the game (strictly earlier weeks, numerators and denominators summed):
     EPA per neutral-script play; null in the first game.'
   neutral_epa_per_play_std_rank: 'Rank of neutral_epa_per_play_std among that week''s rows of the same side (1 = best: offense
@@ -91770,7 +91770,8 @@ nfl_team_week_profile:
     of neutral-script plays that are dropbacks; null in the first game.'
   neutral_pass_rate_std_rank: Rank of neutral_pass_rate_std among that week's rows of the same side (1 = highest; ties share
     the lower rank).
-  neutral_proe: 'This game: neutral-script pass rate over expected: mean of (dropback - xpass).'
+  neutral_proe: 'This game: neutral-script pass rate over expected: mean of (dropback - xpass). nflfastR''s xpass runs
+    slightly above the dropback rate, so the league mean sits a little below zero (2024: about -0.016).'
   neutral_proe_std: 'Season to date entering the game (strictly earlier weeks, numerators and denominators summed): neutral-script
     pass rate over expected: mean of (dropback - xpass); null in the first game.'
   neutral_proe_std_rank: Rank of neutral_proe_std among that week's rows of the same side (1 = highest; ties share the lower
@@ -91792,7 +91793,7 @@ nfl_team_week_profile:
     the first game.'
   neutral_seconds_per_play_std_rank: Rank of neutral_seconds_per_play_std among that week's rows of the same side (1 = highest;
     ties share the lower rank).
-  epa_per_drive: 'This game: ePA per drive (sum of the drive''s scrimmage-play EPA).'
+  epa_per_drive: 'This game: EPA per drive (sum of the drive''s scrimmage-play EPA).'
   epa_per_drive_std: 'Season to date entering the game (strictly earlier weeks, numerators and denominators summed): EPA per
     drive (sum of the drive''s scrimmage-play EPA); null in the first game.'
   epa_per_drive_std_rank: 'Rank of epa_per_drive_std among that week''s rows of the same side (1 = best: offense highest,

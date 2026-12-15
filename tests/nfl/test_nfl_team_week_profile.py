@@ -49,7 +49,8 @@ def _expected_game_values(scrimmage: pl.DataFrame, team: str) -> pl.DataFrame:
     sc = scrimmage.sort("game_id", "play_id").with_columns(
         secs=(-pl.col("game_seconds_remaining").diff()).over("game_id", "fixed_drive")
     )
-    is_pass, is_run, early = pl.col("play_type") == "pass", pl.col("play_type") == "run", pl.col("down") <= 2
+    is_pass = pl.col("qb_dropback") == 1  # a scramble is a dropback, though nflverse calls it a run
+    is_run, early = (pl.col("play_type") == "run") & (pl.col("qb_dropback") != 1), pl.col("down") <= 2
     passes = is_pass.cast(pl.Float64)
     plays = sc.group_by("game_id", team=team).agg(
         plays=pl.len(),
@@ -129,6 +130,14 @@ def test_nothing_from_the_game_or_later_reaches_its_season_to_date(plays: pl.Dat
             success=pl.when(late).then(1 - pl.col("success")).otherwise(pl.col("success")),
             yards_gained=pl.when(late).then(pl.col("yards_gained") + 25).otherwise(pl.col("yards_gained")),
             cpoe=pl.when(late).then(pl.col("cpoe") + 10 * shift).otherwise(pl.col("cpoe")),
+            wp=pl.when(late).then(1 - pl.col("wp")).otherwise(pl.col("wp")),
+            xpass=pl.when(late).then(1 - pl.col("xpass")).otherwise(pl.col("xpass")),
+            shotgun=pl.when(late).then(1 - pl.col("shotgun")).otherwise(pl.col("shotgun")),
+            qb_dropback=pl.when(late).then(1 - pl.col("qb_dropback")).otherwise(pl.col("qb_dropback")),
+            yardline_100=pl.when(late).then(100 - pl.col("yardline_100")).otherwise(pl.col("yardline_100")),
+            game_seconds_remaining=pl.when(late)
+            .then(pl.col("game_seconds_remaining") // 2)
+            .otherwise(pl.col("game_seconds_remaining")),
             play_type=pl.when(late & (pl.col("play_type") == "run"))
             .then(pl.lit("pass"))
             .otherwise(pl.col("play_type")),
@@ -154,13 +163,39 @@ def test_neutral_window_excludes_late_half_and_lopsided_snaps(plays: pl.DataFram
     outside = _SCRIMMAGE & ~_NEUTRAL
     assert plays.filter(outside).height > 5_000
     moved = plays.with_columns(
-        play_type=pl.when(outside).then(pl.lit("pass")).otherwise(pl.col("play_type")),
+        qb_dropback=pl.when(outside).then(1).otherwise(pl.col("qb_dropback")),
         shotgun=pl.when(outside).then(1).otherwise(pl.col("shotgun")),
     )
     out = nfl_team_week_profile(moved)
     for c in ("neutral_pass_rate", "neutral_proe", "neutral_shotgun_rate", "neutral_pass_rate_std"):
         assert_frame_equal(out.select(c), prof.select(c))
     assert not out["pass_epa"].equals(prof["pass_epa"])
+
+
+def test_neutral_pass_rate_over_expected_is_centered(prof: pl.DataFrame) -> None:
+    """xpass is a dropback probability, so PROE centers on xpass's own miss, not 5 points under it.
+
+    On 2024's neutral snaps nflfastR's xpass expects 59.0% dropbacks against 57.4% thrown: the game means center
+    near -0.016. Counting scrambles as runs, as nflverse's play_type does, puts them near -0.048.
+    """
+    off = prof.filter((pl.col("side") == "off") & (pl.col("season_type") == "REG"))
+    assert -0.025 < float(off["neutral_proe"].mean()) < -0.008
+
+
+def test_tied_values_share_the_lower_rank(prof: pl.DataFrame) -> None:
+    ranked = [c for c in prof.columns if c.endswith("_std_rank")]
+    ties = 0
+    for c in ranked:
+        v = c.removesuffix("_rank")
+        g = (
+            prof.filter(pl.col(v).is_not_null())
+            .group_by("season", "week", "side", v)
+            .agg(r=pl.col(c).unique(), n=pl.len())
+        )
+        tied = g.filter(pl.col("n") > 1)
+        ties += tied.height
+        assert (tied["r"].list.len() == 1).all(), c
+    assert ties > 0  # the fixture has ties to check (rates of 0 or 1 early in the season)
 
 
 def test_ranks_run_best_first_by_side_and_highest_first_for_tendencies(prof: pl.DataFrame) -> None:

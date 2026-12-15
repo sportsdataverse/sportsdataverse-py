@@ -4,10 +4,13 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import numpy as np
 import polars as pl
 import pytest
 from polars.testing import assert_frame_equal
 
+from sportsdataverse.nfl.model_vars import ERA_SEASON_CUTS
+from sportsdataverse.nfl.nfl_fourth_down import fg_make_probability
 from sportsdataverse.nfl.nfl_special_teams_phase import _FG_KAPPA, _K_PHASE, nfl_special_teams_phase
 
 PLAYS = Path(__file__).parent.parent / "fixtures" / "nfl_producer_twins" / "nfl_model_pbp_2024.parquet"
@@ -98,12 +101,14 @@ def test_total_is_the_sum_of_phases_and_ranks_are_highest_first(board: pl.DataFr
 
 
 def test_fg_is_the_attempt_weighted_shrunk_kicker_value(board: pl.DataFrame, kept: pl.DataFrame) -> None:
-    att = kept.filter(
-        (pl.col("play_type") == "field_goal")
-        & pl.col("fg_make_prob").is_not_null()
-        & pl.col("kicker_player_id").is_not_null()
-    ).with_columns(d=(pl.col("field_goal_result") == "made").cast(pl.Float64) - pl.col("fg_make_prob"))
-    assert att.height > 900
+    att = kept.filter((pl.col("play_type") == "field_goal") & pl.col("kicker_player_id").is_not_null())
+    # an attempt before fourth down has no fg_make_prob in nfl_model_pbp: the bundled model scores it
+    era = np.eye(5)[np.searchsorted(ERA_SEASON_CUTS, att["season"].to_numpy(), side="left").clip(0, 4)]
+    outdoors = (att["roof"].is_null() | (att["roof"] == "outdoors")).cast(pl.Float64).to_numpy()
+    model = fg_make_probability(att["yardline_100"].cast(pl.Float64).to_numpy(), outdoors, era)
+    att = att.with_columns(p=pl.coalesce("fg_make_prob", pl.Series(model)))
+    assert att.height > 1000 and att["fg_make_prob"].null_count() > 50 and att["p"].null_count() == 0
+    att = att.with_columns(d=(pl.col("field_goal_result") == "made").cast(pl.Float64) - pl.col("p"))
     mu = float(att["d"].mean())
     kickers = att.group_by("kicker_player_id", "posteam").agg(n=pl.len(), raw=pl.col("d").mean())
     kickers = kickers.with_columns(s=mu + pl.col("n") / (pl.col("n") + _FG_KAPPA) * (pl.col("raw") - mu))
@@ -117,6 +122,14 @@ def test_fg_is_the_attempt_weighted_shrunk_kicker_value(board: pl.DataFrame, kep
         .sort("team_id")
     )
     assert_frame_equal(board.select(exp.columns).sort("team_id"), exp, check_dtypes=False, abs_tol=1e-12)
+
+
+def test_a_kick_with_no_team_is_nobodys_opportunity(plays: pl.DataFrame, board: pl.DataFrame) -> None:
+    """A punt with null posteam and defteam (2011_13_DET_NO has one) adds no null-team row and moves no rank."""
+    punt = plays.filter(pl.col("play_type") == "punt").head(1).with_columns(posteam=None, defteam=None)
+    out = nfl_special_teams_phase(pl.concat([plays, punt]))
+    assert out["team_id"].null_count() == 0
+    assert_frame_equal(out, board)
 
 
 def test_missing_column_raises(plays: pl.DataFrame) -> None:
