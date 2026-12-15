@@ -17,13 +17,13 @@ columns:
 - description: FIFA competition id (17 = FIFA World Cup; Utf8 join key).
   name: id_competition
   type: character
-- description: Localised competition name, JSON list of `{Locale, Description}` objects.
+- description: Localized competition name, JSON list of `{Locale, Description}` objects.
   name: competition_name
   type: character
-- description: Localised season name, JSON list of `{Locale, Description}` objects.
+- description: Localized season name, JSON list of `{Locale, Description}` objects.
   name: season_name
   type: character
-- description: Localised short season name, JSON list of `{Locale, Description}` objects
+- description: Localized short season name, JSON list of `{Locale, Description}` objects
     (often empty).
   name: season_short_name
   type: character
@@ -90,18 +90,18 @@ columns:
     the captures).'
   name: territorial_third_possesion
   type: character
-- description: Match officials, JSON list (OfficialId, OfficialType, IdCountry, localised
+- description: Match officials, JSON list (OfficialId, OfficialType, IdCountry, localized
     Name / NameShort).
   name: officials
   type: character
 - description: 'Match status code (FIFA integer enum: 0 = played, 1 = to be played).'
   name: match_status
   type: integer
-- description: Localised group name (e.g. Group A), JSON list of `{Locale, Description}`
+- description: Localized group name (e.g. Group A), JSON list of `{Locale, Description}`
     objects.
   name: group_name
   type: character
-- description: Localised stage name (e.g. First Stage), JSON list of `{Locale, Description}`
+- description: Localized stage name (e.g. First Stage), JSON list of `{Locale, Description}`
     objects.
   name: stage_name
   type: character
@@ -117,7 +117,7 @@ columns:
 - description: 'Stadium: FIFA stadium id (Utf8 join key).'
   name: stadium_id_stadium
   type: character
-- description: 'Stadium: localised name, JSON list of `{Locale, Description}` objects.'
+- description: 'Stadium: localized name, JSON list of `{Locale, Description}` objects.'
   name: stadium_name
   type: character
 - description: 'Stadium: seating capacity.'
@@ -138,7 +138,7 @@ columns:
 - description: 'Stadium: city id (Utf8 join key).'
   name: stadium_id_city
   type: character
-- description: 'Stadium: localised city name, JSON list of `{Locale, Description}`
+- description: 'Stadium: localized city name, JSON list of `{Locale, Description}`
     objects.'
   name: stadium_city_name
   type: character
@@ -206,19 +206,19 @@ columns:
 - description: 'Home team: formation, e.g. 4-2-3-1.'
   name: home_team_tactics
   type: character
-- description: 'Home team: localised team name, JSON list of `{Locale, Description}`
+- description: 'Home team: localized team name, JSON list of `{Locale, Description}`
     objects.'
   name: home_team_team_name
   type: character
 - description: 'Home team: abbreviation (e.g. ARG, FWC 2026).'
   name: home_team_abbreviation
   type: character
-- description: 'Home team: coaches, JSON list (IdCoach, IdCountry, Role, localised
+- description: 'Home team: coaches, JSON list (IdCoach, IdCountry, Role, localized
     Name / Alias, ...).'
   name: home_team_coaches
   type: character
 - description: 'Home team: line-up, JSON list (IdPlayer, ShirtNumber, Status, Captain,
-    Position, localised PlayerName, ...).'
+    Position, localized PlayerName, ...).'
   name: home_team_players
   type: character
 - description: 'Home team: cards, JSON list (Card, Period, Minute, IdPlayer, IdTeam,
@@ -274,19 +274,19 @@ columns:
 - description: 'Away team: formation, e.g. 4-2-3-1.'
   name: away_team_tactics
   type: character
-- description: 'Away team: localised team name, JSON list of `{Locale, Description}`
+- description: 'Away team: localized team name, JSON list of `{Locale, Description}`
     objects.'
   name: away_team_team_name
   type: character
 - description: 'Away team: abbreviation (e.g. ARG, FWC 2026).'
   name: away_team_abbreviation
   type: character
-- description: 'Away team: coaches, JSON list (IdCoach, IdCountry, Role, localised
+- description: 'Away team: coaches, JSON list (IdCoach, IdCountry, Role, localized
     Name / Alias, ...).'
   name: away_team_coaches
   type: character
 - description: 'Away team: line-up, JSON list (IdPlayer, ShirtNumber, Status, Captain,
-    Position, localised PlayerName, ...).'
+    Position, localized PlayerName, ...).'
   name: away_team_players
   type: character
 - description: 'Away team: cards, JSON list (Card, Period, Minute, IdPlayer, IdTeam,

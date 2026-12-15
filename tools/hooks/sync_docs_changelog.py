@@ -48,7 +48,7 @@ _VERSION = re.compile(r"## (\S+) Release")
 
 
 def _check(text: str) -> None:
-    """Raise ValueError naming the line of an unrecognised ``## `` heading or of text before the first section."""
+    """Raise ValueError naming the line of an unrecognized ``## `` heading or of text before the first section."""
     fenced = seen = False
     for no, line in enumerate(text.splitlines(), 1):
         if line.startswith("```"):
@@ -158,7 +158,7 @@ def assemble(fragments: dict[str, list[str]], heading: str) -> str:
 
 
 def _page(title: str, intro: str, sections: list[str]) -> str:
-    # One final newline, whatever the sections: codegen's docs normalisation must leave these bytes alone.
+    # One final newline, whatever the sections: codegen's docs normalization must leave these bytes alone.
     return (f"---\ntitle: {title}\n---\n\n# {title}\n\n{intro}\n\n" + "\n".join(sections)).rstrip() + "\n"
 
 

@@ -15,7 +15,7 @@ Each public ``parse_aba_*`` takes the dict a wrapper returns with ``return_parse
 the wrapped helper rows, with the request stamped under ``_request`` by ``aba_runtime``) and follows the
 package parser contract: a polars frame by default, pandas with ``return_as_pandas=True``, snake_case
 columns, and a zero-row frame with the documented columns and dtypes, never an exception, for an empty or
-unrecognised input.
+unrecognized input.
 
 **Season** is the END year (2026 = 2025-26). The site's ``sez`` is the START year minus 2000 (25 = 2025-26),
 so ``season = 2001 + sez``; ``aba_runtime`` maps it and the page's own echo is checked against the request.
@@ -1367,7 +1367,7 @@ def parse_aba_pbp(raw: Any, *, return_as_pandas: bool = False, columns: Optional
         1-4 for the quarters and 5 for every overtime together; ``clock`` is ``mm:ss`` REMAINING (10:00 per quarter,
         05:00 in overtime) and null on starting-lineup and period markers. The score is printed only on scoring
         events, so ``home_score`` / ``away_score`` are null elsewhere (carry them forward for a running score).
-        ``text`` is the English event; ``action`` is the text without its parenthesised ``qualifier`` (shot type,
+        ``text`` is the English event; ``action`` is the text without its parenthesized ``qualifier`` (shot type,
         rebound side, ``n of m`` free throw, foul or turnover type). Team-only rows print just the qualifier, so
         ``action`` is null there. Empty before 2017-18 (the page has no play-by-play tab). Zero rows for an empty or
         malformed input.

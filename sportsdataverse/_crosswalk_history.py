@@ -346,7 +346,7 @@ def _fox_events(raw: Any, window: Tuple[date, date]) -> Tuple[List[Dict[str, Any
     """Fox segment -> ``([{id, date, final, settled}], dropped)``, keeping only in-window games.
 
     ``settled``: Fox will not change the game any more (``eventStatus`` 3), which a postponed or
-    cancelled game also is. ``final``: settled and played (a ``FINAL`` status line); only a final
+    canceled game also is. ``final``: settled and played (a ``FINAL`` status line); only a final
     game's box is fetched, since a stored box is never fetched again.
     """
     from sportsdataverse._fox_layout import parse_segment_events

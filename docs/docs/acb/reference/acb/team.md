@@ -265,12 +265,12 @@ A club's statistical leaders for an edition and all-time.
 | `metric` | String | Category in snake_case; avg_* are per-game averages, the rest totals. |
 | `rank` | Int64 | Place in the category list, 1 = the leader, in the order the feed lists them. |
 | `value` | Float64 | The player's value in the category (a total or an average depending on the metric). |
-| `player_id` | Int64 | ACB licence number: the person id everywhere. A player's box-score `player.id`, his play-by-play and shot `playerLicenseId` and the `playerLicenceId` / `playerLicense` request params hold the same number (all 24 players of match 105401 match). 20209407 = Edy Tavares. Older licences start 2020..., recent ones 3000.... |
+| `player_id` | Int64 | ACB license number: the person id everywhere. A player's box-score `player.id`, his play-by-play and shot `playerLicenseId` and the `playerLicenceId` / `playerLicense` request params hold the same number (all 24 players of match 105401 match). 20209407 = Edy Tavares. Older licenses start 2020..., recent ones 3000.... |
 | `player_name` | String | Display (sporting) name ('Edy Tavares') |
 | `first_name` | String | Legal first name(s) |
 | `last_name` | String | Legal last name(s) |
 | `shirt_number` | String | Shirt number, a string ('' or null when unknown) |
-| `game_role` | String | Position or staff role, in Spanish: Base (point guard), Escolta (shooting guard), Alero (small forward), Ala-pivot (power forward), Pivot (centre); Entrenador (head coach), Segundo Entrenador / Entrenador Ayudante (assistant coach). Null or '' in many rows |
+| `game_role` | String | Position or staff role, in Spanish: Base (point guard), Escolta (shooting guard), Alero (small forward), Ala-pivot (power forward), Pivot (center); Entrenador (head coach), Segundo Entrenador / Entrenador Ayudante (assistant coach). Null or '' in many rows |
 
 **`return_parsed=False`** — the raw body (`dict`): the route's JSON plus `_request` (the ids asked for, in snake_case, with `season` the END year).
 
@@ -312,12 +312,12 @@ A club's player season statistics for an edition: totals, averages and per-40 si
 | `team_id` | Int64 | Season-team entry id of the selected edition. |
 | `edition_id` | Int64 | Season id (editionId) = season START year - 1935 (91 = 2026-27). The wrappers take the END year, `season`. |
 | `season` | Int64 | Season END year (2027 = 2026-27) = edition_id + 1936: the key the wrappers take. |
-| `player_id` | Int64 | ACB licence number: the person id everywhere. A player's box-score `player.id`, his play-by-play and shot `playerLicenseId` and the `playerLicenceId` / `playerLicense` request params hold the same number (all 24 players of match 105401 match). 20209407 = Edy Tavares. Older licences start 2020..., recent ones 3000.... |
+| `player_id` | Int64 | ACB license number: the person id everywhere. A player's box-score `player.id`, his play-by-play and shot `playerLicenseId` and the `playerLicenceId` / `playerLicense` request params hold the same number (all 24 players of match 105401 match). 20209407 = Edy Tavares. Older licenses start 2020..., recent ones 3000.... |
 | `player_name` | String | Display (sporting) name ('Edy Tavares') |
 | `first_name` | String | Legal first name(s) |
 | `last_name` | String | Legal last name(s) |
 | `shirt_number` | String | Shirt number, a string ('' or null when unknown) |
-| `game_role` | String | Position or staff role, in Spanish: Base (point guard), Escolta (shooting guard), Alero (small forward), Ala-pivot (power forward), Pivot (centre); Entrenador (head coach), Segundo Entrenador / Entrenador Ayudante (assistant coach). Null or '' in many rows |
+| `game_role` | String | Position or staff role, in Spanish: Base (point guard), Escolta (shooting guard), Alero (small forward), Ala-pivot (power forward), Pivot (center); Entrenador (head coach), Segundo Entrenador / Entrenador Ayudante (assistant coach). Null or '' in many rows |
 | `total_num_games` | Int64 | Season total of games played. |
 | `total_time_played` | Int64 | Season total of time on court in seconds. |
 | `total_starter` | Int64 | Season total of games started. |
@@ -573,12 +573,12 @@ A club's single-game records (best performance per statistic).
 | `value` | Float64 | The record value (a count; Float64 so every category fits). |
 | `game_id` | Int64 | Match id of the record game (legacy sequence for old games). |
 | `game_date` | String | Date of the record game (UTC midnight). |
-| `player_id` | Int64 | ACB licence number: the person id everywhere. A player's box-score `player.id`, his play-by-play and shot `playerLicenseId` and the `playerLicenceId` / `playerLicense` request params hold the same number (all 24 players of match 105401 match). 20209407 = Edy Tavares. Older licences start 2020..., recent ones 3000.... |
+| `player_id` | Int64 | ACB license number: the person id everywhere. A player's box-score `player.id`, his play-by-play and shot `playerLicenseId` and the `playerLicenceId` / `playerLicense` request params hold the same number (all 24 players of match 105401 match). 20209407 = Edy Tavares. Older licenses start 2020..., recent ones 3000.... |
 | `player_name` | String | Display (sporting) name ('Edy Tavares') |
 | `first_name` | String | Legal first name(s) |
 | `last_name` | String | Legal last name(s) |
 | `shirt_number` | String | Shirt number, a string ('' or null when unknown) |
-| `game_role` | String | Position or staff role, in Spanish: Base (point guard), Escolta (shooting guard), Alero (small forward), Ala-pivot (power forward), Pivot (centre); Entrenador (head coach), Segundo Entrenador / Entrenador Ayudante (assistant coach). Null or '' in many rows |
+| `game_role` | String | Position or staff role, in Spanish: Base (point guard), Escolta (shooting guard), Alero (small forward), Ala-pivot (power forward), Pivot (center); Entrenador (head coach), Segundo Entrenador / Entrenador Ayudante (assistant coach). Null or '' in many rows |
 | `local_team_id` | Int64 | Home season-team entry of the record game. |
 | `local_club_id` | Int64 | Home stable club id of the record game. |
 | `local_team` | String | Home team name in the record game. |

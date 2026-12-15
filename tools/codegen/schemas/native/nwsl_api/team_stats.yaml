@@ -90,13 +90,13 @@ columns:
 - description: 'Editorial metadata: ticketing URL.'
   name: editorial_tickets_url
   type: character
-- description: 'Editorial metadata: club primary colour (hex).'
+- description: 'Editorial metadata: club primary color (hex).'
   name: editorial_club_primary_colour
   type: character
-- description: 'Editorial metadata: club secondary colour (hex).'
+- description: 'Editorial metadata: club secondary color (hex).'
   name: editorial_club_secondary_colour
   type: character
-- description: 'Editorial metadata: club text colour (hex).'
+- description: 'Editorial metadata: club text color (hex).'
   name: editorial_club_text_colour
   type: character
 kind: dataframe

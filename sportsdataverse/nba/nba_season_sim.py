@@ -50,7 +50,7 @@ travel and time zones crossed, read off the schedule (``margin_adj``). NBA only:
 not pass its held-out gate, so WNBA games get none. The play-in, the Cup knockout and the
 league-average fill games are not on the schedule and get none.
 
-**Not modelled:** injuries and roster moves; the playoffs past the play-in; offseason roster
+**Not modeled:** injuries and roster moves; the playoffs past the play-in; offseason roster
 moves beyond what last season's rating and the regression factor carry. The league's injury report
 (``load_nba_stats_injury_report``) covers about the next day's games, so it would touch only the
 start of a projection that runs weeks; long absences need a model of how long players stay out and
@@ -169,7 +169,7 @@ HFA_PSEUDO_POSS: dict[str, float] = {"00": 80000.0, "10": 10000.0}
 #:
 #: * Fit by ``tools/fit_pro_rating_sd.py`` on the SIM_CONSTANTS train seasons (NBA 2018 2019 2022
 #:   2023, WNBA 2018 2019 2021): per returning team the final rating minus the prior, its own
-#:   sampling variance taken out, the within-season centring undone. NBA 2,950 (preseason net sd
+#:   sampling variance taken out, the within-season centering undone. NBA 2,950 (preseason net sd
 #:   3.06 per 100 against 5.94 at ``k = lam``), WNBA 1,060 (4.95 against 11.4 before the sim's cap,
 #:   about 10.4 after it, which binds at ``k = lam``). Re-run 2026-11-26:
 #:   the same values; the reports are ``tests/fixtures/nba_prediction/prior_miss_<lg>.json``.

@@ -299,7 +299,7 @@ def nba_game_story(
         pbp: Plays in the hoopR / wehoop pbp schema (``load_<lg>_pbp`` or ``game_page_frames(...)["pbp"]``),
             one or many games. With ``wp_delta`` (the game page's scored plays) it is used as given;
             without, each game is scored with :func:`~sportsdataverse.nba.nba_game_page.score_win_prob`
-            (a ``neutral_site`` column is honoured; otherwise home court counts).
+            (a ``neutral_site`` column is honored; otherwise home court counts).
         team_box: The games' team box rows (``load_<lg>_team_boxscore``); a game needs both rows for edges.
         player_box: The games' player box rows (``load_<lg>_player_boxscore``).
         league: ``"nba"``, ``"wnba"``, ``"mbb"`` or ``"wbb"``.

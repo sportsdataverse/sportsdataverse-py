@@ -8,7 +8,7 @@ so a failover game gets a real spread through ``odds_override`` (:func:`_odds_ov
 It is never built on ESPN at request time -- that is the case it exists for. The parquet
 pair (:func:`_write_idmap` / :func:`_load_idmap`) is the builder's hand-off format and the
 offline test fixture. Today only the NFL ESPN <-> Shield <-> nflverse leg is
-materialised, from nfl-raw's ``nfl/espn/crosswalk/{games,teams}.json``; the Yahoo NFL ids are
+materialized, from nfl-raw's ``nfl/espn/crosswalk/{games,teams}.json``; the Yahoo NFL ids are
 pure functions of that row (``nfl.g.{ET date}{ESPN home id:03d}``, ``nfl.t.{ESPN team id}``)
 and are filled in the same pass (checked against Yahoo's own scoreboard ids on 29 weeks of
 2013-2026, every regular-season and postseason game). The NFL CBS and Fox game ids come from
@@ -52,7 +52,7 @@ GAME_SCHEMA: dict[str, pl.DataType] = {
     "yahoo_game_id": pl.Utf8,
     "fox_event_id": pl.Utf8,
     "ncaa_game_id": pl.Utf8,
-    "spread_line": pl.Float64,  # nflverse convention: home team's expected margin (> 0 = home favoured)
+    "spread_line": pl.Float64,  # nflverse convention: home team's expected margin (> 0 = home favored)
     "total_line": pl.Float64,
     "odds_source": pl.Utf8,  # e.g. "nflverse_schedule", "cfbd_lines", "espn_pickcenter"
     "built_at": pl.Utf8,  # ISO-8601 UTC of the nightly build
@@ -226,8 +226,8 @@ def _odds_override_from_row(row: dict | None) -> dict | None:
     """The processor's ``odds_override`` from a stored closing line, or None when the row has none.
 
     ``spread_line`` follows nflverse: the home team's expected margin, positive when the home
-    team is favoured. The processor wants ``gameSpread`` as a magnitude plus ``homeFavorite``
-    (``nfl_pbp.py:615-624``: ``homeTeamSpread = +gameSpread`` when home is favoured).
+    team is favored. The processor wants ``gameSpread`` as a magnitude plus ``homeFavorite``
+    (``nfl_pbp.py:615-624``: ``homeTeamSpread = +gameSpread`` when home is favored).
     """
     if not row or row.get("spread_line") is None or row.get("total_line") is None:
         return None

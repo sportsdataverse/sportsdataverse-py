@@ -280,7 +280,7 @@ People (players, coaches) in a season.
 | `person_abbreviated_name` | String | Person: abbreviated display name. |
 | `person_country_code` | String | Person: ISO country code. |
 | `person_country_name` | String | Person: country name. |
-| `person_height` | Int64 | Person: height in centimetres. |
+| `person_height` | Int64 | Person: height in centimeters. |
 | `person_weight` | Int64 | Person: weight in kilograms. |
 | `person_birth_date` | String | Person: date of birth (ISO 8601). |
 | `person_birth_country_code` | String | Person: birth country: euroLeague code of the entity (competition, season, club, person or venue; Utf8 join key). |

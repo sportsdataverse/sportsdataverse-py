@@ -36,7 +36,7 @@ Game header: competition, round, venue, officials, tip-off, both teams and the s
 | `season` | Int64 | Season END year (2026 = 2025-26), the feed's Year (the START year) plus one. |
 | `feed` | String | Source feed of the row: v2 (v2_genius_contexts, B1/B2 from 2020-21) or v1 (v1_contexts: B3, B1/B2 2018-2020, and the 2016-17 / 2017-18 game-page embed). The feeds differ in id types, dates and some codes. |
 | `year` | Int64 | Season START year as the site stores it (2025 = 2025-26); season is the END year. |
-| `code` | Int64 | Feed/organisation code repeated on every row: 546 on v2, 6 on v1; meaning unverified. |
+| `code` | Int64 | Feed/organization code repeated on every row: 546 on v2, 6 on v1; meaning unverified. |
 | `event` | Int64 | Competition type (v1 header only): 2 B1 league, 3 B1 Championship, 4 B1 relegation playoffs, 5 all-star, 7 B2 league, 8 B2 playoffs, 11 B1-B2 promotion/relegation, 15 B3 league, 32 B3 playoffs; null on v2. |
 | `convention_key` | String | ConventionKey as text (key space: competition-seasons, 大会): v2 '514' = B1 2025-26, v1 102 = B3 2025-26. Key on (feed, convention_key); the feeds may number independently. |
 | `convention_class` | Int64 | Competition class code (1 on every sample); meaning unverified. |
@@ -54,7 +54,7 @@ Game header: competition, round, venue, officials, tip-off, both teams and the s
 | `current_period` | Int64 | Period the context was last written in (the last period for a final game). |
 | `rest_time` | Int64 | Clock remaining when last written (v1 header only; 0 for a final game). |
 | `game_ended` | Boolean | True when the game has ended; the runtime serves only games where this and record_fixed are true. |
-| `record_fixed` | Boolean | True when the record is finalised (no more corrections expected). |
+| `record_fixed` | Boolean | True when the record is finalized (no more corrections expected). |
 | `box_exists` | Boolean | True when the box score exists. |
 | `pbp_exists` | Boolean | True when play-by-play exists. |
 | `picture_exists` | Boolean | True when photos exist (v1 header only). |
@@ -327,8 +327,8 @@ Play-by-play of a finished game in game order, with decoded action codes and x /
 | `away_score` | Int64 | Away running score after the event, split from score. |
 | `period_end` | Boolean | True on the closing row of a period (ActionCD1 83). |
 | `game_end` | Boolean | True on the game-end row on v1 and the embed; false on EVERY v2 row, the game-end row (81) included, so use action instead. |
-| `x` | Float64 | Event x: percent (0-100) of the court LENGTH from the 'left' baseline (baskets near 5 and 95). Metres (x / 100 x 28) are an inference. 2022-23 onward on v2 only. |
-| `y` | Float64 | Event y: percent (0-100) of the court WIDTH (baskets at 50). Which sideline is y = 0 is unverified; metres (y / 100 x 15) are an inference. 2022-23 onward on v2 only. |
+| `x` | Float64 | Event x: percent (0-100) of the court LENGTH from the 'left' baseline (baskets near 5 and 95). Meters (x / 100 x 28) are an inference. 2022-23 onward on v2 only. |
+| `y` | Float64 | Event y: percent (0-100) of the court WIDTH (baskets at 50). Which sideline is y = 0 is unverified; meters (y / 100 x 15) are an inference. 2022-23 onward on v2 only. |
 | `area_code` | Int64 | Shot-zone code 1-13 read from the site's shot-chart SVG: 1 restricted area, 2 rest of the paint, 3 / 7 baseline mid-range, 4 / 6 wing mid-range, 5 top-of-the-key mid-range, 8 / 12 corner 3, 9 / 11 wing 3, 10 top 3, 13 deep band. Of each pair the first is the side far along the baseline. Also set on turnover and foul rows; 2022-23 onward. |
 | `area` | String | English zone slug for area_code (restricted_area, paint, baseline_mid_range, wing_mid_range, top_of_key_mid_range, corner_3, wing_3, top_3, deep_3); mirrored codes share a slug. |
 | `success` | Boolean | Outcome flag: true = made / successful, false = missed; true on non-shot rows. v2 from 2022-23 only. |
@@ -336,7 +336,7 @@ Play-by-play of a finished game in game order, with decoded action codes and x /
 | `play_text` | String | Play description in Japanese: '#{shirt} {surname} {action} ({running count})'. ○ = made, × = missed, フリースロー = free throw, ブロック = block, ディフェンス / オフェンスリバウンド = defensive / offensive rebound, → = substitution out to in (v1). |
 | `recorded_at` | String | When the event was logged, as a UTC instant (v2 stores UTC text, v1 a JST-offset .NET date, the embed epoch seconds). |
 | `edited_at` | String | When the event was last edited, as a UTC instant; null when never edited. |
-| `code` | Int64 | Feed/organisation code repeated on every row: 546 on v2, 6 on v1; meaning unverified. |
+| `code` | Int64 | Feed/organization code repeated on every row: 546 on v2, 6 on v1; meaning unverified. |
 
 **`return_parsed=False`** — the raw body (`dict`): the game context (`Game`, `PlayByPlays`, `HomeBoxscores`, `AwayBoxscores`, `Summaries` and on v1 `Leaders`, `Points`) stamped `_request` (`schedule_key`, `feed`), or the schedule / standings page record.
 
@@ -388,8 +388,8 @@ Field-goal attempts with court position (2022-23 onward, v2 feed).
 | `made` | Boolean | True when the shot was made (ActionCD1 odd for threes and 3 / 4), false when missed. |
 | `qualifier2` | String | English slug for the shot's ActionCD2 (jump_shot, layup, dunk); null when unknown. |
 | `qualifier3` | String | English slug for the shot's ActionCD3 (fast_break, points_off_turnover, second_chance, ...); null when none. |
-| `x` | Float64 | Event x: percent (0-100) of the court LENGTH from the 'left' baseline (baskets near 5 and 95). Metres (x / 100 x 28) are an inference. 2022-23 onward on v2 only. |
-| `y` | Float64 | Event y: percent (0-100) of the court WIDTH (baskets at 50). Which sideline is y = 0 is unverified; metres (y / 100 x 15) are an inference. 2022-23 onward on v2 only. |
+| `x` | Float64 | Event x: percent (0-100) of the court LENGTH from the 'left' baseline (baskets near 5 and 95). Meters (x / 100 x 28) are an inference. 2022-23 onward on v2 only. |
+| `y` | Float64 | Event y: percent (0-100) of the court WIDTH (baskets at 50). Which sideline is y = 0 is unverified; meters (y / 100 x 15) are an inference. 2022-23 onward on v2 only. |
 | `area_code` | Int64 | Shot-zone code 1-13 read from the site's shot-chart SVG: 1 restricted area, 2 rest of the paint, 3 / 7 baseline mid-range, 4 / 6 wing mid-range, 5 top-of-the-key mid-range, 8 / 12 corner 3, 9 / 11 wing 3, 10 top 3, 13 deep band. Of each pair the first is the side far along the baseline. Also set on turnover and foul rows; 2022-23 onward. |
 | `area` | String | English zone slug for area_code (restricted_area, paint, baseline_mid_range, wing_mid_range, top_of_key_mid_range, corner_3, wing_3, top_3, deep_3); mirrored codes share a slug. |
 | `side` | String | Basket the play is charted at: 'left' (x near 0) or 'right' (x near 100); flips at half-time. Present from 2025-26 only; earlier seasons leave it null and the end must be inferred from x. |

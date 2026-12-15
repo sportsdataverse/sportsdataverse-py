@@ -3,7 +3,7 @@
 # Downloads the published model_pbp parquet for each registered dataset from
 # the public GitHub releases and runs the Tier-1 validation CLI over them.
 # Any ERROR-severity finding opens (or re-comments on) a single tracking
-# issue labelled ``validation:drift`` instead of opening a new issue every
+# issue labeled ``validation:drift`` instead of opening a new issue every
 # week.
 #
 # Graceful degrade: if a release / asset is absent (network failure, release

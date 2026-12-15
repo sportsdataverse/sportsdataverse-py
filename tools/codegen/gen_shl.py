@@ -202,7 +202,7 @@ _EXPAND = {
     "Age in years.": "Age of the player in whole years.",
     "Given name.": "Given (first) name of the player.",
     "Surname.": "Surname (family name) of the player.",
-    "Height in cm.": "Height of the player in centimetres.",
+    "Height in cm.": "Height of the player in centimeters.",
     "Weight in kg.": "Weight of the player in kilograms.",
     "Club email.": "Contact email address of the club.",
     "Logo URL.": "URL of the team logo image.",

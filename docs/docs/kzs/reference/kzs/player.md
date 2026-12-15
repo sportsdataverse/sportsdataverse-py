@@ -86,7 +86,7 @@ Player profile: names, year of birth, nationality and positions.
 | col_name | type | description |
 |---|---|---|
 | `player_id` | Int64 | Person id: the federation's person record behind a player, coach or official; a different key space from player, coach and official ids. |
-| `identification_number` | Int64 | Player's KZS registration (licence) number; a different key space from the player id, used by no captured route. |
+| `identification_number` | Int64 | Player's KZS registration (license) number; a different key space from the player id, used by no captured route. |
 | `person_id` | Int64 | Person id: the federation's person record behind a player, coach or official; a different key space from player, coach and official ids. |
 | `first_name` | String | The player's given name. |
 | `last_name` | String | The player's family name. |
@@ -145,7 +145,7 @@ A player's totals and per-game averages in each competition of one season.
 | `pts` | Int64 | Season total: points. |
 | `ass` | Int64 | Season total: assists. |
 | `blag` | Int64 | Season total: own shots blocked (blocks against). |
-| `blfv` | Int64 | Season total: blocks made (blocks in favour). |
+| `blfv` | Int64 | Season total: blocks made (blocks in favor). |
 | `captain` | Int64 | Games as captain. |
 | `m1` | Int64 | Season total: free throws made. |
 | `m2` | Int64 | Season total: two-pointers made. |
@@ -167,7 +167,7 @@ A player's totals and per-game averages in each competition of one season.
 | `avga3` | Float64 | Per game: three-pointers attempted. |
 | `avgass` | Float64 | Per game: assists. |
 | `avgblag` | Float64 | Per game: own shots blocked (blocks against). |
-| `avgblfv` | Float64 | Per game: blocks made (blocks in favour). |
+| `avgblfv` | Float64 | Per game: blocks made (blocks in favor). |
 | `avgm1` | Float64 | Per game: free throws made. |
 | `avgm2` | Float64 | Per game: two-pointers made. |
 | `avgm3` | Float64 | Per game: three-pointers made. |

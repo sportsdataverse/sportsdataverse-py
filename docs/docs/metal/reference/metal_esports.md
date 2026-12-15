@@ -318,7 +318,7 @@ Player boxscore of one team in one match, one row per player.
 | `surname` | String | Player's last (family) name. |
 | `birthdate` | String | Birth date `YYYY-MM-DD`. |
 | `active` | Boolean | True when the player is active on the team. |
-| `position` | String | Position code: `GK` goalie, `DE` defence, `FW` / `FO` forward (FO meaning unverified). |
+| `position` | String | Position code: `GK` goalie, `DE` defense, `FW` / `FO` forward (FO meaning unverified). |
 | `stick` | String | Handedness: `left` or `right`; null when unknown. |
 | `weight` | Int64 | Weight in kg; `0` placeholder when unknown. |
 | `height` | Int64 | Height in cm; `0` placeholder when unknown. |

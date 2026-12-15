@@ -131,7 +131,7 @@ def test_catcher_framing_keeps_abs_era_takes_on_their_own_row(pitches_2024, mixe
 def test_velocity_is_standardized_within_pitcher_and_season():
     # Two real captures, 2023 and 2024, share two pitchers (450203, 656427). A season-keyed
     # z-score has mean 0 in each of their seasons; the pitcher-only key it replaced left
-    # the smaller season off centre (450203 2024: -0.09 against the pooled mean).
+    # the smaller season off center (450203 2024: -0.09 against the pooled mean).
     a = pl.read_parquet(f"{FIX}/pitches_2024-06-15.parquet")
     b = pl.read_parquet(f"{FIX}/pitcher_season_pitches_2023_sample.parquet").select(a.columns)
     both = pl.concat([a, b], how="vertical_relaxed").filter(pl.col("pitcher").is_in([450203, 656427]))

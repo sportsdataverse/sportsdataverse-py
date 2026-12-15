@@ -43,14 +43,14 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [nfl_ngs_league_schedule_current](additional/nfl-pro.md#nfl_ngs_league_schedule_current) | NGS schedule for the *current* week -- one row per game. |
 | [nfl_ngs_league_teams](additional/nfl-pro.md#nfl_ngs_league_teams) | NGS team directory -- one row per team. |
 | [nfl_ngs_man_zone_rates](additional/nfl-pro.md#nfl_ngs_man_zone_rates) | Descriptive man/zone coverage rates from NGS-charted labels — NOT a trained classifier. |
-| [nfl_ngs_microsite_chart](additional/nfl-pro.md#nfl_ngs_microsite_chart) | NGS microsite chart catalogue -- one row per rendered player chart image. |
+| [nfl_ngs_microsite_chart](additional/nfl-pro.md#nfl_ngs_microsite_chart) | NGS microsite chart catalog -- one row per rendered player chart image. |
 | [nfl_ngs_microsite_chart_players](additional/nfl-pro.md#nfl_ngs_microsite_chart_players) | NGS microsite chart player index -- one row per player with a chart. |
 | [nfl_ngs_play_is_highlight](additional/nfl-pro.md#nfl_ngs_play_is_highlight) | Look up whether a single play is an NGS highlight -- one-row frame. |
-| [nfl_ngs_ryoe](additional/nfl-pro.md#nfl_ngs_ryoe) | Rush yards over expected per rusher-season, stabilised with EB shrinkage. |
+| [nfl_ngs_ryoe](additional/nfl-pro.md#nfl_ngs_ryoe) | Rush yards over expected per rusher-season, stabilized with EB shrinkage. |
 | [nfl_ngs_separation_oe](additional/nfl-pro.md#nfl_ngs_separation_oe) | Separation over a built context expectation, per receiver-season. |
 | [nfl_ngs_statboard](additional/nfl-pro.md#nfl_ngs_statboard) | NGS season/week statboard leaderboard for a stat family (one row per player). |
 | [nfl_ngs_statboard_leaders](additional/nfl-pro-2.md#nfl_ngs_statboard_leaders) | NGS cross-stat "leaders" board, stacked long with a `category` column. |
-| [nfl_ngs_yac_oe](additional/nfl-pro-2.md#nfl_ngs_yac_oe) | YAC over expected per receiver-season, stabilised with EB shrinkage. |
+| [nfl_ngs_yac_oe](additional/nfl-pro-2.md#nfl_ngs_yac_oe) | YAC over expected per receiver-season, stabilized with EB shrinkage. |
 | [scrape_ngs_season](additional/nfl-pro-2.md#scrape_ngs_season) | Scrape a full season of NGS statboard data, shaped like the nflverse parquet. |
 | [scrape_ngs_week](additional/nfl-pro-2.md#scrape_ngs_week) | Scrape one (season, week) NGS statboard slice, shaped like the nflverse parquet. |
 

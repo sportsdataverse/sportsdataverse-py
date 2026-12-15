@@ -25,10 +25,10 @@ below is CEBL's first-party key for its own hub, not issued to third parties.
   without a team filter) have no echo and are checked for shape only.
 * **Error vocabulary.** ``NoDataError``: HTTP 404, an empty list, an all-null profile. ``ValueError``: HTTP 400 /
   422, an argument outside the closed sets. ``AssetFetchError``: any other non-200 (429 / 5xx after three attempts,
-  spaced by ``dl_utils.download`` and honouring ``Retry-After``), a dead connection, a rejected key, a non-JSON
+  spaced by ``dl_utils.download`` and honoring ``Retry-After``), a dead connection, a rejected key, a non-JSON
   body, an error envelope, a changed envelope and any body for another season, team or player than the one asked.
 * **No unfinished-game refusal.** This API has no per-game route (box score, play-by-play and shots are Genius
-  LiveStats, see ``games`` ``genius_match_id``); the schedule legitimately lists unplayed and cancelled games.
+  LiveStats, see ``games`` ``genius_match_id``); the schedule legitimately lists unplayed and canceled games.
 * **Personal data.** Contact fields (e-mail, phone, address) are dropped from every body; the API serves none
   today. A player's name, nationality and birth date are the public bio and stay.
 

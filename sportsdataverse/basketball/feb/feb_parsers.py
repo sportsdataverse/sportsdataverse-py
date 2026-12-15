@@ -12,7 +12,7 @@ Each public ``parse_feb_*`` takes the dict the wrapper returns with ``return_par
 envelope, or the page record, with the request stamped under ``_request`` by ``feb_runtime``) and
 follows the package parser contract: a polars frame by default, pandas with
 ``return_as_pandas=True``, snake_case columns, and a zero-row frame with the documented columns and
-dtypes, never an exception, for an empty or unrecognised input.
+dtypes, never an exception, for an empty or unrecognized input.
 
 **Dtypes** are pinned by column name, never sampled. The API sends ids, counts and seconds as
 STRINGS and percentages as strings with a DECIMAL COMMA (``"83,3"``); the parsers cast at the
@@ -39,7 +39,7 @@ boundary: ids and counts ``Int64``, percentages ``Float64`` (0-100), shot ``x`` 
 
 **Sides.** ``team_side`` is ``home`` / ``away`` in every frame. The raw API uses three codings
 for the same sides (TEAM[0] / TEAM[1]; play-by-play ``1`` / ``2``; shot chart ``0`` / ``1``); the
-parsers normalise them.
+parsers normalize them.
 
 **Season** is the END year (2027 = 2026-27). The schedule site keys a season by its START year
 (``t``); ``feb_runtime`` maps it, and the page's own season label is checked against the request.
@@ -939,7 +939,7 @@ def parse_feb_pbp(raw: Any, *, return_as_pandas: bool = False, columns: Optional
         (origin top-left) on shoot lines; teams change ends at half-time. ``log_param1`` ...
         ``log_param10`` are the provider's per-action parameters, only partly decoded (kept as strings).
         2020-21 games are text only: ``action``, the ids, the parameters, the position and the log times
-        are null there. ``player_id`` is the FEB person id; ``license_id`` is the per-season licence.
+        are null there. ``player_id`` is the FEB person id; ``license_id`` is the per-season license.
         A body without play-by-play gives a zero-row frame with the documented columns.
         Does not raise; an unusable body (not a dict, or without the block this parser reads) gives a
         zero-row frame with the documented columns.
@@ -1013,7 +1013,7 @@ def parse_feb_shots(raw: Any, *, return_as_pandas: bool = False, columns: Option
     Returns:
         One row per attempt (free throws are not in the feed). ``x`` / ``y`` are percent (0-100) of a
         horizontal full-court image, origin top-left, x along the length; teams change ends at
-        half-time, so normalise to one basket before plotting. Metres are an inference (x / 100 x 28,
+        half-time, so normalize to one basket before plotting. Meters are an inference (x / 100 x 28,
         y / 100 x 15) and unverified. ``clock`` is the time remaining in the period. The feed names the
         shooter by SHIRT NUMBER; ``player_id`` is resolved through the game's roster (the same
         side and shirt number in ``SHOTCHART.TEAM[].PLAYER[]``) and is null when that pair is not
@@ -1293,7 +1293,7 @@ def parse_feb_schedule(raw: Any, *, return_as_pandas: bool = False, columns: Opt
         no date or time on this page: use ``round_date`` (the round's date) or ``feb_game_info``'s
         ``start_time``. Scheduled games carry an English ``weekday``, ISO ``date`` and ``time`` (Spain
         local). The page renders only the FIRST phase of the group's select (Segunda FEB shows group A);
-        other phases and the playoffs need an ASP.NET postback and are not modelled. ``team_id`` values
+        other phases and the playoffs need an ASP.NET postback and are not modeled. ``team_id`` values
         are team-season registrations. A record without games gives a zero-row frame with the documented
         columns.
         Does not raise; an unusable body (not a dict, or without the block this parser reads) gives a

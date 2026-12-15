@@ -318,8 +318,8 @@ lkl_shots:
   type: 2pt or 3pt (free throws are not in the chart).
   x: 'Court x position: percent (0-100) of the LENGTH of a horizontal full court from
     the left baseline (baskets near 5 and 95). Teams switch baskets at half-time;
-    metres (x / 100 x 28) are an inference.'
-  y: 'Court y position: percent (0-100) of the court WIDTH (baskets at 50). Metres
+    meters (x / 100 x 28) are an inference.'
+  y: 'Court y position: percent (0-100) of the court WIDTH (baskets at 50). Meters
     (y / 100 x 15) are an inference; which sideline is y = 0 is unverified.'
 lkl_standings:
   last5: Last five results (Paskutinės 5) as W / L letters in the order the page renders

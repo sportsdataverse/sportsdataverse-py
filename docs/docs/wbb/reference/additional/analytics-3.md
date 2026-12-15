@@ -253,7 +253,7 @@ One row per `(season, official)`: `season`, `official_id` (Int64), `official_nam
 |---|---|---|
 | `season` | Int64 | Season, named by the year it ends (the WNBA season is its calendar year). |
 | `official_id` | Int64 | ESPN official id where the officials release carries one (WNBA, WBB); null where it has names only (NBA, MBB). |
-| `official_name` | String | Official's name, whitespace-normalised; the key when official_id is null. |
+| `official_name` | String | Official's name, whitespace-normalized; the key when official_id is null. |
 | `games` | Int64 | Completed games of the season type the officials table lists the official on. |
 | `fouls_per_game` | Float64 | Both teams' fouls per game (ESPN team box fouls), over fouls_per_game_n games. |
 | `fouls_per_game_n` | Int64 | Games with a two-team box behind fouls_per_game. |
@@ -530,7 +530,7 @@ One row per `(season, team_id, player_id)`: `games`, `fga`, `fgm`, `unlocated_fg
 | `games` | Int64 | The player's games with at least one field-goal attempt for this team. |
 | `fga` | Int64 | Field-goal attempts by the player (games). |
 | `fgm` | Int64 | Field goals made by the player. |
-| `unlocated_fga` | Int64 | Attempts by the player with no real location (the WNBA's 1997-2010 hoop-centre placeholders; 0 elsewhere): counted in fga, in no zone. |
+| `unlocated_fga` | Int64 | Attempts by the player with no real location (the WNBA's 1997-2010 hoop-center placeholders; 0 elsewhere): counted in fga, in no zone. |
 | `rim_fga` | Int64 | Attempts by the player at the rim (under 4 ft, the shot chart's rim zone). |
 | `rim_fgm` | Int64 | Makes by the player at the rim (under 4 ft, the shot chart's rim zone). |
 | `rim_ast` | Int64 | Assisted makes by the player at the rim (under 4 ft, the shot chart's rim zone). |

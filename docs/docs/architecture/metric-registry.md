@@ -46,7 +46,7 @@ PyYAML on the real file):
 | `axis` | the chart axis label |
 | `format` | `num2` / `num1` / `pct1` / `int` — Game on Paper's `[1,2,2]` / `[1,2,1]` / `[100,2,1]` / `[1,2,0]` formatting triples |
 | `polarity` | `higher` or `lower`, from the offense or player perspective. Transcribed from the producer's rank directions (`cfbfastR-cfb-data` `team_summaries.py`): `havoc`, `play_stuffed`, `third_down_distance` and `start_position` are `lower` |
-| `family` | `efficiency`, `explosiveness`, `volume`, `tendency`, `situational`, `drive`, `adjusted`. Consumers must not colour `tendency` (`passrate`, `pass_oe`, ...): style, not quality |
+| `family` | `efficiency`, `explosiveness`, `volume`, `tendency`, `situational`, `drive`, `adjusted`. Consumers must not color `tendency` (`passrate`, `pass_oe`, ...): style, not quality |
 | `qualifier` | `dropbacks`, `carries`, `targets` or `null` — the denominator a phase-bound metric is measured against (`EPAdropback`, `line_yards`, `catchpct`) |
 | `glossary_slug` | the web glossary anchor, or `null` until one exists |
 | `variants` | the per-basis siblings of the same quantity (`{}` when none); every sibling lists the whole group |

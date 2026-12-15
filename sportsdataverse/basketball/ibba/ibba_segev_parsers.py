@@ -5,7 +5,7 @@ Three JSON-RPC methods of ``stats.segevstats.com/realtimestat_heb/api/`` (``getG
 another game, and stamps the request under ``_request``; each public ``parse_ibba_segev_*`` takes the envelope
 and follows the package parser contract: a polars frame by default, pandas with ``return_as_pandas=True``,
 snake_case columns, and a zero-row frame with the documented columns and dtypes (never an untyped
-``pl.DataFrame()``, never an exception) for an empty or unrecognised body. A box-score body parsed by a
+``pl.DataFrame()``, never an exception) for an empty or unrecognized body. A box-score body parsed by a
 game-info or play-by-play parser (and the reverse) is "unrecognised": a zero-row frame.
 
 **Dtypes** are pinned by column name in :data:`SPECS`. Segev sends every box-score number as a STRING and ids

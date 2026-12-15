@@ -43,7 +43,7 @@ _CASES = [
         0,
         -1,
     ),
-    # 401762869 273: the parenthetical carries the defence's return (statYardage 20): the text's gain stands
+    # 401762869 273: the parenthetical carries the defense's return (statYardage 20): the text's gain stands
     (
         "(03:47) No Huddle-Shotgun #1 N.Kim rush right for 1 yard gain (-19) to the WMU10 fumbled by #1 N.Kim at WMU08 "
         "forced by #3 T.Hallock recovered by WMU #14 J.Peters at WMU10 #14 J.Peters return 20 yards to the WMU45 "

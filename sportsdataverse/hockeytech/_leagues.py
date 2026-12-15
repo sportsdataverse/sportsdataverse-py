@@ -94,7 +94,7 @@ LEAGUES: Dict[str, LeagueConfig] = {
     # single-league clients is 1 (standings-verified live). pbp_style is a payload-dialect
     # label only: parse_pbp routes both values to the same parser and no code reads it for
     # canvas purposes. Every league ships x/y on one 600x300 canvas with a top-left origin
-    # (centre ice at 300,150); a 2026-10-08 gameCenterPlayByPlay probe of PWHL, AHL, OHL
+    # (center ice at 300,150); a 2026-10-08 gameCenterPlayByPlay probe of PWHL, AHL, OHL
     # and ECHL found no value above 600 in x or 300 in y. New leagues take "hockeytech_b".
     # -- flagship / already-shipped (league_id + pbp_style curated) --
     "pwhl": LeagueConfig("PWHL", "pwhl", "446521baf8c38984", 1, 0, _LSCLUSTER, "hockeytech_a", 300),
@@ -189,7 +189,7 @@ _GAME_TYPE_NAME_RE = {
 def most_recent_season_yr(seasons, league: str) -> int:
     """Newest regular season's ``season_yr`` in a parsed seasons frame (``<lg>_season_id``).
 
-    Only rows labelled "regular" whose name is not a one-off event count, so a preseason the
+    Only rows labeled "regular" whose name is not a one-off event count, so a preseason the
     feed lists before its regular season ("2026 Preseason", 2027, ahead of "2026-27 Regular
     Season") never becomes a default season with no regular season behind it. A feed with
     no such row falls back to the newest row of any kind. A seasons list the feed answered

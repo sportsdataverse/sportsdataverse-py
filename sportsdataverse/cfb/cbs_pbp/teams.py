@@ -11,7 +11,7 @@ payload states no team name at all, and an empty ``team.name`` charges every syn
 timeout to both clubs (the mascot is what ``cfb_pbp._timeout_team_match_len`` matches on).
 
 Built 2026-09-18 from CBS NAPI ``season/teams/50000037`` (348 teams, league 56) matched on the
-normalised name to ESPN's own football team directory: 320 teams, no CBS id claimed by two
+normalized name to ESPN's own football team directory: 320 teams, no CBS id claimed by two
 ESPN ids. The unmatched remainder is CBS's D2/D3 tail, which has no play-by-play in any era.
 
 Five FCS schools the name match missed were added 2026-10-12 from CBS's own team list (NAPI

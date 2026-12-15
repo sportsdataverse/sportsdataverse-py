@@ -180,7 +180,7 @@ def _untyped_safety() -> pl.Expr:
     271021019/2661 is a "Blocked Punt" out of NYG's end zone, blank text, ``scoringPlay`` false
     (nflverse safety 1, epa 0.62; scored from its end state, 4.29). The scoring overlay keys on a
     safety's type, and the score repair takes an unscored row's 2 points for a feed error. The game
-    says what happened: the defence's score rises by 2 on the row, and the next real play of the
+    says what happened: the defense's score rises by 2 on the row, and the next real play of the
     game is a free kick by the team that had the ball, from its own 20 (``start.yardsToEndzone`` 80;
     a kickoff row's ``start.team`` is the kicker). On nfl-raw 2002-2025 both together take 30 rows,
     every one a nflverse safety: 11 of the 15 ESPN left unscored and 19 it scored as a Sack, Blocked
@@ -188,7 +188,7 @@ def _untyped_safety() -> pl.Expr:
     guard has a counterexample: the free kick alone takes 64 rows (1 a safety: re-kicks, misfiled
     scores; 311218002/4196, a try before a kickoff moved back 15 yards), the rise alone 135 (2-point
     tries; 271216005/961, CLE's 2 points booked a row before B.Moorman's safety, which ESPN types
-    "Safety" from the BUF 24), and without the kick a 2016 snap from the offence's own 20
+    "Safety" from the BUF 24), and without the kick a 2016 snap from the offense's own 20
     (400874522/79). The row keeps ESPN's type, so its sack, punt and player columns stand;
     ``calculate_epa`` reads the flag for the -2 overlay, and the EP block drops it.
     """
@@ -489,10 +489,10 @@ def _nfl_incompletion_end_y2e(text, start_y2e, down, offense_side, home_abbr, aw
     The pass gains nothing, so the ball stays at the line of scrimmage unless a penalty
     is enforced, which moves it toward the penalized team's goal (ESPN enforced every one
     of 839 sampled 2015-26 incompletion penalties at the line of scrimmage). Possession
-    changes only on a 4th down the defence was not penalised on, and the spot then flips
+    changes only on a 4th down the defense was not penalized on, and the spot then flips
     to the other team's frame -- the rule matches the next snap's team on 5,001 of 5,003
     sampled incompletions, where ESPN's own ``end.team`` matches on 4,680. None when a
-    penalised team cannot be placed.
+    penalized team cannot be placed.
     """
     if start_y2e is None:
         return None
@@ -849,7 +849,7 @@ def _repair_espn_period(plays: pl.DataFrame) -> pl.DataFrame:
 
     Before ``ESPN_PERIOD_REPAIR_BEFORE`` ESPN sometimes files a play under a later period than the
     plays on both sides of it while the clock keeps running down across all three (261022011's Q2
-    kickoff at 0:08 as period 3, so the half "ended" three times). Such a row takes its neighbours'
+    kickoff at 0:08 as period 3, so the half "ended" three times). Such a row takes its neighbors'
     period. Only a later period is lowered, and never just before an "End ..." admin row: raising
     a period, or lowering one ahead of a late quarter-end row, is what an out-of-order play id looks
     like, and there ESPN's period is right (measured on nfl-raw against nflverse ``qtr``;
@@ -2019,7 +2019,7 @@ class NFLPlayProcess(object):
             .with_columns(
                 # ESPN mistypes the 2002-2004 two-minute-warning rows: 473 of them
                 # (2002) arrive as "Missed Field Goal Return" and 1,010 (2003-04) with
-                # no type at all, against 6,765 correctly labelled "Two-minute warning"
+                # no type at all, against 6,765 correctly labeled "Two-minute warning"
                 # 2005-2026. A row typed as the play it precedes is not an admin row to
                 # anything downstream -- it booked fg_attempt with no kicker (221013007
                 # rows 2210130071207 / 2210130073201) and fed the EP/WP models a phantom
@@ -2333,7 +2333,7 @@ class NFLPlayProcess(object):
             .with_columns(
                 # ESPN's end spot on an incompletion is as stale as its start (N6); the pass
                 # gains nothing, so it ends at the corrected start, moved by any enforced penalty
-                # and flipped to the defence's frame when a 4th down hands the ball over
+                # and flipped to the defense's frame when a 4th down hands the ball over
                 pl.when(pl.col("type.text") == "Pass Incompletion")
                 .then(
                     pl.struct("text", "start.yardsToEndzone", "start.down", "start.team.id")
@@ -3593,7 +3593,7 @@ class NFLPlayProcess(object):
                 .then(True)
                 .otherwise(False),
                 # -- T/F flag conditions penalty_declined
-                # a declined penalty usually rides a normally-labelled play
+                # a declined penalty usually rides a normally-labeled play
                 # ("Pass Incompletion", "Rush") -- gating only on the play label
                 # missed 576 of 894 declined texts in the CFB twin's 2025 sweep
                 penalty_declined=pl.when(
@@ -3976,7 +3976,7 @@ class NFLPlayProcess(object):
                 pass_breakup=pl.when(pl.col("text").str.contains("(?i)broken up by")).then(True).otherwise(False),
                 # --- Pass/Rush TDs ------
                 # the offense's touchdowns only: an interception or fumble returned for a
-                # score is a pass / rush play with td_play set, but the defence scored it.
+                # score is a pass / rush play with td_play set, but the defense scored it.
                 # ``type.text`` alone does not catch every one: ESPN labels some pick-sixes
                 # "Passing Touchdown" and some "Interception Return", so the text -- which
                 # says the ball was intercepted or lost and THEN scored -- gates first (O3).
@@ -4311,11 +4311,11 @@ class NFLPlayProcess(object):
             if "two_point_conv_result" in play_df.columns
             else pl.lit(None, dtype=pl.Utf8)
         )
-        # two_point_conv_result is the OFFENCE's try (nflverse keeps it "failure" and flags
-        # defensive_two_point_conv when the defence returns it). A returned try reads "...
+        # two_point_conv_result is the OFFENSE's try (nflverse keeps it "failure" and flags
+        # defensive_two_point_conv when the defense returns it). A returned try reads "...
         # ATTEMPT FAILS. DEFENSIVE TWO-POINT ATTEMPT. C.Hayward intercepted the try attempt.
-        # ATTEMPT SUCCEEDS." -- that SUCCEEDS is the defence's, and reading it booked the
-        # offence a made two (TD EP_end 8 instead of 6; 401030824, 401030967, 401772892).
+        # ATTEMPT SUCCEEDS." -- that SUCCEEDS is the defense's, and reading it booked the
+        # offense a made two (TD EP_end 8 instead of 6; 401030824, 401030967, 401772892).
         _offence_try = pl.col("text").str.replace(r"DEFENSIVE TWO-POINT.*$", "")
         _defence_try = pl.col("text").str.extract(r"(DEFENSIVE TWO-POINT.*)$")
         play_df = play_df.with_columns(
@@ -4326,7 +4326,7 @@ class NFLPlayProcess(object):
             .when((pl.col("two_point_attempt") == True).and_(_offence_try.str.contains("ATTEMPT FAILS")))  # noqa: E712
             .then(pl.lit("failure"))
             .otherwise(_existing_2pt_result),
-            # The defence's return of the try, flagged (as nflverse does) on the one row that
+            # The defense's return of the try, flagged (as nflverse does) on the one row that
             # carries its -2: the standalone "Defensive 2pt Conversion" row when ESPN emits
             # one, else the touchdown row whose text folds it in (401128067, 401671740).
             defensive_two_point_attempt=(
@@ -5167,7 +5167,7 @@ class NFLPlayProcess(object):
                 .otherwise(pl.col("receiver_player")),
             )
             .with_columns(
-                # Defence / special teams, NFL grammar first, CFB extractor as fallback.
+                # Defense / special teams, NFL grammar first, CFB extractor as fallback.
                 sack_player1=pl.when(pl.col("sack") == True)
                 .then(
                     pl.coalesce(
@@ -5373,7 +5373,7 @@ class NFLPlayProcess(object):
         tds = play_df.filter((pl.col("td_play") == True).and_(tried))  # noqa: E712
         if tds.height == 0:
             return _with_null_decisions(play_df)
-        # the scoring team: the offense on an offensive touchdown, else the defence
+        # the scoring team: the offense on an offensive touchdown, else the defense
         scorer_is_pos = (
             pl.col("offense_score_play") == True  # noqa: E712
             if "offense_score_play" in tds.columns
@@ -6660,7 +6660,7 @@ class NFLPlayProcess(object):
         EP is re-scored with the bundled ``ep_model``, and
         ``qb_epa = ep_respotted - EP_start`` (negated when the re-spot is a
         turnover on downs).  The QB thereby keeps completion + YAC credit and is
-        NOT penalised for the fumble turnover.
+        NOT penalized for the fumble turnover.
 
         Faithful no-op fallback: when the required columns are absent (or no
         completed-pass-fumble play exists in the game), ``qb_epa == EPA``
@@ -7030,7 +7030,7 @@ class NFLPlayProcess(object):
             pl.col("start.posTeamTimeouts").cast(pl.Int64).alias("posteam_timeouts_remaining"),
             pl.col("start.defPosTeamTimeouts").cast(pl.Int64).alias("defteam_timeouts_remaining"),
             home_opening_kickoff.cast(pl.Int64).alias("home_opening_kickoff"),
-            # nflverse spread_line is positive when the home team is favoured, and so
+            # nflverse spread_line is positive when the home team is favored, and so
             # is homeTeamSpread (+|spread| when homeFavorite): same sign, no flip.
             pl.col("homeTeamSpread").cast(pl.Float64).alias("spread_line"),
             pl.col("overUnder").cast(pl.Float64).alias("total_line"),
@@ -8326,7 +8326,7 @@ class NFLPlayProcess(object):
         # Drive-level columns repeat on every play of a drive, so drive metrics take one row
         # per drive (the CFB box's rules, so the leagues agree). ESPN files the snap after a
         # turnover under the drive that just ended (drive.id spans both offenses): only the
-        # labelled owner's snaps count, unless none of the drive's snaps are the owner's
+        # labeled owner's snaps count, unless none of the drive's snaps are the owner's
         # (swapped labels). A start at yard line 0 is a missing start, not one in the end zone.
         _scrimmage = play_df.filter(pl.col("scrimmage_play") == True)  # noqa: E712
         if "drive.team.abbreviation" in _scrimmage.columns:

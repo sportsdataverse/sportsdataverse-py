@@ -302,7 +302,7 @@ One row per game of the season in the ESPN schedule release (scheduled games inc
 | `home_pace` | Float64 | Home team's team_strength pace (possessions per 48 minutes NBA, 40 WNBA) as of the date. |
 | `away_pace` | Float64 | Away team's pace as of the date. |
 | `hfa` | Float64 | Home-court term in points (the league's fitted hfa: 2.184 NBA, 1.184 WNBA), 0 at a neutral site. |
-| `exp_home_margin` | Float64 | Expected home margin in points, the producer's closed form on the two ratings (positive favours the home team). |
+| `exp_home_margin` | Float64 | Expected home margin in points, the producer's closed form on the two ratings (positive favors the home team). |
 | `rated_home_prob` | Float64 | Pregame home win probability, Phi(exp_home_margin / margin_sd) with the league's fitted margin_sd; null when a side has no rating. |
 | `wp_prior_home_rating` | Float64 | In-game WP prior (BB-D25, nba_rated_priors): the home team's adj_net_rtg in the season sim's game model before the game, points per 100, shrunk toward last season's regressed rating (0 = average, which an unrated team is). |
 | `wp_prior_away_rating` | Float64 | In-game WP prior: the away team's game-model adj_net_rtg before the game, on the same basis. |

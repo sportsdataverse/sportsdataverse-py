@@ -183,7 +183,7 @@ def _boxes_in_a_fresh_process(hash_seed: str, threads: str) -> dict:
 
 
 def test_advboxscore_is_identical_in_two_processes():
-    """R828-4: every section serialises to the same list in two processes (hash seed, thread count)."""
+    """R828-4: every section serializes to the same list in two processes (hash seed, thread count)."""
     first = _boxes_in_a_fresh_process("1", "1")
     second = _boxes_in_a_fresh_process("2", "8")
     assert first.keys() == second.keys()

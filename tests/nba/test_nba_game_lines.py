@@ -37,7 +37,7 @@ def lines(request: pytest.FixtureRequest) -> tuple[str, pl.DataFrame]:
 
 
 def test_game_lines_gate(lines: tuple[str, pl.DataFrame]) -> None:
-    """The D33 gate: WP in [0, 1], home + away = 1 after de-vig, closing spread agrees with the favourite."""
+    """The D33 gate: WP in [0, 1], home + away = 1 after de-vig, closing spread agrees with the favorite."""
     lg, g = lines
     assert dict(g.schema) == gl.GAME_LINES_SCHEMA
     assert g["game_id"].is_unique().all()
@@ -52,7 +52,7 @@ def test_game_lines_gate(lines: tuple[str, pl.DataFrame]) -> None:
     )
     assert s.height >= 0.9 * g.height
     assert ((s["spread_home_close"] < 0) == (s["market_home_wp_close"] > 0.5)).mean() > 0.95
-    # the moneylines name the same favourite as the de-vigged probability
+    # the moneylines name the same favorite as the de-vigged probability
     m = g.drop_nulls(["ml_home_close", "ml_away_close", "market_home_wp_close"])
     assert ((m["ml_home_close"] < m["ml_away_close"]) == (m["market_home_wp_close"] > 0.5)).mean() > 0.99
     assert g["spread_home_close"].drop_nulls().abs().max() < 45

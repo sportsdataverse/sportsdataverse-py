@@ -124,7 +124,7 @@ wjbl_game_info:
   box_flg: Box-score flag (integer). 1 on every sampled game, scheduled ones included,
     so it does NOT prove a box score exists.
   bs_url: Satellite-TV (BS) broadcast URL; empty string in every sample.
-  cancel_flg: 'Cancelled flag: 1 = cancelled, 0 = not.'
+  cancel_flg: 'Canceled flag: 1 = canceled, 0 = not.'
   comment: 'Officials block, Japanese free text: ''クルーチーフ：'' crew chief, ''ファーストアンパイア：''
     first umpire, ''セカンドアンパイア：'' second umpire, 2013-14 ''主審'' referee / ''副審'' umpires
     / ''コミッショナー'' commissioner; CRLF or &lt;br> separated.'
@@ -321,7 +321,7 @@ wjbl_player:
   player_affiliation_history: Career path, Japanese, '→'-separated (mini-basketball
     club → junior high → high school → university → team).
   player_appeal: Self-introduction text; empty string in the sample.
-  player_awards: Awards and honours, Japanese free text.
+  player_awards: Awards and honors, Japanese free text.
   player_birthday: Date of birth 'YYYY/MM/DD' (public player bio).
   player_championships: Championships text; empty string in the sample.
   player_coach_history: Coaching history (for players who became coaches); empty string
@@ -333,18 +333,18 @@ wjbl_player:
   player_foreign_national_flg: 'Foreign national (外国籍 icon): 1 = yes, 0 = no.'
   player_furigana: Name reading in hiragana ('おかもと みゆう').
   player_height: Height with unit, a string ('179cm').
-  player_height_cm: Height in whole centimetres, parsed from player_height ('179cm').
+  player_height_cm: Height in whole centimeters, parsed from player_height ('179cm').
   player_home_town: Home prefecture, Japanese ('北海道' = Hokkaido).
   player_id: 'Player id player_id (key space: W League persons, STABLE across seasons
     and teams). The player_id of /player and the pi= of the site''s /player/detail?pi=;
     joins the play-by-play player_id1 / player_id2.'
-  player_independent_flg: 'Retired flag (the site greys the team and hides the number):
+  player_independent_flg: 'Retired flag (the site grays the team and hides the number):
     1 = retired / no longer registered, 0 = active.'
   player_instagram_url: Instagram URL; empty string in the sample.
   player_name: Name in Japanese, 'SURNAME GIVEN'.
   player_name_en: Name in romaji, uppercase, 'SURNAME GIVEN' ('OKAMOTO MIYUU').
   player_national_team: National-team history, Japanese free text ('ユニバ' = Universiade).
-  player_naturalized_flg: 'Naturalised player (帰化 icon): 1 = yes, 0 = no.'
+  player_naturalized_flg: 'Naturalized player (帰化 icon): 1 = yes, 0 = no.'
   player_nickname: Nickname, Japanese.
   player_picture: Photo path relative to https://www.wjbl.org.
   player_position: Playing position code ('PG', 'SG', 'SF', 'PF', 'C').
@@ -423,7 +423,7 @@ wjbl_roster:
     League (sdv END year 2026; END = 2000 + the second YY: ''25-26'' -> 2026, ''99-00''
     -> 2000); also ''Wリーグオールスター2025-26'' = All-Star game, ''オータムカップ2021'' = Autumn
     Cup, ''サマーキャンプ2019'' = Summer Camp, ''WリーグSUPERGAMES''.'
-  naturalized_flg: 'Naturalised player (帰化 icon): 1 = yes, 0 = no.'
+  naturalized_flg: 'Naturalized player (帰化 icon): 1 = yes, 0 = no.'
   picture: Player photo path relative to https://www.wjbl.org.
   player_id: 'Player id player_id (key space: W League persons, STABLE across seasons
     and teams). The player_id of /player and the pi= of the site''s /player/detail?pi=;
@@ -471,7 +471,7 @@ wjbl_schedule:
     (not in the finished samples).
   box_flg: Box-score flag (integer). 1 on every sampled game, scheduled ones included,
     so it does NOT prove a box score exists.
-  cancel_flg: 'Cancelled flag: 1 = cancelled, 0 = not.'
+  cancel_flg: 'Canceled flag: 1 = canceled, 0 = not.'
   delay_flg: 'Postponed flag: 1 = postponed, 0 = not.'
   game_date: Game day 'MM.DD' ('04.04'); with game_year it is the date, Japan time.
   game_date_week_day_name: 'Weekday in Japanese, one character: 月 Mon, 火 Tue, 水 Wed,

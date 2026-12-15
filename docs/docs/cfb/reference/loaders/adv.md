@@ -124,7 +124,7 @@ Release: [espn_cfb_adv_passing](https://github.com/sportsdataverse/sportsdataver
 | `CompPct` | Float64 | Completion percentage from the advanced box score. |
 | `xCompPct` | Float64 | Expected completion rate on a 0-to-1 scale: xComp divided by Att (sacks excluded). 0 when Att is 0. |
 | `CPOE` | Float64 | Completion rate over expected: CompPct minus xCompPct, both over the passer's attempts (sacks excluded), as a 0-to-1 difference. |
-| `AirYds` | Int64 | Air yards -- distance the ball travelled in the air, past the line of scrimmage, summed over the player's attempts/targets. |
+| `AirYds` | Int64 | Air yards -- distance the ball traveled in the air, past the line of scrimmage, summed over the player's attempts/targets. |
 | `aDOT` | Float64 | Average depth of target -- mean air yards per attempt/target. |
 | `CompAirYds` | Int64 | Air yards on completed passes only. |
 | `YAC` | Int64 | Yards after catch. |
@@ -135,10 +135,10 @@ Release: [espn_cfb_adv_passing](https://github.com/sportsdataverse/sportsdataver
 | `rush_epa` | Float64 | EPA credited to the player's rush plays. |
 | `pen_epa` | Float64 | EPA attributable to penalties on the player's plays. |
 | `spread` | Float64 | Pre-game point spread from the selected provider. |
-| `era0` | Int64 | Rule-era indicator for the earliest modelled era. |
-| `era1` | Int64 | Rule-era indicator for the second modelled era. |
-| `era2` | Int64 | Rule-era indicator for the third modelled era. |
-| `era3` | Int64 | Rule-era indicator for the most recent modelled era. |
+| `era0` | Int64 | Rule-era indicator for the earliest modeled era. |
+| `era1` | Int64 | Rule-era indicator for the second modeled era. |
+| `era2` | Int64 | Rule-era indicator for the third modeled era. |
+| `era3` | Int64 | Rule-era indicator for the most recent modeled era. |
 | `exp_qbr` | Float64 | Expected QBR for the passer. |
 | `game_id` | Int64 | ESPN game identifier. |
 | `season` | Int64 | Season (4-digit year). |
@@ -197,7 +197,7 @@ Release: [espn_cfb_adv_receiving](https://github.com/sportsdataverse/sportsdatav
 | `SR` | Float64 | Success rate on the passer's plays. |
 | `Fum` | Int64 | Count of the receiver's targeted pass plays whose text mentions a fumble; it is a play-level flag, not a fumble charged to this player. |
 | `Fum_Lost` | Int64 | Count of the receiver's targeted plays on which a fumble was lost to the opponent. |
-| `AirYds` | Int64 | Air yards -- distance the ball travelled in the air, past the line of scrimmage, summed over the player's attempts/targets. |
+| `AirYds` | Int64 | Air yards -- distance the ball traveled in the air, past the line of scrimmage, summed over the player's attempts/targets. |
 | `aDOT` | Float64 | Average depth of target -- mean air yards per attempt/target. |
 | `CompAirYds` | Int64 | Air yards on completed passes only. |
 | `YAC` | Int64 | Yards after catch. |

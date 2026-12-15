@@ -35,7 +35,7 @@ stage below it (50720 Regular Season, 54281 Playoff) and, in the player season s
   resolves to.
 * ``comp_id`` / ``season_comp_id`` / ``parent_comp_id`` are competition ids (see Season).
 
-**Personal data.** The runtime scrubs licence numbers, contact and operator fields for everyone and coaches', referees' and
+**Personal data.** The runtime scrubs license numbers, contact and operator fields for everyone and coaches', referees' and
 officials' birth data; these parsers never output them either. Players' public bio (birth date, height, weight,
 nationality) is kept.
 
@@ -659,8 +659,8 @@ def parse_vtb_infobasket_pbp(
         assist and the possession change; a miss has the rebound; a foul has the free throws awarded), ``play_type_id`` with
         its widget label ``play_type``, ``play_period``, ``play_second`` (tenths of a second ELAPSED in the period; 6000 =
         the end of a 10-minute quarter), ``play_sort_order``, ``start_id`` and the ``person_id`` / ``team_id`` /
-        ``team_number`` it resolves to in the line-up, the shot ``play_zone``, ``play_x`` / ``play_y`` (decimetres from the
-        basket centre; see ``vtb-returns.md``; orientation unverified) and the video clip window. Play-by-play exists from
+        ``team_number`` it resolves to in the line-up, the shot ``play_zone``, ``play_x`` / ``play_y`` (decimeters from the
+        basket center; see ``vtb-returns.md``; orientation unverified) and the video clip window. Play-by-play exists from
         2022-23 only: earlier games give zero rows. Zero rows for an empty or malformed body.
 
     Raises:
@@ -721,7 +721,7 @@ def parse_vtb_infobasket_game_staff(
     Returns:
         One row per coach (``start_type`` 3) and official (4) of the line-up: ``game_id``, ``team_number`` / ``team_id``
         (0 / null for the neutral officials), ``person_id``, ``start_id``, ``role`` (head coach, assistant coach, referee,
-        commissioner, table official), ``pos_id``, names and nationality. Birth dates, ages and licence numbers are never
+        commissioner, table official), ``pos_id``, names and nationality. Birth dates, ages and license numbers are never
         output (personal data). Officials appear from 2022-23 in the sampled games. Zero rows for an empty or malformed body.
 
     Raises:

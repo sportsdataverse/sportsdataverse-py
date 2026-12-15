@@ -449,7 +449,7 @@ def nhl_xg(
     **Known issue -- the published boosters over-predict for seasons through 2023-24.**
     Measured 2026-09-02 against the 2026-04 boosters currently in the ``nhl_xg_models``
     release: observed goals / sum(``xg``) is **0.771** at 5v5 (n=1,724,290 shots) and
-    **0.768** on special teams (n=349,232), where a correctly-levelled model gives 1.0 --
+    **0.768** on special teams (n=349,232), where a correctly-leveled model gives 1.0 --
     i.e. ``xg`` is inflated by roughly 25-30% for every season from 2009-10 through
     2023-24. At 5v5 the two most recent seasons are much closer (2024-25 **0.949**,
     2025-26 **0.913**). The cause is **not identified**. It is not a defect in the

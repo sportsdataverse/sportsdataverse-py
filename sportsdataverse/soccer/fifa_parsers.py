@@ -19,7 +19,7 @@ is zero rows.
 FIFA ids are opaque **strings** named ``IdCompetition`` / ``IdSeason`` / ``IdTeam``
 / ``IdMatch`` / ``IdPlayer`` / ``IdStadium`` (snake_cased to ``id_*``, and
 ``home_id_team`` / ``away_team_id_team`` once a nested side is flattened); every
-such column is pinned to ``Utf8``. Localised name fields (``Name``, ``ShortName``,
+such column is pinned to ``Utf8``. Localized name fields (``Name``, ``ShortName``,
 ``TeamName``, ``CityName``, ``StageName``, ...) are lists of
 ``{"Locale", "Description"}`` and stay **one JSON-encoded string cell** under the
 shared list rule -- pick a locale with ``json.loads`` downstream rather than
@@ -89,7 +89,7 @@ def parse_fifa(
 
     Returns:
         One row per record (one row for a page object), snake_cased, nested
-        objects flattened to ``parent_child`` columns, list cells (localised
+        objects flattened to ``parent_child`` columns, list cells (localized
         names, event lists) JSON-encoded, and every ``id_*`` / ``*_id`` column
         pinned to ``Utf8``. A zero-row frame when the payload is ``None``, empty
         or malformed.

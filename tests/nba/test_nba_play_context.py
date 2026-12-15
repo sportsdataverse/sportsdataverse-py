@@ -276,7 +276,7 @@ def test_transition_wins_over_putback(frames):
     poss = add_play_context(enh)
     shots = build_play_context_shots(poss, enh)
     trans_putbacks = shots.filter((pl.col("is_putback") == True))  # noqa: E712
-    # any putback inside a transition possession must be labelled transition, not putback
+    # any putback inside a transition possession must be labeled transition, not putback
     for r in trans_putbacks.to_dicts():
         if poss.filter(pl.col("possession_number") == r["possession_number"])["is_transition_ctg"][0]:
             assert r["shot_context"] == "transition"

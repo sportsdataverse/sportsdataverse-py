@@ -806,7 +806,7 @@ Players registered in a UEFA competition season.
 | `country_code` | String | ISO country code. |
 | `detailed_field_position` | String |  |
 | `gender` | String | Player's gender as the source lists it (e.g. 'MALE'). |
-| `height` | Int64 | Player's height as the source encodes it (PFF uses feet and inches without a separator, 602 = 6'02"; others use inches or centimetres). |
+| `height` | Int64 | Player's height as the source encodes it (PFF uses feet and inches without a separator, 602 = 6'02"; others use inches or centimeters). |
 | `id` | String | Provider identifier for the entity (Utf8 join key). |
 | `image_url` | String | URL of the player's headshot on the source CDN. |
 | `international_name` | String |  |

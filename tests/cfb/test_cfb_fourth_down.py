@@ -377,8 +377,8 @@ def test_go_fail_clamp_pins_the_turnover_that_loses_the_lead():
     # `> 0` means the team that just TOOK the ball leads. Reading it as `< 0`
     # pinned a team that turned it over WHILE AHEAD to a certain loss.
     #
-    # The clamp needs the OFFENCE's own timeouts at 0: after the turnover
-    # new_def_to is the offence's pre-play count. Setting dto=0 instead leaves
+    # The clamp needs the OFFENSE's own timeouts at 0: after the turnover
+    # new_def_to is the offense's pre-play count. Setting dto=0 instead leaves
     # new_def_to == 3 and the clamp never fires at all -- a test written that
     # way passes with either sign.
     leading = get_go_wp(_late(dist=1, ytg=50, sd=3, pto=0, dto=3))

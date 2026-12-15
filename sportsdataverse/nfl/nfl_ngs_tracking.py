@@ -56,7 +56,7 @@ def _ngs_panel(
     level: str = "season",
     _loader: Optional[Callable[..., pl.DataFrame]] = None,
 ) -> pl.DataFrame:
-    """Load and normalise an NGS aggregate panel.
+    """Load and normalize an NGS aggregate panel.
 
     Args:
         seasons (list): Seasons to load (2016 is the earliest NGS season).
@@ -162,7 +162,7 @@ def _qualified_rank(shrunk_col: str, weight_col: str, min_w: float, out: str) ->
 
 
 def _season_list(seasons: Union[int, Sequence[int]]) -> List[int]:
-    """Normalise ``seasons`` to a list of ints."""
+    """Normalize ``seasons`` to a list of ints."""
     if isinstance(seasons, int):
         return [seasons]
     return [int(s) for s in seasons]
@@ -202,7 +202,7 @@ def nfl_ngs_yac_oe(
     return_as_pandas: bool = False,
     _loader: Optional[Callable[..., pl.DataFrame]] = None,
 ) -> Union[pl.DataFrame, pd.DataFrame]:
-    """YAC over expected per receiver-season, stabilised with EB shrinkage.
+    """YAC over expected per receiver-season, stabilized with EB shrinkage.
 
     ``yac_oe_raw`` is the NGS-shipped ``avg_yac_above_expectation`` passed
     through unchanged (per-reception yards after catch minus the NGS
@@ -228,7 +228,7 @@ def nfl_ngs_yac_oe(
         Empty input returns a zero-row frame with the documented schema.
 
     Example:
-        Top stabilised YAC-over-expected receivers::
+        Top stabilized YAC-over-expected receivers::
 
             from sportsdataverse.nfl import nfl_ngs_yac_oe
             df = nfl_ngs_yac_oe([2023])
@@ -307,7 +307,7 @@ def nfl_ngs_ryoe(
     return_as_pandas: bool = False,
     _loader: Optional[Callable[..., pl.DataFrame]] = None,
 ) -> Union[pl.DataFrame, pd.DataFrame]:
-    """Rush yards over expected per rusher-season, stabilised with EB shrinkage.
+    """Rush yards over expected per rusher-season, stabilized with EB shrinkage.
 
     ``ryoe_per_att_raw`` is the NGS-shipped
     ``rush_yards_over_expected_per_att`` passed through unchanged (the NGS
@@ -335,7 +335,7 @@ def nfl_ngs_ryoe(
         zero-row frame with the documented schema.
 
     Example:
-        Stabilised RYOE leaders::
+        Stabilized RYOE leaders::
 
             from sportsdataverse.nfl import nfl_ngs_ryoe
             df = nfl_ngs_ryoe([2023])
@@ -513,7 +513,7 @@ def nfl_ngs_man_zone_rates(
     :func:`sportsdataverse.nfl.load_nfl_pbp_participation` for charted
     seasons (2016-2023). A *trained* coverage classifier is data-blocked —
     see the module docstring's "Blocked (needs snap tracking)" section.
-    Unlabelled plays are dropped before rates are computed; ``2_MAN`` and
+    Unlabeled plays are dropped before rates are computed; ``2_MAN`` and
     ``PREVENT`` calls stay in the ``plays`` denominator but have no
     dedicated rate column, so the ``cover_*_rate`` columns sum to slightly
     under 1 while ``man_rate + zone_rate == 1`` exactly.
@@ -528,7 +528,7 @@ def nfl_ngs_man_zone_rates(
 
     Returns:
         Union[pl.DataFrame, pd.DataFrame]: One row per ``(season, defteam)``
-        with ``plays`` (labelled plays only), ``man_rate``, ``zone_rate``
+        with ``plays`` (labeled plays only), ``man_rate``, ``zone_rate``
         and ``cover_0_rate`` ... ``cover_6_rate``. Un-charted seasons (all
         labels null, e.g. 2024+) return a zero-row frame with the
         documented schema.

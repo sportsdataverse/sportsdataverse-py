@@ -137,11 +137,11 @@ Play-by-play commentary of one game, every entry, oldest first: goals and penalt
 | `onlajny_team_id` | Int64 | Onlajny team id of the team credited with the goal or penalty (Sparta = 156); NOT the hokej.cz team id. The scoreboard maps it. |
 | `onlajny_team_global_id` | Int64 | Onlajny global team id (equal to onlajny_team_id in every sample). |
 | `team_code` | String | Team code of the credited team, e.g. SPA (same as the shots / scoreboard codes). |
-| `onlajny_player1_id` | Int64 | Onlajny player id of slot 1 (goal scorer / penalised player); NOT the hokej.cz id of the shots; null for an unused slot. |
-| `onlajny_player1_global_id` | Int64 | Onlajny GLOBAL player id of slot 1 (goal scorer / penalised player); can differ from onlajny_player1_id (Hradec 48287 / 76559). |
-| `player1_name` | String | Display name of slot 1 (goal scorer / penalised player). |
-| `player1_first_name` | String | Given name of slot 1 (goal scorer / penalised player); null in 2016-17. |
-| `player1_last_name` | String | Family name of slot 1 (goal scorer / penalised player); null in 2016-17. |
+| `onlajny_player1_id` | Int64 | Onlajny player id of slot 1 (goal scorer / penalized player); NOT the hokej.cz id of the shots; null for an unused slot. |
+| `onlajny_player1_global_id` | Int64 | Onlajny GLOBAL player id of slot 1 (goal scorer / penalized player); can differ from onlajny_player1_id (Hradec 48287 / 76559). |
+| `player1_name` | String | Display name of slot 1 (goal scorer / penalized player). |
+| `player1_first_name` | String | Given name of slot 1 (goal scorer / penalized player); null in 2016-17. |
+| `player1_last_name` | String | Family name of slot 1 (goal scorer / penalized player); null in 2016-17. |
 | `onlajny_player2_id` | Int64 | Onlajny player id of slot 2 (first assist); NOT the hokej.cz id of the shots; null for an unused slot. |
 | `onlajny_player2_global_id` | Int64 | Onlajny GLOBAL player id of slot 2 (first assist); can differ from onlajny_player2_id (Hradec 48287 / 76559). |
 | `player2_name` | String | Display name of slot 2 (first assist). |
@@ -153,7 +153,7 @@ Play-by-play commentary of one game, every entry, oldest first: goals and penalt
 | `player3_first_name` | String | Given name of slot 3 (second assist); null in 2016-17. |
 | `player3_last_name` | String | Family name of slot 3 (second assist); null in 2016-17. |
 | `no_assist` | Int64 | Unassisted flag on slot 1 (0 in every sample; 1 = unassisted is inferred, unobserved). Absent before 2026-27 samples. |
-| `penalty_minutes` | Int64 | Penalty minutes of the penalised player (player1); two penalties are summed. Null in 2016-17. |
+| `penalty_minutes` | Int64 | Penalty minutes of the penalized player (player1); two penalties are summed. Null in 2016-17. |
 | `penalty_offense` | String | Czech offense code(s), e.g. VYSH (high sticking), PODR (tripping); comma-joined for two penalties. Null in 2016-17. |
 | `strength` | String | Strength of a goal: EQ (read as even strength; inferred, the only value observed). Null where the on-ice block is absent (all of 2016-17). |
 | `message` | String | Czech commentary text (may contain <br />). |
@@ -265,11 +265,11 @@ The newest 20 play-by-play entries of one game (same columns as elh_pbp).
 | `onlajny_team_id` | Int64 | Onlajny team id of the team credited with the goal or penalty (Sparta = 156); NOT the hokej.cz team id. The scoreboard maps it. |
 | `onlajny_team_global_id` | Int64 | Onlajny global team id (equal to onlajny_team_id in every sample). |
 | `team_code` | String | Team code of the credited team, e.g. SPA (same as the shots / scoreboard codes). |
-| `onlajny_player1_id` | Int64 | Onlajny player id of slot 1 (goal scorer / penalised player); NOT the hokej.cz id of the shots; null for an unused slot. |
-| `onlajny_player1_global_id` | Int64 | Onlajny GLOBAL player id of slot 1 (goal scorer / penalised player); can differ from onlajny_player1_id (Hradec 48287 / 76559). |
-| `player1_name` | String | Display name of slot 1 (goal scorer / penalised player). |
-| `player1_first_name` | String | Given name of slot 1 (goal scorer / penalised player); null in 2016-17. |
-| `player1_last_name` | String | Family name of slot 1 (goal scorer / penalised player); null in 2016-17. |
+| `onlajny_player1_id` | Int64 | Onlajny player id of slot 1 (goal scorer / penalized player); NOT the hokej.cz id of the shots; null for an unused slot. |
+| `onlajny_player1_global_id` | Int64 | Onlajny GLOBAL player id of slot 1 (goal scorer / penalized player); can differ from onlajny_player1_id (Hradec 48287 / 76559). |
+| `player1_name` | String | Display name of slot 1 (goal scorer / penalized player). |
+| `player1_first_name` | String | Given name of slot 1 (goal scorer / penalized player); null in 2016-17. |
+| `player1_last_name` | String | Family name of slot 1 (goal scorer / penalized player); null in 2016-17. |
 | `onlajny_player2_id` | Int64 | Onlajny player id of slot 2 (first assist); NOT the hokej.cz id of the shots; null for an unused slot. |
 | `onlajny_player2_global_id` | Int64 | Onlajny GLOBAL player id of slot 2 (first assist); can differ from onlajny_player2_id (Hradec 48287 / 76559). |
 | `player2_name` | String | Display name of slot 2 (first assist). |
@@ -281,7 +281,7 @@ The newest 20 play-by-play entries of one game (same columns as elh_pbp).
 | `player3_first_name` | String | Given name of slot 3 (second assist); null in 2016-17. |
 | `player3_last_name` | String | Family name of slot 3 (second assist); null in 2016-17. |
 | `no_assist` | Int64 | Unassisted flag on slot 1 (0 in every sample; 1 = unassisted is inferred, unobserved). Absent before 2026-27 samples. |
-| `penalty_minutes` | Int64 | Penalty minutes of the penalised player (player1); two penalties are summed. Null in 2016-17. |
+| `penalty_minutes` | Int64 | Penalty minutes of the penalized player (player1); two penalties are summed. Null in 2016-17. |
 | `penalty_offense` | String | Czech offense code(s), e.g. VYSH (high sticking), PODR (tripping); comma-joined for two penalties. Null in 2016-17. |
 | `strength` | String | Strength of a goal: EQ (read as even strength; inferred, the only value observed). Null where the on-ice block is absent (all of 2016-17). |
 | `message` | String | Czech commentary text (may contain <br />). |
@@ -440,8 +440,8 @@ Shot attempts of one game with rink coordinates and result code (hokej.cz ids).
 | `is_goal` | Boolean | True when the result code is 4 (goal). |
 | `time` | Int64 | Seconds from the start of the game; in 2016-17 only the period's start offset (0 / 1200 / 2400), use real_date. |
 | `period` | Int64 | Period number derived from the game clock (20-minute periods; 4 = overtime); null on a clockless entry. |
-| `coordinate_x` | Float64 | Shot position along the rink LENGTH (goal to goal), centred at 0, about 1 unit = 1 ft (goal lines near +-89). The home team shoots at +x and the away team at -x in every period. Measured on the fixtures, not documented by the provider. |
-| `coordinate_y` | Float64 | Shot position across the rink WIDTH, centred at 0 and normalised so +-100 are the boards (1 unit is about 0.425 ft). Which board is positive is not verified. Measured on the fixtures, not documented by the provider. |
+| `coordinate_x` | Float64 | Shot position along the rink LENGTH (goal to goal), centered at 0, about 1 unit = 1 ft (goal lines near +-89). The home team shoots at +x and the away team at -x in every period. Measured on the fixtures, not documented by the provider. |
+| `coordinate_y` | Float64 | Shot position across the rink WIDTH, centered at 0 and normalized so +-100 are the boards (1 unit is about 0.425 ft). Which board is positive is not verified. Measured on the fixtures, not documented by the provider. |
 | `real_date` | String | Wall-clock time of the shot, local YYYY-MM-DD HH:MM:SS. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.

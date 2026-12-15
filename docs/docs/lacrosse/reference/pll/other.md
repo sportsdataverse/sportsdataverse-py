@@ -194,7 +194,7 @@ A game's play-by-play: one row per logged play (clock, play type, shot value, th
 | `shooter_id` | String | Player id of the shooter (a STRING). |
 | `goalie_id` | String | Player id of the defending goalie (a STRING). |
 | `offense_goalie_id` | String | Player id of the shooting team's goalie (a STRING). |
-| `committed_penalty_id` | String | Player id of the penalised player (a STRING). |
+| `committed_penalty_id` | String | Player id of the penalized player (a STRING). |
 | `shot_assist_id` | String | Player id of the assisting player on a goal (a STRING). |
 | `assist_opportunity_player_id` | String | Player id of the passer on a shot that was a potential assist (a STRING). |
 | `closest_defender_id` | String | Player id of the closest defender on the shot (a STRING). |

@@ -4,7 +4,7 @@
 # an upstream API change turns live-tests.yml red instead.
 #
 # WHY THE SPLIT (2026-08-27): the single combined job ran 60-100 minutes and was
-# routinely cancelled by the next merge before it finished, so in practice the
+# routinely canceled by the next merge before it finished, so in practice the
 # suite verified nothing. Profiling found the cost was NOT spread across 6,000
 # tests -- four codegen tests were 2,222s of a 2,755s offline run (81%), almost
 # all of it the SAME doc render repeated four to five times. That is fixed in

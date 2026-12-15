@@ -19,7 +19,7 @@ model needs, plus the committed calibration fixture:
    ``sportsdataverse/cricket/models/cricket_resource_surface.parquet``.
 
 2. **Format constants** ``par_score`` (mean first-innings total) and
-   ``sigma_set`` / ``sigma_chase`` (probit scale that minimises training log-loss
+   ``sigma_set`` / ``sigma_chase`` (probit scale that minimizes training log-loss
    for the parametric raw win-prob ``Phi((proj_final - benchmark) / sigma)``),
    printed for pasting into ``FORMAT_TABLE`` (pooled) and ``REGIME_CONSTANTS``
    (per ODI regime with 100+ training matches and a thick grid -- the runtime's
@@ -209,7 +209,7 @@ def _project(
 
 
 def _fit_sigma(z: np.ndarray, y: np.ndarray, sigma_hi: float) -> float:
-    """Probit scale minimising training log-loss of ``Phi(z / sigma)``."""
+    """Probit scale minimizing training log-loss of ``Phi(z / sigma)``."""
     best_sigma, best_ll = sigma_hi, np.inf
     for sigma in np.arange(5.0, sigma_hi + 0.1, 1.0):
         p = np.clip(norm.cdf(z / sigma), 1e-6, 1 - 1e-6)

@@ -182,7 +182,7 @@ def _text(col: str) -> pl.Expr:
 
 
 #: The clause that hands the ball to the other team -- an interception, or a fumble and
-#: the recovery and return that follow it. Everything after it describes the defence's
+#: the recovery and return that follow it. Everything after it describes the defense's
 #: play, so a scrimmage-yardage extractor that reads past it credits the offense with the
 #: defender's return yards ("pass complete to R.Deehan, fumbled, recovered by D.Hagan at
 #: the Cal 18, D.Hagan for 82 yards ... for a TOUCHDOWN" booked 82 receiving yards).
@@ -214,7 +214,7 @@ def returned_for_touchdown(col: str = "text") -> pl.Expr:
     """Whether the text says the ball was intercepted or lost on a fumble and *then* returned for a score.
 
     ESPN's ``type.text`` does not always say so -- 2005-2007 college pick-sixes are
-    labelled ``"Passing Touchdown"`` and some NFL ones ``"Interception Return"`` -- so the
+    labeled ``"Passing Touchdown"`` and some NFL ones ``"Interception Return"`` -- so the
     offensive touchdown flags gate on this as well as on the play type. A try intercepted
     after a touchdown ("... TOUCHDOWN. TWO-POINT CONVERSION ATTEMPT ... is intercepted.")
     scores nothing after the turnover and reads ``False``.

@@ -17,19 +17,19 @@ columns:
 - description: ''
   name: abbreviation
   type: character
-- description: Brand background colour (hex).
+- description: Brand background color (hex).
   name: background_color
   type: character
 - description: Asset slug for the black-and-white logo.
   name: logo_bw_slug
   type: character
-- description: Asset slug for the full-colour logo.
+- description: Asset slug for the full-color logo.
   name: logo_color_slug
   type: character
-- description: URL of the full-colour logo asset.
+- description: URL of the full-color logo asset.
   name: logo_color_url
   type: character
-- description: Asset slug for the full-colour club crest.
+- description: Asset slug for the full-color club crest.
   name: crest_color_slug
   type: character
 - description: Identifier of the eCal calendar-subscription widget.

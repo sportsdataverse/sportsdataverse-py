@@ -800,7 +800,7 @@ def test_response_ridge_vintages_tolerates_null_responses(nfl_oracle):
 
 def _cfb_oracle_with_groups(**kwargs: bool) -> pl.DataFrame:
     # the captured schedule carries divisions but no conferences: label each team by id mod 12, a
-    # stand-in grouping of roughly 18 teams, and leave group 0 unlabelled so the division fallback fires
+    # stand-in grouping of roughly 18 teams, and leave group 0 unlabeled so the division fallback fires
     from sportsdataverse.wexp.oracle_market import cfb_market_oracle_from_lines
 
     def conference(side: str) -> pl.Expr:
@@ -846,7 +846,7 @@ def test_build_predictor_conference_prior_matches_direct():
     cfg = EloConfig(k=30.0, carryover=0.7, season_start_group="conference", fallback_group="division")
     want, _ = run_backtest(oracle, elo_predictor(cfg), model_id="e", variant=conf)
     assert (got["p_home"] - want["p_home"]).abs().max() < 1e-12
-    # the variant really passes the division fallback on: without it the unlabelled teams sit at init
+    # the variant really passes the division fallback on: without it the unlabeled teams sit at init
     no_fb = EloConfig(k=30.0, carryover=0.7, season_start_group="conference")
     p_no_fb, _ = run_backtest(oracle, elo_predictor(no_fb), model_id="e", variant=conf)
     assert (got["p_home"] - p_no_fb["p_home"]).abs().max() > 1e-6

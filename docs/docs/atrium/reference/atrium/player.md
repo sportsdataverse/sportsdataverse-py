@@ -48,7 +48,7 @@ The players of a season, with position, nationality, birth date, age and height.
 | `nationality` | String | Player's nationality in the site's language (e.g. Belgique). |
 | `date_of_birth` | Date | Player's date of birth. |
 | `age` | Int64 | Player's age in years when the body was generated. |
-| `height` | Int64 | Height as an integer, centimetres presumed (unit unverified); null when the site gives none. |
+| `height` | Int64 | Height as an integer, centimeters presumed (unit unverified); null when the site gives none. |
 | `status` | String | Player status in the site's language (Actif, Blesse). |
 | `image_url` | String | URL of the Sportradar-hosted image (400 px). |
 

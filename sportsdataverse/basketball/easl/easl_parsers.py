@@ -1,7 +1,7 @@
 """Parsers for the generated ``easl`` wrappers (East Asia Super League, via an UNOFFICIAL third-party sync server).
 
 The data comes from ``easl.joshricha.com/api/v1``, an individual's Express server that mirrors Sportradar DataCore
-(organisation ``b1e0z``); it is not EASL's or Sportradar's, can change or vanish, and its field names (``steak``,
+(organization ``b1e0z``); it is not EASL's or Sportradar's, can change or vanish, and its field names (``steak``,
 ``facebook_username``) are the proxy author's. A first-party DataCore feed needs credentials.
 
 Every parser follows the package contract: a polars frame by default, pandas with ``return_as_pandas=True``,
@@ -783,7 +783,7 @@ def parse_easl_seasons(raw: Any, *, return_as_pandas: bool = False) -> Frame:
         return_as_pandas: return a pandas frame instead of polars.
 
     Returns:
-        One row per configured EASL season: `season` (END year, `year` + 1), the DataCore `season_id`, label, START `year`, status (COMPLETE or ACTIVE), dates and the competition and organisation ids. Zero rows, typed from the returns schema, for an empty or malformed body.
+        One row per configured EASL season: `season` (END year, `year` + 1), the DataCore `season_id`, label, START `year`, status (COMPLETE or ACTIVE), dates and the competition and organization ids. Zero rows, typed from the returns schema, for an empty or malformed body.
 
     Raises:
         This parser does not raise on a malformed body; it returns a zero-row frame typed from the returns schema.
@@ -1044,7 +1044,7 @@ def parse_easl_teams(raw: Any, *, return_as_pandas: bool = False) -> Frame:
         return_as_pandas: return a pandas frame instead of polars.
 
     Returns:
-        One row per ACTIVE team (the historical teams resolve only through `easl_team`): ids, names, codes, colours, logo, links and the proxy's timestamps. Zero rows, typed from the returns schema, for an empty or malformed body.
+        One row per ACTIVE team (the historical teams resolve only through `easl_team`): ids, names, codes, colors, logo, links and the proxy's timestamps. Zero rows, typed from the returns schema, for an empty or malformed body.
 
     Raises:
         This parser does not raise on a malformed body; it returns a zero-row frame typed from the returns schema.

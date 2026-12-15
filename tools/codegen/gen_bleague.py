@@ -302,9 +302,9 @@ COMMON: Dict[str, str] = {
     "period": "Period number: 1-4 regulation; overtime numbering is unverified (no overtime sample).",
     "period_category": "Period category: 1-4 = quarters 1-4, 15 = first half, 16 = second half, 18 = whole game. "
     "Overtime codes are unverified.",
-    "x": "Event x: percent (0-100) of the court LENGTH from the 'left' baseline (baskets near 5 and 95). Metres "
+    "x": "Event x: percent (0-100) of the court LENGTH from the 'left' baseline (baskets near 5 and 95). Meters "
     "(x / 100 x 28) are an inference. 2022-23 onward on v2 only.",
-    "y": "Event y: percent (0-100) of the court WIDTH (baskets at 50). Which sideline is y = 0 is unverified; metres "
+    "y": "Event y: percent (0-100) of the court WIDTH (baskets at 50). Which sideline is y = 0 is unverified; meters "
     "(y / 100 x 15) are an inference. 2022-23 onward on v2 only.",
     "area_code": "Shot-zone code 1-13 read from the site's shot-chart SVG: 1 restricted area, 2 rest of the paint, "
     "3 / 7 baseline mid-range, 4 / 6 wing mid-range, 5 top-of-the-key mid-range, 8 / 12 corner 3, 9 / 11 wing 3, "
@@ -379,7 +379,7 @@ BOX: Dict[str, str] = {
 def _game_info() -> Dict[str, str]:
     d: Dict[str, str] = {
         "year": "Season START year as the site stores it (2025 = 2025-26); season is the END year.",
-        "code": "Feed/organisation code repeated on every row: 546 on v2, 6 on v1; meaning unverified.",
+        "code": "Feed/organization code repeated on every row: 546 on v2, 6 on v1; meaning unverified.",
         "event": "Competition type (v1 header only): 2 B1 league, 3 B1 Championship, 4 B1 relegation playoffs, "
         "5 all-star, 7 B2 league, 8 B2 playoffs, 11 B1-B2 promotion/relegation, 15 B3 league, 32 B3 playoffs; null on v2.",
         "convention_key": "ConventionKey as text (key space: competition-seasons, 大会): v2 '514' = B1 2025-26, v1 102 = "
@@ -399,7 +399,7 @@ def _game_info() -> Dict[str, str]:
         "current_period": "Period the context was last written in (the last period for a final game).",
         "rest_time": "Clock remaining when last written (v1 header only; 0 for a final game).",
         "game_ended": "True when the game has ended; the runtime serves only games where this and record_fixed are true.",
-        "record_fixed": "True when the record is finalised (no more corrections expected).",
+        "record_fixed": "True when the record is finalized (no more corrections expected).",
         "box_exists": "True when the box score exists.",
         "pbp_exists": "True when play-by-play exists.",
         "picture_exists": "True when photos exist (v1 header only).",
@@ -492,7 +492,7 @@ PBP: Dict[str, str] = {
     "recorded_at": "When the event was logged, as a UTC instant (v2 stores UTC text, v1 a JST-offset .NET date, the "
     "embed epoch seconds).",
     "edited_at": "When the event was last edited, as a UTC instant; null when never edited.",
-    "code": "Feed/organisation code repeated on every row: 546 on v2, 6 on v1; meaning unverified.",
+    "code": "Feed/organization code repeated on every row: 546 on v2, 6 on v1; meaning unverified.",
 }
 SHOTS: Dict[str, str] = {
     "shot_type": "3pt or 2pt, from ActionCD1 (1-2 three-point, 3-6 two-point).",

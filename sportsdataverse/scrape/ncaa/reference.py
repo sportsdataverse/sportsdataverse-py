@@ -154,7 +154,7 @@ def parse_ncaa_team_schedule(
         doubleheaders keep their ``(1)``/``(2)`` suffix, lifted into
         ``game_number``), ``opponent_id``/``opponent``, the raw ``result``
         (e.g. ``"W 11-1"``), ``outcome`` (W/L/T), scores, ``contest_id``,
-        ``attendance``. Unplayed/cancelled games keep null scores.
+        ``attendance``. Unplayed/canceled games keep null scores.
 
     Example:
         Quick start::

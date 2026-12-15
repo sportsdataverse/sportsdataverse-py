@@ -14,7 +14,7 @@ and swaps the host. Measured against the live API (2026-10-12):
   ``[A-Za-z0-9:_-]`` is not the API key (a React ``key``) and is skipped.
 * **Throttle.** Every attempt, key-page fetch and ``download()`` retry included, goes through
   :data:`~sportsdataverse.basketball.basketball_runtime.SESSION`: at least 1 s per host, and
-  ``Retry-After`` on a 429 / 503 is honoured by ``dl_utils.download``. A 403 is not retried by the
+  ``Retry-After`` on a 429 / 503 is honored by ``dl_utils.download``. A 403 is not retried by the
   transport (it is an auth failure here, see above).
 * **Seasons.** The API's ``seasonId`` is the START year (2026 = 2026-27); the public ``season``
   argument is the END year (2026 = 2025-26), mapped by :func:`season_id` (``season - 1``) before the

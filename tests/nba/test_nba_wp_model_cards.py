@@ -1,7 +1,7 @@
 """BB-D25: the NBA / WNBA in-game WP model cards and the rated pregame prior.
 
 * The cards (``sportsdataverse/nba/models/<lg>_in_game_wp.card.json``) are rebuilt here from the committed
-  artefacts by ``tools/models/nba_prediction/wp_model_cards.py``; any hand edit or stale card fails, and so
+  artifacts by ``tools/models/nba_prediction/wp_model_cards.py``; any hand edit or stale card fails, and so
   does a card whose metrics were scored with another booster or fit report (their sha256 is pinned). The
   holdout metrics themselves need the network to recompute (``wp_model_cards.py evaluate``).
 * The prior gate is recomputed from the committed per-game holdout rows

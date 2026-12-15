@@ -27,7 +27,7 @@ strings.
 
 Ids and joins:
 
-* ``player_id`` (``playerId``; the shot ``pid``) is the SIHF licence number, ``Int64``. It
+* ``player_id`` (``playerId``; the shot ``pid``) is the SIHF license number, ``Int64``. It
   joins the ``sihf`` family's ``player_id`` (``Int64`` there too) and every SIHF
   ``*LicenceNr``: this API is the way to put ids on SIHF season stats, whose tables carry
   names only.
@@ -438,7 +438,7 @@ def parse_nationalleague_bracket(raw: Any, *, return_as_pandas: bool = False) ->
 def parse_nationalleague_player_stats(raw: Any, *, return_as_pandas: bool = False) -> Frame:
     """Parse season player rows (``/player``, ``/player/topscorer``, ``/player/team/{teamId}``, ``/player/{playerId}``).
 
-    One row per player, keyed by ``player_id`` (the SIHF licence number, ``Int64``), with the
+    One row per player, keyed by ``player_id`` (the SIHF license number, ``Int64``), with the
     team, bio and every season counter and rate. ``penalties`` is the upstream ``fo``
     (penalties taken: ``fo2`` + ``fo5`` + ``fo10`` + ``gm`` + ``mp``); faceoffs are
     ``face_offs`` / ``fot``. Unplayed stats are 0, not null; percentages without a
@@ -680,8 +680,8 @@ def parse_nationalleague_pbp(raw: Any, *, return_as_pandas: bool = False) -> Fra
 def parse_nationalleague_lineups(raw: Any, *, return_as_pandas: bool = False) -> Frame:
     """Parse ``/games/{gameId}`` ``lineupHome`` / ``lineupAway``: one row per dressed player.
 
-    ``unit`` is the lineup group (``goalkeeper``, then forward/defence lines ``1``-``4``),
-    ``line`` the player's line number, ``player_id`` the SIHF licence number (``Int64``).
+    ``unit`` is the lineup group (``goalkeeper``, then forward/defense lines ``1``-``4``),
+    ``line`` the player's line number, ``player_id`` the SIHF license number (``Int64``).
 
     Args:
         raw (dict | None): the game page body.
@@ -809,14 +809,14 @@ def parse_nationalleague_shots(raw: Any, *, return_as_pandas: bool = False) -> F
     """Parse ``/games/{gameId}`` ``shotsHome`` / ``shotsAway``: every shot attempt with location and xG.
 
     ``shot_type`` is SOG (saved), MISS, POST, BLOCK or GOAL; ``strength`` EQ / PP / PK;
-    ``period`` the period number; ``time`` elapsed game seconds. Coordinates are metres on a
+    ``period`` the period number; ``time`` elapsed game seconds. Coordinates are meters on a
     30 x 60 m rink, both running along its length: ``pos_x`` 0-30 across the ice and ``pos_y``
     0-60 from the end boards of the attacked end; shots are mirrored to one attacking end
-    (inferred), so ``pos_y`` above 30 is a shot from beyond centre. ``pos_x_percentage`` is
+    (inferred), so ``pos_y`` above 30 is a shot from beyond center. ``pos_x_percentage`` is
     ``pos_x / 30``; ``pos_y_percentage`` is ``pos_y / 24`` (the app's zone drawing; above 1 for
     long shots). ``xg`` is expected goals, 0-1: non-zero from the 2023 season (one sampled game
     per season), always 0 on a BLOCK; ``xg_sum`` the team's running total. NL games only: a
-    Swiss League game has no shots. ``player_id`` (upstream ``pid``) is the shooter's licence
+    Swiss League game has no shots. ``player_id`` (upstream ``pid``) is the shooter's license
     number; name and number come from the game's lineup.
 
     Args:

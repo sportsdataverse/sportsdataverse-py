@@ -341,7 +341,7 @@ lba_player:
   fullbody_picture_key: 'Image key: the image is `{cdn_url}/{key}`, resized copies
     `{cdn_url}/variants/{key}/thumb` or `/large` (the site''s getApiImageUrl). Null
     in every sample.'
-  height: Player's height in centimetres.
+  height: Player's height in centimeters.
   name: Player's given name.
   photo_picture_key: 'Image key: the image is `{cdn_url}/{key}`, resized copies `{cdn_url}/variants/{key}/thumb`
     or `/large` (the site''s getApiImageUrl).'
@@ -621,7 +621,7 @@ lba_roster:
   code: Player code `SURNAME3-NAME3-YY`.
   country: Nationality, ISO alpha-3.
   end_date: Contract end with the team, Date `YYYY-MM-DD`.
-  height: Player's height in centimetres.
+  height: Player's height in centimeters.
   name: Player's given name.
   place_of_birth: Birthplace (Italian spelling).
   player_id: Player id (global).

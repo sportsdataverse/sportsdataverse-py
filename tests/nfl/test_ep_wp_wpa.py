@@ -212,7 +212,7 @@ def test_no_cross_game_leak_on_lead() -> None:
     """Concatenated frame: per-game guards prevent WP leaking across game boundaries.
 
     **Why the old 2+2 fixture was not discriminating:** both games shared
-    ``game_play_number`` spans {1, 2}, so the global ``max()`` equalled the
+    ``game_play_number`` spans {1, 2}, so the global ``max()`` equaled the
     per-game ``max()`` for every row — the ``.over("game_id")`` guard was never
     load-bearing.
 

@@ -33,7 +33,7 @@ converter: every attribute is a string (numbers too), an empty element is ``[]``
 lone child element is an object while repeated ones become an array. So ``time`` is a
 ``"mm:ss"`` string on a clocked entry and an object naming only the phase on a clockless
 one, and ``details`` is ``[]`` except on goals and penalties. These parsers cast numbers
-and normalise both shapes here.
+and normalize both shapes here.
 
 **Inferred codes.** The clockless phases ``0`` (pre-game), ``1INT`` / ``2INT``
 (intermissions), ``3PER`` (third period) and ``ERT`` (after the game) and the strength
@@ -306,7 +306,7 @@ def _clock_and_phase(entry: Dict[str, Any]) -> tuple:
 
 
 def _penalty(player: Dict[str, Any]) -> tuple:
-    """``(minutes, offense)`` of a penalised player; two penalties are summed / comma-joined."""
+    """``(minutes, offense)`` of a penalized player; two penalties are summed / comma-joined."""
     pens = [_attrs(p) for p in _many(_dict(player.get("penalties")).get("penalty"))]
     if not pens:
         return None, None
@@ -378,7 +378,7 @@ def parse_elh_pbp(raw: Any, *, return_as_pandas: bool = False) -> Frame:
 
     The onlajny feed's goals and penalties carry a team and up to three players: a goal's
     ``player1`` is the scorer and ``player2`` / ``player3`` the assists; a penalty's
-    ``player1`` is the penalised player (``penalty_minutes``, ``penalty_offense``). Ids are
+    ``player1`` is the penalized player (``penalty_minutes``, ``penalty_offense``). Ids are
     ONLAJNY ids (``onlajny_player{n}_id``, ``onlajny_team_id``), not the hokej.cz ids of
     :func:`parse_elh_shots`. ``clock`` is the elapsed game clock ``mm:ss``; a clockless
     entry names only its ``phase`` (``0`` pre-game, ``1INT`` / ``2INT`` intermissions,
@@ -530,9 +530,9 @@ def parse_elh_shots(raw: Any, *, return_as_pandas: bool = False) -> Frame:
     """One row per shot attempt (``visualization/shots/{id}.json``) with rink coordinates.
 
     Ids are HOKEJ.CZ ids (``hokejcz_player_id``, ``hokejcz_team_id``), not the onlajny ids of
-    :func:`parse_elh_pbp`. ``coordinate_x`` runs along the rink LENGTH (goal to goal), centred
+    :func:`parse_elh_pbp`. ``coordinate_x`` runs along the rink LENGTH (goal to goal), centered
     at 0, about 1 unit = 1 ft with the goal lines near +-89; the home team shoots at +x and the
-    away team at -x in every period. ``coordinate_y`` runs across the WIDTH, normalised so +-100
+    away team at -x in every period. ``coordinate_y`` runs across the WIDTH, normalized so +-100
     are the boards (1 unit is about 0.425 ft); which board is +y is not verified. Scale and
     orientation are measured on the committed fixtures; the provider does not document them. The provider's
     ``match_shot_resutl_id`` (sic) is kept and aliased ``shot_result_id``: ``4`` = goal

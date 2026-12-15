@@ -245,7 +245,7 @@ def test_no_personal_contact_columns_in_any_schema():
             assert not banned.search(col), (name, col)
 
 
-# --- generated artefacts --------------------------------------------------------------------------------------------
+# --- generated artifacts --------------------------------------------------------------------------------------------
 
 YAML = yaml.safe_load((ROOT / "tools" / "codegen" / "endpoints" / "easl.yaml").read_text(encoding="utf-8"))
 

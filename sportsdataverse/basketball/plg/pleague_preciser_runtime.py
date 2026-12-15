@@ -10,7 +10,7 @@ Four JSON routes keyed by the game ``uuid`` (the Preciser game uuid the site's g
 list. Measured against the live host (2026-10-12):
 
 * **Transport.** Plain ``requests`` through the shared ``basketball_runtime.SESSION``, so every attempt, retries
-  included, waits its turn; ``dl_utils.download`` retries 429 / 502 / 503 / 504 and honours ``Retry-After``. HTTP 500 is
+  included, waits its turn; ``dl_utils.download`` retries 429 / 502 / 503 / 504 and honors ``Retry-After``. HTTP 500 is
   not retried: the host answers 500 (``text/html``) for an unknown uuid, which is indistinguishable from a server error,
   so it is an ``AssetFetchError``.
 * **Clip access key.** Every video url in a body carries ``?key=<hex>``, a vendor access key. It is scrubbed

@@ -157,7 +157,7 @@ def test_extra_innings_rest_of_half_and_runs_unchanged():
 
 def test_extra_innings_without_signal_columns_keeps_empty_start():
     # Older captures (the 1999-2002 oracle corpus) carry neither
-    # matchup_batter_id nor runners; behaviour there must not change.
+    # matchup_batter_id nor runners; behavior there must not change.
     pbp = pl.read_parquet(EXTRA_INNINGS_FIXTURE).drop("matchup_batter_id", "runners")
     assert _half_openers(pbp)["base_state"].unique().to_list() == ["___"]
 

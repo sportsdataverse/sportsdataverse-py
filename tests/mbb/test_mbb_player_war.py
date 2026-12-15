@@ -74,7 +74,7 @@ def test_stints_are_division_i_with_minutes_times_tempo(league: str) -> None:
     assert stints.height < _box(league).height  # the non-D1 opponents' players are dropped
     j = stints.join(d1.select("team_id", "adj_tempo"), on="team_id")
     assert np.allclose(j["poss"], j["min"] / 40 * j["adj_tempo"])
-    assert abs(net["net"].mean()) < 1e-9  # D1-centred adj_em
+    assert abs(net["net"].mean()) < 1e-9  # D1-centered adj_em
 
 
 @LEAGUES
@@ -89,7 +89,7 @@ def test_box_bpm_is_already_anchored(league: str) -> None:
     team = (
         a.group_by("team_id").agg((pl.col("bpm") * pl.col("poss")).sum(), pl.col("poss").sum()).join(net, on="team_id")
     )
-    # each team adds up to its net rating, less one league shift: adj_em is centred on the plain
+    # each team adds up to its net rating, less one league shift: adj_em is centered on the plain
     # D1 mean, the ratings on the possession-weighted one (observed 0.137 MBB, 0.234 WBB)
     shift = team["bpm"] / team["poss"] - team["net"] / 5
     assert float(shift.max() - shift.min()) < 1e-9 and abs(float(shift.mean())) <= {"mbb": 0.138, "wbb": 0.234}[league]

@@ -44,7 +44,7 @@ all live-verified 2026-10-12:
 
 Every attempt, retries included, goes through
 :data:`~sportsdataverse.basketball.basketball_runtime.SESSION`, which waits for ``_polite_wait`` (at
-least 1 s between two requests to the host); ``Retry-After`` on a 429 / 503 is honoured by the shared
+least 1 s between two requests to the host); ``Retry-After`` on a 429 / 503 is honored by the shared
 ``download``. Status codes follow the package vocabulary through :mod:`sportsdataverse._codegen_runtime`:
 404 -> ``NoDataError``, 400 / 422 -> ``ValueError``, any other non-2xx or a dead connection ->
 ``AssetFetchError``.

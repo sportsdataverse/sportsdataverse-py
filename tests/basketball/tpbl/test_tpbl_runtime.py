@@ -358,7 +358,7 @@ def test_retries_wait_their_turn_and_honour_retry_after(site, waits):
     adapter = site(_api(_routes(**{"/api/seasons": flaky})))
     assert W.tpbl_seasons().height == 3
     assert len(adapter.calls) == 3 and len(waits.urls) == 3  # each attempt is throttled
-    assert max(waits.slept) >= 7.0  # Retry-After honoured, not just the exponential delay
+    assert max(waits.slept) >= 7.0  # Retry-After honored, not just the exponential delay
 
 
 def test_a_connection_failure_names_the_exception_class_only(site, monkeypatch):

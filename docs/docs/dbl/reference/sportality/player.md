@@ -113,8 +113,8 @@ Player head-to-head of a matchup with per-game and season lines.
 | `position_code` | String | Position code. Values: `C` = center; `G` = guard; `N/A` = not applicable (career rows); `PF` = power forward; `PG` = point guard; `SF` = small forward; `SG` = shooting guard. |
 | `age_value` | Int64 | Age in whole years. |
 | `age_format` | String | Unit of the value (years). Values: `years` = years. |
-| `height_value` | Int64 | Height of the player in centimetres. |
-| `height_format` | String | Unit of the value (cm). Values: `cm` = centimetres. |
+| `height_value` | Int64 | Height of the player in centimeters. |
+| `height_format` | String | Unit of the value (cm). Values: `cm` = centimeters. |
 | `weight_value` | Int64 | Weight of the player in kilograms. |
 | `weight_format` | String | Unit of the value (kg). Values: `kg` = kilograms. |
 | `team_uuid` | String | Platform team uuid. |

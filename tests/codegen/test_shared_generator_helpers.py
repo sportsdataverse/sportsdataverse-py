@@ -148,7 +148,7 @@ def test_a_pasted_copy_without_hints_or_with_renamed_parameters_is_caught(tmp_pa
 
 
 def test_a_real_body_change_turns_the_key_red() -> None:
-    """PRE-1008 M-3: the canonical key ignores names, hints and docstrings, not behaviour: one changed argument in
+    """PRE-1008 M-3: the canonical key ignores names, hints and docstrings, not behavior: one changed argument in
     the shared body gives a different key, so its pin fails."""
     fn = _functions(_tree(COMMON))["write_yaml"]
     pinned = body_key(fn)

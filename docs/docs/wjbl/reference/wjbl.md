@@ -19,7 +19,7 @@ toc_max_heading_level: 2
 
 > **Note:** Errors are HTTP 200: an unknown id answers [] (NoDataError) and a missing or non-numeric parameter answers an error envelope (AssetFetchError). Coverage: schedules from 1999-2000, box scores from 2013-14, play-by-play and the period stats from 2018-19 (earlier games answer [] on the /pbp routes: NoDataError). No route carries shot coordinates.
 
-> **Note:** Personal data: the organiser's contact details (phones, e-mail) and the player's blood type are never output, and phone numbers and e-mail addresses inside free text are replaced by [redacted-phone] / [redacted-email]. Do not add them back. Player bio fields and referee names are public and stay.
+> **Note:** Personal data: the organizer's contact details (phones, e-mail) and the player's blood type are never output, and phone numbers and e-mail addresses inside free text are replaced by [redacted-phone] / [redacted-email]. Do not add them back. Player bio fields and referee names are public and stay.
 
 **See also** (this API family):
 

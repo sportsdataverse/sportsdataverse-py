@@ -9,7 +9,7 @@
 # ESPN Core v2 game-roster chain captures (task 2.10)
 
 Captured 2026-10-18 from a residential IP with `requests` (User-Agent `Mozilla/5.0`, no credentials),
-every answer HTTP 200, content unchanged, re-serialised with `json.dump(indent=1)`. They drive
+every answer HTTP 200, content unchanged, re-serialized with `json.dump(indent=1)`. They drive
 `tests/test_espn_game_rosters_family.py`; nba uses the older `tests/fixtures/espn/event_competitors_nba.json`,
 `athlete_core_nba.json` and `team_core_nba.json`. Kept out of `tests/fixtures/espn/` so the ESPN parser
 sweep (`tests/test_espn_universal_parsers.py`) does not pick them up; no parser reads them.

@@ -525,7 +525,7 @@ def _curve(df: pl.DataFrame, entity_type: str, by: str | None) -> pl.DataFrame:
         df.group_by([*_BUCKET, *([by] if by else [])])
         .agg(
             entity_name=name,
-            # a traded player's row is labelled with the team of most of their attempts
+            # a traded player's row is labeled with the team of most of their attempts
             _team=pl.col("team_id").drop_nulls().mode().sort().first() if player else none,
             attempts=pl.len().cast(pl.Int64),
             successes=pl.col("success").cast(pl.Int64).sum(),

@@ -90,7 +90,7 @@ Player bio with current-season totals, highs and averages (one row).
 | `end_date` | String | Contract end with the team, Date `YYYY-MM-DD`. |
 | `player_number` | String | Jersey number, number sent as a string. |
 | `uefa_ratio` | String | Eligibility class for the foreign-player quota: `I`, `E` or `C` (7 / 6 / 1 on the Treviso roster; reading as Italian / EU / non-EU is inferred). |
-| `height` | Int64 | Player's height in centimetres. |
+| `height` | Int64 | Player's height in centimeters. |
 | `weight` | Int64 | Player's weight in kilograms. |
 | `team_id` | Int64 | Team id (team-season) of his current team. |
 | `player_role_description` | String | Position, Italian (see `players[].player_role` of the roster route). |

@@ -17,7 +17,7 @@ bug -- 619 teams appear on the floor while just 358 have rosters. The surplus
 are non-Division-I exhibition opponents (Academy of Art, Adelphi, Agnes Scott).
 90.9% of possessions have both teams D-I.
 
-**Two entities look like absence and must be modelled as presence.** Both would
+**Two entities look like absence and must be modeled as presence.** Both would
 corrupt RAPM silently rather than loudly:
 
 * ``TEAM`` occupies a player slot but denotes team rebounds/turnovers. Resolved

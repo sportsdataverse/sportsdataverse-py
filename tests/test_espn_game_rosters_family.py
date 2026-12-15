@@ -102,7 +102,7 @@ def test_game_rosters_athlete_404_drops_only_that_athlete(league, monkeypatch):
 
 
 # --------------------------------------------------------------------------------------
-# raw= honoured (B-GB-06); mlb's empty competitors (B-L25)
+# raw= honored (B-GB-06); mlb's empty competitors (B-L25)
 # --------------------------------------------------------------------------------------
 
 
@@ -293,7 +293,7 @@ def test_mlb_game_rosters_pandas_ids_are_nullable_int64(monkeypatch):
 
 def test_athlete_step_keeps_the_top_level_key_whatever_the_json_order(monkeypatch):
     """R1002-6: an MLB athlete record ships ``debutYear`` beside ``debut.year`` (both snake-case to ``debut_year``).
-    The top-level key wins by rule, not because ESPN happened to serialise it first: on the real record with the
+    The top-level key wins by rule, not because ESPN happened to serialize it first: on the real record with the
     nested ``debut`` moved ahead of ``debutYear`` (and its year changed so the two differ) ``debut_year`` is still
     the top-level value."""
     from sportsdataverse import _espn_game_rosters

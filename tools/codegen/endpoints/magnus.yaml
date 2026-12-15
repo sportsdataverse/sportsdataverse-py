@@ -85,7 +85,7 @@ endpoints:
   returns_schema: native/magnus/lineups
   short: lineups
   summary: 'Game roster from the game sheet: one row per dressed player, with the
-    person id, the per-game participant id, jersey, licence number, position, captaincy
+    person id, the per-game participant id, jersey, license number, position, captaincy
     and MVP flag.'
 - docstring:
     example_import: true

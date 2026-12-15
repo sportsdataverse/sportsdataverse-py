@@ -2,7 +2,7 @@
 
 The upstream specs' ``summary`` is often just the path (FIFA) or lacks a period; the
 reference index and IDE hover show these lines verbatim, so each generator curates or
-normalises them.
+normalizes them.
 """
 
 from pathlib import Path

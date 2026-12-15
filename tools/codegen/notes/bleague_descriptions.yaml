@@ -44,7 +44,7 @@ bleague_game_info:
   away_winning_count: Away team winning streak (v1 header only); null in every observed
     body.
   box_exists: True when the box score exists.
-  code: 'Feed/organisation code repeated on every row: 546 on v2, 6 on v1; meaning
+  code: 'Feed/organization code repeated on every row: 546 on v2, 6 on v1; meaning
     unverified.'
   commissioner_id: Commissioner (コミッショナー) id as text; null when none is assigned.
   commissioner_name_e: Commissioner name in English (v1 header only).
@@ -125,7 +125,7 @@ bleague_game_info:
   max_period: Number of periods the game had (4 plus overtimes).
   pbp_exists: True when play-by-play exists.
   picture_exists: True when photos exist (v1 header only).
-  record_fixed: True when the record is finalised (no more corrections expected).
+  record_fixed: True when the record is finalized (no more corrections expected).
   referee_id: 'Crew-chief referee RefereeID as text (key space: officials; stability
     unverified).'
   referee_name_e: Crew-chief referee name in English (v1 header only).
@@ -221,7 +221,7 @@ bleague_pbp:
   away_score: Away running score after the event, split from score.
   clock_seconds: Game clock remaining in the period in whole seconds (8:50 = 530),
     derived from rest_time.
-  code: 'Feed/organisation code repeated on every row: 546 on v2, 6 on v1; meaning
+  code: 'Feed/organization code repeated on every row: 546 on v2, 6 on v1; meaning
     unverified.'
   edited_at: When the event was last edited, as a UTC instant; null when never edited.
   event_no: Event sequence number, ascending in game order. v2 counts in steps of
@@ -281,9 +281,9 @@ bleague_pbp:
   team_side: Side of the acting team from HomeAway (1 home, 2 away); null on game-level
     rows and official timeouts.
   x: 'Event x: percent (0-100) of the court LENGTH from the ''left'' baseline (baskets
-    near 5 and 95). Metres (x / 100 x 28) are an inference. 2022-23 onward on v2 only.'
+    near 5 and 95). Meters (x / 100 x 28) are an inference. 2022-23 onward on v2 only.'
   y: 'Event y: percent (0-100) of the court WIDTH (baskets at 50). Which sideline
-    is y = 0 is unverified; metres (y / 100 x 15) are an inference. 2022-23 onward
+    is y = 0 is unverified; meters (y / 100 x 15) are an inference. 2022-23 onward
     on v2 only.'
 bleague_period_scores:
   feed: 'Source feed of the row: v2 (v2_genius_contexts, B1/B2 from 2020-21) or v1
@@ -517,9 +517,9 @@ bleague_shots:
   team_side: Side of the acting team from HomeAway (1 home, 2 away); null on game-level
     rows and official timeouts.
   x: 'Event x: percent (0-100) of the court LENGTH from the ''left'' baseline (baskets
-    near 5 and 95). Metres (x / 100 x 28) are an inference. 2022-23 onward on v2 only.'
+    near 5 and 95). Meters (x / 100 x 28) are an inference. 2022-23 onward on v2 only.'
   y: 'Event y: percent (0-100) of the court WIDTH (baskets at 50). Which sideline
-    is y = 0 is unverified; metres (y / 100 x 15) are an inference. 2022-23 onward
+    is y = 0 is unverified; meters (y / 100 x 15) are an inference. 2022-23 onward
     on v2 only.'
 bleague_standings:
   away_record: Away record W-L (アウェー).

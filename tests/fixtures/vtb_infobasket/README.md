@@ -9,7 +9,7 @@
 # VTB Infobasket fixtures (`org.infobasket.su`)
 
 Every file is a body as the host sends it, except that the runtime's personal-data scrub (`vtb_infobasket_runtime._scrub`)
-has been applied: federation licence numbers, contact and operator-account fields are removed for everyone, and birth
+has been applied: federation license numbers, contact and operator-account fields are removed for everyone, and birth
 dates, birth years and ages are removed for coaches, referees and other officials (players' public bio stays). The tests
 stamp the request under `_request` the way `vtb_infobasket_runtime._get` does.
 

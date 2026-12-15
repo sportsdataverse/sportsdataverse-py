@@ -7,7 +7,7 @@ from sportsdataverse.nfl.nfl_ngs_tracking import _MAN_ZONE_SCHEMA, nfl_ngs_man_z
 
 def _fake_loader(seasons, return_as_pandas=False):
     # 6 MAN + 4 ZONE plays against KC's defense (BUF has the ball in KC's home
-    # game -> defteam KC); one unlabelled play that must be dropped.
+    # game -> defteam KC); one unlabeled play that must be dropped.
     labels = ["MAN_COVERAGE"] * 6 + ["ZONE_COVERAGE"] * 4 + [None]
     coverage = ["COVER_1"] * 6 + ["COVER_3"] * 3 + ["2_MAN"] + [None]
     return pl.DataFrame(
@@ -26,7 +26,7 @@ def test_rates_and_denominator():
     assert out.height == 1
     row = out.row(0, named=True)
     assert row["season"] == 2023 and row["defteam"] == "KC"
-    assert row["plays"] == 10  # unlabelled play dropped
+    assert row["plays"] == 10  # unlabeled play dropped
     assert abs(row["man_rate"] - 0.6) < 1e-9
     assert abs(row["zone_rate"] - 0.4) < 1e-9
     assert abs(row["man_rate"] + row["zone_rate"] - 1.0) < 1e-9

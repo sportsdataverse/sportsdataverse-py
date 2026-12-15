@@ -40,11 +40,11 @@ A player's game log (full box lines) at a competition.
 | `team_id` | Int64 | Competition team id: one per team per competition (Germany = 279569 at the 2023 World Cup, 281545 at Paris 2024). Joins getgdapcompetitionteamrosterbyteamid / getgdapcompetitionteamstatisticsbyteamid gdapTeamId; not an organisationId. |
 | `team_name` | String | Player's team name. |
 | `team_code` | String | Player's team code. |
-| `team_organisation_id` | Int64 | Organisation id, stable across competitions and seasons: the national federation for a national team (64 = Germany), the club for a club team (396 = Filou Oostende). Same key space as nationalFederationId, clubId, play-by-play oId and the game page's T_<id>. |
+| `team_organisation_id` | Int64 | Organization id, stable across competitions and seasons: the national federation for a national team (64 = Germany), the club for a club team (396 = Filou Oostende). Same key space as nationalFederationId, clubId, play-by-play oId and the game page's T_<id>. |
 | `versus_team_id` | Int64 | Opponent's competition team id (see teamId). |
 | `versus_team_name` | String | Opponent's name. |
 | `versus_team_code` | String | Opponent's code. |
-| `versus_team_organisation_id` | Int64 | Opponent's organisation id (see organisationId). |
+| `versus_team_organisation_id` | Int64 | Opponent's organization id (see organisationId). |
 | `play_duration_in_seconds` | Int64 | Playing time in seconds in the game. |
 | `points` | Int64 | Points in the game. |
 | `field_goals_made` | Int64 | Field goals made in the game. |
@@ -108,10 +108,10 @@ A player's bio and per-game averages with ranks at a competition.
 | `player_id` | Int64 | FIBA person id, global across competitions and roles (player, coach, official): roster personId = play-by-play pId = game-page P_<id> = gdapPlayerId. |
 | `competition_id` | Int64 | FIBA competition id (GDAP key space): one per edition (2023 World Cup = 208182, BCL 2024-25 = 208850); gdapCompetitionId. |
 | `competition_team_id` | Int64 | Competition team id: one per team per competition (Germany = 279569 at the 2023 World Cup, 281545 at Paris 2024). Joins getgdapcompetitionteamrosterbyteamid / getgdapcompetitionteamstatisticsbyteamid gdapTeamId; not an organisationId. |
-| `organisation_id` | Int64 | Organisation id, stable across competitions and seasons: the national federation for a national team (64 = Germany), the club for a club team (396 = Filou Oostende). Same key space as nationalFederationId, clubId, play-by-play oId and the game page's T_<id>. |
+| `organisation_id` | Int64 | Organization id, stable across competitions and seasons: the national federation for a national team (64 = Germany), the club for a club team (396 = Filou Oostende). Same key space as nationalFederationId, clubId, play-by-play oId and the game page's T_<id>. |
 | `first_name` | String | Given name(s) as registered with FIBA. |
 | `last_name` | String | Last name (officials: upper case). |
-| `height_cm` | Int64 | Height in centimetres. |
+| `height_cm` | Int64 | Height in centimeters. |
 | `height_ft_in` | String | Height, feet and inches string. |
 | `club_name` | String | Club at the time of the competition. |
 | `club_code` | String | Club abbreviation; always null in the samples, values unverified. |

@@ -39,7 +39,7 @@ LEAGUE_WNBA = "10"
 SEASON_TYPES = ("Regular Season", "Playoffs")
 #: Every measure type the API defines. "Four Factors" was missing from this
 #: tuple, so it was never captured for ANY endpoint -- a whole measure type
-#: absent from the archive rather than merely mis-parameterised.
+#: absent from the archive rather than merely mis-parameterized.
 MEASURE_TYPES = (
     "Base",
     "Advanced",

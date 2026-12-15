@@ -24,7 +24,7 @@ def str2bool(value: str | bool) -> bool:
         value: Either a real bool or the string form bash passes through.
 
     Returns:
-        The parsed boolean. Unrecognised text is treated as False, because the
+        The parsed boolean. Unrecognized text is treated as False, because the
         expensive mistake is re-scraping the archive, not skipping a run.
 
     Raises:

@@ -320,7 +320,7 @@ def test_parse_reads_the_buffer_the_fetch_returned(server):
     assert len(fetched) == 1 and len(read) == 1 and read[0] is fetched[0]
 
 
-# R898-15: the release read honours SDV_PY_HTTP_TIMEOUT like the rest of the HTTP layer.
+# R898-15: the release read honors SDV_PY_HTTP_TIMEOUT like the rest of the HTTP layer.
 def test_release_read_passes_the_http_timeout(monkeypatch):
     import urllib.request
 

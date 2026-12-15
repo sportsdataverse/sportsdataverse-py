@@ -29,7 +29,7 @@ bench points in FLS and 0 in OVR.
 full play-by-play): decide from the page.
 
 **Shot coordinates** (``shot_x``, ``shot_y``) are integers on a half-court IMAGE with both teams drawn
-on one basket, not feet or metres. The scale (about 18.5-19 px per metre by the 3-point arc) and which
+on one basket, not feet or meters. The scale (about 18.5-19 px per meter by the 3-point arc) and which
 sideline is ``x = 0`` are UNVERIFIED. Free throws are always 0, 0 (``has_location`` is False for them).
 Percentages are 0-100. ``clock`` is the time REMAINING in the period (``m:ss``, counting down from 10:00).
 """

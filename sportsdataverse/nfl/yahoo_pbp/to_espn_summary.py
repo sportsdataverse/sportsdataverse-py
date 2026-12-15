@@ -80,7 +80,7 @@ _STOPPAGE = frozenset(
         "End of Regulation",
     }
 )
-#: ESPN type ids on which the offence keeps the ball where it left it, so a play with no next
+#: ESPN type ids on which the offense keeps the ball where it left it, so a play with no next
 #: snap still has a derivable end spot (``start - statYardage``). Every other type either
 #: changes possession or is a kick, where the yardage says nothing about the next spot.
 _KEEPS_THE_BALL = frozenset({"3", "5", "7", "24"})
@@ -172,10 +172,10 @@ def _type_id(play: Mapping[str, Any], text: str, player_team: Mapping[str, str])
     if kind == "SACK":
         if touchdown:
             return "39"
-        # A strip sack the DEFENCE recovers is typed ``29`` (``Fumble Recovery (Opponent)``),
+        # A strip sack the DEFENSE recovers is typed ``29`` (``Fumble Recovery (Opponent)``),
         # not ESPN's ``80`` / ``SFOP``. ESPN uses both across the captured summaries, but only
         # ``29`` makes the processor score the row as the turnover it is: on ``80`` it charged
-        # the sacked offence **+4.56** EPA where ESPN's own row is -6.18. (The Shield adapter
+        # the sacked offense **+4.56** EPA where ESPN's own row is -6.18. (The Shield adapter
         # emits ``80`` and is right to -- it also ships ``scoringType``. Choosing between the
         # two is the parked S2-P3b lead decision.)
         return "29" if fumbled and _fumble_type_id(play, player_team, False) == "29" else "7"
@@ -565,7 +565,7 @@ def _trailing_end(play: Dict[str, Any], home_id: str) -> Dict[str, Any]:
     Game on Paper renders at the top of the page. Taking the play's own start says the ball
     never moved, so a 19-yard gain is scored as a 0-yard one against a spot no feed reports.
 
-    On a plain scrimmage snap (:data:`_KEEPS_THE_BALL`) the offence keeps the ball, so the end
+    On a plain scrimmage snap (:data:`_KEEPS_THE_BALL`) the offense keeps the ball, so the end
     spot is ``start - statYardage``. On a turnover or a kick the yardage says nothing about
     where the next team starts, so those keep the start spot rather than a guess.
     """
@@ -595,7 +595,7 @@ def _fill_end_state(plays: List[Dict[str, Any]], home_id: str, scoring_teams: Ma
     Two rows instead take ESPN's own scoring convention, read off the captured ESPN NFL
     summaries: a **touchdown** ends at the goal line the scoring team was attacking
     (``down -1``, ``yardsToEndzone 0``) credited to **the team the feed says scored** -- the
-    defence on a pick six or a strip-sack return, where crediting the offence flips the spot
+    defense on a pick six or a strip-sack return, where crediting the offense flips the spot
     100 yards -- and a **made field goal** ends where it was kicked from, credited to the
     kicking team, not at the ensuing kickoff.
     """

@@ -1956,7 +1956,7 @@ def scb_team(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Club profile: names, code, home page, ticket shop, year joined and honours.
+    """Club profile: names, code, home page, ticket shop, year joined and honors.
 
     Endpoint: ``GET https://api.basketball-bundesliga.de/teams/{team_id}``
     Example URL: https://api.basketball-bundesliga.de/teams/413

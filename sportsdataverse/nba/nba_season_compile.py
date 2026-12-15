@@ -105,7 +105,7 @@ def _season_index_from_store(
         # and since 2026-09-30 so is every store directory, season-level included
         # (dir 2024 holds 2023-24, same as playbyplayv3/2024/). Until then this
         # read ``season - 1``; a stale offset here compiles a season from the
-        # neighbouring season's game list and nothing errors.
+        # neighboring season's game list and nothing errors.
         season,
         season_type.lower().replace(" ", "-"),
         raw_store_dir=raw_store_dir,

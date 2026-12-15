@@ -9,7 +9,7 @@ Stages (each skips work already on disk under ``OUT``):
   (age) and the historical ``playerindex`` of the last season (height, listed position: one static value per
   player, so the chronological split reads a height captured after its cut; a height does not move with games).
 * ``prior`` -- per season ``s``: the career target over :func:`box_prior_training_seasons` (walk-forward from
-  2006, leave-season-out through 2005) centred on ``s``, the cross-fitted prior model, and ``s``'s prior.
+  2006, leave-season-out through 2005) centered on ``s``, the cross-fitted prior model, and ``s``'s prior.
 * ``gate`` -- per complete season 1998-2026: five game-grouped folds and one chronological split (fit on the
   games before the date by which 60% of the season's games were played, score the rest). Each split fits on
   the training games only (the v2 prior's features rebuilt from them) and scores the held-out possessions'
@@ -431,7 +431,7 @@ def _oracle(out: Path, oracle: str, impact_dir: str) -> dict:
     assert e.schema["player_id"] == g.schema["player_id"]
     j = e.join(g, on="player_id", how="inner")
     assert j.height >= 1100, f"oracle match fell to {j.height}"
-    # career_target is the 1997-2026 fit centred on 2023: in-sample to the oracle window (a sanity row, not a gate)
+    # career_target is the 1997-2026 fit centered on 2023: in-sample to the oracle window (a sanity row, not a gate)
     res = {
         "matched": j.height,
         "oracle_sha256": sha,

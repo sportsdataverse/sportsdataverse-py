@@ -109,7 +109,7 @@ SEASONS: dict[str, list[int]] = {
     "wnba": [2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017],
 }
 #: Seasons outside the sim's own fit but inside another fit on its path, scored only with
-#: ``--near-holdout`` and then labelled so in the report.
+#: ``--near-holdout`` and then labeled so in the report.
 NEAR_HOLDOUT: dict[str, dict[int, str]] = {
     "nba": {s: "in the REST_TRAVEL_CONSTANTS fit and the RIDGE_LAMBDA CV (2022-2026)" for s in (2024, 2025, 2026)},
     "wnba": {s: "in the RIDGE_LAMBDA CV (2021-2025)" for s in (2024, 2025)},

@@ -11,7 +11,7 @@ toc_max_heading_level: 2
 
 > **Note:** Owner flag: the VTB United League is run from Russia and several clubs are owned or sponsored by sanctioned state companies (the KHL precedent); Infobasket is the Russian basketball federation's stats platform. Fetching on your own machine is fine; any published data release, hosted mirror or redistribution needs owner (sanctions / legal) sign-off first. No accounts or payments are involved.
 
-> **Note:** Unofficial and unsupported: both hosts are keyless public JSON backends of vtb-league.com. No terms of use are published; robots.txt is a 404 on api.vtb-league.com and org.infobasket.su (no rules; vtb-league.com disallows only /wp/wp-admin/). The runtime waits at least 1 s before every request, retries included, and honours Retry-After on 429 / 503. No key, cookie or proxy is used (live-verified direct from the droplet 2026-10-12).
+> **Note:** Unofficial and unsupported: both hosts are keyless public JSON backends of vtb-league.com. No terms of use are published; robots.txt is a 404 on api.vtb-league.com and org.infobasket.su (no rules; vtb-league.com disallows only /wp/wp-admin/). The runtime waits at least 1 s before every request, retries included, and honors Retry-After on 429 / 503. No key, cookie or proxy is used (live-verified direct from the droplet 2026-10-12).
 
 > **Note:** Seasons are END years (2026 = 2025-26) on both backends. Infobasket keys everything by competition id: vtb_infobasket_seasons maps the END year to the season-level CompID, and the season-keyed wrappers do that mapping for you. CompID means three things: a season (50714), a stage below it (50720 regular season, 54281 playoff; stage-level wrappers take the stage id from vtb_infobasket_comp_issue) and, in the player season stats, an END year.
 
@@ -150,7 +150,7 @@ Every match of one league-season (schedule, scores, quarter points, venue), in o
 | `venue_region_name_en` | String | The venue city in English. |
 | `venue_region_name_ru` | String | The venue city in Russian. |
 | `home_team_id` | Int64 | Infobasket TeamID of the home team. |
-| `home_score` | Int64 | Final points of the home team (an integer; 0 for a cancelled match). |
+| `home_score` | Int64 | Final points of the home team (an integer; 0 for a canceled match). |
 | `home_team_name_en` | String | The home team's name in English. |
 | `home_team_name_ru` | String | The home team's name in Russian. |
 | `home_team_code_en` | String | The home team's short code in English. |
@@ -158,7 +158,7 @@ Every match of one league-season (schedule, scores, quarter points, venue), in o
 | `home_region_name_en` | String | Region or city of the home team in English. |
 | `home_region_name_ru` | String | Region or city of the home team in Russian. |
 | `away_team_id` | Int64 | Infobasket TeamID of the away team. |
-| `away_score` | Int64 | Final points of the away team (an integer; 0 for a cancelled match). |
+| `away_score` | Int64 | Final points of the away team (an integer; 0 for a canceled match). |
 | `away_team_name_en` | String | The away team's name in English. |
 | `away_team_name_ru` | String | The away team's name in Russian. |
 | `away_team_code_en` | String | The away team's short code in English. |

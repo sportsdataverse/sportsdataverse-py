@@ -4,7 +4,7 @@ bases:
   nflverse: https://github.com/nflverse/nflverse-data/releases/download/
 # Per-loader ``on_missing`` (optional): ``raise`` marks hand-written loaders that raise
 # NoDataError for a season with no asset; the default ``skip`` is the generated-loader
-# behaviour (season dropped). Tests: tests/codegen/test_on_missing.py.
+# behavior (season dropped). Tests: tests/codegen/test_on_missing.py.
 loaders:
 - fn: load_cfb_pbp
   league: cfb
@@ -471,7 +471,7 @@ loaders:
   notes: "Seasons 2004+. 2004-2013 sit outside the tier fit (2014-2023): the frozen tiers and k apply to them unchanged. Play-by-play covers 67% of FBS-vs-FBS games in 2004 (50 teams have fewer than 6 games with play-by-play; 16 in 2005, 15 in 2006), 85% in 2005, 87% in 2006 and 90% in 2007 (97-100% from 2008), so before 2008 the opponent adjustment rests on partial schedules. On split-half reliability 2004 (only 20 of the 26 published breakdown-sides meet their tier's floor; standard-down defense 0.480) and 2007 (18 of 26; mean 0.492) fall below every 2014-2025 season, and success_rush offense's adjusted value is below 0.50 in 2009 (0.465) and 2010 (0.461). A 2026-10-11 audit found pre-2014 play-by-play yardage agreed poorly with the ESPN box score (2004-2006 near zero), before the 2026-11-22/23 rebuild and not re-measured since; these breakdowns use EPA, down and period, not yardage."
 # Special teams by phase (sdv-py cfb_special_teams_phase, stage 70 of cfbfastR-cfb-data): punt,
 # kickoff, punt return and kick return EPA shrunk per phase, FG makes over expected. One row per
-# team-season, FBS-vs-FBS games. Kick returns are labelled noisier (see the column descriptions).
+# team-season, FBS-vs-FBS games. Kick returns are labeled noisier (see the column descriptions).
 - fn: load_cfb_special_teams_phase
   league: cfb
   base: sdv_releases
@@ -482,7 +482,7 @@ loaders:
     seasons: 2024
   id_int64:
   - team_id
-  notes: "Every phase is low-reliability on one season (shrunk split-half .19-.41 on 2014-2023). Kick returns are labelled noisier: the one phase whose shrunk value is less reliable split-half than its raw value on 2014-2023 (.259 vs .267), so read a kick return value or rank as a weak signal. A team with no opportunity in a phase (or no rated FG attempt) gets a trailing rank with no meaning: filter on the phase's _n (or fg_att) not null."
+  notes: "Every phase is low-reliability on one season (shrunk split-half .19-.41 on 2014-2023). Kick returns are labeled noisier: the one phase whose shrunk value is less reliable split-half than its raw value on 2014-2023 (.259 vs .267), so read a kick return value or rank as a weak signal. A team with no opportunity in a phase (or no rated FG attempt) gets a trailing rank with no meaning: filter on the phase's _n (or fg_att) not null."
 # ESPN CFB usage leaderboards + team / coach tendencies (sportsdataverse.football
 # usage_box / tendencies, built by cfbfastR-cfb-data). One asset per season; the
 # coach_careers tag is a single season-less file (no {season} token -> no seasons arg).

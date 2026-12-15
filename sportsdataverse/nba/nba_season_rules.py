@@ -49,7 +49,7 @@ by that order. The published chances are 442 / 276 / 178 / 104 for four teams an
 420 / 261 / 167 / 97 / 55 for five (:data:`WNBA_LOTTERY_CHANCES`). Tied teams share their
 chances evenly; here their order is the current season's record, then a drawing. For the 2027
 lottery CBS Sports names head-to-head as the first tiebreaker and gives an odd leftover
-combination to the team that loses it; neither is modelled.
+combination to the team that loses it; neither is modeled.
 
 The 2027 lottery (WNBA.com "2027 WNBA Draft Lottery: FAQ", read 2026-12-05) has seven slots,
 which six teams hold: 329 / 329 / 161 / 93 / 52 / 24 / 12. Houston (22-66) and Toronto (11-33)

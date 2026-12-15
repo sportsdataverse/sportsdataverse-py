@@ -185,7 +185,7 @@ def mlb_catcher_throwing(
     steal of 2nd), NOT a function of the catcher's own pop time. The catcher's
     arm/pop time/exchange is the *skill* that produces caught-stealings above
     that baseline; the **prior implementation conditioned the expectation on
-    the catcher's own binned pop time, which cancelled exactly the signal
+    the catcher's own binned pop time, which canceled exactly the signal
     Savant measures** (it correlated ~0 / slightly negative with the
     leaderboard -- the fixed model correlates positively).
 

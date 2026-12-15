@@ -79,7 +79,7 @@ play_by_play_phrases:
   '{P}接到{P}的助攻，跳投，命中得分': '{P} receives an assist from {P}, jump shot, made, scores'
   '{P}灌篮得分': '{P} dunk, scores'
   '{P}罚球不中，{P}获得防守篮板': '{P} misses the free throw, {P} gets the defensive rebound'
-  '{P}走步': '{P} travelling'
+  '{P}走步': '{P} traveling'
   '{P}跳投不中，{P}抢到进攻篮板': '{P} jump shot, misses, {P} gets the offensive rebound'
   '{P}跳投不中，{P}获得防守篮板': '{P} jump shot, misses, {P} gets the defensive rebound'
   '{P}跳投不中，{T}队抢到进攻篮板': '{P} jump shot, misses, {T} team offensive rebound'

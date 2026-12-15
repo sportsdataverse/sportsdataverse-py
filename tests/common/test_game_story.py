@@ -318,7 +318,7 @@ def test_football_moment_keeps_a_play_before_a_quarter_break() -> None:
 
 @pytest.mark.parametrize("lg", ["cfb", "nfl"])
 def test_football_moment_does_not_depend_on_row_order(lg: str) -> None:
-    """The rules read each play's neighbours in game order, whatever order the frame arrives in."""
+    """The rules read each play's neighbors in game order, whatever order the frame arrives in."""
     pbp = pl.read_parquet(FB / f"espn_{lg}_pbp_moment_games.parquet")
     want = _story_of(lg, pbp)["moment"].select("game_id", "play_id")
     got = _story_of(lg, pbp.sample(fraction=1.0, shuffle=True, seed=7))["moment"].select("game_id", "play_id")

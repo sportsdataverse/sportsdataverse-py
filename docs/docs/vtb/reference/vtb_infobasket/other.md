@@ -259,13 +259,13 @@ Player box score of a finished game (one row per player of each team, DNPs inclu
 | `person_name_en` | String | Name 'Last First' in English. |
 | `is_captain` | Boolean | 1 for the team captain, else 0. |
 | `birth_date` | String | Birth date (ISO 8601 date) of a player: public bio, kept; coaches' and officials' birth data is never output. |
-| `pos_id` | Int64 | Position code: players 1 point guard, 2 shooting guard, 3 small forward, 4 power forward, 5 centre; coaches 1000 head coach, 1001 assistant; officials 101-103 referees, 104 commissioner, 111-123 table officials (exact roles unverified). |
+| `pos_id` | Int64 | Position code: players 1 point guard, 2 shooting guard, 3 small forward, 4 power forward, 5 center; coaches 1000 head coach, 1001 assistant; officials 101-103 referees, 104 commissioner, 111-123 table officials (exact roles unverified). |
 | `country_code_ioc` | String | Nationality code: ISO 3166 alpha-2 in most rows ('RU', 'US'), IOC alpha-3 in some ('BLR'). |
 | `country_name_ru` | String | Nationality code (same as CountryCodeIOC), not a name. |
 | `country_name_en` | String | Nationality code (same as CountryCodeIOC), not a name. |
 | `rank_ru` | String | Sporting title, Russian; empty or null in the samples. |
 | `rank_en` | String | Sporting title, English; empty or null in the samples. |
-| `height` | Int64 | Height in centimetres. |
+| `height` | Int64 | Height in centimeters. |
 | `weight` | Int64 | Weight in kilograms. |
 | `points` | Int64 | Points. The wire's null is 0 here (null counts are filled). |
 | `shot1` | Int64 | Free throws attempted. The wire's null is 0 here (null counts are filled). |
@@ -340,8 +340,8 @@ Play-by-play of a finished game with shot x/y (2022-23 onwards; earlier games ha
 | `team_id` | Int64 | Infobasket TeamID of the team the play belongs to; null for a play with no player. |
 | `person_id` | Int64 | Infobasket PersonID of the player of the line-up slot; null for a play with no player. |
 | `play_zone` | Int64 | Court zone code of a shot: 1-3 count as paint in the site's widget, 3-pointers sit in zones 7-12; the full map is unverified. |
-| `play_x` | Int64 | Shot x in decimetres across the court, -75..75, origin at the basket centre (orientation from the renderer, unverified). |
-| `play_y` | Int64 | Shot y in decimetres from the basket toward midcourt (about -16 baseline, 124 midcourt). |
+| `play_x` | Int64 | Shot x in decimeters across the court, -75..75, origin at the basket center (orientation from the renderer, unverified). |
+| `play_y` | Int64 | Shot y in decimeters from the basket toward midcourt (about -16 baseline, 124 midcourt). |
 | `video_from` | Int64 | Video clip start, Unix epoch seconds; 0 when none. |
 | `video_to` | Int64 | Video clip end, Unix epoch seconds; 0 when none. |
 
@@ -771,7 +771,7 @@ Coach profile: names, height, weight (no birth data).
 | `person_last_name_en` | String | Last name, English. |
 | `person_first_name_en` | String | First name, English. |
 | `person_gender` | Int64 | Person gender: 1 on every sampled (male) person. |
-| `person_height` | Int64 | Height in centimetres. |
+| `person_height` | Int64 | Height in centimeters. |
 | `person_weight` | Int64 | Weight in kilograms. |
 | `person_status` | Int64 | Person record status (1 active, 0 otherwise); meaning unverified. |
 
@@ -819,14 +819,14 @@ A club's player roster in one season.
 | `display_number` | String | Shirt number as displayed ('0' and '00' differ). |
 | `is_captain` | Boolean | 1 for the team captain, else 0. |
 | `birth_date` | String | Birth date (ISO 8601 date) of a player: public bio, kept; coaches' and officials' birth data is never output. |
-| `pos_id` | Int64 | Position code: players 1 point guard, 2 shooting guard, 3 small forward, 4 power forward, 5 centre; coaches 1000 head coach, 1001 assistant; officials 101-103 referees, 104 commissioner, 111-123 table officials (exact roles unverified). |
+| `pos_id` | Int64 | Position code: players 1 point guard, 2 shooting guard, 3 small forward, 4 power forward, 5 center; coaches 1000 head coach, 1001 assistant; officials 101-103 referees, 104 commissioner, 111-123 table officials (exact roles unverified). |
 | `position` | String | Playing position: a record (PlayerPage) or its English name (TeamRoster). |
 | `nationality_code` | String | Nationality, ISO 3166 alpha-2. |
 | `country_code` | String | Nationality, ISO 3166 alpha-2. |
 | `country_code_ioc` | String | Nationality code: ISO 3166 alpha-2 in most rows ('RU', 'US'), IOC alpha-3 in some ('BLR'). |
 | `country_name` | String | Nationality, English country name. |
 | `rank` | Int64 | Unobserved: the roster sends an empty string for every player and coach (null here); the field belongs to the leader lists (best_players), so its meaning on the roster is unconfirmed. |
-| `height` | Int64 | Height in centimetres. |
+| `height` | Int64 | Height in centimeters. |
 | `weight` | Int64 | Weight in kilograms. |
 | `is_active` | Boolean | True while the person is on the current roster. |
 | `active_status` | String | Roster status text ('Accepted'), empty otherwise. |

@@ -3,7 +3,7 @@
 This module is the single home of:
 
 * the **format table** (:data:`FORMAT_TABLE` / :func:`get_format`) — per-format
-  ball budgets and fitted par/sigma constants that parameterise the in-play
+  ball budgets and fitted par/sigma constants that parameterize the in-play
   win-probability and WPA models (``cricket_win_prob`` / ``cricket_wpa``);
 * the **ODI regime table** (:data:`ODI_REGIMES` / :func:`cricket_regime`) — the
   fielding-restriction regimes a match date falls in, which key the per-regime
@@ -107,7 +107,7 @@ class FormatConstants:
         balls_total: Legal balls in a full innings (``120`` T20, ``300`` ODI).
         max_wickets: Wickets that end an innings (``10``).
         par_score: Fitted mean first-innings total for the format (the
-            "setting" benchmark that centres the setting win-prob).
+            "setting" benchmark that centers the setting win-prob).
         sigma_set: Fitted probit scale for the first-innings ("setting") raw
             win-prob ``Phi((proj_final - par_score) / sigma_set)``.
         sigma_chase: Fitted probit scale for the second-innings ("chase") raw
@@ -164,7 +164,7 @@ T20_REGIME = "t20"
 #:
 #: * ``odi_pre2005`` -- two fielders outside the circle for 15 overs (the 1992 rule);
 #: * ``odi_2005`` -- three powerplays, 10 + 5 + 5 (``cricket-2005-odi-powerplays``; the
-#:   catalogue pins the season, not a date, so the season start is used);
+#:   catalog pins the season, not a date, so the season start is used);
 #: * ``odi_2011`` -- the discretionary powerplays confined to overs 16-40 from 2011-10-01
 #:   (``cricket-2011-odi-powerplay-window``);
 #: * ``odi_2012`` -- bowling powerplay abolished, four fielders out, two new balls from

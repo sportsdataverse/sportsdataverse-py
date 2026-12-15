@@ -290,7 +290,7 @@ def _capped_margin_ratings(
     """Least-squares point ratings from margins clipped to ``[-cap, cap]``: ``(frame, hfa)``.
 
     ``margin_home = r_home - r_away + hfa * home`` (``home`` 0 at a neutral site) over the completed games (before
-    ``as_of_date`` when it is set), ratings centred on the FBS mean. ``fbs_only`` keeps FBS-vs-FBS games; otherwise
+    ``as_of_date`` when it is set), ratings centered on the FBS mean. ``fbs_only`` keeps FBS-vs-FBS games; otherwise
     every non-FBS team is pooled into one team, which gets no output row. Without division columns every team
     counts as FBS. ``frame``: ``team_id`` (Utf8), ``rating`` (Float64); empty (and ``hfa`` NaN) while the games do
     not yet link every team to every other (early in a season), since separate groups have no common scale.
@@ -327,7 +327,7 @@ def _capped_margin_ratings(
     x[rows, ai] = -1.0
     x[:, -1] = ~games["neutral_site"].fill_null(False).to_numpy().astype(bool)
     y = np.clip((games["home_score"] - games["away_score"]).cast(pl.Float64).to_numpy(), -cap, cap)
-    # Minimum-norm least squares: the ratings are fixed up to a constant, removed by centring on the FBS mean below.
+    # Minimum-norm least squares: the ratings are fixed up to a constant, removed by centering on the FBS mean below.
     beta = np.linalg.lstsq(x, y, rcond=None)[0]
     fbs = np.array([t != _POOLED_FCS for t in teams])
     if not fbs.any():

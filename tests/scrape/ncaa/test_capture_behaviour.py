@@ -1,4 +1,4 @@
-"""Behaviour of the NCAA capture loop ``capture_contests`` (B-M36) and the stage entry points (B-L30).
+"""Behavior of the NCAA capture loop ``capture_contests`` (B-M36) and the stage entry points (B-L30).
 
 The clean pages are the three real pages of the committed 2015 WBB producer bundle; the page
 that did not clear is the real Akamai "Access Denied" answer stats.ncaa.org gives a client that

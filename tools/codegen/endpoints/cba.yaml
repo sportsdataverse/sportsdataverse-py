@@ -142,7 +142,7 @@ endpoints:
     type: int
   returns_schema: native/cba/game_info
   short: game_info
-  summary: 'Game report header: both teams, score, tip-off time and colours.'
+  summary: 'Game report header: both teams, score, tip-off time and colors.'
 - body: json
   example_args:
     schedule_id: 100105799

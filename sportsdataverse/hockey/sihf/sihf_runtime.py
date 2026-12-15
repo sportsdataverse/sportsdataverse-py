@@ -38,7 +38,7 @@ top of the shared getter, all measured live (2026-10-08):
   ``Phase=0`` echoes ``selected: "0"`` and serves the Playout Final's games, so a phase also
   has to be one of the ids the body's own ``Phase`` filter lists in ``entries``.
   :func:`_get` raises :class:`~sportsdataverse.errors.NoDataError` for all of these, so a
-  typo can never return another season's or phase's rows labelled as the requested one. A
+  typo can never return another season's or phase's rows labeled as the requested one. A
   table body with no filter echo at all, an echo that leaves out a requested filter, or a
   phase echo without its ``entries`` list, cannot be verified and raises
   :class:`~sportsdataverse.errors.AssetFetchError`.
@@ -53,7 +53,7 @@ dropped filter, never ``NoDataError``.
 **A game body must be the game asked for.** ``/gameoverview`` answers ``{"gameId": ...}``; a
 body whose ``gameId`` is not the requested ``searchQuery`` (a stub, a redirect or another game)
 raises :class:`~sportsdataverse.errors.AssetFetchError`, so it can never be parsed into a
-frame labelled as the requested game.
+frame labeled as the requested game.
 
 **The error shapes drift within a day** (measured 2026-10-12). An unknown table ``alias``
 answered a 200 ``{"stub": true, "data": [], ...}`` at ~07:45 EDT and an empty HTTP 501 at

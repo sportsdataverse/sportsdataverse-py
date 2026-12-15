@@ -212,7 +212,7 @@ fiba_gdap_federation_games:
     C'); null in group play.
   team_a_official_name: 'Official name of team A: the country for a national team,
     the club for a club team.'
-  team_a_organisation_id: 'Organisation id, stable across competitions and seasons:
+  team_a_organisation_id: 'Organization id, stable across competitions and seasons:
     the national federation for a national team (64 = Germany), the club for a club
     team (396 = Filou Oostende). Same key space as nationalFederationId, clubId, play-by-play
     oId and the game page''s T_<id>.'
@@ -228,7 +228,7 @@ fiba_gdap_federation_games:
     A'); null in group play.
   team_b_official_name: 'Official name of team B: the country for a national team,
     the club for a club team.'
-  team_b_organisation_id: 'Organisation id, stable across competitions and seasons:
+  team_b_organisation_id: 'Organization id, stable across competitions and seasons:
     the national federation for a national team (64 = Germany), the club for a club
     team (396 = Filou Oostende). Same key space as nationalFederationId, clubId, play-by-play
     oId and the game page''s T_<id>.'
@@ -263,7 +263,7 @@ fiba_gdap_final_standings:
   competition_id: FIBA competition id (Int64) the final ranking belongs to; the comp
     argument.
   final_rank: Final rank in the competition.
-  team_organisation_id: 'Organisation id, stable across competitions and seasons:
+  team_organisation_id: 'Organization id, stable across competitions and seasons:
     the national federation for a national team (64 = Germany), the club for a club
     team (396 = Filou Oostende). Same key space as nationalFederationId, clubId, play-by-play
     oId and the game page''s T_<id>.'
@@ -321,7 +321,7 @@ fiba_gdap_game:
     C'); null in group play.
   team_a_official_name: 'Official name of team A: the country for a national team,
     the club for a club team.'
-  team_a_organisation_id: 'Organisation id, stable across competitions and seasons:
+  team_a_organisation_id: 'Organization id, stable across competitions and seasons:
     the national federation for a national team (64 = Germany), the club for a club
     team (396 = Filou Oostende). Same key space as nationalFederationId, clubId, play-by-play
     oId and the game page''s T_<id>.'
@@ -339,7 +339,7 @@ fiba_gdap_game:
     A'); null in group play.
   team_b_official_name: 'Official name of team B: the country for a national team,
     the club for a club team.'
-  team_b_organisation_id: 'Organisation id, stable across competitions and seasons:
+  team_b_organisation_id: 'Organization id, stable across competitions and seasons:
     the national federation for a national team (64 = Germany), the club for a club
     team (396 = Filou Oostende). Same key space as nationalFederationId, clubId, play-by-play
     oId and the game page''s T_<id>.'
@@ -480,7 +480,7 @@ fiba_gdap_games_between:
     C'); null in group play.
   team_a_official_name: 'Official name of team A: the country for a national team,
     the club for a club team.'
-  team_a_organisation_id: 'Organisation id, stable across competitions and seasons:
+  team_a_organisation_id: 'Organization id, stable across competitions and seasons:
     the national federation for a national team (64 = Germany), the club for a club
     team (396 = Filou Oostende). Same key space as nationalFederationId, clubId, play-by-play
     oId and the game page''s T_<id>.'
@@ -496,7 +496,7 @@ fiba_gdap_games_between:
     A'); null in group play.
   team_b_official_name: 'Official name of team B: the country for a national team,
     the club for a club team.'
-  team_b_organisation_id: 'Organisation id, stable across competitions and seasons:
+  team_b_organisation_id: 'Organization id, stable across competitions and seasons:
     the national federation for a national team (64 = Germany), the club for a club
     team (396 = Filou Oostende). Same key space as nationalFederationId, clubId, play-by-play
     oId and the game page''s T_<id>.'
@@ -524,11 +524,11 @@ fiba_gdap_gateway_federation_ranking:
   current_points: Ranking points (one decimal).
   fiba_code: FIBA three-letter country code (GER, USA; historic URS, YUG).
   ioc_code: IOC country code.
-  organisation_id: 'Organisation id, stable across competitions and seasons: the national
+  organisation_id: 'Organization id, stable across competitions and seasons: the national
     federation for a national team (64 = Germany), the club for a club team (396 =
     Filou Oostende). Same key space as nationalFederationId, clubId, play-by-play
     oId and the game page''s T_<id>.'
-  organisation_status_code: 'Organisation status: ACT active.'
+  organisation_status_code: 'Organization status: ACT active.'
   world_rank: Position in the FIBA world ranking (1 = best).
   world_rank_variation: Change in world rank since the previous release (positive
     = up).
@@ -537,7 +537,7 @@ fiba_gdap_gateway_federation_ranking:
   zone_ranking_official_name: Ranking zone official name.
 fiba_gdap_medal_count:
   fiba_code: FIBA three-letter country code (GER, USA; historic URS, YUG).
-  organisation_id: 'Organisation id, stable across competitions and seasons: the national
+  organisation_id: 'Organization id, stable across competitions and seasons: the national
     federation for a national team (64 = Germany), the club for a club team (396 =
     Filou Oostende). Same key space as nationalFederationId, clubId, play-by-play
     oId and the game page''s T_<id>.'
@@ -557,10 +557,10 @@ fiba_gdap_national_teams:
   display_name: English display name of the federation (the country), as the FIBA
     site shows it.
   membership_status_code: 'FIBA membership status: ACT active.'
-  national_federation_id: 'Federation organisation id (organisationId key space: 64
+  national_federation_id: 'Federation organization id (organisationId key space: 64
     = Germany).'
   official_name: Federation's official name.
-  organisation_status_code: 'Organisation status: ACT active.'
+  organisation_status_code: 'Organization status: ACT active.'
   zone_id: FIBA zone id (1 = World, 23 = Europe; zone table key space).
   zone_name: FIBA zone (Europe, Africa...).
 fiba_gdap_nominations:
@@ -621,7 +621,7 @@ fiba_gdap_player_game_stats:
     the 2023 World Cup, 281545 at Paris 2024). Joins getgdapcompetitionteamrosterbyteamid
     / getgdapcompetitionteamstatisticsbyteamid gdapTeamId; not an organisationId.'
   team_name: Player's team name.
-  team_organisation_id: 'Organisation id, stable across competitions and seasons:
+  team_organisation_id: 'Organization id, stable across competitions and seasons:
     the national federation for a national team (64 = Germany), the club for a club
     team (396 = Filou Oostende). Same key space as nationalFederationId, clubId, play-by-play
     oId and the game page''s T_<id>.'
@@ -637,7 +637,7 @@ fiba_gdap_player_game_stats:
   versus_team_code: Opponent's code.
   versus_team_id: Opponent's competition team id (see teamId).
   versus_team_name: Opponent's name.
-  versus_team_organisation_id: Opponent's organisation id (see organisationId).
+  versus_team_organisation_id: Opponent's organization id (see organisationId).
 fiba_gdap_player_info:
   assists_per_game: The player's average assists per game played.
   assists_per_game_per_competition_category: Average assists per game across the competition
@@ -651,13 +651,13 @@ fiba_gdap_player_info:
     = 279569 at the 2023 World Cup, 281545 at Paris 2024). Joins getgdapcompetitionteamrosterbyteamid
     / getgdapcompetitionteamstatisticsbyteamid gdapTeamId; not an organisationId.'
   first_name: Given name(s) as registered with FIBA.
-  height_cm: Height in centimetres.
+  height_cm: Height in centimeters.
   height_ft_in: Height, feet and inches string.
   is_player_free_agent: True when the player had no club.
   last_name: 'Last name (officials: upper case).'
   nationalities: Nationalities (FIBA codes on player info; country objects on rosters
     and officials). Stored as a JSON string.
-  organisation_id: 'Organisation id, stable across competitions and seasons: the national
+  organisation_id: 'Organization id, stable across competitions and seasons: the national
     federation for a national team (64 = Germany), the club for a club team (396 =
     Filou Oostende). Same key space as nationalFederationId, clubId, play-by-play
     oId and the game page''s T_<id>.'
@@ -779,7 +779,7 @@ fiba_gdap_ranking_zones:
     5 = Europe).'
 fiba_gdap_roster:
   club_country_fiba_code: FIBA code of the club's country.
-  club_id: Organisation id of the player's club (organisationId key space).
+  club_id: Organization id of the player's club (organisationId key space).
   club_name: Club at the time of the competition.
   competition_id: 'FIBA competition id (GDAP key space): one per edition (2023 World
     Cup = 208182, BCL 2024-25 = 208850); gdapCompetitionId.'
@@ -790,7 +790,7 @@ fiba_gdap_roster:
   first_name: Given name(s) as registered with FIBA.
   games_played: Games played in the competition.
   gender: 'Sex of the person: M or F (Male/Female on getgdapcompetitionnominationsbyid).'
-  height_in_cm: Player height in centimetres.
+  height_in_cm: Player height in centimeters.
   height_in_feet_inches: Height, feet and inches string (6'7").
   is_captain: True for the team captain.
   is_on_final_roster: True when on the final (12-player) roster.
@@ -813,7 +813,7 @@ fiba_gdap_roster:
 fiba_gdap_roster_coaches:
   coach_display_order: Display order; null when unset.
   coach_license_country_code: FIBA code of the licensing federation's country.
-  coach_license_organisation_name: Federation that issued the coaching licence.
+  coach_license_organisation_name: Federation that issued the coaching license.
   competition_id: 'FIBA competition id (GDAP key space): one per edition (2023 World
     Cup = 208182, BCL 2024-25 = 208850); gdapCompetitionId.'
   final_roster_member_status_code: 'Roster entry status: VALID, PARTIAL (incomplete
@@ -840,7 +840,7 @@ fiba_gdap_roster_coaches:
   team_name: Team name (the country for a national team, the club for a club team).
 fiba_gdap_roster_latest:
   club_country_fiba_code: FIBA code of the club's country.
-  club_id: Organisation id of the player's club (organisationId key space).
+  club_id: Organization id of the player's club (organisationId key space).
   club_name: Club at the time of the competition.
   competition_id: 'FIBA competition id (GDAP key space): one per edition (2023 World
     Cup = 208182, BCL 2024-25 = 208850); gdapCompetitionId.'
@@ -851,7 +851,7 @@ fiba_gdap_roster_latest:
   first_name: Given name(s) as registered with FIBA.
   games_played: Games played in the competition.
   gender: 'Sex of the person: M or F (Male/Female on getgdapcompetitionnominationsbyid).'
-  height_in_cm: Player height in centimetres.
+  height_in_cm: Player height in centimeters.
   height_in_feet_inches: Height, feet and inches string (6'7").
   is_captain: True for the team captain.
   is_on_final_roster: True when on the final (12-player) roster.
@@ -923,7 +923,7 @@ fiba_gdap_round_standings:
   team_code: Team code (FIBA country code or club abbreviation).
   team_official_name: Official team name (the country for a national team, the club
     for a club team).
-  team_organisation_id: 'Organisation id, stable across competitions and seasons:
+  team_organisation_id: 'Organization id, stable across competitions and seasons:
     the national federation for a national team (64 = Germany), the club for a club
     team (396 = Filou Oostende). Same key space as nationalFederationId, clubId, play-by-play
     oId and the game page''s T_<id>.'
@@ -1060,7 +1060,7 @@ fiba_gdap_schedule:
     C'); null in group play.
   team_a_official_name: 'Official name of team A: the country for a national team,
     the club for a club team.'
-  team_a_organisation_id: 'Organisation id, stable across competitions and seasons:
+  team_a_organisation_id: 'Organization id, stable across competitions and seasons:
     the national federation for a national team (64 = Germany), the club for a club
     team (396 = Filou Oostende). Same key space as nationalFederationId, clubId, play-by-play
     oId and the game page''s T_<id>.'
@@ -1076,7 +1076,7 @@ fiba_gdap_schedule:
     A'); null in group play.
   team_b_official_name: 'Official name of team B: the country for a national team,
     the club for a club team.'
-  team_b_organisation_id: 'Organisation id, stable across competitions and seasons:
+  team_b_organisation_id: 'Organization id, stable across competitions and seasons:
     the national federation for a national team (64 = Germany), the club for a club
     team (396 = Filou Oostende). Same key space as nationalFederationId, clubId, play-by-play
     oId and the game page''s T_<id>.'
@@ -1178,7 +1178,7 @@ fiba_gdap_team_games:
   team_a_from: How team A qualified for this slot; null in group play.
   team_a_official_name: 'Official name of team A: the country for a national team,
     the club for a club team.'
-  team_a_organisation_id: 'Organisation id, stable across competitions and seasons:
+  team_a_organisation_id: 'Organization id, stable across competitions and seasons:
     the national federation for a national team (64 = Germany), the club for a club
     team (396 = Filou Oostende). Same key space as nationalFederationId, clubId, play-by-play
     oId and the game page''s T_<id>.'
@@ -1193,7 +1193,7 @@ fiba_gdap_team_games:
   team_b_from: How team B qualified for this slot; null in group play.
   team_b_official_name: 'Official name of team B: the country for a national team,
     the club for a club team.'
-  team_b_organisation_id: 'Organisation id, stable across competitions and seasons:
+  team_b_organisation_id: 'Organization id, stable across competitions and seasons:
     the national federation for a national team (64 = Germany), the club for a club
     team (396 = Filou Oostende). Same key space as nationalFederationId, clubId, play-by-play
     oId and the game page''s T_<id>.'
@@ -1308,7 +1308,7 @@ fiba_gdap_team_player_stats:
 fiba_gdap_team_staff:
   coach_display_order: Display order; null when unset.
   coach_license_country_code: FIBA code of the licensing federation's country.
-  coach_license_organisation_name: Federation that issued the coaching licence.
+  coach_license_organisation_name: Federation that issued the coaching license.
   final_roster_member_status_code: Roster entry status; always null in the samples,
     values unverified.
   first_name: Given name(s) as registered with FIBA.
@@ -1442,7 +1442,7 @@ fiba_gdap_team_stats:
   two_points_percentage: Two-point field-goal percentage, 0-100 (over the competition;
     full float precision in averages).
 fiba_gdap_teams:
-  organisation_id: 'Organisation id, stable across competitions and seasons: the national
+  organisation_id: 'Organization id, stable across competitions and seasons: the national
     federation for a national team (64 = Germany), the club for a club team (396 =
     Filou Oostende). Same key space as nationalFederationId, clubId, play-by-play
     oId and the game page''s T_<id>.'
@@ -1457,7 +1457,7 @@ fiba_gdap_teams:
   profile_gender: 'Men or Women: the gender of the team''s competition.'
   profile_instagram: Instagram handle; always null in the samples, values unverified.
   profile_name: Team name as registered for the competition.
-  profile_organisation_id: 'Organisation id, stable across competitions and seasons:
+  profile_organisation_id: 'Organization id, stable across competitions and seasons:
     the national federation for a national team (64 = Germany), the club for a club
     team (396 = Filou Oostende). Same key space as nationalFederationId, clubId, play-by-play
     oId and the game page''s T_<id>.'

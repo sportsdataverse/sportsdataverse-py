@@ -737,7 +737,7 @@ tpbl_game:
     stable across seasons): the {team_id} of the division team routes. Not the GoHoops
     franchise id and not the squad id.'
   is_live: True while the game is being played; false for finished and scheduled games.
-  judgement_report_url: URL of the referees' judgement report (a Google Drive file);
+  judgement_report_url: URL of the referees' judgment report (a Google Drive file);
     null when none.
   live_stream_url: YouTube live-stream URL of the game; null when the API omits it.
   periods: 'Number of quarters played: 4 for a regulation game, 5 for one overtime,
@@ -819,7 +819,7 @@ tpbl_games:
     stable across seasons): the {team_id} of the division team routes. Not the GoHoops
     franchise id and not the squad id.'
   is_live: True while the game is being played; false for finished and scheduled games.
-  judgement_report_url: URL of the referees' judgement report (a Google Drive file);
+  judgement_report_url: URL of the referees' judgment report (a Google Drive file);
     null when none.
   live_stream_url: YouTube live-stream URL of the game; null when the API omits it.
   periods: 'Number of quarters played: 4 for a regulation game, 5 for one overtime,
@@ -1214,11 +1214,11 @@ tpbl_player_shots:
   player_id: 'TPBL player id (key space: TPBL players; one per person across seasons
     and teams): the {player_id} of the player routes. Not the GoHoops person id and
     not the roster id.'
-  point_x: Shot position in MILLIMETRES, 0-28000 along the court length (a 28 m court).
+  point_x: Shot position in MILLIMETERS, 0-28000 along the court length (a 28 m court).
     The hoops sit at x = 1575 (offense_basket 0) and x = 26425 (offense_basket 1),
     y = 7500. Same frame as the team list, where it was verified; here it is only
     checked to stay on the court.
-  point_y: Shot position in MILLIMETRES, 0-15000 across the court (a 15 m court).
+  point_y: Shot position in MILLIMETERS, 0-15000 across the court (a 15 m court).
     The hoops sit at x = 1575 (offense_basket 0) and x = 26425 (offense_basket 1),
     y = 7500. The direction of y is unverified.
 tpbl_referees:
@@ -1257,7 +1257,7 @@ tpbl_roster:
   gohoops_squad_id: 'GoHoops squad id (key space: GoHoops squads = one team in one
     season: 8209-8215 in 2024-25, 11931-11937 in 2025-26, 15536-15542 in 2026-27;
     it changes every season).'
-  height_cm: Height in centimetres.
+  height_cm: Height in centimeters.
   is_listing: True when the player is shown on the team's public roster page.
   national_identity: 'Player category: ''Local'' (Taiwanese), '''' when unset (foreign
     and naturalized categories use other strings).'
@@ -1346,11 +1346,11 @@ tpbl_team_shots:
   is_made: True when the shot went in.
   offense_basket: 'Basket the team attacked: 0 = the hoop at x = 1575, 1 = the hoop
     at x = 26425.'
-  point_x: 'Shot position in MILLIMETRES, 0-28000 along the court length (a 28 m court).
+  point_x: 'Shot position in MILLIMETERS, 0-28000 along the court length (a 28 m court).
     The hoops sit at x = 1575 (offense_basket 0) and x = 26425 (offense_basket 1),
     y = 7500. Verified on 2,971 shots of one team: the made rate within 1.2 m of the
     hoop is 62-71 %. Which baseline is x = 0 is unverified.'
-  point_y: Shot position in MILLIMETRES, 0-15000 across the court (a 15 m court).
+  point_y: Shot position in MILLIMETERS, 0-15000 across the court (a 15 m court).
     The hoops sit at x = 1575 (offense_basket 0) and x = 26425 (offense_basket 1),
     y = 7500. The direction of y is unverified.
   rounds: The quarter filter asked for, comma-separated ('1' or '1,2'); null when

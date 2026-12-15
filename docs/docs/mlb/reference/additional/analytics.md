@@ -521,7 +521,7 @@ attempted `base`, since a steal of 3rd is caught far more often than a
 steal of 2nd), NOT a function of the catcher's own pop time. The catcher's
 arm/pop time/exchange is the *skill* that produces caught-stealings above
 that baseline; the **prior implementation conditioned the expectation on
-the catcher's own binned pop time, which cancelled exactly the signal
+the catcher's own binned pop time, which canceled exactly the signal
 Savant measures** (it correlated ~0 / slightly negative with the
 leaderboard -- the fixed model correlates positively).
 
@@ -677,7 +677,7 @@ How the winner won it, for one or many MLB games: edges in runs, the moment, inn
 | `unit` | String | Always runs: the scoring unit the edges are priced in. |
 | `winner_value` | Float64 | Winner's value for the edge in the edge's own unit: points for a points edge, a rate for a rate edge. |
 | `loser_value` | Float64 | Loser's value for the edge, in the same unit as winner_value. |
-| `points_worth` | Float64 | The winner's edge in the sport's scoring unit: the winner's points from the edge less the loser's. Positive favours the winner. |
+| `points_worth` | Float64 | The winner's edge in the sport's scoring unit: the winner's points from the edge less the loser's. Positive favors the winner. |
 | `rank` | Int64 | Rank of the edge within the game by points_worth, 1 = largest; equal worths keep the edge list's order. |
 
 `moment`:

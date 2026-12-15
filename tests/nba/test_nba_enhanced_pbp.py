@@ -314,7 +314,7 @@ def test_order_falls_back_to_action_number_with_one_action_id_missing() -> None:
 
 @pytest.mark.parametrize("label", ["Flagrant", "Clear Path", "Technical"])
 def test_sub_before_last_ft_covers_labelled_trips(label: str) -> None:
-    """A labelled trip ("Free Throw Flagrant 1 of 2", "Free Throw Technical 1 of 2") is a trip like any other."""
+    """A labeled trip ("Free Throw Flagrant 1 of 2", "Free Throw Technical 1 of 2") is a trip like any other."""
     from sportsdataverse.nba.nba_enhanced_pbp import enhanced_pbp_from_payload
 
     payload = _game_payload("0022100001")

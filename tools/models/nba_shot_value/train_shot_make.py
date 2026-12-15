@@ -20,7 +20,7 @@ no zone columns, so :func:`zone_triple` rebuilds them from the location (99.75% 
 
 * ``zone_served``: the scored season's own cell rates, as ``score_shot_xpoints`` serves them (the
   ``LeagueAverages`` of the season the shots are in, which include the shots themselves). This is
-  the comparator the gate uses, and it is favourable to the zone table.
+  the comparator the gate uses, and it is favorable to the zone table.
 * ``zone_prior``: the training seasons' cell rates, the out-of-sample version.
 
 **Seasons** (named by the year they end). Walk-forward: every season in ``walk`` is scored by a booster

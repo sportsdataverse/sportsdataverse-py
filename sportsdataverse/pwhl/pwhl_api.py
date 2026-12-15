@@ -204,7 +204,7 @@ def pwhl_pbp(game_id: int, return_as_pandas: bool = False) -> Any:
     Returns:
         polars.DataFrame: One row per event (shot, goal, penalty, faceoff, hit, goalie
             change ...): ``game_id``, ``event``, ``team_id``, ``period_of_game``,
-            ``time_of_period``, rink ``x_coord`` / ``y_coord`` (Float64, feet, centre ice at
+            ``time_of_period``, rink ``x_coord`` / ``y_coord`` (Float64, feet, center ice at
             (0, 0), as in fastRhockey and the ``load_pwhl_pbp`` release; the raw 600×300 feed
             canvas values are ``x_coord_original`` / ``y_coord_original``) and the transforms
             above (``x_coord_fixed`` / ``x_coord_right`` and their ``y_`` pairs, also feet), the

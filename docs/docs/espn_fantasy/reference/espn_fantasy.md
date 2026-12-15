@@ -490,7 +490,7 @@ Recent transactions of a public league (adds, drops, trades, lineup moves), one 
 | `game` | `game` |  | `Y` |  | Fantasy game: ffl (football), fba (men's basketball), flb (baseball), fhl (hockey), wfba (women's basketball). |
 | `season` | `season` |  | `Y` |  | ESPN's season id: the START year for ffl (2026 = the fall 2026 season), the END year for fba / fhl (2026-27 = 2027); flb and wfba fit in one year. espn_fantasy_games gives each game's current one. |
 | `league_id` | `league_id` |  | `Y` |  | Public league id (league_id in espn_fantasy_league_directory). A private league answers HTTP 401 without its owner's cookies and is out of scope. |
-| `scoringPeriodId` | `scoring_period_id` |  |  | `Y` | Scoring period. Honoured for past periods; a recent or omitted period returns the league's current activity (pending and future moves). Not a complete ledger. |
+| `scoringPeriodId` | `scoring_period_id` |  |  | `Y` | Scoring period. Honored for past periods; a recent or omitted period returns the league's current activity (pending and future moves). Not a complete ledger. |
 
 ### Returns {#espn_fantasy_league_transactions-returns}
 

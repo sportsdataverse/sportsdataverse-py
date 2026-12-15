@@ -45,7 +45,7 @@ toc_max_heading_level: 2
 | [nl_playouts](nationalleague/other.md#nl_playouts) | Playout and league-qualification series by round: one row per game, with its series score. |
 | [nl_game_overview](nationalleague/other.md#nl_game_overview) | One game's header: teams, date, status, final and per-period score, coaches, referees, arena, attendance. |
 | [nl_pbp](nationalleague/other.md#nl_pbp) | One game's event timeline: goals with assists, penalties, goaltender changes, revoked goals. |
-| [nl_lineups](nationalleague/other.md#nl_lineups) | One game's lineups: every dressed player by unit, with licence number, position and line. |
-| [nl_shots](nationalleague/other.md#nl_shots) | One game's shot attempts with rink location (metres) and expected goals (xG); NL games only. |
+| [nl_lineups](nationalleague/other.md#nl_lineups) | One game's lineups: every dressed player by unit, with license number, position and line. |
+| [nl_shots](nationalleague/other.md#nl_shots) | One game's shot attempts with rink location (meters) and expected goals (xG); NL games only. |
 | [nl_top_scorers](nationalleague/other.md#nl_top_scorers) | Top scorers (same row shape as /player). |
 | [nl_standings](nationalleague/other.md#nl_standings) | Standings with team season stats. |

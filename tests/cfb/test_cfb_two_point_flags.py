@@ -1,7 +1,7 @@
 """nflfastR's ``two_point_attempt`` / ``two_point_pass`` / ``two_point_rush`` on the CFB play frame.
 
 Each row below was read by hand from the capture's text: the try on its own row or folded into its touchdown,
-counted once, and a kick the defence returned for two is not a two-point try.
+counted once, and a kick the defense returned for two is not a two-point try.
 """
 
 from functools import lru_cache

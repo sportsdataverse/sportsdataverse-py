@@ -290,7 +290,7 @@ def _kickoff_to_endzone(text: str, kicker_abbrs: frozenset) -> Optional[int]:
 
 #: The sack spot as GSIS writes it: ``"R.Wilson sacked at NYG 14 for -9 yards"`` (``ob`` on an
 #: out-of-bounds sack, ``no gain`` instead of ``0 yards``). The club code is the side of the
-#: field the ball ENDED on, and the yardage is signed from the offence.
+#: field the ball ENDED on, and the yardage is signed from the offense.
 _SACK_SPOT_RE = re.compile(r"(?i)\bsacked\b(?:\s+ob)?\s+at\s+([A-Z]{2,3})\s+(\d{1,2})\s+for\s+(-?\d+|no gain)")
 
 
@@ -298,12 +298,12 @@ def _sack_to_endzone(text: str, offense_abbrs: frozenset) -> Optional[int]:
     """Pre-snap yards to the end zone on a sack, read off the GSIS text.
 
     CBS's own ``yards_to_endzone`` on a sack row is the spot the play **ended** at, and from
-    2024 it is stated in the defence's frame as well -- measured over the 26-game capture, 24
+    2024 it is stated in the defense's frame as well -- measured over the 26-game capture, 24
     sack rows (15 of 16 in 2025, 8 of 30 in 2024) land 3-63 yards out of place, worth up to
     7.5 EPA on the sack and the same again on the play before it, whose end state is the
     sack's start. ``_choose_frame`` cannot repair it: the drive's own continuity picks the
     side but not the yardage. The text states both, in every era, so it is read instead:
-    the ball ended at ``ABBR NN`` and the offence lost ``X``, so it was snapped ``X`` closer.
+    the ball ended at ``ABBR NN`` and the offense lost ``X``, so it was snapped ``X`` closer.
     """
     match = _SACK_SPOT_RE.search(text or "")
     if not match:
@@ -317,7 +317,7 @@ def _sack_to_endzone(text: str, offense_abbrs: frozenset) -> Optional[int]:
 def _choose_frame(candidate: int, expected: Optional[int]) -> int:
     """``candidate`` or ``100 - candidate``, whichever continues the drive.
 
-    A punt or a turnover is the same offence's next snap inside its own drive, so its spot
+    A punt or a turnover is the same offense's next snap inside its own drive, so its spot
     must be near where the previous play left the ball. CBS flips the spot on some of those
     rows and not others -- inside one season, and inside one game -- so the drive's own
     continuity picks the side rather than an era rule.
@@ -341,7 +341,7 @@ def _drive_start_spot(starting_yardline: Any, own_abbrs: frozenset) -> Optional[
     club terms (``"KC 3"``), and it was right on the row this seed was written for -- a punt
     downed at the KC 3, where the play row said ``side DEN / yardline 3 / distance Goal`` and
     the drive chart said ``KC 3``. An unparseable or absent value seeds nothing, which is the
-    behaviour the adapter had before.
+    behavior the adapter had before.
     """
     match = _DRIVE_START_RE.match(str(starting_yardline or ""))
     if not match:
@@ -415,7 +415,7 @@ def _espn_type_id(types: Sequence[str], score_type: Optional[str], poss_changed:
     if "FumbleReturn" in types:
         if sacked:
             # ESPN types a strip sack 80 ("Sack Opp Fumble Recovery") only when the ball
-            # actually changed hands; a sack the offence recovered itself is a plain 9.
+            # actually changed hands; a sack the offense recovered itself is a plain 9.
             return "80" if (poss_changed or touchdown) else "9"
         if touchdown:
             if not poss_changed:
@@ -533,7 +533,7 @@ def _pickcenter(odds: Optional[Mapping[str, Any]]) -> List[Dict[str, Any]]:
 def _cbs_odds_override(odds_payload: Optional[Mapping[str, Any]]) -> Optional[Dict[str, Any]]:
     """NAPI ``resource/game/odds`` consensus lines -> the processor's ``odds_override``.
 
-    ``spread_current`` is stated for the **home** team (negative = home favoured), which is
+    ``spread_current`` is stated for the **home** team (negative = home favored), which is
     the opposite sign convention to nflverse's ``spread_line``; the processor wants a
     magnitude plus ``homeFavorite``. A payload with no consensus block returns None rather
     than a fabricated line -- the 2.5 / 55.5 default is then the processor's own business.
@@ -662,8 +662,8 @@ def _fill_end_state(plays: List[Dict[str, Any]], home_id: str, scoring_teams: Ma
     start -- which is how ESPN builds it too, and why it must not stop at a drive boundary (a
     punt ends in the receiving team's frame, on the next drive's first row). A scoring play
     takes ESPN's own convention instead (``down = -1``, the goal line, zero to the end zone)
-    credited to the team the feed says **scored**, which on a return touchdown is the defence
-    -- crediting the offence flips the end spot 100 yards. Clock stoppages carry no state of
+    credited to the team the feed says **scored**, which on a return touchdown is the defense
+    -- crediting the offense flips the end spot 100 yards. Clock stoppages carry no state of
     their own and are skipped when looking for the next snap; the last row of a live feed has
     no successor and advances its own start by the yardage instead.
     """
@@ -903,7 +903,7 @@ def _cbs_nfl_to_espn_summary(
             offense = _other_team(drive_owner, home_cbs_id, away_cbs_id) if kickoff else drive_owner
         # The LAST NON-PENALTY subplay says who ended the play with the ball. Reading the last
         # subplay outright calls every flagged snap a change of possession -- a CBS penalty
-        # subplay states the penalised club -- which flipped the spot 100 yards on 20+ rows a
+        # subplay states the penalized club -- which flipped the spot 100 yards on 20+ rows a
         # game and moved EP by up to 3.5 points on each.
         settled = [s for s, t in zip(subplays, types) if t != "Penalty"]
         final_team = str(_subplay_body(settled[-1]).get("team_in_possession") or offense) if settled else offense
@@ -915,7 +915,7 @@ def _cbs_nfl_to_espn_summary(
                 (100 - to_endzone) if (to_endzone is not None and receiver_framed) else to_endzone
             )
         elif _SACKED_RE.search(text):
-            # CBS states the spot the SACK ended at, and from 2024 in the defence's frame; the
+            # CBS states the spot the SACK ended at, and from 2024 in the defense's frame; the
             # text states the pre-snap spot in every era, so it wins outright here. A goal-line
             # spot is 0, so the fallback tests for None rather than truthiness.
             from_text = _sack_to_endzone(text, own_abbrs)

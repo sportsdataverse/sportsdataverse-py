@@ -560,7 +560,7 @@ def wire(monkeypatch: pytest.MonkeyPatch):
 
 
 def test_every_attempt_retries_included_waits_its_turn(wire):
-    """A 503 then a 200 is two polite waits, one per attempt, and the 503 Retry-After is honoured."""
+    """A 503 then a 200 is two polite waits, one per attempt, and the 503 Retry-After is honored."""
     answers, waits, sleeps = wire
     team = json.dumps(_load("sports-v2__teams__team_uuid.json")).encode()
     answers += [_Wire(503, b"{}", {"Retry-After": "7"}), _Wire(200, team)]

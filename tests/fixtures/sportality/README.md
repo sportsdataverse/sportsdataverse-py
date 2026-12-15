@@ -44,7 +44,7 @@ One edit to the copies: the three `standings_standings` samples carry the whole 
 .. `Strk`), not the cut's first 3. `dataColumns` is the table's header, not its rows, and the runtime's column check
 needs `W` and `L` in it. The 7 restored entries come from plain GETs of
 `https://www.basketligaen.dk/api/statistics-v2/stats-info/standings_standings?ssgtUuid=<ssgt>&count=1000` on
-2026-10-18 (UTC); their first 3 entries equalled the samples'. Nothing else in those files changed.
+2026-10-18 (UTC); their first 3 entries equaled the samples'. Nothing else in those files changed.
 
 `spec_paths.json` is the route list of `sportality.openapi.yaml` (42 paths: 24 routes, `stats-info` as one path per
 module), written by `tools/codegen/gen_sportality.py` so the tests need no private reference checkout.

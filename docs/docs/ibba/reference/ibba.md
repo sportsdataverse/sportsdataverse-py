@@ -204,7 +204,7 @@ ibba_teams(season=2026)
 
 ## ibba_team
 
-One team-season: standings line and club profile (colours, sponsors, social links, arena id).
+One team-season: standings line and club profile (colors, sponsors, social links, arena id).
 
 **Endpoint URL:** `GET https://basket.co.il/ws/ws.asmx/TeamById`
 
@@ -240,14 +240,14 @@ One team-season: standings line and club profile (colours, sponsors, social link
 | `icon_path` | String | Site-relative path of the small team icon. |
 | `logo_url` | String | Absolute URL of the team logo. |
 | `icon3_path` | String | Site-relative path of the third team icon variant. |
-| `arena_id` | Int64 | Home arena id in the IBBA site's own arena table (no arena route is modelled). |
+| `arena_id` | Int64 | Home arena id in the IBBA site's own arena table (no arena route is modeled). |
 | `address_he` | String | Club address in Hebrew, HTML-unescaped. |
 | `address` | String | Club address in English, HTML-unescaped. |
-| `colors_he` | String | Team colours in Hebrew. |
-| `colors` | String | Team colours in English. |
+| `colors_he` | String | Team colors in Hebrew. |
+| `colors` | String | Team colors in English. |
 | `sponsors_he` | String | Club sponsors in Hebrew, comma-separated. |
 | `sponsors` | String | Club sponsors in English, comma-separated. |
-| `about_he` | String | Club profile in Hebrew as HTML markup (honours, history); not stripped. |
+| `about_he` | String | Club profile in Hebrew as HTML markup (honors, history); not stripped. |
 | `about` | String | Club profile in English as HTML markup; null when the club has none. |
 | `facebook_url` | String | Club Facebook page URL; null when none. |
 | `twitter_url` | String | Club Twitter / X profile URL; null when none. |
@@ -301,7 +301,7 @@ The roster of a team-season: jersey, names, position, height and birth date.
 | `is_replaced` | Boolean | True when the person was replaced during the season (left the roster or staff). |
 | `is_local` | Boolean | True for an Israeli (local) player; the isr_ leader categories count only these. |
 | `photo_path` | String | Site-relative path of the photo (team or player picture); prefix with https://www.basket.co.il. |
-| `height_m` | Float64 | Height in metres (1.93). |
+| `height_m` | Float64 | Height in meters (1.93). |
 | `position_he` | String | Position in Hebrew. |
 | `position` | String | Position code: PG, G, G-F, F, F-C or C. |
 | `birth_date` | String | Date of birth (public player bio); null when not published. |

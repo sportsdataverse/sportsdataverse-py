@@ -4,7 +4,7 @@ docstring:
   notes:
   - 'Legal notice (the aviso legal of acb.com, read 2026-10-12):
     ACEB, S.A.U. claims intellectual property in the site''s databases (the EU sui
-    generis database right) among its other content. It authorises viewing and private
+    generis database right) among its other content. It authorizes viewing and private
     copies for personal or journalistic use with the source credited, and requires
     prior express consent for distribution, reproduction or public communication.
     These wrappers fetch on the user''s behalf; a published data release or a hosted
@@ -21,7 +21,7 @@ docstring:
   - 'Coverage: box scores from 1983-84 (old seasons carry only the whole-game period,
     quarter 0); play-by-play and shots from 2016-17 (earlier games answer empty lists,
     which raise NoDataError). Shot coordinates come in two systems, split by match
-    id: millimetres from the attacked basket from 2020-21 (``coord_system`` mm), a
+    id: millimeters from the attacked basket from 2020-21 (``coord_system`` mm), a
     0-100 full-court percent grid before (grid). A game that is not finished (``matchFinished``
     false) raises AssetFetchError for the routes that report it.'
   raises:
@@ -322,7 +322,7 @@ endpoints:
     query_key: matchId
     required: true
     type: int
-  - description: 'Required. ACB licence number (integer): the person id everywhere
+  - description: 'Required. ACB license number (integer): the person id everywhere
       (box score, play-by-play, shots, rosters). 20209407 = Edy Tavares, 20212243
       = Olek Balcerowski.'
     name: player_id
@@ -798,7 +798,7 @@ endpoints:
 - example_args:
     player_id: 20209407
   extra_params:
-  - description: 'Required. ACB licence number (integer): the person id everywhere
+  - description: 'Required. ACB license number (integer): the person id everywhere
       (box score, play-by-play, shots, rosters). 20209407 = Edy Tavares, 20212243
       = Olek Balcerowski.'
     name: player_id
@@ -814,7 +814,7 @@ endpoints:
 - example_args:
     player_id: 20209407
   extra_params:
-  - description: 'Required. ACB licence number (integer): the person id everywhere
+  - description: 'Required. ACB license number (integer): the person id everywhere
       (box score, play-by-play, shots, rosters). 20209407 = Edy Tavares, 20212243
       = Olek Balcerowski.'
     name: player_id
@@ -839,7 +839,7 @@ endpoints:
 - example_args:
     player_id: 20209407
   extra_params:
-  - description: 'Required. ACB licence number (integer): the person id everywhere
+  - description: 'Required. ACB license number (integer): the person id everywhere
       (box score, play-by-play, shots, rosters). 20209407 = Edy Tavares, 20212243
       = Olek Balcerowski.'
     name: player_id
@@ -864,7 +864,7 @@ endpoints:
 - example_args:
     player_id: 20209407
   extra_params:
-  - description: 'Required. ACB licence number (integer): the person id everywhere
+  - description: 'Required. ACB license number (integer): the person id everywhere
       (box score, play-by-play, shots, rosters). 20209407 = Edy Tavares, 20212243
       = Olek Balcerowski.'
     name: player_id
@@ -879,7 +879,7 @@ endpoints:
 - example_args:
     player_id: 20209407
   extra_params:
-  - description: 'Required. ACB licence number (integer): the person id everywhere
+  - description: 'Required. ACB license number (integer): the person id everywhere
       (box score, play-by-play, shots, rosters). 20209407 = Edy Tavares, 20212243
       = Olek Balcerowski.'
     name: player_id
@@ -895,7 +895,7 @@ endpoints:
     player_id: 20209407
     season: 2027
   extra_params:
-  - description: 'Required. ACB licence number (integer): the person id everywhere
+  - description: 'Required. ACB license number (integer): the person id everywhere
       (box score, play-by-play, shots, rosters). 20209407 = Edy Tavares, 20212243
       = Olek Balcerowski.'
     name: player_id

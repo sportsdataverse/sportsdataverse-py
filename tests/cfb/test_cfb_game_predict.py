@@ -106,7 +106,7 @@ def test_slope_without_games_played_is_the_flat_scale() -> None:
 
 
 def test_overlapping_slope_buckets_raise() -> None:
-    """Overlapping ranges would let the scalar lookup (first match) and the vectorised ones (last match) disagree."""
+    """Overlapping ranges would let the scalar lookup (first match) and the vectorized ones (last match) disagree."""
     from dataclasses import replace
 
     from sportsdataverse.cfb.cfb_game_predict import _slope_buckets

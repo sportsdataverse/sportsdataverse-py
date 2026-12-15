@@ -2370,7 +2370,7 @@ def parse_summary_header(payload: Dict, return_as_pandas: bool = False) -> pl.Da
 def parse_summary_season_series(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame:
     """Extract head-to-head season series context from ``payload["seasonseries"]``.
 
-    Each entry summarises a head-to-head series between the two teams
+    Each entry summarizes a head-to-head series between the two teams
     with ``type``, ``title``, ``description``, ``summary``, ``completed``,
     ``totalCompetitions``, ``seriesLabel``, ``seriesScore``. One row per
     series entry.
@@ -2704,7 +2704,7 @@ def parse_summary(
         a single DataFrame when a section name is provided.
 
     Raises:
-        ValueError: If ``section`` is not a recognised name.
+        ValueError: If ``section`` is not a recognized name.
     """
     if section is not None:
         if section not in SUMMARY_SECTION_PARSERS:
@@ -2785,7 +2785,7 @@ def parse_cdn_game(
         A payload without ``gamepackageJSON`` yields zero-row frames.
 
     Raises:
-        ValueError: If ``section`` is not a recognised summary section name.
+        ValueError: If ``section`` is not a recognized summary section name.
 
     Example:
         Parse a game's play-by-play page::

@@ -221,7 +221,7 @@ def polymarket_gamma_tags(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Tags used to categorise Gamma events and markets.
+    """Tags used to categorize Gamma events and markets.
 
     Endpoint: ``GET https://gamma-api.polymarket.com/tags``
     Example URL: https://gamma-api.polymarket.com/tags?limit=3

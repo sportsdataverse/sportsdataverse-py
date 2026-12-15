@@ -236,7 +236,7 @@ Release: [phf_schedules](https://github.com/sportsdataverse/sportsdataverse-data
 | `watch_live_url` | String | Link to the live broadcast of the game. |
 | `external_url` | Boolean | League-published external link for the game. |
 | `has_play_by_play` | Boolean | True when a play-by-play feed exists for the game. |
-| `highlight_color` | Boolean | Display colour the league uses for the game in its schedule UI. |
+| `highlight_color` | Boolean | Display color the league uses for the game in its schedule UI. |
 | `attendance` | Int32 | Game attendance. |
 | `date_group` | Date | League grouping key for the game's date, used to bucket a slate. |
 | `winner` | String | Whether this competitor won the game. |

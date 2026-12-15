@@ -8,7 +8,7 @@ fetched: the failover this adapter exists for is an ESPN outage, and
 :func:`sportsdataverse.cfb.cfb_teams_crosswalk` builds its ESPN leg on ESPN.
 
 Built 2026-09-18 with ``cfb_teams_crosswalk(season=2026, week=2, providers=("espn",
-"yahoo"))``: 261 teams matched on the normalised name. Yahoo lists no team it has never
+"yahoo"))``: 261 teams matched on the normalized name. Yahoo lists no team it has never
 covered, which is one reason an FCS-hosted game resolves to no Yahoo id at all.
 
 # ponytail: a static snapshot. A new FBS member (or a rename that breaks the name match)

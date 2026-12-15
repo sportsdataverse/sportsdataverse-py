@@ -275,7 +275,7 @@ How the winner won it, for one or many basketball games: edges in points, the mo
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `pbp` | `DataFrame` |  | Plays in the hoopR / wehoop pbp schema (`load_<lg>_pbp` or `game_page_frames(...)["pbp"]`), one or many games. With `wp_delta` (the game page's scored plays) it is used as given; without, each game is scored with `~sportsdataverse.nba.nba_game_page.score_win_prob` (a `neutral_site` column is honoured; otherwise home court counts). |
+| `pbp` | `DataFrame` |  | Plays in the hoopR / wehoop pbp schema (`load_<lg>_pbp` or `game_page_frames(...)["pbp"]`), one or many games. With `wp_delta` (the game page's scored plays) it is used as given; without, each game is scored with `~sportsdataverse.nba.nba_game_page.score_win_prob` (a `neutral_site` column is honored; otherwise home court counts). |
 | `team_box` | `DataFrame` |  | The games' team box rows (`load_<lg>_team_boxscore`); a game needs both rows for edges. |
 | `player_box` | `DataFrame` |  | The games' player box rows (`load_<lg>_player_boxscore`). |
 | `league` | `str` | `'nba'` | `"nba"`, `"wnba"`, `"mbb"` or `"wbb"`. |
@@ -315,7 +315,7 @@ How the winner won it, for one or many basketball games: edges in points, the mo
 | `unit` | String | Always points: the scoring unit the edges are priced in. |
 | `winner_value` | Float64 | Winner's value for the edge in the edge's own unit: points for a points edge, a rate for a rate edge. |
 | `loser_value` | Float64 | Loser's value for the edge, in the same unit as winner_value. |
-| `points_worth` | Float64 | The winner's edge in the sport's scoring unit: the winner's points from the edge less the loser's. Positive favours the winner. |
+| `points_worth` | Float64 | The winner's edge in the sport's scoring unit: the winner's points from the edge less the loser's. Positive favors the winner. |
 | `rank` | Int64 | Rank of the edge within the game by points_worth, 1 = largest; equal worths keep the edge list's order. |
 
 `moment`:

@@ -45,7 +45,7 @@ The parquets above are the actual outputs.
 
 Every one of its 362 rows has `bart_team` / `bart_conf` /
 `bart_match_confidence` **null**, and `match_method` reads `fox+kp` (359) /
-`fox_only` (2) / `espn_only` (1). That is **not** intended behaviour and not a
+`fox_only` (2) / `espn_only` (1). That is **not** intended behavior and not a
 statement about Torvik coverage — the R builder wraps its Torvik fetch in
 `tryCatch(torvik_ratings(year = season), error = function(e) NULL)`
 (`hoopR/R/mbb_crosswalk.R:346-347`), and that fetch failed on the day the R

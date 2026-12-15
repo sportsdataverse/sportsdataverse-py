@@ -19,7 +19,7 @@ Pipeline for each state row:
    and constants.
 1. ``resources_left = resource(fmt, regime, overs_left, wickets_left)`` — bundled
    Duckworth/Lewis-style surface (fraction of the innings total still to come).
-2. ``proj_final = runs + resources_left * par_score`` — an unbiased, par-centred
+2. ``proj_final = runs + resources_left * par_score`` — an unbiased, par-centered
    projection of the innings total (a par-pace team lands on ``par_score``).
 3. ``win_prob_raw = Phi((proj_final - benchmark) / sigma)`` — the parametric core
    (``benchmark`` is the chase ``target`` in the 2nd innings, ``par_score`` in the

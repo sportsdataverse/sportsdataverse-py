@@ -500,7 +500,7 @@ DERIVED = {
     "result": "Event result code (shots: goal / saved / miss; actions: hit, gva = giveaway, tka = takeaway, intc = interception)",
     "result_text": "Event result label",
     "shot_type": "1 = goal, 2 = saved (inferred upstream; unverified)",
-    "x": "Shot x on the site's 1000-wide rink grid (indent_left = x/10 %); whether shots are normalised to one "
+    "x": "Shot x on the site's 1000-wide rink grid (indent_left = x/10 %); whether shots are normalized to one "
     "attacking direction is UNVERIFIED",
     "y": "Shot y on the site's 500-high rink grid (indent_top = y/5 %); orientation UNVERIFIED",
     "indent_left": "Shot position as percent from the left edge",

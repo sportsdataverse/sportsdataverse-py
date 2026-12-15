@@ -38,7 +38,7 @@ toc_max_heading_level: 2
 | Function | Summary |
 |---|---|
 | [scb_team_statistics](scb/team.md#scb_team_statistics) | Season team stat table: totals and per-game values, one row per team and stat block. |
-| [scb_team](scb/team.md#scb_team) | Club profile: names, code, home page, ticket shop, year joined and honours. |
+| [scb_team](scb/team.md#scb_team) | Club profile: names, code, home page, ticket shop, year joined and honors. |
 | [scb_team_seasons](scb/team.md#scb_team_seasons) | Every season a club played: its name that season and its championship and cup titles. |
 | [scb_team_rosters](scb/team.md#scb_team_rosters) | Per club, the current roster, one row per player (BBL only). |
 

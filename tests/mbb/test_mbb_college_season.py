@@ -573,7 +573,7 @@ def test_season_sim_after_selection_sunday_is_the_bracket(corpus):
 def test_sim_selection_score_is_the_bracketology_resume_score(corpus):
     """With nothing left to play, every sim scores each résumé exactly as season_bracketology does.
 
-    Both standardise on the same teams (eligible, every input known). Scored on different populations
+    Both standardize on the same teams (eligible, every input known). Scored on different populations
     they differed by up to 0.019, enough to swap two men's teams 0.0008 apart (ESPN 2579 and 2628) between
     seed lines 8 and 9 under the ratings at the college free-throw possession weight.
     """

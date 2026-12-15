@@ -83,7 +83,7 @@ def drop_unusable_possession_rows(paired: pl.DataFrame) -> pl.DataFrame:
     ``400768032``, 2015-03-10) -- which makes ``poss`` exactly ``0`` and the
     efficiency ``100 * pts / 0`` an infinity. One such row is enough to take a
     whole season down: :func:`~sportsdataverse._common.ratings.iterative_opponent_adjust`
-    centres on the data's own mean, and ``mean([..., inf])`` is ``inf``, so
+    centers on the data's own mean, and ``mean([..., inf])`` is ``inf``, so
     every team's fixed point (not just the two teams in that game) converges to
     a non-finite rating. ``raw_o``/``raw_d`` are per-team sums that never touch
     the mean, which is why they stay finite and the failure looks selective.
@@ -332,7 +332,7 @@ def iterative_opponent_adjust(
 ) -> pl.DataFrame:
     """Iterative opponent-adjustment fixed point for one group of game rows.
 
-    Initialises ``adj_off = raw_off`` / ``adj_def = raw_def``, then
+    Initializes ``adj_off = raw_off`` / ``adj_def = raw_def``, then
     repeatedly recomputes each team's rating from its games with the
     opponent's *current* adjusted rating and a home-court adjustment
     removed, until the largest change is below ``tol``. Moved verbatim

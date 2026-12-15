@@ -107,7 +107,7 @@ def _ngs_get(path: str, params: Optional[dict] = None) -> dict:
     """GET ``{API_HOST}{path}`` through the shared session and return parsed JSON.
 
     Goes through :func:`sportsdataverse.dl_utils.download` (retries 408 / 429 / 5xx; the
-    timeout honours ``SDV_PY_HTTP_TIMEOUT``, default 20 s) and the error vocabulary (B-M22).
+    timeout honors ``SDV_PY_HTTP_TIMEOUT``, default 20 s) and the error vocabulary (B-M22).
     Never cached (``cache_ttl=0``), as before: whether ``download`` would cache depends on
     whether the warm-up left cookies in the session.
 
@@ -499,7 +499,7 @@ def nfl_ngs_microsite_chart(
     offset: int = 0,
     return_as_pandas: bool = False,
 ):
-    """NGS microsite chart catalogue -- one row per rendered player chart image.
+    """NGS microsite chart catalog -- one row per rendered player chart image.
 
     Wraps ``/api/content/microsite/chart``; records live under ``charts`` and each
     carries the chart ``imageName``/``type`` (``qb-grid``, ``pass``, ``route``,

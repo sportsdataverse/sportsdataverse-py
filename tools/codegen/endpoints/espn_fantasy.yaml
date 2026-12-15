@@ -316,7 +316,7 @@ endpoints:
     league_id: 1535462463
     season: 2027
   extra_params:
-  - description: Scoring period. Honoured for past periods; a recent or omitted period
+  - description: Scoring period. Honored for past periods; a recent or omitted period
       returns the league's current activity (pending and future moves). Not a complete
       ledger.
     name: scoring_period_id

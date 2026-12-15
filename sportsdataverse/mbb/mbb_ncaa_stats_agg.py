@@ -537,7 +537,7 @@ def ncaa_mbb_player_stats(
     """Aggregate bigballR-contract play-by-play into per-player box stats.
 
     Port of bigballR ``get_player_stats`` (``all_functions.R:2810-3177``) +
-    its ``get_mins`` helper (``:3240-3263``). Counting stats are summarised
+    its ``get_mins`` helper (``:3240-3263``). Counting stats are summarized
     per (game, team, player), assists counted from ``player_2``, minutes and
     offensive possessions derived from the ten on-court columns, and rates
     (FG%, TS%, eFG%, rim/mid splits, ...) computed from the counters and

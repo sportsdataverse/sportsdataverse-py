@@ -219,7 +219,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 
 | Function | Summary |
 |---|---|
-| [nbagl_enhanced_pbp](python-helpers/play-by-play-processing.md#nbagl_enhanced_pbp) | Return a normalised enhanced play-by-play frame for a G-League game. |
+| [nbagl_enhanced_pbp](python-helpers/play-by-play-processing.md#nbagl_enhanced_pbp) | Return a normalized enhanced play-by-play frame for a G-League game. |
 | [nbagl_on_court](python-helpers/play-by-play-processing.md#nbagl_on_court) | Return the rotation-keyed on-court player frame for a G-League game. |
 | [nbagl_possessions](python-helpers/play-by-play-processing.md#nbagl_possessions) | Return the possession-level lineup stint matrix for a G-League game. |
 | [nbagl_rapm_from_games](python-helpers/play-by-play-processing.md#nbagl_rapm_from_games) | Compute per-player RAPM estimates over a sequence of G-League games. |

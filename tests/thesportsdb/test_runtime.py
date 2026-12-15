@@ -37,7 +37,7 @@ def test_env_key_replaces_the_placeholder(monkeypatch):
 
 def test_the_free_key_segment_is_swapped_for_the_callers_key(monkeypatch):
     """The endpoint YAML pins the free key in its host so the docs links work, so the
-    runtime must recognise that segment as well as a literal ``{key}`` placeholder."""
+    runtime must recognize that segment as well as a literal ``{key}`` placeholder."""
     monkeypatch.setenv("THESPORTSDB_API_KEY", "abc123")
     seen = _capture(monkeypatch)
     rt._get("https://www.thesportsdb.com/api/v1/json/123/all_sports.php")

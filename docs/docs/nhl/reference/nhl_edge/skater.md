@@ -185,7 +185,7 @@ Pull EDGE comparison data for a single skater.
 | `player_team_team_logo_dark` | String | Player team dark-mode logo URL. |
 | `player_team_slug` | String | Player team URL-friendly slug. |
 | `shot_speed_details_top_shot_speed_imperial` | Float64 | Skater's single highest recorded shot speed in miles per hour for the season. |
-| `shot_speed_details_top_shot_speed_metric` | Float64 | Skater's single highest recorded shot speed in kilometres per hour for the season. |
+| `shot_speed_details_top_shot_speed_metric` | Float64 | Skater's single highest recorded shot speed in kilometers per hour for the season. |
 | `shot_speed_details_top_shot_speed_overlay_player_first_name_default` | String | Skater's first name as displayed in the top-shot-speed overlay. |
 | `shot_speed_details_top_shot_speed_overlay_player_last_name_default` | String | Skater's last name as displayed in the top-shot-speed overlay. |
 | `shot_speed_details_top_shot_speed_overlay_game_date` | String | Calendar date of the game in which the skater recorded their top shot speed. |
@@ -200,13 +200,13 @@ Pull EDGE comparison data for a single skater.
 | `shot_speed_details_top_shot_speed_overlay_time_in_period` | String | Elapsed time within the period (mm:ss) when the skater's top shot speed was recorded. |
 | `shot_speed_details_top_shot_speed_overlay_game_type` | Int64 | Numeric game-type code (e.g. 2 for regular season, 3 for playoffs) for the top-shot-speed game. |
 | `shot_speed_details_avg_shot_speed_imperial` | Float64 | Skater's average shot speed in miles per hour, measured by NHL EDGE puck-tracking. |
-| `shot_speed_details_avg_shot_speed_metric` | Float64 | Skater's average shot speed in kilometres per hour, measured by NHL EDGE puck-tracking. |
+| `shot_speed_details_avg_shot_speed_metric` | Float64 | Skater's average shot speed in kilometers per hour, measured by NHL EDGE puck-tracking. |
 | `shot_speed_details_shot_attempts_over100` | Int64 | Number of shot attempts the skater recorded at speeds exceeding 100 mph. |
 | `shot_speed_details_shot_attempts90_to100` | Int64 | Number of shot attempts the skater recorded at speeds between 90 and 100 mph. |
 | `shot_speed_details_shot_attempts80_to90` | Int64 | Number of shot attempts the skater recorded at speeds between 80 and 90 mph. |
 | `shot_speed_details_shot_attempts70_to80` | Int64 | Number of shot attempts the skater recorded at speeds between 70 and 80 mph. |
 | `skating_speed_details_max_skating_speed_imperial` | Float64 | Skater's single highest skating speed recorded during the season, in miles per hour. |
-| `skating_speed_details_max_skating_speed_metric` | Float64 | Skater's single highest skating speed recorded during the season, in kilometres per hour. |
+| `skating_speed_details_max_skating_speed_metric` | Float64 | Skater's single highest skating speed recorded during the season, in kilometers per hour. |
 | `skating_speed_details_max_skating_speed_overlay_player_first_name_default` | String | Skater's first name as displayed in the top-skating-speed overlay. |
 | `skating_speed_details_max_skating_speed_overlay_player_last_name_default` | String | Skater's last name as displayed in the top-skating-speed overlay. |
 | `skating_speed_details_max_skating_speed_overlay_game_date` | String | Calendar date of the game in which the skater reached their maximum skating speed. |
@@ -224,11 +224,11 @@ Pull EDGE comparison data for a single skater.
 | `skating_speed_details_bursts20_to22` | Int64 | Number of skating speed bursts the skater recorded between 20 and 22 mph during the season. |
 | `skating_speed_details_bursts18_to20` | Int64 | Number of skating speed bursts the skater recorded between 18 and 20 mph during the season. |
 | `skating_distance_details_distance_total_imperial` | Float64 | Total cumulative skating distance the skater covered across all games in the season, in miles. |
-| `skating_distance_details_distance_total_metric` | Float64 | Total cumulative skating distance the skater covered across all games in the season, in kilometres. |
+| `skating_distance_details_distance_total_metric` | Float64 | Total cumulative skating distance the skater covered across all games in the season, in kilometers. |
 | `skating_distance_details_distance_per60_imperial` | Float64 | Skater's average skating distance per 60 minutes of ice time during the season, in miles. |
-| `skating_distance_details_distance_per60_metric` | Float64 | Skater's average skating distance per 60 minutes of ice time during the season, in kilometres. |
+| `skating_distance_details_distance_per60_metric` | Float64 | Skater's average skating distance per 60 minutes of ice time during the season, in kilometers. |
 | `skating_distance_details_distance_max_game_imperial` | Float64 | Greatest total distance the skater covered in any single game during the season, in miles. |
-| `skating_distance_details_distance_max_game_metric` | Float64 | Greatest total distance the skater covered in any single game during the season, in kilometres. |
+| `skating_distance_details_distance_max_game_metric` | Float64 | Greatest total distance the skater covered in any single game during the season, in kilometers. |
 | `skating_distance_details_distance_max_game_overlay_player_first_name_default` | String | Skater's first name as displayed in the single-game maximum distance overlay. |
 | `skating_distance_details_distance_max_game_overlay_player_last_name_default` | String | Skater's last name as displayed in the single-game maximum distance overlay. |
 | `skating_distance_details_distance_max_game_overlay_game_date` | String | Calendar date of the game in which the skater covered their maximum single-game distance. |
@@ -243,7 +243,7 @@ Pull EDGE comparison data for a single skater.
 | `skating_distance_details_distance_max_game_overlay_period_descriptor_period_type` | String | Period type label for the period referenced in the skater's maximum single-game distance overlay. |
 | `skating_distance_details_distance_max_game_overlay_game_type` | Int64 | Numeric game-type code for the game in which the skater covered their maximum single-game distance. |
 | `skating_distance_details_distance_max_period_imperial` | Float64 | Greatest distance the skater covered in any single period during the season, in miles. |
-| `skating_distance_details_distance_max_period_metric` | Float64 | Greatest distance the skater covered in any single period during the season, in kilometres. |
+| `skating_distance_details_distance_max_period_metric` | Float64 | Greatest distance the skater covered in any single period during the season, in kilometers. |
 | `skating_distance_details_distance_max_period_overlay_player_first_name_default` | String | Skater's first name as displayed in the single-period maximum distance overlay. |
 | `skating_distance_details_distance_max_period_overlay_player_last_name_default` | String | Skater's last name as displayed in the single-period maximum distance overlay. |
 | `skating_distance_details_distance_max_period_overlay_game_date` | String | Calendar date of the game in which the skater covered their maximum single-period distance. |

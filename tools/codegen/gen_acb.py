@@ -57,7 +57,7 @@ MATCH, MATCH_2016, CLUB, LICENCE, LICENCE_IN_MATCH = 105401, 17718, 2, 20209407,
 LEGAL = (
     "Legal notice (the aviso legal of acb.com, read 2026-10-12): ACEB, S.A.U. claims "
     "intellectual property in the site's databases (the EU sui generis database right) among its other content. It "
-    "authorises viewing and private copies for personal or journalistic use with the source credited, and requires "
+    "authorizes viewing and private copies for personal or journalistic use with the source credited, and requires "
     "prior express consent for distribution, reproduction or public communication. These wrappers fetch on the "
     "user's behalf; a published data release or a hosted mirror needs the owner's decision first. robots.txt allows "
     "the paths."
@@ -77,7 +77,7 @@ SEASONS = (
 COVERAGE = (
     "Coverage: box scores from 1983-84 (old seasons carry only the whole-game period, quarter 0); play-by-play and "
     "shots from 2016-17 (earlier games answer empty lists, which raise NoDataError). Shot coordinates come in two "
-    "systems, split by match id: millimetres from the attacked basket from 2020-21 (``coord_system`` mm), a 0-100 "
+    "systems, split by match id: millimeters from the attacked basket from 2020-21 (``coord_system`` mm), a 0-100 "
     "full-court percent grid before (grid). A game that is not finished (``matchFinished`` false) raises "
     "AssetFetchError for the routes that report it."
 )
@@ -106,7 +106,7 @@ _D_CLUB = (
     "Valencia Basket). Not the season-team ``team_id``."
 )
 _D_PLAYER = (
-    "Required. ACB licence number (integer): the person id everywhere (box score, play-by-play, shots, rosters). "
+    "Required. ACB license number (integer): the person id everywhere (box score, play-by-play, shots, rosters). "
     "20209407 = Edy Tavares, 20212243 = Olek Balcerowski."
 )
 
@@ -776,12 +776,12 @@ LOCAL: Dict[str, str] = {
     "enum such as the minute marker 600.",
     "turnover_type": "Name of the turnover detail play_tag (acb_codes.PLAY_TAGS, e.g. BAD_PASS); null when there is no "
     "tag or the tag is unmapped.",
-    "coord_system": "Shot coordinate system, told by the match id: mm = millimetres from the attacked basket (match "
+    "coord_system": "Shot coordinate system, told by the match id: mm = millimeters from the attacked basket (match "
     "ids from 2020-21), grid = 0-100 percent of the full court (up to 2019-20). Null when the match id is unknown.",
-    "x_basket_m": "Shot x in metres from the centre of the attacked basket towards midcourt, when coord_system is mm and "
+    "x_basket_m": "Shot x in meters from the center of the attacked basket towards midcourt, when coord_system is mm and "
     "the attempt is a field goal; null otherwise. Units and origin are inferred by the refs (arc and sideline fit), "
     "not documented by ACB.",
-    "y_basket_m": "Shot y in metres across the court from the basket line, negative = the shooter's left, when "
+    "y_basket_m": "Shot y in meters across the court from the basket line, negative = the shooter's left, when "
     "coord_system is mm and the attempt is a field goal; null otherwise (inferred by the refs, not documented by ACB).",
     "margin": "Home score minus away score at that moment (positive = the home team leads).",
     "stat": "Statistic name in snake_case (the API's key).",
@@ -804,14 +804,14 @@ LOCAL: Dict[str, str] = {
     "away_team_abbr": "Away team three-letter abbreviation (looked up in the body's team list).",
     "broadcasters": "Broadcast channel names of the game joined with '; ' (the first is the primary).",
     "match_grouping": "How the list was grouped: round or week.",
-    "player_id": "ACB licence number: the person id everywhere (box score, play-by-play, shots, rosters, the player "
+    "player_id": "ACB license number: the person id everywhere (box score, play-by-play, shots, rosters, the player "
     "routes). Taken from the request when the body does not name the player.",
     "player_name": "Player display name as the site shows it (the nickname field, e.g. 'Edy Tavares').",
     "first_name": "Player's first name(s); null when the API does not send it.",
     "last_name": "Player's last name(s); null when the API does not send it.",
     "shirt_number": "Shirt number as a string ('0' and '00' differ); null when the API does not send it.",
     "game_role": "Position in Spanish: Base (point guard), Escolta (shooting guard), Alero (small forward), Ala-pivot "
-    "(power forward), Pivot (centre); Entrenador (head coach). Often null.",
+    "(power forward), Pivot (center); Entrenador (head coach). Often null.",
 }
 
 #: Per-wrapper descriptions where a column means something different.
@@ -867,9 +867,9 @@ LOCAL_BY: Dict[str, Dict[str, str]] = {
         "neutral events.",
         "score_home": "Home score after the event.",
         "score_away": "Away score after the event.",
-        "license_type": "Licence class of the player (202 on every player event); meaning unverified; null on team "
+        "license_type": "License class of the player (202 on every player event); meaning unverified; null on team "
         "and clock events.",
-        "player_id": "ACB licence number of the player; null on team and clock events.",
+        "player_id": "ACB license number of the player; null on team and clock events.",
         "player_name": "Player display name; null on team and clock events.",
         "shirt_number": "Shirt number as a string; null on starting-lineup rows and on team events.",
         "series_wins": "Home team's series wins, on the END_OF_GAME event of a 2016-17 playoff game only.",
@@ -881,14 +881,14 @@ LOCAL_BY: Dict[str, Dict[str, str]] = {
     },
     "shots": {
         "shot_id": "Event id of the attempt within one match; joins nothing outside this body.",
-        "pos_x": "Court x as sent. mm system: millimetres from the attacked basket towards midcourt (never negative; 0 "
+        "pos_x": "Court x as sent. mm system: millimeters from the attacked basket towards midcourt (never negative; 0 "
         "for free throws and dunks); grid system: 0-100 percent of the court length, not mirrored.",
-        "pos_y": "Court y as sent. mm system: millimetres across the court (sidelines at -7500 and +7500, negative = "
+        "pos_y": "Court y as sent. mm system: millimeters across the court (sidelines at -7500 and +7500, negative = "
         "the shooter's left); grid system: 0-100 percent of the width (which sideline is 0 is unverified). Free "
         "throws are (0, 0).",
         "play_type": "Event code (92 free throw made, 93 two made, 94 three made, 96 free throw missed, 97 two "
         "missed, 98 three missed, 100 dunk, 533 dunk missed).",
-        "player_id": "ACB licence number of the shooter.",
+        "player_id": "ACB license number of the shooter.",
         "player_name": "Shooter's short name from the game's shooter list (e.g. 'T. Martin').",
         "shirt_number": "Shooter's shirt number as a string, from the game's shooter list.",
         "zone": "Shot zone (acb_codes.SHOT_ZONES: restricted_area, paint, mid_range_*, corner_three_*, wing_three_*, "
@@ -913,7 +913,7 @@ LOCAL_BY: Dict[str, Dict[str, str]] = {
         "is_highlighted": "True for the side whose bar the site highlights as the better value.",
     },
     "lineup": {
-        "player_id": "ACB licence number of the player.",
+        "player_id": "ACB license number of the player.",
         "short_name": "Short display name ('T. Martin').",
         "play_time": "Time on court in the game as 'mm:ss'.",
         "seconds_played": "Time on court in whole seconds (play_time parsed).",
@@ -1124,19 +1124,19 @@ LOCAL_BY: Dict[str, Dict[str, str]] = {
     "current_roster": {
         "club_id": "Stable club id asked for (the body names no club).",
         "role": "player or staff (head coach and assistants).",
-        "person_id": "ACB licence number of the person; a player's player_id elsewhere.",
+        "person_id": "ACB license number of the person; a player's player_id elsewhere.",
         "person_name": "Display name as the site shows it.",
         "first_name": "First name(s); null when the API does not send it.",
         "last_name": "Last name(s); null when the API does not send it.",
         "shirt_number": "Shirt number as a string; null for staff.",
         "game_role": "Position or staff role in Spanish (Base, Escolta, Alero, Ala-pivot, Pivot; Entrenador, Segundo "
         "Entrenador).",
-        "licensing": "Licence code (for example EUR, JFL, CRE); meaning unverified.",
+        "licensing": "License code (for example EUR, JFL, CRE); meaning unverified.",
         "age": "Age in years as sent by the roster route.",
         "nationality": "Nationality as sent, a Spanish country name ('Serbia', 'EE.UU.').",
         "nationality_iso": "ISO 3166-1 alpha-2 code of nationality, from the 31 observed names; null for an unseen name.",
-        "height_cm": "Height in centimetres (players only).",
-        "is_license_active": "True when the licence is active in the current season.",
+        "height_cm": "Height in centimeters (players only).",
+        "is_license_active": "True when the license is active in the current season.",
         "edition_id": "Season id the person record was read for (START year - 1935).",
         "temporary_roster": "True while the roster is provisional.",
     },
@@ -1172,31 +1172,31 @@ LOCAL_BY: Dict[str, Dict[str, str]] = {
         "visitor_team_abbr": "Away team abbreviation in the record game.",
     },
     "player_data": {
-        "player_id": "ACB licence number of the player.",
+        "player_id": "ACB license number of the player.",
         "birth_date": "Birth date (the API sends DD-MM-YYYY).",
         "birth_place": "Birth place (town or city) as sent.",
         "birth_country": "Birth country as sent, a Spanish name.",
         "birth_country_iso": "ISO 3166-1 alpha-2 code of the birth country; null for an unseen name.",
         "nationality": "Nationality as sent, a Spanish country name.",
         "nationality_iso": "ISO 3166-1 alpha-2 code of nationality; null for an unseen name.",
-        "height_m": "Height in metres (the API sends '2,20', a decimal comma).",
+        "height_m": "Height in meters (the API sends '2,20', a decimal comma).",
         "player_number": "Current shirt number (integer).",
         "team_id": "Current team's season-team entry id.",
         "club_id": "Current team's stable club id.",
         "team": "Current team name for the edition.",
         "team_abbr": "Current team abbreviation.",
         "edition_id": "Season id the player record was read for (START year - 1935).",
-        "licensing": "Licence code (for example EUR, JFL); meaning unverified.",
+        "licensing": "License code (for example EUR, JFL); meaning unverified.",
         "instagram": "Instagram handle; null when none.",
         "twitter": "X / Twitter handle; null when none.",
         "facebook": "Facebook handle; null when none.",
         "youtube": "YouTube handle; null when none.",
         "tiktok": "TikTok handle; null when none.",
         "pronunciation_url": "URL of an audio clip of the name; null when none.",
-        "is_license_active": "True when the licence is active in the current season.",
+        "is_license_active": "True when the license is active in the current season.",
     },
     "player_stats": {
-        "player_id": "ACB licence number asked for (the body names the player only in the totals block).",
+        "player_id": "ACB license number asked for (the body names the player only in the totals block).",
         "team_id": "Season-team entry the row covers (the API's teamEditionId).",
         "competition_id": "Competition of the row.",
         "edition_id": "Season id of the row (START year - 1935).",
@@ -1205,9 +1205,9 @@ LOCAL_BY: Dict[str, Dict[str, str]] = {
         "team": "Team name that season.",
         "team_abbr": "Team abbreviation that season.",
     },
-    "player_totals": {"player_id": "ACB licence number of the player."},
+    "player_totals": {"player_id": "ACB license number of the player."},
     "career_stints": {
-        "player_id": "ACB licence number asked for.",
+        "player_id": "ACB license number asked for.",
         "initial_year": "Year the stint starts.",
         "end_year": "Year the stint ends (the season's END year).",
         "n_editions": "Editions the stint spans.",
@@ -1216,7 +1216,7 @@ LOCAL_BY: Dict[str, Dict[str, str]] = {
         "edition_id": "Season id of the stint's team entry (START year - 1935).",
     },
     "career_trophies": {
-        "player_id": "ACB licence number asked for.",
+        "player_id": "ACB license number asked for.",
         "times_champion": "Times the player won the competition.",
         "times_runner_up": "Times the player was runner-up in the competition.",
     },
@@ -1225,7 +1225,7 @@ LOCAL_BY: Dict[str, Dict[str, str]] = {
         "free_throws_attempted": "Free throws the player attempted in that match (a count, not a season total).",
         "offensive_rebounds": "Offensive rebounds the player took in that match (a count; part of the total rebounds).",
         "defensive_rebounds": "Defensive rebounds the player took in that match (a count; part of the total rebounds).",
-        "player_id": "ACB licence number asked for.",
+        "player_id": "ACB license number asked for.",
         "match_id": "ACB match id of the game.",
         "round_type": "Phase code of the game (LR regular season, PO playoff).",
         "round_number": "Round number within the phase.",
@@ -1242,7 +1242,7 @@ LOCAL_BY: Dict[str, Dict[str, str]] = {
     },
     "search": {
         "kind": "player, team or coach.",
-        "person_id": "ACB licence number (players, coaches) or the team entry id (teams).",
+        "person_id": "ACB license number (players, coaches) or the team entry id (teams).",
         "name": "Display name (nickname) of a player or coach; the team name of a team.",
         "short_name": "Short display name ('T. Martin').",
         "club_id": "Stable club id of a team hit; null for players.",

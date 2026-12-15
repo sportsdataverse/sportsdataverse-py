@@ -4,7 +4,7 @@ del_faceoffs:
     losser, ICEHL looser).
   loser_name: Full name of the faceoff loser.
   position: 'Face-off dot: `BULY_CENTRAL` or `BULY_{HOME|AWAY}_{DEFENSE|BLUE}_{LEFT|RIGHT}`.'
-  position_shortcut: Short dot code, e.g. `C`, `HDL` (home defence left), `HDR`.
+  position_shortcut: Short dot code, e.g. `C`, `HDL` (home defense left), `HDR`.
   realtime: Wall-clock local time, `YYYY-MM-DD HH:MM:SS`.
   time: Seconds of game time from the opening face-off (0-3600 in regulation, continuing
     through overtime).
@@ -195,7 +195,7 @@ del_player_box:
   points_home: 'Split by venue: `home` = in the player''s home games, `away` = in
     away games.'
   points_per_game: Average goals plus assists per game played.
-  position: 'Position code: `GK` goalie, `DE` defence, `FW` / `FO` forward (FO meaning
+  position: 'Position code: `GK` goalie, `DE` defense, `FW` / `FO` forward (FO meaning
     unverified).'
   positive: 'Plus: on ice for goals for at even strength or shorthanded.'
   pp_goals: Power-play goals.
@@ -232,10 +232,10 @@ del_roster:
   name: Player first name.
   player_id: Player id (player key space, per bucket, stable across games and seasons);
     joins to `playerId` in rosters, events, boxscores and leaderboards.
-  position: 'Position code: `GK` goalie, `DE` defence, `FW` / `FO` forward (FO meaning
+  position: 'Position code: `GK` goalie, `DE` defense, `FW` / `FO` forward (FO meaning
     unverified).'
   slot: 'Line slot, three digits <group><line><position>: group 1 = goalies (101,
-    102), 2 = defence pairs, 3 = forward lines.'
+    102), 2 = defense pairs, 3 = forward lines.'
   starting_six: True for the six players who started the game.
   surname: Player last name.
   team_side: 'Team of the row: home or visitor.'
@@ -301,11 +301,11 @@ del_shifts:
     `home.id` / `guest.id` and the `{team_id}` path param.
   team_name: Team display name.
 del_shots:
-  coordinate_x: 'Shot x along the rink LENGTH, centre ice = 0, about -100..100 (units
-    unverified, plausibly percent of half-length). Normalised to the attacking direction:
+  coordinate_x: 'Shot x along the rink LENGTH, center ice = 0, about -100..100 (units
+    unverified, plausibly percent of half-length). Normalized to the attacking direction:
     each team keeps one sign for the whole game, the home team positive in the three
     sample games. DEL sends two-decimal floats, ICEHL and EIHL whole numbers (`-71.0`).'
-  coordinate_y: Shot y across the rink WIDTH, centre line = 0, about -100..100 (units
+  coordinate_y: Shot y across the rink WIDTH, center line = 0, about -100..100 (units
     and which board is positive unverified). DEL two-decimal floats, ICEHL and EIHL
     whole numbers.
   date: Game date `YYYY-MM-DD`.
@@ -417,7 +417,7 @@ del_team_player_stats:
   points_home: 'Split by venue: `home` = in the player''s home games, `away` = in
     away games.'
   points_per_game: Average goals plus assists per game played.
-  position: 'Position code: `GK` goalie, `DE` defence, `FW` / `FO` forward (FO meaning
+  position: 'Position code: `GK` goalie, `DE` defense, `FW` / `FO` forward (FO meaning
     unverified).'
   positive: 'Plus: on ice for goals for at even strength or shorthanded.'
   pp_goals: Power-play goals.
@@ -640,7 +640,7 @@ eihl_player_box:
   points_home: 'Split by venue: `home` = in the player''s home games, `away` = in
     away games.'
   points_per_game: Average goals plus assists per game played.
-  position: 'Position code: `GK` goalie, `DE` defence, `FW` / `FO` forward (FO meaning
+  position: 'Position code: `GK` goalie, `DE` defense, `FW` / `FO` forward (FO meaning
     unverified).'
   positive: 'Plus: on ice for goals for at even strength or shorthanded.'
   pp_goals: Power-play goals.
@@ -708,11 +708,11 @@ eihl_schedule:
   third_period_score_guest: Visiting team goals in that span.
   third_period_score_home: Home team goals in that span.
 eihl_shots:
-  coordinate_x: 'Shot x along the rink LENGTH, centre ice = 0, about -100..100 (units
-    unverified, plausibly percent of half-length). Normalised to the attacking direction:
+  coordinate_x: 'Shot x along the rink LENGTH, center ice = 0, about -100..100 (units
+    unverified, plausibly percent of half-length). Normalized to the attacking direction:
     each team keeps one sign for the whole game, the home team positive in the three
     sample games. DEL sends two-decimal floats, ICEHL and EIHL whole numbers (`-71.0`).'
-  coordinate_y: Shot y across the rink WIDTH, centre line = 0, about -100..100 (units
+  coordinate_y: Shot y across the rink WIDTH, center line = 0, about -100..100 (units
     and which board is positive unverified). DEL two-decimal floats, ICEHL and EIHL
     whole numbers.
   date: Game date `YYYY-MM-DD`.
@@ -824,7 +824,7 @@ eihl_team_player_stats:
   points_home: 'Split by venue: `home` = in the player''s home games, `away` = in
     away games.'
   points_per_game: Average goals plus assists per game played.
-  position: 'Position code: `GK` goalie, `DE` defence, `FW` / `FO` forward (FO meaning
+  position: 'Position code: `GK` goalie, `DE` defense, `FW` / `FO` forward (FO meaning
     unverified).'
   positive: 'Plus: on ice for goals for at even strength or shorthanded.'
   pp_goals: Power-play goals.
@@ -875,7 +875,7 @@ icehl_faceoffs:
     losser, ICEHL looser).
   loser_name: Full name of the faceoff loser.
   position: 'Face-off dot: `BULY_CENTRAL` or `BULY_{HOME|AWAY}_{DEFENSE|BLUE}_{LEFT|RIGHT}`.'
-  position_shortcut: Short dot code, e.g. `C`, `HDL` (home defence left), `HDR`.
+  position_shortcut: Short dot code, e.g. `C`, `HDL` (home defense left), `HDR`.
   realtime: Wall-clock local time, `YYYY-MM-DD HH:MM:SS`.
   time: Seconds of game time from the opening face-off (0-3600 in regulation, continuing
     through overtime).
@@ -1230,7 +1230,7 @@ icehl_league_part_player_stats:
   points_home: 'Split by venue: `home` = in the player''s home games, `away` = in
     away games.'
   points_per_game: Average goals plus assists per game played.
-  position: 'Position code: `GK` goalie, `DE` defence, `FW` / `FO` forward (FO meaning
+  position: 'Position code: `GK` goalie, `DE` defense, `FW` / `FO` forward (FO meaning
     unverified).'
   positive: 'Plus: on ice for goals for at even strength or shorthanded.'
   pp_goals: Power-play goals.
@@ -1379,7 +1379,7 @@ icehl_player_box:
   points_home: 'Split by venue: `home` = in the player''s home games, `away` = in
     away games.'
   points_per_game: Average goals plus assists per game played.
-  position: 'Position code: `GK` goalie, `DE` defence, `FW` / `FO` forward (FO meaning
+  position: 'Position code: `GK` goalie, `DE` defense, `FW` / `FO` forward (FO meaning
     unverified).'
   positive: 'Plus: on ice for goals for at even strength or shorthanded.'
   pp_goals: Power-play goals.
@@ -1469,11 +1469,11 @@ icehl_schedule:
   third_period_score_home: Home team goals in that span.
   tickets_url: URL of the ticket shop for the match.
 icehl_shots:
-  coordinate_x: 'Shot x along the rink LENGTH, centre ice = 0, about -100..100 (units
-    unverified, plausibly percent of half-length). Normalised to the attacking direction:
+  coordinate_x: 'Shot x along the rink LENGTH, center ice = 0, about -100..100 (units
+    unverified, plausibly percent of half-length). Normalized to the attacking direction:
     each team keeps one sign for the whole game, the home team positive in the three
     sample games. DEL sends two-decimal floats, ICEHL and EIHL whole numbers (`-71.0`).'
-  coordinate_y: Shot y across the rink WIDTH, centre line = 0, about -100..100 (units
+  coordinate_y: Shot y across the rink WIDTH, center line = 0, about -100..100 (units
     and which board is positive unverified). DEL two-decimal floats, ICEHL and EIHL
     whole numbers.
   date: Game date `YYYY-MM-DD`.
@@ -1591,7 +1591,7 @@ icehl_team_player_stats:
   points_home: 'Split by venue: `home` = in the player''s home games, `away` = in
     away games.'
   points_per_game: Average goals plus assists per game played.
-  position: 'Position code: `GK` goalie, `DE` defence, `FW` / `FO` forward (FO meaning
+  position: 'Position code: `GK` goalie, `DE` defense, `FW` / `FO` forward (FO meaning
     unverified).'
   positive: 'Plus: on ice for goals for at even strength or shorthanded.'
   pp_goals: Power-play goals.
@@ -2049,7 +2049,7 @@ metal_player_box:
   points_home: 'Split by venue: `home` = in the player''s home games, `away` = in
     away games.'
   points_per_game: Average goals plus assists per game played.
-  position: 'Position code: `GK` goalie, `DE` defence, `FW` / `FO` forward (FO meaning
+  position: 'Position code: `GK` goalie, `DE` defense, `FW` / `FO` forward (FO meaning
     unverified).'
   positive: 'Plus: on ice for goals for at even strength or shorthanded.'
   pp_goals: Power-play goals.

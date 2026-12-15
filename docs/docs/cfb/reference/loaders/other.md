@@ -545,7 +545,7 @@ ESPN restarts the week number at 1 for the postseason, so week <= N alone pulls 
 | `wp_before` | Float64 | Win probability for the possession team before the play (0-1). |
 | `wp_after` | Float64 | Win probability for the possession team after the play (0-1). |
 | `wpa` | Float64 | Win Probability Added on the play (cfbfastR WP model output). |
-| `completion_prob` | Float64 | Modelled probability the pass is completed. |
+| `completion_prob` | Float64 | Modeled probability the pass is completed. |
 | `cpoe` | Float64 |  |
 | `model_pbp_version` | String | Version of the model-scored play-by-play build. |
 | `cp_model_version` | String | Version of the completion-probability model that scored the play. |

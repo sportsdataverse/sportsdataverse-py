@@ -87,7 +87,7 @@ def _carry_sort_scores(rows: list[dict[str, Any]]) -> None:
 
 
 def _is_missed_last_ft(row: dict[str, Any]) -> bool:
-    """A missed free throw labelled as the last of its trip (k of k)."""
+    """A missed free throw labeled as the last of its trip (k of k)."""
     m = _FT_OF_RE.search(row["event_description"] or "")
     return row["event_type"] == "Free Throw" and row["event_result"] == "missed" and m is not None and m[1] == m[2]
 

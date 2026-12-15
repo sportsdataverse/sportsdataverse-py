@@ -5,7 +5,7 @@ header, box score per period, play-by-play and shots (2016-17 onward), lead trac
 comparison, advanced statistics, playoff series and bracket, round lists, standings, season calendar, league shot
 zones, teams, club profile, rosters, club and player statistics, player bio, career and game log, and search.
 Match wrappers take ``match_id``; season wrappers take ``season``, the END year (2027 = 2026-27), and the club and
-player wrappers take ``club_id`` and ``player_id`` (the ACB licence number). Several wrappers read the same route
+player wrappers take ``club_id`` and ``player_id`` (the ACB license number). Several wrappers read the same route
 (the box score feeds ``acb_player_box``, ``acb_team_box`` and ``acb_box_info``), so fetch it once and parse it as
 many ways as needed::
 

@@ -1,7 +1,7 @@
 """Offline tests for the CEBL (``cebl``) flat-API family: parsers, runtime, YAML and rendered module.
 
 Parsers are asserted against real data: the FULL 2025 bodies in ``tests/fixtures/cebl/full/`` (dtypes come from
-those: the refs captures keep 3 rows and cannot show a cancelled game or a league row) and the refs capture
+those: the refs captures keep 3 rows and cannot show a canceled game or a league row) and the refs capture
 samples in ``tests/fixtures/cebl/captures/``. The runtime is driven through a scripted ``requests`` adapter
 mounted on a ``PoliteSession``, so every refusal is exercised end to end and every attempt is counted. No
 network, and nothing reads the private reference checkout (the spec's routes are snapshotted in
@@ -461,7 +461,7 @@ def test_retries_wait_their_turn_and_honour_retry_after(site, waits):
     adapter = site(handler)
     assert cebl_pkg.cebl_seasons().height == 3
     assert len(adapter.api_calls()) == 3 and len(waits.urls) == len(adapter.calls) == 5  # bundle(2) + three attempts
-    assert max(waits.slept) >= 7.0  # Retry-After honoured, not just the exponential delay
+    assert max(waits.slept) >= 7.0  # Retry-After honored, not just the exponential delay
 
 
 def test_a_server_that_never_recovers_is_a_fetch_failure_after_three_attempts(site, waits):

@@ -374,7 +374,7 @@ def test_onside_recovery_via_possession_change_without_fumble_flag_is_new_drive(
     team (helper_add_fixed_drives.R L15-27, L117-122).
 
     Identical to ``test_onside_kick_recovery_is_new_drive`` except the recovery is
-    signalled purely by ``end.pos_team.id == start.def_pos_team.id`` (possession
+    signaled purely by ``end.pos_team.id == start.def_pos_team.id`` (possession
     change) rather than ``fumble_recovered=True``.  Before the fix the second OR
     branch did not exist, so ``_ff_own_kick_rec`` stayed 0 and the onside row was
     NOT promoted to a new drive (the whole sequence collapsed to ``[1, 1, 1, 1]``).

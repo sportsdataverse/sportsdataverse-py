@@ -107,7 +107,7 @@ def wbb_period_model(season: Optional[str]) -> "tuple[int, int, int]":
         ``(periods, regulation_period_seconds, overtime_seconds)`` --
         ``(2, 1200, 300)`` for seasons before 2016, four 600-second quarters otherwise
         (the tuples live in :mod:`sportsdataverse.scrape.ncaa._rules`).
-        Never raises: an unrecognised season falls back to quarters, since the
+        Never raises: an unrecognized season falls back to quarters, since the
         raw bundles always carry ``season`` and guessing modern is the smaller
         error for new data.
 

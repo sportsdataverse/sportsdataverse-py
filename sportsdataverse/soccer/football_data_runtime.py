@@ -53,7 +53,7 @@ def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Union[Dict, 
     _check_response(resp, url)
     ctype = (resp.headers.get("content-type") or "").lower() if getattr(resp, "headers", None) else ""
     if "json" in ctype:
-        # A JSON-labelled body that will not decode is a failed fetch, never text to parse.
+        # A JSON-labeled body that will not decode is a failed fetch, never text to parse.
         return _json_body(resp, url)
     if "html" in ctype:
         # Every legitimate body here is text/csv or text/plain, so HTML is an error page or an

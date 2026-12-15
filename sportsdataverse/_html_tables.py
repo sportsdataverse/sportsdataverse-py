@@ -7,7 +7,7 @@ KenPom (:mod:`sportsdataverse.mbb.kenpom_runtime`), Her Hoop Stats
 
 The load-bearing part is header flattening. A grouped two-row ``<thead>`` --
 a ``colspan`` group row above the real column row, with each metric followed by an
-*unlabelled* rank cell -- is the standard layout on these sites, and
+*unlabeled* rank cell -- is the standard layout on these sites, and
 ``rvest::html_table()`` mangles it, which is why the R packages carry dozens of
 hardcoded ``header_cols`` vectors. ``pandas.read_html`` builds a proper
 ``MultiIndex`` from that thead instead, so two rules (:func:`_flatten_header` +
@@ -54,7 +54,7 @@ def _clean_name(raw: Any) -> str:
         return ""
     # Symbol-only headers are real labels, not blanks. Spelling them out BEFORE the
     # non-alnum strip is load-bearing: a header that strips to "" is treated by
-    # _dedupe_headers as an unlabelled rank cell and renamed <previous>_rk, so a "#"
+    # _dedupe_headers as an unlabeled rank cell and renamed <previous>_rk, so a "#"
     # column would silently become a duplicate of the column before it. "+/-" must be
     # handled before the bare "+" rule or it degrades to "plus".
     for symbol, word in (("+/-", " plus_minus "), ("#", " number "), ("%", " pct "), ("+", " plus ")):
@@ -68,9 +68,9 @@ def _flatten_header(col: Any) -> str:
 
     A grouped two-row ``<thead>`` reaches us as a tuple per column, e.g.
     ``("AdjO", "AdjO")`` for a value cell and ``("AdjO", "Unnamed: 3_level_1")``
-    for the unlabelled rank cell beside it. Two rules make that legible:
+    for the unlabeled rank cell beside it. Two rules make that legible:
 
-    * **A blank LAST level means the column is unlabelled** -- return ``""`` so
+    * **A blank LAST level means the column is unlabeled** -- return ``""`` so
       :func:`_dedupe_headers` renames it ``<previous>_rk``. Dropping the blank
       and keeping the group label instead would name the rank column after the
       metric and lose the distinction entirely.
@@ -82,7 +82,7 @@ def _flatten_header(col: Any) -> str:
         col: A column label -- a ``tuple`` for a MultiIndex, else a scalar.
 
     Returns:
-        A snake_case name, or ``""`` for an unlabelled column.
+        A snake_case name, or ``""`` for an unlabeled column.
 
     Example:
         The two KenPom shapes::
@@ -98,8 +98,8 @@ def _flatten_header(col: Any) -> str:
     if not parts:
         return ""
     # pandas disambiguates a repeated LAST level with a ".N" suffix. When the stem
-    # already appears earlier in the tuple, that column is the unlabelled twin of a
-    # labelled one -- i.e. a rank cell -- so report it blank and let
+    # already appears earlier in the tuple, that column is the unlabeled twin of a
+    # labeled one -- i.e. a rank cell -- so report it blank and let
     # _dedupe_headers name it <previous>_rk.
     last, stem = parts[-1], _DUP_SUFFIX.sub("", parts[-1])
     if not last or (stem != last and stem in parts[:-1]):
@@ -107,7 +107,7 @@ def _flatten_header(col: Any) -> str:
     # Dedupe by FIRST occurrence, not just adjacent repeats. A site that repeats its
     # header block inside <thead> (KenPom re-renders its 2-row header every ~40 rows,
     # which pandas reads as 20 header levels) yields ("Strength of Schedule", "NetRtg")
-    # ten times over; collapsing only neighbours would emit that pair ten times.
+    # ten times over; collapsing only neighbors would emit that pair ten times.
     out: list[str] = []
     for part in parts:
         if part and part not in out:
@@ -118,8 +118,8 @@ def _flatten_header(col: Any) -> str:
 def _dedupe_headers(names: list[str]) -> list[str]:
     """Resolve KenPom/HHS header collisions into stable column names.
 
-    Both sites render each metric as a value cell followed by an unlabelled (or
-    identically-labelled) rank cell. Flattening the two-row ``<thead>`` therefore
+    Both sites render each metric as a value cell followed by an unlabeled (or
+    identically-labeled) rank cell. Flattening the two-row ``<thead>`` therefore
     yields blanks and consecutive duplicates. One rule handles both: **a blank
     name, or a repeat of the name before it, becomes** ``<previous>_rk`` -- which
     reproduces the ``AdjO`` / ``AdjO.Rk`` pairing the ~44 hardcoded

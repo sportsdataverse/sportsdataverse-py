@@ -21,7 +21,7 @@ Measured against the live host (2026-10-12):
   200 body is what an unknown id answers, but a failed fetch answers the same, so it is an ``AssetFetchError``
   like every blank 2xx in the package. ``ValueError``: a parameter that is not an integer, boolean or non-empty string as the op needs.
   ``AssetFetchError``: any other non-200 (429 / 502 / 503 / 504 retried three times, spaced by
-  ``dl_utils.download`` and honouring ``Retry-After``; a 500 is the host's deterministic error and is not
+  ``dl_utils.download`` and honoring ``Retry-After``; a 500 is the host's deterministic error and is not
   retried), a dead connection, a non-JSON body, an error or changed envelope, a wrong-scope row, an unfinished
   game.
 

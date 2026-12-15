@@ -13,7 +13,7 @@ toc_max_heading_level: 2
 
 > **Note:** Season key: the END year (`season=2026` is 2025-26), the API's own key on the season routes. Every other route is keyed by the competition id (one per season: 1 = 2021-22, 2 = 2020-21, 3 = 2022-23, 12 = 2023-24, 22 = 2024-25, 24 = 2025-26, 25 = 2026-27), the competition-team id (new every season; `uu_team_id` is the stable club), the roster id (player x team x season) or the game id (unique across seasons). `sportpress_phases(season)` maps a season to its competition id.
 
-> **Note:** Coverage: schedule and rosters from 2021-22 (2020-21 is empty); box scores for 2021-22, 2024-25, 2025-26 and 2026-27 (2022-23 and 2023-24 answer empty); standings and averages for 2021-22 and 2024-25 on; play-by-play ('film', with court x/y) for 2021-22 and 2026-27 only: for 2022-23 to 2025-26 use Genius play-by-play through `genius_id` (`sportpress_game_slider`, organisation BNXT). The game routes (box score, film, overview) refuse a game that is not finished (AssetFetchError).
+> **Note:** Coverage: schedule and rosters from 2021-22 (2020-21 is empty); box scores for 2021-22, 2024-25, 2025-26 and 2026-27 (2022-23 and 2023-24 answer empty); standings and averages for 2021-22 and 2024-25 on; play-by-play ('film', with court x/y) for 2021-22 and 2026-27 only: for 2022-23 to 2025-26 use Genius play-by-play through `genius_id` (`sportpress_game_slider`, organization BNXT). The game routes (box score, film, overview) refuse a game that is not finished (AssetFetchError).
 
 > **Note:** Data notes: a team's box total can differ from the schedule final score on about 18 of 1,246 sampled team boxes (mostly 2024-25, by 2-21 points); the frames report what the API serves. `nationality_code` is dirty (lower case, `USA/BEL` pairs, empty, `HOL`). Names differ by language and sponsor: join on ids. Contact and social fields are dropped; only a player's public birth date is kept. The sibling tenants sopron.sportpress.info and beac.sportpress.info are not wrapped.
 
@@ -28,7 +28,7 @@ toc_max_heading_level: 2
 | Function | Summary |
 |---|---|
 | [sportpress_game_slider](sportpress/game.md#sportpress_game_slider) | The latest 14 finished games of a competition plus every upcoming game, with the Genius match id. |
-| [sportpress_game_find](sportpress/game.md#sportpress_game_find) | One game: teams, scores, phase, venue and the neighbouring game ids. |
+| [sportpress_game_find](sportpress/game.md#sportpress_game_find) | One game: teams, scores, phase, venue and the neighboring game ids. |
 | [sportpress_game_periods](sportpress/game.md#sportpress_game_periods) | Points each side scored in each period of a game (periods 5 and up are overtimes). |
 | [sportpress_game_overview](sportpress/game.md#sportpress_game_overview) | Team totals of both sides of a finished game. |
 | [sportpress_game_top_performers](sportpress/game.md#sportpress_game_top_performers) | The top performer of each side of a finished game, with his full line. |

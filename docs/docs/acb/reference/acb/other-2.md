@@ -265,18 +265,18 @@ A club's players and staff for an edition (default: the current one).
 |---|---|---|
 | `club_id` | Int64 | Stable club id asked for (the body names no club). |
 | `role` | String | player or staff (head coach and assistants). |
-| `person_id` | Int64 | ACB licence number of the person; a player's player_id elsewhere. |
+| `person_id` | Int64 | ACB license number of the person; a player's player_id elsewhere. |
 | `person_name` | String | Display name as the site shows it. |
 | `first_name` | String | First name(s); null when the API does not send it. |
 | `last_name` | String | Last name(s); null when the API does not send it. |
 | `shirt_number` | String | Shirt number as a string; null for staff. |
 | `game_role` | String | Position or staff role in Spanish (Base, Escolta, Alero, Ala-pivot, Pivot; Entrenador, Segundo Entrenador). |
-| `licensing` | String | Licence code (for example EUR, JFL, CRE); meaning unverified. |
+| `licensing` | String | License code (for example EUR, JFL, CRE); meaning unverified. |
 | `age` | Int64 | Age in years as sent by the roster route. |
 | `nationality` | String | Nationality as sent, a Spanish country name ('Serbia', 'EE.UU.'). |
 | `nationality_iso` | String | ISO 3166-1 alpha-2 code of nationality, from the 31 observed names; null for an unseen name. |
-| `height_cm` | Int64 | Height in centimetres (players only). |
-| `is_license_active` | Boolean | True when the licence is active in the current season. |
+| `height_cm` | Int64 | Height in centimeters (players only). |
+| `is_license_active` | Boolean | True when the license is active in the current season. |
 | `edition_id` | Int64 | Season id the person record was read for (START year - 1935). |
 | `season` | Int64 | Season END year (2027 = 2026-27) = edition_id + 1936: the key the wrappers take. |
 | `temporary_roster` | Boolean | True while the roster is provisional. |
@@ -307,7 +307,7 @@ A player's club stints, one row per stint.
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
-| `playerLicenceId` | `player_id` |  | `Y` |  | Required. ACB licence number (integer): the person id everywhere (box score, play-by-play, shots, rosters). 20209407 = Edy Tavares, 20212243 = Olek Balcerowski. |
+| `playerLicenceId` | `player_id` |  | `Y` |  | Required. ACB license number (integer): the person id everywhere (box score, play-by-play, shots, rosters). 20209407 = Edy Tavares, 20212243 = Olek Balcerowski. |
 
 ### Returns {#acb_career_stints-returns}
 
@@ -315,7 +315,7 @@ A player's club stints, one row per stint.
 
 | col_name | type | description |
 |---|---|---|
-| `player_id` | Int64 | ACB licence number asked for. |
+| `player_id` | Int64 | ACB license number asked for. |
 | `initial_year` | Int64 | Year the stint starts. |
 | `end_year` | Int64 | Year the stint ends (the season's END year). |
 | `team_id` | Int64 | Team entry of the stint's latest edition. |
@@ -352,7 +352,7 @@ A player's trophies, one row per competition.
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
-| `playerLicenceId` | `player_id` |  | `Y` |  | Required. ACB licence number (integer): the person id everywhere (box score, play-by-play, shots, rosters). 20209407 = Edy Tavares, 20212243 = Olek Balcerowski. |
+| `playerLicenceId` | `player_id` |  | `Y` |  | Required. ACB license number (integer): the person id everywhere (box score, play-by-play, shots, rosters). 20209407 = Edy Tavares, 20212243 = Olek Balcerowski. |
 
 ### Returns {#acb_career_trophies-returns}
 
@@ -360,7 +360,7 @@ A player's trophies, one row per competition.
 
 | col_name | type | description |
 |---|---|---|
-| `player_id` | Int64 | ACB licence number asked for. |
+| `player_id` | Int64 | ACB license number asked for. |
 | `competition_id` | Int64 | Competition id: 1 Liga Endesa, 2 Copa del Rey, 3 Supercopa Endesa, 10 Minicopa Endesa (x-competitions) |
 | `times_champion` | Int64 | Times the player won the competition. |
 | `times_runner_up` | Int64 | Times the player was runner-up in the competition. |
@@ -401,14 +401,14 @@ Search players, teams and coaches by name.
 | col_name | type | description |
 |---|---|---|
 | `kind` | String | player, team or coach. |
-| `person_id` | Int64 | ACB licence number (players, coaches) or the team entry id (teams). |
+| `person_id` | Int64 | ACB license number (players, coaches) or the team entry id (teams). |
 | `name` | String | Display name (nickname) of a player or coach; the team name of a team. |
 | `short_name` | String | Short display name ('T. Martin'). |
 | `first_name` | String | Legal first name(s) |
 | `last_name` | String | Legal last name(s) |
 | `shirt_number` | String | Shirt number, a string ('' or null when unknown) |
-| `game_role` | String | Position or staff role, in Spanish: Base (point guard), Escolta (shooting guard), Alero (small forward), Ala-pivot (power forward), Pivot (centre); Entrenador (head coach), Segundo Entrenador / Entrenador Ayudante (assistant coach). Null or '' in many rows |
-| `is_license_active` | Boolean | The licence is active in the current season |
+| `game_role` | String | Position or staff role, in Spanish: Base (point guard), Escolta (shooting guard), Alero (small forward), Ala-pivot (power forward), Pivot (center); Entrenador (head coach), Segundo Entrenador / Entrenador Ayudante (assistant coach). Null or '' in many rows |
+| `is_license_active` | Boolean | The license is active in the current season |
 | `club_id` | Int64 | Stable club id of a team hit; null for players. |
 | `edition_id` | Int64 | Season id of the record; null in search results. |
 | `season` | Int64 | Season END year (2027 = 2026-27) = edition_id + 1936: the key the wrappers take. |

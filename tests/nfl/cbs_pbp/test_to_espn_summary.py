@@ -316,7 +316,7 @@ def test_timeouts_are_synthesized_and_an_implausible_drop_is_ignored(cle_jax_sum
 
 
 def test_a_sack_spot_is_read_from_the_text_not_from_cbs():
-    """CBS states where a sack ENDED, from 2024 in the defence's frame; the text states the snap.
+    """CBS states where a sack ENDED, from 2024 in the defense's frame; the text states the snap.
 
     Measured over the 26-game capture: 24 sack rows (15 of 16 in 2025, 8 of 30 in 2024) came
     out 3-63 yards from ESPN's own spot, worth up to 7.5 EPA on the sack and the same again on
@@ -328,8 +328,8 @@ def test_a_sack_spot_is_read_from_the_text_not_from_cbs():
     plays, drives, scoreboard = _bodies(payload)
     ordered = sorted(plays, key=lambda p: int(p["id"]))
     # the real 2025 week 2 NYG @ DAL shape, on this game's visitor: a snap 77 yards out,
-    # sacked back to the offence's own 14, and CBS states "14" -- the post-play spot in the
-    # defence's frame.
+    # sacked back to the offense's own 14, and CBS states "14" -- the post-play spot in the
+    # defense's frame.
     victim = next(p for p in ordered if (p["subplays"]["subplay"] or [{}])[0].get("type") == "Rush")
     sack = json.loads(json.dumps(victim))
     sack["id"] = str(int(victim["id"]) + 1)
@@ -348,7 +348,7 @@ def test_a_sack_spot_is_read_from_the_text_not_from_cbs():
         for p in d["plays"]
         if p["id"].endswith(sack["id"]) and p["text"].startswith("R.Wilson sacked")
     )
-    # the ball ended on the offence's own 14 -> 86 to go; it was snapped 9 yards closer
+    # the ball ended on the offense's own 14 -> 86 to go; it was snapped 9 yards closer
     assert row["start"]["yardsToEndzone"] == 77, row["start"]
     # and the function itself, on both framings and on a zero-yard sack
     assert _sack_to_endzone("D.Prescott sacked at DAL 29 for -9 yards (90-E.Garcia).", frozenset({"DAL"})) == 62
@@ -358,7 +358,7 @@ def test_a_sack_spot_is_read_from_the_text_not_from_cbs():
 
 
 def test_a_regulation_game_ends_on_a_clock_stoppage_row():
-    """The last synthesized admin row must be "End of Game", which the processor neutralises.
+    """The last synthesized admin row must be "End of Game", which the processor neutralizes.
 
     "End of Regulation" is in neither ``_CLOCK_STOPPAGE`` nor ``model_vars.clock_stoppage_vec``,
     so typing a regulation finish that way makes the row a scrimmage play: it takes an end

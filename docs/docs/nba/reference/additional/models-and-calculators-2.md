@@ -221,7 +221,7 @@ get_shrinkage_k("00")
 Pregame home win probability for the in-game model, and where it came from.
 
 `home_team_spread` is the signed expected home margin the basketball pbp frames carry
-(positive when the home side is favoured). With no line, every basketball pickcenter helper leaves
+(positive when the home side is favored). With no line, every basketball pickcenter helper leaves
 it `None` (older releases carry an invented `+2.5`), so the value is only trusted when
 `game_spread_available` is true. A line
 already prices the venue. Without one the prior is `rated_home_prob` when given (the NBA / WNBA
@@ -444,7 +444,7 @@ Sign convention (matches `~sportsdataverse.nba.nba_rapm.nba_rapm`):
 `d_adj_rapm` is positive for a good defender (lowers opponent points);
 `adj_rapm = o_adj_rapm + d_adj_rapm` exactly.
 
-Centring: the ridge fits an unpenalized intercept (the league's points per possession), as
+Centering: the ridge fits an unpenalized intercept (the league's points per possession), as
 `~sportsdataverse.nba.nba_rapm.nba_rapm` does, so `o_adj_rapm` and `d_adj_rapm` are
 each relative to an average player: their possession-weighted means sit near 0 (2025-26 NBA
 +0.32 / +0.06, 2025 WNBA +0.45 / +0.11, against o_rapm's +0.41 / +0.11). Fit without one,

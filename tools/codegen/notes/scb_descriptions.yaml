@@ -838,7 +838,7 @@ scb_season_player:
   birth_date: Date of birth, YYYY-MM-DD.
   first_name: Player's given name.
   has_changed_teams: Moved clubs during the season.
-  height: 'Height in metres (float32 noise: 1.77 arrives as 1.7699999809265137).'
+  height: 'Height in meters (float32 noise: 1.77 arrives as 1.7699999809265137).'
   is_all_star: All-Star selection flag.
   is_young: Young-player flag (German-trained youth rule; inferred).
   last_name: Player's family name.
@@ -970,7 +970,7 @@ scb_standings:
   total_victory_percentage: 'All games: win percentage, 0-100.'
   updated_date: Last update of the row, ISO 8601 UTC.
 scb_team:
-  best_achievements: Honours, German free text (Deutscher Meister = German champion,
+  best_achievements: Honors, German free text (Deutscher Meister = German champion,
     Pokalsieger = cup winner, Vizepokalsieger = cup runner-up).
   homepage_url: Club website address as sent (it can lack the scheme).
   league: 'League the row belongs to: `bbl` (men) or `dbbl` (women); BBL and DBBL
@@ -987,7 +987,7 @@ scb_team:
 scb_team_rosters:
   birth_date: Date of birth, YYYY-MM-DD.
   first_name: Player's given name.
-  height: 'Height in metres (float32 noise: 1.77 arrives as 1.7699999809265137).'
+  height: 'Height in meters (float32 noise: 1.77 arrives as 1.7699999809265137).'
   is_all_star: All-Star selection flag.
   is_young: Young-player flag (German-trained youth rule; inferred).
   last_name: Player's family name.

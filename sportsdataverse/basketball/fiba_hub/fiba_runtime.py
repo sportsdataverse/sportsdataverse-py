@@ -46,7 +46,7 @@ returned (:func:`_scrub`). Players' dates of birth are public and kept.
 
 Every request, retries included, goes through
 :data:`~sportsdataverse.basketball.basketball_runtime.SESSION`, so each attempt waits at least
-one second after the host's last. ``dl_utils.download`` honours ``Retry-After`` on 429 / 503;
+one second after the host's last. ``dl_utils.download`` honors ``Retry-After`` on 429 / 503;
 HTTP 500 is NOT retried (GDAP's 500 means a parameter is missing, which retrying cannot fix).
 """
 
@@ -477,7 +477,7 @@ def _retry_after(resp: Any) -> float:
 def _fetch_page(url: str, headers: Mapping[str, str], follow: bool = True) -> Any:
     """The final response of a game-page request; EVERY attempt waits its turn, 429 / 50x retry.
 
-    ``Retry-After`` is honoured on 429 and 503. A connection failure that outlives the attempts is an
+    ``Retry-After`` is honored on 429 and 503. A connection failure that outlives the attempts is an
     :class:`AssetFetchError`.
     """
     for attempt in range(_PAGE_ATTEMPTS):

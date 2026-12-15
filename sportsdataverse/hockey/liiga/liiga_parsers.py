@@ -127,7 +127,7 @@ _STANDINGS_TABLES = {
 
 
 def _split_team_id(value: Any) -> Tuple[Optional[int], Optional[str]]:
-    """Normalise any of Liiga's three team-id forms to ``(number, slug)``.
+    """Normalize any of Liiga's three team-id forms to ``(number, slug)``.
 
     Args:
         value: ``"55786244:hpk"``, ``55786244`` or ``"55786244"`` (or anything else).

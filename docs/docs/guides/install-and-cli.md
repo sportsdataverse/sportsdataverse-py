@@ -77,7 +77,7 @@ backend, add sdvplot's own extra: `pip install "sdvplot[plotly]"` or `"sdvplot[a
 Installing the package puts an `sdv` console script on your path. It resolves names
 to ESPN ids, searches the function index and controls the package-wide HTTP response
 cache, without writing any Python. On a terminal it prints styled cards and tables
-(team cards in the team's own colours, tables sized to the window); piped or with
+(team cards in the team's own colors, tables sized to the window); piped or with
 `NO_COLOR` set, the output is plain. The `--json` flag prints JSON for piping to
 `jq`; put it before the subcommand (`sdv --json find-team ...`), which both CLIs
 below accept. The new CLI also takes it after the subcommand. `sdv --help` and `sdv <command> --help`
@@ -105,7 +105,7 @@ The `--league` choices for the `find-*` commands are `nba`, `wnba`, `mbb`, `wbb`
 or provider group the package has, such as `euroleague` or `pwhl`.
 
 ```bash
-sdv find-team lakers --league nba            # a card: id 13, LAL, colours, clubhouse link
+sdv find-team lakers --league nba            # a card: id 13, LAL, colors, clubhouse link
 sdv find-team "Lakres" -l nba                # no match: exit 1, with "did you mean Los Angeles Lakers?"
 sdv --json find-event 2025-02-09 -l nfl      # {"id": "401671889", ... "Kansas City Chiefs at Philadelphia Eagles"}
 sdv list-functions -l nba -s roster          # espn_nba_game_rosters, espn_nba_team_roster, ...

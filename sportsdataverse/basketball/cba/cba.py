@@ -1163,7 +1163,7 @@ def cba_game_info(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Game report header: both teams, score, tip-off time and colours.
+    """Game report header: both teams, score, tip-off time and colors.
 
     Endpoint: ``GET https://data-server.cbaleague.com/api/team-match-datas/getMatchDataReport/baseInfo/{schedule_id}``
     Example URL: https://data-server.cbaleague.com/api/team-match-datas/getMatchDataReport/baseInfo/100105799

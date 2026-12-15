@@ -288,7 +288,7 @@ Roster of one team-season with games, minutes and per-game points and efficiency
 | `first_name` | String | Given name as registered with TBF, mixed case ('Yiğitcan'). |
 | `last_name` | String | Family name as registered with TBF, mixed case ('Saybir'). |
 | `nationality` | String | Nationality as a TURKISH country name (country); there is no code on this route. |
-| `height_cm` | Int64 | Height in centimetres; null when TBF has none. |
+| `height_cm` | Int64 | Height in centimeters; null when TBF has none. |
 | `jersey_number` | String | Shirt number as a string, so '0' and '00' stay distinct. |
 | `games` | Int64 | Games played (macSayisi = game count). |
 | `seconds_played` | Int64 | Season time on court in seconds (sure 'hh:mm:ss'). |

@@ -218,7 +218,7 @@ def _fit_noise_params(
     assumes a local-level (random-walk-plus-noise) model and uses the ratings' pooled lag-1
     autocorrelation as a *heuristic* proxy for signal persistence — not the exact IMA(1,1)
     closed form — so it only ever *raises* a collapsed MLE ``q``, never lowers it.
-    Additionally, ``rho_min=0.05`` caps the floor and can over-penalise (shrink toward
+    Additionally, ``rho_min=0.05`` caps the floor and can over-penalize (shrink toward
     carry-forward) a genuinely low-autocorrelation-but-skilled panel; this is acceptable for
     season-to-season NBA ratings where cross-sectional persistence ``ρ ≈ 0.9+`` is the norm.
 

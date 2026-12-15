@@ -78,7 +78,7 @@ KENPOM = SubscriptionSite(
     login_url="https://kenpom.com/index.php",
     user_field="email",
     password_field="password",
-    # KENPOM_* first; KP_USER / KP_PW are hoopR's names, honoured for R parity.
+    # KENPOM_* first; KP_USER / KP_PW are hoopR's names, honored for R parity.
     email_env=("KENPOM_EMAIL", "KP_USER", "SDV_PY_KENPOM_EMAIL"),
     password_env=("KENPOM_PW", "KP_PW", "SDV_PY_KENPOM_PW"),
     proxy_env="SDV_PY_KENPOM_PROXY",

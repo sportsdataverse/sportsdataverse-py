@@ -15,7 +15,7 @@ model already reads); :func:`design` builds the matrix. No player, team or game-
 the shot's ``shot_zone x shot_type`` cell. Two versions are scored:
 
 * ``zone_served``: the scored season's own table, as ``mbb_shot_quality(shots)`` builds it by default (it
-  includes the scored shots). This is the comparator the gate uses, and it favours the table.
+  includes the scored shots). This is the comparator the gate uses, and it favors the table.
 * ``zone_prior``: the training seasons' table, the out-of-sample version.
 
 As served (the NBA rule of 2026-11-25, fixed here before the first run), threes keep the table's value; the

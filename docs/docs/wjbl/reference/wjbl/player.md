@@ -98,12 +98,12 @@ Player profile: current team, names, bio and career notes, one row.
 | `player_home_town` | String | Home prefecture, Japanese ('北海道' = Hokkaido). |
 | `player_height` | String | Height with unit, a string ('179cm'). |
 | `player_weight` | String | Weight with unit, a string ('77kg'). |
-| `player_height_cm` | Int64 | Height in whole centimetres, parsed from player_height ('179cm'). |
+| `player_height_cm` | Int64 | Height in whole centimeters, parsed from player_height ('179cm'). |
 | `player_weight_kg` | Int64 | Weight in whole kilograms, parsed from player_weight ('77kg'). |
 | `player_affiliation_history` | String | Career path, Japanese, '→'-separated (mini-basketball club → junior high → high school → university → team). |
-| `player_independent_flg` | Int64 | Retired flag (the site greys the team and hides the number): 1 = retired / no longer registered, 0 = active. |
+| `player_independent_flg` | Int64 | Retired flag (the site grays the team and hides the number): 1 = retired / no longer registered, 0 = active. |
 | `player_national_team` | String | National-team history, Japanese free text ('ユニバ' = Universiade). |
-| `player_awards` | String | Awards and honours, Japanese free text. |
+| `player_awards` | String | Awards and honors, Japanese free text. |
 | `player_coach_history` | String | Coaching history (for players who became coaches); empty string in the sample. |
 | `player_coach_record` | String | Coaching record; empty string in the sample. |
 | `player_picture` | String | Photo path relative to https://www.wjbl.org. |
@@ -111,7 +111,7 @@ Player profile: current team, names, bio and career notes, one row.
 | `player_rookie` | Int64 | Rookie (ルーキー icon): 1 = yes, 0 = no. |
 | `player_early_entry` | Int64 | Early-entry player (アーリーエントリー, a student who joined before graduating): 1 = yes, 0 = no. |
 | `player_foreign_national_flg` | Int64 | Foreign national (外国籍 icon): 1 = yes, 0 = no. |
-| `player_naturalized_flg` | Int64 | Naturalised player (帰化 icon): 1 = yes, 0 = no. |
+| `player_naturalized_flg` | Int64 | Naturalized player (帰化 icon): 1 = yes, 0 = no. |
 | `player_appeal` | String | Self-introduction text; empty string in the sample. |
 | `player_championships` | String | Championships text; empty string in the sample. |
 | `player_url` | String | Personal website URL; empty string in the sample. |

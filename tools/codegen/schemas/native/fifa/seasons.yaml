@@ -2,10 +2,10 @@ columns:
 - description: FIFA season id (285023 = FIFA World Cup 2026; Utf8 join key).
   name: id_season
   type: character
-- description: Localised name, JSON list of `{Locale, Description}` objects.
+- description: Localized name, JSON list of `{Locale, Description}` objects.
   name: name
   type: character
-- description: Localised short name, JSON list of `{Locale, Description}` objects
+- description: Localized short name, JSON list of `{Locale, Description}` objects
     (often empty).
   name: short_name
   type: character
