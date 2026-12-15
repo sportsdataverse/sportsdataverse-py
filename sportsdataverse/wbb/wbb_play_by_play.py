@@ -388,10 +388,11 @@ def _with_pickcenter_line(plays: list[dict[str, Any]], pickcenter: Any) -> list[
 
     The per-play line keys are baked in when the game is captured, and newer captures bake
     ``gameSpreadAvailable`` False (or no keys at all) even when ``pickcenter`` has a line (#1088).
-    Same convention as the ``helper_*_pbp`` producers: ``gameSpread`` is the absolute spread and
-    ``homeTeamSpread`` is it signed by ``homeFavorite``. A stored available line is kept (it is
-    what the releases and the R oracle carry), except that :func:`_null_unavailable_line` publishes
-    its ``gameSpread`` unsigned where older captures baked ESPN's sign into it (NM-0201). Existing keys keep their place in the column order;
+    Same convention as the ``helper_*_pbp`` producers: ``gameSpread`` is ESPN's home line (negative =
+    home favored) and ``homeTeamSpread`` the expected home margin, ``-gameSpread``. A stored available
+    line is kept (it is what the releases and the R oracle carry), except that
+    :func:`_null_unavailable_line` restores ``gameSpread``'s sign where a capture stored it unsigned
+    (ACC-0214). Existing keys keep their place in the column order;
     absent ones append. With no spread in ``pickcenter`` the plays are returned as stored, and
     :func:`_null_unavailable_line` nulls a line they say is unavailable: never a default line.
     """
@@ -403,7 +404,7 @@ def _with_pickcenter_line(plays: list[dict[str, Any]], pickcenter: Any) -> list[
     spread = abs(odds["gameSpread"])
     home_favorite = bool(odds["homeFavorite"])
     line = {
-        "gameSpread": spread,
+        "gameSpread": odds["gameSpread"],  # ESPN's home line, negative = home favored
         "homeFavorite": home_favorite,
         "gameSpreadAvailable": True,
         "homeTeamSpread": spread if home_favorite else -spread,
@@ -416,12 +417,19 @@ def _null_unavailable_line(df: pl.DataFrame) -> pl.DataFrame:
 
     A game with no betting line has no line columns, never an invented one: stored payloads processed
     before the pickcenter fix carry a 2.5-point home-favored line with ``gameSpreadAvailable`` False.
-    ``game_spread`` is stored unsigned: older payloads baked ESPN's signed spread into it, and the side
-    lives in ``home_team_spread`` (positive = home favored; owner 2026-12-11, NM-0201), which a nonzero
-    one also writes into ``home_favorite`` (a pick'em keeps the stored flag).
+    ``game_spread`` is ESPN's home line, negative = home favored (owner 2026-12-15, ACC-0214), in every
+    season: older payloads baked it signed, newer ones unsigned, so it is rebuilt as
+    ``-home_team_spread`` (the expected home margin, positive = home favored, consistent in every
+    season), or signed by ``home_favorite`` where the margin is missing. A nonzero margin also writes
+    ``home_favorite`` (a pick'em keeps the stored flag).
     """
-    if "game_spread" in df.columns:
-        df = df.with_columns(pl.col("game_spread").abs())
+    if "game_spread" in df.columns and "home_team_spread" in df.columns:
+        gs, hts = pl.col("game_spread"), pl.col("home_team_spread")
+        signed = pl.when(hts.is_not_null()).then(-hts)
+        if "home_favorite" in df.columns:
+            fav = pl.col("home_favorite")
+            signed = signed.when(fav == True).then(-gs.abs()).when(fav == False).then(gs.abs())  # noqa: E712
+        df = df.with_columns(signed.otherwise(gs).alias("game_spread"))
     if "home_team_spread" in df.columns and "home_favorite" in df.columns:
         hts = pl.col("home_team_spread")
         df = df.with_columns(

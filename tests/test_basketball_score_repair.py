@@ -211,8 +211,9 @@ def test_wbb_halves_era_late_free_throws(monkeypatch: pytest.MonkeyPatch) -> Non
 
 
 @pytest.mark.parametrize("lg", ["nba", "wbb"])
-def test_a_stored_signed_game_spread_is_published_unsigned(lg: str, monkeypatch: pytest.MonkeyPatch) -> None:
-    """Old captures baked ESPN's signed spread into ``gameSpread``; the release stores it unsigned (NM-0201).
+def test_a_stored_game_spread_is_published_signed(lg: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Old captures baked ESPN's signed spread into ``gameSpread``, newer ones an unsigned one; the release
+    publishes ESPN's signed home line, ``-home_team_spread``, either way (ACC-0214).
 
     Mutated in-test: the real ``summary_nba.json`` payload with every play's line rewritten to the old shape
     (available, a -4.5 ``gameSpread``, home favored, ``homeTeamSpread`` +4.5). The builder is shared, so
@@ -222,7 +223,9 @@ def test_a_stored_signed_game_spread_is_published_unsigned(lg: str, monkeypatch:
     old = {"gameSpread": -4.5, "homeFavorite": True, "gameSpreadAvailable": True, "homeTeamSpread": 4.5}
     final["plays"] = [{**p, **old} for p in final["plays"]]
     out = BUILDERS[lg](final)
-    assert out["game_spread"].unique().to_list() == [4.5]
+    assert out["game_spread"].unique().to_list() == [-4.5]
+    unsigned = {**final, "plays": [{**p, "gameSpread": 4.5} for p in final["plays"]]}
+    assert BUILDERS[lg](unsigned)["game_spread"].unique().to_list() == [-4.5]
     assert out["home_team_spread"].unique().to_list() == [4.5]  # the side is kept, positive = home favored
     assert out["home_favorite"].unique().to_list() == [True]
     # a stored flag that disagrees with the signed spread follows the spread; a pick'em keeps its flag
