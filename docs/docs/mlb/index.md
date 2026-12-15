@@ -9,7 +9,7 @@ description: "sdv-py MLB: endpoint references, dataset loaders and parsers for M
 
 | Source | APIs / hosts | Functions | Auth |
 |---|---|---:|---|
-| [ESPN](#espn) | `cdn.espn.com`, `site.api.espn.com`, `site.web.api.espn.com` +1 more | 125 | none |
+| [ESPN](#espn) | `cdn.espn.com`, `site.api.espn.com`, `site.web.api.espn.com` +1 more | 127 | none |
 | [sportsdataverse-data releases](#sportsdataverse-data-releases) | `github.com` | 37 | none |
 | [MLB Stats API](#mlb-stats-api) | `statsapi.mlb.com` | 79 | none |
 | [Baseball Savant (Statcast)](#baseball-savant-statcast) | `baseballsavant.mlb.com` | 43 | none |
@@ -21,9 +21,9 @@ description: "sdv-py MLB: endpoint references, dataset loaders and parsers for M
 
 | Reference | Functions |
 |---|---:|
-| [ESPN site API (v2)](reference/site) | 24 |
-| [ESPN web API (v3)](reference/web) | 5 |
-| [ESPN core API (v2)](reference/core) | 83 |
+| [ESPN site API (v2)](reference/site) | 23 |
+| [ESPN web API (v3)](reference/web) | 6 |
+| [ESPN core API (v2)](reference/core) | 85 |
 | [ESPN FPI API (fitt v3)](reference/fitt) | 1 |
 | [ESPN CDN API (cdn.espn.com)](reference/cdn) | 4 |
 | [Hand-written wrappers](reference/additional/espn) | 8 |

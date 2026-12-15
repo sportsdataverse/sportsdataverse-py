@@ -7,7 +7,7 @@ toc_max_heading_level: 2
 ---
 # Women's college hockey — ESPN site API (v2)
 
-`sportsdataverse.hockey.wch` — 25 endpoints.
+`sportsdataverse.hockey.wch` — 24 endpoints.
 
 ## Team
 
@@ -31,15 +31,14 @@ toc_max_heading_level: 2
 |---|---|
 | [espn_wch_scoreboard](site/other.md#espn_wch_scoreboard) | Scoreboard. |
 | [espn_wch_summary](site/other.md#espn_wch_summary) | Summary. |
-| [espn_wch_calendar](site/other.md#espn_wch_calendar) | Calendar. |
+| [espn_wch_calendar](site/other.md#espn_wch_calendar) | Deprecated, removed in 0.4.0; use `espn_wch_league_calendar` instead. ESPN answers this league route with HTTP 404. |
 | [espn_wch_news](site/other.md#espn_wch_news) | News. |
 | [espn_wch_injuries](site/other.md#espn_wch_injuries) | Injuries. |
 | [espn_wch_transactions](site/other.md#espn_wch_transactions) | Transactions. |
 | [espn_wch_conferences](site/other.md#espn_wch_conferences) | Conferences. |
 | [espn_wch_statistics_league](site/other.md#espn_wch_statistics_league) | Statistics league. |
 | [espn_wch_draft](site/other.md#espn_wch_draft) | Draft. |
-| [espn_wch_player_info](site/other.md#espn_wch_player_info) | Athlete info. |
-| [espn_wch_player_bio](site/other.md#espn_wch_player_bio) | Athlete bio. |
+| [espn_wch_player_info](site/other.md#espn_wch_player_info) | Deprecated, removed in 0.4.0; use `espn_wch_player_core` instead. ESPN answers this athlete route with HTTP 404. |
 | [espn_wch_player_news](site/other.md#espn_wch_player_news) | Deprecated, removed in 0.4.0; use `espn_wch_player_overview` instead. ESPN answers this athlete route with no news of the athlete. The overview's parsed frame … |
 | [espn_wch_standings](site/other.md#espn_wch_standings) | Standings. |
 | [espn_wch_rankings](site/other.md#espn_wch_rankings) | Rankings. |

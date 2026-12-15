@@ -1,0 +1,15 @@
+schema: league_calendar
+kind: dataframe
+columns:
+- name: date
+  type: character
+  description: ''
+- name: calendar_type
+  type: character
+  description: ''
+- name: start_date
+  type: character
+  description: ''
+- name: end_date
+  type: character
+  description: ''

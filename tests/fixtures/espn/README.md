@@ -11,6 +11,7 @@
   - [Leaders (byathlete) captures (2026-10-26)](#leaders-byathlete-captures-2026-10-26)
   - [Core v2 teams, standings and injuries captures (2026-12-03)](#core-v2-teams-standings-and-injuries-captures-2026-12-03)
   - [Core v2 athlete and leaders parser captures (2026-12-05, #1520)](#core-v2-athlete-and-leaders-parser-captures-2026-12-05-1520)
+  - [Dead-route re-probe captures (2026-12-15, ACC-0336)](#dead-route-re-probe-captures-2026-12-15-acc-0336)
 
 <!-- END doctoc generated TOC please keep comment here to allow auto update -->
 
@@ -266,3 +267,22 @@ Each now has its own parser (`parse_athlete_career_stats`, `parse_athlete_eventl
 | `athlete_eventlog_nhl_3895074_p2.json` | espn_core_v2 `athlete_eventlog` | nhl | <https://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/athletes/3895074/eventlog?page=2>; page 2 of 2, the other 6 of 31 games |
 | `season_type_leaders_mlb_2024_2.json` | espn_core_v2 `season_type_leaders` | mlb | <https://sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/seasons/2024/types/2/leaders>; 20 categories, 500 rows, 11 leaders without a team link (`opponentAvg`) |
 | `season_type_leaders_eng1_2025_1.json` | espn_core_v2 `season_type_leaders` | soccer (eng.1) | <https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/seasons/2025/types/1/leaders>; 12 categories, 300 rows, with soccer's `shortDisplayValue` |
+
+## Dead-route re-probe captures (2026-12-15, ACC-0336)
+
+Raw captures (`capture_fixtures.py`, NOT trimmed) of the routes recorded dead on 2026-10-07, taken with real ids
+after a re-probe in eight leagues. Each URL is the one ESPN's own `$ref` links point at. Replayed by
+`tests/codegen/test_espn_dead_routes.py`.
+
+| file | endpoint | league | URL |
+|---|---|---|---|
+| `event_competitor_record_nba.json` | espn_core_v2 `event_competitor_record` | nba | <https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/events/401937107/competitions/401937107/competitors/30/records>; 5 records |
+| `event_propbets_nfl.json` | espn_core_v2 `event_propbets` | nfl | <https://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401873133/competitions/401873133/odds/100/propBets?limit=500>; 117 props of a scheduled game, provider 100 |
+| `event_leaders_nfl.json` | espn_core_v2 `event_leaders` | nfl | <https://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401873098/competitions/401873098/leaders>; a played game |
+| `coach_season_nba.json` | espn_core_v2 `coach_season` | nba | <https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2027/coaches/52120> |
+| `athlete_awards_nba.json` | espn_core_v2 `athlete_awards` | nba | <https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/1966/awards?limit=500>; 42 awards |
+| `league_calendar_nba.json` | espn_core_v2 `league_calendar` | nba | <https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/calendar/ondays>; the 2027 season's game days |
+| `season_draft_rounds_nba.json` | espn_core_v2 `season_draft_rounds` | nba | <https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/draft/rounds>; 2 rounds, 60 picks |
+| `season_qbr_nfl.json` | espn_core_v2 `season_qbr` | nfl | <https://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2025/types/2/groups/9/qbr/0?limit=500>; 28 qualified passers |
+| `athlete_vs_athlete_mlb.json` | espn_core_v2 `athlete_vs_athlete` | mlb | <https://sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/athletes/39832/vsathlete/32081>; Ohtani against Gerrit Cole |
+| `athlete_bio_nba.json` | espn_web_v3 `athlete_bio` | nba | <https://site.web.api.espn.com/apis/common/v3/sports/basketball/nba/athletes/1966/bio>; team history and awards |

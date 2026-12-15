@@ -7,7 +7,7 @@ toc_max_heading_level: 2
 ---
 # College baseball — ESPN site API (v2)
 
-`sportsdataverse.baseball.college_baseball` — 25 endpoints.
+`sportsdataverse.baseball.college_baseball` — 24 endpoints.
 
 ## Team
 
@@ -31,15 +31,14 @@ toc_max_heading_level: 2
 |---|---|
 | [espn_college_baseball_scoreboard](site/other.md#espn_college_baseball_scoreboard) | Scoreboard. |
 | [espn_college_baseball_summary](site/other.md#espn_college_baseball_summary) | Summary. |
-| [espn_college_baseball_calendar](site/other.md#espn_college_baseball_calendar) | Calendar. |
+| [espn_college_baseball_calendar](site/other.md#espn_college_baseball_calendar) | Deprecated, removed in 0.4.0; use `espn_college_baseball_league_calendar` instead. ESPN answers this league route with HTTP 404. |
 | [espn_college_baseball_news](site/other.md#espn_college_baseball_news) | News. |
 | [espn_college_baseball_injuries](site/other.md#espn_college_baseball_injuries) | Injuries. |
 | [espn_college_baseball_transactions](site/other.md#espn_college_baseball_transactions) | Transactions. |
 | [espn_college_baseball_conferences](site/other.md#espn_college_baseball_conferences) | Conferences. |
 | [espn_college_baseball_statistics_league](site/other.md#espn_college_baseball_statistics_league) | Statistics league. |
 | [espn_college_baseball_draft](site/other.md#espn_college_baseball_draft) | Draft. |
-| [espn_college_baseball_player_info](site/other.md#espn_college_baseball_player_info) | Athlete info. |
-| [espn_college_baseball_player_bio](site/other.md#espn_college_baseball_player_bio) | Athlete bio. |
+| [espn_college_baseball_player_info](site/other.md#espn_college_baseball_player_info) | Deprecated, removed in 0.4.0; use `espn_college_baseball_player_core` instead. ESPN answers this athlete route with HTTP 404. |
 | [espn_college_baseball_player_news](site/other.md#espn_college_baseball_player_news) | Deprecated, removed in 0.4.0; use `espn_college_baseball_player_overview` instead. ESPN answers this athlete route with no news of the athlete. The overview's … |
 | [espn_college_baseball_standings](site/other.md#espn_college_baseball_standings) | Standings. |
 | [espn_college_baseball_rankings](site/other.md#espn_college_baseball_rankings) | Rankings. |

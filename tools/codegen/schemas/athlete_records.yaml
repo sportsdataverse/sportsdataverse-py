@@ -1,5 +1,5 @@
 columns: []
 kind: dataframe
 schema: athlete_records
-unverified: 'no capture: the page holds zero items (count 0) in nba, nfl, mlb, nhl, wnba, cfb, mbb, wbb with the documented
-  example arguments (2026-10-07)'
+unverified: 'deprecated: zero items in nba, wnba, mbb, wbb, nfl, cfb, mlb and nhl, star athletes included (2026-12-15); no
+  rows to capture'

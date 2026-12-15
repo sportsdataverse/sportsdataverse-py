@@ -7,7 +7,7 @@ toc_max_heading_level: 2
 ---
 # NHL — ESPN site API (v2)
 
-`sportsdataverse.nhl` — 24 endpoints.
+`sportsdataverse.nhl` — 23 endpoints.
 
 ## Team
 
@@ -31,14 +31,13 @@ toc_max_heading_level: 2
 |---|---|
 | [espn_nhl_scoreboard](site/other.md#espn_nhl_scoreboard) | Scoreboard. |
 | [espn_nhl_summary](site/other.md#espn_nhl_summary) | Summary. |
-| [espn_nhl_calendar](site/other.md#espn_nhl_calendar) | Calendar. |
+| [espn_nhl_calendar](site/other.md#espn_nhl_calendar) | Deprecated, removed in 0.4.0; use `espn_nhl_league_calendar` instead. ESPN answers this league route with HTTP 404. |
 | [espn_nhl_news](site/other.md#espn_nhl_news) | News. |
 | [espn_nhl_injuries](site/other.md#espn_nhl_injuries) | Injuries. |
 | [espn_nhl_transactions](site/other.md#espn_nhl_transactions) | Transactions. |
 | [espn_nhl_conferences](site/other.md#espn_nhl_conferences) | Conferences. |
 | [espn_nhl_statistics_league](site/other.md#espn_nhl_statistics_league) | Statistics league. |
 | [espn_nhl_draft](site/other.md#espn_nhl_draft) | Draft. |
-| [espn_nhl_player_info](site/other.md#espn_nhl_player_info) | Athlete info. |
-| [espn_nhl_player_bio](site/other.md#espn_nhl_player_bio) | Athlete bio. |
+| [espn_nhl_player_info](site/other.md#espn_nhl_player_info) | Deprecated, removed in 0.4.0; use `espn_nhl_player_core` instead. ESPN answers this athlete route with HTTP 404. |
 | [espn_nhl_player_news](site/other.md#espn_nhl_player_news) | Deprecated, removed in 0.4.0; use `espn_nhl_player_overview` instead. ESPN answers this athlete route with no news of the athlete. The overview's parsed frame … |
 | [espn_nhl_standings](site/other.md#espn_nhl_standings) | Standings. |

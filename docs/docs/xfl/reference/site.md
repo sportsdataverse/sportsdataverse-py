@@ -7,7 +7,7 @@ toc_max_heading_level: 2
 ---
 # XFL — ESPN site API (v2)
 
-`sportsdataverse.football.xfl` — 24 endpoints.
+`sportsdataverse.football.xfl` — 23 endpoints.
 
 ## espn_xfl_scoreboard
 
@@ -386,7 +386,7 @@ espn_xfl_summary()
 
 ## espn_xfl_calendar
 
-Calendar.
+Deprecated, removed in 0.4.0; use `espn_xfl_league_calendar` instead. ESPN answers this league route with HTTP 404.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/football/xfl/calendar`
 
@@ -399,7 +399,7 @@ Calendar.
 
 **`return_parsed=True`** (default) — the output of `parse_items`; pass `return_as_pandas=True` for a `pandas.DataFrame`.
 
-No returns table is published for this endpoint: no capture: 404 in nba, nfl, mlb, nhl, wnba, cfb, mbb, wbb with the documented example arguments (2026-10-07).
+No returns table is published for this endpoint: deprecated (replaced by league_calendar): Site v2 calendar answers HTTP 404 in nba, wnba, mbb, wbb, nfl, cfb, mlb and nhl (2026-12-15).
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -416,6 +416,11 @@ No returns table is published for this endpoint: no capture: 404 in nba, nfl, ml
 ```python
 espn_xfl_calendar()
 ```
+
+### See Also {#espn_xfl_calendar-see-also}
+
+- [`espn_xfl_league_calendar`](core/league.md#espn_xfl_league_calendar) — its replacement; this wrapper is deprecated.
+
 
 ## espn_xfl_news
 
@@ -970,7 +975,7 @@ Deprecated, removed in 0.4.0; use `espn_xfl_team` instead. ESPN answers this tea
 
 **`return_parsed=True`** (default) — the output of `parse_items`; pass `return_as_pandas=True` for a `pandas.DataFrame`.
 
-No returns table is published for this endpoint: no capture: ESPN answers an empty object in nba, nfl, mlb, nhl, wnba, cfb, mbb, wbb with the documented example arguments (2026-10-07).
+No returns table is published for this endpoint: deprecated (replaced by team): Site v2 answers an empty object in nba, wnba, mbb, wbb, nfl, cfb, mlb and nhl for a real team id (2026-12-15); no capture is possible.
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -1086,7 +1091,7 @@ Deprecated, removed in 0.4.0; use `espn_xfl_transactions` instead. ESPN answers 
 
 **`return_parsed=True`** (default) — the output of `parse_items`; pass `return_as_pandas=True` for a `pandas.DataFrame`.
 
-No returns table is published for this endpoint: no capture: ESPN answers an empty object in nba, nfl, mlb, nhl, wnba, cfb, mbb, wbb with the documented example arguments (2026-10-07).
+No returns table is published for this endpoint: deprecated (replaced by transactions): Site v2 answers an empty object in nba, wnba, mbb, wbb, nfl, cfb, mlb and nhl for a real team id (2026-12-15); no capture is possible.
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -1125,7 +1130,7 @@ Deprecated, removed in 0.4.0. ESPN answers this team route with an empty object.
 
 **`return_parsed=True`** (default) — the output of `parse_items`; pass `return_as_pandas=True` for a `pandas.DataFrame`.
 
-No returns table is published for this endpoint: no capture: ESPN answers an empty object in nba, nfl, mlb, nhl, wnba, mbb, wbb; 400 in cfb with the documented example arguments (2026-10-07).
+No returns table is published for this endpoint: deprecated: Site v2 answers an empty object in nba, wnba, mbb, wbb, nfl, cfb, mlb and nhl for a real team id (2026-12-15); no capture is possible.
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -1217,7 +1222,7 @@ Deprecated, removed in 0.4.0; use `espn_xfl_season_type_leaders` instead. ESPN a
 
 **`return_parsed=True`** (default) — the output of `parse_items`; pass `return_as_pandas=True` for a `pandas.DataFrame`.
 
-No returns table is published for this endpoint: no capture: ESPN answers an empty object in nba, nfl, mlb, nhl, wnba, cfb, mbb, wbb with the documented example arguments (2026-10-07).
+No returns table is published for this endpoint: deprecated (replaced by season_type_leaders): Site v2 answers an empty object in nba, wnba, mbb, wbb, nfl, cfb, mlb and nhl for a real team id (2026-12-15); no capture is possible.
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -1242,7 +1247,7 @@ espn_xfl_team_leaders(team_id='4')
 
 ## espn_xfl_player_info
 
-Athlete info.
+Deprecated, removed in 0.4.0; use `espn_xfl_player_core` instead. ESPN answers this athlete route with HTTP 404.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/football/xfl/athletes/{athlete_id}`
 
@@ -1256,7 +1261,7 @@ Athlete info.
 
 **`return_parsed=True`** (default) — the output of `parse_single_entity`; pass `return_as_pandas=True` for a `pandas.DataFrame`.
 
-No returns table is published for this endpoint: no capture: 404 in nba, nfl, mlb, nhl, wnba, cfb, mbb, wbb with the documented example arguments (2026-10-07).
+No returns table is published for this endpoint: deprecated (replaced by athlete_core): Site v2 athlete route answers HTTP 404 for active athletes in nba, wnba, mbb, wbb, nfl, cfb, mlb and nhl (2026-12-15); no capture is possible.
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -1274,39 +1279,10 @@ No returns table is published for this endpoint: no capture: 404 in nba, nfl, ml
 espn_xfl_player_info(athlete_id='4239')
 ```
 
-## espn_xfl_player_bio
+### See Also {#espn_xfl_player_info-see-also}
 
-Athlete bio.
+- [`espn_xfl_player_core`](core/player.md#espn_xfl_player_core) — its replacement; this wrapper is deprecated.
 
-**Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/football/xfl/athletes/{athlete_id}/bio`
-
-**Valid URL:** [https://site.api.espn.com/apis/site/v2/sports/football/xfl/athletes/4239/bio](https://site.api.espn.com/apis/site/v2/sports/football/xfl/athletes/4239/bio)
-
-| API Parameter | Python | Pattern | Required | Nullable | Description |
-|---|---|:---:|:---:|:---:|---|
-| `athlete_id` | `athlete_id` |  | `Y` |  | athlete_id path parameter. |
-
-### Returns {#espn_xfl_player_bio-returns}
-
-**`return_parsed=True`** (default) — the output of `parse_single_entity`; pass `return_as_pandas=True` for a `pandas.DataFrame`.
-
-No returns table is published for this endpoint: no capture: 404 in nba, nfl, mlb, nhl, wnba, cfb, mbb, wbb with the documented example arguments (2026-10-07).
-
-**`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
-
-### Raises {#espn_xfl_player_bio-raises}
-
-| Exception | Description |
-|---|---|
-| `NoDataError` | The host answered 404 -- the requested resource does not exist. |
-| `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
-| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
-
-### Example {#espn_xfl_player_bio-example}
-
-```python
-espn_xfl_player_bio(athlete_id='4239')
-```
 
 ## espn_xfl_player_news
 

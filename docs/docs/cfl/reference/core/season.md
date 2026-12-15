@@ -1,7 +1,7 @@
 ---
 title: "CFL — ESPN core API (v2) — Season: pointer–powerindex"
 sidebar_label: "Season: pointer–powerindex"
-sidebar_position: 4
+sidebar_position: 5
 description: "CFL — ESPN core API (v2) — Season: pointer–powerindex — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---
@@ -940,9 +940,55 @@ Season draft.
 espn_cfl_season_draft(season=2024)
 ```
 
+## espn_cfl_season_draft_rounds
+
+Every pick of one season's draft, round by round: one row per pick.
+
+**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/cfl/seasons/{season}/draft/rounds`
+
+**Valid URL:** [https://sports.core.api.espn.com/v2/sports/football/leagues/cfl/seasons/2026/draft/rounds](https://sports.core.api.espn.com/v2/sports/football/leagues/cfl/seasons/2026/draft/rounds)
+
+| API Parameter | Python | Pattern | Required | Nullable | Description |
+|---|---|:---:|:---:|:---:|---|
+| `season` | `season` |  | `Y` |  | season path parameter. |
+
+### Returns {#espn_cfl_season_draft_rounds-returns}
+
+**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
+
+| col_name | type | description |
+|---|---|---|
+| `overall` | Int64 | Overall pick number in the draft. |
+| `pick` | Int64 | Pick number within the round. |
+| `round` | Int64 | Round of the pick. |
+| `trade_note` | String | ESPN's note on a traded pick (empty when not traded). |
+| `traded` | Boolean | Whether the pick was traded. |
+| `round_number` | Int64 | Round number, read from the round the pick is listed under. |
+| `athlete_$ref` | String | Core v2 URL of the drafted athlete's draft profile. |
+| `status_description` | String | Status of the pick (e.g., "Selection Made"). |
+| `status_id` | Int64 | ESPN status id of the pick (3 is selection made). |
+| `status_name` | String | Status key of the pick (e.g., "SELECTION_MADE"). |
+| `team_$ref` | String | Core v2 URL of the team holding the pick. |
+
+**`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
+
+### Raises {#espn_cfl_season_draft_rounds-raises}
+
+| Exception | Description |
+|---|---|
+| `NoDataError` | The host answered 404 -- the requested resource does not exist. |
+| `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
+| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
+
+### Example {#espn_cfl_season_draft_rounds-example}
+
+```python
+espn_cfl_season_draft_rounds(season=2026)
+```
+
 ## espn_cfl_season_draft_round_picks
 
-Season draft round picks.
+Deprecated, removed in 0.4.0; use `espn_cfl_season_draft_rounds` instead. ESPN answers this draft route with HTTP 404.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/cfl/seasons/{season}/draft/rounds/{round_num}/picks`
 
@@ -957,7 +1003,7 @@ Season draft round picks.
 
 **`return_parsed=True`** (default) — the output of `parse_items`; pass `return_as_pandas=True` for a `pandas.DataFrame`.
 
-No returns table is published for this endpoint: no capture: 404 in nba, nfl, mlb, nhl, wnba, cfb, mbb, wbb with the documented example arguments (2026-10-07).
+No returns table is published for this endpoint: deprecated (replaced by season_draft_rounds): draft/rounds/1/picks answers HTTP 404 for the latest draft in nba, wnba, mbb, wbb, nfl, cfb, mlb and nhl (2026-12-15).
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -974,6 +1020,10 @@ No returns table is published for this endpoint: no capture: 404 in nba, nfl, ml
 ```python
 espn_cfl_season_draft_round_picks(season=2024, round_num='1')
 ```
+
+### See Also {#espn_cfl_season_draft_round_picks-see-also}
+
+- [`espn_cfl_season_draft_rounds`](season.md#espn_cfl_season_draft_rounds) — its replacement; this wrapper is deprecated.
 
 ## espn_cfl_season_futures
 
@@ -1020,7 +1070,7 @@ espn_cfl_season_futures(season=2024)
 
 ## espn_cfl_season_freeagents
 
-Season free agents.
+Deprecated, removed in 0.4.0. ESPN answers this season route with no free agents.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/cfl/seasons/{season}/freeagents`
 
@@ -1034,7 +1084,7 @@ Season free agents.
 
 **`return_parsed=True`** (default) — the output of `parse_items`; pass `return_as_pandas=True` for a `pandas.DataFrame`.
 
-No returns table is published for this endpoint: no capture: the page holds zero items (count 0) in nfl, mlb, nhl, cfb; 400 in nba, wnba, mbb, wbb with the documented example arguments (2026-10-07).
+No returns table is published for this endpoint: deprecated: zero items in nfl, cfb, mlb, nhl (seasons 2025-2027) and HTTP 400 FreeAgent not supported in nba, wnba, mbb, wbb (2026-12-15); no rows to capture.
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 

@@ -285,7 +285,7 @@ Deprecated, removed in 0.4.0; use `espn_wbb_team` instead. ESPN answers this tea
 
 **`return_parsed=True`** (default) — the output of `parse_items`; pass `return_as_pandas=True` for a `pandas.DataFrame`.
 
-No returns table is published for this endpoint: no capture: ESPN answers an empty object in nba, nfl, mlb, nhl, wnba, cfb, mbb, wbb with the documented example arguments (2026-10-07).
+No returns table is published for this endpoint: deprecated (replaced by team): Site v2 answers an empty object in nba, wnba, mbb, wbb, nfl, cfb, mlb and nhl for a real team id (2026-12-15); no capture is possible.
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -399,7 +399,7 @@ Deprecated, removed in 0.4.0; use `espn_wbb_transactions` instead. ESPN answers 
 
 **`return_parsed=True`** (default) — the output of `parse_items`; pass `return_as_pandas=True` for a `pandas.DataFrame`.
 
-No returns table is published for this endpoint: no capture: ESPN answers an empty object in nba, nfl, mlb, nhl, wnba, cfb, mbb, wbb with the documented example arguments (2026-10-07).
+No returns table is published for this endpoint: deprecated (replaced by transactions): Site v2 answers an empty object in nba, wnba, mbb, wbb, nfl, cfb, mlb and nhl for a real team id (2026-12-15); no capture is possible.
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -437,7 +437,7 @@ Deprecated, removed in 0.4.0. ESPN answers this team route with an empty object.
 
 **`return_parsed=True`** (default) — the output of `parse_items`; pass `return_as_pandas=True` for a `pandas.DataFrame`.
 
-No returns table is published for this endpoint: no capture: ESPN answers an empty object in nba, nfl, mlb, nhl, wnba, mbb, wbb; 400 in cfb with the documented example arguments (2026-10-07).
+No returns table is published for this endpoint: deprecated: Site v2 answers an empty object in nba, wnba, mbb, wbb, nfl, cfb, mlb and nhl for a real team id (2026-12-15); no capture is possible.
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -528,7 +528,7 @@ Deprecated, removed in 0.4.0; use `espn_wbb_season_type_leaders` instead. ESPN a
 
 **`return_parsed=True`** (default) — the output of `parse_items`; pass `return_as_pandas=True` for a `pandas.DataFrame`.
 
-No returns table is published for this endpoint: no capture: ESPN answers an empty object in nba, nfl, mlb, nhl, wnba, cfb, mbb, wbb with the documented example arguments (2026-10-07).
+No returns table is published for this endpoint: deprecated (replaced by season_type_leaders): Site v2 answers an empty object in nba, wnba, mbb, wbb, nfl, cfb, mlb and nhl for a real team id (2026-12-15); no capture is possible.
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
