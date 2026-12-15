@@ -83,7 +83,7 @@ def _tables() -> _Tables:
             fg_prob_table=z["fg_prob_table"],
             fg_cols=tuple(str(c) for c in z["fg_cols"]),
             kick_start=z["kick_start"],
-            shape=dict(zip(OT_OUTCOMES, (float(x) for x in z["shape"]))),
+            shape=dict(zip(OT_OUTCOMES, (float(x) for x in z["shape"]), strict=True)),
             dur_unit=float(z["dur_unit"]),
         )
 
@@ -110,7 +110,7 @@ def _ot_rule_key(season: np.ndarray, post: np.ndarray) -> np.ndarray:
         length = np.where(~post & (season >= 2017), 600, 900)
     kick = _find_interval(season, OT_KICK_FIRST) + 1
     return np.array(
-        [None if np.isnan(k) else f"{r}|{n}|{int(k)}" for r, n, k in zip(rule, length, kick)],
+        [None if np.isnan(k) else f"{r}|{n}|{int(k)}" for r, n, k in zip(rule, length, kick, strict=True)],
         dtype=object,
     )
 
@@ -137,44 +137,52 @@ def _ot_end_value(d: float) -> float:
     return 1.0 if d > 0 else 0.0 if d < 0 else 0.5
 
 
-def _ot_trans(rule: str, p: int, d: float, kind: str) -> list[tuple[float, Optional[float], int, int, int]]:
+_Trans = list[tuple[float, Optional[float], int, int, int]]
+
+
+def _term(v: float, w: float = 1.0) -> tuple[float, Optional[float], int, int, int]:
+    return (w, v, 0, 0, 0)
+
+
+def _cont(ty: int, p2: int, d2: float, w: float = 1.0) -> tuple[float, Optional[float], int, int, int]:
+    return (w, None, ty, p2, int(_ot_map_d(np.array([d2]))[0]))
+
+
+def _ot_trans(rule: str, p: int, d: float, kind: str) -> _Trans:
     """``ot_trans()``: the results of a finished possession for the team that had the ball.
 
     Each component is ``(weight, terminal value or None, ty, p, di)``; a component without a
     terminal value continues with the other team's possession in table ``ty`` (1-based), number
     ``p`` (1-based), score index ``di`` (0-based).
     """
-
-    def term(v: float, w: float = 1.0) -> tuple[float, Optional[float], int, int, int]:
-        return (w, v, 0, 0, 0)
-
-    def cont(ty: int, p2: int, d2: float, w: float = 1.0) -> tuple[float, Optional[float], int, int, int]:
-        return (w, None, ty, p2, int(_ot_map_d(np.array([d2]))[0]))
-
     if kind == "STOP":
         if rule == "SD":
-            return [cont(2, 3, 0.0)]
+            return [_cont(2, 3, 0.0)]
         if p == 2 and d < 0:
-            return [term(0.0)]
-        return [cont(2, min(p + 1, 3), -d)]
+            return [_term(0.0)]
+        return [_cont(2, min(p + 1, 3), -d)]
     pts = 7.0 if kind == "TD" else 3.0
-    d2 = d + pts
     if rule == "SD":
-        return [term(1.0)]
+        return [_term(1.0)]
     if p == 1:
         if rule == "MSD" and pts == 7:
-            return [term(1.0)]
-        return [cont(1, 2, -d2)]
+            return [_term(1.0)]
+        return [_cont(1, 2, -(d + pts))]
     if p == 2:
-        if d2 > 0:
-            return [term(1.0)]
-        if d2 == 0:
-            return [cont(1, 3, 0.0)]
-        if d2 == -1:
-            # TD but still trailing by one after a team scored TD + 2: go for two from the 2
-            return [cont(1, 3, 0.0, w=TWO_POINT_PROB_FROM_2), term(0.0, w=1 - TWO_POINT_PROB_FROM_2)]
-        return [term(0.0)]
-    return [term(1.0)]
+        return _ot_trans_answer(d + pts)
+    return [_term(1.0)]
+
+
+def _ot_trans_answer(d2: float) -> _Trans:
+    """The second possession scored and now leads, trails or is level by ``d2``."""
+    if d2 > 0:
+        return [_term(1.0)]
+    if d2 == 0:
+        return [_cont(1, 3, 0.0)]
+    if d2 == -1:
+        # TD but still trailing by one after a team scored TD + 2: go for two from the 2
+        return [_cont(1, 3, 0.0, w=TWO_POINT_PROB_FROM_2), _term(0.0, w=1 - TWO_POINT_PROB_FROM_2)]
+    return [_term(0.0)]
 
 
 def _ot_q_interp_rows(qm: np.ndarray, s: np.ndarray, tn: np.ndarray) -> np.ndarray:
@@ -353,7 +361,7 @@ def fg_make_prob(season: np.ndarray, roof: np.ndarray, yardline_100: np.ndarray)
     era = _find_interval(season, FG_ERA_BREAKS) + 1
     era[np.isnan(era)] = FG_ERA_BREAKS.size + 1
     outdoors = np.array([r is None or r == "outdoors" for r in roof])
-    names = [f"era{int(e)}_{'outdoors' if o else 'indoors'}" for e, o in zip(era, outdoors)]
+    names = [f"era{int(e)}_{'outdoors' if o else 'indoors'}" for e, o in zip(era, outdoors, strict=True)]
     col = np.array([t.fg_cols.index(nm) for nm in names], dtype=np.intp)
     row = np.minimum(np.maximum(np.round(yardline_100), 1), 99)
     out = np.full(row.size, np.nan)
@@ -420,19 +428,26 @@ def ot_possession_number(df: pl.DataFrame, *, prefer_fixed_drive: bool = False) 
     return out
 
 
-def _ot_wp_states(st: dict[str, np.ndarray], use_spread: bool) -> np.ndarray:
-    """``ot_wp_states()``: overtime WP of the team with the ball for each state in ``st``.
+class _OtState(NamedTuple):
+    """The sanitized states ``_ot_wp_states`` values (one entry per row)."""
 
-    ``st`` holds equal-length arrays: season, post (bool), kind ("scrimmage", "kickoff", "pat",
-    "twopt" or None), yardline_100, down, ydstogo, secs, d, spread, phase, p_make, p_fg.
-    """
-    t = _tables()
+    key: np.ndarray
+    rule: np.ndarray
+    s: np.ndarray
+    secs: np.ndarray
+    di: np.ndarray
+    p: np.ndarray
+    kind: np.ndarray
+    yardline: np.ndarray
+    down: np.ndarray
+    ydstogo: np.ndarray
+    p_fg: np.ndarray
+
+
+def _ot_sanitize(st: dict[str, np.ndarray], use_spread: bool) -> _OtState:
+    """The state as ``ot_wp_states()`` cleans it: clamped spread and clock, mapped score, possession."""
     n = st["season"].size
-    out = np.full(n, np.nan)
-    if n == 0:
-        return out
     post = st["post"]
-    key = _ot_rule_key(st["season"], post)
     rule = _ot_rule(st["season"], post)
     s = st["spread"].copy() if use_spread else np.zeros(n)
     s[np.isnan(s)] = 0
@@ -441,8 +456,6 @@ def _ot_wp_states(st: dict[str, np.ndarray], use_spread: bool) -> np.ndarray:
     # Postseason periods are repeated until there is a winner, so the end of a period has no value
     # of its own: value those states as if there were lots of time left.
     secs[post] = OT_N * OT_STEP
-
-    # sanitize the state
     di = _ot_map_d(st["d"])
     p = np.minimum(np.maximum(st["phase"], 1), 3)
     p[rule == "SD"] = 3
@@ -463,85 +476,110 @@ def _ot_wp_states(st: dict[str, np.ndarray], use_spread: bool) -> np.ndarray:
         down[ko] = 1
         ydstogo[ko] = 10
         p_fg[ko] = np.nan
+    return _OtState(_ot_rule_key(st["season"], post), rule, s, secs, di, p, kind, yardline, down, ydstogo, p_fg)
 
-    scrim = np.flatnonzero(kind == "scrimmage")
-    probs = mu = None
-    if scrim.size > 0:
-        feat = np.column_stack(
-            [
-                np.minimum(np.maximum(yardline[scrim], 1), 99),
-                down[scrim],
-                np.minimum(ydstogo[scrim], 30),
-                s[scrim],
-                np.minimum(np.maximum(st["season"][scrim], 2006), 2026),
-            ]
+
+def _ot_scrimmage_outcomes(
+    x: _OtState, season: np.ndarray, scrim: np.ndarray
+) -> tuple[Optional[np.ndarray], Optional[np.ndarray]]:
+    """Drive outcome probabilities and mean durations of the scrimmage rows, with the 4th-down and late kicks."""
+    if scrim.size == 0:
+        return None, None
+    feat = np.column_stack(
+        [
+            np.minimum(np.maximum(x.yardline[scrim], 1), 99),
+            x.down[scrim],
+            np.minimum(x.ydstogo[scrim], 30),
+            x.s[scrim],
+            np.minimum(np.maximum(season[scrim], 2006), 2026),
+        ]
+    )
+    # state of a fresh drive after a conversion
+    y_new = np.maximum(feat[:, 0] - np.where(feat[:, 1] == 4, feat[:, 2], 8), 1)
+    cont_feat = feat.copy()
+    cont_feat[:, 0] = y_new
+    cont_feat[:, 1] = 1
+    cont_feat[:, 2] = np.minimum(y_new, 10)
+    dpred = _ot_drive_preds(feat, cont_feat)
+    probs, mu = dpred.p, dpred.mu.copy()
+    # teams that have to score do not punt
+    must = (x.p[scrim] == 2) & (x.di[scrim] > 0)
+    cc = np.where(feat[:, 1] == 4, _ot_go_prob(feat[:, 2]), OT_GO_AVG)
+    # 4th down with a short clock: nobody punts. In range the offense kicks a field goal (if that
+    # helps), otherwise it goes for it.
+    sc = x.secs[scrim]
+    dd = x.di[scrim]
+    pf = x.p_fg[scrim]
+    fourth = feat[:, 1] == 4
+    with np.errstate(invalid="ignore"):
+        kick = (
+            fourth
+            & ~np.isnan(pf)
+            & np.isin(dd, (0, 1))
+            & (((sc <= 45) & (pf >= 0.1)) | ((x.p[scrim] == 2) & (dd == 1) & (pf >= 0.55)))
         )
-        # state of a fresh drive after a conversion
-        y_new = np.maximum(feat[:, 0] - np.where(feat[:, 1] == 4, feat[:, 2], 8), 1)
-        cont_feat = feat.copy()
-        cont_feat[:, 0] = y_new
-        cont_feat[:, 1] = 1
-        cont_feat[:, 2] = np.minimum(y_new, 10)
-        dpred = _ot_drive_preds(feat, cont_feat)
-        probs, mu = dpred.p, dpred.mu.copy()
-        # teams that have to score do not punt
-        must = (p[scrim] == 2) & (di[scrim] > 0)
-        cc = np.where(feat[:, 1] == 4, _ot_go_prob(feat[:, 2]), OT_GO_AVG)
-        # 4th down with a short clock: nobody punts. In range the offense kicks a field goal (if that
-        # helps), otherwise it goes for it.
-        sc = secs[scrim]
-        dd = di[scrim]
-        pf = p_fg[scrim]
-        fourth = feat[:, 1] == 4
-        has_pf = ~np.isnan(pf)
-        with np.errstate(invalid="ignore"):
-            kick = (
-                fourth
-                & has_pf
-                & np.isin(dd, (0, 1))
-                & (((sc <= 45) & (pf >= 0.1)) | ((p[scrim] == 2) & (dd == 1) & (pf >= 0.55)))
-            )
-        late_go = fourth & (sc <= 45) & ~kick
-        must = (must | late_go) & ~kick
-        if must.any():
-            probs[must] = _ot_apply_must_score(probs[must], dpred.pun[must], cc[must], dpred.r1[must], dpred.r2[must])
-        if kick.any():
-            probs[kick] = np.column_stack(
-                [np.zeros(kick.sum()), pf[kick], np.zeros(kick.sum()), np.zeros(kick.sum()), 1 - pf[kick]]
-            )
-            mu[kick] = 4
+    late_go = fourth & (sc <= 45) & ~kick
+    must = (must | late_go) & ~kick
+    if must.any():
+        probs[must] = _ot_apply_must_score(probs[must], dpred.pun[must], cc[must], dpred.r1[must], dpred.r2[must])
+    if kick.any():
+        probs[kick] = np.column_stack(
+            [np.zeros(kick.sum()), pf[kick], np.zeros(kick.sum()), np.zeros(kick.sum()), 1 - pf[kick]]
+        )
+        mu[kick] = 4
+    return probs, mu
 
-    has_dp = np.array([k is not None and k in t.dp for k in key])
-    valid = has_dp & ~np.isnan(secs) & (di >= 0)
-    # scrimmage rows, in groups that share the rules, possession and score
-    pos_in_scrim = np.full(n, -1, dtype=np.intp)
+
+def _ot_value_scrimmage(out: np.ndarray, x: _OtState, valid: np.ndarray, scrim: np.ndarray, st: dict) -> None:
+    """Value the scrimmage rows in place, in groups that share the rules, possession and score."""
+    t = _tables()
+    probs, mu = _ot_scrimmage_outcomes(x, st["season"], scrim)
+    pos_in_scrim = np.full(out.size, -1, dtype=np.intp)
     pos_in_scrim[scrim] = np.arange(scrim.size)
-    sc_rows = np.flatnonzero(valid & (kind == "scrimmage"))
     groups: dict[tuple[str, int, int], list[int]] = {}
-    for i in sc_rows:
-        groups.setdefault((key[i], int(p[i]), int(di[i])), []).append(int(i))
+    for i in np.flatnonzero(valid & (x.kind == "scrimmage")):
+        groups.setdefault((x.key[i], int(x.p[i]), int(x.di[i])), []).append(int(i))
     for (k, pp, dd_), rows in groups.items():
         for start in range(0, len(rows), 2000):  # bound the [rows x time nodes] matrices
             i = np.array(rows[start : start + 2000])
             q = t.dp[k]
             ii = pos_in_scrim[i]
-            out[i] = _ot_rows_scrimmage(q, rule[i[0]], pp, dd_, secs[i], s[i], probs[ii], mu[ii])
+            out[i] = _ot_rows_scrimmage(q, x.rule[i[0]], pp, dd_, x.secs[i], x.s[i], probs[ii], mu[ii])
             # The offense can always kick a field goal instead: on 4th down that is the usual
             # choice, and with a play or two left it is the choice on any down. Never go below it.
-            kk = i[~np.isnan(p_fg[i]) & ((down[i] == 4) | (secs[i] <= 12))]
+            kk = i[~np.isnan(x.p_fg[i]) & ((x.down[i] == 4) | (x.secs[i] <= 12))]
             if kk.size > 0:
                 m = kk.size
-                kick_probs = np.column_stack([np.zeros(m), p_fg[kk], np.zeros(m), np.zeros(m), 1 - p_fg[kk]])
-                kick_val = _ot_rows_scrimmage(q, rule[i[0]], pp, dd_, secs[kk], s[kk], kick_probs, np.full((m, 5), 4.0))
+                kick_probs = np.column_stack([np.zeros(m), x.p_fg[kk], np.zeros(m), np.zeros(m), 1 - x.p_fg[kk]])
+                kick_val = _ot_rows_scrimmage(
+                    q, x.rule[i[0]], pp, dd_, x.secs[kk], x.s[kk], kick_probs, np.full((m, 5), 4.0)
+                )
                 out[kk] = np.maximum(out[kk], kick_val)
-    for i in np.flatnonzero(valid & np.isin(kind, ("pat", "twopt"))):
-        q = t.dp[key[i]]
-        add = 1.0 if kind[i] == "pat" else 2.0
-        pm = st["p_make"][i] if kind[i] == "pat" else float(_two_point_prob(yardline[i : i + 1])[0])
+
+
+def _ot_wp_states(st: dict[str, np.ndarray], use_spread: bool) -> np.ndarray:
+    """``ot_wp_states()``: overtime WP of the team with the ball for each state in ``st``.
+
+    ``st`` holds equal-length arrays: season, post (bool), kind ("scrimmage", "kickoff", "pat",
+    "twopt" or None), yardline_100, down, ydstogo, secs, d, spread, phase, p_make, p_fg.
+    """
+    t = _tables()
+    n = st["season"].size
+    out = np.full(n, np.nan)
+    if n == 0:
+        return out
+    x = _ot_sanitize(st, use_spread)
+    has_dp = np.array([k is not None and k in t.dp for k in x.key])
+    valid = has_dp & ~np.isnan(x.secs) & (x.di >= 0)
+    _ot_value_scrimmage(out, x, valid, np.flatnonzero(x.kind == "scrimmage"), st)
+    for i in np.flatnonzero(valid & np.isin(x.kind, ("pat", "twopt"))):
+        q = t.dp[x.key[i]]
+        add = 1.0 if x.kind[i] == "pat" else 2.0
+        pm = st["p_make"][i] if x.kind[i] == "pat" else float(_two_point_prob(x.yardline[i : i + 1])[0])
         d = float(st["d"][i])
-        out[i] = pm * _ot_row_post_score(q, rule[i], int(p[i]), d + add, secs[i], s[i]) + (1 - pm) * _ot_row_post_score(
-            q, rule[i], int(p[i]), d, secs[i], s[i]
-        )
+        made = _ot_row_post_score(q, x.rule[i], int(x.p[i]), d + add, x.secs[i], x.s[i])
+        missed = _ot_row_post_score(q, x.rule[i], int(x.p[i]), d, x.secs[i], x.s[i])
+        out[i] = pm * made + (1 - pm) * missed
     return out
 
 
@@ -754,6 +792,25 @@ def _is_post(df: pl.DataFrame, season: np.ndarray) -> np.ndarray:
     return _ot_season_type(df["game_id"], season) == "POST"
 
 
+def _calculator_post_and_phase(df: pl.DataFrame, rows: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """The calculator's season type (``season_type``, else the ``game_id`` week, else regular season) and
+    possession number (``ot_possession``, else from ``game_id`` and ``drive``, else NaN) of ``rows``."""
+    n = rows.size
+    if "season_type" in df.columns:
+        post = (df["season_type"].cast(pl.Utf8).str.to_uppercase() == "POST").fill_null(False).to_numpy()[rows]
+    elif "game_id" in df.columns:
+        post = _ot_season_type(df["game_id"], _f64(df, "season"))[rows] == "POST"
+    else:
+        post = np.zeros(n, dtype=bool)
+    if "ot_possession" in df.columns:
+        phase = _f64(df, "ot_possession")[rows]
+    elif "game_id" in df.columns and "drive" in df.columns:
+        phase = ot_possession_number(df, prefer_fixed_drive=True)[rows]
+    else:
+        phase = np.full(n, np.nan)
+    return post, phase
+
+
 def ot_calculator_win_probability(df: pl.DataFrame) -> Optional[tuple[np.ndarray, np.ndarray, np.ndarray]]:
     """Overtime rows of ``calculate_win_probability()`` (``calculate_ot_win_probability()``).
 
@@ -783,18 +840,7 @@ def ot_calculator_win_probability(df: pl.DataFrame) -> Optional[tuple[np.ndarray
         raise ValueError("calculate_win_probability needs a season column to value overtime rows.")
     n = rows.size
     season = _f64(df, "season")[rows]
-    if "season_type" in df.columns:
-        post = (df["season_type"].cast(pl.Utf8).str.to_uppercase() == "POST").fill_null(False).to_numpy()[rows]
-    elif "game_id" in df.columns:
-        post = _ot_season_type(df["game_id"], _f64(df, "season"))[rows] == "POST"
-    else:
-        post = np.zeros(n, dtype=bool)
-    if "ot_possession" in df.columns:
-        phase = _f64(df, "ot_possession")[rows]
-    elif "game_id" in df.columns and "drive" in df.columns:
-        phase = ot_possession_number(df, prefer_fixed_drive=True)[rows]
-    else:
-        phase = np.full(n, np.nan)
+    post, phase = _calculator_post_and_phase(df, rows)
     down = _f64(df, "down")[rows]
     has_team = df["posteam"].is_not_null().to_numpy()[rows] if "posteam" in df.columns else np.zeros(n, dtype=bool)
     no_poss = np.isnan(phase) & ~np.isnan(down) & has_team
@@ -810,6 +856,7 @@ def ot_calculator_win_probability(df: pl.DataFrame) -> Optional[tuple[np.ndarray
     if "spread_line" in df.columns and "posteam" in df.columns and "home_team" in df.columns:
         home = (df["posteam"].cast(pl.Utf8) == df["home_team"].cast(pl.Utf8)).to_numpy().astype(float)[rows]
         spread_line = _f64(df, "spread_line")[rows]
+        # R: fifelse(home == 1, 1, -1) * spread_line, so an unknown home team leaves no spread
         spread = np.where(has_team & ~np.isnan(home), np.where(home == 1, spread_line, -spread_line), np.nan)
     else:
         spread = np.full(n, np.nan)
