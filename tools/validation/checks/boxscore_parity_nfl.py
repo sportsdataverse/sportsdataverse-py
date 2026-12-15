@@ -248,8 +248,8 @@ def measure(gop: pl.DataFrame, espn: pl.DataFrame, nflverse: pl.DataFrame | None
 
     Returns:
         ``reference``, ``stat``, ``season``, ``n`` (joined team-games with the
-        reference value present), ``exact_pct`` (null when ``n`` is 0) and
-        ``joined_pct``; every season GoP has gets a row per stat.
+        reference value present), ``exact_pct`` (null when ``n`` is 0),
+        ``joined_n`` (GoP team-games) and ``joined_pct``; every season GoP has gets a row per stat.
     """
     # A re-scraped game can repeat in a release; one row per key (the last file
     # read, files sorted) keeps the left join from duplicating GoP rows. The
@@ -281,7 +281,7 @@ def measure(gop: pl.DataFrame, espn: pl.DataFrame, nflverse: pl.DataFrame | None
         )
     rows = []
     for ref, (frame, joined, idx) in refs.items():
-        per_season = frame.group_by("season").agg(team_games=pl.len(), joined_pct=100.0 * joined.sum() / pl.len())
+        per_season = frame.group_by("season").agg(joined_n=pl.len(), joined_pct=100.0 * joined.sum() / pl.len())
         for stat, pair in STATS.items():
             theirs = pair[idx]
             if theirs is None or stat not in frame.columns or theirs not in frame.columns:
@@ -301,7 +301,7 @@ def measure(gop: pl.DataFrame, espn: pl.DataFrame, nflverse: pl.DataFrame | None
             )
     if not rows:
         return pl.DataFrame()
-    return pl.concat(rows).select("reference", "stat", "season", "n", "exact_pct", "joined_pct")
+    return pl.concat(rows).select("reference", "stat", "season", "n", "exact_pct", "joined_n", "joined_pct")
 
 
 def _measure_frame(frame: pl.DataFrame) -> pl.DataFrame:
@@ -338,7 +338,11 @@ def run(dataset: str, frame: pl.DataFrame, ctx: CheckContext) -> list[Finding]:
     opens its drift issue on this check's WARNs), and a
     floor whose grade could not be measured for a season present in ``frame``
     (say ``adv_passing`` is absent) is a WARN, not a silent pass; so is a floor
-    season after the frame's first season that has no rows at all.
+    season after the frame's first season that has no rows at all, and a season
+    in ``frame`` that has no floors yet (measure it with ``--refresh``). Every
+    graded (reference, stat, metric) also gets one INFO finding, its platform
+    gate: the season nearest failing, its rate, floor and tolerance
+    (:func:`~tools.validation.checks._parity_floors.grade`).
 
     Args:
         dataset: Registered dataset name; only ``nfl_espn_adv_team`` is graded.
@@ -348,7 +352,9 @@ def run(dataset: str, frame: pl.DataFrame, ctx: CheckContext) -> list[Finding]:
 
     Returns:
         One WARN per (reference, stat, season, metric) below floor minus
-        tolerance or not measured; one WARN when the check was skipped.
+        tolerance or not measured, per floor season missing from ``frame`` and
+        per ``frame`` season without floors; one INFO gate per (reference,
+        stat, metric); one WARN alone when the check was skipped.
 
     Example:
         Run over the registered dataset::

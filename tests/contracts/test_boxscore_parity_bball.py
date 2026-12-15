@@ -7,7 +7,6 @@ Real fixtures: a few games per league cut from the published releases (see
 from __future__ import annotations
 
 import json
-from datetime import timedelta
 import shutil
 from pathlib import Path
 
@@ -18,6 +17,7 @@ from polars.testing import assert_frame_equal
 from sportsdataverse.nba.nba_game_page import game_page_tables
 from sportsdataverse.validation.findings import CheckContext, Severity
 from tools.validation.checks import boxscore_parity_bball as bb
+from tools.validation.checks._parity_floors import METRICS, band, grade, refresh
 
 FIX = Path(__file__).parent / "fixtures" / "bball_box_parity"
 DATASETS = {lg: ds for ds, lg in bb.LEAGUES.items()}
@@ -174,28 +174,133 @@ def test_the_cron_runs_gates_and_ingests_these_datasets():
         assert f"'{dataset}'" in cron  # the drift issue reads its findings
         assert f'"{dataset} {league} ${{{league.upper()}_AVAILABLE}}"' in cron  # the platform ingest
     assert '"nfl_espn_adv_team nfl ${NFL_BOX_AVAILABLE}"' in cron
-    assert "name: .locator.gate" in cron
+    assert "-f tools/validation/platform_run.jq" in cron
 
 
-def test_a_completed_season_keeps_the_plain_tolerance(wired, monkeypatch):
-    """A completed season grades the same sampled games every run: no standard-error widening there.
+def _floors_at(league: str, ref: str, stat: str, rate: float, n: int) -> dict:
+    """One exact floor for the fixture's season, measured on ``n`` rows."""
+    return {
+        "sample_every": bb.SAMPLE_EVERY[league],
+        "exact": {ref: {stat: {"2026": rate}}},
+        "n": {"exact": {ref: {stat: {"2026": n}}}},
+    }
 
-    MBB 2026 is over (its newest box is 2026-04), so a rate 2.5 points under its floor fires even at
-    n = 4, where 3 standard errors would be a 67-point band; the same season in progress does not.
+
+def test_the_same_rows_keep_the_plain_tolerance(wired):
+    """A season graded on its floor's own rows (a completed season) gets exactly 2pp, never a wider band.
+
+    MBB assisted_fgm on the fixture: 4 team rows at 25%. A floor 2.5 points above it on the same
+    4 rows fires; measured on other rows (a season that grew), 3 standard errors cover it.
     """
     frame = wired("mbb")
     (exact, _) = _rates("mbb")[("espn_team", "assisted_fgm")]
-    floors = {"sample_every": bb.SAMPLE_EVERY["mbb"], "exact": {"espn_team": {"assisted_fgm": {"2026": exact + 2.5}}}}
-    bb.floor_path("mbb_espn_pbp").write_text(json.dumps(floors), encoding="utf-8")
+    path = bb.floor_path("mbb_espn_pbp")
+    path.write_text(
+        json.dumps(_floors_at("mbb", "espn_team", "assisted_fgm", exact + 2.5, 4)),
+        encoding="utf-8",
+    )
     findings = bb.run("mbb_espn_pbp", frame, _ctx("mbb"))
     assert [(f.locator["stat"], "regressed" in f.message) for f in _warns(findings)] == [("assisted_fgm", True)]
     assert [f.locator["tolerance_pp"] for f in findings if f.severity == Severity.INFO] == [bb.DEFAULT_TOLERANCE_PP]
-    monkeypatch.setattr(bb, "in_progress", lambda team_box, today=None: frozenset({"2026"}))
+    path.write_text(
+        json.dumps(_floors_at("mbb", "espn_team", "assisted_fgm", exact + 2.5, 2)),
+        encoding="utf-8",
+    )
     assert _warns(bb.run("mbb_espn_pbp", frame, _ctx("mbb"))) == []
 
 
-def test_in_progress_reads_the_newest_game_date():
-    team_box = _fixture("wbb")["team_box"]
-    newest = team_box["game_date"].max()
-    assert bb.in_progress(team_box, today=newest + timedelta(days=bb.IN_PROGRESS_DAYS)) == {"2026"}
-    assert bb.in_progress(team_box, today=newest + timedelta(days=bb.IN_PROGRESS_DAYS + 1)) == frozenset()
+def _graded(rate: float, n: int, *, floor: float, n_floor: int, metric: str = "exact"):
+    """``grade`` of one rate against one floor, as ``boxscore_parity_bball`` grades (z = SAMPLING_Z)."""
+    col, rows = METRICS[metric]
+    other = "joined" if metric == "exact" else "exact"
+    measured = pl.DataFrame(
+        {
+            "reference": ["espn_team"],
+            "stat": ["assisted_fgm"],
+            "season": [2027],
+            col: [rate],
+            rows: [n],
+            METRICS[other][0]: [100.0],
+            METRICS[other][1]: [10_000],
+        }
+    )
+    floors = {metric: {"espn_team": {"assisted_fgm": {"2027": floor}}}}
+    floors["n"] = {metric: {"espn_team": {"assisted_fgm": {"2027": n_floor}}}}
+    return grade("t", "d", "mbb", {"2027"}, floors, measured, 2.0, z=bb.SAMPLING_Z)
+
+
+def test_a_floor_from_a_partial_season_is_graded_on_the_move_between_samples():
+    """Floor at 240 rows, graded at 600: noise passes, a real drop fires.
+
+    sd of the move at p = 0.99 is 100 * sqrt(.99 * .01 * (1/240 - 1/600)) = 0.50 points, so the band is
+    2 points: a 1-point dip passes, a 5-point drop fires. At p = 0.78 the sd is 2.07 points (band
+    6.2): a 3-point dip, inside the noise of 360 new team-games, passes.
+    """
+    assert _warns(_graded(98.0, 600, floor=99.0, n_floor=240)) == []
+    (warn,) = _warns(_graded(94.0, 600, floor=99.0, n_floor=240))
+    assert warn.locator["metric"] == "exact" and "tolerance 2.0pp" in warn.message
+    assert _warns(_graded(75.0, 600, floor=78.0, n_floor=240)) == []
+    assert band(78.0, 240, 600, 2.0, 3.0) == pytest.approx(6.2, abs=0.01)
+    assert band(78.0, 600, 600, 2.0, 3.0) == 2.0  # the same rows: exactly the plain tolerance
+
+
+def test_joined_is_banded_on_its_own_rows():
+    """joined reads joined_n (ESPN's rows), not exact's n: here the same rows, so 2pp and a WARN."""
+    (warn,) = _warns(_graded(97.0, 600, floor=99.5, n_floor=600, metric="joined"))
+    assert warn.locator["metric"] == "joined" and "tolerance 2.0pp" in warn.message
+
+
+def test_a_sampled_game_missing_from_the_pbp_is_a_join_miss(wired):
+    """ESPN's sampled team box drives joined: a game the pbp lacks costs its two team rows."""
+    frame = wired("nba")
+    data = _fixture("nba")
+    gone = int(frame["game_id"].max())
+    pbp = frame.filter(pl.col("game_id") != gone)
+    team, player = bb.gop_splits(pbp, data["player_box"], "nba")
+    m = bb.measure(team, player, data["team_box"], data["player_box"])
+    rates = {(r["reference"], r["stat"]): (r["joined_pct"], r["joined_n"]) for r in m.to_dicts()}
+    assert rates[("espn_team", "points")] == (50.0, 4)
+    assert rates[("espn_player", "points")][0] < 100.0
+
+
+def test_a_non_integer_box_value_raises():
+    data = _fixture("wnba")
+    team, player = bb.gop_splits(_projected(data["pbp"], "wnba"), data["player_box"], "wnba")
+    # one assists value ESPN wrote as text: the Int64 cast would make it a silent null
+    text = pl.when(pl.int_range(pl.len()) == 0).then(pl.lit("n/a")).otherwise(pl.col("assists").cast(pl.String))
+    box = data["team_box"].with_columns(text.alias("assists"))
+    with pytest.raises(ValueError, match="assists"):
+        bb.measure(team, player, box, None)
+
+
+def test_the_player_box_must_share_the_pbps_game_id_dtype():
+    data = _fixture("wbb")
+    with pytest.raises(TypeError, match="game_id"):
+        bb.gop_splits(
+            _projected(data["pbp"], "wbb"),
+            data["player_box"].with_columns(pl.col("game_id").cast(pl.Int64)),
+            "wbb",
+        )
+
+
+def test_refresh_stores_the_rows_and_a_new_count_is_not_worse(tmp_path):
+    path = tmp_path / "floors.json"
+    measured = pl.DataFrame(
+        {
+            "reference": ["espn_team"],
+            "stat": ["fga"],
+            "season": [2027],
+            "n": [240],
+            "exact_pct": [99.0],
+            "joined_n": [242],
+            "joined_pct": [100.0],
+        }
+    )
+    assert refresh("d", measured, path, 2.0) == 0
+    stored = json.loads(path.read_text(encoding="utf-8"))
+    assert stored["n"] == {
+        "exact": {"espn_team": {"fga": {"2027": 240}}},
+        "joined": {"espn_team": {"fga": {"2027": 242}}},
+    }
+    assert refresh("d", measured.with_columns(n=pl.lit(230), joined_n=pl.lit(230)), path, 2.0) == 0
+    assert refresh("d", measured.with_columns(exact_pct=pl.lit(98.0)), path, 2.0) == 3  # a lower floor still refused

@@ -49,19 +49,26 @@ sampled stays sampled as the season grows), so the weekly cron stays within a
 few minutes: the two split functions take 0.13-0.38 s a game (about 2,070
 graded games, 9 minutes on a loaded desktop). The floors file records the
 sample rule it was measured with, and :func:`run` refuses floors measured under
-another one. Because the sample is fixed by ``game_id``, a completed season
-grades the same games every run and keeps the plain :data:`DEFAULT_TOLERANCE_PP`.
-Only a season still in progress (:func:`in_progress`: its newest boxed game is at
-most :data:`IN_PROGRESS_DAYS` old) adds sampled games between runs and so moves
-on sampling noise alone; there a rate may also sit :data:`SAMPLING_Z` standard
-errors under its floor, whichever is wider (an 8 point band for the in-progress
-college ``assisted_fgm`` rates on 2026-12-15, 2 points for the near-100% ones).
+another one.
+
+Tolerance: the floors file stores the rows behind each floor (``n``). A season
+graded on the same rows as its floor (a completed season: the sample is fixed by
+``game_id``) keeps exactly :data:`DEFAULT_TOLERANCE_PP`. A season whose rows
+changed since (one still in progress, or a floor measured on a partial season)
+moves by sampling noise alone, so its rate may also sit :data:`SAMPLING_Z`
+standard errors of the floor-to-now move under its floor, whichever is wider:
+``100 * sqrt(p(1-p) * |1/n_floor - 1/n_now|)``, derived in
+:mod:`tools.validation.checks._parity_floors`. That band is wide only for the
+noisy college ``assisted_fgm`` rates (about 6 points from 240 to 600 team-games
+at 78%, so a 5-point drop there needs the season's rows to settle, or a refresh,
+to show); the near-100% rates keep 2 points.
 
 Two rates are graded per (reference, stat, season) against committed floors
-measured from the current published data, as in ``boxscore_parity_nfl``:
-``exact`` (share of joined rows where GoP equals ESPN) and ``joined`` (share of
-GoP's team rows found in ESPN's team box, and of ESPN's played player rows found
-in GoP's player splits). Refresh the floors with::
+measured from the current published data, as in ``boxscore_parity_nfl``, both
+over ESPN's rows of the sampled games (its teams, and its players who played):
+``exact`` (share where GoP's count equals ESPN's; a row GoP lacks is a miss) and
+``joined`` (share GoP has at all: a sampled game missing from the pbp, or whose
+splits came back empty, is a miss). Refresh the floors with::
 
     python -m tools.validation.checks.boxscore_parity_bball --refresh nba_espn_pbp
 
@@ -72,7 +79,6 @@ lower or remove a floor is refused until rerun with ``--accept-worse``.
 from __future__ import annotations
 
 import argparse
-import datetime
 import glob
 import json
 import os
@@ -92,10 +98,8 @@ LEAGUES = {"nba_espn_pbp": "nba", "wnba_espn_pbp": "wnba", "mbb_espn_pbp": "mbb"
 #: Grade the games whose ``game_id`` is a multiple of this (1: every game).
 SAMPLE_EVERY = {"nba": 3, "wnba": 1, "mbb": 20, "wbb": 20}
 DEFAULT_TOLERANCE_PP = 2.0
-#: In an in-progress season a rate may also sit this many standard errors under its floor.
+#: When a rate's rows changed since its floor, it may also sit this many standard errors of the move under it.
 SAMPLING_Z = 3.0
-#: A season whose newest boxed game is at most this many days old is still in progress.
-IN_PROGRESS_DAYS = 14
 ROOT = "${SDV_VALIDATION_BBALL_DATA_ROOT}"
 _FLOOR_DIR = Path(__file__).parent / "parity_floors"
 _TEAM_KEY = ["game_id", "team_id"]
@@ -216,6 +220,7 @@ def gop_splits(pbp: pl.DataFrame, player_box: pl.DataFrame | None, league: str) 
     """
     boxes = {}
     if player_box is not None:
+        _same_dtypes(pbp, player_box, ["game_id"])  # the lookup below is by game_id value
         boxes = {k[0]: v for k, v in player_box.partition_by("game_id", as_dict=True).items()}
     teams, players = [], []
     for (game_id,), plays in pbp.partition_by("game_id", as_dict=True, maintain_order=True).items():
@@ -237,26 +242,32 @@ def _same_dtypes(left: pl.DataFrame, right: pl.DataFrame, keys: list[str]) -> No
             raise TypeError(f"join key {k!r}: {left.schema[k]} vs {right.schema[k]}")
 
 
-def _rates(ref: str, gop: pl.DataFrame, espn: pl.DataFrame, key: list[str], *, from_espn: bool) -> list[pl.DataFrame]:
-    """Exact and joined rates per (stat, season) of one reference.
+def _rates(ref: str, gop: pl.DataFrame, espn: pl.DataFrame, key: list[str]) -> list[pl.DataFrame]:
+    """Exact and joined rates per (stat, season) of one reference, driven by ESPN's sampled box rows.
 
-    ``joined`` is the share of the driving side's rows found on the other: GoP's team rows for the
-    team box (each game's two teams), ESPN's played player rows for the player box (a boxed player
-    the splits lost is a miss; GoP's rows all come from the box, so the other direction is moot).
+    ``joined`` is the share of ESPN's rows (the sampled games' teams, or their players who played)
+    that GoP has: a game missing from the pbp, or one whose splits came back empty, is a miss.
+
+    Raises:
+        ValueError: If an ESPN box value is not an integer (the cast would turn it into a null and
+            drop it from the rates without a word).
     """
     stats = STATS[ref]
-    mine = gop.select(*key, *[c(g).alias(s) for s, (g, _) in stats.items()], season=c("season").cast(pl.Int64))
-    theirs = espn.select(
-        *key,
-        *[c(e).cast(pl.Int64, strict=False).alias(f"espn_{s}") for s, (_, e) in stats.items()],
-        season=c("season").cast(pl.Int64),
-    )
+    mine = gop.select(*key, *[c(g).alias(s) for s, (g, _) in stats.items()])
+    as_int = {f"espn_{s}": c(e).cast(pl.Int64, strict=False) for s, (_, e) in stats.items()}
+    bad = espn.select(
+        *[(x.is_null() & c(e).is_not_null()).sum().alias(e) for x, (_, e) in zip(as_int.values(), stats.values())]
+    ).row(0, named=True)
+    if any(bad.values()):
+        raise ValueError(f"{ref}: ESPN box values that are not integers: { {k: v for k, v in bad.items() if v} }")
+    theirs = espn.select(*key, season=c("season").cast(pl.Int64), **as_int)
     _same_dtypes(mine, theirs, key)
     # A re-scraped game can repeat in a release: one row per key keeps the join 1:1.
     mine, theirs = (f.unique(key, keep="last", maintain_order=True) for f in (mine, theirs))
-    left, right = (theirs, mine.drop("season")) if from_espn else (mine, theirs.drop("season"))
-    joined = left.join(right.with_columns(__other=pl.lit(True)), on=key, how="left")
-    per_season = joined.group_by("season").agg(joined_pct=100.0 * c("__other").fill_null(False).sum() / pl.len())
+    joined = theirs.join(mine.with_columns(__gop=pl.lit(True)), on=key, how="left")
+    per_season = joined.group_by("season").agg(
+        joined_n=pl.len(), joined_pct=100.0 * c("__gop").fill_null(False).sum() / pl.len()
+    )
     out = []
     for stat in stats:
         rates = (
@@ -279,46 +290,30 @@ def measure(
     """Exact and joined rates per (reference, stat, season) of the graded games.
 
     Args:
-        team: GoP team split rows (:func:`gop_splits`); its games are the graded ones.
+        team: GoP team split rows (:func:`gop_splits`).
         player: GoP player split rows (:func:`gop_splits`).
-        team_box: ESPN's team box, or None to skip ``espn_team``.
-        player_box: ESPN's player box, or None to skip ``espn_player``.
+        team_box: ESPN's team box of the graded games (:func:`sample`), or None to skip ``espn_team``.
+        player_box: ESPN's player box of the graded games, or None to skip ``espn_player``.
 
     Returns:
-        ``reference``, ``stat``, ``season``, ``n`` (joined rows with the ESPN value present),
-        ``exact_pct`` (null when ``n`` is 0) and ``joined_pct``.
+        ``reference``, ``stat``, ``season``, ``n`` (ESPN rows with the value present),
+        ``exact_pct`` (null when ``n`` is 0; a row GoP lacks is a miss), ``joined_n`` (ESPN rows)
+        and ``joined_pct``.
     """
     parts = []
-    if team_box is not None and team.height:
-        parts += _rates("espn_team", team, team_box, _TEAM_KEY, from_espn=False)
-    if player_box is not None and team.height:
-        # the players who played in a graded game: a DNP's zeros would match trivially
-        played = player_box.filter(c("did_not_play").fill_null(False) == False).join(  # noqa: E712
-            team.select(c("game_id").cast(player_box.schema["game_id"])).unique(), on="game_id", how="semi"
-        )
-        parts += _rates("espn_player", player, played, _PLAYER_KEY, from_espn=True)
+    if team_box is not None and team_box.height:
+        parts += _rates("espn_team", team, team_box, _TEAM_KEY)
+    if player_box is not None and player_box.height:
+        # the players who played: a DNP's zeros would match trivially
+        played = player_box.filter(c("did_not_play").fill_null(False) == False)  # noqa: E712
+        parts += _rates("espn_player", player, played, _PLAYER_KEY)
     if not parts:
         return pl.DataFrame()
     return (
         pl.concat(parts)
-        .select("reference", "stat", "season", "n", "exact_pct", "joined_pct")
+        .select("reference", "stat", "season", "n", "exact_pct", "joined_n", "joined_pct")
         .sort("reference", "stat", "season")
     )
-
-
-def in_progress(team_box: pl.DataFrame, today: datetime.date | None = None) -> frozenset[str]:
-    """The seasons still in progress: their newest ``game_date`` is at most :data:`IN_PROGRESS_DAYS` old.
-
-    Args:
-        team_box: ESPN team box rows (``season``, ``game_date``).
-        today: The reference date (default: today, UTC).
-
-    Returns:
-        The in-progress seasons, as strings.
-    """
-    today = today or datetime.datetime.now(datetime.timezone.utc).date()
-    last = team_box.group_by("season").agg(c("game_date").cast(pl.Date).max())
-    return frozenset(str(s) for s, d in last.iter_rows() if d is not None and (today - d).days <= IN_PROGRESS_DAYS)
 
 
 def measure_frame(pbp: pl.DataFrame, league: str) -> pl.DataFrame:
@@ -337,7 +332,8 @@ def measure_frame(pbp: pl.DataFrame, league: str) -> pl.DataFrame:
     if team_box is None and player_box is None:
         return pl.DataFrame()
     team, player = gop_splits(sample(pbp, league), player_box, league)
-    return measure(team, player, team_box, player_box)
+    graded = [None if box is None else sample(box, league) for box in (team_box, player_box)]
+    return measure(team, player, *graded)
 
 
 def run(dataset: str, frame: pl.DataFrame, ctx: CheckContext) -> list[Finding]:
@@ -388,9 +384,7 @@ def run(dataset: str, frame: pl.DataFrame, ctx: CheckContext) -> list[Finding]:
         return skipped("nothing measured (no plays, or no ESPN team_box / player_box under the data root)")
     tol = ctx.thresholds.get("boxscore_parity_tolerance_pp", DEFAULT_TOLERANCE_PP)
     seasons = {str(s) for s in frame.get_column("season").unique().to_list()}
-    team_box = read_box(league, "team_box", sorted(int(s) for s in seasons))
-    noisy = in_progress(team_box) if team_box is not None else frozenset()
-    return grade(CHECK, dataset, ctx.domain, seasons, floors, measured, tol, z=SAMPLING_Z, noisy=noisy)
+    return grade(CHECK, dataset, ctx.domain, seasons, floors, measured, tol, z=SAMPLING_Z)
 
 
 def main(argv: list[str] | None = None) -> int:

@@ -502,10 +502,10 @@ jobs:
       # Ingest one platform run per validated dataset (exemplar CI run-ingest;
       # payload contract: sdv-web frontend/SETUP-platform.md). Each of the six
       # harness checks maps to one gate: observed = ERROR-finding count for
-      # that check, threshold 0, comparison lte. The box-parity datasets add a
-      # gate per (reference, stat) and per (reference, stat):joined from their
-      # check's INFO findings (observed: the worst graded season's rate, threshold:
-      # its floor minus the tolerance, comparison gte). Skips a dataset whose release
+      # that check, threshold 0, comparison lte; the payload, the WARN-count
+      # gates of the box-parity checks and their per-(reference, stat) rate gates
+      # are built by tools/validation/platform_run.jq (documented and tested
+      # there). Skips a dataset whose release
       # download was unavailable (an empty findings file would read as a
       # perfect run), skips entirely when the org secret is absent (forks),
       # and never fails the cron on ingest errors.
@@ -547,37 +547,8 @@ jobs:
               --arg run_name "validation-cron ${today}" \
               --arg run_url "${RUN_URL}" \
               --arg repo "${GIT_REPO}" --arg branch "${GIT_BRANCH}" --arg sha "${GIT_SHA}" \
-              --slurpfile findings "findings_${ds}.json" '
-                ($findings[0] // []) as $f
-                | ([$f[] | select(.severity == "error")] | length) as $err
-                | (["schema_contract", "extraction", "numeric_parity", "sweep",
-                    "boundary_leakage", "constant_column"] + [$f[].check] | unique) as $checks
-                | {
-                    model_id: $model_id,
-                    sport: $sport,
-                    run_name: $run_name,
-                    status: (if $err > 0 then "failed" else "completed" end),
-                    metrics: {
-                      findings_total: ($f | length),
-                      findings_error: $err,
-                      findings_warn: ([$f[] | select(.severity == "warn")] | length)
-                    },
-                    gates: ([ $checks[] as $c
-                      | ([$f[] | select(.check == $c and .severity == "error")] | length) as $n
-                      | { name: $c, threshold: 0, observed: $n,
-                          comparison: "lte", passed: ($n == 0) } ]
-                      # Box-parity rate gates: one INFO finding per (reference, stat[, joined]) with
-                      # the worst graded season's rate (actual), its floor (expected) and the
-                      # tolerance; threshold is the floor minus the tolerance the check enforces.
-                      # An unmeasured rate (actual null) is observed 0 and fails.
-                      + [ $f[] | select(.severity == "info" and (.locator.gate? // null) != null)
-                          | ((.expected - .locator.tolerance_pp) * 100 | round / 100) as $t
-                          | { name: .locator.gate, threshold: $t, observed: (.actual // 0),
-                              comparison: "gte", passed: (.actual != null and .actual >= $t) } ]),
-                    artifacts: [ { name: "GitHub Actions run", url: $run_url } ],
-                    git: { repo: $repo, branch: $branch, sha: $sha },
-                    tags: ["validation-cron"]
-                  }') || { echo "::warning::${ds} — could not build ingest payload"; continue; }
+              --slurpfile findings "findings_${ds}.json" \
+              -f tools/validation/platform_run.jq) || { echo "::warning::${ds} — could not build ingest payload"; continue; }
             code=$(curl -sS -o resp_ingest.txt -w '%{http_code}' -X POST "$url" \
               --connect-timeout 10 --max-time 30 \
               -H "Authorization: Bearer ${PLATFORM_INGEST_TOKEN}" \
