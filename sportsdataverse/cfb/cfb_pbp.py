@@ -8192,9 +8192,10 @@ class CFBPlayProcess(object):
             .when(
                 (pl.col("pass") == True)
                 .and_(pl.col("cleaned_text").str.contains(r"(?i)complete to"))
-                .and_(_catch_text.str.contains(r"(?i)for a loss of")),
+                # "for loss of 6 yds" (no "a") is a loss too, as on the rush side
+                .and_(_catch_text.str.contains(r"(?i)for (?:a )?loss of")),
             )
-            .then(-1 * _catch_text.str.extract(r"(?i)for a loss of (\d+)").cast(pl.Int32))
+            .then(-1 * _catch_text.str.extract(r"(?i)for (?:a )?loss of (\d+)").cast(pl.Int32))
             .when(
                 (pl.col("pass") == True)
                 .and_(pl.col("cleaned_text").str.contains(r"(?i)complete to"))

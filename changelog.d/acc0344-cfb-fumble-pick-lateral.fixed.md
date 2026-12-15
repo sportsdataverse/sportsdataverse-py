@@ -3,5 +3,5 @@
   (252740142005: the defense kept the ball). (#1675)
 - **CFB:** a strip-sack typed "Fumble Recovery (Opponent) Touchdown" is a pass and a sack (2 release rows, 2011).
   (#1675)
-- **CFB:** `yds_receiving` reads the catch up to a lateral after it ("lateral to" or "lat. to") or a turnover: about 194
-  release rows 2005-2025 (141 laterals, 53 fumbled catches), 32 of them to null where the catch states no yards. (#1675)
+- **CFB:** `yds_receiving` reads the catch up to a lateral after it ("lateral to", "lat. to") or a turnover, and reads
+  "for loss of N": about 208 release rows 2005-2025 move, 31 to null where the catch states no yards. (#1675)

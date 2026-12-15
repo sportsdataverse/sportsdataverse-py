@@ -88,11 +88,10 @@ def test_strip_sack_returned_for_a_score_is_a_pass_and_a_sack() -> None:
 def test_a_lateral_after_the_catch_is_not_the_receivers_yards() -> None:
     plays = _plays(401757309)  # New Mexico State @ UTEP, 2025
     assert _row(plays, "401757309896", ["completion", "yds_receiving"]) == (True, 12)
-    # the game's other completions, which have no lateral, read as before (pinned from the base pipeline)
+    # the game's other completions, which have no lateral, all read a value
     others = plays.filter((pl.col("completion") == True) & ~pl.col("text").str.contains(r"(?i)\blateral"))
     assert others.height > 10
     assert others["yds_receiving"].null_count() == 0
-    assert _row(plays, "401757309896", ["yds_receiving"]) == (12,)
 
 
 @pytest.mark.parametrize(
