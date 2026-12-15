@@ -17,7 +17,8 @@ booster must have a row in the booster registry.
 
 A script in another repository is cited as `repo` + path + the commit it was read
 at. "Byte-identical" means the bundled file's sha256 equals the GitHub release
-asset's `digest` (checked 2026-10-22).
+asset's `digest` (checked 2026-10-22; the CFB column is checked against a pin of the release on
+every PR and against the release itself nightly, see [Publishing a CFB model](#publishing-a-cfb-model)).
 
 ## Bundled boosters (31)
 
@@ -27,21 +28,22 @@ The trainers live in
 [`cfbfastR-cfb-data`](https://github.com/sportsdataverse/cfbfastR-cfb-data) under
 `python/cfb_model_build/` (read at `14419a885`); that repo's `models/REGISTRY.md`
 holds each model's gates, retrain date and cadence. Each booster here ships a
-`.card.json` beside it.
+`.card.json` beside it, and the same booster, card and gate record are assets of the
+`cfb_model_artifacts` release cfbfastR reads.
 
 | artifact | fitting script | bundled in | release byte-identical |
 |---|---|---|---|
-| `sportsdataverse/cfb/models/ep_model.ubj` | `model_training/train_ep.py` | the 2026-12-01 retrain (#1448) | no (`espn_cfb_model_artifacts` `ep.ubj` is the older 2026-06-18 fit) |
-| `sportsdataverse/cfb/models/wp_spread.ubj` | `model_training/train_wp.py --variant spread` | the 2026-12-01 retrain (#1448) | no (release asset 2026-06-18) |
-| `sportsdataverse/cfb/models/wp_naive.ubj` | `model_training/train_wp.py --variant naive` | the 2026-12-01 retrain (#1448) | no (release asset 2026-06-18) |
-| `sportsdataverse/cfb/models/cfb_cp_model.ubj` | `cpoe/` (`python -m cfb_model_build.cpoe --variant both`, the game-state model) | the 2026-12-01 retrain (#1448) | no |
-| `sportsdataverse/cfb/models/cfb_cp_model_air_yards.ubj` | `cpoe/` (air-yards variant) | the 2026-12-01 retrain (#1448) | no |
-| `sportsdataverse/cfb/models/fd_model.ubj` | `model_training/fourth_down/rebuild_gate.py refit-r3` (gate record `fd_model.gate.json`; registration `models/fourth_down/PREREG_fd_refit_r3.md`) | the 2026-12-02 R3 refit (#1463) | no (`cfb_model_artifacts` carries the previous fit until the bundle is re-synced) |
+| `sportsdataverse/cfb/models/ep_model.ubj` | `model_training/train_ep.py` | the 2026-12-01 retrain (#1448) | yes (`cfb_model_artifacts`, 2026-12-02; `espn_cfb_model_artifacts` `ep.ubj` is the older 2026-06-18 fit) |
+| `sportsdataverse/cfb/models/wp_spread.ubj` | `model_training/train_wp.py --variant spread` | the 2026-12-01 retrain (#1448) | yes (`cfb_model_artifacts`, 2026-12-02) |
+| `sportsdataverse/cfb/models/wp_naive.ubj` | `model_training/train_wp.py --variant naive` | the 2026-12-01 retrain (#1448) | yes (`cfb_model_artifacts`, 2026-12-02) |
+| `sportsdataverse/cfb/models/cfb_cp_model.ubj` | `cpoe/` (`python -m cfb_model_build.cpoe --variant both`, the game-state model) | the 2026-12-01 retrain (#1448) | yes (`cfb_model_artifacts`, 2026-12-02) |
+| `sportsdataverse/cfb/models/cfb_cp_model_air_yards.ubj` | `cpoe/` (air-yards variant) | the 2026-12-01 retrain (#1448) | yes (`cfb_model_artifacts`, 2026-12-02) |
+| `sportsdataverse/cfb/models/fd_model.ubj` | `model_training/fourth_down/rebuild_gate.py refit-r3` (gate record `fd_model.gate.json`; registration `models/fourth_down/PREREG_fd_refit_r3.md`) | the 2026-12-02 R3 refit (#1463) | yes (`cfb_model_artifacts`, 2026-12-03) |
 | `sportsdataverse/cfb/models/fg_model.ubj` | `model_training/train_fg.py` (monotone in distance, `min_child_weight` 5) | the 2026-12-12 refit (#1632) | yes (`cfb_model_artifacts`, 2026-12-12) |
 | `sportsdataverse/cfb/models/two_pt_model.ubj` | `model_training/two_pt_gate.py` (gate record `two_pt_model.gate.json`) | the 2026-12-12 refit on every flagged try (#1634) | yes (`cfb_model_artifacts`, 2026-12-12) |
-| `sportsdataverse/cfb/models/xpass_model.ubj` | `model_training/train_xpass.py` | the 2026-12-01 retrain (#1448) | no |
-| `sportsdataverse/cfb/models/qbr_model.ubj` | `model_training/train_qbr.py` (gate record `qbr_model.gate.json`) | the 2026-12-02 refit (#1460) | no (`cfb_model_artifacts` carries the 2026-09-30 fit until the bundle is re-synced) |
-| `sportsdataverse/cfb/models/wp_ot_reach.ubj` | sdv-py `tools/fit_cfb_wp_overtime.py` | refit against the 2026-12-01 WP boosters (#1448) | n/a (bundle only; the card pins the sha256 of the boosters it corrects) |
+| `sportsdataverse/cfb/models/xpass_model.ubj` | `model_training/train_xpass.py` | the 2026-12-01 retrain (#1448) | yes (`cfb_model_artifacts`, 2026-12-02) |
+| `sportsdataverse/cfb/models/qbr_model.ubj` | `model_training/train_qbr.py` (gate record `qbr_model.gate.json`) | the 2026-12-02 refit (#1460) | yes (`cfb_model_artifacts`, 2026-12-03) |
+| `sportsdataverse/cfb/models/wp_ot_reach.ubj` | sdv-py `tools/fit_cfb_wp_overtime.py` | refit against the 2026-12-01 WP boosters (#1448) | yes (`cfb_model_artifacts`, 2026-12-02; fit here, the card pins the sha256 of the boosters it corrects) |
 
 The six boosters of the 2026-12-01 retrain still bundled (EP, both WP variants, xPass and
 the game-state CP model trained on 2004-2026 finals reprocessed with sdv-py `9d7bfe0093`; the
@@ -212,12 +214,46 @@ scripts) closes the gap.
 
 Not cited from package source, so outside the test, but still gaps:
 
-- `cfb_cp_model.card.json` and `cfb_cp_model_air_yards.card.json` carry `training_seasons: null`
-  and `n_training_rows: null`.
 - No NFL or MLB booster ships a card; of the basketball boosters, the four in-game WP models and `wnba_epv.ubj` do (`nba_epv.ubj` and the college EPV boosters ship none).
 - `nfl-data`'s registry lists the NFL QBR fitting script as TODO; the trainer
   named above (`cfb_qbr/qbr_xgb.R`) is the one the 2.7 feature-order fix traced
   the artifact to, not an NFL-trained replacement.
+
+## Publishing a CFB model
+
+The 11 CFB boosters, their cards and gate records (and `cfb_field_position_ep.parquet` and
+`punt_distribution.parquet`) are also assets of the `cfb_model_artifacts` release of
+`sportsdataverse/sportsdataverse-data`, which cfbfastR reads. The release must say what the bundle
+says. `tools/cfb_release_cards.pin.json` pins the release's MANIFEST and cards, and the guard test
+`tests/test_cfb_release_cards.py` (every PR and pre-push) fails when a bundled booster ships no card or
+is not on the release at that sha256; when a card lacks, or disagrees with the MANIFEST on, `features`
+(in order), `n_features`, `objective` or the class count; when a card's top-level `sha256` /
+`booster_sha256` is not its booster's; when a card or gate record differs in content or exists on one
+side only; or when a bundled parquet the release carries has other bytes. Layout alone (CRLF, indent)
+passes. The nightly live-tests workflow runs `tools/cfb_release_cards.py check --live` as its own step,
+so a release that moves away from the pin turns that step red.
+
+A CFB model publish ends in an sdv-py PR that changes the bundle. Before that PR merges:
+
+1. Publish the booster through cfbfastR-cfb-data's `cfb_model_publish`. It uploads the booster and the
+   trainer's card; from here until the sdv-py PR merges, the nightly `check --live` step is red (the
+   release is ahead of the bundle).
+2. Copy the booster, card and gate record into `sportsdataverse/cfb/models/` and commit them. Run
+   `uv run python tools/cfb_release_cards.py check --live`: the booster rows pass; a card row fails
+   when the bundle's card differs from the trainer's card on the release.
+3. Run `uv run python tools/cfb_release_cards.py upload`. This dry run lists the cards and gate records
+   whose bytes differ from the release's MANIFEST, layout-only differences included, so it can list a
+   file `check` passes. It refuses when the release does not serve a bundled booster (go back to step
+   1). The owner then runs `uv run python tools/cfb_release_cards.py upload --publish`, which refuses a
+   bundle with uncommitted changes. It replaces those files with the bundle's, uploads MANIFEST.json
+   last, stamps the timestamp sidecars, re-checks the release and rewrites the pin. If the MANIFEST
+   upload fails, the error names the saved MANIFEST file and the `gh release upload` command that
+   restores it.
+4. If step 3 had nothing to upload, run `uv run python tools/cfb_release_cards.py snapshot` to re-pin.
+   Commit the pin with the bundle change; the guard test then passes, and so does the next nightly.
+
+Never write the pin from the bundle: `snapshot` reads only the live release. It refuses a release
+whose MANIFEST disagrees with its own assets for a file the bundle carries, and warns about the rest.
 
 ## Adding a model
 
