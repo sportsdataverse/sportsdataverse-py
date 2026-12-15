@@ -6466,8 +6466,8 @@
   group: cfb-total-provenance
   finding: R837-2
   file: sportsdataverse/cfb/cfb_pbp.py
-  snippet: 'overUnderAvailable=pl.lit(init["overUnderAvailable"], dtype=pl.Boolean)'
-  mutant: 'overUnderAvailable=pl.lit(True, dtype=pl.Boolean)'
+  snippet: '_required_flag(init["overUnderAvailable"], "overUnderAvailable"), dtype=pl.Boolean'
+  mutant: 'True, dtype=pl.Boolean'
   test: tests/cfb/test_cfb_pbp_offline.py -k "defaulted_total_is_flagged"
   expected: kill
   note: the play column is the per-game record a REPROCESS gate reads; 400869817's plays would claim a market total
@@ -6488,9 +6488,11 @@
   file: sportsdataverse/cfb/cfb_pbp.py
   snippet: '_optional_flag(odds_override.get("overUnderAvailable"), "overUnderAvailable")'
   mutant: 'None'
-  test: tests/cfb/test_cfb_pbp_offline.py -k "defaulted_total_is_flagged"
+  test: tests/cfb/test_cfb_pbp_offline.py -k "flag_is_read_strictly"
   expected: kill
-  note: the persisted overUnderAvailable False would be dropped on the rebuild
+  note: >-
+    a given overUnderAvailable would be dropped and resolved from the total; _LEGACY's "true" on a 55.5
+    total (a market 55.5, as 401628455's ESPN BET line) would read False
 
 - id: cfb-override-home-favorite-read-strictly
   group: cfb-total-provenance
@@ -6512,25 +6514,46 @@
   expected: kill
   note: bool("False") is True, so a defaulted spread persisted as text would read as a market one
 
-- id: cfb-ou-available-missing-is-unknown
+# ACC-2026-0112 replaced R895-1's null: an override without the key resolves, never null.
+- id: cfb-ou-available-missing-is-not-the-spread-flag
   group: cfb-total-provenance
-  finding: R895-1
+  finding: ACC-2026-0112
   file: sportsdataverse/cfb/cfb_pbp.py
   snippet: 'odds_override.get("overUnderAvailable")'
   mutant: 'odds_override.get("overUnderAvailable", odds_override["gameSpreadAvailable"])'
-  test: tests/cfb/test_cfb_pbp_offline.py -k "override_without_the_flag_is_unknown"
+  test: tests/cfb/test_cfb_pbp_offline.py -k "override_without_the_flag_resolves"
   expected: kill
-  note: the cfb-raw / cfb-data overrides fill 55.5 and keep gameSpreadAvailable True; a guess marks 400869817's default total as a market one
+  note: the cfb-raw reprocess fills 55.5 and keeps gameSpreadAvailable True; a guess marks 400869817's default total as a market one
 
-- id: cfb-ou-available-unknown-does-not-warn
+- id: cfb-ou-available-resolve-reads-the-total
   group: cfb-total-provenance
-  finding: R895-1
+  finding: ACC-2026-0112
   file: sportsdataverse/cfb/cfb_pbp.py
-  snippet: 'elif self.overUnderAvailable is False:'
-  mutant: 'elif not self.overUnderAvailable:'
-  test: tests/cfb/test_cfb_pbp_offline.py -k "override_without_the_flag_is_unknown"
+  snippet: 'return bool(spread_available) and math.isfinite(float(total)) and float(total) != _DEFAULT_TOTAL'
+  mutant: 'return bool(spread_available)'
+  test: tests/cfb/test_cfb_pbp_offline.py -k "override_without_the_flag_resolves"
   expected: kill
-  note: an override that does not say (None) is unknown, not a defaulted total; it must not warn
+  note: an override with a market spread and the 55.5 default total (400869817) would call the total a market one
+
+- id: cfb-ou-available-resolve-reads-the-spread
+  group: cfb-total-provenance
+  finding: ACC-2026-0112
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: 'return bool(spread_available) and math.isfinite(float(total)) and float(total) != _DEFAULT_TOTAL'
+  mutant: 'return float(total) != _DEFAULT_TOTAL'
+  test: tests/cfb/test_cfb_pbp_offline.py -k "non_default_total_resolves_with_the_spread_flag"
+  expected: kill
+  note: a game with no market spread would call its total a market one
+
+- id: cfb-ou-available-early-return-carries-the-flags
+  group: cfb-total-provenance
+  finding: ACC-2026-0112
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: "# the game gets no EPA / WP, but its plays still say which line it had (ACC-2026-0112)\n            pbp_txt[\"plays\"] = (\n"
+  mutant: "# mutated\n            pbp_txt[\"plays\"] = pbp_txt[\"plays\"] if True else (\n"
+  test: tests/cfb/test_cfb_pbp_offline.py -k "short_completed_game_carries_the_odds_flags"
+  expected: kill
+  note: a too-few-plays game (322450006; 400548070 in the 2014 release) would publish null odds and null flags
 
 - id: cfb-ou-available-strict-text
   group: cfb-total-provenance
@@ -6587,10 +6610,10 @@
   finding: R895-6
   file: sportsdataverse/cfb/cfb_pbp_fox.py
   snippet: '    "overUnderAvailable": False,'
-  mutant: '    "overUnderAvailable": None,'
+  mutant: '    "overUnderAvailable": True,'
   test: tests/cfb/test_cfb_pbp_fox_offline.py -k "without_odds_has_no_market_total"
   expected: kill
-  note: the neutral pick'em line's 55.5 is the default total; null would call it unknown
+  note: the neutral pick'em line's 55.5 is the default total; True would call it a market one (None now resolves to False)
 
 - id: cfb-ou-available-idmap-override
   group: cfb-total-provenance
@@ -6600,7 +6623,7 @@
   mutant: '"overUnderAvailableX": True,'
   test: tests/football/sources/test_idmap.py -k "market_total_through_the_processor"
   expected: kill
-  note: a failover game's stored closing total would rebuild as unknown
+  note: a failover game's stored closing 55.5 total would rebuild as False (55.5 resolves to the default)
 
 - id: cfb-ou-available-fox-common-override
   group: cfb-total-provenance
@@ -6610,7 +6633,7 @@
   mutant: '"overUnderAvailableX": True,'
   test: tests/nfl/fox_pbp/test_fox_nfl_adapter.py -k "odds_payload_yields_the_closing_line"
   expected: kill
-  note: Fox's six-pack total would rebuild as unknown
+  note: Fox's six-pack total would rebuild from the resolver, which reads a market 55.5 as the default
 
 - id: cfb-ou-available-pandas-missing
   group: cfb-total-provenance
