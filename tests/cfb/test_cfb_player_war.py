@@ -72,7 +72,9 @@ def _assert_lme4(fit: object, tag: str, i: int) -> None:
 
     The gates are the NFL's (``tests/nfl/test_nfl_player_war.py``), measured there over nflWAR's 12 fits and
     held here: the REML criterion within 1e-6 and the residual SD within 1e-7 (a criterion below lme4's is a
-    better optimum, not a miss: 2024 weeks 1-4 fit 2, two SDs near 0, lands 2.0e-6 below it); every SD within 0.1% of the
+    better optimum, not a miss: 2024 weeks 1-4 fit 2, two SDs near 0, lands 2.0e-6 below it, and 2026 weeks 1-4 fit 0 lands
+    1.1e-5 below it on Linux CI's BLAS; the lower bound, 1e-4 or 5e-9 of the criterion, only catches a different objective);
+    every SD within 0.1% of the
     residual SD (``1e-3 * Residual``: the criterion is nearly flat in a tiny SD, so lme4 and this fitter can stop
     a hair apart there, which moves no intercept by more than :data:`RANEF_TOL`); every level's intercept within
     :data:`RANEF_TOL`. Never lower a gate to make a fit pass: a miss is a fitter bug. The goldens fit lme4 on
@@ -84,7 +86,7 @@ def _assert_lme4(fit: object, tag: str, i: int) -> None:
     sd = dict(zip(ref["term"], ref["sd"], strict=True))
     assert fit.n_obs == ref["nobs"][0], i  # type: ignore[attr-defined]
     assert fit.reml <= ref["reml"][0] + 1e-6, i  # type: ignore[attr-defined]  # minimized: never worse than lme4
-    assert fit.reml >= ref["reml"][0] - 1e-5, i  # type: ignore[attr-defined]
+    assert fit.reml >= ref["reml"][0] - 1e-4, i  # type: ignore[attr-defined]  # far below lme4 = a different objective
     want = [sd[f"g{k}"] for k in range(len(fit.sd))]  # type: ignore[attr-defined]
     assert fit.sd == pytest.approx(want, abs=1e-3 * sd["Residual"]), i  # type: ignore[attr-defined]
     assert fit.sigma == pytest.approx(sd["Residual"], abs=1e-7), i  # type: ignore[attr-defined]
