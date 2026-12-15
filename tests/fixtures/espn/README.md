@@ -139,7 +139,6 @@ which keeps every parsed column). `generate.py --schemas` turns each into `schem
 | `season_info_nba.json` | espn_core_v2 `season_info` | nba | <https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2024> |
 | `season_pointer_nba.json` | espn_core_v2 `season_pointer` | nba | <https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/season> |
 | `season_powerindex_nba.json` | espn_core_v2 `season_powerindex` | nba | <https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2024/powerindex> |
-| `season_qbr_week_nfl.json` | espn_core_v2 `season_qbr_week` | nfl | <https://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2024/types/2/weeks/1/qbr/0> |
 | `season_recruits_cfb.json` | espn_core_v2 `season_recruits` | cfb | <https://sports.core.api.espn.com/v2/sports/football/leagues/college-football/seasons/2024/recruits?limit=1000&page=1> |
 | `season_team_nba.json` | espn_core_v2 `season_team` | nba | <https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2024/teams/4> |
 | `season_teams_nba.json` | espn_core_v2 `season_teams` | nba | <https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2024/teams?limit=1000&page=1> |
@@ -286,3 +285,4 @@ after a re-probe in eight leagues. Each URL is the one ESPN's own `$ref` links p
 | `season_qbr_nfl.json` | espn_core_v2 `season_qbr` | nfl | <https://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2025/types/2/groups/9/qbr/0?limit=500>; 28 qualified passers |
 | `athlete_vs_athlete_mlb.json` | espn_core_v2 `athlete_vs_athlete` | mlb | <https://sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/athletes/39832/vsathlete/32081>; Ohtani against Gerrit Cole |
 | `athlete_bio_nba.json` | espn_web_v3 `athlete_bio` | nba | <https://site.web.api.espn.com/apis/common/v3/sports/basketball/nba/athletes/1966/bio>; team history and awards |
+| `season_qbr_week_nfl.json` | espn_core_v2 `season_qbr_week` | nfl | <https://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2024/types/2/weeks/1/qbr/0?limit=500>; re-captured 2026-12-15 whole (32 passers; the 2026-10-07 capture was page 1 of 2) |

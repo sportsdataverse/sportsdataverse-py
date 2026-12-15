@@ -1480,20 +1480,32 @@ def parse_athlete_vs_athlete(payload: Dict, return_as_pandas: bool = False) -> p
 
 @_zero_rows_unless_dict
 def parse_season_qbr(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame:
-    """Parse a Core v2 season ``qbr/{split}`` page into one row per passer and stat.
+    """Parse a Core v2 season or week ``qbr/{split}`` page into one row per passer and stat.
 
     Input: ``items[]``, one per qualified passer: ``athlete`` and ``team`` links and ``splits.categories[].stats[]``
     (``qbr``, ``schedAdjQBR``, ``qbpaa``, the clutch-weighted EPA parts, ...). Output: the
     :func:`parse_athlete_career_stats` rows of every item, with ``team_id`` from the item's team link.
 
+    Warns:
+        UserWarning: the payload is one page of several (``pageCount > 1``), so passers are missing; the
+            wrapper's ``limit`` fetches them.
+
     Args:
-        payload: Raw JSON dict from the ``season_qbr`` wrapper.
+        payload: Raw JSON dict from the ``season_qbr`` or ``season_qbr_week`` wrapper.
         return_as_pandas: Return a ``pandas.DataFrame`` instead of polars.
 
     Returns:
         pl.DataFrame: ``athlete_id``, ``team_id`` and the career-stats columns; zero rows with those columns
         when the page lists no passer.
     """
+    pages = payload.get("pageCount")
+    if type(pages) is int and pages > 1:  # one page of several: passers are missing
+        warnings.warn(
+            f"ESPN returned page {payload.get('pageIndex', '?')} of {pages} ({len(payload.get('items') or [])} of "
+            f"{payload.get('count', '?')} passers); pass the wrapper's limit= to fetch the rest",
+            UserWarning,
+            stacklevel=2,
+        )
     rows = [
         {
             "athlete_id": _ref_id(item.get("athlete"), "athletes"),
@@ -1501,7 +1513,7 @@ def parse_season_qbr(payload: Dict, return_as_pandas: bool = False) -> pl.DataFr
             **row,
             "stat_value": _number(row["stat_value"]),
         }
-        # ponytail: one page only (the wrapper asks for 500; FBS is ~135 passers), no auto-paging.
+        # ponytail: one page, warned above when short (the wrapper asks for 500; FBS is ~135 passers).
         for item in _object_rows(payload.get("items") or [], "parse_season_qbr: items") or []
         for row in _split_stat_rows(item)
     ]
@@ -3290,7 +3302,7 @@ ENDPOINT_PARSERS = {
     "team_leaders": parse_items,
     "rankings": parse_rankings,
     "season_qbr": parse_season_qbr,
-    "season_qbr_week": parse_items,
+    "season_qbr_week": parse_season_qbr,
     "athlete_notes": parse_items,
     "league_notes": parse_items,
     "talentpicks": parse_items,

@@ -673,6 +673,27 @@ def validate_league_keys(apis: List[EspnApi], cfg: "LeaguesConfig") -> None:
                     f"{api.api}.{ep.short}: exclude_leagues names unknown league slug(s) "
                     f"{sorted(set(ep.exclude_leagues) - slugs)} (ESPN slugs such as usa.1, not prefixes)"
                 )
+            for pp in ep.path_params:
+                if pp.required and pp.default is not None:
+                    raise SpecError(f"{api.api}.{ep.short}: required path param {pp.python_name} takes no default")
+                if not pp.required and pp.default is None and not (pp.optional_segment or pp.default_from):
+                    raise SpecError(
+                        f"{api.api}.{ep.short}: optional path param {pp.python_name} needs a default, a default_from "
+                        "or an optional segment (None would reach the URL)"
+                    )
+            for prefix, values in ep.league_defaults.items():
+                for pp in ep.path_params:
+                    if pp.python_name not in values:
+                        continue
+                    if pp.required:
+                        raise SpecError(
+                            f"{api.api}.{ep.short}: league_defaults[{prefix}] sets required path param {pp.python_name}"
+                        )
+                    if values[pp.python_name] is None and not pp.optional_segment:
+                        raise SpecError(
+                            f"{api.api}.{ep.short}: league_defaults[{prefix}] sets path param {pp.python_name} to "
+                            "null, but only an optional segment may be left out"
+                        )
             params = {p.python_name for p in (*ep.query_params, *ep.path_params)}
             for prefix, values in ep.league_defaults.items():
                 if set(values) - params:

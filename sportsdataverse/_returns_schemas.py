@@ -24262,17 +24262,6 @@ SCHEMAS: dict[str, dict[str, pl.DataType]] = {
         "count": pl.Int64,
         "page_count": pl.Int64,
     },
-    "season_qbr_week": {
-        "athlete_$ref": pl.String,
-        "season_$ref": pl.String,
-        "splits_abbreviation": pl.String,
-        "splits_categories": pl.String,
-        "splits_id": pl.Int64,
-        "splits_name": pl.String,
-        "team_$ref": pl.String,
-        "count": pl.Int64,
-        "page_count": pl.Int64,
-    },
     "season_recruits": {"$ref": pl.String, "count": pl.Int64, "page_count": pl.Int64},
     "season_teams": {"$ref": pl.String, "count": pl.Int64, "page_count": pl.Int64},
     "season_type_corrections": {
