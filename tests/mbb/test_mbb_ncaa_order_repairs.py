@@ -444,7 +444,7 @@ def test_rebuilt_score_on_a_wbb_quarter_boundary_dip() -> None:
     assert _dips(on, "home_score_rebuilt", "away_score_rebuilt") == 0
     assert on["score_source"].unique().to_list() == ["rebuilt"]
     assert on.select("home_score_rebuilt", "away_score_rebuilt").row(-1) == (75, 66)  # the line score's totals
-    flagged = on.filter("score_rebuilt_flag")
+    flagged = on.filter(pl.col("score_rebuilt_flag") == True)
     assert flagged.select(
         "period", "clock", "home_score", "away_score", "home_score_rebuilt", "away_score_rebuilt"
     ).rows() == [(2, "00:00", 19, 20, 30, 37)]

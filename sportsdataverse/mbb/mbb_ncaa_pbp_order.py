@@ -249,9 +249,14 @@ def _order_series(rows: list[dict[str, Any]], home: str, away: str, final: tuple
 
     ``home_score_rebuilt``/``away_score_rebuilt`` are the rebuilt score on every game, whether or not it
     reproduces the line score, so they never dip (ACC-2026-0129: the 3,486 released games whose posted score
-    dips). ``score_rebuilt_flag`` marks the rows where they differ from the posted score as
-    ``_posted_score`` reads it. All three are null on a page that parses no shot (the 2009-10 layout,
-    whose rows carry no ``shot_value``), where a rebuild would be 0-0 throughout.
+    dips). They are not reconciled to the line score: a made shot whose event type has no
+    ``_SHOT_VALUES`` entry is not counted, and an extra or missing scoring row carries through (239546
+    rebuilds to 107-73 against a 103-71 line score). ``score_source`` is the game-level signal:
+    ``"rebuilt"`` exactly when the rebuilt final equals the line score. ``score_rebuilt_flag`` marks the
+    rows where the rebuilt pair differs from the posted score as ``_posted_score`` reads it; that is a
+    score error on the page or a same-second ordering difference (a row sorted ahead of the basket its
+    posted score already counts; 3 of 239656's 7 flagged rows). All three are null on a page that
+    parses no shot (no row carries a ``shot_value``), where a rebuild would be 0-0 throughout.
     """
     score, source = _running_score(rows, home, away, final)
     rebuilt = score if source == "rebuilt" else _rebuilt_score(rows, home, away)

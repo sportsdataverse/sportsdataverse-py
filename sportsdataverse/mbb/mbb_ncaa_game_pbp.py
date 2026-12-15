@@ -706,12 +706,12 @@ def parse_ncaa_bb_game_pbp(
             :3202), so a foul-drawn opening is never transition, and it compares each row's own
             team to the offense, so a ``Commits Foul`` opening is transition on the defense's rows
             only, whichever team fouled. Parity tests pass False.
-        order_repairs: When True, apply the event-order policy's stats.ncaa.org rules
-            (``mbb_ncaa_pbp_order``: carried sort score, repair ``oreb_after_missed_last_ft``)
-            and append ``game_play_number`` (1..n), ``order_repair`` (the repair that moved the row), the
-            P6 running score ``home_running_score``/``away_running_score``/``score_source`` and the
-            never-dipping ``home_score_rebuilt``/``away_score_rebuilt``/``score_rebuilt_flag`` (see
-            ``_order_series``; posted scores stay). Default False: bigballR's order and 108 columns.
+        order_repairs: When True, apply the event-order policy's stats.ncaa.org rules (``mbb_ncaa_pbp_order``:
+            carried sort score, repair ``oreb_after_missed_last_ft``) and append ``game_play_number`` (1..n),
+            ``order_repair`` (the repair that moved the row), the P6 running score ``home_running_score``/
+            ``away_running_score``/``score_source`` and the never-dipping ``home_score_rebuilt``/
+            ``away_score_rebuilt``/``score_rebuilt_flag``, NOT reconciled to the line score (``score_source``
+            "rebuilt" says they reach it; see ``_order_series``). Default False: bigballR's order, 108 columns.
         mens: A men's game, for the men's shot clock in ``is_foul_to_give`` (35 through 2014-15); False: 30.
 
     Page format: the layout bigballR reads, i.e. 2019-era and current
