@@ -25,7 +25,7 @@ toc_max_heading_level: 2
 | [espn_nbasl_orl_game_probabilities](core/game.md#espn_nbasl_orl_game_probabilities) | Event probabilities. |
 | [espn_nbasl_orl_game_plays](core/game.md#espn_nbasl_orl_game_plays) | Event plays. |
 | [espn_nbasl_orl_game_play](core/game.md#espn_nbasl_orl_game_play) | Event play. |
-| [espn_nbasl_orl_game_play_personnel](core/game.md#espn_nbasl_orl_game_play_personnel) | Event play personnel. |
+| [espn_nbasl_orl_game_play_personnel](core/game-2.md#espn_nbasl_orl_game_play_personnel) | Event play personnel. |
 | [espn_nbasl_orl_game_situation](core/game-2.md#espn_nbasl_orl_game_situation) | Event situation. |
 | [espn_nbasl_orl_game_status](core/game-2.md#espn_nbasl_orl_game_status) | Event status. |
 | [espn_nbasl_orl_game_officials](core/game-2.md#espn_nbasl_orl_game_officials) | Event officials. |

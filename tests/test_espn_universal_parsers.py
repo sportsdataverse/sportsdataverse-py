@@ -390,6 +390,29 @@ def test_statistics_league_reads_stats_categories_leaders():
     assert df["athlete_jersey"].null_count() == 53  # ESPN gives no jersey for 53 leaders
 
 
+@pytest.mark.parametrize(("stem", "rows", "categories"), [("nhl", 394, 9), ("cfb", 650, 13), ("mbb", 700, 14)])
+def test_statistics_league_reads_every_league_with_rows(stem, rows, categories):
+    from sportsdataverse._common_espn_parsers import parse_statistics_league
+
+    df = parse_statistics_league(_load(f"statistics_league_{stem}"))
+    assert df.height == rows and df["category_name"].n_unique() == categories
+    assert df["athlete_id"].null_count() == 0 and df["short_display_value"].null_count() == rows
+
+
+def test_statistics_league_reads_soccers_stats_list():
+    """Soccer sends ``stats`` as the category list itself (no split), the team only on the athlete."""
+    from sportsdataverse._common_espn_parsers import parse_statistics_league
+
+    df = parse_statistics_league(_load("statistics_league_epl"))
+    assert df.height == 100 and df["split_name"].null_count() == 100 and df["team_id"].null_count() == 0
+    assert df.select("season", "season_type").unique().rows() == [(2026, 14308)]
+    top = df.filter(pl.col("sort_order") == 1).sort("category_name")
+    assert top.select("category_name", "athlete_id", "team_id", "value", "short_display_value").rows() == [
+        ("assistsLeaders", 238262, 359, 6.0, "M: 14, G: 0: A: 6"),
+        ("goalsLeaders", 253989, 382, 13.0, "M: 15, G: 13: A: 0"),
+    ]
+
+
 def test_site_draft_reads_picks_with_the_espn_athlete_id():
     """Site v2 ``draft?season=2024``: one row per ``picks[]``; ``athlete_id`` is the ESPN id, not the prospect id."""
     from sportsdataverse._common_espn_parsers import parse_site_draft
@@ -439,6 +462,37 @@ def test_core_leaders_reads_all_time_and_game_leaders(stem, rows, first_points):
     assert df.select("season", "season_type").unique().rows() == [(None, None)]  # their $ref names no season
     top = df.filter(pl.col("category_name") == "points", pl.col("sort_order") == 1)
     assert top.select("athlete_id", "team_id", "display_value").rows() == [first_points]
+
+
+def test_core_leaders_keep_the_game_id_and_the_active_flag():
+    """The per-game leaders name their event in ``$ref``; the all-time leaders flag the active players."""
+    from sportsdataverse._common_espn_parsers import parse_core_leaders
+
+    game = parse_core_leaders(_load("event_competitor_leaders_nba"))
+    assert game["event_id"].unique().to_list() == [401584793] and game["active"].null_count() == game.height
+    all_time = parse_core_leaders(_load("leaders_core_nba"))
+    assert all_time["active"].value_counts().sort("active").rows() == [(False, 112), (True, 13)]
+    assert all_time["event_id"].null_count() == all_time.height
+    season = parse_core_leaders(_load("season_type_leaders_nba"))
+    assert season.select(pl.col("event_id", "active").null_count()).row(0) == (400, 400)
+
+
+@pytest.mark.parametrize(
+    ("short", "parser_name"),
+    [
+        ("statistics_league", "parse_statistics_league"),
+        ("draft", "parse_site_draft"),
+        ("team_depthcharts", "parse_team_depthcharts"),
+        ("leaders_core", "parse_core_leaders"),
+        ("event_competitor_leaders", "parse_core_leaders"),
+        ("event_play_personnel", "parse_event_play_personnel"),
+    ],
+)
+def test_acc0336_endpoints_route_to_their_own_parser(short, parser_name):
+    """ACC-0336: each read 0x0 through parse_items; the registry must not fall back to it."""
+    from sportsdataverse import _common_espn_parsers as parsers
+
+    assert parsers.ENDPOINT_PARSERS[short] is getattr(parsers, parser_name)
 
 
 def test_event_play_personnel_reads_entries_per_competitor():

@@ -52,3 +52,6 @@ columns:
 - name: display_value
   type: character
   description: ''
+- name: short_display_value
+  type: character
+  description: ''

@@ -7,6 +7,9 @@ columns:
 - name: season_type
   type: integer
   description: ''
+- name: event_id
+  type: integer
+  description: ''
 - name: category_name
   type: character
   description: ''
@@ -36,6 +39,9 @@ columns:
   description: ''
 - name: short_display_value
   type: character
+  description: ''
+- name: active
+  type: logical
   description: ''
 - name: athlete_ref
   type: character
