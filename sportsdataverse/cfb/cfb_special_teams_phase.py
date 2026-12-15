@@ -203,7 +203,12 @@ def cfb_special_teams_phase(
 
     .. _cfbfastR: https://cfbfastR.sportsdataverse.org
     """
-    df = _frame(plays)
+    out = _special_teams_table(_frame(plays), _K_PHASE, _FG_KAPPA)
+    return out.to_pandas() if return_as_pandas else out
+
+
+def _special_teams_table(df: pl.DataFrame, k_phase: dict[str, float], fg_kappa: float) -> pl.DataFrame:
+    """The season table for a validated frame (:func:`_frame`) and one league's ``k`` per phase and FG ``kappa``."""
     kept = _kept(df)
     games = (
         pl.concat([df.select(team_id="pos_team_id", g="game_id"), df.select(team_id="def_pos_team_id", g="game_id")])
@@ -217,12 +222,12 @@ def cfb_special_teams_phase(
         .unique("team_id", keep="first", maintain_order=True)
     )
     values = _phase_values(_phase_plays(kept))
-    fg = _fg_kicker_values(_fg_attempts(kept), _FG_KAPPA)
+    fg = _fg_kicker_values(_fg_attempts(kept), fg_kappa)
     rated = pl.concat([values.select("team_id"), fg.select("team_id")]).unique()
     out = rated.join(names, on="team_id", how="left").join(games, on="team_id", how="left").sort("team_id")
     g = pl.col("games").cast(pl.Float64)
     for phase in PHASES:
-        k = _K_PHASE[phase]
+        k = k_phase[phase]
         n = pl.col("n").cast(pl.Float64)
         dev = n / (n + k) * (pl.col("raw") - pl.col("m"))
         v = values.filter(pl.col("phase") == phase).select(
@@ -249,4 +254,4 @@ def cfb_special_teams_phase(
         .join(team_fg, on="team_id", how="left")
         .with_columns(fg_att=pl.col("fg_att").cast(pl.UInt32), fg_rank=_rank("fg_moe_shrunk", descending=True))
     )
-    return out.to_pandas() if return_as_pandas else out
+    return out
