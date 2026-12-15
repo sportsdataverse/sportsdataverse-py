@@ -250,34 +250,106 @@ def test_a_market_total_is_flagged_available():
     assert proc.plays_frame["overUnderAvailable"].unique().to_list() == [True]
 
 
-@pytest.mark.parametrize("game_id", [400869817, 401301042])
-def test_an_override_without_the_flag_is_unknown_and_changes_nothing_else(game_id):
-    """R895-1: an ``odds_override`` without ``overUnderAvailable`` (every payload persisted before the key,
-    and the cfb-raw / cfb-data producers, which fill 55.5 themselves and keep ``gameSpreadAvailable``
-    True) is UNKNOWN: a null payload value and a null Boolean column, no warning, never a guess. On
-    400869817, the R837-2 game, a guess of True would mark its default total as a market one. Every
-    other column of the rebuild equals the original run's, EPA and WP included."""
-    first = _processed(game_id, match=None if game_id == 401301042 else _DEFAULT_TOTAL_WARNING.format(game_id, ".*"))
+def _assert_flag(plays: pl.DataFrame, column: str, expected: bool) -> None:
+    """``column`` is a Boolean with ``expected`` on every play: never null, never mixed."""
+    assert plays[column].dtype == pl.Boolean
+    assert plays[column].null_count() == 0
+    assert plays[column].unique().to_list() == [expected]
+
+
+def test_a_game_with_no_odds_has_both_flags_false_and_the_default_inputs():
+    """ACC-2026-0112: 401628455 (2024) has an empty pickcenter, so offline no market line is found. The
+    model still gets the neutral inputs it was trained with (spread 2.5, home favored, total 55.5), and
+    both flags are False on every play and in the payload, so a consumer can drop the game."""
+    proc = _processed(401628455, match=_DEFAULT_ODDS_WARNING.format("default"))
+    plays = proc.plays_frame
+    _assert_flag(plays, "gameSpreadAvailable", False)
+    _assert_flag(plays, "overUnderAvailable", False)
+    assert plays["gameSpread"].unique().to_list() == [2.5]
+    assert plays["homeFavorite"].unique().to_list() == [True]
+    assert plays["overUnder"].unique().to_list() == [55.5]
+    assert proc.json["gameSpreadAvailable"] is False
+    assert proc.json["overUnderAvailable"] is False
+
+
+def test_a_game_with_odds_has_both_flags_true():
+    """ACC-2026-0112: 401301042's pickcenter carries a spread and a total: both flags True on every play."""
+    proc = _processed(401301042)
+    _assert_flag(proc.plays_frame, "gameSpreadAvailable", True)
+    _assert_flag(proc.plays_frame, "overUnderAvailable", True)
+    assert proc.json["gameSpreadAvailable"] is True
+    assert proc.json["overUnderAvailable"] is True
+
+
+@pytest.mark.parametrize(("game_id", "expected"), [(400869817, False), (401301042, True)])
+def test_an_override_without_the_flag_resolves_it_and_changes_nothing_else(game_id, expected):
+    """ACC-2026-0112 (replaces R895-1's null): an ``odds_override`` without ``overUnderAvailable`` (every
+    payload persisted before the key, and the cfb-raw reprocess that built the published release) left
+    the column null on every play of every season. It now resolves to True only when the override has a
+    market spread and a total other than the 55.5 default. 400869817's defaulted total stays False (a
+    guess of True would call it a market total, R837-2) and warns; 401301042's market total is True. The
+    rebuild equals the original run column for column, the flag, EPA and WP included."""
+    total_warning = None if expected else _DEFAULT_TOTAL_WARNING.format(game_id, ".*")
+    first = _processed(game_id, match=total_warning)
     legacy = json.loads(json.dumps({k: first.json[k] for k in _ODDS_KEYS}))
-    again = _processed(game_id, legacy)
+    again = _processed(
+        game_id,
+        legacy,
+        match=None if expected else _DEFAULT_TOTAL_WARNING.format(game_id, "injected"),
+    )
     assert again.json["odds_source"] == "injected"
-    assert again.json["overUnderAvailable"] is None
-    flag = again.plays_frame["overUnderAvailable"]
-    assert flag.dtype == pl.Boolean
-    assert flag.null_count() == again.plays_frame.height
-    assert_frame_equal(again.plays_frame.drop("overUnderAvailable"), first.plays_frame.drop("overUnderAvailable"))
+    assert again.json["overUnderAvailable"] is expected
+    _assert_flag(again.plays_frame, "overUnderAvailable", expected)
+    assert_frame_equal(again.plays_frame, first.plays_frame)
 
 
-def test_a_legacy_default_odds_override_is_unknown_total():
-    """A legacy four-key override with ``gameSpreadAvailable`` False still warns the default spread; its
-    total's provenance is unknown (None), not inferred from the spread flag."""
+def test_a_legacy_default_odds_override_has_no_market_total():
+    """A legacy four-key override with ``gameSpreadAvailable`` False still warns the default spread, and
+    its total resolves to False: no market line was found for the game."""
     proc = CFBPlayProcess(
         gameId=401628455,
-        odds_override={"gameSpread": 2.5, "overUnder": 55.5, "homeFavorite": True, "gameSpreadAvailable": False},
+        odds_override={
+            "gameSpread": 2.5,
+            "overUnder": 55.5,
+            "homeFavorite": True,
+            "gameSpreadAvailable": False,
+        },
     )
     with pytest.warns(DefaultOddsWarning, match=_DEFAULT_ODDS_WARNING.format("injected")):
         init = proc._CFBPlayProcess__helper_cfb_pickcenter({"pickcenter": []})
-    assert init["overUnderAvailable"] is None
+    assert init["gameSpreadAvailable"] is False
+    assert init["overUnderAvailable"] is False
+
+
+@pytest.mark.parametrize(("spread_available", "expected"), [(True, True), (False, False)])
+def test_a_non_default_total_resolves_with_the_spread_flag(spread_available, expected):
+    """A legacy override with 401858224's one-provider line (2.5 away favored, total 51.5) resolves True
+    with a market spread. Without one no market line was found, so the total is not called a market one."""
+    odds = {"gameSpread": 2.5, "overUnder": 51.5, "homeFavorite": False, "gameSpreadAvailable": spread_available}
+    proc = CFBPlayProcess(gameId=401858224, odds_override=odds)
+    assert proc.odds_override["overUnderAvailable"] is expected
+
+
+def test_a_short_completed_game_carries_the_odds_flags():
+    """ACC-2026-0112: 322450006 (2012, final, 26 plays) takes the too-few-plays early return, which skipped
+    the game-level columns, so such a game's plays had null odds and null flags in the release
+    (400548070 in 2014). The early return now carries the odds inputs and both flags: its own pickcenter
+    line (teamrankings 4.5 / 49.5), and the defaults through a rebuild that found none. It still gets no
+    EPA / WP."""
+    summary = json.loads(gzip.open(FIX / "partial_final_322450006.json.gz", "rt", encoding="utf-8").read())
+    no_line = {"gameSpread": 2.5, "overUnder": 55.5, "homeFavorite": True, "gameSpreadAvailable": False}
+    for odds, flag, spread, total in ((None, True, 4.5, 49.5), (no_line, False, 2.5, 55.5)):
+        proc = CFBPlayProcess(gameId=322450006, join_participants=False, odds_override=odds)
+        proc.espn_cfb_pbp(summary=copy.deepcopy(summary))
+        payload = proc.run_processing_pipeline()
+        assert proc.plays_frame is None
+        plays = pl.from_dicts(payload["plays"], infer_schema_length=None)
+        assert plays.height == 26
+        _assert_flag(plays, "gameSpreadAvailable", flag)
+        _assert_flag(plays, "overUnderAvailable", flag)
+        assert plays["gameSpread"].unique().to_list() == [spread]
+        assert plays["overUnder"].unique().to_list() == [total]
+        assert "EPA" not in plays.columns
 
 
 _LEGACY = {"gameSpread": 7.0, "overUnder": 55.5, "homeFavorite": True, "gameSpreadAvailable": True}
@@ -288,7 +360,7 @@ _LEGACY = {"gameSpread": 7.0, "overUnder": 55.5, "homeFavorite": True, "gameSpre
     [
         (True, True),
         (False, False),
-        (None, None),
+        (None, False),
         ("False", False),
         ("true", True),
         ("0", False),
@@ -297,7 +369,8 @@ _LEGACY = {"gameSpread": 7.0, "overUnder": 55.5, "homeFavorite": True, "gameSpre
     ],
 )
 def test_the_override_flag_is_read_strictly(value, expected):
-    """R895-5: ``bool("False")`` is True; the new key reads a string flag by its text."""
+    """R895-5: ``bool("False")`` is True; the new key reads a string flag by its text. None (unknown)
+    resolves, and ``_LEGACY``'s total is the 55.5 default, so it is not a market total."""
     proc = CFBPlayProcess(gameId=401628455, odds_override={**_LEGACY, "overUnderAvailable": value})
     assert proc.odds_override["overUnderAvailable"] is expected
 
@@ -305,9 +378,10 @@ def test_the_override_flag_is_read_strictly(value, expected):
 @pytest.mark.parametrize("value", [float("nan"), pd.NA, pd.NaT, np.nan])
 def test_a_pandas_missing_override_flag_is_unknown(value):
     """R895-7: an override built from a pandas row of older data carries NaN / ``pd.NA`` for the absent
-    column; that is unknown, as a missing key is, not an error."""
+    column; that is unknown, as a missing key is, not an error, and resolves the same way (False on
+    ``_LEGACY``'s default 55.5 total)."""
     proc = CFBPlayProcess(gameId=401628455, odds_override={**_LEGACY, "overUnderAvailable": value})
-    assert proc.odds_override["overUnderAvailable"] is None
+    assert proc.odds_override["overUnderAvailable"] is False
 
 
 @pytest.mark.parametrize("value", ["no", "", 2, 0.5, [False]])

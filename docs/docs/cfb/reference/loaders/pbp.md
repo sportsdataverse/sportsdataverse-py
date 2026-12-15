@@ -217,9 +217,9 @@ ESPN restarts the week number at 1 for the postseason, so week <= N alone pulls 
 | `awayTeamNameAlt` | String | ESPN's away-team NameAlt for the game, stamped on every play. |
 | `gameSpread` | Float64 | Point spread used as an input to the win-probability model. |
 | `homeFavorite` | Boolean | True when the home team was favored by the spread. |
-| `gameSpreadAvailable` | Boolean | True when a spread was available for the game. |
+| `gameSpreadAvailable` | Boolean | True when gameSpread / homeFavorite are a market line, False when no line was found and they are the neutral default model inputs; never null. |
 | `overUnder` | Float64 | Over/under total used as a model input. |
-| `overUnderAvailable` | Boolean | False when overUnder is the 55.5 default (the line had a spread and no total), True for a market total; null when an odds_override did not say. Absent from releases built before the column existed. |
+| `overUnderAvailable` | Boolean | True when overUnder is a market total, False when it is the 55.5 default model input (no line, or a spread with no total); never null. Null in releases built before 2026-12-15; the next CFB rebuild fills it. |
 | `homeTeamSpread` | Float64 | ESPN's home-team Spread for the game, stamped on every play. |
 | `clock.minutes` | Int64 | Minutes remaining on the game clock at the play. |
 | `clock.seconds` | Int64 | Seconds component of the game clock at the play. |

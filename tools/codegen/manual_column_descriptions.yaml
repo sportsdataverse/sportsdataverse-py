@@ -10581,7 +10581,8 @@ load_cfb_pbp:
   fumble_recovery_team: Team id that recovered the fumble or muff, from parsed text with a giveaway / own-recovery fallback.
   fumbling_team: Team id of the side that fumbled or muffed the ball, parsed from the play text.
   gameSpread: Point spread used as an input to the win-probability model.
-  gameSpreadAvailable: True when a spread was available for the game.
+  gameSpreadAvailable: True when gameSpread / homeFavorite are a market line, False when no line was found and they are
+    the neutral default model inputs; never null.
   garbage_time: 'Binary indicator (1/0) that the margin says the result is settled, Bill Connelly''s rule: the margin is
     above 43 / 37 / 27 / 21 points in the 1st / 2nd / 3rd / 4th quarter (and overtime).'
   go_boost: 'cfb4th''s headline number: 100 * (go_wp - max(fg_wp, punt_wp)), in percentage points.'
@@ -10689,8 +10690,8 @@ load_cfb_pbp:
   opportunity_run: True when a rush reached 4 yards -- the carries on which the blocking did its job. Matches cfbfastR's espn_cfb_15
     definition. Assets published before the 2026-08 fix carry the inverted (4 yards or fewer) flag.
   overUnder: Over/under total used as a model input.
-  overUnderAvailable: False when overUnder is the 55.5 default (the line had a spread and no total), True for a market
-    total; null when an odds_override did not say. Absent from releases built before the column existed.
+  overUnderAvailable: True when overUnder is a market total, False when it is the 55.5 default model input (no line,
+    or a spread with no total); never null. Null in releases built before 2026-12-15; the next CFB rebuild fills it.
   pass_breakup: True when a defender broke up the pass.
   pass_breakup_player_jersey: 'Jersey number of the defender who broke up the pass, as text: the play text''s ("#12
     K.Russell" -> "12"), else the game roster''s or box score''s for pass_breakup_player_id; null when neither has

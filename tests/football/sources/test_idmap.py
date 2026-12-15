@@ -119,12 +119,12 @@ def test_odds_override_from_row():
 
 
 def test_a_stored_closing_line_is_a_market_total_through_the_processor():
-    """R895-6: the id-map override returns only with a stored total, so it says so; a four-key override
-    would rebuild the failover game with a null (unknown) ``overUnderAvailable``."""
+    """R895-6: the id-map override returns only with a stored total, so it says so. A stored closing total
+    of 55.5 is a market total too: a four-key override would resolve it as the 55.5 default (False)."""
     from sportsdataverse.cfb.cfb_pbp import CFBPlayProcess
 
     proc = CFBPlayProcess(
-        gameId=401856682, odds_override=_odds_override_from_row({"spread_line": -1.5, "total_line": 44.5})
+        gameId=401856682, odds_override=_odds_override_from_row({"spread_line": -1.5, "total_line": 55.5})
     )
     init = proc._CFBPlayProcess__helper_cfb_pickcenter({"pickcenter": []})
     assert init["overUnderAvailable"] is True

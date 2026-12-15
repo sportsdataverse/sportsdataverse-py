@@ -966,6 +966,41 @@ def _required_flag(value: object, key: str) -> bool:
     return flag
 
 
+def _resolved_total_flag(flag: bool | None, spread_available: bool, total: float) -> bool:
+    """``overUnderAvailable`` for an ``odds_override``, never None (ACC-2026-0112).
+
+    An override that says (``flag`` True/False) is taken as is. One that does not (the key missing,
+    None, or a pandas NaN) was left null, and the cfb-raw reprocess passes no key, so the published
+    ``espn_cfb_pbp`` carried the column null in every season. It resolves to True only when a market
+    line was found: a market spread and a total other than the 55.5 default. A market total of exactly
+    55.5 reads False then; a producer that knows passes the key. EPA / WP read ``overUnder`` and
+    ``gameSpread``, never the flag.
+    """
+    if flag is not None:
+        return flag
+    return bool(spread_available) and float(total) != _DEFAULT_TOTAL
+
+
+def _odds_columns(init: dict) -> dict[str, pl.Expr]:
+    """The game's odds model inputs and their availability flags, one value on every play.
+
+    The flags are Boolean and never null (ACC-2026-0112): True only when a market line was found.
+    """
+    return {
+        "gameSpread": pl.lit(float(np.asarray(init["gameSpread"]).item())).abs(),
+        "homeFavorite": pl.lit(bool(np.asarray(init["homeFavorite"]).item())),
+        "gameSpreadAvailable": pl.lit(bool(init["gameSpreadAvailable"]), dtype=pl.Boolean),
+        "overUnder": pl.lit(float(np.asarray(init["overUnder"]).item())),
+        "overUnderAvailable": pl.lit(bool(init["overUnderAvailable"]), dtype=pl.Boolean),
+    }
+
+
+#: The home team's signed spread (positive when home is favored), from the columns above.
+_HOME_TEAM_SPREAD = (
+    pl.when(pl.col("homeFavorite") == True).then(pl.col("gameSpread")).otherwise(-1 * pl.col("gameSpread"))
+)
+
+
 def _warn_default_total(game_id, odds_source, total) -> None:
     """Warn that a game with a market spread has no market total (R828-3): the total is a default.
 
@@ -4121,12 +4156,13 @@ class CFBPlayProcess(object):
                 core-odds endpoint or fall back to defaults. Validated + coerced here.
                 An optional ``overUnderAvailable`` key says whether ``overUnder`` is a
                 market total (True/False, ``"true"``/``"false"``/``"1"``/``"0"``, or
-                None; anything else raises ``ValueError``). A missing key means UNKNOWN:
-                the payload value and the play column are null, never a guess, because a
-                producer that filled 55.5 itself cannot say so without the key. EPA / WP
-                are unchanged by the flag. External overrides should carry it; a rebuild
-                of a game whose total was defaulted passes ``overUnderAvailable=False``
-                and warns.
+                None; anything else raises ``ValueError``). Without it (missing, None or
+                a pandas NaN) it resolves to True only for a market spread with a total
+                other than the 55.5 default, so the payload value and the play column are
+                never null; a market total of exactly 55.5 then reads False, so a
+                producer that knows passes the key. EPA / WP are unchanged by the flag. A
+                rebuild of a game whose total was defaulted passes
+                ``overUnderAvailable=False`` and warns.
             game_roster: optional pre-fetched game roster (the list of athlete
                 records from :func:`~sportsdataverse.cfb.cfb_game_rosters.espn_cfb_game_rosters`,
                 or the ``{"data": [...]}`` wrapper). Used by ``__attach_player_ids``
@@ -4155,9 +4191,9 @@ class CFBPlayProcess(object):
         Attributes:
             odds_source: provenance of the resolved spread —
                 "summary_pickcenter" | "core_odds_api" | "default" | "injected".
-            overUnderAvailable: False when ``overUnder`` is the 55.5 default rather than a
-                market total, None when an ``odds_override`` did not say (also a payload
-                key and a play column, R837-2, R895-1).
+            overUnderAvailable: True only when ``overUnder`` is a market total, False when
+                it is the 55.5 default; never None (also a payload key and a play column,
+                R837-2, ACC-2026-0112).
         """
         if odds_override is not None:
             if not isinstance(odds_override, dict):
@@ -4168,12 +4204,18 @@ class CFBPlayProcess(object):
             missing = required.difference(odds_override)
             if missing:
                 raise ValueError(f"odds_override is missing required keys: {sorted(missing)}")
+            spread_available = _required_flag(odds_override["gameSpreadAvailable"], "gameSpreadAvailable")
+            total = float(odds_override["overUnder"])
             odds_override = {
                 "gameSpread": float(odds_override["gameSpread"]),
-                "overUnder": float(odds_override["overUnder"]),
+                "overUnder": total,
                 "homeFavorite": _required_flag(odds_override["homeFavorite"], "homeFavorite"),
-                "gameSpreadAvailable": _required_flag(odds_override["gameSpreadAvailable"], "gameSpreadAvailable"),
-                "overUnderAvailable": _optional_flag(odds_override.get("overUnderAvailable"), "overUnderAvailable"),
+                "gameSpreadAvailable": spread_available,
+                "overUnderAvailable": _resolved_total_flag(
+                    _optional_flag(odds_override.get("overUnderAvailable"), "overUnderAvailable"),
+                    spread_available,
+                    total,
+                ),
             }
         self.gameId = int(gameId)
         # self.logger = logger
@@ -4388,11 +4430,18 @@ class CFBPlayProcess(object):
             pbp_txt.get("header").get("competitions")[0].get("status").get("type").get("completed") == True
         ):
             logger.debug(f"{self.gameId}: appear to be too few plays ({len(pbp_txt['plays'])}) for a completed game")
+            # the game gets no EPA / WP, but its plays still say which line it had (ACC-2026-0112)
+            pbp_txt["plays"] = (
+                pbp_txt["plays"].with_columns(**_odds_columns(init)).with_columns(homeTeamSpread=_HOME_TEAM_SPREAD)
+            )
             return pbp_txt
         if (len(pbp_txt["plays"]) > 500) and (
             pbp_txt.get("header").get("competitions")[0].get("status").get("type").get("completed") == True
         ):
             logger.debug(f"{self.gameId}: appear to be too many plays ({len(pbp_txt['plays'])}) for a completed game")
+            pbp_txt["plays"] = (
+                pbp_txt["plays"].with_columns(**_odds_columns(init)).with_columns(homeTeamSpread=_HOME_TEAM_SPREAD)
+            )
             return pbp_txt
         # Sparse old games can omit nested per-play objects entirely: pd.json_normalize
         # only emits a `start.*`/`end.*`/`period.*`/`clock.*`/`type.*` column when at least
@@ -4473,17 +4522,9 @@ class CFBPlayProcess(object):
                 awayTeamAbbrev=pl.lit(str(init["awayTeamAbbrev"])),
                 homeTeamNameAlt=pl.lit(str(init["homeTeamNameAlt"])),
                 awayTeamNameAlt=pl.lit(str(init["awayTeamNameAlt"])),
-                gameSpread=pl.lit(float(np.asarray(init["gameSpread"]).item())).abs(),
-                homeFavorite=pl.lit(bool(np.asarray(init["homeFavorite"]).item())),
-                gameSpreadAvailable=pl.lit(init["gameSpreadAvailable"]),
-                overUnder=pl.lit(float(np.asarray(init["overUnder"]).item())),
-                overUnderAvailable=pl.lit(init["overUnderAvailable"], dtype=pl.Boolean),
+                **_odds_columns(init),
             )
-            .with_columns(
-                homeTeamSpread=pl.when(pl.col("homeFavorite") == True)
-                .then(pl.col("gameSpread"))
-                .otherwise(-1 * pl.col("gameSpread")),
-            )
+            .with_columns(homeTeamSpread=_HOME_TEAM_SPREAD)
             .with_columns(
                 pl.col("period.number").cast(pl.Int32),
                 # Clock is always "MM:SS" → exactly 2 fields. Polars 1.x deprecated
@@ -5856,8 +5897,7 @@ class CFBPlayProcess(object):
                 # a rebuild of a default-odds game is still a default-odds game (R828-2)
                 _warn_default_odds(self.gameId, self.odds_source, self.gameSpread, self.overUnder)
             elif self.overUnderAvailable is False:
-                # and a rebuild of a defaulted total is still a defaulted total (R837-2); None (an
-                # override that does not say) is unknown, not a default (R895-1)
+                # and a rebuild of a defaulted total is still a defaulted total (R837-2)
                 _warn_default_total(self.gameId, self.odds_source, self.overUnder)
             return {
                 "gameSpread": self.gameSpread,

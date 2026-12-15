@@ -122,7 +122,7 @@ The rows of `plays` in their original order, each folded try right after its tou
 | `awayTeamNameAlt` | String | ESPN's away-team NameAlt for the game, stamped on every play. |
 | `gameSpread` | Float64 | Point spread used as an input to the win-probability model. |
 | `homeFavorite` | Boolean | True when the home team was favored by the spread. |
-| `gameSpreadAvailable` | Boolean | True when a spread was available for the game. |
+| `gameSpreadAvailable` | Boolean | True when gameSpread / homeFavorite are a market line, False when no line was found and they are the neutral default model inputs; never null. |
 | `overUnder` | Float64 | Over/under total used as a model input. |
 | `roof` | String | One of 'dome', 'outdoors', 'closed', 'open' indicating indicating the roof status of the stadium the game was played in. (Source: Pro-Football-Reference) |
 | `homeTeamSpread` | Float64 | ESPN's home-team Spread for the game, stamped on every play. |
