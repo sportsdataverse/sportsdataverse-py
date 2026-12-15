@@ -4,10 +4,11 @@ sportsdataverse-py NOTICE
 sportsdataverse-py is distributed under the MIT License (see LICENSE).
 
 It contains code and test-only fixtures derived from the following third-party
-projects, both licensed under the Apache License, Version 2.0
-(http://www.apache.org/licenses/LICENSE-2.0). Per Apache-2.0 Section 4, their
-copyright and attribution notices are retained below. Neither upstream project
-ships a NOTICE file of its own.
+projects. Their copyright and attribution notices are retained below: per
+Apache-2.0 Section 4 for the projects licensed under the Apache License,
+Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0), and the MIT
+permission notice for nflfastR. None of the upstream projects ships a NOTICE
+file of its own.
 
 -------------------------------------------------------------------------------
 cbb-on-off-analyzer  —  https://github.com/Alex-At-Home/cbb-on-off-analyzer
@@ -46,6 +47,33 @@ fastRhockey  —  https://fastRhockey.sportsdataverse.org
   nhl_special_teams.py, nhl_war.py) follow published methodology
   (EvolvingHockey, MoneyPuck) rather than ported source code and carry no
   license obligation beyond the docstring citations.
+
+-------------------------------------------------------------------------------
+nflfastR  —  https://github.com/nflverse/nflfastR
+  Copyright (c) 2020 Sebastian Carl; Ben Baldwin. Licensed under the MIT License:
+
+  Permission is hereby granted, free of charge, to any person obtaining a copy
+  of this software and associated documentation files (the "Software"), to deal
+  in the Software without restriction, including without limitation the rights
+  to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+  copies of the Software, and to permit persons to whom the Software is
+  furnished to do so, subject to the following conditions:
+
+  The above copyright notice and this permission notice shall be included in all
+  copies or substantial portions of the Software.
+
+  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+  IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+  FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+  AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+  LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+  OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+  SOFTWARE.
+
+  The overtime win-probability model (R/helper_add_ot_wp.R) was ported into
+  sportsdataverse/nfl/_ot_wp.py, and its drive-outcome and drive-duration
+  boosters and solved tables ship as sportsdataverse/nfl/models/ot_wp_out.ubj,
+  ot_wp_dur.ubj and ot_wp_tables.npz (exported by tools/models/nfl_ot_wp/).
 
 -------------------------------------------------------------------------------
 Each port is a faithful translation of the upstream logic; documented

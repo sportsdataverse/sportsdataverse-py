@@ -22,7 +22,9 @@ Overtime rows (`qtr > 4`) are valued by nflfastR's overtime model, as a snap
 (`sportsdataverse.nfl._ot_wp.ot_calculator_win_probability`). Their possession
 number (1, 2, or 3 for later possessions) is read from an `ot_possession` column, or
 derived from `game_id` and `drive` (`fixed_drive` when present, as nflfastR's
-calculator does); an overtime row without one gets null and a `RuntimeWarning`. `season_type` (`"REG"` / `"POST"`, else read from the week in
+calculator does). An overtime snap (a row with a down and a team with the ball) without
+one gets null and a `RuntimeWarning`; other overtime rows (timeouts, end of period) get
+null without a warning. `season_type` (`"REG"` / `"POST"`, else read from the week in
 `game_id`) and `roof` are optional.
 
 **Parameters**

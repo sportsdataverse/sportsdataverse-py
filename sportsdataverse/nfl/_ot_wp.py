@@ -804,14 +804,16 @@ def ot_air_wp(pass_df: pl.DataFrame, phase: np.ndarray, pass_time: float) -> np.
 
 
 def _is_post(df: pl.DataFrame, season: np.ndarray) -> np.ndarray:
-    """Postseason rows: the ``season_type`` column, else the week in ``game_id`` (``ot_season_type()``).
+    """Postseason rows: the ``season_type`` column, else (also for a null cell) the week in ``game_id``.
 
-    nflfastR's pbp path reads only the ``game_id`` week; the column comes first here (as in nflfastR's
-    calculator) because a frame's ids need not be nflverse ``game_id`` strings. On nflverse pbp the two agree.
+    nflfastR's pbp path reads only the ``game_id`` week (``ot_season_type()``); the column comes first here
+    because a frame's ids need not be nflverse ``game_id`` strings. On nflverse pbp the two agree.
     """
-    if "season_type" in df.columns:
-        return (df["season_type"].cast(pl.Utf8).str.to_uppercase() == "POST").fill_null(False).to_numpy()
-    return _ot_season_type(df["game_id"], season) == "POST"
+    from_id = _ot_season_type(df["game_id"], season) == "POST"
+    if "season_type" not in df.columns:
+        return from_id
+    col = df["season_type"].cast(pl.Utf8).str.to_uppercase()
+    return np.where(col.is_null().to_numpy(), from_id, (col == "POST").fill_null(False).to_numpy())
 
 
 def _calculator_post_and_phase(df: pl.DataFrame, rows: np.ndarray) -> tuple[np.ndarray, np.ndarray]:

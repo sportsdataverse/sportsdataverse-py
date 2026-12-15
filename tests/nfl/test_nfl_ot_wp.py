@@ -379,3 +379,14 @@ def test_season_type_falls_back_to_the_game_id(live):
     with_type = _ot_wp.ot_win_probability(post)[0]
     without = _ot_wp.ot_win_probability(post.drop("season_type"))[0]
     np.testing.assert_array_equal(with_type, without)
+    # a null cell also falls back to the game_id week (nflfastR's pbp path reads only the week)
+    null_cells = _ot_wp.ot_win_probability(post.with_columns(season_type=pl.lit(None, dtype=pl.Utf8)))[0]
+    np.testing.assert_array_equal(with_type, null_cells)
+    assert _max_diff(_ot_wp.ot_win_probability(post.with_columns(season_type=pl.lit("REG")))[0], with_type) > 0.01
+
+
+def test_nan_quarter_is_not_overtime(live):
+    """R's qtr > 4 is NA for a NaN quarter and which() drops it; polars would call NaN > 4 true."""
+    nan_q = live.with_columns(qtr=pl.lit(float("nan")), wp=pl.lit(0.3), vegas_wp=pl.lit(0.3))
+    out = ep_wp._apply_ot_wp_overlay(nan_q)
+    assert out["wp"].to_list() == nan_q["wp"].to_list()

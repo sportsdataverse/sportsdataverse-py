@@ -1098,7 +1098,9 @@ def calculate_win_probability(
     (:func:`sportsdataverse.nfl._ot_wp.ot_calculator_win_probability`). Their possession
     number (1, 2, or 3 for later possessions) is read from an ``ot_possession`` column, or
     derived from ``game_id`` and ``drive`` (``fixed_drive`` when present, as nflfastR's
-    calculator does); an overtime row without one gets null and a ``RuntimeWarning``. ``season_type`` (``"REG"`` / ``"POST"``, else read from the week in
+    calculator does). An overtime snap (a row with a down and a team with the ball) without
+    one gets null and a ``RuntimeWarning``; other overtime rows (timeouts, end of period) get
+    null without a warning. ``season_type`` (``"REG"`` / ``"POST"``, else read from the week in
     ``game_id``) and ``roof`` are optional.
 
     Args:
@@ -1231,7 +1233,8 @@ def _apply_ot_wp_overlay(df: pl.DataFrame, *, league: str = "nfl") -> pl.DataFra
     """
     if "qtr" not in df.columns:
         return df
-    is_ot = pl.col("qtr") > 4
+    # R: qtr > 4 is NA for a NaN quarter, which which() drops
+    is_ot = (pl.col("qtr").cast(pl.Float64).fill_nan(None) > 4).fill_null(False)
     n_ot = int(df.select(is_ot.sum()).item() or 0)
     if n_ot == 0:
         return df
@@ -3994,7 +3997,7 @@ def _with_ot_air_wp(df: pl.DataFrame, pass_df: pl.DataFrame) -> pl.DataFrame:
     Returns:
         ``pass_df`` with ``_ay_air_wp`` replaced on ``qtr > 4`` rows.
     """
-    is_ot = (pl.col("qtr").cast(pl.Float64) > 4).fill_null(False)
+    is_ot = (pl.col("qtr").cast(pl.Float64).fill_nan(None) > 4).fill_null(False)
     if not pass_df.select(is_ot.any()).item():
         return pass_df
     if _ot_wp.missing_ot_inputs(df):
@@ -4077,7 +4080,7 @@ def _derive_air_yac_wpa(df: pl.DataFrame) -> pl.DataFrame:
         wp0 = pl.col("wp").cast(pl.Float64)
         wpa0 = pl.col("wpa").cast(pl.Float64)
         two_pt = pl.col("two_point_attempt").cast(pl.Float64) == 1
-        is_ot = (pl.col("qtr").cast(pl.Float64) > 4).fill_null(False)
+        is_ot = (pl.col("qtr").cast(pl.Float64).fill_nan(None) > 4).fill_null(False)
 
         def drop_two_pt(col: str) -> pl.Expr:
             # R: fifelse(two_point_attempt == 1, NA, x) on BOTH columns, where a null flag yields NA
