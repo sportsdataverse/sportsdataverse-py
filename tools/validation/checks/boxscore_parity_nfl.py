@@ -64,7 +64,7 @@ from pathlib import Path
 
 import polars as pl
 
-from tools.validation.checks._refresh_guard import lower_is_worse, write_guarded
+from tools.validation.checks._parity_floors import grade, refresh
 from sportsdataverse.validation.findings import CheckContext, Finding, Severity
 
 DATASET = "nfl_espn_adv_team"
@@ -327,7 +327,6 @@ _REQUIRED = (
     "penalties",
     "penalty_yards",
 )
-_METRICS = {"exact": "exact_pct", "joined": "joined_pct"}
 
 
 def run(dataset: str, frame: pl.DataFrame, ctx: CheckContext) -> list[Finding]:
@@ -383,55 +382,7 @@ def run(dataset: str, frame: pl.DataFrame, ctx: CheckContext) -> list[Finding]:
         ]
     tol = ctx.thresholds.get("boxscore_parity_tolerance_pp", DEFAULT_TOLERANCE_PP)
     seasons = {str(s) for s in frame.get_column("season").unique().to_list()}
-    got = {(r["reference"], r["stat"], str(r["season"])): r for r in measured.to_dicts()}
-    findings: list[Finding] = []
-    # A floor season inside the frame's span but absent from it (its adv_team
-    # file vanished) would otherwise go ungraded without a word.
-    floored = {s for m in _METRICS for st in floors.get(m, {}).values() for by in st.values() for s in by}
-    first = min(int(s) for s in seasons)
-    for season in sorted(s for s in floored - seasons if int(s) >= first):
-        findings.append(
-            finding(
-                Severity.WARN,
-                f"GoP box parity not graded in {season}: the season has floors but no adv_team rows",
-                locator={"season": int(season)},
-                needs_judgment=True,
-            )
-        )
-    for metric, col in _METRICS.items():
-        for ref, stats in sorted(floors.get(metric, {}).items()):
-            for stat, by_season in sorted(stats.items()):
-                for season, floor in sorted(by_season.items()):
-                    if season not in seasons:
-                        continue
-                    locator = {"reference": ref, "stat": stat, "season": int(season), "metric": metric}
-                    row = got.get((ref, stat, season))
-                    value = None if row is None else row[col]
-                    if value is None:
-                        findings.append(
-                            finding(
-                                Severity.WARN,
-                                f"{stat!r} GoP box parity vs {ref} ({metric}) not measured in {season}: "
-                                f"floor {floor:.1f}% (a source table or the join is missing)",
-                                locator=locator,
-                                expected=round(floor, 2),
-                                needs_judgment=True,
-                            )
-                        )
-                    elif value < floor - tol:
-                        findings.append(
-                            finding(
-                                Severity.WARN,
-                                f"{stat!r} GoP box parity vs {ref} ({metric}) regressed in {season}: "
-                                f"{value:.1f}% vs floor {floor:.1f}% (tolerance {tol}pp, n={row['n']:,})",
-                                locator=locator,
-                                expected=round(floor, 2),
-                                actual=round(value, 2),
-                                metric=round(value - floor, 2),
-                                needs_judgment=True,
-                            )
-                        )
-    return findings
+    return grade("boxscore_parity_nfl", dataset, ctx.domain, seasons, floors, measured, tol)
 
 
 def _extract(first: int, last: int) -> int:
@@ -461,31 +412,7 @@ def _refresh(*, accept_worse: bool | tuple[str, ...] = False) -> int:
     from tools.validation.registry import resolve
 
     frame, _ = resolve(DATASET)
-    measured = _measure_frame(frame)
-    if measured.is_empty():
-        print("nothing measured: is the ESPN team box under the data root?")
-        return 2
-    payload: dict[str, object] = {"dataset": DATASET, "tolerance_pp": DEFAULT_TOLERANCE_PP}
-    unfireable = []
-    for metric, col in _METRICS.items():
-        floors: dict[str, dict[str, dict[str, float]]] = {}
-        for row in measured.to_dicts():
-            if row[col] is None:
-                continue
-            # A floor inside the tolerance band can never fire: leave it out and
-            # say so, rather than commit a near-zero rate as the passing level.
-            if row[col] < DEFAULT_TOLERANCE_PP:
-                unfireable.append(f"{metric}/{row['reference']}/{row['stat']}/{row['season']}: {row[col]:.2f}")
-                continue
-            floors.setdefault(row["reference"], {}).setdefault(row["stat"], {})[str(row["season"])] = round(row[col], 2)
-        payload[metric] = floors
-    if unfireable:
-        print(f"{len(unfireable)} rate(s) below the tolerance, not written as floors (each is a finding):")
-        print("\n".join(f"  {u}" for u in unfireable))
-    if rc := write_guarded(floor_path(), payload, lower_is_worse, accept_worse=accept_worse):
-        return rc
-    print(f"wrote {floor_path()}: {measured.height} (reference, stat, season) rows")
-    return 0
+    return refresh(DATASET, _measure_frame(frame), floor_path(), DEFAULT_TOLERANCE_PP, accept_worse=accept_worse)
 
 
 def main(argv: list[str] | None = None) -> int:
