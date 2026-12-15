@@ -87535,6 +87535,8 @@ nba_game_story:
   summary.margin: Winner's final score less the loser's; 0 on a tie.
   summary.n_periods: Periods played, overtimes included.
   summary.overtime: True when the game went past regulation.
+  summary.pbp_partial: 'True when the game is told on plays that stop short of its final (college football given the
+    schedule''s finals), so the final is the schedule''s and the other frames cover only the plays there are; false otherwise.'
   summary.periods_agree: True when the period sums (from the play-by-play's running score) equal the official final; false flags a source whose
     plays end on another score.
   summary.winner_team_id: Winning team's id; null on a tie.
@@ -87708,6 +87710,8 @@ cfb_game_story:
   summary.margin: Winner's final score less the loser's; 0 on a tie.
   summary.n_periods: Periods played, overtimes included.
   summary.overtime: True when the game went past regulation.
+  summary.pbp_partial: 'True when the game is told on plays that stop short of its final (college football given the
+    schedule''s finals), so the final is the schedule''s and the other frames cover only the plays there are; false otherwise.'
   summary.periods_agree: True when the period sums (from the play-by-play's running score) equal the official final; false flags a source whose
     plays end on another score.
   summary.winner_team_id: Winning team's id; null on a tie.
@@ -87772,6 +87776,8 @@ nfl_game_story:
   summary.margin: Winner's final score less the loser's; 0 on a tie.
   summary.n_periods: Periods played, overtimes included.
   summary.overtime: True when the game went past regulation.
+  summary.pbp_partial: 'True when the game is told on plays that stop short of its final (college football given the
+    schedule''s finals), so the final is the schedule''s and the other frames cover only the plays there are; false otherwise.'
   summary.periods_agree: True when the period sums (from the play-by-play's running score) equal the official final; false flags a source whose
     plays end on another score.
   summary.winner_team_id: Winning team's id; null on a tie.
@@ -87878,6 +87884,8 @@ nhl_game_story:
   summary.margin: Winner's final score less the loser's; 0 on a tie.
   summary.n_periods: Periods played, overtimes included.
   summary.overtime: True when the game went past regulation.
+  summary.pbp_partial: 'True when the game is told on plays that stop short of its final (college football given the
+    schedule''s finals), so the final is the schedule''s and the other frames cover only the plays there are; false otherwise.'
   summary.periods_agree: True when the period sums (from the play-by-play's running score) equal the official final; false flags a source whose
     plays end on another score.
   summary.winner_team_id: Winning team's id; null on a tie.
@@ -87942,6 +87950,8 @@ pwhl_game_story:
   summary.margin: Winner's final score less the loser's; 0 on a tie.
   summary.n_periods: Periods played, overtimes included.
   summary.overtime: True when the game went past regulation.
+  summary.pbp_partial: 'True when the game is told on plays that stop short of its final (college football given the
+    schedule''s finals), so the final is the schedule''s and the other frames cover only the plays there are; false otherwise.'
   summary.periods_agree: True when the period sums (from the play-by-play's running score) equal the official final; false flags a source whose
     plays end on another score.
   summary.winner_team_id: Winning team's id; null on a tie.
@@ -88006,6 +88016,8 @@ mlb_game_story:
   summary.margin: Winner's final score less the loser's; 0 on a tie.
   summary.n_periods: Periods played, overtimes included.
   summary.overtime: True when the game went past regulation.
+  summary.pbp_partial: 'True when the game is told on plays that stop short of its final (college football given the
+    schedule''s finals), so the final is the schedule''s and the other frames cover only the plays there are; false otherwise.'
   summary.periods_agree: True when the period sums (from the play-by-play's running score) equal the official final; false flags a source whose
     plays end on another score.
   summary.winner_team_id: Winning team's id; null on a tie.
@@ -88070,6 +88082,8 @@ soccer_game_story:
   summary.margin: Winner's final score less the loser's; 0 on a tie.
   summary.n_periods: Periods played, overtimes included.
   summary.overtime: True when the game went past regulation.
+  summary.pbp_partial: 'True when the game is told on plays that stop short of its final (college football given the
+    schedule''s finals), so the final is the schedule''s and the other frames cover only the plays there are; false otherwise.'
   summary.periods_agree: True when the period sums (from the play-by-play's running score) equal the official final; false flags a source whose
     plays end on another score.
   summary.winner_team_id: Winning team's id; null on a tie.
