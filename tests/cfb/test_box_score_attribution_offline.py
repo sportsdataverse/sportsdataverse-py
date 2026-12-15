@@ -255,6 +255,37 @@ def test_penalty_box_has_both_teams(monkeypatch):
     assert 52 in have_pen and 152 in have_pen
 
 
+def test_penalty_box_sums_the_magnitude_of_the_signed_yards(monkeypatch):
+    """yds_penalty is signed by the fouling side in the offense's frame; a team's box charge is its magnitude."""
+    import polars as pl
+
+    summary = _load(401754598)
+
+    class _Resp:
+        def json(self):
+            return summary
+
+    monkeypatch.setattr("sportsdataverse.cfb.cfb_pbp.download", lambda *a, **k: _Resp())
+    proc = CFBPlayProcess(gameId=401754598)
+    proc.join_participants = False
+    proc.espn_cfb_pbp()
+    box = proc.run_processing_pipeline()["advBoxScore"]
+    accepted = proc.plays_frame.filter(
+        (pl.col("penalty_flag") == True)  # noqa: E712
+        & (pl.col("penalty_declined") == False)  # noqa: E712
+        & (pl.col("penalty_offset") == False)  # noqa: E712
+        & pl.col("penalized_team").is_not_null()
+    )
+    # both signs are on the play: a sum of the signed values would not be the magnitude
+    assert (accepted["penalty_yards_signed"] < 0).any() and (accepted["penalty_yards_signed"] > 0).any()
+    want = {
+        r["penalized_team"]: r["yds"]
+        for r in accepted.group_by("penalized_team").agg(yds=pl.col("penalty_yards_signed").abs().sum()).to_dicts()
+    }
+    have = {r["pos_team"]: r.get("penalty_yards") for r in box["team"]}
+    assert {t: have[t] for t in want} == want
+
+
 def test_mirrored_end_yardline_is_repaired(monkeypatch):
     """A present-but-mirrored end.yardsToEndzone must be corrected, safely.
 

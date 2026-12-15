@@ -4026,6 +4026,7 @@ def _credit_rush_to_spot_of_foul(play_df: pl.DataFrame) -> pl.DataFrame:
         # Before the parenthetical the text names no spot, but ESPN's yard lines do: a foul enforced from the spot
         # ends the play `penalty` yards behind it, so the run reached (start - end) - penalty. "Trelon Smith run for
         # 16 yds ... Penalty, Offensive Holding ... to the Misso 21" (401282145, 16 to go -> 21): 5, ESPN's box.
+        # ``yds_penalty`` is still the text's own value here (attribution signs it by the fouling side later).
         # Read only where ``yds_penalty`` is negative (a signed "(-10 Yards)" or statYardage short of the gain), the
         # offense keeps the ball (the end yard line is in its frame) and the play stood. From 2021 only: ESPN's box
         # credited the full gain before (2014-20 sample: 0 won, 1 lost); 2021-24 rusher-games 20 won, 0 lost over two
@@ -9474,6 +9475,7 @@ class CFBPlayProcess(object):
             parse_recovery_sides=_recovery_sides_by_recoverer(self.__box_sides(play_df)),
             parse_penalty_team_side=_parse_penalty_team_side,
             parse_penalty_spot=_parse_penalty_spot,
+            sign_penalty_yards=True,
         )
         if {"pos_fumble_lost", "def_fumble_lost"} <= set(play_df.columns):
             # fumble_lost was "a fumble and the ball changed hands", which calls a punt returner who
@@ -10879,9 +10881,9 @@ class CFBPlayProcess(object):
                 # factual end spot, which is the actual end spot less the penalty's
                 # SIGNED yardage -- and that sign is not available. penalty_yards_signed
                 # carries a reliable magnitude (|start - end| matches it on 96.8-97.2% of
-                # no-play rows) but not a reliable sign: it agrees with the observed
-                # direction on only 45% of them, and deriving the sign from
-                # penalized_team gets to 88.8-90.4%. An 11% sign error mirrors the
+                # no-play rows) but not a reliable sign: the text's own sign agreed with
+                # the observed direction on only 45% of them, and the sign it now takes
+                # from penalized_team gets to 88.8-90.4%. An 11% sign error mirrors the
                 # yardage, which is the defect class parts (c) through (e) exist to
                 # repair, so it is not built on that.
                 #
@@ -11912,7 +11914,8 @@ class CFBPlayProcess(object):
             .group_by(["penalized_team"])
             .agg(
                 penalties=pl.len(),
-                penalty_yards=pl.col("penalty_yards_signed").sum(),
+                # signed in the offense's frame by the fouling side: the charged team's yards are the magnitude
+                penalty_yards=pl.col("penalty_yards_signed").abs().sum(),
             )
             .rename({"penalized_team": "pos_team"})
             .with_columns(pl.col(pl.Float32).round(2))

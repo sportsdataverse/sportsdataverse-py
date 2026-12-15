@@ -10737,8 +10737,8 @@ load_cfb_pbp:
   penalty_spot_yardsToEndzone: Yards from the penalty spot to the end zone (0-100).
   penalty_team_id: Team id of the side that committed the penalty.
   penalty_yards_net: Net yardage assessed for the penalty, signed relative to the possession team (observed -25 to 25).
-  penalty_yards_signed: Penalty yardage parsed from the play text with era-aware bounds; the printed sign is retained but
-    is not a reliable enforcement direction.
+  penalty_yards_signed: yds_penalty as an integer, 0 when none -- signed by the fouling side in the offense's frame
+    (positive when penalized_team is the defense, negative when it is the offense).
   period.number: Period (quarter) number in which the play occurred.
   play_id: ESPN play id, the same value as id as an Int64, under the name the game-story and win-probability frames use;
     sdv-py adds it at load when the release does not ship it.
@@ -11098,6 +11098,10 @@ load_cfb_pbp:
   yds_kickoff_source: 'Provenance of yds_kickoff: "text" when the value was present before the special-teams derivation step
     (parsed from the play text, or set by a flag convention such as a blocked punt''s 0), "derived" when that step filled it
     from field position, null when there is no value.'
+  yds_penalty: Enforced penalty yards, signed by the fouling side in the offense's frame -- positive when penalized_team
+    is the defense, negative when it is the offense. The yards are the clause's enforced yards ("15 yards to the ...",
+    Fox's "4 yards, accepted"), else ESPN's statYardage less the play's own gain; 0 when every foul on the play is
+    declined or offsetting; null when no penalty or above 25 yards (50 before 2014).
   yds_punt_return_source: 'Provenance of yds_punt_return: "text" when the value was present before the special-teams derivation
     step (parsed from the play text, or set by a flag convention such as a blocked punt''s 0), "derived" when that step filled
     it from field position, null when there is no value.'
@@ -85226,6 +85230,8 @@ build_nfl_season:
   qb_epa: Gives QB credit for EPA for up to the point where a receiver lost a fumble after a completed catch and makes EPA
     work more like passing yards on plays with fumbles.
   two_point_attempt: Binary indicator for two point conversion attempt.
+  penalty_yards_signed: Penalty yardage parsed from the play text with era-aware bounds; the printed sign is retained but
+    is not a reliable enforcement direction (NFL; college signs it by the fouling side).
 # calculate_epa adds nflverse-style lowercase aliases of the EP pair.
 calculate_epa:
   ep_end: Alias of EP_end -- expected points for the start-of-play offense at the end of the play; on a score, the
@@ -85233,6 +85239,8 @@ calculate_epa:
     6.92 (-6.92 for the defense's), which includes an expected 0.92 for the try rather than realized points.
   ep_start: Alias of EP_start -- expected points for the offense at the start of the play (0.92 on a try, the
     touchback state on a kickoff).
+  penalty_yards_signed: Penalty yardage parsed from the play text with era-aware bounds; the printed sign is retained but
+    is not a reliable enforcement direction (NFL; college signs it by the fouling side).
 # play_type_nfl / aborted_play (#1255). nfl_model_pbp passes the Shield build's columns through, and
 # load_nfl_model_pbp inherits these descriptions (generate.py _DESC_INHERITS).
 shield_nfl_pbp:
@@ -85325,6 +85333,8 @@ split_pat_rows:
     play_type_nfl carry the try).
   pat_of_id: On a split PAT / two-point try row, the id of the touchdown it was folded into (the row's own id is that
     id + 1); null on every other row.
+  penalty_yards_signed: Penalty yardage parsed from the play text with era-aware bounds; the printed sign is retained but
+    is not a reliable enforcement direction (NFL; college signs it by the fouling side).
 # ESPN golf: espn_golf_leaderboard (parse_golf_leaderboard). espn_golf_scoreboard's golf table inherits these
 # through generate._DESC_INHERITS ("golf/scoreboard").
 leaderboard:
