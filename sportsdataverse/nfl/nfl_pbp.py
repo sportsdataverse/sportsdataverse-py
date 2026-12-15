@@ -69,6 +69,7 @@ from sportsdataverse.football.espn_text import PASS_DEPTH_RE as _PASS_DEPTH_RE
 from sportsdataverse.football.espn_text import PASS_DIRECTION_RE as _PASS_DIRECTION_RE
 from sportsdataverse.football.espn_text import before_turnover as _before_turnover
 from sportsdataverse.football.espn_text import returned_for_touchdown as _returned_for_touchdown
+from sportsdataverse.football.espn_text import rush_direction as _rush_direction
 from sportsdataverse.football.play_participants import coalesce_participants as _coalesce_participants
 from sportsdataverse.football.play_participants import _LATERAL_RE, _LATERAL_ROLES
 from sportsdataverse.nfl.nfl_participant_slots import add_participant_slots as _add_participant_slots
@@ -4018,9 +4019,11 @@ class NFLPlayProcess(object):
                 pass_direction=pl.when(pl.col("pass") == True)
                 .then(pl.col("text").str.extract(_PASS_DIRECTION_RE, 1))
                 .otherwise(None),
-                rush_direction=pl.when(pl.col("rush") == True)
-                .then(pl.col("text").str.extract(r"\s(left|middle|right)\s", 1))
-                .otherwise(None),
+                # Rush direction from the rush clause's gap phrase ("left end", "up the
+                # middle", 2003-04's "rushed right side"), not from a later clause: a two-point
+                # try's "rushes right guard" or an illegal forward pass's "pass incomplete
+                # short left" (football/espn_text.py RUSH_DIRECTION_RE / rush_direction).
+                rush_direction=pl.when(pl.col("rush") == True).then(_rush_direction("text")).otherwise(None),
                 # --- Change of possession via turnover
                 turnover_vec=pl.col("type.text").is_in(turnover_vec),
                 offense_score_play=pl.col("type.text").is_in(offense_score_vec),
