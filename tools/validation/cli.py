@@ -55,6 +55,14 @@ _CHECKS = (
 _LINTERS: dict[str, ModuleType] = {"python": leakage_python, "r": leakage_r}
 
 
+def _check_names(value: str) -> list[str]:
+    """``--checks`` value as a list of names; an empty selection is an error, not a clean run of nothing."""
+    names = [c.strip() for c in value.split(",") if c.strip()]
+    if not names:
+        raise argparse.ArgumentTypeError("--checks needs at least one check name")
+    return names
+
+
 def _select_checks(names: list[str] | None) -> tuple[ModuleType, ...]:
     """The ``_CHECKS`` modules named in ``names`` (all of them when ``None``), in run order."""
     if names is None:
@@ -269,7 +277,7 @@ def main(argv: list[str] | None = None) -> int:
     run.add_argument(
         "--checks",
         default=None,
-        type=lambda v: [c.strip() for c in v.split(",") if c.strip()],
+        type=_check_names,
         help="comma-separated check names to run (default: all), e.g. boxscore_parity,boxscore_parity_player",
     )
     run.add_argument("--json", action="store_true")

@@ -32,10 +32,10 @@
 #                   espn_nfl_adv_passing, espn_nfl_adv_team_usage, espn_nfl_team_box
 #                   asset pattern: <table>_202*.parquet  (recent seasons, as above)
 #                   glob root    : $SDV_VALIDATION_NFL_DATA_ROOT/nfl/espn/<table>/
-#   cfb_pbp       : sportsdataverse/sportsdataverse-data @ espn_cfb_pbp
-#                   asset pattern: play_by_play_*.parquet  (every season: the box-score
-#                                  parity floors are per season). Parity checks only
-#                                  (--checks boxscore_parity,boxscore_parity_player).
+#   cfb_pbp       : sportsdataverse/sportsdataverse-data @ espn_cfb_pbp, espn_cfb_player_box
+#                   asset pattern: play_by_play_*.parquet, player_box_*.parquet  (every
+#                                  season: the team parity floors are per season). Parity
+#                                  checks only.
 #                   glob root    : $SDV_VALIDATION_DATA_ROOT/cfb/pbp/parquet/
 #
 # Triggers:
@@ -289,26 +289,31 @@ jobs:
       # Release: sportsdataverse/sportsdataverse-data @ espn_cfb_pbp
       # Glob root: $SDV_VALIDATION_DATA_ROOT/cfb/pbp/parquet/
       # Parity only (ACC-2026-0290): pbp aggregated to the team and player box,
-      # graded against ESPN's box (committed oracles) and the per-season floors in
-      # tools/validation/checks/parity_floors/. Every season is downloaded (~1.2 GB)
-      # because the floors are per season. The full check suite is not run here:
+      # graded against ESPN's team box (committed oracle) and player box (espn_cfb_player_box,
+      # ~11 MB) with the floors in tools/validation/checks/parity_floors/ (team per season,
+      # player per era). Every season is downloaded (~1.2 GB) because the floors are per season. The full check suite is not run here:
       # its definitional/schema findings are producer defects tracked elsewhere.
       # -----------------------------------------------------------------------
       - name: Download cfb_pbp parquet
         id: dl_cfb_pbp
         run: |
-          dest="${SDV_VALIDATION_DATA_ROOT}/cfb/pbp/parquet"
-          mkdir -p "$dest"
-          if gh release download espn_cfb_pbp \
-              -R sportsdataverse/sportsdataverse-data \
-              --pattern "play_by_play_*.parquet" \
-              --dir "$dest" \
-              --clobber 2>&1 && ls "$dest"/play_by_play_*.parquet >/dev/null 2>&1; then
-            echo "available=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "::notice::cfb_pbp — espn_cfb_pbp release download failed; skipping dataset"
-            echo "available=false" >> "$GITHUB_OUTPUT"
-          fi
+          # The pbp, plus ESPN's player box that boxscore_parity_player grades it against: without
+          # the box that check finds nothing to compare and would read as a clean run.
+          available=true
+          for spec in "espn_cfb_pbp:pbp:play_by_play" "espn_cfb_player_box:player_box:player_box"; do
+            IFS=: read -r tag dir stem <<< "$spec"
+            dest="${SDV_VALIDATION_DATA_ROOT}/cfb/${dir}/parquet"
+            mkdir -p "$dest"
+            if ! gh release download "$tag" \
+                -R sportsdataverse/sportsdataverse-data \
+                --pattern "${stem}_*.parquet" \
+                --dir "$dest" \
+                --clobber 2>&1 || ! ls "$dest"/${stem}_*.parquet >/dev/null 2>&1; then
+              echo "::notice::cfb_pbp — ${tag} release download failed; skipping dataset"
+              available=false
+            fi
+          done
+          echo "available=${available}" >> "$GITHUB_OUTPUT"
 
       - name: Run validation — cfb_pbp (box-score parity)
         id: validate_cfb_pbp
@@ -336,7 +341,7 @@ jobs:
         run: |
           jq -n '[{check: "run_skipped", severity: "warn", domain: "cfb",
                    dataset: "cfb_pbp", needs_judgment: true,
-                   message: "cfb_pbp not validated: the espn_cfb_pbp release download failed"}]' \
+                   message: "cfb_pbp not validated: the espn_cfb_pbp or espn_cfb_player_box release download failed"}]' \
             > findings_cfb_pbp.json
 
       # -----------------------------------------------------------------------
