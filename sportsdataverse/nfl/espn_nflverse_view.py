@@ -347,6 +347,10 @@ def _flags(df: pl.DataFrame) -> list[pl.Expr]:
     live = ~b("penalty_no_play") & (attempt | b("rush"))
     flags = {
         **{nv: b(espn) for nv, espn in _FLAG_RENAMES.items()},
+        # nflverse's kickoff_attempt: every kickoff (ESPN files some as penalties) but one the text calls a "No Play"
+        # (re-kicked). A penalty after the kick (a return touchdown nullified) keeps it. nflverse leaves the flag NA
+        # instead of 0 on the few no-plays its feed gives no play stats (its penalty is NA too: 5 in 2024-2025).
+        "kickoff_attempt": (b("kickoff_play") | _penalized_kick()) & ~text.str.contains("No Play", literal=True),
         "pass_attempt": attempt,
         "incomplete_pass": attempt & ~comp & ~intc & ~sack,
         "fumble_forced": forced,
@@ -410,7 +414,8 @@ def _yards_and_types(df: pl.DataFrame) -> list[pl.Expr]:
             .then(pl.lit("pass"))
             .otherwise(pl.lit("run"))
         )
-        .when(_penalized_kick())
+        # a kickoff a penalty wipes out is still nflverse's kickoff, whichever way ESPN types it
+        .when(_penalized_kick() | b("kickoff_play"))
         .then(pl.lit("kickoff"))
         .when(ptn.is_in(["PENALTY", "TIMEOUT"]))
         .then(pl.lit("no_play"))
@@ -1050,7 +1055,8 @@ def espn_nfl_pbp_nflverse(
     GSIS play id ESPN embeds in its play ``id`` (2006 on), so the frame joins nflverse ``play_by_play`` on
     ``(game_id, play_id)``. Teams come from the team ids and the game id, never from ESPN's abbreviations, in
     the franchise's current abbreviation as nflverse writes them (``LA`` for the 2007 Rams). A kickoff
-    belongs to the receiving team; a timeout row has no possession, down or field position; an offensive
+    belongs to the receiving team, and one a penalty wipes out stays a kickoff (``kickoff_attempt`` 0 on a "No Play"
+    re-kick, 1 on every other kick); a timeout row has no possession, down or field position; an offensive
     touchdown counts as a first down; a declined penalty is no penalty. With ``split_pats`` the try ESPN
     folds into a touchdown row (2014 on) gets its own ``extra_point`` / two-point row
     (:func:`~sportsdataverse.nfl.split_pat_rows`) and the touchdown row's scores leave the try's points out.

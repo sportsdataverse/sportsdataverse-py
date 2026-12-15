@@ -62,6 +62,7 @@ from sportsdataverse.nfl.model_vars import (
     _EP_POINT_VALUES,
     ERA_MAX_KNOWN_SEASON,
     ERA_SEASON_CUTS,
+    LEAD_KO_FIRST_SEASON,
     SPREAD_TIME_DECAY_EXPONENT,
     clock_stoppage_vec,
     defense_score_vec,
@@ -1253,6 +1254,159 @@ def _apply_ot_wp_overlay(df: pl.DataFrame, *, league: str = "nfl") -> pl.DataFra
             pl.when(is_ot).then(pl.Series(c, values[c], dtype=pl.Float64).fill_nan(None)).otherwise(pl.col(c)).alias(c)
             for c in wp_cols
         ]
+    )
+
+
+#: The columns :func:`_apply_try_kickoff_wp_overlay` needs on top of the WP model inputs.
+_TRY_KICKOFF_WP_COLUMNS: tuple[str, ...] = ("qtr", "season", "posteam", "home_team", "away_team")
+
+
+def _try_scenario(rows: pl.DataFrame, points: Union[float, pl.Series]) -> pl.DataFrame:
+    """The other team's first snap after each try scores ``points`` (``pat_data`` / ``pat_scored()`` of nflfastR).
+
+    The teams swap: the other team has the ball, 1st and 10 at the season's typical start after a
+    kickoff (``wp_kickoff_start()``), at the same clock, with the timeouts and the score seen from its
+    side. ``receive_2h_ko`` flips in the first half; ``home`` flips and an unknown ``home`` stays
+    unknown (R's ``fcase()``). The spread side, ``Diff_Time_Ratio`` and the clock features are
+    recomputed from these columns by :func:`calculate_win_probability`.
+    """
+    home_has_ball = pl.col("home_team") == pl.col("posteam")
+    first_half = pl.col("qtr") <= 2
+    return rows.with_columns(
+        posteam=pl.when(pl.col("posteam").is_null() | pl.col("home_team").is_null())
+        .then(None)
+        .when(home_has_ball)
+        .then(pl.col("away_team"))
+        .otherwise(pl.col("home_team")),
+        # R's home is NA without a team with the ball; _make_model_mutations makes it 0
+        home=pl.when(pl.col("posteam").is_null())
+        .then(None)
+        .when(pl.col("home") == 0)
+        .then(1)
+        .when(pl.col("home") == 1)
+        .then(0)
+        .otherwise(None),
+        receive_2h_ko=pl.when(first_half & (pl.col("receive_2h_ko") == 0))
+        .then(1.0)
+        .when(first_half & (pl.col("receive_2h_ko") == 1))
+        .then(0.0)
+        .otherwise(pl.col("receive_2h_ko").cast(pl.Float64)),
+        posteam_timeouts_remaining=pl.col("defteam_timeouts_remaining"),
+        defteam_timeouts_remaining=pl.col("posteam_timeouts_remaining"),
+        score_differential=-pl.col("score_differential").cast(pl.Float64) - points,
+        down=pl.lit(1.0),
+        ydstogo=pl.lit(10.0),
+        yardline_100=pl.Series(_ot_wp._wp_kickoff_start(rows["season"].cast(pl.Float64).to_numpy())),
+    )
+
+
+def _apply_try_kickoff_wp_overlay(df: pl.DataFrame, *, league: str = "nfl") -> pl.DataFrame:
+    """Value regulation tries and kickoffs as nflfastR's ``add_wp_variables`` does after the WP models run.
+
+    nflfastR scores ``wp`` / ``vegas_wp`` with the WP models and then overwrites two kinds of
+    regulation (``qtr <= 4``) rows (``helper_add_ep_wp.R``, master ``fd2334e9``):
+
+    * **Tries** (the "PAT fix"). The value of a try is the value of what follows it: the other team
+      receives the kickoff, so its WP is taken at its first snap (:func:`_try_scenario`) with the
+      try scoring 0, 1 or 2 points, weighted by the make probability and seen from the trying team:
+      ``1 - (p * wp_scored + (1 - p) * wp_0)``. A one point kick uses the field goal make probability
+      from the 15 (the 2 before 2015, :func:`~sportsdataverse.nfl._ot_wp.pat_make_prob`), a two point
+      try the make probability from its spot (0.58 from the 1, 0.20 from the 6 or further, else 0.49).
+      The rows are found as ``add_wp_variables`` finds them
+      (:func:`~sportsdataverse.nfl._ot_wp._try_kinds`): the kick or pass formation of a play without
+      a down, the try text in ``desc``, or a try result; a row matching both is a two point try.
+    * **Kickoffs.** A kickoff row (``play_type == "kickoff"`` or ``kickoff_attempt == 1``) is the
+      receiving team's first snap: 1st and 10 at the season's typical start after a kickoff
+      (``wp_kickoff_start()``), not the kickoff spot with no down. This runs after the try fix, so it
+      wins on a row that is both. The rows nflfastR scores as kickoffs while it scores WP count too
+      (:func:`_lead_kickoff_expr`): a kickoff re-kicked after a penalty, and the odd note before a
+      kickoff, which nflverse values from its own (often empty) clock and score.
+
+    ``wp`` uses the naive model and ``vegas_wp`` the spread model, with the naive fallback where the
+    spread line is missing, as :func:`calculate_win_probability` does (nflfastR sets a missing spread
+    to 1.5 for the home team; nflverse has a spread for every game). Overtime tries and kickoffs
+    are left to :func:`_apply_ot_wp_overlay` (nflfastR values them with its overtime model), and
+    every other row is untouched.
+
+    **Spring football is gated off**: for ``league`` other than ``"nfl"`` the frame is returned
+    unchanged (other kickoff spots, and the XFL's 1-, 2- and 3-point tries).
+
+    Args:
+        df: nflverse-shape frame after :func:`calculate_win_probability` (it carries ``home``,
+            ``wp`` and ``vegas_wp``), with the WP model inputs and ``qtr``, ``season``,
+            ``home_team``, ``away_team``; optional ``kickoff_attempt``, ``play_type``, ``desc``,
+            ``extra_point_result``, ``two_point_conv_result`` and ``roof`` (missing is outdoors).
+        league: ``"nfl"`` (default) applies the fixes; anything else returns ``df`` unchanged.
+
+    Returns:
+        The frame with ``wp`` / ``vegas_wp`` replaced on regulation tries and kickoffs. A frame
+        with tries or kickoffs but missing one of ``qtr``, ``season``, ``posteam``, ``home_team`` or
+        ``away_team`` is returned unchanged with a ``RuntimeWarning``.
+    """
+    if league != "nfl" or df.height == 0:
+        return df
+    import sportsdataverse.nfl.ep_wp as _self
+
+    ko, pat, two = _ot_wp._try_kinds(df)
+    ko = ko | df.select(_lead_kickoff_expr(df)).to_series().to_numpy()
+    if "qtr" in df.columns:
+        qtr = df["qtr"].cast(pl.Float64).to_numpy()
+        with np.errstate(invalid="ignore"):
+            ot = qtr > 4
+            ko = ko & (qtr <= 4)  # R: which(... & qtr <= 4), so a missing quarter is not a kickoff here
+        pat, two = pat & ~ot, two & ~ot  # R: drops the qtr > 4 rows, so a missing quarter stays
+    if not (ko | pat | two).any():
+        return df
+    missing = [c for c in _TRY_KICKOFF_WP_COLUMNS if c not in df.columns]
+    if missing:
+        warnings.warn(
+            f"enrich_nfl_pbp: no try / kickoff WP values (nflfastR's PAT and kickoff fixes) without {missing}; "
+            "those rows keep the WP model's value",
+            RuntimeWarning,
+            stacklevel=2,
+        )
+        return df
+    # ``home`` as _make_model_mutations sets it, for a frame whose WP came from elsewhere
+    rows_of = (
+        df
+        if "home" in df.columns
+        else df.with_columns(home=pl.when(pl.col("posteam") == pl.col("home_team")).then(1).otherwise(0))
+    )
+    wp = df["wp"].cast(pl.Float64).to_numpy().copy()
+    vegas = df["vegas_wp"].cast(pl.Float64).to_numpy().copy()
+
+    def score(rows: pl.DataFrame) -> tuple[np.ndarray, np.ndarray]:
+        out = _self.calculate_win_probability(rows, overtime=False)
+        return out["wp"].to_numpy().astype(np.float64), out["vegas_wp"].to_numpy().astype(np.float64)
+
+    tries = np.flatnonzero(pat | two)
+    if tries.size:
+        rows = rows_of[tries]
+        p_make = np.where(
+            two[tries],
+            _ot_wp._two_point_prob(rows["yardline_100"].cast(pl.Float64).to_numpy()),
+            _ot_wp.pat_make_prob(
+                rows["season"].cast(pl.Float64).to_numpy(),
+                rows["roof"].cast(pl.Utf8).to_list() if "roof" in rows.columns else [None] * rows.height,
+            ),
+        )
+        miss_wp, miss_vegas = score(_try_scenario(rows, 0.0))
+        made_wp, made_vegas = score(_try_scenario(rows, pl.Series(np.where(two[tries], 2.0, 1.0))))
+        wp[tries] = 1 - (p_make * made_wp + (1 - p_make) * miss_wp)
+        vegas[tries] = 1 - (p_make * made_vegas + (1 - p_make) * miss_vegas)
+
+    kicks = np.flatnonzero(ko)
+    if kicks.size:
+        rows = rows_of[kicks].with_columns(
+            down=pl.lit(1.0),
+            ydstogo=pl.lit(10.0),
+            yardline_100=pl.Series(_ot_wp._wp_kickoff_start(df["season"].cast(pl.Float64).to_numpy()[kicks])),
+        )
+        wp[kicks], vegas[kicks] = score(rows)
+
+    return df.with_columns(
+        wp=pl.Series("wp", wp, dtype=pl.Float64).fill_nan(None),
+        vegas_wp=pl.Series("vegas_wp", vegas, dtype=pl.Float64).fill_nan(None),
     )
 
 
@@ -2919,7 +3073,84 @@ def _is_real_play_expr(df: pl.DataFrame) -> pl.Expr:
     return expr
 
 
-def _fill_up_nonplay(df: pl.DataFrame, cols: tuple[str, ...]) -> pl.DataFrame:
+#: ``lead_ko`` of nflfastR's ``add_nflscrapr_mutations()``: text of a row that is not a play before a kickoff.
+_LEAD_KO_NOT_A_PLAY = (
+    r"(injured sf )|(tonight's attendance )|(injury update )|(end quarter)|(timeout)|( captains:)|( captains )"
+    r"|( captians:)|( humidity:)|(note - )|( deferred)|(game start )|( game has been suspended)"
+)
+
+
+def _lead_kickoff_expr(df: pl.DataFrame) -> pl.Expr:
+    """Boolean expr: the row before a kickoff that nflfastR scores as a kickoff (its ``lead_ko``), or its one fixed row.
+
+    ``add_nflscrapr_mutations()`` sets ``kickoff_attempt = 1`` on the row before a kickoff when that row is
+    not a note, timeout or score (no try, field goal or safety result; seasons after 2000): a kickoff
+    re-kicked after a penalty, but also a stray note such as "Kickoff hit the skycam wire" or "The game
+    has resumed. Total delay ..." (only the bare "The game has resumed." is excluded). It does the same on
+    ``2014_02_ATL_CIN`` play 3498. The EP and WP steps see that flag, so ``add_wp_variables`` values the row
+    as a kickoff; ``restore_kickoff_attempt()`` puts the published flag back afterward, so it is rebuilt
+    here from the published columns, in the frame's row order. A missing input makes the row not one
+    (R's ``na = 0``).
+
+    Unlike R it also needs a row without a down, in the next row's quarter, that is not a touchdown. On
+    nflverse's play-by-play that changes nothing (none of its 382 ``lead_ko`` rows in 2001-2025 has a down,
+    a touchdown or another quarter), but ESPN's play-by-play (:func:`~sportsdataverse.nfl.espn_nfl_pbp_nflverse`)
+    has no END QUARTER 2 row before the third quarter's kickoff and can fold a try into a touchdown row, so
+    without the guard a half's last snap or a scoring play would be valued as a kickoff.
+    """
+    needed = {"game_id", "kickoff_attempt", "desc", "season", "down"}
+    if not needed <= set(df.columns):
+        return pl.lit(False)
+    desc = pl.col("desc").cast(pl.Utf8)
+
+    def is_null(col: str) -> pl.Expr:
+        return pl.col(col).is_null() if col in df.columns else pl.lit(True)
+
+    safety = (pl.col("safety") == 0) | pl.col("safety").is_null() if "safety" in df.columns else pl.lit(True)
+    # a missing quarter or touchdown flag (a note row) does not rule the row out
+    same_quarter = pl.lit(True)
+    if "qtr" in df.columns:
+        same_quarter = (pl.col("qtr") == pl.col("qtr").shift(-1).over("game_id")).fill_null(True)
+    not_touchdown = pl.lit(True)
+    if "touchdown" in df.columns:
+        not_touchdown = (pl.col("touchdown") != 1).fill_null(True)
+    lead_ko = (
+        (pl.col("kickoff_attempt").shift(-1).over("game_id") == 1)
+        & ~desc.str.to_lowercase().str.contains(_LEAD_KO_NOT_A_PLAY)
+        & ~desc.str.contains("GAME ", literal=True)
+        & ~desc.is_in(["GAME", "Two-Minute Warning", "The game has resumed."])
+        & is_null("two_point_conv_result")
+        & is_null("extra_point_result")
+        & is_null("field_goal_result")
+        & safety
+        & (pl.col("season") >= LEAD_KO_FIRST_SEASON)
+        & pl.col("down").is_null()
+        & same_quarter
+        & not_touchdown
+    ).fill_null(False)
+    if "play_id" in df.columns:
+        lead_ko = lead_ko | ((pl.col("game_id") == "2014_02_ATL_CIN") & (pl.col("play_id") == 3498)).fill_null(False)
+    return lead_ko
+
+
+def _wp_valued_expr(df: pl.DataFrame) -> pl.Expr:
+    """Boolean expr: row keeps its own ``wp`` (the rows ``add_wp_variables`` values) rather than the next play's.
+
+    A real play (:func:`_is_real_play_expr`), or a kickoff or try as nflfastR finds them
+    (:func:`~sportsdataverse.nfl._ot_wp._try_kind_exprs`, :func:`_lead_kickoff_expr`): those include
+    tries known only from their formation or text, such as a ``(Pass formation)`` false start before a
+    two point try, whose value :func:`_apply_try_kickoff_wp_overlay` sets and nflfastR keeps. A kickoff
+    without a quarter is not one (nflfastR's kickoff fix needs ``qtr <= 4``, its overtime model
+    ``qtr > 4``), so it takes the next play's value like any other row nflfastR leaves NA.
+    """
+    ko, pat, two = _ot_wp._try_kind_exprs(df)
+    kick = ko | _lead_kickoff_expr(df)
+    if "qtr" in df.columns:
+        kick = kick & pl.col("qtr").is_not_null()
+    return _is_real_play_expr(df).fill_null(False) | kick | pat | two
+
+
+def _fill_up_nonplay(df: pl.DataFrame, cols: tuple[str, ...], *, is_play: Optional[pl.Expr] = None) -> pl.DataFrame:
     """NA the given model-output ``cols`` on non-play rows, then fill UP per game.
 
     Mirrors nflfastR's ``tidyr::fill(<col>, .direction = "up")`` applied after
@@ -2927,9 +3158,11 @@ def _fill_up_nonplay(df: pl.DataFrame, cols: tuple[str, ...]) -> pl.DataFrame:
     streaming pipeline scores those rows through the EP/WP model and produces a
     garbage value (e.g. ``wp`` ~ 0.002 on a timeout), which then poisons the
     ``lead(home_ep)`` / ``lead(home_wp)`` of the *preceding* real play and
-    wrecks ``epa`` / ``wpa`` parity.
+    wrecks ``epa`` / ``wpa`` parity.  ``is_play`` overrides which rows keep
+    their value (default :func:`_is_real_play_expr`).
     """
-    is_play = _is_real_play_expr(df)
+    if is_play is None:
+        is_play = _is_real_play_expr(df)
     present = [c for c in cols if c in df.columns]
     if not present:
         return df
@@ -3318,12 +3551,13 @@ def _derive_wpa(df: pl.DataFrame, *, keep_wp_team: bool = False) -> pl.DataFrame
     # non-play row (END QUARTER 2, a delay note) can carry a stale ``posteam`` while its filled-up
     # ``wp`` is the next play's, which belongs to the other team. Computed before the fill-up,
     # while the non-play rows still hold their own model score.
-    df = df.with_columns(_wp_team(_is_real_play_expr(df) & pl.col("wp").is_not_null()).alias("_tmp_posteam"))
+    valued = _wp_valued_expr(df)
+    df = df.with_columns(_wp_team(valued & pl.col("wp").is_not_null()).alias("_tmp_posteam"))
 
     # NA the model-scored ``wp`` / ``vegas_wp`` on non-play (marker / timeout)
     # rows and fill UP per game (R: tidyr::fill .direction="up") so a real
     # play's lead never reads a garbage marker-row WP.
-    df = _fill_up_nonplay(df, ("wp", "vegas_wp"))
+    df = _fill_up_nonplay(df, ("wp", "vegas_wp"), is_play=valued)
 
     df = df.with_columns(
         pl.col("wp").fill_null(strategy="backward").over(grp),
@@ -4226,7 +4460,7 @@ def _add_wp_post(df: pl.DataFrame) -> pl.DataFrame:
     if "_wp_team" in df.columns:
         team_of_wp = pl.col("_wp_team")
     elif "down" in df.columns:
-        team_of_wp = _wp_team(_is_real_play_expr(df))
+        team_of_wp = _wp_team(_wp_valued_expr(df))
     else:
         team_of_wp = pl.col("posteam")
     post_team = pl.when(pl.col("posteam").is_not_null()).then(team_of_wp)
@@ -4570,8 +4804,11 @@ def enrich_nfl_pbp(
     (the season's rule touchback ``yardline_100``, ``down=1``, ``ydstogo=10``)
     before EP scoring and down-NA plays (PATs, two-point conversions) are
     scored on their own spot as 1st-and-10 — see
-    :func:`_apply_feature_substitution`.  Overtime ``wp`` / ``vegas_wp`` come
-    from nflfastR's rule-aware overtime model (:func:`_apply_ot_wp_overlay`).
+    :func:`_apply_feature_substitution`.  Regulation tries and kickoffs get
+    nflfastR's try and kickoff ``wp`` / ``vegas_wp`` (the other team's, or the
+    receiving team's, first snap after them; :func:`_apply_try_kickoff_wp_overlay`),
+    and overtime ``wp`` / ``vegas_wp`` come from nflfastR's rule-aware overtime
+    model (:func:`_apply_ot_wp_overlay`).
 
     The orchestrator is idempotent: stale ``ep`` / ``epa`` / ``wp`` / ``wpa`` /
     ``cp`` / ``cpoe`` / xYAC columns are recomputed on each call.
@@ -4800,6 +5037,12 @@ def enrich_nfl_pbp(
     raw = raw.drop([c for c in ("wp", "vegas_wp") if c in raw.columns])
     # overtime=False: step 3b's overlay values every qtr > 4 row from the full pbp (kickoffs and tries included)
     raw = _self.calculate_win_probability(raw, overtime=False)
+
+    # 3a. Regulation tries and kickoffs — nflfastR overwrites the model's value of a try with the
+    #     value of the other team's first snap after it (weighted by the make probability) and the
+    #     value of a kickoff with the receiving team's first snap (add_wp_variables' PAT and kickoff
+    #     fixes).  Overtime rows are left to step 3b.
+    raw = _self._apply_try_kickoff_wp_overlay(raw, league=league)
 
     # 3b. Overtime — nflfastR runs the WP boosters on regulation only and values
     #     qtr > 4 with its rule-aware overtime model (helper_add_ot_wp.R, ported in

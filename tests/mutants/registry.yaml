@@ -12421,7 +12421,7 @@
   group: nflverse-pbp-columns
   finding: nfl-model-pbp-columns
   file: sportsdataverse/nfl/ep_wp.py
-  snippet: 'df = df.with_columns(_wp_team(_is_real_play_expr(df) & pl.col("wp").is_not_null()).alias("_tmp_posteam"))'
+  snippet: 'df = df.with_columns(_wp_team(valued & pl.col("wp").is_not_null()).alias("_tmp_posteam"))'
   mutant: 'df = df.with_columns(pl.col("posteam").alias("_tmp_posteam"))'
   test: tests/nfl/test_wp_nonplay_stale_posteam.py::test_halftime_row_takes_the_next_plays_orientation
   expected: kill
@@ -15080,3 +15080,114 @@
   expected: kill
   note: >-
     A turnover on downs is scored with the other team's timeouts.
+- id: nfl-try-wp-make-probability
+  group: nfl-try-kickoff-wp
+  finding: nfl-try-kickoff-wp
+  file: sportsdataverse/nfl/ep_wp.py
+  snippet: 'wp[tries] = 1 - (p_make * made_wp + (1 - p_make) * miss_wp)'
+  mutant: 'wp[tries] = 1 - miss_wp'
+  test: tests/nfl/test_nfl_try_kickoff_wp.py::test_enrich_matches_nflverse_wp_and_wpa_on_every_row
+  expected: kill
+  note: >-
+    nflfastR's PAT fix weights the made and missed try by the make probability.
+- id: nfl-try-wp-scenario-flips-score
+  group: nfl-try-kickoff-wp
+  finding: nfl-try-kickoff-wp
+  file: sportsdataverse/nfl/ep_wp.py
+  snippet: 'score_differential=-pl.col("score_differential").cast(pl.Float64) - points,'
+  mutant: 'score_differential=pl.col("score_differential").cast(pl.Float64) + points,'
+  test: tests/nfl/test_nfl_try_kickoff_wp.py::test_enrich_matches_nflverse_wp_and_wpa_on_every_row
+  expected: kill
+  note: >-
+    pat_data is the other team's snap, so the score is seen from its side.
+- id: nfl-kickoff-wp-start-spot
+  group: nfl-try-kickoff-wp
+  finding: nfl-try-kickoff-wp
+  file: sportsdataverse/nfl/ep_wp.py
+  snippet: 'yardline_100=pl.Series(_ot_wp._wp_kickoff_start(df["season"].cast(pl.Float64).to_numpy()[kicks])),'
+  mutant: 'yardline_100=pl.col("yardline_100"),'
+  test: tests/nfl/test_nfl_try_kickoff_wp.py::test_enrich_matches_nflverse_wp_and_wpa_on_every_row
+  expected: kill
+  note: >-
+    A kickoff is valued at the receiving team's typical first snap (wp_kickoff_start), not the kickoff spot.
+- id: nfl-kickoff-wp-regulation-only
+  group: nfl-try-kickoff-wp
+  finding: nfl-try-kickoff-wp
+  file: sportsdataverse/nfl/ep_wp.py
+  snippet: 'ko = ko & (qtr <= 4)  # R: which(... & qtr <= 4), so a missing quarter is not a kickoff here'
+  mutant: 'ko = ko'
+  test: tests/nfl/test_nfl_try_kickoff_wp.py::test_the_overlay_leaves_overtime_kickoffs_and_tries_alone
+  expected: kill
+  note: >-
+    Overtime kickoffs belong to the overtime model; the kickoff fix is regulation only (end to end the overtime
+    model overwrites them anyway, so the overlay-level test is the one that sees it).
+- id: nfl-kickoff-wp-lead-ko
+  group: nfl-try-kickoff-wp
+  finding: nfl-try-kickoff-wp
+  file: sportsdataverse/nfl/ep_wp.py
+  snippet: '(pl.col("kickoff_attempt").shift(-1).over("game_id") == 1)'
+  mutant: '(pl.col("kickoff_attempt").shift(-1).over("game_id") == 2)'
+  test: tests/nfl/test_nfl_try_kickoff_wp.py::test_enrich_matches_nflverse_wp_and_wpa_on_every_row
+  expected: kill
+  note: >-
+    nflfastR's lead_ko: the row before a kickoff (a re-kick, or a stray note) is valued as a kickoff while WP is scored.
+- id: nfl-pat-make-probability-spot
+  group: nfl-try-kickoff-wp
+  finding: nfl-try-kickoff-wp
+  file: sportsdataverse/nfl/_ot_wp.py
+  snippet: 'pat_spot = np.where(season >= PAT_FIRST_SEASON_FROM_15, 15.0, np.where(np.isnan(season), np.nan, 2.0))'
+  mutant: 'pat_spot = np.where(season >= PAT_FIRST_SEASON_FROM_15, 2.0, np.where(np.isnan(season), np.nan, 2.0))'
+  test: tests/nfl/test_nfl_try_kickoff_wp.py::test_enrich_matches_nflverse_wp_and_wpa_on_every_row
+  expected: kill
+  note: >-
+    A kicked try is a field goal from the 15 since 2015.
+- id: nfl-try-rows-need-no-down
+  group: nfl-try-kickoff-wp
+  finding: nfl-try-kickoff-wp
+  file: sportsdataverse/nfl/_ot_wp.py
+  snippet: 'no_down & (_contains(df, "desc", "extra point") | _not_null(df, "extra_point_result"))'
+  mutant: '(_contains(df, "desc", "extra point") | _not_null(df, "extra_point_result"))'
+  test: tests/nfl/test_nfl_espn_nflverse_view.py::test_a_touchdown_row_with_its_folded_try_is_not_a_try
+  expected: kill
+  note: >-
+    ESPN folds the try into the touchdown text; a row with a down is never a try.
+- id: espn-view-kickoff-attempt-no-play
+  group: nfl-try-kickoff-wp
+  finding: nfl-try-kickoff-wp
+  file: sportsdataverse/nfl/espn_nflverse_view.py
+  snippet: '"kickoff_attempt": (b("kickoff_play") | _penalized_kick()) & ~text.str.contains("No Play", literal=True),'
+  mutant: '"kickoff_attempt": b("kickoff_play"),'
+  test: tests/nfl/test_nfl_espn_nflverse_view.py::test_kickoff_attempt_and_play_type_follow_nflverse_on_kickoffs
+  expected: kill
+  note: >-
+    nflverse's kickoff_attempt is 0 on a re-kicked (No Play) kickoff and 1 on every other kick.
+- id: nfl-lead-ko-needs-no-down
+  group: nfl-try-kickoff-wp
+  finding: nfl-try-kickoff-wp
+  file: sportsdataverse/nfl/ep_wp.py
+  snippet: '        & pl.col("down").is_null()'
+  mutant: '        & pl.lit(True)'
+  test: tests/nfl/test_nfl_espn_nflverse_view.py::test_a_halfs_last_snap_and_a_touchdown_are_not_lead_ko
+  expected: kill
+  note: >-
+    On ESPN pbp the half's last snap comes right before the third quarter's kickoff; it is not a kickoff.
+- id: nfl-try-scenario-flips-receive-2h-ko
+  group: nfl-try-kickoff-wp
+  finding: nfl-try-kickoff-wp
+  file: sportsdataverse/nfl/ep_wp.py
+  snippet: '        receive_2h_ko=pl.when(first_half & (pl.col("receive_2h_ko") == 0))'
+  mutant: '        receive_2h_ko=pl.when(first_half & (pl.col("receive_2h_ko") == 2))'
+  test: tests/nfl/test_nfl_try_kickoff_wp.py::test_enrich_matches_nflverse_wp_and_wpa_on_every_row
+  expected: kill
+  note: >-
+    pat_data flips receive_2h_ko in the first half: the other team has the ball.
+- id: nfl-try-scenario-swaps-timeouts
+  group: nfl-try-kickoff-wp
+  finding: nfl-try-kickoff-wp
+  file: sportsdataverse/nfl/ep_wp.py
+  snippet: '        posteam_timeouts_remaining=pl.col("defteam_timeouts_remaining"),'
+  mutant: '        posteam_timeouts_remaining=pl.col("posteam_timeouts_remaining"),'
+  test: tests/nfl/test_nfl_try_kickoff_wp.py::test_enrich_matches_nflverse_wp_and_wpa_on_every_row
+  expected: kill
+  note: >-
+    pat_data swaps the timeouts with the teams.
