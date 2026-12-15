@@ -1,5 +1,21 @@
 schema: wnba_predict_games
 kind: dataframe
-columns: []
-unverified: 'no capture: it needs one row per game with string home_team_id / away_team_id matching wnba_team_ratings.team_id,
-  and every package schedule carries integer ids'
+columns:
+- name: game_id
+  type: integer
+  description: ''
+- name: home_team_id
+  type: character
+  description: ''
+- name: away_team_id
+  type: character
+  description: ''
+- name: exp_margin
+  type: double
+  description: ''
+- name: home_win_prob
+  type: double
+  description: ''
+- name: exp_total
+  type: double
+  description: ''

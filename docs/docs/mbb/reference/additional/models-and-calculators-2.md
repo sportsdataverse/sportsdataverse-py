@@ -1101,22 +1101,29 @@ Joins the ratings frame twice (home / away) and applies the closed-form
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `games` | `DataFrame` |  | One row per game with `game_id`, `home_team_id`, `away_team_id` and optionally `neutral_site` (missing column means every game is a true home game). Team-id dtypes must match `ratings['team_id']` exactly. |
+| `games` | `DataFrame` |  | One row per game with `game_id`, `home_team_id`, `away_team_id` and optionally `neutral_site` (missing column means every game is a true home game). ESPN's `home_id` / `away_id` (what the package schedules ship) are accepted, and the team ids are cast to the dtype of `ratings['team_id']` (an integer id becomes text, never through a float). |
 | `ratings` | `DataFrame` |  | One row per team with `team_id, adj_o, adj_d, adj_em, adj_tempo` (the `mbb_team_ratings` output for one season / as-of date). |
 | `league` | `str` | `'mens'` | `"mens"` or `"womens"`. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
 **Returns**
 
-One row per input game: `game_id, home_team_id, away_team_id, exp_margin, home_win_prob, exp_total`. Games whose teams are missing from `ratings` carry nulls.
+One row per input game (`home_team_id` / `away_team_id` in the ratings' id dtype, also when the input named them `home_id` / `away_id`): `game_id, home_team_id, away_team_id, exp_margin, home_win_prob, exp_total`. Games whose teams are missing from `ratings` carry nulls.
 
-No returns table is published for this function: no capture: it needs a schedule with home_team_id / away_team_id columns, and no package function returns one (load_mbb_schedule ships home_id / away_id).
+| col_name | type | description |
+|---|---|---|
+| `game_id` | Int64 | Unique game identifier. |
+| `home_team_id` | String | Unique identifier for the home team. |
+| `away_team_id` | String | Unique identifier for the away team. |
+| `exp_margin` | Float64 |  |
+| `home_win_prob` | Float64 |  |
+| `exp_total` | Float64 |  |
 
 **Raises**
 
 | Exception | Description |
 |---|---|
-| `ValueError` | If a join-key dtype mismatches `ratings['team_id']`, or if `ratings` has duplicate `team_id` rows (e.g. multiple seasons passed at once). |
+| `ValueError` | If a team id has no safe cast to `ratings['team_id']`'s dtype, or if `ratings` has duplicate `team_id` rows (e.g. multiple seasons passed at once). |
 
 **Example**
 
@@ -1337,7 +1344,7 @@ Monte Carlo the remaining schedule: expected wins + title odds.
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `ratings` | `DataFrame` |  | One row per team: `season, team_id, adj_em` and optionally `conference` (enables `conf_title_prob`) and `current_wins` (added to the simulated remaining wins). |
-| `remaining_schedule` | `DataFrame` |  | Games to simulate: `home_team_id, away_team_id, neutral_site`. |
+| `remaining_schedule` | `DataFrame` |  | Games to simulate: `home_team_id, away_team_id, neutral_site` (ESPN's `home_id` / `away_id` are accepted; the team ids are cast to the dtype of `ratings['team_id']`). |
 | `n_sims` | `int` | `10000` | Number of simulated seasons. |
 | `seed` | `int` | `0` | Seed for `numpy.random.default_rng` (deterministic output). |
 | `league` | `str` | `'mens'` | `"mens"` or `"womens"`. |
@@ -1347,13 +1354,14 @@ Monte Carlo the remaining schedule: expected wins + title odds.
 
 One row per team: `season, team_id, exp_wins` (mean simulated total wins), `playoff_prob` (share of sims finishing in the top 68 win totals -- a field-size proxy, ties broken by `adj_em`) and `conf_title_prob` (share of sims with the most wins among conference members; ties count for every tied team; null without a `conference` column).
 
-No returns table is published for this function: no capture: it needs a schedule with home_team_id / away_team_id columns, and no package function returns one (load_mbb_schedule ships home_id / away_id).
+No returns table is published for this function: no capture: it needs a remaining schedule whose every team has a ratings row, and the package schedule also carries non-Division I opponents the ratings do not rate (KeyError naming them); filter the schedule to rated teams first.
 
 **Raises**
 
 | Exception | Description |
 |---|---|
 | `KeyError` | If a scheduled team is missing from `ratings` -- every `home_team_id` / `away_team_id` must have a ratings row. |
+| `ValueError` | If a team id is null, or has no safe cast to `ratings['team_id']`'s dtype. |
 
 **Example**
 
@@ -1450,49 +1458,4 @@ scored = mbb_shot_quality(mbb_shot_data(2025))
 # Pipeline next step (one line)
 
 scored.group_by("team_id").agg(pl.col("xpoints").sum()).sort("xpoints", descending=True)
-```
-
-### mbb_shot_quality_model {#mbb_shot_quality_model}
-
-`mbb_shot_quality_model(shots: 'pl.DataFrame', *, league: 'str' = 'mens', return_as_pandas: 'bool' = False) -> "'Union[pl.DataFrame, pd.DataFrame]'"`
-
-Empirical-Bayes `zone x type` make-rate / xPoints table.
-
-Each cell's raw make rate is shrunk toward its PARENT-ZONE mean by
-`n / (n + k)` with `k = get_constants(league).shrink_k_zone`
-pseudo-attempts, so sparse cells (e.g. tip-ins in the mid zone) borrow
-strength from their zone; `xpoints = make_rate_shrunk * point_value`
-(the cell's modal point value).
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `shots` | `DataFrame` |  | Canonical shot frame (needs `shot_zone, shot_type, made, point_value`). |
-| `league` | `str` | `'mens'` | `"mens"` or `"womens"` (selects the shrinkage `k`). |
-| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
-
-**Returns**
-
-One row per `(shot_zone, shot_type)`: `shot_zone, shot_type, n, make_rate_raw, make_rate_shrunk, point_value, xpoints`. Empty input returns the zero-row schema.
-
-| col_name | type | description |
-|---|---|---|
-| `shot_zone` | String |  |
-| `shot_type` | String | Shot type label (e.g. 'Jump Shot', 'Layup'). |
-| `n` | Int64 |  |
-| `make_rate_raw` | Float64 |  |
-| `make_rate_shrunk` | Float64 |  |
-| `point_value` | Float64 |  |
-| `xpoints` | Float64 |  |
-
-**Example**
-
-```python
-from sportsdataverse.mbb import mbb_shot_data, mbb_shot_quality_model
-model = mbb_shot_quality_model(mbb_shot_data(2025))
-
-# Pipeline next step (one line)
-
-model.sort("xpoints", descending=True).head(5)
 ```

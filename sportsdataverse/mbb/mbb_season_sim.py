@@ -17,6 +17,7 @@ import pandas as pd
 import polars as pl
 from scipy.stats import norm
 
+from sportsdataverse._common.ratings import align_team_ids
 from sportsdataverse.mbb.mbb_game_predict import predict_margin
 from sportsdataverse.mbb.mbb_ncaa_tournament import _knockout
 from sportsdataverse.mbb.mbb_prediction_constants import get_constants
@@ -117,7 +118,8 @@ def mbb_season_sim(
             ``conference`` (enables ``conf_title_prob``) and ``current_wins``
             (added to the simulated remaining wins).
         remaining_schedule: Games to simulate: ``home_team_id, away_team_id,
-            neutral_site``.
+            neutral_site`` (ESPN's ``home_id`` / ``away_id`` are accepted; the team ids are
+            cast to the dtype of ``ratings['team_id']``).
         n_sims: Number of simulated seasons.
         seed: Seed for ``numpy.random.default_rng`` (deterministic output).
         league: ``"mens"`` or ``"womens"``.
@@ -134,6 +136,8 @@ def mbb_season_sim(
     Raises:
         KeyError: If a scheduled team is missing from ``ratings`` -- every
             ``home_team_id`` / ``away_team_id`` must have a ratings row.
+        ValueError: If a team id is null, or has no safe cast to ``ratings['team_id']``'s
+            dtype.
 
     Example:
         Quick start::
@@ -146,7 +150,14 @@ def mbb_season_sim(
     index = {t: i for i, t in enumerate(teams)}
     em = ratings.get_column("adj_em").to_numpy()
 
-    sched = remaining_schedule
+    sched = align_team_ids(remaining_schedule, ratings, label="mbb_season_sim")
+    if sched.select(pl.col("home_team_id", "away_team_id").null_count()).sum_horizontal().item():
+        raise ValueError("mbb_season_sim: remaining_schedule has a null team id (an unfilled slot): drop those games")
+    unrated = sorted(
+        set(sched.get_column("home_team_id").to_list() + sched.get_column("away_team_id").to_list()) - set(index)
+    )
+    if unrated:  # e.g. a non-Division I opponent the ratings do not carry: drop those games first
+        raise KeyError(f"mbb_season_sim: {len(unrated)} scheduled team(s) have no ratings row, e.g. {unrated[:5]}")
     home_idx = np.array([index[t] for t in sched.get_column("home_team_id").to_list()])
     away_idx = np.array([index[t] for t in sched.get_column("away_team_id").to_list()])
     neutral = sched.get_column("neutral_site").cast(pl.Boolean).to_numpy()
@@ -260,6 +271,7 @@ def mbb_bracket_sim(
     if n & (n - 1) != 0 or n < 2:
         raise ValueError(f"bracket field size must be a power of two, got {n}")
     margin_sd = get_constants(league).margin_sd
+    seeded_field = align_team_ids(seeded_field, ratings, label="mbb_bracket_sim", cols=("team_id",))
     em_map = dict(zip(ratings.get_column("team_id").to_list(), ratings.get_column("adj_em").to_list(), strict=True))
     slots = seeded_field.get_column("team_id").to_list()
     em = np.array([em_map[t] for t in slots])

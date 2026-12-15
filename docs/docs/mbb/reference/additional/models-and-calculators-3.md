@@ -1,10 +1,55 @@
 ---
-title: "Men's college basketball — additional Python functions — Models and calculators: mbb_team–win_prob"
-sidebar_label: "Models and calculators: mbb_team–win_prob"
+title: "Men's college basketball — additional Python functions — Models and calculators: mbb_shot–win_prob"
+sidebar_label: "Models and calculators: mbb_shot–win_prob"
 sidebar_position: 14
-description: "Men's college basketball — additional Python functions — Models and calculators: mbb_team–win_prob — function reference in sdv-py, the SportsDataverse Python package."
+description: "Men's college basketball — additional Python functions — Models and calculators: mbb_shot–win_prob — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# Men's college basketball — additional Python functions — Models and calculators: mbb_team–win_prob
+# Men's college basketball — additional Python functions — Models and calculators: mbb_shot–win_prob
+
+### mbb_shot_quality_model {#mbb_shot_quality_model}
+
+`mbb_shot_quality_model(shots: 'pl.DataFrame', *, league: 'str' = 'mens', return_as_pandas: 'bool' = False) -> "'Union[pl.DataFrame, pd.DataFrame]'"`
+
+Empirical-Bayes `zone x type` make-rate / xPoints table.
+
+Each cell's raw make rate is shrunk toward its PARENT-ZONE mean by
+`n / (n + k)` with `k = get_constants(league).shrink_k_zone`
+pseudo-attempts, so sparse cells (e.g. tip-ins in the mid zone) borrow
+strength from their zone; `xpoints = make_rate_shrunk * point_value`
+(the cell's modal point value).
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `shots` | `DataFrame` |  | Canonical shot frame (needs `shot_zone, shot_type, made, point_value`). |
+| `league` | `str` | `'mens'` | `"mens"` or `"womens"` (selects the shrinkage `k`). |
+| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
+
+**Returns**
+
+One row per `(shot_zone, shot_type)`: `shot_zone, shot_type, n, make_rate_raw, make_rate_shrunk, point_value, xpoints`. Empty input returns the zero-row schema.
+
+| col_name | type | description |
+|---|---|---|
+| `shot_zone` | String |  |
+| `shot_type` | String | Shot type label (e.g. 'Jump Shot', 'Layup'). |
+| `n` | Int64 |  |
+| `make_rate_raw` | Float64 |  |
+| `make_rate_shrunk` | Float64 |  |
+| `point_value` | Float64 |  |
+| `xpoints` | Float64 |  |
+
+**Example**
+
+```python
+from sportsdataverse.mbb import mbb_shot_data, mbb_shot_quality_model
+model = mbb_shot_quality_model(mbb_shot_data(2025))
+
+# Pipeline next step (one line)
+
+model.sort("xpoints", descending=True).head(5)
+```
 
 ### mbb_team_ratings {#mbb_team_ratings}
 
