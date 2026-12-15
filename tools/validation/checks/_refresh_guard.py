@@ -69,8 +69,8 @@ def write_guarded(path: Path, payload: dict, worse: Worse, *, accept_worse: bool
     """
     if path.exists():
         bad = changes_for_the_worse(json.loads(path.read_text(encoding="utf-8")), payload, worse)
-        prefixes = None if accept_worse is True else tuple(accept_worse or ())
-        refused = [b for b in bad if prefixes is not None and not b.split(":")[0].startswith(prefixes or ("\0",))]
+        scopes = None if accept_worse is True else tuple(p.strip("/") for p in accept_worse or () if p.strip("/"))
+        refused = [b for b in bad if scopes is not None and not _within(b.split(":")[0], scopes)]
         for line in bad:
             print(f"  {'REFUSED' if line in refused else 'accepted'}: {line}")
         if refused:
@@ -82,6 +82,11 @@ def write_guarded(path: Path, payload: dict, worse: Worse, *, accept_worse: bool
         json.dump(payload, fh, indent=1, sort_keys=True)
         fh.write("\n")
     return 0
+
+
+def _within(path: str, scopes: tuple[str, ...]) -> bool:
+    """True when ``path`` is one of ``scopes`` or under one (whole segments only)."""
+    return any(path == s or path.startswith(s + "/") for s in scopes)
 
 
 def parse_accept(args: list[str]) -> tuple[list[str], bool | tuple[str, ...]]:

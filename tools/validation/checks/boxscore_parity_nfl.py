@@ -334,8 +334,9 @@ def run(dataset: str, frame: pl.DataFrame, ctx: CheckContext) -> list[Finding]:
     """Report (reference, stat, season) rates that fell below their measured floor.
 
     Any dataset other than ``nfl_espn_adv_team`` returns no findings. For that
-    dataset, missing floors, required columns or ESPN team box return one INFO
-    finding naming what is missing (a skip must not read as a clean run), and a
+    dataset, missing floors, required columns or measurable rows return one WARN
+    naming what is missing (a skip must not read as a clean run, and the cron
+    opens its drift issue on this check's WARNs), and a
     floor whose grade could not be measured for a season present in ``frame``
     (say ``adv_passing`` is absent) is a WARN, not a silent pass; so is a floor
     season after the frame's first season that has no rows at all.
@@ -348,7 +349,7 @@ def run(dataset: str, frame: pl.DataFrame, ctx: CheckContext) -> list[Finding]:
 
     Returns:
         One WARN per (reference, stat, season, metric) below floor minus
-        tolerance or not measured; one INFO when the check was skipped.
+        tolerance or not measured; one WARN when the check was skipped.
 
     Example:
         Run over the registered dataset::
@@ -370,11 +371,16 @@ def run(dataset: str, frame: pl.DataFrame, ctx: CheckContext) -> list[Finding]:
     missing = [col for col in _REQUIRED if col not in frame.columns]
     if not fp.exists() or missing:
         why = f"no floors at {fp.name}" if not fp.exists() else f"missing columns {missing}"
-        return [finding(Severity.INFO, f"GoP box parity skipped: {why}")]
+        return [finding(Severity.WARN, f"GoP box parity skipped: {why}")]
     floors = json.loads(fp.read_text(encoding="utf-8"))
     measured = _measure_frame(frame)
     if measured.is_empty():
-        return [finding(Severity.INFO, "GoP box parity skipped: no ESPN team_box under the data root")]
+        return [
+            finding(
+                Severity.WARN,
+                "GoP box parity skipped: nothing measured (no ESPN team_box under the data root, or no regular/post-season rows)",
+            )
+        ]
     tol = ctx.thresholds.get("boxscore_parity_tolerance_pp", DEFAULT_TOLERANCE_PP)
     seasons = {str(s) for s in frame.get_column("season").unique().to_list()}
     got = {(r["reference"], r["stat"], str(r["season"])): r for r in measured.to_dicts()}

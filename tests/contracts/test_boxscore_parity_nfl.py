@@ -175,7 +175,7 @@ def test_a_floor_that_was_not_measured_warns(wired):
 def test_a_skipped_check_says_so(wired):
     wired(_team_box())  # no floors
     findings = bpn.run(bpn.DATASET, _adv(), _ctx())
-    assert [f.severity for f in findings] == [Severity.INFO]
+    assert [f.severity for f in findings] == [Severity.WARN]
     assert "skipped" in findings[0].message
 
 

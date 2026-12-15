@@ -222,6 +222,7 @@ def main(argv: list[str] | None = None) -> int:
     passed = train_passes(train)
     lines = [f"N1.4 train 2014-2023 (delta = {CAND} - {REF}, negative = better)", *map(_fmt, train)]
     lines.append(f"train part: {'PASS' if passed else 'FAIL'}")
+    ok = passed
     if a.part == "holdout":
         if not passed:
             print("\n".join([*lines, "holdout not scored: the 2014-2023 part failed"]))
@@ -229,11 +230,12 @@ def main(argv: list[str] | None = None) -> int:
         hold = deltas(errors(preds, HOLDOUT, lambda x: TRAIN), HOLDOUT)
         pooled = next(r for r in hold if r["scope"] == "pooled")
         lines += ["N1.4 holdout 2024-2025", *map(_fmt, hold)]
-        lines.append(f"gate: {'PASS' if pooled['delta'] <= 0 else 'FAIL'}")
+        ok = pooled["delta"] <= 0
+        lines.append(f"gate: {'PASS' if ok else 'FAIL'}")
     text = "\n".join(lines)
     (a.out / f"n14_{a.part}.txt").write_text(text + "\n", encoding="utf-8")
     print(text)
-    return 0
+    return 0 if ok else 1
 
 
 if __name__ == "__main__":

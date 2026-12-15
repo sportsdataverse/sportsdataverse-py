@@ -329,8 +329,10 @@ def ceiling_rose(old: dict, new: dict) -> Worse:
         if path[0] != "ceilings":
             return False
         season = path[-1]
-        scaled = o * ng.get(season, 1) / og[season] if og.get(season) else o
-        return n > round(scaled)
+        if og.get(season) and ng.get(season):
+            # n / ng > o / og, in integers: no rounding slack to ratchet on.
+            return n * og[season] > o * ng[season]
+        return n > o
 
     return worse
 

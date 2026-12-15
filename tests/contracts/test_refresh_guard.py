@@ -63,3 +63,18 @@ def test_parse_accept():
     assert parse_accept(["--refresh", "x"]) == (["--refresh", "x"], False)
     assert parse_accept(["--accept-worse", "--refresh", "x"]) == (["--refresh", "x"], True)
     assert parse_accept(["--accept-worse=a/b,c", "--refresh", "x"]) == (["--refresh", "x"], ("a/b", "c"))
+
+
+def test_scopes_match_whole_segments_and_ignore_empties(tmp_path):
+    path = tmp_path / "floors.json"
+    path.write_text(json.dumps({"floors": {"a": 90.0}, "floors_complete": {"a": 90.0}}))
+    new = {"floors": {"a": 80.0}, "floors_complete": {"a": 80.0}}
+    assert write_guarded(path, new, lower_is_worse, accept_worse=("floors",)) == 3
+    assert write_guarded(path, new, lower_is_worse, accept_worse=("floors", "")) == 3
+    assert write_guarded(path, new, lower_is_worse, accept_worse=("floors", "floors_complete")) == 0
+
+
+def test_a_one_game_rise_in_a_ceiling_rate_is_worse():
+    old = {"games": {"2026": 923}}
+    new = {"games": {"2026": 924}}
+    assert pbp_integrity.ceiling_rose(old, new)(("ceilings", "down_skips", "2026"), 464, 465)
