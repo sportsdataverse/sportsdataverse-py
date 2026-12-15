@@ -170,11 +170,11 @@ EXTRA: dict[str, str] = {
     ),
     "off_strength_faced_rank": (
         "National rank of off_strength_faced, where 1 = toughest slate (the strongest opposing offenses). Ties "
-        "share the average rank. Null when off_strength_faced is null: unranked, not last."
+        "share the best place (1, 2, 2, 4). Null when off_strength_faced is null: unranked, not last."
     ),
     "def_strength_faced_rank": (
         "National rank of def_strength_faced, where 1 = toughest slate (the strongest opposing defenses, i.e. "
-        "the lowest def_strength_faced). Ties share the average rank. Null when def_strength_faced is null: "
+        "the lowest def_strength_faced). Ties share the best place (1, 2, 2, 4). Null when def_strength_faced is null: "
         "unranked, not last."
     ),
     # The Paper Index columns (sportsdataverse.analytics.paper_index), over the games in the row's span: the season,
@@ -254,8 +254,8 @@ EXTRA: dict[str, str] = {
 # Five Factors (cfbfastR-cfb-data#103). Whole-team only: no _pass/_rush split.
 _PPO = (
     "Points per scoring opportunity. A scoring opportunity is a drive with a run or pass snap at or inside "
-    "the opponent 40, charged only to the drive's owner (ESPN's drive team); it scores its ESPN drive "
-    "result, 7 for a touchdown, 3 for a field goal and 0 otherwise"
+    "the opponent 40, charged only to the drive's owner (ESPN's drive team); it scores the drive as "
+    "pts_per_drive does, 7 for the owner's touchdown, 3 for its field goal and 0 otherwise"
 )
 _TOV = (
     "interceptions and lost fumbles on every play, special teams included (a muffed punt counts against "
@@ -351,12 +351,15 @@ EXTRA |= {
 
 # Drive efficiency (CFBE-1d). Whole-team only. Same owner rule and drive.result scoring as pts_per_opp.
 _PPD = (
-    "Drive-result points per drive, attributed to the drive's owner (not always points the team scored or allowed; see the return-touchdown note). A drive is one with at least one run or pass snap (kneel-downs excluded) in an "
+    "Points per drive, attributed to the drive's owner: 7 for a touchdown (whatever the try), 3 for a field "
+    "goal. A drive is one with at least one run or pass snap (kneel-downs excluded) in an "
     "FBS-vs-FBS game, charged only to its owner: ESPN's drive team, or the team with the most snaps in it "
     "when that label fits none of its snaps. It scores its ESPN drive result, 7 for a touchdown, 3 for a "
-    'field goal and 0 otherwise. A drive ESPN labels as a return touchdown ("INT TD", "PUNT RETURN TD") '
-    'scores 0, but a return or defensive touchdown on a drive ESPN labels plain "TD" is credited to the '
-    "drive's owner, the team that gave it up"
+    "field goal and 0 otherwise, except where the label misleads and the plays decide: a drive ESPN labels "
+    'with the clock or nothing ("END OF HALF", "END OF GAME", "Not provided") scores the owner\'s own '
+    'touchdown or field goal, and a drive labeled "TD" whose touchdown was the defense\'s (a pick-six, a '
+    'fumble or punt return) scores 0. A drive ESPN labels as a return touchdown ("INT TD", "PUNT RETURN TD") '
+    "scores 0"
 )
 for _s, _who, _null, _best, _dir in (
     ("off", "the team's own drives", "the team owned", "most points per drive", "Higher"),
@@ -371,7 +374,7 @@ for _s, _who, _null, _best, _dir in (
     EXTRA |= {
         f"pts_per_drive_{_s}": f"{_PPD}. Counted on {_who}. {_dir} is better. Null when {_null} no drive.",
         f"pts_per_drive_{_s}_rank": (
-            f"National rank of pts_per_drive_{_s}, where 1 is best ({_best}). Ties share the average rank. "
+            f"National rank of pts_per_drive_{_s}, where 1 is best ({_best}). Ties share the best place (1, 2, 2, 4). "
             f"Null when pts_per_drive_{_s} is null: unranked, not last."
         ),
         f"pts_per_drive_{_s}_n": (
@@ -386,7 +389,7 @@ EXTRA |= {
         "Null when either side is null. Higher is better."
     ),
     "pts_per_drive_margin_rank": (
-        "National rank of pts_per_drive_margin, 1 = largest margin. Ties share the average rank. Null when "
+        "National rank of pts_per_drive_margin, 1 = largest margin. Ties share the best place (1, 2, 2, 4). Null when "
         "pts_per_drive_margin is null: unranked, not last."
     ),
 }

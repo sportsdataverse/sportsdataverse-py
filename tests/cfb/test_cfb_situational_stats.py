@@ -610,3 +610,43 @@ def test_a_fumble_the_defense_lost_is_not_charged_to_the_offense():
     )
     out = situational_stats.create_situational_stats(f, HOME, AWAY)
     assert out["teams"][HOME]["turnovers"]["fumbles_lost"] == 0
+
+
+def test_score_state_is_the_margin_at_the_snap():
+    """C17 on a real game (fixtures/situational_snap): leading/tied/trailing read the SNAP margin.
+
+    The after-play margin put a go-ahead touchdown in "leading"; the fixture game has 5
+    snaps whose state differs between the two, so the old split cannot pass this.
+    """
+    from pathlib import Path
+
+    f = pl.read_parquet(Path(__file__).parent / "fixtures" / "situational_snap" / "game_2025.parquet")
+    home, away = str(f["homeTeamId"][0]), str(f["awayTeamId"][0])
+    out = situational_stats.create_situational_stats(f, home, away)
+    scrim = f.filter(pl.col("scrimmage_play") == True)  # noqa: E712
+    for tid in (home, away):
+        mine = scrim.filter(pl.col("pos_team").cast(pl.Utf8) == tid)
+        snap = mine["pos_score_diff_start"]
+        want = {"leading": (snap > 0).sum(), "tied": (snap == 0).sum(), "trailing": (snap < 0).sum()}
+        got = {k: v["plays"] for k, v in out["teams"][tid]["score_state"].items()}
+        assert got == want
+        post = mine["pos_score_diff"]
+        assert got != {"leading": (post > 0).sum(), "tied": (post == 0).sum(), "trailing": (post < 0).sum()}
+
+    # garbage time is a snap-margin call too, and on this game the after-play call differs
+    def garbage(m):
+        return (
+            ((m["period"] == 2) & (m["a"] > 38))
+            | ((m["period"] == 3) & (m["a"] > 28))
+            | ((m["period"] >= 4) & (m["a"] > 22))
+        )
+
+    moved = 0
+    for tid in (home, away):
+        mine = scrim.filter(pl.col("pos_team").cast(pl.Utf8) == tid)
+        snap = mine.with_columns(a=pl.col("pos_score_diff_start").fill_null(0).abs())
+        post = mine.with_columns(a=pl.col("pos_score_diff").fill_null(0).abs())
+        ng = out["teams"][tid]["non_garbage"]["plays"]
+        assert ng == mine.height - garbage(snap).sum()
+        moved += ng != mine.height - garbage(post).sum()
+    assert moved

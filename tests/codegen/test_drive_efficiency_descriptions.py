@@ -104,11 +104,20 @@ def test_strength_faced_is_not_swapped(manual, loader):
 @pytest.mark.parametrize("col", ["pts_per_drive_off", "pts_per_drive_def"])
 @pytest.mark.parametrize("loader", _LOADERS)
 def test_return_touchdown_caveat(manual, loader, col):
-    """A return TD on a drive ESPN labels plain "TD" is credited to the drive's owner (a known ceiling)."""
+    """ACC-2026-0340: the plays decide a "TD" drive whose touchdown was the defense's, and a clock label."""
     text = manual[loader][col]
-    assert "return touchdowns are the other team's" not in text
-    assert 'labels plain "TD" is credited to the drive\'s owner' in text
+    assert 'labels plain "TD" is credited to the drive\'s owner' not in text
+    assert "whose touchdown was the defense's" in text and "scores 0" in text
+    assert '"END OF HALF"' in text
     assert "FBS-vs-FBS" in text
+
+
+@pytest.mark.parametrize("col", ["pts_per_drive_off_rank", "off_strength_faced_rank"])
+@pytest.mark.parametrize("loader", _LOADERS)
+def test_ties_take_the_best_place(manual, loader, col):
+    """cfb-data's `_rank` is a min (competition) rank since ACC-2026-0340."""
+    assert "Ties share the best place (1, 2, 2, 4)." in manual[loader][col]
+    assert "average rank" not in manual[loader][col]
 
 
 @pytest.mark.parametrize(
