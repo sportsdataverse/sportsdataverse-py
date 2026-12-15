@@ -33,6 +33,14 @@ import numpy as np
 import polars as pl
 from scipy.special import gammainc
 
+from sportsdataverse.nfl.model_vars import (
+    FIRST_18_WEEK_SEASON,
+    OT_BOTH_POSSESS,
+    OT_MODIFIED_SUDDEN_DEATH,
+    OVERTIME_FORMATS,
+    PAT_FIRST_SEASON_FROM_15,
+)
+
 # helper_add_ot_wp.R constants
 OT_S_GRID = np.arange(-14.0, 15.0, 2.0)  # spread grid (posteam perspective), also the stored one
 OT_STEP = 5.0  # seconds per time node
@@ -43,6 +51,20 @@ OT_OUTCOMES = ("TD", "FG", "SAF", "OPPTD", "STOP")
 OT_GO_AVG = 0.45  # average 4th down conversion rate when going for it
 OT_KICK_FIRST = np.array([2011.0, 2016.0, 2024.0, 2025.0])  # first season of kickoff regimes 2-5
 TWO_POINT_PROB_FROM_2 = 0.49  # helper_add_ep_wp.R two_point_prob_from_2
+
+
+def _first_season(season_type: str, name: str) -> int:
+    """First season of an overtime format in the catalogued :data:`OVERTIME_FORMATS`."""
+    return min(r.first_season for r in OVERTIME_FORMATS[season_type] if r.name == name)
+
+
+# ot_rule(): both possess from 2022 (postseason) / 2025 (regular season); modified sudden death from
+# 2010 / 2012; 10-minute regular-season periods from 2017
+_BOTH_POST_FROM = _first_season("POST", OT_BOTH_POSSESS)
+_BOTH_REG_FROM = _first_season("REG", OT_BOTH_POSSESS)
+_MSD_POST_FROM = _first_season("POST", OT_MODIFIED_SUDDEN_DEATH)
+_MSD_REG_FROM = _first_season("REG", OT_MODIFIED_SUDDEN_DEATH)
+_TEN_MINUTES_FROM = min(r.first_season for r in OVERTIME_FORMATS["REG"] if r.period_seconds == 600)
 FG_ERA_BREAKS = np.array([2004.0, 2009.0, 2014.0, 2023.0])  # helper_fg_model.R fg_era()
 
 OUT_FEATURES = ["yardline_100", "down", "ydstogo", "posteam_spread", "season_c"]
@@ -98,8 +120,8 @@ def _find_interval(x: np.ndarray, breaks: np.ndarray) -> np.ndarray:
 def _ot_rule(season: np.ndarray, post: np.ndarray) -> np.ndarray:
     """``ot_rule()``: the overtime rule of each game (a missing season is ``SD``)."""
     with np.errstate(invalid="ignore"):
-        both = (post & (season >= 2022)) | (~post & (season >= 2025))
-        msd = (post & (season >= 2010)) | (~post & (season >= 2012))
+        both = (post & (season >= _BOTH_POST_FROM)) | (~post & (season >= _BOTH_REG_FROM))
+        msd = (post & (season >= _MSD_POST_FROM)) | (~post & (season >= _MSD_REG_FROM))
     return np.where(both, "BOTH", np.where(msd, "MSD", "SD"))
 
 
@@ -107,7 +129,7 @@ def _ot_rule_key(season: np.ndarray, post: np.ndarray) -> np.ndarray:
     """``ot_rule_key()``: ``rule|period length|kickoff regime``; ``None`` without a season."""
     rule = _ot_rule(season, post)
     with np.errstate(invalid="ignore"):
-        length = np.where(~post & (season >= 2017), 600, 900)
+        length = np.where(~post & (season >= _TEN_MINUTES_FROM), 600, 900)
     kick = _find_interval(season, OT_KICK_FIRST) + 1
     return np.array(
         [None if np.isnan(k) else f"{r}|{n}|{int(k)}" for r, n, k in zip(rule, length, kick, strict=True)],
@@ -119,7 +141,7 @@ def _ot_season_type(game_id: pl.Series, season: np.ndarray) -> np.ndarray:
     """``ot_season_type()``: ``POST`` when the week in the game id is past the regular season."""
     wk = game_id.cast(pl.Utf8).str.slice(5, 2).cast(pl.Float64, strict=False).to_numpy()
     with np.errstate(invalid="ignore"):
-        last = np.where(season >= 2021, 18, 17)
+        last = np.where(season >= FIRST_18_WEEK_SEASON, 18, 17)
         return np.where(wk > last, "POST", "REG")
 
 
@@ -678,7 +700,7 @@ def ot_win_probability(df: pl.DataFrame) -> tuple[np.ndarray, np.ndarray]:
     roof = df["roof"].cast(pl.Utf8).to_list() if "roof" in df.columns else [None] * n
     yardline = _f64(df, "yardline_100")
     with np.errstate(invalid="ignore"):
-        pat_spot = np.where(season >= 2015, 15.0, np.where(np.isnan(season), np.nan, 2.0))
+        pat_spot = np.where(season >= PAT_FIRST_SEASON_FROM_15, 15.0, np.where(np.isnan(season), np.nan, 2.0))
     p_make = fg_make_prob(season, roof, pat_spot)
     p_fg = fg_make_prob(season, roof, yardline)
 
