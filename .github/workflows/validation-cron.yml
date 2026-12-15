@@ -135,7 +135,7 @@ jobs:
           # were destroyed. An uncaught traceback also exits 1, so the exit code
           # cannot discriminate -- but the findings file can: a completed run
           # leaves a valid JSON array, a crash leaves it empty or truncated.
-          if [ "${exit_code}" -ne 0 ] && ! jq -e 'type == "array"' findings_cfb_model_pbp.json >/dev/null 2>&1; then
+          if ! jq -e 'type == "array"' findings_cfb_model_pbp.json >/dev/null 2>&1; then
             log_tail=$(tail -c 500 validate_cfb.log 2>/dev/null || true)
             jq -n --arg code "${exit_code}" --arg log "${log_tail}" \
               '[{check: "run_error", severity: "error", domain: "cfb",
@@ -209,7 +209,7 @@ jobs:
           # were destroyed. An uncaught traceback also exits 1, so the exit code
           # cannot discriminate -- but the findings file can: a completed run
           # leaves a valid JSON array, a crash leaves it empty or truncated.
-          if [ "${exit_code}" -ne 0 ] && ! jq -e 'type == "array"' findings_nfl_model_pbp.json >/dev/null 2>&1; then
+          if ! jq -e 'type == "array"' findings_nfl_model_pbp.json >/dev/null 2>&1; then
             log_tail=$(tail -c 500 validate_nfl.log 2>/dev/null || true)
             jq -n --arg code "${exit_code}" --arg log "${log_tail}" \
               '[{check: "run_error", severity: "error", domain: "nfl",
@@ -261,7 +261,7 @@ jobs:
           set -e
           # Exit 1 with a valid array is the CLI's documented "ERROR findings";
           # anything else without a valid array is a crash (see nfl_model_pbp).
-          if [ "${exit_code}" -ne 0 ] && ! jq -e 'type == "array"' findings_nfl_espn_adv_team.json >/dev/null 2>&1; then
+          if ! jq -e 'type == "array"' findings_nfl_espn_adv_team.json >/dev/null 2>&1; then
             log_tail=$(tail -c 500 validate_nfl_box.log 2>/dev/null || true)
             jq -n --arg code "${exit_code}" --arg log "${log_tail}" \
               '[{check: "run_error", severity: "error", domain: "nfl",
@@ -270,9 +270,14 @@ jobs:
               > findings_nfl_espn_adv_team.json
           fi
 
+      # A run that did not happen must not read as a clean one.
       - name: Skip nfl_espn_adv_team (no data)
         if: steps.dl_nfl_box.outputs.available != 'true'
-        run: echo '[]' > findings_nfl_espn_adv_team.json
+        run: |
+          jq -n '[{check: "run_skipped", severity: "warn", domain: "nfl",
+                   dataset: "nfl_espn_adv_team", needs_judgment: true,
+                   message: "nfl_espn_adv_team not validated: an espn_nfl_* release asset was unavailable"}]' \
+            > findings_nfl_espn_adv_team.json
 
       # -----------------------------------------------------------------------
       # Aggregate findings and open/update the drift tracking issue

@@ -47,7 +47,9 @@ Regenerate the nflverse oracle, then refresh the floors::
     python -m tools.validation.checks.boxscore_parity_nfl --refresh
 
 only after confirming a parity CHANGE is an improvement -- never to silence a
-regression you have not explained.
+regression you have not explained. A refresh that would lower or remove any
+floor is refused until rerun with ``--accept-worse``, and rates inside the
+tolerance band are not written as floors (they could never fire).
 """
 
 from __future__ import annotations
@@ -62,6 +64,7 @@ from pathlib import Path
 
 import polars as pl
 
+from tools.validation.checks._refresh_guard import lower_is_worse, write_guarded
 from sportsdataverse.validation.findings import CheckContext, Finding, Severity
 
 DATASET = "nfl_espn_adv_team"
@@ -111,26 +114,43 @@ _ESPN_TO_NFLVERSE = {"WSH": "WAS", "LAR": "LA", "STL": "LA", "SD": "LAC", "OAK":
 
 
 def oracle_path() -> Path:
-    """Path to the committed nflverse team-stats oracle."""
+    """Path to the committed nflverse team-stats oracle.
+
+    Returns:
+        The oracle parquet path; may not exist.
+    """
     return _ORACLE_DIR / f"{DATASET}_nflverse_team_stats.parquet"
 
 
 def floor_path() -> Path:
-    """Path to the committed per-(reference, stat, season) floors."""
+    """Path to the committed per-(reference, stat, season) floors.
+
+    Returns:
+        The floors JSON path; may not exist.
+    """
     return _FLOOR_DIR / f"{DATASET}.json"
 
 
 def _read(table: str, seasons: list[int], columns: list[str]) -> pl.DataFrame | None:
     root = os.path.expandvars(_ESPN_DIR)
-    paths = [p for s in seasons for p in glob.glob(f"{root}/{table}/{table}_{s}.parquet")]
+    paths = sorted(p for s in seasons for p in glob.glob(f"{root}/{table}/{table}_{s}.parquet"))
     if not paths:
         return None
-    return pl.concat([pl.read_parquet(p, columns=columns) for p in paths], how="vertical_relaxed")
+    frame = pl.concat([pl.read_parquet(p, columns=columns) for p in paths], how="vertical_relaxed")
+    # Cast the join keys before any join: a dtype change upstream then fails
+    # here, loudly, instead of in a join.
+    return frame.with_columns(c([k for k in ("game_id", "team_id", "pos_team_id") if k in columns]).cast(pl.Int64))
 
 
 def _split(col: str, sep: str, names: tuple[str, str]) -> list[pl.Expr]:
     parts = c(col).str.split(sep)
     return [parts.list.get(i, null_on_oob=True).cast(pl.Int64, strict=False).alias(n) for i, n in enumerate(names)]
+
+
+def _same_dtypes(left: pl.DataFrame, right: pl.DataFrame, keys: list[str]) -> None:
+    for k in keys:
+        if left.schema[k] != right.schema[k]:
+            raise TypeError(f"join key {k!r}: {left.schema[k]} vs {right.schema[k]}")
 
 
 def gop_box(adv_team: pl.DataFrame) -> pl.DataFrame:
@@ -147,8 +167,8 @@ def gop_box(adv_team: pl.DataFrame) -> pl.DataFrame:
     seasons = sorted(adv_team.get_column("season").unique().to_list())
     team = adv_team.filter(c("season_type").is_in(_SEASON_TYPES)).select(
         "season",
-        "game_id",
-        team_id=c("pos_team_id"),
+        c("game_id").cast(pl.Int64),
+        team_id=c("pos_team_id").cast(pl.Int64),
         first_downs=c("first_downs_created") + c("penalty_first_downs_created").fill_null(0),
         total_yards=c("off_yards"),
         pass_yards=c("pass_yards"),
@@ -171,11 +191,14 @@ def gop_box(adv_team: pl.DataFrame) -> pl.DataFrame:
     )
     if usage is not None:
         team = team.join(usage.rename({"pos_team_id": "team_id"}), on=_KEY, how="left")
-    return team.with_columns(c(_KEY).cast(pl.Int64))
+    return team
 
 
 def espn_box(seasons: list[int]) -> pl.DataFrame | None:
     """ESPN's official team box for ``seasons``, parsed to integers.
+
+    Args:
+        seasons: Seasons to read from ``<data root>/nfl/espn/team_box``.
 
     Returns:
         One row per ``(game_id, team_id)`` with the ``espn_*`` columns and the
@@ -201,7 +224,7 @@ def espn_box(seasons: list[int]) -> pl.DataFrame | None:
         return None
     num = lambda col: c(col).cast(pl.Int64, strict=False)  # noqa: E731
     return box.select(
-        c(_KEY).cast(pl.Int64),
+        *_KEY,
         "nflverse_game_id",
         team=c("team_abbreviation").replace(_ESPN_TO_NFLVERSE),
         espn_first_downs=num("firstDowns"),
@@ -228,10 +251,15 @@ def measure(gop: pl.DataFrame, espn: pl.DataFrame, nflverse: pl.DataFrame | None
         reference value present), ``exact_pct`` (null when ``n`` is 0) and
         ``joined_pct``; every season GoP has gets a row per stat.
     """
-    # A re-scraped game can repeat in a release; one row per key keeps the left
-    # join from duplicating GoP rows.
-    with_espn = gop.unique(_KEY).join(espn.unique(_KEY), on=_KEY, how="left", coalesce=True)
-    refs = {"espn": (with_espn, c("espn_total_yards").is_not_null(), 0)}
+    # A re-scraped game can repeat in a release; one row per key (the last file
+    # read, files sorted) keeps the left join from duplicating GoP rows. The
+    # marker columns say a row joined, whatever its values.
+    once = {"keep": "last", "maintain_order": True}
+    _same_dtypes(gop, espn, _KEY)
+    with_espn = gop.unique(_KEY, **once).join(
+        espn.unique(_KEY, **once).with_columns(__espn=pl.lit(True)), on=_KEY, how="left", coalesce=True
+    )
+    refs = {"espn": (with_espn, c("__espn").fill_null(False), 0)}
     if nflverse is not None:
         nv = nflverse.select(
             nflverse_game_id=c("game_id"),
@@ -239,13 +267,16 @@ def measure(gop: pl.DataFrame, espn: pl.DataFrame, nflverse: pl.DataFrame | None
             nflverse_total_yards=c("passing_yards") + c("rushing_yards") - c("sack_yards_lost").abs(),
             **{f"nflverse_{col}": c(col) for col in _NFLVERSE_COLUMNS[3:] if col != "sack_yards_lost"},
         )
+        _same_dtypes(with_espn, nv, ["nflverse_game_id", "team"])
         refs["nflverse"] = (
             # Only seasons the oracle covers: a season extracted later is not
             # graded against nflverse until the oracle is refreshed.
             with_espn.filter(c("season").is_in(nflverse.get_column("season").unique().implode())).join(
-                nv.unique(["nflverse_game_id", "team"]), on=["nflverse_game_id", "team"], how="left"
+                nv.unique(["nflverse_game_id", "team"], **once).with_columns(__nflverse=pl.lit(True)),
+                on=["nflverse_game_id", "team"],
+                how="left",
             ),
-            c("nflverse_total_yards").is_not_null(),
+            c("__nflverse").fill_null(False),
             1,
         )
     rows = []
@@ -260,7 +291,8 @@ def measure(gop: pl.DataFrame, espn: pl.DataFrame, nflverse: pl.DataFrame | None
             stat_rates = (
                 frame.filter(c(theirs).is_not_null())
                 .group_by("season")
-                .agg(n=pl.len(), exact_pct=100.0 * (c(stat).fill_null(0) == c(theirs)).sum() / pl.len())
+                # A null GoP value is what the page shows as missing: never a match.
+                .agg(n=pl.len(), exact_pct=100.0 * (c(stat) == c(theirs)).fill_null(False).sum() / pl.len())
             )
             rows.append(
                 per_season.join(stat_rates, on="season", how="left").with_columns(
@@ -301,9 +333,11 @@ _METRICS = {"exact": "exact_pct", "joined": "joined_pct"}
 def run(dataset: str, frame: pl.DataFrame, ctx: CheckContext) -> list[Finding]:
     """Report (reference, stat, season) rates that fell below their measured floor.
 
-    Skips (empty list) for any other dataset, or when the floors, the required
-    columns or the ESPN team box are absent: a check that aborts the run is
-    worse than one that reports nothing.
+    Any dataset other than ``nfl_espn_adv_team`` returns no findings. For that
+    dataset, missing floors, required columns or ESPN team box return one INFO
+    finding naming what is missing (a skip must not read as a clean run), and a
+    floor whose grade could not be measured for a season present in ``frame``
+    (say ``adv_passing`` is absent) is a WARN, not a silent pass.
 
     Args:
         dataset: Registered dataset name; only ``nfl_espn_adv_team`` is graded.
@@ -313,7 +347,7 @@ def run(dataset: str, frame: pl.DataFrame, ctx: CheckContext) -> list[Finding]:
 
     Returns:
         One WARN per (reference, stat, season, metric) below floor minus
-        tolerance.
+        tolerance or not measured; one INFO when the check was skipped.
 
     Example:
         Run over the registered dataset::
@@ -325,40 +359,58 @@ def run(dataset: str, frame: pl.DataFrame, ctx: CheckContext) -> list[Finding]:
             for f in boxscore_parity_nfl.run("nfl_espn_adv_team", frame, ctx):
                 print(f.message)
     """
-    fp = floor_path()
-    if dataset != DATASET or not fp.exists() or any(col not in frame.columns for col in _REQUIRED):
+    if dataset != DATASET:
         return []
+
+    def finding(severity: Severity, message: str, **kw: object) -> Finding:
+        return Finding("boxscore_parity_nfl", severity, ctx.domain, dataset, message, **kw)
+
+    fp = floor_path()
+    missing = [col for col in _REQUIRED if col not in frame.columns]
+    if not fp.exists() or missing:
+        why = f"no floors at {fp.name}" if not fp.exists() else f"missing columns {missing}"
+        return [finding(Severity.INFO, f"GoP box parity skipped: {why}")]
     floors = json.loads(fp.read_text(encoding="utf-8"))
     measured = _measure_frame(frame)
     if measured.is_empty():
-        return []
+        return [finding(Severity.INFO, "GoP box parity skipped: no ESPN team_box under the data root")]
     tol = ctx.thresholds.get("boxscore_parity_tolerance_pp", DEFAULT_TOLERANCE_PP)
+    seasons = {str(s) for s in frame.get_column("season").unique().to_list()}
+    got = {(r["reference"], r["stat"], str(r["season"])): r for r in measured.to_dicts()}
     findings: list[Finding] = []
-    for row in measured.sort(["reference", "stat", "season"]).to_dicts():
-        for metric, col in _METRICS.items():
-            floor = floors.get(metric, {}).get(row["reference"], {}).get(row["stat"], {}).get(str(row["season"]))
-            if floor is None or row[col] is None or row[col] >= floor - tol:
-                continue
-            findings.append(
-                Finding(
-                    "boxscore_parity_nfl",
-                    Severity.WARN,
-                    ctx.domain,
-                    dataset,
-                    f"{row['stat']!r} GoP box parity vs {row['reference']} ({metric}) regressed in {row['season']}: "
-                    f"{row[col]:.1f}% vs floor {floor:.1f}% (tolerance {tol}pp, n={row['n']:,})",
-                    locator={
-                        "reference": row["reference"],
-                        "stat": row["stat"],
-                        "season": row["season"],
-                        "metric": metric,
-                    },
-                    expected=round(floor, 2),
-                    actual=round(row[col], 2),
-                    metric=round(row[col] - floor, 2),
-                    needs_judgment=True,
-                )
-            )
+    for metric, col in _METRICS.items():
+        for ref, stats in sorted(floors.get(metric, {}).items()):
+            for stat, by_season in sorted(stats.items()):
+                for season, floor in sorted(by_season.items()):
+                    if season not in seasons:
+                        continue
+                    locator = {"reference": ref, "stat": stat, "season": int(season), "metric": metric}
+                    row = got.get((ref, stat, season))
+                    value = None if row is None else row[col]
+                    if value is None:
+                        findings.append(
+                            finding(
+                                Severity.WARN,
+                                f"{stat!r} GoP box parity vs {ref} ({metric}) not measured in {season}: "
+                                f"floor {floor:.1f}% (a source table or the join is missing)",
+                                locator=locator,
+                                expected=round(floor, 2),
+                                needs_judgment=True,
+                            )
+                        )
+                    elif value < floor - tol:
+                        findings.append(
+                            finding(
+                                Severity.WARN,
+                                f"{stat!r} GoP box parity vs {ref} ({metric}) regressed in {season}: "
+                                f"{value:.1f}% vs floor {floor:.1f}% (tolerance {tol}pp, n={row['n']:,})",
+                                locator=locator,
+                                expected=round(floor, 2),
+                                actual=round(value, 2),
+                                metric=round(value - floor, 2),
+                                needs_judgment=True,
+                            )
+                        )
     return findings
 
 
@@ -385,7 +437,7 @@ def _extract(first: int, last: int) -> int:
     return 0
 
 
-def _refresh() -> int:
+def _refresh(*, accept_worse: bool = False) -> int:
     from tools.validation.registry import resolve
 
     frame, _ = resolve(DATASET)
@@ -394,30 +446,44 @@ def _refresh() -> int:
         print("nothing measured: is the ESPN team box under the data root?")
         return 2
     payload: dict[str, object] = {"dataset": DATASET, "tolerance_pp": DEFAULT_TOLERANCE_PP}
+    unfireable = []
     for metric, col in _METRICS.items():
         floors: dict[str, dict[str, dict[str, float]]] = {}
         for row in measured.to_dicts():
-            if row[col] is not None:
-                floors.setdefault(row["reference"], {}).setdefault(row["stat"], {})[str(row["season"])] = round(
-                    row[col], 2
-                )
+            if row[col] is None:
+                continue
+            # A floor inside the tolerance band can never fire: leave it out and
+            # say so, rather than commit a near-zero rate as the passing level.
+            if row[col] < DEFAULT_TOLERANCE_PP:
+                unfireable.append(f"{metric}/{row['reference']}/{row['stat']}/{row['season']}: {row[col]:.2f}")
+                continue
+            floors.setdefault(row["reference"], {}).setdefault(row["stat"], {})[str(row["season"])] = round(row[col], 2)
         payload[metric] = floors
-    _FLOOR_DIR.mkdir(parents=True, exist_ok=True)
-    with floor_path().open("w", encoding="utf-8", newline="\n") as fh:
-        json.dump(payload, fh, indent=1, sort_keys=True)
-        fh.write("\n")
+    if unfireable:
+        print(f"{len(unfireable)} rate(s) below the tolerance, not written as floors (each is a finding):")
+        print("\n".join(f"  {u}" for u in unfireable))
+    if rc := write_guarded(floor_path(), payload, lower_is_worse, accept_worse=accept_worse):
+        return rc
     print(f"wrote {floor_path()}: {measured.height} (reference, stat, season) rows")
     return 0
 
 
 def main(argv: list[str] | None = None) -> int:
-    """CLI: ``--extract-oracle FIRST LAST`` or ``--refresh``."""
+    """CLI: ``--extract-oracle FIRST LAST`` or ``--refresh``.
+
+    Args:
+        argv: Arguments (default ``sys.argv[1:]``).
+
+    Returns:
+        Process exit code: 0 on success, 2 when nothing was written.
+    """
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     g = ap.add_mutually_exclusive_group(required=True)
     g.add_argument("--extract-oracle", nargs=2, type=int, metavar=("FIRST", "LAST"))
     g.add_argument("--refresh", action="store_true")
+    ap.add_argument("--accept-worse", action="store_true", help="write floors even where they fell (explain each)")
     args = ap.parse_args(argv)
-    return _extract(*args.extract_oracle) if args.extract_oracle else _refresh()
+    return _extract(*args.extract_oracle) if args.extract_oracle else _refresh(accept_worse=args.accept_worse)
 
 
 if __name__ == "__main__":

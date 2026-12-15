@@ -50,6 +50,7 @@ Usage::
 from __future__ import annotations
 
 import argparse
+from collections.abc import Callable
 from pathlib import Path
 
 import numpy as np
@@ -63,6 +64,7 @@ from sportsdataverse.nfl.nfl_ratings import efficiency_ratings, tapered_ratings_
 TRAIN, HOLDOUT = list(range(2014, 2024)), [2024, 2025]
 REF, CAND = "efficiency", "current"
 MAX_SEASON_DELTA = 0.25
+MIN_GAMES = 150  # a full season scores 207-224 (weeks 4+, both teams with 3 prior games)
 N_BOOT, SEED = 2000, 7
 
 
@@ -107,7 +109,8 @@ def predict(season: int, pbp_dir: Path | None) -> pl.DataFrame:
         )
         prior = plays.filter(pl.col("week") < w)
         for arm, r in ((REF, rate_efficiency(prior, season)), (CAND, rate_current(prior))):
-            assert r.schema["team_id"] == wk.schema["home_team"], (r.schema["team_id"], wk.schema["home_team"])
+            if r.schema["team_id"] != wk.schema["home_team"]:
+                raise TypeError(f"team key dtypes differ: {r.schema['team_id']} vs {wk.schema['home_team']}")
             out.append(
                 wk.join(r.rename({"team_id": "home_team", "rating": "rh"}), on="home_team", how="left")
                 .join(r.rename({"team_id": "away_team", "rating": "ra"}), on="away_team", how="left")
@@ -124,7 +127,7 @@ def predict(season: int, pbp_dir: Path | None) -> pl.DataFrame:
     return pl.concat(out)
 
 
-def errors(preds: pl.DataFrame, test: list[int], fit_on) -> pl.DataFrame:
+def errors(preds: pl.DataFrame, test: list[int], fit_on: Callable[[int], list[int]]) -> pl.DataFrame:
     """Absolute errors of the margin model, its coefficients fit on ``fit_on(season)``."""
     errs = []
     for s in test:
@@ -155,14 +158,19 @@ def deltas(errs: pl.DataFrame, seasons: list[int]) -> list[dict]:
             {
                 "scope": scope,
                 "n": int(n_.sum()),
-                f"mae_{REF}": round(float(df[REF].mean()), 3),
-                f"mae_{CAND}": round(float(df[CAND].mean()), 3),
-                "delta": round(float(s_.sum() / n_.sum()), 3),
-                "lo": round(float(lo), 3),
-                "hi": round(float(hi), 3),
+                f"mae_{REF}": float(df[REF].mean()),
+                f"mae_{CAND}": float(df[CAND].mean()),
+                "delta": float(s_.sum() / n_.sum()),
+                "lo": float(lo),
+                "hi": float(hi),
             }
         )
     return rows
+
+
+def _fmt(row: dict) -> str:
+    """A result row with floats shown to 3 places (the gate compares unrounded values)."""
+    return str({k: round(v, 3) if isinstance(v, float) else v for k, v in row.items()})
 
 
 def train_passes(rows: list[dict]) -> bool:
@@ -176,6 +184,15 @@ def train_passes(rows: list[dict]) -> bool:
 
 
 def main(argv: list[str] | None = None) -> int:
+    """CLI: ``predict`` writes per-season walk-forward predictions; ``score`` grades a part.
+
+    Args:
+        argv: Arguments (default ``sys.argv[1:]``).
+
+    Returns:
+        Process exit code: 0 when the scored part passes, 1 when it fails or
+        ``score holdout`` is refused because the train part did not pass.
+    """
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("predict")
@@ -195,11 +212,15 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     preds = pl.concat([pl.read_parquet(a.out / f"preds_{x}.parquet") for x in TRAIN + HOLDOUT])
     unrated = preds.filter(pl.col("diff").is_null())
-    assert unrated.is_empty(), f"an arm failed to rate a scored team: {unrated.head()}"
+    if not unrated.is_empty():
+        raise ValueError(f"an arm failed to rate a scored team: {unrated.head()}")
     preds = preds.drop_nulls("margin")  # a suspended game (2022_17_BUF_CIN) has no result to score
+    per_season = preds.filter(pl.col("arm") == REF).group_by("season").len()
+    if (short := per_season.filter(pl.col("len") < MIN_GAMES)).height:
+        raise ValueError(f"seasons with fewer than {MIN_GAMES} scored games: {short.to_dicts()}")
     train = deltas(errors(preds, TRAIN, lambda x: [y for y in TRAIN if y != x]), TRAIN)
     passed = train_passes(train)
-    lines = [f"N1.4 train 2014-2023 (delta = {CAND} - {REF}, negative = better)", *map(str, train)]
+    lines = [f"N1.4 train 2014-2023 (delta = {CAND} - {REF}, negative = better)", *map(_fmt, train)]
     lines.append(f"train part: {'PASS' if passed else 'FAIL'}")
     if a.part == "holdout":
         if not passed:
@@ -207,7 +228,7 @@ def main(argv: list[str] | None = None) -> int:
             return 1
         hold = deltas(errors(preds, HOLDOUT, lambda x: TRAIN), HOLDOUT)
         pooled = next(r for r in hold if r["scope"] == "pooled")
-        lines += ["N1.4 holdout 2024-2025", *map(str, hold)]
+        lines += ["N1.4 holdout 2024-2025", *map(_fmt, hold)]
         lines.append(f"gate: {'PASS' if pooled['delta'] <= 0 else 'FAIL'}")
     text = "\n".join(lines)
     (a.out / f"n14_{a.part}.txt").write_text(text + "\n", encoding="utf-8")

@@ -48,6 +48,9 @@ Regenerate the oracle, then refresh the floors::
 
 only after confirming a parity CHANGE is an improvement -- never to silence a
 regression you have not explained.
+
+A refresh that would lower or remove a committed value is refused until rerun
+with ``--accept-worse``; explain each one in the commit that lands the file.
 """
 
 from __future__ import annotations
@@ -59,6 +62,7 @@ from pathlib import Path
 
 import polars as pl
 
+from tools.validation.checks._refresh_guard import lower_is_worse, write_guarded
 from sportsdataverse.validation.findings import CheckContext, Finding, Severity
 
 _HERE = Path(__file__).parent
@@ -535,7 +539,7 @@ def _extract(dataset: str) -> int:
     return 0
 
 
-def _refresh(dataset: str) -> int:
+def _refresh(dataset: str, *, accept_worse: bool = False) -> int:
     from tools.validation.registry import resolve
 
     op = oracle_path(dataset)
@@ -551,10 +555,8 @@ def _refresh(dataset: str) -> int:
             if row[col] is not None:
                 floors.setdefault(row["stat"], {})[str(row["season"])] = round(row[col], 2)
         payload[key] = floors
-    _FLOOR_DIR.mkdir(parents=True, exist_ok=True)
-    with floor_path(dataset).open("w", encoding="utf-8", newline="\n") as fh:
-        json.dump(payload, fh, indent=1, sort_keys=True)
-        fh.write("\n")
+    if rc := write_guarded(floor_path(dataset), payload, lower_is_worse, accept_worse=accept_worse):
+        return rc
     n = sum(len(v) for key, _ in METRICS.values() for v in payload[key].values())  # type: ignore[union-attr]
     print(f"wrote {floor_path(dataset)}: {n} (stat, season, metric) floors")
     return 0
@@ -564,8 +566,10 @@ if __name__ == "__main__":
     import sys
 
     args = sys.argv[1:]
+    accept = "--accept-worse" in args
+    args = [a for a in args if a != "--accept-worse"]
     if len(args) == 2 and args[0] == "--refresh":
-        sys.exit(_refresh(args[1]))
+        sys.exit(_refresh(args[1], accept_worse=accept))
     if len(args) == 2 and args[0] == "--extract-oracle":
         sys.exit(_extract(args[1]))
     print(__doc__)

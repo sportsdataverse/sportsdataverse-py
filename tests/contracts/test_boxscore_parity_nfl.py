@@ -11,7 +11,7 @@ import json
 import polars as pl
 import pytest
 
-from sportsdataverse.validation.findings import CheckContext
+from sportsdataverse.validation.findings import CheckContext, Severity
 from tools.validation.checks import boxscore_parity_nfl as bpn
 
 GAME = {"season": 2024, "game_id": 1}
@@ -64,7 +64,9 @@ def wired(tmp_path, monkeypatch):
     monkeypatch.setattr(bpn, "_FLOOR_DIR", tmp_path / "floors")
     monkeypatch.setattr(bpn, "_ORACLE_DIR", tmp_path / "oracles")
 
-    def _install(team_box: pl.DataFrame, floors: dict | None = None, nflverse: pl.DataFrame | None = None):
+    def _install(
+        team_box: pl.DataFrame, floors: dict | None = None, nflverse: pl.DataFrame | None = None, skip: tuple = ()
+    ):
         tables = {
             "team_box": team_box,
             "adv_passing": pl.DataFrame(
@@ -75,6 +77,8 @@ def wired(tmp_path, monkeypatch):
             ),
         }
         for name, frame in tables.items():
+            if name in skip:
+                continue
             (espn / name).mkdir(parents=True)
             frame.write_parquet(espn / name / f"{name}_2024.parquet")
         if floors is not None:
@@ -154,3 +158,37 @@ def test_committed_floors_cover_espn_and_nflverse():
     floors = json.loads(bpn.floor_path().read_text(encoding="utf-8"))
     assert set(floors["exact"]) == {"espn", "nflverse"}
     assert floors["exact"]["espn"]["rush_yards"]["2025"] > 0
+
+
+def test_a_floor_that_was_not_measured_warns(wired):
+    """adv_passing missing: the completions floor must not pass silently."""
+    floors = {"exact": {"espn": {"completions": {"2024": 90.0}, "rushes": {"2023": 90.0}}}, "joined": {}}
+    wired(_team_box(), floors=floors, skip=("adv_passing",))
+    findings = bpn.run(bpn.DATASET, _adv(), _ctx())
+    # 2023 is not in the frame (the cron reads recent seasons only): not graded.
+    assert [(f.severity, f.locator["stat"], f.locator["season"]) for f in findings] == [
+        (Severity.WARN, "completions", 2024)
+    ]
+    assert "not measured" in findings[0].message
+
+
+def test_a_skipped_check_says_so(wired):
+    wired(_team_box())  # no floors
+    findings = bpn.run(bpn.DATASET, _adv(), _ctx())
+    assert [f.severity for f in findings] == [Severity.INFO]
+    assert "skipped" in findings[0].message
+
+
+def test_a_null_gop_value_never_matches(wired):
+    """The page shows a null as missing, so it is not a match for ESPN's 0."""
+    wired(_team_box(totalPenaltiesYards="0-0"))
+    rates = _rates(_adv(penalties=None, penalty_yards=0))
+    assert rates[("espn", "penalties")][0] == 0.0
+    assert rates[("espn", "penalty_yards")][0] == 100.0
+
+
+def test_join_key_dtype_mismatch_raises(wired):
+    wired(_team_box())
+    gop = bpn.gop_box(_adv()).with_columns(pl.col("team_id").cast(pl.String))
+    with pytest.raises(TypeError, match="team_id"):
+        bpn.measure(gop, bpn.espn_box([2024]), None)
