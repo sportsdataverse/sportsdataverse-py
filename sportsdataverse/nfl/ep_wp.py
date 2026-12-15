@@ -1136,8 +1136,6 @@ def calculate_win_probability(
 
     df = _add_wp_aux(df)
 
-    n = len(df)
-
     # --- WP naive ---
     X_naive = df.select(WP_NAIVE_FEATURES).to_numpy(allow_copy=True).astype(np.float32)
     dmat_naive = DMatrix(X_naive, feature_names=WP_NAIVE_FEATURES)
