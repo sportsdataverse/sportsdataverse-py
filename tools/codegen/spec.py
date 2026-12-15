@@ -679,14 +679,20 @@ def validate_league_keys(apis: List[EspnApi], cfg: "LeaguesConfig") -> None:
                         f"{api.api}.{ep.short}: league_defaults[{prefix}] names unknown query param(s) "
                         f"{sorted(set(values) - params)}"
                     )
-            if set(ep.deprecated) - {"replacement", "note"}:
-                raise SpecError(f"{api.api}.{ep.short}: deprecated takes only replacement / note")
-            replacement = ep.deprecated.get("replacement")
-            if replacement and replacement not in by_short:
-                raise SpecError(f"{api.api}.{ep.short}: deprecated replacement {replacement!r} is no endpoint")
-            if replacement and by_short[replacement].deprecated:
-                raise SpecError(f"{api.api}.{ep.short}: deprecated replacement {replacement!r} is deprecated too")
             _validate_related(api, ep, by_short)
+        _validate_deprecated(api.api, api.endpoints, by_short)  # an ESPN replacement may sit in any family
+
+
+def _validate_deprecated(api_name: str, endpoints: List[Endpoint], by_short: Dict[str, Endpoint]) -> None:
+    """Every ``deprecated:`` block takes only replacement / note and names a live endpoint in ``by_short``."""
+    for ep in endpoints:
+        if set(ep.deprecated) - {"replacement", "note"}:
+            raise SpecError(f"{api_name}.{ep.short}: deprecated takes only replacement / note")
+        replacement = ep.deprecated.get("replacement")
+        if replacement and replacement not in by_short:
+            raise SpecError(f"{api_name}.{ep.short}: deprecated replacement {replacement!r} is no endpoint")
+        if replacement and by_short[replacement].deprecated:
+            raise SpecError(f"{api_name}.{ep.short}: deprecated replacement {replacement!r} is deprecated too")
 
 
 def _validate_related(api: "EspnApi", ep: Endpoint, by_short: Dict[str, Endpoint]) -> None:
@@ -773,6 +779,7 @@ def load_flat_api(path: Path, registry: Dict[str, Param]) -> FlatApi:
     """Load a flat (non-sport/league) API spec: NHL api-web/edge/stats-rest/records, MLB stats."""
     raw = _read_yaml(path)
     endpoints = [_parse_endpoint(e, registry, path, scoped_notes=False) for e in raw["endpoints"]]
+    _validate_deprecated(raw["api"], endpoints, {ep.short: ep for ep in endpoints})
     return FlatApi(
         api=raw["api"],
         host=raw["host"],

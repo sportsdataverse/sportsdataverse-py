@@ -159,6 +159,23 @@ def test_parse_odds_section_list_six_pack(fixture, line_col, first_team, first_l
     _ids_are_clean(rows, "game_id")
 
 
+@pytest.mark.parametrize(
+    "raw",
+    [
+        {"sectionList": ["not a dict"]},
+        {"sectionList": [{"modules": ["not a dict", None]}]},
+        {"sectionList": [{"modules": [{"type": "six-pack", "model": "not a dict"}]}]},
+        {"sectionList": {"modules": []}},
+        {"sixPack": "not a dict"},
+        ["not", "a", "dict"],
+    ],
+    ids=["section-str", "module-str", "model-str", "sectionlist-dict", "sixpack-str", "list"],
+)
+def test_six_pack_odds_is_none_on_malformed_shapes(raw):
+    assert fox_layout.six_pack_odds(raw) is None
+    assert parse_odds(raw, 1) == []
+
+
 def test_parse_league_leaders_unchanged():
     rows = parse_league_leaders(_load("ufl_league_stats_con_team.json"))
     assert len(rows) > 0

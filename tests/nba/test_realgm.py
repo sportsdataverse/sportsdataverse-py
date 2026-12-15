@@ -550,26 +550,28 @@ _FIXTURES = Path(__file__).resolve().parents[1] / "fixtures" / "realgm"
 
 
 @pytest.mark.parametrize(
-    ("fn", "fixture", "path", "first"),
+    ("fn", "fixture", "path", "rows", "first"),
     [
         (
             "realgm_individual_games",
             "individual_games.html",
             "/nba/individual-games",
+            100,
             {"player": "Scottie Barnes", "date": "Dec 7, 2026", "team": "TOR", "pts": 54, "reb": 7},
         ),
         (
             "realgm_draft_prospects",
             "draft_prospects_stats.html",
             "/nba/draft/prospects/stats",
+            97,
             {"player": "Paulius Murauskas", "team": "ASU", "gp": 11, "ppg": 26.3, "rpg": 9.5},
         ),
     ],
 )
-def test_captured_page_parses_to_its_data_table(fn, fixture, path, first):
+def test_captured_page_parses_to_its_data_table(fn, fixture, path, rows, first):
     html = (_FIXTURES / fixture).read_text(encoding="utf-8")
     calls: List[str] = []
     frame = getattr(realgm, fn)(fetcher=_fetcher(html, calls))
     assert calls == [path]
-    assert frame.height > 90
+    assert frame.height == rows
     assert {k: frame.row(0, named=True)[k] for k in first} == first

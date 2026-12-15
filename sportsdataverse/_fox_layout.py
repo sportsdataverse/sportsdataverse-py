@@ -19,6 +19,7 @@ from __future__ import annotations
 import os
 import re
 import warnings
+from collections.abc import Mapping
 from typing import TYPE_CHECKING, Any, Dict, List, Optional, Union
 
 import polars as pl
@@ -332,15 +333,19 @@ def six_pack_odds(raw: Any) -> Optional[Dict]:
     nhl, probed 2026-12-15) carry only ``sectionList[].modules[]`` with a ``type: "six-pack"``
     module. Both hold the same ``columnHeaders`` / ``rows`` table.
     """
-    if not hasattr(raw, "get"):
+    if not isinstance(raw, Mapping):
         return None
-    odds = (raw.get("sixPack") or {}).get("odds")
+    six_pack = raw.get("sixPack")
+    odds = six_pack.get("odds") if isinstance(six_pack, Mapping) else None
     if odds:
         return odds
-    for sec in raw.get("sectionList") or []:
-        for mod in (sec or {}).get("modules") or []:
-            if (mod or {}).get("type") == "six-pack" and ((mod.get("model") or {}).get("odds")):
-                return mod["model"]["odds"]
+    sections = raw.get("sectionList")
+    for sec in sections if isinstance(sections, list) else []:
+        modules = sec.get("modules") if isinstance(sec, Mapping) else None
+        for mod in modules if isinstance(modules, list) else []:
+            model = mod.get("model") if isinstance(mod, Mapping) and mod.get("type") == "six-pack" else None
+            if isinstance(model, Mapping) and model.get("odds"):
+                return model["odds"]
     return None
 
 
