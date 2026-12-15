@@ -38,6 +38,7 @@ def grade(
     tol: float,
     *,
     z: float = 0.0,
+    noisy: frozenset[str] = frozenset(),
 ) -> list[Finding]:
     """Findings for every floored (reference, stat, season) of ``seasons``.
 
@@ -49,10 +50,11 @@ def grade(
         floors: The committed floors payload (``{"exact": {ref: {stat: {season: pct}}}, "joined": ...}``).
         measured: ``reference``, ``stat``, ``season``, ``n``, ``exact_pct``, ``joined_pct``.
         tol: Percentage points a rate may sit below its floor.
-        z: For a sampled grade, widen ``tol`` to ``z`` standard errors of the rate where that is
-            larger: ``100 * sqrt(p (1 - p) / n)`` with ``p`` the floor and ``n`` the rate's rows, so
-            a season that grows by a few sampled games cannot fire on sampling noise. 0 (exact
-            grades of whole seasons) keeps ``tol``.
+        z: In the ``noisy`` seasons only, widen ``tol`` to ``z`` standard errors of the rate where
+            that is larger: ``100 * sqrt(p (1 - p) / n)`` with ``p`` the floor and ``n`` the rate's
+            rows, so a sampled season still growing between runs cannot fire on sampling noise.
+        noisy: The seasons (strings) whose graded set still grows: in progress and sampled. Every
+            other season grades the same rows each run and keeps the plain ``tol``.
 
     Returns:
         A WARN per rate below its floor minus the tolerance or not measured, per floor season
@@ -98,7 +100,8 @@ def grade(
                     row = got.get((ref, stat, season))
                     value = None if row is None else row[col]
                     p, n = floor / 100.0, (row or {}).get("n") or 0
-                    band = round(max(tol, z * 100.0 * math.sqrt(p * (1.0 - p) / n)) if n else tol, 2)
+                    se = 100.0 * math.sqrt(p * (1.0 - p) / n) if n and season in noisy else 0.0
+                    band = round(max(tol, z * se), 2)
                     margin = float("-inf") if value is None else value - (floor - band)
                     if worst is None or margin < worst[0]:
                         worst = (margin, season, value, floor, band)

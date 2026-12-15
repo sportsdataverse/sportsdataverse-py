@@ -49,10 +49,13 @@ sampled stays sampled as the season grows), so the weekly cron stays within a
 few minutes: the two split functions take 0.13-0.38 s a game (about 2,070
 graded games, 9 minutes on a loaded desktop). The floors file records the
 sample rule it was measured with, and :func:`run` refuses floors measured under
-another one. A sampled, still-growing season moves by sampling noise alone, so a
-rate may sit :data:`SAMPLING_Z` standard errors under its floor as well as
-:data:`DEFAULT_TOLERANCE_PP` (whichever is wider); the noisy college
-``assisted_fgm`` rates get a 5-8 point band, the near-100% rates keep 2 points.
+another one. Because the sample is fixed by ``game_id``, a completed season
+grades the same games every run and keeps the plain :data:`DEFAULT_TOLERANCE_PP`.
+Only a season still in progress (:func:`in_progress`: its newest boxed game is at
+most :data:`IN_PROGRESS_DAYS` old) adds sampled games between runs and so moves
+on sampling noise alone; there a rate may also sit :data:`SAMPLING_Z` standard
+errors under its floor, whichever is wider (an 8 point band for the in-progress
+college ``assisted_fgm`` rates on 2026-12-15, 2 points for the near-100% ones).
 
 Two rates are graded per (reference, stat, season) against committed floors
 measured from the current published data, as in ``boxscore_parity_nfl``:
@@ -69,6 +72,7 @@ lower or remove a floor is refused until rerun with ``--accept-worse``.
 from __future__ import annotations
 
 import argparse
+import datetime
 import glob
 import json
 import os
@@ -88,8 +92,10 @@ LEAGUES = {"nba_espn_pbp": "nba", "wnba_espn_pbp": "wnba", "mbb_espn_pbp": "mbb"
 #: Grade the games whose ``game_id`` is a multiple of this (1: every game).
 SAMPLE_EVERY = {"nba": 3, "wnba": 1, "mbb": 20, "wbb": 20}
 DEFAULT_TOLERANCE_PP = 2.0
-#: A rate may also sit this many standard errors under its floor (sampled, growing seasons).
+#: In an in-progress season a rate may also sit this many standard errors under its floor.
 SAMPLING_Z = 3.0
+#: A season whose newest boxed game is at most this many days old is still in progress.
+IN_PROGRESS_DAYS = 14
 ROOT = "${SDV_VALIDATION_BBALL_DATA_ROOT}"
 _FLOOR_DIR = Path(__file__).parent / "parity_floors"
 _TEAM_KEY = ["game_id", "team_id"]
@@ -300,6 +306,21 @@ def measure(
     )
 
 
+def in_progress(team_box: pl.DataFrame, today: datetime.date | None = None) -> frozenset[str]:
+    """The seasons still in progress: their newest ``game_date`` is at most :data:`IN_PROGRESS_DAYS` old.
+
+    Args:
+        team_box: ESPN team box rows (``season``, ``game_date``).
+        today: The reference date (default: today, UTC).
+
+    Returns:
+        The in-progress seasons, as strings.
+    """
+    today = today or datetime.datetime.now(datetime.timezone.utc).date()
+    last = team_box.group_by("season").agg(c("game_date").cast(pl.Date).max())
+    return frozenset(str(s) for s, d in last.iter_rows() if d is not None and (today - d).days <= IN_PROGRESS_DAYS)
+
+
 def measure_frame(pbp: pl.DataFrame, league: str) -> pl.DataFrame:
     """Sample ``pbp``, build GoP's splits and grade them against the ESPN boxes under the data root.
 
@@ -367,7 +388,9 @@ def run(dataset: str, frame: pl.DataFrame, ctx: CheckContext) -> list[Finding]:
         return skipped("nothing measured (no plays, or no ESPN team_box / player_box under the data root)")
     tol = ctx.thresholds.get("boxscore_parity_tolerance_pp", DEFAULT_TOLERANCE_PP)
     seasons = {str(s) for s in frame.get_column("season").unique().to_list()}
-    return grade(CHECK, dataset, ctx.domain, seasons, floors, measured, tol, z=SAMPLING_Z)
+    team_box = read_box(league, "team_box", sorted(int(s) for s in seasons))
+    noisy = in_progress(team_box) if team_box is not None else frozenset()
+    return grade(CHECK, dataset, ctx.domain, seasons, floors, measured, tol, z=SAMPLING_Z, noisy=noisy)
 
 
 def main(argv: list[str] | None = None) -> int:

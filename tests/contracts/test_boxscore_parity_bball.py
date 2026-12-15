@@ -7,6 +7,7 @@ Real fixtures: a few games per league cut from the published releases (see
 from __future__ import annotations
 
 import json
+from datetime import timedelta
 import shutil
 from pathlib import Path
 
@@ -174,3 +175,27 @@ def test_the_cron_runs_gates_and_ingests_these_datasets():
         assert f'"{dataset} {league} ${{{league.upper()}_AVAILABLE}}"' in cron  # the platform ingest
     assert '"nfl_espn_adv_team nfl ${NFL_BOX_AVAILABLE}"' in cron
     assert "name: .locator.gate" in cron
+
+
+def test_a_completed_season_keeps_the_plain_tolerance(wired, monkeypatch):
+    """A completed season grades the same sampled games every run: no standard-error widening there.
+
+    MBB 2026 is over (its newest box is 2026-04), so a rate 2.5 points under its floor fires even at
+    n = 4, where 3 standard errors would be a 67-point band; the same season in progress does not.
+    """
+    frame = wired("mbb")
+    (exact, _) = _rates("mbb")[("espn_team", "assisted_fgm")]
+    floors = {"sample_every": bb.SAMPLE_EVERY["mbb"], "exact": {"espn_team": {"assisted_fgm": {"2026": exact + 2.5}}}}
+    bb.floor_path("mbb_espn_pbp").write_text(json.dumps(floors), encoding="utf-8")
+    findings = bb.run("mbb_espn_pbp", frame, _ctx("mbb"))
+    assert [(f.locator["stat"], "regressed" in f.message) for f in _warns(findings)] == [("assisted_fgm", True)]
+    assert [f.locator["tolerance_pp"] for f in findings if f.severity == Severity.INFO] == [bb.DEFAULT_TOLERANCE_PP]
+    monkeypatch.setattr(bb, "in_progress", lambda team_box, today=None: frozenset({"2026"}))
+    assert _warns(bb.run("mbb_espn_pbp", frame, _ctx("mbb"))) == []
+
+
+def test_in_progress_reads_the_newest_game_date():
+    team_box = _fixture("wbb")["team_box"]
+    newest = team_box["game_date"].max()
+    assert bb.in_progress(team_box, today=newest + timedelta(days=bb.IN_PROGRESS_DAYS)) == {"2026"}
+    assert bb.in_progress(team_box, today=newest + timedelta(days=bb.IN_PROGRESS_DAYS + 1)) == frozenset()
