@@ -75,6 +75,79 @@ def id_text(df: pl.DataFrame, name: str) -> pl.Expr:
     return (col.fill_nan(None).cast(pl.Int64) if df.schema[name].is_float() else col).cast(pl.Utf8)
 
 
+def align_team_ids(
+    games: pl.DataFrame,
+    ratings: pl.DataFrame,
+    *,
+    label: str,
+    cols: tuple[str, ...] = ("home_team_id", "away_team_id"),
+) -> pl.DataFrame:
+    """``games`` with its team-id columns in the dtype of ``ratings['team_id']``.
+
+    The package schedules carry integer team ids and the ratings frames text ids (or the
+    other way round), so a prediction or simulation that joins them is aligned here, at the
+    boundary. For the default ``cols``, ESPN's ``home_id`` / ``away_id`` are renamed to the
+    canonical names when those are absent. Casts, by the ratings' dtype:
+
+    * text ratings: an integer id becomes text; a float id goes through ``Int64`` first
+      (:func:`id_text`), so ``401.0`` reads ``"401"``; a categorical id is read as its text.
+    * integer ratings: a text or integer id is cast strictly (``"007"`` reads 7); a float id is
+      cast only when every value is whole.
+    * an all-null column takes the ratings' dtype.
+
+    Args:
+        games: The frame to align (a schedule, a bracket field).
+        ratings: A ratings frame with ``team_id``.
+        label: The caller's name, for the error message.
+        cols: The team-id columns of ``games`` to align.
+
+    Returns:
+        ``games`` with every column in ``cols`` in the ratings' dtype.
+
+    Raises:
+        ValueError: A column is missing, an id does not cast (a non-numeric text id against
+            integer ratings, a fractional float id), or no safe cast exists between the dtypes.
+    """
+    if cols == ("home_team_id", "away_team_id"):
+        renames = {"home_id": "home_team_id", "away_id": "away_team_id"}
+        for old, new in renames.items():  # a concat can leave an all-null canonical column beside ESPN's
+            if old in games.columns and new in games.columns and games.get_column(new).is_null().all():
+                if games.get_column(old).is_not_null().any():
+                    raise ValueError(f"{label}: {new!r} is all null but {old!r} has ids: drop one of the two columns")
+        games = games.rename({o: n for o, n in renames.items() if o in games.columns and n not in games.columns})
+    want = ratings.schema["team_id"]
+    exprs = []
+    for col in cols:
+        if col not in games.columns:
+            hint = " (nor ESPN's home_id / away_id)" if col in ("home_team_id", "away_team_id") else ""
+            raise ValueError(f"{label}: games has no {col!r} column{hint}")
+        have = games.schema[col]
+        if have == want:
+            continue
+        if have.is_float():  # an id is a whole number: a fractional one would join as a different team
+            vals = games.get_column(col).fill_nan(None).drop_nulls()
+            if not (vals == vals.floor()).all():
+                raise ValueError(f"{label}: games[{col!r}] has a fractional team id; ids are whole numbers")
+        if have == pl.Null:
+            exprs.append(pl.col(col).cast(want))
+        elif want == pl.String and (have.is_integer() or have.is_float()):
+            exprs.append(id_text(games, col))
+        elif want == pl.String and isinstance(have, (pl.Categorical, pl.Enum)):
+            exprs.append(pl.col(col).cast(pl.String))
+        elif want.is_integer() and (have == pl.String or have.is_integer()):
+            exprs.append(pl.col(col).cast(want, strict=True))
+        elif want.is_integer() and have.is_float():
+            exprs.append(pl.col(col).fill_nan(None).cast(want, strict=True))
+        else:
+            raise ValueError(
+                f"{label}: join-key dtype mismatch: games[{col!r}] is {have} but ratings['team_id'] is {want}"
+            )
+    try:
+        return games.with_columns(exprs) if exprs else games
+    except pl.exceptions.InvalidOperationError as err:  # a text id that is not an integer
+        raise ValueError(f"{label}: join-key dtype mismatch: a team id does not cast to {want}: {err}") from err
+
+
 def drop_unusable_possession_rows(paired: pl.DataFrame) -> pl.DataFrame:
     """Drop game rows whose possession estimate is not usable (``poss <= 0`` / null).
 

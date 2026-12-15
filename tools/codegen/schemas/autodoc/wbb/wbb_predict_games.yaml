@@ -1,5 +1,21 @@
 schema: wbb_predict_games
 kind: dataframe
-columns: []
-unverified: 'no capture: it raises a join-key dtype mismatch on every real season (the schedule''s home_team_id is Int32,
-  the ratings'' team_id is String)'
+columns:
+- name: game_id
+  type: integer
+  description: ''
+- name: home_team_id
+  type: character
+  description: ''
+- name: away_team_id
+  type: character
+  description: ''
+- name: exp_margin
+  type: double
+  description: ''
+- name: home_win_prob
+  type: double
+  description: ''
+- name: exp_total
+  type: double
+  description: ''

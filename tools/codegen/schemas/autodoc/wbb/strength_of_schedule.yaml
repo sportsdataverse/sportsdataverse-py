@@ -1,5 +1,45 @@
 schema: strength_of_schedule
 kind: dataframe
-columns: []
-unverified: 'no capture: it raises a join-key dtype mismatch on every real season (the schedule''s home_team_id is Int32,
-  the ratings'' team_id is String)'
+columns:
+- name: season
+  type: integer
+  description: ''
+- name: team_id
+  type: character
+  description: ''
+- name: sos
+  type: double
+  description: ''
+- name: sos_rank
+  type: integer
+  description: ''
+- name: wab
+  type: double
+  description: ''
+- name: quad1_w
+  type: integer
+  description: ''
+- name: quad1_l
+  type: integer
+  description: ''
+- name: quad2_w
+  type: integer
+  description: ''
+- name: quad2_l
+  type: integer
+  description: ''
+- name: quad3_w
+  type: integer
+  description: ''
+- name: quad3_l
+  type: integer
+  description: ''
+- name: quad4_w
+  type: integer
+  description: ''
+- name: quad4_l
+  type: integer
+  description: ''
+- name: quality_wins
+  type: integer
+  description: ''

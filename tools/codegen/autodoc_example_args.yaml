@@ -165,6 +165,7 @@ nfl:
   player_usage_efficiency: {player_stats: {$call: nfl.load_nfl_player_stats, args: {seasons: [2023]}}, as_of_week: 10}  # 480 rows x 13 cols
 
 nba:
+  nba_predict_games: {games: {$call: nba.load_nba_schedule, args: {seasons: [2025]}}, ratings: {$call: nba.nba_team_ratings, args: {seasons: 2025}}}
   espn_nba_calendar: {season: 2025}
   espn_nba_player_stats: {athlete_id: 3059318, season: 2024}
   espn_nba_schedule: {}
@@ -331,6 +332,7 @@ nba:
   bref_teams_stats: {season: 2025}  # 2024-25, completed
 
 wnba:
+  wnba_predict_games: {games: {$call: wnba.load_wnba_schedule, args: {seasons: [2024]}}, ratings: {$call: wnba.wnba_team_ratings, args: {seasons: 2024}}}
   espn_wnba_calendar: {season: 2025}
   espn_wnba_draft: {season: 2025}
   espn_wnba_standings: {season: 2025}
@@ -406,6 +408,8 @@ wnba:
   build_wnba_season_wp: {season: 2024}  # 101501 rows x 69 cols
 
 mbb:
+  mbb_predict_games: {games: {$call: mbb.load_mbb_schedule, args: {seasons: [2025]}}, ratings: {$call: mbb.mbb_team_ratings, args: {seasons: 2025}}}
+  strength_of_schedule: {results: {$call: mbb.load_mbb_schedule, args: {seasons: [2025]}}, ratings: {$call: mbb.mbb_team_ratings, args: {seasons: 2025}}}
   espn_mbb_calendar: {season: 2025}
   espn_mbb_game_rosters: {game_id: 401715624}
   espn_mbb_player_stats: {athlete_id: 4702553, season: 2024}
@@ -529,6 +533,8 @@ mbb:
   possession_deciles: {players: {$call: mbb.solve_rapm_league, args: {stints: {$call: mbb.aggregate_stints, args: {resolved: {$call: mbb.resolve_possessions, args: {possessions: {$call: mbb.load_ncaa_mbb_possessions, args: {seasons: 2024}}, xwalk: {$call: mbb.build_player_xwalk, args: {team_rosters: {$call: mbb.load_ncaa_mbb_team_rosters, args: {seasons: 2024}}}}}}}}}, key: 0}}
 
 wbb:
+  wbb_predict_games: {games: {$call: wbb.load_wbb_schedule, args: {seasons: [2025]}}, ratings: {$call: wbb.wbb_team_ratings, args: {seasons: 2025}}}
+  strength_of_schedule: {results: {$call: wbb.load_wbb_schedule, args: {seasons: [2025]}}, ratings: {$call: wbb.wbb_team_ratings, args: {seasons: 2025}}, league: womens}
   espn_wbb_calendar: {season: 2025}
   espn_wbb_standings: {season: 2025}
   espn_wbb_team_roster: {team_id: 2579}

@@ -1560,7 +1560,14 @@ Delegates to `sportsdataverse.mbb.mbb_game_predict.mbb_predict_games` with `leag
 
 One row per input game: `game_id, home_team_id, away_team_id, exp_margin, home_win_prob, exp_total` -- see the mbb core for the full contract.
 
-No returns table is published for this function: no capture: it raises a join-key dtype mismatch on every real season (the schedule's home_team_id is Int32, the ratings' team_id is String).
+| col_name | type | description |
+|---|---|---|
+| `game_id` | Int64 | Unique game identifier. |
+| `home_team_id` | String | Unique identifier for the home team. |
+| `away_team_id` | String | Unique identifier for the away team. |
+| `exp_margin` | Float64 |  |
+| `home_win_prob` | Float64 |  |
+| `exp_total` | Float64 |  |
 
 **Example**
 

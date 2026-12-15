@@ -1,5 +1,21 @@
 schema: mbb_predict_games
 kind: dataframe
-columns: []
-unverified: 'no capture: it needs a schedule with home_team_id / away_team_id columns, and no package function returns one
-  (load_mbb_schedule ships home_id / away_id)'
+columns:
+- name: game_id
+  type: integer
+  description: ''
+- name: home_team_id
+  type: character
+  description: ''
+- name: away_team_id
+  type: character
+  description: ''
+- name: exp_margin
+  type: double
+  description: ''
+- name: home_win_prob
+  type: double
+  description: ''
+- name: exp_total
+  type: double
+  description: ''

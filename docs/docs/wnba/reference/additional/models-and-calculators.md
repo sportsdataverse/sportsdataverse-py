@@ -358,9 +358,16 @@ WNBA vectorized pregame predictions (league_id='10'). See sportsdataverse.nba.nb
 
 **Returns**
 
-One row per input game: `game_id, home_team_id, away_team_id, exp_margin, home_win_prob, exp_total`. Games whose teams are missing from `ratings` carry nulls.
+One row per input game (`home_team_id` / `away_team_id` in the ratings' id dtype, also when the input named them `home_id` / `away_id`): `game_id, home_team_id, away_team_id, exp_margin, home_win_prob, exp_total`. Games whose teams are missing from `ratings` carry nulls.
 
-No returns table is published for this function: no capture: it needs one row per game with string home_team_id / away_team_id matching wnba_team_ratings.team_id, and every package schedule carries integer ids.
+| col_name | type | description |
+|---|---|---|
+| `game_id` | Int64 | Unique game identifier. |
+| `home_team_id` | String | Unique identifier for the home team. |
+| `away_team_id` | String | Unique identifier for the away team. |
+| `exp_margin` | Float64 |  |
+| `home_win_prob` | Float64 |  |
+| `exp_total` | Float64 |  |
 
 ### wnba_predict_margin {#wnba_predict_margin}
 

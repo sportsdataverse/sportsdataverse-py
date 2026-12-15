@@ -17,7 +17,7 @@ Monte Carlo the remaining schedule: expected wins + title odds.
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `ratings` | `DataFrame` |  | One row per team: `season, team_id, adj_em` and optionally `conference` (enables `conf_title_prob`) and `current_wins` (added to the simulated remaining wins). |
-| `remaining_schedule` | `DataFrame` |  | Games to simulate: `home_team_id, away_team_id, neutral_site`. |
+| `remaining_schedule` | `DataFrame` |  | Games to simulate: `home_team_id, away_team_id, neutral_site` (ESPN's `home_id` / `away_id` are accepted; the team ids are cast to the dtype of `ratings['team_id']`). |
 | `n_sims` | `int` | `10000` | Number of simulated seasons. |
 | `seed` | `int` | `0` | Seed for `numpy.random.default_rng` (deterministic output). |
 | `league` | `str` | `'mens'` | `"mens"` or `"womens"`. |
@@ -27,13 +27,14 @@ Monte Carlo the remaining schedule: expected wins + title odds.
 
 One row per team: `season, team_id, exp_wins` (mean simulated total wins), `playoff_prob` (share of sims finishing in the top 68 win totals -- a field-size proxy, ties broken by `adj_em`) and `conf_title_prob` (share of sims with the most wins among conference members; ties count for every tied team; null without a `conference` column).
 
-No returns table is published for this function: no capture: it needs a schedule with home_team_id / away_team_id columns, and no package function returns one (load_mbb_schedule ships home_id / away_id).
+No returns table is published for this function: no capture: it needs a remaining schedule whose every team has a ratings row, and the package schedule also carries non-Division I opponents the ratings do not rate (KeyError naming them); filter the schedule to rated teams first.
 
 **Raises**
 
 | Exception | Description |
 |---|---|
 | `KeyError` | If a scheduled team is missing from `ratings` -- every `home_team_id` / `away_team_id` must have a ratings row. |
+| `ValueError` | If a team id is null, or has no safe cast to `ratings['team_id']`'s dtype. |
 
 **Example**
 

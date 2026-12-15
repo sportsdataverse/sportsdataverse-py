@@ -1,5 +1,45 @@
 schema: strength_of_schedule
 kind: dataframe
-columns: []
-unverified: 'no capture: it needs a schedule with home_team_id / away_team_id columns, and no package function returns one
-  (load_mbb_schedule ships home_id / away_id)'
+columns:
+- name: season
+  type: integer
+  description: ''
+- name: team_id
+  type: character
+  description: ''
+- name: sos
+  type: double
+  description: ''
+- name: sos_rank
+  type: integer
+  description: ''
+- name: wab
+  type: double
+  description: ''
+- name: quad1_w
+  type: integer
+  description: ''
+- name: quad1_l
+  type: integer
+  description: ''
+- name: quad2_w
+  type: integer
+  description: ''
+- name: quad2_l
+  type: integer
+  description: ''
+- name: quad3_w
+  type: integer
+  description: ''
+- name: quad3_l
+  type: integer
+  description: ''
+- name: quad4_w
+  type: integer
+  description: ''
+- name: quad4_l
+  type: integer
+  description: ''
+- name: quality_wins
+  type: integer
+  description: ''
