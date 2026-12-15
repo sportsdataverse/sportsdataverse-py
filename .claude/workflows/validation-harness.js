@@ -16,7 +16,9 @@ const DATASETS = ['cfb_model_pbp', 'nfl_model_pbp', 'cfb_passing', 'cfb_rushing'
 const LINT_TARGETS = ['nfl_native_pbp', 'sdv_nfl_ep_wp', 'cfb_data_r']
 
 // finding.check -> the sdv-toolkit judgment agent that adjudicates it.
-// Every check that emits needs_judgment=True has exactly one consumer here.
+// Every check that emits needs_judgment=True has one consumer here, except the box-parity checks
+// (boxscore_parity_nfl, boxscore_parity_bball): no reviewer agent exists for them, so stage 2
+// logs theirs as unadjudicated and the cron's drift issue carries them to a human.
 const CHECK_TO_AGENT = {
   extraction: 'sdv-toolkit:extraction-semantics-reviewer',
   sweep: 'sdv-toolkit:anomaly-triage-reviewer',

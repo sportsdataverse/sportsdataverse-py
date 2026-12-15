@@ -14,6 +14,7 @@
  "text": "String",
  "type_text": "String",
  "start_period_seconds_remaining": "Int32",
+ "game_date": "Date",
  "order_index": "Int64",
  "points_attempted": "Int32",
  "coordinate_x_raw": "Float64",

@@ -7,6 +7,7 @@ Real fixtures: a few games per league cut from the published releases (see
 from __future__ import annotations
 
 import json
+import os
 import shutil
 from pathlib import Path
 
@@ -17,7 +18,7 @@ from polars.testing import assert_frame_equal
 from sportsdataverse.nba.nba_game_page import game_page_tables
 from sportsdataverse.validation.findings import CheckContext, Severity
 from tools.validation.checks import boxscore_parity_bball as bb
-from tools.validation.checks._parity_floors import METRICS, band, grade, refresh
+from tools.validation.checks._parity_floors import METRICS, band, grade, refresh, widest_band
 
 FIX = Path(__file__).parent / "fixtures" / "bball_box_parity"
 DATASETS = {lg: ds for ds, lg in bb.LEAGUES.items()}
@@ -283,24 +284,69 @@ def test_the_player_box_must_share_the_pbps_game_id_dtype():
         )
 
 
-def test_refresh_stores_the_rows_and_a_new_count_is_not_worse(tmp_path):
-    path = tmp_path / "floors.json"
-    measured = pl.DataFrame(
+def _one(n: int, rate: float, joined_n: int | None = None) -> pl.DataFrame:
+    return pl.DataFrame(
         {
             "reference": ["espn_team"],
             "stat": ["fga"],
             "season": [2027],
-            "n": [240],
-            "exact_pct": [99.0],
-            "joined_n": [242],
+            "n": [n],
+            "exact_pct": [rate],
+            "joined_n": [joined_n or n],
             "joined_pct": [100.0],
         }
     )
-    assert refresh("d", measured, path, 2.0) == 0
+
+
+def test_refresh_stores_the_rows_and_fewer_rows_are_worse(tmp_path):
+    path = tmp_path / "floors.json"
+    assert refresh("d", _one(240, 99.0, 242), path, 2.0, z=bb.SAMPLING_Z) == 0
     stored = json.loads(path.read_text(encoding="utf-8"))
     assert stored["n"] == {
         "exact": {"espn_team": {"fga": {"2027": 240}}},
         "joined": {"espn_team": {"fga": {"2027": 242}}},
     }
-    assert refresh("d", measured.with_columns(n=pl.lit(230), joined_n=pl.lit(230)), path, 2.0) == 0
-    assert refresh("d", measured.with_columns(exact_pct=pl.lit(98.0)), path, 2.0) == 3  # a lower floor still refused
+    assert refresh("d", _one(230, 99.0, 242), path, 2.0, z=bb.SAMPLING_Z) == 3  # rows lost: refused
+    assert refresh("d", _one(240, 98.0, 242), path, 2.0, z=bb.SAMPLING_Z) == 3  # a lower floor: refused
+    assert refresh("d", _one(600, 99.0, 600), path, 2.0, z=bb.SAMPLING_Z) == 0  # the season grew
+
+
+def test_refresh_leaves_out_a_floor_that_could_never_fire(tmp_path):
+    """At 30% on 50 rows the band tends to 3 * 100 * sqrt(.3 * .7 / 50) = 19.4 points: the threshold
+    could fall to 10.6, so it is kept; at 8% on 50 rows it tends to 11.5 > 8: left out.
+    """
+    path = tmp_path / "floors.json"
+    assert widest_band(30.0, 50, 2.0, 3.0) == pytest.approx(19.44, abs=0.01)
+    assert widest_band(8.0, 50, 2.0, 3.0) > 8.0
+    assert (
+        refresh("d", pl.concat([_one(50, 30.0), _one(50, 8.0).with_columns(stat=pl.lit("ast"))]), path, 2.0, z=3.0) == 0
+    )
+    stored = json.loads(path.read_text(encoding="utf-8"))
+    assert stored["exact"] == {"espn_team": {"fga": {"2027": 30.0}}}
+    assert set(stored["n"]["exact"]["espn_team"]) == {"fga"}
+
+
+def test_lost_rows_warn_and_keep_the_plain_tolerance():
+    """MBB 2026 assisted_fgm, floor on 592 team-games, graded on 296: a WARN, and no 5-point band."""
+    assert band(78.21, 592, 296, 2.0, bb.SAMPLING_Z) == 2.0
+    findings = _graded(76.5, 296, floor=78.21, n_floor=592)
+    assert [("lost rows" in f.message, f.expected, f.actual) for f in _warns(findings)] == [(True, 592, 296)]
+    (regressed,) = _warns(_graded(76.0, 296, floor=78.21, n_floor=592))[1:]
+    assert "regressed" in regressed.message and "tolerance 2.0pp" in regressed.message
+
+
+def test_box_games_after_the_pbps_newest_date_are_lag_not_misses(wired):
+    """A box game dated after every play is the box release running ahead: it is not graded."""
+    frame = wired("wnba")
+    box_dir = Path(os.environ["SDV_VALIDATION_BBALL_DATA_ROOT"]) / "wnba"
+    late = int(frame["game_id"].max())
+    later = pl.lit(frame["game_date"].max()) + pl.duration(days=1)
+    for t in ("team_box", "player_box"):
+        (path,) = (box_dir / t).glob("*.parquet")
+        box = pl.read_parquet(path)
+        box.with_columns(
+            pl.when(pl.col("game_id") == late).then(later).otherwise(pl.col("game_date")).alias("game_date")
+        ).write_parquet(path)
+    m = bb.measure_frame(frame.filter(pl.col("game_id") != late), "wnba")
+    rates = {(r["reference"], r["stat"]): (r["joined_pct"], r["joined_n"]) for r in m.to_dicts()}
+    assert rates[("espn_team", "points")] == (100.0, 2)

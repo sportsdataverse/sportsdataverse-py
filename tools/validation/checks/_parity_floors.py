@@ -3,13 +3,14 @@
 Shared by the box-parity checks that grade Game on Paper's displayed box against a
 reference (``boxscore_parity_nfl``, ``boxscore_parity_bball``). Each check measures a
 frame of ``reference``, ``stat``, ``season``, ``n`` (the exact rate's rows),
-``exact_pct``, ``joined_n`` (the joined rate's rows) and ``joined_pct``;
+``exact_pct``, ``joined_n`` (the joined rate's denominator: GoP's team-games for NFL, ESPN's
+sampled rows for basketball) and ``joined_pct``;
 :func:`grade` turns it into findings against ``parity_floors/<dataset>.json`` and
 :func:`refresh` rewrites that file through the refresh guard, storing each floor's
 rows under ``n`` beside it.
 
 Tolerance. A rate may sit ``tol`` points under its floor. When the rows behind it
-changed since the floor was measured (a season still growing, or a sampled one),
+grew since the floor was measured (a season still in progress),
 the rate also moves by chance, and a check may widen the band to ``z`` standard
 errors of that move. The floor's rows are the first ``n_f`` of the ``n`` graded now
 (a season only adds games; the sample is fixed by game id), so with ``p`` the
@@ -19,10 +20,21 @@ floor's rate and the rows independent Bernoulli(p)::
     Cov(rate_now, rate_floor)  = n_f * p(1-p) / (n * n_f) = p(1-p)/n
     Var(rate_now - rate_floor) = p(1-p) * (1/n_f - 1/n)
 
-so the band is ``max(tol, z * 100 * sqrt(p(1-p) * |1/n_f - 1/n|))`` (the absolute
-value covers a release that dropped rows). When ``n`` equals the floor's ``n_f``
-the same rows are graded and the band is exactly ``tol``; so it is when the floors
-file stores no ``n``.
+so the band is ``max(tol, z * 100 * sqrt(p(1-p) * (1/n_f - 1/n)))`` when the
+season grew (``n > n_f``). When ``n`` equals ``n_f`` the same rows are graded and
+the band is exactly ``tol``; so it is when the floors file stores no ``n``. Rows
+never leave a season, so ``n < n_f`` is a defect (a release dropped games or a join
+broke): :func:`grade` WARNs "rows lost" and grades at the plain ``tol``, and
+:func:`refresh` treats a smaller ``n`` as worse.
+
+A floor that could never fire is not written. As the season grows the band tends to
+``z * 100 * sqrt(p(1-p)/n_f)``; :func:`refresh` leaves out (and prints, as a
+finding) every rate at or under ``max(tol, that limit)``, whose threshold could
+reach zero. With ``z = 3`` that keeps every rate over 8.3% measured on 100 rows or
+more, and the near-100% rates on far fewer.
+
+Rates and thresholds compare at 0.01 points, as the platform ingest does
+(``round(rate, 2) < round(floor - band, 2)`` fires).
 
 Besides the WARNs, :func:`grade` emits one INFO finding per (reference, stat,
 metric) gate with the season nearest failing: its rate (``actual``), its floor
@@ -56,13 +68,22 @@ def band(floor: float, n_floor: int | None, n_now: int | None, tol: float, z: fl
         z: Standard errors of the floor-to-now move allowed (0: the plain ``tol``).
 
     Returns:
-        ``max(tol, z * 100 * sqrt(p(1-p) * |1/n_floor - 1/n_now|))``, rounded to 0.01; ``tol`` when
-        the rows are the same or either count is unknown or zero (see the module docstring).
+        ``max(tol, z * 100 * sqrt(p(1-p) * (1/n_floor - 1/n_now)))``, rounded to 0.01, when the rows
+        grew (``n_now > n_floor``); ``tol`` otherwise, or when either count is unknown or zero (rows
+        lost are a WARN of their own in :func:`grade`, not a wider band).
     """
-    if not z or not n_floor or not n_now or n_floor == n_now:
+    if not z or not n_floor or not n_now or n_now <= n_floor:
         return tol
     p = floor / 100.0
-    return round(max(tol, z * 100.0 * math.sqrt(p * (1.0 - p) * abs(1.0 / n_floor - 1.0 / n_now))), 2)
+    return round(max(tol, z * 100.0 * math.sqrt(p * (1.0 - p) * (1.0 / n_floor - 1.0 / n_now))), 2)
+
+
+def widest_band(floor: float, n_floor: int | None, tol: float, z: float) -> float:
+    """The band :func:`band` tends to as a season grows without end: ``max(tol, z * 100 * sqrt(p(1-p)/n_floor))``."""
+    if not z or not n_floor:
+        return tol
+    p = floor / 100.0
+    return max(tol, z * 100.0 * math.sqrt(p * (1.0 - p) / n_floor))
 
 
 def grade(
@@ -88,12 +109,12 @@ def grade(
         measured: ``reference``, ``stat``, ``season``, ``n``, ``exact_pct``, ``joined_n``, ``joined_pct``.
         tol: Percentage points a rate may sit below its floor on the floor's own rows.
         z: Standard errors of the floor-to-now move a rate may also sit below its floor when its
-            rows changed (:func:`band`); 0 keeps ``tol`` everywhere.
+            rows grew (:func:`band`); 0 keeps ``tol`` everywhere.
 
     Returns:
-        A WARN per rate below its floor minus its band or not measured, per floor season inside
-        the frame's span with no rows, and per frame season without a floor; one INFO gate per
-        (reference, stat, metric) graded.
+        A WARN per rate below its floor minus its band or not measured, per rate graded on fewer
+        rows than its floor's (rows lost), per floor season inside the frame's span with no rows,
+        and per frame season without a floor; one INFO gate per (reference, stat, metric) graded.
     """
 
     def finding(severity: Severity, message: str, **kw: object) -> Finding:
@@ -134,8 +155,21 @@ def grade(
                     locator = {"reference": ref, "stat": stat, "season": int(season), "metric": metric}
                     row = got.get((ref, stat, season))
                     value = None if row is None else row[col]
-                    width = band(floor, n_floors.get(season), None if row is None else row.get(rows), tol, z)
-                    margin = float("-inf") if value is None else value - (floor - width)
+                    n_floor, n_now = n_floors.get(season), None if row is None else row.get(rows)
+                    width = band(floor, n_floor, n_now, tol, z)
+                    if n_floor and n_now is not None and n_now < n_floor:
+                        findings.append(
+                            finding(
+                                Severity.WARN,
+                                f"{stat!r} GoP box parity vs {ref} ({metric}) lost rows in {season}: "
+                                f"{n_floor:,} -> {n_now:,} (a release dropped games or a join broke)",
+                                locator=locator,
+                                expected=n_floor,
+                                actual=n_now,
+                                needs_judgment=True,
+                            )
+                        )
+                    margin = float("-inf") if value is None else round(value, 2) - round(floor - width, 2)
                     if worst is None or margin < worst[0]:
                         worst = (margin, season, value, floor, width)
                     if value is None:
@@ -149,7 +183,7 @@ def grade(
                                 needs_judgment=True,
                             )
                         )
-                    elif value < floor - width:
+                    elif margin < 0:
                         findings.append(
                             finding(
                                 Severity.WARN,
@@ -188,17 +222,13 @@ def grade(
     return findings
 
 
-def _floor_worse(path: tuple[str, ...], old: float, new: float) -> bool:
-    """A floor fell; a stored row count (``n/...``) changing is not worse, it says the rows changed."""
-    return path[0] != "n" and lower_is_worse(path, old, new)
-
-
 def refresh(
     dataset: str,
     measured: pl.DataFrame,
     path: Path,
     tol: float,
     *,
+    z: float = 0.0,
     accept_worse: bool | tuple[str, ...] = False,
     extra: dict | None = None,
 ) -> int:
@@ -209,7 +239,9 @@ def refresh(
         measured: ``reference``, ``stat``, ``season``, ``n``, ``exact_pct``, ``joined_pct`` (and
             ``joined_n`` when the check measures it) rows.
         path: The committed floors JSON.
-        tol: The tolerance; a rate below it is printed (a finding) and not written.
+        tol: The tolerance.
+        z: The grade's ``z``: a rate at or under :func:`widest_band` (its threshold could reach
+            zero) is printed (a finding) and not written.
         accept_worse: See :func:`~tools.validation.checks._refresh_guard.write_guarded`.
         extra: More top-level keys for the payload (how the rates were measured).
 
@@ -227,9 +259,9 @@ def refresh(
         for row in measured.to_dicts():
             if row[col] is None:
                 continue
-            # A floor inside the tolerance band can never fire: leave it out and
-            # say so, rather than commit a near-zero rate as the passing level.
-            if row[col] < tol:
+            # A floor inside its widest band can never fire: leave it out and say
+            # so, rather than commit a rate whose threshold could reach zero.
+            if row[col] <= widest_band(row[col], row.get(rows), tol, z):
                 unfireable.append(f"{metric}/{row['reference']}/{row['stat']}/{row['season']}: {row[col]:.2f}")
                 continue
             floors.setdefault(row["reference"], {}).setdefault(row["stat"], {})[str(row["season"])] = round(row[col], 2)
@@ -242,7 +274,8 @@ def refresh(
     if unfireable:
         print(f"{len(unfireable)} rate(s) below the tolerance, not written as floors (each is a finding):")
         print("\n".join(f"  {u}" for u in unfireable))
-    if rc := write_guarded(path, payload, _floor_worse, accept_worse=accept_worse):
+    # a smaller n is worse too: rows never leave a season (see the module docstring)
+    if rc := write_guarded(path, payload, lower_is_worse, accept_worse=accept_worse):
         return rc
     print(f"wrote {path}: {measured.height} (reference, stat, season) rows")
     return 0

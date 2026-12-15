@@ -8,7 +8,11 @@ import shutil
 import subprocess
 from pathlib import Path
 
+import polars as pl
 import pytest
+
+from tests.contracts.test_boxscore_parity_bball import _ctx, wired  # noqa: F401 -- the fixture
+from tools.validation.checks import boxscore_parity_bball as bb
 
 JQ = shutil.which("jq") or next(
     (p for p in (str(Path.home() / ".local" / "bin" / "jq.exe"),) if Path(p).is_file()), None
@@ -105,3 +109,29 @@ def test_the_gated_checks_match_the_drift_step():
     ingest = re.search(r"^\[([^\]]*)\] as \$gated", PROGRAM.read_text(encoding="utf-8"), re.M).group(1)
     assert set(re.findall(r"'([^']+)'", drift)) == set(re.findall(r'"([^"]+)"', ingest))
     assert "-f tools/validation/platform_run.jq" in cron
+
+
+def test_real_grade_output_through_the_jq(wired, tmp_path):  # noqa: F811 -- the imported fixture
+    """The check's own findings on real games, floors measured on them: 36 gates, all passing; then a
+    regression fails the run, and a gate record without its tolerance stops jq."""
+    frame = wired("nba")
+    assert bb.refresh("nba_espn_pbp", bb.measure_frame(frame, "nba"), bb.floor_path("nba_espn_pbp"), 2.0) == 0
+    floors = json.loads(bb.floor_path("nba_espn_pbp").read_text(encoding="utf-8"))
+    floors["sample_every"] = bb.SAMPLE_EVERY["nba"]
+    bb.floor_path("nba_espn_pbp").write_text(json.dumps(floors), encoding="utf-8")
+    findings = [f.to_dict() for f in bb.run("nba_espn_pbp", frame, _ctx("nba"))]
+    payload = _payload(findings, tmp_path)
+    assert payload["status"] == "completed"
+    assert len(payload["gates"]) == len(CORE) + 2 + 2 * sum(len(s) for s in bb.STATS.values())
+    assert payload["metrics"]["findings_total"] == 0
+    extra = frame.filter(pl.col("shooting_play") & ~pl.col("scoring_play")).head(1)
+    regressed = [f.to_dict() for f in bb.run("nba_espn_pbp", pl.concat([frame, extra]), _ctx("nba"))]
+    payload = _payload(regressed, tmp_path)
+    failed = sorted(g["name"] for g in payload["gates"] if not g["passed"])
+    # the appended miss also lands after its game's last score: points and shots regress
+    assert payload["status"] == "failed"
+    assert "boxscore_parity_bball:warn" in failed and "espn_team:points" in failed
+    broken = [dict(f, locator={k: v for k, v in f["locator"].items() if k != "tolerance_pp"}) for f in findings]
+    with pytest.raises(subprocess.CalledProcessError) as err:
+        _payload(broken, tmp_path)
+    assert "carries no tolerance_pp" in err.value.stderr

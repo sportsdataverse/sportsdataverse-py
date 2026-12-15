@@ -183,7 +183,7 @@ def test_a_floor_that_was_not_measured_warns(wired):
     assert [(f.severity, f.locator["stat"], f.locator["season"]) for f in _warns(findings)] == [
         (Severity.WARN, "completions", 2024)
     ]
-    assert "not measured" in findings[0].message
+    assert "not measured" in _warns(findings)[0].message
     # its gate carries no observed rate, so the ingest marks it failed
     assert [f.actual for f in findings if f.locator.get("gate") == "espn:completions"] == [None]
 

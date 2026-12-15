@@ -29,19 +29,27 @@ fixed here; every rate is in ``parity_floors/<dataset>.json``):
 
   * NBA "Heave Jump Shot" misses: the official box charges no attempt for them,
     and since sdv-py #1246 neither do the splits (NBA 401810985 has two). What is
-    left of NBA team ``fga`` / ``fg3a`` (98.6% / 98.8% in 2026) are +/-1 gaps
+    left of NBA team ``fga`` / ``fg3a`` (98.42% / 98.54% in 2026) are +/-1 gaps
     between ESPN's plays and its own box, not heaves (401810985 SAS, 401810649).
   * ESPN's play-by-play credits a basket, a rebound or an assist to a different
     player than its box does (NBA 401811024, 401810643; WNBA 401857058), so the
-    pro player rates sit at 98.6-100%.
+    pro player rates sit at 98.6-100% (NBA 2026: 99.15-99.57%, after the game below).
   * College made baskets whose play text carries no assist: team ``assisted_fgm``
     matches the box's ``assists`` in only 77-80% of MBB and WBB team-games.
   * College plays with no text or athlete ids for one team (MBB 401823340, team
     3155): that team's player points, shots and rebounds are lost.
   * Repeated plays in the published pbp (WBB 401806600: 22 duplicated rows, FGM
     33 / 25 against the box's 25 / 20).
+  * A final game with no plays in the published pbp: NBA 401810469 (2026-01-20).
+    Both its team rows and its players are misses, so every NBA 2026 rate sits
+    0.2-0.3 points lower (team ``joined`` 99.77%).
   * NBA player box rows with no ``athlete_id`` (team 4 in 8 graded 2026 games, e.g.
-    401810760): they cannot join, so ``espn_player`` ``joined`` is 99.92%.
+    401810760): they cannot join; with 401810469, ``espn_player`` ``joined`` is
+    99.66% in 2026.
+
+Release lag is not a miss: the box release can run ahead of the pbp release
+(MBB 401926860, boxed 2026-12-14, a day after the pbp's newest game), so only
+box games dated on or before the pbp's newest ``game_date`` are graded.
 
 Every game is graded for WNBA. NBA, MBB and WBB grade a deterministic sample,
 the games whose ``game_id`` is a multiple of :data:`SAMPLE_EVERY` (a game once
@@ -53,12 +61,13 @@ another one.
 
 Tolerance: the floors file stores the rows behind each floor (``n``). A season
 graded on the same rows as its floor (a completed season: the sample is fixed by
-``game_id``) keeps exactly :data:`DEFAULT_TOLERANCE_PP`. A season whose rows
-changed since (one still in progress, or a floor measured on a partial season)
-moves by sampling noise alone, so its rate may also sit :data:`SAMPLING_Z`
-standard errors of the floor-to-now move under its floor, whichever is wider:
-``100 * sqrt(p(1-p) * |1/n_floor - 1/n_now|)``, derived in
-:mod:`tools.validation.checks._parity_floors`. That band is wide only for the
+``game_id``) keeps exactly :data:`DEFAULT_TOLERANCE_PP`. A season that grew
+since (one still in progress, or a floor measured on a partial season) moves by
+sampling noise alone, so its rate may also sit :data:`SAMPLING_Z` standard errors
+of the floor-to-now move under its floor, whichever is wider:
+``100 * sqrt(p(1-p) * (1/n_floor - 1/n_now))``, derived in
+:mod:`tools.validation.checks._parity_floors`. A season graded on fewer rows than
+its floor is a "rows lost" WARN at the plain tolerance. That band is wide only for the
 noisy college ``assisted_fgm`` rates (about 6 points from 240 to 600 team-games
 at 78%, so a 5-point drop there needs the season's rows to settle, or a refresh,
 to show); the near-100% rates keep 2 points.
@@ -98,7 +107,7 @@ LEAGUES = {"nba_espn_pbp": "nba", "wnba_espn_pbp": "wnba", "mbb_espn_pbp": "mbb"
 #: Grade the games whose ``game_id`` is a multiple of this (1: every game).
 SAMPLE_EVERY = {"nba": 3, "wnba": 1, "mbb": 20, "wbb": 20}
 DEFAULT_TOLERANCE_PP = 2.0
-#: When a rate's rows changed since its floor, it may also sit this many standard errors of the move under it.
+#: When a rate's season grew since its floor, it may also sit this many standard errors of the move under it.
 SAMPLING_Z = 3.0
 ROOT = "${SDV_VALIDATION_BBALL_DATA_ROOT}"
 _FLOOR_DIR = Path(__file__).parent / "parity_floors"
@@ -130,6 +139,7 @@ def pbp_columns(league: str) -> tuple[str, ...]:
 
 
 _PLAY_COLUMNS: tuple[str, ...] = (
+    "game_date",
     "order_index",
     "points_attempted",
     "coordinate_x_raw",
@@ -319,6 +329,8 @@ def measure(
 def measure_frame(pbp: pl.DataFrame, league: str) -> pl.DataFrame:
     """Sample ``pbp``, build GoP's splits and grade them against the ESPN boxes under the data root.
 
+    Only the box games dated on or before the pbp's newest ``game_date`` are graded (release lag).
+
     Args:
         pbp: Plays of one league (the registered dataset's frame).
         league: ``"nba"``, ``"wnba"``, ``"mbb"`` or ``"wbb"``.
@@ -332,7 +344,12 @@ def measure_frame(pbp: pl.DataFrame, league: str) -> pl.DataFrame:
     if team_box is None and player_box is None:
         return pl.DataFrame()
     team, player = gop_splits(sample(pbp, league), player_box, league)
-    graded = [None if box is None else sample(box, league) for box in (team_box, player_box)]
+    # The box release can run ahead of the pbp release: a game boxed after the pbp's newest
+    # game date has no plays yet, which is lag, not a lost game.
+    cutoff = pbp.get_column("game_date").max()
+    graded = [
+        None if box is None else sample(box, league).filter(c("game_date") <= cutoff) for box in (team_box, player_box)
+    ]
     return measure(team, player, *graded)
 
 
@@ -424,6 +441,7 @@ def main(argv: list[str] | None = None) -> int:
         measured,
         floor_path(dataset),
         DEFAULT_TOLERANCE_PP,
+        z=SAMPLING_Z,
         accept_worse=False if accept is None else (True if accept == "" else tuple(accept.split(","))),
         extra={"sample_every": SAMPLE_EVERY[league]},
     )
