@@ -28,7 +28,8 @@ own for them.
 
 It also holds the charted-pass phrase both processors read ``pass_depth`` and
 ``pass_direction`` from (:data:`PASS_DEPTH_RE`, :data:`PASS_DIRECTION_RE`),
-with what ESPN's "short" and "deep" mean in each league.
+with what ESPN's "short" and "deep" mean in each league, and the rush clause they read
+``rush_direction`` from (:data:`RUSH_DIRECTION_RE`, :func:`rush_direction`).
 """
 
 from __future__ import annotations
@@ -146,6 +147,23 @@ PASS_DIRECTION_RE = (
     r"(left|middle|right)\b"
 )
 
+#: A run's direction, from the phrase that names it in the rush clause: the gap the runner
+#: took ("left end", "right tackle", "left guard", 2003-04's "rushed right side"), "up the
+#: middle" / 2012's "up middle", or the college vendor's verb-led "rush left|middle|right"
+#: ("scrambles right end" reads too). Group 0 is the phrase; :func:`rush_direction` reads the
+#: direction word out of it. ``\b`` rather than a trailing space reads a phrase that ends the
+#: text or a clause ("Edwards,Tye rush middle.", "rush up the middle, fumbled").
+RUSH_DIRECTION_RE = (
+    r"\b(?:(?:left|right)\s+(?:end|tackle|guard|side)|up\s+(?:the\s+)?middle"
+    r"|(?:rush|rushes|rushed|run|runs|scrambles)\s+(?:left|middle|right))\b"
+)
+#: Where the rush clause ends: a penalty, a two-point try, or a lateral, each of which can name
+#: a direction of its own ("Jalen Hurts 1 Yd Rush TWO-POINT CONVERSION ATTEMPT. S.Barkley
+#: rushes right guard."). Group-less; :func:`rush_direction` drops the text from it on. A
+#: fumble does not end it: the college feed repeats the run after "fumbled" ("Cameren Smith
+#: run for a loss of 12 yards ... fumbled, ... Smith,Cameren rush left for loss of 12 yards").
+RUSH_CLAUSE_END_RE = r"(?i)\b(?:penalty|two-point conversion|lateral)\b.*$"
+
 
 def _text(col: str) -> pl.Expr:
     return pl.col(col).cast(pl.Utf8, strict=False)
@@ -205,6 +223,34 @@ def returned_for_touchdown(col: str = "text") -> pl.Expr:
     """
     tail = _text(col).str.extract(TURNOVER_TAIL_RE, 1)
     return tail.str.contains(r"(?i)touchdown|(?-i:\bTD\b)").fill_null(False)
+
+
+def rush_direction(col: str = "text") -> pl.Expr:
+    """A run's direction, read from the rush clause only (:data:`RUSH_DIRECTION_RE`).
+
+    The text is cut at the first penalty, two-point try or lateral
+    (:data:`RUSH_CLAUSE_END_RE`) and the direction comes from a gap phrase in what is
+    left, so a pass phrase on a run-typed row ("pass incomplete short left to N.Gray.
+    PENALTY on KC-P.Mahomes, Illegal Forward Pass") or a two-point try's "rushes right
+    guard" no longer sets it. It replaced the loose ``\\s(left|middle|right)\\s``.
+
+    Args:
+        col: The play-text column. Defaults to ``"text"``.
+
+    Returns:
+        pl.Expr: ``"left"``, ``"middle"`` or ``"right"``; null where the rush clause names
+        no direction. The caller gates it on the row being a run.
+
+    Example:
+        Quick start::
+
+            import polars as pl
+            from sportsdataverse.football.espn_text import rush_direction
+            df = pl.DataFrame({"text": ["(9:12) S.Barkley left end to DAL 40 for 8 yards (D.Bland).", "Edwards,Tye rush middle."]})
+            df.with_columns(v=rush_direction())["v"].to_list()  # ["left", "middle"]
+    """
+    phrase = _text(col).str.replace(RUSH_CLAUSE_END_RE, "").str.extract(RUSH_DIRECTION_RE, 0)
+    return phrase.str.extract(r"(left|middle|right)", 1)
 
 
 def jersey_yards(pattern: str, col: str = "text") -> pl.Expr:

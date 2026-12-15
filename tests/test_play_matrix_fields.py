@@ -25,22 +25,18 @@ import pytest
 # test_processors_read_the_shared_patterns pins), so a change to either shows up here.
 from sportsdataverse.football.espn_text import PASS_DEPTH_RE as _DEPTH_RE
 from sportsdataverse.football.espn_text import PASS_DIRECTION_RE as _DIR_RE
+from sportsdataverse.football.espn_text import rush_direction as _rush_direction
 
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
-
-# Rush direction is still the loose match, inline in both processors.
-_RUSH_DIR_RE = r"\s(left|middle|right)\s"
 
 
 def _apply_matrix_exprs(df: pl.DataFrame) -> pl.DataFrame:
     return df.with_columns(
         pass_depth=pl.when(pl.col("pass") == True).then(pl.col("text").str.extract(_DEPTH_RE, 1)).otherwise(None),
         pass_direction=pl.when(pl.col("pass") == True).then(pl.col("text").str.extract(_DIR_RE, 1)).otherwise(None),
-        rush_direction=pl.when(pl.col("rush") == True)
-        .then(pl.col("text").str.extract(_RUSH_DIR_RE, 1))
-        .otherwise(None),
+        rush_direction=pl.when(pl.col("rush") == True).then(_rush_direction("text")).otherwise(None),
     )
 
 
@@ -157,6 +153,11 @@ def test_processors_read_the_shared_patterns():
         # and no other pass_depth / pass_direction assignment beside them
         assert len(re.findall(r"\bpass_depth=pl\.when", src)) == 1
         assert len(re.findall(r"\bpass_direction=pl\.when", src)) == 1
+    # rush_direction reads espn_text's rush clause in both, and nothing else assigns it
+    for src, helper in ((cfb_src, "_espn_text.rush_direction"), (nfl_src, "_rush_direction")):
+        rush = rf'\brush_direction=pl\.when\(pl\.col\("rush"\) == True\)\s*\.then\({re.escape(helper)}\("text"\)\)'
+        assert len(re.findall(rush, src)) == 1
+        assert len(re.findall(r"\brush_direction=", src)) == 1
 
 
 # Real ESPN NFL text, as above
@@ -193,12 +194,68 @@ def test_nfl_matrix_fields_agree_with_nflverse_columns():
 @pytest.mark.parametrize(
     "text,direction",
     [
-        ("run right for 5 yards", "right"),
-        ("run left for -1 yards", "left"),
-        ("rush middle for 0 yards", "middle"),
-        # QB sneak / kneel — no qualifying direction token
-        ("quarterback kneel for -1 yards", None),
-        ("rush for 3 yards", None),
+        # Real ESPN play text from the espn_nfl_pbp / espn_cfb_pbp releases. NFL gap phrases:
+        (
+            "D.Achane left guard to MIA 7 for 1 yard (A.Mosby).PENALTY on GB-K.Enagbare, Defensive Offside, 5 yards, "
+            "enforced at MIA 6 - No Play.",
+            "left",
+        ),
+        ("T.Hill left end pushed ob at NYJ 21 for 6 yards (B.Echols).", "left"),
+        (
+            "J.Mason right tackle for 16 yards, TOUCHDOWN. W.Reichard extra point is GOOD, Center-A.DePaola, "
+            "Holder-R.Wright.",
+            "right",
+        ),
+        (
+            "(13:24) J.Cutler scrambles up the middle to MIN 11 for 2 yards. J.Cutler pass incomplete short left to "
+            "E.Bennett.",
+            "middle",
+        ),
+        # 2003-04 feed (both leagues): "rushed left|right side"
+        ("Priest Holmes (KAN) rushed left side for 15 yards.", "left"),
+        ("Cedric Benson (TEX) rushed right side for 18 yards.", "right"),
+        # College: the vendor's verb-led "rush left|middle|right", 2012's "rush up middle"
+        ("Cook,Cam rush middle.", "middle"),  # sentence-final: the loose match missed it
+        (
+            "Jameon Lewis rush right, fumbled, recovered by MisSt Jameon Lewis at the Troy 32, Jameon Lewis for 2 "
+            "yards, to the Troy 30, tackled by Dimitri Miles.",
+            "right",
+        ),  # comma: the loose match missed it
+        (
+            "Michael Dobson rush up the middle, fumbled, forced by Brandon Grier, recovered by AppSt Ronald Blair at "
+            "the ECaro 40, Ronald Blair for a loss of 3 yards, to the ECaro 43, tackled by Jeremy Grove.",
+            "middle",
+        ),
+        (
+            "ROSS, Charles rush up middle for 4 yards to the UTEP0, TOUCHDOWN, clock 14:54, BOSWELL, Chris kick "
+            "attempt GOOD.",
+            "middle",
+        ),
+        # the feed repeats the run after "fumbled": a fumble does not end the rush clause
+        (
+            "Cameren Smith run for a loss of 12 yards to the APP 23 Cameren Smith fumbled, recovered by APP Kyle "
+            "Arnholt Smith,Cameren rush left for loss of 12 yards to the APP15",
+            "left",
+        ),
+        # A direction outside the rush clause is not the run's (each read one by the loose match):
+        (
+            "(Shotgun) P.Mahomes pass incomplete short left to N.Gray.PENALTY on KC-P.Mahomes, Illegal Forward Pass, "
+            "5 yards, enforced at BLT 15.",
+            None,
+        ),
+        (
+            "Saquon Barkley 4 Yd Rush TWO-POINT CONVERSION ATTEMPT. S.Barkley rushes right guard. ATTEMPT SUCCEEDS.",
+            None,
+        ),
+        (
+            "(Shotgun) D.Stanton to DET 17 for -8 yards (C.Canty). FUMBLES (C.Canty), and recovers at DET 17. "
+            "D.Stanton pass incomplete short right to N.Burleson (A.Ross).",
+            None,
+        ),
+        # "Middle Tennessee" is a team, not a direction
+        ("Benny Cunningham rush for 5 yards to the GTech 38, MIDDLE TENN penalty 10 yard holding accepted.", None),
+        ("(00:55) Kneel down by Middle Tenn. at FIU03 for loss of 2 yards", None),
+        ("Jeremiah Bryson rush for 7 yards to the MTnSt 6, tackled by Brent Harstad.", None),
     ],
 )
 def test_rush_direction(text: str, direction):

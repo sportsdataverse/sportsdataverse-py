@@ -7518,9 +7518,10 @@ class CFBPlayProcess(object):
                 pass_direction=pl.when(pl.col("pass") == True)
                 .then(pl.col("text").str.extract(_espn_text.PASS_DIRECTION_RE, 1))
                 .otherwise(None),
-                rush_direction=pl.when(pl.col("rush") == True)
-                .then(pl.col("text").str.extract(r"\s(left|middle|right)\s", 1))
-                .otherwise(None),
+                # Rush direction from the rush clause's gap phrase ("rush left", "left end",
+                # "up the middle", 2004's "rushed right side"), not from a later clause
+                # (football/espn_text.py RUSH_DIRECTION_RE / rush_direction).
+                rush_direction=pl.when(pl.col("rush") == True).then(_espn_text.rush_direction("text")).otherwise(None),
                 # QB pressured into a hurried throw -- ESPN appends "QB hurried by
                 # #NN X.Name" to the play text. A whitespace-bounded flag (null text
                 # -> False) so it stays a clean boolean for downstream filters/models.
