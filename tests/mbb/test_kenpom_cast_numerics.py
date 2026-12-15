@@ -48,7 +48,7 @@ def test_unedited_pages_jersey_is_text(stem: str, table: str, values: list) -> N
 
 #: One jersey cell of a committed page re-served as "00": (page, cell, table, player-name column).
 _JERSEY_00 = [
-    ("team", '<td style="text-align: right">2</td>', "player_table", "column_0_rk"),
+    ("team", "<td style='text-align: right'>2</td>", "player_table", "column_0_rk"),  # single quotes since 2026-12-15
     ("box", '<td class="number"><b>2</b></td>', "table_1", "name"),
 ]
 

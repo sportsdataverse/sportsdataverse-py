@@ -309,7 +309,7 @@ endpoints:
     required: true
     description: Season (4-digit ENDING year) the game belongs to.
   example_args: {game_id: 3577, year: 2025}
-  parser: parse_kenpom_page
+  parser: parse_kenpom_win_probability
 
 - short: fan_match
   returns_schema: native/kenpom/fan_match
@@ -476,7 +476,7 @@ endpoints:
 
 - short: game_attributes
   returns_schema: native/kenpom/game_attributes
-  summary: "GET /game_attrs.php - season game leaderboards by attribute (thrill score, comebacks, upsets, ...). Port of hoopR kp_game_attrs()."
+  summary: "GET /game_attrs.php - season game leaderboards by attribute (excitement, comebacks, upsets, ...). Port of hoopR kp_game_attrs()."
   path: /game_attrs.php
   extra_params:
   - name: year
@@ -488,7 +488,8 @@ endpoints:
     query_key: s
     type: str
     description: >-
-      Attribute slug, e.g. ThrillScore, Comeback, FanMatch, Upsets, Busts,
-      MinutesPlayed, PossessionLength, LeadChanges.
-  example_args: {year: 2025, attribute: ThrillScore}
+      Attribute slug, one of Excitement, Tension, Dominance, Comeback, MinWP, FanMatch,
+      Upsets, Busts or Window (the page's own links, 2026-12-15); KenPom answers any other
+      slug with the current season's Excitement list.
+  example_args: {year: 2025, attribute: Excitement}
   parser: parse_kenpom_page

@@ -96,8 +96,8 @@ GET /team.php - a team's full season page. Returns EVERY table on it, so one cal
 | col_name | type | description |
 |---|---|---|
 | `category` | String | Category label. |
-| `offense` | String |  |
-| `defense` | String |  |
+| `offense` | Float64 |  |
+| `defense` | Float64 |  |
 | `d_i_avg` | Float64 |  |
 
 **schedule_table**
@@ -109,12 +109,12 @@ GET /team.php - a team's full season page. Returns EVERY table on it, so one cal
 | `2` | Int64 |  |
 | `3` | String |  |
 | `4` | String |  |
-| `5` | Int64 |  |
+| `5` | Float64 |  |
 | `6` | String |  |
 | `7` | String |  |
 | `8` | String |  |
 | `9` | String |  |
-| `10` | String |  |
+| `10` | Float64 |  |
 
 **player_table**
 
@@ -160,6 +160,7 @@ GET /team.php - a team's full season page. Returns EVERY table on it, so one cal
 | `pct_pf` | Float64 |  |
 | `pct_c` | Float64 |  |
 | `name` | String | Display name. |
+| `number` | Int64 | Number. |
 | `pct_poss` | Float64 |  |
 | `fta` | Int64 | Free throw attempts. |
 | `fg2_a` | Int64 |  |
@@ -342,6 +343,7 @@ GET /history.php?t= - a program's season-by-season history. Port of hoopR kp_tea
 | `offense_3_pa_pct` | Float64 |  |
 | `offense_a_pct` | Float64 |  |
 | `offense_apl` | Float64 |  |
+| `offense_2_pad` | Float64 |  |
 | `defense_e_fg_pct` | Float64 |  |
 | `defense_to_pct` | Float64 |  |
 | `defense_or_pct` | Float64 |  |
@@ -352,6 +354,7 @@ GET /history.php?t= - a program's season-by-season history. Port of hoopR kp_tea
 | `defense_3_pa_pct` | Float64 |  |
 | `defense_a_pct` | Float64 |  |
 | `defense_apl` | Float64 |  |
+| `defense_2_pad` | Float64 |  |
 | `2_fp_pct` | Float64 |  |
 
 **`return_parsed=False`** — the raw page HTML (`str`).

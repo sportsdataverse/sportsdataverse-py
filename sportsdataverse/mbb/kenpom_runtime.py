@@ -70,6 +70,7 @@ __all__ = [
     "kenpom_login",
     "has_kenpom_login",
     "parse_kenpom_page",
+    "parse_kenpom_win_probability",
 ]
 
 KENPOM = SubscriptionSite(
@@ -285,6 +286,125 @@ def _cast_numerics(frame: pl.DataFrame) -> pl.DataFrame:
         integral = parsed.drop_nulls().eq(parsed.drop_nulls().round(0)).all()
         out = out.with_columns((parsed.cast(pl.Int64) if integral else parsed).alias(col))
     return out
+
+
+_WP_VAR_RE = {name: re.compile(rf"var {name}\s*=\s*([\[{{].*?[\]}}])\s*;", re.DOTALL) for name in ("dataset", "runs")}
+_WP_DATA_RE = re.compile(r"var data\s*=\s*\{(.*?)\}\s*makeWP", re.DOTALL)
+# one ``key:value`` pair of a JS object literal: a bare or single-quoted key, a single-quoted
+# string (``\'`` escaped) or a bare token (number / identifier) value
+_JS_PAIR_RE = re.compile(r"""'?(\w+)'?\s*:\s*('(?:[^'\\]|\\.)*'|[^,}\s]+)""")
+# hoopR kp_winprob() names, after its janitor::clean_names()
+_WP_DATASET_NAMES = {
+    "Pd": "period",
+    "WP": "wp",
+    "TL": "time_left",
+    "VS": "visitor_score",
+    "HS": "home_score",
+    "VSc": "visitor_scoring",
+    "HSc": "home_scoring",
+    "P": "possession_team",
+    "PN": "possession_number",
+}
+_WP_RUNS_NAMES = {"Start": "start", "End": "end", "V": "visitor", "H": "home"}
+_WP_GAME_NAMES = {
+    "gid": "game_id",
+    "year": "year",
+    "dateOfGame": "full_date",
+    "ymd": "date",
+    "gameTime": "game_time",
+    "venue": "venue",
+    "city": "city",
+    "team1": "team1",
+    "score1": "team1score",
+    "rank1": "team1_rk",
+    "team2": "team2",
+    "score2": "team2score",
+    "rank2": "team2_rk",
+    "srank_dominance": "dominance_season_rk",
+    "srank_tension": "tension_season_rk",
+    "srank_excitement": "excitement_season_rk",
+    "srank_favchg": "lead_changes_season_rk",
+    "srank_minWP": "minimum_wp_season_rk",
+    "rank_dominance": "dominance_rk",
+    "rank_tension": "tension_rk",
+    "rank_excitement": "excitement_rk",
+    "rank_favchg": "lead_changes_rk",
+    "rank_minWP": "minimum_wp_rk",
+    "dominance": "dominance",
+    "tension": "tension",
+    "excitement": "excitement",
+    "favchg": "favchg",
+    "minWP": "min_wp",
+}
+
+
+def _js_object(body: str) -> Dict[str, str]:
+    """The ``key -> value`` text of one JS object literal body (quotes stripped, ``\\'`` unescaped)."""
+    out: Dict[str, str] = {}
+    for key, value in _JS_PAIR_RE.findall(body):
+        if value.startswith("'"):
+            value = re.sub(r"\\(.)", r"\1", value[1:-1])
+        out[key] = value
+    return out
+
+
+def _js_records(literal: str, names: Dict[str, str]) -> pl.DataFrame:
+    """A JS array of flat object literals -> a text frame with hoopR's column names, in ``names`` order."""
+    rows = [_js_object(body) for body in re.findall(r"\{(.*?)\}", literal, re.DOTALL)]
+    return pl.DataFrame(
+        [{new: row.get(old) for old, new in names.items()} for row in rows],
+        schema={new: pl.Utf8 for new in names.values()},
+    )
+
+
+def parse_kenpom_win_probability(
+    raw: str,
+    *,
+    return_as_pandas: bool = False,
+) -> Dict[str, pl.DataFrame | pd.DataFrame]:
+    """Parse KenPom's ``winprob.php`` page, which draws its chart from an embedded script.
+
+    The page has no data table: a ``<script>`` declares ``var dataset=[...]`` (one row per
+    scoring change), ``var runs=[...]`` (the scoring runs) and ``var data={...}`` (the game
+    and its rankings). The port of hoopR's ``kp_winprob()``, with the same three keys and
+    column names; every frame also carries ``game_id`` and ``year`` so the three join.
+
+    Args:
+        raw: The page HTML from :func:`_get`.
+        return_as_pandas: Return ``pandas.DataFrame`` values instead of polars.
+
+    Returns:
+        ``{"winprob_dataset", "game_data", "runs"}``, numeric columns typed. Empty when the
+        page carries no win-probability script (a bad game id, an expired subscription).
+
+    Example:
+        A completed game (needs a live subscription)::
+
+            from sportsdataverse.mbb import kenpom_win_probability
+
+            wp = kenpom_win_probability(game_id=3577, year=2025)
+            wp["winprob_dataset"].select("period", "time_left", "wp").tail()
+    """
+    data = _WP_DATA_RE.search(raw or "")
+    dataset = _WP_VAR_RE["dataset"].search(raw or "")
+    if data is None or dataset is None:
+        return {}
+    game = _js_object(data.group(1))
+    game_data = pl.DataFrame(
+        [{new: game.get(old) for old, new in _WP_GAME_NAMES.items()}],
+        schema=dict.fromkeys(_WP_GAME_NAMES.values(), pl.Utf8),
+    )
+    keys = [pl.lit(game.get("gid")).alias("game_id"), pl.lit(game.get("year")).alias("year")]
+    runs = _WP_VAR_RE["runs"].search(raw)
+    tidied = {
+        "winprob_dataset": _js_records(dataset.group(1), _WP_DATASET_NAMES).with_columns(keys),
+        "game_data": game_data,
+        "runs": _js_records(runs.group(1) if runs else "[]", _WP_RUNS_NAMES).with_columns(keys),
+    }
+    tidied = {k: _cast_numerics(v) for k, v in tidied.items()}
+    if return_as_pandas:
+        return {k: v.to_pandas() for k, v in tidied.items()}
+    return tidied
 
 
 _DEPTH_CHART_RE = re.compile(r"const players\s*=\s*(\[.*?\]);", re.DOTALL)

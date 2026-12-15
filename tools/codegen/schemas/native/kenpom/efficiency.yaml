@@ -45,25 +45,25 @@ frames:
   - name: tempo_adjusted_rk
     type: double
     description: ''
-  - name: tempo_raw
+  - name: tempo_adjusted_rk_rk
     type: integer
     description: ''
-  - name: tempo_raw_rk
+  - name: tempo_raw
     type: double
     description: ''
-  - name: tempo_off
+  - name: tempo_raw_rk
     type: integer
     description: ''
   - name: avg_poss_length_off
     type: double
     description: ''
-  - name: avg_poss_length_def
+  - name: avg_poss_length_off_rk
     type: integer
     description: ''
-  - name: avg_poss_length_def_rk
+  - name: avg_poss_length_def
     type: double
     description: ''
-  - name: avg_poss_length_def_rk_rk
+  - name: avg_poss_length_def_rk
     type: integer
     description: ''
   - name: ncaa_seed

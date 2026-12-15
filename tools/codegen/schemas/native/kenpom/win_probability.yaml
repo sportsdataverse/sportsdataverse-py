@@ -1,5 +1,144 @@
-columns: []
-kind: dataframe
 schema: win_probability
-unverified: 'parser: KenPom draws this page from an embedded script, and parse_kenpom_page reads HTML tables only, so the
-  captured page parses to no frames'
+kind: frames
+frames:
+- section: winprob_dataset
+  columns:
+  - name: period
+    type: integer
+    description: ''
+  - name: wp
+    type: double
+    description: ''
+  - name: time_left
+    type: double
+    description: ''
+  - name: visitor_score
+    type: integer
+    description: ''
+  - name: home_score
+    type: integer
+    description: ''
+  - name: visitor_scoring
+    type: integer
+    description: ''
+  - name: home_scoring
+    type: integer
+    description: ''
+  - name: possession_team
+    type: character
+    description: ''
+  - name: possession_number
+    type: integer
+    description: ''
+  - name: game_id
+    type: integer
+    description: ''
+  - name: year
+    type: integer
+    description: ''
+- section: game_data
+  columns:
+  - name: game_id
+    type: integer
+    description: ''
+  - name: year
+    type: integer
+    description: ''
+  - name: full_date
+    type: character
+    description: ''
+  - name: date
+    type: character
+    description: ''
+  - name: game_time
+    type: character
+    description: ''
+  - name: venue
+    type: character
+    description: ''
+  - name: city
+    type: character
+    description: ''
+  - name: team1
+    type: character
+    description: ''
+  - name: team1score
+    type: integer
+    description: ''
+  - name: team1_rk
+    type: integer
+    description: ''
+  - name: team2
+    type: character
+    description: ''
+  - name: team2score
+    type: integer
+    description: ''
+  - name: team2_rk
+    type: integer
+    description: ''
+  - name: dominance_season_rk
+    type: integer
+    description: ''
+  - name: tension_season_rk
+    type: integer
+    description: ''
+  - name: excitement_season_rk
+    type: integer
+    description: ''
+  - name: lead_changes_season_rk
+    type: integer
+    description: ''
+  - name: minimum_wp_season_rk
+    type: integer
+    description: ''
+  - name: dominance_rk
+    type: integer
+    description: ''
+  - name: tension_rk
+    type: integer
+    description: ''
+  - name: excitement_rk
+    type: integer
+    description: ''
+  - name: lead_changes_rk
+    type: integer
+    description: ''
+  - name: minimum_wp_rk
+    type: integer
+    description: ''
+  - name: dominance
+    type: double
+    description: ''
+  - name: tension
+    type: double
+    description: ''
+  - name: excitement
+    type: double
+    description: ''
+  - name: favchg
+    type: integer
+    description: ''
+  - name: min_wp
+    type: double
+    description: ''
+- section: runs
+  columns:
+  - name: start
+    type: double
+    description: ''
+  - name: end
+    type: double
+    description: ''
+  - name: visitor
+    type: integer
+    description: ''
+  - name: home
+    type: integer
+    description: ''
+  - name: game_id
+    type: integer
+    description: ''
+  - name: year
+    type: integer
+    description: ''

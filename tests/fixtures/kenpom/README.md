@@ -4,6 +4,7 @@
 
 - [kenpom fixtures](#kenpom-fixtures)
   - [Returns-table captures (2026-10-07)](#returns-table-captures-2026-10-07)
+  - [Re-captures (2026-12-15)](#re-captures-2026-12-15)
   - [Logged-out page (2026-10-19)](#logged-out-page-2026-10-19)
 
 <!-- END doctoc generated TOC please keep comment here to allow auto update -->
@@ -31,8 +32,8 @@ and stored as the wrapper's raw HTML string. Same rule as above: each page is cu
 excerpt -- `<script>`/`<style>` removed and every table body capped at 3 rows (40 for `conference`, `efficiency`, `foul_trouble`, `four_factors`, `point_distribution`, whose
 header re-renders every ~40 rows; `team` keeps its scripts, which carry its depth chart) -- and
 the trim was kept only where the endpoint's parser returns exactly the columns it returns on the
-full page. No page carries account details. `win_probability` is not vendored: KenPom draws that
-page from an embedded script and `parse_kenpom_page` reads HTML tables only, so it parses empty.
+full page. Cloudflare's obfuscated account e-mail (`data-cfemail`, reversible) is replaced with
+`REDACTED` in every page (2026-12-15); no other account detail is kept.
 
 | file | URL |
 |---|---|
@@ -47,7 +48,7 @@ page from an embedded script and `parse_kenpom_page` reads HTML tables only, so 
 | `fan_match.json` | `https://kenpom.com/fanmatch.php?d=2025-02-01` |
 | `foul_trouble.json` | `https://kenpom.com/foul_trouble.php?y=2025` |
 | `four_factors.json` | `https://kenpom.com/stats.php?y=2025` |
-| `game_attributes.json` | `https://kenpom.com/game_attrs.php?y=2025&s=ThrillScore` |
+| `game_attributes.json` | `https://kenpom.com/game_attrs.php?y=2025&s=Excitement` |
 | `game_plan.json` | `https://kenpom.com/gameplan.php?team=Duke&y=2025` |
 | `height.json` | `https://kenpom.com/height.php?y=2025` |
 | `home_court_advantage.json` | `https://kenpom.com/hca.php` |
@@ -65,6 +66,24 @@ page from an embedded script and `parse_kenpom_page` reads HTML tables only, so 
 | `team_players_expanded.json` | `https://kenpom.com/player-expanded.php?team=Duke&y=2025` |
 | `team_stats.json` | `https://kenpom.com/teamstats.php?y=2025&od=o` |
 | `trends.json` | `https://kenpom.com/trends.php` |
+
+## Re-captures (2026-12-15)
+
+A live sweep of every wrapper (one request at a time, 2 s apart, after the subscription was renewed) found
+these replies changed shape, so they were re-captured the same way. `efficiency` now repeats its header as
+`<thead>` blocks inside the `<tbody>`, so its trim keeps the first two repeats with 3 rows after each (a flat
+40-row cap no longer reproduces the full page's columns).
+
+| file | URL | why |
+|---|---|---|
+| `win_probability.json` | `https://kenpom.com/winprob.php?g=3577&y=2025` | new: Kansas at Baylor, 2025-02-01, `<title>Win probability graph</title>`; keeps only the `var dataset` script `parse_kenpom_win_probability` reads |
+| `efficiency.json` | `https://kenpom.com/summary.php?y=2025` | column set changed (`avg_poss_length_off_rk`, `tempo_adjusted_rk_rk`) |
+| `team.json` | `https://kenpom.com/team.php?team=Duke&y=2025` | depth chart gained `number`; 8 rows per table kept (the jersey tests read 8), and the jersey cell now uses single-quoted `style` |
+| `player_career.json` | `https://kenpom.com/player.php?p=51234` | schedule tables gained `fd_s` / `fd_s_rk`, lost `pf_rk` |
+| `box.json` | `https://kenpom.com/box.php?g=1097&y=2025` | player tables gained `fd_s` |
+| `team_history.json` | `https://kenpom.com/history.php?t=Duke` | gained `offense_2_pad` / `defense_2_pad` |
+| `coach_history.json` | `https://kenpom.com/history.php?c=Jon+Scheyer` | gained `offense_2_pad` / `defense_2_pad` |
+| `game_attributes.json` | `https://kenpom.com/game_attrs.php?y=2025&s=Excitement` | the old example slug `ThrillScore` is not one KenPom serves: it answered the current season's Excitement list |
 
 ## Logged-out page (2026-10-19)
 

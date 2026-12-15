@@ -12,7 +12,7 @@ import pandas as pd  # noqa: F401
 import polars as pl  # noqa: F401
 
 from sportsdataverse.mbb.kenpom_runtime import _get
-from sportsdataverse.mbb.kenpom_runtime import parse_kenpom_page
+from sportsdataverse.mbb.kenpom_runtime import parse_kenpom_page, parse_kenpom_win_probability
 
 __all__ = [
     "kenpom_ratings",
@@ -966,7 +966,7 @@ def kenpom_win_probability(
         game_id: KenPom game id.
         year: Season (4-digit ENDING year) the game belongs to.
         headers: optional pre-built request headers to reuse across calls; the authenticated kenpom.com session is resolved and cached when omitted.
-        return_parsed: parse the payload through parse_kenpom_page -> dict of polars DataFrames (default True). Pass return_parsed=False for the raw page HTML (``str``).
+        return_parsed: parse the payload through parse_kenpom_win_probability -> dict of polars DataFrames (default True). Pass return_parsed=False for the raw page HTML (``str``).
         return_as_pandas: with return_parsed, return a dict of pandas DataFrames (same keys) instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
 
@@ -1005,7 +1005,7 @@ def kenpom_win_probability(
         **kwargs,
     )
     if return_parsed:
-        return parse_kenpom_page(raw, return_as_pandas=return_as_pandas)
+        return parse_kenpom_win_probability(raw, return_as_pandas=return_as_pandas)
     return raw
 
 
@@ -1766,14 +1766,14 @@ def kenpom_game_attributes(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[Dict[str, pl.DataFrame], Dict[str, pd.DataFrame], str]:
-    """GET /game_attrs.php - season game leaderboards by attribute (thrill score, comebacks, upsets, ...). Port of hoopR kp_game_attrs().
+    """GET /game_attrs.php - season game leaderboards by attribute (excitement, comebacks, upsets, ...). Port of hoopR kp_game_attrs().
 
     Endpoint: ``GET https://kenpom.com/game_attrs.php``
-    Example URL: https://kenpom.com/game_attrs.php?y=2025&s=ThrillScore
+    Example URL: https://kenpom.com/game_attrs.php?y=2025&s=Excitement
 
     Args:
         year: Season as a 4-digit ENDING year.
-        attribute: Attribute slug, e.g. ThrillScore, Comeback, FanMatch, Upsets, Busts, MinutesPlayed, PossessionLength, LeadChanges.
+        attribute: Attribute slug, one of Excitement, Tension, Dominance, Comeback, MinWP, FanMatch, Upsets, Busts or Window (the page's own links, 2026-12-15); KenPom answers any other slug with the current season's Excitement list.
         headers: optional pre-built request headers to reuse across calls; the authenticated kenpom.com session is resolved and cached when omitted.
         return_parsed: parse the payload through parse_kenpom_page -> dict of polars DataFrames (default True). Pass return_parsed=False for the raw page HTML (``str``).
         return_as_pandas: with return_parsed, return a dict of pandas DataFrames (same keys) instead of polars.
@@ -1792,7 +1792,7 @@ def kenpom_game_attributes(
         Quick start::
 
             from sportsdataverse.mbb import kenpom_game_attributes
-            kenpom_game_attributes(year=2025, attribute='ThrillScore')
+            kenpom_game_attributes(year=2025, attribute='Excitement')
 
         See Also:
             * `hoopR`_ - R sister package; this is the port of its kp_* family

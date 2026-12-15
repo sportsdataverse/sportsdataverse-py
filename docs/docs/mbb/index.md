@@ -422,7 +422,7 @@ Each `sportsdataverse` function and its equivalent in the sister R package, [`ho
 | [`kenpom_fan_match`](reference/kenpom/other#kenpom_fan_match) | [`kp_fanmatch`](https://hoopR.sportsdataverse.org/reference/kp_fanmatch.html) |
 | [`kenpom_foul_trouble`](reference/kenpom/other#kenpom_foul_trouble) | [`kp_foul_trouble`](https://hoopR.sportsdataverse.org/reference/kp_foul_trouble.html) |
 | [`kenpom_four_factors`](reference/kenpom/other#kenpom_four_factors) | [`kp_fourfactors`](https://hoopR.sportsdataverse.org/reference/kp_fourfactors.html) |
-| [`kenpom_game_attributes`](reference/kenpom/other#kenpom_game_attributes) | [`kp_game_attrs`](https://hoopR.sportsdataverse.org/reference/kp_game_attrs.html) |
+| [`kenpom_game_attributes`](reference/kenpom/other-2#kenpom_game_attributes) | [`kp_game_attrs`](https://hoopR.sportsdataverse.org/reference/kp_game_attrs.html) |
 | [`kenpom_game_plan`](reference/kenpom/other#kenpom_game_plan) | [`kp_gameplan`](https://hoopR.sportsdataverse.org/reference/kp_gameplan.html) |
 | [`kenpom_height`](reference/kenpom/other#kenpom_height) | [`kp_height`](https://hoopR.sportsdataverse.org/reference/kp_height.html) |
 | [`kenpom_home_court_advantage`](reference/kenpom/other#kenpom_home_court_advantage) | [`kp_hca`](https://hoopR.sportsdataverse.org/reference/kp_hca.html) |
@@ -434,7 +434,7 @@ Each `sportsdataverse` function and its equivalent in the sister R package, [`ho
 | [`kenpom_point_distribution`](reference/kenpom/other#kenpom_point_distribution) | [`kp_pointdist`](https://hoopR.sportsdataverse.org/reference/kp_pointdist.html) |
 | [`kenpom_program_ratings`](reference/kenpom/other#kenpom_program_ratings) | [`kp_program_ratings`](https://hoopR.sportsdataverse.org/reference/kp_program_ratings.html) |
 | [`kenpom_ratings`](reference/kenpom/other#kenpom_ratings) | [`kp_pomeroy_ratings`](https://hoopR.sportsdataverse.org/reference/kp_pomeroy_ratings.html) |
-| [`kenpom_referee`](reference/kenpom/other#kenpom_referee) | [`kp_referee`](https://hoopR.sportsdataverse.org/reference/kp_referee.html) |
+| [`kenpom_referee`](reference/kenpom/other-2#kenpom_referee) | [`kp_referee`](https://hoopR.sportsdataverse.org/reference/kp_referee.html) |
 | [`kenpom_team`](reference/kenpom/team#kenpom_team) | [`kp_team_schedule`](https://hoopR.sportsdataverse.org/reference/kp_team_schedule.html) |
 | [`kenpom_team_history`](reference/kenpom/team#kenpom_team_history) | [`kp_team_history`](https://hoopR.sportsdataverse.org/reference/kp_team_history.html) |
 | [`kenpom_team_players_expanded`](reference/kenpom/team#kenpom_team_players_expanded) | [`kp_team_player_stats`](https://hoopR.sportsdataverse.org/reference/kp_team_player_stats.html) |

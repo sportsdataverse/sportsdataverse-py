@@ -10,9 +10,11 @@ kept failing for its whole 30-minute life.
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 from typing import List
 
+import polars as pl
 import pytest
 import requests
 
@@ -100,3 +102,48 @@ def test_member_page_is_not_mistaken_for_logged_out(monkeypatch, logins) -> None
     _serve(monkeypatch, _MEMBER_PAGE)
     assert kenpom_runtime._get("https://kenpom.com/index.php", {"y": 2025}) == _MEMBER_PAGE
     assert len(logins) == 1 and len(sh._sessions) == 1  # the live session stays cached
+
+
+# winprob.php draws its chart from an embedded script, not a table: a real capture of game 3577
+# (Kansas at Baylor, 2025-02-01; captured 2026-12-15, README "Re-captures") through the port of hoopR's
+# kp_winprob().
+_WINPROB = json.loads((_FIX / "win_probability.json").read_text(encoding="utf-8"))
+
+
+def test_win_probability_parses_the_embedded_script() -> None:
+    wp = kenpom_runtime.parse_kenpom_win_probability(_WINPROB)
+    assert set(wp) == {"winprob_dataset", "game_data", "runs"}
+    plays, game, runs = wp["winprob_dataset"], wp["game_data"], wp["runs"]
+    assert plays.height == 152 and runs.height == 5 and game.height == 1
+    assert plays.columns[:9] == [
+        "period",
+        "wp",
+        "time_left",
+        "visitor_score",
+        "home_score",
+        "visitor_scoring",
+        "home_scoring",
+        "possession_team",
+        "possession_number",
+    ]
+    assert plays.row(0, named=True)["wp"] == 0.5337 and plays.row(0, named=True)["time_left"] == 40.0
+    last = plays.row(-1, named=True)
+    assert (last["visitor_score"], last["home_score"], last["wp"]) == (70, 81, 0.0)  # Baylor won: visitor WP 0
+    g = game.row(0, named=True)
+    assert (g["team1"], g["team2"], g["team1score"], g["team2score"]) == ("Kansas", "Baylor", 70, 81)
+    assert (g["venue"], g["city"], g["date"]) == ("Foster Pavilion", "Waco, TX", "2025-02-01")
+    assert runs.row(0, named=True) == {
+        "start": 35.53,
+        "end": 29.23,
+        "visitor": 22,
+        "home": 3,
+        "game_id": 3577,
+        "year": 2025,
+    }
+    for frame in wp.values():  # one id dtype across the three frames, so they join
+        assert frame.schema["game_id"] == pl.Int64 and frame["game_id"].unique().to_list() == [3577]
+
+
+def test_win_probability_without_the_script_is_empty() -> None:
+    assert kenpom_runtime.parse_kenpom_win_probability(_MEMBER_PAGE) == {}
+    assert kenpom_runtime.parse_kenpom_page(_WINPROB) == {}  # why the generic parser could not serve this page

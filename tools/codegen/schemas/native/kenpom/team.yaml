@@ -7,10 +7,10 @@ frames:
     type: character
     description: ''
   - name: offense
-    type: character
+    type: double
     description: ''
   - name: defense
-    type: character
+    type: double
     description: ''
   - name: d_i_avg
     type: double
@@ -33,7 +33,7 @@ frames:
     type: character
     description: ''
   - name: '5'
-    type: integer
+    type: double
     description: ''
   - name: '6'
     type: character
@@ -48,7 +48,7 @@ frames:
     type: character
     description: ''
   - name: '10'
-    type: character
+    type: double
     description: ''
 - section: player_table
   columns:
@@ -158,6 +158,9 @@ frames:
     description: ''
   - name: name
     type: character
+    description: ''
+  - name: number
+    type: integer
     description: ''
   - name: pct_poss
     type: double
