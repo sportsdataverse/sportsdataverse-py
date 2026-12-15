@@ -4269,6 +4269,28 @@
    "short_display_value": "String"
   }
  },
+ "statistics_league_wnba": {
+  "": {
+   "season": "Int64",
+   "season_type": "Int64",
+   "split_name": "String",
+   "category_name": "String",
+   "category_display_name": "String",
+   "category_short_display_name": "String",
+   "category_abbreviation": "String",
+   "sort_order": "Int64",
+   "athlete_id": "Int64",
+   "athlete_display_name": "String",
+   "athlete_short_name": "String",
+   "athlete_jersey": "String",
+   "team_id": "Int64",
+   "team_abbreviation": "String",
+   "team_display_name": "String",
+   "value": "Float64",
+   "display_value": "String",
+   "short_display_value": "String"
+  }
+ },
  "summary_cfb": {
   "boxscore_player": {
    "team_id": "Int64",

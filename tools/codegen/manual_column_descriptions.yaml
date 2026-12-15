@@ -20759,7 +20759,7 @@ draft:
   trade_note: ESPN's note on a traded pick (e.g., "From CAR"); null when the pick was not traded.
   pick_status: State of the pick (e.g., "SELECTION_MADE", "ON_THE_CLOCK").
   athlete_id: ESPN athlete id of the drafted player (the athlete's alternativeId, else read from its uid), the id every other
-    ESPN route takes; null before the pick is made.
+    ESPN route takes; null before the pick is made, and on every NHL pick (ESPN lists NHL picks without the athlete).
   prospect_id: ESPN's id for the draft-prospect record, which differs from athlete_id.
   athlete_display_name: Full name of the drafted player.
   position_id: ESPN position id of the drafted player.
@@ -91911,7 +91911,8 @@ statistics_league:
   athlete_display_name: Full name of the leader (e.g., "Lamar Jackson").
   athlete_short_name: Short name of the leader (e.g., "L. Jackson").
   athlete_jersey: Jersey number of the leader as text; null where ESPN gives none.
-  team_id: ESPN team id of the leader's team.
+  team_id: ESPN team id of the leader's team; null where ESPN lists no team on the leader or the athlete (WNBA free
+    agents in the off season).
   team_abbreviation: Abbreviation of the leader's team (e.g., "BAL").
   team_display_name: Full name of the leader's team (e.g., "Baltimore Ravens").
   value: The leader's value of the category's stat.
@@ -91929,7 +91930,8 @@ leaders_core:
   sort_order: Place of the leader in the category's list, from 1 (25 a category); a position, not a rank, so tied values
     still count up.
   athlete_id: ESPN athlete id, read from the leader's athlete link.
-  team_id: ESPN team id, read from the leader's team link (the athlete's team in the season the link names).
+  team_id: ESPN team id, read from the leader's team link (the athlete's team in the season the link names); null in the
+    NFL, MLB and NHL, whose all-time leaders carry no team link (only the NBA's do).
   value: The leader's career value of the category's stat.
   display_value: The value as ESPN displays it (e.g., "38387").
   short_display_value: Short form of the value; soccer only, null in these leagues.

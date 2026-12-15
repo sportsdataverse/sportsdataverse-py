@@ -512,7 +512,7 @@ Draft.
 | `traded` | Boolean | Whether the pick changed hands before it was made. |
 | `trade_note` | String | ESPN's note on a traded pick (e.g., "From CAR"); null when the pick was not traded. |
 | `pick_status` | String | State of the pick (e.g., "SELECTION_MADE", "ON_THE_CLOCK"). |
-| `athlete_id` | Int64 | ESPN athlete id of the drafted player (the athlete's alternativeId, else read from its uid), the id every other ESPN route takes; null before the pick is made. |
+| `athlete_id` | Int64 | ESPN athlete id of the drafted player (the athlete's alternativeId, else read from its uid), the id every other ESPN route takes; null before the pick is made, and on every NHL pick (ESPN lists NHL picks without the athlete). |
 | `prospect_id` | Int64 | ESPN's id for the draft-prospect record, which differs from athlete_id. |
 | `athlete_display_name` | String | Full name of the drafted player. |
 | `position_id` | Int64 | ESPN position id of the drafted player. |

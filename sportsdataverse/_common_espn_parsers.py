@@ -1653,15 +1653,17 @@ def parse_statistics_league(payload: Dict, return_as_pandas: bool = False) -> pl
     """Parse a Site v2 league ``statistics`` response into one row per category and leader.
 
     Input: raw payload from ``espn_{league}_statistics_league()``: top-level ``league``,
-    ``season`` (``year``, ``type``), ``status``, ``timestamp`` and ``stats``. In the NFL, NHL,
-    college football and men's college basketball ``stats`` is one split (``name``: ``"TOTAL"`` /
+    ``season`` (``year``, ``type``), ``status``, ``timestamp`` and ``stats``. In the NFL, NHL, WNBA,
+    MLB, college football and men's college basketball ``stats`` is one split (``name``: ``"TOTAL"`` /
     ``"Season"``) whose ``categories[]`` each list up to 50 ``leaders[]`` with ``value``,
     ``displayValue`` and inline ``athlete`` and ``team`` objects. Soccer sends ``stats`` as the
     category list itself (goals, assists), with no split, the team only on the athlete, and a
     ``shortDisplayValue``. The NBA, G League, NBL, Olympic and Summer League basketball, college hockey,
     college baseball and softball, the UFL, XFL, CFL and the Women's World Cup answer without ``stats``
-    (zero rows); the WNBA and women's college basketball answer 404, FIBA 400, and MLB answered rows one
-    probe and 404 the next (2026-12-15).
+    (zero rows); FIBA answers 400 and women's college basketball 404. The WNBA, MLB and men's college
+    basketball are intermittent: each answered rows on one probe and 404 on another (2026-12-15). A leader
+    with no ``team`` on the leader or the athlete (seven WNBA free agents in the off season) has a null
+    ``team_id``.
 
     ``sort_order`` is the leader's place in the category's list, from 1: a position, not a rank.
 
@@ -1755,6 +1757,7 @@ def parse_site_draft(payload: Dict, return_as_pandas: bool = False) -> pl.DataFr
     ``athlete_id`` is the ESPN athlete id (the athlete's ``alternativeId``, else the ``a:`` part of
     its ``uid``), the one every other ESPN route takes; ``prospect_id`` is the draft-prospect record's
     own ``id``. ``position_rank``, ``overall_rank`` and ``grade`` are ESPN's pre-draft prospect ranks.
+    NHL picks carry no ``athlete`` at all (2025 and 2026), so every athlete column is null there.
 
     Args:
         payload: Raw JSON dict from the Site v2 draft endpoint.

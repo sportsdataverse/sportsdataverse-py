@@ -399,6 +399,18 @@ def test_statistics_league_reads_every_league_with_rows(stem, rows, categories):
     assert df["athlete_id"].null_count() == 0 and df["short_display_value"].null_count() == rows
 
 
+def test_statistics_league_wnba_free_agents_have_no_team():
+    """WNBA off season: 750 leaders, seven of them (six athletes) with no team on the leader or the athlete."""
+    from sportsdataverse._common_espn_parsers import parse_statistics_league
+
+    df = parse_statistics_league(_load("statistics_league_wnba"))
+    assert df.height == 750 and df["category_name"].n_unique() == 15
+    assert df.select("season", "season_type", "split_name").unique().rows() == [(2026, 4, "Total")]
+    no_team = df.filter(pl.col("team_id").is_null())
+    assert no_team.height == 7 and no_team["team_abbreviation"].null_count() == 7
+    assert no_team["athlete_id"].unique().sort().to_list() == [4065785, 4281223, 4432844, 4433541, 4433632, 4433999]
+
+
 def test_statistics_league_reads_soccers_stats_list():
     """Soccer sends ``stats`` as the category list itself (no split), the team only on the athlete."""
     from sportsdataverse._common_espn_parsers import parse_statistics_league
@@ -431,6 +443,16 @@ def test_site_draft_reads_picks_with_the_espn_athlete_id():
     # WNBA pick 30 has no alternativeId and no uid: athlete_id is null, never the prospect id
     wnba = parse_site_draft(_load("draft_wnba")).filter(pl.col("overall") == 30)
     assert wnba.select("athlete_id", "prospect_id").rows() == [(None, 108869)]
+
+
+def test_site_draft_reads_the_athlete_id_from_the_uid_without_an_alternative_id():
+    """A pick whose athlete lacks ``alternativeId`` takes the ``a:`` part of its uid (``s:40~l:46~a:4845367``)."""
+    from sportsdataverse._common_espn_parsers import parse_site_draft
+
+    payload = _load("draft_nba")
+    payload["picks"] = [payload["picks"][3]]
+    del payload["picks"][0]["athlete"]["alternativeId"]
+    assert parse_site_draft(payload).select("overall", "athlete_id").rows() == [(4, 4845367)]
 
 
 def test_team_depthcharts_reads_groups_slots_and_depth():
