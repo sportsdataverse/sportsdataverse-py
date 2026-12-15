@@ -26,7 +26,8 @@ Conventions follow nflverse, not ESPN: `game_id` is nflverse's `YYYY_WW_AWAY_HOM
 GSIS play id ESPN embeds in its play `id` (2006 on), so the frame joins nflverse `play_by_play` on
 `(game_id, play_id)`. Teams come from the team ids and the game id, never from ESPN's abbreviations, in
 the franchise's current abbreviation as nflverse writes them (`LA` for the 2007 Rams). A kickoff
-belongs to the receiving team; a timeout row has no possession, down or field position; an offensive
+belongs to the receiving team, and one a penalty wipes out stays a kickoff (`kickoff_attempt` 0 on a "No Play"
+re-kick, 1 on every other kick); a timeout row has no possession, down or field position; an offensive
 touchdown counts as a first down; a declined penalty is no penalty. With `split_pats` the try ESPN
 folds into a touchdown row (2014 on) gets its own `extra_point` / two-point row
 (`~sportsdataverse.nfl.split_pat_rows`) and the touchdown row's scores leave the try's points out.

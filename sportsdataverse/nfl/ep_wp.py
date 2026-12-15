@@ -62,6 +62,7 @@ from sportsdataverse.nfl.model_vars import (
     _EP_POINT_VALUES,
     ERA_MAX_KNOWN_SEASON,
     ERA_SEASON_CUTS,
+    LEAD_KO_FIRST_SEASON,
     SPREAD_TIME_DECAY_EXPONENT,
     clock_stoppage_vec,
     defense_score_vec,
@@ -1277,7 +1278,14 @@ def _try_scenario(rows: pl.DataFrame, points: Union[float, pl.Series]) -> pl.Dat
         .when(home_has_ball)
         .then(pl.col("away_team"))
         .otherwise(pl.col("home_team")),
-        home=pl.when(pl.col("home") == 0).then(1).when(pl.col("home") == 1).then(0).otherwise(None),
+        # R's home is NA without a team with the ball; _make_model_mutations makes it 0
+        home=pl.when(pl.col("posteam").is_null())
+        .then(None)
+        .when(pl.col("home") == 0)
+        .then(1)
+        .when(pl.col("home") == 1)
+        .then(0)
+        .otherwise(None),
         receive_2h_ko=pl.when(first_half & (pl.col("receive_2h_ko") == 0))
         .then(1.0)
         .when(first_half & (pl.col("receive_2h_ko") == 1))
@@ -1310,13 +1318,13 @@ def _apply_try_kickoff_wp_overlay(df: pl.DataFrame, *, league: str = "nfl") -> p
     * **Kickoffs.** A kickoff row (``play_type == "kickoff"`` or ``kickoff_attempt == 1``) is the
       receiving team's first snap: 1st and 10 at the season's typical start after a kickoff
       (``wp_kickoff_start()``), not the kickoff spot with no down. This runs after the try fix, so it
-      wins on a row that is both. nflfastR also flags the row before a re-kicked kickoff (its
-      ``lead_ko``) while it scores WP; on published pbp those rows are typed ``kickoff`` already, or
-      are notes with the same game state as the kickoff after them, whose value they take, so they
-      need no rule of their own (27 rows in 2019, 2021 and 2023-2025).
+      wins on a row that is both. The rows nflfastR scores as kickoffs while it scores WP count too
+      (:func:`_lead_kickoff_expr`): a kickoff re-kicked after a penalty, and the odd note before a
+      kickoff, which nflverse values from its own (often empty) clock and score.
 
     ``wp`` uses the naive model and ``vegas_wp`` the spread model, with the naive fallback where the
-    spread line is missing, as :func:`calculate_win_probability` does. Overtime tries and kickoffs
+    spread line is missing, as :func:`calculate_win_probability` does (nflfastR sets a missing spread
+    to 1.5 for the home team; nflverse has a spread for every game). Overtime tries and kickoffs
     are left to :func:`_apply_ot_wp_overlay` (nflfastR values them with its overtime model), and
     every other row is untouched.
 
@@ -1340,6 +1348,7 @@ def _apply_try_kickoff_wp_overlay(df: pl.DataFrame, *, league: str = "nfl") -> p
     import sportsdataverse.nfl.ep_wp as _self
 
     ko, pat, two = _ot_wp._try_kinds(df)
+    ko = ko | df.select(_lead_kickoff_expr(df)).to_series().to_numpy()
     if "qtr" in df.columns:
         qtr = df["qtr"].cast(pl.Float64).to_numpy()
         with np.errstate(invalid="ignore"):
@@ -3059,16 +3068,81 @@ def _is_real_play_expr(df: pl.DataFrame) -> pl.Expr:
     return expr
 
 
+#: ``lead_ko`` of nflfastR's ``add_nflscrapr_mutations()``: text of a row that is not a play before a kickoff.
+_LEAD_KO_NOT_A_PLAY = (
+    r"(injured sf )|(tonight's attendance )|(injury update )|(end quarter)|(timeout)|( captains:)|( captains )"
+    r"|( captians:)|( humidity:)|(note - )|( deferred)|(game start )|( game has been suspended)"
+)
+
+
+def _lead_kickoff_expr(df: pl.DataFrame) -> pl.Expr:
+    """Boolean expr: the row before a kickoff that nflfastR scores as a kickoff (its ``lead_ko``), or its one fixed row.
+
+    ``add_nflscrapr_mutations()`` sets ``kickoff_attempt = 1`` on the row before a kickoff when that row is
+    not a note, timeout or score (no try, field goal or safety result; seasons after 2000): a kickoff
+    re-kicked after a penalty, but also a stray note such as "Kickoff hit the skycam wire" or "The game
+    has resumed. Total delay ..." (only the bare "The game has resumed." is excluded). It does the same on
+    ``2014_02_ATL_CIN`` play 3498. The EP and WP steps see that flag, so ``add_wp_variables`` values the row
+    as a kickoff; ``restore_kickoff_attempt()`` puts the published flag back afterward, so it is rebuilt
+    here from the published columns, in the frame's row order. A missing input makes the row not one
+    (R's ``na = 0``).
+
+    Unlike R it also needs a row without a down, in the next row's quarter, that is not a touchdown. On
+    nflverse's play-by-play that changes nothing (none of its 382 ``lead_ko`` rows in 2001-2025 has a down,
+    a touchdown or another quarter), but ESPN's play-by-play (:func:`~sportsdataverse.nfl.espn_nfl_pbp_nflverse`)
+    has no END QUARTER 2 row before the third quarter's kickoff and can fold a try into a touchdown row, so
+    without the guard a half's last snap or a scoring play would be valued as a kickoff.
+    """
+    needed = {"game_id", "kickoff_attempt", "desc", "season", "down"}
+    if not needed <= set(df.columns):
+        return pl.lit(False)
+    desc = pl.col("desc").cast(pl.Utf8)
+
+    def is_null(col: str) -> pl.Expr:
+        return pl.col(col).is_null() if col in df.columns else pl.lit(True)
+
+    safety = (pl.col("safety") == 0) | pl.col("safety").is_null() if "safety" in df.columns else pl.lit(True)
+    # a missing quarter or touchdown flag (a note row) does not rule the row out
+    same_quarter = pl.lit(True)
+    if "qtr" in df.columns:
+        same_quarter = (pl.col("qtr") == pl.col("qtr").shift(-1).over("game_id")).fill_null(True)
+    not_touchdown = pl.lit(True)
+    if "touchdown" in df.columns:
+        not_touchdown = (pl.col("touchdown") != 1).fill_null(True)
+    lead_ko = (
+        (pl.col("kickoff_attempt").shift(-1).over("game_id") == 1)
+        & ~desc.str.to_lowercase().str.contains(_LEAD_KO_NOT_A_PLAY)
+        & ~desc.str.contains("GAME ", literal=True)
+        & ~desc.is_in(["GAME", "Two-Minute Warning", "The game has resumed."])
+        & is_null("two_point_conv_result")
+        & is_null("extra_point_result")
+        & is_null("field_goal_result")
+        & safety
+        & (pl.col("season") >= LEAD_KO_FIRST_SEASON)
+        & pl.col("down").is_null()
+        & same_quarter
+        & not_touchdown
+    ).fill_null(False)
+    if "play_id" in df.columns:
+        lead_ko = lead_ko | ((pl.col("game_id") == "2014_02_ATL_CIN") & (pl.col("play_id") == 3498)).fill_null(False)
+    return lead_ko
+
+
 def _wp_valued_expr(df: pl.DataFrame) -> pl.Expr:
     """Boolean expr: row keeps its own ``wp`` (the rows ``add_wp_variables`` values) rather than the next play's.
 
     A real play (:func:`_is_real_play_expr`), or a kickoff or try as nflfastR finds them
-    (:func:`~sportsdataverse.nfl._ot_wp._try_kind_exprs`): those include tries known only from their
-    formation or text, such as a ``(Pass formation)`` false start before a two point try, whose value
-    :func:`_apply_try_kickoff_wp_overlay` sets and nflfastR keeps.
+    (:func:`~sportsdataverse.nfl._ot_wp._try_kind_exprs`, :func:`_lead_kickoff_expr`): those include
+    tries known only from their formation or text, such as a ``(Pass formation)`` false start before a
+    two point try, whose value :func:`_apply_try_kickoff_wp_overlay` sets and nflfastR keeps. A kickoff
+    without a quarter is not one (nflfastR's kickoff fix needs ``qtr <= 4``, its overtime model
+    ``qtr > 4``), so it takes the next play's value like any other row nflfastR leaves NA.
     """
     ko, pat, two = _ot_wp._try_kind_exprs(df)
-    return _is_real_play_expr(df).fill_null(False) | ko | pat | two
+    kick = ko | _lead_kickoff_expr(df)
+    if "qtr" in df.columns:
+        kick = kick & pl.col("qtr").is_not_null()
+    return _is_real_play_expr(df).fill_null(False) | kick | pat | two
 
 
 def _fill_up_nonplay(df: pl.DataFrame, cols: tuple[str, ...], *, is_play: Optional[pl.Expr] = None) -> pl.DataFrame:

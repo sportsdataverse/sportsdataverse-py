@@ -4,7 +4,9 @@ Writes ``try_kickoff_games.parquet``: whole regulation games from the nflverse `
 of ``SEASONS``, in nflverse's own row order (nflfastR's play order, which is not ``play_id`` order), chosen to cover
 every row kind nflfastR's PAT and kickoff fixes (``add_wp_variables``) touch: kicked and two point tries, tries known
 only from their formation (a ``(Pass formation)`` or ``(Kick formation)`` no-play before the try), a defensive two
-point return, a kickoff re-kicked after a no-play penalty, an onside kick and a free kick after a safety. ``wp`` / ``vegas_wp`` /
+point return, a kickoff re-kicked after a no-play penalty, an onside kick and a free kick after a safety, plus the
+``EXTRA_GAMES`` with a note nflfastR scores as a kickoff (its ``lead_ko``: the skycam-wire replay of 2024_19_WAS_TB,
+the weather-delay note of 2025_01_CAR_JAX). ``wp`` / ``vegas_wp`` /
 ``wpa`` / ``vegas_wpa`` are nflverse's own values, produced by nflfastR master (``fd2334e9``).
 This is a capture, not a regenerator: a rerun after nflverse republishes may pick up other games or values, and the
 committed parquet is the fixture.
@@ -20,6 +22,7 @@ from sportsdataverse.nfl import load_nfl_pbp
 
 SEASONS = (2023, 2024, 2025)
 GAMES_PER_SEASON = 3
+EXTRA_GAMES = ("2024_19_WAS_TB", "2025_01_CAR_JAX")
 
 
 def _kinds(pbp: pl.DataFrame) -> pl.DataFrame:
@@ -58,7 +61,7 @@ def main() -> None:
     out = Path(__file__).parent / "try_kickoff_games.parquet"
     frames = []
     for season in SEASONS:
-        games = season_games(season)
+        games = season_games(season) + [g for g in EXTRA_GAMES if g.startswith(f"{season}_")]
         pbp = load_nfl_pbp([season])
         frames.append(pbp.filter(pl.col("game_id").is_in(games)))
     rows = pl.concat(frames, how="diagonal_relaxed")

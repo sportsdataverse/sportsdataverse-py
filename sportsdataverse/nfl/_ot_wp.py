@@ -638,6 +638,10 @@ def _try_kind_exprs(df: pl.DataFrame) -> tuple[pl.Expr, pl.Expr, pl.Expr]:
     """The kickoff, one point try and two point try rows of :func:`_try_kinds`, as boolean expressions.
 
     A missing value is ``False`` (R's ``which()``); a row can be both a one and a two point try here.
+    nflfastR's try text and try result tests carry no down guard. Here they need a row without a down:
+    on nflverse's play-by-play no row with a down matches them (1999-2025), but ESPN's text folds the
+    try into the touchdown row ("... TOUCHDOWN.M.Prater extra point is GOOD"), which
+    :func:`~sportsdataverse.nfl.espn_nfl_pbp_nflverse` keeps as the touchdown's ``desc``.
     """
     kick_att = (
         pl.col("kickoff_attempt").cast(pl.Float64)
@@ -645,16 +649,13 @@ def _try_kind_exprs(df: pl.DataFrame) -> tuple[pl.Expr, pl.Expr, pl.Expr]:
         else pl.lit(None, dtype=pl.Float64)
     )
     play_type = pl.col("play_type").cast(pl.Utf8) if "play_type" in df.columns else pl.lit(None, dtype=pl.Utf8)
-    pat_formation = (kick_att == 0) & ~_contains(df, "desc", "Onside Kick") & pl.col("down").is_null()
-    pat = (
-        (pat_formation & _contains(df, "desc", "Kick formation"))
-        | _contains(df, "desc", "extra point")
-        | _not_null(df, "extra_point_result")
+    no_down = pl.col("down").is_null()
+    pat_formation = (kick_att == 0) & ~_contains(df, "desc", "Onside Kick") & no_down
+    pat = (pat_formation & _contains(df, "desc", "Kick formation")) | (
+        no_down & (_contains(df, "desc", "extra point") | _not_null(df, "extra_point_result"))
     )
-    two_pt = (
-        (pat_formation & _contains(df, "desc", "Pass formation"))
-        | _contains(df, "desc", "TWO-POINT CONVERSION ATTEMPT")
-        | _not_null(df, "two_point_conv_result")
+    two_pt = (pat_formation & _contains(df, "desc", "Pass formation")) | (
+        no_down & (_contains(df, "desc", "TWO-POINT CONVERSION ATTEMPT") | _not_null(df, "two_point_conv_result"))
     )
     kickoff = (play_type == "kickoff") | (kick_att == 1)
     return kickoff.fill_null(False), pat.fill_null(False), two_pt.fill_null(False)

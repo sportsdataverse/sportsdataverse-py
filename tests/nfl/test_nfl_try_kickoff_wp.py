@@ -9,13 +9,13 @@ What is pinned
 --------------
 * With nflfastR's own naive WP booster (``wp_fastrmodels.ubj``, exported by ``export_wp_fastrmodels.R``) in place
   of sdv-py's ``wp_naive.ubj``, ``enrich_nfl_pbp`` reproduces live nflverse ``wp`` and ``wpa`` on **every** row of
-  nine whole 2023-2025 games (``try_kickoff_games.parquet``) to 1e-6: tries, tries known only from their formation,
-  defensive two point returns, kickoffs, kickoffs re-kicked after a no-play penalty, onside kicks and free kicks
-  after a safety. The booster swap
-  holds the model fixed, so what is compared is the ported method. ``vegas_wp`` is not pinned: nflfastR 7.0 values
+  eleven whole 2023-2025 games (``try_kickoff_games.parquet``) to 1e-6: tries, tries known only from their
+  formation, defensive two point returns, kickoffs, kickoffs re-kicked after a no-play penalty, notes nflfastR scores
+  as kickoffs (its ``lead_ko``), onside kicks and free kicks after a safety. The booster swap holds the model fixed,
+  so what is compared is the ported method. ``vegas_wp`` is not pinned: nflfastR 7.0 values
   it with a different spread model (``wp_vegas_predict()``) that sdv-py does not port.
-* Each piece is needed: without the overlay, or without keeping the formation-only tries' own value, the gate
-  fails.
+* Each piece is needed: without the overlay, without nflfastR's ``lead_ko`` rows, or without keeping the
+  formation-only tries' own value, the gate fails.
 * With sdv-py's own boosters the try and kickoff rows move toward live nflverse (the fit difference remains).
 * Overtime rows (the overtime model's) and every other regulation row keep their values; spring football is
   untouched.
@@ -86,10 +86,11 @@ def nflfastr_booster(monkeypatch):
 
 
 def _kinds(frame: pl.DataFrame) -> pl.DataFrame:
-    """The row kinds of the fixture: regulation kickoffs, one point and two point tries."""
+    """The row kinds of the fixture: regulation kickoffs (``lead_ko`` rows included), one and two point tries."""
     ko, pat, two = _ot_wp._try_kinds(frame)
+    lead = frame.select(ep_wp._lead_kickoff_expr(frame)).to_series().to_numpy()
     reg = (frame["qtr"] <= 4).to_numpy()
-    return pl.DataFrame({"ko": ko & reg, "pat": pat & reg, "two": two & reg})
+    return pl.DataFrame({"ko": (ko | lead) & reg, "pat": pat & reg, "two": two & reg, "lead_ko": lead & reg})
 
 
 def _diff(joined: pl.DataFrame, col: str, mask: np.ndarray | None = None) -> np.ndarray:
@@ -109,13 +110,16 @@ def _diff(joined: pl.DataFrame, col: str, mask: np.ndarray | None = None) -> np.
 
 def test_fixture_covers_every_row_kind(games):
     kinds = _kinds(games)
-    assert games["game_id"].n_unique() == 9 and sorted(games["season"].unique().to_list()) == [2023, 2024, 2025]
+    assert games["game_id"].n_unique() == 11 and sorted(games["season"].unique().to_list()) == [2023, 2024, 2025]
     assert kinds["pat"].sum() >= 40 and kinds["two"].sum() >= 9 and kinds["ko"].sum() >= 80
     formation = games["desc"].str.contains(r"^\((Pass|Kick) formation\)") & games["down"].is_null()
     assert int(formation.fill_null(False).sum()) >= 4
     assert int((games["defensive_two_point_attempt"] == 1).sum()) >= 3
     rekick = (games["play_type"] == "kickoff") & (games["kickoff_attempt"] == 0)
     assert int(rekick.fill_null(False).sum()) >= 2
+    # nflfastR's lead_ko notes: the 2024_19_WAS_TB skycam-wire replay and the 2025_01_CAR_JAX delay note
+    notes = games.filter(pl.Series(_kinds(games)["lead_ko"]) & pl.col("play_type").is_null())
+    assert sorted(notes["game_id"].to_list()) == ["2024_19_WAS_TB", "2025_01_CAR_JAX"]
     assert (games["qtr"] <= 4).all()
 
 
@@ -131,6 +135,7 @@ def test_enrich_matches_nflverse_wp_and_wpa_on_every_row(games):
     "stub",
     [
         pytest.param(("_apply_try_kickoff_wp_overlay", lambda df, **_: df), id="no-overlay"),
+        pytest.param(("_lead_kickoff_expr", lambda df: pl.lit(False)), id="no-lead-ko"),
         pytest.param(
             ("_wp_valued_expr", lambda df: ep_wp._is_real_play_expr(df).fill_null(False)), id="no-formation-tries"
         ),
@@ -191,6 +196,20 @@ def test_overtime_rows_are_untouched():
         a, b = with_overlay[col].to_numpy()[ot], without[col].to_numpy()[ot]
         assert np.array_equal(a, b, equal_nan=True), col
     assert not np.array_equal(with_overlay["wp"].to_numpy()[~ot], without["wp"].to_numpy()[~ot], equal_nan=True)
+
+
+def test_the_overlay_leaves_overtime_kickoffs_and_tries_alone():
+    """Before the overtime model runs, the overlay itself changes no ``qtr > 4`` row (its kickoffs and tries included)."""
+    games = _read(_OT_GAMES)
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        scored = calculate_win_probability(games.drop([c for c in _DROP if c in games.columns]), overtime=False)
+    out = ep_wp._apply_try_kickoff_wp_overlay(scored)
+    ot = (scored["qtr"] > 4).to_numpy()
+    ko, pat, two = _ot_wp._try_kinds(scored)
+    assert ((ko | pat | two) & ot).sum() >= 5  # the overtime kickoffs and tries are there to leave alone
+    for col in ("wp", "vegas_wp"):
+        assert np.array_equal(scored[col].to_numpy()[ot], out[col].to_numpy()[ot], equal_nan=True), col
 
 
 def test_spring_football_is_untouched(games):
