@@ -402,3 +402,177 @@ def test_prepare_era_one_hots_break_at_the_catalogued_cuts() -> None:
     d = _prepare(pl.DataFrame([_row(season=s) for s in seasons]).to_pandas())
     era = d[["era0", "era1", "era2", "era3", "era4"]].to_numpy().argmax(axis=1).tolist()
     assert era == [0, 1, 1, 2, 2, 3, 3, 4]
+
+
+# --------------------------------------------------------------------------- #
+# overtime: each branch is valued with nflfastR's overtime model (sportsdataverse.nfl._ot_wp)
+# --------------------------------------------------------------------------- #
+#: Every overtime row of the 2019-2025 games with an overtime fourth-down decision (tests/nfl/fixtures/README.md).
+OT_FOURTH_DOWNS = Path(__file__).resolve().parent / "fixtures" / "overtime_fourth_downs.parquet"
+
+
+def _ot_realized_branches():
+    """Each overtime fourth-down decision of the fixture with its realized branch and the next valued snap.
+
+    Returns ``(prepared, branch, next_snap)``: the decisions prepared as the surface prepares them (the
+    possession number derived on the full overtime period, ``fixed_drive`` first, as ``enrich_nfl_pbp``
+    does), the branch each one took (``_OT_*``), and the next row the overtime model values (``None`` when
+    the play ended the game). Penalty snaps are left out: the spot and the down after them are the
+    penalty's.
+    """
+    import pandas as pd
+
+    from sportsdataverse.nfl import _ot_wp
+    from sportsdataverse.nfl import nfl_fourth_down as mod
+
+    fix = pl.read_parquet(OT_FOURTH_DOWNS).sort("game_id", "play_id")
+    fix = fix.with_columns(
+        pl.Series("ot_possession", _ot_wp.ot_possession_number(fix, prefer_fixed_drive=True), dtype=pl.Float64)
+    )
+    pdf = fix.to_pandas()
+    dec = pdf[
+        (pdf["down"] == 4) & pdf["play_type"].isin(["run", "pass", "punt", "field_goal"]) & (pdf["penalty"] != 1)
+    ].reset_index(drop=True)
+    branch, nxt = [], []
+    for r in dec.itertuples():
+        later = pdf[(pdf["game_id"] == r.game_id) & (pdf["play_id"] > r.play_id)]
+        later = later[later["vegas_wp"].notna() & later["posteam"].notna()]
+        nx = later.iloc[0] if len(later) else None
+        if r.play_type == "field_goal":
+            b = mod._OT_FG if r.field_goal_result == "made" else mod._OT_STOP
+        elif r.touchdown == 1:
+            b = mod._OT_TD if r.td_team == r.posteam else mod._OT_LOSS
+        elif r.play_type == "punt" or r.fourth_down_failed == 1 or r.interception == 1 or r.fumble_lost == 1:
+            b = mod._OT_STOP
+        else:
+            assert r.fourth_down_converted == 1, (r.game_id, r.play_id)
+            b = mod._OT_KEEP
+        if b == mod._OT_STOP and nx is not None and nx["posteam"] == r.posteam:
+            b = mod._OT_RECOVER  # a muffed punt the punting team recovered
+        branch.append(b)
+        nxt.append(nx)
+    return mod._prepare(pd.DataFrame(dec)), np.array(branch, dtype=object), nxt
+
+
+def test_overtime_branches_match_the_overtime_model_at_the_next_snap() -> None:
+    """Every overtime fourth-down branch, valued at the next snap's spot and clock, is nflverse's WP there.
+
+    nflverse values overtime with nflfastR's overtime model (#644), which ``_ot_wp`` matches to 1e-6, so
+    the next snap after a realized branch is a real check of how the surface builds that branch's state:
+    the possession number (the same one on a conversion, the next one after a stop or a kick), whose lead,
+    the clock (the overtime period's, not nfl4th's), the kickoff after a made field goal and the try after a
+    touchdown. A play that ended the game is worth its result: 1 for a walk-off kick, 0 for a stop of a
+    team that had to score or a return touchdown. Measured on the 2019-2025 fixture (166 decisions past
+    the penalty snaps): 138 next snaps agree to 7e-9, and 25 of the 28 game-ending plays are worth 0 or 1
+    (the other three ended tied on the clock).
+    """
+    from sportsdataverse.nfl import nfl_fourth_down as mod
+
+    prep, branch, nxt = _ot_realized_branches()
+    me = prep["original_posteam"].to_numpy()
+    compared = 0
+    ended = {"won": 0, "lost": 0}
+    for i, nx in enumerate(nxt):
+        one = prep.iloc[[i]].copy()
+        if nx is None:
+            val = mod._ot_branch_wp(one, branch[i : i + 1], np.array([np.nan]), np.array([10.0]))[0]
+            if branch[i] == mod._OT_FG and one["_ot_d0"].item() + 3 > 0:
+                assert val == 1.0, (one["game_id"].item(), val)
+                ended["won"] += 1
+            elif branch[i] in (mod._OT_LOSS, mod._OT_STOP) and val in (0.0, 1.0):
+                assert val == 0.0, (one["game_id"].item(), val)
+                ended["lost"] += 1
+            continue
+        one["_ot_secs"] = float(nx["quarter_seconds_remaining"]) + mod._OT_RUNOFF
+        ref = nx["vegas_wp"] if nx["posteam"] == me[i] else 1.0 - nx["vegas_wp"]
+        if branch[i] == mod._OT_TD:
+            kind = "twopt" if isinstance(nx["two_point_conv_result"], str) else "pat"
+            val = mod._ot_states(
+                one,
+                kind=np.array([kind], dtype=object),
+                team=me[i : i + 1],
+                phase=one["_ot_phase"].to_numpy(),
+                lead=one["_ot_d0"].to_numpy() + 6.0,
+                yardline=np.array([2.0 if kind == "twopt" else 15.0]),
+                ydstogo=np.array([2.0]),
+            )[0]
+            assert val <= mod._ot_branch_wp(one, branch[i : i + 1], np.array([np.nan]), np.array([2.0]))[0]
+        else:
+            ytg = float(nx["ydstogo"]) if np.isfinite(nx["ydstogo"]) else 10.0
+            val = mod._ot_branch_wp(one, branch[i : i + 1], np.array([float(nx["yardline_100"])]), np.array([ytg]))[0]
+        assert abs(val - ref) < 1e-6, (one["game_id"].item(), one["play_id"].item(), branch[i], val, ref)
+        compared += 1
+    assert compared >= 130
+    assert set(branch) >= {mod._OT_KEEP, mod._OT_STOP, mod._OT_FG, mod._OT_TD}
+    assert ended["won"] >= 15 and ended["lost"] >= 8
+
+
+def test_overtime_fourth_down_surface_uses_the_overtime_model(monkeypatch) -> None:
+    """The public surface values overtime branches with the overtime model, not the regulation valuation.
+
+    A made field goal's ``make_fg_wp`` at the kickoff's clock is nflverse's WP of that kickoff (or 1 when
+    the kick won the game), and a miss by a team trailing on the second possession is worth 0. Offline:
+    the regulation valuation (``_calc_wp``, the nfl4th booster averaged with the regulation WP) is a
+    constant stand-in and the download-on-demand boosters a placeholder; the overtime rows use neither.
+    """
+    from sportsdataverse.nfl import nfl_fourth_down as mod
+
+    monkeypatch.setattr(mod, "_try_load", lambda name: object())
+    monkeypatch.setattr(mod, "_calc_wp", lambda d: np.full(len(d), 0.5))
+    prep, branch, nxt = _ot_realized_branches()
+    rows = prep.drop(columns=[c for c in prep.columns if c.startswith("_ot")])
+    # made kicks with a next snap, or that won the game (not a tying kick at the gun)
+    lead = prep["_ot_d0"].to_numpy()
+    fg = np.array([i for i in np.flatnonzero(branch == mod._OT_FG) if nxt[i] is not None or lead[i] + 3 > 0])
+    rows = rows.iloc[fg].copy()
+    for j, i in enumerate(fg):
+        if nxt[i] is not None:  # put the snap at the kickoff's clock (the surface takes 6 s off)
+            rows.iloc[j, rows.columns.get_loc("quarter_seconds_remaining")] = (
+                float(nxt[i]["quarter_seconds_remaining"]) + mod._OT_RUNOFF
+            )
+    out = get_fg_wp(pl.from_pandas(rows))
+    me = rows["posteam"].to_numpy()
+    for j, i in enumerate(fg):
+        nx = nxt[i]
+        ref = 1.0 if nx is None else (nx["vegas_wp"] if nx["posteam"] == me[j] else 1.0 - nx["vegas_wp"])
+        assert abs(out["make_fg_wp"].iloc[j] - ref) < 1e-6, (rows["game_id"].iloc[j], out["make_fg_wp"].iloc[j], ref)
+
+    assert len(fg) >= 20
+
+    # trailing on the second possession: a miss loses
+    must = prep[(prep["_ot_phase"] == 2) & (prep["_ot_d0"] < 0)]
+    must = must.drop(columns=[c for c in must.columns if c.startswith("_ot")])
+    assert len(must) >= 3
+    assert np.array_equal(get_fg_wp(pl.from_pandas(must))["miss_fg_wp"].to_numpy(), np.zeros(len(must)))
+
+
+def test_enrich_derives_the_overtime_possession_number_on_the_whole_game(monkeypatch) -> None:
+    """``enrich_nfl_pbp``'s decision step numbers overtime possessions on the whole game, then scores the subset.
+
+    Numbered on the fourth downs alone, a possession with no fourth down drops out: DEN @ CIN 2024's third
+    overtime punt is the fourth possession (nflverse ``fixed_drive``), not the third.
+    """
+    import pandas as pd
+
+    from sportsdataverse.nfl import _ot_wp
+    from sportsdataverse.nfl import nfl_fourth_down as mod
+    from sportsdataverse.nfl.ep_wp import _add_fourth_down_decisions
+
+    seen: list = []
+
+    def record(df):
+        seen.append(df)
+        return pd.DataFrame({"game_id": df["game_id"].to_list(), "play_id": df["play_id"].to_list()})
+
+    monkeypatch.setattr(mod, "get_4th_down_probs", record)
+    fix = pl.read_parquet(OT_FOURTH_DOWNS).sort("game_id", "play_id")
+    _add_fourth_down_decisions(fix)
+    fourth = seen[0].filter(pl.col("qtr") > 4)
+    whole = fix.with_columns(
+        pl.Series("expected", _ot_wp.ot_possession_number(fix, prefer_fixed_drive=True), dtype=pl.Float64)
+    )
+    got = fourth.join(whole.select("game_id", "play_id", "expected"), on=["game_id", "play_id"])
+    assert got.height == fourth.height > 150
+    assert (got["ot_possession"] == got["expected"]).all()
+    den_cin = got.filter(pl.col("game_id") == "2024_17_DEN_CIN").sort("play_id")["ot_possession"].to_list()
+    assert den_cin == [1.0, 2.0, 4.0]

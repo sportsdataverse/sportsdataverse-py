@@ -15080,3 +15080,65 @@
   expected: kill
   note: >-
     A turnover on downs is scored with the other team's timeouts.
+- id: nfl-4th-ot-regulation-swapped-in
+  group: nfl-4th-ot
+  finding: ACC-2026-0112
+  file: sportsdataverse/nfl/nfl_fourth_down.py
+  snippet: '    d["_ot"] = ot'
+  mutant: '    d["_ot"] = np.zeros(len(d), dtype=bool)'
+  test: tests/nfl/test_nfl_fourth_down.py -k surface_uses_the_overtime_model
+  expected: kill
+  note: >-
+    Overtime fourth downs fall back to the regulation valuation (nfl4th's booster averaged with the
+    regulation WP) instead of nflfastR's overtime model.
+- id: nfl-4th-ot-nfl4th-clock
+  group: nfl-4th-ot
+  finding: ACC-2026-0112
+  file: sportsdataverse/nfl/nfl_fourth_down.py
+  snippet: 'secs[rows] = d["quarter_seconds_remaining"]'
+  mutant: 'secs[rows] = d["game_seconds_remaining"]'
+  test: tests/nfl/test_nfl_fourth_down.py -k surface_uses_the_overtime_model
+  expected: kill
+  note: >-
+    nfl4th's prepared clock adds 900 seconds in overtime; the overtime model reads the period clock.
+- id: nfl-4th-ot-conversion-keeps-the-possession
+  group: nfl-4th-ot
+  finding: ACC-2026-0112
+  file: sportsdataverse/nfl/nfl_fourth_down.py
+  snippet: 'phase=p0[idx] + (event[idx] == _OT_RECOVER),'
+  mutant: 'phase=p0[idx] + 1,'
+  test: tests/nfl/test_nfl_fourth_down.py -k overtime_branches_match
+  expected: kill
+  note: >-
+    A conversion is valued as if it started the next possession.
+- id: nfl-4th-ot-stop-keeps-the-possession-number
+  group: nfl-4th-ot
+  finding: ACC-2026-0112
+  file: sportsdataverse/nfl/nfl_fourth_down.py
+  snippet: "            team=opp[idx],\n            phase=p0[idx] + 1,\n            lead=-d0[idx],"
+  mutant: "            team=opp[idx],\n            phase=p0[idx],\n            lead=-d0[idx],"
+  test: tests/nfl/test_nfl_fourth_down.py -k overtime_branches_match
+  expected: kill
+  note: >-
+    After a stop the other team's snap is the next possession. (A sign flip of the lead there is an
+    equivalent mutant: a stop that hands over the ball is always tied, the rest are terminal.)
+- id: nfl-4th-ot-espn-possession-number
+  group: nfl-4th-ot
+  finding: ACC-2026-0112
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: 'extra.append(pl.col("_ot_possession").alias("ot_possession"))'
+  mutant: 'extra.append(pl.lit(1.0).alias("ot_possession"))'
+  test: tests/nfl/test_nfl_pbp_game_state.py -k overtime_fourth_downs_carry
+  expected: kill
+  note: >-
+    The ESPN path numbers overtime possessions from the whole game's drives.
+- id: nfl-4th-ot-enrich-whole-game-possession
+  group: nfl-4th-ot
+  finding: ACC-2026-0112
+  file: sportsdataverse/nfl/ep_wp.py
+  snippet: '    fourth = scored.filter('
+  mutant: '    fourth = df.filter('
+  test: tests/nfl/test_nfl_fourth_down.py -k whole_game
+  expected: kill
+  note: >-
+    enrich_nfl_pbp numbers overtime possessions on the whole game before it scores the fourth downs.

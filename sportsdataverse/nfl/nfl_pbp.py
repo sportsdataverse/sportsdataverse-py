@@ -6962,6 +6962,7 @@ class NFLPlayProcess(object):
         ``RuntimeWarning`` rather than failing the pipeline.
         """
         import sportsdataverse.nfl.nfl_fourth_down as _fd
+        from sportsdataverse.nfl import _ot_wp
 
         decision_cols = [
             "go_wp",
@@ -6997,9 +6998,42 @@ class NFLPlayProcess(object):
         if any(c not in play_df.columns for c in required):
             return _with_null_decisions(play_df)
 
+        # an overtime fourth down is valued by its possession number (the overtime model's), which only
+        # the full game gives: drives in the order they appear, possession changes inside a drive, and
+        # kickoffs that don't change it (sportsdataverse.nfl._ot_wp.ot_possession_number)
+        extra = []
+        src = play_df
+        has_ot = "drive.id" in play_df.columns and bool(
+            play_df.select((pl.col("period") > 4).fill_null(False).any()).item()
+        )
+        if has_ot:
+            first_row = pl.int_range(pl.len()).min().over("drive.id")
+            ot_frame = play_df.select(
+                pl.lit(str(self.gameId)).alias("game_id"),
+                pl.col("period").cast(pl.Float64).alias("qtr"),
+                pl.col("start.pos_team.id").cast(pl.Utf8).alias("posteam"),
+                pl.when(pl.col("drive.id").is_not_null()).then(first_row).rank("dense").cast(pl.Float64).alias("drive"),
+                (
+                    pl.col("kickoff_play").cast(pl.Float64)
+                    if "kickoff_play" in play_df.columns
+                    else pl.lit(None, dtype=pl.Float64)
+                ).alias("kickoff_attempt"),
+            )
+            src = play_df.with_columns(
+                pl.Series("_ot_possession", _ot_wp.ot_possession_number(ot_frame), dtype=pl.Float64)
+            )
+            extra.append(pl.col("_ot_possession").alias("ot_possession"))
+        if "seasonType" in play_df.columns:
+            extra.append(
+                pl.when(pl.col("seasonType").cast(pl.Int64) == 3)
+                .then(pl.lit("POST"))
+                .otherwise(pl.lit("REG"))
+                .alias("season_type")
+            )
+
         # a 4th-down decision is a snap: timeouts, two-minute warnings and period ends
         # carry the down but are not plays (nflverse has no such rows to score)
-        fourth = play_df.filter(
+        fourth = src.filter(
             (pl.col("start.down") == 4)
             .and_(pl.col("start.yardsToEndzone").is_not_null())
             .and_(pl.col("type.text").is_in(clock_stoppage_vec) == False),
@@ -7034,6 +7068,7 @@ class NFLPlayProcess(object):
             # is homeTeamSpread (+|spread| when homeFavorite): same sign, no flip.
             pl.col("homeTeamSpread").cast(pl.Float64).alias("spread_line"),
             pl.col("overUnder").cast(pl.Float64).alias("total_line"),
+            *extra,
         )
 
         try:

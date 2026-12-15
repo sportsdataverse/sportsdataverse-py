@@ -7,6 +7,7 @@
   - [nflverse slices (`nflverse/`)](#nflverse-slices-nflverse)
   - [Fourth-down and offline-model fixtures (task 1.5)](#fourth-down-and-offline-model-fixtures-task-15)
     - [Booster replay (`nfl4th_booster_replay.parquet`)](#booster-replay-nfl4th_booster_replayparquet)
+    - [Overtime fourth downs (`overtime_fourth_downs.parquet`)](#overtime-fourth-downs-overtime_fourth_downsparquet)
   - [ESPN Total QBR slice (`espn_qbr_2023_slice.parquet`, task 2.7)](#espn-total-qbr-slice-espn_qbr_2023_sliceparquet-task-27)
   - [Other files](#other-files)
   - [Overtime rule sets (C-M6)](#overtime-rule-sets-c-m6)
@@ -266,6 +267,19 @@ row's exact float32 bytes. Columns: `model, key, x (list[f32]), pred (list[f32])
   `PYTHONPATH=. uv run --frozen --all-extras python tests/nfl/fixtures/record_nfl4th_replay.py`. That
   needs the boosters in the local model cache and never downloads them. The replayed scores equal the
   live scores on all 606 plays.
+
+### Overtime fourth downs (`overtime_fourth_downs.parquet`)
+
+Read by `tests/nfl/test_nfl_fourth_down.py` (the `overtime` tests): every overtime row (`qtr > 4`) of the 84
+games of 2019-2025 with an overtime fourth-down decision (a run, pass, punt or field goal on 4th down), 1,936
+rows, 172 decisions. Overtime rows alone are enough: the possession number reads only them. `wp` / `vegas_wp`
+are nflverse's own, from nflfastR's overtime model (#644), which `_ot_wp` reproduces on all 1,684 valued
+rows to 3e-8; the tests check that each realized branch, valued at the next snap's spot and clock, is that
+next snap's `vegas_wp`.
+
+- **Recorded** 2026-12-15 from the nflverse `play_by_play_{season}` releases with
+  `uv run python tests/nfl/fixtures/record_overtime_fourth_downs.py` (a capture, not a regenerator: a rerun
+  after nflverse republishes may pick up changed values).
 
 ## ESPN Total QBR slice (`espn_qbr_2023_slice.parquet`, task 2.7)
 
