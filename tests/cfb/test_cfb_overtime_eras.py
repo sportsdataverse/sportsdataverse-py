@@ -25,7 +25,7 @@ from pathlib import Path
 import polars as pl
 import pytest
 
-from sportsdataverse.cfb.cfb_pbp import CFBPlayProcess
+from sportsdataverse.cfb.cfb_pbp import CFBPlayProcess, _shootout_attempt, _shootout_attempt_team
 from sportsdataverse.cfb.model_vars import OT_SHOOTOUT_FROM_PERIOD
 
 # Processing a default-odds capture warns DefaultOddsWarning incidentally;
@@ -113,6 +113,16 @@ def test_2021_on_the_third_overtime_opens_the_shootout() -> None:
     attempts = plays.filter((pl.col("period") >= 5) & pl.col("type.text").is_in(_TWO_POINT))
     assert attempts["period"].to_list() == [7, 7, 8]
     assert attempts["two_pt_recommendation"].null_count() == 3
+
+
+def test_a_shootout_attempt_filed_under_the_other_team_is_its_scorers() -> None:
+    """ACC-0203: ESPN files both third-overtime attempts of 401282146 under Alabama (333). The made attempt's
+    ``end.team`` is the scorer, so T.J. Finley's is Auburn's (2), and its margin is Auburn's own (-2, not 2)."""
+    plays = _plays(401282146)
+    attempts = plays.filter((pl.col("period") == 7) & pl.col("type.text").is_in(_TWO_POINT))
+    assert attempts["text"].str.contains("Finley").to_list() == [False, True]
+    assert attempts["start.pos_team.id"].cast(pl.Int64).to_list() == [333, 2]
+    assert attempts["pos_score_diff_start"].cast(pl.Int64).to_list() == [0, -2]
 
 
 def test_2021_on_a_third_overtime_attempt_after_the_second_overtime_touchdown() -> None:
@@ -248,3 +258,30 @@ def test_an_unknown_shootout_attempt_stays_unknown_in_a_game_in_progress() -> No
     attempts = plays.filter((pl.col("period") >= 5) & pl.col("type.text").is_in(_TWO_POINT))
     for col in ("wp_after", "wp_after_naive"):
         assert attempts[col].null_count() == 4, col
+
+
+def test_a_shootout_attempts_team_is_read_from_the_score_not_the_end_team():
+    """ACC-0203: since 2025 a made attempt's end team is the other team too (401856866 3OT: BYU's
+    successful attempt ends with Kansas), so the scorer is the team whose score went up by 2. Both
+    attempts filed under the home team: the first is the home team's, the second the away team's.
+    Period 8: the made attempt is already right, so the failed one is the other team's. Period 9: a
+    score that lags the attempts (margins +4 then +2, as in 401677180) does not start level, so the
+    margins name no one and both rows are left as filed."""
+    df = pl.DataFrame(
+        {
+            "season": [2025] * 7,
+            "period.number": [6, 7, 7, 8, 8, 9, 9],
+            "type.text": ["Extra Point Good"] + ["Two Point Pass"] * 6,
+            "start.pos_team.id": pl.Series([1, 1, 1, 1, 1, 2, 2], dtype=pl.Int32),
+            "end.team.id": pl.Series([2, 2, 1, 2, 1, 1, 1], dtype=pl.Int32),
+            "scoringPlay": [True, True, True, True, False, True, True],
+            "homeScore": [35, 37, 37, 39, 39, 43, 43],
+            "awayScore": [35, 35, 37, 37, 37, 39, 41],
+            "homeTeamId": [1] * 7,
+            "awayTeamId": [2] * 7,
+        }
+    )
+    out = df.with_columns(_shootout_attempt().alias("_so_attempt")).select(
+        _shootout_attempt_team(pl.col("_so_attempt")).fill_null(pl.col("start.pos_team.id"))
+    )
+    assert out.to_series().to_list() == [1, 1, 2, 1, 2, 2, 2]

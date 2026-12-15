@@ -216,8 +216,9 @@ MAP_FAULTS = [
     # ESPN credits Vujacic with the rebound v3 credits to Joakim Noah (3rd 8:00)
     ("nba", 400899619, 2017, 259, 339, "Sasha Vujacic", 2421, 2756, 3224, 201149),
 ]
-# Every aligned row of these games, so a pair the substitution filter dropped would show.
-SUB_ALIGNED = {400579359: 457, 400579382: 504, 401810422: 465, 401736182: 399, 400899895: 496, 400899619: 422}
+# Every aligned row of these games, so a pair the substitution filter dropped would show (401810422: 466 with its
+# 4th-quarter "Challenge" request, a timeout since ACC-0318).
+SUB_ALIGNED = {400579359: 457, 400579382: 504, 401810422: 466, 401736182: 399, 400899895: 496, 400899619: 422}
 # The substitutions of these games left unpaired (game_play_number), so a lost sub cannot hide behind a gain elsewhere.
 # Each set is the unpaired subs without the substitution filter, less those the filter pairs (400579382: 66, 67;
 # 401810422: 159): the filter leaves no sub unpaired that was paired without it.
@@ -942,3 +943,12 @@ def test_a_placed_rebound_follows_its_miss_only_when_the_release_team_id_is_read
     assert tick(without) == ["Offensive Rebound", "Jump Shot", "Defensive Rebound"]
     a, b = with_team["game_play_number"].to_list(), without["game_play_number"].to_list()
     assert sorted(a) == sorted(b) and sum(x != y for x, y in zip(a, b, strict=True)) == 2
+
+
+def test_a_challenge_request_is_the_timeout_v3_files_and_its_ruling_a_replay():
+    """ACC-0318: ESPN's "Challenge" row is the timeout a coach spends on it (v3 ``Timeout: Coach Challenge``);
+    the ruling ("Coach's Challenge (Overturned)", "Ref-Initiated Review (Stands)") is v3's ``Instant Replay``.
+    Classed as a replay, the request had no v3 action of its class and fell out of the alignment."""
+    types = ["Challenge", "Coach's Challenge (Overturned)", "Ref-Initiated Review (Stands)", "Full Timeout"]
+    df = pl.DataFrame({"type_text": types})
+    assert df.select(placement._espn_class(df))[:, 0].to_list() == ["timeout", "replay", "replay", "timeout"]

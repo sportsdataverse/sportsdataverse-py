@@ -150,9 +150,8 @@ def test_defensive_timeout_row_keeps_the_offense_as_pos_team(game_id):
     other team's, the timeout was called by the defense. On that row ``pos_team`` is the offense, its EP the
     play before's end (EX-3.4-b), its EPA 0, and its score margin the offense's, so the margin and the EP that
     ``wp_before`` adds are the same team's. Before the ruling the row read as the caller's possession with the
-    offense's EP (401864518 "Timeout UNLV" in NDSU's drive: wp_before 0.76 for UNLV, from NDSU's EP). Not fixed
-    here: the row's down, distance and spot are still ESPN's stale start in the caller's perspective, which
-    ``wp_before`` also reads (R905-4; 401864518287 reads 1st & 10 at the 66 after NDSU's 2nd & 7 at the 31).
+    offense's EP (401864518 "Timeout UNLV" in NDSU's drive: wp_before 0.76 for UNLV, from NDSU's EP). Its down,
+    distance and spot are the next snap's (ACC-0348, :func:`test_a_timeout_row_reads_the_next_snaps_start`).
     """
     summary = _summary(game_id)
     raw = {
@@ -186,3 +185,38 @@ def test_defensive_timeout_row_keeps_the_offense_as_pos_team(game_id):
         assert t["EP_start"] == prev["EP_end"] and t["EPA"] == 0, (t["id"], t["EP_start"], prev["EP_end"])
         assert t["pos_score_diff_start"] == prev["pos_score_diff_start"], (t["id"], t["pos_score_diff_start"])
     assert (found, kept) == DEFENSIVE_TIMEOUTS[game_id], (found, kept)
+
+
+@pytest.mark.xdist_group("cfb-timeout-401864518")
+def test_a_timeout_row_reads_the_next_snaps_start():
+    """ACC-0348 (R905-4): "Timeout UNLV" (401864518287) in NDSU's drive carried ESPN's stale 1st & 10 at the 66
+    after NDSU's 2nd & 7 at the 31 and a 20-yard run. Read as NDSU's row (R834-13), that down was a skip inside
+    the drive (``down_skips``); it is the next snap's 1st & 10 at the 12."""
+    cols = ("start.down", "start.distance", "start.yardsToEndzone")
+    timeout, snap = _row(401864518, 401864518287), _row(401864518, 401864518290)
+    assert [timeout[c] for c in cols] == [snap[c] for c in cols] == [1, 10, 12]
+
+
+#: fixture games whose every row hands over (401752886 opens on an onside kick Oregon recovers)
+CHAIN_GAMES = (401754571, 401756960, 401864518, 401752886, 401856679, 401628559, 401643775)
+
+
+@pytest.mark.parametrize("suffix", ["", "_naive"])
+@pytest.mark.parametrize(
+    "game_id", [pytest.param(g, marks=pytest.mark.xdist_group(f"cfb-timeout-{g}")) for g in CHAIN_GAMES]
+)
+def test_wp_after_is_the_next_snaps_wp_before(game_id, suffix):
+    """ACC-0222: a play's ``wp_after`` is the next real play's ``wp_before``, restated for this play's team, so
+    a game's WPA telescopes. On main 9-16% of these games' rows kept the model's own end state instead (ESPN's
+    end block: another spot or clock, a dead-ball row between), and an onside recovery kept it on purpose."""
+    frame = _frame(game_id).filter(pl.col("type.text") != "Timeout").sort("game_play_number")
+    team, wb = pl.col("start.pos_team.id"), pl.col(f"wp_before{suffix}")
+    board = pl.when(team.shift(-1) == team).then(wb.shift(-1)).otherwise(1 - wb.shift(-1))
+    gap = frame.select((pl.col(f"wp_after{suffix}") - board).abs().alias("gap"), "id").drop_nulls("gap")
+    assert gap.height >= frame.height - 1
+    off = gap.filter(pl.col("gap") > 1e-6)
+    assert off.height == 0, off.head(5).rows()
+    # a Timeout row is not a play: it hands over nothing (wp_after = wp_before, so its wpa is 0)
+    timeouts = _frame(game_id).filter(pl.col("type.text") == "Timeout")
+    moved = timeouts.filter((pl.col(f"wp_after{suffix}") - pl.col(f"wp_before{suffix}")).abs() > 1e-9)
+    assert moved.height == 0, moved.select("id", f"wp_before{suffix}", f"wp_after{suffix}").rows()
