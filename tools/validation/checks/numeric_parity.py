@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import math
+
 import polars as pl
 
 from sportsdataverse.validation.findings import CheckContext, Finding, Severity
@@ -96,7 +98,22 @@ def run(dataset: str, frame: pl.DataFrame, ctx: CheckContext) -> list[Finding]:
                     continue
                 corr = joined.select(pl.corr(pl.col(col), pl.col(rcol))).item()
                 floor = ctx.oracle.thresholds.get(col, 0.99)
-                if corr is not None and corr < floor:
+                if joined.height and (corr is None or math.isnan(corr)):
+                    # A constant or all-null column has no correlation; `nan < floor` is False,
+                    # so without this branch the column passed parity unchecked.
+                    findings.append(
+                        Finding(
+                            "numeric_parity",
+                            Severity.WARN,
+                            ctx.domain,
+                            dataset,
+                            f"{col!r} corr is undefined (constant or all-null column over "
+                            f"{joined.height} joined row(s)); parity not established",
+                            locator={"column": col, "oracle_column": oracle_col},
+                            needs_judgment=True,
+                        )
+                    )
+                elif corr is not None and corr < floor:
                     findings.append(
                         Finding(
                             "numeric_parity",

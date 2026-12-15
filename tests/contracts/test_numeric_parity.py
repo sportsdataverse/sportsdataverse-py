@@ -96,3 +96,28 @@ def test_oracle_corr_resolves_suffixed_column_under_asymmetric_map():
     ctx = CheckContext(domain="nfl", dataset="nfl_pbp", schema={}, join_keys=("game_id",), oracle=_FakeOracle())
     findings = numeric_parity.run("nfl_pbp", frame, ctx)
     assert [f for f in findings if f.locator.get("column") == "qb_epa"] == []
+
+
+def test_constant_column_undefined_corr_emits_warn():
+    # Real rows: nfl-data model_pbp_2024 vs the nflverse pbp cache, 2024_21_WAS_PHI plays 3703 / 3727 / 3751
+    # (three Encroachment no-plays at the WAS 1). Each side's wp is constant across the three, so the
+    # correlation is NaN, and `nan < floor` is False: before the guard this column passed parity unchecked.
+    keys = {"game_id": ["2024_21_WAS_PHI"] * 3, "play_id": [3703, 3727, 3751]}
+    frame = pl.DataFrame({**keys, "wp": [0.9680954217910767] * 3})
+
+    class _RealSliceOracle:
+        domain = "nfl"
+        column_map = {"wp": "wp"}
+        thresholds = {"wp": 0.99}
+
+        def reference_frame(self, dataset, keys_frame):
+            return pl.DataFrame({**keys, "wp": [0.9661435484886169] * 3})
+
+    ctx = CheckContext(
+        domain="nfl", dataset="nfl_model_pbp", schema={}, join_keys=("game_id", "play_id"), oracle=_RealSliceOracle()
+    )
+    findings = numeric_parity.run("nfl_model_pbp", frame, ctx)
+    undefined = [f for f in findings if "undefined" in f.message]
+    assert len(undefined) == 1
+    assert undefined[0].severity is Severity.WARN and undefined[0].needs_judgment is True
+    assert undefined[0].locator == {"column": "wp", "oracle_column": "wp"}
