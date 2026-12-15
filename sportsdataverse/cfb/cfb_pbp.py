@@ -7016,6 +7016,26 @@ class CFBPlayProcess(object):
                     )
                 )
                 .then(pl.lit("Fumble Recovery (Own) Touchdown"))
+                # An interception the offense got back and took in: "Stephen Calvert pass
+                # intercepted for a TD Lee Moses return for 15 yds for a TD Lee Moses fumbled,
+                # recovered by Liber Khaleb Coleman, return for 21 yds" (401013365). ESPN types it
+                # an interception return, so the passer's own team's seven landed as the
+                # defense's; ESPN's scorer (end.team, as scoringPlays[] credits it) is the snap
+                # team. The interception stays on the passer (int reads it from the text).
+                .when(
+                    (pl.col("scoringPlay") == True)  # noqa: E712
+                    & pl.col("type.text").is_in(
+                        [
+                            "Pass Interception Return",
+                            "Pass Interception Return Touchdown",
+                            "Interception Return",
+                            "Interception Return Touchdown",
+                        ]
+                    )
+                    & (pl.col("end.team.id").cast(pl.Int64) == pl.col("start.team.id").cast(pl.Int64))
+                    & pl.col("text").str.contains(r"(?i)intercept.*fumbl")
+                )
+                .then(pl.lit("Fumble Recovery (Own) Touchdown"))
                 .otherwise(pl.col("type.text"))
                 .alias("type.text"),
             )
@@ -7505,7 +7525,12 @@ class CFBPlayProcess(object):
                 .then(True)
                 .otherwise(False),
                 # --- Interceptions ------
-                int=pl.col("type.text").is_in(["Interception Return", "Interception Return Touchdown"]),
+                int=pl.col("type.text").is_in(["Interception Return", "Interception Return Touchdown"])
+                # an interception the offense fumbled back into its own touchdown (401013365)
+                | (
+                    (pl.col("type.text") == "Fumble Recovery (Own) Touchdown")
+                    & pl.col("text").str.contains(r"(?i)intercept")
+                ),
                 int_td=pl.col("type.text").is_in(["Interception Return Touchdown"]),
                 # --- Pass Completions, Attempts and Targets -------
                 # each type arm needs ``pass``: a run ``_type_espn_scored_rows`` retyped "Passing Touchdown"
