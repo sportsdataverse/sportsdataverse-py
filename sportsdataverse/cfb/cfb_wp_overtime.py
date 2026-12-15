@@ -151,21 +151,25 @@ def _f(x: npt.ArrayLike) -> np.ndarray:
 
 
 def ot_first_team(columns: Any, keys: Optional[list[str]] = None) -> pl.Expr:
-    """The team with the first snap of each overtime period (null in regulation).
+    """The team with the first possession of each overtime period (null in regulation).
+
+    It is the team of the period's first row that is a play (not a :data:`NOT_A_SNAP` row) and has a
+    team, whatever its down. ESPN files some overtime periods as scoring rows only, at down 0: a
+    ``Field Goal Good`` then the other team's winning touchdown (401634108), a two-point shootout's
+    attempts, or the summary rows ahead of the drives (401525464). Reading only downs 1-4 skipped the
+    field goal and named the touchdown's team first in 12 such 2022-25 periods, and left the period
+    with no first team in 26 more (2019-25).
 
     Args:
-        columns: The frame's column names (``start.down`` / ``type.text`` are used when
-            present).
+        columns: The frame's column names (``type.text`` is used when present).
         keys: Grouping columns; defaults to ``game_id`` (when present) and ``period``.
     """
     cols = set(columns)
     keys = keys or [c for c in ("game_id",) if c in cols] + ["period"]
-    snap = pl.lit(True)
-    if "start.down" in cols:
-        snap = snap & pl.col("start.down").is_between(1, 4)
+    play = pl.col("start.pos_team.id").is_not_null()
     if "type.text" in cols:
-        snap = snap & ~pl.col("type.text").is_in(NOT_A_SNAP).fill_null(False)
-    return pl.col("start.pos_team.id").filter(snap).first().over(keys)
+        play = play & ~pl.col("type.text").is_in(NOT_A_SNAP).fill_null(False)
+    return pl.col("start.pos_team.id").filter(play).first().over(keys)
 
 
 def ot_first_scored(columns: Any, keys: Optional[list[str]] = None, inclusive: bool = False) -> pl.Expr:
@@ -175,7 +179,7 @@ def ot_first_scored(columns: Any, keys: Optional[list[str]] = None, inclusive: b
     :func:`ot_first_team`. Rows must be in play order within each group.
 
     Args:
-        columns: The frame's column names (``start.down`` / ``type.text`` are used when present).
+        columns: The frame's column names (``type.text`` is used when present).
         keys: Grouping columns; defaults to ``game_id`` (when present) and ``period``.
         inclusive: Count this row's own score too (an end state).
 
