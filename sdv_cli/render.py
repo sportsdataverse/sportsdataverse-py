@@ -44,7 +44,7 @@ def _facts(rows: Iterable[tuple[str, Any]]) -> Table:
     grid.add_column(overflow="fold")
     for label, value in rows:
         if value not in (None, "", []):
-            grid.add_row(label, value if isinstance(value, Text) else str(value))
+            grid.add_row(label, value if isinstance(value, Text) else Text(str(value)))
     return grid
 
 
@@ -220,3 +220,147 @@ def miss(what: str, name: str, suggestions: Sequence[str]) -> Text:
 
 def _table(title: str) -> Table:
     return Table(title=title, title_justify="left", title_style="dim", header_style="bold", box=box.SIMPLE_HEAD)
+
+
+def _cell(value: Any) -> str:
+    if value is None:
+        return "—"
+    if isinstance(value, float):
+        return f"{value:.4g}"
+    return str(value)
+
+
+def _plain(value: Any) -> Text:
+    """A cell as literal text: index and data strings such as ``list[int]`` are not Rich markup."""
+    return Text("" if value is None else str(value))
+
+
+def frame_table(df: Any, rows: int, max_cols: int = 12) -> RenderableType:
+    """A polars DataFrame as a preview table, captioned with its shape and what was left out.
+
+    Args:
+        df: The frame.
+        rows: Most rows to show.
+        max_cols: Most columns to show, from the left.
+
+    Returns:
+        A Rich table.
+    """
+    head = df.head(rows)
+    shown = head.columns[:max_cols]
+    table = _table(f"{df.height:,} rows x {df.width:,} columns")
+    for name in shown:
+        dtype = head.schema[name]
+        table.add_column(Text.assemble((str(name), "bold"), (f"\n{dtype}", "dim")), no_wrap=True, max_width=24)
+    for row in head.select(shown).iter_rows():
+        table.add_row(*(Text(_cell(v)) for v in row))
+    notes = []
+    if df.height > rows:
+        notes.append(f"first {rows} of {df.height:,} rows")
+    if df.width > len(shown):
+        notes.append(f"{df.width - len(shown)} more columns not shown")
+    if notes:
+        table.caption = "; ".join(notes) + "; --format csv/json/ndjson/parquet writes everything"
+    return table
+
+
+def search_hits(rows: Sequence[Mapping[str, Any]], query: str, op: str) -> RenderableType:
+    """sdv-docs search hits as a table.
+
+    Args:
+        rows: Index search rows (kind, name, league, lang, title).
+        query: The words searched, for the title.
+        op: ``AND`` when every word matched, ``OR`` when the search fell back to any word.
+
+    Returns:
+        A Rich table.
+    """
+    note = "" if op == "AND" else " (no hit had every word; showing hits with any of them)"
+    table = _table(f"{len(rows)} hits for {query!r}{note}")
+    for col in ("kind", "name", "league", "lang", "summary"):
+        table.add_column(col, overflow="fold", style="bold cyan" if col == "name" else None)
+    for r in rows:
+        table.add_row(*(_plain(r[k]) for k in ("kind", "name", "league", "lang", "title")))
+    return table
+
+
+def function_doc(
+    fn: Mapping[str, Any],
+    params: Sequence[Mapping[str, Any]],
+    columns: Sequence[Mapping[str, Any]],
+    equivalents: Sequence[Mapping[str, Any]],
+) -> RenderableType:
+    """One function from the sdv-docs index.
+
+    Args:
+        fn: The ``functions`` row.
+        params: Its ``params`` rows.
+        columns: Its returns-table ``columns`` rows.
+        equivalents: Its R or Python twins.
+
+    Returns:
+        The signature, summary, facts, a parameters table, a returns table and the twins.
+    """
+    parts: List[RenderableType] = [
+        Text(fn["signature"] or fn["name"], style="bold cyan"),
+        _plain(fn["summary"]),
+        _facts(
+            [("package", fn["package"]), ("module", fn["module"]), ("league", fn["league"]), ("docs", fn["doc_url"])]
+        ),
+    ]
+    if params:
+        table = _table("parameters")
+        for col in ("name", "type", "default", "description"):
+            table.add_column(col, overflow="fold")
+        for p in params:
+            name = Text(p["name"], style="bold" if p["required"] else "")
+            default = None if p["required"] else p["default_value"]
+            table.add_row(name, _plain(p["type"]), _plain(default), _plain(p["description"]))
+        parts.append(table)
+    if columns:
+        table = _table(f"returns ({len(columns)} columns)")
+        for col in ("section", "column", "type", "description"):
+            table.add_column(col, overflow="fold")
+        for c in columns:
+            table.add_row(*(_plain(c[k]) for k in ("section", "name", "type", "description")))
+        parts.append(table)
+    if equivalents:
+        twins = " · ".join(f"{e['r_package']}::{e['r_function']} ({e['match']})" for e in equivalents)
+        parts.append(Text.assemble(("R: ", "dim"), twins))
+    return Group(*parts)
+
+
+def column_hits(rows: Sequence[Mapping[str, Any]], column: str) -> Table:
+    """Which functions return a column with this name.
+
+    Args:
+        rows: ``columns_named`` rows.
+        column: The column searched, for the title.
+
+    Returns:
+        A Rich table.
+    """
+    table = _table(f"{len(rows)} functions return a column named {column!r}")
+    for col in ("function", "league", "section", "type", "description"):
+        table.add_column(col, overflow="fold", style="bold cyan" if col == "function" else None)
+    for r in rows:
+        table.add_row(*(_plain(r[k]) for k in ("function", "league", "section", "type", "description")))
+    return table
+
+
+def checks_table(checks: Sequence[tuple[str, bool, str]]) -> Table:
+    """``sdv doctor``: one row per check, a green tick or a red cross, and the detail.
+
+    Args:
+        checks: ``(name, ok, detail)`` per check.
+
+    Returns:
+        A Rich table.
+    """
+    table = _table("sdv doctor")
+    table.add_column("", width=1)
+    table.add_column("check")
+    table.add_column("detail", overflow="fold")
+    for name, ok, detail in checks:
+        table.add_row(Text("✓", style="green") if ok else Text("✗", style="bold red"), _plain(name), _plain(detail))
+    return table

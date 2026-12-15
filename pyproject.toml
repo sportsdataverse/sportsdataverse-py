@@ -1158,6 +1158,8 @@ files = [
     "sdv_cli/app.py",
     "sdv_cli/commands.py",
     "sdv_cli/render.py",
+    "sdv_cli/emit.py",
+    "sdv_cli/library.py",
     # 4.4
     "sportsdataverse/providers/cbs/cbs_napi_runtime.py",
     "tools/models/mbb_prediction/fit_pregame_calibration.py",
