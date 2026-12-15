@@ -26,11 +26,59 @@ def test_run_dataset_aggregates_findings(monkeypatch):
     assert any(d["check"] == "schema_contract" and d["severity"] == "error" for d in out)
 
 
+def test_run_dataset_runs_only_the_named_checks(monkeypatch):
+    """``checks`` restricts the run: the bad join-key dtype goes unreported when schema_contract is not named."""
+    frame = pl.DataFrame({"game_id": ["1", "2"], "epa": [0.1, 0.2]})
+    ctx = CheckContext(
+        domain="nfl",
+        dataset="nfl_pbp",
+        schema={"game_id": "Int64", "epa": "Float64"},
+        required_columns=("game_id",),
+        join_keys=("game_id",),
+    )
+    monkeypatch.setattr(registry, "resolve", lambda dataset, release=None: (frame, ctx))
+    out = cli.run_dataset("nfl_pbp", checks=["boxscore_parity", "boxscore_parity_player"])
+    assert not any(d["check"] == "schema_contract" for d in out)
+
+
+def test_run_dataset_rejects_an_unknown_check():
+    import pytest
+
+    with pytest.raises(ValueError, match="boxscore_parity_cfb"):
+        cli.run_dataset("cfb_pbp", checks=["boxscore_parity_cfb"])
+
+
+def test_main_passes_checks_through(monkeypatch):
+    seen = {}
+
+    def fake(dataset, release=None, checks=None):
+        seen["checks"] = checks
+        return []
+
+    monkeypatch.setattr(cli, "run_dataset", fake)
+    assert (
+        cli.main(["run", "--dataset", "cfb_pbp", "--checks", "boxscore_parity, boxscore_parity_player", "--json"]) == 0
+    )
+    assert seen["checks"] == ["boxscore_parity", "boxscore_parity_player"]
+
+
+def test_the_cron_runs_cfb_pbp_parity_and_gates_its_warns():
+    """cfb_pbp's parity findings are WARNs, so the drift issue must gate them by name (ACC-2026-0290)."""
+    from pathlib import Path
+
+    cron = Path(".github/workflows/validation-cron.yml").read_text(encoding="utf-8")
+    assert "--checks boxscore_parity,boxscore_parity_player" in cron
+    assert "'cfb_pbp']" in cron
+    assert "'boxscore_parity', 'boxscore_parity_player'" in cron
+
+
 def test_main_returns_1_on_error(monkeypatch):
     monkeypatch.setattr(
         cli,
         "run_dataset",
-        lambda dataset, release=None: [{"severity": "error", "check": "x", "dataset": "d", "message": "m"}],
+        lambda dataset, release=None, checks=None: [
+            {"severity": "error", "check": "x", "dataset": "d", "message": "m"}
+        ],
     )
     assert cli.main(["run", "--dataset", "nfl_pbp", "--json"]) == 1
 
@@ -39,7 +87,7 @@ def test_main_returns_0_when_no_errors(monkeypatch):
     monkeypatch.setattr(
         cli,
         "run_dataset",
-        lambda dataset, release=None: [{"severity": "warn", "check": "x", "dataset": "d", "message": "m"}],
+        lambda dataset, release=None, checks=None: [{"severity": "warn", "check": "x", "dataset": "d", "message": "m"}],
     )
     assert cli.main(["run", "--dataset", "nfl_pbp", "--json"]) == 0
 
