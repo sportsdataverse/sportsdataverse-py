@@ -299,6 +299,11 @@ jobs:
             // failure abort the aggregation.
             const datasets = ['cfb_model_pbp', 'nfl_model_pbp', 'nfl_espn_adv_team'];
             const allFindings = {};
+            // ERRORs gate every dataset. A few checks report WARN by design but
+            // must still surface: a parity regression or a run that did not
+            // happen would otherwise read as "drift resolved".
+            const GATED_WARN = new Set(['boxscore_parity_nfl', 'run_skipped']);
+            const gating = f => f && (f.severity === 'error' || (f.severity === 'warn' && GATED_WARN.has(f.check)));
             let anyError = false;
             for (const ds of datasets) {
               const path = `findings_${ds}.json`;
@@ -323,7 +328,7 @@ jobs:
                 core.warning(`Could not parse ${path} (${e.message}) — treating ${ds} as no findings.`);
               }
               allFindings[ds] = findings;
-              if (findings.some(f => f && f.severity === 'error')) {
+              if (findings.some(gating)) {
                 anyError = true;
               }
             }
@@ -343,7 +348,7 @@ jobs:
                   owner: context.repo.owner,
                   repo:  context.repo.repo,
                   issue_number: issue.number,
-                  body: `Validation cron on **${today}** found no ERROR findings — drift resolved.\n\nRun: ${runUrl}`,
+                  body: `Validation cron on **${today}** found no gating findings — drift resolved.\n\nRun: ${runUrl}`,
                 });
                 await github.rest.issues.update({
                   owner: context.repo.owner,
@@ -364,9 +369,9 @@ jobs:
               ``,
             ];
             for (const [ds, findings] of Object.entries(allFindings)) {
-              const errors = findings.filter(f => f.severity === 'error');
+              const errors = findings.filter(gating);
               if (errors.length === 0) continue;
-              lines.push(`## \`${ds}\` — ${errors.length} ERROR finding(s)`);
+              lines.push(`## \`${ds}\` — ${errors.length} gating finding(s) (ERROR, or a gated WARN)`);
               lines.push('');
               lines.push('| check | message |');
               lines.push('|---|---|');

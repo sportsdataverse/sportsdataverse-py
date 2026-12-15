@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 
 from tools.validation.checks import pbp_integrity
-from tools.validation.checks._refresh_guard import lower_is_worse, write_guarded
+from tools.validation.checks._refresh_guard import lower_is_worse, parse_accept, write_guarded
 
 
 def test_a_lower_floor_is_refused_until_accepted(tmp_path):
@@ -42,3 +42,24 @@ def test_held_ceilings_survive_a_refresh():
     grown = json.loads(json.dumps(committed))
     grown["games"]["2026"] = 1846
     assert not pbp_integrity.ceiling_rose(committed, grown)(("ceilings", "down_skips", "2026"), 464, 928)
+
+
+def test_accepting_named_paths_still_refuses_the_rest(tmp_path):
+    path = tmp_path / "floors.json"
+    path.write_text(json.dumps({"ceilings": {"down_skips": {"2026": 464}, "garbled": {"2026": 5}}}))
+    worse = lambda p, o, n: n > o  # noqa: E731
+    new = {"ceilings": {"down_skips": {"2026": 723}, "garbled": {"2026": 6}}}
+    assert write_guarded(path, new, worse, accept_worse=("ceilings/garbled",)) == 3
+    assert write_guarded(path, new, worse, accept_worse=("ceilings/garbled", "ceilings/down_skips")) == 0
+
+
+def test_a_nan_floor_is_worse(tmp_path):
+    path = tmp_path / "floors.json"
+    path.write_text(json.dumps({"floors": {"rush": {"2024": 90.0}}}))
+    assert write_guarded(path, {"floors": {"rush": {"2024": float("nan")}}}, lower_is_worse, accept_worse=False) == 3
+
+
+def test_parse_accept():
+    assert parse_accept(["--refresh", "x"]) == (["--refresh", "x"], False)
+    assert parse_accept(["--accept-worse", "--refresh", "x"]) == (["--refresh", "x"], True)
+    assert parse_accept(["--accept-worse=a/b,c", "--refresh", "x"]) == (["--refresh", "x"], ("a/b", "c"))

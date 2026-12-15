@@ -24,7 +24,8 @@ Refresh the floors with::
 only after confirming a parity CHANGE is an improvement.
 
 A refresh that would lower or remove a committed value is refused until rerun
-with ``--accept-worse``; explain each one in the commit that lands the file.
+with ``--accept-worse`` (or ``--accept-worse=PATH[,PATH]`` for named values only);
+explain each one in the commit that lands the file.
 """
 
 from __future__ import annotations
@@ -36,7 +37,7 @@ from pathlib import Path
 
 import polars as pl
 
-from tools.validation.checks._refresh_guard import lower_is_worse, write_guarded
+from tools.validation.checks._refresh_guard import lower_is_worse, parse_accept, write_guarded
 from sportsdataverse.validation.findings import CheckContext, Finding, Severity
 
 _FLOOR_DIR = Path(__file__).parent / "parity_floors"
@@ -528,7 +529,7 @@ def run(dataset: str, frame: pl.DataFrame, ctx: CheckContext) -> list[Finding]:
     return findings
 
 
-def _refresh(dataset: str, *, accept_worse: bool = False) -> int:
+def _refresh(dataset: str, *, accept_worse: bool | tuple[str, ...] = False) -> int:
     from tools.validation.registry import resolve
 
     frame, _ = resolve(dataset)
@@ -553,8 +554,7 @@ if __name__ == "__main__":
     import sys
 
     args = sys.argv[1:]
-    accept = "--accept-worse" in args
-    args = [a for a in args if a != "--accept-worse"]
+    args, accept = parse_accept(args)
     if len(args) == 2 and args[0] == "--refresh":
         sys.exit(_refresh(args[1], accept_worse=accept))
     print(__doc__)

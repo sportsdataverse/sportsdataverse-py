@@ -337,7 +337,8 @@ def run(dataset: str, frame: pl.DataFrame, ctx: CheckContext) -> list[Finding]:
     dataset, missing floors, required columns or ESPN team box return one INFO
     finding naming what is missing (a skip must not read as a clean run), and a
     floor whose grade could not be measured for a season present in ``frame``
-    (say ``adv_passing`` is absent) is a WARN, not a silent pass.
+    (say ``adv_passing`` is absent) is a WARN, not a silent pass; so is a floor
+    season after the frame's first season that has no rows at all.
 
     Args:
         dataset: Registered dataset name; only ``nfl_espn_adv_team`` is graded.
@@ -378,6 +379,19 @@ def run(dataset: str, frame: pl.DataFrame, ctx: CheckContext) -> list[Finding]:
     seasons = {str(s) for s in frame.get_column("season").unique().to_list()}
     got = {(r["reference"], r["stat"], str(r["season"])): r for r in measured.to_dicts()}
     findings: list[Finding] = []
+    # A floor season inside the frame's span but absent from it (its adv_team
+    # file vanished) would otherwise go ungraded without a word.
+    floored = {s for m in _METRICS for st in floors.get(m, {}).values() for by in st.values() for s in by}
+    first = min(int(s) for s in seasons)
+    for season in sorted(s for s in floored - seasons if int(s) >= first):
+        findings.append(
+            finding(
+                Severity.WARN,
+                f"GoP box parity not graded in {season}: the season has floors but no adv_team rows",
+                locator={"season": int(season)},
+                needs_judgment=True,
+            )
+        )
     for metric, col in _METRICS.items():
         for ref, stats in sorted(floors.get(metric, {}).items()):
             for stat, by_season in sorted(stats.items()):
@@ -437,7 +451,7 @@ def _extract(first: int, last: int) -> int:
     return 0
 
 
-def _refresh(*, accept_worse: bool = False) -> int:
+def _refresh(*, accept_worse: bool | tuple[str, ...] = False) -> int:
     from tools.validation.registry import resolve
 
     frame, _ = resolve(DATASET)
@@ -481,9 +495,18 @@ def main(argv: list[str] | None = None) -> int:
     g = ap.add_mutually_exclusive_group(required=True)
     g.add_argument("--extract-oracle", nargs=2, type=int, metavar=("FIRST", "LAST"))
     g.add_argument("--refresh", action="store_true")
-    ap.add_argument("--accept-worse", action="store_true", help="write floors even where they fell (explain each)")
+    ap.add_argument(
+        "--accept-worse",
+        nargs="?",
+        const="",
+        metavar="PATH[,PATH]",
+        help="write floors even where they fell, all of them or only those under the named paths (explain each)",
+    )
     args = ap.parse_args(argv)
-    return _extract(*args.extract_oracle) if args.extract_oracle else _refresh(accept_worse=args.accept_worse)
+    if args.extract_oracle:
+        return _extract(*args.extract_oracle)
+    accept = args.accept_worse
+    return _refresh(accept_worse=False if accept is None else (True if accept == "" else tuple(accept.split(","))))
 
 
 if __name__ == "__main__":

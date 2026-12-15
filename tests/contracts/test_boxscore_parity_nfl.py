@@ -192,3 +192,20 @@ def test_join_key_dtype_mismatch_raises(wired):
     gop = bpn.gop_box(_adv()).with_columns(pl.col("team_id").cast(pl.String))
     with pytest.raises(TypeError, match="team_id"):
         bpn.measure(gop, bpn.espn_box([2024]), None)
+
+
+def test_a_floor_season_missing_from_the_frame_warns(wired):
+    """2025 has floors but its adv_team file is gone: say so (2023 predates the frame)."""
+    floors = {"exact": {"espn": {"rushes": {"2023": 90.0, "2024": 0.0, "2025": 90.0}}}, "joined": {}}
+    wired(_team_box(), floors=floors)
+    findings = bpn.run(bpn.DATASET, _adv(), _ctx())
+    assert [(f.severity, f.locator.get("season")) for f in findings] == [(Severity.WARN, 2025)]
+
+
+def test_the_cron_opens_an_issue_on_this_checks_warns():
+    """The drift issue opens on ERRORs; this check only WARNs, so it must be gated by name."""
+    from pathlib import Path
+
+    cron = Path(".github/workflows/validation-cron.yml").read_text(encoding="utf-8")
+    assert "GATED_WARN = new Set(['boxscore_parity_nfl', 'run_skipped'])" in cron
+    assert "findings.some(gating)" in cron
