@@ -426,7 +426,7 @@ ESPN restarts the week number at 1 for the postseason, so week <= N alone pulls 
 | `kickoff_return_player_name` | String | Name of the player returning the kickoff, when the play was returned. |
 | `punt_return_player_name` | String | Name of the player returning the punt, when the punt was returned. |
 | `lateral_play` | Boolean | True when the play's text names a lateral ("lateral to ...", "laterals back to ...", 2004's "took lateral"); 2017-20 texts never name one. |
-| `lateral_player_name` | String | The first player to take a lateral on the play, from its text; null when there is no lateral or the text names a placeholder ("N/A", "Team", a team abbreviation). nflfastR's lateral_receiver. |
+| `lateral_player_name` | String | The first player to take a lateral on the play, as the text names him (nflfastR's lateral_receiver); null when there is no lateral or no name was read. |
 | `xp_attempt` | Boolean | Whether an extra-point kick was attempted on the play. |
 | `xp_made` | Boolean | Whether the extra-point kick was successful. |
 | `xp_kicker_player_name` | String | Name of the kicker attempting the extra point. |
@@ -487,7 +487,7 @@ ESPN restarts the week number at 1 for the postseason, so week <= N alone pulls 
 | `penalty_yards_net` | Int64 | Net yardage assessed for the penalty, signed relative to the possession team (observed -25 to 25). |
 | `penalty_team_id` | Int64 | Team id of the side that committed the penalty. |
 | `two_point_attempt` | Boolean | True on the offense's two-point try, counted once: its own try row, else the touchdown row it is folded into, else a "Defensive 2pt Conversion" row that names it. A kick returned for two, or a try a penalty wiped out, is not one. |
-| `two_point_pass` | Boolean | True on a two-point try ESPN types as a pass (the row type, then pointAfterAttempt.text), else whose own words describe a pass or an interception. |
+| `two_point_pass` | Boolean | True on a two-point try ESPN types as a pass (its row type or pointAfterAttempt.text), else whose own words describe a pass or an interception. |
 | `two_point_rush` | Boolean | True on a two-point try ESPN types as a rush, else whose own words describe a run; a try that names neither is False in both two_point_pass and two_point_rush. |
 | `new_down` | Int64 | Down after the play, including any penalty enforcement. |
 | `new_distance` | Int64 | Distance to go after the play, including any penalty enforcement. |

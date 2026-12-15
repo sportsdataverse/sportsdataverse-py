@@ -1638,10 +1638,10 @@ SCHEMAS: dict[str, dict[str, pl.DataType]] = {
         "matchup_ftm": pl.Float64,
         "matchup_fta": pl.Float64,
         "sfl": pl.Float64,
+        "matchup_time_sec": pl.Float64,
         "season": pl.Int64,
         "season_type": pl.String,
         "per_mode": pl.String,
-        "matchup_time_sec": pl.Float64,
     },
     "autodoc/nba/load_nba_stats_matchups_rollup": {
         "season_id": pl.String,

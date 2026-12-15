@@ -114,7 +114,7 @@ def test_matchups_are_regular_season_only_and_rollup_takes_both(urls):
 def test_draft_combine_tables(fn, stem, urls):
     out = fn(2024)
     assert urls == [BASE + f"nba_stats_draft_combine/{stem}_2025.parquet"]
-    assert out.columns == ["player_id", "season"], "a combine file has no season_type / per_mode to stamp"
+    assert sorted(out.columns) == ["player_id", "season"], "a combine file has no season_type / per_mode to stamp"
 
 
 @pytest.mark.parametrize(
@@ -163,6 +163,20 @@ def test_per_mode_dtype_drift_unions_to_the_supertype(monkeypatch):
     out = x.load_nba_stats_matchups(2024)
     assert out.schema["matchup_min"] == pl.String
     assert out.schema["matchup_fgm"] == pl.Float64
+
+
+@pytest.mark.parametrize("per_mode", ["totals", None])
+def test_columns_come_back_in_the_documented_order(monkeypatch, per_mode):
+    # The published hustle player totals files store box_outs after box_out_player_rebs; pergame files
+    # store it in the documented place. Whichever file is read first, the documented order wins.
+    def fake(url, *args, **kwargs):
+        if "totals" in url:
+            return pl.DataFrame({"player_id": [1], "box_out_player_rebs": [2], "box_outs": [3], "extra": [1]})
+        return pl.DataFrame({"player_id": [1], "box_outs": [3.5], "box_out_player_rebs": [2.5], "extra": [1]})
+
+    monkeypatch.setattr(x, "_read_release_parquet", fake)
+    out = x.load_nba_stats_hustle_player(2024, season_type="regular-season", per_mode=per_mode)
+    assert out.columns == ["player_id", "box_outs", "box_out_player_rebs", "season", "season_type", "per_mode", "extra"]
 
 
 def test_no_published_season_returns_an_empty_frame_and_pandas_round_trips(monkeypatch):

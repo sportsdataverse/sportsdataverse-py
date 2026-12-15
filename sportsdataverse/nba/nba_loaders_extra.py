@@ -348,6 +348,14 @@ def _load_season_assets(
     # diagonal_relaxed: per-season (and per-mode) column sets and dtypes drift --
     # union columns, null-fill gaps, widen to the common supertype.
     out = pl.concat(frames, how="diagonal_relaxed") if frames else pl.DataFrame()
+    # The concat keeps the first file's column order, and files of one tag can differ (the hustle player
+    # ``totals`` files put box_outs after box_out_player_rebs): return the documented order, undocumented
+    # columns last, as hoopR's loaders do.
+    from sportsdataverse._returns_schemas import SCHEMAS
+
+    documented = [c for c in SCHEMAS.get(f"autodoc/nba/{fn_name}", {}) if c in out.columns]
+    if documented:
+        out = out.select(documented + [c for c in out.columns if c not in documented])
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -588,8 +596,9 @@ def load_nba_stats_matchups(
 
     Reads ``leagueseasonmatchups_regular-season_{per_mode}_{END year}.parquet``
     from ``nba_stats_matchups``: one row per (offensive player, defensive player)
-    pair. The tag publishes this table for the regular season only; the
-    position roll-up lives in :func:`load_nba_stats_matchups_rollup`.
+    pair. It reads the regular-season files only (the tag also has
+    ``leagueseasonmatchups_playoffs_*`` files); the position roll-up lives in
+    :func:`load_nba_stats_matchups_rollup`.
 
     Args:
         seasons (int | Iterable[int]): Season START year(s), e.g. ``2024`` for
@@ -598,8 +607,9 @@ def load_nba_stats_matchups(
         per_mode (str | Iterable[str] | None): ``"pergame"`` and/or ``"totals"``;
             ``None`` reads both. ``matchup_min`` is ``"MM:SS"`` text in
             ``totals`` files and decimal minutes in ``pergame`` files, so reading
-            both makes it String; counting columns widen to Float64. Pass one
-            ``per_mode`` to keep the native dtypes.
+            both makes it String; counting columns (Int64 in ``totals`` files
+            through 2025-26, Float64 in 2026-27 and in ``pergame`` files) widen
+            to Float64. Pass one ``per_mode`` to keep the native dtypes.
         return_as_pandas (bool): If True, returns a pandas dataframe. If False,
             returns a polars dataframe.
 

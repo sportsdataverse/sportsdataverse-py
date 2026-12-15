@@ -10,3 +10,9 @@
 - **CFB:** `load_cfb_pbp` documents the seven columns the republished `espn_cfb_pbp` release added:
   `lateral_play`, `lateral_player_id`, `lateral_player_name`, `qb_epa`, `two_point_attempt`,
   `two_point_pass` and `two_point_rush`. (#1671)
+- **CFB:** `load_cfb_pbp` returns the seven new columns in their documented dtypes on every season
+  (`lateral_player_name` is an all-null column in the 2017-20 assets, so it came back as `Null`). (#1671)
+- **NBA:** the multi-file release loaders (`load_nba_stats_hustle_*`, `_synergy`, `_matchups*`) return the
+  documented column order: the hustle player `totals` files put `box_outs` after `box_out_player_rebs`. (#1671)
+- **NBA:** `load_nba_stats_matchups` documents `matchup_time_sec` (in every `totals` file), the 2026-27
+  totals file's Float64 counts, and the tag's playoff files the loader does not read. (#1671)
