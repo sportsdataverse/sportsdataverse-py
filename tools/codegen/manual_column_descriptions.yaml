@@ -91692,7 +91692,7 @@ nfl_team_week_profile:
   season: Season of the game.
   week: Week of the game (nflverse numbering; the postseason continues the count).
   season_type: nflverse season type, 'REG' or 'POST'.
-  game_id: nflverse game id.
+  game_id: The nflverse game id, e.g. '2024_01_BAL_KC' (season, week, away team, home team).
   team: Team the row describes (nflverse abbreviation).
   opponent: The team it played in this game.
   side: '''off'': the team''s offense; ''def'': what its defense allowed (the opponent''s offense in the same game).'

@@ -763,7 +763,7 @@ One row per (game, team, side), sorted by `season`, `week`, `game_id`, `side`, `
 | `season` | Int64 | Season of the game. |
 | `week` | Int64 | Week of the game (nflverse numbering; the postseason continues the count). |
 | `season_type` | String | nflverse season type, 'REG' or 'POST'. |
-| `game_id` | String | nflverse game id. |
+| `game_id` | String | The nflverse game id, e.g. '2024_01_BAL_KC' (season, week, away team, home team). |
 | `team` | String | Team the row describes (nflverse abbreviation). |
 | `opponent` | String | The team it played in this game. |
 | `side` | String | 'off': the team's offense; 'def': what its defense allowed (the opponent's offense in the same game). |
