@@ -136,6 +136,42 @@ def test_season_qbr_defaults_to_a_group(monkeypatch, prefix, slug, group):
     assert frame.columns == _columns("season_qbr")
 
 
+def test_season_qbr_group_default_is_set_only_for_nfl_and_cfb():
+    """``league_defaults`` reaches only nfl / cfb: the endpoint's own default stays None (no group segment), so a
+    football league added later (cfl, ufl and xfl carry no football scope today) requests the bare route."""
+    cfg = spec.load_leagues(generate.ENDPOINTS / "leagues.yaml")
+    params = spec.load_parameters(generate.ENDPOINTS / "parameters.yaml")
+    apis = [spec.load_espn_api(generate.ENDPOINTS / f"{a}.yaml", params) for a in generate.ESPN_APIS]
+    (ep,) = [e for a in apis for e in a.endpoints if e.short == "season_qbr"]
+    assert next(p for p in ep.path_params if p.python_name == "group_id").default is None
+    defaults = {}
+    for lg in cfg.leagues:
+        for v in generate._espn_league_views(lg, apis, cfg.hosts):
+            if v.short == "season_qbr":
+                defaults[lg.prefix] = next(p for p in v.path_params if p.python_name == "group_id").default
+    assert defaults == {"nfl": 9, "cfb": 80}
+    for prefix in ("cfl", "ufl", "xfl"):
+        assert not hasattr(_module(prefix), f"espn_{prefix}_season_qbr")
+
+
+def test_season_qbr_week_parses_one_row_per_passer_and_stat(monkeypatch):
+    payload = _capture("season_qbr_week_nfl")
+    seen, frame = _call(monkeypatch, "nfl", "espn_nfl_season_qbr_week", payload, season=2024, week=1)
+    assert seen["url"] == f"{_CORE}/football/leagues/nfl/seasons/2024/types/2/weeks/1/qbr/0"
+    assert seen["params"] == {"limit": 500}
+    assert frame["athlete_id"].n_unique() == payload["count"] == len(payload["items"])
+    assert frame.filter(frame["stat_name"] == "qbr").height == payload["count"]
+    assert frame.columns == _columns("season_qbr_week")
+
+
+def test_season_qbr_warns_on_a_short_page():
+    from sportsdataverse._common_espn_parsers import parse_season_qbr
+
+    page = dict(_capture("season_qbr_nfl"), pageCount=2, pageIndex=1)
+    with pytest.warns(UserWarning, match="page 1 of 2"):
+        parse_season_qbr(page)
+
+
 def test_player_vs_player_reads_a_batter_pitcher_split(monkeypatch):
     payload = _capture("athlete_vs_athlete_mlb")
     seen, frame = _call(monkeypatch, "mlb", "espn_mlb_player_vs_player", payload, athlete_id=39832, opp_id=32081)
@@ -168,6 +204,17 @@ def test_player_bio_returns_team_history_and_awards(monkeypatch):
         ("espn_nba_player_info", {"athlete_id": 1966}),
     ],
 )
-def test_dead_routes_warn(monkeypatch, fn, kwargs):
-    with pytest.warns(DeprecationWarning, match=rf"{fn} is deprecated and will be removed in 0\.4\.0.*2026-12-15"):
-        _call(monkeypatch, "nba", fn, {}, return_parsed=False, **kwargs)
+def test_dead_routes_warn_before_they_request(monkeypatch, fn, kwargs):
+    """The repo's deprecation policy (spec.Endpoint.deprecated): warn, then still request. The warning comes first,
+    so a caller sees it even when the dead route then raises."""
+    mod = _module("nba")
+
+    def requested(*_a, **_kw):
+        raise RuntimeError("requested")
+
+    monkeypatch.setattr(mod, "_get", requested)
+    with (
+        pytest.warns(DeprecationWarning, match=rf"{fn} is deprecated and will be removed in 0\.4\.0.*2026-12-15"),
+        pytest.raises(RuntimeError, match="requested"),
+    ):
+        getattr(mod, fn)(return_parsed=False, **kwargs)

@@ -1801,7 +1801,12 @@ endpoints:
     type: int
     required: false
     default: 0
-  parser: parse_items
+  extra_params:
+  - name: limit
+    query_key: limit
+    type: int
+    default: 500
+  parser: parse_season_qbr
   example_args:
     season: 2024
     week: 1

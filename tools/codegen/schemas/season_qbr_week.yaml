@@ -1,30 +1,30 @@
 schema: season_qbr_week
 kind: dataframe
 columns:
-- name: athlete_$ref
-  type: character
-  description: ''
-- name: season_$ref
-  type: character
-  description: ''
-- name: splits_abbreviation
-  type: character
-  description: ''
-- name: splits_categories
-  type: character
-  description: ''
-- name: splits_id
+- name: athlete_id
   type: integer
   description: ''
-- name: splits_name
-  type: character
-  description: ''
-- name: team_$ref
-  type: character
-  description: ''
-- name: count
+- name: team_id
   type: integer
   description: ''
-- name: page_count
-  type: integer
+- name: split_name
+  type: character
+  description: ''
+- name: category_name
+  type: character
+  description: ''
+- name: stat_name
+  type: character
+  description: ''
+- name: stat_abbreviation
+  type: character
+  description: ''
+- name: stat_value
+  type: double
+  description: ''
+- name: stat_display_value
+  type: character
+  description: ''
+- name: stat_description
+  type: character
   description: ''

@@ -6422,6 +6422,7 @@ def espn_cfb_season_qbr_week(
     week: Union[int, str],
     season_type: Optional[Union[int, str]] = 2,
     split: Optional[int] = 0,
+    limit: Optional[int] = 500,
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
@@ -6432,14 +6433,15 @@ def espn_cfb_season_qbr_week(
     Bound to sport='football', league='college-football'.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/seasons/{season}/types/{season_type}/weeks/{week}/qbr/{split}``
-    Example URL: https://sports.core.api.espn.com/v2/sports/football/leagues/college-football/seasons/2024/types/2/weeks/1/qbr/0
+    Example URL: https://sports.core.api.espn.com/v2/sports/football/leagues/college-football/seasons/2024/types/2/weeks/1/qbr/0?limit=500
 
     Args:
         season: season path parameter.
         week: week path parameter.
         season_type: season_type path parameter.
         split: split path parameter.
-        return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
+        limit: Maximum number of items to return.
+        return_parsed: parse the payload through parse_season_qbr -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
 
     Returns:
@@ -6458,7 +6460,9 @@ def espn_cfb_season_qbr_week(
     """
     _caller_params = kwargs.pop("params", None) or {}
     _check_kwargs("espn_cfb_season_qbr_week", kwargs)
-    _params = {}
+    _params = {
+        "limit": limit,
+    }
     _params.update(_caller_params)
     raw = _get(
         f"https://sports.core.api.espn.com/v2/sports/football/leagues/college-football/seasons/{_path_seg(season)}/types/{_path_seg(season_type)}/weeks/{_path_seg(week)}/qbr/{_path_seg(split)}",
@@ -6466,7 +6470,7 @@ def espn_cfb_season_qbr_week(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas, documented_table="season_qbr_week")
+        return parse_season_qbr(raw, return_as_pandas=return_as_pandas)
     return raw
 
 
