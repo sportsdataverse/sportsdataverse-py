@@ -714,7 +714,7 @@ One row per team, keyed by the nflverse abbreviation in both `team_id` and `pos_
 | `st_rank` | Float64 | Rank of st_epa_per_game (highest = 1, ties averaged). |
 | `fg_att` | Int64 | Field-goal attempts rated: attempts outside garbage time with EPA and a kicker id. An attempt tried before fourth down, where nfl_model_pbp has no fg_make_prob, is scored with the same bundled field-goal model. |
 | `fg_moe_raw` | Float64 | Raw field-goal makes over expected per attempt: mean of fg_made minus fg_make_prob over the team's rated attempts. |
-| `fg_moe_shrunk` | Float64 | Display value: each kicker's makes over expected per attempt shrunk toward the season's league mean with a beta-binomial prior of 170.0 attempts (n / (n + 170.0)), averaged over the team's kickers by attempts. |
+| `fg_moe_shrunk` | Float64 | Display value: each kicker's makes over expected per attempt shrunk toward the season's league mean with a beta-binomial prior of 116.0 attempts (n / (n + 116.0)), averaged over the team's kickers by attempts. |
 | `fg_rank` | Float64 | Rank of fg_moe_shrunk (highest = 1, ties averaged). |
 
 **Raises**

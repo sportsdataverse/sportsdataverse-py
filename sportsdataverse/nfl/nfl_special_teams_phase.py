@@ -24,6 +24,7 @@ on every fourth-down attempt, so every attempt is rated.
 
 from __future__ import annotations
 
+import warnings
 from typing import TYPE_CHECKING, Literal, overload
 
 import numpy as np
@@ -75,7 +76,7 @@ def _make_prob(df: pl.DataFrame) -> pl.Series:
 
     ``nfl_model_pbp`` fills the column only in its fourth-down block; the same bundled model on the same inputs
     (spot, roof outdoors or not, era) reproduces it exactly there. Without the model an unscored attempt stays null
-    and unrated.
+    and unrated, with a warning.
     """
     from sportsdataverse.nfl.nfl_fourth_down import fg_make_probability
 
@@ -91,9 +92,15 @@ def _make_prob(df: pl.DataFrame) -> pl.Series:
     season = todo["season"].cast(pl.Float64).to_numpy()
     era = np.eye(5)[np.searchsorted(np.asarray(ERA_SEASON_CUTS), season, side="left").clip(0, 4)]
     roof = todo["roof"].cast(pl.Utf8)
-    outdoors = (roof.is_null() | (roof == "outdoors")).cast(pl.Float64).to_numpy()
+    # as nfl_fourth_down._prepare encodes fg_roof: a null roof is not outdoors
+    outdoors = (roof == "outdoors").fill_null(False).cast(pl.Float64).to_numpy()
     made = fg_make_probability(todo["yardline_100"].cast(pl.Float64).to_numpy(), outdoors, era)
     if made is None:
+        warnings.warn(
+            f"nfl_special_teams_phase: the bundled field-goal model did not load, so {todo.height} field goals "
+            "tried before fourth down stay unrated",
+            stacklevel=3,
+        )
         return prob
     return prob.scatter(todo["_i"], made)
 

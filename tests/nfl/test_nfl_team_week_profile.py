@@ -173,7 +173,7 @@ def test_neutral_window_excludes_late_half_and_lopsided_snaps(plays: pl.DataFram
 
 
 def test_neutral_pass_rate_over_expected_is_centered(prof: pl.DataFrame) -> None:
-    """xpass is a dropback probability, so PROE centers on xpass's own miss, not 5 points under it.
+    """xpass is a dropback probability, so PROE centers on xpass's own miss, not 3 points under it.
 
     On 2024's neutral snaps nflfastR's xpass expects 59.0% dropbacks against 57.4% thrown: the game means center
     near -0.016. Counting scrambles as runs, as nflverse's play_type does, puts them near -0.048.
@@ -192,9 +192,12 @@ def test_tied_values_share_the_lower_rank(prof: pl.DataFrame) -> None:
             .group_by("season", "week", "side", v)
             .agg(r=pl.col(c).unique(), n=pl.len())
         )
-        tied = g.filter(pl.col("n") > 1)
-        ties += tied.height
-        assert (tied["r"].list.len() == 1).all(), c
+        assert (g["r"].list.len() == 1).all(), c
+        ties += g.filter(pl.col("n") > 1).height
+        # method "min": a value's rank is 1 + the rows ranked ahead of it, so after a tie of n the next rank skips n
+        g = g.with_columns(r=pl.col("r").list.first()).sort("season", "week", "side", "r")
+        ahead = (pl.col("n").cum_sum() - pl.col("n") + 1).over("season", "week", "side")
+        assert (g["r"].cast(pl.Int64) == g.select(ahead.cast(pl.Int64)).to_series()).all(), c
     assert ties > 0  # the fixture has ties to check (rates of 0 or 1 early in the season)
 
 

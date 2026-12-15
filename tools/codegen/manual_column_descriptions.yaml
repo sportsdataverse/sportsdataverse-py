@@ -91686,7 +91686,7 @@ nfl_special_teams_phase:
     before fourth down, where nfl_model_pbp has no fg_make_prob, is scored with the same bundled field-goal model.'
   fg_moe_raw: 'Raw field-goal makes over expected per attempt: mean of fg_made minus fg_make_prob over the team''s rated attempts.'
   fg_moe_shrunk: 'Display value: each kicker''s makes over expected per attempt shrunk toward the season''s league mean with
-    a beta-binomial prior of 170.0 attempts (n / (n + 170.0)), averaged over the team''s kickers by attempts.'
+    a beta-binomial prior of 116.0 attempts (n / (n + 116.0)), averaged over the team''s kickers by attempts.'
   fg_rank: Rank of fg_moe_shrunk (highest = 1, ties averaged).
 nfl_team_week_profile:
   season: Season of the game.

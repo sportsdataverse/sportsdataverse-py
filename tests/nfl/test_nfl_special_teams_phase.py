@@ -11,7 +11,7 @@ from polars.testing import assert_frame_equal
 
 from sportsdataverse.nfl.model_vars import ERA_SEASON_CUTS
 from sportsdataverse.nfl.nfl_fourth_down import fg_make_probability
-from sportsdataverse.nfl.nfl_special_teams_phase import _FG_KAPPA, _K_PHASE, nfl_special_teams_phase
+from sportsdataverse.nfl.nfl_special_teams_phase import _FG_KAPPA, _K_PHASE, _make_prob, nfl_special_teams_phase
 
 PLAYS = Path(__file__).parent.parent / "fixtures" / "nfl_producer_twins" / "nfl_model_pbp_2024.parquet"
 PHASES = ("punt", "kickoff", "punt_return", "kick_return")
@@ -104,7 +104,7 @@ def test_fg_is_the_attempt_weighted_shrunk_kicker_value(board: pl.DataFrame, kep
     att = kept.filter((pl.col("play_type") == "field_goal") & pl.col("kicker_player_id").is_not_null())
     # an attempt before fourth down has no fg_make_prob in nfl_model_pbp: the bundled model scores it
     era = np.eye(5)[np.searchsorted(ERA_SEASON_CUTS, att["season"].to_numpy(), side="left").clip(0, 4)]
-    outdoors = (att["roof"].is_null() | (att["roof"] == "outdoors")).cast(pl.Float64).to_numpy()
+    outdoors = (att["roof"] == "outdoors").fill_null(False).cast(pl.Float64).to_numpy()
     model = fg_make_probability(att["yardline_100"].cast(pl.Float64).to_numpy(), outdoors, era)
     att = att.with_columns(p=pl.coalesce("fg_make_prob", pl.Series(model)))
     assert att.height > 1000 and att["fg_make_prob"].null_count() > 50 and att["p"].null_count() == 0
@@ -122,6 +122,36 @@ def test_fg_is_the_attempt_weighted_shrunk_kicker_value(board: pl.DataFrame, kep
         .sort("team_id")
     )
     assert_frame_equal(board.select(exp.columns).sort("team_id"), exp, check_dtypes=False, abs_tol=1e-12)
+
+
+def test_the_fill_reproduces_every_fourth_down_probability(plays: pl.DataFrame) -> None:
+    """Blank the fourth-down fg_make_prob nfl_model_pbp scored: the fill gives each one back exactly."""
+    fourth = plays.filter((pl.col("play_type") == "field_goal") & pl.col("fg_make_prob").is_not_null())
+    assert fourth.height > 900
+    blanked = fourth.with_columns(fg_make_prob=pl.lit(None, dtype=pl.Float64))
+    assert float((_make_prob(blanked) - fourth["fg_make_prob"]).abs().max()) < 1e-12
+
+
+def test_the_fill_reads_a_null_roof_as_not_outdoors(plays: pl.DataFrame) -> None:
+    """nfl_fourth_down._prepare encodes fg_roof as roof == "outdoors", so a null roof scores as a dome does."""
+    row = plays.filter((pl.col("play_type") == "field_goal") & (pl.col("roof") == "outdoors")).head(1)
+    row = row.with_columns(fg_make_prob=pl.lit(None, dtype=pl.Float64))
+    dtype = row.schema["roof"]
+    null_roof = _make_prob(row.with_columns(roof=pl.lit(None).cast(dtype)))[0]
+    dome = _make_prob(row.with_columns(roof=pl.lit("dome").cast(dtype)))[0]
+    assert null_roof == dome != _make_prob(row)[0]
+
+
+def test_an_unloadable_model_warns_and_leaves_the_attempt_unrated(
+    plays: pl.DataFrame, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import sportsdataverse.nfl.nfl_fourth_down as fourth_down
+
+    monkeypatch.setattr(fourth_down, "fg_make_probability", lambda *_: None)
+    early = plays.filter((pl.col("play_type") == "field_goal") & pl.col("fg_make_prob").is_null())
+    with pytest.warns(UserWarning, match="field-goal model did not load"):
+        out = _make_prob(early)
+    assert early.height > 50 and out.null_count() == early.height
 
 
 def test_a_kick_with_no_team_is_nobodys_opportunity(plays: pl.DataFrame, board: pl.DataFrame) -> None:

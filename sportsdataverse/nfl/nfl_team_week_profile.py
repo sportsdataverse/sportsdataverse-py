@@ -68,8 +68,8 @@ _REQUIRED = (
 )
 
 # a dropback (pass, sack or scramble: nflverse codes a scramble play_type "run") is a pass, the rest designed
-# runs: the split xpass predicts
-_PASS = pl.col("qb_dropback").fill_null(0) == 1
+# runs: the split xpass predicts. A null qb_dropback falls back on play_type.
+_PASS = pl.col("qb_dropback").cast(pl.Float64).fill_null((pl.col("play_type") == "pass").cast(pl.Float64)) == 1
 _RUN = (pl.col("play_type") == "run") & ~_PASS
 _NEUTRAL = pl.col("wp").is_between(*NEUTRAL_WP) & (pl.col("half_seconds_remaining") > NEUTRAL_HALF_SECONDS)
 _ALL = pl.lit(True)
@@ -108,7 +108,8 @@ def _scrimmage(plays: pl.DataFrame) -> pl.DataFrame:
     """Scrimmage plays with the snap-to-snap seconds of a play that follows another in the same drive."""
     return (
         plays.filter(
-            (_PASS | _RUN)
+            pl.col("play_type").is_in(["pass", "run"])
+            & (_PASS | _RUN)
             & pl.col("epa").is_not_null()
             & pl.col("posteam").is_not_null()
             & pl.col("down").is_not_null()
