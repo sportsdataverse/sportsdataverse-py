@@ -2280,7 +2280,12 @@ def calculate_epa(df: pl.DataFrame) -> pl.DataFrame:
             .otherwise(pl.col("EP_start")),
         )
         .with_columns(
-            EP_between=pl.when(pl.col("lag_change_of_pos_team") == True)
+            # A game's first row has no previous play, so nothing moved between plays. ESPN's
+            # 2006-2008 feed often drops the opening kickoff, and a first scrimmage play with a
+            # penalty in its text then got a null EPA through a null EP_between (ACC-0355).
+            EP_between=pl.when(pl.col("lag_EP_end").is_null() & (pl.int_range(pl.len()).over("game_id") == 0))
+            .then(0.0)
+            .when(pl.col("lag_change_of_pos_team") == True)
             .then(pl.col("EP_start") + pl.col("lag_EP_end"))
             .otherwise(pl.col("EP_start") - pl.col("lag_EP_end")),
         )

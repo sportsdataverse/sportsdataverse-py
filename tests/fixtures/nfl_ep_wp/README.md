@@ -3,6 +3,7 @@
 **Table of Contents**  *generated with [DocToc](https://github.com/thlorenz/doctoc)*
 
 - [`nfl_ep_wp` fixtures](#nfl_ep_wp-fixtures)
+  - [`espn_opening_penalty_2006_2008.parquet` (ACC-0355)](#espn_opening_penalty_2006_2008parquet-acc-0355)
 
 <!-- END doctoc generated TOC please keep comment here to allow auto update -->
 
@@ -38,3 +39,11 @@ rows are where `distance_to_sticks = air_yards - ydstogo` (the nflfastR sign)
 feeds the CP model — the sign convention that bit once already. Overtime rows are
 where nflfastR does not run the WP boosters at all: since #644 it values them with its
 rule-aware overtime model (`R/helper_add_ot_wp.R`), ported in `sportsdataverse/nfl/_ot_wp.py`.
+
+## `espn_opening_penalty_2006_2008.parquet` (ACC-0355)
+
+The first three rows of the 10 games whose first row is a scrimmage play with a penalty in its text
+and a null EPA in the `espn_nfl_pbp` release (sportsdataverse-data, read 2026-12-15): 3 games in 2006,
+4 in 2007, 3 in 2008 (ESPN's feed has no opening-kickoff row for them). Columns: `calculate_epa`'s
+required and optional inputs, `game_play_number`, `season`, and `EPA_before_fix`, which is
+`calculate_epa`'s output on these rows before the fix (used to show the later rows do not move).
