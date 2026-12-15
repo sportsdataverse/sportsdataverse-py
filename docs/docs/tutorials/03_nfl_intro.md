@@ -1266,7 +1266,7 @@ calendar; `most_recent_nfl_season()` gives the latest season with data.
 
 
 
-    {'current_season': 2026, 'current_week': 13, 'most_recent_season': 2026}
+    {'current_season': 2026, 'current_week': 14, 'most_recent_season': 2026}
 
 
 

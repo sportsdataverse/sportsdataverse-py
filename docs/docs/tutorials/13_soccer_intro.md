@@ -899,6 +899,8 @@ pl.DataFrame(rows)
 
 
     ✅ Bundesliga standings
+
+
     ✅ Serie A standings
 
 

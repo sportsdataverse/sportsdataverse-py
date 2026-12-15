@@ -136,8 +136,8 @@ gsb.select([c for c in cols if c in gsb.columns]).head() if gsb is not None and 
     │ ---               ┆ ---        ┆ ---                ┆ ---        ┆ ---        │
     │ str               ┆ str        ┆ str                ┆ str        ┆ str        │
     ╞═══════════════════╪════════════╪════════════════════╪════════════╪════════════╡
-    │ 2026-12-08T01:00Z ┆ TEX @ OKL  ┆ 4:55 - 4th Quarter ┆ 94         ┆ 77         │
-    │ 2026-12-08T02:00Z ┆ RGV @ MXC  ┆ 2:34 - 2nd Quarter ┆ 20         ┆ 37         │
+    │ 2026-12-15T01:00Z ┆ TEX @ AUS  ┆ Final              ┆ 100        ┆ 107        │
+    │ 2026-12-15T02:00Z ┆ MHU @ MXC  ┆ Final              ┆ 124        ┆ 120        │
     └───────────────────┴────────────┴────────────────────┴────────────┴────────────┘
 
 
@@ -323,11 +323,11 @@ news.select("published", "headline") if news is not None and news.height else "n
     │ ---                  ┆ ---                                                           │
     │ str                  ┆ str                                                           │
     ╞══════════════════════╪═══════════════════════════════════════════════════════════════╡
-    │ 2026-12-08T01:17:39Z ┆ Bulls without Josh Giddey vs. Nets due to hamstring           │
-    │ 2026-12-08T01:12:54Z ┆ NBA disputes Jontay Porter's claims that league knew about g… │
-    │ 2026-12-08T02:54:00Z ┆ Heat rule Giannis Antetokounmpo out, lose Klay Thompson to r… │
-    │ 2026-12-08T00:31:32Z ┆ Knicks owner Dolan gives Trump championship ring; staffers s… │
-    │ 2026-12-07T19:00:25Z ┆ Suspensions, arrests and bans: Sports betting scandals since… │
+    │ 2026-12-15T07:03:43Z ┆ Phoenix visits Detroit, looks to break road slide             │
+    │ 2026-12-15T07:03:41Z ┆ McDaniels and the Timberwolves host conference foe Los Angel… │
+    │ 2026-12-15T07:03:40Z ┆ Dallas puts road win streak on the line against Brooklyn      │
+    │ 2026-12-15T07:03:39Z ┆ Los Angeles faces Charlotte, seeks to halt 4-game skid        │
+    │ 2026-12-15T07:03:38Z ┆ Memphis takes on Miami following Coward's 44-point game       │
     └──────────────────────┴───────────────────────────────────────────────────────────────┘
 
 
