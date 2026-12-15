@@ -522,6 +522,8 @@ def load_cfb_pbp(seasons, return_as_pandas: bool = False):
         |yards_after_catch                       |Int64   |
         |kickoff_return_player_name              |String  |
         |punt_return_player_name                 |String  |
+        |lateral_play                            |Boolean |
+        |lateral_player_name                     |String  |
         |xp_attempt                              |Boolean |
         |xp_made                                 |Boolean |
         |xp_kicker_player_name                   |String  |
@@ -581,6 +583,9 @@ def load_cfb_pbp(seasons, return_as_pandas: bool = False):
         |penalty_side                            |String  |
         |penalty_yards_net                       |Int64   |
         |penalty_team_id                         |Int64   |
+        |two_point_attempt                       |Boolean |
+        |two_point_pass                          |Boolean |
+        |two_point_rush                          |Boolean |
         |new_down                                |Int64   |
         |new_distance                            |Int64   |
         |under_2                                 |Boolean |
@@ -661,6 +666,7 @@ def load_cfb_pbp(seasons, return_as_pandas: bool = False):
         |EPA_fg                                  |Float64 |
         |EPA_punt                                |Float64 |
         |EPA_kickoff                             |Float64 |
+        |qb_epa                                  |Float64 |
         |start.ExpScoreDiff_touchback            |Float64 |
         |start.ExpScoreDiff                      |Float64 |
         |start.ExpScoreDiff_Time_Ratio_touchback |Float64 |
@@ -727,6 +733,7 @@ def load_cfb_pbp(seasons, return_as_pandas: bool = False):
         |punt_block_player_id                    |Int64   |
         |fg_return_player_id                     |Int64   |
         |punt_block_return_player_id             |Null    |
+        |lateral_player_id                       |Int64   |
         |go_wp                                   |Float64 |
         |first_down_prob                         |Float64 |
         |wp_succeed                              |Float64 |

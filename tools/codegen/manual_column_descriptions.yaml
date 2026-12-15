@@ -11098,6 +11098,22 @@ load_cfb_pbp:
   yds_punted_source: 'Provenance of yds_punted: "text" when the value was present before the special-teams derivation step (parsed
     from the play text, or set by a flag convention such as a blocked punt''s 0), "derived" when that step filled it from field
     position, null when there is no value.'
+  lateral_play: True when the play's text names a lateral ("lateral to ...", "laterals back to ...", 2004's "took lateral");
+    2017-20 texts never name one.
+  lateral_player_name: The first player to take a lateral on the play, from its text; null when there is no lateral or the text
+    names a placeholder ("N/A", "Team", a team abbreviation). nflfastR's lateral_receiver.
+  lateral_player_id: ESPN athlete id of lateral_player_name, matched on the offense's roster (else the globally unique name);
+    null when unmatched.
+  qb_epa: 'nflfastR''s qb_epa: EPA, except on a completion the receiver then fumbled away, where the play is re-spotted as if
+    he were tackled at the catch''s gain (6 seconds run) and qb_epa is that state''s expected points (negated on a turnover
+    on downs) minus EP_start. Null wherever EPA is.'
+  two_point_attempt: 'True on the offense''s two-point try, counted once: its own try row, else the touchdown row it is folded
+    into, else a "Defensive 2pt Conversion" row that names it. A kick returned for two, or a try a penalty wiped out, is not
+    one.'
+  two_point_pass: True on a two-point try ESPN types as a pass (the row type, then pointAfterAttempt.text), else whose own words
+    describe a pass or an interception.
+  two_point_rush: True on a two-point try ESPN types as a rush, else whose own words describe a run; a try that names neither
+    is False in both two_point_pass and two_point_rush.
 load_cfb_pbp_r:
   away_team_pregame_elo: Away team's pregame Elo rating, carried on the cfbfastR-shaped schema.
   home_team_pregame_elo: Home team's pregame Elo rating, carried on the cfbfastR-shaped schema.
@@ -85179,6 +85195,9 @@ build_nfl_season:
   long_snapper_player_id: ESPN athlete id of the long snapper on a field goal or extra point (ESPN's snapper
     participant; an SDV extension, nflverse has no long-snapper column). On a touchdown row it is the try's snapper.
   long_snapper_player_name: Name of the long snapper, ESPN's participant display name.
+  qb_epa: Gives QB credit for EPA for up to the point where a receiver lost a fumble after a completed catch and makes EPA
+    work more like passing yards on plays with fumbles.
+  two_point_attempt: Binary indicator for two point conversion attempt.
 # calculate_epa adds nflverse-style lowercase aliases of the EP pair.
 calculate_epa:
   ep_end: Alias of EP_end -- expected points for the start-of-play offense at the end of the play; on a score, the
@@ -85186,6 +85205,13 @@ calculate_epa:
     6.92 (-6.92 for the defense's), which includes an expected 0.92 for the try rather than realised points.
   ep_start: Alias of EP_start -- expected points for the offense at the start of the play (0.92 on a try, the
     touchback state on a kickoff).
+  qb_epa: Gives QB credit for EPA for up to the point where a receiver lost a fumble after a completed catch and makes EPA
+    work more like passing yards on plays with fumbles.
+  two_point_attempt: Binary indicator for two point conversion attempt.
+calculate_wpa:
+  qb_epa: Gives QB credit for EPA for up to the point where a receiver lost a fumble after a completed catch and makes EPA
+    work more like passing yards on plays with fumbles.
+  two_point_attempt: Binary indicator for two point conversion attempt.
 # play_type_nfl / aborted_play (#1255). nfl_model_pbp passes the Shield build's columns through, and
 # load_nfl_model_pbp inherits these descriptions (generate.py _DESC_INHERITS).
 shield_nfl_pbp:
@@ -85278,6 +85304,9 @@ split_pat_rows:
     play_type_nfl carry the try).
   pat_of_id: On a split PAT / two-point try row, the id of the touchdown it was folded into (the row's own id is that
     id + 1); null on every other row.
+  qb_epa: Gives QB credit for EPA for up to the point where a receiver lost a fumble after a completed catch and makes EPA
+    work more like passing yards on plays with fumbles.
+  two_point_attempt: Binary indicator for two point conversion attempt.
 # ESPN golf: espn_golf_leaderboard (parse_golf_leaderboard). espn_golf_scoreboard's golf table inherits these
 # through generate._DESC_INHERITS ("golf/scoreboard").
 leaderboard:

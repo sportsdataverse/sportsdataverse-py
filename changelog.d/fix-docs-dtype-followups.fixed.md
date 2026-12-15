@@ -7,3 +7,6 @@
 - **NFL:** the usage loaders' coverage notes match the releases (2005-07 are published; blocks start in
   2005), and `load_nfl_usage_players` / `load_nfl_usage_position_groups` document `rush_epa`,
   `target_epa`, `epa_per_rush` and `epa_per_target`. (#1671)
+- **CFB:** `load_cfb_pbp` documents the seven columns the republished `espn_cfb_pbp` release added:
+  `lateral_play`, `lateral_player_id`, `lateral_player_name`, `qb_epa`, `two_point_attempt`,
+  `two_point_pass` and `two_point_rush`. (#1671)

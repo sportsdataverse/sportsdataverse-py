@@ -4726,6 +4726,10 @@ load_cfb_pbp:
   type: String
 - name: punt_return_player_name
   type: String
+- name: lateral_play
+  type: Boolean
+- name: lateral_player_name
+  type: String
 - name: xp_attempt
   type: Boolean
 - name: xp_made
@@ -4844,6 +4848,12 @@ load_cfb_pbp:
   type: Int64
 - name: penalty_team_id
   type: Int64
+- name: two_point_attempt
+  type: Boolean
+- name: two_point_pass
+  type: Boolean
+- name: two_point_rush
+  type: Boolean
 - name: new_down
   type: Int64
 - name: new_distance
@@ -5004,6 +5014,8 @@ load_cfb_pbp:
   type: Float64
 - name: EPA_kickoff
   type: Float64
+- name: qb_epa
+  type: Float64
 - name: start.ExpScoreDiff_touchback
   type: Float64
 - name: start.ExpScoreDiff
@@ -5136,6 +5148,8 @@ load_cfb_pbp:
   type: Int64
 - name: punt_block_return_player_id
   type: 'Null'
+- name: lateral_player_id
+  type: Int64
 - name: go_wp
   type: Float64
 - name: first_down_prob
