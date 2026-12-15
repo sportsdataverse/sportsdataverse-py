@@ -268,8 +268,8 @@ def test_nfl_matrix_fields_agree_with_nflverse_columns():
             "personal foul on N/A accepted.",
             None,
         ),
-        # cfbfastR's R output: rows of its tests/testthat/fixtures/parity/direction_oracle.parquet, where R's
-        # .pbp_add_pass_direction_cols() matches sdv-py on every row (test-parity_air_yards.R).
+        # Rows of cfbfastR's tests/testthat/fixtures/parity/direction_oracle.parquet: sdv-py's rush_direction__out
+        # snapshot, which R's .pbp_add_pass_direction_cols() reproduces on every row (test-parity_air_yards.R).
         # 2004's "rushed up the middle". 2004 242670248 2426702481810
         ("Kevin Kolb (HOU) rushed up the middle for a 7 yard touchdown.", "middle"),
         # "rush over left tackle". 2010 303270193 303270193170
