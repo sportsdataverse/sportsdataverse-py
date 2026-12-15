@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import warnings
 from pathlib import Path
+from typing import Any
 
 import polars as pl
 import pytest
@@ -32,7 +33,7 @@ RAW = [
 ]
 
 
-def _parse(contest: str, **kw: bool) -> pl.DataFrame:
+def _parse(contest: str, **kw: Any) -> pl.DataFrame:
     return parse_ncaa_bb_game_pbp((FX / f"pbp_{contest}.html").read_text(encoding="utf-8"), contest, **kw)
 
 
@@ -381,19 +382,30 @@ def test_running_score_fallback_keeps_an_away_first_page_as_posted() -> None:
 
 
 def test_running_score_without_made_shot_evidence_keeps_the_posted_orientation() -> None:
-    # 1113049 (2009-10 layout) parses no made shots: the rebuild cannot reach the line score (81-48) and the
-    # orientation vote is 0-0, so the posted pair is carried as the page has it.
-    import gzip
-
-    page = FX.parent / "descriptors" / "pbp_1113049.html.gz"
-    html = gzip.decompress(page.read_bytes()).decode("utf-8", errors="replace")
-    on = parse_ncaa_bb_game_pbp(html, "1113049", order_repairs=True)
+    # 5809546 (MBB 2025) parses no event type at all, so no made shot: the rebuild cannot reach the line score
+    # (84-69) and the orientation vote is 0-0, so the posted pair is carried as the page has it.
+    on = _parse("5809546", order_repairs=True)
     assert on["score_source"].unique().to_list() == ["ncaa"]
-    assert on.select("home_running_score", "away_running_score").row(-1) == (81, 48)
+    assert on.select("home_running_score", "away_running_score").row(-1) == (84, 69)
     assert on["home_running_score"].to_list() == on["home_score"].fill_null(strategy="forward").fill_null(0).to_list()
     assert on["away_running_score"].to_list() == on["away_score"].fill_null(strategy="forward").fill_null(0).to_list()
     # nor a rebuilt score: with no shot parsed it would read 0-0 all game, so it is null
-    assert on.select("home_score_rebuilt", "away_score_rebuilt", "score_rebuilt_flag").null_count().row(0) == (476,) * 3
+    assert on.select("home_score_rebuilt", "away_score_rebuilt", "score_rebuilt_flag").null_count().row(0) == (494,) * 3
+
+
+@pytest.mark.parametrize(
+    ("contest", "kw", "final"),
+    [("1112376", {"mens": True}, (77, 62)), ("1350175", {"period_model": (2, 1200, 300)}, (75, 65))],
+)
+def test_a_mixed_case_2009_10_dip_game_rebuilds_to_the_line_score(contest: str, kw: dict, final: tuple) -> None:
+    # Two of the 309 released 2009-10 dip games (MBB, WBB halves) whose "First Last made Layup" rows the
+    # parser left unsplit, so no shot and a null rebuild; split now, the rebuild reaches the line score.
+    on = _parse(contest, order_repairs=True, **kw)
+    assert not on["event_type"].str.contains(" made | missed ").any()
+    assert _dips(on, "home_score", "away_score") == 1
+    assert _dips(on, "home_score_rebuilt", "away_score_rebuilt") == 0
+    assert on["score_source"].unique().to_list() == ["rebuilt"]
+    assert on.select("home_score_rebuilt", "away_score_rebuilt").row(-1) == final
 
 
 @pytest.mark.parametrize(
