@@ -159,7 +159,7 @@ endpoints:
   parser: parse_site_draft
   example_args:  # without season ESPN answers the next draft, whose picks carry no athlete yet (2026-12-15)
     season: 2024
-  league_example_args:  # NHL: 2024 answers HTTP 500 "No draft found"; 2025 lists its picks without athletes
+  league_example_args:  # NHL: 2024 answers HTTP 500 "No draft found"; 2025 and 2026 list picks with no athlete (null ids)
     nhl:
       season: 2025
 - short: teams_site

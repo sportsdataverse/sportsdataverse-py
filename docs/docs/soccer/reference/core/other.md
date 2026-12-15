@@ -928,7 +928,7 @@ All-time league leaders. ESPN ignores `season` here (nba with and without `seaso
 | `category_abbreviation` | String | Abbreviation of the leaderboard's stat (e.g., "PTS"). |
 | `sort_order` | Int64 | Place of the leader in the category's list, from 1 (25 a category); a position, not a rank, so tied values still count up. |
 | `athlete_id` | Int64 | ESPN athlete id, read from the leader's athlete link. |
-| `team_id` | Int64 | ESPN team id, read from the leader's team link (the athlete's team in the season the link names). |
+| `team_id` | Int64 | ESPN team id, read from the leader's team link (the athlete's team in the season the link names); null in the NFL, MLB and NHL, whose all-time leaders carry no team link (only the NBA's do). |
 | `value` | Float64 | The leader's career value of the category's stat. |
 | `display_value` | String | The value as ESPN displays it (e.g., "38387"). |
 | `short_display_value` | String | Short form of the value; soccer only, null in these leagues. |

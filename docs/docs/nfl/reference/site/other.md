@@ -735,7 +735,7 @@ Statistics league.
 | `athlete_display_name` | String | Full name of the leader (e.g., "Lamar Jackson"). |
 | `athlete_short_name` | String | Short name of the leader (e.g., "L. Jackson"). |
 | `athlete_jersey` | String | Jersey number of the leader as text; null where ESPN gives none. |
-| `team_id` | Int64 | ESPN team id of the leader's team. |
+| `team_id` | Int64 | ESPN team id of the leader's team; null where ESPN lists no team on the leader or the athlete (WNBA free agents in the off season). |
 | `team_abbreviation` | String | Abbreviation of the leader's team (e.g., "BAL"). |
 | `team_display_name` | String | Full name of the leader's team (e.g., "Baltimore Ravens"). |
 | `value` | Float64 | The leader's value of the category's stat. |
@@ -786,7 +786,7 @@ Draft.
 | `traded` | Boolean | Whether the pick changed hands before it was made. |
 | `trade_note` | String | ESPN's note on a traded pick (e.g., "From CAR"); null when the pick was not traded. |
 | `pick_status` | String | State of the pick (e.g., "SELECTION_MADE", "ON_THE_CLOCK"). |
-| `athlete_id` | Int64 | ESPN athlete id of the drafted player (the athlete's alternativeId, else read from its uid), the id every other ESPN route takes; null before the pick is made. |
+| `athlete_id` | Int64 | ESPN athlete id of the drafted player (the athlete's alternativeId, else read from its uid), the id every other ESPN route takes; null before the pick is made, and on every NHL pick (ESPN lists NHL picks without the athlete). |
 | `prospect_id` | Int64 | ESPN's id for the draft-prospect record, which differs from athlete_id. |
 | `athlete_display_name` | String | Full name of the drafted player. |
 | `position_id` | Int64 | ESPN position id of the drafted player. |

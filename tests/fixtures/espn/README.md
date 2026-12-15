@@ -275,7 +275,7 @@ Five wrappers whose `parse_items` read none of the live payload (0x0); each now 
 `parse_core_leaders`. Captured by `tools/codegen/capture_fixtures.py --endpoints <short> --league <league>` with the
 wrapper's documented example (raw, `return_parsed=False`). The `statistics_league_*` (nfl 20.9 MB raw) and
 `team_depthcharts_*` captures are trimmed of every `links`, `logos` and `headshot` key, which no parser reads (the cfb,
-mbb, nhl and epl statistics also of each leader's unread `statistics` block, 32 MB raw for cfb); the rest are
+mbb, nhl, wnba and epl statistics also of each leader's unread `statistics` block, 32 MB raw for cfb); the rest are
 untrimmed. The soccer leagues (epl, laliga, bundesliga, seriea, ligue1, mls, ligamx, ucl, uel, nwsl, wc) answered the
 same list shape on 2026-12-15; `statistics_league_epl.json` stands for them.
 
@@ -289,6 +289,7 @@ same list shape on 2026-12-15; `statistics_league_epl.json` stands for them.
 | `statistics_league_nhl.json` | espn_site_v2 `statistics_league` | nhl | <https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/statistics>; 9 categories, 394 leaders |
 | `statistics_league_cfb.json` | espn_site_v2 `statistics_league` | cfb | <https://site.api.espn.com/apis/site/v2/sports/football/college-football/statistics>; 13 categories, 650 leaders |
 | `statistics_league_mbb.json` | espn_site_v2 `statistics_league` | mbb | <https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/statistics>; 14 categories, 700 leaders |
+| `statistics_league_wnba.json` | espn_site_v2 `statistics_league` | wnba | <https://site.api.espn.com/apis/site/v2/sports/basketball/wnba/statistics>; 2026 off season, 15 categories, 750 leaders, 7 without a team (free agents); 404 on an earlier probe the same day |
 | `statistics_league_epl.json` | espn_site_v2 `statistics_league` | epl | <https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/statistics>; soccer's shape: `stats` is the category list (goals, assists), 100 leaders |
 | `leaders_core_nba.json` | espn_core_v2 `leaders_core` | nba | <https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/leaders>; all-time, 5 categories of 25 |
 | `event_competitor_leaders_nba.json` | espn_core_v2 `event_competitor_leaders` | nba | <https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/events/401584793/competitions/401584793/competitors/15/leaders>; 6 categories, 42 rows |

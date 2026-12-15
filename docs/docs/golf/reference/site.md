@@ -270,7 +270,7 @@ Statistics league.
 | `athlete_display_name` | String | Full name of the leader (e.g., "Lamar Jackson"). |
 | `athlete_short_name` | String | Short name of the leader (e.g., "L. Jackson"). |
 | `athlete_jersey` | String | Jersey number of the leader as text; null where ESPN gives none. |
-| `team_id` | Int64 | ESPN team id of the leader's team. |
+| `team_id` | Int64 | ESPN team id of the leader's team; null where ESPN lists no team on the leader or the athlete (WNBA free agents in the off season). |
 | `team_abbreviation` | String | Abbreviation of the leader's team (e.g., "BAL"). |
 | `team_display_name` | String | Full name of the leader's team (e.g., "Baltimore Ravens"). |
 | `value` | Float64 | The leader's value of the category's stat. |
