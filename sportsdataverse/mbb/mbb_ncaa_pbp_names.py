@@ -58,17 +58,24 @@ def _split_v1(desc: str | None) -> tuple[str, str]:
     bigballR takes the all-uppercase words (or literal ``"Team,"``) as the player, the rest as the
     event: ``"BLACKMON,PRESTON made Layup"``. The 2009-10 pages stats.ncaa.org serves today write
     the name in mixed case with no comma (``"Preston Blackmon made Layup"``), so that rule finds no
-    player and the whole text lands in the event, and an accented ``"BUSSEY,TRé"`` does the same.
-    When the uppercase rule leaves no comma-name and an event that does not start with a V1 event
-    word, the row is split at its first event word instead: a mixed-case name normalizes like a V2
-    name (``PRESTON.BLACKMON``, as the uppercase pages give), a ``LAST,FIRST`` one as V1.
+    player and the whole text lands in the event. When the uppercase rule leaves no comma-name and an
+    event that does not start with a V1 event word, the row is split at its first event word instead:
+    a mixed-case name normalizes like a V2 name (``PRESTON.BLACKMON``, as the uppercase pages give).
+
+    This deliberately departs from bigballR (all_functions.R:243-276), which fails on these rows. It
+    also catches, in any season, an uppercase ``LAST,FIRST`` name with an accented letter
+    (``"BUSSEY,TRé"``: ``é`` is not upper case, so bigballR leaves the whole row unsplit); that name
+    normalizes as V1 and is upper-cased (``TRÉ.BUSSEY``). A 2009-10 name that itself contains an
+    event word (a player named ``Steal``) would split early, at that word. A row whose name is the
+    page's literal ``null``, or a V2-style text that ends in its result, keeps the bigballR split.
     """
     toks = (desc or "").split(" ")
     players = " ".join(t for t in toks if t == t.upper() or t == "Team,")
     events = " ".join(t for t in toks if not (t == t.upper() or t == "Team,"))
     if "," not in players and events.split(" ")[0] not in _V1_EVENT_STARTS:
         k = next((i for i, t in enumerate(toks) if t in _V1_EVENT_STARTS), 0)
-        if k:
+        # not a page's literal "null" player, nor a V2 text ending in its result ("Jo Doe, freethrow 1of2 made")
+        if k and toks[:k] != ["null"] and not (toks[k] in ("made", "missed") and k == len(toks) - 1):
             name = " ".join(toks[:k])
-            return (_normalize_v1_name(name) if "," in name else _normalize_v2_name(name)), " ".join(toks[k:])
+            return (_normalize_v1_name(name).upper() if "," in name else _normalize_v2_name(name)), " ".join(toks[k:])
     return _normalize_v1_name(players), events

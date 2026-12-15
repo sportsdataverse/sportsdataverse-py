@@ -405,7 +405,7 @@ def test_hand_checked_rows() -> None:
 def test_mixed_case_and_v1_pages() -> None:
     # the mixed-case 2009-10 page now splits into events, so it carries context; the V1 text names no "n of m"
     _, mixed = _ncaa("qualifiers/pbp_1107641")
-    assert mixed["possession_start_type"].null_count() < mixed.height
+    assert mixed["possession_start_type"].null_count() == 0  # every row, as on the V1 page below
     _, v1 = _ncaa("qualifiers/pbp_514736")
     assert v1["possession_start_type"].null_count() < v1.height
     fouled = v1.filter(pl.col("is_and_one").is_null())

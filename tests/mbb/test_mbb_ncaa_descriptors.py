@@ -68,7 +68,8 @@ def test_a_mixed_case_2009_10_page_splits(name: str) -> None:
         re.findall(r" (?:made|missed) (?:Two Point Jumper|Three Point Jumper|Layup|Dunk|Tip In)", html)
     )
     assert shots["event_result"].is_in(["made", "missed"]).all()
-    assert df["player_1"].str.contains(r"^[^a-z]+\.[^a-z]+").sum() > df.height // 2  # FIRST.LAST, upper case
+    # FIRST.LAST, upper case, on 94% (1107641) and 96% (1113049) of rows; the rest are team and timeout rows
+    assert df["player_1"].str.contains(r"^[^a-z]+\.[^a-z]+").sum() >= 0.92 * df.height
 
 
 @pytest.mark.parametrize("name", list(V2))
@@ -188,3 +189,12 @@ def test_a_v1_steal_logged_before_its_turnover() -> None:
     assert df["is_live_ball_turnover"].sum() == df["is_steal"].sum() == 8
     assert df["is_blocked"].sum() == df["is_block"].sum() == 7
     assert df.filter(pl.col("is_turnover"))["turnover_type_std"].null_count() == df["is_turnover"].sum()
+
+
+def test_a_row_left_unsplit_nulls_the_game_descriptors() -> None:
+    # 516062 (MBB 2014-15, V1) writes one player as the literal "null" ("null Leaves Game"); the split leaves that
+    # row whole, and the _UNSPLIT guard then nulls every descriptor in the game rather than guess
+    html = gzip.decompress((FIXTURES / "descriptors" / "pbp_516062.html.gz").read_bytes()).decode("utf-8")
+    df = parse_ncaa_bb_game_pbp(html, "516062", period_model=(2, 1200, 300))
+    assert df.filter(pl.col("event_type") == "null Leaves Game").height == 1
+    assert df.select(list(NCAA_DESCRIPTOR_SCHEMA)).null_count().row(0) == (df.height,) * len(NCAA_DESCRIPTOR_SCHEMA)

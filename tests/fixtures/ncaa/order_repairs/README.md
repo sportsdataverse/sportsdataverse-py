@@ -22,5 +22,6 @@ Unmodified (line endings normalized to LF) `https://stats.ncaa.org/contests/<id>
 | `pbp_1112376.html` | MBB 2010 | 2026-08-05 | A 2009-10 dip game in the mixed-case layout (`Preston Blackmon made Two Point Jumper`) the parser once left whole in `event_type`. Split at the event word, it rebuilds to the line score (77-62) with no dip. |
 | `pbp_1350175.html` | WBB 2010 | 2026-08-14 | The same layout on a WBB halves-era dip game, copied from the `ncaa-wbb-hoops-raw` fetch cache; rebuilds to the line score (75-65). |
 | `pbp_5809546.html` | MBB 2025 | 2026-08-01 | A page on which no row parses an event type (every `event_type` empty), so no shot: the rebuilt score and its flag are null and the running score carries the posted 84-69. |
+| `pbp_854919.html` | MBB 2011 | 2026-08-05 | An uppercase `LAST,FIRST` V1 page (`CLARK,CAMERON made Two Point Jumper`): its parse is pinned to the output before the mixed-case 2009-10 split (`tests/mbb/test_mbb_ncaa_pbp_names.py`). |
 
-Used by `tests/mbb/test_mbb_ncaa_order_repairs.py`.
+Used by `tests/mbb/test_mbb_ncaa_order_repairs.py` and `tests/mbb/test_mbb_ncaa_pbp_names.py`.
