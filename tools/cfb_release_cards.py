@@ -2,8 +2,8 @@
 
 The boosters and cards in ``sportsdataverse/cfb/models/`` are the reference: cfbfastR reads the
 same models from the ``cfb_model_artifacts`` tag of ``sportsdataverse/sportsdataverse-data``, so a
-card that differs there tells R users something the booster sdv-py serves does not do (the cfbfastR
-parity audit found 10 of 11 release cards behind the bundle).
+card that differs there tells R users something the booster sdv-py serves does not do (in the
+2026-12-03 cfbfastR parity audit, 10 of 11 release cards were behind the bundle).
 
     uv run python tools/cfb_release_cards.py check            # offline, against the pin (CI runs this)
     uv run python tools/cfb_release_cards.py check --live     # against the release as it is now
@@ -23,18 +23,22 @@ A model fails when:
 * the release card, or a ``.gate.json`` record, differs from the bundle's in content, or exists on
   only one side.
 
-Bytes that differ only in layout (CRLF, indent) are content-equal and pass; the row says so.
-``tests/test_cfb_release_cards.py`` runs the same check as a guard test on every PR, and the nightly
-live-tests workflow runs ``check --live``, so a release that moves away from the pin is caught too.
+Any other bundled file the release also carries (``cfb_field_position_ep.parquet``,
+``punt_distribution.parquet``) must have the same sha256. Bytes that differ only in layout (CRLF,
+indent) are content-equal and pass; the row says so. ``tests/test_cfb_release_cards.py`` runs the
+same check as a guard test on every PR, and the nightly live-tests workflow runs ``check --live`` as
+its own step, so a release that moves away from the pin is caught too.
 
 ``snapshot`` reads the release (network, read only) and rewrites the pin; it refuses a release whose
-MANIFEST disagrees with the assets GitHub serves. ``upload`` reads the live MANIFEST and asset
+MANIFEST disagrees with the assets GitHub serves for any file the bundle carries (an inconsistency in
+an asset sdv-py does not bundle is printed as a warning). ``upload`` reads the live MANIFEST and asset
 digests, refuses when a bundled booster is not the one the release serves (a card must never describe
 another booster: boosters publish through cfbfastR-cfb-data's ``cfb_model_publish``), and lists the
 cards and gate records whose bytes differ from the MANIFEST's, layout-only differences included. With
-``--publish`` it uploads them with ``--clobber``, re-reads the MANIFEST (refusing if someone else
-changed it meanwhile), rewrites their entries and uploads MANIFEST.json last, stamps the timestamp
-sidecars, re-verifies the release and re-pins. Uploading changes a public release: only the owner runs
+``--publish`` it refuses a bundle with uncommitted changes, uploads them with ``--clobber``,
+re-reads the MANIFEST (refusing if someone else changed it meanwhile), rewrites their entries and
+uploads MANIFEST.json last (saved first to a file it names, so a failed upload can be restored by
+hand), stamps the timestamp sidecars, re-verifies the release and re-pins. Uploading changes a public release: only the owner runs
 ``--publish``, as the last step of a CFB model publish (``docs/docs/architecture/model-lineage.md``,
 "Publishing a CFB model").
 """
@@ -46,6 +50,7 @@ import hashlib
 import json
 import sys
 import tempfile
+import time
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import date
@@ -64,7 +69,10 @@ _SHA_KEYS = ("sha256", "booster_sha256")
 _REQUIRED = ("features", "n_features", "objective")
 #: Release assets whose bytes the pin records (and ``build_pin`` downloads).
 _RECORDS = (".card.json", ".gate.json")
+#: Bundle files that are not release assets (the importance artifacts are sdv-py's own).
+_BUNDLE_ONLY_SUFFIXES = (".importance.json",)
 _GH_ATTEMPTS = 3
+_GH_BACKOFF_S = 5.0
 
 Runner = Callable[[list[str]], str]
 
@@ -164,7 +172,29 @@ def _compare_gate(row: Row, rel_gate: dict[str, Any] | None, path: Path) -> None
         row.gate = "differs"
         row.problems.append("release gate record differs in content")
     else:
-        row.gate = "equal" if rel_gate["sha256"] == sha256_bytes(path.read_bytes()) else "equal (layout only)"
+        row.gate = (
+            "equal" if rel_gate["sha256"] == sha256_bytes(path.read_bytes()) else "equal (bytes differ: layout only)"
+        )
+
+
+def bundle_files(bundle_dir: Path = BUNDLE_DIR) -> list[str]:
+    """Every file name in the bundle a release could carry (all but sdv-py's own importance artifacts)."""
+    return sorted(p.name for p in bundle_dir.iterdir() if p.is_file() and not p.name.endswith(_BUNDLE_ONLY_SUFFIXES))
+
+
+def _compare_other(pin_assets: dict[str, Any], bundle_dir: Path) -> list[Row]:
+    """A row per bundled non-model file the release also carries: its bytes must be the release's."""
+    rows = []
+    for name in bundle_files(bundle_dir):
+        if name.endswith((".ubj", *_RECORDS)) or name not in pin_assets:
+            continue
+        row = Row(name, card="-", gate="-")
+        sha = sha256_bytes((bundle_dir / name).read_bytes())
+        row.booster = f"{sha[:12]} / {pin_assets[name]['sha256'][:12]}"
+        if sha != pin_assets[name]["sha256"]:
+            row.problems.append(f"release {name} is {pin_assets[name]['sha256'][:12]}, bundle is {sha[:12]}")
+        rows.append(row)
+    return rows
 
 
 def compare(pin: dict[str, Any], bundle_dir: Path = BUNDLE_DIR) -> list[Row]:
@@ -175,7 +205,8 @@ def compare(pin: dict[str, Any], bundle_dir: Path = BUNDLE_DIR) -> list[Row]:
         bundle_dir: The packaged model directory.
 
     Returns:
-        One :class:`Row` per bundled booster, in name order.
+        One :class:`Row` per bundled booster, in name order, then one per other bundled file the
+        release carries.
     """
     assets = pin["assets"]
     rows = []
@@ -187,7 +218,7 @@ def compare(pin: dict[str, Any], bundle_dir: Path = BUNDLE_DIR) -> list[Row]:
         _compare_card(row, assets.get(card_path.name), card_path)
         _compare_gate(row, assets.get(f"{stem}.gate.json"), bundle_dir / f"{stem}.gate.json")
         rows.append(row)
-    return rows
+    return rows + _compare_other(assets, bundle_dir)
 
 
 def render(rows: list[Row], pin: dict[str, Any]) -> str:
@@ -229,6 +260,7 @@ def _default_runner(args: list[str]) -> str:
         except Exception as exc:
             if attempt == _GH_ATTEMPTS or _gh_permanent(exc):
                 raise
+            time.sleep(_GH_BACKOFF_S * attempt)
     raise AssertionError("unreachable")
 
 
@@ -250,25 +282,30 @@ def _read_manifest(runner: Runner, tag: str = TAG, repo: str = REPO) -> dict[str
         return json.loads((Path(tmp) / "MANIFEST.json").read_text(encoding="utf-8"))
 
 
-def build_pin(runner: Runner = _default_runner, tag: str = TAG, repo: str = REPO) -> dict[str, Any]:
+def build_pin(
+    runner: Runner = _default_runner, tag: str = TAG, repo: str = REPO, bundle_dir: Path = BUNDLE_DIR
+) -> dict[str, Any]:
     """Read the release into the pin's shape: every MANIFEST asset entry, with card content and gate hashes.
 
-    Refuses a release that is not self-consistent: a MANIFEST entry with no asset or no digest, a
-    digest that is not the MANIFEST's sha256, or card / gate bytes that are not the MANIFEST's.
-    Pinning such a tag would hide the drift the pin exists to catch.
+    Refuses a release that is not self-consistent for a file the bundle carries: a MANIFEST entry
+    with no asset or no digest, a digest that is not the MANIFEST's sha256, or card / gate bytes that
+    are not the MANIFEST's. Pinning such a tag would hide the drift the pin exists to catch. The same
+    faults in an asset sdv-py does not bundle are printed as warnings: they are cfbfastR-cfb-data's.
 
     Args:
         runner: Runs one ``gh`` argument list and returns its stdout; injectable so tests stay offline.
         tag: Release tag.
         repo: Repository holding the release.
+        bundle_dir: The packaged model directory; its file names are the assets held strictly.
 
     Returns:
         The pin: ``tag``, ``repo``, ``captured``, the MANIFEST's ``model_version`` / ``generated``, and
         ``assets`` keyed by name (card entries carry ``content``, gate entries ``content_sha256``).
 
     Raises:
-        RuntimeError: The release is not self-consistent.
+        RuntimeError: The release is not self-consistent for a bundled file.
     """
+    strict = set(bundle_files(bundle_dir))
     with tempfile.TemporaryDirectory() as tmp:
         d = Path(tmp)
         _download(runner, ["MANIFEST.json"], d, tag, repo)
@@ -282,10 +319,9 @@ def build_pin(runner: Runner = _default_runner, tag: str = TAG, repo: str = REPO
             for n in names
             if digests.get(n) and digests[n] != manifest["assets"][n].get("sha256")
         ]
-        if bad:
-            raise RuntimeError(f"release {tag} is not self-consistent; not pinning:\n  " + "\n  ".join(bad))
+        _refuse_or_warn(bad, strict, tag)
 
-        records = [n for n in names if n.endswith(_RECORDS)]
+        records = [n for n in names if n.endswith(_RECORDS) and n in digests]
         _download(runner, records, d, tag, repo)
         assets = {}
         for name in names:
@@ -294,14 +330,15 @@ def build_pin(runner: Runner = _default_runner, tag: str = TAG, repo: str = REPO
                 raw = (d / name).read_bytes()
                 if sha256_bytes(raw) != entry.get("sha256"):
                     bad.append(f"{name}: downloaded bytes are not the MANIFEST's sha256")
+                    if name not in strict:
+                        continue
                 content = json.loads(raw.decode("utf-8"))
                 if name.endswith(".card.json"):
                     entry["content"] = content
                 else:
                     entry["content_sha256"] = canonical_sha256(content)
             assets[name] = entry
-        if bad:
-            raise RuntimeError(f"release {tag} is not self-consistent; not pinning:\n  " + "\n  ".join(bad))
+        _refuse_or_warn(bad, strict, tag, warned=True)
     return {
         "tag": tag,
         "repo": repo,
@@ -310,6 +347,17 @@ def build_pin(runner: Runner = _default_runner, tag: str = TAG, repo: str = REPO
         "generated": manifest.get("generated"),
         "assets": assets,
     }
+
+
+def _refuse_or_warn(bad: list[str], strict: set[str], tag: str, *, warned: bool = False) -> None:
+    """Raise on a fault in a bundled asset; print the rest (once: ``warned`` skips the ones already printed)."""
+    hard = [b for b in bad if b.split(":")[0] in strict]
+    if hard:
+        raise RuntimeError(f"release {tag} is not self-consistent; not pinning:\n  " + "\n  ".join(hard))
+    for b in bad:
+        if not warned or "downloaded bytes" in b:
+            print(f"warning: {tag} {b} (not a bundled file; left to cfbfastR-cfb-data)", file=sys.stderr)
+    bad.clear()
 
 
 def write_pin(pin: dict[str, Any], path: Path = PIN_PATH) -> None:
@@ -400,6 +448,7 @@ def publish(plan: UploadPlan, runner: Runner, *, tag: str = TAG, repo: str = REP
         raise RuntimeError("upload refused:\n  " + "\n  ".join(plan.refused))
     manifest = json.loads(json.dumps(plan.manifest))
     done: list[str] = []
+    mpath: Path | None = None
     try:
         if canonical_sha256(_read_manifest(runner, tag, repo)) != canonical_sha256(plan.manifest):
             raise RuntimeError("MANIFEST.json changed on the release since the plan was made; re-plan")
@@ -412,20 +461,25 @@ def publish(plan: UploadPlan, runner: Runner, *, tag: str = TAG, repo: str = REP
             raise RuntimeError("MANIFEST.json changed on the release since the plan was made; not overwriting it")
         manifest["generated"] = date.today().isoformat()
         manifest["notes"] = [note, *manifest.get("notes", [])]
-        with tempfile.TemporaryDirectory() as tmp:
-            mpath = Path(tmp) / "MANIFEST.json"
-            mpath.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
-            runner(["release", "upload", tag, str(mpath), "-R", repo, "--clobber"])
-            done.append("MANIFEST.json")
+        # Kept after the run: --clobber deletes the old asset before uploading, so a failed upload can
+        # leave the tag with no MANIFEST.json, and this file is then the only copy of the new one.
+        mpath = Path(tempfile.mkdtemp(prefix="cfb_model_artifacts_")) / "MANIFEST.json"
+        mpath.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
+        runner(["release", "upload", tag, str(mpath), "-R", repo, "--clobber"])
+        done.append("MANIFEST.json")
         from sportsdataverse.release import upload_release_sidecars
 
         upload_release_sidecars(tag, runner=runner, repo=repo)
     except Exception as exc:
-        nxt = (
-            "re-run `upload --publish` (it re-plans from the MANIFEST, which still lists the old bytes)"
-            if "MANIFEST.json" not in done
-            else "the MANIFEST is up; run `snapshot` and commit the pin (only the timestamp sidecars are missing)"
-        )
+        if "MANIFEST.json" in done:
+            nxt = "the MANIFEST is up; run `snapshot` and commit the pin (only the timestamp sidecars are missing)"
+        elif mpath is not None:
+            nxt = (
+                "the MANIFEST upload failed and the tag may have no MANIFEST.json: restore it with "
+                f"`gh release upload {tag} {mpath} -R {repo} --clobber`, then run `snapshot`"
+            )
+        else:
+            nxt = "re-run `upload --publish` (it re-plans from the MANIFEST, which still lists the old bytes)"
         raise RuntimeError(f"publish stopped after uploading {done or 'nothing'}: {exc}\n  {nxt}") from exc
     return manifest
 
@@ -439,6 +493,16 @@ def _git_head() -> str:
         ).stdout.strip()
     except (OSError, subprocess.CalledProcessError):
         return "unknown"
+
+
+def _bundle_dirty(bundle_dir: Path = BUNDLE_DIR) -> str:
+    """``git status --porcelain`` of the bundle: a release card must come from committed bytes."""
+    import subprocess
+
+    out = subprocess.run(
+        ["git", "status", "--porcelain", "--", str(bundle_dir)], cwd=ROOT, capture_output=True, text=True, check=True
+    )
+    return out.stdout.strip()
 
 
 def main(argv: list[str] | None = None, runner: Runner = _default_runner) -> int:
@@ -487,6 +551,10 @@ def main(argv: list[str] | None = None, runner: Runner = _default_runner) -> int
     if not args.publish:
         print("dry run: nothing uploaded (the owner re-runs with --publish)")
         return 0
+    dirty = _bundle_dirty()
+    if dirty:
+        print(f"REFUSED the bundle has uncommitted changes; commit them first:\n{dirty}")
+        return 1
     note = (
         f"{date.today().isoformat()}: re-uploaded {', '.join(p.name for p in plan.files)} from the sportsdataverse-py "
         f"bundle ({_git_head()}, tools/cfb_release_cards.py); boosters unchanged."

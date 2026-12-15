@@ -221,34 +221,39 @@ Not cited from package source, so outside the test, but still gaps:
 
 ## Publishing a CFB model
 
-The 11 CFB boosters, their cards and gate records are also assets of the `cfb_model_artifacts`
-release of `sportsdataverse/sportsdataverse-data`, which cfbfastR reads. The release must say what
-the bundle says: `tools/cfb_release_cards.pin.json` pins the release's MANIFEST and cards, and the
-guard test `tests/test_cfb_release_cards.py` (every PR and pre-push) fails when a bundled booster
-ships no card or is not on the release at that sha256; when a card lacks, or disagrees with the
-MANIFEST on, `features` (in order), `n_features`, `objective` or the class count; when a card's
-top-level `sha256` / `booster_sha256` is not its booster's; or when a card or gate record differs in
-content or exists on one side only. Layout alone (CRLF, indent) passes. The nightly live-tests
-workflow runs the same comparison against the release itself, so a publish that moves the release
-away from the pin is caught there.
+The 11 CFB boosters, their cards and gate records (and `cfb_field_position_ep.parquet` and
+`punt_distribution.parquet`) are also assets of the `cfb_model_artifacts` release of
+`sportsdataverse/sportsdataverse-data`, which cfbfastR reads. The release must say what the bundle
+says. `tools/cfb_release_cards.pin.json` pins the release's MANIFEST and cards, and the guard test
+`tests/test_cfb_release_cards.py` (every PR and pre-push) fails when a bundled booster ships no card or
+is not on the release at that sha256; when a card lacks, or disagrees with the MANIFEST on, `features`
+(in order), `n_features`, `objective` or the class count; when a card's top-level `sha256` /
+`booster_sha256` is not its booster's; when a card or gate record differs in content or exists on one
+side only; or when a bundled parquet the release carries has other bytes. Layout alone (CRLF, indent)
+passes. The nightly live-tests workflow runs `tools/cfb_release_cards.py check --live` as its own step,
+so a release that moves away from the pin turns that step red.
 
-A CFB model publish is a bundle change in sdv-py, so it runs these steps before its PR merges:
+A CFB model publish ends in an sdv-py PR that changes the bundle. Before that PR merges:
 
-1. The booster reaches the release first, through cfbfastR-cfb-data's `cfb_model_publish`; a card is
-   never uploaded beside a booster the release does not serve.
-2. Sync the booster, card and gate record into `sportsdataverse/cfb/models/` and run
-   `uv run python tools/cfb_release_cards.py check --live`.
-3. `uv run python tools/cfb_release_cards.py upload` lists the cards and gate records whose bytes
-   differ from the release's MANIFEST, layout-only differences included, so it can list files that
-   `check` passes (a dry run). It refuses when the release does not serve a bundled booster. Uploading changes a public release, so the owner runs
-   `uv run python tools/cfb_release_cards.py upload --publish`: it uploads them, rewrites their
-   MANIFEST entries, uploads MANIFEST.json last, stamps the timestamp sidecars, re-checks the release
-   and re-pins.
-4. When the release already matches, `uv run python tools/cfb_release_cards.py snapshot` re-pins it.
-   Commit the pin with the bundle change; the guard test then passes.
+1. Publish the booster through cfbfastR-cfb-data's `cfb_model_publish`. It uploads the booster and the
+   trainer's card; from here until the sdv-py PR merges, the nightly `check --live` step is red (the
+   release is ahead of the bundle).
+2. Copy the booster, card and gate record into `sportsdataverse/cfb/models/` and commit them. Run
+   `uv run python tools/cfb_release_cards.py check --live`: the booster rows pass; a card row fails
+   when the bundle's card differs from the trainer's card on the release.
+3. Run `uv run python tools/cfb_release_cards.py upload`. This dry run lists the cards and gate records
+   whose bytes differ from the release's MANIFEST, layout-only differences included, so it can list a
+   file `check` passes. It refuses when the release does not serve a bundled booster (go back to step
+   1). The owner then runs `uv run python tools/cfb_release_cards.py upload --publish`, which refuses a
+   bundle with uncommitted changes. It replaces those files with the bundle's, uploads MANIFEST.json
+   last, stamps the timestamp sidecars, re-checks the release and rewrites the pin. If the MANIFEST
+   upload fails, the error names the saved MANIFEST file and the `gh release upload` command that
+   restores it.
+4. If step 3 had nothing to upload, run `uv run python tools/cfb_release_cards.py snapshot` to re-pin.
+   Commit the pin with the bundle change; the guard test then passes, and so does the next nightly.
 
-Never regenerate the pin from the bundle: `snapshot` reads only the live release, and refuses one
-whose MANIFEST disagrees with its own assets.
+Never write the pin from the bundle: `snapshot` reads only the live release. It refuses a release
+whose MANIFEST disagrees with its own assets for a file the bundle carries, and warns about the rest.
 
 ## Adding a model
 

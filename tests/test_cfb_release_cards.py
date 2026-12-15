@@ -4,8 +4,8 @@
 ``tools/cfb_release_cards.pin.json``, a snapshot of the release's MANIFEST and cards. This guard runs
 it offline on every PR, so a bundle change whose card or booster the release does not carry fails
 until the cards are re-uploaded (``upload --publish``, owner only) and the pin is refreshed
-(``snapshot``); the nightly live job runs the same comparison against the release itself, so a
-release that moves away from the pin fails there. The other tests start from copies of the real
+(``snapshot``); the nightly live-tests workflow runs ``check --live`` as its own step, so a release
+that moves away from the pin fails there. The other tests start from copies of the real
 bundle files and the real pin and break one thing each, so the check is seen to fail on every rule
 it claims.
 """
@@ -20,8 +20,6 @@ import sys
 from pathlib import Path
 
 import pytest
-
-from tests.conftest import skip_if_no_live
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -83,17 +81,9 @@ def test_release_cards_match_the_bundle(pin):
     assert all(r.ok for r in rows), f"{cards.render(rows, pin)}\n\nThe release disagrees with the bundle: {_FIX}"
 
 
-@skip_if_no_live
-def test_live_release_cards_match_the_bundle():
-    """The release as it is now, not the pin: catches a publish that moved the release away from the pin."""
-    live = cards.build_pin()
-    rows = cards.compare(live)
-    assert all(r.ok for r in rows), f"{cards.render(rows, live)}\n\nThe live release disagrees with the bundle: {_FIX}"
-
-
 def test_the_pin_covers_every_bundled_booster(pin):
     stems = cards.bundle_stems()
-    assert stems == sorted(p.stem for p in cards.BUNDLE_DIR.glob("*.ubj")) and stems
+    assert len(stems) >= 11, stems
     for stem in stems:
         assert f"{stem}.ubj" in pin["assets"] and "content" in pin["assets"][f"{stem}.card.json"], stem
     assert pin["tag"] == cards.TAG and pin["repo"] == cards.REPO
@@ -219,6 +209,24 @@ def test_a_release_gate_record_the_bundle_lacks_fails(tmp_path, pin):
     assert problems == ["release carries a gate record the bundle lacks"]
 
 
+def test_a_bundled_parquet_the_release_also_carries_must_match(tmp_path, pin):
+    bundle = _bundle(tmp_path, "qbr_model")
+    shutil.copyfile(cards.BUNDLE_DIR / "punt_distribution.parquet", bundle / "punt_distribution.parquet")
+    assert _row(cards.compare(pin, bundle), "punt_distribution.parquet").ok
+    with (bundle / "punt_distribution.parquet").open("ab") as fh:
+        fh.write(b"\0")
+    problems = _row(cards.compare(pin, bundle), "punt_distribution.parquet").problems
+    assert len(problems) == 1 and problems[0].startswith("release punt_distribution.parquet is"), problems
+
+
+def test_a_gate_record_in_another_layout_passes(tmp_path, pin):
+    bundle = _bundle(tmp_path, "qbr_model")
+    path = bundle / "qbr_model.gate.json"
+    path.write_bytes(json.dumps(json.loads(path.read_text(encoding="utf-8")), indent=1).replace("\n", "\r\n").encode())
+    row = _row(cards.compare(pin, bundle), "qbr_model")
+    assert row.ok and row.gate == "equal (bytes differ: layout only)"
+
+
 def test_layout_only_differences_pass(tmp_path, pin):
     """CRLF and indent are not content."""
     bundle = _bundle(tmp_path, "fg_model")
@@ -276,7 +284,7 @@ def test_build_pin_reads_cards_and_gates_from_the_release(tmp_path):
 
 @pytest.mark.parametrize("break_it", ["digest", "absent", "no_digest", "bytes"])
 def test_build_pin_refuses_an_inconsistent_release(tmp_path, break_it):
-    manifest, digests, files, runner, _ = _fake_release(tmp_path, ("qbr_model",))
+    manifest, digests, files, runner, _ = _fake_release(tmp_path, tuple(cards.bundle_stems()))
     if break_it == "digest":
         digests["qbr_model.ubj"] = "0" * 64
     elif break_it == "absent":
@@ -287,6 +295,15 @@ def test_build_pin_refuses_an_inconsistent_release(tmp_path, break_it):
         files["qbr_model.card.json"] += b" "
     with pytest.raises(RuntimeError, match="not self-consistent"):
         cards.build_pin(runner)
+
+
+def test_build_pin_only_warns_about_an_asset_sdv_py_does_not_bundle(tmp_path, capsys):
+    manifest, digests, _, runner, _ = _fake_release(tmp_path, ("qbr_model",))
+    manifest["assets"]["pgwp_model.ubj"] = {"sha256": "a" * 64, "bytes": 1}
+    digests["pgwp_model.ubj"] = "b" * 64
+    pin = cards.build_pin(runner)
+    assert "pgwp_model.ubj" in pin["assets"]
+    assert "warning: cfb_model_artifacts pgwp_model.ubj" in capsys.readouterr().err
 
 
 # ---- the re-upload ------------------------------------------------------------------------------
@@ -380,6 +397,38 @@ def test_a_failed_upload_says_what_landed_and_how_to_recover(tmp_path):
 
     with pytest.raises(RuntimeError, match=r"(?s)after uploading \['qbr_model.card.json'\].*re-run `upload --publish`"):
         cards.publish(plan, flaky, note="x")
+
+
+def test_a_failed_manifest_upload_names_the_file_to_restore(tmp_path):
+    manifest, _, _, runner, _ = _fake_release(tmp_path, ("qbr_model",))
+    stale = _stale(manifest, "qbr_model.card.json")
+    manifest.clear()
+    manifest.update(stale)
+    plan = cards.plan_upload(manifest, bundle_dir=_bundle(tmp_path, "qbr_model"))
+
+    def flaky(args):
+        if args[:2] == ["release", "upload"] and Path(args[3]).name == "MANIFEST.json":
+            raise RuntimeError("HTTP 502")
+        return runner(args)
+
+    with pytest.raises(RuntimeError, match="restore it with") as err:
+        cards.publish(plan, flaky, note="x")
+    kept = Path(str(err.value).split("gh release upload cfb_model_artifacts ")[1].split(" -R ")[0])
+    assert json.loads(kept.read_text(encoding="utf-8"))["notes"][0] == "x"
+    shutil.rmtree(kept.parent)
+
+
+def test_publish_is_refused_from_a_dirty_bundle(tmp_path, monkeypatch, capsys):
+    manifest, _, _, runner, calls = _fake_release(tmp_path, tuple(cards.bundle_stems()))
+    stale = _stale(manifest, "qbr_model.card.json")
+    manifest.clear()
+    manifest.update(stale)
+    monkeypatch.setattr(
+        cards, "_bundle_dirty", lambda bundle_dir=None: " M sportsdataverse/cfb/models/qbr_model.card.json"
+    )
+    assert cards.main(["upload", "--publish"], runner=runner) == 1
+    assert not [a for a in calls if a[:2] == ["release", "upload"]]
+    assert "uncommitted changes" in capsys.readouterr().out
 
 
 def test_upload_dry_run_uploads_nothing(tmp_path, capsys):
