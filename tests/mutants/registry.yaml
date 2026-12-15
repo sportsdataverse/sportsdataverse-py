@@ -6466,8 +6466,8 @@
   group: cfb-total-provenance
   finding: R837-2
   file: sportsdataverse/cfb/cfb_pbp.py
-  snippet: '"overUnderAvailable": pl.lit(bool(init["overUnderAvailable"]), dtype=pl.Boolean),'
-  mutant: '"overUnderAvailable": pl.lit(True, dtype=pl.Boolean),'
+  snippet: '_required_flag(init["overUnderAvailable"], "overUnderAvailable"), dtype=pl.Boolean'
+  mutant: 'True, dtype=pl.Boolean'
   test: tests/cfb/test_cfb_pbp_offline.py -k "defaulted_total_is_flagged"
   expected: kill
   note: the play column is the per-game record a REPROCESS gate reads; 400869817's plays would claim a market total
@@ -6529,7 +6529,7 @@
   group: cfb-total-provenance
   finding: ACC-2026-0112
   file: sportsdataverse/cfb/cfb_pbp.py
-  snippet: 'return bool(spread_available) and float(total) != _DEFAULT_TOTAL'
+  snippet: 'return bool(spread_available) and math.isfinite(float(total)) and float(total) != _DEFAULT_TOTAL'
   mutant: 'return bool(spread_available)'
   test: tests/cfb/test_cfb_pbp_offline.py -k "override_without_the_flag_resolves"
   expected: kill
@@ -6539,7 +6539,7 @@
   group: cfb-total-provenance
   finding: ACC-2026-0112
   file: sportsdataverse/cfb/cfb_pbp.py
-  snippet: 'return bool(spread_available) and float(total) != _DEFAULT_TOTAL'
+  snippet: 'return bool(spread_available) and math.isfinite(float(total)) and float(total) != _DEFAULT_TOTAL'
   mutant: 'return float(total) != _DEFAULT_TOTAL'
   test: tests/cfb/test_cfb_pbp_offline.py -k "non_default_total_resolves_with_the_spread_flag"
   expected: kill

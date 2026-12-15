@@ -120,7 +120,7 @@ STATIC: dict[str, str] = {
     # --- betting inputs ----------------------------------------------------
     "gameSpread": "Point spread used as an input to the win-probability model.",
     "gameSpreadAvailable": (
-        "True when gameSpread / homeFavorite are a market line, False when no line was found and they are the neutral default model inputs; never null."
+        "True when gameSpread / homeFavorite are a market line, False when no line was found and they are the neutral default model inputs."
     ),
     "overUnder": "Over/under total used as a model input.",
     "overUnderAvailable": (

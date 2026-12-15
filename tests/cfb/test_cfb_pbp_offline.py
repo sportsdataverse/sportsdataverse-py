@@ -328,6 +328,9 @@ def test_a_non_default_total_resolves_with_the_spread_flag(spread_available, exp
     odds = {"gameSpread": 2.5, "overUnder": 51.5, "homeFavorite": False, "gameSpreadAvailable": spread_available}
     proc = CFBPlayProcess(gameId=401858224, odds_override=odds)
     assert proc.odds_override["overUnderAvailable"] is expected
+    # a NaN total is no market total
+    nan = CFBPlayProcess(gameId=401858224, odds_override={**odds, "overUnder": float("nan")})
+    assert nan.odds_override["overUnderAvailable"] is False
 
 
 def test_a_short_completed_game_carries_the_odds_flags():
@@ -338,7 +341,8 @@ def test_a_short_completed_game_carries_the_odds_flags():
     EPA / WP."""
     summary = json.loads(gzip.open(FIX / "partial_final_322450006.json.gz", "rt", encoding="utf-8").read())
     no_line = {"gameSpread": 2.5, "overUnder": 55.5, "homeFavorite": True, "gameSpreadAvailable": False}
-    for odds, flag, spread, total in ((None, True, 4.5, 49.5), (no_line, False, 2.5, 55.5)):
+    # teamrankings has the away team favored: the home team's spread is -4.5
+    for odds, flag, spread, home, total in ((None, True, 4.5, -4.5, 49.5), (no_line, False, 2.5, 2.5, 55.5)):
         proc = CFBPlayProcess(gameId=322450006, join_participants=False, odds_override=odds)
         proc.espn_cfb_pbp(summary=copy.deepcopy(summary))
         payload = proc.run_processing_pipeline()
@@ -348,6 +352,7 @@ def test_a_short_completed_game_carries_the_odds_flags():
         _assert_flag(plays, "gameSpreadAvailable", flag)
         _assert_flag(plays, "overUnderAvailable", flag)
         assert plays["gameSpread"].unique().to_list() == [spread]
+        assert plays["homeTeamSpread"].unique().to_list() == [home]
         assert plays["overUnder"].unique().to_list() == [total]
         assert "EPA" not in plays.columns
 

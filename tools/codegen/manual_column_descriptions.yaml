@@ -10582,7 +10582,7 @@ load_cfb_pbp:
   fumbling_team: Team id of the side that fumbled or muffed the ball, parsed from the play text.
   gameSpread: Point spread used as an input to the win-probability model.
   gameSpreadAvailable: True when gameSpread / homeFavorite are a market line, False when no line was found and they are
-    the neutral default model inputs; never null.
+    the neutral default model inputs.
   garbage_time: 'Binary indicator (1/0) that the margin says the result is settled, Bill Connelly''s rule: the margin is
     above 43 / 37 / 27 / 21 points in the 1st / 2nd / 3rd / 4th quarter (and overtime).'
   go_boost: 'cfb4th''s headline number: 100 * (go_wp - max(fg_wp, punt_wp)), in percentage points.'

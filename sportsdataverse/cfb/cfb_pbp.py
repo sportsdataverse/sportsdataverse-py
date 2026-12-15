@@ -6,6 +6,7 @@ import copy
 import html
 import json
 import logging
+import math
 import os
 import re
 import time
@@ -978,20 +979,25 @@ def _resolved_total_flag(flag: bool | None, spread_available: bool, total: float
     """
     if flag is not None:
         return flag
-    return bool(spread_available) and float(total) != _DEFAULT_TOTAL
+    return bool(spread_available) and math.isfinite(float(total)) and float(total) != _DEFAULT_TOTAL
 
 
 def _odds_columns(init: dict) -> dict[str, pl.Expr]:
     """The game's odds model inputs and their availability flags, one value on every play.
 
-    The flags are Boolean and never null (ACC-2026-0112): True only when a market line was found.
+    The flags are Boolean and never null (ACC-2026-0112): True only when a market line was found. A None
+    flag raises rather than read as False.
     """
     return {
         "gameSpread": pl.lit(float(np.asarray(init["gameSpread"]).item())).abs(),
         "homeFavorite": pl.lit(bool(np.asarray(init["homeFavorite"]).item())),
-        "gameSpreadAvailable": pl.lit(bool(init["gameSpreadAvailable"]), dtype=pl.Boolean),
+        "gameSpreadAvailable": pl.lit(
+            _required_flag(init["gameSpreadAvailable"], "gameSpreadAvailable"), dtype=pl.Boolean
+        ),
         "overUnder": pl.lit(float(np.asarray(init["overUnder"]).item())),
-        "overUnderAvailable": pl.lit(bool(init["overUnderAvailable"]), dtype=pl.Boolean),
+        "overUnderAvailable": pl.lit(
+            _required_flag(init["overUnderAvailable"], "overUnderAvailable"), dtype=pl.Boolean
+        ),
     }
 
 
@@ -4426,19 +4432,13 @@ class CFBPlayProcess(object):
         )
         # before the size guards, which would otherwise read a feed's repeated snapshots as corruption
         pbp_txt["plays"] = _drop_feed_snapshot_copies(pbp_txt["plays"])
-        if (len(pbp_txt["plays"]) < 50) and (
+        n_plays = len(pbp_txt["plays"])
+        if (n_plays < 50 or n_plays > 500) and (
             pbp_txt.get("header").get("competitions")[0].get("status").get("type").get("completed") == True
         ):
-            logger.debug(f"{self.gameId}: appear to be too few plays ({len(pbp_txt['plays'])}) for a completed game")
+            many = "many" if n_plays > 500 else "few"
+            logger.debug(f"{self.gameId}: appear to be too {many} plays ({n_plays}) for a completed game")
             # the game gets no EPA / WP, but its plays still say which line it had (ACC-2026-0112)
-            pbp_txt["plays"] = (
-                pbp_txt["plays"].with_columns(**_odds_columns(init)).with_columns(homeTeamSpread=_HOME_TEAM_SPREAD)
-            )
-            return pbp_txt
-        if (len(pbp_txt["plays"]) > 500) and (
-            pbp_txt.get("header").get("competitions")[0].get("status").get("type").get("completed") == True
-        ):
-            logger.debug(f"{self.gameId}: appear to be too many plays ({len(pbp_txt['plays'])}) for a completed game")
             pbp_txt["plays"] = (
                 pbp_txt["plays"].with_columns(**_odds_columns(init)).with_columns(homeTeamSpread=_HOME_TEAM_SPREAD)
             )
