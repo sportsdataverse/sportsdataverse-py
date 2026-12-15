@@ -12276,7 +12276,7 @@ load_cfb_usage_players:
 - name: pos_team
   type: String
 - name: player_id
-  type: String
+  type: Int64
 - name: player_name
   type: String
 - name: position_group
@@ -12394,11 +12394,15 @@ load_cfb_usage_position_group_tackles:
   type: Int64
 - name: assists
   type: Int64
+- name: scrimmage_tackle_points
+  type: Float64
 - name: tackle_points
   type: Float64
 - name: games
   type: UInt32
 - name: team_tackle_points
+  type: Float64
+- name: team_scrimmage_tackle_points
   type: Float64
 - name: tackle_share
   type: Float64
@@ -12519,7 +12523,7 @@ load_cfb_usage_st_blocks:
 - name: def_pos_team
   type: String
 - name: player_id
-  type: String
+  type: Int64
 - name: player_name
   type: String
 - name: punt_blocks
@@ -12538,7 +12542,7 @@ load_cfb_usage_st_kickers:
 - name: pos_team
   type: String
 - name: player_id
-  type: String
+  type: Int64
 - name: player_name
   type: String
 - name: kickoffs
@@ -12605,7 +12609,7 @@ load_cfb_usage_st_punters:
 - name: pos_team
   type: String
 - name: player_id
-  type: String
+  type: Int64
 - name: player_name
   type: String
 - name: punts
@@ -12654,7 +12658,7 @@ load_cfb_usage_st_returners:
 - name: pos_team
   type: String
 - name: player_id
-  type: String
+  type: Int64
 - name: player_name
   type: String
 - name: kick_returns
@@ -12774,7 +12778,7 @@ load_cfb_usage_tackles:
 - name: def_pos_team
   type: String
 - name: player_id
-  type: String
+  type: Int64
 - name: player_name
   type: String
 - name: position_group
@@ -12783,11 +12787,15 @@ load_cfb_usage_tackles:
   type: Int64
 - name: assists
   type: Int64
+- name: scrimmage_tackle_points
+  type: Float64
 - name: tackle_points
   type: Float64
 - name: games
   type: UInt32
 - name: team_tackle_points
+  type: Float64
+- name: team_scrimmage_tackle_points
   type: Float64
 - name: tackle_share
   type: Float64
@@ -28066,6 +28074,10 @@ load_nfl_usage_players:
   type: Int64
 - name: epa
   type: Float64
+- name: rush_epa
+  type: Float64
+- name: target_epa
+  type: Float64
 - name: rz_rushes
   type: Int64
 - name: rz_targets
@@ -28111,6 +28123,10 @@ load_nfl_usage_players:
 - name: third_down_rate
   type: Float64
 - name: third_down_over_expected
+  type: Float64
+- name: epa_per_rush
+  type: Float64
+- name: epa_per_target
   type: Float64
 - name: target_share
   type: Float64
@@ -28178,6 +28194,10 @@ load_nfl_usage_position_groups:
   type: Int64
 - name: epa
   type: Float64
+- name: rush_epa
+  type: Float64
+- name: target_epa
+  type: Float64
 - name: rz_rushes
   type: Int64
 - name: rz_targets
@@ -28223,6 +28243,10 @@ load_nfl_usage_position_groups:
 - name: third_down_rate
   type: Float64
 - name: third_down_over_expected
+  type: Float64
+- name: epa_per_rush
+  type: Float64
+- name: epa_per_target
   type: Float64
 - name: target_share
   type: Float64
