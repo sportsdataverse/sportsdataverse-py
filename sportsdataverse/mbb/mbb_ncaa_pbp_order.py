@@ -271,7 +271,7 @@ def _order_series(rows: list[dict[str, Any]], home: str, away: str, final: tuple
     source = _p6_source(rows, rebuilt, final)
     score = rebuilt if source == "rebuilt" else posted
     if any(r["shot_value"] is not None for r in rows):
-        flag = [rb != po for rb, po in zip(rebuilt, posted)]
+        flag = [rb != po for rb, po in zip(rebuilt, posted, strict=True)]
     else:
         rebuilt, flag = [(None, None)] * len(rows), [None] * len(rows)
     return [
