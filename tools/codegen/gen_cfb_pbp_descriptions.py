@@ -124,7 +124,7 @@ STATIC: dict[str, str] = {
     ),
     "overUnder": "Over/under total used as a model input.",
     "overUnderAvailable": (
-        "True when overUnder is a market total, False when it is the 55.5 default model input (no line, or a spread with no total); never null. Null in releases built before 2026-12-15; the next CFB rebuild fills it."
+        "True when overUnder is a market total, False when it is the 55.5 default model input (no line, or a spread with no total); never null. An odds_override without the flag reads a market total of exactly 55.5 as False. Null in releases built before 2026-12-15, absent from releases built before the column existed."
     ),
     "homeFavorite": "True when the home team was favored by the spread.",
     # --- game / clock metadata --------------------------------------------

@@ -10691,7 +10691,8 @@ load_cfb_pbp:
     definition. Assets published before the 2026-08 fix carry the inverted (4 yards or fewer) flag.
   overUnder: Over/under total used as a model input.
   overUnderAvailable: True when overUnder is a market total, False when it is the 55.5 default model input (no line,
-    or a spread with no total); never null. Null in releases built before 2026-12-15; the next CFB rebuild fills it.
+    or a spread with no total); never null. An odds_override without the flag reads a market total of exactly 55.5 as
+    False. Null in releases built before 2026-12-15, absent from releases built before the column existed.
   pass_breakup: True when a defender broke up the pass.
   pass_breakup_player_jersey: 'Jersey number of the defender who broke up the pass, as text: the play text''s ("#12
     K.Russell" -> "12"), else the game roster''s or box score''s for pass_breakup_player_id; null when neither has

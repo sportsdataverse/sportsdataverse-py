@@ -6623,7 +6623,7 @@
   mutant: '"overUnderAvailableX": True,'
   test: tests/football/sources/test_idmap.py -k "market_total_through_the_processor"
   expected: kill
-  note: a failover game's stored closing total would rebuild as unknown
+  note: a failover game's stored closing 55.5 total would rebuild as False (55.5 resolves to the default)
 
 - id: cfb-ou-available-fox-common-override
   group: cfb-total-provenance
@@ -6633,7 +6633,7 @@
   mutant: '"overUnderAvailableX": True,'
   test: tests/nfl/fox_pbp/test_fox_nfl_adapter.py -k "odds_payload_yields_the_closing_line"
   expected: kill
-  note: Fox's six-pack total would rebuild as unknown
+  note: Fox's six-pack total would rebuild from the resolver, which reads a market 55.5 as the default
 
 - id: cfb-ou-available-pandas-missing
   group: cfb-total-provenance
