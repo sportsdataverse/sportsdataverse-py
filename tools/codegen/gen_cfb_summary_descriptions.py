@@ -357,7 +357,7 @@ _PPD = (
     "when that label fits none of its snaps. It scores its ESPN drive result, 7 for a touchdown, 3 for a "
     "field goal and 0 otherwise, except where the label misleads and the plays decide: a drive ESPN labels "
     'with the clock or nothing ("END OF HALF", "END OF GAME", "Not provided") scores the owner\'s own '
-    'touchdown or field goal, and a drive labelled "TD" whose touchdown was the defense\'s (a pick-six, a '
+    'touchdown or field goal, and a drive labeled "TD" whose touchdown was the defense\'s (a pick-six, a '
     'fumble or punt return) scores 0. A drive ESPN labels as a return touchdown ("INT TD", "PUNT RETURN TD") '
     "scores 0"
 )
