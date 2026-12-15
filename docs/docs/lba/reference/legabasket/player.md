@@ -92,12 +92,12 @@ Player bio with current-season totals, highs and averages (one row).
 | `uefa_ratio` | String | Eligibility class for the foreign-player quota: `I`, `E` or `C` (7 / 6 / 1 on the Treviso roster; reading as Italian / EU / non-EU is inferred). |
 | `height` | Int64 | Player's height in centimeters. |
 | `weight` | Int64 | Player's weight in kilograms. |
-| `team_id` | Int64 | Team id (team-season) of his current team. |
+| `team_id` | Int64 | Team id (team-season) of their current team. |
 | `player_role_description` | String | Position, Italian (see `players[].player_role` of the roster route). |
 | `player_alpha3` | String | Nationality, ISO alpha-3. |
 | `player_country_name` | String | Nationality, Italian country name (`Italia` = Italy); map to English through `player_alpha3` (ISO 3166 alpha-3), not by translating the name. |
 | `player_country` | String | Continent, Italian name (`Europa` = Europe; the other values are presumably `Africa`, `America`, `Asia`, `Oceania`, unobserved). |
-| `team_code` | String | `<season>\\|<team code>` of his current team (`2026\\|TVU`). |
+| `team_code` | String | `<season>\\|<team code>` of their current team (`2026\\|TVU`). |
 | `team_name` | String | Team name in that season, with its sponsor (`Nutribullet Treviso Basket`); changes with the sponsor. |
 | `year` | Int64 | Season START year (2026 = 2026-27); sdv END year = year + 1. The season of the team the row places the player on. |
 | `team_logo_key` | String | Image key: the image is `{cdn_url}/{key}`, resized copies `{cdn_url}/variants/{key}/thumb` or `/large` (the site's getApiImageUrl). |

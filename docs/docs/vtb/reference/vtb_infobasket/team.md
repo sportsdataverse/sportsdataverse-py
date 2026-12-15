@@ -227,7 +227,7 @@ Technical fouls and games of every coach of every team of a season.
 | `display_number` | String | Coach order (1 head coach). |
 | `is_active` | Boolean | True while the person is on the current roster. |
 | `active_status` | String | Unobserved: null in every sample, so its type and meaning are unconfirmed. |
-| `foul_c` | Int64 | Technical fouls on the head coach for his own conduct (scoresheet 'C'). |
+| `foul_c` | Int64 | Technical fouls on the head coach for their own conduct (scoresheet 'C'). |
 | `foul_b` | Int64 | Technical fouls on the head coach for bench conduct (scoresheet 'B'). |
 | `foul_d` | Int64 | Unobserved: null in every sample, so its type and meaning are unconfirmed. |
 | `foul` | Int64 | Personal fouls committed. The wire's null is 0 here (null counts are filled). |
@@ -409,7 +409,7 @@ Team box score of a finished game, with the head coach's technical fouls.
 | `coach_person_id` | Int64 | Infobasket person id (PersonID): one person (player, coach or official) across clubs and seasons. Joins to /Widget/PlayerPage/{personId} (players) and /Widget/CoachPage/{personId} (coaches). |
 | `coach_name_en` | String | Head coach's name in English, as 'Last First'. |
 | `coach_name_ru` | String | Head coach's name in Russian, as 'Last First'. |
-| `coach_foul_c` | Int64 | Technical fouls on the head coach for his own conduct (scoresheet 'C'). |
+| `coach_foul_c` | Int64 | Technical fouls on the head coach for their own conduct (scoresheet 'C'). |
 | `coach_foul_b` | Int64 | Technical fouls on the head coach for bench conduct (scoresheet 'B'). |
 | `coach_foul_d` | Int64 | Disqualifying fouls on the coach (scoresheet 'D'). |
 | `coach_foul` | Int64 | Fouls charged to the coach (C + B + D). |

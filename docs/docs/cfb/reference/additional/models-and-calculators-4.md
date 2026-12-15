@@ -228,7 +228,7 @@ A pandas copy of `pbp_df` plus: * `two_pt_wp` -- `prob_2pt * wp(pts=2) + (1 - pr
 | `awayTeamNameAlt` | String | ESPN's away-team NameAlt for the game, stamped on every play. |
 | `gameSpread` | Float64 | Point spread used as an input to the win-probability model. |
 | `homeFavorite` | Boolean | True when the home team was favored by the spread. |
-| `gameSpreadAvailable` | Boolean | True when a spread was available for the game. |
+| `gameSpreadAvailable` | Boolean | True when gameSpread / homeFavorite are a market line, False when no line was found and they are the neutral default model inputs. |
 | `overUnder` | Float64 | Over/under total used as a model input. |
 | `homeTeamSpread` | Float64 | ESPN's home-team Spread for the game, stamped on every play. |
 | `clock.minutes` | Int64 | Minutes remaining on the game clock at the play. |
@@ -559,7 +559,9 @@ through 2011, 75 from 2012); a null season takes the pre-2012 spot (80).
 
 * `fourth_down_recommendation` -- the max-WP choice among `{go, punt,
   field_goal}` (NaN options are excluded; when the FG model isn't bundled,
-  `field_goal` is excluded from the comparison).
+  `field_goal` is excluded from the comparison). An overtime state its
+  possession order can't have (`cfb_wp_overtime.ot_state_impossible`) has
+  no board: its WP columns are NaN and the recommendation is None.
 * `go_wp_diff` / `punt_wp_diff` / `fg_wp_diff` -- each option's WP minus
   the recommended option's WP (the recommended option's diff is 0, the others
   <= 0). NaN where the option WP is NaN.

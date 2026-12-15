@@ -814,9 +814,9 @@ One row per player on court in `possessions`: `player_id` (Int64), `poss` / `def
 | `age_c2` | Float64 | Square of age_c: the quadratic term of the aging curve. |
 | `height_rel` | Float64 | Height in inches minus the season's possession-weighted league mean (a missing height takes the mean). |
 | `position_c` | Float64 | Listed position on the 1-5 scale minus 3 (unknown = 0). |
-| `tm_pts` | Float64 | Mean over the player's offensive possessions of his four teammates' padded points per 100 (pts_rel). |
-| `tm_ast` | Float64 | Mean over the player's offensive possessions of his four teammates' padded assists per 100. |
-| `tm_reb` | Float64 | Mean over the player's offensive possessions of his four teammates' padded rebounds per 100. |
+| `tm_pts` | Float64 | Mean over the player's offensive possessions of their four teammates' padded points per 100 (pts_rel). |
+| `tm_ast` | Float64 | Mean over the player's offensive possessions of their four teammates' padded assists per 100. |
+| `tm_reb` | Float64 | Mean over the player's offensive possessions of their four teammates' padded rebounds per 100. |
 | `opp_pts` | Float64 | Mean over the player's offensive possessions of the five defenders' padded points per 100. |
 | `opp_ast` | Float64 | Mean over the player's offensive possessions of the five defenders' padded assists per 100. |
 | `opp_reb` | Float64 | Mean over the player's offensive possessions of the five defenders' padded rebounds per 100. |
@@ -961,7 +961,7 @@ One row per player-season of `seasons`: `player_id` (Int64), `season` (Int64), `
 | `player_id` | Int64 | NBA stats person id. |
 | `season` | Int64 | Season (end year) of the row. |
 | `o_target` | Float64 | Career offensive RAPM per 100 plus the league aging curve at the player's age that season: the box prior's offensive target. |
-| `d_target` | Float64 | Career defensive RAPM per 100 (positive = good defense) plus the defensive aging curve at his age that season. |
+| `d_target` | Float64 | Career defensive RAPM per 100 (positive = good defense) plus the defensive aging curve at their age that season. |
 | `off_poss` | Float64 | Offensive possessions that season. |
 | `def_poss` | Float64 | Defensive possessions that season. |
 

@@ -6466,8 +6466,8 @@
   group: cfb-total-provenance
   finding: R837-2
   file: sportsdataverse/cfb/cfb_pbp.py
-  snippet: 'overUnderAvailable=pl.lit(init["overUnderAvailable"], dtype=pl.Boolean)'
-  mutant: 'overUnderAvailable=pl.lit(True, dtype=pl.Boolean)'
+  snippet: '_required_flag(init["overUnderAvailable"], "overUnderAvailable"), dtype=pl.Boolean'
+  mutant: 'True, dtype=pl.Boolean'
   test: tests/cfb/test_cfb_pbp_offline.py -k "defaulted_total_is_flagged"
   expected: kill
   note: the play column is the per-game record a REPROCESS gate reads; 400869817's plays would claim a market total
@@ -6488,9 +6488,11 @@
   file: sportsdataverse/cfb/cfb_pbp.py
   snippet: '_optional_flag(odds_override.get("overUnderAvailable"), "overUnderAvailable")'
   mutant: 'None'
-  test: tests/cfb/test_cfb_pbp_offline.py -k "defaulted_total_is_flagged"
+  test: tests/cfb/test_cfb_pbp_offline.py -k "flag_is_read_strictly"
   expected: kill
-  note: the persisted overUnderAvailable False would be dropped on the rebuild
+  note: >-
+    a given overUnderAvailable would be dropped and resolved from the total; _LEGACY's "true" on a 55.5
+    total (a market 55.5, as 401628455's ESPN BET line) would read False
 
 - id: cfb-override-home-favorite-read-strictly
   group: cfb-total-provenance
@@ -6512,25 +6514,46 @@
   expected: kill
   note: bool("False") is True, so a defaulted spread persisted as text would read as a market one
 
-- id: cfb-ou-available-missing-is-unknown
+# ACC-2026-0112 replaced R895-1's null: an override without the key resolves, never null.
+- id: cfb-ou-available-missing-is-not-the-spread-flag
   group: cfb-total-provenance
-  finding: R895-1
+  finding: ACC-2026-0112
   file: sportsdataverse/cfb/cfb_pbp.py
   snippet: 'odds_override.get("overUnderAvailable")'
   mutant: 'odds_override.get("overUnderAvailable", odds_override["gameSpreadAvailable"])'
-  test: tests/cfb/test_cfb_pbp_offline.py -k "override_without_the_flag_is_unknown"
+  test: tests/cfb/test_cfb_pbp_offline.py -k "override_without_the_flag_resolves"
   expected: kill
-  note: the cfb-raw / cfb-data overrides fill 55.5 and keep gameSpreadAvailable True; a guess marks 400869817's default total as a market one
+  note: the cfb-raw reprocess fills 55.5 and keeps gameSpreadAvailable True; a guess marks 400869817's default total as a market one
 
-- id: cfb-ou-available-unknown-does-not-warn
+- id: cfb-ou-available-resolve-reads-the-total
   group: cfb-total-provenance
-  finding: R895-1
+  finding: ACC-2026-0112
   file: sportsdataverse/cfb/cfb_pbp.py
-  snippet: 'elif self.overUnderAvailable is False:'
-  mutant: 'elif not self.overUnderAvailable:'
-  test: tests/cfb/test_cfb_pbp_offline.py -k "override_without_the_flag_is_unknown"
+  snippet: 'return bool(spread_available) and math.isfinite(float(total)) and float(total) != _DEFAULT_TOTAL'
+  mutant: 'return bool(spread_available)'
+  test: tests/cfb/test_cfb_pbp_offline.py -k "override_without_the_flag_resolves"
   expected: kill
-  note: an override that does not say (None) is unknown, not a defaulted total; it must not warn
+  note: an override with a market spread and the 55.5 default total (400869817) would call the total a market one
+
+- id: cfb-ou-available-resolve-reads-the-spread
+  group: cfb-total-provenance
+  finding: ACC-2026-0112
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: 'return bool(spread_available) and math.isfinite(float(total)) and float(total) != _DEFAULT_TOTAL'
+  mutant: 'return float(total) != _DEFAULT_TOTAL'
+  test: tests/cfb/test_cfb_pbp_offline.py -k "non_default_total_resolves_with_the_spread_flag"
+  expected: kill
+  note: a game with no market spread would call its total a market one
+
+- id: cfb-ou-available-early-return-carries-the-flags
+  group: cfb-total-provenance
+  finding: ACC-2026-0112
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: "# the game gets no EPA / WP, but its plays still say which line it had (ACC-2026-0112)\n            pbp_txt[\"plays\"] = (\n"
+  mutant: "# mutated\n            pbp_txt[\"plays\"] = pbp_txt[\"plays\"] if True else (\n"
+  test: tests/cfb/test_cfb_pbp_offline.py -k "short_completed_game_carries_the_odds_flags"
+  expected: kill
+  note: a too-few-plays game (322450006; 400548070 in the 2014 release) would publish null odds and null flags
 
 - id: cfb-ou-available-strict-text
   group: cfb-total-provenance
@@ -6587,10 +6610,10 @@
   finding: R895-6
   file: sportsdataverse/cfb/cfb_pbp_fox.py
   snippet: '    "overUnderAvailable": False,'
-  mutant: '    "overUnderAvailable": None,'
+  mutant: '    "overUnderAvailable": True,'
   test: tests/cfb/test_cfb_pbp_fox_offline.py -k "without_odds_has_no_market_total"
   expected: kill
-  note: the neutral pick'em line's 55.5 is the default total; null would call it unknown
+  note: the neutral pick'em line's 55.5 is the default total; True would call it a market one (None now resolves to False)
 
 - id: cfb-ou-available-idmap-override
   group: cfb-total-provenance
@@ -6600,7 +6623,7 @@
   mutant: '"overUnderAvailableX": True,'
   test: tests/football/sources/test_idmap.py -k "market_total_through_the_processor"
   expected: kill
-  note: a failover game's stored closing total would rebuild as unknown
+  note: a failover game's stored closing 55.5 total would rebuild as False (55.5 resolves to the default)
 
 - id: cfb-ou-available-fox-common-override
   group: cfb-total-provenance
@@ -6610,7 +6633,7 @@
   mutant: '"overUnderAvailableX": True,'
   test: tests/nfl/fox_pbp/test_fox_nfl_adapter.py -k "odds_payload_yields_the_closing_line"
   expected: kill
-  note: Fox's six-pack total would rebuild as unknown
+  note: Fox's six-pack total would rebuild from the resolver, which reads a market 55.5 as the default
 
 - id: cfb-ou-available-pandas-missing
   group: cfb-total-provenance
@@ -12421,7 +12444,7 @@
   group: nflverse-pbp-columns
   finding: nfl-model-pbp-columns
   file: sportsdataverse/nfl/ep_wp.py
-  snippet: 'df = df.with_columns(_wp_team(_is_real_play_expr(df) & pl.col("wp").is_not_null()).alias("_tmp_posteam"))'
+  snippet: 'df = df.with_columns(_wp_team(valued & pl.col("wp").is_not_null()).alias("_tmp_posteam"))'
   mutant: 'df = df.with_columns(pl.col("posteam").alias("_tmp_posteam"))'
   test: tests/nfl/test_wp_nonplay_stale_posteam.py::test_halftime_row_takes_the_next_plays_orientation
   expected: kill
@@ -15080,3 +15103,308 @@
   expected: kill
   note: >-
     A turnover on downs is scored with the other team's timeouts.
+- id: nfl-try-wp-make-probability
+  group: nfl-try-kickoff-wp
+  finding: nfl-try-kickoff-wp
+  file: sportsdataverse/nfl/ep_wp.py
+  snippet: 'wp[tries] = 1 - (p_make * made_wp + (1 - p_make) * miss_wp)'
+  mutant: 'wp[tries] = 1 - miss_wp'
+  test: tests/nfl/test_nfl_try_kickoff_wp.py::test_enrich_matches_nflverse_wp_and_wpa_on_every_row
+  expected: kill
+  note: >-
+    nflfastR's PAT fix weights the made and missed try by the make probability.
+- id: nfl-try-wp-scenario-flips-score
+  group: nfl-try-kickoff-wp
+  finding: nfl-try-kickoff-wp
+  file: sportsdataverse/nfl/ep_wp.py
+  snippet: 'score_differential=-pl.col("score_differential").cast(pl.Float64) - points,'
+  mutant: 'score_differential=pl.col("score_differential").cast(pl.Float64) + points,'
+  test: tests/nfl/test_nfl_try_kickoff_wp.py::test_enrich_matches_nflverse_wp_and_wpa_on_every_row
+  expected: kill
+  note: >-
+    pat_data is the other team's snap, so the score is seen from its side.
+- id: nfl-kickoff-wp-start-spot
+  group: nfl-try-kickoff-wp
+  finding: nfl-try-kickoff-wp
+  file: sportsdataverse/nfl/ep_wp.py
+  snippet: 'yardline_100=pl.Series(_ot_wp._wp_kickoff_start(df["season"].cast(pl.Float64).to_numpy()[kicks])),'
+  mutant: 'yardline_100=pl.col("yardline_100"),'
+  test: tests/nfl/test_nfl_try_kickoff_wp.py::test_enrich_matches_nflverse_wp_and_wpa_on_every_row
+  expected: kill
+  note: >-
+    A kickoff is valued at the receiving team's typical first snap (wp_kickoff_start), not the kickoff spot.
+- id: nfl-kickoff-wp-regulation-only
+  group: nfl-try-kickoff-wp
+  finding: nfl-try-kickoff-wp
+  file: sportsdataverse/nfl/ep_wp.py
+  snippet: 'ko = ko & (qtr <= 4)  # R: which(... & qtr <= 4), so a missing quarter is not a kickoff here'
+  mutant: 'ko = ko'
+  test: tests/nfl/test_nfl_try_kickoff_wp.py::test_the_overlay_leaves_overtime_kickoffs_and_tries_alone
+  expected: kill
+  note: >-
+    Overtime kickoffs belong to the overtime model; the kickoff fix is regulation only (end to end the overtime
+    model overwrites them anyway, so the overlay-level test is the one that sees it).
+- id: nfl-kickoff-wp-lead-ko
+  group: nfl-try-kickoff-wp
+  finding: nfl-try-kickoff-wp
+  file: sportsdataverse/nfl/ep_wp.py
+  snippet: '(pl.col("kickoff_attempt").shift(-1).over("game_id") == 1)'
+  mutant: '(pl.col("kickoff_attempt").shift(-1).over("game_id") == 2)'
+  test: tests/nfl/test_nfl_try_kickoff_wp.py::test_enrich_matches_nflverse_wp_and_wpa_on_every_row
+  expected: kill
+  note: >-
+    nflfastR's lead_ko: the row before a kickoff (a re-kick, or a stray note) is valued as a kickoff while WP is scored.
+- id: nfl-pat-make-probability-spot
+  group: nfl-try-kickoff-wp
+  finding: nfl-try-kickoff-wp
+  file: sportsdataverse/nfl/_ot_wp.py
+  snippet: 'pat_spot = np.where(season >= PAT_FIRST_SEASON_FROM_15, 15.0, np.where(np.isnan(season), np.nan, 2.0))'
+  mutant: 'pat_spot = np.where(season >= PAT_FIRST_SEASON_FROM_15, 2.0, np.where(np.isnan(season), np.nan, 2.0))'
+  test: tests/nfl/test_nfl_try_kickoff_wp.py::test_enrich_matches_nflverse_wp_and_wpa_on_every_row
+  expected: kill
+  note: >-
+    A kicked try is a field goal from the 15 since 2015.
+- id: nfl-try-rows-need-no-down
+  group: nfl-try-kickoff-wp
+  finding: nfl-try-kickoff-wp
+  file: sportsdataverse/nfl/_ot_wp.py
+  snippet: 'no_down & (_contains(df, "desc", "extra point") | _not_null(df, "extra_point_result"))'
+  mutant: '(_contains(df, "desc", "extra point") | _not_null(df, "extra_point_result"))'
+  test: tests/nfl/test_nfl_espn_nflverse_view.py::test_a_touchdown_row_with_its_folded_try_is_not_a_try
+  expected: kill
+  note: >-
+    ESPN folds the try into the touchdown text; a row with a down is never a try.
+- id: espn-view-kickoff-attempt-no-play
+  group: nfl-try-kickoff-wp
+  finding: nfl-try-kickoff-wp
+  file: sportsdataverse/nfl/espn_nflverse_view.py
+  snippet: '"kickoff_attempt": (b("kickoff_play") | _penalized_kick()) & ~text.str.contains("No Play", literal=True),'
+  mutant: '"kickoff_attempt": b("kickoff_play"),'
+  test: tests/nfl/test_nfl_espn_nflverse_view.py::test_kickoff_attempt_and_play_type_follow_nflverse_on_kickoffs
+  expected: kill
+  note: >-
+    nflverse's kickoff_attempt is 0 on a re-kicked (No Play) kickoff and 1 on every other kick.
+- id: nfl-lead-ko-needs-no-down
+  group: nfl-try-kickoff-wp
+  finding: nfl-try-kickoff-wp
+  file: sportsdataverse/nfl/ep_wp.py
+  snippet: '        & pl.col("down").is_null()'
+  mutant: '        & pl.lit(True)'
+  test: tests/nfl/test_nfl_espn_nflverse_view.py::test_a_halfs_last_snap_and_a_touchdown_are_not_lead_ko
+  expected: kill
+  note: >-
+    On ESPN pbp the half's last snap comes right before the third quarter's kickoff; it is not a kickoff.
+- id: nfl-try-scenario-flips-receive-2h-ko
+  group: nfl-try-kickoff-wp
+  finding: nfl-try-kickoff-wp
+  file: sportsdataverse/nfl/ep_wp.py
+  snippet: '        receive_2h_ko=pl.when(first_half & (pl.col("receive_2h_ko") == 0))'
+  mutant: '        receive_2h_ko=pl.when(first_half & (pl.col("receive_2h_ko") == 2))'
+  test: tests/nfl/test_nfl_try_kickoff_wp.py::test_enrich_matches_nflverse_wp_and_wpa_on_every_row
+  expected: kill
+  note: >-
+    pat_data flips receive_2h_ko in the first half: the other team has the ball.
+- id: nfl-try-scenario-swaps-timeouts
+  group: nfl-try-kickoff-wp
+  finding: nfl-try-kickoff-wp
+  file: sportsdataverse/nfl/ep_wp.py
+  snippet: '        posteam_timeouts_remaining=pl.col("defteam_timeouts_remaining"),'
+  mutant: '        posteam_timeouts_remaining=pl.col("posteam_timeouts_remaining"),'
+  test: tests/nfl/test_nfl_try_kickoff_wp.py::test_enrich_matches_nflverse_wp_and_wpa_on_every_row
+  expected: kill
+  note: >-
+    pat_data swaps the timeouts with the teams.
+- id: nfl-4th-ot-regulation-swapped-in
+  group: nfl-4th-ot
+  finding: ACC-2026-0112
+  file: sportsdataverse/nfl/_nfl_fourth_down_ot.py
+  snippet: '    d["_ot"] = ot'
+  mutant: '    d["_ot"] = np.zeros(len(d), dtype=bool)'
+  test: tests/nfl/test_nfl_fourth_down.py -k surface_uses_the_overtime_model
+  expected: kill
+  note: >-
+    Overtime fourth downs fall back to the regulation valuation (nfl4th's booster averaged with the
+    regulation WP) instead of nflfastR's overtime model.
+- id: nfl-4th-ot-nfl4th-clock
+  group: nfl-4th-ot
+  finding: ACC-2026-0112
+  file: sportsdataverse/nfl/_nfl_fourth_down_ot.py
+  snippet: 'secs[rows] = d["quarter_seconds_remaining"]'
+  mutant: 'secs[rows] = d["game_seconds_remaining"]'
+  test: tests/nfl/test_nfl_fourth_down.py -k surface_uses_the_overtime_model
+  expected: kill
+  note: >-
+    nfl4th's prepared clock adds 900 seconds in overtime; the overtime model reads the period clock.
+- id: nfl-4th-ot-conversion-keeps-the-possession
+  group: nfl-4th-ot
+  finding: ACC-2026-0112
+  file: sportsdataverse/nfl/_nfl_fourth_down_ot.py
+  snippet: 'phase=p0[idx] + (event[idx] == _OT_RECOVER),'
+  mutant: 'phase=p0[idx] + 1,'
+  test: tests/nfl/test_nfl_fourth_down.py -k overtime_branches_match
+  expected: kill
+  note: >-
+    A conversion is valued as if it started the next possession.
+- id: nfl-4th-ot-stop-keeps-the-possession-number
+  group: nfl-4th-ot
+  finding: ACC-2026-0112
+  file: sportsdataverse/nfl/_nfl_fourth_down_ot.py
+  snippet: "            team=opp[idx],\n            phase=p0[idx] + 1,\n            lead=-d0[idx],"
+  mutant: "            team=opp[idx],\n            phase=p0[idx],\n            lead=-d0[idx],"
+  test: tests/nfl/test_nfl_fourth_down.py -k overtime_branches_match
+  expected: kill
+  note: >-
+    After a stop the other team's snap is the next possession. (A sign flip of the lead there is an
+    equivalent mutant: a stop that hands over the ball is always tied, the rest are terminal.)
+- id: nfl-4th-ot-espn-possession-number
+  group: nfl-4th-ot
+  finding: ACC-2026-0112
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: 'extra.append(pl.col("_ot_possession").alias("ot_possession"))'
+  mutant: 'extra.append(pl.lit(1.0).alias("ot_possession"))'
+  test: tests/nfl/test_nfl_pbp_game_state.py -k overtime_fourth_downs_carry
+  expected: kill
+  note: >-
+    The ESPN path numbers overtime possessions from the whole game's drives.
+- id: nfl-4th-ot-enrich-whole-game-possession
+  group: nfl-4th-ot
+  finding: ACC-2026-0112
+  file: sportsdataverse/nfl/ep_wp.py
+  snippet: '    fourth = scored.filter('
+  mutant: '    fourth = df.filter('
+  test: tests/nfl/test_nfl_fourth_down.py -k whole_game
+  expected: kill
+  note: >-
+    enrich_nfl_pbp numbers overtime possessions on the whole game before it scores the fourth downs.
+- id: nfl-4th-ot-go-override-dropped
+  group: nfl-4th-ot
+  finding: ACC-2026-0112
+  file: sportsdataverse/nfl/_nfl_fourth_down_ot.py
+  snippet: '        wp[ot] = _ot_branch_wp(sub, event, sub["yardline_100"].to_numpy(), sub["ydstogo"].to_numpy())'
+  mutant: '        pass'
+  test: tests/nfl/test_nfl_fourth_down.py -k overtime_go_for_it
+  expected: kill
+  note: >-
+    get_go_wp's overtime outcomes keep the regulation valuation.
+- id: nfl-4th-ot-punt-override-dropped
+  group: nfl-4th-ot
+  finding: ACC-2026-0112
+  file: sportsdataverse/nfl/_nfl_fourth_down_ot.py
+  snippet: '        wp[ot] = _ot_branch_wp(f[ot], event[ot], yl100[ot], f["ydstogo"].to_numpy()[ot])'
+  mutant: '        pass'
+  test: tests/nfl/test_nfl_fourth_down.py -k punt_and_missed
+  expected: kill
+  note: >-
+    get_punt_wp's overtime landings keep the regulation valuation.
+- id: nfl-4th-ot-miss-at-the-line
+  group: nfl-4th-ot
+  finding: ACC-2026-0112
+  file: sportsdataverse/nfl/_nfl_fourth_down_ot.py
+  snippet: '            sub, np.full(m, _OT_STOP, dtype=object), miss_yl[ot], np.where(miss_yl[ot] < 10, miss_yl[ot], 10.0)'
+  mutant: '            sub, np.full(m, _OT_STOP, dtype=object), sub["yardline_100"].to_numpy().astype(float), np.where(sub["yardline_100"].to_numpy() < 10, sub["yardline_100"].to_numpy().astype(float), 10.0)'
+  test: tests/nfl/test_nfl_fourth_down.py -k punt_and_missed
+  expected: kill
+  note: >-
+    A missed kick hands the other team the ball 8 yards behind the line, from its own side.
+- id: nfl-4th-ot-espn-drive-order
+  group: nfl-4th-ot
+  finding: ACC-2026-0112
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: '        .then(pl.col("_row").min().over("drive.id"))'
+  mutant: '        .then(pl.lit(0))'
+  test: tests/nfl/test_nfl_pbp_game_state.py -k espn_overtime_drives
+  expected: kill
+  note: >-
+    Each ESPN drive id is numbered by its first play; a per-window row index numbers every drive 1.
+- id: nfl-4th-ot-fourth-downs-only-warns
+  group: nfl-4th-ot
+  finding: ACC-2026-0112
+  file: sportsdataverse/nfl/_nfl_fourth_down_ot.py
+  snippet: '    if fourth_downs_only and "ot_possession" not in d and not np.isnan(phase).all():'
+  mutant: '    if False:'
+  test: tests/nfl/test_nfl_fourth_down.py -k fourth_downs_alone_warn
+  expected: kill
+  note: >-
+    Possession numbers counted on fourth downs alone are wrong; the caller is told.
+- id: nfl-4th-ot-go-touchdown-as-conversion
+  group: nfl-4th-ot
+  finding: ACC-2026-0112
+  file: sportsdataverse/nfl/_nfl_fourth_down_ot.py
+  snippet: 'np.where(yl_after == 0, _OT_TD, _OT_KEEP)'
+  mutant: 'np.where(yl_after == 0, _OT_KEEP, _OT_KEEP)'
+  test: tests/nfl/test_nfl_fourth_down.py -k touchdowns_return
+  expected: kill
+  note: >-
+    A go-for-it touchdown is valued as the try, not as a first down at the goal line.
+- id: nfl-4th-ot-punt-return-touchdown
+  group: nfl-4th-ot
+  finding: ACC-2026-0112
+  file: sportsdataverse/nfl/_nfl_fourth_down_ot.py
+  snippet: 'event = np.where(ya == 100, _OT_LOSS,'
+  mutant: 'event = np.where(ya == 100, _OT_STOP,'
+  test: tests/nfl/test_nfl_fourth_down.py -k touchdowns_return
+  expected: kill
+  note: >-
+    A punt returned for a touchdown ends the game in overtime.
+- id: nfl-4th-ot-punt-muff-recovered
+  group: nfl-4th-ot
+  finding: ACC-2026-0112
+  file: sportsdataverse/nfl/_nfl_fourth_down_ot.py
+  snippet: 'np.where(muff == 1, _OT_RECOVER, _OT_STOP)'
+  mutant: 'np.where(muff == 1, _OT_STOP, _OT_STOP)'
+  test: tests/nfl/test_nfl_fourth_down.py -k touchdowns_return
+  expected: kill
+  note: >-
+    A muff recovered by the punting team is its new possession, not the receiving team's.
+- id: nfl-4th-ot-go-unknown-is-nan
+  group: nfl-4th-ot
+  finding: ACC-2026-0112
+  file: sportsdataverse/nfl/nfl_fourth_down.py
+  snippet: '        unknown = np.isin(np.arange(n), long.loc[ot & np.isnan(wp), "go_index"].to_numpy())'
+  mutant: '        unknown = np.zeros(n, dtype=bool)'
+  test: tests/nfl/test_nfl_fourth_down.py -k without_a_possession_number
+  expected: kill
+  note: >-
+    An overtime go outcome the model can't value must leave go_wp NaN; the weighted sum reads it as 0.
+- id: nfl-4th-ot-punt-unknown-is-nan
+  group: nfl-4th-ot
+  finding: ACC-2026-0112
+  file: sportsdataverse/nfl/nfl_fourth_down.py
+  snippet: '        unknown = np.isin(np.arange(n), sup.loc[ot & np.isnan(wp), "punt_index"].to_numpy())'
+  mutant: '        unknown = np.zeros(n, dtype=bool)'
+  test: tests/nfl/test_nfl_fourth_down.py -k without_a_possession_number
+  expected: kill
+  note: >-
+    An overtime punt landing the model can't value must leave punt_wp NaN; the weighted sum reads it as 0.
+- id: cfb-0245-scorer-is-snap-team
+  group: cfb-0245
+  finding: ACC-2026-0245
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: '            pl.col("end.team.id").cast(pl.Int64) == pl.col("start.team.id").cast(pl.Int64)'
+  mutant: '            pl.col("end.team.id").cast(pl.Int64) != pl.col("start.team.id").cast(pl.Int64)'
+  test: tests/cfb/test_cfb_turnover_scorer.py
+  expected: kill
+  note: >-
+    The retype must key on ESPN's scorer being the snap team; flipped, 401013365 stays a defensive
+    touchdown and the two defensive controls are retyped.
+- id: cfb-fumble-return-after-fumble
+  group: cfb-0245
+  finding: ACC-2026-0245
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: '                .then(_signed_yards(pl.col("text").str.extract(r"(?is)fumbl.*?return(?:ed)?\s+for (.+)")))'
+  mutant: '                .then(_signed_yards(pl.col("text").str.extract(r"(?i)return(?:ed)?\s+for (.+)")))'
+  test: tests/cfb/test_cfb_turnover_scorer.py
+  expected: kill
+  note: >-
+    The fumble's return follows the fumble: read from the start, 401013365 books Moses's 15-yard
+    interception return instead of Coleman's 21.
+- id: validation-numeric-parity-zero-join
+  group: acc0253
+  finding: ACC-2026-0253
+  file: tools/validation/checks/numeric_parity.py
+  snippet: '            if frame.height and not joined.height:'
+  mutant: '            if False:'
+  test: tests/contracts/test_numeric_parity.py -k zero_rows
+  expected: kill
+  note: >-
+    A key-format drift joins nothing; without the finding every column skips silently.

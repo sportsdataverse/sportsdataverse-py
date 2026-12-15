@@ -350,6 +350,9 @@ def test_running_score_without_a_line_score_total_keeps_the_posted_score() -> No
     assert _running_score(rows, "H", "A", (2, 3)) == ([(2, 0), (2, 0), (2, 3)], "rebuilt")
     assert _running_score(rows, "H", "A", None) == ([(2, 0), (2, 0), (2, 3)], "ncaa")
     assert _running_score([], "H", "A", None) == ([], "ncaa")
+    # no parsed shot: a 0-0 line score is not "reached" by a 0-0 rebuild
+    scoreless = [{"event_result": None, "shot_value": None, "event_team": "H", "home_score": 0, "away_score": 0}]
+    assert _running_score(scoreless, "H", "A", (0, 0)) == ([(0, 0)], "ncaa")
 
 
 def test_running_score_orients_a_home_first_page() -> None:

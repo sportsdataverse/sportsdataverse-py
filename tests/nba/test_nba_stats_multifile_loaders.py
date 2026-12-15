@@ -10,6 +10,7 @@ from __future__ import annotations
 import polars as pl
 import pytest
 
+from sportsdataverse._returns_schemas import SCHEMAS
 from sportsdataverse._codegen_runtime import SeasonNotFoundError
 from sportsdataverse.nba import nba_loaders_extra as x
 from tests.conftest import skip_if_no_live
@@ -91,7 +92,7 @@ def test_hustle_entities_read_their_own_files(urls):
     ]
 
 
-def test_matchups_are_regular_season_only_and_rollup_takes_both(urls):
+def test_matchups_default_to_the_regular_season_and_rollup_takes_both(urls):
     pairs = x.load_nba_stats_matchups(2024, per_mode="totals")
     x.load_nba_stats_matchups_rollup(2024, season_type="playoffs", per_mode="pergame")
     assert urls == [
@@ -114,7 +115,7 @@ def test_matchups_are_regular_season_only_and_rollup_takes_both(urls):
 def test_draft_combine_tables(fn, stem, urls):
     out = fn(2024)
     assert urls == [BASE + f"nba_stats_draft_combine/{stem}_2025.parquet"]
-    assert out.columns == ["player_id", "season"], "a combine file has no season_type / per_mode to stamp"
+    assert sorted(out.columns) == ["player_id", "season"], "a combine file has no season_type / per_mode to stamp"
 
 
 @pytest.mark.parametrize(
@@ -165,6 +166,39 @@ def test_per_mode_dtype_drift_unions_to_the_supertype(monkeypatch):
     assert out.schema["matchup_fgm"] == pl.Float64
 
 
+# Column orders of the published nba_stats_hustle files leaguehustlestatsplayer_regular-season_{totals,pergame}_2025
+# (parquet footers read 2026-12-15): the totals files put box_outs after box_out_player_rebs.
+_HUSTLE_HEAD = [
+    "player_id", "player_name", "team_id", "team_abbreviation", "age", "g", "min", "contested_shots",
+    "contested_shots_2_pt", "contested_shots_3_pt", "deflections", "charges_drawn", "screen_assists", "screen_ast_pts",
+    "off_loose_balls_recovered", "def_loose_balls_recovered", "loose_balls_recovered", "pct_loose_balls_recovered_off",
+    "pct_loose_balls_recovered_def", "off_boxouts", "def_boxouts",
+]  # fmt: skip
+_HUSTLE_TAIL = ["pct_box_outs_off", "pct_box_outs_def", "pct_box_outs_team_reb", "pct_box_outs_reb", "season",
+                "season_type", "per_mode"]  # fmt: skip
+_HUSTLE_TOTALS = _HUSTLE_HEAD + ["box_out_player_team_rebs", "box_out_player_rebs", "box_outs"] + _HUSTLE_TAIL
+_HUSTLE_PERGAME = _HUSTLE_HEAD + ["box_outs", "box_out_player_team_rebs", "box_out_player_rebs"] + _HUSTLE_TAIL
+
+
+def _hustle_row(columns: list, per_mode: str) -> pl.DataFrame:
+    text = {"player_name": "A", "team_abbreviation": "B", "season_type": "regular-season", "per_mode": per_mode}
+    return pl.DataFrame({c: [text.get(c, 2025 if c == "season" else 1)] for c in columns})
+
+
+@pytest.mark.parametrize("per_mode", ["totals", None])
+def test_columns_come_back_in_the_documented_order(monkeypatch, per_mode):
+    # Whichever file is read first, the documented order wins.
+    def fake(url, *args, **kwargs):
+        if "totals" in url:
+            return _hustle_row(_HUSTLE_TOTALS, "totals")
+        return _hustle_row(_HUSTLE_PERGAME, "pergame")
+
+    monkeypatch.setattr(x, "_read_release_parquet", fake)
+    out = x.load_nba_stats_hustle_player(2024, season_type="regular-season", per_mode=per_mode)
+    assert out.columns == _HUSTLE_PERGAME
+    assert out.columns == list(SCHEMAS["autodoc/nba/load_nba_stats_hustle_player"])
+
+
 def test_no_published_season_returns_an_empty_frame_and_pandas_round_trips(monkeypatch):
     monkeypatch.setattr(x, "_read_release_parquet", lambda url, *a, **k: None)
     with pytest.warns(UserWarning, match="no data"):
@@ -181,6 +215,32 @@ def test_loaders_are_exported_from_the_league_package():
     for name in x.__all__:
         assert getattr(nba, name) is getattr(x, name)
     assert callable(nba.load_nba_stats_draft)
+
+
+def test_matchups_read_the_playoff_files_on_request(urls):
+    x.load_nba_stats_matchups(2024, per_mode="totals", season_type="playoffs")
+    x.load_nba_stats_matchups(2017, per_mode="pergame", season_type=None)
+    assert urls == [
+        BASE + "nba_stats_matchups/leagueseasonmatchups_playoffs_totals_2025.parquet",
+        BASE + "nba_stats_matchups/leagueseasonmatchups_regular-season_pergame_2018.parquet",
+        BASE + "nba_stats_matchups/leagueseasonmatchups_playoffs_pergame_2018.parquet",
+    ]
+    with pytest.raises(ValueError):
+        x.load_nba_stats_matchups(2024, season_type="postseason")
+
+
+@skip_if_no_live
+def test_live_matchups_playoffs_read_the_release():
+    """The real 2024-25 playoff file: playoff rows only (stats.nba.com season_id 4xxxx), and the default read
+    leaves them out."""
+    po = x.load_nba_stats_matchups(2024, per_mode="totals", season_type="playoffs")
+    reg = x.load_nba_stats_matchups(2024, per_mode="totals")
+    assert 0 < po.height < reg.height
+    assert po["season_type"].unique().to_list() == ["playoffs"]
+    assert po["season_id"].cast(pl.String).str.starts_with("4").all()
+    assert reg["season_id"].cast(pl.String).str.starts_with("2").all()
+    both = x.load_nba_stats_matchups(2024, per_mode="totals", season_type=None)
+    assert both.height == po.height + reg.height
 
 
 @skip_if_no_live

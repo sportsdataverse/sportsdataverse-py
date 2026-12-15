@@ -438,9 +438,9 @@ Rows in `sportsdataverse._common.game_stints.box_event_schema` (String player id
 | `fta` | Int64 | Free throws attempted. |
 | `oreb` | Int64 | Offensive rebounds (a team rebound is no player's). |
 | `dreb` | Int64 | Defensive rebounds (a team rebound is no player's). |
-| `ast` | Int64 | Assists: made field goals the play-by-play credits him as the passer on. |
-| `stl` | Int64 | Steals he is credited with. |
-| `blk` | Int64 | Shots he blocked. |
+| `ast` | Int64 | Assists: made field goals the play-by-play credits them as the passer on. |
+| `stl` | Int64 | Steals they are credited with. |
+| `blk` | Int64 | Shots they blocked. |
 | `tov` | Int64 | Turnovers (a team turnover is no player's). |
 | `pf` | Int64 | Personal fouls (technicals are not counted). |
 

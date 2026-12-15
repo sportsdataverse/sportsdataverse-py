@@ -333,7 +333,7 @@ The returns table lists the 2026 asset's 463 columns. 1999-2025 have 433 until t
 | `penalty_declined` | Int8 | Binary indicator (1/0) that a foul on the play was declined ("Penalty on KC-C.Humphrey, Offensive Holding, declined."); a declined 10-second runoff is not a foul. SDV extension: nflverse leaves a play whose only foul was declined at penalty 0 with no penalty_type. |
 | `penalty_declined_type` | String | The first declined foul's name from the play text ("Offensive Holding"). SDV extension. |
 | `penalty_declined_team` | String | The first declined foul's team, in nflverse's abbreviations (the text's LAR, AZ, JAC, BLT, CLV and the relocated clubs mapped). SDV extension. |
-| `penalty_declined_player` | String | The first declined foul's player as the text names him ("C.Humphrey"); null on a team foul. SDV extension. |
+| `penalty_declined_player` | String | The first declined foul's player as the text names the player ("C.Humphrey"); null on a team foul. SDV extension. |
 | `holder_player_name` | String | Holder on a kick, from the text's "Holder-X" (a jersey-number prefix, "Holder-4-B.Barker", or a spaced initial, "Holder-S. Lechler", normalized); null on a no-play. SDV extension. |
 | `holder_player_id` | String | GSIS id of holder_player_name: the one the same game's other *_player_name columns pair with that name, null when they pair none or two (2026: 98% of named holders, mostly punters; 2002: 74%). SDV extension. |
 | `long_snapper_player_name` | String | Long snapper on a kick, from the text's "Center-X" (normalized as holder_player_name); null on a no-play. SDV extension. |

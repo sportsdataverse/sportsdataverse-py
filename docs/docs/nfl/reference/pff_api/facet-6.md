@@ -338,7 +338,7 @@ League-wide rushing summary leaderboard
 | `routes` | Float64 | Pass routes run by the player. |
 | `player` | String | Player's display name as PFF lists it. |
 | `franchise_id` | Float64 | PFF franchise (team) id (integer join key). |
-| `rec_yards` | Float64 | Receiving yards gained by the ball carrier (the rushing report also carries his receiving line). |
+| `rec_yards` | Float64 | Receiving yards gained by the ball carrier (the rushing report also carries their receiving line). |
 | `gap_attempts` | Float64 | Rushing attempts on gap-scheme runs. |
 | `run_plays` | Float64 | Run-play snaps. |
 | `avoided_tackles` | Float64 | Missed tackles forced. |
@@ -790,7 +790,7 @@ League-wide run-defense leaderboard
 | col_name | type | description |
 |---|---|---|
 | `assists` | Float64 | Assisted tackles credited to the player. |
-| `avg_depth_of_tackle` | Float64 | Average depth downfield, in yards, at which the player made his tackles on run plays. |
+| `avg_depth_of_tackle` | Float64 | Average depth downfield, in yards, at which the player made their tackles on run plays. |
 | `declined_penalties` | Float64 | Penalties committed by the player that were declined. |
 | `draft_season` | Float64 | Season of the player's NFL draft class, per PFF. |
 | `eligible_season` | Float64 | Season of the player's NFL draft eligibility, per PFF. |
