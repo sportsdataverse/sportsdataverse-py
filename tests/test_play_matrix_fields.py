@@ -279,6 +279,8 @@ def test_nfl_matrix_fields_agree_with_nflverse_columns():
         # stops ending the clause.
         ("J.Doe rush for 3 yards. PENALTY on DAL-B.Roe, Holding, 10 yards, enforced at left end.", None),
         ("D.Henry rush for 5 yards, lateral to A.Brown, A.Brown left end for 10 yards.", None),
+        ("J.Doe rush for 5 yards, laterals to A.Brown, A.Brown left end for 10 yards.", None),
+        ("J.Doe rush for 5 yards, lateralled to A.Brown, A.Brown right end for 10 yards.", None),
         ("J.Doe rush for 1 yard for a TOUCHDOWN (2pt: J.Doe rush right, GOOD).", None),
         ("J.Doe rush for 1 yard for a TOUCHDOWN. 2-point conversion: J.Doe rush right, good.", None),
         (None, None),

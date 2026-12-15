@@ -164,17 +164,17 @@ RUSH_DIRECTION_RE = (
     r"|(?:rush|rushes|rushed|run|runs|scrambles)\s+(?:left|middle|right)|(?:left|right)\s+for)\b"
 )
 #: Where the rush clause ends: a penalty, a two-point try ("two-point conversion", "2-point",
-#: "2pt"), or a lateral, each of which can name a direction of its own ("Saquon Barkley 4 Yd
-#: Rush TWO-POINT CONVERSION ATTEMPT. S.Barkley rushes right guard."). Group 1 is the text
-#: before the first one; :func:`rush_direction` keeps only that, across line breaks. A marker
-#: at the very start of the text ends nothing, since group 1 must hold at least one character:
-#: a penalty written first leaves the run after it, and a try's own row keeps its direction. A
-#: marker after a play clock ("(13:21) PENALTY ...") still cuts; no run-typed row of the
-#: seasons measured opens that way. A fumble
+#: "2pt"), or a lateral ("lateral", "laterals to", 2010's "lateralled"), each of which can name
+#: a direction of its own ("Saquon Barkley 4 Yd Rush TWO-POINT CONVERSION ATTEMPT. S.Barkley
+#: rushes right guard."). Group 1 is the text before the first one; :func:`rush_direction`
+#: keeps only that, across line breaks. A marker at the very start of the text ends nothing,
+#: since group 1 must hold at least one character: a penalty written first leaves the run
+#: after it, and a try's own row keeps its direction. A marker after a play clock ("(13:21)
+#: PENALTY ...") still cuts; no run-typed row of the seasons measured opens that way. A fumble
 #: does not end the clause either: the college feed repeats the run after "fumbled" ("Cameren
 #: Smith run for a loss of 12 yards ... fumbled, ... Smith,Cameren rush left for loss of 12
 #: yards").
-RUSH_CLAUSE_END_RE = r"(?is)^(.+?)\b(?:penalty|(?:two|2)[- ]?point(?:\s+conversion)?|2pt|lateral)\b.*$"
+RUSH_CLAUSE_END_RE = r"(?is)^(.+?)\b(?:penalty|(?:two|2)[- ]?point(?:\s+conversion)?|2pt|lateral(?:s|l?ed)?)\b.*$"
 
 
 def _text(col: str) -> pl.Expr:
