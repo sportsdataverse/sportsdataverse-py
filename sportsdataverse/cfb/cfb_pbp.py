@@ -4028,6 +4028,7 @@ def _credit_rush_to_spot_of_foul(play_df: pl.DataFrame) -> pl.DataFrame:
         # Before the parenthetical the text names no spot, but ESPN's yard lines do: a foul enforced from the spot
         # ends the play `penalty` yards behind it, so the run reached (start - end) - penalty. "Trelon Smith run for
         # 16 yds ... Penalty, Offensive Holding ... to the Misso 21" (401282145, 16 to go -> 21): 5, ESPN's box.
+        # ``yds_penalty`` is still the text's own value here (attribution signs it by the fouling side later).
         # Read only where ``yds_penalty`` is negative (a signed "(-10 Yards)" or statYardage short of the gain), the
         # offense keeps the ball (the end yard line is in its frame) and the play stood. From 2021 only: ESPN's box
         # credited the full gain before (2014-20 sample: 0 won, 1 lost); 2021-24 rusher-games 20 won, 0 lost over two

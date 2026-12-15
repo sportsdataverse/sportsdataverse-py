@@ -11100,8 +11100,8 @@ load_cfb_pbp:
     from field position, null when there is no value.'
   yds_penalty: Enforced penalty yards, signed by the fouling side in the offense's frame -- positive when penalized_team
     is the defense, negative when it is the offense. The yards are the clause's enforced yards ("15 yards to the ...",
-    "4 yards, accepted"), else ESPN's statYardage less the play's own gain; 0 on a declined or offsetting foul that
-    enforces no other; null when no penalty or above 25 yards (50 before 2014).
+    Fox's "4 yards, accepted"), else ESPN's statYardage less the play's own gain; 0 when every foul on the play is
+    declined or offsetting; null when no penalty or above 25 yards (50 before 2014).
   yds_punt_return_source: 'Provenance of yds_punt_return: "text" when the value was present before the special-teams derivation
     step (parsed from the play text, or set by a flag convention such as a blocked punt''s 0), "derived" when that step filled
     it from field position, null when there is no value.'
@@ -85208,19 +85208,19 @@ build_nfl_season:
   qb_epa: Gives QB credit for EPA for up to the point where a receiver lost a fumble after a completed catch and makes EPA
     work more like passing yards on plays with fumbles.
   two_point_attempt: Binary indicator for two point conversion attempt.
-# calculate_epa adds nflverse-style lowercase aliases of the EP pair.
   penalty_yards_signed: Penalty yardage parsed from the play text with era-aware bounds; the printed sign is retained but
     is not a reliable enforcement direction (NFL; college signs it by the fouling side).
+# calculate_epa adds nflverse-style lowercase aliases of the EP pair.
 calculate_epa:
   ep_end: Alias of EP_end -- expected points for the start-of-play offense at the end of the play; on a score, the
     scoring value for that offense (negative when the defense scored). A touchdown whose try is not recognized gets
     6.92 (-6.92 for the defense's), which includes an expected 0.92 for the try rather than realized points.
   ep_start: Alias of EP_start -- expected points for the offense at the start of the play (0.92 on a try, the
     touchback state on a kickoff).
-# play_type_nfl / aborted_play (#1255). nfl_model_pbp passes the Shield build's columns through, and
-# load_nfl_model_pbp inherits these descriptions (generate.py _DESC_INHERITS).
   penalty_yards_signed: Penalty yardage parsed from the play text with era-aware bounds; the printed sign is retained but
     is not a reliable enforcement direction (NFL; college signs it by the fouling side).
+# play_type_nfl / aborted_play (#1255). nfl_model_pbp passes the Shield build's columns through, and
+# load_nfl_model_pbp inherits these descriptions (generate.py _DESC_INHERITS).
 shield_nfl_pbp:
   desc_with_jersey_numbers: 'The play description with each player''s jersey number (Shield''s
       playDescriptionWithJerseyNumbers: "31-Da.Johnson right guard ..."), on 96-100% of plays in 1999 and from 2003,
@@ -85311,10 +85311,10 @@ split_pat_rows:
     play_type_nfl carry the try).
   pat_of_id: On a split PAT / two-point try row, the id of the touchdown it was folded into (the row's own id is that
     id + 1); null on every other row.
-# ESPN golf: espn_golf_leaderboard (parse_golf_leaderboard). espn_golf_scoreboard's golf table inherits these
-# through generate._DESC_INHERITS ("golf/scoreboard").
   penalty_yards_signed: Penalty yardage parsed from the play text with era-aware bounds; the printed sign is retained but
     is not a reliable enforcement direction (NFL; college signs it by the fouling side).
+# ESPN golf: espn_golf_leaderboard (parse_golf_leaderboard). espn_golf_scoreboard's golf table inherits these
+# through generate._DESC_INHERITS ("golf/scoreboard").
 leaderboard:
   event_id: ESPN event (tournament) id, as a string.
   event_name: Tournament name (e.g. "Masters Tournament").
