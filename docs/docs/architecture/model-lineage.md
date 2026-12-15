@@ -17,8 +17,8 @@ booster must have a row in the booster registry.
 
 A script in another repository is cited as `repo` + path + the commit it was read
 at. "Byte-identical" means the bundled file's sha256 equals the GitHub release
-asset's `digest` (checked 2026-10-22; the CFB column is checked on every PR, see
-[Publishing a CFB model](#publishing-a-cfb-model)).
+asset's `digest` (checked 2026-10-22; the CFB column is checked against a pin of the release on
+every PR and against the release itself nightly, see [Publishing a CFB model](#publishing-a-cfb-model)).
 
 ## Bundled boosters (31)
 
@@ -224,9 +224,13 @@ Not cited from package source, so outside the test, but still gaps:
 The 11 CFB boosters, their cards and gate records are also assets of the `cfb_model_artifacts`
 release of `sportsdataverse/sportsdataverse-data`, which cfbfastR reads. The release must say what
 the bundle says: `tools/cfb_release_cards.pin.json` pins the release's MANIFEST and cards, and the
-guard test `tests/test_cfb_release_cards.py` (every PR and pre-push) fails when a bundled booster's
-sha256, a card's features, `n_features`, objective or class count, a sha256 a card states, or the
-content of a card or gate record disagrees with the pin. Layout alone (CRLF, indent) passes.
+guard test `tests/test_cfb_release_cards.py` (every PR and pre-push) fails when a bundled booster
+ships no card or is not on the release at that sha256; when a card lacks, or disagrees with the
+MANIFEST on, `features` (in order), `n_features`, `objective` or the class count; when a card's
+top-level `sha256` / `booster_sha256` is not its booster's; or when a card or gate record differs in
+content or exists on one side only. Layout alone (CRLF, indent) passes. The nightly live-tests
+workflow runs the same comparison against the release itself, so a publish that moves the release
+away from the pin is caught there.
 
 A CFB model publish is a bundle change in sdv-py, so it runs these steps before its PR merges:
 
@@ -234,8 +238,9 @@ A CFB model publish is a bundle change in sdv-py, so it runs these steps before 
    never uploaded beside a booster the release does not serve.
 2. Sync the booster, card and gate record into `sportsdataverse/cfb/models/` and run
    `uv run python tools/cfb_release_cards.py check --live`.
-3. `uv run python tools/cfb_release_cards.py upload` lists the cards and gate records the release
-   lacks (a dry run). Uploading changes a public release, so the owner runs
+3. `uv run python tools/cfb_release_cards.py upload` lists the cards and gate records whose bytes
+   differ from the release's MANIFEST, layout-only differences included, so it can list files that
+   `check` passes (a dry run). It refuses when the release does not serve a bundled booster. Uploading changes a public release, so the owner runs
    `uv run python tools/cfb_release_cards.py upload --publish`: it uploads them, rewrites their
    MANIFEST entries, uploads MANIFEST.json last, stamps the timestamp sidecars, re-checks the release
    and re-pins.

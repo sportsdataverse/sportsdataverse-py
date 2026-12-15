@@ -60,6 +60,8 @@ jobs:
         id: run-pytest
         env:
           SDV_PY_LIVE_TESTS: "1"
+          # gh reads the cfb_model_artifacts release for tests/test_cfb_release_cards.py's live check (read only).
+          GH_TOKEN: ${{ github.token }}
         # --maxfail=10 keeps the report focused on the first cluster of
         # failures rather than running through 30+ flaky timeouts.
         # tee the output so the next step can grep it for the failure

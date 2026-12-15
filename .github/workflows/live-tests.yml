@@ -49,6 +49,8 @@ jobs:
       - name: Run tests (live API tests included)
         env:
           SDV_PY_LIVE_TESTS: ${{ github.event.inputs.live_tests != 'false' && '1' || '' }}
+          # gh reads the cfb_model_artifacts release for tests/test_cfb_release_cards.py's live check (read only).
+          GH_TOKEN: ${{ github.token }}
           # Bound the retry budget. The library default is 15 retries at a 30s
           # timeout -- correct for a scraper that must not lose a game, badly wrong
           # here, where one unreachable host can park a single call for 15 x 30s
