@@ -1,5 +1,18 @@
 schema: fox_nhl_odds
 kind: dataframe
-columns: []
-unverified: 'no capture: for this sport Fox sends the odds under sectionList modules rather than the top-level sixPack key
-  the shared parser reads (football and MLB still use sixPack), so it returns an empty frame for every game'
+columns:
+- name: game_id
+  type: character
+  description: ''
+- name: team
+  type: character
+  description: ''
+- name: puck_line
+  type: character
+  description: ''
+- name: to_win
+  type: character
+  description: ''
+- name: total
+  type: character
+  description: ''

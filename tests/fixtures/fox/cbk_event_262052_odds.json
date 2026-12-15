@@ -1,0 +1,174 @@
+{
+ "sectionList": [
+  {
+   "modules": [
+    {
+     "type": "six-pack",
+     "model": {
+      "title": "MATCHUP ODDS",
+      "odds": {
+       "columnHeaders": [
+        "SPREAD",
+        "TO WIN",
+        "TOTAL"
+       ],
+       "rows": [
+        {
+         "text": "VT",
+         "fullText": "Virginia Tech Hokies",
+         "image": {
+          "url": "https://b.fssta.com/uploads/application/college/team-logos/VirginiaTech.vresize.200.200.medium.0.png",
+          "altUrl": "https://b.fssta.com/uploads/application/college/team-logos/VirginiaTech.vresize.200.200.medium.0.png",
+          "type": "image-logo",
+          "altText": "Virginia Tech Hokies"
+         },
+         "imageUrl": "https://b.fssta.com/uploads/application/college/team-logos/VirginiaTech.vresize.200.200.medium.0.png",
+         "alternateImageUrl": "https://b.fssta.com/uploads/application/college/team-logos/VirginiaTech.vresize.200.200.medium.0.png",
+         "imageType": "image-logo",
+         "imageAltText": "Virginia Tech Hokies",
+         "values": [
+          {
+           "id": "closing",
+           "odds": "+7.5",
+           "success": true
+          },
+          {
+           "id": "closing",
+           "odds": "+275",
+           "success": false
+          },
+          {
+           "id": "closing",
+           "odds": "O 149.5",
+           "success": true
+          }
+         ],
+         "template": "entity"
+        },
+        {
+         "text": "UNC",
+         "fullText": "North Carolina Tar Heels",
+         "image": {
+          "url": "https://b.fssta.com/uploads/application/college/team-logos/NorthCarolina.vresize.200.200.medium.0.png",
+          "altUrl": "https://b.fssta.com/uploads/application/college/team-logos/NorthCarolina-alternate.vresize.200.200.medium.0.png",
+          "type": "image-logo",
+          "altText": "North Carolina Tar Heels"
+         },
+         "imageUrl": "https://b.fssta.com/uploads/application/college/team-logos/NorthCarolina.vresize.200.200.medium.0.png",
+         "alternateImageUrl": "https://b.fssta.com/uploads/application/college/team-logos/NorthCarolina-alternate.vresize.200.200.medium.0.png",
+         "imageType": "image-logo",
+         "imageAltText": "North Carolina Tar Heels",
+         "rank": "18",
+         "values": [
+          {
+           "id": "closing",
+           "odds": "-7.5",
+           "success": false
+          },
+          {
+           "id": "closing",
+           "odds": "-361",
+           "success": true
+          },
+          {
+           "id": "closing",
+           "odds": "U 149.5",
+           "success": false
+          }
+         ],
+         "template": "entity"
+        }
+       ],
+       "template": "default"
+      },
+      "eventStatus": 3,
+      "isTba": false,
+      "moduleLinkText": "ODDS INFO",
+      "betSection": {
+       "name": "VIRGINIA TECH vs NORTH CAROLINA",
+       "bets": [
+        {
+         "template": "market",
+         "model": {
+          "subtitle": "SPREAD",
+          "mainText": "North Carolina needed to win by 8 points or more to cover the spread. They did not cover, so people who took Virginia Tech won.",
+          "odds": [
+           {
+            "text": "+7.5",
+            "subText": "VT",
+            "success": true
+           },
+           {
+            "text": "-7.5",
+            "subText": "UNC"
+           }
+          ]
+         }
+        },
+        {
+         "template": "market",
+         "model": {
+          "subtitle": "TEAM TO WIN",
+          "mainText": "North Carolina won at -361 odds so a bet of $361 won $461 total",
+          "odds": [
+           {
+            "text": "+275",
+            "subText": "VT"
+           },
+           {
+            "text": "-361",
+            "subText": "UNC",
+            "success": true
+           }
+          ]
+         }
+        },
+        {
+         "template": "market",
+         "model": {
+          "subtitle": "TOTAL",
+          "mainText": "The over/under was 149.5 and the teams scored 171 points, so people who bet the over won",
+          "odds": [
+           {
+            "text": "-113",
+            "subText": "OVER 149.5",
+            "success": true
+           },
+           {
+            "text": "-111",
+            "subText": "UNDER 149.5"
+           }
+          ]
+         }
+        }
+       ]
+      },
+      "entityLink": {
+       "webUrl": "/college-basketball/virginia-tech-hokies-vs-north-carolina-tar-heels-feb-28-2026-game-boxscore-262052?tab=odds",
+       "contentUri": "basketball/cbk/events/262052",
+       "contentType": "event",
+       "layout": {
+        "path": "/layouts?type=layout&subtype=cbkEventLayout",
+        "tokens": {
+         "id": "262052",
+         "eventUri": "basketball/cbk/events/262052",
+         "homeUri": "basketball/cbk/teams/27",
+         "awayUri": "basketball/cbk/teams/59"
+        }
+       },
+       "analyticsSport": "college-basketball",
+       "tab": "odds",
+       "type": "entity"
+      },
+      "contentUri": "basketball/cbk/events/262052",
+      "fairPlayMetaData": {
+       "parameters": {
+        "homeTeam": "North Carolina Tar Heels"
+       }
+      }
+     }
+    }
+   ]
+  }
+ ]
+}

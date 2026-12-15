@@ -581,6 +581,41 @@ add_two_for_one_flags:
   sequence_net: sequence_points minus sequence_points_allowed; null outside the window.
   margin_at_change: The offense's score minus the defense's at the change of possession, from the play-by-play running
     score. Set on every possession, except null for a game whose home side the score cannot tell.
+fox_mbb_odds:
+  game_id: Fox Bifrost event id the odds belong to, echoed from the call as a string (e.g., '262052').
+  spread: Team's point spread as a signed string (e.g., '+7.5', '-7.5').
+  team: Full team name as Fox shows it on the six-pack row (e.g., 'North Carolina Tar Heels').
+  to_win: Team's moneyline in American odds, as a signed string (e.g., '+275', '-361').
+  total: Game total with the side this row shows, 'O' (over) on the first team's row and 'U' (under) on the second's
+    (e.g., 'O 149.5').
+fox_nba_odds:
+  game_id: Fox Bifrost event id the odds belong to, echoed from the call as a string (e.g., '106422').
+  spread: Team's point spread as a signed string (e.g., '-8.5', '+8.5').
+  team: Full team name as Fox shows it on the six-pack row (e.g., 'Boston Celtics').
+  to_win: Team's moneyline in American odds, as a signed string (e.g., '-368', '+289').
+  total: Game total with the side this row shows, 'O' (over) on the first team's row and 'U' (under) on the second's
+    (e.g., 'O 215.5').
+fox_nhl_odds:
+  game_id: Fox Bifrost event id the odds belong to, echoed from the call as a string (e.g., '44398').
+  puck_line: Team's puck line (the hockey spread) as a signed string, almost always '+1.5' or '-1.5'.
+  team: Full team name as Fox shows it on the six-pack row (e.g., 'Boston Bruins').
+  to_win: Team's moneyline in American odds, as a signed string (e.g., '+140', '-166').
+  total: Game total in goals with the side this row shows, 'O' (over) on the first team's row and 'U' (under) on the
+    second's (e.g., 'O 6.5').
+fox_wbb_odds:
+  game_id: Fox Bifrost event id the odds belong to, echoed from the call as a string (e.g., '389046').
+  spread: Team's point spread as a signed string (e.g., '+7.5', '-7.5').
+  team: Full team name as Fox shows it on the six-pack row (e.g., 'UConn Huskies').
+  to_win: Team's moneyline in American odds, as a signed string (e.g., '+221', '-271').
+  total: Game total with the side this row shows, 'O' (over) on the first team's row and 'U' (under) on the second's
+    (e.g., 'O 136.5').
+fox_wnba_odds:
+  game_id: Fox Bifrost event id the odds belong to, echoed from the call as a string (e.g., '2278').
+  spread: Team's point spread as a signed string (e.g., '+11.5', '-11.5').
+  team: Full team name as Fox shows it on the six-pack row (e.g., 'Dallas Wings').
+  to_win: Team's moneyline in American odds, as a signed string (e.g., '+443', '-641').
+  total: Game total with the side this row shows, 'O' (over) on the first team's row and 'U' (under) on the second's
+    (e.g., 'O 173.5').
 net_vintages_view:
   season: Season of the vintage (Int32).
   as_of_week: The input table's as_of_week, passed through; the view does not check which games it was built from.
