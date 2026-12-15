@@ -3836,6 +3836,8 @@ _COVERAGE_EXEMPT_SUBPACKAGES: dict[str, str] = {
     "scrape": "capture and persist layers; exports no public callable in its own namespace",
     "cricket": "re-exported at the top level and gated as package-level names; some are documented on other league pages",
     "nbagl": "re-exported at the top level and gated as package-level names; some are documented on other league pages",
+    "venues": "cross-sport venue helpers (weather fetchers), not a league; joins a docs page and sources.yaml "
+    "with the venues tables (ACC-2026-0121)",
 }
 
 
