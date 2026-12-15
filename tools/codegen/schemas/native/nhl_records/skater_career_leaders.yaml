@@ -1,4 +1,5 @@
 columns: []
 kind: dataframe
 schema: skater_career_leaders
-unverified: 'no capture: records.nhl.com answers 404 for this route with the documented example arguments (2026-10-07)'
+unverified: 'deprecated: records.nhl.com answers 404 for /site/api/skater-career-leaders (2026-10-07, 2026-12-15); the wrapper
+  warns and names nhl_records_skater_career_stats'

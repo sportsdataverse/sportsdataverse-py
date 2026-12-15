@@ -72,7 +72,7 @@ toc_max_heading_level: 2
 | [nhl_records_coach](nhl_records/other.md#nhl_records_coach) | Retrieve one coach by their numeric ID. |
 | [nhl_records_all_time_record_vs_franchise](nhl_records/other.md#nhl_records_all_time_record_vs_franchise) | All-time head-to-head records between every franchise pairing. |
 | [nhl_records_skater_career_stats](nhl_records/other.md#nhl_records_skater_career_stats) | Skater career statistics (all-time, regular season). |
-| [nhl_records_skater_career_leaders](nhl_records/other.md#nhl_records_skater_career_leaders) | All-time skater career leaderboards. |
+| [nhl_records_skater_career_leaders](nhl_records/other.md#nhl_records_skater_career_leaders) | Deprecated, removed in 0.4.0; use `nhl_records_skater_career_stats` instead. All-time skater career leaderboards. |
 | [nhl_records_consecutive_100pt_seasons](nhl_records/other.md#nhl_records_consecutive_100pt_seasons) | Skaters with the most consecutive 100-point seasons. |
 | [nhl_records_expansion_draft_picks](nhl_records/other.md#nhl_records_expansion_draft_picks) | Expansion draft picks (e.g. Vegas 2017, Seattle 2021). |
 | [nhl_records_attendance](nhl_records/other.md#nhl_records_attendance) | NHL arena attendance records. |

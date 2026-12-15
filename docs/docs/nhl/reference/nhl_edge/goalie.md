@@ -312,19 +312,42 @@ Pull the EDGE top-10 goalies by save-percentage.
 
 **Endpoint URL:** `GET https://api-web.nhle.com/v1/edge/goalie-edge-save-pctg-top-10/{sort_by}/{season}/{game_type}`
 
-**Valid URL:** [https://api-web.nhle.com/v1/edge/goalie-edge-save-pctg-top-10/points/now](https://api-web.nhle.com/v1/edge/goalie-edge-save-pctg-top-10/points/now)
+**Valid URL:** [https://api-web.nhle.com/v1/edge/goalie-edge-save-pctg-top-10/games/now](https://api-web.nhle.com/v1/edge/goalie-edge-save-pctg-top-10/games/now)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
-| `sort_by` | `sort_by` |  | `Y` |  | sort_by path parameter. |
+| `sort_by` | `sort_by` |  | `Y` |  | Ranking: ``games`` (games with a save percentage over .900) or ``pctg`` (share of games over .900). |
 | `season` | `season` |  |  | `Y` | season path parameter. |
 | `game_type` | `game_type` |  |  | `Y` | game_type path parameter. |
 
 ### Returns {#nhl_edge_goalie_edge_save_pctg_top_10-returns}
 
-**`return_parsed=True`** (default) — the output of `parse_edge_top10`; pass `return_as_pandas=True` for a `pandas.DataFrame`.
+**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
 
-No returns table is published for this endpoint: no capture: every value tried 404s for season 20242025 (sort_by points/total/savePctg/save-pctg, position F/forwards/all, category shots/high/all/high-danger, fastRhockey's examples included), so the valid path values are unconfirmed.
+| col_name | type | description |
+|---|---|---|
+| `games_over900` | Int64 | Games in which the goalie posted a save percentage above .900. |
+| `pctg_games_over900` | Float64 | Share of the goalie's games with a save percentage above .900, as a fraction (e.g., 0.6429). |
+| `player_first_name_default` | String | Player's first name (default locale). |
+| `player_headshot` | String | URL of the player's headshot image for the season. |
+| `player_last_name_default` | String | Player's last name (default locale). |
+| `player_position` | String | Position code: C, L, R, D or G. |
+| `player_slug` | String | URL slug of the player's NHL.com page (name plus player id, e.g. 'kyle-connor-8478398'). |
+| `player_sweater_number` | Int64 | Player's sweater (jersey) number. |
+| `player_team_abbrev` | String | Three-letter abbreviation of the player's team (e.g., 'WPG'). |
+| `player_team_common_name_default` | String | Team nickname (default locale), e.g. 'Jets'. |
+| `player_team_place_name_with_preposition_default` | String | Team's place name (default locale), e.g. 'Winnipeg'. |
+| `player_team_place_name_with_preposition_fr` | String | Team's place name with its French preposition (e.g., 'de Winnipeg'). |
+| `player_team_slug` | String | URL slug of the team's NHL.com page (e.g., 'winnipeg-jets-52'). |
+| `player_team_team_logo_dark` | String | URL of the team's logo for dark backgrounds. |
+| `player_team_team_logo_light` | String | URL of the team's logo for light backgrounds. |
+| `player_team_common_name_fr` | String | Team nickname in French, when it differs from the default. |
+| `player_first_name_cs` | String | Player's first name in Czech, when it differs from the default. |
+| `player_first_name_sk` | String | Player's first name in Slovak, when it differs from the default. |
+| `player_last_name_cs` | String | Player's last name in Czech, when it differs from the default. |
+| `player_last_name_fi` | String | Player's last name in Finnish, when it differs from the default. |
+| `player_last_name_sk` | String | Player's last name in Slovak, when it differs from the default. |
+| `player_first_name_fi` | String | Player's first name in Finnish, when it differs from the default. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -339,7 +362,7 @@ No returns table is published for this endpoint: no capture: every value tried 4
 ### Example {#nhl_edge_goalie_edge_save_pctg_top_10-example}
 
 ```python
-nhl_edge_goalie_edge_save_pctg_top_10(sort_by='points')
+nhl_edge_goalie_edge_save_pctg_top_10(sort_by='games')
 ```
 
 ## nhl_edge_goalie_shot_location_detail
@@ -394,20 +417,43 @@ Pull the EDGE top-10 goalies for a shot-location category.
 
 **Endpoint URL:** `GET https://api-web.nhle.com/v1/edge/goalie-shot-location-top-10/{category}/{sort_by}/{season}/{game_type}`
 
-**Valid URL:** [https://api-web.nhle.com/v1/edge/goalie-shot-location-top-10/shots/points/now](https://api-web.nhle.com/v1/edge/goalie-shot-location-top-10/shots/points/now)
+**Valid URL:** [https://api-web.nhle.com/v1/edge/goalie-shot-location-top-10/save-pctg/all/now](https://api-web.nhle.com/v1/edge/goalie-shot-location-top-10/save-pctg/all/now)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
-| `category` | `category` |  | `Y` |  | category path parameter. |
-| `sort_by` | `sort_by` |  | `Y` |  | sort_by path parameter. |
+| `category` | `category` |  | `Y` |  | Stat to rank by: ``saves``, ``save-pctg`` or ``goals-against``. |
+| `sort_by` | `sort_by` |  | `Y` |  | Shot location: ``all``, ``high`` (high-danger), ``mid`` (mid-range) or ``long`` (long-range). |
 | `season` | `season` |  |  | `Y` | season path parameter. |
 | `game_type` | `game_type` |  |  | `Y` | game_type path parameter. |
 
 ### Returns {#nhl_edge_goalie_shot_location_top_10-returns}
 
-**`return_parsed=True`** (default) — the output of `parse_edge_top10`; pass `return_as_pandas=True` for a `pandas.DataFrame`.
+**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
 
-No returns table is published for this endpoint: no capture: every value tried 404s for season 20242025 (sort_by points/total/savePctg/save-pctg, position F/forwards/all, category shots/high/all/high-danger, fastRhockey's examples included), so the valid path values are unconfirmed.
+| col_name | type | description |
+|---|---|---|
+| `all` | Float64 | The ranked stat over every shot location; the list is sorted by it. The stat is the call's `category`: saves, save percentage (a fraction) or goals against. |
+| `high_danger` | Float64 | The ranked stat on high-danger shots only. The stat is the call's `category`: saves, save percentage (a fraction) or goals against. |
+| `long_range` | Float64 | The ranked stat on long-range shots only. The stat is the call's `category`: saves, save percentage (a fraction) or goals against. |
+| `mid_range` | Float64 | The ranked stat on mid-range shots only. The stat is the call's `category`: saves, save percentage (a fraction) or goals against. |
+| `player_first_name_default` | String | Player's first name (default locale). |
+| `player_headshot` | String | URL of the player's headshot image for the season. |
+| `player_id` | Int64 | NHL player id of the goalie (e.g., 8476999 for Linus Ullmark). |
+| `player_last_name_default` | String | Player's last name (default locale). |
+| `player_position` | String | Position code: C, L, R, D or G. |
+| `player_slug` | String | URL slug of the player's NHL.com page (name plus player id, e.g. 'kyle-connor-8478398'). |
+| `player_sweater_number` | Int64 | Player's sweater (jersey) number. |
+| `player_team_abbrev` | String | Three-letter abbreviation of the player's team (e.g., 'WPG'). |
+| `player_team_common_name_default` | String | Team nickname (default locale), e.g. 'Jets'. |
+| `player_team_common_name_fr` | String | Team nickname in French, when it differs from the default. |
+| `player_team_place_name_with_preposition_default` | String | Team's place name (default locale), e.g. 'Winnipeg'. |
+| `player_team_place_name_with_preposition_fr` | String | Team's place name with its French preposition (e.g., 'de Winnipeg'). |
+| `player_team_team_logo_dark` | String | URL of the team's logo for dark backgrounds. |
+| `player_team_team_logo_light` | String | URL of the team's logo for light backgrounds. |
+| `player_first_name_cs` | String | Player's first name in Czech, when it differs from the default. |
+| `player_first_name_fi` | String | Player's first name in Finnish, when it differs from the default. |
+| `player_first_name_sk` | String | Player's first name in Slovak, when it differs from the default. |
+| `player_last_name_fi` | String | Player's last name in Finnish, when it differs from the default. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -422,7 +468,7 @@ No returns table is published for this endpoint: no capture: every value tried 4
 ### Example {#nhl_edge_goalie_shot_location_top_10-example}
 
 ```python
-nhl_edge_goalie_shot_location_top_10(category='shots', sort_by='points')
+nhl_edge_goalie_shot_location_top_10(category='save-pctg', sort_by='all')
 ```
 
 ## nhl_edge_goalie_landing

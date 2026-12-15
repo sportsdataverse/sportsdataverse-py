@@ -439,6 +439,12 @@ endpoints:
 - short: where_to_watch
   returns_schema: native/nhl_api_web/where_to_watch
   summary: Pull the NHL.com where-to-watch (streaming and broadcast availability) payload.
+  deprecated:
+    replacement: postal_lookup
+    note: >-
+      api-web.nhle.com answers HTTP 404 for /v1/where-to-watch with and without arguments (2026-11-30, again
+      2026-12-15, also /v1/where-to-watch/US and /now), and nhl.com no longer calls it. Broadcast rights by area
+      come from the postal lookup; the NHL Network listings from the TV schedule.
   path: /v1/where-to-watch
   parser: parse_nhl_web_flat
 - short: postal_lookup

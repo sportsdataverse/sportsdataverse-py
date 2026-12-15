@@ -900,7 +900,7 @@ nhl_tv_schedule(date='2025-04-01')
 
 ## nhl_where_to_watch
 
-Pull the NHL.com where-to-watch (streaming and broadcast availability) payload.
+Deprecated, removed in 0.4.0; use `nhl_postal_lookup` instead. Pull the NHL.com where-to-watch (streaming and broadcast availability) payload.
 
 **Endpoint URL:** `GET https://api-web.nhle.com/v1/where-to-watch`
 
@@ -913,7 +913,7 @@ Pull the NHL.com where-to-watch (streaming and broadcast availability) payload.
 
 **`return_parsed=True`** (default) — the output of `parse_nhl_web_flat`; pass `return_as_pandas=True` for a `pandas.DataFrame`.
 
-No returns table is published for this endpoint: no capture: api-web.nhle.com answers 404 for /v1/where-to-watch with and without query arguments (2026-11-30).
+No returns table is published for this endpoint: deprecated: api-web.nhle.com answers 404 for /v1/where-to-watch with and without arguments (2026-11-30, 2026-12-15); the wrapper warns and names nhl_postal_lookup.
 
 **`return_parsed=False`** — the raw JSON payload: a `dict`, or a `list` for the endpoints that answer an array (`nhl_postal_lookup`, `nhl_smartlinks`).
 
@@ -1025,7 +1025,7 @@ Pull NHL.com smart-link routing entries, optionally for one handle.
 
 **`return_parsed=True`** (default) — the output of `parse_nhl_web_flat`; pass `return_as_pandas=True` for a `pandas.DataFrame`.
 
-No returns table is published for this endpoint: no capture: api-web.nhle.com answers an empty array for /v1/smartlinks, with or without a handle (2026-11-30).
+No returns table is published for this endpoint: no capture: api-web.nhle.com answers 200 with an empty array for /v1/smartlinks, with or without a handle (2026-11-30, 2026-12-15); nhl.com's /smartlinks route sends no API call either, so there are no rows to tabulate.
 
 **`return_parsed=False`** — the raw JSON payload: a `dict`, or a `list` for the endpoints that answer an array (`nhl_postal_lookup`, `nhl_smartlinks`).
 

@@ -2219,12 +2219,21 @@ def _flat_views(api: spec.FlatApi, league_prefix: str = "") -> list[_EndpointVie
     # can look up docstring descriptions via _docstring_param_descs.
     effective_prefix = league_prefix or api.prefix
     stub_league = spec.League(prefix=effective_prefix, sport="", league="", scopes=[])
+    by_short: dict[str, str] = {}
     for ep in api.endpoints:
         if api.qualifier:
             fn_name = resolve_name(api.prefix, ep.short, reserved | used, api.qualifier)
         else:
             fn_name = api.name_pattern.format(short=ep.short)
         used.add(fn_name)
+        by_short[ep.short] = fn_name
+    for ep in api.endpoints:
+        fn_name = by_short[ep.short]
+        # a dead route warns on every call and its docstring says so, as the ESPN wrappers do
+        replacement = ep.deprecated.get("replacement")
+        if replacement and replacement not in by_short:
+            raise spec.SpecError(f"{api.api}.{ep.short}: deprecated replacement {replacement!r} is no endpoint")
+        deprecation, doc_extras = _deprecation(ep, by_short, ep.docstring or api.docstring)
         ep_host = ep.host or api.host
         route_module, route_name, _ = _route_getter(ep, api)
         view = _EndpointView(
@@ -2239,8 +2248,9 @@ def _flat_views(api: spec.FlatApi, league_prefix: str = "") -> list[_EndpointVie
             route_getter=(route_module, route_name),
             # Per-endpoint extras win over the family block, so a large family
             # can document one wrapper without rewriting all of its siblings.
-            doc_extras=ep.docstring or api.docstring,
+            doc_extras=doc_extras,
         )
+        view.deprecation = deprecation
         if api.parser_columns:
             view.parser_columns = [str(c["name"]) for c in _schema_doc(ep.returns_schema).get("columns") or []]
         view.documented_table = _flat_documented_table(api, ep)
@@ -2318,6 +2328,7 @@ def render_flat_module(api: spec.FlatApi, league_prefix: str = "") -> str:
         getter_module=api.getter_module,
         auth=api.auth,
         parser_columns=api.parser_columns,
+        removed_in=LOADER_DEPRECATION_REMOVED_IN,
     )
 
 

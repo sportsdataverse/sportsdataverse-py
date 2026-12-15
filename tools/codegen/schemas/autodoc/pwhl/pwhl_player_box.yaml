@@ -1,0 +1,138 @@
+schema: pwhl_player_box
+kind: frames
+hand_authored: true
+description: A dict of two DataFrames, skaters and goalies (captured live from game 164, 2026-12-15).
+frames:
+- section: skaters
+  columns:
+  - name: player_id
+    type: integer
+    description: ''
+  - name: first_name
+    type: character
+    description: ''
+  - name: last_name
+    type: character
+    description: ''
+  - name: position
+    type: character
+    description: ''
+  - name: team_id
+    type: integer
+    description: ''
+  - name: game_id
+    type: integer
+    description: ''
+  - name: league
+    type: character
+    description: ''
+  - name: toi
+    type: character
+    description: ''
+  - name: time_on_ice
+    type: double
+    description: ''
+  - name: goals
+    type: integer
+    description: ''
+  - name: assists
+    type: integer
+    description: ''
+  - name: points
+    type: integer
+    description: ''
+  - name: shots
+    type: integer
+    description: ''
+  - name: hits
+    type: integer
+    description: ''
+  - name: blocked_shots
+    type: integer
+    description: ''
+  - name: penalty_minutes
+    type: integer
+    description: ''
+  - name: plus_minus
+    type: integer
+    description: ''
+  - name: faceoff_attempts
+    type: integer
+    description: ''
+  - name: faceoff_wins
+    type: integer
+    description: ''
+  - name: faceoff_losses
+    type: integer
+    description: ''
+  - name: faceoff_pct
+    type: double
+    description: ''
+  - name: starting
+    type: integer
+    description: ''
+- section: goalies
+  columns:
+  - name: player_id
+    type: integer
+    description: ''
+  - name: first_name
+    type: character
+    description: ''
+  - name: last_name
+    type: character
+    description: ''
+  - name: position
+    type: character
+    description: ''
+  - name: team_id
+    type: integer
+    description: ''
+  - name: game_id
+    type: integer
+    description: ''
+  - name: league
+    type: character
+    description: ''
+  - name: toi
+    type: character
+    description: ''
+  - name: time_on_ice
+    type: double
+    description: ''
+  - name: saves
+    type: integer
+    description: ''
+  - name: goals_against
+    type: integer
+    description: ''
+  - name: shots_against
+    type: integer
+    description: ''
+  - name: goals
+    type: integer
+    description: ''
+  - name: assists
+    type: integer
+    description: ''
+  - name: points
+    type: integer
+    description: ''
+  - name: penalty_minutes
+    type: integer
+    description: ''
+  - name: faceoff_attempts
+    type: integer
+    description: ''
+  - name: faceoff_wins
+    type: integer
+    description: ''
+  - name: faceoff_losses
+    type: integer
+    description: ''
+  - name: faceoff_pct
+    type: double
+    description: ''
+  - name: starting
+    type: integer
+    description: ''

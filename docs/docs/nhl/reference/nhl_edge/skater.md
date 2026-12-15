@@ -1,11 +1,11 @@
 ---
-title: "NHL — NHL EDGE API — Skater: detail–distance"
-sidebar_label: "Skater: detail–distance"
+title: "NHL — NHL EDGE API — Skater: detail–speed"
+sidebar_label: "Skater: detail–speed"
 sidebar_position: 3
-description: "NHL — NHL EDGE API — Skater: detail–distance — function reference in sdv-py, the SportsDataverse Python package."
+description: "NHL — NHL EDGE API — Skater: detail–speed — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---
-# NHL — NHL EDGE API — Skater: detail–distance
+# NHL — NHL EDGE API — Skater: detail–speed
 
 ## nhl_edge_skater_detail
 
@@ -332,21 +332,39 @@ Pull the EDGE top-10 skaters for a shot-location category.
 
 **Endpoint URL:** `GET https://api-web.nhle.com/v1/edge/skater-shot-location-top-10/{position}/{category}/{sort_by}/{season}/{game_type}`
 
-**Valid URL:** [https://api-web.nhle.com/v1/edge/skater-shot-location-top-10/forwards/shots/points/now](https://api-web.nhle.com/v1/edge/skater-shot-location-top-10/forwards/shots/points/now)
+**Valid URL:** [https://api-web.nhle.com/v1/edge/skater-shot-location-top-10/all/sog/all/now](https://api-web.nhle.com/v1/edge/skater-shot-location-top-10/all/sog/all/now)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
-| `position` | `position` |  | `Y` |  | position path parameter. |
-| `category` | `category` |  | `Y` |  | category path parameter. |
-| `sort_by` | `sort_by` |  | `Y` |  | sort_by path parameter. |
+| `position` | `position` |  | `Y` |  | Skater group: ``all``, ``forwards`` or ``defense``. |
+| `category` | `category` |  | `Y` |  | Stat to rank by: ``sog`` (shots on goal), ``goals`` or ``shooting-pctg``. |
+| `sort_by` | `sort_by` |  | `Y` |  | Shot location: ``all``, ``high`` (high-danger), ``mid`` (mid-range) or ``long`` (long-range). |
 | `season` | `season` |  |  | `Y` | season path parameter. |
 | `game_type` | `game_type` |  |  | `Y` | game_type path parameter. |
 
 ### Returns {#nhl_edge_skater_shot_location_top_10-returns}
 
-**`return_parsed=True`** (default) — the output of `parse_edge_top10`; pass `return_as_pandas=True` for a `pandas.DataFrame`.
+**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
 
-No returns table is published for this endpoint: no capture: every value tried 404s for season 20242025 (sort_by points/total/savePctg/save-pctg, position F/forwards/all, category shots/high/all/high-danger, fastRhockey's examples included), so the valid path values are unconfirmed.
+| col_name | type | description |
+|---|---|---|
+| `all` | Int64 | The ranked stat over every shot location; the list is sorted by it. The stat is the call's `category`: shots on goal, goals, or shooting percentage (a fraction). |
+| `high_danger` | Int64 | The ranked stat on high-danger shots only. The stat is the call's `category`: shots on goal, goals, or shooting percentage (a fraction). |
+| `long_range` | Int64 | The ranked stat on long-range shots only. The stat is the call's `category`: shots on goal, goals, or shooting percentage (a fraction). |
+| `mid_range` | Int64 | The ranked stat on mid-range shots only. The stat is the call's `category`: shots on goal, goals, or shooting percentage (a fraction). |
+| `player_first_name_default` | String | Player's first name (default locale). |
+| `player_headshot` | String | URL of the player's headshot image for the season. |
+| `player_last_name_default` | String | Player's last name (default locale). |
+| `player_position` | String | Position code: C, L, R, D or G. |
+| `player_slug` | String | URL slug of the player's NHL.com page (name plus player id, e.g. 'kyle-connor-8478398'). |
+| `player_sweater_number` | Int64 | Player's sweater (jersey) number. |
+| `player_team_abbrev` | String | Three-letter abbreviation of the player's team (e.g., 'WPG'). |
+| `player_team_common_name_default` | String | Team nickname (default locale), e.g. 'Jets'. |
+| `player_team_place_name_with_preposition_default` | String | Team's place name (default locale), e.g. 'Winnipeg'. |
+| `player_team_place_name_with_preposition_fr` | String | Team's place name with its French preposition (e.g., 'de Winnipeg'). |
+| `player_team_slug` | String | URL slug of the team's NHL.com page (e.g., 'winnipeg-jets-52'). |
+| `player_team_team_logo_dark` | String | URL of the team's logo for dark backgrounds. |
+| `player_team_team_logo_light` | String | URL of the team's logo for light backgrounds. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -361,7 +379,7 @@ No returns table is published for this endpoint: no capture: every value tried 4
 ### Example {#nhl_edge_skater_shot_location_top_10-example}
 
 ```python
-nhl_edge_skater_shot_location_top_10(position='forwards', category='shots', sort_by='points')
+nhl_edge_skater_shot_location_top_10(position='all', category='sog', sort_by='all')
 ```
 
 ## nhl_edge_skater_shot_speed_detail
@@ -682,89 +700,4 @@ Pull the EDGE top-10 skaters by skating speed.
 
 ```python
 nhl_edge_skater_speed_top_10(positions='defense', sort_by='max', season=20242025)
-```
-
-## nhl_edge_skater_distance_top_10
-
-Pull the EDGE top-10 skaters by skating distance.
-
-**Endpoint URL:** `GET https://api-web.nhle.com/v1/edge/skater-distance-top-10/{positions}/{strength}/{sort_by}/{season}/{game_type}`
-
-**Valid URL:** [https://api-web.nhle.com/v1/edge/skater-distance-top-10/defense/all/total/20242025/2](https://api-web.nhle.com/v1/edge/skater-distance-top-10/defense/all/total/20242025/2)
-
-| API Parameter | Python | Pattern | Required | Nullable | Description |
-|---|---|:---:|:---:|:---:|---|
-| `positions` | `positions` |  | `Y` |  | positions path parameter. |
-| `strength` | `strength` |  | `Y` |  | strength path parameter. |
-| `sort_by` | `sort_by` |  | `Y` |  | sort_by path parameter. |
-| `season` | `season` |  |  | `Y` | season path parameter. |
-| `game_type` | `game_type` |  |  | `Y` | game_type path parameter. |
-
-### Returns {#nhl_edge_skater_distance_top_10-returns}
-
-**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
-
-| col_name | type | description |
-|---|---|---|
-| `distance_max_per_game_imperial` | Float64 | Maximum single-game skating distance (imperial units). |
-| `distance_max_per_game_metric` | Float64 | Maximum distance skated in a single game, in kilometers. |
-| `distance_max_per_game_overlay_away_team_abbrev` | String | Away team abbreviation in the max-per-game game. |
-| `distance_max_per_game_overlay_away_team_score` | Int64 | Away team score in the max-per-game game. |
-| `distance_max_per_game_overlay_game_date` | String | Game date of the max-per-game performance. |
-| `distance_max_per_game_overlay_game_outcome_last_period_type` | String | Last period type of the max-per-game game outcome. |
-| `distance_max_per_game_overlay_game_type` | Int64 | Game type of the max-per-game performance. |
-| `distance_max_per_game_overlay_home_team_abbrev` | String | Home team abbreviation in the max-per-game game. |
-| `distance_max_per_game_overlay_home_team_score` | Int64 | Home team score in the max-per-game game. |
-| `distance_max_per_game_overlay_period_descriptor_max_regulation_periods` | Int64 | Maximum regulation periods for the max-per-game game. |
-| `distance_max_per_game_overlay_period_descriptor_number` | Int64 | Period number for the max-per-game game descriptor. |
-| `distance_max_per_game_overlay_period_descriptor_period_type` | String | Period type for the max-per-game game descriptor. |
-| `distance_max_per_game_overlay_player_first_name_default` | String | Max-per-game player first name (default locale). |
-| `distance_max_per_game_overlay_player_last_name_default` | String | Max-per-game player last name (default locale). |
-| `distance_max_per_period_imperial` | Float64 | Maximum single-period skating distance (imperial units). |
-| `distance_max_per_period_metric` | Float64 | Maximum distance skated in a single period, in kilometers. |
-| `distance_max_per_period_overlay_away_team_abbrev` | String | Away team abbreviation in the max-per-period game. |
-| `distance_max_per_period_overlay_away_team_score` | Int64 | Away team score in the max-per-period game. |
-| `distance_max_per_period_overlay_game_date` | String | Game date of the max-per-period performance. |
-| `distance_max_per_period_overlay_game_outcome_last_period_type` | String | Last period type of the max-per-period game outcome. |
-| `distance_max_per_period_overlay_game_type` | Int64 | Game type of the max-per-period performance. |
-| `distance_max_per_period_overlay_home_team_abbrev` | String | Home team abbreviation in the max-per-period game. |
-| `distance_max_per_period_overlay_home_team_score` | Int64 | Home team score in the max-per-period game. |
-| `distance_max_per_period_overlay_period_descriptor_max_regulation_periods` | Int64 | Maximum regulation periods for the max-per-period game. |
-| `distance_max_per_period_overlay_period_descriptor_number` | Int64 | Period number for the max-per-period game descriptor. |
-| `distance_max_per_period_overlay_period_descriptor_period_type` | String | Period type for the max-per-period game descriptor. |
-| `distance_max_per_period_overlay_player_first_name_default` | String | Max-per-period player first name (default locale). |
-| `distance_max_per_period_overlay_player_last_name_default` | String | Max-per-period player last name (default locale). |
-| `distance_per60_imperial` | Float64 | Skating distance per 60 minutes (imperial units). |
-| `distance_per60_metric` | Float64 | Skating distance per 60 minutes (metric units). |
-| `distance_total_imperial` | Float64 | Total skating distance (imperial units). |
-| `distance_total_metric` | Float64 | Total skating distance (metric units). |
-| `player_first_name_default` | String | Player first name (default language). |
-| `player_headshot` | String | URL to the player headshot image. |
-| `player_last_name_default` | String | Player last name (default language). |
-| `player_position` | String | Primary player position. |
-| `player_slug` | String | URL slug for the player. |
-| `player_sweater_number` | Int64 | Player jersey number. |
-| `player_team_abbrev` | String | Player team abbreviation. |
-| `player_team_common_name_default` | String | Player team common name (default locale). |
-| `player_team_place_name_with_preposition_default` | String | Player team place name with preposition (default locale). |
-| `player_team_place_name_with_preposition_fr` | String | Player team place name with preposition (French locale). |
-| `player_team_slug` | String | Player team URL-friendly slug. |
-| `player_team_team_logo_dark` | String | Player team dark-mode logo URL. |
-| `player_team_team_logo_light` | String | Player team light-mode logo URL. |
-| `distance_max_per_game_overlay_game_outcome_ot_periods` | Float64 | Number of overtime periods in the max-per-game game. |
-
-**`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
-
-### Raises {#nhl_edge_skater_distance_top_10-raises}
-
-| Exception | Description |
-|---|---|
-| `NoDataError` | The host answered 404 -- the requested resource does not exist. |
-| `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
-| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
-
-### Example {#nhl_edge_skater_distance_top_10-example}
-
-```python
-nhl_edge_skater_distance_top_10(positions='defense', strength='all', sort_by='total', season=20242025)
 ```

@@ -1,4 +1,5 @@
 columns: []
 kind: dataframe
 schema: smartlinks
-unverified: 'no capture: api-web.nhle.com answers an empty array for /v1/smartlinks, with or without a handle (2026-11-30)'
+unverified: 'no capture: api-web.nhle.com answers 200 with an empty array for /v1/smartlinks, with or without a handle (2026-11-30,
+  2026-12-15); nhl.com''s /smartlinks route sends no API call either, so there are no rows to tabulate'

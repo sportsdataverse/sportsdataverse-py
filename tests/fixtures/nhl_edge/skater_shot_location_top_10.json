@@ -1,0 +1,332 @@
+[
+ {
+  "all": 142,
+  "highDanger": 47,
+  "longRange": 6,
+  "midRange": 57,
+  "player": {
+   "firstName": {
+    "default": "Kyle"
+   },
+   "headshot": "https://assets.nhle.com/mugs/nhl/20262027/WPG/8478398.png",
+   "lastName": {
+    "default": "Connor"
+   },
+   "position": "L",
+   "slug": "kyle-connor-8478398",
+   "sweaterNumber": 81,
+   "team": {
+    "abbrev": "WPG",
+    "commonName": {
+     "default": "Jets"
+    },
+    "placeNameWithPreposition": {
+     "default": "Winnipeg",
+     "fr": "de Winnipeg"
+    },
+    "slug": "winnipeg-jets-52",
+    "teamLogo": {
+     "dark": "https://assets.nhle.com/logos/nhl/svg/WPG_dark.svg",
+     "light": "https://assets.nhle.com/logos/nhl/svg/WPG_light.svg"
+    }
+   }
+  }
+ },
+ {
+  "all": 137,
+  "highDanger": 19,
+  "longRange": 20,
+  "midRange": 57,
+  "player": {
+   "firstName": {
+    "default": "Cutter"
+   },
+   "headshot": "https://assets.nhle.com/mugs/nhl/20262027/ANA/8483445.png",
+   "lastName": {
+    "default": "Gauthier"
+   },
+   "position": "L",
+   "slug": "cutter-gauthier-8483445",
+   "sweaterNumber": 61,
+   "team": {
+    "abbrev": "ANA",
+    "commonName": {
+     "default": "Ducks"
+    },
+    "placeNameWithPreposition": {
+     "default": "Anaheim",
+     "fr": "d'Anaheim"
+    },
+    "slug": "anaheim-ducks-24",
+    "teamLogo": {
+     "dark": "https://assets.nhle.com/logos/nhl/svg/ANA_dark.svg",
+     "light": "https://assets.nhle.com/logos/nhl/svg/ANA_light.svg"
+    }
+   }
+  }
+ },
+ {
+  "all": 131,
+  "highDanger": 30,
+  "longRange": 14,
+  "midRange": 63,
+  "player": {
+   "firstName": {
+    "default": "Macklin"
+   },
+   "headshot": "https://assets.nhle.com/mugs/nhl/20262027/SJS/8484801.png",
+   "lastName": {
+    "default": "Celebrini"
+   },
+   "position": "C",
+   "slug": "macklin-celebrini-8484801",
+   "sweaterNumber": 71,
+   "team": {
+    "abbrev": "SJS",
+    "commonName": {
+     "default": "Sharks"
+    },
+    "placeNameWithPreposition": {
+     "default": "San Jose",
+     "fr": "de San Jose"
+    },
+    "slug": "san-jose-sharks-28",
+    "teamLogo": {
+     "dark": "https://assets.nhle.com/logos/nhl/svg/SJS_dark.svg",
+     "light": "https://assets.nhle.com/logos/nhl/svg/SJS_light.svg"
+    }
+   }
+  }
+ },
+ {
+  "all": 127,
+  "highDanger": 33,
+  "longRange": 7,
+  "midRange": 49,
+  "player": {
+   "firstName": {
+    "default": "Leon"
+   },
+   "headshot": "https://assets.nhle.com/mugs/nhl/20262027/EDM/8477934.png",
+   "lastName": {
+    "default": "Draisaitl"
+   },
+   "position": "C",
+   "slug": "leon-draisaitl-8477934",
+   "sweaterNumber": 29,
+   "team": {
+    "abbrev": "EDM",
+    "commonName": {
+     "default": "Oilers"
+    },
+    "placeNameWithPreposition": {
+     "default": "Edmonton",
+     "fr": "d'Edmonton"
+    },
+    "slug": "edmonton-oilers-22",
+    "teamLogo": {
+     "dark": "https://assets.nhle.com/logos/nhl/svg/EDM_dark.svg",
+     "light": "https://assets.nhle.com/logos/nhl/svg/EDM_light.svg"
+    }
+   }
+  }
+ },
+ {
+  "all": 126,
+  "highDanger": 20,
+  "longRange": 15,
+  "midRange": 51,
+  "player": {
+   "firstName": {
+    "default": "Matt"
+   },
+   "headshot": "https://assets.nhle.com/mugs/nhl/20262027/MIN/8481557.png",
+   "lastName": {
+    "default": "Boldy"
+   },
+   "position": "L",
+   "slug": "matt-boldy-8481557",
+   "sweaterNumber": 12,
+   "team": {
+    "abbrev": "MIN",
+    "commonName": {
+     "default": "Wild"
+    },
+    "placeNameWithPreposition": {
+     "default": "Minnesota",
+     "fr": "du Minnesota"
+    },
+    "slug": "minnesota-wild-30",
+    "teamLogo": {
+     "dark": "https://assets.nhle.com/logos/nhl/svg/MIN_dark.svg",
+     "light": "https://assets.nhle.com/logos/nhl/svg/MIN_light.svg"
+    }
+   }
+  }
+ },
+ {
+  "all": 122,
+  "highDanger": 38,
+  "longRange": 7,
+  "midRange": 41,
+  "player": {
+   "firstName": {
+    "default": "Jack"
+   },
+   "headshot": "https://assets.nhle.com/mugs/nhl/20262027/NJD/8481559.png",
+   "lastName": {
+    "default": "Hughes"
+   },
+   "position": "C",
+   "slug": "jack-hughes-8481559",
+   "sweaterNumber": 86,
+   "team": {
+    "abbrev": "NJD",
+    "commonName": {
+     "default": "Devils"
+    },
+    "placeNameWithPreposition": {
+     "default": "New Jersey",
+     "fr": "du New Jersey"
+    },
+    "slug": "new-jersey-devils-1",
+    "teamLogo": {
+     "dark": "https://assets.nhle.com/logos/nhl/svg/NJD_dark.svg",
+     "light": "https://assets.nhle.com/logos/nhl/svg/NJD_light.svg"
+    }
+   }
+  }
+ },
+ {
+  "all": 116,
+  "highDanger": 49,
+  "longRange": 9,
+  "midRange": 29,
+  "player": {
+   "firstName": {
+    "default": "Timo"
+   },
+   "headshot": "https://assets.nhle.com/mugs/nhl/20262027/NJD/8478414.png",
+   "lastName": {
+    "default": "Meier"
+   },
+   "position": "R",
+   "slug": "timo-meier-8478414",
+   "sweaterNumber": 28,
+   "team": {
+    "abbrev": "NJD",
+    "commonName": {
+     "default": "Devils"
+    },
+    "placeNameWithPreposition": {
+     "default": "New Jersey",
+     "fr": "du New Jersey"
+    },
+    "slug": "new-jersey-devils-1",
+    "teamLogo": {
+     "dark": "https://assets.nhle.com/logos/nhl/svg/NJD_dark.svg",
+     "light": "https://assets.nhle.com/logos/nhl/svg/NJD_light.svg"
+    }
+   }
+  }
+ },
+ {
+  "all": 116,
+  "highDanger": 25,
+  "longRange": 14,
+  "midRange": 42,
+  "player": {
+   "firstName": {
+    "default": "Alex"
+   },
+   "headshot": "https://assets.nhle.com/mugs/nhl/20262027/DET/8479337.png",
+   "lastName": {
+    "default": "DeBrincat"
+   },
+   "position": "R",
+   "slug": "alex-debrincat-8479337",
+   "sweaterNumber": 93,
+   "team": {
+    "abbrev": "DET",
+    "commonName": {
+     "default": "Red Wings"
+    },
+    "placeNameWithPreposition": {
+     "default": "Detroit",
+     "fr": "de Detroit"
+    },
+    "slug": "detroit-red-wings-17",
+    "teamLogo": {
+     "dark": "https://assets.nhle.com/logos/nhl/svg/DET_dark.svg",
+     "light": "https://assets.nhle.com/logos/nhl/svg/DET_light.svg"
+    }
+   }
+  }
+ },
+ {
+  "all": 112,
+  "highDanger": 21,
+  "longRange": 9,
+  "midRange": 56,
+  "player": {
+   "firstName": {
+    "default": "Tage"
+   },
+   "headshot": "https://assets.nhle.com/mugs/nhl/20262027/BUF/8479420.png",
+   "lastName": {
+    "default": "Thompson"
+   },
+   "position": "C",
+   "slug": "tage-thompson-8479420",
+   "sweaterNumber": 72,
+   "team": {
+    "abbrev": "BUF",
+    "commonName": {
+     "default": "Sabres"
+    },
+    "placeNameWithPreposition": {
+     "default": "Buffalo",
+     "fr": "de Buffalo"
+    },
+    "slug": "buffalo-sabres-7",
+    "teamLogo": {
+     "dark": "https://assets.nhle.com/logos/nhl/svg/BUF_dark.svg",
+     "light": "https://assets.nhle.com/logos/nhl/svg/BUF_light.svg"
+    }
+   }
+  }
+ },
+ {
+  "all": 111,
+  "highDanger": 52,
+  "longRange": 8,
+  "midRange": 29,
+  "player": {
+   "firstName": {
+    "default": "Brady"
+   },
+   "headshot": "https://assets.nhle.com/mugs/nhl/20262027/FLA/8480801.png",
+   "lastName": {
+    "default": "Tkachuk"
+   },
+   "position": "L",
+   "slug": "brady-tkachuk-8480801",
+   "sweaterNumber": 8,
+   "team": {
+    "abbrev": "FLA",
+    "commonName": {
+     "default": "Panthers"
+    },
+    "placeNameWithPreposition": {
+     "default": "Florida",
+     "fr": "de la Floride"
+    },
+    "slug": "florida-panthers-13",
+    "teamLogo": {
+     "dark": "https://assets.nhle.com/logos/nhl/svg/FLA_dark.svg",
+     "light": "https://assets.nhle.com/logos/nhl/svg/FLA_light.svg"
+    }
+   }
+  }
+ }
+]

@@ -21,6 +21,9 @@ from sportsdataverse._codegen_runtime import {{ shared_imports|join(", ") }}
 {% for mod, fn, alias in getter_imports %}
 from {{ mod }} import {{ fn }} as {{ alias }}
 {% endfor %}
+{% if endpoints|selectattr("deprecation")|list %}
+from sportsdataverse._deprecation import warn_deprecated
+{% endif %}
 {% if parser_imports %}
 from sportsdataverse.{{ parser_module }} import {{ parser_imports|join(", ") }}
 {% endif %}
@@ -79,6 +82,14 @@ def {{ ep.fn_name }}(
 ) -> {{ ep.raw_annotation }}:
 {% endif %}
 {{ ep.docstring }}
+{% if ep.deprecation %}
+    warn_deprecated(
+        "{{ ep.fn_name }}",
+        replacement={{ ep.deprecation.replacement|py_repr }},
+        removed_in="{{ removed_in }}",
+        extra={{ ep.deprecation.extra|py_repr }},
+    )
+{% endif %}
 {% for check in ep.choice_checks %}
     {{ check }}
 {% endfor %}
