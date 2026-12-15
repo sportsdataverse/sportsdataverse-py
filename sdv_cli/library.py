@@ -11,6 +11,8 @@ The commands register on :data:`sdv_cli.commands.app` when this module is import
 
 from __future__ import annotations
 
+import ast
+import datetime
 import importlib
 import inspect
 import json
@@ -40,8 +42,9 @@ Lang = Literal["python", "r"]
 # Config: a flat TOML file of string values
 # ---------------------------------------------------------------------------
 
+STDOUT_FORMATS = ("table", "json", "ndjson", "csv")  # parquet needs --output, so it can't be a default
 CONFIG_KEYS = {
-    "format": f"default --format for call and load ({', '.join(FORMATS)})",
+    "format": f"default --format for call and load ({', '.join(STDOUT_FORMATS)})",
     "docs_db": "path to a local sdv-docs index (what SDV_DOCS_DB sets; the env var wins)",
 }
 
@@ -88,18 +91,28 @@ def load_config() -> Dict[str, str]:
     return {k: str(v) for k, v in _read_config().items() if k in CONFIG_KEYS}
 
 
+def _toml_value(key: str, value: Any) -> str:
+    # A json.dumps string is a valid TOML basic string; ensure_ascii=False avoids surrogate-pair escapes.
+    if isinstance(value, str):
+        return json.dumps(value, ensure_ascii=False)
+    if isinstance(value, bool):
+        return "true" if value else "false"
+    if isinstance(value, (int, float)):
+        return repr(value)
+    raise ValueError(f"{config_path()} holds a {type(value).__name__} under {key!r}; edit that file by hand")
+
+
 def _save_config(changes: Dict[str, Optional[str]]) -> Path:
-    """Apply ``changes`` (``None`` removes a key), keeping every other key in the file."""
-    values = {k: str(v) for k, v in _read_config().items()}
+    """Apply ``changes`` (``None`` removes a key), keeping every other key and its type."""
+    values: Dict[str, Any] = dict(_read_config())
     for key, value in changes.items():
         if value is None:
             values.pop(key, None)
         else:
             values[key] = value
+    body = "".join(f"{k} = {_toml_value(k, v)}\n" for k, v in sorted(values.items()))
     path = config_path()
     path.parent.mkdir(parents=True, exist_ok=True)
-    # A json.dumps string is a valid TOML basic string; ensure_ascii=False avoids surrogate-pair escapes.
-    body = "".join(f"{k} = {json.dumps(v, ensure_ascii=False)}\n" for k, v in sorted(values.items()))
     path.write_text(body, encoding="utf-8", newline="\n")
     return path
 
@@ -116,6 +129,12 @@ def _output_format(explicit: Optional[str], output: Optional[Path]) -> Format:
         raise ValueError("--format parquet needs --output PATH")
     if fmt == "table" and output is not None:
         raise ValueError("--output needs --format csv, json, ndjson or parquet")
+    if output is not None:
+        if output.is_dir():
+            raise ValueError(f"--output {output} is a folder; give a file path")
+        parent = output.parent if str(output.parent) else Path(".")
+        if not parent.is_dir():
+            raise ValueError(f"--output {output}: folder {parent} does not exist")
     return fmt  # type: ignore[return-value]
 
 
@@ -180,6 +199,8 @@ def search(
     words = " ".join(query)
     if not words.strip():
         raise ValueError("search needs at least one word")
+    if limit < 1:
+        raise ValueError("--limit must be at least 1")
     with _index() as ix:
         hits = ix.search(words, kind=kind, league=league, lang=lang, limit=limit)
     if _state["json"]:
@@ -284,10 +305,18 @@ def cli_type(name: str, annotation: Any, indexed: Optional[str]) -> Any:
     elif isinstance(annotation, type):
         text = annotation.__name__
     else:  # typing.Optional[int], list[int], int | None ...
-        text = str(annotation).replace("typing.", "")
-    s = re.sub(r"\s+", "", text)
-    s = re.sub(r"^Optional\[(.*)\]$", r"\1", s)
-    s = re.sub(r"\|None$|^None\|", "", s).lower()
+        text = str(annotation)
+    raw = re.sub(r"\s+", "", text.strip().strip("'\"")).replace("typing.", "")
+    raw = re.sub(r"^Optional\[(.*)\]$", r"\1", raw)
+    raw = re.sub(r"\|None$|^None\|", "", raw)
+    literal = re.fullmatch(r"Literal\[(.*)\]", raw)
+    if literal:  # keep the choices' case: they are values, not type names
+        try:
+            choices = ast.literal_eval(f"({literal.group(1)},)")
+        except (ValueError, SyntaxError):
+            return None
+        return Literal.__getitem__(tuple(choices))
+    s = raw.lower()
     if _INT_LIST.search(s) or (name == "seasons" and s in ("", "list", "int|list", "int|str|list")):
         return List[int]  # ponytail: seasons is untyped in ~300 loaders; by name it is always list[int]
     if re.search(r"(?:list|sequence)\[str\]", s):
@@ -300,6 +329,9 @@ def cli_type(name: str, annotation: Any, indexed: Optional[str]) -> Any:
         "union[int,str]": str,
         "int|str": str,
         "str|int": str,
+        "date": datetime.date,
+        "datetime.date": datetime.date,
+        "_choice": str,  # sdv's alias for a str choice; the library validates it
         "": str,
     }.get(s)
 
@@ -310,12 +342,16 @@ def _cli_signature(fn: Callable[..., Any], indexed: Dict[str, Optional[str]]) ->
         if p.kind in (p.VAR_POSITIONAL, p.VAR_KEYWORD) or p.name in _HIDDEN:
             continue
         t = cli_type(p.name, p.annotation, indexed.get(p.name))
-        if t is str and p.annotation is p.empty and not indexed.get(p.name) and type(p.default) in (int, float, bool):
+        untyped = p.annotation is p.empty and not indexed.get(p.name)
+        if t is str and untyped and type(p.default) in (int, float, bool):
             t = type(p.default)  # untyped `limit=500`: the default says int
+        elif untyped and p.default is p.empty and p.name != "seasons":
+            t = None  # an untyped required parameter is usually a frame (calculate_epa(df)): don't guess str
         if t is None:
             if p.default is p.empty:
                 raise ValueError(
-                    f"{fn.__name__}: parameter {p.name!r} ({p.annotation}) can't be given from the shell; "
+                    f"{fn.__name__}: parameter {p.name!r} ({'untyped' if p.annotation is p.empty else p.annotation}) "
+                    "can't be given from the shell; "
                     "call it from Python"
                 )
             continue  # optional and not shell-typed: keep the library default
@@ -361,6 +397,8 @@ def _indexed_types(name: str) -> Dict[str, Optional[str]]:
     if ix is None:
         return {}  # no index on disk: the function's own annotations and defaults decide
     with ix:
+        if len(ix.functions(name, lang="python")) != 1:
+            return {}  # the index keys params by bare name; with two same-name functions they would mix
         return {r["name"]: r["type"] for r in ix.params(name)}
 
 
@@ -471,10 +509,14 @@ def call(
 
 def _dtype_drift(frames: List[Any], seasons: List[int]) -> List[str]:
     """``col: Int64 (2014) vs String (2025)`` for each column whose type changes between seasons."""
+    import polars as pl
+
     first: Dict[str, tuple[Any, int]] = {}
     drift: Dict[str, str] = {}
     for frame, season in zip(frames, seasons):
         for name, dtype in frame.schema.items():
+            if dtype == pl.Null:
+                continue  # an all-null column in an empty season says nothing about the type
             if name not in first:
                 first[name] = (dtype, season)
             elif dtype != first[name][0] and name not in drift:
@@ -529,6 +571,7 @@ def load(
         near = [m for m, _s, _i in process.extract(loader, names, limit=3, score_cutoff=60)]
         _err.print(render.miss("loader", loader, near))
         return 1
+    seasons = list(dict.fromkeys(seasons or []))  # --seasons 2024 2024 loads 2024 once
     takes_seasons = "seasons" in inspect.signature(fn).parameters
     if seasons and not takes_seasons:
         raise ValueError(f"{loader} takes no seasons")
@@ -550,6 +593,8 @@ def load(
             bar.update(task, description=f"{loader} {season}")
             frame = fn(seasons=[season], **kwargs)
             if not isinstance(frame, pl.DataFrame):
+                if type(frame).__name__ != "DataFrame" or type(frame).__module__.split(".")[0] != "pandas":
+                    raise ValueError(f"{loader} returned {type(frame).__name__} for {season}, not a table")
                 frame = pl.from_pandas(frame)  # a loader that ignores return_as_pandas=False
             frames.append(frame)
             bar.advance(task)
@@ -695,8 +740,8 @@ def config_set(key: Literal["format", "docs_db"], value: str) -> int:
         key: Setting name.
         value: New value.
     """
-    if key == "format" and value not in FORMATS:
-        raise ValueError(f"format must be one of {', '.join(FORMATS)}")
+    if key == "format" and value not in STDOUT_FORMATS:
+        raise ValueError(f"format must be one of {', '.join(STDOUT_FORMATS)} (parquet always needs --output)")
     print(f"saved {key} to {_save_config({key: value})}")
     return 0
 

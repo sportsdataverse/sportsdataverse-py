@@ -12,7 +12,8 @@ import os
 import subprocess
 import sys
 from pathlib import Path
-from typing import List, Optional, Union
+import datetime
+from typing import List, Literal, Optional, Union
 
 import pytest
 
@@ -435,3 +436,120 @@ def test_json_writes_nan_as_null(capsys):
 
     emit(pl.DataFrame({"x": [1.0, float("nan")]}), "json", None, Console())
     assert json.loads(capsys.readouterr().out) == [{"x": 1.0}, {"x": None}]
+
+
+# ---------------------------------------------------------------------------
+# round-2 (adversarial) review fixes
+# ---------------------------------------------------------------------------
+
+
+def test_untyped_required_parameter_is_refused_not_a_string():
+    def calculate_thing(df, n: int = 1):
+        """Doc."""
+
+    with pytest.raises(ValueError, match="can't be given from the shell"):
+        library.cli_wrapper(calculate_thing)
+    # an index type makes it callable
+    assert inspect.signature(library.cli_wrapper(calculate_thing, {"df": "str"})).parameters["df"].annotation is str
+
+
+@pytest.mark.parametrize(
+    ("annotation", "expected"),
+    [
+        ("'int | str | list'", None),  # not seasons: no shell type
+        ("'str | int | None'", str),
+        ("datetime.date", datetime.date),
+        ("Literal['regular', 'post']", Literal["regular", "post"]),
+        ("Optional[Literal['A', 'b']]", Literal["A", "b"]),
+        ("_Choice", str),
+    ],
+)
+def test_cli_type_quotes_dates_and_literals(annotation, expected):
+    assert library.cli_type("x", annotation, None) == expected
+
+
+def test_seasons_with_a_loose_annotation_is_a_list_of_ints():
+    assert library.cli_type("seasons", "'int | str | list'", None) == List[int]
+
+
+def test_type_and_os_errors_are_sdv_errors(monkeypatch, capsys, tmp_path):
+    import sportsdataverse
+
+    monkeypatch.setattr(sportsdataverse, "load_mbb_ratings", _fake_loader)
+    monkeypatch.setenv("SDV_CONFIG", str(tmp_path / "sdv.toml"))
+    assert run(["load", "load_mbb_ratings", "--seasons", "2025", "-O", "bogus=1"]) == 2
+    assert "bogus" in capsys.readouterr().err
+    folder = tmp_path / "out"
+    folder.mkdir()
+    for target in (folder, tmp_path / "missing" / "x.csv"):
+        assert run(["load", "load_mbb_ratings", "--seasons", "2025", "-f", "csv", "-o", str(target)]) == 2
+        assert capsys.readouterr().err.startswith("sdv: --output")
+
+
+def test_load_widens_and_names_drifted_columns_end_to_end(monkeypatch, capsys, tmp_path):
+    import sportsdataverse
+
+    def drifting(seasons, return_as_pandas=False):
+        frame = pl.read_parquet(_SLICES[2025]).with_columns(pl.lit(seasons[0]).alias("season"))
+        return frame if seasons[0] == 2024 else frame.with_columns(pl.col("games").cast(pl.String))
+
+    monkeypatch.setattr(sportsdataverse, "load_mbb_ratings", drifting)
+    monkeypatch.setenv("SDV_CONFIG", str(tmp_path / "sdv.toml"))
+    out = tmp_path / "d.parquet"
+    assert run(["load", "load_mbb_ratings", "-s", "2024", "2025", "2025", "-f", "parquet", "-o", str(out)]) == 0
+    err = capsys.readouterr().err
+    assert "games: Int64 (2024) vs String (2025)" in err
+    df = pl.read_parquet(out)
+    assert df.schema["games"] == pl.String and df.height == 2  # widened, and 2025 loaded once
+
+
+def test_dtype_drift_ignores_all_null_columns():
+    a = pl.DataFrame({"x": pl.Series([None], dtype=pl.Null)})
+    b = pl.DataFrame({"x": [1]})
+    assert library._dtype_drift([a, b], [2024, 2025]) == []
+
+
+def test_redirected_stdout_writes_utf8(monkeypatch):
+    import io
+
+    from rich.console import Console
+
+    from sdv_cli.commands import _utf8_streams
+    from sdv_cli.emit import emit
+
+    raw = io.BytesIO()
+    fake = io.TextIOWrapper(raw, encoding="cp1252")
+    monkeypatch.setattr(sys, "stdout", fake)
+    _utf8_streams()
+    emit(pl.DataFrame({"name": ["Luka Dončić"]}), "csv", None, Console(file=fake))
+    fake.flush()
+    assert "Luka Dončić" in raw.getvalue().decode("utf-8")
+
+
+@pytest.mark.parametrize(
+    "argv",
+    [
+        ["call", "cfb", "espn_cfb_scoreboard", "--dates", "20241012", "--json"],
+        ["call", "--json", "cfb", "espn_cfb_scoreboard", "--dates", "20241012"],
+    ],
+)
+def test_json_anywhere(monkeypatch, capsys, tmp_path, argv):
+    _scoreboard(monkeypatch)
+    monkeypatch.setenv("SDV_CONFIG", str(tmp_path / "sdv.toml"))
+    assert run(argv) == 0
+    assert len(json.loads(capsys.readouterr().out)) == 17
+
+
+def test_search_limit_must_be_positive(docs_db, capsys):
+    assert run(["search", "pbp", "--limit", "0"]) == 2
+
+
+def test_config_refuses_parquet_and_keeps_typed_keys(tmp_path, monkeypatch):
+    cfg = tmp_path / "sdv.toml"
+    cfg.write_text("retries = 3\nverbose = true\n", encoding="utf-8")
+    monkeypatch.setenv("SDV_CONFIG", str(cfg))
+    assert run(["config", "set", "format", "parquet"]) == 2
+    assert run(["config", "set", "format", "csv"]) == 0
+    import tomllib
+
+    assert tomllib.loads(cfg.read_text(encoding="utf-8")) == {"retries": 3, "verbose": True, "format": "csv"}
