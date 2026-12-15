@@ -733,7 +733,7 @@ How the winner won it, for one or many MLB games: edges in runs, the moment, inn
 | `player_id` | Int64 | The side's top performer's player id. |
 | `player_name` | String | Always null: the MLB releases carry player ids only. |
 | `metric` | String | Always wpa: win probability added, the metric the performer is chosen by. |
-| `value` | Float64 | The player's WPA as batter (his side's view) and pitcher (the other side's WPA, negated); ties go to plate appearances. |
+| `value` | Float64 | The player's WPA as batter (their side's view) and pitcher (the other side's WPA, negated); ties go to plate appearances. |
 
 **Raises**
 

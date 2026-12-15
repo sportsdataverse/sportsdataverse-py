@@ -93,7 +93,7 @@ Player box score of a final game with the vendor's advanced rates, one row per p
 | `oreb_rt` | Float64 | Offensive-rebound percentage, 0-100. This game. |
 | `dreb_rt` | Float64 | Defensive-rebound percentage, 0-100. This game. |
 | `reb_rt` | Float64 | Total-rebound percentage, 0-100. This game. |
-| `pace` | Float64 | Possessions per 40 minutes (estimated; a player row covers his minutes on court). This game. |
+| `pace` | Float64 | Possessions per 40 minutes (estimated; a player row covers their minutes on court). This game. |
 | `tov_rt` | Float64 | Turnover rate: turnovers per 100 possessions, 0-100. This game. |
 | `poss` | Float64 | Possessions (estimated). This game. |
 | `per` | Float64 | Player efficiency rating (KBL's formula; scale unverified). This game. |

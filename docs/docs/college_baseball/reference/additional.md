@@ -50,7 +50,7 @@ The columns of `sportsdataverse.mlb.espn_mlb_player_box`. A zero-row frame with 
 | `athlete_position_name` | String | Position the athlete played in the game, e.g. Third Base or Pitcher. |
 | `athlete_position_abbreviation` | String | Abbreviation of the position the athlete played, e.g. 3B or P. |
 | `starter` | Boolean | True when the athlete started the game (on the batting side, was in the starting lineup). |
-| `bat_order` | Int32 | Spot in the batting order, 1-9; a substitute takes the spot of the player he replaced. Null on pitching rows. |
+| `bat_order` | Int32 | Spot in the batting order, 1-9; a substitute takes the spot of the player they replaced. Null on pitching rows. |
 | `active` | Boolean | ESPN's active flag for the athlete's box-score entry. |
 | `h_ab` | String | Batting: hits and at-bats as text, e.g. 2-4. |
 | `ab` | String | Batting: at-bats. |
@@ -141,7 +141,7 @@ Two rows, one per team, with the columns of `sportsdataverse.mlb.espn_mlb_team_b
 | `batting_sac_flies` | String | Team batting: Sacrifice Flies (SF). The number of fly outs on which a runner scored (a sacrifice fly). ESPN's display text. |
 | `batting_at_bats` | String | Team batting: At Bats (AB). The number of times a batter comes up to bat not counting walks and sacrifices. ESPN's display text. |
 | `batting_home_runs` | String | Team batting: Home Runs (HR). The number of hits that allowed the batter to round the bases and score without the aid of an error of the defense. ESPN's display text. |
-| `batting_grand_slam_home_runs` | String | Team batting: Grand Slam Home Runs (GSHR). The number of hits that allowed the batter and 3 of his teammates to round the bases and score without the aid of an error of the defense. ESPN's display text. |
+| `batting_grand_slam_home_runs` | String | Team batting: Grand Slam Home Runs (GSHR). The number of hits that allowed the batter and 3 of their teammates to round the bases and score without the aid of an error of the defense. ESPN's display text. |
 | `batting_runners_left_on_base` | String | Team batting: Runners Left On Base (LOB). The number runners remain on base after the batter makes an out at the plate. ESPN's display text. |
 | `batting_triples` | String | Team batting: Triples (3B). The number of hits that result in the batter reaching 3rd base without the aid of an error. ESPN's display text. |
 | `batting_doubles` | String | Team batting: Doubles (2B). The number of times that a batter reaches second base as the result of a hit without an error being committed. ESPN's display text. |

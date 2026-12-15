@@ -64,6 +64,21 @@ nulls (never fabricated); check :data:`FD_MODEL_AVAILABLE` /
 :data:`WP_MODEL_AVAILABLE` to know which mode is active.  The 2-pt model, FG
 model (``fg_model.ubj``) and punt distribution are all bundled under
 ``nfl/models/`` (see :data:`FG_MODEL_AVAILABLE` / :data:`TWO_PT_MODEL_AVAILABLE`).
+
+Overtime
+--------
+nfl4th (under nflfastR 7.0) returns NA in overtime. Here an overtime fourth down (``qtr > 4``) is valued
+with nflfastR's overtime model (:mod:`sportsdataverse.nfl._ot_wp`) instead of the regulation boosters:
+each branch's state goes through the model's own rules for the game (sudden death, modified sudden
+death, both teams possess). A conversion keeps the possession; a stop, a miss or a punt hands the other
+team the next possession at the spot, or ends the game when the team had to score; a made field goal
+hands it the kickoff or wins; a touchdown is valued as the try that follows. The model needs the
+overtime possession number: an ``ot_possession`` column, else ``game_id`` and ``drive`` (read as
+``fixed_drive`` when both are present), as :func:`sportsdataverse.nfl.ep_wp.calculate_win_probability` reads
+it. The number counts the possessions in the frame, so a frame of fourth downs alone gets it wrong (that
+warns): score overtime through :func:`sportsdataverse.nfl.ep_wp.enrich_nfl_pbp`, which counts it on the
+whole game, or pass ``ot_possession``. An overtime row without one gets NaN decision columns. Regulation
+rows are unchanged.
 """
 
 from __future__ import annotations
@@ -77,6 +92,12 @@ import numpy as np
 import pandas as pd
 import polars as pl
 
+from sportsdataverse.nfl._nfl_fourth_down_ot import (
+    _add_ot_snap_columns,
+    _ot_fg_override,
+    _ot_go_override,
+    _ot_punt_override,
+)
 from sportsdataverse.nfl.ep_wp import (
     _load_model,
     _models_strict,
@@ -97,17 +118,17 @@ if TYPE_CHECKING:  # pragma: no cover
     from xgboost import Booster
 
 __all__ = [
-    "get_4th_down_probs",
-    "get_go_wp",
-    "get_fg_wp",
-    "get_punt_wp",
-    "get_2pt_wp",
-    "get_2pt_probs",
-    "fg_make_probability",
     "FD_MODEL_AVAILABLE",
-    "WP_MODEL_AVAILABLE",
-    "TWO_PT_MODEL_AVAILABLE",
     "FG_MODEL_AVAILABLE",
+    "TWO_PT_MODEL_AVAILABLE",
+    "WP_MODEL_AVAILABLE",
+    "fg_make_probability",
+    "get_2pt_probs",
+    "get_2pt_wp",
+    "get_4th_down_probs",
+    "get_fg_wp",
+    "get_go_wp",
+    "get_punt_wp",
 ]
 
 # --------------------------------------------------------------------------- #
@@ -394,6 +415,11 @@ def _prepare(df: pd.DataFrame) -> pd.DataFrame:
     d["outdoors"] = (d["model_roof"] == "outdoors").astype(int)
     qtr = d["qtr"].to_numpy()
     d["home_receive_2h_ko"] = np.where(qtr <= 2, np.where(d["home_opening_kickoff"].to_numpy() == 1, -1, 1), 0)
+    with np.errstate(invalid="ignore"):
+        # a frame whose overtime rows are all fourth downs can't number the possessions between them
+        ot_fourth_only = "down" not in d or bool(
+            (pd.to_numeric(d["down"], errors="coerce").to_numpy(dtype=float)[qtr.astype(float) > 4] == 4).all()
+        )
     d["down"] = 4
     qsr = d["quarter_seconds_remaining"].to_numpy()
     d["half_seconds_remaining"] = np.where((qtr == 2) | (qtr == 4), qsr, qsr + 900)
@@ -412,6 +438,7 @@ def _prepare(df: pd.DataFrame) -> pd.DataFrame:
         is_away, d["posteam_timeouts_remaining"].to_numpy(), d["defteam_timeouts_remaining"].to_numpy()
     )
     d["original_posteam"] = d["posteam"]
+    _add_ot_snap_columns(d, fourth_downs_only=ot_fourth_only)
     return d
 
 
@@ -782,6 +809,8 @@ def get_go_wp(pbp_df: Union[pl.DataFrame, "pd.DataFrame"]) -> pd.DataFrame:
 
     Warns:
         RuntimeWarning: once per unobtainable nfl4th model (``fd_model.ubj`` / ``wp_model.ubj``); its columns are NaN.
+        RuntimeWarning: an overtime fourth down without a possession number (its columns are NaN), or
+            possession numbers counted on fourth downs alone (see :func:`get_4th_down_probs`).
 
     Raises:
         FileNotFoundError: ``SDV_PY_MODELS_STRICT=1`` and an nfl4th model cannot be obtained.
@@ -795,7 +824,8 @@ def get_go_wp(pbp_df: Union[pl.DataFrame, "pd.DataFrame"]) -> pd.DataFrame:
             from sportsdataverse.nfl.nfl_fourth_down import get_go_wp
 
             pbp = load_nfl_pbp([2023])
-            fourth = pbp.filter((pl.col("down") == 4) & pl.col("yardline_100").is_not_null())
+            # regulation fourth downs; enrich_nfl_pbp scores overtime ones with their possession number
+            fourth = pbp.filter((pl.col("down") == 4) & pl.col("yardline_100").is_not_null() & (pl.col("qtr") <= 4))
             out = get_go_wp(fourth)
             print(out[["go_wp", "first_down_prob"]].head())
     """
@@ -810,6 +840,8 @@ def get_go_wp(pbp_df: Union[pl.DataFrame, "pd.DataFrame"]) -> pd.DataFrame:
 
     d = base if "posteam_spread" in base.columns else _prepare(base)
     d = d.reset_index(drop=True)
+    if "_ot" not in d.columns:  # a frame prepared elsewhere: add the overtime snap columns
+        _add_ot_snap_columns(d)
     d["go_index"] = np.arange(n)
 
     long = _fd_long_frame(d)
@@ -878,6 +910,9 @@ def get_go_wp(pbp_df: Union[pl.DataFrame, "pd.DataFrame"]) -> pd.DataFrame:
     wp = np.where(fail & (gsr < 120) & (def_to == 0), 0.0, wp)
     wp = np.where(fail & (gsr < 80) & (def_to == 1), 0.0, wp)
     wp = np.where(fail & (gsr < 40) & (def_to == 2), 0.0, wp)
+    # overtime: the overtime model values each outcome under the game's overtime rule (its clock
+    # handling replaces the kneel-out clamps)
+    ot = _ot_go_override(long, wp)
     long["vegas_wp"] = wp
     long["wt_wp"] = long["prob"].to_numpy() * long["vegas_wp"].to_numpy()
 
@@ -908,6 +943,12 @@ def get_go_wp(pbp_df: Union[pl.DataFrame, "pd.DataFrame"]) -> pd.DataFrame:
     out["first_down_prob"] = merged["first_down_prob"].to_numpy()
     out["wp_succeed"] = merged["wp_succeed"].to_numpy()
     out["wp_fail"] = merged["wp_fail"].to_numpy()
+    if ot.any():
+        # an overtime outcome the model can't value (no possession number) leaves the option unknown; the
+        # sums above would read it as 0
+        unknown = np.isin(np.arange(n), long.loc[ot & np.isnan(wp), "go_index"].to_numpy())
+        for c in ("go_wp", "wp_succeed", "wp_fail"):
+            out[c] = np.where(unknown, np.nan, out[c].to_numpy())
     return out
 
 
@@ -936,6 +977,8 @@ def get_fg_wp(pbp_df: Union[pl.DataFrame, "pd.DataFrame"]) -> pd.DataFrame:
 
     Warns:
         RuntimeWarning: once per unobtainable nfl4th model (``fd_model.ubj`` / ``wp_model.ubj``); its columns are NaN.
+        RuntimeWarning: an overtime fourth down without a possession number (its columns are NaN), or
+            possession numbers counted on fourth downs alone (see :func:`get_4th_down_probs`).
 
     Raises:
         FileNotFoundError: ``SDV_PY_MODELS_STRICT=1`` and an nfl4th model cannot be obtained.
@@ -949,7 +992,8 @@ def get_fg_wp(pbp_df: Union[pl.DataFrame, "pd.DataFrame"]) -> pd.DataFrame:
             from sportsdataverse.nfl.nfl_fourth_down import get_fg_wp
 
             pbp = load_nfl_pbp([2023])
-            fourth = pbp.filter((pl.col("down") == 4) & pl.col("yardline_100").is_not_null())
+            # regulation fourth downs; enrich_nfl_pbp scores overtime ones with their possession number
+            fourth = pbp.filter((pl.col("down") == 4) & pl.col("yardline_100").is_not_null() & (pl.col("qtr") <= 4))
             out = get_fg_wp(fourth)
             print(out[["fg_make_prob", "fg_wp"]].head())
     """
@@ -964,6 +1008,8 @@ def get_fg_wp(pbp_df: Union[pl.DataFrame, "pd.DataFrame"]) -> pd.DataFrame:
 
     d = base if "posteam_spread" in base.columns else _prepare(base)
     d = d.reset_index(drop=True)
+    if "_ot" not in d.columns:  # a frame prepared elsewhere: add the overtime snap columns
+        _add_ot_snap_columns(d)
 
     if _load_fg_model() is None or _try_load(_WP_MODEL_FILE) is None:
         out = base.copy()
@@ -992,6 +1038,10 @@ def get_fg_wp(pbp_df: Union[pl.DataFrame, "pd.DataFrame"]) -> pd.DataFrame:
     miss_state = _flip_half(miss_state)
     miss_wp = _end_game(miss_state, _calc_wp(miss_state))
 
+    # overtime: a made kick hands the other team the kickoff (or ends the game), a miss hands it the ball
+    # at the spot (or ends the game for a team that had to score)
+    make_wp, miss_wp = _ot_fg_override(d, make_wp, miss_wp, miss_yl)
+
     fg_wp = make_prob * make_wp + (1.0 - make_prob) * miss_wp
     out = base.copy()
     out["fg_make_prob"] = make_prob
@@ -1004,70 +1054,13 @@ def get_fg_wp(pbp_df: Union[pl.DataFrame, "pd.DataFrame"]) -> pd.DataFrame:
 # --------------------------------------------------------------------------- #
 # PUNT path (nfl4th get_punt_wp)
 # --------------------------------------------------------------------------- #
-def get_punt_wp(pbp_df: Union[pl.DataFrame, "pd.DataFrame"]) -> pd.DataFrame:
-    """Expected win probability of punting on 4th down (nfl4th ``get_punt_wp``).
+def _punt_landing_state(sup: pd.DataFrame) -> tuple[pd.DataFrame, np.ndarray]:
+    """The game state after each punt landing (``sup``: one row per play x landing spot), and its yardline.
 
-    The punt landing distribution (``punt_data``: ``yardline_after`` / ``pct`` /
-    ``muff`` per ``yardline_100``) is joined per play; possession is flipped to
-    the receiving team, with return-touchdown (``yardline_after == 100``) and muff
-    (``muff == 1``) recoveries flipping the ball back to the punting team; each
-    landing spot's ensuing-drive WP is scored and the option value is the
-    prob-weighted WP from the punting team's perspective.
-
-    Args:
-        pbp_df: Play-by-play frame (polars or pandas) of fourth-down situations.
-
-    Returns:
-        A pandas copy of ``pbp_df`` plus ``punt_wp``.  ``punt_wp`` is NaN where
-        the punt distribution has no support for the play's ``yardline_100``
-        (inside the punting team's own 31, where the table is empty — matching the
-        R reference's left-join NA behavior) or when the WP model is unavailable.
-
-    Warns:
-        RuntimeWarning: once per unobtainable nfl4th model (``fd_model.ubj`` / ``wp_model.ubj``); its columns are NaN.
-
-    Raises:
-        FileNotFoundError: ``SDV_PY_MODELS_STRICT=1`` and an nfl4th model cannot be obtained.
-        XGBoostError: a cached nfl4th booster is corrupt.
-        ValueError: a model card beside a booster disagrees with the applier's fitted constants.
-
-    Example:
-        Quick start::
-
-            from sportsdataverse.nfl import load_nfl_pbp
-            from sportsdataverse.nfl.nfl_fourth_down import get_punt_wp
-
-            pbp = load_nfl_pbp([2023])
-            fourth = pbp.filter((pl.col("down") == 4) & pl.col("yardline_100").is_not_null())
-            out = get_punt_wp(fourth)
-            print(out[["punt_wp"]].head())
+    Possession flips to the receiving team at ``100 - yardline_after``; a return touchdown
+    (``yardline_after == 100``) gives the punting team the ball back at its 25 down 7 more, and a muff
+    (``muff == 1``) gives it back at the landing spot.
     """
-    base = _to_pandas(pbp_df)
-    n = len(base)
-    if n == 0:
-        out = base.copy()
-        out["punt_wp"] = pd.Series([], dtype=float)
-        return out
-
-    d = base if "posteam_spread" in base.columns else _prepare(base)
-    d = d.reset_index(drop=True)
-    d["punt_index"] = np.arange(n)
-
-    punt_data = _load_punt_data()
-    if punt_data is None or _try_load(_WP_MODEL_FILE) is None:
-        out = base.copy()
-        out["punt_wp"] = np.nan
-        return out
-
-    pdist = punt_data.with_columns(pl.col("yardline_100").cast(pl.Float64)).to_pandas()
-    long = d.merge(pdist, on="yardline_100", how="left")
-    has = long["yardline_after"].notna().to_numpy()
-    sup = long[has].reset_index(drop=True)
-    if len(sup) == 0:
-        out = base.copy()
-        out["punt_wp"] = np.nan
-        return out
-
     f = _flip_team(sup)
     ya = sup["yardline_after"].to_numpy()
     muff = sup["muff"].to_numpy()
@@ -1091,15 +1084,94 @@ def get_punt_wp(pbp_df: Union[pl.DataFrame, "pd.DataFrame"]) -> pd.DataFrame:
     f["yardline_100"] = yl100
     f["score_differential"] = sd
     f["ydstogo"] = np.where(yl100 < 10, yl100, f["ydstogo"].to_numpy())
+    return f, yl100
 
+
+def get_punt_wp(pbp_df: Union[pl.DataFrame, "pd.DataFrame"]) -> pd.DataFrame:
+    """Expected win probability of punting on 4th down (nfl4th ``get_punt_wp``).
+
+    The punt landing distribution (``punt_data``: ``yardline_after`` / ``pct`` /
+    ``muff`` per ``yardline_100``) is joined per play; possession is flipped to
+    the receiving team, with return-touchdown (``yardline_after == 100``) and muff
+    (``muff == 1``) recoveries flipping the ball back to the punting team; each
+    landing spot's ensuing-drive WP is scored and the option value is the
+    prob-weighted WP from the punting team's perspective.
+
+    Args:
+        pbp_df: Play-by-play frame (polars or pandas) of fourth-down situations.
+
+    Returns:
+        A pandas copy of ``pbp_df`` plus ``punt_wp``.  ``punt_wp`` is NaN where
+        the punt distribution has no support for the play's ``yardline_100``
+        (inside the punting team's own 31, where the table is empty — matching the
+        R reference's left-join NA behavior) or when the WP model is unavailable.
+
+    Warns:
+        RuntimeWarning: once per unobtainable nfl4th model (``fd_model.ubj`` / ``wp_model.ubj``); its columns are NaN.
+        RuntimeWarning: an overtime fourth down without a possession number (its columns are NaN), or
+            possession numbers counted on fourth downs alone (see :func:`get_4th_down_probs`).
+
+    Raises:
+        FileNotFoundError: ``SDV_PY_MODELS_STRICT=1`` and an nfl4th model cannot be obtained.
+        XGBoostError: a cached nfl4th booster is corrupt.
+        ValueError: a model card beside a booster disagrees with the applier's fitted constants.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.nfl import load_nfl_pbp
+            from sportsdataverse.nfl.nfl_fourth_down import get_punt_wp
+
+            pbp = load_nfl_pbp([2023])
+            # regulation fourth downs; enrich_nfl_pbp scores overtime ones with their possession number
+            fourth = pbp.filter((pl.col("down") == 4) & pl.col("yardline_100").is_not_null() & (pl.col("qtr") <= 4))
+            out = get_punt_wp(fourth)
+            print(out[["punt_wp"]].head())
+    """
+    base = _to_pandas(pbp_df)
+    n = len(base)
+    if n == 0:
+        out = base.copy()
+        out["punt_wp"] = pd.Series([], dtype=float)
+        return out
+
+    d = base if "posteam_spread" in base.columns else _prepare(base)
+    d = d.reset_index(drop=True)
+    if "_ot" not in d.columns:  # a frame prepared elsewhere: add the overtime snap columns
+        _add_ot_snap_columns(d)
+    d["punt_index"] = np.arange(n)
+
+    punt_data = _load_punt_data()
+    if punt_data is None or _try_load(_WP_MODEL_FILE) is None:
+        out = base.copy()
+        out["punt_wp"] = np.nan
+        return out
+
+    pdist = punt_data.with_columns(pl.col("yardline_100").cast(pl.Float64)).to_pandas()
+    long = d.merge(pdist, on="yardline_100", how="left")
+    has = long["yardline_after"].notna().to_numpy()
+    sup = long[has].reset_index(drop=True)
+    if len(sup) == 0:
+        out = base.copy()
+        out["punt_wp"] = np.nan
+        return out
+
+    f, yl100 = _punt_landing_state(sup)
+    ya = sup["yardline_after"].to_numpy()
     f = _flip_half(f)
     wp = _end_game(f, _calc_wp(f))
+    # overtime: the receiving team takes over at the landing spot; a muff gives the punting team a new
+    # possession there, a return touchdown ends the game
+    wp, ot = _ot_punt_override(f, wp, ya, sup["muff"].to_numpy(), yl100)
 
     sup2 = pd.DataFrame({"punt_index": sup["punt_index"].to_numpy(), "wt_wp": sup["pct"].to_numpy() * wp})
     agg = sup2.groupby("punt_index", as_index=False)["wt_wp"].sum().rename(columns={"wt_wp": "punt_wp"})
     merged = pd.DataFrame({"punt_index": np.arange(n)}).merge(agg, on="punt_index", how="left")
     out = base.copy()
     out["punt_wp"] = merged["punt_wp"].to_numpy()
+    if ot.any():  # an overtime landing the model can't value leaves the punt unknown (the sum reads it as 0)
+        unknown = np.isin(np.arange(n), sup.loc[ot & np.isnan(wp), "punt_index"].to_numpy())
+        out["punt_wp"] = np.where(unknown, np.nan, out["punt_wp"].to_numpy())
     return out
 
 
@@ -1121,11 +1193,18 @@ def get_4th_down_probs(pbp_df: Union[pl.DataFrame, "pd.DataFrame"]) -> pd.DataFr
 
     Args:
         pbp_df: Play-by-play frame (polars or pandas) of fourth-down situations (the nflverse-shape output of
-            :func:`load_nfl_pbp`; see module docstring for required columns).
+            :func:`load_nfl_pbp`; see module docstring for required columns). Overtime rows also need their
+            possession number: an ``ot_possession`` column counted on the whole game (``enrich_nfl_pbp``
+            adds these columns that way), else ``game_id`` and ``drive``; counted on fourth downs alone it
+            misses possessions, which warns.
 
     Returns:
         A pandas copy of ``pbp_df`` with the decision columns added.  Empty input
         returns the input plus empty decision columns.
+
+    Warns:
+        RuntimeWarning: once per unobtainable nfl4th model (its columns are NaN); an overtime fourth down
+            without a possession number (its columns are NaN); possession numbers counted on fourth downs alone.
 
     Raises:
         FileNotFoundError: in strict mode, for a missing nfl4th model (warns otherwise; see :func:`get_go_wp`).
@@ -1139,7 +1218,8 @@ def get_4th_down_probs(pbp_df: Union[pl.DataFrame, "pd.DataFrame"]) -> pd.DataFr
             from sportsdataverse.nfl.nfl_fourth_down import get_4th_down_probs
 
             pbp = load_nfl_pbp([2023])
-            fourth = pbp.filter((pl.col("down") == 4) & pl.col("yardline_100").is_not_null())
+            # regulation fourth downs; enrich_nfl_pbp scores overtime ones with their possession number
+            fourth = pbp.filter((pl.col("down") == 4) & pl.col("yardline_100").is_not_null() & (pl.col("qtr") <= 4))
             out = get_4th_down_probs(fourth)
             print(out[["go_wp", "punt_wp", "fg_wp", "go_boost", "fourth_down_recommendation"]].head())
     """
@@ -1182,6 +1262,12 @@ def get_4th_down_probs(pbp_df: Union[pl.DataFrame, "pd.DataFrame"]) -> pd.DataFr
     out["fg_wp"] = fg["fg_wp"].to_numpy()
     out["punt_wp"] = punt["punt_wp"].to_numpy()
 
+    _add_recommendation(out)
+    return out
+
+
+def _add_recommendation(out: pd.DataFrame) -> None:
+    """Add ``go_boost``, ``fourth_down_recommendation`` and the ``*_wp_diff`` columns to ``out``, in place."""
     go_wp = out["go_wp"].to_numpy().astype(float)
     fg_wp = out["fg_wp"].to_numpy().astype(float)
     punt_wp = out["punt_wp"].to_numpy().astype(float)
@@ -1205,4 +1291,3 @@ def get_4th_down_probs(pbp_df: Union[pl.DataFrame, "pd.DataFrame"]) -> pd.DataFr
     out["go_wp_diff"] = go_wp - best_wp_clean
     out["fg_wp_diff"] = fg_wp - best_wp_clean
     out["punt_wp_diff"] = punt_wp - best_wp_clean
-    return out

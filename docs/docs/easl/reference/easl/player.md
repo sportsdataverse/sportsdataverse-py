@@ -87,7 +87,7 @@ Player box score of a finished game, one row per rostered player (non-players ha
 | `minus` | Int64 | Points the opponents scored while the player was on the court. Null on some rows. |
 | `minutes` | String | Playing time as an ISO 8601 duration PT{m}M{s}S with the minutes NOT wrapped at 60 (PT27M53S; a team's is the sum of its players', PT200M for a 40-minute game, PT250M with one overtime). Null on some rows. |
 | `pir` | Int64 | Performance index rating: efficiency + fouls drawn - total fouls - blocks received (verified on all 2,143 played player-games). |
-| `plus` | Int64 | Points the player's team scored while he was on the court. Null on some rows. |
+| `plus` | Int64 | Points the player's team scored while they were on the court. Null on some rows. |
 | `plus_minus` | Int64 | plus - minus: the team's point margin while the player was on the court. Null on some rows. |
 | `points` | Int64 | Points scored: a game count on the box-score and team-total routes, a season total on the season statistics routes. |
 | `points_fast_break` | Int64 | Points scored on fast breaks. Null on some rows. |
@@ -311,7 +311,7 @@ A player's cumulative statistics over ALL seasons (the server ignores a season f
 | `games_percentage` | Float64 | Not yet populated upstream: null in every full body observed (2026-10-12), so its meaning is unverified; the 2026-27 bodies start filling some of these columns, so it is typed from its family (Float64). |
 | `games_started` | Int64 | Games the player started. Total over the player's games. |
 | `index_of_success` | Int64 | Index of success: efficiency + fouls drawn - personal fouls - technical fouls - blocks received (verified on all 2,143 played player-games). It differs from pir only in which fouls it subtracts. Total over the player's games. |
-| `losses` | Int64 | Games lost (for a player: by his team while he is in the line). Total over the player's games. |
+| `losses` | Int64 | Games lost (for a player: by their team while they are in the line). Total over the player's games. |
 | `max_assists` | Int64 | Highest assists in a single game: in a game row it equals assists; in a season line it is the best game. Total over the player's games. |
 | `max_free_throws_made` | Int64 | Highest free throws made in a single game (equals freeThrowsMade in a game row). Total over the player's games. |
 | `max_points` | Int64 | Highest points in a single game (equals points in a game row). Total over the player's games. |
@@ -326,7 +326,7 @@ A player's cumulative statistics over ALL seasons (the server ignores a season f
 | `minutes` | String | Playing time as an ISO 8601 duration PT{m}M{s}S with the minutes NOT wrapped at 60 (PT27M53S; a team's is the sum of its players', PT200M for a 40-minute game, PT250M with one overtime). Total over the player's games. |
 | `minutes_per_game` | String | Playing time as an ISO 8601 duration PT{m}M{s}S with the minutes NOT wrapped at 60 (PT27M53S; a team's is the sum of its players', PT200M for a 40-minute game, PT250M with one overtime). Per-game average: the total divided by `games`. |
 | `pir` | Int64 | Performance index rating: efficiency + fouls drawn - total fouls - blocks received (verified on all 2,143 played player-games). Total over the player's games. |
-| `plus` | Int64 | Points the player's team scored while he was on the court. Total over the player's games. |
+| `plus` | Int64 | Points the player's team scored while they were on the court. Total over the player's games. |
 | `plus_minus` | Int64 | plus - minus: the team's point margin while the player was on the court. Total over the player's games. |
 | `points` | Int64 | Points scored. Total over the player's games. |
 | `points_fast_break` | Int64 | Points scored on fast breaks. Total over the player's games. |
@@ -371,7 +371,7 @@ A player's cumulative statistics over ALL seasons (the server ignores a season f
 | `turnovers` | Int64 | Turnovers committed by players. Total over the player's games. |
 | `turnovers_per_game` | Float64 | Turnovers committed by players. Per-game average: the total divided by `games`. |
 | `turnovers_percentage` | Float64 | Not yet populated upstream: null in every full body observed (2026-10-12), so its meaning is unverified; the 2026-27 bodies start filling some of these columns, so it is typed from its family (Float64). |
-| `wins` | Int64 | Games won (for a player: by his team while he is in the line). Total over the player's games. |
+| `wins` | Int64 | Games won (for a player: by their team while they are in the line). Total over the player's games. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 

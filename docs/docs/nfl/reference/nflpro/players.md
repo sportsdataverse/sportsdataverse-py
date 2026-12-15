@@ -43,7 +43,7 @@ GET /api/secured/stats/players-offense/passing/season — one row per passer for
 | `ngs_position_group` | String | Position group of ngs_position; null when ngs_position is null. |
 | `gp` | Int64 | Games played in the season (and season type) -- the denominator of every `*_pg` per-game column. |
 | `gs` | Int64 | Games started in the season. |
-| `tg` | Int64 | Games the player's team played while he was on the roster; equals gp in sampled data. |
+| `tg` | Int64 | Games the player's team played while they were on the roster; equals gp in sampled data. |
 | `total_tg` | Int64 | Total games the player's team played in the season type (17 for a full regular season). |
 | `cmp` | Int64 | Pass completions, season total. |
 | `att` | Int64 | Pass attempts, season total. |
@@ -143,7 +143,7 @@ GET /api/secured/stats/players-offense/passing/week — one row per passer per w
 | `ngs_position_group` | String | Position group of ngs_position; null when ngs_position is null. |
 | `gp` | Int64 | Games played in the season (and season type) -- the denominator of every `*_pg` per-game column. |
 | `gs` | Int64 | Games started in the season. |
-| `tg` | Int64 | Games the player's team played while he was on the roster; equals gp in sampled data. |
+| `tg` | Int64 | Games the player's team played while they were on the roster; equals gp in sampled data. |
 | `total_tg` | Int64 | Total games the player's team played in the season type (17 for a full regular season). |
 | `week_slug` | String | Week slug of the game (e.g. 'WEEK_1', 'WEEK_18'); the week scope of the row. |
 | `game_id` | Int64 | NFL game id as an integer (e.g. 2024090900, the date followed by a two-digit sequence). |
@@ -249,7 +249,7 @@ GET /api/secured/stats/players-offense/rushing/season — one row per rusher for
 | `ngs_position_group` | String | Position group of ngs_position; null when ngs_position is null. |
 | `gp` | Int64 | Games played in the season (and season type) -- the denominator of every `*_pg` per-game column. |
 | `gs` | Int64 | Games started in the season. |
-| `tg` | Int64 | Games the player's team played while he was on the roster; equals gp in sampled data. |
+| `tg` | Int64 | Games the player's team played while they were on the roster; equals gp in sampled data. |
 | `total_tg` | Int64 | Total games the player's team played in the season type (17 for a full regular season). |
 | `att` | Int64 | Rush attempts, season total. |
 | `yds` | Int64 | Rushing yards, season total. |
@@ -344,7 +344,7 @@ GET /api/secured/stats/players-offense/rushing/week — one row per rusher per w
 | `ngs_position_group` | String | Position group of ngs_position; null when ngs_position is null. |
 | `gp` | Int64 | Games played in the season (and season type) -- the denominator of every `*_pg` per-game column. |
 | `gs` | Int64 | Games started in the season. |
-| `tg` | Int64 | Games the player's team played while he was on the roster; equals gp in sampled data. |
+| `tg` | Int64 | Games the player's team played while they were on the roster; equals gp in sampled data. |
 | `total_tg` | Int64 | Total games the player's team played in the season type (17 for a full regular season). |
 | `week_slug` | String | Week slug of the game (e.g. 'WEEK_1', 'WEEK_18'); the week scope of the row. |
 | `game_id` | Int64 | NFL game id as an integer (e.g. 2024090900, the date followed by a two-digit sequence). |
@@ -445,7 +445,7 @@ GET /api/secured/stats/players-offense/receiving/season — one row per receiver
 | `ngs_position_group` | String | Position group of ngs_position; null when ngs_position is null. |
 | `gp` | Int64 | Games played in the season (and season type) -- the denominator of every `*_pg` per-game column. |
 | `gs` | Int64 | Games started in the season. |
-| `tg` | Int64 | Games the player's team played while he was on the roster; equals gp in sampled data. |
+| `tg` | Int64 | Games the player's team played while they were on the roster; equals gp in sampled data. |
 | `total_tg` | Int64 | Total games the player's team played in the season type (17 for a full regular season). |
 | `rt` | Int64 | Routes run, season total. |
 | `tgt` | Int64 | Targets, season total. |
@@ -453,7 +453,7 @@ GET /api/secured/stats/players-offense/receiving/season — one row per receiver
 | `yds` | Int64 | Receiving yards, season total. |
 | `td` | Int64 | Receiving touchdowns, season total. |
 | `int` | Int64 | Interceptions thrown on passes targeting the player, season total. |
-| `rating` | Float64 | Passer rating on throws targeting the player (the standard formula applied to his targets). |
+| `rating` | Float64 | Passer rating on throws targeting the player (the standard formula applied to the player's targets). |
 | `catch` | Float64 | Catch rate as a fraction (rec / tgt; nflverse `catch_percentage` / 100). |
 | `x_catch` | Float64 | Expected catch rate as a fraction, per Next Gen Stats; catch = x_catch + croe. |
 | `croe` | Float64 | Catch rate over expected as a fraction (catch - x_catch). |
@@ -547,7 +547,7 @@ GET /api/secured/stats/players-offense/receiving/week — one row per receiver p
 | `ngs_position_group` | String | Position group of ngs_position; null when ngs_position is null. |
 | `gp` | Int64 | Games played in the season (and season type) -- the denominator of every `*_pg` per-game column. |
 | `gs` | Int64 | Games started in the season. |
-| `tg` | Int64 | Games the player's team played while he was on the roster; equals gp in sampled data. |
+| `tg` | Int64 | Games the player's team played while they were on the roster; equals gp in sampled data. |
 | `total_tg` | Int64 | Total games the player's team played in the season type (17 for a full regular season). |
 | `week_slug` | String | Week slug of the game (e.g. 'WEEK_1', 'WEEK_18'); the week scope of the row. |
 | `game_id` | Int64 | NFL game id as an integer (e.g. 2024090900, the date followed by a two-digit sequence). |
@@ -562,7 +562,7 @@ GET /api/secured/stats/players-offense/receiving/week — one row per receiver p
 | `yds` | Int64 | Receiving yards in the game. |
 | `td` | Int64 | Receiving touchdowns in the game. |
 | `int` | Int64 | Interceptions thrown on passes targeting the player in the game. |
-| `rating` | Int64 | Passer rating on throws targeting the player (the standard formula applied to his targets). |
+| `rating` | Int64 | Passer rating on throws targeting the player (the standard formula applied to the player's targets). |
 | `catch` | Int64 | Catch rate as a fraction (rec / tgt; nflverse `catch_percentage` / 100). |
 | `x_catch` | Int64 | Expected catch rate as a fraction, per Next Gen Stats; catch = x_catch + croe. |
 | `croe` | Int64 | Catch rate over expected as a fraction (catch - x_catch). |
