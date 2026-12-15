@@ -22,6 +22,7 @@ jobs:
   drift-check:
     name: codegen --check
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v5
       - name: Install uv
@@ -55,6 +56,7 @@ jobs:
     # parallel with the drift check, and on xdist (serial it took 11-15 min on main).
     name: codegen tests
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v5
       - name: Install uv
