@@ -69,6 +69,7 @@
     }
   },
   "holdout_metrics_scored_on": "2026-12-15",
+  "holdout_metrics_commit": "551364ef185",
   "holdout_metrics": {
     "line_or_hfa": {
       "games": 1321,
@@ -145,7 +146,7 @@
             0.0253,
             0.0662
           ],
-          "gap": -0.0185,
+          "gap": -0.0184,
           "gap_ci": [
             -0.0399,
             -0.0005
@@ -193,7 +194,7 @@
             0.3388,
             0.4283
           ],
-          "gap": -0.0331,
+          "gap": -0.033,
           "gap_ci": [
             -0.0791,
             0.0107
@@ -273,7 +274,7 @@
             0.7949,
             0.8623
           ],
-          "gap": 0.0188,
+          "gap": 0.0187,
           "gap_ci": [
             -0.0141,
             0.0533
@@ -380,7 +381,7 @@
             0.0253,
             0.0662
           ],
-          "gap": -0.0185,
+          "gap": -0.0184,
           "gap_ci": [
             -0.0399,
             -0.0005
@@ -428,7 +429,7 @@
             0.3388,
             0.4283
           ],
-          "gap": -0.0331,
+          "gap": -0.033,
           "gap_ci": [
             -0.0791,
             0.0107
@@ -508,7 +509,7 @@
             0.7949,
             0.8623
           ],
-          "gap": 0.0188,
+          "gap": 0.0187,
           "gap_ci": [
             -0.0141,
             0.0533
@@ -615,7 +616,7 @@
             0.0119,
             0.035
           ],
-          "gap": -0.0006,
+          "gap": -0.0005,
           "gap_ci": [
             -0.0129,
             0.0095
@@ -679,7 +680,7 @@
             0.3651,
             0.4409
           ],
-          "gap": 0.051,
+          "gap": 0.0511,
           "gap_ci": [
             0.0132,
             0.089
@@ -743,7 +744,7 @@
             0.8327,
             0.8904
           ],
-          "gap": -0.0167,
+          "gap": -0.0166,
           "gap_ci": [
             -0.0458,
             0.0121
@@ -850,7 +851,7 @@
             0.0255,
             0.0745
           ],
-          "gap": -0.0206,
+          "gap": -0.0207,
           "gap_ci": [
             -0.048,
             0.0013
@@ -946,7 +947,7 @@
             0.6138,
             0.693
           ],
-          "gap": -0.0034,
+          "gap": -0.0033,
           "gap_ci": [
             -0.0416,
             0.0369
@@ -994,7 +995,7 @@
             0.9467,
             0.9781
           ],
-          "gap": 0.0067,
+          "gap": 0.0066,
           "gap_ci": [
             -0.008,
             0.0234
@@ -1040,7 +1041,8 @@
       2025,
       2026
     ],
-    "gate_scored_on": "2026-11-05",
+    "gate_scored_on": "2026-11-18",
+    "gate_commit": "5801a629bd9",
     "gate": {
       "games": 3961,
       "games_with_line": 3960,
@@ -1305,6 +1307,6 @@
     "The prior gate pools seasons; a single WNBA season is too small to clear two standard errors alone (gate_by_season).",
     "The rated prior's home term is shrunk toward last season's (nba_season_sim.HFA_PSEUDO_POSS, train-season fit); with no prior, or after a season with no home games (WNBA 2021), it is the free as-of fit.",
     "The rated prior is opt-in: score_win_prob and game_page_tables serve it only when the caller passes rated_home_prob; without it a lineless game gets home court alone.",
-    "fit_holdout (Brier 0.14467 over 639,829 plays) was scored at fit time; holdout_metrics re-scored the same booster on 2026-12-15 (line_or_hfa live Brier 0.14539 over 639,285 live rows) on the published release as it stood then, whose lines and plays had changed since the fit. The prior gate was scored 2026-11-05."
+    "Scored at different commits: holdout_metrics on 2026-12-15 at 551364ef185 (line_or_hfa live Brier 0.14539 over 639,285 live rows), the prior gate on 2026-11-18 at 5801a629bd9. fit_holdout (Brier 0.14467 over 639,829 plays) is the fit report's, scored when the booster was fit."
   ]
 }
