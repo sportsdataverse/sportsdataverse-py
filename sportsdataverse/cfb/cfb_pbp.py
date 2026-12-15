@@ -416,8 +416,10 @@ _STATED_YARDS_RE = r"(?i)(no gain)|(loss of )?(-)?(\d+)[\s-]*(?:yds?|yards?)\b(\
 #: at ARK23, for 1 yard loss", "for a 2 yard loss" -- which the "for N" readers take as a gain.
 _FOR_N_YARDS_LOSS_RE = r"(?i)for (?:a )?(\d+) y(?:ar)?ds? loss"
 # A completion's text up to a lateral that follows the catch (group 1); the lateral's own
-# yards belong to the ball carrier it reached, not the receiver.
-_LATERAL_AFTER_CATCH_RE = r"(?is)(complete\b.*?)\s*,?\s*\blateral(?:ed)?\b.*"
+# yards belong to the ball carrier it reached, not the receiver. ESPN also writes "lat. to"
+# (2014+: "for 7 yds to the ND 40 lat. to Jordan Faison for a loss of 1 yard"); the word forms
+# follow ``football.espn_text``'s rush-clause cut.
+_LATERAL_AFTER_CATCH_RE = r"(?is)(complete\b.*?)\s*,?\s*\b(?:lateral(?:s|l?ed)?\b|lat\.).*"
 #: The returner clause with no "for": "Shaun Carney return -2 yards to the AFA10" (2005-2007) and
 #: the vendor template's "#16 M.Beltran, Jr. return 18 yards", whatever the name's shape.
 _RETURN_N_YARDS_RE = r"(?i)\breturn (-?\d+ yards?)\b"
@@ -3943,8 +3945,9 @@ _NO_PLAY_TEXT = r"(?i)\bno play\b"
 def _fumble_recovery_pick() -> pl.Expr:
     """A pass ESPN typed a fumble recovery whose text says it was intercepted (the returner fumbled).
 
-    It is an interception and an attempt, never a completion: "J.Sagapolutele pass intercepted by
-    #4 K.Akui ... fumbled by #4 K.Akui ... recovered by PSU" (401767129257).
+    It is an interception and an attempt, never a completion: "C.Del Rio-Wilson pass intercepted by
+    #30 D.Lunan ... fumbled by #30 D.Lunan" (401761640491). Returns a Boolean expression that is never
+    null (``completion`` negates it).
     """
     return (
         pl.col("type.text").is_in(
@@ -6354,7 +6357,7 @@ class CFBPlayProcess(object):
                     )
                     .or_(
                         (pl.col("type.text") == "Fumble Recovery (Opponent) Touchdown").and_(
-                            pl.col("text").str.contains(r"(?i)pass complete|pass incomplete"),
+                            pl.col("text").str.contains(r"(?i)pass complete|pass incomplete|pass intercepted"),
                         ),
                     )
                     # a strip-sack returned for a score is a pass play, as it is on every other
