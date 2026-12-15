@@ -9163,6 +9163,9 @@ class CFBPlayProcess(object):
                         _ruling_text().str.extract(r"(?i)\blaterals?(?: back)? to (?:#\d+\s+)?(.{1,30})", 1),
                         _ruling_text().str.extract(r"(?i)^(.{1,40}?) took lateral\b", 1),
                     )
+                    # the name ends at the clause after it: "lateral to #2 N.Amachree, End Of Play"
+                    # (401866410), "lateral to WKU for 0 yards" (401864432, a team placeholder)
+                    .str.replace(r"(?:(?i:\s+for\b|\s+to the\b)|,\s*(?:End Of Play\b|[a-z])|,\s*$).*$", "")
                     .str.replace(r"(?i)\s+(?:touchdown|fumbled?)\b.*$", "")
                     .str.replace(r"\s*\(.*$", "")
                     # a placeholder, not a player: "lateral to N/A", "lateral to Team", "lateral to WKU"
