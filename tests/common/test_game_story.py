@@ -423,6 +423,9 @@ def test_football_cfb_partial_games_told_on_the_schedule_final() -> None:
     for name, frame in plain.items():
         mine = story[name].filter(pl.col("game_id").is_in([282920005, 283272509]))
         assert frame.equals(mine), name
+    # the NFL adapter takes no schedule: the same plays give whole games only, unflagged
+    with pytest.warns(UserWarning):
+        assert nfl_game_story(pbp)["summary"]["pbp_partial"].to_list() == [False, False]
     # a partial game has no deciding_score moment; these all have win probability, so each has its biggest swing
     m = story["moment"].filter(pl.col("game_id").is_in(list(_PARTIAL_TOLD)))
     assert m.height == len(_PARTIAL_TOLD) and set(m["rule"]) == {"max_abs_wpa"}
@@ -449,9 +452,22 @@ def test_football_cfb_partial_game_reads_the_schedule_by_team_id() -> None:
         row.with_columns(pl.lit(999).alias("away_id")),
         row.with_columns(pl.lit(False).alias("completed")),
         row.with_columns(pl.lit(None, dtype=pl.Int64).alias("home_points")),
+        row.with_columns(pl.lit(7).alias("home_points")),  # below the 9 the plays reach
     ):
         with pytest.warns(UserWarning, match=r"dropped 1 game\(s\)"):
             assert cfb_game_story(one, schedule=bad)["summary"].height == 0
+    # a malformed row of another game (text scores, as a CSV read can leave them) costs nothing; duplicates keep the first
+    junk = pl.DataFrame({"game_id": [1], "completed": [True], "home_id": ["x"], "away_id": ["y"]}).with_columns(
+        pl.lit("n/a").alias("home_points"), pl.lit("").alias("away_points")
+    )
+    text = {c: pl.Utf8 for c in junk.columns if c != "completed"}
+    mixed = pl.concat([row.select(junk.columns).cast(text), junk.cast(text), turned.select(junk.columns).cast(text)])
+    s = cfb_game_story(one, schedule=mixed)["summary"].row(0, named=True)
+    assert (s["home_score"], s["away_score"], s["pbp_partial"]) == (37, 0, True)
+    # plays that reach the schedule's final (no release final; ruled final where the plays stop) are a whole game
+    called = one.with_columns(pl.lit(None, dtype=one.schema[c]).alias(c) for c in ("homeFinalScore", "awayFinalScore"))
+    s = cfb_game_story(called, schedule=row.with_columns(pl.lit(9).alias("home_points")))["summary"].row(0, named=True)
+    assert (s["home_score"], s["away_score"], s["pbp_partial"], s["periods_agree"]) == (9, 0, False, True)
     # a schedule frame without its completed column is read as final where it has both scores
     assert cfb_game_story(one, schedule=row.drop("completed"))["summary"]["pbp_partial"].to_list() == [True]
     with pytest.raises(pl.exceptions.ColumnNotFoundError, match="away_points"):

@@ -21,7 +21,8 @@ accounting the package already ships, and map their frames onto four inputs, all
 
 * ``summary`` -- the winner (null on a tie), the margin, whether the period sums reach the official
   final (``periods_agree``), whether the game went to overtime, and ``pbp_partial`` (the games' flag: the
-  other frames come from plays that stop short of the final, so they tell only part of the game).
+  other frames come from plays that stop short of the final, so they tell only part of the game, and
+  ``periods_agree`` is false).
 * ``edges`` -- the winner's edges, ``points_worth`` = the winner's ``points`` less the loser's, ranked
   (1 = largest; equal worths keep the adapter's edge order). On a tie the home side stands in for the
   winner, so the frame reads from the home side's view.

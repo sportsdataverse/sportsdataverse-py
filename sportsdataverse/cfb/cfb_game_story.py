@@ -42,7 +42,8 @@ The moment is the play with the largest ``|wpa|`` (turned to the home side), amo
 
 Field goals, punts, penalties and kick returns stay in, though the frame does not count them as
 scrimmage plays: a winning field goal is often the moment. A game where no play passes falls back
-to the ``deciding_score`` moment. A partial record is dropped with a :class:`UserWarning`: a game whose
+to the ``deciding_score`` moment. A partial record is dropped with a :class:`UserWarning` (unless ``schedule``
+tells it, below): a game whose
 plays stop before the fourth quarter short of its final (the old feed's stub games, or a live game not yet
 in it; a game called early, whose plays reach its final, is kept), or whose plays carry no period. The top performer is the player with the most EPA as passer,
 rusher or receiver combined (a target credits both; ties: touchdowns).
@@ -50,12 +51,15 @@ rusher or receiver combined (a target credits both; ties: touchdowns).
 Given the schedule's finals (``schedule``), a game whose plays stop before the fourth quarter short of its
 final is told on them instead of dropped, when the schedule has its final and at least one of its plays carries
 an EPA (an offense and a play to price): its final is the schedule's, matched to the plays' teams by id (a
-schedule that lists the sides the other way round is turned to the plays' home side; one naming other teams is
-not used), and ``summary.pbp_partial`` is true. Its edges, moment, periods, runs and performers are the plays'
+schedule that lists the sides the other way round is turned to the plays' home side; one naming other teams, or
+with a side's final below the score where the plays stop, is not used), and ``summary.pbp_partial`` is true, with
+``periods_agree`` false and ``n_periods`` under 4. Its edges, moment, periods, runs and performers are the plays'
 own, so they tell only the part of the game the plays reach, and it has no ``deciding_score`` moment (the score
-that put the winner ahead for good may come after the plays stop). The schedule is read for those games only: a
-whole game keeps the release's final. The old feed's stub games (a few unprocessed rows: no offense, no EPA,
-often no team ids) stay dropped.
+that put the winner ahead for good may come after the plays stop). The schedule's final is the one the story
+takes even where the release has its own (on the 2004-2026 release the two agree on every such game). A game
+whose plays stop where the schedule's final says (no release final) is whole, not partial. Otherwise the schedule
+is not read: a whole game keeps the release's final. The old feed's stub games (a few unprocessed rows: no
+offense, no EPA, often no team ids) stay dropped.
 """
 
 from __future__ import annotations
@@ -125,27 +129,36 @@ _SCHEDULE_COLUMNS = ("game_id", "home_id", "away_id", "home_points", "away_point
 
 def _schedule_finals(schedule: pl.DataFrame, last: pl.DataFrame) -> pl.DataFrame:
     """``game_id`` with ``_sh`` / ``_sa``, the schedule's final turned to the plays' home side, for the games of
-    ``last`` whose schedule row names the plays' two teams and has both scores (and is ``completed`` where the
-    schedule says)."""
+    ``last`` whose schedule row names the plays' two teams, has both scores (and is ``completed`` where the
+    schedule says), and is no lower on either side than the plays' last running score (``_h`` / ``_a``)."""
     missing = [c for c in _SCHEDULE_COLUMNS if c not in schedule.columns]
     if missing:
         raise pl.exceptions.ColumnNotFoundError(f"schedule has no {missing}")
+    # the game id cast at the boundary as the plays' is (strict: a bad id raises); a team id or score that is not
+    # a number reads null, so one malformed row cannot sink the whole games of the call
     sched = schedule.select(
-        *(pl.col(c).cast(pl.Int64) for c in _SCHEDULE_COLUMNS),
+        pl.col("game_id").cast(pl.Int64),
+        *(pl.col(c).cast(pl.Int64, strict=False) for c in _SCHEDULE_COLUMNS[1:]),
         (pl.col("completed").fill_null(False) == True).alias("_done")  # noqa: E712
         if "completed" in schedule.columns
         else pl.lit(True).alias("_done"),
     ).filter(pl.col("_done") & pl.col("home_points").is_not_null() & pl.col("away_points").is_not_null())
-    sched = sched.unique("game_id", keep="first", maintain_order=True)
-    if sched.schema["game_id"] != last.schema["game_id"]:  # one dtype per id
-        raise TypeError(f"schedule game_id is {sched.schema['game_id']} but the plays' is {last.schema['game_id']}")
-    j = last.select("game_id", "homeTeamId", "awayTeamId").join(sched, on="game_id", how="inner")
+    j = last.select("game_id", "homeTeamId", "awayTeamId", "_h", "_a").join(sched, on="game_id", how="inner")
     same = (pl.col("home_id") == pl.col("homeTeamId")) & (pl.col("away_id") == pl.col("awayTeamId"))
     flip = (pl.col("home_id") == pl.col("awayTeamId")) & (pl.col("away_id") == pl.col("homeTeamId"))
-    return j.filter((same | flip).fill_null(False)).select(
+    out = j.filter((same | flip).fill_null(False)).select(
         "game_id",
+        "_h",
+        "_a",
         pl.when(same).then("home_points").otherwise("away_points").alias("_sh"),
         pl.when(same).then("away_points").otherwise("home_points").alias("_sa"),
+    )
+    # a running score only rises: a final below where the plays stop belongs to another game or another feed
+    # rows that name the plays' teams, one per game (the first; a row naming other teams never shadows it)
+    return (
+        out.filter(((pl.col("_sh") >= pl.col("_h")) & (pl.col("_sa") >= pl.col("_a"))).fill_null(True))
+        .select("game_id", "_sh", "_sa")
+        .unique("game_id", keep="first", maintain_order=True)
     )
 
 
@@ -337,13 +350,14 @@ def _football_game_story(pbp: pl.DataFrame, schedule: pl.DataFrame | None = None
     # feed's stub games end in the first or second quarter with no final; a game called early and ruled final
     # where its plays end is kept), and a game whose plays carry no period at all
     no_period = pl.col("_reach").is_null()
-    reached = (pl.col("_hf") == pl.col("_h")) & (pl.col("_af") == pl.col("_a"))
-    short = (pl.col("_reach") < _REGULATION) & ~reached.fill_null(False)
-    # a partial game the schedule has a final for, with a play to price, is told on that final (pbp_partial)
     if schedule is None:
         last = last.with_columns(pl.lit(None, dtype=pl.Int64).alias("_sh"), pl.lit(None, dtype=pl.Int64).alias("_sa"))
     else:
         last = last.join(_schedule_finals(schedule, last), on="game_id", how="left", maintain_order="left")
+    # the plays reach the final: the release's, else the schedule's (a game called early is whole)
+    reached = (pl.coalesce("_hf", "_sh") == pl.col("_h")) & (pl.coalesce("_af", "_sa") == pl.col("_a"))
+    short = (pl.col("_reach") < _REGULATION) & ~reached.fill_null(False)
+    # a partial game the schedule has a final for, with a play to price, is told on that final (pbp_partial)
     partial = (short & pl.col("_sh").is_not_null() & pl.col("_sa").is_not_null() & pl.col("_priced")).fill_null(False)
     short = short & ~partial
     dropped = {
@@ -420,8 +434,9 @@ def cfb_game_story(
             ``load_cfb_schedule`` (the ``cfb_schedules`` release) or any frame with ``game_id``, ``home_id``,
             ``away_id``, ``home_points`` and ``away_points`` (and ``completed``, read where present: a row that
             is not completed has no final). A game whose plays stop before the fourth quarter short of its
-            final is then told when the schedule's row names its two teams and has both scores and at least one
-            of its plays carries an EPA, with ``summary.pbp_partial`` true (see the module docstring). ``None``
+            final is then told when the schedule's row names its two teams and has both scores, neither below
+            where the plays stop, and at least one of its plays carries an EPA, with ``summary.pbp_partial``
+            true (see the module docstring). ``None``
             (the default) drops such games, as before.
         return_as_pandas: Return pandas frames instead of polars.
 
