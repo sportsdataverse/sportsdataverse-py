@@ -356,8 +356,9 @@ model = fit_zone_model(pitches)
 Per-runner baserunning runs from extra-bases-taken above expected.
 
 Expected extra-base probability is an empirical rate by `(opp_type,
-speed_bin)`; `baserunning_runs = extra_bases_above_expected *
-RUN_VALUES["extra_base"]`.
+speed_bin)`, fitted on the same `events` (each runner's own plays included); a runner who is not
+on the sprint-speed board has no speed bin and is scored against a flat 0.5.
+`baserunning_runs = extra_bases_above_expected * RUN_VALUES["extra_base"]`.
 
 **Parameters**
 
@@ -374,10 +375,10 @@ one row per runner. | Column | Type | Description | |---|---|---| | runner_id | 
 
 | col_name | type | description |
 |---|---|---|
-| `runner_id` | String | MLBAM player id of the runner, as text (e.g., "660271"); the sprint-speed leaderboard's player_id. |
-| `opportunities` | Int64 | Number of advancement opportunities the runner faced in the input pitches (first to third, second to home and tag-ups). |
-| `extra_bases_above_expected` | Float64 | Sum over the runner's opportunities of took-the-extra-base (0 or 1) minus the expected rate for that opportunity type and sprint-speed bin. |
-| `baserunning_runs` | Float64 | Extra bases above expected times the run value of an extra base (RUN_VALUES["extra_base"]), in runs; higher is better. |
+| `runner_id` | String | MLBAM id of the runner, as text (e.g., "660271"), read from the pitches' on_1b, on_2b and on_3b columns; runners missing from the sprint-speed board still appear. |
+| `opportunities` | Int64 | Number of advancement chances the runner had in the input pitches: on first or second when the batter singled, or on third on a field_out or sac_fly. |
+| `extra_bases_above_expected` | Float64 | Sum over the runner's opportunities of took-the-extra-base (0 or 1) minus the expected rate for that opportunity type and sprint-speed bin, fitted on the same pitches; a runner not on the sprint-speed board is scored against 0.5. |
+| `baserunning_runs` | Float64 | Extra bases above expected times the run value of an extra base (RUN_VALUES["extra_base"], 0.22 runs), in runs; higher is better. |
 
 **Example**
 
