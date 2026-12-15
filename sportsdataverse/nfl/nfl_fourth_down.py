@@ -448,7 +448,9 @@ def _calc_wp(d: pd.DataFrame) -> np.ndarray:
 
     # nflfastR EP -> home_ep, and nflfastR possession-team WP.
     ep = calculate_expected_points(plf, return_as_pandas=True)["ep"].to_numpy()
-    vegas_wp_pos = calculate_win_probability(plf, return_as_pandas=True)["vegas_wp"].to_numpy()
+    # Regulation boosters on every row, as this port has always scored them: the decision frame carries no
+    # drive, so nflfastR 7.0's overtime model (which needs the possession number) can't value it here.
+    vegas_wp_pos = calculate_win_probability(plf, overtime=False, return_as_pandas=True)["vegas_wp"].to_numpy()
 
     elapsed = (3600.0 - d["game_seconds_remaining"].to_numpy()) / 3600.0
     sd = d["score_differential"].to_numpy().astype(float)

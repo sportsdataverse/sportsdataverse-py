@@ -12510,12 +12510,62 @@
 - id: ep-ot-answering-try
   group: nflverse-pbp-columns
   finding: nfl-model-pbp-columns
-  file: sportsdataverse/nfl/ep_wp.py
-  snippet: '.then(two_pt + xp * OT_ANSWERED_TD_WIN_SHARE)'
-  mutant: '.then(sudden_death)'
-  test: tests/nfl/test_ep_wp_nflverse_columns.py::test_overtime_answering_try_reads_its_make_probability
+  file: sportsdataverse/nfl/_ot_wp.py
+  snippet: 'kind[two & ot] = "twopt"'
+  mutant: 'kind[two & ot] = "pat"'
+  test: tests/nfl/test_nfl_ot_wp.py::test_answering_two_point_try_wins_if_made
   expected: kill
-  note: The answering overtime try's score classes are zeroed, so the sudden-death form gives it wp 0.
+  note: The answering overtime two-point try would be valued as a kick try, which only ties.
+
+- id: ep-ot-overlay-applied
+  group: nflverse-pbp-columns
+  finding: nfl-model-pbp-columns
+  file: sportsdataverse/nfl/ep_wp.py
+  snippet: 'raw = _self._apply_ot_wp_overlay(raw, league=league)'
+  mutant: 'raw = raw'
+  test: tests/nfl/test_nfl_ot_wp.py::test_enrich_matches_nflverse_on_whole_games
+  expected: kill
+  note: Without the overlay enrich_nfl_pbp scores overtime with the regulation boosters.
+
+- id: ep-ot-possession-reads-drive
+  group: nflverse-pbp-columns
+  finding: nfl-model-pbp-columns
+  file: sportsdataverse/nfl/_ot_wp.py
+  snippet: 'def ot_possession_number(df: pl.DataFrame, *, prefer_fixed_drive: bool = False) -> np.ndarray:'
+  mutant: 'def ot_possession_number(df: pl.DataFrame, *, prefer_fixed_drive: bool = True) -> np.ndarray:'
+  test: tests/nfl/test_nfl_ot_wp.py::test_pbp_paths_read_drive_not_fixed_drive
+  expected: kill
+  note: nflfastR's pbp path adds wp and air WPA before fixed_drive exists, so its possession number reads drive.
+
+- id: ep-ot-calculator-reads-fixed-drive
+  group: nflverse-pbp-columns
+  finding: nfl-model-pbp-columns
+  file: sportsdataverse/nfl/_ot_wp.py
+  snippet: 'phase = ot_possession_number(df, prefer_fixed_drive=True)[rows]'
+  mutant: 'phase = ot_possession_number(df)[rows]'
+  test: tests/nfl/test_nfl_ot_wp.py::test_calculator_matches_nflfastr_calculator
+  expected: kill
+  note: nflfastR's calculator runs on a finished frame, so its possession number reads fixed_drive when present.
+
+- id: ep-ot-air-two-point-null-flag
+  group: nflverse-pbp-columns
+  finding: nfl-model-pbp-columns
+  file: sportsdataverse/nfl/ep_wp.py
+  snippet: '.then(pl.when(two_pt.fill_null(False)).then(None).otherwise(pl.col(col)))'
+  mutant: '.then(_r_ifelse(two_pt, None, pl.col(col)))'
+  test: tests/nfl/test_nfl_ot_wp.py::test_overtime_pass_with_a_null_two_point_flag_keeps_its_air_wpa
+  expected: kill
+  note: nflfastR blanks overtime passes only where two_point_attempt == 1; a null flag keeps the value.
+
+- id: ep-ot-air-turnover-loses
+  group: nflverse-pbp-columns
+  finding: nfl-model-pbp-columns
+  file: sportsdataverse/nfl/_ot_wp.py
+  snippet: 'w[lost] = 0.0'
+  mutant: 'pass'
+  test: tests/nfl/test_nfl_ot_wp.py::test_overtime_air_and_yac_wpa_match_nflverse
+  expected: kill
+  note: A turnover on downs by the trailing team on the second possession ends the game; air WP must be 0.
 
 # --- NCAA fetcher: rotation after an Akamai session denial (#1272) -----------------------------------
 - id: ncaa-denial-jump-disabled

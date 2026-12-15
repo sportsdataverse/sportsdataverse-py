@@ -272,7 +272,7 @@ def _stub_ep_factory(recorder: dict) -> object:
     return _stub_ep
 
 
-def _stub_wp(df: pl.DataFrame, *, return_as_pandas: bool = False):  # noqa: ANN001
+def _stub_wp(df: pl.DataFrame, *, overtime: bool = True, return_as_pandas: bool = False):  # noqa: ANN001
     # wp = naive function of score_differential, vegas_wp shifted slightly.
     out = df.with_columns(
         (0.5 + pl.col("score_differential").cast(pl.Float64) / 100.0).clip(0.0, 1.0).alias("wp"),

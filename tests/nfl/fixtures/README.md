@@ -328,7 +328,7 @@ plain labels for the NFL rule changes); `tools/check_ot_era_captures.py` checks 
 | 2025+, both teams possess | `nfl-2025-overtime-both-possess-regular-season` | 401772636 | ATL @ IND, 2025 week 10, 25-31 in overtime |
 
 Other overtime captures: 271209010 (SD @ TEN, 2007 week 14), 401671835 (DEN @ CIN, 2024 week 17).
-`nfl-2017-overtime-ten-minutes` changes only the period length, which no branch reads. The
+`nfl-2017-overtime-ten-minutes` changes only the period length (read by the overtime WP model, not by these captures' checks). The
 quality-program ledger wrote the sets as <2017 / 2017-23 / 2024+; the catalog dates the
 regular-season both-possess rule 2025 (2024 still played the 2012 rule). The 2012 cut is guarded only at
 season granularity: the nearest captures are 2007 and 2023, so moving the boundary anywhere in 2008-2022
