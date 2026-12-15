@@ -325,10 +325,29 @@ def parse_league_leaders(raw: Dict) -> List[Dict]:
     return rows
 
 
-def parse_odds(raw: Dict, game_id: Union[int, str]) -> List[Dict]:
-    """event/{id}/odds sixPack -> one row per team (spread/to-win/total)."""
-    rows: List[Dict] = []
+def six_pack_odds(raw: Any) -> Optional[Dict]:
+    """The ``odds`` table of an event/{id}/odds reply, from either shape Fox sends.
+
+    Football and MLB carry a top-level ``sixPack``; basketball and hockey (nba, wnba, cbk, wcbk,
+    nhl, probed 2026-12-15) carry only ``sectionList[].modules[]`` with a ``type: "six-pack"``
+    module. Both hold the same ``columnHeaders`` / ``rows`` table.
+    """
+    if not hasattr(raw, "get"):
+        return None
     odds = (raw.get("sixPack") or {}).get("odds")
+    if odds:
+        return odds
+    for sec in raw.get("sectionList") or []:
+        for mod in (sec or {}).get("modules") or []:
+            if (mod or {}).get("type") == "six-pack" and ((mod.get("model") or {}).get("odds")):
+                return mod["model"]["odds"]
+    return None
+
+
+def parse_odds(raw: Dict, game_id: Union[int, str]) -> List[Dict]:
+    """event/{id}/odds six-pack -> one row per team (spread/to-win/total)."""
+    rows: List[Dict] = []
+    odds = six_pack_odds(raw)
     if odds:
         names = [_clean(c) for c in _cells(odds.get("columnHeaders"))]
         for r in odds.get("rows", []) or []:

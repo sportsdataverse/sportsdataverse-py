@@ -426,7 +426,13 @@ WBB game odds six-pack (spread / to-win / total per team).
 
 A polars DataFrame (default), a pandas DataFrame when `return_as_pandas=True`, or the raw JSON `dict` when `return_parsed=False`.
 
-No returns table is published for this function: no capture: for this sport Fox sends the odds under sectionList modules rather than the top-level sixPack key the shared parser reads (football and MLB still use sixPack), so it returns an empty frame for every game.
+| col_name | type | description |
+|---|---|---|
+| `game_id` | String | Fox Bifrost event id the odds belong to, echoed from the call as a string (e.g., '389046'). |
+| `team` | String | Full team name as Fox shows it on the six-pack row (e.g., 'UConn Huskies'). |
+| `spread` | String | Team's point spread as a signed string (e.g., '+7.5', '-7.5'). |
+| `to_win` | String | Team's moneyline in American odds, as a signed string (e.g., '+221', '-271'). |
+| `total` | String | Game total with the side this row shows, 'O' (over) on the first team's row and 'U' (under) on the second's (e.g., 'O 136.5'). |
 
 **Raises**
 

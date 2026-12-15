@@ -1,0 +1,175 @@
+{
+ "sectionList": [
+  {
+   "modules": [
+    {
+     "type": "six-pack",
+     "model": {
+      "title": "MATCHUP ODDS",
+      "odds": {
+       "columnHeaders": [
+        "SPREAD",
+        "TO WIN",
+        "TOTAL"
+       ],
+       "rows": [
+        {
+         "text": "SCAR",
+         "fullText": "South Carolina Gamecocks",
+         "image": {
+          "url": "https://b.fssta.com/uploads/application/college/team-logos/SouthCarolina.vresize.200.200.medium.1.png",
+          "altUrl": "https://b.fssta.com/uploads/application/college/team-logos/SouthCarolina-alternate.vresize.200.200.medium.1.png",
+          "type": "image-logo",
+          "altText": "South Carolina Gamecocks"
+         },
+         "imageUrl": "https://b.fssta.com/uploads/application/college/team-logos/SouthCarolina.vresize.200.200.medium.1.png",
+         "alternateImageUrl": "https://b.fssta.com/uploads/application/college/team-logos/SouthCarolina-alternate.vresize.200.200.medium.1.png",
+         "imageType": "image-logo",
+         "imageAltText": "South Carolina Gamecocks",
+         "rank": "1",
+         "values": [
+          {
+           "id": "closing",
+           "odds": "+7.5",
+           "success": true
+          },
+          {
+           "id": "closing",
+           "odds": "+221",
+           "success": true
+          },
+          {
+           "id": "closing",
+           "odds": "O 136.5",
+           "success": false
+          }
+         ],
+         "template": "entity"
+        },
+        {
+         "text": "CONN",
+         "fullText": "UConn Huskies",
+         "image": {
+          "url": "https://b.fssta.com/uploads/application/college/team-logos/Connecticut.vresize.200.200.medium.0.png",
+          "altUrl": "https://b.fssta.com/uploads/application/college/team-logos/Connecticut.vresize.200.200.medium.0.png",
+          "type": "image-logo",
+          "altText": "UConn Huskies"
+         },
+         "imageUrl": "https://b.fssta.com/uploads/application/college/team-logos/Connecticut.vresize.200.200.medium.0.png",
+         "alternateImageUrl": "https://b.fssta.com/uploads/application/college/team-logos/Connecticut.vresize.200.200.medium.0.png",
+         "imageType": "image-logo",
+         "imageAltText": "UConn Huskies",
+         "rank": "1",
+         "values": [
+          {
+           "id": "closing",
+           "odds": "-7.5",
+           "success": false
+          },
+          {
+           "id": "closing",
+           "odds": "-271",
+           "success": false
+          },
+          {
+           "id": "closing",
+           "odds": "U 136.5",
+           "success": true
+          }
+         ],
+         "template": "entity"
+        }
+       ],
+       "template": "default"
+      },
+      "eventStatus": 3,
+      "isTba": false,
+      "moduleLinkText": "ODDS INFO",
+      "betSection": {
+       "name": "SOUTH CAROLINA vs UCONN",
+       "bets": [
+        {
+         "template": "market",
+         "model": {
+          "subtitle": "SPREAD",
+          "mainText": "UConn needed to win by 8 points or more to cover the spread. They did not cover, so people who took South Carolina won.",
+          "odds": [
+           {
+            "text": "+7.5",
+            "subText": "SCAR",
+            "success": true
+           },
+           {
+            "text": "-7.5",
+            "subText": "CONN"
+           }
+          ]
+         }
+        },
+        {
+         "template": "market",
+         "model": {
+          "subtitle": "TEAM TO WIN",
+          "mainText": "South Carolina won at +221 odds so a bet of $100 won $321 total",
+          "odds": [
+           {
+            "text": "+221",
+            "subText": "SCAR",
+            "success": true
+           },
+           {
+            "text": "-271",
+            "subText": "CONN"
+           }
+          ]
+         }
+        },
+        {
+         "template": "market",
+         "model": {
+          "subtitle": "TOTAL",
+          "mainText": "The over/under was 136.5 and the teams scored 110 points, so people who bet the under won",
+          "odds": [
+           {
+            "text": "-107",
+            "subText": "OVER 136.5"
+           },
+           {
+            "text": "-116",
+            "subText": "UNDER 136.5",
+            "success": true
+           }
+          ]
+         }
+        }
+       ]
+      },
+      "entityLink": {
+       "webUrl": "/womens-college-basketball/ncaa-tournament-final-four-south-carolina-gamecocks-vs-uconn-huskies-apr-03-2026-game-boxscore-389046?tab=odds",
+       "contentUri": "basketball/wcbk/events/389046",
+       "contentType": "event",
+       "layout": {
+        "path": "/layouts?type=layout&subtype=wcbkEventLayout",
+        "tokens": {
+         "id": "389046",
+         "eventUri": "basketball/wcbk/events/389046",
+         "homeUri": "basketball/wcbk/teams/11",
+         "awayUri": "basketball/wcbk/teams/277"
+        }
+       },
+       "analyticsSport": "womens-college-basketball",
+       "tab": "odds",
+       "type": "entity"
+      },
+      "contentUri": "basketball/wcbk/events/389046",
+      "fairPlayMetaData": {
+       "parameters": {
+        "homeTeam": "UConn Huskies"
+       }
+      }
+     }
+    }
+   ]
+  }
+ ]
+}

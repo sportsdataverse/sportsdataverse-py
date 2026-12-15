@@ -138,6 +138,27 @@ def test_parse_odds_unchanged():
     assert all(r["team"] for r in rows)
 
 
+@pytest.mark.parametrize(
+    ("fixture", "line_col", "first_team", "first_line"),
+    [
+        ("nba_event_106422_odds.json", "spread", "Boston Celtics", "-8.5"),
+        ("wnba_event_2278_odds.json", "spread", "Connecticut Sun", "+11.5"),
+        ("cbk_event_262052_odds.json", "spread", "Virginia Tech Hokies", "+7.5"),
+        ("wcbk_event_389046_odds.json", "spread", "South Carolina Gamecocks", "+7.5"),
+        ("nhl_event_44398_odds.json", "puck_line", "Boston Bruins", "+1.5"),
+    ],
+)
+def test_parse_odds_section_list_six_pack(fixture, line_col, first_team, first_line):
+    """Basketball and hockey send the six-pack only as a ``sectionList`` module (no ``sixPack`` key)."""
+    raw = _load(fixture)
+    assert "sixPack" not in raw
+    rows = parse_odds(raw, 7)
+    assert [set(r) for r in rows] == [{"game_id", "team", line_col, "to_win", "total"}] * 2
+    assert (rows[0]["team"], rows[0][line_col]) == (first_team, first_line)
+    assert rows[0]["total"].startswith("O ") and rows[1]["total"].startswith("U ")
+    _ids_are_clean(rows, "game_id")
+
+
 def test_parse_league_leaders_unchanged():
     rows = parse_league_leaders(_load("ufl_league_stats_con_team.json"))
     assert len(rows) > 0
