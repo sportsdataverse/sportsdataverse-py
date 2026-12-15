@@ -155,20 +155,22 @@ PASS_DIRECTION_RE = (
 #: writes the side Yahoo gives without a gap. A pass phrase never reads: its side is followed by
 #: "to" ("pass incomplete short left to N.Gray"). Group 0 is the phrase; :func:`rush_direction`
 #: reads the direction word out of it. ``\b`` rather than a trailing space reads a phrase that
-#: ends the text or a clause ("Edwards,Tye rush middle.", "rush up the middle, fumbled"). It is
-#: case-sensitive on purpose: ESPN writes directions in lower case, and "MIDDLE TENN penalty" /
-#: "Kneel down by Middle Tenn." name a team. A bare "left side" names none ("Cutback to the
-#: left side" in a 2010 NFL note).
+#: ends the text or a clause ("Edwards,Tye rush middle.", "rush up the middle, fumbled"). The
+#: team name in "MIDDLE TENN penalty" / "Kneel down by Middle Tenn." matches no phrase in either
+#: case, which the old bare-word pattern did not guard against. A bare "left side" names none
+#: ("Cutback to the left side" in a 2010 NFL note).
 RUSH_DIRECTION_RE = (
     r"\b(?:(?:left|right)\s+(?:end|tackle|guard)|up\s+(?:the\s+)?middle"
     r"|(?:rush|rushes|rushed|run|runs|scrambles)\s+(?:left|middle|right)|(?:left|right)\s+for)\b"
 )
 #: Where the rush clause ends: a penalty, a two-point try ("two-point conversion", "2-point",
-#: "2pt"), or a lateral, each of which can name a direction of its own ("Jalen Hurts 1 Yd Rush
-#: TWO-POINT CONVERSION ATTEMPT. S.Barkley rushes right guard."). Group 1 is the text before
-#: the first one; :func:`rush_direction` keeps only that, across line breaks. A clause that
-#: opens the text ends nothing, since group 1 must hold at least one character: a penalty
-#: written first leaves the run after it, and a try's own row keeps its direction. A fumble
+#: "2pt"), or a lateral, each of which can name a direction of its own ("Saquon Barkley 4 Yd
+#: Rush TWO-POINT CONVERSION ATTEMPT. S.Barkley rushes right guard."). Group 1 is the text
+#: before the first one; :func:`rush_direction` keeps only that, across line breaks. A marker
+#: at the very start of the text ends nothing, since group 1 must hold at least one character:
+#: a penalty written first leaves the run after it, and a try's own row keeps its direction. A
+#: marker after a play clock ("(13:21) PENALTY ...") still cuts; no run-typed row of the
+#: seasons measured opens that way. A fumble
 #: does not end the clause either: the college feed repeats the run after "fumbled" ("Cameren
 #: Smith run for a loss of 12 yards ... fumbled, ... Smith,Cameren rush left for loss of 12
 #: yards").
@@ -240,9 +242,10 @@ def rush_direction(col: str = "text") -> pl.Expr:
 
     The text is cut at the first penalty, two-point try or lateral after its start
     (:data:`RUSH_CLAUSE_END_RE`) and the direction comes from a gap phrase in what is
-    left, so a pass phrase on a run-typed row ("pass incomplete short left to N.Gray.
-    PENALTY on KC-P.Mahomes, Illegal Forward Pass") or a two-point try's "rushes right
-    guard" no longer sets it. It replaced the loose ``\\s(left|middle|right)\\s``.
+    left, so a two-point try's "rushes right guard" or a lateral's second run no longer
+    sets it. A pass phrase on a run-typed row ("pass incomplete short left to N.Gray.
+    PENALTY on KC-P.Mahomes, Illegal Forward Pass") never reads: its side is followed by
+    "to". It replaced the loose ``\\s(left|middle|right)\\s``.
 
     Args:
         col: The play-text column. Defaults to ``"text"``.

@@ -259,7 +259,7 @@ def test_nfl_matrix_fields_agree_with_nflverse_columns():
             "D.Stanton pass incomplete short right to N.Burleson (A.Ross).",
             None,
         ),
-        # Case-sensitive on purpose: "Middle Tennessee" is a team, not a direction.
+        # A team, not a direction: "MIDDLE TENN" / "Middle Tenn." match no gap phrase.
         # 2012 322730059 322730059129; 2026 401871055 401871055747; 2012 322522393 322522393058
         ("Benny Cunningham rush for 5 yards to the GTech 38, MIDDLE TENN penalty 10 yard holding accepted.", None),
         ("(00:55) Kneel down by Middle Tenn. at FIU03 for loss of 2 yards", None),
@@ -275,6 +275,12 @@ def test_nfl_matrix_fields_agree_with_nflverse_columns():
         # try, so these pin the design -- a clause that opens the text does not end the rush clause.
         ("PENALTY on DAL-T.Smith, False Start, 5 yards, declined. E.Elliott left end to DAL 40 for 4 yards.", "left"),
         ("TWO-POINT CONVERSION ATTEMPT. S.Barkley rushes right guard. ATTEMPT SUCCEEDS.", "right"),
+        # Not release text either: one pin per clause-end marker, each reading a direction if its marker
+        # stops ending the clause.
+        ("J.Doe rush for 3 yards. PENALTY on DAL-B.Roe, Holding, 10 yards, enforced at left end.", None),
+        ("D.Henry rush for 5 yards, lateral to A.Brown, A.Brown left end for 10 yards.", None),
+        ("J.Doe rush for 1 yard for a TOUCHDOWN (2pt: J.Doe rush right, GOOD).", None),
+        ("J.Doe rush for 1 yard for a TOUCHDOWN. 2-point conversion: J.Doe rush right, good.", None),
         (None, None),
     ],
 )
