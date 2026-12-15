@@ -147,3 +147,22 @@ def test_zero_rows_joined_to_oracle_emits_warn():
     zero = [f for f in findings if "0 of 3 row(s) joined" in f.message]
     assert len(zero) == 1
     assert zero[0].severity is Severity.WARN and zero[0].needs_judgment is True
+
+
+def test_zero_rows_joined_through_the_real_nflfastr_oracle_emits_warn(tmp_path):
+    # NflfastrOracle inner-joins its reference to the frame's keys itself, so a key drift reaches the
+    # check as an empty reference: the WARN must not depend on the oracle returning rows.
+    from tools.validation.oracles import NflfastrOracle
+
+    pl.DataFrame(
+        {"game_id": ["2025012600"] * 3, "play_id": [3703.0, 3727.0, 3751.0], "wp": [0.9661435484886169] * 3}
+    ).write_parquet(tmp_path / "pbp_2024.parquet")
+    frame = pl.DataFrame(
+        {"game_id": ["2024_21_WAS_PHI"] * 3, "play_id": [3703, 3727, 3751], "wp": [0.9680954217910767] * 3}
+    )
+    oracle = NflfastrOracle(source_glob=str(tmp_path / "pbp_*.parquet"))
+    ctx = CheckContext(
+        domain="nfl", dataset="nfl_model_pbp", schema={}, join_keys=("game_id", "play_id"), oracle=oracle
+    )
+    findings = numeric_parity.run("nfl_model_pbp", frame, ctx)
+    assert [f.severity for f in findings if "0 of 3 row(s) joined" in f.message] == [Severity.WARN]

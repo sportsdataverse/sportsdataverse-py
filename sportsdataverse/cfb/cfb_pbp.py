@@ -4052,7 +4052,7 @@ def _fumble_recovery_pick() -> pl.Expr:
             ]
         )
         & (pl.col("pass") == True)
-        & pl.col("text").str.contains("(?i)pass intercepted")
+        & _ruling_text().str.contains("(?i)pass intercepted")
     ).fill_null(False)
 
 
@@ -6774,6 +6774,13 @@ class CFBPlayProcess(object):
         _scored_td = (pl.col("td_play") == True) & (pl.col("scoringPlay") == True)  # noqa: E712
         offence_scored_td = _scored_td & (_margin_change >= 6)
         defence_scored_td = _scored_td & (_margin_change <= -6)
+        # ESPN's scorer (end.team, as scoringPlays[] credits it) is the snap team; a frame without
+        # the team ids (a unit test's slice) has no scorer to read
+        _scorer_is_snap_team = (
+            pl.col("end.team.id").cast(pl.Int64) == pl.col("start.team.id").cast(pl.Int64)
+            if {"end.team.id", "start.team.id"} <= set(play_df.columns)
+            else pl.lit(False)
+        )
         # --------------------------------------------------
         # --- Legacy / pre-2014 ESPN label normalization ----
         # These raw labels appear only in older seasons (verified 2004-2013); every
@@ -7157,7 +7164,7 @@ class CFBPlayProcess(object):
                             "Interception Return Touchdown",
                         ]
                     )
-                    & (pl.col("end.team.id").cast(pl.Int64) == pl.col("start.team.id").cast(pl.Int64))
+                    & _scorer_is_snap_team
                     & pl.col("text").str.contains(r"(?i)intercept.*fumbl")
                 )
                 .then(pl.lit("Fumble Recovery (Own) Touchdown"))
@@ -7653,12 +7660,7 @@ class CFBPlayProcess(object):
                 # A pick whose returner then fumbled, typed a fumble recovery, is an interception
                 # too, and not a completion below (2005 and 2025: 19 rows booked a completion)
                 int=pl.col("type.text").is_in(["Interception Return", "Interception Return Touchdown"])
-                | _fumble_recovery_pick()
-                # an interception the offense fumbled back into its own touchdown (401013365)
-                | (
-                    (pl.col("type.text") == "Fumble Recovery (Own) Touchdown")
-                    & pl.col("text").str.contains(r"(?i)intercept")
-                ),
+                | _fumble_recovery_pick(),  # also the pick fumbled back into the passer's own TD (401013365)
                 int_td=pl.col("type.text").is_in(["Interception Return Touchdown"]),
                 # --- Pass Completions, Attempts and Targets -------
                 # each type arm needs ``pass``: a run ``_type_espn_scored_rows`` retyped "Passing Touchdown"
@@ -8443,9 +8445,15 @@ class CFBPlayProcess(object):
             .when((pl.col("punt") == True).and_(pl.col("punt_blocked") == True))
             .then(_signed_yards(pl.col("text").str.extract(r"(?i)return\s+for (.+)"), before_fumble=True))
             .otherwise(None),
-            # "return for 3 yds" (2014+) and "returned for a 33 yard touchdown" (2004-06)
+            # "return for 3 yds" (2014+) and "returned for a 33 yard touchdown" (2004-06), read after
+            # the fumble: an interception or punt return before it is not the fumble's return
+            # ("pass intercepted by X, returned for 19 yards, fumbled by X ..." returned nothing)
             yds_fumble_return=pl.when((pl.col("fumble_vec") == True).and_(pl.col("kickoff_play") == False))
-            .then(_signed_yards(pl.col("text").str.extract(r"(?i)return(?:ed)?\s+for (.+)")))
+            .then(
+                pl.when(pl.col("text").str.contains("(?i)fumbl"))
+                .then(_signed_yards(pl.col("text").str.extract(r"(?is)fumbl.*?return(?:ed)?\s+for (.+)")))
+                .otherwise(_signed_yards(pl.col("text").str.extract(r"(?i)return(?:ed)?\s+for (.+)")))
+            )
             .otherwise(None),
             # The first number after "sacked" is the YARDLINE in 2004-2007 text --
             # "sacked by Pierre Bell at the ECaro 48 for a loss of 8 yards" -- so the

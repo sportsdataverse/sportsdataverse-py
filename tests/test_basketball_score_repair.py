@@ -241,3 +241,5 @@ def test_a_stored_game_spread_is_published_signed(lg: str, monkeypatch: pytest.M
     no_margin = [{k: v for k, v in p.items() if k != "homeTeamSpread"} for p in final["plays"]]
     final["plays"] = [{**p, "gameSpread": 4.5, "homeFavorite": True} for p in no_margin]
     assert BUILDERS[lg](final)["game_spread"].unique().to_list() == [-4.5]
+    final["plays"] = [{**p, "gameSpread": 0.0, "homeFavorite": True} for p in no_margin]
+    assert [math.copysign(1.0, v) for v in BUILDERS[lg](final)["game_spread"].unique()] == [1.0]

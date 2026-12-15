@@ -15376,3 +15376,35 @@
   expected: kill
   note: >-
     An overtime punt landing the model can't value must leave punt_wp NaN; the weighted sum reads it as 0.
+- id: cfb-0245-scorer-is-snap-team
+  group: cfb-0245
+  finding: ACC-2026-0245
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: '            pl.col("end.team.id").cast(pl.Int64) == pl.col("start.team.id").cast(pl.Int64)'
+  mutant: '            pl.col("end.team.id").cast(pl.Int64) != pl.col("start.team.id").cast(pl.Int64)'
+  test: tests/cfb/test_cfb_turnover_scorer.py
+  expected: kill
+  note: >-
+    The retype must key on ESPN's scorer being the snap team; flipped, 401013365 stays a defensive
+    touchdown and the two defensive controls are retyped.
+- id: cfb-fumble-return-after-fumble
+  group: cfb-0245
+  finding: ACC-2026-0245
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: '                .then(_signed_yards(pl.col("text").str.extract(r"(?is)fumbl.*?return(?:ed)?\s+for (.+)")))'
+  mutant: '                .then(_signed_yards(pl.col("text").str.extract(r"(?i)return(?:ed)?\s+for (.+)")))'
+  test: tests/cfb/test_cfb_turnover_scorer.py
+  expected: kill
+  note: >-
+    The fumble's return follows the fumble: read from the start, 401013365 books Moses's 15-yard
+    interception return instead of Coleman's 21.
+- id: validation-numeric-parity-zero-join
+  group: acc0253
+  finding: ACC-2026-0253
+  file: tools/validation/checks/numeric_parity.py
+  snippet: '            if frame.height and not joined.height:'
+  mutant: '            if False:'
+  test: tests/contracts/test_numeric_parity.py -k zero_rows
+  expected: kill
+  note: >-
+    A key-format drift joins nothing; without the finding every column skips silently.

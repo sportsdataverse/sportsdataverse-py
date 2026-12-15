@@ -226,7 +226,7 @@ jobs:
                    dataset: "nfl_model_pbp", needs_judgment: false,
                    message: ("[" + $s + "] could not tag this season'"'"'s findings JSON")}]' \
                 > "nfl_seasons/findings_${season}.tagged.json"
-              worst=1
+              [ "$worst" -lt 1 ] && worst=1
             fi
           done
           # A merge failure must not read as "no findings" downstream.
@@ -235,7 +235,7 @@ jobs:
                      dataset: "nfl_model_pbp", needs_judgment: false,
                      message: "could not merge the per-season nfl_model_pbp findings"}]' \
               > findings_nfl_model_pbp.json
-            worst=1
+            [ "$worst" -lt 1 ] && worst=1
           fi
           echo "exit_code=${worst}" >> "$GITHUB_OUTPUT"
           set -e

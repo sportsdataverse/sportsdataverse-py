@@ -92,7 +92,7 @@ def run(dataset: str, frame: pl.DataFrame, ctx: CheckContext) -> list[Finding]:
             )
         else:
             joined = frame.join(ref, on=list(ctx.join_keys), how="inner", suffix="_oracle")
-            if frame.height and ref.height and not joined.height:
+            if frame.height and not joined.height:
                 # Key-format drift (e.g. the oracle keyed by another game id) joins nothing, and every
                 # column would then skip silently.
                 findings.append(

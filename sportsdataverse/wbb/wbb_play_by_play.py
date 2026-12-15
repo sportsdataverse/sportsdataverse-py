@@ -425,15 +425,15 @@ def _null_unavailable_line(df: pl.DataFrame) -> pl.DataFrame:
     """
     if "game_spread" in df.columns:
         gs = pl.col("game_spread")
-        branches: list[tuple[pl.Expr, pl.Expr]] = []
+        branches: list[tuple[pl.Expr, pl.Expr]] = [(gs == 0, pl.lit(0.0))]  # a pick'em is 0.0, not -0.0
         if "home_team_spread" in df.columns:
             hts = pl.col("home_team_spread")
-            branches.append((hts == 0, pl.lit(0.0)))  # a pick'em is 0.0, not -0.0
+            branches.append((hts == 0, pl.lit(0.0)))
             branches.append((hts.is_not_null(), -hts))
         if "home_favorite" in df.columns:
             fav = pl.col("home_favorite")
             branches += [(fav == True, -gs.abs()), (fav == False, gs.abs())]  # noqa: E712
-        if branches:
+        if len(branches) > 1:
             (cond, val), *rest = branches
             signed = pl.when(cond).then(val)
             for cond, val in rest:

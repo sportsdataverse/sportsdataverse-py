@@ -44,6 +44,9 @@ def test_an_interception_the_offense_got_back_is_its_touchdown():
     assert play["start.pos_team.id"] == play["end.pos_team.id"] == 2335
     assert play["EP_end"] == 7.0 and play["EPA"] > 0
     assert play["int"] is True  # Calvert still threw the interception
+    assert play["pass_attempt"] is True and play["completion"] is False
+    # Coleman's 21-yard scoring return, not Moses's 15-yard interception return before the fumble
+    assert play["yds_fumble_return"] == 21
 
 
 @pytest.mark.parametrize(
