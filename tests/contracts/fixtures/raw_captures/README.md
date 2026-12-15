@@ -20,6 +20,9 @@ cases mutate copies of these files, never the files here.
 | `nfl/espn/raw/2026/401873119..401873125.json.gz` (7 files) | `sportsdataverse/nfl-raw` | `addce727e55ab00c70d96c6ff16147cc3b3832de` | same path (`nfl/espn/raw/2026/`) |
 | `nfl/raw/2026/2026_15_{SF_LAC,SEA_PHI,CHI_BUF}.json` | `sportsdataverse/nfl-raw` | `addce727e55ab00c70d96c6ff16147cc3b3832de` | same path (`nfl/raw/2026/`) |
 | `nfl/espn/crosswalk/games.json` | `sportsdataverse/nfl-raw` | `addce727e55ab00c70d96c6ff16147cc3b3832de` | `nfl/espn/crosswalk/games.json`, the 8 rows with `espn_event_id` 401873119..401873126, re-indented |
+| `single/nba_raw_401910031.json.gz` | `sportsdataverse/hoopR-nba-raw` | `453c4e0a3e3a` | `nba/json/raw/401910031.json`, gzipped (`gzip -9`) |
+| `single/cfb_final_401858286.json.gz` | `sportsdataverse/cfbfastR-cfb-raw` | `f52206ed6f58` | `cfb/json/final/401858286.json`, gzipped |
+| `single/nhl_final_2025021177.json.gz` | `sportsdataverse/fastRhockey-nhl-raw` | `76b864424d60` | `nhl/json/final/2025021177.json`, gzipped |
 | `nhl_schedule_master_tail.parquet` | `sportsdataverse/fastRhockey-nhl-raw` | `76b864424d6087257226476aeaa1e4cbbf5848ba` | `nhl/nhl_schedule_master.parquet`, its last 6 rows rewritten with pyarrow keeping the file's original key-value metadata |
 
 What they cover:
@@ -30,6 +33,10 @@ What they cover:
   count as missing.
 - The three Shield files are pregame shells whose inner `id` is the crosswalk's
   `shield_game_id`, not the filename's nflverse id: the `inner_id_column` path.
+- The three `single/` captures (the smallest completed-game capture of the
+  scanned seasons in each repo) cover the other id-path shapes (`header.id`,
+  `gameId`, `game_info[0].game_id`) and are checked against the committed
+  production baselines with the production `MIN_REQUIRED_FILES` gate.
 - The NHL tail keeps the R attributes blob that polars refuses as non-UTF-8
   metadata, so the schedule loader's pyarrow fallback is exercised on the real
   bytes.

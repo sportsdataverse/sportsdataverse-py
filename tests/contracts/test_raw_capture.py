@@ -102,7 +102,8 @@ def test_clean_real_captures_have_no_error(setup):
     assert fresh.severity.value == "info" and fresh.metric == 0.0
     (cov,) = _by(findings, "raw_coverage")
     assert cov.locator["seasons"] == [2026]
-    assert cov.locator["families"]["espn"] == {"listed": 7, "sampled": 7, "parsed": 7}
+    # the two pregame captures (401873124/5) are listed but never sampled
+    assert cov.locator["families"]["espn"] == {"listed": 7, "sampled": 5, "parsed": 5}
 
 
 def test_missing_capture_of_a_completed_game_is_an_error(setup):
@@ -176,7 +177,7 @@ def test_off_season_never_alarms(setup):
     (root / "nfl-raw" / ESPN / "401873123.json.gz").unlink()
     _commit(root / "nfl-raw")
     (f,) = _by(_run(root, config, baselines, as_of=dt.date(2027, 3, 1)), "raw_freshness")
-    assert f.severity.value == "info" and f.message.startswith("off-season")
+    assert f.severity.value == "info" and "off-season" in f.message
 
 
 def test_schedule_that_stopped_updating_is_an_error(setup):
@@ -189,12 +190,12 @@ def test_schedule_that_stopped_updating_is_an_error(setup):
     games.write_text(json.dumps(rows), encoding="utf-8")
     _commit(root / "nfl-raw")
     (f,) = _by(_run(root, config, baselines), "raw_freshness")
-    assert f.severity.value == "error" and f.message.startswith("schedule stale")
+    assert f.severity.value == "error" and "schedule stale" in f.message
 
 
 def test_persistent_drift_errors_and_new_keys_warn(setup, monkeypatch):
     root, config, baselines = setup
-    monkeypatch.setattr(rc, "MIN_REQUIRED_FILES", 1)  # the fixture baseline has 7 files
+    monkeypatch.setattr(rc, "MIN_REQUIRED_FILES", 1)  # the fixture baseline has 5 files
 
     def drift(d: dict) -> dict:
         d.pop("standings")  # a section every fixture capture carries
@@ -211,8 +212,8 @@ def test_persistent_drift_errors_and_new_keys_warn(setup, monkeypatch):
         "key": "boxscore",
         "type": "string",
         "baseline_types": "object",
-        "files": 7,
-        "newest_files": 7,
+        "files": 5,
+        "newest_files": 5,
         "ids": None,
     }
     assert drift_f[("new key", "warn")].sample[0]["key"] == "newSection"
@@ -245,20 +246,27 @@ def test_refresh_refuses_to_drop_a_key_until_accepted(setup):
     assert "standings" not in json.loads(path.read_text(encoding="utf-8"))["families"]["espn"]["top"]
 
 
-def test_inner_id_column_matches_through_the_schedule(root, tmp_path):
-    real = rc.load_config()["sources"]["nfl_raw"]["families"]
-    config = _config(tmp_path, families={"shield": real["shield"]})
-    baselines = tmp_path / "baselines"
-    assert _refresh(root, config, baselines) == 0
-    assert _by(_run(root, config, baselines), "raw_integrity") == []
+def _set_rows(root: Path, match, **values) -> None:
     games = root / "nfl-raw" / "nfl/espn/crosswalk/games.json"
     rows = json.loads(games.read_text(encoding="utf-8"))
     for r in rows:
-        if r["game_id"] == "2026_15_SF_LAC":
-            r["shield_game_id"] = "00000000-0000-0000-0000-000000000000"
+        if match(r):
+            r.update(values)
     games.write_text(json.dumps(rows), encoding="utf-8")
     _commit(root / "nfl-raw")
-    (f,) = _by(_run(root, config, baselines), "raw_integrity", "error")
+
+
+def test_inner_id_column_matches_through_the_schedule(root, tmp_path):
+    # The Shield fixtures are week-15 shells; only completed games are sampled, so mark them final.
+    _set_rows(root, lambda r: r["week"] == 15, status="STATUS_FINAL")
+    real = rc.load_config()["sources"]["nfl_raw"]["families"]
+    config = _config(tmp_path, families={"shield": real["shield"]})
+    baselines = tmp_path / "baselines"
+    later = dt.date(2026, 12, 22)
+    assert rc.refresh("nfl_fx", root=root, config=config, baseline_dir=baselines, as_of=later) == 0
+    assert _by(_run(root, config, baselines, as_of=later), "raw_integrity") == []
+    _set_rows(root, lambda r: r["game_id"] == "2026_15_SF_LAC", shield_game_id="00000000-0000-0000-0000-000000000000")
+    (f,) = _by(_run(root, config, baselines, as_of=later), "raw_integrity", "error")
     assert f.sample[0]["id"] == "2026_15_SF_LAC" and f.locator["kind"] == "game id mismatch"
 
 
@@ -305,3 +313,105 @@ def test_cli_raw_subcommand_emits_json(root, tmp_path, capsys):
     assert any(f["check"] == "raw_coverage" for f in out)
     # the fixture holds pregame shield shells only, so the completed games' shield captures are missing
     assert rc_code == 1 and any(f["check"] == "raw_completeness" and f["severity"] == "error" for f in out)
+
+
+def test_refresh_refuses_a_required_share_dropping_below_one(setup):
+    # One capture losing `standings` lowers its share from 1.0 to 0.8: it would stop being required.
+    root, config, baselines = setup
+    _rewrite(root / "nfl-raw" / ESPN / "401873120.json.gz", lambda d: {k: v for k, v in d.items() if k != "standings"})
+    _commit(root / "nfl-raw")
+    assert _refresh(root, config, baselines) == 3
+    assert rc.load_baseline("nfl_fx", baselines)["families"]["espn"]["top"]["standings"]["present"] == 1.0
+    assert _refresh(root, config, baselines, accept_worse=("families/espn/top/standings",)) == 0
+    assert rc.load_baseline("nfl_fx", baselines)["families"]["espn"]["top"]["standings"]["present"] == 0.8
+
+
+def test_baseline_worse_guards_only_gated_shares():
+    assert rc.baseline_worse(("families", "f", "top", "k", "present"), 1.0, 0.9)
+    assert rc.baseline_worse(("families", "f", "second", "p", "keys", "c", "always"), 1.0, 0.5)
+    assert rc.baseline_worse(("families", "f", "top", "k", "types", "object"), 1.0, 0.9)
+    assert not rc.baseline_worse(("families", "f", "top", "k", "types", "empty"), 1.0, 0.9)
+    assert not rc.baseline_worse(("families", "f", "top", "k", "present"), 0.8, 0.6)  # never gated
+    assert not rc.baseline_worse(("families", "f", "n_files"), 150, 140)
+
+
+def test_pregame_captures_are_never_sampled(setup, monkeypatch):
+    # 401873124/5 are the newest captures by date, but previews: no drives, no box score.
+    root, config, baselines = setup
+    monkeypatch.setattr(rc, "MIN_REQUIRED_FILES", 1)
+    cfg, repo, sched, seasons = rc._prepare("nfl_fx", root, AS_OF, config)
+    fam = cfg["families"]["espn"]
+    captured, _ = rc.list_family(repo, fam, seasons)
+    assert {"401873124", "401873125"} <= set(captured)
+    sample = rc._sample_for(cfg, fam, sched, captured, seasons, AS_OF, 20, "seed")
+    assert sample[:2] == ["401873123", "401873122"] and set(sample) == set(COMPLETED)
+    assert not _by(_run(root, config, baselines), "raw_schema_drift")
+
+
+def test_section_that_empties_out_is_drift(setup, monkeypatch):
+    root, config, baselines = setup
+    monkeypatch.setattr(rc, "MIN_REQUIRED_FILES", 1)
+    for gid in COMPLETED:
+        _rewrite(root / "nfl-raw" / ESPN / f"{gid}.json.gz", lambda d: {**d, "standings": {}})
+    _commit(root / "nfl-raw")
+    (f,) = _by(_run(root, config, baselines), "raw_schema_drift", "error")
+    assert f.locator["kind"] == "emptied" and f.sample[0]["key"] == "standings"
+    assert f.sample[0]["newest_files"] == 5
+
+
+def test_newer_season_directory_means_a_stale_schedule_not_the_off_season(setup):
+    root, config, baselines = setup
+    newer = root / "nfl-raw" / "nfl/espn/raw/2027"
+    newer.mkdir()
+    shutil.copyfile(root / "nfl-raw" / ESPN / "401873119.json.gz", newer / "401999999.json.gz")
+    _commit(root / "nfl-raw")
+    findings = _run(root, config, baselines, as_of=dt.date(2027, 3, 1))
+    (fresh,) = _by(findings, "raw_freshness")
+    assert fresh.severity.value == "error" and "stale" in fresh.message
+    (behind,) = [f for f in _by(findings, "raw_completeness") if f.locator.get("kind") == "schedule_behind"]
+    assert behind.severity.value == "error" and behind.sample == [{"id": "401999999"}]
+
+
+#: One real capture per id-path shape, gzipped copies (provenance: fixtures README).
+SINGLES = [
+    ("nba_raw", "raw", "nba_raw_401910031.json.gz", "401910031"),
+    ("cfb_raw", "final", "cfb_final_401858286.json.gz", "401858286"),
+    ("nhl_raw", "final", "nhl_final_2025021177.json.gz", "2025021177"),
+]
+
+
+@pytest.mark.parametrize(("source", "family", "fname", "gid"), SINGLES)
+def test_real_capture_matches_production_config_and_baseline(source, family, fname, gid):
+    # Production id paths, production baseline, production MIN_REQUIRED_FILES (not patched).
+    payload = json.loads(gzip.decompress((FIX / "single" / fname).read_bytes()))
+    cfg = rc.source_config(source)
+    assert rc.inner_id(payload, cfg["families"][family]["id_paths"]) == gid
+    baseline = rc.load_baseline(source)
+    assert baseline["families"][family]["n_files"] >= rc.MIN_REQUIRED_FILES
+    found = rc.check_schema_drift(cfg, family, [(gid, rc.signature(payload))], baseline)
+    assert [f for f in found if f.severity.value == "error"] == []
+
+
+def test_materialize_fetches_into_a_sparse_partial_clone(tmp_path):
+    src = tmp_path / "src"
+    (src / "d").mkdir(parents=True)
+    (src / "README.md").write_text("x\n", encoding="utf-8")
+    (src / "d" / "a.json").write_text('{"id": 1}\n', encoding="utf-8")
+    (src / "d" / "b.json").write_text('{"id": 2}\n', encoding="utf-8")
+    _git(src, "init", "-q")
+    _commit(src)
+    _git(src, "config", "uploadpack.allowFilter", "true")
+    clone = tmp_path / "clone"
+    subprocess.run(
+        ["git", "clone", "-q", "--depth", "1", "--filter=blob:none", "--sparse", src.as_uri(), str(clone)],
+        check=True,
+        capture_output=True,
+        env={**os.environ, **_HERMETIC},
+    )
+    _git(clone, "sparse-checkout", "set", "--no-cone", "/README.md")
+    repo = RawRepo(clone)
+    assert [e.name for e in repo.list_dir("d")] == ["a.json", "b.json"]
+    assert not (clone / "d" / "a.json").exists()
+    repo.materialize(["d/a.json"])
+    assert repo.read_json("d/a.json") == {"id": 1}
+    assert not (clone / "d" / "b.json").exists()
