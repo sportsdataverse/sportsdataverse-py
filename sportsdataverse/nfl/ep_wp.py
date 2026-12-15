@@ -1083,6 +1083,7 @@ def calculate_expected_points(
 def calculate_win_probability(
     pbp_data: pl.DataFrame,
     *,
+    overtime: bool = True,
     return_as_pandas: bool = False,
 ) -> Union[pl.DataFrame, "pd.DataFrame"]:
     """Compute win probability for provided plays.
@@ -1093,15 +1094,29 @@ def calculate_win_probability(
     with a missing spread line.  Drops and recomputes any existing ``wp`` /
     ``vegas_wp`` columns.
 
+    Overtime rows (``qtr > 4``) are valued by nflfastR's overtime model, as a snap
+    (:func:`sportsdataverse.nfl._ot_wp.ot_calculator_win_probability`). Their possession
+    number (1, 2, or 3 for later possessions) is read from an ``ot_possession`` column, or
+    derived from ``game_id`` and ``drive``; an overtime row without one gets null and a
+    ``RuntimeWarning``. ``season_type`` (``"REG"`` / ``"POST"``, else read from the week in
+    ``game_id``) and ``roof`` are optional.
+
     Args:
         pbp_data: Play-by-play DataFrame.  Required: all EP columns plus
             ``score_differential``, ``game_seconds_remaining``,
-            ``spread_line``, ``receive_2h_ko``.
+            ``spread_line``, ``receive_2h_ko``; overtime rows also need ``season``.
+        overtime: When ``True`` (the default), value ``qtr > 4`` rows with the
+            overtime model, as nflfastR 7.0 does. ``False`` scores every row
+            with the regulation boosters (the behavior before nflfastR 7.0).
         return_as_pandas: When ``True``, return a ``pandas.DataFrame``.
 
     Returns:
         DataFrame with the original columns plus:
         ``wp`` (naive WP) and ``vegas_wp`` (spread-adjusted WP).
+
+    Raises:
+        ValueError: ``overtime`` is on and the frame has overtime rows but no
+            ``season`` column.
 
     Example:
         Quick start::
@@ -1148,9 +1163,15 @@ def calculate_win_probability(
     # (mirroring nflfastR's calculate_win_probability which always
     # emits both).  Gating the predict to null-spread rows would silently
     # drop `wp` for all spread rows and break that contract.
+    wp = np.asarray(wp_naive, dtype=np.float64)
+    vegas_wp = np.asarray(vegas_wp, dtype=np.float64)
+    ot = _ot_wp.ot_calculator_win_probability(df) if overtime else None
+    if ot is not None:  # overtime has its own rule-aware model
+        rows, ot_wp, ot_vegas = ot
+        wp[rows], vegas_wp[rows] = ot_wp, ot_vegas
     result = df.with_columns(
-        wp=pl.Series("wp", wp_naive, dtype=pl.Float64),
-        vegas_wp=pl.Series("vegas_wp", vegas_wp, dtype=pl.Float64),
+        wp=pl.Series("wp", wp, dtype=pl.Float64).fill_nan(None),
+        vegas_wp=pl.Series("vegas_wp", vegas_wp, dtype=pl.Float64).fill_nan(None),
     )
 
     if return_as_pandas:
@@ -1184,8 +1205,9 @@ def _apply_ot_wp_overlay(df: pl.DataFrame, *, league: str = "nfl") -> pl.DataFra
     with the 10-minute regular-season period from 2017 and postseason periods that
     repeat until there is a winner.  ``wp`` ignores the spread and ``vegas_wp`` uses it.
     Kickoffs are valued as the receiving team's first snap and tries by their make
-    probability.  On live nflverse pbp the port reproduces the published overtime
-    ``wp`` / ``vegas_wp`` to within 1e-7 (``tests/nfl/test_nfl_ot_wp.py``).
+    probability.  On live nflverse pbp from 2001 (the 1999-2000 releases predate the
+    model) the port reproduces the published overtime ``wp`` / ``vegas_wp`` to within
+    1e-7 (``tests/nfl/test_nfl_ot_wp.py``).
 
     Overtime rows with no state to value (no team with the ball or no possession
     number: timeouts, end of period) get null, which :func:`_derive_wpa` fills from
@@ -4058,16 +4080,23 @@ def _derive_air_yac_wpa(df: pl.DataFrame) -> pl.DataFrame:
         pass_df = _with_ot_air_wp(df, pass_df)
         wp0 = pl.col("wp").cast(pl.Float64)
         wpa0 = pl.col("wpa").cast(pl.Float64)
+        two_pt = pl.col("two_point_attempt").cast(pl.Float64) == 1
+        is_ot = (pl.col("qtr").cast(pl.Float64) > 4).fill_null(False)
+
+        def drop_two_pt(col: str) -> pl.Expr:
+            # R: fifelse(two_point_attempt == 1, NA, x) on BOTH columns, where a null flag yields NA
+            # (so _r_ifelse, not a raw when-chain); overtime rows are then overwritten and blanked
+            # only at which(two_point_attempt == 1), so there a null flag keeps the value.
+            return (
+                pl.when(is_ot)
+                .then(pl.when(two_pt.fill_null(False)).then(None).otherwise(pl.col(col)))
+                .otherwise(_r_ifelse(two_pt, None, pl.col(col)))
+                .alias(col)
+            )
+
         pass_df = pass_df.with_columns((pl.col("_ay_air_wp") - wp0).alias("air_wpa"))
-        pass_df = pass_df.with_columns(
-            # R: fifelse(two_point_attempt == 1, NA, x) on BOTH columns; a
-            # null flag yields NA, so _r_ifelse (not a raw when-chain).
-            _r_ifelse(pl.col("two_point_attempt").cast(pl.Float64) == 1, None, pl.col("air_wpa")).alias("air_wpa"),
-        )
         pass_df = pass_df.with_columns((wpa0 - pl.col("air_wpa")).alias("yac_wpa"))
-        pass_df = pass_df.with_columns(
-            _r_ifelse(pl.col("two_point_attempt").cast(pl.Float64) == 1, None, pl.col("yac_wpa")).alias("yac_wpa"),
-        )
+        pass_df = pass_df.with_columns(drop_two_pt("air_wpa"), drop_two_pt("yac_wpa"))
         zero_yac = (
             (pl.col("penalty").cast(pl.Float64) == 0)
             & (pl.col("yards_after_catch").cast(pl.Float64) == 0)
@@ -4765,7 +4794,8 @@ def enrich_nfl_pbp(
 
     # 3. WP — naive + spread-adjusted.
     raw = raw.drop([c for c in ("wp", "vegas_wp") if c in raw.columns])
-    raw = _self.calculate_win_probability(raw)
+    # overtime=False: step 3b's overlay values every qtr > 4 row from the full pbp (kickoffs and tries included)
+    raw = _self.calculate_win_probability(raw, overtime=False)
 
     # 3b. Overtime — nflfastR runs the WP boosters on regulation only and values
     #     qtr > 4 with its rule-aware overtime model (helper_add_ot_wp.R, ported in

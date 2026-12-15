@@ -12527,6 +12527,26 @@
   expected: kill
   note: Without the overlay enrich_nfl_pbp scores overtime with the regulation boosters.
 
+- id: ep-ot-possession-reads-drive
+  group: nflverse-pbp-columns
+  finding: nfl-model-pbp-columns
+  file: sportsdataverse/nfl/_ot_wp.py
+  snippet: 'drive_col = "drive" if "drive" in df.columns else "fixed_drive"'
+  mutant: 'drive_col = "fixed_drive" if "fixed_drive" in df.columns else "drive"'
+  test: tests/nfl/test_nfl_ot_wp.py::test_overtime_wp_matches_nflverse
+  expected: kill
+  note: nflfastR's possession number reads drive; fixed_drive gives a wrong overtime wp on 2015_06_DEN_CLE.
+
+- id: ep-ot-air-two-point-null-flag
+  group: nflverse-pbp-columns
+  finding: nfl-model-pbp-columns
+  file: sportsdataverse/nfl/ep_wp.py
+  snippet: '.then(pl.when(two_pt.fill_null(False)).then(None).otherwise(pl.col(col)))'
+  mutant: '.then(_r_ifelse(two_pt, None, pl.col(col)))'
+  test: tests/nfl/test_nfl_ot_wp.py::test_overtime_pass_with_a_null_two_point_flag_keeps_its_air_wpa
+  expected: kill
+  note: nflfastR blanks overtime passes only where two_point_attempt == 1; a null flag keeps the value.
+
 - id: ep-ot-air-turnover-loses
   group: nflverse-pbp-columns
   finding: nfl-model-pbp-columns

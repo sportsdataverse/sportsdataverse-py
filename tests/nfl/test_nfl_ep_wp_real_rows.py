@@ -99,7 +99,7 @@ def kickoff_scored(kickoff_rows: pl.DataFrame) -> pl.DataFrame:
     """Re-score the fixture exactly as ``enrich_nfl_pbp`` does for kickoff rows."""
     substituted = _apply_feature_substitution(kickoff_rows)
     ep = calculate_expected_points(substituted)
-    wp = calculate_win_probability(_add_wp_aux(substituted))
+    wp = calculate_win_probability(_add_wp_aux(substituted), overtime=False)
     return kickoff_rows.with_columns(
         substituted["yardline_100"].alias("substituted_yardline_100"),
         ep["ep"].alias("sdv_ep"),

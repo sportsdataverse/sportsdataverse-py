@@ -10,9 +10,12 @@ regimes). sdv-py ships the two boosters and the solved tables (``models/ot_wp_*`
 What is pinned
 --------------
 * the rule key and season type of a game, as nflfastR's own tests expect them;
-* ``wp`` / ``vegas_wp`` / ``air_wpa`` / ``yac_wpa`` on 25 real overtimes from 2010 to 2025
+* ``wp`` / ``vegas_wp`` / ``air_wpa`` / ``yac_wpa`` on 28 real overtimes from 2010 to 2025
   (``overtime_wp_rows.parquet``, live nflverse values, every rule key), to 1e-6, and the same through
-  ``enrich_nfl_pbp`` on five whole games (``overtime_games.parquet``);
+  ``enrich_nfl_pbp`` on five whole games (``overtime_games.parquet``), and through
+  ``calculate_win_probability`` on every overtime snap;
+* nflfastR's own values of 12 constructed states (``overtime_states_oracle.csv``) for the branches
+  no live play reaches;
 * a no-op overlay fails the parity gate;
 * regulation rows are untouched, row order is kept, and a frame without a model input or outside
   the NFL gets null overtime WP rather than a wrong number.
@@ -29,11 +32,12 @@ import polars as pl
 import pytest
 
 from sportsdataverse.nfl import _ot_wp, ep_wp
-from sportsdataverse.nfl.ep_wp import enrich_nfl_pbp
+from sportsdataverse.nfl.ep_wp import calculate_win_probability, enrich_nfl_pbp
 
 _FIXTURES = Path(__file__).resolve().parents[1] / "fixtures" / "nfl_ep_wp"
 _LIVE = _FIXTURES / "overtime_wp_rows.parquet"
 _GAMES = _FIXTURES / "overtime_games.parquet"
+_STATES = _FIXTURES / "overtime_states_oracle.csv"
 _TOL = 1e-6
 
 
@@ -122,14 +126,14 @@ def test_fixture_covers_every_rule(live):
     post = (live["season_type"] == "POST").to_numpy()
     keys = {k.rsplit("|", 1)[0] for k in _ot_wp._ot_rule_key(season, post)}
     assert keys == {"SD|900", "MSD|900", "MSD|600", "BOTH|600", "BOTH|900"}
-    assert live["game_id"].n_unique() == 25
+    assert live["game_id"].n_unique() == 28
     assert live.filter(pl.col("two_point_attempt") == 1).height >= 3
 
 
 def test_overtime_wp_matches_nflverse(live):
     wp, vegas = _ot_wp.ot_win_probability(live)
     valued = ~np.isnan(wp)
-    assert valued.sum() >= 430
+    assert valued.sum() >= 470
     assert (np.isnan(vegas) == ~valued).all()
     for got, col in ((wp, "wp"), (vegas, "vegas_wp")):
         exp = _f64(live[col])
@@ -153,6 +157,64 @@ def test_answering_two_point_try_wins_if_made(live):
     np.testing.assert_allclose(vegas[tries], _f64(live.filter(pl.Series(tries))["vegas_wp"]), atol=_TOL)
 
 
+def test_possession_number_reads_drive_not_fixed_drive(live):
+    """nflfastR adds wp before fixed_drive exists, so its possession number reads ``drive``; on 2015_06_DEN_CLE
+    the two columns differ on valued overtime rows, and only ``drive`` reproduces nflverse."""
+    game = live.filter(pl.col("game_id") == "2015_06_DEN_CLE")
+    assert (game["drive"] != game["fixed_drive"]).any()
+    exp = _f64(game["wp"])
+    assert _max_diff(_ot_wp.ot_win_probability(game)[0], exp) < _TOL
+    swapped = game.with_columns(drive=pl.col("fixed_drive"))
+    assert _max_diff(_ot_wp.ot_win_probability(swapped)[0], exp) > 0.01
+    # without drive, fixed_drive is the fallback
+    assert not np.isnan(_ot_wp.ot_win_probability(game.drop("drive"))[0]).all()
+
+
+def test_constructed_states_match_nflfastr():
+    """12 states for the branches no live play in the fixture reaches (a touchdown that leaves the team down
+    one, a tying kick on the second possession, must-score, the kick options, the postseason clock, the
+    spread clamp, a kickoff), against nflfastR's own ot_wp_states() (record_overtime_states_oracle.R)."""
+    if not _STATES.exists():  # pragma: no cover - fixtures ship with the repo
+        pytest.skip(f"missing fixture {_STATES}")
+    states = pl.read_csv(_STATES, null_values="NA")
+    st = {
+        "season": _f64(states["season"]),
+        "post": (states["season_type"] == "POST").to_numpy(),
+        "kind": np.array(states["kind"].to_list(), dtype=object),
+        **{c: _f64(states[c]) for c in ("yardline_100", "down", "ydstogo", "secs", "d", "spread", "phase")},
+        "p_make": _f64(states["p_make"]),
+        "p_fg": _f64(states["p_fg"]),
+    }
+    assert states.height == 12
+    np.testing.assert_allclose(_ot_wp._ot_wp_states(st, use_spread=False), _f64(states["r_wp"]), atol=1e-12)
+    np.testing.assert_allclose(_ot_wp._ot_wp_states(st, use_spread=True), _f64(states["r_vegas_wp"]), atol=1e-12)
+
+
+def test_calculator_values_overtime_snaps_like_nflverse(live):
+    """calculate_win_probability values every overtime snap with the overtime model (nflfastR's
+    calculate_ot_win_probability); rows without a down or a team get null."""
+    snap = (live["down"].is_not_null() & live["posteam"].is_not_null()).to_numpy()
+    out = calculate_win_probability(live)
+    for col in ("wp", "vegas_wp"):
+        got = _f64(out[col])
+        assert not np.isnan(got[snap]).any(), col
+        assert np.isnan(got[~snap]).all(), col
+        assert _max_diff(got, _f64(live[col])) < _TOL, col
+    # a supplied possession number stands in for the drives
+    phase = _ot_wp.ot_possession_number(live)
+    supplied = calculate_win_probability(live.drop("drive", "fixed_drive").with_columns(ot_possession=pl.Series(phase)))
+    assert _max_diff(_f64(supplied["wp"]), _f64(live["wp"])) < _TOL
+    with pytest.warns(RuntimeWarning, match="without a possession number"):
+        none = calculate_win_probability(live.drop("drive", "fixed_drive"))
+    assert np.isnan(_f64(none["wp"])).all()
+    with pytest.raises(ValueError, match="season"):
+        _ot_wp.ot_calculator_win_probability(live.drop("season"))
+    # overtime=False keeps the regulation boosters on every row
+    reg = calculate_win_probability(live.drop("drive", "fixed_drive"), overtime=False)
+    assert reg["wp"].null_count() == 0
+    assert _max_diff(_f64(reg["wp"]), _f64(live["wp"])) > 0.01
+
+
 def test_overlay_writes_nflverse_values_and_bites(live, monkeypatch):
     src = live.with_columns(wp=pl.lit(0.5), vegas_wp=pl.lit(0.5))
     out = ep_wp._apply_ot_wp_overlay(src)
@@ -170,7 +232,7 @@ def test_overtime_air_and_yac_wpa_match_nflverse(live):
     """Overtime passes take the overtime model's value of the state the ball reaches (``add_ot_air_wp``)."""
     out = ep_wp._derive_air_yac_wpa(live.rename({"air_wpa": "nv_air_wpa", "yac_wpa": "nv_yac_wpa"}))
     passes = out.filter(pl.col("air_yards").is_not_null() & (pl.col("play_type") == "pass"))
-    assert passes.height >= 190
+    assert passes.height >= 205
     for col in ("air_wpa", "yac_wpa"):
         got, exp = _f64(passes[col]), _f64(passes[f"nv_{col}"])
         assert (np.isnan(got) == np.isnan(exp)).all(), col
@@ -180,6 +242,19 @@ def test_overtime_air_and_yac_wpa_match_nflverse(live):
     assert to.height == 5
     assert ((to["nv_air_wpa"] + to["wp"]).abs() < 1e-12).sum() >= 1  # air WP 0: the trailing team turned it over
     assert passes.filter((pl.col("game_seconds_remaining") < 6) & (pl.col("season_type") == "REG")).height >= 2
+
+
+def test_overtime_pass_with_a_null_two_point_flag_keeps_its_air_wpa(live):
+    """nflfastR blanks overtime passes only at which(two_point_attempt == 1), so a null flag keeps the value
+    there; in regulation fifelse() turns a null flag into NA."""
+    passes = live.filter(pl.col("air_yards").is_not_null() & (pl.col("play_type") == "pass")).head(20)
+    nulled = passes.with_columns(two_point_attempt=pl.lit(None, dtype=pl.Float64))
+    ot = ep_wp._derive_air_yac_wpa(nulled)
+    assert ot["air_wpa"].null_count() == 0
+    np.testing.assert_allclose(_f64(ot["air_wpa"]), _f64(passes["air_wpa"]), atol=_TOL)
+    reg = ep_wp._derive_air_yac_wpa(nulled.with_columns(qtr=pl.lit(4, dtype=passes["qtr"].dtype)))
+    zero_yac = (reg["penalty"] == 0) & (reg["yards_after_catch"] == 0) & (reg["complete_pass"] == 1)
+    assert reg.filter(~zero_yac.fill_null(False))["air_wpa"].null_count() == int((~zero_yac.fill_null(False)).sum())
 
 
 def test_overtime_air_wp_without_the_overtime_inputs_is_null(live):

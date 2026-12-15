@@ -8,7 +8,7 @@ description: "NFL — additional Python functions — Models and calculators: ca
 
 ### calculate_win_probability {#calculate_win_probability}
 
-`calculate_win_probability(pbp_data: 'pl.DataFrame', *, return_as_pandas: 'bool' = False) -> "Union[pl.DataFrame, 'pd.DataFrame']"`
+`calculate_win_probability(pbp_data: 'pl.DataFrame', *, overtime: 'bool' = True, return_as_pandas: 'bool' = False) -> "Union[pl.DataFrame, 'pd.DataFrame']"`
 
 Compute win probability for provided plays.
 
@@ -18,11 +18,19 @@ non-null, and falls back to the naive model (`wp_naive.ubj`) for plays
 with a missing spread line.  Drops and recomputes any existing `wp` /
 `vegas_wp` columns.
 
+Overtime rows (`qtr > 4`) are valued by nflfastR's overtime model, as a snap
+(`sportsdataverse.nfl._ot_wp.ot_calculator_win_probability`). Their possession
+number (1, 2, or 3 for later possessions) is read from an `ot_possession` column, or
+derived from `game_id` and `drive`; an overtime row without one gets null and a
+`RuntimeWarning`. `season_type` (`"REG"` / `"POST"`, else read from the week in
+`game_id`) and `roof` are optional.
+
 **Parameters**
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `pbp_data` | `DataFrame` |  | Play-by-play DataFrame. Required: all EP columns plus `score_differential`, `game_seconds_remaining`, `spread_line`, `receive_2h_ko`. |
+| `pbp_data` | `DataFrame` |  | Play-by-play DataFrame. Required: all EP columns plus `score_differential`, `game_seconds_remaining`, `spread_line`, `receive_2h_ko`; overtime rows also need `season`. |
+| `overtime` | `bool` | `True` | When `True` (the default), value `qtr > 4` rows with the overtime model, as nflfastR 7.0 does. `False` scores every row with the regulation boosters (the behavior before nflfastR 7.0). |
 | `return_as_pandas` | `bool` | `False` | When `True`, return a `pandas.DataFrame`. |
 
 **Returns**
@@ -421,6 +429,12 @@ DataFrame with the original columns plus: `wp` (naive WP) and `vegas_wp` (spread
 | `Diff_Time_Ratio` | Float64 |  |
 | `wp` | Float64 | Estimated win probability for the posteam given the current situation at the start of the given play. |
 | `vegas_wp` | Float64 | Estimated win probability for the posteam given the current situation at the start of the given play, incorporating pre-game Vegas line. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | `overtime` is on and the frame has overtime rows but no `season` column. |
 
 **Example**
 

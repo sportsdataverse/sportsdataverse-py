@@ -370,7 +370,9 @@ def ot_possession_number(df: pl.DataFrame) -> np.ndarray:
     change possession; rows without a team (timeouts, end of period) don't either.
     """
     n = df.height
-    drive_col = "fixed_drive" if "fixed_drive" in df.columns else "drive"
+    # nflfastR adds wp before fixed_drive exists, so its possession number reads ``drive``; the two
+    # differ on some published games (2015_06_DEN_CLE), so ``fixed_drive`` is only the fallback
+    drive_col = "drive" if "drive" in df.columns else "fixed_drive"
     dr = df[drive_col].cast(pl.Float64).to_numpy().copy()
     ot = (df["qtr"].cast(pl.Float64) > 4).fill_null(False).to_numpy()
     is_kick = (
@@ -547,7 +549,12 @@ def _not_null(df: pl.DataFrame, col: str) -> pl.Expr:
 
 
 def _try_kinds(df: pl.DataFrame) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """The kickoff, one point try and two point try rows as ``add_wp_variables`` finds them."""
+    """The kickoff, one point try and two point try rows as ``add_wp_variables`` finds them.
+
+    While scoring WP nflfastR briefly sets ``kickoff_attempt = 1`` on the row before a re-kicked
+    kickoff (``helper_add_nflscrapr_mutations.R``) and restores it afterward; the published flag,
+    which is what this reads, is the restored one. No 2001-2025 overtime row is affected.
+    """
     kick_att = (
         pl.col("kickoff_attempt").cast(pl.Float64)
         if "kickoff_attempt" in df.columns
@@ -721,10 +728,99 @@ def ot_air_wp(pass_df: pl.DataFrame, phase: np.ndarray, pass_time: float) -> np.
 
 
 def _is_post(df: pl.DataFrame, season: np.ndarray) -> np.ndarray:
-    """Postseason rows: the ``season_type`` column, else the week in ``game_id`` (``ot_season_type()``)."""
+    """Postseason rows: the ``season_type`` column, else the week in ``game_id`` (``ot_season_type()``).
+
+    nflfastR's pbp path reads only the ``game_id`` week; the column comes first here (as in nflfastR's
+    calculator) because a frame's ids need not be nflverse ``game_id`` strings. On nflverse pbp the two agree.
+    """
     if "season_type" in df.columns:
         return (df["season_type"].cast(pl.Utf8).str.to_uppercase() == "POST").fill_null(False).to_numpy()
     return _ot_season_type(df["game_id"], season) == "POST"
+
+
+def ot_calculator_win_probability(df: pl.DataFrame) -> Optional[tuple[np.ndarray, np.ndarray, np.ndarray]]:
+    """Overtime rows of ``calculate_win_probability()`` (``calculate_ot_win_probability()``).
+
+    Every overtime row is valued as a snap; there is no kickoff or try detection here (that is
+    :func:`ot_win_probability`, the full-pbp path). The possession number comes from an
+    ``ot_possession`` column, else from the drives (``game_id`` and ``drive``); the season type
+    from ``season_type``, else from the week in ``game_id``, else regular season. ``vegas_wp``
+    uses ``spread_line`` from the team with the ball.
+
+    Args:
+        df: The calculator's frame.
+
+    Returns:
+        ``None`` without overtime rows, else ``(rows, wp, vegas_wp)``: the overtime row indices
+        and their values, NaN where a row has no state to value.
+
+    Raises:
+        ValueError: The frame has overtime rows but no ``season`` column.
+    """
+    if "qtr" not in df.columns:
+        return None
+    with np.errstate(invalid="ignore"):
+        rows = np.flatnonzero(_f64(df, "qtr") > 4)
+    if rows.size == 0:
+        return None
+    if "season" not in df.columns:
+        raise ValueError("calculate_win_probability needs a season column to value overtime rows.")
+    n = rows.size
+    season = _f64(df, "season")[rows]
+    if "season_type" in df.columns:
+        post = (df["season_type"].cast(pl.Utf8).str.to_uppercase() == "POST").fill_null(False).to_numpy()[rows]
+    elif "game_id" in df.columns:
+        post = _ot_season_type(df["game_id"], _f64(df, "season"))[rows] == "POST"
+    else:
+        post = np.zeros(n, dtype=bool)
+    if "ot_possession" in df.columns:
+        phase = _f64(df, "ot_possession")[rows]
+    elif "game_id" in df.columns and "drive" in df.columns:
+        phase = ot_possession_number(df)[rows]
+    else:
+        phase = np.full(n, np.nan)
+    down = _f64(df, "down")[rows]
+    has_team = df["posteam"].is_not_null().to_numpy()[rows] if "posteam" in df.columns else np.zeros(n, dtype=bool)
+    no_poss = np.isnan(phase) & ~np.isnan(down) & has_team
+    if no_poss.any():
+        warnings.warn(
+            f"Can't value {int(no_poss.sum())} overtime row(s) without a possession number; add an "
+            "ot_possession column (1, 2 or 3 for later possessions).",
+            RuntimeWarning,
+            stacklevel=3,
+        )
+    roof = df["roof"].cast(pl.Utf8).to_list() if "roof" in df.columns else [None] * df.height
+    yardline = _f64(df, "yardline_100")[rows]
+    if "spread_line" in df.columns and "posteam" in df.columns and "home_team" in df.columns:
+        home = (df["posteam"].cast(pl.Utf8) == df["home_team"].cast(pl.Utf8)).to_numpy()[rows]
+        spread_line = _f64(df, "spread_line")[rows]
+        spread = np.where(has_team, np.where(home, spread_line, -spread_line), np.nan)
+    else:
+        spread = np.full(n, np.nan)
+    st = {
+        "season": season,
+        "post": post,
+        "kind": np.where(~np.isnan(down) & has_team, "scrimmage", None).astype(object),
+        "yardline_100": yardline,
+        "down": down,
+        "ydstogo": _f64(df, "ydstogo")[rows],
+        "secs": _f64(df, "game_seconds_remaining")[rows],
+        "d": _f64(df, "score_differential")[rows],
+        "spread": spread,
+        "phase": phase,
+        "p_make": np.full(n, np.nan),
+        "p_fg": fg_make_prob(season, [roof[i] for i in rows], yardline),
+    }
+    wp = np.full(n, np.nan)
+    vegas = np.full(n, np.nan)
+    ok = np.flatnonzero(
+        (st["kind"] != None) & ~np.isnan(phase) & ~np.isnan(st["d"]) & ~np.isnan(st["secs"])  # noqa: E711
+    )
+    if ok.size:
+        sub = {k: v[ok] for k, v in st.items()}
+        wp[ok] = _ot_wp_states(sub, use_spread=False)
+        vegas[ok] = _ot_wp_states(sub, use_spread=True)
+    return rows, wp, vegas
 
 
 def missing_ot_inputs(df: pl.DataFrame) -> list[str]:

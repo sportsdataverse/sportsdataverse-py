@@ -23,13 +23,14 @@ import polars as pl
 
 from sportsdataverse.nfl import load_nfl_pbp
 
-SEASONS = (2010, 2011, 2014, 2017, 2019, 2020, 2021, 2022, 2023, 2024, 2025)
+SEASONS = (2010, 2011, 2014, 2015, 2017, 2019, 2020, 2021, 2022, 2023, 2024, 2025)
 # the 2025 both-possess overtimes with an answering two-point try, every 2019-2025 overtime 4th-down throw short
 # of the line to gain (a turnover on downs; trailing on the second possession loses), a throw at the gun of a
-# regular-season overtime and an end-zone throw in the postseason
+# regular-season overtime, an end-zone throw in the postseason, and a game whose drive and fixed_drive differ
+# on a valued overtime row (nflfastR's possession number reads drive)
 EXTRA_GAMES = (
     "2025_09_JAX_LV", "2025_13_DEN_WAS", "2025_16_LA_SEA", "2020_05_LAC_NO", "2021_18_PIT_BAL", "2022_09_TEN_KC",
-    "2024_18_JAX_IND", "2022_01_IND_HOU", "2019_18_MIN_NO",
+    "2024_18_JAX_IND", "2022_01_IND_HOU", "2019_18_MIN_NO", "2015_06_DEN_CLE",
 )  # fmt: skip
 KEEP = (
     "game_id", "play_id", "season", "season_type", "week", "qtr", "drive", "fixed_drive", "posteam", "defteam",
