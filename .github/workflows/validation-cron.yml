@@ -400,6 +400,10 @@ jobs:
       # as the datasets above and a gated run_skipped WARN when a clone fails.
       # -----------------------------------------------------------------------
       - name: Validate -raw captures
+        # always(): a failed earlier step must not skip this one, or the
+        # aggregator would find no findings_<source>.json and read the -raw
+        # sources as clean.
+        if: always()
         env:
           SDV_VALIDATION_RAW_ROOT: ${{ github.workspace }}/validation-raw
         run: |
