@@ -185,6 +185,9 @@ _ATHLETE_ID_RE = re.compile(r"/id/(\d+)")
 _HEADSHOT_ID_RE = re.compile(r"/(\d+)\.png")
 
 
+#: The largest value an ``Int64`` column holds; a bigger id cannot be kept and reads as null.
+_INT64_MAX = 2**63 - 1
+
 #: An integer id as ESPN writes one: no leading zero ("007" is not the id 7), optional minus.
 _INTEGER_ID = re.compile(r"-?(?:0|[1-9]\d*)")
 
@@ -195,19 +198,23 @@ def _as_id(value: Any, field: str, outcome: str = "read as null") -> Optional[in
     A numeric string (ESPN's injury ids are negative: ``"-1975351"``) and an int are read as
     they are; a float id is kept only when it is integral, so ``123.0`` is ``123`` and never
     ``"123.0"``. A missing or blank id is ``None``. Anything else -- text, ``12.5``, a
-    zero-padded ``"007"`` (reading it as 7 would change the id), a ``bool`` -- is ``None`` with a
+    zero-padded ``"007"`` (reading it as 7 would change the id), a ``bool``, an id past the
+    ``Int64`` range -- is ``None`` with a
     :class:`~sportsdataverse.errors.SchemaDriftWarning` naming ``field`` and the value (R981-4):
     the column is ``Int64``, so the value cannot be kept, and an append-only snapshot must not
     lose it silently. ``outcome`` is what the warning says happens next (R981-10).
     """
     if value is None or (isinstance(value, str) and not value.strip()):
         return None
+    number: Optional[int] = None
     if isinstance(value, str) and _INTEGER_ID.fullmatch(value.strip()):
-        return int(value.strip())
-    if isinstance(value, int) and not isinstance(value, bool):
-        return value
-    if isinstance(value, float) and value.is_integer():
-        return int(value)
+        number = int(value.strip())
+    elif isinstance(value, int) and not isinstance(value, bool):
+        number = value
+    elif isinstance(value, float) and value.is_integer():
+        number = int(value)
+    if number is not None and -_INT64_MAX - 1 <= number <= _INT64_MAX:
+        return number
     warnings.warn(
         f"ESPN snapshot id {field}: {value!r} is not an integer id; {outcome}",
         SchemaDriftWarning,
@@ -486,11 +493,12 @@ DEPTHCHART_SNAPSHOT_SCHEMA: Dict[str, Any] = {
 
 
 def _as_int(value: Any) -> Optional[int]:
-    """Coerce to ``int``, or ``None`` -- never a partially-parsed number."""
+    """Coerce to ``int``, or ``None`` -- never a partially-parsed number, nor one past ``Int64``."""
     try:
-        return int(str(value).strip())
+        number = int(str(value).strip())
     except (TypeError, ValueError):
         return None
+    return number if -_INT64_MAX - 1 <= number <= _INT64_MAX else None
 
 
 def parse_depthchart_snapshot(
@@ -856,9 +864,9 @@ _CORE = "https://sports.core.api.espn.com/v2/sports"
 #: 2026-12-15: ``nfl`` 2,565 rows (page 1 of 500 spans 2026-11-04..12-14, 40 days), ``nhl``
 #: 1,673 (page 1: 65 days), ``mlb`` 3,527 (page 1: 97 days), ``nba`` 456 and ``wnba`` 126 (one
 #: page each). ``cfb``, ``mbb`` and ``wbb`` answer 200 with ``count: 0`` -- ESPN keeps no
-#: college transactions -- so they are left out. Page 1 usually spans weeks; on a busy day (an
-#: NFL cutdown runs to ~1,200 moves) :func:`espn_transactions_snapshot` reads further pages
-#: (``page=2`` verified 2026-12-15) until it reaches the day before ``as_of_date``.
+#: college transactions -- so they are left out. Page 1 usually spans weeks; on a day busy
+#: enough to fill it :func:`espn_transactions_snapshot` reads further pages (``page=2`` verified
+#: 2026-12-15) until it reaches the day before ``as_of_date``.
 #: :data:`TRANSACTION_SNAPSHOT_SCHEMA`'s ``transaction_key`` dedupes the overlap between days.
 ESPN_TRANSACTION_LEAGUES: tuple[str, ...] = ("nfl", "nba", "wnba", "nhl", "mlb")
 
@@ -891,7 +899,6 @@ _SCOREBOARD_PARAMS: Dict[str, Dict[str, Any]] = {
     "mbb": {"groups": 50, "limit": 1000},
     "wbb": {"groups": 50, "limit": 1000},
 }
-ESPN_EVENT_ODDS_LEAGUES: tuple[str, ...] = ("nfl", "nba", "wnba", "nhl", "mlb", "cfb", "mbb", "wbb")
 
 #: Yahoo's league key for each league slug (``nfl.t.22``, ``ncaab.g.<id>``).
 _YAHOO_LEAGUES: Dict[str, str] = {
@@ -918,9 +925,13 @@ _YAHOO_ESPN_TEAM_IDENTITY: Dict[str, frozenset[int]] = {
 
 _UTC = pl.Datetime("us", "UTC")
 
-#: One row per transaction on the league feed. ``transaction_key`` is a sha1 of
-#: ``transaction_date|team_id|description`` as ESPN wrote them: the same transaction seen on
-#: consecutive days has the same key, so the ledger dedupes on it across ``as_of_date``.
+#: One row per feed entry. ESPN files ONE entry per team per day and bundles that day's moves
+#: in its ``description`` (on 2026-12-15 no (date, team) pair repeated in 2,082 rows across the
+#: five leagues, and 280 of 500 NFL descriptions list several moves). ``transaction_key`` is
+#: therefore a sha1 of ``transaction_date|team_id`` as ESPN wrote them, not of the description:
+#: when ESPN adds a move to a day's entry the key stays, and the row with the latest
+#: ``as_of_date`` carries the complete description. ``season`` is the season the feed is filed
+#: under (the NBA feed says 2027 for rows back to 2026-01-02), not each row's own season.
 TRANSACTION_SNAPSHOT_SCHEMA: Dict[str, Any] = {
     "as_of_date": pl.Date,
     "league": pl.Utf8,
@@ -934,7 +945,7 @@ TRANSACTION_SNAPSHOT_SCHEMA: Dict[str, Any] = {
 }
 
 #: One row per head coach a league lists for a season. ``team_id`` is parsed from the coach's
-#: ``team.$ref``; ``experience`` is null where ESPN omits it (college coaches, 2026-12-15).
+#: ``team.$ref``; ``experience`` is null where ESPN omits it (the MBB coach object captured on 2026-12-15).
 COACH_SNAPSHOT_SCHEMA: Dict[str, Any] = {
     "as_of_date": pl.Date,
     "league": pl.Utf8,
@@ -966,10 +977,11 @@ FUTURES_SNAPSHOT_SCHEMA: Dict[str, Any] = {
 #: One row per (event, provider) price. ``spread`` and ``over_under`` are ESPN's headline numbers;
 #: the ``*_open`` / ``*_close`` columns read the moneyline, the home point-spread line and the total
 #: line (and their prices) where ESPN publishes them. ``home_spread_*`` is the home side's line
-#: (``+4.5`` -> ``4.5``); ``total_*`` is the over line (``o224.5`` -> ``224.5``). Before the event
-#: starts ESPN's ``close`` holds the CURRENT line, not a closing one (NFL 401873124 on 2026-12-15,
-#: state ``pre``: home spread open -2.5, ``close`` +10.5); it is the closing line only on a
-#: capture taken at or after the start.
+#: (``+4.5`` -> ``4.5``); ``total_*`` is the over line (``o224.5`` -> ``224.5``). ESPN's ``close``
+#: is the line at capture time, not a closing line (NFL 401873124 on 2026-12-15, state ``pre``:
+#: home spread open -2.5, ``close`` +10.5), and a final event carries no odds at all (15 of 15
+#: NFL and 4 of 4 MBB finals that day), so the closing line is whatever the last capture before
+#: the start saw.
 EVENT_ODDS_SNAPSHOT_SCHEMA: Dict[str, Any] = {
     "as_of_date": pl.Date,
     "league": pl.Utf8,
@@ -1086,7 +1098,8 @@ def _ref_id(value: Any, kind: str) -> Optional[int]:
     """The id after ``/{kind}/`` in a Core v2 ``$ref`` (a ``{"$ref": url}`` object or the url itself)."""
     url = value.get("$ref") if isinstance(value, Mapping) else value
     match = re.search(rf"/{kind}/(\d+)(?:[/?]|$)", url) if isinstance(url, str) else None
-    return int(match.group(1)) if match else None
+    number = int(match.group(1)) if match else None
+    return number if number is not None and number <= _INT64_MAX else None
 
 
 def _american(value: Any) -> Optional[int]:
@@ -1096,14 +1109,15 @@ def _american(value: Any) -> Optional[int]:
     ``+100``. A value inside (-100, 100), or past +/-1,000,000 (no book quotes it, and it could
     overflow the ``Int64`` column), is not an American price and reads as ``None``.
     """
+    text = value.strip() if isinstance(value, str) else None
     if isinstance(value, bool):
         return None
     if isinstance(value, int):
         number = value
-    elif isinstance(value, str) and value.strip().upper() in ("EVEN", "EV"):
+    elif text is not None and text.upper() in ("EVEN", "EV"):
         return 100
-    elif isinstance(value, str) and _AMERICAN.fullmatch(value.strip()):
-        number = int(value.strip())
+    elif text is not None and _AMERICAN.fullmatch(text):
+        number = int(text)
     else:
         return None
     return number if 100 <= abs(number) <= 1_000_000 else None
@@ -1271,7 +1285,7 @@ def parse_transactions_snapshot(
                 "team_abbreviation": _text(team, "abbreviation"),
                 "team_display_name": _text(team, "displayName"),
                 "description": description,
-                "transaction_key": _key(when, team_id, description),
+                "transaction_key": _key(when, team_id),
             }
         )
     df = pl.DataFrame(rows, schema=TRANSACTION_SNAPSHOT_SCHEMA)
@@ -1287,20 +1301,25 @@ def espn_transactions_snapshot(
 ) -> Any:
     """Fetch the league ``transactions`` feed (500 rows a page) for one or more leagues.
 
-    Usually one request per league: page 1 spans weeks (NFL 40 days on 2026-12-15). When page 1
-    is full and its oldest row is not yet older than the day before ``as_of_date`` (an NFL
-    cutdown day runs to ~1,200 moves), the next page is read too, up to the feed's
-    ``pageCount``, so a daily snapshot misses no row. Requests are sequential, ``request_delay``
-    apart. The overlap between days (and pages) is deduped on ``transaction_key``.
+    Usually one request per league: page 1 spans weeks (NFL 40 days on 2026-12-15). While a
+    page's oldest row is not yet older than the day before ``as_of_date`` and the feed's
+    ``pageIndex`` is below its ``pageCount``, the next page is read too, so a daily snapshot
+    misses no row. Requests (leagues and pages) are sequential, ``request_delay`` apart. A
+    failed later page keeps the pages already read, with a warning. Pages that overlap are
+    deduped on ``transaction_key`` and ``description``.
 
     Args:
         leagues: One league slug or a sequence; defaults to :data:`ESPN_TRANSACTION_LEAGUES`.
         as_of_date: Observation date stamped on every row; defaults to today (UTC).
-        request_delay: Seconds to sleep between league requests.
+        request_delay: Seconds to sleep between requests (leagues and pages).
         return_as_pandas: Return a pandas DataFrame instead of polars.
 
     Returns:
         One frame with :data:`TRANSACTION_SNAPSHOT_SCHEMA`'s columns, long over league.
+
+    Warns:
+        UserWarning: A later page failed, or a page that needed a successor had no
+            ``pageIndex`` / ``pageCount``, or a ``pageIndex`` that did not advance.
 
     Raises:
         ValueError: If a league slug is not one ESPN snapshots know (before any request).
@@ -1327,27 +1346,42 @@ def espn_transactions_snapshot(
 
     def _one(slug: str) -> pl.DataFrame:
         sport, path = paths[slug]
-        pages: list[pl.DataFrame] = []
-        page = 1
+        url = f"{_SITE}/{sport}/{path}/transactions"
+        # page 1 is the request verified with no page argument; page=2.. verified 2026-12-15
+        raw = _get(url, params={"limit": _TRANSACTION_PAGE})
+        pages = [parse_transactions_snapshot(raw, league=slug, as_of_date=stamp)]
         while True:
-            # page 1 is the request verified with no page argument; page=2.. verified 2026-12-15
-            params = {"limit": _TRANSACTION_PAGE} if page == 1 else {"limit": _TRANSACTION_PAGE, "page": page}
-            raw = _get(f"{_SITE}/{sport}/{path}/transactions", params=params)
-            df = parse_transactions_snapshot(raw, league=slug, as_of_date=stamp)
-            pages.append(df)
-            oldest = df["transaction_date"].min()
-            page_count = _as_int(_mapping(raw).get("pageCount")) or 1
-            if (
-                df.height < _TRANSACTION_PAGE
-                or page >= page_count
-                or oldest is None
-                or oldest.date() < stamp - timedelta(days=1)
-            ):
+            oldest = pages[-1]["transaction_date"].min()
+            if oldest is None or oldest.date() < stamp - timedelta(days=1):
+                break  # this page already reaches past yesterday (or is empty)
+            index, count = (_as_int(_mapping(raw).get(k)) for k in ("pageIndex", "pageCount"))
+            if index is None or count is None or index != len(pages):
+                # no page count, or a page index that did not advance (ESPN ignoring ``page``
+                # would otherwise loop forever): stop, and say the last day may be incomplete
+                warnings.warn(
+                    f"espn_transactions_snapshot({slug}): page {len(pages)} is still recent but its "
+                    f"pageIndex/pageCount ({index}/{count}) cannot say whether page {len(pages) + 1} "
+                    "exists; older rows of the last day may be missing",
+                    stacklevel=2,
+                )
                 break
-            page += 1
+            if index >= count:
+                break
             if request_delay > 0:
                 time.sleep(request_delay)
-        return pl.concat(pages, how="vertical").unique(subset=["transaction_key"], keep="first", maintain_order=True)
+            try:
+                raw = _get(url, params={"limit": _TRANSACTION_PAGE, "page": index + 1})
+            except (AssetFetchError, NoDataError) as exc:
+                warnings.warn(
+                    f"espn_transactions_snapshot({slug}): page {index + 1} of {count} failed; keeping "
+                    f"the {len(pages)} read. Error: {exc}",
+                    stacklevel=2,
+                )
+                break
+            pages.append(parse_transactions_snapshot(raw, league=slug, as_of_date=stamp))
+        return pl.concat(pages, how="vertical").unique(
+            subset=["transaction_key", "description"], keep="first", maintain_order=True
+        )
 
     frames = _gather(slugs, _one, request_delay=request_delay, label="espn_transactions_snapshot")
     return _frame(frames, TRANSACTION_SNAPSHOT_SCHEMA, return_as_pandas)
@@ -1702,7 +1736,7 @@ def espn_event_odds_snapshot(
     ESPN rejected the ``dates=YYYYMMDD-YYYYMMDD`` range with HTTP 400 for every league on
     2026-12-15, so each date is one request: ``len(leagues) * (days + 1)`` requests in all
     (64 for all eight leagues at the default), sequential and ``request_delay`` apart. The
-    default eight-day window always reaches the next NFL week. An event listed on two dates is
+    default eight-day window reaches the next NFL game week in season. An event listed on two dates is
     kept once per provider.
 
     Args:
@@ -1745,12 +1779,14 @@ def espn_event_odds_snapshot(
     # tomorrow while tonight's games are still on today's Eastern date
     first = start_date or datetime.now(ZoneInfo("America/New_York")).date()
     paths = {slug: _espn_path(slug, "espn_event_odds_snapshot", ESPN_EVENT_ODDS_LEAGUES) for slug in slugs}
-    keys = [(slug, first + timedelta(days=offset)) for slug in slugs for offset in range(days + 1)]
+    keys = [
+        f"{slug}:{(first + timedelta(days=offset)).strftime('%Y%m%d')}" for slug in slugs for offset in range(days + 1)
+    ]
 
-    def _one(key: tuple[str, date]) -> pl.DataFrame:
-        slug, day = key
+    def _one(key: str) -> pl.DataFrame:
+        slug, day = key.split(":")
         sport, path = paths[slug]
-        params = {"dates": day.strftime("%Y%m%d"), **_SCOREBOARD_PARAMS.get(slug, {})}
+        params = {"dates": day, **_SCOREBOARD_PARAMS.get(slug, {})}
         raw = _get(f"{_SITE}/{sport}/{path}/scoreboard", params=params)
         return parse_event_odds_snapshot(raw, league=slug, as_of_date=stamp)
 
@@ -1890,12 +1926,14 @@ def yahoo_injuries_snapshot(
 
 
 def _as_float(value: Any) -> Optional[float]:
-    if isinstance(value, bool):
+    """A finite float, else ``None`` (a bool, text, ``inf`` / ``nan`` or an overflow)."""
+    if isinstance(value, bool) or value is None:
         return None
     try:
-        return float(value) if value is not None else None
-    except (TypeError, ValueError):
+        number = float(value)
+    except (TypeError, ValueError, OverflowError):
         return None
+    return number if math.isfinite(number) else None
 
 
 def parse_yahoo_odds_snapshot(

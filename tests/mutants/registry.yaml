@@ -7786,8 +7786,8 @@
   group: dtype-contract-5-2
   finding: B-M15
   file: sportsdataverse/espn_snapshots.py
-  snippet: '        return int(value.strip())'
-  mutant: '        return value.strip()'
+  snippet: '        number = int(value.strip())'
+  mutant: '        number = value.strip()'
   test: tests/test_espn_snapshots.py -k "as_id_coerces"
   expected: kill
   note: The injuries snapshot reads its ids as text again (the inverted Utf8 pin).

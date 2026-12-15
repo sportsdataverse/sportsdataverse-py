@@ -13,12 +13,13 @@ from __future__ import annotations
 
 import hashlib
 from datetime import date, datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
 
 import polars as pl
 import pytest
 
 import sportsdataverse.espn_snapshots as mod
-from sportsdataverse.errors import AssetFetchError
+from sportsdataverse.errors import AssetFetchError, SchemaDriftWarning
 from sportsdataverse.espn_snapshots import (
     COACH_SNAPSHOT_SCHEMA,
     DEPTHCHART_SNAPSHOT_SCHEMA,
@@ -908,8 +909,20 @@ def test_transaction_key_is_stable_across_days_and_unique_within_one():
     assert today["transaction_key"].to_list() == tomorrow["transaction_key"].to_list()
     assert today["transaction_key"].n_unique() == today.height
     first = raw["transactions"][0]
-    expected = hashlib.sha1(f"{first['date']}|{first['team']['id']}|{first['description']}".encode()).hexdigest()
+    expected = hashlib.sha1(f"{first['date']}|{first['team']['id']}".encode()).hexdigest()
     assert today["transaction_key"][0] == expected
+
+
+def test_transaction_key_survives_espn_extending_a_days_entry():
+    """ESPN bundles a team's day into one entry; a move added later must not mint a new key."""
+    raw = load_fixture("espn", "transactions_nfl")
+    first = raw["transactions"][0]
+    assert first["description"].count(". ") >= 1  # the capture's CHI entry already bundles two moves
+    later = {**raw, "transactions": [{**first, "description": first["description"] + " Released LB X."}]}
+    before = parse_transactions_snapshot(raw, league="nfl", as_of_date=DAILY_STAMP)
+    after = parse_transactions_snapshot(later, league="nfl", as_of_date=date(2026, 12, 16))
+    assert after["transaction_key"][0] == before["transaction_key"][0]
+    assert after["description"][0] != before["description"][0]
 
 
 def test_a_league_espn_keeps_no_transactions_for_yields_no_rows():
@@ -926,13 +939,16 @@ def test_transactions_fetch_calls_each_league_once_with_limit_500(monkeypatch):
         return load_fixture("espn", "transactions_nfl" if "/nfl/" in url else "transactions_cfb")
 
     monkeypatch.setattr(mod, "_get", fake_get)
-    df = espn_transactions_snapshot(["nfl", "cfb"], as_of_date=DAILY_STAMP, request_delay=0)
+    # the trimmed capture holds only 2026-12-14 rows; stamped 12-16 its page already reaches past
+    # yesterday, as the untrimmed 40-day page 1 does every day (paging has its own test below)
+    stamp = date(2026, 12, 16)
+    df = espn_transactions_snapshot(["nfl", "cfb"], as_of_date=stamp, request_delay=0)
     assert calls == [
         ("https://site.api.espn.com/apis/site/v2/sports/football/nfl/transactions", {"limit": 500}),
         ("https://site.api.espn.com/apis/site/v2/sports/football/college-football/transactions", {"limit": 500}),
     ]
     assert df.height == 6
-    assert df["as_of_date"].unique().to_list() == [DAILY_STAMP]
+    assert df["as_of_date"].unique().to_list() == [stamp]
 
 
 def test_transactions_fetch_reads_further_pages_while_a_full_page_is_still_recent(monkeypatch):
@@ -944,11 +960,15 @@ def test_transactions_fetch_reads_further_pages_while_a_full_page_is_still_recen
     dedupes on ``transaction_key``.
     """
     calls = []
-    pages = {1: "transactions_nfl", 2: "transactions_nfl", 3: "transactions_cfb"}
+
+    def page(index, count, stem="transactions_nfl"):
+        return {**load_fixture("espn", stem), "pageIndex": index, "pageCount": count}
+
+    pages = {1: page(1, 6), 2: page(2, 6), 3: page(3, 6, "transactions_cfb")}
 
     def fake_get(url, params=None):
         calls.append(params)
-        return load_fixture("espn", pages[params.get("page", 1)])
+        return pages[params.get("page", 1)]
 
     monkeypatch.setattr(mod, "_get", fake_get)
     monkeypatch.setattr(mod, "_TRANSACTION_PAGE", 6)
@@ -956,10 +976,47 @@ def test_transactions_fetch_reads_further_pages_while_a_full_page_is_still_recen
     assert calls == [{"limit": 6}, {"limit": 6, "page": 2}, {"limit": 6, "page": 3}]
     assert df.height == 6
     assert df["transaction_key"].n_unique() == 6
-    # a day later the same full page already reaches past yesterday: one request
+    # a day later the same page already reaches past yesterday: one request
     calls.clear()
     espn_transactions_snapshot("nfl", as_of_date=date(2026, 12, 16), request_delay=0)
     assert calls == [{"limit": 6}]
+    # the feed's last page ends the loop even when it is still recent
+    calls.clear()
+    pages[1] = page(1, 2)
+    pages[2] = page(2, 2)
+    espn_transactions_snapshot("nfl", as_of_date=DAILY_STAMP, request_delay=0)
+    assert calls == [{"limit": 6}, {"limit": 6, "page": 2}]
+
+
+def test_transactions_fetch_keeps_page_one_when_a_later_page_fails(monkeypatch):
+    def fake_get(url, params=None):
+        if params.get("page"):
+            raise AssetFetchError("403")
+        return {**load_fixture("espn", "transactions_nfl"), "pageIndex": 1, "pageCount": 6}
+
+    monkeypatch.setattr(mod, "_get", fake_get)
+    with pytest.warns(UserWarning, match="page 2 of 6 failed"):
+        df = espn_transactions_snapshot("nfl", as_of_date=DAILY_STAMP, request_delay=0)
+    assert df.height == 6
+
+
+def test_transactions_fetch_warns_when_a_recent_page_has_no_page_count(monkeypatch):
+    raw = {k: v for k, v in load_fixture("espn", "transactions_nfl").items() if k != "pageCount"}
+    monkeypatch.setattr(mod, "_get", lambda url, params=None: raw)
+    with pytest.warns(UserWarning, match="cannot say whether page 2 exists"):
+        df = espn_transactions_snapshot("nfl", as_of_date=DAILY_STAMP, request_delay=0)
+    assert df.height == 6
+
+
+def test_transactions_fetch_stops_when_the_page_index_does_not_advance(monkeypatch):
+    """ESPN ignoring ``page`` (answering page 1 again) must not loop forever."""
+    calls = []
+    raw = {**load_fixture("espn", "transactions_nfl"), "pageIndex": 1, "pageCount": 6}
+    monkeypatch.setattr(mod, "_get", lambda url, params=None: calls.append(params) or raw)
+    with pytest.warns(UserWarning, match=r"\(1/6\) cannot say whether page 3 exists"):
+        df = espn_transactions_snapshot("nfl", as_of_date=DAILY_STAMP, request_delay=0)
+    assert calls == [{"limit": 500}, {"limit": 500, "page": 2}]
+    assert df.height == 6
 
 
 # ---------------------------------------------------------------------------
@@ -1023,6 +1080,15 @@ def test_coaches_fetch_warns_when_the_list_is_short_of_its_count(monkeypatch):
     with pytest.warns(UserWarning, match="lists 32 items but returned 1"):
         df = espn_coaches_snapshot("nfl", season=2026, as_of_date=DAILY_STAMP, request_delay=0)
     assert df.height == 1
+
+
+def test_an_id_past_int64_is_null_with_a_warning_not_a_crash():
+    raw = load_fixture("espn", "transactions_nfl")
+    raw["transactions"][0]["team"]["id"] = "99999999999999999999"
+    with pytest.warns(SchemaDriftWarning, match="transaction.team.id"):
+        df = parse_transactions_snapshot(raw, league="nfl", as_of_date=DAILY_STAMP)
+    assert df["team_id"].to_list()[:2] == [None, 8]
+    assert mod._as_int("99999999999999999999") is None
 
 
 def test_core_delay_reads_the_environment(monkeypatch):
@@ -1094,6 +1160,7 @@ def test_futures_fetch_reads_the_current_season_when_none_is_given(monkeypatch):
         ({"$ref": "http://x/seasons/2026/teams/22x"}, "teams", None),
         (None, "teams", None),
         ({}, "teams", None),
+        ({"$ref": "http://x/seasons/2026/teams/99999999999999999999"}, "teams", None),  # past Int64
     ],
 )
 def test_ref_id_reads_the_integer_after_the_kind(ref, kind, expected):
@@ -1233,6 +1300,15 @@ def test_event_odds_fetch_asks_college_scoreboards_for_every_division_i_game(mon
     ]
 
 
+def test_event_odds_fetch_starts_on_todays_eastern_date_by_default(monkeypatch):
+    calls = []
+    monkeypatch.setattr(mod, "_get", lambda url, params=None: calls.append(params["dates"]) or {})
+    before = datetime.now(ZoneInfo("America/New_York")).date()
+    espn_event_odds_snapshot("nba", days=0, request_delay=0)
+    after = datetime.now(ZoneInfo("America/New_York")).date()
+    assert calls[0] in {before.strftime("%Y%m%d"), after.strftime("%Y%m%d")}
+
+
 def test_event_odds_fetch_refuses_a_negative_window():
     with pytest.raises(ValueError, match="days must be >= 0"):
         espn_event_odds_snapshot("nba", days=-1, request_delay=0)
@@ -1345,6 +1421,9 @@ def test_yahoo_transactions_flatten_one_team_page():
         None,
     )
     assert df["transaction_key"].n_unique() == 5
+    tx = raw["data"]["teams"][0]["transactions"][0]
+    parts = [tx["transactionDate"], "nfl.t.22", tx["player"]["playerId"], tx["type"]["id"], tx["comment"]]
+    assert first["transaction_key"] == hashlib.sha1("|".join(parts).encode()).hexdigest()
 
 
 def test_yahoo_dates_that_are_not_real_dates_read_as_null():

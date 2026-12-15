@@ -100,7 +100,7 @@ Fetch the scoreboard odds for `start_date` .. `start_date + days` in each league
 ESPN rejected the `dates=YYYYMMDD-YYYYMMDD` range with HTTP 400 for every league on
 2026-12-15, so each date is one request: `len(leagues) * (days + 1)` requests in all
 (64 for all eight leagues at the default), sequential and `request_delay` apart. The
-default eight-day window always reaches the next NFL week. An event listed on two dates is
+default eight-day window reaches the next NFL game week in season. An event listed on two dates is
 kept once per provider.
 
 **Parameters**
@@ -219,11 +219,12 @@ df = espn_injuries_snapshot(["nfl", "nba", "nhl", "mlb", "wnba", "cfb"])
 
 Fetch the league `transactions` feed (500 rows a page) for one or more leagues.
 
-Usually one request per league: page 1 spans weeks (NFL 40 days on 2026-12-15). When page 1
-is full and its oldest row is not yet older than the day before `as_of_date` (an NFL
-cutdown day runs to ~1,200 moves), the next page is read too, up to the feed's
-`pageCount`, so a daily snapshot misses no row. Requests are sequential, `request_delay`
-apart. The overlap between days (and pages) is deduped on `transaction_key`.
+Usually one request per league: page 1 spans weeks (NFL 40 days on 2026-12-15). While a
+page's oldest row is not yet older than the day before `as_of_date` and the feed's
+`pageIndex` is below its `pageCount`, the next page is read too, so a daily snapshot
+misses no row. Requests (leagues and pages) are sequential, `request_delay` apart. A
+failed later page keeps the pages already read, with a warning. Pages that overlap are
+deduped on `transaction_key` and `description`.
 
 **Parameters**
 
@@ -231,7 +232,7 @@ apart. The overlap between days (and pages) is deduped on `transaction_key`.
 |---|---|---|---|
 | `leagues` | `Union[str, Sequence[str]]` | `('nfl', 'nba', 'wnba', 'nhl', 'mlb')` | One league slug or a sequence; defaults to `ESPN_TRANSACTION_LEAGUES`. |
 | `as_of_date` | `Optional[date]` | `None` | Observation date stamped on every row; defaults to today (UTC). |
-| `request_delay` | `float` | `1.5` | Seconds to sleep between league requests. |
+| `request_delay` | `float` | `1.5` | Seconds to sleep between requests (leagues and pages). |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
 **Returns**
