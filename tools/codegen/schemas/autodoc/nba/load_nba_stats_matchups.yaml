@@ -79,6 +79,9 @@ columns:
 - name: sfl
   type: double
   description: ''
+- name: matchup_time_sec
+  type: double
+  description: ''
 - name: season
   type: integer
   description: ''
@@ -87,7 +90,4 @@ columns:
   description: ''
 - name: per_mode
   type: character
-  description: ''
-- name: matchup_time_sec
-  type: double
   description: ''

@@ -431,16 +431,16 @@ pl.DataFrame | pd.DataFrame: One row per season and rated player, sorted by seas
 |---|---|---|
 | `season` | Int64 | NFL season the WAR was fit on (regular season only; each season is fit on its own). |
 | `player_id` | String | GSIS player id (`00-00xxxxx`). |
-| `player_name` | String | The name the play-by-play gives him most often that season. |
+| `player_name` | String | The name the play-by-play gives the player most often that season. |
 | `position` | String | `QB`, `RB` (RB and FB), `WR` or `TE`, from the roster. |
-| `team` | String | Team he made the most model plays for that season. |
+| `team` | String | Team they made the most model plays for that season. |
 | `pass_attempts` | Int64 | Targeted passes in the pass models (QBs; 0 for others). |
 | `sacks` | Int64 | Sacks taken, rated as rushes (QBs; 0 for others). |
 | `rush_attempts` | Int64 | Rushes in the rush models, scrambles included, sacks excluded. |
 | `targets` | Int64 | Targets in the pass models (RB, WR, TE; 0 for QBs). |
 | `replacement_passer` | Boolean | QB pooled into the replacement level (under 10% of every team's QB plays); null for others. |
-| `replacement_receiver` | Boolean | Receiver past his position's league depth by targets; null for QBs. |
-| `replacement_rusher` | Boolean | Non-QB rusher past the league depth by rushes of his rushing pool (RBs alone; WRs and TEs ranked together); null for QBs. |
+| `replacement_receiver` | Boolean | Receiver past the position's league depth by targets; null for QBs. |
+| `replacement_rusher` | Boolean | Non-QB rusher past the league depth by rushes of their rushing pool (RBs alone; WRs and TEs ranked together); null for QBs. |
 | `air_ipa` | Float64 | Air-yards WPA added per pass (QB) or target (others): the model intercept. |
 | `yac_ipa` | Float64 | Yards-after-catch WPA added per pass or target. |
 | `rush_ipa` | Float64 | WPA added per rush (QBs: rushes and sacks). |

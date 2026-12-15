@@ -41,7 +41,7 @@ _RESUME_SCHEMA: dict[str, pl.PolarsDataType] = {
     "sos_rank": pl.Int64,
     "quality_wins": pl.Int64,
     "game_control": pl.Float64,
-    "wab": pl.Float64,
+    "wins_above_fixed_rating": pl.Float64,
 }
 #: Reference teams for the schedule-strength columns: the k-th best rated FBS team that season (0 = league average).
 #: ``bubble`` is the 12th: a model benchmark the size of a 12-team field, not the committee's own cut.
@@ -60,6 +60,9 @@ _RESUME_SCHEMA.update(
         "capped_margin_net_fbs": pl.Float64,
     }
 )
+#: Deprecated alias of ``wins_above_fixed_rating`` (ACC-0110): the legacy name read as wins above bubble,
+#: which is ``wins_above_bubble``. Still returned, last, for one release.
+_RESUME_SCHEMA["wab"] = pl.Float64
 _RESUME_COLUMNS = list(_RESUME_SCHEMA)
 #: Margin cap (points) of the capped-margin least-squares ratings, per variant: ``pooled`` (every non-FBS team is one
 #: team) and ``fbs`` (FBS-vs-FBS games only). Chosen from {14, 17, 21, 24, 28} by 5-fold CV over 2014-2023
@@ -385,9 +388,10 @@ def _resume_core(
             (
                 ((pl.col("team_won") == True) & (pl.col("_rated") == True)).sum().cast(pl.Float64)  # noqa: E712
                 - pl.col("_bubble_wp").filter(pl.col("_rated") == True).sum()  # noqa: E712
-            ).alias("wab"),
+            ).alias("wins_above_fixed_rating"),
         )
         .with_columns(
+            pl.col("wins_above_fixed_rating").alias("wab"),
             pl.lit(season_value).cast(pl.Int64).alias("season"),
             pl.col("sos").rank(method="dense", descending=True).cast(pl.Int64).alias("sos_rank"),
         )
@@ -434,11 +438,12 @@ def cfb_resume(
       the era ``quality_win_threshold``.
     - ``game_control`` -- mean postgame win expectancy ``Phi(actual_margin /
       margin_sd)``, i.e. how *dominant* the results were, not just win/loss.
-    - ``wab`` -- legacy wins above a fixed rating: actual wins minus the expected
-      wins of a team rated ``bubble_adj_net`` (0.0 in the modern era, an average
-      team) playing the same schedule, priced the original flat way (the flat
-      ``net_points_scale`` slope, ``2 * hfa_epa`` home field on the team's actual
-      side). Kept for compatibility; ``wins_above_bubble`` is the bubble measure.
+    - ``wins_above_fixed_rating`` -- wins above a fixed rating: actual wins minus
+      the expected wins of a team rated ``bubble_adj_net`` (0.0 in the modern era,
+      an average team) playing the same schedule, priced the original flat way (the
+      flat ``net_points_scale`` slope, ``2 * hfa_epa`` home field on the team's
+      actual side). Not a bubble measure: ``wins_above_bubble`` is. ``wab`` is a
+      deprecated alias of it, returned for one more release.
     - reference-team schedule strength, record difficulty and
       ``wins_above_bubble``: the win probability of a fixed reference team (the
       5th, 25th or 12th-best rated FBS team, or an average one) on the team's
@@ -472,7 +477,7 @@ def cfb_resume(
     Returns:
         One row per team: ``season``, ``team_id`` (Utf8), ``sos``, ``sos_rank``
         (Int64 dense rank, best = 1), ``quality_wins`` (Int64), ``game_control``
-        (Float64), ``wab`` (Float64), then the reference-team columns (Float64): for
+        (Float64), ``wins_above_fixed_rating`` (Float64), then the reference-team columns (Float64): for
         each reference ``top5`` / ``top25`` / ``bubble`` (the 5th / 25th / 12th-best
         rated FBS team) / ``average`` (rating 0), ``sos_<ref>_past`` /
         ``_remaining`` / ``_season`` (the reference team's mean win probability over
@@ -484,7 +489,8 @@ def cfb_resume(
         ``capped_margin_net`` and ``capped_margin_net_fbs`` (points per game
         against an average FBS team on a neutral field; null for a non-FBS team,
         and for every team while the games do not yet link all of them).
-        Zero-row (typed) when no games are available.
+        Last, ``wab``: a deprecated copy of ``wins_above_fixed_rating``, dropped in
+        the next release. Zero-row (typed) when no games are available.
 
     Example:
         Quick start::

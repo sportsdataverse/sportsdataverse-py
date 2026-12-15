@@ -276,6 +276,8 @@ def espn_odds(summary: Mapping[str, Any]) -> tuple[dict[str, Any], str]:
     for row in summary.get("pickcenter") or []:
         if row.get("spread") is not None and row.get("overUnder") is not None:
             return {
+                # unsigned on purpose: the football processors take the size here and the side from
+                # homeFavorite (the basketball release's signed game_spread is a different convention)
                 "gameSpread": abs(float(row["spread"])),
                 "overUnder": float(row["overUnder"]),
                 "homeFavorite": bool((row.get("homeTeamOdds") or {}).get("favorite")),

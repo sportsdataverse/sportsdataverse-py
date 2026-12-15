@@ -509,6 +509,21 @@ def test_overtime_starts_a_fresh_pool_of_three_timeouts(den_cin_run):
     assert f.select(pl.col("^(start|end)\\.(home|away)TeamTimeouts$").min()).min_horizontal().item() >= 0
 
 
+def test_overtime_fourth_downs_carry_nflverses_possession_number(den_cin_run):
+    # The overtime model values an overtime fourth down by its possession number, which the ESPN path derives
+    # from the whole game's drives. DEN @ CIN's three overtime punts are possessions 1, 2 and 4 in nflverse
+    # (2024_17_DEN_CIN, tests/nfl/fixtures/overtime_fourth_downs.parquet, fixed_drive), with the clock and spot.
+    _, _, seen = den_cin_run
+    view = seen["fourth"][0]
+    view = view if isinstance(view, pl.DataFrame) else pl.from_pandas(view)
+    ot = view.filter(pl.col("qtr") > 4).sort("quarter_seconds_remaining", descending=True)
+    assert ot.select("quarter_seconds_remaining", "yardline_100", "ot_possession", "season_type").rows() == [
+        (411.0, 57.0, 1.0, "REG"),
+        (316.0, 86.0, 2.0, "REG"),
+        (149.0, 75.0, 4.0, "REG"),
+    ]
+
+
 # ---------------------------------------------------------------------------
 # N11 -- 4th-down decisions are scored on snaps only, never on clock-stoppage rows
 # ---------------------------------------------------------------------------
@@ -686,3 +701,16 @@ def test_nfl_pbp_json_returns_the_attached_payload(summary):
     payload = proc.espn_nfl_pbp(summary=summary)
     assert proc.nfl_pbp_json() is payload
     assert proc.json is payload and isinstance(proc.json, dict) and "drives" in proc.json
+
+
+def test_espn_overtime_drives_are_numbered_in_the_order_they_appear(den_cin_run):
+    # The overtime possession number counts drives; the ESPN frame numbers each drive id by its first play.
+    from sportsdataverse.nfl.nfl_pbp import _espn_ot_possession_frame
+
+    proc, _, _ = den_cin_run
+    f = proc.plays_frame
+    fr = _espn_ot_possession_frame(f, 401671835).with_row_index("i")
+    numbered = fr.filter(pl.col("drive").is_not_null())
+    assert numbered["drive"].n_unique() == f["drive.id"].drop_nulls().n_unique() > 20
+    first = numbered.group_by("drive").agg(pl.col("i").min()).sort("drive")["i"]
+    assert first.is_sorted() and first.n_unique() == first.len()

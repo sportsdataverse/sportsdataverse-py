@@ -65,12 +65,12 @@ One row per (game × team × athlete) with columns `game_id, team_id, home_away,
 | `team_id` | Int64 | ESPN team id of the competitor whose roster the row comes from. |
 | `home_away` | String | Whether the row's team is the home or the away side of the game ("home" / "away"). |
 | `athlete_id` | Int64 | ESPN athlete id, from the roster entry's playerId (else the id in its athlete $ref). |
-| `athlete_full_name` | String | The athlete's full name, from his ESPN athlete record (the roster entry carries only a short name). |
-| `athlete_jersey` | String | The athlete's jersey number as text, from his ESPN athlete record. |
-| `athlete_position_id` | Int64 | ESPN position id of the athlete's listed position on his athlete record, i.e. his season position, not necessarily where he played in this game (see game_position_id). |
-| `athlete_position_abbreviation` | String | Abbreviation of the athlete's listed (season) position on his athlete record, e.g. RF or SS. |
-| `athlete_position_name` | String | Name of the athlete's listed (season) position on his athlete record, e.g. Right Field. |
-| `game_position_id` | Int64 | ESPN position id the player entered this game at, from the roster entry's own position $ref (e.g. 8 for a center fielder; 11 is a pinch hitter and 12 a pinch runner). It is the entry position only, not any later move in the game; differs from athlete_position_id when he played out of his listed position. |
+| `athlete_full_name` | String | The athlete's full name, from their ESPN athlete record (the roster entry carries only a short name). |
+| `athlete_jersey` | String | The athlete's jersey number as text, from their ESPN athlete record. |
+| `athlete_position_id` | Int64 | ESPN position id of the athlete's listed position on their athlete record, i.e. their season position, not necessarily where they played in this game (see game_position_id). |
+| `athlete_position_abbreviation` | String | Abbreviation of the athlete's listed (season) position on their athlete record, e.g. RF or SS. |
+| `athlete_position_name` | String | Name of the athlete's listed (season) position on their athlete record, e.g. Right Field. |
+| `game_position_id` | Int64 | ESPN position id the player entered this game at, from the roster entry's own position $ref (e.g. 8 for a center fielder; 11 is a pinch hitter and 12 a pinch runner). It is the entry position only, not any later move in the game; differs from athlete_position_id when they played out of their listed position. |
 | `athlete_starter` | Boolean | Whether the athlete started this game, from the roster entry. |
 
 **Raises**
@@ -160,7 +160,7 @@ The game header, `stat_group` (`batting` or `pitching`), the team and athlete id
 | `athlete_position_name` | String | Position the athlete played in the game, e.g. Third Base or Pitcher. |
 | `athlete_position_abbreviation` | String | Abbreviation of the position the athlete played, e.g. 3B or P. |
 | `starter` | Boolean | True when the athlete started the game (on the batting side, was in the starting lineup). |
-| `bat_order` | Int32 | Spot in the batting order, 1-9; a substitute takes the spot of the player he replaced. Null on pitching rows. |
+| `bat_order` | Int32 | Spot in the batting order, 1-9; a substitute takes the spot of the player they replaced. Null on pitching rows. |
 | `active` | Boolean | ESPN's active flag for the athlete's box-score entry. |
 | `h_ab` | String | Batting: hits and at-bats as text, e.g. 2-4. |
 | `ab` | String | Batting: at-bats. |
@@ -500,7 +500,7 @@ Two rows, one per team. `game_id`, `season`, `season_type`, `game_date` (US/East
 | `batting_sac_flies` | String | Team batting: Sacrifice Flies (SF). The number of fly outs on which a runner scored (a sacrifice fly). ESPN's display text. |
 | `batting_at_bats` | String | Team batting: At Bats (AB). The number of times a batter comes up to bat not counting walks and sacrifices. ESPN's display text. |
 | `batting_home_runs` | String | Team batting: Home Runs (HR). The number of hits that allowed the batter to round the bases and score without the aid of an error of the defense. ESPN's display text. |
-| `batting_grand_slam_home_runs` | String | Team batting: Grand Slam Home Runs (GSHR). The number of hits that allowed the batter and 3 of his teammates to round the bases and score without the aid of an error of the defense. ESPN's display text. |
+| `batting_grand_slam_home_runs` | String | Team batting: Grand Slam Home Runs (GSHR). The number of hits that allowed the batter and 3 of their teammates to round the bases and score without the aid of an error of the defense. ESPN's display text. |
 | `batting_runners_left_on_base` | String | Team batting: Runners Left On Base (LOB). The number runners remain on base after the batter makes an out at the plate. ESPN's display text. |
 | `batting_triples` | String | Team batting: Triples (3B). The number of hits that result in the batter reaching 3rd base without the aid of an error. ESPN's display text. |
 | `batting_game_winning_rb_is` | String | Team batting: Game Winning RBIs (GW RBI). The number of times a batter has a RBI that results in the batter's team winning the game. ESPN's display text. |

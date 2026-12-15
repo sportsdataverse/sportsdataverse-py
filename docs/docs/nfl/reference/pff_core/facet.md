@@ -31,7 +31,7 @@ LEGACY (premium.pff.com cookie auth; prefer the pff_api_* Developer API wrappers
 | col_name | type | description |
 |---|---|---|
 | `assists` | Float64 | Assisted tackles credited to the player. |
-| `avg_depth_of_tackle` | Float64 | Average depth downfield, in yards, at which the player made his tackles on run plays. |
+| `avg_depth_of_tackle` | Float64 | Average depth downfield, in yards, at which the player made their tackles on run plays. |
 | `declined_penalties` | Float64 | Penalties committed by the player that were declined. |
 | `draft_season` | Float64 | Season of the player's NFL draft class, per PFF. |
 | `eligible_season` | Float64 | Season of the player's NFL draft eligibility, per PFF. |
@@ -577,7 +577,7 @@ LEGACY (premium.pff.com cookie auth; prefer the pff_api_* Developer API wrappers
 | `player_game_count` | Float64 | Number of games the player appeared in during the period covered. |
 | `eligible_season` | Float64 | Season (year) of the player's NFL draft eligibility, per PFF player metadata. |
 | `hurries_allowed` | Float64 | Number of hurries allowed on the player's dropbacks, as charted by PFF. |
-| `self_percent` | Float64 | Share of allowed pressures attributed to the quarterback himself, expressed as a percentage. |
+| `self_percent` | Float64 | Share of allowed pressures attributed to the quarterback themself, expressed as a percentage. |
 | `pressures_rt` | Float64 | Number of allowed pressures PFF attributes to right tackle. |
 | `pressures_allowed` | Float64 | Total pressures allowed on the quarterback's dropbacks, as attributed by PFF. |
 | `pressures_ol_te` | Float64 | Number of allowed pressures PFF attributes to the offensive line and tight ends combined. |
@@ -592,7 +592,7 @@ LEGACY (premium.pff.com cookie auth; prefer the pff_api_* Developer API wrappers
 | `ce_percent` | Float64 | Share of allowed pressures attributed to center, expressed as a percentage. |
 | `position` | String | PFF position code the player is listed at (e.g. QB, HB, FB, WR, TE, T, G, C, ED, DI, LB, CB, S, K, P). |
 | `pressures_te` | Float64 | Number of allowed pressures PFF attributes to tight ends. |
-| `pressures_self` | Float64 | Number of allowed pressures PFF attributes to the quarterback himself. |
+| `pressures_self` | Float64 | Number of allowed pressures PFF attributes to the quarterback themself. |
 | `lg_percent` | Float64 | Share of allowed pressures attributed to left guard, expressed as a percentage. |
 | `player` | String | Player's display name as PFF lists it. |
 | `rt_percent` | Float64 | Share of allowed pressures attributed to right tackle, expressed as a percentage. |

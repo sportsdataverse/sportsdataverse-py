@@ -640,7 +640,7 @@ Player card: position, height, weight, birth date, age, country and photo.
 | `born` | String | Birth date 'DD.MM.YYYY' as the public page prints it. |
 | `age` | Int64 | Age in years on the capture date (from '24 years old'). |
 | `country` | String | Country (English); null when the card omits it. |
-| `photo_url` | String | Photo URL on img.khl.ru, /teamplayers/{team_season_id}/{player_id}/320.jpg. The team-season id is the one the photo was filed under, not the current team: 34526's photo uses 15424 = Magnitka in tn 1375 (25/26 playoffs, verified on /en/stats/players/1375/) while his newest row is 15516 (Dynamo-Altai, 1430). |
+| `photo_url` | String | Photo URL on img.khl.ru, /teamplayers/{team_season_id}/{player_id}/320.jpg. The team-season id is the one the photo was filed under, not the current team: 34526's photo uses 15424 = Magnitka in tn 1375 (25/26 playoffs, verified on /en/stats/players/1375/) while their newest row is 15516 (Dynamo-Altai, 1430). |
 
 **`return_parsed=False`** — the page's parsed record (`dict`), plus `_request` (season, stage, tn and the ids asked for).
 
@@ -680,7 +680,7 @@ Player career by season stage and team (skater and goalie columns in one frame).
 | `season` | Int64 | Season END year (2026 = 2025/26). |
 | `stage` | String | Season stage: regular or playoff. |
 | `tn` | Int64 | Tournament id of the season stage (2025/26 regular season = 1374, playoffs = 1375); vhl_tn maps season + stage to it. |
-| `team_season_id` | Int64 | Team-season id (khl/ terminology): one id per team per tournament, from the KHL's sequence (khl/: Spartak = 14934 in 1369; here Metallurg = 15017 in 1374). The {id} of /calendar/{tn}/0/{id}/ and /stats/players/{tn}/all/{id}/. Not the stable club id (*_club_id) and not the team page id. With tn, the bridge from a player to every tournament team he played for. |
+| `team_season_id` | Int64 | Team-season id (khl/ terminology): one id per team per tournament, from the KHL's sequence (khl/: Spartak = 14934 in 1369; here Metallurg = 15017 in 1374). The {id} of /calendar/{tn}/0/{id}/ and /stats/players/{tn}/all/{id}/. Not the stable club id (*_club_id) and not the team page id. With tn, the bridge from a player to every tournament team they played for. |
 | `team` | String | Team short name (Latin; the report tables' form). |
 | `jersey` | Int64 | Jersey number worn for that team that season (#). |
 | `games_played` | Int64 | Games played (GP). |

@@ -158,7 +158,7 @@ Release: [espn_cfb_adv_rushing](https://github.com/sportsdataverse/sportsdataver
 | `pos_team_id` | Int64 | ESPN team id of the team on offense. Present for every season 2004+. |
 | `pos_team` | String | Team name in possession at the start of the play (offense, kickoff-aware). |
 | `rusher_player_name` | String | Display name of the ball carrier on a rush -- the FIRST participant in that role on the play. |
-| `Car` | Int64 | Rushing attempts credited to this ball carrier in the game, by the NCAA box convention ESPN's box uses -- a passer's sacks are his rushes and kneel-downs are rushes by `TEAM` (builds before 2026-11 count designed rushes only). |
+| `Car` | Int64 | Rushing attempts credited to this ball carrier in the game, by the NCAA box convention ESPN's box uses -- a passer's sacks are their rushes and kneel-downs are rushes by `TEAM` (builds before 2026-11 count designed rushes only). |
 | `Yds` | Float64 | Rushing yards on the carrier's `Car` attempts, sack yardage included. |
 | `Rush_TD` | Int64 | Rushing touchdowns scored by this ball carrier in the game. |
 | `YPC` | Float64 | Yards per carry, `Yds` over `Car`. |
