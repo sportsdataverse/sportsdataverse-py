@@ -115,7 +115,7 @@ def laplacian_adj_em(team: np.ndarray, opp: np.ndarray, margin: np.ndarray, n: i
     return np.linalg.solve(lap, rhs), played
 
 
-def _loo_influence(sub: pl.DataFrame, hfa: float) -> np.ndarray:
+def _loo_influence(sub: pl.DataFrame) -> np.ndarray:
     """Per row of ``sub`` (one season), the team's AdjEM minus its AdjEM without that game."""
     teams = sorted(set(sub["team_id"].to_list()) | set(sub["opp_team_id"].to_list()))
     index = {t: i for i, t in enumerate(teams)}
@@ -329,7 +329,7 @@ def adjustment_ledger(
                 f" a season split into separate groups of teams, or a group that splits into two sides, never settles"
             )
         led = led.with_columns(
-            loo_influence=pl.Series(_loo_influence(led, hfa)).fill_nan(None) if loo else pl.lit(None, dtype=pl.Float64)
+            loo_influence=pl.Series(_loo_influence(led)).fill_nan(None) if loo else pl.lit(None, dtype=pl.Float64)
         )
         frames.append(led.select(list(LEDGER_SCHEMA)).cast(LEDGER_SCHEMA))
     return pl.concat(frames).sort("season", "team_id", "date", "game_id")
