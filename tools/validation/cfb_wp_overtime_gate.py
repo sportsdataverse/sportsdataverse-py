@@ -267,7 +267,7 @@ def q_device_study(regulation: pl.DataFrame) -> dict:
     dhold, y = fit.q_matrix(hold, label=False), hold["reached_ot"].cast(pl.Float64).to_numpy()
     runs, preds = {}, {}
     for name, device in (("cuda_1", "cuda"), ("cuda_2", "cuda"), ("cpu", "cpu")):
-        booster = xgb.train({**fit.Q_PARAMS, "device": device}, dtrain, num_boost_round=rounds)
+        booster = xgb.train({**fit.Q_PARAMS, "device": device, "nthread": 4}, dtrain, num_boost_round=rounds)
         raw = bytes(booster.save_raw("ubj"))
         booster.set_param({"device": "cpu"})
         preds[name] = booster.predict(dhold)
