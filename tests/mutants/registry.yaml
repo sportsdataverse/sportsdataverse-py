@@ -12421,7 +12421,7 @@
   group: nflverse-pbp-columns
   finding: nfl-model-pbp-columns
   file: sportsdataverse/nfl/ep_wp.py
-  snippet: 'df = df.with_columns(_wp_team(_is_real_play_expr(df) & pl.col("wp").is_not_null()).alias("_tmp_posteam"))'
+  snippet: 'df = df.with_columns(_wp_team(valued & pl.col("wp").is_not_null()).alias("_tmp_posteam"))'
   mutant: 'df = df.with_columns(pl.col("posteam").alias("_tmp_posteam"))'
   test: tests/nfl/test_wp_nonplay_stale_posteam.py::test_halftime_row_takes_the_next_plays_orientation
   expected: kill
@@ -15080,3 +15080,53 @@
   expected: kill
   note: >-
     A turnover on downs is scored with the other team's timeouts.
+- id: nfl-try-wp-make-probability
+  group: nfl-try-kickoff-wp
+  finding: nfl-try-kickoff-wp
+  file: sportsdataverse/nfl/ep_wp.py
+  snippet: 'wp[tries] = 1 - (p_make * made_wp + (1 - p_make) * miss_wp)'
+  mutant: 'wp[tries] = 1 - miss_wp'
+  test: tests/nfl/test_nfl_try_kickoff_wp.py::test_enrich_matches_nflverse_wp_and_wpa_on_every_row
+  expected: kill
+  note: >-
+    nflfastR's PAT fix weights the made and missed try by the make probability.
+- id: nfl-try-wp-scenario-flips-score
+  group: nfl-try-kickoff-wp
+  finding: nfl-try-kickoff-wp
+  file: sportsdataverse/nfl/ep_wp.py
+  snippet: 'score_differential=-pl.col("score_differential").cast(pl.Float64) - points,'
+  mutant: 'score_differential=pl.col("score_differential").cast(pl.Float64) + points,'
+  test: tests/nfl/test_nfl_try_kickoff_wp.py::test_enrich_matches_nflverse_wp_and_wpa_on_every_row
+  expected: kill
+  note: >-
+    pat_data is the other team's snap, so the score is seen from its side.
+- id: nfl-kickoff-wp-start-spot
+  group: nfl-try-kickoff-wp
+  finding: nfl-try-kickoff-wp
+  file: sportsdataverse/nfl/ep_wp.py
+  snippet: 'yardline_100=pl.Series(_ot_wp._wp_kickoff_start(df["season"].cast(pl.Float64).to_numpy()[kicks])),'
+  mutant: 'yardline_100=pl.col("yardline_100"),'
+  test: tests/nfl/test_nfl_try_kickoff_wp.py::test_enrich_matches_nflverse_wp_and_wpa_on_every_row
+  expected: kill
+  note: >-
+    A kickoff is valued at the receiving team's typical first snap (wp_kickoff_start), not the kickoff spot.
+- id: nfl-kickoff-wp-regulation-only
+  group: nfl-try-kickoff-wp
+  finding: nfl-try-kickoff-wp
+  file: sportsdataverse/nfl/ep_wp.py
+  snippet: 'ko = ko & (qtr <= 4)  # R: which(... & qtr <= 4), so a missing quarter is not a kickoff here'
+  mutant: 'ko = ko | (qtr > 4)'
+  test: tests/nfl/test_nfl_try_kickoff_wp.py::test_overtime_rows_are_untouched
+  expected: kill
+  note: >-
+    Overtime kickoffs belong to the overtime model; the kickoff fix is regulation only.
+- id: nfl-pat-make-probability-spot
+  group: nfl-try-kickoff-wp
+  finding: nfl-try-kickoff-wp
+  file: sportsdataverse/nfl/_ot_wp.py
+  snippet: 'pat_spot = np.where(season >= PAT_FIRST_SEASON_FROM_15, 15.0, np.where(np.isnan(season), np.nan, 2.0))'
+  mutant: 'pat_spot = np.where(season >= PAT_FIRST_SEASON_FROM_15, 2.0, np.where(np.isnan(season), np.nan, 2.0))'
+  test: tests/nfl/test_nfl_try_kickoff_wp.py::test_enrich_matches_nflverse_wp_and_wpa_on_every_row
+  expected: kill
+  note: >-
+    A kicked try is a field goal from the 15 since 2015.
