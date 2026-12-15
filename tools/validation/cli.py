@@ -55,21 +55,37 @@ _CHECKS = (
 _LINTERS: dict[str, ModuleType] = {"python": leakage_python, "r": leakage_r}
 
 
-def run_dataset(dataset: str, release: str | None = None) -> list[dict]:
-    """Run all single-frame checks over a registered dataset.
+def _select_checks(names: list[str] | None) -> tuple[ModuleType, ...]:
+    """The ``_CHECKS`` modules named in ``names`` (all of them when ``None``), in run order."""
+    if names is None:
+        return _CHECKS
+    by_name = {mod.__name__.rsplit(".", 1)[-1]: mod for mod in _CHECKS}
+    unknown = sorted(set(names) - set(by_name))
+    if unknown:
+        raise ValueError(f"unknown check(s) {unknown}; choose from {sorted(by_name)}")
+    return tuple(mod for name, mod in by_name.items() if name in names)
+
+
+def run_dataset(dataset: str, release: str | None = None, checks: list[str] | None = None) -> list[dict]:
+    """Run the single-frame checks over a registered dataset.
 
     Args:
         dataset: Registered dataset name.
         release: Optional release tag (reserved; see spec §11).
+        checks: Check module names to run (e.g. ``["boxscore_parity"]``); ``None`` runs all.
 
     Returns:
         A flat list of finding dicts (each from ``Finding.to_dict()``).
+
+    Raises:
+        ValueError: If ``checks`` names a check that does not exist.
     """
     from tools.validation.registry import resolve
 
+    selected = _select_checks(checks)
     frame, ctx = resolve(dataset, release=release)
     findings: list[Finding] = []
-    for mod in _CHECKS:
+    for mod in selected:
         findings.extend(mod.run(dataset, frame, ctx))
     return [f.to_dict() for f in findings]
 
@@ -250,6 +266,12 @@ def main(argv: list[str] | None = None) -> int:
     run = sub.add_parser("run")
     run.add_argument("--dataset", required=True)
     run.add_argument("--release", default=None)
+    run.add_argument(
+        "--checks",
+        default=None,
+        type=lambda v: [c.strip() for c in v.split(",") if c.strip()],
+        help="comma-separated check names to run (default: all), e.g. boxscore_parity,boxscore_parity_player",
+    )
     run.add_argument("--json", action="store_true")
     lint = sub.add_parser("lint")
     lint.add_argument("--target", required=True)
@@ -274,7 +296,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     if args.cmd == "run":
-        return _emit(run_dataset(args.dataset, args.release), args.json)
+        return _emit(run_dataset(args.dataset, args.release, args.checks), args.json)
 
     if args.cmd == "lint":
         return _emit(lint_target(args.target), args.json)

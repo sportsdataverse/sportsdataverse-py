@@ -28,6 +28,11 @@
 #                   espn_nfl_adv_passing, espn_nfl_adv_team_usage, espn_nfl_team_box
 #                   asset pattern: <table>_202*.parquet  (recent seasons, as above)
 #                   glob root    : $SDV_VALIDATION_NFL_DATA_ROOT/nfl/espn/<table>/
+#   cfb_pbp       : sportsdataverse/sportsdataverse-data @ espn_cfb_pbp
+#                   asset pattern: play_by_play_*.parquet  (every season: the box-score
+#                                  parity floors are per season). Parity checks only
+#                                  (--checks boxscore_parity,boxscore_parity_player).
+#                   glob root    : $SDV_VALIDATION_DATA_ROOT/cfb/pbp/parquet/
 #
 # Triggers:
 #   * schedule        — every Monday at 12:00 UTC
@@ -302,6 +307,61 @@ jobs:
             > findings_nfl_espn_adv_team.json
 
       # -----------------------------------------------------------------------
+      # Dataset: cfb_pbp (the published espn_cfb_pbp play-by-play)
+      # Release: sportsdataverse/sportsdataverse-data @ espn_cfb_pbp
+      # Glob root: $SDV_VALIDATION_DATA_ROOT/cfb/pbp/parquet/
+      # Parity only (ACC-2026-0290): pbp aggregated to the team and player box,
+      # graded against ESPN's box (committed oracles) and the per-season floors in
+      # tools/validation/checks/parity_floors/. Every season is downloaded (~1.2 GB)
+      # because the floors are per season. The full check suite is not run here:
+      # its definitional/schema findings are producer defects tracked elsewhere.
+      # -----------------------------------------------------------------------
+      - name: Download cfb_pbp parquet
+        id: dl_cfb_pbp
+        run: |
+          dest="${SDV_VALIDATION_DATA_ROOT}/cfb/pbp/parquet"
+          mkdir -p "$dest"
+          if gh release download espn_cfb_pbp \
+              -R sportsdataverse/sportsdataverse-data \
+              --pattern "play_by_play_*.parquet" \
+              --dir "$dest" \
+              --clobber 2>&1 && ls "$dest"/play_by_play_*.parquet >/dev/null 2>&1; then
+            echo "available=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::cfb_pbp — espn_cfb_pbp release download failed; skipping dataset"
+            echo "available=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Run validation — cfb_pbp (box-score parity)
+        id: validate_cfb_pbp
+        if: steps.dl_cfb_pbp.outputs.available == 'true'
+        run: |
+          set +e
+          uv run --frozen python -m tools.validation.cli run \
+            --dataset cfb_pbp \
+            --checks boxscore_parity,boxscore_parity_player \
+            --json > findings_cfb_pbp.json 2>validate_cfb_pbp.log
+          exit_code=$?
+          set -e
+          if ! jq -e 'type == "array"' findings_cfb_pbp.json >/dev/null 2>&1; then
+            log_tail=$(tail -c 500 validate_cfb_pbp.log 2>/dev/null || true)
+            jq -n --arg code "${exit_code}" --arg log "${log_tail}" \
+              '[{check: "run_error", severity: "error", domain: "cfb",
+                 dataset: "cfb_pbp", needs_judgment: false,
+                 message: ("cfb_pbp validation CLI exited " + $code + " without leaving valid findings JSON: " + $log)}]' \
+              > findings_cfb_pbp.json
+          fi
+
+      # A run that did not happen must not read as a clean one.
+      - name: Skip cfb_pbp (no data)
+        if: steps.dl_cfb_pbp.outputs.available != 'true'
+        run: |
+          jq -n '[{check: "run_skipped", severity: "warn", domain: "cfb",
+                   dataset: "cfb_pbp", needs_judgment: true,
+                   message: "cfb_pbp not validated: the espn_cfb_pbp release download failed"}]' \
+            > findings_cfb_pbp.json
+
+      # -----------------------------------------------------------------------
       # Aggregate findings and open/update the drift tracking issue
       # -----------------------------------------------------------------------
       - name: Aggregate findings and file drift issue
@@ -319,12 +379,12 @@ jobs:
             // (file missing / empty / truncated / non-JSON). In every such case
             // treat it as "no findings" and continue — never let a read or parse
             // failure abort the aggregation.
-            const datasets = ['cfb_model_pbp', 'nfl_model_pbp', 'nfl_espn_adv_team'];
+            const datasets = ['cfb_model_pbp', 'nfl_model_pbp', 'nfl_espn_adv_team', 'cfb_pbp'];
             const allFindings = {};
             // ERRORs gate every dataset. A few checks report WARN by design but
             // must still surface: a parity regression or a run that did not
             // happen would otherwise read as "drift resolved".
-            const GATED_WARN = new Set(['boxscore_parity_nfl', 'run_skipped']);
+            const GATED_WARN = new Set(['boxscore_parity_nfl', 'boxscore_parity', 'boxscore_parity_player', 'run_skipped']);
             const gating = f => f && (f.severity === 'error' || (f.severity === 'warn' && GATED_WARN.has(f.check)));
             let anyError = false;
             for (const ds of datasets) {

@@ -207,5 +207,8 @@ def test_the_cron_opens_an_issue_on_this_checks_warns():
     from pathlib import Path
 
     cron = Path(".github/workflows/validation-cron.yml").read_text(encoding="utf-8")
-    assert "GATED_WARN = new Set(['boxscore_parity_nfl', 'run_skipped'])" in cron
+    assert (
+        "GATED_WARN = new Set(['boxscore_parity_nfl', 'boxscore_parity', 'boxscore_parity_player', 'run_skipped'])"
+        in cron
+    )
     assert "findings.some(gating)" in cron
