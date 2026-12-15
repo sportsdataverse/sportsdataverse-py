@@ -14,5 +14,5 @@
   (`lateral_player_name` is an all-null column in the 2017-20 assets, so it came back as `Null`). (#1674)
 - **NBA:** the multi-file release loaders (`load_nba_stats_hustle_*`, `_synergy`, `_matchups*`) return the
   documented column order: the hustle player `totals` files put `box_outs` after `box_out_player_rebs`. (#1674)
-- **NBA:** `load_nba_stats_matchups` documents `matchup_time_sec` (in every `totals` file), the 2026-27
-  totals file's Float64 counts, and the tag's playoff files the loader does not read. (#1674)
+- **NBA:** `load_nba_stats_matchups` documents `matchup_time_sec` (in every `totals` file) and the 2026-27
+  totals file's Float64 counts. (#1674)

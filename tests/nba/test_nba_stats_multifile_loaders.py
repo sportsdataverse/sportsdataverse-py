@@ -92,7 +92,7 @@ def test_hustle_entities_read_their_own_files(urls):
     ]
 
 
-def test_matchups_are_regular_season_only_and_rollup_takes_both(urls):
+def test_matchups_default_to_the_regular_season_and_rollup_takes_both(urls):
     pairs = x.load_nba_stats_matchups(2024, per_mode="totals")
     x.load_nba_stats_matchups_rollup(2024, season_type="playoffs", per_mode="pergame")
     assert urls == [
@@ -215,6 +215,32 @@ def test_loaders_are_exported_from_the_league_package():
     for name in x.__all__:
         assert getattr(nba, name) is getattr(x, name)
     assert callable(nba.load_nba_stats_draft)
+
+
+def test_matchups_read_the_playoff_files_on_request(urls):
+    x.load_nba_stats_matchups(2024, per_mode="totals", season_type="playoffs")
+    x.load_nba_stats_matchups(2017, per_mode="pergame", season_type=None)
+    assert urls == [
+        BASE + "nba_stats_matchups/leagueseasonmatchups_playoffs_totals_2025.parquet",
+        BASE + "nba_stats_matchups/leagueseasonmatchups_regular-season_pergame_2018.parquet",
+        BASE + "nba_stats_matchups/leagueseasonmatchups_playoffs_pergame_2018.parquet",
+    ]
+    with pytest.raises(ValueError):
+        x.load_nba_stats_matchups(2024, season_type="postseason")
+
+
+@skip_if_no_live
+def test_live_matchups_playoffs_read_the_release():
+    """The real 2024-25 playoff file: playoff rows only (stats.nba.com season_id 4xxxx), and the default read
+    leaves them out."""
+    po = x.load_nba_stats_matchups(2024, per_mode="totals", season_type="playoffs")
+    reg = x.load_nba_stats_matchups(2024, per_mode="totals")
+    assert 0 < po.height < reg.height
+    assert po["season_type"].unique().to_list() == ["playoffs"]
+    assert po["season_id"].cast(pl.String).str.starts_with("4").all()
+    assert reg["season_id"].cast(pl.String).str.starts_with("2").all()
+    both = x.load_nba_stats_matchups(2024, per_mode="totals", season_type=None)
+    assert both.height == po.height + reg.height
 
 
 @skip_if_no_live

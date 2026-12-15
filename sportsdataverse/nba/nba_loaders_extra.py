@@ -589,16 +589,17 @@ def load_nba_stats_matchups(
     seasons: int | Iterable[int],
     per_mode: _Choice = None,
     return_as_pandas: bool = False,
+    season_type: _Choice = "regular-season",
 ) -> pl.DataFrame | pd.DataFrame:
     """Load offensive-vs-defensive player matchups (``nba_stats_matchups``, season files).
 
     Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_stats_matchups
 
-    Reads ``leagueseasonmatchups_regular-season_{per_mode}_{END year}.parquet``
+    Reads ``leagueseasonmatchups_{season_type}_{per_mode}_{END year}.parquet``
     from ``nba_stats_matchups``: one row per (offensive player, defensive player)
-    pair. It reads the regular-season files only (the tag also has
-    ``leagueseasonmatchups_playoffs_*`` files); the position roll-up lives in
-    :func:`load_nba_stats_matchups_rollup`.
+    pair. The regular-season files by default; ``season_type="playoffs"`` reads the
+    playoff files (2017-18 on, a season whose playoffs have not started has none).
+    The position roll-up lives in :func:`load_nba_stats_matchups_rollup`.
 
     Args:
         seasons (int | Iterable[int]): Season START year(s), e.g. ``2024`` for
@@ -612,15 +613,19 @@ def load_nba_stats_matchups(
             to Float64. Pass one ``per_mode`` to keep the native dtypes.
         return_as_pandas (bool): If True, returns a pandas dataframe. If False,
             returns a polars dataframe.
+        season_type (str | Iterable[str] | None): ``"regular-season"`` (the
+            default) and/or ``"playoffs"``, the release's file names, as in
+            :func:`load_nba_stats_matchups_rollup`; ``None`` reads both. Rows carry
+            the file's ``season_type``.
 
     Returns:
-        pl.DataFrame: One row per matchup pair per per mode (about 140,000 per
-        season and per mode). ``season`` is the END year and ``season_id``
-        stats.nba.com's code (``22024``). An empty frame when no requested season
-        is published.
+        pl.DataFrame: One row per matchup pair per season type and per mode (about
+        140,000 per regular season and per mode). ``season`` is the END year and
+        ``season_id`` stats.nba.com's code (``22024``, ``42024`` for playoffs). An
+        empty frame when no requested season is published.
 
     Raises:
-        ValueError: If ``per_mode`` is unknown.
+        ValueError: If ``per_mode`` or ``season_type`` is unknown.
         SeasonNotFoundError: If any requested season is below 2017.
         AssetFetchError: If a release asset request fails.
 
@@ -630,6 +635,7 @@ def load_nba_stats_matchups(
             from sportsdataverse.nba import load_nba_stats_matchups
             pairs = load_nba_stats_matchups(2024, per_mode="totals")
             print(pairs.shape)
+            playoffs = load_nba_stats_matchups(2024, per_mode="totals", season_type="playoffs")
 
         Pipeline next step (who guarded a scorer the most)::
 
@@ -641,7 +647,8 @@ def load_nba_stats_matchups(
             * `nba_api <https://github.com/swar/nba_api>`_ -- the underlying stats.nba.com leagueseasonmatchups endpoint
     """
     assets: List[_Asset] = [
-        (f"leagueseasonmatchups_regular-season_{pm}", {"season_type": "regular-season", "per_mode": pm})
+        (f"leagueseasonmatchups_{st}_{pm}", {"season_type": st, "per_mode": pm})
+        for st in _pick("season_type", season_type, _SEASON_TYPES)
         for pm in _pick("per_mode", per_mode, _PER_MODES)
     ]
     return _load_season_assets("load_nba_stats_matchups", "nba_stats_matchups", assets, seasons, 2017, return_as_pandas)
