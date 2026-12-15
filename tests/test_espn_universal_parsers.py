@@ -372,6 +372,108 @@ def test_season_draft_index_parses_to_its_own_row():
     assert df.select("year", "number_of_rounds", "short_display_name").rows() == [(2024, 2, "2024 NBA Draft")]
 
 
+# ACC-0336: five wrappers whose parse_items read none of the live payload (0x0), each on a 2026-12-15 capture.
+
+
+def test_statistics_league_reads_stats_categories_leaders():
+    """Site v2 ``statistics`` keeps its rows under ``stats.categories[].leaders[]`` (NFL: 16 boards, 785 leaders)."""
+    from sportsdataverse._common_espn_parsers import parse_statistics_league
+
+    df = parse_statistics_league(_load("statistics_league_nfl"))
+    assert df.height == 785 and df["category_name"].n_unique() == 16
+    assert df.select("season", "season_type", "split_name").unique().rows() == [(2026, 2, "TOTAL")]
+    first = df.filter(pl.col("category_name") == "passingYards", pl.col("sort_order") == 1)
+    assert first.select("athlete_id", "athlete_display_name", "team_id", "team_abbreviation", "value").rows() == [
+        (4429582, "Joe Fagnano", 33, "BAL", 509.0)
+    ]
+    assert df.schema["athlete_id"] == pl.Int64 and df.schema["team_id"] == pl.Int64
+    assert df["athlete_jersey"].null_count() == 53  # ESPN gives no jersey for 53 leaders
+
+
+def test_site_draft_reads_picks_with_the_espn_athlete_id():
+    """Site v2 ``draft?season=2024``: one row per ``picks[]``; ``athlete_id`` is the ESPN id, not the prospect id."""
+    from sportsdataverse._common_espn_parsers import parse_site_draft
+
+    df = parse_site_draft(_load("draft_nba"))
+    assert df.height == 58 and df["overall"].to_list() == list(range(1, 59))
+    assert df.row(0, named=True) == {
+        "year": 2024, "round": 1, "pick": 1, "overall": 1, "team_id": 1, "team_abbreviation": "ATL",
+        "team_display_name": "Atlanta Hawks", "traded": False, "trade_note": None, "pick_status": "SELECTION_MADE",
+        "athlete_id": 5211175, "prospect_id": 108206, "athlete_display_name": "Zaccharie Risacher", "position_id": 5,
+        "position_abbreviation": "SF", "athlete_height": "6'9\"", "athlete_weight": "195 lbs",
+        "prior_team_abbreviation": "France", "prior_team_location": "France", "prior_team_name": "France",
+        "league_affiliation": "France", "position_rank": 1, "overall_rank": 1, "grade": None,
+    }  # fmt: skip
+    assert df["traded"].sum() == 22 and df["trade_note"].drop_nulls().len() == 34  # ESPN notes some untraded picks too
+    # WNBA pick 30 has no alternativeId and no uid: athlete_id is null, never the prospect id
+    wnba = parse_site_draft(_load("draft_wnba")).filter(pl.col("overall") == 30)
+    assert wnba.select("athlete_id", "prospect_id").rows() == [(None, 108869)]
+
+
+def test_team_depthcharts_reads_groups_slots_and_depth():
+    """Site v2 ``depthcharts``: NFL team 4 has three groups; ``position_slot`` tells the three WR spots apart."""
+    from sportsdataverse._common_espn_parsers import parse_team_depthcharts
+
+    df = parse_team_depthcharts(_load("team_depthcharts_nfl"))
+    assert df.height == 67 and "as_of_date" not in df.columns and "league" not in df.columns
+    assert df.select("group_id", "group_name").unique().sort("group_id").rows() == [
+        (16, "Base 4-3 D"), (18, "Special Teams"), (21, "3WR 1TE")
+    ]  # fmt: skip
+    qb = df.filter(pl.col("position_slot") == "qb").sort("depth_rank")
+    assert qb.select("depth_rank", "athlete_id").rows() == [(1, 3915511), (2, 11252)]
+    assert df.filter(pl.col("position_abbreviation") == "WR")["position_slot"].unique().sort().to_list() == [
+        "wr1", "wr2", "wr3"
+    ]  # fmt: skip
+
+
+@pytest.mark.parametrize(
+    ("stem", "rows", "first_points"),
+    [("leaders_core_nba", 125, (4145, 13, "38387")), ("event_competitor_leaders_nba", 42, (6606, 15, "34"))],
+)
+def test_core_leaders_reads_all_time_and_game_leaders(stem, rows, first_points):
+    """The all-time ``leaders_core`` and per-game ``event_competitor_leaders`` share the season-type leaders shape."""
+    from sportsdataverse._common_espn_parsers import parse_core_leaders
+
+    df = parse_core_leaders(_load(stem))
+    assert df.height == rows
+    assert df.select("season", "season_type").unique().rows() == [(None, None)]  # their $ref names no season
+    top = df.filter(pl.col("category_name") == "points", pl.col("sort_order") == 1)
+    assert top.select("athlete_id", "team_id", "display_value").rows() == [first_points]
+
+
+def test_event_play_personnel_reads_entries_per_competitor():
+    """Core v2 play ``personnel``: NHL lists the six skaters a side on the ice, ids read from the links."""
+    from sportsdataverse._common_espn_parsers import parse_event_play_personnel
+
+    df = parse_event_play_personnel(_load("event_play_personnel_nhl"))
+    assert df.select("event_id", "competition_id", "play_id").unique().rows() == [
+        (401560286, 401560286, 401560286000000530)
+    ]
+    assert df.group_by("team_id").len().sort("team_id").rows() == [(2, 6), (5, 6)]
+    assert df.row(0, named=True)["athlete_id"] == 3870 and df.row(0, named=True)["position_id"] == 5
+    assert df["whereabouts_name"].unique().to_list() == ["ROSTER_WHEREABOUTS_IN_PLAY"]
+
+
+@pytest.mark.parametrize(
+    ("parser_name", "stem"),
+    [
+        ("parse_statistics_league", "statistics_league_nfl"),
+        ("parse_site_draft", "draft_nba"),
+        ("parse_team_depthcharts", "team_depthcharts_nfl"),
+        ("parse_event_play_personnel", "event_play_personnel_nhl"),
+    ],
+)
+@pytest.mark.parametrize("payload", [{}, None, {"code": 404, "message": "not found"}])
+def test_acc0336_parsers_keep_their_columns_at_zero_rows(parser_name, stem, payload):
+    from sportsdataverse import _common_espn_parsers as parsers
+
+    parser = getattr(parsers, parser_name)
+    full = parser(_load(stem))
+    empty = parser(payload)
+    assert empty.height == 0 and empty.schema == full.schema
+    assert parser(_load(stem), return_as_pandas=True).shape == full.shape
+
+
 # ===========================================================================
 # Empty-payload contract for ALL new parsers
 # ===========================================================================

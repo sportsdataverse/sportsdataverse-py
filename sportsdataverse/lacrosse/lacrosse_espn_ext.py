@@ -20,6 +20,7 @@ from sportsdataverse._common_espn_parsers import (
     parse_rankings,
     parse_scoreboard,
     parse_single_entity,
+    parse_site_draft,
     parse_standings,
     parse_summary,
     parse_team_schedule,
@@ -283,6 +284,7 @@ def espn_lacrosse_conferences(
 
 def espn_lacrosse_draft(
     league: str,
+    season: Optional[Union[int, str]] = None,
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
@@ -293,11 +295,12 @@ def espn_lacrosse_draft(
     Bound to sport='lacrosse'; ``league`` is a required argument.
 
     Endpoint: ``GET https://site.api.espn.com/apis/site/v2/sports/{sport}/{league}/draft``
-    Example URL: https://site.api.espn.com/apis/site/v2/sports/lacrosse/pll/draft
+    Example URL: https://site.api.espn.com/apis/site/v2/sports/lacrosse/pll/draft?season=2024
 
     Args:
         league: ESPN league slug, e.g. 'pll' (required; no default). One of ``pll``, ``nll``, ``mens-college-lacrosse`` or ``womens-college-lacrosse``: the four https://sports.core.api.espn.com/v2/sports/lacrosse/leagues lists.
-        return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
+        season: Season year (e.g. 2024).
+        return_parsed: parse the payload through parse_site_draft -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
 
     Returns:
@@ -312,11 +315,13 @@ def espn_lacrosse_draft(
     Example:
         Quick start::
 
-            espn_lacrosse_draft(league='pll')
+            espn_lacrosse_draft(league='pll', season=2024)
     """
     _caller_params = kwargs.pop("params", None) or {}
     _check_kwargs("espn_lacrosse_draft", kwargs)
-    _params = {}
+    _params = {
+        "season": season,
+    }
     _params.update(_caller_params)
     raw = _get(
         f"https://site.api.espn.com/apis/site/v2/sports/lacrosse/{_path_seg(league)}/draft",
@@ -324,7 +329,7 @@ def espn_lacrosse_draft(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_site_draft(raw, return_as_pandas=return_as_pandas)
     return raw
 
 

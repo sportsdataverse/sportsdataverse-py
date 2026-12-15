@@ -11,6 +11,7 @@
   - [Leaders (byathlete) captures (2026-10-26)](#leaders-byathlete-captures-2026-10-26)
   - [Core v2 teams, standings and injuries captures (2026-12-03)](#core-v2-teams-standings-and-injuries-captures-2026-12-03)
   - [Core v2 athlete and leaders parser captures (2026-12-05, #1520)](#core-v2-athlete-and-leaders-parser-captures-2026-12-05-1520)
+  - [Site v2 and Core v2 parser captures (2026-12-15, ACC-0336)](#site-v2-and-core-v2-parser-captures-2026-12-15-acc-0336)
 
 <!-- END doctoc generated TOC please keep comment here to allow auto update -->
 
@@ -266,3 +267,22 @@ Each now has its own parser (`parse_athlete_career_stats`, `parse_athlete_eventl
 | `athlete_eventlog_nhl_3895074_p2.json` | espn_core_v2 `athlete_eventlog` | nhl | <https://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/athletes/3895074/eventlog?page=2>; page 2 of 2, the other 6 of 31 games |
 | `season_type_leaders_mlb_2024_2.json` | espn_core_v2 `season_type_leaders` | mlb | <https://sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/seasons/2024/types/2/leaders>; 20 categories, 500 rows, 11 leaders without a team link (`opponentAvg`) |
 | `season_type_leaders_eng1_2025_1.json` | espn_core_v2 `season_type_leaders` | soccer (eng.1) | <https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/seasons/2025/types/1/leaders>; 12 categories, 300 rows, with soccer's `shortDisplayValue` |
+
+## Site v2 and Core v2 parser captures (2026-12-15, ACC-0336)
+
+Five wrappers whose `parse_items` read none of the live payload (0x0); each now has its own parser
+(`parse_statistics_league`, `parse_site_draft`, `parse_team_depthcharts`, `parse_event_play_personnel`) or reuses
+`parse_core_leaders`. Captured by `tools/codegen/capture_fixtures.py --endpoints <short> --league <league>` with the
+wrapper's documented example (raw, `return_parsed=False`). `statistics_league_nfl.json` (20.9 MB raw) and
+`team_depthcharts_nfl.json` are trimmed of every `links`, `logos` and `headshot` key, which no parser reads; the rest
+are untrimmed.
+
+| file | endpoint | league | URL |
+|---|---|---|---|
+| `statistics_league_nfl.json` | espn_site_v2 `statistics_league` | nfl | <https://site.api.espn.com/apis/site/v2/sports/football/nfl/statistics>; 2026 regular season, 16 categories, 785 leaders |
+| `draft_nba.json` | espn_site_v2 `draft` | nba | <https://site.api.espn.com/apis/site/v2/sports/basketball/nba/draft?season=2024>; 58 picks, 22 traded |
+| `draft_wnba.json` | espn_site_v2 `draft` | wnba | <https://site.api.espn.com/apis/site/v2/sports/basketball/wnba/draft?season=2024>; 36 picks, pick 30 has no `alternativeId` |
+| `team_depthcharts_nfl.json` | espn_site_v2 `team_depthcharts` | nfl | <https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/4/depthcharts>; 3 groups, 67 slots |
+| `leaders_core_nba.json` | espn_core_v2 `leaders_core` | nba | <https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/leaders>; all-time, 5 categories of 25 |
+| `event_competitor_leaders_nba.json` | espn_core_v2 `event_competitor_leaders` | nba | <https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/events/401584793/competitions/401584793/competitors/15/leaders>; 6 categories, 42 rows |
+| `event_play_personnel_nhl.json` | espn_core_v2 `event_play_personnel` | nhl | <https://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/events/401560286/competitions/401560286/plays/401560286000000530/personnel>; 6 skaters a side |
