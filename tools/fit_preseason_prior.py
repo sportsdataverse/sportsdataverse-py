@@ -29,7 +29,7 @@ later regular-season game (college: both teams Division I, conference tournament
 Win probability is the products' own: college ``Phi((em_scale * dEM + hfa) / margin_sd)`` with
 the shipped constants; pro ``Phi(margin / sigma)``. ``regression`` and ``weight`` / ``lam`` (and
 pro ``sigma``) minimize pooled log loss on the TRAIN seasons; the HOLDOUT seasons, disjoint, are
-scored against the shipped behaviour (no prior). The college holdout was scored again for
+scored against the shipped behavior (no prior). The college holdout was scored again for
 ``--target compare`` (2026-12-03), so for that comparison it is a confirmation, not an untouched test.
 
 **College rating noise.** The season sim draws one AdjEM shift per team per simulated season,

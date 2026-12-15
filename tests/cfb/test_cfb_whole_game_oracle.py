@@ -209,7 +209,7 @@ def _opening_kicker(period1: list[dict], home: int, away: int) -> int | None:
     holds the receiver (400559176: "N/A kickoff for 55 yds, Daryl Collins return ... to the WAlab 33",
     filed under West Alabama, who then snaps). The snap order settles it: with no turnover on the kick
     and no second kickoff before it (a return touchdown), the first scrimmage snap belongs to the
-    receiver, so a snap by the labelled team means the label is the receiver.
+    receiver, so a snap by the labeled team means the label is the receiver.
     """
     if not period1 or not _KICKOFF_TYPE.search(_type(period1[0])):
         return None

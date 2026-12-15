@@ -32,7 +32,7 @@ The latest 14 finished games of a competition plus every upcoming game, with the
 | col_name | type | description |
 |---|---|---|
 | `game_id` | Int64 | Game id (key space: sportpress games), unique across seasons: the key of every game route. |
-| `genius_id` | Int64 | Genius Sports LiveStats match id (organisation BNXT): the join to the genius family. Upcoming games already carry one; null for the 2020-21 competition. |
+| `genius_id` | Int64 | Genius Sports LiveStats match id (organization BNXT): the join to the genius family. Upcoming games already carry one; null for the 2020-21 competition. |
 | `game_time` | String | Tip-off as a naive datetime. The source carries no offset; the league's local time is assumed and unverified. |
 | `status` | String | Game status: finished, or ready for an upcoming game. |
 | `competition_id` | Int64 | Competition id (key space: sportpress competitions): ONE season of the league (24 = 2025-26, 25 = 2026-27). Not the season number. The key of the standings, ranking, slider and box routes. |
@@ -66,7 +66,7 @@ sportpress_game_slider(competition_id=25)
 
 ## sportpress_game_find
 
-One game: teams, scores, phase, venue and the neighbouring game ids.
+One game: teams, scores, phase, venue and the neighboring game ids.
 
 **Endpoint URL:** `GET https://bnxt.sportpress.info/api/v1/schedule/find/{game_id}`
 
@@ -256,7 +256,7 @@ The top performer of each side of a finished game, with his full line.
 | `player_id` | Int64 | Player id (key space: sportpress persons): stable across seasons and teams, distinct from roster_id. Not a Genius or FIBA person id. |
 | `first_name` | String | Given name of the player as entered in the CMS. |
 | `last_name` | String | Family name of the player as entered in the CMS. |
-| `nationality_code` | String | Nationality code in FIBA style (USA, BEL, NED): DIRTY, with lower-case variants, '/'-joined pairs (USA/BEL), the empty string and 'HOL'; normalise before joining. |
+| `nationality_code` | String | Nationality code in FIBA style (USA, BEL, NED): DIRTY, with lower-case variants, '/'-joined pairs (USA/BEL), the empty string and 'HOL'; normalize before joining. |
 | `birth_date` | String | Date of birth as shown on the public player page; null when unknown. |
 | `jersey` | String | Shirt number as text. |
 | `starter` | Boolean | True when the player started the game. |
@@ -332,7 +332,7 @@ The game leader of each side in every statistic (one row per side and statistic)
 | `player_id` | Int64 | Player id (key space: sportpress persons): stable across seasons and teams, distinct from roster_id. Not a Genius or FIBA person id. |
 | `first_name` | String | Given name of the player as entered in the CMS. |
 | `last_name` | String | Family name of the player as entered in the CMS. |
-| `nationality_code` | String | Nationality code in FIBA style (USA, BEL, NED): DIRTY, with lower-case variants, '/'-joined pairs (USA/BEL), the empty string and 'HOL'; normalise before joining. |
+| `nationality_code` | String | Nationality code in FIBA style (USA, BEL, NED): DIRTY, with lower-case variants, '/'-joined pairs (USA/BEL), the empty string and 'HOL'; normalize before joining. |
 | `birth_date` | String | Date of birth as shown on the public player page; null when unknown. |
 | `value` | Float64 | The leader's count (or percentage) in that statistic in this game. |
 
@@ -381,7 +381,7 @@ Per-player box score of a finished game (one row per player line).
 | `player_id` | Int64 | Player id (key space: sportpress persons): stable across seasons and teams, distinct from roster_id. Not a Genius or FIBA person id. |
 | `first_name` | String | Given name of the player as entered in the CMS. |
 | `last_name` | String | Family name of the player as entered in the CMS. |
-| `nationality_code` | String | Nationality code in FIBA style (USA, BEL, NED): DIRTY, with lower-case variants, '/'-joined pairs (USA/BEL), the empty string and 'HOL'; normalise before joining. |
+| `nationality_code` | String | Nationality code in FIBA style (USA, BEL, NED): DIRTY, with lower-case variants, '/'-joined pairs (USA/BEL), the empty string and 'HOL'; normalize before joining. |
 | `birth_date` | String | Date of birth as shown on the public player page; null when unknown. |
 | `position_id` | Int64 | Playing position id (key space: sportpress positions); null on 21 of 14,142 sampled lines. |
 | `position` | String | Playing position: point_guard, shooting_guard, small_forward, power_forward or center. |
@@ -542,7 +542,7 @@ Play-by-play ('film') of a finished game with court x/y (2021-22 and 2026-27 onl
 | `player_id` | Int64 | Player id of the actor; null on team events and period markers. |
 | `first_name` | String | Given name of the player as entered in the CMS. |
 | `last_name` | String | Family name of the player as entered in the CMS. |
-| `nationality_code` | String | Nationality code in FIBA style (USA, BEL, NED): DIRTY, with lower-case variants, '/'-joined pairs (USA/BEL), the empty string and 'HOL'; normalise before joining. |
+| `nationality_code` | String | Nationality code in FIBA style (USA, BEL, NED): DIRTY, with lower-case variants, '/'-joined pairs (USA/BEL), the empty string and 'HOL'; normalize before joining. |
 | `birth_date` | String | Date of birth as shown on the public player page; null when unknown. |
 | `player2_id` | Int64 | Player id of the second player; filled on substitutions only. |
 | `player2_first_name` | String | Given name of the second player; substitutions only. |

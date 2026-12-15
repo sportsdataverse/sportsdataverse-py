@@ -106,11 +106,11 @@ TOUCHBACK_YARDLINE_2025: int = 65
 #: (32 rows in 2024, nflverse ``touchdown`` 0), so ``nfl_pbp._touchdown_did_not_stand`` clears it.
 ESPN_FULL_KICK_TEXT_FROM: int = 2009
 
-#: First season whose ESPN NFL ``period.number`` is not repaired from its neighbours. Not a playing
+#: First season whose ESPN NFL ``period.number`` is not repaired from its neighbors. Not a playing
 #: rule: a feed era (finding R832-10). Before it ESPN files a play under a LATER period than the plays
 #: on both sides of it in id order while the clock runs on (261022011's Q2 kickoff at 0:08 as period
 #: 3): 727 such rows in nfl-raw 2002-2013 (721 of them 2005-08), every one of the 722 that join to
-#: nflverse ``qtr`` agreeing with the neighbours' period. From 2014 the same pattern fires on 3 rows,
+#: nflverse ``qtr`` agreeing with the neighbors' period. From 2014 the same pattern fires on 3 rows,
 #: one of them (401030749/906) a play whose id is out of order and whose ESPN period is right; the floor
 #: gives up the other 2, correct repairs, to avoid that 1 wrong one. Each guard of
 #: ``nfl_pbp._repair_espn_period``, measured alone on nfl-raw 2002-2025 against nflverse ``qtr``:
@@ -172,7 +172,7 @@ def touchback_yardline_expr(season: pl.Expr) -> pl.Expr:
 #: Derived from nflverse ``games.csv`` (nfldata, 1999-2026): the most common ``roof`` of the
 #: team's ``location == "Home"`` games each season, ``open`` / ``closed`` folded to ``"closed"``
 #: (the convention of ``nfl_pbp._NFL_VENUE_ROOF``). A team not listed played outdoors. The
-#: relocated franchises are listed under both codes, so either labelling resolves: ``STL`` /
+#: relocated franchises are listed under both codes, so either labeling resolves: ``STL`` /
 #: ``LA`` (the St. Louis dome before 2016), ``SD`` / ``LAC``, ``OAK`` / ``LV``.
 #: Majority-of-season ceiling: New Orleans 2005 (Katrina; 5 outdoor, 3 dome home games) is
 #: outdoors, Buffalo's Toronto games 2008-12 and Minnesota's 2010 TCF Bank game are not seen here
@@ -216,7 +216,7 @@ def home_team_roof(team: str, season: int) -> str | None:
             print([home_team_roof("MIN", s) for s in (2013, 2014, 2016)])  # ['dome', 'outdoors', 'dome']
 
         See Also:
-            * `nflreadpy`_ -- ``load_schedules()`` carries the per-game ``roof`` this table summarises
+            * `nflreadpy`_ -- ``load_schedules()`` carries the per-game ``roof`` this table summarizes
             * `nflfastR`_ -- the ``roof`` feature its EP / CP models were trained on
 
         .. _nflreadpy: https://github.com/nflverse/nflreadpy
@@ -618,7 +618,7 @@ penalty = ["Penalty", "Penalty (Kickoff)", "Penalty (Safety)"]
 # replay) and "Two-minute warning", and those rows carry no game state of their
 # own -- an Official Timeout after a touchdown arrives as down=-1, distance=15,
 # yardsToEndzone=15, which the EP model scores as ~3.8 EP and the next play then
-# "loses". Every scrimmage/play aggregate and every EPA/WPA neutralisation keys
+# "loses". Every scrimmage/play aggregate and every EPA/WPA neutralization keys
 # on this list, never on "Timeout" alone (2026 week 1: 124 Official Timeouts
 # across 15 games leaked -0.9 to -18.2 EPA into each team's EPA_overall_off).
 clock_stoppage_vec = [
@@ -710,5 +710,5 @@ qbr_vars = ["qbr_epa", "pass_epa", "rush_epa", "sack_epa", "pen_epa", "spread"]
 #: helper_scrape_gc.R, the old-game path). Measured on nflverse pbp 1999-2025.
 NFLVERSE_DRIVE_PROVIDER_TEXT_LAST_SEASON = 2000
 #: 2001-2002 write compound codes without the comma ("BLOCKED_FG_DOWNS"; from 2003 "BLOCKED_FG,_DOWNS") and score a drive
-#: by the feed's endedWithScore (from 2003 totalEndedWithScore, which also counts the defence's score on it).
+#: by the feed's endedWithScore (from 2003 totalEndedWithScore, which also counts the defense's score on it).
 NFLVERSE_DRIVE_CODE_NO_COMMA_LAST_SEASON = 2002

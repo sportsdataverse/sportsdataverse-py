@@ -1038,13 +1038,13 @@ def nbl_rosetta_seasons(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Every season of an organisation: regular, preseason, in-season cups and test seasons, with dates.
+    """Every season of an organization: regular, preseason, in-season cups and test seasons, with dates.
 
     Endpoint: ``GET https://prod.rosetta.nbl.com.au/get/{org}/seasons``
     Example URL: https://prod.rosetta.nbl.com.au/get/nbl/seasons
 
     Args:
-        org: Organisation: nbl (men's NBL), wnbl (women's) or nbl1 (the second tier, men's and women's conferences).
+        org: Organization: nbl (men's NBL), wnbl (women's) or nbl1 (the second tier, men's and women's conferences).
         limit: Rows to return. Omitted = a page large enough for the whole list (a short page cut by Rosetta's path cache is refused).
         return_parsed: parse the payload through parse_nbl_rosetta_seasons -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -1077,7 +1077,7 @@ def nbl_rosetta_seasons(
         * Unofficial: the JSON proxy behind nbl.com.au (not an API the NBL documents or supports). The terms of use were not reviewed; payloads are not redistributed as release assets.
         * Gated by a referer, not a key: every request carries Origin / Referer set to nbl.com.au (the runtime sends them); without them the host answers 403 MISSING_API_KEY, which is raised as AssetFetchError.
         * Fills a hole in ESPN: ESPN's nbl feed has box scores but no plays for the 2025-26 NBL season (the stats provider changed from Genius Sports to Sportradar DataCore that year). nbl_rosetta_match_pbp has the full event log with shot x/y for 2025-26 and, in the same shape, back to 2011-12 (WNBL about 2014-15). Matches from 1979 have box scores only.
-        * One host serves three organisations; pass org='nbl' (default), 'wnbl' or 'nbl1'. NBL1 is the second tier (men's and women's conferences, calendar-year seasons).
+        * One host serves three organizations; pass org='nbl' (default), 'wnbl' or 'nbl1'. NBL1 is the second tier (men's and women's conferences, calendar-year seasons).
         * Season = the END year (2026 = 2025-26) everywhere. Rosetta's own year is the START year for the NBL and WNBL from 1998-99 and a calendar year for NBL1 and the 1979-1997 winter seasons; the runtime maps it. Year 1998 holds two seasons (calendar 1998 and 1998-99).
         * Ids: <entity>_id columns are DataCore ids (UUID v1; join on them), rosetta_<entity>_id Rosetta's own. match_id is the DataCore fixture id every match route is keyed on.
         * Unknown ids, orgs and types answer 200 with no rows (NoDataError). Rosetta caches a body per path and serves it whatever the query string, so a page cut by someone else's limit is refused (AssetFetchError); retry after the cache entry expires.
@@ -1112,7 +1112,7 @@ def nbl_rosetta_seasons_current(
     Example URL: https://prod.rosetta.nbl.com.au/get/nbl/seasons/current
 
     Args:
-        org: Organisation: nbl (men's NBL), wnbl (women's) or nbl1 (the second tier, men's and women's conferences).
+        org: Organization: nbl (men's NBL), wnbl (women's) or nbl1 (the second tier, men's and women's conferences).
         return_parsed: parse the payload through parse_nbl_rosetta_seasons -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
@@ -1144,7 +1144,7 @@ def nbl_rosetta_seasons_current(
         * Unofficial: the JSON proxy behind nbl.com.au (not an API the NBL documents or supports). The terms of use were not reviewed; payloads are not redistributed as release assets.
         * Gated by a referer, not a key: every request carries Origin / Referer set to nbl.com.au (the runtime sends them); without them the host answers 403 MISSING_API_KEY, which is raised as AssetFetchError.
         * Fills a hole in ESPN: ESPN's nbl feed has box scores but no plays for the 2025-26 NBL season (the stats provider changed from Genius Sports to Sportradar DataCore that year). nbl_rosetta_match_pbp has the full event log with shot x/y for 2025-26 and, in the same shape, back to 2011-12 (WNBL about 2014-15). Matches from 1979 have box scores only.
-        * One host serves three organisations; pass org='nbl' (default), 'wnbl' or 'nbl1'. NBL1 is the second tier (men's and women's conferences, calendar-year seasons).
+        * One host serves three organizations; pass org='nbl' (default), 'wnbl' or 'nbl1'. NBL1 is the second tier (men's and women's conferences, calendar-year seasons).
         * Season = the END year (2026 = 2025-26) everywhere. Rosetta's own year is the START year for the NBL and WNBL from 1998-99 and a calendar year for NBL1 and the 1979-1997 winter seasons; the runtime maps it. Year 1998 holds two seasons (calendar 1998 and 1998-99).
         * Ids: <entity>_id columns are DataCore ids (UUID v1; join on them), rosetta_<entity>_id Rosetta's own. match_id is the DataCore fixture id every match route is keyed on.
         * Unknown ids, orgs and types answer 200 with no rows (NoDataError). Rosetta caches a body per path and serves it whatever the query string, so a page cut by someone else's limit is refused (AssetFetchError); retry after the cache entry expires.
@@ -1184,7 +1184,7 @@ def nbl_rosetta_matches(
 
     Args:
         season: Season END year (2026 = 2025-26). The runtime maps it to Rosetta's year: the START year for the NBL and WNBL from 1998-99, the calendar year for NBL1 and the NBL / WNBL winter seasons up to 1998. END 1998 and 1999 both read Rosetta year 1998, which holds two seasons; the matches frame keeps the one asked for.
-        org: Organisation: nbl (men's NBL), wnbl (women's) or nbl1 (the second tier, men's and women's conferences).
+        org: Organization: nbl (men's NBL), wnbl (women's) or nbl1 (the second tier, men's and women's conferences).
         season_type: Season type: all (every type of the year), regular (includes finals), preseason, in_season (cups, Blitz, NBAxNBL, All-Star) or test.
         limit: Rows to return. Omitted = a page large enough for the whole list (a short page cut by Rosetta's path cache is refused).
         offset: Rows to skip. Pages can overlap, so prefer one large limit.
@@ -1219,7 +1219,7 @@ def nbl_rosetta_matches(
         * Unofficial: the JSON proxy behind nbl.com.au (not an API the NBL documents or supports). The terms of use were not reviewed; payloads are not redistributed as release assets.
         * Gated by a referer, not a key: every request carries Origin / Referer set to nbl.com.au (the runtime sends them); without them the host answers 403 MISSING_API_KEY, which is raised as AssetFetchError.
         * Fills a hole in ESPN: ESPN's nbl feed has box scores but no plays for the 2025-26 NBL season (the stats provider changed from Genius Sports to Sportradar DataCore that year). nbl_rosetta_match_pbp has the full event log with shot x/y for 2025-26 and, in the same shape, back to 2011-12 (WNBL about 2014-15). Matches from 1979 have box scores only.
-        * One host serves three organisations; pass org='nbl' (default), 'wnbl' or 'nbl1'. NBL1 is the second tier (men's and women's conferences, calendar-year seasons).
+        * One host serves three organizations; pass org='nbl' (default), 'wnbl' or 'nbl1'. NBL1 is the second tier (men's and women's conferences, calendar-year seasons).
         * Season = the END year (2026 = 2025-26) everywhere. Rosetta's own year is the START year for the NBL and WNBL from 1998-99 and a calendar year for NBL1 and the 1979-1997 winter seasons; the runtime maps it. Year 1998 holds two seasons (calendar 1998 and 1998-99).
         * Ids: <entity>_id columns are DataCore ids (UUID v1; join on them), rosetta_<entity>_id Rosetta's own. match_id is the DataCore fixture id every match route is keyed on.
         * Unknown ids, orgs and types answer 200 with no rows (NoDataError). Rosetta caches a body per path and serves it whatever the query string, so a page cut by someone else's limit is refused (AssetFetchError); retry after the cache entry expires.
@@ -1254,13 +1254,13 @@ def nbl_rosetta_teams(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Every team record of an organisation: current, defunct, exhibition and development sides.
+    """Every team record of an organization: current, defunct, exhibition and development sides.
 
     Endpoint: ``GET https://prod.rosetta.nbl.com.au/get/{org}/teams``
     Example URL: https://prod.rosetta.nbl.com.au/get/nbl/teams
 
     Args:
-        org: Organisation: nbl (men's NBL), wnbl (women's) or nbl1 (the second tier, men's and women's conferences).
+        org: Organization: nbl (men's NBL), wnbl (women's) or nbl1 (the second tier, men's and women's conferences).
         limit: Rows to return. Omitted = a page large enough for the whole list (a short page cut by Rosetta's path cache is refused).
         return_parsed: parse the payload through parse_nbl_rosetta_teams -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -1293,7 +1293,7 @@ def nbl_rosetta_teams(
         * Unofficial: the JSON proxy behind nbl.com.au (not an API the NBL documents or supports). The terms of use were not reviewed; payloads are not redistributed as release assets.
         * Gated by a referer, not a key: every request carries Origin / Referer set to nbl.com.au (the runtime sends them); without them the host answers 403 MISSING_API_KEY, which is raised as AssetFetchError.
         * Fills a hole in ESPN: ESPN's nbl feed has box scores but no plays for the 2025-26 NBL season (the stats provider changed from Genius Sports to Sportradar DataCore that year). nbl_rosetta_match_pbp has the full event log with shot x/y for 2025-26 and, in the same shape, back to 2011-12 (WNBL about 2014-15). Matches from 1979 have box scores only.
-        * One host serves three organisations; pass org='nbl' (default), 'wnbl' or 'nbl1'. NBL1 is the second tier (men's and women's conferences, calendar-year seasons).
+        * One host serves three organizations; pass org='nbl' (default), 'wnbl' or 'nbl1'. NBL1 is the second tier (men's and women's conferences, calendar-year seasons).
         * Season = the END year (2026 = 2025-26) everywhere. Rosetta's own year is the START year for the NBL and WNBL from 1998-99 and a calendar year for NBL1 and the 1979-1997 winter seasons; the runtime maps it. Year 1998 holds two seasons (calendar 1998 and 1998-99).
         * Ids: <entity>_id columns are DataCore ids (UUID v1; join on them), rosetta_<entity>_id Rosetta's own. match_id is the DataCore fixture id every match route is keyed on.
         * Unknown ids, orgs and types answer 200 with no rows (NoDataError). Rosetta caches a body per path and serves it whatever the query string, so a page cut by someone else's limit is refused (AssetFetchError); retry after the cache entry expires.
@@ -1360,7 +1360,7 @@ def nbl_rosetta_match_by_id(
         * Unofficial: the JSON proxy behind nbl.com.au (not an API the NBL documents or supports). The terms of use were not reviewed; payloads are not redistributed as release assets.
         * Gated by a referer, not a key: every request carries Origin / Referer set to nbl.com.au (the runtime sends them); without them the host answers 403 MISSING_API_KEY, which is raised as AssetFetchError.
         * Fills a hole in ESPN: ESPN's nbl feed has box scores but no plays for the 2025-26 NBL season (the stats provider changed from Genius Sports to Sportradar DataCore that year). nbl_rosetta_match_pbp has the full event log with shot x/y for 2025-26 and, in the same shape, back to 2011-12 (WNBL about 2014-15). Matches from 1979 have box scores only.
-        * One host serves three organisations; pass org='nbl' (default), 'wnbl' or 'nbl1'. NBL1 is the second tier (men's and women's conferences, calendar-year seasons).
+        * One host serves three organizations; pass org='nbl' (default), 'wnbl' or 'nbl1'. NBL1 is the second tier (men's and women's conferences, calendar-year seasons).
         * Season = the END year (2026 = 2025-26) everywhere. Rosetta's own year is the START year for the NBL and WNBL from 1998-99 and a calendar year for NBL1 and the 1979-1997 winter seasons; the runtime maps it. Year 1998 holds two seasons (calendar 1998 and 1998-99).
         * Ids: <entity>_id columns are DataCore ids (UUID v1; join on them), rosetta_<entity>_id Rosetta's own. match_id is the DataCore fixture id every match route is keyed on.
         * Unknown ids, orgs and types answer 200 with no rows (NoDataError). Rosetta caches a body per path and serves it whatever the query string, so a page cut by someone else's limit is refused (AssetFetchError); retry after the cache entry expires.
@@ -1423,7 +1423,7 @@ def nbl_rosetta_match(
         * Unofficial: the JSON proxy behind nbl.com.au (not an API the NBL documents or supports). The terms of use were not reviewed; payloads are not redistributed as release assets.
         * Gated by a referer, not a key: every request carries Origin / Referer set to nbl.com.au (the runtime sends them); without them the host answers 403 MISSING_API_KEY, which is raised as AssetFetchError.
         * Fills a hole in ESPN: ESPN's nbl feed has box scores but no plays for the 2025-26 NBL season (the stats provider changed from Genius Sports to Sportradar DataCore that year). nbl_rosetta_match_pbp has the full event log with shot x/y for 2025-26 and, in the same shape, back to 2011-12 (WNBL about 2014-15). Matches from 1979 have box scores only.
-        * One host serves three organisations; pass org='nbl' (default), 'wnbl' or 'nbl1'. NBL1 is the second tier (men's and women's conferences, calendar-year seasons).
+        * One host serves three organizations; pass org='nbl' (default), 'wnbl' or 'nbl1'. NBL1 is the second tier (men's and women's conferences, calendar-year seasons).
         * Season = the END year (2026 = 2025-26) everywhere. Rosetta's own year is the START year for the NBL and WNBL from 1998-99 and a calendar year for NBL1 and the 1979-1997 winter seasons; the runtime maps it. Year 1998 holds two seasons (calendar 1998 and 1998-99).
         * Ids: <entity>_id columns are DataCore ids (UUID v1; join on them), rosetta_<entity>_id Rosetta's own. match_id is the DataCore fixture id every match route is keyed on.
         * Unknown ids, orgs and types answer 200 with no rows (NoDataError). Rosetta caches a body per path and serves it whatever the query string, so a page cut by someone else's limit is refused (AssetFetchError); retry after the cache entry expires.
@@ -1486,7 +1486,7 @@ def nbl_rosetta_match_player_box(
         * Unofficial: the JSON proxy behind nbl.com.au (not an API the NBL documents or supports). The terms of use were not reviewed; payloads are not redistributed as release assets.
         * Gated by a referer, not a key: every request carries Origin / Referer set to nbl.com.au (the runtime sends them); without them the host answers 403 MISSING_API_KEY, which is raised as AssetFetchError.
         * Fills a hole in ESPN: ESPN's nbl feed has box scores but no plays for the 2025-26 NBL season (the stats provider changed from Genius Sports to Sportradar DataCore that year). nbl_rosetta_match_pbp has the full event log with shot x/y for 2025-26 and, in the same shape, back to 2011-12 (WNBL about 2014-15). Matches from 1979 have box scores only.
-        * One host serves three organisations; pass org='nbl' (default), 'wnbl' or 'nbl1'. NBL1 is the second tier (men's and women's conferences, calendar-year seasons).
+        * One host serves three organizations; pass org='nbl' (default), 'wnbl' or 'nbl1'. NBL1 is the second tier (men's and women's conferences, calendar-year seasons).
         * Season = the END year (2026 = 2025-26) everywhere. Rosetta's own year is the START year for the NBL and WNBL from 1998-99 and a calendar year for NBL1 and the 1979-1997 winter seasons; the runtime maps it. Year 1998 holds two seasons (calendar 1998 and 1998-99).
         * Ids: <entity>_id columns are DataCore ids (UUID v1; join on them), rosetta_<entity>_id Rosetta's own. match_id is the DataCore fixture id every match route is keyed on.
         * Unknown ids, orgs and types answer 200 with no rows (NoDataError). Rosetta caches a body per path and serves it whatever the query string, so a page cut by someone else's limit is refused (AssetFetchError); retry after the cache entry expires.
@@ -1551,7 +1551,7 @@ def nbl_rosetta_match_team_box(
         * Unofficial: the JSON proxy behind nbl.com.au (not an API the NBL documents or supports). The terms of use were not reviewed; payloads are not redistributed as release assets.
         * Gated by a referer, not a key: every request carries Origin / Referer set to nbl.com.au (the runtime sends them); without them the host answers 403 MISSING_API_KEY, which is raised as AssetFetchError.
         * Fills a hole in ESPN: ESPN's nbl feed has box scores but no plays for the 2025-26 NBL season (the stats provider changed from Genius Sports to Sportradar DataCore that year). nbl_rosetta_match_pbp has the full event log with shot x/y for 2025-26 and, in the same shape, back to 2011-12 (WNBL about 2014-15). Matches from 1979 have box scores only.
-        * One host serves three organisations; pass org='nbl' (default), 'wnbl' or 'nbl1'. NBL1 is the second tier (men's and women's conferences, calendar-year seasons).
+        * One host serves three organizations; pass org='nbl' (default), 'wnbl' or 'nbl1'. NBL1 is the second tier (men's and women's conferences, calendar-year seasons).
         * Season = the END year (2026 = 2025-26) everywhere. Rosetta's own year is the START year for the NBL and WNBL from 1998-99 and a calendar year for NBL1 and the 1979-1997 winter seasons; the runtime maps it. Year 1998 holds two seasons (calendar 1998 and 1998-99).
         * Ids: <entity>_id columns are DataCore ids (UUID v1; join on them), rosetta_<entity>_id Rosetta's own. match_id is the DataCore fixture id every match route is keyed on.
         * Unknown ids, orgs and types answer 200 with no rows (NoDataError). Rosetta caches a body per path and serves it whatever the query string, so a page cut by someone else's limit is refused (AssetFetchError); retry after the cache entry expires.
@@ -1616,7 +1616,7 @@ def nbl_rosetta_match_player_period_box(
         * Unofficial: the JSON proxy behind nbl.com.au (not an API the NBL documents or supports). The terms of use were not reviewed; payloads are not redistributed as release assets.
         * Gated by a referer, not a key: every request carries Origin / Referer set to nbl.com.au (the runtime sends them); without them the host answers 403 MISSING_API_KEY, which is raised as AssetFetchError.
         * Fills a hole in ESPN: ESPN's nbl feed has box scores but no plays for the 2025-26 NBL season (the stats provider changed from Genius Sports to Sportradar DataCore that year). nbl_rosetta_match_pbp has the full event log with shot x/y for 2025-26 and, in the same shape, back to 2011-12 (WNBL about 2014-15). Matches from 1979 have box scores only.
-        * One host serves three organisations; pass org='nbl' (default), 'wnbl' or 'nbl1'. NBL1 is the second tier (men's and women's conferences, calendar-year seasons).
+        * One host serves three organizations; pass org='nbl' (default), 'wnbl' or 'nbl1'. NBL1 is the second tier (men's and women's conferences, calendar-year seasons).
         * Season = the END year (2026 = 2025-26) everywhere. Rosetta's own year is the START year for the NBL and WNBL from 1998-99 and a calendar year for NBL1 and the 1979-1997 winter seasons; the runtime maps it. Year 1998 holds two seasons (calendar 1998 and 1998-99).
         * Ids: <entity>_id columns are DataCore ids (UUID v1; join on them), rosetta_<entity>_id Rosetta's own. match_id is the DataCore fixture id every match route is keyed on.
         * Unknown ids, orgs and types answer 200 with no rows (NoDataError). Rosetta caches a body per path and serves it whatever the query string, so a page cut by someone else's limit is refused (AssetFetchError); retry after the cache entry expires.
@@ -1681,7 +1681,7 @@ def nbl_rosetta_match_pbp(
         * Unofficial: the JSON proxy behind nbl.com.au (not an API the NBL documents or supports). The terms of use were not reviewed; payloads are not redistributed as release assets.
         * Gated by a referer, not a key: every request carries Origin / Referer set to nbl.com.au (the runtime sends them); without them the host answers 403 MISSING_API_KEY, which is raised as AssetFetchError.
         * Fills a hole in ESPN: ESPN's nbl feed has box scores but no plays for the 2025-26 NBL season (the stats provider changed from Genius Sports to Sportradar DataCore that year). nbl_rosetta_match_pbp has the full event log with shot x/y for 2025-26 and, in the same shape, back to 2011-12 (WNBL about 2014-15). Matches from 1979 have box scores only.
-        * One host serves three organisations; pass org='nbl' (default), 'wnbl' or 'nbl1'. NBL1 is the second tier (men's and women's conferences, calendar-year seasons).
+        * One host serves three organizations; pass org='nbl' (default), 'wnbl' or 'nbl1'. NBL1 is the second tier (men's and women's conferences, calendar-year seasons).
         * Season = the END year (2026 = 2025-26) everywhere. Rosetta's own year is the START year for the NBL and WNBL from 1998-99 and a calendar year for NBL1 and the 1979-1997 winter seasons; the runtime maps it. Year 1998 holds two seasons (calendar 1998 and 1998-99).
         * Ids: <entity>_id columns are DataCore ids (UUID v1; join on them), rosetta_<entity>_id Rosetta's own. match_id is the DataCore fixture id every match route is keyed on.
         * Unknown ids, orgs and types answer 200 with no rows (NoDataError). Rosetta caches a body per path and serves it whatever the query string, so a page cut by someone else's limit is refused (AssetFetchError); retry after the cache entry expires.
@@ -1715,7 +1715,7 @@ def nbl_rosetta_standings(
 
     Args:
         season: Season END year (2026 = 2025-26). The runtime maps it to Rosetta's year: the START year for the NBL and WNBL from 1998-99, the calendar year for NBL1 and the NBL / WNBL winter seasons up to 1998. END 1998 and 1999 both read Rosetta year 1998, which holds two seasons; the matches frame keeps the one asked for.
-        org: Organisation: nbl (men's NBL), wnbl (women's) or nbl1 (the second tier, men's and women's conferences).
+        org: Organization: nbl (men's NBL), wnbl (women's) or nbl1 (the second tier, men's and women's conferences).
         limit: Rows to return. Omitted = a page large enough for the whole list (a short page cut by Rosetta's path cache is refused).
         return_parsed: parse the payload through parse_nbl_rosetta_standings -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -1748,7 +1748,7 @@ def nbl_rosetta_standings(
         * Unofficial: the JSON proxy behind nbl.com.au (not an API the NBL documents or supports). The terms of use were not reviewed; payloads are not redistributed as release assets.
         * Gated by a referer, not a key: every request carries Origin / Referer set to nbl.com.au (the runtime sends them); without them the host answers 403 MISSING_API_KEY, which is raised as AssetFetchError.
         * Fills a hole in ESPN: ESPN's nbl feed has box scores but no plays for the 2025-26 NBL season (the stats provider changed from Genius Sports to Sportradar DataCore that year). nbl_rosetta_match_pbp has the full event log with shot x/y for 2025-26 and, in the same shape, back to 2011-12 (WNBL about 2014-15). Matches from 1979 have box scores only.
-        * One host serves three organisations; pass org='nbl' (default), 'wnbl' or 'nbl1'. NBL1 is the second tier (men's and women's conferences, calendar-year seasons).
+        * One host serves three organizations; pass org='nbl' (default), 'wnbl' or 'nbl1'. NBL1 is the second tier (men's and women's conferences, calendar-year seasons).
         * Season = the END year (2026 = 2025-26) everywhere. Rosetta's own year is the START year for the NBL and WNBL from 1998-99 and a calendar year for NBL1 and the 1979-1997 winter seasons; the runtime maps it. Year 1998 holds two seasons (calendar 1998 and 1998-99).
         * Ids: <entity>_id columns are DataCore ids (UUID v1; join on them), rosetta_<entity>_id Rosetta's own. match_id is the DataCore fixture id every match route is keyed on.
         * Unknown ids, orgs and types answer 200 with no rows (NoDataError). Rosetta caches a body per path and serves it whatever the query string, so a page cut by someone else's limit is refused (AssetFetchError); retry after the cache entry expires.
@@ -1787,7 +1787,7 @@ def nbl_rosetta_players(
 
     Args:
         season: Season END year (2026 = 2025-26). The runtime maps it to Rosetta's year: the START year for the NBL and WNBL from 1998-99, the calendar year for NBL1 and the NBL / WNBL winter seasons up to 1998. END 1998 and 1999 both read Rosetta year 1998, which holds two seasons; the matches frame keeps the one asked for.
-        org: Organisation: nbl (men's NBL), wnbl (women's) or nbl1 (the second tier, men's and women's conferences).
+        org: Organization: nbl (men's NBL), wnbl (women's) or nbl1 (the second tier, men's and women's conferences).
         limit: Rows to return. Omitted = a page large enough for the whole list (a short page cut by Rosetta's path cache is refused).
         offset: Rows to skip. Pages can overlap, so prefer one large limit.
         return_parsed: parse the payload through parse_nbl_rosetta_players -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -1821,7 +1821,7 @@ def nbl_rosetta_players(
         * Unofficial: the JSON proxy behind nbl.com.au (not an API the NBL documents or supports). The terms of use were not reviewed; payloads are not redistributed as release assets.
         * Gated by a referer, not a key: every request carries Origin / Referer set to nbl.com.au (the runtime sends them); without them the host answers 403 MISSING_API_KEY, which is raised as AssetFetchError.
         * Fills a hole in ESPN: ESPN's nbl feed has box scores but no plays for the 2025-26 NBL season (the stats provider changed from Genius Sports to Sportradar DataCore that year). nbl_rosetta_match_pbp has the full event log with shot x/y for 2025-26 and, in the same shape, back to 2011-12 (WNBL about 2014-15). Matches from 1979 have box scores only.
-        * One host serves three organisations; pass org='nbl' (default), 'wnbl' or 'nbl1'. NBL1 is the second tier (men's and women's conferences, calendar-year seasons).
+        * One host serves three organizations; pass org='nbl' (default), 'wnbl' or 'nbl1'. NBL1 is the second tier (men's and women's conferences, calendar-year seasons).
         * Season = the END year (2026 = 2025-26) everywhere. Rosetta's own year is the START year for the NBL and WNBL from 1998-99 and a calendar year for NBL1 and the 1979-1997 winter seasons; the runtime maps it. Year 1998 holds two seasons (calendar 1998 and 1998-99).
         * Ids: <entity>_id columns are DataCore ids (UUID v1; join on them), rosetta_<entity>_id Rosetta's own. match_id is the DataCore fixture id every match route is keyed on.
         * Unknown ids, orgs and types answer 200 with no rows (NoDataError). Rosetta caches a body per path and serves it whatever the query string, so a page cut by someone else's limit is refused (AssetFetchError); retry after the cache entry expires.
@@ -1861,7 +1861,7 @@ def nbl_rosetta_team_players(
     Args:
         team_id: Team id: the DataCore id (team_id of nbl_rosetta_teams) or Rosetta's own id; either is accepted.
         season: Season END year (2026 = 2025-26). The runtime maps it to Rosetta's year: the START year for the NBL and WNBL from 1998-99, the calendar year for NBL1 and the NBL / WNBL winter seasons up to 1998. END 1998 and 1999 both read Rosetta year 1998, which holds two seasons; the matches frame keeps the one asked for.
-        org: Organisation: nbl (men's NBL), wnbl (women's) or nbl1 (the second tier, men's and women's conferences).
+        org: Organization: nbl (men's NBL), wnbl (women's) or nbl1 (the second tier, men's and women's conferences).
         return_parsed: parse the payload through parse_nbl_rosetta_players -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
@@ -1893,7 +1893,7 @@ def nbl_rosetta_team_players(
         * Unofficial: the JSON proxy behind nbl.com.au (not an API the NBL documents or supports). The terms of use were not reviewed; payloads are not redistributed as release assets.
         * Gated by a referer, not a key: every request carries Origin / Referer set to nbl.com.au (the runtime sends them); without them the host answers 403 MISSING_API_KEY, which is raised as AssetFetchError.
         * Fills a hole in ESPN: ESPN's nbl feed has box scores but no plays for the 2025-26 NBL season (the stats provider changed from Genius Sports to Sportradar DataCore that year). nbl_rosetta_match_pbp has the full event log with shot x/y for 2025-26 and, in the same shape, back to 2011-12 (WNBL about 2014-15). Matches from 1979 have box scores only.
-        * One host serves three organisations; pass org='nbl' (default), 'wnbl' or 'nbl1'. NBL1 is the second tier (men's and women's conferences, calendar-year seasons).
+        * One host serves three organizations; pass org='nbl' (default), 'wnbl' or 'nbl1'. NBL1 is the second tier (men's and women's conferences, calendar-year seasons).
         * Season = the END year (2026 = 2025-26) everywhere. Rosetta's own year is the START year for the NBL and WNBL from 1998-99 and a calendar year for NBL1 and the 1979-1997 winter seasons; the runtime maps it. Year 1998 holds two seasons (calendar 1998 and 1998-99).
         * Ids: <entity>_id columns are DataCore ids (UUID v1; join on them), rosetta_<entity>_id Rosetta's own. match_id is the DataCore fixture id every match route is keyed on.
         * Unknown ids, orgs and types answer 200 with no rows (NoDataError). Rosetta caches a body per path and serves it whatever the query string, so a page cut by someone else's limit is refused (AssetFetchError); retry after the cache entry expires.
@@ -1931,7 +1931,7 @@ def nbl_rosetta_outcomes(
 
     Args:
         season: Season END year (2026 = 2025-26). The runtime maps it to Rosetta's year: the START year for the NBL and WNBL from 1998-99, the calendar year for NBL1 and the NBL / WNBL winter seasons up to 1998. END 1998 and 1999 both read Rosetta year 1998, which holds two seasons; the matches frame keeps the one asked for.
-        org: Organisation: nbl (men's NBL), wnbl (women's) or nbl1 (the second tier, men's and women's conferences).
+        org: Organization: nbl (men's NBL), wnbl (women's) or nbl1 (the second tier, men's and women's conferences).
         season_type: Season type: all (every type of the year), regular (includes finals), preseason, in_season (cups, Blitz, NBAxNBL, All-Star) or test.
         return_parsed: parse the payload through parse_nbl_rosetta_outcomes -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -1964,7 +1964,7 @@ def nbl_rosetta_outcomes(
         * Unofficial: the JSON proxy behind nbl.com.au (not an API the NBL documents or supports). The terms of use were not reviewed; payloads are not redistributed as release assets.
         * Gated by a referer, not a key: every request carries Origin / Referer set to nbl.com.au (the runtime sends them); without them the host answers 403 MISSING_API_KEY, which is raised as AssetFetchError.
         * Fills a hole in ESPN: ESPN's nbl feed has box scores but no plays for the 2025-26 NBL season (the stats provider changed from Genius Sports to Sportradar DataCore that year). nbl_rosetta_match_pbp has the full event log with shot x/y for 2025-26 and, in the same shape, back to 2011-12 (WNBL about 2014-15). Matches from 1979 have box scores only.
-        * One host serves three organisations; pass org='nbl' (default), 'wnbl' or 'nbl1'. NBL1 is the second tier (men's and women's conferences, calendar-year seasons).
+        * One host serves three organizations; pass org='nbl' (default), 'wnbl' or 'nbl1'. NBL1 is the second tier (men's and women's conferences, calendar-year seasons).
         * Season = the END year (2026 = 2025-26) everywhere. Rosetta's own year is the START year for the NBL and WNBL from 1998-99 and a calendar year for NBL1 and the 1979-1997 winter seasons; the runtime maps it. Year 1998 holds two seasons (calendar 1998 and 1998-99).
         * Ids: <entity>_id columns are DataCore ids (UUID v1; join on them), rosetta_<entity>_id Rosetta's own. match_id is the DataCore fixture id every match route is keyed on.
         * Unknown ids, orgs and types answer 200 with no rows (NoDataError). Rosetta caches a body per path and serves it whatever the query string, so a page cut by someone else's limit is refused (AssetFetchError); retry after the cache entry expires.
@@ -2006,7 +2006,7 @@ def nbl_rosetta_player_game_log(
     Args:
         player_id: Player id: the DataCore person id (player_id of nbl_rosetta_players) or Rosetta's own id; either is accepted.
         season: Season END year (2026 = 2025-26). The runtime maps it to Rosetta's year: the START year for the NBL and WNBL from 1998-99, the calendar year for NBL1 and the NBL / WNBL winter seasons up to 1998. END 1998 and 1999 both read Rosetta year 1998, which holds two seasons; the matches frame keeps the one asked for.
-        org: Organisation: nbl (men's NBL), wnbl (women's) or nbl1 (the second tier, men's and women's conferences).
+        org: Organization: nbl (men's NBL), wnbl (women's) or nbl1 (the second tier, men's and women's conferences).
         participated: 1 = only games the player played in (without it, games on the roster that he sat out too).
         return_parsed: parse the payload through parse_nbl_rosetta_player_game_log -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -2039,7 +2039,7 @@ def nbl_rosetta_player_game_log(
         * Unofficial: the JSON proxy behind nbl.com.au (not an API the NBL documents or supports). The terms of use were not reviewed; payloads are not redistributed as release assets.
         * Gated by a referer, not a key: every request carries Origin / Referer set to nbl.com.au (the runtime sends them); without them the host answers 403 MISSING_API_KEY, which is raised as AssetFetchError.
         * Fills a hole in ESPN: ESPN's nbl feed has box scores but no plays for the 2025-26 NBL season (the stats provider changed from Genius Sports to Sportradar DataCore that year). nbl_rosetta_match_pbp has the full event log with shot x/y for 2025-26 and, in the same shape, back to 2011-12 (WNBL about 2014-15). Matches from 1979 have box scores only.
-        * One host serves three organisations; pass org='nbl' (default), 'wnbl' or 'nbl1'. NBL1 is the second tier (men's and women's conferences, calendar-year seasons).
+        * One host serves three organizations; pass org='nbl' (default), 'wnbl' or 'nbl1'. NBL1 is the second tier (men's and women's conferences, calendar-year seasons).
         * Season = the END year (2026 = 2025-26) everywhere. Rosetta's own year is the START year for the NBL and WNBL from 1998-99 and a calendar year for NBL1 and the 1979-1997 winter seasons; the runtime maps it. Year 1998 holds two seasons (calendar 1998 and 1998-99).
         * Ids: <entity>_id columns are DataCore ids (UUID v1; join on them), rosetta_<entity>_id Rosetta's own. match_id is the DataCore fixture id every match route is keyed on.
         * Unknown ids, orgs and types answer 200 with no rows (NoDataError). Rosetta caches a body per path and serves it whatever the query string, so a page cut by someone else's limit is refused (AssetFetchError); retry after the cache entry expires.
@@ -2078,7 +2078,7 @@ def nbl_rosetta_player_stats(
 
     Args:
         player_id: Player id: the DataCore person id (player_id of nbl_rosetta_players) or Rosetta's own id; either is accepted.
-        org: Organisation: nbl (men's NBL), wnbl (women's) or nbl1 (the second tier, men's and women's conferences).
+        org: Organization: nbl (men's NBL), wnbl (women's) or nbl1 (the second tier, men's and women's conferences).
         return_parsed: parse the payload through parse_nbl_rosetta_player_season_stats -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
@@ -2110,7 +2110,7 @@ def nbl_rosetta_player_stats(
         * Unofficial: the JSON proxy behind nbl.com.au (not an API the NBL documents or supports). The terms of use were not reviewed; payloads are not redistributed as release assets.
         * Gated by a referer, not a key: every request carries Origin / Referer set to nbl.com.au (the runtime sends them); without them the host answers 403 MISSING_API_KEY, which is raised as AssetFetchError.
         * Fills a hole in ESPN: ESPN's nbl feed has box scores but no plays for the 2025-26 NBL season (the stats provider changed from Genius Sports to Sportradar DataCore that year). nbl_rosetta_match_pbp has the full event log with shot x/y for 2025-26 and, in the same shape, back to 2011-12 (WNBL about 2014-15). Matches from 1979 have box scores only.
-        * One host serves three organisations; pass org='nbl' (default), 'wnbl' or 'nbl1'. NBL1 is the second tier (men's and women's conferences, calendar-year seasons).
+        * One host serves three organizations; pass org='nbl' (default), 'wnbl' or 'nbl1'. NBL1 is the second tier (men's and women's conferences, calendar-year seasons).
         * Season = the END year (2026 = 2025-26) everywhere. Rosetta's own year is the START year for the NBL and WNBL from 1998-99 and a calendar year for NBL1 and the 1979-1997 winter seasons; the runtime maps it. Year 1998 holds two seasons (calendar 1998 and 1998-99).
         * Ids: <entity>_id columns are DataCore ids (UUID v1; join on them), rosetta_<entity>_id Rosetta's own. match_id is the DataCore fixture id every match route is keyed on.
         * Unknown ids, orgs and types answer 200 with no rows (NoDataError). Rosetta caches a body per path and serves it whatever the query string, so a page cut by someone else's limit is refused (AssetFetchError); retry after the cache entry expires.
@@ -2148,7 +2148,7 @@ def nbl_rosetta_stats_leaders(
 
     Args:
         season_id: Season id: the DataCore season id (season_id of nbl_rosetta_seasons) or Rosetta's own id (rosetta_season_id); either is accepted. Not the year.
-        org: Organisation: nbl (men's NBL), wnbl (women's) or nbl1 (the second tier, men's and women's conferences).
+        org: Organization: nbl (men's NBL), wnbl (women's) or nbl1 (the second tier, men's and women's conferences).
         limit: Rows to return. Omitted = a page large enough for the whole list (a short page cut by Rosetta's path cache is refused).
         return_parsed: parse the payload through parse_nbl_rosetta_player_season_stats -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -2181,7 +2181,7 @@ def nbl_rosetta_stats_leaders(
         * Unofficial: the JSON proxy behind nbl.com.au (not an API the NBL documents or supports). The terms of use were not reviewed; payloads are not redistributed as release assets.
         * Gated by a referer, not a key: every request carries Origin / Referer set to nbl.com.au (the runtime sends them); without them the host answers 403 MISSING_API_KEY, which is raised as AssetFetchError.
         * Fills a hole in ESPN: ESPN's nbl feed has box scores but no plays for the 2025-26 NBL season (the stats provider changed from Genius Sports to Sportradar DataCore that year). nbl_rosetta_match_pbp has the full event log with shot x/y for 2025-26 and, in the same shape, back to 2011-12 (WNBL about 2014-15). Matches from 1979 have box scores only.
-        * One host serves three organisations; pass org='nbl' (default), 'wnbl' or 'nbl1'. NBL1 is the second tier (men's and women's conferences, calendar-year seasons).
+        * One host serves three organizations; pass org='nbl' (default), 'wnbl' or 'nbl1'. NBL1 is the second tier (men's and women's conferences, calendar-year seasons).
         * Season = the END year (2026 = 2025-26) everywhere. Rosetta's own year is the START year for the NBL and WNBL from 1998-99 and a calendar year for NBL1 and the 1979-1997 winter seasons; the runtime maps it. Year 1998 holds two seasons (calendar 1998 and 1998-99).
         * Ids: <entity>_id columns are DataCore ids (UUID v1; join on them), rosetta_<entity>_id Rosetta's own. match_id is the DataCore fixture id every match route is keyed on.
         * Unknown ids, orgs and types answer 200 with no rows (NoDataError). Rosetta caches a body per path and serves it whatever the query string, so a page cut by someone else's limit is refused (AssetFetchError); retry after the cache entry expires.
@@ -2225,7 +2225,7 @@ def nbl_rosetta_team_stats_leaders(
     Args:
         season_id: Season id: the DataCore season id (season_id of nbl_rosetta_seasons) or Rosetta's own id (rosetta_season_id); either is accepted. Not the year.
         team_code: Team code (team_code of nbl_rosetta_teams), e.g. PER for the Perth Wildcats.
-        org: Organisation: nbl (men's NBL), wnbl (women's) or nbl1 (the second tier, men's and women's conferences).
+        org: Organization: nbl (men's NBL), wnbl (women's) or nbl1 (the second tier, men's and women's conferences).
         limit: Rows to return. Omitted = a page large enough for the whole list (a short page cut by Rosetta's path cache is refused).
         period: Period to keep: 0 = whole game, 1-4 quarters, 5 and up overtime.
         sort: Sort key; a leading minus sorts descending, e.g. -points.
@@ -2260,7 +2260,7 @@ def nbl_rosetta_team_stats_leaders(
         * Unofficial: the JSON proxy behind nbl.com.au (not an API the NBL documents or supports). The terms of use were not reviewed; payloads are not redistributed as release assets.
         * Gated by a referer, not a key: every request carries Origin / Referer set to nbl.com.au (the runtime sends them); without them the host answers 403 MISSING_API_KEY, which is raised as AssetFetchError.
         * Fills a hole in ESPN: ESPN's nbl feed has box scores but no plays for the 2025-26 NBL season (the stats provider changed from Genius Sports to Sportradar DataCore that year). nbl_rosetta_match_pbp has the full event log with shot x/y for 2025-26 and, in the same shape, back to 2011-12 (WNBL about 2014-15). Matches from 1979 have box scores only.
-        * One host serves three organisations; pass org='nbl' (default), 'wnbl' or 'nbl1'. NBL1 is the second tier (men's and women's conferences, calendar-year seasons).
+        * One host serves three organizations; pass org='nbl' (default), 'wnbl' or 'nbl1'. NBL1 is the second tier (men's and women's conferences, calendar-year seasons).
         * Season = the END year (2026 = 2025-26) everywhere. Rosetta's own year is the START year for the NBL and WNBL from 1998-99 and a calendar year for NBL1 and the 1979-1997 winter seasons; the runtime maps it. Year 1998 holds two seasons (calendar 1998 and 1998-99).
         * Ids: <entity>_id columns are DataCore ids (UUID v1; join on them), rosetta_<entity>_id Rosetta's own. match_id is the DataCore fixture id every match route is keyed on.
         * Unknown ids, orgs and types answer 200 with no rows (NoDataError). Rosetta caches a body per path and serves it whatever the query string, so a page cut by someone else's limit is refused (AssetFetchError); retry after the cache entry expires.
@@ -2302,7 +2302,7 @@ def nbl_rosetta_team_stats(
 
     Args:
         season: Season END year (2026 = 2025-26). The runtime maps it to Rosetta's year: the START year for the NBL and WNBL from 1998-99, the calendar year for NBL1 and the NBL / WNBL winter seasons up to 1998. END 1998 and 1999 both read Rosetta year 1998, which holds two seasons; the matches frame keeps the one asked for.
-        org: Organisation: nbl (men's NBL), wnbl (women's) or nbl1 (the second tier, men's and women's conferences).
+        org: Organization: nbl (men's NBL), wnbl (women's) or nbl1 (the second tier, men's and women's conferences).
         limit: Rows to return. Omitted = a page large enough for the whole list (a short page cut by Rosetta's path cache is refused).
         return_parsed: parse the payload through parse_nbl_rosetta_team_season_stats -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -2335,7 +2335,7 @@ def nbl_rosetta_team_stats(
         * Unofficial: the JSON proxy behind nbl.com.au (not an API the NBL documents or supports). The terms of use were not reviewed; payloads are not redistributed as release assets.
         * Gated by a referer, not a key: every request carries Origin / Referer set to nbl.com.au (the runtime sends them); without them the host answers 403 MISSING_API_KEY, which is raised as AssetFetchError.
         * Fills a hole in ESPN: ESPN's nbl feed has box scores but no plays for the 2025-26 NBL season (the stats provider changed from Genius Sports to Sportradar DataCore that year). nbl_rosetta_match_pbp has the full event log with shot x/y for 2025-26 and, in the same shape, back to 2011-12 (WNBL about 2014-15). Matches from 1979 have box scores only.
-        * One host serves three organisations; pass org='nbl' (default), 'wnbl' or 'nbl1'. NBL1 is the second tier (men's and women's conferences, calendar-year seasons).
+        * One host serves three organizations; pass org='nbl' (default), 'wnbl' or 'nbl1'. NBL1 is the second tier (men's and women's conferences, calendar-year seasons).
         * Season = the END year (2026 = 2025-26) everywhere. Rosetta's own year is the START year for the NBL and WNBL from 1998-99 and a calendar year for NBL1 and the 1979-1997 winter seasons; the runtime maps it. Year 1998 holds two seasons (calendar 1998 and 1998-99).
         * Ids: <entity>_id columns are DataCore ids (UUID v1; join on them), rosetta_<entity>_id Rosetta's own. match_id is the DataCore fixture id every match route is keyed on.
         * Unknown ids, orgs and types answer 200 with no rows (NoDataError). Rosetta caches a body per path and serves it whatever the query string, so a page cut by someone else's limit is refused (AssetFetchError); retry after the cache entry expires.
@@ -2367,13 +2367,13 @@ def nbl_rosetta_next_match(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """The organisation's next scheduled match (empty between seasons).
+    """The organization's next scheduled match (empty between seasons).
 
     Endpoint: ``GET https://prod.rosetta.nbl.com.au/get/next/match/for/{org}/{season}``
     Example URL: https://prod.rosetta.nbl.com.au/get/next/match/for/nbl/2027
 
     Args:
-        org: Organisation: nbl (men's NBL), wnbl (women's) or nbl1 (the second tier, men's and women's conferences).
+        org: Organization: nbl (men's NBL), wnbl (women's) or nbl1 (the second tier, men's and women's conferences).
         season: Season END year (2026 = 2025-26). The runtime maps it to Rosetta's year: the START year for the NBL and WNBL from 1998-99, the calendar year for NBL1 and the NBL / WNBL winter seasons up to 1998. END 1998 and 1999 both read Rosetta year 1998, which holds two seasons; the matches frame keeps the one asked for.
         return_parsed: parse the payload through parse_nbl_rosetta_next_match -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -2406,7 +2406,7 @@ def nbl_rosetta_next_match(
         * Unofficial: the JSON proxy behind nbl.com.au (not an API the NBL documents or supports). The terms of use were not reviewed; payloads are not redistributed as release assets.
         * Gated by a referer, not a key: every request carries Origin / Referer set to nbl.com.au (the runtime sends them); without them the host answers 403 MISSING_API_KEY, which is raised as AssetFetchError.
         * Fills a hole in ESPN: ESPN's nbl feed has box scores but no plays for the 2025-26 NBL season (the stats provider changed from Genius Sports to Sportradar DataCore that year). nbl_rosetta_match_pbp has the full event log with shot x/y for 2025-26 and, in the same shape, back to 2011-12 (WNBL about 2014-15). Matches from 1979 have box scores only.
-        * One host serves three organisations; pass org='nbl' (default), 'wnbl' or 'nbl1'. NBL1 is the second tier (men's and women's conferences, calendar-year seasons).
+        * One host serves three organizations; pass org='nbl' (default), 'wnbl' or 'nbl1'. NBL1 is the second tier (men's and women's conferences, calendar-year seasons).
         * Season = the END year (2026 = 2025-26) everywhere. Rosetta's own year is the START year for the NBL and WNBL from 1998-99 and a calendar year for NBL1 and the 1979-1997 winter seasons; the runtime maps it. Year 1998 holds two seasons (calendar 1998 and 1998-99).
         * Ids: <entity>_id columns are DataCore ids (UUID v1; join on them), rosetta_<entity>_id Rosetta's own. match_id is the DataCore fixture id every match route is keyed on.
         * Unknown ids, orgs and types answer 200 with no rows (NoDataError). Rosetta caches a body per path and serves it whatever the query string, so a page cut by someone else's limit is refused (AssetFetchError); retry after the cache entry expires.
@@ -2437,14 +2437,14 @@ def nbl_rosetta_next_match_team(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Next match; the team segment is ignored by Rosetta (the body is the organisation's next match).
+    """Next match; the team segment is ignored by Rosetta (the body is the organization's next match).
 
     Endpoint: ``GET https://prod.rosetta.nbl.com.au/get/next/match/for/team/{team_code}/{org}/{season}``
     Example URL: https://prod.rosetta.nbl.com.au/get/next/match/for/team/PER/nbl/2027
 
     Args:
         team_code: Team code (team_code of nbl_rosetta_teams), e.g. PER for the Perth Wildcats.
-        org: Organisation: nbl (men's NBL), wnbl (women's) or nbl1 (the second tier, men's and women's conferences).
+        org: Organization: nbl (men's NBL), wnbl (women's) or nbl1 (the second tier, men's and women's conferences).
         season: Season END year (2026 = 2025-26). The runtime maps it to Rosetta's year: the START year for the NBL and WNBL from 1998-99, the calendar year for NBL1 and the NBL / WNBL winter seasons up to 1998. END 1998 and 1999 both read Rosetta year 1998, which holds two seasons; the matches frame keeps the one asked for.
         return_parsed: parse the payload through parse_nbl_rosetta_next_match -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -2477,7 +2477,7 @@ def nbl_rosetta_next_match_team(
         * Unofficial: the JSON proxy behind nbl.com.au (not an API the NBL documents or supports). The terms of use were not reviewed; payloads are not redistributed as release assets.
         * Gated by a referer, not a key: every request carries Origin / Referer set to nbl.com.au (the runtime sends them); without them the host answers 403 MISSING_API_KEY, which is raised as AssetFetchError.
         * Fills a hole in ESPN: ESPN's nbl feed has box scores but no plays for the 2025-26 NBL season (the stats provider changed from Genius Sports to Sportradar DataCore that year). nbl_rosetta_match_pbp has the full event log with shot x/y for 2025-26 and, in the same shape, back to 2011-12 (WNBL about 2014-15). Matches from 1979 have box scores only.
-        * One host serves three organisations; pass org='nbl' (default), 'wnbl' or 'nbl1'. NBL1 is the second tier (men's and women's conferences, calendar-year seasons).
+        * One host serves three organizations; pass org='nbl' (default), 'wnbl' or 'nbl1'. NBL1 is the second tier (men's and women's conferences, calendar-year seasons).
         * Season = the END year (2026 = 2025-26) everywhere. Rosetta's own year is the START year for the NBL and WNBL from 1998-99 and a calendar year for NBL1 and the 1979-1997 winter seasons; the runtime maps it. Year 1998 holds two seasons (calendar 1998 and 1998-99).
         * Ids: <entity>_id columns are DataCore ids (UUID v1; join on them), rosetta_<entity>_id Rosetta's own. match_id is the DataCore fixture id every match route is keyed on.
         * Unknown ids, orgs and types answer 200 with no rows (NoDataError). Rosetta caches a body per path and serves it whatever the query string, so a page cut by someone else's limit is refused (AssetFetchError); retry after the cache entry expires.
@@ -2513,7 +2513,7 @@ def nbl_rosetta_next_matches(
     Example URL: https://prod.rosetta.nbl.com.au/get/next/matches/for/teams/in/nbl/2027
 
     Args:
-        org: Organisation: nbl (men's NBL), wnbl (women's) or nbl1 (the second tier, men's and women's conferences).
+        org: Organization: nbl (men's NBL), wnbl (women's) or nbl1 (the second tier, men's and women's conferences).
         season: Season END year (2026 = 2025-26). The runtime maps it to Rosetta's year: the START year for the NBL and WNBL from 1998-99, the calendar year for NBL1 and the NBL / WNBL winter seasons up to 1998. END 1998 and 1999 both read Rosetta year 1998, which holds two seasons; the matches frame keeps the one asked for.
         return_parsed: parse the payload through parse_nbl_rosetta_next_matches -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -2546,7 +2546,7 @@ def nbl_rosetta_next_matches(
         * Unofficial: the JSON proxy behind nbl.com.au (not an API the NBL documents or supports). The terms of use were not reviewed; payloads are not redistributed as release assets.
         * Gated by a referer, not a key: every request carries Origin / Referer set to nbl.com.au (the runtime sends them); without them the host answers 403 MISSING_API_KEY, which is raised as AssetFetchError.
         * Fills a hole in ESPN: ESPN's nbl feed has box scores but no plays for the 2025-26 NBL season (the stats provider changed from Genius Sports to Sportradar DataCore that year). nbl_rosetta_match_pbp has the full event log with shot x/y for 2025-26 and, in the same shape, back to 2011-12 (WNBL about 2014-15). Matches from 1979 have box scores only.
-        * One host serves three organisations; pass org='nbl' (default), 'wnbl' or 'nbl1'. NBL1 is the second tier (men's and women's conferences, calendar-year seasons).
+        * One host serves three organizations; pass org='nbl' (default), 'wnbl' or 'nbl1'. NBL1 is the second tier (men's and women's conferences, calendar-year seasons).
         * Season = the END year (2026 = 2025-26) everywhere. Rosetta's own year is the START year for the NBL and WNBL from 1998-99 and a calendar year for NBL1 and the 1979-1997 winter seasons; the runtime maps it. Year 1998 holds two seasons (calendar 1998 and 1998-99).
         * Ids: <entity>_id columns are DataCore ids (UUID v1; join on them), rosetta_<entity>_id Rosetta's own. match_id is the DataCore fixture id every match route is keyed on.
         * Unknown ids, orgs and types answer 200 with no rows (NoDataError). Rosetta caches a body per path and serves it whatever the query string, so a page cut by someone else's limit is refused (AssetFetchError); retry after the cache entry expires.

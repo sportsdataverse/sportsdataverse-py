@@ -175,7 +175,7 @@ def test_wnba_binding(nba_2026: pl.DataFrame) -> None:
 def test_tied_rows_are_dropped_with_a_warning(caplog: pytest.LogCaptureFixture) -> None:
     sched = pl.read_parquet(RATES / "nba_schedule_2026.parquet").filter(pl.col("season_type") == "regular-season")
     results = mod.nba_game_results(sched)
-    # The stats schedule lists the cancelled 2013-04-16 Celtics-Pacers game (0021201214) at 0-0.
+    # The stats schedule lists the canceled 2013-04-16 Celtics-Pacers game (0021201214) at 0-0.
     cancelled = pl.DataFrame(
         {"season": [2026] * 2, "game_id": ["0021201214"] * 2, "team_id": [1610612738, 1610612754]}
     ).with_columns(pl.col("team_id").reverse().alias("opp_team_id"), pl.lit(0).alias("pts"), pl.lit(0).alias("opp_pts"))

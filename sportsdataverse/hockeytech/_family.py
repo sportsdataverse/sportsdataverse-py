@@ -175,7 +175,7 @@ def build_family(league: str) -> dict[str, Any]:
         f"{cfg.name} play-by-play — one row per event, fully enriched.\n\n" + _GAME_ARGS + "Returns:\n"
         "    polars.DataFrame: One row per event (shot, goal, penalty, faceoff, hit, goalie change ...):\n"
         "        ``game_id``, ``event``, ``team_id``, ``period_of_game``, ``time_of_period``, rink\n"
-        "        ``x_coord`` / ``y_coord`` (Float64, feet, centre ice at (0, 0); the raw 600×300 feed\n"
+        "        ``x_coord`` / ``y_coord`` (Float64, feet, center ice at (0, 0); the raw 600×300 feed\n"
         "        canvas values are ``x_coord_original`` / ``y_coord_original``), the feet frames\n"
         "        ``x_coord_fixed`` / ``y_coord_fixed`` (home team shoots right) and ``x_coord_right`` /\n"
         "        ``y_coord_right`` (every team shoots right), the primary / second / third player and goalie\n"

@@ -446,9 +446,9 @@ _TOP: dict[str, dict[str, str]] = {
         "category_value": "Video category label (e.g. Highlights).",
         "person_sport": "Sport slug the video belongs to.",
         "locked": "Whether the RPM summary is locked behind On3+.",
-        "change_1": "Direction of the rating change since the previous update (e.g. Increase); the numeric suffix is a json_normalize de-duplication artefact.",
-        "change_38": "Direction of the On3 rating change since the previous update (e.g. Increase); the numeric suffix is a json_normalize de-duplication artefact.",
-        "consensus_change_41": "Direction of the consensus rating change since the previous update (e.g. Increase); the numeric suffix is a json_normalize de-duplication artefact.",
+        "change_1": "Direction of the rating change since the previous update (e.g. Increase); the numeric suffix is a json_normalize de-duplication artifact.",
+        "change_38": "Direction of the On3 rating change since the previous update (e.g. Increase); the numeric suffix is a json_normalize de-duplication artifact.",
+        "consensus_change_41": "Direction of the consensus rating change since the previous update (e.g. Increase); the numeric suffix is a json_normalize de-duplication artifact.",
         "ranking_key_2": "Ranking key repeated from the nested ranking object (json_normalize de-duplication suffix).",
         "person_key_2": "Person key repeated from the nested person object (json_normalize de-duplication suffix).",
         "organization_key_2": "Organization key repeated from the nested organization object (json_normalize de-duplication suffix).",
@@ -520,7 +520,7 @@ _TOP: dict[str, dict[str, str]] = {
     },
     "people_valuation_growth": {"valuation": "On3 NIL valuation in US dollars at the row's date."},
     "player_person_rankings": {
-        "consensus_change_41": "Direction of the consensus rating change since the previous update (e.g. Increase); the numeric suffix is a json_normalize de-duplication artefact.",
+        "consensus_change_41": "Direction of the consensus rating change since the previous update (e.g. Increase); the numeric suffix is a json_normalize de-duplication artifact.",
     },
     "collective_groups": {"organization_type": "Legal form of the collective (e.g. LLC, 501(c)(3))."},
 }

@@ -26,7 +26,7 @@ def stub_team_info(monkeypatch) -> None:
     ``sports247_recruits`` left that leg live, so six tests in this "no network is
     hit" module fetched cfb_team_info_2023.parquet from GitHub inside the offline
     CI job. Michigan is the only school these fixtures name; a test that needs
-    different lookup behaviour re-patches ``load_cfb_team_info`` itself, which wins
+    different lookup behavior re-patches ``load_cfb_team_info`` itself, which wins
     over this fixture.
     """
     monkeypatch.setattr(
@@ -497,7 +497,7 @@ def test_recruits_injection_matches_the_live_path(monkeypatch) -> None:
 def test_rank_decay_discounts_the_tail_of_a_class(monkeypatch) -> None:
     """A class's Nth signee is worth less than its 1st, and decay controls how much.
 
-    Regression test for the volume artefact: a flat sum made talent track class
+    Regression test for the volume artifact: a flat sum made talent track class
     SIZE, so on the live feed Air Force ranked 7th nationally off ~200 signees
     with a 0.000 blue-chip ratio. `rank_decay` is the fix, and its default was
     selected by sweeping against Spearman with actual wins (peak at 0.75), not
@@ -530,7 +530,7 @@ def test_rank_decay_discounts_the_tail_of_a_class(monkeypatch) -> None:
 
 
 def test_rank_decay_zero_restores_the_flat_sum(monkeypatch) -> None:
-    """`rank_decay=0.0` must reproduce the pre-decay behaviour exactly.
+    """`rank_decay=0.0` must reproduce the pre-decay behavior exactly.
 
     Keeps the change auditable: anyone comparing against a historical build can
     turn the curve off and get the old number back.

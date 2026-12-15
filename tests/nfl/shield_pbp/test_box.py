@@ -185,7 +185,7 @@ def test_an_unmapped_gsis_id_gets_a_null_athlete_id_never_another_players(payloa
     """Mutation on the fallback: drop one player from the crosswalk and he must go id-less.
 
     Never re-used, never guessed -- ``__attach_player_ids`` skips a row with no id, which is
-    the pre-Phase-5 behaviour for that one player instead of a wrong-athlete attribution.
+    the pre-Phase-5 behavior for that one player instead of a wrong-athlete attribution.
     """
     game, player_stats, team_stats = payloads
     dropped = next(

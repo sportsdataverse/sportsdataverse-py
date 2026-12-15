@@ -15,7 +15,7 @@ toc_max_heading_level: 2
 
 ## nbl_rosetta_seasons
 
-Every season of an organisation: regular, preseason, in-season cups and test seasons, with dates.
+Every season of an organization: regular, preseason, in-season cups and test seasons, with dates.
 
 **Endpoint URL:** `GET https://prod.rosetta.nbl.com.au/get/{org}/seasons`
 
@@ -23,7 +23,7 @@ Every season of an organisation: regular, preseason, in-season cups and test sea
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
-| `org` | `org` |  |  | `Y` | Organisation: nbl (men's NBL), wnbl (women's) or nbl1 (the second tier, men's and women's conferences). |
+| `org` | `org` |  |  | `Y` | Organization: nbl (men's NBL), wnbl (women's) or nbl1 (the second tier, men's and women's conferences). |
 | `limit` | `limit` |  |  | `Y` | Rows to return. Omitted = a page large enough for the whole list (a short page cut by Rosetta's path cache is refused). |
 
 ### Returns {#nbl_rosetta_seasons-returns}
@@ -32,7 +32,7 @@ Every season of an organisation: regular, preseason, in-season cups and test sea
 
 | col_name | type | description |
 |---|---|---|
-| `org` | String | Organisation the row belongs to: nbl, wnbl or nbl1. From the row's competition, else from the request. |
+| `org` | String | Organization the row belongs to: nbl, wnbl or nbl1. From the row's competition, else from the request. |
 | `season_id` | String | DataCore season id (UUID v1); accepted as {season_id}. |
 | `rosetta_season_id` | String | Rosetta season id (UUID v4; v5 on NBL1); the {season_id} route key. |
 | `name` | String | Season name as Rosetta spells it (NBL26, WNBL 2024/25, 2025 South Men); names drift, key on season_year. |
@@ -70,7 +70,7 @@ The season in progress (empty between seasons: NoDataError).
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
-| `org` | `org` |  |  | `Y` | Organisation: nbl (men's NBL), wnbl (women's) or nbl1 (the second tier, men's and women's conferences). |
+| `org` | `org` |  |  | `Y` | Organization: nbl (men's NBL), wnbl (women's) or nbl1 (the second tier, men's and women's conferences). |
 
 ### Returns {#nbl_rosetta_seasons_current-returns}
 
@@ -78,7 +78,7 @@ The season in progress (empty between seasons: NoDataError).
 
 | col_name | type | description |
 |---|---|---|
-| `org` | String | Organisation the row belongs to: nbl, wnbl or nbl1. From the row's competition, else from the request. |
+| `org` | String | Organization the row belongs to: nbl, wnbl or nbl1. From the row's competition, else from the request. |
 | `season_id` | String | DataCore season id (UUID v1); accepted as {season_id}. |
 | `rosetta_season_id` | String | Rosetta season id (UUID v4; v5 on NBL1); the {season_id} route key. |
 | `name` | String | Season name as Rosetta spells it (NBL26, WNBL 2024/25); names drift, key on season_year. |
@@ -118,7 +118,7 @@ Matches of a season: ids, teams, venue, status, scores and start time (UTC).
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
 | `season` | `season` |  | `Y` |  | Season END year (2026 = 2025-26). The runtime maps it to Rosetta's year: the START year for the NBL and WNBL from 1998-99, the calendar year for NBL1 and the NBL / WNBL winter seasons up to 1998. END 1998 and 1999 both read Rosetta year 1998, which holds two seasons; the matches frame keeps the one asked for. |
-| `org` | `org` |  |  | `Y` | Organisation: nbl (men's NBL), wnbl (women's) or nbl1 (the second tier, men's and women's conferences). |
+| `org` | `org` |  |  | `Y` | Organization: nbl (men's NBL), wnbl (women's) or nbl1 (the second tier, men's and women's conferences). |
 | `season_type` | `season_type` |  |  | `Y` | Season type: all (every type of the year), regular (includes finals), preseason, in_season (cups, Blitz, NBAxNBL, All-Star) or test. |
 | `limit` | `limit` |  |  | `Y` | Rows to return. Omitted = a page large enough for the whole list (a short page cut by Rosetta's path cache is refused). |
 | `offset` | `offset` |  |  | `Y` | Rows to skip. Pages can overlap, so prefer one large limit. |
@@ -129,7 +129,7 @@ Matches of a season: ids, teams, venue, status, scores and start time (UTC).
 
 | col_name | type | description |
 |---|---|---|
-| `org` | String | Organisation the row belongs to: nbl, wnbl or nbl1. From the row's competition, else from the request. |
+| `org` | String | Organization the row belongs to: nbl, wnbl or nbl1. From the row's competition, else from the request. |
 | `match_id` | String | DataCore fixture id (UUID v1); equal to `id`. |
 | `external_media_id` | String | Media id. Through NBL25 (2024-25): the Genius Sports match id (7 digits, e.g. 2636769; 6 or fewer in older seasons). From NBL26: mostly an 8-digit number of unverified origin (e.g. 61386925), date-like codes on some games (05042026 = DDMMYYYY on the 2026 Championship game, 1409252 = DDMMYY + n on the Blitz), null on many preseason games. NBL1 and WNBL 2025 carry 8-digit numbers. |
 | `date_updated` | String | Record last-edit time, ISO 8601 UTC. |
@@ -223,7 +223,7 @@ One match's header: status, scores, clock, venue, season and teams. Box score an
 
 | col_name | type | description |
 |---|---|---|
-| `org` | String | Organisation the row belongs to: nbl, wnbl or nbl1. From the row's competition, else from the request. |
+| `org` | String | Organization the row belongs to: nbl, wnbl or nbl1. From the row's competition, else from the request. |
 | `match_id` | String | DataCore fixture id (UUID v1); equal to `id`. |
 | `match_status` | String | Status of the match in Rosetta's words (complete for a finished game): box score and play-by-play of any other status are partial. |
 | `start_time_datetime` | String | Tip-off, UTC; same value as start_time. |
@@ -303,7 +303,7 @@ Regular-season ladder: position, record, points for and against, home and away s
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
 | `season` | `season` |  | `Y` |  | Season END year (2026 = 2025-26). The runtime maps it to Rosetta's year: the START year for the NBL and WNBL from 1998-99, the calendar year for NBL1 and the NBL / WNBL winter seasons up to 1998. END 1998 and 1999 both read Rosetta year 1998, which holds two seasons; the matches frame keeps the one asked for. |
-| `org` | `org` |  |  | `Y` | Organisation: nbl (men's NBL), wnbl (women's) or nbl1 (the second tier, men's and women's conferences). |
+| `org` | `org` |  |  | `Y` | Organization: nbl (men's NBL), wnbl (women's) or nbl1 (the second tier, men's and women's conferences). |
 | `limit` | `limit` |  |  | `Y` | Rows to return. Omitted = a page large enough for the whole list (a short page cut by Rosetta's path cache is refused). |
 
 ### Returns {#nbl_rosetta_standings-returns}
@@ -312,7 +312,7 @@ Regular-season ladder: position, record, points for and against, home and away s
 
 | col_name | type | description |
 |---|---|---|
-| `org` | String | Organisation the row belongs to: nbl, wnbl or nbl1. From the row's competition, else from the request. |
+| `org` | String | Organization the row belongs to: nbl, wnbl or nbl1. From the row's competition, else from the request. |
 | `rosetta_standing_id` | String | Rosetta's id of this ladder row (UUID v4); not an entity id. |
 | `position` | Int64 | Ladder position (1 = top) |
 | `won` | Int64 | Wins in the season. |
@@ -364,7 +364,7 @@ Win-loss record and last 10, 5 and 3 results per team, keyed by team name.
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
 | `season` | `season` |  | `Y` |  | Season END year (2026 = 2025-26). The runtime maps it to Rosetta's year: the START year for the NBL and WNBL from 1998-99, the calendar year for NBL1 and the NBL / WNBL winter seasons up to 1998. END 1998 and 1999 both read Rosetta year 1998, which holds two seasons; the matches frame keeps the one asked for. |
-| `org` | `org` |  |  | `Y` | Organisation: nbl (men's NBL), wnbl (women's) or nbl1 (the second tier, men's and women's conferences). |
+| `org` | `org` |  |  | `Y` | Organization: nbl (men's NBL), wnbl (women's) or nbl1 (the second tier, men's and women's conferences). |
 | `season_type` | `season_type` |  |  | `Y` | Season type: all (every type of the year), regular (includes finals), preseason, in_season (cups, Blitz, NBAxNBL, All-Star) or test. |
 
 ### Returns {#nbl_rosetta_outcomes-returns}
@@ -373,7 +373,7 @@ Win-loss record and last 10, 5 and 3 results per team, keyed by team name.
 
 | col_name | type | description |
 |---|---|---|
-| `org` | String | Organisation the row belongs to: nbl, wnbl or nbl1. From the row's competition, else from the request. |
+| `org` | String | Organization the row belongs to: nbl, wnbl or nbl1. From the row's competition, else from the request. |
 | `team_name` | String | Name of the team, the key of Rosetta's outcomes map (the body carries no team id). |
 | `wins` | Int64 | Wins of the team in the season type asked for. |
 | `losses` | Int64 | Losses of the team in the season type asked for. |
@@ -409,7 +409,7 @@ Player season totals and averages of a season (the leaderboard), one row per pla
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
 | `season_id` | `season_id` |  | `Y` |  | Season id: the DataCore season id (season_id of nbl_rosetta_seasons) or Rosetta's own id (rosetta_season_id); either is accepted. Not the year. |
-| `org` | `org` |  |  | `Y` | Organisation: nbl (men's NBL), wnbl (women's) or nbl1 (the second tier, men's and women's conferences). |
+| `org` | `org` |  |  | `Y` | Organization: nbl (men's NBL), wnbl (women's) or nbl1 (the second tier, men's and women's conferences). |
 | `limit` | `limit` |  |  | `Y` | Rows to return. Omitted = a page large enough for the whole list (a short page cut by Rosetta's path cache is refused). |
 
 ### Returns {#nbl_rosetta_stats_leaders-returns}
@@ -418,7 +418,7 @@ Player season totals and averages of a season (the leaderboard), one row per pla
 
 | col_name | type | description |
 |---|---|---|
-| `org` | String | Organisation the row belongs to: nbl, wnbl or nbl1. From the row's competition, else from the request. |
+| `org` | String | Organization the row belongs to: nbl, wnbl or nbl1. From the row's competition, else from the request. |
 | `assists_average` | Float64 | Assists per game. |
 | `blocks_average` | Float64 | Blocks per game. |
 | `field_goals_attempted` | Int64 | Field goals attempted, season total. |

@@ -222,7 +222,7 @@ The frame with the canonical column(s) appended. Returned unchanged when `source
 | `homeTeamNameAlt` | String | ESPN's home-team NameAlt for the game, stamped on every play. |
 | `awayTeamNameAlt` | String | ESPN's away-team NameAlt for the game, stamped on every play. |
 | `gameSpread` | Float64 | Point spread used as an input to the win-probability model. |
-| `homeFavorite` | Boolean | True when the home team was favoured by the spread. |
+| `homeFavorite` | Boolean | True when the home team was favored by the spread. |
 | `gameSpreadAvailable` | Boolean | True when a spread was available for the game. |
 | `overUnder` | Float64 | Over/under total used as a model input. |
 | `homeTeamSpread` | Float64 | ESPN's home-team Spread for the game, stamped on every play. |
@@ -733,7 +733,7 @@ How the winner won it, for one or many college football games: edges in EPA, the
 | `unit` | String | Always points: expected points added, the unit the edges are priced in. |
 | `winner_value` | Float64 | Winner's value for the edge in the edge's own unit: points for a points edge, a rate for a rate edge. |
 | `loser_value` | Float64 | Loser's value for the edge, in the same unit as winner_value. |
-| `points_worth` | Float64 | The winner's edge in the sport's scoring unit: the winner's points from the edge less the loser's. Positive favours the winner. |
+| `points_worth` | Float64 | The winner's edge in the sport's scoring unit: the winner's points from the edge less the loser's. Positive favors the winner. |
 | `rank` | Int64 | Rank of the edge within the game by points_worth, 1 = largest; equal worths keep the edge list's order. |
 
 `moment`:

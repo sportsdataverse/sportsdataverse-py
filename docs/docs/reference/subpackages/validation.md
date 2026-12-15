@@ -93,7 +93,7 @@ report.ok, report.to_dict()["n_errors"]
 
 `GameReport.to_dict() -> 'dict[str, Any]'`
 
-A stable, JSON-serialisable dict (key order is part of the contract).
+A stable, JSON-serializable dict (key order is part of the contract).
 
 **Returns**
 

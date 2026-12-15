@@ -1400,7 +1400,7 @@ def test_fox_season_teams_reads_the_requested_season(monkeypatch: pytest.MonkeyP
 
 def test_fox_season_teams_drops_standings_labelled_with_another_season(monkeypatch: pytest.MonkeyPatch) -> None:
     """Fox answers a season it lacks with the CURRENT one; those rows must not stamp it."""
-    # Real capture: wcbk Big Ten asked for season=2016 came back labelled "2026".
+    # Real capture: wcbk Big Ten asked for season=2016 came back labeled "2026".
     _patch_fox(monkeypatch, {"17": _fox_fixture("fox_wcbk_standings_18_2016.json")}, [])
     with pytest.raises(CrosswalkSourceError, match="no 2018-19 standings"):
         fox_season_teams("wbb", 2019)

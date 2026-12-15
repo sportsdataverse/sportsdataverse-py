@@ -2,7 +2,7 @@
 
 Everything here is read off the schedule, so it is known before the tip: for each team and game,
 the days since its previous game, whether it is the second night of a back-to-back or the third
-game in four nights, and how far it travelled and how many time zones it crossed since its
+game in four nights, and how far it traveled and how many time zones it crossed since its
 previous game. :func:`rest_travel_margin` turns the home-minus-away differences into points of
 expected home margin, which the season sim (:mod:`sportsdataverse.nba.nba_season_sim`) adds to
 each scheduled game.
@@ -13,10 +13,10 @@ neutral-site game (:mod:`sportsdataverse.nba.nba_neutral_site`) is at its listed
 inside a 2020 bubble at the bubble, and every other game at the home team's arena that season.
 A team's designated home games at another of its own sites (the Spurs in Austin, the Tempo in
 Vancouver) are placed at its home arena. Coordinates are rounded to 0.01 degree (about 1 km).
-``elevation_m`` is the ground elevation in metres at those rounded coordinates: the USGS 3DEP
+``elevation_m`` is the ground elevation in meters at those rounded coordinates: the USGS 3DEP
 Elevation Point Query Service (``elev_source`` ``usgs_epqs``) in the US, and hand-entered values
 (``manual``) for Toronto and the sites abroad, which 3DEP does not cover. At the rounded point a
-sea-level arena can read a metre or two below zero (Boston); it is not used by the features below.
+sea-level arena can read a meter or two below zero (Boston); it is not used by the features below.
 
 **Features**, per team and game, over the team's regular-season and Cup games in date order:
 

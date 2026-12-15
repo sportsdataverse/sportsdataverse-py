@@ -73,7 +73,7 @@ def test_a_final_the_processor_will_not_model_dispatches_without_a_frame(no_netw
 
     ``partial_final_322450006.json.gz`` is ESPN's summary of 322450006 (2012, final, 26 plays), captured
     2026-12-07 for Game on Paper's GAMEONPAPER-3 fix. Dispatch read ``proc.plays_frame``, which
-    ``CFBPlayProcess`` set only on the modelled path, and raised AttributeError.
+    ``CFBPlayProcess`` set only on the modeled path, and raised AttributeError.
     """
     import gzip
     import json

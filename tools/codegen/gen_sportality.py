@@ -211,7 +211,7 @@ _EXPAND = {
     "Age in years.": "Age of the player in whole years.",
     "Given name.": "Given (first) name of the player.",
     "Surname.": "Surname (family name) of the player.",
-    "Height in cm.": "Height of the player in centimetres.",
+    "Height in cm.": "Height of the player in centimeters.",
     "Weight in kg.": "Weight of the player in kilograms.",
     "Logo URL.": "URL of the team logo image.",
     "home or away.": "Side of the game: home or away.",
@@ -228,7 +228,7 @@ _EXPAND = {
     "Full name.": "Full display name of the player.",
     "Family name.": "Family name (surname) of the player.",
     "Gender (male).": "Gender of the person as recorded by the site (male in every row seen).",
-    "Height value.": "Height of the player in centimetres.",
+    "Height value.": "Height of the player in centimeters.",
     "Weight value.": "Weight of the player in kilograms.",
     "Team logo URL.": "URL of the team logo image.",
     "Blocks.": "Number of blocked shots made.",
@@ -312,7 +312,7 @@ def _md_tables(md: Path) -> Dict[str, Dict[str, str]]:
     return out
 
 
-# Wire-format phrases the parsers have already normalised (a numeric string is a Float64 here, an id an Int64, an
+# Wire-format phrases the parsers have already normalized (a numeric string is a Float64 here, an id an Int64, an
 # empty string a null): reworded so a description matches the frame it documents.
 _WIRE = r"(a number|the integer 0|an? (numeric )?string( with (one|two) decimals?)?)"
 _FIXES = [
@@ -335,7 +335,7 @@ _FIXES = [
 
 
 def _fix(desc: str) -> str:
-    """``desc`` unescaped and reworded for the normalised dtypes (see :data:`_FIXES`)."""
+    """``desc`` unescaped and reworded for the normalized dtypes (see :data:`_FIXES`)."""
     desc = html.unescape(desc)
     for pattern, repl in _FIXES:
         desc = pattern.sub(repl, desc)

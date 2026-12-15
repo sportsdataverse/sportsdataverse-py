@@ -4,7 +4,7 @@ One pure, offline function every consumer can call on a processed game --
 :class:`~sportsdataverse.nfl.NFLPlayProcess` / :class:`~sportsdataverse.cfb.CFBPlayProcess`
 output, a release build stage, Game on Paper's live route. It scores the frame
 against the invariant rules in :mod:`sportsdataverse.validation.pbp_invariants`
-(the same table the offline sweep runs) and returns a small, JSON-serialisable
+(the same table the offline sweep runs) and returns a small, JSON-serializable
 :class:`GameReport`.
 
 A rule's raw severity is whatever the rule table gives it; :data:`RULE_SCOPE`
@@ -239,7 +239,7 @@ RULE_SCOPE: dict[str, Rule] = _scope(
 #: The rule table is written against the ESPN processor vocabulary
 #: (``start.yardsToEndzone``, ``type.text``, ``end.homeScore`` ...). A source
 #: whose producer emits the same quantity under a different name was silently
-#: skipping every rule that read it. :func:`validate_game` materialises these
+#: skipping every rule that read it. :func:`validate_game` materializes these
 #: as extra columns on a *view* of the frame before evaluating -- the caller's
 #: frame is not mutated and nothing is published from it, so the published
 #: schema of an adapted source stays exactly what its producer defines.
@@ -493,7 +493,7 @@ class GameReport:
             ``NOT_APPLICABLE`` -- a declared skip, not a silent one.
 
     Example:
-        Gate a processed game and serialise the verdict::
+        Gate a processed game and serialize the verdict::
 
             from sportsdataverse.nfl import NFLPlayProcess
 
@@ -521,7 +521,7 @@ class GameReport:
     not_applicable: list[str] = field(default_factory=list)
 
     def to_dict(self) -> dict[str, Any]:
-        """A stable, JSON-serialisable dict (key order is part of the contract).
+        """A stable, JSON-serializable dict (key order is part of the contract).
 
         Returns:
             dict: The fields, plus ``n_errors`` / ``n_warnings`` / ``n_not_applicable`` counts, with

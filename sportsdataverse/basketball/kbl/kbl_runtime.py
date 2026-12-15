@@ -1,7 +1,7 @@
 """Runtime for the generated KBL wrappers (Korean Basketball League, ``api.kbl.or.kr``).
 
 Every request goes through the shared :data:`sportsdataverse.basketball.basketball_runtime.SESSION`, which waits at
-least one second before **every** attempt, retries included, and ``dl_utils.download`` honours ``Retry-After`` on 429
+least one second before **every** attempt, retries included, and ``dl_utils.download`` honors ``Retry-After`` on 429
 and 503. ``www.kbl.or.kr/robots.txt`` answers the SPA's HTML and ``api.kbl.or.kr/robots.txt`` a 500 error envelope, so
 no policy or ``Crawl-delay`` is published (checked 2026-10-12); one request a second is the pace. No key, cookie or
 proxy is needed.

@@ -223,7 +223,7 @@ ENDPOINTS: Dict[str, Entry] = {
         "team-match-datas__getMatchDataReport__baseInfo__scheduleId",
         ("",),
         "GET /api/team-match-datas/getMatchDataReport/baseInfo/{scheduleId}",
-        "Game report header: both teams, score, tip-off time and colours.",
+        "Game report header: both teams, score, tip-off time and colors.",
         _sid_path(),
     ),
     "player_box": (
@@ -773,7 +773,7 @@ ROUTE_LOCAL: Dict[Tuple[str, str], str] = {
         "per-game average)."
         for short in ("player_offensive", "player_defensive", "player_shots")
     },
-    ("rosters", "team_cba_id"): "teamId again as an integer (29128); meaning unverified beyond equalling team_id in "
+    ("rosters", "team_cba_id"): "teamId again as an integer (29128); meaning unverified beyond equaling team_id in "
     "the sample.",
 }
 

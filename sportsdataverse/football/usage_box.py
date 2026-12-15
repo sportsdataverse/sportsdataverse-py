@@ -1350,11 +1350,11 @@ def _attach_group(df: pl.DataFrame, positions: dict[str, Any]) -> pl.DataFrame:
 
 
 def _to_rows(df: pl.DataFrame, section: str) -> list[dict[str, Any]]:
-    """Serialise one section sorted by its keys (:data:`_SUM_KEYS`), a total order.
+    """Serialize one section sorted by its keys (:data:`_SUM_KEYS`), a total order.
 
     The sections come out of ``group_by`` and full joins, whose row order changes
     from one process to the next (R828-4); the keys are the grouping keys, so no two
-    rows share them and the same game always serialises to the same list.
+    rows share them and the same game always serializes to the same list.
     """
     if df is None or not df.height:
         return []

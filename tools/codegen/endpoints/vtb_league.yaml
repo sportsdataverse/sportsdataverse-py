@@ -11,7 +11,7 @@ docstring:
   - 'Unofficial and unsupported: both hosts are keyless public JSON backends of vtb-league.com.
     No terms of use are published; robots.txt is a 404 on api.vtb-league.com and org.infobasket.su
     (no rules; vtb-league.com disallows only /wp/wp-admin/). The runtime waits at
-    least 1 s before every request, retries included, and honours Retry-After on 429
+    least 1 s before every request, retries included, and honors Retry-After on 429
     / 503. No key, cookie or proxy is used (live-verified direct from the droplet
     2026-10-12).'
   - 'Seasons are END years (2026 = 2025-26) on both backends. Infobasket keys everything

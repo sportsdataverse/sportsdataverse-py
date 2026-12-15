@@ -139,7 +139,7 @@ def assert_rating_scale(ratings: pl.DataFrame, *, era: str = "modern", tol: floa
 def _slope_buckets(era: str = "modern", *, config: PredictConfig | None = None) -> list[tuple[int, int, float]]:
     """Parse ``slope_by_games`` into sorted ``(lo, hi, slope)`` triples.
 
-    One parser, shared by the scalar :func:`slope_for_games`, the vectorised
+    One parser, shared by the scalar :func:`slope_for_games`, the vectorized
     expression in :func:`cfb_predict_games` and the résumé reference teams in
     :mod:`sportsdataverse.cfb.cfb_resume`, so they can never disagree about
     which bucket a game count falls in. ``config`` (when given) is read instead
@@ -498,7 +498,7 @@ def cfb_predict_games(
     # `games` if present selects the attenuation-corrected slope per row; the
     # weaker (smaller) of the two ratings' game counts is the binding one.
     # Built as a when/then chain rather than map_elements: a per-row Python
-    # lambda defeats polars' vectorisation, and the buckets are few and fixed.
+    # lambda defeats polars' vectorization, and the buckets are few and fixed.
     if "home_games" in joined.columns and "away_games" in joined.columns:
         gp = pl.min_horizontal("home_games", "away_games")
         slope_expr = pl.lit(c.net_points_scale, dtype=pl.Float64)

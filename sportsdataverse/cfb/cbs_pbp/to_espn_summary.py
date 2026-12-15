@@ -16,11 +16,11 @@ How a spot is read, which is the whole game with CBS:
 
 * **every subplay states its yardage in its own team's frame** and names that team
   (``team_in_possession``), so the snap's spot is ``subplays[0].yards_to_endzone`` flipped
-  ``100 - x`` exactly when that subplay's team is not the offence. That is what makes an
+  ``100 - x`` exactly when that subplay's team is not the offense. That is what makes an
   interception (whose first subplay is already the intercepting club's) and a punt (whose
   return subplay is the receiving club's) come out right without an era rule -- the NFL twin
   has to vote on the game because its rows do not carry the frame;
-* **the offence is the drive's team, never the row's** ``team_in_possession``, which is the
+* **the offense is the drive's team, never the row's** ``team_in_possession``, which is the
   club that *ended* the play: on a turnover, a flagged snap and every kickoff it names the
   wrong side, and reading it inverts ``pos_team``, the spot and therefore EP / EPA / WP;
 * **a field goal's spot is the kick spot, 8 yards behind where ESPN puts the snap**, so the
@@ -90,7 +90,7 @@ _STOPPAGE = frozenset({"Timeout", "End Period", "End of Half", "End of Game"})
 #: out takes its end from its own yardage instead. Measured: reading through the boundary put
 #: the last snap of a half at the ensuing kickoff's spot on every such row.
 _HALF_BOUNDARY = frozenset({"End of Half", "End of Game"})
-#: ESPN type ids on which the offence keeps the ball where it left it, so a play with no next
+#: ESPN type ids on which the offense keeps the ball where it left it, so a play with no next
 #: snap still has a derivable end spot. Every other type changes possession or is a kick,
 #: where the play's own yardage says nothing about where the next team starts.
 _KEEPS_THE_BALL = frozenset({"3", "5", "7", "24"})
@@ -179,7 +179,7 @@ def _espn_type_id(types: Sequence[str], score_type: str | None, own_recovery: bo
         return "36" if touchdown else "26"
     if "FumbleReturn" in types or "Fumble" in types:
         if touchdown:
-            # the offence keeping its own fumble in the end zone is still a normal score
+            # the offense keeping its own fumble in the end zone is still a normal score
             if own_recovery:
                 return "67" if first == "CompletePass" else "68"
             return "39"
@@ -240,14 +240,14 @@ def _trailing_end(play: dict[str, Any], home_id: str, away_id: str) -> dict[str,
     Game on Paper renders at the top of the page. Giving it its own start (which is what "the
     next snap, or myself" does) says the ball never moved, so a 19-yard gain is scored as a
     0-yard one against a spot no feed reports (#541 finding 1). On a plain scrimmage snap the
-    offence keeps the ball, so the end is ``start - statYardage``; on a turnover or a kick the
+    offense keeps the ball, so the end is ``start - statYardage``; on a turnover or a kick the
     yardage says nothing about where the next team starts and the start spot is left alone
     rather than guessed at.
 
     **Fourth down short of the sticks is the exception**: the ball turns over where it lies,
-    and ESPN writes that row's end in the DEFENCE's frame at 1st & 10 -- 50 of 50 such rows in
+    and ESPN writes that row's end in the DEFENSE's frame at 1st & 10 -- 50 of 50 such rows in
     the captured ESPN summaries, at exactly ``100 - (start - statYardage)``. Keeping the
-    offence's frame is a ~100-yard, multi-EPA error on the highest-leverage event in football,
+    offense's frame is a ~100-yard, multi-EPA error on the highest-leverage event in football,
     on the newest row of every live poll (53 such snaps in the 35-game evidence capture).
     """
     start = play["start"]
@@ -288,7 +288,7 @@ def _fill_end_state(plays: list[dict[str, Any]], home_id: str, away_id: str) -> 
     Two rows take ESPN's own scoring convention instead, both read off captured ESPN college
     summaries: a **touchdown** ends at the goal line the scoring team was attacking
     (``down -1``, ``yardsToEndzone 0``) credited to **the club the feed says scored** -- the
-    defence on a pick six, where crediting the offence flips the spot 100 yards -- and a **made
+    defense on a pick six, where crediting the offense flips the spot 100 yards -- and a **made
     field goal** ends where it was kicked from (``down -1``, ``distance -1``, its own spot),
     not at the ensuing kickoff, which is what the next snap would say.
     """
@@ -709,10 +709,10 @@ def _cbs_cfb_to_espn_summary(
         meta = drive_meta.get(drive_id) or {}
         if score_type == "Touchdown" and meta.get("result"):
             # CBS's subplays name the club that had the ball on a strip-sack return as the
-            # OFFENCE (2 of the 35 captured games), which types a defensive touchdown as a
+            # OFFENSE (2 of the 35 captured games), which types a defensive touchdown as a
             # rushing one and credits it to the side that lost the ball -- a 14-EPA error on
             # the row. The drive's own outcome states it without ambiguity: a drive that ends
-            # "Fumble"/"Interception" while the play scored is a score by the defence.
+            # "Fumble"/"Interception" while the play scored is a score by the defense.
             own_recovery = meta.get("score_on_drive") == "Yes" and str(meta["result"]).lower() == "touchdown"
         to_endzone = _spot(subplays, types, offense_cbs, text)
         is_home = espn_offense == home_id
@@ -859,7 +859,7 @@ def _cbs_cfb_to_espn_summary(
 
 
 def _spot(subplays: Sequence[Mapping[str, Any]], types: Sequence[str], offense_cbs: str, text: str) -> int | None:
-    """Yards to the end zone at the snap, in the **offence's** frame.
+    """Yards to the end zone at the snap, in the **offense's** frame.
 
     Every CBS subplay states its yardage in its own club's frame and names that club, so the
     flip is a fact from the payload rather than an era rule: an interception's first subplay
@@ -880,9 +880,9 @@ def _spot(subplays: Sequence[Mapping[str, Any]], types: Sequence[str], offense_c
         # the play before it.
         return _field_goal_line_of_scrimmage(text, value)
     if first == "Penalty":
-        # A CBS penalty subplay names the **penalised** club (and on some rows the offence),
-        # while its ``yards_to_endzone`` stays in the offence's frame. Reading the club as the
-        # frame mirrored the pre-snap spot on every flag against the defence -- and, through
+        # A CBS penalty subplay names the **penalized** club (and on some rows the offense),
+        # while its ``yards_to_endzone`` stays in the offense's frame. Reading the club as the
+        # frame mirrored the pre-snap spot on every flag against the defense -- and, through
         # the next row's end state, the play before it too: the largest single class of end-spot
         # divergence in the evidence capture.
         return max(0, min(100, value))

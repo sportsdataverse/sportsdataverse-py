@@ -253,7 +253,7 @@ ENDPOINTS: dict[str, dict[str, Any]] = {
         "extra_params": [
             {
                 **PERIOD,
-                "description": "Scoring period. Honoured for past periods; a recent or omitted period returns the "
+                "description": "Scoring period. Honored for past periods; a recent or omitted period returns the "
                 "league's current activity (pending and future moves). Not a complete ledger.",
             }
         ],

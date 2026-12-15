@@ -23,7 +23,7 @@ outside [1, :data:`MAX_OVERROUND`] are left out of the probability; a closing qu
 (``close_mins_before < 0``) is left out of every closing column.
 
 Spreads are in the betting convention: ``spread_home_close`` is negative when the home side is
-favoured (it is minus the expected home margin, the pbp frames' ``home_team_spread``). The odds
+favored (it is minus the expected home margin, the pbp frames' ``home_team_spread``). The odds
 event's home side is the listed one; an ESPN crosswalk row matched with the teams swapped
 (``match_method`` ``flipped`` / ``contains_flip``, common at neutral sites) is turned round, so every
 ``_home`` column is ESPN's home team.
@@ -317,7 +317,7 @@ def game_lines(
         One row per game with a line, :data:`GAME_LINES_SCHEMA`: ``game_id``, ``season``, the odds
         ``event_id`` (the one with the most quotes when the crosswalk maps two events to a game),
         ``n_books`` (books with a closing quote), ``spread_home_open`` / ``_close`` (betting
-        convention, negative when home is favoured), ``total_open`` / ``_close``, ``ml_home`` /
+        convention, negative when home is favored), ``total_open`` / ``_close``, ``ml_home`` /
         ``ml_away`` ``_open`` / ``_close`` (American), ``market_home_wp`` / ``market_away_wp``
         ``_open`` / ``_close`` (no vig, the pair sums to 1), and for completed games ``home_margin``,
         ``ats_result`` (``"home"`` / ``"away"`` / ``"push"``: who covered the closing spread) and

@@ -584,7 +584,7 @@ Players of one team-season with bio, number and role.
 | `player_number` | String | Jersey number, number sent as a string. |
 | `country` | String | Nationality, ISO alpha-3. |
 | `uefa_ratio` | String | Eligibility class for the foreign-player quota: `I`, `E` or `C` (7 / 6 / 1 on the Treviso roster; reading as Italian / EU / non-EU is inferred). |
-| `height` | Int64 | Player's height in centimetres. |
+| `height` | Int64 | Player's height in centimeters. |
 | `weight` | Int64 | Player's weight in kilograms. |
 | `year` | Int64 | Season START year of the player entry (2026 = 2026-27). |
 | `start_date` | String | Contract start with the team, Date `YYYY-MM-DD`. |

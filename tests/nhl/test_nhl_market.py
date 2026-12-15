@@ -61,7 +61,7 @@ def test_predict_total_higher_for_high_xgf_teams():
 @pytest.mark.parametrize("league", ["nhl", "pwhl"])
 def test_predict_total_league_average_matchup_is_league_average_total(league):
     # Ratings are even-strength xG, so two league-average teams sum to 2 * avg_xgf, not
-    # avg_total_goals. The scale must stretch around that even-strength mean; centring
+    # avg_total_goals. The scale must stretch around that even-strength mean; centering
     # on avg_total_goals pulled every NHL total ~1.8 goals low (4.23 vs 6.33 on 2025-26).
     from sportsdataverse.nhl.nhl_prediction_constants import get_constants
 

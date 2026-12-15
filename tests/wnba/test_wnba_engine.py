@@ -449,7 +449,7 @@ def test_regulation_clock_by_league_and_era() -> None:
     assert _regulation_clock("None", "10") == (4, 600.0)
     assert _regulation_clock("None") == (4, 720.0)
     assert _regulation_clock("1022400001", "00") == (4, 720.0)  # explicit league wins
-    assert _regulation_clock("None", 10) == (4, 600.0)  # an int league id is normalised, not misread as NBA
+    assert _regulation_clock("None", 10) == (4, 600.0)  # an int league id is normalized, not misread as NBA
     wnba = _regulation_clock("1022400001")
     # The real 2021 case: checked in at IN_TIME_REAL 23921 = 7.9 s left in Q4.
     assert _elapsed_time(4, 7.9, wnba) == pytest.approx(23921.0)

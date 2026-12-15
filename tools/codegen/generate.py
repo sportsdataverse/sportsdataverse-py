@@ -530,7 +530,7 @@ def _build_docstring(
     if extras:
         # Only families that opted into the extended docstring contract document
         # **kwargs -- adding it unconditionally would rewrite ~1,800 already-shipped
-        # generated docstrings for no behavioural gain.
+        # generated docstrings for no behavioral gain.
         lines.append("    **kwargs: Forwarded to the underlying HTTP getter.")
     lines.append("")
     lines.append("Returns:")
@@ -1204,7 +1204,7 @@ def _table_cell_desc(
 
     Never overwrites a non-empty (captured) stored description. The result is
     pipe/newline-escaped so it is safe inside a single markdown table cell.
-    reST markup (double-backtick literals, Sphinx roles) is normalised to
+    reST markup (double-backtick literals, Sphinx roles) is normalized to
     standard markdown inline code."""
     if (stored or "").strip():
         raw = stored
@@ -1563,7 +1563,7 @@ class _EndpointView:
         rt = list(raw_types or ["Dict"])
         self.raw_hint = ", ".join(rt)  # spliced INTO the parser Union[...]
         self.raw_annotation = rt[0] if len(rt) == 1 else f"Union[{self.raw_hint}]"
-        # markdown flavour of the same prose for the docs reference block
+        # markdown flavor of the same prose for the docs reference block
         self.raw_doc_md = str((doc_extras or {}).get("raw_doc") or "").replace("``", "`")
         self.parsed_doc_md = str((doc_extras or {}).get("parsed_doc") or "").replace("``", "`")
         self.fn_name = fn_name
@@ -4473,7 +4473,7 @@ def render_reference_page(prefix: str, api: str, position: int = 1) -> str:
         fa = spec.load_flat_api(ENDPOINTS / f"{api}.yaml", params)
         endpoints = _flat_views(fa, league_prefix=prefix)
         label = _FLAT_API_DOC.get(fa.module, fa.module.replace("_", " "))
-        # The family's docstring ``notes`` (licence, owner rulings, sanctions flags) head the page too,
+        # The family's docstring ``notes`` (license, owner rulings, sanctions flags) head the page too,
         # not only every wrapper's docstring: the reference blocks have no Notes section.
         notes = [" ".join(str(n).replace("``", "`").split()) for n in fa.docstring.get("notes") or []]
         # So do its family-level ``see_also`` links, once (and on each family page when the page is split): a
@@ -4994,7 +4994,7 @@ def _normalize_rst(text: str) -> str:
     4. Bare trailing-underscore artifacts: `` `_ `` -> removed.
 
     Safe on ``None`` / empty strings and on text that has already been
-    normalised; never raises."""
+    normalized; never raises."""
     if not text:
         return text
     out = _RST_ROLE_RE.sub(r"`\1`", text)
@@ -5015,7 +5015,7 @@ def _returns_prose(ds_returns) -> str:
     which :func:`_normalize_rst` then cannot pair (emitting a stray trailing
     ``\\`\\``). Legit Google return types (``pl.DataFrame``, ``dict[str, X]``)
     never contain a backtick, so recombine ONLY in that mis-split case, then
-    normalise reST -> markdown. Empty / ``None`` input yields ``""``.
+    normalize reST -> markdown. Empty / ``None`` input yields ``""``.
     """
     if ds_returns is None or not getattr(ds_returns, "description", None):
         return ""
@@ -5036,7 +5036,7 @@ def _clean_long(text: str) -> str:
     section HEADER (:data:`_DOC_SECTION_HEADER_RE`) or a reST literal-block
     intro (a line ending in ``::``), so no section body ever leaks into the
     rendered prose wall. Returns the dedented, stripped prose before that point;
-    reST links are normalised. Never raises."""
+    reST links are normalized. Never raises."""
     if not text:
         return ""
     lines = text.splitlines()
@@ -5204,7 +5204,7 @@ def _clean_example(text: str) -> str:
     # literal-block intro lines (a prose line ending in ``::``, e.g.
     # ``Pull a specific date::``) are not code; left verbatim they render as a
     # broken statement inside the ```python``` fence.  Convert each to a ``# ``
-    # comment so the example stays valid Python and reads as a labelled step.
+    # comment so the example stays valid Python and reads as a labeled step.
     collected: list[str] = []
     for j in range(i, n):
         s = lines[j].strip()
@@ -6106,7 +6106,7 @@ def _pack_families(
         families.setdefault(k, []).append((n, s))
     # An autodoc key IS already a registry label ("nflverse data releases"), so it is used verbatim --
     # title-casing it would rewrite brand names ("Nflverse"). Endpoint/loader keys are bare words
-    # ("boxscore") and still get their label or a capitalised fallback.
+    # ("boxscore") and still get their label or a capitalized fallback.
     label = {k: k if rank is not None else _FAMILY_LABELS.get(k, k[:1].upper() + k[1:]) for k in families}
     order = {k: (rank.get(label[k], len(rank)) if rank is not None else 0) for k in families}
     pages = []
@@ -6752,7 +6752,7 @@ def _render_docs_all() -> dict[str, str]:
         from tools.hooks import sync_docs_changelog
 
         pages = sync_docs_changelog.render((ROOT / "CHANGELOG.md").read_text(encoding="utf-8"))
-    except ValueError as e:  # an unrecognised CHANGELOG.md heading: name it, no traceback
+    except ValueError as e:  # an unrecognized CHANGELOG.md heading: name it, no traceback
         raise SystemExit(f"codegen: cannot render the docs changelog pages: {e}") from None
     out.update({_CHANGELOG_PAGES_REL + name: content for name, content in pages.items()})
     pkgs = render_packages_page()

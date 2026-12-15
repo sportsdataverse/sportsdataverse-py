@@ -129,13 +129,13 @@ columns:
 - description: 'Club editorial: ticketing URL.'
   name: team_editorial_tickets_url
   type: character
-- description: 'Club editorial: club primary colour (hex).'
+- description: 'Club editorial: club primary color (hex).'
   name: team_editorial_club_primary_colour
   type: character
-- description: 'Club editorial: club secondary colour (hex).'
+- description: 'Club editorial: club secondary color (hex).'
   name: team_editorial_club_secondary_colour
   type: character
-- description: 'Club editorial: club text colour (hex).'
+- description: 'Club editorial: club text color (hex).'
   name: team_editorial_club_text_colour
   type: character
 - description: 'Editorial metadata: editorial description of the player''s role in

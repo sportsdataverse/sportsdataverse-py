@@ -503,7 +503,7 @@ def parse_sportality_pbp(raw: Any, *, return_as_pandas: bool = False, columns: O
     ``event_team_*`` is the team the event belongs to, ``player_*`` the player
     (``player_id`` = Genius person id, ``player_pno`` the jersey number in the game).
     ``is_successful`` is 1/0 on shots and absent on other events. ``qualifiers`` is
-    normalised to a ``;``-joined string (the API sends a list in recent games, a ``;``-joined
+    normalized to a ``;``-joined string (the API sends a list in recent games, a ``;``-joined
     string or null in older ones). ``time`` is the clock remaining in the period.
 
     ``game_source_id`` and ``game_id`` are the Genius match id -- a STRING in this body, cast to

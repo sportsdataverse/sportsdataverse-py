@@ -43,7 +43,7 @@ ADJ_RAPM_PENALTY["20"] = ADJ_RAPM_PENALTY["00"]
 #: seasons; WNBA 1.89, SE 0.22) and is where next-season R^2 and Spearman peak on the grid 0 to 4
 #: (NBA R^2 0.181 at 1, 0.196 at 2, 0.186 at 4; WNBA 0.098, 0.110, 0.097). Held-out game error keeps
 #: falling past 2 (NBA minimum at 3, WNBA at 4 or beyond), so 2 is the conservative end of the range
-#: both criteria favour. ``nba_adj_rapm(..., prior_scale=1.0)`` fits the prior as given.
+#: both criteria favor. ``nba_adj_rapm(..., prior_scale=1.0)`` fits the prior as given.
 ADJ_RAPM_PRIOR_SCALE: dict[str, float] = {"00": 2.0, "10": 2.0}
 ADJ_RAPM_PRIOR_SCALE["20"] = ADJ_RAPM_PRIOR_SCALE["00"]
 #: The prior scale for the opt-in minute-weighted SPM prior (``train_spm(..., weight="min",
@@ -71,16 +71,16 @@ def _fit_prior_ridge(
 ) -> FitResult:
     """Residualized ridge toward ``prior_mean`` with an unpenalized intercept + RTO Gaussian posterior.
 
-    Residualizes the response ``y' = y - X @ prior_mean``, picks the regularisation strength
+    Residualizes the response ``y' = y - X @ prior_mean``, picks the regularization strength
     ``λ`` with an intercept-fitted :class:`~sklearn.linear_model.RidgeCV` over ``alphas``, and
-    solves the intercept-fitted ridge exactly for ``δ̂`` (the same centred-Gram solve as
+    solves the intercept-fitted ridge exactly for ``δ̂`` (the same centered-Gram solve as
     :func:`~sportsdataverse.nba.nba_rapm.ridge_rapm_coef`). The point estimate is
     ``β̂ = prior_mean + δ̂``. The intercept carries the league's points per possession; without it
     the penalty splits that ~1.1 points between every offensive and defensive coefficient (the
     o/d ratings then sat near +11 / -11 per 100, and a thinly-used player kept less of the offset).
 
     The randomize-then-optimize (RTO) posterior draws ``S`` samples from the
-    Gaussian posterior whose covariance is ``σ̂²(XcᵀXc + λI)⁻¹``, ``Xc`` the column-centred design:
+    Gaussian posterior whose covariance is ``σ̂²(XcᵀXc + λI)⁻¹``, ``Xc`` the column-centered design:
 
     * ``ey ~ N(0, σ̂²·Iₙ)``
     * ``ep ~ N(0, λσ̂²·I₂ₚ)``
@@ -128,7 +128,7 @@ def _fit_prior_ridge(
     # λ as given, else by cross-validation with the intercept fitted (unpenalized)
     lam = float(alpha) if alpha is not None else float(RidgeCV(alphas=alphas, fit_intercept=True).fit(X, yprime).alpha_)
 
-    # Intercept-fitted ridge: centre the design through its Gram matrix, A = XcᵀXc + λI
+    # Intercept-fitted ridge: center the design through its Gram matrix, A = XcᵀXc + λI
     mean = np.asarray(X.mean(axis=0), dtype=np.float64).ravel()
     A = (X.T @ X).toarray() - n * np.outer(mean, mean)
     A[np.diag_indices_from(A)] += lam
@@ -286,7 +286,7 @@ def nba_adj_rapm(
     ``d_adj_rapm`` is positive for a good defender (lowers opponent points);
     ``adj_rapm = o_adj_rapm + d_adj_rapm`` exactly.
 
-    Centring: the ridge fits an unpenalized intercept (the league's points per possession), as
+    Centering: the ridge fits an unpenalized intercept (the league's points per possession), as
     :func:`~sportsdataverse.nba.nba_rapm.nba_rapm` does, so ``o_adj_rapm`` and ``d_adj_rapm`` are
     each relative to an average player: their possession-weighted means sit near 0 (2025-26 NBA
     +0.32 / +0.06, 2025 WNBA +0.45 / +0.11, against o_rapm's +0.41 / +0.11). Fit without one,

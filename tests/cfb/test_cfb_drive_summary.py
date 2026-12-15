@@ -307,12 +307,12 @@ def test_windowed_clock_accounts_for_exactly_the_window():
 
 def test_windowed_clock_uses_the_window_score_not_the_final():
     # Q2: home goes ahead 7-0 and stays there; the game ends 7-10, and that
-    # final must not colour a second of this window.
+    # final must not color a second of this window.
     out = drive_summary.create_drive_summary(_clock_drives(), _clock_frame(), HOME, AWAY, periods={2})
     h, a = out["teams"][HOME], out["teams"][AWAY]
     assert a["time_leading_seconds"] == 0
     assert h["time_leading_seconds"] + h["time_tied_seconds"] == 900
-    # entering Q2 the game was level, so the tied share is real, not an artefact
+    # entering Q2 the game was level, so the tied share is real, not an artifact
     assert h["time_tied_seconds"] > 0
     # Q4 opens level at 7-7 and away's field goal lands late: the quarter is
     # tied until then, and only the tail belongs to away. The tail is charged
@@ -365,7 +365,7 @@ def test_clock_intervals_table():
 
 
 def test_boundary_score_comes_from_plays_not_drive_outcomes():
-    """A drive that starts in Q2 and scores in Q3 must not colour Q2's clock.
+    """A drive that starts in Q2 and scores in Q3 must not color Q2's clock.
 
     The drive books to Q2, so a Q3 window excludes it -- but its points land
     inside Q3. Taking the window's opening score from drive outcomes would put

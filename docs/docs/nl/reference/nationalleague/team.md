@@ -172,7 +172,7 @@ Season stats for one team's players.
 
 | col_name | type | description |
 |---|---|---|
-| `player_id` | Int64 | SIHF licence number (Int64; e.g. 305519 = Tobias Geisser). Joins the sihf family's player_id and every SIHF *LicenceNr. |
+| `player_id` | Int64 | SIHF license number (Int64; e.g. 305519 = Tobias Geisser). Joins the sihf family's player_id and every SIHF *LicenceNr. |
 | `first_name` | String | First (given) name of the player |
 | `last_name` | String | Last (family) name of the player |
 | `team_id` | Int64 | SIHF team id (Int64; e.g. 101151 = HC Davos). The same key space as the sihf family's team_id. |

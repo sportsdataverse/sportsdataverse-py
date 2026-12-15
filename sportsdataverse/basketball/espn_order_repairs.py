@@ -17,7 +17,7 @@ inside one tick:
 
 A tick is a run of equal ``(period_number, clock_display_value)`` in array order. No row ever leaves its
 tick, and every grouping is per ``game_id``, so nothing leaks across games. Inside a moved tick the columns
-ESPN derives from neighbouring rows (``end_*_seconds_remaining`` and the ``lag_`` / ``lead_`` period columns)
+ESPN derives from neighboring rows (``end_*_seconds_remaining`` and the ``lag_`` / ``lead_`` period columns)
 keep their array-order sequence by position, and a rebuilt running score is summed again from the score
 entering the tick.
 """
@@ -59,7 +59,7 @@ _TICK_COLUMNS = ("period_number", "clock_display_value")
 #: "PersonalBlock" and a take foul "PersonalTake", with no "foul" in the name.
 _FOUL = r"(?i)foul|charge|technical|flagrant|take|personal ?block|shooting ?block"
 _GAME = "__game"
-#: Columns ESPN derives from the neighbouring row in array order: inside a moved tick they keep their
+#: Columns ESPN derives from the neighboring row in array order: inside a moved tick they keep their
 #: array-order sequence by position (``end_*`` is the next row's start in college feeds and the previous
 #: row's in NBA / WNBA ones; the period never changes inside a tick).
 _POSITIONAL = r"^(end_\w+_seconds_remaining|(lag|lead)_(qtr|period|half|game_half))$"
@@ -310,7 +310,7 @@ def repair_espn_pbp_order(pbp: pl.DataFrame, *, games: Iterable[int | str] | Non
 def _reorder(df: pl.DataFrame) -> pl.DataFrame:
     """Sort into the repaired order and add ``order_index`` and ``order_source``.
 
-    ESPN's neighbour-derived columns keep their sequence by position inside the tick: the one they had in the
+    ESPN's neighbor-derived columns keep their sequence by position inside the tick: the one they had in the
     frame's own order (:func:`_own_order`: the input's ``order_index`` on a second call, else the array
     order), whatever order the rows arrived in.
     """

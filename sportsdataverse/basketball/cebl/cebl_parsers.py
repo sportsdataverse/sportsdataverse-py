@@ -7,7 +7,7 @@ Each public ``parse_cebl_*`` takes the dict a wrapper returns with ``return_pars
 (``{"rows": <API body>, "_request": {...}}`` from :mod:`cebl_runtime`) or the bare API body itself (the refs
 capture shape), and follows the package parser contract: a polars frame by default, pandas with
 ``return_as_pandas=True``, snake_case columns, and a zero-row frame with the documented columns and dtypes,
-never an exception, for an empty or unrecognised input.
+never an exception, for an empty or unrecognized input.
 
 **Season** is the calendar year the season is played in (May to August), which is the sdv END year; there is
 no mapping. The request's season is stamped onto every frame whose body does not carry it (``season`` is null
@@ -25,8 +25,8 @@ for the All-Time table, ``season`` omitted in the request).
 * ``game_id``: the game (568 in 2019, 8 digits from 2025). No route is keyed by it.
 * ``genius_match_id``: the Genius LiveStats match id parsed from ``stats_url_en`` /
   ``cebl_stats_url_en`` / ``game_stats_url_en`` (``.../u/CEBL/{id}/``, ``.../game?id={id}``). It joins the
-  ``genius`` family (organisation ``CEBL``), where play-by-play and shots live. Derived from the URL, not
-  fetched: the match behind a cancelled game may have no ``data.json`` (unverified).
+  ``genius`` family (organization ``CEBL``), where play-by-play and shots live. Derived from the URL, not
+  fetched: the match behind a canceled game may have no ``data.json`` (unverified).
 
 **Dtypes** are pinned by column name, never sampled. The API sends every aggregate as a decimal string
 (``'2256.0'``, ``'12.7'``): cast to ``Float64``. Percentages are 0-100 (``'44.7'``); ``win_percentage`` is 0-1
@@ -559,8 +559,8 @@ def parse_cebl_games(raw: Any, *, return_as_pandas: bool = False) -> Frame:
         One row per game: ``game_id``, ``season`` (the year of ``start_time_utc``), ``genius_match_id`` (parsed
         from ``stats_url_en``: the join to the ``genius`` family, org CEBL, where play-by-play and shots live),
         ``start_time_utc`` (UTC), ``competition`` (REGULAR, FINALS), ``status`` (COMPLETE, and the API's own
-        misspelling CANELLED for a cancelled game), ``period``, venue, the two teams with their ids and scores,
-        and the link columns. ``home_team_score`` / ``away_team_score`` are null on some games (a cancelled game, or
+        misspelling CANELLED for a canceled game), ``period``, venue, the two teams with their ids and scores,
+        and the link columns. ``home_team_score`` / ``away_team_score`` are null on some games (a canceled game, or
         a completed 2026 row without a score). A typed zero-row frame for empty input.
         Bad input yields the typed zero-row frame.
 

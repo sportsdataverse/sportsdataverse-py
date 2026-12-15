@@ -35,7 +35,7 @@ what it identifies (``competition_id``, ``match_id``, ``team_id``, ``player_id``
 * Two player keys: ``player_id`` is the player registry id (box score, play-by-play, leaderboards, ``/players``);
   ``person_id`` is the person behind it; ``match_team_player_id`` is the per-match entry and ``roster_entry_id`` the
   roster entry. ``identification_number`` is the KZS registration number, another key space.
-* ``first_team`` / ``team_side`` ``home`` is the organiser: ``firstTeam`` and ``score1`` on the wire.
+* ``first_team`` / ``team_side`` ``home`` is the organizer: ``firstTeam`` and ``score1`` on the wire.
 
 **Numbers as strings.** ``jersey_number`` and ``shirt_number`` (strings on the wire), the box score's year of birth
 (a string) and the play-by-play's ``score1`` / ``score2`` (numeric strings) are kept as sent, except ``score1`` /
@@ -548,7 +548,7 @@ def parse_kzs_match(raw: Any, *, return_as_pandas: bool = False, columns: Option
 
     Returns:
         One row: ``match_id``, the competition entry and ``season``, ``genius_match_id``, ``status``, the two sides
-        (``first_team_*`` is the home/organiser side: match-team ``first_team_id``, ``first_team_team_id`` and
+        (``first_team_*`` is the home/organizer side: match-team ``first_team_id``, ``first_team_team_id`` and
         its ``best_performer_*`` line), the venue, ``attendance``, the officials' names, ``bests`` (JSON) and the
         final scores (quarter scores are ``kzs_period_scores``). The commissioner report, delegation changes, move
         requests and conclusions are left out. Zero rows for an empty or malformed body.
@@ -919,7 +919,7 @@ def parse_kzs_teams(raw: Any, *, return_as_pandas: bool = False, columns: Option
     Returns:
         One row per team: ``competition_id`` (the request's), ``team_id`` (one club team in one season),
         ``team_application_id`` (its season registration), ``club_id`` (spans seasons), ``name``, ``code``,
-        ``short_name``, ``category``, ``rank``, ``gender``, the home hall, jersey colours and ``logo_uuid``. The club's
+        ``short_name``, ``category``, ``rank``, ``gender``, the home hall, jersey colors and ``logo_uuid``. The club's
         addresses, personnel and halls are left out. Zero rows for an empty or malformed body.
 
     Raises:
@@ -1107,7 +1107,7 @@ def parse_kzs_player_stats(
         One row per competition: ``player_id``, ``season_id`` (opaque) and ``season`` (END year) from the request,
         ``competition_id``, the totals (``pts``, ``m2`` / ``a2`` made / attempted, ``ass`` ...), the per-game
         averages (``avgpts`` ...) and the competition's name, rank, category and gender. The wire names are kept
-        (snake-cased): ``blag`` / ``blfv`` are blocks against / in favour, ``pfcm`` / ``pfrv`` fouls committed /
+        (snake-cased): ``blag`` / ``blfv`` are blocks against / in favor, ``pfcm`` / ``pfrv`` fouls committed /
         received. Zero rows for an empty or malformed body.
 
     Raises:

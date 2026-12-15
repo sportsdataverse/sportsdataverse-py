@@ -17,7 +17,7 @@ without parsing, so a sweep is resumable after Ctrl-C.
 Rate discipline: every fetch shares the ProxyBonanza rotation and the single
 stats.{nba,wnba}.com budget with the per-game sweep. These are fetched
 **sequentially** -- a few hundred calls per season against thousands of games --
-so there is nothing to gain from parallelising them.
+so there is nothing to gain from parallelizing them.
 """
 
 from __future__ import annotations
@@ -174,7 +174,7 @@ def _row_count(payload: Any) -> int:
     """Rows in ``payload``: result-table rows for a v2 envelope, or for a v3
     ``{<entity>, meta}`` payload the list entries under its entity.
 
-    v2 is recognised by the ``resultSets``/``resultSet`` KEY, not by having
+    v2 is recognized by the ``resultSets``/``resultSet`` KEY, not by having
     tables, so a v2 answer with ``resultSets: []`` counts 0 instead of falling
     through to the v3 walk. Only compared against zero, so the v3 count need not
     be exact -- it only has to be 0 exactly when every entity list is empty.

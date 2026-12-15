@@ -48,7 +48,7 @@ cba_game_info:
   count: 'Unverified: an integer shown in the report header (83 in the 2025-26 sample,
     99 in 2017-18). Not the play-by-play row count; plausibly possessions per team,
     which the bundle does not confirm.'
-  guest_color: Visiting team colour as a '#RRGGBB' hex string.
+  guest_color: Visiting team color as a '#RRGGBB' hex string.
   guest_score: Visiting team final points.
   guest_team_id: 'teamId (key space: CBA clubs; 5 digits 29115-29140 for the long-standing
     clubs, 9 digits for newer ones (100074683 = Ningbo); stable across seasons and
@@ -58,8 +58,8 @@ cba_game_info:
   guest_team_logo: Absolute URL of the visiting team logo.
   guest_team_name: Visiting team name (Chinese) at the time of the game. Names change
     with the sponsor, the id does not; teamId -> English glossary in cba_glossary.yaml.
-  host_color: Home team colour as a '#RRGGBB' hex string (the game report's theme
-    colour).
+  host_color: Home team color as a '#RRGGBB' hex string (the game report's theme
+    color).
   host_score: Home team final points.
   host_team_id: 'teamId (key space: CBA clubs; 5 digits 29115-29140 for the long-standing
     clubs, 9 digits for newer ones (100074683 = Ningbo); stable across seasons and
@@ -205,175 +205,175 @@ cba_game_team_shots:
     routes.'
   guard_field_goals_at_rim: '篮下占比 at-rim share: the share of field-goal attempts taken
     at the rim (inside the restricted area 合理冲撞区), for the shots of the OPPONENTS
-    against this team (守, defence; the ''guard'' prefix is inferred from the site''s
-    攻/防 offence/defence toggle). A FRACTION 0-1 (the API sends a percent string such
+    against this team (守, defense; the ''guard'' prefix is inferred from the site''s
+    攻/防 offense/defense toggle). A FRACTION 0-1 (the API sends a percent string such
     as ''39.4%''; the _sort column holds the same fraction).'
   guard_field_goals_at_rim_rank: 'Rank among the teams of that season (integer-valued
     number; direction per metric undocumented). Metric: 篮下占比 at-rim share: the share
     of field-goal attempts taken at the rim (inside the restricted area 合理冲撞区), for
-    the shots of the OPPONENTS against this team (守, defence; the ''guard'' prefix
-    is inferred from the site''s 攻/防 offence/defence toggle).'
+    the shots of the OPPONENTS against this team (守, defense; the ''guard'' prefix
+    is inferred from the site''s 攻/防 offense/defense toggle).'
   guard_field_goals_at_rim_sort: 'Unformatted fraction 0-1 behind the formatted string
     of the metric. Metric: 篮下占比 at-rim share: the share of field-goal attempts taken
     at the rim (inside the restricted area 合理冲撞区), for the shots of the OPPONENTS
-    against this team (守, defence; the ''guard'' prefix is inferred from the site''s
-    攻/防 offence/defence toggle).'
+    against this team (守, defense; the ''guard'' prefix is inferred from the site''s
+    攻/防 offense/defense toggle).'
   guard_hit_at_rim_made_rate: 篮下命中率 at-rim shooting percentage, for the shots of the
-    OPPONENTS against this team (守, defence; the 'guard' prefix is inferred from the
-    site's 攻/防 offence/defence toggle). A FRACTION 0-1 (the API sends a percent string
+    OPPONENTS against this team (守, defense; the 'guard' prefix is inferred from the
+    site's 攻/防 offense/defense toggle). A FRACTION 0-1 (the API sends a percent string
     such as '39.4%'; the _sort column holds the same fraction).
   guard_hit_at_rim_made_rate_rank: 'Rank among the teams of that season (integer-valued
     number; direction per metric undocumented). Metric: 篮下命中率 at-rim shooting percentage,
-    for the shots of the OPPONENTS against this team (守, defence; the ''guard'' prefix
-    is inferred from the site''s 攻/防 offence/defence toggle).'
+    for the shots of the OPPONENTS against this team (守, defense; the ''guard'' prefix
+    is inferred from the site''s 攻/防 offense/defense toggle).'
   guard_hit_at_rim_made_rate_sort: 'Unformatted fraction 0-1 behind the formatted
     string of the metric. Metric: 篮下命中率 at-rim shooting percentage, for the shots
-    of the OPPONENTS against this team (守, defence; the ''guard'' prefix is inferred
-    from the site''s 攻/防 offence/defence toggle).'
+    of the OPPONENTS against this team (守, defense; the ''guard'' prefix is inferred
+    from the site''s 攻/防 offense/defense toggle).'
   guard_hit_middle_rate: 中距离命中率 mid-range shooting percentage, for the shots of the
-    OPPONENTS against this team (守, defence; the 'guard' prefix is inferred from the
-    site's 攻/防 offence/defence toggle). A FRACTION 0-1 (the API sends a percent string
+    OPPONENTS against this team (守, defense; the 'guard' prefix is inferred from the
+    site's 攻/防 offense/defense toggle). A FRACTION 0-1 (the API sends a percent string
     such as '39.4%'; the _sort column holds the same fraction).
   guard_hit_middle_rate_rank: 'Rank among the teams of that season (integer-valued
     number; direction per metric undocumented). Metric: 中距离命中率 mid-range shooting
-    percentage, for the shots of the OPPONENTS against this team (守, defence; the
-    ''guard'' prefix is inferred from the site''s 攻/防 offence/defence toggle).'
+    percentage, for the shots of the OPPONENTS against this team (守, defense; the
+    ''guard'' prefix is inferred from the site''s 攻/防 offense/defense toggle).'
   guard_hit_middle_rate_sort: 'Unformatted fraction 0-1 behind the formatted string
     of the metric. Metric: 中距离命中率 mid-range shooting percentage, for the shots of
-    the OPPONENTS against this team (守, defence; the ''guard'' prefix is inferred
-    from the site''s 攻/防 offence/defence toggle).'
+    the OPPONENTS against this team (守, defense; the ''guard'' prefix is inferred
+    from the site''s 攻/防 offense/defense toggle).'
   guard_middle_rate: '中距离占比 mid-range share: the share of field-goal attempts that
     are two-pointers outside the restricted area, for the shots of the OPPONENTS against
-    this team (守, defence; the ''guard'' prefix is inferred from the site''s 攻/防 offence/defence
+    this team (守, defense; the ''guard'' prefix is inferred from the site''s 攻/防 offense/defense
     toggle). A FRACTION 0-1 (the API sends a percent string such as ''39.4%''; the
     _sort column holds the same fraction).'
   guard_middle_rate_rank: 'Rank among the teams of that season (integer-valued number;
     direction per metric undocumented). Metric: 中距离占比 mid-range share: the share of
     field-goal attempts that are two-pointers outside the restricted area, for the
-    shots of the OPPONENTS against this team (守, defence; the ''guard'' prefix is
-    inferred from the site''s 攻/防 offence/defence toggle).'
+    shots of the OPPONENTS against this team (守, defense; the ''guard'' prefix is
+    inferred from the site''s 攻/防 offense/defense toggle).'
   guard_middle_rate_sort: 'Unformatted fraction 0-1 behind the formatted string of
     the metric. Metric: 中距离占比 mid-range share: the share of field-goal attempts that
     are two-pointers outside the restricted area, for the shots of the OPPONENTS against
-    this team (守, defence; the ''guard'' prefix is inferred from the site''s 攻/防 offence/defence
+    this team (守, defense; the ''guard'' prefix is inferred from the site''s 攻/防 offense/defense
     toggle).'
   guard_real_point: 有效命中率 effective field-goal percentage (all field goals counted
-    as two-point attempts), for the shots of the OPPONENTS against this team (守, defence;
-    the 'guard' prefix is inferred from the site's 攻/防 offence/defence toggle). A
+    as two-point attempts), for the shots of the OPPONENTS against this team (守, defense;
+    the 'guard' prefix is inferred from the site's 攻/防 offense/defense toggle). A
     FRACTION 0-1 (the API sends a percent string such as '39.4%'; the _sort column
     holds the same fraction).
   guard_real_point_rank: 'Rank among the teams of that season (integer-valued number;
     direction per metric undocumented). Metric: 有效命中率 effective field-goal percentage
     (all field goals counted as two-point attempts), for the shots of the OPPONENTS
-    against this team (守, defence; the ''guard'' prefix is inferred from the site''s
-    攻/防 offence/defence toggle).'
+    against this team (守, defense; the ''guard'' prefix is inferred from the site''s
+    攻/防 offense/defense toggle).'
   guard_real_point_sort: 'Unformatted fraction 0-1 behind the formatted string of
     the metric. Metric: 有效命中率 effective field-goal percentage (all field goals counted
-    as two-point attempts), for the shots of the OPPONENTS against this team (守, defence;
-    the ''guard'' prefix is inferred from the site''s 攻/防 offence/defence toggle).'
+    as two-point attempts), for the shots of the OPPONENTS against this team (守, defense;
+    the ''guard'' prefix is inferred from the site''s 攻/防 offense/defense toggle).'
   guard_three_goals_rate: 三分命中率 three-point shooting percentage, for the shots of
-    the OPPONENTS against this team (守, defence; the 'guard' prefix is inferred from
-    the site's 攻/防 offence/defence toggle). A FRACTION 0-1 (the API sends a percent
+    the OPPONENTS against this team (守, defense; the 'guard' prefix is inferred from
+    the site's 攻/防 offense/defense toggle). A FRACTION 0-1 (the API sends a percent
     string such as '39.4%'; the _sort column holds the same fraction).
   guard_three_goals_rate_rank: 'Rank among the teams of that season (integer-valued
     number; direction per metric undocumented). Metric: 三分命中率 three-point shooting
-    percentage, for the shots of the OPPONENTS against this team (守, defence; the
-    ''guard'' prefix is inferred from the site''s 攻/防 offence/defence toggle).'
+    percentage, for the shots of the OPPONENTS against this team (守, defense; the
+    ''guard'' prefix is inferred from the site''s 攻/防 offense/defense toggle).'
   guard_three_goals_rate_sort: 'Unformatted fraction 0-1 behind the formatted string
     of the metric. Metric: 三分命中率 three-point shooting percentage, for the shots of
-    the OPPONENTS against this team (守, defence; the ''guard'' prefix is inferred
-    from the site''s 攻/防 offence/defence toggle).'
+    the OPPONENTS against this team (守, defense; the ''guard'' prefix is inferred
+    from the site''s 攻/防 offense/defense toggle).'
   guard_three_rate: '三分占比 three-point share: the share of field-goal attempts that
-    are three-pointers, for the shots of the OPPONENTS against this team (守, defence;
-    the ''guard'' prefix is inferred from the site''s 攻/防 offence/defence toggle).
+    are three-pointers, for the shots of the OPPONENTS against this team (守, defense;
+    the ''guard'' prefix is inferred from the site''s 攻/防 offense/defense toggle).
     A FRACTION 0-1 (the API sends a percent string such as ''39.4%''; the _sort column
     holds the same fraction).'
   guard_three_rate_rank: 'Rank among the teams of that season (integer-valued number;
     direction per metric undocumented). Metric: 三分占比 three-point share: the share
     of field-goal attempts that are three-pointers, for the shots of the OPPONENTS
-    against this team (守, defence; the ''guard'' prefix is inferred from the site''s
-    攻/防 offence/defence toggle).'
+    against this team (守, defense; the ''guard'' prefix is inferred from the site''s
+    攻/防 offense/defense toggle).'
   guard_three_rate_sort: 'Unformatted fraction 0-1 behind the formatted string of
     the metric. Metric: 三分占比 three-point share: the share of field-goal attempts that
-    are three-pointers, for the shots of the OPPONENTS against this team (守, defence;
-    the ''guard'' prefix is inferred from the site''s 攻/防 offence/defence toggle).'
+    are three-pointers, for the shots of the OPPONENTS against this team (守, defense;
+    the ''guard'' prefix is inferred from the site''s 攻/防 offense/defense toggle).'
   is_avg: 'Row kind: 2 on every sampled row = a team''s own row; 1 is presumed to
     mark a league-average row but is unobserved.'
   num: Games the profile covers (the site's 场数 'games'), e.g. 42.0; a number typed
     as float.
   offensive_field_goals_at_rim: '篮下占比 at-rim share: the share of field-goal attempts
     taken at the rim (inside the restricted area 合理冲撞区), for the team''s own shots
-    (攻, offence). A FRACTION 0-1 (the API sends a percent string such as ''39.4%'';
+    (攻, offense). A FRACTION 0-1 (the API sends a percent string such as ''39.4%'';
     the _sort column holds the same fraction).'
   offensive_field_goals_at_rim_rank: 'Rank among the teams of that season (integer-valued
     number; direction per metric undocumented). Metric: 篮下占比 at-rim share: the share
     of field-goal attempts taken at the rim (inside the restricted area 合理冲撞区), for
-    the team''s own shots (攻, offence).'
+    the team''s own shots (攻, offense).'
   offensive_field_goals_at_rim_sort: 'Unformatted fraction 0-1 behind the formatted
     string of the metric. Metric: 篮下占比 at-rim share: the share of field-goal attempts
     taken at the rim (inside the restricted area 合理冲撞区), for the team''s own shots
-    (攻, offence).'
+    (攻, offense).'
   offensive_hit_at_rim_made_rate: 篮下命中率 at-rim shooting percentage, for the team's
-    own shots (攻, offence). A FRACTION 0-1 (the API sends a percent string such as
+    own shots (攻, offense). A FRACTION 0-1 (the API sends a percent string such as
     '39.4%'; the _sort column holds the same fraction).
   offensive_hit_at_rim_made_rate_rank: 'Rank among the teams of that season (integer-valued
     number; direction per metric undocumented). Metric: 篮下命中率 at-rim shooting percentage,
-    for the team''s own shots (攻, offence).'
+    for the team''s own shots (攻, offense).'
   offensive_hit_at_rim_made_rate_sort: 'Unformatted fraction 0-1 behind the formatted
     string of the metric. Metric: 篮下命中率 at-rim shooting percentage, for the team''s
-    own shots (攻, offence).'
+    own shots (攻, offense).'
   offensive_hit_middle_rate: 中距离命中率 mid-range shooting percentage, for the team's
-    own shots (攻, offence). A FRACTION 0-1 (the API sends a percent string such as
+    own shots (攻, offense). A FRACTION 0-1 (the API sends a percent string such as
     '39.4%'; the _sort column holds the same fraction).
   offensive_hit_middle_rate_rank: 'Rank among the teams of that season (integer-valued
     number; direction per metric undocumented). Metric: 中距离命中率 mid-range shooting
-    percentage, for the team''s own shots (攻, offence).'
+    percentage, for the team''s own shots (攻, offense).'
   offensive_hit_middle_rate_sort: 'Unformatted fraction 0-1 behind the formatted string
     of the metric. Metric: 中距离命中率 mid-range shooting percentage, for the team''s own
-    shots (攻, offence).'
+    shots (攻, offense).'
   offensive_middle_rate: '中距离占比 mid-range share: the share of field-goal attempts
     that are two-pointers outside the restricted area, for the team''s own shots (攻,
-    offence). A FRACTION 0-1 (the API sends a percent string such as ''39.4%''; the
+    offense). A FRACTION 0-1 (the API sends a percent string such as ''39.4%''; the
     _sort column holds the same fraction).'
   offensive_middle_rate_rank: 'Rank among the teams of that season (integer-valued
     number; direction per metric undocumented). Metric: 中距离占比 mid-range share: the
     share of field-goal attempts that are two-pointers outside the restricted area,
-    for the team''s own shots (攻, offence).'
+    for the team''s own shots (攻, offense).'
   offensive_middle_rate_sort: 'Unformatted fraction 0-1 behind the formatted string
     of the metric. Metric: 中距离占比 mid-range share: the share of field-goal attempts
     that are two-pointers outside the restricted area, for the team''s own shots (攻,
-    offence).'
+    offense).'
   offensive_real_point: 有效命中率 effective field-goal percentage (all field goals counted
-    as two-point attempts), for the team's own shots (攻, offence). A FRACTION 0-1
+    as two-point attempts), for the team's own shots (攻, offense). A FRACTION 0-1
     (the API sends a percent string such as '39.4%'; the _sort column holds the same
     fraction).
   offensive_real_point_rank: 'Rank among the teams of that season (integer-valued
     number; direction per metric undocumented). Metric: 有效命中率 effective field-goal
     percentage (all field goals counted as two-point attempts), for the team''s own
-    shots (攻, offence).'
+    shots (攻, offense).'
   offensive_real_point_sort: 'Unformatted fraction 0-1 behind the formatted string
     of the metric. Metric: 有效命中率 effective field-goal percentage (all field goals
-    counted as two-point attempts), for the team''s own shots (攻, offence).'
+    counted as two-point attempts), for the team''s own shots (攻, offense).'
   offensive_three_goals_rate: 三分命中率 three-point shooting percentage, for the team's
-    own shots (攻, offence). A FRACTION 0-1 (the API sends a percent string such as
+    own shots (攻, offense). A FRACTION 0-1 (the API sends a percent string such as
     '39.4%'; the _sort column holds the same fraction).
   offensive_three_goals_rate_rank: 'Rank among the teams of that season (integer-valued
     number; direction per metric undocumented). Metric: 三分命中率 three-point shooting
-    percentage, for the team''s own shots (攻, offence).'
+    percentage, for the team''s own shots (攻, offense).'
   offensive_three_goals_rate_sort: 'Unformatted fraction 0-1 behind the formatted
     string of the metric. Metric: 三分命中率 three-point shooting percentage, for the team''s
-    own shots (攻, offence).'
+    own shots (攻, offense).'
   offensive_three_rate: '三分占比 three-point share: the share of field-goal attempts
-    that are three-pointers, for the team''s own shots (攻, offence). A FRACTION 0-1
+    that are three-pointers, for the team''s own shots (攻, offense). A FRACTION 0-1
     (the API sends a percent string such as ''39.4%''; the _sort column holds the
     same fraction).'
   offensive_three_rate_rank: 'Rank among the teams of that season (integer-valued
     number; direction per metric undocumented). Metric: 三分占比 three-point share: the
     share of field-goal attempts that are three-pointers, for the team''s own shots
-    (攻, offence).'
+    (攻, offense).'
   offensive_three_rate_sort: 'Unformatted fraction 0-1 behind the formatted string
     of the metric. Metric: 三分占比 three-point share: the share of field-goal attempts
-    that are three-pointers, for the team''s own shots (攻, offence).'
+    that are three-pointers, for the team''s own shots (攻, offense).'
   season: Season START year (2025 = the 2025-26 season). The sdv season key is the
     END year = season + 1; map at the boundary.
   team_id: 'teamId (key space: CBA clubs; 5 digits 29115-29140 for the long-standing
@@ -392,10 +392,10 @@ cba_match_types:
 cba_pbp:
   bt_textual_format: Second copy of the description; equal to textualFormat on every
     sampled row (unverified difference).
-  color: Hex colour of the acting team (homeColor or visitingColor).
+  color: Hex color of the acting team (homeColor or visitingColor).
   distance: 'Unobserved: null in every sample (a shot distance slot). The API has
     NO shot x/y coordinates.'
-  home_color: Home team colour '#RRGGBB'.
+  home_color: Home team color '#RRGGBB'.
   home_score: 'Home team points after the play. NOT monotone row by row: a substitution
     row can carry a stale score (2017 game, Q1 0:40); the game''s final score is the
     maximum.'
@@ -427,7 +427,7 @@ cba_pbp:
   type: 'Team the play belongs to: 1 = home, 2 = visiting (checked on all 667 rows
     of two games: color equals homeColor when 1 and visitingColor when 2). See the
     code table.'
-  visiting_color: Visiting team colour '#RRGGBB'.
+  visiting_color: Visiting team color '#RRGGBB'.
   visitor_score: Visiting team points after the play (same caveat as homeScore).
 cba_period_scores:
   period: 'Period number: 1-4 regulation, 5 and up overtime (the API holds up to seven
@@ -444,8 +444,8 @@ cba_player_advanced:
     the player assisted while on the court (site definition: 球员在场时队友受其助攻命中数占所有命中数的比例).
     A FRACTION 0-1 (the API sends a percent string such as ''39.4%''; the _sort column
     holds the same fraction).'
-  assists_percentage_rank: 'Colour rank for the metric, a fraction 0-1 (1 = best,
-    inverted for ''bad'' statistics such as turnovers) that the site uses to colour
+  assists_percentage_rank: 'Color rank for the metric, a fraction 0-1 (1 = best,
+    inverted for ''bad'' statistics such as turnovers) that the site uses to color
     the cell (inferred from the sample values; the base population is not documented).
     Metric: 助攻率 assist rate: the share of teammates'' made field goals the player
     assisted while on the court (site definition: 球员在场时队友受其助攻命中数占所有命中数的比例). Null on
@@ -459,8 +459,8 @@ cba_player_advanced:
     attempts while the player is on the court (site definition). A FRACTION 0-1 (the
     API sends a percent string such as ''39.4%''; the _sort column holds the same
     fraction).'
-  blocked_percentage_rank: 'Colour rank for the metric, a fraction 0-1 (1 = best,
-    inverted for ''bad'' statistics such as turnovers) that the site uses to colour
+  blocked_percentage_rank: 'Color rank for the metric, a fraction 0-1 (1 = best,
+    inverted for ''bad'' statistics such as turnovers) that the site uses to color
     the cell (inferred from the sample values; the base population is not documented).
     Metric: 盖帽率 block rate: blocks as a share of the opponent''s two-point attempts
     while the player is on the court (site definition). Null on every row of some
@@ -476,8 +476,8 @@ cba_player_advanced:
     the 2017-18 and 2009-10 samples have no Rank values, and the at-rim / mid-range
     strings are null in 2009-10 and ''0/0'' strings in 2025-26.'
   field_goals_at_rim_percentage_rank: 'Unobserved: null in every sample. When filled:
-    colour rank for the metric, a fraction 0-1 (1 = best, inverted for ''bad'' statistics
-    such as turnovers) that the site uses to colour the cell (inferred from the sample
+    color rank for the metric, a fraction 0-1 (1 = best, inverted for ''bad'' statistics
+    such as turnovers) that the site uses to color the cell (inferred from the sample
     values; the base population is not documented). Metric: At-the-rim (篮下, inside
     the restricted area 合理冲撞区) field goals as the string ''made/attempted''.'
   field_goals_at_rim_percentage_sort: 'Unobserved: null in every sample. When filled:
@@ -489,8 +489,8 @@ cba_player_advanced:
     eras: the 2017-18 and 2009-10 samples have no Rank values, and the at-rim / mid-range
     strings are null in 2009-10 and ''0/0'' strings in 2025-26.'
   field_goals_mid_percentage_rank: 'Unobserved: null in every sample. When filled:
-    colour rank for the metric, a fraction 0-1 (1 = best, inverted for ''bad'' statistics
-    such as turnovers) that the site uses to colour the cell (inferred from the sample
+    color rank for the metric, a fraction 0-1 (1 = best, inverted for ''bad'' statistics
+    such as turnovers) that the site uses to color the cell (inferred from the sample
     values; the base population is not documented). Metric: Mid-range (中距离, two-point
     shots outside the restricted area) field goals as the string ''made/attempted''.'
   field_goals_mid_percentage_sort: 'Unobserved: null in every sample. When filled:
@@ -499,7 +499,7 @@ cba_player_advanced:
     two-point shots outside the restricted area) field goals as the string ''made/attempted''.'
   game_start: 'Starter flag: 1 = started the game.'
   is_color: Highlight flag, 1 on every sampled row (unverified meaning; the site uses
-    it to colour the row).
+    it to color the row).
   number: Jersey number as a string.
   player_id: 'playerId (key space: CBA persons, stable across seasons and clubs; 3-9
     digits, older players have short ids (393433) and newer ones 100xxxxxx). Joins
@@ -520,9 +520,9 @@ cba_player_advanced:
     rebounds as a share of the defensive rebounds available while he is on the court
     (site definition). A FRACTION 0-1 (the API sends a percent string such as ''39.4%'';
     the _sort column holds the same fraction).'
-  rebounds_defensive_percentage_rank: 'Colour rank for the metric, a fraction 0-1
+  rebounds_defensive_percentage_rank: 'Color rank for the metric, a fraction 0-1
     (1 = best, inverted for ''bad'' statistics such as turnovers) that the site uses
-    to colour the cell (inferred from the sample values; the base population is not
+    to color the cell (inferred from the sample values; the base population is not
     documented). Metric: 防守篮板率 defensive-rebound rate: the player''s defensive rebounds
     as a share of the defensive rebounds available while he is on the court (site
     definition). Null on every row of some eras: the 2017-18 and 2009-10 samples have
@@ -537,9 +537,9 @@ cba_player_advanced:
     rebounds as a share of the offensive rebounds available while he is on the court
     (site definition). A FRACTION 0-1 (the API sends a percent string such as ''39.4%'';
     the _sort column holds the same fraction).'
-  rebounds_offensive_percentage_rank: 'Colour rank for the metric, a fraction 0-1
+  rebounds_offensive_percentage_rank: 'Color rank for the metric, a fraction 0-1
     (1 = best, inverted for ''bad'' statistics such as turnovers) that the site uses
-    to colour the cell (inferred from the sample values; the base population is not
+    to color the cell (inferred from the sample values; the base population is not
     documented). Metric: 进攻篮板率 offensive-rebound rate: the player''s offensive rebounds
     as a share of the offensive rebounds available while he is on the court (site
     definition). Null on every row of some eras: the 2017-18 and 2009-10 samples have
@@ -558,8 +558,8 @@ cba_player_advanced:
   steals_percentage: '抢断率 steal rate: steals as a share of the opponent''s possessions
     while the player is on the court (site definition). A FRACTION 0-1 (the API sends
     a percent string such as ''39.4%''; the _sort column holds the same fraction).'
-  steals_percentage_rank: 'Colour rank for the metric, a fraction 0-1 (1 = best, inverted
-    for ''bad'' statistics such as turnovers) that the site uses to colour the cell
+  steals_percentage_rank: 'Color rank for the metric, a fraction 0-1 (1 = best, inverted
+    for ''bad'' statistics such as turnovers) that the site uses to color the cell
     (inferred from the sample values; the base population is not documented). Metric:
     抢断率 steal rate: steals as a share of the opponent''s possessions while the player
     is on the court (site definition). Null on every row of some eras: the 2017-18
@@ -578,9 +578,9 @@ cba_player_advanced:
     field goals and free throws, all attempts converted to two-point attempts (site
     definition: 球员运动战出手和罚球出手都折算为两分出手时的命中率). A FRACTION 0-1 (the API sends a percent
     string such as ''39.4%''; the _sort column holds the same fraction).'
-  true_shooting_percentage_rank: 'Colour rank for the metric, a fraction 0-1 (1 =
+  true_shooting_percentage_rank: 'Color rank for the metric, a fraction 0-1 (1 =
     best, inverted for ''bad'' statistics such as turnovers) that the site uses to
-    colour the cell (inferred from the sample values; the base population is not documented).
+    color the cell (inferred from the sample values; the base population is not documented).
     Metric: 真实命中率 true-shooting percentage: scoring efficiency counting field goals
     and free throws, all attempts converted to two-point attempts (site definition:
     球员运动战出手和罚球出手都折算为两分出手时的命中率). Null on every row of some eras: the 2017-18 and 2009-10
@@ -595,8 +595,8 @@ cba_player_advanced:
     player ends while on the court (site definition: 球员在场时终结回合占球队总回合的比例). A FRACTION
     0-1 (the API sends a percent string such as ''39.4%''; the _sort column holds
     the same fraction).'
-  turn_share_rank: 'Colour rank for the metric, a fraction 0-1 (1 = best, inverted
-    for ''bad'' statistics such as turnovers) that the site uses to colour the cell
+  turn_share_rank: 'Color rank for the metric, a fraction 0-1 (1 = best, inverted
+    for ''bad'' statistics such as turnovers) that the site uses to color the cell
     (inferred from the sample values; the base population is not documented). Metric:
     回合占有率 ''possession share'': the share of the team''s possessions the player ends
     while on the court (site definition: 球员在场时终结回合占球队总回合的比例). Null on every row of
@@ -610,8 +610,8 @@ cba_player_advanced:
     plays that are turnovers (site definition: 球员以失误终结的回合占他所有终结回合的比例). A FRACTION
     0-1 (the API sends a percent string such as ''39.4%''; the _sort column holds
     the same fraction).'
-  turnovers_percentage_rank: 'Colour rank for the metric, a fraction 0-1 (1 = best,
-    inverted for ''bad'' statistics such as turnovers) that the site uses to colour
+  turnovers_percentage_rank: 'Color rank for the metric, a fraction 0-1 (1 = best,
+    inverted for ''bad'' statistics such as turnovers) that the site uses to color
     the cell (inferred from the sample values; the base population is not documented).
     Metric: 失误率 turnover rate: the share of the player''s possession-ending plays
     that are turnovers (site definition: 球员以失误终结的回合占他所有终结回合的比例). Null on every row
@@ -778,8 +778,8 @@ cba_player_defensive:
   blocked_rate: 盖帽率 block rate (site definition, as blockedPercentage). A FRACTION
     0-1 (the API sends a percent string such as '39.4%'; the _sort column holds the
     same fraction).
-  blocked_rate_rank: 'Colour rank for the metric, a fraction 0-1 (1 = best, inverted
-    for ''bad'' statistics such as turnovers) that the site uses to colour the cell
+  blocked_rate_rank: 'Color rank for the metric, a fraction 0-1 (1 = best, inverted
+    for ''bad'' statistics such as turnovers) that the site uses to color the cell
     (inferred from the sample values; the base population is not documented). Metric:
     盖帽率 block rate (site definition, as blockedPercentage).'
   blocked_rate_sort: 'Unformatted numeric value behind the formatted string of the
@@ -795,14 +795,14 @@ cba_player_defensive:
   fouls_rate: '犯规率 foul rate: defensive fouls per 100 possessions (site definition:
     每百回合防守犯规数). A FRACTION 0-1 (the API sends a percent string such as ''39.4%'';
     the _sort column holds the same fraction).'
-  fouls_rate_rank: 'Colour rank for the metric, a fraction 0-1 (1 = best, inverted
-    for ''bad'' statistics such as turnovers) that the site uses to colour the cell
+  fouls_rate_rank: 'Color rank for the metric, a fraction 0-1 (1 = best, inverted
+    for ''bad'' statistics such as turnovers) that the site uses to color the cell
     (inferred from the sample values; the base population is not documented). Metric:
     犯规率 foul rate: defensive fouls per 100 possessions (site definition: 每百回合防守犯规数).'
   fouls_rate_sort: 'Unformatted numeric value behind the formatted string of the same
     metric (a fraction 0-1 for percentages), used by the site to sort the table. Metric:
     犯规率 foul rate: defensive fouls per 100 possessions (site definition: 每百回合防守犯规数).'
-  is_color: Highlight flag, 1 or 2 (unverified meaning; the site uses it to colour
+  is_color: Highlight flag, 1 or 2 (unverified meaning; the site uses it to color
     the row).
   minutes: Minutes played in the season (whole-season total, integer; cba_player_base
     gives the per-game average).
@@ -834,8 +834,8 @@ cba_player_defensive:
   rebounds_defensive_rate: 防守篮板率 defensive-rebound rate (site definition, as reboundsDefensivePercentage).
     A FRACTION 0-1 (the API sends a percent string such as '39.4%'; the _sort column
     holds the same fraction).
-  rebounds_defensive_rate_rank: 'Colour rank for the metric, a fraction 0-1 (1 = best,
-    inverted for ''bad'' statistics such as turnovers) that the site uses to colour
+  rebounds_defensive_rate_rank: 'Color rank for the metric, a fraction 0-1 (1 = best,
+    inverted for ''bad'' statistics such as turnovers) that the site uses to color
     the cell (inferred from the sample values; the base population is not documented).
     Metric: 防守篮板率 defensive-rebound rate (site definition, as reboundsDefensivePercentage).'
   rebounds_defensive_rate_sort: 'Unformatted numeric value behind the formatted string
@@ -844,8 +844,8 @@ cba_player_defensive:
   rebounds_offensive_rate: 进攻篮板率 offensive-rebound rate (site definition, as reboundsOffensivePercentage).
     A FRACTION 0-1 (the API sends a percent string such as '39.4%'; the _sort column
     holds the same fraction).
-  rebounds_offensive_rate_rank: 'Colour rank for the metric, a fraction 0-1 (1 = best,
-    inverted for ''bad'' statistics such as turnovers) that the site uses to colour
+  rebounds_offensive_rate_rank: 'Color rank for the metric, a fraction 0-1 (1 = best,
+    inverted for ''bad'' statistics such as turnovers) that the site uses to color
     the cell (inferred from the sample values; the base population is not documented).
     Metric: 进攻篮板率 offensive-rebound rate (site definition, as reboundsOffensivePercentage).'
   rebounds_offensive_rate_sort: 'Unformatted numeric value behind the formatted string
@@ -858,8 +858,8 @@ cba_player_defensive:
   steals_rate: 抢断率 steal rate (site definition, as stealsPercentage). A FRACTION 0-1
     (the API sends a percent string such as '39.4%'; the _sort column holds the same
     fraction).
-  steals_rate_rank: 'Colour rank for the metric, a fraction 0-1 (1 = best, inverted
-    for ''bad'' statistics such as turnovers) that the site uses to colour the cell
+  steals_rate_rank: 'Color rank for the metric, a fraction 0-1 (1 = best, inverted
+    for ''bad'' statistics such as turnovers) that the site uses to color the cell
     (inferred from the sample values; the base population is not documented). Metric:
     抢断率 steal rate (site definition, as stealsPercentage).'
   steals_rate_sort: 'Unformatted numeric value behind the formatted string of the
@@ -897,8 +897,8 @@ cba_player_offensive:
   assists_rate: 助攻率 assist rate (site definition, as assistsPercentage). A FRACTION
     0-1 (the API sends a percent string such as '39.4%'; the _sort column holds the
     same fraction).
-  assists_rate_rank: 'Colour rank for the metric, a fraction 0-1 (1 = best, inverted
-    for ''bad'' statistics such as turnovers) that the site uses to colour the cell
+  assists_rate_rank: 'Color rank for the metric, a fraction 0-1 (1 = best, inverted
+    for ''bad'' statistics such as turnovers) that the site uses to color the cell
     (inferred from the sample values; the base population is not documented). Metric:
     助攻率 assist rate (site definition, as assistsPercentage).'
   assists_rate_sort: 'Unformatted numeric value behind the formatted string of the
@@ -907,8 +907,8 @@ cba_player_offensive:
   assists_round_rate: '助攻率/回合占有率 assist rate divided by possession share (site definition:
     球员助攻率和回合占有率的比值). A FRACTION 0-1 (the API sends a percent string such as ''39.4%'';
     the _sort column holds the same fraction).'
-  assists_round_rate_rank: 'Colour rank for the metric, a fraction 0-1 (1 = best,
-    inverted for ''bad'' statistics such as turnovers) that the site uses to colour
+  assists_round_rate_rank: 'Color rank for the metric, a fraction 0-1 (1 = best,
+    inverted for ''bad'' statistics such as turnovers) that the site uses to color
     the cell (inferred from the sample values; the base population is not documented).
     Metric: 助攻率/回合占有率 assist rate divided by possession share (site definition: 球员助攻率和回合占有率的比值).'
   assists_round_rate_sort: 'Unformatted numeric value behind the formatted string
@@ -957,8 +957,8 @@ cba_player_offensive:
   real_rate: 真实命中率 true-shooting percentage (site definition, as trueShootingPercentage).
     A FRACTION 0-1 (the API sends a percent string such as '39.4%'; the _sort column
     holds the same fraction).
-  real_rate_rank: 'Colour rank for the metric, a fraction 0-1 (1 = best, inverted
-    for ''bad'' statistics such as turnovers) that the site uses to colour the cell
+  real_rate_rank: 'Color rank for the metric, a fraction 0-1 (1 = best, inverted
+    for ''bad'' statistics such as turnovers) that the site uses to color the cell
     (inferred from the sample values; the base population is not documented). Metric:
     真实命中率 true-shooting percentage (site definition, as trueShootingPercentage).'
   real_rate_sort: 'Unformatted numeric value behind the formatted string of the same
@@ -967,8 +967,8 @@ cba_player_offensive:
   round_rate: '回合占有率 ''possession share'': the share of the team''s possessions the
     player ends while on the court (site definition). A FRACTION 0-1 (the API sends
     a percent string such as ''39.4%''; the _sort column holds the same fraction).'
-  round_rate_rank: 'Colour rank for the metric, a fraction 0-1 (1 = best, inverted
-    for ''bad'' statistics such as turnovers) that the site uses to colour the cell
+  round_rate_rank: 'Color rank for the metric, a fraction 0-1 (1 = best, inverted
+    for ''bad'' statistics such as turnovers) that the site uses to color the cell
     (inferred from the sample values; the base population is not documented). Metric:
     回合占有率 ''possession share'': the share of the team''s possessions the player ends
     while on the court (site definition).'
@@ -991,8 +991,8 @@ cba_player_offensive:
     plays that are turnovers; for a team, the share of the team''s possessions ending
     in a turnover (site definitions). A FRACTION 0-1 (the API sends a percent string
     such as ''39.4%''; the _sort column holds the same fraction).'
-  turnovers_rate_rank: 'Colour rank for the metric, a fraction 0-1 (1 = best, inverted
-    for ''bad'' statistics such as turnovers) that the site uses to colour the cell
+  turnovers_rate_rank: 'Color rank for the metric, a fraction 0-1 (1 = best, inverted
+    for ''bad'' statistics such as turnovers) that the site uses to color the cell
     (inferred from the sample values; the base population is not documented). Metric:
     失误率 turnover rate: for a player, the share of his possession-ending plays that
     are turnovers; for a team, the share of the team''s possessions ending in a turnover
@@ -1006,8 +1006,8 @@ cba_player_shots:
   age: Age in years in that season.
   at_rim_made_rate: '篮下频率 at-rim frequency: restricted-area attempts per 100 possessions
     (site definition: 每百回合合理冲撞区内的出手数). A number (the API sends it as display text).'
-  at_rim_made_rate_rank: 'Colour rank for the metric, a fraction 0-1 (1 = best, inverted
-    for ''bad'' statistics such as turnovers) that the site uses to colour the cell
+  at_rim_made_rate_rank: 'Color rank for the metric, a fraction 0-1 (1 = best, inverted
+    for ''bad'' statistics such as turnovers) that the site uses to color the cell
     (inferred from the sample values; the base population is not documented). Metric:
     篮下频率 at-rim frequency: restricted-area attempts per 100 possessions (site definition:
     每百回合合理冲撞区内的出手数).'
@@ -1024,8 +1024,8 @@ cba_player_shots:
     = 控球后卫/得分后卫.'
   free_rate: '罚球频率 free-throw frequency: free-throw attempts per 100 possessions (site
     definition). A number (the API sends it as display text).'
-  free_rate_rank: 'Colour rank for the metric, a fraction 0-1 (1 = best, inverted
-    for ''bad'' statistics such as turnovers) that the site uses to colour the cell
+  free_rate_rank: 'Color rank for the metric, a fraction 0-1 (1 = best, inverted
+    for ''bad'' statistics such as turnovers) that the site uses to color the cell
     (inferred from the sample values; the base population is not documented). Metric:
     罚球频率 free-throw frequency: free-throw attempts per 100 possessions (site definition).'
   free_rate_sort: 'Unformatted numeric value behind the formatted string of the same
@@ -1034,8 +1034,8 @@ cba_player_shots:
   hit_at_rim_made_rate: '篮下命中率 at-rim shooting percentage: restricted-area field-goal
     percentage (site definition). A FRACTION 0-1 (the API sends a percent string such
     as ''39.4%''; the _sort column holds the same fraction).'
-  hit_at_rim_made_rate_rank: 'Colour rank for the metric, a fraction 0-1 (1 = best,
-    inverted for ''bad'' statistics such as turnovers) that the site uses to colour
+  hit_at_rim_made_rate_rank: 'Color rank for the metric, a fraction 0-1 (1 = best,
+    inverted for ''bad'' statistics such as turnovers) that the site uses to color
     the cell (inferred from the sample values; the base population is not documented).
     Metric: 篮下命中率 at-rim shooting percentage: restricted-area field-goal percentage
     (site definition).'
@@ -1045,8 +1045,8 @@ cba_player_shots:
     percentage (site definition).'
   hit_free_rate: 罚球命中率 free-throw percentage. A FRACTION 0-1 (the API sends a percent
     string such as '39.4%'; the _sort column holds the same fraction).
-  hit_free_rate_rank: 'Colour rank for the metric, a fraction 0-1 (1 = best, inverted
-    for ''bad'' statistics such as turnovers) that the site uses to colour the cell
+  hit_free_rate_rank: 'Color rank for the metric, a fraction 0-1 (1 = best, inverted
+    for ''bad'' statistics such as turnovers) that the site uses to color the cell
     (inferred from the sample values; the base population is not documented). Metric:
     罚球命中率 free-throw percentage.'
   hit_free_rate_sort: 'Unformatted numeric value behind the formatted string of the
@@ -1055,8 +1055,8 @@ cba_player_shots:
   hit_middle_rate: '中距离命中率 mid-range shooting percentage: percentage on two-point
     attempts outside the restricted area (site definition). A FRACTION 0-1 (the API
     sends a percent string such as ''39.4%''; the _sort column holds the same fraction).'
-  hit_middle_rate_rank: 'Colour rank for the metric, a fraction 0-1 (1 = best, inverted
-    for ''bad'' statistics such as turnovers) that the site uses to colour the cell
+  hit_middle_rate_rank: 'Color rank for the metric, a fraction 0-1 (1 = best, inverted
+    for ''bad'' statistics such as turnovers) that the site uses to color the cell
     (inferred from the sample values; the base population is not documented). Metric:
     中距离命中率 mid-range shooting percentage: percentage on two-point attempts outside
     the restricted area (site definition).'
@@ -1068,8 +1068,8 @@ cba_player_shots:
     to two-point attempts (site definition: 球员所有运动战出手都折算为两分出手时的命中率). A FRACTION 0-1
     (the API sends a percent string such as ''39.4%''; the _sort column holds the
     same fraction).'
-  hit_rate_rank: 'Colour rank for the metric, a fraction 0-1 (1 = best, inverted for
-    ''bad'' statistics such as turnovers) that the site uses to colour the cell (inferred
+  hit_rate_rank: 'Color rank for the metric, a fraction 0-1 (1 = best, inverted for
+    ''bad'' statistics such as turnovers) that the site uses to color the cell (inferred
     from the sample values; the base population is not documented). Metric: 有效命中率
     effective field-goal percentage: all field-goal attempts converted to two-point
     attempts (site definition: 球员所有运动战出手都折算为两分出手时的命中率).'
@@ -1079,20 +1079,20 @@ cba_player_shots:
     attempts (site definition: 球员所有运动战出手都折算为两分出手时的命中率).'
   hit_three_rate: 三分命中率 three-point shooting percentage. A FRACTION 0-1 (the API sends
     a percent string such as '39.4%'; the _sort column holds the same fraction).
-  hit_three_rate_rank: 'Colour rank for the metric, a fraction 0-1 (1 = best, inverted
-    for ''bad'' statistics such as turnovers) that the site uses to colour the cell
+  hit_three_rate_rank: 'Color rank for the metric, a fraction 0-1 (1 = best, inverted
+    for ''bad'' statistics such as turnovers) that the site uses to color the cell
     (inferred from the sample values; the base population is not documented). Metric:
     三分命中率 three-point shooting percentage.'
   hit_three_rate_sort: 'Unformatted numeric value behind the formatted string of the
     same metric (a fraction 0-1 for percentages), used by the site to sort the table.
     Metric: 三分命中率 three-point shooting percentage.'
-  is_color: Highlight flag, 1 or 2 (unverified meaning; the site uses it to colour
+  is_color: Highlight flag, 1 or 2 (unverified meaning; the site uses it to color
     the row).
   middle_rate: '中距离频率 mid-range frequency: two-point attempts outside the restricted
     area per 100 possessions (site definition). A number (the API sends it as display
     text).'
-  middle_rate_rank: 'Colour rank for the metric, a fraction 0-1 (1 = best, inverted
-    for ''bad'' statistics such as turnovers) that the site uses to colour the cell
+  middle_rate_rank: 'Color rank for the metric, a fraction 0-1 (1 = best, inverted
+    for ''bad'' statistics such as turnovers) that the site uses to color the cell
     (inferred from the sample values; the base population is not documented). Metric:
     中距离频率 mid-range frequency: two-point attempts outside the restricted area per
     100 possessions (site definition).'
@@ -1139,8 +1139,8 @@ cba_player_shots:
     and the team and player routes. Not a player or schedule id.'
   three_rate: '三分频率 three-point frequency: three-point attempts per 100 possessions
     (site definition). A number (the API sends it as display text).'
-  three_rate_rank: 'Colour rank for the metric, a fraction 0-1 (1 = best, inverted
-    for ''bad'' statistics such as turnovers) that the site uses to colour the cell
+  three_rate_rank: 'Color rank for the metric, a fraction 0-1 (1 = best, inverted
+    for ''bad'' statistics such as turnovers) that the site uses to color the cell
     (inferred from the sample values; the base population is not documented). Metric:
     三分频率 three-point frequency: three-point attempts per 100 possessions (site definition).'
   three_rate_sort: 'Unformatted numeric value behind the formatted string of the same
@@ -1214,7 +1214,7 @@ cba_rosters:
   season_year: 'Unobserved: null in every sample.'
   side: 'Side of the game the row belongs to: home (the API''s host / home block)
     or away (guest / visiting block).'
-  team_cba_id: teamId again as an integer (29128); meaning unverified beyond equalling
+  team_cba_id: teamId again as an integer (29128); meaning unverified beyond equaling
     team_id in the sample.
   team_cn_alias: Team short name (Chinese) in that season.
   team_cn_name: Team full legal name (Chinese), e.g. 浙江广厦雄狮俱乐部浙商证券篮球队 'Zhejiang Guangsha
@@ -1576,204 +1576,204 @@ cba_team_shots:
     routes.'
   guard_field_goals_at_rim: '篮下占比 at-rim share: the share of field-goal attempts taken
     at the rim (inside the restricted area 合理冲撞区), for the shots of the OPPONENTS
-    against this team (守, defence; the ''guard'' prefix is inferred from the site''s
-    攻/防 offence/defence toggle).. Null for the seasons 2006-2016 (sampled team 29128):
+    against this team (守, defense; the ''guard'' prefix is inferred from the site''s
+    攻/防 offense/defense toggle).. Null for the seasons 2006-2016 (sampled team 29128):
     the at-rim and mid-range zone splits start with 2017-18. A FRACTION 0-1 (the API
     sends a percent string such as ''39.4%''; the _sort column holds the same fraction).'
   guard_field_goals_at_rim_rank: 'Rank among the teams of that season (integer-valued
     number; direction per metric undocumented). Metric: 篮下占比 at-rim share: the share
     of field-goal attempts taken at the rim (inside the restricted area 合理冲撞区), for
-    the shots of the OPPONENTS against this team (守, defence; the ''guard'' prefix
-    is inferred from the site''s 攻/防 offence/defence toggle). Null for the seasons
+    the shots of the OPPONENTS against this team (守, defense; the ''guard'' prefix
+    is inferred from the site''s 攻/防 offense/defense toggle). Null for the seasons
     2006-2016 (sampled team 29128): the at-rim and mid-range zone splits start with
     2017-18.'
   guard_field_goals_at_rim_sort: 'Unformatted fraction 0-1 behind the formatted string
     of the metric. Metric: 篮下占比 at-rim share: the share of field-goal attempts taken
     at the rim (inside the restricted area 合理冲撞区), for the shots of the OPPONENTS
-    against this team (守, defence; the ''guard'' prefix is inferred from the site''s
-    攻/防 offence/defence toggle). Null for the seasons 2006-2016 (sampled team 29128):
+    against this team (守, defense; the ''guard'' prefix is inferred from the site''s
+    攻/防 offense/defense toggle). Null for the seasons 2006-2016 (sampled team 29128):
     the at-rim and mid-range zone splits start with 2017-18.'
   guard_hit_at_rim_made_rate: '篮下命中率 at-rim shooting percentage, for the shots of
-    the OPPONENTS against this team (守, defence; the ''guard'' prefix is inferred
-    from the site''s 攻/防 offence/defence toggle).. Null for the seasons 2006-2016
+    the OPPONENTS against this team (守, defense; the ''guard'' prefix is inferred
+    from the site''s 攻/防 offense/defense toggle).. Null for the seasons 2006-2016
     (sampled team 29128): the at-rim and mid-range zone splits start with 2017-18.
     A FRACTION 0-1 (the API sends a percent string such as ''39.4%''; the _sort column
     holds the same fraction).'
   guard_hit_at_rim_made_rate_rank: 'Rank among the teams of that season (integer-valued
     number; direction per metric undocumented). Metric: 篮下命中率 at-rim shooting percentage,
-    for the shots of the OPPONENTS against this team (守, defence; the ''guard'' prefix
-    is inferred from the site''s 攻/防 offence/defence toggle). Null for the seasons
+    for the shots of the OPPONENTS against this team (守, defense; the ''guard'' prefix
+    is inferred from the site''s 攻/防 offense/defense toggle). Null for the seasons
     2006-2016 (sampled team 29128): the at-rim and mid-range zone splits start with
     2017-18.'
   guard_hit_at_rim_made_rate_sort: 'Unformatted fraction 0-1 behind the formatted
     string of the metric. Metric: 篮下命中率 at-rim shooting percentage, for the shots
-    of the OPPONENTS against this team (守, defence; the ''guard'' prefix is inferred
-    from the site''s 攻/防 offence/defence toggle). Null for the seasons 2006-2016 (sampled
+    of the OPPONENTS against this team (守, defense; the ''guard'' prefix is inferred
+    from the site''s 攻/防 offense/defense toggle). Null for the seasons 2006-2016 (sampled
     team 29128): the at-rim and mid-range zone splits start with 2017-18.'
   guard_hit_middle_rate: '中距离命中率 mid-range shooting percentage, for the shots of the
-    OPPONENTS against this team (守, defence; the ''guard'' prefix is inferred from
-    the site''s 攻/防 offence/defence toggle).. Null for the seasons 2006-2016 (sampled
+    OPPONENTS against this team (守, defense; the ''guard'' prefix is inferred from
+    the site''s 攻/防 offense/defense toggle).. Null for the seasons 2006-2016 (sampled
     team 29128): the at-rim and mid-range zone splits start with 2017-18. A FRACTION
     0-1 (the API sends a percent string such as ''39.4%''; the _sort column holds
     the same fraction).'
   guard_hit_middle_rate_rank: 'Rank among the teams of that season (integer-valued
     number; direction per metric undocumented). Metric: 中距离命中率 mid-range shooting
-    percentage, for the shots of the OPPONENTS against this team (守, defence; the
-    ''guard'' prefix is inferred from the site''s 攻/防 offence/defence toggle). Null
+    percentage, for the shots of the OPPONENTS against this team (守, defense; the
+    ''guard'' prefix is inferred from the site''s 攻/防 offense/defense toggle). Null
     for the seasons 2006-2016 (sampled team 29128): the at-rim and mid-range zone
     splits start with 2017-18.'
   guard_hit_middle_rate_sort: 'Unformatted fraction 0-1 behind the formatted string
     of the metric. Metric: 中距离命中率 mid-range shooting percentage, for the shots of
-    the OPPONENTS against this team (守, defence; the ''guard'' prefix is inferred
-    from the site''s 攻/防 offence/defence toggle). Null for the seasons 2006-2016 (sampled
+    the OPPONENTS against this team (守, defense; the ''guard'' prefix is inferred
+    from the site''s 攻/防 offense/defense toggle). Null for the seasons 2006-2016 (sampled
     team 29128): the at-rim and mid-range zone splits start with 2017-18.'
   guard_middle_rate: '中距离占比 mid-range share: the share of field-goal attempts that
     are two-pointers outside the restricted area, for the shots of the OPPONENTS against
-    this team (守, defence; the ''guard'' prefix is inferred from the site''s 攻/防 offence/defence
+    this team (守, defense; the ''guard'' prefix is inferred from the site''s 攻/防 offense/defense
     toggle).. Null for the seasons 2006-2016 (sampled team 29128): the at-rim and
     mid-range zone splits start with 2017-18. A FRACTION 0-1 (the API sends a percent
     string such as ''39.4%''; the _sort column holds the same fraction).'
   guard_middle_rate_rank: 'Rank among the teams of that season (integer-valued number;
     direction per metric undocumented). Metric: 中距离占比 mid-range share: the share of
     field-goal attempts that are two-pointers outside the restricted area, for the
-    shots of the OPPONENTS against this team (守, defence; the ''guard'' prefix is
-    inferred from the site''s 攻/防 offence/defence toggle). Null for the seasons 2006-2016
+    shots of the OPPONENTS against this team (守, defense; the ''guard'' prefix is
+    inferred from the site''s 攻/防 offense/defense toggle). Null for the seasons 2006-2016
     (sampled team 29128): the at-rim and mid-range zone splits start with 2017-18.'
   guard_middle_rate_sort: 'Unformatted fraction 0-1 behind the formatted string of
     the metric. Metric: 中距离占比 mid-range share: the share of field-goal attempts that
     are two-pointers outside the restricted area, for the shots of the OPPONENTS against
-    this team (守, defence; the ''guard'' prefix is inferred from the site''s 攻/防 offence/defence
+    this team (守, defense; the ''guard'' prefix is inferred from the site''s 攻/防 offense/defense
     toggle). Null for the seasons 2006-2016 (sampled team 29128): the at-rim and mid-range
     zone splits start with 2017-18.'
   guard_real_point: 有效命中率 effective field-goal percentage (all field goals counted
-    as two-point attempts), for the shots of the OPPONENTS against this team (守, defence;
-    the 'guard' prefix is inferred from the site's 攻/防 offence/defence toggle). A
+    as two-point attempts), for the shots of the OPPONENTS against this team (守, defense;
+    the 'guard' prefix is inferred from the site's 攻/防 offense/defense toggle). A
     FRACTION 0-1 (the API sends a percent string such as '39.4%'; the _sort column
     holds the same fraction).
   guard_real_point_rank: 'Rank among the teams of that season (integer-valued number;
     direction per metric undocumented). Metric: 有效命中率 effective field-goal percentage
     (all field goals counted as two-point attempts), for the shots of the OPPONENTS
-    against this team (守, defence; the ''guard'' prefix is inferred from the site''s
-    攻/防 offence/defence toggle).'
+    against this team (守, defense; the ''guard'' prefix is inferred from the site''s
+    攻/防 offense/defense toggle).'
   guard_real_point_sort: 'Unformatted fraction 0-1 behind the formatted string of
     the metric. Metric: 有效命中率 effective field-goal percentage (all field goals counted
-    as two-point attempts), for the shots of the OPPONENTS against this team (守, defence;
-    the ''guard'' prefix is inferred from the site''s 攻/防 offence/defence toggle).'
+    as two-point attempts), for the shots of the OPPONENTS against this team (守, defense;
+    the ''guard'' prefix is inferred from the site''s 攻/防 offense/defense toggle).'
   guard_three_goals_rate: 三分命中率 three-point shooting percentage, for the shots of
-    the OPPONENTS against this team (守, defence; the 'guard' prefix is inferred from
-    the site's 攻/防 offence/defence toggle). A FRACTION 0-1 (the API sends a percent
+    the OPPONENTS against this team (守, defense; the 'guard' prefix is inferred from
+    the site's 攻/防 offense/defense toggle). A FRACTION 0-1 (the API sends a percent
     string such as '39.4%'; the _sort column holds the same fraction).
   guard_three_goals_rate_rank: 'Rank among the teams of that season (integer-valued
     number; direction per metric undocumented). Metric: 三分命中率 three-point shooting
-    percentage, for the shots of the OPPONENTS against this team (守, defence; the
-    ''guard'' prefix is inferred from the site''s 攻/防 offence/defence toggle).'
+    percentage, for the shots of the OPPONENTS against this team (守, defense; the
+    ''guard'' prefix is inferred from the site''s 攻/防 offense/defense toggle).'
   guard_three_goals_rate_sort: 'Unformatted fraction 0-1 behind the formatted string
     of the metric. Metric: 三分命中率 three-point shooting percentage, for the shots of
-    the OPPONENTS against this team (守, defence; the ''guard'' prefix is inferred
-    from the site''s 攻/防 offence/defence toggle).'
+    the OPPONENTS against this team (守, defense; the ''guard'' prefix is inferred
+    from the site''s 攻/防 offense/defense toggle).'
   guard_three_rate: '三分占比 three-point share: the share of field-goal attempts that
-    are three-pointers, for the shots of the OPPONENTS against this team (守, defence;
-    the ''guard'' prefix is inferred from the site''s 攻/防 offence/defence toggle).
+    are three-pointers, for the shots of the OPPONENTS against this team (守, defense;
+    the ''guard'' prefix is inferred from the site''s 攻/防 offense/defense toggle).
     A FRACTION 0-1 (the API sends a percent string such as ''39.4%''; the _sort column
     holds the same fraction).'
   guard_three_rate_rank: 'Rank among the teams of that season (integer-valued number;
     direction per metric undocumented). Metric: 三分占比 three-point share: the share
     of field-goal attempts that are three-pointers, for the shots of the OPPONENTS
-    against this team (守, defence; the ''guard'' prefix is inferred from the site''s
-    攻/防 offence/defence toggle).'
+    against this team (守, defense; the ''guard'' prefix is inferred from the site''s
+    攻/防 offense/defense toggle).'
   guard_three_rate_sort: 'Unformatted fraction 0-1 behind the formatted string of
     the metric. Metric: 三分占比 three-point share: the share of field-goal attempts that
-    are three-pointers, for the shots of the OPPONENTS against this team (守, defence;
-    the ''guard'' prefix is inferred from the site''s 攻/防 offence/defence toggle).'
+    are three-pointers, for the shots of the OPPONENTS against this team (守, defense;
+    the ''guard'' prefix is inferred from the site''s 攻/防 offense/defense toggle).'
   is_avg: 'Row kind: 2 on every sampled row = a team''s own row; 1 is presumed to
     mark a league-average row but is unobserved.'
   num: Games the profile covers (the site's 场数 'games'), e.g. 42.0; a number typed
     as float.
   offensive_field_goals_at_rim: '篮下占比 at-rim share: the share of field-goal attempts
     taken at the rim (inside the restricted area 合理冲撞区), for the team''s own shots
-    (攻, offence).. Null for the seasons 2006-2016 (sampled team 29128): the at-rim
+    (攻, offense).. Null for the seasons 2006-2016 (sampled team 29128): the at-rim
     and mid-range zone splits start with 2017-18. A FRACTION 0-1 (the API sends a
     percent string such as ''39.4%''; the _sort column holds the same fraction).'
   offensive_field_goals_at_rim_rank: 'Rank among the teams of that season (integer-valued
     number; direction per metric undocumented). Metric: 篮下占比 at-rim share: the share
     of field-goal attempts taken at the rim (inside the restricted area 合理冲撞区), for
-    the team''s own shots (攻, offence). Null for the seasons 2006-2016 (sampled team
+    the team''s own shots (攻, offense). Null for the seasons 2006-2016 (sampled team
     29128): the at-rim and mid-range zone splits start with 2017-18.'
   offensive_field_goals_at_rim_sort: 'Unformatted fraction 0-1 behind the formatted
     string of the metric. Metric: 篮下占比 at-rim share: the share of field-goal attempts
     taken at the rim (inside the restricted area 合理冲撞区), for the team''s own shots
-    (攻, offence). Null for the seasons 2006-2016 (sampled team 29128): the at-rim
+    (攻, offense). Null for the seasons 2006-2016 (sampled team 29128): the at-rim
     and mid-range zone splits start with 2017-18.'
   offensive_hit_at_rim_made_rate: '篮下命中率 at-rim shooting percentage, for the team''s
-    own shots (攻, offence).. Null for the seasons 2006-2016 (sampled team 29128):
+    own shots (攻, offense).. Null for the seasons 2006-2016 (sampled team 29128):
     the at-rim and mid-range zone splits start with 2017-18. A FRACTION 0-1 (the API
     sends a percent string such as ''39.4%''; the _sort column holds the same fraction).'
   offensive_hit_at_rim_made_rate_rank: 'Rank among the teams of that season (integer-valued
     number; direction per metric undocumented). Metric: 篮下命中率 at-rim shooting percentage,
-    for the team''s own shots (攻, offence). Null for the seasons 2006-2016 (sampled
+    for the team''s own shots (攻, offense). Null for the seasons 2006-2016 (sampled
     team 29128): the at-rim and mid-range zone splits start with 2017-18.'
   offensive_hit_at_rim_made_rate_sort: 'Unformatted fraction 0-1 behind the formatted
     string of the metric. Metric: 篮下命中率 at-rim shooting percentage, for the team''s
-    own shots (攻, offence). Null for the seasons 2006-2016 (sampled team 29128): the
+    own shots (攻, offense). Null for the seasons 2006-2016 (sampled team 29128): the
     at-rim and mid-range zone splits start with 2017-18.'
   offensive_hit_middle_rate: '中距离命中率 mid-range shooting percentage, for the team''s
-    own shots (攻, offence).. Null for the seasons 2006-2016 (sampled team 29128):
+    own shots (攻, offense).. Null for the seasons 2006-2016 (sampled team 29128):
     the at-rim and mid-range zone splits start with 2017-18. A FRACTION 0-1 (the API
     sends a percent string such as ''39.4%''; the _sort column holds the same fraction).'
   offensive_hit_middle_rate_rank: 'Rank among the teams of that season (integer-valued
     number; direction per metric undocumented). Metric: 中距离命中率 mid-range shooting
-    percentage, for the team''s own shots (攻, offence). Null for the seasons 2006-2016
+    percentage, for the team''s own shots (攻, offense). Null for the seasons 2006-2016
     (sampled team 29128): the at-rim and mid-range zone splits start with 2017-18.'
   offensive_hit_middle_rate_sort: 'Unformatted fraction 0-1 behind the formatted string
     of the metric. Metric: 中距离命中率 mid-range shooting percentage, for the team''s own
-    shots (攻, offence). Null for the seasons 2006-2016 (sampled team 29128): the at-rim
+    shots (攻, offense). Null for the seasons 2006-2016 (sampled team 29128): the at-rim
     and mid-range zone splits start with 2017-18.'
   offensive_middle_rate: '中距离占比 mid-range share: the share of field-goal attempts
     that are two-pointers outside the restricted area, for the team''s own shots (攻,
-    offence).. Null for the seasons 2006-2016 (sampled team 29128): the at-rim and
+    offense).. Null for the seasons 2006-2016 (sampled team 29128): the at-rim and
     mid-range zone splits start with 2017-18. A FRACTION 0-1 (the API sends a percent
     string such as ''39.4%''; the _sort column holds the same fraction).'
   offensive_middle_rate_rank: 'Rank among the teams of that season (integer-valued
     number; direction per metric undocumented). Metric: 中距离占比 mid-range share: the
     share of field-goal attempts that are two-pointers outside the restricted area,
-    for the team''s own shots (攻, offence). Null for the seasons 2006-2016 (sampled
+    for the team''s own shots (攻, offense). Null for the seasons 2006-2016 (sampled
     team 29128): the at-rim and mid-range zone splits start with 2017-18.'
   offensive_middle_rate_sort: 'Unformatted fraction 0-1 behind the formatted string
     of the metric. Metric: 中距离占比 mid-range share: the share of field-goal attempts
     that are two-pointers outside the restricted area, for the team''s own shots (攻,
-    offence). Null for the seasons 2006-2016 (sampled team 29128): the at-rim and
+    offense). Null for the seasons 2006-2016 (sampled team 29128): the at-rim and
     mid-range zone splits start with 2017-18.'
   offensive_real_point: 有效命中率 effective field-goal percentage (all field goals counted
-    as two-point attempts), for the team's own shots (攻, offence). A FRACTION 0-1
+    as two-point attempts), for the team's own shots (攻, offense). A FRACTION 0-1
     (the API sends a percent string such as '39.4%'; the _sort column holds the same
     fraction).
   offensive_real_point_rank: 'Rank among the teams of that season (integer-valued
     number; direction per metric undocumented). Metric: 有效命中率 effective field-goal
     percentage (all field goals counted as two-point attempts), for the team''s own
-    shots (攻, offence).'
+    shots (攻, offense).'
   offensive_real_point_sort: 'Unformatted fraction 0-1 behind the formatted string
     of the metric. Metric: 有效命中率 effective field-goal percentage (all field goals
-    counted as two-point attempts), for the team''s own shots (攻, offence).'
+    counted as two-point attempts), for the team''s own shots (攻, offense).'
   offensive_three_goals_rate: 三分命中率 three-point shooting percentage, for the team's
-    own shots (攻, offence). A FRACTION 0-1 (the API sends a percent string such as
+    own shots (攻, offense). A FRACTION 0-1 (the API sends a percent string such as
     '39.4%'; the _sort column holds the same fraction).
   offensive_three_goals_rate_rank: 'Rank among the teams of that season (integer-valued
     number; direction per metric undocumented). Metric: 三分命中率 three-point shooting
-    percentage, for the team''s own shots (攻, offence).'
+    percentage, for the team''s own shots (攻, offense).'
   offensive_three_goals_rate_sort: 'Unformatted fraction 0-1 behind the formatted
     string of the metric. Metric: 三分命中率 three-point shooting percentage, for the team''s
-    own shots (攻, offence).'
+    own shots (攻, offense).'
   offensive_three_rate: '三分占比 three-point share: the share of field-goal attempts
-    that are three-pointers, for the team''s own shots (攻, offence). A FRACTION 0-1
+    that are three-pointers, for the team''s own shots (攻, offense). A FRACTION 0-1
     (the API sends a percent string such as ''39.4%''; the _sort column holds the
     same fraction).'
   offensive_three_rate_rank: 'Rank among the teams of that season (integer-valued
     number; direction per metric undocumented). Metric: 三分占比 three-point share: the
     share of field-goal attempts that are three-pointers, for the team''s own shots
-    (攻, offence).'
+    (攻, offense).'
   offensive_three_rate_sort: 'Unformatted fraction 0-1 behind the formatted string
     of the metric. Metric: 三分占比 three-point share: the share of field-goal attempts
-    that are three-pointers, for the team''s own shots (攻, offence).'
+    that are three-pointers, for the team''s own shots (攻, offense).'
   season: Season START year (2025 = the 2025-26 season). The sdv season key is the
     END year = season + 1; map at the boundary.
   team_id: 'teamId (key space: CBA clubs; 5 digits 29115-29140 for the long-standing

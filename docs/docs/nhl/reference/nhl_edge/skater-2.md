@@ -201,7 +201,7 @@ Pull the EDGE skater landing page (summary across all skaters).
 | `leaders_total_distance_skated_player_team_team_logo_light` | String | URL of the light-background version of the team logo for the total distance skated leaderboard leader's club. |
 | `leaders_total_distance_skated_player_team_team_logo_dark` | String | URL of the dark-background version of the team logo for the total distance skated leaderboard leader's club. |
 | `leaders_total_distance_skated_distance_skated_imperial` | Float64 | Cumulative skating distance (in miles) recorded by the total distance skated leaderboard leader, per NHL EDGE tracking. |
-| `leaders_total_distance_skated_distance_skated_metric` | Float64 | Cumulative skating distance (in kilometres) recorded by the total distance skated leaderboard leader, per NHL EDGE tracking. |
+| `leaders_total_distance_skated_distance_skated_metric` | Float64 | Cumulative skating distance (in kilometers) recorded by the total distance skated leaderboard leader, per NHL EDGE tracking. |
 | `leaders_distance_max_game_player_id` | Int64 | Unique NHL identifier for the skater who recorded the highest single-game skating distance. |
 | `leaders_distance_max_game_player_first_name_default` | String | First name of the skater who skated the farthest distance in a single game, in the default display language. |
 | `leaders_distance_max_game_player_last_name_default` | String | Last name of the skater who skated the farthest distance in a single game, in the default display language. |
@@ -216,7 +216,7 @@ Pull the EDGE skater landing page (summary across all skaters).
 | `leaders_distance_max_game_player_team_team_logo_light` | String | URL of the light-background version of the team logo for the single-game distance skating leader's club. |
 | `leaders_distance_max_game_player_team_team_logo_dark` | String | URL of the dark-background version of the team logo for the single-game distance skating leader's club. |
 | `leaders_distance_max_game_distance_skated_imperial` | Float64 | Farthest single-game skating distance (in miles) recorded by the distance-max-game leaderboard leader, per NHL EDGE tracking. |
-| `leaders_distance_max_game_distance_skated_metric` | Float64 | Farthest single-game skating distance (in kilometres) recorded by the distance-max-game leaderboard leader, per NHL EDGE tracking. |
+| `leaders_distance_max_game_distance_skated_metric` | Float64 | Farthest single-game skating distance (in kilometers) recorded by the distance-max-game leaderboard leader, per NHL EDGE tracking. |
 | `leaders_distance_max_game_overlay_player_first_name_default` | String | First name of the skater displayed in the distance-max-game game overlay, in the default language. |
 | `leaders_distance_max_game_overlay_player_last_name_default` | String | Last name of the skater displayed in the distance-max-game game overlay, in the default language. |
 | `leaders_distance_max_game_overlay_game_date` | String | Calendar date of the game in which the distance-max-game leader skated their record single-game distance. |

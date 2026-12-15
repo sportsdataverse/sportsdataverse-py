@@ -136,7 +136,7 @@ def _resolve_cbs_game_id(
     """
     primary = _cbs_week(season, season_type, week)
     # CBS's postseason numbering has moved with the schedule (a 17th regular-season week was
-    # added in 2021, the Pro Bowl week has come and gone), so a neighbouring week is tried
+    # added in 2021, the Pro Bowl week has come and gone), so a neighboring week is tried
     # before giving up. Regular-season weeks match on the first try and never reach this.
     candidates = [w for w in ([primary] if int(season_type) != 3 else [primary, primary + 1, primary - 1]) if w >= 1]
     if int(season_type) not in _SEGMENT:

@@ -537,7 +537,7 @@ def validate_box_score(team: TeamId, lineup: list[str]) -> Union[list[PlayerCode
         codes = _disambiguate_sibling_codes(codes)
     if len(codes) != len({c.code for c in codes}):
         # Report ONLY the colliding players. Dumping the whole roster (the
-        # previous behaviour) buries the one thing the reader needs -- and
+        # previous behavior) buries the one thing the reader needs -- and
         # the parse-stage skip ledger clips messages to 160 chars, so the
         # actual duplicate fell off the end every time.
         seen: "dict[str, list[str]]" = {}
@@ -594,7 +594,7 @@ def _disambiguate_sibling_codes(codes: "list[PlayerCodeId]") -> "list[PlayerCode
     the same code from the same roster and the join still lands.
 
     Two players with an identical full name still collide and still raise --
-    that is a genuine ambiguity, not a coding artefact.
+    that is a genuine ambiguity, not a coding artifact.
 
     **The widening is per-GAME, not per-season, and that is fine.** It fires
     only when both siblings appear on the SAME box, so in a game where only
@@ -610,7 +610,7 @@ def _disambiguate_sibling_codes(codes: "list[PlayerCodeId]") -> "list[PlayerCode
 
     Do NOT "fix" this by widening every code unconditionally: that would
     rewrite every player code in the corpus and break parity with the Scala
-    oracle everywhere, to stabilise a field nothing reads across games.
+    oracle everywhere, to stabilize a field nothing reads across games.
     """
     from collections import Counter
 

@@ -113,7 +113,7 @@ def test_grouped_cv_is_sklearns() -> None:
             cv=GroupKFold(n_splits=fit.FOLDS),
             scoring="neg_mean_squared_error",
         )
-        # observed relative gap 4.4e-15: each fold re-centred on its own training rows
+        # observed relative gap 4.4e-15: each fold re-centered on its own training rows
         assert np.abs(-neg * c["cv_n"] / c["cv_sse"][:, k] - 1).max() < 1e-8, alpha
 
 

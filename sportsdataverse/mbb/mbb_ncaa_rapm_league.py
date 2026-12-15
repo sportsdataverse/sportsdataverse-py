@@ -38,7 +38,7 @@ A null slot id (an unresolved player, or the ``TEAM`` pseudo-slot) marks the
 possession unusable and it is DROPPED -- "not a rated player" must never be
 imputed. Callers should report the usable fraction.
 
-**Two optional stabilisation hooks**, both no-ops unless used, both measured
+**Two optional stabilization hooks**, both no-ops unless used, both measured
 before they were kept (see the 2026-09-02 evaluation in the producers'
 ``docs/models/rapm.qmd``):
 
@@ -490,7 +490,7 @@ def solve_rapm_league(
 
     Args:
         stints: Output of :func:`aggregate_stints`. Two OPTIONAL columns are
-            honoured when present, both no-ops when absent:
+            honored when present, both no-ops when absent:
             ``fit_weight`` (Float64) multiplies the row's possession weight —
             the decay weight of a stacked multi-season design, where older
             seasons enter the same fit at ``decay ** (t - s)``; and
@@ -514,9 +514,9 @@ def solve_rapm_league(
             silently degrading to the flat ridge.
         compute_se: Also return the posterior standard errors (module
             docstring, "Uncertainty"). Costs one dense Cholesky inverse of the
-            ``(2P+1)``-square penalised Gram matrix. One such matrix is
+            ``(2P+1)``-square penalized Gram matrix. One such matrix is
             ~0.8 GB for a D-I season (P ~ 5,000, dim ~ 10,001); the
-            symmetrise step holds two of them at once, so the peak is
+            symmetrize step holds two of them at once, so the peak is
             ~1.6 GB and a few seconds. Switch off for pooled designs past
             ~20k columns.
         return_as_pandas: Return the players frame as pandas.
@@ -540,10 +540,10 @@ def solve_rapm_league(
         the per-possession points variance, ~1.3e4 in D-I), ``df_eff`` (trace
         of the ridge hat matrix), ``hca_se`` and ``solve_max_abs_dev`` (max
         |lsqr - exact| coefficient deviation -- the exact solve comes free
-        with the factorisation and doubles as the solver-tolerance check).
+        with the factorization and doubles as the solver-tolerance check).
 
     Raises:
-        RuntimeError: lsqr stopped without converging, or the penalised Gram
+        RuntimeError: lsqr stopped without converging, or the penalized Gram
             matrix is not positive definite (``ridge_lambda`` must be > 0 for
             the SEs).
 
@@ -689,7 +689,7 @@ def _posterior_se(
 
     ``x`` is the sqrt-weight-scaled sparse design, so ``X'X`` IS the
     possession-weighted Gram matrix ``G = X_raw' W X_raw`` and ``yw`` the
-    scaled centred target. With ``M = (G + lambda I)^-1``:
+    scaled centered target. With ``M = (G + lambda I)^-1``:
 
     * posterior covariance ``sigma2 * M`` -> ``*_se`` (interval for the truth);
     * sampling covariance ``sigma2 * M G M = sigma2 * (M - lambda M^2)`` ->
@@ -707,7 +707,7 @@ def _posterior_se(
     dim = x.shape[1]
     # ponytail: dense Cholesky inverse, O(dim^3) -- ~10k dims for a D-I season, 0.8 GB per
     # dense array. `low + low.T` below holds two of them live, so peak is ~1.6 GB; blocked
-    # in-place symmetrisation would halve it if that ever binds. A pooled multi-season
+    # in-place symmetrization would halve it if that ever binds. A pooled multi-season
     # design past ~20k dims needs a sparse (CHOLMOD) factor.
     a = (x.T @ x).toarray(order="F")
     a[np.diag_indices(dim)] += ridge_lambda
@@ -719,7 +719,7 @@ def _posterior_se(
     low, info_i = lapack.dpotri(c, lower=1, overwrite_c=1)
     if info_i != 0:
         raise RuntimeError(f"Cholesky inverse failed (dpotri info={info_i})")
-    # dpotri fills only the lower triangle (clean=1 zeroed the upper): symmetrise.
+    # dpotri fills only the lower triangle (clean=1 zeroed the upper): symmetrize.
     diag = np.diagonal(low).copy()
     m = low + low.T
     m[np.diag_indices(dim)] = diag

@@ -724,7 +724,7 @@ def load_nba_stats_draft_combine_stats(
     Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_stats_draft_combine
 
     One row per combine participant: measurements, athletic testing and the
-    shooting drills summarised as ``"made-attempted"`` text.
+    shooting drills summarized as ``"made-attempted"`` text.
 
     Args:
         seasons (int | Iterable[int]): Draft year(s) of the combine, e.g. ``2024``

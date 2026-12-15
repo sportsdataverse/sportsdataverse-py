@@ -416,7 +416,7 @@ class TestLeadDiffWiring:
         # on larger frames, so `(100 - yardline) / 10` is evaluated as `92.0 / 10.0`
         # (0x1.2666666666666p+3) on the 5-row frame and as `92.0 * 0.1`
         # (0x1.2666666666667p+3) on the 10-row one. That is a 1-ULP difference in
-        # `ep` which first-differencing carries into `epa` -- an artefact of frame
+        # `ep` which first-differencing carries into `epa` -- an artifact of frame
         # SIZE, not of a cross-game leak. A real leak would move epa by whole
         # points (the boundary play would derive from the other game's ep), so a
         # 1e-9 tolerance still fails loudly on the thing this test exists to catch.

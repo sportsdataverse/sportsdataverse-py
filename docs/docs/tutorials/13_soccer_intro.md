@@ -1324,7 +1324,7 @@ rated.head() if rated is not None else 'kloppy not installed (pip install "sport
   laliga, bundesliga, seriea, ligue1, uel, nwsl, ligamx, wc, wwc` — each
   pre-binds the `league=` slug so your code reads cleaner.
 - 🐼 Pass `return_as_pandas=True` to any parser, or call `.to_pandas()` on
-  the polars frame — your favourite pandas / scikit-learn tooling works as-is.
+  the polars frame — your favorite pandas / scikit-learn tooling works as-is.
 - ⚙️ For the raw ESPN payload (nested dict), call the wrapper without
   `parse_soccer_*` wrapping.
 - 🌐 R user? The closest companion for European football data is

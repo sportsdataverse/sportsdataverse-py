@@ -1942,7 +1942,7 @@ _TRY_TYPES: tuple[str, ...] = (
     "Two Point Pass",
     "Two Point Rush",
     "Blocked PAT",
-    # the defence returning the try for two is still a try: without this the model scored
+    # the defense returning the try for two is still a try: without this the model scored
     # ESPN's down-0 start state as a scrimmage snap (EP 2.3-5.3) and the -2 EP_end made it
     # EPA -4.3..-7.3
     "Defensive 2pt Conversion",
@@ -2073,9 +2073,9 @@ def calculate_epa(df: pl.DataFrame) -> pl.DataFrame:
     if "two_point_conv_result" in df.columns:
         two_pt_good = (pl.col("two_point_conv_result") == "success").or_(two_pt_good)
         two_pt_failed = (pl.col("two_point_conv_result") == "failure").or_(two_pt_failed)
-    # The defence returned the try for two (``defensive_two_point_conv``, NFLPlayProcess).
+    # The defense returned the try for two (``defensive_two_point_conv``, NFLPlayProcess).
     # Where ESPN folds that into the touchdown row instead of emitting a standalone
-    # "Defensive 2pt Conversion" row, the touchdown row realises 6 - 2 (401671740).
+    # "Defensive 2pt Conversion" row, the touchdown row realizes 6 - 2 (401671740).
     def_two = (
         (pl.col("defensive_two_point_conv") == True).fill_null(False)  # noqa: E712
         if "defensive_two_point_conv" in df.columns
@@ -2101,7 +2101,7 @@ def calculate_epa(df: pl.DataFrame) -> pl.DataFrame:
         possession_changed = possession_changed | (pl.col("_next_in_order") == False).fill_null(True)  # noqa: E712
     # The scoring overlays below key on ESPN's type.text. Two kinds of row are typed wrong for that:
     # a kicking-team recovery returned for a touchdown is typed "Kickoff Return Touchdown" (an
-    # offense_score_vec type) but scores for the kicker, so it takes the defence-TD values (R831-6,
+    # offense_score_vec type) but scores for the kicker, so it takes the defense-TD values (R831-6,
     # 301107009/1557); and a touchdown-typed row whose touchdown did not stand (NFLPlayProcess's
     # td_play false: the 2024 short/onside kickoffs ESPN types "Kickoff Return Touchdown", nullified
     # and reversed scores) takes no scoring overlay at all, its EP_end coming from the end state
@@ -2173,7 +2173,7 @@ def calculate_epa(df: pl.DataFrame) -> pl.DataFrame:
             # Defense TD
             .when(def_score)
             .then(-6.92)
-            # Offense TD + try returned by the defence for two
+            # Offense TD + try returned by the defense for two
             .when(off_score.and_(def_two))
             .then(4)
             # Offense TD + Failed Two-Point Conversion
@@ -2316,7 +2316,7 @@ def calculate_epa(df: pl.DataFrame) -> pl.DataFrame:
             .then(0)
             # nflfastR (helper_add_ep_wp.R:710-724) keeps a scoring play's epa (sp == 1), and a good
             # try is sp == 1 though scoring_play leaves the try types out: a try that ends a half
-            # realises its own points, whatever penalty its text carries (a missed one's 0 - 0.92 is
+            # realizes its own points, whatever penalty its text carries (a missed one's 0 - 0.92 is
             # -EP_start anyway; R832-3)
             .when((pl.col("end_of_half") == True).and_(pl.col("type.text").is_in(_TRY_TYPES)))
             .then(pl.col("EP_end") - pl.col("EP_start"))
@@ -2942,7 +2942,7 @@ def _derive_epa(df: pl.DataFrame) -> pl.DataFrame:
     * ``home_ep`` flips ``ep`` to the home-team frame using the (filled-up)
       possession team; ``home_epa = lead(home_ep) - home_ep`` over ``game_id``;
       ``epa`` flips back to the possession-team frame.
-    * Scoring overlays replace the lead difference with the realised value:
+    * Scoring overlays replace the lead difference with the realized value:
       touchdown (``7 - ep`` / ``-7 - ep``), made FG (``3 - ep``), made PAT
       (``1 - ep``), good two-point (``2 - ep``), failed PAT (``0 - ep``),
       safety (``±2 - ep``).
@@ -2954,7 +2954,7 @@ def _derive_epa(df: pl.DataFrame) -> pl.DataFrame:
     ``two_point_conv_result == "success"`` / ``safety == 1``), not the
     ESPN-internal ``field_goal_made`` / ``extra_point_good`` /
     ``two_point_*_good`` / ``safety_team`` flags (which are absent from a
-    nflverse frame, leaving the overlays inert and the realised-score EPA
+    nflverse frame, leaving the overlays inert and the realized-score EPA
     silently wrong).
 
     All leads are grouped by ``game_id`` so no value leaks across games.
@@ -2990,7 +2990,7 @@ def _derive_epa(df: pl.DataFrame) -> pl.DataFrame:
     def _has(col: str) -> bool:
         return col in df.columns
 
-    # --- scoring overlays (each conditional on the realised scoring result) ---
+    # --- scoring overlays (each conditional on the realized scoring result) ---
     # Touchdown
     if _has("td_team"):
         df = df.with_columns(
@@ -3002,7 +3002,7 @@ def _derive_epa(df: pl.DataFrame) -> pl.DataFrame:
             .alias("epa")
         )
 
-    # nflverse-name realised-result predicates (the ESPN-internal *_made /
+    # nflverse-name realized-result predicates (the ESPN-internal *_made /
     # *_good / safety_team flags are absent from a nflverse frame).  Use
     # ``eq_missing`` / ``fill_null`` so a NULL result column yields ``False``
     # (not Kleene-NULL) — a NULL would otherwise poison the conjunction and
@@ -3134,7 +3134,7 @@ def _derive_qb_epa(df: pl.DataFrame) -> pl.DataFrame:
     timeout flip, goal-line ``ydstogo`` clamp), EP is re-scored with the existing
     :func:`calculate_expected_points`, and ``qb_epa = ep_respotted - ep_before``
     (negated when the re-spot is a turnover on downs).  The QB thereby gets
-    credit for the completion + YAC and is NOT penalised for the fumble turnover.
+    credit for the completion + YAC and is NOT penalized for the fumble turnover.
 
     The function is a no-op-shaped addition: on every play *not* matching the
     fumble condition (or when the required columns are absent), ``qb_epa == epa``
@@ -3453,7 +3453,7 @@ _WPA_RUNNING_TOTAL_COLS: tuple[str, ...] = (
 
 #: Public air/YAC EPA family columns (``add_air_yac_ep_variables``).  The
 #: intermediate signed columns the R computes (``home_team_comp_air_epa`` etc.)
-#: are folded into the cumulative expressions and never materialised — the
+#: are folded into the cumulative expressions and never materialized — the
 #: published nflverse play-by-play drops them, so this is the shipped surface.
 _AIR_YAC_EPA_COLS: tuple[str, ...] = (
     "air_epa",
@@ -3534,7 +3534,7 @@ def _r_ifelse(
 
     polars' ``when/then/otherwise`` sends a Kleene-null condition down the
     ``otherwise`` branch, which silently rewrites R's NA-propagation into the
-    false branch — this helper restores the R behaviour.
+    false branch — this helper restores the R behavior.
     """
     return pl.when(cond.is_null()).then(None).when(cond).then(if_true).otherwise(if_false)
 
@@ -4627,7 +4627,7 @@ def enrich_nfl_pbp(
           play except completed passes the receiver then loses to a fumble
           (``complete_pass == 1 & fumble_lost == 1``), which are re-spotted at the
           fumble spot (no turnover) and re-scored so the QB keeps completion + YAC
-          credit and is not penalised for the turnover (nflfastR ``add_qb_epa``).
+          credit and is not penalized for the turnover (nflfastR ``add_qb_epa``).
         * ``wp`` — naive win probability from the ``wp_naive`` model (float64).
         * ``vegas_wp`` — spread-adjusted win probability from ``wp_spread``
           (falls back to ``wp`` when ``spread_line`` is null).
@@ -4758,7 +4758,7 @@ def enrich_nfl_pbp(
     strict = _models_strict(strict)
 
     # Resolve the scorers off the module so monkeypatched stubs in tests and any
-    # future indirection are honoured.
+    # future indirection are honored.
     import sportsdataverse.nfl.ep_wp as _self
 
     # 1. EP — score on the feature-substituted frame (kickoff / down-NA), then

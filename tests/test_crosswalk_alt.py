@@ -65,7 +65,7 @@ def test_parse_fox_reads_left_as_away_and_full_names():
 
 def test_parse_fox_lists_finished_games_of_a_season_without_box_scores():
     # Fox WBB boxes start in 2023; 2021 has only the scores-segment pages, and they list the
-    # cancelled and postponed games with the same eventStatus as the finals.
+    # canceled and postponed games with the same eventStatus as the finals.
     out = parse_season("fox", "wbb", 2021, RAW)
     games = out["games"]
     assert games["game_id"].to_list() == ["304185"]  # 304183 CANCELLED, 304184 POSTPONED dropped
@@ -83,7 +83,7 @@ def test_parse_fox_keeps_the_box_row_for_a_listed_game():
 
 
 def test_parse_fox_skips_the_empty_box_of_a_cancelled_game():
-    # Fox stores an empty box for a postponed or cancelled game; game 221585 was cancelled (2020-11-25).
+    # Fox stores an empty box for a postponed or canceled game; game 221585 was canceled (2020-11-25).
     assert parse_season("fox", "mbb", 2021, RAW)["games"].height == 0
 
 

@@ -6,7 +6,7 @@ reference capture notes record a ``Referer: https://www.nwslsoccer.com/`` on
 every request that worked. The shared ``_codegen_runtime._get`` sends no headers
 at all, so this thin wrapper adds that Referer plus a browser User-Agent and
 otherwise defers entirely to :func:`sportsdataverse.dl_utils.download` -- same
-retry budget, same 404 -> ``NoDataError`` behaviour, no second HTTP path.
+retry budget, same 404 -> ``NoDataError`` behavior, no second HTTP path.
 
 Composite ids (``nwsl::Football_{Entity}::{32-hex}``) are already substituted
 into ``url`` by the wrapper and are passed through untouched -- the ``::`` must

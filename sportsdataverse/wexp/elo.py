@@ -57,7 +57,7 @@ class EloConfig:
             league mean for the pros.
         fallback_group: Column stem of a coarser group, such as
             ``"division"`` (``home_<stem>`` / ``away_<stem>``), used when a
-            team's ``season_start_group`` is too small or unlabelled: its
+            team's ``season_start_group`` is too small or unlabeled: its
             mean comes from the same pool of last season's teams under the
             same ``min_group_size``, and only when that also fails does the
             target fall back to ``init``. Needs ``season_start_group``.
@@ -210,7 +210,7 @@ def elo_ratings(
                 means[lv] = {g: sum(v) / len(v) for g, v in by_group.items() if len(v) >= config.min_group_size}
             targets = {}
             for team in ratings:
-                for lv in levels:  # the finest group that is labelled and big enough
+                for lv in levels:  # the finest group that is labeled and big enough
                     g = labels[lv].get(team)
                     if g is not None and g in means[lv]:
                         targets[team] = means[lv][g]

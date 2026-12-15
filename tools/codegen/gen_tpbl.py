@@ -413,7 +413,7 @@ POSITION = (
     "PowerForwardAndCenter; '' when unset."
 )
 SHOT_XY = (
-    "Shot position in MILLIMETRES, {axis}. The hoops sit at x = 1575 (offense_basket 0) and x = 26425 "
+    "Shot position in MILLIMETERS, {axis}. The hoops sit at x = 1575 (offense_basket 0) and x = 26425 "
     "(offense_basket 1), y = 7500. {note}"
 )
 SCORE_NOTE = "Taiwan local date and time (UTC+8 by every tip-off seen; the API sends no zone)."
@@ -464,7 +464,7 @@ _GAME_LOCAL: Dict[str, str] = {
     "API sends none or on a postponed game.",
     "recap_url": "YouTube recap URL; null when the game has none (the list can omit it, the game detail carries it).",
     "live_stream_url": "YouTube live-stream URL of the game; null when the API omits it.",
-    "judgement_report_url": "URL of the referees' judgement report (a Google Drive file); null when none.",
+    "judgement_report_url": "URL of the referees' judgment report (a Google Drive file); null when none.",
     "ticket_url": "URL of the ticket page; null on most rows.",
     "gohoops_season_id": GH_SEASON + " Read from the home team.",
     "gohoops_event_id": GH_EVENT + " Read from the home team.",
@@ -541,7 +541,7 @@ LOCAL_BY: Dict[str, Dict[str, str]] = {
         "alt_name": "Romanized name (e.g. 'Chian Kuang-Chien'); '' when none.",
         "gohoops_event_id": GH_EVENT,
         "gohoops_season_id": GH_SEASON,
-        "height_cm": "Height in centimetres.",
+        "height_cm": "Height in centimeters.",
         "weight_kg": "Weight in kilograms (a number; fractions possible).",
         "nationality": "Nationality text: 'Local' for a Taiwan-born player, '' when unset.",
         "national_identity": "Player category: 'Local' (Taiwanese), '' when unset (foreign and naturalized categories use "

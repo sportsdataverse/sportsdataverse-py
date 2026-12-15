@@ -492,7 +492,7 @@ endpoints:
     type: str
   returns_schema: native/scb/team
   short: team
-  summary: 'Club profile: names, code, home page, ticket shop, year joined and honours.'
+  summary: 'Club profile: names, code, home page, ticket shop, year joined and honors.'
 - example_args:
     team_id: '413'
   extra_params:

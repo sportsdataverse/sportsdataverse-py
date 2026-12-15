@@ -24,7 +24,7 @@ MOVED = {
 def test_attribute_access_still_works_with_deprecation(leaf, target):
     sdv = importlib.import_module("sportsdataverse")
     # Evict any cached attr so __getattr__ fires (caching is correct production
-    # behaviour — suppress repeat warnings after first access; tests must clear).
+    # behavior — suppress repeat warnings after first access; tests must clear).
     sdv.__dict__.pop(leaf, None)
     with warnings.catch_warnings(record=True) as w:
         warnings.simplefilter("always")

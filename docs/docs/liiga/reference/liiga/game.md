@@ -212,9 +212,9 @@ One game's lineups, both teams: line, role, jersey, captaincy and bio.
 | `first_name` | String | Player's first name. |
 | `last_name` | String | Player's last name. |
 | `role` | String | Position: CENTER, LEFT_WING, RIGHT_WING, LEFT_DEFENSEMAN, RIGHT_DEFENSEMAN, SEVENTH_DEFENSEMAN, GOALIE. |
-| `role_code` | String | Position code, Finnish: KH = centre, VL/OL = left/right wing, VP/OP = left/right defence, 7. P = seventh defenceman, MV = goalkeeper. |
+| `role_code` | String | Position code, Finnish: KH = center, VL/OL = left/right wing, VP/OP = left/right defense, 7. P = seventh defenseman, MV = goalkeeper. |
 | `handedness` | String | Shoots LEFT or RIGHT. |
-| `height` | Int64 | Player's height in centimetres. |
+| `height` | Int64 | Player's height in centimeters. |
 | `weight` | Int64 | Player's weight in kilograms. |
 | `captain` | Boolean | True when the player is the team captain (C). |
 | `rookie` | Boolean | True when Liiga flags the player as a rookie. |
@@ -280,9 +280,9 @@ One game's lineups with each player's all-time, season, season-in-team and versu
 | `first_name` | String | Player's first name. |
 | `last_name` | String | Player's last name. |
 | `role` | String | Position: CENTER, LEFT_WING, RIGHT_WING, LEFT_DEFENSEMAN, RIGHT_DEFENSEMAN, SEVENTH_DEFENSEMAN, GOALIE. |
-| `role_code` | String | Position code, Finnish: KH = centre, VL/OL = left/right wing, VP/OP = left/right defence, 7. P = seventh defenceman, MV = goalkeeper. |
+| `role_code` | String | Position code, Finnish: KH = center, VL/OL = left/right wing, VP/OP = left/right defense, 7. P = seventh defenseman, MV = goalkeeper. |
 | `handedness` | String | Shoots LEFT or RIGHT. |
-| `height` | Int64 | Player's height in centimetres. |
+| `height` | Int64 | Player's height in centimeters. |
 | `weight` | Int64 | Player's weight in kilograms. |
 | `captain` | Boolean | True when the player is the team captain (C). |
 | `rookie` | Boolean | True when Liiga flags the player as a rookie. |
@@ -399,8 +399,8 @@ One game's per-period player box score, skaters and goalies, with tracking where
 | `faceoffs_won` | Int64 | Faceoffs the player won in the period; null for every player in the 2026 captures. |
 | `corsi_for` | Int64 | Corsi (shot attempts) for (player, this period). |
 | `corsi_against` | Int64 | Corsi (shot attempts) against (player, this period). |
-| `faceoffs_center_total` | Int64 | Faceoffs the player took at centre ice in the period; null for every player in the 2026 captures. |
-| `faceoffs_center_won` | Int64 | Faceoffs the player won at centre ice in the period; null for every player in the 2026 captures. |
+| `faceoffs_center_total` | Int64 | Faceoffs the player took at center ice in the period; null for every player in the 2026 captures. |
+| `faceoffs_center_won` | Int64 | Faceoffs the player won at center ice in the period; null for every player in the 2026 captures. |
 | `faceoffs_defence_total` | Int64 | Faceoffs the player took in the defensive zone in the period; null for every player in the 2026 captures. |
 | `faceoffs_defence_won` | Int64 | Faceoffs the player won in the defensive zone in the period; null for every player in the 2026 captures. |
 | `faceoffs_offence_total` | Int64 | Faceoffs the player took in the offensive zone in the period; null for every player in the 2026 captures. |

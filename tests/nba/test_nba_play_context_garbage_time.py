@@ -155,7 +155,7 @@ def test_empty_starters_map_yields_zero_counts(parts) -> None:
     would make the <=2 clause vacuously true and flag EVERY margin-qualifying
     possession as garbage time. The counts are honest (all zero); the caller is
     responsible for not passing an empty map — so this test documents the
-    behaviour rather than pretending it is safe.
+    behavior rather than pretending it is safe.
     """
     _enh, poss, _starters = parts[GAMES[0]]
     counts = starters_on_court_counts(poss, {})

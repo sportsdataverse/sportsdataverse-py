@@ -2,7 +2,7 @@
 
 Part of the 2026-09-18 data-integrity and live-monitoring plan. This is the
 guard against silent source drift -- a markup change, a new type vocabulary, an id scheme
-that shifts -- on the alternate feeds Game on Paper fails over to. It generalises the
+that shifts -- on the alternate feeds Game on Paper fails over to. It generalizes the
 per-adapter G1 gate scripts (``s2-shield-adapter/parity_finals.py``, ``s2-cbs-nfl/gate.py``,
 ``s2-yahoo-cfb/parity.py``, ``s2-ncaa-cfb/g1.py``) rather than re-inventing them: same
 ``football.sources.parity`` comparison, same one-closing-line-into-both-paths discipline,
@@ -98,7 +98,7 @@ CLASSIFY_COLUMNS: tuple[str, ...] = (
 #: pairs ~8% of the rows (s2-yahoo-cfb/parity.py). It is dropped on NFL too, because this is the
 #: key the NFL alternates' own accepted gate measured on: s2-yahoo-nfl pinned 96.9% here and said
 #: so explicitly. A first pass kept the clock for NFL (its feed does stamp a distinct clock on
-#: nearly every play) and paired 51% of one 2026 game -- the harness generalises the gates, it
+#: nearly every play) and paired 51% of one 2026 game -- the harness generalizes the gates, it
 #: does not get to join on a different key and then call the gap drift.
 STATE_KEYS: dict[str, tuple[str, ...]] = dict.fromkeys(
     ("nfl", "cfb"),

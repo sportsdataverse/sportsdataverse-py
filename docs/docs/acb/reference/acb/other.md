@@ -134,8 +134,8 @@ Play-by-play of a game (2016-17 onward): every shot, rebound, foul, turnover, su
 | `is_home` | Boolean | True when the event belongs to the home team (the API's local); false for the away team and for neutral events. |
 | `score_home` | Int64 | Home score after the event. |
 | `score_away` | Int64 | Away score after the event. |
-| `license_type` | Int64 | Licence class of the player (202 on every player event); meaning unverified; null on team and clock events. |
-| `player_id` | Int64 | ACB licence number of the player; null on team and clock events. |
+| `license_type` | Int64 | License class of the player (202 on every player event); meaning unverified; null on team and clock events. |
+| `player_id` | Int64 | ACB license number of the player; null on team and clock events. |
 | `player_name` | String | Player display name; null on team and clock events. |
 | `shirt_number` | String | Shirt number as a string; null on starting-lineup rows and on team events. |
 | `run_points` | Int64 | The acting player's running points AFTER this event (cumulative in the game). |
@@ -195,11 +195,11 @@ Every field-goal and free-throw attempt of a game (2016-17 onward) with its cour
 | `edition_id` | Int64 | Season id (editionId) = season START year - 1935 (91 = 2026-27). The wrappers take the END year, `season`. |
 | `season` | Int64 | Season END year (2027 = 2026-27) = edition_id + 1936: the key the wrappers take. |
 | `shot_id` | Int64 | Event id of the attempt within one match; joins nothing outside this body. |
-| `pos_x` | Int64 | Court x as sent. mm system: millimetres from the attacked basket towards midcourt (never negative; 0 for free throws and dunks); grid system: 0-100 percent of the court length, not mirrored. |
-| `pos_y` | Int64 | Court y as sent. mm system: millimetres across the court (sidelines at -7500 and +7500, negative = the shooter's left); grid system: 0-100 percent of the width (which sideline is 0 is unverified). Free throws are (0, 0). |
-| `coord_system` | String | Shot coordinate system, told by the match id: mm = millimetres from the attacked basket (match ids from 2020-21), grid = 0-100 percent of the full court (up to 2019-20). Null when the match id is unknown. |
-| `x_basket_m` | Float64 | Shot x in metres from the centre of the attacked basket towards midcourt, when coord_system is mm and the attempt is a field goal; null otherwise. Units and origin are inferred by the refs (arc and sideline fit), not documented by ACB. |
-| `y_basket_m` | Float64 | Shot y in metres across the court from the basket line, negative = the shooter's left, when coord_system is mm and the attempt is a field goal; null otherwise (inferred by the refs, not documented by ACB). |
+| `pos_x` | Int64 | Court x as sent. mm system: millimeters from the attacked basket towards midcourt (never negative; 0 for free throws and dunks); grid system: 0-100 percent of the court length, not mirrored. |
+| `pos_y` | Int64 | Court y as sent. mm system: millimeters across the court (sidelines at -7500 and +7500, negative = the shooter's left); grid system: 0-100 percent of the width (which sideline is 0 is unverified). Free throws are (0, 0). |
+| `coord_system` | String | Shot coordinate system, told by the match id: mm = millimeters from the attacked basket (match ids from 2020-21), grid = 0-100 percent of the full court (up to 2019-20). Null when the match id is unknown. |
+| `x_basket_m` | Float64 | Shot x in meters from the center of the attacked basket towards midcourt, when coord_system is mm and the attempt is a field goal; null otherwise. Units and origin are inferred by the refs (arc and sideline fit), not documented by ACB. |
+| `y_basket_m` | Float64 | Shot y in meters across the court from the basket line, negative = the shooter's left, when coord_system is mm and the attempt is a field goal; null otherwise (inferred by the refs, not documented by ACB). |
 | `quarter` | Int64 | Period of the attempt: 1-4 quarters, 5+ overtimes. |
 | `minute` | Int64 | Game clock left in the period, minutes |
 | `second` | Int64 | Game clock left in the period, seconds part |
@@ -209,7 +209,7 @@ Every field-goal and free-throw attempt of a game (2016-17 onward) with its cour
 | `is_home` | Boolean | True when the shooter's team is the home team (the API's local). |
 | `score_home` | Int64 | Home score after the attempt. |
 | `score_away` | Int64 | Away score after the attempt. |
-| `player_id` | Int64 | ACB licence number of the shooter. |
+| `player_id` | Int64 | ACB license number of the shooter. |
 | `player_name` | String | Shooter's short name from the game's shooter list (e.g. 'T. Martin'). |
 | `shirt_number` | String | Shooter's shirt number as a string, from the game's shooter list. |
 | `zone` | String | Shot zone (acb_codes.SHOT_ZONES: restricted_area, paint, mid_range_*, corner_three_*, wing_three_*, top_three); null on free throws; legacy zones (up to 2019-20) are unreliable. |
@@ -345,7 +345,7 @@ Players of a game with their game line, starters first.
 | `team` | String | Team name as registered for that season (sponsor names change; the club id does not). |
 | `team_abbr` | String | Three-letter team abbreviation (BAR, RMB, VBC). |
 | `lineup_order` | Int64 | 1-based position of the player in the team's list (the feed lists the starters first, then the bench). |
-| `player_id` | Int64 | ACB licence number of the player. |
+| `player_id` | Int64 | ACB license number of the player. |
 | `player_name` | String | Display (sporting) name ('Edy Tavares') |
 | `short_name` | String | Short display name ('T. Martin'). |
 | `shirt_number` | String | Shirt number, a string ('' or null when unknown) |
@@ -508,12 +508,12 @@ Each team's season leaders before a game, by category.
 | `metric` | String | Leader category in snake_case (the API's key, e.g. rating, points, rebounds, assists). |
 | `rank` | Int64 | Place in the category list, 1 = the leader, in the order the feed lists them. |
 | `value` | Float64 | The player's season value in the category before this game (a total or an average depending on the category). |
-| `player_id` | Int64 | ACB licence number: the person id everywhere. A player's box-score `player.id`, his play-by-play and shot `playerLicenseId` and the `playerLicenceId` / `playerLicense` request params hold the same number (all 24 players of match 105401 match). 20209407 = Edy Tavares. Older licences start 2020..., recent ones 3000.... |
+| `player_id` | Int64 | ACB license number: the person id everywhere. A player's box-score `player.id`, his play-by-play and shot `playerLicenseId` and the `playerLicenceId` / `playerLicense` request params hold the same number (all 24 players of match 105401 match). 20209407 = Edy Tavares. Older licenses start 2020..., recent ones 3000.... |
 | `player_name` | String | Display (sporting) name ('Edy Tavares') |
 | `first_name` | String | Legal first name(s) |
 | `last_name` | String | Legal last name(s) |
 | `shirt_number` | String | Shirt number, a string ('' or null when unknown) |
-| `game_role` | String | Position or staff role, in Spanish: Base (point guard), Escolta (shooting guard), Alero (small forward), Ala-pivot (power forward), Pivot (centre); Entrenador (head coach), Segundo Entrenador / Entrenador Ayudante (assistant coach). Null or '' in many rows |
+| `game_role` | String | Position or staff role, in Spanish: Base (point guard), Escolta (shooting guard), Alero (small forward), Ala-pivot (power forward), Pivot (center); Entrenador (head coach), Segundo Entrenador / Entrenador Ayudante (assistant coach). Null or '' in many rows |
 
 **`return_parsed=False`** — the raw body (`dict`): the route's JSON plus `_request` (the ids asked for, in snake_case, with `season` the END year).
 

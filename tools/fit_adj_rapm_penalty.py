@@ -170,7 +170,7 @@ def season_curves(X: csr_matrix, Y: np.ndarray, games: np.ndarray, grid: np.ndar
     """Grouped-CV SSE ``(K, F, A)``, coefficient path ``(K, 2P, A)`` and LOO MSE of column 2 (``k = 1``).
 
     ``Y`` holds one residualized response per prior scale; the intercept-fitted ridge of each shares
-    the eigen-decomposition of the centred Gram matrix, per fold and on the whole season.
+    the eigen-decomposition of the centered Gram matrix, per fold and on the whole season.
     """
     n, K = Y.shape
     lam, vec, mean = _decomp(X)

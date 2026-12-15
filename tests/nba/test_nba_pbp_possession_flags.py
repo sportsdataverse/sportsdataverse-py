@@ -239,7 +239,7 @@ def test_errors(pbp: pl.DataFrame, poss: pl.DataFrame) -> None:
 
 
 def test_a_pbp_and_possessions_from_different_builds_raise(pbp: pl.DataFrame, poss: pl.DataFrame) -> None:
-    # Swap the numbers of two neighbouring possessions, as a rebuild that re-orders rows does: every row of both
+    # Swap the numbers of two neighboring possessions, as a rebuild that re-orders rows does: every row of both
     # now falls in the range of a possession its own possession_number does not name.
     g = poss.filter(pl.col("game_id") == "0021500002").sort("possession_number")
     a, b = g["possession_number"][10], g["possession_number"][11]

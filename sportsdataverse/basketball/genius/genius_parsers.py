@@ -36,7 +36,7 @@ percentage column is ``Float64`` (0-100). ``s1``/``s2`` of a play-by-play row ar
 integers in others, and are always cast to ``Int64`` (``score_1``/``score_2``). Minutes are an ``mm:ss`` string,
 sometimes an integer; ``minutes`` keeps the text and ``seconds_played`` parses the ``mm:ss`` form (an integer
 value has no known unit, so its seconds are null). Court coordinates are percentages of the full court, NOT
-normalised to one basket (a team shoots at one end in periods 1-2 and the other in 3-4); the origin corner is
+normalized to one basket (a team shoots at one end in periods 1-2 and the other in 3-4); the origin corner is
 unverified.
 """
 
@@ -681,7 +681,7 @@ def parse_genius_shots(raw: Any, *, return_as_pandas: bool = False, columns: Opt
         columns: accepted from the generated wrapper and ignored; the schema is pinned here.
 
     Returns:
-        ``x`` and ``y`` are percentages (0-100) of the full court length and width, NOT normalised to one
+        ``x`` and ``y`` are percentages (0-100) of the full court length and width, NOT normalized to one
         basket: a team attacks one end in periods 1-2 and the other in 3-4, so flip x per period before
         plotting one basket. The origin corner is unverified. ``result`` is 1 for a made shot and 0 for a miss.
         ``action_number`` joins the play-by-play row (null in the 2014-15 feed).

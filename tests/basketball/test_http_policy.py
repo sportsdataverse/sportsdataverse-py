@@ -2,7 +2,7 @@
 
 * 500 is not retried where the provider uses it for a deterministic answer; the families are listed there and here.
 * ``dl_utils.download(num_retries=...)`` counts retries, so ``ATTEMPTS`` attempts mean ``ATTEMPTS - 1`` retries.
-* ``cba`` backs off exponentially and honours ``Retry-After``.
+* ``cba`` backs off exponentially and honors ``Retry-After``.
 """
 
 from __future__ import annotations

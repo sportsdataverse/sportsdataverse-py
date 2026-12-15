@@ -53,7 +53,7 @@ FOX_DATA_KEY = DATA_KEY  # the public data-tier key, env-overridable via SDV_PY_
 
 # Stable column sets -- what each parser always emits, so an empty response still
 # carries a usable schema. Captured from live responses 2026-09-02, not guessed.
-# Fox serialises every value as a string, hence Utf8 throughout.
+# Fox serializes every value as a string, hence Utf8 throughout.
 _TEAMS_COLUMNS: Sequence[str] = (
     "fox_team_id",
     "abbreviation",

@@ -714,7 +714,7 @@
 
 # --- R829-5 / EX-3.1-a: the post-score kickoff in the CFB decision surfaces (plan task 3.11) -----
 # Each state reads TOUCHBACK_YARDLINE_BY_SEASON per row; the mutant restores cfb4th's unconditional 75,
-# which the owner ruled against (80 through 2011). The 2011 parametrisation goes red.
+# which the owner ruled against (80 through 2011). The 2011 parametrization goes red.
 - id: cfb-4th-go-touchdown-kickoff-touchback-by-season
   group: cfb-decision-touchback
   finding: R829-5
@@ -755,7 +755,7 @@
   expected: kill
   note: the kickoff after every try outcome (get_2pt_probs)
 
-# --- C-T3 / R-010: the era literals plan task 3.11 moved into catalogued constants -----------------
+# --- C-T3 / R-010: the era literals plan task 3.11 moved into cataloged constants -----------------
 - id: cfb-model-era-cuts-match-the-cards
   group: cfb-era-literals
   finding: C-T3
@@ -912,7 +912,7 @@
     pyarrow as the parser, the parser the release frames have always come from and the one
     whose Arrow-FFI import the PanicException (arrow.r.vctrs) fallback is written for
 
-# --- B-M36: the NCAA capture clean-page check has no behavioural test ---------------------------
+# --- B-M36: the NCAA capture clean-page check has no behavioral test ---------------------------
 - id: ncaa-capture-is-clean-always-true
   group: provider-gates
   finding: B-M36
@@ -5147,7 +5147,7 @@
   expected: kill
   note: only a roster table (blank, blank, Ht) has a first-column jersey
 
-# 4.8b #928 CodeRabbit round (label columns shipped as numbers; missing ids normalised before the guards)
+# 4.8b #928 CodeRabbit round (label columns shipped as numbers; missing ids normalized before the guards)
 - id: sports247-numeric-label-to-text
   group: provider-casts
   finding: B-M18
@@ -6221,7 +6221,7 @@
 # 401778310647 (an interception return that fumbles; the other team snaps next) carries
 # change_of_pos_team True, so under R834-7 the possession predicate already excludes it: measured, the
 # mutant survives on all 41 candidates (every degenerate-end fumble row of the 43 corpus reach games
-# whose next snap is the other team's has change_of_pos_team True). The guard stays as a defence for
+# whose next snap is the other team's has change_of_pos_team True). The guard stays as a defense for
 # rows the two lookaheads read differently (End of Game / official rows, more than two admin rows).
 - id: cfb-supp002-no-degenerate-check
   group: cfb-supp002

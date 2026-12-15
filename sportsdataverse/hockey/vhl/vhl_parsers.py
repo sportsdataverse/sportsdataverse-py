@@ -18,7 +18,7 @@ Each public ``parse_vhl_*`` takes either the record the runtime returns (a dict,
 ``return_parsed=False`` hands it back) or the page's HTML text, and follows the package
 parser contract: a polars frame by default, pandas with ``return_as_pandas=True``,
 snake_case columns, and a zero-row frame with the documented columns, never an exception,
-for an empty, malformed or unrecognised input. Given ``columns`` (the generated wrappers pass
+for an empty, malformed or unrecognized input. Given ``columns`` (the generated wrappers pass
 the returns-schema), a missing documented column is added as nulls.
 
 **Dtypes** are pinned by column name, never sampled: ``*_pct``, ``gaa`` and ``*_per_game``

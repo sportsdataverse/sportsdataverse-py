@@ -140,10 +140,10 @@ def add_coord_transforms(pbp: pl.DataFrame) -> pl.DataFrame:
     Ported from ``fastRhockey::pwhl_pbp`` (R/pwhl_pbp.R, lines 484-496).
 
     Raw coordinates (``x_coord``, ``y_coord``) come from the HockeyTech feed
-    on a 600×300 px canvas with a top-left origin, so centre ice is (300, 150).
+    on a 600×300 px canvas with a top-left origin, so center ice is (300, 150).
     Every probed league uses this one canvas, and the home team shoots toward
     x = 0 (the visitor toward x = 600) in every period. The derived frames are
-    rotations of the centre-origin feet frame ``(x_t, y_t)``, so every event
+    rotations of the center-origin feet frame ``(x_t, y_t)``, so every event
     stays on the rink:
 
     .. code-block:: text
@@ -229,7 +229,7 @@ def add_coord_transforms(pbp: pl.DataFrame) -> pl.DataFrame:
     y_t = 42.5 - (oy * 85.0 / 300.0)
 
     # The home team attacks x = 0, so a 180-degree turn puts it on the right. (The old
-    # flips applied a 0-200 x 0-85 mirror to these centre-origin feet: home events landed
+    # flips applied a 0-200 x 0-85 mirror to these center-origin feet: home events landed
     # 100-300 ft out.) ``home_team_id`` arrives with the game-summary meta-join; without it,
     # or for an event with no team, the side is unknown and the right frame is null.
     # enrich_pbp writes home_team_id null when the game summary is unavailable (MJHL's gc/gamesummary

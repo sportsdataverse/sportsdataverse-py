@@ -319,7 +319,7 @@ def test_mbb_team_crosswalk_bundled_kenpom_reproduces_the_golden() -> None:
     Torvik is unavailable -- see
     :func:`test_mbb_team_crosswalk_joins_torvik_where_the_golden_froze_an_outage`,
     which feeds the real captured Torvik directory and is what pins the
-    *correct* behaviour. This test deliberately does not.
+    *correct* behavior. This test deliberately does not.
     """
     want = golden("mbb_team")
     got = mbb_crosswalk._assemble_team_crosswalk(
@@ -352,7 +352,7 @@ def test_mbb_team_crosswalk_joins_torvik_where_the_golden_froze_an_outage() -> N
     fetch in ``tryCatch(torvik_ratings(year = season), error = function(e)
     NULL)`` (``hoopR/R/mbb_crosswalk.R:346-347``) and that fetch failed the day
     the fixture was frozen. The golden therefore records a **transient
-    upstream outage, not intended behaviour** -- reproducing it would be a
+    upstream outage, not intended behavior** -- reproducing it would be a
     regression. The Python builder has no such swallow (a Torvik failure
     raises ``CrosswalkSourceError``), so it joins Torvik for real.
 

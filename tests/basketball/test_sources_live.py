@@ -163,7 +163,7 @@ def test_shot_coordinates_share_espns_sign_and_frame(i: int) -> None:
     for col, tol in {**COORDINATE_FEET, **COORDINATE_TENTHS}.items():
         near = j.filter((pl.col(col) - pl.col(f"{col}_espn")).abs() <= tol).height
         assert near >= j.height - 1, (col, j.height - near)
-    # the sign: every shot more than 2 ft off the rim's centre line is on the same side in both feeds
+    # the sign: every shot more than 2 ft off the rim's center line is on the same side in both feeds
     off = j.filter((pl.col("x_legacy").abs() > 20) & (pl.col("x_legacy_espn").abs() > 20))
     assert off.height > 60
     assert off.filter(pl.col("x_legacy").sign() != pl.col("x_legacy_espn").sign()).is_empty()

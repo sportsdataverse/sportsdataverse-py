@@ -162,7 +162,7 @@ rosters.select([
 
 ## 📊 Boxscores (loader)
 
-Boxscores come in three flavours — `team_box`, `skater_box`, and `goalie_box` — each one row per team/player per game.
+Boxscores come in three flavors — `team_box`, `skater_box`, and `goalie_box` — each one row per team/player per game.
 
 | Function | One row per… |
 |---|---|
@@ -751,7 +751,7 @@ goals_by_period
 
 
 
-### Recipe 11 — Three-stars honour roll ⭐ and a head-to-head series
+### Recipe 11 — Three-stars honor roll ⭐ and a head-to-head series
 
 Two compact joins-on-themselves. First, who collected the most **first-star** nods ([`load_pwhl_three_stars`](../pwhl/reference/loaders.md#load_pwhl_three_stars)). Then a **head-to-head** series view from the schedule — swap in any two clubs.
 
@@ -759,7 +759,7 @@ Two compact joins-on-themselves. First, who collected the most **first-star** no
 ```python
 three_stars = pwhl.load_pwhl_three_stars(seasons=[2024])
 
-# First-star honour roll
+# First-star honor roll
 (three_stars
     .filter(pl.col('star') == 1)
     .group_by(['first_name', 'last_name'])

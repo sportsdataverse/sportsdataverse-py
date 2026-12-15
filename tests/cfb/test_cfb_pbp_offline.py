@@ -449,7 +449,7 @@ def test_an_out_of_scheme_play_id_is_placed_by_its_clock():
         # the 11:58 rush follows the 13:23 pass; its twin's id sorts among the 14:43 plays, so a count
         # of the plays with more time left put it between the 13:23 punt and that pass. The processor's
         # second sort repairs the final order, but lead_text (read between the two) keeps the first
-        # pass's neighbour: the 13:23 pass under a count, the 11:30 touchdown under the last-row rule
+        # pass's neighbor: the 13:23 pass under a count, the 11:30 touchdown under the last-row rule
         (401420836, 4014208360, (401420836102867603, 401420836102886901), "Hunter Luepke run for 47 yds for a TD"),
     ],
     ids=["400548110-clock-tie", "401420836-id-not-clock-ordered"],
@@ -524,7 +524,7 @@ def _plays(*rows) -> pl.DataFrame:
     ids=["stranded", "drive-end", "drive-start", "text", "clock", "marker", "spotless"],
 )
 def test_only_a_copy_stranded_outside_its_drive_goes(order, home, copy, kept):
-    """R908-3, one case per guard: a row goes only when neither neighbour is in its drive and a row
+    """R908-3, one case per guard: a row goes only when neither neighbor is in its drive and a row
     INSIDE its drive has the same drive, clock, start state, type and text."""
     row = {"x": home, "c": copy, "Y": _Y, "W": _W, "V": _V}
     df = _plays(*(row[k] for k in order))
@@ -998,7 +998,7 @@ def test_a_late_filed_defensive_two_follows_its_touchdown() -> None:
     assert [r["type.text"] for r in nxt] == ["Timeout"]
     assert td["period"] == d2p["period"] == 2
     assert d2p["wp_before"] == pytest.approx(td["wp_after"], abs=1e-6)
-    # on its board (PSU 17-16, 0:19 left in the half) the two the defence takes back is a
+    # on its board (PSU 17-16, 0:19 left in the half) the two the defense takes back is a
     # three-point swing at the break: a real loss for the kicking team, not the placeholder's
     assert -0.25 < d2p["wpa"] < -0.03, d2p["wpa"]
 
@@ -1011,10 +1011,10 @@ def test_a_two_point_touchdown_reads_espns_structured_result() -> None:
 
     * 401778334 "... to the MSU00 TOUCHDOWN, clock 14:06, 1ST DOWN": Two Point Rush, 2 -> 8.
     * 401756960 "J. Jackson run for 24 yds, for a TD (Av. Johnson pass Failed)": 0 -> 6, and
-      the defence's return on the next row keeps its own -2.
+      the defense's return on the next row keeps its own -2.
     * 401525860 "Dylan McDuffie 1 Yd Run": Two Point Rush, value 2 -- UCF's two, not Kansas's:
-      the score moves by 6 and UCF's "Defensive 2pt Conversion" follows. The offence's
-      result is "failure" and the touchdown realises 6.
+      the score moves by 6 and UCF's "Defensive 2pt Conversion" follows. The offense's
+      result is "failure" and the touchdown realizes 6.
     """
     for game_id, row_id, result, ep_end in (
         (401778334, 401778334456, "success", 8),
@@ -1031,7 +1031,7 @@ def test_a_two_point_touchdown_reads_espns_structured_result() -> None:
 
 def test_a_try_the_defence_returned_is_typed_a_defensive_two() -> None:
     """272650152: "Evans, D. pass attempt failed (intercepted), returned by Hamlin, M for
-    defensive PAT." -- typed "Extra Point Good", so it realised +1 for NC State (EPA +0.08)
+    defensive PAT." -- typed "Extra Point Good", so it realized +1 for NC State (EPA +0.08)
     while Clemson's score went 37 -> 39. 2007-13 carry 36 such rows, 35 of them typed
     "Extra Point Missed" (0 instead of -2).
     """
@@ -1072,7 +1072,7 @@ def test_a_blocked_kick_returned_for_2_defensive_point_conversion_is_a_defensive
     Stephan Virgil." (ECU 20 -> VT +2), typed "Extra Point Missed".
 
     The 2008 wording ("2 defensive point") and two others ("Blocked PAT returned by X for a
-    TWO-POINT CONVERSION", "... returned for two-points.") missed the retype: the row realised
+    TWO-POINT CONVERSION", "... returned for two-points.") missed the retype: the row realized
     0 for ECU (EPA -0.92) while Virginia Tech's score rose by 2.
     """
     plays = _offline_plays(282430151).with_row_index("i")
@@ -1107,7 +1107,7 @@ def test_a_2014_two_pt_clause_scores_the_two() -> None:
 
     The two-point text test wanted the word "conversion", which 2014's "(Two pt pass|rush,
     ... GOOD)" never uses (37 rows), and in 2014 ESPN rarely sends pointAfterAttempt: the
-    touchdown realised the 6.92 unknown instead of 8.
+    touchdown realized the 6.92 unknown instead of 8.
     """
     plays = _offline_plays(400548425)
     r = plays.filter(pl.col("id") == 400548425103968901).row(0, named=True)
@@ -1123,7 +1123,7 @@ def test_a_vendor_touchdowns_last_two_point_attempt_decides() -> None:
     The 2025+ vendor template names no "conversion", and ESPN's pointAfterAttempt on this row
     is "NA", value 0, so the touchdown took the 6.92 unknown. The last attempt is the one that
     stood; the second touchdown's single "pass attempt failed" (pointAfterAttempt "Two Point
-    Pass", 0) already realised 6.
+    Pass", 0) already realized 6.
     """
     plays = _offline_plays(401831583)
     for row_id in (401831583536, 401831583650):
@@ -1136,7 +1136,7 @@ def test_a_failed_overtime_two_point_attempt_realises_nothing() -> None:
 
     ESPN types each attempt "Two Point Pass" / "Two Point Rush", and the EP_end branch for
     those types read only the 2004 wording "is no good": the nine "Two-Point Conversion
-    failed" rows realised 2 (EPA +1.08, the value of a made two) instead of 0.
+    failed" rows realized 2 (EPA +1.08, the value of a made two) instead of 0.
     """
     plays = _offline_plays(401628439)
     tries = plays.filter(pl.col("type.text").is_in(["Two Point Pass", "Two Point Rush"]))
@@ -1171,8 +1171,8 @@ def test_a_defensive_two_folded_into_the_touchdown_row_nets_on_it() -> None:
     Cam Miller extra point blocked returned by Kenny Okoro for two point conversion." (35-7 ->
     35-13, and Wake Forest's 35 -> 37 lands two rows later).
 
-    No try row follows, so no row carried the defence's -2, and the word "conversion" booked
-    the touchdown a made two (EP_end 8). The touchdown row now realises 6 - 2 and carries the
+    No try row follows, so no row carried the defense's -2, and the word "conversion" booked
+    the touchdown a made two (EP_end 8). The touchdown row now realizes 6 - 2 and carries the
     defensive_two_point_* flags, as the NFL processor does for the same shape.
     """
     plays = _offline_plays(302450154)
@@ -1227,7 +1227,7 @@ def test_a_touchdown_filed_as_its_own_kick_is_a_touchdown_and_its_kick() -> None
 
     The try pin scored each as a kick: EP_start 0.92, EP_end 1, EPA +0.08 for a touchdown
     drive's last play. It is now the pass or rush touchdown the text describes, from the spot
-    its gain names, and realises the touchdown and its kick (7, or 6 on "kick attempt failed
+    its gain names, and realizes the touchdown and its kick (7, or 6 on "kick attempt failed
     (blocked)"). Its down and distance are the snap's, not the try's (-1, -1, which the EP model
     cannot score): the end state of the play before, which ended at the snap's spot.
     """
@@ -1328,7 +1328,7 @@ def test_an_overtime_shootout_attempt_is_not_handed_a_touchdowns_board() -> None
     assert first["end.pos_score_diff"] == 2  # good
     prev = plays.filter(pl.col("game_play_number") < first["game_play_number"]).row(-1, named=True)
     assert abs(first["wp_before"] - prev["wp_after"]) > 0.05  # its own state, not the field goal's end
-    assert 0.4 < first["wp_before"] < 0.75  # a coin flip; Alabama was favoured by 21
+    assert 0.4 < first["wp_before"] < 0.75  # a coin flip; Alabama was favored by 21
     assert 0.15 < first["wpa"] < 0.4
     assert first["wp_after"] < 0.95  # Auburn still has its attempt
     assert first["two_pt_recommendation"] is None  # no kick to weigh it against (was "kick_xp")
@@ -1368,7 +1368,7 @@ def test_a_try_at_the_end_of_a_half_realises_its_own_result() -> None:
     point GOOD." at 0:00 of the second quarter.
 
     The end-of-half branch books a non-scoring play ending a half -EP_start, and ESPN did not
-    flag the kick as scoring: a made extra point realised -0.92. A try row's EPA is its own
+    flag the kick as scoring: a made extra point realized -0.92. A try row's EPA is its own
     result, EP_end - EP_start.
     """
     plays = _offline_plays(292810142)
@@ -1465,7 +1465,7 @@ def test_a_no_play_on_the_try_does_not_wipe_out_the_touchdown() -> None:
 
     The 2025+ vendor template appends the try, penalties and all, to the touchdown row, and
     ESPN's no-play marker there is the try's. It negated the touchdown: the row stayed
-    "Rush" and realised EP_end -0.29 (EPA -6.13), and the "Passing Touchdown" row of the same
+    "Rush" and realized EP_end -0.29 (EPA -6.13), and the "Passing Touchdown" row of the same
     shape did not count as a passing touchdown.
     """
     plays = _offline_plays(401756930)
@@ -1517,7 +1517,7 @@ def test_an_interception_returned_for_a_touchdown_is_typed_one() -> None:
     yards for a TOUCHDOWN." (UConn 13-0 -> 19-0), typed "Pass Interception".
 
     Only "pass intercepted for a TD" was retyped, so the row stayed "Interception Return" and
-    realised UMass's own EP at the end of a turnover (EPA +0.46).
+    realized UMass's own EP at the end of a turnover (EPA +0.46).
     """
     plays = _offline_plays(322430041)
     r = plays.filter(pl.col("id") == 322430041105).row(0, named=True)
@@ -1609,7 +1609,7 @@ def test_a_touchdown_before_a_standalone_try_ends_on_the_boards_expectation() ->
     assert len(made) >= 3, len(made)
     for td, xp in made:
         assert xp["wp_before"] == pytest.approx(td["wp_after"], abs=1e-6)
-        # the kick realises the 8% the board did not already count (a kickoff row whose
+        # the kick realizes the 8% the board did not already count (a kickoff row whose
         # score lags a play can pull it a little under, see the caveat above)
         assert -0.05 < xp["wpa"] < 0.06, (xp["id"], xp["wpa"])
 
@@ -1640,7 +1640,7 @@ def test_a_field_goal_returned_for_a_touchdown_is_the_defences() -> None:
     yards, to the Miss 0 for a TOUCHDOWN. Josh Jasper extra point GOOD." (Ole Miss 3-0 -> 3-7),
     typed "Field Goal Good".
 
-    As the kick it realised Ole Miss's made field goal (EP_end 3, EPA +1.48). It is LSU's blocked
+    As the kick it realized Ole Miss's made field goal (EP_end 3, EPA +1.48). It is LSU's blocked
     field-goal touchdown, with the extra point the row folds in.
     """
     plays = _offline_plays(293250145)
@@ -1656,8 +1656,8 @@ def test_a_kickoff_the_kicking_team_recovers_for_a_touchdown_is_its_score() -> N
     Utah Elijah Wesson at the UthSt 20, Elijah Wesson for 20 yards, to the UthSt 0 for a
     TOUCHDOWN." Utah kicks off and scores (Utah State, the receiver, is the row's team).
 
-    Typed "Kickoff Return Touchdown", the row realised the receiver's touchdown (EP_end +6.92).
-    "Kickoff Team Fumble Recovery Touchdown" is the defence's score in the receiver's frame, as in
+    Typed "Kickoff Return Touchdown", the row realized the receiver's touchdown (EP_end +6.92).
+    "Kickoff Team Fumble Recovery Touchdown" is the defense's score in the receiver's frame, as in
     cfbfastR.
     """
     plays = _offline_plays(282570328)
@@ -1672,7 +1672,7 @@ def test_an_own_fumble_recovered_for_a_touchdown_is_a_touchdown() -> None:
     """322802005: "Keenan Reynolds rush for no gain, fumbled, recovered by Navy Jake Zuzek in the
     endzone for a TOUCHDOWN" (overtime, Navy 21-21 -> 27-21), typed "Rush".
 
-    The rush-touchdown rule leaves out every fumble, so the row stayed a rush and realised the
+    The rush-touchdown rule leaves out every fumble, so the row stayed a rush and realized the
     model's end state (EP_end 6.39) instead of the touchdown.
     """
     plays = _offline_plays(322802005)
@@ -1719,7 +1719,7 @@ def test_an_untyped_repeat_of_a_folded_two_point_try_realises_nothing() -> None:
     conversion rushing attempt failed; conversion is no good ..." at the same clock.
 
     The model scored the untyped row as a scrimmage snap after the kickoff. It is the try the
-    touchdown already realised: typed as such, it sits behind its touchdown and realises nothing.
+    touchdown already realized: typed as such, it sits behind its touchdown and realizes nothing.
     """
     plays = _offline_plays(401525903).with_row_index("i")
     r = plays.filter(pl.col("id") == 401525903104867604).row(0, named=True)
@@ -1769,7 +1769,7 @@ def test_a_game_whose_score_columns_are_reversed_reads_the_header_final():
     [
         # "Josh Lambert 47 yd FG BLOCKED blocked by T.J. Semke ...": was a "Penalty" (EPA +1.69)
         (400547866, 400547866102889201, "Blocked Field Goal"),
-        # "Terrell Burt 62 Yd Return of Blocked Field Goal (Chris Callahan Kick)": the defence's
+        # "Terrell Burt 62 Yd Return of Blocked Field Goal (Chris Callahan Kick)": the defense's
         # touchdown was a plain "Blocked Field Goal"
         (400547865, 400547865101909701, "Blocked Field Goal Touchdown"),
         # "James Hairston 48 Yard Field Goal Missed": was an "Extra Point Missed" try (EPA -0.92)
@@ -1909,8 +1909,8 @@ def test_a_live_games_latest_play_does_not_end_the_half() -> None:
 def test_a_score_espn_marks_is_typed_from_the_row(game_id: int, play_id: int, scored_as: str) -> None:
     """ESPN scores the row but no text rule names the touchdown: a pick-six on a frozen
     scoreboard (no margin change to say who scored), a 2004-07 "21 yd fumble return.", and a
-    2014+ fumble return closed by the kick. Each realised the model's end state (EP_end about
-    +0.3) instead of the defence's touchdown."""
+    2014+ fumble return closed by the kick. Each realized the model's end state (EP_end about
+    +0.3) instead of the defense's touchdown."""
     row = _offline_plays(game_id).filter(pl.col("id") == play_id).row(0, named=True)
     assert row["type.text"] == scored_as
     assert row["EP_end"] <= -6.0
@@ -1918,7 +1918,7 @@ def test_a_score_espn_marks_is_typed_from_the_row(game_id: int, play_id: int, sc
 
 def test_a_game_ending_kickoff_return_touchdown_keeps_its_score() -> None:
     """400756970: Miami's eight-lateral kickoff return beat Duke on the game's last play. Typed
-    "Kickoff Return (Offense)", it realised a dead possession at the end of the game; it is a
+    "Kickoff Return (Offense)", it realized a dead possession at the end of the game; it is a
     kickoff return touchdown, and the end of the game does not take its points away."""
     last = _offline_plays(400756970).row(-1, named=True)
     assert (last["type.text"], last["end_of_half"]) == ("Kickoff Return Touchdown", True)

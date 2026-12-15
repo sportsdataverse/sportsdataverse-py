@@ -2,7 +2,7 @@
 
 Reads each table from its original published gzip CSV through the loaders' own source path (so the mirror carries
 exactly the dtypes ``load_soccer_transfermarkt_*`` serve), writes ``<table>.parquet``, a ``SHA256SUMS`` file and a
-``README.md`` naming the source, the CC0 1.0 licence and the snapshot date, then uploads them (``--upload``).
+``README.md`` naming the source, the CC0 1.0 license and the snapshot date, then uploads them (``--upload``).
 
 Run::
 
@@ -26,7 +26,7 @@ README = """# soccer_transfermarkt
 A mirror of the Transfermarkt dataset, five tables, read by sportsdataverse-py's `load_soccer_transfermarkt_*`.
 
 - Source: https://github.com/dcaribou/transfermarkt-datasets (files at {source})
-- Licence: CC0 1.0 Universal (public domain dedication), the licence the source publishes the data under.
+- License: CC0 1.0 Universal (public domain dedication), the license the source publishes the data under.
 - Snapshot: the source's data are current to {snapshot} and are no longer being refreshed.
 - Mirrored: {mirrored} (UTC). Values are the source's; typed columns are stripped of surrounding whitespace, an
   empty cell is null, ids are Int64 and dates Date (see the loader docs). `clubs` drops the producer's raw-file path

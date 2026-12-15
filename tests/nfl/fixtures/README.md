@@ -316,7 +316,7 @@ columns, one per quarterback-game ESPN rated in 2023 (regular season and playoff
 ## Overtime rule sets (C-M6)
 
 One committed regular-season overtime capture inside each NFL overtime rule set, cut where the code's
-behaviour changes (`sportsdataverse/nfl/model_vars.py` `OVERTIME_FORMATS`; the rule ids are
+behavior changes (`sportsdataverse/nfl/model_vars.py` `OVERTIME_FORMATS`; the rule ids are
 plain labels for the NFL rule changes); `tools/check_ot_era_captures.py` checks them. All are ESPN summaries from
 `https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=<game_id>`, trimmed
 (`summary_<id>_trimmed.json.gz`).
@@ -329,7 +329,7 @@ plain labels for the NFL rule changes); `tools/check_ot_era_captures.py` checks 
 
 Other overtime captures: 271209010 (SD @ TEN, 2007 week 14), 401671835 (DEN @ CIN, 2024 week 17).
 `nfl-2017-overtime-ten-minutes` changes only the period length (read by the overtime WP model, not by these captures' checks). The
-quality-program ledger wrote the sets as <2017 / 2017-23 / 2024+; the catalogue dates the
+quality-program ledger wrote the sets as <2017 / 2017-23 / 2024+; the catalog dates the
 regular-season both-possess rule 2025 (2024 still played the 2012 rule). The 2012 cut is guarded only at
 season granularity: the nearest captures are 2007 and 2023, so moving the boundary anywhere in 2008-2022
 changes no capture's set until a 2012-16 overtime capture is committed.

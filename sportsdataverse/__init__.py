@@ -371,7 +371,7 @@ class _MovedLeagueFinder(_ilabc.MetaPathFinder, _ilabc.Loader):
         _warn_moved(old, new, stacklevel=2)
         return _importlib.import_module(f"sportsdataverse.{new}")
 
-    def exec_module(self, module):  # module already fully initialised
+    def exec_module(self, module):  # module already fully initialized
         pass
 
 

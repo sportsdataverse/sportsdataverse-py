@@ -390,7 +390,7 @@ def test_qb_epa_respots_completed_pass_fumble_play(monkeypatch) -> None:  # noqa
                 "down": 1,
                 "ydstogo": 10,
                 "ep": 1.0,
-                "epa": -4.2,  # the (penalised) raw epa — qb_epa must NOT equal this
+                "epa": -4.2,  # the (penalized) raw epa — qb_epa must NOT equal this
             },
             {"complete_pass": 0, "fumble_lost": 0, "epa": 0.3},  # control: untouched
         ]

@@ -567,7 +567,7 @@ def test_vendor_tackler_separator_is_not_an_entity():
 def test_mislabelled_pick_six_is_not_a_passing_touchdown():
     # ESPN types the 2005 college pick-six "Passing Touchdown", so gating on the type alone left
     # `pass_td` true and summarize_passer booked it as the thrower's passing TD. The label is
-    # now the defence's touchdown too: as a "Passing Touchdown" it realised Notre Dame's +7.
+    # now the defense's touchdown too: as a "Passing Touchdown" it realized Notre Dame's +7.
     row = _row(_plays(252600087), "Brady Quinn pass intercepted by Darean Adams")
     assert row["type.text"] == "Interception Return Touchdown"
     assert not row["pass_td"] and not row["rush_td"]
@@ -581,7 +581,7 @@ def test_vendor_pick_six_is_an_interception_return_touchdown() -> None:
     # stayed "Interception Return" (EP_end +0.99, EPA +0.09 for Arkansas).
     row = _row(_plays(401752746), "#14 R.Pleasant return 49 yards to the ARK00 TOUCHDOWN")
     assert (row["orig_play_type"], row["type.text"]) == ("Pass Interception Return", "Interception Return Touchdown")
-    assert row["EP_end"] == -8  # the defence's touchdown and its two
+    assert row["EP_end"] == -8  # the defense's touchdown and its two
 
 
 def test_opponent_fumble_return_yards_are_not_receiving_yards():
@@ -943,7 +943,7 @@ def test_2004_fumble_returned_for_a_touchdown_carries_its_yards():
 
 def test_pre_2014_onside_recovery_is_flagged_as_an_onside_kickoff():
     # 2004 files "Onside kick recovered by Wolverines" as "Kickoff Return (Defense)"; the label was
-    # normalised to Kickoff only after the kick flags were set, so kickoff_play / kickoff_onside
+    # normalized to Kickoff only after the kick flags were set, so kickoff_play / kickoff_onside
     # stayed False on every one.
     onside = _plays(243040130).filter(pl.col("text").str.starts_with("Onside kick recovered"))
     assert onside.select("type.text", "kickoff_play", "kickoff_onside").rows() == [("Kickoff", True, True)]

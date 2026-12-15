@@ -357,7 +357,7 @@ How the winner won it, for one or many NFL games: edges in EPA, the moment, peri
 | `unit` | String | Always points: expected points added, the unit the edges are priced in. |
 | `winner_value` | Float64 | Winner's value for the edge in the edge's own unit: points for a points edge, a rate for a rate edge. |
 | `loser_value` | Float64 | Loser's value for the edge, in the same unit as winner_value. |
-| `points_worth` | Float64 | The winner's edge in the sport's scoring unit: the winner's points from the edge less the loser's. Positive favours the winner. |
+| `points_worth` | Float64 | The winner's edge in the sport's scoring unit: the winner's points from the edge less the loser's. Positive favors the winner. |
 | `rank` | Int64 | Rank of the edge within the game by points_worth, 1 = largest; equal worths keep the edge list's order. |
 
 `moment`:
@@ -610,7 +610,7 @@ predictions themselves (the binding non-market boundary).
 | `games` | `DataFrame` |  | One row per game: `game_id` (Utf8), `home_team_id` / `away_team_id` (Utf8 team abbreviations), `neutral_site` (Boolean). |
 | `ratings` | `DataFrame` |  | The `sportsdataverse.nfl.nfl_ratings.nfl_ratings` output (needs `team_id`, `adj_off_epa`, `adj_def_epa`, `adj_net`). |
 | `era` | `str` | `'modern'` | Constants era key. |
-| `odds` | `DataFrame \| None` | `None` | Optional market frame (`game_id`, `close_spread_home` -- the market's expected home margin, positive = home favored). A sportsbook quotes the home favourite as `-7`: negate the quoted line (`close_spread_home = 7`) before passing it. Nothing in the package builds this column. Games absent from `odds` get a null `market_edge`. |
+| `odds` | `DataFrame \| None` | `None` | Optional market frame (`game_id`, `close_spread_home` -- the market's expected home margin, positive = home favored). A sportsbook quotes the home favorite as `-7`: negate the quoted line (`close_spread_home = 7`) before passing it. Nothing in the package builds this column. Games absent from `odds` get a null `market_edge`. |
 | `return_as_pandas` | `bool` | `False` | If True, returns a pandas DataFrame. |
 
 **Returns**
@@ -736,7 +736,7 @@ Mean, win probability and 80% interval of a Normal mixture of home margins.
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `margins` | `Sequence[float]` |  | Component means (points, home minus away). |
-| `weights` | `Sequence[float]` |  | Component weights (non-negative; renormalised to sum to 1). |
+| `weights` | `Sequence[float]` |  | Component weights (non-negative; renormalized to sum to 1). |
 | `sigma` | `float` |  | Common component standard deviation (the spine's `margin_sd`). |
 
 **Returns**

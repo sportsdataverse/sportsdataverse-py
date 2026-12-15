@@ -516,7 +516,7 @@ draft classes 2003-2015) score the class
 
 - `proj_rookie_value`: box value of the first NBA season the pick
   played (the corpus labels the first and second seasons played, so a
-  pick stashed or injured in year one is labelled from his first season
+  pick stashed or injured in year one is labeled from his first season
   on the floor; `proj_avail_pct` is still for `draft_year + 1`).
 - `proj_soph_value`: box value of the second season played.
 - `proj_rookie_min`: minutes in the first season played.

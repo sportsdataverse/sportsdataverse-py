@@ -750,7 +750,7 @@ def fox_season_teams(league: str, season: int, **kwargs: Any) -> pl.DataFrame:
     Lists the conferences from ``{sport}/league/conferences`` and asks each for
     ``league/standings?groupId=&season=`` (Fox keys seasons by START year, so
     ``season - 1``). ``fox_section`` is the conference the team played in that
-    season. Only standings labelled with the requested season count: Fox answers
+    season. Only standings labeled with the requested season count: Fox answers
     a season it does not have with the current one.
 
     Args:

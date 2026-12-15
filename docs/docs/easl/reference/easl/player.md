@@ -170,14 +170,14 @@ Every EASL player of all seasons; with season and team_id a roster that adds jer
 | `nationality` | String | ISO 3166-1 alpha-3 code of the player's nationality; 36 codes occur, KOR 119, USA 102, JPN 81, PHL 80, TWN 61, CHN 22, MNG 16, HKG 15, MAC 13 ('PHI' also appears once, a non-ISO spelling of PHL). |
 | `gender` | String | MALE on all 552 rows. |
 | `dob` | Date | Date of birth, 'YYYY-MM-DD' (a public biography field; 1980-10-05 to 2023-10-16 in the data, so the latest values are implausible); 5 players have none. Null on some rows. |
-| `height_cm` | Int64 | Height in centimetres; 43 of 552 players have none. Null on some rows. |
+| `height_cm` | Int64 | Height in centimeters; 43 of 552 players have none. Null on some rows. |
 | `height_feet` | String | Height in feet and inches as a string (6'9); null for most players. |
 | `weight_kg` | Int64 | Weight in kilograms; many players have none. Null on some rows. |
 | `weight_lbs` | Int64 | Weight in pounds; null for many players. |
 | `status` | String | Registration state of the player in the database: ACTIVE, INACTIVE or UNREGISTERED. |
 | `jersey_number` | String | Jersey number as a string. Present ONLY in the roster variant of /players (seasonId + teamId) and on /players/{playerId}; missing from the unfiltered list. Absent on some rows. |
 | `position` | String | Playing position (G, F, C, PG, SG, SF, PF, GF). Present ONLY in the roster variant of /players (seasonId + teamId) and on /players/{playerId}; missing from the unfiltered list. Absent on some rows. |
-| `organization_id` | String | DataCore organisation id: b1e0z (EASL). |
+| `organization_id` | String | DataCore organization id: b1e0z (EASL). |
 | `created_at` | String | When the sync server inserted the row, 'YYYY-MM-DD HH:MM:SS' (a different format from updatedAt; zone unstated, UTC assumed). |
 | `updated_at` | String | When the sync server last synced the row, ISO 8601 with milliseconds and Z (UTC). |
 
@@ -223,14 +223,14 @@ One player's biography: names, nationality, birth date, height, weight.
 | `nationality` | String | ISO 3166-1 alpha-3 code of the player's nationality; 36 codes occur, KOR 119, USA 102, JPN 81, PHL 80, TWN 61, CHN 22, MNG 16, HKG 15, MAC 13 ('PHI' also appears once, a non-ISO spelling of PHL). |
 | `gender` | String | MALE on all 552 rows. |
 | `dob` | Date | Date of birth, 'YYYY-MM-DD' (a public biography field; 1980-10-05 to 2023-10-16 in the data, so the latest values are implausible); 5 players have none. |
-| `height_cm` | Int64 | Height in centimetres; 43 of 552 players have none. |
+| `height_cm` | Int64 | Height in centimeters; 43 of 552 players have none. |
 | `height_feet` | String | Not yet populated upstream: null in every full body observed (2026-10-12), so its meaning is unverified; the 2026-27 bodies start filling some of these columns, so it is typed from its family (String). |
 | `weight_kg` | Int64 | Weight in kilograms; many players have none. |
 | `weight_lbs` | Int64 | Not yet populated upstream: null in every full body observed (2026-10-12), so its meaning is unverified; the 2026-27 bodies start filling some of these columns, so it is typed from its family (Int64). |
 | `status` | String | Registration state of the player in the database: ACTIVE, INACTIVE or UNREGISTERED. |
 | `jersey_number` | String | Jersey number as a string. Present ONLY in the roster variant of /players (seasonId + teamId) and on /players/{playerId}; missing from the unfiltered list. Absent on some rows. |
 | `position` | String | Playing position (G, F, C, PG, SG, SF, PF, GF). Present ONLY in the roster variant of /players (seasonId + teamId) and on /players/{playerId}; missing from the unfiltered list. Absent on some rows. |
-| `organization_id` | String | DataCore organisation id: b1e0z (EASL). |
+| `organization_id` | String | DataCore organization id: b1e0z (EASL). |
 | `created_at` | String | When the sync server inserted the row, 'YYYY-MM-DD HH:MM:SS' (a different format from updatedAt; zone unstated, UTC assumed). |
 | `updated_at` | String | When the sync server last synced the row, ISO 8601 with milliseconds and Z (UTC). |
 

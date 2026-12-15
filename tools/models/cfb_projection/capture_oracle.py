@@ -58,7 +58,7 @@ def capture_gate_2025() -> None:
 
     Results keep only COMPLETED games: canceled and postponed games carry 0-0
     scores (164 of them 2016-2024, 121 in 2020), which the points-not-null filter
-    above admits as ties. ``is_fbs`` is per season, so FBS moves are honoured.
+    above admits as ties. ``is_fbs`` is per season, so FBS moves are honored.
     """
     from sportsdataverse.cfb.cfb_loaders import load_cfb_teams
     from sportsdataverse.cfb.cfb_returning_production import cfb_returning_production

@@ -231,8 +231,8 @@ def _enrich_cross_ids(frame: pl.DataFrame) -> pl.DataFrame:
     if not have:
         return frame
 
-    # Normalise the players-table birth_date to a bare YYYY-MM-DD string so the
-    # name+dob fallback lines up with ESPN's ``dateOfBirth`` (also normalised).
+    # Normalize the players-table birth_date to a bare YYYY-MM-DD string so the
+    # name+dob fallback lines up with ESPN's ``dateOfBirth`` (also normalized).
     name_col = "display_name" if "display_name" in players.columns else None
 
     def _norm_dob(col: str) -> pl.Expr:

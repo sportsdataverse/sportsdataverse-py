@@ -88,7 +88,7 @@ def test_documented_empty_oracles_have_expected_schema(oracle_corpus):
 #       adequately-sampled buckets (n>=30)                  = 0.0882
 #   favorite-side agreement vs ESPN puck line, n=12         = 10/12 (0.833)
 #   MAE(exp_total, closing total), n=12 matched games       = 0.4873
-#       (1.3591 before the 2026-11-11 total-centring fix; see TOTAL_BIAS_FLOOR)
+#       (1.3591 before the 2026-11-11 total-centering fix; see TOTAL_BIAS_FLOOR)
 # Re-observed 2026-11-13 on the retrained xG (team_xg_2023 rebuilt) with the refitted constants:
 #   model Brier 0.2321, calibration 0.0878, favorite agreement 11/12 (0.917),
 #   total MAE 0.5208, total bias -0.4237. Floors unchanged.
@@ -121,8 +121,8 @@ MATCHED_ODDS_MIN = 12  # documented matched-odds count; a silent join drop must 
 # A gross-error sanity guard, not a level gate: on 12 games both seeds pass (0.2402 / 0.2380), so
 # it cannot tell 6.05 from 6.19. TOTAL_BIAS_FLOOR below is the level check.
 TOTAL_OVER_BRIER_FLOOR = 0.25
-# Mean exp_total - actual_total over the 1174 games: -2.2389 with the old centring on
-# avg_total_goals, -0.4239 after centring on 2 * avg_xgf (2026-11-11), both against labels that
+# Mean exp_total - actual_total over the 1174 games: -2.2389 with the old centering on
+# avg_total_goals, -0.4239 after centering on 2 * avg_xgf (2026-11-11), both against labels that
 # counted every scoring shootout attempt. Against settled scores (a shootout is one goal):
 # -0.3139 with the 6.05 seed, -0.1740 with the fitted 6.19 (2026-11-25). The floor sits between the
 # fitted -0.174 and the seed's -0.314: 0.076 of headroom, 0.064 of kill margin, each about one

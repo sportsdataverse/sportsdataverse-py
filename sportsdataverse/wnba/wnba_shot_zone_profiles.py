@@ -2,7 +2,7 @@
 
 :mod:`sportsdataverse.nba.nba_shot_zone_profiles` is league-agnostic: ``league_id="10"`` reads the
 ``wnba_stats_shots`` release, keeps the corner-band test alone (the WNBA corner sat nearer than
-22 ft until 2013) and leaves the 1997-2010 hoop-centre placeholder attempts unlocated.
+22 ft until 2013) and leaves the 1997-2010 hoop-center placeholder attempts unlocated.
 """
 
 from __future__ import annotations

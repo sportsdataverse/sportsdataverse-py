@@ -1,12 +1,12 @@
 """Runtime for the generated EASL wrappers (East Asia Super League, via an UNOFFICIAL third-party sync server).
 
 **Unofficial intermediary.** ``https://easl.joshricha.com/api/v1`` is an Express server run by an individual. It is not
-EASL's and not Sportradar's: it mirrors Sportradar DataCore (organisation ``b1e0z``) into SQLite and serves it keyless.
+EASL's and not Sportradar's: it mirrors Sportradar DataCore (organization ``b1e0z``) into SQLite and serves it keyless.
 It can change or vanish without notice, and a first-party DataCore feed needs credentials this package does not have.
 
 Every request goes through the shared :data:`sportsdataverse.basketball.basketball_runtime.SESSION`, which waits at
 least one second before **every** attempt, retries included (the server advertises ``RateLimit: "100-in-1sec"``; one
-request a second is far below it), and ``dl_utils.download`` honours ``Retry-After`` on 429 and 503. The host serves no
+request a second is far below it), and ``dl_utils.download`` honors ``Retry-After`` on 429 and 503. The host serves no
 ``robots.txt`` (404) and states no terms. No key, cookie or proxy is needed.
 
 What the live server does (probed 2026-10-12):
@@ -53,7 +53,7 @@ __all__: list = []
 
 BASE = "https://easl.joshricha.com/api/v1"
 
-#: DataCore organisation id of the EASL on every season, team and player row.
+#: DataCore organization id of the EASL on every season, team and player row.
 ORG = "b1e0z"
 
 #: 500 is the server's answer for an unknown fixtureId: deterministic, never retried.

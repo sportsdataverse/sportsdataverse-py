@@ -1,4 +1,4 @@
-"""Live-game (in-progress payload) behaviour of the Shield parser.
+"""Live-game (in-progress payload) behavior of the Shield parser.
 
 Fixtures are real captures — an INGAME Q2 snapshot with an open drive, the PREGAME
 1-play shell, and the 2024 wk1 final (see ``tests/fixtures/nfl_shield/README.md``).
@@ -66,7 +66,7 @@ def test_no_null_posteam_on_any_live_scrimmage_play(live_df: pl.DataFrame):
 
 def test_open_drive_dropped_without_the_fix(ingame: dict):
     """Mutation guard: with the open drive's synthetic end removed (the pre-fix
-    behaviour — drives lacking ``endedPlaySequenceNumber`` were skipped), the
+    behavior — drives lacking ``endedPlaySequenceNumber`` were skipped), the
     current drive's plays lose possession again."""
     mutated = json.loads(json.dumps(ingame))
     mutated["driveChart"]["drives"] = [
@@ -286,7 +286,7 @@ def test_provisional_is_never_null(ingame: dict):
 # --------------------------------------------------------------------------- prefix invariant
 # Columns that are EXPECTED to differ between two snapshots of the same game: the
 # game-outcome columns (null until FINAL by design), the two snapshot-describing
-# columns, and every aggregate that summarises a drive or series which had not
+# columns, and every aggregate that summarizes a drive or series which had not
 # finished on the earlier snapshot. ``fixed_drive`` and ``series`` themselves are NOT
 # excluded — they are asserted stable.
 _SNAPSHOT_SCOPED = {

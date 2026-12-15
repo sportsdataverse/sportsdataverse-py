@@ -89,7 +89,7 @@ vtb_infobasket_box_score:
   goal1: Free throws made. The wire's null is 0 here (null counts are filled).
   goal2: 2-point field goals made. The wire's null is 0 here (null counts are filled).
   goal3: 3-point field goals made. The wire's null is 0 here (null counts are filled).
-  height: Height in centimetres.
+  height: Height in centimeters.
   is_captain: 1 for the team captain, else 0.
   is_home: True for team 1, the team listed first (team A, the home side in the calendar);
     the body has no explicit home flag (unverified).
@@ -110,7 +110,7 @@ vtb_infobasket_box_score:
     sends none.'
   points: Points. The wire's null is 0 here (null counts are filled).
   pos_id: 'Position code: players 1 point guard, 2 shooting guard, 3 small forward,
-    4 power forward, 5 centre; coaches 1000 head coach, 1001 assistant; officials
+    4 power forward, 5 center; coaches 1000 head coach, 1001 assistant; officials
     101-103 referees, 104 commissioner, 111-123 table officials (exact roles unverified).'
   rank_en: Sporting title, English; empty or null in the samples.
   rank_ru: Sporting title, Russian; empty or null in the samples.
@@ -204,7 +204,7 @@ vtb_infobasket_coach:
   person_first_name_en: First name, English.
   person_first_name_ru: First name, Russian.
   person_gender: 'Person gender: 1 on every sampled (male) person.'
-  person_height: Height in centimetres.
+  person_height: Height in centimeters.
   person_id: 'Infobasket person id (PersonID): one person (player, coach or official)
     across clubs and seasons. Joins to /Widget/PlayerPage/{personId} (players) and
     /Widget/CoachPage/{personId} (coaches). The scope check compares it with the request.'
@@ -410,9 +410,9 @@ vtb_infobasket_pbp:
   play_type: English label of play_type_id from the site widget's table (null for
     a code the table lacks).
   play_type_id: Play type code (see play_type; the full table is in vtb-returns.md).
-  play_x: Shot x in decimetres across the court, -75..75, origin at the basket centre
+  play_x: Shot x in decimeters across the court, -75..75, origin at the basket center
     (orientation from the renderer, unverified).
-  play_y: Shot y in decimetres from the basket toward midcourt (about -16 baseline,
+  play_y: Shot y in decimeters from the basket toward midcourt (about -16 baseline,
     124 midcourt).
   play_zone: 'Court zone code of a shot: 1-3 count as paint in the site''s widget,
     3-pointers sit in zones 7-12; the full map is unverified.'
@@ -427,11 +427,11 @@ vtb_infobasket_pbp:
 vtb_infobasket_player:
   birth_date: 'Birth date (ISO 8601 date) of a player: public bio, kept; coaches''
     and officials'' birth data is never output.'
-  is_naturalized: True for naturalised players.
+  is_naturalized: True for naturalized players.
   person_first_name_en: First name, English.
   person_first_name_ru: First name, Russian.
   person_gender: 'Person gender: 1 on every sampled (male) person.'
-  person_height: Height in centimetres.
+  person_height: Height in centimeters.
   person_id: 'Infobasket PersonID: one person across clubs and seasons; players, coaches
     and officials share the space.'
   person_last_name_en: Last name, English.
@@ -733,7 +733,7 @@ vtb_infobasket_roster:
     IOC alpha-3 in some (''BLR'').'
   country_name: Nationality, English country name.
   display_number: Shirt number as displayed ('0' and '00' differ).
-  height: Height in centimetres.
+  height: Height in centimeters.
   is_active: True while the person is on the current roster.
   is_captain: 1 for the team captain, else 0.
   nationality_code: Nationality, ISO 3166 alpha-2.
@@ -749,7 +749,7 @@ vtb_infobasket_roster:
   person_last_name_ru: Last name, Russian.
   player_number: Shirt number as an integer (-1 when none).
   pos_id: 'Position code: players 1 point guard, 2 shooting guard, 3 small forward,
-    4 power forward, 5 centre; coaches 1000 head coach, 1001 assistant; officials
+    4 power forward, 5 center; coaches 1000 head coach, 1001 assistant; officials
     101-103 referees, 104 commissioner, 111-123 table officials (exact roles unverified).'
   position: 'Playing position: a record (PlayerPage) or its English name (TeamRoster).'
   rank: 'Unobserved: the roster sends an empty string for every player and coach (null
@@ -852,8 +852,8 @@ vtb_infobasket_team:
   team_short_name_ru: Club short name, Russian.
   team_status: Club record status (1 active).
   team_type: 'Team type code: 1 on the club record.'
-  team_uniform1: First uniform colour code.
-  team_uniform2: Second uniform colour code.
+  team_uniform1: First uniform color code.
+  team_uniform2: Second uniform color code.
 vtb_infobasket_team_box_score:
   assist: Assists. The wire's null is 0 here (null counts are filled).
   blocks: Blocked shots. The wire's null is 0 here (null counts are filled).
@@ -1073,7 +1073,7 @@ vtb_infobasket_team_player_stats:
   goal23: Field goals (2 + 3 points) made. The wire's null is 0 here (null counts
     are filled).
   goal3: 3-point field goals made. The wire's null is 0 here (null counts are filled).
-  height: Height in centimetres.
+  height: Height in centimeters.
   in_game_count: Games actually played (on the court).
   is_active: True while the person is on the current roster.
   kpi: Efficiency index (KPI, the platform's 'КПИ'); formula unverified.
@@ -1504,7 +1504,7 @@ vtb_infobasket_team_stats_players:
   goal23: Field goals (2 + 3 points) made. The wire's null is 0 here (null counts
     are filled).
   goal3: 3-point field goals made. The wire's null is 0 here (null counts are filled).
-  height: Height in centimetres.
+  height: Height in centimeters.
   in_game_count: Games actually played (on the court).
   is_active: True while the person is on the current roster.
   kpi: Efficiency index (KPI, the platform's 'КПИ'); formula unverified.
@@ -1570,7 +1570,7 @@ vtb_league_matches:
   away_q4: Points of the away team in period 4.
   away_region_name_en: Region or city of the away team in English.
   away_region_name_ru: Region or city of the away team in Russian.
-  away_score: Final points of the away team (an integer; 0 for a cancelled match).
+  away_score: Final points of the away team (an integer; 0 for a canceled match).
   away_team_code_en: The away team's short code in English.
   away_team_code_ru: The away team's short code in Russian.
   away_team_id: Infobasket TeamID of the away team.
@@ -1587,7 +1587,7 @@ vtb_league_matches:
   home_q4: Points of the home team in period 4.
   home_region_name_en: Region or city of the home team in English.
   home_region_name_ru: Region or city of the home team in Russian.
-  home_score: Final points of the home team (an integer; 0 for a cancelled match).
+  home_score: Final points of the home team (an integer; 0 for a canceled match).
   home_team_code_en: The home team's short code in English.
   home_team_code_ru: The home team's short code in Russian.
   home_team_id: Infobasket TeamID of the home team.

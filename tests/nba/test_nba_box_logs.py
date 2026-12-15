@@ -239,7 +239,7 @@ def test_player_identity_empty_and_missing_columns_give_typed_frame():
 def test_player_identity_primary_team_does_not_depend_on_group_order():
     """The primary pick and the `teams` order must come from an explicit sort, not
     from group_by happening to preserve a prior one -- polars only guarantees that
-    with maintain_order, so relying on it is undocumented behaviour that holds
+    with maintain_order, so relying on it is undocumented behavior that holds
     until it doesn't."""
     import polars as pl
 

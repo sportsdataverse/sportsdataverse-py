@@ -16,7 +16,7 @@
 # polarity       higher | lower, from the offense / player perspective
 #                (cfbfastR-cfb-data team_summaries rank directions)
 # family         efficiency | explosiveness | volume | tendency | situational | drive | adjusted
-#                (consumers do not colour ``tendency``: style, not quality)
+#                (consumers do not color ``tendency``: style, not quality)
 # qualifier      dropbacks | carries | targets | null -- the denominator a
 #                phase-bound metric is measured against
 # glossary_slug  the web glossary anchor, or null until one exists
@@ -404,7 +404,7 @@
   glossary_slug: null
   variants: {}
 
-# --- tendency (style, not quality: never coloured) ------------------------
+# --- tendency (style, not quality: never colored) ------------------------
 - key: passrate
   label: Pass %
   short: Pass %

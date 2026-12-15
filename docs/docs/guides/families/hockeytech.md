@@ -83,18 +83,18 @@ body) raises `AssetFetchError`.
 ## The 600 x 300 canvas
 
 Every league reports shot and event locations in `x_coord` / `y_coord` on one
-canvas: 600 by 300, origin at the top left, centre ice at (300, 150). The feed puts
+canvas: 600 by 300, origin at the top left, center ice at (300, 150). The feed puts
 the home team's attack toward x = 0 and the visitor's toward x = 600 in every period.
 There is no other canvas, whatever the league.
 
 The play-by-play also carries derived frames, ported from fastRhockey's
-`pwhl_pbp`, all rotations of a centre-origin frame in feet (x from -100 to 100, y
+`pwhl_pbp`, all rotations of a center-origin frame in feet (x from -100 to 100, y
 from -42.5 to 42.5):
 
 | Columns | Frame |
 |---|---|
 | `x_coord_original`, `y_coord_original` | the raw canvas |
-| `x_coord_neutral`, `y_coord_neutral` | the canvas with centre ice at (0, 0) |
+| `x_coord_neutral`, `y_coord_neutral` | the canvas with center ice at (0, 0) |
 | `x_coord_fixed`, `y_coord_fixed` | feet, home team shooting right |
 | `x_coord_right`, `y_coord_right` | feet, every team shooting right |
 | `x_coord_vertical`, `y_coord_vertical` | feet, every team shooting up |

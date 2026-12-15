@@ -88,8 +88,8 @@ _EPA = {
     # scored (task 2.20 cleared td_play); the overlay still scored the receiver's touchdown: EPA 5.134 / 5.748.
     ("td_flag_residuals/summary_401671715.json.gz", 401671715, 2262): (0.926, 0.32),
     ("td_flag_residuals/summary_401671715.json.gz", 401671715, 4728): (1.419, 0.40),
-    # R856-1: a defence-typed score that did not stand. D.Hixon's 73-yard "Punt Return Touchdown" was nullified by
-    # holding (td_play false); without td_stood on def_score the punting offence took the receiver's -6.92: EPA
+    # R856-1: a defense-typed score that did not stand. D.Hixon's 73-yard "Punt Return Touchdown" was nullified by
+    # holding (td_play false); without td_stood on def_score the punting offense took the receiver's -6.92: EPA
     # -5.833. The punt end state (EX-2.19-a, task 2.24: the receiver's next snap, not ESPN's end yard line) took
     # it from 0.321 to -1.825; the 0.14 ceiling is the remaining error rounded up (it was 2.02 before 2.24).
     (_era(281109021), 281109021, 3307): (-1.690, 0.14),
@@ -280,7 +280,7 @@ def test_scored_safety_typed_a_blocked_punt():
 
 # Task 2.28: the untyped-safety read needs both signals and a free kick. Each row has one without the rest and is not a
 # safety (nflverse safety 0): a try before a kickoff from the 20 (a 15-yard foul enforced on it) with no 2-point rise;
-# ESPN books 2 points for the defence on a snap the offence follows with a snap from its own 20 (no kick); and, a row
+# ESPN books 2 points for the defense on a snap the offense follows with a snap from its own 20 (no kick); and, a row
 # early, on the snap before B.Moorman's intentional safety (996, ESPN "Safety"), which starts at the BUF 24, not the 20.
 _NOT_SAFETIES = {
     ("td_flag_residuals/summary_311218002.json.gz", 311218002, 4196): "Extra Point Good",
@@ -337,7 +337,7 @@ def test_pre_2009_return_touchdown_reads_its_try_past_a_stoppage():
 
 # R975-2: on a frame whose safety column is not NFLPlayProcess's Boolean flag (nflverse's is Float64) the -2 overlay
 # keys on the text. 291122008/3158 is a scored "Safety" whose text says so; without the fallback it would take the
-# defence-touchdown -6.92.
+# defense-touchdown -6.92.
 @pytest.mark.parametrize("safety_dtype", [pl.Float64, None], ids=["float", "absent"])
 def test_safety_overlay_falls_back_to_the_text(safety_dtype):
     game = _plays("try_endings/summary_291122008.json.gz", 291122008)
@@ -347,7 +347,7 @@ def test_safety_overlay_falls_back_to_the_text(safety_dtype):
 
 
 # Task 2.28: a safety ESPN scored and typed "Safety", but whose text never says "safety" (blank on most pre-2009 rows).
-# The -2 overlay keyed on the text, so the row fell through to the defence-touchdown -6.92: 281012016/923 (2008, "Dan
+# The -2 overlay keyed on the text, so the row fell through to the defense-touchdown -6.92: 281012016/923 (2008, "Dan
 # Orlovsky tackled in end zone by Jared Allen.") had EPA -4.576, nflverse 0.230; read from the safety flag, 0.344. ESPN
 # also types a free kick "Safety" without scoring it (271223008/764, nflverse a kickoff, safety 0): not a safety.
 def test_scored_safety_whose_text_does_not_say_so():

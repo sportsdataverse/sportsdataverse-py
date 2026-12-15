@@ -7,11 +7,11 @@ third-party VORP is read.
 **Team anchoring.** Each rating is re-anchored to the team, the way BPM 2.0 anchors its box
 score: within a team-season, a player's rating minus his team's possession-weighted mean, plus
 the team's net rating per 100 divided by 5. Over the season the team's possession-weighted mean
-rating is then its net rating / 5 (before the league centring, which shifts every team alike), so
+rating is then its net rating / 5 (before the league centering, which shifts every team alike), so
 a team's points above average are exactly its point margin, whatever offset the
 source carries (in releases fit before sportsdataverse-py #1137 ``o_adj_rapm`` / ``d_adj_rapm`` sit about
 +11 / -11 and the ``adj_rapm`` sum is off by about +1). A traded player is anchored on each team for the possessions he played there. The
-ratings are then centred on the league: their possession-weighted mean is 0 each season. A
+ratings are then centered on the league: their possession-weighted mean is 0 each season. A
 player missing a rating (null, NaN or infinite) is his team's average on that team.
 
 **Value.** With ``R`` the league's replacement level and ``poss`` his possessions:
@@ -23,7 +23,7 @@ player missing a rating (null, NaN or infinite) is his team's average on that te
 
 ``R`` (:data:`REPLACEMENT_LEVEL`) and ``pts_per_win`` (:data:`PTS_PER_WIN`) are per league,
 fitted by ``tools/fit_player_war.py`` on train seasons and frozen. A replacement-level player
-has ``war == 0``. Because the ratings are centred, a season's ``sum(war)`` is
+has ``war == 0``. Because the ratings are centered, a season's ``sum(war)`` is
 ``-R * sum(poss) / 100 / pts_per_win``: the league's wins minus the wins of a team of
 replacement players (:func:`replacement_win_pct`).
 
@@ -45,7 +45,7 @@ season, team id), and seasons run one at a time, so an interval does not depend 
 in the call; Monte Carlo error at 1000 replicates is about 3% of the width (measured 2026-11-05
 on the 2024-25 NBA test fixture, seed 0 against seed 1: median 0.017 wins, at most 0.25). Coverage is not checked. Each replicate recomputes his possessions, the team's net rating
 (in college: the adjusted rating plus the replicate's change in the raw one), the team anchoring
-and the league centring, holding the source ratings and ``R`` fixed. It is the sampling
+and the league centering, holding the source ratings and ``R`` fixed. It is the sampling
 uncertainty of the team side and the playing time, not of the source ratings themselves: the pro
 rows carry ``war_bpm`` / ``war_rapm`` / ``war_boban`` beside the mean, and their spread is that
 model uncertainty. College has one source, so box BPM's own sampling error is in no column.
@@ -285,7 +285,7 @@ def repair_bpm_team_constant(ratings: pl.DataFrame, net: pl.DataFrame) -> pl.Dat
     constant goes to ``obpm`` only, which leaves ``dbpm`` raw and positive for nearly every
     regular-season player (releases fit before
     sportsdataverse-py #1148; ``nba_bpm`` now applies the BPM 2.0 constants itself). This
-    re-centres ``bpm`` on its team as listed in the release; it is idempotent, so on a rebuilt
+    re-centers ``bpm`` on its team as listed in the release; it is idempotent, so on a rebuilt
     release it moves ``bpm`` only by the gap between the possession and box net ratings.
     ``obpm`` / ``dbpm`` are not used.
 
@@ -306,7 +306,7 @@ def repair_bpm_team_constant(ratings: pl.DataFrame, net: pl.DataFrame) -> pl.Dat
 
 
 def _anchor(stints: pl.DataFrame, net: pl.DataFrame, sources: list[str]) -> pl.DataFrame:
-    """Team-anchor every source on each stint, then centre it on the league (possession-weighted)."""
+    """Team-anchor every source on each stint, then center it on the league (possession-weighted)."""
     keys = ["season", "team_id"]
     assert all(stints.schema[k] == net.schema[k] for k in keys), "key dtypes differ between stints and net"
     # a NaN or infinite rating would make its team's and season's means non-finite: treat it as missing
@@ -429,7 +429,7 @@ def war_interval(
 
     Each replicate draws, for every team-season, as many of its games as it played, with
     replacement, and recomputes :func:`player_war`'s WAR from them (possessions, team net rating,
-    anchoring, centring; the source ratings and ``R`` held fixed). Seasons run one at a time.
+    anchoring, centering; the source ratings and ``R`` held fixed). Seasons run one at a time.
 
     Returns:
         ``season``, ``player_id``, ``war_lo`` and ``war_hi`` (the 5th and 95th percentiles).
@@ -479,7 +479,7 @@ def player_war(
             (on-court possessions with that team) and one column per name in ``sources`` (the
             player's season rating per 100, null when he has none).
         net: One row per ``(season, team_id)`` with ``net``: the team's net rating per 100 the
-            ratings are anchored to (actual in the pros, D1-centred adjusted in college).
+            ratings are anchored to (actual in the pros, D1-centered adjusted in college).
         league: ``"nba"``, ``"wnba"``, ``"mbb"`` or ``"wbb"`` (picks the fitted constants).
         sources: The rating columns; ``rating`` / ``war`` are their mean.
         team_games: The games behind ``net`` (:func:`season_rows`), for the interval.

@@ -17,7 +17,7 @@ on:
         required: false
         default: "true"
 
-# Main runs never cancel each other (as in quality.yml): with a 1-1.5 h suite, cancelling on
+# Main runs never cancel each other (as in quality.yml): with a 1-1.5 h suite, canceling on
 # every merge meant 17 of 40 main runs never finished. GitHub keeps one running and one pending
 # run per group, so main still runs at most one live suite at a time. Other refs (a dispatch
 # from a branch) cancel their predecessor.
@@ -57,7 +57,7 @@ jobs:
           SDV_PY_HTTP_TIMEOUT: "15"
         # -W default: warnings report here rather than fail; the PR jobs enforce pytest.ini's `error`.
         # A command-line -W outranks pytest.ini's filterwarnings, so the two known kloppy notices
-        # (its unclosed spool buffer, see pytest.ini, and its StatsBomb licence notice) are re-ignored after it.
+        # (its unclosed spool buffer, see pytest.ini, and its StatsBomb license notice) are re-ignored after it.
         # --durations=50 names the slow tests (the 59%-69% stretch takes half the run); -n auto stays, since
         # more workers risks the memory pressure suspected in two runner shutdowns.
         run: uv run --frozen pytest -n auto --dist loadgroup --maxfail=10 --durations=50 -W default -W "ignore:Unclosed file <kloppy.infra.io.buffered_stream.BufferedStream:ResourceWarning" -W "ignore::UserWarning:kloppy._providers.statsbomb" --cov=sportsdataverse --cov-report=term-missing:skip-covered

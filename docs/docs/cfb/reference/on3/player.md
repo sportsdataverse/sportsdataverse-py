@@ -41,7 +41,7 @@ Player all rankings.
 | `stars` | Int64 | Star rating (2-5). |
 | `five_star_plus` | Boolean | Whether On3 designates the player a Five-Star Plus+ prospect. |
 | `nearly_five_star_plus` | Boolean | On3 flag that the player narrowly missed the Five-Star Plus+ designation. |
-| `change_1` | String | Direction of the rating change since the previous update (e.g. Increase); the numeric suffix is a json_normalize de-duplication artefact. |
+| `change_1` | String | Direction of the rating change since the previous update (e.g. Increase); the numeric suffix is a json_normalize de-duplication artifact. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -268,8 +268,8 @@ Player person rankings.
 | `ranking_sport_key_2` | Int64 | On3 numeric key of the sport the ranking is in (json_normalize de-duplication suffix). |
 | `ranking_sport_name` | String | Name of the sport the ranking is in (e.g. Football). |
 | `ranking_year` | Int64 | Ranking cycle year. |
-| `change_38` | String | Direction of the On3 rating change since the previous update (e.g. Increase); the numeric suffix is a json_normalize de-duplication artefact. |
-| `consensus_change_41` | String | Direction of the consensus rating change since the previous update (e.g. Increase); the numeric suffix is a json_normalize de-duplication artefact. |
+| `change_38` | String | Direction of the On3 rating change since the previous update (e.g. Increase); the numeric suffix is a json_normalize de-duplication artifact. |
+| `consensus_change_41` | String | Direction of the consensus rating change since the previous update (e.g. Increase); the numeric suffix is a json_normalize de-duplication artifact. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 

@@ -50,7 +50,7 @@ def test_atomic_write_success_leaves_only_the_json(tmp_path):
     assert _captured_ids(tmp_path) == {401}
 
 
-# --- B-L4: ESPN's own error body is recognised -------------------------------------------------
+# --- B-L4: ESPN's own error body is recognized -------------------------------------------------
 
 
 @pytest.mark.parametrize(

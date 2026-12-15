@@ -96,7 +96,7 @@ Game information of a final game: venue, times, referees, links and the Japanese
 | `cs_url` | String | Cable/satellite (CS) broadcast URL; empty string in every sample. |
 | `ground_url` | String | Terrestrial-TV broadcast URL; empty string in every sample. |
 | `other_url` | String | Other broadcast URL; empty string in every sample. |
-| `cancel_flg` | Int64 | Cancelled flag: 1 = cancelled, 0 = not. |
+| `cancel_flg` | Int64 | Canceled flag: 1 = canceled, 0 = not. |
 | `delay_flg` | Int64 | Postponed flag: 1 = postponed, 0 = not. |
 | `game_status` | String | Game state: 'fixed' = final (confirmed result), 'scheduled' = not played yet (seen on 26-27 games); the site's JS also handles 'live', 'canceled' and 'delayed'. The capture banks only 'fixed' games. |
 | `box_flg` | Int64 | Box-score flag (integer). 1 on every sampled game, scheduled ones included, so it does NOT prove a box score exists. |

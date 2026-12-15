@@ -20,7 +20,7 @@ the API sends ``2`` for a rate of 2.0.
 * ``team_id``: one per team PER COMPETITION (Germany is 279569 at the 2023 World Cup and 281545 at
   Paris 2024). Join across seasons on ``organisation_id``.
 * ``organisation_id``: the stable federation or club (64 = Germany). The game page's ``T_<id>`` and
-  the play-by-play ``oId`` are organisation ids, not team ids.
+  the play-by-play ``oId`` are organization ids, not team ids.
 * ``game_id`` (global), ``competition_id`` (one per edition), ``competition_marketing_name_id`` (one
   per competition family), ``round_id`` and ``venue_id`` (separate tables).
 """

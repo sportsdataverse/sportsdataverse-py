@@ -52,6 +52,6 @@ def test_a_charted_game_without_a_week_still_runs_the_models(pipeline, monkeypat
 
     assert game["week"] is None
     assert len(game["plays"]) > 100
-    if pipeline == "run_processing_pipeline":  # set on the modelled path alone
+    if pipeline == "run_processing_pipeline":  # set on the modeled path alone
         assert proc.plays_frame.schema["week"] == pl.Int32
         assert proc.plays_frame["nflverse_game_id"].is_null().all()

@@ -10,7 +10,7 @@ Run live::
 The live-gating mechanism is shared with the rest of the test suite —
 ``skip_if_no_live`` is defined once in :mod:`tests.conftest` and applied
 as the module-level ``pytestmark`` here so every test in this file
-inherits the skip-if-no-live behaviour.
+inherits the skip-if-no-live behavior.
 """
 
 from __future__ import annotations

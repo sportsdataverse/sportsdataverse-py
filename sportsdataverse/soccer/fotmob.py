@@ -64,7 +64,7 @@ def fotmob_all_leagues(
 
         See Also:
             * `FotMob`_ - the site these routes render; unofficial JSON, keyless as of 2026-10-05
-            * `iamglitch404/fotmob`_ - community route catalogue the capture set was seeded from
+            * `iamglitch404/fotmob`_ - community route catalog the capture set was seeded from
 
         .. _FotMob: https://www.fotmob.com/
         .. _iamglitch404/fotmob: https://github.com/iamglitch404/fotmob
@@ -114,7 +114,7 @@ def fotmob_audio_matches(
 
         See Also:
             * `FotMob`_ - the site these routes render; unofficial JSON, keyless as of 2026-10-05
-            * `iamglitch404/fotmob`_ - community route catalogue the capture set was seeded from
+            * `iamglitch404/fotmob`_ - community route catalog the capture set was seeded from
 
         .. _FotMob: https://www.fotmob.com/
         .. _iamglitch404/fotmob: https://github.com/iamglitch404/fotmob
@@ -172,7 +172,7 @@ def fotmob_leagues(
 
         See Also:
             * `FotMob`_ - the site these routes render; unofficial JSON, keyless as of 2026-10-05
-            * `iamglitch404/fotmob`_ - community route catalogue the capture set was seeded from
+            * `iamglitch404/fotmob`_ - community route catalog the capture set was seeded from
 
         .. _FotMob: https://www.fotmob.com/
         .. _iamglitch404/fotmob: https://github.com/iamglitch404/fotmob
@@ -229,7 +229,7 @@ def fotmob_match_details(
 
         See Also:
             * `FotMob`_ - the site these routes render; unofficial JSON, keyless as of 2026-10-05
-            * `iamglitch404/fotmob`_ - community route catalogue the capture set was seeded from
+            * `iamglitch404/fotmob`_ - community route catalog the capture set was seeded from
 
         .. _FotMob: https://www.fotmob.com/
         .. _iamglitch404/fotmob: https://github.com/iamglitch404/fotmob
@@ -285,7 +285,7 @@ def fotmob_matches(
 
         See Also:
             * `FotMob`_ - the site these routes render; unofficial JSON, keyless as of 2026-10-05
-            * `iamglitch404/fotmob`_ - community route catalogue the capture set was seeded from
+            * `iamglitch404/fotmob`_ - community route catalog the capture set was seeded from
 
         .. _FotMob: https://www.fotmob.com/
         .. _iamglitch404/fotmob: https://github.com/iamglitch404/fotmob
@@ -340,7 +340,7 @@ def fotmob_player_data(
 
         See Also:
             * `FotMob`_ - the site these routes render; unofficial JSON, keyless as of 2026-10-05
-            * `iamglitch404/fotmob`_ - community route catalogue the capture set was seeded from
+            * `iamglitch404/fotmob`_ - community route catalog the capture set was seeded from
 
         .. _FotMob: https://www.fotmob.com/
         .. _iamglitch404/fotmob: https://github.com/iamglitch404/fotmob
@@ -396,7 +396,7 @@ def fotmob_search_suggest(
 
         See Also:
             * `FotMob`_ - the site these routes render; unofficial JSON, keyless as of 2026-10-05
-            * `iamglitch404/fotmob`_ - community route catalogue the capture set was seeded from
+            * `iamglitch404/fotmob`_ - community route catalog the capture set was seeded from
 
         .. _FotMob: https://www.fotmob.com/
         .. _iamglitch404/fotmob: https://github.com/iamglitch404/fotmob
@@ -451,7 +451,7 @@ def fotmob_table(
 
         See Also:
             * `FotMob`_ - the site these routes render; unofficial JSON, keyless as of 2026-10-05
-            * `iamglitch404/fotmob`_ - community route catalogue the capture set was seeded from
+            * `iamglitch404/fotmob`_ - community route catalog the capture set was seeded from
 
         .. _FotMob: https://www.fotmob.com/
         .. _iamglitch404/fotmob: https://github.com/iamglitch404/fotmob
@@ -511,7 +511,7 @@ def fotmob_teams(
 
         See Also:
             * `FotMob`_ - the site these routes render; unofficial JSON, keyless as of 2026-10-05
-            * `iamglitch404/fotmob`_ - community route catalogue the capture set was seeded from
+            * `iamglitch404/fotmob`_ - community route catalog the capture set was seeded from
 
         .. _FotMob: https://www.fotmob.com/
         .. _iamglitch404/fotmob: https://github.com/iamglitch404/fotmob
@@ -572,7 +572,7 @@ def fotmob_tlnews(
 
         See Also:
             * `FotMob`_ - the site these routes render; unofficial JSON, keyless as of 2026-10-05
-            * `iamglitch404/fotmob`_ - community route catalogue the capture set was seeded from
+            * `iamglitch404/fotmob`_ - community route catalog the capture set was seeded from
 
         .. _FotMob: https://www.fotmob.com/
         .. _iamglitch404/fotmob: https://github.com/iamglitch404/fotmob
@@ -626,7 +626,7 @@ def fotmob_top_transfers(
 
         See Also:
             * `FotMob`_ - the site these routes render; unofficial JSON, keyless as of 2026-10-05
-            * `iamglitch404/fotmob`_ - community route catalogue the capture set was seeded from
+            * `iamglitch404/fotmob`_ - community route catalog the capture set was seeded from
 
         .. _FotMob: https://www.fotmob.com/
         .. _iamglitch404/fotmob: https://github.com/iamglitch404/fotmob
@@ -680,7 +680,7 @@ def fotmob_totw_rounds(
 
         See Also:
             * `FotMob`_ - the site these routes render; unofficial JSON, keyless as of 2026-10-05
-            * `iamglitch404/fotmob`_ - community route catalogue the capture set was seeded from
+            * `iamglitch404/fotmob`_ - community route catalog the capture set was seeded from
 
         .. _FotMob: https://www.fotmob.com/
         .. _iamglitch404/fotmob: https://github.com/iamglitch404/fotmob
@@ -735,7 +735,7 @@ def fotmob_trending_news(
 
         See Also:
             * `FotMob`_ - the site these routes render; unofficial JSON, keyless as of 2026-10-05
-            * `iamglitch404/fotmob`_ - community route catalogue the capture set was seeded from
+            * `iamglitch404/fotmob`_ - community route catalog the capture set was seeded from
 
         .. _FotMob: https://www.fotmob.com/
         .. _iamglitch404/fotmob: https://github.com/iamglitch404/fotmob
@@ -789,7 +789,7 @@ def fotmob_tvlistings(
 
         See Also:
             * `FotMob`_ - the site these routes render; unofficial JSON, keyless as of 2026-10-05
-            * `iamglitch404/fotmob`_ - community route catalogue the capture set was seeded from
+            * `iamglitch404/fotmob`_ - community route catalog the capture set was seeded from
 
         .. _FotMob: https://www.fotmob.com/
         .. _iamglitch404/fotmob: https://github.com/iamglitch404/fotmob

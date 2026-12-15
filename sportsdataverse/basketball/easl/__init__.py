@@ -1,7 +1,7 @@
 """East Asia Super League wrappers (codegen flat-API family ``easl``), read through an UNOFFICIAL third-party proxy.
 
 WARNING: the data comes from ``easl.joshricha.com/api/v1``, an Express server run by an individual that mirrors
-Sportradar DataCore (organisation ``b1e0z``) into SQLite. It is not EASL's and not Sportradar's, it can change or vanish
+Sportradar DataCore (organization ``b1e0z``) into SQLite. It is not EASL's and not Sportradar's, it can change or vanish
 without notice, and a first-party DataCore feed needs credentials this package does not have.
 
 The league has four editions here (2023-24 to 2026-27). Seasons are END years (2026 = EASL 25-26); ``season=None`` is

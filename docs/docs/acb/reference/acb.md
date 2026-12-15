@@ -9,13 +9,13 @@ toc_max_heading_level: 2
 
 `sportsdataverse.basketball.acb` — 45 endpoints.
 
-> **Note:** Legal notice (the aviso legal of acb.com, read 2026-10-12): ACEB, S.A.U. claims intellectual property in the site's databases (the EU sui generis database right) among its other content. It authorises viewing and private copies for personal or journalistic use with the source credited, and requires prior express consent for distribution, reproduction or public communication. These wrappers fetch on the user's behalf; a published data release or a hosted mirror needs the owner's decision first. robots.txt allows the paths.
+> **Note:** Legal notice (the aviso legal of acb.com, read 2026-10-12): ACEB, S.A.U. claims intellectual property in the site's databases (the EU sui generis database right) among its other content. It authorizes viewing and private copies for personal or journalistic use with the source credited, and requires prior express consent for distribution, reproduction or public communication. These wrappers fetch on the user's behalf; a published data release or a hosted mirror needs the owner's decision first. robots.txt allows the paths.
 
 > **Note:** Unofficial and unsupported: api2.acb.com is the .NET API behind acb.com and live.acb.com, not a documented public API. It needs the header `X-APIKEY`, a public key shipped in acb.com's bundle: `acb_runtime` sends the documented value (`$ACB_API_KEY` overrides it), re-reads the live bundle once on a 401, and never prints the key.
 
 > **Note:** Seasons: the API keys a season by `editionId` = season START year - 1935 (91 = 2026-27, 48 = 1983-84, the first). The wrappers take `season`, the END year (2027 = 2026-27), and `acb_runtime` sends `editionId = season - 1936`. A route that omits `season` serves the current edition. `team_id` is a season-team entry (new every season); `club_id` is the stable club.
 
-> **Note:** Coverage: box scores from 1983-84 (old seasons carry only the whole-game period, quarter 0); play-by-play and shots from 2016-17 (earlier games answer empty lists, which raise NoDataError). Shot coordinates come in two systems, split by match id: millimetres from the attacked basket from 2020-21 (`coord_system` mm), a 0-100 full-court percent grid before (grid). A game that is not finished (`matchFinished` false) raises AssetFetchError for the routes that report it.
+> **Note:** Coverage: box scores from 1983-84 (old seasons carry only the whole-game period, quarter 0); play-by-play and shots from 2016-17 (earlier games answer empty lists, which raise NoDataError). Shot coordinates come in two systems, split by match id: millimeters from the attacked basket from 2020-21 (`coord_system` mm), a 0-100 full-court percent grid before (grid). A game that is not finished (`matchFinished` false) raises AssetFetchError for the routes that report it.
 
 **See also** (this API family):
 

@@ -35,6 +35,6 @@ block is flattened by its own
 decided by the payload. A key absent from every entry in one block silently
 drops that column from that block only, and `how="vertical"` then raises.
 `test_calendar_concat.py` reproduces exactly that by deleting one optional key
-from one block of the captured payload — a labelled mutation of real data, not
+from one block of the captured payload — a labeled mutation of real data, not
 a captured drift. The move to `diagonal_relaxed` is therefore **defensive
 hardening, not a fix for an observed failure**.

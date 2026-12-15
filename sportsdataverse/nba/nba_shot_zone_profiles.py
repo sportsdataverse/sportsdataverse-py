@@ -36,7 +36,7 @@ __all__ = ["nba_player_shot_zones", "nba_team_shot_zones"]
 _LEVEL = {"00": "nba", "10": "wnba"}
 #: Regular-season game ids: ``002...`` NBA, ``102...`` WNBA.
 _REGULAR = {"00": "002", "10": "102"}
-#: The last WNBA season with hoop-centre placeholder attempts.
+#: The last WNBA season with hoop-center placeholder attempts.
 WNBA_PLACEHOLDER_THROUGH = 2010
 #: The WNBA keeps the corner band test alone (see the module docstring).
 _CORNER_MIN_ABS_X = {"00": 220.0, "10": 0.0}

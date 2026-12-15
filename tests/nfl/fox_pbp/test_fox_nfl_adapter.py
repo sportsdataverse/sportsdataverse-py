@@ -708,4 +708,4 @@ def test_a_lost_fumble_with_no_next_snap_ends_with_the_recovering_side():
     assert (end["team"]["id"], end["down"], end["distance"], end["yardsToEndzone"]) == ("26", 1, 10, 18)
     assert _trailing_end({**play, "_end_pos": None}, ids, "home")["yardsToEndzone"] == 28  # no events: the snap spot
     assert _trailing_end({**play, "_no_handover": True}, ids, "home")["team"]["id"] == "22"  # No Play / safety
-    assert _trailing_end({**play, "_recovered_by": "away"}, ids, "home")["team"]["id"] == "22"  # the offence's own
+    assert _trailing_end({**play, "_recovered_by": "away"}, ids, "home")["team"]["id"] == "22"  # the offense's own

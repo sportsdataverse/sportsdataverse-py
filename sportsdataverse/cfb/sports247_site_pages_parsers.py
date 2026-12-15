@@ -56,7 +56,7 @@ def _extract_rows(raw: Any) -> List[Dict[str, Any]]:
     return []
 
 
-#: Column-name endings that are labels, not quantities: jersey, colour and postal code stay text.
+#: Column-name endings that are labels, not quantities: jersey, color and postal code stay text.
 _TEXT_SUFFIXES = ("jersey", "color", "postal_code")
 
 
@@ -65,7 +65,7 @@ def _cast_numeric_strings(df: pl.DataFrame) -> pl.DataFrame:
 
     For each ``Utf8`` column, trial ``Int64`` then ``Float64``; keep the cast
     only when it adds no new nulls (every non-null original value parsed) and
-    no value is zero-padded (``"000000"`` is not 0). Jersey, colour and postal
+    no value is zero-padded (``"000000"`` is not 0). Jersey, color and postal
     code columns stay text whatever they hold, and a (0, 0) latitude / longitude
     pair (247's no-location sentinel) becomes null (B-M18). A label column 247 ships as a
     JSON number (``"Jersey": 7``) becomes text too, from the integer (``"7"``, never

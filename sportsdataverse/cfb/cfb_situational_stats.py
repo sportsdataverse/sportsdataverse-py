@@ -57,7 +57,7 @@ def _unit_of(df, tid):
     """Label each play with the unit ``tid`` fielded on it.
 
     A kick outranks possession: a hold on a punt return is a special-teams
-    flag even though the flagged team is nominally the defence. Within special
+    flag even though the flagged team is nominally the defense. Within special
     teams the side comes from ``kicking_team`` / ``return_team``, which the
     pbp pipeline resolves from the play text, so the kicking team and the
     return team are told apart rather than both filed under "kickoff".
@@ -471,7 +471,7 @@ def create_situational_stats(
         my_tos = mine.filter(_TRUE("is_pos_team_turnover"))
         my_fumbles = mine.filter(_TRUE("fumble_vec"))
         # every turnover this team is charged with, whichever unit lost it:
-        # a giveaway on offence, a fumble back after a takeaway, or a muff on
+        # a giveaway on offense, a fumble back after a takeaway, or a muff on
         # a return. `turnover_team` is the pipeline's single answer to "who".
         all_tos = frame.filter(_TRUE("is_turnover") & (pl.col("turnover_team").cast(pl.Utf8) == tid))
 

@@ -448,7 +448,7 @@ class UnsupportedPageFormatWarning(UserWarning):
 
 
 class SchemaDriftWarning(UserWarning):
-    """Warned when a parser meets a payload whose shape it does not recognise and returns zero rows.
+    """Warned when a parser meets a payload whose shape it does not recognize and returns zero rows.
 
     The parser contract keeps a malformed payload from raising: the result is a zero-row
     frame. Without this warning that frame reads exactly like "the source has no data", so an
@@ -544,7 +544,7 @@ def _first_row(rows: list) -> Any:
 
 
 def _warn_schema_drift(where: str, exc: BaseException, stacklevel: int = 3) -> None:
-    """Warn that ``where`` (``"<parser>: <payload path>"``) met an unrecognised shape (A-L60)."""
+    """Warn that ``where`` (``"<parser>: <payload path>"``) met an unrecognized shape (A-L60)."""
     _warnings.warn(
         f"{where}: unexpected payload shape ({type(exc).__name__}: {exc}); no rows read from it",
         SchemaDriftWarning,
@@ -721,8 +721,8 @@ class PlayOrderWarning(UserWarning):
     ``CFBPlayProcess`` orders the plays by ESPN's play id and splits overtime by the period
     label, and nothing else in the feed says which of the two is right. A ``period`` that
     decreases from one row to the next means one of them is wrong at that row (2024 401628439
-    files an overtime touchdown as period 2), and every feature read from a neighbouring row
-    there (scores, EPA lookbacks, WPA, series) reads the wrong neighbour. The warning names the
+    files an overtime touchdown as period 2), and every feature read from a neighboring row
+    there (scores, EPA lookbacks, WPA, series) reads the wrong neighbor. The warning names the
     game and the play ids.
 
     Example:
@@ -880,9 +880,9 @@ _SPORT_TO_LEAGUE = {
 
 
 def _infer_league(url: str) -> str | None:
-    """Extract the league slug from an ESPN URL, if recognisable.
+    """Extract the league slug from an ESPN URL, if recognizable.
 
-    Recognises both ESPN URL shapes:
+    Recognizes both ESPN URL shapes:
 
     * ``site.api.espn.com/.../sports/<sport>/<league>/...`` — flat
     * ``sports.core.api.espn.com/v2/sports/<sport>/leagues/<league>/...``

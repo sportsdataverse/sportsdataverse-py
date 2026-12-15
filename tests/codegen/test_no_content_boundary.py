@@ -3,7 +3,7 @@
 A 204 / 205 is ``{}`` from a DATA getter (``@_no_content_is_empty``) and an ``AssetFetchError`` from a lookup or
 bootstrap whose 204 leaves nothing to read (``@_no_content_is_unknown`` / ``with _no_content_unknown(...)``): a
 token, session or key page, a season resolver, a snapshot pointer, a finished-game check. The structural test
-walks every module's call graph; the behavioural tests serve a 204 to each boundary through the transports.
+walks every module's call graph; the behavioral tests serve a 204 to each boundary through the transports.
 """
 
 from __future__ import annotations
@@ -169,7 +169,7 @@ def test_no_public_function_can_raise_the_private_no_content():
     The walk follows bare-name calls, calls through an imported module alias (``_bb._fetch_json``, another module's
     private helper), imported functions, a raising function passed as an argument (a transport), functions held in
     a module-level table (a route dispatch dict) and a ``raise _NoContent``. Known limit: a call through a value it
-    cannot name statically (``getattr``, a function stored on an object) is not followed; the behavioural tests below
+    cannot name statically (``getattr``, a function stored on an object) is not followed; the behavioral tests below
     serve a 204 to those runtimes. It proves no ``_NoContent`` escapes; which request inside a getter is a lookup is
     the PR's per-request table and the dependency tests below.
     """
@@ -232,7 +232,7 @@ def test_the_structural_check_sees_each_kind_of_leak(tmp_path, files, want):
     assert _leaks_in(root) == want
 
 
-# --- behaviour: serve a 204 to everything and call each boundary -------------------------------------------------
+# --- behavior: serve a 204 to everything and call each boundary -------------------------------------------------
 
 
 @pytest.fixture

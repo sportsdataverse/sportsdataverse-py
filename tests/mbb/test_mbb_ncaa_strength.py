@@ -437,7 +437,7 @@ def test_solver_single_iteration_exact():
 # 3-team round-robin has enough connectivity to converge to sensible values
 # near the league mean, so it is used here for the end-to-end convergence
 # assertion. The 2-team fixture above is used only for the exact 1-iteration
-# test (a single iteration is well-defined regardless of long-run behaviour).
+# test (a single iteration is well-defined regardless of long-run behavior).
 def _round_robin_fixture() -> list[dict]:
     """A symmetric rim-only 3-team round-robin (each plays the other two,
     all Neutral). Constructed symmetric under swapping A<->B AND off<->def:

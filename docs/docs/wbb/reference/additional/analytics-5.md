@@ -162,7 +162,7 @@ One row per `(season, team_id)`: `games`, the team's zone profile and its oppone
 | `games` | Int64 | The team's games with a field-goal attempt by or against it. |
 | `fga` | Int64 | Field-goal attempts by the team (games). |
 | `fgm` | Int64 | Field goals made by the team. |
-| `unlocated_fga` | Int64 | Attempts by the team with no real location (the WNBA's 1997-2010 hoop-centre placeholders; 0 elsewhere): counted in fga, in no zone. |
+| `unlocated_fga` | Int64 | Attempts by the team with no real location (the WNBA's 1997-2010 hoop-center placeholders; 0 elsewhere): counted in fga, in no zone. |
 | `rim_fga` | Int64 | Attempts by the team at the rim (under 4 ft, the shot chart's rim zone). |
 | `rim_fgm` | Int64 | Makes by the team at the rim (under 4 ft, the shot chart's rim zone). |
 | `rim_ast` | Int64 | Assisted makes by the team at the rim (under 4 ft, the shot chart's rim zone). |
@@ -177,7 +177,7 @@ One row per `(season, team_id)`: `games`, the team's zone profile and its oppone
 | `above_break_3_ast` | Int64 | Assisted makes by the team from above the break (every other three). |
 | `opp_fga` | Int64 | Allowed: Field-goal attempts by the team's opponents (games). |
 | `opp_fgm` | Int64 | Allowed: Field goals made by the team's opponents. |
-| `opp_unlocated_fga` | Int64 | Allowed: Attempts by the team's opponents with no real location (the WNBA's 1997-2010 hoop-centre placeholders; 0 elsewhere): counted in opp_fga, in no zone. |
+| `opp_unlocated_fga` | Int64 | Allowed: Attempts by the team's opponents with no real location (the WNBA's 1997-2010 hoop-center placeholders; 0 elsewhere): counted in opp_fga, in no zone. |
 | `opp_rim_fga` | Int64 | Allowed: Attempts by the team's opponents at the rim (under 4 ft, the shot chart's rim zone). |
 | `opp_rim_fgm` | Int64 | Allowed: Makes by the team's opponents at the rim (under 4 ft, the shot chart's rim zone). |
 | `opp_rim_ast` | Int64 | Allowed: Assisted makes by the team's opponents at the rim (under 4 ft, the shot chart's rim zone). |

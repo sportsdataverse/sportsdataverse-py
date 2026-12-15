@@ -6,7 +6,7 @@ shot-zone features and adds:
 
 * **shot features** from the ESPN shots release: the assisted share of his made field goals (an
   assister on the play) and the dunk share of his rim attempts (a tip-in share was left out: ESPN's
-  ``TipShot`` labels doubled from 2025 to 2026, a labelling change rather than a style one);
+  ``TipShot`` labels doubled from 2025 to 2026, a labeling change rather than a style one);
 * **lineup-role features** from the box: the share of his games he started and his minutes per
   game as a share of a 40-minute game.
 

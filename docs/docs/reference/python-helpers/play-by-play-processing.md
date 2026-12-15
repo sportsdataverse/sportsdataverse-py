@@ -10,7 +10,7 @@ description: "Package — additional Python functions — Play-by-play processin
 
 `nbagl_enhanced_pbp(game_id: 'str', *, return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
 
-Return a normalised enhanced play-by-play frame for a G-League game.
+Return a normalized enhanced play-by-play frame for a G-League game.
 
 Fetches the raw `playbyplayv3` payload from `stats.nba.com` via
 `~sportsdataverse.nba.nba_stats.nba_stats_playbyplayv3` then

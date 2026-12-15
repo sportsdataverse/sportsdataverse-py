@@ -221,7 +221,7 @@ def test_pbp_clock_and_order() -> None:
 
 
 def test_player_id_joins_the_sihf_family_on_the_same_game() -> None:
-    # The licence number is Int64 on both sides, and the same game's lineups share it.
+    # The license number is Int64 on both sides, and the same game's lineups share it.
     ours = P.parse_nationalleague_lineups(_load(f"full/{GAME}"))
     sihf_path = ROOT / "tests" / "fixtures" / "sihf_api_web" / "gameoverview__20261105000325.json"
     theirs = parse_sihf_game_lineups(json.loads(sihf_path.read_text(encoding="utf-8")))

@@ -511,7 +511,7 @@ def nfl_qb_margin_mixture(margins: Sequence[float], weights: Sequence[float], *,
 
     Args:
         margins: Component means (points, home minus away).
-        weights: Component weights (non-negative; renormalised to sum to 1).
+        weights: Component weights (non-negative; renormalized to sum to 1).
         sigma: Common component standard deviation (the spine's ``margin_sd``).
 
     Returns:

@@ -72,7 +72,7 @@ def project_bracket(
         projected_seed`` (1-16, null outside the field; in a 68-team field the
         last four at-large teams and the four worst auto-bids share First Four
         slots, so every line has four slots), ``at_large_prob`` (logistic in
-        ``resume_score`` centred on the selection cutoff -- every selected
+        ``resume_score`` centered on the selection cutoff -- every selected
         at-large clears 0.5), ``auto_bid``, ``at_large_rank`` (1 = the best
         résumé without an auto-bid; null for auto-bids), ``bid`` (exactly
         ``field_size`` true).
@@ -108,7 +108,7 @@ def project_bracket(
         ((pl.col("auto_bid") == True) | (pl.col("at_large_rank") <= at_large_slots)).alias("bid")  # noqa: E712
     )
 
-    # at-large logistic: centred midway between the last at-large in and the
+    # at-large logistic: centered midway between the last at-large in and the
     # best at-large left out, scaled to a quarter of the score spread
     last_in = df.filter(pl.col("at_large_rank") == at_large_slots)
     first_out = df.filter(pl.col("at_large_rank") == at_large_slots + 1)

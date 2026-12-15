@@ -97,7 +97,7 @@ _SUMMARIES = {
     "gamma_markets": "Markets on the Gamma metadata host, orderable by volume or liquidity.",
     "gamma_market": "One market by its Gamma id.",
     "gamma_events": "Events -- groups of related markets -- on the Gamma metadata host.",
-    "gamma_tags": "Tags used to categorise Gamma events and markets.",
+    "gamma_tags": "Tags used to categorize Gamma events and markets.",
     "clob_markets": "Markets on the CLOB host, cursor-paged.",
     "clob_book": "Full order book, bids and asks, for one outcome token.",
     "clob_midpoint": "Midpoint between the best bid and the best ask for one outcome token.",

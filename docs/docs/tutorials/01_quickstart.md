@@ -1070,7 +1070,7 @@ out
 ### Recipe 19 — 🎲 Live odds for a league (key-guarded)
 
 `odds.toa_sports_odds()` returns **long-format** odds — one row per
-event × book × market × outcome — exactly the shape you want for modelling.
+event × book × market × outcome — exactly the shape you want for modeling.
 
 
 ```python

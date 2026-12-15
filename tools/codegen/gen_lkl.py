@@ -261,8 +261,8 @@ LOCAL: Dict[str, str] = {
     "period_type": "regular for periods 1-4, overtime from period 5.",
     "clock": "Game clock REMAINING in the period as 'mm:ss' (it counts down from 10:00, from 05:00 in overtime).",
     "x": "Court x position: percent (0-100) of the LENGTH of a horizontal full court from the left baseline (baskets "
-    "near 5 and 95). Teams switch baskets at half-time; metres (x / 100 x 28) are an inference.",
-    "y": "Court y position: percent (0-100) of the court WIDTH (baskets at 50). Metres (y / 100 x 15) are an "
+    "near 5 and 95). Teams switch baskets at half-time; meters (x / 100 x 28) are an inference.",
+    "y": "Court y position: percent (0-100) of the court WIDTH (baskets at 50). Meters (y / 100 x 15) are an "
     "inference; which sideline is y = 0 is unverified.",
     "season_id": "lkl.lt season id; the key space depends on the wrapper (see lkl_results and lkl_standings).",
     "season_end_year": "Season END year (2026 = 2025-26), read from the season label 'YYYY-YYYY m. sezonas'.",

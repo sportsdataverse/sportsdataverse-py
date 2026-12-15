@@ -268,7 +268,7 @@ def test_parenthesised_yardage_is_captured_as_a_number() -> None:
     A regression guard rather than a demonstration: the primary extractor already
     handled these three inputs. What it locks in is that the column stays free of
     the punctuation that reached the release on 8,745 of 29,892 penalty rows
-    (`'(10'`, `' (5'`, `'(-5'`) via the parenthesised-form fallback -- which was
+    (`'(10'`, `' (5'`, `'(-5'`) via the parenthesized-form fallback -- which was
     both the fragment-capture pattern the primary extractor had abandoned for
     producing garbage, and mis-grouped, three of its four branches always
     returning null.
@@ -658,7 +658,7 @@ def test_blocked_fg_blocker_name_is_not_capture_window_debris(text: str, expecte
 def test_part_d_kick_outcome_gate_across_all_three_vocabularies(text: str, describes_a_kick: bool) -> None:
     """Part (d) repairs a kickoff row only when its text describes NO kick outcome.
 
-    Three vocabularies have to agree on that judgement: "for N yards" (2004-2013),
+    Three vocabularies have to agree on that judgment: "for N yards" (2004-2013),
     "for N yds" (2014+), and the 2025 vendor feed's "kickoff N yards". Getting it
     wrong in one direction rewrites the end state of a kick that plainly happened;
     getting it wrong in the other leaves the enforcement-spot defect unrepaired.
@@ -869,7 +869,7 @@ def test_penalty_side_requires_two_independent_signals() -> None:
     is not much better -- penalized_team alone runs 91.2%, and a 9% sign error
     MIRRORS the yardage. penalty_side therefore resolves only when two independent
     signals agree, and penalty_yards_net carries the offense-perspective signed
-    yardage on those rows: 59.5% coverage at 99.62% accuracy over 19,608 labelled
+    yardage on those rows: 59.5% coverage at 99.62% accuracy over 19,608 labeled
     no-play rows, null on the rest.
 
     L1 (an automatic first down implies a defensive flag) is excluded on declined

@@ -143,7 +143,7 @@ def test_jersey_and_postal_code_stay_text(stem, column, value):
 
 
 def test_colour_without_leading_zero_and_zero_padded_text_stay_text():
-    """A colour such as ``"990000"`` is a label too; any other zero-padded column keeps its zeros."""
+    """A color such as ``"990000"`` is a label too; any other zero-padded column keeps its zeros."""
     from sportsdataverse.cfb.sports247_site_pages_parsers import _cast_numeric_strings
 
     df = _cast_numeric_strings(pl.DataFrame({"primary_color": ["990000"], "code": ["007"], "rank": ["7"]}))

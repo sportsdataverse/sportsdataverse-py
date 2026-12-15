@@ -26,7 +26,7 @@ copied 2026-10-12; the Fox listing and box entries were added 2026-12-05.
   - `fox/mbb/event_data/2024/245543.json.gz`: the Fox box of game 245543, uncut; its away side, St. Francis (IL),
     has no logo, so its alt text is "Default Logo" (hoopR-mbb-alt-raw "MBB Fox Raw Update (Start: 2024 End: 2024)").
   - `fox/wbb/scores_segment/2021/20201207.json`: the WBB scores-segment page of 2020-12-07, cut to its
-    cancelled game, its postponed game and its first final (wehoop-wbb-alt-raw "WBB Fox Raw Update (Start:
+    canceled game, its postponed game and its first final (wehoop-wbb-alt-raw "WBB Fox Raw Update (Start:
     2021 End: 2021)"). Fox WBB has no box scores before 2023.
   - `cbs/nfl/game_boxscore/2024/29376790.json.gz` + `cbs/nfl/scoreboard/2024/regular_17.json`: CBS NAPI
     `game/boxscore` and the week-17 scoreboard page, Kansas City @ Pittsburgh 2024-12-25 (nfl-alt-raw

@@ -14,10 +14,10 @@ parser takes the whole envelope ``{type, fetched, ttlRemaining, count, source, d
 
 **Row rule.** ``data`` is a list of rows (one frame row each) or, on the outcomes route, a map keyed by team
 name (rows carry ``team_name``). A row's nested objects flatten into ``<parent>_<child>`` columns; lists become
-JSON strings. Presentation fields are dropped (logos, colours, blurhashes, social links, ticket and shop URLs,
+JSON strings. Presentation fields are dropped (logos, colors, blurhashes, social links, ticket and shop URLs,
 broadcasters, photo URLs) and so are the betting fields, which the live bodies carry.
 
-**Id key spaces.** Rosetta has three. Every id column here is a String and every entity id is normalised the
+**Id key spaces.** Rosetta has three. Every id column here is a String and every entity id is normalized the
 same way, so frames join without a lookup:
 
 * ``<entity>_id`` (``season_id``, ``team_id``, ``player_id``, ``match_id``, ``venue_id``) is the **DataCore**
@@ -246,7 +246,7 @@ def _entity(name: str, value: Mapping[str, Any]) -> Dict[str, Any]:
 
 
 def _flatten(obj: Mapping[str, Any], prefix: str = "", base: str = "") -> Dict[str, Any]:
-    """One flat row: nested objects as ``<parent>_<child>``, lists as JSON, entity ids normalised."""
+    """One flat row: nested objects as ``<parent>_<child>``, lists as JSON, entity ids normalized."""
     out: Dict[str, Any] = {}
     for key, value in obj.items():
         if key == REQUEST_KEY or key in _DROP_KEYS:
@@ -360,7 +360,7 @@ def _list_shape(
 def parse_nbl_rosetta_seasons(
     raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
 ) -> Frame:
-    """Seasons of an organisation (``/{org}/seasons`` and ``/{org}/seasons/current``) -> one row per season.
+    """Seasons of an organization (``/{org}/seasons`` and ``/{org}/seasons/current``) -> one row per season.
 
     ``season_id`` is the DataCore season id (it joins the Sportradar Atrium embed API's ``seasonId`` for
     NBL1), ``rosetta_season_id`` the id the leaders route is keyed on. ``season_year`` is Rosetta's year and
@@ -431,7 +431,7 @@ def parse_nbl_rosetta_matches(
 def parse_nbl_rosetta_teams(
     raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
 ) -> Frame:
-    """Team directory of an organisation (``/{org}/teams``) -> one row per team record.
+    """Team directory of an organization (``/{org}/teams``) -> one row per team record.
 
     The directory lists current, defunct, exhibition and development sides, so a club can appear under
     several records. ``team_id`` is the DataCore id (stable across seasons), ``rosetta_team_id`` Rosetta's.
@@ -635,7 +635,7 @@ def parse_nbl_rosetta_team_season_stats(
 def parse_nbl_rosetta_next_match(
     raw: Any, *, return_as_pandas: bool = False, columns: Optional[Sequence[str]] = None
 ) -> Frame:
-    """The organisation's next scheduled match (``/next/match/for/{org}/{season}`` and the per-team variant).
+    """The organization's next scheduled match (``/next/match/for/{org}/{season}`` and the per-team variant).
 
     The per-team route ignores its team segment and returns the same body. Same columns as
     :func:`parse_nbl_rosetta_matches`, plus the venue and both teams' ids.

@@ -286,7 +286,7 @@ ENDPOINTS: Dict[str, Entry] = {
         P.parse_scb_team,
         "bbl/teams__teamId.json",
         _BBL,
-        "Club profile: names, code, home page, ticket shop, year joined and honours.",
+        "Club profile: names, code, home page, ticket shop, year joined and honors.",
         {
             "path_params": [
                 {

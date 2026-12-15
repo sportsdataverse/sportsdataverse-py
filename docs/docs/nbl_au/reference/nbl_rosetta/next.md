@@ -15,7 +15,7 @@ toc_max_heading_level: 2
 
 ## nbl_rosetta_next_match
 
-The organisation's next scheduled match (empty between seasons).
+The organization's next scheduled match (empty between seasons).
 
 **Endpoint URL:** `GET https://prod.rosetta.nbl.com.au/get/next/match/for/{org}/{season}`
 
@@ -23,7 +23,7 @@ The organisation's next scheduled match (empty between seasons).
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
-| `org` | `org` |  |  | `Y` | Organisation: nbl (men's NBL), wnbl (women's) or nbl1 (the second tier, men's and women's conferences). |
+| `org` | `org` |  |  | `Y` | Organization: nbl (men's NBL), wnbl (women's) or nbl1 (the second tier, men's and women's conferences). |
 | `season` | `season` |  | `Y` |  | Season END year (2026 = 2025-26). The runtime maps it to Rosetta's year: the START year for the NBL and WNBL from 1998-99, the calendar year for NBL1 and the NBL / WNBL winter seasons up to 1998. END 1998 and 1999 both read Rosetta year 1998, which holds two seasons; the matches frame keeps the one asked for. |
 
 ### Returns {#nbl_rosetta_next_match-returns}
@@ -32,7 +32,7 @@ The organisation's next scheduled match (empty between seasons).
 
 | col_name | type | description |
 |---|---|---|
-| `org` | String | Organisation the row belongs to: nbl, wnbl or nbl1. From the row's competition, else from the request. |
+| `org` | String | Organization the row belongs to: nbl, wnbl or nbl1. From the row's competition, else from the request. |
 | `match_id` | String | DataCore fixture id (UUID v1); equal to `id`. |
 | `external_media_id` | String | Media id. Through NBL25 (2024-25): the Genius Sports match id (7 digits, e.g. 2636769; 6 or fewer in older seasons). From NBL26: mostly an 8-digit number of unverified origin (e.g. 61386925), date-like codes on some games (05042026 = DDMMYYYY on the 2026 Championship game, 1409252 = DDMMYY + n on the Blitz), null on many preseason games. NBL1 and WNBL 2025 carry 8-digit numbers. |
 | `date_updated` | String | Record last-edit time, ISO 8601 UTC. |
@@ -104,7 +104,7 @@ nbl_rosetta_next_match(org='nbl', season=2027)
 
 ## nbl_rosetta_next_match_team
 
-Next match; the team segment is ignored by Rosetta (the body is the organisation's next match).
+Next match; the team segment is ignored by Rosetta (the body is the organization's next match).
 
 **Endpoint URL:** `GET https://prod.rosetta.nbl.com.au/get/next/match/for/team/{team_code}/{org}/{season}`
 
@@ -113,7 +113,7 @@ Next match; the team segment is ignored by Rosetta (the body is the organisation
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
 | `team_code` | `team_code` |  | `Y` |  | Team code (team_code of nbl_rosetta_teams), e.g. PER for the Perth Wildcats. |
-| `org` | `org` |  |  | `Y` | Organisation: nbl (men's NBL), wnbl (women's) or nbl1 (the second tier, men's and women's conferences). |
+| `org` | `org` |  |  | `Y` | Organization: nbl (men's NBL), wnbl (women's) or nbl1 (the second tier, men's and women's conferences). |
 | `season` | `season` |  | `Y` |  | Season END year (2026 = 2025-26). The runtime maps it to Rosetta's year: the START year for the NBL and WNBL from 1998-99, the calendar year for NBL1 and the NBL / WNBL winter seasons up to 1998. END 1998 and 1999 both read Rosetta year 1998, which holds two seasons; the matches frame keeps the one asked for. |
 
 ### Returns {#nbl_rosetta_next_match_team-returns}
@@ -122,7 +122,7 @@ Next match; the team segment is ignored by Rosetta (the body is the organisation
 
 | col_name | type | description |
 |---|---|---|
-| `org` | String | Organisation the row belongs to: nbl, wnbl or nbl1. From the row's competition, else from the request. |
+| `org` | String | Organization the row belongs to: nbl, wnbl or nbl1. From the row's competition, else from the request. |
 | `match_id` | String | DataCore fixture id (UUID v1); equal to `id`. |
 | `external_media_id` | String | Media id. Through NBL25 (2024-25): the Genius Sports match id (7 digits, e.g. 2636769; 6 or fewer in older seasons). From NBL26: mostly an 8-digit number of unverified origin (e.g. 61386925), date-like codes on some games (05042026 = DDMMYYYY on the 2026 Championship game, 1409252 = DDMMYY + n on the Blitz), null on many preseason games. NBL1 and WNBL 2025 carry 8-digit numbers. |
 | `date_updated` | String | Record last-edit time, ISO 8601 UTC. |
@@ -202,7 +202,7 @@ Each team's next matches: opponent, venue and start time.
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
-| `org` | `org` |  |  | `Y` | Organisation: nbl (men's NBL), wnbl (women's) or nbl1 (the second tier, men's and women's conferences). |
+| `org` | `org` |  |  | `Y` | Organization: nbl (men's NBL), wnbl (women's) or nbl1 (the second tier, men's and women's conferences). |
 | `season` | `season` |  | `Y` |  | Season END year (2026 = 2025-26). The runtime maps it to Rosetta's year: the START year for the NBL and WNBL from 1998-99, the calendar year for NBL1 and the NBL / WNBL winter seasons up to 1998. END 1998 and 1999 both read Rosetta year 1998, which holds two seasons; the matches frame keeps the one asked for. |
 
 ### Returns {#nbl_rosetta_next_matches-returns}
@@ -211,7 +211,7 @@ Each team's next matches: opponent, venue and start time.
 
 | col_name | type | description |
 |---|---|---|
-| `org` | String | Organisation the row belongs to: nbl, wnbl or nbl1. From the row's competition, else from the request. |
+| `org` | String | Organization the row belongs to: nbl, wnbl or nbl1. From the row's competition, else from the request. |
 | `rosetta_team_id` | String | Rosetta's own id (UUID v4; v5 on NBL1) of the team; routes that take this entity accept it as well as the DataCore id. |
 | `team_name` | String | Name of the team as Rosetta spells it, e.g. Perth Wildcats. |
 | `team_code` | String | Team code, e.g. PER (the {team_code} path value) |

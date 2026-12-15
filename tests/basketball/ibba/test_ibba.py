@@ -467,7 +467,7 @@ def test_retries_wait_their_turn_and_honour_retry_after(site, waits):
     adapter = site(handler)
     assert ibba_pkg.ibba_boards(season=2026).height == 3
     assert len(adapter.calls) == 3 and len(waits.urls) == 3  # one polite wait per attempt, retries included
-    assert max(waits.slept) >= 7.0  # Retry-After honoured, not just the exponential delay
+    assert max(waits.slept) >= 7.0  # Retry-After honored, not just the exponential delay
 
 
 def test_a_500_is_not_retried_and_a_dead_connection_is_a_fetch_error(site, waits):

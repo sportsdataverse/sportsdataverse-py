@@ -71,7 +71,7 @@ _CHUNK = 20_000
 
 
 def _centred(X: csr_matrix, y: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, float]:
-    """Eigen-decompose the centred Gram matrix: ``(eigenvalues, eigenvectors, V' X_c' y_c, column means, mean y)``."""
+    """Eigen-decompose the centered Gram matrix: ``(eigenvalues, eigenvectors, V' X_c' y_c, column means, mean y)``."""
     n = X.shape[0]
     mean = np.asarray(X.mean(axis=0)).ravel()
     gram = (X.T @ X).toarray() - n * np.outer(mean, mean)
@@ -86,7 +86,7 @@ def season_curves(X: csr_matrix, y: np.ndarray, games: np.ndarray, grid: np.ndar
     """One season's penalty curves and coefficient path over ``grid``.
 
     The ridge is the intercept-fitted one :func:`~sportsdataverse.nba.nba_rapm.nba_rapm` fits (the
-    intercept unpenalized), solved through the eigenvectors of the centred Gram matrix so every grid
+    intercept unpenalized), solved through the eigenvectors of the centered Gram matrix so every grid
     value costs a matrix product, not a refit.
 
     Args:
@@ -106,7 +106,7 @@ def season_curves(X: csr_matrix, y: np.ndarray, games: np.ndarray, grid: np.ndar
     loo = np.zeros(grid.size)
     for start in range(0, n, _CHUNK):
         rows = slice(start, min(start + _CHUNK, n))
-        z = np.asarray(X[rows] @ vec) - mean @ vec  # the chunk's centred design in the eigenbasis
+        z = np.asarray(X[rows] @ vec) - mean @ vec  # the chunk's centered design in the eigenbasis
         lever = 1.0 / n + (z**2) @ inv
         resid = (y[rows] - ybar)[:, None] - z @ (c[:, None] * inv)
         loo += ((resid / (1.0 - lever)) ** 2).sum(axis=0)

@@ -10,9 +10,9 @@ College has no BOBAN, and its RAPM (``ncaa_{mbb,wbb}_rapm``) is keyed on stats.n
 the box score uses ESPN ids. The season crosswalk between the two
 (:func:`~sportsdataverse.mbb.mbb_ncaa_espn_crosswalk.ncaa_espn_player_crosswalk`) is not
 wired in yet, so the rating is box BPM alone. Box BPM is
-already team-constrained to the adjusted efficiency margin; it is re-anchored and centred on the
+already team-constrained to the adjusted efficiency margin; it is re-anchored and centered on the
 Division I teams (10 or more games in :func:`~sportsdataverse.mbb.mbb_team_ratings.mbb_team_ratings`,
-box BPM's own centring set), so ``war`` is wins above replacement against an average D1
+box BPM's own centering set), so ``war`` is wins above replacement against an average D1
 schedule. Possessions are minutes / 40 times the team's adjusted tempo.
 """
 
@@ -34,7 +34,7 @@ if TYPE_CHECKING:
 __all__ = ["mbb_player_war"]
 
 _LEAGUE = {"mens": "mbb", "womens": "wbb"}
-#: A Division I team: box BPM's centring set (the ratings also list every non-D1 opponent).
+#: A Division I team: box BPM's centering set (the ratings also list every non-D1 opponent).
 _D1_MIN_GAMES = 10
 _GAME_MINUTES = 40
 _D1 = pl.col("games") >= _D1_MIN_GAMES
@@ -139,7 +139,7 @@ def mbb_player_war(
 ) -> pl.DataFrame | pd.DataFrame:
     """WAR and VORP per player-season, from our box BPM.
 
-    Box BPM is anchored to the team and centred on Division I, so 0 is an average D1 player.
+    Box BPM is anchored to the team and centered on Division I, so 0 is an average D1 player.
     ``vorp`` is points per 100 team possessions above a replacement player over one team's
     season of possessions (so a full season of possessions at ``R + 1`` per 100 is a VORP of 1); ``war`` is wins above replacement
     against an average D1 schedule. A replacement-level player has 0, and a season's ``war``
@@ -156,7 +156,7 @@ def mbb_player_war(
     Returns:
         One row per ``(season, player_id)`` (ESPN ids, String) of a D1 team -- one with 10 or
         more games in :func:`~sportsdataverse.mbb.mbb_team_ratings.mbb_team_ratings`, box BPM's
-        own centring set, so a season is empty until its teams reach 10 games: ``player_name``,
+        own centering set, so a season is empty until its teams reach 10 games: ``player_name``,
         ``team_id`` (the team he played most possessions for), ``teams``, ``team_ids``, ``conference_id``
         (``team_id``'s, from the schedule release), ``min``, ``poss``
         (minutes / 40 * the team's adjusted tempo), ``rating`` (anchored box BPM, per 100),

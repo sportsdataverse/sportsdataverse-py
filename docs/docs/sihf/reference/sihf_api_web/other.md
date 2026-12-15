@@ -51,7 +51,7 @@ Games of a league season: date, teams, score, per-period score, decision, status
 | `status_id` | Int64 | SIHF game-status id (12 = finished). |
 | `status_name` | String | Game-status name; German whatever the language (e.g., "Ende"). |
 | `status_percent` | Int64 | Game progress, 0-100 (100 once the game is over). |
-| `status_canceled` | Boolean | Whether the game was cancelled. |
+| `status_canceled` | Boolean | Whether the game was canceled. |
 | `start_date_time` | String | Scheduled start, ISO-8601 with UTC offset, as a string. |
 | `end_date_time` | String | End of the game, ISO-8601 with UTC offset, as a string. |
 | `update_date_time` | String | When SIHF last updated the record, ISO-8601 with UTC offset, as a string. |
@@ -204,21 +204,21 @@ Event timeline of one game: goals, penalties, goaltender changes, revoked goals 
 | `game_seconds` | Int64 | Elapsed game time of the event in seconds. |
 | `team_id` | Int64 | SIHF team id of the team the event belongs to. |
 | `team_side` | String | Side of the game the row belongs to: "home" or "away". |
-| `player_id` | Int64 | Licence number of the scorer, penalized player, goaltender (goalie rows) or shooter. |
+| `player_id` | Int64 | License number of the scorer, penalized player, goaltender (goalie rows) or shooter. |
 | `player_name` | String | Name of the scorer, penalized player, goaltender (goalie rows) or shooter. |
 | `player_jersey` | Int64 | Jersey number of the player in player_id. |
-| `assist1_player_id` | Int64 | Licence number of the first assist. |
+| `assist1_player_id` | Int64 | License number of the first assist. |
 | `assist1_player_name` | String | Name of the first assist. |
-| `assist2_player_id` | Int64 | Licence number of the second assist. |
+| `assist2_player_id` | Int64 | License number of the second assist. |
 | `assist2_player_name` | String | Name of the second assist. |
-| `goalie_id` | Int64 | Licence number of the goaltender faced (shootout rows). |
+| `goalie_id` | Int64 | License number of the goaltender faced (shootout rows). |
 | `goalie_name` | String | Name of the goaltender faced (shootout rows). |
 | `strength` | String | First goal tag: "EQ" even strength, "PP1" power play, "SH1" shorthanded, ... |
 | `goal_tags` | String | Every goal tag, comma-joined as SIHF prints them (e.g., "PP1,GWG"). |
 | `score_home` | Int64 | Home score after the goal. |
 | `score_away` | Int64 | Away score after the goal. |
-| `plus_player_ids` | List | Licence numbers credited +1 on the goal (listed only where plus-minus applies). |
-| `minus_player_ids` | List | Licence numbers charged -1 on the goal (listed only where plus-minus applies). |
+| `plus_player_ids` | List | License numbers credited +1 on the goal (listed only where plus-minus applies). |
+| `minus_player_ids` | List | License numbers charged -1 on the goal (listed only where plus-minus applies). |
 | `penalty_id` | Int64 | SIHF penalty-type id. |
 | `penalty_name` | String | Penalty name, German whatever the language (e.g., "Haken"). |
 | `penalty_minutes` | Int64 | Penalty length in minutes. |

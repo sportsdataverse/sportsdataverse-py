@@ -495,7 +495,7 @@ def test_population_is_the_trainers(league):
 def test_holdout_seasons_clear_the_fit_gates(league):
     """The holdout seasons through the port: pooled Brier under the fit's never-lower gate
     (GATES in fit_paper_index.py: cfb 0.09, nfl 0.13), and per season the luck_z of teams
-    with 8+ games centred near 0 with spread near 1. Bounds from the values observed
+    with 8+ games centered near 0 with spread near 1. Bounds from the values observed
     2026-10-03 (never lower them to pass): Brier cfb 0.0682 (rebuilt pbp), nfl 0.1174
     (= the fit's); |mean luck_z| <= 0.045; sd cfb 1.04/1.11, nfl 0.85-1.28. Re-measured
     2026-12-01 on the rebuilt cfb pbp (M-LUCK review S2): Brier 0.0671, |mean| 0.022 / 0.008,

@@ -227,7 +227,7 @@ How the winner won it, for one or many NHL games: edges in goals, the moment, pe
 | `unit` | String | Always goals: the scoring unit the edges are priced in. |
 | `winner_value` | Float64 | Winner's value for the edge in the edge's own unit: points for a points edge, a rate for a rate edge. |
 | `loser_value` | Float64 | Loser's value for the edge, in the same unit as winner_value. |
-| `points_worth` | Float64 | The winner's edge in the sport's scoring unit: the winner's points from the edge less the loser's. Positive favours the winner. |
+| `points_worth` | Float64 | The winner's edge in the sport's scoring unit: the winner's points from the edge less the loser's. Positive favors the winner. |
 | `rank` | Int64 | Rank of the edge within the game by points_worth, 1 = largest; equal worths keep the edge list's order. |
 
 `moment`:
@@ -840,7 +840,7 @@ after regulation is decided by one more goal (overtime or the shootout winner, b
 exactly one goal to the final score), won by the home side with probability
 `P(home ahead) / (P(home ahead) + P(away ahead))`. The two means are solved by bisection so that
 the model's final-score home win probability equals `home_win_prob` and its expected final total
-equals `exp_total`. `exp_total` is used as given, so the regulation means inherit its centring
+equals `exp_total`. `exp_total` is used as given, so the regulation means inherit its centering
 (`avg_total_goals` / `total_scale`). A pair the grid cannot reach (an `exp_total` below about 1,
 say) gets `NaN` means rather than the nearest bracket.
 

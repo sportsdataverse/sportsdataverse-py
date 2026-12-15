@@ -2,7 +2,7 @@
 
 No network and no credentials: the login flow is driven through an injected
 ``requests.Session`` double, and the table parsing runs on inline HTML shaped
-like the real pages (a two-row ``<thead>`` with unlabelled rank columns, which
+like the real pages (a two-row ``<thead>`` with unlabeled rank columns, which
 is the whole reason hoopR carries ~44 hardcoded header vectors).
 """
 
@@ -23,7 +23,7 @@ from sportsdataverse.mbb.kenpom_runtime import KENPOM, _depth_chart_table, parse
 from sportsdataverse.wbb.herhoopstats import HERHOOPSTATS
 
 # A KenPom-shaped ratings table: grouped two-row header, and each metric followed
-# by an UNLABELLED rank cell -- the exact layout rvest flattens into garbage.
+# by an UNLABELED rank cell -- the exact layout rvest flattens into garbage.
 KENPOM_HTML = """
 <html><body>
 <table id="ratings-table">
@@ -133,7 +133,7 @@ def test_dedupe_headers_names_rank_columns():
 
 
 def test_symbol_only_headers_are_not_mistaken_for_rank_columns():
-    # A header that strips to "" is treated as an unlabelled rank cell, so "#" must
+    # A header that strips to "" is treated as an unlabeled rank cell, so "#" must
     # become a word BEFORE the non-alnum strip or it silently aliases the column
     # before it ("team", "#") -> ("team", "team_rk").
     cleaned = [_clean_name(h) for h in ["Team", "#", "PTS", "+/-", "eFG%"]]

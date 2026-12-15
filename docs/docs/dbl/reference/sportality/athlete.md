@@ -59,8 +59,8 @@ Player career totals, one row per ssgt.
 | `info_age_format` | String | Unit of the value (years). Values: `years` = years. |
 | `info_weight_value` | Int64 | Weight of the player in kilograms. |
 | `info_weight_format` | String | Unit of the value (kg). Values: `kg` = kilograms. |
-| `info_height_value` | Int64 | Height of the player in centimetres. |
-| `info_height_format` | String | Unit of the value (cm). Values: `cm` = centimetres. |
+| `info_height_value` | Int64 | Height of the player in centimeters. |
+| `info_height_format` | String | Unit of the value (cm). Values: `cm` = centimeters. |
 | `info_jersey_number` | String | Jersey number ('N/A' on career rows). |
 | `info_position` | String | Position code (G, F, C, SG, SF ...). |
 | `info_position_code` | String | Position code ('N/A' on career rows). Values: `N/A` = not applicable (career rows). |
@@ -116,7 +116,7 @@ Player bio plus playerExtIds (the Genius person id).
 | `created_at` | String | Creation timestamp. |
 | `created_by` | String | Creating site instance. |
 | `creator_site` | String | Unobserved: null in every sample and every full body. When filled: Creating site (null). |
-| `height` | Int64 | Height of the player in centimetres. |
+| `height` | Int64 | Height of the player in centimeters. |
 | `deleted` | Boolean | Soft-delete flag. |
 | `first_name` | String | Given (first) name(s) of the player. |
 | `gender` | String | Gender of the person as recorded by the site (male in every row seen). |
@@ -172,8 +172,8 @@ Player profile: age, height, position, season and career totals.
 | `age_format` | String | Unit of the value (years). Values: `years` = years. |
 | `weight_value` | Int64 | Weight of the player in kilograms. |
 | `weight_format` | String | Unit of the value (kg). Values: `kg` = kilograms. |
-| `height_value` | Int64 | Height of the player in centimetres. |
-| `height_format` | String | Unit of the value (cm). Values: `cm` = centimetres. |
+| `height_value` | Int64 | Height of the player in centimeters. |
+| `height_format` | String | Unit of the value (cm). Values: `cm` = centimeters. |
 | `jersey_number` | Int64 | Jersey (shirt) number of the player. |
 | `position` | String | Playing position. |
 | `position_code` | String | Position code (G, F, C, or a finer code such as SG on the profile route). Values: `G` = guard. |

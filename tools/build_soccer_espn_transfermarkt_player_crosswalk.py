@@ -53,7 +53,7 @@ def fold(s: str | None) -> str:
     """Accents and case folded: ``"Côte d'Ivoire"`` -> ``"cote d'ivoire"``.
 
     A letter with no ASCII decomposition (``ø``, ``ł``, ``ß``) is dropped, not transliterated: that is the
-    pre-registered tokenisation, so it stays even though "Großkreutz" then shares no token with "Grosskreutz".
+    pre-registered tokenization, so it stays even though "Großkreutz" then shares no token with "Grosskreutz".
     """
     return unicodedata.normalize("NFKD", s or "").encode("ascii", "ignore").decode().casefold().strip()
 

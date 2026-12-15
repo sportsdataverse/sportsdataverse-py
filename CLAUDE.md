@@ -764,7 +764,7 @@ from sportsdataverse.hockey.bchl import bchl_pbp   # per-league module
 - **`pbp_style`** (`hockeytech_a` / `hockeytech_b`) is a payload-dialect label
   that no code reads for canvas purposes: `parse_pbp` sends both to the same
   parser, so it changes neither parsing nor coordinates. Every league ships
-  `x_coord`/`y_coord` on one **600×300 canvas, top-left origin, centre ice at
+  `x_coord`/`y_coord` on one **600×300 canvas, top-left origin, center ice at
   (300,150)**; the 2026-10-08 `gameCenterPlayByPlay` probe of PWHL, AHL, OHL and
   ECHL found no x > 600 or y > 300, and PWHL and OHL share one faceoff-dot grid.
   There is no 850×400 canvas. New leagues default to `_b`.
@@ -882,7 +882,7 @@ publish/download helpers plus a pure-Python **byte-parity RDS writer**
   `SDV_DOCS_RETRIEVAL_DB` points at a full build: `SDV_DOCS_RETRIEVAL_DB=build/docs-index/sdv_docs_v1.sqlite
   uv run pytest tests/sdv_docs/test_retrieval.py`. Unset = skipped. CI sets it in `docs-index.yml`,
   which also runs on pull requests (build and gate only; publishing is main-only).
-- **Not drift-gated.** The index is a build artefact published to the rolling `docs-index` release
+- **Not drift-gated.** The index is a build artifact published to the rolling `docs-index` release
   by `docs-index.yml` (read-only build job, separate write-permission publish job); it is never
   committed. Its inputs (codegen model, schemas, docstrings) already are drift-gated.
 - `SDV_DOCS_DB=<file>` overrides the cache and never downloads. Adding or changing the `mcp` extra
@@ -988,7 +988,7 @@ is no longer supported, so code may use 2.x-only API. All seven `*_pbp.py` modul
 from the 0.18 surface to 1.x in May 2026 (about 165 call sites) and made 2.0-safe in #719. A
 0.18-style API in this codebase is a bug, not a style preference.
 
-polars 2.0 behaviour rules:
+polars 2.0 behavior rules:
 
 - `list.to_struct(fields=[...])`, with `fields` as a keyword. `upper_bound` and `n_field_strategy` are gone in 2.0.
 - Pass `empty_as_null=` explicitly to every `explode()`. In 2.0 an empty list explodes to zero rows, not a null row.
@@ -1450,7 +1450,7 @@ The parts worth repeating here:
   `schemas/**.yaml` — a re-capture clobbers those.
 - **`sources.yaml` is the provider/category registry.** A new public function in a
   new module needs a rule there, or `--check` fails naming it.
-- **Versioning**: the live default is the unversioned `docs/docs/` tree, labelled
+- **Versioning**: the live default is the unversioned `docs/docs/` tree, labeled
   **main (latest)**. `cd docs && yarn version:docs <x.y.z>` snapshots it at a
   release. `VERSIONS_TO_KEEP=3` means only the three newest snapshots build — the
   legacy `/docs/0.0.50/` archive is NOT served any more.

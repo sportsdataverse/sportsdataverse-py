@@ -68,7 +68,7 @@ COVERAGE = (
     "Coverage: schedule and rosters from 2021-22 (2020-21 is empty); box scores for 2021-22, 2024-25, 2025-26 "
     "and 2026-27 (2022-23 and 2023-24 answer empty); standings and averages for 2021-22 and 2024-25 on; "
     "play-by-play ('film', with court x/y) for 2021-22 and 2026-27 only: for 2022-23 to 2025-26 use Genius "
-    "play-by-play through ``genius_id`` (``sportpress_game_slider``, organisation BNXT). The game routes "
+    "play-by-play through ``genius_id`` (``sportpress_game_slider``, organization BNXT). The game routes "
     "(box score, film, overview) refuse a game that is not finished (AssetFetchError)."
 )
 DATA_NOTES = (
@@ -374,7 +374,7 @@ ENDPOINTS: Dict[str, Entry] = dict(
             "game_find",
             ("full", "schedule__find__gameId", _G),
             (_SD, _COMPETITOR_HOME, "data."),
-            "One game: teams, scores, phase, venue and the neighbouring game ids.",
+            "One game: teams, scores, phase, venue and the neighboring game ids.",
             _fx(path=[_p("game_id", GAME)], example=_G),
         ),
         _e(
@@ -463,7 +463,7 @@ LOCAL: Dict[str, str] = {
     "first_name": "Given name of the player as entered in the CMS.",
     "last_name": "Family name of the player as entered in the CMS.",
     "nationality_code": "Nationality code in FIBA style (USA, BEL, NED): DIRTY, with lower-case variants, "
-    "'/'-joined pairs (USA/BEL), the empty string and 'HOL'; normalise before joining.",
+    "'/'-joined pairs (USA/BEL), the empty string and 'HOL'; normalize before joining.",
     "birth_date": "Date of birth as shown on the public player page; null when unknown.",
     "team": "Team display name including the sponsor; varies with language and playoff suffixes: never join on it.",
     "team_short_name": "Three-letter club code (ANT, MON, ...), stable across seasons in the samples.",
@@ -571,7 +571,7 @@ LOCAL_BY: Dict[str, Dict[str, str]] = {
     },
     "schedule": {"season": "Season END year of the game's competition."},
     "game_slider": {
-        "genius_id": "Genius Sports LiveStats match id (organisation BNXT): the join to the genius family. "
+        "genius_id": "Genius Sports LiveStats match id (organization BNXT): the join to the genius family. "
         "Upcoming games already carry one; null for the 2020-21 competition.",
     },
     "team_rankings": {

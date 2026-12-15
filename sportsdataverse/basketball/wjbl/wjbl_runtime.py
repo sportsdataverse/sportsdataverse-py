@@ -1,7 +1,7 @@
 """Runtime for the generated W League wrappers (Women's Japan Basketball League, ``api.wjbl.01core.app/api``).
 
 Every request goes through the shared :data:`sportsdataverse.basketball.basketball_runtime.SESSION`, which waits at
-least one second before **every** attempt, retries included (``Retry-After`` on a 429 / 503 is honoured by the shared
+least one second before **every** attempt, retries included (``Retry-After`` on a 429 / 503 is honored by the shared
 ``dl_utils.download``). The API needs no key and no proxy. ``www.wjbl.org/robots.txt`` answers 404 (checked
 2026-10-12), so no ``Crawl-delay`` is published; one request a second is the pace.
 

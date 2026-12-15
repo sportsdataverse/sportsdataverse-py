@@ -231,7 +231,7 @@ def test_caller_kwargs_override_the_download_defaults(monkeypatch: pytest.Monkey
 
 
 # Players per team on the unruled PDFs, which carry no table oracle. A line-position oracle (reason fragments
-# owned by the row they are centred on, built apart from the parser) agreed with the parser on every row of all
+# owned by the row they are centered on, built apart from the parser) agreed with the parser on every row of all
 # three, so these counts are the PDFs' own; a team swap within a game moves rows between two counts.
 _UNRULED_TEAM_COUNTS = {
     "2024-01-15_05PM": {

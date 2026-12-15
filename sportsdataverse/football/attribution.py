@@ -64,7 +64,7 @@ _PENALTY_PLAY_STANDS_FOUL = r"(?i)intentional grounding|illegal forward pass"
 #: classified. A negated play resets the down to 1 rather than repeating it, so
 #: the replay signal cannot distinguish "wiped out the play" from "dead-ball
 #: foul after a play that stood" -- pass interference measures 0.445 purely as
-#: an artefact of that. ~2,400 leaderboard-reaching plays and roughly +2,650 EPA
+#: an artifact of that. ~2,400 leaderboard-reaching plays and roughly +2,650 EPA
 #: sit here; they resolve to ``unknown`` until a valid instrument exists.
 #: Guessing is how cfbfastR-cfb-data#30 shipped.
 _PENALTY_AUTO_FIRST_DOWN_FOUL = r"(?i)pass interference|personal foul|face ?mask|roughing|targeting|unsportsmanlike"
@@ -95,7 +95,7 @@ _RECOVERY_ABBREV_RE = re.compile(r"recovered by\s+([A-Z&]{2,})\b")
 # bare "Pass Interference" cannot be assumed offensive. A later task refines penalty
 # attribution by parsing the "PENALTY {TEAM_ABBR}" token from the play text.
 #: Foul types that move the ball in ONE direction at least 95% of the time, measured
-#: on 19,608 labelled no-play penalties across 2022-25 (label = the sign of
+#: on 19,608 labeled no-play penalties across 2022-25 (label = the sign of
 #: start.yardsToEndzone - end.yardsToEndzone, which on a no-play row is the
 #: enforcement itself). Names that state their side are included on identity.
 #:
@@ -773,7 +773,7 @@ def add_attribution_cols(
             #   L3  penalized_team         the binary text resolver
             #
             # Any two that fire and agree decide it; otherwise null. Measured on
-            # 19,608 labelled rows: 59.5% coverage at 99.62% accuracy. Null beats a
+            # 19,608 labeled rows: 59.5% coverage at 99.62% accuracy. Null beats a
             # guess for the same reason as the enforcement spot: the cost of a wrong
             # side is a mirrored value, not a small error.
             # L1 only holds when the penalty itself produced the first down. On a

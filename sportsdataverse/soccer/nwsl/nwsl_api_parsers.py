@@ -265,7 +265,7 @@ def parse_nwsl_lineups(
         Three sub-frames, all present even when the payload is empty:
 
         * ``"teams"`` -- two rows, one per ``side``, with ``match_id``,
-          ``team_id``, ``tactical_formation`` and kit colours.
+          ``team_id``, ``tactical_formation`` and kit colors.
         * ``"players"`` -- the starting XI and bench, with ``side``, ``team_id``,
           ``selection`` (``fielded`` / ``benched``), ``player_id``,
           ``bib_number``, ``role_label`` and ``display_name``.

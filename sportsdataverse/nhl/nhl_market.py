@@ -358,7 +358,7 @@ _REGULATION_COLUMNS = (
 )
 
 # ponytail: per-side regulation goal cap. P(X > 15) is 3e-5 at the largest regulation mean on the 2023-24 ..
-# 2025-26 holdout (4.68) and 7e-5 at 5; the solver works on this truncated, renormalised grid, so the win
+# 2025-26 holdout (4.68) and 7e-5 at 5; the solver works on this truncated, renormalized grid, so the win
 # probability and total it matches are exact for the grid. Raise the cap if means above ~5 become common.
 _MAX_REG_GOALS = 15
 _GOALS = np.arange(_MAX_REG_GOALS + 1)
@@ -376,7 +376,7 @@ def _poisson_pmf(lam: np.ndarray) -> np.ndarray:
 def _regulation_grid(lam_home: np.ndarray, lam_away: np.ndarray, const: LeagueConstants) -> np.ndarray:
     """``P(home = i, away = j)`` after 60 minutes, shape ``(n, 16, 16)``.
 
-    Two independent Poissons with every tied cell scaled by ``1 + reg_draw_inflation``, then renormalised.
+    Two independent Poissons with every tied cell scaled by ``1 + reg_draw_inflation``, then renormalized.
     Independent Poissons put ~16% of NHL games level after regulation; ~22% are (2022-23 .. 2025-26).
     """
     grid = _poisson_pmf(lam_home)[:, :, None] * _poisson_pmf(lam_away)[:, None, :]
@@ -402,7 +402,7 @@ def regulation_goal_means(
     exactly one goal to the final score), won by the home side with probability
     ``P(home ahead) / (P(home ahead) + P(away ahead))``. The two means are solved by bisection so that
     the model's final-score home win probability equals ``home_win_prob`` and its expected final total
-    equals ``exp_total``. ``exp_total`` is used as given, so the regulation means inherit its centring
+    equals ``exp_total``. ``exp_total`` is used as given, so the regulation means inherit its centering
     (``avg_total_goals`` / ``total_scale``). A pair the grid cannot reach (an ``exp_total`` below about 1,
     say) gets ``NaN`` means rather than the nearest bracket.
 
@@ -449,7 +449,7 @@ def _total_at_mean(mu: np.ndarray, share: np.ndarray, const: LeagueConstants) ->
 def _final_home_prob(lam_home: np.ndarray, lam_away: np.ndarray, const: LeagueConstants) -> np.ndarray:
     """``P(home ahead) + P(tied) * q`` with ``q = P(home ahead) / (P(home ahead) + P(away ahead))``.
 
-    That is ``ahead / (ahead + behind)``, in which the draw inflation and the grid's normalisation cancel, so
+    That is ``ahead / (ahead + behind)``, in which the draw inflation and the grid's normalization cancel, so
     it needs only the two marginal pmfs (``_grid_summary`` of ``_regulation_grid`` gives the same number).
     """
     ph, pa = _poisson_pmf(lam_home), _poisson_pmf(lam_away)
@@ -471,7 +471,7 @@ def _final_total(lam_home: np.ndarray, lam_away: np.ndarray, const: LeagueConsta
 def _bisect(
     f: Callable[[np.ndarray], np.ndarray], target: np.ndarray, lo: float, hi: float, iters: int = 50
 ) -> np.ndarray:
-    """Vectorised bisection for an increasing ``f``: the ``x`` in ``[lo, hi]`` with ``f(x) == target``."""
+    """Vectorized bisection for an increasing ``f``: the ``x`` in ``[lo, hi]`` with ``f(x) == target``."""
     lo_a, hi_a = np.full(target.shape, lo), np.full(target.shape, hi)
     for _ in range(iters):
         mid = 0.5 * (lo_a + hi_a)

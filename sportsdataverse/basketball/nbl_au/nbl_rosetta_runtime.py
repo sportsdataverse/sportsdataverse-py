@@ -8,7 +8,7 @@ treats that body as a failed fetch, never as data.
 
 Every request goes through the shared international-basketball throttle
 (:func:`sportsdataverse.basketball.basketball_runtime._get`: every ``download()`` attempt,
-retries included, waits at least 1 s for its host; ``Retry-After`` is honoured on 429 / 503), so
+retries included, waits at least 1 s for its host; ``Retry-After`` is honored on 429 / 503), so
 the package error vocabulary holds: 404 -> ``NoDataError``, 400 / 422 -> ``ValueError``, any other
 non-2xx, a dead connection or an empty / non-JSON 200 -> ``AssetFetchError``. On top of it,
 measured against the live API (2026-10-12):

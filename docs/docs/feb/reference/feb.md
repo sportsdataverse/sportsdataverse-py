@@ -140,7 +140,7 @@ Team totals of both teams in a game: shooting, rebounds, assists, turnovers, fou
 | col_name | type | description |
 |---|---|---|
 | `game_id` | Int64 | FEB game id (one global sequence): the {gameId} of every LiveStats route and the p= of Partido.aspx. Game bodies do not print it, so it comes from the request; a frame parsed from a bare body has a null game_id. |
-| `team_side` | String | Side of the game the row belongs to: home or away (the feed's TEAM[0] / TEAM[1], or its 1/2 and 0/1 side codes, normalised). |
+| `team_side` | String | Side of the game the row belongs to: home or away (the feed's TEAM[0] / TEAM[1], or its 1/2 and 0/1 side codes, normalized). |
 | `team_id` | Int64 | Team-season id (key space: FEB team registrations; a NEW id every season, e.g. HLA Alicante = 979989 in 2025-26 and 1008687 in 2026-27). Joins the schedule's home_team_id / away_team_id; not a club or player id. |
 | `team` | String | Team name as registered for the season (sponsor name, uppercase: 'HLA ALICANTE'). |
 | `team_code` | String | Federation team code, 8 digits as a string: the 6-digit club_code plus a 2-digit team suffix ('03058600'). Null on 2020-21 games. |
@@ -214,7 +214,7 @@ Per-player box score of a game: minutes, points, shooting splits, rebounds, assi
 | col_name | type | description |
 |---|---|---|
 | `game_id` | Int64 | FEB game id (one global sequence): the {gameId} of every LiveStats route and the p= of Partido.aspx. Game bodies do not print it, so it comes from the request; a frame parsed from a bare body has a null game_id. |
-| `team_side` | String | Side of the game the row belongs to: home or away (the feed's TEAM[0] / TEAM[1], or its 1/2 and 0/1 side codes, normalised). |
+| `team_side` | String | Side of the game the row belongs to: home or away (the feed's TEAM[0] / TEAM[1], or its 1/2 and 0/1 side codes, normalized). |
 | `team_id` | Int64 | Team-season id (key space: FEB team registrations; a NEW id every season, e.g. HLA Alicante = 979989 in 2025-26 and 1008687 in 2026-27). Joins the schedule's home_team_id / away_team_id; not a club or player id. |
 | `team` | String | Team name as registered for the season (sponsor name, uppercase: 'HLA ALICANTE'). |
 | `player_id` | Int64 | FEB person id: stable across seasons and clubs (A. Jorda Rodriguez = 1676991 in 2025-26 and 2026-27). Joins the box score, play-by-play, shots and leaders; not the per-season licence_id. |
@@ -294,7 +294,7 @@ Play-by-play of a game (KeyFacts): every shot, rebound, foul, substitution and t
 | `team_side` | String | Side of the acting team: home (feed code 1) or away (2); null on period lines. |
 | `team_id` | Int64 | Team-season id of the acting team (new every season); null on period lines and 2020-21 games. |
 | `player_id` | Int64 | FEB person id of the actor (stable across seasons); null on team, period and 2020-21 lines. |
-| `license_id` | Int64 | Per-season player licence id of the actor (changes when the player re-registers; A. Jorda Rodriguez = 10901171 in 2025-26, 11266668 in 2026-27). Null on team and period lines and 2020-21 games. |
+| `license_id` | Int64 | Per-season player license id of the actor (changes when the player re-registers; A. Jorda Rodriguez = 10901171 in 2025-26, 11266668 in 2026-27). Null on team and period lines and 2020-21 games. |
 | `action` | String | Action code: shoot, fthrow, rebound, assist, recovery (steal), lose (turnover), blockshot, foul, subst, timeout, period. Null on 2020-21 games. |
 | `text` | String | Play description in Spanish: '(TEAM) I. SURNAME: ACTION (running count)'; 2020-21 games use older wording and are text only. |
 | `score_home` | Int64 | Home score AFTER the play; filled on scoring plays only. |
@@ -302,9 +302,9 @@ Play-by-play of a game (KeyFacts): every shot, rebound, foul, substitution and t
 | `x` | Float64 | Court x position of a shoot line: percent (0-100) of the length of a horizontal full-court image, origin top-left (the same scale as feb_shots). Null when the action has none and on 2020-21 games. |
 | `y` | Float64 | Court y position of a shoot line: percent (0-100) of the width from the top edge (the same scale as feb_shots). Null when the action has none and on 2020-21 games. |
 | `log_param1` | String | Action parameter 1 (string). Team and player actions: a pseudo-GUID '00000000-0000-000{side}-0000-{game id, 12 digits}' (side 1 home, 2 away); period lines: the period number. |
-| `log_param2` | String | Action parameter 2 (string). The actor's licence id on shoot, fthrow, foul, rebound, assist, recovery and blockshot lines; period lines: '0' start, '1' end; lose: '0' or '1' (meaning unverified). |
-| `log_param3` | String | Action parameter 3 (string). fthrow: '1' made, '0' missed; subst: the outgoing player's licence; foul: a foul-type code. Others unverified. |
-| `log_param4` | String | Action parameter 4 (string). shoot and fthrow: '1' made, '0' missed; foul: the licence of the fouled player; lose: a licence (role unverified). |
+| `log_param2` | String | Action parameter 2 (string). The actor's license id on shoot, fthrow, foul, rebound, assist, recovery and blockshot lines; period lines: '0' start, '1' end; lose: '0' or '1' (meaning unverified). |
+| `log_param3` | String | Action parameter 3 (string). fthrow: '1' made, '0' missed; subst: the outgoing player's license; foul: a foul-type code. Others unverified. |
+| `log_param4` | String | Action parameter 4 (string). shoot and fthrow: '1' made, '0' missed; foul: the license of the fouled player; lose: a license (role unverified). |
 | `log_param5` | String | Action parameter 5 (string); action-dependent, meaning unverified. |
 | `log_param6` | String | Action parameter 6 (string). shoot: shot value '2' or '3'; fthrow: '1'; foul: free throws awarded. |
 | `log_param7` | String | Action parameter 7 (string); action-dependent, meaning unverified. |
@@ -357,8 +357,8 @@ Every field-goal attempt of a game with its court position (percent of a full-co
 | `shirt_number` | String | Shirt number (dorsal) as a string, so '00' and '0' stay distinct. The shot feed names the shooter by this number. |
 | `player_id` | Int64 | FEB person id of the shooter, resolved from side + shirt number in the game's roster; null when that pair is not unique. The feed itself carries no player id. |
 | `made` | Boolean | True when the shot was made, false when missed. Free throws are not in the feed. |
-| `x` | Float64 | Court x position: percent (0-100) of the length of a horizontal full-court image, origin top-left. Teams change ends at half-time; metres (x/100 x 28) are an unverified inference. |
-| `y` | Float64 | Court y position: percent (0-100) of the width of a horizontal full-court image from the top edge; baskets sit near y = 50. Metres (y/100 x 15) are an unverified inference. |
+| `x` | Float64 | Court x position: percent (0-100) of the length of a horizontal full-court image, origin top-left. Teams change ends at half-time; meters (x/100 x 28) are an unverified inference. |
+| `y` | Float64 | Court y position: percent (0-100) of the width of a horizontal full-court image from the top edge; baskets sit near y = 50. Meters (y/100 x 15) are an unverified inference. |
 
 **`return_parsed=False`** — the raw body (`dict`): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule page record, plus `_request` (the game id, or group and season asked for).
 
@@ -395,7 +395,7 @@ Each team's top players of a game by points, rebounds, assists and fouls.
 | col_name | type | description |
 |---|---|---|
 | `game_id` | Int64 | FEB game id (one global sequence): the {gameId} of every LiveStats route and the p= of Partido.aspx. Game bodies do not print it, so it comes from the request; a frame parsed from a bare body has a null game_id. |
-| `team_side` | String | Side of the game the row belongs to: home or away (the feed's TEAM[0] / TEAM[1], or its 1/2 and 0/1 side codes, normalised). |
+| `team_side` | String | Side of the game the row belongs to: home or away (the feed's TEAM[0] / TEAM[1], or its 1/2 and 0/1 side codes, normalized). |
 | `team_id` | Int64 | Team-season id (key space: FEB team registrations; a NEW id every season, e.g. HLA Alicante = 979989 in 2025-26 and 1008687 in 2026-27). Joins the schedule's home_team_id / away_team_id; not a club or player id. |
 | `team` | String | Team name as registered for the season (sponsor name, uppercase: 'HLA ALICANTE'). |
 | `category` | String | Leader category: points, rebounds, assists or fouls (the feed's Puntos, Rebotes, Asistencias, Faltas). |

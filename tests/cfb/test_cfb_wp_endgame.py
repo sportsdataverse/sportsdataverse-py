@@ -36,7 +36,7 @@ from sportsdataverse.cfb.cfb_pbp import CFBPlayProcess
 from sportsdataverse.cfb.cfb_wp_overtime import tie_value
 
 FIX = Path(__file__).parent / "fixtures"
-#: cfbfastR-cfb-data play_by_play_2025: homeTeamSpread (sign = home favoured), overUnder
+#: cfbfastR-cfb-data play_by_play_2025: homeTeamSpread (sign = home favored), overUnder
 ODDS = {
     401754554: (6.5, 60.0),
     401754623: (-3.0, 51.0),

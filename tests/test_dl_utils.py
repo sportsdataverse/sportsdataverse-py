@@ -237,7 +237,7 @@ class TestDownload:
     def test_download_status_retries_capped_below_num_retries(self, monkeypatch):
         """A persistent 429 with a large connection budget (num_retries=15) is
         capped at _MAX_STATUS_RETRIES (4) status retries — 5 requests total, not
-        16 — so we don't hammer a host already signalling back-off."""
+        16 — so we don't hammer a host already signaling back-off."""
         import sportsdataverse.cache as _cache
 
         monkeypatch.setattr(_cache, "get_cache_mode", lambda: "off")
@@ -379,7 +379,7 @@ def test_explicit_none_timeout_still_means_no_timeout(monkeypatch):
     """``timeout=None`` is meaningful to requests: wait forever.
 
     Defaulting the parameter to ``None`` would have silently reinterpreted that as
-    "use 30s", changing behaviour for anyone who passed it deliberately. A sentinel
+    "use 30s", changing behavior for anyone who passed it deliberately. A sentinel
     keeps "omitted" and "explicitly None" apart, so only the omitted case consults
     the environment.
     """
@@ -581,7 +581,7 @@ def test_a_twin_that_cannot_be_reached_leaves_the_call_as_it_was(monkeypatch, nu
     # the first host's 403 comes back (not the twin's exception), after its usual status retries
     assert download(_SITE, num_retries=num_retries).status_code == 403
     assert calls == [_SITE, _WEB] + [_SITE] * min(num_retries, 4)
-    assert d._espn_403_until == {}  # site.api is not skipped in favour of a host that never answered
+    assert d._espn_403_until == {}  # site.api is not skipped in favor of a host that never answered
 
 
 @pytest.mark.parametrize("twin_status", [503, 404, 401])
@@ -704,7 +704,7 @@ def test_retry_after_waits_share_one_budget_and_long_waits_log(monkeypatch, capl
     calls, sleeps = _offline(monkeypatch, 429, {"Retry-After": "120"})
     with caplog.at_level("WARNING", logger="sdv.dl_utils"):
         assert download("https://site.api.espn.com/x", num_retries=15).status_code == 429
-    # four honoured 120 s waits (8 minutes) before; now the second would cross the budget
+    # four honored 120 s waits (8 minutes) before; now the second would cross the budget
     assert sleeps == [120.0] and sum(sleeps) <= d._MAX_TOTAL_RETRY_WAIT and len(calls) == 2
     assert "waiting 120s before retrying" in caplog.text
 

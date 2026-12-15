@@ -44,30 +44,30 @@ Single club detail (stats-api).
 | `founded` | String | Year founded |
 | `stadium_id` | String | Stadium id |
 | `stadium_name` | String | Stadium name |
-| `club_color_one_club_color` | String | Primary club colour: club colour name. |
-| `club_color_one_club_color_rgb` | String | Primary club colour: club colour as an RGB hex string. |
-| `club_color_two_club_color` | String | Secondary club colour: club colour name. |
-| `club_color_two_club_color_rgb` | String | Secondary club colour: club colour as an RGB hex string. |
-| `club_color_three_club_color` | String | Tertiary club colour: club colour name. |
-| `club_color_three_club_color_rgb` | String | Tertiary club colour: club colour as an RGB hex string. |
-| `shirt_one_shirt_main_color` | String | First-choice kit: main shirt colour name. |
-| `shirt_one_shirt_main_color_rgb` | String | First-choice kit: main shirt colour as an RGB hex string. |
-| `shirt_one_shirt_secondary_color` | String | First-choice kit: secondary shirt colour name. |
-| `shirt_one_shirt_secondary_color_rgb` | String | First-choice kit: secondary shirt colour as an RGB hex string. |
-| `shirt_one_shirt_number_color` | String | First-choice kit: shirt-number colour name. |
-| `shirt_one_shirt_number_color_rgb` | String | First-choice kit: shirt-number colour as an RGB hex string. |
-| `shirt_two_shirt_main_color` | String | Second-choice kit: main shirt colour name. |
-| `shirt_two_shirt_main_color_rgb` | String | Second-choice kit: main shirt colour as an RGB hex string. |
-| `shirt_two_shirt_secondary_color` | String | Second-choice kit: secondary shirt colour name. |
-| `shirt_two_shirt_secondary_color_rgb` | String | Second-choice kit: secondary shirt colour as an RGB hex string. |
-| `shirt_two_shirt_number_color` | String | Second-choice kit: shirt-number colour name. |
-| `shirt_two_shirt_number_color_rgb` | String | Second-choice kit: shirt-number colour as an RGB hex string. |
-| `shirt_three_shirt_main_color` | String | Third-choice kit: main shirt colour name. |
-| `shirt_three_shirt_main_color_rgb` | String | Third-choice kit: main shirt colour as an RGB hex string. |
-| `shirt_three_shirt_secondary_color` | String | Third-choice kit: secondary shirt colour name. |
-| `shirt_three_shirt_secondary_color_rgb` | String | Third-choice kit: secondary shirt colour as an RGB hex string. |
-| `shirt_three_shirt_number_color` | String | Third-choice kit: shirt-number colour name. |
-| `shirt_three_shirt_number_color_rgb` | String | Third-choice kit: shirt-number colour as an RGB hex string. |
+| `club_color_one_club_color` | String | Primary club color: club color name. |
+| `club_color_one_club_color_rgb` | String | Primary club color: club color as an RGB hex string. |
+| `club_color_two_club_color` | String | Secondary club color: club color name. |
+| `club_color_two_club_color_rgb` | String | Secondary club color: club color as an RGB hex string. |
+| `club_color_three_club_color` | String | Tertiary club color: club color name. |
+| `club_color_three_club_color_rgb` | String | Tertiary club color: club color as an RGB hex string. |
+| `shirt_one_shirt_main_color` | String | First-choice kit: main shirt color name. |
+| `shirt_one_shirt_main_color_rgb` | String | First-choice kit: main shirt color as an RGB hex string. |
+| `shirt_one_shirt_secondary_color` | String | First-choice kit: secondary shirt color name. |
+| `shirt_one_shirt_secondary_color_rgb` | String | First-choice kit: secondary shirt color as an RGB hex string. |
+| `shirt_one_shirt_number_color` | String | First-choice kit: shirt-number color name. |
+| `shirt_one_shirt_number_color_rgb` | String | First-choice kit: shirt-number color as an RGB hex string. |
+| `shirt_two_shirt_main_color` | String | Second-choice kit: main shirt color name. |
+| `shirt_two_shirt_main_color_rgb` | String | Second-choice kit: main shirt color as an RGB hex string. |
+| `shirt_two_shirt_secondary_color` | String | Second-choice kit: secondary shirt color name. |
+| `shirt_two_shirt_secondary_color_rgb` | String | Second-choice kit: secondary shirt color as an RGB hex string. |
+| `shirt_two_shirt_number_color` | String | Second-choice kit: shirt-number color name. |
+| `shirt_two_shirt_number_color_rgb` | String | Second-choice kit: shirt-number color as an RGB hex string. |
+| `shirt_three_shirt_main_color` | String | Third-choice kit: main shirt color name. |
+| `shirt_three_shirt_main_color_rgb` | String | Third-choice kit: main shirt color as an RGB hex string. |
+| `shirt_three_shirt_secondary_color` | String | Third-choice kit: secondary shirt color name. |
+| `shirt_three_shirt_secondary_color_rgb` | String | Third-choice kit: secondary shirt color as an RGB hex string. |
+| `shirt_three_shirt_number_color` | String | Third-choice kit: shirt-number color name. |
+| `shirt_three_shirt_number_color_rgb` | String | Third-choice kit: shirt-number color as an RGB hex string. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -525,11 +525,11 @@ Batch club detail by Sportec ids (sportapi).
 | `slug` | String | URL slug. |
 | `short_name` | String | Short name |
 | `abbreviation` | String |  |
-| `background_color` | String | Brand background colour (hex). |
+| `background_color` | String | Brand background color (hex). |
 | `logo_bw_slug` | String | Asset slug for the black-and-white logo. |
-| `logo_color_slug` | String | Asset slug for the full-colour logo. |
-| `logo_color_url` | String | URL of the full-colour logo asset. |
-| `crest_color_slug` | String | Asset slug for the full-colour club crest. |
+| `logo_color_slug` | String | Asset slug for the full-color logo. |
+| `logo_color_url` | String | URL of the full-color logo asset. |
+| `crest_color_slug` | String | Asset slug for the full-color club crest. |
 | `ecal_widget_id` | String | Identifier of the eCal calendar-subscription widget. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
@@ -598,11 +598,11 @@ Single match detail (sportapi / .NET).
 | `home_slug` | String | Home club: URL slug. |
 | `home_short_name` | String | Home club: short name |
 | `home_abbreviation` | String |  |
-| `home_background_color` | String | Home club: brand background colour (hex). |
+| `home_background_color` | String | Home club: brand background color (hex). |
 | `home_logo_bw_slug` | String | Home club: asset slug for the black-and-white logo. |
-| `home_logo_color_slug` | String | Home club: asset slug for the full-colour logo. |
-| `home_logo_color_url` | String | Home club: URL of the full-colour logo asset. |
-| `home_crest_color_slug` | String | Home club: asset slug for the full-colour club crest. |
+| `home_logo_color_slug` | String | Home club: asset slug for the full-color logo. |
+| `home_logo_color_url` | String | Home club: URL of the full-color logo asset. |
+| `home_crest_color_slug` | String | Home club: asset slug for the full-color club crest. |
 | `home_ecal_widget_id` | String | Home club: identifier of the eCal calendar-subscription widget. |
 | `away_opta_id` | String | Away club: parallel Opta integer id for the entity. |
 | `away_sportec_id` | String | Away club: Sportec opaque id for the entity (Utf8 join key, never numeric). |
@@ -610,11 +610,11 @@ Single match detail (sportapi / .NET).
 | `away_slug` | String | Away club: URL slug. |
 | `away_short_name` | String | Away club: short name |
 | `away_abbreviation` | String |  |
-| `away_background_color` | String | Away club: brand background colour (hex). |
+| `away_background_color` | String | Away club: brand background color (hex). |
 | `away_logo_bw_slug` | String | Away club: asset slug for the black-and-white logo. |
-| `away_logo_color_slug` | String | Away club: asset slug for the full-colour logo. |
-| `away_logo_color_url` | String | Away club: URL of the full-colour logo asset. |
-| `away_crest_color_slug` | String | Away club: asset slug for the full-colour club crest. |
+| `away_logo_color_slug` | String | Away club: asset slug for the full-color logo. |
+| `away_logo_color_url` | String | Away club: URL of the full-color logo asset. |
+| `away_crest_color_slug` | String | Away club: asset slug for the full-color club crest. |
 | `away_ecal_widget_id` | String | Away club: identifier of the eCal calendar-subscription widget. |
 | `venue_venue_sportec_id` | String | Venue: Sportec opaque id of the venue (Utf8 join key). |
 | `venue_background_image_slug` | String | Venue: asset slug for the background image. |
@@ -711,22 +711,22 @@ Batch match detail by Sportec ids (sportapi).
 | `home_slug` | String | Home club: URL slug. |
 | `home_short_name` | String | Home club: short name |
 | `home_abbreviation` | String |  |
-| `home_background_color` | String | Home club: brand background colour (hex). |
+| `home_background_color` | String | Home club: brand background color (hex). |
 | `home_logo_bw_slug` | String | Home club: asset slug for the black-and-white logo. |
-| `home_logo_color_slug` | String | Home club: asset slug for the full-colour logo. |
-| `home_logo_color_url` | String | Home club: URL of the full-colour logo asset. |
-| `home_crest_color_slug` | String | Home club: asset slug for the full-colour club crest. |
+| `home_logo_color_slug` | String | Home club: asset slug for the full-color logo. |
+| `home_logo_color_url` | String | Home club: URL of the full-color logo asset. |
+| `home_crest_color_slug` | String | Home club: asset slug for the full-color club crest. |
 | `away_opta_id` | String | Away club: parallel Opta integer id for the entity. |
 | `away_sportec_id` | String | Away club: Sportec opaque id for the entity (Utf8 join key, never numeric). |
 | `away_full_name` | String | Away club: full name |
 | `away_slug` | String | Away club: URL slug. |
 | `away_short_name` | String | Away club: short name |
 | `away_abbreviation` | String |  |
-| `away_background_color` | String | Away club: brand background colour (hex). |
+| `away_background_color` | String | Away club: brand background color (hex). |
 | `away_logo_bw_slug` | String | Away club: asset slug for the black-and-white logo. |
-| `away_logo_color_slug` | String | Away club: asset slug for the full-colour logo. |
-| `away_logo_color_url` | String | Away club: URL of the full-colour logo asset. |
-| `away_crest_color_slug` | String | Away club: asset slug for the full-colour club crest. |
+| `away_logo_color_slug` | String | Away club: asset slug for the full-color logo. |
+| `away_logo_color_url` | String | Away club: URL of the full-color logo asset. |
+| `away_crest_color_slug` | String | Away club: asset slug for the full-color club crest. |
 | `venue_venue_sportec_id` | String | Venue: Sportec opaque id of the venue (Utf8 join key). |
 | `venue_name` | String | Venue: display name. |
 | `venue_city` | String | Venue: home city |

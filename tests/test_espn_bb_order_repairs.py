@@ -183,17 +183,17 @@ def test_event_identity_is_unchanged(name: str) -> None:
     assert on.schema["order_index"] == pl.Int64 and on.schema["order_repair"] == pl.String
     assert sorted(on["id"].to_list()) == sorted(off["id"].to_list())
     assert sorted(on["game_play_number"].to_list()) == sorted(off["game_play_number"].to_list())
-    # every column but the rebuilt score and the neighbour-derived ones is the same row content
+    # every column but the rebuilt score and the neighbor-derived ones is the same row content
     rest = [c for c in off.columns if c not in ("home_score", "away_score") and not re.match(_POSITIONAL, c)]
     assert on.select(rest).sort("game_play_number").equals(off.select(rest))
-    # the neighbour-derived columns keep their array-order sequence row for row
+    # the neighbor-derived columns keep their array-order sequence row for row
     positional = [c for c in off.columns if re.match(_POSITIONAL, c)]
     assert len(positional) >= 6
     assert on.select(positional).equals(off.select(positional))
 
 
 def _end_mismatches(df: pl.DataFrame, college: bool) -> int:
-    """Rows whose end_game_seconds_remaining is not the neighbour's start (next row in college feeds)."""
+    """Rows whose end_game_seconds_remaining is not the neighbor's start (next row in college feeds)."""
     start = pl.col("start_game_seconds_remaining").shift(-1 if college else 1).over("game_id")
     return int(df.select((pl.col("end_game_seconds_remaining") != start).fill_null(False).sum()).item())
 
@@ -280,7 +280,7 @@ def test_repair_is_idempotent(name: str) -> None:
 @pytest.mark.parametrize("games", [None, []], ids=["all", "none"])
 def test_the_output_does_not_depend_on_the_input_row_order(name: str, games: list | None) -> None:
     # a frame that arrives shuffled (a join, a sort) or reversed gives the frame the array order gives: the
-    # same rows, order, scores and neighbour-derived columns, for a game repaired or not
+    # same rows, order, scores and neighbor-derived columns, for a game repaired or not
     base = _build(name, False)
     want = repair_espn_pbp_order(base, games=games)
     for frame in (base.sample(fraction=1.0, shuffle=True, seed=7), base.reverse()):

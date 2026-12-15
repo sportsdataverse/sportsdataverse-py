@@ -52,10 +52,10 @@ Player career totals by season.
 | `info_age_format` | String | Unit of value: years. |
 | `info_weight_value` | Int64 | Weight of the player in kilograms. |
 | `info_weight_format` | String | Unit of value: kg. |
-| `info_height_value` | Int64 | Height of the player in centimetres. |
+| `info_height_value` | Int64 | Height of the player in centimeters. |
 | `info_height_format` | String | Unit of value: cm. |
 | `info_jersey_number` | String | Jersey (shirt) number of the player. |
-| `info_position` | String | Position code (CE = centre, LW, RW, D, GK, F); N/A in the athlete game logs. |
+| `info_position` | String | Position code (CE = center, LW, RW, D, GK, F); N/A in the athlete game logs. |
 | `info_position_code` | String | Position code (GK, D, F; CE / LW / RW in stats rows); N/A when unknown. |
 | `info_shoots` | String | Shooting side (L / R; Left / Right). |
 | `info_team_uuid` | String | Team uuid (platform key space, e.g. 087a-087aTQv9u); joins to /sports-v2/teams/{team_uuid} and schedule homeTeamInfo/awayTeamInfo.uuid. Not the team code. |
@@ -109,7 +109,7 @@ Player bio plus playerExtIds (isa, ramses_legacy, ...).
 | `athlete_data_created_at` | String | Record creation time (ISO 8601; often null). |
 | `athlete_data_created_by` | String | Record creator (site instance id; often null). |
 | `athlete_data_creator_site` | String | Site that created the record (null in captures). |
-| `athlete_data_height` | Int64 | Height of the player in centimetres. |
+| `athlete_data_height` | Int64 | Height of the player in centimeters. |
 | `athlete_data_date_of_birth` | String | Date of birth (YYYY-MM-DD). |
 | `athlete_data_deleted` | Boolean | Soft-delete flag of the record (false in every sample). |
 | `athlete_data_first_name` | String | Given (first) name of the player. |
@@ -183,7 +183,7 @@ Player game log of one season.
 | `info_nationality` | String | Nationality (ISO country code). |
 | `info_gender` | String | Sex of the athlete or team (male / female). |
 | `info_jersey_number` | String | Jersey (shirt) number of the player. |
-| `info_position` | String | Position code (CE = centre, LW, RW, D, GK, F); N/A in the athlete game logs. |
+| `info_position` | String | Position code (CE = center, LW, RW, D, GK, F); N/A in the athlete game logs. |
 | `info_position_code` | String | Position code (GK, D, F; CE / LW / RW in stats rows); N/A when unknown. |
 | `info_shoots` | String | Shooting side (L / R; Left / Right). '-' placeholder in every sample. |
 | `info_team_name` | String | Team name (e.g. Frölunda HC); empty in some rows. Empty string in every sample (placeholder). |
@@ -240,7 +240,7 @@ Player profile: age, height, weight, position.
 | `age_format` | String | Unit of value: years. |
 | `weight_value` | Int64 | Weight of the player in kilograms. |
 | `weight_format` | String | Unit of value: kg. |
-| `height_value` | Int64 | Height of the player in centimetres. |
+| `height_value` | Int64 | Height of the player in centimeters. |
 | `height_format` | String | Unit of value: cm. |
 | `jersey_number` | Int64 | Jersey (shirt) number of the player. |
 | `position` | String | Position label in Swedish (Målvakt = goalkeeper). |

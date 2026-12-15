@@ -380,7 +380,7 @@ def test_reexported_third_party_objects_are_not_sdv_functions():
 
 def test_an_enum_gets_one_signature_in_the_index_on_every_python(monkeypatch):
     """PRE-1008 docs nit: the index read ``inspect.signature`` directly, so an Enum's row differed on 3.10. It goes
-    through the docs renderer's normalisation; the 3.10 signature is served so this goes red on 3.13 too."""
+    through the docs renderer's normalization; the 3.10 signature is served so this goes red on 3.13 too."""
     import enum
     import inspect
 

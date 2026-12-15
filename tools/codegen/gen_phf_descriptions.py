@@ -80,7 +80,7 @@ STATIC: dict[str, str] = {
     "external_url": "League-published external link for the game.  NEVER POPULATED: the column is all-null in every published season, which is why it is typed Boolean -- that dtype is polars' inference for an entirely empty column, not a flag.",
     "tickets_url": "Link to purchase tickets for the game.",
     "watch_live_url": "Link to the live broadcast of the game.",
-    "highlight_color": "Display colour the league uses for the game in its schedule UI.  NEVER POPULATED: the column is all-null in every published season, which is why it is typed Boolean -- that dtype is polars' inference for an entirely empty column, not a flag.",
+    "highlight_color": "Display color the league uses for the game in its schedule UI.  NEVER POPULATED: the column is all-null in every published season, which is why it is typed Boolean -- that dtype is polars' inference for an entirely empty column, not a flag.",
     "home_team_short": "Short display name of the home team.",
     "away_team_short": "Short display name of the away team.",
     "home_division_id": "League identifier for the home team's division.",

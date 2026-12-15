@@ -1,4 +1,4 @@
-"""Where the 2025-26 NBA ``player_impact`` axes centre, and the WAR possession count (GOP #414 Q28).
+"""Where the 2025-26 NBA ``player_impact`` axes center, and the WAR possession count (GOP #414 Q28).
 
 Real captures (``tests/fixtures/bb_impact_ranks/README.md``): the published 2025-26 regular-season
 ``player_impact`` rows (built 2026-11-12, after #1137 and #1148) and the 30 teams' regular-season

@@ -38,12 +38,12 @@ Player profile: names, birth date, height, weight, position.
 | `person_first_name_en` | String | First name, English. |
 | `person_gender` | Int64 | Person gender: 1 on every sampled (male) person. |
 | `birth_date` | String | Birth date (ISO 8601 date) of a player: public bio, kept; coaches' and officials' birth data is never output. |
-| `person_height` | Int64 | Height in centimetres. |
+| `person_height` | Int64 | Height in centimeters. |
 | `person_weight` | Int64 | Weight in kilograms. |
 | `person_status` | Int64 | Person record status (1 active, 0 otherwise); meaning unverified. |
 | `player_position` | Int64 | Unobserved: null in every sample, so its type and meaning are unconfirmed. |
 | `player_hand` | String | Unobserved: null in every sample, so its type and meaning are unconfirmed. |
-| `is_naturalized` | Boolean | True for naturalised players. |
+| `is_naturalized` | Boolean | True for naturalized players. |
 | `position_id` | Int64 | Position id of the player (PosID), with its names in position_name_ru / position_name_en. |
 | `position_name_ru` | String | Position name in Russian. |
 | `position_name_en` | String | Position name in English. |

@@ -64,7 +64,7 @@ possession-ending term moves EPV added by tenths of a point, not whole points.
 5 Hz player and ball tracking (the last two seconds of all ten players, half-court frames) with a
 transformer. Its author describes the target as the possession's points with each shot's make or
 miss replaced by that shot's expected value, and scores every game from a model that never saw
-it. Ours is the realised points left in the possession from play-by-play state alone, with no
+it. Ours is the realized points left in the possession from play-by-play state alone, with no
 luck adjustment, so the two are not interchangeable. The project's model code is not public, so
 how it values a shot's expected points, free throws and offensive rebounds is unknown.
 """

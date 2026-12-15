@@ -275,11 +275,11 @@ pbp.select(have).head() if have else 'pbp not published for these seasons right 
 
 
 
-### 📈 Chart: win probability in team colours
+### 📈 Chart: win probability in team colors
 
 `home_wp_before` is the home side's win probability before each play.
 [sdvplot](https://sdvplot.sportsdataverse.org/)'s `team_colors` turns ESPN abbreviations into each
-school's colour, so the area above 0.5 is the home team's and the area below the visitor's.
+school's color, so the area above 0.5 is the home team's and the area below the visitor's.
 
 
 ```python

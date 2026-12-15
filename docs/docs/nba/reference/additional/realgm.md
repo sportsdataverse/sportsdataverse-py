@@ -713,7 +713,7 @@ caps.with_columns(pl.col("salary_cap").str.replace_all(r"[^0-9.]", "").cast(pl.F
 Current NBA standings, both conferences stacked.
 
 Port of hoopR's `realgm_standings()`. The Eastern and Western conference tables are
-row-bound and labelled by a `conference` column, assigned **by table order** (first
+row-bound and labeled by a `conference` column, assigned **by table order** (first
 qualifying table -> Eastern) exactly as the R original does -- so a RealGM layout
 change that reorders the two tables would mislabel them.
 
@@ -854,7 +854,7 @@ conference from a static division -> conference map.
 
 **Returns**
 
-One row per team -- `team`, `division`, `conference`. Zero rows (with that schema) when no division table was recognised.
+One row per team -- `team`, `division`, `conference`. Zero rows (with that schema) when no division table was recognized.
 
 | col_name | type | description |
 |---|---|---|

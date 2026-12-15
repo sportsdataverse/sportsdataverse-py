@@ -234,7 +234,7 @@ def test_a_full_season_is_the_free_fit(season, monkeypatch):
     free = RatingsConfig(hfa_prior_games=0.0)
     assert_frame_equal(shipped, mod.nfl_ratings(season, config=free), check_exact=True)
     # as of the first playoff day every regular-season game is in and no playoff game is: the game
-    # count alone (2022: 271, BUF-CIN cancelled) must release the prior
+    # count alone (2022: 271, BUF-CIN canceled) must release the prior
     first_playoff_day = plays.filter(pl.col("week") > 18)["gameday"].min()
     assert plays.filter(pl.col("week") <= 18)["game_id"].n_unique() == {2022: 271, 2023: 272}[season]
     assert_frame_equal(

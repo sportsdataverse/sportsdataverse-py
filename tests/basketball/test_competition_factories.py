@@ -239,7 +239,7 @@ def test_base_family_notes_and_raises_are_inherited():
     assert "Unofficial" in (inspect.getdoc(atrium_rt.lnb_schedule) or "")
 
 
-# ---- behaviour (bases monkeypatched; no network) ---------------------------------------------------
+# ---- behavior (bases monkeypatched; no network) ---------------------------------------------------
 
 
 def _editions(rows):
