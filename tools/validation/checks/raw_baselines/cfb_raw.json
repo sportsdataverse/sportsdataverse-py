@@ -133,7 +133,8 @@
        "always": 1.0,
        "present": 1.0,
        "types": {
-        "array": 1.0
+        "array": 1.0,
+        "empty": 0.015
        }
       },
       "st_team": {
@@ -8000,6 +8001,7 @@
     "drives": {
      "present": 1.0,
      "types": {
+      "empty": 0.0011,
       "object": 1.0
      }
     },
@@ -8061,7 +8063,8 @@
     "scoringPlays": {
      "present": 1.0,
      "types": {
-      "array": 1.0
+      "array": 1.0,
+      "empty": 0.0005
      }
     },
     "standings": {
@@ -8080,7 +8083,8 @@
     "winprobability": {
      "present": 1.0,
      "types": {
-      "array": 1.0
+      "array": 1.0,
+      "empty": 0.0011
      }
     }
    }

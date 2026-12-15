@@ -22,8 +22,9 @@ each over the repo's own schedule/manifest and its committed captures:
   completed game lags the newest completed game by at most ``freshness_days``;
   a window whose games are none marked completed means the schedule itself
   stopped updating. Out of season it reports INFO only, so the off-season never
-  false-alarms, unless captures are newer than the whole schedule (then the
-  schedule lost the season: ERROR).
+  false-alarms, unless captures are newer than the whole schedule (INFO
+  pointing at ``raw_completeness``'s schedule-behind ERROR) or the quiet spell
+  outlasts the league's ``max_offseason_days`` (ERROR: a stalled scraper).
 
 Cost is bounded: listings come from ``git ls-tree`` (trees only), and only
 ``sample_newest + sample_random`` captures per family are read. The random part
@@ -52,7 +53,7 @@ from typing import Any
 import polars as pl
 
 from sportsdataverse.validation.findings import Finding, Severity
-from tools.validation.checks._refresh_guard import parse_accept, write_guarded
+from tools.validation.checks._refresh_guard import _within, parse_accept, write_guarded
 from tools.validation.raw_repo import Entry, RawRepo, id_text, load_schedule
 
 CONFIG_PATH = Path(__file__).resolve().parents[1] / "raw_sources.json"
@@ -613,9 +614,13 @@ def check_freshness(
 ) -> list[Finding]:
     """Capture lag behind the newest completed game, in season only.
 
-    An empty window reads as the off-season unless captures are ahead of the
-    schedule (:func:`captures_ahead`): then the schedule lost the current
-    season, and the quiet window is the schedule's, not the league's.
+    An empty window reads as the off-season, with two exceptions. Captures
+    ahead of the schedule (:func:`captures_ahead`) mean the schedule lost the
+    current season; ``raw_completeness`` already reports that cause as an
+    ERROR, so this reports INFO pointing at it rather than a second ERROR.
+    And a quiet spell longer than the league's ``max_offseason_days`` is not an
+    off-season: a scraper that builds its game list from the schedule stops
+    with it, and both would otherwise read "off-season" forever. ERROR.
     """
     n = int(cfg["freshness_days"])
     fid = _fid(fam)
@@ -630,13 +635,30 @@ def check_freshness(
         return [
             _finding(
                 "raw_freshness",
-                Severity.ERROR,
+                Severity.INFO,
                 cfg,
                 f"{fam_name}: no game due in the last {n} days, but {len(ahead)} capture(s) are newer than every "
-                f"scheduled game, so the schedule is stale, not out of season; {facts}",
-                locator=loc,
+                f"scheduled game: a stale schedule, not the off-season (the ERROR is raw_completeness "
+                f"schedule_behind); {facts}",
+                locator={**loc, "kind": "schedule_behind"},
                 metric=float(len(ahead)),
-                sample=[{"id": i} for i in ahead[:5]],
+            )
+        ]
+    max_off = int(cfg["max_offseason_days"])
+    quiet = None if newest_done is None else (as_of - newest_done).days
+    if window.height == 0 and (quiet is None or quiet > max_off):
+        shown = "no completed game in the schedule" if quiet is None else f"{quiet} days since the last completed game"
+        return [
+            _finding(
+                "raw_freshness",
+                Severity.ERROR,
+                cfg,
+                f"{fam_name}: {shown}, longer than the {cfg['league']} off-season ({max_off} days): the schedule "
+                f"and the scraper stalled; {facts}",
+                locator={**loc, "kind": "stalled", "max_offseason_days": max_off},
+                expected=max_off,
+                actual=quiet,
+                metric=None if quiet is None else float(quiet),
             )
         ]
     if window.height == 0:
@@ -683,6 +705,37 @@ def check_freshness(
 
 
 # --------------------------------------------------------------------------- driver
+
+
+def added_types(old: dict[str, Any], new: dict[str, Any]) -> list[str]:
+    """Type leaves a refresh adds under keys the committed baseline already has.
+
+    A key gaining a type loosens the drift check: a mixed-type key that gains a
+    type stops flagging that type as a change, and a key that gains ``null`` or
+    ``empty`` stops being checked for emptying out. Keys new to the baseline are
+    not counted (they only stop the "new key" WARN).
+
+    Returns:
+        One ``families/<f>/top/<key>/types/<t>`` (or ``.../second/<section>/keys/<child>/types/<t>``) path per added type.
+    """
+    out = []
+    for fam, nb in new.get("families", {}).items():
+        ob = old.get("families", {}).get(fam)
+        if ob is None:
+            continue
+        levels = [("top", ob["top"], nb["top"])]
+        for sec, nsec in nb["second"].items():
+            osec = ob["second"].get(sec)
+            if osec is not None:
+                levels.append((f"second/{sec}/keys", osec["keys"], nsec["keys"]))
+        for where, okeys, nkeys in levels:
+            for key, nk in nkeys.items():
+                ok = okeys.get(key)
+                if ok is not None:
+                    out += [
+                        f"families/{fam}/{where}/{key}/types/{t}" for t in sorted(set(nk["types"]) - set(ok["types"]))
+                    ]
+    return out
 
 
 def baseline_worse(path: tuple[str, ...], old: float, new: float) -> bool:
@@ -791,10 +844,12 @@ def run_source(
     findings: list[Finding] = []
     coverage: dict[str, Any] = {"commit": head, "seasons": seasons, "as_of": str(as_of), "families": {}}
     listed: dict[str, tuple[dict[str, Entry], bool]] = {}
+    behind: list[Finding] = []
     for fam_name, fam in cfg["families"].items():
         captured, partitioned = listed[fam_name] = list_family(repo, fam, seasons)
         ahead = captures_ahead(repo, fam, sched, captured, partitioned)
-        findings += check_completeness(cfg, fam_name, fam, sched, captured, partitioned, seasons, as_of, ahead)
+        for f in check_completeness(cfg, fam_name, fam, sched, captured, partitioned, seasons, as_of, ahead):
+            (behind if f.locator.get("kind") == "schedule_behind" else findings).append(f)
         sample = _sample_for(
             cfg, fam, sched, captured, seasons, as_of, int(cfg["sample_random"]), f"{name}:{fam_name}:{as_of}"
         )
@@ -803,6 +858,7 @@ def run_source(
         findings += check_schema_drift(cfg, fam_name, sigs, baseline)
         findings += check_freshness(cfg, fam_name, fam, sched, captured, as_of, ahead)
         coverage["families"][fam_name] = {"listed": len(captured), "sampled": len(sample), "parsed": len(sigs)}
+    findings += _one_per_cause(cfg, behind)
     fams = list(cfg["families"].items())
     for fam_name, fam in fams[1:]:
         first_name, first = fams[0]
@@ -821,6 +877,30 @@ def run_source(
         )
     )
     return findings
+
+
+def _one_per_cause(cfg: dict[str, Any], behind: list[Finding]) -> list[Finding]:
+    """Merge the per-family schedule-behind ERRORs into one: one stale schedule is one cause."""
+    if len(behind) <= 1:
+        return behind
+    fams = [f.locator["family"] for f in behind]
+    worst = max(behind, key=lambda f: f.metric or 0.0)
+    return [
+        _finding(
+            "raw_completeness",
+            Severity.ERROR,
+            cfg,
+            f"{int(worst.metric or 0)} capture(s) newer than every scheduled game in "
+            f"{', '.join(fams)}: the schedule fell behind the scraper",
+            locator={
+                "kind": "schedule_behind",
+                "families": fams,
+                "per_family": {f.locator["family"]: f.metric for f in behind},
+            },
+            metric=worst.metric,
+            sample=worst.sample,
+        )
+    ]
 
 
 def refresh(
@@ -843,7 +923,9 @@ def refresh(
         as_of: The reference date that picks the scanned seasons (default: today, UTC).
 
     Returns:
-        0 when written, 3 when refused (a key or type disappeared).
+        0 when written, 3 when refused: a key or type disappeared, a gated share
+        fell from 1.0 (:func:`baseline_worse`), or an existing key gained a type
+        (:func:`added_types`).
     """
     as_of = as_of or dt.datetime.now(dt.timezone.utc).date()
     cfg, repo, sched, seasons = _prepare(name, root, as_of, config)
@@ -856,7 +938,18 @@ def refresh(
         families[fam_name] = build_baseline([s for _, s in sigs])
         print(f"{name}/{fam_name}: {len(sigs)} captures measured")
     payload = {"source": name, "repo": cfg["repo"], "commit": repo.head(), "seasons": seasons, "families": families}
-    return write_guarded(baseline_path(name, baseline_dir), payload, baseline_worse, accept_worse=accept_worse)
+    path = baseline_path(name, baseline_dir)
+    if path.exists():
+        added = added_types(json.loads(path.read_text(encoding="utf-8")), payload)
+        scopes = None if accept_worse is True else tuple(x.strip("/") for x in accept_worse or () if x.strip("/"))
+        refused = [a for a in added if scopes is not None and not _within(a, scopes)]
+        for a in added:
+            print(f"  {'REFUSED' if a in refused else 'accepted'}: {a}: added")
+        if refused:
+            print(f"refusing to write {path}: {len(refused)} type(s) added to existing keys (a looser baseline)")
+            print("explain each one, then rerun with --accept-worse (all) or --accept-worse=PATH[,PATH]")
+            return 3
+    return write_guarded(path, payload, baseline_worse, accept_worse=accept_worse)
 
 
 def main(argv: list[str]) -> int:

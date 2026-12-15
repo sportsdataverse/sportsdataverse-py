@@ -366,10 +366,13 @@ def test_newer_season_directory_means_a_stale_schedule_not_the_off_season(setup)
     shutil.copyfile(root / "nfl-raw" / ESPN / "401873119.json.gz", newer / "401999999.json.gz")
     _commit(root / "nfl-raw")
     findings = _run(root, config, baselines, as_of=dt.date(2027, 3, 1))
+    # One cause, one ERROR: completeness reports it; freshness points at it instead of "off-season".
     (fresh,) = _by(findings, "raw_freshness")
-    assert fresh.severity.value == "error" and "stale" in fresh.message
+    assert fresh.severity.value == "info" and fresh.locator["kind"] == "schedule_behind"
+    assert "off-season" not in fresh.message.split(":")[1]
     (behind,) = [f for f in _by(findings, "raw_completeness") if f.locator.get("kind") == "schedule_behind"]
     assert behind.severity.value == "error" and behind.sample == [{"id": "401999999"}]
+    assert _errors(findings) == [behind]
 
 
 #: One real capture per id-path shape, gzipped copies (provenance: fixtures README).
@@ -415,3 +418,85 @@ def test_materialize_fetches_into_a_sparse_partial_clone(tmp_path):
     repo.materialize(["d/a.json"])
     assert repo.read_json("d/a.json") == {"id": 1}
     assert not (clone / "d" / "b.json").exists()
+
+
+def test_off_season_longer_than_the_league_allows_is_a_stall(setup):
+    # nfl_raw allows 240 quiet days; the fixture's last completed game is 2026-12-15.
+    root, config, baselines = setup
+    (ok,) = _by(_run(root, config, baselines, as_of=dt.date(2027, 8, 1)), "raw_freshness")  # 229 days
+    assert ok.severity.value == "info" and "off-season" in ok.message
+    (f,) = _by(_run(root, config, baselines, as_of=dt.date(2027, 9, 15)), "raw_freshness")  # 274 days
+    assert f.severity.value == "error" and f.locator["kind"] == "stalled" and f.actual == 274
+
+
+def test_every_configured_source_sets_its_off_season_length():
+    for name, src in rc.load_config()["sources"].items():
+        assert 100 <= src["max_offseason_days"] <= 300, name
+
+
+def test_refresh_refuses_a_key_gaining_empty(setup, capsys):
+    root, config, baselines = setup
+    _rewrite(root / "nfl-raw" / ESPN / "401873121.json.gz", lambda d: {**d, "standings": {}})
+    _commit(root / "nfl-raw")
+    capsys.readouterr()
+    assert _refresh(root, config, baselines) == 3
+    out = capsys.readouterr().out
+    assert "REFUSED: families/espn/top/standings/types/empty: added" in out
+    assert "empty" not in rc.load_baseline("nfl_fx", baselines)["families"]["espn"]["top"]["standings"]["types"]
+    assert _refresh(root, config, baselines, accept_worse=("families/espn/top/standings",)) == 0
+
+
+def test_refresh_refuses_a_key_gaining_a_concrete_type(setup, capsys):
+    # header.id is a string in every capture; one capture turning it into a number adds a type.
+    root, config, baselines = setup
+    _rewrite(
+        root / "nfl-raw" / ESPN / "401873121.json.gz",
+        lambda d: {**d, "header": {**d["header"], "id": int(d["header"]["id"])}},
+    )
+    _commit(root / "nfl-raw")
+    capsys.readouterr()
+    assert _refresh(root, config, baselines) == 3
+    assert "REFUSED: families/espn/second/header/keys/id/types/number: added" in capsys.readouterr().out
+
+
+def test_added_types_ignores_new_keys():
+    old = {"families": {"f": {"top": {"a": {"types": {"string": 1.0}}}, "second": {}}}}
+    new = {"families": {"f": {"top": {"a": {"types": {"string": 1.0}}, "b": {"types": {"array": 1.0}}}, "second": {}}}}
+    assert rc.added_types(old, new) == []
+    new["families"]["f"]["top"]["a"]["types"]["null"] = 0.1
+    assert rc.added_types(old, new) == ["families/f/top/a/types/null"]
+
+
+def test_freshness_runs_for_every_family(root, tmp_path):
+    real = rc.load_config()["sources"]["nfl_raw"]["families"]
+    config = _config(tmp_path, families={"espn": real["espn"], "shield": real["shield"]})
+    baselines = tmp_path / "baselines"
+    assert _refresh(root, config, baselines) == 0
+    fresh = _by(_run(root, config, baselines), "raw_freshness")
+    assert sorted(f.locator["family"] for f in fresh) == ["espn", "shield"]
+
+
+def test_pairing_skips_pending_games_by_the_familys_own_schedule_id(root, tmp_path):
+    # Two Shield-keyed families; the second lacks two pregame shells. Pending games keyed by
+    # game_id must be skipped; keyed by the ESPN id they would read as unpaired.
+    repo = root / "nfl-raw"
+    (repo / "nfl/raw2/2026").mkdir(parents=True)
+    shutil.copyfile(repo / "nfl/raw/2026/2026_15_SF_LAC.json", repo / "nfl/raw2/2026/2026_15_SF_LAC.json")
+    _commit(repo)
+    shield = rc.load_config()["sources"]["nfl_raw"]["families"]["shield"]
+    config = _config(tmp_path, families={"shield": shield, "shield2": {**shield, "dir": "nfl/raw2/{season}"}})
+    findings = _run(root, config, tmp_path / "none")
+    assert not [f for f in _by(findings, "raw_completeness") if f.locator.get("kind") == "unpaired"]
+
+
+def test_schedule_behind_is_one_error_across_families(setup, tmp_path):
+    root, _, baselines = setup
+    espn = rc.load_config()["sources"]["nfl_raw"]["families"]["espn"]
+    config = _config(tmp_path, families={"espn": espn, "espn_copy": espn})
+    d = root / "nfl-raw" / ESPN
+    shutil.copyfile(d / "401873119.json.gz", d / "401873999.json.gz")
+    _commit(root / "nfl-raw")
+    behind = [
+        f for f in _by(_run(root, config, baselines), "raw_completeness") if f.locator.get("kind") == "schedule_behind"
+    ]
+    assert len(behind) == 1 and behind[0].locator["families"] == ["espn", "espn_copy"]

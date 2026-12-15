@@ -9,8 +9,10 @@
   "grace_days": 1,
   "missing_sample": 10
  },
+ "_max_offseason_days": "Longest run of days with no completed game that still counts as the off-season; raw_freshness ERRORs past it. Set above the longest normal gap between consecutive completed-game dates in each repo's own schedule, 2015-2026 (measured 2026-12-15), COVID-2020 restarts excluded: NBA 133 (June Finals to late-October opener) -> 150; NHL 121 (June Cup Final to October opener) -> 150; MBB 220 and WBB 222 (early-April Final Four to November opener) -> 240; WNBA 253 (October Finals to May opener) -> 270; CFB 228 (January title game to late-August Week 0) -> 245; NFL 222 (February Super Bowl to September opener; the crosswalk has little preseason) -> 240.",
  "sources": {
   "nba_raw": {
+   "max_offseason_days": 150,
    "repo": "sportsdataverse/hoopR-nba-raw",
    "checkout": "hoopR-dev/hoopR-nba-raw",
    "league": "nba",
@@ -21,6 +23,7 @@
    }
   },
   "mbb_raw": {
+   "max_offseason_days": 240,
    "repo": "sportsdataverse/hoopR-mbb-raw",
    "checkout": "hoopR-dev/hoopR-mbb-raw",
    "league": "mbb",
@@ -31,6 +34,7 @@
    }
   },
   "wnba_raw": {
+   "max_offseason_days": 270,
    "repo": "sportsdataverse/wehoop-wnba-raw",
    "checkout": "wehoop-dev/wehoop-wnba-raw",
    "league": "wnba",
@@ -41,6 +45,7 @@
    }
   },
   "wbb_raw": {
+   "max_offseason_days": 240,
    "repo": "sportsdataverse/wehoop-wbb-raw",
    "checkout": "wehoop-dev/wehoop-wbb-raw",
    "league": "wbb",
@@ -51,6 +56,7 @@
    }
   },
   "cfb_raw": {
+   "max_offseason_days": 245,
    "repo": "sportsdataverse/cfbfastR-cfb-raw",
    "checkout": "cfbfastR-dev/cfbfastR-cfb-raw",
    "league": "cfb",
@@ -62,6 +68,7 @@
    }
   },
   "nfl_raw": {
+   "max_offseason_days": 240,
    "repo": "sportsdataverse/nfl-raw",
    "checkout": "nflverse-dev/nfl-raw",
    "league": "nfl",
@@ -73,6 +80,7 @@
    }
   },
   "nhl_raw": {
+   "max_offseason_days": 150,
    "repo": "sportsdataverse/fastRhockey-nhl-raw",
    "checkout": "hockey-dev/fastRhockey-nhl-raw",
    "league": "nhl",

@@ -106,10 +106,22 @@ Scope: the `scan_seasons` (2) latest seasons with a completed game on or before
    only, never an alarm. In season: if none of those games is marked completed,
    ERROR (the schedule stopped updating); otherwise ERROR when the newest
    captured completed game lags the newest completed game by more than
-   `freshness_days` (3 for basketball and hockey, 8 for football). An empty
-   window with captures newer than the whole schedule (check 2's
-   schedule-behind signal) is an ERROR, not the off-season: the schedule lost
-   the current season (fastRhockey-nhl-raw on 2026-12-15).
+   `freshness_days` (3 for basketball and hockey, 8 for football). Two cases
+   stop an empty window reading as the off-season:
+   - captures newer than the whole schedule (check 2's schedule-behind
+     signal): the schedule lost the current season (fastRhockey-nhl-raw on
+     2026-12-15). Check 2 already reports that cause as an ERROR, so freshness
+     reports INFO pointing at it: one cause, one ERROR. Per-family
+     schedule-behind ERRORs of one source are merged into one for the same
+     reason.
+   - more days since the last completed game than the league's
+     `max_offseason_days`: a scraper that builds its game list from the
+     schedule stops with it, and both would otherwise read "off-season" forever.
+     ERROR. The caps sit above the longest normal gap between consecutive
+     completed-game dates in each repo's own schedule, 2015-2026, COVID-2020
+     restarts excluded: NBA 133 -> 150, NHL 121 -> 150, MBB 220 and WBB 222 ->
+     240, WNBA 253 -> 270, CFB 228 -> 245, NFL 222 -> 240 (the reasoning is
+     repeated in `raw_sources.json`).
 
 Each run ends with an INFO `raw_coverage` finding (commit, seasons, files
 listed and read per family).
@@ -132,22 +144,41 @@ listed and read per family).
 `python -m tools.validation.checks.raw_capture --refresh <source|all>` measures
 `baseline_sample` (150) captures per family (the 20 newest plus 130 from a fixed
 seed) and writes through `_refresh_guard.write_guarded` with the
-`baseline_worse` comparator. Two kinds of change block the write until each is
-explained and accepted with `--accept-worse[=families/<family>/top/<key>,...]`:
-a key or type the committed baseline has and the new measurement lacks, and a
-gated share that falls from 1.0 (a key `present` or `always` in every file, or
-a concrete type seen in every file), because below 1.0 the drift check stops
-treating that key as required. Shares already below 1.0 gate nothing and move
-with every re-sample, so their changes are written. A refresh therefore cannot
-silently drop a field or stop checking one.
+`baseline_worse` comparator. Three kinds of change block the write until each
+is explained and accepted with `--accept-worse[=families/<family>/top/<key>,...]`:
+
+- a key or type the committed baseline has and the new measurement lacks;
+- a gated share that falls from 1.0 (a key `present` or `always` in every file,
+  or a concrete type seen in every file), because below 1.0 the drift check
+  stops treating that key as required;
+- a type added under a key the baseline already has (`added_types`), because a
+  mixed-type key that gains a type stops flagging it as a type change, and a
+  key that gains `null` or `empty` stops being checked for emptying out. A key
+  new to the baseline is not blocked: it only silences its own "new key" WARN.
+
+Changes in shares already below 1.0 gate nothing and move with every
+re-sample, so they are written. A refresh therefore cannot silently drop a
+field, stop checking one, or loosen one.
 
 The 2026-12-15 re-measure after the completed-only sampling change was refused
-for cfb_raw (17 values) and nfl_raw (46) and accepted after review: every
-removed key was pregame-only (`predictor`, `ticketsInfo`, `lastFiveGames`,
-empty `drives` / `scoringPlays` / `winprobability`, null Shield `summary` /
-`driveChart`), and the four shares that fell from 1.0 were real game variance
-in the new sample (cfb `scoringPlays[].scoringType` 0.9933; nfl
-`pickcenter[].overOdds` / `overUnder` / `underOdds` 0.9908).
+for cfb_raw (17 values) and nfl_raw (46). Each removal was then checked against
+every completed game of the scanned seasons (cfb raw 1,876 captures, nfl espn
+543, nfl Shield 542):
+
+| source / family | removed | completed games carrying it | decision |
+|---|---|---|---|
+| cfb raw | `predictor` (object) and its children | 0 | accepted: pregame-only |
+| cfb raw | `standings.groups` as `empty` | 0 | accepted: pregame-only |
+| cfb raw | `drives` as `empty` | 2 (401754622, 401778314) | restored (share 2/1,876) |
+| cfb raw | `winprobability` as `empty` | 2 (401754622, 401778314) | restored (2/1,876) |
+| cfb raw | `scoringPlays` as `empty` | 1 (401756879) | restored (1/1,876) |
+| cfb final | `advBoxScore.st_returners` as `empty` | 3 of 200 sampled 2025-26 finals (401864524, 401858214, 401858316; round-2 review) | restored (0.015) |
+| nfl espn | `predictor`, `ticketsInfo`, `lastFiveGames` and children; `gameInfo` as `empty` | 0 | accepted: pregame-only |
+| nfl Shield | `summary`, `driveChart` as `null` | 0 | accepted: pregame shells only |
+
+The four shares that fell from 1.0 are real game variance in completed games
+and were accepted: cfb raw `scoringPlays[].scoringType` (0.9933); nfl espn
+`pickcenter[].overOdds` / `overUnder` / `underOdds` (0.9908).
 
 ## CLI and cron
 
