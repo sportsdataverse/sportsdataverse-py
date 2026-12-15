@@ -1097,8 +1097,8 @@ def calculate_win_probability(
     Overtime rows (``qtr > 4``) are valued by nflfastR's overtime model, as a snap
     (:func:`sportsdataverse.nfl._ot_wp.ot_calculator_win_probability`). Their possession
     number (1, 2, or 3 for later possessions) is read from an ``ot_possession`` column, or
-    derived from ``game_id`` and ``drive``; an overtime row without one gets null and a
-    ``RuntimeWarning``. ``season_type`` (``"REG"`` / ``"POST"``, else read from the week in
+    derived from ``game_id`` and ``drive`` (``fixed_drive`` when present, as nflfastR's
+    calculator does); an overtime row without one gets null and a ``RuntimeWarning``. ``season_type`` (``"REG"`` / ``"POST"``, else read from the week in
     ``game_id``) and ``roof`` are optional.
 
     Args:
@@ -1113,10 +1113,6 @@ def calculate_win_probability(
     Returns:
         DataFrame with the original columns plus:
         ``wp`` (naive WP) and ``vegas_wp`` (spread-adjusted WP).
-
-    Raises:
-        ValueError: ``overtime`` is on and the frame has overtime rows but no
-            ``season`` column.
 
     Example:
         Quick start::
@@ -1205,9 +1201,9 @@ def _apply_ot_wp_overlay(df: pl.DataFrame, *, league: str = "nfl") -> pl.DataFra
     with the 10-minute regular-season period from 2017 and postseason periods that
     repeat until there is a winner.  ``wp`` ignores the spread and ``vegas_wp`` uses it.
     Kickoffs are valued as the receiving team's first snap and tries by their make
-    probability.  On live nflverse pbp from 2001 (the 1999-2000 releases predate the
-    model) the port reproduces the published overtime ``wp`` / ``vegas_wp`` to within
-    1e-7 (``tests/nfl/test_nfl_ot_wp.py``).
+    probability.  On live nflverse pbp the port reproduces the published overtime
+    ``wp`` / ``vegas_wp`` to within 1e-6 (28 games from 2010-2025 in
+    ``tests/nfl/test_nfl_ot_wp.py``); nflverse's 1999-2000 releases predate the model.
 
     Overtime rows with no state to value (no team with the ball or no possession
     number: timeouts, end of period) get null, which :func:`_derive_wpa` fills from

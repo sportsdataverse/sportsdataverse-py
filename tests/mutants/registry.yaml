@@ -12531,11 +12531,21 @@
   group: nflverse-pbp-columns
   finding: nfl-model-pbp-columns
   file: sportsdataverse/nfl/_ot_wp.py
-  snippet: 'drive_col = "drive" if "drive" in df.columns else "fixed_drive"'
-  mutant: 'drive_col = "fixed_drive" if "fixed_drive" in df.columns else "drive"'
-  test: tests/nfl/test_nfl_ot_wp.py::test_overtime_wp_matches_nflverse
+  snippet: 'def ot_possession_number(df: pl.DataFrame, *, prefer_fixed_drive: bool = False) -> np.ndarray:'
+  mutant: 'def ot_possession_number(df: pl.DataFrame, *, prefer_fixed_drive: bool = True) -> np.ndarray:'
+  test: tests/nfl/test_nfl_ot_wp.py::test_pbp_paths_read_drive_not_fixed_drive
   expected: kill
-  note: nflfastR's possession number reads drive; fixed_drive gives a wrong overtime wp on 2015_06_DEN_CLE.
+  note: nflfastR's pbp path adds wp and air WPA before fixed_drive exists, so its possession number reads drive.
+
+- id: ep-ot-calculator-reads-fixed-drive
+  group: nflverse-pbp-columns
+  finding: nfl-model-pbp-columns
+  file: sportsdataverse/nfl/_ot_wp.py
+  snippet: 'phase = ot_possession_number(df, prefer_fixed_drive=True)[rows]'
+  mutant: 'phase = ot_possession_number(df)[rows]'
+  test: tests/nfl/test_nfl_ot_wp.py::test_calculator_matches_nflfastr_calculator
+  expected: kill
+  note: nflfastR's calculator runs on a finished frame, so its possession number reads fixed_drive when present.
 
 - id: ep-ot-air-two-point-null-flag
   group: nflverse-pbp-columns

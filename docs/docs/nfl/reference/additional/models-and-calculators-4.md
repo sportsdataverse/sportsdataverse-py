@@ -21,8 +21,8 @@ with a missing spread line.  Drops and recomputes any existing `wp` /
 Overtime rows (`qtr > 4`) are valued by nflfastR's overtime model, as a snap
 (`sportsdataverse.nfl._ot_wp.ot_calculator_win_probability`). Their possession
 number (1, 2, or 3 for later possessions) is read from an `ot_possession` column, or
-derived from `game_id` and `drive`; an overtime row without one gets null and a
-`RuntimeWarning`. `season_type` (`"REG"` / `"POST"`, else read from the week in
+derived from `game_id` and `drive` (`fixed_drive` when present, as nflfastR's
+calculator does); an overtime row without one gets null and a `RuntimeWarning`. `season_type` (`"REG"` / `"POST"`, else read from the week in
 `game_id`) and `roof` are optional.
 
 **Parameters**
@@ -429,12 +429,6 @@ DataFrame with the original columns plus: `wp` (naive WP) and `vegas_wp` (spread
 | `Diff_Time_Ratio` | Float64 |  |
 | `wp` | Float64 | Estimated win probability for the posteam given the current situation at the start of the given play. |
 | `vegas_wp` | Float64 | Estimated win probability for the posteam given the current situation at the start of the given play, incorporating pre-game Vegas line. |
-
-**Raises**
-
-| Exception | Description |
-|---|---|
-| `ValueError` | `overtime` is on and the frame has overtime rows but no `season` column. |
 
 **Example**
 

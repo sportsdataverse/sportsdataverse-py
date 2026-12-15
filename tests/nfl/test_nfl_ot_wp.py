@@ -38,6 +38,7 @@ _FIXTURES = Path(__file__).resolve().parents[1] / "fixtures" / "nfl_ep_wp"
 _LIVE = _FIXTURES / "overtime_wp_rows.parquet"
 _GAMES = _FIXTURES / "overtime_games.parquet"
 _STATES = _FIXTURES / "overtime_states_oracle.csv"
+_CALC = _FIXTURES / "overtime_calculator_oracle.csv"
 _TOL = 1e-6
 
 
@@ -190,29 +191,71 @@ def test_constructed_states_match_nflfastr():
     np.testing.assert_allclose(_ot_wp._ot_wp_states(st, use_spread=True), _f64(states["r_vegas_wp"]), atol=1e-12)
 
 
-def test_calculator_values_overtime_snaps_like_nflverse(live):
-    """calculate_win_probability values every overtime snap with the overtime model (nflfastR's
-    calculate_ot_win_probability); rows without a down or a team get null."""
-    snap = (live["down"].is_not_null() & live["posteam"].is_not_null()).to_numpy()
+def _calc_oracle() -> pl.DataFrame:
+    if not _CALC.exists():  # pragma: no cover - fixtures ship with the repo
+        pytest.skip(f"missing fixture {_CALC}")
+    return pl.read_csv(_CALC, null_values="NA", schema_overrides={"play_id": pl.Float64})
+
+
+def _assert_same(got: np.ndarray, exp: np.ndarray, label: str) -> None:
+    assert (np.isnan(got) == np.isnan(exp)).all(), f"{label}: null mismatch"
+    assert _max_diff(got, exp) < 1e-9, label
+
+
+def test_calculator_matches_nflfastr_calculator(live):
+    """calculate_win_probability values every overtime snap like nflfastR's calculator
+    (calculate_ot_win_probability, record_overtime_calculator_oracle.R): rows without a down or a team
+    get null, and the possession number reads fixed_drive when present, else drive."""
+    oracle = _calc_oracle()
+    assert oracle["game_id"].to_list() == live["game_id"].to_list()
+    assert (oracle["play_id"] == live["play_id"].cast(pl.Float64)).all()
     out = calculate_win_probability(live)
-    for col in ("wp", "vegas_wp"):
-        got = _f64(out[col])
-        assert not np.isnan(got[snap]).any(), col
-        assert np.isnan(got[~snap]).all(), col
-        assert _max_diff(got, _f64(live[col])) < _TOL, col
-    # a supplied possession number stands in for the drives
-    phase = _ot_wp.ot_possession_number(live)
+    _assert_same(_f64(out["wp"]), _f64(oracle["r_wp"]), "wp")
+    _assert_same(_f64(out["vegas_wp"]), _f64(oracle["r_vegas_wp"]), "vegas_wp")
+    no_fd = calculate_win_probability(live.drop("fixed_drive"))
+    _assert_same(_f64(no_fd["wp"]), _f64(oracle["r_wp_drive"]), "wp without fixed_drive")
+    _assert_same(_f64(no_fd["vegas_wp"]), _f64(oracle["r_vegas_wp_drive"]), "vegas_wp without fixed_drive")
+    # the two drive columns give different answers on 2015_06_DEN_CLE, so the column choice is tested
+    assert _max_diff(_f64(oracle["r_wp"]), _f64(oracle["r_wp_drive"])) > 0.01
+    # on drive the calculator equals published nflverse, which comes from the pbp path
+    snap = (live["down"].is_not_null() & live["posteam"].is_not_null()).to_numpy()
+    assert _max_diff(_f64(no_fd["wp"])[snap], _f64(live["wp"])[snap]) < _TOL
+
+
+def test_calculator_overtime_inputs(live):
+    """A supplied possession number stands in for the drives; without either the rows are null with a
+    warning; without a home team there is no spread, so vegas_wp equals wp; overtime=False keeps the
+    regulation boosters."""
+    oracle = _calc_oracle()
+    phase = _ot_wp.ot_possession_number(live, prefer_fixed_drive=True)
     supplied = calculate_win_probability(live.drop("drive", "fixed_drive").with_columns(ot_possession=pl.Series(phase)))
-    assert _max_diff(_f64(supplied["wp"]), _f64(live["wp"])) < _TOL
+    _assert_same(_f64(supplied["wp"]), _f64(oracle["r_wp"]), "wp from ot_possession")
     with pytest.warns(RuntimeWarning, match="without a possession number"):
         none = calculate_win_probability(live.drop("drive", "fixed_drive"))
     assert np.isnan(_f64(none["wp"])).all()
     with pytest.raises(ValueError, match="season"):
         _ot_wp.ot_calculator_win_probability(live.drop("season"))
-    # overtime=False keeps the regulation boosters on every row
+    no_home = calculate_win_probability(live.with_columns(home_team=pl.lit(None, dtype=pl.Utf8)))
+    valued = ~np.isnan(_f64(no_home["wp"]))
+    assert valued.sum() >= 400
+    np.testing.assert_array_equal(_f64(no_home["vegas_wp"])[valued], _f64(no_home["wp"])[valued])
     reg = calculate_win_probability(live.drop("drive", "fixed_drive"), overtime=False)
     assert reg["wp"].null_count() == 0
     assert _max_diff(_f64(reg["wp"]), _f64(live["wp"])) > 0.01
+
+
+def test_pbp_paths_read_drive_not_fixed_drive(live):
+    """nflfastR's pbp path adds wp and air WPA before fixed_drive exists, so both read drive: scrambling
+    fixed_drive changes neither, while the calculator (which prefers fixed_drive) moves."""
+    scrambled = live.with_columns(fixed_drive=pl.int_range(pl.len(), dtype=pl.Int64).cast(live["fixed_drive"].dtype))
+    np.testing.assert_array_equal(_ot_wp.ot_win_probability(scrambled)[0], _ot_wp.ot_win_probability(live)[0])
+    passes = live.filter(pl.col("air_yards").is_not_null() & (pl.col("play_type") == "pass"))
+    base = ep_wp._derive_air_yac_wpa(live)
+    moved = ep_wp._derive_air_yac_wpa(scrambled)
+    assert passes.height >= 205
+    np.testing.assert_array_equal(_f64(moved["air_wpa"]), _f64(base["air_wpa"]))
+    calc = calculate_win_probability(scrambled)
+    assert _max_diff(_f64(calc["wp"]), _f64(calculate_win_probability(live)["wp"])) > 0.05
 
 
 def test_overlay_writes_nflverse_values_and_bites(live, monkeypatch):

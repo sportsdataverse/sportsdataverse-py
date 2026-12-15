@@ -362,17 +362,32 @@ def fg_make_prob(season: np.ndarray, roof: np.ndarray, yardline_100: np.ndarray)
     return out
 
 
-def ot_possession_number(df: pl.DataFrame) -> np.ndarray:
+def ot_possession_number(df: pl.DataFrame, *, prefer_fixed_drive: bool = False) -> np.ndarray:
     """``ot_possession_number()``: possession number of each overtime row (NaN outside overtime).
 
     A possession starts when the drive changes, or when the team with the ball changes inside a
     drive (a turnover recovered right away). Kickoff rows carry the kicking team, so they don't
     change possession; rows without a team (timeouts, end of period) don't either.
+
+    nflfastR's function reads ``fixed_drive`` when the frame has it, else ``drive``. Its pbp path
+    adds wp and air WPA before ``fixed_drive`` exists, so there it reads ``drive``; its calculator
+    runs on a finished frame and reads ``fixed_drive``. The two differ on some published games
+    (2015_06_DEN_CLE), so the pbp callers keep the default and the calculator passes
+    ``prefer_fixed_drive=True``.
+
+    Args:
+        df: The frame, with ``game_id``, ``qtr``, ``posteam`` and ``drive`` or ``fixed_drive``.
+        prefer_fixed_drive: Read ``fixed_drive`` when present (the calculator); else ``drive``
+            when present (the pbp path).
+
+    Returns:
+        The possession number of each row, NaN outside overtime.
     """
     n = df.height
-    # nflfastR adds wp before fixed_drive exists, so its possession number reads ``drive``; the two
-    # differ on some published games (2015_06_DEN_CLE), so ``fixed_drive`` is only the fallback
-    drive_col = "drive" if "drive" in df.columns else "fixed_drive"
+    if prefer_fixed_drive and "fixed_drive" in df.columns:
+        drive_col = "fixed_drive"
+    else:
+        drive_col = "drive" if "drive" in df.columns else "fixed_drive"
     dr = df[drive_col].cast(pl.Float64).to_numpy().copy()
     ot = (df["qtr"].cast(pl.Float64) > 4).fill_null(False).to_numpy()
     is_kick = (
@@ -553,7 +568,7 @@ def _try_kinds(df: pl.DataFrame) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
 
     While scoring WP nflfastR briefly sets ``kickoff_attempt = 1`` on the row before a re-kicked
     kickoff (``helper_add_nflscrapr_mutations.R``) and restores it afterward; the published flag,
-    which is what this reads, is the restored one. No 2001-2025 overtime row is affected.
+    which is what this reads, is the restored one.
     """
     kick_att = (
         pl.col("kickoff_attempt").cast(pl.Float64)
@@ -632,8 +647,9 @@ def ot_win_probability(df: pl.DataFrame) -> tuple[np.ndarray, np.ndarray]:
     if "spread_line" in df.columns and "home_team" in df.columns:
         spread_line = _f64(df, "spread_line")
         spread_line[np.isnan(spread_line)] = 1.5
-        home = (posteam == df["home_team"].cast(pl.Utf8)).to_numpy()
-        spread = np.where(has_team, np.where(home, spread_line, -spread_line), np.nan)
+        # R: fifelse(home == 1, spread_line, -spread_line), so an unknown home team leaves no spread
+        home = (posteam == df["home_team"].cast(pl.Utf8)).to_numpy().astype(float)
+        spread = np.where(has_team & ~np.isnan(home), np.where(home == 1, spread_line, -spread_line), np.nan)
     else:
         spread = np.full(n, np.nan)
 
@@ -776,7 +792,7 @@ def ot_calculator_win_probability(df: pl.DataFrame) -> Optional[tuple[np.ndarray
     if "ot_possession" in df.columns:
         phase = _f64(df, "ot_possession")[rows]
     elif "game_id" in df.columns and "drive" in df.columns:
-        phase = ot_possession_number(df)[rows]
+        phase = ot_possession_number(df, prefer_fixed_drive=True)[rows]
     else:
         phase = np.full(n, np.nan)
     down = _f64(df, "down")[rows]
@@ -792,9 +808,9 @@ def ot_calculator_win_probability(df: pl.DataFrame) -> Optional[tuple[np.ndarray
     roof = df["roof"].cast(pl.Utf8).to_list() if "roof" in df.columns else [None] * df.height
     yardline = _f64(df, "yardline_100")[rows]
     if "spread_line" in df.columns and "posteam" in df.columns and "home_team" in df.columns:
-        home = (df["posteam"].cast(pl.Utf8) == df["home_team"].cast(pl.Utf8)).to_numpy()[rows]
+        home = (df["posteam"].cast(pl.Utf8) == df["home_team"].cast(pl.Utf8)).to_numpy().astype(float)[rows]
         spread_line = _f64(df, "spread_line")[rows]
-        spread = np.where(has_team, np.where(home, spread_line, -spread_line), np.nan)
+        spread = np.where(has_team & ~np.isnan(home), np.where(home == 1, spread_line, -spread_line), np.nan)
     else:
         spread = np.full(n, np.nan)
     st = {
