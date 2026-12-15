@@ -14,14 +14,15 @@ on:
   workflow_dispatch:
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  # main runs to completion: the codegen test suite runs there only.
+  # main runs to completion; a newer push to a PR cancels the older run.
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 permissions:
   contents: read
 jobs:
   drift-check:
-    name: codegen --check + codegen tests
+    name: codegen --check
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v5
       - name: Install uv
@@ -37,10 +38,10 @@ jobs:
       - name: Codegen drift check (generated files in sync with metadata)
         run: uv run --frozen python tools/codegen/generate.py --check
       - name: Docs coverage gates (pull requests)
-        # The codegen suite below and tests.yml's offline pytest job are both main-only, so these gates
-        # run here: a new public DataFrame function without a returns table or example args, a blank or
-        # filler column description, or a pointer to private material otherwise passes the PR and turns
-        # main red after the merge.
+        # tests.yml's offline pytest job is main-only, so these gates run here: a new public DataFrame
+        # function without a returns table or example args, a blank or filler column description, or a
+        # pointer to private material otherwise passes the PR and turns main red after the merge. (The
+        # first three are also in the codegen-tests job; they stay here as the fast early signal.)
         if: ${{ github.event_name == 'pull_request' || github.event_name == 'merge_group' }}
         run: >-
           uv run --frozen pytest -q --durations=5
@@ -48,11 +49,32 @@ jobs:
           tests/codegen/test_autodoc_schema_coverage.py::test_every_dataframe_autodoc_function_has_example_args_or_takes_none
           tests/codegen/test_manual_descriptions.py
           tests/test_no_private_references.py
+
+  codegen-tests:
+    # Runs on pull requests too (owner decision 2026-12-15, partly reversing 2026-11-03): three PRs in a
+    # row merged green and broke main because this suite ran only after the merge. Its own job, in
+    # parallel with the drift check, and on xdist (serial it took 11-15 min on main).
+    name: codegen tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install uv
+        uses: astral-sh/setup-uv@v8.1.0
+        with:
+          version: "latest"
+          enable-cache: true
+          cache-dependency-glob: "uv.lock"
+      - name: Set up Python
+        run: uv python install 3.13.2
+      - name: Install project + extras + dep groups
+        run: uv sync --all-extras --all-groups --frozen --python 3.13.2
       - name: Codegen test suite
-        # ~15 min, so pull requests run only the drift check above (owner decision 2026-11-03).
-        # The subprocess --check test repeats the step above; it still guards a bare local `pytest`.
-        if: ${{ github.event_name != 'pull_request' && github.event_name != 'merge_group' }}
-        run: uv run --frozen pytest tests/codegen/ -q --deselect tests/codegen/test_check.py::test_codegen_drift_clean
+        # The subprocess --check test repeats the drift-check job; it still guards a bare local `pytest`.
+        # --dist loadgroup keeps xdist_group-marked tests on one worker, as tests.yml does.
+        run: >-
+          uv run --frozen pytest tests/codegen/ -q -n auto --dist loadgroup --durations=10
+          --deselect tests/codegen/test_check.py::test_codegen_drift_clean
 
   release-audit:
     name: release-manifest audit (informational)
@@ -77,6 +99,7 @@ jobs:
         run: uv sync --all-extras --all-groups --frozen --python 3.13.2
       - name: Audit release manifest vs live release list
         continue-on-error: true
+        timeout-minutes: 5
         env:
           GH_TOKEN: ${{ github.token }}
         run: uv run --frozen python tools/codegen/generate.py --audit-releases
