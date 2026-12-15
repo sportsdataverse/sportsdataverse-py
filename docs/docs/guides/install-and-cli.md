@@ -113,7 +113,8 @@ sdv cache stats                              # mode off · entries 0 · disk byt
 ```
 
 Exit codes: `0` when the command succeeded (for `find-*`, a match was found), `1`
-when a `find-*` command found no match, and `2` on an error, printed as
+when a `find-*`, `search`, `docs`, `columns`, `call` or `load` command found no match or
+`doctor` found a failing check, and `2` on an error, printed as
 `sdv: <message>` on stderr, or a usage error such as a missing `--league`. An error
 covers invalid input, a host that answered "nothing there" (`NoDataError`) and a
 fetch that failed (`AssetFetchError`).
@@ -122,6 +123,48 @@ The `cache` commands control the response cache that the package's HTTP layer
 checks before going to the network (`sportsdataverse.cache`; it is off by default).
 That cache is separate from the NFL loaders' cache, which the
 [NFL cache recipe](recipes.md#nfl-cache-and-configuration) covers.
+
+### Docs, calls and loads
+
+These commands need the new CLI (Python 3.11 or newer); the classic CLI does not have them.
+
+| Command | What it does |
+|---|---|
+| `sdv search WORDS... [--kind function\|column\|endpoint\|dataset] [--league LG] [--lang python\|r] [--limit N]` | Full-text search over every Python and R function, returned column, API endpoint and release dataset |
+| `sdv docs NAME [--lang python\|r]` | A function's signature, parameters, returns table and R equivalents; `hoopR::name` picks an R function |
+| `sdv columns NAME [--league LG] [--function FN]` | Which functions return a column with that name, with its type and description |
+| `sdv call LEAGUE [FUNCTION] [FLAGS...] [--format FMT] [--output PATH]` | Run any public function of a league module; with no function, list them; `--help` after the function shows its own flags |
+| `sdv load LOADER --seasons S [S ...] [--format FMT] [--output PATH] [--option KEY=VALUE]` | Run a release loader one season at a time, with a progress bar, and write the combined frame |
+| `sdv doctor [--network]` | Check Python, the packages, the docs index, the HTTP cache and the config file |
+| `sdv config show\|path\|set KEY VALUE\|unset KEY` | Keep defaults (`format`, `docs_db`) in `sdv.toml` |
+| `sdv --install-completion` | Install shell completion for bash, zsh, fish or PowerShell |
+
+`search`, `docs` and `columns` read the sdv-docs index, the same SQLite file the
+[MCP server](#the-sdv-docs-mcp-server) uses, and never import the library, so they answer
+fast. The first one you run downloads the index (about 25 MB, 160 MB once unpacked) into
+`~/.cache/sportsdataverse/docs-index/`; after that it is re-checked at most once a day.
+
+`call` and `load` write a frame as a table preview (the first 20 rows and the columns that
+fit) unless you pass `--format`: `csv`, `json`, `ndjson` or `parquet` (which needs
+`--output`). CSV writes list and struct columns as JSON text. `call` builds each function's
+flags from its signature, filling untyped parameters from the docs index (or from their
+default). A parameter that takes a DataFrame, or a required one with no type to go on, can't be
+given from the shell: `call` says so and exits 2, so call that function from Python. `--json`
+works anywhere on the line; it is the same as `--format json`, and an explicit `--format` wins.
+
+```bash
+sdv search shot chart --league nba               # functions, columns and endpoints about shot charts
+sdv docs load_nfl_pbp                            # signature, parameters and all 372 returned columns
+sdv columns epa --league nfl                     # every NFL function that returns an epa column
+sdv call cfb espn_cfb_schedule --help            # that function's flags, from its docstring
+sdv call cfb espn_cfb_schedule --dates 20251129 --format csv > games.csv
+sdv load load_cfb_ratings --seasons 2024 2025 -f parquet -o ratings.parquet
+sdv config set format json                       # call and load default to JSON from now on
+```
+
+`sdv config path` shows where `sdv.toml` lives: `%APPDATA%\sportsdataverse` on Windows,
+`$XDG_CONFIG_HOME/sportsdataverse` (or `~/.config/sportsdataverse`) elsewhere, or the
+path in `SDV_CONFIG`.
 
 ## The sdv-docs MCP server
 

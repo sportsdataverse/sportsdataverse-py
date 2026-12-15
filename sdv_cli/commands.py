@@ -14,6 +14,7 @@ starts in a fraction of a second instead of loading every league first.
 from __future__ import annotations
 
 import json
+import sqlite3
 import sys
 from importlib.metadata import PackageNotFoundError, version
 from typing import Annotated, Any, List, Literal, Optional
@@ -40,9 +41,12 @@ def _version() -> str:
 
 app = App(
     name="sdv",
-    help="sportsdataverse-py from the shell: name-to-ID lookups, function discovery and the HTTP cache.",
+    help=(
+        "sportsdataverse-py from the shell: name-to-ID lookups, function discovery, the docs index, "
+        "running functions and loaders, and the HTTP cache."
+    ),
     help_epilogue=(
-        "Exit codes: 0 success (for a find command, a match) · 1 a find command found no match · "
+        "Exit codes: 0 success · 1 nothing matched (find, search, docs, columns, call, load) or a doctor check failed · "
         "2 an error, printed as 'sdv: message', or a usage error."
     ),
     version=_version,
@@ -284,20 +288,65 @@ def _meta(
     return command(*bound.args, **bound.kwargs)
 
 
+CALL_HELP = "--sdv-call-help"
+
+
+def _route_call_help(tokens: List[str]) -> List[str]:
+    """``sdv call <league> <function> --help`` means the function's help, not ``call``'s.
+
+    cyclopts answers ``--help`` before any command runs, so it is renamed here and ``call`` turns it back.
+    """
+    first = next((i for i, t in enumerate(tokens) if not t.startswith("-")), None)
+    if first is None or tokens[first] != "call":
+        return tokens
+    positional = [i for i, t in enumerate(tokens[first + 1 :], first + 1) if not t.startswith("-")]
+    if len(positional) < 2:
+        return tokens
+    after = positional[1]
+    return [CALL_HELP if i > after and t in ("--help", "-h") else t for i, t in enumerate(tokens)]
+
+
+def _json_first(tokens: List[str]) -> List[str]:
+    """``--json`` is a global flag; accept it anywhere by moving it to the front."""
+    if "--json" not in tokens:
+        return tokens
+    return ["--json", *(t for t in tokens if t != "--json")]
+
+
+def _utf8_streams() -> None:
+    """Redirected stdout/stderr on Windows default to cp1252, which can't write names such as Dončić.
+
+    A terminal is left alone (the console writes Unicode itself); a pipe or file gets UTF-8.
+    """
+    for stream in (sys.stdout, sys.stderr):
+        encoding = (getattr(stream, "encoding", None) or "").lower().replace("-", "")
+        if encoding != "utf8" and hasattr(stream, "reconfigure") and not stream.isatty():
+            stream.reconfigure(encoding="utf-8")
+
+
 def run(argv: Optional[List[str]] = None) -> int:
     """Parse ``argv`` (``None`` reads ``sys.argv[1:]``), run the command and return the exit code."""
-    tokens = sys.argv[1:] if argv is None else list(argv)
+    tokens = _json_first(_route_call_help(sys.argv[1:] if argv is None else list(argv)))
+    _utf8_streams()
     _state["json"] = False
     try:
         result = app.meta(tokens, result_action="return_value", exit_on_error=False, print_error=True)
     except CycloptsError:
         return 2  # cyclopts already printed the usage error
+    except (ValueError, RuntimeError, TypeError, OSError, sqlite3.Error) as e:
+        # TypeError: a function given arguments it doesn't take; OSError: an output path that can't be written
+        print(f"sdv: {e}", file=sys.stderr)
+        return 2
     except Exception as e:
         from sportsdataverse.errors import SportsDataverseError
 
         # SportsDataverseError covers NoDataError (nothing there) and AssetFetchError (the fetch failed)
-        if isinstance(e, (ValueError, RuntimeError, SportsDataverseError)):
+        if isinstance(e, SportsDataverseError):
             print(f"sdv: {e}", file=sys.stderr)
             return 2
         raise
     return result if isinstance(result, int) else 0
+
+
+# Phase 2 commands register on `app` when imported.
+from sdv_cli import library as _library  # noqa: E402,F401
