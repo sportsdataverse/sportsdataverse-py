@@ -1,9 +1,9 @@
 {
  "what": "CFB overtime WP refit (sdv-py #633, ACC-0203 / ACC-0304 / ACC-0311): impossible overtime states valued at the tie value, a spread/10 drive term, a fitted interior live_bound, overtime Timeout rows on the next snap's board",
- "run_utc": "2026-12-15T14:31:40.920762+00:00",
+ "run_utc": "2026-12-15T15:38:28.632945+00:00",
  "code": {
-  "head": "4b3cb82f80596e7b4db04476ead80aa53ec086d8",
-  "base": "1d09467fa78402f2bab906f41aeaeca93e6d7d32",
+  "head": "72a3701c7f2fb785f0c76abde69e745331115afd",
+  "base": "6ae0045e79b536e63905a85073a0d58c34573545",
   "dirty": false
  },
  "recipe": {
@@ -2133,7 +2133,7 @@
   "head": {
    "path": "ot_reprocessed_head.parquet",
    "sha256": "44bd5c54e9b7aed24881d296932bf891ce84b72cc4d487c0bc2aacbeb3e08b00",
-   "produced_by": "33cec6b02ee WP code (the working tree it was committed from; later commits do not touch the WP columns, checked on 2022-25 by a rerun at the gate commit)"
+   "produced_by": "33cec6b02ee WP code; its 2022-25 WP columns match a rerun at cae9a5c8e9d exactly (28,593 rows)"
   }
  },
  "regulation_rows_in_reprocessed_games": {
@@ -2142,6 +2142,55 @@
   "wp_before_max_abs_diff": 0.0,
   "wp_after_max_abs_diff_off_the_seam_row": 0.0,
   "seam_rows_changed": 401
+ },
+ "fourth_down_spot_check": {
+  "games": 152,
+  "regulation": {
+   "decisions": 2808,
+   "recommendation_changed": 0,
+   "go_wp_max_abs_diff": 0.0
+  },
+  "overtime": {
+   "decisions": 161,
+   "no_board_in_head": 13,
+   "recommendation_changed": 3,
+   "go_boost_abs_change_pp": {
+    "median": 0.29,
+    "max": 3.045
+   },
+   "flips": [
+    {
+     "game_id": 401411172.0,
+     "game_play_number": 189.0,
+     "go_wp": 0.3161,
+     "fg_wp": 0.3101,
+     "go_wp_head": 0.3302,
+     "fg_wp_head": 0.3335,
+     "fourth_down_recommendation": "go",
+     "fourth_down_recommendation_head": "field_goal"
+    },
+    {
+     "game_id": 401531918.0,
+     "game_play_number": 189.0,
+     "go_wp": 0.3216,
+     "fg_wp": 0.3174,
+     "go_wp_head": 0.3446,
+     "fg_wp_head": 0.3542,
+     "fourth_down_recommendation": "go",
+     "fourth_down_recommendation_head": "field_goal"
+    },
+    {
+     "game_id": 401532574.0,
+     "game_play_number": 203.0,
+     "go_wp": 0.3681,
+     "fg_wp": 0.3488,
+     "go_wp_head": 0.4596,
+     "fg_wp_head": 0.4708,
+     "fourth_down_recommendation": "go",
+     "fourth_down_recommendation_head": "field_goal"
+    }
+   ]
+  }
  },
  "q_device_study": {
   "recipe": {
@@ -2154,6 +2203,7 @@
    "colsample_bytree": 0.9,
    "tree_method": "hist",
    "seed": 0,
+   "nthread": 4,
    "num_boost_round": 410,
    "train_seasons": [
     2004,
@@ -2195,7 +2245,7 @@
   "cuda_run_to_run_max_abs_dp": 0.0,
   "cuda_vs_cpu_max_abs_dp": 0.14244627952575684,
   "cpu_refit_vs_shipped_max_abs_dp": 0.10620170831680298,
-  "note": "Not shipped: the overtime-only refit keeps the CPU-fit shipped booster byte-for-byte. The CPU refit reads the 2026-12-14 published pbp, not the 2026-12-01 corpus the shipped booster was fit on."
+  "note": "Not shipped: the overtime-only refit keeps the CPU-fit shipped booster byte-for-byte. The CPU refit reads the 2026-12-14 published pbp, not the 2026-12-01 corpus the shipped booster was fit on, and CPU hist depends on the thread count (another nthread gives another sha256). The scores are over every 2022-25 regulation row with a down; the card's q_logloss_holdout is over published scrimmage rows only."
  },
  "gates": {
   "second_level_gap_shrinks": {
@@ -2260,6 +2310,12 @@
    "wp_before_max_abs_diff": 0.0,
    "wp_after_max_abs_diff_off_the_seam_row": 0.0,
    "seam_rows_changed": 401
+  },
+  "regulation_fourth_down_unchanged": {
+   "passed": true,
+   "decisions": 2808,
+   "recommendation_changed": 0,
+   "go_wp_max_abs_diff": 0.0
   },
   "seam_shrinks": {
    "passed": true,

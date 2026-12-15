@@ -7,13 +7,14 @@
   - [Overtime snaps, before (base) and after (head)](#overtime-snaps-before-base-and-after-head)
   - [End of each half (regulation, unchanged by this refit), 2022-25](#end-of-each-half-regulation-unchanged-by-this-refit-2022-25)
   - [Regulation -> overtime seam (397 reprocessed overtime games tied at the horn, 2014-25)](#regulation---overtime-seam-397-reprocessed-overtime-games-tied-at-the-horn-2014-25)
+  - [Fourth-down spot-check (152 reprocessed overtime games)](#fourth-down-spot-check-152-reprocessed-overtime-games)
   - [q booster: CUDA vs CPU (record only; the shipped booster is kept)](#q-booster-cuda-vs-cpu-record-only-the-shipped-booster-is-kept)
 
 <!-- END doctoc generated TOC please keep comment here to allow auto update -->
 
 # CFB overtime WP refit: gate record
 
-Run 2026-12-15T14:31:40.920762+00:00 on `4b3cb82f80596e7b4db04476ead80aa53ec086d8` against base `1d09467fa78402f2bab906f41aeaeca93e6d7d32`. **Passed: True.** JSON: `tools/validation/reports/cfb_wp_overtime_gate_2026_12_15.json`.
+Run 2026-12-15T15:38:28.632945+00:00 on `72a3701c7f2fb785f0c76abde69e745331115afd` against base `6ae0045e79b536e63905a85073a0d58c34573545`. **Passed: True.** JSON: `tools/validation/reports/cfb_wp_overtime_gate_2026_12_15.json`.
 
 **Read the holdout with this in mind.** The impossible-state rule and the spread/10 drive term were chosen while 2004-21 and 2022-25 overtime snaps were both being looked at (the alternatives, a second_level drive column and a shrink of level states, were rejected partly on 2022-25). Only the fitted numbers (the spread coefficients and the bound) are 2004-21-only. The 2014-21 rows below improve the same way and are the cleaner evidence for the design; the 2022-25 rows are the cleaner evidence for the fit.
 
@@ -32,6 +33,7 @@ Run 2026-12-15T14:31:40.920762+00:00 on `4b3cb82f80596e7b4db04476ead80aa53ec086d
 | shipped_boosters_unchanged | True | `{"wp_ot_reach_sha256": "89f1239f0349602f6a24b9de463504587fd897289f73a469e25434ec588bd638"}` |
 | overtime_drive_ep_unchanged | True | `{"max_abs_diff": 0.0, "states": 96}` |
 | regulation_unchanged_in_the_processor | True | `{"rows": 73857, "games": 404, "wp_before_max_abs_diff": 0.0, "wp_after_max_abs_diff_off_the_seam_row": 0.0, "seam_rows_changed": 401}` |
+| regulation_fourth_down_unchanged | True | `{"decisions": 2808, "recommendation_changed": 0, "go_wp_max_abs_diff": 0.0}` |
 | seam_shrinks | True | `{"base": {"mean_abs": 0.0657, "p90_abs": 0.1425, "max_abs": 0.5414, "games_over_0.10": 79}, "head": {"mean_abs": 0.0278, "p90_abs": 0.0742, "max_abs": 0.2419, "` |
 | overtime_timeout_spikes_gone | True | `{"base": {"n": 281, "over_0.10_off_the_next_snap": 27, "max_abs": 0.4607}, "head": {"n": 281, "over_0.10_off_the_next_snap": 0, "max_abs": 0.0102}}` |
 
@@ -71,6 +73,14 @@ Reported, not gated: holdout Brier change (head - base) -0.008658, game-clustere
 |---|---|---|---|---|
 | base | 0.0657 | 0.1425 | 79 | 27 of 281 |
 | head | 0.0278 | 0.0742 | 21 | 0 of 281 |
+
+## Fourth-down spot-check (152 reprocessed overtime games)
+
+Regulation: 2808 decisions, 0 recommendations changed, max |d go_wp| 0.0. Overtime: 161 decisions, 13 with no board (impossible states), 3 recommendations changed among the rest; |d go_boost| median 0.29 pp, max 3.045 pp.
+
+- 401411172 play 189: go (go 0.3161, FG 0.3101) -> field_goal (go 0.3302, FG 0.3335)
+- 401531918 play 189: go (go 0.3216, FG 0.3174) -> field_goal (go 0.3446, FG 0.3542)
+- 401532574 play 203: go (go 0.3681, FG 0.3488) -> field_goal (go 0.4596, FG 0.4708)
 
 ## q booster: CUDA vs CPU (record only; the shipped booster is kept)
 

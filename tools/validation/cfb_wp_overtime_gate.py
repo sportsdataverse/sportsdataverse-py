@@ -562,6 +562,8 @@ def markdown(rec: dict) -> str:
             f"{o['recommendation_changed']} recommendations changed among the rest; |d go_boost| median "
             f"{o['go_boost_abs_change_pp']['median']} pp, max {o['go_boost_abs_change_pp']['max']} pp.",
         ]
+        if o["flips"]:
+            lines.append("")
         for r in o["flips"]:
             lines.append(
                 f"- {int(r['game_id'])} play {int(r['game_play_number'])}: {r['fourth_down_recommendation']} "
