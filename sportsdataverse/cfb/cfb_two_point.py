@@ -229,7 +229,7 @@ def get_2pt_probs(pbp_df: Any) -> pd.DataFrame:
         return out
 
     # guard: required state columns must be present (mirrors other surfaces)
-    required = set(_PBP_COLS.values()) - {_PBP_COLS["ot_second"]}  # optional, inferred when absent
+    required = set(_PBP_COLS.values()) - {_PBP_COLS["ot_second"], _PBP_COLS["ot_first_scored"]}  # optional
     if not required.issubset(set(base.columns)) or two_pt_model is None:
         return _null_out()
 

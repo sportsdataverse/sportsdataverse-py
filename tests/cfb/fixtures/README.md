@@ -340,6 +340,7 @@ for the stuff flags and two broken end states (`tests/cfb/test_cfb_pbp_processor
 | 401643775 | 2024 | North Texas Mean Green @ South Alabama Jaguars | 4 | trimmed | `summary_401643775_trimmed.json.gz` | `a69a6d063e` 2026-09-30 #631 |
 | 401644749 | 2024 | Western Michigan Broncos @ Buffalo Bulls | 4 | full summary | `summary_401644749.json` | `825258e81b` 2026-08-29 |
 | 401645333 | 2024 | Charlotte 49ers @ Rice Owls | 4 | raw allowlist | `summary_401645333.json` | `14e1c8c10f` 2026-09-17 #526 |
+| 401677087 | 2024 | South Florida Bulls @ San José State Spartans | 9 | trimmed | `summary_401677087_trimmed.json.gz` | 2026-12-15, from `cfbfastR-cfb-raw` `af9c0c24cb` (ACC-0304: a second overtime ESPN files under period 5) |
 | 401677179 | 2024 | Indiana Hoosiers @ Notre Dame Fighting Irish | 4 | full summary | `summary_401677179.json` | `fd65da22d9` 2026-06-30 #148 |
 | 401677180 | 2024 | Pittsburgh Panthers @ Toledo Rockets | 10 | trimmed | `summary_401677180_trimmed.json.gz` | task 3.4 (g), 2026-10-18, from `cfbfastR-cfb-raw` `af9c0c24cb` |
 | 401752671 | 2025 | LSU Tigers @ Clemson Tigers | 4 | trimmed | `summary_401752671_trimmed.json.gz` | `01d3c1ad62` 2026-09-30 #636 |

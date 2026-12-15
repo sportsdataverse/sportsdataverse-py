@@ -137,6 +137,9 @@ _PBP_COLS = {
     # optional: second possession of an overtime period (CFBPlayProcess passes it;
     # without it a non-zero margin implies the second possession, a tie the first)
     "ot_second": "ot_second_possession",
+    # optional: the period's first team has already scored (CFBPlayProcess passes it; a second-team
+    # snap at level after that score is a feed defect, valued at the tie value)
+    "ot_first_scored": "ot_first_scored",
 }
 
 # --- bundled small models ---
@@ -247,7 +250,9 @@ FG_MODEL_AVAILABLE: bool = fg_model is not None
 #: paths already raise their own, more specific error naming the era features it
 #: feeds -- see :func:`_require_season`.
 _REQUIRED_PBP_COLS = tuple(
-    src for short, src in _PBP_COLS.items() if short not in ("overUnder", "homeTeamSpread", "season", "ot_second")
+    src
+    for short, src in _PBP_COLS.items()
+    if short not in ("overUnder", "homeTeamSpread", "season", "ot_second", "ot_first_scored")
 )
 
 
@@ -383,12 +388,18 @@ def _ot_forced(st: pd.DataFrame) -> np.ndarray:
 
 
 def _ot_rows(st: pd.DataFrame):
-    """Overtime rows of ``st`` with their margin, tie value, possession order and forced-try flag."""
+    """Overtime rows of ``st`` with their margin, tie value, possession order, forced-try flag and
+    whether the period's first team has already scored (None when the frame does not say)."""
     ot = st["period"].to_numpy().astype(float) >= 5
     margin = st["pos_score_diff_start"].to_numpy().astype(float)
     tie = _tie_value(st["pos_team_spread"].to_numpy())
     second = _infer_second(st["ot_second"].to_numpy() if "ot_second" in st.columns else None, margin)
-    return ot, margin, tie, second, _ot_forced(st)
+    first_scored = (
+        pd.Series(st["ot_first_scored"]).astype("boolean").fillna(False).to_numpy(dtype=bool)
+        if "ot_first_scored" in st.columns
+        else None
+    )
+    return ot, margin, tie, second, _ot_forced(st), first_scored
 
 
 def _end_game_clamp(
@@ -657,13 +668,14 @@ def get_go_wp(pbp_df) -> pd.DataFrame:
     # Overtime has no clock, and a possession that ends -- stopped on downs, or a
     # touchdown and its try -- hands the other team the ball at the 25 or ends the
     # period. The regulation states built above (the opponent at the spot) don't exist.
-    ot, margin0, tie0, second0, forced0 = _ot_rows(st)
+    ot, margin0, tie0, second0, forced0, scored0 = _ot_rows(st)
     if ot.any():
         m, w, sec, fz = margin0[play_idx], tie0[play_idx], second0[play_idx], forced0[play_idx]
+        fs = None if scored0 is None else scored0[play_idx]
         ot_wp = np.where(
             to_mask,
             _ot_possession_over_wp(m, w, sec, fz),
-            np.where(td_mask, _ot_touchdown_wp(m, w, sec, fz), _ot_live_wp(m, 1, distance, ytg, w, sec, fz)),
+            np.where(td_mask, _ot_touchdown_wp(m, w, sec, fz), _ot_live_wp(m, 1, distance, ytg, w, sec, fz, fs)),
         )
         wp = np.where(ot[play_idx], ot_wp, wp)
 
@@ -868,7 +880,7 @@ def get_punt_wp(pbp_df) -> pd.DataFrame:
     )
 
     # overtime: a punt only ends the possession (see get_go_wp)
-    ot, margin, tie, second, forced = _ot_rows(st)
+    ot, margin, tie, second, forced, _ = _ot_rows(st)
     idx = supported["play_idx"].to_numpy()
     wp = np.where(ot[idx], _ot_possession_over_wp(margin[idx], tie[idx], second[idx], forced[idx]), wp)
 
@@ -1043,7 +1055,7 @@ def get_fg_wp(pbp_df) -> pd.DataFrame:
     )
 
     # overtime: the kick ends the possession either way (see get_go_wp)
-    ot, margin, tie, second, forced = _ot_rows(st)
+    ot, margin, tie, second, forced, _ = _ot_rows(st)
     wp_make = np.where(ot, _ot_possession_over_wp(margin + 3.0, tie, second, forced), wp_make)
     wp_miss = np.where(ot, _ot_possession_over_wp(margin, tie, second, forced), wp_miss)
 
