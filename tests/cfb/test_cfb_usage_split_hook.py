@@ -113,3 +113,56 @@ def test_an_untyped_documented_column_takes_its_documented_dtype(monkeypatch):
     out = _mod.load_cfb_usage_players(seasons=2026)
     assert out.schema["position_group"] == pl.String
     assert out.filter(pl.col("position_group").str.contains("WR")).height == 0
+
+
+ADOT_RZ = {
+    "air_yards": pl.Float64,
+    "air_yards_targets": pl.Int64,
+    "adot": pl.Float64,
+    "team_rz_touches": pl.Int64,
+    "team_rz_targets": pl.Int64,
+    "rz_touch_share": pl.Float64,
+    "rz_target_share": pl.Float64,
+}
+
+
+@pytest.mark.parametrize(
+    ("fn", "stem"),
+    [("load_cfb_usage_players", "usage_players"), ("load_cfb_usage_position_groups", "usage_position_groups")],
+)
+def test_a_release_before_adot_and_the_rz_totals_carries_them_null(monkeypatch, fn, stem):
+    # neither slice was built with aDOT or the red-zone team totals: every load still lists them, null
+    assert not any(c in pl.read_parquet(FIX / f"{stem}_2025_slice.parquet").columns for c in ADOT_RZ)
+    _frames(monkeypatch, stem)
+    out = getattr(_mod, fn)(seasons=[2026, 2025])
+    assert out.columns == _empty_from_schema(f"loader_schemas:{fn}").columns
+    for c, dt in ADOT_RZ.items():
+        assert out.schema[c] == dt, c
+        assert out[c].null_count() == out.height, c
+
+
+def _team_rows() -> pl.DataFrame:
+    """Season team_usage rows of a real game (the 2025 CFP title game, ``tests/football/fixtures``)."""
+    from sportsdataverse.football.usage_box import aggregate_usage_box, create_usage_box
+
+    plays = pl.read_parquet(Path(__file__).parents[1] / "football" / "fixtures" / "cfb_401769076_plays.parquet")
+    tu = pl.from_dicts(create_usage_box(plays, None, league="cfb")["team_usage"], infer_schema_length=None)
+    lb = aggregate_usage_box("team_usage", [tu.with_columns(season=pl.lit(2025), game_id=pl.lit(401769076))])
+    return lb.with_columns(pos_team_id=pl.col("pos_team").cast(pl.Int64), pos_team=pl.col("pos_team").cast(pl.Utf8))
+
+
+def test_the_teams_hook_fills_the_team_touch_totals_a_release_lacks(monkeypatch):
+    new = _team_rows()
+    old = new.drop("touches", "rz_touches", "so_touches").with_columns(season=pl.lit(2026))
+    by_season = {2025: new, 2026: old}
+    monkeypatch.setattr(_mod, "_read_release_parquet", lambda url: by_season[int(url.rsplit("_", 1)[1][:4])])
+    out = _mod.load_cfb_usage_teams(seasons=[2026, 2025])
+    documented = _empty_from_schema("loader_schemas:load_cfb_usage_teams").columns
+    assert out.columns == [c for c in documented if c in out.columns]
+    for c in ("touches", "rz_touches", "so_touches"):
+        assert out.schema[c] == pl.Int64, c
+        assert out.filter(pl.col("season") == 2026)[c].null_count() == 2, c
+        assert out.filter(pl.col("season") == 2025)[c].null_count() == 0, c
+    # a team's red-zone touches are its red-zone rushes plus completions: at most its red-zone plays
+    cur = out.filter(pl.col("season") == 2025)
+    assert (cur["rz_touches"] <= cur["rz_plays"]).all() and (cur["rz_touches"] > 0).all()

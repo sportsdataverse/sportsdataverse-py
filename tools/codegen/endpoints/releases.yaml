@@ -500,6 +500,13 @@ loaders:
     target_epa: Float64
     epa_per_rush: Float64
     epa_per_target: Float64
+    air_yards: Float64
+    air_yards_targets: Int64
+    adot: Float64
+    team_rz_touches: Int64
+    team_rz_targets: Int64
+    rz_touch_share: Float64
+    rz_target_share: Float64
   notes: "position_group is null for seasons whose play-by-play carried no participant positions."
 - fn: load_cfb_usage_position_groups
   league: cfb
@@ -515,6 +522,13 @@ loaders:
     target_epa: Float64
     epa_per_rush: Float64
     epa_per_target: Float64
+    air_yards: Float64
+    air_yards_targets: Int64
+    adot: Float64
+    team_rz_touches: Int64
+    team_rz_targets: Int64
+    rz_touch_share: Float64
+    rz_target_share: Float64
   notes: "Needs ESPN play participants: rows exist only for seasons whose play-by-play carried player positions."
 - fn: load_cfb_usage_tackles
   league: cfb
@@ -542,6 +556,11 @@ loaders:
   min_season: 2004
   example_args:
     seasons: 2024
+  post_hook: sportsdataverse.football._usage_split:_usage_teams_post_hook
+  post_hook_columns:
+    touches: Int64
+    rz_touches: Int64
+    so_touches: Int64
 - fn: load_cfb_usage_drive_scripting
   league: cfb
   base: sdv_releases

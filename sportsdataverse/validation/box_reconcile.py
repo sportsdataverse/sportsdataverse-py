@@ -356,6 +356,12 @@ _RATE_CHECKS: tuple[tuple[str, str, str, str], ...] = (
     ("position_group_usage", "epa_per_opportunity", "epa", "opportunities"),
     ("position_group_usage", "epa_per_rush", "rush_epa", "rushes"),
     ("position_group_usage", "epa_per_target", "target_epa", "targets"),
+    ("player_usage", "adot", "air_yards", "air_yards_targets"),
+    ("position_group_usage", "adot", "air_yards", "air_yards_targets"),
+    ("player_usage", "rz_touch_share", "rz_touches", "team_rz_touches"),
+    ("player_usage", "rz_target_share", "rz_targets", "team_rz_targets"),
+    ("position_group_usage", "rz_touch_share", "rz_touches", "team_rz_touches"),
+    ("position_group_usage", "rz_target_share", "rz_targets", "team_rz_targets"),
     ("player_usage", "success_rate", "successful_plays", "opportunities"),
     ("player_usage", "explosive_rate", "explosive_plays", "opportunities"),
     ("player_usage", "fd_td_rate", "fd_or_td", "opportunities"),
@@ -387,6 +393,8 @@ _SHARE_CHECKS: tuple[tuple[str, str, str], ...] = (
     ("target_share", "targets", "targets"),
     ("first_down_share", "first_downs", "first_downs"),
     ("touch_share", "touches", "touches"),
+    ("rz_touch_share", "rz_touches", "rz_touches"),
+    ("rz_target_share", "rz_targets", "rz_targets"),
 )
 
 
@@ -820,7 +828,9 @@ def _shares(box: dict[str, Any] | None) -> Any:
             tid = _tid(row.get("pos_team"))
             share, num = _num(row.get(share_col)), _num(row.get(num_col))
             den = _num((totals.get(tid) or {}).get(team_col)) if tid is not None else None
-            if tid is None or num is None or den is None or den == 0:
+            # a box built before share_col existed has its counts but not the share: skip it, as
+            # _rates does; a share that is present but null still fails
+            if share_col not in row or tid is None or num is None or den is None or den == 0:
                 continue
             tally.compare(
                 _RATE_TOL,
