@@ -805,6 +805,7 @@ from sportsdataverse.cfb.cfb_wp_overtime import (
     infer_second_possession as _infer_second,
     ot_drive_ep as _ot_drive_ep,
     ot_drive_rows as _ot_drive_rows,
+    ot_first_scored as _ot_first_scored_expr,
     ot_first_team as _ot_first_team,
     ot_forced_two_point as _ot_forced_two_point,
     ot_possession_over_wp as _ot_possession_over_wp,
@@ -1085,6 +1086,17 @@ def _ot_second(play_df, team_col: str):
     )["s"].to_numpy()
 
 
+def _ot_first_scored(play_df, inclusive: bool = False):
+    """Per row: has the period's first team scored on an earlier row (this one too when ``inclusive``)?
+
+    None when the frame lacks the columns. A second-team snap at level after that score is a feed defect
+    the overtime WP values at the tie value (``cfb_wp_overtime.ot_state_impossible``).
+    """
+    if not {"period", "start.pos_team.id", "type.text"}.issubset(play_df.columns):
+        return None
+    return play_df.select(_ot_first_scored_expr(play_df.columns, inclusive=inclusive).alias("s"))["s"].to_numpy()
+
+
 def _ot_forced(play_df):
     """Per row: must a touchdown in this period be followed by a two-point try? None when unknown."""
     if not {"season", "period"}.issubset(play_df.columns):
@@ -1096,9 +1108,13 @@ def _ot_forced(play_df):
 
 
 def _with_ot_second(play_df):
-    """``play_df`` plus ``ot_second_possession`` (the fourth-down and two-point surfaces read it)."""
+    """``play_df`` plus ``ot_second_possession`` and ``ot_first_scored`` (the fourth-down and two-point surfaces read them)."""
     second = _ot_second(play_df, "start.pos_team.id")
-    return play_df if second is None else play_df.with_columns(pl.Series("ot_second_possession", second))
+    if second is None:
+        return play_df
+    out = play_df.with_columns(pl.Series("ot_second_possession", second))
+    first_scored = _ot_first_scored(play_df)
+    return out if first_scored is None else out.with_columns(pl.Series("ot_first_scored", first_scored))
 
 
 def _wp_predict(play_df, model, names, tb_cols, start_cols, end_cols):
@@ -1122,10 +1138,18 @@ def _wp_predict(play_df, model, names, tb_cols, start_cols, end_cols):
     return (
         _adjust_wp(model.predict(DMatrix(tb)), tb, forced=forced).astype(np.float32),
         _adjust_wp(
-            model.predict(DMatrix(start)), start, second=_ot_second(play_df, "start.pos_team.id"), forced=forced
+            model.predict(DMatrix(start)),
+            start,
+            second=_ot_second(play_df, "start.pos_team.id"),
+            forced=forced,
+            first_scored=_ot_first_scored(play_df),
         ).astype(np.float32),
         _adjust_wp(
-            model.predict(DMatrix(end)), end, second=_ot_second(play_df, "end.pos_team.id"), forced=forced
+            model.predict(DMatrix(end)),
+            end,
+            second=_ot_second(play_df, "end.pos_team.id"),
+            forced=forced,
+            first_scored=_ot_first_scored(play_df, inclusive=True),
         ).astype(np.float32),
     )
 
@@ -1650,6 +1674,7 @@ def _apply_wp_derivation(play_df, wp_before_raw, wp_touchback_raw, wp_after_raw,
     # and the next real row has a board of its own: _next back-fills nulls, so without this a row
     # before a board-less row would borrow a later row's board but restate it for the next row's team
     lead_has_board = _next(pl.col(wb).is_not_null(), t == "Timeout")
+    ot_period = (pl.col("period") >= 5).fill_null(False) if "period" in play_df.columns else pl.lit(False)
 
     return (
         play_df.with_columns(
@@ -1678,6 +1703,33 @@ def _apply_wp_derivation(play_df, wp_before_raw, wp_touchback_raw, wp_after_raw,
             .then(pl.when(team == td_end).then(td_wp_after).otherwise(1 - td_wp_after))
             .when(penalty_before_kick & kick_team.is_not_null())
             .then(kick_board)
+            .otherwise(pl.col(wb))
+            .alias(wb),
+        )
+        .with_columns(
+            # ACC-0304: an overtime Timeout row is filed under whichever team called it, with the
+            # start state of the row before, so the overtime rules value a stale, often impossible
+            # state: 401677087's three "Timeout San José State" rows before the first overtime snap
+            # read 0.94 / 0.89 / 0.92 between a 0.50 horn and a 0.51 first snap (27 of 281 overtime
+            # Timeout rows in 2014-25 sat more than 0.10 off the next snap's board). The row is a
+            # stoppage: it takes the next real snap's board in its period, restated for its team. Its
+            # WPA stays 0 (wp_after = wp_before below) and the chain already reads past it.
+            pl.when(
+                (t == "Timeout")
+                & ot_period
+                & lead_has_board
+                & lead_same_stretch
+                & lead_team.is_not_null()
+                & team.is_not_null()
+            )
+            .then(
+                pl.when(lead_team == team)
+                .then(_next(pl.col(wb), t == "Timeout"))
+                .otherwise(1 - _next(pl.col(wb), t == "Timeout"))
+            )
+            # A game in progress whose newest row is that Timeout has no next snap yet and keeps the row's
+            # own value until it posts: ESPN usually stamps the Timeout with the coming snap's start state
+            # (the previous snap's board is further off: > 0.10 on 57 of 252 such 2014-25 rows).
             .otherwise(pl.col(wb))
             .alias(wb),
         )

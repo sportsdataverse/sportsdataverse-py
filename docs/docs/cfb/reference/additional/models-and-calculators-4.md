@@ -559,7 +559,9 @@ through 2011, 75 from 2012); a null season takes the pre-2012 spot (80).
 
 * `fourth_down_recommendation` -- the max-WP choice among `{go, punt,
   field_goal}` (NaN options are excluded; when the FG model isn't bundled,
-  `field_goal` is excluded from the comparison).
+  `field_goal` is excluded from the comparison). An overtime state its
+  possession order can't have (`cfb_wp_overtime.ot_state_impossible`) has
+  no board: its WP columns are NaN and the recommendation is None.
 * `go_wp_diff` / `punt_wp_diff` / `fg_wp_diff` -- each option's WP minus
   the recommended option's WP (the recommended option's diff is 0, the others
   <= 0). NaN where the option WP is NaN.

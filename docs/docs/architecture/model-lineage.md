@@ -43,7 +43,7 @@ holds each model's gates, retrain date and cadence. Each booster here ships a
 | `sportsdataverse/cfb/models/two_pt_model.ubj` | `model_training/two_pt_gate.py` (gate record `two_pt_model.gate.json`) | the 2026-12-12 refit on every flagged try (#1634) | yes (`cfb_model_artifacts`, 2026-12-12) |
 | `sportsdataverse/cfb/models/xpass_model.ubj` | `model_training/train_xpass.py` | the 2026-12-01 retrain (#1448) | yes (`cfb_model_artifacts`, 2026-12-02) |
 | `sportsdataverse/cfb/models/qbr_model.ubj` | `model_training/train_qbr.py` (gate record `qbr_model.gate.json`) | the 2026-12-02 refit (#1460) | yes (`cfb_model_artifacts`, 2026-12-03) |
-| `sportsdataverse/cfb/models/wp_ot_reach.ubj` | sdv-py `tools/fit_cfb_wp_overtime.py` | refit against the 2026-12-01 WP boosters (#1448) | yes (`cfb_model_artifacts`, 2026-12-02; fit here, the card pins the sha256 of the boosters it corrects) |
+| `sportsdataverse/cfb/models/wp_ot_reach.ubj` | sdv-py `tools/fit_cfb_wp_overtime.py` | refit against the 2026-12-01 WP boosters (#1448); the booster is unchanged since, and the card's overtime roll (spread/10 drive term, `live_bound`) was refit 2026-12-15 with `--overtime-only` (#633, gate record `tools/validation/reports/cfb_wp_overtime_gate_2026_12_15.md`) | booster yes (`cfb_model_artifacts`, 2026-12-02); the 2026-12-15 card is not uploaded yet (fit here, the card pins the sha256 of the boosters it corrects) |
 
 The six boosters of the 2026-12-01 retrain still bundled (EP, both WP variants, xPass and
 the game-state CP model trained on 2004-2026 finals reprocessed with sdv-py `9d7bfe0093`; the
