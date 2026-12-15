@@ -91,8 +91,10 @@ function runnerPrompt(kind, name) {
     `    ${cmd}`,
     '',
     'The command prints a JSON array of finding dicts. Return it as {"findings": [...]}.',
-    'If the command FAILS (non-zero exit, FileNotFoundError on a missing parquet glob, etc.),',
-    'return {"findings": [], "run_error": "<the salient error line>"} — do NOT crash the workflow.',
+    'The CLI exits non-zero when it reports ERROR findings: if stdout is a valid JSON array,',
+    'return it as findings whatever the exit code. Only when stdout is missing or is not a JSON',
+    'array (a crash, FileNotFoundError on a missing parquet glob, etc.), return',
+    '{"findings": [], "run_error": "<the salient error line>"} — do NOT crash the workflow.',
     'Do not add, drop, or reinterpret findings; pass the CLI output through verbatim.',
   ].join('\n')
 }
