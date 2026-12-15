@@ -95,9 +95,11 @@ def _frame(plays: pl.DataFrame | pd.DataFrame) -> pl.DataFrame:
 
 
 def _kept(df: pl.DataFrame) -> pl.DataFrame:
-    """Punt, kickoff and FG rows with EPA that are not garbage time by the score-margin rule."""
+    """Punt, kickoff and FG rows with EPA and both teams that are not garbage time by the score-margin rule."""
     st = df.filter(
         pl.col("EPA").is_not_null()
+        & pl.col("pos_team_id").is_not_null()
+        & pl.col("def_pos_team_id").is_not_null()
         & ((pl.col("punt") == True) | (pl.col("kickoff_play") == True) | (pl.col("fg_attempt") == True))
     )
     flagged = flag_garbage_time(
