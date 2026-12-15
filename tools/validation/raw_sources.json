@@ -1,0 +1,94 @@
+{
+ "_doc": "Scraping-domain (-raw repo) sources for tools/validation/checks/raw_capture.py. Adding a source is one entry here plus a baseline refresh (python -m tools.validation.checks.raw_capture --refresh <source>). Each checkout resolves under $SDV_VALIDATION_RAW_ROOT. A family 'dir' may hold {season} for season-partitioned layouts. 'schedule_id' picks the schedule column a family's filenames key on (default: the schedule's id); 'inner_id_column' compares the id inside the file to that schedule column instead of the filename id. Spec: tools/validation/specs/2026-12-15-raw-captures-design.md.",
+ "defaults": {
+  "scan_seasons": 2,
+  "sample_newest": 20,
+  "sample_random": 20,
+  "baseline_sample": 150,
+  "freshness_days": 3,
+  "grace_days": 1,
+  "missing_sample": 10
+ },
+ "_max_offseason_days": "Longest run of days with no completed game that still counts as the off-season; raw_freshness ERRORs past it. Set above the longest normal gap between consecutive completed-game dates in each repo's own schedule, 2015-2026 (measured 2026-12-15), COVID-2020 restarts excluded: NBA 133 (June Finals to late-October opener) -> 150; NHL 121 (June Cup Final to October opener) -> 150; MBB 220 and WBB 222 (early-April Final Four to November opener) -> 240; WNBA 253 (October Finals to May opener) -> 270; CFB 228 (January title game to late-August Week 0) -> 245; NFL 222 (February Super Bowl to September opener; the crosswalk has little preseason) -> 240.",
+ "sources": {
+  "nba_raw": {
+   "max_offseason_days": 150,
+   "repo": "sportsdataverse/hoopR-nba-raw",
+   "checkout": "hoopR-dev/hoopR-nba-raw",
+   "league": "nba",
+   "schedule": {"path": "nba/nba_schedule_master.parquet", "id": "game_id", "season": "season", "date": "date", "completed": {"column": "status_type_completed", "in": [true]}},
+   "families": {
+    "final": {"dir": "nba/json/final", "suffix": ".json", "id_paths": [["gameId"], ["header", "id"]]},
+    "raw": {"dir": "nba/json/raw", "suffix": ".json", "id_paths": [["header", "id"]]}
+   }
+  },
+  "mbb_raw": {
+   "max_offseason_days": 240,
+   "repo": "sportsdataverse/hoopR-mbb-raw",
+   "checkout": "hoopR-dev/hoopR-mbb-raw",
+   "league": "mbb",
+   "schedule": {"path": "mbb/mbb_schedule_master.parquet", "id": "game_id", "season": "season", "date": "date", "completed": {"column": "status_type_completed", "in": [true]}},
+   "families": {
+    "final": {"dir": "mbb/json/final", "suffix": ".json", "id_paths": [["gameId"], ["header", "id"]]},
+    "raw": {"dir": "mbb/json/raw", "suffix": ".json", "id_paths": [["header", "id"]]}
+   }
+  },
+  "wnba_raw": {
+   "max_offseason_days": 270,
+   "repo": "sportsdataverse/wehoop-wnba-raw",
+   "checkout": "wehoop-dev/wehoop-wnba-raw",
+   "league": "wnba",
+   "schedule": {"path": "wnba/wnba_schedule_master.parquet", "id": "game_id", "season": "season", "date": "date", "completed": {"column": "status_type_completed", "in": [true]}},
+   "families": {
+    "final": {"dir": "wnba/json/final", "suffix": ".json", "id_paths": [["gameId"], ["header", "id"]]},
+    "raw": {"dir": "wnba/json/raw", "suffix": ".json", "id_paths": [["header", "id"]]}
+   }
+  },
+  "wbb_raw": {
+   "max_offseason_days": 240,
+   "repo": "sportsdataverse/wehoop-wbb-raw",
+   "checkout": "wehoop-dev/wehoop-wbb-raw",
+   "league": "wbb",
+   "schedule": {"path": "wbb/wbb_schedule_master.parquet", "id": "game_id", "season": "season", "date": "date", "completed": {"column": "status_type_completed", "in": [true]}},
+   "families": {
+    "final": {"dir": "wbb/json/final", "suffix": ".json", "id_paths": [["gameId"], ["header", "id"]]},
+    "raw": {"dir": "wbb/json/raw", "suffix": ".json", "id_paths": [["header", "id"]]}
+   }
+  },
+  "cfb_raw": {
+   "max_offseason_days": 245,
+   "repo": "sportsdataverse/cfbfastR-cfb-raw",
+   "checkout": "cfbfastR-dev/cfbfastR-cfb-raw",
+   "league": "cfb",
+   "freshness_days": 8,
+   "schedule": {"path": "cfb/cfb_schedule_master.parquet", "id": "game_id", "season": "season", "date": "date", "completed": {"column": "status_type_completed", "in": [true]}},
+   "families": {
+    "final": {"dir": "cfb/json/final", "suffix": ".json", "id_paths": [["gameId"], ["id"], ["header", "id"]]},
+    "raw": {"dir": "cfb/json/raw", "suffix": ".json", "id_paths": [["header", "id"]]}
+   }
+  },
+  "nfl_raw": {
+   "max_offseason_days": 240,
+   "repo": "sportsdataverse/nfl-raw",
+   "checkout": "nflverse-dev/nfl-raw",
+   "league": "nfl",
+   "freshness_days": 8,
+   "schedule": {"path": "nfl/espn/crosswalk/games.json", "format": "json", "id": "espn_event_id", "season": "season", "date": "kickoff_utc", "completed": {"column": "status", "in": ["STATUS_FINAL"]}},
+   "families": {
+    "espn": {"dir": "nfl/espn/raw/{season}", "suffix": ".json.gz", "id_paths": [["header", "id"]]},
+    "shield": {"dir": "nfl/raw/{season}", "suffix": ".json", "schedule_id": "game_id", "inner_id_column": "shield_game_id", "id_paths": [["id"]]}
+   }
+  },
+  "nhl_raw": {
+   "max_offseason_days": 150,
+   "repo": "sportsdataverse/fastRhockey-nhl-raw",
+   "checkout": "hockey-dev/fastRhockey-nhl-raw",
+   "league": "nhl",
+   "schedule": {"path": "nhl/nhl_schedule_master.parquet", "id": "game_id", "season": "season", "date": "game_date", "completed": {"column": "game_state", "in": ["OFF", "FINAL"]}},
+   "families": {
+    "final": {"dir": "nhl/json/final", "suffix": ".json", "id_paths": [["game_info", 0, "game_id"]]},
+    "raw": {"dir": "nhl/json/raw", "suffix": ".json", "id_paths": [["game_info", "id"]]}
+   }
+  }
+ }
+}

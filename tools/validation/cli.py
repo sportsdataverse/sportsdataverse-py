@@ -214,6 +214,32 @@ def _emit(out: list[dict], as_json: bool) -> int:
     return 1 if any(f["severity"] == "error" for f in out) else 0
 
 
+def run_raw(source: str, as_of: str | None = None, root: str | None = None) -> list[dict]:
+    """Run the scraping-domain checks over one ``-raw`` source (or ``all``).
+
+    Args:
+        source: A key of ``tools/validation/raw_sources.json``'s ``sources``, or ``"all"``.
+        as_of: Reference date ``YYYY-MM-DD`` (default: today, UTC).
+        root: Directory holding the checkouts (default ``$SDV_VALIDATION_RAW_ROOT``).
+
+    Returns:
+        A flat list of finding dicts.
+
+    Raises:
+        KeyError: If ``source`` is not registered.
+    """
+    import datetime as dt
+
+    from tools.validation.checks import raw_capture
+
+    day = dt.date.fromisoformat(as_of) if as_of else None
+    names = raw_capture.source_names() if source == "all" else [source]
+    out: list[dict] = []
+    for name in names:
+        out += [f.to_dict() for f in raw_capture.run_source(name, root=root, as_of=day)]
+    return out
+
+
 def lint_target(name: str) -> list[dict]:
     """Run the language-appropriate linter over a registered lint target.
 
@@ -256,6 +282,11 @@ def main(argv: list[str] | None = None) -> int:
     lint = sub.add_parser("lint")
     lint.add_argument("--target", required=True)
     lint.add_argument("--json", action="store_true")
+    raw = sub.add_parser("raw", help="scraping-domain checks over a -raw repo checkout")
+    raw.add_argument("--source", required=True, help="a raw_sources.json source, or 'all'")
+    raw.add_argument("--as-of", default=None, help="reference date YYYY-MM-DD (default: today, UTC)")
+    raw.add_argument("--root", default=None, help="checkouts directory (default: $SDV_VALIDATION_RAW_ROOT)")
+    raw.add_argument("--json", action="store_true")
     cmp_ = sub.add_parser(
         "compare",
         help="R-vs-Python output parity for one dataset (two parquet artifacts)",
@@ -280,6 +311,9 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.cmd == "lint":
         return _emit(lint_target(args.target), args.json)
+
+    if args.cmd == "raw":
+        return _emit(run_raw(args.source, args.as_of, args.root), args.json)
 
     if args.cmd == "compare":
         return _emit(

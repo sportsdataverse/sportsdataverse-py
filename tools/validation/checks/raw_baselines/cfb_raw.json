@@ -1,0 +1,8099 @@
+{
+ "commit": "f52206ed6f5857cb1c14e348461d106b9d4a98da",
+ "families": {
+  "final": {
+   "n_files": 150,
+   "second": {
+    "advBoxScore": {
+     "keys": {
+      "defensive": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "array": 1.0
+       }
+      },
+      "defensive_players": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "array": 1.0
+       }
+      },
+      "drive_scripting": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "array": 1.0
+       }
+      },
+      "drives": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "array": 1.0
+       }
+      },
+      "espn_players": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "array": 1.0
+       }
+      },
+      "espn_team": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "array": 1.0
+       }
+      },
+      "pass": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "array": 1.0
+       }
+      },
+      "player_usage": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "array": 1.0
+       }
+      },
+      "position_group_tackles": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "array": 0.9933,
+        "empty": 0.0067
+       }
+      },
+      "position_group_usage": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "array": 0.9933,
+        "empty": 0.0067
+       }
+      },
+      "receiver": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "array": 1.0
+       }
+      },
+      "rush": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "array": 1.0
+       }
+      },
+      "situational": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "array": 1.0
+       }
+      },
+      "specialists": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "array": 1.0
+       }
+      },
+      "st_blocks": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "array": 0.1333,
+        "empty": 0.8667
+       }
+      },
+      "st_kickers": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "array": 1.0
+       }
+      },
+      "st_punters": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "array": 0.9933,
+        "empty": 0.0067
+       }
+      },
+      "st_returners": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "array": 1.0,
+        "empty": 0.015
+       }
+      },
+      "st_team": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "array": 1.0
+       }
+      },
+      "tackles": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "array": 1.0
+       }
+      },
+      "team": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "array": 1.0
+       }
+      },
+      "team_usage": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "array": 1.0
+       }
+      },
+      "turnover": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "array": 1.0
+       }
+      }
+     },
+     "n_files": 150
+    },
+    "betting": {
+     "keys": {
+      "against_the_spread": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "array": 1.0
+       }
+      },
+      "game_spread": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "game_spread_available": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "home_favorite": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "home_team_spread": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "odds": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "empty": 1.0
+       }
+      },
+      "odds_core_items": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "empty": 1.0
+       }
+      },
+      "odds_full": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "odds_source": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "over_under": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "pickcenter": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "array": 0.6,
+        "empty": 0.4
+       }
+      },
+      "predictor": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "empty": 1.0
+       }
+      },
+      "propbets": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "empty": 1.0
+       }
+      }
+     },
+     "n_files": 150
+    },
+    "boxscore": {
+     "keys": {
+      "players": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "array": 1.0
+       }
+      },
+      "teams": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "array": 1.0
+       }
+      }
+     },
+     "n_files": 150
+    },
+    "broadcasts[]": {
+     "keys": {
+      "isNational": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "lang": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "market": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "media": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "region": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "station": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "stationKey": {
+       "always": 0.1111,
+       "present": 0.1296,
+       "types": {
+        "string": 0.1296
+       }
+      },
+      "type": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      }
+     },
+     "n_files": 54
+    },
+    "drives": {
+     "keys": {
+      "previous": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "array": 1.0
+       }
+      }
+     },
+     "n_files": 150
+    },
+    "gameInfo": {
+     "keys": {
+      "attendance": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "venue": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      }
+     },
+     "n_files": 150
+    },
+    "game_rosters[]": {
+     "keys": {
+      "active": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "age": {
+       "always": 0.396,
+       "present": 0.396,
+       "types": {
+        "null": 0.396,
+        "number": 0.396
+       }
+      },
+      "alternate_ids_sdr": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "athlete_display_name": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "athlete_guid": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "athlete_href": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "athlete_id": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "athlete_type": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "athlete_uid": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "birth_country_abbreviation": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 0.1812,
+        "string": 1.0
+       }
+      },
+      "birth_country_alternate_id": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 0.1812,
+        "number": 0.3289,
+        "string": 0.6711
+       }
+      },
+      "birth_place_city": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 0.1477,
+        "string": 1.0
+       }
+      },
+      "birth_place_country": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 0.1812,
+        "string": 1.0
+       }
+      },
+      "birth_place_state": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 0.8591,
+        "string": 1.0
+       }
+      },
+      "citizenship": {
+       "always": 0.047,
+       "present": 0.047,
+       "types": {
+        "null": 0.047,
+        "string": 0.047
+       }
+      },
+      "date_of_birth": {
+       "always": 0.396,
+       "present": 0.396,
+       "types": {
+        "null": 0.396,
+        "string": 0.396
+       }
+      },
+      "did_not_play": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "display_height": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 0.1275,
+        "string": 1.0
+       }
+      },
+      "display_name": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "display_weight": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 0.1544,
+        "string": 1.0
+       }
+      },
+      "experience_abbreviation": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 0.0738,
+        "string": 1.0
+       }
+      },
+      "experience_display_value": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 0.0738,
+        "string": 1.0
+       }
+      },
+      "experience_years": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 0.0738,
+        "number": 1.0
+       }
+      },
+      "first_name": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "flag_alt": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 0.2081,
+        "string": 1.0
+       }
+      },
+      "flag_href": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 0.2081,
+        "string": 1.0
+       }
+      },
+      "flag_rel": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 0.2081,
+        "string": 1.0
+       }
+      },
+      "full_name": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "game_id": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "hand_abbreviation": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 1.0
+       }
+      },
+      "hand_display_value": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 1.0
+       }
+      },
+      "hand_type": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 1.0
+       }
+      },
+      "headshot_alt": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 0.9799,
+        "string": 1.0
+       }
+      },
+      "headshot_href": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 0.9799,
+        "string": 1.0
+       }
+      },
+      "height": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 0.1275,
+        "number": 1.0
+       }
+      },
+      "home_away": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "is_active": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "is_all_star": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "jersey": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 0.1879,
+        "string": 1.0
+       }
+      },
+      "jersey_right": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 0.3087,
+        "string": 1.0
+       }
+      },
+      "last_name": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "linked": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "logo_dark_href": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "logo_href": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "middle_name": {
+       "always": 0.0134,
+       "present": 0.0134,
+       "types": {
+        "null": 0.0134,
+        "string": 0.0134
+       }
+      },
+      "order": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "position_abbreviation": {
+       "always": 0.3289,
+       "present": 0.3289,
+       "types": {
+        "string": 0.3289
+       }
+      },
+      "position_display_name": {
+       "always": 0.3289,
+       "present": 0.3289,
+       "types": {
+        "string": 0.3289
+       }
+      },
+      "position_href": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "position_id": {
+       "always": 0.3289,
+       "present": 0.3289,
+       "types": {
+        "number": 0.3289
+       }
+      },
+      "position_leaf": {
+       "always": 0.3289,
+       "present": 0.3289,
+       "types": {
+        "bool": 0.3289
+       }
+      },
+      "position_name": {
+       "always": 0.3289,
+       "present": 0.3289,
+       "types": {
+        "string": 0.3289
+       }
+      },
+      "position_parent_href": {
+       "always": 0.3289,
+       "present": 0.3289,
+       "types": {
+        "null": 0.0201,
+        "string": 0.3289
+       }
+      },
+      "short_name": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "slug": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "starter": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "statistics_href": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 1.0
+       }
+      },
+      "status_abbreviation": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "status_id": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 0.3289,
+        "string": 0.6711
+       }
+      },
+      "status_name": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "status_type": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "team_abbreviation": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "team_alternate_color": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 0.0336,
+        "string": 1.0
+       }
+      },
+      "team_alternate_ids_sdr": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "team_color": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "team_display_name": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "team_guid": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "team_id": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "team_location": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "team_name": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "team_nickname": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "team_short_display_name": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "team_slug": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "team_uid": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "valid": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "weight": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 0.1544,
+        "number": 1.0
+       }
+      },
+      "winner": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      }
+     },
+     "n_files": 149
+    },
+    "header": {
+     "keys": {
+      "competitions": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "array": 1.0
+       }
+      },
+      "gameNote": {
+       "always": 0.1333,
+       "present": 0.1333,
+       "types": {
+        "string": 0.1333
+       }
+      },
+      "id": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "league": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "links": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "array": 1.0
+       }
+      },
+      "marquee": {
+       "always": 0.0067,
+       "present": 0.0067,
+       "types": {
+        "object": 0.0067
+       }
+      },
+      "season": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "timeValid": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "uid": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "week": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      }
+     },
+     "n_files": 150
+    },
+    "leaders[]": {
+     "keys": {
+      "leaders": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "array": 1.0
+       }
+      },
+      "team": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      }
+     },
+     "n_files": 150
+    },
+    "pickcenter[]": {
+     "keys": {
+      "awayTeamOdds": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "details": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "footer": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "header": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "homeTeamOdds": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "link": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "links": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "array": 1.0
+       }
+      },
+      "moneyline": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "overOdds": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "overUnder": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "pointSpread": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "provider": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "spread": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "total": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "underOdds": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      }
+     },
+     "n_files": 90
+    },
+    "play_participants[]": {
+     "keys": {
+      "assisted_by_player_id": {
+       "always": 0.9733,
+       "present": 0.9733,
+       "types": {
+        "null": 0.9733,
+        "string": 0.9733
+       }
+      },
+      "assisted_by_player_ids": {
+       "always": 0.9733,
+       "present": 0.9733,
+       "types": {
+        "string": 0.9733
+       }
+      },
+      "assisted_by_player_name": {
+       "always": 0.9733,
+       "present": 0.9733,
+       "types": {
+        "null": 0.9733,
+        "string": 0.9733
+       }
+      },
+      "assisted_by_player_names": {
+       "always": 0.9733,
+       "present": 0.9733,
+       "types": {
+        "string": 0.9733
+       }
+      },
+      "assisted_by_position_id": {
+       "always": 0.5667,
+       "present": 0.5667,
+       "types": {
+        "null": 0.5667,
+        "string": 0.5667
+       }
+      },
+      "forced_by_player_id": {
+       "always": 0.4333,
+       "present": 0.4333,
+       "types": {
+        "null": 0.4333,
+        "string": 0.4333
+       }
+      },
+      "forced_by_player_ids": {
+       "always": 0.4333,
+       "present": 0.4333,
+       "types": {
+        "string": 0.4333
+       }
+      },
+      "forced_by_player_name": {
+       "always": 0.4333,
+       "present": 0.4333,
+       "types": {
+        "null": 0.4333,
+        "string": 0.4333
+       }
+      },
+      "forced_by_player_names": {
+       "always": 0.4333,
+       "present": 0.4333,
+       "types": {
+        "string": 0.4333
+       }
+      },
+      "forced_by_position_id": {
+       "always": 0.3133,
+       "present": 0.3133,
+       "types": {
+        "null": 0.3133,
+        "string": 0.3133
+       }
+      },
+      "fumbler_player_id": {
+       "always": 0.5867,
+       "present": 0.5867,
+       "types": {
+        "null": 0.5867,
+        "string": 0.5867
+       }
+      },
+      "fumbler_player_ids": {
+       "always": 0.5867,
+       "present": 0.5867,
+       "types": {
+        "string": 0.5867
+       }
+      },
+      "fumbler_player_name": {
+       "always": 0.5867,
+       "present": 0.5867,
+       "types": {
+        "null": 0.5867,
+        "string": 0.5867
+       }
+      },
+      "fumbler_player_names": {
+       "always": 0.5867,
+       "present": 0.5867,
+       "types": {
+        "string": 0.5867
+       }
+      },
+      "fumbler_position_id": {
+       "always": 0.46,
+       "present": 0.46,
+       "types": {
+        "null": 0.46,
+        "string": 0.46
+       }
+      },
+      "game_id": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "kicker_player_id": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 1.0
+       }
+      },
+      "kicker_player_ids": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "kicker_player_name": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 1.0
+       }
+      },
+      "kicker_player_names": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "kicker_position_id": {
+       "always": 0.5667,
+       "present": 0.5667,
+       "types": {
+        "null": 0.5667,
+        "string": 0.5667
+       }
+      },
+      "pass_defender_player_id": {
+       "always": 0.9467,
+       "present": 0.9467,
+       "types": {
+        "null": 0.9467,
+        "string": 0.9467
+       }
+      },
+      "pass_defender_player_ids": {
+       "always": 0.9467,
+       "present": 0.9467,
+       "types": {
+        "string": 0.9467
+       }
+      },
+      "pass_defender_player_name": {
+       "always": 0.9467,
+       "present": 0.9467,
+       "types": {
+        "null": 0.9467,
+        "string": 0.9467
+       }
+      },
+      "pass_defender_player_names": {
+       "always": 0.9467,
+       "present": 0.9467,
+       "types": {
+        "string": 0.9467
+       }
+      },
+      "pass_defender_position_id": {
+       "always": 0.5667,
+       "present": 0.5667,
+       "types": {
+        "null": 0.5667,
+        "string": 0.5667
+       }
+      },
+      "passer_player_id": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 1.0
+       }
+      },
+      "passer_player_ids": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "passer_player_name": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 1.0
+       }
+      },
+      "passer_player_names": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "passer_position_id": {
+       "always": 0.5667,
+       "present": 0.5667,
+       "types": {
+        "null": 0.5667,
+        "string": 0.5667
+       }
+      },
+      "pat_passer_player_id": {
+       "always": 0.24,
+       "present": 0.24,
+       "types": {
+        "null": 0.24,
+        "string": 0.24
+       }
+      },
+      "pat_passer_player_ids": {
+       "always": 0.24,
+       "present": 0.24,
+       "types": {
+        "string": 0.24
+       }
+      },
+      "pat_passer_player_name": {
+       "always": 0.24,
+       "present": 0.24,
+       "types": {
+        "null": 0.24,
+        "string": 0.24
+       }
+      },
+      "pat_passer_player_names": {
+       "always": 0.24,
+       "present": 0.24,
+       "types": {
+        "string": 0.24
+       }
+      },
+      "pat_passer_position_id": {
+       "always": 0.1333,
+       "present": 0.1333,
+       "types": {
+        "null": 0.1333,
+        "string": 0.1333
+       }
+      },
+      "pat_scorer_player_id": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 1.0
+       }
+      },
+      "pat_scorer_player_ids": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "pat_scorer_player_name": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 1.0
+       }
+      },
+      "pat_scorer_player_names": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "pat_scorer_position_id": {
+       "always": 0.5667,
+       "present": 0.5667,
+       "types": {
+        "null": 0.5667,
+        "string": 0.5667
+       }
+      },
+      "penalized_player_id": {
+       "always": 0.98,
+       "present": 0.98,
+       "types": {
+        "null": 0.98,
+        "string": 0.98
+       }
+      },
+      "penalized_player_ids": {
+       "always": 0.98,
+       "present": 0.98,
+       "types": {
+        "string": 0.98
+       }
+      },
+      "penalized_player_name": {
+       "always": 0.98,
+       "present": 0.98,
+       "types": {
+        "null": 0.98,
+        "string": 0.98
+       }
+      },
+      "penalized_player_names": {
+       "always": 0.98,
+       "present": 0.98,
+       "types": {
+        "string": 0.98
+       }
+      },
+      "penalized_position_id": {
+       "always": 0.5533,
+       "present": 0.5533,
+       "types": {
+        "null": 0.5533,
+        "string": 0.5533
+       }
+      },
+      "play_id": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "punter_player_id": {
+       "always": 0.9933,
+       "present": 0.9933,
+       "types": {
+        "null": 0.9933,
+        "string": 0.9933
+       }
+      },
+      "punter_player_ids": {
+       "always": 0.9933,
+       "present": 0.9933,
+       "types": {
+        "string": 0.9933
+       }
+      },
+      "punter_player_name": {
+       "always": 0.9933,
+       "present": 0.9933,
+       "types": {
+        "null": 0.9933,
+        "string": 0.9933
+       }
+      },
+      "punter_player_names": {
+       "always": 0.9933,
+       "present": 0.9933,
+       "types": {
+        "string": 0.9933
+       }
+      },
+      "punter_position_id": {
+       "always": 0.5667,
+       "present": 0.5667,
+       "types": {
+        "null": 0.5667,
+        "string": 0.5667
+       }
+      },
+      "receiver_player_id": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 1.0
+       }
+      },
+      "receiver_player_ids": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "receiver_player_name": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 1.0
+       }
+      },
+      "receiver_player_names": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "receiver_position_id": {
+       "always": 0.5667,
+       "present": 0.5667,
+       "types": {
+        "null": 0.5667,
+        "string": 0.5667
+       }
+      },
+      "recoverer_player_id": {
+       "always": 0.5733,
+       "present": 0.5733,
+       "types": {
+        "null": 0.5733,
+        "string": 0.5733
+       }
+      },
+      "recoverer_player_ids": {
+       "always": 0.5733,
+       "present": 0.5733,
+       "types": {
+        "string": 0.5733
+       }
+      },
+      "recoverer_player_name": {
+       "always": 0.5733,
+       "present": 0.5733,
+       "types": {
+        "null": 0.5733,
+        "string": 0.5733
+       }
+      },
+      "recoverer_player_names": {
+       "always": 0.5733,
+       "present": 0.5733,
+       "types": {
+        "string": 0.5733
+       }
+      },
+      "recoverer_position_id": {
+       "always": 0.4267,
+       "present": 0.4267,
+       "types": {
+        "null": 0.4267,
+        "string": 0.4267
+       }
+      },
+      "returner_player_id": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 1.0
+       }
+      },
+      "returner_player_ids": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "returner_player_name": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 1.0
+       }
+      },
+      "returner_player_names": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "returner_position_id": {
+       "always": 0.5667,
+       "present": 0.5667,
+       "types": {
+        "null": 0.5667,
+        "string": 0.5667
+       }
+      },
+      "rusher_player_id": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 1.0
+       }
+      },
+      "rusher_player_ids": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "rusher_player_name": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 1.0
+       }
+      },
+      "rusher_player_names": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "rusher_position_id": {
+       "always": 0.5667,
+       "present": 0.5667,
+       "types": {
+        "null": 0.5667,
+        "string": 0.5667
+       }
+      },
+      "sacked_by_player_id": {
+       "always": 0.9933,
+       "present": 0.9933,
+       "types": {
+        "null": 0.9933,
+        "string": 0.9933
+       }
+      },
+      "sacked_by_player_ids": {
+       "always": 0.9933,
+       "present": 0.9933,
+       "types": {
+        "string": 0.9933
+       }
+      },
+      "sacked_by_player_name": {
+       "always": 0.9933,
+       "present": 0.9933,
+       "types": {
+        "null": 0.9933,
+        "string": 0.9933
+       }
+      },
+      "sacked_by_player_names": {
+       "always": 0.9933,
+       "present": 0.9933,
+       "types": {
+        "string": 0.9933
+       }
+      },
+      "sacked_by_position_id": {
+       "always": 0.56,
+       "present": 0.56,
+       "types": {
+        "null": 0.56,
+        "string": 0.56
+       }
+      },
+      "scorer_player_id": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 1.0
+       }
+      },
+      "scorer_player_ids": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "scorer_player_name": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 1.0
+       }
+      },
+      "scorer_player_names": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "scorer_position_id": {
+       "always": 0.5667,
+       "present": 0.5667,
+       "types": {
+        "null": 0.5667,
+        "string": 0.5667
+       }
+      },
+      "tackler_player_id": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 1.0
+       }
+      },
+      "tackler_player_ids": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "tackler_player_name": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 1.0
+       }
+      },
+      "tackler_player_names": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "tackler_position_id": {
+       "always": 0.5667,
+       "present": 0.5667,
+       "types": {
+        "null": 0.5667,
+        "string": 0.5667
+       }
+      }
+     },
+     "n_files": 150
+    },
+    "plays[]": {
+     "keys": {
+      "A_score_diff": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 1.0
+       }
+      },
+      "EPA": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "EPA_explosive": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "EPA_explosive_pass": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "EPA_explosive_rush": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "EPA_fg": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 0.98
+       }
+      },
+      "EPA_kickoff": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 1.0
+       }
+      },
+      "EPA_middle_8_success": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "EPA_middle_8_success_pass": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "EPA_middle_8_success_rush": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "EPA_non_explosive": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 1.0
+       }
+      },
+      "EPA_pass": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 1.0
+       }
+      },
+      "EPA_penalty": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 1.0
+       }
+      },
+      "EPA_penalty_direct": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 1.0
+       }
+      },
+      "EPA_punt": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 0.9933
+       }
+      },
+      "EPA_rush": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 1.0
+       }
+      },
+      "EPA_scrimmage": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 1.0
+       }
+      },
+      "EPA_sp": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "EPA_success": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "EPA_success_EPA": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 1.0
+       }
+      },
+      "EPA_success_early_down": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "EPA_success_early_down_pass": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "EPA_success_early_down_rush": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "EPA_success_late_down": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "EPA_success_late_down_pass": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "EPA_success_late_down_rush": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "EPA_success_pass": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "EPA_success_pass_EPA": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 1.0
+       }
+      },
+      "EPA_success_passing_down": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "EPA_success_passing_down_EPA": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 1.0
+       }
+      },
+      "EPA_success_rush": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "EPA_success_rush_EPA": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 1.0
+       }
+      },
+      "EPA_success_standard_down": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "EPA_success_standard_down_EPA": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 1.0
+       }
+      },
+      "EP_between": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 1.0
+       }
+      },
+      "EP_end": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "EP_penalty_cf": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 0.7933
+       }
+      },
+      "EP_start": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "EP_start_touchback": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "HA_score_diff": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "H_score_diff": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 1.0
+       }
+      },
+      "TFL": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "TFL_pass": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "TFL_rush": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "action_play": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "adj_rush_yardage": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 1.0
+       }
+      },
+      "after_timeout": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "air_yards": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 0.92
+       }
+      },
+      "air_yardsToEndzone": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 0.92
+       }
+      },
+      "assist_tackle_1_player_id": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 0.98
+       }
+      },
+      "assist_tackle_1_player_jersey": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 0.98
+       }
+      },
+      "assist_tackle_1_player_name": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 0.98
+       }
+      },
+      "assist_tackle_1_player_position": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 0.9733
+       }
+      },
+      "assist_tackle_2_player_id": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 0.98
+       }
+      },
+      "assist_tackle_2_player_jersey": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 0.98
+       }
+      },
+      "assist_tackle_2_player_name": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 0.98
+       }
+      },
+      "assist_tackle_2_player_position": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 0.9733
+       }
+      },
+      "athlete_name": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 1.0
+       }
+      },
+      "awayFinalScore": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "awayScore": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "awayTeamAbbrev": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "awayTeamId": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "awayTeamMascot": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "awayTeamName": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "awayTeamNameAlt": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "awayTimeoutCalled": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "away_wp_after": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "away_wp_after_naive": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "away_wp_before": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "away_wp_before_naive": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "change_of_pos_team": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "change_of_poss": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "cleaned_text": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "clock.displayValue": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "clock.minutes": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "clock.seconds": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "completion": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "cp": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 1.0
+       }
+      },
+      "cp_game_state": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 1.0
+       }
+      },
+      "cp_model": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 1.0
+       }
+      },
+      "cpoe": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 1.0
+       }
+      },
+      "def_EPA": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "def_fumble_lost": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "def_pos_team": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "def_pos_team_score": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "def_pos_unit": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "def_wp_after": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "def_wp_after_naive": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "def_wp_before": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "def_wp_before_naive": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "defense_score_play": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "defensive_two_point_attempt": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "defensive_two_point_conv": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "distance": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "down": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "down_1": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "down_1_end": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "down_2": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "down_2_end": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "down_3": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "down_3_end": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "down_4": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "down_4_end": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "downs_turnover": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "drive.description": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "drive.displayResult": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 0.06,
+        "string": 1.0
+       }
+      },
+      "drive.end.clock.displayValue": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 0.6067,
+        "string": 1.0
+       }
+      },
+      "drive.end.period.number": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 0.06,
+        "number": 1.0
+       }
+      },
+      "drive.end.period.type": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 0.06,
+        "string": 1.0
+       }
+      },
+      "drive.end.yardLine": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 0.06,
+        "number": 1.0
+       }
+      },
+      "drive.id": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "drive.isScore": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "drive.offensivePlays": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "drive.result": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "drive.shortDisplayResult": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 0.06,
+        "string": 1.0
+       }
+      },
+      "drive.start.clock.displayValue": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 0.1133,
+        "string": 0.9933
+       }
+      },
+      "drive.start.period.number": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "drive.start.period.type": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "drive.start.text": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "drive.start.yardLine": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "drive.team.abbreviation": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "drive.team.displayName": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "drive.team.name": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "drive.team.shortDisplayName": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "drive.timeElapsed.displayValue": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "drive.yards": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "drive_offense_plays": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "drive_offense_yards": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "drive_play_index": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "drive_start": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "drive_start_transition": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 0.1067,
+        "string": 1.0
+       }
+      },
+      "drive_stopped": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "drive_total_yards": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "early_down": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "early_down_pass": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "early_down_rush": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "end.ExpScoreDiff": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "end.ExpScoreDiff_Time_Ratio": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "end.TimeSecsRem": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "end.adj_TimeSecsRem": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "end.awayScore": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "end.awayTeamTimeouts": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "end.defPosTeamTimeouts": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "end.def_pos_team.id": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "end.def_pos_team.name": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "end.def_pos_team_score": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "end.distance": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "end.down": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "end.downDistanceText": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 1.0
+       }
+      },
+      "end.elapsed_share": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "end.homeScore": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "end.homeTeamTimeouts": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "end.is_home": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "end.posTeamTimeouts": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "end.pos_score_diff": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "end.pos_team.id": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "end.pos_team.name": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "end.pos_team_receives_2H_kickoff": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "end.pos_team_score": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "end.pos_team_spread": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "end.possessionText": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 1.0
+       }
+      },
+      "end.shortDownDistanceText": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 1.0
+       }
+      },
+      "end.spread_time": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "end.team.id": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "end.yard": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "end.yardLine": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "end.yardsToEndzone": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "end_of_half": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "end_state_missing": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "era": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "explosive_yards": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 1.0
+       }
+      },
+      "extra_point_result": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 1.0
+       }
+      },
+      "fake_fg": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 1.0
+       }
+      },
+      "fake_punt": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 1.0
+       }
+      },
+      "fg_attempt": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "fg_block_player_id": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 0.0733
+       }
+      },
+      "fg_block_player_name": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 0.0733
+       }
+      },
+      "fg_kicker_player_id": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 0.98
+       }
+      },
+      "fg_kicker_player_jersey": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 0.98
+       }
+      },
+      "fg_kicker_player_name": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 0.98
+       }
+      },
+      "fg_kicker_player_position": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 0.9733
+       }
+      },
+      "fg_made": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "fg_make_prob": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 1.0
+       }
+      },
+      "fg_return_player_id": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 0.0067
+       }
+      },
+      "fg_return_player_name": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 0.0067
+       }
+      },
+      "fg_team": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 1.0
+       }
+      },
+      "fg_wp": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 1.0
+       }
+      },
+      "fg_wp_diff": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 1.0
+       }
+      },
+      "field_goal_result": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 0.98
+       }
+      },
+      "firstD_by_kickoff": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "firstD_by_penalty": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "firstD_by_poss": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "firstD_by_yards": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "firstHalfKickoffTeamId": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "first_down_created": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "first_down_earned": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "first_down_penalty": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "first_down_prob": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 1.0
+       }
+      },
+      "first_down_yards": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "fixed_drive": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "fixed_drive_result": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 0.18,
+        "string": 1.0
+       }
+      },
+      "forced_fumble": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "forced_fumble_team": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "fourth_down_recommendation": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 1.0
+       }
+      },
+      "fumble_forced_player_id": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 0.44
+       }
+      },
+      "fumble_forced_player_jersey": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 0.44
+       }
+      },
+      "fumble_forced_player_name": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 0.44
+       }
+      },
+      "fumble_forced_player_position": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 0.4333
+       }
+      },
+      "fumble_lost": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "fumble_or_muff": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "fumble_player_id": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 0.7467
+       }
+      },
+      "fumble_player_jersey": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 0.7467
+       }
+      },
+      "fumble_player_name": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 0.7467
+       }
+      },
+      "fumble_player_position": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 0.74
+       }
+      },
+      "fumble_recovered": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "fumble_recovered_player_id": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 0.7867
+       }
+      },
+      "fumble_recovered_player_jersey": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 0.7867
+       }
+      },
+      "fumble_recovered_player_name": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 0.8067
+       }
+      },
+      "fumble_recovered_player_position": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 0.78
+       }
+      },
+      "fumble_recovery_team": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 0.8133
+       }
+      },
+      "fumble_vec": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "fumbling_team": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 0.8067
+       }
+      },
+      "gameSpread": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "gameSpreadAvailable": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "game_id": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "game_play_number": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "garbage_time": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "go_boost": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 1.0
+       }
+      },
+      "go_wp": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 1.0
+       }
+      },
+      "go_wp_diff": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 1.0
+       }
+      },
+      "goal_to_go": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "half": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "havoc": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "highlight_run": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "highlight_yards": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 1.0
+       }
+      },
+      "holder_player_id": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 0.72
+       }
+      },
+      "holder_player_jersey": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 0.7267
+       }
+      },
+      "holder_player_name": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 0.7333
+       }
+      },
+      "holder_player_position": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 0.7133
+       }
+      },
+      "homeFavorite": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "homeFinalScore": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "homeScore": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "homeTeamAbbrev": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "homeTeamId": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "homeTeamMascot": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "homeTeamName": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "homeTeamNameAlt": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "homeTeamSpread": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "homeTimeoutCalled": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "home_wp_after": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "home_wp_after_naive": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "home_wp_before": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "home_wp_before_naive": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "hurry_up": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 0.3,
+        "number": 0.7
+       }
+      },
+      "id": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "int": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "int_spot_yardline": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 0.6133
+       }
+      },
+      "int_td": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "int_turnover": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "interception_player_id": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 0.8067
+       }
+      },
+      "interception_player_jersey": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 0.8067
+       }
+      },
+      "interception_player_name": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 0.8067
+       }
+      },
+      "interception_player_position": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 0.8
+       }
+      },
+      "interception_team": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "isPenalty": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "isTurnover": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "is_blocked_fg_turnover": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "is_blocked_punt_turnover": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "is_def_pos_team_turnover": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "is_home": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "is_pos_team_turnover": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "is_st_turnover": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "is_turnover": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "kick_play": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "kick_return_team": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 1.0
+       }
+      },
+      "kicking_team": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 1.0
+       }
+      },
+      "kickoff_downed": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "kickoff_fair_catch": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "kickoff_onside": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "kickoff_oob": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "kickoff_play": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "kickoff_player_id": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 1.0
+       }
+      },
+      "kickoff_player_jersey": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 1.0
+       }
+      },
+      "kickoff_player_name": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 1.0
+       }
+      },
+      "kickoff_player_position": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 0.9933
+       }
+      },
+      "kickoff_return_player_id": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 0.96
+       }
+      },
+      "kickoff_return_player_jersey": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 0.96
+       }
+      },
+      "kickoff_return_player_name": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 0.96
+       }
+      },
+      "kickoff_return_player_position": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 0.9533
+       }
+      },
+      "kickoff_safety": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "kickoff_tb": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "kneel_down": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "lag_EP_end": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 1.0
+       }
+      },
+      "lag_HA_score_diff": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 1.0
+       }
+      },
+      "lag_awayScore": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "lag_change_of_pos_team": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "lag_half": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 1.0
+       }
+      },
+      "lag_homeScore": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "lag_pos_score_diff": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "lag_pos_team": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "lag_scoringPlay": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0,
+        "null": 1.0
+       }
+      },
+      "late_down": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "late_down_pass": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "late_down_rush": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "lateral_play": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "lateral_player_id": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 0.0267
+       }
+      },
+      "lateral_player_name": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 0.0267
+       }
+      },
+      "lead_half": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "lead_play_type": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 1.0
+       }
+      },
+      "lead_pos_team": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 1.0
+       }
+      },
+      "lead_pos_team2": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 1.0
+       }
+      },
+      "lead_scoringPlay": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0,
+        "null": 0.1067
+       }
+      },
+      "lead_start_distance": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 0.1067,
+        "number": 1.0
+       }
+      },
+      "lead_start_down": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 0.1067,
+        "number": 1.0
+       }
+      },
+      "lead_start_team": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 0.1533,
+        "string": 1.0
+       }
+      },
+      "lead_start_yardsToEndzone": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 0.1067,
+        "number": 1.0
+       }
+      },
+      "lead_text": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 0.1067,
+        "string": 1.0
+       }
+      },
+      "lead_wp_before": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 1.0
+       }
+      },
+      "lead_wp_before2": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 1.0
+       }
+      },
+      "lead_wp_before2_naive": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 1.0
+       }
+      },
+      "lead_wp_before_naive": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 1.0
+       }
+      },
+      "line_yards": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 1.0
+       }
+      },
+      "long_snapper_player_id": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 0.7
+       }
+      },
+      "long_snapper_player_jersey": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 0.7267
+       }
+      },
+      "long_snapper_player_name": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 0.7333
+       }
+      },
+      "long_snapper_player_position": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 0.7
+       }
+      },
+      "make_fg_wp": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 1.0
+       }
+      },
+      "middle_8": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "miss_fg_wp": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 1.0
+       }
+      },
+      "modified": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "net_HA_score_pts": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 1.0
+       }
+      },
+      "new_distance": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 0.0067,
+        "number": 1.0
+       }
+      },
+      "new_down": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "new_series": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "no_huddle": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "non_fumble_sack": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "offense_score_play": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "open_field_yards": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 1.0
+       }
+      },
+      "opp_highlight_yards": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 1.0
+       }
+      },
+      "opportunity_run": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "orig_play_type": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 0.0333,
+        "string": 1.0
+       }
+      },
+      "out_of_bounds": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "overUnder": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "overUnderAvailable": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0
+       }
+      },
+      "pass": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "pass_attempt": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "pass_breakup": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "pass_breakup_player_id": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 0.7733
+       }
+      },
+      "pass_breakup_player_jersey": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 0.7733
+       }
+      },
+      "pass_breakup_player_name": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 0.7733
+       }
+      },
+      "pass_breakup_player_position": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 0.7667
+       }
+      },
+      "pass_breakup_team": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "pass_depth": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 0.7333
+       }
+      },
+      "pass_direction": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 0.7333
+       }
+      },
+      "pass_epa": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 1.0
+       }
+      },
+      "pass_oe": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 1.0
+       }
+      },
+      "pass_td": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "pass_weight": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 1.0
+       }
+      },
+      "passer_player_id": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 1.0
+       }
+      },
+      "passer_player_jersey": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 1.0
+       }
+      },
+      "passer_player_name": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 1.0
+       }
+      },
+      "passer_player_position": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 0.9933
+       }
+      },
+      "passing_down": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "pen_epa": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 1.0
+       }
+      },
+      "pen_weight": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 1.0
+       }
+      },
+      "penalized_team": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 1.0
+       }
+      },
+      "penalty_1st_conv": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "penalty_all_declined": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "penalty_assessed_on_kickoff": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "penalty_cf_yardsToEndzone": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 0.7933
+       }
+      },
+      "penalty_count": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "penalty_declined": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "penalty_declined_count": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "penalty_detail": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 1.0
+       }
+      },
+      "penalty_enforcement": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 1.0
+       }
+      },
+      "penalty_flag": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "penalty_from_yardline": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 0.9467
+       }
+      },
+      "penalty_in_text": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "penalty_negated_play": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0,
+        "null": 0.8267
+       }
+      },
+      "penalty_no_play": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "penalty_offset": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "penalty_player_id": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 0.98
+       }
+      },
+      "penalty_player_jersey": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 0.98
+       }
+      },
+      "penalty_player_name": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 0.9867
+       }
+      },
+      "penalty_player_position": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 0.9733
+       }
+      },
+      "penalty_safety": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "penalty_side": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 1.0
+       }
+      },
+      "penalty_spot_side": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 1.0
+       }
+      },
+      "penalty_spot_yardline": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 1.0
+       }
+      },
+      "penalty_spot_yardsToEndzone": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 1.0
+       }
+      },
+      "penalty_team_id": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 1.0
+       }
+      },
+      "penalty_text": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 1.0
+       }
+      },
+      "penalty_yards_net": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 1.0
+       }
+      },
+      "penalty_yards_signed": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "period": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "period.number": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "play": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "play_id": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "pointAfterAttempt.abbreviation": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 1.0
+       }
+      },
+      "pointAfterAttempt.id": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 1.0
+       }
+      },
+      "pointAfterAttempt.text": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 1.0
+       }
+      },
+      "pointAfterAttempt.value": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 1.0
+       }
+      },
+      "pos_fumble_lost": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "pos_score_diff": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "pos_score_diff_end": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "pos_score_diff_start": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "pos_score_pts": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "pos_team": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "pos_team_score": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "pos_unit": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "power_rush_attempt": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0,
+        "null": 1.0
+       }
+      },
+      "power_rush_success": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0,
+        "null": 1.0
+       }
+      },
+      "priority": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "prob_2pt": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 1.0
+       }
+      },
+      "prog_drive_EPA": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 1.0
+       }
+      },
+      "prog_drive_WPA": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "punt": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "punt_block_player_id": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 0.06
+       }
+      },
+      "punt_block_player_name": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 0.0667
+       }
+      },
+      "punt_block_return_player_id": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 0.02
+       }
+      },
+      "punt_block_return_player_name": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 0.02
+       }
+      },
+      "punt_blocked": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "punt_downed": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "punt_fair_catch": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "punt_oob": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "punt_play": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "punt_return_player_id": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 0.9867
+       }
+      },
+      "punt_return_player_jersey": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 0.9867
+       }
+      },
+      "punt_return_player_name": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 0.9867
+       }
+      },
+      "punt_return_player_position": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 0.98
+       }
+      },
+      "punt_return_team": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 1.0
+       }
+      },
+      "punt_safety": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "punt_tb": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "punt_team": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 1.0
+       }
+      },
+      "punt_wp": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 1.0
+       }
+      },
+      "punt_wp_diff": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 1.0
+       }
+      },
+      "punter_player_id": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 0.9933
+       }
+      },
+      "punter_player_jersey": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 0.9933
+       }
+      },
+      "punter_player_name": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 0.9933
+       }
+      },
+      "punter_player_position": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 0.9867
+       }
+      },
+      "qb_epa": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "qb_hurry": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "qb_hurry_player_id": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 0.7067
+       }
+      },
+      "qb_hurry_player_id2": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 0.2333
+       }
+      },
+      "qb_hurry_player_jersey": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 0.7067
+       }
+      },
+      "qb_hurry_player_jersey2": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 0.2333
+       }
+      },
+      "qb_hurry_player_name": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 0.7067
+       }
+      },
+      "qb_hurry_player_name2": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 0.2333
+       }
+      },
+      "qb_hurry_player_position": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 0.7
+       }
+      },
+      "qb_hurry_player_position2": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 0.2333
+       }
+      },
+      "qb_spike": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "qbr_epa": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "receiver_player_id": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 1.0
+       }
+      },
+      "receiver_player_jersey": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 1.0
+       }
+      },
+      "receiver_player_name": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 1.0
+       }
+      },
+      "receiver_player_position": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 0.9933
+       }
+      },
+      "recovery_team": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 0.7867
+       }
+      },
+      "recovery_team_2": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 0.0333
+       }
+      },
+      "replay_or_challenge": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "replay_or_challenge_result": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 0.4533
+       }
+      },
+      "return_team": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 1.0
+       }
+      },
+      "rush": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "rush_direction": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 0.7533
+       }
+      },
+      "rush_epa": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 1.0
+       }
+      },
+      "rush_td": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "rush_weight": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 1.0
+       }
+      },
+      "rusher_player_id": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 1.0
+       }
+      },
+      "rusher_player_jersey": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 1.0
+       }
+      },
+      "rusher_player_name": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 1.0
+       }
+      },
+      "rusher_player_position": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 0.9933
+       }
+      },
+      "rz_play": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "sack": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "sack_epa": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 0.9733
+       }
+      },
+      "sack_player_id": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 0.9933
+       }
+      },
+      "sack_player_id2": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 0.34
+       }
+      },
+      "sack_player_jersey": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 0.9933
+       }
+      },
+      "sack_player_jersey2": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 0.34
+       }
+      },
+      "sack_player_name": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 0.9933
+       }
+      },
+      "sack_player_name2": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 0.34
+       }
+      },
+      "sack_player_position": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 0.9867
+       }
+      },
+      "sack_player_position2": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 0.3333
+       }
+      },
+      "sack_players": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 0.9867
+       }
+      },
+      "sack_team": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "sack_vec": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "sack_weight": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 0.9733
+       }
+      },
+      "safety": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "scoringPlay": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "scoringType.abbreviation": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 1.0
+       }
+      },
+      "scoringType.displayName": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 1.0
+       }
+      },
+      "scoringType.name": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 1.0
+       }
+      },
+      "scoring_opp": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "scoring_play": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "scrimmage_play": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "season": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "seasonType": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "season_type": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "season_type_id": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "second_level_yards": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 1.0
+       }
+      },
+      "secs_since_prev_snap": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 0.9067
+       }
+      },
+      "sequenceNumber": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "series": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "series_result": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 0.3133,
+        "string": 1.0
+       }
+      },
+      "series_success": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "short_field": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "short_rush_attempt": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0,
+        "null": 1.0
+       }
+      },
+      "short_rush_success": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0,
+        "null": 1.0
+       }
+      },
+      "shotgun": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "solo_tackle_1_player_id": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 1.0
+       }
+      },
+      "solo_tackle_1_player_jersey": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 1.0
+       }
+      },
+      "solo_tackle_1_player_name": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 1.0
+       }
+      },
+      "solo_tackle_1_player_position": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 0.9933
+       }
+      },
+      "sp": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "standard_down": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "start.ExpScoreDiff": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 0.0067,
+        "number": 1.0
+       }
+      },
+      "start.ExpScoreDiff_Time_Ratio": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 0.0067,
+        "number": 1.0
+       }
+      },
+      "start.ExpScoreDiff_Time_Ratio_touchback": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "start.ExpScoreDiff_touchback": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "start.TimeSecsRem": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "start.adj_TimeSecsRem": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "start.awayScore": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "start.awayTeamTimeouts": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "start.defPosTeamTimeouts": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "start.def_pos_team.id": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "start.def_pos_team.name": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "start.def_pos_team_score": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "start.distance": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "start.down": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "start.downDistanceText": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 1.0
+       }
+      },
+      "start.elapsed_share": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "start.homeScore": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "start.homeTeamTimeouts": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "start.is_home": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "start.posTeamTimeouts": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "start.pos_score_diff": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "start.pos_team.id": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "start.pos_team.name": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "start.pos_team_receives_2H_kickoff": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "start.pos_team_score": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "start.pos_team_spread": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "start.possessionText": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 1.0
+       }
+      },
+      "start.shortDownDistanceText": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 1.0
+       }
+      },
+      "start.spread_time": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "start.team.id": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "start.yard": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "start.yardLine": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "start.yardsToEndzone": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "start.yardsToEndzone.touchback": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "statYardage": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "status_type_completed": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "stopped_run": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "stuffed_run": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "success_yards": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 1.0
+       }
+      },
+      "tackle_for_loss_1_player_id": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 1.0
+       }
+      },
+      "tackle_for_loss_1_player_jersey": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 1.0
+       }
+      },
+      "tackle_for_loss_1_player_name": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 1.0
+       }
+      },
+      "tackle_for_loss_1_player_position": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 0.9933
+       }
+      },
+      "tackle_for_loss_2_player_id": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 0.88
+       }
+      },
+      "tackle_for_loss_2_player_jersey": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 0.8733
+       }
+      },
+      "tackle_for_loss_2_player_name": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 0.88
+       }
+      },
+      "tackle_for_loss_2_player_position": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 0.8667
+       }
+      },
+      "tackle_with_assist_1_player_id": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 0.6067
+       }
+      },
+      "tackle_with_assist_1_player_jersey": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 0.6067
+       }
+      },
+      "tackle_with_assist_1_player_name": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 0.6067
+       }
+      },
+      "tackle_with_assist_1_player_position": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 0.6
+       }
+      },
+      "target": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "td_check": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "td_play": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "td_player_id": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 1.0
+       }
+      },
+      "td_player_jersey": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 1.0
+       }
+      },
+      "td_player_name": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 1.0
+       }
+      },
+      "td_player_position": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 0.9933
+       }
+      },
+      "teamParticipants": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "array": 1.0
+       }
+      },
+      "text": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "text_dupe": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "text_penalty_player_name": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 0.9867
+       }
+      },
+      "text_tackler_1_player_name": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 0.9133
+       }
+      },
+      "text_tackler_2_player_name": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 0.7933
+       }
+      },
+      "touchdown": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "turnover_team": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 0.9333
+       }
+      },
+      "turnover_vec": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "two_minute_drill": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "two_point_attempt": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "two_point_conv_result": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 0.3133
+       }
+      },
+      "two_point_pass": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "two_point_passer_player_id": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 0.24
+       }
+      },
+      "two_point_passer_player_jersey": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 0.24
+       }
+      },
+      "two_point_passer_player_name": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 0.24
+       }
+      },
+      "two_point_passer_player_position": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 0.24
+       }
+      },
+      "two_point_receiver_player_id": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 0.2067
+       }
+      },
+      "two_point_receiver_player_jersey": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 0.2067
+       }
+      },
+      "two_point_receiver_player_name": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 0.2067
+       }
+      },
+      "two_point_receiver_player_position": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 0.2067
+       }
+      },
+      "two_point_rush": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "two_point_rusher_player_id": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 0.08
+       }
+      },
+      "two_point_rusher_player_jersey": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 0.08
+       }
+      },
+      "two_point_rusher_player_name": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 0.08
+       }
+      },
+      "two_point_rusher_player_position": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 0.0733
+       }
+      },
+      "two_pt_recommendation": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 1.0
+       }
+      },
+      "two_pt_wp": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 1.0
+       }
+      },
+      "two_pt_wp_diff": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 1.0
+       }
+      },
+      "type.abbreviation": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 1.0
+       }
+      },
+      "type.id": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 0.0333,
+        "string": 1.0
+       }
+      },
+      "type.text": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "under_2": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "wallclock": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 0.2,
+        "string": 1.0
+       }
+      },
+      "week": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "weight": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "wp_after": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "wp_after_naive": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "wp_before": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "wp_before_naive": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "wp_fail": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 1.0
+       }
+      },
+      "wp_succeed": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 1.0
+       }
+      },
+      "wp_touchback": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "wp_touchback_naive": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "wpa": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "wpa_naive": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "xp_attempt": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "xp_block_player_name": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 0.0133
+       }
+      },
+      "xp_blocked": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "xp_kicker_player_id": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 1.0
+       }
+      },
+      "xp_kicker_player_jersey": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 1.0
+       }
+      },
+      "xp_kicker_player_name": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 1.0
+       }
+      },
+      "xp_kicker_player_position": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 0.9933
+       }
+      },
+      "xp_made": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "xp_wp": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 1.0
+       }
+      },
+      "xpass": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 1.0
+       }
+      },
+      "yards_after_catch": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 0.7333
+       }
+      },
+      "yds_fg": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 0.98
+       }
+      },
+      "yds_fumble_return": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 0.0933
+       }
+      },
+      "yds_int_return": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 0.6867
+       }
+      },
+      "yds_kickoff": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 1.0
+       }
+      },
+      "yds_kickoff_return": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 1.0
+       }
+      },
+      "yds_kickoff_source": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 1.0
+       }
+      },
+      "yds_penalty": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 1.0
+       }
+      },
+      "yds_punt_gained": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 0.9933
+       }
+      },
+      "yds_punt_return": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 0.9867
+       }
+      },
+      "yds_punt_return_source": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 0.9867
+       }
+      },
+      "yds_punted": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 0.9933
+       }
+      },
+      "yds_punted_source": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 0.9933
+       }
+      },
+      "yds_receiving": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 1.0
+       }
+      },
+      "yds_rushed": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 1.0
+       }
+      },
+      "yds_sacked": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 0.9867
+       }
+      }
+     },
+     "n_files": 150
+    },
+    "power_index": {
+     "keys": {
+      "count": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "game_id": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "items": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "array": 0.9267,
+        "empty": 0.0733
+       }
+      },
+      "pageCount": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "pageIndex": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "pageSize": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "season": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "week": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      }
+     },
+     "n_files": 150
+    },
+    "scoringPlays[]": {
+     "keys": {
+      "awayScore": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "clock": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "homeScore": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "id": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "period": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "scoringType": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "team": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "text": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "type": {
+       "always": 0.9867,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      }
+     },
+     "n_files": 150
+    },
+    "standings": {
+     "keys": {
+      "fullViewLink": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "groups": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "array": 1.0
+       }
+      },
+      "header": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "isSameConference": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      }
+     },
+     "n_files": 150
+    },
+    "teamInfo": {
+     "keys": {
+      "away": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "boxscoreAvailable": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "boxscoreMinutes": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "boxscoreSource": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "broadcasts": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "array": 1.0
+       }
+      },
+      "commentaryAvailable": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "competitors": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "array": 1.0
+       }
+      },
+      "conferenceCompetition": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "date": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "dateValid": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "groups": {
+       "always": 0.5933,
+       "present": 0.5933,
+       "types": {
+        "object": 0.5933
+       }
+      },
+      "guid": {
+       "always": 0.0067,
+       "present": 0.0067,
+       "types": {
+        "string": 0.0067
+       }
+      },
+      "home": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "id": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "liveAvailable": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "marquee": {
+       "always": 0.0067,
+       "present": 0.0067,
+       "types": {
+        "bool": 0.0067
+       }
+      },
+      "neutralSite": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "onWatchESPN": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "playByPlaySource": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "recent": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "status": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "uid": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "wallclockAvailable": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      }
+     },
+     "n_files": 150
+    },
+    "team_box_extra": {
+     "keys": {
+      "game_id": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "season": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "week": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "{id}": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      }
+     },
+     "n_files": 150
+    },
+    "timeouts": {
+     "keys": {
+      "{id}": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      }
+     },
+     "n_files": 150
+    },
+    "videos[]": {
+     "keys": {
+      "ad": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "cerebroId": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "description": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "deviceRestrictions": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "duration": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "headline": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "id": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "lastModified": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "links": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "originalPublishDate": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "source": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "thumbnail": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "timeRestrictions": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "tracking": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      }
+     },
+     "n_files": 121
+    },
+    "winprobability[]": {
+     "keys": {
+      "homeWinPercentage": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "playId": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "tiePercentage": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      }
+     },
+     "n_files": 150
+    }
+   },
+   "top": {
+    "advBoxScore": {
+     "present": 1.0,
+     "types": {
+      "object": 1.0
+     }
+    },
+    "awayTeamId": {
+     "present": 1.0,
+     "types": {
+      "string": 1.0
+     }
+    },
+    "betting": {
+     "present": 1.0,
+     "types": {
+      "object": 1.0
+     }
+    },
+    "boxscore": {
+     "present": 1.0,
+     "types": {
+      "object": 1.0
+     }
+    },
+    "broadcasts": {
+     "present": 1.0,
+     "types": {
+      "array": 0.36,
+      "empty": 0.64
+     }
+    },
+    "count": {
+     "present": 1.0,
+     "types": {
+      "number": 1.0
+     }
+    },
+    "drives": {
+     "present": 1.0,
+     "types": {
+      "object": 1.0
+     }
+    },
+    "gameId": {
+     "present": 1.0,
+     "types": {
+      "number": 1.0
+     }
+    },
+    "gameInfo": {
+     "present": 1.0,
+     "types": {
+      "object": 1.0
+     }
+    },
+    "gameSpread": {
+     "present": 1.0,
+     "types": {
+      "number": 1.0
+     }
+    },
+    "gameSpreadAvailable": {
+     "present": 1.0,
+     "types": {
+      "bool": 1.0
+     }
+    },
+    "game_notes": {
+     "present": 1.0,
+     "types": {
+      "empty": 1.0
+     }
+    },
+    "game_rosters": {
+     "present": 1.0,
+     "types": {
+      "array": 0.9933,
+      "empty": 0.0067
+     }
+    },
+    "header": {
+     "present": 1.0,
+     "types": {
+      "object": 1.0
+     }
+    },
+    "homeFavorite": {
+     "present": 1.0,
+     "types": {
+      "bool": 1.0
+     }
+    },
+    "homeTeamId": {
+     "present": 1.0,
+     "types": {
+      "string": 1.0
+     }
+    },
+    "homeTeamSpread": {
+     "present": 1.0,
+     "types": {
+      "number": 1.0
+     }
+    },
+    "id": {
+     "present": 1.0,
+     "types": {
+      "number": 1.0
+     }
+    },
+    "injuries": {
+     "present": 1.0,
+     "types": {
+      "empty": 1.0
+     }
+    },
+    "leaders": {
+     "present": 1.0,
+     "types": {
+      "array": 1.0
+     }
+    },
+    "odds_source": {
+     "present": 1.0,
+     "types": {
+      "string": 1.0
+     }
+    },
+    "overUnder": {
+     "present": 1.0,
+     "types": {
+      "number": 1.0
+     }
+    },
+    "overUnderAvailable": {
+     "present": 1.0,
+     "types": {
+      "null": 1.0
+     }
+    },
+    "pickcenter": {
+     "present": 1.0,
+     "types": {
+      "array": 0.6,
+      "empty": 0.4
+     }
+    },
+    "playByPlaySource": {
+     "present": 1.0,
+     "types": {
+      "string": 1.0
+     }
+    },
+    "play_participants": {
+     "present": 1.0,
+     "types": {
+      "array": 1.0
+     }
+    },
+    "plays": {
+     "present": 1.0,
+     "types": {
+      "array": 1.0
+     }
+    },
+    "power_index": {
+     "present": 1.0,
+     "types": {
+      "object": 1.0
+     }
+    },
+    "processing_version": {
+     "present": 1.0,
+     "types": {
+      "string": 1.0
+     }
+    },
+    "scoringPlays": {
+     "present": 1.0,
+     "types": {
+      "array": 1.0
+     }
+    },
+    "season": {
+     "present": 1.0,
+     "types": {
+      "number": 1.0
+     }
+    },
+    "season_type": {
+     "present": 1.0,
+     "types": {
+      "number": 1.0
+     }
+    },
+    "standings": {
+     "present": 1.0,
+     "types": {
+      "object": 1.0
+     }
+    },
+    "teamInfo": {
+     "present": 1.0,
+     "types": {
+      "object": 1.0
+     }
+    },
+    "team_box_extra": {
+     "present": 1.0,
+     "types": {
+      "object": 1.0
+     }
+    },
+    "timeouts": {
+     "present": 1.0,
+     "types": {
+      "object": 1.0
+     }
+    },
+    "videos": {
+     "present": 1.0,
+     "types": {
+      "array": 0.8067,
+      "empty": 0.1933
+     }
+    },
+    "week": {
+     "present": 1.0,
+     "types": {
+      "number": 1.0
+     }
+    },
+    "winprobability": {
+     "present": 1.0,
+     "types": {
+      "array": 1.0
+     }
+    }
+   }
+  },
+  "raw": {
+   "n_files": 150,
+   "second": {
+    "againstTheSpread[]": {
+     "keys": {
+      "records": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "empty": 1.0
+       }
+      },
+      "team": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      }
+     },
+     "n_files": 150
+    },
+    "boxscore": {
+     "keys": {
+      "players": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "array": 1.0
+       }
+      },
+      "teams": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "array": 1.0
+       }
+      }
+     },
+     "n_files": 150
+    },
+    "broadcasts[]": {
+     "keys": {
+      "isNational": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "lang": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "market": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "media": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "region": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "station": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "stationKey": {
+       "always": 0.16,
+       "present": 0.16,
+       "types": {
+        "string": 0.16
+       }
+      },
+      "type": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      }
+     },
+     "n_files": 50
+    },
+    "drives": {
+     "keys": {
+      "previous": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "array": 1.0
+       }
+      }
+     },
+     "n_files": 150
+    },
+    "format": {
+     "keys": {
+      "overtime": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "regulation": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "suddenDeath": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      }
+     },
+     "n_files": 150
+    },
+    "gameInfo": {
+     "keys": {
+      "attendance": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "venue": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      }
+     },
+     "n_files": 150
+    },
+    "header": {
+     "keys": {
+      "competitions": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "array": 1.0
+       }
+      },
+      "gameNote": {
+       "always": 0.1733,
+       "present": 0.1733,
+       "types": {
+        "string": 0.1733
+       }
+      },
+      "id": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "league": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "links": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "array": 1.0
+       }
+      },
+      "marquee": {
+       "always": 0.0067,
+       "present": 0.0067,
+       "types": {
+        "object": 0.0067
+       }
+      },
+      "season": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "timeValid": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "uid": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "week": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      }
+     },
+     "n_files": 150
+    },
+    "leaders[]": {
+     "keys": {
+      "leaders": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "array": 1.0
+       }
+      },
+      "team": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      }
+     },
+     "n_files": 150
+    },
+    "pickcenter[]": {
+     "keys": {
+      "awayTeamOdds": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "details": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "footer": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "header": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "homeTeamOdds": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "link": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "links": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "array": 1.0
+       }
+      },
+      "moneyline": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "overOdds": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "overUnder": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "pointSpread": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "provider": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "spread": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "total": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "underOdds": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      }
+     },
+     "n_files": 90
+    },
+    "scoringPlays[]": {
+     "keys": {
+      "awayScore": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "clock": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "homeScore": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "id": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "period": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "scoringType": {
+       "always": 0.9933,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "team": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "text": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "type": {
+       "always": 0.9867,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      }
+     },
+     "n_files": 150
+    },
+    "standings": {
+     "keys": {
+      "fullViewLink": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "groups": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "array": 1.0
+       }
+      },
+      "header": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "isSameConference": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      }
+     },
+     "n_files": 150
+    },
+    "videos[]": {
+     "keys": {
+      "ad": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "cerebroId": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "description": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "deviceRestrictions": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "duration": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "headline": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "id": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "lastModified": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "links": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "originalPublishDate": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "source": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "thumbnail": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "timeRestrictions": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "tracking": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      }
+     },
+     "n_files": 121
+    },
+    "winprobability[]": {
+     "keys": {
+      "homeWinPercentage": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "playId": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "tiePercentage": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      }
+     },
+     "n_files": 150
+    }
+   },
+   "top": {
+    "againstTheSpread": {
+     "present": 1.0,
+     "types": {
+      "array": 1.0
+     }
+    },
+    "boxscore": {
+     "present": 1.0,
+     "types": {
+      "object": 1.0
+     }
+    },
+    "broadcasts": {
+     "present": 1.0,
+     "types": {
+      "array": 0.3333,
+      "empty": 0.6667
+     }
+    },
+    "drives": {
+     "present": 1.0,
+     "types": {
+      "empty": 0.0011,
+      "object": 1.0
+     }
+    },
+    "format": {
+     "present": 1.0,
+     "types": {
+      "object": 1.0
+     }
+    },
+    "gameInfo": {
+     "present": 1.0,
+     "types": {
+      "object": 1.0
+     }
+    },
+    "gameNotes": {
+     "present": 1.0,
+     "types": {
+      "empty": 1.0
+     }
+    },
+    "header": {
+     "present": 1.0,
+     "types": {
+      "object": 1.0
+     }
+    },
+    "injuries": {
+     "present": 1.0,
+     "types": {
+      "empty": 1.0
+     }
+    },
+    "leaders": {
+     "present": 1.0,
+     "types": {
+      "array": 1.0
+     }
+    },
+    "odds": {
+     "present": 1.0,
+     "types": {
+      "empty": 1.0
+     }
+    },
+    "pickcenter": {
+     "present": 1.0,
+     "types": {
+      "array": 0.6,
+      "empty": 0.4
+     }
+    },
+    "predictor": {
+     "present": 1.0,
+     "types": {
+      "empty": 1.0
+     }
+    },
+    "scoringPlays": {
+     "present": 1.0,
+     "types": {
+      "array": 1.0,
+      "empty": 0.0005
+     }
+    },
+    "standings": {
+     "present": 1.0,
+     "types": {
+      "object": 1.0
+     }
+    },
+    "videos": {
+     "present": 1.0,
+     "types": {
+      "array": 0.8067,
+      "empty": 0.1933
+     }
+    },
+    "winprobability": {
+     "present": 1.0,
+     "types": {
+      "array": 1.0,
+      "empty": 0.0011
+     }
+    }
+   }
+  }
+ },
+ "repo": "sportsdataverse/cfbfastR-cfb-raw",
+ "seasons": [
+  2025,
+  2026
+ ],
+ "source": "cfb_raw"
+}
