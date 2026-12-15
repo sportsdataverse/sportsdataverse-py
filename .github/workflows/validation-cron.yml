@@ -195,6 +195,7 @@ jobs:
           set +e
           worst=0
           : > validate_nfl.log
+          mkdir -p nfl_seasons
           for f in "${SDV_VALIDATION_NFL_DATA_ROOT}"/out/model_pbp_*.parquet; do
             season=$(basename "$f" .parquet)
             root="${RUNNER_TEMP}/nfl_one_season/${season}"
@@ -205,22 +206,37 @@ jobs:
             fi
             SDV_VALIDATION_NFL_DATA_ROOT="$root" uv run --frozen python -m tools.validation.cli run \
               --dataset nfl_model_pbp \
-              --json > "findings_nfl_${season}.json" 2>"validate_nfl_${season}.log"
+              --json > "nfl_seasons/findings_${season}.json" 2>"nfl_seasons/validate_${season}.log"
             code=$?
-            cat "validate_nfl_${season}.log" >> validate_nfl.log
+            cat "nfl_seasons/validate_${season}.log" >> validate_nfl.log
             [ "$code" -gt "$worst" ] && worst=$code
-            if ! jq -e 'type == "array"' "findings_nfl_${season}.json" >/dev/null 2>&1; then
-              log_tail=$(tail -c 500 "validate_nfl_${season}.log" 2>/dev/null || true)
+            if ! jq -e 'type == "array"' "nfl_seasons/findings_${season}.json" >/dev/null 2>&1; then
+              log_tail=$(tail -c 500 "nfl_seasons/validate_${season}.log" 2>/dev/null || true)
               jq -n --arg code "${code}" --arg log "${log_tail}" \
                 '[{check: "run_error", severity: "error", domain: "nfl",
                    dataset: "nfl_model_pbp", needs_judgment: false,
                    message: ("nfl_model_pbp validation CLI exited " + $code + " without leaving valid findings JSON: " + $log)}]' \
-                > "findings_nfl_${season}.json"
+                > "nfl_seasons/findings_${season}.json"
             fi
-            jq --arg s "${season}" 'map(. + {message: ("[" + $s + "] " + .message)})' \
-              "findings_nfl_${season}.json" > "findings_nfl_${season}.tagged.json"
+            # A tag failure must not drop the season's findings: fall back to a run_error sentinel.
+            if ! jq -e --arg s "${season}" 'map(. + {message: ("[" + $s + "] " + (.message | tostring))})' \
+              "nfl_seasons/findings_${season}.json" > "nfl_seasons/findings_${season}.tagged.json"; then
+              jq -n --arg s "${season}" \
+                '[{check: "run_error", severity: "error", domain: "nfl",
+                   dataset: "nfl_model_pbp", needs_judgment: false,
+                   message: ("[" + $s + "] could not tag this season'"'"'s findings JSON")}]' \
+                > "nfl_seasons/findings_${season}.tagged.json"
+              worst=1
+            fi
           done
-          jq -s 'add // []' findings_nfl_model_pbp_*.tagged.json > findings_nfl_model_pbp.json
+          # A merge failure must not read as "no findings" downstream.
+          if ! jq -e -s 'add // []' nfl_seasons/findings_*.tagged.json > findings_nfl_model_pbp.json; then
+            jq -n '[{check: "run_error", severity: "error", domain: "nfl",
+                     dataset: "nfl_model_pbp", needs_judgment: false,
+                     message: "could not merge the per-season nfl_model_pbp findings"}]' \
+              > findings_nfl_model_pbp.json
+            worst=1
+          fi
           echo "exit_code=${worst}" >> "$GITHUB_OUTPUT"
           set -e
 

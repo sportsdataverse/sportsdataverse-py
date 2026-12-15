@@ -3,7 +3,7 @@
 Reads a local cfb-data checkout (``cfb/pbp/parquet``, ``cfb/cfb_schedules/parquet``); decisions use 2014-2023 and
 2024-2025 are reported separately. One subcommand per metric, each writing CSVs to ``--out``:
 
-* ``d4`` -- Spearman of ``win_quality`` / ``loss_quality`` with the selection-day committee ranking against ``wab``
+* ``d4`` -- Spearman of ``win_quality`` / ``loss_quality`` with the selection-day committee ranking against ``wins_above_fixed_rating``
   (the D1-D3 committee gate, unchanged: ratings and records from games before the ranking date, season-resampling
   bootstrap of the mean difference). Needs the cached ``cfp_<season>.json`` rankings in ``--cache`` and the cfb-data
   ``python/`` package (``prepare_plays_input``).
@@ -13,7 +13,7 @@ Reads a local cfb-data checkout (``cfb/pbp/parquet``, ``cfb/cfb_schedules/parque
   predictor (the adjusted-EPA fit through week w-1, ``PredictConfig`` modern).
 * ``d7`` -- the coverage of the 80% interval from each team's odd games over its even-game refit.
 
-Results, 2014-2023 (2026-11-29, each scored once): D4 ``win_quality`` -0.019 vs ``wab`` [-0.065, +0.020] and
+Results, 2014-2023 (2026-11-29, each scored once): D4 ``win_quality`` -0.019 vs ``wins_above_fixed_rating`` (then ``wab``) [-0.065, +0.020] and
 ``loss_quality`` -0.116 [-0.155, -0.079], both FAIL (they split ``wins_above_bubble``); D5 SB mean 0.751, min 0.608,
 PASS, next-season Pearson 0.638 vs ``adj_net`` 0.664; D6 cap 28 for both variants, walk-forward MAE delta vs shipped
 pooled -0.180 [-0.344, -0.028] (in-sample for the cap; 2024-2025 -0.082 [-0.332, +0.158]), FBS-only +0.518
@@ -152,12 +152,12 @@ def d4(root: Path, cache: Path, out: Path) -> None:
             {
                 "metric": col,
                 "train_mean": train[col].mean(),
-                "wab_train_mean": train["wins_above_fixed_rating"].mean(),
+                "wins_above_fixed_rating_train_mean": train["wins_above_fixed_rating"].mean(),
                 "diff_mean": float(diff.mean()),
                 "diff_lo95": lo,
                 "diff_hi95": hi,
                 "holdout_mean": hold[col].mean(),
-                "wab_holdout_mean": hold["wins_above_fixed_rating"].mean(),
+                "wins_above_fixed_rating_holdout_mean": hold["wins_above_fixed_rating"].mean(),
                 "gate": "PASS" if diff.mean() >= 0 else "FAIL",
             }
         )

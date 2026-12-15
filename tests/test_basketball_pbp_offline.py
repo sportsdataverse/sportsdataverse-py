@@ -376,7 +376,11 @@ def test_release_builder_reads_the_line_from_pickcenter(lg: str, game_id: int, l
     ``game_spread`` is pickcenter's own home line (negative = home favored) and ``home_team_spread`` the
     expected home margin, its negation (ACC-0214)."""
     final = _stored_final(lg, game_id)
-    espn_line = next(float(p["spread"]) for p in final["pickcenter"] if p.get("spread") is not None)
+    espn_line = next(
+        float(p["spread"])
+        for p in sorted(final["pickcenter"], key=lambda p: str((p.get("provider") or {}).get("id")))
+        if p.get("spread") is not None
+    )  # the producers read providers in str(provider.id) order
     assert final["plays"][0]["gameSpreadAvailable"] is False and final["plays"][0]["gameSpread"] == 2.5
     df = _release_builder(lg)(final)
     got = df.select("game_spread", "home_favorite", "home_team_spread", "game_spread_available").unique().rows()

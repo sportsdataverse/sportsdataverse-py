@@ -92,6 +92,21 @@ def run(dataset: str, frame: pl.DataFrame, ctx: CheckContext) -> list[Finding]:
             )
         else:
             joined = frame.join(ref, on=list(ctx.join_keys), how="inner", suffix="_oracle")
+            if frame.height and ref.height and not joined.height:
+                # Key-format drift (e.g. the oracle keyed by another game id) joins nothing, and every
+                # column would then skip silently.
+                findings.append(
+                    Finding(
+                        "numeric_parity",
+                        Severity.WARN,
+                        ctx.domain,
+                        dataset,
+                        f"0 of {frame.height} row(s) joined to oracle {ctx.oracle.domain!r} on "
+                        f"{list(ctx.join_keys)} ({ref.height} oracle row(s)); parity not checked",
+                        locator={"join_keys": list(ctx.join_keys)},
+                        needs_judgment=True,
+                    )
+                )
             for col, oracle_col in ctx.oracle.column_map.items():
                 rcol = f"{oracle_col}_oracle" if oracle_col in frame.columns else oracle_col
                 if col not in joined.columns or rcol not in joined.columns:

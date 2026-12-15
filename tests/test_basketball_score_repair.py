@@ -8,6 +8,8 @@ reach branches no committed game exercises; they say so where they do it.
 
 from __future__ import annotations
 
+import math
+
 import copy
 import gzip
 import json
@@ -232,4 +234,10 @@ def test_a_stored_game_spread_is_published_signed(lg: str, monkeypatch: pytest.M
     final["plays"] = [{**p, "homeFavorite": False} for p in final["plays"]]
     assert BUILDERS[lg](final)["home_favorite"].unique().to_list() == [True]
     final["plays"] = [{**p, "gameSpread": 0.0, "homeTeamSpread": 0.0} for p in final["plays"]]
-    assert BUILDERS[lg](final)["home_favorite"].unique().to_list() == [False]
+    pickem = BUILDERS[lg](final)
+    assert pickem["home_favorite"].unique().to_list() == [False]
+    assert [math.copysign(1.0, v) for v in pickem["game_spread"].unique()] == [1.0]  # 0.0, never -0.0
+    # a payload without homeTeamSpread is signed by homeFavorite
+    no_margin = [{k: v for k, v in p.items() if k != "homeTeamSpread"} for p in final["plays"]]
+    final["plays"] = [{**p, "gameSpread": 4.5, "homeFavorite": True} for p in no_margin]
+    assert BUILDERS[lg](final)["game_spread"].unique().to_list() == [-4.5]

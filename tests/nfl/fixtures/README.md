@@ -114,7 +114,7 @@ exactly.
 | `espn_nflverse_view/espn_pbp_401772856.parquet` | 2025_06_ARI_IND | 401772856 | 181 x 543 |
 | `espn_nflverse_view/play_participants_401772856.parquet` | 2025_06_ARI_IND | 401772856 | 155 x 116 |
 | `espn_nflverse_view/players_401772856.parquet` | its athletes | | 70 x 4 |
-| `espn_nflverse_view/espn_pbp_kickoffs_2024.parquet` | every free kick of 2024_01_TEN_CHI, 2024_02_CLE_JAX, 2024_02_NYG_WAS, 2024_12_PHI_LA (`record_kickoff_rows.py`, the `espn_nfl_pbp` release) | | 45 rows |
+| `espn_nflverse_view/espn_pbp_kickoffs_2024.parquet` | every free kick of 2024_01_TEN_CHI, 2024_02_CLE_JAX, 2024_02_NYG_WAS, 2024_12_PHI_LA (`record_kickoff_rows.py`, the `espn_nfl_pbp` release, read 2026-12-15) | | 45 rows |
 | `nflverse/espn_nflverse_view_kickoffs_2024.parquet` | nflverse's kickoff rows of the same games (`game_id`, `play_id`, `play_type`, `kickoff_attempt`, `posteam`, `penalty`, `desc`) | | 45 x 7 |
 
 `espn_nflverse_view.parquet` is the oracle for `espn_nfl_pbp_nflverse` (`test_nfl_espn_nflverse_view.py`): every

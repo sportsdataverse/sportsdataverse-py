@@ -314,7 +314,7 @@ One row per team: `season`, `team_id` (Utf8), `sos`, `sos_rank` (Int64 dense ran
 | `sos_rank` | Int64 | Dense rank on sos descending (toughest schedule = 1). |
 | `quality_wins` | Int64 | Count of wins over opponents with adj_net at or above the era quality-win threshold. |
 | `game_control` | Float64 | Mean postgame win expectancy Phi(actual_margin / margin_sd) across played games - how dominant the results were, not just win/loss. |
-| `wab` | Float64 | Deprecated alias of wins_above_fixed_rating (same values), returned for one more release; it is not wins above bubble (that is wins_above_bubble). |
+| `wins_above_fixed_rating` | Float64 | Wins above a fixed rating - actual wins minus the expected wins of a team rated bubble_adj_net (0.0 in the modern era, an average team) on the same schedule, priced with the flat net_points_scale slope. Not a bubble measure; wins_above_bubble is. |
 | `sos_top5_past` | Float64 | Mean probability that the 5th-best rated FBS team would win the team's completed games (before as_of_date when it is set) at the team's site; an FCS opponent counts as a sure win; an unrated FBS opponent is left out. |
 | `sos_top5_remaining` | Float64 | Mean probability that the 5th-best rated FBS team would win the team's games not yet played (null when none remain) at the team's site; an FCS opponent counts as a sure win; an unrated FBS opponent is left out. |
 | `sos_top5_season` | Float64 | Mean probability that the 5th-best rated FBS team would win the team's every scheduled game at the team's site; an FCS opponent counts as a sure win; an unrated FBS opponent is left out. |
@@ -331,13 +331,14 @@ One row per team: `season`, `team_id` (Utf8), `sos`, `sos_rank` (Int64 dense ran
 | `record_difficulty_top25` | Float64 | Probability that the 25th-best rated FBS team would win at least as many of the team's completed games as the team did (exact Poisson-binomial; lower = harder record). |
 | `record_difficulty_bubble` | Float64 | Probability that the 12th-best rated FBS team (a bubble benchmark sized to a 12-team field, not the committee's cut) would win at least as many of the team's completed games as the team did (exact Poisson-binomial; lower = harder record). |
 | `record_difficulty_average` | Float64 | Probability that an average team (rating 0) would win at least as many of the team's completed games as the team did (exact Poisson-binomial; lower = harder record). |
-| `wins_above_bubble` | Float64 | Wins minus the expected wins of the 12th-best rated FBS team over the team's completed games (an FCS opponent counts as a sure win; an unrated FBS opponent is left out). Differs from wab in its reference and home-field term. |
+| `wins_above_bubble` | Float64 | Wins minus the expected wins of the 12th-best rated FBS team over the team's completed games (an FCS opponent counts as a sure win; an unrated FBS opponent is left out). Differs from wins_above_fixed_rating in its reference and home-field term. |
 | `win_quality` | Float64 | Sum over the team's completed wins of the probability that the 12th-best rated FBS team would have lost that game at the team's site (larger = better wins); games without a probability are left out. |
 | `loss_quality` | Float64 | Sum over the team's completed losses of the probability that the 12th-best rated FBS team would have won that game at the team's site (larger = worse losses); win_quality minus loss_quality equals wins_above_bubble. |
 | `expected_wins` | Float64 | Sum over the team's completed games of its own win probability from its adj_net and the opponent's (an FCS opponent a sure win); null for an unrated team. |
 | `luck` | Float64 | Wins minus expected_wins over the same completed games (positive = more wins than the ratings expected). |
 | `capped_margin_net` | Float64 | Points per game against an average FBS team on a neutral field, by least squares on game margins clipped to a cross-validated cap with home field fitted; every non-FBS opponent pooled into one team; null for a non-FBS team. |
 | `capped_margin_net_fbs` | Float64 | As capped_margin_net, fit on FBS-vs-FBS games only. |
+| `wab` | Float64 | Deprecated alias of wins_above_fixed_rating (same values), returned for one more release; it is not wins above bubble (that is wins_above_bubble). |
 
 **Example**
 

@@ -48,4 +48,5 @@ The first three rows of the 10 games whose first row is a scrimmage play with a 
 and a null EPA in the `espn_nfl_pbp` release (sportsdataverse-data, read 2026-12-15): 3 games in 2006,
 4 in 2007, 3 in 2008 (ESPN's feed has no opening-kickoff row for them). Columns: `calculate_epa`'s
 required and optional inputs, `game_play_number`, `season`, and `EPA_before_fix`, which is
-`calculate_epa`'s output on these rows before the fix (used to show the later rows do not move).
+`calculate_epa`'s output on these rows before the fix (used to show the later rows do not move), and
+`EPA_release`, the release's own `EPA` for the same rows (null on the 10 first rows).

@@ -423,13 +423,22 @@ def _null_unavailable_line(df: pl.DataFrame) -> pl.DataFrame:
     season), or signed by ``home_favorite`` where the margin is missing. A nonzero margin also writes
     ``home_favorite`` (a pick'em keeps the stored flag).
     """
-    if "game_spread" in df.columns and "home_team_spread" in df.columns:
-        gs, hts = pl.col("game_spread"), pl.col("home_team_spread")
-        signed = pl.when(hts.is_not_null()).then(-hts)
+    if "game_spread" in df.columns:
+        gs = pl.col("game_spread")
+        branches: list[tuple[pl.Expr, pl.Expr]] = []
+        if "home_team_spread" in df.columns:
+            hts = pl.col("home_team_spread")
+            branches.append((hts == 0, pl.lit(0.0)))  # a pick'em is 0.0, not -0.0
+            branches.append((hts.is_not_null(), -hts))
         if "home_favorite" in df.columns:
             fav = pl.col("home_favorite")
-            signed = signed.when(fav == True).then(-gs.abs()).when(fav == False).then(gs.abs())  # noqa: E712
-        df = df.with_columns(signed.otherwise(gs).alias("game_spread"))
+            branches += [(fav == True, -gs.abs()), (fav == False, gs.abs())]  # noqa: E712
+        if branches:
+            (cond, val), *rest = branches
+            signed = pl.when(cond).then(val)
+            for cond, val in rest:
+                signed = signed.when(cond).then(val)
+            df = df.with_columns(signed.otherwise(gs).alias("game_spread"))
     if "home_team_spread" in df.columns and "home_favorite" in df.columns:
         hts = pl.col("home_team_spread")
         df = df.with_columns(
