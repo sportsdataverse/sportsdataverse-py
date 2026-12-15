@@ -75,7 +75,7 @@ Every player registered in a season: the id crosswalk (season_player_id, real_pl
 | `league` | String | League the row belongs to: `bbl` (men) or `dbbl` (women); BBL and DBBL game ids overlap, so a game is (league, game_id). |
 | `season` | Int64 | Season END year (2026 = 2025-26), the sdv key; the API's `season_id` plus one. |
 | `season_id` | Int64 | The API's own season key, the START year (2025 = 2025-26); `season` minus one. |
-| `season_player_id` | String | Season-player id: one player's engagement with one club (kept across seasons while he stays, new after a move; see README). Joins to box-score `seasonPlayer.id`, action `seasonPlayerId` and /season-players/{seasonPlayerId}. |
+| `season_player_id` | String | Season-player id: one player's engagement with one club (kept across seasons while they stay, new after a move; see README). Joins to box-score `seasonPlayer.id`, action `seasonPlayerId` and /season-players/{seasonPlayerId}. |
 | `real_player_id` | Int64 | Global person id: the same across clubs and seasons. Joins to `realPlayerId` everywhere. |
 | `season_team_id` | String | Season-team id; equal to the club `teamId` in every sample (BBL 2005-2026, DBBL 2024-2026). |
 | `first_name` | String | Player's given name. |
@@ -269,7 +269,7 @@ Season player stat table: totals and per-game values, one row per player and sta
 | `league` | String | League the row belongs to: `bbl` (men) or `dbbl` (women); BBL and DBBL game ids overlap, so a game is (league, game_id). |
 | `season` | Int64 | Season END year (2026 = 2025-26), the sdv key; the API's `season_id` plus one. |
 | `display_type` | String | Which games the table covers, echoed from the request (MAIN_ROUND, PLAYOFFS, PLAYOFFS_TOTAL, MAIN_ROUND_AND_PLAY_OFFS or CUP). |
-| `season_player_id` | String | Season-player id: one player's engagement with one club (kept across seasons while he stays, new after a move; see README). Joins to box-score `seasonPlayer.id`, action `seasonPlayerId` and /season-players/{seasonPlayerId}. |
+| `season_player_id` | String | Season-player id: one player's engagement with one club (kept across seasons while they stay, new after a move; see README). Joins to box-score `seasonPlayer.id`, action `seasonPlayerId` and /season-players/{seasonPlayerId}. |
 | `real_player_id` | Int64 | Global person id: the same across clubs and seasons. Joins to `realPlayerId` everywhere. |
 | `first_name` | String | Player's given name. |
 | `last_name` | String | Player's family name. |
@@ -723,9 +723,9 @@ Player profile by season-player id: bio, position, club and previous clubs.
 | col_name | type | description |
 |---|---|---|
 | `league` | String | League the row belongs to: `bbl` (men) or `dbbl` (women); BBL and DBBL game ids overlap, so a game is (league, game_id). |
-| `season_player_id` | String | Season-player id: one player's engagement with one club (kept across seasons while he stays, new after a move). Joins box-score lines, actions, records and `scb_season_player`. |
+| `season_player_id` | String | Season-player id: one player's engagement with one club (kept across seasons while they stay, new after a move). Joins box-score lines, actions, records and `scb_season_player`. |
 | `real_player_id` | Int64 | Global person id: the same across clubs and seasons. Joins to `realPlayerId` everywhere. |
-| `active_season_player_id` | String | The player's current season-player id (his latest club engagement). Joins to /season-players/{seasonPlayerId}. |
+| `active_season_player_id` | String | The player's current season-player id (their latest club engagement). Joins to /season-players/{seasonPlayerId}. |
 | `first_name` | String | Player's given name. |
 | `last_name` | String | Player's family name. |
 | `birth_date` | String | Date of birth, YYYY-MM-DD. |
@@ -820,7 +820,7 @@ Latest transfers, one row per move (BBL only).
 |---|---|---|
 | `league` | String | League the row belongs to: `bbl` (men) or `dbbl` (women); BBL and DBBL game ids overlap, so a game is (league, game_id). |
 | `transfer_date` | String | Date of the transfer, YYYY-MM-DD (the API's `sortingDate`). |
-| `season_player_id` | String | Season-player id: one player's engagement with one club (kept across seasons while he stays, new after a move). Joins box-score lines, actions, records and `scb_season_player`. |
+| `season_player_id` | String | Season-player id: one player's engagement with one club (kept across seasons while they stay, new after a move). Joins box-score lines, actions, records and `scb_season_player`. |
 | `real_player_id` | Int64 | Global person id (integer): the same player across clubs and seasons. Join players across seasons on this. |
 | `first_name` | String | Player's given name. |
 | `last_name` | String | Player's family name. |
@@ -867,7 +867,7 @@ Per club, the players joining and leaving, one row per move with its direction (
 | `direction` | String | `joining` or `leaving`: whether `team_id` is the destination or the source of the move. |
 | `league` | String | League the row belongs to: `bbl` (men) or `dbbl` (women); BBL and DBBL game ids overlap, so a game is (league, game_id). |
 | `transfer_date` | String | Date of the transfer, YYYY-MM-DD (the API's `sortingDate`). |
-| `season_player_id` | String | Season-player id: one player's engagement with one club (kept across seasons while he stays, new after a move). Joins box-score lines, actions, records and `scb_season_player`. |
+| `season_player_id` | String | Season-player id: one player's engagement with one club (kept across seasons while they stay, new after a move). Joins box-score lines, actions, records and `scb_season_player`. |
 | `real_player_id` | Int64 | Global person id (integer): the same player across clubs and seasons. Join players across seasons on this. |
 | `first_name` | String | Player's given name. |
 | `last_name` | String | Player's family name. |

@@ -252,7 +252,7 @@ One game's events (2025/26 onward): shots with outcome, goals with assists and s
 | `period_label` | String | Period label ('Period 1'). |
 | `event_type` | String | Event type: Shot, Goal, Penalty, GoalkeeperEvent or Timeout. |
 | `time` | Int64 | Seconds into the period. |
-| `is_entering` | Boolean | Goalkeeper event: true when the goalkeeper enters, false when he leaves. |
+| `is_entering` | Boolean | Goalkeeper event: true when the goalkeeper enters, false when they leave. |
 | `team_name` | String | Team label as shown on the card (the display team code). |
 | `team_code` | String | Display code of the team (AIK, MoDo, MORA, NVIF, ÖIK), not the StatNet id. |
 | `team_statnet_id` | String | StatNet team id (AIK, MODO, MIK, NYB, OSIK), not the display code. |

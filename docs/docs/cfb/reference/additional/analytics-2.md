@@ -106,7 +106,7 @@ One row per `(season, team_id, athlete_id)` (ESPN ids, Int64): `athlete_name`, `
 | `season` | Int64 | Season of the player's games (every game in the box release, bowls included). |
 | `team_id` | Int64 | ESPN team id of the defender's team (Int64). |
 | `athlete_id` | Int64 | ESPN athlete id (Int64). |
-| `athlete_name` | String | ESPN display name, from his last box line of the season. |
+| `athlete_name` | String | ESPN display name, from their last box line of the season. |
 | `games` | Int64 | Games with a defensive or interception box line for the player (college football has no public snap counts); the denominator of every per-game rate. |
 | `havoc` | Float64 | Havoc events: tfl + pass_breakups + interceptions + forced_fumbles. Sacks are not added again, as a sack is already a tackle for loss, and a strip-sack counts twice. A counting stat, not a grade. |
 | `tfl` | Float64 | Tackles for loss from ESPN's player box, sacks included; a shared tackle for loss is a half. |

@@ -550,17 +550,17 @@ A team's depth-chart roster with grades, ranks and snap counts
 | `position` | String | PFF position code the player is listed at (e.g. QB, HB, WR, TE, T, G, C, ED, DI, LB, CB, S, K, P). |
 | `alignment` | String | Depth-chart alignment PFF lists the player at (e.g. "QB", "HB"); rows come in depth-chart order. |
 | `unit` | String | Depth-chart unit of the row: offense, defense or special-teams. |
-| `depth_order` | Int64 | Player's order on the depth chart at his alignment (1 = first on the depth chart). |
-| `grade` | Float64 | Player's PFF season grade (0-100) for the requested season; null when he has no graded snaps. |
-| `grade_rank` | Int64 | Rank of the player's PFF grade within the pool PFF ranks him in (1 = highest grade; pool size in grade_rank_of). |
+| `depth_order` | Int64 | Player's order on the depth chart at their alignment (1 = first on the depth chart). |
+| `grade` | Float64 | Player's PFF season grade (0-100) for the requested season; null when they have no graded snaps. |
+| `grade_rank` | Int64 | Rank of the player's PFF grade within the pool PFF ranks them in (1 = highest grade; pool size in grade_rank_of). |
 | `grade_rank_of` | Int64 | Size of the ranked pool behind grade_rank (PFF's 'Grade rank of'); null when the player is unranked. |
 | `height` | Int64 | Player height packed as feet x 100 + inches (e.g. 604 = 6 ft 4 in); null when PFF has none. |
 | `weight` | Int64 | Player weight in pounds; null when PFF has none. |
 | `birth_date` | String | Player's date of birth (YYYY-MM-DD). |
 | `eligibility_year` | Int64 | Eligibility year PFF lists for the player; on the NFL rows captured it is the season the player became draft-eligible (e.g. 2020). |
 | `status` | String | Player availability status: "active", "questionable" or "out". |
-| `snap_counts` | Int64 | Snaps the player played for the team in the requested season; null when he played none. |
-| `snap_pct` | Float64 | Player's snap share in percent (e.g. 98.8), PFF's 'Snap %'; null when he played no snaps. |
+| `snap_counts` | Int64 | Snaps the player played for the team in the requested season; null when they played none. |
+| `snap_pct` | Float64 | Player's snap share in percent (e.g. 98.8), PFF's 'Snap %'; null when they played no snaps. |
 
 **`return_parsed=False`** — The decoded JSON body. /v1 routes return the Premium Stats envelope (`{report_slug: rows}`); /v2 routes return `{..meta.., columns, rows}`..
 

@@ -673,7 +673,7 @@ The college play-style features, one row per qualifying player-season.
 | `stl_pct` | Float64 | Steals per field-goal attempt. |
 | `assisted_share` | Float64 | Share of made field goals with an assister on the play (shots release). |
 | `dunk_share` | Float64 | Dunks as a share of rim attempts. |
-| `starter_share` | Float64 | Share of the player's games he started. |
+| `starter_share` | Float64 | Share of the player's games they started. |
 | `mpg_share` | Float64 | Minutes per game as a share of a 40-minute game. |
 
 ### complete_weighted_avg {#complete_weighted_avg}

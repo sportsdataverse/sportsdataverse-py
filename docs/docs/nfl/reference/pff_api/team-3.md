@@ -83,7 +83,7 @@ One of nineteen player reports for a team, one row per player
 | `draft_season` | Int64 | Season of the player's NFL draft class, per PFF. |
 | `team_name` | String | Team name/abbreviation the player is credited to for the range. |
 | `grades_pass` | Float64 | PFF passing grade (0-100). |
-| `hit_as_threw` | Int64 | Plays where the quarterback was hit as he threw. |
+| `hit_as_threw` | Int64 | Plays where the quarterback was hit as they threw. |
 | `first_downs` | Int64 | First downs gained: passing first downs on the passing report, first-down receptions on receiving, rushing first downs on rushing. |
 | `jersey_number` | String | Jersey number (string; zero-padded, e.g. "09"). |
 | `sack_percent` | Float64 | Sack rate (sacks per dropback). |
@@ -144,7 +144,7 @@ One of nineteen player reports for a team, one row per player
 | `left_behind_los_completions` | Int64 | Number of completed passes on throws behind the line of scrimmage to the left side of the field. |
 | `left_medium_dropbacks` | Int64 | Number of dropbacks on medium (10-19 air yards) throws to the left side of the field. |
 | `right_medium_grades_pass` | Float64 | PFF passing grade (0-100) on medium (10-19 air yards) throws to the right side of the field. |
-| `right_medium_hit_as_threw` | Int64 | Number of attempts on which the passer was hit as he threw on medium (10-19 air yards) throws to the right side of the field, as charted by PFF. |
+| `right_medium_hit_as_threw` | Int64 | Number of attempts on which the passer was hit as they threw on medium (10-19 air yards) throws to the right side of the field, as charted by PFF. |
 | `behind_los_attempts_percent` | Float64 | Share of the player's total pass attempts that came on throws behind the line of scrimmage, expressed as a percentage. |
 | `right_short_turnover_worthy_plays` | Int64 | Number of turnover-worthy plays on short (0-9 air yards) throws to the right side of the field, plays PFF charts as deserving of a turnover. |
 | `right_medium_qb_rating` | Float64 | Traditional NFL passer rating on medium (10-19 air yards) throws to the right side of the field. |
@@ -238,7 +238,7 @@ One of nineteen player reports for a team, one row per player
 | `left_short_pressure_to_sack_rate` | Int64 | Percentage of pressured dropbacks that ended in a sack on short (0-9 air yards) throws to the left side of the field. |
 | `center_deep_sack_percent` | Int64 | Percentage of dropbacks that ended in a sack on deep (20+ air yards) throws to the center of the field. |
 | `center_deep_ypa` | Float64 | Yards gained per pass attempt on deep (20+ air yards) throws to the center of the field. |
-| `left_behind_los_hit_as_threw` | Int64 | Number of attempts on which the passer was hit as he threw on throws behind the line of scrimmage to the left side of the field, as charted by PFF. |
+| `left_behind_los_hit_as_threw` | Int64 | Number of attempts on which the passer was hit as they threw on throws behind the line of scrimmage to the left side of the field, as charted by PFF. |
 | `medium_big_time_throws` | Int64 | Number of big-time throws on medium (10-19 air yards) throws, per PFF's highest-value, highest-difficulty throw designation. |
 | `deep_thrown_aways` | Int64 | Number of intentional throwaways on deep (20+ air yards) throws. |
 | `right_short_accuracy_percent` | Float64 | Percentage of aimed passes charted as accurate by PFF on short (0-9 air yards) throws to the right side of the field. |
@@ -257,7 +257,7 @@ One of nineteen player reports for a team, one row per player
 | `left_deep_spikes` | Int64 | Number of clock-stopping spikes on deep (20+ air yards) throws to the left side of the field. |
 | `center_behind_los_dropbacks` | Int64 | Number of dropbacks on throws behind the line of scrimmage to the center of the field. |
 | `right_deep_big_time_throws` | Int64 | Number of big-time throws on deep (20+ air yards) throws to the right side of the field, per PFF's highest-value, highest-difficulty throw designation. |
-| `medium_hit_as_threw` | Int64 | Number of attempts on which the passer was hit as he threw on medium (10-19 air yards) throws, as charted by PFF. |
+| `medium_hit_as_threw` | Int64 | Number of attempts on which the passer was hit as they threw on medium (10-19 air yards) throws, as charted by PFF. |
 | `right_short_dropbacks` | Int64 | Number of dropbacks on short (0-9 air yards) throws to the right side of the field. |
 | `medium_def_gen_pressures` | Int64 | Number of defense-generated pressures on the player's dropbacks on medium (10-19 air yards) throws, as charted by PFF. |
 | `jersey_number` | String | Jersey number (string; zero-padded, e.g. "09"). |
@@ -272,7 +272,7 @@ One of nineteen player reports for a team, one row per player
 | `behind_los_interceptions` | Int64 | Interceptions on throws behind the line of scrimmage: thrown by the passer (passing-depth) or on passes targeting the player (receiving-depth). |
 | `right_deep_drops` | Int64 | Number of catchable passes dropped by receivers on deep (20+ air yards) throws to the right side of the field. |
 | `right_deep_yards` | Int64 | Passing yards gained on deep (20+ air yards) throws to the right side of the field. |
-| `right_short_hit_as_threw` | Int64 | Number of attempts on which the passer was hit as he threw on short (0-9 air yards) throws to the right side of the field, as charted by PFF. |
+| `right_short_hit_as_threw` | Int64 | Number of attempts on which the passer was hit as they threw on short (0-9 air yards) throws to the right side of the field, as charted by PFF. |
 | `right_short_avg_depth_of_target` | Float64 | Average depth of target in air yards on short (0-9 air yards) throws to the right side of the field. |
 | `short_bats` | Int64 | Number of pass attempts batted down at the line of scrimmage on short (0-9 air yards) throws. |
 | `right_deep_twp_rate` | Float64 | Turnover-worthy plays as a percentage of qualifying attempts on deep (20+ air yards) throws to the right side of the field, per PFF charting. |
@@ -355,13 +355,13 @@ One of nineteen player reports for a team, one row per player
 | `center_short_accuracy_percent` | Float64 | Percentage of aimed passes charted as accurate by PFF on short (0-9 air yards) throws to the center of the field. |
 | `left_behind_los_bats` | Int64 | Number of pass attempts batted down at the line of scrimmage on throws behind the line of scrimmage to the left side of the field. |
 | `center_deep_passing_snaps` | Int64 | Number of passing snaps played on deep (20+ air yards) throws to the center of the field. |
-| `right_behind_los_hit_as_threw` | Int64 | Number of attempts on which the passer was hit as he threw on throws behind the line of scrimmage to the right side of the field, as charted by PFF. |
+| `right_behind_los_hit_as_threw` | Int64 | Number of attempts on which the passer was hit as they threw on throws behind the line of scrimmage to the right side of the field, as charted by PFF. |
 | `medium_bats` | Int64 | Number of pass attempts batted down at the line of scrimmage on medium (10-19 air yards) throws. |
 | `right_medium_first_downs` | Int64 | Number of passing first downs gained on medium (10-19 air yards) throws to the right side of the field. |
 | `medium_spikes` | Int64 | Number of clock-stopping spikes on medium (10-19 air yards) throws. |
 | `left_deep_thrown_aways` | Int64 | Number of intentional throwaways on deep (20+ air yards) throws to the left side of the field. |
 | `right_deep_epa` | Float64 | Total expected points added (EPA) on the player's dropbacks on deep (20+ air yards) throws to the right side of the field. |
-| `center_medium_hit_as_threw` | Int64 | Number of attempts on which the passer was hit as he threw on medium (10-19 air yards) throws to the center of the field, as charted by PFF. |
+| `center_medium_hit_as_threw` | Int64 | Number of attempts on which the passer was hit as they threw on medium (10-19 air yards) throws to the center of the field, as charted by PFF. |
 | `left_behind_los_completion_percent` | Float64 | Percentage of pass attempts completed on throws behind the line of scrimmage to the left side of the field. |
 | `center_short_ypa` | Float64 | Yards gained per pass attempt on short (0-9 air yards) throws to the center of the field. |
 | `right_short_drop_rate` | Float64 | Percentage of catchable passes dropped by receivers on short (0-9 air yards) throws to the right side of the field. |
@@ -442,7 +442,7 @@ One of nineteen player reports for a team, one row per player
 | `short_drop_rate` | Int64 | Percentage of catchable passes dropped on short (0-9 air yards) throws: by the passer's receivers (passing-depth) or by the player (receiving-depth). |
 | `left_medium_bats` | Int64 | Number of pass attempts batted down at the line of scrimmage on medium (10-19 air yards) throws to the left side of the field. |
 | `center_deep_spikes` | Int64 | Number of clock-stopping spikes on deep (20+ air yards) throws to the center of the field. |
-| `center_short_hit_as_threw` | Int64 | Number of attempts on which the passer was hit as he threw on short (0-9 air yards) throws to the center of the field, as charted by PFF. |
+| `center_short_hit_as_threw` | Int64 | Number of attempts on which the passer was hit as they threw on short (0-9 air yards) throws to the center of the field, as charted by PFF. |
 | `left_medium_positive_epa_percent` | Float64 | Percentage of dropbacks with positive expected points added on medium (10-19 air yards) throws to the left side of the field. |
 | `center_deep_touchdowns` | Int64 | Number of passing touchdowns thrown on deep (20+ air yards) throws to the center of the field. |
 | `right_deep_ypa` | Float64 | Yards gained per pass attempt on deep (20+ air yards) throws to the right side of the field. |
@@ -503,7 +503,7 @@ One of nineteen player reports for a team, one row per player
 | `center_behind_los_first_downs` | Int64 | Number of passing first downs gained on throws behind the line of scrimmage to the center of the field. |
 | `center_medium_interceptions` | Int64 | Number of passes intercepted on medium (10-19 air yards) throws to the center of the field. |
 | `behind_los_grades_pass` | Float64 | PFF passing grade (0-100) on throws behind the line of scrimmage. |
-| `left_short_hit_as_threw` | Int64 | Number of attempts on which the passer was hit as he threw on short (0-9 air yards) throws to the left side of the field, as charted by PFF. |
+| `left_short_hit_as_threw` | Int64 | Number of attempts on which the passer was hit as they threw on short (0-9 air yards) throws to the left side of the field, as charted by PFF. |
 | `deep_qb_rating` | Float64 | Traditional NFL passer rating on deep (20+ air yards) throws. |
 | `center_deep_bats` | Int64 | Number of pass attempts batted down at the line of scrimmage on deep (20+ air yards) throws to the center of the field. |
 | `behind_los_ypa` | Int64 | Yards gained per pass attempt on throws behind the line of scrimmage. |
@@ -513,10 +513,10 @@ One of nineteen player reports for a team, one row per player
 | `right_behind_los_turnover_worthy_plays` | Int64 | Number of turnover-worthy plays on throws behind the line of scrimmage to the right side of the field, plays PFF charts as deserving of a turnover. |
 | `team` | String | Team abbreviation the player is credited to for the range. |
 | `right_medium_spikes` | Int64 | Number of clock-stopping spikes on medium (10-19 air yards) throws to the right side of the field. |
-| `behind_los_hit_as_threw` | Int64 | Number of attempts on which the passer was hit as he threw on throws behind the line of scrimmage, as charted by PFF. |
+| `behind_los_hit_as_threw` | Int64 | Number of attempts on which the passer was hit as they threw on throws behind the line of scrimmage, as charted by PFF. |
 | `left_medium_pressure_to_sack_rate` | Int64 | Percentage of pressured dropbacks that ended in a sack on medium (10-19 air yards) throws to the left side of the field. |
 | `medium_dropbacks` | Int64 | Number of dropbacks on medium (10-19 air yards) throws. |
-| `deep_hit_as_threw` | Int64 | Number of attempts on which the passer was hit as he threw on deep (20+ air yards) throws, as charted by PFF. |
+| `deep_hit_as_threw` | Int64 | Number of attempts on which the passer was hit as they threw on deep (20+ air yards) throws, as charted by PFF. |
 | `right_medium_completion_percent` | Float64 | Percentage of pass attempts completed on medium (10-19 air yards) throws to the right side of the field. |
 | `short_epa` | Float64 | Total expected points added (EPA) on the player's dropbacks on short (0-9 air yards) throws. |
 | `deep_drop_rate` | Float64 | Percentage of catchable passes dropped on deep (20+ air yards) throws: by the passer's receivers (passing-depth) or by the player (receiving-depth). |
@@ -526,12 +526,12 @@ One of nineteen player reports for a team, one row per player
 | `right_short_epa` | Float64 | Total expected points added (EPA) on the player's dropbacks on short (0-9 air yards) throws to the right side of the field. |
 | `medium_attempts_percent` | Float64 | Share of the player's total pass attempts that came on medium (10-19 air yards) throws, expressed as a percentage. |
 | `right_behind_los_completion_percent` | Float64 | Percentage of pass attempts completed on throws behind the line of scrimmage to the right side of the field. |
-| `left_medium_hit_as_threw` | Int64 | Number of attempts on which the passer was hit as he threw on medium (10-19 air yards) throws to the left side of the field, as charted by PFF. |
+| `left_medium_hit_as_threw` | Int64 | Number of attempts on which the passer was hit as they threw on medium (10-19 air yards) throws to the left side of the field, as charted by PFF. |
 | `left_behind_los_pressure_to_sack_rate` | Int64 | Percentage of pressured dropbacks that ended in a sack on throws behind the line of scrimmage to the left side of the field. |
 | `right_short_def_gen_pressures` | Int64 | Number of defense-generated pressures on the player's dropbacks on short (0-9 air yards) throws to the right side of the field, as charted by PFF. |
 | `right_short_attempts_percent` | Float64 | Share of the player's total pass attempts that came on short (0-9 air yards) throws to the right side of the field, expressed as a percentage. |
 | `center_short_aimed_passes` | Int64 | Number of aimed passes (attempts excluding throwaways, spikes, batted passes and throws made while hit) on short (0-9 air yards) throws to the center of the field, as charted by PFF. |
-| `short_hit_as_threw` | Int64 | Number of attempts on which the passer was hit as he threw on short (0-9 air yards) throws, as charted by PFF. |
+| `short_hit_as_threw` | Int64 | Number of attempts on which the passer was hit as they threw on short (0-9 air yards) throws, as charted by PFF. |
 | `right_medium_turnover_worthy_plays` | Int64 | Number of turnover-worthy plays on medium (10-19 air yards) throws to the right side of the field, plays PFF charts as deserving of a turnover. |
 | `left_short_epa` | Float64 | Total expected points added (EPA) on the player's dropbacks on short (0-9 air yards) throws to the left side of the field. |
 | `center_behind_los_pressure_to_sack_rate` | Int64 | Percentage of pressured dropbacks that ended in a sack on throws behind the line of scrimmage to the center of the field. |
@@ -585,7 +585,7 @@ One of nineteen player reports for a team, one row per player
 | `right_behind_los_thrown_aways` | Int64 | Number of intentional throwaways on throws behind the line of scrimmage to the right side of the field. |
 | `base_attempts` | Int64 | Number of pass attempts across all splits, the baseline total for this facet. |
 | `center_short_spikes` | Int64 | Number of clock-stopping spikes on short (0-9 air yards) throws to the center of the field. |
-| `center_behind_los_hit_as_threw` | Int64 | Number of attempts on which the passer was hit as he threw on throws behind the line of scrimmage to the center of the field, as charted by PFF. |
+| `center_behind_los_hit_as_threw` | Int64 | Number of attempts on which the passer was hit as they threw on throws behind the line of scrimmage to the center of the field, as charted by PFF. |
 | `center_deep_turnover_worthy_plays` | Int64 | Number of turnover-worthy plays on deep (20+ air yards) throws to the center of the field, plays PFF charts as deserving of a turnover. |
 | `left_medium_sack_percent` | Int64 | Percentage of dropbacks that ended in a sack on medium (10-19 air yards) throws to the left side of the field. |
 | `behind_los_completion_percent` | Float64 | Percentage of pass attempts completed on throws behind the line of scrimmage. |
@@ -606,7 +606,7 @@ One of nineteen player reports for a team, one row per player
 | `left_short_drop_rate` | Int64 | Percentage of catchable passes dropped by receivers on short (0-9 air yards) throws to the left side of the field. |
 | `left_behind_los_scrambles` | Int64 | Number of scrambles on throws behind the line of scrimmage to the left side of the field. |
 | `left_medium_btt_rate` | Float64 | Big-time throws as a percentage of qualifying attempts on medium (10-19 air yards) throws to the left side of the field, per PFF charting. |
-| `right_deep_hit_as_threw` | Int64 | Number of attempts on which the passer was hit as he threw on deep (20+ air yards) throws to the right side of the field, as charted by PFF. |
+| `right_deep_hit_as_threw` | Int64 | Number of attempts on which the passer was hit as they threw on deep (20+ air yards) throws to the right side of the field, as charted by PFF. |
 | `behind_los_bats` | Int64 | Number of pass attempts batted down at the line of scrimmage on throws behind the line of scrimmage. |
 | `short_first_downs` | Int64 | First downs on short (0-9 air yards) throws: passing first downs (passing-depth) or first-down receptions by the player (receiving-depth). |
 | `left_deep_attempts` | Int64 | Number of pass attempts on deep (20+ air yards) throws to the left side of the field. |
@@ -640,7 +640,7 @@ One of nineteen player reports for a team, one row per player
 | `center_deep_avg_time_to_throw` | Float64 | Average time to throw per dropback, in seconds from snap to release, on deep (20+ air yards) throws to the center of the field. |
 | `behind_los_positive_epa_percent` | Float64 | Percentage of dropbacks with positive expected points added on throws behind the line of scrimmage. |
 | `center_short_completion_percent` | Float64 | Percentage of pass attempts completed on short (0-9 air yards) throws to the center of the field. |
-| `left_deep_hit_as_threw` | Int64 | Number of attempts on which the passer was hit as he threw on deep (20+ air yards) throws to the left side of the field, as charted by PFF. |
+| `left_deep_hit_as_threw` | Int64 | Number of attempts on which the passer was hit as they threw on deep (20+ air yards) throws to the left side of the field, as charted by PFF. |
 | `center_short_grades_pass` | Float64 | PFF passing grade (0-100) on short (0-9 air yards) throws to the center of the field. |
 | `left_short_attempts_percent` | Float64 | Share of the player's total pass attempts that came on short (0-9 air yards) throws to the left side of the field, expressed as a percentage. |
 | `left_deep_scrambles` | Int64 | Number of scrambles on deep (20+ air yards) throws to the left side of the field. |
@@ -652,7 +652,7 @@ One of nineteen player reports for a team, one row per player
 | `left_deep_drops` | Int64 | Number of catchable passes dropped by receivers on deep (20+ air yards) throws to the left side of the field. |
 | `right_behind_los_def_gen_pressures` | Int64 | Number of defense-generated pressures on the player's dropbacks on throws behind the line of scrimmage to the right side of the field, as charted by PFF. |
 | `center_deep_positive_epa_percent` | Float64 | Percentage of dropbacks with positive expected points added on deep (20+ air yards) throws to the center of the field. |
-| `center_deep_hit_as_threw` | Int64 | Number of attempts on which the passer was hit as he threw on deep (20+ air yards) throws to the center of the field, as charted by PFF. |
+| `center_deep_hit_as_threw` | Int64 | Number of attempts on which the passer was hit as they threw on deep (20+ air yards) throws to the center of the field, as charted by PFF. |
 | `short_spikes` | Int64 | Number of clock-stopping spikes on short (0-9 air yards) throws. |
 | `right_behind_los_completions` | Int64 | Number of completed passes on throws behind the line of scrimmage to the right side of the field. |
 | `center_behind_los_drop_rate` | Float64 | Percentage of catchable passes dropped by receivers on throws behind the line of scrimmage to the center of the field. |
@@ -818,8 +818,8 @@ One of nineteen player reports for a team, one row per player
 | `team` | String | Team abbreviation the player is credited to for the range. |
 | `no_blitz_attempts` | Int64 | Number of pass attempts when not blitzed. |
 | `pressure_accuracy_percent` | Float64 | Percentage of aimed passes charted as accurate by PFF when under pressure. |
-| `no_blitz_hit_as_threw` | Int64 | Number of attempts on which the passer was hit as he threw when not blitzed, as charted by PFF. |
-| `pressure_hit_as_threw` | Int64 | Number of attempts on which the passer was hit as he threw when under pressure, as charted by PFF. |
+| `no_blitz_hit_as_threw` | Int64 | Number of attempts on which the passer was hit as they threw when not blitzed, as charted by PFF. |
+| `pressure_hit_as_threw` | Int64 | Number of attempts on which the passer was hit as they threw when under pressure, as charted by PFF. |
 | `blitz_pressure_to_sack_rate` | Float64 | Percentage of pressured dropbacks that ended in a sack when blitzed. |
 | `declined_penalties` | Int64 | Penalties committed by the player that were declined. |
 | `no_blitz_btt_rate` | Float64 | Big-time throws as a percentage of qualifying attempts when not blitzed, per PFF charting. |
@@ -833,7 +833,7 @@ One of nineteen player reports for a team, one row per player
 | `pressure_def_gen_pressures` | Int64 | Number of defense-generated pressures on the player's dropbacks when under pressure, as charted by PFF. |
 | `pressure_grades_pass` | Float64 | PFF passing grade (0-100) when under pressure. |
 | `no_blitz_qb_rating` | Float64 | Traditional NFL passer rating when not blitzed. |
-| `blitz_hit_as_threw` | Int64 | Number of attempts on which the passer was hit as he threw when blitzed, as charted by PFF. |
+| `blitz_hit_as_threw` | Int64 | Number of attempts on which the passer was hit as they threw when blitzed, as charted by PFF. |
 | `pressure_ypa` | Float64 | Yards gained per pass attempt when under pressure. |
 | `blitz_grades_pass_route` | Float64 | PFF receiving (route) grade for the player (0-100) when blitzed. |
 | `pressure_avg_time_to_throw` | Float64 | Average time to throw per dropback, in seconds from snap to release, when under pressure. |
@@ -851,7 +851,7 @@ One of nineteen player reports for a team, one row per player
 | `no_blitz_grades_pass_route` | Float64 | PFF receiving (route) grade for the player (0-100) when not blitzed. |
 | `no_pressure_accuracy_percent` | Float64 | Percentage of aimed passes charted as accurate by PFF from a clean pocket (no pressure). |
 | `no_blitz_twp_rate` | Float64 | Turnover-worthy plays as a percentage of qualifying attempts when not blitzed, per PFF charting. |
-| `no_pressure_hit_as_threw` | Int64 | Number of attempts on which the passer was hit as he threw from a clean pocket (no pressure), as charted by PFF. |
+| `no_pressure_hit_as_threw` | Int64 | Number of attempts on which the passer was hit as they threw from a clean pocket (no pressure), as charted by PFF. |
 | `no_pressure_grades_pass` | Float64 | PFF passing grade (0-100) from a clean pocket (no pressure). |
 | `no_pressure_positive_epa_percent` | Float64 | Percentage of dropbacks with positive expected points added from a clean pocket (no pressure). |
 | `pressure_spikes` | Int64 | Number of clock-stopping spikes when under pressure. |
@@ -939,9 +939,9 @@ One of nineteen player reports for a team, one row per player
 | `penalties` | Int64 | Penalties charged to the player over the covered span (see declined_penalties for the ones that were declined). |
 | `receptions_oe` | Float64 | Catch rate over expectation, in percentage points (receptions per target minus PFF's expected rate). |
 | `receptions_oe_total` | Float64 | Receptions over expectation in total: receptions minus PFF-expected receptions on the player's targets. |
-| `lined_up_vs_cb` | Float64 | Percentage of the player's charted matchups in which he lined up across from a cornerback; with lined_up_vs_lb and lined_up_vs_s it sums to 100 where populated (null for many players). |
-| `lined_up_vs_s` | Float64 | Percentage of the player's charted matchups in which he lined up across from a safety; with lined_up_vs_cb and lined_up_vs_lb it sums to 100 where populated (null for many players). |
-| `lined_up_vs_lb` | Float64 | Percentage of the player's charted matchups in which he lined up across from a linebacker; with lined_up_vs_cb and lined_up_vs_s it sums to 100 where populated (null for many players). |
+| `lined_up_vs_cb` | Float64 | Percentage of the player's charted matchups in which they lined up across from a cornerback; with lined_up_vs_lb and lined_up_vs_s it sums to 100 where populated (null for many players). |
+| `lined_up_vs_s` | Float64 | Percentage of the player's charted matchups in which they lined up across from a safety; with lined_up_vs_cb and lined_up_vs_lb it sums to 100 where populated (null for many players). |
+| `lined_up_vs_lb` | Float64 | Percentage of the player's charted matchups in which they lined up across from a linebacker; with lined_up_vs_cb and lined_up_vs_s it sums to 100 where populated (null for many players). |
 | `position_target_share` | Float64 | Percentage of the team's targets that went to players at the player's position; the same value repeats on every row at that position (e.g. the whole WR group's share). |
 | `offense_pos_graded_rate` | Float64 | Percentage of the player's offensive plays that PFF graded positively. |
 | `offense_neg_graded_rate` | Float64 | Percentage of the player's offensive plays that PFF graded negatively. |
@@ -1181,8 +1181,8 @@ One of nineteen player reports for a team, one row per player
 | `hits_allowed` | Int64 | Quarterback hits allowed. |
 | `hurries_allowed` | Int64 | Quarterback hurries allowed. |
 | `pressures_allowed` | Int64 | Total pressures allowed (sacks, hits, and hurries). |
-| `pressure_rate_allowed` | Float64 | Percentage of the player's pass-blocking snaps on which he allowed a pressure. |
-| `sack_rate_allowed` | Float64 | Percentage of the player's pass-blocking snaps on which he allowed a sack. |
+| `pressure_rate_allowed` | Float64 | Percentage of the player's pass-blocking snaps on which they allowed a pressure. |
+| `sack_rate_allowed` | Float64 | Percentage of the player's pass-blocking snaps on which they allowed a sack. |
 | `pbe` | Float64 | PFF Pass Blocking Efficiency rating, pressures allowed per pass-blocking snap weighted toward sacks. |
 | `true_pass_set_snap_counts_pass_play` | Int64 | Pass-play snaps on PFF-designated true pass sets. |
 | `true_pass_set_snap_counts_pass_block` | Int64 | Pass-blocking snaps played on PFF-designated true pass sets. |
@@ -1194,8 +1194,8 @@ One of nineteen player reports for a team, one row per player
 | `true_pass_set_hits_allowed` | Int64 | Quarterback hits allowed on PFF-designated true pass sets. |
 | `true_pass_set_hurries_allowed` | Int64 | Quarterback hurries allowed on PFF-designated true pass sets. |
 | `true_pass_set_pressures_allowed` | Int64 | Total pressures allowed (sacks, hits, and hurries) on PFF-designated true pass sets. |
-| `true_pass_set_pressure_rate_allowed` | Float64 | Percentage of the player's true-pass-set pass-blocking snaps on which he allowed a pressure. |
-| `true_pass_set_sack_rate_allowed` | Float64 | Percentage of the player's true-pass-set pass-blocking snaps on which he allowed a sack. |
+| `true_pass_set_pressure_rate_allowed` | Float64 | Percentage of the player's true-pass-set pass-blocking snaps on which they allowed a pressure. |
+| `true_pass_set_sack_rate_allowed` | Float64 | Percentage of the player's true-pass-set pass-blocking snaps on which they allowed a sack. |
 | `true_pass_set_pbe` | Float64 | PFF Pass Blocking Efficiency rating, pressures allowed per pass-blocking snap weighted toward sacks on PFF-designated true pass sets. |
 | `pbwr` | Float64 | Pass-block win rate, in percent: share of the player's pass-blocking snaps PFF charted as won. |
 | `true_pass_set_pbwr` | Float64 | Pass-block win rate, in percent, on PFF-designated true pass sets. |
@@ -1321,7 +1321,7 @@ One of nineteen player reports for a team, one row per player
 | `player` | String | Player's display name as PFF lists it (e.g. "Tom Brady"). |
 | `position` | String | PFF position code the player is listed at (e.g. QB, HB, WR, TE, T, G, C, ED, DI, LB, CB, S, K, P, LS). |
 | `assists` | Int64 | Assisted tackles credited to the player. |
-| `avg_depth_of_tackle` | Float64 | Average depth downfield, in yards, at which the player made his tackles on run plays. |
+| `avg_depth_of_tackle` | Float64 | Average depth downfield, in yards, at which the player made their tackles on run plays. |
 | `declined_penalties` | Int64 | Penalties committed by the player that were declined. |
 | `draft_season` | Int64 | Season of the player's NFL draft class, per PFF. |
 | `eligible_season` | Int64 | Season of the player's NFL draft eligibility, per PFF. |
@@ -1421,7 +1421,7 @@ One of nineteen player reports for a team, one row per player
 | `rhs_assists` | Int64 | Assisted tackles on snaps rushing from the right-hand side (RHS). |
 | `rhs_misses` | Int64 | Missed tackles on snaps rushing from the right-hand side (RHS). |
 | `pass_rush_grade_oe_percentile` | Float64 | Percentile (0-100) of the player's pass-rush grade over expectation, as reported by PFF. |
-| `double_team_rate` | Float64 | Percentage of the player's pass-rush snaps on which he was double-teamed. |
+| `double_team_rate` | Float64 | Percentage of the player's pass-rush snaps on which they were double-teamed. |
 
 **coverage**
 

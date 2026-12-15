@@ -62,7 +62,7 @@ LEGACY (premium.pff.com cookie auth; prefer the pff_api_* Developer API wrappers
 | `less_btt_rate` | Float64 | Big-time throws as a percentage of qualifying attempts on dropbacks with time in pocket under 2.5 seconds, per PFF charting. |
 | `more_big_time_throws` | Float64 | Number of big-time throws on dropbacks with time in pocket of 2.5 seconds or more, per PFF's highest-value, highest-difficulty throw designation. |
 | `less_qb_rating` | Float64 | Traditional NFL passer rating on dropbacks with time in pocket under 2.5 seconds. |
-| `less_hit_as_threw` | Float64 | Number of attempts on which the passer was hit as he threw on dropbacks with time in pocket under 2.5 seconds, as charted by PFF. |
+| `less_hit_as_threw` | Float64 | Number of attempts on which the passer was hit as they threw on dropbacks with time in pocket under 2.5 seconds, as charted by PFF. |
 | `more_attempts` | Float64 | Number of pass attempts on dropbacks with time in pocket of 2.5 seconds or more. |
 | `player_game_count` | Float64 | Number of games the player appeared in during the period covered. |
 | `less_spikes` | Float64 | Number of clock-stopping spikes on dropbacks with time in pocket under 2.5 seconds. |
@@ -98,7 +98,7 @@ LEGACY (premium.pff.com cookie auth; prefer the pff_api_* Developer API wrappers
 | `less_yards` | Float64 | Passing yards gained on dropbacks with time in pocket under 2.5 seconds. |
 | `less_grades_run_block` | String | PFF run-blocking grade for the player (0-100) on dropbacks with time in pocket under 2.5 seconds. |
 | `less_grades_hands_fumble` | Float64 | PFF hands (fumble) grade for the player, reflecting ball security (0-100) on dropbacks with time in pocket under 2.5 seconds. |
-| `more_hit_as_threw` | Float64 | Number of attempts on which the passer was hit as he threw on dropbacks with time in pocket of 2.5 seconds or more, as charted by PFF. |
+| `more_hit_as_threw` | Float64 | Number of attempts on which the passer was hit as they threw on dropbacks with time in pocket of 2.5 seconds or more, as charted by PFF. |
 | `more_epa` | Float64 | Total expected points added (EPA) on the player's dropbacks on dropbacks with time in pocket of 2.5 seconds or more. |
 | `avg_time_to_throw` | Float64 | Average time to throw per dropback, in seconds from snap to release. |
 | `less_turnover_worthy_plays` | Float64 | Number of turnover-worthy plays on dropbacks with time in pocket under 2.5 seconds, plays PFF charts as deserving of a turnover. |

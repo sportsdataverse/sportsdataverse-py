@@ -134,7 +134,7 @@ Team box score of a final game with advanced rates and team-only counts, one row
 | `oreb_rt` | Float64 | Offensive-rebound percentage, 0-100. This game, team total. |
 | `dreb_rt` | Float64 | Defensive-rebound percentage, 0-100. This game, team total. |
 | `reb_rt` | Float64 | Total-rebound percentage, 0-100. This game, team total. |
-| `pace` | Float64 | Possessions per 40 minutes (estimated; a player row covers his minutes on court). This game, team total. |
+| `pace` | Float64 | Possessions per 40 minutes (estimated; a player row covers their minutes on court). This game, team total. |
 | `tov_rt` | Float64 | Turnover rate: turnovers per 100 possessions, 0-100. This game, team total. |
 | `poss` | Float64 | Possessions (estimated). This game, team total. |
 | `minutes_played` | Float64 | Playing time in minutes (play_min + play_sec / 60), derived. |

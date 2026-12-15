@@ -441,11 +441,11 @@ One row per player per season type per per mode, with `season` as the END year. 
 | `def_boxouts` | Float64 | Box-outs on defense. |
 | `box_outs` | Float64 | Box-outs executed (offense plus defense). |
 | `box_out_player_team_rebs` | Float64 | Rebounds secured by the player's team on the player's box-outs. |
-| `box_out_player_rebs` | Float64 | Rebounds secured by the player himself on his own box-outs. |
+| `box_out_player_rebs` | Float64 | Rebounds secured by the player themself on their own box-outs. |
 | `pct_box_outs_off` | Float64 | Share (0-1) of box-outs made on offense. |
 | `pct_box_outs_def` | Float64 | Share (0-1) of box-outs made on defense. |
 | `pct_box_outs_team_reb` | Float64 | Share (0-1) of the player's box-outs that ended in a team rebound. |
-| `pct_box_outs_reb` | Float64 | Share (0-1) of the player's box-outs that ended in his own rebound. |
+| `pct_box_outs_reb` | Float64 | Share (0-1) of the player's box-outs that ended in their own rebound. |
 | `season` | Int64 | END year of the NBA season (2025 = 2024-25) -- the published asset's own stamp, one more than the `seasons` argument. |
 | `season_type` | String | Season type of the source file: 'regular-season' or 'playoffs' (the release file-name token). |
 | `per_mode` | String | Aggregation of the source file: 'pergame' (per-game averages) or 'totals' (season totals); stamped from the file name when the rows lack it. |
