@@ -92,6 +92,57 @@ def test_fox_cfb_pbp_full_pipeline(monkeypatch):
     assert by[3] > by[67]  # FSU (winner) out-EPAs Kent State
 
 
+def test_int_play_dtypes_types_float_columns_back_to_int():
+    """pandas hands back a documented-integer column as float64 when any play leaves it empty; the
+    boundary types it back, so polars 2.0's ``is_in([2, 3])`` (which raises on Float64) works."""
+    from sportsdataverse.cfb.cfb_pbp import _int_play_dtypes
+
+    plays = pl.DataFrame(
+        {
+            "period.number": [1.0, None, 2.0],
+            "start.yardLine": [25.0, None, 97.0],
+            "start.yardsToEndzone": [75.0, None, 3.0],
+            "start.down": pl.Series([1, 2, None], dtype=pl.Int64),
+            "start.team.id": ["3", "67", None],  # a string id is not this function's to retype
+            # a fraction would be truncated without an error: the column is left as it is
+            "end.yardsToEndzone": [10.0, 12.5, None],
+            "text": ["a", "b", "c"],
+        }
+    )
+    out = plays.with_columns(_int_play_dtypes(plays))
+    for c in ("period.number", "start.yardLine", "start.yardsToEndzone", "start.down"):
+        assert out.schema[c] == pl.Int64, c
+    assert out.schema["start.team.id"] == pl.String
+    assert out["end.yardsToEndzone"].to_list() == [10.0, 12.5, None]
+    assert out["start.yardsToEndzone"].to_list() == [75, None, 3]
+    assert out["start.yardsToEndzone"].is_in([2, 3]).to_list() == [False, None, True]
+
+
+def test_fox_play_with_no_spot_processes(monkeypatch):
+    """A Fox play with no spot makes ``start.yardsToEndzone`` and ``start.yardLine`` Float64 after
+    ``json_normalize``; the WP derivation's ``start.yardsToEndzone.is_in([2, 3])`` raised
+    ``InvalidOperationError`` on it under polars 2.0 (main run 49512262515). The play is nulled here so
+    the case holds whatever the fixture carries; the guard is the published Int64 dtype."""
+    import sportsdataverse.cfb.cfb_pbp_fox as fox_mod
+
+    to_summary = fox_mod.fox_to_espn_summary
+
+    def _no_spot(fox_data):
+        summary = to_summary(fox_data)
+        play = summary["drives"]["previous"][0]["plays"][1]
+        play["start"]["yardsToEndzone"] = None
+        play["start"]["yardLine"] = None
+        return summary
+
+    monkeypatch.setattr(fox_mod, "fox_to_espn_summary", _no_spot)
+    _patch_fetch(monkeypatch, _load_fox())
+    out = fox_cfb_play_process(41616)
+    df = pl.DataFrame(out["plays"], infer_schema_length=None)
+    assert df["wpa"].is_not_null().all()
+    # published as integers, not 75.0
+    assert df.schema["start.yardsToEndzone"] == pl.Int64
+
+
 def test_fox_cfb_pbp_raw_returns_summary(monkeypatch):
     _patch_fetch(monkeypatch, _load_fox())
     summary = fox_cfb_play_process(41616, raw=True)

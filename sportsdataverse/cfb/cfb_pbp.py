@@ -367,6 +367,28 @@ def _fumbler_name(text: pl.Expr, legacy: pl.Expr) -> pl.Expr:
     )
 
 
+def _int_play_dtypes(plays: pl.DataFrame) -> list[pl.Expr]:
+    """Type back to its documented integer a column the returns table documents as one that arrived as a float.
+
+    pandas stores an int column with any missing cell as float64, so ``json_normalize`` hands back
+    ``period.number``, ``start.yardLine``, ``start.yardsToEndzone`` and the like as Float64 when any play
+    leaves the key empty (a Fox-adapted or sparse game). polars 2.0's ``is_in([2, 3])`` raises on a Float64
+    column checked against an integer list instead of coercing, and a Float64 yard line turns every column
+    derived from it Float64 too. A column that arrived as an integer is left alone, and so is one holding a
+    value the cast would change (a fraction, inf, out of range): polars truncates 1.5 to 1 without an error.
+    """
+    documented = _empty_from_schema("autodoc/cfb/normalize_pbp_columns").schema
+    casts = []
+    for c, t in documented.items():
+        if not (t.is_integer() and c in plays.columns and plays.schema[c].is_float()):
+            continue
+        values = plays[c].drop_nulls()
+        moved = values.cast(t, strict=False)
+        if moved.null_count() == 0 and moved.cast(values.dtype).equals(values):
+            casts.append(pl.col(c).cast(t))
+    return casts
+
+
 def _drive_dtypes(plays: pl.DataFrame) -> list[pl.Expr]:
     """C-L5 / R980-1: type every ``drive.*`` column a game's drives never carry (all null, dtype ``Null``).
 
@@ -4341,13 +4363,8 @@ class CFBPlayProcess(object):
             pbp_txt["plays"] = pd.concat([pbp_txt["plays"], prev_drives], axis=0, ignore_index=True)
         pbp_txt["plays"] = pl.from_pandas(pbp_txt["plays"])
         # pandas stores an int column with any missing cell as float64 (a Fox-adapted or sparse game);
-        # down/distance are Int64 in the published schema, and polars 2.0's is_in([1, 2, 3, 4]) raises
-        # on Float64 instead of coercing.
-        pbp_txt["plays"] = pbp_txt["plays"].with_columns(
-            pl.col(c).cast(pl.Int64)
-            for c in ("start.down", "start.distance", "end.down", "end.distance")
-            if pbp_txt["plays"].schema.get(c, pl.Null).is_float()
-        )
+        # polars 2.0's is_in([1, 2, 3, 4]) raises on Float64 instead of coercing (_int_play_dtypes).
+        pbp_txt["plays"] = pbp_txt["plays"].with_columns(_int_play_dtypes(pbp_txt["plays"]))
         pbp_txt["plays"] = pbp_txt["plays"].with_columns(_drive_dtypes(pbp_txt["plays"]))
         pbp_txt["timeouts"] = {
             init["homeTeamId"]: {"1": [], "2": []},
