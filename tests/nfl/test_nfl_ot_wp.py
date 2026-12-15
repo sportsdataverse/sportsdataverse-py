@@ -199,7 +199,8 @@ def _calc_oracle() -> pl.DataFrame:
 
 def _assert_same(got: np.ndarray, exp: np.ndarray, label: str) -> None:
     assert (np.isnan(got) == np.isnan(exp)).all(), f"{label}: null mismatch"
-    assert _max_diff(got, exp) < 1e-9, label
+    # 1e-7: the oracle was recorded on Windows and Linux agrees with it to about 7e-9 (float32 boosters)
+    assert _max_diff(got, exp) < 1e-7, label
 
 
 def test_calculator_matches_nflfastr_calculator(live):
