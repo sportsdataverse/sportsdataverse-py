@@ -1,7 +1,7 @@
 ---
 title: "NBA dataset loaders — Stats: player–team"
 sidebar_label: "Stats: player–team"
-sidebar_position: 3
+sidebar_position: 4
 description: "NBA dataset loaders — Stats: player–team — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---

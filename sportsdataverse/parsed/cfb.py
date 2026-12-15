@@ -455,6 +455,7 @@ from sportsdataverse.cfb import load_cfb_game_rosters as load_cfb_game_rosters  
 from sportsdataverse.cfb import load_cfb_group_aliases as load_cfb_group_aliases  # noqa: F401
 from sportsdataverse.cfb import load_cfb_group_seasons as load_cfb_group_seasons  # noqa: F401
 from sportsdataverse.cfb import load_cfb_groups as load_cfb_groups  # noqa: F401
+from sportsdataverse.cfb import load_cfb_injuries as load_cfb_injuries  # noqa: F401
 from sportsdataverse.cfb import load_cfb_linescores as load_cfb_linescores  # noqa: F401
 from sportsdataverse.cfb import load_cfb_model_pbp as load_cfb_model_pbp  # noqa: F401
 from sportsdataverse.cfb import load_cfb_passing as load_cfb_passing  # noqa: F401
@@ -800,6 +801,7 @@ __all__ = [
     "load_cfb_group_aliases",
     "load_cfb_group_seasons",
     "load_cfb_groups",
+    "load_cfb_injuries",
     "load_cfb_linescores",
     "load_cfb_model_pbp",
     "load_cfb_passing",

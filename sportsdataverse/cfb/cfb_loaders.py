@@ -23,6 +23,7 @@ __all__ = [
     "load_cfb_ratings",
     "load_cfb_recruiting_proj",
     "load_cfb_player_war",
+    "load_cfb_injuries",
     "load_cfb_recruits",
     "load_cfb_returning_production",
     "load_cfb_rosters",
@@ -981,6 +982,85 @@ def load_cfb_player_war(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_cfb_player_war")
     )
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_cfb_injuries(seasons, return_as_pandas: bool = False):
+    """Load espn_cfb_injuries (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_cfb_injuries
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2026).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name              |type   |
+        |:---------------------|:------|
+        |as_of_date            |Date   |
+        |league                |String |
+        |season                |Int64  |
+        |team_id               |Int64  |
+        |team_display_name     |String |
+        |injury_id             |Int64  |
+        |athlete_id            |Int64  |
+        |athlete_display_name  |String |
+        |athlete_short_name    |String |
+        |athlete_position      |String |
+        |athlete_position_name |String |
+        |status                |String |
+        |injury_date           |String |
+        |type_id               |Int64  |
+        |type_name             |String |
+        |type_abbreviation     |String |
+        |type_description      |String |
+        |detail_type           |String |
+        |detail_location       |String |
+        |detail_detail         |String |
+        |detail_side           |String |
+        |detail_return_date    |String |
+        |detail_fantasy_status |String |
+        |short_comment         |String |
+        |long_comment          |String |
+        |source_id             |Int64  |
+        |source_description    |String |
+
+    Note:
+        ESPN's college football injury list as captured daily (a few days missed): one row per listed injury per as_of_date, so an injury that stays listed repeats on every snapshot. Filter to one as_of_date for the list on that day. ESPN lists few college injuries (3 teams in 2026). Capture began 2026-09-03; ESPN serves only the current list, so earlier dates cannot be backfilled.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2026.
+
+    Example:
+        Quick start::
+
+            load_cfb_injuries(seasons=2026)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2026:
+            raise SeasonNotFoundError("season cannot be less than 2026")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_cfb_injuries/injuries_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_cfb_injuries: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed") if frames else _empty_from_schema("loader_schemas:load_cfb_injuries")
+    )
+    # Producers shipped this id with differing dtypes across releases; pin it here
+    # so a cross-dataset join cannot silently match nothing.
+    out = _cast_ids_int64(out, ["team_id", "athlete_id"])
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 

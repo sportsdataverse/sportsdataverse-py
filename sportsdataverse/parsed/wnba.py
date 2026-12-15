@@ -199,6 +199,7 @@ from sportsdataverse.wnba import helper_wnba_standings as helper_wnba_standings 
 from sportsdataverse.wnba import helper_wnba_team_box as helper_wnba_team_box  # noqa: F401
 from sportsdataverse.wnba import helper_wnba_team_items as helper_wnba_team_items  # noqa: F401
 from sportsdataverse.wnba import helper_wnba_team_season_stats as helper_wnba_team_season_stats  # noqa: F401
+from sportsdataverse.wnba import load_wnba_current_impact as load_wnba_current_impact  # noqa: F401
 from sportsdataverse.wnba import load_wnba_draft as load_wnba_draft  # noqa: F401
 from sportsdataverse.wnba import load_wnba_game_rosters as load_wnba_game_rosters  # noqa: F401
 from sportsdataverse.wnba import load_wnba_group_aliases as load_wnba_group_aliases  # noqa: F401
@@ -212,9 +213,12 @@ from sportsdataverse.wnba import load_wnba_player_core as load_wnba_player_core 
 from sportsdataverse.wnba import load_wnba_player_crosswalk as load_wnba_player_crosswalk  # noqa: F401
 from sportsdataverse.wnba import load_wnba_player_impact as load_wnba_player_impact  # noqa: F401
 from sportsdataverse.wnba import load_wnba_player_season_stats as load_wnba_player_season_stats  # noqa: F401
+from sportsdataverse.wnba import load_wnba_playtype_impact as load_wnba_playtype_impact  # noqa: F401
 from sportsdataverse.wnba import load_wnba_rosters as load_wnba_rosters  # noqa: F401
 from sportsdataverse.wnba import load_wnba_schedule as load_wnba_schedule  # noqa: F401
 from sportsdataverse.wnba import load_wnba_schedule_crosswalk as load_wnba_schedule_crosswalk  # noqa: F401
+from sportsdataverse.wnba import load_wnba_shot_value_players as load_wnba_shot_value_players  # noqa: F401
+from sportsdataverse.wnba import load_wnba_shot_value_teams as load_wnba_shot_value_teams  # noqa: F401
 from sportsdataverse.wnba import load_wnba_shots as load_wnba_shots  # noqa: F401
 from sportsdataverse.wnba import load_wnba_standings as load_wnba_standings  # noqa: F401
 from sportsdataverse.wnba import load_wnba_stats_coaches as load_wnba_stats_coaches  # noqa: F401
@@ -513,6 +517,7 @@ __all__ = [
     "helper_wnba_team_box",
     "helper_wnba_team_items",
     "helper_wnba_team_season_stats",
+    "load_wnba_current_impact",
     "load_wnba_draft",
     "load_wnba_game_rosters",
     "load_wnba_group_aliases",
@@ -526,9 +531,12 @@ __all__ = [
     "load_wnba_player_crosswalk",
     "load_wnba_player_impact",
     "load_wnba_player_season_stats",
+    "load_wnba_playtype_impact",
     "load_wnba_rosters",
     "load_wnba_schedule",
     "load_wnba_schedule_crosswalk",
+    "load_wnba_shot_value_players",
+    "load_wnba_shot_value_teams",
     "load_wnba_shots",
     "load_wnba_standings",
     "load_wnba_stats_coaches",

@@ -1,7 +1,7 @@
 ---
 title: "NBA dataset loaders — Other"
 sidebar_label: "Other"
-sidebar_position: 5
+sidebar_position: 6
 description: "NBA dataset loaders — Other — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---
@@ -464,6 +464,226 @@ nba_game_id stays String, the zero-padded NBA Stats game id (0022300001); the nb
 
 ```python
 load_nba_schedule_crosswalk(seasons=2026)
+```
+
+## load_nba_current_impact
+
+Release: [nba_current_impact](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_current_impact) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_current_impact/nba_current_impact_{season}.parquet`
+
+:::caution[Coverage]
+One row per player per weekly as_of date: the player's current impact entering that date, from the box prior and the games played before it. Filter to one as_of for a point-in-time table; never use a row whose as_of is after the decision date. Lists players whose last game is within 365 days of as_of; only regular-season games count. Season is the ending year, so 2026 is 2025-26.
+:::
+
+### Returns {#load_nba_current_impact-returns}
+
+| col_name | type | description |
+|---|---|---|
+| `player_id` | Int64 | NBA stats person id. |
+| `as_of` | Date | The rating date: only games dated strictly before it are used. |
+| `season` | Int64 | Season of the as_of dates, the ending year (2026 = 2025-26). |
+| `o_current_impact` | Float64 | Expected offensive impact per 100 on as_of: o_prior plus the Kalman-filtered offensive deviation from it. |
+| `d_current_impact` | Float64 | Expected defensive impact per 100 on as_of (positive = good defense): d_prior plus the filtered defensive deviation. |
+| `current_impact` | Float64 | o_current_impact + d_current_impact. |
+| `o_prior` | Float64 | The offensive box prior in force on as_of (the latest prior_date on or before it), per 100. |
+| `d_prior` | Float64 | The defensive box prior in force on as_of, per 100 (positive = good defense). |
+| `off_poss` | Int64 | Offensive possessions this season before as_of (0 for a player carried from an earlier season who has not played in this one). |
+| `def_poss` | Int64 | Defensive possessions this season before as_of. |
+| `last_game_date` | Date | Date of the player's last game before as_of in the input. |
+| `o_prior_weight` | Float64 | Prior weight of o_current_impact (0-1): the offensive deviation's posterior variance over its variance with no game updates. Equals the box prior's weight in the estimate while the prior is fixed and no shock falls between the player's games, and sits above it with shocks. 1 before their first game; falls as the player's games (this season's and carried earlier ones) accumulate, and a season, team-change or drift shock raises it. |
+| `d_prior_weight` | Float64 | Prior weight of d_current_impact (0-1): the same variance ratio for the defensive deviation. |
+| `prior_weight` | Float64 | Prior weight of current_impact (0-1): the net (offense + defense) deviation's posterior variance over its no-update variance. |
+
+```python
+load_nba_current_impact(seasons=2026)
+```
+
+## load_nba_shot_value
+
+Release: [nba_shot_value](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_shot_value) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_shot_value/nba_shot_value_{season}.parquet`
+
+:::caution[Coverage]
+One row per shooter per season: makes and points above the shot-make model's expectation, regressed shooting talent and shot-selection quality. The shot-make booster was trained on the 2022-23 to 2024-25 regular seasons, so xfg before 2018-19 is an extrapolation; it reads the play-by-play shot label, so it credits part of the shooter's skill to the shot. Season is the ending year, so 2026 is 2025-26.
+:::
+
+### Returns {#load_nba_shot_value-returns}
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | NBA season, ending year (2026 = 2025-26). |
+| `player_id` | Int64 | NBA stats person id of the shooter. |
+| `player_name` | String | Shooter's surname as the shots table writes it (e.g. Jokić), from their last attempt for team_id. |
+| `team_id` | Int64 | Team with the player's most regular-season attempts (lowest team id on a tie). |
+| `n_att` | Int64 | Regular-season located field-goal attempts (two and three; only players with 50 or more are listed). |
+| `actual_makes` | Int64 | Field goals made on those attempts. |
+| `exp_makes` | Float64 | Expected makes: the sum of each attempt's xfg (the shot-make model, recentered to the season's regular-season make rate). |
+| `points_above_expected` | Float64 | Field-goal points scored minus xpoints over the attempts (free throws excluded). Positive = scored more than the shots' make chances imply. |
+| `raw_above_pct` | Float64 | Makes above expected per attempt, (actual_makes - exp_makes) / n_att, as a fraction (0.05 = 5 points of FG%). |
+| `talent_pct` | Float64 | raw_above_pct shrunk toward 0 by n_att / (n_att + 58.1): the regressed shooting-talent estimate, a fraction. Positive = better shooter than their shots' make chances. |
+| `xev_per_shot` | Float64 | Mean expected points per attempt (xfg x shot value): the value of the looks they take, independent of makes. |
+| `league_xev_per_shot` | Float64 | League mean expected points per regular-season attempt that season (every shooter, not only the listed ones); the same on every row. |
+| `selection_quality` | Float64 | xev_per_shot minus league_xev_per_shot, points per shot. Positive = higher-value looks than the league average (rim and three heavy). The model reads the shot type, so this also credits shot type. |
+
+```python
+load_nba_shot_value(seasons=2026)
+```
+
+## load_nba_shot_xfg
+
+Release: [nba_shot_value](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_shot_value) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_shot_value/nba_shot_xfg_{season}.parquet`
+
+:::caution[Coverage]
+One row per field-goal attempt, scored by the shot-make model (xfg, xpoints). The shot-make booster was trained on the 2022-23 to 2024-25 regular seasons, so xfg before 2018-19 is an extrapolation; it reads the play-by-play shot label, so it credits part of the shooter's skill to the shot. Season is the ending year, so 2026 is 2025-26.
+:::
+
+### Returns {#load_nba_shot_xfg-returns}
+
+| col_name | type | description |
+|---|---|---|
+| `game_id` | String | NBA stats game id (10-character string, e.g. 0022500001). |
+| `season` | Int64 | NBA season, ending year (2026 = 2025-26). |
+| `season_type_id` | String | Third digit of the game id: '2' regular season, '4' playoffs, '5' play-in, '6' NBA Cup final. |
+| `period` | Int64 | Period of the shot (5 and up are overtimes). |
+| `clock` | String | Game clock remaining in the period at the shot, ISO 8601 duration (e.g. PT11M36.00S). |
+| `team_id` | Int64 | NBA stats id of the shooting team. |
+| `person_id` | Int64 | NBA stats person id of the shooter. |
+| `shot_value` | Int64 | Points the shot is worth if made (2 or 3). |
+| `shot_distance` | Int64 | Shot distance in feet as the play-by-play records it (whole feet). The model does not read it; it uses the distance from x_legacy / y_legacy. |
+| `x_legacy` | Int64 | Shot location, tenths of a foot left or right of the hoop. |
+| `y_legacy` | Int64 | Shot location, tenths of a foot from the hoop toward half court. |
+| `action_type` | String | Play-by-play action (Made Shot or Missed Shot). |
+| `sub_type` | String | Play-by-play shot type (e.g. Jump Shot, Driving Layup Shot), written by the scorer after the play. |
+| `shot_result` | String | Made or Missed. |
+| `xfg_booster` | Float64 | Raw make chance (0-1) from the bundled shot-make booster (location, value and shot type; trained on the 2022-23 to 2024-25 regular seasons), before recentering. |
+| `xfg` | Float64 | Make chance (0-1): xfg_booster after one logit shift per season so the regular-season mean equals that season's observed regular-season make rate. Every season type gets the same shift. |
+| `xpoints` | Float64 | Expected points of the attempt: xfg x shot_value. |
+
+```python
+load_nba_shot_xfg(seasons=2026)
+```
+
+## load_nba_tracking_value
+
+Release: [nba_tracking_value](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_tracking_value) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_tracking_value/nba_tracking_value_{season}.parquet`
+
+:::caution[Coverage]
+One row per player per season from stats.nba's player-tracking tables: rebounding, passing, drive, shot-diet, touch and rim-protection value over a role-bucket expectation. Season is the ending year, so 2026 is 2025-26.
+:::
+
+### Returns {#load_nba_tracking_value-returns}
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | NBA season, ending year (2026 = 2025-26). Regular season totals. |
+| `player_id` | Int64 | NBA stats person id. |
+| `team_id` | Int64 | NBA stats team id on the player's leaguedashptstats row. |
+| `player_name` | String | Player name as stats.nba's tracking tables give it. |
+| `position_bucket` | String | Role bucket (guard, wing or big) from the season's stats.nba player positions; every baseline below is computed within it. |
+| `gp` | Int64 | Regular-season games played (stats.nba tracking tables). |
+| `min` | Float64 | Minutes played (season total); the per-36 columns divide by it. |
+| `reb` | Float64 | Rebounds (null when the Rebounding tracking table does not list the player, as for every reb_* and *reb_oe column). |
+| `reb_chances` | Float64 | Rebound chances, stats.nba tracking. |
+| `reb_baseline_rate` | Float64 | Rebounds per chance in the player's bucket this season (bucket rebounds / bucket chances). |
+| `reb_expected` | Float64 | reb_chances x reb_baseline_rate. |
+| `reb_oe` | Float64 | Rebounds over expected: reb - reb_expected. Positive = converts more chances than their bucket; sums to 0 within a bucket. |
+| `reb_oe_per_36` | Float64 | reb_oe per 36 minutes played. |
+| `oreb_oe` | Float64 | Offensive rebounds over expected, the same construction on offensive chances. |
+| `dreb_oe` | Float64 | Defensive rebounds over expected, the same construction on defensive chances. |
+| `ast` | Float64 | Regular-season assists, season total (stats.nba Passing tracking measure). |
+| `passes` | Float64 | Passes made, stats.nba tracking. |
+| `ast_baseline_rate` | Float64 | Assists per pass in the player's bucket this season. |
+| `ast_expected` | Float64 | passes x ast_baseline_rate. |
+| `ast_oe` | Float64 | Assists over expected: ast - ast_expected. Positive = more assists per pass than their bucket. |
+| `ast_oe_per_36` | Float64 | ast_oe per 36 minutes played. |
+| `ast_pts_created` | Float64 | Points created by the player's assists, as stats.nba's Passing table reports it. |
+| `drives` | Float64 | Drives, stats.nba tracking. |
+| `drive_pts` | Float64 | Points the player scored on their drives. |
+| `drive_baseline_rate` | Float64 | Points per drive in the player's bucket this season. |
+| `drive_expected` | Float64 | drives x drive_baseline_rate. |
+| `drive_pts_oe` | Float64 | Drive points over expected: drive_pts - drive_expected. Positive = more points per drive than their bucket. |
+| `drive_pts_oe_per_36` | Float64 | drive_pts_oe per 36 minutes played. |
+| `drive_fta` | Float64 | Free-throw attempts drawn on drives. |
+| `rim_pressure` | Float64 | Z-score of drive_fta / drives within the bucket (foul drawing on drives). Null when drives is 0. |
+| `drive_ast` | Float64 | Assists on drives. |
+| `drive_tov` | Float64 | Turnovers on drives. |
+| `cs_fga` | Float64 | Catch-and-shoot field-goal attempts. |
+| `cs_pts` | Float64 | Points on catch-and-shoot attempts. |
+| `cs_pts_oe` | Float64 | Catch-and-shoot points over expected: cs_pts - cs_fga x the bucket's points per catch-and-shoot attempt. |
+| `pu_fga` | Float64 | Pull-up field-goal attempts. |
+| `pu_pts` | Float64 | Points on pull-up attempts. |
+| `pu_pts_oe` | Float64 | Pull-up points over expected: pu_pts - pu_fga x the bucket's points per pull-up attempt. |
+| `shot_diet_delta` | Float64 | cs_pts_oe / cs_fga minus pu_pts_oe / pu_fga, points per attempt. Positive = their edge comes from catch-and-shoot, negative = off the dribble. Null when either attempt count is 0. |
+| `touches` | Float64 | Touches, stats.nba tracking. |
+| `touch_pts` | Float64 | Points scored (stats.nba Possessions table). |
+| `touch_baseline_rate` | Float64 | Points per touch in the player's bucket this season. |
+| `touch_expected` | Float64 | touches x touch_baseline_rate. |
+| `pts_per_touch_oe` | Float64 | Points over expected from touches: touch_pts - touch_expected, a season total in points (not a per-touch rate, despite the name). |
+| `time_of_poss` | Float64 | Time of possession, minutes (stats.nba Possessions table, season total). |
+| `time_of_poss_eff` | Float64 | Z-score of touch_pts / time_of_poss within the bucket: scoring per unit of time on the ball. |
+| `d_fga` | Float64 | Opponent field-goal attempts at the rim defended by the player (stats.nba Defense table). |
+| `d_fgm` | Float64 | Opponent field goals made at the rim on those attempts. |
+| `d_fg_pct` | Float64 | Opponent FG% at the rim on those attempts, a fraction (stats.nba's value). |
+| `normal_fg_pct` | Float64 | The bucket's rim FG% allowed this season, a fraction (bucket d_fgm / bucket d_fga): the expected rate. |
+| `rim_protect_pts_saved` | Float64 | Points saved at the rim: (normal_fg_pct x d_fga - d_fgm) x 2. Positive = held shooters below their bucket's rate. |
+| `rim_protect_pts_saved_per_36` | Float64 | rim_protect_pts_saved per 36 minutes played. |
+
+```python
+load_nba_tracking_value(seasons=2026)
+```
+
+## load_nba_playtype
+
+Release: [nba_playtype](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_playtype) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_playtype/nba_playtype_{season}.parquet`
+
+:::caution[Coverage]
+One row per team per season: opponent-adjusted points per possession by Synergy play type and offensive play-type frequencies. Season is the ending year, so 2026 is 2025-26.
+:::
+
+### Returns {#load_nba_playtype-returns}
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | NBA season, ending year (2026 = 2025-26). Regular season only. |
+| `team_id` | Int64 | NBA stats team id. |
+| `team_abbreviation` | String | Team abbreviation from the team game log (its latest game that season). |
+| `adj_off` | Float64 | Opponent-adjusted offense, points per 100 Synergy-tracked possessions: the sum over play types of off_freq x adj_off_ppp x 100. Higher = better offense. Never null. |
+| `adj_def` | Float64 | Opponent-adjusted defense, points allowed per 100 Synergy-tracked defensive possessions, weighted by the team's defensive play-type mix (the seven types with defensive data). Lower = better defense. Never null. |
+| `adj_net` | Float64 | adj_off minus adj_def, per 100 Synergy possessions. adj_off covers all 11 play types and adj_def only the 7 with defensive data, so the league mean is positive (+4.8 in 2026): rank teams against each other, not against 0. |
+| `adj_off_ppp_Cut` | Float64 | Opponent-adjusted offensive points per possession on cuts (off-ball cuts to the basket): the team's raw PPP shifted by the league PPP minus its opponents' adjusted defensive PPP on the same play type, recentered so the possession-weighted league mean is unchanged. Null when the team has no Synergy row for it. |
+| `adj_off_ppp_Handoff` | Float64 | Opponent-adjusted offensive points per possession on hand-offs: the team's raw PPP shifted by the league PPP minus its opponents' adjusted defensive PPP on the same play type, recentered so the possession-weighted league mean is unchanged. Null when the team has no Synergy row for it. |
+| `adj_off_ppp_Isolation` | Float64 | Opponent-adjusted offensive points per possession on isolations: the team's raw PPP shifted by the league PPP minus its opponents' adjusted defensive PPP on the same play type, recentered so the possession-weighted league mean is unchanged. Null when the team has no Synergy row for it. |
+| `adj_off_ppp_Misc` | Float64 | Opponent-adjusted offensive points per possession on miscellaneous possessions (Synergy's catch-all): the team's raw PPP shifted by the league PPP minus its opponents' adjusted defensive PPP on the same play type, recentered so the possession-weighted league mean is unchanged. Null when the team has no Synergy row for it. |
+| `adj_off_ppp_OffRebound` | Float64 | Opponent-adjusted offensive points per possession on offensive-rebound putbacks: the team's raw PPP shifted by the league PPP minus its opponents' adjusted defensive PPP on the same play type, recentered so the possession-weighted league mean is unchanged. Null when the team has no Synergy row for it. |
+| `adj_off_ppp_OffScreen` | Float64 | Opponent-adjusted offensive points per possession on plays coming off an off-ball screen: the team's raw PPP shifted by the league PPP minus its opponents' adjusted defensive PPP on the same play type, recentered so the possession-weighted league mean is unchanged. Null when the team has no Synergy row for it. |
+| `adj_off_ppp_PRBallHandler` | Float64 | Opponent-adjusted offensive points per possession on pick-and-roll ball-handler plays: the team's raw PPP shifted by the league PPP minus its opponents' adjusted defensive PPP on the same play type, recentered so the possession-weighted league mean is unchanged. Null when the team has no Synergy row for it. |
+| `adj_off_ppp_PRRollMan` | Float64 | Opponent-adjusted offensive points per possession on pick-and-roll roll-man plays: the team's raw PPP shifted by the league PPP minus its opponents' adjusted defensive PPP on the same play type, recentered so the possession-weighted league mean is unchanged. Null when the team has no Synergy row for it. |
+| `adj_off_ppp_Postup` | Float64 | Opponent-adjusted offensive points per possession on post-ups: the team's raw PPP shifted by the league PPP minus its opponents' adjusted defensive PPP on the same play type, recentered so the possession-weighted league mean is unchanged. Null when the team has no Synergy row for it. |
+| `adj_off_ppp_Spotup` | Float64 | Opponent-adjusted offensive points per possession on spot-ups: the team's raw PPP shifted by the league PPP minus its opponents' adjusted defensive PPP on the same play type, recentered so the possession-weighted league mean is unchanged. Null when the team has no Synergy row for it. |
+| `adj_off_ppp_Transition` | Float64 | Opponent-adjusted offensive points per possession on transition plays: the team's raw PPP shifted by the league PPP minus its opponents' adjusted defensive PPP on the same play type, recentered so the possession-weighted league mean is unchanged. Null when the team has no Synergy row for it. |
+| `adj_def_ppp_Cut` | Float64 | Opponent-adjusted points allowed per possession on cuts (off-ball cuts to the basket). Always null: Synergy publishes no defensive rows for this play type. |
+| `adj_def_ppp_Handoff` | Float64 | Opponent-adjusted points allowed per possession on hand-offs (lower = better defense), adjusted for the offenses faced. Null when the team has no defensive Synergy row for it. |
+| `adj_def_ppp_Isolation` | Float64 | Opponent-adjusted points allowed per possession on isolations (lower = better defense), adjusted for the offenses faced. Null when the team has no defensive Synergy row for it. |
+| `adj_def_ppp_Misc` | Float64 | Opponent-adjusted points allowed per possession on miscellaneous possessions (Synergy's catch-all). Always null: Synergy publishes no defensive rows for this play type. |
+| `adj_def_ppp_OffRebound` | Float64 | Opponent-adjusted points allowed per possession on offensive-rebound putbacks. Always null: Synergy publishes no defensive rows for this play type. |
+| `adj_def_ppp_OffScreen` | Float64 | Opponent-adjusted points allowed per possession on plays coming off an off-ball screen (lower = better defense), adjusted for the offenses faced. Null when the team has no defensive Synergy row for it. |
+| `adj_def_ppp_PRBallHandler` | Float64 | Opponent-adjusted points allowed per possession on pick-and-roll ball-handler plays (lower = better defense), adjusted for the offenses faced. Null when the team has no defensive Synergy row for it. |
+| `adj_def_ppp_PRRollMan` | Float64 | Opponent-adjusted points allowed per possession on pick-and-roll roll-man plays (lower = better defense), adjusted for the offenses faced. Null when the team has no defensive Synergy row for it. |
+| `adj_def_ppp_Postup` | Float64 | Opponent-adjusted points allowed per possession on post-ups (lower = better defense), adjusted for the offenses faced. Null when the team has no defensive Synergy row for it. |
+| `adj_def_ppp_Spotup` | Float64 | Opponent-adjusted points allowed per possession on spot-ups (lower = better defense), adjusted for the offenses faced. Null when the team has no defensive Synergy row for it. |
+| `adj_def_ppp_Transition` | Float64 | Opponent-adjusted points allowed per possession on transition plays. Always null: Synergy publishes no defensive rows for this play type. |
+| `off_freq_Cut` | Float64 | Share (0-1) of the team's Synergy-tracked offensive possessions that were cuts (off-ball cuts to the basket); the 11 shares sum to 1. Team totals are summed player rows, so players under Synergy's listing minimum are missing. |
+| `off_freq_Handoff` | Float64 | Share (0-1) of the team's Synergy-tracked offensive possessions that were hand-offs; the 11 shares sum to 1. Team totals are summed player rows, so players under Synergy's listing minimum are missing. |
+| `off_freq_Isolation` | Float64 | Share (0-1) of the team's Synergy-tracked offensive possessions that were isolations; the 11 shares sum to 1. Team totals are summed player rows, so players under Synergy's listing minimum are missing. |
+| `off_freq_Misc` | Float64 | Share (0-1) of the team's Synergy-tracked offensive possessions that were miscellaneous possessions (Synergy's catch-all); the 11 shares sum to 1. Team totals are summed player rows, so players under Synergy's listing minimum are missing. |
+| `off_freq_OffRebound` | Float64 | Share (0-1) of the team's Synergy-tracked offensive possessions that were offensive-rebound putbacks; the 11 shares sum to 1. Team totals are summed player rows, so players under Synergy's listing minimum are missing. |
+| `off_freq_OffScreen` | Float64 | Share (0-1) of the team's Synergy-tracked offensive possessions that were plays coming off an off-ball screen; the 11 shares sum to 1. Team totals are summed player rows, so players under Synergy's listing minimum are missing. |
+| `off_freq_PRBallHandler` | Float64 | Share (0-1) of the team's Synergy-tracked offensive possessions that were pick-and-roll ball-handler plays; the 11 shares sum to 1. Team totals are summed player rows, so players under Synergy's listing minimum are missing. |
+| `off_freq_PRRollMan` | Float64 | Share (0-1) of the team's Synergy-tracked offensive possessions that were pick-and-roll roll-man plays; the 11 shares sum to 1. Team totals are summed player rows, so players under Synergy's listing minimum are missing. |
+| `off_freq_Postup` | Float64 | Share (0-1) of the team's Synergy-tracked offensive possessions that were post-ups; the 11 shares sum to 1. Team totals are summed player rows, so players under Synergy's listing minimum are missing. |
+| `off_freq_Spotup` | Float64 | Share (0-1) of the team's Synergy-tracked offensive possessions that were spot-ups; the 11 shares sum to 1. Team totals are summed player rows, so players under Synergy's listing minimum are missing. |
+| `off_freq_Transition` | Float64 | Share (0-1) of the team's Synergy-tracked offensive possessions that were transition plays; the 11 shares sum to 1. Team totals are summed player rows, so players under Synergy's listing minimum are missing. |
+
+```python
+load_nba_playtype(seasons=2026)
 ```
 
 ## load_nba_groups

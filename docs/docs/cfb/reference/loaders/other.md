@@ -54,6 +54,50 @@ Release: [cfb_recruiting_proj](https://github.com/sportsdataverse/sportsdatavers
 load_cfb_recruiting_proj(seasons=2024)
 ```
 
+## load_cfb_injuries
+
+Release: [espn_cfb_injuries](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_cfb_injuries) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_cfb_injuries/injuries_{season}.parquet`
+
+:::caution[Coverage]
+ESPN's college football injury list as captured daily (a few days missed): one row per listed injury per as_of_date, so an injury that stays listed repeats on every snapshot. Filter to one as_of_date for the list on that day. ESPN lists few college injuries (3 teams in 2026). Capture began 2026-09-03; ESPN serves only the current list, so earlier dates cannot be backfilled.
+:::
+
+### Returns {#load_cfb_injuries-returns}
+
+| col_name | type | description |
+|---|---|---|
+| `as_of_date` | Date | UTC date the snapshot was taken. ESPN reports current state only, so the file stacks one snapshot per day (a rerun replaces that day's rows). |
+| `league` | String | League slug of the ESPN injuries endpoint (always cfb here). |
+| `season` | Int64 | Season year ESPN's injuries payload reports. |
+| `team_id` | Int64 | ESPN team id (Int64; joins to the ESPN roster and schedule assets). |
+| `team_display_name` | String | Team's full display name on ESPN (e.g. Florida Gators). |
+| `injury_id` | Int64 | ESPN identifier of the injury record. |
+| `athlete_id` | Int64 | ESPN athlete id (Int64), recovered from the player-card link because ESPN omits athlete.id on this endpoint. |
+| `athlete_display_name` | String | Athlete's full name on ESPN. |
+| `athlete_short_name` | String | Athlete's short name on ESPN (e.g. K. Jackson). |
+| `athlete_position` | String | Position abbreviation (e.g. WR, PK). |
+| `athlete_position_name` | String | Position name (e.g. Wide Receiver). |
+| `status` | String | Injury status as displayed (e.g. Out, Active). |
+| `injury_date` | String | Date and time ESPN gives the injury record, ISO 8601 in UTC (e.g. 2020-11-21T18:31Z); can be seasons older than as_of_date. |
+| `type_id` | Int64 | ESPN identifier of the injury status type. |
+| `type_name` | String | ESPN constant naming the injury status (e.g. INJURY_STATUS_OUT). |
+| `type_abbreviation` | String | Injury status abbreviation (e.g. O, A). |
+| `type_description` | String | Injury status in lower case (e.g. out, active). |
+| `detail_type` | String | Body part or kind of injury from ESPN's details object; null in every CFB row published so far (ESPN sends no details for these records). |
+| `detail_location` | String | Body region of the injury; null in every CFB row published so far. |
+| `detail_detail` | String | Finer detail of the injury; null in every CFB row published so far. |
+| `detail_side` | String | Side of the body injured; null in every CFB row published so far. |
+| `detail_return_date` | String | Expected return date; null in every CFB row published so far. |
+| `detail_fantasy_status` | String | Fantasy-game status description; null in every CFB row published so far. |
+| `short_comment` | String | Short news note on the injury. |
+| `long_comment` | String | Longer news note on the injury. |
+| `source_id` | Int64 | ESPN identifier of the injury record's source. |
+| `source_description` | String | Where ESPN's injury record came from (e.g. basic/manual). |
+
+```python
+load_cfb_injuries(seasons=2026)
+```
+
 ## load_cfb_recruits
 
 Release: [cfb_recruits](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/cfb_recruits) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/cfb_recruits/cfb_recruits_{season}.parquet`

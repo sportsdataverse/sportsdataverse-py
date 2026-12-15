@@ -445,6 +445,120 @@ wnba_game_id stays String, the WNBA Stats game id's dtype; the wnba_*_team_id br
 load_wnba_schedule_crosswalk(seasons=2026)
 ```
 
+## load_wnba_current_impact
+
+Release: [wnba_current_impact](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/wnba_current_impact) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/wnba_current_impact/wnba_current_impact_{season}.parquet`
+
+:::caution[Coverage]
+One row per player per as_of date (weekly, plus the day after the season's last game): the player's current impact entering that date, from the box prior and the games played before it. Filter to one as_of for a point-in-time table; never use a row whose as_of is after the decision date. Lists players whose last game is within 365 days of as_of; only regular-season games count.
+:::
+
+### Returns {#load_wnba_current_impact-returns}
+
+| col_name | type | description |
+|---|---|---|
+| `player_id` | Int64 | WNBA stats person id. |
+| `as_of` | Date | The rating date: only games dated strictly before it are used. |
+| `season` | Int64 | Season of the as_of dates (calendar year). |
+| `o_current_impact` | Float64 | Expected offensive impact per 100 on as_of: o_prior plus the Kalman-filtered offensive deviation from it. |
+| `d_current_impact` | Float64 | Expected defensive impact per 100 on as_of (positive = good defense): d_prior plus the filtered defensive deviation. |
+| `current_impact` | Float64 | o_current_impact + d_current_impact. |
+| `o_prior` | Float64 | The offensive box prior in force on as_of (the latest prior_date on or before it), per 100. |
+| `d_prior` | Float64 | The defensive box prior in force on as_of, per 100 (positive = good defense). |
+| `off_poss` | Int64 | Offensive possessions this season before as_of (0 for a player carried from an earlier season who has not played in this one). |
+| `def_poss` | Int64 | Defensive possessions this season before as_of. |
+| `last_game_date` | Date | Date of the player's last game before as_of in the input. |
+| `o_prior_weight` | Float64 | Prior weight of o_current_impact (0-1): the offensive deviation's posterior variance over its variance with no game updates. Equals the box prior's weight in the estimate while the prior is fixed and no shock falls between the player's games, and sits above it with shocks. 1 before their first game; falls as the player's games (this season's and carried earlier ones) accumulate, and a season, team-change or drift shock raises it. |
+| `d_prior_weight` | Float64 | Prior weight of d_current_impact (0-1): the same variance ratio for the defensive deviation. |
+| `prior_weight` | Float64 | Prior weight of current_impact (0-1): the net (offense + defense) deviation's posterior variance over its no-update variance. |
+| `o_current_impact_sd` | Float64 | Posterior SD of o_current_impact (per 100): the filter's own uncertainty, taking the box prior as known and the fitted shock SDs and points variance as true, so a floor on the error rather than a resampled interval. Falls as the player's games accumulate. |
+| `d_current_impact_sd` | Float64 | Posterior SD of d_current_impact (per 100), as o_current_impact_sd. |
+| `current_impact_sd` | Float64 | Posterior SD of current_impact (per 100): the net deviation's, with the offense-defense covariance. |
+
+```python
+load_wnba_current_impact(seasons=2026)
+```
+
+## load_wnba_shot_value_players
+
+Release: [wnba_shot_value](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/wnba_shot_value) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/wnba_shot_value/wnba_shot_value_players_{season}.parquet`
+
+:::caution[Coverage]
+One row per shooter per season: points above the zone model's expectation and shot-selection quality.
+:::
+
+### Returns {#load_wnba_shot_value_players-returns}
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | WNBA season (calendar year; 2026 = the 2026 season). |
+| `player_id` | Int64 | WNBA stats person id of the shooter (no name column: the shots carry surnames only). |
+| `fga` | Int64 | Regular-season field-goal attempts (two and three) with a team and shooter. Every shooter with 1 or more attempts is listed (no minimum; the NBA table lists 50 or more). |
+| `fgm` | Int64 | Field goals made. |
+| `points` | Float64 | Field-goal points scored (free throws excluded). |
+| `xpoints` | Float64 | Expected field-goal points: each attempt's zone make rate that season x its value. |
+| `exp_makes` | Float64 | Expected makes: the sum of each attempt's zone make rate (the league's make rate in that zone that season, from the same shots). |
+| `points_above_expected` | Float64 | points minus xpoints. Positive = scored more than the zones' league rates imply. |
+| `raw_above_pct` | Float64 | Makes above expected per attempt, (fgm - exp_makes) / fga, as a fraction (0.05 = 5 points of FG%). |
+| `talent_pct` | Float64 | raw_above_pct shrunk toward 0 by fga / (fga + 60), a fraction; k = 60 is a placeholder, not fitted on WNBA data. Positive = better shooter than their zones' league rates. |
+| `xev_per_shot` | Float64 | Mean expected points per attempt: the value of the zones they shoot from, independent of makes. |
+| `league_xev_per_shot` | Float64 | League mean expected points per regular-season attempt that season; the same on every row. |
+| `selection_quality` | Float64 | xev_per_shot minus league_xev_per_shot, points per shot. Positive = higher-value zones than the league average. |
+
+```python
+load_wnba_shot_value_players(seasons=2026)
+```
+
+## load_wnba_shot_value_teams
+
+Release: [wnba_shot_value](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/wnba_shot_value) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/wnba_shot_value/wnba_shot_value_teams_{season}.parquet`
+
+:::caution[Coverage]
+One row per team per season: points above the zone model's expectation.
+:::
+
+### Returns {#load_wnba_shot_value_teams-returns}
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | WNBA season (calendar year; 2026 = the 2026 season). |
+| `team_id` | Int64 | WNBA stats team id. |
+| `team_tricode` | String | Team three-letter code from the shots table. |
+| `fga` | Int64 | Regular-season field-goal attempts (two and three) with a team and shooter. |
+| `fgm` | Int64 | Field goals made. |
+| `points` | Float64 | Field-goal points scored (free throws excluded). |
+| `xpoints` | Float64 | Expected field-goal points: each attempt's zone make rate that season x its value. |
+| `points_above_expected` | Float64 | points minus xpoints. Positive = scored more than the zones' league rates imply. |
+| `fg_pct` | Float64 | fgm / fga, a fraction. |
+| `xev_per_shot` | Float64 | xpoints / fga: expected points per attempt from the team's shot zones. |
+| `pps` | Float64 | points / fga: field-goal points per attempt. |
+
+```python
+load_wnba_shot_value_teams(seasons=2026)
+```
+
+## load_wnba_playtype_impact
+
+Release: [wnba_playtype_impact](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/wnba_playtype_impact) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/wnba_playtype_impact/wnba_playtype_impact_matchup_drapm_{season}.parquet`
+
+:::caution[Coverage]
+One row per defender per season: matchup defensive RAPM (matchup_drapm) from stats.wnba.com's matchup data, which starts in 2023.
+:::
+
+### Returns {#load_wnba_playtype_impact-returns}
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | WNBA season (calendar year; 2026 = the 2026 season). Regular season; stats.wnba.com matchup data starts in 2023. |
+| `player_id` | Int64 | WNBA stats person id of the defender. |
+| `player_name` | String | Defender's name as the matchups table gives it. |
+| `matchup_drapm` | Float64 | Matchup defensive RAPM: points allowed per 100 matchup possessions vs the average rated defender, from a ridge fit with offense and defense effects. Higher = better defense. Point estimate, no standard error. |
+| `matchup_poss` | Float64 | Partial matchup possessions they guarded, summed over the matchup rows the fit used (rows with 25 or more partial possessions). |
+
+```python
+load_wnba_playtype_impact(seasons=2026)
+```
+
 ## load_wnba_groups
 
 Release: [wnba_groups](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/wnba_groups) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/wnba_groups/wnba_groups.parquet`
