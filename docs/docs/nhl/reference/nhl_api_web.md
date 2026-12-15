@@ -77,7 +77,7 @@ toc_max_heading_level: 2
 | [nhl_partner_game_odds](nhl_api_web/other.md#nhl_partner_game_odds) | Pull the NHL betting partner's current odds board for one country. |
 | [nhl_team_prospects](nhl_api_web/other.md#nhl_team_prospects) | Pull a team's prospect pool. |
 | [nhl_tv_schedule](nhl_api_web/other.md#nhl_tv_schedule) | Pull the NHL Network TV schedule for one day. |
-| [nhl_where_to_watch](nhl_api_web/other.md#nhl_where_to_watch) | Pull the NHL.com where-to-watch (streaming and broadcast availability) payload. |
+| [nhl_where_to_watch](nhl_api_web/other.md#nhl_where_to_watch) | Deprecated, removed in 0.4.0; use `nhl_postal_lookup` instead. Pull the NHL.com where-to-watch (streaming and broadcast availability) payload. |
 | [nhl_postal_lookup](nhl_api_web/other.md#nhl_postal_lookup) | Pull the teams holding local broadcast rights (with region and network type) for one postal or ZIP code. |
 | [nhl_location](nhl_api_web/other.md#nhl_location) | Pull the country the NHL web service places the caller in. |
 | [nhl_smartlinks](nhl_api_web/other.md#nhl_smartlinks) | Pull NHL.com smart-link routing entries, optionally for one handle. |

@@ -296,21 +296,34 @@ Pull the EDGE top-10 teams for a shot-location category.
 
 **Endpoint URL:** `GET https://api-web.nhle.com/v1/edge/team-shot-location-top-10/{position}/{category}/{sort_by}/{season}/{game_type}`
 
-**Valid URL:** [https://api-web.nhle.com/v1/edge/team-shot-location-top-10/forwards/shots/points/now](https://api-web.nhle.com/v1/edge/team-shot-location-top-10/forwards/shots/points/now)
+**Valid URL:** [https://api-web.nhle.com/v1/edge/team-shot-location-top-10/all/sog/all/now](https://api-web.nhle.com/v1/edge/team-shot-location-top-10/all/sog/all/now)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
-| `position` | `position` |  | `Y` |  | position path parameter. |
-| `category` | `category` |  | `Y` |  | category path parameter. |
-| `sort_by` | `sort_by` |  | `Y` |  | sort_by path parameter. |
+| `position` | `position` |  | `Y` |  | Skater group: ``all``, ``forwards`` or ``defense``. |
+| `category` | `category` |  | `Y` |  | Stat to rank by: ``sog`` (shots on goal), ``goals`` or ``shooting-pctg``. |
+| `sort_by` | `sort_by` |  | `Y` |  | Shot location: ``all``, ``high`` (high-danger), ``mid`` (mid-range) or ``long`` (long-range). |
 | `season` | `season` |  |  | `Y` | season path parameter. |
 | `game_type` | `game_type` |  |  | `Y` | game_type path parameter. |
 
 ### Returns {#nhl_edge_team_shot_location_top_10-returns}
 
-**`return_parsed=True`** (default) — the output of `parse_edge_top10`; pass `return_as_pandas=True` for a `pandas.DataFrame`.
+**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
 
-No returns table is published for this endpoint: no capture: every value tried 404s for season 20242025 (sort_by points/total/savePctg/save-pctg, position F/forwards/all, category shots/high/all/high-danger, fastRhockey's examples included), so the valid path values are unconfirmed.
+| col_name | type | description |
+|---|---|---|
+| `all` | Int64 | The ranked stat over every shot location; the list is sorted by it. The stat is the call's `category`: shots on goal, goals, or shooting percentage (a fraction). |
+| `high_danger` | Int64 | The ranked stat on high-danger shots only. The stat is the call's `category`: shots on goal, goals, or shooting percentage (a fraction). |
+| `long_range` | Int64 | The ranked stat on long-range shots only. The stat is the call's `category`: shots on goal, goals, or shooting percentage (a fraction). |
+| `mid_range` | Int64 | The ranked stat on mid-range shots only. The stat is the call's `category`: shots on goal, goals, or shooting percentage (a fraction). |
+| `team_abbrev` | String | Three-letter team abbreviation (e.g., 'CAR'). |
+| `team_common_name_default` | String | Team nickname (default locale), e.g. 'Jets'. |
+| `team_id` | Int64 | NHL team id (e.g., 12 for the Carolina Hurricanes). |
+| `team_place_name_with_preposition_default` | String | Team's place name (default locale), e.g. 'Winnipeg'. |
+| `team_place_name_with_preposition_fr` | String | Team's place name with its French preposition (e.g., 'de Winnipeg'). |
+| `team_slug` | String | URL slug of the team's NHL.com page (e.g., 'winnipeg-jets-52'). |
+| `team_team_logo_dark` | String | URL of the team's logo for dark backgrounds. |
+| `team_team_logo_light` | String | URL of the team's logo for light backgrounds. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -325,7 +338,7 @@ No returns table is published for this endpoint: no capture: every value tried 4
 ### Example {#nhl_edge_team_shot_location_top_10-example}
 
 ```python
-nhl_edge_team_shot_location_top_10(position='forwards', category='shots', sort_by='points')
+nhl_edge_team_shot_location_top_10(position='all', category='sog', sort_by='all')
 ```
 
 ## nhl_edge_team_shot_speed_detail

@@ -241,10 +241,15 @@ def test_edge_subframe_parsers_registry_consistent():
         "team_skating_distance_top_10",
         "team_skating_speed_top_10",
         "team_zone_time_top_10",
+        # captured 2026-12-15 with the path values nhl.com/nhl-edge sends (all/sog/all, save-pctg/all, games)
+        "skater_shot_location_top_10",
+        "team_shot_location_top_10",
+        "goalie_shot_location_top_10",
+        "goalie_edge_save_pctg_top_10",
     ],
 )
 def test_top10_parses_the_bare_list_the_live_boards_send(board):
-    """Real captures (2026-10-07): every board answers with a bare JSON list, never a dict."""
+    """Real captures (2026-10-07, 2026-12-15): every board answers with a bare JSON list, never a dict."""
     from sportsdataverse.nhl import parse_edge_top10
 
     raw = _load(board)

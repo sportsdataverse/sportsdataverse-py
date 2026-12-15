@@ -321,6 +321,8 @@ nba:
   realgm_future_free_agents: {}  # 910 rows x 13 cols
   realgm_gms: {}  # 22 rows x 6 cols (needed SDV_PY_REALGM_DELAY=8)
   realgm_individual_seasons: {}  # 100 rows x 24 cols (needed SDV_PY_REALGM_DELAY=8)
+  realgm_individual_games: {}  # 100 rows x 20 cols
+  realgm_draft_prospects: {}  # 97 rows x 20 cols
   realgm_players_abroad: {}  # 27 rows x 11 cols (needed SDV_PY_REALGM_DELAY=8)
   realgm_early_entry: {}  # 79 rows x 11 cols (needed SDV_PY_REALGM_DELAY=8)
   realgm_player_stats: {season: 2025, stat_type: Averages}  # 100 rows x 26 cols
@@ -724,7 +726,7 @@ pwhl:
   pwhl_player_search: {name: "Poulin"}
   pwhl_game_info: {game_id: 164}
   pwhl_player_info: {player_id: 12}
-  # pwhl_player_box: returns dict of frames (skaters, goalies) -- excluded
+  pwhl_player_box: {game_id: 164}  # dict of frames -> hand_authored (skaters 38 x 22, goalies 4 x 21)
   # pwhl_player_game_log: upstream parse error (non-dict items)
   # pwhl_streaks: returns 0-row frame (off-season)
   # pwhl_transactions: upstream parse error (non-dict items)

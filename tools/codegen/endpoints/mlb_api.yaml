@@ -534,6 +534,8 @@ endpoints:
 - short: analytics_games
   returns_schema: native/mlb_api/analytics_games
   summary: View timestamps of most recent data corrections made to games.
+  deprecated:
+    note: 'statsapi.mlb.com answers HTTP 404 for /api/v1/game/analytics/game direct from a residential IP (2026-12-15, gamePk 823570; also the v1.1 path).'
   path: /api/v1/game/analytics/game
   extra_params:
   - name: game_mode_id
@@ -561,6 +563,8 @@ endpoints:
 - short: analytics_guids
   returns_schema: native/mlb_api/analytics_guids
   summary: View timestamps of most recent data corrections made to GUIDs.
+  deprecated:
+    note: 'statsapi.mlb.com answers HTTP 401 with its ''Please Login'' page for /api/v1/game/analytics/guids direct from a residential IP (2026-12-15, gamePk 823570, play b4cd98e8-cca9-3bc9-9429-b0cbd1d40d28, umpire 668915): the route needs an MLB login session the package does not hold.'
   path: /api/v1/game/analytics/guids
   extra_params:
   - name: game_mode_id
@@ -588,6 +592,9 @@ endpoints:
 - short: game_guids
   returns_schema: native/mlb_api/game_guids
   summary: View Statcast data for a specific game.
+  deprecated:
+    replacement: pbp
+    note: 'statsapi.mlb.com answers HTTP 401 with its ''Please Login'' page for /api/v1/game/{gamePk}/guids direct from a residential IP (2026-12-15, gamePk 823570, play b4cd98e8-cca9-3bc9-9429-b0cbd1d40d28, umpire 668915): the route needs an MLB login session the package does not hold. The live feed carries each pitch''s Statcast data.'
   path: /api/v1/game/{game_pk}/guids
   path_params:
   - name: game_pk
@@ -624,6 +631,9 @@ endpoints:
 - short: play_analytics
   returns_schema: native/mlb_api/play_analytics
   summary: View Statcast data for a specific play.
+  deprecated:
+    replacement: pbp
+    note: 'statsapi.mlb.com answers HTTP 401 with its ''Please Login'' page for /api/v1/game/{gamePk}/{guid}/analytics direct from a residential IP (2026-12-15, gamePk 823570, play b4cd98e8-cca9-3bc9-9429-b0cbd1d40d28, umpire 668915): the route needs an MLB login session the package does not hold. The live feed carries each pitch''s Statcast data.'
   path: /api/v1/game/{game_pk}/{guid}/analytics
   path_params:
   - name: game_pk
@@ -646,6 +656,9 @@ endpoints:
 - short: play_context_metrics_averages
   returns_schema: native/mlb_api/play_context_metrics_averages
   summary: View Statcast contextMetrics data for a specific play.
+  deprecated:
+    replacement: game_context_metrics
+    note: 'statsapi.mlb.com answers HTTP 401 with its ''Please Login'' page for /api/v1/game/{gamePk}/{guid}/contextMetricsAverages direct from a residential IP (2026-12-15, gamePk 823570, play b4cd98e8-cca9-3bc9-9429-b0cbd1d40d28, umpire 668915): the route needs an MLB login session the package does not hold. The game-level contextMetrics route still answers.'
   path: /api/v1/game/{game_pk}/{guid}/contextMetricsAverages
   path_params:
   - name: game_pk
@@ -665,6 +678,9 @@ endpoints:
 - short: game_color
   returns_schema: native/mlb_api/game_color
   summary: View game color commentary info.
+  deprecated:
+    replacement: pbp
+    note: 'statsapi.mlb.com answers HTTP 404 for /api/v1/game/{gamePk}/feed/color direct from a residential IP (2026-12-15, gamePk 823570; also the v1.1 path). The live feed carries the game''s plays.'
   path: /api/v1/game/{game_pk}/feed/color
   path_params:
   - name: game_pk
@@ -683,6 +699,9 @@ endpoints:
 - short: game_color_diff
   returns_schema: native/mlb_api/game_color_diff
   summary: View game color feed.
+  deprecated:
+    replacement: pbp
+    note: 'statsapi.mlb.com answers HTTP 404 for /api/v1/game/{gamePk}/feed/color/diffPatch direct from a residential IP (2026-12-15, gamePk 823570; also the v1.1 path). The live feed''s own diffPatch (/api/v1.1/game/{gamePk}/feed/live/diffPatch) still answers.'
   path: /api/v1/game/{game_pk}/feed/color/diffPatch
   path_params:
   - name: game_pk
@@ -701,6 +720,9 @@ endpoints:
 - short: game_color_timestamps
   returns_schema: native/mlb_api/game_color_timestamps
   summary: View all of the color timecodes for a game.
+  deprecated:
+    replacement: game_timestamps
+    note: 'statsapi.mlb.com answers HTTP 404 for /api/v1/game/{gamePk}/feed/color/timestamps direct from a residential IP (2026-12-15, gamePk 823570; also the v1.1 path).'
   path: /api/v1/game/{game_pk}/feed/color/timestamps
   path_params:
   - name: game_pk
@@ -976,6 +998,8 @@ endpoints:
 - short: umpire_games
   returns_schema: native/mlb_api/umpire_games
   summary: Get umpires and associated game for umpireId.
+  deprecated:
+    note: 'statsapi.mlb.com answers HTTP 401 with its ''Please Login'' page for /api/v1/jobs/umpires/games/{umpireId} direct from a residential IP (2026-12-15, gamePk 823570, play b4cd98e8-cca9-3bc9-9429-b0cbd1d40d28, umpire 668915): the route needs an MLB login session the package does not hold. A game''s umpires come from the schedule with hydrate=officials.'
   path: /api/v1/jobs/umpires/games/{umpire_id}
   path_params:
   - name: umpire_id
@@ -1105,6 +1129,8 @@ endpoints:
 - short: stats_metrics
   returns_schema: native/mlb_api/stats_metrics
   summary: View Statcast stats.
+  deprecated:
+    note: 'statsapi.mlb.com answers HTTP 401 with its ''Please Login'' page for /api/v1/stats/metrics direct from a residential IP (2026-12-15, gamePk 823570, play b4cd98e8-cca9-3bc9-9429-b0cbd1d40d28, umpire 668915): the route needs an MLB login session the package does not hold. Statcast leaderboards come from the Baseball Savant wrappers.'
   path: /api/v1/stats/metrics
   extra_params:
   - name: stats

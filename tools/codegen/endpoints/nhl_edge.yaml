@@ -81,12 +81,15 @@ endpoints:
   - name: position
     type: str
     required: true
+    description: 'Skater group: ``all``, ``forwards`` or ``defense``.'
   - name: category
     type: str
     required: true
+    description: 'Stat to rank by: ``sog`` (shots on goal), ``goals`` or ``shooting-pctg``.'
   - name: sort_by
     type: str
     required: true
+    description: 'Shot location: ``all``, ``high`` (high-danger), ``mid`` (mid-range) or ``long`` (long-range).'
   - name: season
     type: int|str
     required: false
@@ -96,9 +99,9 @@ endpoints:
     required: false
     default: 2
   example_args:
-    position: forwards
-    category: shots
-    sort_by: points
+    position: all
+    category: sog
+    sort_by: all
   parser: parse_edge_top10
 - short: skater_shot_speed_detail
   returns_schema: native/nhl_edge/skater_shot_speed_detail
@@ -428,6 +431,7 @@ endpoints:
   - name: sort_by
     type: str
     required: true
+    description: 'Ranking: ``games`` (games with a save percentage over .900) or ``pctg`` (share of games over .900).'
   - name: season
     type: int|str
     required: false
@@ -437,7 +441,7 @@ endpoints:
     required: false
     default: 2
   example_args:
-    sort_by: points
+    sort_by: games
   parser: parse_edge_top10
 - short: goalie_shot_location_detail
   returns_schema: native/nhl_edge/goalie_shot_location_detail
@@ -470,9 +474,11 @@ endpoints:
   - name: category
     type: str
     required: true
+    description: 'Stat to rank by: ``saves``, ``save-pctg`` or ``goals-against``.'
   - name: sort_by
     type: str
     required: true
+    description: 'Shot location: ``all``, ``high`` (high-danger), ``mid`` (mid-range) or ``long`` (long-range).'
   - name: season
     type: int|str
     required: false
@@ -482,8 +488,8 @@ endpoints:
     required: false
     default: 2
   example_args:
-    category: shots
-    sort_by: points
+    category: save-pctg
+    sort_by: all
   parser: parse_edge_top10
 - short: goalie_landing
   returns_schema: native/nhl_edge/goalie_landing
@@ -569,12 +575,15 @@ endpoints:
   - name: position
     type: str
     required: true
+    description: 'Skater group: ``all``, ``forwards`` or ``defense``.'
   - name: category
     type: str
     required: true
+    description: 'Stat to rank by: ``sog`` (shots on goal), ``goals`` or ``shooting-pctg``.'
   - name: sort_by
     type: str
     required: true
+    description: 'Shot location: ``all``, ``high`` (high-danger), ``mid`` (mid-range) or ``long`` (long-range).'
   - name: season
     type: int|str
     required: false
@@ -584,9 +593,9 @@ endpoints:
     required: false
     default: 2
   example_args:
-    position: forwards
-    category: shots
-    sort_by: points
+    position: all
+    category: sog
+    sort_by: all
   parser: parse_edge_top10
 - short: team_shot_speed_detail
   returns_schema: native/nhl_edge/team_shot_speed_detail

@@ -231,12 +231,12 @@ def nhl_edge_skater_shot_location_top_10(
     """Pull the EDGE top-10 skaters for a shot-location category.
 
     Endpoint: ``GET https://api-web.nhle.com/v1/edge/skater-shot-location-top-10/{position}/{category}/{sort_by}/{season}/{game_type}``
-    Example URL: https://api-web.nhle.com/v1/edge/skater-shot-location-top-10/forwards/shots/points/now
+    Example URL: https://api-web.nhle.com/v1/edge/skater-shot-location-top-10/all/sog/all/now
 
     Args:
-        position: position path parameter.
-        category: category path parameter.
-        sort_by: sort_by path parameter.
+        position: Skater group: ``all``, ``forwards`` or ``defense``.
+        category: Stat to rank by: ``sog`` (shots on goal), ``goals`` or ``shooting-pctg``.
+        sort_by: Shot location: ``all``, ``high`` (high-danger), ``mid`` (mid-range) or ``long`` (long-range).
         season: season path parameter.
         game_type: game_type path parameter.
         return_parsed: parse the payload through parse_edge_top10 -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -253,7 +253,7 @@ def nhl_edge_skater_shot_location_top_10(
     Example:
         Quick start::
 
-            nhl_edge_skater_shot_location_top_10(position='forwards', category='shots', sort_by='points')
+            nhl_edge_skater_shot_location_top_10(position='all', category='sog', sort_by='all')
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -1038,10 +1038,10 @@ def nhl_edge_goalie_edge_save_pctg_top_10(
     """Pull the EDGE top-10 goalies by save-percentage.
 
     Endpoint: ``GET https://api-web.nhle.com/v1/edge/goalie-edge-save-pctg-top-10/{sort_by}/{season}/{game_type}``
-    Example URL: https://api-web.nhle.com/v1/edge/goalie-edge-save-pctg-top-10/points/now
+    Example URL: https://api-web.nhle.com/v1/edge/goalie-edge-save-pctg-top-10/games/now
 
     Args:
-        sort_by: sort_by path parameter.
+        sort_by: Ranking: ``games`` (games with a save percentage over .900) or ``pctg`` (share of games over .900).
         season: season path parameter.
         game_type: game_type path parameter.
         return_parsed: parse the payload through parse_edge_top10 -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -1058,7 +1058,7 @@ def nhl_edge_goalie_edge_save_pctg_top_10(
     Example:
         Quick start::
 
-            nhl_edge_goalie_edge_save_pctg_top_10(sort_by='points')
+            nhl_edge_goalie_edge_save_pctg_top_10(sort_by='games')
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -1145,11 +1145,11 @@ def nhl_edge_goalie_shot_location_top_10(
     """Pull the EDGE top-10 goalies for a shot-location category.
 
     Endpoint: ``GET https://api-web.nhle.com/v1/edge/goalie-shot-location-top-10/{category}/{sort_by}/{season}/{game_type}``
-    Example URL: https://api-web.nhle.com/v1/edge/goalie-shot-location-top-10/shots/points/now
+    Example URL: https://api-web.nhle.com/v1/edge/goalie-shot-location-top-10/save-pctg/all/now
 
     Args:
-        category: category path parameter.
-        sort_by: sort_by path parameter.
+        category: Stat to rank by: ``saves``, ``save-pctg`` or ``goals-against``.
+        sort_by: Shot location: ``all``, ``high`` (high-danger), ``mid`` (mid-range) or ``long`` (long-range).
         season: season path parameter.
         game_type: game_type path parameter.
         return_parsed: parse the payload through parse_edge_top10 -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -1166,7 +1166,7 @@ def nhl_edge_goalie_shot_location_top_10(
     Example:
         Quick start::
 
-            nhl_edge_goalie_shot_location_top_10(category='shots', sort_by='points')
+            nhl_edge_goalie_shot_location_top_10(category='save-pctg', sort_by='all')
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -1409,12 +1409,12 @@ def nhl_edge_team_shot_location_top_10(
     """Pull the EDGE top-10 teams for a shot-location category.
 
     Endpoint: ``GET https://api-web.nhle.com/v1/edge/team-shot-location-top-10/{position}/{category}/{sort_by}/{season}/{game_type}``
-    Example URL: https://api-web.nhle.com/v1/edge/team-shot-location-top-10/forwards/shots/points/now
+    Example URL: https://api-web.nhle.com/v1/edge/team-shot-location-top-10/all/sog/all/now
 
     Args:
-        position: position path parameter.
-        category: category path parameter.
-        sort_by: sort_by path parameter.
+        position: Skater group: ``all``, ``forwards`` or ``defense``.
+        category: Stat to rank by: ``sog`` (shots on goal), ``goals`` or ``shooting-pctg``.
+        sort_by: Shot location: ``all``, ``high`` (high-danger), ``mid`` (mid-range) or ``long`` (long-range).
         season: season path parameter.
         game_type: game_type path parameter.
         return_parsed: parse the payload through parse_edge_top10 -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -1431,7 +1431,7 @@ def nhl_edge_team_shot_location_top_10(
     Example:
         Quick start::
 
-            nhl_edge_team_shot_location_top_10(position='forwards', category='shots', sort_by='points')
+            nhl_edge_team_shot_location_top_10(position='all', category='sog', sort_by='all')
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}

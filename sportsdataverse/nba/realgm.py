@@ -910,9 +910,10 @@ def realgm_individual_games(
     proxy: Optional[str] = None,
     return_as_pandas: bool = False,
 ) -> pl.DataFrame | pd.DataFrame:
-    """The all-time best individual NBA games leaderboard.
+    """The current regular season's best individual NBA games, by points.
 
-    Port of hoopR's ``realgm_individual_games()``.
+    Port of hoopR's ``realgm_individual_games()``. RealGM's page covers the season in progress
+    (``Best 2026-2027 NBA Regular Season Individual Games`` on 2026-12-15), the top 100 games.
 
     Args:
         fetcher: Callable ``(path, proxy) -> html``; defaults to the headless-browser fetch.

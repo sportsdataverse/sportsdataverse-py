@@ -209,7 +209,7 @@ mlb_game_changes(sport_id=1, updated_since='2023-09-01T00:00:00Z')
 
 ## mlb_game_guids
 
-View Statcast data for a specific game.
+Deprecated, removed in 0.4.0; use `mlb_pbp` instead. View Statcast data for a specific game.
 
 **Endpoint URL:** `GET https://statsapi.mlb.com/api/v1/game/{game_pk}/guids`
 
@@ -231,7 +231,7 @@ View Statcast data for a specific game.
 
 **`return_parsed=True`** (default) — the output of `parse_mlb_api_list`; pass `return_as_pandas=True` for a `pandas.DataFrame`.
 
-No returns table is published for this endpoint: no capture: statsapi.mlb.com answers 406 to the datacenter IP and 401 'Please Login' through the residential proxy; the route needs an MLB login session the package does not hold.
+No returns table is published for this endpoint: deprecated: statsapi.mlb.com answers 401 'Please Login' direct from a residential IP (2026-12-15); the wrapper warns and names mlb_pbp.
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -251,7 +251,7 @@ mlb_game_guids(game_pk=716390)
 
 ## mlb_game_color
 
-View game color commentary info.
+Deprecated, removed in 0.4.0; use `mlb_pbp` instead. View game color commentary info.
 
 **Endpoint URL:** `GET https://statsapi.mlb.com/api/v1/game/{game_pk}/feed/color`
 
@@ -267,7 +267,7 @@ View game color commentary info.
 
 **`return_parsed=True`** (default) — the output of `parse_mlb_api_list`; pass `return_as_pandas=True` for a `pandas.DataFrame`.
 
-No returns table is published for this endpoint: no capture: statsapi.mlb.com answers 406 to the datacenter IP and 404 through the residential proxy with the documented example arguments (2026-10-07).
+No returns table is published for this endpoint: deprecated: statsapi.mlb.com answers 404 direct from a residential IP (2026-12-15); the wrapper warns and names mlb_pbp.
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -287,7 +287,7 @@ mlb_game_color(game_pk=716390)
 
 ## mlb_game_color_diff
 
-View game color feed.
+Deprecated, removed in 0.4.0; use `mlb_pbp` instead. View game color feed.
 
 **Endpoint URL:** `GET https://statsapi.mlb.com/api/v1/game/{game_pk}/feed/color/diffPatch`
 
@@ -303,7 +303,7 @@ View game color feed.
 
 **`return_parsed=True`** (default) — the output of `parse_mlb_api_list`; pass `return_as_pandas=True` for a `pandas.DataFrame`.
 
-No returns table is published for this endpoint: no capture: statsapi.mlb.com answers 406 to the datacenter IP and 404 through the residential proxy with the documented example arguments (2026-10-07).
+No returns table is published for this endpoint: deprecated: statsapi.mlb.com answers 404 direct from a residential IP (2026-12-15); the wrapper warns and names mlb_pbp.
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -323,7 +323,7 @@ mlb_game_color_diff(game_pk=716390)
 
 ## mlb_game_color_timestamps
 
-View all of the color timecodes for a game.
+Deprecated, removed in 0.4.0; use `mlb_game_timestamps` instead. View all of the color timecodes for a game.
 
 **Endpoint URL:** `GET https://statsapi.mlb.com/api/v1/game/{game_pk}/feed/color/timestamps`
 
@@ -337,7 +337,7 @@ View all of the color timecodes for a game.
 
 **`return_parsed=True`** (default) — the output of `parse_mlb_api_timecodes`; pass `return_as_pandas=True` for a `pandas.DataFrame`.
 
-No returns table is published for this endpoint: no capture: statsapi.mlb.com answers 406 to the datacenter IP and 404 through the residential proxy with the documented example arguments (2026-10-07).
+No returns table is published for this endpoint: deprecated: statsapi.mlb.com answers 404 direct from a residential IP (2026-12-15); the wrapper warns and names mlb_game_timestamps.
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
