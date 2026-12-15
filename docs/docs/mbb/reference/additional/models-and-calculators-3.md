@@ -1,10 +1,181 @@
 ---
-title: "Men's college basketball — additional Python functions — Models and calculators: mbb_team–win_prob"
-sidebar_label: "Models and calculators: mbb_team–win_prob"
+title: "Men's college basketball — additional Python functions — Models and calculators: mbb_season–win_prob"
+sidebar_label: "Models and calculators: mbb_season–win_prob"
 sidebar_position: 14
-description: "Men's college basketball — additional Python functions — Models and calculators: mbb_team–win_prob — function reference in sdv-py, the SportsDataverse Python package."
+description: "Men's college basketball — additional Python functions — Models and calculators: mbb_season–win_prob — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# Men's college basketball — additional Python functions — Models and calculators: mbb_team–win_prob
+# Men's college basketball — additional Python functions — Models and calculators: mbb_season–win_prob
+
+### mbb_season_sim {#mbb_season_sim}
+
+`mbb_season_sim(ratings: 'pl.DataFrame', remaining_schedule: 'pl.DataFrame', *, n_sims: 'int' = 10000, seed: 'int' = 0, league: 'str' = 'mens', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+
+Monte Carlo the remaining schedule: expected wins + title odds.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `ratings` | `DataFrame` |  | One row per team: `season, team_id, adj_em` and optionally `conference` (enables `conf_title_prob`) and `current_wins` (added to the simulated remaining wins). |
+| `remaining_schedule` | `DataFrame` |  | Games to simulate: `home_team_id, away_team_id, neutral_site`. |
+| `n_sims` | `int` | `10000` | Number of simulated seasons. |
+| `seed` | `int` | `0` | Seed for `numpy.random.default_rng` (deterministic output). |
+| `league` | `str` | `'mens'` | `"mens"` or `"womens"`. |
+| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
+
+**Returns**
+
+One row per team: `season, team_id, exp_wins` (mean simulated total wins), `playoff_prob` (share of sims finishing in the top 68 win totals -- a field-size proxy, ties broken by `adj_em`) and `conf_title_prob` (share of sims with the most wins among conference members; ties count for every tied team; null without a `conference` column).
+
+No returns table is published for this function: no capture: it needs a schedule with home_team_id / away_team_id columns, and no package function returns one (load_mbb_schedule ships home_id / away_id).
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `KeyError` | If a scheduled team is missing from `ratings` -- every `home_team_id` / `away_team_id` must have a ratings row. |
+
+**Example**
+
+```python
+from sportsdataverse.mbb.mbb_season_sim import mbb_season_sim
+odds = mbb_season_sim(ratings, remaining, n_sims=5000, seed=42)
+```
+
+### mbb_shooter_talent {#mbb_shooter_talent}
+
+`mbb_shooter_talent(scored: 'pl.DataFrame', *, league: 'str' = 'mens', k: "'float | None'" = None, return_as_pandas: 'bool' = False) -> "'Union[pl.DataFrame, pd.DataFrame]'"`
+
+Per-shooter EB-regressed make% over expected + points over expected.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `scored` | `DataFrame` |  | `mbb_shot_quality` output (needs `shooter_id, made, point_value, xmake, xpoints`). |
+| `league` | `str` | `'mens'` | `"mens"` or `"womens"` (default `k` source). |
+| `k` | `float \| None` | `None` | Shrinkage pseudo-shots; `None` uses `get_constants(league).shrink_k_talent` (fitted split-half). |
+| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
+
+**Returns**
+
+One row per shooter: `shooter_id:Utf8, n_shots, make_rate, xmake_mean, oe_pct, oe_pct_regressed, points_over_expected, poe_per_100`. Empty input returns the zero-row schema.
+
+| col_name | type | description |
+|---|---|---|
+| `shooter_id` | String | Unique identifier for shooter. |
+| `n_shots` | Int64 |  |
+| `make_rate` | Float64 |  |
+| `xmake_mean` | Float64 |  |
+| `oe_pct` | Float64 |  |
+| `oe_pct_regressed` | Float64 |  |
+| `points_over_expected` | Float64 |  |
+| `poe_per_100` | Float64 |  |
+
+**Example**
+
+```python
+from sportsdataverse.mbb import mbb_shot_data, mbb_shot_quality, mbb_shooter_talent
+talent = mbb_shooter_talent(mbb_shot_quality(mbb_shot_data(2025)))
+
+# Pipeline next step (one line)
+
+talent.filter(pl.col("n_shots") >= 200).sort("oe_pct_regressed", descending=True).head(15)
+```
+
+### mbb_shot_quality {#mbb_shot_quality}
+
+`mbb_shot_quality(shots: 'pl.DataFrame', *, model: "'pl.DataFrame | None'" = None, league: 'str' = 'mens', return_as_pandas: 'bool' = False) -> "'Union[pl.DataFrame, pd.DataFrame]'"`
+
+Score each shot with `xmake` / `xpoints` from the cell table.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `shots` | `DataFrame` |  | Canonical shot frame. |
+| `model` | `DataFrame \| None` | `None` | A `mbb_shot_quality_model` table. When `None` it is built from `shots` itself -- convenient, but leakage-safe evaluation should pass a model fit on PRIOR data. |
+| `league` | `str` | `'mens'` | `"mens"` or `"womens"`. |
+| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
+
+**Returns**
+
+`shots`'s columns plus `xmake:Float64, xpoints:Float64` (null for cells absent from the model). Empty input returns the input schema plus the two columns, zero rows.
+
+| col_name | type | description |
+|---|---|---|
+| `game_id` | String | Unique game identifier. |
+| `season` | Int64 | Season year. |
+| `team_id` | String | Unique team identifier. |
+| `shooter_id` | String | Unique identifier for shooter. |
+| `shot_x` | Float64 |  |
+| `shot_y` | Float64 |  |
+| `dist_ft` | Float64 |  |
+| `shot_zone` | String |  |
+| `shot_type` | String | Shot type label (e.g. 'Jump Shot', 'Layup'). |
+| `made` | Boolean |  |
+| `point_value` | Int64 |  |
+| `period` | Int64 | Period of the game (1-4 quarters; 5+ for OT). |
+| `sec_left` | Float64 |  |
+| `source` | String |  |
+| `xmake` | Float64 |  |
+| `xpoints` | Float64 |  |
+
+**Example**
+
+```python
+from sportsdataverse.mbb import mbb_shot_data, mbb_shot_quality
+scored = mbb_shot_quality(mbb_shot_data(2025))
+
+# Pipeline next step (one line)
+
+scored.group_by("team_id").agg(pl.col("xpoints").sum()).sort("xpoints", descending=True)
+```
+
+### mbb_shot_quality_model {#mbb_shot_quality_model}
+
+`mbb_shot_quality_model(shots: 'pl.DataFrame', *, league: 'str' = 'mens', return_as_pandas: 'bool' = False) -> "'Union[pl.DataFrame, pd.DataFrame]'"`
+
+Empirical-Bayes `zone x type` make-rate / xPoints table.
+
+Each cell's raw make rate is shrunk toward its PARENT-ZONE mean by
+`n / (n + k)` with `k = get_constants(league).shrink_k_zone`
+pseudo-attempts, so sparse cells (e.g. tip-ins in the mid zone) borrow
+strength from their zone; `xpoints = make_rate_shrunk * point_value`
+(the cell's modal point value).
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `shots` | `DataFrame` |  | Canonical shot frame (needs `shot_zone, shot_type, made, point_value`). |
+| `league` | `str` | `'mens'` | `"mens"` or `"womens"` (selects the shrinkage `k`). |
+| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
+
+**Returns**
+
+One row per `(shot_zone, shot_type)`: `shot_zone, shot_type, n, make_rate_raw, make_rate_shrunk, point_value, xpoints`. Empty input returns the zero-row schema.
+
+| col_name | type | description |
+|---|---|---|
+| `shot_zone` | String |  |
+| `shot_type` | String | Shot type label (e.g. 'Jump Shot', 'Layup'). |
+| `n` | Int64 |  |
+| `make_rate_raw` | Float64 |  |
+| `make_rate_shrunk` | Float64 |  |
+| `point_value` | Float64 |  |
+| `xpoints` | Float64 |  |
+
+**Example**
+
+```python
+from sportsdataverse.mbb import mbb_shot_data, mbb_shot_quality_model
+model = mbb_shot_quality_model(mbb_shot_data(2025))
+
+# Pipeline next step (one line)
+
+model.sort("xpoints", descending=True).head(5)
+```
 
 ### mbb_team_ratings {#mbb_team_ratings}
 

@@ -1,10 +1,56 @@
 ---
-title: "Men's college basketball — additional Python functions — Models and calculators: build_player–mbb_shot"
-sidebar_label: "Models and calculators: build_player–mbb_shot"
+title: "Men's college basketball — additional Python functions — Models and calculators: build_o–mbb_season"
+sidebar_label: "Models and calculators: build_o–mbb_season"
 sidebar_position: 13
-description: "Men's college basketball — additional Python functions — Models and calculators: build_player–mbb_shot — function reference in sdv-py, the SportsDataverse Python package."
+description: "Men's college basketball — additional Python functions — Models and calculators: build_o–mbb_season — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# Men's college basketball — additional Python functions — Models and calculators: build_player–mbb_shot
+# Men's college basketball — additional Python functions — Models and calculators: build_o–mbb_season
+
+### build_o_rtg {#build_o_rtg}
+
+`build_o_rtg(stat_set: 'LineupStatSet | None', roster_stats_by_code: 'dict[str, LineupStatSet] | None', extra_team_stat_info: 'LineupStatSet', avg_efficiency: 'float', calc_diags: 'bool', override_adjusted: 'bool') -> 'tuple[dict[str, float] | None, dict[str, float] | None, dict[str, float] | None, dict[str, float] | None, ORtgDiagnostics | None]'`
+
+Individual offensive rating (Dean-Oliver ORtg) + diagnostics.
+
+Faithful port of `RatingUtils.buildORtg` (`RatingUtils.ts:398-960`).
+See the module docstring for the signature-vs-brief note (this mirrors
+the TS 6-positional-arg / 5-tuple contract verbatim, snake_cased) and
+the diagnostics-dict key-naming convention (TS-verbatim, not
+snake_cased).
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `stat_set` | `LineupStatSet \| None` |  | The player's `LineupStatSet` (ES-aggregation-shaped per-player doc, "IndivStatSet" upstream). `None` returns an all-`None` 5-tuple (`RatingUtils.ts:412-413`'s `if (!statSet)` -- null/undefined only). An **empty dict does NOT short-circuit** (`{}` is truthy in JS and falls through to compute upstream); in this port it falls into unguarded-division landmine 1 and raises `ZeroDivisionError` where the TS degrades to a NaN-laced degenerate result -- see the module docstring's landmine list. |
+| `roster_stats_by_code` | `dict[str, LineupStatSet] \| None` |  | `{player_code: LineupStatSet}` for every player on the roster -- used for the approximate team-ORB apportionment and the per-shot-location assisted-eFG fallback. `None` is treated as `{}` (every vendored jest call passes a literal `{}`). |
+| `extra_team_stat_info` | `LineupStatSet` |  | `{"total_off_to": {...}, "sum_total_off_to": {...}}` -- team-level TOV bookkeeping used to compute "unblamed" team turnovers apportioned by `off_team_poss_pct`. |
+| `avg_efficiency` | `float` |  | League/context average efficiency (`100` in every vendored jest call). |
+| `calc_diags` | `bool` |  | When `True`, populate the 5th tuple slot (`ORtgDiagnostics`); otherwise it is `None`. |
+| `override_adjusted` | `bool` |  | When `True`, apply `_build_off_overrides` to the raw made/attempt/turnover fields before computing, and additionally recurse once (with `calc_diags=False, override_adjusted=False`) to compute the un-overridden "raw" values for the 3rd/4th tuple slots. |
+
+**Returns**
+
+A 5-tuple `(o_rtg, adj_o_rtg, raw_o_rtg, raw_adj_o_rtg, o_rtg_diags)`: - `o_rtg`: `{"value": ORtg}` when `TotPoss > 0`, else `None`. - `adj_o_rtg`: `{"value": Adj_ORtgPlus}` when `TotPoss > 0`, else `None`. - `raw_o_rtg`: when `calc_diags or override_adjusted`, the un-overridden `ORtg` (`None` if `override_adjusted=False`, since no un-overridden pass was computed); otherwise a special internal-recursion value `{"value": usage}` (`RatingUtils.ts:835`'s "if called internally return usage here" case). - `raw_adj_o_rtg`: the un-overridden `adj_o_rtg` (`None` when `override_adjusted=False`). - `o_rtg_diags`: the full `ORtgDiagnostics` dict (`None` unless `calc_diags=True`).
+
+**Example**
+
+```python
+from sportsdataverse.mbb.mbb_ratings import build_o_rtg
+
+o_rtg, adj_o_rtg, _, _, diags = build_o_rtg(
+    player, {}, {"total_off_to": {"value": 0}, "sum_total_off_to": {}},
+    100.0, True, False,
+)
+print(o_rtg["value"], diags["oRtg"])
+
+# Override-adjusted (manual shooting-% overrides applied)
+
+o_rtg2, adj_o_rtg2, raw_o_rtg2, raw_adj_o_rtg2, _ = build_o_rtg(
+    player, {}, {"total_off_to": {"value": 0}, "sum_total_off_to": {}},
+    100.0, False, True,
+)
+```
 
 ### build_player_context {#build_player_context}
 
@@ -757,6 +803,34 @@ Seeded Lloyd's KMeans, best-of-`n_init` by inertia.
 centers, labels = kmeans_fit(Z, k=8, seed=0)
 ```
 
+### laplacian_adj_em {#laplacian_adj_em}
+
+`laplacian_adj_em(team: 'np.ndarray', opp: 'np.ndarray', margin: 'np.ndarray', n: 'int') -> 'tuple[np.ndarray, np.ndarray]'`
+
+AdjEM of every team from the graph-Laplacian form of the fixed point.
+
+With `margin = off_eff - def_eff - home_term` per (game, team) row, the fixed
+point `adj_em_t = mean(margin + adj_em_opp)` is `L @ adj_em = b` with `L` the
+schedule graph's Laplacian (games per team on the diagonal, minus games against each
+opponent off it) and `b` each team's summed margins. `L` is singular once per
+connected group of teams; each group's level is pinned at a games-weighted mean of zero,
+where the fixed point leaves it when every game has its two mirrored rows (a group that
+splits into two sides, such as two teams that only played each other, makes the fixed point
+oscillate; this route still returns the pinned solution).
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `team` | `ndarray` |  | Row team index (0..n-1). |
+| `opp` | `ndarray` |  | Row opponent index. |
+| `margin` | `ndarray` |  | `off_eff - def_eff - home_term` per row. |
+| `n` | `int` |  | Number of teams. |
+
+**Returns**
+
+`(adj_em, played)`: AdjEM per team, and a mask of the teams with a game (a team with none gets 0 and `played` False).
+
 ### load_artifact {#load_artifact}
 
 `load_artifact(name: 'str') -> 'dict'`
@@ -892,6 +966,33 @@ The mean absolute error.
 import numpy as np
 from sportsdataverse._common.metrics import mae
 mae(np.array([1.0, 2.0]), np.array([1.5, 2.5]))
+```
+
+### mbb_adjustment_ledger {#mbb_adjustment_ledger}
+
+`mbb_adjustment_ledger(seasons: 'int | list[int]', *, league: 'str' = 'mens', loo: 'bool' = True, return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
+
+Load a season's schedule and team box and build its `adjustment_ledger`.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `seasons` | `int \| list[int]` |  | A season (e.g. `2025` = 2024-25) or list of seasons. |
+| `league` | `str` | `'mens'` | `"mens"` / `"womens"`. |
+| `loo` | `bool` | `True` | Fill `loo_influence` (a few seconds per men's season). |
+| `return_as_pandas` | `bool` | `False` | Return a pandas frame instead of polars. |
+
+**Returns**
+
+One row per (season, game_id, team_id) in `LEDGER_SCHEMA`.
+
+**Example**
+
+```python
+from sportsdataverse.mbb.mbb_adjustment_ledger import mbb_adjustment_ledger
+ledger = mbb_adjustment_ledger(2025)
+ledger.filter(pl.col("team_id") == "248").sort("loo_influence")
 ```
 
 ### mbb_box_bpm {#mbb_box_bpm}
@@ -1324,175 +1425,4 @@ odds = mbb_season_projections(2024, as_of_date=datetime.date(2024, 2, 1), n_sims
 # Pipeline next step (one line)
 
 odds.sort("bid_prob", descending=True).head(68)
-```
-
-### mbb_season_sim {#mbb_season_sim}
-
-`mbb_season_sim(ratings: 'pl.DataFrame', remaining_schedule: 'pl.DataFrame', *, n_sims: 'int' = 10000, seed: 'int' = 0, league: 'str' = 'mens', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
-
-Monte Carlo the remaining schedule: expected wins + title odds.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `ratings` | `DataFrame` |  | One row per team: `season, team_id, adj_em` and optionally `conference` (enables `conf_title_prob`) and `current_wins` (added to the simulated remaining wins). |
-| `remaining_schedule` | `DataFrame` |  | Games to simulate: `home_team_id, away_team_id, neutral_site`. |
-| `n_sims` | `int` | `10000` | Number of simulated seasons. |
-| `seed` | `int` | `0` | Seed for `numpy.random.default_rng` (deterministic output). |
-| `league` | `str` | `'mens'` | `"mens"` or `"womens"`. |
-| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
-
-**Returns**
-
-One row per team: `season, team_id, exp_wins` (mean simulated total wins), `playoff_prob` (share of sims finishing in the top 68 win totals -- a field-size proxy, ties broken by `adj_em`) and `conf_title_prob` (share of sims with the most wins among conference members; ties count for every tied team; null without a `conference` column).
-
-No returns table is published for this function: no capture: it needs a schedule with home_team_id / away_team_id columns, and no package function returns one (load_mbb_schedule ships home_id / away_id).
-
-**Raises**
-
-| Exception | Description |
-|---|---|
-| `KeyError` | If a scheduled team is missing from `ratings` -- every `home_team_id` / `away_team_id` must have a ratings row. |
-
-**Example**
-
-```python
-from sportsdataverse.mbb.mbb_season_sim import mbb_season_sim
-odds = mbb_season_sim(ratings, remaining, n_sims=5000, seed=42)
-```
-
-### mbb_shooter_talent {#mbb_shooter_talent}
-
-`mbb_shooter_talent(scored: 'pl.DataFrame', *, league: 'str' = 'mens', k: "'float | None'" = None, return_as_pandas: 'bool' = False) -> "'Union[pl.DataFrame, pd.DataFrame]'"`
-
-Per-shooter EB-regressed make% over expected + points over expected.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `scored` | `DataFrame` |  | `mbb_shot_quality` output (needs `shooter_id, made, point_value, xmake, xpoints`). |
-| `league` | `str` | `'mens'` | `"mens"` or `"womens"` (default `k` source). |
-| `k` | `float \| None` | `None` | Shrinkage pseudo-shots; `None` uses `get_constants(league).shrink_k_talent` (fitted split-half). |
-| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
-
-**Returns**
-
-One row per shooter: `shooter_id:Utf8, n_shots, make_rate, xmake_mean, oe_pct, oe_pct_regressed, points_over_expected, poe_per_100`. Empty input returns the zero-row schema.
-
-| col_name | type | description |
-|---|---|---|
-| `shooter_id` | String | Unique identifier for shooter. |
-| `n_shots` | Int64 |  |
-| `make_rate` | Float64 |  |
-| `xmake_mean` | Float64 |  |
-| `oe_pct` | Float64 |  |
-| `oe_pct_regressed` | Float64 |  |
-| `points_over_expected` | Float64 |  |
-| `poe_per_100` | Float64 |  |
-
-**Example**
-
-```python
-from sportsdataverse.mbb import mbb_shot_data, mbb_shot_quality, mbb_shooter_talent
-talent = mbb_shooter_talent(mbb_shot_quality(mbb_shot_data(2025)))
-
-# Pipeline next step (one line)
-
-talent.filter(pl.col("n_shots") >= 200).sort("oe_pct_regressed", descending=True).head(15)
-```
-
-### mbb_shot_quality {#mbb_shot_quality}
-
-`mbb_shot_quality(shots: 'pl.DataFrame', *, model: "'pl.DataFrame | None'" = None, league: 'str' = 'mens', return_as_pandas: 'bool' = False) -> "'Union[pl.DataFrame, pd.DataFrame]'"`
-
-Score each shot with `xmake` / `xpoints` from the cell table.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `shots` | `DataFrame` |  | Canonical shot frame. |
-| `model` | `DataFrame \| None` | `None` | A `mbb_shot_quality_model` table. When `None` it is built from `shots` itself -- convenient, but leakage-safe evaluation should pass a model fit on PRIOR data. |
-| `league` | `str` | `'mens'` | `"mens"` or `"womens"`. |
-| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
-
-**Returns**
-
-`shots`'s columns plus `xmake:Float64, xpoints:Float64` (null for cells absent from the model). Empty input returns the input schema plus the two columns, zero rows.
-
-| col_name | type | description |
-|---|---|---|
-| `game_id` | String | Unique game identifier. |
-| `season` | Int64 | Season year. |
-| `team_id` | String | Unique team identifier. |
-| `shooter_id` | String | Unique identifier for shooter. |
-| `shot_x` | Float64 |  |
-| `shot_y` | Float64 |  |
-| `dist_ft` | Float64 |  |
-| `shot_zone` | String |  |
-| `shot_type` | String | Shot type label (e.g. 'Jump Shot', 'Layup'). |
-| `made` | Boolean |  |
-| `point_value` | Int64 |  |
-| `period` | Int64 | Period of the game (1-4 quarters; 5+ for OT). |
-| `sec_left` | Float64 |  |
-| `source` | String |  |
-| `xmake` | Float64 |  |
-| `xpoints` | Float64 |  |
-
-**Example**
-
-```python
-from sportsdataverse.mbb import mbb_shot_data, mbb_shot_quality
-scored = mbb_shot_quality(mbb_shot_data(2025))
-
-# Pipeline next step (one line)
-
-scored.group_by("team_id").agg(pl.col("xpoints").sum()).sort("xpoints", descending=True)
-```
-
-### mbb_shot_quality_model {#mbb_shot_quality_model}
-
-`mbb_shot_quality_model(shots: 'pl.DataFrame', *, league: 'str' = 'mens', return_as_pandas: 'bool' = False) -> "'Union[pl.DataFrame, pd.DataFrame]'"`
-
-Empirical-Bayes `zone x type` make-rate / xPoints table.
-
-Each cell's raw make rate is shrunk toward its PARENT-ZONE mean by
-`n / (n + k)` with `k = get_constants(league).shrink_k_zone`
-pseudo-attempts, so sparse cells (e.g. tip-ins in the mid zone) borrow
-strength from their zone; `xpoints = make_rate_shrunk * point_value`
-(the cell's modal point value).
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `shots` | `DataFrame` |  | Canonical shot frame (needs `shot_zone, shot_type, made, point_value`). |
-| `league` | `str` | `'mens'` | `"mens"` or `"womens"` (selects the shrinkage `k`). |
-| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
-
-**Returns**
-
-One row per `(shot_zone, shot_type)`: `shot_zone, shot_type, n, make_rate_raw, make_rate_shrunk, point_value, xpoints`. Empty input returns the zero-row schema.
-
-| col_name | type | description |
-|---|---|---|
-| `shot_zone` | String |  |
-| `shot_type` | String | Shot type label (e.g. 'Jump Shot', 'Layup'). |
-| `n` | Int64 |  |
-| `make_rate_raw` | Float64 |  |
-| `make_rate_shrunk` | Float64 |  |
-| `point_value` | Float64 |  |
-| `xpoints` | Float64 |  |
-
-**Example**
-
-```python
-from sportsdataverse.mbb import mbb_shot_data, mbb_shot_quality_model
-model = mbb_shot_quality_model(mbb_shot_data(2025))
-
-# Pipeline next step (one line)
-
-model.sort("xpoints", descending=True).head(5)
 ```
