@@ -58,7 +58,7 @@ Release facts the builders handle, found while building these tests:
   do not add up to his possessions; `poss / poss_pct` recovers the stint's total.
 - The leaguedash families carry `season` as Int32 and Synergy / hustle as Int64; the builders cast every key to
   Int64 and assert the dtypes before each join.
-- ESPN's college `TipShot` count doubled from 2025 to 2026 (9,177 to 19,481), a labelling change, so the
+- ESPN's college `TipShot` count doubled from 2025 to 2026 (9,177 to 19,481), a labeling change, so the
   college model has no tip-in feature.
 - The ESPN WNBA play-by-play gives a missed shot `score_value` 0, so the WNBA builder takes the three-point
   attempts from the box and the rim share from the play-by-play (rim attempts over its own field-goal

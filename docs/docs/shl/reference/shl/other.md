@@ -607,7 +607,7 @@ Current roster of a team, grouped by position.
 
 | col_name | type | description |
 |---|---|---|
-| `position` | String | Position group label: Målvakter = goalkeepers, Backar = defencemen, Forwards. |
+| `position` | String | Position group label: Målvakter = goalkeepers, Backar = defensemen, Forwards. |
 | `position_code` | String | Position code (GK, D, F; CE / LW / RW in stats rows); N/A when unknown. |
 | `player_type` | String | Roster role of the player (unverified). |
 | `gender` | String | Sex of the athlete or team (male / female). |

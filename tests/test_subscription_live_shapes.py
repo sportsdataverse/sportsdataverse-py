@@ -42,7 +42,7 @@ def test_kenpom_repeated_thead_does_not_multiply_column_names(kenpom_html):
 
 def test_kenpom_rank_twin_columns_are_named_rk(kenpom_html):
     # pandas suffixes a repeated LAST header level with ".1"; that column is the
-    # unlabelled rank twin, not a second metric.
+    # unlabeled rank twin, not a second metric.
     df = parse_kenpom_page(kenpom_html)["ratings_table"]
     for metric in ("o_rtg", "d_rtg", "adj_t", "luck"):
         assert metric in df.columns

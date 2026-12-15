@@ -594,7 +594,7 @@ def _nfl_repair_scores(scores, scoring, texts, final=None):
 # the designated home team's own stadium and roof.
 _NFL_VENUE_ROOF = {
     "16": "dome",  # Mall of America Field
-    "1822": "dome",  # Rogers Center
+    "1822": "dome",  # Rogers Centre
     "3493": "dome",  # Caesars Superdome
     "3494": "dome",  # The Dome at America's Center
     "3495": "dome",  # Georgia Dome
@@ -619,7 +619,7 @@ _NFL_VENUE_ROOF = {
     "00082250-89fe-7b86-ef98-9062cd354256": "dome",  # Mall of America Field
     "00083685-79cc-da6a-e99f-9394807af518": "dome",  # Pontiac Silverdome
     "00083730-f472-9f0c-2aff-a67416e2a755": "dome",  # RCA Dome
-    "00084575-b3b8-4668-1b2a-7e382e602183": "dome",  # Rogers Center
+    "00084575-b3b8-4668-1b2a-7e382e602183": "dome",  # Rogers Centre
     "00083005-73cf-76e4-0b7c-b1a83f72b2c5": "dome",  # SoFi Stadium
     "00085025-4574-5083-1722-94071ac9648b": "dome",  # The Kingdome
     "00081652-d8a8-d698-5b3f-31487c6624f7": "dome",  # U.S. Bank Stadium

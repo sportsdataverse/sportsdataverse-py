@@ -28866,7 +28866,7 @@ ibba_segev_pbp:
   score_home: Home running score after a scoring action; null otherwise.
   second_chance: True when the attempt followed an offensive rebound.
   subtype: 'Subtype by type: shot jump-shot / lay-up / dunk; rebound offensive / defensive; turnover bad-pass, ball-handling,
-    traveling, ...; foul personal / technical / unsportsmanlike; start-of-game, end-of-quarter, ...'
+    travelling, ...; foul personal / technical / unsportsmanlike; start-of-game, end-of-quarter, ...'
   team_id: Segev team id of the acting side (stable across seasons); null on game-level actions.
   team_side: 'Side of the game: home or away (the feed''s homeTeam / awayTeam; an action''s parameters.team 1 = home, 2 =
     away).'
@@ -32900,11 +32900,11 @@ pleague_pbp:
     double dribble [doubleDribble 失誤, 53]; tov_offensive = turnover: offensive (kind not recorded) [進攻失誤, 1,007]; tov_offensive_goaltending
     = turnover: offensive goaltending [offensiveGoalTending 失誤, 4]; tov_other = turnover: other [其他失誤, 51]; tov_out_of_bounds
     = turnover: ball out of bounds [球出界, 441]; tov_shot_clock = turnover: shot-clock violation [shotClock 失誤, 489]; tov_travel
-    = turnover: traveling [帶球走步, 718]; unlabelled = row has a player but no action text; in the corpus a shot with x/y followed
+    = turnover: travelling [帶球走步, 718]; unlabelled = row has a player but no action text; in the corpus a shot with x/y followed
     by a rebound, i.e. a missed shot (inferred) [(blank), 169].'
   action_en: English meaning of the action code (see action); null for a code outside the observed table.
   action_zh: 'The action phrase as printed, Traditional Chinese (灌籃得分 = dunk, made; ''#35 辛巴 灌籃得分'' = ''#35 {player} dunk,
-    made''); blank on an unlabelled row. The 82 observed phrases = action code (events): 搶到防守籃板 = reb_def (29,537); 下場休息 =
+    made''); blank on an unlabeled row. The 82 observed phrases = action code (events): 搶到防守籃板 = reb_def (29,537); 下場休息 =
     sub_out (25,532); 替換上場 = sub_in (25,505); 三分球不進 = fg3_missed (17,046); 造成對手犯規 = foul_drawn (17,035); 助攻 = ast (17,020);
     個人犯規 = foul_personal (15,745); 搶到進攻籃板 = reb_off (12,379); 三分球得分 = fg3_made (7,817); 抄截 = stl (7,361); 傳球失誤 = tov_bad_pass
     (6,325); 第二罰 罰進 = ft_made (5,798); 得到兩次罰球 第一罰 罰進 = ft_made (5,187); 上籃得分 = fg2_layup_made (4,428); 突破上籃得分 = fg2_driving_layup_made
@@ -53583,7 +53583,7 @@ nfl_ngs_man_zone_rates:
   cover_6_rate: Share of labeled plays charted as COVER_6.
   defteam: Defensive team abbreviation (the non-possession team of the game).
   man_rate: Share of labeled plays charted as man coverage. man_rate + zone_rate == 1 exactly.
-  plays: Number of charted (labeled) defensive plays in the denominator; unlabelled plays are dropped.
+  plays: Number of charted (labeled) defensive plays in the denominator; unlabeled plays are dropped.
   season: NFL season (YYYY), derived from the nflverse game id.
   zone_rate: Share of labeled plays charted as zone coverage.
 nfl_ngs_microsite_chart:
@@ -71033,10 +71033,10 @@ sihf_team_goals:
     row.
 sihf_team_goals_by_position:
   games_played: Games played in the table's scope.
-  goals_for_df: Goals by defencemen.
-  goals_for_df_percent: Share of goals by defencemen, percent.
+  goals_for_df: Goals by defensemen.
+  goals_for_df_percent: Share of goals by defensemen, percent.
   goals_for_fw: Goals by forwards.
-  goals_for_fw_df: Goals by forwards and defencemen.
+  goals_for_fw_df: Goals by forwards and defensemen.
   goals_for_fw_percent: Share of goals by forwards, percent.
   goals_for_im: Goals by import (foreign-license) players.
   goals_for_im_percent: Share of goals by import players, percent.
@@ -72286,7 +72286,7 @@ magnus_lineups:
   registered_jersey_number: Registered jersey number of the person; can differ from the one worn.
   licence_number: FFHG license number (string; keeps leading zeros).
   position_code: 'Position code: A (attaquant), D (défenseur), GB (gardien de but).'
-  position: 'Position in English: forward, defense or goalie.'
+  position: 'Position in English: forward, defence or goalie.'
   captaincy: C (captain) or A (alternate captain); null otherwise.
   is_mvp: Whether the player was named his team's MVP of the game.
   photo_url: Photo thumbnail URL of the player.
@@ -74179,7 +74179,7 @@ liiga_game_lineups:
   player_id: Player id; the same number in lineups, rosters, stat tables and the profile (fihaId).
   removed: Removed from the roster.
   role: 'Position: CENTER, LEFT_WING, RIGHT_WING, LEFT_DEFENSEMAN, RIGHT_DEFENSEMAN, SEVENTH_DEFENSEMAN, GOALIE.'
-  role_code: 'Position code, Finnish: KH = center, VL/OL = left/right wing, VP/OP = left/right defense, 7. P = seventh defenceman,
+  role_code: 'Position code, Finnish: KH = center, VL/OL = left/right wing, VP/OP = left/right defense, 7. P = seventh defenseman,
     MV = goalkeeper.'
   rookie: True when Liiga flags the player as a rookie.
   season: Season END year (2026 = 2025-26).
@@ -74244,7 +74244,7 @@ liiga_game_players_stats:
   player_id: Player id; the same number in lineups, rosters, stat tables and the profile (fihaId).
   removed: Removed from the roster.
   role: 'Position: CENTER, LEFT_WING, RIGHT_WING, LEFT_DEFENSEMAN, RIGHT_DEFENSEMAN, SEVENTH_DEFENSEMAN, GOALIE.'
-  role_code: 'Position code, Finnish: KH = center, VL/OL = left/right wing, VP/OP = left/right defense, 7. P = seventh defenceman,
+  role_code: 'Position code, Finnish: KH = center, VL/OL = left/right wing, VP/OP = left/right defense, 7. P = seventh defenseman,
     MV = goalkeeper.'
   rookie: True when Liiga flags the player as a rookie.
   season: Season END year (2026 = 2025-26).
@@ -74660,7 +74660,7 @@ liiga_players_info:
   player_id: Player id; the same number in lineups, rosters, stat tables and the profile (fihaId).
   removed: Removed from the roster.
   role: 'Position: CENTER, LEFT_WING, RIGHT_WING, LEFT_DEFENSEMAN, RIGHT_DEFENSEMAN, SEVENTH_DEFENSEMAN, GOALIE.'
-  role_code: 'Position code, Finnish: KH = center, VL/OL = left/right wing, VP/OP = left/right defense, 7. P = seventh defenceman,
+  role_code: 'Position code, Finnish: KH = center, VL/OL = left/right wing, VP/OP = left/right defense, 7. P = seventh defenseman,
     MV = goalkeeper.'
   rookie: True when Liiga flags the player as a rookie.
   suspended: True when the player is listed as suspended.
@@ -75450,7 +75450,7 @@ shl_roster:
   nationality: Nationality (ISO country code).
   player_type: Roster role of the player (unverified).
   portrait_url: URL of the player's latest rendered portrait.
-  position: 'Position group label: Målvakter = goalkeepers, Backar = defencemen, Forwards.'
+  position: 'Position group label: Målvakter = goalkeepers, Backar = defensemen, Forwards.'
   position_code: Position code (GK, D, F; CE / LW / RW in stats rows); N/A when unknown.
   uuid: Athlete uuid (platform key space; qQ9-... or 10-char form); joins to the athlete routes and stats-info stats[].info.uuid.
     Not the isa or ramses_legacy id.
@@ -77559,7 +77559,7 @@ vhl_penalties:
     not print it: it comes from the request.'
   game_number: Official game number (from '№984'); checked against the request.
   infraction: Infraction in English ('hooking'); null when the site leaves it blank.
-  minutes: Penalty length in minutes (the unlabelled third column).
+  minutes: Penalty length in minutes (the unlabeled third column).
   player: Penalized player name; null for a bench (team) penalty.
   player_id: Player id of the penalized player; null for a bench (team) penalty.
   player_jersey: Penalized player's jersey number.
@@ -77746,7 +77746,7 @@ vhl_standings:
   ot_losses: Overtime losses (OTL).
   ot_wins: Overtime wins (OTW).
   points: 'Points (PTS): 2 per win of any kind, 1 per OT or SO loss.'
-  rank: Rank (unlabelled first column).
+  rank: Rank (unlabeled first column).
   season: Season END year (2026 = 2025/26).
   so_losses: Shootout losses (SOL).
   so_wins: Shootout wins (SOW).
@@ -87373,7 +87373,7 @@ load_soccer_transfermarkt_players:
   city_of_birth: City of birth, as Transfermarkt writes it (may carry trailing non-breaking spaces).
   country_of_citizenship: First citizenship Transfermarkt lists.
   date_of_birth: Player's date of birth as Transfermarkt records it (Date); null for about 50 players.
-  sub_position: Detailed position (e.g. 'Center-Forward', 'Left-Back').
+  sub_position: Detailed position (e.g. 'Centre-Forward', 'Left-Back').
   position: Position group - 'Goalkeeper', 'Defender', 'Midfield', 'Attack' or 'Missing'.
   foot: Preferred foot - 'right', 'left' or 'both'; null when unknown.
   height_in_cm: Height in centimeters.

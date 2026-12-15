@@ -21,7 +21,7 @@ between a shot and a box row).
 always attacking the basket at x = 95. The site's play-by-play ``x`` / ``y`` are in the physical court frame (teams
 swap ends at half-time): ``x_vendor = 100 - x_pbp`` and ``y_vendor = 100 - y_pbp`` in the halves where the home team
 attacks x < 50, identical elsewhere. The court is 28.75 x 15.25 m (``distance = hypot((x - 5) * 0.2875,
-(y - 50) * 0.1525)`` metres to the nearer basket, mean error 0.010 m on 1,893 shots). Which sideline is y = 0 is
+(y - 50) * 0.1525)`` meters to the nearer basket, mean error 0.010 m on 1,893 shots). Which sideline is y = 0 is
 unverified.
 """
 

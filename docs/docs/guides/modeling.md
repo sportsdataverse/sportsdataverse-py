@@ -127,7 +127,7 @@ from sportsdataverse.wexp import devig_multiplicative, prob_from_american, sprea
 
 raw = [prob_from_american(-150), prob_from_american(130)]
 print(devig_multiplicative(raw))          # the two sides' no-vig probabilities
-print(spread_to_prob(7.0, sigma=13.45))   # a 7-point home favourite
+print(spread_to_prob(7.0, sigma=13.45))   # a 7-point home favorite
 ```
 
 ## Season analytics on the released play-by-play

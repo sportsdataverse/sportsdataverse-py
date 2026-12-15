@@ -81,7 +81,7 @@ def test_the_full_play_by_play_is_typed_ordered_and_ends_on_the_final_score():
 
 def test_the_action_vocabulary_is_the_82_observed_phrases_with_their_counts():
     table = P.action_table()
-    assert len(table) == 83 and sum(r[3] for r in table) == 258183  # 82 phrases plus the blank (unlabelled) row
+    assert len(table) == 83 and sum(r[3] for r in table) == 258183  # 82 phrases plus the blank (unlabeled) row
     assert len(P.ACTIONS) == 82 and P.OBSERVED_COUNTS[""] == 169
     assert dict((z, n) for z, _c, _e, n in table)["搶到防守籃板"] == 29537
     pbp = P.parse_pleague_pbp(_stamp(_json("full/pbp_197.json"), 197))

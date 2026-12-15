@@ -34,7 +34,7 @@ non-National-League table, because each league publishes its own table header).
 | `table__<alias>__2026__1.json` for the 22 detail aliases (`teamGoal`, `teamGoalPosNation`, `teamShotDetail`, `teamPp`, `teamPk`, `teamFoul`, `teamShootout`, `teamFaceoff`, `teamFaceoffZone`, `teamFaceoffZoneGame`, `teamSpectator`, `playerGoalAssist`, `playerShotDetail`, `playerFoul`, `playerShootout`, `playerFaceoff`, `playerFaceoffZone`, `playerFaceoffZoneGame`, `playerTimeOnIce`, `goalkeeperShotDetail`, `goalkeeperWin`, `goalkeeperShootout`) | `/cache300?alias=<alias>&searchQuery=1//1&filterBy=Season&filterQuery=2026&language=en` (captured 2026-10-12; `cache300` answers the same body as `/table`) | 3 rows, every array cut to 3 at every depth except `header` (copied unchanged from the maintainers' `cache300__<alias>.json` captures) |
 | `full/table__<alias>__2026__1.json` for `teamGoal`, `teamGoalPosNation`, `teamShotDetail`, `teamPp`, `teamFaceoffZone`, `teamShootout`, `teamSpectator`, `playerTimeOnIce`, `goalkeeperWin` | `/table?alias=<alias>&searchQuery=1//1&language=en&filterBy=Season&filterQuery=2026` (captured 2026-10-12) | whole: 15 team rows (14 teams + the summary row), 427 skaters, 35 goaltenders. The numeric dtypes and the summary-row tests come from these, not from the 3-row samples |
 
-Behaviour the fixtures cannot show, measured on the same day (the `sihf_runtime` docstring has the
+Behavior the fixtures cannot show, measured on the same day (the `sihf_runtime` docstring has the
 full contract):
 
 - The league must be the last `searchQuery` segment (`1//<league>`). As a `League` filter

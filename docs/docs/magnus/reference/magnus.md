@@ -140,7 +140,7 @@ Game roster from the game sheet: one row per dressed player, with the person id,
 | `registered_jersey_number` | String | Registered jersey number of the person; can differ from the one worn. |
 | `licence_number` | String | FFHG license number (string; keeps leading zeros). |
 | `position_code` | String | Position code: A (attaquant), D (défenseur), GB (gardien de but). |
-| `position` | String | Position in English: forward, defense or goalie. |
+| `position` | String | Position in English: forward, defence or goalie. |
 | `captaincy` | String | C (captain) or A (alternate captain); null otherwise. |
 | `is_mvp` | Boolean | Whether the player was named his team's MVP of the game. |
 | `photo_url` | String | Photo thumbnail URL of the player. |

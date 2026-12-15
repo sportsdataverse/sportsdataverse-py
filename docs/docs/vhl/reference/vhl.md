@@ -234,7 +234,7 @@ Penalties of a game: team, time, player, minutes and infraction.
 | `player_id` | Int64 | Player id of the penalized player; null for a bench (team) penalty. |
 | `player` | String | Penalized player name; null for a bench (team) penalty. |
 | `player_jersey` | Int64 | Penalized player's jersey number. |
-| `minutes` | Int64 | Penalty length in minutes (the unlabelled third column). |
+| `minutes` | Int64 | Penalty length in minutes (the unlabeled third column). |
 | `infraction` | String | Infraction in English ('hooking'); null when the site leaves it blank. |
 
 **`return_parsed=False`** — the page's parsed record (`dict`), plus `_request` (season, stage, tn and the ids asked for).
@@ -458,7 +458,7 @@ League standings of one regular season (/standings/league/; /standings/regular/ 
 | `season` | Int64 | Season END year (2026 = 2025/26). |
 | `stage` | String | Season stage: regular or playoff. |
 | `tn` | Int64 | Tournament id of the season stage (2025/26 regular season = 1374, playoffs = 1375); vhl_tn maps season + stage to it. |
-| `rank` | Int64 | Rank (unlabelled first column). |
+| `rank` | Int64 | Rank (unlabeled first column). |
 | `team` | String | Team short name (Latin; the report tables' form). |
 | `team_season_id` | Int64 | Team-season id (khl/ terminology): one id per team per tournament, from the KHL's sequence (khl/: Spartak = 14934 in 1369; here Metallurg = 15017 in 1374). The {id} of /calendar/{tn}/0/{id}/ and /stats/players/{tn}/all/{id}/. Not the stable club id (*_club_id) and not the team page id. |
 | `games_played` | Int64 | Games played (GP). |

@@ -67,7 +67,7 @@ SHOT_TYPES: tuple[str, ...] = (
 )
 
 #: bigballR R output columns -> sdv-py snake_case, in the R full-variant
-#: header order (group keys first, then the summarize columns). The simple
+#: header order (group keys first, then the summarise columns). The simple
 #: variant is the keyed subset without ``period`` + the score/summary tail.
 POSSESSIONS_RENAME: dict[str, str] = {
     "ID": "game_id",

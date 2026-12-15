@@ -741,7 +741,7 @@ polars.DataFrame | pandas.DataFrame: one row per `player_id` (Int64). `current_c
 | `city_of_birth` | String | City of birth, as Transfermarkt writes it (may carry trailing non-breaking spaces). |
 | `country_of_citizenship` | String | First citizenship Transfermarkt lists. |
 | `date_of_birth` | Date | Player's date of birth as Transfermarkt records it (Date); null for about 50 players. |
-| `sub_position` | String | Detailed position (e.g. 'Center-Forward', 'Left-Back'). |
+| `sub_position` | String | Detailed position (e.g. 'Centre-Forward', 'Left-Back'). |
 | `position` | String | Position group - 'Goalkeeper', 'Defender', 'Midfield', 'Attack' or 'Missing'. |
 | `foot` | String | Preferred foot - 'right', 'left' or 'both'; null when unknown. |
 | `height_in_cm` | Int64 | Height in centimeters. |

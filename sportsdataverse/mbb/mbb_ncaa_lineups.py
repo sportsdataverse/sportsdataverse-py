@@ -78,7 +78,7 @@ _HOME_COLS: tuple[str, ...] = tuple(f"home_{i}" for i in range(1, 6))
 _AWAY_COLS: tuple[str, ...] = tuple(f"away_{i}" for i in range(1, 6))
 _LINEUP_INPUT_COLS: tuple[str, ...] = _HOME_COLS + _AWAY_COLS
 
-#: Counting stats in R summarize order (``all_functions.R:1979-2037``).
+#: Counting stats in R summarise order (``all_functions.R:1979-2037``).
 _COUNT: tuple[str, ...] = (
     "mins",
     "o_mins",
@@ -413,7 +413,7 @@ def _count_aggs(
     w: Optional[pl.Expr] = None,
     away_mins: bool = False,
 ) -> list[pl.Expr]:
-    """One venue's counting summarize block (``all_functions.R:1979-2037``).
+    """One venue's counting summarise block (``all_functions.R:1979-2037``).
 
     ``w`` is the transition/half-court 0-1 weight column (``None`` = base
     pass). ``away_mins`` reproduces the away branch's ``sum(Event_Length/60)``

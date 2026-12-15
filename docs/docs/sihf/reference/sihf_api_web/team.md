@@ -101,11 +101,11 @@ Team goals by scorer: forwards, defensemen and import players (totals and shares
 | `team_name` | String | Team display name as SIHF publishes it; "Durchschnitt" on the league-average row, "Total" on the attendance total row. |
 | `team_acronym` | String | Team abbreviation as SIHF publishes it (e.g., "HCD"); null on a summary row. |
 | `games_played` | Int64 | Games played in the table's scope. |
-| `goals_for_fw_df` | Int64 | Goals by forwards and defencemen. |
+| `goals_for_fw_df` | Int64 | Goals by forwards and defensemen. |
 | `goals_for_fw` | Int64 | Goals by forwards. |
 | `goals_for_fw_percent` | Float64 | Share of goals by forwards, percent. |
-| `goals_for_df` | Int64 | Goals by defencemen. |
-| `goals_for_df_percent` | Float64 | Share of goals by defencemen, percent. |
+| `goals_for_df` | Int64 | Goals by defensemen. |
+| `goals_for_df_percent` | Float64 | Share of goals by defensemen, percent. |
 | `goals_for_im` | Int64 | Goals by import (foreign-license) players. |
 | `goals_for_im_percent` | Float64 | Share of goals by import players, percent. |
 | `sow_goals_for` | Int64 | Deciding shootout goals scored. |

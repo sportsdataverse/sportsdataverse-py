@@ -105,7 +105,7 @@ The `--league` choices for the `find-*` commands are `nba`, `wnba`, `mbb`, `wbb`
 or provider group the package has, such as `euroleague` or `pwhl`.
 
 ```bash
-sdv find-team lakers --league nba            # a card: id 13, LAL, colours, clubhouse link
+sdv find-team lakers --league nba            # a card: id 13, LAL, colors, clubhouse link
 sdv find-team "Lakres" -l nba                # no match: exit 1, with "did you mean Los Angeles Lakers?"
 sdv --json find-event 2025-02-09 -l nfl      # {"id": "401671889", ... "Kansas City Chiefs at Philadelphia Eagles"}
 sdv list-functions -l nba -s roster          # espn_nba_game_rosters, espn_nba_team_roster, ...

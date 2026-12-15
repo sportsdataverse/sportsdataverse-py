@@ -212,7 +212,7 @@ One game's lineups, both teams: line, role, jersey, captaincy and bio.
 | `first_name` | String | Player's first name. |
 | `last_name` | String | Player's last name. |
 | `role` | String | Position: CENTER, LEFT_WING, RIGHT_WING, LEFT_DEFENSEMAN, RIGHT_DEFENSEMAN, SEVENTH_DEFENSEMAN, GOALIE. |
-| `role_code` | String | Position code, Finnish: KH = center, VL/OL = left/right wing, VP/OP = left/right defense, 7. P = seventh defenceman, MV = goalkeeper. |
+| `role_code` | String | Position code, Finnish: KH = center, VL/OL = left/right wing, VP/OP = left/right defense, 7. P = seventh defenseman, MV = goalkeeper. |
 | `handedness` | String | Shoots LEFT or RIGHT. |
 | `height` | Int64 | Player's height in centimeters. |
 | `weight` | Int64 | Player's weight in kilograms. |
@@ -280,7 +280,7 @@ One game's lineups with each player's all-time, season, season-in-team and versu
 | `first_name` | String | Player's first name. |
 | `last_name` | String | Player's last name. |
 | `role` | String | Position: CENTER, LEFT_WING, RIGHT_WING, LEFT_DEFENSEMAN, RIGHT_DEFENSEMAN, SEVENTH_DEFENSEMAN, GOALIE. |
-| `role_code` | String | Position code, Finnish: KH = center, VL/OL = left/right wing, VP/OP = left/right defense, 7. P = seventh defenceman, MV = goalkeeper. |
+| `role_code` | String | Position code, Finnish: KH = center, VL/OL = left/right wing, VP/OP = left/right defense, 7. P = seventh defenseman, MV = goalkeeper. |
 | `handedness` | String | Shoots LEFT or RIGHT. |
 | `height` | Int64 | Player's height in centimeters. |
 | `weight` | Int64 | Player's weight in kilograms. |

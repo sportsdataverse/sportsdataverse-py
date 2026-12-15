@@ -244,13 +244,13 @@ pleague_pbp:
     not recorded) [進攻失誤, 1,007]; tov_offensive_goaltending = turnover: offensive goaltending
     [offensiveGoalTending 失誤, 4]; tov_other = turnover: other [其他失誤, 51]; tov_out_of_bounds
     = turnover: ball out of bounds [球出界, 441]; tov_shot_clock = turnover: shot-clock
-    violation [shotClock 失誤, 489]; tov_travel = turnover: traveling [帶球走步, 718];
+    violation [shotClock 失誤, 489]; tov_travel = turnover: travelling [帶球走步, 718];
     unlabelled = row has a player but no action text; in the corpus a shot with x/y
     followed by a rebound, i.e. a missed shot (inferred) [(blank), 169].'
   action_en: English meaning of the action code (see action); null for a code outside
     the observed table.
   action_zh: 'The action phrase as printed, Traditional Chinese (灌籃得分 = dunk, made;
-    ''#35 辛巴 灌籃得分'' = ''#35 {player} dunk, made''); blank on an unlabelled row. The
+    ''#35 辛巴 灌籃得分'' = ''#35 {player} dunk, made''); blank on an unlabeled row. The
     82 observed phrases = action code (events): 搶到防守籃板 = reb_def (29,537); 下場休息 =
     sub_out (25,532); 替換上場 = sub_in (25,505); 三分球不進 = fg3_missed (17,046); 造成對手犯規
     = foul_drawn (17,035); 助攻 = ast (17,020); 個人犯規 = foul_personal (15,745); 搶到進攻籃板

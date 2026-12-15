@@ -570,7 +570,7 @@ SITE_BY: Dict[str, Dict[str, str]] = {
         f"games (82 phrases plus the blank row; an unseen phrase is refused as layout drift). The code = meaning [Traditional Chinese "
         f"phrase, events]: {ACTION_TABLE}.",
         "action_zh": f"The action phrase as printed, Traditional Chinese (灌籃得分 = dunk, made; '#35 辛巴 灌籃得分' = "
-        f"'#35 {{player}} dunk, made'); blank on an unlabelled row. The 82 observed phrases = action code (events): "
+        f"'#35 {{player}} dunk, made'); blank on an unlabeled row. The 82 observed phrases = action code (events): "
         f"{ACTION_ZH_TABLE}.",
         "action_en": "English meaning of the action code (see action); null for a code outside the observed table.",
         "text_zh": "The whole printed text of the play, e.g. '#35 辛巴 灌籃得分' = '#35 {player} dunk, made'.",

@@ -20,7 +20,7 @@ rows are selected internally via ``period > 4``).
 
 **Provenance.** Graduated from the ``ncaa-mfb-football-raw`` producer's
 ``python/mfb_cfbfastr.py`` (behavior-preserving port; the four heuristics --
-FCS defense-labelled-drive majority vote, away/home checkpoint-slot vote,
+FCS defense-labeled-drive majority vote, away/home checkpoint-slot vote,
 linescore-arbitrated score snapping, OT synthesis -- are unchanged).
 """
 

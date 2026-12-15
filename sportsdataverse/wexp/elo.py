@@ -57,7 +57,7 @@ class EloConfig:
             league mean for the pros.
         fallback_group: Column stem of a coarser group, such as
             ``"division"`` (``home_<stem>`` / ``away_<stem>``), used when a
-            team's ``season_start_group`` is too small or unlabelled: its
+            team's ``season_start_group`` is too small or unlabeled: its
             mean comes from the same pool of last season's teams under the
             same ``min_group_size``, and only when that also fails does the
             target fall back to ``init``. Needs ``season_start_group``.

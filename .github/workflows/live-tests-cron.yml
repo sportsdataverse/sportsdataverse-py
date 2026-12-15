@@ -124,7 +124,7 @@ jobs:
       # so we don't fan out into a stream of duplicates. Closing the
       # issue (e.g. after fixing the regression) resets state.
       - name: Open / update drift tracking issue
-        # main only (a branch dispatch tests that branch, not main); a timed-out pytest step ends 'canceled'.
+        # main only (a branch dispatch tests that branch, not main); a timed-out pytest step ends 'cancelled'.
         # A failed tutorial render shows as a red tutorials-refresh run instead.
         if: >-
           ${{ github.ref == 'refs/heads/main' && (needs.live.outputs.pytest_status == 'failure'

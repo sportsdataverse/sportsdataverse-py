@@ -221,7 +221,7 @@ LOCAL: Dict[str, str] = {
     "type": "Action type: game, quarter, clock, substitution, shot, freeThrow, rebound, assist, steal, turnover, block, "
     "deflection, foul, foul-drawn or timeout.",
     "subtype": "Subtype by type: shot jump-shot / lay-up / dunk; rebound offensive / defensive; turnover bad-pass, "
-    "ball-handling, traveling, ...; foul personal / technical / unsportsmanlike; start-of-game, end-of-quarter, ...",
+    "ball-handling, travelling, ...; foul personal / technical / unsportsmanlike; start-of-game, end-of-quarter, ...",
     "jersey": "Jersey number (a string, not an id) of the acting player; null when none (team rebound, timeout).",
     "score_away": "Away running score after a scoring action (the feed's score reads away-home); null otherwise.",
     "score_home": "Home running score after a scoring action; null otherwise.",

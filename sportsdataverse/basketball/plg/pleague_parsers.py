@@ -303,7 +303,7 @@ def action_table() -> List[Tuple[str, str, str, int]]:
 
     Returns:
         ``(action_zh, action, meaning, events)`` for every observed phrase, ordered by code; the row with an
-        empty ``action_zh`` is the unlabelled action.
+        empty ``action_zh`` is the unlabeled action.
     """
     rows = [(z, c, e, OBSERVED_COUNTS[z]) for z, (c, e) in ACTIONS.items()]
     rows.append(("", UNLABELLED[0], UNLABELLED[1], OBSERVED_COUNTS[""]))

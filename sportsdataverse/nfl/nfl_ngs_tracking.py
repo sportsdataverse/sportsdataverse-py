@@ -513,7 +513,7 @@ def nfl_ngs_man_zone_rates(
     :func:`sportsdataverse.nfl.load_nfl_pbp_participation` for charted
     seasons (2016-2023). A *trained* coverage classifier is data-blocked —
     see the module docstring's "Blocked (needs snap tracking)" section.
-    Unlabelled plays are dropped before rates are computed; ``2_MAN`` and
+    Unlabeled plays are dropped before rates are computed; ``2_MAN`` and
     ``PREVENT`` calls stay in the ``plays`` denominator but have no
     dedicated rate column, so the ``cover_*_rate`` columns sum to slightly
     under 1 while ``man_rate + zone_rate == 1`` exactly.
