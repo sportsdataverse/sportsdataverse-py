@@ -1442,6 +1442,34 @@ bpm = mbb_box_bpm([2025, 2026]).filter(pl.col("min") >= 150)
 moves = transfer_cohort(bpm.select("player_id", "team_id", "season"))
 ```
 
+### wbb_adjustment_ledger {#wbb_adjustment_ledger}
+
+`wbb_adjustment_ledger(seasons: 'Union[int, list[int]]', *, loo: 'bool' = True, return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
+
+Women's per-(game, team) adjustment ledger: each game's term in the season AdjEM.
+
+Delegates to `sportsdataverse.mbb.mbb_adjustment_ledger.mbb_adjustment_ledger`
+with `league="womens"`.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `seasons` | `Union[int, list[int]]` |  | A season (e.g. `2025` = 2024-25) or list of seasons. |
+| `loo` | `bool` | `True` | Fill `loo_influence`. |
+| `return_as_pandas` | `bool` | `False` | Return a pandas frame instead of polars. |
+
+**Returns**
+
+One row per (season, game_id, team_id) in `~sportsdataverse.mbb.mbb_adjustment_ledger.LEDGER_SCHEMA`.
+
+**Example**
+
+```python
+from sportsdataverse.wbb.wbb_adjustment_ledger import wbb_adjustment_ledger
+wbb_adjustment_ledger(2025).sort("loo_influence").head()
+```
+
 ### wbb_bracket_sim {#wbb_bracket_sim}
 
 `wbb_bracket_sim(seeded_field: 'pl.DataFrame', ratings: 'pl.DataFrame', *, n_sims: 'int' = 10000, seed: 'int' = 0, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
