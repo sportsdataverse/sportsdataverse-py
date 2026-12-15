@@ -459,6 +459,12 @@ def _league_module(league: str) -> Any:
     raise ValueError(f"league must be 'nba' or 'wnba', got {league!r}")
 
 
+def _name_keys(ids: pl.Series, names: pl.Series, alias: Dict[str, str]) -> pl.Series:
+    """Each row's ``name_key``: the alias table's shared key for an aliased id, else :func:`normalize_name`."""
+    keys = [alias.get(i) or normalize_name(n) for i, n in zip(ids.to_list(), names.to_list(), strict=True)]
+    return pl.Series("name_key", keys, dtype=pl.Utf8)
+
+
 def _player_crosswalk(
     league: str,
     season: int,
@@ -489,42 +495,21 @@ def _player_crosswalk(
     )
 
     # Matched games -> block per (ESPN game, ESPN team); the Stats side reaches it through the team pairs.
-    # fuzzy_match consumes each block's rows greedily in frame order, so every join below keeps the
-    # left frame's order: the same inputs always give the same pairs.
+    # fuzzy_match takes a block's rows greedily in frame order, so these joins keep the left frame's order.
     matched = schedule_xwalk.filter(pl.col("match_method") == "both").select("espn_game_id", f"{p}_game_id")
     to_espn = pairs.select(f"{p}_team_id", "espn_team_id")
     block = pl.concat_str([pl.col("espn_game_id"), pl.col("espn_team_id").cast(pl.Utf8)], separator="|")
     left = espn.join(matched, on="espn_game_id", maintain_order="left").with_columns(block.alias("block"))
     aliases = _NBA_NAME_ALIASES if league == "nba" else {}
-    espn_alias = {espn_id: key for espn_id, (_, key) in aliases.items()}
-    stats_alias = {stats_id: key for stats_id, key in aliases.values()}
-    left_keys = [
-        espn_alias.get(aid) or normalize_name(name)
-        for aid, name in zip(left["espn_athlete_id"].to_list(), left["espn_full_name"].to_list(), strict=True)
-    ]
+    espn_keys = _name_keys(left["espn_athlete_id"], left["espn_full_name"], {e: k for e, (_, k) in aliases.items()})
     left = left.select(
-        "block",
-        "espn_team_id",
-        pl.col("espn_athlete_id").alias("id"),
-        pl.Series("name_key", left_keys, dtype=pl.Utf8),
-        pl.col("espn_jersey").alias("jersey"),
+        "block", "espn_team_id", pl.col("espn_athlete_id").alias("id"), espn_keys, pl.col("espn_jersey").alias("jersey")
     )
     right = stats_players.join(matched, on=f"{p}_game_id", maintain_order="left").join(
         to_espn, on=f"{p}_team_id", maintain_order="left"
     )
-    right = right.select(
-        block.alias("block"),
-        pl.col(pid).alias("id"),
-        pl.Series(
-            "name_key",
-            [
-                stats_alias.get(rid) or normalize_name(name)
-                for rid, name in zip(right[pid].to_list(), right[pname].to_list(), strict=True)
-            ],
-            dtype=pl.Utf8,
-        ),
-        pl.col(pjersey).alias("jersey"),
-    )
+    stats_keys = _name_keys(right[pid], right[pname], dict(aliases.values()))
+    right = right.select(block.alias("block"), pl.col(pid).alias("id"), stats_keys, pl.col(pjersey).alias("jersey"))
 
     keys = ["espn_team_id", "espn_athlete_id"]
     best = vote_block_matches(left, right, min_confidence).rename({"right_id": pid})

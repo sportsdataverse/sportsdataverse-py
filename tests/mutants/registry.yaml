@@ -13751,8 +13751,8 @@
   group: bb-archive-name-alias
   finding: bb-archive-name-alias
   file: sportsdataverse/_crosswalk_basketball_archive.py
-  snippet: '        espn_alias.get(aid) or normalize_name(name)'
-  mutant: '        normalize_name(name)'
+  snippet: '{e: k for e, (_, k) in aliases.items()}'
+  mutant: '{}'
   test: tests/test_crosswalk_basketball_archive.py -k nba_name_alias_pairs
   expected: kill
   note: ESPN "Ronald Murray" would keep its own name key and never pair with Stats "Flip Murray".
@@ -13761,8 +13761,8 @@
   group: bb-archive-name-alias
   finding: bb-archive-name-alias
   file: sportsdataverse/_crosswalk_basketball_archive.py
-  snippet: '                stats_alias.get(rid) or normalize_name(name)'
-  mutant: '                normalize_name(name)'
+  snippet: 'dict(aliases.values())'
+  mutant: '{}'
   test: tests/test_crosswalk_basketball_archive.py -k nba_name_alias_pairs
   expected: kill
   note: An aliased player whose stats.nba spelling differs from the table's key would go unmatched.
