@@ -41,7 +41,7 @@ PyYAML on the real file):
 | key | meaning |
 | --- | --- |
 | `key` | the base column name, as the producer publishes it |
-| `label` | the full title (Game on Paper's `SDV_BASE_METRIC_TITLES`, verbatim) |
+| `label` | the full title: Game on Paper's `SDV_BASE_METRIC_TITLES`, verbatim, where it has the key; otherwise written here |
 | `short` | the column header; the resolver rewrites it for a phase (`EPA/Play` → `EPA/DB` / `EPA/Rush`, `SR%` → `Pass SR%`) |
 | `axis` | the chart axis label |
 | `format` | `num2` / `num1` / `pct1` / `int` — Game on Paper's `[1,2,2]` / `[1,2,1]` / `[100,2,1]` / `[1,2,0]` formatting triples |

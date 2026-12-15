@@ -211,6 +211,7 @@
   qualifier: targets
   glossary_slug: null
   variants: {}
+# comppct counts pass attempts, not dropbacks; dropbacks is the nearest qualifier the schema allows
 - key: comppct
   label: Completion %
   short: Cmp %
@@ -224,7 +225,7 @@
 - key: cpoe
   label: CPOE
   short: CPOE
-  axis: Completion % over expected
+  axis: Completion % over expected (pct pts)
   format: num1
   polarity: higher
   family: efficiency

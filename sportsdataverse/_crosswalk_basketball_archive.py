@@ -25,10 +25,10 @@ Matching, in order:
    on normalized name, tie-broken by jersey, with
    :func:`~sportsdataverse._common_crosswalk_basketball.fuzzy_match`. A name the
    two sources write in a different word order (ESPN "Yang Hansen", Stats "Hansen
-   Yang") pairs in a last tier when no other leftover on either side has those words. An
-   ESPN athlete the two sources name differently (ESPN "Ronald Murray", Stats "Flip Murray")
-   takes the Stats name from an alias table keyed by ESPN athlete id. The
-   per-game pairs are then voted into one row per ESPN athlete per team.
+   Yang") pairs in a last tier when no other leftover on either side has those words. The
+   per-game pairs are then voted into one row per ESPN athlete per team. Before any tier, a few NBA
+   players the two sources name differently (ESPN "Ronald Murray", Stats "Flip Murray") take one
+   shared key from an alias table keyed by ESPN and Stats player id, so they pair as ``exact_name``.
 
 Exhibition sides (All-Star, Rising Stars, ``TEAM SPOON``...) are dropped from the
 team and player crosswalks: they never play a franchise, so they fall outside the
@@ -89,18 +89,19 @@ _ROSTER_PAIR_FLOOR = 5
 
 _MATCH_KEYS = "game_id+team+name+jersey"
 
-# ESPN athletes whose stats.nba name no tier pairs (exact, Jaro-Winkler, word order), mapped to the
-# stats name's normalize_name() key. Keyed by ESPN athlete id, not name, so a namesake keeps their own key;
-# the key still pairs only inside a (game, team) block. Found in the 2002-2027 rebuild's unmatched list.
-_ESPN_NAME_ALIASES = {
-    "1713": "nene hilario",  # ESPN "Nene"
-    "1777": "flip murray",  # ESPN "Ronald Murray"
-    "2447": "vassilis spanoulis",  # ESPN "Vasileios Spanoulis"
-    "2450": "dj mbenga",  # ESPN "Didier Ilunga-Mbenga"
-    "6546": "gustavo ayon",  # ESPN "Gustavo Alfonso Ayon"
-    "6636": "viacheslav kravtsov",  # ESPN "Slava Kravtsov"
-    "2585629": "gigi datome",  # ESPN "Luigi Datome"
-    "4065836": "omari spellman",  # ESPN "Omari Rasulala Spellman"
+# NBA players ESPN and stats.nba name differently enough that no tier pairs them (exact, Jaro-Winkler,
+# word order). Each ESPN athlete id maps to the stats.nba player id and one shared name key, which both
+# sides take in place of their own name, so a stats.nba spelling that changes by season still pairs and
+# a namesake under another id keeps their own key. The pair still has to share a (game, team) block.
+_NBA_NAME_ALIASES = {
+    "1713": ("2403", "nene hilario"),  # ESPN "Nene"
+    "1777": ("2436", "flip murray"),  # ESPN "Ronald Murray"
+    "2447": ("2779", "vassilis spanoulis"),  # ESPN "Vasileios Spanoulis"
+    "2450": ("2788", "dj mbenga"),  # ESPN "Didier Ilunga-Mbenga"
+    "6546": ("202970", "gustavo ayon"),  # ESPN "Gustavo Alfonso Ayon"
+    "6636": ("203139", "viacheslav kravtsov"),  # ESPN "Slava Kravtsov"
+    "2585629": ("203540", "gigi datome"),  # ESPN "Luigi Datome"
+    "4065836": ("1629016", "omari spellman"),  # ESPN "Omari Rasulala Spellman"
 }
 
 
@@ -494,8 +495,11 @@ def _player_crosswalk(
     to_espn = pairs.select(f"{p}_team_id", "espn_team_id")
     block = pl.concat_str([pl.col("espn_game_id"), pl.col("espn_team_id").cast(pl.Utf8)], separator="|")
     left = espn.join(matched, on="espn_game_id", maintain_order="left").with_columns(block.alias("block"))
+    aliases = _NBA_NAME_ALIASES if league == "nba" else {}
+    espn_alias = {espn_id: key for espn_id, (_, key) in aliases.items()}
+    stats_alias = {stats_id: key for stats_id, key in aliases.values()}
     left_keys = [
-        _ESPN_NAME_ALIASES.get(aid) or normalize_name(name)
+        espn_alias.get(aid) or normalize_name(name)
         for aid, name in zip(left["espn_athlete_id"].to_list(), left["espn_full_name"].to_list(), strict=True)
     ]
     left = left.select(
@@ -511,7 +515,14 @@ def _player_crosswalk(
     right = right.select(
         block.alias("block"),
         pl.col(pid).alias("id"),
-        pl.Series("name_key", [normalize_name(v) for v in right[pname].to_list()], dtype=pl.Utf8),
+        pl.Series(
+            "name_key",
+            [
+                stats_alias.get(rid) or normalize_name(name)
+                for rid, name in zip(right[pid].to_list(), right[pname].to_list(), strict=True)
+            ],
+            dtype=pl.Utf8,
+        ),
         pl.col(pjersey).alias("jersey"),
     )
 

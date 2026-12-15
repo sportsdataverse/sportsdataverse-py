@@ -127,7 +127,7 @@ def test_resolve_splits_side_phase_and_suffix():
 
 
 def test_the_passing_table_columns_resolve():
-    """cfb.passing and nfl.passing carry these columns (comppct 0-1; nfl cpoe in percentage points)."""
+    """cfb.passing and nfl.passing carry comppct (0-1), passing_td and pass_int; only nfl.passing has cpoe (pct pts)."""
     got = {
         c: (resolve(c)["key"], resolve(c)["format"], resolve(c)["polarity"])
         for c in ("comppct", "cpoe", "passing_td", "pass_int_rank")

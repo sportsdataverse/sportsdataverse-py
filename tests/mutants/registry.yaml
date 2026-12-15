@@ -13745,6 +13745,7 @@
   note: >-
     A String id release would order "9" above "10", so the series id would name the teams in the
     other order. N6 of the #1361 review.
+
 # --- CFB adjusted EPA: one garbage-time rule for the fit and a team's own EPA (A3) ----------------
 - id: cfb-adjusted-epa-fit-margin-rule
   group: cfb-adjustment

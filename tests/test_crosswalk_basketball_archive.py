@@ -146,32 +146,43 @@ def test_name_written_in_the_other_order_matches() -> None:
     assert others["match_method"].unique().to_list() == ["exact_name"]
 
 
-@pytest.mark.parametrize(("espn_id", "matched"), [(1777, True), (1966, False)])
-def test_espn_name_alias_pairs_only_its_own_athlete(espn_id: int, matched: bool) -> None:
-    """ESPN "Ronald Murray" (1777) is Stats' "Flip Murray": no name tier pairs them, the alias does.
+def _rename(df: pl.DataFrame, id_col: str, old: object, new_id: object, name_col: str, name: str) -> pl.DataFrame:
+    hit = pl.col(id_col) == old
+    return df.with_columns(
+        pl.when(hit).then(pl.lit(new_id, dtype=df.schema[id_col])).otherwise(pl.col(id_col)).alias(id_col),
+        pl.when(hit).then(pl.lit(name)).otherwise(pl.col(name_col)).alias(name_col),
+    )
 
-    The alias is keyed by ESPN athlete id, so the same rename on another athlete stays unmatched.
-    """
+
+@pytest.mark.parametrize(
+    ("espn_id", "stats_name", "expected"),
+    [
+        (1777, "Flip Murray", ("2436", "exact_name")),
+        # stats.nba's spelling can change by season: the alias pairs by id, not by the stats name
+        (1777, "Murray Flip Jr", ("2436", "exact_name")),
+        # a namesake under another ESPN id takes no alias
+        (1966, "Flip Murray", (None, "unmatched")),
+    ],
+)
+def test_nba_name_alias_pairs_its_own_athlete(espn_id: int, stats_name: str, expected: tuple) -> None:
+    """ESPN "Ronald Murray" (1777) is Stats' "Flip Murray" (2436): no name tier pairs them, the alias does."""
     schedule, rosters = _espn("nba")
-    lebron = pl.col("athlete_id") == 1966
-    rosters = rosters.with_columns(
-        pl.when(lebron).then(pl.lit(espn_id, dtype=pl.Int32)).otherwise(pl.col("athlete_id")).alias("athlete_id"),
-        pl.when(lebron)
-        .then(pl.lit("Ronald Murray"))
-        .otherwise(pl.col("athlete_display_name"))
-        .alias("athlete_display_name"),
-    )
+    rosters = _rename(rosters, "athlete_id", 1966, espn_id, "athlete_display_name", "Ronald Murray")
     stats = read_stats_archive(F / "nba_stats" / "json", "nba", 2015)
-    stats["players"] = stats["players"].with_columns(
-        pl.when(pl.col("nba_player_id") == "2544")
-        .then(pl.lit("Flip Murray"))
-        .otherwise(pl.col("nba_player_name"))
-        .alias("nba_player_name")
-    )
+    stats["players"] = _rename(stats["players"], "nba_player_id", "2544", "2436", "nba_player_name", stats_name)
     player = build_archive_crosswalks("nba", 2015, schedule, rosters, stats)["player"]
     row = player.filter(pl.col("espn_athlete_id") == str(espn_id))
-    expected = [("2544", "exact_name")] if matched else [(None, "unmatched")]
-    assert row.select("nba_player_id", "match_method").rows() == expected
+    assert row.select("nba_player_id", "match_method").rows() == [expected]
+
+
+def test_nba_name_alias_is_not_applied_to_the_wnba() -> None:
+    """ESPN numbers WNBA athletes on their own: a WNBA player holding an NBA alias id still pairs by name."""
+    schedule, rosters = _espn("wnba")
+    rosters = _rename(rosters, "athlete_id", 125, 1777, "athlete_display_name", "Tamika Catchings")
+    stats = read_stats_archive(F / "wnba_stats" / "json", "wnba", 2015)
+    player = build_archive_crosswalks("wnba", 2015, schedule, rosters, stats)["player"]
+    row = player.filter(pl.col("espn_athlete_id") == "1777")
+    assert row.select("wnba_player_id", "match_method").rows() == [("100646", "exact_name")]
 
 
 def test_name_order_tier_needs_one_open_candidate_with_two_tokens() -> None:
