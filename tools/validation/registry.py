@@ -305,6 +305,19 @@ DATASETS["nfl_model_pbp"] = DatasetSpec(
     expected_constant_columns=("season",),
 )
 
+# Game on Paper's NFL team box (advBoxScore from the pbp), graded against ESPN's
+# official team box and nflverse team stats by ``boxscore_parity_nfl``. The
+# check reads adv_passing, adv_team_usage and team_box from the same root.
+DATASETS["nfl_espn_adv_team"] = DatasetSpec(
+    name="nfl_espn_adv_team",
+    domain="nfl",
+    parquet_glob="${SDV_VALIDATION_NFL_DATA_ROOT}/nfl/espn/adv_team/adv_team_*.parquet",
+    schema=load_schema("nfl_espn_adv_team"),
+    required_columns=("game_id", "pos_team_id"),
+    join_keys=("game_id", "pos_team_id"),
+    expected_constant_columns=("season",),
+)
+
 _CFB_SEASON_STAT_CONST = ("season", "division")
 
 DATASETS["cfb_passing"] = DatasetSpec(

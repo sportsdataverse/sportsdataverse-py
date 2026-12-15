@@ -28,6 +28,10 @@
 #                                  regressions and the glob auto-extends through
 #                                  model_pbp_2029.parquet.)
 #                   glob root    : $SDV_VALIDATION_NFL_DATA_ROOT/out/
+#   nfl_espn_adv_team : sportsdataverse/sportsdataverse-data @ espn_nfl_adv_team,
+#                   espn_nfl_adv_passing, espn_nfl_adv_team_usage, espn_nfl_team_box
+#                   asset pattern: <table>_202*.parquet  (recent seasons, as above)
+#                   glob root    : $SDV_VALIDATION_NFL_DATA_ROOT/nfl/espn/<table>/
 #
 # Triggers:
 #   * schedule        — every Monday at 12:00 UTC
@@ -219,6 +223,58 @@ jobs:
         run: echo '[]' > findings_nfl_model_pbp.json
 
       # -----------------------------------------------------------------------
+      # Dataset: nfl_espn_adv_team (Game on Paper's NFL team box)
+      # Releases: sportsdataverse/sportsdataverse-data @ espn_nfl_adv_team,
+      #           espn_nfl_adv_passing, espn_nfl_adv_team_usage, espn_nfl_team_box
+      # Glob root: $SDV_VALIDATION_NFL_DATA_ROOT/nfl/espn/<table>/
+      # boxscore_parity_nfl grades the adv tables against ESPN's official team
+      # box (and the committed nflverse oracle); all four tables are small
+      # (<1MB a season). Recent seasons only, as for nfl_model_pbp.
+      # -----------------------------------------------------------------------
+      - name: Download nfl_espn_adv_team parquet
+        id: dl_nfl_box
+        run: |
+          available=true
+          for table in adv_team adv_passing adv_team_usage team_box; do
+            dest="${SDV_VALIDATION_NFL_DATA_ROOT}/nfl/espn/${table}"
+            mkdir -p "$dest"
+            if ! gh release download "espn_nfl_${table}" \
+                -R sportsdataverse/sportsdataverse-data \
+                --pattern "${table}_202*.parquet" \
+                --dir "$dest" \
+                --clobber 2>&1 || ! ls "$dest"/${table}_202*.parquet >/dev/null 2>&1; then
+              echo "::notice::nfl_espn_adv_team — espn_nfl_${table} unavailable; skipping dataset"
+              available=false
+            fi
+          done
+          echo "available=${available}" >> "$GITHUB_OUTPUT"
+
+      - name: Run validation — nfl_espn_adv_team
+        id: validate_nfl_box
+        if: steps.dl_nfl_box.outputs.available == 'true'
+        run: |
+          set +e
+          uv run --frozen python -m tools.validation.cli run \
+            --dataset nfl_espn_adv_team \
+            --json > findings_nfl_espn_adv_team.json 2>validate_nfl_box.log
+          exit_code=$?
+          set -e
+          # Exit 1 with a valid array is the CLI's documented "ERROR findings";
+          # anything else without a valid array is a crash (see nfl_model_pbp).
+          if [ "${exit_code}" -ne 0 ] && ! jq -e 'type == "array"' findings_nfl_espn_adv_team.json >/dev/null 2>&1; then
+            log_tail=$(tail -c 500 validate_nfl_box.log 2>/dev/null || true)
+            jq -n --arg code "${exit_code}" --arg log "${log_tail}" \
+              '[{check: "run_error", severity: "error", domain: "nfl",
+                 dataset: "nfl_espn_adv_team", needs_judgment: false,
+                 message: ("nfl_espn_adv_team validation CLI exited " + $code + " without leaving valid findings JSON: " + $log)}]' \
+              > findings_nfl_espn_adv_team.json
+          fi
+
+      - name: Skip nfl_espn_adv_team (no data)
+        if: steps.dl_nfl_box.outputs.available != 'true'
+        run: echo '[]' > findings_nfl_espn_adv_team.json
+
+      # -----------------------------------------------------------------------
       # Aggregate findings and open/update the drift tracking issue
       # -----------------------------------------------------------------------
       - name: Aggregate findings and file drift issue
@@ -236,7 +292,7 @@ jobs:
             // (file missing / empty / truncated / non-JSON). In every such case
             // treat it as "no findings" and continue — never let a read or parse
             // failure abort the aggregation.
-            const datasets = ['cfb_model_pbp', 'nfl_model_pbp'];
+            const datasets = ['cfb_model_pbp', 'nfl_model_pbp', 'nfl_espn_adv_team'];
             const allFindings = {};
             let anyError = false;
             for (const ds of datasets) {

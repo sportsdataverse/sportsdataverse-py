@@ -1,0 +1,156 @@
+"""NFL team box parity graded on Game on Paper's displayed definitions.
+
+Synthetic adv / team-box parquet under a tmp data root keeps these fast and
+independent of the published data.
+"""
+
+from __future__ import annotations
+
+import json
+
+import polars as pl
+import pytest
+
+from sportsdataverse.validation.findings import CheckContext
+from tools.validation.checks import boxscore_parity_nfl as bpn
+
+GAME = {"season": 2024, "game_id": 1}
+
+
+def _ctx(**kw):
+    return CheckContext(domain="nfl", dataset=bpn.DATASET, schema={}, **kw)
+
+
+def _adv(**kw):
+    row = {
+        **GAME,
+        "season_type": 2,
+        "pos_team_id": 10,
+        "first_downs_created": 17,
+        "penalty_first_downs_created": 1,
+        "off_yards": 270,
+        "pass_yards": 162.0,
+        "rushes": 25,
+        "rush_yards": 124.0,
+        "penalties": 5,
+        "penalty_yards": 31,
+    }
+    return pl.DataFrame([row | kw])
+
+
+def _team_box(**kw):
+    row = {
+        **GAME,
+        "team_id": 10,
+        "team_abbreviation": "WSH",
+        "nflverse_game_id": "2024_01_WAS_BUF",
+        "firstDowns": "18",
+        "totalYards": "270",
+        "completionAttempts": "21/31",
+        "netPassingYards": "146",
+        "rushingAttempts": "25",
+        "rushingYards": "124",
+        "totalPenaltiesYards": "5-31",
+        "thirdDownEff": "7-13",
+    }
+    return pl.DataFrame([row | kw])
+
+
+@pytest.fixture
+def wired(tmp_path, monkeypatch):
+    """Point the check at adv tables and a team box under a tmp data root."""
+    espn = tmp_path / "nfl" / "espn"
+    monkeypatch.setenv("SDV_VALIDATION_NFL_DATA_ROOT", str(tmp_path))
+    monkeypatch.setattr(bpn, "_FLOOR_DIR", tmp_path / "floors")
+    monkeypatch.setattr(bpn, "_ORACLE_DIR", tmp_path / "oracles")
+
+    def _install(team_box: pl.DataFrame, floors: dict | None = None, nflverse: pl.DataFrame | None = None):
+        tables = {
+            "team_box": team_box,
+            "adv_passing": pl.DataFrame(
+                [{**GAME, "pos_team_id": 10, "Comp": c, "Att": a} for c, a in ((20, 30), (1, 1))]
+            ),
+            "adv_team_usage": pl.DataFrame(
+                [{**GAME, "pos_team_id": 10, "third_down_conversions": 7, "third_down_opportunities": 13}]
+            ),
+        }
+        for name, frame in tables.items():
+            (espn / name).mkdir(parents=True)
+            frame.write_parquet(espn / name / f"{name}_2024.parquet")
+        if floors is not None:
+            bpn._FLOOR_DIR.mkdir()
+            bpn.floor_path().write_text(json.dumps(floors), encoding="utf-8")
+        if nflverse is not None:
+            bpn._ORACLE_DIR.mkdir()
+            nflverse.write_parquet(bpn.oracle_path())
+
+    return _install
+
+
+def _nflverse(**kw):
+    row = {
+        "season": 2024,
+        "game_id": "2024_01_WAS_BUF",
+        "team": "WAS",
+        "completions": 21,
+        "attempts": 31,
+        "passing_yards": 162,
+        "sack_yards_lost": -16,
+        "carries": 25,
+        "rushing_yards": 124,
+        "penalties": 5,
+        "penalty_yards": 31,
+    }
+    return pl.DataFrame([row | kw])
+
+
+def _rates(adv, nflverse=None):
+    m = bpn.measure(bpn.gop_box(adv), bpn.espn_box([2024]), nflverse)
+    return {(r["reference"], r["stat"]): (r["exact_pct"], r["joined_pct"]) for r in m.to_dicts()}
+
+
+def test_displayed_definitions_against_espn(wired):
+    """GoP's gross pass yards miss ESPN's net figure; the rest match, ESPN strings parsed."""
+    wired(_team_box())
+    rates = _rates(_adv())
+    assert rates[("espn", "first_downs")] == (100.0, 100.0)  # 17 + 1 penalty first down
+    assert rates[("espn", "completions")] == (100.0, 100.0)  # passer rows summed
+    assert rates[("espn", "pass_attempts")] == (100.0, 100.0)  # 30 + 1 attempts
+    assert rates[("espn", "pass_yards")] == (0.0, 100.0)  # gross 162 vs net 146
+    assert rates[("espn", "third_down_opportunities")] == (100.0, 100.0)
+    assert rates[("espn", "penalty_yards")] == (100.0, 100.0)
+
+
+def test_nflverse_joins_on_its_own_abbreviation(wired):
+    """ESPN's WSH is nflverse's WAS; nflverse total yards are net of sacks."""
+    wired(_team_box(), nflverse=_nflverse())
+    rates = _rates(_adv(), pl.read_parquet(bpn.oracle_path()))
+    assert rates[("nflverse", "pass_yards")] == (100.0, 100.0)  # both gross
+    assert rates[("nflverse", "total_yards")] == (100.0, 100.0)  # 162 + 124 - 16
+    assert ("nflverse", "first_downs") not in rates
+
+
+def test_unjoined_team_games_lower_the_joined_rate(wired):
+    wired(_team_box(team_id=11))
+    rates = _rates(_adv())
+    assert rates[("espn", "rushes")][1] == 0.0
+
+
+def test_regression_below_floor_is_reported(wired):
+    floors = {"exact": {"espn": {"rush_yards": {"2024": 100.0}}}, "joined": {}}
+    wired(_team_box(rushingYards="130"), floors=floors)
+    findings = bpn.run(bpn.DATASET, _adv(), _ctx())
+    assert [(f.locator["stat"], f.locator["metric"]) for f in findings] == [("rush_yards", "exact")]
+
+
+def test_holding_floors_and_other_datasets_produce_nothing(wired):
+    floors = {"exact": {"espn": {"rush_yards": {"2024": 100.0}}}, "joined": {"espn": {"rush_yards": {"2024": 100.0}}}}
+    wired(_team_box(), floors=floors)
+    assert bpn.run(bpn.DATASET, _adv(), _ctx()) == []
+    assert bpn.run("nfl_model_pbp", _adv(rush_yards=0.0), _ctx()) == []
+
+
+def test_committed_floors_cover_espn_and_nflverse():
+    floors = json.loads(bpn.floor_path().read_text(encoding="utf-8"))
+    assert set(floors["exact"]) == {"espn", "nflverse"}
+    assert floors["exact"]["espn"]["rush_yards"]["2025"] > 0
