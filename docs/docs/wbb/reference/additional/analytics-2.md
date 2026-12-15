@@ -708,10 +708,10 @@ Per `(season, game_id, team_id, player_id)`: the `all`, `period` (with `on_floor
 | `game_id` | String | stats.ncaa.org contest id. |
 | `team_id` | Int64 | ESPN team id; a non-D1 team has none and gets no rows. |
 | `player_id` | String | stats.ncaa.org player id. |
-| `family` | String | Split family: all (the game), period (one row per period he played) or garbage (garbage time in and out). |
-| `split` | String | The split: all; p1, p2, ... for a period (periods past regulation are the overtimes); garbage_time or not_garbage_time (his box with garbage time removed). |
+| `family` | String | Split family: all (the game), period (one row per period they played) or garbage (garbage time in and out). |
+| `split` | String | The split: all; p1, p2, ... for a period (periods past regulation are the overtimes); garbage_time or not_garbage_time (their box with garbage time removed). |
 | `period` | Int64 | The period of a period row; null on the other families. |
-| `seconds` | Float64 | Game-clock seconds he was on the floor in the split (an action's clock goes to the lineup at it). |
+| `seconds` | Float64 | Game-clock seconds they were on the floor in the split (an action's clock goes to the lineup at it). |
 | `minutes` | Float64 | Game-clock minutes on the floor in the split (seconds / 60). |
 | `points` | Int64 | Points the player scored: 2 or 3 per made field goal and 1 per made free throw. |
 | `fgm` | Int64 | Field goals made. |
@@ -723,12 +723,12 @@ Per `(season, game_id, team_id, player_id)`: the `all`, `period` (with `on_floor
 | `oreb` | Int64 | Offensive rebounds (a team rebound is no player's). |
 | `dreb` | Int64 | Defensive rebounds (a team rebound is no player's). |
 | `reb` | Int64 | Total rebounds: oreb + dreb. |
-| `ast` | Int64 | Assists: made field goals the play-by-play credits him as the passer on. |
-| `stl` | Int64 | Steals he is credited with. |
-| `blk` | Int64 | Shots he blocked. |
+| `ast` | Int64 | Assists: made field goals the play-by-play credits them as the passer on. |
+| `stl` | Int64 | Steals they are credited with. |
+| `blk` | Int64 | Shots they blocked. |
 | `tov` | Int64 | Turnovers (a team turnover is no player's). |
 | `pf` | Int64 | Personal fouls (technicals are not counted). |
-| `on_floor_at_end` | Boolean | On a period row, whether he was in his side's lineup at the period's last action; null on the other families. |
+| `on_floor_at_end` | Boolean | On a period row, whether they were in their side's lineup at the period's last action; null on the other families. |
 
 **Example**
 
@@ -811,10 +811,10 @@ One row per `(season, game_id, team_id, player_id, stint_number)`: `opp_team_id`
 | `team_id` | Int64 | ESPN team id; a non-D1 team has none and gets no rows. |
 | `opp_team_id` | Int64 | The opponent's ESPN team id (null for a non-D1 opponent). |
 | `player_id` | String | stats.ncaa.org player id. |
-| `stint_number` | Int64 | The stint's place among the player's stints in the game, from 1 in game order. A stint is a run of consecutive actions of one period with him on the floor. |
+| `stint_number` | Int64 | The stint's place among the player's stints in the game, from 1 in game order. A stint is a run of consecutive actions of one period with them on the floor. |
 | `period` | Int64 | Period of the stint (a stint never spans a period end). |
-| `clock_in` | Float64 | Period clock (seconds left) when the stint began: the clock at the action before his first. |
-| `clock_out` | Float64 | Period clock (seconds left) when the stint ended: the clock at his last action. |
+| `clock_in` | Float64 | Period clock (seconds left) when the stint began: the clock at the action before their first. |
+| `clock_out` | Float64 | Period clock (seconds left) when the stint ended: the clock at their last action. |
 | `seconds` | Float64 | Game-clock seconds of the stint: the clock that ran into each of its actions. |
 | `minutes` | Float64 | Game-clock minutes of the stint (seconds / 60). |
 | `poss` | Int64 | Offensive possessions that started during the stint (each counted on the lineup at the action that starts it). |
@@ -822,21 +822,21 @@ One row per `(season, game_id, team_id, player_id, stint_number)`: `opp_team_id`
 | `pts` | Int64 | The team's points during the stint, each scoring action credited to the lineup at that action (a free throw to the lineup at the last foul). |
 | `opp_pts` | Int64 | The opponent's points during the stint, credited as pts is. |
 | `plus_minus` | Int64 | The stint's +/-: pts - opp_pts. |
-| `points` | Int64 | Points the player scored: 2 or 3 per made field goal and 1 per made free throw, his own, on the stint's actions. |
-| `fgm` | Int64 | Field goals made, his own, on the stint's actions. |
-| `fga` | Int64 | Field goals attempted, his own, on the stint's actions. |
-| `fg3m` | Int64 | Three-pointers made, his own, on the stint's actions. |
-| `fg3a` | Int64 | Three-pointers attempted, his own, on the stint's actions. |
-| `ftm` | Int64 | Free throws made, his own, on the stint's actions. |
-| `fta` | Int64 | Free throws attempted, his own, on the stint's actions. |
-| `oreb` | Int64 | Offensive rebounds (a team rebound is no player's), his own, on the stint's actions. |
-| `dreb` | Int64 | Defensive rebounds (a team rebound is no player's), his own, on the stint's actions. |
+| `points` | Int64 | Points the player scored: 2 or 3 per made field goal and 1 per made free throw, their own, on the stint's actions. |
+| `fgm` | Int64 | Field goals made, their own, on the stint's actions. |
+| `fga` | Int64 | Field goals attempted, their own, on the stint's actions. |
+| `fg3m` | Int64 | Three-pointers made, their own, on the stint's actions. |
+| `fg3a` | Int64 | Three-pointers attempted, their own, on the stint's actions. |
+| `ftm` | Int64 | Free throws made, their own, on the stint's actions. |
+| `fta` | Int64 | Free throws attempted, their own, on the stint's actions. |
+| `oreb` | Int64 | Offensive rebounds (a team rebound is no player's), their own, on the stint's actions. |
+| `dreb` | Int64 | Defensive rebounds (a team rebound is no player's), their own, on the stint's actions. |
 | `reb` | Int64 | Total rebounds in the stint: oreb + dreb. |
-| `ast` | Int64 | Assists: made field goals the play-by-play credits him as the passer on, his own, on the stint's actions. |
-| `stl` | Int64 | Steals, his own, on the stint's actions. |
-| `blk` | Int64 | Blocked shots, his own, on the stint's actions. |
-| `tov` | Int64 | Turnovers (a team turnover is no player's), his own, on the stint's actions. |
-| `pf` | Int64 | Personal fouls (technicals are not counted), his own, on the stint's actions. |
+| `ast` | Int64 | Assists: made field goals the play-by-play credits them as the passer on, their own, on the stint's actions. |
+| `stl` | Int64 | Steals, their own, on the stint's actions. |
+| `blk` | Int64 | Blocked shots, their own, on the stint's actions. |
+| `tov` | Int64 | Turnovers (a team turnover is no player's), their own, on the stint's actions. |
+| `pf` | Int64 | Personal fouls (technicals are not counted), their own, on the stint's actions. |
 
 **Example**
 

@@ -179,7 +179,7 @@ LEGACY (premium.pff.com cookie auth; prefer the pff_api_* Developer API wrappers
 | `draft_season` | Float64 | Draft class (year) of the player. |
 | `team_name` | String | Team name/abbreviation the player is credited to for the range. |
 | `grades_pass` | Float64 | PFF passing grade (0-100). |
-| `hit_as_threw` | Float64 | Plays where the quarterback was hit as he threw. |
+| `hit_as_threw` | Float64 | Plays where the quarterback was hit as they threw. |
 | `first_downs` | Float64 | Passing first downs. |
 | `jersey_number` | String | Jersey number (string; zero-padded, e.g. "09"). |
 | `sack_percent` | Float64 | Sack rate (sacks per dropback). |

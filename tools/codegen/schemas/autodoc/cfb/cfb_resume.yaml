@@ -19,7 +19,7 @@ columns:
 - name: game_control
   type: double
   description: ''
-- name: wab
+- name: wins_above_fixed_rating
   type: double
   description: ''
 - name: sos_top5_past
@@ -89,5 +89,8 @@ columns:
   type: double
   description: ''
 - name: capped_margin_net_fbs
+  type: double
+  description: ''
+- name: wab
   type: double
   description: ''

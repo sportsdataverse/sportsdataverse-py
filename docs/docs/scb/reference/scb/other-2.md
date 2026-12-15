@@ -44,7 +44,7 @@ Single-game records: the season's and the all-time ones, one row per record.
 | `all_time_order_id` | Int64 | Sort order on the all-time list; null when not on it. |
 | `value` | Float64 | The record value. A STRING in /records/per-game ('52'); a number in /records/season-averages. |
 | `ratio` | Float64 | [made, attempted] as strings, on percentage records only; null otherwise. |
-| `season_player_id` | String | Season-player id: one player's engagement with one club (kept across seasons while he stays, new after a move; see README). Joins to box-score `seasonPlayer.id`, action `seasonPlayerId` and /season-players/{seasonPlayerId}. |
+| `season_player_id` | String | Season-player id: one player's engagement with one club (kept across seasons while they stay, new after a move; see README). Joins to box-score `seasonPlayer.id`, action `seasonPlayerId` and /season-players/{seasonPlayerId}. |
 | `real_player_id` | Int64 | Global person id: the same across clubs and seasons. Joins to `realPlayerId` everywhere. |
 | `first_name` | String | Player's given name. |
 | `last_name` | String | Player's family name. |
@@ -97,7 +97,7 @@ All-time season-average records (points, rebounds, assists, ...), one row per re
 | `order_id` | Int64 | Sort order within the list. |
 | `value` | Float64 | The record value. A STRING in /records/per-game ('52'); a number in /records/season-averages. |
 | `ratio` | Float64 | [made, attempted] as strings, on percentage records only; null otherwise. |
-| `season_player_id` | String | Season-player id: one player's engagement with one club (kept across seasons while he stays, new after a move; see README). Joins to box-score `seasonPlayer.id`, action `seasonPlayerId` and /season-players/{seasonPlayerId}. |
+| `season_player_id` | String | Season-player id: one player's engagement with one club (kept across seasons while they stay, new after a move; see README). Joins to box-score `seasonPlayer.id`, action `seasonPlayerId` and /season-players/{seasonPlayerId}. |
 | `real_player_id` | Int64 | Global person id: the same across clubs and seasons. Joins to `realPlayerId` everywhere. |
 | `first_name` | String | Player's given name. |
 | `last_name` | String | Player's family name. |

@@ -87,8 +87,16 @@ def test_game_control_rises_with_blowout_margins(monkeypatch: pytest.MonkeyPatch
 def test_sos_rank_and_schema(monkeypatch: pytest.MonkeyPatch) -> None:
     """Output carries the documented columns + a dense SoS rank."""
     out = _run(monkeypatch)
-    assert out.columns[:7] == ["season", "team_id", "sos", "sos_rank", "quality_wins", "game_control", "wab"]
-    assert out.columns[7:] == _mod._RESUME_COLUMNS[7:]  # the reference-team columns follow wab
+    assert out.columns[:7] == [
+        "season",
+        "team_id",
+        "sos",
+        "sos_rank",
+        "quality_wins",
+        "game_control",
+        "wins_above_fixed_rating",
+    ]
+    assert out.columns[7:] == _mod._RESUME_COLUMNS[7:]  # the reference-team columns follow it
     assert out.schema["team_id"] == pl.Utf8
     assert out["sos_rank"].min() == 1
 
@@ -127,7 +135,7 @@ def test_wab_positive_when_beating_strong_schedule(monkeypatch: pytest.MonkeyPat
     """T (bubble-average) went 3-1 beating strong A/B -- a bubble team wins fewer of
     those games, so WAB > 0."""
     out = _run(monkeypatch)
-    assert out.filter(pl.col("team_id") == "T").row(0, named=True)["wab"] > 0.0
+    assert out.filter(pl.col("team_id") == "T").row(0, named=True)["wins_above_fixed_rating"] > 0.0
 
 
 def test_wab_negative_when_losing_easy_schedule(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -146,14 +154,17 @@ def test_wab_negative_when_losing_easy_schedule(monkeypatch: pytest.MonkeyPatch)
         }
     )
     out = _run(monkeypatch, ratings=ratings, schedule=schedule)
-    assert out.filter(pl.col("team_id") == "L").row(0, named=True)["wab"] < 0.0
+    assert out.filter(pl.col("team_id") == "L").row(0, named=True)["wins_above_fixed_rating"] < 0.0
 
 
 def test_wab_in_schema(monkeypatch: pytest.MonkeyPatch) -> None:
-    """WAB closes the original résumé block; the reference-team columns follow it, then the D4-D7 columns."""
+    """wins_above_fixed_rating closes the original résumé block; the reference-team columns follow it, then the D4-D7
+    columns, then the deprecated ``wab`` alias (ACC-0110)."""
     out = _run(monkeypatch)
-    assert out.columns[6] == "wab"
-    assert out.columns[-7:] == [
+    assert out.columns[6] == "wins_above_fixed_rating"
+    assert out.columns[-1] == "wab"
+    assert out["wab"].equals(out["wins_above_fixed_rating"])
+    assert out.columns[-8:-1] == [
         "wins_above_bubble",
         "win_quality",
         "loss_quality",
@@ -162,4 +173,5 @@ def test_wab_in_schema(monkeypatch: pytest.MonkeyPatch) -> None:
         "capped_margin_net",
         "capped_margin_net_fbs",
     ]
+    assert out.schema["wins_above_fixed_rating"] == pl.Float64
     assert out.schema["wab"] == pl.Float64

@@ -503,14 +503,14 @@ def helper_nba_pbp_features(game_id, pbp_txt, init):
             # collapses the resulting Series-of-length-1 to a scalar so
             # polars 1.x doesn't refuse to broadcast it across the
             # per-play DataFrame. Same shape fix as cfb_pbp / nfl_pbp.
-            gameSpread=pl.lit(init["gameSpread"], dtype=pl.Float64).abs(),
+            gameSpread=pl.lit(init["gameSpread"], dtype=pl.Float64),  # ESPN home line, negative = home favored
             homeFavorite=pl.lit(init["homeFavorite"], dtype=pl.Boolean),
             gameSpreadAvailable=pl.lit(init["gameSpreadAvailable"]),
         )
         .with_columns(
             homeTeamSpread=pl.when(pl.col("homeFavorite") == True)
-            .then(pl.col("gameSpread"))
-            .otherwise(-1 * pl.col("gameSpread")),
+            .then(pl.col("gameSpread").abs())
+            .otherwise(-1 * pl.col("gameSpread").abs()),
         )
         .with_columns(
             pl.col("period.number").cast(pl.Int32).alias("period.number"),
