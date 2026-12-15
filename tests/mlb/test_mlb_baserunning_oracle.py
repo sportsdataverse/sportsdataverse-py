@@ -97,3 +97,19 @@ def test_baserunning_output_is_sorted_with_a_runner_id_tiebreak():
     pitches = pl.read_parquet(f"{FIXTURE_DIR}/pitches_2024-06.parquet")
     out = mlb_baserunning_value(pitches, pl.read_parquet(f"{FIXTURE_DIR}/lb_sprint_speed_2024.parquet"))
     assert out.equals(out.sort(["baserunning_runs", "runner_id"], descending=[True, False]))
+
+
+def test_baserunning_board_edge_cases():
+    """Round-2 review: empty board, null ids, fractional Decimal ids and a pandas board."""
+    import pytest
+
+    pitches = pl.read_parquet(f"{FIXTURE_DIR}/pitches_2024-06.parquet")
+    board = pl.read_parquet(f"{FIXTURE_DIR}/lb_sprint_speed_2024.parquet")
+    expected = mlb_baserunning_value(pitches, board)
+    with pytest.raises(ValueError, match="sprint_speed is empty"):
+        mlb_baserunning_value(pitches, board.head(0))
+    with_nulls = pl.concat([board, board.head(2).with_columns(pl.lit(None, dtype=pl.String).alias("player_id"))])
+    assert mlb_baserunning_value(pitches, with_nulls).equals(expected)  # null ids dropped, not "duplicates"
+    with pytest.raises(ValueError, match="ids must be integers or text"):
+        mlb_baserunning_value(pitches, board.with_columns(pl.col("player_id").cast(pl.Int64).cast(pl.Decimal(12, 1))))
+    assert mlb_baserunning_value(pitches, board.to_pandas()).equals(expected)

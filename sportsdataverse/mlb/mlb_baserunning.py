@@ -157,9 +157,12 @@ def _sprint_speed_by_runner(sprint_speed: "pl.DataFrame") -> "pl.DataFrame":
         raise ValueError(
             f"sprint_speed needs a runner_id or player_id column and sprint_speed; got {sprint_speed.columns}"
         )
+    if sprint_speed.height == 0:
+        raise ValueError("sprint_speed is empty; pass the leaderboard for the pitches' season")
     dtype = sprint_speed.schema[key]
-    if dtype.is_float():
+    if dtype.is_float() or (isinstance(dtype, pl.Decimal) and (dtype.scale or 0) > 0):
         raise ValueError(f"sprint_speed.{key} is {dtype}; ids must be integers or text")
+    sprint_speed = sprint_speed.filter(pl.col(key).is_not_null())  # a row with no id can't match a runner
     digits = pl.col(key).str.strip_chars() if dtype == pl.Utf8 else pl.col(key)
     try:
         out = sprint_speed.select(digits.cast(pl.Int64, strict=True).cast(pl.Utf8).alias("runner_id"), "sprint_speed")
@@ -194,8 +197,10 @@ def mlb_baserunning_value(
             oracle for MiLB.
         sprint_speed: A
             :func:`sportsdataverse.mlb.mlb_statcast.mlb_statcast_leaderboard_sprint_speed`
-            frame as returned: its ``player_id`` (integer or text) is the runner's MLBAM id. A frame that
-            already has ``runner_id`` is used as is. Plus ``sprint_speed`` (ft/sec).
+            frame as returned, polars or pandas: its ``player_id`` (integer or text) is the runner's MLBAM
+            id; a ``runner_id`` column, if present, is used instead. Either way the ids are normalized
+            to their digits and checked (non-numeric, fractional or duplicate ids raise; rows with no id
+            are dropped). Plus ``sprint_speed`` (ft/sec). An empty frame raises.
         speed_bin: Bin width (ft/sec) for the sprint-speed bucket. Defaults
             to ``1.0``.
         return_as_pandas: Return a pandas DataFrame instead of polars.
@@ -222,6 +227,10 @@ def mlb_baserunning_value(
 
         .. _baseballr: https://baseballr.sportsdataverse.org
     """
+    if type(events).__module__.split(".")[0] == "pandas":
+        events = pl.from_pandas(events)
+    if type(sprint_speed).__module__.split(".")[0] == "pandas":
+        sprint_speed = pl.from_pandas(sprint_speed)
     opps = advancement_opportunities(events)
     if opps.height == 0:
         out = pl.DataFrame(schema=_VALUE_SCHEMA)
