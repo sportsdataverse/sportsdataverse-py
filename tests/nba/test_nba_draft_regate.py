@@ -112,7 +112,13 @@ def test_artifacts_carry_the_results_file_and_the_override(label: str) -> None:
     assert iv["q"] == rec["interval_q"] and iv["bands"] == [[1, 14], [15, 30], [31, 60]] and iv["nominal"] == 0.8
     assert iv["holdout_gates"] == rec["holdout_gates"] and iv["holdout_gates"]["level"] is False
     assert iv["holdout_coverage80"] == rec["holdout"]["coverage80"]
-    assert art["regate"]["override"] == OVERRIDE and OVERRIDE["owner_words"] == "Ship the intervals anyway"
+    ov = art["regate"]["override"]
+    assert ov["decisions"] == OVERRIDE["decisions"]
+    assert [(d["date"], d["owner_words"]) for d in ov["decisions"]] == [
+        ("2026-12-15T20:56Z", "Ship the intervals anyway"),
+        ("2026-12-15T23:03Z", "Accept both"),
+    ]
+    assert any(f"{rec['holdout']['relative_bias']:.3f}" in c for c in ov["changes"])
     assert art["regate"]["verdict"].startswith("FAIL")
 
 
@@ -146,3 +152,75 @@ def test_reserve_stays_unscored() -> None:
             cap.reserve_guard(first, last)
     cap.reserve_guard(2020, 2022)  # the diagnostic window is not the reserve
     assert not (rg.FIXTURES / "post_2024_2025.parquet").exists(), "the reserve was captured despite the failure"
+
+
+def test_soph_rescale_is_recorded_against_the_old_curve(corpus: pl.DataFrame, holdout: pl.DataFrame) -> None:
+    """proj_soph_value is the pooled 2003-2015 curve times the recorded scale; the old curve's bias is recomputed."""
+    iv = _load_rookie_artifact()["intervals"]["soph_value"]
+    old, new = iv["replaced_pooled_curve"], _load_rookie_artifact()["curves"]["soph_value"]
+    assert iv["design"] == "recent" and old["gated"] is False
+    assert new["coef"] == pytest.approx([c * old["scale"] for c in old["curve"]["coef"]], rel=1e-5)
+    pick, y = holdout["overall_pick"].to_numpy(), holdout["soph_value"].to_numpy()
+    assert (apply_curve(old["curve"], pick) - y).mean() / y.mean() == pytest.approx(
+        old["holdout_relative_bias"], abs=1e-4
+    )
+
+
+def test_every_real_pick_gets_an_interval(corpus: pl.DataFrame) -> None:
+    """Every pick of every 2003-2019 class (real draft rows): no null bound, p10 <= point <= p90."""
+    frame = corpus.select("player_id", "draft_year", "overall_pick", "player_name")
+    d = score_draft(frame.with_columns(pl.lit("x").alias("organization")), _load_artifact())
+    r = score_rookie(frame, _load_rookie_artifact())
+    for out, col in ((d, "proj_value_4y"), (r, "proj_rookie_value"), (r, "proj_soph_value")):
+        assert out.height == corpus.height
+        assert sum(out.select(pl.col(col, f"{col}_p10", f"{col}_p90").null_count()).row(0)) == 0
+        assert ((out[f"{col}_p10"] <= out[col]) & (out[col] <= out[f"{col}_p90"])).all(), col
+
+
+def _doc_texts() -> dict[str, str]:
+    import yaml
+
+    from sportsdataverse.nba.nba_draft_model import nba_draft_model
+    from sportsdataverse.nba.nba_rookie_projection import nba_rookie_projection
+
+    desc = yaml.safe_load(Path("tools/codegen/manual_column_descriptions.yaml").read_text(encoding="utf-8"))
+    prereg = Path(rg.PREREG).read_text(encoding="utf-8").partition("## Appended")[2]
+    ledger = json.loads(Path("tools/models/model_ledger.json").read_text(encoding="utf-8"))
+    rows = [r for r in ledger["models"] if r["league"] == "nba" and r["model"] in ("draft_value", "rookie_projection")]
+    return {
+        "nba_draft_model": nba_draft_model.__doc__ or "",
+        "nba_rookie_projection": nba_rookie_projection.__doc__ or "",
+        "descriptions": json.dumps([desc["nba_draft_model"], desc["nba_rookie_projection"]]),
+        "preregistration": prereg,
+        "ledger": json.dumps([r["gaps"] for r in rows]),
+        "artifacts": json.dumps([_load_artifact()["regate"], _load_rookie_artifact()["regate"]]),
+    }
+
+
+def test_doc_numbers_match_the_results_file() -> None:
+    """No hand-typed number can drift: every signed bias and every 'NN% low' in the docs is a recorded value."""
+    import re
+
+    labels, rk = RESULTS["labels"], _load_rookie_artifact()["intervals"]["soph_value"]["replaced_pooled_curve"]
+    diag = labels["value_4y"]["diagnostic_2020_2022"]["relative_bias"]
+    biases = [labels[t]["holdout"]["relative_bias"] for t in ("value_4y", "rookie_value", "soph_value")]
+    signed = {f"{b:.3f}" for b in [*biases, diag, rk["holdout_relative_bias"]]} | {f"{diag:.4f}"}
+    unsigned = {f"{labels[t]['holdout'][k]:.3f}" for t in SHIPPED for k in ("mae_ratio", "coverage80")}
+    pct = {str(round(-b * 100)) for b in [*biases, diag]}
+    for name, text in _doc_texts().items():
+        for tok in re.findall(r"-0\.\d{3,4}", text):
+            assert tok in signed, f"{name}: {tok} is not a recorded bias"
+        for tok in re.findall(r"(?<![-\d.])0\.(?:9|7|8)\d{2}(?!\d)", text):
+            assert f"0.{tok[2:]}" in unsigned | {"0.800"}, f"{name}: {tok} is not a recorded MAE ratio / coverage"
+        for tok in re.findall(r"(\d+)% low", text):
+            assert tok in pct, f"{name}: {tok}% low is not a recorded bias"
+        for tok in re.findall(r"1\.04\d+", text):
+            assert tok == f"{rk['scale']:.4f}", f"{name}: scale {tok}"
+    docs = _doc_texts()
+    assert f"{diag:.3f}" in docs["nba_draft_model"] and "42% low" in docs["nba_draft_model"]
+    assert (
+        f"{rk['scale']:.4f}" in docs["nba_rookie_projection"]
+        and f"{rk['holdout_relative_bias']:.3f}" in docs["descriptions"]
+    )
+    for d in ("preregistration", "artifacts"):
+        assert "Accept both" in docs[d] and "Ship the intervals anyway" in docs[d], d

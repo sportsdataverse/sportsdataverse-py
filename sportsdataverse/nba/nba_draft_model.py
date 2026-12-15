@@ -110,11 +110,14 @@ def _interval_cols(art: dict, target: str, pick: pl.Expr, name: str) -> list[pl.
     """
     point = _apply_pick_curve(art["curves"][target], pick)
     iv = art["intervals"][target]
-    lo, hi = pl.lit(None, dtype=pl.Float64), pl.lit(None, dtype=pl.Float64)
-    for (first, last), (q10, q90) in reversed(list(zip(iv["bands"], iv["q"], strict=True))):
-        in_band = pick.is_between(first, last)
-        lo = pl.when(in_band).then(point + q10).otherwise(lo)
-        hi = pl.when(in_band).then(point + q90).otherwise(hi)
+    # the first band's quantiles apply below its upper edge and the last band's to every later pick
+    # (no class since 1996 has a pick past 60), so every pick of a class gets an interval
+    q10, q90 = iv["q"][0]
+    lo, hi = point + q10, point + q90
+    for (first, _), (q10, q90) in zip(iv["bands"][1:], iv["q"][1:], strict=True):
+        later = pick >= first
+        lo = pl.when(later).then(point + q10).otherwise(lo)
+        hi = pl.when(later).then(point + q90).otherwise(hi)
     return [point.alias(name), lo.alias(f"{name}_p10"), hi.alias(f"{name}_p90")]
 
 
@@ -255,11 +258,12 @@ def nba_draft_model(
     ``proj_value_4y`` is the same kind of curve on a fixed horizon: box value over the four seasons
     after the draft (the rookie-scale window), with an 80% interval ``proj_value_4y_p10`` /
     ``proj_value_4y_p90``. **Read the values as ranks.** In the pre-registered re-gate
-    (``tools/models/nba_draft/REGATE_PREREGISTRATION.md``) the curve's level ran about 30% low
-    against the 2016-2019 outcomes (mean bias -28%, outside the +/-15% gate), most likely because
-    the box-value label inflates with the era. Interval coverage held (78% of 2016-2019 picks inside
-    the 80% interval), but around that low center. The level gate FAILED; the owner shipped the
-    intervals anyway (2026-12-15).
+    (``tools/models/nba_draft/REGATE_PREREGISTRATION.md``) the curve ran 28% low on the 2016-2019
+    classes (mean bias -0.284, outside the +/-15% gate) and 42% low on 2020-2022 (-0.424, a
+    diagnostic), so recent classes likely run lower still. The likely cause is that the
+    box-value label inflates with the era. Interval coverage held on 2016-2019 (0.783 inside the
+    80% interval), but around that low center. The level gate FAILED; the owner shipped the column
+    and its interval anyway (2026-12-15: "Ship the intervals anyway", then "Accept both").
 
     Args:
         draft_year: A draft year (e.g. ``2019``) or a list of years.

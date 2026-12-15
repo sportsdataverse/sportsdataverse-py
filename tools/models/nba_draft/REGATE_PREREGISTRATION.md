@@ -138,13 +138,24 @@ the rest, on the 2016-2019 holdout (n = 240).
 | `rookie_value` | **-0.350 FAIL** | tie, pass | 0.970 pass | 0.800 pass |
 | `soph_value` | **-0.270 FAIL** | tie, pass | 0.943 pass | 0.800 pass |
 
-Under the ship rule above, nothing would ship. **Owner override, 2026-12-15 20:56Z: "Ship the
-intervals anyway".** The interval columns ship on `nba_draft_model` (`proj_value_4y` and its
-`_p10` / `_p90`) and `nba_rookie_projection` (`proj_rookie_value_*`, `proj_soph_value_*`). The
-gates, thresholds and FAIL verdict stand as recorded; nothing is relabeled a pass, and the ledger
-status stays `baseline_tied`. The curves' level runs about 30% low against 2016-2019 outcomes, most
-likely from era inflation of the box-value label, so the values are best read as ranks; coverage
-held, but around that low center. `proj_soph_value` now uses the selected `recent` curve, so its
-interval sits around the curve it was validated with. The override does not unlock the 2024-2025
-reserve: it stays unscored. The 2020-2022 `value_4y` level is spent (diagnostic bias -0.424), so the
-next fresh `value_4y` window is the 2023 class, once its fourth season ends.
+The 2020-2022 `value_4y` diagnostic (reported, never gated) ran 42% low: bias -0.424.
+
+Under the ship rule above, nothing would ship. The owner overrode it twice:
+
+1. **2026-12-15 20:56Z, "Ship the intervals anyway"**: the 80% interval columns ship on
+   `nba_draft_model` (`proj_value_4y_p10` / `_p90`) and `nba_rookie_projection`
+   (`proj_rookie_value_p10` / `_p90`, `proj_soph_value_p10` / `_p90`).
+2. **2026-12-15 23:03Z, "Accept both"**: the two point-level changes those intervals need also ship.
+   - (a) The new point column `proj_value_4y`, whose level FAILED (bias -0.284; -0.424 on the
+     2020-2022 diagnostic).
+   - (b) `proj_soph_value` moves to the selected `recent` curve, the 2003-2015 fit times 1.0468
+     (rank unchanged). The rescaled curve's bias is -0.270; the old curve's was -0.303, never gated.
+
+The gates, thresholds and FAIL verdict stand as recorded. Nothing is relabeled a pass, and the
+ledger status stays `baseline_tied`. The levels run low (28%, 35% and 27% on 2016-2019; 42% for
+`value_4y` on 2020-2022), most likely from era inflation of the box-value label, so read the values
+as ranks. Coverage held, but around that low center. The 95% intervals in the results are percentile
+bootstraps over 4 classes: reported, never gated.
+
+The overrides do not unlock the 2024-2025 reserve: it stays unscored. The 2020-2022 `value_4y`
+level is spent, so the next fresh `value_4y` window is the 2023 class, once its fourth season ends.

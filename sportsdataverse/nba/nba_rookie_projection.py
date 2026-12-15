@@ -103,19 +103,22 @@ def nba_rookie_projection(
       pick stashed or injured in year one is labeled from his first season
       on the floor; ``proj_avail_pct`` is still for ``draft_year + 1``).
     - ``proj_soph_value``: box value of the second season played. Its curve is the 2003-2015 fit
-      rescaled to the 2011-2015 classes' mean, the level design the re-gate picked on training
-      classes only.
+      times 1.0468 (the 2011-2015 classes' mean), the level design the re-gate picked on training
+      classes only; rank is unchanged.
     - ``proj_rookie_min``: minutes in the first season played.
     - ``*_p10`` / ``*_p90``: an 80% interval around ``proj_rookie_value`` and ``proj_soph_value``,
       from the 10th / 90th percentile of the training residuals in the pick's band (1-14, 15-30,
       31-60).
 
     **Read the values as ranks.** In the pre-registered re-gate
-    (``tools/models/nba_draft/REGATE_PREREGISTRATION.md``) the curves' level ran about 30% low
-    against the 2016-2019 outcomes (mean bias -35% rookie, -27% second season, outside the +/-15%
-    gate), most likely because the box-value label inflates with the era. Interval coverage held
-    (80% of 2016-2019 picks inside the 80% interval for both), but around that low center. The level
-    gate FAILED; the owner shipped the intervals anyway (2026-12-15).
+    (``tools/models/nba_draft/REGATE_PREREGISTRATION.md``) the curves ran low on the 2016-2019
+    classes: rookie value 35% low (mean bias -0.350) and second season 27% low (-0.270; the
+    curve before the rescale was -0.303, never gated), both outside the +/-15% gate. The likely
+    cause is that the box-value label inflates with the era, so later classes likely run lower
+    still (the four-season value of ``nba_draft_model`` ran 42% low on 2020-2022). Interval
+    coverage held on 2016-2019 (0.800 for both), but around that low center. The level gate FAILED;
+    the owner shipped the intervals and the rescale anyway (2026-12-15: "Ship the intervals
+    anyway", then "Accept both").
 
     Each curve ranks a class exactly as the pick does, so it ties the pick
     baseline by construction. On the 2016-2019 holdout Spearman is 0.477 for
@@ -139,21 +142,21 @@ def nba_rookie_projection(
     Returns:
         One row per pick (1-60) of each class.
 
-        |col_name          |type    |
-        |:-----------------|:-------|
-        |player_id         |String  |
-        |draft_year        |Int64   |
-        |overall_pick      |Int64   |
-        |player_name       |String  |
-        |proj_rookie_value |Float64 |
+        |col_name              |type    |
+        |:---------------------|:-------|
+        |player_id             |String  |
+        |draft_year            |Int64   |
+        |overall_pick          |Int64   |
+        |player_name           |String  |
+        |proj_rookie_value     |Float64 |
         |proj_rookie_value_p10 |Float64 |
         |proj_rookie_value_p90 |Float64 |
-        |proj_soph_value   |Float64 |
-        |proj_soph_value_p10 |Float64 |
-        |proj_soph_value_p90 |Float64 |
-        |proj_rookie_min   |Float64 |
-        |proj_avail_pct    |Float64 |
-        |pro_tier          |String  |
+        |proj_soph_value       |Float64 |
+        |proj_soph_value_p10   |Float64 |
+        |proj_soph_value_p90   |Float64 |
+        |proj_rookie_min       |Float64 |
+        |proj_avail_pct        |Float64 |
+        |pro_tier              |String  |
 
         With ``pre_draft_features=True`` it adds the same college and
         EuroLeague columns as ``nba_draft_model``.

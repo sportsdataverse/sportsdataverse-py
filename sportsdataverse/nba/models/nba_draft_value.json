@@ -107,17 +107,30 @@
         "level": false,
         "accuracy": true,
         "coverage": true
-      }
+      },
+      "diagnostic_2020_2022_relative_bias": -0.4242
     }
   },
   "regate": {
     "preregistration": "tools/models/nba_draft/REGATE_PREREGISTRATION.md",
     "results": "tools/models/nba_draft/regate_results.json",
-    "verdict": "FAIL (level gate); intervals shipped by owner override",
+    "verdict": "FAIL (level gate); shipped by owner override",
     "override": {
-      "date": "2026-12-15T20:56Z",
-      "owner_words": "Ship the intervals anyway",
-      "note": "The pre-registered ship rule withheld the change after the level gate failed. The owner overrode it for the interval columns only. Gate thresholds and the FAIL verdict are unchanged; see holdout_gates."
+      "decisions": [
+        {
+          "date": "2026-12-15T20:56Z",
+          "owner_words": "Ship the intervals anyway",
+          "scope": "the 80% interval columns"
+        },
+        {
+          "date": "2026-12-15T23:03Z",
+          "owner_words": "Accept both",
+          "scope": "the two point-level changes the intervals need: the proj_value_4y column and the proj_soph_value rescale"
+        }
+      ],
+      "changes": [
+        "new point column proj_value_4y: its level FAILED the gate (2016-2019 bias -0.284 vs +/-0.15; 2020-2022 diagnostic bias -0.424), shipped with its 80% interval"
+      ]
     }
   }
 }

@@ -46,12 +46,14 @@ REGATE = Path("tools/models/nba_draft/regate_results.json")
 # labels that ship an 80% interval (value_4y also ships its curve); see REGATE_PREREGISTRATION.md
 INTERVAL_LABELS = {"draft_value": ["value_4y"], "rookie_projection": ["rookie_value", "soph_value"]}
 OVERRIDE = {
-    "date": "2026-12-15T20:56Z",
-    "owner_words": "Ship the intervals anyway",
-    "note": (
-        "The pre-registered ship rule withheld the change after the level gate failed. The owner overrode it "
-        "for the interval columns only. Gate thresholds and the FAIL verdict are unchanged; see holdout_gates."
-    ),
+    "decisions": [
+        {"date": "2026-12-15T20:56Z", "owner_words": "Ship the intervals anyway", "scope": "the 80% interval columns"},
+        {
+            "date": "2026-12-15T23:03Z",
+            "owner_words": "Accept both",
+            "scope": "the two point-level changes the intervals need: the proj_value_4y column and the proj_soph_value rescale",
+        },
+    ]
 }
 
 
@@ -115,26 +117,55 @@ def artifact(name: str, curves: dict, metrics: dict, intervals: dict | None = No
         out["regate"] = {
             "preregistration": "tools/models/nba_draft/REGATE_PREREGISTRATION.md",
             "results": str(REGATE).replace("\\", "/"),
-            "verdict": "FAIL (level gate); intervals shipped by owner override",
-            "override": OVERRIDE,
+            "verdict": "FAIL (level gate); shipped by owner override",
+            "override": {**OVERRIDE, "changes": override_changes(name, intervals)},
         }
     return out
 
 
-def regate_intervals(curves: dict, labels: list[str]) -> dict:
+def override_changes(name: str, intervals: dict) -> list[str]:
+    """What the override ships for one model, every number formatted from the interval records (none typed)."""
+    out = []
+    for t, iv in intervals.items():
+        bias = iv["holdout_relative_bias"]
+        if t == "value_4y":
+            diag = iv["diagnostic_2020_2022_relative_bias"]
+            out.append(
+                f"new point column proj_value_4y: its level FAILED the gate (2016-2019 bias {bias:.3f} vs +/-0.15; "
+                f"2020-2022 diagnostic bias {diag:.3f}), shipped with its 80% interval"
+            )
+        elif iv["design"] == "recent":
+            old = iv["replaced_pooled_curve"]
+            out.append(
+                f"proj_{t} point curve rescaled by {old['scale']:.4f} (rank unchanged): the rescaled curve's 2016-2019 "
+                f"bias is {bias:.3f} (FAIL vs +/-0.15); the old curve's was {old['holdout_relative_bias']:.3f}, never "
+                "gated. Shipped with its 80% interval"
+            )
+        else:
+            out.append(f"proj_{t}: 80% interval added; the point curve is unchanged (2016-2019 bias {bias:.3f}, FAIL)")
+    return out
+
+
+def regate_intervals(corpus: pl.DataFrame, curves: dict, labels: list[str]) -> dict:
     """Copy each re-gated label's curve and 80% interval from ``regate_results.json`` (``regate_pick_curves.py``).
 
     The re-gate selected a level design per label on training classes only. ``pooled`` is the curve this script
-    fits (asserted equal); ``recent`` is that curve rescaled, which replaces it here so the shipped interval sits
-    around the curve it was validated with. Every number comes from the results file, none is typed.
+    fits (asserted equal); ``recent`` is that curve rescaled (asserted equal to the rescale recomputed here), which
+    replaces it so the shipped interval sits around the curve it was validated with. The replaced curve's scale
+    and holdout bias are recorded. Every number comes from the results file or is computed here, none is typed.
     """
+    from tools.models.nba_draft.regate_pick_curves import RECENT_CLASSES, fit_design
+
     res = json.loads(REGATE.read_text(encoding="utf-8"))["labels"]
+    train = corpus.filter(pl.col("draft_year").is_between(*TRAIN))
+    hold = corpus.filter(pl.col("draft_year").is_between(*HOLDOUT))
     out = {}
     for t in labels:
         rec = res[t]
-        if rec["selected"] == "pooled":
-            assert np.allclose(rec["curve"]["coef"], curves[t]["coef"], atol=1e-9), t
-            assert abs(rec["curve"]["intercept"] - curves[t]["intercept"]) < 1e-9, t
+        pooled = curves[t]
+        expected = fit_design(train, t, rec["selected"], (TRAIN[1] - RECENT_CLASSES + 1, TRAIN[1]))
+        assert np.allclose(rec["curve"]["coef"], expected["coef"], rtol=0, atol=1e-9), t
+        assert abs(rec["curve"]["intercept"] - expected["intercept"]) < 1e-9, t
         curves[t] = rec["curve"]
         m = rec["holdout"]
         out[t] = {
@@ -150,6 +181,17 @@ def regate_intervals(curves: dict, labels: list[str]) -> dict:
             "holdout_mae_ratio": m["mae_ratio"],
             "holdout_gates": rec["holdout_gates"],
         }
+        if "diagnostic_2020_2022" in rec:
+            out[t]["diagnostic_2020_2022_relative_bias"] = rec["diagnostic_2020_2022"]["relative_bias"]
+        if rec["selected"] == "recent":
+            y = hold[t].to_numpy()
+            old = apply_curve(pooled, hold["overall_pick"].to_numpy())
+            out[t]["replaced_pooled_curve"] = {
+                "curve": pooled,
+                "scale": round(rec["curve"]["intercept"] / pooled["intercept"], 6),
+                "holdout_relative_bias": round(float((old - y).mean() / y.mean()), 4),
+                "gated": False,
+            }
     return out
 
 
@@ -162,7 +204,7 @@ def main() -> None:
         ("rookie_projection", "nba_rookie_projection.json", ["rookie_value", "soph_value", "rookie_min"]),
     ):
         curves, _ = fit_all(corpus, targets)
-        intervals = regate_intervals(curves, INTERVAL_LABELS[name])
+        intervals = regate_intervals(corpus, curves, INTERVAL_LABELS[name])
         metrics = holdout_metrics(corpus, curves)
         (MODELS / file).write_text(
             json.dumps(artifact(name, curves, metrics, intervals), indent=2) + "\n", encoding="utf-8", newline="\n"

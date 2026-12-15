@@ -876,11 +876,12 @@ holdout, 240 picks: Spearman 0.571 for both) and only adds a value scale. No pre
 `proj_value_4y` is the same kind of curve on a fixed horizon: box value over the four seasons
 after the draft (the rookie-scale window), with an 80% interval `proj_value_4y_p10` /
 `proj_value_4y_p90`. **Read the values as ranks.** In the pre-registered re-gate
-(`tools/models/nba_draft/REGATE_PREREGISTRATION.md`) the curve's level ran about 30% low
-against the 2016-2019 outcomes (mean bias -28%, outside the +/-15% gate), most likely because
-the box-value label inflates with the era. Interval coverage held (78% of 2016-2019 picks inside
-the 80% interval), but around that low center. The level gate FAILED; the owner shipped the
-intervals anyway (2026-12-15).
+(`tools/models/nba_draft/REGATE_PREREGISTRATION.md`) the curve ran 28% low on the 2016-2019
+classes (mean bias -0.284, outside the +/-15% gate) and 42% low on 2020-2022 (-0.424, a
+diagnostic), so recent classes likely run lower still. The likely cause is that the
+box-value label inflates with the era. Interval coverage held on 2016-2019 (0.783 inside the
+80% interval), but around that low center. The level gate FAILED; the owner shipped the column
+and its interval anyway (2026-12-15: "Ship the intervals anyway", then "Accept both").
 
 **Parameters**
 
@@ -905,9 +906,9 @@ One row per pick (1-60) of each class. |col_name |type | |:-----------------|:--
 | `player_name` | String | Name of the pick as the draft history publishes it. |
 | `organization` | String | College, club or school the pick was drafted from. |
 | `proj_career_value` | Float64 | Projected career box value (summed post-draft season value above replacement) from the pick curve intercept + b1*log(pick) + b2*(pick/60), fit on draft classes 2003-2015. It ties the pick as a ranking. |
-| `proj_value_4y` | Float64 | Projected box value over the four seasons after the draft, from a pick curve fit on classes 2003-2015. Read it as a rank: its level ran about 30% low against 2016-2019 outcomes (bias -28%, failing the 15% level gate), likely from era inflation of the value label. |
-| `proj_value_4y_p10` | Float64 | Lower end of the 80% interval of proj_value_4y (curve + 10th percentile of the training residuals in the pick band). Coverage held on 2016-2019 (78%) but around a center that runs low. |
-| `proj_value_4y_p90` | Float64 | Upper end of the 80% interval of proj_value_4y (curve + 90th percentile of the training residuals in the pick band). Coverage held on 2016-2019 (78%) but around a center that runs low. |
+| `proj_value_4y` | Float64 | Projected box value over the four seasons after the draft, from a pick curve fit on classes 2003-2015. Read it as a rank: it ran 28% low on 2016-2019 (bias -0.284, failing the 15% level gate) and 42% low on 2020-2022 (-0.424), likely from era inflation of the value label. |
+| `proj_value_4y_p10` | Float64 | Lower end of the 80% interval of proj_value_4y (curve + 10th percentile of the training residuals in the pick band). Coverage held on 2016-2019 (0.783) but around a center that runs low. |
+| `proj_value_4y_p90` | Float64 | Upper end of the 80% interval of proj_value_4y (curve + 90th percentile of the training residuals in the pick band). Coverage held on 2016-2019 (0.783) but around a center that runs low. |
 | `projected_pick` | Int64 | Rank of proj_career_value within the class; equal to the pick order because the curve is monotone. |
 | `pro_tier` | String | Pick band: lottery (1-14), first_round (15-30) or second_round (31-60). |
 
