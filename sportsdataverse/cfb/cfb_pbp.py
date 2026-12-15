@@ -416,6 +416,11 @@ _STATED_YARDS_RE = r"(?i)(no gain)|(loss of )?(-)?(\d+)[\s-]*(?:yds?|yards?)\b(\
 #: A loss stated after the number -- ESPN's 2021+ vendor text, "rush middle for 3 yards loss", "caught
 #: at ARK23, for 1 yard loss", "for a 2 yard loss" -- which the "for N" readers take as a gain.
 _FOR_N_YARDS_LOSS_RE = r"(?i)for (?:a )?(\d+) y(?:ar)?ds? loss"
+# A completion's text up to a lateral that follows the catch (group 1); the lateral's own
+# yards belong to the ball carrier it reached, not the receiver. ESPN also writes "lat. to"
+# (2014+: "for 7 yds to the ND 40 lat. to Jordan Faison for a loss of 1 yard"); the word forms
+# follow ``football.espn_text``'s rush-clause cut.
+_LATERAL_AFTER_CATCH_RE = r"(?is)(complete\b.*?)\s*,?\s*\b(?:lateral(?:s|l?ed)?\b|lat\.).*"
 #: The returner clause with no "for": "Shaun Carney return -2 yards to the AFA10" (2005-2007) and
 #: the vendor template's "#16 M.Beltran, Jr. return 18 yards", whatever the name's shape.
 _RETURN_N_YARDS_RE = r"(?i)\breturn (-?\d+ yards?)\b"
@@ -4030,6 +4035,27 @@ _ENFORCED_FROM_RE = r"yards? from (\w+?\d+) to "
 _NO_PLAY_TEXT = r"(?i)\bno play\b"
 
 
+def _fumble_recovery_pick() -> pl.Expr:
+    """A pass ESPN typed a fumble recovery whose text says it was intercepted (the returner fumbled).
+
+    It is an interception and an attempt, never a completion: "C.Del Rio-Wilson pass intercepted by
+    #30 D.Lunan ... fumbled by #30 D.Lunan" (401761640491). Returns a Boolean expression that is never
+    null (``completion`` negates it).
+    """
+    return (
+        pl.col("type.text").is_in(
+            [
+                "Fumble Recovery (Opponent)",
+                "Fumble Recovery (Opponent) Touchdown",
+                "Fumble Recovery (Own)",
+                "Fumble Recovery (Own) Touchdown",
+            ]
+        )
+        & (pl.col("pass") == True)
+        & pl.col("text").str.contains("(?i)pass intercepted")
+    ).fill_null(False)
+
+
 def _erase_no_play_snap(play_df: pl.DataFrame) -> pl.DataFrame:
     """A snap ESPN ruled NO PLAY but typed as a play is no rush, completion or attempt, and gains nothing.
 
@@ -6423,7 +6449,14 @@ class CFBPlayProcess(object):
                     )
                     .or_(
                         (pl.col("type.text") == "Fumble Recovery (Opponent) Touchdown").and_(
-                            pl.col("text").str.contains(r"(?i)pass complete|pass incomplete"),
+                            pl.col("text").str.contains(r"(?i)pass complete|pass incomplete|pass intercepted"),
+                        ),
+                    )
+                    # a strip-sack returned for a score is a pass play, as it is on every other
+                    # fumble type (2011: 312460025139 and 312462638135 were neither pass nor sack)
+                    .or_(
+                        (pl.col("type.text") == "Fumble Recovery (Opponent) Touchdown").and_(
+                            pl.col("text").str.contains("(?i)sacked"),
                         ),
                     )
                     .or_(
@@ -7617,7 +7650,10 @@ class CFBPlayProcess(object):
                 .then(True)
                 .otherwise(False),
                 # --- Interceptions ------
+                # A pick whose returner then fumbled, typed a fumble recovery, is an interception
+                # too, and not a completion below (2005 and 2025: 19 rows booked a completion)
                 int=pl.col("type.text").is_in(["Interception Return", "Interception Return Touchdown"])
+                | _fumble_recovery_pick()
                 # an interception the offense fumbled back into its own touchdown (401013365)
                 | (
                     (pl.col("type.text") == "Fumble Recovery (Own) Touchdown")
@@ -7656,7 +7692,8 @@ class CFBPlayProcess(object):
                         )
                     )
                     .and_(pl.col("pass") == True)
-                    .and_(pl.col("text").str.contains("(?i)sacked") == False),
+                    .and_(pl.col("text").str.contains("(?i)sacked") == False)
+                    .and_(~_fumble_recovery_pick()),
                 )
                 .then(True)
                 .when(
@@ -8163,6 +8200,10 @@ class CFBPlayProcess(object):
         # clause booked it as receiving / rushing yards (O3). The guards still read the
         # whole text, so the "intercepted" -> 0 branches below still fire.
         _gain_text = _espn_text.before_turnover("cleaned_text")
+        # The receiver's own gain ends at a lateral after the catch: "complete to X ... for 12
+        # yards to the UTEP37 lateral to Y for 3 yards loss" read the lateral's "3 yards loss"
+        # as the catch's (401757309896: -3 for a 12-yard catch).
+        _catch_text = _gain_text.str.replace(_LATERAL_AFTER_CATCH_RE, "${1}")
         # A run's stated loss is read up to the turnover first, and past it only when the text
         # carries it nowhere else: 2023 files some fumbled runs twice ("run for 7 yds ... fumbled,
         # ... rush middle for 7 yards loss ..."), the loss only in the second copy (43 rows).
@@ -8262,25 +8303,26 @@ class CFBPlayProcess(object):
             yds_receiving=pl.when(
                 (pl.col("pass") == True)
                 .and_(pl.col("cleaned_text").str.contains(r"(?i)complete to"))
-                .and_(pl.col("cleaned_text").str.contains(r"(?i)for no gain")),
+                .and_(_catch_text.str.contains(r"(?i)for no gain")),
             )
             .then(0)
             .when(
                 (pl.col("pass") == True)
                 .and_(pl.col("cleaned_text").str.contains(r"(?i)complete to"))
-                .and_(pl.col("cleaned_text").str.contains(r"(?i)for a loss of")),
+                # "for loss of 6 yds" (no "a") is a loss too, as on the rush side
+                .and_(_catch_text.str.contains(r"(?i)for (?:a )?loss of")),
             )
-            .then(-1 * _gain_text.str.extract(r"(?i)for a loss of (\d+)").cast(pl.Int32))
+            .then(-1 * _catch_text.str.extract(r"(?i)for (?:a )?loss of (\d+)").cast(pl.Int32))
             .when(
                 (pl.col("pass") == True)
                 .and_(pl.col("cleaned_text").str.contains(r"(?i)complete to"))
                 # up to the turnover only: a review's "(Original Play: ... pass complete ... for 3
                 # yards loss)" after a sack's fumble is not this play's catch (401856783)
-                .and_(_gain_text.str.contains(_FOR_N_YARDS_LOSS_RE)),
+                .and_(_catch_text.str.contains(_FOR_N_YARDS_LOSS_RE)),
             )
-            .then(-1 * _gain_text.str.extract(_FOR_N_YARDS_LOSS_RE).cast(pl.Int32))
+            .then(-1 * _catch_text.str.extract(_FOR_N_YARDS_LOSS_RE).cast(pl.Int32))
             .when((pl.col("pass") == True).and_(pl.col("cleaned_text").str.contains(r"(?i)complete to")))
-            .then(_gain_text.str.extract(r"(?i)for (-?\d+)").cast(pl.Int32))
+            .then(_catch_text.str.extract(r"(?i)for (-?\d+)").cast(pl.Int32))
             .when(
                 (pl.col("pass") == True).and_(
                     pl.col("cleaned_text").str.contains(
