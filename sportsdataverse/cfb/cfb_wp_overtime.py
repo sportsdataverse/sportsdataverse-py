@@ -34,7 +34,7 @@ Two corrections turn that into P(win | state), both fitted by
   first team has already scored in the period (``first_scored``). They are ESPN feed
   defects -- a score posted late, a second overtime filed under the first -- and the
   rules' value for them was confidently wrong: the second team "level" after a first-team
-  score read 0.90 and won 0.54 (2004-21) and 0.63 (2022-25).
+  score read about 0.88 and won 0.54 (2004-21, 589 snaps) and 0.65 (2022-25, 69).
 
 The correction is only valid for the boosters it was fitted against: the card pins
 their sha256, and a test fails when either is swapped, so a WP retrain (above all one
@@ -266,8 +266,9 @@ def drive_design(
     ``spread`` is the offense's pregame spread (positive when favored, clipped to +-50); ``None`` or
     a null spread is 0, a pick'em.
     """
-    y, dn, dist = np.broadcast_arrays(_f(ytg), _f(down), _f(distance))
-    sp = np.zeros(y.shape) if spread is None else np.broadcast_to(np.nan_to_num(_f(spread)), y.shape)
+    y, dn, dist, sp = np.broadcast_arrays(
+        _f(ytg), _f(down), _f(distance), np.zeros(()) if spread is None else np.nan_to_num(_f(spread))
+    )
     y = np.clip(y, 1, 99) / 25.0
     ld = np.log1p(np.clip(dist, 1, 99))
     return np.column_stack([y, y**2, dn == 2, dn == 3, dn == 4, ld, (dn == 4) * ld, np.clip(sp, -50, 50) / 10]).astype(
@@ -391,8 +392,8 @@ def _after_td(margin: np.ndarray, tie: Any, forced: Optional[npt.ArrayLike] = No
 
 def _answer(need: np.ndarray, tie_other: Any, forced: Optional[npt.ArrayLike] = None) -> np.ndarray:
     """The other team's win probability, second in the period, from its 25 at ``need``."""
-    need = _f(need)
-    s = np.broadcast_to(_spread_of(tie_other), need.shape).ravel()
+    need, tie_other = np.broadcast_arrays(_f(need), _f(tie_other))
+    s = _spread_of(tie_other).ravel()
     p25 = _drive_probs(np.full(s.shape, 25.0), np.ones(s.shape), np.full(s.shape, 10.0), s).T.reshape((3, *need.shape))
     return np.asarray(
         p25[0] * _after_td(need + 6, tie_other, forced)
@@ -471,8 +472,7 @@ def ot_live_wp(
     followed by a two-point try. A state the rules can't produce (:func:`ot_state_impossible`;
     ``first_scored`` from :func:`ot_first_scored`) is worth ``tie``.
     """
-    m = _f(margin)
-    t = np.broadcast_to(_f(tie), m.shape)
+    m, t = np.broadcast_arrays(_f(margin), _f(tie))
     p = _drive_probs(ytg, down, distance, _spread_of(t))
     v = (
         p[:, 0] * ot_touchdown_wp(m, tie, second, forced)
@@ -497,9 +497,11 @@ def ot_state_impossible(
 
     Args:
         margin: The offense's margin at the snap.
-        second: Whether the offense is second in its period.
+        second: Whether the offense is second in its period; a null or NaN is inferred from the margin
+            (:func:`infer_second_possession`).
         first_scored: Whether the first team has scored earlier in the period
-            (:func:`ot_first_scored`); ``None`` skips that check, and a null or NaN flag reads False.
+            (:func:`ot_first_scored`); ``None`` skips that check, and a null or NaN flag reads False
+            (booleans or numbers; a string flag reads False).
 
     Returns:
         A boolean array; a NaN margin is never impossible.
@@ -512,12 +514,14 @@ def ot_state_impossible(
             # False, True, True, True
     """
     m = _f(margin)
-    sec = np.broadcast_to(np.asarray(second, dtype=bool), m.shape)
+    sec = infer_second_possession(np.broadcast_to(np.asarray(second, dtype=object), m.shape).ravel(), m.ravel())
+    m, sec = np.broadcast_arrays(m, sec.reshape(m.shape))
     bad = (m > 0) | (~sec & (m != 0) & ~np.isnan(m))
     if first_scored is not None:
         flag = pd.to_numeric(pd.Series(np.asarray(first_scored, dtype=object).ravel()), errors="coerce")
-        scored = np.broadcast_to((flag.fillna(0).to_numpy() != 0).reshape(np.shape(first_scored)), m.shape)
-        bad = bad | (sec & (m == 0) & scored)
+        scored = (flag.fillna(0).to_numpy() != 0).reshape(np.shape(first_scored))
+        m, sec, scored = np.broadcast_arrays(m, sec, scored)
+        bad = np.broadcast_to(bad, m.shape) | (sec & (m == 0) & scored)
     return np.asarray(bad, dtype=bool)
 
 
@@ -549,7 +553,9 @@ def adjust_wp(
             flags (:func:`ot_forced_two_point` from season and period; the feature
             frame carries no season). ``None`` allows the kick everywhere.
         first_scored: Optional per-row "the period's first team has already scored" flags
-            (:func:`ot_first_scored`); ``None`` skips that consistency check.
+            (:func:`ot_first_scored`); ``None`` skips that consistency check. ``cfb_pbp`` (ESPN) passes
+            them; the NCAA (``cfb_ncaa_ep_wp``) and player-WAR paths score rows without the period's
+            scoring rows and apply only the margin checks of :func:`ot_state_impossible`.
 
     Returns:
         Regulation rows mixed with the overtime they may reach; overtime rows valued

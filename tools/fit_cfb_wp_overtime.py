@@ -61,7 +61,7 @@ from scipy.optimize import minimize, minimize_scalar
 from sklearn.linear_model import LogisticRegression
 
 from sportsdataverse.cfb import cfb_wp_overtime as rt
-from sportsdataverse.cfb.model_cards import load_model_card
+from sportsdataverse.cfb.model_cards import _MODEL_DIR, load_model_card
 from sportsdataverse.cfb.model_vars import wp_final_names, wp_naive_final_names, wp_start_columns
 
 MODEL_DIR = Path("sportsdataverse/cfb/models")
@@ -610,6 +610,9 @@ def main() -> None:
         help="refit only the drive model's spread/10 column and the bound on the shipped card (q is kept)",
     )
     args = ap.parse_args()
+    if args.out.resolve() != _MODEL_DIR.resolve():
+        # the runtime this script fits through and scores with reads its card from the package
+        ap.error(f"--out must be the package model directory ({_MODEL_DIR}); the runtime reads the card there")
 
     states = base_wp(load_states(args.pbp_root, range(TRAIN[0], HOLDOUT[1] + 1)), args.out)
     regulation = states.filter(pl.col("period") <= 4)

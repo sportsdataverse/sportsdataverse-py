@@ -46,7 +46,7 @@ import polars as pl
 
 from sportsdataverse.cfb.cfb_fourth_down import _PBP_COLS, get_4th_down_probs
 from sportsdataverse.cfb.cfb_pbp import _with_ot_second
-from sportsdataverse.cfb.cfb_wp_overtime import adjust_wp, reach_overtime_prob
+from sportsdataverse.cfb.cfb_wp_overtime import adjust_wp, ot_state_impossible, reach_overtime_prob
 from sportsdataverse.cfb.model_cards import load_model_card
 from sportsdataverse.cfb.model_vars import wp_final_names, wp_start_columns
 from sportsdataverse.football.tendencies import _fourth_counts, _prepare
@@ -103,7 +103,8 @@ def score(args: argparse.Namespace) -> None:
     plays = _with_ot_second(plays)  # the possession order the pipeline hands the fourth-down surface
     dec = _prepare(plays, None).filter(pl.col("t_fourth_decision"))
     assert dec.select(KEYS).is_unique().all(), "duplicate (game_id, game_play_number)"
-    new = pl.from_pandas(get_4th_down_probs(dec.select(*KEYS, *STATE, "ot_second_possession"))[[*KEYS, *OUT]])
+    ot_cols = [c for c in ("ot_second_possession", "ot_first_scored") if c in dec.columns]
+    new = pl.from_pandas(get_4th_down_probs(dec.select(*KEYS, *STATE, *ot_cols))[[*KEYS, *OUT]])
     out = dec.select(
         *KEYS,
         "season",
@@ -121,10 +122,17 @@ def score(args: argparse.Namespace) -> None:
         "t_converted",
         *OUT,
     ).join(new.rename({c: f"new_{c}" for c in OUT}), on=KEYS, how="left")
-    assert (
-        out.height == dec.height
-        and out["new_fourth_down_recommendation"].null_count() <= out["fourth_down_recommendation"].null_count()
-    ), "the re-score dropped decisions"
+    # A decision newly left without a recommendation must be an overtime state its possession order can't
+    # have (cfb_wp_overtime.ot_state_impossible), which has no board since the 2026-12-15 refit.
+    second = dec["ot_second_possession"].to_numpy() if "ot_second_possession" in dec.columns else None
+    first_scored = dec["ot_first_scored"].to_numpy() if "ot_first_scored" in dec.columns else None
+    no_board = (dec["period"] >= 5).to_numpy() & ot_state_impossible(
+        dec["pos_score_diff_start"].to_numpy(), second, first_scored
+    )
+    newly_null = (
+        out["new_fourth_down_recommendation"].is_null() & out["fourth_down_recommendation"].is_not_null()
+    ).to_numpy()
+    assert out.height == dec.height and not (newly_null & ~no_board).any(), "the re-score dropped decisions"
     args.data.mkdir(parents=True, exist_ok=True)
     out.write_parquet(args.data / f"fourth_{args.season}.parquet")
     print(args.season, out.height, "decisions")

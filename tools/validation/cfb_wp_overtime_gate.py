@@ -277,7 +277,7 @@ def q_device_study(regulation: pl.DataFrame) -> dict:
     preds["shipped"] = shipped.predict(dhold)
     runs["shipped"] = {"device": "cpu (2026-12-01 fit)", "sha256": card["sha256"], **fit.scores(preds["shipped"], y)}
     return {
-        "recipe": {**fit.Q_PARAMS, "num_boost_round": rounds, "train_seasons": list(fit.TRAIN)},
+        "recipe": {**fit.Q_PARAMS, "nthread": 4, "num_boost_round": rounds, "train_seasons": list(fit.TRAIN)},
         "xgboost": xgb.__version__,
         "runs": runs,
         "cuda_runs_identical": runs["cuda_1"]["sha256"] == runs["cuda_2"]["sha256"],
@@ -285,7 +285,52 @@ def q_device_study(regulation: pl.DataFrame) -> dict:
         "cuda_vs_cpu_max_abs_dp": float(np.max(np.abs(preds["cuda_1"] - preds["cpu"]))),
         "cpu_refit_vs_shipped_max_abs_dp": float(np.max(np.abs(preds["cpu"] - preds["shipped"]))),
         "note": "Not shipped: the overtime-only refit keeps the CPU-fit shipped booster byte-for-byte. The CPU "
-        "refit reads the 2026-12-14 published pbp, not the 2026-12-01 corpus the shipped booster was fit on.",
+        "refit reads the 2026-12-14 published pbp, not the 2026-12-01 corpus the shipped booster was fit on, and "
+        "CPU hist depends on the thread count (another nthread gives another sha256). The scores are over every "
+        "2022-25 regulation row with a down; the card's q_logloss_holdout is over published scrimmage rows only.",
+    }
+
+
+def fourth_down_block(before: Optional[Path], after: Optional[Path]) -> Optional[dict]:
+    """Fourth-down decisions of the same reprocessed games, base code against head code (the impact spot-check)."""
+    if before is None or after is None:
+        return None
+    keys = ["game_id", "game_play_number"]
+    cols = ["period", "go_wp", "fg_wp", "punt_wp", "go_boost", "fourth_down_recommendation"]
+    j = (
+        pl.read_parquet(before, columns=[*keys, *cols])
+        .join(pl.read_parquet(after, columns=[*keys, *cols[1:]]), on=keys, suffix="_head")
+        .filter(pl.col("go_wp").is_not_null() | pl.col("go_wp_head").is_not_null())
+        .with_columns(pl.col("go_wp_head").fill_nan(None), pl.col("go_boost_head").fill_nan(None))
+    )
+    reg, ot = j.filter(pl.col("period") <= 4), j.filter(pl.col("period") >= 5)
+    board = ot.filter(pl.col("go_wp_head").is_not_null())
+    flips = board.filter(pl.col("fourth_down_recommendation") != pl.col("fourth_down_recommendation_head"))
+    d_boost = (board["go_boost"] - board["go_boost_head"]).abs()
+    return {
+        "games": j["game_id"].n_unique(),
+        "regulation": {
+            "decisions": reg.height,
+            "recommendation_changed": int(
+                (reg["fourth_down_recommendation"] != reg["fourth_down_recommendation_head"]).sum()
+            ),
+            "go_wp_max_abs_diff": float((reg["go_wp"] - reg["go_wp_head"]).abs().max() or 0.0),
+        },
+        "overtime": {
+            "decisions": ot.height,
+            "no_board_in_head": int(ot["go_wp_head"].is_null().sum()),
+            "recommendation_changed": flips.height,
+            "go_boost_abs_change_pp": {
+                "median": round(float(d_boost.median()), 3),
+                "max": round(float(d_boost.max()), 3),
+            },
+            "flips": flips.select(
+                *keys,
+                pl.col("go_wp", "fg_wp", "go_wp_head", "fg_wp_head").round(4),
+                "fourth_down_recommendation",
+                "fourth_down_recommendation_head",
+            ).to_dicts(),
+        },
     }
 
 
@@ -328,6 +373,7 @@ def gates(
     base_card: dict,
     base: types.ModuleType,
     reg_seam: Optional[dict],
+    fourth: Optional[dict] = None,
 ) -> dict:
     h = ot["holdout_2022_25"]
     assert h["n"] >= 1300 and h["games"] >= 140, (h["n"], h["games"])
@@ -371,11 +417,12 @@ def gates(
         value=bound,
         base=base_card["overtime"]["live_bound"],
     )
-    # the ceilings tests/cfb/test_cfb_wp_endgame.py holds the card and the runtime to (2026-12-15 refit)
+    # The ceilings tests/cfb/test_cfb_wp_endgame.py holds the card and the runtime to: the head's own
+    # 2026-12-15 values rounded to the safe side, tightened from the base's 0.22276 (not base-derived).
     ot_after = card["holdout_metrics"]["overtime"]["after"]
     add(
         "card_overtime_ceilings",
-        ot_after["brier"] <= 0.2108 and ot_after["logloss"] <= 0.6054 and 0.2108 < 0.22276,
+        ot_after["brier"] <= 0.2108 and ot_after["logloss"] <= 0.6054,
         brier=ot_after["brier"],
         logloss=ot_after["logloss"],
         ceilings={"brier": 0.2108, "logloss": 0.6054, "previous_brier": 0.22276},
@@ -400,6 +447,13 @@ def gates(
             "regulation_unchanged_in_the_processor",
             reg_seam["wp_before_max_abs_diff"] < 1e-6 and reg_seam["wp_after_max_abs_diff_off_the_seam_row"] < 1e-6,
             **reg_seam,
+        )
+    if fourth:
+        r4 = fourth["regulation"]
+        add(
+            "regulation_fourth_down_unchanged",
+            r4["recommendation_changed"] == 0 and r4["go_wp_max_abs_diff"] < 1e-6,
+            **r4,
         )
     if seam_b and seam_a:
         assert seam_b["games"] >= 300 and seam_a["games"] == seam_b["games"], (seam_b["games"], seam_a["games"])
@@ -495,6 +549,25 @@ def markdown(rec: dict) -> str:
                     f"| {arm} | {x['mean_abs']} | {x['p90_abs']} | {x['games_over_0.10']} | "
                     f"{s['overtime_timeout_rows']['over_0.10_off_the_next_snap']} of {s['overtime_timeout_rows']['n']} |"
                 )
+    f4 = rec.get("fourth_down_spot_check")
+    if f4:
+        o = f4["overtime"]
+        lines += [
+            "",
+            f"## Fourth-down spot-check ({f4['games']} reprocessed overtime games)",
+            "",
+            f"Regulation: {f4['regulation']['decisions']} decisions, {f4['regulation']['recommendation_changed']} "
+            f"recommendations changed, max |d go_wp| {f4['regulation']['go_wp_max_abs_diff']}. Overtime: "
+            f"{o['decisions']} decisions, {o['no_board_in_head']} with no board (impossible states), "
+            f"{o['recommendation_changed']} recommendations changed among the rest; |d go_boost| median "
+            f"{o['go_boost_abs_change_pp']['median']} pp, max {o['go_boost_abs_change_pp']['max']} pp.",
+        ]
+        for r in o["flips"]:
+            lines.append(
+                f"- {int(r['game_id'])} play {int(r['game_play_number'])}: {r['fourth_down_recommendation']} "
+                f"(go {r['go_wp']}, FG {r['fg_wp']}) -> {r['fourth_down_recommendation_head']} "
+                f"(go {r['go_wp_head']}, FG {r['fg_wp_head']})"
+            )
     if rec.get("q_device_study"):
         q = rec["q_device_study"]
         lines += [
@@ -521,6 +594,8 @@ def main() -> None:
     ap.add_argument("--seam-after", type=Path, default=None)
     ap.add_argument("--seam-before-code", default=None, help="the commit (or note) that produced --seam-before")
     ap.add_argument("--seam-after-code", default=None, help="the commit (or note) that produced --seam-after")
+    ap.add_argument("--fourth-before", type=Path, default=None, help="reprocessed games with decision columns, base")
+    ap.add_argument("--fourth-after", type=Path, default=None, help="the same games, head")
     ap.add_argument("--q-device-study", action="store_true")
     ap.add_argument("--out-json", type=Path, required=True)
     ap.add_argument("--out-md", type=Path, default=None)
@@ -574,6 +649,7 @@ def main() -> None:
             )
         },
         "regulation_rows_in_reprocessed_games": regulation_identity(args.seam_before, args.seam_after),
+        "fourth_down_spot_check": fourth_down_block(args.fourth_before, args.fourth_after),
     }
     if args.q_device_study:
         regulation = fit.load_states(args.pbp_root, range(fit.TRAIN[0], fit.HOLDOUT[1] + 1)).filter(
@@ -589,6 +665,7 @@ def main() -> None:
         base_card,
         base,
         rec["regulation_rows_in_reprocessed_games"],
+        rec["fourth_down_spot_check"],
     )
     rec["passed"] = all(v["passed"] for v in rec["gates"].values())
     args.out_json.write_text(json.dumps(rec, indent=1) + "\n", encoding="utf-8", newline="\n")

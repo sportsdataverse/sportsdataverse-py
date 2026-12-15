@@ -587,3 +587,21 @@ def test_a_card_without_the_spread_column_is_the_model_it_was_fitted_as(monkeypa
         assert np.allclose(rt._drive_probs([25, 3], [1, 3], [10, 3], [14.0, -14.0]), at_zero)
     finally:
         rt._params.cache_clear()
+
+
+def test_the_overtime_functions_broadcast_scalars_against_arrays():
+    # Public callers mix scalars and arrays (round 2 of the 2026-12-15 refit found np.broadcast_to raising).
+    from sportsdataverse.cfb.cfb_wp_overtime import (
+        ot_live_wp,
+        ot_possession_over_wp,
+        ot_state_impossible,
+        ot_touchdown_wp,
+    )
+
+    mixed = ot_live_wp(0, 1, 10, 25, [0.3, 0.7], [False, False])
+    each = [ot_live_wp([0], [1], [10], [25], [t], [False])[0] for t in (0.3, 0.7)]
+    assert mixed.shape == (2,) and np.allclose(mixed, each)
+    assert ot_possession_over_wp(0, [0.3, 0.7], [False, False]).shape == (2,)
+    assert ot_touchdown_wp(0, [0.3, 0.7], [False, True]).shape == (2,)
+    # a null possession order is inferred from the margin, a null first-scored flag reads False
+    assert ot_state_impossible([0, 0, 3], [np.nan, True, None], [False, np.nan, None]).tolist() == [False, False, True]
