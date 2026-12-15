@@ -216,3 +216,7 @@ def test_wp_after_is_the_next_snaps_wp_before(game_id, suffix):
     assert gap.height >= frame.height - 1
     off = gap.filter(pl.col("gap") > 1e-6)
     assert off.height == 0, off.head(5).rows()
+    # a Timeout row is not a play: it hands over nothing (wp_after = wp_before, so its wpa is 0)
+    timeouts = _frame(game_id).filter(pl.col("type.text") == "Timeout")
+    moved = timeouts.filter((pl.col(f"wp_after{suffix}") - pl.col(f"wp_before{suffix}")).abs() > 1e-9)
+    assert moved.height == 0, moved.select("id", f"wp_before{suffix}", f"wp_after{suffix}").rows()

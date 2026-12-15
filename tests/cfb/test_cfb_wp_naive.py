@@ -67,10 +67,11 @@ def test_apply_wp_derivation_spread_identities():
 
     # kickoff row picks up the touchback WP; others keep their start WP.
     assert out["wp_before"].to_list() == pytest.approx([0.60, 0.55, 0.40])
-    # no special end-state branch fires -> wp_after is the raw end prediction.
-    assert out["wp_after"].to_list() == pytest.approx([0.70, 0.50, 0.30])
+    # ACC-0222: wp_after is the next row's wp_before (same team here, so not restated); the
+    # last row has no next row and keeps the raw end prediction.
+    assert out["wp_after"].to_list() == pytest.approx([0.55, 0.40, 0.30])
     # wpa = wp_after - wp_before (post-substitution).
-    assert out["wpa"].to_list() == pytest.approx([0.10, -0.05, -0.10])
+    assert out["wpa"].to_list() == pytest.approx([-0.05, -0.15, -0.10])
     # def = 1 - offense; home (id==homeTeamId) tracks the offense WP.
     assert out["def_wp_before"].to_list() == pytest.approx([0.40, 0.45, 0.60])
     assert out["home_wp_before"].to_list() == pytest.approx([0.60, 0.55, 0.40])
@@ -91,7 +92,8 @@ def test_apply_wp_derivation_naive_suffix_independent():
     # the un-suffixed spread columns are NOT produced by the naive route.
     assert "wp_before" not in out.columns
     assert out["wp_before_naive"].to_list() == pytest.approx([0.58, 0.50, 0.42])
-    assert out["wpa_naive"].to_list() == pytest.approx([0.08, 0.02, -0.08])
+    assert out["wp_after_naive"].to_list() == pytest.approx([0.50, 0.42, 0.34])
+    assert out["wpa_naive"].to_list() == pytest.approx([-0.08, -0.08, -0.08])
 
 
 def test_live_pipeline_emits_naive_wp():

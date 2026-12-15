@@ -1322,14 +1322,20 @@ def _ot_no_touchdown_before(columns) -> pl.Expr:
     return shootout_from.is_not_null() & in_shootout
 
 
-def _shootout_attempt_team() -> pl.Expr:
+def _shootout_attempt() -> pl.Expr:
+    """A two-point shootout attempt: a try with no touchdown before it in an overtime shootout period."""
+    return (_ot_no_touchdown_before(()) & pl.col("type.text").is_in(_TRY_TYPES)).fill_null(False)
+
+
+def _shootout_attempt_team(attempt: pl.Expr) -> pl.Expr:
     """``start.pos_team.id`` for a made shootout attempt filed under the other team, else null.
 
     Only in a period whose two attempts share a start team (one of them is then wrong): the
     made one whose ``end.team.id`` differs takes it. A failed attempt's end team is not the
-    attempter (401866418), so nothing else is read from it.
+    attempter (401866418), so nothing else is read from it. ``attempt`` is ``_shootout_attempt()``
+    stored as a column first: evaluated inside ``over``, its shifts would run per period and
+    miss the row before each period's first.
     """
-    attempt = (_ot_no_touchdown_before(()) & pl.col("type.text").is_in(_TRY_TYPES)).fill_null(False)
     team = pl.col("start.pos_team.id")
     attempts = team.filter(attempt)
     shared = (attempts.len() == 2) & (attempts.n_unique() == 1)
@@ -1525,10 +1531,15 @@ def _apply_wp_derivation(play_df, wp_before_raw, wp_touchback_raw, wp_after_raw,
     lead_team = _next(team, t == "Timeout")
     # its period and half: a board carries across a quarter of one half, not into another overtime period
     # (401112489 files a sixth-overtime attempt right after a second-overtime touchdown)
-    period, lead_period = pl.col("period.number"), _next(pl.col("period.number"), t == "Timeout")
-    lead_same_stretch = (lead_period == period) | (
-        (period < 5) & (lead_period < 5) & (_next(pl.col("half"), t == "Timeout") == pl.col("half"))
+    # (a minimal frame without period.number/half, as the unit tests build, chains everywhere)
+    lead_same_stretch = (
+        _in_same_half(lambda c: _next(pl.col(c), t == "Timeout"))
+        if {"period.number", "half"} <= set(play_df.columns)
+        else pl.lit(True)
     )
+    # and the next real row has a board of its own: _next back-fills nulls, so without this a row
+    # before a board-less row would borrow a later row's board but restate it for the next row's team
+    lead_has_board = _next(pl.col(wb).is_not_null(), t == "Timeout")
 
     return (
         play_df.with_columns(
@@ -1687,7 +1698,7 @@ def _apply_wp_derivation(play_df, wp_before_raw, wp_touchback_raw, wp_after_raw,
             # The model's own end state read ESPN's end block, which on 9-13% of plays is not the next
             # snap's start (spot, clock, a dead-ball row between), so per-game WPA summed to the result
             # only on average. The next real play's board, restated for this play's team, makes it telescope.
-            .when(pl.col(lwb).is_not_null() & lead_team.is_not_null() & team.is_not_null() & lead_same_stretch)
+            .when(lead_has_board & lead_team.is_not_null() & team.is_not_null() & lead_same_stretch)
             .then(pl.when(lead_team == team).then(pl.col(lwb)).otherwise(1 - pl.col(lwb)))
             .otherwise(pl.col(wa))
             .alias(wa),
@@ -4671,8 +4682,14 @@ class CFBPlayProcess(object):
                 # (401282146 3OT: Auburn's T.J. Finley under Alabama; 5 of 15 two-attempt periods 2019-26).
                 # The made attempt's end.team is the scorer (as on the touchdowns above), so that row is
                 # its team's; the shootout WP then reads each team's own margin instead of flipping.
-                _shootout_attempt_team().fill_null(pl.col("start.pos_team.id")).alias("start.pos_team.id"),
+                _shootout_attempt().alias("_so_attempt"),
             )
+            .with_columns(
+                _shootout_attempt_team(pl.col("_so_attempt"))
+                .fill_null(pl.col("start.pos_team.id"))
+                .alias("start.pos_team.id"),
+            )
+            .drop("_so_attempt")
             .with_columns(
                 pl.when(pl.col("start.pos_team.id") == init["homeTeamId"])
                 .then(init["awayTeamId"])

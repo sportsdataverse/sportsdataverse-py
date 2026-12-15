@@ -1,1 +1,3 @@
-- **CFB:** in an overtime two-point shootout period whose two attempts ESPN files under one team, the made attempt takes its scorer's team (`end.team.id`) as `pos_team`, so the attempt, its players and its score margin are the right team's (2019-26: 5 periods, e.g. 401282146's T.J. Finley attempt moved from Alabama to Auburn).
+- **CFB:** when ESPN files both attempts of an overtime two-point shootout period under one team, the made attempt
+  takes its scorer's team (`end.team.id`) as `pos_team` (2019-26: 5 periods, e.g. 401282146's T.J. Finley attempt
+  moves from Alabama to Auburn). (#0000)
