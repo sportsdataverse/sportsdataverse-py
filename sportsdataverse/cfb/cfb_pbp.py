@@ -1708,7 +1708,6 @@ def _apply_wp_derivation(play_df, wp_before_raw, wp_touchback_raw, wp_after_raw,
     # and the next real row has a board of its own: _next back-fills nulls, so without this a row
     # before a board-less row would borrow a later row's board but restate it for the next row's team
     lead_has_board = _next(pl.col(wb).is_not_null(), t == "Timeout")
-    ot_period = (pl.col("period") >= 5).fill_null(False) if "period" in play_df.columns else pl.lit(False)
 
     return (
         play_df.with_columns(
@@ -1748,13 +1747,12 @@ def _apply_wp_derivation(play_df, wp_before_raw, wp_touchback_raw, wp_after_raw,
             # Timeout rows in 2014-25 sat more than 0.10 off the next snap's board). The row is a
             # stoppage: it takes the next real snap's board in its period, restated for its team. Its
             # WPA stays 0 (wp_after = wp_before below) and the chain already reads past it.
+            # A regulation Timeout is the same stoppage and takes the next snap's board in its half:
+            # the booster scored its stale start (often the previous play's, at the previous clock),
+            # and 44 of the 3,192 regulation Timeout rows of the 404 reprocessed 2014-25 overtime games
+            # sat more than 0.10 off the next snap's board, up to 0.62 (401012878, 1:46 left).
             pl.when(
-                (t == "Timeout")
-                & ot_period
-                & lead_has_board
-                & lead_same_stretch
-                & lead_team.is_not_null()
-                & team.is_not_null()
+                (t == "Timeout") & lead_has_board & lead_same_stretch & lead_team.is_not_null() & team.is_not_null()
             )
             .then(
                 pl.when(lead_team == team)
