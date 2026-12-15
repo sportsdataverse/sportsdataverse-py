@@ -1,10 +1,335 @@
 ---
-title: "NFL — additional Python functions — Models and calculators: nfl_player–touchback_yardline"
-sidebar_label: "Models and calculators: nfl_player–touchback_yardline"
+title: "NFL — additional Python functions — Models and calculators: nfl_adjusted–nfl_usage"
+sidebar_label: "Models and calculators: nfl_adjusted–nfl_usage"
 sidebar_position: 28
-description: "NFL — additional Python functions — Models and calculators: nfl_player–touchback_yardline — function reference in sdv-py, the SportsDataverse Python package."
+description: "NFL — additional Python functions — Models and calculators: nfl_adjusted–nfl_usage — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# NFL — additional Python functions — Models and calculators: nfl_player–touchback_yardline
+# NFL — additional Python functions — Models and calculators: nfl_adjusted–nfl_usage
+
+### nfl_adjusted_epa_ledger {#nfl_adjusted_epa_ledger}
+
+`nfl_adjusted_epa_ledger(plays: 'pl.DataFrame | pd.DataFrame', *, ridge_lambda: 'float | None' = None, influence: 'bool' = True, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+
+A team's season opponent-adjusted net EPA per play, game by game, for the NFL.
+
+Each team's season `net_adj_epa` is a mean over its games of adjusted offensive EPA minus a mean of
+adjusted defensive EPA, and each game's adjusted value is its raw EPA plus a schedule term (the opponent's
+fitted strengths). The frame lays that sum out per team-game: raw net EPA, the schedule term, the game's
+weight and its contribution, which sum to the season value. With `influence` it refits the season once per
+game without that game and reports how far the game moved each of its two teams. The fit, plays and columns
+are `sportsdataverse.cfb.cfb_adjusted_epa_ledger`'s; the module docstring gives the backtest behind
+the choice and the two input shapes.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `plays` | `DataFrame \| DataFrame` |  | One NFL season of play-by-play, polars or pandas, in either shape the module docstring lists, with only the season types to rate (nfl-data's team summaries rate the regular season alone). nflverse frames need `game_id`, `posteam`, `defteam`, `home_team`, `epa`, `qtr`, `score_differential`, `play_type`, `down` and `neutral_site` or `location` (the schedule's `"Neutral"`); `load_nfl_pbp` carries all of them. ESPN-processor frames need `game_id`, the offense and defense ids, `homeTeamId`, `EPA`, `pass`, `rush`, `period`, `pos_score_diff_start` and `neutral_site`. `season`, `week` and `season_type` (ESPN `seasonType`) are carried through when present. |
+| `ridge_lambda` | `float \| None` | `None` | Ridge penalty per play of a 577-play team season (`None`: 0.075, as `sportsdataverse.cfb.cfb_adjusted_epa`); must be > 0. |
+| `influence` | `bool` | `True` | Add `loo_net_adj_epa` and `game_influence` (one refit per game; a few seconds a season). |
+| `return_as_pandas` | `bool` | `False` | Return a pandas `DataFrame` instead of polars. |
+
+**Returns**
+
+One row per (game, team) for every team with two or more valid games, sorted by `team_id`, `week`, `game_id`: the columns of `sportsdataverse.cfb.cfb_adjusted_epa_ledger`. `team_id`, `pos_team` and `opponent_id` are the nflverse abbreviation, or the ESPN team id as a string.
+
+| col_name | type | description |
+|---|---|---|
+| `game_id` | String | Game identifier as the input carries it (the nflverse game_id, or the ESPN event id as a string). |
+| `season` | Int64 | Season of the game, carried from the input. |
+| `week` | Int64 | Week of the game, carried from the input. |
+| `season_type` | String | Season type carried from the input (nflverse 'REG' / 'POST', or ESPN's seasonType number). |
+| `team_id` | String | Team the row rates (the nflverse posteam abbreviation, or the ESPN team id as a string). |
+| `pos_team` | String | Team key the fit used for this team; the same value as team_id. |
+| `opponent_id` | String | The team it played in this game, in the same id space as team_id. |
+| `site` | String | Where the team played this game, 'home', 'away' or 'neutral' (the schedule's neutral-site flag). |
+| `off_plays` | Int64 | The team's offensive pass and rush plays in the fit for this game (garbage time by the score margin left out). |
+| `def_plays` | Int64 | The opponent's offensive plays in the fit for this game, i.e. the team's defensive plays. |
+| `raw_off_epa` | Float64 | The team's mean EPA per offensive play in this game, over the plays in the fit. |
+| `raw_def_epa` | Float64 | Mean EPA per play the team's defense allowed in this game, over the plays in the fit. |
+| `raw_net_epa` | Float64 | raw_off_epa minus raw_def_epa, the game's unadjusted net EPA per play. |
+| `off_strength_faced` | Float64 | The opponent's fitted offensive strength in EPA per play (league average plus its offense term), what the team's defensive EPA is netted against. |
+| `def_strength_faced` | Float64 | The opponent's fitted defensive strength in EPA per play (league average plus its defense term), what the team's offensive EPA is netted against. |
+| `schedule_adj` | Float64 | off_strength_faced minus def_strength_faced, what the opponent adds to this game's raw net EPA to give its adjusted net EPA. |
+| `adj_off_epa` | Float64 | raw_off_epa minus def_strength_faced, the game's opponent-adjusted offensive EPA per play. |
+| `adj_def_epa` | Float64 | raw_def_epa minus off_strength_faced, the game's opponent-adjusted defensive EPA per play allowed. |
+| `adj_net_epa` | Float64 | adj_off_epa minus adj_def_epa; equals raw_net_epa plus schedule_adj. |
+| `off_weight` | Float64 | This game's weight in the season mean of adj_off_epa, 1 over the team's games with offensive plays in the fit. |
+| `def_weight` | Float64 | This game's weight in the season mean of adj_def_epa, 1 over the team's games with defensive plays in the fit. |
+| `raw_contribution` | Float64 | off_weight times raw_off_epa minus def_weight times raw_def_epa, the game's raw share of the season value. |
+| `schedule_contribution` | Float64 | def_weight times off_strength_faced minus off_weight times def_strength_faced, the opponent's share of the season value through this game. |
+| `contribution` | Float64 | The game's share of the season net_adj_epa; raw_contribution plus schedule_contribution, and the team's rows sum to net_adj_epa. |
+| `net_adj_epa` | Float64 | The team's season opponent-adjusted net EPA per play, repeated on each of its rows. |
+| `loo_net_adj_epa` | Float64 | The team's season value refit with this game removed from the fit and from its own means; null when it would keep fewer than two valid games. |
+| `game_influence` | Float64 | net_adj_epa minus loo_net_adj_epa, how far this game moved the team's season value. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `KeyError` | If `plays` is missing a required column for its shape. |
+| `ValueError` | If `ridge_lambda` is not positive or every play is garbage time. |
+
+**Example**
+
+```python
+import polars as pl
+import sportsdataverse.nfl as nfl
+pbp = nfl.load_nfl_pbp(seasons=[2024]).filter(pl.col("season_type") == "REG")
+ledger = nfl.nfl_adjusted_epa_ledger(pbp)
+ledger.filter(pl.col("team_id") == "KC").select("week", "opponent_id", "raw_net_epa", "schedule_adj")
+
+# The games that moved a team's season value the most
+
+ledger.sort(pl.col("game_influence").abs(), descending=True).head()
+```
+
+### nfl_compute_results {#nfl_compute_results}
+
+`nfl_compute_results(teams: 'pl.DataFrame', games: 'pl.DataFrame', week_num: 'Union[str, int]', *, rng: 'Optional[np.random.Generator]' = None, elo: 'Optional[Mapping[str, float]]' = None, **kwargs: 'Any') -> 'Dict[str, pl.DataFrame]'`
+
+Compute NFL game results for one week of a season simulation.
+
+Faithful port of `nflseedR_compute_results` (simulations_utils.R
+L183-290) — the 538-style dynamic ELO model initially coded by Lee
+Sharpe and rewritten by Sebastian Carl: home/away ELO difference plus
+rest (+25 per extra week), home field (+20), and a 1.2x postseason
+multiplier produce a win probability and a point spread `estimate`
+(`elo_diff / 25`); missing results for `week_num` are drawn from
+`Normal(estimate, 13)` and rounded away from zero. ELO ratings are
+updated from all of the week's results and carried to the next week
+via the returned `teams` frame.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `teams` | `DataFrame` |  | Teams frame with `sim` and `team` columns. An `elo` column is added on first call (from `elo` or random `Normal(1500, 150)` initial ratings shared across sims) and must be carried between calls. |
+| `games` | `DataFrame` |  | Games frame with `sim`, `week`, `game_type`, `location`, `home_team`/`away_team`, `home_rest`/ `away_rest`, and `result` columns. |
+| `week_num` | `Union[str, int]` |  | The week to simulate. Only rows with `week == week_num` and a missing `result` are filled. |
+| `rng` | `Optional[Generator]` | `None` | numpy random generator; a fresh one is created when `None`. |
+| `elo` | `Optional[Mapping[str, float]]` | `None` | Optional mapping of team abbreviation to initial ELO rating. |
+
+**Returns**
+
+`{"teams": teams, "games": games}` with updated ELO ratings and filled results.
+
+| col_name | type | description |
+|---|---|---|
+| `teams.sim` | Int64 | Simulated season identifier the team row belongs to, carried through from the input teams frame. |
+| `teams.team` | String | Team abbreviation, carried through from the input teams frame. |
+| `teams.conf` | String | Conference of the team (AFC or NFC), carried through from the input teams frame. |
+| `teams.division` | String | Division of the team (e.g. "AFC East"), carried through from the input teams frame. |
+| `teams.elo` | Float64 | Dynamic ELO rating after applying the shifts from the simulated week's results; carried into the next week's call so ratings evolve over the simulated season. |
+| `games.sim` | Int64 | Simulated season identifier the game row belongs to. |
+| `games.game_type` | String | Game type of the row - REG for regular season or the playoff round (WC, DIV, CON, SB). |
+| `games.week` | String | Week key used by the simulation engine - regular season week numbers as strings and postseason rounds as WC/DIV/CON/SB. |
+| `games.away_team` | String | Team abbreviation of the away team. |
+| `games.home_team` | String | Team abbreviation of the home team. |
+| `games.away_rest` | Int64 | Days of rest for the away team before the game (feeds the ELO rest adjustment of 25 points per extra week). |
+| `games.home_rest` | Int64 | Days of rest for the home team before the game. |
+| `games.location` | String | Game site indicator - "Home" applies the +20 ELO home-field adjustment, "Neutral" (Super Bowl) does not. |
+| `games.result` | Int64 | Home margin (home score minus away score). Rows of the simulated week that were missing are filled from Normal(estimate, 13) rounded away from zero; all other rows pass through unchanged. |
+
+**Example**
+
+```python
+from sportsdataverse.nfl.nfl_simulations import nfl_compute_results
+out = nfl_compute_results(teams, games, week_num="5")
+teams, games = out["teams"], out["games"]
+```
+
+### nfl_draft_projection {#nfl_draft_projection}
+
+`nfl_draft_projection(seasons: 'List[int]', target_class: 'int', *, lam: 'float' = 100.0, return_as_pandas: 'bool' = False) -> "Union[pl.DataFrame, 'pd.DataFrame']"`
+
+Draft outcome projection for one draft class.
+
+Trains the closed-form ridge (expected `car_av`) and the IRLS logistic
+(`hit_prob` = P(`seasons_started >= 3`)) on **matured** classes
+(`season <= target_class - 5`) and scores the `target_class`
+prospects. Features: standardized combine measurables (+ imputation
+flags), draft `round`/`pick`/`log(pick)`, position one-hots.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `seasons` | `List[int]` |  | Draft classes to load (training classes beyond the maturity boundary are filtered out automatically). |
+| `target_class` | `int` |  | The draft class to score. |
+| `lam` | `float` | `100.0` | Ridge regularization strength. |
+| `return_as_pandas` | `bool` | `False` | If True, returns a pandas dataframe. |
+
+**Returns**
+
+One row per `target_class` prospect: `gsis_id:Utf8, target_class:Int64, position:Utf8, pred_car_av:Float64, hit_prob:Float64, outcome_rank:Int64` (dense rank, best first). Empty training or prediction slice returns a zero-row frame.
+
+| col_name | type | description |
+|---|---|---|
+| `gsis_id` | String | nflverse gsis player id of the drafted prospect (character join key). |
+| `target_class` | Int64 | The draft class scored (training uses matured classes <= target_class - 5). |
+| `position` | String | Draft position group of the prospect. |
+| `pred_car_av` | Float64 | Predicted career value - closed-form ridge on standardized combine measurables + round/pick/log(pick) + position one-hots; the label is nflverse w_av (PFR weighted career Approximate Value). |
+| `hit_prob` | Float64 | P(multi-year starter) - ridge-regularized IRLS logistic on the same features, hit := seasons_started >= 3. |
+| `outcome_rank` | Int64 | Dense rank of pred_car_av within the class (best prospect = 1). |
+
+**Example**
+
+```python
+from sportsdataverse.nfl.nfl_draft_model import nfl_draft_projection
+proj = nfl_draft_projection(list(range(2000, 2020)), 2019)
+proj.sort("outcome_rank").head()
+```
+
+### nfl_fantasy_projection {#nfl_fantasy_projection}
+
+`nfl_fantasy_projection(seasons: 'List[int]', target_season: 'int', *, scoring: 'Union[Dict[str, float], str]' = 'ppr', calibrate: 'bool' = True, return_as_pandas: 'bool' = False) -> "Union[pl.DataFrame, 'pd.DataFrame']"`
+
+Fantasy-points projection: deterministic scoring of the Marcel component
+
+stats plus a fitted per-position linear calibration.
+
+Scores `nfl_player_projection`'s projected component *counting* stats
+(rate x projected games) under the scoring format, then applies the fitted
+`fp_calibration` `(a, b)` from `POSITION_CONSTANTS`
+(`calibrated = a + b * raw`). The FantasyPros consensus is used only as a
+concurrent-validity oracle in the tests — never as an input.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `seasons` | `List[int]` |  | History seasons to load. |
+| `target_season` | `int` |  | The season being projected. |
+| `scoring` | `Union[Dict[str, float], str]` | `'ppr'` | `"ppr"` / `"half"` / `"standard"` or a custom points-per-unit dict. |
+| `calibrate` | `bool` | `True` | Apply the fitted per-position calibration. |
+| `return_as_pandas` | `bool` | `False` | If True, returns a pandas dataframe. |
+
+**Returns**
+
+`player_id:Utf8, target_season:Int64, position_group:Utf8, proj_fantasy_points:Float64, proj_fantasy_points_per_game:Float64, position_rank:Int64`.
+
+| col_name | type | description |
+|---|---|---|
+| `player_id` | String | nflverse gsis player id (character join key). |
+| `target_season` | Int64 | The season being projected (features use strictly earlier seasons only). |
+| `position_group` | String | nflverse offensive position group (QB/RB/WR/TE plus fringe groups). |
+| `proj_fantasy_points` | Float64 | Projected season fantasy points - the Marcel component rates x projected games scored under the scoring format, with the fitted per-position linear calibration applied by default. |
+| `proj_fantasy_points_per_game` | Float64 | Projected fantasy points per game (proj_fantasy_points / projected games). |
+| `position_rank` | Int64 | Dense rank of proj_fantasy_points within the position group (best = 1). |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | If `scoring` is a string other than `"ppr"` / `"half"` / `"standard"`. |
+
+**Example**
+
+```python
+from sportsdataverse.nfl.nfl_projection import nfl_fantasy_projection
+fp = nfl_fantasy_projection([2021, 2022, 2023], 2024)
+fp.filter(pl.col("position_group") == "WR").head()
+
+# Custom scoring
+
+fp_std = nfl_fantasy_projection([2021, 2022, 2023], 2024, scoring="standard")
+```
+
+### nfl_kicker_rating {#nfl_kicker_rating}
+
+`nfl_kicker_rating(seasons: 'Union[int, List[int]]', *, as_of: 'Optional[Tuple[int, int]]' = None, return_as_pandas: 'bool' = False) -> "Union[pl.DataFrame, 'pd.DataFrame']"`
+
+Environment-adjusted kicker FG-over-expected ratings.
+
+Loads pbp FG attempts for `seasons`, computes the environment-adjusted
+expected make probability per kick, and aggregates to per
+`(season, kicker)` FGOE (raw + EB-shrunk with the fitted `K_fg`).
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `seasons` | `Union[int, List[int]]` |  | Season or list of seasons. |
+| `as_of` | `Optional[Tuple[int, int]]` | `None` | Optional `(season, week)`; uses only kicks strictly before that point (the as-of leakage boundary for mid-season ratings). |
+| `return_as_pandas` | `bool` | `False` | When `True`, return a `pandas.DataFrame`. |
+
+**Returns**
+
+Per `(season, kicker_player_id)`: `kicker`, `team`, `fg_att`, `fg_made`, `exp_made`, `fgoe`, `fgoe_per_att`, `fgoe_shrunk`, `rating` (100 +/- 15 z of `fgoe_shrunk`). Empty seasons yield a zero-row frame with this schema.
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season of the rating. |
+| `kicker_player_id` | String | nflverse kicker GSIS id (Utf8 join key). |
+| `kicker` | String | Display name of the kicker (e.g. J.Tucker), from kicker_player_name. |
+| `team` | String | Team of the kicker's most recent attempt in the window. |
+| `fg_att` | Int64 | Field-goal attempts. |
+| `fg_made` | Int64 | Field goals made. |
+| `exp_made` | Float64 | Sum of environment-adjusted make probabilities (expected makes). |
+| `fgoe` | Float64 | Field goals made over expected (fg_made - exp_made). |
+| `fgoe_per_att` | Float64 | FGOE per attempt. |
+| `fgoe_shrunk` | Float64 | Empirical-Bayes shrunk FGOE per attempt, fgoe_per_att * att / (att + K_fg). |
+| `rating` | Float64 | 100 +/- 15 z-score of fgoe_shrunk within the frame. |
+
+**Example**
+
+```python
+from sportsdataverse.nfl.nfl_kicker_rating import nfl_kicker_rating
+r = nfl_kicker_rating([2023])
+print(r.head())
+
+# Mid-season as-of rating
+
+r = nfl_kicker_rating([2023], as_of=(2023, 10))
+```
+
+### nfl_line_grades {#nfl_line_grades}
+
+`nfl_line_grades(seasons: 'Union[int, List[int]]', *, return_as_pandas: 'bool' = False) -> "Union[pl.DataFrame, 'pd.DataFrame']"`
+
+Team-season OL pass-block + DL pass-rush grades (opponent-adjusted, EB-shrunk).
+
+Loads pbp, builds the matchup pressure grid, opponent-adjusts it, grades
+both units on a 0-100 board (`50 + 15*z*n/(n+K_pressure)`), and joins
+PFR's independent team pressure measurement
+(`load_nfl_pfr_advstats(stat_type="def", summary_level="season")`,
+`prss` summed to team / pbp dropbacks faced) as `pfr_pressure_pct`.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `seasons` | `Union[int, List[int]]` |  | Season or list of seasons (PFR advstats coverage is 2018+). |
+| `return_as_pandas` | `bool` | `False` | When `True`, return a `pandas.DataFrame`. |
+
+**Returns**
+
+Per `(season, team)`: raw + adjusted pressure rates and dropback counts, `ol_pass_block_grade`, `dl_pass_rush_grade`, `pfr_pressure_pct`. Empty seasons yield a zero-row frame.
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season of the grade. |
+| `team` | String | Team abbreviation. |
+| `dropbacks_off` | Int64 | Offensive dropbacks (qb_dropback plays). |
+| `pressures_allowed` | Int64 | Sacks plus QB hits allowed on the team's own dropbacks. |
+| `pressure_rate_allowed` | Float64 | pressures_allowed / dropbacks_off (raw). |
+| `dropbacks_def` | Int64 | Opponent dropbacks faced on defense. |
+| `pressures_generated` | Int64 | Sacks plus QB hits generated against opponent dropbacks. |
+| `pressure_rate_generated` | Float64 | pressures_generated / dropbacks_def (raw). |
+| `adj_pressure_rate_allowed` | Float64 | Opponent-adjusted allowed pressure rate (additive fixed point, league-mean-centered). |
+| `adj_pressure_rate_generated` | Float64 | Opponent-adjusted generated pressure rate (additive fixed point, league-mean-centered). |
+| `ol_pass_block_grade` | Float64 | OL pass-block grade, 50 + 15 * z * n/(n + K_pressure) on the inverted adjusted allowed rate. |
+| `dl_pass_rush_grade` | Float64 | DL pass-rush grade, 50 + 15 * z * n/(n + K_pressure) on the adjusted generated rate. |
+| `pfr_pressure_pct` | Float64 | PFR team pressures (prss summed, traded 2TM/3TM rows excluded) divided by pbp dropbacks faced. |
+
+**Example**
+
+```python
+from sportsdataverse.nfl.nfl_line_grades import nfl_line_grades
+g = nfl_line_grades([2023])
+print(g.sort("dl_pass_rush_grade", descending=True).head())
+```
 
 ### nfl_player_projection {#nfl_player_projection}
 
@@ -336,6 +661,199 @@ sim = nfl.nfl_simulations(games, simulations=500, seed=1,
 sim["overall"].sort("won_sb", descending=True).head()
 ```
 
+### nfl_special_teams_phase {#nfl_special_teams_phase}
+
+`nfl_special_teams_phase(plays: 'pl.DataFrame | pd.DataFrame', *, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+
+Season NFL special-teams value per team by phase (punt, kickoff, punt return, kick return) and FG makes over expected.
+
+`sportsdataverse.cfb.cfb_special_teams_phase` on an NFL frame, with the NFL's own fitted `k` per phase and
+FG prior. Each phase is EPA per opportunity from the side of the team being rated (the kicking team for punts and
+kickoffs, the returning team for returns) on kicks outside garbage time by the score-margin rule, shrunk toward
+the phase's league mean by `n / (n + k)`; `st_epa_per_game` sums the four phases' per-game values. Field goals
+are makes over expected per attempt (`made - fg_make_prob`), each kicker shrunk with a beta-binomial prior and
+combined per team by attempts. No opponent adjustment. In-sample and descriptive.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `plays` | `DataFrame \| DataFrame` |  | One NFL season of nflverse-schema play-by-play with a field-goal make probability (`nfl_model_pbp`), polars or pandas, every play type, with only the season types to rate (nfl-data rates the regular season). Needs `game_id`, `posteam`, `defteam`, `epa`, `play_type`, `field_goal_result`, `fg_make_prob`, `kicker_player_id`, `qtr` and `score_differential`. An attempt with no `fg_make_prob` is not rated. |
+| `return_as_pandas` | `bool` | `False` | Return a pandas `DataFrame` instead of polars. |
+
+**Returns**
+
+One row per team, keyed by the nflverse abbreviation in both `team_id` and `pos_team`: `games`, then for each phase `<phase>_n`, `<phase>_epa_raw`, `<phase>_epa_shrunk`, `<phase>_epa_per_game` and `<phase>_rank` (highest first); `st_epa_per_game` and `st_rank`; `fg_att`, `fg_moe_raw`, `fg_moe_shrunk` and `fg_rank`. The columns of `sportsdataverse.cfb.cfb_special_teams_phase`.
+
+| col_name | type | description |
+|---|---|---|
+| `team_id` | String | Team the row rates: the nflverse abbreviation (posteam / defteam), the character join key. |
+| `pos_team` | String | Team abbreviation, the same value as team_id. |
+| `games` | Int64 | Games the team appears in within the input plays (the per-game denominator): 17 for a full regular season. |
+| `punt_n` | Int64 | Opportunities in the phase: punts outside garbage time (the n in the shrinkage); null when none. |
+| `punt_epa_raw` | Float64 | Raw value: the punting team's EPA per punt, mean over its opportunities outside garbage time. |
+| `punt_epa_shrunk` | Float64 | Display value: punt EPA per opportunity shrunk toward the league mean of the phase by n / (n + 154.1). |
+| `punt_epa_per_game` | Float64 | The shrunk punt EPA per opportunity above the league mean, times the team's opportunities per game: EPA the phase adds per game. |
+| `punt_rank` | Float64 | Rank of punt_epa_shrunk (highest = 1, ties averaged). |
+| `kickoff_n` | Int64 | Opportunities in the phase: kickoffs outside garbage time (the n in the shrinkage); null when none. |
+| `kickoff_epa_raw` | Float64 | Raw value: the kicking team's EPA per kickoff (the negative of the receiving team's EPA on the play), mean over its opportunities outside garbage time. |
+| `kickoff_epa_shrunk` | Float64 | Display value: kickoff EPA per opportunity shrunk toward the league mean of the phase by n / (n + 159.3). Its shrunk value was less reliable split-half than the raw value on 2014-2023, so it reads as the noisier phase. |
+| `kickoff_epa_per_game` | Float64 | The shrunk kickoff EPA per opportunity above the league mean, times the team's opportunities per game: EPA the phase adds per game. |
+| `kickoff_rank` | Float64 | Rank of kickoff_epa_shrunk (highest = 1, ties averaged). |
+| `punt_return_n` | Int64 | Opportunities in the phase: opponent punts received outside garbage time (the n in the shrinkage); null when none. |
+| `punt_return_epa_raw` | Float64 | Raw value: the returning team's EPA per punt received (the negative of the punting team's EPA), mean over its opportunities outside garbage time. |
+| `punt_return_epa_shrunk` | Float64 | Display value: punt return EPA per opportunity shrunk toward the league mean of the phase by n / (n + 211.5). |
+| `punt_return_epa_per_game` | Float64 | The shrunk punt return EPA per opportunity above the league mean, times the team's opportunities per game: EPA the phase adds per game. |
+| `punt_return_rank` | Float64 | Rank of punt_return_epa_shrunk (highest = 1, ties averaged). |
+| `kick_return_n` | Int64 | Opportunities in the phase: opponent kickoffs received outside garbage time (the n in the shrinkage); null when none. |
+| `kick_return_epa_raw` | Float64 | Raw value: the receiving team's EPA per kickoff received, mean over its opportunities outside garbage time. |
+| `kick_return_epa_shrunk` | Float64 | Display value: kick return EPA per opportunity shrunk toward the league mean of the phase by n / (n + 933.1). Its shrunk value was less reliable split-half than the raw value on 2014-2023, so it reads as the noisier phase. |
+| `kick_return_epa_per_game` | Float64 | The shrunk kick return EPA per opportunity above the league mean, times the team's opportunities per game: EPA the phase adds per game. |
+| `kick_return_rank` | Float64 | Rank of kick_return_epa_shrunk (highest = 1, ties averaged). |
+| `st_epa_per_game` | Float64 | Special-teams EPA per game: the sum of the four phases' per-game values (a phase with no opportunities adds 0). Field goals are not included. |
+| `st_rank` | Float64 | Rank of st_epa_per_game (highest = 1, ties averaged). |
+| `fg_att` | Int64 | Field-goal attempts rated: attempts outside garbage time with EPA, a make probability and a kicker id. nflverse leaves fg_make_prob null on about 9% of attempts (2024: 103 of 1,166), which are not rated. |
+| `fg_moe_raw` | Float64 | Raw field-goal makes over expected per attempt: mean of fg_made minus fg_make_prob over the team's rated attempts. |
+| `fg_moe_shrunk` | Float64 | Display value: each kicker's makes over expected per attempt shrunk toward the season's league mean with a beta-binomial prior of 170.0 attempts (n / (n + 170.0)), averaged over the team's kickers by attempts. |
+| `fg_rank` | Float64 | Rank of fg_moe_shrunk (highest = 1, ties averaged). |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `KeyError` | If `plays` is missing a required column. |
+
+**Example**
+
+```python
+import polars as pl
+import sportsdataverse.nfl as nfl
+pbp = nfl.load_nfl_model_pbp(seasons=[2024]).filter(pl.col("season_type") == "REG")
+st = nfl.nfl_special_teams_phase(pbp)
+st.sort("st_rank").select("pos_team", "st_epa_per_game", "punt_epa_shrunk", "fg_moe_shrunk").head()
+```
+
+### nfl_team_week_profile {#nfl_team_week_profile}
+
+`nfl_team_week_profile(plays: 'pl.DataFrame | pd.DataFrame', *, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+
+Per team-game offense and defense profile: efficiency and neutral-script tendencies, with season to date and ranks.
+
+Builds the offense-vs-defense matchup table (each offense against the opposing defense): per game and side,
+EPA and success overall, on early downs, passing and rushing; explosive pass and run rates (by yards: 20+ passing, 10+
+rushing, not `nfl_adjusted_breakdowns`' EPA rule); CPOE; EPA per drive
+and drive starting field position; and the neutral-script tendencies (pass rate, pass rate over expected,
+shotgun and no-huddle rates, seconds per play) and neutral EPA and success. Each metric also carries its season
+to date entering the game (strictly earlier weeks only, so it is safe as a pre-game feature) and that week's
+league rank. See the module docstring for the definitions.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `plays` | `DataFrame \| DataFrame` |  | One NFL season of nflverse-schema play-by-play (`nfl_model_pbp`), polars or pandas, every play type and season type wanted (season to date runs through the postseason weeks). Needs `season`, `week`, `season_type`, `game_id`, `play_id`, `posteam`, `defteam`, `play_type`, `epa`, `success`, `down`, `yards_gained`, `cpoe`, `wp`, `half_seconds_remaining`, `game_seconds_remaining`, `fixed_drive`, `yardline_100`, `xpass`, `shotgun` and `no_huddle`. |
+| `return_as_pandas` | `bool` | `False` | Return a pandas `DataFrame` instead of polars. |
+
+**Returns**
+
+One row per (game, team, side), sorted by `season`, `week`, `game_id`, `side`, `team`: the keys `season`, `week`, `season_type`, `game_id`, `team` and `opponent` (nflverse abbreviations), `side` (`"off"` or `"def"`); `plays` and `drives` in the game; `games_std` (games before this one) and `plays_per_game_std`; then `<metric>`, `<metric>_std` and `<metric>_std_rank` for `epa_per_play`, `success_rate`, `early_down_epa`, `early_down_success_rate`, `pass_epa`, `pass_success_rate`, `explosive_pass_rate`, `rush_epa`, `rush_success_rate`, `explosive_rush_rate`, `cpoe`, `neutral_epa_per_play`, `neutral_success_rate`, `neutral_pass_rate`, `neutral_proe`, `neutral_shotgun_rate`, `neutral_no_huddle_rate`, `neutral_seconds_per_play`, `epa_per_drive` and `drive_start_yardline_100`.
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season of the game. |
+| `week` | Int64 | Week of the game (nflverse numbering; the postseason continues the count). |
+| `season_type` | String | nflverse season type, 'REG' or 'POST'. |
+| `game_id` | String | nflverse game id. |
+| `team` | String | Team the row describes (nflverse abbreviation). |
+| `opponent` | String | The team it played in this game. |
+| `side` | String | 'off': the team's offense; 'def': what its defense allowed (the opponent's offense in the same game). |
+| `plays` | Int64 | Scrimmage plays on this side in the game (pass and run with an EPA and a down). |
+| `drives` | Int64 | Drives on this side in the game (nflverse fixed_drive) with at least one scrimmage play. |
+| `games_std` | Int64 | Games the team played this season before this one. |
+| `plays_per_game_std` | Float64 | Scrimmage plays per game on this side over the games before this one; null in the first game. |
+| `epa_per_play` | Float64 | This game: ePA per play. |
+| `epa_per_play_std` | Float64 | Season to date entering the game (strictly earlier weeks, numerators and denominators summed): EPA per play; null in the first game. |
+| `epa_per_play_std_rank` | Int64 | Rank of epa_per_play_std among that week's rows of the same side (1 = best: offense highest, defense lowest; ties share the lower rank). |
+| `success_rate` | Float64 | This game: success rate (share of plays with success = 1, positive EPA). |
+| `success_rate_std` | Float64 | Season to date entering the game (strictly earlier weeks, numerators and denominators summed): success rate (share of plays with success = 1, positive EPA); null in the first game. |
+| `success_rate_std_rank` | Int64 | Rank of success_rate_std among that week's rows of the same side (1 = best: offense highest, defense lowest; ties share the lower rank). |
+| `early_down_epa` | Float64 | This game: ePA per first- and second-down play. |
+| `early_down_epa_std` | Float64 | Season to date entering the game (strictly earlier weeks, numerators and denominators summed): EPA per first- and second-down play; null in the first game. |
+| `early_down_epa_std_rank` | Int64 | Rank of early_down_epa_std among that week's rows of the same side (1 = best: offense highest, defense lowest; ties share the lower rank). |
+| `early_down_success_rate` | Float64 | This game: success rate on first and second downs. |
+| `early_down_success_rate_std` | Float64 | Season to date entering the game (strictly earlier weeks, numerators and denominators summed): success rate on first and second downs; null in the first game. |
+| `early_down_success_rate_std_rank` | Int64 | Rank of early_down_success_rate_std among that week's rows of the same side (1 = best: offense highest, defense lowest; ties share the lower rank). |
+| `pass_epa` | Float64 | This game: ePA per dropback (pass plays, sacks and scrambles included). |
+| `pass_epa_std` | Float64 | Season to date entering the game (strictly earlier weeks, numerators and denominators summed): EPA per dropback (pass plays, sacks and scrambles included); null in the first game. |
+| `pass_epa_std_rank` | Int64 | Rank of pass_epa_std among that week's rows of the same side (1 = best: offense highest, defense lowest; ties share the lower rank). |
+| `pass_success_rate` | Float64 | This game: success rate on dropbacks. |
+| `pass_success_rate_std` | Float64 | Season to date entering the game (strictly earlier weeks, numerators and denominators summed): success rate on dropbacks; null in the first game. |
+| `pass_success_rate_std_rank` | Int64 | Rank of pass_success_rate_std among that week's rows of the same side (1 = best: offense highest, defense lowest; ties share the lower rank). |
+| `explosive_pass_rate` | Float64 | This game: share of dropbacks gaining 20 or more yards. |
+| `explosive_pass_rate_std` | Float64 | Season to date entering the game (strictly earlier weeks, numerators and denominators summed): share of dropbacks gaining 20 or more yards; null in the first game. |
+| `explosive_pass_rate_std_rank` | Int64 | Rank of explosive_pass_rate_std among that week's rows of the same side (1 = best: offense highest, defense lowest; ties share the lower rank). |
+| `rush_epa` | Float64 | This game: ePA per designed run. |
+| `rush_epa_std` | Float64 | Season to date entering the game (strictly earlier weeks, numerators and denominators summed): EPA per designed run; null in the first game. |
+| `rush_epa_std_rank` | Int64 | Rank of rush_epa_std among that week's rows of the same side (1 = best: offense highest, defense lowest; ties share the lower rank). |
+| `rush_success_rate` | Float64 | This game: success rate on designed runs. |
+| `rush_success_rate_std` | Float64 | Season to date entering the game (strictly earlier weeks, numerators and denominators summed): success rate on designed runs; null in the first game. |
+| `rush_success_rate_std_rank` | Int64 | Rank of rush_success_rate_std among that week's rows of the same side (1 = best: offense highest, defense lowest; ties share the lower rank). |
+| `explosive_rush_rate` | Float64 | This game: share of designed runs gaining 10 or more yards. |
+| `explosive_rush_rate_std` | Float64 | Season to date entering the game (strictly earlier weeks, numerators and denominators summed): share of designed runs gaining 10 or more yards; null in the first game. |
+| `explosive_rush_rate_std_rank` | Int64 | Rank of explosive_rush_rate_std among that week's rows of the same side (1 = best: offense highest, defense lowest; ties share the lower rank). |
+| `cpoe` | Float64 | This game: mean completion percentage over expected (nflverse cpoe) over dropbacks that carry one. |
+| `cpoe_std` | Float64 | Season to date entering the game (strictly earlier weeks, numerators and denominators summed): mean completion percentage over expected (nflverse cpoe) over dropbacks that carry one; null in the first game. |
+| `cpoe_std_rank` | Int64 | Rank of cpoe_std among that week's rows of the same side (1 = best: offense highest, defense lowest; ties share the lower rank). |
+| `neutral_epa_per_play` | Float64 | This game: ePA per neutral-script play. |
+| `neutral_epa_per_play_std` | Float64 | Season to date entering the game (strictly earlier weeks, numerators and denominators summed): EPA per neutral-script play; null in the first game. |
+| `neutral_epa_per_play_std_rank` | Int64 | Rank of neutral_epa_per_play_std among that week's rows of the same side (1 = best: offense highest, defense lowest; ties share the lower rank). |
+| `neutral_success_rate` | Float64 | This game: success rate on neutral-script plays. |
+| `neutral_success_rate_std` | Float64 | Season to date entering the game (strictly earlier weeks, numerators and denominators summed): success rate on neutral-script plays; null in the first game. |
+| `neutral_success_rate_std_rank` | Int64 | Rank of neutral_success_rate_std among that week's rows of the same side (1 = best: offense highest, defense lowest; ties share the lower rank). |
+| `neutral_pass_rate` | Float64 | This game: share of neutral-script plays that are dropbacks. |
+| `neutral_pass_rate_std` | Float64 | Season to date entering the game (strictly earlier weeks, numerators and denominators summed): share of neutral-script plays that are dropbacks; null in the first game. |
+| `neutral_pass_rate_std_rank` | Int64 | Rank of neutral_pass_rate_std among that week's rows of the same side (1 = highest; ties share the lower rank). |
+| `neutral_proe` | Float64 | This game: neutral-script pass rate over expected: mean of (dropback - xpass). |
+| `neutral_proe_std` | Float64 | Season to date entering the game (strictly earlier weeks, numerators and denominators summed): neutral-script pass rate over expected: mean of (dropback - xpass); null in the first game. |
+| `neutral_proe_std_rank` | Int64 | Rank of neutral_proe_std among that week's rows of the same side (1 = highest; ties share the lower rank). |
+| `neutral_shotgun_rate` | Float64 | This game: share of neutral-script snaps from shotgun. |
+| `neutral_shotgun_rate_std` | Float64 | Season to date entering the game (strictly earlier weeks, numerators and denominators summed): share of neutral-script snaps from shotgun; null in the first game. |
+| `neutral_shotgun_rate_std_rank` | Int64 | Rank of neutral_shotgun_rate_std among that week's rows of the same side (1 = highest; ties share the lower rank). |
+| `neutral_no_huddle_rate` | Float64 | This game: share of neutral-script snaps with no huddle. |
+| `neutral_no_huddle_rate_std` | Float64 | Season to date entering the game (strictly earlier weeks, numerators and denominators summed): share of neutral-script snaps with no huddle; null in the first game. |
+| `neutral_no_huddle_rate_std_rank` | Int64 | Rank of neutral_no_huddle_rate_std among that week's rows of the same side (1 = highest; ties share the lower rank). |
+| `neutral_seconds_per_play` | Float64 | This game: mean game-clock seconds since the previous scrimmage snap of the same drive, over neutral-script plays (pace). |
+| `neutral_seconds_per_play_std` | Float64 | Season to date entering the game (strictly earlier weeks, numerators and denominators summed): mean game-clock seconds since the previous scrimmage snap of the same drive, over neutral-script plays (pace); null in the first game. |
+| `neutral_seconds_per_play_std_rank` | Int64 | Rank of neutral_seconds_per_play_std among that week's rows of the same side (1 = highest; ties share the lower rank). |
+| `epa_per_drive` | Float64 | This game: ePA per drive (sum of the drive's scrimmage-play EPA). |
+| `epa_per_drive_std` | Float64 | Season to date entering the game (strictly earlier weeks, numerators and denominators summed): EPA per drive (sum of the drive's scrimmage-play EPA); null in the first game. |
+| `epa_per_drive_std_rank` | Int64 | Rank of epa_per_drive_std among that week's rows of the same side (1 = best: offense highest, defense lowest; ties share the lower rank). |
+| `drive_start_yardline_100` | Float64 | This game: mean yards from the opponent's end zone at the drive's first scrimmage snap. |
+| `drive_start_yardline_100_std` | Float64 | Season to date entering the game (strictly earlier weeks, numerators and denominators summed): mean yards from the opponent's end zone at the drive's first scrimmage snap; null in the first game. |
+| `drive_start_yardline_100_std_rank` | Int64 | Rank of drive_start_yardline_100_std among that week's rows of the same side (1 = best: offense lowest, defense highest; ties share the lower rank). |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `KeyError` | If `plays` is missing a required column. |
+| `ValueError` | If a team plays twice in one week of the input (a game included twice). |
+
+**Example**
+
+```python
+import polars as pl
+import sportsdataverse.nfl as nfl
+pbp = nfl.load_nfl_model_pbp(seasons=[2024])
+prof = nfl.nfl_team_week_profile(pbp)
+wk = prof.filter(pl.col("week") == 10)
+off = wk.filter(pl.col("side") == "off").select("game_id", "team", "opponent", "epa_per_play_std_rank")
+dfn = wk.filter(pl.col("side") == "def").select(
+    "game_id", opponent="team", def_rank="epa_per_play_std_rank"
+)
+off.join(dfn, on=["game_id", "opponent"])
+```
+
 ### nfl_usage_projection {#nfl_usage_projection}
 
 `nfl_usage_projection(seasons: 'List[int]', target_season: 'int', *, return_as_pandas: 'bool' = False) -> "Union[pl.DataFrame, 'pd.DataFrame']"`
@@ -380,169 +898,4 @@ As-of-date clean: only seasons strictly before `target_season` are used.
 from sportsdataverse.nfl.nfl_usage_projection import nfl_usage_projection
 usage = nfl_usage_projection([2021, 2022, 2023], 2024)
 usage.sort("proj_wopr", descending=True).head()
-```
-
-### opponent_adjusted_ridge {#opponent_adjusted_ridge}
-
-`opponent_adjusted_ridge(plays: 'pl.DataFrame', *, off_col: 'str', def_col: 'str', home_col: 'str', resp_col: 'str', lam: 'float', penalize_home: 'bool | float' = False, hfa_col: 'str | None' = None, weight_col: 'str | None' = None, home_prior: 'float' = 0.0) -> 'tuple[pl.DataFrame, float, float]'`
-
-Ridge-regress `resp_col` on offense + defense team indicators + HFA.
-
-League-agnostic (column names are arguments): builds the full offense/defense-indicator +
-intercept + home design and solves the ridge normal equations `beta = (X'WX + lam*R)^-1
-X'Wy`. Only team coefficients are penalized; the intercept (and, unless `penalize_home`,
-the home term) is free. Moved (T7.2) from `sportsdataverse.nfl.nfl_ratings`. Callers: NFL
-ratings, CFB adjusted EPA (via `hfa_col`) and basketball team strength (via `weight_col`);
-`cfb_ratings` uses the different `dropped_level_ridge`.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `plays` | `DataFrame` |  | One row per play. Rows with a null `off_col` / `def_col` / `resp_col` must be filtered by the caller. |
-| `off_col` | `str` |  | Column naming the offense (possession) team. |
-| `def_col` | `str` |  | Column naming the defense team. |
-| `home_col` | `str` |  | Column naming the home team (HFA indicator is `off_col == home_col`). |
-| `resp_col` | `str` |  | Numeric response column (e.g. `epa`). |
-| `lam` | `float` |  | Ridge penalty applied to the team coefficients. |
-| `penalize_home` | `bool \| float` | `False` | Also penalize the home-field coefficient (default False): True by `lam`, a number by that penalty, pulling it toward `home_prior`. |
-| `hfa_col` | `str \| None` | `None` | Numeric column used as the home regressor as-is (e.g. CFB's `+1` home offense / `0` neutral site / `-1` away), in place of the `off_col == home_col` indicator, which then goes unused. Must not contain nulls (raises `ValueError`). |
-| `weight_col` | `str \| None` | `None` | Optional per-row weight `W` (each finite and > 0, else `ValueError`): a row standing for that many identical rows, with `resp_col` their mean, gives the uncollapsed fit's coefficients. |
-| `home_prior` | `float` | `0.0` | The value a penalized home coefficient shrinks toward (default 0; with no home contrast it is the returned home coefficient). |
-
-**Returns**
-
-A `(frame, intercept, home_coef)` tuple: `frame` has one row per team (`team_id` Utf8, `off_coef` / `def_coef` Float64); `intercept` is the league baseline; `home_coef` the fitted HFA in response units. Zero-row frame + `(0.0, 0.0)` on empty input.
-
-**Example**
-
-```python
-from sportsdataverse.nfl.nfl_ratings import opponent_adjusted_ridge
-frame, intercept, hfa = opponent_adjusted_ridge(
-    plays, off_col="posteam", def_col="defteam",
-    home_col="home_team", resp_col="epa", lam=200.0,
-)
-frame.sort("off_coef", descending=True).head()
-```
-
-### pressure_pairs {#pressure_pairs}
-
-`pressure_pairs(pbp: 'pl.DataFrame') -> 'pl.DataFrame'`
-
-Per (season, off_team, def_team) dropbacks + pressures (matchup grid).
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `pbp` | `DataFrame` |  | nflverse play-by-play with `season`, `posteam`, `defteam` and the dropback / pressure flags. |
-
-**Returns**
-
-One row per (`season`, `off_team`, `def_team`) matchup, with `dropbacks` and `pressures` (Int64), sorted by season and teams. A zero-row frame with that schema when the input has no dropbacks.
-
-| col_name | type | description |
-|---|---|---|
-| `season` | Int64 | Season of the matchup aggregate. |
-| `off_team` | String | Offense team abbreviation. |
-| `def_team` | String | Defense team abbreviation. |
-| `dropbacks` | Int64 | Offense dropbacks in the matchup. |
-| `pressures` | Int64 | Sacks plus QB hits in the matchup. |
-
-### special_teams_ratings {#special_teams_ratings}
-
-`special_teams_ratings(plays: 'pl.DataFrame', *, config: 'RatingsConfig | None' = None) -> 'pl.DataFrame'`
-
-One row per team: opponent-adjusted special-teams EPA per play.
-
-Reuses `opponent_adjusted_ridge` (no forked solver) restricted to
-`special == 1` plays with `resp_col="epa"`; `adj_st_epa` is the
-`off_coef` (the special-teams unit acting as "offense" on the play).
-Teams appearing anywhere in `plays` but on no special-teams play get
-the documented neutral fill `adj_st_epa = 0.0`.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `plays` | `DataFrame` |  | An `load_nfl_pbp`-schema frame carrying `posteam`, `defteam`, `home_team`, `epa`, `special`. Not pre-filtered -- this function selects the ST plays itself. |
-| `config` | `RatingsConfig \| None` | `None` | Tuning knobs (only `ridge_lambda` is consulted); defaults to `RatingsConfig`. |
-
-**Returns**
-
-One row per `team_id` (Utf8) with `adj_st_epa` (Float64). Zero-row, correctly-typed when `plays` is empty.
-
-| col_name | type | description |
-|---|---|---|
-| `team_id` | String |  |
-| `adj_st_epa` | Float64 |  |
-
-**Example**
-
-```python
-from sportsdataverse.nfl.nfl_ratings import special_teams_ratings
-st = special_teams_ratings(pbp)
-st.sort("adj_st_epa", descending=True).head()
-```
-
-### team_pressure_rates {#team_pressure_rates}
-
-`team_pressure_rates(pbp: 'pl.DataFrame') -> 'pl.DataFrame'`
-
-Per (season, team) raw pressure rates, both sides of the ball.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `pbp` | `DataFrame` |  | nflverse-format pbp with `season` / `posteam` / `defteam` / `qb_dropback` / `sack` / `qb_hit`. |
-
-**Returns**
-
-Per `(season, team)`: `dropbacks_off`, `pressures_allowed`, `pressure_rate_allowed`, `dropbacks_def`, `pressures_generated`, `pressure_rate_generated`. Empty input yields a zero-row frame.
-
-| col_name | type | description |
-|---|---|---|
-| `season` | Int64 | Season of the aggregate. |
-| `team` | String | Team abbreviation. |
-| `dropbacks_off` | Int64 | Offensive dropbacks (qb_dropback plays). |
-| `pressures_allowed` | Int64 | Sacks plus QB hits allowed on the team's own dropbacks. |
-| `pressure_rate_allowed` | Float64 | pressures_allowed / dropbacks_off. |
-| `dropbacks_def` | Int64 | Opponent dropbacks faced on defense. |
-| `pressures_generated` | Int64 | Sacks plus QB hits generated against opponent dropbacks. |
-| `pressure_rate_generated` | Float64 | pressures_generated / dropbacks_def. |
-
-**Example**
-
-```python
-from sportsdataverse.nfl import load_nfl_pbp
-from sportsdataverse.nfl.nfl_line_grades import team_pressure_rates
-rates = team_pressure_rates(load_nfl_pbp([2023]))
-print(rates.sort("pressure_rate_generated", descending=True).head())
-```
-
-### touchback_yardline_expr {#touchback_yardline_expr}
-
-`touchback_yardline_expr(season: 'pl.Expr') -> 'pl.Expr'`
-
-Polars form of `touchback_yardline` for a `season` column expression.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `season` | `Expr` |  | Integer season expression (`pl.col("season")`). |
-
-**Returns**
-
-An `Int64` expression of the touchback yards-to-endzone per row.
-
-**Example**
-
-```python
-import polars as pl
-from sportsdataverse.nfl.model_vars import touchback_yardline_expr
-
-df = pl.DataFrame({"season": [2015, 2016, 2024, 2025]})
-print(df.select(touchback_yardline_expr(pl.col("season"))).to_series().to_list())
 ```
