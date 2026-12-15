@@ -1261,6 +1261,14 @@ def _penalty_before_try() -> pl.Expr:
     return ((t == "Penalty") & nxt.is_in(_TRY_TYPES)).fill_null(False)
 
 
+#: The text of a try's attempt: "pass attempt failed", "kick attempt good", "two-point conversion pass attempt".
+#: "kick attempt good" is the fixtures' penalty-typed PAT (401112489); no fixture words one "extra point" or "PAT",
+#: so those are left out.
+_TRY_ATTEMPT_TEXT = (
+    r"(?i)\b(?:(?:pass|rush|run|kick) attempt (?:failed|successful|good)|two[- ]point (?:\w+ )?conversion)"
+)
+
+
 def _penalty_typed_try() -> pl.Expr:
     """A try ESPN typed "Penalty": the row right after a touchdown (clock stoppages skipped) whose
     text names the attempt (400869817, overtime 2017: "Fourcade, Chase pass attempt failed
@@ -1270,11 +1278,7 @@ def _penalty_typed_try() -> pl.Expr:
     """
     t = pl.col("type.text")
     prev = pl.when(t.is_in(_CLOCK_STOPPAGES)).then(None).otherwise(t).forward_fill().shift(1)
-    # "kick attempt good" is the fixtures' penalty-typed PAT (401112489); no fixture words one
-    # "extra point" or "PAT", so those are left out
-    attempt = pl.col("text").str.contains(
-        r"(?i)\b(?:(?:pass|rush|run|kick) attempt (?:failed|successful|good)|two[- ]point (?:\w+ )?conversion)"
-    )
+    attempt = pl.col("text").str.contains(_TRY_ATTEMPT_TEXT)
     return ((pl.col("period") >= 5) & (t == "Penalty") & prev.str.contains("Touchdown") & attempt).fill_null(False)
 
 
@@ -1331,17 +1335,34 @@ def _shootout_attempt_team(attempt: pl.Expr) -> pl.Expr:
     """``start.pos_team.id`` for a made shootout attempt filed under the other team, else null.
 
     Only in a period whose two attempts share a start team (one of them is then wrong): the
-    made one whose ``end.team.id`` differs takes it. A failed attempt's end team is not the
-    attempter (401866418), so nothing else is read from it. ``attempt`` is ``_shootout_attempt()``
+    made one takes the team the score says made it. Neither end team names the attempter:
+    a failed attempt's is the other team (401866418), and since 2025 a made one's is too
+    (401856866 3OT: BYU's successful attempt ends with Kansas). ``attempt`` is ``_shootout_attempt()``
     stored as a column first: evaluated inside ``over``, its shifts would run per period and
     miss the row before each period's first.
     """
     team = pl.col("start.pos_team.id")
     attempts = team.filter(attempt)
     shared = (attempts.len() == 2) & (attempts.n_unique() == 1)
-    end = pl.col("end.team.id")
-    fix = attempt & (pl.col("scoringPlay") == True) & (end != team)  # noqa: E712
-    return pl.when(shared.over("period.number") & fix).then(end)
+    # A shootout period starts level (or the game is over), so a made attempt that leaves one team 2 up
+    # is that team's, and one that levels it is the team behind after the other attempt. ESPN's raw
+    # order puts the two attempts anywhere (401416595: the first two rows), so nothing reads a neighbor.
+    home, away = (pl.col(c).cast(pl.Int64) for c in ("homeScore", "awayScore"))
+    other_margin = (home - away).filter(attempt).sum() - (home - away)  # the period's other attempt
+    margin = home - away
+    scorer = (
+        pl.when(margin == 2)
+        .then(pl.col("homeTeamId"))
+        .when(margin == -2)
+        .then(pl.col("awayTeamId"))
+        .when((margin == 0) & (other_margin == 2))
+        .then(pl.col("awayTeamId"))
+        .when((margin == 0) & (other_margin == -2))
+        .then(pl.col("homeTeamId"))
+        .cast(pl.Int32)
+    )
+    fix = attempt & (pl.col("scoringPlay") == True) & (scorer != team)  # noqa: E712
+    return pl.when(shared & fix).then(scorer).over("period.number")
 
 
 def _ot_shootout_state_wp(play_df, naive: bool):
@@ -1499,6 +1520,21 @@ def _apply_wp_derivation(play_df, wp_before_raw, wp_touchback_raw, wp_after_raw,
     # attempts both 333), so each attempt took the other team's end state (17 of 31 pairs).
     if "period.number" in play_df.columns:
         takes_over = takes_over & ~_ot_no_touchdown_before(play_df.columns)
+    # A try ESPN typed as a snap or a penalty (400548445: a two-point "pass incomplete" after the
+    # touchdown; 401636876: a "Penalty" two-point attempt) takes over too. Unpinned, its board was the
+    # model's placeholder, and once wp_after chained the touchdown and its try traded about 0.6 of WPA.
+    # It follows a touchdown in its period and is neither a typed try nor a kickoff: a "Penalty" whose
+    # text names the attempt, or any other row of the touchdown's end team.
+    if {"text", "period.number"} <= set(play_df.columns):
+        untyped_try = (
+            _last_play("type.text").str.contains("Touchdown")
+            & (_last_play("period.number") == pl.col("period.number"))
+            & ~dead_ball
+            & ~t.is_in(list(_TRY_TYPES) + list(kickoff_vec))
+            & ~pl.col("text").str.contains("(?i)kick ?off")  # a kickoff ESPN typed "Fumble" (401754610)
+            & pl.when(t == "Penalty").then(pl.col("text").str.contains(_TRY_ATTEMPT_TEXT)).otherwise(team == td_end)
+        ).fill_null(False)
+        takes_over = takes_over | untyped_try
     # A try hands over the same way: its wp_after is the next row's wp_before, restated for
     # the try's team. After a try the next row is the kickoff (or the penalty walked off on
     # it), whose wp_before is the receiver's touchback view; a try that ends a half hands to
