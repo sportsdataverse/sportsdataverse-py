@@ -828,8 +828,8 @@ One row per (game, team, side), sorted by `season`, `week`, `game_id`, `side`, `
 | `epa_per_drive` | Float64 | This game: EPA per drive (sum of the drive's scrimmage-play EPA). |
 | `epa_per_drive_std` | Float64 | Season to date entering the game (strictly earlier weeks, numerators and denominators summed): EPA per drive (sum of the drive's scrimmage-play EPA); null in the first game. |
 | `epa_per_drive_std_rank` | Int64 | Rank of epa_per_drive_std among that week's rows of the same side (1 = best: offense highest, defense lowest; ties share the lower rank). |
-| `drive_start_yardline_100` | Float64 | This game: mean yards to the end zone the offense attacks at the drive's first scrimmage snap, over drives whose first snap has a spot (on a def row, the opposing offense's distance). |
-| `drive_start_yardline_100_std` | Float64 | Season to date entering the game (strictly earlier weeks, numerators and denominators summed): mean yards to the end zone the offense attacks at the drive's first scrimmage snap (on a def row, the opposing offense's distance); null in the first game. |
+| `drive_start_yardline_100` | Float64 | This game: mean yards to the end zone the offense attacks at the drive's first scrimmage snap (its first pass or run with an EPA and a down), over drives whose first such snap has a spot; on a def row, the opposing offense's distance. |
+| `drive_start_yardline_100_std` | Float64 | Season to date entering the game (strictly earlier weeks, numerators and denominators summed): mean yards to the end zone the offense attacks at the drive's first scrimmage snap (its first pass or run with an EPA and a down; on a def row, the opposing offense's distance); null in the first game. |
 | `drive_start_yardline_100_std_rank` | Int64 | Rank of drive_start_yardline_100_std among that week's rows of the same side (1 = best: offense lowest, defense highest; ties share the lower rank). |
 
 **Raises**

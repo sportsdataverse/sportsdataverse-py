@@ -91800,9 +91800,10 @@ nfl_team_week_profile:
   epa_per_drive_std_rank: 'Rank of epa_per_drive_std among that week''s rows of the same side (1 = best: offense highest,
     defense lowest; ties share the lower rank).'
   drive_start_yardline_100: 'This game: mean yards to the end zone the offense attacks at the drive''s first scrimmage
-    snap, over drives whose first snap has a spot (on a def row, the opposing offense''s distance).'
+    snap (its first pass or run with an EPA and a down), over drives whose first such snap has a spot; on a def row,
+    the opposing offense''s distance.'
   drive_start_yardline_100_std: 'Season to date entering the game (strictly earlier weeks, numerators and denominators summed):
-    mean yards to the end zone the offense attacks at the drive''s first scrimmage snap (on a def row, the opposing
-    offense''s distance); null in the first game.'
+    mean yards to the end zone the offense attacks at the drive''s first scrimmage snap (its first pass or run with an
+    EPA and a down; on a def row, the opposing offense''s distance); null in the first game.'
   drive_start_yardline_100_std_rank: 'Rank of drive_start_yardline_100_std among that week''s rows of the same side (1 = best:
     offense lowest, defense highest; ties share the lower rank).'
