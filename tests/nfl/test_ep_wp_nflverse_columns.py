@@ -18,7 +18,6 @@ from sportsdataverse.nfl import ep_wp, nfl_fourth_down
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures"
 GAME = FIXTURES / "nfl_shield" / "2024_01_BAL_KC_nflverse.parquet"
 TRIES = FIXTURES / "nfl_ep_wp" / "try_rows_2002_2005_2024.parquet"
-OVERTIME = FIXTURES / "nfl_ep_wp" / "overtime_tries_2025.parquet"
 
 
 def _read(path: Path) -> pl.DataFrame:
@@ -85,17 +84,6 @@ def test_try_values_without_the_fg_model(tries, monkeypatch):
     # no make probability: the kick try keeps the model's ep instead of a null the fill would overwrite
     assert kick["extra_point_prob"].null_count() == kick.height
     assert kick["ep"].to_list() == [0.45] * kick.height
-
-
-def test_overtime_answering_try_reads_its_make_probability():
-    ot = _read(OVERTIME)
-    src = ot.drop("wp", "vegas_wp").with_columns(wp=pl.lit(0.5), vegas_wp=pl.lit(0.5))
-    out = ep_wp._apply_ot_wp_overlay(ep_wp._apply_try_values(src)).with_columns(nv_wp=ot["wp"])
-    # 2025 both-possess overtime: the answering team's two-point try down one wins if made (nflverse 0.49);
-    # its zeroed score classes would make it 0
-    answer = out.filter(pl.col("two_point_attempt") == 1)
-    assert answer["score_differential"].to_list() == [-1.0, -1.0, -1.0]
-    assert _max_diff(answer["wp"], answer["nv_wp"]) < 1e-9
 
 
 def test_wp_post_matches_nflverse(game):

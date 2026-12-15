@@ -27,9 +27,8 @@ two scorer seams:
 The bundled real models are exercised in structural tests and in
 ``test_air_wpa_matches_nflfastr_master_on_real_rows``, which compares against
 nflfastR master's own ``add_air_yac_wp_variables`` run with sdv-py's WP booster on
-real nflverse rows. Overtime is not ported to nflfastR master's overtime model (see
-``ep_wp._air_wp``); ``test_overtime_*`` and ``test_regular_season_overtime_*`` pin
-what sdv-py does instead.
+real nflverse rows. Overtime passes are valued by nflfastR's overtime model, pinned on
+real rows in ``test_nfl_ot_wp.py``.
 """
 
 from __future__ import annotations
@@ -501,20 +500,31 @@ def test_half_clock_clamps_at_zero_instead_of_zeroing_air_wp(recorded_air_states
     assert out["air_wpa"][0] == pytest.approx(0.55 - 0.5)
 
 
-def test_overtime_uses_the_moved_ball_state(recorded_air_states: list[pl.DataFrame]) -> None:
-    """Overtime rows go through the regulation scorer on the moved ball; an end-zone catch is valued at the 1."""
-    ot = dict(qtr=5.0, game_seconds_remaining=500.0, half_seconds_remaining=500.0)
-    out = _derive_air_yac_wpa(_frame([_pass(**ot, yardline_100=20.0, air_yards=25.0)]))
-    assert recorded_air_states[0]["yardline_100"][0] == 1.0
-    assert out["air_wpa"][0] == pytest.approx(0.55 - 0.5)
+def test_overtime_passes_take_the_overtime_model(
+    recorded_air_states: list[pl.DataFrame], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Overtime passes are valued by nflfastR's overtime model (``_ot_wp.ot_air_wp``; its values are pinned
+    on real rows in test_nfl_ot_wp.py), with the overtime possession number of each pass; regulation passes
+    keep the regulation scorer."""
+    phases: list[np.ndarray] = []
+
+    def fake_ot_air_wp(pass_df: pl.DataFrame, phase: np.ndarray, pass_time: float) -> np.ndarray:
+        phases.append(phase)
+        assert pass_time == ep_wp._PASS_TIME_ELAPSED
+        return np.full(pass_df.height, 0.7)
+
+    monkeypatch.setattr(ep_wp._ot_wp, "ot_air_wp", fake_ot_air_wp)
+    ot = dict(qtr=5.0, game_seconds_remaining=500.0, half_seconds_remaining=500.0, drive=20.0)
+    out = _derive_air_yac_wpa(_frame([_pass(drive=1.0), _pass(**ot)]))
+    assert out["air_wpa"].to_list() == pytest.approx([0.55 - 0.5, 0.7 - 0.5])
+    np.testing.assert_array_equal(phases[0], [np.nan, 1.0])
 
 
-def test_regular_season_overtime_ends_on_the_score(recorded_air_states: list[pl.DataFrame]) -> None:
-    gun = dict(qtr=5.0, game_seconds_remaining=3.0, half_seconds_remaining=3.0, score_differential=0.0)
-    out = _derive_air_yac_wpa(_frame([_pass(**gun, season_type=t) for t in ("REG", "POST")]))
-    assert (out["air_wpa"] + out["wp"]).to_list() == pytest.approx([0.5, 0.55])
-    no_type = _derive_air_yac_wpa(_frame([_pass(**gun)]).drop("season_type", strict=False))
-    assert (no_type["air_wpa"] + no_type["wp"]).to_list() == pytest.approx([0.5])  # scored as regular season
+def test_overtime_air_wpa_is_null_without_the_drive() -> None:
+    """No drive, no overtime possession number: overtime passes get null air WPA (their wp is null too)."""
+    ot = dict(qtr=5.0, game_seconds_remaining=500.0, half_seconds_remaining=500.0, yards_after_catch=4.0)
+    out = _derive_air_yac_wpa(_frame([_pass(**ot)]))
+    assert out["air_wpa"].to_list() == [None] and out["yac_wpa"].to_list() == [None]
 
 
 def test_air_wpa_matches_nflfastr_master_on_real_rows() -> None:
@@ -546,7 +556,7 @@ def test_air_wpa_matches_nflfastr_master_on_null_inputs() -> None:
 
 def test_overtime_air_wpa_on_real_rows_is_complete() -> None:
     """Smoke check on real overtime passes (overtime_games.parquet): every row gets a value. It cannot
-    catch a wrong overtime value (any scorer in [0, 1] passes); the stubbed overtime tests pin those."""
+    catch a wrong overtime value (any scorer in [0, 1] passes); test_nfl_ot_wp.py pins those against nflverse."""
     rows = pl.read_parquet(_AIR_WP_FIXTURES / "overtime_games.parquet").filter(
         (pl.col("qtr") > 4) & (pl.col("play_type") == "pass") & pl.col("air_yards").is_not_null()
     )

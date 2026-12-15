@@ -22,9 +22,8 @@ nflverse frame).  Kickoffs have their EP model features substituted
 (the season's rule touchback `yardline_100`, `down=1`, `ydstogo=10`)
 before EP scoring and down-NA plays (PATs, two-point conversions) are
 scored on their own spot as 1st-and-10 — see
-`_apply_feature_substitution`.  Overtime `wp` comes from the
-closed form of the season's overtime rule format
-(`_apply_ot_wp_overlay`).
+`_apply_feature_substitution`.  Overtime `wp` / `vegas_wp` come
+from nflfastR's rule-aware overtime model (`_apply_ot_wp_overlay`).
 
 The orchestrator is idempotent: stale `ep` / `epa` / `wp` / `wpa` /
 `cp` / `cpoe` / xYAC columns are recomputed on each call.
@@ -37,8 +36,8 @@ The orchestrator is idempotent: stale `ep` / `epa` / `wp` / `wpa` /
 | `method` | `str` | `'lead_diff'` | `"lead_diff"` (default) — the native, nflfastR-faithful EPA/WPA derivation and the canonical parity path. It is the only supported method; any other value raises `ValueError`. (The param is retained for forward extensibility / API stability.) |
 | `models_dir` | `Union[str, None]` | `None` | Optional directory to load the xYAC model (`xyac_model.ubj`) from instead of downloading/caching it — for offline use or a custom-trained model. When `None` (default) the bundled EP/WP/CP models load from `sportsdataverse/nfl/models/` and the large xYAC model is resolved bundled → cache → downloaded-from-release. |
 | `add_fourth_down` | `bool` | `True` | When `True` (default), attach the nfl4th 4th-down decision columns (`go_wp` / `fg_wp` / `punt_wp` / `go_boost` / `fourth_down_recommendation` etc.) — scored only on the qualifying 4th-down rows and null elsewhere. The 4th-down models are download-on-demand; when they are unavailable offline the columns are emitted as all-null (with a `RuntimeWarning`). Set `False` to skip the step entirely. |
-| `league` | `str` | `'nfl'` | `"nfl"` (default) applies the NFL overtime rule formats. The spring-football port passes its league (`"xfl"` / `"ufl"` / `"cfl"`), whose shootout overtime has no NFL closed form: overtime `wp` / `vegas_wp` are left null there. |
-| `touchback_yardline` | `Union[int, None]` | `None` | Fixed kickoff-touchback yards-to-endzone for the EP feature substitution and the overtime re-score. `None` (default) resolves the NFL rule spot per season (`~sportsdataverse.nfl.model_vars.touchback_yardline`); the spring-football port passes its league-season constant. |
+| `league` | `str` | `'nfl'` | `"nfl"` (default) applies the NFL overtime model. The spring-football port passes its league (`"xfl"` / `"ufl"` / `"cfl"`), whose shootout overtime has no NFL model: overtime `wp` / `vegas_wp` are left null there. |
+| `touchback_yardline` | `Union[int, None]` | `None` | Fixed kickoff-touchback yards-to-endzone for the EP feature substitution. `None` (default) resolves the NFL rule spot per season (`~sportsdataverse.nfl.model_vars.touchback_yardline`); the spring-football port passes its league-season constant. |
 | `ep_point_values` | `Union[ndarray, None]` | `None` | 7-class point vector collapsing the EP class probabilities into `ep` (see `calculate_expected_points`). `None` (default) is the NFL vector. The air-yards / qb_epa re-scores keep the NFL vector; today every league's vector equals it, so nothing diverges. |
 | `return_as_pandas` | `bool` | `False` | When `True`, return a `pandas.DataFrame`. |
 | `strict` | `bool \| None` | `None` | When `True`, a model that cannot be obtained (the download-on-demand xYAC / nfl4th boosters offline with an empty cache) raises instead of warning and nulling the columns it feeds. `None` (default) reads `SDV_PY_MODELS_STRICT` (`1` = strict); a producer that must not publish null model columns turns it on. |

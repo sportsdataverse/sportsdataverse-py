@@ -57,14 +57,11 @@ import numpy as np
 import polars as pl
 
 from sportsdataverse.errors import EraCoverageWarning
+from sportsdataverse.nfl import _ot_wp
 from sportsdataverse.nfl.model_vars import (
     _EP_POINT_VALUES,
     ERA_MAX_KNOWN_SEASON,
     ERA_SEASON_CUTS,
-    OT_BOTH_POSSESS,
-    OT_MODIFIED_SUDDEN_DEATH,
-    OT_SUDDEN_DEATH,
-    OVERTIME_FORMATS,
     SPREAD_TIME_DECAY_EXPONENT,
     clock_stoppage_vec,
     defense_score_vec,
@@ -1167,250 +1164,49 @@ def calculate_win_probability(
 
 
 # ---------------------------------------------------------------------------
-# Overtime WP overlay — nflfastR add_wp_variables L820-899, by rule format
+# Overtime WP — nflfastR's rule-aware overtime model (helper_add_ot_wp.R)
 # ---------------------------------------------------------------------------
 
-#: nflfastR's overtime win probability is the sum of the three
-#: posteam-scores-next EP classes.  ``add_wp_variables`` L885-887:
-#: ``Sudden_Death_WP <- fg_prob + td_prob + safety_prob``.
-OT_WP_EP_CLASSES: tuple[str, str, str] = ("fg_prob", "td_prob", "safety_prob")
 
-#: The touchback re-score the modified-sudden-death and both-possess forms
-#: need (nflfastR ``overtime_df_ko``, L853-883): the team starting 1st-and-10
-#: at the touchback spot, its ``td_prob`` (``ot_tb_td_prob``) and nflfastR's
-#: ``Win_Back = No_Score + Opp_Field_Goal + Opp_Safety + Opp_Touchdown``
-#: (``ot_win_back``, = 1 - td - fg - safety of that re-score).  Attached by
-#: :func:`_ot_touchback_rescore` and dropped again; a frame that already
-#: carries both columns is scored on them (the unit-test seam).
-OT_TOUCHBACK_COLUMNS: tuple[str, str] = ("ot_tb_td_prob", "ot_win_back")
+def _apply_ot_wp_overlay(df: pl.DataFrame, *, league: str = "nfl") -> pl.DataFrame:
+    """Replace ``wp`` / ``vegas_wp`` on overtime rows with nflfastR's overtime model.
 
-#: Both-possess formats: the share of games the opening-possession team still
-#: wins once its touchdown is answered by a touchdown.  The answering team
-#: either goes for two (nflfastR's ``pat_go_for_2`` rate is 0.4735, so the
-#: opener keeps ~0.53) or kicks the tie and kicks off into sudden death, where
-#: the opener receives (a little over one half).  The two branches straddle
-#: one half.
-#: ponytail: one constant for the try / tie split; the upgrade is a per-row
-#: re-score of the ensuing sudden death once an answered both-possess TD
-#: exists in a committed fixture (none does as of 2026-10).
-OT_ANSWERED_TD_WIN_SHARE: float = 0.5
+    nflfastR never scores overtime (``qtr > 4``) with the regulation WP models.
+    ``add_wp_variables`` values those rows with a separate rule-aware model
+    (``helper_add_ot_wp.R``, nflfastR #644), ported in :mod:`sportsdataverse.nfl._ot_wp`:
+    a drive model predicts how the current drive ends and how long it takes, and a
+    dynamic program values the possessions that follow under the game's overtime rule:
 
+    * sudden death (regular season through 2011, postseason through 2009),
+    * modified sudden death (regular season 2012-2024, postseason 2010-2021),
+    * both teams possess (postseason from 2022, regular season from 2025),
 
-def _overtime_format_expr(season: pl.Expr, season_type: pl.Expr) -> pl.Expr:
-    """Per-row :data:`~sportsdataverse.nfl.model_vars.OVERTIME_FORMATS` name.
+    with the 10-minute regular-season period from 2017 and postseason periods that
+    repeat until there is a winner.  ``wp`` ignores the spread and ``vegas_wp`` uses it.
+    Kickoffs are valued as the receiving team's first snap and tries by their make
+    probability.  On live nflverse pbp the port reproduces the published overtime
+    ``wp`` / ``vegas_wp`` to within 1e-7 (``tests/nfl/test_nfl_ot_wp.py``).
 
-    Args:
-        season: Integer season expression.
-        season_type: nflverse ``season_type`` expression (``"REG"`` / ``"POST"``);
-            anything but ``"POST"`` resolves through the regular-season rows.
-
-    Returns:
-        A ``Utf8`` expression holding ``OT_SUDDEN_DEATH`` /
-        ``OT_MODIFIED_SUDDEN_DEATH`` / ``OT_BOTH_POSSESS`` per row.
-    """
-    expr: pl.Expr = pl.lit(OT_SUDDEN_DEATH)
-    for stype, rows in OVERTIME_FORMATS.items():
-        is_type = (season_type == "POST") if stype == "POST" else (season_type != "POST")
-        # Oldest row first so each newer row wraps (and therefore beats) the older ones.
-        for row in reversed(rows):
-            expr = pl.when(is_type & (season >= row.first_season)).then(pl.lit(row.name)).otherwise(expr)
-    return expr
-
-
-def _ot_touchback_rescore(
-    df: pl.DataFrame,
-    is_ot: pl.Expr,
-    touchback_yardline: Union[int, None],
-) -> pl.DataFrame:
-    """Attach :data:`OT_TOUCHBACK_COLUMNS` — nflfastR's ``overtime_df_ko`` re-score.
-
-    Every overtime row is scored again by the EP model as 1st-and-10 at the
-    kickoff-touchback spot (``helper_add_ep_wp.R`` L853-883).  As upstream,
-    the possession team is **not** flipped: the EP features carry no score, so
-    the re-score differs from the true receiving-team view only through
-    ``home`` and the timeout columns.  Rows outside overtime get null.
-
-    Args:
-        df: Frame carrying the EP model inputs.
-        is_ot: Boolean expression selecting the overtime rows.
-        touchback_yardline: Fixed touchback yards-to-endzone, or ``None`` to
-            resolve it per row from ``season`` with
-            :func:`~sportsdataverse.nfl.model_vars.touchback_yardline_expr`.
-
-    Returns:
-        ``df`` plus ``ot_tb_td_prob`` and ``ot_win_back``.
-    """
-    idx = "__ot_row_idx"
-    spot = (
-        pl.lit(touchback_yardline, dtype=pl.Int64)
-        if touchback_yardline is not None
-        else touchback_yardline_expr(pl.col("season"))
-    )
-    tb = (
-        df.with_row_index(idx)
-        .filter(is_ot)
-        .with_columns(
-            spot.alias("yardline_100"),
-            pl.lit(1, dtype=pl.Int64).alias("down"),
-            pl.lit(10, dtype=pl.Int64).alias("ydstogo"),
-        )
-    )
-    scored = calculate_expected_points(tb).select(
-        pl.col(idx),
-        pl.col("td_prob").cast(pl.Float64).alias(OT_TOUCHBACK_COLUMNS[0]),
-        (1.0 - (pl.col("td_prob") + pl.col("fg_prob") + pl.col("safety_prob")))
-        .cast(pl.Float64)
-        .alias(OT_TOUCHBACK_COLUMNS[1]),
-    )
-    return df.with_row_index(idx).join(scored, on=idx, how="left").drop(idx)
-
-
-def _apply_ot_wp_overlay(
-    df: pl.DataFrame,
-    *,
-    league: str = "nfl",
-    touchback_yardline: Union[int, None] = None,
-) -> pl.DataFrame:
-    """Replace ``wp`` / ``vegas_wp`` on overtime rows with the closed form of the rule format.
-
-    **nflfastR never scores overtime with the WP models.**
-    ``helper_add_ep_wp.R::add_wp_variables`` (L820-899) splits the frame before
-    prediction: the WP boosters run on ``qtr <= 4`` only, and ``qtr > 4`` rows
-    get a win probability built from the EP class probabilities, with
-    ``vegas_wp`` assigned the *same* value — the spread model is not consulted
-    in overtime at all.  Measured on published nflverse 2025: ``vegas_wp == wp``
-    bit-for-bit on 313/324 overtime rows (96.6 %) against 0.033 % in
-    regulation.
-
-    The form depends on the overtime **rule format**, resolved per row from
-    ``season`` and ``season_type`` through
-    :data:`~sportsdataverse.nfl.model_vars.OVERTIME_FORMATS` (a frame without
-    ``season_type`` is scored as regular season).  Writing ``td`` / ``fg`` /
-    ``saf`` for the posteam-scores-next classes of the row, ``tb_td`` /
-    ``win_back`` for the touchback re-score of :func:`_ot_touchback_rescore`,
-    ``dd`` for the row's drive minus the first overtime drive **of its game**
-    (nflfastR's ``Drive_Diff``, scoped per game — see below) and ``sd`` for the
-    score differential:
-
-    * **Pure sudden death** (regular season before 2012, postseason before
-      2010; ``nfl-2010-overtime-modified-sudden-death-postseason``) — the
-      first score of any kind wins::
-
-          wp = td + fg + saf                                   (Sudden_Death_WP)
-
-    * **Modified sudden death** (postseason 2010-2021, regular season
-      2012-2024; ``nfl-2012-overtime-modified-sudden-death-regular-season``)
-      — nflfastR's ``One_FG_WP`` on the opening drive and on the second drive
-      when trailing by exactly three, ``Sudden_Death_WP`` elsewhere::
-
-          dd == 0 or (dd == 1 and sd == -3):  wp = td + fg * win_back  (One_FG_WP)
-          otherwise:                          wp = td + fg + saf
-
-      A first-possession field goal only wins if the opponent then fails to
-      score (``win_back``); as upstream, the opponent's tying field goal is
-      folded into a loss and the posteam's own safety is left out of the
-      opening-drive form.
-
-    * **Both teams possess** (postseason from 2022,
-      ``nfl-2022-overtime-both-possess-postseason``; regular season from 2025,
-      ``nfl-2025-overtime-both-possess-regular-season``) — the opening
-      possession never ends the game, a touchdown included, unless the
-      kicking team scores a safety on it; sudden death once both have
-      possessed.  Derived from the same next-score classes:
-
-      - opening possession, tied (``dd == 0``, ``sd == 0``): a touchdown
-        (``td``) hands the opponent a possession that it must answer with a
-        touchdown — ``tb_td`` from the touchback spot — after which the opener
-        keeps :data:`OT_ANSWERED_TD_WIN_SHARE` of the games; a field goal
-        (``fg``) wins only if the opponent then fails to score
-        (``win_back``, the One_FG convention); a safety by the posteam as the
-        next score (``saf``) can only happen after a turnover, i.e. once both
-        have possessed, so it ends the game::
-
-            wp = td * (1 - OT_ANSWERED_TD_WIN_SHARE * tb_td) + fg * win_back + saf
-
-      - opening possession after its own touchdown (``dd == 0``, ``sd >= 6``;
-        the try rows): the opponent must answer with a touchdown::
-
-            wp = 1 - OT_ANSWERED_TD_WIN_SHARE * tb_td
-
-        and after its own field goal (``dd == 0``, ``0 < sd < 6``)::
-
-            wp = win_back
-
-      - answering possession trailing by three (``dd == 1``, ``sd == -3``):
-        exactly nflfastR's ``One_FG_Game`` case — a touchdown wins, a field
-        goal ties and the opener receives in sudden death::
-
-            wp = td + fg * win_back
-
-      - answering possession trailing by a touchdown (``dd == 1``,
-        ``sd <= -6``): only a touchdown keeps the answering team alive, and
-        the try / tie split leaves it the complement of the opener's share::
-            wp = td * OT_ANSWERED_TD_WIN_SHARE
-
-      - the answering possession's try after that touchdown (``dd == 1``,
-        ``sd`` -1 or -2; its score classes are 0): going ahead wins and
-        drawing level is the coin-flip share, from the try's own
-        ``extra_point_prob`` / ``two_point_conversion_prob``::
-
-            sd == -1:  wp = two_point_conversion_prob + extra_point_prob * OT_ANSWERED_TD_WIN_SHARE
-            sd == -2:  wp = two_point_conversion_prob * OT_ANSWERED_TD_WIN_SHARE
-
-      - everything else (``dd == 1`` tied after an empty opening possession,
-        or ``dd >= 2``): both have possessed, next score wins::
-
-            wp = td + fg + saf
-
-      Hand check (``td=0.31, fg=0.22, saf=0.02, tb_td=0.40, win_back=0.55``):
-      sudden death ``0.55``, One_FG ``0.431``, both-possess opening drive
-      ``0.31*0.8 + 0.22*0.55 + 0.02 = 0.389`` — the rule-right ordering
-      ``both_possess < modified < sudden_death`` on the opening drive, which
-      ``tests/nfl/test_nfl_ot_wp.py`` pins.
-
-    No form carries a time term, so the 10-minute regular-season period
-    (``nfl-2017-overtime-ten-minutes``) changes nothing here; the period
-    length is recorded on each
-    :class:`~sportsdataverse.nfl.model_vars.OvertimeFormat` row as
-    documentation.
-
-    **``Drive_Diff`` is scoped per game.**  Upstream's ``First_Drive`` is
-    ``min(overtime_df$drive)`` over *every* overtime row of the multi-game
-    batch ``add_wp_variables`` was handed, so in nflverse's published data the
-    One_FG branch is reachable only in whichever game carried the batch's
-    lowest overtime drive number — effectively dead, which is why the
-    published values sit close to the pure sudden-death form on every opening
-    drive.  sdv-py scopes the minimum to the overtime rows of each
-    ``game_id`` (the R code's evident intent), so the rule-format forms fire on
-    every game's opening drive.  That is a deliberate, owner-accepted
-    divergence from nflverse: on opening drives from 2012 nflverse overstates
-    the kicking team's chances, and ``tests/nfl/test_nfl_ot_wp.py`` pins both
-    the agreement on rows where every format reduces to sudden death and the
-    direction of the opening-drive gap.
+    Overtime rows with no state to value (no team with the ball or no possession
+    number: timeouts, end of period) get null, which :func:`_derive_wpa` fills from
+    the next play as nflfastR does.  Rows outside overtime are untouched; a frame with
+    no ``qtr > 4`` rows is returned unchanged.  A frame missing a model input
+    (:data:`~sportsdataverse.nfl._ot_wp.OT_REQUIRED_COLUMNS` or a drive column) gets
+    null overtime ``wp`` / ``vegas_wp`` with a ``RuntimeWarning``, never a silent
+    regulation-model value.
 
     **Spring football is gated off.**  For ``league`` other than ``"nfl"``
-    (``"xfl"`` / ``"ufl"`` / ``"cfl"`` from ``enrich_spring_football_pbp``)
-    overtime is a shootout of untimed conversion attempts
-    (``rules/xfl.yaml`` ``xfl-2020-overtime-five-round-shootout``), so no NFL
-    closed form applies: ``wp`` / ``vegas_wp`` are set to null on ``qtr > 4``
-    rows rather than left as a booster extrapolation.
-
-    Rows outside overtime are untouched.  A frame with no ``qtr > 4`` rows is
-    returned unchanged.  Missing ``wp`` / ``vegas_wp`` / class probabilities
-    leave the frame unchanged with a ``RuntimeWarning``; missing format inputs
-    (``season``, ``drive``, ``score_differential``, ``game_id``) fall back to
-    the pure sudden-death form on every overtime row, also with a
-    ``RuntimeWarning`` — never silently.
+    (``"xfl"`` / ``"ufl"`` / ``"cfl"`` from ``enrich_spring_football_pbp``) overtime is
+    a shootout of untimed conversion attempts (``rules/xfl.yaml``
+    ``xfl-2020-overtime-five-round-shootout``), so no NFL model applies: ``wp`` /
+    ``vegas_wp`` are set to null on ``qtr > 4`` rows.
 
     Args:
-        df: Frame carrying ``wp`` / ``vegas_wp`` (as produced by
-            :func:`calculate_win_probability`) plus ``qtr``, the seven
-            ``_EP_CLASS_NAMES`` probability columns, and the format inputs
-            above.  ``season_type`` is optional.
-        league: ``"nfl"`` (default) applies the NFL formats; anything else
-            nulls overtime WP (see above).
-        touchback_yardline: Fixed touchback spot for the re-score; ``None``
-            resolves it per row by season (``touchback_yardline_expr``).
+        df: nflverse-shape frame carrying ``wp`` / ``vegas_wp`` (as produced by
+            :func:`calculate_win_probability`) and the inputs of
+            :func:`sportsdataverse.nfl._ot_wp.ot_win_probability`.
+        league: ``"nfl"`` (default) applies the NFL model; anything else nulls
+            overtime WP (see above).
 
     Returns:
         The frame with ``wp`` / ``vegas_wp`` replaced on ``qtr > 4`` rows.
@@ -1423,78 +1219,20 @@ def _apply_ot_wp_overlay(
         return df
 
     wp_cols = [c for c in ("wp", "vegas_wp") if c in df.columns]
-    if league != "nfl":
+    missing = _ot_wp.missing_ot_inputs(df) if league == "nfl" else []
+    if missing:
+        _ot_wp.warn_missing(missing, n_ot)
+    if league != "nfl" or missing:
         return df.with_columns([pl.when(is_ot).then(None).otherwise(pl.col(c)).alias(c) for c in wp_cols])
 
-    required = ("wp", "vegas_wp", *OT_WP_EP_CLASSES)
-    missing = [c for c in required if c not in df.columns]
-    if missing:
-        warnings.warn(
-            f"overtime WP overlay skipped: missing {missing!r}; the {n_ot} overtime rows keep raw "
-            "WP-model output, which nflfastR does not produce for overtime.",
-            RuntimeWarning,
-            stacklevel=2,
-        )
-        return df
-
-    td, fg, saf = pl.col("td_prob"), pl.col("fg_prob"), pl.col("safety_prob")
-    sudden_death = (fg + td + saf).cast(pl.Float64)
-
-    format_inputs = ("season", "drive", "score_differential", "game_id")
-    missing_fmt = [c for c in format_inputs if c not in df.columns]
-    if missing_fmt:
-        warnings.warn(
-            f"overtime WP overlay: missing {missing_fmt!r}; the {n_ot} overtime rows get the pure "
-            "sudden-death form (the rule-format forms need the drive and score state).",
-            RuntimeWarning,
-            stacklevel=2,
-        )
-        return df.with_columns([pl.when(is_ot).then(sudden_death).otherwise(pl.col(c)).alias(c) for c in wp_cols])
-
-    supplied = all(c in df.columns for c in OT_TOUCHBACK_COLUMNS)
-    work = df if supplied else _ot_touchback_rescore(df, is_ot, touchback_yardline)
-
-    season_type = pl.col("season_type").cast(pl.Utf8) if "season_type" in work.columns else pl.lit("REG")
-    fmt = _overtime_format_expr(pl.col("season"), season_type)
-    first_drive = pl.when(is_ot).then(pl.col("drive")).min().over("game_id")
-    dd = pl.col("drive") - first_drive
-    sd = pl.col("score_differential")
-    tb_td, win_back = pl.col(OT_TOUCHBACK_COLUMNS[0]), pl.col(OT_TOUCHBACK_COLUMNS[1])
-
-    one_fg = td + fg * win_back
-    answered_td = OT_ANSWERED_TD_WIN_SHARE * tb_td
-    # the answering try (its classes are zeroed): one point ahead wins, level is the coin-flip share
-    xp = pl.col("extra_point_prob") if "extra_point_prob" in df.columns else pl.lit(0.0)
-    two_pt = pl.col("two_point_conversion_prob") if "two_point_conversion_prob" in df.columns else pl.lit(0.0)
-    is_try = (xp + two_pt) > 0
-    modified = pl.when((dd == 0) | ((dd == 1) & (sd == -3))).then(one_fg).otherwise(sudden_death)
-    both = (
-        pl.when((dd == 0) & (sd >= 6))
-        .then(1.0 - answered_td)
-        .when((dd == 0) & (sd > 0))
-        .then(win_back)
-        .when(dd == 0)
-        .then(td * (1.0 - answered_td) + fg * win_back + saf)
-        .when((dd == 1) & (sd == -3))
-        .then(one_fg)
-        .when((dd == 1) & (sd <= -6))
-        .then(td * OT_ANSWERED_TD_WIN_SHARE)
-        .when((dd == 1) & is_try & (sd == -1))
-        .then(two_pt + xp * OT_ANSWERED_TD_WIN_SHARE)
-        .when((dd == 1) & is_try & (sd == -2))
-        .then(two_pt * OT_ANSWERED_TD_WIN_SHARE)
-        .otherwise(sudden_death)
+    wp, vegas_wp = _ot_wp.ot_win_probability(df)
+    values = {"wp": wp, "vegas_wp": vegas_wp}
+    return df.with_columns(
+        [
+            pl.when(is_ot).then(pl.Series(c, values[c], dtype=pl.Float64).fill_nan(None)).otherwise(pl.col(c)).alias(c)
+            for c in wp_cols
+        ]
     )
-    ot_wp = (
-        pl.when(fmt == OT_MODIFIED_SUDDEN_DEATH)
-        .then(modified)
-        .when(fmt == OT_BOTH_POSSESS)
-        .then(both)
-        .otherwise(sudden_death)
-        .cast(pl.Float64)
-    )
-    out = work.with_columns([pl.when(is_ot).then(ot_wp).otherwise(pl.col(c)).alias(c) for c in wp_cols])
-    return out if supplied else out.drop(list(OT_TOUCHBACK_COLUMNS))
 
 
 def _cp_scored_pass(df: pl.DataFrame) -> pl.Expr:
@@ -4123,7 +3861,7 @@ def _combine_air_wp(flags: pl.DataFrame) -> pl.Series:
     return flags.select(
         pl.when(c("end_reg") & c("ez"))
         .then(td_at_gun)  # touchdown at the gun: the try is still played
-        .when(c("end_reg") | c("ot_over"))
+        .when(c("end_reg"))
         .then(_wp_from_score(c("sd")))
         .when(c("ez"))
         .then(1.0 - (c("conv") * c("after7") + (1.0 - c("conv")) * c("after6")))
@@ -4132,14 +3870,6 @@ def _combine_air_wp(flags: pl.DataFrame) -> pl.Series:
     ).to_series()
 
 
-# Overtime is not nflfastR master's: master scores overtime air WP with its new overtime model,
-# which sdv-py has not ported (its overtime ``wp`` is still the closed form of
-# _apply_ot_wp_overlay). Overtime rows take the moved-ball state through the regulation booster (the
-# v5 port also used the booster in overtime, on the snap's own spot), so their air_wpa mixes two
-# models: an end-zone catch that wins in sudden death is valued at the 1, not as a win. A
-# regular-season overtime pass at the gun is decided by the score (sdv-py's own rule: master hands
-# overtime to its overtime model). Porting that model for wp and air WP together belongs to the NFL
-# model rebuild.
 def _air_wp(pass_df: pl.DataFrame, receive_2h_ko: pl.Expr) -> pl.Series:
     """WP of the state where the pass arrives (nflfastR master ``add_air_yac_wp_variables``).
 
@@ -4147,14 +3877,14 @@ def _air_wp(pass_df: pl.DataFrame, receive_2h_ko: pl.Expr) -> pl.Series:
     down, else the next down; a 4th-down throw short of it is a turnover on downs, scored from
     the other team and flipped back. Both clocks lose :data:`_PASS_TIME_ELAPSED` (R
     ``air_clock()``). A regulation end-zone catch is a touchdown valued after its try; a pass
-    at the final gun is decided by the score. Overtime: see the comment above.
+    at the final gun is decided by the score. Overtime rows are scored here too and replaced by
+    :func:`_with_ot_air_wp`.
     """
     import sportsdataverse.nfl.ep_wp as _self
 
     def f64(c: str) -> pl.Expr:
         return pl.col(c).cast(pl.Float64)
 
-    cols = pass_df.columns
     air, tg, yl, down, sd0 = (
         f64("air_yards"),
         f64("ydstogo"),
@@ -4217,14 +3947,10 @@ def _air_wp(pass_df: pl.DataFrame, receive_2h_ko: pl.Expr) -> pl.Series:
 
     ez = (~to.fill_null(True)) & (new_yl <= 0).fill_null(False) & (qtr <= 4).fill_null(False)
     end_reg = (qtr == 4).fill_null(False) & (gs <= 0).fill_null(False)
-    # no season_type column: regular season, as _apply_ot_wp_overlay scores it
-    season_type = pl.col("season_type").cast(pl.Utf8) if "season_type" in cols else pl.lit("REG")
-    reg_ot_over = (qtr > 4).fill_null(False) & (gs <= 0).fill_null(False) & (season_type == "REG").fill_null(False)
     flags = pass_df.select(
         to.alias("to"),
         ez.alias("ez"),
         end_reg.alias("end_reg"),
-        reg_ot_over.alias("ot_over"),
         _air_td_conversion(season).alias("conv"),
         sd0.alias("sd"),
     ).with_columns(
@@ -4233,6 +3959,37 @@ def _air_wp(pass_df: pl.DataFrame, receive_2h_ko: pl.Expr) -> pl.Series:
         pl.Series("after6", after_td(6.0), dtype=pl.Float64),
     )
     return _combine_air_wp(flags)
+
+
+def _with_ot_air_wp(df: pl.DataFrame, pass_df: pl.DataFrame) -> pl.DataFrame:
+    """Replace ``_ay_air_wp`` on overtime passes with the overtime model (nflfastR ``add_ot_air_wp``).
+
+    nflfastR values the state an overtime pass reaches with its overtime model, not the regulation
+    booster (:func:`sportsdataverse.nfl._ot_wp.ot_air_wp`); a pass with no down or possession
+    number gets null, as does every overtime pass when the frame lacks a model input (its ``wp``
+    is null then too, :func:`_apply_ot_wp_overlay`).
+
+    Args:
+        df: The whole frame, with the ``_ay_idx`` row index (the possession number needs every row).
+        pass_df: Its pass rows, carrying ``_ay_idx`` and the regulation ``_ay_air_wp``.
+
+    Returns:
+        ``pass_df`` with ``_ay_air_wp`` replaced on ``qtr > 4`` rows.
+    """
+    is_ot = (pl.col("qtr").cast(pl.Float64) > 4).fill_null(False)
+    if not pass_df.select(is_ot.any()).item():
+        return pass_df
+    if _ot_wp.missing_ot_inputs(df):
+        ot_air = np.full(pass_df.height, np.nan)
+    else:
+        phase = _ot_wp.ot_possession_number(df)[pass_df["_ay_idx"].to_numpy()]
+        ot_air = _ot_wp.ot_air_wp(pass_df, phase, _PASS_TIME_ELAPSED)
+    return pass_df.with_columns(
+        pl.when(is_ot)
+        .then(pl.Series("_ot_air", ot_air, dtype=pl.Float64).fill_nan(None))
+        .otherwise(pl.col("_ay_air_wp"))
+        .alias("_ay_air_wp")
+    )
 
 
 def _derive_air_yac_wpa(df: pl.DataFrame) -> pl.DataFrame:
@@ -4251,7 +4008,7 @@ def _derive_air_yac_wpa(df: pl.DataFrame) -> pl.DataFrame:
     * completion-gated ``comp_*`` variants and the 8 signed cumulative totals
       via :func:`_air_yac_family_block` (every ``cum_sum`` over ``game_id``).
 
-    Overtime ``air_wpa`` mixes two models (see the comment above :func:`_air_wp`).
+    Overtime passes are valued by nflfastR's overtime model (:func:`_with_ot_air_wp`).
 
     Frames with no non-null ``air_yards`` or missing any
     :data:`_AIR_YAC_WPA_REQUIRED` input emit the family as all-null
@@ -4298,6 +4055,7 @@ def _derive_air_yac_wpa(df: pl.DataFrame) -> pl.DataFrame:
 
     if pass_df.height > 0:
         pass_df = pass_df.with_columns(_air_wp(pass_df, pl.col(_r2k_col)).alias("_ay_air_wp"))
+        pass_df = _with_ot_air_wp(df, pass_df)
         wp0 = pl.col("wp").cast(pl.Float64)
         wpa0 = pl.col("wpa").cast(pl.Float64)
         pass_df = pass_df.with_columns((pl.col("_ay_air_wp") - wp0).alias("air_wpa"))
@@ -4779,9 +4537,8 @@ def enrich_nfl_pbp(
     (the season's rule touchback ``yardline_100``, ``down=1``, ``ydstogo=10``)
     before EP scoring and down-NA plays (PATs, two-point conversions) are
     scored on their own spot as 1st-and-10 — see
-    :func:`_apply_feature_substitution`.  Overtime ``wp`` comes from the
-    closed form of the season's overtime rule format
-    (:func:`_apply_ot_wp_overlay`).
+    :func:`_apply_feature_substitution`.  Overtime ``wp`` / ``vegas_wp`` come
+    from nflfastR's rule-aware overtime model (:func:`_apply_ot_wp_overlay`).
 
     The orchestrator is idempotent: stale ``ep`` / ``epa`` / ``wp`` / ``wpa`` /
     ``cp`` / ``cpoe`` / xYAC columns are recomputed on each call.
@@ -4810,12 +4567,12 @@ def enrich_nfl_pbp(
             download-on-demand; when they are unavailable offline the columns are
             emitted as all-null (with a ``RuntimeWarning``).  Set ``False`` to
             skip the step entirely.
-        league: ``"nfl"`` (default) applies the NFL overtime rule formats.
+        league: ``"nfl"`` (default) applies the NFL overtime model.
             The spring-football port passes its league (``"xfl"`` / ``"ufl"``
-            / ``"cfl"``), whose shootout overtime has no NFL closed form:
+            / ``"cfl"``), whose shootout overtime has no NFL model:
             overtime ``wp`` / ``vegas_wp`` are left null there.
         touchback_yardline: Fixed kickoff-touchback yards-to-endzone for the
-            EP feature substitution and the overtime re-score.  ``None``
+            EP feature substitution.  ``None``
             (default) resolves the NFL rule spot per season
             (:func:`~sportsdataverse.nfl.model_vars.touchback_yardline`);
             the spring-football port passes its league-season constant.
@@ -5010,12 +4767,11 @@ def enrich_nfl_pbp(
     raw = raw.drop([c for c in ("wp", "vegas_wp") if c in raw.columns])
     raw = _self.calculate_win_probability(raw)
 
-    # 3b. Overtime overlay — nflfastR runs the WP boosters on regulation only
-    #     and gives qtr > 4 a closed form off the EP class probabilities
-    #     (add_wp_variables L820-899), here selected by the season's overtime
-    #     rule format.  Without this, overtime WP is a model extrapolation
-    #     outside its own training domain.  Spring-football leagues get null.
-    raw = _self._apply_ot_wp_overlay(raw, league=league, touchback_yardline=touchback_yardline)
+    # 3b. Overtime — nflfastR runs the WP boosters on regulation only and values
+    #     qtr > 4 with its rule-aware overtime model (helper_add_ot_wp.R, ported in
+    #     _ot_wp).  Without this, overtime WP is a model extrapolation outside its
+    #     own training domain.  Spring-football leagues get null.
+    raw = _self._apply_ot_wp_overlay(raw, league=league)
 
     # 4. WPA + home/away/def WP — native lead-of-home-WP + posteam perspective.
     raw = raw.drop([c for c in ("home_wp", "away_wp", "def_wp", "wpa", "vegas_wpa") if c in raw.columns])
@@ -5023,7 +4779,7 @@ def enrich_nfl_pbp(
     raw = _add_wp_post(raw)
 
     # 4b. Air/YAC WPA family — nflfastR master add_air_yac_wp_variables (naive WP of the
-    #     state where the pass arrives; overtime keeps the regulation scorer, see _air_wp).
+    #     state where the pass arrives; overtime passes through the overtime model).
     raw = _self._derive_air_yac_wpa(raw)
 
     # 5. CP / CPOE.
