@@ -1241,7 +1241,7 @@
 - id: ncaa-v1-name-last-dot-first
   group: provider-gates
   finding: B-L39
-  file: sportsdataverse/mbb/mbb_ncaa_game_pbp.py
+  file: sportsdataverse/mbb/mbb_ncaa_pbp_names.py
   snippet: 'name = f"{first}.{last}"'
   mutant: 'name = f"{last}.{first}"'
   test: tests/scrape/ncaa/test_parse_era.py::test_v1_last_first_names_become_first_dot_last

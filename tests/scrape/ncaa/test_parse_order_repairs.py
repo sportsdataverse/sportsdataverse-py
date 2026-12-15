@@ -31,15 +31,12 @@ def test_parse_bundle_threads_order_repairs(tmp_path: Path, league: str, season:
 
 
 def test_parse_bundle_leaves_the_rebuilt_score_null_on_a_page_with_no_parsed_shot(tmp_path: Path) -> None:
-    # 1113049 (MBB 2009-10 layout, tests/fixtures/ncaa/descriptors): no row parses a shot, so a rebuild would read
-    # 0-0 all game; the rebuilt pair and its flag are null instead, and P6 carries the posted score.
-    import gzip
-
-    page = PAGE.parents[1] / "descriptors" / "pbp_1113049.html.gz"
-    html = gzip.decompress(page.read_bytes()).decode("utf-8", errors="replace")
-    bundle = {"contest_id": "1113049", "season": "2010", "pages": {"play_by_play": html}}
+    # 5809546 (MBB 2025, tests/fixtures/ncaa/order_repairs): no row parses an event type, so no shot and a rebuild
+    # would read 0-0 all game; the rebuilt pair and its flag are null instead, and P6 carries the posted score.
+    html = (PAGE.parent / "pbp_5809546.html").read_text(encoding="utf-8")
+    bundle = {"contest_id": "5809546", "season": "2025", "pages": {"play_by_play": html}}
     pbp = parse_bundle(bundle, league="mbb", root=tmp_path, order_repairs=True)["pbp"]
-    assert len(pbp) == 476
+    assert len(pbp) == 494
     assert all(r[c] is None for r in pbp for c in ("home_score_rebuilt", "away_score_rebuilt", "score_rebuilt_flag"))
     assert {r["score_source"] for r in pbp} == {"ncaa"}
-    assert (pbp[-1]["home_running_score"], pbp[-1]["away_running_score"]) == (81, 48)
+    assert (pbp[-1]["home_running_score"], pbp[-1]["away_running_score"]) == (84, 69)

@@ -62,6 +62,7 @@ from sportsdataverse.errors import AssetFetchError, NoDataError, UnsupportedPage
 from sportsdataverse.scrape.ncaa.identity import _utf8_id
 
 from .mbb_ncaa_html import _unsupported_layout, parse_html
+from .mbb_ncaa_pbp_names import _normalize_v2_name, _split_v1
 from .mbb_ncaa_pbp_order import _FG_TYPES, _ORDER_COLUMNS, _arrange, _event_priority, _line_score_final, _order_series
 
 logger = logging.getLogger(__name__)
@@ -151,12 +152,6 @@ _SHOT_VALUES: "dict[str, int]" = {
     "Hook": 2,
 }
 
-# Name normalization (all_functions.R:228-232 V2 / :262-276 V1).
-# R: gsub("[^[:alnum:] ]", "", x) under a UTF-8 locale keeps unicode letters;
-# \w (unicode) minus underscore is the Python equivalent (same as mbb_ncaa_box_stats).
-_NON_ALNUM_SPACE_RE = re.compile(r"[^\w ]|_")
-_WS_RE = re.compile(r"\s+")
-_SUFFIX_RE = re.compile(r"(\.JR\.|\.SR\.|\.J\.R\.|\.JR\.|JR\.|SR\.|\.SR|\.JR|\.SR|\.III|\.II|\.IV)$")
 # invalid-substitution detection (all_functions.R:479-481).
 _SUB_NUMBER_RE = re.compile(r"\.[0-9]+")
 _SUB_TEAM_RE = re.compile(r"\.TEAM$")
@@ -394,26 +389,6 @@ def _int_or_none(x: Optional[str]) -> Optional[int]:
         return int(x.strip())
     except ValueError:
         return None
-
-
-def _normalize_v2_name(raw: str) -> str:
-    """all_functions.R:228-232 — V2 name → ``FIRST.LAST`` uppercase."""
-    name = _NON_ALNUM_SPACE_RE.sub("", raw)
-    name = _WS_RE.sub(".", name.upper())
-    name = _SUFFIX_RE.sub("", name)
-    return name.strip()
-
-
-def _normalize_v1_name(players: str) -> str:
-    """all_functions.R:262-276 — V1 ``LAST,FIRST`` → ``FIRST.LAST``."""
-    parts = players.split(",")
-    last = _NON_ALNUM_SPACE_RE.sub("", parts[0]) if parts else ""
-    first = _NON_ALNUM_SPACE_RE.sub("", parts[1]) if len(parts) > 1 else ""
-    name = f"{first}.{last}"
-    if name[:2] == ".T":
-        name = "TEAM"
-    name = _WS_RE.sub(".", name)
-    return _SUFFIX_RE.sub("", name)
 
 
 def _unique(seq: "Sequence[Any]") -> "list[Any]":
@@ -841,12 +816,8 @@ def parse_ncaa_bb_game_pbp(
             player_name = _normalize_v2_name(parts[0])
             events = _convert_v2_event(parts[1] if len(parts) > 1 else None)
         else:
-            # V1: "LAST,FIRST event description" (R :243-277) — player tokens
-            # are the all-uppercase words (or literal "Team,").
-            toks = (desc or "").split(" ")
-            players = " ".join(t for t in toks if t == t.upper() or t == "Team,")
-            events = " ".join(t for t in toks if not (t == t.upper() or t == "Team,"))
-            player_name = _normalize_v1_name(players)
+            # V1: "LAST,FIRST event description" (R :243-277), or a 2009-10 mixed-case name.
+            player_name, events = _split_v1(desc)
 
         if events is None:
             event_type: Optional[str] = None
