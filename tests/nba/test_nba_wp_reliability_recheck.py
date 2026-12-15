@@ -43,12 +43,13 @@ def test_isotonic_sizing_reproduces_the_dec_2026_check() -> None:
     assert all(a <= b for a, b in zip(m[:-1], m[1:])), "the isotonic map must be non-decreasing"
 
 
-def test_reliability_sums_match_the_cells_and_the_bootstrap_is_reproducible() -> None:
+def test_reliability_sums_match_the_counted_cells_and_the_bootstrap_is_reproducible() -> None:
     cells, fine = _load()
     a = rc.Recheck(cells, fine).reliability([2026, 2027])
     b = rc.Recheck(cells, fine).reliability([2026, 2027])
     assert a == b
-    main = cells.filter(pl.col("bin") > 0)
+    main = cells.filter(pl.col("bin") > 0, pl.col("season").is_in([2026, 2027]))
+    assert main["final"].min() == 1 and main["tie"].max() == 0
     assert a["plays"] == main["n"].sum() == sum(x["n"] for x in a["bins"])
     assert a["games"] == main["game_id"].n_unique() == 60
     six = main.filter(pl.col("bin") == 6)
@@ -58,6 +59,29 @@ def test_reliability_sums_match_the_cells_and_the_bootstrap_is_reproducible() ->
     assert row["gap_ci"][0] <= row["gap"] <= row["gap_ci"][1]
 
 
+def test_a_game_tied_on_its_last_pbp_row_is_dropped() -> None:
+    """251215016 (2005-12-15) is final in the schedule but its pbp ends level at 87-87: it must not count."""
+    cells, fine = _load()
+    tied = cells.filter(pl.col("game_id") == 251215016)
+    assert tied.height > 0 and tied["tie"].min() == 1 and tied["final"].min() == 1
+    r = rc.Recheck(cells, fine)
+    assert r.excluded == {"2006": {"games": 1, "plays": int(tied.filter(pl.col("bin") > 0)["n"].sum()),
+                                   "not_final": 0, "tied_last_row": 1}}  # fmt: skip
+    assert 251215016 not in r.cells["game_id"].to_list()
+    assert not r.cells.filter(~rc.COUNTED).height
+
+
+def test_a_ci_does_not_depend_on_what_ran_before_it() -> None:
+    cells, fine = _load()
+    fresh = rc.Recheck(cells, fine)
+    alone = (fresh.reliability([2027]), fresh.diagnostics([2027]))
+    busy = rc.Recheck(cells, fine)
+    busy.diagnostics([2026, 2027])
+    busy.reliability([2026])
+    busy.reliability([2026, 2027])
+    assert (busy.reliability([2027]), busy.diagnostics([2027])) == alone
+
+
 def test_queries_are_read_only_and_take_integer_seasons() -> None:
     qs = rc.queries([2026, 2027], [2024, 2025])
     assert set(qs) == {"cells", "fine", "all_seasons"}
@@ -65,5 +89,8 @@ def test_queries_are_read_only_and_take_integer_seasons() -> None:
         assert q.startswith("\\copy (WITH res AS (SELECT")
         assert not re.search(r"\b(INSERT|UPDATE|DELETE|DROP|ALTER|CREATE|TRUNCATE|GRANT)\b", q, re.IGNORECASE)
     assert "season IN (2024, 2025, 2026, 2027)" in qs["cells"]
+    for name in ("cells", "fine"):  # the final flag comes from the schedule, the tie flag from the last pbp row
+        assert "s.status_type_completed" in qs[name] and "AS tie" in qs[name] and "AS final" in qs[name]
+    assert "status_type_completed" not in qs["all_seasons"]  # October's query, verbatim
     with pytest.raises(ValueError):
         rc.cells_sql(["2026; DROP TABLE nba.pbp"])  # type: ignore[list-item]

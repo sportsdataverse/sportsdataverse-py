@@ -10,17 +10,22 @@ Purpose
 
 Data source (read-only)
     Production Postgres ``nba.play_wp`` joined to ``nba.pbp``, SELECT only, inside a
-    ``default_transaction_read_only=on`` session. The method is the October 2026 check's exactly (so the
-    numbers compare): every play with a non-null
-    ``home_win_prob`` (no end-of-game filter), ``width_bucket(p, 0, 1, 10)`` bins (bin 11 = p exactly 1.0),
-    outcome ``home_score > away_score`` on the game's last ``nba.pbp`` row (by ``game_play_number``).
+    ``default_transaction_read_only=on`` session. The binning is the October 2026 check's (so the
+    numbers compare): every play with a non-null ``home_win_prob`` (no end-of-game filter),
+    ``width_bucket(p, 0, 1, 10)`` bins (bin 11 = p exactly 1.0), outcome ``home_score > away_score`` on the
+    game's last ``nba.pbp`` row (by ``game_play_number``). Unlike October, a game counts only when
+    ``nba.schedule`` marks it completed (the live writer fills ``play_wp`` mid-game) and its last pbp row is
+    not tied (a data defect: some 2004-07 games end their pbp level). The queries return both flags per
+    game; ``analyze`` drops those games and reports how many (``excluded``). ``all_seasons`` stays
+    October's query verbatim, unfiltered, for comparison with October's number only.
     The published ESPN pbp releases carry no WP column; scoring them through ``score_win_prob`` is what
     ``wp_model_cards.py evaluate`` does for the card (live rows of the holdout season only), so the
     production table is the faithful source for what the page shows.
 
 How to run
-    No credentials live in this file. ``pull`` runs ``psql`` with the libpq connection string in the env
-    var ``SDV_WP_RECHECK_DSN`` (or, when unset, libpq's own ``PGHOST`` / ``PGUSER`` / ... variables)::
+    No credentials live in this file or on a command line. ``pull`` runs ``psql`` with no connection
+    arguments, so libpq reads ``PGSERVICE`` (a ``pg_service.conf`` entry) or ``PGHOST`` / ``PGPORT`` /
+    ``PGDATABASE`` / ``PGUSER`` / ``PGPASSWORD`` (or ``~/.pgpass``) from the environment::
 
         uv run python tools/models/nba_prediction/nba_wp_reliability_recheck.py pull --out-dir .cache/wp_recheck
         uv run python tools/models/nba_prediction/nba_wp_reliability_recheck.py analyze --in-dir .cache/wp_recheck
@@ -35,8 +40,9 @@ How to run
 
 Expected outputs (in ``--in-dir``)
     ``recheck_results.json`` (every number below) and ``recheck_tables.md`` (the tables). Bootstrap:
-    B = 2000 game resamples within season strata, seed 20261215, percentile 95% CIs; two runs are
-    byte-identical. Log loss clips p to [1e-6, 1 - 1e-6]; ECE is the play-weighted mean |pred - obs| over
+    B = 2000 game resamples within season strata, percentile 95% CIs. Each table and cell draws from its
+    own generator seeded by (20261215, its seasons and name), so a CI does not depend on what ran before
+    it, and two runs are byte-identical. Log loss clips p to [1e-6, 1 - 1e-6]; ECE is the play-weighted mean |pred - obs| over
     the 11 bins (biased up under resampling, so its CI sits above the point).
 
 Baselines for comparison
@@ -46,8 +52,11 @@ Baselines for comparison
       the October query over all seasons 2002-27: 0.557 vs 0.549 (+0.7 pts), ECE 0.0117.
       2025-26 (1,325 games, 642,472 plays): Brier 0.1448, log loss 0.4364, ECE 0.0128, 0.5-0.6 gap
       -0.2 pts [-4.5, +4.3]. 2026-27 through 2026-12-15 (381 games, 188,282 plays): Brier 0.1526,
-      log loss 0.4521, ECE 0.0275, 0.5-0.6 gap +4.1 [-3.2, +11.9]. Pooled: 0.5-0.6 gap +0.9 [-2.8, +4.7];
-      home WP < 0.1: 0.026 predicted vs 0.043 observed (-1.7 [-3.4, -0.2]), the one stable residual.
+      log loss 0.4521, ECE 0.0275, 0.5-0.6 gap +4.1 pts. Pooled: 0.5-0.6 gap +0.9; home WP < 0.1: 0.026
+      predicted vs 0.043 observed (-1.7 pts, CI below zero), the one stable residual. Every 2024-2027
+      game in that pull was final with an untied last row (nothing excluded). This script's CIs on the
+      same pull are in ``recheck_tables.md``; per-table seeding moves them a few tenths of a point from
+      the 2026-12-15 report's.
       Isotonic fit on 2023-24 failed the gate on 2025-26 (Brier 0.14480 -> 0.14585, ECE 0.0128 -> 0.0249).
     Act if a bin's game-clustered CI excludes zero in both 2025-26 and 2026-27, or if an isotonic map
     fit on earlier seasons improves the holdout Brier AND ECE.
@@ -60,6 +69,7 @@ import json
 import os
 import subprocess
 import sys
+import zlib
 from pathlib import Path
 from typing import Any
 
@@ -78,8 +88,16 @@ OCT_2026 = {  # bin: (plays, mean_pred, obs), the October 2026 check
     9: (1596847, 0.846, 0.847), 10: (2371974, 0.964, 0.969), 11: (37980, 1.000, 0.998),
 }  # fmt: skip
 
+#: Per game: the outcome on its last pbp row, whether that row is tied, and whether the schedule marks it final.
 _RES = (
-    "SELECT DISTINCT ON (game_id) game_id, (home_score > away_score)::int AS y, (home_score = away_score)::int AS tie "
+    "SELECT DISTINCT ON (p.game_id) p.game_id, (p.home_score > p.away_score)::int AS y, "
+    "(p.home_score = p.away_score)::int AS tie, (EXISTS (SELECT 1 FROM nba.schedule s "
+    "WHERE s.game_id = p.game_id AND s.status_type_completed))::int AS final "
+    "FROM nba.pbp p {where} ORDER BY p.game_id, p.game_play_number DESC"
+)
+#: October's per-game outcome, verbatim (no final or tie flag): ``all_seasons`` only.
+_RES_OCT = (
+    "SELECT DISTINCT ON (game_id) game_id, (home_score > away_score)::int AS y "
     "FROM nba.pbp {where} ORDER BY game_id, game_play_number DESC"
 )
 
@@ -89,39 +107,40 @@ def _in(seasons: list[int]) -> str:
 
 
 def cells_sql(seasons: list[int]) -> str:
-    """Per (game, phase, bin) sufficient statistics: n, sum p, sum p^2, sum ln p, sum ln(1 - p), y."""
+    """Per (game, phase, bin) sufficient statistics: n, sum p, sum p^2, sum ln p, sum ln(1 - p), y, tie, final."""
     s = _in(seasons)
     return (
-        f"WITH res AS ({_RES.format(where=f'WHERE season IN ({s})')}), "
+        f"WITH res AS ({_RES.format(where=f'WHERE p.season IN ({s})')}), "
         "w AS (SELECT w.game_id, w.season, w.prior_source, (w.pregame_home_prob >= 0.5)::int AS home_fav, "
         "CASE WHEN w.period_number <= 2 THEN 'p1-2' WHEN w.period_number = 3 THEN 'p3' "
         "WHEN w.period_number = 4 THEN 'p4' ELSE 'ot' END AS phase, w.home_win_prob AS p, "
-        "LEAST(GREATEST(w.home_win_prob, 1e-6), 1 - 1e-6) AS pc, r.y, r.tie "
+        "LEAST(GREATEST(w.home_win_prob, 1e-6), 1 - 1e-6) AS pc, r.y, r.tie, r.final "
         f"FROM nba.play_wp w JOIN res r USING (game_id) WHERE w.season IN ({s}) AND w.home_win_prob IS NOT NULL), "
-        "cells AS (SELECT game_id, season, prior_source, home_fav, phase, width_bucket(p, 0, 1, 10) AS bin, p, pc, y, tie "
-        f"FROM w UNION ALL SELECT game_id, season, prior_source, home_fav, phase, {AWAY_BIN6} AS bin, p, pc, y, tie "
+        "cells AS (SELECT game_id, season, prior_source, home_fav, phase, width_bucket(p, 0, 1, 10) AS bin, p, pc, y, "
+        "tie, final FROM w UNION ALL "
+        f"SELECT game_id, season, prior_source, home_fav, phase, {AWAY_BIN6} AS bin, p, pc, y, tie, final "
         "FROM w WHERE p > 0.4 AND p <= 0.5) "
         "SELECT game_id, season, prior_source, home_fav, phase, bin, count(*) AS n, sum(p) AS sp, sum(p * p) AS sp2, "
-        "sum(ln(pc)) AS slp, sum(ln(1 - pc)) AS sl1p, max(y) AS y, max(tie) AS tie "
+        "sum(ln(pc)) AS slp, sum(ln(1 - pc)) AS sl1p, max(y) AS y, max(tie) AS tie, max(final) AS final "
         "FROM cells GROUP BY 1, 2, 3, 4, 5, 6 ORDER BY 1, 5, 6"
     )
 
 
 def fine_sql(seasons: list[int]) -> str:
-    """Per (season, 0.005 fine bin): n, sum p, sum y (the isotonic sizing check)."""
+    """Per (season, final, tie, 0.005 fine bin): n, sum p, sum y (the isotonic sizing check)."""
     s = _in(seasons)
     return (
-        f"WITH res AS ({_RES.format(where=f'WHERE season IN ({s})')}) "
-        "SELECT w.season, width_bucket(w.home_win_prob, 0, 1, 200) AS fbin, count(*) AS n, "
+        f"WITH res AS ({_RES.format(where=f'WHERE p.season IN ({s})')}) "
+        "SELECT w.season, r.final, r.tie, width_bucket(w.home_win_prob, 0, 1, 200) AS fbin, count(*) AS n, "
         "sum(w.home_win_prob) AS sp, sum(r.y) AS sy FROM nba.play_wp w JOIN res r USING (game_id) "
-        f"WHERE w.season IN ({s}) AND w.home_win_prob IS NOT NULL GROUP BY 1, 2 ORDER BY 1, 2"
+        f"WHERE w.season IN ({s}) AND w.home_win_prob IS NOT NULL GROUP BY 1, 2, 3, 4 ORDER BY 1, 2, 3, 4"
     )
 
 
 def all_seasons_sql() -> str:
-    """October's query verbatim: every season, 11 bins (plays, mean_pred, obs)."""
+    """October's query verbatim (unfiltered, comparison only): every season, 11 bins (plays, mean_pred, obs)."""
     return (
-        f"WITH res AS ({_RES.format(where='')}) "
+        f"WITH res AS ({_RES_OCT.format(where='')}) "
         "SELECT width_bucket(w.home_win_prob, 0, 1, 10) AS bin, count(*) AS plays, "
         "round(avg(w.home_win_prob)::numeric, 4) AS mean_pred, round(avg(r.y)::numeric, 4) AS obs "
         "FROM nba.play_wp w JOIN res r USING (game_id) WHERE w.home_win_prob IS NOT NULL GROUP BY 1 ORDER BY 1"
@@ -137,14 +156,19 @@ def queries(evaluate: list[int], context: list[int]) -> dict[str, str]:
 
 
 def pull(out_dir: Path, evaluate: list[int], context: list[int]) -> None:
-    """Run the three queries through ``psql`` (read-only session) and write ``<name>.csv``."""
+    """Run the three queries through ``psql`` (read-only session) and write ``<name>.csv``.
+
+    The connection comes from libpq's environment (``PGSERVICE`` or ``PG*``), never from an argument, so
+    no secret reaches the process list or a traceback.
+    """
     out_dir.mkdir(parents=True, exist_ok=True)
     env = os.environ | {"PGOPTIONS": "-c default_transaction_read_only=on -c statement_timeout=900000"}
-    dsn = os.environ.get("SDV_WP_RECHECK_DSN")
-    base = ["psql", "-X", "-q", "-v", "ON_ERROR_STOP=1"] + ([dsn] if dsn else [])
     for name, q in queries(evaluate, context).items():
         with open(out_dir / f"{name}.csv", "wb") as fh:
-            subprocess.run(base, input=q.encode(), stdout=fh, env=env, check=True)
+            cmd = ["psql", "-X", "-q", "-v", "ON_ERROR_STOP=1"]
+            rc = subprocess.run(cmd, input=q.encode(), stdout=fh, env=env, check=False).returncode
+        if rc != 0:
+            raise SystemExit(f"psql exited {rc} on the {name} query (check PGSERVICE / PG* in the environment)")
         print(out_dir / f"{name}.csv", file=sys.stderr)
 
 
@@ -159,33 +183,54 @@ def _label(season: int) -> str:
     return f"{season - 1}-{str(season)[2:]}"
 
 
+def _rng(key: str) -> np.random.Generator:
+    """A generator of its own per table or cell, so a CI never depends on what was drawn before it."""
+    return np.random.default_rng([SEED, zlib.crc32(key.encode("utf-8"))])
+
+
+#: Games that count: final in the schedule, and not tied on the last pbp row.
+COUNTED = (pl.col("final") == 1) & (pl.col("tie") == 0)
+
+
 class Recheck:
     """The analysis of one pull: reliability, diagnostics and the isotonic sizing check."""
 
     def __init__(self, cells: pl.DataFrame, fine: pl.DataFrame) -> None:
         assert cells["game_id"].dtype == pl.Int64, "game_id must load as Int64"
+        for frame in (cells, fine):
+            assert {"final", "tie"} <= set(frame.columns), "pull with this script: the final / tie flags are missing"
+        dropped = cells.filter(~COUNTED & (pl.col("bin") > 0))
+        self.excluded = {
+            str(s): {
+                "games": g["game_id"].n_unique(),
+                "plays": int(g["n"].sum()),
+                "not_final": g.filter(pl.col("final") == 0)["game_id"].n_unique(),
+                "tied_last_row": g.filter(pl.col("tie") == 1)["game_id"].n_unique(),
+            }
+            for (s,), g in dropped.group_by("season")
+        }
+        cells, fine = cells.filter(COUNTED), fine.filter(COUNTED)
         self.cells = cells.with_columns(
             brier=pl.col("sp2") - 2 * pl.col("y") * pl.col("sp") + pl.col("n") * pl.col("y"),
             ll=-(pl.col("y") * pl.col("slp") + (1 - pl.col("y")) * pl.col("sl1p")),
             sy=pl.col("n") * pl.col("y"),
         )
         self.fine = fine
-        self.rng = np.random.default_rng(SEED)
 
-    def _weights(self, season_of_game: np.ndarray) -> np.ndarray:
+    @staticmethod
+    def _weights(season_of_game: np.ndarray, key: str) -> np.ndarray:
         """B x G multinomial resampling counts of games, stratified by season (game-clustered bootstrap)."""
+        rng = _rng(key)
         w = np.zeros((B, len(season_of_game)))
         for s in np.unique(season_of_game):
             idx = np.flatnonzero(season_of_game == s)
-            w[:, idx] = self.rng.multinomial(len(idx), np.full(len(idx), 1 / len(idx)), size=B)
+            w[:, idx] = rng.multinomial(len(idx), np.full(len(idx), 1 / len(idx)), size=B)
         return w
 
     def reliability(self, seasons: list[int]) -> dict[str, Any]:
         df = self.cells.filter(pl.col("season").is_in(seasons) & (pl.col("bin") > 0))
         per_game = (
-            df.group_by("game_id", "season")
-            .agg(pl.col("brier", "ll", "n").sum(), pl.col("y", "tie").max())
-            .sort("game_id")
+            df.group_by("game_id", "season").agg(pl.col("brier", "ll", "n").sum(), pl.col("y").max()).sort("game_id")
         )
         games = per_game["game_id"].to_list()
         gi = {g: i for i, g in enumerate(games)}
@@ -194,7 +239,7 @@ class Recheck:
             for c, v in (("n", n), ("sp", sp), ("sy", sy)):
                 mats[c][gi[g], b - 1] += v
         N, SP, SY = mats["n"], mats["sp"], mats["sy"]
-        W = self._weights(per_game["season"].to_numpy())
+        W = self._weights(per_game["season"].to_numpy(), f"reliability|{sorted(seasons)}")
         wn, wsp, wsy = W @ N, W @ SP, W @ SY
         n_b, sp_b, sy_b = N.sum(0), SP.sum(0), SY.sum(0)
         rows = []
@@ -212,7 +257,6 @@ class Recheck:
         return {
             "games": len(games),
             "plays": int(ntot),
-            "ties_at_last_row": int(per_game["tie"].sum()),
             "home_win_rate": float(per_game["y"].mean()),  # type: ignore[arg-type]
             "calibration_in_the_large": float((sp_b.sum() - sy_b.sum()) / ntot),
             "brier": float(br.sum() / ntot),
@@ -226,10 +270,12 @@ class Recheck:
 
     def _cell(self, sub: pl.DataFrame, label: str, *, away: bool) -> dict[str, Any]:
         g = sub.group_by("game_id", "season").agg(pl.col("n", "sp", "sy").sum()).sort("game_id")
+        if g.height == 0:  # e.g. no overtime play in the bin yet
+            return {"cell": label, "n": 0, "games": 0}
         n, sp, sy = (g[c].to_numpy().astype(float) for c in ("n", "sp", "sy"))
         if away:  # away WP = 1 - p, away won = 1 - y
             sp, sy = n - sp, n - sy
-        W = self._weights(g["season"].to_numpy())
+        W = self._weights(g["season"].to_numpy(), f"cell|{sorted(g['season'].unique().to_list())}|{label}")
         mp, ob = sp.sum() / n.sum(), sy.sum() / n.sum()
         return {"cell": label, "n": int(n.sum()), "games": len(n), "mean_pred": mp, "obs": ob, "gap": mp - ob,
                 "gap_ci": _ci((W @ sp - W @ sy) / (W @ n))}  # fmt: skip
@@ -291,6 +337,7 @@ class Recheck:
         res: dict[str, Any] = {
             "bootstrap": {"B": B, "seed": SEED, "cluster": "game", "strata": "season", "level": 0.95},
             "seasons": {"evaluate": evaluate, "context": context, "iso_train": iso_train},
+            "excluded": self.excluded,
             "reliability": {k: self.reliability(v) for k, v in sets.items()},
         }
         res["reliability"] |= {f"{_label(s)} (context)": self.reliability([s]) for s in context}
@@ -324,7 +371,13 @@ def tables(res: dict[str, Any], all_seasons: pl.DataFrame | None) -> str:
     def cis(c: list[float]) -> str:
         return f"[{pts(c[0])}, {pts(c[1])}]"
 
-    out = [f"Game-clustered bootstrap: B={B}, seed {SEED}, games resampled within season; 95% percentile CIs."]
+    out = [
+        f"Game-clustered bootstrap: B={B}, seed {SEED} per table, games resampled within season; 95% percentile CIs."
+    ]
+    excl = res["excluded"] or {"none": {"games": 0, "plays": 0, "not_final": 0, "tied_last_row": 0}}
+    out.append("Excluded games (not final in the schedule, or tied on the last pbp row): " + "; ".join(
+        f"{s}: {e['games']} games / {e['plays']:,} plays ({e['not_final']} not final, {e['tied_last_row']} tied)"
+        for s, e in sorted(excl.items())))  # fmt: skip
     for k, r in res["reliability"].items():
         out += [f"\n## {k}: {r['games']:,} games, {r['plays']:,} plays, home win rate {r['home_win_rate']:.3f}\n",
                 "| bin | n | mean pred | observed [95% CI] | gap, pts [95% CI] |", "|---|---:|---:|---:|---:|"]  # fmt: skip
@@ -356,6 +409,7 @@ def tables(res: dict[str, Any], all_seasons: pl.DataFrame | None) -> str:
         out += [
             f"| {c['cell']} | {c['n']:,} | {c['games']:,} | {c['mean_pred']:.3f} | {c['obs']:.3f} | {pts(c['gap'])} {cis(c['gap_ci'])} |"
             for c in cells
+            if c["n"]
         ]
     out += ["\n## Isotonic sizing check (gate: Brier and ECE must not worsen)\n",
             "| map | scored on | Brier raw -> iso | log loss raw -> iso | ECE raw -> iso |", "|---|---|---|---|---|"]  # fmt: skip

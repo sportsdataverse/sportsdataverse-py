@@ -69,6 +69,7 @@
       "grid_violations": 0
     }
   },
+  "holdout_metrics_scored_on": "2026-11-05",
   "holdout_metrics": {
     "line_or_hfa": {
       "games": 312,
@@ -361,6 +362,7 @@
       2024,
       2025
     ],
+    "gate_scored_on": "2026-11-05",
     "gate": {
       "games": 576,
       "games_with_line": 0,

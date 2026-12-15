@@ -147,9 +147,15 @@ def reliability_with_ci(game_id: np.ndarray, y: np.ndarray, p: np.ndarray, n_bin
         row = {key: round(float(v), 4) if isinstance(v, float) else v for key, v in r.items()}
         row["games"] = int((n[:, k] > 0).sum())
         row["mean_actual_ci"] = [round(float(np.percentile(obs, lo)), 4), round(float(np.percentile(obs, hi)), 4)]
+        row["gap"] = round(float((sp[:, k].sum() - sy[:, k].sum()) / n[:, k].sum()), 4)
         row["gap_ci"] = [round(float(np.percentile(gap, lo)), 4), round(float(np.percentile(gap, hi)), 4)]
         rows.append(row)
     return rows
+
+
+#: The day the committed card metrics were first scored (BB-D25; the fixture README's read date). A
+#: card-metrics json written before ``evaluate`` stamped its sections carries no date of its own.
+FIRST_SCORED_ON = "2026-11-05"
 
 
 def _sha(path: Path) -> str:
@@ -347,8 +353,15 @@ def evaluate(lg: str, cache: Path, *, holdout_only: bool = False) -> dict[str, A
     }
     if holdout_only:
         report = json.loads(path.read_text(encoding="utf-8"))
+        # the kept gate and the re-scored holdout must share the booster, the fit report and the rated
+        # prior's constants (the rated passes score with them); anything else needs a full evaluate
         assert report["booster_sha256"] == _sha(MODELS_DIR / fit.LEAGUES[lid]["artifact"]), "new booster: full evaluate"
-        report |= {"xgboost_version": xgb.__version__, "holdout_scored_on": dt.date.today().isoformat()}
+        assert report["fit_report_sha256"] == _sha(HERE / f"in_game_wp_{lg}_holdout.json"), "new fit: full evaluate"
+        assert report["rated_prior_constants"] == rated_prior_constants(lid), "new prior constants: full evaluate"
+        report.setdefault("prior_gate_scored_on", FIRST_SCORED_ON)
+        report["holdout_scored_on"] = dt.date.today().isoformat()
+        if xgb.__version__ != report["xgboost_version"]:  # the gate keeps the version it was scored with
+            report["holdout_xgboost_version"] = xgb.__version__
         report["holdout"] = holdout_block
         path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8", newline="\n")
         return report
@@ -359,6 +372,7 @@ def evaluate(lg: str, cache: Path, *, holdout_only: bool = False) -> dict[str, A
         "fit_report_sha256": _sha(HERE / f"in_game_wp_{lg}_holdout.json"),
         "rated_prior_constants": rated_prior_constants(lid),
         "xgboost_version": xgb.__version__,
+        "prior_gate_scored_on": dt.date.today().isoformat(),
         "prior_gate": prior_gate(gate_rows),
         "prior_gate_by_season": {
             str(s): prior_gate(gate_rows.filter(pl.col("season") == s)) for s in PRIOR_HOLDOUT[lg]
@@ -428,8 +442,8 @@ def build_card(lg: str) -> dict[str, Any]:
             "baseline": fitted["baseline"],
             "refit": fitted["refit"],
         },
-        **({"holdout_metrics_scored_on": metrics["holdout_scored_on"]} if "holdout_scored_on" in metrics else {}),
-        "holdout_metrics": metrics["holdout"],
+        "holdout_metrics_scored_on": metrics.get("holdout_scored_on", FIRST_SCORED_ON),
+        "holdout_metrics": _with_gap(metrics["holdout"]),
         # the deciles carry clustered CIs once ``evaluate`` has run with this script (WNBA: not yet rerun)
         **(
             {"reliability_ci": RELIABILITY_CI}
@@ -442,11 +456,44 @@ def build_card(lg: str) -> dict[str, Any]:
             "line_or_hfa": "home_prior without it (the default): the line, else home court",
             "constants": metrics["rated_prior_constants"],
             "holdout_seasons": PRIOR_HOLDOUT[lg],
+            "gate_scored_on": metrics.get("prior_gate_scored_on", FIRST_SCORED_ON),
             "gate": metrics["prior_gate"],
             "gate_by_season": metrics["prior_gate_by_season"],
         },
-        "caveats": CAVEATS,
+        "caveats": CAVEATS + _rescore_caveat(fitted, metrics),
     }
+
+
+def _with_gap(holdout: dict[str, Any]) -> dict[str, Any]:
+    """Each decile with its point ``gap`` beside ``gap_ci``; a json scored before the field gets it from the
+    rounded ``mean_pred - mean_actual`` (within 1e-4 of the unrounded gap)."""
+    out = {}
+    for name, block in holdout.items():
+        rows = []
+        for r in block["reliability_deciles"]:
+            if "gap_ci" in r and "gap" not in r:
+                r = {k: v for k, v in r.items() if k != "gap_ci"} | {
+                    "gap": round(r["mean_pred"] - r["mean_actual"], 4),
+                    "gap_ci": r["gap_ci"],
+                }
+            rows.append(r)
+        out[name] = block | {"reliability_deciles": rows}
+    return out
+
+
+def _rescore_caveat(fitted: dict[str, Any], metrics: dict[str, Any]) -> list[str]:
+    """Why ``fit_holdout`` and ``holdout_metrics`` differ once the holdout was re-scored after the fit."""
+    scored = metrics.get("holdout_scored_on", FIRST_SCORED_ON)
+    if scored == FIRST_SCORED_ON:
+        return []
+    live = metrics["holdout"]["line_or_hfa"]["live"]
+    return [
+        f"fit_holdout (Brier {fitted['refit']['brier']:.5f} over {fitted['refit']['plays']:,} plays) was scored "
+        f"at fit time; holdout_metrics re-scored the same booster on {scored} (line_or_hfa live Brier "
+        f"{live['brier']:.5f} over {live['n']:,} live rows) on the published release as it stood then, whose "
+        f"lines and plays had changed since the fit. The prior gate was scored "
+        f"{metrics.get('prior_gate_scored_on', FIRST_SCORED_ON)}."
+    ]
 
 
 def write_cards() -> None:
