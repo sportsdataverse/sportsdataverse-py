@@ -148,6 +148,9 @@ nfl:
   get_4th_down_probs: {pbp_df: {$call: nfl.shield_nfl_pbp, args: {shield_game_id: "a9a8944e-4feb-11f1-abca-2c54536568a9"}}}  # 176 rows x 329 cols
   efficiency_ratings: {plays: {$call: nfl.load_nfl_pbp, args: {seasons: 2024}}}  # 32 rows x 5 cols
   nfl_adjusted_epa_ledger: {plays: {$call: nfl.load_nfl_pbp, args: {seasons: 2024}}}  # one row per team-game, 27 cols
+  nfl_adjusted_breakdowns: {plays: {$call: nfl.load_nfl_pbp, args: {seasons: 2024}}}  # 32 rows x 87 cols
+  nfl_special_teams_phase: {plays: {$call: nfl.load_nfl_model_pbp, args: {seasons: 2024}}}  # 32 rows x 29 cols
+  nfl_team_week_profile: {plays: {$call: nfl.load_nfl_pbp, args: {seasons: 2024}}}  # one row per game, team and side, 71 cols
   special_teams_ratings: {plays: {$call: nfl.load_nfl_pbp, args: {seasons: 2024}}}  # 32 rows x 2 cols
   fei_ratings: {plays: {$call: nfl.load_nfl_pbp, args: {seasons: 2024}}}  # 32 rows x 4 cols
   nfl_ratings: {seasons: 2024}  # 32 rows x 17 cols

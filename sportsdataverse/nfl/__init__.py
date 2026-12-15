@@ -118,6 +118,9 @@ from sportsdataverse.nfl.nfl_player_stats import *
 from sportsdataverse.nfl.nfl_qb_layer import *
 from sportsdataverse.nfl.nfl_ratings import *
 from sportsdataverse.nfl.nfl_adjusted_epa import *
+from sportsdataverse.nfl.nfl_adjusted_breakdowns import *
+from sportsdataverse.nfl.nfl_special_teams_phase import *
+from sportsdataverse.nfl.nfl_team_week_profile import *
 from sportsdataverse.nfl.nfl_stats import (
     build_nfl_player_stats,
     build_nfl_player_stats_def,

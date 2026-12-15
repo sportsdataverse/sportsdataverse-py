@@ -323,6 +323,7 @@ from sportsdataverse.nfl import load_team_stats as load_team_stats  # noqa: F401
 from sportsdataverse.nfl import load_teams as load_teams  # noqa: F401
 from sportsdataverse.nfl import load_trades as load_trades  # noqa: F401
 from sportsdataverse.nfl import most_recent_nfl_season as most_recent_nfl_season  # noqa: F401
+from sportsdataverse.nfl import nfl_adjusted_breakdowns as nfl_adjusted_breakdowns  # noqa: F401
 from sportsdataverse.nfl import nfl_adjusted_epa_ledger as nfl_adjusted_epa_ledger  # noqa: F401
 from sportsdataverse.nfl import nfl_availability_projection as nfl_availability_projection  # noqa: F401
 from sportsdataverse.nfl import nfl_clear_token_cache as nfl_clear_token_cache  # noqa: F401
@@ -369,6 +370,8 @@ from sportsdataverse.nfl import nfl_ratings as nfl_ratings  # noqa: F401
 from sportsdataverse.nfl import nfl_season_standings as nfl_season_standings  # noqa: F401
 from sportsdataverse.nfl import nfl_simulations as nfl_simulations  # noqa: F401
 from sportsdataverse.nfl import nfl_special_teams_epa as nfl_special_teams_epa  # noqa: F401
+from sportsdataverse.nfl import nfl_special_teams_phase as nfl_special_teams_phase  # noqa: F401
+from sportsdataverse.nfl import nfl_team_week_profile as nfl_team_week_profile  # noqa: F401
 from sportsdataverse.nfl import nfl_token_gen as nfl_token_gen  # noqa: F401
 from sportsdataverse.nfl import nfl_usage_projection as nfl_usage_projection  # noqa: F401
 from sportsdataverse.nfl import nfl_week_games as nfl_week_games  # noqa: F401
@@ -668,6 +671,7 @@ __all__ = [
     "load_teams",
     "load_trades",
     "most_recent_nfl_season",
+    "nfl_adjusted_breakdowns",
     "nfl_adjusted_epa_ledger",
     "nfl_availability_projection",
     "nfl_clear_token_cache",
@@ -723,8 +727,10 @@ __all__ = [
     "nfl_season_standings",
     "nfl_simulations",
     "nfl_special_teams_epa",
+    "nfl_special_teams_phase",
     "nfl_standings",
     "nfl_team",
+    "nfl_team_week_profile",
     "nfl_teams_history",
     "nfl_token_gen",
     "nfl_usage_projection",

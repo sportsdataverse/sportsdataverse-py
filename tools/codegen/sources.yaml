@@ -904,6 +904,9 @@ categories:
       - sportsdataverse.nba.nba_team_ratings
       - sportsdataverse.nfl.nfl_ratings
       - sportsdataverse.nfl.nfl_adjusted_epa
+      - sportsdataverse.nfl.nfl_adjusted_breakdowns
+      - sportsdataverse.nfl.nfl_special_teams_phase
+      - sportsdataverse.nfl.nfl_team_week_profile
       - sportsdataverse.nhl.nhl_team_ratings
       - sportsdataverse.nhl.nhl_unit_ratings
       - sportsdataverse.pwhl.pwhl_team_ratings

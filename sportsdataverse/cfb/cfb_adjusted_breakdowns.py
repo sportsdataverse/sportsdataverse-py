@@ -215,11 +215,15 @@ def _breakdown_values(clean: pl.DataFrame, metrics: Sequence[str]) -> pl.DataFra
     return pl.concat(frames) if frames else pl.DataFrame(schema=_VALUE_SCHEMA)
 
 
-def _wide(values: pl.DataFrame, keys: Sequence[tuple[str, Side]]) -> pl.DataFrame:
+def _wide(
+    values: pl.DataFrame,
+    keys: Sequence[tuple[str, Side]],
+    published: dict[tuple[str, Side], tuple[Literal["adj", "raw"], float]] = _PUBLISHED,
+) -> pl.DataFrame:
     """One row per team; five columns per published (metric, side), in ``keys`` order."""
     teams = values.group_by("team_id").agg(pos_team=pl.col("pos_team").drop_nulls().first()).sort("team_id")
     for metric, side in keys:
-        tier, k = _PUBLISHED[(metric, side)]
+        tier, k = published[(metric, side)]
         p = f"{metric}_{side}"
         v = values.filter((pl.col("metric") == metric) & (pl.col("side") == side))
         value = pl.col("adj") if tier == "adj" else pl.col("raw")
@@ -305,11 +309,21 @@ def cfb_adjusted_breakdowns(
 
     .. _cfbfastR: https://cfbfastR.sportsdataverse.org
     """
-    published = list(dict.fromkeys(m for m, _ in _PUBLISHED))
+    out = _published_breakdowns(_kept_plays(plays), metrics, _PUBLISHED, "cfb_adjusted_breakdowns")
+    return out.to_pandas() if return_as_pandas else out
+
+
+def _published_breakdowns(
+    clean: pl.DataFrame,
+    metrics: Sequence[str] | None,
+    published_table: dict[tuple[str, Side], tuple[Literal["adj", "raw"], float]],
+    caller: str,
+) -> pl.DataFrame:
+    """The wide table for the kept plays ``clean`` and one league's published (tier, k) table."""
+    published = list(dict.fromkeys(m for m, _ in published_table))
     names = published if metrics is None else list(dict.fromkeys(metrics))  # a repeated name would duplicate rows
     unknown = [m for m in names if m not in published]
     if unknown:
-        raise ValueError(f"cfb_adjusted_breakdowns: not a published breakdown: {unknown}; published: {published}")
-    keys = [(m, s) for m in names for s in _SIDES if (m, s) in _PUBLISHED]
-    out = _wide(_breakdown_values(_kept_plays(plays), names), keys)
-    return out.to_pandas() if return_as_pandas else out
+        raise ValueError(f"{caller}: not a published breakdown: {unknown}; published: {published}")
+    keys = [(m, s) for m in names for s in _SIDES if (m, s) in published_table]
+    return _wide(_breakdown_values(clean, names), keys, published_table)
