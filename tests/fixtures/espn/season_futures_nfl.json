@@ -1,0 +1,93 @@
+{
+ "count": 21,
+ "pageIndex": 1,
+ "pageSize": 25,
+ "pageCount": 1,
+ "items": [
+  {
+   "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/futures/1208?lang=en&region=us",
+   "id": 1208,
+   "name": "Regular Season MVP",
+   "futures": [
+    {
+     "provider": {
+      "id": "100",
+      "name": "DraftKings",
+      "active": 1,
+      "priority": 1
+     },
+     "books": [
+      {
+       "athlete": {
+        "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/athletes/4361741?lang=en&region=us"
+       },
+       "value": "-400"
+      },
+      {
+       "athlete": {
+        "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/athletes/3915511?lang=en&region=us"
+       },
+       "value": "+450"
+      },
+      {
+       "athlete": {
+        "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/athletes/3918298?lang=en&region=us"
+       },
+       "value": "+1000"
+      },
+      {
+       "athlete": {
+        "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/athletes/4430878?lang=en&region=us"
+       },
+       "value": "+3500"
+      }
+     ]
+    }
+   ],
+   "displayName": "Regular Season MVP"
+  },
+  {
+   "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/futures/1561?lang=en&region=us",
+   "id": 1561,
+   "name": "NFL - Super Bowl Winner",
+   "futures": [
+    {
+     "provider": {
+      "id": "100",
+      "name": "DraftKings",
+      "active": 1,
+      "priority": 1
+     },
+     "books": [
+      {
+       "team": {
+        "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/25?lang=en&region=us"
+       },
+       "value": "+280"
+      },
+      {
+       "team": {
+        "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/2?lang=en&region=us"
+       },
+       "value": "+480"
+      },
+      {
+       "team": {
+        "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/3?lang=en&region=us"
+       },
+       "value": "+700"
+      },
+      {
+       "team": {
+        "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/12?lang=en&region=us"
+       },
+       "value": "+900"
+      }
+     ]
+    }
+   ],
+   "type": "winLeague",
+   "displayName": "Super Bowl Winner"
+  }
+ ]
+}

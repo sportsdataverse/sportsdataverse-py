@@ -1,0 +1,18 @@
+{
+ "timestamp": "2026-12-15T18:19:08Z",
+ "status": "success",
+ "season": {
+  "year": 2026,
+  "type": 3,
+  "name": "Postseason",
+  "displayName": "2026"
+ },
+ "requestedYear": {
+  "year": 2026,
+  "displayName": "2026"
+ },
+ "count": 0,
+ "pageIndex": 0,
+ "pageSize": 25,
+ "pageCount": 0
+}

@@ -1,0 +1,474 @@
+{
+ "season": {
+  "type": 2,
+  "year": 2027
+ },
+ "day": {
+  "date": "2026-12-15"
+ },
+ "events": [
+  {
+   "id": "401910115",
+   "uid": "s:40~l:46~e:401910115",
+   "date": "2026-12-16T01:00Z",
+   "name": "San Antonio Spurs at Cleveland Cavaliers",
+   "shortName": "SA @ CLE",
+   "season": {
+    "year": 2027,
+    "type": 2,
+    "slug": "regular-season"
+   },
+   "competitions": [
+    {
+     "id": "401910115",
+     "uid": "s:40~l:46~e:401910115~c:401910115",
+     "date": "2026-12-16T01:00Z",
+     "attendance": 0,
+     "type": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "timeValid": true,
+     "neutralSite": false,
+     "conferenceCompetition": false,
+     "playByPlayAvailable": false,
+     "recent": false,
+     "competitors": [
+      {
+       "id": "5",
+       "uid": "s:40~l:46~t:5",
+       "type": "team",
+       "order": 0,
+       "homeAway": "home",
+       "team": {
+        "id": "5",
+        "uid": "s:40~l:46~t:5",
+        "location": "Cleveland",
+        "name": "Cavaliers",
+        "abbreviation": "CLE",
+        "displayName": "Cleveland Cavaliers",
+        "shortDisplayName": "Cavaliers",
+        "color": "860038",
+        "alternateColor": "bc945c",
+        "isActive": true,
+        "venue": {
+         "id": "3417"
+        },
+        "logoDark": "https://a.espncdn.com/i/teamlogos/nba/500-dark/scoreboard/cle.png"
+       },
+       "score": "0"
+      },
+      {
+       "id": "24",
+       "uid": "s:40~l:46~t:24",
+       "type": "team",
+       "order": 1,
+       "homeAway": "away",
+       "team": {
+        "id": "24",
+        "uid": "s:40~l:46~t:24",
+        "location": "San Antonio",
+        "name": "Spurs",
+        "abbreviation": "SA",
+        "displayName": "San Antonio Spurs",
+        "shortDisplayName": "Spurs",
+        "color": "000000",
+        "alternateColor": "c4ced4",
+        "isActive": true,
+        "venue": {
+         "id": "780"
+        },
+        "logoDark": "https://a.espncdn.com/i/teamlogos/nba/500-dark/scoreboard/sa.png"
+       },
+       "score": "0"
+      }
+     ],
+     "status": {
+      "clock": 0.0,
+      "displayClock": "0.0",
+      "period": 0,
+      "type": {
+       "id": "1",
+       "name": "STATUS_SCHEDULED",
+       "state": "pre",
+       "completed": false,
+       "description": "Scheduled",
+       "detail": "Tue, December 15th at 8:00 PM EST",
+       "shortDetail": "12/15 - 8:00 PM EST"
+      }
+     },
+     "format": {
+      "regulation": {
+       "periods": 4
+      }
+     },
+     "tickets": [
+      {
+       "summary": "Tickets as low as $26",
+       "numberAvailable": 1323
+      }
+     ],
+     "startDate": "2026-12-16T01:00Z",
+     "broadcast": "NBC",
+     "odds": [
+      {
+       "provider": {
+        "id": "100",
+        "name": "DraftKings",
+        "priority": 1,
+        "displayName": "DraftKings"
+       },
+       "details": "SA -4.5",
+       "overUnder": 224.5,
+       "spread": 4.5,
+       "awayTeamOdds": {
+        "favorite": true,
+        "underdog": false,
+        "team": {
+         "id": "24",
+         "uid": "s:40~l:46~t:24",
+         "abbreviation": "SA",
+         "name": "Spurs",
+         "displayName": "San Antonio Spurs"
+        },
+        "favoriteAtOpen": true
+       },
+       "homeTeamOdds": {
+        "favorite": false,
+        "underdog": true,
+        "team": {
+         "id": "5",
+         "uid": "s:40~l:46~t:5",
+         "abbreviation": "CLE",
+         "name": "Cavaliers",
+         "displayName": "Cleveland Cavaliers"
+        },
+        "favoriteAtOpen": false
+       },
+       "moneyline": {
+        "displayName": "Moneyline",
+        "shortDisplayName": "ML",
+        "home": {
+         "close": {
+          "odds": "+162"
+         },
+         "open": {
+          "odds": "+162"
+         }
+        },
+        "away": {
+         "close": {
+          "odds": "-194"
+         },
+         "open": {
+          "odds": "-194"
+         }
+        }
+       },
+       "pointSpread": {
+        "displayName": "Spread",
+        "shortDisplayName": "Spread",
+        "home": {
+         "close": {
+          "line": "+4.5",
+          "odds": "-105"
+         },
+         "open": {
+          "line": "+4.5",
+          "odds": "-111"
+         }
+        },
+        "away": {
+         "close": {
+          "line": "-4.5",
+          "odds": "-115"
+         },
+         "open": {
+          "line": "-4.5",
+          "odds": "-109"
+         }
+        }
+       },
+       "total": {
+        "displayName": "Total",
+        "shortDisplayName": "Total",
+        "over": {
+         "close": {
+          "line": "o224.5",
+          "odds": "-108"
+         },
+         "open": {
+          "line": "o227.5",
+          "odds": "-110"
+         }
+        },
+        "under": {
+         "close": {
+          "line": "u224.5",
+          "odds": "-112"
+         },
+         "open": {
+          "line": "u227.5",
+          "odds": "-110"
+         }
+        }
+       },
+       "header": {
+        "text": "Game Odds"
+       },
+       "showTeamLogos": true
+      }
+     ]
+    }
+   ],
+   "status": {
+    "clock": 0.0,
+    "displayClock": "0.0",
+    "period": 0,
+    "type": {
+     "id": "1",
+     "name": "STATUS_SCHEDULED",
+     "state": "pre",
+     "completed": false,
+     "description": "Scheduled",
+     "detail": "Tue, December 15th at 8:00 PM EST",
+     "shortDetail": "12/15 - 8:00 PM EST"
+    }
+   }
+  },
+  {
+   "id": "401910116",
+   "uid": "s:40~l:46~e:401910116",
+   "date": "2026-12-16T04:00Z",
+   "name": "Denver Nuggets at Portland Trail Blazers",
+   "shortName": "DEN @ POR",
+   "season": {
+    "year": 2027,
+    "type": 2,
+    "slug": "regular-season"
+   },
+   "competitions": [
+    {
+     "id": "401910116",
+     "uid": "s:40~l:46~e:401910116~c:401910116",
+     "date": "2026-12-16T04:00Z",
+     "attendance": 0,
+     "type": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "timeValid": true,
+     "neutralSite": false,
+     "conferenceCompetition": false,
+     "playByPlayAvailable": false,
+     "recent": false,
+     "competitors": [
+      {
+       "id": "22",
+       "uid": "s:40~l:46~t:22",
+       "type": "team",
+       "order": 0,
+       "homeAway": "home",
+       "team": {
+        "id": "22",
+        "uid": "s:40~l:46~t:22",
+        "location": "Portland",
+        "name": "Trail Blazers",
+        "abbreviation": "POR",
+        "displayName": "Portland Trail Blazers",
+        "shortDisplayName": "Trail Blazers",
+        "color": "e03a3e",
+        "alternateColor": "000000",
+        "isActive": true,
+        "venue": {
+         "id": "3423"
+        },
+        "logoDark": "https://a.espncdn.com/i/teamlogos/nba/500-dark/scoreboard/por.png"
+       },
+       "score": "0"
+      },
+      {
+       "id": "7",
+       "uid": "s:40~l:46~t:7",
+       "type": "team",
+       "order": 1,
+       "homeAway": "away",
+       "team": {
+        "id": "7",
+        "uid": "s:40~l:46~t:7",
+        "location": "Denver",
+        "name": "Nuggets",
+        "abbreviation": "DEN",
+        "displayName": "Denver Nuggets",
+        "shortDisplayName": "Nuggets",
+        "color": "0e2240",
+        "alternateColor": "fec524",
+        "isActive": true,
+        "venue": {
+         "id": "892"
+        },
+        "logoDark": "https://a.espncdn.com/i/teamlogos/nba/500-dark/scoreboard/den.png"
+       },
+       "score": "0"
+      }
+     ],
+     "status": {
+      "clock": 0.0,
+      "displayClock": "0.0",
+      "period": 0,
+      "type": {
+       "id": "1",
+       "name": "STATUS_SCHEDULED",
+       "state": "pre",
+       "completed": false,
+       "description": "Scheduled",
+       "detail": "Tue, December 15th at 11:00 PM EST",
+       "shortDetail": "12/15 - 11:00 PM EST"
+      }
+     },
+     "format": {
+      "regulation": {
+       "periods": 4
+      }
+     },
+     "tickets": [
+      {
+       "summary": "Tickets as low as $13",
+       "numberAvailable": 1259
+      }
+     ],
+     "startDate": "2026-12-16T04:00Z",
+     "broadcast": "NBC",
+     "odds": [
+      {
+       "provider": {
+        "id": "100",
+        "name": "DraftKings",
+        "priority": 1
+       },
+       "details": "DEN -2.5",
+       "overUnder": 234.5,
+       "spread": 2.5,
+       "awayTeamOdds": {
+        "favorite": true,
+        "underdog": false,
+        "team": {
+         "id": "7",
+         "uid": "s:40~l:46~t:7",
+         "abbreviation": "DEN",
+         "name": "Nuggets",
+         "displayName": "Denver Nuggets"
+        },
+        "favoriteAtOpen": true
+       },
+       "homeTeamOdds": {
+        "favorite": false,
+        "underdog": true,
+        "team": {
+         "id": "22",
+         "uid": "s:40~l:46~t:22",
+         "abbreviation": "POR",
+         "name": "Trail Blazers",
+         "displayName": "Portland Trail Blazers"
+        },
+        "favoriteAtOpen": false
+       },
+       "moneyline": {
+        "displayName": "Moneyline",
+        "shortDisplayName": "ML",
+        "home": {
+         "close": {
+          "odds": "+109"
+         },
+         "open": {
+          "odds": "+106"
+         }
+        },
+        "away": {
+         "close": {
+          "odds": "-129"
+         },
+         "open": {
+          "odds": "-125"
+         }
+        }
+       },
+       "pointSpread": {
+        "displayName": "Spread",
+        "shortDisplayName": "Spread",
+        "home": {
+         "close": {
+          "line": "+2.5",
+          "odds": "-116"
+         },
+         "open": {
+          "line": "+1.5",
+          "odds": "-105"
+         }
+        },
+        "away": {
+         "close": {
+          "line": "-2.5",
+          "odds": "-104"
+         },
+         "open": {
+          "line": "-1.5",
+          "odds": "-115"
+         }
+        }
+       },
+       "total": {
+        "displayName": "Total",
+        "shortDisplayName": "Total",
+        "over": {
+         "close": {
+          "line": "o234.5",
+          "odds": "-106"
+         },
+         "open": {
+          "line": "o230.5",
+          "odds": "-108"
+         }
+        },
+        "under": {
+         "close": {
+          "line": "u234.5",
+          "odds": "-115"
+         },
+         "open": {
+          "line": "u230.5",
+          "odds": "-112"
+         }
+        }
+       },
+       "header": {
+        "text": "Game Odds"
+       },
+       "showTeamLogos": true
+      }
+     ]
+    }
+   ],
+   "status": {
+    "clock": 0.0,
+    "displayClock": "0.0",
+    "period": 0,
+    "type": {
+     "id": "1",
+     "name": "STATUS_SCHEDULED",
+     "state": "pre",
+     "completed": false,
+     "description": "Scheduled",
+     "detail": "Tue, December 15th at 11:00 PM EST",
+     "shortDetail": "12/15 - 11:00 PM EST"
+    }
+   }
+  }
+ ],
+ "provider": {
+  "id": "100",
+  "name": "DraftKings",
+  "priority": 1,
+  "displayName": "DraftKings"
+ }
+}

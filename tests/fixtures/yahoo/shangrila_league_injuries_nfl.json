@@ -1,0 +1,163 @@
+{
+ "data": {
+  "leagues": [
+   {
+    "teams": [
+     {
+      "teamId": "nfl.t.1",
+      "nickname": "Falcons",
+      "fullName": "Atlanta Falcons",
+      "location": "Atlanta",
+      "displayName": "Atlanta",
+      "primaryColor": "A71930",
+      "abbreviation": "ATL",
+      "players": [
+       {
+        "playerId": "nfl.p.33175",
+        "firstName": "LaCale",
+        "lastName": "London",
+        "displayName": "LaCale London",
+        "positions": [
+         {
+          "positionId": "DEFENSIVE_TACKLE",
+          "name": "Defensive Tackle",
+          "abbreviation": "DT"
+         },
+         {
+          "positionId": "LEFT_DEFENSIVE_END",
+          "name": "Left Defensive End",
+          "abbreviation": "LD"
+         }
+        ],
+        "injury": {
+         "typeName": "Questionable",
+         "description": "Hip",
+         "typeId": "Q",
+         "typeAbbr": "Q",
+         "startDate": "2026-12-11-06:00"
+        }
+       },
+       {
+        "playerId": "nfl.p.41911",
+        "firstName": "Billy",
+        "lastName": "Bowman Jr.",
+        "displayName": "Billy Bowman Jr.",
+        "positions": [
+         {
+          "positionId": "CORNERBACK",
+          "name": "Cornerback",
+          "abbreviation": "CB"
+         }
+        ],
+        "injury": {
+         "typeName": "Questionable",
+         "description": "Hamstring",
+         "typeId": "Q",
+         "typeAbbr": "Q",
+         "startDate": "2026-12-11-06:00"
+        }
+       },
+       {
+        "playerId": "nfl.p.41982",
+        "firstName": "Cameron",
+        "lastName": "Williams",
+        "displayName": "Cameron Williams",
+        "positions": [
+         {
+          "positionId": "OFFENSIVE_TACKLE",
+          "name": "Offensive Tackle",
+          "abbreviation": "OT"
+         }
+        ],
+        "injury": {
+         "typeName": "Questionable",
+         "description": "Illness",
+         "typeId": "Q",
+         "typeAbbr": "Q",
+         "startDate": "2026-12-11-06:00"
+        }
+       }
+      ]
+     },
+     {
+      "teamId": "nfl.t.2",
+      "nickname": "Bills",
+      "fullName": "Buffalo Bills",
+      "location": "Buffalo",
+      "displayName": "Buffalo",
+      "primaryColor": "00338D",
+      "abbreviation": "BUF",
+      "players": [
+       {
+        "playerId": "nfl.p.33418",
+        "firstName": "Greg",
+        "lastName": "Rousseau",
+        "displayName": "Greg Rousseau",
+        "positions": [
+         {
+          "positionId": "OUTSIDE_LINEBACKER",
+          "name": "Outside Linebacker",
+          "abbreviation": "OLB"
+         },
+         {
+          "positionId": "WEAKSIDE_LINEBACKER",
+          "name": "Weakside Linebacker",
+          "abbreviation": "WLB"
+         }
+        ],
+        "injury": {
+         "typeName": "Questionable",
+         "description": "Knee",
+         "typeId": "Q",
+         "typeAbbr": "Q",
+         "startDate": "2026-12-11-06:00"
+        }
+       },
+       {
+        "playerId": "nfl.p.33465",
+        "firstName": "Joshua",
+        "lastName": "Palmer",
+        "displayName": "Joshua Palmer",
+        "positions": [
+         {
+          "positionId": "WIDE_RECEIVER",
+          "name": "Wide Receiver",
+          "abbreviation": "WR"
+         }
+        ],
+        "injury": {
+         "typeName": "Injured Reserve",
+         "description": "Hamstring",
+         "typeId": "IR",
+         "typeAbbr": "IR",
+         "startDate": "2026-12-15-06:00"
+        }
+       },
+       {
+        "playerId": "nfl.p.33945",
+        "firstName": "Dee",
+        "lastName": "Alford",
+        "displayName": "Dee Alford",
+        "positions": [
+         {
+          "positionId": "CORNERBACK",
+          "name": "Cornerback",
+          "abbreviation": "CB"
+         }
+        ],
+        "injury": {
+         "typeName": "Injured Reserve",
+         "description": "Forearm",
+         "typeId": "IR",
+         "typeAbbr": "IR",
+         "startDate": "2026-12-15-06:00"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "extensions": {}
+}
