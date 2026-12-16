@@ -15580,3 +15580,13 @@
   expected: kill
   note: >-
     "Jamal Agnew 102 Yd Kickoff Return" names a kicker "Jamal Agnew 102 Yd".
+- id: nfl-punt-type-keeps-return-td
+  group: kicking-team-return-tds
+  finding: panel-3-8
+  file: sportsdataverse/football/usage_box.py
+  snippet: '            if league == "cfb" and "type.text" in plays.columns'
+  mutant: '            if "type.text" in plays.columns'
+  test: tests/nfl/test_nfl_adv_box_fixes.py -k punting_teams_type
+  expected: kill
+  note: >-
+    The NFL processor gives the punt type to clean returns too; 250911025 and 250918003 lose their touchdown.

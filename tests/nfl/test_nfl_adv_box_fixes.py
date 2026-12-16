@@ -270,6 +270,20 @@ def test_the_yd_kickoff_return_wording_names_no_kicker():
     assert not [r for r in box["st_kickers"] if r["player_name"] and "Agnew" in r["player_name"]]
 
 
+def test_an_nfl_punt_return_keeps_its_touchdown_under_the_punting_teams_type():
+    """The NFL processor types a scoring punt without a possession change "Punt Team Fumble Recovery Touchdown":
+    250911025, "O.Amey for 75 yards, TOUCHDOWN". Landry's return stands in, under that type."""
+    plays, _ = _process(400791544, "era_play_order/summary_400791544_trimmed.json.gz")
+    landry = (pl.col("type.text") == "Punt Return Touchdown") & pl.col("text").str.contains("Jarvis Landry 69")
+    assert plays.filter(landry).height == 1
+    plays = plays.with_columns(
+        pl.when(landry).then(pl.lit("Punt Team Fumble Recovery Touchdown")).otherwise("type.text").alias("type.text")
+    )
+    box = create_usage_box(plays, league="nfl")
+    assert [r["punt_return_tds"] for r in box["st_returners"] if r["player_name"] == "J.Landry"] == [1]
+    assert sum(r["punt_return_tds_allowed"] for r in box["st_team"]) == 1
+
+
 def test_a_touchdown_by_the_kicking_team_is_not_the_returners():
     """2010 GB @ DAL: McCann fumbles the kickoff return and Green Bay's Collins takes it in for 26 yards."""
     plays, _ = _process(301107009, "era_play_order/summary_301107009_trimmed.json.gz")

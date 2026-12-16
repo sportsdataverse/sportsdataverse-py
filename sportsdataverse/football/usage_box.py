@@ -145,7 +145,9 @@ _SCRIPTED_DRIVES_PER_HALF = 2
 
 #: CFB's play types for a kick or punt the kicking team recovers and scores on: 32 kickoffs and 51 punts in 2004-2026.
 #: Checked against the scoreboard, no other special teams touchdown type holds one, except three kickoffs whose score
-#: never reaches the feed's scoreboard, which the processor types "Kickoff Return Touchdown".
+#: never reaches the feed's scoreboard (262592229, 312742348, 332992636): the processor types them "Kickoff Return
+#: Touchdown", so the box still credits the returner. CFB only: the NFL processor gives the punt type to any punt that
+#: scores without a change of possession flag, two clean returns of 2005 among them.
 _KICKING_TEAM_TD_TYPES = ("Kickoff Team Fumble Recovery Touchdown", "Punt Team Fumble Recovery Touchdown")
 
 
@@ -775,7 +777,7 @@ _ST_TEAMS = (
 )
 
 
-def _st_frame(plays: pl.DataFrame) -> pl.DataFrame:
+def _st_frame(plays: pl.DataFrame, league: str) -> pl.DataFrame:
     """Special-teams rows typed for the aggregations (kickoffs, punts, FGs, XPs that stood)."""
     if plays.height == 0:
         return plays.clear()
@@ -839,7 +841,7 @@ def _st_frame(plays: pl.DataFrame) -> pl.DataFrame:
         )
         & (
             ~pl.col("type.text").cast(pl.Utf8).is_in(_KICKING_TEAM_TD_TYPES).fill_null(False)
-            if "type.text" in plays.columns
+            if league == "cfb" and "type.text" in plays.columns
             else pl.lit(True)
         ),
         kick_returned=(
@@ -1270,8 +1272,8 @@ def _st_team_rows(st: pl.DataFrame) -> pl.DataFrame:
 _ST_SECTIONS = ("st_kickers", "st_punters", "st_returners", "st_blocks", "st_team")
 
 
-def _special_teams(plays: pl.DataFrame) -> dict[str, pl.DataFrame]:
-    st = _st_frame(plays) if isinstance(plays, pl.DataFrame) else pl.DataFrame()
+def _special_teams(plays: pl.DataFrame, league: str) -> dict[str, pl.DataFrame]:
+    st = _st_frame(plays, league) if isinstance(plays, pl.DataFrame) else pl.DataFrame()
     if st.height == 0:
         return {k: pl.DataFrame() for k in _ST_SECTIONS}
     return {
@@ -1430,7 +1432,7 @@ def create_usage_box(
             curve = None
     df = _standing_scrimmage(plays)
     if df.height == 0 or "pos_team" not in df.columns:
-        empty.update({k: _to_rows(v, k) for k, v in _special_teams(plays).items()})
+        empty.update({k: _to_rows(v, k) for k, v in _special_teams(plays, league).items()})
         return empty
     positions = _position_map(participants, rosters)
 
@@ -1487,7 +1489,7 @@ def create_usage_box(
     drv = _drive_frame(df)
     team = _team_rows(df, drv, curve)
     scripting = _drive_eff(drv, ["pos_team", "script"]) if drv.height else pl.DataFrame()
-    st = _special_teams(plays)
+    st = _special_teams(plays, league)
 
     out = {
         "player_usage": _to_rows(player, "player_usage"),
