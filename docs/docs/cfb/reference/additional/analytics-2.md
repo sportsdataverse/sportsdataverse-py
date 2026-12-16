@@ -713,7 +713,7 @@ ships with it.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `frame` | `pl.DataFrame` |  | the enriched plays frame from `CFBPlayProcess.run_processing_pipeline` (`plays_frame`). |
+| `frame` | `pl.DataFrame` |  | the enriched plays frame from `CFBPlayProcess.run_processing_pipeline` (`plays_frame`), or the NFL processor's. An NFL frame must keep its `play_type_nfl` column: without it the penalties are counted by the college rule. |
 | `home_id` | `str \| int` |  | ESPN home team id. |
 | `away_id` | `str \| int` |  | ESPN away team id. |
 | `window_expr` | `Expr \| None` | `None` | optional polars filter expression windowing the windowable sections to that slice (e.g. `pl.col("period") == 3`). `None` = full game. |
