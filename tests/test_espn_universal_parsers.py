@@ -1716,6 +1716,10 @@ _NO_PARSER = {
     "depthcharts_nhl",
     "error_404_body",
     "mbb_season_days_2024",
+    # One Core v2 coach record each (the season list's $ref targets): the daily snapshot's
+    # parse_coaches_snapshot reads them (tests/test_espn_snapshots.py), no registered endpoint parser.
+    "season_coach_mbb",
+    "season_coach_nfl",
     "wbb_calendar_2001",
 }
 _PKG = Path(__file__).parents[1] / "sportsdataverse"
