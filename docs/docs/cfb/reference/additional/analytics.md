@@ -511,8 +511,8 @@ The frame with the canonical column(s) appended. Returned unchanged when `source
 | `punt_return_player_id` | Int64 | ESPN athlete id of the punt returner. A fair catcher, whom the participants feed omits, is matched by name first, then as the receiving team's athlete with the text's jersey and surname. The name match follows rusher_player_id, with the same two limits. |
 | `fg_block_player_id` | Int64 | ESPN athlete id of the player who blocked the field goal. Matched as rusher_player_id is, with the same two limits. |
 | `punt_block_player_id` | String | ESPN athlete id of the player who blocked the punt. Matched as rusher_player_id is, with the same two limits. |
-| `fg_return_player_id` | String | ESPN athlete id of the player who returned the blocked or missed field goal. |
-| `punt_block_return_player_id` | String | ESPN athlete id of the player who returned the blocked punt. |
+| `fg_return_player_id` | String | ESPN athlete id of the player who returned the blocked or missed field goal. Matched as rusher_player_id is, with the same two limits. |
+| `punt_block_return_player_id` | String | ESPN athlete id of the player who returned the blocked punt. Matched as rusher_player_id is, with the same two limits. |
 | `go_wp` | Float64 | Win probability from going for it on fourth down: conversion-probability-weighted mean of the success and failure states (cfb4th port). |
 | `first_down_prob` | Float64 | Modeled probability of converting the fourth down when going for it. |
 | `wp_succeed` | Float64 | Mean win probability across yardage outcomes given the fourth-down attempt converts. |
