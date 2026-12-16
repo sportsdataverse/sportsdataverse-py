@@ -181,6 +181,18 @@ def test_the_scoreboard_is_read_under_every_producers_column_names(names, caplog
     assert not caplog.records
 
 
+def test_a_safety_typed_as_a_field_goal_scores_nothing_for_the_team_that_gave_it_up():
+    """Falcons-Raiders 2024 (401671697): "Team Safety" typed "Field Goal Good", drive labeled SF, Atlanta +2."""
+    rows = with_drive_points(pl.read_parquet(FIX / "nfl_safety_typed_fg.parquet"))
+    drive = rows.filter((pl.col("drive.id") == "4016716977") & (pl.col("pos_team") == "Las Vegas Raiders"))
+    assert drive["fg_made"].any() and drive["drive_pts"].unique().to_list() == [0.0]
+
+
+def test_a_scrimmage_only_frame_warns(cfb, caplog):
+    with_drive_points(cfb.filter(pl.col("scrimmage_play") == True))  # noqa: E712
+    assert "no special-teams rows" in caplog.text
+
+
 def test_a_frame_without_a_scoreboard_says_so(caplog):
     blind = pl.read_parquet(FIX / "scoreboard_cases.parquet").drop("end.homeScore")
     pts = with_drive_points(blind).filter(pl.col("drive.id") == "4017616087")["drive_pts"]

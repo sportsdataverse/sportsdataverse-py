@@ -158,6 +158,10 @@ def with_drive_points(
             d = with_drive_points(pbp).group_by("pos_team", "drive.id").agg(pl.col("drive_pts").first())
     """
     have = set(plays.columns)
+    if "scrimmage_play" in have and plays.height and plays["scrimmage_play"].cast(pl.Boolean).fill_null(False).all():
+        logger.warning(
+            "drive points: no special-teams rows, so field goals and late scores are missed; pass every play"
+        )
     label = pl.col("drive.result").cast(pl.Utf8) if "drive.result" in have else pl.lit(None, dtype=pl.Utf8)
     from_label = label.replace_strict(DRIVE_RESULT_POINTS, default=0.0, return_dtype=pl.Float64).fill_null(0.0)
     if drive not in have or team not in have:
@@ -187,7 +191,10 @@ def with_drive_points(
     off_td = (
         (td & offense & (kind != "Field Goal Good") & ~opponents & (posted(6) | (from_label == 7))).any().over(by_team)
     )
-    off_fg = (flag("fg_made") & ~td & ~flag("penalty_no_play") & posted(3)).any().over(by_team)
+    # a flagged kick loses to two witnesses: only the opponent's score rose and the label is no field goal (a
+    # safety or a returned block typed "Field Goal Good"). The score alone can be an earlier one posted late.
+    not_a_fg = ((theirs > 0) & (ours < 3)).fill_null(False) & (from_label != 3)
+    off_fg = (flag("fg_made") & ~td & ~flag("penalty_no_play") & ~not_a_fg & posted(3)).any().over(by_team)
     unfiled = ~(td | flag("fg_made")).any().over(by_drive)
     board_agrees = ((from_label == 7) & ours.is_between(6, 8)) | ((from_label == 3) & (ours == 3))
     made = (td & offense & (kind != "Field Goal Good")) | (flag("fg_made") & ~td & ~flag("penalty_no_play"))
