@@ -47,8 +47,8 @@ marks it a kick.
 
 ## `cfb_st_kickers_xp_team.parquet`
 
-Every kickoff, punt, field goal and extra-point row of five real games (312530264, 400547649, 401013365,
-401110776, 401628327), cut from the `espn_cfb_pbp` release (assets as of 2026-12-15) to the columns the
+Every kickoff, punt, field goal and extra-point row of seven real games (312530264, 400547647, 400547649,
+400945298, 401013365, 401110776, 401628327), cut from the `espn_cfb_pbp` release (assets as of 2026-12-15) to the columns the
 special-teams sections of `football/usage_box.py` read, plus `text`; `pos_team_id` / `def_pos_team_id` are
 renamed `pos_team` / `def_pos_team`, as the processor passes them. The kickers' teams in the test are the ones
 in the `espn_cfb_player_box` release (category `kicking`).
