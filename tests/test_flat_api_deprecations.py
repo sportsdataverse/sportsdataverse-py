@@ -7,6 +7,7 @@ wrapper warns before it requests anything, so no network is touched (``_get`` is
 from __future__ import annotations
 
 import importlib
+import inspect
 
 import pytest
 
@@ -41,3 +42,44 @@ def test_dead_route_warns_and_names_its_replacement(monkeypatch, module, fn, kwa
     assert fn in message
     if replacement:
         assert replacement in message
+
+
+def _family(stem: str, module: str):
+    """Every wrapper of a flat API whose host refuses public requests, called with its documented example."""
+    import yaml
+
+    from tools.codegen.generate import ENDPOINTS
+
+    doc = yaml.safe_load((ENDPOINTS / f"{stem}.yaml").read_text(encoding="utf-8"))
+    mod = importlib.import_module(module)
+    names = {e["short"]: e for e in doc["endpoints"]}
+    fns = [n for n in getattr(mod, "__all__", []) if callable(getattr(mod, n, None))]
+    assert len(fns) == len(names)  # one generated wrapper per endpoint
+    return [(module, fn, names) for fn in fns]
+
+
+_DEAD_FAMILIES = [
+    # data.sihf.ch: HTTP 403 "Public access to this API is not allowed" on every route (2026-12-15)
+    *_family("sihf_api_web", "sportsdataverse.hockey.sihf.sihf_api_web"),
+    # miniappapi.tbf.org.tr: HTTP 403 Cloudflare bot challenge on every route (2026-12-15)
+    *_family("tbf", "sportsdataverse.basketball.tbf.tbf"),
+]
+
+
+@pytest.mark.parametrize(("module", "fn", "eps"), _DEAD_FAMILIES, ids=[d[1] for d in _DEAD_FAMILIES])
+def test_refused_family_warns_before_it_requests(monkeypatch, module, fn, eps):
+    mod = importlib.import_module(module)
+    calls: list = []
+
+    def refuse(*a, **k):
+        calls.append(a)
+        raise RuntimeError("stubbed: the host refuses public requests")
+
+    monkeypatch.setattr(mod, "_get", refuse)
+    sig = inspect.signature(getattr(mod, fn))
+    short = max((sh for sh in eps if fn.endswith("_" + sh)), key=len)  # the longest short the name ends with
+    example = eps[short].get("example_args") or {}
+    kwargs = {k: v for k, v in example.items() if k in sig.parameters}
+    with pytest.warns(DeprecationWarning, match="2026-12-15"), pytest.raises(RuntimeError, match="stubbed"):
+        getattr(mod, fn)(**kwargs, return_parsed=False)
+    assert len(calls) == 1  # the warning comes first, then the (refused) request

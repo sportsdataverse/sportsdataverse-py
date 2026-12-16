@@ -212,6 +212,29 @@ def test_standings_team_uuid_joins_the_site_team_id_to_the_clubs_table():
     assert df.schema["win_pct"] == pl.Float64 and df.schema["wins"] == pl.Int64
 
 
+def test_standings_reads_the_bilingual_board_layout():
+    """Since late 2026 the site serves standings as ``plg-board-table`` with English + Chinese header spans (real
+    capture of /standings/2024-25 on 2026-12-15, cut to its title and the standings table)."""
+    rec = P.record_for("standings", _html("standings_2024-25.html"), season="2024-25")
+    df = P.parse_pleague_standings(rec)
+    assert df.height == 4 and df["last_n"].unique().to_list() == [10]
+    first = df.row(0, named=True)
+    assert (first["rank"], first["team_id"], first["team_zh"], first["wins"], first["losses"]) == (
+        1,
+        2,
+        "領航猿",
+        18,
+        6,
+    )
+    assert (first["win_pct"], first["points_for_avg"], first["home_record"], first["streak"]) == (
+        75.0,
+        102.3,
+        "8-4",
+        "W1",
+    )
+    assert df["team_uuid"].null_count() == 0
+
+
 def test_player_season_table_and_player_page():
     rec = P.record_for("stat_player", _html("stat_player_2022-23_2.html"), season="2022-23", stage_sn=2)
     df = P.parse_pleague_stat_player(rec)

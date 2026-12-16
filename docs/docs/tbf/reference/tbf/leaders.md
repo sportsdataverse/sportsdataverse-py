@@ -15,7 +15,7 @@ toc_max_heading_level: 2
 
 ## tbf_leaders_points
 
-Season leaders in points: the server's top 20 by season total and by per-game average.
+Deprecated, removed in 0.4.0. Season leaders in points: the server's top 20 by season total and by per-game average.
 
 **Endpoint URL:** `GET https://miniappapi.tbf.org.tr/webapi-service/api/Player/get-point-leaders`
 
@@ -62,7 +62,7 @@ tbf_leaders_points(competition='bsl', season=2027)
 
 ## tbf_leaders_assists
 
-Season leaders in assists: the server's top 20 by season total and by per-game average.
+Deprecated, removed in 0.4.0. Season leaders in assists: the server's top 20 by season total and by per-game average.
 
 **Endpoint URL:** `GET https://miniappapi.tbf.org.tr/webapi-service/api/Player/get-asist-leaders`
 
@@ -109,7 +109,7 @@ tbf_leaders_assists(competition='bsl', season=2027)
 
 ## tbf_leaders_blocks
 
-Season leaders in blocks: the server's top 20 by season total and by per-game average.
+Deprecated, removed in 0.4.0. Season leaders in blocks: the server's top 20 by season total and by per-game average.
 
 **Endpoint URL:** `GET https://miniappapi.tbf.org.tr/webapi-service/api/Player/get-blok-leaders`
 
@@ -156,7 +156,7 @@ tbf_leaders_blocks(competition='bsl', season=2027)
 
 ## tbf_leaders_rebounds
 
-Season leaders in rebounds: the server's top 20 by season total and by per-game average.
+Deprecated, removed in 0.4.0. Season leaders in rebounds: the server's top 20 by season total and by per-game average.
 
 **Endpoint URL:** `GET https://miniappapi.tbf.org.tr/webapi-service/api/Player/get-ribound-leaders`
 
@@ -203,7 +203,7 @@ tbf_leaders_rebounds(competition='bsl', season=2027)
 
 ## tbf_leaders_steals
 
-Season leaders in steals: the server's top 20 by season total and by per-game average.
+Deprecated, removed in 0.4.0. Season leaders in steals: the server's top 20 by season total and by per-game average.
 
 **Endpoint URL:** `GET https://miniappapi.tbf.org.tr/webapi-service/api/Player/get-top-calma-leaders`
 
@@ -250,7 +250,7 @@ tbf_leaders_steals(competition='bsl', season=2027)
 
 ## tbf_leaders_minutes
 
-Season leaders in minutes played: the server's top 20 by season total and by per-game average.
+Deprecated, removed in 0.4.0. Season leaders in minutes played: the server's top 20 by season total and by per-game average.
 
 **Endpoint URL:** `GET https://miniappapi.tbf.org.tr/webapi-service/api/Player/get-duration-leaders`
 
@@ -297,7 +297,7 @@ tbf_leaders_minutes(competition='bsl', season=2027)
 
 ## tbf_leaders_threes
 
-Season leaders in three-point field goals made: the server's top 20 by season total and by per-game average.
+Deprecated, removed in 0.4.0. Season leaders in three-point field goals made: the server's top 20 by season total and by per-game average.
 
 **Endpoint URL:** `GET https://miniappapi.tbf.org.tr/webapi-service/api/Player/get-3Point-leaders`
 
@@ -344,7 +344,7 @@ tbf_leaders_threes(competition='bsl', season=2027)
 
 ## tbf_leaders_turnovers
 
-Season leaders in turnovers: the server's top 20 by season total and by per-game average.
+Deprecated, removed in 0.4.0. Season leaders in turnovers: the server's top 20 by season total and by per-game average.
 
 **Endpoint URL:** `GET https://miniappapi.tbf.org.tr/webapi-service/api/Player/get-top-kaybi-leaders`
 
@@ -391,7 +391,7 @@ tbf_leaders_turnovers(competition='bsl', season=2027)
 
 ## tbf_leaders_efficiency
 
-Season leaders in efficiency rating: the server's top 20 by season total and by per-game average.
+Deprecated, removed in 0.4.0. Season leaders in efficiency rating: the server's top 20 by season total and by per-game average.
 
 **Endpoint URL:** `GET https://miniappapi.tbf.org.tr/webapi-service/api/Player/get-mvp-leaders`
 

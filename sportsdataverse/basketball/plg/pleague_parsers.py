@@ -799,8 +799,26 @@ _STANDINGS_HEADER = [
     "連勝連敗",
     "近10場比賽",
 ]
+# The bilingual board layout the site serves since late 2026 (probed 2026-12-15): each header cell carries an English
+# and a Chinese span, and the table class is ``plg-board-table``. Same 14 columns, same order, same row cells.
+_STANDINGS_HEADER_BOARD = [
+    "RK排行",
+    "TEAM球隊",
+    "GP已賽",
+    "W勝",
+    "L敗",
+    "PCT勝率",
+    "GB勝差",
+    "PPG得分",
+    "OPP失分",
+    "DIFF分差",
+    "HOME主場",
+    "AWAY客場",
+    "STRK連勝敗",
+    "L10近10場",
+]
 _STANDINGS_TITLE = re.compile(r"^(\d{4}-\d{2}) 戰績")
-_LAST_N = re.compile(r"近(\d+)場比賽")
+_LAST_N = re.compile(r"近(\d+)場")
 
 
 def _standings_record(html: str, season: str) -> Dict[str, Any]:
@@ -809,9 +827,9 @@ def _standings_record(html: str, season: str) -> Dict[str, Any]:
     if not m:
         raise _NotParsed("layout drift: standings title")
     _check("season", m.group(1), season)
-    table = _need(root.find("table", "team_ranking"), "standings table")
+    table = _need(root.find("table", "team_ranking") or root.find("table", "plg-board-table"), "standings table")
     head = [th.text() for th in _need(table.find("thead"), "thead").findall("th")]
-    if head != _STANDINGS_HEADER:
+    if head not in (_STANDINGS_HEADER, _STANDINGS_HEADER_BOARD):
         raise _NotParsed(f"layout drift: standings header {head}")
     rows = []
     for tr in _need(table.find("tbody"), "tbody").findall("tr"):
