@@ -9,6 +9,7 @@ from pathlib import Path
 import polars as pl
 import pytest
 
+from sportsdataverse.nfl.espn_nflverse_view import _kicker_has_the_ball
 from sportsdataverse.nfl.nfl_pbp import NFLPlayProcess, _end_spot_from_next_snap, _nfl_no_play
 
 _FIXTURES = Path(__file__).parent / "fixtures"
@@ -61,11 +62,12 @@ def test_no_play(text, espn_type, scoring, season, wiped):
 
 
 def _plays(changes: dict | None = None) -> pl.DataFrame:
-    """NYJ-PHI 2021, with ``{play id: {field: value}}`` written over ESPN's plays."""
+    """NYJ-PHI 2021, with ``{play id: {field: value}}`` written over ESPN's plays (a dict value is merged)."""
     raw = (_FIXTURES / "kickoff_misfiled_401326517_trimmed.json.gz").read_bytes()
     summary = json.loads(gzip.decompress(raw))
     for play in (p for drive in summary["drives"]["previous"] for p in drive["plays"]):
-        play.update((changes or {}).get(play["id"], {}))
+        for field, value in (changes or {}).get(play["id"], {}).items():
+            play[field] = {**play[field], **value} if isinstance(value, dict) else value
     proc = NFLPlayProcess(gameId=401326517)
     proc.espn_nfl_pbp(summary=summary)
     return pl.DataFrame(proc.run_processing_pipeline()["plays"], infer_schema_length=None)
@@ -107,14 +109,26 @@ def test_a_wiped_out_kick_ends_where_the_offense_snaps_next():
         {**spot, "type.text": "Field Goal Good", "text": "field goal is GOOD", "start.yardsToEndzone": 10},
         {**spot, "type.text": "Rush", "text": "runs", "start.yardsToEndzone": 5},
     ]
+    # kicked again: ESPN starts a field goal at the kick spot, and its yard line is the line of scrimmage
+    again = {**spot, "type.text": "Field Goal Good", "text": "field goal is GOOD", "start.yardsToEndzone": 13}
+    assert _ends(rows, wiped=True) == 5 and _ends(rows, wiped=False) == 95
+    assert _ends([rows[0], again], wiped=True) == 5 and _ends([rows[0], again], wiped=False) == 95
+
+
+def _ends(rows: list[dict], *, wiped: bool) -> int:
+    """Where the first of two snaps ends when ESPN says 95 yards from the goal."""
+    snaps = []
     for i, row in enumerate(rows):
-        row |= {"id": i, "sequenceNumber": i, "start.TimeSecsRem": 900 - i, "start.adj_TimeSecsRem": 900 - i}
-        row |= {"statYardage": 0, "scoringPlay": False, "end.yardsToEndzone": 95, "penalty_no_play": i == 0}
-        row |= {"end.TimeSecsRem": 900 - i, "end.adj_TimeSecsRem": 900 - i}
-    ends = _end_spot_from_next_snap(pl.DataFrame(rows))["end.yardsToEndzone"]
-    assert ends[0] == 5
-    rows[0]["penalty_no_play"] = False
-    assert _end_spot_from_next_snap(pl.DataFrame(rows))["end.yardsToEndzone"][0] == 95
+        clock = {f"{side}.{c}": 900 - i for side in ("start", "end") for c in ("TimeSecsRem", "adj_TimeSecsRem")}
+        ids = {
+            "id": i,
+            "sequenceNumber": i,
+            "statYardage": 0,
+            "scoringPlay": False,
+            "penalty_no_play": wiped and i == 0,
+        }
+        snaps.append({**row, **clock, **ids, "start.yard": 5, "end.yardsToEndzone": 95})
+    return _end_spot_from_next_snap(pl.DataFrame(snaps))["end.yardsToEndzone"][0]
 
 
 def test_a_play_that_stands_is_not_cut_at_another_snaps_foul():
@@ -132,3 +146,42 @@ def test_a_play_that_stands_is_not_cut_at_another_snaps_foul():
     )
     yards = [p.filter(pl.col("id") == catch["id"])["yds_receiving"].item() for p in (plays, cut, told)]
     assert yards == [catch["yds_receiving"], 0, catch["yds_receiving"]]
+
+
+def _wiped(text: str, espn_type: str, **fields) -> dict:
+    """NYJ-PHI's wiped-out sack (4013265171298), told another way."""
+    play = {"type": {"id": "0", "text": espn_type}, "text": text, "scoringPlay": False, **fields}
+    return _plays({"4013265171298": play}).filter(pl.col("id") == 4013265171298).row(0, named=True)
+
+
+def test_a_wiped_out_good_kick_is_followed_by_the_next_snap():
+    """4010309311632: a good kick a foul took back scored nothing, so the next snap's down is where it ends."""
+    text = "(Field Goal formation) J.Elliott 27 yard field goal is GOOD, NULLIFIED by Penalty. "
+    text += "PENALTY on NYJ-X.Yz, Face Mask, 15 yards, enforced at PHI 39 - No Play."
+    row = _wiped(text, "Field Goal Good", end={"down": 4, "distance": 25})
+    assert (row["end.down"], row["end.distance"]) == (1, 10)
+    assert row["type.text"] == "Penalty" and not row["fg_attempt"]
+
+
+def test_a_safety_the_foul_took_back_is_no_safety():
+    """401872944609: "SAFETY NULLIFIED by Penalty ... - No Play", typed "Safety", with no score."""
+    row = _wiped(
+        "Sacked in End Zone, SAFETY NULLIFIED by Penalty. PENALTY on NYJ, Holding, 5 yards - No Play.", "Safety"
+    )
+    assert row["type.text"] == "Penalty" and not row["safety"]
+    assert abs(row["EPA"]) < 3
+
+
+def test_a_wiped_out_gain_earns_no_first_down_by_a_declined_foul():
+    """4017728533595: a hold wiped out a 10-yard catch; the defense's foul on it was declined."""
+    text = "Pass short right for 30 yards. Penalty on NYJ-X.Yz, Defensive Holding, declined. "
+    text += "PENALTY on PHI-X.Yz, Offensive Holding, 10 yards, enforced at PHI 39 - No Play."
+    row = _wiped(text, "Pass Reception", statYardage=30)
+    assert row["penalty_declined"] and not row["first_down_yards"] and not row["first_down_created"]
+
+
+def test_a_wiped_out_kickoff_stays_the_receivers():
+    """A kickoff row starts with the receiver; only a free kick ESPN typed "Penalty" starts with the kicker."""
+    text = "J.Fox kicks 66 yards from DET 35 to NYJ -1. PENALTY on DET, Illegal Formation, 5 yards - No Play."
+    rows = pl.DataFrame({"orig_play_type": ["Kickoff", "Penalty"], "text": text, "kickoff_play": False})
+    assert rows.select(_kicker_has_the_ball())["text"].to_list() == [False, True]

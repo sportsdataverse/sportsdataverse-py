@@ -7,9 +7,9 @@ import json
 from functools import lru_cache
 from pathlib import Path
 
-import polars as pl
 import pytest
 
+from sportsdataverse.football.sources.dispatch import AdaptedGame, _run_processor
 from sportsdataverse.nfl import nfl_pbp
 from sportsdataverse.nfl.nfl_pbp import NFLPlayProcess
 
@@ -62,11 +62,34 @@ def test_a_play_filed_only_under_espns_number_sits_in_league_order():
     assert periods == sorted(periods)
 
 
+def _drives(plays: list[int]) -> dict:
+    return {"previous": [{"id": "1", "plays": [{"id": str(i)} for i in plays]}]}
+
+
 def test_a_listed_play_missing_from_the_game_raises():
-    drop = json.loads((Path(nfl_pbp.__file__).parent / "data" / "refiled_plays.json").read_text(encoding="utf-8"))
-    game = drop["games"]["301024024"]
-    ids = pl.DataFrame({"id": [str(i) for i in game["drop"]]})
-    assert nfl_pbp._drop_refiled_plays(ids, 301024024).is_empty()
+    path = Path(nfl_pbp.__file__).parent / "data" / "refiled_plays.json"
+    game = json.loads(path.read_text(encoding="utf-8"))["games"]["301024024"]
+    listed = [*game["drop"], *map(int, game["order"])]
+    drives, order = nfl_pbp._drop_refiled_plays(_drives(listed), 301024024)
+    assert [p["id"] for d in drives["previous"] for p in d["plays"]] == list(game["order"])
+    assert order == {int(i): n for i, n in game["order"].items()}
+    assert nfl_pbp._drop_refiled_plays(_drives(game["drop"] + listed[-1:]), 301024024)[0]["previous"]
     with pytest.raises(ValueError, match="1 plays in refiled_plays.json aren't in the game"):
-        nfl_pbp._drop_refiled_plays(ids[1:], 301024024)
-    assert nfl_pbp._drop_refiled_plays(ids, 401326517).height == ids.height
+        nfl_pbp._drop_refiled_plays(_drives(listed[1:]), 301024024)
+    assert nfl_pbp._drop_refiled_plays(_drives(listed), 401326517) == (_drives(listed), {})
+
+
+def test_a_drive_made_only_of_copies_is_gone():
+    final = _run(301024024)
+    assert len(final["drives"]["previous"]) == 31
+    assert sum(len(d["plays"]) for d in final["drives"]["previous"]) == len(final["plays"])
+
+
+def test_another_feeds_plays_are_left_alone():
+    """The league's feed adapted to ESPN's shape numbers its own plays: none of the listed ones is in it."""
+    summary = json.loads(gzip.decompress((_FIXTURES / "doubled_400554385_trimmed.json.gz").read_bytes()))
+    del summary["drives"]["previous"][0]
+    proc, game = _run_processor("nfl", 400554385, AdaptedGame(summary=summary), "shield")
+    assert proc.source == "shield" and len(game["plays"]) > 300
+    with pytest.raises(ValueError, match="aren't in the game"):
+        _run_processor("nfl", 400554385, AdaptedGame(summary=summary), "espn")

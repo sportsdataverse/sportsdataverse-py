@@ -7,8 +7,8 @@ the real ones over 0.5). Another row stays only where it's the sole filing of a 
 distance, kind of play and a clock within 45 seconds (two minutes if the gain is the same), the same gain first. Every
 other row is a second copy, listed under ``drop``.
 
-A kept row's own id sorts it out of place, so ``order`` gives it a number that sorts it where nflverse lists the play.
-That's the league's number, unless a later play has a lower one.
+``order`` gives an id that sorts a row where nflverse lists its play: to a row filed under another number, and to a
+league number that isn't in game order (nflverse lists 298 before 115 in 301024024).
 
     python tools/build_nfl_refiled_plays.py <folder holding the raw {season}/{game id}.json.gz ESPN summaries>
 """
@@ -73,7 +73,7 @@ def _gap(row, league):
 
 
 def refiled(game_id, summary, league_rows):
-    """One game's second copies (``drop``) and the sort numbers of its rows filed under another one (``order``)."""
+    """One game's second copies (``drop``) and the ids that sort its out-of-place rows (``order``)."""
     league_rows = list(league_rows)
     rows = {int(p["id"]): p for drive in summary["drives"]["previous"] for p in drive["plays"]}
     league = {int(r["play_id"]): r for r in league_rows}
@@ -91,7 +91,9 @@ def refiled(game_id, summary, league_rows):
             sole = min(gaps, key=gaps.get)
             order[str(sole)] = place[play_id]
             del spare[sole]
-    return {"drop": sorted(spare), "order": order}
+    order |= {str(i): place[n] for i, n in number.items() if n in filed and i not in spare and place[n] != n}
+    pad = min(len(str(i)) for i, n in number.items() if n in filed) - len(game_id)  # 36 is filed as "0036" in two games
+    return {"drop": sorted(spare), "order": {i: int(f"{game_id}{n:0{pad}d}") for i, n in order.items()}}
 
 
 def main(folder):

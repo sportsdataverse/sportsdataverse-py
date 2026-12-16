@@ -503,25 +503,26 @@ def _nfl_parse_recovery_abbrevs(text):
     return [_nfl_norm_abbr(m) for m in _NFL_RECOVERY_RE.findall(text or "")]
 
 
-def _drop_refiled_plays(plays: pl.DataFrame, game_id) -> pl.DataFrame:
-    """Drop the second copies in the three games ESPN filed twice, and add ``_order``, the key that sorts the plays.
+def _drop_refiled_plays(drives: dict, game_id) -> tuple[dict, dict[int, int]]:
+    """Drop the second copies from the drives of the three games ESPN filed twice, and say how to sort the rest.
 
-    A play's id sorts it, except where ESPN filed a league play only under a number of its own: there the league's
-    number does. Both lists are in ``nfl/data/refiled_plays.json``, built by ``tools/build_nfl_refiled_plays.py``.
+    Returns the drives, less those made only of copies, and ``{play id: the id to sort it by}`` for the plays whose own
+    id isn't in game order. Every other game comes back untouched. Both lists are in ``nfl/data/refiled_plays.json``,
+    built by ``tools/build_nfl_refiled_plays.py``.
 
     Raises:
         ValueError: a listed play isn't in the game, so ESPN changed the feed and the list must be rebuilt.
     """
     path = _resource_files("sportsdataverse").joinpath("nfl/data/refiled_plays.json")
     game = json.loads(path.read_text(encoding="utf-8"))["games"].get(str(game_id))
-    plays = plays.with_columns(_order=pl.col("id").cast(pl.Int64))
     if game is None:
-        return plays
-    order = {int(i): int(f"{game_id}{n}") for i, n in game["order"].items()}
-    gone = {*game["drop"], *order} - set(plays["_order"].to_list())
+        return drives, {}
+    drop, order = set(game["drop"]), {int(i): n for i, n in game["order"].items()}
+    gone = {*drop, *order} - {int(p["id"]) for drive in drives["previous"] for p in drive["plays"]}
     if gone:
         raise ValueError(f"{game_id}: {len(gone)} plays in {path.name} aren't in the game, e.g. {min(gone)}")
-    return plays.filter(~pl.col("_order").is_in(game["drop"])).with_columns(pl.col("_order").replace(order))
+    kept = [{**d, "plays": [p for p in d["plays"] if int(p["id"]) not in drop]} for d in drives["previous"]]
+    return {**drives, "previous": [d for d in kept if d["plays"]]}, order
 
 
 def _nfl_parse_penalty_team_side(row):
@@ -554,8 +555,8 @@ def _nfl_no_play() -> pl.Expr:
     Penalty" alone takes back only the touchdown: the run counts up to the foul (3010170253543, "credited with 9-yard
     rush"); a kick that "is GOOD, NULLIFIED by Penalty" doesn't (2902010222447). "No player announced" isn't the marker.
     On a touchdown ESPN scored, the marker is the try's
-    (4005542932688). Ten texts from September 2012 tell a false start and the snap after it on one row, typed as the
-    snap, which counts (3209100132744).
+    (4005542932688). Ten texts from September 2012 tell a false start and the snap before or after it on one row, typed
+    as the snap, which counts (3209100132744).
     """
     standing = _nfl_standing_text()
     marked = standing.str.contains("(?i)penalty") & standing.str.contains(
@@ -1200,6 +1201,7 @@ def _end_state_from_next_play(plays: pl.DataFrame) -> pl.DataFrame:
     gain = pl.when(pl.col("type.text") == "Pass Incompletion").then(0).otherwise(_to_go("start") - _to_go("end"))
     gained = gain >= pl.col("start.distance")
     score = pl.col("scoringPlay").fill_null(False) | pl.col("type.text").is_in(scores_vec).fill_null(False)
+    score &= ~pl.col("penalty_no_play")  # a good kick a penalty wiped out scored nothing (4010309311632)
     use = ~stop & ~score & pl.col("_nxt").is_not_null() & (n.field("kick") == False)
     held = (
         ~stop
@@ -1265,9 +1267,13 @@ def _end_spot_from_next_snap(plays: pl.DataFrame) -> pl.DataFrame:
     score = (pl.col("scoringPlay").fill_null(False) | pl.col("type.text").is_in(scores_vec).fill_null(False)) & ~wiped
     kick = pl.col("type.text").is_in(kickoff_vec) | pl.col("type.text").str.contains(r"(?i)field goal")
     seq_rank = _snap_rank(stop)
+    field_goal = pl.col("type.text").str.contains("(?i)field goal").fill_null(False)
     nxt = pl.struct(
-        y2e=pl.col("start.yardsToEndzone"),
+        y2e=pl.when(field_goal & (pl.col("start.yard") > 0))
+        .then(pl.col("start.yard"))
+        .otherwise(pl.col("start.yardsToEndzone")),
         kick=kick.fill_null(False),
+        field_goal=field_goal,
         r=seq_rank,
         clock=pl.col("start.TimeSecsRem"),
         adj=pl.col("start.adj_TimeSecsRem"),
@@ -1290,11 +1296,12 @@ def _end_spot_from_next_snap(plays: pl.DataFrame) -> pl.DataFrame:
     # an incompletion's end is already corrected (_nfl_incompletion_end_y2e moves it by an enforced penalty), and its
     # statYardage is the pass's 0, so the yardage is no evidence against that end
     incompletion = (pl.col("type.text") == "Pass Incompletion").fill_null(False)
-    guards = ~stop & ~score & n.field("y2e").is_between(1, 99) & (n.field("kick") == False) & in_order  # noqa: E712
+    ready = ~stop & ~score & n.field("y2e").is_between(1, 99) & in_order
+    guards = ready & (n.field("kick") == False)  # noqa: E712
     takes_punt_snap = ((flagged_punt & flipped).fill_null(False) & guards).fill_null(False)
     # a kick a penalty wiped out ends where the same offense snaps next; ESPN's end is the kick's (400951576716)
-    wiped_kick = wiped & own_kick & ~flipped.fill_null(True)
-    use = (turnover | takes_punt_snap | wiped_kick | (nearer.fill_null(False) & ~own_kick & ~incompletion)) & guards
+    wiped_kick = wiped & own_kick & ~flipped.fill_null(True) & (guards | (ready & n.field("field_goal")))
+    use = wiped_kick | ((turnover | takes_punt_snap | (nearer.fill_null(False) & ~own_kick & ~incompletion)) & guards)
     return plays.with_columns(
         pl.when(use.fill_null(False))
         .then(n.field("y2e"))
@@ -2103,6 +2110,9 @@ class NFLPlayProcess(object):
 
     def __helper_nfl_pbp_features(self, pbp_txt, init):
         pbp_txt["plays"] = pd.DataFrame()
+        order = {}
+        if getattr(self, "source", "espn") == "espn":  # another feed adapted to this shape numbers its own plays
+            pbp_txt["drives"], order = _drop_refiled_plays(pbp_txt["drives"], self.gameId)
         for key in pbp_txt.get("drives").keys():
             logging.debug(f"{self.gameId}: drives key - {key}")
             prev_drives = pd.json_normalize(
@@ -2238,7 +2248,7 @@ class NFLPlayProcess(object):
             )
             .with_columns(pl.col("clock.mm").struct.rename_fields(["clock.minutes", "clock.seconds"]))
             .unnest("clock.mm")
-            .pipe(_drop_refiled_plays, self.gameId)
+            .with_columns(_order=pl.col("id").cast(pl.Int64).replace(order))
             .pipe(_repair_espn_period)
             .with_columns(
                 pl.col("clock.minutes").cast(pl.Int32),
@@ -2303,6 +2313,9 @@ class NFLPlayProcess(object):
             )
             .with_columns(
                 orig_play_type=pl.col("type.text"),
+            )
+            .with_columns(
+                penalty_no_play=_nfl_no_play(),
                 lead_text=pl.col("text").shift(-1),
                 lead_start_team=pl.col("start.team.id").shift(-1),
                 lead_start_yardsToEndzone=pl.col("start.yardsToEndzone").shift(-1),
@@ -2600,8 +2613,7 @@ class NFLPlayProcess(object):
                 .alias("end.yardsToEndzone"),
             )
         )
-        pbp_txt["plays"] = pbp_txt["plays"].drop("_timeout_pool").with_columns(penalty_no_play=_nfl_no_play())
-        pbp_txt["plays"] = pbp_txt["plays"].pipe(_end_spot_from_next_snap)
+        pbp_txt["plays"] = pbp_txt["plays"].drop("_timeout_pool").pipe(_end_spot_from_next_snap)
         pbp_txt["firstHalfKickoffTeamId"] = opening_kicker
 
         if "scoringType.displayName" in pbp_txt["plays"].columns:
@@ -2677,8 +2689,12 @@ class NFLPlayProcess(object):
             .with_columns(
                 # ESPN typed 99% of the wiped-out snaps "Penalty" in 2005-2013 but 46% in 2021-2024, so the rest counted
                 # as carries, attempts, sacks and plays. ``orig_play_type`` keeps ESPN's type. A safety the foul gave
-                # ("enforced in End Zone, SAFETY - No Play") keeps its type: it scored.
-                pl.when(pl.col("penalty_no_play") & ~pl.col("type.text").is_in([*clock_stoppage_vec, "Safety"]))
+                # ("enforced in End Zone, SAFETY - No Play") keeps its type: it scored. One it took back doesn't.
+                pl.when(
+                    pl.col("penalty_no_play")
+                    & ~pl.col("type.text").is_in(clock_stoppage_vec)
+                    & ~((pl.col("type.text") == "Safety") & pl.col("scoringPlay").fill_null(False))
+                )
                 .then(pl.lit("Penalty"))
                 .otherwise(pl.col("type.text"))
                 .alias("type.text"),
@@ -3070,7 +3086,8 @@ class NFLPlayProcess(object):
                 td_check=pl.col("text").str.contains("(?i)touchdown"),
                 # before 2009 a scored "Safety" row's text is often blank; ESPN also types a free kick
                 # "Safety" (271223008/764, unscored), so the type counts only where ESPN scored it (task 2.28)
-                safety=pl.col("text").str.contains("(?i)safety")
+                # "SAFETY NULLIFIED by Penalty" is none, unless the foul gave one too (401872944609, 4011278942532)
+                safety=pl.col("text").str.replace_all("(?i)safety nullified", "").str.contains("(?i)safety")
                 | ((pl.col("type.text") == "Safety") & (pl.col("scoringPlay") == True))
                 | pl.col("_untyped_safety"),
                 # the ruling that stands: a fumble the replay reversed is no fumble (14 of 100 fumble texts, 2025-26)
@@ -4097,6 +4114,10 @@ class NFLPlayProcess(object):
         return play_df
 
     def __add_play_category_flags(self, play_df):
+        # a field goal, kicked or wiped out by a penalty
+        kicked_fg = (pl.col("fg_attempt") == True) | (  # noqa: E712
+            pl.col("penalty_no_play") & pl.col("text").str.contains(r"(?i)\d+ yard field goal is").fill_null(False)
+        )
         play_df = (
             play_df.with_columns(
                 # --- Sacks -----
@@ -4325,9 +4346,9 @@ class NFLPlayProcess(object):
                 # line of scrimmage (7-8 yards to the hold plus the 10-yard end zone):
                 # ESPN's yard line sits at yds_fg - 18 on 525 of 582 sampled kicks
                 # 2002-2026, at yds_fg - 17 on 22.
-                pl.when((pl.col("fg_attempt") == True).and_(pl.col("start.yard") > 0))
+                pl.when(kicked_fg.and_(pl.col("start.yard") > 0))
                 .then(pl.col("start.yard"))
-                .when(pl.col("fg_attempt") == True)
+                .when(kicked_fg)
                 .then(pl.col("yds_fg") - 18)
                 .otherwise(pl.col("start.yardsToEndzone"))
                 .alias("start.yardsToEndzone"),
@@ -5961,7 +5982,7 @@ class NFLPlayProcess(object):
         module's CFB bucket drops those and only knows the NCAA automatic fouls (C-H3).
         """
         return (
-            _add_series_data(play_df, penalty=penalty, normalplay=normalplay)
+            _add_series_data(play_df, penalty=penalty, normalplay=normalplay, wiped_can_convert=False)
             .with_columns(first_down_penalty=pl.col("penalty_1st_conv").fill_null(False))
             .with_columns(first_down_earned=pl.col("first_down_yards") | pl.col("first_down_penalty"))
         )
@@ -7839,9 +7860,10 @@ class NFLPlayProcess(object):
 
         A play a penalty wiped out ("No Play") isn't a snap: it counts in no
         carries, attempts, sacks, play totals or per-play rates, as in ESPN's
-        box. nflfastR keeps about a third of those plays in EPA per play, so
-        the rates differ a little from it. The penalty and its EPA still
-        count, in the penalty columns and the EPA totals.
+        box. nflfastR keeps a run or pass a penalty wiped out in its pass and
+        rush flags, so EPA per play over those flags counts it and ours
+        doesn't. The penalty and its EPA still count, in the penalty columns
+        and the EPA totals.
 
         Args:
             play_df (pl.DataFrame): The plays frame produced after the full
