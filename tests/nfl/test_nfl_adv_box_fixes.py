@@ -7,7 +7,7 @@ Fixtures (processed offline, no network):
 * ``summary_401128075_trimmed.json.gz`` -- JAX @ IND, 2019 week 11: a returner's muffed punt
   recovered by the punting team (a special-teams fumble whose pos_team is the kicking team).
 * ``summary_401772726_trimmed.json.gz`` -- CLE @ BAL, 2025 week 2: Dillon Gabriel threw three passes
-  and completed all three; ESPN's text gives air yards on completions only.
+  and completed all three; ESPN's feed gives air yards on completions only.
 """
 
 from __future__ import annotations
@@ -388,6 +388,11 @@ def test_cpoe_is_published_once_the_feed_scores_the_misses_too(cle_bal):
     )
     assert partial["J.Flacco"]["CPOE"] is None
     assert partial["L.Jackson"]["CPOE"] == pytest.approx(19 / 29 - 0.6)
+
+    # a feed that scores one miss in the game has still not scored the misses
+    miss = _ATTEMPT & ~pl.col("completion")
+    one = scored.with_columns(cp=pl.when(~miss | (pl.col("game_play_number") == first)).then(pl.col("cp")))
+    assert {r["CPOE"] for r in _passers(proc.create_box_score(one)).values()} == {None}
 
 
 def test_a_passer_who_only_took_sacks_has_no_expected_rate(cle_bal):
