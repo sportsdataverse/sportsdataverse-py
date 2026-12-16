@@ -89,7 +89,8 @@ def drop_refiled_plays(plays_df: pl.DataFrame) -> pl.DataFrame:
       seconds. In the next quarter it takes the same drive, at the same clock or within 15 seconds of
       game time, or two plays that share their clocks. A down given back by a penalty and a second
       touchdown are plays of their own (``_Copies.both_real``).
-    * **A made field goal again**: the same distance, clock and score (:func:`_made_kicks`).
+    * **A score again**: a field goal of the same distance, clock and score, or an overtime touchdown in
+      the same words at the same score (:func:`_same_scores`).
     * **A flagged play again** with its words corrected: the same foul on one down (:func:`_same_fouls`).
 
     Between two filings of one drive the first of these decides which stays:
@@ -116,8 +117,8 @@ def drop_refiled_plays(plays_df: pl.DataFrame) -> pl.DataFrame:
         return plays_df
     frame = _working_frame(plays_df)
     pairs = _twin_pairs(frame)
-    kicks, fouls = _made_kicks(frame), _same_fouls(frame)
-    if pairs.height == 0 and not kicks and not fouls:
+    scores, fouls = _same_scores(frame), _same_fouls(frame)
+    if pairs.height == 0 and not scores and not fouls:
         return plays_df
     copies = _Copies(frame.to_dicts())
     pairs = copies.mark_real_repeats(pairs)
@@ -130,7 +131,7 @@ def drop_refiled_plays(plays_df: pl.DataFrame) -> pl.DataFrame:
     copies.drop_rest_of_quarters(pairs, late_filing_wrong)
     copies.drop_single_plays(pairs, any(link.run for link in links))
     copies.drop_rest_of_drives()
-    copies.drop_made_kicks(kicks)
+    copies.drop_same_scores(scores)
     copies.drop_same_fouls(fouls)
     if not copies.witness:
         return plays_df
@@ -177,7 +178,7 @@ def _working_frame(plays_df: pl.DataFrame) -> pl.DataFrame:
         touchdown=pl.col("text").str.contains(r"(?i)touchdown|for a TD|\d yd (?:run|pass)"),
         # a filing is one drive id in one quarter, with or without a clock
         filing=pl.col("i").min().over("drive", "period", "blank"),
-        penalty=pl.col("text").str.contains("(?i)penalty"),
+        penalty=pl.col("text").str.contains("(?i)penalt"),
         named=pl.col("text").str.contains(_NAMED) & ~pl.col("text").str.contains(_UNNAMED),
         kind=pl.col("text").str.extract(_PLAY_KIND).str.to_lowercase().replace("run", "rush"),
         yards=pl.col("text").str.extract(r"(\d+)[ -](?:yard|yd)"),
@@ -194,18 +195,24 @@ def _own_drive(plays_df: pl.DataFrame) -> pl.Expr:
     return (pl.col("drive.team.abbreviation") == team).fill_null(True)
 
 
-def _made_kicks(frame: pl.DataFrame) -> list[list[int]]:
-    """The rows of each field goal filed more than once.
+def _same_scores(frame: pl.DataFrame) -> list[list[int]]:
+    """The rows of each field goal, and of each overtime touchdown, filed more than once.
 
-    A made field goal moves the score, so two of one distance at one clock and one score are one
-    kick, whatever the words, the spot or the drive id. Of 41,170 made field goals in the 2004-2026
-    releases 25 repeat like this, and ESPN's kicking line counts every one of them once.
+    A score moves the score, so two of one distance at one clock and one score are one kick, whatever
+    the words, the spot or the drive id. Of 41,170 made field goals in the 2004-2026 releases 25 repeat
+    like this, and ESPN's kicking line counts every one of them once. Two overtime touchdowns in one
+    set of words at one score are one too (312812636, under drives 18 and 21). Their clock says
+    nothing: 332642247 files one at 15:00 and at 0:00.
     """
-    made = frame.with_columns(long=pl.col("text").str.extract(r"(?i)(\d+)[ -]ya?r?ds?\b"))
-    made = made.filter((pl.col("type") == "Field Goal Good") & pl.col("long").is_not_null())
-    made = made.drop_nulls(["home", "away"]).filter(pl.col("home") + pl.col("away") > 0)
-    groups = made.group_by("period", "clock", "home", "away", "long", maintain_order=True).agg("i")
-    return groups.filter(pl.col("i").list.len() > 1)["i"].to_list()
+    scored = frame.drop_nulls(["home", "away"]).filter(pl.col("home") + pl.col("away") > 0)
+    scored = scored.with_columns(long=pl.col("text").str.extract(r"(?i)(\d+)[ -]ya?r?ds?\b"))
+    kicks = scored.filter((pl.col("type") == "Field Goal Good") & pl.col("long").is_not_null())
+    touchdowns = scored.filter((pl.col("period") >= 5) & pl.col("touchdown"))
+    found = [
+        kicks.group_by("period", "clock", "home", "away", "long", maintain_order=True).agg("i"),
+        touchdowns.group_by("period", "home", "away", "text", maintain_order=True).agg("i"),
+    ]
+    return pl.concat([groups.select("i") for groups in found]).filter(pl.col("i").list.len() > 1)["i"].to_list()
 
 
 def _same_fouls(frame: pl.DataFrame) -> list[list[int]]:
@@ -556,26 +563,21 @@ class _Copies:
         """Whether the two sides of a short link between two drive ids are plays of their own.
 
         Two overtime possessions alike at their blank clocks, when the score moved between them
-        (401013365). Two stretches at the same clocks of two quarters, when each has its place inside its
-        own drive (400548337). Twins that make up half the snaps of either side are the drive filed again.
+        (401013365). Two stretches at the same clocks of two quarters, when each follows on from its own
+        drive (400548337). Where every snap of both filings has its twin, it is one drive filed again;
+        less proves nothing, because ESPN files all overtimes as one period and a possession of four
+        snaps can share two with the next.
         """
         first, second = (self.rows[i] for i in link.pairs[0])
-        if link.run or first["drive"] == second["drive"]:
+        paired = {i for pair in link.pairs for i in pair}
+        filings = {(r["drive"], r["period"]) for r in (first, second)}
+        snaps = [r for r in self.rows if (r["drive"], r["period"]) in filings and not r["kick"] and not r["admin"]]
+        if link.run or first["drive"] == second["drive"] or all(r["i"] in paired for r in snaps):
             return False
-        for side in (first, second):
-            filing = [r for r in self.rows if (r["drive"], r["period"]) == (side["drive"], side["period"])]
-            if len(link.pairs) * 2 >= sum(not r["kick"] and not r["admin"] for r in filing):
-                return False
         if link.kind == "drive":
-            overtime = min(first["period"], second["period"]) >= 5 and first["blank"] and second["blank"]
-            return overtime and (first["home"], first["away"]) != (second["home"], second["away"])
-        sides = [[pair[side] for pair in link.pairs] for side in (0, 1)]
-        return link.kind == "quarter" and all(
-            self.follows(side[0], -1)
-            and self.leads(side[-1], -1)
-            and self.rows[side[0] - 1]["drive"] == self.rows[side[0]]["drive"]
-            for side in sides
-        )
+            blank = first["blank"] and second["blank"]
+            return blank and (first["home"], first["away"]) != (second["home"], second["away"])
+        return all(self.follows(i, -1) for i in link.pairs[0])
 
     def other_player(self, a: int, b: int) -> bool:
         """Whether a penalty a few rows apart gave the down back and another player took it.
@@ -703,14 +705,14 @@ class _Copies:
                         self.drop(row["i"], other["i"])
                         break
 
-    def drop_made_kicks(self, kicks: list[list[int]]) -> None:
-        """Keep one row of each field goal: the one that follows its drive, then the one on a field-goal drive.
+    def drop_same_scores(self, scores: list[list[int]]) -> None:
+        """Keep one row of each score: the one that follows its drive, then the one on a field-goal drive.
 
         252452117 files one kick on 4th and 8 at the 13, after the snaps that led to it, and again
         alone at the 82 under another drive id. The points belong with the snaps.
         """
-        for kick in kicks:
-            rows = [self.rows[i] for i in kick if i not in self.witness]
+        for score in scores:
+            rows = [self.rows[i] for i in score if i not in self.witness]
             if len(rows) < 2:
                 continue
             best = max(rows, key=lambda r: (self.follows(r["i"], -1), r["fg_drive"], r["i"]))

@@ -15764,3 +15764,53 @@
   expected: kill
   note: >-
     The 2002-2004 team boxes sum signed fouls to negative yards.
+- id: cfb-refiled-plays-whole-filing
+  group: cfb-refiled-plays
+  finding: lane-C-pr3-r3
+  file: sportsdataverse/cfb/_refiled_plays.py
+  snippet: 'all(r["i"] in paired for r in snaps)'
+  mutant: 'any(r["i"] in paired for r in snaps)'
+  test: tests/cfb/test_cfb_refiled_plays.py -k two_short_overtime
+  expected: kill
+  note: >-
+    Two snaps alike would make a short overtime possession a copy of the next one (401013365).
+- id: cfb-refiled-plays-overtime-score
+  group: cfb-refiled-plays
+  finding: lane-C-pr3-r3
+  file: sportsdataverse/cfb/_refiled_plays.py
+  snippet: 'return blank and (first["home"], first["away"]) != (second["home"], second["away"])'
+  mutant: 'return blank'
+  test: tests/cfb/test_cfb_refiled_plays.py -k overtime_twins_at_one_score
+  expected: kill
+  note: >-
+    Overtime twins at one score are copies (333200259).
+- id: cfb-refiled-plays-overtime-touchdown
+  group: cfb-refiled-plays
+  finding: lane-C-pr3-r3
+  file: sportsdataverse/cfb/_refiled_plays.py
+  snippet: '(pl.col("period") >= 5) & pl.col("touchdown")'
+  mutant: '(pl.col("period") >= 99) & pl.col("touchdown")'
+  test: tests/cfb/test_cfb_refiled_plays.py -k an_overtime_touchdown_is_filed_once
+  expected: kill
+  note: >-
+    A lone overtime touchdown under two drive ids counted twice (312812636).
+- id: cfb-refiled-plays-near-run
+  group: cfb-refiled-plays
+  finding: lane-C-pr3-r3
+  file: sportsdataverse/cfb/_refiled_plays.py
+  snippet: '_NEAR_RUN = 90'
+  mutant: '_NEAR_RUN = 300'
+  test: tests/cfb/test_cfb_refiled_plays.py -k two_possessions_over_the_same_spots
+  expected: kill
+  note: >-
+    Two drives over the same four spots four minutes apart are two drives (400933894).
+- id: cfb-refiled-plays-offsetting-penalties
+  group: cfb-refiled-plays
+  finding: lane-C-pr3-r3
+  file: sportsdataverse/cfb/_refiled_plays.py
+  snippet: 'str.contains("(?i)penalt")'
+  mutant: 'str.contains("(?i)penalty")'
+  test: tests/cfb/test_cfb_refiled_plays.py -k offsetting_penalties
+  expected: kill
+  note: >-
+    Offsetting penalties give a down back too.

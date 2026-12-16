@@ -433,6 +433,130 @@ def test_an_overtime_drive_filed_again_with_a_later_score_is_still_dropped():
     assert drop_refiled_plays(both).height == drop_refiled_plays(plays).height
 
 
+@pytest.mark.parametrize(
+    "cut",
+    [(295, 298, 299), (285, 287), (284, 285, 287, 288), (294, 295, 298, 299, 300)],
+    ids=["second-of-four-snaps", "first-of-four-snaps", "first-only-its-two-alike", "second-only-its-two-alike"],
+)
+def test_two_short_overtime_possessions_both_stay(cut):
+    """401013365 files both overtimes as period 5 at 0:00, and Liberty opens both alike; here one is cut short."""
+    plays = _plays_in(401013365).filter(~pl.col("id").cast(pl.Int64).is_in([401013365105000000 + i for i in cut]))
+    liberty = plays.filter(pl.col("drive.id").is_in(["40101336537", "40101336538"]))
+    assert liberty.height >= 9
+    assert set(liberty["id"]) <= set(drop_refiled_plays(plays)["id"])
+
+
+def test_a_short_overtime_drive_filed_again_takes_its_timeout_along():
+    """Liberty's last possession of 401013365, cut to two snaps and a timeout and filed again at a later score."""
+    other = pl.col("drive.id").is_in(["40101336537"])
+    cut = pl.col("id").cast(pl.Int64).is_in([401013365105000000 + i for i in (294, 295, 298, 299, 300)])
+    plays = _plays_in(401013365).filter(~other & ~cut)
+    filed = plays.filter(pl.col("drive.id") == "40101336538")
+    assert filed["type.text"].str.contains("Timeout").sum() == 1 and filed.height == 3
+    again = filed.with_columns(pl.col("id") + 900_000, pl.col("homeScore") + 7, pl.lit("40101336599").alias("drive.id"))
+    last = plays["id"].index_of(filed["id"][-1]) + 1
+    both = pl.concat([plays[:last], again, plays[last:]])
+    assert drop_refiled_plays(both).height == drop_refiled_plays(plays).height
+
+
+def test_a_drive_filed_in_two_quarters_at_stale_clocks_is_one_drive():
+    """292552623 (Tennessee-Martin-Missouri State 2009): a 3rd-quarter drive also stands at 0:00 of the 2nd."""
+    drive = pl.col("text").str.contains("Eunique Williams for 9 yards to the MoSt 49|for 8 yards to the MoSt 37")
+    assert _plays_in(292552623).filter(drive).height == 4
+    assert drop_refiled_plays(_plays_in(292552623)).filter(drive).height == 2
+
+
+def test_overtime_twins_at_one_score_are_copies():
+    """333200259 (Maryland-Virginia Tech 2013): drives 31 and 32 share an interference call and a run at 21-21."""
+    kept = drop_refiled_plays(_plays_in(333200259))
+    for play in ("interference on Alvin Hill", "Trey Edmunds rush up the middle for 2 yards to the Mary 7"):
+        assert kept.filter(pl.col("text").str.contains(play)).height == 1
+
+
+@pytest.mark.parametrize(
+    ("game_id", "play"),
+    [
+        (312812636, "Demetre Baker rush for 25 yards for a TOUCHDOWN."),
+        (312742426, "Tim Jefferson rush for 1 yard for a TOUCHDOWN."),
+        (332642247, "DaMarcus James rush for 2 yards for a TOUCHDOWN."),
+        (332780202, "Taylor McHargue pass complete to Darik Dillard for 25 yards for a TOUCHDOWN."),
+    ],
+)
+def test_an_overtime_touchdown_is_filed_once(game_id, play):
+    """Each stood under two drive ids at one score; 332642247 has it at 15:00 and at 0:00."""
+    copies = (pl.col("period.number") == 5) & (pl.col("text") == play)
+    assert _plays_in(game_id).filter(copies).height > 1
+    assert drop_refiled_plays(_plays_in(game_id)).filter(copies).height == 1
+
+
+def test_two_overtime_touchdowns_both_stay():
+    """Other words at one stale score (282642649, Fresno State-Toledo 2008), or one set of words at two scores."""
+    touchdown = pl.col("text").str.contains("Tom Brandstater .*for a TOUCHDOWN") & (pl.col("period.number") == 5)
+    assert drop_refiled_plays(_plays_in(282642649)).filter(touchdown)["homeScore"].to_list() == [48, 48]
+    later = pl.col("homeScore") + pl.when(pl.col("drive.id") == "31281263621").then(7).otherwise(0)
+    kept = drop_refiled_plays(_plays_in(312812636).with_columns(later))
+    assert kept.filter(pl.col("text") == "Demetre Baker rush for 25 yards for a TOUCHDOWN.").height == 2
+
+
+def test_one_play_at_the_turn_of_a_quarter_is_filed_once():
+    """332780258 (Ball State-Virginia 2013): one drive has the third-and-11 at 0:00 and again at 15:00."""
+    assert "Keith Wenning pass incomplete to Jordan Williams, broken up by Maurice Canady." in [
+        text for _, text in _dropped(332780258)
+    ]
+
+
+def test_two_possessions_over_the_same_spots_both_stay():
+    """400933894 (Auburn-Arkansas 2017): two drives start 4, 5 and 2 yards from the 25, over four minutes apart."""
+    assert not any("Devwah Whaley" in text or "Cole Kelley" in text for _, text in _dropped(400933894))
+
+
+def test_a_spot_espn_left_at_zero_is_not_a_spot():
+    """401012356 (LSU-Texas A&M 2018): two spikes nine seconds apart, the second filed at the 0."""
+    kept = drop_refiled_plays(_plays_in(401012356))
+    assert kept.filter(pl.col("text") == "TEAM pass incomplete").height == 2
+
+
+def test_a_timeout_and_a_try_of_another_overtime_stay():
+    """262430066 (Toledo-Iowa State 2006): every row reads 15:00; Toledo called time in two of the overtimes."""
+    kept = drop_refiled_plays(_plays_in(262430066)).filter(pl.col("period.number") == 5)
+    assert kept.filter(pl.col("text").str.starts_with("Timeout TOLEDO")).height == 2
+    assert kept.filter(pl.col("text").str.contains("Two-point conversion attempt, Bret Meyer rush GOOD")).height == 1
+
+
+def test_a_pass_fourteen_seconds_off_and_a_row_without_its_passer_are_copies():
+    """401287938 (Oklahoma-Baylor 2021): one pass at 0:52 and 0:38, and another whose copy names no passer."""
+    gone = _dropped(401287938)
+    assert ("0:52", "Spencer Rattler pass complete to Jadon Haselwood for 1 yd to the Okla 26") in gone
+    assert ("6:27", "pass incomplete to Drake Stoops") in gone
+
+
+def test_a_run_filed_on_both_sides_of_its_own_foul_is_one_run():
+    """323150249: Timmons's run, his personal foul, and the run again; the next snap is first down."""
+    gone = [text for _, text in _dropped(323150249)]
+    assert sum(text.startswith("Terrance Timmons rush for 1 yard to the NoTex 23") for text in gone) == 1
+
+
+def test_a_drive_that_lost_few_plays_keeps_the_rest():
+    """401760376: drive 7 loses two copies to drive 8 and keeps the six plays that lead to them."""
+    kept = drop_refiled_plays(_plays_in(401760376))
+    opening = kept.filter((pl.col("period.number") == 2) & (pl.col("clock.displayValue") == "14:13"))
+    assert opening["drive.id"].str.slice(9).to_list() == ["7"] * 6 + ["8"] * 2
+
+
+def test_a_run_of_twins_is_a_drive_filed_again_even_when_a_play_is_worded_otherwise():
+    """401760376: drive 17 repeats UNLV's drive from its own 13, pass to Keyvone Lee for no gain included."""
+    assert "Anthony Colandrea pass complete to Keyvone Lee for no gain to the UNLV 18" in [
+        text for _, text in _dropped(401760376)
+    ]
+
+
+def test_offsetting_penalties_give_the_down_back_too():
+    """262862116's two goal-line plays again, with the flag between them in ESPN's other words."""
+    words = pl.col("text").str.replace_all("(?i)penalty", "Offsetting Penalties")
+    ids = drop_refiled_plays(_plays_in(262862116).with_columns(words))["id"].cast(pl.Int64).to_list()
+    assert {262862116138, 262862116143} <= set(ids)
+
+
 def test_a_foul_that_moves_nothing_can_be_drawn_twice():
     """ "Offside 0 yards from OPP01 to OPP01" leaves the ball at the 1, so the next snap can draw it again."""
     plays = _plays_in(401752679)
