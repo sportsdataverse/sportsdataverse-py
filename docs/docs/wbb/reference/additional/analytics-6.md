@@ -391,7 +391,7 @@ One row per move side: `season`, `team_id`, `player_id`, `player`, `direction` (
 
 | col_name | type | description |
 |---|---|---|
-| `season` | Int64 | Season the player first plays for the new team, named by the year it ends (2026 is 2025-26). |
+| `season` | Int64 | Season the player first plays most for the new team, named by the year it ends (2026 is 2025-26). |
 | `team_id` | String | ESPN team id (as text) of the side this row describes, the new team for "in" and the old one for "out". |
 | `player_id` | String | The player's ESPN athlete id, as text. |
 | `player` | String | Player name in the previous season's box scores. |
