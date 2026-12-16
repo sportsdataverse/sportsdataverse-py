@@ -2130,12 +2130,12 @@ add_ep_wp:
   home_wp_after: Home team win probability after the play.
   away_wp_after: Away team win probability after the play.
 cfb_predict_games:
-  away_team_id: Away team ESPN id (character; the ratings `team_id` join key).
+  away_team_id: Away team ESPN id, in the dtype of the ratings `team_id` join key (text from cfb_ratings, Int64 from load_cfb_ratings).
   exp_margin: Expected home scoring margin in points (net_points_scale * net rating differential + the ridge-native home-field
     advantage on non-neutral fields).
   exp_total: Expected combined point total from the fitted efficiency + pace totals model.
   game_id: Game identifier carried through from the input schedule.
-  home_team_id: Home team ESPN id (character; the ratings `team_id` join key).
+  home_team_id: Home team ESPN id, in the dtype of the ratings `team_id` join key (text from cfb_ratings, Int64 from load_cfb_ratings).
   home_win_prob: Home win probability, Phi(exp_margin / margin_sd) under a Gaussian margin model.
   neutral_site: Whether the game is at a neutral site (home-field advantage is dropped when true).
 cfb_ratings_compute_results:
