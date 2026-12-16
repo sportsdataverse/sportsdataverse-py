@@ -54,6 +54,23 @@ def test_misread_code_yields_to_the_opponents_own_spelling(home, side):
     assert _read({"kind": "spot", "text": text, "home": _OREGON_ST, "away": home}) == flipped
 
 
+_FLA = ["FLA", "Florida", "Florida", "Gators"]
+_FSU = ["FSU", "Florida State", "Florida State", "Seminoles"]
+_MICH = ["MICH", "Michigan", "Michigan", "Wolverines"]
+_MSU = ["MSU", "Michigan State", "Michigan State", "Spartans"]
+
+
+@pytest.mark.parametrize(("school", "state"), [(_FLA, _FSU), (_MICH, _MSU)], ids=["florida", "michigan"])
+@pytest.mark.parametrize("ending", ["at the 39.", "Sam Hill at the 39."])
+def test_a_school_and_its_state_school_are_told_apart(school, state, ending):
+    """Made up, in the wording of 293320057 and 400547949: the short name is the short school, with "ST" it is not."""
+    name = school[1].upper()
+    for home, away, short, long in ((school, state, "home", "away"), (state, school, "away", "home")):
+        for who, side in ((name, short), (f"{name} ST", long), (f"{name} STATE", long)):
+            text = f"on-side kick recovered by {who} {ending}"
+            assert _read({"kind": "recovery", "text": text, "home": home, "away": away}) == side, (who, home[1])
+
+
 def test_a_run_that_spells_a_school_is_not_a_shorter_code():
     """Made up: no published row writes "PENALTY NC State", and "NC" alone is North Carolina."""
     home, away = ["UNC", "North Carolina", "North Carolina", "Tar Heels"], ["NCST", "NC State", "NC State", "Wolfpack"]
