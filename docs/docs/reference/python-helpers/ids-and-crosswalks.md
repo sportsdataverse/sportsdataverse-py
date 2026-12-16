@@ -134,18 +134,15 @@ find_team("new", league="nba", multi=True)  # New Orleans Pelicans and New York 
 
 ### function_count {#function_count}
 
-`function_count(league: 'Optional[str]' = None) -> 'Union[Dict[str, int], int]'`
+`function_count(league: 'str | None' = None) -> 'dict[str, int] | int'`
 
-Count callable functions per league, or in one league.
-
-Cheap way to verify "what's actually in the package" — useful as a
-sanity check after pulling a new version.
+Count the public callables returned by `list_functions` for each league or provider.
 
 **Parameters**
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `league` | `Optional[str]` | `None` | A league prefix (`"mlb"`); `None` counts every league. |
+| `league` | `str \| None` | `None` | A league prefix (`"mlb"`); `None` counts every league. |
 
 **Returns**
 
@@ -153,16 +150,20 @@ dict[str, int] | int: `{league: count}` for every league, or the one league's co
 
 ### list_functions {#list_functions}
 
-`list_functions(league: 'Optional[str]' = None, *, search: 'Optional[str]' = None, parsers_only: 'bool' = False, wrappers_only: 'bool' = False) -> 'Union[Dict[str, List[str]], List[str]]'`
+`list_functions(league: 'str | None' = None, *, search: 'str | None' = None, parsers_only: 'bool' = False, wrappers_only: 'bool' = False) -> 'dict[str, list[str]] | list[str]'`
 
-Return an index of callable functions exposed by the package.
+List public SportsDataverse callables by league or provider.
+
+The NBA, WNBA and G League lists include wrappers in the league's stats
+submodule. For example, access `nbagl_stats_leaguedashplayerstats` through
+`sportsdataverse.nbagl.nbagl_stats`. Imported dependencies are excluded.
 
 **Parameters**
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `league` | `Optional[str]` | `None` | League prefix, as the docs site names it (`"nba"`, `"ufl"`, `"epl"`, `"liiga"`, `"euroleague"`, ...). When given, returns a flat list of function names for that league. With no league, returns a dict keyed by league. |
-| `search` | `Optional[str]` | `None` | Case-insensitive substring to filter function names. `search="roster"` matches every `*_roster` / `roster_*` / `parse_*_roster` function across leagues. |
+| `league` | `str \| None` | `None` | League prefix, as the docs site names it (`"nba"`, `"ufl"`, `"epl"`, `"liiga"`, `"euroleague"`, ...). When given, returns a flat list of function names for that league. With no league, returns a dict keyed by league. |
+| `search` | `str \| None` | `None` | Case-insensitive substring to filter function names. `search="roster"` matches every `*_roster` / `roster_*` / `parse_*_roster` function across leagues. |
 | `parsers_only` | `bool` | `False` | If `True`, restrict the result to `parse_*` callables. |
 | `wrappers_only` | `bool` | `False` | If `True`, exclude `parse_*` callables. |
 

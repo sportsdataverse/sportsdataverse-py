@@ -1,40 +1,18 @@
-"""sportsdataverse.discover — searchable function index.
+"""Search public SportsDataverse callables by league, provider or name.
 
-The package exposes thousands of wrappers across every league the docs site
-lists. ``dir(sportsdataverse.nba)`` produces a several-hundred-item flat list
-that's hard to scan. This module gives users a grouped + filterable view.
-
-::
-
-    from sportsdataverse import list_functions
-
-    # All wrappers in the package
-    list_functions()
-    {'cfb': [...], 'mbb': [...], ...}
-
-    # One league
-    list_functions(league='nba')
-    ['espn_nba_player_overview', 'espn_nba_boxscore', ...]
-
-    # Search by substring (case-insensitive)
-    list_functions(search='roster')
-    {'nba': ['espn_nba_team_roster', ...], 'mlb': ['espn_mlb_team_roster',
-     'mlb_api_team_roster', ...], ...}
-
-    # Filter by category — endpoints that return PBP
-    list_functions(search='pbp')
-    {'cfb': [...], 'nfl': [...], 'nhl': ['espn_nhl_pbp', 'nhl_web_pbp'], ...}
-
-    # Show only parser callables
-    list_functions(parsers_only=True)
-    {'_common_espn_parsers': [...], 'nhl': ['parse_edge_*', ...], ...}
+Use a flat league prefix even when the module is nested. For example,
+``list_functions("epl", search="roster")`` searches the soccer.epl package.
+Omit the league to group matching names by prefix. Cross-league helpers
+exposed only at the package root are outside this index.
 """
 
 from __future__ import annotations
 
 import importlib
+import sys
+from collections.abc import Callable
 from types import ModuleType
-from typing import Dict, List, Optional, Union
+from typing import Dict, overload
 
 # Every documented league: its prefix (the dict key and the ``league=`` value) -> its module under
 # ``sportsdataverse``. Written by tools/codegen/generate.py from the league registry the docs site reads
@@ -153,35 +131,70 @@ _LEAGUES: Dict[str, str] = {
 # END generated: league homes
 
 # Kept for callers that read the old name: flat leaf -> dotted import path.
-_LEAF_TO_DOTTED: Dict[str, str] = _LEAGUES
+_LEAF_TO_DOTTED = _LEAGUES
 
 
-def _list_module(mod, leaf: Optional[str] = None) -> List[str]:
-    """Return the public callable names of a league module.
+def _is_reexport(name: str, obj: object) -> bool:
+    """Identify external imports by identity, preserving SDV partials and type aliases.
 
-    A stats.nba.com family (``nba_stats``, ``wnba_stats``, ``nbagl_stats``) is a submodule its league
-    package imports but does not star-export, so its ``__all__`` is added here: it is part of the league.
+    A partial reports functools as its module, but functools does not define
+    pwhl_xg. In contrast, a leaked typing.Any is exactly typing's own Any.
     """
-    out = set()
+    module = getattr(obj, "__module__", "") or ""
+    return not module.startswith("sportsdataverse") and getattr(sys.modules.get(module), name, None) is obj
+
+
+def _league_callables(leaf: str) -> dict[str, Callable[..., object]]:
+    """Resolve discovery names and their implementations for both user search and the docs index."""
+    try:
+        dotted = _LEAGUES[leaf]
+    except KeyError:
+        raise ValueError(f"Unknown league {leaf!r}. Choose one of {sorted(_LEAGUES)}.") from None
+
+    mod = importlib.import_module(f"sportsdataverse.{dotted}")
+    functions = {}
     for name in dir(mod):
         if name.startswith("_"):
             continue
-        if callable(getattr(mod, name)):
-            out.add(name)
-    stats = getattr(mod, f"{leaf}_stats", None) if leaf else None
+        obj = getattr(mod, name)
+        if callable(obj) and not _is_reexport(name, obj):
+            functions[name] = obj
+
+    # Stats wrappers are public in their own submodule. Prefer the league's
+    # binding if a name is also available directly on the league package.
+    stats = getattr(mod, f"{leaf}_stats", None)
     if isinstance(stats, ModuleType):
-        out.update(n for n in getattr(stats, "__all__", ()) if callable(getattr(stats, n, None)))
-    return sorted(out)
+        for name in getattr(stats, "__all__", ()):
+            obj = getattr(stats, name, None)
+            if callable(obj):
+                functions.setdefault(name, obj)
+    return functions
+
+
+@overload
+def list_functions(
+    league: None = None, *, search: str | None = None, parsers_only: bool = False, wrappers_only: bool = False
+) -> dict[str, list[str]]: ...
+
+
+@overload
+def list_functions(
+    league: str, *, search: str | None = None, parsers_only: bool = False, wrappers_only: bool = False
+) -> list[str]: ...
 
 
 def list_functions(
-    league: Optional[str] = None,
+    league: str | None = None,
     *,
-    search: Optional[str] = None,
+    search: str | None = None,
     parsers_only: bool = False,
     wrappers_only: bool = False,
-) -> Union[Dict[str, List[str]], List[str]]:
-    """Return an index of callable functions exposed by the package.
+) -> dict[str, list[str]] | list[str]:
+    """List public SportsDataverse callables by league or provider.
+
+    The NBA, WNBA and G League lists include wrappers in the league's stats
+    submodule. For example, access ``nbagl_stats_leaguedashplayerstats`` through
+    ``sportsdataverse.nbagl.nbagl_stats``. Imported dependencies are excluded.
 
     Args:
         league: League prefix, as the docs site names it (``"nba"``, ``"ufl"``,
@@ -201,63 +214,45 @@ def list_functions(
 
     Examples::
 
-        list_functions(league="nba", search="leader")
-        ['espn_nba_leaders', 'espn_nba_leaders_core',
-         'espn_nba_season_type_leaders', ...]
-
-        list_functions(search="pbp")
-        {'cfb': ['espn_cfb_pbp'], 'mbb': ['espn_mbb_pbp'],
-         'nfl': ['espn_nfl_pbp'], 'nhl': ['espn_nhl_pbp', 'nhl_web_pbp'], ...}
-
-        list_functions(league="mlb", parsers_only=True)
-        ['parse_mlb_api_list', 'parse_mlb_api_person_stats',
-         'parse_mlb_api_schedule', 'parse_mlb_api_standings',
-         'parse_mlb_api_team_roster', 'parse_mlb_api_teams']
+        list_functions("nba", search="game_team_leaders")
+        list_functions(search="roster")
+        list_functions("mlb", parsers_only=True)
     """
     if parsers_only and wrappers_only:
         raise ValueError("parsers_only and wrappers_only are mutually exclusive")
 
     needle = (search or "").lower()
 
-    def _filter(names: List[str]) -> List[str]:
+    def matches(leaf: str) -> list[str]:
+        names = sorted(_league_callables(leaf))
         if needle:
             names = [n for n in names if needle in n.lower()]
         if parsers_only:
-            names = [n for n in names if n.startswith("parse_")]
+            return [n for n in names if n.startswith("parse_")]
         if wrappers_only:
-            names = [n for n in names if not n.startswith("parse_")]
+            return [n for n in names if not n.startswith("parse_")]
         return names
 
     if league is not None:
-        leaf = league.lower()
-        if leaf not in _LEAF_TO_DOTTED:
-            raise ValueError(
-                f"Unknown league {leaf!r}. Choose one of {sorted(_LEAF_TO_DOTTED)}.",
-            )
-        dotted = _LEAF_TO_DOTTED[leaf]
-        mod = importlib.import_module(f"sportsdataverse.{dotted}")
-        return _filter(_list_module(mod, leaf))
-
-    # Whole-package view, grouped by flat leaf (back-compat: keys never include dots)
-    out: Dict[str, List[str]] = {}
-    for leaf, dotted in _LEAF_TO_DOTTED.items():
-        mod = importlib.import_module(f"sportsdataverse.{dotted}")
-        names = _filter(_list_module(mod, leaf))
-        if names:
-            out[leaf] = names
-    return out
+        return matches(league.lower())
+    return {leaf: names for leaf in _LEAGUES if (names := matches(leaf))}
 
 
-def function_count(league: Optional[str] = None) -> Union[Dict[str, int], int]:
-    """Count callable functions per league, or in one league.
+@overload
+def function_count(league: None = None) -> dict[str, int]: ...
 
-    Cheap way to verify "what's actually in the package" — useful as a
-    sanity check after pulling a new version.
+
+@overload
+def function_count(league: str) -> int: ...
+
+
+def function_count(league: str | None = None) -> dict[str, int] | int:
+    """Count the public callables returned by ``list_functions`` for each league or provider.
 
     Examples::
 
         counts = function_count()
-        sorted(counts, key=counts.get, reverse=True)[:3]  # the three largest leagues
+        sorted(counts, key=counts.__getitem__, reverse=True)[:3]  # the three largest leagues
 
         function_count(league="nbagl")  # ESPN wrappers + engine helpers + nbagl_stats
 
@@ -269,8 +264,7 @@ def function_count(league: Optional[str] = None) -> Union[Dict[str, int], int]:
             when ``league`` is given.
     """
     if league is not None:
-        names = list_functions(league=league)
-        return len(names)  # type: ignore[arg-type]
+        return len(list_functions(league))
     return {lg: len(names) for lg, names in list_functions().items()}
 
 

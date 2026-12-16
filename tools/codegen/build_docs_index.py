@@ -22,7 +22,6 @@ import argparse
 import datetime as dt
 import gzip
 import hashlib
-import importlib
 import io
 import json
 import os
@@ -250,16 +249,6 @@ def _add_python(
     return league
 
 
-def _reexport(name: str, obj: Any) -> bool:
-    """True for a stdlib or third-party object a module re-exports (``typing.Any``, ``xgboost.Booster``).
-
-    ``__module__`` alone cannot tell: SDV partials report ``functools`` and SDV type aliases ``typing``. A re-export is
-    the defining module's own object under the same name.
-    """
-    mod = getattr(obj, "__module__", None) or ""
-    return not mod.startswith("sportsdataverse") and getattr(sys.modules.get(mod), name, None) is obj
-
-
 # Packages whose public helpers are exported only at the ``sportsdataverse`` top level, not by any league module.
 _HELPER_HOMES = tuple(
     f"sportsdataverse.{pkg}" for pkg in ("analytics", "validation", "wexp", "registry", "release", "espn_snapshots")
@@ -274,11 +263,9 @@ def python_functions(
     from sportsdataverse import discover
 
     seen: dict[str, str] = {}
-    for leaf, names in sorted(discover.list_functions().items()):
-        mod = importlib.import_module(f"sportsdataverse.{discover._LEAF_TO_DOTTED.get(leaf, leaf)}")
-        for name in names:
-            obj = getattr(mod, name, None)
-            if name not in seen and obj is not None and not _reexport(name, obj):
+    for leaf in sorted(discover._LEAGUES):
+        for name, obj in sorted(discover._league_callables(leaf).items()):
+            if name not in seen:
                 seen[name] = _add_python(rows, name, obj, leaf, wrappers, loaders, anchors)
     # Cross-league helpers (analytics, validation, ...) live outside every league module but are exported at
     # the package top level; they carry no league.
