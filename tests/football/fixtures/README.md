@@ -48,13 +48,13 @@ marks it a kick.
 
 ## `cfb_st_kickers_xp_team.parquet`
 
-Every kickoff, punt, field goal and extra-point row of nine real games (312530264, 400547647, 400547649,
-400945298, 401013365, 401110776, 401112489, 401532630, 401628327), cut from the `espn_cfb_pbp` release (assets as of 2026-12-15) to the columns the
+Every kickoff, punt, field goal and extra-point row of ten real games (312530264, 400547647, 400547649,
+400945298, 401013365, 401110776, 401112489, 401301042, 401532630, 401628327), cut from the `espn_cfb_pbp` release (assets as of 2026-12-15) to the columns the
 special-teams sections of `football/usage_box.py` read, plus `text`; `pos_team_id` / `def_pos_team_id` are
 renamed `pos_team` / `def_pos_team`, as the processor passes them. The kickers' teams in the test are the ones
 in the `espn_cfb_player_box` release (category `kicking`).
 
 ## `nfl_st_kickers_xp_team.parquet`
 
-The same cut of three real NFL games (400554277, 400981391, 401547621) from the `espn_nfl_pbp` release (assets
-as of 2026-12-15). In each the kicking team recovered the kickoff returner's fumble for a touchdown.
+The same cut of four real NFL games (320930009, 400554277, 400981391, 401547621) from the `espn_nfl_pbp` release (assets
+as of 2026-12-15). In the last three the kicking team recovered the kickoff returner's fumble for a touchdown.
