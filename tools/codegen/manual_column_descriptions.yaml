@@ -8248,8 +8248,9 @@ load_cfb_adv_team:
   EPA_sp: Total special-teams EPA, ESPN's abbreviated field for the same phase.
   EPA_special_teams: Total EPA generated on special-teams plays.
   field_goals: Number of field-goal attempts.
-  first_downs: First downs the team gained, the sum of its passing, rushing and penalty parts. Each play counts once and a
-    touchdown that reached the line to gain counts. Not the `first_downs` of the usage tables, which leaves out touchdowns.
+  first_downs: First downs the team gained, the sum of its passing, rushing and penalty parts. Each play counts once. A touchdown
+    that reached the line to gain counts; a goal-to-go touchdown does not. Not the `first_downs` of the usage tables, which
+    leaves out touchdowns.
   first_downs_created: Scrimmage plays followed by a 1st down for the same team. Leaves out touchdowns, except in 2004; `first_downs`
     is the box-score count.
   first_downs_created_rate: Share of the team's scrimmage plays counted in `first_downs_created`, which leaves out touchdowns
@@ -8263,7 +8264,7 @@ load_cfb_adv_team:
   pass_yards: Total yards the team gained on pass plays.
   passes: Number of pass plays the team ran.
   passes_rate: Share of the team's plays from scrimmage that were pass plays.
-  passing_first_downs: Part of `first_downs` gained by yards on pass plays, touchdowns included.
+  passing_first_downs: Part of `first_downs` gained by yards on pass plays, touchdowns included unless goal-to-go.
   passing_first_downs_created: Pass plays followed by a 1st down for the same team. Leaves out touchdowns, except in 2004;
     see `passing_first_downs`.
   passing_first_downs_created_rate: Share of pass plays counted in `passing_first_downs_created`, which leaves out touchdowns
@@ -8282,7 +8283,8 @@ load_cfb_adv_team:
   rushes: Number of designed rushing attempts (sacks and kneel-downs excluded); the per-rush rates (`yards_per_rush`,
     `EPA_rushing_per_play`, `rushing_first_downs_created_rate`) divide by it.
   rushes_rate: Share of the team's plays from scrimmage that were rush plays.
-  rushing_first_downs: Part of `first_downs` gained by yards on every play that is not a pass, touchdowns included.
+  rushing_first_downs: Part of `first_downs` gained by yards on every play that is not a pass, touchdowns included unless
+    goal-to-go.
   rushing_first_downs_created: Rush plays followed by a 1st down for the same team. Leaves out touchdowns, except in 2004;
     see `rushing_first_downs`.
   rushing_first_downs_created_rate: Share of rush plays counted in `rushing_first_downs_created`, which leaves out touchdowns
@@ -8345,8 +8347,9 @@ load_cfb_adv_team_gamelog:
   EPA_sp: Total special-teams EPA, ESPN's abbreviated field for the same phase.
   EPA_special_teams: Total EPA generated on special-teams plays.
   field_goals: Number of field-goal attempts.
-  first_downs: First downs the team gained, the sum of its passing, rushing and penalty parts. Each play counts once and a
-    touchdown that reached the line to gain counts. Not the `first_downs` of the usage tables, which leaves out touchdowns.
+  first_downs: First downs the team gained, the sum of its passing, rushing and penalty parts. Each play counts once. A touchdown
+    that reached the line to gain counts; a goal-to-go touchdown does not. Not the `first_downs` of the usage tables, which
+    leaves out touchdowns.
   first_downs_created: Scrimmage plays followed by a 1st down for the same team. Leaves out touchdowns, except in 2004; `first_downs`
     is the box-score count.
   first_downs_created_rate: Share of the team's scrimmage plays counted in `first_downs_created`, which leaves out touchdowns
@@ -8361,7 +8364,7 @@ load_cfb_adv_team_gamelog:
   pass_yards: Total yards the team gained on pass plays.
   passes: Number of pass plays the team ran.
   passes_rate: Share of the team's plays from scrimmage that were pass plays.
-  passing_first_downs: Part of `first_downs` gained by yards on pass plays, touchdowns included.
+  passing_first_downs: Part of `first_downs` gained by yards on pass plays, touchdowns included unless goal-to-go.
   passing_first_downs_created: Pass plays followed by a 1st down for the same team. Leaves out touchdowns, except in 2004;
     see `passing_first_downs`.
   passing_first_downs_created_rate: Share of pass plays counted in `passing_first_downs_created`, which leaves out touchdowns
@@ -8379,7 +8382,8 @@ load_cfb_adv_team_gamelog:
   rushes: Number of designed rushing attempts (sacks and kneel-downs excluded); the per-rush rates (`yards_per_rush`,
     `EPA_rushing_per_play`, `rushing_first_downs_created_rate`) divide by it.
   rushes_rate: Share of the team's plays from scrimmage that were rush plays.
-  rushing_first_downs: Part of `first_downs` gained by yards on every play that is not a pass, touchdowns included.
+  rushing_first_downs: Part of `first_downs` gained by yards on every play that is not a pass, touchdowns included unless
+    goal-to-go.
   rushing_first_downs_created: Rush plays followed by a 1st down for the same team. Leaves out touchdowns, except in 2004;
     see `rushing_first_downs`.
   rushing_first_downs_created_rate: Share of rush plays counted in `rushing_first_downs_created`, which leaves out touchdowns

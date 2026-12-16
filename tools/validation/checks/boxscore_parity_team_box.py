@@ -9,9 +9,10 @@ Runs on the ``cfb_pbp`` dataset and reads ``cfb/adv_team/parquet/adv_team_*.parq
 ``SDV_VALIDATION_DATA_ROOT``, next to the play-by-play. The rate is graded over the team-games that join ESPN's,
 so the joined share is held to the ``games`` floors as well: a season, games or keys that went missing fire.
 
-``first_downs`` joined the box in 2026-12 and the files built before lack it. While no file has it that is one
-INFO finding (the rebuild has not run), and from ``_REBUILD_BY`` on a WARN: columns lost from every file after
-the rebuild look the same. Once some files have it, each one that does not is a WARN.
+``first_downs`` joined the box in 2026-12. A team box reaches the release from the stored ``json/final`` games, so
+it lacks the columns until cfbfastR-cfb-raw reprocesses the game and cfbfastR-cfb-data rebuilds the season; games
+parsed since carry them at once. Until ``_REPROCESSED_BY`` such rows are one INFO finding and their season's ESPN
+match is not graded; from that date each such season is a WARN, so columns lost later do not read as "not yet".
 """
 
 from __future__ import annotations
@@ -35,33 +36,36 @@ from tools.validation.checks.boxscore_parity import (
 
 DATASET = "cfb_pbp"
 _PARTS = ("passing_first_downs", "rushing_first_downs", "penalty_first_downs")
-#: The release must carry the columns by this date; a missing set is then a WARN, not "not rebuilt yet".
-_REBUILD_BY = date(2027, 2, 1)
+#: Every released game must carry the columns by this date (see the module docstring).
+_REPROCESSED_BY = date(2027, 2, 1)
 _GLOB = "${SDV_VALIDATION_DATA_ROOT}/cfb/adv_team/parquet/adv_team_*.parquet"
 
 c = pl.col
 
 
-def team_boxes() -> tuple[pl.DataFrame, list[int], bool]:
-    """The released team boxes that carry ``first_downs``, the seasons of the files that do not, and whether any does.
+def team_boxes() -> pl.DataFrame:
+    """Every released team box: ``game_id``, ``team_id``, ``first_downs``, its three parts (Int64) and ``season``.
 
     Returns:
-        ``(box, without, has_columns)``: one row per ``(game_id, team_id)`` with ``season``, ``first_downs`` and its three
-        parts as Int64 (empty when no file has them), the seasons of the files lacking any of them, and True when
-        some file, empty or not, has them all.
+        One row per released row; a column a file lacks is null on its rows. Empty when there is no file.
     """
     need = ("first_downs", *_PARTS)
-    frames, without = [], []
+    schema = {"game_id": pl.Int64, "team_id": pl.Int64, **dict.fromkeys(need, pl.Int64), "season": pl.Int64}
+    frames = [pl.DataFrame(schema=schema)]
     for path in sorted(glob.glob(os.path.expandvars(_GLOB))):
+        have = pl.read_parquet_schema(path)
         season = int(re.findall(r"\d{4}", os.path.basename(path))[-1])
-        if not set(need) <= set(pl.read_parquet_schema(path)):
-            without.append(season)
-            continue
-        frame = pl.read_parquet(path, columns=["game_id", "pos_team_id", *need])
-        frames.append(frame.select(c("game_id", "pos_team_id", *need).cast(pl.Int64), season=pl.lit(season)))
-    keys = {"game_id": pl.Int64, "team_id": pl.Int64, **dict.fromkeys(need, pl.Int64), "season": pl.Int32}
-    box = pl.concat(frames).rename({"pos_team_id": "team_id"}) if frames else pl.DataFrame(schema=keys)
-    return box, without, bool(frames)
+        frame = pl.read_parquet(path, columns=["game_id", "pos_team_id", *(col for col in need if col in have)])
+        frame = frame.rename({"pos_team_id": "team_id"}).with_columns(
+            *(pl.lit(None).alias(col) for col in need if col not in have), season=pl.lit(season)
+        )
+        frames.append(frame.select(c(list(schema)).cast(pl.Int64)))
+    return pl.concat(frames)
+
+
+def _unbuilt() -> pl.Expr:
+    """A row without any of the four columns: its game was parsed before they existed."""
+    return pl.all_horizontal(c("first_downs", *_PARTS).is_null())
 
 
 def _today() -> date:
@@ -77,20 +81,19 @@ def measure(box: pl.DataFrame, oracle: pl.DataFrame) -> pl.DataFrame:
 
     Returns:
         One row per oracle season: ``season``, ``games_pct`` (team-games the box carries under that same season)
-        and ``exact_pct`` (of those ESPN has a first-down count for; null when there is none).
+        and ``exact_pct`` (of those, the ones whose total is ESPN's; null when none joins).
     """
     ours = box.unique(["game_id", "team_id"], keep="first", maintain_order=True).select(
-        "game_id", "team_id", "first_downs", box_season=c("season").cast(pl.Int64)
+        "game_id", "team_id", "first_downs", box_season="season"
     )
     both = oracle.select("game_id", "team_id", "season", "espn_first_downs").join(
         ours, on=["game_id", "team_id"], how="left"
     )
     joined = (c("box_season") == c("season")).fill_null(False)
-    graded = joined & c("espn_first_downs").is_not_null()
     same = (c("first_downs") == c("espn_first_downs")).fill_null(False)
     return (
         both.group_by("season")
-        .agg(games_pct=100.0 * joined.mean(), exact_pct=100.0 * same.filter(graded).mean())
+        .agg(games_pct=100.0 * joined.mean(), exact_pct=100.0 * same.filter(joined).mean())
         .sort("season")
     )
 
@@ -99,7 +102,7 @@ def _row_faults(box: pl.DataFrame) -> list[tuple[int, str]]:
     """``(season, what is wrong)`` for team-games that repeat or whose parts do not add up to the total."""
     parts_add_up = (pl.sum_horizontal(_PARTS, ignore_nulls=False) == c("first_downs")).fill_null(False)
     per = box.group_by("season").agg(
-        repeated=pl.len() - pl.struct("game_id", "team_id").n_unique(), bad_sum=(~parts_add_up).sum()
+        repeated=pl.len() - pl.struct("game_id", "team_id").n_unique(), bad_sum=(~parts_add_up & ~_unbuilt()).sum()
     )
     faults = []
     for row in per.sort("season").to_dicts():
@@ -120,10 +123,9 @@ def run(dataset: str, frame: pl.DataFrame, ctx: CheckContext) -> list[Finding]:
             override the default tolerances).
 
     Returns:
-        A WARN per floored season whose joined share or ESPN match is below floor minus tolerance, per season
-        with repeated team-games or parts that do not add up, and per file without the columns while others
-        have them. When no file can be graded, one finding alone: INFO while the release is not rebuilt yet,
-        else WARN.
+        A WARN per floored season whose joined share or ESPN match is below floor minus tolerance, and per season
+        with repeated team-games or parts that do not add up; one WARN alone when there is no team box at all.
+        Rows that predate the columns: one INFO before ``_REPROCESSED_BY``, a WARN per season from then on.
 
     Example:
         Grade the released boxes::
@@ -142,20 +144,21 @@ def run(dataset: str, frame: pl.DataFrame, ctx: CheckContext) -> list[Finding]:
         judged = severity is Severity.WARN
         return Finding("boxscore_parity_team_box", severity, ctx.domain, dataset, message, needs_judgment=judged, **kw)
 
-    box, without, has_columns = team_boxes()
-    if without and not has_columns:
-        severity = Severity.INFO if _today() < _REBUILD_BY else Severity.WARN
-        return [finding("team box first_downs not graded: no released adv_team file carries it", severity)]
-    if box.is_empty():
-        return [finding("team box first_downs not graded: no adv_team rows under the data root")]
-
     def at(season: int, metric: str) -> dict:
         return {"stat": "first_downs", "season": season, "metric": metric}
 
-    findings = [
-        finding(f"team box {season} carries no first_downs, others do", locator=at(season, "missing"))
-        for season in without
-    ]
+    box = team_boxes()
+    if box.is_empty():
+        return [finding("team box first_downs not graded: no adv_team rows under the data root")]
+    unbuilt = dict(box.filter(_unbuilt()).group_by("season").len().sort("season").rows())
+    if unbuilt and _today() < _REPROCESSED_BY:
+        what = f"{sum(unbuilt.values()):,} team-games in {len(unbuilt)} seasons predate the column"
+        findings = [finding(f"team box first_downs: {what}", Severity.INFO)]
+    else:
+        findings = [
+            finding(f"team box {season} has {n:,} team-games without first_downs", locator=at(season, "missing"))
+            for season, n in unbuilt.items()
+        ]
     findings += [
         finding(f"team box {season} {fault}", locator=at(season, "team_box")) for season, fault in _row_faults(box)
     ]
@@ -168,11 +171,10 @@ def run(dataset: str, frame: pl.DataFrame, ctx: CheckContext) -> list[Finding]:
     )
     for row in measure(box, pl.read_parquet(oracle_path(DATASET))).to_dicts():
         season = row["season"]
-        if season in without:
-            continue  # reported above
         for metric, floors, tol, what in grades:
             floor, value = floors.get(str(season)), row[metric] or 0.0
-            if floor is None or value >= floor - tol:
+            unready = metric == "exact_pct" and season in unbuilt  # reported above
+            if floor is None or unready or value >= floor - tol:
                 continue
             message = (
                 f"team box {what} {value:.1f}% of ESPN's {season} team-games vs floor {floor:.1f}% (tolerance {tol}pp)"
