@@ -305,8 +305,24 @@ def test_from_frames_wnba_and_mismatched_frames(wnba_2025: pl.DataFrame) -> None
         nba_team_strength_from_frames(poss, sched.with_columns(pl.col("season") - 1), league_id="10")
     with pytest.raises(TypeError, match="game_id is"):
         nba_team_strength_from_frames(poss, sched.with_columns(pl.col("game_id").cast(pl.Int64)), league_id="10")
+    # what the pre-#1123 files carry: a missed free throw counted as made, the points right
+    with pytest.raises(ValueError, match="made shots do not add up"):
+        nba_team_strength_from_frames(poss.with_columns(ftm=pl.col("fta")), sched, league_id="10")
     with pytest.raises(ValueError, match="no possession matched"):
         nba_team_strength_from_frames(poss, sched, league_id="10", season_type="preseason")
+
+
+def test_loader_path_returns_zero_rows_for_an_unplayed_season_type(monkeypatch: pytest.MonkeyPatch) -> None:
+    # e.g. the playoffs asked for in January: an answer, not an error (the from_frames path raises)
+    from sportsdataverse.wnba import wnba_loaders
+
+    for fn, name in (("possessions", "wnba_possessions_2025.parquet"), ("schedules", "wnba_schedule_2025.parquet")):
+        monkeypatch.setattr(wnba_loaders, f"load_wnba_stats_{fn}", _fixture_loader(name, [2025]))
+    out = importlib.import_module("sportsdataverse.nba.nba_team_strength").nba_team_strength(
+        2025, league_id="10", season_type="play-in"
+    )
+    assert out.height == 0
+    assert out.width == 77
 
 
 @pytest.mark.parametrize(
@@ -319,6 +335,7 @@ def test_from_frames_wnba_and_mismatched_frames(wnba_2025: pl.DataFrame) -> None
 def test_unplayed_game_is_nobodys_loss(season: int, game_id: str, day: str, home: int, away: int) -> None:
     # The released schedule rows: 0-0 scores, which every W-L builder read as a loss for both teams.
     from sportsdataverse.nba.nba_coach_seasons import nba_team_games
+    from sportsdataverse.nba.nba_season_sim import _records
     from sportsdataverse.nba.nba_team_luck import nba_game_results
     from sportsdataverse.nba.nba_team_strength import _schedule_games
 
@@ -332,3 +349,5 @@ def test_unplayed_game_is_nobodys_loss(season: int, game_id: str, day: str, home
     for games in (_schedule_games(sched, "regular-season"), nba_game_results(sched), nba_team_games(sched)):
         assert games["game_id"].to_list() == [game_id + "x"] * 2
     assert _schedule_games(sched, "regular-season")["won"].to_list() == [True, False]
+    records = _records(sched).sort("wins", descending=True)
+    assert records.select("team_id", "wins", "losses").rows() == [(home, 1, 0), (away, 0, 1)]

@@ -309,7 +309,7 @@ wnba = nba_team_strength(2025, league_id="10")
 The release producers (hoopR-nba-stats-data, wehoop-wnba-stats-data) build the
 `nba_team_strength` / `wnba_team_strength` releases from their committed
 possessions and schedules through this; `nba_team_strength` loads the same two
-frames from the releases and calls it.
+frames from the releases and runs the same math without these checks.
 
 **Parameters**
 
@@ -408,7 +408,7 @@ The `nba_team_strength` frame: one row per `(season, team_id)`; zero rows for em
 
 | Exception | Description |
 |---|---|
-| `ValueError` | If `league_id` or `season_type` is unknown, a season in `possessions` is not in `schedule`, or non-empty possessions match no schedule game. |
+| `ValueError` | If `league_id` or `season_type` is unknown, a season in `possessions` is not in `schedule`, a season's made shots and points disagree by more than 0.1%, or non-empty possessions match no schedule game. |
 | `TypeError` | If the two frames' `game_id` dtypes differ (an integer id loses its leading zeros and would match nothing). |
 
 **Example**
