@@ -380,6 +380,7 @@ SINGLES = [
     ("nba_raw", "raw", "nba_raw_401910031.json.gz", "401910031"),
     ("cfb_raw", "final", "cfb_final_401858286.json.gz", "401858286"),
     ("nhl_raw", "final", "nhl_final_2025021177.json.gz", "2025021177"),
+    ("nhl_raw", "raw", "nhl_raw_2026020532.json.gz", "2026020532"),
 ]
 
 

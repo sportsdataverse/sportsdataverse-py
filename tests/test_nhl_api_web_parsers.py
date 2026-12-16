@@ -11,6 +11,10 @@ score, standings, team / player, leaders, draft).
 
 from __future__ import annotations
 
+import gzip
+import json
+from pathlib import Path
+
 import polars as pl
 import pytest
 
@@ -93,6 +97,28 @@ def test_parse_nhl_web_right_rail_returns_six_section_dict():
     assert out["shots_by_period"].height == 3, "expected 3 periods"
     assert out["linescore_by_period"].height >= 3
     assert out["season_series"].height >= 1
+
+
+def test_parsers_read_a_python_era_raw_capture_whole():
+    """fastRhockey-nhl-raw's 2026-27 captures are the API payload as served (the R scraper padded ``details``
+    onto every play and stringified the team stats): no play may be dropped and no stat nulled."""
+    from sportsdataverse.nhl import parse_nhl_web_pbp, parse_nhl_web_right_rail
+
+    path = Path(__file__).parent / "contracts/fixtures/raw_captures/single/nhl_raw_2026020532.json.gz"
+    raw = json.loads(gzip.decompress(path.read_bytes()))
+
+    plays = raw["pbp_raw"]["plays"]
+    bare = [p["typeDescKey"] for p in plays if "details" not in p]
+    assert set(bare) == {"period-start", "period-end", "shootout-complete", "game-end"}
+    pbp = parse_nhl_web_pbp(raw["pbp_raw"])
+    assert pbp["event_id"].to_list() == [p["eventId"] for p in plays]
+    assert pbp["details_x_coord"].to_list() == [p.get("details", {}).get("xCoord") for p in plays]
+
+    stats = raw["right_rail_raw"]["teamGameStats"]
+    assert {type(s["awayValue"]) for s in stats} == {int, float, str}
+    out = parse_nhl_web_right_rail(raw["right_rail_raw"], section="team_game_stats")
+    assert out["away_value"].to_list() == [str(s["awayValue"]) for s in stats]
+    assert out["home_value"].to_list() == [str(s["homeValue"]) for s in stats]
 
 
 def test_parse_nhl_web_right_rail_with_section_returns_single_frame():
