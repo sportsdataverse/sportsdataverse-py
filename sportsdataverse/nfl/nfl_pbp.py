@@ -6829,6 +6829,13 @@ class NFLPlayProcess(object):
         play_df = calculate_epa(play_df).drop(
             "ep", "epa", "ep_start", "ep_end", "_kicker_recovers", "_untyped_safety", "_next_in_order", strict=False
         )
+        # a try or a kickoff a penalty wiped out is run again from where the foul puts it: nothing gained, as in nflverse
+        # (0 on 334 of the 335 such plays of 2002-2020 it has a value for; the model read a try as 1st and goal)
+        run_again = pl.col("penalty_no_play").fill_null(False) & ~pl.col("start.down").is_between(1, 4).fill_null(False)
+        play_df = play_df.with_columns(
+            EP_end=pl.when(run_again).then(pl.col("EP_start")).otherwise(pl.col("EP_end")),
+            EPA=pl.when(run_again).then(0.0).otherwise(pl.col("EPA")),
+        )
 
         play_df = play_df.with_columns(
             def_EPA=pl.col("EPA") * -1,
