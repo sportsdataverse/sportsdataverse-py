@@ -88,6 +88,7 @@ class AdaptedGame:
         | odds_override | dict or None | optional closing line for the processor's odds cascade |
         | native_ids | dict | the source's own game/team ids the adapter used, for provenance |
         | notes | list[str] | adapter-side degradations worth surfacing (e.g. "open drive synthesized") |
+        | source | str | the feed that served it, set by the dispatcher |
     """
 
     summary: dict
@@ -95,6 +96,7 @@ class AdaptedGame:
     odds_override: dict | None = None
     native_ids: dict = field(default_factory=dict)
     notes: list[str] = field(default_factory=list)
+    source: str = "espn"
 
 
 @dataclass
@@ -387,6 +389,7 @@ def _run_processor(league: str, espn_id: int, adapted: AdaptedGame):
     if adapted.odds_override is not None:
         kwargs["odds_override"] = adapted.odds_override
     proc = cls(**kwargs)
+    proc.source = adapted.source  # the NFL processor's list of plays ESPN filed twice is for ESPN's own summary
     getattr(proc, fetch)(summary=adapted.summary)  # summary= => _offline: no participants/roster/odds calls
     game = proc.run_processing_pipeline()
     return proc, game
@@ -501,6 +504,7 @@ def _process_game(
             adapted = _call_adapter(adapter, league, espn_id, ctx, src, budget)
             if not isinstance(adapted, AdaptedGame):
                 raise SourceUnavailable(f"adapter returned {type(adapted).__name__}, expected AdaptedGame")
+            adapted.source = src
         except Exception as exc:
             attempts.append(Attempt(src, False, f"{type(exc).__name__}: {exc}", time.perf_counter() - t0))
             continue
