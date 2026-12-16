@@ -117,23 +117,25 @@ _PREDICT_OUTPUT_SCHEMA: dict[str, pl.PolarsDataType] = {
 }
 
 
-def _align_games(games: pl.DataFrame) -> pl.DataFrame:
-    """``games`` with ``home_team_id`` / ``away_team_id`` as the abbreviations the ratings use (``team_id``).
+def _align_games(games: pl.DataFrame, rated: pl.Series) -> pl.DataFrame:
+    """``games`` with ``home_team_id`` / ``away_team_id`` as the abbreviations in ``rated`` (the ratings' ``team_id``).
 
     Takes the package schedules as they come. :func:`~sportsdataverse.nfl.load_nfl_schedule` names the teams
     ``home_team`` / ``away_team`` and the site ``location``; :func:`~sportsdataverse.nfl.espn_nfl_schedule` carries
     ESPN's integer ``home_id`` / ``away_id`` and abbreviations (``LAR``, ``WSH``). Both go through
     ``team_abbr_mapping``: nflverse play-by-play, and so the ratings, names a relocated franchise by its current
-    team in every season (2015: ``LV`` / ``LAC`` / ``LA``), while its schedule keeps ``OAK`` / ``SD`` / ``STL``. An
-    integer id is never cast to text: ESPN's numbers are not abbreviations.
+    team in every season (2015: ``LV`` / ``LAC`` / ``LA``), while its schedule keeps ``OAK`` / ``SD`` / ``STL``. A
+    name the ratings carry is kept, so ratings keyed on other names still join. An integer ``home_team_id`` is never
+    cast to text: ESPN's numbers are not abbreviations.
     """
     cols = set(games.columns)
     for suffix in ("team_id", "team", "abbreviation"):
         if {f"home_{suffix}", f"away_{suffix}"} <= cols:
             # an id column that is not text goes on as it is: the caller's dtype check refuses it
             if suffix != "team_id" or {games.schema["home_team_id"], games.schema["away_team_id"]} == {pl.Utf8}:
+                names = {k: v for k, v in team_abbr_mapping.items() if k not in set(rated.to_list())}
                 games = games.with_columns(
-                    pl.col(f"{side}_{suffix}").cast(pl.Utf8).replace(team_abbr_mapping).alias(f"{side}_team_id")
+                    pl.col(f"{side}_{suffix}").cast(pl.Utf8).replace(names).alias(f"{side}_team_id")
                     for side in ("home", "away")
                 )
             break
@@ -200,8 +202,9 @@ def nfl_predict_games(
         One row per input game: ``game_id`` / ``home_team_id`` /
         ``away_team_id`` (Utf8), ``neutral_site`` (Boolean), ``exp_margin`` /
         ``home_win_prob`` / ``exp_total`` / ``market_edge`` (Float64;
-        ``market_edge`` null without odds). Zero-row, correctly-typed on
-        empty input.
+        ``market_edge`` null without odds). The team ids are the ratings'
+        names, so join back to a schedule on ``game_id``. Zero-row,
+        correctly-typed on empty input.
 
     Raises:
         AssertionError: If a join-key dtype disagrees (``home_team_id`` /
@@ -229,7 +232,7 @@ def nfl_predict_games(
         empty = pl.DataFrame(schema=_PREDICT_OUTPUT_SCHEMA)
         return empty.to_pandas() if return_as_pandas else empty
 
-    games = _align_games(games).with_columns(
+    games = _align_games(games, ratings["team_id"]).with_columns(
         pl.col("game_id").cast(pl.Utf8),
         pl.col("neutral_site").cast(pl.Boolean),
     )

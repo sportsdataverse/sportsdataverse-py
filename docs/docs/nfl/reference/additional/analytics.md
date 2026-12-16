@@ -621,7 +621,7 @@ predictions themselves (the binding non-market boundary).
 
 **Returns**
 
-One row per input game: `game_id` / `home_team_id` / `away_team_id` (Utf8), `neutral_site` (Boolean), `exp_margin` / `home_win_prob` / `exp_total` / `market_edge` (Float64; `market_edge` null without odds). Zero-row, correctly-typed on empty input.
+One row per input game: `game_id` / `home_team_id` / `away_team_id` (Utf8), `neutral_site` (Boolean), `exp_margin` / `home_win_prob` / `exp_total` / `market_edge` (Float64; `market_edge` null without odds). The team ids are the ratings' names, so join back to a schedule on `game_id`. Zero-row, correctly-typed on empty input.
 
 | col_name | type | description |
 |---|---|---|

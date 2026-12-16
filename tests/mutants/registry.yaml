@@ -15412,7 +15412,7 @@
   group: nfl-market-ids
   finding: lane-B-nfl-market
   file: sportsdataverse/nfl/nfl_market.py
-  snippet: '                    pl.col(f"{side}_{suffix}").cast(pl.Utf8).replace(team_abbr_mapping).alias(f"{side}_team_id")'
+  snippet: '                    pl.col(f"{side}_{suffix}").cast(pl.Utf8).replace(names).alias(f"{side}_team_id")'
   mutant: '                    pl.col(f"{side}_{suffix}").cast(pl.Utf8).alias(f"{side}_team_id")'
   test: tests/nfl/test_nfl_market.py -k package_schedules
   expected: kill
@@ -15437,7 +15437,8 @@
   test: tests/nfl/test_nfl_player_props.py -k relocated
   expected: kill
   note: >-
-    nflverse's schedule keeps OAK / SD / STL; player stats and ratings say LV / LAC / LA, so both sides drop out.
+    nflverse's schedule keeps OAK / SD / STL; player stats and ratings say LV / LAC / LA, so that team's rows drop
+    out and its opponent's projections are null.
 - id: nfl-usage-projection-repeated-season
   group: nfl-market-ids
   finding: lane-B-nfl-market

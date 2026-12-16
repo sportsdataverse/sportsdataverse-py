@@ -329,7 +329,7 @@ def nfl_player_props(
             import datetime as dt
             props = nfl_player_props(2024, as_of_date=dt.date(2024, 11, 1))
     """
-    # each season once: a repeated one would load its stats twice and double the yardage
+    # each season once: a repeated one would repeat every output row
     season_list: list[int] = [seasons] if isinstance(seasons, int) else list(dict.fromkeys(seasons))
     schedule = load_nfl_schedule(season_list)
     scheduled = schedule["season"].unique().sort().to_list() if schedule.height else []

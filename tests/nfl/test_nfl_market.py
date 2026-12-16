@@ -160,3 +160,13 @@ def test_a_relocated_team_keeps_its_rating():
         assert out["exp_margin"].null_count() == 0
         as_ids = pl.DataFrame(row).rename({"home_team": "home_team_id", "away_team": "away_team_id"})
         assert nfl_predict_games(as_ids, ratings)["exp_margin"].equals(out["exp_margin"])
+
+
+def test_ratings_keyed_on_other_names_still_join():
+    """A name the ratings carry is not mapped away from them (ESPN's LAR / WSH on both sides)."""
+    ratings = pl.read_parquet(MARKET_FIX / "ratings_2024.parquet").with_columns(
+        pl.col("team_id").replace({"LA": "LAR", "WAS": "WSH"})
+    )
+    row = {"game_id": ["g"], "home_team_id": ["LAR"], "away_team_id": ["WSH"], "neutral_site": [False]}
+    out = nfl_predict_games(pl.DataFrame(row), ratings)
+    assert out["home_team_id"].to_list() == ["LAR"] and out["exp_margin"].null_count() == 0

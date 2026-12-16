@@ -36,3 +36,17 @@ def test_a_past_season_is_asked_for_by_name_and_once(monkeypatch, module, call, 
     with pytest.raises(_Asked) as asked:
         call(mod)
     assert asked.value.args[0] == seasons
+
+
+def test_the_projection_rosters_stop_before_the_target(monkeypatch):
+    """The target season's roster file may not exist yet, and the leakage split would drop it anyway."""
+    mod = import_module("sportsdataverse.nfl.nfl_projection")
+
+    def rosters(seasons=None, **kwargs):
+        raise _Asked(seasons)
+
+    monkeypatch.setattr(mod, "load_nfl_player_stats", lambda **kwargs: pl.DataFrame({"season": [2022]}))
+    monkeypatch.setattr(mod, "load_nfl_rosters", rosters)
+    with pytest.raises(_Asked) as asked:
+        mod.nfl_player_projection([2021, 2022, 2022, 2023], 2023)
+    assert asked.value.args[0] == [2021, 2022]
