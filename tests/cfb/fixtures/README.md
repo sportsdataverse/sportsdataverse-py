@@ -175,6 +175,10 @@ both kept) and its three position groups with the most targets (WR, RB and TE in
 `espn_cfb_usage_position_groups`. The 2025 files come from the 2026-12-04 rebuild, which carries `rush_epa`,
 `target_epa`, `epa_per_rush` and `epa_per_target`; the 2026 files from the asset published 2026-12-01, before
 that split, which has none of the four.
+`return_tds/` holds 1 trimmed capture (the `trimmed` form above, from `cfbfastR-cfb-raw` commit `653144b98a`,
+2026-06-14): 302820166, New Mexico State @ New Mexico 2010, a punt the punting team recovers in the end zone. It
+drives `test_the_box_gives_a_punting_team_touchdown_to_no_returner`.
+
 `drive_meta/` holds 2 trimmed captures (the `trimmed` form above, from `cfbfastR-cfb-raw/cfb/json/raw/<id>.json`
 at `ee755dc65a`, trimmed 2026-10-22) whose drives never carry one key: 272560120 (2007, no `start.clock`) and
 400547808 (2014, no `team`). They drive `test_drive_columns_no_drive_carries_keep_the_documented_type`

@@ -142,6 +142,13 @@ _SCRIPTED_DRIVES_PER_HALF = 2
 # --------------------------------------------------------------------------
 # third-down expected conversion
 # --------------------------------------------------------------------------
+
+#: CFB's play types for a kick or punt the kicking team recovers and scores on: 32 kickoffs and 51 punts in 2004-2026.
+#: Checked against the scoreboard, no other special teams touchdown type holds one, except three kickoffs whose score
+#: never reaches the feed's scoreboard, which the processor types "Kickoff Return Touchdown".
+_KICKING_TEAM_TD_TYPES = ("Kickoff Team Fumble Recovery Touchdown", "Punt Team Fumble Recovery Touchdown")
+
+
 def fit_third_down_curve(plays: pl.DataFrame) -> pl.DataFrame:
     """Fit P(convert | yards to go) on third down from released plays.
 
@@ -821,9 +828,9 @@ def _st_frame(plays: pl.DataFrame) -> pl.DataFrame:
         fg_kick_team=pl.coalesce(pl.col("s_fg_team"), pl.col("s_pos_team")),
         kick_epa=-pl.col("s_EPA"),
         punt_landing=(pl.col("s_start.yardsToEndzone") - pl.col("s_yds_punted")),
-        # the returner's side scored. The kicking team taking his fumble or muff in reads, in the NFL text, as an
-        # uppercase "RECOVERED by GB-N.Collins ... TOUCHDOWN" (a lowercase "recovers" is his own team's), and has its
-        # own play type in CFB
+        # the returner's side scored. The kicking team taking a fumbled or muffed return in reads, in the NFL text, as
+        # an uppercase "RECOVERED by GB-N.Collins ... TOUCHDOWN" (a lowercase "recovers" is the returner's own side),
+        # and has its own play type in CFB, one for kickoffs and one for punts
         return_td=pl.col("s_touchdown")
         & (
             ~pl.col("text").cast(pl.Utf8).str.contains(r"(?s)RECOVERED by [A-Z]{2,3}-.*TOUCHDOWN").fill_null(False)
@@ -831,7 +838,7 @@ def _st_frame(plays: pl.DataFrame) -> pl.DataFrame:
             else pl.lit(True)
         )
         & (
-            pl.col("type.text").cast(pl.Utf8).ne_missing("Kickoff Team Fumble Recovery Touchdown")
+            ~pl.col("type.text").cast(pl.Utf8).is_in(_KICKING_TEAM_TD_TYPES).fill_null(False)
             if "type.text" in plays.columns
             else pl.lit(True)
         ),

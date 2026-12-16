@@ -255,6 +255,21 @@ def test_a_return_touchdown_in_the_short_text_reaches_the_special_teams_box(name
     assert kickers and not [n for n in kickers if n and ("Yd" in n or "Yrd" in n)]
 
 
+def test_the_yd_kickoff_return_wording_names_no_kicker():
+    """ESPN's other short wording ("Tony Pollard 100 Yd Kickoff Return"), on 401326132's play: the kicker's pattern
+    reads the name before "Yd Kickoff", and named him "Jamal Agnew 102 Yd"."""
+    with gzip.open(FIX / "summary_401326132_trimmed.json.gz", "rt", encoding="utf-8") as fh:
+        raw = fh.read()
+    assert "Jamal Agnew 102 Yrd KO Return" in raw
+    summary = json.loads(raw.replace("Jamal Agnew 102 Yrd KO Return", "Jamal Agnew 102 Yd Kickoff Return"))
+    proc = mod.NFLPlayProcess(gameId=401326132, join_participants=False)
+    proc.espn_nfl_pbp(summary=summary)
+    proc.run_processing_pipeline()
+    box = create_usage_box(proc.plays_frame, league="nfl")
+    assert [r["kick_return_tds"] for r in box["st_returners"] if r["player_name"] == "J.Agnew"] == [1]
+    assert not [r for r in box["st_kickers"] if r["player_name"] and "Agnew" in r["player_name"]]
+
+
 def test_a_touchdown_by_the_kicking_team_is_not_the_returners():
     """2010 GB @ DAL: McCann fumbles the kickoff return and Green Bay's Collins takes it in for 26 yards."""
     plays, _ = _process(301107009, "era_play_order/summary_301107009_trimmed.json.gz")
