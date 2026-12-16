@@ -498,6 +498,15 @@ def test_two_overtime_touchdowns_both_stay():
     assert kept.filter(pl.col("text") == "Demetre Baker rush for 25 yards for a TOUCHDOWN.").height == 2
 
 
+def test_a_field_goal_at_another_clock_is_left_alone():
+    """332780202: Salazar's overtime field goal at 0:00 also stands at 15:00 under a Rice defender's name.
+
+    Distance and score alone would keep the wrong one.
+    """
+    kick = (pl.col("text") == "Carl Salazar 36 yard field goal GOOD.") & (pl.col("period.number") == 5)
+    assert drop_refiled_plays(_plays_in(332780202)).filter(kick).height == 1
+
+
 def test_one_play_at_the_turn_of_a_quarter_is_filed_once():
     """332780258 (Ball State-Virginia 2013): one drive has the third-and-11 at 0:00 and again at 15:00."""
     assert "Keith Wenning pass incomplete to Jordan Williams, broken up by Maurice Canady." in [
