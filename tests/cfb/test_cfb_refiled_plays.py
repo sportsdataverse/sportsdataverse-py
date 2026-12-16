@@ -41,6 +41,7 @@ import pytest
 import sportsdataverse.cfb.cfb_pbp as cfb_pbp_mod
 from sportsdataverse.cfb._refiled_plays import drop_refiled_plays
 from sportsdataverse.cfb.cfb_pbp import CFBPlayProcess
+from sportsdataverse.football.drive_points import with_drive_points
 
 FIX = Path(__file__).parent / "fixtures"
 # some of these captures carry no pregame line; a market one keeps DefaultOddsWarning quiet
@@ -133,24 +134,51 @@ def test_real_repeats_stay(game_id):
     assert drop_refiled_plays(plays)["id"].to_list() == plays["id"].to_list()
 
 
+@lru_cache(maxsize=None)
+def _parsed(game_id: int) -> pl.DataFrame:
+    """The game's plays as the parser publishes them."""
+    proc = CFBPlayProcess(gameId=game_id, join_participants=False, odds_override=ODDS)
+    proc.espn_cfb_pbp(summary=_summary(game_id))
+    proc.run_processing_pipeline(fourth_down_probs=False, two_pt_probs=False)
+    return proc.plays_frame
+
+
 def test_the_parser_applies_the_rule():
     """The published plays are the rule's, so the box check above holds for the parser itself."""
-    proc = CFBPlayProcess(gameId=401636866, join_participants=False, odds_override=ODDS)
-    proc.espn_cfb_pbp(summary=_summary(401636866))
-    proc.run_processing_pipeline(fourth_down_probs=False, two_pt_probs=False)
-    plays = pl.from_dicts(proc.plays_json, infer_schema_length=None)
-    assert plays.height < 200  # 294 with the copies in
+    plays = _parsed(401636866)
+    assert plays.height < 200  # 291 with the copies in
     official = _box(401636866)
-    for team, rushes, passes in (
-        plays.group_by("start.pos_team.id")
-        .agg(
-            rush=((pl.col("rush") == True) | (pl.col("sack") == True)).sum(),
-            passed=(pl.col("pass_attempt") == True).sum(),
-        )
-        .iter_rows()
-    ):
+    rush = (pl.col("rush") == True) | (pl.col("sack") == True)
+    counts = plays.group_by("start.pos_team.id").agg(rush=rush.sum(), passed=(pl.col("pass_attempt") == True).sum())
+    for team, rushes, passes in counts.iter_rows():
         assert abs(rushes - official[str(team)][0]) <= 1
         assert abs(passes - official[str(team)][1]) <= 3
+
+
+def test_a_touchdown_drive_filed_under_two_drive_ids_scores_once():
+    """401636866 ended UCF 35, TCU 34. With a TCU touchdown under two drive ids its drives made 41."""
+    plays = with_drive_points(_parsed(401636866)).filter(pl.col("scrimmage_play") == True)
+    drives = plays.group_by("drive.id", "pos_team").agg(
+        pl.col("drive_pts").max(), result=pl.col("drive.result").first(), periods=pl.col("period").n_unique()
+    )
+    points = {str(team): pts for team, pts in drives.group_by("pos_team").agg(pl.col("drive_pts").sum()).iter_rows()}
+    assert points == {"2628": 34.0, "2116": 35.0}
+    # each scoring drive sits under its own label, whichever filing it came from
+    scored = drives.filter(pl.col("drive_pts") > 0)
+    assert scored.filter(pl.col("drive_pts") == 7)["result"].unique().to_list() == ["TD"]
+    assert scored.filter(pl.col("drive_pts") == 3)["result"].unique().to_list() == ["FG"]
+
+
+def test_a_play_only_the_dropped_filing_has_moves_to_the_drive_kept():
+    """401636866: TCU's drive 6 opened with an incompletion to Jack Bech that drive 4 never had."""
+    plays = _plays_in(401636866)
+    bech = pl.col("text").str.contains("pass incomplete to Jack Bech") & (pl.col("clock.displayValue") == "5:34")
+    assert plays.filter(bech)["drive.id"].to_list() == ["4016368666"]
+    kept = drop_refiled_plays(plays)
+    assert kept.filter(bech)["drive.id"].to_list() == ["4016368664"]
+    # with everything ESPN says about that drive
+    drive = kept.filter(pl.col("drive.id") == "4016368664")
+    assert drive.select(pl.col("^drive\\..*$").n_unique()).row(0) == (1,) * len(drive.select("^drive\\..*$").columns)
 
 
 def test_a_misfiled_quarter_keeps_its_own_period_and_the_running_score():
