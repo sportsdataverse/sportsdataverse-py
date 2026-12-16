@@ -16384,3 +16384,13 @@
   expected: kill
   note: >-
     2026 writes Kick Catch Interference.
+- id: cfb-team-codes-spelled-school
+  group: cfb-team-codes
+  finding: lane-C-team-codes
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: 'if tok in home or tok in away:'
+  mutant: 'if False:'
+  test: tests/cfb/test_cfb_team_codes.py -k "spells_a_school"
+  expected: kill
+  note: >-
+    NC State is not North Carolina's NC.

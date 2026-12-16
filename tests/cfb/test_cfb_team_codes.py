@@ -54,6 +54,13 @@ def test_misread_code_yields_to_the_opponents_own_spelling(home, side):
     assert _read({"kind": "spot", "text": text, "home": _OREGON_ST, "away": home}) == flipped
 
 
+def test_a_run_that_spells_a_school_is_not_a_shorter_code():
+    """Made up: no published row writes "PENALTY NC State", and "NC" alone is North Carolina."""
+    home, away = ["UNC", "North Carolina", "North Carolina", "Tar Heels"], ["NCST", "NC State", "NC State", "Wolfpack"]
+    for code, side in (("NC State", "away"), ("NC", "home")):
+        assert _read({"kind": "foul", "text": f"PENALTY {code} Holding", "home": home, "away": away}) == side
+
+
 def test_text_feature_spot_reads_a_misread_code():
     """2026, 401869952683: holding to the GSU17 leaves Georgia State 83 yards to go, where its next snap starts."""
     from sportsdataverse.cfb.cfb_text_features import _yards_to_endzone
