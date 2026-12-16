@@ -792,6 +792,17 @@ def _as_issued(frame: pl.DataFrame, model: str, cutoff: dt.datetime, latest_only
     return kept
 
 
+def _split_qpf(frame: pl.DataFrame, model: str) -> pl.DataFrame:
+    """NBM amounts (hundredths of an inch) to ``qpf_*_in``; MOS categories stay in ``qpf_*_cat``."""
+    nbm = model in _NBM_MODELS
+    cats = [f"qpf_{h}_cat" for h in _QPF_HOURS]
+    empty = pl.lit(None, dtype=pl.Float64)
+    return frame.with_columns(
+        *((pl.col(c) / 100 if nbm else empty).alias(c.replace("_cat", "_in")) for c in cats),
+        *((empty if nbm else pl.col(c)).alias(c) for c in cats),
+    )
+
+
 def weather_forecast_as_issued(
     station: str,
     issued_before: dt.datetime,
@@ -884,16 +895,8 @@ def weather_forecast_as_issued(
     """
     station, model, cutoff, lookback = _forecast_args(station, issued_before, model, lookback_hours)
     frame = _mos_frame(station, model, cutoff, lookback)
-    nbm = pl.lit(model in _NBM_MODELS)
     out = (
-        _as_issued(frame, model, cutoff, latest_only)
-        .with_columns(
-            *(
-                pl.when(nbm).then(pl.col(f"qpf_{h}_cat").cast(pl.Float64) / 100).alias(f"qpf_{h}_in")
-                for h in _QPF_HOURS
-            ),
-            *(pl.when(~nbm).then(pl.col(f"qpf_{h}_cat")).alias(f"qpf_{h}_cat") for h in _QPF_HOURS),
-        )
+        _split_qpf(_as_issued(frame, model, cutoff, latest_only), model)
         .select(list(FORECAST_SCHEMA))
         .cast(FORECAST_SCHEMA)
         .sort("runtime", "valid_time")
