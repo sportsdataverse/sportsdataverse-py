@@ -2875,6 +2875,10 @@ def load_cfb_adv_team(seasons, return_as_pandas: bool = False):
         |line_yards_per_carry               |Float64 |
         |second_level_yards                 |Float64 |
         |open_field_yards                   |Float64 |
+        |first_downs                        |Int64   |
+        |passing_first_downs                |Int64   |
+        |rushing_first_downs                |Int64   |
+        |penalty_first_downs                |Int64   |
         |game_id                            |Int64   |
         |season                             |Int64   |
         |week                               |Int64   |
@@ -5103,6 +5107,10 @@ def load_cfb_adv_team_gamelog(seasons, return_as_pandas: bool = False):
         |line_yards_per_carry               |Float64 |
         |second_level_yards                 |Float64 |
         |open_field_yards                   |Float64 |
+        |first_downs                        |Int64   |
+        |passing_first_downs                |Int64   |
+        |rushing_first_downs                |Int64   |
+        |penalty_first_downs                |Int64   |
 
     Raises:
         SeasonNotFoundError: if a requested season is below 2004.

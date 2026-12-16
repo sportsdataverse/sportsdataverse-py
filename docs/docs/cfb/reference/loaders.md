@@ -129,7 +129,7 @@ Pipeline: scrape / raw → enrich → release asset → `load_*()`
 | [load_cfb_adv_drive_scripting](loaders/adv.md#load_cfb_adv_drive_scripting) | Release: espn_cfb_adv_drive_scripting · asset … |
 | [load_cfb_adv_player_usage](loaders/adv.md#load_cfb_adv_player_usage) | Release: espn_cfb_adv_player_usage · asset … |
 | [load_cfb_adv_position_group_tackles](loaders/adv.md#load_cfb_adv_position_group_tackles) | Release: espn_cfb_adv_position_group_tackles · asset … |
-| [load_cfb_adv_position_group_usage](loaders/adv.md#load_cfb_adv_position_group_usage) | Release: espn_cfb_adv_position_group_usage · asset … |
+| [load_cfb_adv_position_group_usage](loaders/adv-2.md#load_cfb_adv_position_group_usage) | Release: espn_cfb_adv_position_group_usage · asset … |
 | [load_cfb_adv_st_blocks](loaders/adv-2.md#load_cfb_adv_st_blocks) | Release: espn_cfb_adv_st_blocks · asset … |
 | [load_cfb_adv_st_kickers](loaders/adv-2.md#load_cfb_adv_st_kickers) | Release: espn_cfb_adv_st_kickers · asset … |
 | [load_cfb_adv_st_punters](loaders/adv-2.md#load_cfb_adv_st_punters) | Release: espn_cfb_adv_st_punters · asset … |

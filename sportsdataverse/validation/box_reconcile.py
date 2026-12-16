@@ -180,6 +180,7 @@ def _cfb_box_rush_yds() -> pl.Expr:
     )
 
 
+_FIRST_DOWN_COLUMNS = ("first_downs", "passing_first_downs", "rushing_first_downs", "penalty_first_downs")
 _FIRST_DOWN_NEEDS = ("first_down_yards", "first_down_penalty", "pass", "rush", "text")
 
 
@@ -329,7 +330,7 @@ _LEAGUE_TEAM_CHECKS: dict[str, tuple[_Check, ...]] = {
         _ck("team", "pos_team", "first_downs", "all", _first_downs, *_FIRST_DOWN_NEEDS),
         *(
             _ck("team", "pos_team", part, "all", lambda part=part: _first_down_counts()[part], *_FIRST_DOWN_NEEDS)
-            for part in ("passing_first_downs", "rushing_first_downs", "penalty_first_downs")
+            for part in _FIRST_DOWN_COLUMNS[1:]
         ),
     ),
 }
@@ -516,6 +517,18 @@ def _filtered(plays: pl.DataFrame, name: str, league: str = "nfl") -> pl.DataFra
 # ---------------------------------------------------------------------------
 
 
+def _team_checks(box: dict[str, Any] | None, league: str) -> tuple[_Check, ...]:
+    """The scalar checks for this box: a stored box built before ``first_downs`` (2026-12) is not judged on it.
+
+    Only a box whose team rows have none of the four columns is let off; one missing some of them still fails.
+    """
+    checks = _TEAM_CHECKS + _LEAGUE_TEAM_CHECKS.get(league, ())
+    rows = _section(box, "team")
+    if rows and not any(col in row for row in rows for col in _FIRST_DOWN_COLUMNS):
+        return tuple(check for check in checks if check.column not in _FIRST_DOWN_COLUMNS)
+    return checks
+
+
 def _team_totals(
     plays: pl.DataFrame, box: dict[str, Any] | None, standing: pl.DataFrame | None, league: str = "nfl"
 ) -> Any:
@@ -523,7 +536,7 @@ def _team_totals(
     full = _is_full_box(box)
     tally = _Tally()
     cache: dict[str, pl.DataFrame | None] = {}
-    for check in _TEAM_CHECKS + _LEAGUE_TEAM_CHECKS.get(league, ()):
+    for check in _team_checks(box, league):
         if any(col not in plays.columns for col in check.needs):
             continue
         if check.filter not in cache:
