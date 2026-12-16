@@ -277,7 +277,7 @@ def nba_draft_model(
     in the pre-registered re-gate (``tools/models/nba_draft/REGATE_PREREGISTRATION.md``) it ran 28%
     low on 2016-2019 (bias -0.284, outside the +/-15% gate) and 42% low on 2020-2022 (-0.424), likely
     from era inflation of the value label. Coverage held (0.783) around that low center. The level
-    gate FAILED; the owner shipped it anyway (2026-12-15: "Ship the intervals anyway", "Accept both").
+    gate FAILED, and the column ships with that known bias.
 
     Args:
         draft_year: A draft year (e.g. ``2019``) or a list of years.
