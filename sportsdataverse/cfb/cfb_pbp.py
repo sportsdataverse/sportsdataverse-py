@@ -649,10 +649,17 @@ def _penalty_accepted() -> pl.Expr:
     ``penalty_yards``, the situational penalties and ``tools/validation/checks/boxscore_parity.py`` all read this, so
     the published count is the one the check grades. It reads college text: on an NFL frame (the situational stats
     take one) no "enforced" NFL wording matches, so there it drops declined and offsetting fouls.
+
+    The feed can list the enforced foul again as the next row ("PENALTY WIS Offside declined ORE Personal Foul 15
+    yards from WIS05 to WIS20", then "PENALTY ORE Personal Foul 15 yards from WIS05 to WIS20"): the plain row counts
+    it, the mixed one does not (3 rows of the 2004-2026 release). So filter a frame in play order, before any other cut.
     """
-    disposed = (pl.col("penalty_declined") == True) | (pl.col("penalty_offset") == True)  # noqa: E712
+    disposed = ((pl.col("penalty_declined") == True) | (pl.col("penalty_offset") == True)).fill_null(False)  # noqa: E712
     flagged = (pl.col("penalty_flag") == True).fill_null(False)  # noqa: E712
-    return flagged & (~disposed.fill_null(False) | _penalty_enforced())
+    spot = _penalty_team_text().str.extract(r"(?i)\b(\d{1,3} yards? from [^,;]*?\d{1,2} to [^,;]*?\d{1,2})\b", 1)
+    plain = flagged & ~disposed
+    listed_again = (plain.shift(-1) & (spot == spot.shift(-1))).fill_null(False)
+    return plain | (flagged & disposed & _penalty_enforced() & ~listed_again)
 
 
 def _penalty_team_text() -> pl.Expr:

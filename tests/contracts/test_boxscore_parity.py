@@ -314,8 +314,8 @@ def test_declined_and_offsetting_penalties_are_not_counted(wired):
     ],
 )
 def test_a_play_that_declines_one_foul_and_enforces_another_counts_the_enforced_one(wired, declined, enforced, yards):
-    """ESPN's box counts the enforced foul of a mixed play (2025 release row 401752886689; the grounding variants
-    are that row's text with the foul swapped: only an enforced grounding counts 0 yards)."""
+    """ESPN's box counts the enforced foul of a mixed play (the text of 2025 release row 401752886689; the grounding
+    variants swap the foul: only an enforced grounding counts 0 yards)."""
     wired(_pen_oracle(20, 1, yards=yards), {"penalties": {"2024": 100.0}, "penalty_yards": {"2024": 100.0}})
     text = (
         "(12:45) No Huddle-Shotgun #12 B.Thomas pass complete short left to #1 D.Moore caught at WIS15, for 24 yards to "

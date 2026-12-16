@@ -289,11 +289,19 @@ def test_penalty_box_sums_the_magnitude_of_the_signed_yards(monkeypatch):
 
 
 @pytest.mark.parametrize(
-    "fixture", ["fair_catch/401856875_trimmed.json.gz", "nm0293/summary_401856787_trimmed.json.gz"]
+    "fixture",
+    [
+        "fair_catch/401856875_trimmed.json.gz",
+        "nm0293/summary_401856787_trimmed.json.gz",
+        "supp002/401752886_trimmed.json.gz",
+    ],
 )
+# 401752886 is a trimmed capture whose periods step back once
+@pytest.mark.filterwarnings("ignore::sportsdataverse.errors.PlayOrderWarning")
 def test_team_box_and_situational_stats_count_the_enforced_foul_of_a_mixed_play(fixture):
     """A play that declines one foul and enforces another is one penalty of the enforced foul's team: both published
-    counts equal ESPN's own box (401856875 holds four such plays: 10-85 / 9-88 without them, 12-112 / 11-99 in ESPN's)."""
+    counts equal ESPN's own box (401856875 holds four such plays: 10-85 / 9-88 without them, 12-112 / 11-99 in ESPN's).
+    401752886 lists Oregon's enforced foul twice, in the mixed row and as the next row: one penalty."""
     summary = json.loads(gzip.decompress((FIX / fixture).read_bytes()))
     proc = CFBPlayProcess(gameId=int(summary["header"]["id"]), join_participants=False)
     proc.espn_cfb_pbp(summary=summary)

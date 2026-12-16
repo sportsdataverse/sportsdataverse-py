@@ -455,6 +455,12 @@ def test_penalty_accepted_counts_each_team_penalty_once():
         (True, True, False, None, False),
         (False, False, False, "run for 3 yards", False),
         (None, False, False, "run for 3 yards", False),
+        # the feed lists the enforced foul again as the next row: counted there
+        (True, True, False, mixed, False),
+        (True, False, False, "PENALTY ORE Personal Foul (#72 I.Laloulu) 15 yards from WIS05 to WIS20", True),
+        # the next row is another foul
+        (True, True, False, mixed, True),
+        (True, False, False, "PENALTY ORE Holding (#72 I.Laloulu) 10 yards from WIS20 to WIS30", True),
     ]
     names = ["penalty_flag", "penalty_declined", "penalty_offset", "text", "counts"]
     frame = pl.DataFrame(rows, schema=names, orient="row")
