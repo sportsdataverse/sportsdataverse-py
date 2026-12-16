@@ -150,20 +150,8 @@ def _strength(rows: pl.DataFrame, schedule: pl.DataFrame, league_id: str, season
     )
 
 
-def _check_frames_agree(possessions: pl.DataFrame, schedule: pl.DataFrame, league_id: str, season_type: str) -> None:
-    """Raise unless both frames carry ``league_id``'s 10-digit text ``game_id``s, no possession is repeated, every
-    possession's game is in the schedule under the same season with a ``season_type`` (and, for the games being
-    rated, a final score), and the shot counts add up to the points.
-
-    The neutral-site list is keyed by the zero-padded id, so an id that lost its zeros would join and still drop
-    the neutral-site flag. All 61 released NBA and WNBA seasons pass.
-
-    ``points`` is a score delta and the rates are built from the made-shot counts. Over the 61 released NBA and
-    WNBA seasons they differ in one game, by one point (0020900216). Possessions built before the 2026-11-08
-    missed-free-throw fix (sportsdataverse-py #1123) count some misses as makes and run up to 9% over. The limit
-    is 0.1% of a season's points and 1% of a team's, never under 5: a handful of games is not rejected over a point,
-    and a team may drift a little between exports, but 1% is already about 1 point per 100 on its rating.
-    """
+def _check_game_ids(possessions: pl.DataFrame, schedule: pl.DataFrame, league_id: str) -> None:
+    """Raise unless both frames carry ``league_id``'s 10-digit text ``game_id``s."""
     if possessions.schema["game_id"] != schedule.schema["game_id"]:
         raise TypeError(
             f"nba_team_strength_from_frames: game_id is {possessions.schema['game_id']} in possessions but "
@@ -182,6 +170,23 @@ def _check_frames_agree(possessions: pl.DataFrame, schedule: pl.DataFrame, leagu
                 f"nba_team_strength_from_frames: {name} has game_id values that are not 10 digits starting with {league_id!r}, "
                 f"such as {bad[0]!r}; keep the leading zeros (0022400061) and pass the frames' own league_id"
             )
+
+
+def _check_frames_agree(possessions: pl.DataFrame, schedule: pl.DataFrame, league_id: str, season_type: str) -> None:
+    """Raise unless both frames carry ``league_id``'s 10-digit text ``game_id``s, no possession is repeated, every
+    possession's game is in the schedule under the same season with a ``season_type`` (and, for the games being
+    rated, a final score), and the shot counts add up to the points.
+
+    The neutral-site list is keyed by the zero-padded id, so an id that lost its zeros would join and still drop
+    the neutral-site flag. All 61 released NBA and WNBA seasons pass.
+
+    ``points`` is a score delta and the rates are built from the made-shot counts. Over the 61 released NBA and
+    WNBA seasons they differ in one game, by one point (0020900216). Possessions built before the 2026-11-08
+    missed-free-throw fix (sportsdataverse-py #1123) count some misses as makes and run up to 9% over. The limit
+    is 0.1% of a season's points and 1% of a team's, never under 5: a handful of games is not rejected over a point,
+    and a team may drift a little between exports, but 1% is already about 1 point per 100 on its rating.
+    """
+    _check_game_ids(possessions, schedule, league_id)
     missing = set(possessions.get_column("season").unique().to_list()) - set(
         schedule.get_column("season").unique().to_list()
     )
