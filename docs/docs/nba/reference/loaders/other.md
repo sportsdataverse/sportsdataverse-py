@@ -427,7 +427,7 @@ ESPN team depth charts, snapshotted daily: one row per (as_of_date, team, positi
 | `athlete_id` | Int64 | ESPN athlete id of the listed player. |
 | `athlete_display_name` | String | Player's full name as ESPN displays it. |
 | `athlete_short_name` | String | Player's abbreviated name as ESPN displays it (e.g. 'O. Okongwu'). |
-| `espn_timestamp` | String | ESPN's last-updated time of the team's depth chart at the snapshot, ISO 8601 UTC text. |
+| `espn_timestamp` | String | ESPN's payload timestamp at capture, ISO 8601 UTC text; the time ESPN served the chart, not when the chart was last edited. |
 
 ```python
 load_nba_depth_charts(seasons=2027)

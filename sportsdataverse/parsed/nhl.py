@@ -340,6 +340,7 @@ from sportsdataverse.nhl import load_ncaa_whockey_group_aliases as load_ncaa_who
 from sportsdataverse.nhl import load_ncaa_whockey_group_seasons as load_ncaa_whockey_group_seasons  # noqa: F401
 from sportsdataverse.nhl import load_ncaa_whockey_groups as load_ncaa_whockey_groups  # noqa: F401
 from sportsdataverse.nhl import load_ncaa_whockey_team_group_seasons as load_ncaa_whockey_team_group_seasons  # noqa: F401
+from sportsdataverse.nhl import load_nhl_depth_charts as load_nhl_depth_charts  # noqa: F401
 from sportsdataverse.nhl import load_nhl_game_info as load_nhl_game_info  # noqa: F401
 from sportsdataverse.nhl import load_nhl_game_rosters as load_nhl_game_rosters  # noqa: F401
 from sportsdataverse.nhl import load_nhl_games as load_nhl_games  # noqa: F401
@@ -638,6 +639,7 @@ __all__ = [
     "load_ncaa_whockey_group_seasons",
     "load_ncaa_whockey_groups",
     "load_ncaa_whockey_team_group_seasons",
+    "load_nhl_depth_charts",
     "load_nhl_game_info",
     "load_nhl_game_rosters",
     "load_nhl_games",

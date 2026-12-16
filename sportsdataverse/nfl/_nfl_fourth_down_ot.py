@@ -29,7 +29,7 @@ _OT_RECOVER = "recover"  # the deciding team gets the ball back on a new possess
 _OT_RUNOFF = 6.0
 
 
-def _add_ot_snap_columns(d: pd.DataFrame, *, fourth_downs_only: bool = False) -> None:
+def _add_ot_snap_columns(d: pd.DataFrame, *, fourth_downs_only: bool = False, what: str = "fourth down(s)") -> None:
     """Add the overtime model's inputs of each overtime snap to the prepared frame, in place.
 
     ``_ot`` flags the overtime rows (``qtr > 4``); only they get values. ``_ot_secs`` is the clock left in
@@ -39,9 +39,9 @@ def _add_ot_snap_columns(d: pd.DataFrame, *, fourth_downs_only: bool = False) ->
     column when the frame has one (the enrich path derives it on the full game), else from ``game_id``
     and ``drive`` (read as ``fixed_drive`` when both are present), as
     :func:`~sportsdataverse.nfl.ep_wp.calculate_win_probability` does. An overtime
-    row without a possession number can't be valued; its decision columns are NaN, with a warning.
-    ``fourth_downs_only``: the caller's overtime rows were all fourth downs, so a number derived from the
-    drives here misses the possessions between them; that warns too.
+    row without a possession number can't be valued; its decision columns are NaN, with a warning that names
+    the rows as ``what``. ``fourth_downs_only``: the caller's overtime rows were all fourth downs (or all
+    tries), so a number derived from the drives here misses the possessions between them; that warns too.
     """
     qtr = d["qtr"].to_numpy().astype(float)
     with np.errstate(invalid="ignore"):
@@ -70,7 +70,8 @@ def _add_ot_snap_columns(d: pd.DataFrame, *, fourth_downs_only: bool = False) ->
     d["_ot_phase"] = ot_phase
     if fourth_downs_only and "ot_possession" not in d and not np.isnan(phase).all():
         warnings.warn(
-            "Overtime possession numbers counted on the fourth downs alone miss the possessions between them; "
+            f"Overtime possession numbers counted on the {what.replace('(s)', 's')} alone miss the possessions between "
+            "them; "
             "add an ot_possession column numbered on the whole game (enrich_nfl_pbp does).",
             RuntimeWarning,
             stacklevel=3,
@@ -78,7 +79,7 @@ def _add_ot_snap_columns(d: pd.DataFrame, *, fourth_downs_only: bool = False) ->
     missing = int(np.isnan(phase).sum())
     if missing:
         warnings.warn(
-            f"Can't value {missing} overtime fourth down(s) without a possession number; add an ot_possession "
+            f"Can't value {missing} overtime {what} without a possession number; add an ot_possession "
             "column (1, 2 or 3 for later possessions) or game_id and drive. Their decision columns are NaN.",
             RuntimeWarning,
             stacklevel=3,
@@ -248,6 +249,64 @@ def _ot_branch_wp(d: pd.DataFrame, event: np.ndarray, yardline: np.ndarray, ydst
         out[idx] = np.fmax(kick, two)
 
     out[ok & (event == _OT_LOSS)] = 0.0
+    return out
+
+
+def _ot_try_values(d: pd.DataFrame) -> np.ndarray:
+    """Overtime WP of the scoring team once its try adds 0, 1 or 2 points: one ``(n, 3)`` row per touchdown.
+
+    ``d`` holds post-touchdown overtime states (``posteam`` scored, ``score_differential`` is its lead after the
+    six points) carrying the ``_ot_*`` columns (:func:`_add_ot_snap_columns`). Each column is nflfastR's overtime
+    model at the try (``ot_wp_states()``'s one and two point try rows, ``_ot_wp._ot_row_post_score``): a touchdown
+    that ends the game is worth 1 whatever the try does, a first-possession touchdown under the both-possess rule is
+    worth the other team's answer, and a second-possession touchdown that ties or leads by one sends the game on.
+    NaN where the state can't be valued (no possession number, no season, no clock).
+    """
+    n = len(d)
+    out = np.full((n, 3), np.nan)
+    if n == 0:
+        return out
+    team = d["posteam"].to_numpy()
+    lead = d["score_differential"].to_numpy().astype(float)
+    phase = d["_ot_phase"].to_numpy().astype(float)
+    x = _ot_wp._ot_sanitize(
+        {
+            "season": d["season"].to_numpy().astype(float),
+            "post": d["_ot_post"].to_numpy().astype(bool),
+            "spread": _ot_spread(team, d),
+            "secs": d["_ot_secs"].to_numpy().astype(float),
+            "d": lead,
+            "phase": np.where(np.isnan(phase), 1.0, phase),
+            "kind": np.full(n, "pat", dtype=object),
+            "yardline_100": np.full(n, 15.0),
+            "down": np.ones(n),
+            "ydstogo": np.ones(n),
+            "p_fg": np.full(n, np.nan),
+        },
+        use_spread=True,
+    )
+    tables = _ot_wp._tables()
+    ok = ~np.isnan(phase) & ~np.isnan(lead) & ~np.isnan(x.secs) & (x.di >= 0)
+    # overtime starts level, and a third or later possession starts level too: a touchdown there leads by exactly
+    # six. Any other lead means the possession number is wrong (numbered on part of the overtime), so it isn't valued
+    impossible = ok & (phase != 2) & (lead != 6)
+    if impossible.any():
+        warnings.warn(
+            f"{int(impossible.sum())} overtime row(s) on a possession other than the second don't lead by six after "
+            "the touchdown, as every try does: either the possession number is wrong (number them on the whole game, "
+            "an ot_possession column) or the rows are not post-touchdown states. Their columns are NaN.",
+            RuntimeWarning,
+            stacklevel=3,
+        )
+        ok &= ~impossible
+    for i in np.flatnonzero(ok):
+        q = tables.dp.get(x.key[i]) if x.key[i] is not None else None
+        if q is None:
+            continue
+        for k in range(3):
+            out[i, k] = _ot_wp._ot_row_post_score(
+                q, str(x.rule[i]), int(x.p[i]), lead[i] + k, float(x.secs[i]), float(x.s[i])
+            )
     return out
 
 

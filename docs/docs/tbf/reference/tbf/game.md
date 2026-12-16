@@ -15,7 +15,7 @@ toc_max_heading_level: 2
 
 ## tbf_game_header
 
-Game header of a finished game: teams, coaches, final score, officials, venue and the Genius LiveStats id.
+Deprecated, removed in 0.4.0. Game header of a finished game: teams, coaches, final score, officials, venue and the Genius LiveStats id.
 
 **Endpoint URL:** `GET https://miniappapi.tbf.org.tr/webapi-service/api/Match/mac-header`
 
@@ -77,7 +77,7 @@ tbf_game_header(match_id=346279)
 
 ## tbf_game_players
 
-Game roster from the header: every listed player of both sides (names and shirt numbers, no usable ids).
+Deprecated, removed in 0.4.0. Game roster from the header: every listed player of both sides (names and shirt numbers, no usable ids).
 
 **Endpoint URL:** `GET https://miniappapi.tbf.org.tr/webapi-service/api/Match/mac-header`
 
@@ -119,7 +119,7 @@ tbf_game_players(match_id=346279)
 
 ## tbf_game_leaders
 
-Game leaders of a finished game per statistic category (top five each).
+Deprecated, removed in 0.4.0. Game leaders of a finished game per statistic category (top five each).
 
 **Endpoint URL:** `GET https://miniappapi.tbf.org.tr/webapi-service/api/Match/mac-leader`
 

@@ -214,7 +214,7 @@ description: "sdv-py Women's college basketball: endpoint references, dataset lo
 - [`regress_shot_quality`](reference/additional/analytics#regress_shot_quality)
 - [`strength_of_schedule`](reference/additional/analytics#strength_of_schedule)
 - [`test_positional_aware_filter`](reference/additional/analytics#test_positional_aware_filter)
-- [`using_roster_pos`](reference/additional/analytics#using_roster_pos)
+- [`using_roster_pos`](reference/additional/analytics-2#using_roster_pos)
 - [`wbb_bracketology`](reference/additional/analytics-2#wbb_bracketology)
 - [`wbb_coach_careers`](reference/additional/analytics-2#wbb_coach_careers)
 - [`wbb_coach_seasons`](reference/additional/analytics-2#wbb_coach_seasons)

@@ -12,6 +12,7 @@ import pandas as pd  # noqa: F401
 import polars as pl  # noqa: F401
 
 from sportsdataverse.hockey.sihf.sihf_runtime import _get
+from sportsdataverse._deprecation import warn_deprecated
 from sportsdataverse.hockey.sihf.sihf_api_web_parsers import (
     parse_sihf_game_goalie_stats,
     parse_sihf_game_info,
@@ -762,7 +763,7 @@ def sihf_results(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Games of a league season: date, teams, score, per-period score, decision, status and game_id.
+    """Deprecated, removed in 0.4.0. Games of a league season: date, teams, score, per-period score, decision, status and game_id.
 
     Endpoint: ``GET https://data.sihf.ch/statistic/api/cms/table``
     Example URL: https://data.sihf.ch/statistic/api/cms/table?alias=results&searchQuery=1%2F%2F1&language=en&filterBy=Season%2CDate&filterQuery=2026%2F01.07.2025-30.06.2026
@@ -794,7 +795,16 @@ def sihf_results(
             * `SIHF`_ - the Swiss Ice Hockey Federation site whose statistics the API serves
 
         .. _SIHF: https://www.sihf.ch/
+
+    Notes:
+        * Deprecated: removed in 0.4.0. data.sihf.ch answers HTTP 403 'Public access to this API is not allowed. Write to support@sihf.ch for access.' for every route (/table and /gameoverview), probed 2026-12-15 from a residential IP for all 33 wrappers; SIHF publishes no open replacement.
     """
+    warn_deprecated(
+        "sihf_results",
+        replacement=None,
+        removed_in="0.4.0",
+        extra="data.sihf.ch answers HTTP 403 'Public access to this API is not allowed. Write to support@sihf.ch for access.' for every route (/table and /gameoverview), probed 2026-12-15 from a residential IP for all 33 wrappers; SIHF publishes no open replacement.",
+    )
     if language not in ("en", "de", "fr", "it"):
         raise ValueError(f"language must be one of ('en', 'de', 'fr', 'it'); got {language!r}")
     _caller_params = kwargs.pop("params", None) or {}
@@ -828,7 +838,7 @@ def sihf_standings(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """League table of a season (every game, or home / away games only): rank, games, points, regulation / overtime / shootout wins and losses, goals, streak.
+    """Deprecated, removed in 0.4.0. League table of a season (every game, or home / away games only): rank, games, points, regulation / overtime / shootout wins and losses, goals, streak.
 
     Endpoint: ``GET https://data.sihf.ch/statistic/api/cms/table``
     Example URL: https://data.sihf.ch/statistic/api/cms/table?alias=standing&searchQuery=1%2F%2F1&language=en&filterBy=Season%2CContentType&filterQuery=2026%2FAll
@@ -861,7 +871,16 @@ def sihf_standings(
             * `SIHF`_ - the Swiss Ice Hockey Federation site whose statistics the API serves
 
         .. _SIHF: https://www.sihf.ch/
+
+    Notes:
+        * Deprecated: removed in 0.4.0. data.sihf.ch answers HTTP 403 'Public access to this API is not allowed. Write to support@sihf.ch for access.' for every route (/table and /gameoverview), probed 2026-12-15 from a residential IP for all 33 wrappers; SIHF publishes no open replacement.
     """
+    warn_deprecated(
+        "sihf_standings",
+        replacement=None,
+        removed_in="0.4.0",
+        extra="data.sihf.ch answers HTTP 403 'Public access to this API is not allowed. Write to support@sihf.ch for access.' for every route (/table and /gameoverview), probed 2026-12-15 from a residential IP for all 33 wrappers; SIHF publishes no open replacement.",
+    )
     if venue not in ("All", "Home", "Away"):
         raise ValueError(f"venue must be one of ('All', 'Home', 'Away'); got {venue!r}")
     if language not in ("en", "de", "fr", "it"):
@@ -897,7 +916,7 @@ def sihf_player_stats(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Skater season totals: games, goals, assists, points, penalty minutes, plus-minus.
+    """Deprecated, removed in 0.4.0. Skater season totals: games, goals, assists, points, penalty minutes, plus-minus.
 
     Endpoint: ``GET https://data.sihf.ch/statistic/api/cms/table``
     Example URL: https://data.sihf.ch/statistic/api/cms/table?alias=player&searchQuery=1%2F%2F1&language=en&filterBy=Season&filterQuery=2026
@@ -929,7 +948,16 @@ def sihf_player_stats(
             * `SIHF`_ - the Swiss Ice Hockey Federation site whose statistics the API serves
 
         .. _SIHF: https://www.sihf.ch/
+
+    Notes:
+        * Deprecated: removed in 0.4.0. data.sihf.ch answers HTTP 403 'Public access to this API is not allowed. Write to support@sihf.ch for access.' for every route (/table and /gameoverview), probed 2026-12-15 from a residential IP for all 33 wrappers; SIHF publishes no open replacement.
     """
+    warn_deprecated(
+        "sihf_player_stats",
+        replacement=None,
+        removed_in="0.4.0",
+        extra="data.sihf.ch answers HTTP 403 'Public access to this API is not allowed. Write to support@sihf.ch for access.' for every route (/table and /gameoverview), probed 2026-12-15 from a residential IP for all 33 wrappers; SIHF publishes no open replacement.",
+    )
     if language not in ("en", "de", "fr", "it"):
         raise ValueError(f"language must be one of ('en', 'de', 'fr', 'it'); got {language!r}")
     _caller_params = kwargs.pop("params", None) or {}
@@ -962,7 +990,7 @@ def sihf_goalie_stats(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Goaltender season totals: games, starts, goals against, GAA, shots, saves, save percentage, ice time.
+    """Deprecated, removed in 0.4.0. Goaltender season totals: games, starts, goals against, GAA, shots, saves, save percentage, ice time.
 
     Endpoint: ``GET https://data.sihf.ch/statistic/api/cms/table``
     Example URL: https://data.sihf.ch/statistic/api/cms/table?alias=goalkeeper&searchQuery=1%2F%2F1&language=en&filterBy=Season&filterQuery=2026
@@ -994,7 +1022,16 @@ def sihf_goalie_stats(
             * `SIHF`_ - the Swiss Ice Hockey Federation site whose statistics the API serves
 
         .. _SIHF: https://www.sihf.ch/
+
+    Notes:
+        * Deprecated: removed in 0.4.0. data.sihf.ch answers HTTP 403 'Public access to this API is not allowed. Write to support@sihf.ch for access.' for every route (/table and /gameoverview), probed 2026-12-15 from a residential IP for all 33 wrappers; SIHF publishes no open replacement.
     """
+    warn_deprecated(
+        "sihf_goalie_stats",
+        replacement=None,
+        removed_in="0.4.0",
+        extra="data.sihf.ch answers HTTP 403 'Public access to this API is not allowed. Write to support@sihf.ch for access.' for every route (/table and /gameoverview), probed 2026-12-15 from a residential IP for all 33 wrappers; SIHF publishes no open replacement.",
+    )
     if language not in ("en", "de", "fr", "it"):
         raise ValueError(f"language must be one of ('en', 'de', 'fr', 'it'); got {language!r}")
     _caller_params = kwargs.pop("params", None) or {}
@@ -1027,7 +1064,7 @@ def sihf_phases(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Phases of a league season (regular season, play-in and playoff rounds, playout): the phase_id values the table wrappers take, with each phase's name and game count.
+    """Deprecated, removed in 0.4.0. Phases of a league season (regular season, play-in and playoff rounds, playout): the phase_id values the table wrappers take, with each phase's name and game count.
 
     Endpoint: ``GET https://data.sihf.ch/statistic/api/cms/table``
     Example URL: https://data.sihf.ch/statistic/api/cms/table?searchQuery=1%2F%2F1&alias=results&language=en&filterBy=Season%2CPhase%2CDate&filterQuery=2026%2F%2F01.07.2025-30.06.2026
@@ -1059,7 +1096,16 @@ def sihf_phases(
             * `SIHF`_ - the Swiss Ice Hockey Federation site whose statistics the API serves
 
         .. _SIHF: https://www.sihf.ch/
+
+    Notes:
+        * Deprecated: removed in 0.4.0. data.sihf.ch answers HTTP 403 'Public access to this API is not allowed. Write to support@sihf.ch for access.' for every route (/table and /gameoverview), probed 2026-12-15 from a residential IP for all 33 wrappers; SIHF publishes no open replacement.
     """
+    warn_deprecated(
+        "sihf_phases",
+        replacement=None,
+        removed_in="0.4.0",
+        extra="data.sihf.ch answers HTTP 403 'Public access to this API is not allowed. Write to support@sihf.ch for access.' for every route (/table and /gameoverview), probed 2026-12-15 from a residential IP for all 33 wrappers; SIHF publishes no open replacement.",
+    )
     if table not in ("results", "standing", "player", "goalkeeper"):
         raise ValueError(f"table must be one of ('results', 'standing', 'player', 'goalkeeper'); got {table!r}")
     if language not in ("en", "de", "fr", "it"):
@@ -1092,7 +1138,7 @@ def sihf_pbp(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Event timeline of one game: goals, penalties, goaltender changes, revoked goals and shootout attempts.
+    """Deprecated, removed in 0.4.0. Event timeline of one game: goals, penalties, goaltender changes, revoked goals and shootout attempts.
 
     Endpoint: ``GET https://data.sihf.ch/statistic/api/cms/gameoverview``
     Example URL: https://data.sihf.ch/statistic/api/cms/gameoverview?alias=gameDetail&searchQuery=20261105000325&language=en
@@ -1122,7 +1168,16 @@ def sihf_pbp(
             * `SIHF`_ - the Swiss Ice Hockey Federation site whose statistics the API serves
 
         .. _SIHF: https://www.sihf.ch/
+
+    Notes:
+        * Deprecated: removed in 0.4.0. data.sihf.ch answers HTTP 403 'Public access to this API is not allowed. Write to support@sihf.ch for access.' for every route (/table and /gameoverview), probed 2026-12-15 from a residential IP for all 33 wrappers; SIHF publishes no open replacement.
     """
+    warn_deprecated(
+        "sihf_pbp",
+        replacement=None,
+        removed_in="0.4.0",
+        extra="data.sihf.ch answers HTTP 403 'Public access to this API is not allowed. Write to support@sihf.ch for access.' for every route (/table and /gameoverview), probed 2026-12-15 from a residential IP for all 33 wrappers; SIHF publishes no open replacement.",
+    )
     if language not in ("en", "de", "fr", "it"):
         raise ValueError(f"language must be one of ('en', 'de', 'fr', 'it'); got {language!r}")
     _caller_params = kwargs.pop("params", None) or {}
@@ -1150,7 +1205,7 @@ def sihf_game_info(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Header of one game: league, phase, teams, final and per-period score and shots, venue, attendance, officials.
+    """Deprecated, removed in 0.4.0. Header of one game: league, phase, teams, final and per-period score and shots, venue, attendance, officials.
 
     Endpoint: ``GET https://data.sihf.ch/statistic/api/cms/gameoverview``
     Example URL: https://data.sihf.ch/statistic/api/cms/gameoverview?alias=gameDetail&searchQuery=20261105000325&language=en
@@ -1180,7 +1235,16 @@ def sihf_game_info(
             * `SIHF`_ - the Swiss Ice Hockey Federation site whose statistics the API serves
 
         .. _SIHF: https://www.sihf.ch/
+
+    Notes:
+        * Deprecated: removed in 0.4.0. data.sihf.ch answers HTTP 403 'Public access to this API is not allowed. Write to support@sihf.ch for access.' for every route (/table and /gameoverview), probed 2026-12-15 from a residential IP for all 33 wrappers; SIHF publishes no open replacement.
     """
+    warn_deprecated(
+        "sihf_game_info",
+        replacement=None,
+        removed_in="0.4.0",
+        extra="data.sihf.ch answers HTTP 403 'Public access to this API is not allowed. Write to support@sihf.ch for access.' for every route (/table and /gameoverview), probed 2026-12-15 from a residential IP for all 33 wrappers; SIHF publishes no open replacement.",
+    )
     if language not in ("en", "de", "fr", "it"):
         raise ValueError(f"language must be one of ('en', 'de', 'fr', 'it'); got {language!r}")
     _caller_params = kwargs.pop("params", None) or {}
@@ -1208,7 +1272,7 @@ def sihf_game_player_stats(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Skater box score of one game, both sides, with ice time and faceoffs.
+    """Deprecated, removed in 0.4.0. Skater box score of one game, both sides, with ice time and faceoffs.
 
     Endpoint: ``GET https://data.sihf.ch/statistic/api/cms/gameoverview``
     Example URL: https://data.sihf.ch/statistic/api/cms/gameoverview?alias=gameDetail&searchQuery=20261105000325&language=en
@@ -1238,7 +1302,16 @@ def sihf_game_player_stats(
             * `SIHF`_ - the Swiss Ice Hockey Federation site whose statistics the API serves
 
         .. _SIHF: https://www.sihf.ch/
+
+    Notes:
+        * Deprecated: removed in 0.4.0. data.sihf.ch answers HTTP 403 'Public access to this API is not allowed. Write to support@sihf.ch for access.' for every route (/table and /gameoverview), probed 2026-12-15 from a residential IP for all 33 wrappers; SIHF publishes no open replacement.
     """
+    warn_deprecated(
+        "sihf_game_player_stats",
+        replacement=None,
+        removed_in="0.4.0",
+        extra="data.sihf.ch answers HTTP 403 'Public access to this API is not allowed. Write to support@sihf.ch for access.' for every route (/table and /gameoverview), probed 2026-12-15 from a residential IP for all 33 wrappers; SIHF publishes no open replacement.",
+    )
     if language not in ("en", "de", "fr", "it"):
         raise ValueError(f"language must be one of ('en', 'de', 'fr', 'it'); got {language!r}")
     _caller_params = kwargs.pop("params", None) or {}
@@ -1268,7 +1341,7 @@ def sihf_game_goalie_stats(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Goaltender box score of one game, both sides.
+    """Deprecated, removed in 0.4.0. Goaltender box score of one game, both sides.
 
     Endpoint: ``GET https://data.sihf.ch/statistic/api/cms/gameoverview``
     Example URL: https://data.sihf.ch/statistic/api/cms/gameoverview?alias=gameDetail&searchQuery=20261105000325&language=en
@@ -1298,7 +1371,16 @@ def sihf_game_goalie_stats(
             * `SIHF`_ - the Swiss Ice Hockey Federation site whose statistics the API serves
 
         .. _SIHF: https://www.sihf.ch/
+
+    Notes:
+        * Deprecated: removed in 0.4.0. data.sihf.ch answers HTTP 403 'Public access to this API is not allowed. Write to support@sihf.ch for access.' for every route (/table and /gameoverview), probed 2026-12-15 from a residential IP for all 33 wrappers; SIHF publishes no open replacement.
     """
+    warn_deprecated(
+        "sihf_game_goalie_stats",
+        replacement=None,
+        removed_in="0.4.0",
+        extra="data.sihf.ch answers HTTP 403 'Public access to this API is not allowed. Write to support@sihf.ch for access.' for every route (/table and /gameoverview), probed 2026-12-15 from a residential IP for all 33 wrappers; SIHF publishes no open replacement.",
+    )
     if language not in ("en", "de", "fr", "it"):
         raise ValueError(f"language must be one of ('en', 'de', 'fr', 'it'); got {language!r}")
     _caller_params = kwargs.pop("params", None) or {}
@@ -1328,7 +1410,7 @@ def sihf_game_team_stats(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Team stats of one game: shots by period, faceoffs by zone, penalty minutes, power play and penalty kill.
+    """Deprecated, removed in 0.4.0. Team stats of one game: shots by period, faceoffs by zone, penalty minutes, power play and penalty kill.
 
     Endpoint: ``GET https://data.sihf.ch/statistic/api/cms/gameoverview``
     Example URL: https://data.sihf.ch/statistic/api/cms/gameoverview?alias=gameDetail&searchQuery=20261105000325&language=en
@@ -1358,7 +1440,16 @@ def sihf_game_team_stats(
             * `SIHF`_ - the Swiss Ice Hockey Federation site whose statistics the API serves
 
         .. _SIHF: https://www.sihf.ch/
+
+    Notes:
+        * Deprecated: removed in 0.4.0. data.sihf.ch answers HTTP 403 'Public access to this API is not allowed. Write to support@sihf.ch for access.' for every route (/table and /gameoverview), probed 2026-12-15 from a residential IP for all 33 wrappers; SIHF publishes no open replacement.
     """
+    warn_deprecated(
+        "sihf_game_team_stats",
+        replacement=None,
+        removed_in="0.4.0",
+        extra="data.sihf.ch answers HTTP 403 'Public access to this API is not allowed. Write to support@sihf.ch for access.' for every route (/table and /gameoverview), probed 2026-12-15 from a residential IP for all 33 wrappers; SIHF publishes no open replacement.",
+    )
     if language not in ("en", "de", "fr", "it"):
         raise ValueError(f"language must be one of ('en', 'de', 'fr', 'it'); got {language!r}")
     _caller_params = kwargs.pop("params", None) or {}
@@ -1388,7 +1479,7 @@ def sihf_game_lineups(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Lineups of one game by unit and slot, plus the absentees.
+    """Deprecated, removed in 0.4.0. Lineups of one game by unit and slot, plus the absentees.
 
     Endpoint: ``GET https://data.sihf.ch/statistic/api/cms/gameoverview``
     Example URL: https://data.sihf.ch/statistic/api/cms/gameoverview?alias=gameDetail&searchQuery=20261105000325&language=en
@@ -1418,7 +1509,16 @@ def sihf_game_lineups(
             * `SIHF`_ - the Swiss Ice Hockey Federation site whose statistics the API serves
 
         .. _SIHF: https://www.sihf.ch/
+
+    Notes:
+        * Deprecated: removed in 0.4.0. data.sihf.ch answers HTTP 403 'Public access to this API is not allowed. Write to support@sihf.ch for access.' for every route (/table and /gameoverview), probed 2026-12-15 from a residential IP for all 33 wrappers; SIHF publishes no open replacement.
     """
+    warn_deprecated(
+        "sihf_game_lineups",
+        replacement=None,
+        removed_in="0.4.0",
+        extra="data.sihf.ch answers HTTP 403 'Public access to this API is not allowed. Write to support@sihf.ch for access.' for every route (/table and /gameoverview), probed 2026-12-15 from a residential IP for all 33 wrappers; SIHF publishes no open replacement.",
+    )
     if language not in ("en", "de", "fr", "it"):
         raise ValueError(f"language must be one of ('en', 'de', 'fr', 'it'); got {language!r}")
     _caller_params = kwargs.pop("params", None) or {}
@@ -1448,7 +1548,7 @@ def sihf_team_goals(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Team goals for and against per season: totals and per game, even strength, power play and short-handed.
+    """Deprecated, removed in 0.4.0. Team goals for and against per season: totals and per game, even strength, power play and short-handed.
 
     Endpoint: ``GET https://data.sihf.ch/statistic/api/cms/table``
     Example URL: https://data.sihf.ch/statistic/api/cms/table?alias=teamGoal&searchQuery=1%2F%2F1&language=en&filterBy=Season&filterQuery=2026
@@ -1480,7 +1580,16 @@ def sihf_team_goals(
             * `SIHF`_ - the Swiss Ice Hockey Federation site whose statistics the API serves
 
         .. _SIHF: https://www.sihf.ch/
+
+    Notes:
+        * Deprecated: removed in 0.4.0. data.sihf.ch answers HTTP 403 'Public access to this API is not allowed. Write to support@sihf.ch for access.' for every route (/table and /gameoverview), probed 2026-12-15 from a residential IP for all 33 wrappers; SIHF publishes no open replacement.
     """
+    warn_deprecated(
+        "sihf_team_goals",
+        replacement=None,
+        removed_in="0.4.0",
+        extra="data.sihf.ch answers HTTP 403 'Public access to this API is not allowed. Write to support@sihf.ch for access.' for every route (/table and /gameoverview), probed 2026-12-15 from a residential IP for all 33 wrappers; SIHF publishes no open replacement.",
+    )
     if language not in ("en", "de", "fr", "it"):
         raise ValueError(f"language must be one of ('en', 'de', 'fr', 'it'); got {language!r}")
     _caller_params = kwargs.pop("params", None) or {}
@@ -1513,7 +1622,7 @@ def sihf_team_goals_by_position(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Team goals by scorer: forwards, defensemen and import players (totals and shares), plus shootout-winning goals for and against.
+    """Deprecated, removed in 0.4.0. Team goals by scorer: forwards, defensemen and import players (totals and shares), plus shootout-winning goals for and against.
 
     Endpoint: ``GET https://data.sihf.ch/statistic/api/cms/table``
     Example URL: https://data.sihf.ch/statistic/api/cms/table?alias=teamGoalPosNation&searchQuery=1%2F%2F1&language=en&filterBy=Season&filterQuery=2026
@@ -1545,7 +1654,16 @@ def sihf_team_goals_by_position(
             * `SIHF`_ - the Swiss Ice Hockey Federation site whose statistics the API serves
 
         .. _SIHF: https://www.sihf.ch/
+
+    Notes:
+        * Deprecated: removed in 0.4.0. data.sihf.ch answers HTTP 403 'Public access to this API is not allowed. Write to support@sihf.ch for access.' for every route (/table and /gameoverview), probed 2026-12-15 from a residential IP for all 33 wrappers; SIHF publishes no open replacement.
     """
+    warn_deprecated(
+        "sihf_team_goals_by_position",
+        replacement=None,
+        removed_in="0.4.0",
+        extra="data.sihf.ch answers HTTP 403 'Public access to this API is not allowed. Write to support@sihf.ch for access.' for every route (/table and /gameoverview), probed 2026-12-15 from a residential IP for all 33 wrappers; SIHF publishes no open replacement.",
+    )
     if language not in ("en", "de", "fr", "it"):
         raise ValueError(f"language must be one of ('en', 'de', 'fr', 'it'); got {language!r}")
     _caller_params = kwargs.pop("params", None) or {}
@@ -1580,7 +1698,7 @@ def sihf_team_shots(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Team shots per season: on goal (total, slot, shooting percentage), missed, post, blocked, and shots against, with per-game rates.
+    """Deprecated, removed in 0.4.0. Team shots per season: on goal (total, slot, shooting percentage), missed, post, blocked, and shots against, with per-game rates.
 
     Endpoint: ``GET https://data.sihf.ch/statistic/api/cms/table``
     Example URL: https://data.sihf.ch/statistic/api/cms/table?alias=teamShotDetail&searchQuery=1%2F%2F1&language=en&filterBy=Season&filterQuery=2026
@@ -1612,7 +1730,16 @@ def sihf_team_shots(
             * `SIHF`_ - the Swiss Ice Hockey Federation site whose statistics the API serves
 
         .. _SIHF: https://www.sihf.ch/
+
+    Notes:
+        * Deprecated: removed in 0.4.0. data.sihf.ch answers HTTP 403 'Public access to this API is not allowed. Write to support@sihf.ch for access.' for every route (/table and /gameoverview), probed 2026-12-15 from a residential IP for all 33 wrappers; SIHF publishes no open replacement.
     """
+    warn_deprecated(
+        "sihf_team_shots",
+        replacement=None,
+        removed_in="0.4.0",
+        extra="data.sihf.ch answers HTTP 403 'Public access to this API is not allowed. Write to support@sihf.ch for access.' for every route (/table and /gameoverview), probed 2026-12-15 from a residential IP for all 33 wrappers; SIHF publishes no open replacement.",
+    )
     if language not in ("en", "de", "fr", "it"):
         raise ValueError(f"language must be one of ('en', 'de', 'fr', 'it'); got {language!r}")
     _caller_params = kwargs.pop("params", None) or {}
@@ -1645,7 +1772,7 @@ def sihf_team_power_play(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Team power play per season: opportunities, goals, conversion percentage, power-play time, and short-handed goals against.
+    """Deprecated, removed in 0.4.0. Team power play per season: opportunities, goals, conversion percentage, power-play time, and short-handed goals against.
 
     Endpoint: ``GET https://data.sihf.ch/statistic/api/cms/table``
     Example URL: https://data.sihf.ch/statistic/api/cms/table?alias=teamPp&searchQuery=1%2F%2F1&language=en&filterBy=Season&filterQuery=2026
@@ -1677,7 +1804,16 @@ def sihf_team_power_play(
             * `SIHF`_ - the Swiss Ice Hockey Federation site whose statistics the API serves
 
         .. _SIHF: https://www.sihf.ch/
+
+    Notes:
+        * Deprecated: removed in 0.4.0. data.sihf.ch answers HTTP 403 'Public access to this API is not allowed. Write to support@sihf.ch for access.' for every route (/table and /gameoverview), probed 2026-12-15 from a residential IP for all 33 wrappers; SIHF publishes no open replacement.
     """
+    warn_deprecated(
+        "sihf_team_power_play",
+        replacement=None,
+        removed_in="0.4.0",
+        extra="data.sihf.ch answers HTTP 403 'Public access to this API is not allowed. Write to support@sihf.ch for access.' for every route (/table and /gameoverview), probed 2026-12-15 from a residential IP for all 33 wrappers; SIHF publishes no open replacement.",
+    )
     if language not in ("en", "de", "fr", "it"):
         raise ValueError(f"language must be one of ('en', 'de', 'fr', 'it'); got {language!r}")
     _caller_params = kwargs.pop("params", None) or {}
@@ -1710,7 +1846,7 @@ def sihf_team_penalty_kill(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Team penalty kill per season: times short-handed, goals against, kill percentage, penalty-kill time, and short-handed goals for.
+    """Deprecated, removed in 0.4.0. Team penalty kill per season: times short-handed, goals against, kill percentage, penalty-kill time, and short-handed goals for.
 
     Endpoint: ``GET https://data.sihf.ch/statistic/api/cms/table``
     Example URL: https://data.sihf.ch/statistic/api/cms/table?alias=teamPk&searchQuery=1%2F%2F1&language=en&filterBy=Season&filterQuery=2026
@@ -1742,7 +1878,16 @@ def sihf_team_penalty_kill(
             * `SIHF`_ - the Swiss Ice Hockey Federation site whose statistics the API serves
 
         .. _SIHF: https://www.sihf.ch/
+
+    Notes:
+        * Deprecated: removed in 0.4.0. data.sihf.ch answers HTTP 403 'Public access to this API is not allowed. Write to support@sihf.ch for access.' for every route (/table and /gameoverview), probed 2026-12-15 from a residential IP for all 33 wrappers; SIHF publishes no open replacement.
     """
+    warn_deprecated(
+        "sihf_team_penalty_kill",
+        replacement=None,
+        removed_in="0.4.0",
+        extra="data.sihf.ch answers HTTP 403 'Public access to this API is not allowed. Write to support@sihf.ch for access.' for every route (/table and /gameoverview), probed 2026-12-15 from a residential IP for all 33 wrappers; SIHF publishes no open replacement.",
+    )
     if language not in ("en", "de", "fr", "it"):
         raise ValueError(f"language must be one of ('en', 'de', 'fr', 'it'); got {language!r}")
     _caller_params = kwargs.pop("params", None) or {}
@@ -1775,7 +1920,7 @@ def sihf_team_penalties(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Team penalties per season: 2-, 5- and 10-minute penalties, game misconducts, match penalties and penalty minutes.
+    """Deprecated, removed in 0.4.0. Team penalties per season: 2-, 5- and 10-minute penalties, game misconducts, match penalties and penalty minutes.
 
     Endpoint: ``GET https://data.sihf.ch/statistic/api/cms/table``
     Example URL: https://data.sihf.ch/statistic/api/cms/table?alias=teamFoul&searchQuery=1%2F%2F1&language=en&filterBy=Season&filterQuery=2026
@@ -1807,7 +1952,16 @@ def sihf_team_penalties(
             * `SIHF`_ - the Swiss Ice Hockey Federation site whose statistics the API serves
 
         .. _SIHF: https://www.sihf.ch/
+
+    Notes:
+        * Deprecated: removed in 0.4.0. data.sihf.ch answers HTTP 403 'Public access to this API is not allowed. Write to support@sihf.ch for access.' for every route (/table and /gameoverview), probed 2026-12-15 from a residential IP for all 33 wrappers; SIHF publishes no open replacement.
     """
+    warn_deprecated(
+        "sihf_team_penalties",
+        replacement=None,
+        removed_in="0.4.0",
+        extra="data.sihf.ch answers HTTP 403 'Public access to this API is not allowed. Write to support@sihf.ch for access.' for every route (/table and /gameoverview), probed 2026-12-15 from a residential IP for all 33 wrappers; SIHF publishes no open replacement.",
+    )
     if language not in ("en", "de", "fr", "it"):
         raise ValueError(f"language must be one of ('en', 'de', 'fr', 'it'); got {language!r}")
     _caller_params = kwargs.pop("params", None) or {}
@@ -1840,7 +1994,7 @@ def sihf_team_shootouts(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Team shootouts per season: shootout wins and losses, attempts, goals and percentage, and attempts, goals against and saves.
+    """Deprecated, removed in 0.4.0. Team shootouts per season: shootout wins and losses, attempts, goals and percentage, and attempts, goals against and saves.
 
     Endpoint: ``GET https://data.sihf.ch/statistic/api/cms/table``
     Example URL: https://data.sihf.ch/statistic/api/cms/table?alias=teamShootout&searchQuery=1%2F%2F1&language=en&filterBy=Season&filterQuery=2026
@@ -1872,7 +2026,16 @@ def sihf_team_shootouts(
             * `SIHF`_ - the Swiss Ice Hockey Federation site whose statistics the API serves
 
         .. _SIHF: https://www.sihf.ch/
+
+    Notes:
+        * Deprecated: removed in 0.4.0. data.sihf.ch answers HTTP 403 'Public access to this API is not allowed. Write to support@sihf.ch for access.' for every route (/table and /gameoverview), probed 2026-12-15 from a residential IP for all 33 wrappers; SIHF publishes no open replacement.
     """
+    warn_deprecated(
+        "sihf_team_shootouts",
+        replacement=None,
+        removed_in="0.4.0",
+        extra="data.sihf.ch answers HTTP 403 'Public access to this API is not allowed. Write to support@sihf.ch for access.' for every route (/table and /gameoverview), probed 2026-12-15 from a residential IP for all 33 wrappers; SIHF publishes no open replacement.",
+    )
     if language not in ("en", "de", "fr", "it"):
         raise ValueError(f"language must be one of ('en', 'de', 'fr', 'it'); got {language!r}")
     _caller_params = kwargs.pop("params", None) or {}
@@ -1905,7 +2068,7 @@ def sihf_team_faceoffs(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Team faceoffs per season: taken, won, lost, per game, and win percentage overall and by zone.
+    """Deprecated, removed in 0.4.0. Team faceoffs per season: taken, won, lost, per game, and win percentage overall and by zone.
 
     Endpoint: ``GET https://data.sihf.ch/statistic/api/cms/table``
     Example URL: https://data.sihf.ch/statistic/api/cms/table?alias=teamFaceoff&searchQuery=1%2F%2F1&language=en&filterBy=Season&filterQuery=2026
@@ -1937,7 +2100,16 @@ def sihf_team_faceoffs(
             * `SIHF`_ - the Swiss Ice Hockey Federation site whose statistics the API serves
 
         .. _SIHF: https://www.sihf.ch/
+
+    Notes:
+        * Deprecated: removed in 0.4.0. data.sihf.ch answers HTTP 403 'Public access to this API is not allowed. Write to support@sihf.ch for access.' for every route (/table and /gameoverview), probed 2026-12-15 from a residential IP for all 33 wrappers; SIHF publishes no open replacement.
     """
+    warn_deprecated(
+        "sihf_team_faceoffs",
+        replacement=None,
+        removed_in="0.4.0",
+        extra="data.sihf.ch answers HTTP 403 'Public access to this API is not allowed. Write to support@sihf.ch for access.' for every route (/table and /gameoverview), probed 2026-12-15 from a residential IP for all 33 wrappers; SIHF publishes no open replacement.",
+    )
     if language not in ("en", "de", "fr", "it"):
         raise ValueError(f"language must be one of ('en', 'de', 'fr', 'it'); got {language!r}")
     _caller_params = kwargs.pop("params", None) or {}
@@ -1970,7 +2142,7 @@ def sihf_team_faceoffs_by_zone(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Team faceoffs by zone (offensive, neutral, defensive) per season: taken, won, lost and win percentage.
+    """Deprecated, removed in 0.4.0. Team faceoffs by zone (offensive, neutral, defensive) per season: taken, won, lost and win percentage.
 
     Endpoint: ``GET https://data.sihf.ch/statistic/api/cms/table``
     Example URL: https://data.sihf.ch/statistic/api/cms/table?alias=teamFaceoffZone&searchQuery=1%2F%2F1&language=en&filterBy=Season&filterQuery=2026
@@ -2002,7 +2174,16 @@ def sihf_team_faceoffs_by_zone(
             * `SIHF`_ - the Swiss Ice Hockey Federation site whose statistics the API serves
 
         .. _SIHF: https://www.sihf.ch/
+
+    Notes:
+        * Deprecated: removed in 0.4.0. data.sihf.ch answers HTTP 403 'Public access to this API is not allowed. Write to support@sihf.ch for access.' for every route (/table and /gameoverview), probed 2026-12-15 from a residential IP for all 33 wrappers; SIHF publishes no open replacement.
     """
+    warn_deprecated(
+        "sihf_team_faceoffs_by_zone",
+        replacement=None,
+        removed_in="0.4.0",
+        extra="data.sihf.ch answers HTTP 403 'Public access to this API is not allowed. Write to support@sihf.ch for access.' for every route (/table and /gameoverview), probed 2026-12-15 from a residential IP for all 33 wrappers; SIHF publishes no open replacement.",
+    )
     if language not in ("en", "de", "fr", "it"):
         raise ValueError(f"language must be one of ('en', 'de', 'fr', 'it'); got {language!r}")
     _caller_params = kwargs.pop("params", None) or {}
@@ -2037,7 +2218,7 @@ def sihf_team_faceoffs_by_zone_per_game(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Team faceoffs by zone (offensive, neutral, defensive) per game: taken, won and lost.
+    """Deprecated, removed in 0.4.0. Team faceoffs by zone (offensive, neutral, defensive) per game: taken, won and lost.
 
     Endpoint: ``GET https://data.sihf.ch/statistic/api/cms/table``
     Example URL: https://data.sihf.ch/statistic/api/cms/table?alias=teamFaceoffZoneGame&searchQuery=1%2F%2F1&language=en&filterBy=Season&filterQuery=2026
@@ -2069,7 +2250,16 @@ def sihf_team_faceoffs_by_zone_per_game(
             * `SIHF`_ - the Swiss Ice Hockey Federation site whose statistics the API serves
 
         .. _SIHF: https://www.sihf.ch/
+
+    Notes:
+        * Deprecated: removed in 0.4.0. data.sihf.ch answers HTTP 403 'Public access to this API is not allowed. Write to support@sihf.ch for access.' for every route (/table and /gameoverview), probed 2026-12-15 from a residential IP for all 33 wrappers; SIHF publishes no open replacement.
     """
+    warn_deprecated(
+        "sihf_team_faceoffs_by_zone_per_game",
+        replacement=None,
+        removed_in="0.4.0",
+        extra="data.sihf.ch answers HTTP 403 'Public access to this API is not allowed. Write to support@sihf.ch for access.' for every route (/table and /gameoverview), probed 2026-12-15 from a residential IP for all 33 wrappers; SIHF publishes no open replacement.",
+    )
     if language not in ("en", "de", "fr", "it"):
         raise ValueError(f"language must be one of ('en', 'de', 'fr', 'it'); got {language!r}")
     _caller_params = kwargs.pop("params", None) or {}
@@ -2104,7 +2294,7 @@ def sihf_team_attendance(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Team home attendance per season: home games, total and average spectators, average arena capacity and utilization.
+    """Deprecated, removed in 0.4.0. Team home attendance per season: home games, total and average spectators, average arena capacity and utilization.
 
     Endpoint: ``GET https://data.sihf.ch/statistic/api/cms/table``
     Example URL: https://data.sihf.ch/statistic/api/cms/table?alias=teamSpectator&searchQuery=1%2F%2F1&language=en&filterBy=Season&filterQuery=2026
@@ -2136,7 +2326,16 @@ def sihf_team_attendance(
             * `SIHF`_ - the Swiss Ice Hockey Federation site whose statistics the API serves
 
         .. _SIHF: https://www.sihf.ch/
+
+    Notes:
+        * Deprecated: removed in 0.4.0. data.sihf.ch answers HTTP 403 'Public access to this API is not allowed. Write to support@sihf.ch for access.' for every route (/table and /gameoverview), probed 2026-12-15 from a residential IP for all 33 wrappers; SIHF publishes no open replacement.
     """
+    warn_deprecated(
+        "sihf_team_attendance",
+        replacement=None,
+        removed_in="0.4.0",
+        extra="data.sihf.ch answers HTTP 403 'Public access to this API is not allowed. Write to support@sihf.ch for access.' for every route (/table and /gameoverview), probed 2026-12-15 from a residential IP for all 33 wrappers; SIHF publishes no open replacement.",
+    )
     if language not in ("en", "de", "fr", "it"):
         raise ValueError(f"language must be one of ('en', 'de', 'fr', 'it'); got {language!r}")
     _caller_params = kwargs.pop("params", None) or {}
@@ -2169,7 +2368,7 @@ def sihf_player_goals_assists(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Skater goals and assists by situation: even strength, power play, short-handed, game-winning and overtime goals, hat tricks.
+    """Deprecated, removed in 0.4.0. Skater goals and assists by situation: even strength, power play, short-handed, game-winning and overtime goals, hat tricks.
 
     Endpoint: ``GET https://data.sihf.ch/statistic/api/cms/table``
     Example URL: https://data.sihf.ch/statistic/api/cms/table?alias=playerGoalAssist&searchQuery=1%2F%2F1&language=en&filterBy=Season&filterQuery=2026
@@ -2201,7 +2400,16 @@ def sihf_player_goals_assists(
             * `SIHF`_ - the Swiss Ice Hockey Federation site whose statistics the API serves
 
         .. _SIHF: https://www.sihf.ch/
+
+    Notes:
+        * Deprecated: removed in 0.4.0. data.sihf.ch answers HTTP 403 'Public access to this API is not allowed. Write to support@sihf.ch for access.' for every route (/table and /gameoverview), probed 2026-12-15 from a residential IP for all 33 wrappers; SIHF publishes no open replacement.
     """
+    warn_deprecated(
+        "sihf_player_goals_assists",
+        replacement=None,
+        removed_in="0.4.0",
+        extra="data.sihf.ch answers HTTP 403 'Public access to this API is not allowed. Write to support@sihf.ch for access.' for every route (/table and /gameoverview), probed 2026-12-15 from a residential IP for all 33 wrappers; SIHF publishes no open replacement.",
+    )
     if language not in ("en", "de", "fr", "it"):
         raise ValueError(f"language must be one of ('en', 'de', 'fr', 'it'); got {language!r}")
     _caller_params = kwargs.pop("params", None) or {}
@@ -2234,7 +2442,7 @@ def sihf_player_shots(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Skater shots: on goal (total, slot, shooting percentage), missed, post and blocked, with per-game rates.
+    """Deprecated, removed in 0.4.0. Skater shots: on goal (total, slot, shooting percentage), missed, post and blocked, with per-game rates.
 
     Endpoint: ``GET https://data.sihf.ch/statistic/api/cms/table``
     Example URL: https://data.sihf.ch/statistic/api/cms/table?alias=playerShotDetail&searchQuery=1%2F%2F1&language=en&filterBy=Season&filterQuery=2026
@@ -2266,7 +2474,16 @@ def sihf_player_shots(
             * `SIHF`_ - the Swiss Ice Hockey Federation site whose statistics the API serves
 
         .. _SIHF: https://www.sihf.ch/
+
+    Notes:
+        * Deprecated: removed in 0.4.0. data.sihf.ch answers HTTP 403 'Public access to this API is not allowed. Write to support@sihf.ch for access.' for every route (/table and /gameoverview), probed 2026-12-15 from a residential IP for all 33 wrappers; SIHF publishes no open replacement.
     """
+    warn_deprecated(
+        "sihf_player_shots",
+        replacement=None,
+        removed_in="0.4.0",
+        extra="data.sihf.ch answers HTTP 403 'Public access to this API is not allowed. Write to support@sihf.ch for access.' for every route (/table and /gameoverview), probed 2026-12-15 from a residential IP for all 33 wrappers; SIHF publishes no open replacement.",
+    )
     if language not in ("en", "de", "fr", "it"):
         raise ValueError(f"language must be one of ('en', 'de', 'fr', 'it'); got {language!r}")
     _caller_params = kwargs.pop("params", None) or {}
@@ -2299,7 +2516,7 @@ def sihf_player_penalties(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Skater penalties: penalty minutes, 2-, 5- and 10-minute penalties, game misconducts and match penalties.
+    """Deprecated, removed in 0.4.0. Skater penalties: penalty minutes, 2-, 5- and 10-minute penalties, game misconducts and match penalties.
 
     Endpoint: ``GET https://data.sihf.ch/statistic/api/cms/table``
     Example URL: https://data.sihf.ch/statistic/api/cms/table?alias=playerFoul&searchQuery=1%2F%2F1&language=en&filterBy=Season&filterQuery=2026
@@ -2331,7 +2548,16 @@ def sihf_player_penalties(
             * `SIHF`_ - the Swiss Ice Hockey Federation site whose statistics the API serves
 
         .. _SIHF: https://www.sihf.ch/
+
+    Notes:
+        * Deprecated: removed in 0.4.0. data.sihf.ch answers HTTP 403 'Public access to this API is not allowed. Write to support@sihf.ch for access.' for every route (/table and /gameoverview), probed 2026-12-15 from a residential IP for all 33 wrappers; SIHF publishes no open replacement.
     """
+    warn_deprecated(
+        "sihf_player_penalties",
+        replacement=None,
+        removed_in="0.4.0",
+        extra="data.sihf.ch answers HTTP 403 'Public access to this API is not allowed. Write to support@sihf.ch for access.' for every route (/table and /gameoverview), probed 2026-12-15 from a residential IP for all 33 wrappers; SIHF publishes no open replacement.",
+    )
     if language not in ("en", "de", "fr", "it"):
         raise ValueError(f"language must be one of ('en', 'de', 'fr', 'it'); got {language!r}")
     _caller_params = kwargs.pop("params", None) or {}
@@ -2364,7 +2590,7 @@ def sihf_player_shootouts(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Skater shootouts: attempts, goals, misses, percentage and shootout-winning goals.
+    """Deprecated, removed in 0.4.0. Skater shootouts: attempts, goals, misses, percentage and shootout-winning goals.
 
     Endpoint: ``GET https://data.sihf.ch/statistic/api/cms/table``
     Example URL: https://data.sihf.ch/statistic/api/cms/table?alias=playerShootout&searchQuery=1%2F%2F1&language=en&filterBy=Season&filterQuery=2026
@@ -2396,7 +2622,16 @@ def sihf_player_shootouts(
             * `SIHF`_ - the Swiss Ice Hockey Federation site whose statistics the API serves
 
         .. _SIHF: https://www.sihf.ch/
+
+    Notes:
+        * Deprecated: removed in 0.4.0. data.sihf.ch answers HTTP 403 'Public access to this API is not allowed. Write to support@sihf.ch for access.' for every route (/table and /gameoverview), probed 2026-12-15 from a residential IP for all 33 wrappers; SIHF publishes no open replacement.
     """
+    warn_deprecated(
+        "sihf_player_shootouts",
+        replacement=None,
+        removed_in="0.4.0",
+        extra="data.sihf.ch answers HTTP 403 'Public access to this API is not allowed. Write to support@sihf.ch for access.' for every route (/table and /gameoverview), probed 2026-12-15 from a residential IP for all 33 wrappers; SIHF publishes no open replacement.",
+    )
     if language not in ("en", "de", "fr", "it"):
         raise ValueError(f"language must be one of ('en', 'de', 'fr', 'it'); got {language!r}")
     _caller_params = kwargs.pop("params", None) or {}
@@ -2429,7 +2664,7 @@ def sihf_player_faceoffs(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Skater faceoffs: taken, won, lost, per game, and win percentage overall and by zone.
+    """Deprecated, removed in 0.4.0. Skater faceoffs: taken, won, lost, per game, and win percentage overall and by zone.
 
     Endpoint: ``GET https://data.sihf.ch/statistic/api/cms/table``
     Example URL: https://data.sihf.ch/statistic/api/cms/table?alias=playerFaceoff&searchQuery=1%2F%2F1&language=en&filterBy=Season&filterQuery=2026
@@ -2461,7 +2696,16 @@ def sihf_player_faceoffs(
             * `SIHF`_ - the Swiss Ice Hockey Federation site whose statistics the API serves
 
         .. _SIHF: https://www.sihf.ch/
+
+    Notes:
+        * Deprecated: removed in 0.4.0. data.sihf.ch answers HTTP 403 'Public access to this API is not allowed. Write to support@sihf.ch for access.' for every route (/table and /gameoverview), probed 2026-12-15 from a residential IP for all 33 wrappers; SIHF publishes no open replacement.
     """
+    warn_deprecated(
+        "sihf_player_faceoffs",
+        replacement=None,
+        removed_in="0.4.0",
+        extra="data.sihf.ch answers HTTP 403 'Public access to this API is not allowed. Write to support@sihf.ch for access.' for every route (/table and /gameoverview), probed 2026-12-15 from a residential IP for all 33 wrappers; SIHF publishes no open replacement.",
+    )
     if language not in ("en", "de", "fr", "it"):
         raise ValueError(f"language must be one of ('en', 'de', 'fr', 'it'); got {language!r}")
     _caller_params = kwargs.pop("params", None) or {}
@@ -2494,7 +2738,7 @@ def sihf_player_faceoffs_by_zone(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Skater faceoffs by zone (offensive, neutral, defensive): taken, won, lost and win percentage.
+    """Deprecated, removed in 0.4.0. Skater faceoffs by zone (offensive, neutral, defensive): taken, won, lost and win percentage.
 
     Endpoint: ``GET https://data.sihf.ch/statistic/api/cms/table``
     Example URL: https://data.sihf.ch/statistic/api/cms/table?alias=playerFaceoffZone&searchQuery=1%2F%2F1&language=en&filterBy=Season&filterQuery=2026
@@ -2526,7 +2770,16 @@ def sihf_player_faceoffs_by_zone(
             * `SIHF`_ - the Swiss Ice Hockey Federation site whose statistics the API serves
 
         .. _SIHF: https://www.sihf.ch/
+
+    Notes:
+        * Deprecated: removed in 0.4.0. data.sihf.ch answers HTTP 403 'Public access to this API is not allowed. Write to support@sihf.ch for access.' for every route (/table and /gameoverview), probed 2026-12-15 from a residential IP for all 33 wrappers; SIHF publishes no open replacement.
     """
+    warn_deprecated(
+        "sihf_player_faceoffs_by_zone",
+        replacement=None,
+        removed_in="0.4.0",
+        extra="data.sihf.ch answers HTTP 403 'Public access to this API is not allowed. Write to support@sihf.ch for access.' for every route (/table and /gameoverview), probed 2026-12-15 from a residential IP for all 33 wrappers; SIHF publishes no open replacement.",
+    )
     if language not in ("en", "de", "fr", "it"):
         raise ValueError(f"language must be one of ('en', 'de', 'fr', 'it'); got {language!r}")
     _caller_params = kwargs.pop("params", None) or {}
@@ -2561,7 +2814,7 @@ def sihf_player_faceoffs_by_zone_per_game(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Skater faceoffs by zone (offensive, neutral, defensive) per game: taken, won and lost.
+    """Deprecated, removed in 0.4.0. Skater faceoffs by zone (offensive, neutral, defensive) per game: taken, won and lost.
 
     Endpoint: ``GET https://data.sihf.ch/statistic/api/cms/table``
     Example URL: https://data.sihf.ch/statistic/api/cms/table?alias=playerFaceoffZoneGame&searchQuery=1%2F%2F1&language=en&filterBy=Season&filterQuery=2026
@@ -2593,7 +2846,16 @@ def sihf_player_faceoffs_by_zone_per_game(
             * `SIHF`_ - the Swiss Ice Hockey Federation site whose statistics the API serves
 
         .. _SIHF: https://www.sihf.ch/
+
+    Notes:
+        * Deprecated: removed in 0.4.0. data.sihf.ch answers HTTP 403 'Public access to this API is not allowed. Write to support@sihf.ch for access.' for every route (/table and /gameoverview), probed 2026-12-15 from a residential IP for all 33 wrappers; SIHF publishes no open replacement.
     """
+    warn_deprecated(
+        "sihf_player_faceoffs_by_zone_per_game",
+        replacement=None,
+        removed_in="0.4.0",
+        extra="data.sihf.ch answers HTTP 403 'Public access to this API is not allowed. Write to support@sihf.ch for access.' for every route (/table and /gameoverview), probed 2026-12-15 from a residential IP for all 33 wrappers; SIHF publishes no open replacement.",
+    )
     if language not in ("en", "de", "fr", "it"):
         raise ValueError(f"language must be one of ('en', 'de', 'fr', 'it'); got {language!r}")
     _caller_params = kwargs.pop("params", None) or {}
@@ -2628,7 +2890,7 @@ def sihf_player_time_on_ice(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Skater ice time by situation (even strength, power play, penalty kill), totals and per game, plus shifts.
+    """Deprecated, removed in 0.4.0. Skater ice time by situation (even strength, power play, penalty kill), totals and per game, plus shifts.
 
     Endpoint: ``GET https://data.sihf.ch/statistic/api/cms/table``
     Example URL: https://data.sihf.ch/statistic/api/cms/table?alias=playerTimeOnIce&searchQuery=1%2F%2F1&language=en&filterBy=Season&filterQuery=2026
@@ -2660,7 +2922,16 @@ def sihf_player_time_on_ice(
             * `SIHF`_ - the Swiss Ice Hockey Federation site whose statistics the API serves
 
         .. _SIHF: https://www.sihf.ch/
+
+    Notes:
+        * Deprecated: removed in 0.4.0. data.sihf.ch answers HTTP 403 'Public access to this API is not allowed. Write to support@sihf.ch for access.' for every route (/table and /gameoverview), probed 2026-12-15 from a residential IP for all 33 wrappers; SIHF publishes no open replacement.
     """
+    warn_deprecated(
+        "sihf_player_time_on_ice",
+        replacement=None,
+        removed_in="0.4.0",
+        extra="data.sihf.ch answers HTTP 403 'Public access to this API is not allowed. Write to support@sihf.ch for access.' for every route (/table and /gameoverview), probed 2026-12-15 from a residential IP for all 33 wrappers; SIHF publishes no open replacement.",
+    )
     if language not in ("en", "de", "fr", "it"):
         raise ValueError(f"language must be one of ('en', 'de', 'fr', 'it'); got {language!r}")
     _caller_params = kwargs.pop("params", None) or {}
@@ -2693,7 +2964,7 @@ def sihf_goalie_shots(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Goaltender shots against: on goal (total, slot), missed, post, with per-game rates and the slot save percentage.
+    """Deprecated, removed in 0.4.0. Goaltender shots against: on goal (total, slot), missed, post, with per-game rates and the slot save percentage.
 
     Endpoint: ``GET https://data.sihf.ch/statistic/api/cms/table``
     Example URL: https://data.sihf.ch/statistic/api/cms/table?alias=goalkeeperShotDetail&searchQuery=1%2F%2F1&language=en&filterBy=Season&filterQuery=2026
@@ -2725,7 +2996,16 @@ def sihf_goalie_shots(
             * `SIHF`_ - the Swiss Ice Hockey Federation site whose statistics the API serves
 
         .. _SIHF: https://www.sihf.ch/
+
+    Notes:
+        * Deprecated: removed in 0.4.0. data.sihf.ch answers HTTP 403 'Public access to this API is not allowed. Write to support@sihf.ch for access.' for every route (/table and /gameoverview), probed 2026-12-15 from a residential IP for all 33 wrappers; SIHF publishes no open replacement.
     """
+    warn_deprecated(
+        "sihf_goalie_shots",
+        replacement=None,
+        removed_in="0.4.0",
+        extra="data.sihf.ch answers HTTP 403 'Public access to this API is not allowed. Write to support@sihf.ch for access.' for every route (/table and /gameoverview), probed 2026-12-15 from a residential IP for all 33 wrappers; SIHF publishes no open replacement.",
+    )
     if language not in ("en", "de", "fr", "it"):
         raise ValueError(f"language must be one of ('en', 'de', 'fr', 'it'); got {language!r}")
     _caller_params = kwargs.pop("params", None) or {}
@@ -2758,7 +3038,7 @@ def sihf_goalie_wins(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Goaltender decisions: starts, wins and losses in regulation, overtime and shootout, and shutouts.
+    """Deprecated, removed in 0.4.0. Goaltender decisions: starts, wins and losses in regulation, overtime and shootout, and shutouts.
 
     Endpoint: ``GET https://data.sihf.ch/statistic/api/cms/table``
     Example URL: https://data.sihf.ch/statistic/api/cms/table?alias=goalkeeperWin&searchQuery=1%2F%2F1&language=en&filterBy=Season&filterQuery=2026
@@ -2790,7 +3070,16 @@ def sihf_goalie_wins(
             * `SIHF`_ - the Swiss Ice Hockey Federation site whose statistics the API serves
 
         .. _SIHF: https://www.sihf.ch/
+
+    Notes:
+        * Deprecated: removed in 0.4.0. data.sihf.ch answers HTTP 403 'Public access to this API is not allowed. Write to support@sihf.ch for access.' for every route (/table and /gameoverview), probed 2026-12-15 from a residential IP for all 33 wrappers; SIHF publishes no open replacement.
     """
+    warn_deprecated(
+        "sihf_goalie_wins",
+        replacement=None,
+        removed_in="0.4.0",
+        extra="data.sihf.ch answers HTTP 403 'Public access to this API is not allowed. Write to support@sihf.ch for access.' for every route (/table and /gameoverview), probed 2026-12-15 from a residential IP for all 33 wrappers; SIHF publishes no open replacement.",
+    )
     if language not in ("en", "de", "fr", "it"):
         raise ValueError(f"language must be one of ('en', 'de', 'fr', 'it'); got {language!r}")
     _caller_params = kwargs.pop("params", None) or {}
@@ -2823,7 +3112,7 @@ def sihf_goalie_shootouts(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Goaltender shootouts: attempts faced, goals against, saves and save percentage.
+    """Deprecated, removed in 0.4.0. Goaltender shootouts: attempts faced, goals against, saves and save percentage.
 
     Endpoint: ``GET https://data.sihf.ch/statistic/api/cms/table``
     Example URL: https://data.sihf.ch/statistic/api/cms/table?alias=goalkeeperShootout&searchQuery=1%2F%2F1&language=en&filterBy=Season&filterQuery=2026
@@ -2855,7 +3144,16 @@ def sihf_goalie_shootouts(
             * `SIHF`_ - the Swiss Ice Hockey Federation site whose statistics the API serves
 
         .. _SIHF: https://www.sihf.ch/
+
+    Notes:
+        * Deprecated: removed in 0.4.0. data.sihf.ch answers HTTP 403 'Public access to this API is not allowed. Write to support@sihf.ch for access.' for every route (/table and /gameoverview), probed 2026-12-15 from a residential IP for all 33 wrappers; SIHF publishes no open replacement.
     """
+    warn_deprecated(
+        "sihf_goalie_shootouts",
+        replacement=None,
+        removed_in="0.4.0",
+        extra="data.sihf.ch answers HTTP 403 'Public access to this API is not allowed. Write to support@sihf.ch for access.' for every route (/table and /gameoverview), probed 2026-12-15 from a residential IP for all 33 wrappers; SIHF publishes no open replacement.",
+    )
     if language not in ("en", "de", "fr", "it"):
         raise ValueError(f"language must be one of ('en', 'de', 'fr', 'it'); got {language!r}")
     _caller_params = kwargs.pop("params", None) or {}

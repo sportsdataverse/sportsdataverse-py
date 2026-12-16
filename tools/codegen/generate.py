@@ -527,10 +527,10 @@ def _build_docstring(
             )
         else:
             lines.append("    return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.")
-    if extras:
+    if extras.get("_family_opted_in", bool(extras)):
         # Only families that opted into the extended docstring contract document
         # **kwargs -- adding it unconditionally would rewrite ~1,800 already-shipped
-        # generated docstrings for no behavioral gain.
+        # generated docstrings for no behavioral gain. A deprecation notice alone is not opting in.
         lines.append("    **kwargs: Forwarded to the underlying HTTP getter.")
     lines.append("")
     lines.append("Returns:")
@@ -2108,6 +2108,7 @@ def _deprecation(
     parts.append(" ".join(str(ep.deprecated.get("note") or "").split()))
     note = " ".join(p for p in parts if p) or None
     extras = dict(doc_extras or {})
+    extras.setdefault("_family_opted_in", bool(doc_extras))  # the notice must not flip the **kwargs contract
     # The one-line summary leads with it too: the reference index rows, the docs index and the llms
     # function listings read only that line, so without it a deprecated wrapper looks current there.
     extras["summary_lead"] = f"Deprecated, removed in {LOADER_DEPRECATION_REMOVED_IN}" + (
@@ -2221,12 +2222,19 @@ def _flat_views(api: spec.FlatApi, league_prefix: str = "") -> list[_EndpointVie
     # can look up docstring descriptions via _docstring_param_descs.
     effective_prefix = league_prefix or api.prefix
     stub_league = spec.League(prefix=effective_prefix, sport="", league="", scopes=[])
+    by_short: dict[str, str] = {}
     for ep in api.endpoints:
         if api.qualifier:
             fn_name = resolve_name(api.prefix, ep.short, reserved | used, api.qualifier)
         else:
             fn_name = api.name_pattern.format(short=ep.short)
         used.add(fn_name)
+        by_short[ep.short] = fn_name
+    for ep in api.endpoints:
+        fn_name = by_short[ep.short]
+        # a dead route warns on every call and its docstring says so, as the ESPN wrappers do
+        # (spec.load_flat_api validated the block)
+        deprecation, doc_extras = _deprecation(ep, by_short, ep.docstring or api.docstring)
         ep_host = ep.host or api.host
         route_module, route_name, _ = _route_getter(ep, api)
         view = _EndpointView(
@@ -2241,8 +2249,9 @@ def _flat_views(api: spec.FlatApi, league_prefix: str = "") -> list[_EndpointVie
             route_getter=(route_module, route_name),
             # Per-endpoint extras win over the family block, so a large family
             # can document one wrapper without rewriting all of its siblings.
-            doc_extras=ep.docstring or api.docstring,
+            doc_extras=doc_extras,
         )
+        view.deprecation = deprecation
         if api.parser_columns:
             view.parser_columns = [str(c["name"]) for c in _schema_doc(ep.returns_schema).get("columns") or []]
         view.documented_table = _flat_documented_table(api, ep)
@@ -2320,6 +2329,7 @@ def render_flat_module(api: spec.FlatApi, league_prefix: str = "") -> str:
         getter_module=api.getter_module,
         auth=api.auth,
         parser_columns=api.parser_columns,
+        removed_in=LOADER_DEPRECATION_REMOVED_IN,
     )
 
 

@@ -13,6 +13,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import warnings
 import numpy as np
 import polars as pl
 import pytest
@@ -800,3 +801,287 @@ def test_overtime_fourth_downs_without_a_possession_number_are_nan(monkeypatch) 
     for c in ("go_wp", "wp_succeed", "wp_fail", "fg_wp", "punt_wp", "go_boost"):
         assert out[c].isna().all(), c
     assert out["fourth_down_recommendation"].isna().all()
+
+
+#: Every overtime row of the 2019-2025 games with an overtime try (tests/nfl/fixtures/README.md): 4 games, 7 tries,
+#: all 2025 regular season (the first season a first-possession touchdown there no longer ends the game).
+OT_TRIES = Path(__file__).resolve().parent / "fixtures" / "overtime_tries.parquet"
+
+
+def _ot_try_rows():
+    """The fixture's try rows, prepared, with the overtime snap columns numbered on the whole overtime."""
+    from sportsdataverse.nfl import nfl_fourth_down as mod
+
+    fix = pl.read_parquet(OT_TRIES).sort("game_id", "play_id")
+    d = mod._prepare(mod._to_pandas(fix)).reset_index(drop=True)  # numbers the possessions on the whole overtime
+    tries = ((d["extra_point_attempt"] == 1) | (d["two_point_attempt"] == 1)).to_numpy()
+    return d[tries].reset_index(drop=True)
+
+
+def test_overtime_try_values_reproduce_nflverse_on_every_try() -> None:
+    """Each try outcome is the overtime model's value after it: weighted as nflfastR weights a try, it is nflverse's
+    own ``vegas_wp`` on the try row (nflfastR #644) on all 7 overtime tries of 2025, to 1e-9."""
+    from sportsdataverse.nfl import _ot_wp
+    from sportsdataverse.nfl import nfl_fourth_down as mod
+
+    sub = _ot_try_rows()
+    assert len(sub) == 7
+    v = mod._ot_try_values(sub)
+    pm = _ot_wp.pat_make_prob(sub["season"].to_numpy().astype(float), sub["roof"].to_list())
+    tp = _ot_wp._two_point_prob(sub["yardline_100"].to_numpy().astype(float))
+    two = sub["two_point_attempt"].to_numpy() == 1
+    ours = np.where(two, tp * v[:, 2] + (1 - tp) * v[:, 0], pm * v[:, 1] + (1 - pm) * v[:, 0])
+    np.testing.assert_allclose(ours, sub["vegas_wp"].to_numpy(), atol=1e-9)
+    # the answering team trails by one after its touchdown: a missed try loses, two points win
+    trail = sub["score_differential"].to_numpy() == -1
+    assert trail.sum() == 3 and (v[trail, 0] == 0).all() and (v[trail, 2] == 1).all()
+
+
+def test_get_2pt_probs_values_overtime_tries_with_the_overtime_model(monkeypatch) -> None:
+    """In overtime the try outcomes come from the overtime model, not the regulation booster's next-drive WP."""
+    from sportsdataverse.nfl import nfl_fourth_down as mod
+
+    monkeypatch.setattr(mod, "_try_load", lambda name: object())
+    monkeypatch.setattr(mod, "_calc_wp", lambda d: np.full(len(d), 0.999))  # the regulation path, if it leaked
+    sub = _ot_try_rows()
+    v = mod._ot_try_values(sub)
+    out = mod.get_2pt_probs(sub)
+    p2 = out["prob_2pt"].to_numpy()
+    np.testing.assert_allclose(out["two_pt_wp"].to_numpy(), p2 * v[:, 2] + (1 - p2) * v[:, 0], atol=1e-12)
+    assert not np.isclose(out["xp_wp"].to_numpy(), 0.999).any()
+    trail = sub["score_differential"].to_numpy() == -1
+    # trailing by one: a made two wins outright, so the option is worth the make probability itself
+    np.testing.assert_allclose(out["two_pt_wp"].to_numpy()[trail], p2[trail], atol=1e-12)
+    assert set(out["two_pt_recommendation"]) <= {"go_for_2", "kick_xp"}
+    # get_2pt_wp folds the same outcome values
+    wp_td = mod.get_2pt_wp(sub.assign(go_index=np.arange(len(sub))))["wp_td"].to_numpy()
+    np.testing.assert_allclose(wp_td, np.fmax(out["two_pt_wp"].to_numpy(), out["xp_wp"].to_numpy()), atol=1e-12)
+
+
+def test_an_overtime_touchdown_that_ends_the_game_has_no_try_decision(monkeypatch) -> None:
+    """The same first-possession touchdowns in 2024 (modified sudden death) end the game: no try is played."""
+    from sportsdataverse.nfl import nfl_fourth_down as mod
+
+    monkeypatch.setattr(mod, "_try_load", lambda name: object())
+    monkeypatch.setattr(mod, "_calc_wp", lambda d: np.full(len(d), 0.999))
+    sub = _ot_try_rows()
+    first = sub[sub["score_differential"].to_numpy() == 6].reset_index(drop=True).assign(season=2024)
+    assert len(first) == 4
+    out = mod.get_2pt_probs(first)
+    assert (out["two_pt_wp"] == 1).all() and (out["xp_wp"] == 1).all()
+    assert out["two_pt_recommendation"].isna().all()
+
+
+def test_overtime_tries_without_a_possession_number_are_nan(monkeypatch) -> None:
+    from sportsdataverse.nfl import nfl_fourth_down as mod
+
+    monkeypatch.setattr(mod, "_try_load", lambda name: object())
+    monkeypatch.setattr(mod, "_calc_wp", lambda d: np.full(len(d), 0.999))
+    fix = (
+        pl.read_parquet(OT_TRIES)
+        .filter((pl.col("extra_point_attempt") == 1) | (pl.col("two_point_attempt") == 1))
+        .drop("drive", "fixed_drive")
+    )
+    with pytest.warns(RuntimeWarning, match="overtime two-point tries without a possession number"):
+        out = mod.get_2pt_probs(fix)
+    assert out["two_pt_wp"].isna().all() and out["xp_wp"].isna().all()
+    assert out["two_pt_recommendation"].isna().all()
+
+
+def test_the_espn_pipeline_values_overtime_tries_with_the_overtime_model(monkeypatch) -> None:
+    """ESPN 401772931 (2025_13_DEN_WAS): the try columns of both overtime touchdowns come from the overtime model,
+    numbered on the whole game (no possession warning). Denver's opening touchdown leads by 6 with Washington still
+    to answer; Washington's answering touchdown trails by 1, so a made two wins and the option is worth its make
+    probability. The regulation next-drive WP is stubbed to 0.999 so a leak back to it shows."""
+    import gzip
+    import json
+    import warnings
+
+    from sportsdataverse.nfl import NFLPlayProcess
+    from sportsdataverse.nfl import nfl_fourth_down as mod
+
+    monkeypatch.setattr(mod, "_try_load", lambda name: object() if name == mod._WP_MODEL_FILE else None)
+    monkeypatch.setattr(mod, "_calc_wp", lambda d: np.full(len(d), 0.999))
+    gz = Path(__file__).resolve().parent / "fixtures" / "overtime_tries" / "summary_401772931.json.gz"
+    with gzip.open(gz, "rt", encoding="utf-8") as fh:
+        summary = json.load(fh)
+    # nflverse's line (WAS +6.5, total 43.5): the processor otherwise fetches one, which a hermetic test can't
+    odds = {"gameSpread": 6.5, "overUnder": 43.5, "homeFavorite": False, "gameSpreadAvailable": True}
+    proc = NFLPlayProcess(gameId=401772931, odds_override=odds)
+    proc.espn_nfl_pbp(summary=summary)
+    with warnings.catch_warnings(record=True) as seen:
+        warnings.simplefilter("always")
+        proc.run_processing_pipeline()
+    assert not [w for w in seen if "two-point tries without a possession number" in str(w.message)]
+    ot = proc.plays_frame.filter((pl.col("period") > 4) & pl.col("two_pt_wp").is_not_null()).sort("game_play_number")
+    assert ot.height == 2
+    first, answer = ot.row(0, named=True), ot.row(1, named=True)
+    assert first["xp_wp"] > first["two_pt_wp"] and first["two_pt_recommendation"] == "kick_xp"
+    assert abs(first["xp_wp"] - 0.999) > 0.05
+    assert answer["two_pt_wp"] == pytest.approx(answer["prob_2pt"], abs=1e-12)
+    assert answer["two_pt_recommendation"] == "go_for_2"
+    # ESPN's view of the two tries (possession number, lead, clock, season type, line) is nflverse's: same values
+    sub = _ot_try_rows()
+    nv = mod.get_2pt_probs(sub[sub["game_id"] == "2025_13_DEN_WAS"].reset_index(drop=True))
+    for c in ("two_pt_wp", "xp_wp", "prob_2pt"):
+        np.testing.assert_allclose(ot[c].to_numpy(), nv[c].to_numpy(), atol=1e-9, err_msg=c)
+
+
+def test_overtime_try_outcomes_match_nflfastr_on_constructed_states() -> None:
+    """Each outcome value against nflfastR's own ``ot_wp_states()`` (7.0.0 fd2334e9) on constructed try states that
+    isolate it: a kick at ``p_make`` 0 or 1 is the value after a miss or a make, and a two-point try weighs the
+    value after a made two. They reach what no 2025 try row can show on its own: a first-possession team up 8, an
+    answering team level (the game goes on) or ahead, the postseason and modified sudden death."""
+    import pandas as pd
+
+    from sportsdataverse.nfl import _ot_wp
+    from sportsdataverse.nfl import nfl_fourth_down as mod
+
+    oracle = pd.read_csv(Path(__file__).parents[1] / "fixtures" / "nfl_ep_wp" / "overtime_try_states_oracle.csv")
+    assert len(oracle) == 11
+    d = pd.DataFrame(
+        {
+            "posteam": "A",
+            "home_team": "A",
+            "away_team": "B",
+            "spread_line": oracle["spread"].astype(float),
+            "score_differential": oracle["d"].astype(float),
+            "season": oracle["season"].astype(float),
+            "_ot_post": oracle["season_type"].eq("POST"),
+            "_ot_secs": oracle["secs"].astype(float),
+            "_ot_phase": oracle["phase"].astype(float),
+        }
+    )
+    v = mod._ot_try_values(d)
+    pat = oracle["kind"].eq("pat").to_numpy()
+    pm = oracle["p_make"].to_numpy(dtype=float)
+    tp = _ot_wp._two_point_prob(oracle["yardline_100"].to_numpy(dtype=float))
+    ours = np.where(pat, pm * v[:, 1] + (1 - pm) * v[:, 0], tp * v[:, 2] + (1 - tp) * v[:, 0])
+    np.testing.assert_allclose(ours, oracle["r_vegas_wp"].to_numpy(dtype=float), atol=1e-12)
+    # the branches by themselves: up 8 after a made two on possession 1 is worth more than up 7, short of a win
+    assert v[0, 0] < v[1, 1] < v[2, 2] < 1
+
+
+def test_overtime_tries_numbered_on_the_tries_alone_warn_and_are_not_valued(monkeypatch) -> None:
+    """The answering try alone numbers itself as the first possession: it trails after its own touchdown, which the
+    first possession can't, so it is NaN and both warnings name the tries."""
+    from sportsdataverse.nfl import nfl_fourth_down as mod
+
+    monkeypatch.setattr(mod, "_try_load", lambda name: object())
+    monkeypatch.setattr(mod, "_calc_wp", lambda d: np.full(len(d), 0.999))
+    fix = pl.read_parquet(OT_TRIES).filter(
+        (pl.col("game_id") == "2025_13_DEN_WAS") & (pl.col("two_point_attempt") == 1)
+    )
+    assert fix.height == 1
+    with pytest.warns(RuntimeWarning) as seen:
+        out = mod.get_2pt_probs(fix)
+    text = " ".join(str(w.message) for w in seen)
+    assert "counted on the two-point tries alone" in text and "don't lead by six" in text
+    assert out["two_pt_wp"].isna().all() and out["two_pt_recommendation"].isna().all()
+
+
+@pytest.mark.parametrize(
+    "possession, lead, valued",
+    [(1, 6, True), (1, 3, False), (1, -1, False), (3, 6, True), (3, -1, False), (2, -1, True)],
+)
+def test_only_the_answering_try_may_lead_by_other_than_six(monkeypatch, possession, lead, valued) -> None:
+    """Overtime and every later possession start level, so a touchdown there leads by six; a try that doesn't has the
+    wrong possession number and used to get a confident answer (possession 1 up three: go for two)."""
+    from sportsdataverse.nfl import nfl_fourth_down as mod
+
+    monkeypatch.setattr(mod, "_try_load", lambda name: object())
+    monkeypatch.setattr(mod, "_calc_wp", lambda d: np.full(len(d), 0.999))
+    fix = pl.read_parquet(OT_TRIES).filter(
+        (pl.col("game_id") == "2025_13_DEN_WAS") & (pl.col("two_point_attempt") == 1)
+    )
+    row = fix.with_columns(ot_possession=pl.lit(possession), score_differential=pl.lit(float(lead)))
+    with warnings.catch_warnings(record=True) as seen:
+        warnings.simplefilter("always")
+        out = mod.get_2pt_probs(row)
+    assert out["two_pt_wp"].notna().all() == valued
+    assert any("don't lead by six" in str(w.message) for w in seen) != valued
+
+
+def test_tries_cut_from_the_play_by_play_warn_whatever_their_down(monkeypatch) -> None:
+    """A touchdown snap keeps its own down, so the down does not tell a frame of tries from a whole overtime."""
+    from sportsdataverse.nfl import nfl_fourth_down as mod
+
+    monkeypatch.setattr(mod, "_try_load", lambda name: object())
+    monkeypatch.setattr(mod, "_calc_wp", lambda d: np.full(len(d), 0.999))
+    whole = pl.read_parquet(OT_TRIES)
+    one = whole.filter((pl.col("game_id") == "2025_13_DEN_WAS") & (pl.col("two_point_attempt") == 1))
+    cut = one.with_columns(down=pl.lit(2.0), score_differential=pl.lit(6.0))
+    with pytest.warns(RuntimeWarning, match="counted on the two-point tries alone"):
+        mod.get_2pt_probs(cut)
+    with warnings.catch_warnings(record=True) as seen:
+        warnings.simplefilter("always")
+        mod._prepare(mod._to_pandas(whole), what="two-point tries")  # the whole overtime numbers itself: no warning
+    assert not [w for w in seen if "tries alone" in str(w.message)]
+
+
+def test_a_postseason_first_possession_try_is_valued_by_the_answer(monkeypatch) -> None:
+    """Postseason overtime is both-possess from 2022: a 2024 playoff opening touchdown still faces the answer."""
+    from sportsdataverse.nfl import nfl_fourth_down as mod
+
+    monkeypatch.setattr(mod, "_try_load", lambda name: object())
+    monkeypatch.setattr(mod, "_calc_wp", lambda d: np.full(len(d), 0.999))
+    sub = _ot_try_rows()
+    first = sub[sub["score_differential"].to_numpy() == 6].reset_index(drop=True)
+    # the prepared rows carry the season type as _ot_post (from season_type, else the game_id week)
+    post = first.assign(season=2024, _ot_post=True)
+    reg = first.assign(season=2024, _ot_post=False)
+    out_post, out_reg = mod.get_2pt_probs(post), mod.get_2pt_probs(reg)
+    assert (out_post["xp_wp"] < 1).all() and out_post["two_pt_recommendation"].notna().all()
+    assert (out_reg["xp_wp"] == 1).all() and out_reg["two_pt_recommendation"].isna().all()
+
+
+@requires_models
+def test_the_fourth_down_path_raises_no_try_warnings() -> None:
+    """The try guard is for tries: the go-for-it path values the touchdowns of overtime fourth downs itself and
+    stays silent (without the models the touchdown branch never runs, so this needs them)."""
+    import warnings
+
+    fix = pl.read_parquet(OT_FOURTH_DOWNS).sort("game_id", "play_id")
+    fourth = fix.filter(
+        (pl.col("down") == 4)
+        & pl.col("play_type").is_in(["run", "pass", "punt", "field_goal"])
+        & (pl.col("penalty") != 1)
+    )
+    with warnings.catch_warnings(record=True) as seen:
+        warnings.simplefilter("always")
+        get_4th_down_probs(fourth)
+    assert not [w for w in seen if "don't lead by six" in str(w.message) or "two-point tries" in str(w.message)]
+
+
+@requires_models
+@pytest.mark.filterwarnings("ignore::RuntimeWarning")  # overtime numbering warnings on this slice are not under test
+def test_nflverse_play_by_play_is_prepared_even_with_posteam_spread(monkeypatch) -> None:
+    """get_go_wp / get_punt_wp / get_fg_wp / get_2pt_probs decided "already prepared" by posteam_spread, which nflverse
+    play-by-play can carry, and then raised KeyError (era3, era0, fg_roof, original_posteam); get_2pt_wp never
+    prepared at all. Each public function runs on the raw rows, so reverting any one call site fails here."""
+    from sportsdataverse.nfl import nfl_fourth_down as mod
+
+    # regulation rows (qtr 4): overtime snaps are not post-touchdown states
+    fix = pl.read_parquet(OT_FOURTH_DOWNS).filter(pl.col("down") == 4).head(20).with_columns(qtr=4).to_pandas()
+    raw = fix.assign(posteam_spread=1.5)
+    prepped = mod._prepared(raw)
+    assert all(c in prepped.columns for c in mod._PREPARED_COLUMNS) and "era3" in prepped.columns
+    assert mod._prepared(prepped) is prepped  # a prepared frame passes through untouched
+    for fn in (mod.get_go_wp, mod.get_punt_wp, mod.get_fg_wp, mod.get_2pt_probs):
+        assert len(fn(raw)) > 0, fn.__name__
+    monkeypatch.setattr(mod, "_try_load", lambda name: object())
+    monkeypatch.setattr(mod, "_calc_wp", lambda d: np.full(len(d), 0.5))
+    out = mod.get_2pt_wp(fix)  # nflverse rows as they come: no go_index, no prepared columns
+    assert len(out) == len(fix) and out["wp_td"].notna().all()
+
+
+@pytest.mark.parametrize("season_type, expected", [(2, "REG"), (3, "POST"), (None, "REG")])
+def test_espn_season_type_reaches_the_overtime_rules(season_type, expected) -> None:
+    """No ESPN postseason overtime try exists yet, so the 3 -> POST mapping is pinned here."""
+    from sportsdataverse.nfl.nfl_pbp import _espn_ot_context
+
+    plays = pl.DataFrame(
+        {"period": [4], "seasonType": [season_type]}, schema={"period": pl.Int64, "seasonType": pl.Int64}
+    )
+    src, exprs = _espn_ot_context(plays, 401000000)
+    assert src.select(exprs)["season_type"].to_list() == [expected]

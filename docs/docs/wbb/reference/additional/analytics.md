@@ -1,10 +1,10 @@
 ---
-title: "Women's college basketball — additional Python functions — Analytics: ConcurrentClump–using_roster"
-sidebar_label: "Analytics: ConcurrentClump–using_roster"
+title: "Women's college basketball — additional Python functions — Analytics: ConcurrentClump–test_positional"
+sidebar_label: "Analytics: ConcurrentClump–test_positional"
 sidebar_position: 12
-description: "Women's college basketball — additional Python functions — Analytics: ConcurrentClump–using_roster — function reference in sdv-py, the SportsDataverse Python package."
+description: "Women's college basketball — additional Python functions — Analytics: ConcurrentClump–test_positional — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# Women's college basketball — additional Python functions — Analytics: ConcurrentClump–using_roster
+# Women's college basketball — additional Python functions — Analytics: ConcurrentClump–test_positional
 
 ### ConcurrentClump {#ConcurrentClump}
 
@@ -1578,17 +1578,17 @@ One row per (season, team_id): `season, team_id, sos, sos_rank, wab, quad1_w .. 
 | `season` | Int64 | Season identifier (4-digit year or 'YYYY-YY' string). |
 | `team_id` | String | Unique team identifier. |
 | `sos` | Float64 | Strength of schedule. |
-| `sos_rank` | Int64 |  |
+| `sos_rank` | Int64 | Rank of sos within the season, 1 = the hardest schedule (ties share the better rank). |
 | `wab` | Float64 | Wins above bubble. |
-| `quad1_w` | Int64 |  |
-| `quad1_l` | Int64 |  |
-| `quad2_w` | Int64 |  |
-| `quad2_l` | Int64 |  |
-| `quad3_w` | Int64 |  |
-| `quad3_l` | Int64 |  |
-| `quad4_w` | Int64 |  |
-| `quad4_l` | Int64 |  |
-| `quality_wins` | Int64 |  |
+| `quad1_w` | Int64 | Wins against Quad 1 opponents: ranked 1-30 at home, 1-50 neutral or 1-75 away (women: 1-25, 1-35 and 1-45), by the ratings frame's rank. |
+| `quad1_l` | Int64 | Losses against Quad 1 opponents: ranked 1-30 at home, 1-50 neutral or 1-75 away (women: 1-25, 1-35 and 1-45), by the ratings frame's rank. |
+| `quad2_w` | Int64 | Wins against Quad 2 opponents: ranked 31-75 at home, 51-100 neutral or 76-135 away (women: 26-55, 36-65 and 46-80), by the ratings frame's rank. |
+| `quad2_l` | Int64 | Losses against Quad 2 opponents: ranked 31-75 at home, 51-100 neutral or 76-135 away (women: 26-55, 36-65 and 46-80), by the ratings frame's rank. |
+| `quad3_w` | Int64 | Wins against Quad 3 opponents: ranked 76-160 at home, 101-200 neutral or 136-240 away (women: 56-90, 66-105 and 81-130), by the ratings frame's rank. |
+| `quad3_l` | Int64 | Losses against Quad 3 opponents: ranked 76-160 at home, 101-200 neutral or 136-240 away (women: 56-90, 66-105 and 81-130), by the ratings frame's rank. |
+| `quad4_w` | Int64 | Wins against Quad 4 opponents: ranked below 160 at home, 200 neutral or 240 away (women: 90, 105 and 130), by the ratings frame's rank. |
+| `quad4_l` | Int64 | Losses against Quad 4 opponents: ranked below 160 at home, 200 neutral or 240 away (women: 90, 105 and 130), by the ratings frame's rank. |
+| `quality_wins` | Int64 | Quad 1 plus Quad 2 wins (quad1_w + quad2_w). |
 
 **Raises**
 
@@ -1639,34 +1639,4 @@ Whether the lineup satisfies both the positive and negative filters.
 from sportsdataverse.mbb.mbb_positions import test_positional_aware_filter
 lineup = [{"code": "AnCowan", "id": "Cowan, Anthony"}]
 test_positional_aware_filter(lineup, [{"filter": "cowan", "pos": []}], [])
-```
-
-### using_roster_pos {#using_roster_pos}
-
-`using_roster_pos(pos_class: 'str', roster_pos: 'str | None') -> 'tuple[str, str | None]'`
-
-Reconcile a stats-derived position class against roster metadata.
-
-Faithful port of `PositionUtils.usingRosterPos` (`PositionUtils.ts:583-626`).
-When the classifier landed on an "unsure" bucket (`"G?"`/`"F/C?"`),
-roster info narrows it (a roster `"C"` always wins outright); otherwise
-an obviously-wrong stats classification is compromised toward the
-roster-implied side, gated by `pos_class_to_score` thresholds.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `pos_class` | `str` |  | The stats-derived position class. |
-| `roster_pos` | `str \| None` |  | The roster-reported position (`"G"`/`"F"`/`"C"`), or `None`/`""` when unknown. `if (rosterPos)` (ts:587) is a plain JS truthiness check on a string -- `""` and `None` behave identically (both mean "no correction"), so `if not roster_pos` is the faithful Python mirror, not an `is None` landmine. |
-
-**Returns**
-
-A `(position, info)` tuple. `info` is `None` when no correction/explanation applies (matches the TS `undefined`), else a human-readable note on why the position was adjusted.
-
-**Example**
-
-```python
-from sportsdataverse.mbb.mbb_positions import using_roster_pos
-using_roster_pos("G?", "C")
 ```

@@ -16,6 +16,7 @@ if TYPE_CHECKING:
 import polars as pl
 
 from sportsdataverse._fox_layout import (
+    ODDS_COLUMNS,
     fox_get,
     register_league_endpoints,
     frame,
@@ -186,7 +187,7 @@ def fox_nba_odds(
             df = fox_nba_odds("...")
     """
     raw = fox_get(f"{_SPORT}/event/{game_id}/odds", **kwargs)
-    return frame(parse_odds(raw, game_id), return_as_pandas) if return_parsed else raw
+    return frame(parse_odds(raw, game_id), return_as_pandas, ODDS_COLUMNS) if return_parsed else raw
 
 
 @overload

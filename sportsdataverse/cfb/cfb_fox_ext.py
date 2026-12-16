@@ -24,7 +24,7 @@ if TYPE_CHECKING:
     import pandas as pd
 
 from sportsdataverse._fox_layout import API, DATA_KEY
-from sportsdataverse._fox_layout import _cells, _clean, _table_rows, _uri_id, parse_drive_pbp
+from sportsdataverse._fox_layout import _cells, _clean, _table_rows, _uri_id, parse_drive_pbp, six_pack_odds
 from sportsdataverse._fox_layout import _full_team_name as _fox_team_fullname
 from sportsdataverse._fox_layout import fox_get as _fox_get
 from sportsdataverse._fox_layout import register_league_endpoints  # single source of truth for the public Fox key
@@ -967,7 +967,7 @@ def fox_cfb_odds(
     if not return_parsed:
         return raw
     rows: List[Dict] = []
-    odds = (raw.get("sixPack") or {}).get("odds")
+    odds = six_pack_odds(raw)
     if odds:
         names = [_clean(c) for c in _cells(odds.get("columnHeaders"))]
         for r in odds.get("rows", []) or []:

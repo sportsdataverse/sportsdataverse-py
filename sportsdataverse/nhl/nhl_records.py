@@ -12,6 +12,7 @@ import pandas as pd  # noqa: F401
 import polars as pl  # noqa: F401
 
 from sportsdataverse._codegen_runtime import _get
+from sportsdataverse._deprecation import warn_deprecated
 from sportsdataverse.nhl.nhl_records_parsers import parse_nhl_records
 
 __all__ = [
@@ -764,8 +765,8 @@ def nhl_records_skater_career_stats(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Skater career statistics (all-time, regular season).
 
-    Endpoint: ``GET https://records.nhl.com/site/api/skater-career-statistics``
-    Example URL: https://records.nhl.com/site/api/skater-career-statistics
+    Endpoint: ``GET https://records.nhl.com/site/api/skater-career-scoring-regular-season``
+    Example URL: https://records.nhl.com/site/api/skater-career-scoring-regular-season
 
     Args:
         return_parsed: parse the payload through parse_nhl_records -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -790,7 +791,7 @@ def nhl_records_skater_career_stats(
     }
     _params.update(_caller_params)
     raw = _get(
-        "https://records.nhl.com/site/api/skater-career-statistics",
+        "https://records.nhl.com/site/api/skater-career-scoring-regular-season",
         params=_params,
     )
     if return_parsed:
@@ -804,7 +805,7 @@ def nhl_records_skater_career_leaders(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """All-time skater career leaderboards.
+    """Deprecated, removed in 0.4.0; use ``nhl_records_skater_career_stats`` instead. All-time skater career leaderboards.
 
     Endpoint: ``GET https://records.nhl.com/site/api/skater-career-leaders``
     Example URL: https://records.nhl.com/site/api/skater-career-leaders
@@ -825,7 +826,16 @@ def nhl_records_skater_career_leaders(
         Quick start::
 
             nhl_records_skater_career_leaders()
+
+    Notes:
+        * Deprecated: removed in 0.4.0; use ``nhl_records_skater_career_stats`` instead. records.nhl.com answers HTTP 404 for /site/api/skater-career-leaders (2026-10-07, again 2026-12-15, also /skater-career-leaders-regular-season and /career-leaders). The career table it ranked is /skater-career-scoring-regular-season; rank it by passing sort='[{"property":"points","direction":"DESC"}]' (a bare sort=points is ignored).
     """
+    warn_deprecated(
+        "nhl_records_skater_career_leaders",
+        replacement="nhl_records_skater_career_stats",
+        removed_in="0.4.0",
+        extra='records.nhl.com answers HTTP 404 for /site/api/skater-career-leaders (2026-10-07, again 2026-12-15, also /skater-career-leaders-regular-season and /career-leaders). The career table it ranked is /skater-career-scoring-regular-season; rank it by passing sort=\'[{"property":"points","direction":"DESC"}]\' (a bare sort=points is ignored).',
+    )
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
         **{_k: _v for _k, _v in kwargs.items() if _v is not None},

@@ -272,7 +272,7 @@ mlb_conference(conference_id=301)
 
 ## mlb_analytics_games
 
-View timestamps of most recent data corrections made to games.
+Deprecated, removed in 0.4.0. View timestamps of most recent data corrections made to games.
 
 **Endpoint URL:** `GET https://statsapi.mlb.com/api/v1/game/analytics/game`
 
@@ -292,7 +292,7 @@ View timestamps of most recent data corrections made to games.
 
 **`return_parsed=True`** (default) — the output of `parse_mlb_api_list`; pass `return_as_pandas=True` for a `pandas.DataFrame`.
 
-No returns table is published for this endpoint: no capture: statsapi.mlb.com answers 406 to the datacenter IP and 404 through the residential proxy with the documented example arguments (2026-10-07).
+No returns table is published for this endpoint: deprecated: statsapi.mlb.com answers 404 direct from a residential IP (2026-12-15); the wrapper warns (no replacement route).
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -312,7 +312,7 @@ mlb_analytics_games()
 
 ## mlb_analytics_guids
 
-View timestamps of most recent data corrections made to GUIDs.
+Deprecated, removed in 0.4.0. View timestamps of most recent data corrections made to GUIDs.
 
 **Endpoint URL:** `GET https://statsapi.mlb.com/api/v1/game/analytics/guids`
 
@@ -332,7 +332,7 @@ View timestamps of most recent data corrections made to GUIDs.
 
 **`return_parsed=True`** (default) — the output of `parse_mlb_api_list`; pass `return_as_pandas=True` for a `pandas.DataFrame`.
 
-No returns table is published for this endpoint: no capture: statsapi.mlb.com answers 406 to the datacenter IP and 401 'Please Login' through the residential proxy; the route needs an MLB login session the package does not hold.
+No returns table is published for this endpoint: deprecated: statsapi.mlb.com answers 401 'Please Login' direct from a residential IP (2026-12-15); the wrapper warns (no replacement route).
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -604,7 +604,7 @@ mlb_official_scorers()
 
 ## mlb_umpire_games
 
-Get umpires and associated game for umpireId.
+Deprecated, removed in 0.4.0. Get umpires and associated game for umpireId.
 
 **Endpoint URL:** `GET https://statsapi.mlb.com/api/v1/jobs/umpires/games/{umpire_id}`
 
@@ -621,7 +621,7 @@ Get umpires and associated game for umpireId.
 
 **`return_parsed=True`** (default) — the output of `parse_mlb_api_list`; pass `return_as_pandas=True` for a `pandas.DataFrame`.
 
-No returns table is published for this endpoint: no capture: statsapi.mlb.com answers 406 to the datacenter IP and 401 'Please Login' through the residential proxy; the route needs an MLB login session the package does not hold.
+No returns table is published for this endpoint: deprecated: statsapi.mlb.com answers 401 'Please Login' direct from a residential IP (2026-12-15); the wrapper warns (no replacement route).
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -744,7 +744,7 @@ mlb_sport(sport_id=1)
 
 ## mlb_stats_metrics
 
-View Statcast stats.
+Deprecated, removed in 0.4.0. View Statcast stats.
 
 **Endpoint URL:** `GET https://statsapi.mlb.com/api/v1/stats/metrics`
 
@@ -772,7 +772,7 @@ View Statcast stats.
 
 **`return_parsed=True`** (default) — the output of `parse_mlb_api_list`; pass `return_as_pandas=True` for a `pandas.DataFrame`.
 
-No returns table is published for this endpoint: no capture: statsapi.mlb.com answers 406 to the datacenter IP and 401 'Please Login' through the residential proxy; the route needs an MLB login session the package does not hold.
+No returns table is published for this endpoint: deprecated: statsapi.mlb.com answers 401 'Please Login' direct from a residential IP (2026-12-15); the wrapper warns (no replacement route).
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
