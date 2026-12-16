@@ -61,7 +61,7 @@ jobs:
           echo "OUT=$OUT" >> "$GITHUB_ENV"
           echo "BASE_SHA=$base" >> "$GITHUB_ENV"
           # Every path this PR changed: the report names the fixtures, and the parser files no case runs.
-          git diff --name-only --no-renames "$base" HEAD > "$OUT/changed_files.txt"
+          git -c core.quotePath=false diff --name-only --no-renames "$base" HEAD > "$OUT/changed_files.txt"
       - name: Install uv
         uses: astral-sh/setup-uv@v8.1.0
         with:
@@ -105,12 +105,12 @@ jobs:
           retention-days: 14
       # Same-repo PRs only: a fork PR's token is read-only, so the job summary is all it gets. Runs after a
       # failure too (not a cancel: the newer run owns the comment), so a stale comment never outlives a broken run.
+      # A failed post fails the job: the previous push's comment is then still up, and must not look current.
       - name: Post or update the sticky comment
         if: >-
           !cancelled()
           && github.event_name == 'pull_request'
           && github.event.pull_request.head.repo.full_name == github.repository
-        continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}

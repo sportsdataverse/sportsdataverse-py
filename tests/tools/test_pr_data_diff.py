@@ -10,6 +10,7 @@ not compared is counted and named, never folded into "no change".
 from __future__ import annotations
 
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -36,7 +37,7 @@ def _profile(out: Path, cases: Dict[str, Any], **meta: Any) -> Path:
             "frames": frames,
             "error": dd._error(v) if isinstance(v, Exception) else None,
         }
-    dd.write_profile(out, results, {"git_sha": "0" * 40, "mapped": 9, "uncovered": [], **meta})
+    dd.write_profile(out, results, {"git_sha": "0" * 40, "mapped": {"p": "m:p"}, "uncovered": [], **meta})
     return out
 
 
@@ -149,7 +150,8 @@ def test_no_change_names_the_commits_and_always_lists_what_was_not_compared(tmp_
         "**Not compared**\n\n"
         "- 0 cases raise on both sides.\n"
         "- 0 frames or cases hold values that could not be compared.\n"
-        "- 0 of 9 mapped parsers have no committed capture and did not run.\n\n"
+        "- 0 mapped parsers without a capture were removed or repointed.\n"
+        "- 0 of 1 mapped parsers have no committed capture and did not run.\n\n"
         "Fixtures changed in this PR (0; both sides read head's copies).\n"
     )
 
@@ -159,6 +161,7 @@ def test_a_case_that_raises_on_both_sides_is_in_the_no_change_comment(tmp_path):
     b, h = (_profile(tmp_path / n, {"p @ f.json": ok, "bad @ g.json": bad}) for n in "bh")
     md = dd.render(dd.diff_profiles(b, h))
     assert "No change on the 1 frames compared" in md
+    assert "cases). **Not everything was compared:** 1 cases raise on both sides.\n" in md
     # in a code span, with a zero-width space after the @: an error text must never mention a user
     assert "- 1 cases raise on both sides: `bad @ g.json` (`ValueError: not @\u200bsomeone's payload`).\n" in md
 
@@ -184,7 +187,7 @@ def test_another_parser_for_the_same_case_is_a_finding(tmp_path):
     case = {"id": "nhl.x @ f.json", "module": "json"}
     for side, name in (("b", "json:loads"), ("h", "json:load")):
         res = {"case": case, "frames": {"": pl.DataFrame({"a": [1]})}, "error": None, "parser": name}
-        dd.write_profile(tmp_path / side, {case["id"]: res}, {"mapped": 1, "uncovered": []})
+        dd.write_profile(tmp_path / side, {case["id"]: res}, {"mapped": {}, "uncovered": []})
     rep = dd.diff_profiles(tmp_path / "b", tmp_path / "h")
     assert [(f.key, f.rows, f.is_case) for f in rep.changed] == [
         ("nhl.x @ f.json", [("(parser)", "`json:loads` → `json:load`")], True)
@@ -199,18 +202,22 @@ pathlib.Path(sys.argv[sys.argv.index("--out") + 1]).write_text((src / "plan.json
 """
 
 
-def _checkout(root: Path, cases: Dict[str, str]) -> Path:
-    """A fake checkout whose own tool lists ``cases`` (``{id: parser attribute}``)."""
+def _checkout(root: Path, ids: Dict[str, str], **plan: Any) -> Path:
+    """A fake checkout whose own tool lists ``ids`` (``{id: parser attribute}``); ``plan`` overrides its keys."""
     (root / "tools").mkdir(parents=True)
     (root / "tools" / "pr_data_diff.py").write_text(_STUB_TOOL, encoding="utf-8")
-    plan = {"cases": [{"id": k, "attr": v} for k, v in cases.items()], "mapped": 2, "uncovered": []}
-    (root / "plan.json").write_text(json.dumps(plan), encoding="utf-8")
+    own = {"version": dd.PLAN_VERSION, "cases": [{"id": k, "attr": v} for k, v in ids.items()]}
+    own |= {"mapped": {}, "uncovered": [], **plan}
+    (root / "plan.json").write_text(json.dumps(own), encoding="utf-8")
     return root
 
 
 def test_a_base_with_the_tool_keeps_its_own_cases_and_parsers(tmp_path, monkeypatch):
     head = _checkout(tmp_path / "head", {"a @ 1.json": "parse_new", "added @ 2.json": "p"})
-    base = _checkout(tmp_path / "base", {"a @ 1.json": "parse_old", "gone @ 3.json": "p"})
+    mapped = {"dry": "m:parse_dry"}  # a parser without a capture: only the mapping can show its removal
+    base = _checkout(
+        tmp_path / "base", {"a @ 1.json": "parse_old", "gone @ 3.json": "p"}, mapped=mapped, uncovered=["dry"]
+    )
     monkeypatch.setattr(dd, "ROOT", head)
     plan = dd._plan_for(base, head)
     assert {c["id"]: c["attr"] for c in plan["cases"]} == {
@@ -218,7 +225,40 @@ def test_a_base_with_the_tool_keeps_its_own_cases_and_parsers(tmp_path, monkeypa
         "added @ 2.json": "p",
         "gone @ 3.json": "p",
     }
+    assert (plan["mapped"], plan["uncovered"]) == (mapped, ["dry"])  # the base's own, not head's
     assert "note" not in plan and "note" not in dd._plan_for(head, head)
+
+
+def test_an_uncaptured_parser_removed_or_repointed_is_reported(tmp_path):
+    ok = {"p @ f.json": pl.DataFrame({"a": [1]})}
+    was = {"x.gone": "m:a", "x.moved": "m:b", "x.same": "m:c", "x.ran": "m:d"}
+    b = _profile(tmp_path / "b", ok, mapped=was, uncovered=["x.gone", "x.moved", "x.same"])
+    now = {"x.moved": "m:z", "x.same": "m:c", "x.ran": "m:d"}
+    h = _profile(tmp_path / "h", ok, mapped=now, uncovered=["x.moved", "x.same"])
+    md = dd.render(dd.diff_profiles(b, h))
+    what = "2 mapped parsers without a capture were removed or repointed"
+    assert f"**Not everything was compared:** {what}.\n" in md
+    assert f"- {what}: `x.gone` (`m:a`, removed at head); `x.moved` (`m:b` → `m:z`).\n" in md
+
+
+@pytest.mark.parametrize(
+    "bad",
+    [
+        {"version": dd.PLAN_VERSION + 1},
+        {"mapped": 7},
+        {"uncovered": ["not mapped"]},
+        {"cases": [1]},
+        {"cases": None},
+    ],
+)
+def test_a_base_plan_of_another_shape_falls_back_to_heads_list(tmp_path, monkeypatch, bad):
+    head = _checkout(tmp_path / "head", {"a @ 1.json": "p"})
+    monkeypatch.setattr(dd, "ROOT", head)
+    plan = dd._plan_for(_checkout(tmp_path / "base", {"b @ 2.json": "p"}, **bad), head)
+    assert [c["id"] for c in plan["cases"]] == ["a @ 1.json"]
+    assert plan["note"].startswith("its own case list could not be used (`")
+    (tmp_path / "base" / "plan.json").write_text("[]", encoding="utf-8")  # the first version's plan was a list
+    assert "could not be used" in dd._plan_for(tmp_path / "base", head)["note"]
 
 
 def test_a_base_without_a_case_list_of_its_own_says_it_used_heads(tmp_path, monkeypatch):
@@ -230,23 +270,31 @@ def test_a_base_without_a_case_list_of_its_own_says_it_used_heads(tmp_path, monk
     broken = _checkout(tmp_path / "broken", {})
     (broken / "tools" / "pr_data_diff.py").write_text("raise ValueError('no plan')\n", encoding="utf-8")
     why = dd._plan_for(broken, head)["note"]
-    assert why.startswith(
-        "its own case list could not be built (`RuntimeError: ValueError: no plan`), so it ran head's"
-    )
+    assert why.startswith("its own case list could not be used (`RuntimeError: ValueError: no plan`), so it ran head's")
     ok = {"p @ f.json": pl.DataFrame({"a": [1]})}
     b, h = _profile(tmp_path / "b", ok, case_list_note=none), _profile(tmp_path / "h", ok)
     assert f"- Base: {none}.\n" in dd.render(dd.diff_profiles(b, h))
 
 
-def test_changed_parser_files_without_a_case_are_named(tmp_path):
+_KALSHI = "sportsdataverse.odds.kalshi_parsers"
+
+
+def _ran(out: Path, parser: str, mapped: Dict[str, str], uncovered: List[str], **meta: Any) -> Path:
+    """A profile of one case that ran ``parser`` (``module:function``)."""
+    res = {"case": {"id": "c @ f.json", "module": parser.partition(":")[0]}, "frames": {"": pl.DataFrame({"a": [1]})}}
+    meta = {"mapped": mapped, "uncovered": uncovered, **meta}
+    dd.write_profile(out, {"c @ f.json": {**res, "error": None, "parser": parser}}, meta)
+    return out
+
+
+def test_changed_files_that_no_case_checks_are_named(tmp_path):
     """Real paths of this checkout, with a made-up coverage: what matters is which files are parser files."""
-    gaps = [
-        {"parser": "kbl.teams", "module": "sportsdataverse.basketball.kbl.kbl_parsers"},
-        {"parser": "kalshi.trades", "module": "sportsdataverse.odds.kalshi_parsers"},
-    ]
-    res = {"error": None, "frames": {"": pl.DataFrame({"a": [1]})}, "parser": "sportsdataverse.odds.kalshi_parsers:p"}
-    case = {"id": "kalshi.events @ f.json", "module": "sportsdataverse.odds.kalshi_parsers"}
-    dd.write_profile(tmp_path / "p", {case["id"]: {**res, "case": case}}, {"mapped": 3, "uncovered": gaps})
+    mapped = {
+        "kalshi.events": f"{_KALSHI}:parse_kalshi",
+        "kalshi.trades": f"{_KALSHI}:parse_kalshi",
+        "kbl.teams": "sportsdataverse.basketball.kbl.kbl_parsers:parse_kbl",
+    }
+    p = _ran(tmp_path / "p", f"{_KALSHI}:parse_kalshi", mapped, ["kalshi.trades", "kbl.teams"])
     files = [
         "sportsdataverse/basketball/kbl/kbl_parsers.py",
         "tools/codegen/endpoints/kbl.yaml",
@@ -254,10 +302,11 @@ def test_changed_parser_files_without_a_case_are_named(tmp_path):
         "sportsdataverse/odds/kalshi_parsers.py",
         "tools/codegen/endpoints/kalshi.yaml",
         "sportsdataverse/errors.py",
+        "sportsdataverse/cfb/models/ep_model.ubj",  # not Python: still the library's output
         "README.md",
         "tests/fixtures/kbl/README.md",
     ]
-    md = dd.render(dd.diff_profiles(tmp_path / "p", tmp_path / "p"), changed_files=files)
+    md = dd.render(dd.diff_profiles(p, p), changed_files=files)
     assert (
         "- **3 parser files this PR changes have no case, so a change in their output does not show here:** "
         "`sportsdataverse/basketball/kbl/kbl_parsers.py`; `sportsdataverse/cfb/cfb_pbp.py`; "
@@ -265,15 +314,55 @@ def test_changed_parser_files_without_a_case_are_named(tmp_path):
         "- 2 parser files this PR changes are only partly covered: "
         "`sportsdataverse/odds/kalshi_parsers.py` (1 endpoints without a capture); "
         "`tools/codegen/endpoints/kalshi.yaml` (1 endpoints without a capture)\n"
-        "- 1 other library files this PR changes were checked only through the parsers above.\n"
+        "- 2 other library files this PR changes are run by no case directly, so their output was not checked: "
+        "`sportsdataverse/cfb/models/ep_model.ubj`; `sportsdataverse/errors.py`\n"
     ) in md
     assert "- 2 of 3 mapped parsers have no committed capture and did not run.\n" in md
     assert md.endswith(
         "Fixtures changed in this PR (1; both sides read head's copies): `tests/fixtures/kbl/README.md`\n"
     )
-    full = dd.render(dd.diff_profiles(tmp_path / "p", tmp_path / "p"), cap=None, changed_files=files)
-    assert "did not run: `kbl.teams`; `kalshi.trades`.\n" in full
-    assert "were not given" in dd.render(dd.diff_profiles(tmp_path / "p", tmp_path / "p"))
+    assert "did not run: `kalshi.trades`; `kbl.teams`.\n" in dd.render(dd.diff_profiles(p, p), None, files)
+    assert "were not given" in dd.render(dd.diff_profiles(p, p))
+    assert "head's environment" not in md
+    env = dd.render(dd.diff_profiles(p, p), changed_files=["uv.lock", "pyproject.toml"])
+    assert "- This PR changes `pyproject.toml` and `uv.lock`, but both sides ran in head's environment" in env
+
+
+def test_a_parse_function_no_case_calls_is_named_though_its_module_ran(tmp_path):
+    mod = "sportsdataverse.nba.nba_stats_parsers"
+    p = _ran(tmp_path / "p", f"{mod}:parse_nba_stats_result_sets", {}, [])
+    (line,) = [
+        ln
+        for ln in dd.render(dd.diff_profiles(p, p), None, ["sportsdataverse/nba/nba_stats_parsers.py"]).splitlines()
+        if "partly covered" in ln
+    ]
+    assert "no case calls `" in line and "`parse_nba_stats_leaguedashplayerstats`" in line
+    assert "`parse_nba_stats_result_sets`" not in line and "`_parse" not in line
+
+
+def test_an_espn_yaml_is_checked_through_the_registrys_labels(tmp_path):
+    path = "tools/codegen/endpoints/espn_fitt_v3.yaml"  # one endpoint: short fpi
+    fn = re.search(r"^ +parser: (\w+)$", (ROOT / path).read_text(encoding="utf-8"), re.M)[1]
+
+    def md(name: str, mapped_fn: str, uncovered: List[str]) -> str:
+        p = _ran(tmp_path / name, f"m:{mapped_fn}", {"espn.fpi": f"m:{mapped_fn}"}, uncovered)
+        return dd.render(dd.diff_profiles(p, p), changed_files=[path])
+
+    named = (
+        f"- **1 parser files this PR changes have no case, so a change in their output does not show here:** `{path}`"
+    )
+    assert path not in md("ran", fn, [])
+    assert named in md("gap", fn, ["espn.fpi"])
+    assert named in md("other", "parse_other", [])  # the YAML names a parser the case does not run
+
+
+def test_a_deleted_file_is_read_from_the_base(tmp_path):
+    src = tmp_path / "base"
+    (src / "sportsdataverse").mkdir(parents=True)
+    (src / "sportsdataverse" / "gone_pbp.py").write_text("def parse_gone(x):\n    return x\n", encoding="utf-8")
+    p = _ran(tmp_path / "p", "m:f", {}, [], src=str(src))
+    md = dd.render(dd.diff_profiles(p, p), changed_files=["sportsdataverse/gone_pbp.py"])
+    assert "- **1 parser files this PR changes have no case" in md and "`sportsdataverse/gone_pbp.py` (deleted)" in md
 
 
 def test_id_dtype_conflicts_flag_the_new_ones(tmp_path):
@@ -330,8 +419,8 @@ def test_profile_runs_a_real_capture_through_the_real_parser(tmp_path):
     want_id = "espn.parse_teams @ tests/fixtures/espn/teams_nba.json"
     everything = dd.build_plan(ROOT)
     full = everything["cases"]
-    ran, gaps = {c["parser"] for c in full}, {u["parser"] for u in everything["uncovered"]}
-    assert not ran & gaps and everything["mapped"] >= len(ran | gaps) > 2000
+    ran, gaps = {c["parser"] for c in full}, set(everything["uncovered"])
+    assert not ran & gaps and ran | gaps <= set(everything["mapped"]) and len(everything["mapped"]) > 2000
     assert "kbl.teams" in gaps  # kbl has captures, but under names no case reads: counted as a gap
     natives = {c.cap.relative_to(ROOT).as_posix() for c in native_captures.cases()}
     assert {c["fixture"] for c in full} >= natives and len(natives) > 500
@@ -355,7 +444,7 @@ def test_profile_runs_a_real_capture_through_the_real_parser(tmp_path):
 
 
 def _write_plan(path: Path, cases: List[Dict[str, str]]) -> None:
-    path.write_text(json.dumps({"cases": cases, "mapped": len(cases), "uncovered": []}), encoding="utf-8")
+    path.write_text(json.dumps({"cases": cases, "mapped": {}, "uncovered": []}), encoding="utf-8")
 
 
 def test_a_broken_real_parser_shows_in_the_comment(tmp_path):
@@ -507,13 +596,33 @@ def test_an_unwritable_column_is_stored_as_text_and_not_compared(tmp_path):
     assert line in dd.render(rep)
 
 
-def test_an_unreadable_frame_is_named_as_not_compared(tmp_path):
-    b, h = (_profile(tmp_path / n, {"p @ f.json": pl.DataFrame({"a": [1]})}) for n in "bh")
-    for f in h.glob("*.parquet"):
-        f.write_bytes(b"not parquet")
+def test_an_unreadable_frame_is_not_counted_as_compared(tmp_path):
+    frames = {"p @ f.json": pl.DataFrame({"a": [1]}), "q @ g.json": pl.DataFrame({"a": [1]})}
+    b, h = (
+        _profile(tmp_path / "b", frames),
+        _profile(tmp_path / "h", {**frames, "p @ f.json": pl.DataFrame({"a": [2]})}),
+    )
+    entries = json.loads((h / "manifest.json").read_text(encoding="utf-8"))["frames"]
+    (h / entries["p @ f.json"]["file"]).write_bytes(b"not parquet")  # p changed, and nobody can see it
     rep = dd.diff_profiles(b, h)
-    assert rep.changed == [] and [k for k, _ in rep.not_compared] == ["p @ f.json"]
-    assert "- 1 frames or cases hold values that could not be compared: `p @ f.json` (all values: `" in dd.render(rep)
+    assert (rep.changed, rep.n_compared, rep.failure) == ([], 1, None)
+    md = dd.render(rep)
+    assert (
+        "No change on the 1 frames compared (base `0000000` → head `0000000`, 2 parser × fixture cases). "
+        "**Not everything was compared:** 1 frames or cases hold values that could not be compared.\n"
+    ) in md
+    assert "- 1 frames or cases hold values that could not be compared: `p @ f.json` (all values: `" in md
+    (h / entries["q @ g.json"]["file"]).write_bytes(b"not parquet")
+    out = tmp_path / "c.md"
+    assert dd.main(["diff", "--base", str(b), "--head", str(h), "--md", str(out)]) == 1
+    text = out.read_text(encoding="utf-8")
+    assert "**The data diff failed:** no frame's values could be read" in text and "No change" not in text
+
+
+def test_a_tiny_change_is_never_printed_as_zero(tmp_path):
+    b = _profile(tmp_path / "b", {"p @ f.json": pl.DataFrame({"v": range(5000)})})
+    h = _profile(tmp_path / "h", {"p @ f.json": pl.DataFrame({"v": [-1, *range(1, 5000)]})})
+    assert _rows(dd.diff_profiles(b, h), "p @ f.json") == {"`v`": "<0.1% of rows changed"}
 
 
 def test_a_one_sided_text_fallback_leaves_the_other_nested_columns_compared(tmp_path):
@@ -576,7 +685,7 @@ def test_run_cases_records_a_panic_and_a_non_frame_and_converts_pandas(tmp_path)
     )
     assert res["_returns_pandas @ f.json"]["error"] is None
     assert_frame_equal(res["_returns_pandas @ f.json"]["frames"]["box"], pl.DataFrame({"a": [4]}))
-    dd.write_profile(tmp_path / "p", res, {"mapped": 3, "uncovered": []})
+    dd.write_profile(tmp_path / "p", res, {"mapped": {}, "uncovered": []})
     rep = dd.diff_profiles(tmp_path / "p", tmp_path / "p")
     assert rep.not_compared == [("_returns_pandas @ f.json", "sections that are not frames: `season`")]
 

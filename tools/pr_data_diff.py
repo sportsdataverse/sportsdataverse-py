@@ -54,11 +54,13 @@ from pathlib import Path
 from typing import Any, Callable, Dict, Iterable, List, Optional, Set, Tuple
 
 import polars as pl
+import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 MARKER = "<!-- sdv-data-diff -->"
 MANIFEST = "manifest.json"
 TOOL = "tools/pr_data_diff.py"
+PLAN_VERSION = 2  # bump when build_plan's output changes: a base on another version runs head's case list
 # ``*_id``, ``id``, ``*_key`` and ``*Id``: the id / join-key columns the one-dtype-per-id rule covers.
 ID_RE = re.compile(r"^id$|_id$|_key$|[A-Za-z0-9]Id$")
 NULL_POINTS = 1.0  # a null-rate move is shown when it exceeds this many percentage points
@@ -68,6 +70,7 @@ CELL_CHARS = 300  # a longer change cell (a long column list) is clipped in the 
 # What a parser run may raise: a polars panic is a BaseException, not an Exception.
 _RAISES = (Exception, pl.exceptions.PanicException)
 _FIXTURE = re.compile(r"tests/(?:[^/]+/)?fixtures/")
+_PARSE_FN = re.compile(r"^(?:def )?(_?parse\w*)\s*[(=]", re.M)  # a module's own parse functions (def or assigned)
 
 
 # ----------------------------------------------------------------------------------------- plan
@@ -79,13 +82,13 @@ def _drop_editable_finders() -> None:
 
 
 def build_plan(fixtures: Path) -> Dict[str, Any]:
-    """``{"cases": every (parser, capture) case this checkout maps, "mapped": n, "uncovered": [...]}``.
+    """The case list: ``cases``, ``mapped`` (parser label -> ``module:function``), ``uncovered`` labels, ``version``.
 
     Imports this checkout's ``tools.codegen`` and ``sportsdataverse`` (for ``ENDPOINT_PARSERS``),
     so ``profile`` runs it in a child process and never imports two ``sportsdataverse`` trees at once.
     Each case names the module and attribute to call, not the callable, so ``profile`` resolves it
     in the checkout under test. Fixture paths are relative to the repo root; a case is kept only when
-    its capture exists under ``fixtures``. ``uncovered`` names each of the ``mapped`` parsers no case runs.
+    its capture exists under ``fixtures``. ``uncovered`` are the mapped parsers that no case runs.
     """
     if str(ROOT) not in sys.path:
         sys.path.insert(0, str(ROOT))
@@ -93,18 +96,17 @@ def build_plan(fixtures: Path) -> Dict[str, Any]:
     from tools.codegen import generate, native_captures
 
     cases: List[Dict[str, str]] = []
-    mapped: Dict[str, str] = {}  # parser label -> its module
+    mapped: Dict[str, str] = {}  # parser label -> module:function
     covered = set()  # the labels at least one capture reaches
-    for stem, short in native_captures.parsed_endpoints():
-        mapped[f"{stem}.{short}"] = f"sportsdataverse.{native_captures.api(stem).parser_module}"
+    for stem, short, parser in native_captures.parsed_endpoints():
+        mapped[f"{stem}.{short}"] = f"sportsdataverse.{native_captures.api(stem).parser_module}:{parser}"
     for c in native_captures.cases():
-        api = native_captures.api(c.stem)
-        ep = next(e for e in api.endpoints if e.short == c.short)
         fx = c.cap.resolve().relative_to(ROOT).as_posix()
         if (fixtures / fx).exists():
             label = f"{c.stem}.{c.short}"
+            module, _, attr = mapped[label].partition(":")
             covered.add(label)
-            cases.append({"parser": label, "module": mapped[label], "attr": ep.parser, "fixture": fx})
+            cases.append({"parser": label, "module": module, "attr": attr, "fixture": fx})
     leagues = generate._espn_capture_leagues()
 
     def rel(p: Path) -> str:
@@ -114,7 +116,7 @@ def build_plan(fixtures: Path) -> Dict[str, Any]:
     for short in sorted(ENDPOINT_PARSERS):
         fn = ENDPOINT_PARSERS[short]
         label = f"espn.{short}"
-        mapped[label] = fn.__module__
+        mapped[label] = f"{fn.__module__}:{fn.__qualname__}"
         for lg in leagues:
             fx = rel(generate._espn_capture(short, lg))
             if (fixtures / fx).exists():
@@ -133,7 +135,7 @@ def build_plan(fixtures: Path) -> Dict[str, Any]:
     # under a name the registry does not use (``teams`` is ``parse_teams``; the registry calls it ``teams_site``).
     for name, (fn, _kind) in generate._return_schema_parsers().items():
         label = f"espn.{fn.__name__}"
-        mapped[label] = fn.__module__
+        mapped[label] = f"{fn.__module__}:{fn.__qualname__}"
         for lg in leagues:
             fx = rel(generate._espn_capture(name, lg))
             if (fixtures / fx).exists():
@@ -143,7 +145,7 @@ def build_plan(fixtures: Path) -> Dict[str, Any]:
     for sport, _prefix, sport_leagues, endpoints, modpath in generate._SPORT_SPECIFIC_SCHEMAS:
         for schema_key, (attr, _kind) in endpoints.items():
             label = f"{sport}.{attr}"
-            mapped[label] = modpath
+            mapped[label] = f"{modpath}:{attr}"
             for lg in sport_leagues:
                 fx = rel(generate._sport_capture(sport, lg, schema_key))
                 if (fixtures / fx).exists():
@@ -154,8 +156,8 @@ def build_plan(fixtures: Path) -> Dict[str, Any]:
     dupes = sorted(k for k, n in Counter(c["id"] for c in cases).items() if n > 1)
     if dupes:
         raise ValueError(f"duplicate case ids: {dupes[:5]}")
-    uncovered = [{"parser": k, "module": m} for k, m in sorted(mapped.items()) if k not in covered]
-    return {"cases": cases, "mapped": len(mapped), "uncovered": uncovered}
+    uncovered = sorted(set(mapped) - covered)
+    return {"version": PLAN_VERSION, "cases": cases, "mapped": mapped, "uncovered": uncovered}
 
 
 def _plan_in_child(checkout: Path, fixtures: Path) -> Dict[str, Any]:
@@ -179,11 +181,15 @@ def _plan_for(src: Path, fixtures: Path) -> Dict[str, Any]:
         why = f"it has no `{TOOL}`"
     else:
         try:
-            own = _plan_in_child(src, src)["cases"]  # its own fixtures: one that head deleted is still a case
-            plan["cases"] = list({c["id"]: c for c in plan["cases"] + own}.values())
-            return plan
-        except (RuntimeError, ValueError, KeyError) as exc:
-            why = f"its own case list could not be built ({_tick(_error(exc))})"
+            own = _plan_in_child(src, src)  # its own fixtures: one that head deleted is still a case
+            if own["version"] != PLAN_VERSION:
+                raise ValueError(f"its case list is version {own['version']}, not {PLAN_VERSION}")
+            own["cases"] = list({c["id"]: c for c in plan["cases"] + own["cases"]}.values())
+            own["mapped"] = {str(k): str(v) for k, v in own["mapped"].items()}
+            own["uncovered"] = [k for k in own["uncovered"] if own["mapped"][k]]
+            return own
+        except (RuntimeError, ValueError, KeyError, TypeError, AttributeError) as exc:  # no list, or a malformed one
+            why = f"its own case list could not be used ({_tick(_error(exc))})"
     plan["note"] = (
         f"{why}, so it ran head's case list: an endpoint, parser mapping or fixture that this PR removes or "
         "repoints is not reported"
@@ -396,15 +402,17 @@ class Report:
     base_sha: Optional[str]
     head_sha: Optional[str]
     n_frames: int  # on either side, of the cases that parse on both
-    n_compared: int  # of those, the ones on both sides
+    n_compared: int  # of those, the ones whose values were read on both sides
     n_cases: int
     changed: List[FrameDiff]
     both_raise: List[Tuple[str, str]]
     not_compared: List[Tuple[str, str]]  # (frame or case, why its values were not compared)
     notes: List[str]  # how a side's case list falls short
-    mapped: int  # parsers head maps, and the ones no case runs
-    uncovered: List[Dict[str, str]]
-    ran: Set[str]  # the parser modules and the native API stems that a case ran on either side
+    mapped: Dict[str, str]  # head's parser label -> module:function
+    uncovered: Set[str]  # the labels of those that no case runs
+    remapped: List[Tuple[str, str]]  # base's uncovered labels that head removed or repointed
+    ran: Set[str]  # the modules, and the module:function names, that a case ran on either side
+    base_src: Optional[Path]  # the base checkout, for the text of a file head deleted
     failure: Optional[str]  # why this diff shows nothing
     id_conflicts: Dict[str, Dict[str, int]]  # at head: id name -> {dtype: frame count}
     new_id_conflicts: List[str]
@@ -416,6 +424,12 @@ def _load_manifest(d: Path) -> Dict[str, Any]:
 
 def _pct(n: int, d: int) -> float:
     return 100.0 * n / d if d else 0.0
+
+
+def _share(n: int, d: int) -> str:
+    """``n`` of ``d`` as a percentage that never rounds a change down to nothing."""
+    p = _pct(n, d)
+    return f"{p:.1f}%" if p >= 0.1 or not n else "<0.1%"
 
 
 def _same(x: Any, y: Any) -> bool:
@@ -501,8 +515,8 @@ def _value_changes(
 
 def _compare_frames(
     key: str, b: Dict[str, Any], h: Dict[str, Any], bdir: Path, hdir: Path
-) -> Tuple[FrameDiff, Optional[str]]:
-    """What changed in a frame, and why some or all of its values were not compared (``None``: all were)."""
+) -> Tuple[FrameDiff, Optional[str], bool]:
+    """What changed in a frame, why some or all values were not compared (``None``: all were), and if any were."""
     fd = FrameDiff(key)
     bs, hs = dict(b["schema"]), dict(h["schema"])
     if b["height"] != h["height"]:
@@ -524,6 +538,7 @@ def _compare_frames(
         if abs(hn - bn) > NULL_POINTS:
             per_col.setdefault(c, []).append(f"nulls {bn:.1f}% → {hn:.1f}%")
     not_compared = None
+    compared = b["height"] == h["height"] == 0  # no rows on either side: the schema is all there is
     if b["height"] == h["height"] and h["height"] and shared:
         text = sorted((set(b.get("text_columns", [])) | set(h.get("text_columns", []))) & set(shared))
         if text:
@@ -531,10 +546,11 @@ def _compare_frames(
         if b["file"] and h["file"]:
             try:
                 changes, reordered = _value_changes(b, h, bdir, hdir, shared)
+                compared = len(text) < len(shared)
                 if reordered:
                     fd.rows.append(("(row order)", "the same rows in another order"))
                 for c, n in changes.items():
-                    per_col.setdefault(c, []).append(f"{_pct(n, h['height']):.1f}% of rows changed")
+                    per_col.setdefault(c, []).append(f"{_share(n, h['height'])} of rows changed")
             except _RAISES as exc:  # noqa: BLE001 -- one frame's odd dtype must not sink the whole diff
                 not_compared = f"all values: {_tick(_error(exc))}"
         else:
@@ -544,7 +560,7 @@ def _compare_frames(
         ids_at_head = [f"{_tick(c)} {t}" for c, t in hs.items() if ID_RE.search(c)]
         if ids_at_head:
             fd.rows.append(("(ids at head)", " · ".join(ids_at_head)))
-    return fd, not_compared
+    return fd, not_compared, compared
 
 
 def _id_dtypes(m: Dict[str, Any]) -> Dict[str, Dict[str, int]]:
@@ -605,8 +621,8 @@ def diff_profiles(base: Path, head: Path) -> Report:
                 side = "added at head" if key not in bc["frames"] else "removed at head"
                 changed.append(FrameDiff(key, [("(frame)", side)]))
                 continue
-            n_compared += 1
-            fd, why = _compare_frames(key, bm["frames"][key], hm["frames"][key], base, head)
+            fd, why, compared = _compare_frames(key, bm["frames"][key], hm["frames"][key], base, head)
+            n_compared += compared
             if fd.rows:
                 changed.append(fd)
             if why:
@@ -615,7 +631,12 @@ def diff_profiles(base: Path, head: Path) -> Report:
     if bm.get("import_error") and hm.get("import_error"):
         failure = f"`sportsdataverse` does not import on either side (head: {_tick(hm['import_error'])})"
     elif not n_compared:
-        failure = "no frame was produced on both sides, so nothing was compared"
+        failure = "no frame's values could be read and compared on both sides, so nothing was compared"
+    remapped = []
+    for k in bm["uncovered"]:  # a captured label shows as a (parser) or (case) finding instead
+        was, now = bm["mapped"][k], hm["mapped"].get(k)
+        if now != was:
+            remapped.append((k, f"{_tick(was)} → {_tick(now)}" if now else f"{_tick(was)}, removed at head"))
     cases = [*bm["cases"].values(), *hm["cases"].values()]
     hid, bid = _id_dtypes(hm), _id_dtypes(bm)
     conflicts = {c: t for c, t in sorted(hid.items()) if len(t) > 1}
@@ -631,9 +652,10 @@ def diff_profiles(base: Path, head: Path) -> Report:
         not_compared=not_compared,
         notes=[f"{side}: {m['case_list_note']}" for side, m in (("Base", bm), ("Head", hm)) if m.get("case_list_note")],
         mapped=hm["mapped"],
-        uncovered=hm["uncovered"],
-        ran={m for c in cases for m in (c["module"], (c["parser"] or "").partition(":")[0]) if m}
-        | {cid.partition(".")[0] for cid in ids},
+        uncovered=set(hm["uncovered"]),
+        remapped=remapped,
+        ran={m for c in cases for m in (c["module"], c["parser"], (c["parser"] or "").partition(":")[0]) if m},
+        base_src=Path(bm["src"]) if bm.get("src") else None,
         failure=failure,
         id_conflicts=conflicts,
         new_id_conflicts=new,
@@ -665,35 +687,58 @@ def _id_line(c: str, t: Dict[str, int]) -> str:
     return f"{_tick(c)} (" + ", ".join(f"{k} ×{v}" for k, v in sorted(t.items(), key=lambda kv: -kv[1])) + ")"
 
 
-def _listed(items: List[str], cap: Optional[int]) -> str:
+def _listed(items: List[str], cap: Optional[int], sep: str = "; ") -> str:
     """``items`` joined, cut to ``LIST_CAP`` names in the capped report."""
     more = len(items) - LIST_CAP
     if cap is None or more <= 0:
-        return "; ".join(items)
-    return "; ".join(items[:LIST_CAP]) + f" and {more} more (named in the `data-diff` artifact)"
+        return sep.join(items)
+    return sep.join(items[:LIST_CAP]) + f" and {more} more (named in the `data-diff` artifact)"
+
+
+def _yaml_labels(path: str, text: str, r: Report) -> Tuple[List[str], List[str]]:
+    """The parser labels an endpoint YAML maps at head, and those no case runs through the parser it names."""
+    if "\nparser_module:" in text:
+        labels = [k for k in r.mapped if k.startswith(Path(path).stem + ".")]
+        return labels, [k for k in labels if k in r.uncovered]
+    # an ESPN host's YAML: its cases come from ENDPOINT_PARSERS, under the same short names
+    parsers = {
+        f"espn.{e['short']}": e["parser"]
+        for e in ((yaml.safe_load(text) or {}).get("endpoints") or [])
+        if e.get("parser")
+    }
+    return list(parsers), [
+        k for k, fn in parsers.items() if k in r.uncovered or r.mapped.get(k, "").partition(":")[2] != fn
+    ]
 
 
 def _changed_parser_lines(r: Report, changed_files: List[str], cap: Optional[int]) -> List[str]:
-    """The PR's parser modules and endpoint YAMLs that no case, or not every case, exercises."""
-    none, partly, other = [], [], 0
+    """The files this PR changes whose output no case, or not every case, checks."""
+    none, partly, other = [], [], []
     for f in sorted(changed_files):
-        lib, yml = re.fullmatch(r"(sportsdataverse/.+)\.py", f), re.fullmatch(r"tools/codegen/endpoints/(\w+)\.yaml", f)
-        if lib:
-            mod = lib[1].replace("/", ".").removesuffix(".__init__")
-            gaps = [u["parser"] for u in r.uncovered if u["module"] == mod]
-            ran, defines = mod in r.ran, r"^def _?parse\w*\("
-        elif yml:
-            gaps = [u["parser"] for u in r.uncovered if u["parser"].startswith(yml[1] + ".")]
-            ran, defines = yml[1] in r.ran, r"^[ -]*parser:"
-        else:
+        yml = re.fullmatch(r"tools/codegen/endpoints/\w+\.yaml", f)
+        if not yml and not f.startswith("sportsdataverse/"):
             continue
-        text = (ROOT / f).read_text(encoding="utf-8") if (ROOT / f).exists() else ""
-        if ran and gaps:
-            partly.append(f"{_tick(f)} ({len(gaps)} endpoints without a capture)")
-        elif not ran and (gaps or "parser" in f.rpartition("/")[2] or re.search(defines, text, re.M)):
-            none.append(_tick(f))
-        elif not ran:
-            other += 1
+        roots = [root for root in (ROOT, r.base_src) if root and (root / f).is_file()]  # head's copy, else base's
+        text = roots[0].joinpath(f).read_text(encoding="utf-8") if roots and (yml or f.endswith(".py")) else ""
+        name = _tick(f) + ("" if (ROOT / f).exists() else " (deleted)")
+        unrun: List[str] = []
+        if yml:
+            labels, gaps = _yaml_labels(f, text, r)
+            ran, is_parser = len(gaps) < len(labels), bool(labels)
+        elif f.endswith(".py"):
+            mod = f[: -len(".py")].replace("/", ".").removesuffix(".__init__")
+            gaps = [k for k in r.uncovered if r.mapped[k].partition(":")[0] == mod]
+            fns = _PARSE_FN.findall(text)
+            unrun = [fn for fn in dict.fromkeys(fns) if fn[0] != "_" and f"{mod}:{fn}" not in r.ran]
+            ran, is_parser = mod in r.ran, bool(gaps or fns or "parser" in f.rpartition("/")[2])
+        else:
+            gaps, ran, is_parser = [], False, False
+        if not ran:
+            (none if is_parser else other).append(name)
+        elif gaps or unrun:
+            why = [f"{len(gaps)} endpoints without a capture"] if gaps else []
+            why += [f"no case calls {_listed([_tick(fn) for fn in unrun], cap, ', ')}"] if unrun else []
+            partly.append(f"{name} ({'; '.join(why)})")
     lines = []
     if none:
         lines.append(f"- **{len(none)} parser files this PR changes have no case, so a change in their output ")
@@ -701,7 +746,14 @@ def _changed_parser_lines(r: Report, changed_files: List[str], cap: Optional[int
     if partly:
         lines.append(f"- {len(partly)} parser files this PR changes are only partly covered: {_listed(partly, cap)}")
     if other:
-        lines.append(f"- {other} other library files this PR changes were checked only through the parsers above.")
+        lines.append(
+            f"- {len(other)} other library files this PR changes are run by no case directly, so their output "
+        )
+        lines[-1] += f"was not checked: {_listed(other, cap)}"
+    env = [_tick(f) for f in ("pyproject.toml", "uv.lock") if f in changed_files]
+    if env:
+        lines.append(f"- This PR changes {' and '.join(env)}, but both sides ran in head's environment: what a ")
+        lines[-1] += "dependency change does to the output does not show here."
     return lines
 
 
@@ -711,17 +763,26 @@ def render(r: Report, cap: Optional[int] = DEFAULT_CAP, changed_files: Optional[
     ``changed_files`` are the paths the PR changed (``None``: not known, and the report says so)."""
     lines = [MARKER, "### Parser data diff", ""]
     shas = f"base {_sha(r.base_sha)} → head {_sha(r.head_sha)}"
+    gaps = (
+        ("cases raise on both sides", r.both_raise),
+        ("frames or cases hold values that could not be compared", r.not_compared),
+        ("mapped parsers without a capture were removed or repointed", r.remapped),
+    )
+    but = "; ".join(f"{len(items)} {what}" for what, items in gaps if items)
+    but = f" **Not everything was compared:** {but}." if but else ""
     if r.failure:
-        lines.append(f"**The data diff failed:** {r.failure} ({shas}). This says nothing about the parser output.")
+        lines.append(f"**The data diff failed:** {r.failure} ({shas}). Nothing here shows the output is unchanged.")
     elif not r.changed:
-        lines.append(f"No change on the {r.n_compared} frames compared ({shas}, {r.n_cases} parser × fixture cases).")
+        lines.append(
+            f"No change on the {r.n_compared} frames compared ({shas}, {r.n_cases} parser × fixture cases).{but}"
+        )
     if r.changed:
         n_case = sum(fd.is_case for fd in r.changed)
         lines += [
             *([""] if r.failure else []),
             f"{shas}: **{len(r.changed) - n_case} of {r.n_frames} frames changed; {n_case} of {r.n_cases} cases "
             "raise differently, run another parser or are on one side only** "
-            "(a case is a parser × fixture; both sides read head's fixtures).",
+            f"(a case is a parser × fixture; both sides read head's fixtures).{but}",
             "",
             "| frame or case | column | change |",
             "|---|---|---|",
@@ -752,14 +813,11 @@ def render(r: Report, cap: Optional[int] = DEFAULT_CAP, changed_files: Optional[
     else:
         lines += _changed_parser_lines(r, changed_files, cap)
     lines += [f"- {n}." for n in r.notes]
-    for n, what, items in (
-        (len(r.both_raise), "cases raise on both sides", r.both_raise),
-        (len(r.not_compared), "frames or cases hold values that could not be compared", r.not_compared),
-    ):
+    for what, items in gaps:
         names = [f"{_tick(k)} ({why})" for k, why in items]
-        lines.append(f"- {n} {what}" + (f": {_listed(names, cap)}" if items else "") + ".")
-    gaps = f"- {len(r.uncovered)} of {r.mapped} mapped parsers have no committed capture and did not run"
-    lines.append(gaps + (f": {_listed([_tick(u['parser']) for u in r.uncovered], None)}." if cap is None else "."))
+        lines.append(f"- {len(items)} {what}" + (f": {_listed(names, cap)}" if items else "") + ".")
+    line = f"- {len(r.uncovered)} of {len(r.mapped)} mapped parsers have no committed capture and did not run"
+    lines.append(line + (f": {_listed([_tick(k) for k in sorted(r.uncovered)], None)}." if cap is None else "."))
     if changed_files is not None:
         fixtures = [_tick(f) for f in sorted(changed_files) if _FIXTURE.match(f)]
         lines += ["", f"Fixtures changed in this PR ({len(fixtures)}; both sides read head's copies)"]

@@ -46,10 +46,10 @@ def stems() -> List[str]:
     return sorted(p.name for p in NATIVE.iterdir() if p.is_dir())
 
 
-def parsed_endpoints() -> List[Tuple[str, str]]:
-    """``(stem, short)`` of every endpoint that names a parser, captured or not, over every native API YAML."""
+def parsed_endpoints() -> List[Tuple[str, str, str]]:
+    """``(stem, short, parser)`` of every endpoint that names a parser, captured or not, over every native API YAML."""
     flat = [p.stem for p in sorted(generate.ENDPOINTS.glob("*.yaml")) if "\nparser_module:" in p.read_text("utf-8")]
-    return [(stem, e.short) for stem in flat for e in api(stem).endpoints if e.parser]
+    return [(stem, e.short, e.parser) for stem in flat for e in api(stem).endpoints if e.parser]
 
 
 def captures(stem: str, short: str) -> List[Path]:
