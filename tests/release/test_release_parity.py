@@ -542,7 +542,8 @@ def test_release_tags(monkeypatch):
 
     monkeypatch.setattr(release, "_invoke_gh", fake_invoke)
     assert release.gh_cli_release_tags() == ["nfl_espn_qbr", "espn_cfb_pbp"]
-    assert calls == [["release", "list", "-R", release.DEFAULT_REPO, "--json", "tagName"]]
+    # gh lists 30 releases unless given a limit; sportsdataverse-data has over 460
+    assert calls == [["release", "list", "-R", release.DEFAULT_REPO, "--limit", "10000", "--json", "tagName"]]
 
 
 # ---------------------------------------------------------------------------
