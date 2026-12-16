@@ -641,6 +641,10 @@ def _penalty_enforced() -> pl.Expr:
     return after_last | penalty_clause | accepted
 
 
+#: An overturned call's note, to its own closing parenthesis: "(Original Play: (02:14) ... #22 ... PENALTY ...)".
+_OVERTURNED_NOTE_RE = r"(?i)\((?:Original|OVERTURNED) Play:(?:[^()]|\((?:[^()]|\([^()]*\))*\))*\)?"
+
+
 def _penalty_accepted() -> pl.Expr:
     """Whether a penalty row counts as one of its team's penalties, as ESPN's box counts them (owner, 2026-12-16).
 
@@ -658,25 +662,28 @@ def _penalty_accepted() -> pl.Expr:
     foul and player ("PENALTY WSU Personal Foul (#17 J.Smith)"). When the next row is a mixed one too, it repeats it
     when both open with the same two fouls, whatever the yards: 401858252 gives "PENALTY Syr Offside declined Syr Face
     Mask" at 2 yards, then at 15, then the face mask alone, and only that last row counts (the one such run of
-    2004-2026). A plain row is listed again when the next one gives the same last clause (team, foul, player, yards and
-    spots) and either row is the bare "PENALTY ..." line; a whole play filed twice is not this rule's to drop. The last
-    row of a run always counts. So apply this in play order, before any other cut.
+    2004-2026). A plain row is listed again when the next one gives the same clause (team, foul, player, yards and spots),
+    each names one foul, and either is the bare "PENALTY ..." line; a whole play filed twice is not this rule's to drop,
+    nor is a repeat with other words, no yards or a row between. The last row of a run always counts. So apply this in
+    play order, before any other cut.
 
-    A foul named only in an overturned call's "(Original Play: ...)" note was taken off the board with the call.
+    A foul named only in an overturned call's note (:data:`_OVERTURNED_NOTE_RE`) went with the call; the review's own
+    label, "Penalty enforcement", names none.
     """
     disposed = ((pl.col("penalty_declined") == True) | (pl.col("penalty_offset") == True)).fill_null(False)  # noqa: E712
     flagged = (pl.col("penalty_flag") == True).fill_null(False)  # noqa: E712
     spot = _penalty_team_text().str.extract(r"(?i)\b(\d{1,3} yards? from [^,;]*?\d{1,2} to [^,;]*?\d{1,2})\b", 1)
-    text = pl.col("text").fill_null("").str.replace_all(r"\s+", " ")
-    note_only = text.str.contains(r"(?i)\(Original Play:.*penalty") & ~text.str.contains(
-        r"(?i)penalty.*\(Original Play:"
-    )
+    text = pl.col("text").fill_null("").str.replace_all(r"\s+", " ").str.strip_chars()
+    ruling = text.str.replace_all(_OVERTURNED_NOTE_RE, "").str.replace_all(r'(?i)automatic review - "[^"]*"', "")
+    note = text.str.extract(f"({_OVERTURNED_NOTE_RE})", 1)
+    note_only = note.str.contains("(?i)penalty").fill_null(False) & ~ruling.str.contains("(?i)penalty")
     plain = flagged & ~disposed & ~note_only
-    clause = text.str.extract(r".*PENALTY (.*)$", 1).str.extract(
+    one = ruling.str.count_matches("PENALTY") == 1
+    clause = ruling.str.extract(r".*PENALTY (.*)$", 1).str.extract(
         r"^(.*?\d{1,3} yards? from [^,;]*?\d{1,2} to [^,;]*?\d{1,2})\b", 1
     )
     bare = text.str.contains(r"^(?:\(\d{1,2}:\d\d\) )?PENALTY\b")
-    repeated = (plain.shift(-1) & (clause == clause.shift(-1)) & (bare | bare.shift(-1))).fill_null(False)
+    repeated = plain.shift(-1) & (clause == clause.shift(-1)) & (one & one.shift(-1)) & (bare | bare.shift(-1))
     foul = pl.col("text").str.extract(r"PENALTY ([A-Z][^()]*\([^)]+\))", 1)
     same_foul = pl.col("text").str.contains(foul.shift(-1), literal=True)
     nfl = pl.col("text").str.contains(r"\b(?:Penalty|PENALTY) on [A-Z]{2,3}(?:-|, [A-Z])").fill_null(False)
@@ -686,7 +693,7 @@ def _penalty_accepted() -> pl.Expr:
     listed_again = (
         (plain.shift(-1) & ((spot == spot.shift(-1)) | same_foul)) | (mixed.shift(-1) & (lead == lead.shift(-1)))
     ).fill_null(False)
-    return (plain & ~repeated) | (mixed & ~listed_again)
+    return (plain & ~repeated.fill_null(False)) | (mixed & ~listed_again)
 
 
 def _penalty_team_text() -> pl.Expr:
@@ -7641,7 +7648,7 @@ class CFBPlayProcess(object):
         # (_ruling_head): a try's foul after a touchdown's clock tail, or a reversed call's in a review tail, did
         # nothing to it. What the row's fouls were (penalty_flag / penalty_detail / declined / offsetting, the
         # counts) keeps the whole text: those fouls happened, and the team penalty box counts them, except one that only
-        # an overturned call's "(Original Play: ...)" note names (_penalty_accepted).
+        # an overturned call's note names (_penalty_accepted).
         head = _ruling_head("scoringPlay" in play_df.columns)
         on_play = (pl.col("type.text") == "Penalty") | head.str.contains("(?i)penalty")
         play_df = (
