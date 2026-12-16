@@ -7718,6 +7718,7 @@ class NFLPlayProcess(object):
 
         play_df = _one_name_per_player(play_df)
 
+        _missed = (pl.col("pass_attempt") == True) & (pl.col("completion") == False)  # noqa: E712
         pass_box = play_df.filter((pl.col("pass") == True) & (pl.col("scrimmage_play") == True)).with_columns(
             # a sack is not a pass attempt: it carries no cp and must not veto the passer's CPOE
             _cp_scored=(
@@ -7725,9 +7726,10 @@ class NFLPlayProcess(object):
                 if "cp" in play_df.columns
                 else pl.lit(False)
             ),
-            # did the feed score any pass that was not caught? ESPN's never does
+            # did the feed score most passes that were not caught? ESPN's scores none. Not all:
+            # a throwaway or a spike has no cp in nflfastR either
             _cp_scores_misses=(
-                (pl.col("cp").is_not_null() & (pl.col("pass_attempt") == True) & (pl.col("completion") == False)).any()  # noqa: E712
+                (pl.col("cp").is_not_null().filter(_missed).mean() > 0.5).fill_null(False)
                 if "cp" in play_df.columns
                 else pl.lit(False)
             ),
@@ -7740,7 +7742,7 @@ class NFLPlayProcess(object):
         # so a passer's expected completions are published only when EVERY attempt
         # in the group was scored -- a sum over completions alone would make
         # CPOE a completed-passes-only number wearing an all-attempts name -- and
-        # only in a game whose feed scored a pass that was not caught: otherwise
+        # only in a game whose feed scored the passes that were not caught: otherwise
         # "every attempt scored" selects the passers who missed nobody (3 for 3,
         # CPOE +0.35), and a value exists only where it is positive.
         # (``_cp_scored`` is captured before the aggregation's ``fill_null(0.0)``
