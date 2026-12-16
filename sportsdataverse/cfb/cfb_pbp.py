@@ -731,6 +731,7 @@ def _norm_player_name(name) -> str:
 
 
 from sportsdataverse.cfb.model_vars import (
+    CFB_KICKOFF_START_IS_KICK_SPOT_FROM,
     defense_score_vec,
     end_change_vec,
     ep_class_to_score_mapping,
@@ -3826,7 +3827,7 @@ def _unmirror_kick_landings(play_df: pl.DataFrame, next_start: pl.Expr | None = 
     # to the kicker's goal line (a 2004 kickoff's start is the catch itself)
     behind = (
         kickoff
-        & (pl.col("season") > 2004)
+        & (pl.col("season") >= CFB_KICKOFF_START_IS_KICK_SPOT_FROM)
         & (start >= 50)
         & pl.col("yds_kickoff").is_null()
         & (pl.min_horizontal(own_end, 100 - own_end) + return_loss > start)
