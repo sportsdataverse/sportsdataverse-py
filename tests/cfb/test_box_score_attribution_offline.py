@@ -10,12 +10,15 @@ empty and falls back). See spec section 8.
 
 from __future__ import annotations
 
+import gzip
 import json
 from pathlib import Path
 
+import polars as pl
 import pytest
 
 from sportsdataverse.cfb.cfb_pbp import CFBPlayProcess
+from sportsdataverse.cfb.cfb_situational_stats import create_situational_stats
 
 # Processing a default-odds capture warns DefaultOddsWarning incidentally;
 # tests/cfb/test_cfb_pbp_offline.py::test_default_odds_warn asserts it.
@@ -55,8 +58,6 @@ def test_fixtures_produce_box(monkeypatch):
 
 
 def test_attribution_cols_present(monkeypatch):
-    import polars as pl
-
     summary = _load(401754598)
 
     class _Resp:
@@ -185,8 +186,6 @@ def test_kick_returns_credited_to_receiving_team(monkeypatch):
     # returns use. ESPN files a kickoff under the receiving team's possession, so
     # `kick_return_team` and `pos_team` agree on every kick-return play here; the
     # specialists section must never file a returner under the kicking team.
-    import polars as pl
-
     summary = _load(401135269)
 
     class _Resp:
@@ -220,8 +219,6 @@ def test_punt_returns_not_credited_to_punting_team(monkeypatch):
     # each legitimately fields the other's punts -- the invariant is per-play, not
     # "team 152 never returns". (Regression guard: the group-index extract bug used to
     # drop "fair catch by" / "returned by" returners, which masked this entirely.)
-    import polars as pl
-
     summary = _load(401754598)
 
     class _Resp:
@@ -257,8 +254,6 @@ def test_penalty_box_has_both_teams(monkeypatch):
 
 def test_penalty_box_sums_the_magnitude_of_the_signed_yards(monkeypatch):
     """yds_penalty is signed by the fouling side in the offense's frame; a team's box charge is its magnitude."""
-    import polars as pl
-
     summary = _load(401754598)
 
     class _Resp:
@@ -286,6 +281,45 @@ def test_penalty_box_sums_the_magnitude_of_the_signed_yards(monkeypatch):
     assert {t: have[t] for t in want} == want
 
 
+@pytest.mark.parametrize(
+    "fixture",
+    [
+        "fair_catch/401856875_trimmed.json.gz",
+        "nm0293/summary_401856787_trimmed.json.gz",
+        "supp002/401752886_trimmed.json.gz",
+    ],
+)
+# 401752886 is a trimmed capture whose periods step back once
+@pytest.mark.filterwarnings("ignore::sportsdataverse.errors.PlayOrderWarning")
+def test_team_box_and_situational_stats_count_the_enforced_foul_of_a_mixed_play(fixture):
+    """A play that declines one foul and enforces another is one penalty of the enforced foul's team: both published
+    counts equal ESPN's own box (401856875 holds four such plays: 10-85 / 9-88 without them, 12-112 / 11-99 in ESPN's).
+    401752886 lists Oregon's enforced foul twice, in the mixed row and as the next row: one penalty."""
+    summary = json.loads(gzip.decompress((FIX / fixture).read_bytes()))
+    proc = CFBPlayProcess(gameId=int(summary["header"]["id"]), join_participants=False)
+    proc.espn_cfb_pbp(summary=summary)
+    box = {r["pos_team"]: r for r in proc.run_processing_pipeline()["advBoxScore"]["team"]}
+    espn = {
+        int(t["team"]["id"]): next(s["displayValue"] for s in t["statistics"] if s["name"] == "totalPenaltiesYards")
+        for t in summary["boxscore"]["teams"]
+    }
+    assert {t: f"{r['penalties']}-{r['penalty_yards']}" for t, r in box.items()} == espn
+    teams = create_situational_stats(proc.plays_frame, *espn)["teams"]
+    sit = {int(t): v["penalties_situational"] for t, v in teams.items()}
+    yards = {t: sum(u["yards"] for u in v["by_unit"].values()) for t, v in sit.items()}
+    assert {t: f"{v['accepted']}-{yards[t]}" for t, v in sit.items()} == espn
+    # a declined foul extends no drive: the total is the units' own first downs
+    for v in sit.values():
+        assert v["drive_extending_committed"] == sum(u["auto_first"] for u in v["by_unit"].values())
+    # windows add up to the game, also when one parts a mixed row from its repeat
+    scrimmage = (pl.col("scrimmage_play") == True).fill_null(False)  # noqa: E712
+    halves = [
+        create_situational_stats(proc.plays_frame, *espn, window_expr=w)["teams"] for w in (scrimmage, ~scrimmage)
+    ]
+    for t, v in teams.items():
+        assert sum(h[t]["penalties_situational"]["accepted"] for h in halves) == v["penalties_situational"]["accepted"]
+
+
 def test_mirrored_end_yardline_is_repaired(monkeypatch):
     """A present-but-mirrored end.yardsToEndzone must be corrected, safely.
 
@@ -302,8 +336,6 @@ def test_mirrored_end_yardline_is_repaired(monkeypatch):
     depending which side of the fifty the ball is on. Only the next play's
     start settles it, and only when possession is unchanged.
     """
-    import polars as pl
-
     # end state mirrored (95) vs the next play's start (5), possession unchanged
     frame = pl.DataFrame(
         {

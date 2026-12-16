@@ -286,6 +286,7 @@ def add_attribution_cols(
     parse_recovery_sides=None,
     trust_text_side: bool = False,
     max_penalty_yards: int | None = None,
+    penalty_team_text: pl.Expr | None = None,
     sign_penalty_yards: bool = False,
 ) -> pl.DataFrame:
     """Resolve the credited team per play (spec section 5).
@@ -294,6 +295,9 @@ def add_attribution_cols(
     text, writes kicking_team/return_team, fumble_or_muff, fumbling_team,
     recovery_team, turnover_team, is_turnover, is_st_turnover,
     penalized_team, penalty_yards_signed, and event-team columns.
+
+    ``penalty_team_text`` (college) is the text ``parse_penalty_team_side`` reads for the penalized team, in place of
+    ``text``: there, the enforced foul's clause on a play that also declines one.
 
     ``sign_penalty_yards`` (college) signs ``yds_penalty`` by the fouling side in the offense's frame: the
     enforced yards are positive when ``penalized_team`` is ``def_pos_team`` (the offense gains) and negative
@@ -425,7 +429,7 @@ def add_attribution_cols(
             # and resolves 98.6% of the 2025 season's 11,844 penalty rows.
             _penalty_side=pl.struct(
                 [
-                    "text",
+                    (pl.col("text") if penalty_team_text is None else penalty_team_text).alias("text"),
                     "homeTeamAbbrev",
                     "awayTeamAbbrev",
                     "homeTeamName",
