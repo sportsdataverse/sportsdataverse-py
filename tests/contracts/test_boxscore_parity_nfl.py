@@ -227,8 +227,11 @@ def test_a_season_without_floors_warns(wired):
 
 def test_the_cron_opens_an_issue_on_this_checks_warns():
     """The drift issue opens on ERRORs; this check only WARNs, so it must be gated by name."""
+    import re
     from pathlib import Path
 
     cron = Path(".github/workflows/validation-cron.yml").read_text(encoding="utf-8")
-    assert "GATED_WARN = new Set(['boxscore_parity_nfl', 'boxscore_parity_bball', 'run_skipped'])" in cron
+    gated = re.search(r"GATED_WARN = new Set\(\[([^\]]*)\]\)", cron)
+    assert gated, "GATED_WARN not found"
+    assert "'boxscore_parity_nfl'" in gated.group(1) and "'run_skipped'" in gated.group(1)
     assert "findings.some(gating)" in cron

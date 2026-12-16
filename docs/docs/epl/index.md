@@ -9,15 +9,15 @@ description: "sdv-py EPL: endpoint references, dataset loaders and parsers for E
 
 | Source | APIs / hosts | Functions | Auth |
 |---|---|---:|---|
-| [ESPN](#espn) | `cdn.espn.com`, `site.api.espn.com`, `site.web.api.espn.com` +1 more | 113 | none |
+| [ESPN](#espn) | `cdn.espn.com`, `site.api.espn.com`, `site.web.api.espn.com` +1 more | 115 | none |
 
 ## ESPN {#espn}
 
 | Reference | Functions |
 |---|---:|
-| [ESPN site API (v2)](reference/site) | 24 |
-| [ESPN web API (v3)](reference/web) | 5 |
-| [ESPN core API (v2)](reference/core) | 82 |
+| [ESPN site API (v2)](reference/site) | 23 |
+| [ESPN web API (v3)](reference/web) | 6 |
+| [ESPN core API (v2)](reference/core) | 84 |
 | [ESPN FPI API (fitt v3)](reference/fitt) | 1 |
 | [ESPN CDN API (cdn.espn.com)](reference/cdn) | 1 |
 

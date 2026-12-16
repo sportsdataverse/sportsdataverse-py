@@ -192,11 +192,11 @@ Get the resource endpoint registry
 | col_name | type | description |
 |---|---|---|
 | `key` | String | Registry key for the endpoint, which is CBS's internal resource class name such as BoxscoreResource or PlayerResource; the parser lifts it out of the payload's top-level key into a column. |
-| `location` | String |  |
-| `route` | String |  |
+| `location` | String | Resource class CBS records as the endpoint's handler, the same as the registry key (e.g., "BoxscoreResource"). |
+| `route` | String | Colon-style route pattern the endpoint is mounted at, with :name placeholders for path parameters (e.g., "/resource/player/:playerId"). |
 | `path` | String | OpenAPI-style request path for the endpoint with brace placeholders, e.g. /resource/game/boxscore/{gameId}. |
-| `summary` | String |  |
-| `notes` | String |  |
+| `summary` | String | Short human-readable summary of what the endpoint returns, as written in CBS's registry (e.g., "Get boxscore resource"). |
+| `notes` | String | Free-text notes CBS attaches to the endpoint; often identical to the summary, sometimes a longer explanation of the resource's contents. |
 | `methods` | String | JSON-encoded list of HTTP verbs the endpoint accepts; every entry in the captured registry allows GET only. |
 | `formats` | String | JSON-encoded list of response serializations the endpoint can emit, json throughout the captured registry. |
 | `parameters` | String | JSON-encoded list of parameter descriptors, each carrying name, required, dataType, paramType (path or query), an optional allowedValues enumeration and CBS's own prose description. |
@@ -690,27 +690,27 @@ Get team resources associated to a season
 
 | col_name | type | description |
 |---|---|---|
-| `team_id` | Int64 |  |
+| `team_id` | Int64 | CBS numeric identifier for the team (e.g., 404). |
 | `stub_hub_team_id` | Int64 | StubHub performer id for the team, which is the key behind ticket_url; entirely null for the ten soccer leagues and populated only for MLB, MLS, NBA, NCAAB, NCAAF, NFL and NHL, so the port pins it back to Int64 after pandas widens the nullable column to float. |
-| `location` | String |  |
-| `nick_name` | String |  |
+| `location` | String | Geographic or school-location part of the team name (e.g., "Arizona"). |
+| `nick_name` | String | Team nickname or mascot part of the name (e.g., "Cardinals"). |
 | `medium_name` | String | Medium-length display name for the team, sitting between short_name and the full location plus nickname (Arizona for the Cardinals, Duke University, Werder Bremen). |
-| `short_name` | String |  |
-| `abbrev` | String |  |
+| `short_name` | String | Abbreviated display name for the team, shorter than medium_name (e.g., "Ariz"). |
+| `abbrev` | String | Team abbreviation as CBS shows it in scoreboards and tables (e.g., "ARI"). |
 | `status` | String |  |
-| `home_venue_id` | Int64 |  |
-| `conference_id` | Int64 |  |
-| `league_id` | Int64 |  |
-| `division_id` | Int64 |  |
+| `home_venue_id` | Int64 | CBS numeric identifier of the team's home venue. |
+| `conference_id` | Int64 | CBS numeric identifier of the conference the team belongs to. |
+| `league_id` | Int64 | CBS numeric identifier of the league the team plays in. |
+| `division_id` | Int64 | CBS numeric identifier of the division the team belongs to. |
 | `ticket_url` | String | StubHub ticket-purchase URL for the team, either a bare /performer/{id} link or a slugged team-tickets link; an empty string for the leagues where CBS carries no StubHub performer. |
 | `color_hex_dex` | String | Six-digit team color drawn from CBS's own color index, with no leading hash and an empty string where unset; it can differ slightly from color_primary_hex (96223E against 97233f for the Arizona Cardinals). |
 | `color_primary_hex` | String | Team's primary color as six hex digits with no leading hash, e.g. 97233f. |
 | `color_secondary_hex` | String | Team's secondary color as six hex digits with no leading hash, e.g. 000000. |
 | `players` | String |  |
-| `league` | String |  |
+| `league` | String | Nested league record for the team, JSON-encoded when present; null unless requested. |
 | `standings` | String | Nested standings sub-resource for the team, JSON-encoded when present; null unless the request asked for it through the endpoint's resources parameter, which defaults to none. |
-| `conference` | String |  |
-| `division` | String |  |
+| `conference` | String | Nested conference record for the team, JSON-encoded when present; null unless requested. |
+| `division` | String | Nested division record for the team, JSON-encoded when present; null unless requested. |
 | `team_seasons` | String | Nested list of the team's season records, JSON-encoded when present; null unless requested through the resources parameter. |
 | `polls` | String | Nested poll-ranking sub-resource for the team, JSON-encoded when present; null unless requested through the resources parameter. |
 | `home_venue` | String | Nested venue record for the team's home site, JSON-encoded when present; null unless requested through the resources parameter, with home_venue_id always carrying the id. |

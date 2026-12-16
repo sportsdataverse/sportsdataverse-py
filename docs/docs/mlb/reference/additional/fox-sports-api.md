@@ -102,7 +102,7 @@ A polars DataFrame (default), a pandas DataFrame when `return_as_pandas=True`, o
 | `content_uri` | String | Fox content URI of the league entity (e.g., 'baseball/mlb/league/1'); entity_id is its trailing number. |
 | `content_type` | String | Fox entity type of the header payload; always 'league' for the league header. |
 | `color` | String | Primary color (hex, no leading '#'). |
-| `logo_url` | String |  |
+| `logo_url` | String | URL of the league's logo image, as served in the Fox league header. |
 | `image_alt_text` | String | Image alt text Fox ships with the header, the full league name (e.g., 'Major League Baseball'). |
 | `rank` | String | Rank within the team leaderboard. |
 | `details` | String | Details. |
@@ -138,7 +138,7 @@ A polars DataFrame (default), a pandas DataFrame when `return_as_pandas=True`, o
 |---|---|---|
 | `players` | String |  |
 | `v1` | String | Abbreviated player name (e.g., 'M. Olson'), from the leader table's unlabeled second column. |
-| `g` | String |  |
+| `g` | String | Games played from the leader table's G column, as a string. Null on rows whose leader table has no G column. |
 | `entity_id` | String | Fox id of the row's linked player or team as a string: the trailing number of the row's entityLink contentUri. |
 | `pa` | String | Plate appearances from the PA leader table, as a string (e.g., '687'); null on rows that come from another stat's leader table (G, AB, H). |
 | `ab` | String | At-bats. |
@@ -487,29 +487,29 @@ A polars DataFrame (default), a pandas DataFrame when `return_as_pandas=True`, o
 | col_name | type | description |
 |---|---|---|
 | `team_id` | String | Unique ESPN team identifier. |
-| `section` | String |  |
-| `al_east` | String |  |
+| `section` | String | Title of the standings section the row came from, taken from the section's `title` in the feed. A section can hold several tables. |
+| `al_east` | String | Rank cell from the first column of the AL East table: the team's place in that table, as text (e.g., "1"). The column is named after that table's first header, so it is null on rows from other tables. |
 | `v1` | String |  |
 | `w_l` | String |  |
-| `pct` | String |  |
+| `pct` | String | Team's winning percentage, as displayed text. |
 | `gb` | String | Average exit velocity on ground balls (mph). |
 | `home` | String | Home. |
-| `away` | String |  |
+| `away` | String | Team's record in road games, as displayed text. |
 | `rs` | String |  |
 | `ra` | String |  |
-| `diff` | String |  |
-| `l10` | String |  |
-| `strk` | String |  |
+| `diff` | String | Team's run differential (runs scored minus runs allowed), as displayed text. |
+| `l10` | String | Team's win-loss record over its last 10 games, as displayed text. |
+| `strk` | String | Team's current winning or losing streak, as displayed text. |
 | `entity_id` | String | Composite Yahoo id this editorial row was keyed under, surfaced from the collection map key (e.g., "ncaaf.g.202509200023" for a game, "ncaaf.t.29" for a team); always carried as Utf8. |
-| `al_central` | String |  |
-| `al_west` | String |  |
-| `nl_east` | String |  |
-| `nl_central` | String |  |
-| `nl_west` | String |  |
-| `division_leaders` | String |  |
-| `wild_card` | String |  |
-| `grapefruit_league` | String |  |
-| `cactus_league` | String |  |
+| `al_central` | String | Rank cell from the first column of the AL Central table: the team's place in that table, as text (e.g., "1"). The column is named after that table's first header, so it is null on rows from other tables. |
+| `al_west` | String | Rank cell from the first column of the AL West table: the team's place in that table, as text (e.g., "1"). The column is named after that table's first header, so it is null on rows from other tables. |
+| `nl_east` | String | Rank cell from the first column of the NL East table: the team's place in that table, as text (e.g., "1"). The column is named after that table's first header, so it is null on rows from other tables. |
+| `nl_central` | String | Rank cell from the first column of the NL Central table: the team's place in that table, as text (e.g., "1"). The column is named after that table's first header, so it is null on rows from other tables. |
+| `nl_west` | String | Rank cell from the first column of the NL West table: the team's place in that table, as text (e.g., "1"). The column is named after that table's first header, so it is null on rows from other tables. |
+| `division_leaders` | String | Rank cell from the first column of the Division Leaders table: the team's place in that table, as text (e.g., "1"). The column is named after that table's first header, so it is null on rows from other tables. |
+| `wild_card` | String | Rank cell from the first column of the Wild Card table: the team's place in that table, as text (e.g., "1"). The column is named after that table's first header, so it is null on rows from other tables. |
+| `grapefruit_league` | String | Rank cell from the first column of the Grapefruit League spring-training table: the team's place in that table, as text (e.g., "1"). The column is named after that table's first header, so it is null on rows from other tables. |
+| `cactus_league` | String | Rank cell from the first column of the Cactus League spring-training table: the team's place in that table, as text (e.g., "1"). The column is named after that table's first header, so it is null on rows from other tables. |
 
 **Example**
 
@@ -543,8 +543,8 @@ A polars DataFrame (default), a pandas DataFrame when `return_as_pandas=True`, o
 | `category` | String | Category label. |
 | `game_id` | String | Unique ESPN game/event identifier. |
 | `game_date` | String | Game date (YYYY-MM-DD). |
-| `opponent` | String |  |
-| `stat` | String |  |
+| `opponent` | String | Opponent cell text from the second column of the Fox game-log row, as displayed (may include a home/away marker). |
+| `stat` | String | Stat name taken from the table's header label, lowercased with non-word characters replaced by underscores; a repeated header within a table gets a numeric suffix (e.g., "_2"). |
 | `value` | String | Numeric value. |
 
 **Example**
@@ -594,12 +594,12 @@ A polars DataFrame (default), a pandas DataFrame when `return_as_pandas=True`, o
 | col_name | type | description |
 |---|---|---|
 | `team_id` | String | Unique ESPN team identifier. |
-| `position_group` | String |  |
-| `player` | String |  |
+| `position_group` | String | Label of the roster position group the player is listed under, taken from the group's title or else its first header cell. |
+| `player` | String | Player's display name as shown in the first cell of the Fox roster row. |
 | `pos` | String | Player position. |
 | `age` | String | Player age (in years). |
-| `ht` | String |  |
-| `wt` | String |  |
+| `ht` | String | Player's listed height as display text from the Fox roster table. |
+| `wt` | String | Player's listed weight as display text from the Fox roster table. |
 | `school` | String | Team name. |
 | `athlete_id` | String | Unique ESPN athlete identifier. |
 
@@ -632,9 +632,9 @@ A polars DataFrame (default), a pandas DataFrame when `return_as_pandas=True`, o
 |---|---|---|
 | `team_id` | String | Unique ESPN team identifier. |
 | `category` | String | Category label. |
-| `stat` | String |  |
-| `stat_abbreviation` | String |  |
-| `player` | String |  |
+| `stat` | String | Title of the leader stat within the category, as Fox labels the leader entry (the leader's `title` field). |
+| `stat_abbreviation` | String | Short abbreviation Fox gives the leader stat, taken from the leader entry's `statAbbreviation` field. |
+| `player` | String | Name of the team's leader for the stat, as Fox displays it on the leader entry. |
 | `value` | String | Numeric value. |
 
 **Example**
@@ -666,7 +666,7 @@ A polars DataFrame (default), a pandas DataFrame when `return_as_pandas=True`, o
 | `content_type` | String | Fox entity type of the nav item; always 'team' in sampled data. |
 | `web_url` | String | Site-relative foxsports.com path of the team page (e.g., '/mlb/philadelphia-phillies-team'). |
 | `color` | String | Primary color (hex, no leading '#'). |
-| `logo_url` | String |  |
+| `logo_url` | String | Absolute URL of the team's logo image on the Fox Sports image CDN, taken from the team navigation entry. |
 
 **Example**
 

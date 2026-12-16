@@ -235,13 +235,14 @@ def _plain(value: Any) -> Text:
     return Text("" if value is None else str(value))
 
 
-def frame_table(df: Any, rows: int, max_cols: int = 12) -> RenderableType:
+def frame_table(df: Any, rows: int, max_cols: int = 12, formats: str = "csv/json/ndjson/parquet") -> RenderableType:
     """A polars DataFrame as a preview table, captioned with its shape and what was left out.
 
     Args:
         df: The frame.
         rows: Most rows to show.
         max_cols: Most columns to show, from the left.
+        formats: The formats the caption names for writing the whole result.
 
     Returns:
         A Rich table.
@@ -260,7 +261,7 @@ def frame_table(df: Any, rows: int, max_cols: int = 12) -> RenderableType:
     if df.width > len(shown):
         notes.append(f"{df.width - len(shown)} more columns not shown")
     if notes:
-        table.caption = "; ".join(notes) + "; --format csv/json/ndjson/parquet writes everything"
+        table.caption = "; ".join(notes) + f"; --format {formats} writes everything"
     return table
 
 

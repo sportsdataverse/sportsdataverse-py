@@ -134,7 +134,12 @@ YAHOO_ODDS_SNAPSHOT_SCHEMA: dict[str, Any] = {
 
 #: One row per transaction on one Yahoo team's page. Yahoo serves transactions per team only
 #: (NFL: 32 requests, ~186 KB each, the whole season -- 290 rows for ARI on 2026-12-15).
-#: ``transaction_key`` is a sha1 of ``transaction_date|yahoo_team_id|yahoo_player_id|type_id|comment``.
+#: ``transaction_key`` is a sha1 of ``transaction_date|yahoo_team_id|yahoo_player_id|type_id``, the
+#: stable fields (the date without Yahoo's UTC offset): Yahoo gives a transaction no id of its
+#: own, and its ``comment`` text can be edited, which must not mint a second ledger row (the four
+#: fields were unique across all 290 ARI rows on 2026-12-15). A row without a player or type id
+#: adds the comment, so two such moves on one day keep separate rows; it gets a new key if Yahoo
+#: later edits that comment or fills in the id.
 YAHOO_TRANSACTION_SNAPSHOT_SCHEMA: dict[str, Any] = {
     "as_of_date": pl.Date,
     "league": pl.Utf8,
@@ -265,7 +270,7 @@ def yahoo_injuries_snapshot(
 
     Raises:
         ValueError: If a league slug has no Yahoo league key (before any request).
-            The host answering HTTP 400 / 422 also raises ``ValueError``, and ends the snapshot.
+            Also the last error when no request succeeded and it was an HTTP 400 / 422.
         AssetFetchError: Every request failed (the last error is raised; when only some fail,
             one warning names them and the rest are kept). ``NoDataError`` when it was a 404.
 
@@ -412,7 +417,7 @@ def yahoo_odds_snapshot(
 
     Raises:
         ValueError: If a league slug has no Yahoo league key (before any request).
-            The host answering HTTP 400 / 422 also raises ``ValueError``, and ends the snapshot.
+            Also the last error when no request succeeded and it was an HTTP 400 / 422.
         AssetFetchError: Every request failed (the last error is raised; when only some fail,
             one warning names them and the rest are kept). ``NoDataError`` when it was a 404.
 
@@ -481,6 +486,9 @@ def parse_yahoo_transactions_snapshot(
             player = _mapping(record.get("player"))
             when, type_id, comment = (_text(record, "transactionDate"), _text(type_, "id"), _text(record, "comment"))
             player_id = _text(player, "playerId")
+            key = [_day(when) or when, team_id, player_id, type_id]
+            if not player_id or not type_id:
+                key.append(f"comment:{comment or ''}")
             rows.append(
                 {
                     "as_of_date": stamp,
@@ -497,7 +505,7 @@ def parse_yahoo_transactions_snapshot(
                     "yahoo_player_id": player_id,
                     "player_display_name": _text(player, "displayName"),
                     "player_position": _first_position(player),
-                    "transaction_key": _key(when, team_id, player_id, type_id, comment),
+                    "transaction_key": _key(*key),
                 }
             )
     df = pl.DataFrame(rows, schema=YAHOO_TRANSACTION_SNAPSHOT_SCHEMA)
@@ -531,7 +539,7 @@ def yahoo_transactions_snapshot(
 
     Raises:
         ValueError: If the league slug has no Yahoo league key (before any request).
-            The host answering HTTP 400 / 422 also raises ``ValueError``, and ends the snapshot.
+            Also the last error when no request succeeded and it was an HTTP 400 / 422.
         AssetFetchError: Every request failed (the last error is raised; when only some fail,
             one warning names them and the rest are kept). ``NoDataError`` when it was a 404.
 

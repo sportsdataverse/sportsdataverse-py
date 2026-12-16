@@ -40,21 +40,21 @@ A polars (or pandas) DataFrame in the published `load_nfl_team_stats` schema (~1
 | `week` | Int64 | Season week. |
 | `team` | String | NFL team. Uses official abbreviations as per NFL.com |
 | `season_type` | String | REG or POST indicating if the timeframe belongs to regular or post season. |
-| `opponent_team` | String |  |
+| `opponent_team` | String | Abbreviation of the opposing team in that week's game, taken from the defensive team on the team's offensive plays. Present only in weekly rows. |
 | `completions` | Int64 | The number of completed passes. |
 | `attempts` | Int64 | The number of pass attempts as defined by the NFL. |
 | `passing_yards` | Float64 | Numeric yards by the passer_player_name, including yards gained in pass plays with laterals. This should equal official passing statistics. |
 | `passing_tds` | Int64 | The number of passing touchdowns. |
-| `passing_interceptions` | Int64 |  |
-| `sacks_suffered` | Int64 |  |
-| `sack_yards_lost` | Float64 |  |
+| `passing_interceptions` | Int64 | Interceptions thrown on the team's pass plays (passes and QB spikes with a down). |
+| `sacks_suffered` | Int64 | Number of times the team's quarterbacks were sacked. |
+| `sack_yards_lost` | Float64 | Total yards lost on sacks of the team's quarterbacks, summed from yards gained on sack plays and so stored as a negative number. |
 | `sack_fumbles` | Int64 | The number of sacks with a fumble. |
 | `sack_fumbles_lost` | Int64 | The number of sacks with a lost fumble. |
 | `passing_air_yards` | Float64 | Passing air yards (includes incomplete passes). |
 | `passing_yards_after_catch` | Float64 | Yards after the catch gained on plays in which player was the passer (this is an unofficial stat and may differ slightly between different sources). |
 | `passing_first_downs` | Int64 | First downs on pass attempts. |
 | `passing_epa` | Float64 | Total expected points added on pass attempts and sacks. NOTE: this uses the variable `qb_epa`, which gives QB credit for EPA for up to the point where a receiver lost a fumble after a completed catch and makes EPA work more like passing yards on plays with fumbles. |
-| `passing_cpoe` | Float64 |  |
+| `passing_cpoe` | Float64 | Mean completion percentage over expected across the team's pass plays. Season rows average the weekly values, and the value is null when no play carries a CPOE. |
 | `passing_2pt_conversions` | Int64 | Two-point conversion passes. |
 | `carries` | Int64 | The number of official rush attempts (incl. scrambles and kneel downs). Rushes after a lateral reception don't count as carry. |
 | `rushing_yards` | Float64 | Numeric yards by the rusher_player_name, excluding yards gained in rush plays with laterals. This should equal official rushing statistics but could miss yards gained in rush plays with laterals. Please see the description of `lateral_rusher_player_name` for further information. |
@@ -109,7 +109,7 @@ A polars (or pandas) DataFrame in the published `load_nfl_team_stats` schema (~1
 | `fg_missed` | Int64 |  |
 | `fg_blocked` | Int64 |  |
 | `fg_long` | Float64 |  |
-| `fg_pct` | Float64 |  |
+| `fg_pct` | Float64 | Field goal success rate, computed as fg_made divided by fg_att and rounded to three decimals. Null when the team attempted no field goals. |
 | `fg_made_0_19` | Int64 |  |
 | `fg_made_20_29` | Int64 |  |
 | `fg_made_30_39` | Int64 |  |
@@ -132,7 +132,7 @@ A polars (or pandas) DataFrame in the published `load_nfl_team_stats` schema (~1
 | `pat_att` | Int64 |  |
 | `pat_missed` | Int64 |  |
 | `pat_blocked` | Int64 |  |
-| `pat_pct` | Float64 |  |
+| `pat_pct` | Float64 | Point-after-touchdown success rate, computed as pat_made divided by pat_att and not rounded. Null when the team attempted none. |
 | `gwfg_made` | Int64 |  |
 | `gwfg_att` | Int64 |  |
 | `gwfg_missed` | Int64 |  |
@@ -189,28 +189,28 @@ A polars (or pandas) DataFrame with one row per team (per week when `weekly=True
 |---|---|---|
 | `season` | Int64 | 4 digit number indicating to which season(s) the specified timeframe belongs to. |
 | `team` | String | NFL team. Uses official abbreviations as per NFL.com |
-| `off_n` | Int64 |  |
-| `off_scr` | Float64 |  |
-| `off_scr_1st` | Float64 |  |
-| `off_scr_2nd` | Float64 |  |
-| `off_scr_3rd` | Float64 |  |
-| `off_scr_4th` | Float64 |  |
-| `off_1st` | Float64 |  |
-| `off_td` | Float64 |  |
-| `off_fg` | Float64 |  |
-| `off_punt` | Float64 |  |
-| `off_to` | Float64 |  |
-| `def_n` | Int64 |  |
-| `def_scr` | Float64 |  |
-| `def_scr_1st` | Float64 |  |
-| `def_scr_2nd` | Float64 |  |
-| `def_scr_3rd` | Float64 |  |
-| `def_scr_4th` | Float64 |  |
-| `def_1st` | Float64 |  |
-| `def_td` | Float64 |  |
-| `def_fg` | Float64 |  |
-| `def_punt` | Float64 |  |
-| `def_to` | Float64 |  |
+| `off_n` | Int64 | Number of offensive series the team ran in the season (or season-week when grouped weekly), with QB-kneel series and series having no down excluded. |
+| `off_scr` | Float64 | Series conversion rate on offense: share of the team's offensive series that ended in a first down or touchdown (series_success = 1), as a 0-1 fraction. |
+| `off_scr_1st` | Float64 | Share of the team's offensive series that converted with 1st down as the series' last down, as a 0-1 fraction of all offensive series. |
+| `off_scr_2nd` | Float64 | Share of the team's offensive series that converted with 2nd down as the series' last down, as a 0-1 fraction of all offensive series. |
+| `off_scr_3rd` | Float64 | Share of the team's offensive series that converted with 3rd down as the series' last down, as a 0-1 fraction of all offensive series. |
+| `off_scr_4th` | Float64 | Share of the team's offensive series that converted with 4th down as the series' last down, as a 0-1 fraction of all offensive series. |
+| `off_1st` | Float64 | Share of the team's offensive series whose series result was "First down", as a 0-1 fraction. |
+| `off_td` | Float64 | Share of the team's offensive series whose series result was "Touchdown", as a 0-1 fraction. |
+| `off_fg` | Float64 | Share of the team's offensive series that ended in a field-goal series result, as a 0-1 fraction. |
+| `off_punt` | Float64 | Share of the team's offensive series whose series result was "Punt", as a 0-1 fraction. |
+| `off_to` | Float64 | Share of the team's offensive series that ended in a turnover-type series result, as a 0-1 fraction. |
+| `def_n` | Int64 | Number of opponent series the team defended in the season (or season-week when grouped weekly), with QB-kneel series and series having no down excluded. |
+| `def_scr` | Float64 | Series conversion rate allowed on defense: share of opponent series against the team that ended in a first down or touchdown (series_success = 1), as a 0-1 fraction. |
+| `def_scr_1st` | Float64 | Share of opponent series against the team that converted with 1st down as the series' last down, as a 0-1 fraction of all defensive series. |
+| `def_scr_2nd` | Float64 | Share of opponent series against the team that converted with 2nd down as the series' last down, as a 0-1 fraction of all defensive series. |
+| `def_scr_3rd` | Float64 | Share of opponent series against the team that converted with 3rd down as the series' last down, as a 0-1 fraction of all defensive series. |
+| `def_scr_4th` | Float64 | Share of opponent series against the team that converted with 4th down as the series' last down, as a 0-1 fraction of all defensive series. |
+| `def_1st` | Float64 | Share of opponent series against the team whose series result was "First down", as a 0-1 fraction. |
+| `def_td` | Float64 | Share of opponent series against the team whose series result was "Touchdown", as a 0-1 fraction. |
+| `def_fg` | Float64 | Share of opponent series against the team that ended in a field-goal series result, as a 0-1 fraction. |
+| `def_punt` | Float64 | Share of opponent series against the team whose series result was "Punt", as a 0-1 fraction. |
+| `def_to` | Float64 | Share of opponent series against the team that ended in a turnover-type series result, as a 0-1 fraction. |
 
 **Example**
 

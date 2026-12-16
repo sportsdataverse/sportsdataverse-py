@@ -1,4 +1,5 @@
 columns: []
 kind: dataframe
 schema: athlete_notes
-unverified: 'no capture: 404 in nba, nfl, mlb, nhl, wnba, cfb, mbb, wbb with the documented example arguments (2026-10-07)'
+unverified: 'deprecated: HTTP 404 for active athletes in nba, wnba, mbb, wbb, nfl, cfb, mlb and nhl (2026-12-15); no capture
+  is possible'

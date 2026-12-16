@@ -275,6 +275,9 @@ _HELPER_HOMES = tuple(
     )
 )
 
+# Packages with their own reference page whose helpers the top level does not export: read from the package.
+_SUBPACKAGE_SCOPES = ("venues",)
+
 
 def python_functions(
     wrappers: dict[str, Wrapper], loaders: dict[str, Any], anchors: dict[str, str], rows: Rows
@@ -297,6 +300,10 @@ def python_functions(
         mod = getattr(obj, "__module__", None) or ""
         if callable(obj) and not isinstance(obj, type(sportsdataverse)) and mod.startswith(_HELPER_HOMES):
             seen[name] = _add_python(rows, name, obj, None, wrappers, loaders, anchors)
+    for scope in _SUBPACKAGE_SCOPES:
+        home = importlib.import_module(f"sportsdataverse.{scope}")
+        for name in sorted(set(home.__all__) - seen.keys()):
+            seen[name] = _add_python(rows, name, getattr(home, name), None, wrappers, loaders, anchors)
     for name, ld in loaders.items():  # loader-only leagues (e.g. pwhl) surface at the package top level
         obj = getattr(sportsdataverse, name, None)
         if name not in seen and obj is not None:
@@ -353,7 +360,7 @@ def python_columns(funcs: dict[str, str], wrappers: dict[str, Wrapper], loaders:
                 desc = G._table_cell_desc("", league, c["name"], schema=name)
                 rows.columns.append((name, None, c["name"], c.get("type"), _clean(desc)))
         else:
-            for scope in (league, "global") if league else ("global",):
+            for scope in (league, "global") if league else ("global", *_SUBPACKAGE_SCOPES):
                 cols = G._autodoc_return_columns(scope, name)
                 frames = [{"section": None, "columns": cols}] if cols else G._autodoc_return_frames(scope, name)
                 for fr in frames:

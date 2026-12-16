@@ -106,7 +106,7 @@ def season_player_rates(weekly: pl.DataFrame, rosters: pl.DataFrame) -> pl.DataF
 
             import sportsdataverse.nfl as nfl
             from sportsdataverse.nfl.nfl_projection import season_player_rates
-            weekly = nfl.load_nfl_player_stats()
+            weekly = nfl.load_nfl_player_stats([2023])
             rosters = nfl.load_nfl_rosters([2023])
             rates = season_player_rates(weekly, rosters)
 
@@ -384,10 +384,12 @@ def nfl_player_projection(
     .. _nflverse: https://nflverse.nflverse.com
     .. _nflreadpy: https://github.com/nflverse/nflreadpy
     """
-    weekly = load_nfl_player_stats()
-    if "season" in weekly.columns and seasons:
-        weekly = weekly.filter(pl.col("season").is_in(list(seasons)))
-    rosters = load_nfl_rosters(list(seasons))
+    # each season once (a repeat would double every total), and none the leakage split would discard anyway
+    history = [s for s in dict.fromkeys(seasons) if s < target_season]
+    weekly = load_nfl_player_stats(seasons=history)
+    if "season" in weekly.columns:
+        weekly = weekly.filter(pl.col("season").is_in(history))
+    rosters = load_nfl_rosters(history)
     rates = season_player_rates(weekly, rosters)
     hist = as_of_season_split(rates, target_season)
     rate_cols = ["ppg"] + [c for c in rates.columns if c.endswith("_rate")]

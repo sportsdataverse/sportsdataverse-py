@@ -48,9 +48,21 @@ Captured 2026-06-09/12 by the maintainers' Fox crawl, used by
 | `search_entities.json` | `/search/entities?text=chiefs` |
 | `trending_videos.json` | `/general/trending/videos` (feed key), **trimmed** to the first 3 results |
 
-Two files are marked **trimmed**: they are unmodified captured JSON with a
+Two files in the table above are marked **trimmed**: they are unmodified captured JSON with a
 list truncated (the CMS documents and the pbp half are otherwise ~1 MB each).
 Every value asserted in the tests comes from the capture as served.
+
+Captured 2026-12-15, used by `tests/test_fox_layout.py::test_parse_odds_section_list_six_pack`.
+Basketball and hockey answer `event/{id}/odds` with `sectionList` only (no top-level `sixPack`);
+each file is **trimmed** to the `six-pack` module (the chart, breakdown and props modules dropped):
+
+| File | URL |
+|---|---|
+| `nba_event_106422_odds.json` | `/nba/event/106422/odds` |
+| `wnba_event_2278_odds.json` | `/wnba/event/2278/odds` |
+| `cbk_event_262052_odds.json` | `/cbk/event/262052/odds` |
+| `wcbk_event_389046_odds.json` | `/wcbk/event/389046/odds` |
+| `nhl_event_44398_odds.json` | `/nhl/event/44398/odds` (`PUCK LINE` header in place of `SPREAD`) |
 
 The CFB Fox pbp fixture lives separately at
 `tests/cfb/fixtures/fox_cfb_event_41616_data.json`.

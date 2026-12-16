@@ -10,7 +10,7 @@ description: "sdv-py College football: endpoint references, dataset loaders and 
 | Source | APIs / hosts | Functions | Auth |
 |---|---|---:|---|
 | [Highlights](reference/additional#highlights) | curated "start here" functions | 8 | — |
-| [ESPN](#espn) | `cdn.espn.com`, `site.api.espn.com`, `site.web.api.espn.com` +1 more | 132 | none |
+| [ESPN](#espn) | `cdn.espn.com`, `site.api.espn.com`, `site.web.api.espn.com` +1 more | 134 | none |
 | [sportsdataverse-data releases](#sportsdataverse-data-releases) | `github.com`, `raw.githubusercontent.com` | 100 | none |
 | [stats.ncaa.org](#stats-ncaa-org) | `stats.ncaa.org` | 2 | none (Terms gate + rate rotation) |
 | [On3 Recruit Database](#on3-recruit-database) | `api.on3.com` | 82 | API key (ON3_API_KEY) |
@@ -23,9 +23,9 @@ description: "sdv-py College football: endpoint references, dataset loaders and 
 
 | Reference | Functions |
 |---|---:|
-| [ESPN site API (v2)](reference/site) | 25 |
-| [ESPN web API (v3)](reference/web) | 5 |
-| [ESPN core API (v2)](reference/core) | 89 |
+| [ESPN site API (v2)](reference/site) | 24 |
+| [ESPN web API (v3)](reference/web) | 6 |
+| [ESPN core API (v2)](reference/core) | 91 |
 | [ESPN FPI API (fitt v3)](reference/fitt) | 1 |
 | [ESPN CDN API (cdn.espn.com)](reference/cdn) | 5 |
 | [Hand-written wrappers](reference/additional/espn) | 7 |
@@ -89,7 +89,7 @@ description: "sdv-py College football: endpoint references, dataset loaders and 
 - [`calculate_two_point_probability`](reference/additional/models-and-calculators#calculate_two_point_probability)
 - [`calculate_win_probability`](reference/additional/models-and-calculators#calculate_win_probability)
 - [`calculate_wpa`](reference/additional/models-and-calculators#calculate_wpa)
-- [`calculate_xpass`](reference/additional/models-and-calculators#calculate_xpass)
+- [`calculate_xpass`](reference/additional/models-and-calculators-2#calculate_xpass)
 - [`cfb_adjusted_breakdowns`](reference/additional/models-and-calculators-2#cfb_adjusted_breakdowns)
 - [`cfb_adjusted_epa`](reference/additional/models-and-calculators-2#cfb_adjusted_epa)
 - [`cfb_adjusted_epa_by_game`](reference/additional/models-and-calculators-2#cfb_adjusted_epa_by_game)
@@ -102,7 +102,7 @@ description: "sdv-py College football: endpoint references, dataset loaders and 
 - [`cfb_player_war`](reference/additional/models-and-calculators-2#cfb_player_war)
 - [`cfb_predict_games`](reference/additional/models-and-calculators-2#cfb_predict_games)
 - [`cfb_ratings`](reference/additional/models-and-calculators-2#cfb_ratings)
-- [`cfb_ratings_compute_results`](reference/additional/models-and-calculators-2#cfb_ratings_compute_results)
+- [`cfb_ratings_compute_results`](reference/additional/models-and-calculators-3#cfb_ratings_compute_results)
 - [`cfb_recruiting_projection`](reference/additional/models-and-calculators-3#cfb_recruiting_projection)
 - [`cfb_roster_talent`](reference/additional/models-and-calculators-3#cfb_roster_talent)
 - [`cfb_simulations`](reference/additional/models-and-calculators-3#cfb_simulations)
@@ -194,7 +194,7 @@ Each `sportsdataverse` function and its equivalent in the sister R package, [`cf
 | [`calculate_two_point_probability`](reference/additional/models-and-calculators#calculate_two_point_probability) | [`calculate_two_point_probability`](https://cfbfastR.sportsdataverse.org/reference/calculate_two_point_probability.html) |
 | [`calculate_win_probability`](reference/additional/models-and-calculators#calculate_win_probability) | [`calculate_win_probability`](https://cfbfastR.sportsdataverse.org/reference/calculate_win_probability.html) |
 | [`calculate_wpa`](reference/additional/models-and-calculators#calculate_wpa) | [`calculate_wpa`](https://cfbfastR.sportsdataverse.org/reference/calculate_wpa.html) |
-| [`calculate_xpass`](reference/additional/models-and-calculators#calculate_xpass) | [`calculate_xpass`](https://cfbfastR.sportsdataverse.org/reference/calculate_xpass.html) |
+| [`calculate_xpass`](reference/additional/models-and-calculators-2#calculate_xpass) | [`calculate_xpass`](https://cfbfastR.sportsdataverse.org/reference/calculate_xpass.html) |
 | [`cfb_game_story`](reference/additional/analytics-2#cfb_game_story) | [`cfb_game_story`](https://cfbfastR.sportsdataverse.org/reference/cfb_game_story.html) |
 | [`espn_cfb_award`](reference/core/other#espn_cfb_award) | [`espn_cfb_award`](https://cfbfastR.sportsdataverse.org/reference/espn_cfb_award.html) |
 | [`espn_cfb_awards`](reference/core/other#espn_cfb_awards) | [`espn_cfb_awards`](https://cfbfastR.sportsdataverse.org/reference/espn_cfb_awards.html) |

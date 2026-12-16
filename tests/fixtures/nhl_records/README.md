@@ -1,6 +1,15 @@
+<!-- START doctoc generated TOC please keep comment here to allow auto update -->
+<!-- DON'T EDIT THIS SECTION, INSTEAD RE-RUN doctoc TO UPDATE -->
+**Table of Contents**  *generated with [DocToc](https://github.com/thlorenz/doctoc)*
+
+- [NHL Records fixture payloads](#nhl-records-fixture-payloads)
+
+<!-- END doctoc generated TOC please keep comment here to allow auto update -->
+
 # NHL Records fixture payloads
 
-Captured 2026-05-24 from `https://records.nhl.com/site/api/`. Used by
+Captured from `https://records.nhl.com/site/api/`: on 2026-05-24 unless the
+row says otherwise. Used by
 `tests/test_nhl_aux_parsers.py` to exercise the `parse_nhl_records`
 parser offline.
 
@@ -12,6 +21,7 @@ parser offline.
 | `records_draft.json`                  | `/draft?limit=10`                     | Draft picks (13,152 total) |
 | `records_player_records.json`         | `/player?limit=10`                    | Player records (23,313 total) |
 | `records_attendance.json`             | `/attendance`                         | 80 years of attendance data |
+| `records_skater_career_stats.json`    | `/skater-career-scoring-regular-season?limit=5&sort=[{"property":"points","direction":"DESC"}]` | Captured 2026-12-15: top 5 career scorers (27,339 total) |
 
 Every endpoint ships the same `{data: [...], total: N}` shape so a
 single parser handles all of them.

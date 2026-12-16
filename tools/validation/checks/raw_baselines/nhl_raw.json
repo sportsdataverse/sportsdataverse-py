@@ -1,5 +1,5 @@
 {
- "commit": "76b864424d6087257226476aeaa1e4cbbf5848ba",
+ "commit": "1620dc7c0670c34316f648321f709bfc1d883174",
  "families": {
   "final": {
    "n_files": 150,
@@ -41,7 +41,7 @@
        "always": 1.0,
        "present": 1.0,
        "types": {
-        "null": 0.9867,
+        "null": 1.0,
         "string": 1.0
        }
       },
@@ -49,7 +49,7 @@
        "always": 1.0,
        "present": 1.0,
        "types": {
-        "null": 0.9867,
+        "null": 1.0,
         "number": 1.0
        }
       },
@@ -122,7 +122,7 @@
        "present": 1.0,
        "types": {
         "null": 1.0,
-        "string": 0.6
+        "string": 0.5467
        }
       },
       "away_on_6_id": {
@@ -130,7 +130,7 @@
        "present": 1.0,
        "types": {
         "null": 1.0,
-        "number": 0.6
+        "number": 0.5467
        }
       },
       "away_on_7": {
@@ -138,7 +138,7 @@
        "present": 1.0,
        "types": {
         "null": 1.0,
-        "string": 0.02
+        "string": 0.0067
        }
       },
       "away_on_7_id": {
@@ -146,7 +146,7 @@
        "present": 1.0,
        "types": {
         "null": 1.0,
-        "number": 0.02
+        "number": 0.0067
        }
       },
       "away_score": {
@@ -167,7 +167,7 @@
        "always": 1.0,
        "present": 1.0,
        "types": {
-        "null": 0.9133,
+        "null": 0.92,
         "string": 1.0
        }
       },
@@ -323,7 +323,7 @@
        "always": 1.0,
        "present": 1.0,
        "types": {
-        "null": 1.0,
+        "null": 0.8333,
         "number": 1.0
        }
       },
@@ -457,7 +457,7 @@
        "present": 1.0,
        "types": {
         "null": 1.0,
-        "string": 0.5333
+        "string": 0.48
        }
       },
       "home_on_6_id": {
@@ -465,21 +465,23 @@
        "present": 1.0,
        "types": {
         "null": 1.0,
-        "number": 0.5333
+        "number": 0.48
        }
       },
       "home_on_7": {
        "always": 1.0,
        "present": 1.0,
        "types": {
-        "null": 1.0
+        "null": 1.0,
+        "string": 0.0067
        }
       },
       "home_on_7_id": {
        "always": 1.0,
        "present": 1.0,
        "types": {
-        "null": 1.0
+        "null": 1.0,
+        "number": 0.0067
        }
       },
       "home_score": {
@@ -533,7 +535,7 @@
        "present": 1.0,
        "types": {
         "null": 1.0,
-        "number": 0.9933
+        "number": 1.0
        }
       },
       "penalty_severity": {
@@ -541,7 +543,7 @@
        "present": 1.0,
        "types": {
         "null": 1.0,
-        "string": 0.9933
+        "string": 1.0
        }
       },
       "period": {
@@ -1055,7 +1057,7 @@
        "always": 1.0,
        "present": 1.0,
        "types": {
-        "null": 0.9867,
+        "null": 1.0,
         "number": 1.0
        }
       },
@@ -1205,10 +1207,10 @@
        }
       },
       "maxPeriods": {
-       "always": 0.8333,
-       "present": 0.8333,
+       "always": 0.9533,
+       "present": 0.9533,
        "types": {
-        "number": 0.8333
+        "number": 0.9533
        }
       },
       "otInUse": {
@@ -1329,10 +1331,10 @@
        }
       },
       "shootout": {
-       "always": 0.0267,
-       "present": 0.0267,
+       "always": 0.1267,
+       "present": 0.1267,
        "types": {
-        "object": 0.0267
+        "object": 0.1267
        }
       },
       "shotsByPeriod": {
@@ -1472,10 +1474,10 @@
        }
       },
       "maxPeriods": {
-       "always": 0.8333,
-       "present": 0.8333,
+       "always": 0.9533,
+       "present": 0.9533,
        "types": {
-        "number": 0.8333
+        "number": 0.9533
        }
       },
       "otInUse": {
@@ -1578,8 +1580,8 @@
        "always": 1.0,
        "present": 1.0,
        "types": {
-        "array": 0.9933,
-        "empty": 0.4667
+        "array": 1.0,
+        "empty": 0.44
        }
       },
       "periodDescriptor": {
@@ -1649,10 +1651,10 @@
        }
       },
       "seasonSeriesFullCoverageUrl": {
-       "always": 0.1667,
-       "present": 0.1667,
+       "always": 0.0467,
+       "present": 0.0467,
        "types": {
-        "object": 0.1667
+        "object": 0.0467
        }
       },
       "seasonSeriesWins": {
@@ -1747,7 +1749,7 @@
        "present": 1.0,
        "types": {
         "array": 1.0,
-        "empty": 0.3933
+        "empty": 0.4133
        }
       },
       "periodDescriptor": {
@@ -1900,6 +1902,20 @@
         "array": 1.0
        }
       },
+      "fullShootoutSharingUrl": {
+       "always": 0.2632,
+       "present": 0.2632,
+       "types": {
+        "object": 0.2632
+       }
+      },
+      "fullVideoId": {
+       "always": 0.2632,
+       "present": 0.2632,
+       "types": {
+        "object": 0.2632
+       }
+      },
       "liveScore": {
        "always": 1.0,
        "present": 1.0,
@@ -1908,7 +1924,7 @@
        }
       }
      },
-     "n_files": 4
+     "n_files": 19
     },
     "shots_by_period[]": {
      "keys": {
@@ -2094,6 +2110,7 @@
        "always": 1.0,
        "present": 1.0,
        "types": {
+        "number": 0.3267,
         "string": 1.0
        }
       },
@@ -2108,6 +2125,7 @@
        "always": 1.0,
        "present": 1.0,
        "types": {
+        "number": 0.3267,
         "string": 1.0
        }
       }
@@ -2351,8 +2369,8 @@
     "shootout": {
      "present": 1.0,
      "types": {
-      "null": 0.9733,
-      "object": 0.0267
+      "null": 0.8733,
+      "object": 0.1267
      }
     },
     "shots_by_period": {
@@ -2393,7 +2411,7 @@
     "all_plays[]": {
      "keys": {
       "details": {
-       "always": 1.0,
+       "always": 0.6467,
        "present": 1.0,
        "types": {
         "object": 1.0
@@ -2421,10 +2439,10 @@
        }
       },
       "pptReplayUrl": {
-       "always": 1.0,
+       "always": 0.6467,
        "present": 1.0,
        "types": {
-        "null": 1.0,
+        "null": 0.6467,
         "string": 1.0
        }
       },
@@ -2578,6 +2596,13 @@
        "present": 1.0,
        "types": {
         "number": 1.0
+       }
+      },
+      "specialEvent": {
+       "always": 0.0133,
+       "present": 0.0133,
+       "types": {
+        "object": 0.0133
        }
       },
       "startTimeUTC": {
@@ -2785,10 +2810,10 @@
        }
       },
       "maxPeriods": {
-       "always": 0.84,
-       "present": 0.84,
+       "always": 0.96,
+       "present": 0.96,
        "types": {
-        "number": 0.84
+        "number": 0.96
        }
       },
       "otInUse": {
@@ -2824,6 +2849,13 @@
        "present": 1.0,
        "types": {
         "bool": 1.0
+       }
+      },
+      "specialEvent": {
+       "always": 0.0133,
+       "present": 0.0133,
+       "types": {
+        "object": 0.0133
        }
       },
       "startTimeUTC": {
@@ -2909,10 +2941,10 @@
        }
       },
       "shootout": {
-       "always": 0.0867,
-       "present": 0.0867,
+       "always": 0.1333,
+       "present": 0.1333,
        "types": {
-        "object": 0.0867
+        "object": 0.1333
        }
       },
       "shotsByPeriod": {
@@ -3052,10 +3084,10 @@
        }
       },
       "maxPeriods": {
-       "always": 0.84,
-       "present": 0.84,
+       "always": 0.96,
+       "present": 0.96,
        "types": {
-        "number": 0.84
+        "number": 0.96
        }
       },
       "otInUse": {
@@ -3105,6 +3137,13 @@
        "present": 1.0,
        "types": {
         "bool": 1.0
+       }
+      },
+      "specialEvent": {
+       "always": 0.0133,
+       "present": 0.0133,
+       "types": {
+        "object": 0.0133
        }
       },
       "startTimeUTC": {
@@ -3159,7 +3198,7 @@
        "present": 1.0,
        "types": {
         "array": 1.0,
-        "empty": 0.3733
+        "empty": 0.5267
        }
       },
       "periodDescriptor": {
@@ -3229,10 +3268,10 @@
        }
       },
       "seasonSeriesFullCoverageUrl": {
-       "always": 0.16,
-       "present": 0.16,
+       "always": 0.04,
+       "present": 0.04,
        "types": {
-        "object": 0.16
+        "object": 0.04
        }
       },
       "seasonSeriesWins": {
@@ -3320,7 +3359,7 @@
        "present": 1.0,
        "types": {
         "array": 1.0,
-        "empty": 0.4067
+        "empty": 0.46
        }
       },
       "periodDescriptor": {
@@ -3473,6 +3512,20 @@
         "array": 1.0
        }
       },
+      "fullShootoutSharingUrl": {
+       "always": 0.4,
+       "present": 0.4,
+       "types": {
+        "object": 0.4
+       }
+      },
+      "fullVideoId": {
+       "always": 0.4,
+       "present": 0.4,
+       "types": {
+        "object": 0.4
+       }
+      },
       "liveScore": {
        "always": 1.0,
        "present": 1.0,
@@ -3481,7 +3534,7 @@
        }
       }
      },
-     "n_files": 13
+     "n_files": 20
     },
     "shots_by_period[]": {
      "keys": {
@@ -3515,6 +3568,7 @@
        "always": 1.0,
        "present": 1.0,
        "types": {
+        "number": 0.3533,
         "string": 1.0
        }
       },
@@ -3529,6 +3583,7 @@
        "always": 1.0,
        "present": 1.0,
        "types": {
+        "number": 0.3533,
         "string": 1.0
        }
       }
@@ -3649,8 +3704,8 @@
     "shootout": {
      "present": 1.0,
      "types": {
-      "null": 0.9133,
-      "object": 0.0867
+      "null": 0.8667,
+      "object": 0.1333
      }
     },
     "shots_by_period": {
@@ -3676,8 +3731,8 @@
  },
  "repo": "sportsdataverse/fastRhockey-nhl-raw",
  "seasons": [
-  2025,
-  2026
+  2026,
+  2027
  ],
  "source": "nhl_raw"
 }

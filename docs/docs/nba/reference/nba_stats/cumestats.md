@@ -31,8 +31,8 @@ Cume stats player.
 
 | col_name | type | description |
 |---|---|---|
-| `date_est` | String |  |
-| `visitor_team` | String |  |
+| `date_est` | String | Game date in US Eastern time, formatted MM/DD/YYYY (e.g., "06/24/2026"). |
+| `visitor_team` | String | Nickname of the visiting (away) team in the game, e.g. "Mercury". |
 | `home_team` | String | Home team name. |
 | `gp` | Int64 | Games played. |
 | `gs` | Int64 | Games started. |
@@ -259,10 +259,10 @@ Cume stats team.
 | `team_id` | Int64 | Unique team identifier. |
 | `w` | Int64 | Wins. |
 | `l` | Int64 | Losses. |
-| `w_home` | Int64 |  |
-| `l_home` | Int64 |  |
-| `w_road` | Int64 |  |
-| `l_road` | Int64 |  |
+| `w_home` | Int64 | Wins in home games over the aggregated games. |
+| `l_home` | Int64 | Losses in home games over the aggregated games. |
+| `w_road` | Int64 | Wins in road (away) games over the aggregated games. |
+| `l_road` | Int64 | Losses in road (away) games over the aggregated games. |
 | `team_turnovers` | Int64 | Team turnovers (turnovers credited to the team rather than a player). |
 | `team_rebounds` | Int64 | Team rebounds (rebounds credited to the team rather than a player). |
 | `gp` | Int64 | Games played. |

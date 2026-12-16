@@ -73,7 +73,7 @@ def test_baserunning_rejects_float_ids():
 
 
 def test_baserunning_normalizes_text_ids_and_guards_the_board():
-    """A padded or spaced text id must still meet the pitches' runner id; duplicates and no-match raise."""
+    """A padded or spaced text id must still meet the pitches' runner id; duplicates raise, no match warns."""
     import pytest
 
     pitches = pl.read_parquet(f"{FIXTURE_DIR}/pitches_2024-06.parquet")
@@ -86,8 +86,36 @@ def test_baserunning_normalizes_text_ids_and_guards_the_board():
     with pytest.raises(ValueError, match="not whole numbers"):
         mlb_baserunning_value(pitches, board.with_columns(pl.lit("x1").alias("player_id")))
     nobody = board.with_columns(("9" + pl.col("player_id")).alias("player_id"))
-    with pytest.raises(ValueError, match="no runner in the pitches"):
-        mlb_baserunning_value(pitches, nobody)
+    with pytest.warns(UserWarning, match="no runner in the pitches"):
+        unmatched = mlb_baserunning_value(pitches, nobody)
+    with pytest.warns(UserWarning, match="sprint_speed is empty"):
+        assert unmatched.equals(mlb_baserunning_value(pitches, board.head(0)))  # both: the flat 0.5
+
+
+def test_baserunning_scores_a_level_with_no_board_against_a_flat_half_and_warns():
+    """MiLB has no sprint-speed board: the call still scores every runner, and says how."""
+    import pytest
+
+    from sportsdataverse.mlb.mlb_baserunning import RUN_VALUES, advancement_opportunities
+
+    pitches = pl.read_parquet(f"{FIXTURE_DIR}/pitches_2024-06.parquet")
+    with pytest.warns(UserWarning, match="flat 0.5.*MiLB"):
+        out = mlb_baserunning_value(pitches, pl.DataFrame())
+    opps = advancement_opportunities(pitches)
+    expected = opps.group_by("runner_id").agg((pl.col("took_extra") - 0.5).sum().alias("want"))
+    both = out.join(expected, on="runner_id", how="left")
+    assert out.height == opps["runner_id"].n_unique() > 0 and out["opportunities"].sum() == opps.height
+    assert both["extra_bases_above_expected"].to_list() == both["want"].to_list()
+    assert both["baserunning_runs"].to_list() == pytest.approx((both["want"] * RUN_VALUES["extra_base"]).to_list())
+
+
+def test_baserunning_does_not_warn_when_the_board_matches():
+    import warnings
+
+    pitches = pl.read_parquet(f"{FIXTURE_DIR}/pitches_2024-06.parquet")
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        mlb_baserunning_value(pitches, pl.read_parquet(f"{FIXTURE_DIR}/lb_sprint_speed_2024.parquet"))
 
 
 def test_baserunning_output_is_sorted_with_a_runner_id_tiebreak():
@@ -97,14 +125,12 @@ def test_baserunning_output_is_sorted_with_a_runner_id_tiebreak():
 
 
 def test_baserunning_board_edge_cases():
-    """Round-2 review: empty board, null ids, fractional Decimal ids and a pandas board."""
+    """Round-2 review: null ids, fractional Decimal ids and a pandas board."""
     import pytest
 
     pitches = pl.read_parquet(f"{FIXTURE_DIR}/pitches_2024-06.parquet")
     board = pl.read_parquet(f"{FIXTURE_DIR}/lb_sprint_speed_2024.parquet")
     expected = mlb_baserunning_value(pitches, board)
-    with pytest.raises(ValueError, match="sprint_speed is empty"):
-        mlb_baserunning_value(pitches, board.head(0))
     with_nulls = pl.concat([board, board.head(2).with_columns(pl.lit(None, dtype=pl.String).alias("player_id"))])
     assert mlb_baserunning_value(pitches, with_nulls).equals(expected)  # null ids dropped, not "duplicates"
     with pytest.raises(ValueError, match="ids must be integers or text"):

@@ -29,12 +29,12 @@ Every accessor returns a tidy **polars** `DataFrame` by default — pass `return
 | [`espn_wbb_player_gamelog`](../wbb/reference/web.md#espn_wbb_player_gamelog) | A player's game-by-game log | ESPN |
 | [`espn_wbb_player_splits`](../wbb/reference/web.md#espn_wbb_player_splits) | A player's situational stat splits | ESPN |
 | [`espn_wbb_team_stats`](../wbb/reference/additional/espn-2.md#espn_wbb_team_stats) | A team's season stat splits | ESPN |
-| [`espn_wbb_standings`](../wbb/reference/additional/espn.md#espn_wbb_standings) | Conference standings + records | ESPN |
+| [`espn_wbb_standings`](../wbb/reference/additional/espn-2.md#espn_wbb_standings) | Conference standings + records | ESPN |
 | [`espn_wbb_conferences`](../wbb/reference/site/other.md#espn_wbb_conferences) | Conference groups + group ids | ESPN |
 | [`espn_wbb_rankings`](../wbb/reference/site/other.md#espn_wbb_rankings) | ⭐ AP / Coaches poll rankings | ESPN |
 | [`espn_wbb_leaders`](../wbb/reference/web.md#espn_wbb_leaders) | ⭐ League statistical leaders | ESPN |
 | [`espn_wbb_injuries`](../wbb/reference/site/other.md#espn_wbb_injuries) | ⭐ Active injury report | ESPN |
-| [`espn_wbb_season_powerindex`](../wbb/reference/core/season.md#espn_wbb_season_powerindex) | ⭐ **BPI** ratings, one row per team | ESPN |
+| [`espn_wbb_season_powerindex`](../wbb/reference/core/season-2.md#espn_wbb_season_powerindex) | ⭐ **BPI** ratings, one row per team | ESPN |
 | [`espn_wbb_season_powerindex_leaders`](../wbb/reference/core/season-2.md#espn_wbb_season_powerindex_leaders) | ⭐ BPI / SOS / SOR category leaders | ESPN |
 | [`espn_wbb_game_predictor`](../wbb/reference/core/game-2.md#espn_wbb_game_predictor) | ⭐ BPI matchup projection for a game | ESPN |
 | [`espn_wbb_game_probabilities`](../wbb/reference/core/game.md#espn_wbb_game_probabilities) | ⭐ Play-by-play win-probability curve | ESPN |
@@ -397,7 +397,7 @@ injuries = safe('injury report', wbb.espn_wbb_injuries)
 
 ## 📊 Basketball Power Index (BPI)
 
-ESPN's **BPI** is a forward-looking team-strength rating — expected point margin per 70 possessions against an average opponent on a neutral floor. [`espn_wbb_season_powerindex`](../wbb/reference/core/season.md#espn_wbb_season_powerindex) returns one row per ranked team, with a nested `stats` list (BPI, BPI rank, SOS, SOR, …). Let's unnest it into a clean BPI leaderboard for 2024-25.
+ESPN's **BPI** is a forward-looking team-strength rating — expected point margin per 70 possessions against an average opponent on a neutral floor. [`espn_wbb_season_powerindex`](../wbb/reference/core/season-2.md#espn_wbb_season_powerindex) returns one row per ranked team, with a nested `stats` list (BPI, BPI rank, SOS, SOR, …). Let's unnest it into a clean BPI leaderboard for 2024-25.
 
 
 ```python
@@ -498,7 +498,7 @@ spi_leaders = safe('BPI category leaders', lambda: wbb.espn_wbb_season_powerinde
 
 ## 🏆 Standings & conferences
 
-[`espn_wbb_standings`](../wbb/reference/additional/espn.md#espn_wbb_standings) returns one wide row per team — records, win %, points for/against, **and** conference membership. [`espn_wbb_conferences`](../wbb/reference/site/other.md#espn_wbb_conferences) lists the conference groups with their `group_id`s (handy for filtering).
+[`espn_wbb_standings`](../wbb/reference/additional/espn-2.md#espn_wbb_standings) returns one wide row per team — records, win %, points for/against, **and** conference membership. [`espn_wbb_conferences`](../wbb/reference/site/other.md#espn_wbb_conferences) lists the conference groups with their `group_id`s (handy for filtering).
 
 
 ```python
@@ -1179,7 +1179,7 @@ lineups = ncaa_wbb_lineups(game_id)       # five-player stints
 ## 🎉 Where to go next
 
 - Pass `return_as_pandas=True` to any wrapper for a pandas frame.
-- **Premium analytics**: [`espn_wbb_season_powerindex`](../wbb/reference/core/season.md#espn_wbb_season_powerindex), [`espn_wbb_game_probabilities`](../wbb/reference/core/game.md#espn_wbb_game_probabilities), and [`espn_wbb_rankings`](../wbb/reference/site/other.md#espn_wbb_rankings) are the deep cuts.
+- **Premium analytics**: [`espn_wbb_season_powerindex`](../wbb/reference/core/season-2.md#espn_wbb_season_powerindex), [`espn_wbb_game_probabilities`](../wbb/reference/core/game.md#espn_wbb_game_probabilities), and [`espn_wbb_rankings`](../wbb/reference/site/other.md#espn_wbb_rankings) are the deep cuts.
 - **Full reference**: the WBB pages — [core](../wbb/reference/core.md), [site](../wbb/reference/site.md), [web](../wbb/reference/web.md), [additional](../wbb/reference/additional.md), and [loaders](../wbb/reference/loaders.md).
 - `dir(sdv.wbb)` shows the full 100+ endpoint surface (player gamelogs, splits, depth charts, transactions, recruits, and more).
 - Men's side? See the parallel [`06_mbb_intro.ipynb`](06_mbb_intro.md).

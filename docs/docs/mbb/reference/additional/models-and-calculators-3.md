@@ -1,10 +1,58 @@
 ---
-title: "Men's college basketball — additional Python functions — Models and calculators: mbb_season–win_prob"
-sidebar_label: "Models and calculators: mbb_season–win_prob"
+title: "Men's college basketball — additional Python functions — Models and calculators: mbb_recruiting–win_prob"
+sidebar_label: "Models and calculators: mbb_recruiting–win_prob"
 sidebar_position: 15
-description: "Men's college basketball — additional Python functions — Models and calculators: mbb_season–win_prob — function reference in sdv-py, the SportsDataverse Python package."
+description: "Men's college basketball — additional Python functions — Models and calculators: mbb_recruiting–win_prob — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# Men's college basketball — additional Python functions — Models and calculators: mbb_season–win_prob
+# Men's college basketball — additional Python functions — Models and calculators: mbb_recruiting–win_prob
+
+### mbb_recruiting_projection {#mbb_recruiting_projection}
+
+`mbb_recruiting_projection(seasons: "'Union[int, list[int]]'", *, league: 'str' = 'mens', return_as_pandas: 'bool' = False) -> "'Union[pl.DataFrame, pd.DataFrame]'"`
+
+Expected freshman box-BPM per recruit + over/under-performance residual.
+
+Scores each recruit of the season's incoming class through the bundled
+recruiting ridge (composite grade + log national rank; missing values
+imputed with the class median / the bubble rank). When the freshman
+season is already observable, `resume_residual = realized box_bpm -
+exp_box_bpm` (null otherwise, and `player_id` carries the matched
+college athlete id).
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `seasons` | `Union[int, list[int]]` |  | Freshman college season(s) (e.g. `2025` = the class arriving for 2024-25). |
+| `league` | `str` | `'mens'` | `"mens"` or `"womens"` (selects the bundled artifact). |
+| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
+
+**Returns**
+
+One row per recruit: `recruit_id:Utf8, player_id:Utf8 (nullable), player, season, team_id:Utf8, composite, rank_nat, exp_box_bpm, resume_residual`. Empty input returns the schema with zero rows.
+
+| col_name | type | description |
+|---|---|---|
+| `recruit_id` | String | ESPN athlete id of the recruit, taken from the recruit payload's athlete node and stored as a string. |
+| `player_id` | String | Unique player identifier. |
+| `player` | String | Player name. |
+| `season` | Int64 | Season year. |
+| `team_id` | String | Unique team identifier. |
+| `composite` | Float64 | Recruit's composite grade from the recruiting payload, or null when the recruit is ungraded. The raw value is returned; the class median for the season is used only internally when scoring. |
+| `rank_nat` | Int64 | Recruit's national rank from the recruiting payload's rank attribute. It is null when the recruit has no composite grade, because ranks on ungraded players are unreliable. |
+| `exp_box_bpm` | Float64 | Expected freshman box plus-minus (box BPM) from the bundled recruiting ridge model. The model uses composite grade, log national rank and height, with missing values imputed. Rows are sorted descending by this value within each season. |
+| `resume_residual` | Float64 | Realized freshman box BPM minus exp_box_bpm, where positive means the player outperformed the projection. It is null when the freshman season can't be matched by name, team and season, or the player fell below the model's minutes threshold. |
+
+**Example**
+
+```python
+from sportsdataverse.mbb import mbb_recruiting_projection
+proj = mbb_recruiting_projection(2026)
+
+# Pipeline next step (one line)
+
+proj.sort("exp_box_bpm", descending=True).head(15)
+```
 
 ### mbb_season_projections {#mbb_season_projections}
 
@@ -154,13 +202,13 @@ One row per shooter: `shooter_id:Utf8, n_shots, make_rate, xmake_mean, oe_pct, o
 | col_name | type | description |
 |---|---|---|
 | `shooter_id` | String | Unique identifier for shooter. |
-| `n_shots` | Int64 |  |
-| `make_rate` | Float64 |  |
-| `xmake_mean` | Float64 |  |
-| `oe_pct` | Float64 |  |
-| `oe_pct_regressed` | Float64 |  |
-| `points_over_expected` | Float64 |  |
-| `poe_per_100` | Float64 |  |
+| `n_shots` | Int64 | Number of scored shot attempts by the shooter in the input frame, counting only rows with a non-null shooter id. |
+| `make_rate` | Float64 | Share of the shooter's attempts that were made, as a fraction from 0 to 1. |
+| `xmake_mean` | Float64 | Mean model-expected make probability (xmake) across the shooter's attempts, as a fraction from 0 to 1. |
+| `oe_pct` | Float64 | Raw make rate over expected: make_rate minus xmake_mean, as a fraction (positive means the shooter made more than the shot-quality model predicted). |
+| `oe_pct_regressed` | Float64 | Empirical-Bayes shrunk make rate over expected: oe_pct multiplied by n_shots / (n_shots + k), where k is the shrinkage pseudo-shot count (the league's fitted default unless overridden). Rows are sorted descending by this value. |
+| `points_over_expected` | Float64 | Total points scored on made shots (point value times made) minus the sum of model-expected points (xpoints) across the shooter's attempts. |
+| `poe_per_100` | Float64 | Points over expected per 100 shot attempts: 100 times points_over_expected divided by n_shots. |
 
 **Example**
 
@@ -201,15 +249,15 @@ Score each shot with `xmake` / `xpoints` from the cell table.
 | `shot_x` | Float64 |  |
 | `shot_y` | Float64 |  |
 | `dist_ft` | Float64 |  |
-| `shot_zone` | String |  |
+| `shot_zone` | String | Court zone the shot falls in. It is one of the two join keys, with shot_type, used to look up the shot-quality model cell. |
 | `shot_type` | String | Shot type label (e.g. 'Jump Shot', 'Layup'). |
-| `made` | Boolean |  |
-| `point_value` | Int64 |  |
+| `made` | Boolean | Whether the shot went in (true) or was missed (false). |
+| `point_value` | Int64 | Points the shot is worth if made, 2 or 3. |
 | `period` | Int64 | Period of the game (1-4 quarters; 5+ for OT). |
 | `sec_left` | Float64 |  |
 | `source` | String |  |
-| `xmake` | Float64 |  |
-| `xpoints` | Float64 |  |
+| `xmake` | Float64 | Expected make probability for the shot's zone-by-type cell. It is the cell's raw make rate shrunk toward its parent-zone mean by n / (n + k) pseudo-attempts, and is null when the cell is absent from the model. |
+| `xpoints` | Float64 | Expected points for the shot's zone-by-type cell: xmake times the cell's modal point value. It is null when the cell is absent from the model. |
 
 **Example**
 
@@ -248,13 +296,13 @@ One row per `(shot_zone, shot_type)`: `shot_zone, shot_type, n, make_rate_raw, m
 
 | col_name | type | description |
 |---|---|---|
-| `shot_zone` | String |  |
+| `shot_zone` | String | Court zone of the shot, as carried on the input canonical shot frame; together with shot_type it defines one model cell. |
 | `shot_type` | String | Shot type label (e.g. 'Jump Shot', 'Layup'). |
-| `n` | Int64 |  |
-| `make_rate_raw` | Float64 |  |
-| `make_rate_shrunk` | Float64 |  |
-| `point_value` | Float64 |  |
-| `xpoints` | Float64 |  |
+| `n` | Int64 | Number of shot attempts in the input frame that fall in this (shot_zone, shot_type) cell. |
+| `make_rate_raw` | Float64 | Unshrunk field-goal make rate for the cell: made attempts divided by n, as a 0-1 fraction. |
+| `make_rate_shrunk` | Float64 | Empirical-Bayes make rate for the cell, as a 0-1 fraction: the raw rate shrunk toward its zone's overall make rate by n / (n + k), where k is the league's zone shrinkage constant in pseudo-attempts. |
+| `point_value` | Float64 | Modal point value of the cell's attempts (e.g., 2 or 3); when two values tie, the smaller one is kept. |
+| `xpoints` | Float64 | Expected points per attempt for the cell, computed as make_rate_shrunk multiplied by point_value. |
 
 **Example**
 
@@ -303,12 +351,12 @@ One row per (season, team_id) with columns `season, team_id, adj_o, adj_d, adj_e
 | `adj_o` | Float64 | Adj o. |
 | `adj_d` | Float64 | Adj d. |
 | `adj_em` | Float64 | Adj em. |
-| `adj_tempo` | Float64 |  |
+| `adj_tempo` | Float64 | Opponent-adjusted tempo for the team-season, the pace in estimated possessions per game after adjusting for opponents' pace. |
 | `raw_o` | Float64 | Raw o. |
 | `raw_d` | Float64 | Raw d. |
 | `games` | Int64 | Games played. |
 | `rank` | Int64 | Rank. |
-| `adj_em_z` | Float64 |  |
+| `adj_em_z` | Float64 | Z-score of adj_em within the season: the team's adjusted efficiency margin minus the season mean, divided by the season standard deviation. |
 | `adj_o_blend` | Float64 | Adjusted offensive efficiency with the season sim's preseason prior blended in: the same fixed point as adj_o, each Division I team shrunk toward last season's regressed rating as if it had played prior_games extra games at it. |
 | `adj_d_blend` | Float64 | Adjusted defensive efficiency with the preseason prior blended in, on the same basis as adj_o_blend (lower is better). |
 | `adj_em_blend` | Float64 | adj_o_blend - adj_d_blend: the adjusted efficiency margin with the preseason prior, the rating the pregame projection uses. A team with g games is rated about g / (g + prior_games) on this season. |
@@ -362,10 +410,10 @@ One row per transfer: `player_id:Utf8, player, from_team_id:Utf8, to_team_id:Utf
 | `player` | String | Player name. |
 | `from_team_id` | String | Unique identifier for from team. |
 | `to_team_id` | String | Unique identifier for to team. |
-| `to_season` | Int64 |  |
-| `pre_box_bpm` | Float64 |  |
-| `proj_box_bpm` | Float64 |  |
-| `proj_delta` | Float64 |  |
+| `to_season` | Int64 | Destination season the player transferred into, as the ending year of the academic season (e.g., 2026 = arrived for 2025-26); the from-season is the year before. |
+| `pre_box_bpm` | Float64 | Player's box score plus-minus (box-BPM) at the origin team in the season before the transfer, among players meeting the model's minimum-minutes threshold. |
+| `proj_box_bpm` | Float64 | Projected box score plus-minus (box-BPM) at the destination team in the arrival season, scored from the bundled ridge-regression transfer model. |
+| `proj_delta` | Float64 | Expected move-related change in box-BPM, computed as proj_box_bpm minus pre_box_bpm; it typically pulls stars back toward the mean. |
 
 **Example**
 
@@ -516,20 +564,20 @@ One row per (player_id, season): ids as `Utf8` plus the 17 rate / per-100 featur
 | `min` | Float64 | Minutes played. |
 | `usage` | Float64 | Usage rate. |
 | `ts_pct` | Float64 | True shooting percentage (0-1). |
-| `efg_pct` | Float64 |  |
+| `efg_pct` | Float64 | Effective field-goal percentage as a 0-1 fraction: (field goals made + 0.5 × three-pointers made) / field-goal attempts. It is 0 when the player has no field-goal attempts. |
 | `ast_pct` | Float64 | Assist percentage. |
-| `tov_pct` | Float64 |  |
-| `oreb_pct` | Float64 |  |
-| `dreb_pct` | Float64 |  |
+| `tov_pct` | Float64 | Turnover rate as a 0-1 fraction: turnovers divided by possessions used, where possessions used are field-goal attempts + 0.44 × free-throw attempts + turnovers. It is 0 when no possessions were used. |
+| `oreb_pct` | Float64 | Share of the player's own total rebounds that were offensive rebounds, as a 0-1 fraction. This is not the share of available rebounds, and it is 0 when the player had no rebounds. |
+| `dreb_pct` | Float64 | Share of the player's own total rebounds that were defensive rebounds, as a 0-1 fraction. This is not the share of available rebounds, and it is 0 when the player had no rebounds. |
 | `blk_pct` | Float64 | Blocks percentage (0-1 decimal). |
 | `stl_pct` | Float64 | Steals percentage (0-1 decimal). |
 | `ftr` | Float64 | Free-throw rate (offense). |
-| `rim_share` | Float64 |  |
-| `mid_share` | Float64 |  |
-| `three_share` | Float64 |  |
-| `pts_per100` | Float64 |  |
-| `reb_per100` | Float64 |  |
-| `ast_per100` | Float64 |  |
+| `rim_share` | Float64 | Fraction (0-1) of the player's classified shot attempts (rim + mid-range + three) that were taken at the rim. It is 0 when there are no classified attempts. |
+| `mid_share` | Float64 | Fraction (0-1) of the player's classified shot attempts (rim + mid-range + three) that were mid-range attempts. It is 0 when there are no classified attempts. |
+| `three_share` | Float64 | Fraction (0-1) of the player's classified shot attempts (rim + mid-range + three) that were three-point attempts. It is 0 when there are no classified attempts. |
+| `pts_per100` | Float64 | Points scored per 100 minutes played, not per 100 possessions. Null when the player has no positive minutes. |
+| `reb_per100` | Float64 | Total rebounds (offensive + defensive) per 100 minutes played, not per 100 possessions. Null when the player has no positive minutes. |
+| `ast_per100` | Float64 | Assists per 100 minutes played, not per 100 possessions. Null when the player has no positive minutes. |
 
 **Example**
 
@@ -748,7 +796,7 @@ One row per (game_id, team_id): `game_id, season, date, team_id, opp_team_id, is
 | `season` | Int64 | Season year. |
 | `date` | Date | Date in YYYY-MM-DD format. |
 | `team_id` | String | Unique team identifier. |
-| `opp_team_id` | String |  |
+| `opp_team_id` | String | Identifier of the opposing team in the game, stored as text and taken from the other team row of the same game in the team box score. |
 | `is_home` | Boolean | Whether the team was home. |
 | `neutral_site` | Boolean | Neutral site. |
 | `poss` | Float64 | Poss. |
@@ -1036,8 +1084,8 @@ consecutive seasons.
 | `player_id` | String | Unique player identifier. |
 | `from_team_id` | String | Unique identifier for from team. |
 | `to_team_id` | String | Unique identifier for to team. |
-| `from_season` | Int64 |  |
-| `to_season` | Int64 |  |
+| `from_season` | Int64 | Season the player was on the origin team (from_team_id), as an integer season label taken from the input roster frame. |
+| `to_season` | Int64 | Season the player appeared on the destination team (to_team_id); always exactly one more than from_season. |
 
 **Example**
 

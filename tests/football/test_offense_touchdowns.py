@@ -26,7 +26,9 @@ def plays() -> pl.DataFrame:
 
 
 def _no_defensive_tds(p: pl.DataFrame) -> pl.DataFrame:
-    return p.with_columns(touchdown=pl.col("touchdown") & ~pl.col("defense_score_play"))
+    # the scoring event itself stays on the row (td_play): drive points read it to take a
+    # pick-six off the "TD" drive of the offense that threw it (football.drive_points)
+    return p.with_columns(td_play=pl.col("touchdown"), touchdown=pl.col("touchdown") & ~pl.col("defense_score_play"))
 
 
 def test_fixture_holds_defensive_and_offensive_third_down_tds(plays):

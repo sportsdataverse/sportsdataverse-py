@@ -1,5 +1,12 @@
-columns: []
-kind: dataframe
 schema: athlete_awards
-unverified: 'no capture: the page holds zero items (count 0) in nba, nfl, mlb, nhl, wnba, cfb, mbb, wbb with the documented
-  example arguments (2026-10-07)'
+kind: dataframe
+columns:
+- name: $ref
+  type: character
+  description: ''
+- name: count
+  type: integer
+  description: ''
+- name: page_count
+  type: integer
+  description: ''

@@ -5061,8 +5061,8 @@
   group: provider-casts
   finding: A-M18
   file: sportsdataverse/mbb/kenpom_runtime.py
-  snippet: 'if frame.schema[col] != pl.Utf8 or col == "jersey" or _zero_padded(frame[col]):'
-  mutant: 'if frame.schema[col] != pl.Utf8 or col == "jersey":'
+  snippet: 'if frame.schema[col] != pl.Utf8 or col in _JERSEY_COLUMNS or _zero_padded(frame[col]):'
+  mutant: 'if frame.schema[col] != pl.Utf8 or col in _JERSEY_COLUMNS:'
   test: tests/mbb/test_kenpom_cast_numerics.py -k cast_numerics_jersey_00
   expected: kill
   note: KenPom's _cast_numerics cast any all-digit text column to Int64 ("00" -> 0)
@@ -5071,11 +5071,31 @@
   group: provider-casts
   finding: A-M18
   file: sportsdataverse/mbb/kenpom_runtime.py
-  snippet: 'if frame.schema[col] != pl.Utf8 or col == "jersey" or _zero_padded(frame[col]):'
+  snippet: 'if frame.schema[col] != pl.Utf8 or col in _JERSEY_COLUMNS or _zero_padded(frame[col]):'
   mutant: 'if frame.schema[col] != pl.Utf8 or _zero_padded(frame[col]):'
   test: tests/mbb/test_kenpom_cast_numerics.py -k "unedited_pages_jersey"
   expected: kill
   note: R48b-7, a jersey column read as text was cast back to Int64 by _cast_numerics
+
+- id: kenpom-depth-chart-number-is-a-jersey
+  group: provider-casts
+  finding: ACC-2026-0336
+  file: sportsdataverse/mbb/kenpom_runtime.py
+  snippet: '_JERSEY_COLUMNS = ("jersey", "number")'
+  mutant: '_JERSEY_COLUMNS = ("jersey",)'
+  test: tests/mbb/test_kenpom_cast_numerics.py -k "depth_chart_number"
+  expected: kill
+  note: the depth chart's number is a jersey; _cast_numerics made it Int64, unlike the roster's jersey
+
+- id: kenpom-winprob-dtypes-are-fixed
+  group: provider-casts
+  finding: ACC-2026-0336
+  file: sportsdataverse/mbb/kenpom_runtime.py
+  snippet: 'tidied = {k: _wp_typed(v) for k, v in tidied.items()}'
+  mutant: 'tidied = {k: _cast_numerics(v) for k, v in tidied.items()}'
+  test: tests/mbb/test_kenpom.py -k "dtypes_do_not_depend"
+  expected: kill
+  note: typed by each game's values, an empty runs was all text and a '0.0000' min_wp an integer
 
 - id: kenpom-jersey-text-every-page
   group: provider-casts
@@ -15260,12 +15280,43 @@
   group: nfl-4th-ot
   finding: ACC-2026-0112
   file: sportsdataverse/nfl/nfl_pbp.py
-  snippet: 'extra.append(pl.col("_ot_possession").alias("ot_possession"))'
-  mutant: 'extra.append(pl.lit(1.0).alias("ot_possession"))'
+  snippet: 'exprs.append(pl.col("_ot_possession").alias("ot_possession"))'
+  mutant: 'exprs.append(pl.lit(1.0).alias("ot_possession"))'
   test: tests/nfl/test_nfl_pbp_game_state.py -k overtime_fourth_downs_carry
   expected: kill
   note: >-
-    The ESPN path numbers overtime possessions from the whole game's drives.
+    The ESPN path numbers overtime possessions from the whole game's drives (_espn_ot_context, shared with the
+    two-point path).
+- id: nfl-2pt-ot-outcome-values
+  group: nfl-2pt-ot
+  finding: ACC-2026-0238
+  file: sportsdataverse/nfl/nfl_fourth_down.py
+  snippet: '            res[f"wp{k}"] = np.where(ot, res[f"_ot_wp{k}"].to_numpy(), res[f"wp{k}"].to_numpy())'
+  mutant: '            res[f"wp{k}"] = res[f"wp{k}"].to_numpy()'
+  test: tests/nfl/test_nfl_fourth_down.py -k "get_2pt_probs_values or ends_the_game"
+  expected: kill
+  note: >-
+    An overtime try's outcomes are the overtime model's values, not the regulation next-drive WP.
+- id: nfl-2pt-ot-espn-context
+  group: nfl-2pt-ot
+  finding: ACC-2026-0238
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: '        src, ot_exprs = _espn_ot_context(play_df, self.gameId)'
+  mutant: '        src, ot_exprs = play_df, []'
+  test: tests/nfl/test_nfl_fourth_down.py -k espn_pipeline_values_overtime_tries
+  expected: kill
+  note: >-
+    espn_nfl_pbp's try rows carry the whole game's overtime possession number and season type.
+- id: nfl-2pt-ot-game-ending-td
+  group: nfl-2pt-ot
+  finding: ACC-2026-0238
+  file: sportsdataverse/nfl/nfl_fourth_down.py
+  snippet: '    rec[np.isnan(out["two_pt_wp_diff"].to_numpy()) | over] = None'
+  mutant: '    rec[np.isnan(out["two_pt_wp_diff"].to_numpy())] = None'
+  test: tests/nfl/test_nfl_fourth_down.py -k ends_the_game
+  expected: kill
+  note: >-
+    A touchdown that ends an overtime game has no try, so no try recommendation.
 - id: nfl-4th-ot-enrich-whole-game-possession
   group: nfl-4th-ot
   finding: ACC-2026-0112
@@ -15408,3 +15459,134 @@
   expected: kill
   note: >-
     A key-format drift joins nothing; without the finding every column skips silently.
+- id: nfl-short-text-kick-returner
+  group: nfl-short-text-returns
+  finding: lane-B-return-tds
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: '                        _abbreviated_name(_NFL_LEGACY_KICK_RETURNER_RE),'
+  mutant: '                        pl.lit(None, dtype=pl.Utf8),'
+  test: tests/nfl/test_nfl_adv_box_fixes.py -k short_text
+  expected: kill
+  note: >-
+    Without the returner's name the special teams box drops the return and its touchdown.
+- id: nfl-short-text-punt-return-yards
+  group: nfl-short-text-returns
+  finding: lane-B-return-tds
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: '            .then(pl.col("text").str.extract(_NFL_LEGACY_PUNT_RETURN_YDS_RE, 1).cast(pl.Int32, strict=False))'
+  mutant: '            .then(pl.lit(None, dtype=pl.Int32))'
+  test: tests/nfl/test_nfl_adv_box_fixes.py -k short_text
+  expected: kill
+  note: >-
+    The short text has no "for N yards", so the return length comes from "55 Yd Punt Return".
+- id: nfl-return-td-kicking-team
+  group: nfl-short-text-returns
+  finding: lane-B-return-tds
+  file: sportsdataverse/football/usage_box.py
+  snippet: '            ~pl.col("text").cast(pl.Utf8).str.contains(r"(?s)RECOVERED by [A-Z]{2,3}-.*TOUCHDOWN").fill_null(False)'
+  mutant: '            pl.lit(True)'
+  test: tests/nfl/test_nfl_adv_box_fixes.py -k kicking_team
+  expected: kill
+  note: >-
+    The kicking team's touchdown on a recovered fumble or muff counted as the returner's.
+- id: nfl-short-text-punt-length
+  group: nfl-short-text-returns
+  finding: lane-B-return-tds
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: '            .then(pl.col("end.yardsToEndzone").shift(1))'
+  mutant: '            .then(pl.col("start.yardsToEndzone"))'
+  test: tests/nfl/test_nfl_adv_box_fixes.py -k keeps_its_length
+  expected: kill
+  note: >-
+    ESPN's start repeats the return length on 22 of these rows, which gives a 38-yard punt for Landry's 54.
+- id: nfl-short-text-phantom-punter
+  group: nfl-short-text-returns
+  finding: lane-B-return-tds
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: '                punter_player=pl.when(pl.col("text").str.contains(_NFL_LEGACY_PUNT_RETURN_YDS_RE))'
+  mutant: '                punter_player=pl.when(pl.lit(False))'
+  test: tests/nfl/test_nfl_adv_box_fixes.py -k short_text
+  expected: kill
+  note: >-
+    The text names the returner only; "(.+) punt" read him as the punter who allowed his own touchdown.
+- id: nfl-market-espn-abbreviations
+  group: nfl-market-ids
+  finding: lane-B-nfl-market
+  file: sportsdataverse/nfl/nfl_market.py
+  snippet: '                    pl.col(f"{side}_{suffix}").cast(pl.Utf8).replace(names).alias(f"{side}_team_id")'
+  mutant: '                    pl.col(f"{side}_{suffix}").cast(pl.Utf8).alias(f"{side}_team_id")'
+  test: tests/nfl/test_nfl_market.py -k package_schedules
+  expected: kill
+  note: >-
+    ESPN's LAR / WSH are not the ratings' LA / WAS: unmapped, those games predict null.
+- id: nfl-market-nflverse-schedule-columns
+  group: nfl-market-ids
+  finding: lane-B-nfl-market
+  file: sportsdataverse/nfl/nfl_market.py
+  snippet: '    for suffix in ("team_id", "team", "abbreviation"):'
+  mutant: '    for suffix in ("team_id", "abbreviation"):'
+  test: tests/nfl/test_nfl_market.py -k package_schedules
+  expected: kill
+  note: >-
+    load_nfl_schedule names the teams home_team / away_team; without them the join finds no ids.
+- id: nfl-props-relocated-teams
+  group: nfl-market-ids
+  finding: lane-B-nfl-market
+  file: sportsdataverse/nfl/nfl_market.py
+  snippet: '    for suffix in ("team_id", "team", "abbreviation"):'
+  mutant: '    for suffix in ("team", "abbreviation"):'
+  test: tests/nfl/test_nfl_player_props.py -k relocated
+  expected: kill
+  note: >-
+    nflverse's schedule keeps OAK / SD / STL; player stats and ratings say LV / LAC / LA, so that team's rows drop
+    out and its opponent's projections are null.
+- id: nfl-usage-projection-repeated-season
+  group: nfl-market-ids
+  finding: lane-B-nfl-market
+  file: sportsdataverse/nfl/nfl_usage_projection.py
+  snippet: '    history = [s for s in dict.fromkeys(seasons) if s < target_season]'
+  mutant: '    history = [s for s in seasons if s < target_season]'
+  test: tests/nfl/test_nfl_player_stats_callers.py
+  expected: kill
+  note: >-
+    A season loaded twice doubles every total.
+- id: cfb-punting-team-return-td
+  group: kicking-team-return-tds
+  finding: panel-3-8
+  file: sportsdataverse/football/usage_box.py
+  snippet: '_KICKING_TEAM_TD_TYPES = ("Kickoff Team Fumble Recovery Touchdown", "Punt Team Fumble Recovery Touchdown")'
+  mutant: '_KICKING_TEAM_TD_TYPES = ("Kickoff Team Fumble Recovery Touchdown",)'
+  test: tests/cfb/test_cfb_pbp_offline.py -k to_no_returner
+  expected: kill
+  note: >-
+    A punt the punting team recovers and scores on is the returner's touchdown, and the punter's allowed.
+- id: cfb-kicking-team-return-td
+  group: kicking-team-return-tds
+  finding: panel-3-8
+  file: sportsdataverse/football/usage_box.py
+  snippet: '_KICKING_TEAM_TD_TYPES = ("Kickoff Team Fumble Recovery Touchdown", "Punt Team Fumble Recovery Touchdown")'
+  mutant: '_KICKING_TEAM_TD_TYPES = ("Punt Team Fumble Recovery Touchdown",)'
+  test: tests/cfb/test_cfb_pbp_offline.py -k to_no_returner
+  expected: kill
+  note: >-
+    The same on a kickoff.
+- id: nfl-short-text-no-kicker
+  group: nfl-short-text-returns
+  finding: panel-3-10
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: 'kickoff_player=pl.when(pl.col("text").str.contains(_NFL_LEGACY_KICK_RETURN_YDS_RE))'
+  mutant: 'kickoff_player=pl.when(pl.lit(False))'
+  test: tests/nfl/test_nfl_adv_box_fixes.py -k wording_names_no_kicker
+  expected: kill
+  note: >-
+    "Jamal Agnew 102 Yd Kickoff Return" names a kicker "Jamal Agnew 102 Yd".
+- id: nfl-punt-type-keeps-return-td
+  group: kicking-team-return-tds
+  finding: panel-3-8
+  file: sportsdataverse/football/usage_box.py
+  snippet: '            if league == "cfb" and "type.text" in plays.columns'
+  mutant: '            if "type.text" in plays.columns'
+  test: tests/nfl/test_nfl_adv_box_fixes.py -k punting_teams_type
+  expected: kill
+  note: >-
+    The NFL processor gives the punt type to clean returns too; 250911025 and 250918003 lose their touchdown.

@@ -363,6 +363,28 @@ def test_lamp_cutoff_equal_to_publication_time_leaves_nothing(served) -> None:
     assert df.height == 0
 
 
+def test_mos_precipitation_amounts_stay_categories(served) -> None:
+    serve, _, _ = served
+    serve("mos_KBUF_GFS_before_20230115T18Z.csv")
+    df = weather_forecast_as_issued("KBUF", issued_before=KICKOFF)
+    assert set(df["qpf_6h_cat"].drop_nulls()) <= set(range(7)) and df["qpf_6h_cat"].max() >= 1
+    assert df["qpf_6h_in"].null_count() == df["qpf_12h_in"].null_count() == df.height
+
+
+@pytest.mark.parametrize("model", sorted(w._MOS_PUBLISH_LAG))
+def test_only_the_blend_reports_rain_in_inches(model) -> None:
+    out = w._split_qpf(pl.DataFrame({"qpf_6h_cat": [3.0], "qpf_12h_cat": [5.0]}), model).row(0, named=True)
+    blend = {"qpf_6h_cat": None, "qpf_12h_cat": None, "qpf_6h_in": 0.03, "qpf_12h_in": 0.05}
+    mos = {"qpf_6h_cat": 3.0, "qpf_12h_cat": 5.0, "qpf_6h_in": None, "qpf_12h_in": None}
+    assert out == (blend if model in ("NBS", "NBE") else mos)
+
+
+def test_dir_lists_the_lazy_weather_names() -> None:
+    import sportsdataverse.venues as venues
+
+    assert set(venues.__all__) <= set(dir(venues))
+
+
 def test_nbm_forecast_carries_sky_and_gust(served) -> None:
     serve, _, _ = served
     serve("mos_KBUF_NBS_before_20230115T18Z.csv", "mos_KBUF_NBS_before_20230115T18Z.csv")
@@ -376,6 +398,13 @@ def test_nbm_forecast_carries_sky_and_gust(served) -> None:
         row["wind_dir_deg"],
     ) == (27.0, 51.0, 3.0, 10.0)
     assert row["cloud_cover"] is None and row["precip_type"] is None
+    # NBM amounts are hundredths of an inch (raw 0..3 here), not MOS categories
+    assert df["qpf_6h_cat"].null_count() == df["qpf_12h_cat"].null_count() == df.height
+    raw = pl.read_csv(FIXTURES / "mos_KBUF_NBS_before_20230115T18Z.csv", infer_schema_length=None)
+    raw = raw.filter(pl.col("runtime").cast(pl.String).str.contains("2023-01-15.13"))
+    for src, out in (("q06", "qpf_6h_in"), ("q12", "qpf_12h_in")):
+        inches = [v / 100 for v in raw[src].drop_nulls()]
+        assert inches and df[out].drop_nulls().to_list() == pytest.approx(inches)
     at_pub = weather_forecast_as_issued(
         "KBUF",
         issued_before=dt.datetime(2023, 1, 15, 16, tzinfo=UTC),

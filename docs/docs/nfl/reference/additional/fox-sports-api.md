@@ -28,10 +28,10 @@ A polars DataFrame (default), a pandas DataFrame when `return_as_pandas=True`, o
 |---|---|---|
 | `game_id` | String | Ten digit identifier for NFL game. |
 | `team` | String | NFL team. Uses official abbreviations as per NFL.com |
-| `stat_group` | String |  |
+| `stat_group` | String | Label of the boxscore stat table the row comes from, taken from the first header cell of that table (e.g., a passing or rushing table's title). |
 | `player` | String | Player name |
-| `athlete_id` | String |  |
-| `stat` | String |  |
+| `athlete_id` | String | Fox player id, taken from the trailing digits of the row's entity-link content URI; null when the row carries no player link (such as a team-total row). |
+| `stat` | String | Stat name taken from the table's column header and normalized to snake_case: lowercased, with each run of non-word characters replaced by an underscore. |
 | `value` | String | Total contract value |
 
 **Example**
@@ -132,12 +132,12 @@ A polars DataFrame (default), a pandas DataFrame when `return_as_pandas=True`, o
 | col_name | type | description |
 |---|---|---|
 | `template` | String | Fox layout template name for the header payload; 'entity-header' in sampled data. |
-| `title` | String |  |
+| `title` | String | Display title Fox shows in the entity header, e.g. the full league name in upper case. |
 | `entity_id` | String | Fox id of the league entity as a string: the trailing number of the league's Fox contentUri. |
 | `content_uri` | String | Fox Bifrost content path of the league entity (e.g. 'football/nfl/league/1'); entity_id is its trailing number. |
 | `content_type` | String | Fox entity type of the header's entity; 'league' for the league header. |
-| `color` | String |  |
-| `logo_url` | String |  |
+| `color` | String | Brand color of the entity as a comma-separated string of four numbers, as Fox supplies it (e.g., "1, 8, 31, 87"). |
+| `logo_url` | String | URL of the entity's logo image on Fox's image CDN (e.g., "https://b.fssta.com/uploads/application/leagues/logos/NFL.vresize.200.200..."). |
 | `image_alt_text` | String | Alt text Fox supplies for the entity's logo image (e.g. 'National Football League'). |
 | `rank` | String | QBR Rank in specified timeframe |
 | `details` | String |  |
@@ -284,7 +284,7 @@ A polars DataFrame (default), a pandas DataFrame when `return_as_pandas=True`, o
 |---|---|---|
 | `selection_list` | String | Fox navigation list the row came from (groupList, dailyList or selectionList); always 'selectionList' in sampled data. |
 | `id` | String | ID of the player in the 'name' column. |
-| `title` | String |  |
+| `title` | String | Display label for a schedule selection in the navigation, such as a week or special game (e.g., "HOF Game"). |
 | `date` | String |  |
 | `uri` | String | Absolute Fox Bifrost API URL (https://api.foxsports.com/bifrost/v1/nfl/...) of the segment feed this selection loads, ending in a segment id such as 2026-1-1. |
 | `web_url` | String | Site-relative foxsports.com path of the page for this selection (not an absolute URL), carrying seasonType and week query parameters such as seasonType=reg&week=1. |
@@ -314,8 +314,8 @@ A polars DataFrame (default), a pandas DataFrame when `return_as_pandas=True`, o
 |---|---|---|
 | `selection_list` | String | Fox navigation list the row came from (groupList, dailyList or selectionList); always 'selectionList' in sampled data. |
 | `id` | String | ID of the player in the 'name' column. |
-| `title` | String |  |
-| `date` | String |  |
+| `title` | String | Display label of the navigation selection, such as a week or postseason round (e.g., "Week 1", "Wild Card"), or a group filter name on group-list rows. |
+| `date` | String | Date of a day selection as an ISO 8601 UTC timestamp, filled only on daily-list (dailyList) rows; null on week and season-segment rows, which is how the NFL scores navigation lists its selections. |
 | `uri` | String | Absolute Fox Bifrost API URL (https://api.foxsports.com/bifrost/v1/nfl/...) of the segment feed this selection loads, ending in a segment id such as 2026-1-1. |
 | `web_url` | String | Site-relative foxsports.com path of the page for this selection (not an absolute URL), carrying seasonType and week query parameters such as seasonType=reg&week=1. |
 | `selected` | String | Fox's default-selection flag, which Fox sets only on group-filter (groupList) items; this league's navigation payload has no groupList, so the column is null on every row. The current date or week is marked by the payload-level currentSelectionId, which the parser does not return. |
@@ -421,8 +421,8 @@ A polars DataFrame (default), a pandas DataFrame when `return_as_pandas=True`, o
 |---|---|---|
 | `game_id` | String | Ten digit identifier for NFL game. |
 | `team` | String | NFL team. Uses official abbreviations as per NFL.com |
-| `spread` | String |  |
-| `to_win` | String |  |
+| `spread` | String | Point-spread line for the team as Fox displays it in the odds six-pack, kept as signed text (e.g., "-4.5"). |
+| `to_win` | String | Moneyline (to-win) price for the team as Fox displays it in the odds six-pack, kept as text in American odds form. |
 | `total` | String | The sum of each team's score in the game. Equals h_score + v_score. Is NA for games which haven't yet been played. Convenient for evaluating over/under total bets. |
 
 **Example**
@@ -453,16 +453,16 @@ A polars DataFrame (default), a pandas DataFrame when `return_as_pandas=True`, o
 | col_name | type | description |
 |---|---|---|
 | `game_id` | String | Ten digit identifier for NFL game. |
-| `quarter` | String |  |
-| `drive_id` | String |  |
-| `drive_result` | String |  |
-| `drive_summary` | String |  |
-| `drive_team` | String |  |
+| `quarter` | String | Title of the play-by-play section the play sits in, which Fox organizes by quarter, as the section heading text. |
+| `drive_id` | String | Fox identifier of the drive group the play belongs to; every play in the same drive carries the same value. |
+| `drive_result` | String | Headline title Fox gives the drive group, typically how the drive ended, as display text. |
+| `drive_summary` | String | Subtitle Fox gives the drive group, a short text summary of the drive. |
+| `drive_team` | String | Title of the team entity linked to the drive group, as Fox displays it. |
 | `play_id` | String | Numeric play id that when used with game_id and drive provides the unique identifier for a single play. |
 | `period` | String |  |
-| `clock` | String |  |
+| `clock` | String | Game-clock time Fox stamps on the play, as display text. |
 | `field_position` | String | Ball spot expressed on Yahoo's 0-100 field scale, measured toward the offense's target goal line. |
-| `play_text` | String |  |
+| `play_text` | String | Fox's narrative description of the play. |
 | `play_team` | String | Club code from the game header (e.g. 'NYG') of the drive group Fox files the play under, i.e. the possession team; on a kickoff it is the receiving team, since Fox opens the receiver's drive with the kick. |
 | `play_player` | String | Name of the athlete Fox credits the play to (its play-level entity link), upper-cased as Fox serves it (e.g. 'DEVIN SINGLETARY'); null on admin rows such as timeouts and period ends. |
 
@@ -561,19 +561,19 @@ A polars DataFrame (default), a pandas DataFrame when `return_as_pandas=True`, o
 
 | col_name | type | description |
 |---|---|---|
-| `team_id` | String |  |
-| `section` | String |  |
+| `team_id` | String | Fox Bifrost team id the standings were requested for, stored as text and repeated on every row. |
+| `section` | String | Title of the standings section (a group of one or more tables) that this row came from. |
 | `afc_west` | String |  |
 | `v1` | String |  |
-| `w_l_t` | String |  |
-| `pct` | String |  |
-| `pf` | String |  |
-| `pa` | String |  |
-| `home` | String |  |
-| `away` | String |  |
-| `conf` | String |  |
-| `div` | String |  |
-| `strk` | String |  |
+| `w_l_t` | String | Team's overall win-loss-tie record, as display text. |
+| `pct` | String | Team's winning percentage, as display text. |
+| `pf` | String | Points the team has scored, as display text. |
+| `pa` | String | Points the team has allowed, as display text. |
+| `home` | String | Team's record in home games, as display text. |
+| `away` | String | Team's record in away games, as display text. |
+| `conf` | String | Team's record against conference opponents, as display text. |
+| `div` | String | Team's record against division opponents, as display text. |
+| `strk` | String | Team's current win or loss streak, as display text. |
 | `entity_id` | String | Composite Yahoo id this editorial row was keyed under, surfaced from the collection map key (e.g., "ncaaf.g.202509200023" for a game, "ncaaf.t.29" for a team); always carried as Utf8. |
 | `afc_east` | String |  |
 | `afc_north` | String |  |
@@ -612,13 +612,13 @@ A polars DataFrame (default), a pandas DataFrame when `return_as_pandas=True`, o
 
 | col_name | type | description |
 |---|---|---|
-| `team_id` | String |  |
+| `team_id` | String | Fox Bifrost team id that was requested, stored as text and repeated on every row. |
 | `season_type` | String | REG or POST indicating if the timeframe belongs to regular or post season. |
 | `category` | String | Broader category of player positions |
 | `game_id` | String | Ten digit identifier for NFL game. |
 | `game_date` | String | Date of the game. |
 | `opponent` | String | Opposing team of player |
-| `stat` | String |  |
+| `stat` | String | Stat name taken from the game-log table's column header, lowercased with non-word characters collapsed to underscores. A repeated header within a table gets a numeric suffix (e.g., "yds_2"). |
 | `value` | String | Total contract value |
 
 **Example**
@@ -667,7 +667,7 @@ A polars DataFrame (default), a pandas DataFrame when `return_as_pandas=True`, o
 
 | col_name | type | description |
 |---|---|---|
-| `team_id` | String |  |
+| `team_id` | String | Fox Bifrost team id that was requested, echoed as text on every row of the roster. |
 | `position_group` | String | Postion group of player as listed by NFL |
 | `player` | String | Player name |
 | `pos` | String | Position as tracked by FP |
@@ -675,7 +675,7 @@ A polars DataFrame (default), a pandas DataFrame when `return_as_pandas=True`, o
 | `ht` | String | Height of player (feet and inches) |
 | `wt` | String | Weight of player (lbs) |
 | `college` | String | Official college (usually the last one attended) |
-| `athlete_id` | String |  |
+| `athlete_id` | String | Fox Bifrost athlete id, taken as the trailing digits of the player's entity-link content URI. |
 
 **Example**
 
@@ -704,10 +704,10 @@ A polars DataFrame (default), a pandas DataFrame when `return_as_pandas=True`, o
 
 | col_name | type | description |
 |---|---|---|
-| `team_id` | String |  |
+| `team_id` | String | Fox Bifrost team id that was requested, echoed onto every row as a string. |
 | `category` | String | Broader category of player positions |
-| `stat` | String |  |
-| `stat_abbreviation` | String |  |
+| `stat` | String | Title of the stat-leader entry within its category section, as Fox labels it in the team's leaders listing. |
+| `stat_abbreviation` | String | Short abbreviation Fox shows for the leader's stat, taken from the leader entry's statAbbreviation field. |
 | `player` | String | Player name |
 | `value` | String | Total contract value |
 
@@ -734,13 +734,13 @@ A polars DataFrame (default), a pandas DataFrame when `return_as_pandas=True`, o
 |---|---|---|
 | `group` | String |  |
 | `fox_id` | String | Fox Sports team id as a string, taken from the trailing number of content_uri (e.g. '17'). |
-| `abbreviation` | String |  |
+| `abbreviation` | String | Short team label shown in the Fox team navigation, typically the team abbreviation (e.g., "DAL"). |
 | `name` | String | Name, as reported by MFL but reordered into FirstName LastName instead of Last, First |
 | `content_uri` | String | Fox Bifrost content path of the team in sport/league/entity-type/id form (e.g. 'football/nfl/teams/17'). |
 | `content_type` | String | Fox entity type of the navigation item's entity; 'team' for team rows. |
 | `web_url` | String | Site-relative foxsports.com path of the team's page (not an absolute URL), e.g. '/nfl/detroit-lions-team'. |
-| `color` | String |  |
-| `logo_url` | String |  |
+| `color` | String | Team color from the Fox navigation entity link, as a comma-separated numeric string (e.g., "1, 192, 192, 192"). |
+| `logo_url` | String | Absolute URL of the team logo image on Fox's image CDN (b.fssta.com), as used in the team navigation. |
 
 **Example**
 

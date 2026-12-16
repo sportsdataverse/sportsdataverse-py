@@ -1228,7 +1228,7 @@ def parse_draft(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame:
     Note:
         The NBA and NFL season drafts (2024 captures) are the index row. The
         inline ``rounds[].picks[]`` / ``items[]`` / ``picks[]`` shapes have no
-        committed capture.
+        committed capture (the Core v2 ``draft/rounds`` page is :func:`parse_draft_rounds`).
     """
     if not payload:
         return _empty_frame(return_as_pandas)
@@ -1459,6 +1459,76 @@ def parse_athlete_career_stats(payload: Dict, return_as_pandas: bool = False) ->
     return _typed_frame(rows, _CAREER_STATS_SCHEMA, return_as_pandas)
 
 
+_VS_ATHLETE_SCHEMA: dict[str, Any] = {"athlete_id": pl.Int64, "opposing_athlete_id": pl.Int64, **_CAREER_STATS_SCHEMA}
+_QBR_SCHEMA: dict[str, Any] = {"athlete_id": pl.Int64, "team_id": pl.Int64, **_CAREER_STATS_SCHEMA}
+
+
+@_zero_rows_unless_dict
+def parse_athlete_vs_athlete(payload: dict, return_as_pandas: bool = False) -> pl.DataFrame:
+    """Parse a Core v2 ``athletes/{id}/vsathlete/{opp_id}`` response into one row per stat.
+
+    Input: ``athlete`` and ``opposingAthlete`` links and the ``splits`` of the head-to-head (MLB answers a
+    batter-versus-pitcher career split, ``bvpCareer``). Output: :func:`parse_athlete_career_stats`'s rows
+    plus ``opposing_athlete_id`` from the ``opposingAthlete`` link.
+
+    Args:
+        payload: Raw JSON dict from the ``athlete_vs_athlete`` wrapper.
+        return_as_pandas: Return a ``pandas.DataFrame`` instead of polars.
+
+    Returns:
+        pl.DataFrame: ``athlete_id``, ``opposing_athlete_id`` and the career-stats columns; zero rows with
+        those columns when the payload has no stats.
+    """
+    ids = {
+        "athlete_id": _ref_id(payload.get("athlete"), "athletes"),
+        "opposing_athlete_id": _ref_id(payload.get("opposingAthlete"), "athletes"),
+    }
+    rows = [{**ids, **row, "stat_value": _number(row["stat_value"])} for row in _split_stat_rows(payload)]
+    return _typed_frame(rows, _VS_ATHLETE_SCHEMA, return_as_pandas)
+
+
+@_zero_rows_unless_dict
+def parse_season_qbr(payload: dict, return_as_pandas: bool = False) -> pl.DataFrame:
+    """Parse a Core v2 season or week ``qbr/{split}`` page into one row per passer and stat.
+
+    Input: ``items[]``, one per qualified passer: ``athlete`` and ``team`` links and ``splits.categories[].stats[]``
+    (``qbr``, ``schedAdjQBR``, ``qbpaa``, the clutch-weighted EPA parts, ...). Output: the
+    :func:`parse_athlete_career_stats` rows of every item, with ``team_id`` from the item's team link.
+
+    Warns:
+        UserWarning: the payload is one page of several (``pageCount > 1``), so passers are missing; the
+            wrapper's ``limit`` fetches them.
+
+    Args:
+        payload: Raw JSON dict from the ``season_qbr`` or ``season_qbr_week`` wrapper.
+        return_as_pandas: Return a ``pandas.DataFrame`` instead of polars.
+
+    Returns:
+        pl.DataFrame: ``athlete_id``, ``team_id`` and the career-stats columns; zero rows with those columns
+        when the page lists no passer.
+    """
+    pages = payload.get("pageCount")
+    if type(pages) is int and pages > 1:  # one page of several: passers are missing
+        warnings.warn(
+            f"ESPN returned page {payload.get('pageIndex', '?')} of {pages} ({len(payload.get('items') or [])} of "
+            f"{payload.get('count', '?')} passers); pass the wrapper's limit= to fetch the rest",
+            UserWarning,
+            stacklevel=3,  # past the _zero_rows_unless_dict wrapper to the parser's caller
+        )
+    rows = [
+        {
+            "athlete_id": _ref_id(item.get("athlete"), "athletes"),
+            "team_id": _ref_id(item.get("team"), "teams"),
+            **row,
+            "stat_value": _number(row["stat_value"]),
+        }
+        # ponytail: one page, warned above when short (the wrapper asks for 500; FBS is ~135 passers).
+        for item in _object_rows(payload.get("items") or [], "parse_season_qbr: items") or []
+        for row in _split_stat_rows(item)
+    ]
+    return _typed_frame(rows, _QBR_SCHEMA, return_as_pandas)
+
+
 _EVENTLOG_SCHEMA: Dict[str, Any] = {
     "season": pl.Int64,
     "event_id": pl.Int64,
@@ -1619,14 +1689,14 @@ def parse_core_leaders(payload: Dict, return_as_pandas: bool = False) -> pl.Data
     return _typed_frame(rows, _CORE_LEADERS_SCHEMA, return_as_pandas)
 
 
-def _int_or_none(value: Any) -> Optional[int]:
+def _int_or_none(value: Any) -> int | None:
     """``value`` as an int when it is a JSON integer or a string of digits (ESPN's ``"33"`` ids), else None."""
     if isinstance(value, int) and not isinstance(value, bool):
         return value
     return int(value) if isinstance(value, str) and value.strip().isdigit() else None
 
 
-_STATISTICS_LEAGUE_SCHEMA: Dict[str, Any] = {
+_STATISTICS_LEAGUE_SCHEMA: dict[str, Any] = {
     "season": pl.Int64,
     "season_type": pl.Int64,
     "split_name": pl.String,
@@ -1649,7 +1719,7 @@ _STATISTICS_LEAGUE_SCHEMA: Dict[str, Any] = {
 
 
 @_zero_rows_unless_dict
-def parse_statistics_league(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame:
+def parse_statistics_league(payload: dict, return_as_pandas: bool = False) -> pl.DataFrame:
     """Parse a Site v2 league ``statistics`` response into one row per category and leader.
 
     Input: raw payload from ``espn_{league}_statistics_league()``: top-level ``league``,
@@ -1715,7 +1785,7 @@ def parse_statistics_league(payload: Dict, return_as_pandas: bool = False) -> pl
     return _typed_frame(rows, _STATISTICS_LEAGUE_SCHEMA, return_as_pandas)
 
 
-_SITE_DRAFT_SCHEMA: Dict[str, Any] = {
+_SITE_DRAFT_SCHEMA: dict[str, Any] = {
     "year": pl.Int64,
     "round": pl.Int64,
     "pick": pl.Int64,
@@ -1744,7 +1814,7 @@ _SITE_DRAFT_SCHEMA: Dict[str, Any] = {
 
 
 @_zero_rows_unless_dict
-def parse_site_draft(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame:
+def parse_site_draft(payload: dict, return_as_pandas: bool = False) -> pl.DataFrame:
     """Parse a Site v2 ``draft`` response into one row per pick.
 
     Input: raw payload from ``espn_{league}_draft()``: top-level ``year``, ``rounds`` (a count),
@@ -1816,7 +1886,7 @@ def parse_site_draft(payload: Dict, return_as_pandas: bool = False) -> pl.DataFr
 _SNAPSHOT_ONLY = ("as_of_date", "league")
 
 
-def parse_team_depthcharts(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame:
+def parse_team_depthcharts(payload: dict, return_as_pandas: bool = False) -> pl.DataFrame:
     """Parse a Site v2 team ``depthcharts`` response into one row per athlete slot.
 
     Input: raw payload from ``espn_{league}_team_depthcharts()``: top-level ``season``, ``team``,
@@ -1844,7 +1914,7 @@ def parse_team_depthcharts(payload: Dict, return_as_pandas: bool = False) -> pl.
     return _pandas_ids(df) if return_as_pandas else df
 
 
-_PLAY_PERSONNEL_SCHEMA: Dict[str, Any] = {
+_PLAY_PERSONNEL_SCHEMA: dict[str, Any] = {
     "event_id": pl.Int64,
     "competition_id": pl.Int64,
     "play_id": pl.Int64,
@@ -1860,7 +1930,7 @@ _PLAY_PERSONNEL_SCHEMA: Dict[str, Any] = {
 
 
 @_zero_rows_unless_dict
-def parse_event_play_personnel(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame:
+def parse_event_play_personnel(payload: dict, return_as_pandas: bool = False) -> pl.DataFrame:
     """Parse a Core v2 play ``personnel`` response into one row per athlete on the play.
 
     Input: raw payload from ``espn_{league}_event_play_personnel()``: top-level ``$ref`` and
@@ -2897,6 +2967,175 @@ def parse_single_entity(payload: Dict, return_as_pandas: bool = False) -> pl.Dat
     return _single_row(payload if isinstance(payload, dict) else None, return_as_pandas)
 
 
+_CALENDAR_DATES_SCHEMA: dict[str, Any] = {
+    "date": pl.String,
+    "calendar_type": pl.String,
+    "start_date": pl.String,
+    "end_date": pl.String,
+}
+_CALENDAR_SECTIONS_SCHEMA: dict[str, Any] = {
+    "season": pl.Int64,
+    "season_type": pl.Int64,
+    "section_label": pl.String,
+    "section_detail": pl.String,
+    "section_start_date": pl.String,
+    "section_end_date": pl.String,
+    "week": pl.Int64,
+    "week_label": pl.String,
+    "week_alternate_label": pl.String,
+    "week_detail": pl.String,
+    "week_start_date": pl.String,
+    "week_end_date": pl.String,
+}
+
+
+def _link(node: Any) -> str | None:
+    """The ``$ref`` URL of a Core v2 link object, or None."""
+    return node.get("$ref") if isinstance(node, dict) else None
+
+
+def _dicts(value: Any) -> list[dict]:
+    """The dict items of ``value`` when it is a list, else none."""
+    return [v for v in value if isinstance(v, dict)] if isinstance(value, list) else []
+
+
+@_zero_rows_unless_dict
+def parse_league_calendar(payload: dict, return_as_pandas: bool = False) -> dict[str, pl.DataFrame]:
+    """Parse a Core v2 ``calendar/{calendar_type}`` response into ``{"dates": ..., "sections": ...}``.
+
+    Input: ``{"type", "startDate", "endDate", "season", "eventDate": {"type": "ondays", "dates": [...]},
+    "sections": [...]}``. Each section is a season type (``label`` "Regular Season", ``startDate``,
+    ``endDate``; NBA-style leagues add ``detail`` and a ``seasonType`` link, football a ``value``) and,
+    for week-based leagues, its ``entries``: one per week (``label`` "Week 1", ``alternateLabel``,
+    ``detail`` "Sep 6-15", ``value``, ``startDate``, ``endDate``), the week labels and ranges the Site v2
+    calendar carried.
+
+    Args:
+        payload: Raw JSON dict from the ``league_calendar`` wrapper.
+        return_as_pandas: Return ``pandas.DataFrame`` s instead of polars.
+
+    Returns:
+        dict: ``dates``, one row per listed date in ESPN's order (``date``, ``calendar_type`` and the window's
+        ``start_date`` / ``end_date``); ``sections``, one row per week of each section, or one row with null week
+        columns for a section without weeks. Both keep their columns and dtypes at zero rows.
+    """
+    event_date = payload.get("eventDate") if isinstance(payload.get("eventDate"), dict) else {}
+    raw_dates = event_date.get("dates") if isinstance(event_date.get("dates"), list) else []
+    window = {
+        "calendar_type": event_date.get("type"),
+        "start_date": payload.get("startDate"),
+        "end_date": payload.get("endDate"),
+    }
+    dates = [{"date": str(d), **window} for d in raw_dates if d is not None]
+    season = _ref_id(payload.get("season"), "seasons")
+    sections: list[dict] = []
+    for sec in _dicts(payload.get("sections")):
+        head = {
+            "season": season,
+            "season_type": _ref_id(sec.get("seasonType"), "types") or _int_or_none(sec.get("value")),
+            "section_label": sec.get("label"),
+            "section_detail": sec.get("detail"),
+            "section_start_date": sec.get("startDate"),
+            "section_end_date": sec.get("endDate"),
+        }
+        weeks = [
+            {
+                **head,
+                "week": _int_or_none(w.get("value")),
+                "week_label": w.get("label"),
+                "week_alternate_label": w.get("alternateLabel"),
+                "week_detail": w.get("detail"),
+                "week_start_date": w.get("startDate"),
+                "week_end_date": w.get("endDate"),
+            }
+            for w in _dicts(sec.get("entries"))
+        ]
+        sections += weeks or [head]
+    return {
+        "dates": _typed_frame(dates, _CALENDAR_DATES_SCHEMA, return_as_pandas),
+        "sections": _typed_frame(sections, _CALENDAR_SECTIONS_SCHEMA, return_as_pandas),
+    }
+
+
+_DRAFT_ROUNDS_SCHEMA: dict[str, Any] = {
+    "round_number": pl.Int64,
+    "pick": pl.Int64,
+    "overall": pl.Int64,
+    "traded": pl.Boolean,
+    "trade_note": pl.String,
+    "status_id": pl.Int64,
+    "status_name": pl.String,
+    "status_description": pl.String,
+    "athlete_$ref": pl.String,
+    "team_$ref": pl.String,
+}
+
+
+@_zero_rows_unless_dict
+def parse_draft_rounds(payload: dict, return_as_pandas: bool = False) -> pl.DataFrame:
+    """Parse a Core v2 ``seasons/{season}/draft/rounds`` page into one row per pick.
+
+    Input: ``items[]``, one per round (``number``, ``picks[]``); a pick carries ``pick``, ``overall``,
+    ``traded``, ``tradeNote``, ``status`` and ``athlete`` / ``team`` links. The ``athlete`` link is the
+    draft profile (``.../draft/athletes/<id>``), whose id is not the athlete id.
+
+    Args:
+        payload: Raw JSON dict from the ``season_draft_rounds`` wrapper.
+        return_as_pandas: Return a ``pandas.DataFrame`` instead of polars.
+
+    Returns:
+        pl.DataFrame: One row per pick, round by round; zero rows with the same columns when ESPN lists no
+        rounds (college leagues, MLB and the NHL).
+    """
+    rows = []
+    for rnd in _dicts(payload.get("items")):
+        for pick in _dicts(rnd.get("picks")):
+            status = pick.get("status") if isinstance(pick.get("status"), dict) else {}
+            rows.append(
+                {
+                    "round_number": _int_or_none(rnd.get("number")),
+                    "pick": _int_or_none(pick.get("pick")),
+                    "overall": _int_or_none(pick.get("overall")),
+                    "traded": pick.get("traded") if isinstance(pick.get("traded"), bool) else None,
+                    "trade_note": pick.get("tradeNote"),
+                    "status_id": _int_or_none(status.get("id")),
+                    "status_name": status.get("name"),
+                    "status_description": status.get("description"),
+                    "athlete_$ref": _link(pick.get("athlete")),
+                    "team_$ref": _link(pick.get("team")),
+                }
+            )
+    return _typed_frame(rows, _DRAFT_ROUNDS_SCHEMA, return_as_pandas)
+
+
+@_zero_rows_unless_dict
+def parse_athlete_bio(payload: dict, return_as_pandas: bool = False) -> dict[str, pl.DataFrame]:
+    """Parse a Web v3 ``athletes/{id}/bio`` response into ``{"team_history": ..., "awards": ...}``.
+
+    Input: ``{"teamHistory": [...], "awards": [...]}``: every team the athlete played for (one entry
+    per team, whose ``seasons`` lists every stint) and, where ESPN lists any, the athlete's awards (``name``,
+    ``displayCount``, ``seasons``). A league with no awards for the athlete omits ``awards``.
+
+    Args:
+        payload: Raw JSON dict from the ``athlete_bio`` wrapper.
+        return_as_pandas: Return ``pandas.DataFrame`` s instead of polars.
+
+    Returns:
+        dict: ``team_history`` and ``awards`` frames, one row per entry; a missing section is a zero-row frame
+        with the documented columns.
+    """
+    out = {
+        "team_history": _row_per_item(payload.get("teamHistory"), return_as_pandas, "parse_athlete_bio: teamHistory"),
+        "awards": _row_per_item(payload.get("awards"), return_as_pandas, "parse_athlete_bio: awards"),
+    }
+    # a section ESPN omits (most athletes have no awards) keeps the documented columns
+    if not len(out["team_history"].columns):
+        out["team_history"] = _empty_from_schema("athlete_bio:team_history", return_as_pandas=return_as_pandas)
+    if not len(out["awards"].columns):
+        out["awards"] = _empty_from_schema("athlete_bio:awards", return_as_pandas=return_as_pandas)
+    return out
+
+
 @_documented_empty("summary:drives")
 @_zero_rows_unless_dict
 def parse_summary_drives(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame:
@@ -3418,6 +3657,7 @@ ENDPOINT_PARSERS = {
     "coaches": parse_coaches,
     "season_coaches": parse_coaches,
     "season_draft": parse_draft,
+    "season_draft_rounds": parse_draft_rounds,
     # Event-competitor surface
     "event_competitor_roster": parse_event_competitor_roster,
     "event_competitor_statistics": parse_event_competitor_statistics,
@@ -3472,6 +3712,8 @@ ENDPOINT_PARSERS = {
     "athlete_awards": parse_items,
     "athlete_seasons": parse_items,
     "athlete_records": parse_items,
+    "athlete_vs_athlete": parse_athlete_vs_athlete,
+    "league_calendar": parse_league_calendar,
     # ---- Site v2 list payloads (calendar variants, NCAA / football extras) ----
     "calendar": parse_items,
     "calendar_offseason": parse_items,
@@ -3483,8 +3725,8 @@ ENDPOINT_PARSERS = {
     "team_depthcharts": parse_team_depthcharts,
     "team_leaders": parse_items,
     "rankings": parse_rankings,
-    "season_qbr": parse_items,
-    "season_qbr_week": parse_items,
+    "season_qbr": parse_season_qbr,
+    "season_qbr_week": parse_season_qbr,
     "athlete_notes": parse_items,
     "league_notes": parse_items,
     "talentpicks": parse_items,
@@ -3500,7 +3742,8 @@ ENDPOINT_PARSERS = {
     "event_broadcasts": parse_items,
     "event_competitors": parse_items,
     "event_competitor_leaders": parse_core_leaders,
-    "event_leaders": parse_items,
+    "event_competitor_record": parse_items,
+    "event_leaders": parse_core_leaders,
     "event_odds": parse_items,
     "event_officials": parse_items,
     "event_play_personnel": parse_event_play_personnel,
@@ -3520,8 +3763,7 @@ ENDPOINT_PARSERS = {
     "league_root": parse_single_entity,
     "athlete_core": parse_single_entity,
     "athlete_info": parse_single_entity,
-    "athlete_bio": parse_single_entity,
-    "athlete_vs_athlete": parse_single_entity,
+    "athlete_bio": parse_athlete_bio,
     "athlete_hotzones": parse_single_entity,
     "season_pointer": parse_single_entity,
     "season_info": parse_single_entity,
@@ -3533,7 +3775,6 @@ ENDPOINT_PARSERS = {
     "event": parse_single_entity,
     "event_competition": parse_single_entity,
     "event_competitor": parse_single_entity,
-    "event_competitor_record": parse_single_entity,
     "event_play": parse_single_entity,
     "event_situation": parse_single_entity,
     "event_status": parse_single_entity,

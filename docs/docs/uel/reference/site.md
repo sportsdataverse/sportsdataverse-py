@@ -7,7 +7,7 @@ toc_max_heading_level: 2
 ---
 # UEFA Europa League — ESPN site API (v2)
 
-`sportsdataverse.soccer.uel` — 24 endpoints.
+`sportsdataverse.soccer.uel` — 23 endpoints.
 
 ## Team
 
@@ -31,14 +31,13 @@ toc_max_heading_level: 2
 |---|---|
 | [espn_uel_scoreboard](site/other.md#espn_uel_scoreboard) | Scoreboard. |
 | [espn_uel_summary](site/other.md#espn_uel_summary) | Summary. |
-| [espn_uel_calendar](site/other.md#espn_uel_calendar) | Calendar. |
+| [espn_uel_calendar](site/other.md#espn_uel_calendar) | Deprecated, removed in 0.4.0; use `espn_uel_league_calendar` instead. ESPN answers this league route with HTTP 404. |
 | [espn_uel_news](site/other.md#espn_uel_news) | News. |
 | [espn_uel_injuries](site/other.md#espn_uel_injuries) | Injuries. |
 | [espn_uel_transactions](site/other.md#espn_uel_transactions) | Transactions. |
 | [espn_uel_conferences](site/other.md#espn_uel_conferences) | Conferences. |
 | [espn_uel_statistics_league](site/other.md#espn_uel_statistics_league) | Statistics league. |
 | [espn_uel_draft](site/other.md#espn_uel_draft) | Draft. |
-| [espn_uel_player_info](site/other.md#espn_uel_player_info) | Athlete info. |
-| [espn_uel_player_bio](site/other.md#espn_uel_player_bio) | Athlete bio. |
+| [espn_uel_player_info](site/other.md#espn_uel_player_info) | Deprecated, removed in 0.4.0; use `espn_uel_player_core` instead. ESPN answers this athlete route with HTTP 404. |
 | [espn_uel_player_news](site/other.md#espn_uel_player_news) | Deprecated, removed in 0.4.0; use `espn_uel_player_overview` instead. ESPN answers this athlete route with no news of the athlete. The overview's parsed frame … |
 | [espn_uel_standings](site/other.md#espn_uel_standings) | Standings. |

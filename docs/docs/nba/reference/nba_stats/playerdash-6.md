@@ -244,7 +244,7 @@ Player dash PT pass.
 | `team_abbreviation` | String | Short team abbreviation (e.g. 'LAS'). |
 | `pass_type` | String | Passing or assist metric for pass type in the requested NBA or WNBA Stats split. |
 | `g` | Int64 | Games played. |
-| `pass_to` | String |  |
+| `pass_to` | String | Name of the teammate who received the player's passes, formatted as Last, First. |
 | `pass_teammate_player_id` | Int64 | Stats API identifier for pass teammate player identifier associated with this NBA or WNBA Stats row. |
 | `frequency` | Float64 | NBA or WNBA Stats value for frequency in the playerdashptpass result set. |
 | `pass` | Float64 | Passes per game to the paired teammate (PassesMade set) or received from the paired teammate (PassesReceived set). |
@@ -386,7 +386,7 @@ Player dash PT reb.
 | `player_name_last_first` | String | Player display name formatted as Last, First for sorting in NBA or WNBA Stats tables. |
 | `sort_order` | Int64 | Display order of the split rows within the result set (1 = first), as a string. |
 | `g` | Int64 | Games played. |
-| `reb_num_contesting_range` | String |  |
+| `reb_num_contesting_range` | String | Split label for the number of contesting rebounders on the rebound, as a text bucket (e.g., "0 Contesting Rebounders"); the row's rebound metrics cover only rebounds in that bucket. |
 | `reb_frequency` | Float64 | Rebounding metric for rebounds frequency in the requested NBA or WNBA Stats split. |
 | `oreb` | Float64 | Offensive rebounds. |
 | `dreb` | Float64 | Defensive rebounds. |
@@ -614,7 +614,7 @@ Player dash PT shots.
 | `sort_order` | Int64 | Display order of the split rows within the result set (1 = first), as a string. |
 | `gp` | Int64 | Games played. |
 | `g` | Int64 | Games played. |
-| `shot_clock_range` | String |  |
+| `shot_clock_range` | String | Shot-clock bucket, in seconds remaining when the shot was taken, that defines the split row (e.g., "24-22"). |
 | `fga_frequency` | Float64 | Shooting metric for fga frequency in the requested NBA or WNBA Stats split. |
 | `fgm` | Float64 | Field goals made. |
 | `fga` | Float64 | Field goal attempts. |

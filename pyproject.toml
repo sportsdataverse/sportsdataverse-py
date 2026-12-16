@@ -1171,6 +1171,7 @@ files = [
     "tools/models/mbb_prediction/fit_pregame_calibration.py",
     # venue weather (ACC-2026-0121)
     "sportsdataverse/venues/__init__.py",
+    "sportsdataverse/venues/_era5.py",
     "sportsdataverse/venues/geo.py",
     "sportsdataverse/venues/weather.py",
 ]

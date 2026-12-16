@@ -2170,3 +2170,31 @@ def test_a_settled_two_point_result_outranks_a_text_failed():
     row = _two_point_plays(401858241, summary).filter((pl.col("td_play") == True) & (pl.col("pos_score_pts") == 8))
     assert row["two_point_conv_result"].to_list() == ["success"]
     assert row["EP_end"].to_list() == [8.0]
+
+
+def test_the_box_gives_a_kicking_team_touchdown_to_no_returner():
+    """282570328: Marsh fumbles the kickoff return and Utah's Wesson takes it in for 20 yards."""
+    from sportsdataverse.football.usage_box import create_usage_box
+
+    box = create_usage_box(_process_capture(282570328).plays_frame, league="cfb")
+    marsh = [r for r in box["st_returners"] if "Marsh" in (r["player_name"] or "")]
+    assert [(r["kick_returns"] > 0, r["kick_return_tds"]) for r in marsh] == [(True, 0)]
+    assert sum(r["kick_return_tds"] + r["kickoff_return_tds_allowed"] for r in box["st_team"]) == 0
+
+
+def test_the_box_gives_a_punting_team_touchdown_to_no_returner():
+    """302820166: Forrest fumbles the punt return and New Mexico State's Clay recovers it in the end zone."""
+    from sportsdataverse.football.usage_box import create_usage_box
+
+    with gzip.open(FIX / "return_tds" / "summary_302820166_trimmed.json.gz", "rt", encoding="utf-8") as fh:
+        summary = json.load(fh)
+    proc = CFBPlayProcess(gameId=302820166, join_participants=False)
+    proc.espn_cfb_pbp(summary=summary)
+    proc.run_processing_pipeline(fourth_down_probs=False, two_pt_probs=False)
+    plays = proc.plays_frame
+    assert plays.filter(pl.col("type.text") == "Punt Team Fumble Recovery Touchdown").height == 1
+    box = create_usage_box(plays, league="cfb")
+    forrest = [r for r in box["st_returners"] if r["player_name"] == "Bubba Forrest"]
+    assert [(r["punt_returns"] > 0, r["punt_return_tds"]) for r in forrest] == [(True, 0)]
+    assert sum(r["punt_return_tds"] + r["punt_return_tds_allowed"] for r in box["st_team"]) == 0
+    assert sum(r["punt_return_tds_allowed"] for r in box["st_punters"]) == 0

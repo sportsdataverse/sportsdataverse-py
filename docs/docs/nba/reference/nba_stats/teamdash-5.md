@@ -225,7 +225,7 @@ Team dash PT pass.
 | `team_name` | String | Full team display name (e.g. 'Las Vegas Aces'). |
 | `pass_type` | String | Passing or assist metric for pass type in the requested NBA or WNBA Stats split. |
 | `g` | Int64 | Games played. |
-| `pass_from` | String |  |
+| `pass_from` | String | Name of the player who made the passes, in "Last, First" form (e.g., "Jokić, Nikola"). |
 | `pass_teammate_player_id` | Int64 | Stats API identifier for pass teammate player identifier associated with this NBA or WNBA Stats row. |
 | `frequency` | Float64 | NBA or WNBA Stats value for frequency in the teamdashptpass result set. |
 | `pass` | Float64 | Passes per game from the passer to the paired teammate (PassesMade set) or received by the player (PassesReceived set). |
@@ -363,7 +363,7 @@ Team dash PT reb.
 | `team_name` | String | Full team display name (e.g. 'Las Vegas Aces'). |
 | `sort_order` | Int64 | Display order of the split rows within the result set (1 = first), as a string. |
 | `g` | Int64 | Games played. |
-| `reb_num_contesting_range` | String |  |
+| `reb_num_contesting_range` | String | Label of the split bucket by the number of contesting rebounders, e.g. "0 Contesting Rebounders". |
 | `reb_frequency` | Float64 | Rebounding metric for rebounds frequency in the requested NBA or WNBA Stats split. |
 | `oreb` | Float64 | Offensive rebounds. |
 | `dreb` | Float64 | Defensive rebounds. |
@@ -501,7 +501,7 @@ Team dash PT shots.
 | `team_name` | String | Full team display name (e.g. 'Las Vegas Aces'). |
 | `sort_order` | Int64 | Display order of the split rows within the result set (1 = first), as a string. |
 | `g` | Int64 | Games played. |
-| `shot_clock_range` | String |  |
+| `shot_clock_range` | String | Shot-clock bucket that defines the split row: the seconds left on the shot clock when the shot was taken, as a label (e.g., "24-22"). |
 | `fga_frequency` | Float64 | Shooting metric for fga frequency in the requested NBA or WNBA Stats split. |
 | `fgm` | Float64 | Field goals made. |
 | `fga` | Float64 | Field goal attempts. |
@@ -524,7 +524,7 @@ Team dash PT shots.
 | `team_name` | String | Full team display name (e.g. 'Las Vegas Aces'). |
 | `sort_order` | Int64 | Display order of the split rows within the result set (1 = first), as a string. |
 | `g` | Int64 | Games played. |
-| `dribble_range` | String |  |
+| `dribble_range` | String | Dribble-count bucket that defines the split row: how many dribbles the shooter took before the shot, as a label (e.g., "0 Dribbles"). |
 | `fga_frequency` | Float64 | Shooting metric for fga frequency in the requested NBA or WNBA Stats split. |
 | `fgm` | Float64 | Field goals made. |
 | `fga` | Float64 | Field goal attempts. |

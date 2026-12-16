@@ -346,18 +346,46 @@ nhl_records_all_time_record_vs_franchise()
 
 Skater career statistics (all-time, regular season).
 
-**Endpoint URL:** `GET https://records.nhl.com/site/api/skater-career-statistics`
+**Endpoint URL:** `GET https://records.nhl.com/site/api/skater-career-scoring-regular-season`
 
-**Valid URL:** [https://records.nhl.com/site/api/skater-career-statistics](https://records.nhl.com/site/api/skater-career-statistics)
+**Valid URL:** [https://records.nhl.com/site/api/skater-career-scoring-regular-season](https://records.nhl.com/site/api/skater-career-scoring-regular-season)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
 
 ### Returns {#nhl_records_skater_career_stats-returns}
 
-**`return_parsed=True`** (default) — the output of `parse_nhl_records`; pass `return_as_pandas=True` for a `pandas.DataFrame`.
+**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
 
-No returns table is published for this endpoint: no capture: records.nhl.com answers 404 for this route with the documented example arguments (2026-10-07).
+| col_name | type | description |
+|---|---|---|
+| `id` | Int64 | Row id in the records site's career table (not a player id). |
+| `active_player` | Boolean | Whether the skater is still active. |
+| `assists` | Int64 | Career regular-season assists. |
+| `assists_per_game` | Float64 | Career assists per game played (null for the early players the records site leaves blank). |
+| `first_name` | String | Skater's first name. |
+| `first_season_for_game_type` | Int64 | First regular season played, as an 8-digit season id (e.g., 19791980). |
+| `franchise_id` | Int64 | NHL franchise id; null on the all-franchise career rows this route serves. |
+| `game_winning_goals` | Int64 | Career regular-season game-winning goals. |
+| `games_played` | Int64 | Career regular-season games played. |
+| `goals` | Int64 | Career regular-season goals. |
+| `goals_per_game` | Float64 | Career goals per game played. |
+| `last_name` | String | Skater's last name. |
+| `last_season_for_game_type` | Int64 | Last regular season played, as an 8-digit season id (e.g., 19981999). |
+| `overtime_assists` | Int64 | Career regular-season overtime assists. |
+| `overtime_goals` | Int64 | Career regular-season overtime goals. |
+| `overtime_points` | Int64 | Career regular-season overtime points. |
+| `penalties` | Int64 | Career regular-season penalties taken. |
+| `penalty_minutes` | Int64 | Career regular-season penalty minutes. |
+| `player_id` | Int64 | NHL player id (e.g., 8447400 for Wayne Gretzky). |
+| `points` | Int64 | Career regular-season points (goals plus assists). |
+| `points_per_game` | Float64 | Career points per game played. |
+| `position_code` | String | Position code (C, L, R or D). |
+| `power_play_goals` | Int64 | Career regular-season power-play goals. |
+| `seasons_played` | Int64 | Number of regular seasons played. |
+| `shorthanded_goals` | Int64 | Career regular-season shorthanded goals. |
+| `team_abbrevs` | String | Comma-separated abbreviations of every team played for, in order (e.g., 'EDM,LAK,STL,NYR'). |
+| `team_names` | String | Comma-separated full names of every team played for, in the same order as team_abbrevs. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -377,7 +405,7 @@ nhl_records_skater_career_stats()
 
 ## nhl_records_skater_career_leaders
 
-All-time skater career leaderboards.
+Deprecated, removed in 0.4.0; use `nhl_records_skater_career_stats` instead. All-time skater career leaderboards.
 
 **Endpoint URL:** `GET https://records.nhl.com/site/api/skater-career-leaders`
 
@@ -390,7 +418,7 @@ All-time skater career leaderboards.
 
 **`return_parsed=True`** (default) — the output of `parse_nhl_records`; pass `return_as_pandas=True` for a `pandas.DataFrame`.
 
-No returns table is published for this endpoint: no capture: records.nhl.com answers 404 for this route with the documented example arguments (2026-10-07).
+No returns table is published for this endpoint: deprecated: records.nhl.com answers 404 for /site/api/skater-career-leaders (2026-10-07, 2026-12-15); the wrapper warns and names nhl_records_skater_career_stats.
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 

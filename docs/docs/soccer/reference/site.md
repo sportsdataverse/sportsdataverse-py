@@ -7,7 +7,7 @@ toc_max_heading_level: 2
 ---
 # Soccer (all) — ESPN site API (v2)
 
-`sportsdataverse.soccer` — 24 endpoints.
+`sportsdataverse.soccer` — 23 endpoints.
 
 ## Team
 
@@ -31,14 +31,13 @@ toc_max_heading_level: 2
 |---|---|
 | [espn_soccer_scoreboard](site/other.md#espn_soccer_scoreboard) | Scoreboard. |
 | [espn_soccer_summary](site/other.md#espn_soccer_summary) | Summary. |
-| [espn_soccer_calendar](site/other.md#espn_soccer_calendar) | Calendar. |
+| [espn_soccer_calendar](site/other.md#espn_soccer_calendar) | Deprecated, removed in 0.4.0; use `espn_soccer_league_calendar` instead. ESPN answers this league route with HTTP 404. |
 | [espn_soccer_news](site/other.md#espn_soccer_news) | News. |
 | [espn_soccer_injuries](site/other.md#espn_soccer_injuries) | Injuries. |
 | [espn_soccer_transactions](site/other.md#espn_soccer_transactions) | Transactions. |
 | [espn_soccer_conferences](site/other.md#espn_soccer_conferences) | Conferences. |
 | [espn_soccer_statistics_league](site/other.md#espn_soccer_statistics_league) | Statistics league. |
 | [espn_soccer_draft](site/other.md#espn_soccer_draft) | Draft. |
-| [espn_soccer_player_info](site/other.md#espn_soccer_player_info) | Athlete info. |
-| [espn_soccer_player_bio](site/other.md#espn_soccer_player_bio) | Athlete bio. |
+| [espn_soccer_player_info](site/other.md#espn_soccer_player_info) | Deprecated, removed in 0.4.0; use `espn_soccer_player_core` instead. ESPN answers this athlete route with HTTP 404. |
 | [espn_soccer_player_news](site/other.md#espn_soccer_player_news) | Deprecated, removed in 0.4.0; use `espn_soccer_player_overview` instead. ESPN answers this athlete route with no news of the athlete. The overview's parsed … |
 | [espn_soccer_standings](site/other.md#espn_soccer_standings) | Standings. |

@@ -35,14 +35,14 @@ One row per recruit (consensus On3/Rivals/247/ESPN). Zero-row frame on empty.
 | `state_key` | Int64 |  |
 | `state_abbreviation` | String |  |
 | `overall_rank` | Int64 | Overall recruit ranking (top recruits only; may be `NA`). |
-| `consensus_overall_rank` | Int64 |  |
+| `consensus_overall_rank` | Int64 | Recruit's national rank in the industry consensus across recruiting services. |
 | `recruitment_key` | Int64 |  |
 | `nearly_five_star_plus` | Boolean |  |
 | `five_star_plus` | Boolean |  |
 | `state_rank` | Int64 | State ranking. |
 | `position_rank` | Int64 | Position ranking. |
-| `consensus_state_rank` | Int64 |  |
-| `consensus_position_rank` | Int64 |  |
+| `consensus_state_rank` | Int64 | Recruit's rank within his home state in the industry consensus. |
+| `consensus_position_rank` | Int64 | Recruit's rank at his position in the industry consensus. |
 | `nil_value` | Int64 |  |
 | `whisper` | Float64 |  |
 | `whisper_change` | Float64 |  |
@@ -112,7 +112,7 @@ One row per recruit (consensus On3/Rivals/247/ESPN). Zero-row frame on empty.
 | `person_predictions` | String |  |
 | `person_tags` | String |  |
 | `person_key` | Int64 |  |
-| `person_name` | String |  |
+| `person_name` | String | Recruit's full name. |
 | `person_slug` | String |  |
 | `person_high_school_name` | String |  |
 | `person_high_school_key` | Int64 |  |
@@ -188,10 +188,10 @@ One row per recruit (consensus On3/Rivals/247/ESPN). Zero-row frame on empty.
 | `person_recruitment_key` | Int64 |  |
 | `person_age` | Float64 |  |
 | `college_team_key` | Int64 |  |
-| `college_team_full_name` | String |  |
-| `college_team_name` | String |  |
-| `college_team_mascot` | String |  |
-| `college_team_abbreviation` | String |  |
+| `college_team_full_name` | String | Full display name of the college team attached to the recruit. |
+| `college_team_name` | String | Short name of the college team attached to the recruit. |
+| `college_team_mascot` | String | Mascot or nickname of the college team attached to the recruit. |
+| `college_team_abbreviation` | String | Short abbreviation of the college team attached to the recruit. |
 | `college_team_asset_url` | String |  |
 | `college_team_asset_key` | Int64 |  |
 | `college_team_asset_domain_override` | String |  |
@@ -215,8 +215,8 @@ One row per recruit (consensus On3/Rivals/247/ESPN). Zero-row frame on empty.
 | `college_team_asset_credit_line` | String |  |
 | `college_team_asset_provenance` | String |  |
 | `college_team_asset_rights_expires_utc` | String |  |
-| `college_team_slug` | String |  |
-| `college_team_url_slug` | String |  |
+| `college_team_slug` | String | URL-friendly slug identifying the college team on the source site. |
+| `college_team_url_slug` | String | URL path slug used for the college team's page on the source site. |
 | `college_team_primary_color` | String |  |
 
 **Raises**

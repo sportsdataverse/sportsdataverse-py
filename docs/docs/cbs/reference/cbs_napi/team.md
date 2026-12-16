@@ -297,11 +297,11 @@ Get standings for a particular team.
 
 | col_name | type | description |
 |---|---|---|
-| `season_year` | Int64 |  |
-| `season_type` | String |  |
+| `season_year` | Int64 | Year of the season the standings row belongs to, e.g. 2024. |
+| `season_type` | String | Type of season the standings row belongs to, such as pre for preseason or regular for the regular season. |
 | `streak` | String |  |
 | `win_loss_record` | String | JSON-encoded array of the team's split records, one object per split carrying wins, losses, ties (plus shootout and overtime splits in the NHL) with a name and a type such as home, away, division, conference or last5. |
-| `season_id` | Int64 |  |
+| `season_id` | Int64 | CBS numeric identifier for the season, which is specific to a season year and season type (e.g., regular or pre). |
 | `wins_number` | Int64 | Wins the team recorded over the season and season type of this row. |
 | `goals_for_goals` | Int64 | Goals the team scored, on the soccer and hockey standings shapes. |
 | `last_results_r2` | String | Second of the five form-guide slots CBS publishes for a soccer team, reported as Win, Loss or Draw. |

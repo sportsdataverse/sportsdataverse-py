@@ -1,11 +1,11 @@
 ---
-title: "Yahoo Sports — Yahoo Sports Shangrila (graphite-secure.sports.yahoo.com) — Playbook"
-sidebar_label: "Playbook"
+title: "Yahoo Sports — Yahoo Sports Shangrila (graphite-secure.sports.yahoo.com) — Playbook: boxscore–team"
+sidebar_label: "Playbook: boxscore–team"
 sidebar_position: 3
-description: "Yahoo Sports — Yahoo Sports Shangrila (graphite-secure.sports.yahoo.com) — Playbook — function reference in sdv-py, the SportsDataverse Python package."
+description: "Yahoo Sports — Yahoo Sports Shangrila (graphite-secure.sports.yahoo.com) — Playbook: boxscore–team — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---
-# Yahoo Sports — Yahoo Sports Shangrila (graphite-secure.sports.yahoo.com) — Playbook
+# Yahoo Sports — Yahoo Sports Shangrila (graphite-secure.sports.yahoo.com) — Playbook: boxscore–team
 
 **See also** (this API family):
 
@@ -42,18 +42,18 @@ Yahoo shangrila persisted query `playbookBoxscore` -> tables: football_positions
 
 | col_name | type | description |
 |---|---|---|
-| `position_id` | String |  |
-| `name` | String |  |
-| `abbreviation` | String |  |
+| `position_id` | String | Yahoo position key for a football position (e.g., "WIDE_RECEIVER"). |
+| `name` | String | Full name of the football position (e.g., "Wide Receiver"). |
+| `abbreviation` | String | Short abbreviation for the row's entity. It is the position abbreviation (e.g., "WR") in the positions frame, the stat's in-category abbreviation (e.g., "Yds") in the stat-types frame, and the team abbreviation in the games frame. |
 
 **football_stat_types**
 
 | col_name | type | description |
 |---|---|---|
 | `stat_id` | String | Yahoo stat-type key the leader board is built on (e.g., "PASSING_YARDS", "GAMES_RUSHING"). |
-| `abbreviation` | String |  |
-| `display_name` | String |  |
-| `short_name` | String |  |
+| `abbreviation` | String | Short abbreviation for the row's entity. It is the position abbreviation (e.g., "WR") in the positions frame, the stat's in-category abbreviation (e.g., "Yds") in the stat-types frame, and the team abbreviation in the games frame. |
+| `display_name` | String | Display label for the row. It is the stat type's full name (e.g., "Passing Yards") in the stat-types frame and the matchup title in away @ home form (e.g., "Idaho @ Montana") in the games frame. |
+| `short_name` | String | Short label for the stat type as shown within its category (e.g., "Yards"). |
 | `context_agnostic_abbreviation` | String | Abbreviation for the statistic that still reads correctly outside its category (e.g., "PassYds" where the in-category abbreviation is only "Yds"). |
 | `sort_order` | String |  |
 
@@ -61,19 +61,19 @@ Yahoo shangrila persisted query `playbookBoxscore` -> tables: football_positions
 
 | col_name | type | description |
 |---|---|---|
-| `game_id` | String |  |
-| `display_name` | String |  |
-| `display_result` | String |  |
-| `sport_name` | String |  |
-| `league_name` | String |  |
+| `game_id` | String | Yahoo composite game id (e.g., "ncaaf.g.202509270116"). |
+| `display_name` | String | Display label for the row. It is the stat type's full name (e.g., "Passing Yards") in the stat-types frame and the matchup title in away @ home form (e.g., "Idaho @ Montana") in the games frame. |
+| `display_result` | String | Game score formatted as away score, then home score (e.g., "30-41"). |
+| `sport_name` | String | Name of the sport the game is played in (e.g., "Football"). |
+| `league_name` | String | Name of the league the game belongs to (e.g., "College Football"). |
 | `league_full_name` | String | Full league name (e.g., "NCAA Football"). |
 | `league_display_short` | String | Short league label used in navigation and compact UI (e.g., "NCAA FB"). |
-| `league_short_name` | String |  |
+| `league_short_name` | String | Short uppercase league label (e.g., "NCAAF"). |
 | `league_sport` | String | Sport the league belongs to (e.g., "football"). |
 | `league_alias` | String | JSON-encoded Yahoo alias object for the league, carrying its site URL and path. |
 | `alias_url` | String | Absolute sports.yahoo.com URL of the entity's page (e.g., "https://sports.yahoo.com/ncaaf/players/464024/"). |
 | `special_event_type` | String | Marker identifying a special framing for the game, such as a bowl game or neutral-site showcase. |
-| `away_team_id` | String |  |
+| `away_team_id` | String | Yahoo composite team id of the away team (e.g., "ncaaf.t.114"). |
 | `basic_away_team_abbreviation` | String | Short abbreviation for the away team used in compact displays, as carried on the boxscore's lightweight team node. |
 | `basic_away_team_display_name` | String | Display name of the away team as shown on the scoreboard, as carried on the boxscore's lightweight team node. |
 | `basic_away_team_team_id` | String | Yahoo composite team id of the away team (e.g., "ncaaf.t.29"), as carried on the boxscore's lightweight team node. |
@@ -83,15 +83,15 @@ Yahoo shangrila persisted query `playbookBoxscore` -> tables: football_positions
 | `basic_away_team_nickname` | String | Nickname or mascot of the away team, as carried on the boxscore's lightweight team node. |
 | `basic_away_team_primary_color` | String | Primary brand color of the away team, as a hex RGB string without the leading hash, as carried on the boxscore's lightweight team node. |
 | `basic_away_team_secondary_color` | String | Secondary brand color of the away team, as a hex RGB string without the leading hash, as carried on the boxscore's lightweight team node. |
-| `away_team_full_name` | String |  |
+| `away_team_full_name` | String | Full name of the away team, combining location and nickname (e.g., "Idaho Vandals"). |
 | `away_team_team_id` | String | Yahoo composite team id of the away team (e.g., "ncaaf.t.29"). |
 | `away_team_primary_color` | String | Primary brand color of the away team, as a hex RGB string without the leading hash. |
 | `away_team_secondary_color` | String | Secondary brand color of the away team, as a hex RGB string without the leading hash. |
-| `away_team_display_name` | String |  |
-| `away_team_abbreviation` | String |  |
-| `away_team_location` | String |  |
+| `away_team_display_name` | String | Display name of the away team as shown on the scoreboard (e.g., "Idaho"). |
+| `away_team_abbreviation` | String | Short abbreviation for the away team used in compact displays (e.g., "IDHO"). |
+| `away_team_location` | String | School or city name portion of the away team's name (e.g., "Idaho"). |
 | `away_team_alias` | String | JSON-encoded Yahoo alias object for the away team, carrying its site URL and path. |
-| `away_team_nickname` | String |  |
+| `away_team_nickname` | String | Nickname or mascot of the away team (e.g., "Vandals"). |
 | `away_team_last_games` | String | JSON-encoded list of the away team's most recently completed games. |
 | `away_team_team_logo_white` | String | JSON-encoded image node for the away team's white knockout logo, used on dark backgrounds. |
 | `away_team_team_logo` | String | JSON-encoded image node for the away team's standard logo. |
@@ -103,7 +103,7 @@ Yahoo shangrila persisted query `playbookBoxscore` -> tables: football_positions
 | `away_team_rank_polls` | String | JSON-encoded list of the poll rankings the away team currently holds. |
 | `away_team_playoff_seeds` | String | JSON-encoded list of the away team's playoff-seed entries for the season. |
 | `away_team_record` | String |  |
-| `home_team_id` | String |  |
+| `home_team_id` | String | Yahoo composite team id of the home team (e.g., "ncaaf.t.116"). |
 | `basic_home_team_abbreviation` | String | Short abbreviation for the home team used in compact displays, as carried on the boxscore's lightweight team node. |
 | `basic_home_team_display_name` | String | Display name of the home team as shown on the scoreboard, as carried on the boxscore's lightweight team node. |
 | `basic_home_team_team_id` | String | Yahoo composite team id of the home team (e.g., "ncaaf.t.29"), as carried on the boxscore's lightweight team node. |
@@ -113,15 +113,15 @@ Yahoo shangrila persisted query `playbookBoxscore` -> tables: football_positions
 | `basic_home_team_nickname` | String | Nickname or mascot of the home team, as carried on the boxscore's lightweight team node. |
 | `basic_home_team_primary_color` | String | Primary brand color of the home team, as a hex RGB string without the leading hash, as carried on the boxscore's lightweight team node. |
 | `basic_home_team_secondary_color` | String | Secondary brand color of the home team, as a hex RGB string without the leading hash, as carried on the boxscore's lightweight team node. |
-| `home_team_full_name` | String |  |
+| `home_team_full_name` | String | Full name of the home team, combining location and nickname (e.g., "Montana Grizzlies"). |
 | `home_team_team_id` | String | Yahoo composite team id of the home team (e.g., "ncaaf.t.29"). |
 | `home_team_primary_color` | String | Primary brand color of the home team, as a hex RGB string without the leading hash. |
 | `home_team_secondary_color` | String | Secondary brand color of the home team, as a hex RGB string without the leading hash. |
-| `home_team_display_name` | String |  |
-| `home_team_abbreviation` | String |  |
-| `home_team_location` | String |  |
+| `home_team_display_name` | String | Display name of the home team as shown on the scoreboard (e.g., "Montana"). |
+| `home_team_abbreviation` | String | Short abbreviation for the home team used in compact displays (e.g., "MONT"). |
+| `home_team_location` | String | School or city name portion of the home team's name (e.g., "Montana"). |
 | `home_team_alias` | String | JSON-encoded Yahoo alias object for the home team, carrying its site URL and path. |
-| `home_team_nickname` | String |  |
+| `home_team_nickname` | String | Nickname or mascot of the home team (e.g., "Grizzlies"). |
 | `home_team_last_games` | String | JSON-encoded list of the home team's most recently completed games. |
 | `home_team_team_logo_white` | String | JSON-encoded image node for the home team's white knockout logo, used on dark backgrounds. |
 | `home_team_team_logo` | String | JSON-encoded image node for the home team's standard logo. |
@@ -133,20 +133,20 @@ Yahoo shangrila persisted query `playbookBoxscore` -> tables: football_positions
 | `home_team_rank_polls` | String | JSON-encoded list of the poll rankings the home team currently holds. |
 | `home_team_playoff_seeds` | String | JSON-encoded list of the home team's playoff-seed entries for the season. |
 | `home_team_record` | String |  |
-| `away_score` | Int64 |  |
-| `home_score` | Int64 |  |
-| `start_time` | String |  |
-| `start_date` | String |  |
+| `away_score` | Int64 | Points scored by the away team, either the final total or the total so far. |
+| `home_score` | Int64 | Points scored by the home team, either the final total or the total so far. |
+| `start_time` | String | Scheduled kickoff as an ISO 8601 timestamp with UTC offset (e.g., "2025-09-27T21:15:00-05:00"). |
+| `start_date` | String | Scheduled game date with its UTC offset appended (e.g., "2025-09-27-05:00"). |
 | `if_necessary` | String |  |
-| `status` | String |  |
+| `status` | String | Machine-readable game status code (e.g., "FINAL"). |
 | `status_display_name` | String | Short game or event status as shown on the scoreboard (e.g., "Final", "12:00 pm ET"). |
 | `full_status_display_name` | String | Long-form game status label including overtime and date context (e.g., "Final/OT"). |
-| `season` | Int64 |  |
+| `season` | Int64 | Season year the game belongs to (e.g., 2025). |
 | `season_phase` | String | Phase of the season the game falls in (e.g., "season.phase.season"). |
-| `time_left` | String |  |
+| `time_left` | String | Game clock remaining in the current period (e.g., ":00.0"). |
 | `is_halftime` | Boolean | Flag indicating that the game is currently stopped at halftime. |
 | `tournament_id` | String |  |
-| `week` | Int64 |  |
+| `week` | Int64 | Week number of the season in which the game is played. |
 | `playoff_series` | String | JSON-encoded playoff-series node the game belongs to. |
 | `winning_team_id` | String | Composite Yahoo team id of the side that won the game (e.g., "ncaaf.t.29"). |
 | `broadcast_channels` | String | JSON-encoded list of the channels broadcasting the event. |
@@ -163,9 +163,9 @@ Yahoo shangrila persisted query `playbookBoxscore` -> tables: football_positions
 | `bets` | String | JSON-encoded list of the betting markets offered on the event (spread, moneyline and total). |
 | `partial_game_bets` | String | JSON-encoded list of in-game betting markets covering only part of the game, such as halves or quarters. |
 | `venue_display_name` | String | Name of the venue hosting the event. |
-| `venue_city` | String |  |
+| `venue_city` | String | City where the venue is located (e.g., "Missoula"). |
 | `venue_cover_type` | String | Whether the venue is open-air, domed or fitted with a retractable roof. |
-| `venue_state` | String |  |
+| `venue_state` | String | State or province abbreviation of the venue's location (e.g., "MT"). |
 | `venue_venue_id` | String | Yahoo identifier of the venue hosting the event. |
 | `venue_country` | String | Country the venue is located in. |
 | `tv_coverage` | String | Network carrying the game, as a short broadcast abbreviation (e.g., "CBS", "ESPN"). |
@@ -188,12 +188,12 @@ Yahoo shangrila persisted query `playbookBoxscore` -> tables: football_positions
 | `game_ticket_price` | String | Lowest available ticket price for the game from the Gametime affiliate feed, in US dollars. |
 | `gametime_ticket_url` | String | Gametime affiliate ticket-purchase URL for the event or team. |
 | `game_coverage` | String | JSON-encoded node describing which live feeds Yahoo carries for the game. |
-| `down` | String |  |
-| `distance` | String |  |
+| `down` | String | Current down for the team with the ball; null when no live down is available, such as a final game. |
+| `distance` | String | Yards needed for a first down; null when no live down-and-distance is available, such as a final game. |
 | `field_position` | String | Ball spot expressed on Yahoo's 0-100 field scale, measured toward the offense's target goal line. |
 | `field_position_display_name` | String | Ball spot rendered the way a scoreboard shows it (e.g., "MICH 35"). |
-| `home_timeouts_remaining` | Int64 |  |
-| `away_timeouts_remaining` | Int64 |  |
+| `home_timeouts_remaining` | Int64 | Number of timeouts the home team has left. |
+| `away_timeouts_remaining` | Int64 | Number of timeouts the away team has left. |
 | `timeouts_granted` | Int64 | Number of timeouts granted so far in the current period. |
 | `team_possessing_ball` | String | Yahoo team id of the side currently possessing the ball. |
 | `away_line_score` | String | JSON-encoded per-period scoring line for the away team. |
@@ -1030,76 +1030,4 @@ Yahoo shangrila persisted query `playbookTeamBasic` -> one row per `teams` entry
 
 ```python
 yahoo_playbook_team_basic()
-```
-
-## yahoo_playbook_team_social_share
-
-Yahoo shangrila persisted query `playbookTeamSocialShare` -> one row per `teams` entry
-
-**Endpoint URL:** `GET https://graphite-secure.sports.yahoo.com/v1/query/shangrila/playbookTeamSocialShare`
-
-**Valid URL:** [https://graphite-secure.sports.yahoo.com/v1/query/shangrila/playbookTeamSocialShare](https://graphite-secure.sports.yahoo.com/v1/query/shangrila/playbookTeamSocialShare)
-
-| API Parameter | Python | Pattern | Required | Nullable | Description |
-|---|---|:---:|:---:|:---:|---|
-| `teamId` | `team_id` |  |  | `Y` | teamId query parameter. |
-
-### Returns {#yahoo_playbook_team_social_share-returns}
-
-**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
-
-| col_name | type | description |
-|---|---|---|
-| `sport_sport_id` | String | Yahoo identifier of the sport the league belongs to. |
-| `sport_name` | String |  |
-| `team_id` | String |  |
-| `primary_color` | String |  |
-| `team_logo_url` | String | Absolute URL of the team's standard logo image on Yahoo's image CDN. |
-| `team_logo_white_url` | String | Absolute URL of the team's white knockout logo, the variant used on dark backgrounds. |
-
-**`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
-
-### Raises {#yahoo_playbook_team_social_share-raises}
-
-| Exception | Description |
-|---|---|
-| `NoDataError` | The host answered 404 -- the requested resource does not exist. |
-| `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
-| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
-
-### Example {#yahoo_playbook_team_social_share-example}
-
-```python
-yahoo_playbook_team_social_share()
-```
-
-## yahoo_playbook_tennis_match
-
-Yahoo shangrila persisted query `playbookTennisMatch` -> one row per `events` entry
-
-**Endpoint URL:** `GET https://graphite-secure.sports.yahoo.com/v1/query/shangrila/playbookTennisMatch`
-
-**Valid URL:** [https://graphite-secure.sports.yahoo.com/v1/query/shangrila/playbookTennisMatch](https://graphite-secure.sports.yahoo.com/v1/query/shangrila/playbookTennisMatch)
-
-| API Parameter | Python | Pattern | Required | Nullable | Description |
-|---|---|:---:|:---:|:---:|---|
-| `gameId` | `game_id` |  |  | `Y` | gameId query parameter. |
-
-### Returns {#yahoo_playbook_tennis_match-returns}
-
-**`return_parsed=True`** (default) — a tidy `polars.DataFrame` (parser: `parse_yahoo_shangrila`); pass `return_as_pandas=True` for a `pandas.DataFrame`.
-**`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
-
-### Raises {#yahoo_playbook_tennis_match-raises}
-
-| Exception | Description |
-|---|---|
-| `NoDataError` | The host answered 404 -- the requested resource does not exist. |
-| `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
-| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
-
-### Example {#yahoo_playbook_tennis_match-example}
-
-```python
-yahoo_playbook_tennis_match()
 ```

@@ -1450,14 +1450,14 @@ polars.DataFrame (or pandas with `return_as_pandas=True`): per-game rows in the 
 | col_name | type | description |
 |---|---|---|
 | `game_id` | String | Unique game identifier. |
-| `box_id` | String |  |
+| `box_id` | String | NCAA contest id of the box-score page, kept as text; the parser stamps it with the same value as game_id. |
 | `player` | String | Player name. |
-| `clean_name` | String |  |
+| `clean_name` | String | Player name as printed on the box score, with name suffixes stripped by a case-insensitive pattern and surrounding whitespace trimmed. |
 | `team` | String | Team-side label or team identifier. |
 | `mp` | Float64 | Minutes played. |
 | `pts` | Float64 | Points scored. |
-| `orb` | Float64 |  |
-| `drb` | Float64 |  |
+| `orb` | Float64 | Offensive rebounds credited to the player (summed across games when multi_games aggregation is used). |
+| `drb` | Float64 | Defensive rebounds credited to the player (summed across games when multi_games aggregation is used). |
 | `trb` | Float64 | Career total rebounds. |
 | `ast` | Float64 | Assists. |
 | `to` | Float64 | To. |
@@ -1466,14 +1466,14 @@ polars.DataFrame (or pandas with `return_as_pandas=True`): per-game rows in the 
 | `fga` | Float64 | Field goal attempts. |
 | `fgm` | Float64 | Field goals made. |
 | `fg_pct` | Float64 | Field goal percentage (0-1). |
-| `tpa` | Float64 |  |
-| `tpm` | Float64 |  |
-| `tp_pct` | Float64 |  |
+| `tpa` | Float64 | Three-point field goals attempted by the player. |
+| `tpm` | Float64 | Three-point field goals made by the player. |
+| `tp_pct` | Float64 | Three-point percentage as a fraction, tpm / tpa; 0 when the player attempted no threes. |
 | `fta` | Float64 | Free throw attempts. |
 | `ftm` | Float64 | Free throws made. |
 | `ft_pct` | Float64 | Free throw percentage (0-1). |
 | `ts_pct` | Float64 | True shooting percentage (0-1). |
-| `efg_pct` | Float64 |  |
+| `efg_pct` | Float64 | Effective field-goal percentage as a fraction, (fgm + 0.5 * tpm) / fga; 0 when the player attempted no field goals. |
 | `fouls` | Float64 | Personal fouls. |
 | `dq` | Float64 |  |
 | `tech` | Float64 |  |

@@ -200,7 +200,7 @@ mean opponent `adj_net_rtg` over the team's games, SOV the same over its wins.
 
 **Returns**
 
-One row per `(season, team_id)`; `team_id` is the stats.nba.com team id (Int64). `games`, `poss` / `opp_poss`, `pts` / `opp_pts` are the season totals from the possessions; `wins` / `losses` come from the schedule's final scores. The rated metrics are `adj_off_rtg`, `adj_def_rtg`, `adj_net_rtg`, `sos`, `sov` and the BB-D3 rates (`off_rtg`, `def_rtg`, `net_rtg`, `pace`, the four factors and the four against). Each has `<m>_rank` (1 = best; `adj_def_rtg`, `def_rtg`, `tov_pct` and the opponent shooting, rebounding and free-throw rates rank low first; `sos` ranks the hardest schedule first), `<m>_pct` (the Weibull percentile) and `<m>_n` (possessions for the ratings, completed games against a rated opponent for SOS, the clock in regulation games for pace, wins over a rated opponent for SOV). Ranks are within the season, among teams with at least half the most games, the BB-D3 rates' also behind their `~sportsdataverse._common.rate_gates.TEAM_MIN_N` gate, and null under five teams. Empty input returns that schema with zero rows.
+One row per `(season, team_id)`; `team_id` is the stats.nba.com team id (Int64). `games`, `poss` / `opp_poss`, `pts` / `opp_pts` are the season totals from the possessions; `wins` / `losses` come from the schedule's final scores (a game never played, scored 0-0, counts for neither side). The rated metrics are `adj_off_rtg`, `adj_def_rtg`, `adj_net_rtg`, `sos`, `sov` and the BB-D3 rates (`off_rtg`, `def_rtg`, `net_rtg`, `pace`, the four factors and the four against). Each has `<m>_rank` (1 = best; `adj_def_rtg`, `def_rtg`, `tov_pct` and the opponent shooting, rebounding and free-throw rates rank low first; `sos` ranks the hardest schedule first), `<m>_pct` (the Weibull percentile) and `<m>_n` (possessions for the ratings, completed games against a rated opponent for SOS, the clock in regulation games for pace, wins over a rated opponent for SOV). Ranks are within the season, among teams with at least half the most games, the BB-D3 rates' also behind their `~sportsdataverse._common.rate_gates.TEAM_MIN_N` gate, and null under five teams. Empty input returns that schema with zero rows.
 
 | col_name | type | description |
 |---|---|---|
@@ -309,7 +309,7 @@ wnba = nba_team_strength(2025, league_id="10")
 The release producers (hoopR-nba-stats-data, wehoop-wnba-stats-data) build the
 `nba_team_strength` / `wnba_team_strength` releases from their committed
 possessions and schedules through this; `nba_team_strength` loads the same two
-frames from the releases and calls it.
+frames from the releases and runs the same math without these checks.
 
 **Parameters**
 
@@ -317,12 +317,12 @@ frames from the releases and calls it.
 |---|---|---|---|
 | `possessions` | `DataFrame` |  | `nba_stats_possessions` / `wnba_stats_possessions` rows for the seasons (the release schema; a producer's committed `{nba,wnba}_possessions_{season}.parquet`). |
 | `schedule` | `DataFrame` |  | `nba_stats_schedules` / `wnba_stats_schedules` rows covering every season in `possessions` (a producer's `{nba,wnba}_schedule_{season}.parquet`). |
-| `league_id` | `str` | `'00'` | `"00"` NBA or `"10"` WNBA. It must match the frames: it picks the ridge penalty and the quarter length, and nothing checks it against the data. |
+| `league_id` | `str` | `'00'` | `"00"` NBA or `"10"` WNBA. It picks the ridge penalty and the quarter length, and the frames' `game_id`s must start with it. |
 | `season_type` | `str` | `'regular-season'` | `"regular-season"` (default), `"preseason"`, `"playoffs"` or `"play-in"`. |
 
 **Returns**
 
-The `nba_team_strength` frame: one row per `(season, team_id)`; zero rows for empty input. `wins` / `losses` come from the schedule's final scores and `games` from the possessions, so a completed game missing from the possessions counts in the record only.
+The `nba_team_strength` frame: one row per `(season, team_id)`; zero rows for empty input. `wins`, `losses`, `sos` and `sov` (and their `_n`) come from every completed game in the schedule; `games`, the ratings and the rates come from the possessions. A completed game missing from the possessions is not an error (the released WNBA 1998 and 2006 seasons each have one), so for a table as of a date cut **both** frames to the games before it: with only the possessions cut, the record, SOS and SOV count the later games.
 
 | col_name | type | description |
 |---|---|---|
@@ -408,8 +408,8 @@ The `nba_team_strength` frame: one row per `(season, team_id)`; zero rows for em
 
 | Exception | Description |
 |---|---|
-| `ValueError` | If `league_id` or `season_type` is unknown, a season in `possessions` is not in `schedule`, or non-empty possessions match no schedule game. |
-| `TypeError` | If the two frames' `game_id` dtypes differ (an integer id loses its leading zeros and would match nothing). |
+| `ValueError` | If `league_id` or `season_type` is unknown, a season or a game in `possessions` is not in `schedule` (the same season, any `season_type` but null), a game being rated has possessions but no final score, a possession is repeated, a `game_id` is not 10 digits starting with `league_id`, a season's made shots and points disagree by more than 0.1% (1% for one team, at least 5 points), or non-empty possessions match no schedule game. |
+| `TypeError` | If the two frames' `game_id` dtypes differ or are not text (an integer id loses its leading zeros, and with them the neutral-site flag). |
 
 **Example**
 

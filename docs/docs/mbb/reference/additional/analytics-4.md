@@ -289,11 +289,11 @@ One row per group: `{group}:Utf8, n_shots:Int64, xppp, actual_ppp, selection_val
 | col_name | type | description |
 |---|---|---|
 | `shooter_id` | String | Unique identifier for shooter. |
-| `n_shots` | Int64 |  |
-| `xppp` | Float64 |  |
-| `actual_ppp` | Float64 |  |
-| `selection_value` | Float64 |  |
-| `selection_value_total` | Float64 |  |
+| `n_shots` | Int64 | Number of shot attempts in the input (the mbb_shot_quality output) for this group value, a shooter or a team depending on the group argument. |
+| `xppp` | Float64 | Expected points per shot attempt, the mean of the shot-quality model's xpoints across the group's attempts. |
+| `actual_ppp` | Float64 | Actual points per shot attempt, the mean of point value times made (0 for misses) across the group's attempts. |
+| `selection_value` | Float64 | Expected points per attempt above the league-average xpoints of the input (xppp minus the league mean); positive means a better-than-average shot mix, and the attempt-weighted values sum to zero across the league. |
+| `selection_value_total` | Float64 | Total expected points gained or lost from shot selection, computed as selection_value times n_shots. |
 
 **Raises**
 

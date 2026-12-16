@@ -9,15 +9,15 @@ description: "sdv-py Women's college hockey: endpoint references, dataset loader
 
 | Source | APIs / hosts | Functions | Auth |
 |---|---|---:|---|
-| [ESPN](#espn) | `site.api.espn.com`, `site.web.api.espn.com`, `sports.core.api.espn.com` | 118 | none |
+| [ESPN](#espn) | `site.api.espn.com`, `site.web.api.espn.com`, `sports.core.api.espn.com` | 120 | none |
 
 ## ESPN {#espn}
 
 | Reference | Functions |
 |---|---:|
-| [ESPN site API (v2)](reference/site) | 25 |
-| [ESPN web API (v3)](reference/web) | 5 |
-| [ESPN core API (v2)](reference/core) | 87 |
+| [ESPN site API (v2)](reference/site) | 24 |
+| [ESPN web API (v3)](reference/web) | 6 |
+| [ESPN core API (v2)](reference/core) | 89 |
 | [ESPN FPI API (fitt v3)](reference/fitt) | 1 |
 
 ## See also
@@ -56,7 +56,7 @@ Each `sportsdataverse` function and its equivalent in the sister R package, [`fa
 | [`espn_wch_game_official_detail`](reference/core/game-2#espn_wch_game_official_detail) | [`espn_wch_game_official_detail`](https://fastRhockey.sportsdataverse.org/reference/espn_wch_game_official_detail.html) |
 | [`espn_wch_game_officials`](reference/core/game-2#espn_wch_game_officials) | [`espn_wch_game_officials`](https://fastRhockey.sportsdataverse.org/reference/espn_wch_game_officials.html) |
 | [`espn_wch_game_play`](reference/core/game#espn_wch_game_play) | [`espn_wch_game_play`](https://fastRhockey.sportsdataverse.org/reference/espn_wch_game_play.html) |
-| [`espn_wch_game_play_personnel`](reference/core/game#espn_wch_game_play_personnel) | [`espn_wch_game_play_personnel`](https://fastRhockey.sportsdataverse.org/reference/espn_wch_game_play_personnel.html) |
+| [`espn_wch_game_play_personnel`](reference/core/game-2#espn_wch_game_play_personnel) | [`espn_wch_game_play_personnel`](https://fastRhockey.sportsdataverse.org/reference/espn_wch_game_play_personnel.html) |
 | [`espn_wch_game_plays`](reference/core/game#espn_wch_game_plays) | [`espn_wch_game_plays`](https://fastRhockey.sportsdataverse.org/reference/espn_wch_game_plays.html) |
 | [`espn_wch_game_powerindex`](reference/core/game-2#espn_wch_game_powerindex) | [`espn_wch_game_powerindex`](https://fastRhockey.sportsdataverse.org/reference/espn_wch_game_powerindex.html) |
 | [`espn_wch_game_predictor`](reference/core/game-2#espn_wch_game_predictor) | [`espn_wch_game_predictor`](https://fastRhockey.sportsdataverse.org/reference/espn_wch_game_predictor.html) |
@@ -76,11 +76,11 @@ Each `sportsdataverse` function and its equivalent in the sister R package, [`fa
 | [`espn_wch_injuries`](reference/site/other#espn_wch_injuries) | [`espn_wch_injuries`](https://fastRhockey.sportsdataverse.org/reference/espn_wch_injuries.html) |
 | [`espn_wch_leaders`](reference/web#espn_wch_leaders) | [`espn_wch_leaders`](https://fastRhockey.sportsdataverse.org/reference/espn_wch_leaders.html) |
 | [`espn_wch_leaders_core`](reference/core/other#espn_wch_leaders_core) | [`espn_wch_leaders_core`](https://fastRhockey.sportsdataverse.org/reference/espn_wch_leaders_core.html) |
-| [`espn_wch_league_notes`](reference/core/other#espn_wch_league_notes) | [`espn_wch_league_notes`](https://fastRhockey.sportsdataverse.org/reference/espn_wch_league_notes.html) |
-| [`espn_wch_league_root`](reference/core/other#espn_wch_league_root) | [`espn_wch_league_root`](https://fastRhockey.sportsdataverse.org/reference/espn_wch_league_root.html) |
+| [`espn_wch_league_notes`](reference/core/league#espn_wch_league_notes) | [`espn_wch_league_notes`](https://fastRhockey.sportsdataverse.org/reference/espn_wch_league_notes.html) |
+| [`espn_wch_league_root`](reference/core/league#espn_wch_league_root) | [`espn_wch_league_root`](https://fastRhockey.sportsdataverse.org/reference/espn_wch_league_root.html) |
 | [`espn_wch_news`](reference/site/other#espn_wch_news) | [`espn_wch_news`](https://fastRhockey.sportsdataverse.org/reference/espn_wch_news.html) |
 | [`espn_wch_player_awards`](reference/core/player#espn_wch_player_awards) | [`espn_wch_player_awards`](https://fastRhockey.sportsdataverse.org/reference/espn_wch_player_awards.html) |
-| [`espn_wch_player_bio`](reference/site/other#espn_wch_player_bio) | [`espn_wch_player_bio`](https://fastRhockey.sportsdataverse.org/reference/espn_wch_player_bio.html) |
+| [`espn_wch_player_bio`](reference/web#espn_wch_player_bio) | [`espn_wch_player_bio`](https://fastRhockey.sportsdataverse.org/reference/espn_wch_player_bio.html) |
 | [`espn_wch_player_career_stats`](reference/core/player#espn_wch_player_career_stats) | [`espn_wch_player_career_stats`](https://fastRhockey.sportsdataverse.org/reference/espn_wch_player_career_stats.html) |
 | [`espn_wch_player_contracts`](reference/core/player#espn_wch_player_contracts) | [`espn_wch_player_contracts`](https://fastRhockey.sportsdataverse.org/reference/espn_wch_player_contracts.html) |
 | [`espn_wch_player_core`](reference/core/player#espn_wch_player_core) | [`espn_wch_player_core`](https://fastRhockey.sportsdataverse.org/reference/espn_wch_player_core.html) |
@@ -118,8 +118,8 @@ Each `sportsdataverse` function and its equivalent in the sister R package, [`fa
 | [`espn_wch_season_info`](reference/core/season#espn_wch_season_info) | [`espn_wch_season_info`](https://fastRhockey.sportsdataverse.org/reference/espn_wch_season_info.html) |
 | [`espn_wch_season_players`](reference/core/season#espn_wch_season_players) | [`espn_wch_season_players`](https://fastRhockey.sportsdataverse.org/reference/espn_wch_season_players.html) |
 | [`espn_wch_season_pointer`](reference/core/season#espn_wch_season_pointer) | [`espn_wch_season_pointer`](https://fastRhockey.sportsdataverse.org/reference/espn_wch_season_pointer.html) |
-| [`espn_wch_season_powerindex`](reference/core/season#espn_wch_season_powerindex) | [`espn_wch_season_powerindex`](https://fastRhockey.sportsdataverse.org/reference/espn_wch_season_powerindex.html) |
-| [`espn_wch_season_powerindex_leaders`](reference/core/season#espn_wch_season_powerindex_leaders) | [`espn_wch_season_powerindex_leaders`](https://fastRhockey.sportsdataverse.org/reference/espn_wch_season_powerindex_leaders.html) |
+| [`espn_wch_season_powerindex`](reference/core/season-2#espn_wch_season_powerindex) | [`espn_wch_season_powerindex`](https://fastRhockey.sportsdataverse.org/reference/espn_wch_season_powerindex.html) |
+| [`espn_wch_season_powerindex_leaders`](reference/core/season-2#espn_wch_season_powerindex_leaders) | [`espn_wch_season_powerindex_leaders`](https://fastRhockey.sportsdataverse.org/reference/espn_wch_season_powerindex_leaders.html) |
 | [`espn_wch_season_recruits`](reference/core/season-2#espn_wch_season_recruits) | [`espn_wch_season_recruits`](https://fastRhockey.sportsdataverse.org/reference/espn_wch_season_recruits.html) |
 | [`espn_wch_season_team`](reference/core/season#espn_wch_season_team) | [`espn_wch_season_team`](https://fastRhockey.sportsdataverse.org/reference/espn_wch_season_team.html) |
 | [`espn_wch_season_teams`](reference/core/season#espn_wch_season_teams) | [`espn_wch_season_teams`](https://fastRhockey.sportsdataverse.org/reference/espn_wch_season_teams.html) |

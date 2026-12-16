@@ -13,7 +13,7 @@ toc_max_heading_level: 2
 
 ## sihf_results
 
-Games of a league season: date, teams, score, per-period score, decision, status and game_id.
+Deprecated, removed in 0.4.0. Games of a league season: date, teams, score, per-period score, decision, status and game_id.
 
 **Endpoint URL:** `GET https://data.sihf.ch/statistic/api/cms/table`
 
@@ -77,7 +77,7 @@ sihf_results(season=2026, league_id=1)
 
 ## sihf_standings
 
-League table of a season (every game, or home / away games only): rank, games, points, regulation / overtime / shootout wins and losses, goals, streak.
+Deprecated, removed in 0.4.0. League table of a season (every game, or home / away games only): rank, games, points, regulation / overtime / shootout wins and losses, goals, streak.
 
 **Endpoint URL:** `GET https://data.sihf.ch/statistic/api/cms/table`
 
@@ -136,7 +136,7 @@ sihf_standings(season=2026, league_id=1)
 
 ## sihf_phases
 
-Phases of a league season (regular season, play-in and playoff rounds, playout): the phase_id values the table wrappers take, with each phase's name and game count.
+Deprecated, removed in 0.4.0. Phases of a league season (regular season, play-in and playoff rounds, playout): the phase_id values the table wrappers take, with each phase's name and game count.
 
 **Endpoint URL:** `GET https://data.sihf.ch/statistic/api/cms/table`
 
@@ -178,7 +178,7 @@ sihf_phases(season=2026, league_id=1)
 
 ## sihf_pbp
 
-Event timeline of one game: goals, penalties, goaltender changes, revoked goals and shootout attempts.
+Deprecated, removed in 0.4.0. Event timeline of one game: goals, penalties, goaltender changes, revoked goals and shootout attempts.
 
 **Endpoint URL:** `GET https://data.sihf.ch/statistic/api/cms/gameoverview`
 

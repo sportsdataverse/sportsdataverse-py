@@ -217,6 +217,8 @@ def _frame():
             True,
         ],
         "penalty_declined": [False] * n,
+        "penalty_offset": [False] * n,
+        "text": [""] * n,
         "penalty_team_id": [None, None, None, None, None, None, None, None, None, 20],
         "penalty_1st_conv": [False] * n,
         "EPA_penalty": [None, None, None, None, None, None, None, None, None, -1.5],
@@ -523,6 +525,8 @@ def _st_frame():
             "xp_attempt": [False] * n,
             "penalty_flag": [False, True, True],
             "penalty_declined": [False] * n,
+            "penalty_offset": [False] * n,
+            "text": [""] * n,
             "penalty_team_id": [None, 10, 20],
             "penalty_1st_conv": [False] * n,
             "EPA_penalty": [None, -0.4, -0.6],
@@ -621,6 +625,8 @@ def test_score_state_is_the_margin_at_the_snap():
     from pathlib import Path
 
     f = pl.read_parquet(Path(__file__).parent / "fixtures" / "situational_snap" / "game_2025.parquet")
+    # the trimmed capture predates the two columns the penalty rule reads; nothing here asserts on penalties
+    f = f.with_columns(text=pl.lit(""), penalty_offset=pl.lit(False))
     home, away = str(f["homeTeamId"][0]), str(f["awayTeamId"][0])
     out = situational_stats.create_situational_stats(f, home, away)
     scrim = f.filter(pl.col("scrimmage_play") == True)  # noqa: E712
