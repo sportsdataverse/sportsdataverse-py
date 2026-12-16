@@ -125,3 +125,17 @@ def test_game_without_a_result_is_ignored(score: int | None) -> None:
         pl.lit(score, dtype=pl.Int64).alias("away_score"),
     )
     assert strength_of_schedule(pl.concat([played, extra]), _ratings()).equals(strength_of_schedule(played, _ratings()))
+
+
+def test_suspended_game_is_ignored() -> None:
+    # ESPN 401700685 (women's 2025): suspended at 15-10 and never finished.
+    played = _results().with_columns(status_type_completed=pl.lit(True))
+    suspended = played.head(1).with_columns(
+        game_id=pl.lit("g5"),
+        home_score=pl.lit(15, dtype=pl.Int64),
+        away_score=pl.lit(10, dtype=pl.Int64),
+        status_type_completed=pl.lit(False),
+    )
+    assert strength_of_schedule(pl.concat([played, suspended]), _ratings()).equals(
+        strength_of_schedule(played, _ratings())
+    )

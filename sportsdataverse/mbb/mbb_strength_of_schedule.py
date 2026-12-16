@@ -45,8 +45,11 @@ _SOS_SCHEMA = {
 def _team_game_long(results: pl.DataFrame) -> pl.DataFrame:
     """Two rows per game with a result: each side's (team, opp, venue, won).
 
-    An unplayed game has null scores, and ESPN scores a canceled or postponed one 0-0: neither is a result.
+    ESPN scores a future, canceled or postponed game 0-0, and a suspended one keeps the score it stopped at:
+    only ``status_type_completed``, when the schedule has it, tells the last apart.
     """
+    if "status_type_completed" in results.columns:
+        results = results.filter(pl.col("status_type_completed").cast(pl.Boolean))
     base = results.filter(pl.col("home_score") != pl.col("away_score")).select(
         "game_id",
         pl.col("season").cast(pl.Int64),
@@ -85,7 +88,8 @@ def strength_of_schedule(
     Args:
         results: Games with ``game_id, season, home_team_id,
             away_team_id, home_score, away_score, neutral_site``. Games without a result
-            (null scores, or ESPN's 0-0 for a canceled or postponed game) are ignored.
+            (null or equal scores, which is how ESPN ships one not played) are ignored, and so are
+            games ``status_type_completed`` marks unfinished, when that column is there.
         ratings: One row per team with ``season, team_id, adj_em, rank``
             (the :func:`mbb_team_ratings` output). ``results``' team ids (or ESPN's
             ``home_id`` / ``away_id``) are cast to the dtype of ``ratings['team_id']``.
