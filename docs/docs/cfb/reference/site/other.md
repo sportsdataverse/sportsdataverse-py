@@ -482,7 +482,7 @@ espn_cfb_summary()
 
 ## espn_cfb_calendar_site
 
-Calendar.
+Deprecated, removed in 0.4.0; use `espn_cfb_league_calendar` instead. ESPN answers this league route with HTTP 404.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/football/college-football/calendar`
 
@@ -495,7 +495,7 @@ Calendar.
 
 **`return_parsed=True`** (default) — the output of `parse_items`; pass `return_as_pandas=True` for a `pandas.DataFrame`.
 
-No returns table is published for this endpoint: no capture: 404 in nba, nfl, mlb, nhl, wnba, cfb, mbb, wbb with the documented example arguments (2026-10-07).
+No returns table is published for this endpoint: deprecated (replaced by league_calendar): Site v2 calendar answers HTTP 404 in nba, wnba, mbb, wbb, nfl, cfb, mlb and nhl (2026-12-15).
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -512,6 +512,10 @@ No returns table is published for this endpoint: no capture: 404 in nba, nfl, ml
 ```python
 espn_cfb_calendar_site()
 ```
+
+### See Also {#espn_cfb_calendar_site-see-also}
+
+- [`espn_cfb_league_calendar`](../core/league.md#espn_cfb_league_calendar) — its replacement; this wrapper is deprecated.
 
 ## espn_cfb_news
 
@@ -812,7 +816,7 @@ espn_cfb_draft(season=2024)
 
 ## espn_cfb_player_info
 
-Athlete info.
+Deprecated, removed in 0.4.0; use `espn_cfb_player_core` instead. ESPN answers this athlete route with HTTP 404.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/football/college-football/athletes/{athlete_id}`
 
@@ -826,7 +830,7 @@ Athlete info.
 
 **`return_parsed=True`** (default) — the output of `parse_single_entity`; pass `return_as_pandas=True` for a `pandas.DataFrame`.
 
-No returns table is published for this endpoint: no capture: 404 in nba, nfl, mlb, nhl, wnba, cfb, mbb, wbb with the documented example arguments (2026-10-07).
+No returns table is published for this endpoint: deprecated (replaced by athlete_core): Site v2 athlete route answers HTTP 404 for active athletes in nba, wnba, mbb, wbb, nfl, cfb, mlb and nhl (2026-12-15); no capture is possible.
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -844,39 +848,9 @@ No returns table is published for this endpoint: no capture: 404 in nba, nfl, ml
 espn_cfb_player_info(athlete_id='4239')
 ```
 
-## espn_cfb_player_bio
+### See Also {#espn_cfb_player_info-see-also}
 
-Athlete bio.
-
-**Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/football/college-football/athletes/{athlete_id}/bio`
-
-**Valid URL:** [https://site.api.espn.com/apis/site/v2/sports/football/college-football/athletes/4239/bio](https://site.api.espn.com/apis/site/v2/sports/football/college-football/athletes/4239/bio)
-
-| API Parameter | Python | Pattern | Required | Nullable | Description |
-|---|---|:---:|:---:|:---:|---|
-| `athlete_id` | `athlete_id` |  | `Y` |  | athlete_id path parameter. |
-
-### Returns {#espn_cfb_player_bio-returns}
-
-**`return_parsed=True`** (default) — the output of `parse_single_entity`; pass `return_as_pandas=True` for a `pandas.DataFrame`.
-
-No returns table is published for this endpoint: no capture: 404 in nba, nfl, mlb, nhl, wnba, cfb, mbb, wbb with the documented example arguments (2026-10-07).
-
-**`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
-
-### Raises {#espn_cfb_player_bio-raises}
-
-| Exception | Description |
-|---|---|
-| `NoDataError` | The host answered 404 -- the requested resource does not exist. |
-| `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
-| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
-
-### Example {#espn_cfb_player_bio-example}
-
-```python
-espn_cfb_player_bio(athlete_id='4239')
-```
+- [`espn_cfb_player_core`](../core/player.md#espn_cfb_player_core) — its replacement; this wrapper is deprecated.
 
 ## espn_cfb_player_news
 

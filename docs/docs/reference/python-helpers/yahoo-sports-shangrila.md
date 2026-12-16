@@ -32,7 +32,7 @@ One frame with `YAHOO_INJURY_SNAPSHOT_SCHEMA`'s columns, long over league.
 
 | Exception | Description |
 |---|---|
-| `ValueError` | If a league slug has no Yahoo league key (before any request). The host answering HTTP 400 / 422 also raises `ValueError`, and ends the snapshot. |
+| `ValueError` | If a league slug has no Yahoo league key (before any request). Also the last error when no request succeeded and it was an HTTP 400 / 422. |
 | `AssetFetchError` | Every request failed (the last error is raised; when only some fail, one warning names them and the rest are kept). `NoDataError` when it was a 404. |
 
 **Example**
@@ -69,7 +69,7 @@ One frame with `YAHOO_ODDS_SNAPSHOT_SCHEMA`'s columns, long over league.
 
 | Exception | Description |
 |---|---|
-| `ValueError` | If a league slug has no Yahoo league key (before any request). The host answering HTTP 400 / 422 also raises `ValueError`, and ends the snapshot. |
+| `ValueError` | If a league slug has no Yahoo league key (before any request). Also the last error when no request succeeded and it was an HTTP 400 / 422. |
 | `AssetFetchError` | Every request failed (the last error is raised; when only some fail, one warning names them and the rest are kept). `NoDataError` when it was a 404. |
 
 **Example**
@@ -108,7 +108,7 @@ One frame with `YAHOO_TRANSACTION_SNAPSHOT_SCHEMA`'s columns, long over team.
 
 | Exception | Description |
 |---|---|
-| `ValueError` | If the league slug has no Yahoo league key (before any request). The host answering HTTP 400 / 422 also raises `ValueError`, and ends the snapshot. |
+| `ValueError` | If the league slug has no Yahoo league key (before any request). Also the last error when no request succeeded and it was an HTTP 400 / 422. |
 | `AssetFetchError` | Every request failed (the last error is raised; when only some fail, one warning names them and the rest are kept). `NoDataError` when it was a 404. |
 
 **Example**

@@ -57,8 +57,6 @@ def test_a_dataset_without_usable_findings_is_a_gated_skip(tmp_path, content):
     assert (skip["check"], skip["severity"]) == ("run_skipped", "warn")
     assert "findings_nhl_raw.json" in skip["message"]
     assert not any(out["allFindings"].values())
-    # The ingest step and the artifact read the file, so the record has to be in it.
-    assert json.loads(target.read_text(encoding="utf-8")) == [skip]
 
 
 @needs_node
@@ -72,8 +70,8 @@ def test_an_unusable_raw_sources_config_gates(tmp_path, config):
 
 
 @needs_node
-def test_a_failed_write_does_not_stop_the_drift_step(tmp_path):
-    (tmp_path / "findings_cfb_model_pbp.json").mkdir()  # reading and writing it both throw
+def test_an_unreadable_file_does_not_hide_another_datasets_error(tmp_path):
+    (tmp_path / "findings_cfb_model_pbp.json").mkdir()  # reading it throws
     (tmp_path / "findings_wbb_espn_pbp.json").write_text('[{"check": "x", "severity": "error"}]', encoding="utf-8")
     out = _run(tmp_path)["allFindings"]
     assert [f["check"] for f in out["cfb_model_pbp"]] == ["run_skipped"]
@@ -102,7 +100,7 @@ def test_cli_json_has_no_nan_and_keeps_dates(capsys):
 
 def test_every_skip_step_writes_a_gated_skip():
     skips = [s for s in _steps() if s.get("name", "").startswith("Skip ")]
-    assert len(skips) == 3
+    assert len(skips) == 4
     for s in skips:
         ds = s["name"].split()[1]
         assert '[{check: "run_skipped", severity: "warn"' in s["run"] and f'dataset: "{ds}"' in " ".join(

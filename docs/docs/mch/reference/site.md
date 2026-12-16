@@ -7,7 +7,7 @@ toc_max_heading_level: 2
 ---
 # Men's college hockey — ESPN site API (v2)
 
-`sportsdataverse.hockey.mch` — 25 endpoints.
+`sportsdataverse.hockey.mch` — 24 endpoints.
 
 ## Team
 
@@ -31,15 +31,14 @@ toc_max_heading_level: 2
 |---|---|
 | [espn_mch_scoreboard](site/other.md#espn_mch_scoreboard) | Scoreboard. |
 | [espn_mch_summary](site/other.md#espn_mch_summary) | Summary. |
-| [espn_mch_calendar](site/other.md#espn_mch_calendar) | Calendar. |
+| [espn_mch_calendar](site/other.md#espn_mch_calendar) | Deprecated, removed in 0.4.0; use `espn_mch_league_calendar` instead. ESPN answers this league route with HTTP 404. |
 | [espn_mch_news](site/other.md#espn_mch_news) | News. |
 | [espn_mch_injuries](site/other.md#espn_mch_injuries) | Injuries. |
 | [espn_mch_transactions](site/other.md#espn_mch_transactions) | Transactions. |
 | [espn_mch_conferences](site/other.md#espn_mch_conferences) | Conferences. |
 | [espn_mch_statistics_league](site/other.md#espn_mch_statistics_league) | Statistics league. |
 | [espn_mch_draft](site/other.md#espn_mch_draft) | Draft. |
-| [espn_mch_player_info](site/other.md#espn_mch_player_info) | Athlete info. |
-| [espn_mch_player_bio](site/other.md#espn_mch_player_bio) | Athlete bio. |
+| [espn_mch_player_info](site/other.md#espn_mch_player_info) | Deprecated, removed in 0.4.0; use `espn_mch_player_core` instead. ESPN answers this athlete route with HTTP 404. |
 | [espn_mch_player_news](site/other.md#espn_mch_player_news) | Deprecated, removed in 0.4.0; use `espn_mch_player_overview` instead. ESPN answers this athlete route with no news of the athlete. The overview's parsed frame … |
 | [espn_mch_standings](site/other.md#espn_mch_standings) | Standings. |
 | [espn_mch_rankings](site/other.md#espn_mch_rankings) | Rankings. |

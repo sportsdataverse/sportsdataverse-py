@@ -1,11 +1,11 @@
 ---
-title: "College football — ESPN core API (v2) — Season"
-sidebar_label: "Season"
-sidebar_position: 4
-description: "College football — ESPN core API (v2) — Season — function reference in sdv-py, the SportsDataverse Python package."
+title: "College football — ESPN core API (v2) — Season: pointer–awards"
+sidebar_label: "Season: pointer–awards"
+sidebar_position: 5
+description: "College football — ESPN core API (v2) — Season: pointer–awards — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---
-# College football — ESPN core API (v2) — Season
+# College football — ESPN core API (v2) — Season: pointer–awards
 
 ## espn_cfb_season_pointer
 
@@ -903,9 +903,54 @@ Season draft.
 espn_cfb_season_draft(season=2024)
 ```
 
+## espn_cfb_season_draft_rounds
+
+Every pick of one season's draft, round by round: one row per pick.
+
+**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/college-football/seasons/{season}/draft/rounds`
+
+**Valid URL:** [https://sports.core.api.espn.com/v2/sports/football/leagues/college-football/seasons/2026/draft/rounds](https://sports.core.api.espn.com/v2/sports/football/leagues/college-football/seasons/2026/draft/rounds)
+
+| API Parameter | Python | Pattern | Required | Nullable | Description |
+|---|---|:---:|:---:|:---:|---|
+| `season` | `season` |  | `Y` |  | season path parameter. |
+
+### Returns {#espn_cfb_season_draft_rounds-returns}
+
+**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
+
+| col_name | type | description |
+|---|---|---|
+| `round_number` | Int64 | Round of the pick, read from the round it is listed under. |
+| `pick` | Int64 | Pick number within the round. |
+| `overall` | Int64 | Overall pick number in the draft. |
+| `traded` | Boolean | Whether the pick was traded. |
+| `trade_note` | String | ESPN's note on how the team got the pick (e.g., "via IND"); it can be set when traded is false. |
+| `status_id` | Int64 | ESPN status id of the pick (3 is selection made). |
+| `status_name` | String | Status key of the pick (e.g., "SELECTION_MADE"). |
+| `status_description` | String | Status of the pick (e.g., "Selection Made"). |
+| `athlete_$ref` | String | Core v2 URL of the drafted player's draft profile (/draft/athletes/<id>); that id is not the athlete id. |
+| `team_$ref` | String | Core v2 URL of the team holding the pick. |
+
+**`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
+
+### Raises {#espn_cfb_season_draft_rounds-raises}
+
+| Exception | Description |
+|---|---|
+| `NoDataError` | The host answered 404 -- the requested resource does not exist. |
+| `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
+| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
+
+### Example {#espn_cfb_season_draft_rounds-example}
+
+```python
+espn_cfb_season_draft_rounds(season=2026)
+```
+
 ## espn_cfb_season_draft_round_picks
 
-Season draft round picks.
+Deprecated, removed in 0.4.0; use `espn_cfb_season_draft_rounds` instead. ESPN answers this draft route with HTTP 404.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/college-football/seasons/{season}/draft/rounds/{round_num}/picks`
 
@@ -920,7 +965,7 @@ Season draft round picks.
 
 **`return_parsed=True`** (default) — the output of `parse_items`; pass `return_as_pandas=True` for a `pandas.DataFrame`.
 
-No returns table is published for this endpoint: no capture: 404 in nba, nfl, mlb, nhl, wnba, cfb, mbb, wbb with the documented example arguments (2026-10-07).
+No returns table is published for this endpoint: deprecated (replaced by season_draft_rounds): draft/rounds/1/picks answers HTTP 404 for the latest draft in nba, wnba, mbb, wbb, nfl, cfb, mlb and nhl (2026-12-15).
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -938,9 +983,13 @@ No returns table is published for this endpoint: no capture: 404 in nba, nfl, ml
 espn_cfb_season_draft_round_picks(season=2024, round_num='1')
 ```
 
+### See Also {#espn_cfb_season_draft_round_picks-see-also}
+
+- [`espn_cfb_season_draft_rounds`](season.md#espn_cfb_season_draft_rounds) — its replacement; this wrapper is deprecated.
+
 ## espn_cfb_season_freeagents
 
-Season free agents.
+Deprecated, removed in 0.4.0; use `espn_cfb_transactions` instead. ESPN answers this season route with no free agents.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/college-football/seasons/{season}/freeagents`
 
@@ -954,7 +1003,7 @@ Season free agents.
 
 **`return_parsed=True`** (default) — the output of `parse_items`; pass `return_as_pandas=True` for a `pandas.DataFrame`.
 
-No returns table is published for this endpoint: no capture: the page holds zero items (count 0) in nfl, mlb, nhl, cfb; 400 in nba, wnba, mbb, wbb with the documented example arguments (2026-10-07).
+No returns table is published for this endpoint: deprecated: zero items in nfl, cfb, mlb, nhl (seasons 2025-2027) and HTTP 400 FreeAgent not supported in nba, wnba, mbb, wbb (2026-12-15); no rows to capture.
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -971,6 +1020,10 @@ No returns table is published for this endpoint: no capture: the page holds zero
 ```python
 espn_cfb_season_freeagents(season=2024)
 ```
+
+### See Also {#espn_cfb_season_freeagents-see-also}
+
+- [`espn_cfb_transactions`](../site/other.md#espn_cfb_transactions) — its replacement; this wrapper is deprecated.
 
 ## espn_cfb_season_powerindex_leaders
 
@@ -1049,88 +1102,4 @@ Season awards.
 
 ```python
 espn_cfb_season_awards(season=2024)
-```
-
-## espn_cfb_season_qbr
-
-Season QBR.
-
-**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/college-football/seasons/{season}/types/{season_type}[/groups/{group_id}]/qbr/{split}`
-
-**Valid URL:** [https://sports.core.api.espn.com/v2/sports/football/leagues/college-football/seasons/2024/types/2/qbr/0](https://sports.core.api.espn.com/v2/sports/football/leagues/college-football/seasons/2024/types/2/qbr/0)
-
-| API Parameter | Python | Pattern | Required | Nullable | Description |
-|---|---|:---:|:---:|:---:|---|
-| `season` | `season` |  | `Y` |  | season path parameter. |
-| `season_type` | `season_type` |  |  | `Y` | season_type path parameter. |
-| `group_id` | `group_id` |  |  | `Y` | group_id path parameter. |
-| `split` | `split` |  |  | `Y` | split path parameter. |
-
-### Returns {#espn_cfb_season_qbr-returns}
-
-**`return_parsed=True`** (default) — the output of `parse_items`; pass `return_as_pandas=True` for a `pandas.DataFrame`.
-
-No returns table is published for this endpoint: no capture: 404 in nfl, cfb with the documented example arguments (2026-10-07).
-
-**`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
-
-### Raises {#espn_cfb_season_qbr-raises}
-
-| Exception | Description |
-|---|---|
-| `NoDataError` | The host answered 404 -- the requested resource does not exist. |
-| `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
-| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
-
-### Example {#espn_cfb_season_qbr-example}
-
-```python
-espn_cfb_season_qbr(season=2024)
-```
-
-## espn_cfb_season_qbr_week
-
-Season QBR week.
-
-**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/college-football/seasons/{season}/types/{season_type}/weeks/{week}/qbr/{split}`
-
-**Valid URL:** [https://sports.core.api.espn.com/v2/sports/football/leagues/college-football/seasons/2024/types/2/weeks/1/qbr/0](https://sports.core.api.espn.com/v2/sports/football/leagues/college-football/seasons/2024/types/2/weeks/1/qbr/0)
-
-| API Parameter | Python | Pattern | Required | Nullable | Description |
-|---|---|:---:|:---:|:---:|---|
-| `season` | `season` |  | `Y` |  | season path parameter. |
-| `week` | `week` |  | `Y` |  | week path parameter. |
-| `season_type` | `season_type` |  |  | `Y` | season_type path parameter. |
-| `split` | `split` |  |  | `Y` | split path parameter. |
-
-### Returns {#espn_cfb_season_qbr_week-returns}
-
-**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
-
-| col_name | type | description |
-|---|---|---|
-| `athlete_$ref` | String | URL of the ESPN Core API athlete resource for the quarterback this weekly QBR row belongs to. |
-| `season_$ref` | String | URL of the ESPN Core API season resource (e.g., the 2024 NFL season) the QBR row applies to. |
-| `splits_abbreviation` | String | Short label of the split the QBR stats cover (e.g., "Any" for all situations). |
-| `splits_categories` | String | JSON-encoded list of QBR stat categories for the split (e.g., General), each holding its stats with name, abbreviation, display name, description, value and display value. |
-| `splits_id` | Int64 | Identifier of the QBR split, as an integer (e.g., 0 for the overall total). |
-| `splits_name` | String | Name of the QBR split the stats cover (e.g., "TOTAL" for the overall figures). |
-| `team_$ref` | String | URL of the ESPN Core API team resource for the quarterback's team in that season. |
-| `count` | Int64 | Total items in the ESPN collection across every page (the page envelope's count), the same on every row; more than the row count means this is one page of several (pass the wrapper's limit= or page=). |
-| `page_count` | Int64 | Pages the collection spans at the requested limit (the page envelope's pageCount), the same on every row; above 1 means rows are missing from this frame. |
-
-**`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
-
-### Raises {#espn_cfb_season_qbr_week-raises}
-
-| Exception | Description |
-|---|---|
-| `NoDataError` | The host answered 404 -- the requested resource does not exist. |
-| `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
-| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
-
-### Example {#espn_cfb_season_qbr_week-example}
-
-```python
-espn_cfb_season_qbr_week(season=2024, week=1)
 ```

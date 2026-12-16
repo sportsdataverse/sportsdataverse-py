@@ -1,4 +1,30 @@
-columns: []
-kind: dataframe
 schema: season_qbr
-unverified: 'no capture: 404 in nfl, cfb with the documented example arguments (2026-10-07)'
+kind: dataframe
+columns:
+- name: athlete_id
+  type: integer
+  description: ''
+- name: team_id
+  type: integer
+  description: ''
+- name: split_name
+  type: character
+  description: ''
+- name: category_name
+  type: character
+  description: ''
+- name: stat_name
+  type: character
+  description: ''
+- name: stat_abbreviation
+  type: character
+  description: ''
+- name: stat_value
+  type: double
+  description: ''
+- name: stat_display_value
+  type: character
+  description: ''
+- name: stat_description
+  type: character
+  description: ''

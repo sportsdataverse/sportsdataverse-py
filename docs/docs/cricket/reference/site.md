@@ -7,7 +7,7 @@ toc_max_heading_level: 2
 ---
 # Cricket — ESPN site API (v2)
 
-`sportsdataverse.cricket` — 24 endpoints.
+`sportsdataverse.cricket` — 23 endpoints.
 
 ## Team
 
@@ -31,14 +31,13 @@ toc_max_heading_level: 2
 |---|---|
 | [espn_cricket_scoreboard](site/other.md#espn_cricket_scoreboard) | Scoreboard. |
 | [espn_cricket_summary](site/other.md#espn_cricket_summary) | Summary. |
-| [espn_cricket_calendar](site/other.md#espn_cricket_calendar) | Calendar. |
+| [espn_cricket_calendar](site/other.md#espn_cricket_calendar) | Deprecated, removed in 0.4.0. ESPN answers this league route with HTTP 404. |
 | [espn_cricket_news](site/other.md#espn_cricket_news) | News. |
 | [espn_cricket_injuries](site/other.md#espn_cricket_injuries) | Injuries. |
 | [espn_cricket_transactions](site/other.md#espn_cricket_transactions) | Transactions. |
 | [espn_cricket_conferences](site/other.md#espn_cricket_conferences) | Conferences. |
 | [espn_cricket_statistics_league](site/other.md#espn_cricket_statistics_league) | Statistics league. |
 | [espn_cricket_draft](site/other.md#espn_cricket_draft) | Draft. |
-| [espn_cricket_player_info](site/other.md#espn_cricket_player_info) | Athlete info. |
-| [espn_cricket_player_bio](site/other.md#espn_cricket_player_bio) | Athlete bio. |
+| [espn_cricket_player_info](site/other.md#espn_cricket_player_info) | Deprecated, removed in 0.4.0. ESPN answers this athlete route with HTTP 404. |
 | [espn_cricket_player_news](site/other.md#espn_cricket_player_news) | Deprecated, removed in 0.4.0; use `espn_cricket_player_overview` instead. ESPN answers this athlete route with no news of the athlete. The overview's parsed … |
 | [espn_cricket_standings](site/other.md#espn_cricket_standings) | Standings. |
