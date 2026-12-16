@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import re
 from collections import Counter, defaultdict
-from collections.abc import Callable, Iterable, Sequence
+from collections.abc import Callable, Iterable, Iterator, Sequence
 from difflib import SequenceMatcher
 from typing import Any
 
@@ -114,14 +114,16 @@ def _contradicts(parts: Sequence[str], full_name: str) -> bool:
     """Whether a text name's first name is not the one in ``full_name``, an athlete with the same surname.
 
     A bare surname does not contradict, nor do two forms of one first name ("Cam" / "Cameron", "ornell" / "Cornell",
-    "Mike" / "Michael"). Only the word before the shared surname is read, so a team code the capture kept in front is
-    passed over ("PnSt Robert Bolden" / "Rob Bolden"). A nickname contradicts: only the box can tell "Cadillac"
-    Williams from a teammate.
+    "Mike" / "Michael"). His first name anywhere before the surname is his ("Johnnie Lee Higgins" / "Johnnie Higgins");
+    else only the word next to the surname is read, so a team code the capture kept in front is passed over ("PnSt
+    Robert Bolden" / "Rob Bolden"). A nickname contradicts: only the box can tell "Cadillac" Williams from a teammate.
     """
     text, official = list(parts), full_name.split()
     while text and official and text[-1] == official[-1]:
         text.pop()
         official.pop()
+    if len(official) == 1 and official[0] in text:
+        return False
     return bool(text and official) and not any(_same_first_name(text[-1], word) for word in official)
 
 
@@ -147,13 +149,16 @@ def _official_counts(boxscore: dict | None) -> tuple[dict[tuple[int, str], int],
 
 
 def _counted_category(role: str, play: dict[str, Any]) -> str | None:
-    """The box category that counts this role on this play. College charges a sack to the passer's carries."""
+    """The box category that counts this role on this play. College charges a sack to the passer's carries, and a
+    fair catch is no return."""
     if role == "passer":
         if play.get("pass") is not True:
             return None
         return "rushing" if play.get("sack") is True else "passing"
     flag = {"rusher": "rush", "receiver": "completion"}.get(role)
     if flag and play.get(flag) is not True:
+        return None
+    if play.get({"punt_return": "punt_fair_catch", "kickoff_return": "kickoff_fair_catch"}.get(role, "")) is True:
         return None
     return _BOX_COUNTS[role][0] if role in _BOX_COUNTS else None
 
@@ -162,11 +167,39 @@ def _is_same_person(added: Counter, own: Counter, official: dict[str, int]) -> b
     """Whether the plays filed under a contradicting name are the box athlete's.
 
     ``added`` and ``own`` count those plays and the ones under his own name, per box category (``None`` for a play
-    the box does not count). They are his when they bring his totals closer to the official ones; with no counted
-    play (a kicker's kickoffs, a recovered fumble) there is nothing to overrule the name, even where the first initial
-    agrees: of the 63 such names in 2004-13 that another game settles, 28 are another athlete's.
+    the box does not count). They are his when they bring one of his totals closer to the official one; with no
+    counted play (a kicker's kickoffs, a recovered fumble) there is nothing to overrule the name.
     """
-    return sum(abs(n - own[c]) - abs(n - own[c] - added[c]) for c, n in official.items()) > 0
+    return any(abs(n - own[c] - added[c]) < abs(n - own[c]) for c, n in official.items())
+
+
+def _text_vouches(text: str, name: str, known: set[str], on_play: bool) -> bool:
+    """Whether a play's own text shows that ``name`` is what it calls the athlete known as ``known``.
+
+    Either ESPN's participants put him on the play (``on_play``) and the text has this name and not his own ("Greg
+    Howell run for 9 yds ... Greg Howell fumbled", participant Buddy Howell), or the capture stopped inside "OSU
+    BOLDEN, Silas".
+    """
+    if any(f" {name} {full.split()[0]} " in f" {text} " for full in known):
+        return True
+    return on_play and name in text and not any(full in text for full in known)
+
+
+def _matched_names(
+    play_df: pl.DataFrame, given: pl.DataFrame, role_map: Iterable[tuple[str, str, str]]
+) -> Iterator[tuple[int, str, str, str, int, bool, dict[str, Any]]]:
+    """``(row, id column, role, name, athlete id, from ESPN, play)`` for each role with a name and an id. An id in
+    ``given`` came from ESPN's participants."""
+    slots = [(n, i, re.sub(r"_player_name2?$", "", n)) for n, i, _ in role_map if {n, i} <= set(play_df.columns)]
+    facts = ("text", "pass", "sack", "rush", "completion", "punt_fair_catch", "kickoff_fair_catch")
+    cols = dict.fromkeys([*(c for c in facts if c in play_df.columns), *(c for n, i, _ in slots for c in (n, i))])
+    given_ids = given.select(i for i in dict.fromkeys(i for _, i, _ in slots) if i in given.columns).to_dicts()
+    for at, play in enumerate(play_df.select(*cols).to_dicts()):
+        espn = given_ids[at] if given_ids else {}
+        play["_espn_ids"] = {i for i in espn.values() if i is not None}
+        for name_col, id_col, role in slots:
+            if play[id_col] is not None and play[name_col]:
+                yield at, id_col, role, play[name_col], play[id_col], espn.get(id_col) is not None, play
 
 
 def _match_evidence(
@@ -177,26 +210,23 @@ def _match_evidence(
     norm: Callable[[Any], str],
 ) -> tuple[dict[int, Counter], dict[tuple[str, int], Counter], dict[tuple[str, int], list[tuple[int, str]]]]:
     """``(own, added, cells)``: each athlete's plays under his own name, the plays a contradicting name adds to him,
-    and the ``(row, id column)`` cells of those. An id in ``given`` came from ESPN, so it is always his own."""
-    slots = [(n, i, re.sub(r"_player_name2?$", "", n)) for n, i, _ in role_map if {n, i} <= set(play_df.columns)]
-    flags = [c for c in ("pass", "sack", "rush", "completion") if c in play_df.columns]
-    plays = play_df.select(*flags, *dict.fromkeys(c for n, i, _ in slots for c in (n, i))).to_dicts()
+    and the ``(row, id column)`` cells of those. A name some play's text vouches for is left out of the last two."""
     own: dict[int, Counter] = defaultdict(Counter)
     added: dict[tuple[str, int], Counter] = defaultdict(Counter)
     cells: dict[tuple[str, int], list[tuple[int, str]]] = defaultdict(list)
-    for name_col, id_col, role in slots:
-        from_espn = given[id_col].is_not_null().to_list() if id_col in given.columns else [False] * len(plays)
-        for at, play in enumerate(plays):
-            athlete_id, name = play[id_col], play[name_col]
-            if athlete_id is None or not name:
-                continue
-            category, parts, known = _counted_category(role, play), _name_parts(name, norm), names.get(athlete_id)
-            if from_espn[at] or not known or not all(_contradicts(parts, full) for full in known):
-                own[athlete_id][category] += 1
-                continue
-            pair = (" ".join(parts), athlete_id)
-            added[pair][category] += 1
-            cells[pair].append((at, id_col))
+    vouched = set()
+    for at, id_col, role, name, athlete_id, from_espn, play in _matched_names(play_df, given, role_map):
+        category, parts, known = _counted_category(role, play), _name_parts(name, norm), names.get(athlete_id)
+        if from_espn or not known or not all(_contradicts(parts, full) for full in known):
+            own[athlete_id][category] += 1
+            continue
+        pair = (" ".join(parts), athlete_id)
+        added[pair][category] += 1
+        cells[pair].append((at, id_col))
+        if _text_vouches(norm(play.get("text")), pair[0], known, athlete_id in play["_espn_ids"]):
+            vouched.add(pair)
+    for pair in vouched:
+        del added[pair], cells[pair]
     return own, added, cells
 
 
@@ -219,8 +249,9 @@ def _drop_contradicted_ids(
         norm: The normalizer ``records`` was built with.
 
     Returns:
-        ``play_df``, with the id (not the name) null where the text's first name contradicts the athlete's and
-        :func:`_is_same_person` does not find the plays in his official line.
+        ``play_df``, with the id (not the name) null where the text's first name contradicts the athlete's, no play's
+        text vouches for it (:func:`_text_vouches`) and the plays are not in his official line
+        (:func:`_is_same_person`).
     """
     names = defaultdict(set)
     for full_name, athlete_id, _ in records:
