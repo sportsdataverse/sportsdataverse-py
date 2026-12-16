@@ -108,9 +108,74 @@ Deprecated, removed in 0.4.0. League root.
 espn_cricket_league_root(league='8048')
 ```
 
+## espn_cricket_league_calendar
+
+Deprecated, removed in 0.4.0. The league's current-season calendar: the dates ESPN lists (game days by default) and its season types and weeks.
+
+:::warning[Deprecated]
+
+`espn_cricket_league_calendar` warns when called and is removed in 0.4.0. ESPN Core v2 serves no cricket: /v2/sports/cricket/leagues lists no leagues, and /v2/sports/cricket/leagues/8048 answers HTTP 400 "Invalid sport/league combination" for every route (checked 2026-12-03). Use the Site v2 cricket wrappers instead (espn_cricket_scoreboard, espn_cricket_summary, espn_cricket_standings, espn_cricket_news).
+
+:::
+
+**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/calendar/{calendar_type}`
+
+**Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/calendar/ondays](https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/calendar/ondays)
+
+| API Parameter | Python | Pattern | Required | Nullable | Description |
+|---|---|:---:|:---:|:---:|---|
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `8048` (required; no default). ESPN names cricket leagues by number (`'8048'`, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric `slug` (when that is empty, its `id`, which works the same). |
+| `calendar_type` | `calendar_type` |  |  | `Y` | ``ondays`` (days with games, the default), ``offdays``, or ESPN's ``whitelist`` / ``blacklist`` date lists. |
+
+### Returns {#espn_cricket_league_calendar-returns}
+
+**`return_parsed=True`** (default) — a dict of `polars.DataFrame`s: `dates` (one row per listed date) and `sections` (one row per week of each season type, with its label and date range; one row per season type where ESPN lists no weeks) (one table per documented key below); pass `return_as_pandas=True` for a dict of `pandas.DataFrame`s (same keys).
+
+**dates**
+
+| col_name | type | description |
+|---|---|---|
+| `date` | String | One listed date, as ESPN's ISO timestamp (e.g., "2026-10-03T07:00Z"). |
+| `calendar_type` | String | The calendar the dates come from ("ondays", "offdays", "blacklist" or "whitelist"). |
+| `start_date` | String | First day of the calendar's window (the current season). |
+| `end_date` | String | Last day of the calendar's window. |
+
+**sections**
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season of the calendar, read from the payload's season link (/seasons/<year>). |
+| `season_type` | Int64 | ESPN season type of the section (1 preseason, 2 regular season, 3 postseason, 4 off season, 5 the NBA's play-in). |
+| `section_label` | String | Name of the season type (e.g., "Regular Season"). |
+| `section_detail` | String | Date range of the season type as ESPN displays it (e.g., "Oct 20-Apr 11"); null where ESPN gives none. |
+| `section_start_date` | String | First day of the season type, as ESPN's ISO timestamp. |
+| `section_end_date` | String | Last day of the season type, as ESPN's ISO timestamp. |
+| `week` | Int64 | Week number within the season type; null for a season type without weeks. |
+| `week_label` | String | Name of the week (e.g., "Week 1", "Preseason Week 1"); null for a season type without weeks. |
+| `week_alternate_label` | String | ESPN's alternate name of the week; null for a season type without weeks. |
+| `week_detail` | String | Date range of the week as ESPN displays it (e.g., "Sep 6-15"). |
+| `week_start_date` | String | First day of the week, as ESPN's ISO timestamp. |
+| `week_end_date` | String | Last day of the week, as ESPN's ISO timestamp. |
+
+**`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
+
+### Raises {#espn_cricket_league_calendar-raises}
+
+| Exception | Description |
+|---|---|
+| `NoDataError` | The host answered 404 -- the requested resource does not exist. |
+| `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
+| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
+
+### Example {#espn_cricket_league_calendar-example}
+
+```python
+espn_cricket_league_calendar(league='8048')
+```
+
 ## espn_cricket_league_notes
 
-Deprecated, removed in 0.4.0. League notes.
+Deprecated, removed in 0.4.0. ESPN answers this league route with no notes.
 
 :::warning[Deprecated]
 
@@ -130,7 +195,7 @@ Deprecated, removed in 0.4.0. League notes.
 
 **`return_parsed=True`** (default) — the output of `parse_items`; pass `return_as_pandas=True` for a `pandas.DataFrame`.
 
-No returns table is published for this endpoint: no capture: the page holds zero items (count 0) in nba, nfl, mlb, nhl, wnba, cfb, mbb, wbb with the documented example arguments (2026-10-07).
+No returns table is published for this endpoint: deprecated: zero items in nba, wnba, mbb, wbb, nfl, cfb, mlb and nhl (2026-12-15 and 2026-10-07); no rows to capture.
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 

@@ -208,7 +208,7 @@ espn_cricket_summary(league='8048')
 
 ## espn_cricket_calendar
 
-Calendar.
+Deprecated, removed in 0.4.0. ESPN answers this league route with HTTP 404.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/cricket/8048/calendar`
 
@@ -222,7 +222,7 @@ Calendar.
 
 **`return_parsed=True`** (default) — the output of `parse_items`; pass `return_as_pandas=True` for a `pandas.DataFrame`.
 
-No returns table is published for this endpoint: no capture: 404 in nba, nfl, mlb, nhl, wnba, cfb, mbb, wbb with the documented example arguments (2026-10-07).
+No returns table is published for this endpoint: deprecated (replaced by league_calendar): Site v2 calendar answers HTTP 404 in nba, wnba, mbb, wbb, nfl, cfb, mlb and nhl (2026-12-15).
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -537,7 +537,7 @@ espn_cricket_draft(league='8048', season=2024)
 
 ## espn_cricket_player_info
 
-Athlete info.
+Deprecated, removed in 0.4.0. ESPN answers this athlete route with HTTP 404.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/cricket/8048/athletes/{athlete_id}`
 
@@ -552,7 +552,7 @@ Athlete info.
 
 **`return_parsed=True`** (default) — the output of `parse_single_entity`; pass `return_as_pandas=True` for a `pandas.DataFrame`.
 
-No returns table is published for this endpoint: no capture: 404 in nba, nfl, mlb, nhl, wnba, cfb, mbb, wbb with the documented example arguments (2026-10-07).
+No returns table is published for this endpoint: deprecated (replaced by athlete_core): Site v2 athlete route answers HTTP 404 for active athletes in nba, wnba, mbb, wbb, nfl, cfb, mlb and nhl (2026-12-15); no capture is possible.
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -568,41 +568,6 @@ No returns table is published for this endpoint: no capture: 404 in nba, nfl, ml
 
 ```python
 espn_cricket_player_info(league='8048', athlete_id='4239')
-```
-
-## espn_cricket_player_bio
-
-Athlete bio.
-
-**Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/cricket/8048/athletes/{athlete_id}/bio`
-
-**Valid URL:** [https://site.api.espn.com/apis/site/v2/sports/cricket/8048/athletes/4239/bio](https://site.api.espn.com/apis/site/v2/sports/cricket/8048/athletes/4239/bio)
-
-| API Parameter | Python | Pattern | Required | Nullable | Description |
-|---|---|:---:|:---:|:---:|---|
-| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `8048` (required; no default). ESPN names cricket leagues by number (`'8048'`, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric `slug` (when that is empty, its `id`, which works the same). |
-| `athlete_id` | `athlete_id` |  | `Y` |  | athlete_id path parameter. |
-
-### Returns {#espn_cricket_player_bio-returns}
-
-**`return_parsed=True`** (default) — the output of `parse_single_entity`; pass `return_as_pandas=True` for a `pandas.DataFrame`.
-
-No returns table is published for this endpoint: no capture: 404 in nba, nfl, mlb, nhl, wnba, cfb, mbb, wbb with the documented example arguments (2026-10-07).
-
-**`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
-
-### Raises {#espn_cricket_player_bio-raises}
-
-| Exception | Description |
-|---|---|
-| `NoDataError` | The host answered 404 -- the requested resource does not exist. |
-| `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
-| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
-
-### Example {#espn_cricket_player_bio-example}
-
-```python
-espn_cricket_player_bio(league='8048', athlete_id='4239')
 ```
 
 ## espn_cricket_player_news

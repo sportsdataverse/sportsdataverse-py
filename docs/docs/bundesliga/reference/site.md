@@ -7,7 +7,7 @@ toc_max_heading_level: 2
 ---
 # Bundesliga — ESPN site API (v2)
 
-`sportsdataverse.soccer.bundesliga` — 24 endpoints.
+`sportsdataverse.soccer.bundesliga` — 23 endpoints.
 
 ## Team
 
@@ -31,14 +31,13 @@ toc_max_heading_level: 2
 |---|---|
 | [espn_bundesliga_scoreboard](site/other.md#espn_bundesliga_scoreboard) | Scoreboard. |
 | [espn_bundesliga_summary](site/other.md#espn_bundesliga_summary) | Summary. |
-| [espn_bundesliga_calendar](site/other.md#espn_bundesliga_calendar) | Calendar. |
+| [espn_bundesliga_calendar](site/other.md#espn_bundesliga_calendar) | Deprecated, removed in 0.4.0; use `espn_bundesliga_league_calendar` instead. ESPN answers this league route with HTTP 404. |
 | [espn_bundesliga_news](site/other.md#espn_bundesliga_news) | News. |
 | [espn_bundesliga_injuries](site/other.md#espn_bundesliga_injuries) | Injuries. |
 | [espn_bundesliga_transactions](site/other.md#espn_bundesliga_transactions) | Transactions. |
 | [espn_bundesliga_conferences](site/other.md#espn_bundesliga_conferences) | Conferences. |
 | [espn_bundesliga_statistics_league](site/other.md#espn_bundesliga_statistics_league) | Statistics league. |
 | [espn_bundesliga_draft](site/other.md#espn_bundesliga_draft) | Draft. |
-| [espn_bundesliga_player_info](site/other.md#espn_bundesliga_player_info) | Athlete info. |
-| [espn_bundesliga_player_bio](site/other.md#espn_bundesliga_player_bio) | Athlete bio. |
+| [espn_bundesliga_player_info](site/other.md#espn_bundesliga_player_info) | Deprecated, removed in 0.4.0; use `espn_bundesliga_player_core` instead. ESPN answers this athlete route with HTTP 404. |
 | [espn_bundesliga_player_news](site/other.md#espn_bundesliga_player_news) | Deprecated, removed in 0.4.0; use `espn_bundesliga_player_overview` instead. ESPN answers this athlete route with no news of the athlete. The overview's parsed … |
 | [espn_bundesliga_standings](site/other.md#espn_bundesliga_standings) | Standings. |

@@ -7,7 +7,7 @@ toc_max_heading_level: 2
 ---
 # LaLiga — ESPN site API (v2)
 
-`sportsdataverse.soccer.laliga` — 24 endpoints.
+`sportsdataverse.soccer.laliga` — 23 endpoints.
 
 ## Team
 
@@ -31,14 +31,13 @@ toc_max_heading_level: 2
 |---|---|
 | [espn_laliga_scoreboard](site/other.md#espn_laliga_scoreboard) | Scoreboard. |
 | [espn_laliga_summary](site/other.md#espn_laliga_summary) | Summary. |
-| [espn_laliga_calendar](site/other.md#espn_laliga_calendar) | Calendar. |
+| [espn_laliga_calendar](site/other.md#espn_laliga_calendar) | Deprecated, removed in 0.4.0; use `espn_laliga_league_calendar` instead. ESPN answers this league route with HTTP 404. |
 | [espn_laliga_news](site/other.md#espn_laliga_news) | News. |
 | [espn_laliga_injuries](site/other.md#espn_laliga_injuries) | Injuries. |
 | [espn_laliga_transactions](site/other.md#espn_laliga_transactions) | Transactions. |
 | [espn_laliga_conferences](site/other.md#espn_laliga_conferences) | Conferences. |
 | [espn_laliga_statistics_league](site/other.md#espn_laliga_statistics_league) | Statistics league. |
 | [espn_laliga_draft](site/other.md#espn_laliga_draft) | Draft. |
-| [espn_laliga_player_info](site/other.md#espn_laliga_player_info) | Athlete info. |
-| [espn_laliga_player_bio](site/other.md#espn_laliga_player_bio) | Athlete bio. |
+| [espn_laliga_player_info](site/other.md#espn_laliga_player_info) | Deprecated, removed in 0.4.0; use `espn_laliga_player_core` instead. ESPN answers this athlete route with HTTP 404. |
 | [espn_laliga_player_news](site/other.md#espn_laliga_player_news) | Deprecated, removed in 0.4.0; use `espn_laliga_player_overview` instead. ESPN answers this athlete route with no news of the athlete. The overview's parsed … |
 | [espn_laliga_standings](site/other.md#espn_laliga_standings) | Standings. |

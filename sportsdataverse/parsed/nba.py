@@ -66,6 +66,7 @@ from sportsdataverse.nba import espn_nba_games as _raw_espn_nba_games
 from sportsdataverse.nba import espn_nba_injuries as _raw_espn_nba_injuries
 from sportsdataverse.nba import espn_nba_leaders as _raw_espn_nba_leaders
 from sportsdataverse.nba import espn_nba_leaders_core as _raw_espn_nba_leaders_core
+from sportsdataverse.nba import espn_nba_league_calendar as _raw_espn_nba_league_calendar
 from sportsdataverse.nba import espn_nba_league_notes as _raw_espn_nba_league_notes
 from sportsdataverse.nba import espn_nba_league_root as _raw_espn_nba_league_root
 from sportsdataverse.nba import espn_nba_news as _raw_espn_nba_news
@@ -96,6 +97,7 @@ from sportsdataverse.nba import espn_nba_season_awards as _raw_espn_nba_season_a
 from sportsdataverse.nba import espn_nba_season_coaches as _raw_espn_nba_season_coaches
 from sportsdataverse.nba import espn_nba_season_draft as _raw_espn_nba_season_draft
 from sportsdataverse.nba import espn_nba_season_draft_round_picks as _raw_espn_nba_season_draft_round_picks
+from sportsdataverse.nba import espn_nba_season_draft_rounds as _raw_espn_nba_season_draft_rounds
 from sportsdataverse.nba import espn_nba_season_freeagents as _raw_espn_nba_season_freeagents
 from sportsdataverse.nba import espn_nba_season_futures as _raw_espn_nba_season_futures
 from sportsdataverse.nba import espn_nba_season_group as _raw_espn_nba_season_group
@@ -660,6 +662,7 @@ __all__ = [
     "espn_nba_injuries",
     "espn_nba_leaders",
     "espn_nba_leaders_core",
+    "espn_nba_league_calendar",
     "espn_nba_league_notes",
     "espn_nba_league_root",
     "espn_nba_news",
@@ -693,6 +696,7 @@ __all__ = [
     "espn_nba_season_coaches",
     "espn_nba_season_draft",
     "espn_nba_season_draft_round_picks",
+    "espn_nba_season_draft_rounds",
     "espn_nba_season_freeagents",
     "espn_nba_season_futures",
     "espn_nba_season_group",
@@ -1698,6 +1702,20 @@ def espn_nba_leaders_core(*args, **kwargs):
     return _raw_espn_nba_leaders_core(*args, **kwargs)
 
 
+def espn_nba_league_calendar(*args, **kwargs):
+    """``return_parsed=True`` by default (parsed.* mirror of ``nba.espn_nba_league_calendar``).
+
+    .. deprecated:: 0.0.54
+       Import :func:`sportsdataverse.nba.espn_nba_league_calendar` directly instead;
+       that function now returns a parsed DataFrame by default.
+
+    Pass ``return_parsed=False`` for the raw ``Dict``. See
+    :func:`sportsdataverse.nba.espn_nba_league_calendar` for full documentation.
+    """
+    kwargs.setdefault("return_parsed", True)
+    return _raw_espn_nba_league_calendar(*args, **kwargs)
+
+
 def espn_nba_league_notes(*args, **kwargs):
     """``return_parsed=True`` by default (parsed.* mirror of ``nba.espn_nba_league_notes``).
 
@@ -2116,6 +2134,20 @@ def espn_nba_season_draft_round_picks(*args, **kwargs):
     """
     kwargs.setdefault("return_parsed", True)
     return _raw_espn_nba_season_draft_round_picks(*args, **kwargs)
+
+
+def espn_nba_season_draft_rounds(*args, **kwargs):
+    """``return_parsed=True`` by default (parsed.* mirror of ``nba.espn_nba_season_draft_rounds``).
+
+    .. deprecated:: 0.0.54
+       Import :func:`sportsdataverse.nba.espn_nba_season_draft_rounds` directly instead;
+       that function now returns a parsed DataFrame by default.
+
+    Pass ``return_parsed=False`` for the raw ``Dict``. See
+    :func:`sportsdataverse.nba.espn_nba_season_draft_rounds` for full documentation.
+    """
+    kwargs.setdefault("return_parsed", True)
+    return _raw_espn_nba_season_draft_rounds(*args, **kwargs)
 
 
 def espn_nba_season_freeagents(*args, **kwargs):

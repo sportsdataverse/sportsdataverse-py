@@ -1,0 +1,342 @@
+{
+ "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/calendar/ondays?lang=en&region=us",
+ "endDate": "2027-02-16T07:59Z",
+ "eventDate": {
+  "dates": [
+   "2026-08-06T07:00Z",
+   "2026-08-13T07:00Z",
+   "2026-08-14T07:00Z",
+   "2026-08-15T07:00Z",
+   "2026-08-20T07:00Z",
+   "2026-08-21T07:00Z",
+   "2026-08-22T07:00Z",
+   "2026-08-23T07:00Z",
+   "2026-08-27T07:00Z",
+   "2026-08-28T07:00Z",
+   "2026-08-29T07:00Z",
+   "2026-09-09T07:00Z",
+   "2026-09-10T07:00Z",
+   "2026-09-13T07:00Z",
+   "2026-09-14T07:00Z",
+   "2026-09-17T07:00Z",
+   "2026-09-20T07:00Z",
+   "2026-09-21T07:00Z",
+   "2026-09-24T07:00Z",
+   "2026-09-27T07:00Z",
+   "2026-09-28T07:00Z",
+   "2026-10-01T07:00Z",
+   "2026-10-04T07:00Z",
+   "2026-10-05T07:00Z",
+   "2026-10-08T07:00Z",
+   "2026-10-11T07:00Z",
+   "2026-10-12T07:00Z",
+   "2026-10-15T07:00Z",
+   "2026-10-18T07:00Z",
+   "2026-10-19T07:00Z",
+   "2026-10-22T07:00Z",
+   "2026-10-25T07:00Z",
+   "2026-10-26T07:00Z",
+   "2026-10-29T07:00Z",
+   "2026-11-01T07:00Z",
+   "2026-11-02T08:00Z",
+   "2026-11-05T08:00Z",
+   "2026-11-08T08:00Z",
+   "2026-11-09T08:00Z",
+   "2026-11-12T08:00Z",
+   "2026-11-15T08:00Z",
+   "2026-11-16T08:00Z",
+   "2026-11-19T08:00Z",
+   "2026-11-22T08:00Z",
+   "2026-11-23T08:00Z",
+   "2026-11-25T08:00Z",
+   "2026-11-26T08:00Z",
+   "2026-11-27T08:00Z",
+   "2026-11-29T08:00Z",
+   "2026-11-30T08:00Z",
+   "2026-12-03T08:00Z",
+   "2026-12-06T08:00Z",
+   "2026-12-07T08:00Z",
+   "2026-12-10T08:00Z",
+   "2026-12-13T08:00Z",
+   "2026-12-14T08:00Z",
+   "2026-12-17T08:00Z",
+   "2026-12-19T08:00Z",
+   "2026-12-20T08:00Z",
+   "2026-12-21T08:00Z",
+   "2026-12-24T08:00Z",
+   "2026-12-25T08:00Z",
+   "2026-12-26T08:00Z",
+   "2026-12-27T08:00Z",
+   "2026-12-28T08:00Z",
+   "2026-12-31T08:00Z",
+   "2027-01-03T08:00Z",
+   "2027-01-04T08:00Z",
+   "2027-01-10T08:00Z",
+   "2027-01-16T08:00Z",
+   "2027-01-17T08:00Z",
+   "2027-01-18T08:00Z",
+   "2027-01-23T08:00Z",
+   "2027-01-24T08:00Z",
+   "2027-01-31T08:00Z",
+   "2027-02-14T08:00Z"
+  ],
+  "type": "ondays"
+ },
+ "season": {
+  "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026?lang=en&region=us"
+ },
+ "sections": [
+  {
+   "endDate": "2026-09-06T06:59Z",
+   "entries": [
+    {
+     "alternateLabel": "Hall of Fame Weekend",
+     "detail": "Aug 6-12",
+     "endDate": "2026-08-13T06:59Z",
+     "label": "Hall of Fame Weekend",
+     "startDate": "2026-08-06T07:00Z",
+     "value": "1"
+    },
+    {
+     "alternateLabel": "Preseason Week 1",
+     "detail": "Aug 13-19",
+     "endDate": "2026-08-20T06:59Z",
+     "label": "Preseason Week 1",
+     "startDate": "2026-08-13T07:00Z",
+     "value": "2"
+    },
+    {
+     "alternateLabel": "Preseason Week 2",
+     "detail": "Aug 20-26",
+     "endDate": "2026-08-27T06:59Z",
+     "label": "Preseason Week 2",
+     "startDate": "2026-08-20T07:00Z",
+     "value": "3"
+    },
+    {
+     "alternateLabel": "Preseason Week 3",
+     "detail": "Aug 27-Sep 5",
+     "endDate": "2026-09-06T06:59Z",
+     "label": "Preseason Week 3",
+     "startDate": "2026-08-27T07:00Z",
+     "value": "4"
+    }
+   ],
+   "label": "Preseason",
+   "seasonType": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/types/1?lang=en&region=us"
+   },
+   "startDate": "2026-08-06T07:00Z",
+   "value": "1"
+  },
+  {
+   "endDate": "2027-01-13T07:59Z",
+   "entries": [
+    {
+     "alternateLabel": "Week 1",
+     "detail": "Sep 6-15",
+     "endDate": "2026-09-16T06:59Z",
+     "label": "Week 1",
+     "startDate": "2026-09-06T07:00Z",
+     "value": "1"
+    },
+    {
+     "alternateLabel": "Week 2",
+     "detail": "Sep 16-22",
+     "endDate": "2026-09-23T06:59Z",
+     "label": "Week 2",
+     "startDate": "2026-09-16T07:00Z",
+     "value": "2"
+    },
+    {
+     "alternateLabel": "Week 3",
+     "detail": "Sep 23-29",
+     "endDate": "2026-09-30T06:59Z",
+     "label": "Week 3",
+     "startDate": "2026-09-23T07:00Z",
+     "value": "3"
+    },
+    {
+     "alternateLabel": "Week 4",
+     "detail": "Sep 30-Oct 6",
+     "endDate": "2026-10-07T06:59Z",
+     "label": "Week 4",
+     "startDate": "2026-09-30T07:00Z",
+     "value": "4"
+    },
+    {
+     "alternateLabel": "Week 5",
+     "detail": "Oct 7-13",
+     "endDate": "2026-10-14T06:59Z",
+     "label": "Week 5",
+     "startDate": "2026-10-07T07:00Z",
+     "value": "5"
+    },
+    {
+     "alternateLabel": "Week 6",
+     "detail": "Oct 14-20",
+     "endDate": "2026-10-21T06:59Z",
+     "label": "Week 6",
+     "startDate": "2026-10-14T07:00Z",
+     "value": "6"
+    },
+    {
+     "alternateLabel": "Week 7",
+     "detail": "Oct 21-27",
+     "endDate": "2026-10-28T06:59Z",
+     "label": "Week 7",
+     "startDate": "2026-10-21T07:00Z",
+     "value": "7"
+    },
+    {
+     "alternateLabel": "Week 8",
+     "detail": "Oct 28-Nov 3",
+     "endDate": "2026-11-04T07:59Z",
+     "label": "Week 8",
+     "startDate": "2026-10-28T07:00Z",
+     "value": "8"
+    },
+    {
+     "alternateLabel": "Week 9",
+     "detail": "Nov 4-10",
+     "endDate": "2026-11-11T07:59Z",
+     "label": "Week 9",
+     "startDate": "2026-11-04T08:00Z",
+     "value": "9"
+    },
+    {
+     "alternateLabel": "Week 10",
+     "detail": "Nov 11-17",
+     "endDate": "2026-11-18T07:59Z",
+     "label": "Week 10",
+     "startDate": "2026-11-11T08:00Z",
+     "value": "10"
+    },
+    {
+     "alternateLabel": "Week 11",
+     "detail": "Nov 18-24",
+     "endDate": "2026-11-25T07:59Z",
+     "label": "Week 11",
+     "startDate": "2026-11-18T08:00Z",
+     "value": "11"
+    },
+    {
+     "alternateLabel": "Week 12",
+     "detail": "Nov 25-Dec 1",
+     "endDate": "2026-12-02T07:59Z",
+     "label": "Week 12",
+     "startDate": "2026-11-25T08:00Z",
+     "value": "12"
+    },
+    {
+     "alternateLabel": "Week 13",
+     "detail": "Dec 2-8",
+     "endDate": "2026-12-09T07:59Z",
+     "label": "Week 13",
+     "startDate": "2026-12-02T08:00Z",
+     "value": "13"
+    },
+    {
+     "alternateLabel": "Week 14",
+     "detail": "Dec 9-15",
+     "endDate": "2026-12-16T07:59Z",
+     "label": "Week 14",
+     "startDate": "2026-12-09T08:00Z",
+     "value": "14"
+    },
+    {
+     "alternateLabel": "Week 15",
+     "detail": "Dec 16-22",
+     "endDate": "2026-12-23T07:59Z",
+     "label": "Week 15",
+     "startDate": "2026-12-16T08:00Z",
+     "value": "15"
+    },
+    {
+     "alternateLabel": "Week 16",
+     "detail": "Dec 23-29",
+     "endDate": "2026-12-30T07:59Z",
+     "label": "Week 16",
+     "startDate": "2026-12-23T08:00Z",
+     "value": "16"
+    },
+    {
+     "alternateLabel": "Week 17",
+     "detail": "Dec 30-Jan 5",
+     "endDate": "2027-01-06T07:59Z",
+     "label": "Week 17",
+     "startDate": "2026-12-30T08:00Z",
+     "value": "17"
+    },
+    {
+     "alternateLabel": "Week 18",
+     "detail": "Jan 6-12",
+     "endDate": "2027-01-13T07:59Z",
+     "label": "Week 18",
+     "startDate": "2027-01-06T08:00Z",
+     "value": "18"
+    }
+   ],
+   "label": "Regular Season",
+   "seasonType": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/types/2?lang=en&region=us"
+   },
+   "startDate": "2026-09-06T07:00Z",
+   "value": "2"
+  },
+  {
+   "endDate": "2027-02-16T07:59Z",
+   "entries": [
+    {
+     "alternateLabel": "Wild Card",
+     "detail": "Jan 13-19",
+     "endDate": "2027-01-20T07:59Z",
+     "label": "Wild Card",
+     "startDate": "2027-01-13T08:00Z",
+     "value": "1"
+    },
+    {
+     "alternateLabel": "Divisional Round",
+     "detail": "Jan 20-26",
+     "endDate": "2027-01-27T07:59Z",
+     "label": "Divisional Round",
+     "startDate": "2027-01-20T08:00Z",
+     "value": "2"
+    },
+    {
+     "alternateLabel": "Conference Championship",
+     "detail": "Jan 27-Feb 2",
+     "endDate": "2027-02-03T07:59Z",
+     "label": "Conference Championships",
+     "startDate": "2027-01-27T08:00Z",
+     "value": "3"
+    },
+    {
+     "alternateLabel": "Super Bowl",
+     "detail": "Feb 3-15",
+     "endDate": "2027-02-16T07:59Z",
+     "label": "Super Bowl",
+     "startDate": "2027-02-03T08:00Z",
+     "value": "4"
+    }
+   ],
+   "label": "Postseason",
+   "seasonType": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/types/3?lang=en&region=us"
+   },
+   "startDate": "2027-01-13T08:00Z",
+   "value": "3"
+  },
+  {
+   "endDate": "2027-08-01T06:59Z",
+   "label": "Off Season",
+   "seasonType": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/types/4?lang=en&region=us"
+   },
+   "startDate": "2027-02-16T08:00Z",
+   "value": "4"
+  }
+ ],
+ "startDate": "2026-08-06T07:00Z",
+ "type": "list"
+}

@@ -330,7 +330,7 @@ espn_soccer_summary(league='eng.1')
 
 ## espn_soccer_calendar
 
-Calendar.
+Deprecated, removed in 0.4.0; use `espn_soccer_league_calendar` instead. ESPN answers this league route with HTTP 404.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/calendar`
 
@@ -344,7 +344,7 @@ Calendar.
 
 **`return_parsed=True`** (default) — the output of `parse_items`; pass `return_as_pandas=True` for a `pandas.DataFrame`.
 
-No returns table is published for this endpoint: no capture: 404 in nba, nfl, mlb, nhl, wnba, cfb, mbb, wbb with the documented example arguments (2026-10-07).
+No returns table is published for this endpoint: deprecated (replaced by league_calendar): Site v2 calendar answers HTTP 404 in nba, wnba, mbb, wbb, nfl, cfb, mlb and nhl (2026-12-15).
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -361,6 +361,10 @@ No returns table is published for this endpoint: no capture: 404 in nba, nfl, ml
 ```python
 espn_soccer_calendar(league='eng.1')
 ```
+
+### See Also {#espn_soccer_calendar-see-also}
+
+- [`espn_soccer_league_calendar`](../core/league.md#espn_soccer_league_calendar) — its replacement; this wrapper is deprecated.
 
 ## espn_soccer_news
 
@@ -663,7 +667,7 @@ espn_soccer_draft(league='eng.1', season=2024)
 
 ## espn_soccer_player_info
 
-Athlete info.
+Deprecated, removed in 0.4.0; use `espn_soccer_player_core` instead. ESPN answers this athlete route with HTTP 404.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/athletes/{athlete_id}`
 
@@ -678,7 +682,7 @@ Athlete info.
 
 **`return_parsed=True`** (default) — the output of `parse_single_entity`; pass `return_as_pandas=True` for a `pandas.DataFrame`.
 
-No returns table is published for this endpoint: no capture: 404 in nba, nfl, mlb, nhl, wnba, cfb, mbb, wbb with the documented example arguments (2026-10-07).
+No returns table is published for this endpoint: deprecated (replaced by athlete_core): Site v2 athlete route answers HTTP 404 for active athletes in nba, wnba, mbb, wbb, nfl, cfb, mlb and nhl (2026-12-15); no capture is possible.
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -696,40 +700,9 @@ No returns table is published for this endpoint: no capture: 404 in nba, nfl, ml
 espn_soccer_player_info(league='eng.1', athlete_id='4239')
 ```
 
-## espn_soccer_player_bio
+### See Also {#espn_soccer_player_info-see-also}
 
-Athlete bio.
-
-**Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/athletes/{athlete_id}/bio`
-
-**Valid URL:** [https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/athletes/4239/bio](https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/athletes/4239/bio)
-
-| API Parameter | Python | Pattern | Required | Nullable | Description |
-|---|---|:---:|:---:|:---:|---|
-| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `eng.1` (required; no default). ESPN lists every slug (`eng.1`, `esp.1`, `uefa.champions`, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after `/leagues/` in each item's `$ref`. |
-| `athlete_id` | `athlete_id` |  | `Y` |  | athlete_id path parameter. |
-
-### Returns {#espn_soccer_player_bio-returns}
-
-**`return_parsed=True`** (default) — the output of `parse_single_entity`; pass `return_as_pandas=True` for a `pandas.DataFrame`.
-
-No returns table is published for this endpoint: no capture: 404 in nba, nfl, mlb, nhl, wnba, cfb, mbb, wbb with the documented example arguments (2026-10-07).
-
-**`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
-
-### Raises {#espn_soccer_player_bio-raises}
-
-| Exception | Description |
-|---|---|
-| `NoDataError` | The host answered 404 -- the requested resource does not exist. |
-| `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
-| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
-
-### Example {#espn_soccer_player_bio-example}
-
-```python
-espn_soccer_player_bio(league='eng.1', athlete_id='4239')
-```
+- [`espn_soccer_player_core`](../core/player.md#espn_soccer_player_core) — its replacement; this wrapper is deprecated.
 
 ## espn_soccer_player_news
 

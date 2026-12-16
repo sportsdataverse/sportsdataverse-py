@@ -7,7 +7,7 @@ toc_max_heading_level: 2
 ---
 # NBA Summer League (California) — ESPN site API (v2)
 
-`sportsdataverse.basketball.nbasl_ca` — 24 endpoints.
+`sportsdataverse.basketball.nbasl_ca` — 23 endpoints.
 
 ## Team
 
@@ -31,14 +31,13 @@ toc_max_heading_level: 2
 |---|---|
 | [espn_nbasl_ca_scoreboard](site/other.md#espn_nbasl_ca_scoreboard) | Scoreboard. |
 | [espn_nbasl_ca_summary](site/other.md#espn_nbasl_ca_summary) | Summary. |
-| [espn_nbasl_ca_calendar](site/other.md#espn_nbasl_ca_calendar) | Calendar. |
+| [espn_nbasl_ca_calendar](site/other.md#espn_nbasl_ca_calendar) | Deprecated, removed in 0.4.0; use `espn_nbasl_ca_league_calendar` instead. ESPN answers this league route with HTTP 404. |
 | [espn_nbasl_ca_news](site/other.md#espn_nbasl_ca_news) | News. |
 | [espn_nbasl_ca_injuries](site/other.md#espn_nbasl_ca_injuries) | Injuries. |
 | [espn_nbasl_ca_transactions](site/other.md#espn_nbasl_ca_transactions) | Transactions. |
 | [espn_nbasl_ca_conferences](site/other.md#espn_nbasl_ca_conferences) | Conferences. |
 | [espn_nbasl_ca_statistics_league](site/other.md#espn_nbasl_ca_statistics_league) | Statistics league. |
 | [espn_nbasl_ca_draft](site/other.md#espn_nbasl_ca_draft) | Draft. |
-| [espn_nbasl_ca_player_info](site/other.md#espn_nbasl_ca_player_info) | Athlete info. |
-| [espn_nbasl_ca_player_bio](site/other.md#espn_nbasl_ca_player_bio) | Athlete bio. |
+| [espn_nbasl_ca_player_info](site/other.md#espn_nbasl_ca_player_info) | Deprecated, removed in 0.4.0; use `espn_nbasl_ca_player_core` instead. ESPN answers this athlete route with HTTP 404. |
 | [espn_nbasl_ca_player_news](site/other.md#espn_nbasl_ca_player_news) | Deprecated, removed in 0.4.0; use `espn_nbasl_ca_player_overview` instead. ESPN answers this athlete route with no news of the athlete. The overview's parsed … |
 | [espn_nbasl_ca_standings](site/other.md#espn_nbasl_ca_standings) | Standings. |

@@ -516,7 +516,9 @@ def _compare_level(
             acc["emptied"][(where + key, "/".join(sorted(types)))].append(gid)
     if base_n >= MIN_REQUIRED_FILES:
         for key, b in base.items():
-            if b[required_field] >= 1.0 and key not in always_seen:
+            # In a list section a key can be required of every element ("always"), or only of the list:
+            # some element carried it in every baseline file ("present"), as plays carry `details`.
+            if (b[required_field] >= 1.0 and key not in always_seen) or (b["present"] >= 1.0 and key not in types_seen):
                 acc["missing key"][(where + key,)].append(gid)
 
 
@@ -525,8 +527,9 @@ def check_schema_drift(
 ) -> list[Finding]:
     """Sampled key/type signatures against the committed baseline.
 
-    A required key (one the baseline saw in every file, and for a list section
-    in every element) that is missing, or a non-null value of a type the
+    A required key that is missing (one the baseline saw in every file; in a list
+    section, missing from any element when every element carried it, or from the
+    whole list when only some did), or a non-null value of a type the
     baseline never saw for that key, is an ERROR when it persists: it shows up in
     at least half of the newest ``sample_newest`` sampled captures, which is what
     an upstream API or scraper change looks like, since it hits every capture

@@ -222,11 +222,15 @@ def test_cfb_predict_games_neutral_row_drops_hfa() -> None:
     assert neutral["exp_margin"][0] == pytest.approx(_C.net_points_scale * (0.30 - (-0.20)))
 
 
-def test_cfb_predict_games_dtype_mismatch_raises() -> None:
-    """A join-key dtype mismatch trips the guard instead of silently missing."""
+def test_cfb_predict_games_aligns_integer_ids_and_refuses_unsafe_dtypes() -> None:
+    """An integer id is cast to the text ratings id at the boundary; a dtype with no safe route raises."""
     games = _schedule_frame().with_columns(pl.col("home_team_id").cast(pl.Int64))
-    with pytest.raises(AssertionError):
-        cfb_predict_games(games, _ratings_frame())
+    aligned = cfb_predict_games(games, _ratings_frame())
+    assert aligned.schema["home_team_id"] == pl.Utf8
+    assert aligned.equals(cfb_predict_games(_schedule_frame(), _ratings_frame()))
+    dated = _schedule_frame().with_columns(pl.lit(None, dtype=pl.Date).alias("home_team_id"))
+    with pytest.raises(ValueError, match="dtype mismatch"):
+        cfb_predict_games(dated, _ratings_frame())
 
 
 def test_cfb_predict_games_return_as_pandas() -> None:

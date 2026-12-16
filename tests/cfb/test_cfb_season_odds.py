@@ -211,6 +211,15 @@ def test_season_odds_return_as_pandas(monkeypatch: pytest.MonkeyPatch) -> None:
     assert list(out.columns)[:2] == ["season", "team_id"]
 
 
+def test_float_schedule_ids_key_the_engine_like_integers(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A float home_id / away_id (a null-filled concat) keys the engine as "1", never "1.0"."""
+    _patch(monkeypatch)
+    ints = cfb_season_odds(2023, n_sims=200, playoff_seeds=4, seed=3)
+    floats = _fake_schedule().with_columns(pl.col("home_id", "away_id").cast(pl.Float64))
+    monkeypatch.setattr(_mod, "load_cfb_schedule", lambda *a, **k: floats)
+    assert cfb_season_odds(2023, n_sims=200, playoff_seeds=4, seed=3).equals(ints)
+
+
 def test_season_odds_rejects_multiple_seasons() -> None:
     """Multiple seasons raise ValueError -- the cfb_simulations engine is
     single-season and would otherwise mix weeks across seasons."""
