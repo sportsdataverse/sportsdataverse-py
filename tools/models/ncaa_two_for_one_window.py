@@ -36,9 +36,10 @@ Result: the NBA rule does not transfer to college. The clocks are good enough an
 men's 30-second clock, 34-35 for the women's, 41 for the men's 35; the 20-second reset did not move it), but no
 1-second bin of any regime reaches ``EXCESS_MIN``, where the NBA's peaks above 0.25, so the rule gives no window and
 the library has no college flag. That is not "college teams never do it": against the nearer baseline the men's
-hurry since 2019-20 is 0.039 and scattered seconds pass 0.05 (``excess_near``), it is growing, and two men's teams
-(St. Thomas, Bellarmine) stand out after correcting for 357 teams. Nor is the rule a clean line between leagues:
-on its own data the WNBA, which uses the NBA's window, gets only (41, 42], so its flag rests on weaker evidence.
+hurry since 2019-20 is 0.039, with every second from 45 to 52 between 0.040 and 0.054 (``excess_near``), it is
+growing, and two men's teams (St. Thomas, Bellarmine) stand out after correcting for 357 teams. Nor is the rule a
+clean line between leagues: on its own data the WNBA, which uses the NBA's window, gets only (41, 42], so its flag
+rests on weaker evidence.
 """
 
 from __future__ import annotations
@@ -87,11 +88,12 @@ def possessions(pbp: pl.DataFrame) -> pl.DataFrame:
     The clocks follow ``add_two_for_one_flags``: the change clock is the previous possession's last event,
     or a period's first possession's own first event.
     """
-    shot = (
-        pl.col("event_result").is_in(["made", "missed"])
-        & (pl.col("event_type") != "Free Throw")
-        & (pl.col("event_team") == pl.col("poss_team"))
-    )
+    shot = pl.col("event_result").is_in(["made", "missed"]) & (pl.col("event_type") != "Free Throw")
+    # the parse gives the possession to the shooter's team: true of every shot of 2010-11 to 2025-26
+    has_ball = pl.col("event_team").eq_missing(pl.col("poss_team"))
+    other = pbp.filter(shot & pl.col("poss_team").is_not_null() & ~has_ball).height
+    if other:
+        raise ValueError(f"{other} shots are by a team that does not have the possession")
     d1 = pl.all_horizontal(
         pl.col(c).cast(pl.Utf8).fill_null("").str.len_chars() > 0 for c in ("home_espn_team_id", "away_espn_team_id")
     )

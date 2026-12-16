@@ -12,6 +12,7 @@ from __future__ import annotations
 import sys
 from bisect import bisect_right
 from collections import defaultdict
+from collections.abc import Callable
 from math import ceil, floor, sqrt
 from pathlib import Path
 from types import ModuleType
@@ -26,7 +27,7 @@ from sportsdataverse.nba.nba_possession_flags import add_possession_flags, add_t
 ROOT = Path(__file__).resolve().parents[2]
 FIX = ROOT / "tests" / "fixtures"
 FLOOR = 27.0
-EARLY = ("early_tov", "early_trip", "early_none")
+EARLY = ("early_tov", "early_trip")
 
 
 @pytest.fixture(scope="module")
@@ -41,26 +42,34 @@ def scripts() -> tuple[ModuleType, ModuleType]:
     return ends, college
 
 
-@pytest.fixture(scope="module")
-def season(scripts: tuple[ModuleType, ModuleType], tmp_path_factory: pytest.TempPathFactory) -> pl.DataFrame:
-    """``season_frame`` on the captures, laid out as the releases are."""
-    flags = FIX / "bb_possession_flags"
-    pbp = pl.read_parquet(flags / "nba_pbp_2024.parquet")
-    poss = add_two_for_one_flags(
-        add_possession_flags(pl.read_parquet(flags / "nba_possessions_2024.parquet"), pbp), pbp
-    )
+def _flagged(league: str, year: int) -> pl.DataFrame:
+    """The capture's possessions with both flag sets and the ``fta`` / ``tov`` of the second capture."""
+    flags, rates = FIX / "bb_possession_flags", FIX / "bb_team_season_rates"
+    pbp = pl.read_parquet(flags / f"{league}_pbp_{year}.parquet")
+    poss = pl.read_parquet(flags / f"{league}_possessions_{year}.parquet")
+    poss = add_two_for_one_flags(add_possession_flags(poss, pbp), pbp)
     key = ["game_id", "possession_number"]
-    rates = FIX / "bb_team_season_rates"
-    box = pl.read_parquet(rates / "nba_possessions_2024.parquet").select(*key, "fta", "tov")
+    box = pl.read_parquet(rates / f"{league}_possessions_{year}.parquet").select(*key, "fta", "tov")
     assert {k: poss.schema[k] for k in key} == {k: box.schema[k] for k in key}
     joined = poss.join(box, on=key, how="inner", validate="1:1")
     assert joined.height > 0.99 * poss.height
-    root = tmp_path_factory.mktemp("releases")
-    sched = pl.read_parquet(rates / "nba_schedule_2024.parquet")
-    for kind, frame in (("possessions", joined), ("schedule", sched)):
-        folder = root / "nba" / ("schedules" if kind == "schedule" else kind) / "parquet"
-        folder.mkdir(parents=True)
-        frame.write_parquet(folder / f"nba_{kind}_2024.parquet")
+    return joined
+
+
+def _release(root: Path, league: str, year: int, poss: pl.DataFrame) -> Path:
+    """The frames on disk as the releases lay them out."""
+    sched = pl.read_parquet(FIX / "bb_team_season_rates" / f"{league}_schedule_{year}.parquet")
+    for folder, name, frame in (("possessions", "possessions", poss), ("schedules", "schedule", sched)):
+        out = root / league / folder / "parquet"
+        out.mkdir(parents=True)
+        frame.write_parquet(out / f"{league}_{name}_{year}.parquet")
+    return root
+
+
+@pytest.fixture(scope="module")
+def season(scripts: tuple[ModuleType, ModuleType], tmp_path_factory: pytest.TempPathFactory) -> pl.DataFrame:
+    """``season_frame`` on the captures, laid out as the releases are."""
+    root = _release(tmp_path_factory.mktemp("releases"), "nba", 2024, _flagged("nba", 2024))
     return scripts[0].season_frame(root, "nba", 2024)
 
 
@@ -80,6 +89,23 @@ def _quantiles(reps: list[float]) -> tuple[float, float]:
     return float(lo), float(hi)
 
 
+def _moved(got: list[Any], want: list[Any]) -> int:
+    """How many values differ: a count, so a failure on a whole season prints one line."""
+    return sum(g != w for g, w in zip(got, want, strict=True))
+
+
+def _width(reps: list[float]) -> float:
+    lo, hi = _quantiles(reps)
+    return hi - lo
+
+
+def _game_resamples(games: pl.Series, statistic: Callable[[np.ndarray], float]) -> list[float]:
+    """``statistic`` of the row weights from 1,000 draws of as many whole games as there are."""
+    index = games.rank("dense").to_numpy().astype(int) - 1
+    n, rng = index.max() + 1, np.random.default_rng(99)
+    return [statistic(np.bincount(rng.integers(0, n, n), minlength=n)[index].astype(float)) for _ in range(1000)]
+
+
 def test_groups_row_by_row(window: pl.DataFrame) -> None:
     for r in window.to_dicts():
         want = r["two_for_one"]
@@ -89,21 +115,66 @@ def test_groups_row_by_row(window: pl.DataFrame) -> None:
             elif r["end_seconds_remaining"] < FLOOR:
                 want = "gap_noshot"
             else:
-                want = "early_tov" if r["tov"] > 0 else "early_trip" if r["fta"] > 0 else "early_none"
+                want = "early_tov" if r["tov"] > 0 else "early_trip"
+                assert r["tov"] > 0 or r["fta"] > 0
         assert r["group"] == want
     assert window.filter(pl.col("group").is_in(EARLY)).height > 600
+
+
+def test_season_frame_keeps_the_summarys_possessions(scripts: tuple[ModuleType, ModuleType], tmp_path: Path) -> None:
+    """Regular season, outside garbage time, late only within 10: each filter alone drops real rows here.
+
+    The 2025 WNBA capture, because it holds playoff games too.
+    """
+    poss = _flagged("wnba", 2025)
+    sched = pl.read_parquet(FIX / "bb_team_season_rates" / "wnba_schedule_2025.parquet")
+    kinds = dict(sched.select("game_id", "season_type").iter_rows())
+    got = scripts[0].season_frame(_release(tmp_path, "wnba", 2025, poss), "wnba", 2025)
+    kept = {(r["game_id"], r["possession_number"]) for r in got.filter(pl.col("group").is_not_null()).to_dicts()}
+    want, dropped = set(), dict.fromkeys(("playoffs", "garbage", "margin"), 0)
+    for r in poss.filter(pl.col("two_for_one").is_not_null()).to_dicts():
+        fails = {
+            "playoffs": kinds[r["game_id"]] != "regular-season",
+            "garbage": r["is_garbage_time"],
+            "margin": r["period"] >= 4 and abs(r["margin_at_change"]) > 10,
+        }
+        if not any(fails.values()):
+            want.add((r["game_id"], r["possession_number"]))
+        elif sum(fails.values()) == 1:
+            dropped[next(k for k, v in fails.items() if v)] += 1
+    assert len(kept ^ want) == 0
+    assert min(dropped.values()) > 0, dropped
+    assert {kinds[g] for g in got["game_id"].unique()} == {"regular-season"}
+
+
+def test_an_early_end_of_neither_kind_raises(scripts: tuple[ModuleType, ModuleType], tmp_path: Path) -> None:
+    """No season has one; a feed that did would be miscounted as a foul trip, so it stops instead."""
+    poss = _flagged("wnba", 2025).with_columns(pl.lit(0, dtype=pl.Int64).alias(c) for c in ("fta", "tov"))
+    with pytest.raises(ValueError, match="neither a turnover nor a foul trip"):
+        scripts[0].season_frame(_release(tmp_path, "wnba", 2025, poss), "wnba", 2025)
 
 
 def test_relabel_moves_only_its_rows(scripts: tuple[ModuleType, ModuleType], season: pl.DataFrame) -> None:
     ends = scripts[0]
     assert ends.relabel(season, "today").equals(season)
     old = season["two_for_one"].to_list()
-    early = ends.relabel(season, "early")["two_for_one"].to_list()
-    assert early == ["went" if g in EARLY else o for o, g in zip(old, season["group"].to_list(), strict=True)]
-    shots = ends.relabel(season, "shots_only")["two_for_one"].to_list()
+    group = season["group"].to_list()
+    scenarios = {
+        "early": ("went", "went"),
+        "both_held": ("held", "held"),
+        "tov_went": ("went", "other"),
+        "tov_went_trip_held": ("went", "held"),
+        "tov_held_trip_went": ("held", "went"),
+    }
+    assert set(ends.SCENARIOS) == set(scenarios)
+    for rule, (tov, trip) in scenarios.items():
+        want = [{"early_tov": tov, "early_trip": trip}.get(g, o) for o, g in zip(old, group, strict=True)]
+        assert _moved(want, old) > 0 and _moved(ends.relabel(season, rule)["two_for_one"].to_list(), want) == 0
+    with pytest.raises(ValueError, match="unknown rule"):
+        ends.relabel(season, "tov_gone")
     first = season["first_shot_clock"].to_list()
-    assert shots == ["other" if o == "held" and s is None else o for o, s in zip(old, first, strict=True)]
-    assert old != early and old != shots
+    want = ["other" if o == "held" and s is None else o for o, s in zip(old, first, strict=True)]
+    assert _moved(want, old) > 0 and _moved(ends.relabel(season, "shots_only")["two_for_one"].to_list(), want) == 0
 
 
 def test_expected_counts_restate(
@@ -141,7 +212,11 @@ def test_game_boot_does_not_depend_on_row_order(scripts: tuple[ModuleType, Modul
     est, lo, hi, n = runs.pop()
     counts = dict(window["group"].value_counts().iter_rows())
     assert n == counts["went"] + counts["held"] and est == pytest.approx(counts["went"] / n)
-    assert lo < est < hi
+    went, kept = (window.select("game_id", x.alias("x")) for x in (num, den))
+    reps = _game_resamples(
+        window["game_id"], lambda w: (w * went["x"].to_numpy()).sum() / (w * kept["x"].to_numpy()).sum()
+    )
+    assert (hi - lo) == pytest.approx(_width(reps), rel=0.12)
 
 
 def test_split_diff_restates(scripts: tuple[ModuleType, ModuleType], window: pl.DataFrame) -> None:
@@ -164,6 +239,59 @@ def test_split_diff_restates(scripts: tuple[ModuleType, ModuleType], window: pl.
     est, lo, hi, n = scripts[0].split_diff(window)
     assert est == pytest.approx(num / den) and n == den
     assert lo < est < hi
+
+    kinds = window.select(
+        pl.when(pl.col("group").is_in(EARLY)).then(pl.lit("early")).otherwise(pl.col("group")).alias("k"),
+        pl.col("change_clock").ceil().cast(pl.Int64).alias("b"),
+        "sequence_net",
+    )
+    mask = {k: (kinds["k"] == k).to_numpy() for k in ("went", "held", "early")}
+    sec, pts = kinds["b"].to_numpy(), kinds["sequence_net"].to_numpy()
+
+    def statistic(w: np.ndarray) -> float:
+        n = {k: np.bincount(sec[m], w[m], 47) for k, m in mask.items()}
+        s = {k: np.bincount(sec[m], w[m] * pts[m], 47) for k, m in mask.items()}
+        live = (n["went"] > 0) & (n["held"] > 0)
+        n, s = ({k: v[live] for k, v in x.items()} for x in (n, s))
+        p = n["went"] / (n["went"] + n["held"])
+        went = (s["went"] + p * s["early"]) / (n["went"] + p * n["early"])
+        held = (s["held"] + (1 - p) * s["early"]) / (n["held"] + (1 - p) * n["early"])
+        return float(np.average(went - held, weights=sum(n.values())))
+
+    assert statistic(np.ones(window.height)) == pytest.approx(est)
+    assert (hi - lo) == pytest.approx(_width(_game_resamples(window["game_id"], statistic)), rel=0.12)
+
+
+def test_corr_boot_centers_seasons_and_draws_every_team(
+    scripts: tuple[ModuleType, ModuleType], window: pl.DataFrame
+) -> None:
+    """Each season's level comes out first, and a resample draws as many teams as there are.
+
+    The captures hold one season, so its quarters stand in for seasons: their early-end and go rates sit at
+    different levels, which an uncentered correlation would mix in.
+    """
+    quarters = window.filter(pl.col("period") <= 4)
+    t = scripts[0].team_rows(quarters.with_columns(pl.col("period").cast(pl.Int64).alias("season")))
+    assert t.height == 120 and t["go"].null_count() == 0
+    rows = t.select("season", "offense_team_id", "go", "early_rate").to_dicts()
+    level = {
+        s: [np.mean([r[c] for r in rows if r["season"] == s]) for c in ("go", "early_rate")]
+        for s in {r["season"] for r in rows}
+    }
+    teams = defaultdict(list)
+    for r in rows:
+        teams[r["offense_team_id"]].append([r["go"] - level[r["season"]][0], r["early_rate"] - level[r["season"]][1]])
+    part = [np.array(v) for v in teams.values()]
+    raw = np.corrcoef([r["go"] for r in rows], [r["early_rate"] for r in rows])[0, 1]
+    want = np.corrcoef(np.vstack(part).T)[0, 1]
+    assert abs(raw - want) > 0.05  # the centering matters on these rows
+    est, lo, hi, n = scripts[0].corr_boot(t, "go", "early_rate")
+    assert n == t.height and est == pytest.approx(want)
+    rng = np.random.default_rng(99)
+    reps = [
+        np.corrcoef(np.vstack([part[i] for i in rng.integers(0, len(part), len(part))]).T)[0, 1] for _ in range(1000)
+    ]
+    assert (hi - lo) == pytest.approx(_width(reps), rel=0.12)
 
 
 def test_noise_move_is_the_luck_in_a_rank(scripts: tuple[ModuleType, ModuleType], window: pl.DataFrame) -> None:

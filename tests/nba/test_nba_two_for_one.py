@@ -413,7 +413,7 @@ def test_committed_early_ends_outputs(seasons: dict[str, pl.DataFrame]) -> None:
     groups = table.filter(pl.col("measure").str.starts_with("n_"))
     total = groups.group_by("league", "season").agg(pl.col("value").sum(), pl.col("n").first(), pl.len())
     assert total.height == 30 + 21 + 2  # NBA 1997-2026, WNBA 2006-2026 and the two pooled rows
-    assert (total["value"] == total["n"]).all() and (total["len"] == 7).all()
+    assert (total["value"] == total["n"]).all() and (total["len"] == 6).all()
     out = seasons["nba_2024"]  # regular season only, as the table
     w = out.filter(
         pl.col("two_for_one").is_not_null()
