@@ -195,6 +195,8 @@ def test_an_id_from_espn_is_never_dropped(texas):
         .otherwise(pl.col("rusher_player_id"))
         .alias("rusher_player_id")
     )
+    # both names in the text, so it vouches for neither and only ESPN's id on the play can decide
+    filed = filed.with_columns(pl.concat_str("text", pl.lit(" Vince Young fakes.")).alias("text"))
     blank = filed.with_columns(pl.lit(None, pl.Int64).alias("rusher_player_id"))
     selvin = pl.col("rusher_player_name") == "Selvin Young"
     matched = _drop_contradicted_ids(filed, blank, role, records, box, _norm_player_name)
