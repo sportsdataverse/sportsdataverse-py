@@ -539,9 +539,8 @@ classes: rookie value 35% low (mean bias -0.350) and second season 27% low (-0.2
 curve before the rescale was -0.303, never gated), both outside the +/-15% gate. The likely
 cause is that the box-value label inflates with the era, so later classes likely run lower
 still (the four-season value of `nba_draft_model` ran 42% low on 2020-2022). Interval
-coverage held on 2016-2019 (0.800 for both), but around that low center. The level gate FAILED;
-the owner shipped the intervals and the rescale anyway (2026-12-15: "Ship the intervals
-anyway", then "Accept both").
+coverage held on 2016-2019 (0.800 for both), but around that low center. The level gate FAILED,
+and the intervals and the rescale ship with that known bias.
 
 Each curve ranks a class exactly as the pick does, so it ties the pick
 baseline by construction. On the 2016-2019 holdout Spearman is 0.477 for
