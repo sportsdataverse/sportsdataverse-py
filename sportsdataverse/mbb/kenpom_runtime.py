@@ -86,6 +86,8 @@ KENPOM = SubscriptionSite(
     extra_form={"submit": "Login"},
     default_action="handlers/login_handler.php",
     signup_url="https://kenpom.com/register.php",
+    # the renewal page a logged-in, expired account gets for every member page (seen 2026-12-15)
+    lapsed_marker=r"available to active subscribers only",
 )
 
 

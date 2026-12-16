@@ -147,3 +147,29 @@ def test_win_probability_parses_the_embedded_script() -> None:
 def test_win_probability_without_the_script_is_empty() -> None:
     assert kenpom_runtime.parse_kenpom_win_probability(_MEMBER_PAGE) == {}
     assert kenpom_runtime.parse_kenpom_page(_WINPROB) == {}  # why the generic parser could not serve this page
+
+
+# A logged-in account whose subscription lapsed gets a renewal notice for every member page (HTTP 200, no login
+# form), which parsed to {} without a word. README "Lapsed-subscription notice": reconstructed from the real page.
+_LAPSED = (_FIX / "subscription_lapsed_notice.html").read_text(encoding="utf-8")
+
+
+def test_lapsed_notice_is_not_the_logged_out_page() -> None:
+    assert not sh._looks_logged_out(_LAPSED, kenpom_runtime.KENPOM)  # why the logged-out check missed it
+    assert kenpom_runtime.parse_kenpom_page(_LAPSED) == {}  # what callers got before
+
+
+def test_lapsed_notice_raises_and_names_the_renewal(monkeypatch, logins) -> None:
+    _serve(monkeypatch, _LAPSED)
+    with pytest.raises(
+        AssetFetchError, match=r"subscribers-only notice: the account is logged in but its subscription has lapsed"
+    ):
+        kenpom_runtime._get("https://kenpom.com/winprob.php", {"g": 3577, "y": 2025})
+    assert len(logins) == 1  # logged in once; a fresh login would get the same notice, so none is attempted
+
+
+def test_member_page_is_not_mistaken_for_lapsed() -> None:
+    import re
+
+    assert not re.search(kenpom_runtime.KENPOM.lapsed_marker, _MEMBER_PAGE)
+    assert not re.search(kenpom_runtime.KENPOM.lapsed_marker, _WINPROB)

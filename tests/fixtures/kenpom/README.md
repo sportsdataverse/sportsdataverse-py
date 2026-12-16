@@ -6,6 +6,7 @@
   - [Returns-table captures (2026-10-07)](#returns-table-captures-2026-10-07)
   - [Re-captures (2026-12-15)](#re-captures-2026-12-15)
   - [Logged-out page (2026-10-19)](#logged-out-page-2026-10-19)
+  - [Lapsed-subscription notice (reconstructed, 2026-12-15)](#lapsed-subscription-notice-reconstructed-2026-12-15)
 
 <!-- END doctoc generated TOC please keep comment here to allow auto update -->
 
@@ -90,3 +91,9 @@ these replies changed shape, so they were re-captured the same way. `efficiency`
 | file | source | notes |
 |---|---|---|
 | `summary_logged_out.html` | `GET https://kenpom.com/summary.php?y=2025` with no session cookie, the package's own `User-Agent` and `Referer`; HTTP 200, `text/html`, 35,142 bytes, redirected to `register-kenpom.php?frompage=1`; captured 2026-10-19 from a residential IP | What a dead or superseded KenPom session gets for any member page (A-M19): the subscription/login page, with the `email` + `password` login form and no data table. Byte-for-byte except the per-request `idempotency` form value and the two Stripe publishable keys, replaced with `REDACTED`. Used by `tests/mbb/test_kenpom.py`: `get_html` must raise `AssetFetchError` on it instead of returning it for `parse_kenpom_page` to read as an empty answer. |
+
+## Lapsed-subscription notice (reconstructed, 2026-12-15)
+
+| file | source | notes |
+|---|---|---|
+| `subscription_lapsed_notice.html` | **Not a byte capture.** Built by hand from the page `kenpom.com/winprob.php?g=3577&y=2025` (and every other member page) served on 2026-12-15 to a logged-in account whose subscription had expired on 2026-12-13: HTTP 200, 23-34 KB, no `<title>` text, no data table, no `password` input. The raw page was not kept (it carried account details) | Keeps only the parts seen on that page: the `logged-in` bar with `( expired 12/13/26 )` (e-mail as `REDACTED`, favorite team dropped), the notice sentences "The page you are requesting is available to active subscribers only." and the renewal offer, and the `form-area` / `payment-form` / `card-element` / `card-errors` / `submit-button` ids of the renewal form. `get_html` must raise `AssetFetchError` on it (`KENPOM.lapsed_marker`) instead of letting it parse to `{}`. |
