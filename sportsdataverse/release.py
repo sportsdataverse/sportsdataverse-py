@@ -269,7 +269,8 @@ def gh_cli_release_tags(repo: str = DEFAULT_REPO) -> list[str]:
             from sportsdataverse.release import gh_cli_release_tags
             tags = gh_cli_release_tags()
     """
-    payload = _parse_gh_json(_invoke_gh(["release", "list", "-R", repo, "--json", "tagName"]))
+    # without --limit gh lists only the newest 30 releases
+    payload = _parse_gh_json(_invoke_gh(["release", "list", "-R", repo, "--limit", "10000", "--json", "tagName"]))
     return [entry["tagName"] for entry in payload]
 
 
