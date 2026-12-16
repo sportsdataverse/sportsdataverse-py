@@ -662,7 +662,7 @@ Per-team SoS + Quad 1-4 record + WAB from completed games and ratings.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `results` | `DataFrame` |  | Games with `game_id, season, home_team_id, away_team_id, home_score, away_score, neutral_site`. Games without a result (null scores, or ESPN's 0-0 for a canceled or postponed game) are ignored. |
+| `results` | `DataFrame` |  | Games with `game_id, season, home_team_id, away_team_id, home_score, away_score, neutral_site`. Games without a result (null or equal scores, which is how ESPN ships one not played) are ignored, and so are games `status_type_completed` marks unfinished, when that column is there. |
 | `ratings` | `DataFrame` |  | One row per team with `season, team_id, adj_em, rank` (the `mbb_team_ratings` output). Team-id dtype must match `results`. |
 | `league` | `str` | `'mens'` | `"mens"` or `"womens"` (quad thresholds, HFA, bubble EM). |
 
