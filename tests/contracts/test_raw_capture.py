@@ -15,6 +15,7 @@ import json
 import os
 import shutil
 import subprocess
+import zlib
 from pathlib import Path
 
 import polars as pl
@@ -137,6 +138,22 @@ def test_truncated_capture_does_not_parse(setup):
     _commit(root / "nfl-raw")
     (f,) = _by(_run(root, config, baselines), "raw_integrity", "error")
     assert f.locator["kind"] == "unparseable" and f.sample[0]["id"] == "401873120"
+
+
+def test_one_corrupt_capture_does_not_lose_the_other_findings(setup):
+    # Damaged deflate bytes raise zlib.error, which is neither an OSError nor a ValueError.
+    root, config, baselines = setup
+    p = root / "nfl-raw" / ESPN / "401873120.json.gz"
+    raw = p.read_bytes()
+    raw = raw[:3] + b"\x00" + raw[4:10] + b"\x07" + raw[11:]  # a block type deflate doesn't have
+    with pytest.raises(zlib.error):
+        gzip.decompress(raw)
+    p.write_bytes(raw)
+    _commit(root / "nfl-raw")
+    found = _run(root, config, baselines)
+    (f,) = _by(found, "raw_integrity", "error")
+    assert f.locator["kind"] == "unparseable" and [r["id"] for r in f.sample] == ["401873120"]
+    assert _by(found, "raw_coverage")
 
 
 def test_capture_under_the_wrong_game_id_is_an_error(setup):
