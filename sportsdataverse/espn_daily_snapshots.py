@@ -140,7 +140,7 @@ _UTC = pl.Datetime("us", "UTC")
 #: when ESPN adds a move to a day's entry the key stays, and the row with the latest
 #: ``as_of_date`` carries the complete description. A row without ``team.id`` (none of the
 #: 2,082 rows on 2026-12-15 lacked one) is keyed on the team's abbreviation, else its display
-#: name, else the description, so two teams' id-less rows on one day never share a key.
+#: name, else the description, so id-less rows on one day share a key only when those match.
 #: ``season`` is the season the feed is filed under (the NBA feed says 2027 for rows back to
 #: 2026-01-02), not each row's own season.
 TRANSACTION_SNAPSHOT_SCHEMA: dict[str, Any] = {
@@ -451,11 +451,11 @@ def espn_transactions_snapshot(
 
     Usually one request per league: page 1 spans weeks (NFL 40 days on 2026-12-15). While a
     page's oldest row is not yet older than ``since_date`` and the feed's ``pageIndex`` is below
-    its ``pageCount``, the next page is read too, up to ``max_pages``, so a snapshot misses no
-    row back to ``since_date`` (after an outage, pass the last day collected). Requests (leagues
-    and pages) are sequential, ``request_delay`` apart. A failed later page keeps the pages
-    already read, with a warning. Pages that overlap are deduped on ``transaction_key`` and
-    ``description``.
+    its ``pageCount``, the next page is read too, up to ``max_pages``, so a snapshot reads back
+    to ``since_date`` (after an outage, pass the last day collected) or warns that it could not:
+    the feed can end sooner. Requests (leagues and pages) are sequential, ``request_delay`` apart.
+    A failed later page keeps the pages already read, with a warning. Pages that overlap are
+    deduped on ``transaction_key`` and ``description``.
 
     Args:
         leagues: One league slug or a sequence; defaults to :data:`ESPN_TRANSACTION_LEAGUES`.
@@ -472,12 +472,12 @@ def espn_transactions_snapshot(
     Warns:
         UserWarning: A later page failed, or a page that needed a successor had no
             ``pageIndex`` / ``pageCount``, or a ``pageIndex`` that did not advance, or
-            ``max_pages`` ran out before ``since_date``.
+            ``max_pages`` or the feed itself ran out before ``since_date``.
 
     Raises:
         ValueError: If a league slug is not one ESPN snapshots know, or ``max_pages`` is below
             1 (before any request).
-            The host answering HTTP 400 / 422 also raises ``ValueError``, and ends the snapshot.
+            Also the last error when no request succeeded and it was an HTTP 400 / 422.
         AssetFetchError: Every request failed (the last error is raised; when only some fail,
             one warning names them and the rest are kept). ``NoDataError`` when it was a 404.
 
@@ -509,8 +509,10 @@ def espn_transactions_snapshot(
         pages = [parse_transactions_snapshot(raw, league=slug, as_of_date=stamp)]
         while True:
             oldest = pages[-1]["transaction_date"].min()
-            if oldest is None or oldest.date() < since:
-                break  # this page already reaches past since_date (or is empty)
+            if oldest is None and len(pages) == 1:
+                break  # the league lists nothing
+            if oldest is not None and oldest.date() < since:
+                break  # this page already reaches past since_date
             index, count = (_as_int(_mapping(raw).get(k)) for k in ("pageIndex", "pageCount"))
             if index is None or count is None or index != len(pages):
                 # no page count, or a page index that did not advance (ESPN ignoring ``page``
@@ -522,7 +524,12 @@ def espn_transactions_snapshot(
                     stacklevel=2,
                 )
                 break
-            if index >= count:
+            if oldest is None or index >= count:
+                warnings.warn(
+                    f"espn_transactions_snapshot({slug}): the feed ran out at page {index} of {count} before "
+                    f"since_date={since}; older rows may be missing",
+                    stacklevel=2,
+                )
                 break
             if len(pages) >= max_pages:
                 warnings.warn(
@@ -535,7 +542,7 @@ def espn_transactions_snapshot(
                 time.sleep(request_delay)
             try:
                 raw = _get(url, params={"limit": _TRANSACTION_PAGE, "page": index + 1})
-            except (AssetFetchError, NoDataError) as exc:
+            except (AssetFetchError, NoDataError, ValueError) as exc:  # ValueError: HTTP 400 / 422
                 warnings.warn(
                     f"espn_transactions_snapshot({slug}): page {index + 1} of {count} failed; keeping "
                     f"the {len(pages)} read. Error: {exc}",
@@ -568,8 +575,8 @@ class CoachesSkippedWarning(UserWarning):
         self.coaches_total = coaches_total
         super().__init__(
             f"espn_coaches_snapshot({league}): coaches_skipped={self.coaches_skipped} of {coaches_total}; "
-            f"kept the other {coaches_total - self.coaches_skipped}. Skipped: {', '.join(skipped_refs)}. "
-            f"Last error: {last_error}"
+            f"kept the other {coaches_total - self.coaches_skipped}. Last error: {last_error}. "
+            f"Skipped: {', '.join(skipped_refs)}"
         )
 
 
@@ -699,7 +706,10 @@ def espn_coaches_snapshot(
         if delay > 0:
             time.sleep(delay)  # after the list, then between dereferences
         try:
-            frames.append(parse_coaches_snapshot([_get(ref)], league=league, season=year, as_of_date=stamp))
+            frame = parse_coaches_snapshot([_get(ref)], league=league, season=year, as_of_date=stamp)
+            if frame["coach_id"].null_count() or frame.is_empty():
+                raise NoDataError(f"{ref} answered no coach id")  # an empty 204 body, say
+            frames.append(frame)
         except (AssetFetchError, NoDataError, ValueError) as exc:  # ValueError: HTTP 400 / 422 on that ref
             skipped.append(ref)
             last = exc
@@ -799,7 +809,7 @@ def espn_futures_snapshot(
 
     Raises:
         ValueError: If a league slug is not one ESPN snapshots know (before any request).
-            The host answering HTTP 400 / 422 also raises ``ValueError``, and ends the snapshot.
+            Also the last error when no request succeeded and it was an HTTP 400 / 422.
         AssetFetchError: Every request failed (the last error is raised; when only some fail,
             one warning names them and the rest are kept). ``NoDataError`` when it was a 404.
 
@@ -950,7 +960,7 @@ def espn_event_odds_snapshot(
     Raises:
         ValueError: If a league slug is not one ESPN snapshots know, or ``days`` is negative
             (before any request).
-            The host answering HTTP 400 / 422 also raises ``ValueError``, and ends the snapshot.
+            Also the last error when no request succeeded and it was an HTTP 400 / 422.
         AssetFetchError: Every request failed (the last error is raised; when only some fail,
             one warning names them and the rest are kept). ``NoDataError`` when it was a 404.
 

@@ -333,7 +333,8 @@ def _gather(
     A current-state snapshot cannot be re-taken, so one failed league or team must not
     discard the frames already fetched: the failures are named in one warning and the rest
     are kept. Only when every key failed is the last error raised -- an all-failed day is an
-    outage, and returning zero rows for it would read as "nothing to report".
+    outage, and returning zero rows for it would read as "nothing to report". An HTTP
+    400 / 422 (``ValueError``) counts as a failed key: callers check their slugs first.
     """
     frames: list[pl.DataFrame] = []
     failed: list[str] = []
@@ -343,7 +344,7 @@ def _gather(
             time.sleep(request_delay)
         try:
             frames.append(fetch_one(key))
-        except (AssetFetchError, NoDataError) as exc:
+        except (AssetFetchError, NoDataError, ValueError) as exc:
             failed.append(str(key))
             last = exc
     if last is not None:

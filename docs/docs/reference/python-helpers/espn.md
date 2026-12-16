@@ -123,7 +123,7 @@ One frame with `EVENT_ODDS_SNAPSHOT_SCHEMA`'s columns, long over league.
 
 | Exception | Description |
 |---|---|
-| `ValueError` | If a league slug is not one ESPN snapshots know, or `days` is negative (before any request). The host answering HTTP 400 / 422 also raises `ValueError`, and ends the snapshot. |
+| `ValueError` | If a league slug is not one ESPN snapshots know, or `days` is negative (before any request). Also the last error when no request succeeded and it was an HTTP 400 / 422. |
 | `AssetFetchError` | Every request failed (the last error is raised; when only some fail, one warning names them and the rest are kept). `NoDataError` when it was a 404. |
 
 **Example**
@@ -160,7 +160,7 @@ One frame with `FUTURES_SNAPSHOT_SCHEMA`'s columns, long over league.
 
 | Exception | Description |
 |---|---|
-| `ValueError` | If a league slug is not one ESPN snapshots know (before any request). The host answering HTTP 400 / 422 also raises `ValueError`, and ends the snapshot. |
+| `ValueError` | If a league slug is not one ESPN snapshots know (before any request). Also the last error when no request succeeded and it was an HTTP 400 / 422. |
 | `AssetFetchError` | Every request failed (the last error is raised; when only some fail, one warning names them and the rest are kept). `NoDataError` when it was a 404. |
 
 **Example**
@@ -222,11 +222,11 @@ Fetch the league `transactions` feed (500 rows a page) for one or more leagues.
 
 Usually one request per league: page 1 spans weeks (NFL 40 days on 2026-12-15). While a
 page's oldest row is not yet older than `since_date` and the feed's `pageIndex` is below
-its `pageCount`, the next page is read too, up to `max_pages`, so a snapshot misses no
-row back to `since_date` (after an outage, pass the last day collected). Requests (leagues
-and pages) are sequential, `request_delay` apart. A failed later page keeps the pages
-already read, with a warning. Pages that overlap are deduped on `transaction_key` and
-`description`.
+its `pageCount`, the next page is read too, up to `max_pages`, so a snapshot reads back
+to `since_date` (after an outage, pass the last day collected) or warns that it could not:
+the feed can end sooner. Requests (leagues and pages) are sequential, `request_delay` apart.
+A failed later page keeps the pages already read, with a warning. Pages that overlap are
+deduped on `transaction_key` and `description`.
 
 **Parameters**
 
@@ -247,7 +247,7 @@ One frame with `TRANSACTION_SNAPSHOT_SCHEMA`'s columns, long over league.
 
 | Exception | Description |
 |---|---|
-| `ValueError` | If a league slug is not one ESPN snapshots know, or `max_pages` is below 1 (before any request). The host answering HTTP 400 / 422 also raises `ValueError`, and ends the snapshot. |
+| `ValueError` | If a league slug is not one ESPN snapshots know, or `max_pages` is below 1 (before any request). Also the last error when no request succeeded and it was an HTTP 400 / 422. |
 | `AssetFetchError` | Every request failed (the last error is raised; when only some fail, one warning names them and the rest are kept). `NoDataError` when it was a 404. |
 
 **Example**
