@@ -405,6 +405,10 @@ def test_an_nfl_pick_six_extra_point_gets_its_kickers_id_and_row():
     box = proc.run_processing_pipeline()["advBoxScore"]
     rows = [(r["pos_team"], r["player_id"], r["xp_made"], r["xp_attempts"], r["kickoffs"]) for r in box["st_kickers"]]
     assert sorted(rows) == [(10, "15091", 4, 4, 7), (11, "3123052", 4, 4, 0), (11, "3914922", 0, 0, 5)]
+    plays = proc.plays_frame
+    pick_six = plays.filter((pl.col("xp_attempt") == True) & (pl.col("defense_score_play") == True))  # noqa: E712
+    assert pick_six["xp_kicker_player_id"].cast(pl.Utf8).to_list() == ["15091"]
+    assert "__xp_kick_team" not in plays.columns
 
 
 def test_punter_and_returner_rows_key_by_id_when_only_some_plays_carry_it():
