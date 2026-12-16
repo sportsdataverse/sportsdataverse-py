@@ -1,7 +1,9 @@
 """The feed's own team codes, on real published rows.
 
-Each fixture row holds one play's text, both teams' payload names and the side the code means. The side comes from the
-game, not from the code table: its yard lines, the opponent's own code, or the next snap.
+Each fixture row holds one play's text, both teams' payload names and the side to read. The side comes from the game,
+not from the code table: its yard lines, the opponent's own code, or the next snap. Two kinds of row are the exception:
+"left alone" (the game does not settle the code, so None) and "known misread" (the code stays wrong on purpose: "Kent"
+is Kentucky, but it is also Kent State's abbreviation; 401404140's text names the wrong recovering team).
 """
 
 import json
@@ -48,6 +50,8 @@ def test_misread_code_yields_to_the_opponents_own_spelling(home, side):
     """No published game pairs these schools, so the text is made up and the names are the payload's."""
     text = "rush for 4 yards to the OSU20"
     assert _read({"kind": "spot", "text": text, "home": home, "away": _OREGON_ST}) == side
+    flipped = side and side.replace("home", "away")
+    assert _read({"kind": "spot", "text": text, "home": _OREGON_ST, "away": home}) == flipped
 
 
 def test_text_feature_spot_reads_a_misread_code():
