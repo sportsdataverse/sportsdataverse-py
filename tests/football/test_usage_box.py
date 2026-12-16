@@ -365,6 +365,13 @@ def test_kicker_keyed_by_id_across_kickoffs_field_goals_and_extra_points():
     assert rows["Someone Else"]["player_id"] is None and rows["Someone Else"]["kickoffs"] == 1
 
 
+def _xp_rows(league, game_id, change=lambda plays: plays):
+    """``{(team, kicker): (made, attempts)}`` of one real game's ``st_kickers`` rows with an extra point."""
+    plays = pl.read_parquet(Path(__file__).parent / "fixtures" / f"{league}_st_kickers_xp_team.parquet")
+    rows = create_usage_box(change(plays.filter(pl.col("game_id") == game_id)), None, league=league)["st_kickers"]
+    return {(r["pos_team"], r["player_name"]): (r["xp_made"], r["xp_attempts"]) for r in rows if r["xp_attempts"]}
+
+
 @pytest.mark.parametrize(
     "game_id, kickers",
     [
@@ -379,6 +386,10 @@ def test_kicker_keyed_by_id_across_kickoffs_field_goals_and_extra_points():
         (400945298, {(23, "Bryce Crawford"): (2, 2), (2440, "Spencer Pettit"): (8, 8)}),
         # the interception was fumbled back to the offense, which scored: defense_score_play, but its own try
         (401013365, {(113, "Cooper Garcia"): (6, 6), (2335, "Alex Probert"): (6, 6)}),
+        # ESPN typed Wyoming's pick-six a field goal: only the score says who scored
+        (401532630, {(2751, "John Hoyland"): (6, 6)}),
+        # ESPN gave UNC's own touchdown pass to the other side of the scoreboard
+        (401112489, {(153, "Noah Ruggles"): (5, 5), (259, "Brian Johnson"): (5, 5)}),
         # the defense returned Chun's blocked kick for two: still his attempt
         (312530264, {(62, "Kenton Chun"): (2, 4), (264, "Erik Folk"): (5, 5)}),
     ],
@@ -386,13 +397,35 @@ def test_kicker_keyed_by_id_across_kickoffs_field_goals_and_extra_points():
 def test_an_extra_point_goes_to_the_team_that_scored_the_touchdown(game_id, kickers):
     """Every kicker is on his team in ESPN's kicking box, with one row. The try after a return touchdown sits
     on the opponent's play, and its kicker was filed under the opponent."""
-    plays = pl.read_parquet(Path(__file__).parent / "fixtures" / "cfb_st_kickers_xp_team.parquet").filter(
-        pl.col("game_id") == game_id
-    )
-    rows = create_usage_box(plays, None, league="cfb")["st_kickers"]
-    assert {
-        (r["pos_team"], r["player_name"]): (r["xp_made"], r["xp_attempts"]) for r in rows if r["xp_attempts"]
-    } == kickers
+    assert _xp_rows("cfb", game_id) == kickers
+
+
+@pytest.mark.parametrize(
+    "game_id, kickers",
+    [
+        (400554277, {(4, "M.Nugent"): (2, 2), (17, "S.Gostkowski"): (4, 4)}),
+        (400981391, {(15, "C.Parkey"): (2, 2), (27, "P.Murray"): (3, 3)}),
+        (401547621, {(7, "W.Lutz"): (1, 1), (17, "C.Ryland"): (2, 2)}),
+    ],
+)
+def test_the_score_decides_an_extra_point_the_flags_miss(game_id, kickers):
+    """The kicking team recovered the returner's fumble for a touchdown: ESPN types the play a kickoff return
+    touchdown, so defense_score_play is false, and only the score says the kicking team scored."""
+    assert _xp_rows("nfl", game_id) == kickers
+
+
+@pytest.mark.parametrize("score", ["missing", "frozen"])
+def test_without_a_score_the_flags_decide_the_extra_point(score):
+    """A pick-six still goes to the defense; a kickoff the flags miss stays with pos_team."""
+
+    def hide(plays):
+        if score == "missing":
+            return plays.drop("pos_score_pts", "type.text")
+        return plays.with_columns(pos_score_pts=pl.lit(0))
+
+    assert _xp_rows("cfb", 401628327, hide) == {(142, "Blake Craig"): (6, 6)}
+    nfl = _xp_rows("nfl", 400554277, hide)
+    assert nfl[(4, "S.Gostkowski")] == (1, 1) and nfl[(17, "S.Gostkowski")] == (3, 3)
 
 
 def test_an_nfl_pick_six_extra_point_gets_its_kickers_id_and_row():
