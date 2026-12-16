@@ -817,6 +817,29 @@ providers:
     modules:
       - sportsdataverse.providers.thesportsdb.thesportsdb_runtime
 
+  iem:
+    label: Iowa Environmental Mesonet (NWS METAR and MOS)
+    home: https://mesonet.agron.iastate.edu
+    auth: none (about one request per second per client; US stations only)
+    functions:
+      - weather_observed
+      - weather_observed_at_venue
+      - weather_forecast_as_issued
+
+  ncei_ghcnh:
+    label: NOAA NCEI GHCNh station list
+    home: https://www.ncei.noaa.gov/products/global-historical-climatology-network-hourly
+    auth: none
+    functions:
+      - weather_stations_nearest
+
+  arco_era5:
+    label: ERA5 reanalysis (Copernicus, via Google ARCO-ERA5)
+    home: https://github.com/google-research/arco-era5
+    auth: none
+    functions:
+      - weather_reanalysis
+
 categories:
   processing:
     label: Play-by-play processing

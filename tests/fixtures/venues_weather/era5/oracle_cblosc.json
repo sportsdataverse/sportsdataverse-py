@@ -1,0 +1,16 @@
+{
+ "cell": [
+  154,
+  0
+ ],
+ "decoder": "numcodecs Blosc (c-blosc), whole chunk",
+ "values": {
+  "10m_u_component_of_wind 2023-10-08T13:00:00+00:00": 2.5463409423828125,
+  "10m_v_component_of_wind 2023-10-08T13:00:00+00:00": 1.7642154693603516,
+  "2m_dewpoint_temperature 2023-10-08T13:00:00+00:00": 285.3631591796875,
+  "2m_temperature 2023-10-08T13:00:00+00:00": 296.59893798828125,
+  "instantaneous_10m_wind_gust 2023-10-08T13:00:00+00:00": 7.144903182983398,
+  "total_precipitation 2023-10-08T13:00:00+00:00": 0.0,
+  "total_precipitation 2023-10-20T12:00:00+00:00": 7.753446698188782e-05
+ }
+}

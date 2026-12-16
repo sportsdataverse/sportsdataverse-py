@@ -1,0 +1,58 @@
+{
+ "https://storage.googleapis.com/gcp-public-data-arco-era5/ar/full_37-1h-0p25deg-chunk-1.zarr-v3/10m_u_component_of_wind/1084933.0.0 bytes=0-271": {
+  "file": "10m_u_component_of_wind__1084933.0.0__0-271.bin",
+  "status": 206
+ },
+ "https://storage.googleapis.com/gcp-public-data-arco-era5/ar/full_37-1h-0p25deg-chunk-1.zarr-v3/10m_u_component_of_wind/1084933.0.0 bytes=403075-833460": {
+  "file": "10m_u_component_of_wind__1084933.0.0__403075-833460.bin",
+  "status": 206
+ },
+ "https://storage.googleapis.com/gcp-public-data-arco-era5/ar/full_37-1h-0p25deg-chunk-1.zarr-v3/10m_v_component_of_wind/1084933.0.0 bytes=0-271": {
+  "file": "10m_v_component_of_wind__1084933.0.0__0-271.bin",
+  "status": 206
+ },
+ "https://storage.googleapis.com/gcp-public-data-arco-era5/ar/full_37-1h-0p25deg-chunk-1.zarr-v3/10m_v_component_of_wind/1084933.0.0 bytes=405620-834781": {
+  "file": "10m_v_component_of_wind__1084933.0.0__405620-834781.bin",
+  "status": 206
+ },
+ "https://storage.googleapis.com/gcp-public-data-arco-era5/ar/full_37-1h-0p25deg-chunk-1.zarr-v3/2m_dewpoint_temperature/1084933.0.0 bytes=0-271": {
+  "file": "2m_dewpoint_temperature__1084933.0.0__0-271.bin",
+  "status": 206
+ },
+ "https://storage.googleapis.com/gcp-public-data-arco-era5/ar/full_37-1h-0p25deg-chunk-1.zarr-v3/2m_dewpoint_temperature/1084933.0.0 bytes=281046-587447": {
+  "file": "2m_dewpoint_temperature__1084933.0.0__281046-587447.bin",
+  "status": 206
+ },
+ "https://storage.googleapis.com/gcp-public-data-arco-era5/ar/full_37-1h-0p25deg-chunk-1.zarr-v3/2m_temperature/1084933.0.0 bytes=0-271": {
+  "file": "2m_temperature__1084933.0.0__0-271.bin",
+  "status": 206
+ },
+ "https://storage.googleapis.com/gcp-public-data-arco-era5/ar/full_37-1h-0p25deg-chunk-1.zarr-v3/2m_temperature/1084933.0.0 bytes=278072-582273": {
+  "file": "2m_temperature__1084933.0.0__278072-582273.bin",
+  "status": 206
+ },
+ "https://storage.googleapis.com/gcp-public-data-arco-era5/ar/full_37-1h-0p25deg-chunk-1.zarr-v3/instantaneous_10m_wind_gust/1084933.0.0 bytes=0-271": {
+  "file": "instantaneous_10m_wind_gust__1084933.0.0__0-271.bin",
+  "status": 206
+ },
+ "https://storage.googleapis.com/gcp-public-data-arco-era5/ar/full_37-1h-0p25deg-chunk-1.zarr-v3/instantaneous_10m_wind_gust/1084933.0.0 bytes=388830-800690": {
+  "file": "instantaneous_10m_wind_gust__1084933.0.0__388830-800690.bin",
+  "status": 206
+ },
+ "https://storage.googleapis.com/gcp-public-data-arco-era5/ar/full_37-1h-0p25deg-chunk-1.zarr-v3/total_precipitation/1084933.0.0 bytes=0-271": {
+  "file": "total_precipitation__1084933.0.0__0-271.bin",
+  "status": 206
+ },
+ "https://storage.googleapis.com/gcp-public-data-arco-era5/ar/full_37-1h-0p25deg-chunk-1.zarr-v3/total_precipitation/1084933.0.0 bytes=228660-460677": {
+  "file": "total_precipitation__1084933.0.0__228660-460677.bin",
+  "status": 206
+ },
+ "https://storage.googleapis.com/gcp-public-data-arco-era5/ar/full_37-1h-0p25deg-chunk-1.zarr-v3/total_precipitation/1085220.0.0 bytes=0-271": {
+  "file": "total_precipitation__1085220.0.0__0-271.bin",
+  "status": 206
+ },
+ "https://storage.googleapis.com/gcp-public-data-arco-era5/ar/full_37-1h-0p25deg-chunk-1.zarr-v3/total_precipitation/1085220.0.0 bytes=199563-432585": {
+  "file": "total_precipitation__1085220.0.0__199563-432585.bin",
+  "status": 206
+ }
+}

@@ -283,3 +283,27 @@ def test_adapters_pass_their_level(monkeypatch: pytest.MonkeyPatch) -> None:
     _strength("nba", 2026)
     _strength("wnba", 2025)
     assert seen == ["nba", "wnba"]
+
+
+def test_from_frames_is_the_loader_path(nba_2026: pl.DataFrame) -> None:
+    # The producers build the release from their committed frames: it must equal the loader path.
+    from sportsdataverse.nba.nba_team_strength import nba_team_strength_from_frames
+
+    out = nba_team_strength_from_frames(
+        pl.read_parquet(RATES / "nba_possessions_2026.parquet"), pl.read_parquet(RATES / "nba_schedule_2026.parquet")
+    )
+    assert out.equals(nba_2026)
+
+
+def test_from_frames_wnba_and_mismatched_frames(wnba_2025: pl.DataFrame) -> None:
+    from sportsdataverse.nba.nba_team_strength import nba_team_strength_from_frames
+
+    poss = pl.read_parquet(RATES / "wnba_possessions_2025.parquet")
+    sched = pl.read_parquet(RATES / "wnba_schedule_2025.parquet")
+    assert nba_team_strength_from_frames(poss, sched, league_id="10").equals(wnba_2025)
+    with pytest.raises(ValueError, match="no schedule for possession season"):
+        nba_team_strength_from_frames(poss, sched.with_columns(pl.col("season") - 1), league_id="10")
+    with pytest.raises(TypeError, match="game_id is"):
+        nba_team_strength_from_frames(poss, sched.with_columns(pl.col("game_id").cast(pl.Int64)), league_id="10")
+    with pytest.raises(ValueError, match="no possession matched"):
+        nba_team_strength_from_frames(poss, sched, league_id="10", season_type="preseason")

@@ -3780,6 +3780,13 @@ _SUBPACKAGE_HOMES: dict[str, tuple[str, str]] = {
         "The per-game validation gate: invariant rules over a game's play-by-play and box score, the findings"
         " they raise, and the report `validate_game` returns.",
     ),
+    "venues": (
+        "Venues and weather",
+        "Cross-sport venue helpers. The weather fetchers return observed weather (METARs at US airports, ERA5"
+        " reanalysis abroad) and NWS Model Output Statistics forecasts as they were issued: a forecast row is"
+        " kept only when its run was published before the `issued_before` cutoff, so a pregame model never"
+        " sees a later run. Every row names its `source`; `ATTRIBUTION` holds the credit to ship with each.",
+    ),
     "wexp": (
         "Win expectancy (wexp)",
         "The pregame win-expectancy harness for the NFL and college football: market oracles (vig-removed closing"
@@ -3836,8 +3843,6 @@ _COVERAGE_EXEMPT_SUBPACKAGES: dict[str, str] = {
     "scrape": "capture and persist layers; exports no public callable in its own namespace",
     "cricket": "re-exported at the top level and gated as package-level names; some are documented on other league pages",
     "nbagl": "re-exported at the top level and gated as package-level names; some are documented on other league pages",
-    "venues": "cross-sport venue helpers (weather fetchers), not a league; joins a docs page and sources.yaml "
-    "with the venues tables (ACC-2026-0121)",
 }
 
 
