@@ -92182,7 +92182,7 @@ strength_of_schedule:
   quad4_l: 'Losses against Quad 4 opponents: ranked below 160 at home, 200 neutral or 240 away (women: 90, 105 and 130), by
     the ratings frame''s rank.'
 torvik_ratings_daily:
-  date: Day the ratings are dated; the source does not say whether that day's games are already counted.
+  date: Day the ratings are dated. That day's games are already counted, so join a game to the day before.
   rank: T-Rank position on that day (national rank of barthag).
   team: Torvik's team name as of that day, which can differ from the season's final file after a rename.
   conf: Torvik conference abbreviation (e.g. B12, ACC, BE).
@@ -92204,8 +92204,8 @@ torvik_ratings_daily:
   proj_sos: Projected full-season strength of schedule.
   proj_ncsos: Projected non-conference strength of schedule.
   proj_consos: Projected conference strength of schedule.
-  elite_sos: Elite strength of schedule (share of schedule vs elite opponents).
-  elite_ncsos: Elite non-conference strength of schedule.
+  elite_sos: Torvik's schedule strength against elite-level play; lower is harder (the opposite direction of sos).
+  elite_ncsos: elite_sos over non-conference games only; lower is harder.
   opp_oe: Average opponent offensive efficiency.
   opp_de: Average opponent defensive efficiency.
   opp_proj_oe: Projected average opponent offensive efficiency.

@@ -153,9 +153,10 @@ def _strength(rows: pl.DataFrame, schedule: pl.DataFrame, league_id: str, season
 def _check_frames_agree(possessions: pl.DataFrame, schedule: pl.DataFrame) -> None:
     """Raise unless the frames share a ``game_id`` dtype and seasons, and the shot counts add up to the points.
 
-    ``points`` is a score delta and the rates are built from the made-shot counts. They agree exactly over every
-    released season; possessions built before the 2026-11-08 missed-free-throw fix (sportsdataverse-py #1123) count
-    misses as makes and run 3 to 9% over in the WNBA seasons 1997 to 2016.
+    ``points`` is a score delta and the rates are built from the made-shot counts. Over the 61 released NBA and
+    WNBA seasons they differ in one game, by one point (0020900216). Possessions built before the 2026-11-08
+    missed-free-throw fix (sportsdataverse-py #1123) count some misses as makes and run up to 9% over. The limit
+    is 0.1% of the points and never under 5, so a handful of games is not rejected over a point.
     """
     if possessions.schema["game_id"] != schedule.schema["game_id"]:
         raise TypeError(
@@ -169,7 +170,9 @@ def _check_frames_agree(possessions: pl.DataFrame, schedule: pl.DataFrame) -> No
         raise ValueError(f"nba_team_strength_from_frames: no schedule for possession season(s) {sorted(missing)}")
     made = (2 * pl.col("fg2m") + 3 * pl.col("fg3m") + pl.col("ftm")).sum()
     off = possessions.group_by("season").agg(made.alias("made"), pl.col("points").sum())
-    off = off.filter((pl.col("made") - pl.col("points")).abs() > 0.001 * pl.col("points")).sort("season")
+    off = off.filter((pl.col("made") - pl.col("points")).abs() > pl.max_horizontal(0.001 * pl.col("points"), 5)).sort(
+        "season"
+    )
     if off.height:
         raise ValueError(
             "nba_team_strength_from_frames: made shots do not add up to the points scored (season, made, points): "
@@ -208,7 +211,7 @@ def nba_team_strength_from_frames(
 
     Raises:
         ValueError: If ``league_id`` or ``season_type`` is unknown, a season in ``possessions`` is
-            not in ``schedule``, a season's made shots and points disagree by more than 0.1%, or
+            not in ``schedule``, a season's made shots and points disagree by more than 0.1% (at least 5 points), or
             non-empty possessions match no schedule game.
         TypeError: If the two frames' ``game_id`` dtypes differ (an integer id loses its leading
             zeros and would match nothing).

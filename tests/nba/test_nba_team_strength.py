@@ -308,6 +308,10 @@ def test_from_frames_wnba_and_mismatched_frames(wnba_2025: pl.DataFrame) -> None
     # what the pre-#1123 files carry: a missed free throw counted as made, the points right
     with pytest.raises(ValueError, match="made shots do not add up"):
         nba_team_strength_from_frames(poss.with_columns(ftm=pl.col("fta")), sched, league_id="10")
+    # one point off in one game (the released 0020900216) is not a reason to refuse a small sample
+    one = poss.filter(pl.col("game_id") == sched["game_id"][0])
+    off = one.with_row_index("i").with_columns(points=pl.col("points") + (pl.col("i") == 0)).drop("i")
+    assert nba_team_strength_from_frames(off, sched, league_id="10").height == 2
     with pytest.raises(ValueError, match="no possession matched"):
         nba_team_strength_from_frames(poss, sched, league_id="10", season_type="preseason")
 

@@ -19,7 +19,7 @@ Endpoint: `GET https://barttorvik.com/timemachine/bundles/{year}_team_results_da
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `year` | `int` |  | Season ending year (`2025` = the 2024-25 season), 2010 on. |
-| `as_of` | `date \| None` | `None` | Keep, for each team, its latest row dated on or before this day (the ratings as of that date). Each row keeps its own `date`: a team with no row on `as_of` keeps its last earlier rank (2024-25 has every team on every day). The source does not say whether the file for a day already counts that day's games, so for a leak-free pregame comparison pass the day before the game. `None` returns every day. |
+| `as_of` | `date \| None` | `None` | Keep, for each team, its latest row dated on or before this day (the ratings as of that date). Each row keeps its own `date`: a team with no row on `as_of` keeps its last earlier rank (2024-25 has every team on every day). A day's file already counts that day's games (2024-25: 314 teams are 1-0 or 0-1 on opening day, 2024-11-04), so for a leak-free pregame comparison pass the day before the game. `None` returns every day. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas frame instead of polars. |
 
 **Returns**
@@ -28,7 +28,7 @@ One row per (`date`, `team`), or per `team` with `as_of`: `date` (`Date`), `rank
 
 | col_name | type | description |
 |---|---|---|
-| `date` | Date | Day the ratings are dated; the source does not say whether that day's games are already counted. |
+| `date` | Date | Day the ratings are dated. That day's games are already counted, so join a game to the day before. |
 | `rank` | Int64 | T-Rank position on that day (national rank of barthag). |
 | `team` | String | Torvik's team name as of that day, which can differ from the season's final file after a rename. |
 | `conf` | String | Torvik conference abbreviation (e.g. B12, ACC, BE). |
@@ -50,8 +50,8 @@ One row per (`date`, `team`), or per `team` with `as_of`: `date` (`Date`), `rank
 | `proj_sos` | Float64 | Projected full-season strength of schedule. |
 | `proj_ncsos` | Float64 | Projected non-conference strength of schedule. |
 | `proj_consos` | Float64 | Projected conference strength of schedule. |
-| `elite_sos` | Float64 | Elite strength of schedule (share of schedule vs elite opponents). |
-| `elite_ncsos` | Float64 | Elite non-conference strength of schedule. |
+| `elite_sos` | Float64 | Torvik's schedule strength against elite-level play; lower is harder (the opposite direction of sos). |
+| `elite_ncsos` | Float64 | elite_sos over non-conference games only; lower is harder. |
 | `opp_oe` | Float64 | Average opponent offensive efficiency. |
 | `opp_de` | Float64 | Average opponent defensive efficiency. |
 | `opp_proj_oe` | Float64 | Projected average opponent offensive efficiency. |

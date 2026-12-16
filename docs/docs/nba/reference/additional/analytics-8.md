@@ -408,7 +408,7 @@ The `nba_team_strength` frame: one row per `(season, team_id)`; zero rows for em
 
 | Exception | Description |
 |---|---|
-| `ValueError` | If `league_id` or `season_type` is unknown, a season in `possessions` is not in `schedule`, a season's made shots and points disagree by more than 0.1%, or non-empty possessions match no schedule game. |
+| `ValueError` | If `league_id` or `season_type` is unknown, a season in `possessions` is not in `schedule`, a season's made shots and points disagree by more than 0.1% (at least 5 points), or non-empty possessions match no schedule game. |
 | `TypeError` | If the two frames' `game_id` dtypes differ (an integer id loses its leading zeros and would match nothing). |
 
 **Example**
