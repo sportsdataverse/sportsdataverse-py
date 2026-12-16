@@ -37,7 +37,7 @@ A polars DataFrame (pandas when `return_as_pandas=True`), one row per odds event
 |---|---|---|
 | `matchup_key` | String | Order-independent key for the game: the two normalized team names sorted alphabetically and joined with a pipe (e.g. 'akron zips\|minnesota golden gophers'). Built from the Odds API home_team and away_team names. |
 | `odds_event_id` | String | The Odds API event id, a 32-character lowercase hex string (e.g. 'f06e90b4212fb514f3564ded9f190107'); the id column of toa_sports_events. |
-| `espn_game_id` | Int64 |  |
+| `espn_game_id` | Int64 | ESPN game (event) id of the matched ESPN game for the week's slate; null when no ESPN game shared the event's matchup_key. |
 | `home_team` | String | Home team name. |
 | `away_team` | String | Away team name. |
 | `commence_time` | String | Scheduled kickoff of the Odds API event, an ISO-8601 UTC string with a trailing Z (e.g. '2026-09-19T16:00:00Z'), kept as text. |
@@ -97,18 +97,18 @@ A polars DataFrame (pandas when `return_as_pandas=True`) with columns `person_ke
 
 | col_name | type | description |
 |---|---|---|
-| `person_key` | String |  |
-| `espn_athlete_id` | Int64 |  |
+| `person_key` | String | Normalized form of the player's name used as the cross-provider join key. It is taken from the ESPN entry when present, otherwise from Fox, otherwise from Yahoo. |
+| `espn_athlete_id` | Int64 | ESPN athlete id of the player. Null when ESPN's team roster does not list the player or ESPN was not among the selected providers. |
 | `fox_athlete_id` | String |  |
-| `yahoo_athlete_id` | String |  |
+| `yahoo_athlete_id` | String | Yahoo player id taken from the playerId of Yahoo's active team roster. Null when Yahoo is not selected (it is opt-in), when no Yahoo team matched, or when no Yahoo player attached to this row. |
 | `name` | String | Position name (e.g. `Quarterback`). |
 | `espn_jersey` | String |  |
 | `fox_jersey` | String |  |
-| `espn_position` | String |  |
-| `fox_position` | String |  |
-| `yahoo_position` | String |  |
+| `espn_position` | String | Position ESPN lists for the player, as the position abbreviation, falling back to the position name. Null when ESPN does not list the player. |
+| `fox_position` | String | Position Fox lists for the player, read from Fox's position column, falling back to its position group. Null when Fox does not list the player. |
+| `yahoo_position` | String | Abbreviation of the first position in the player's Yahoo roster entry. Null when no Yahoo player attached to this row. |
 | `match_method` | String | Combination of matched sources, e.g. "fox+bart" / "fox_only" / "bart_only" / "espn_only". |
-| `matched_sources` | String |  |
+| `matched_sources` | String | Providers whose roster includes this player, joined with "+" (e.g., "espn+fox"). |
 
 **Example**
 
@@ -164,17 +164,17 @@ A polars DataFrame (pandas when `return_as_pandas=True`) with columns `matchup_k
 
 | col_name | type | description |
 |---|---|---|
-| `matchup_key` | String |  |
-| `espn_game_id` | Int64 |  |
-| `fox_game_id` | String |  |
-| `yahoo_game_id` | String |  |
-| `yahoo_global_game_id` | String |  |
+| `matchup_key` | String | Order-independent key built from the two teams in a game; it is the join key for mapping Fox and Yahoo games onto ESPN games. |
+| `espn_game_id` | Int64 | ESPN event id for the game. Null when ESPN did not list the game, as with Yahoo-only games outside ESPN's coverage. |
+| `fox_game_id` | String | Fox Bifrost event id matched to the game. Null when Fox had no matching game or Fox was not among the selected providers. |
+| `yahoo_game_id` | String | Yahoo dotted game id matched to the game. Null when Yahoo had no matching game or Yahoo was not among the selected providers. |
+| `yahoo_global_game_id` | String | Yahoo global game id taken from Yahoo's editorial scoreboard. That feed was retired, so a live build always leaves this null; the published crosswalk files keep values from earlier builds. |
 | `home_team` | String | Home team name. |
 | `away_team` | String | Away team name. |
-| `espn_date` | String |  |
-| `fox_date` | String |  |
-| `yahoo_date` | String |  |
-| `matched_sources` | String |  |
+| `espn_date` | String | Game date as reported by ESPN. In full-season mode it anchors the date-nearest matching of rematches. Null when ESPN has no game. |
+| `fox_date` | String | Game date as reported by Fox for the matched game. Null when there is no Fox match. |
+| `yahoo_date` | String | Game date as reported by Yahoo for the matched game. Null when there is no Yahoo match. |
+| `matched_sources` | String | Plus-joined list of the providers that contributed a game to the row (e.g., "espn+fox+yahoo"). |
 
 **Raises**
 
@@ -228,13 +228,13 @@ A polars DataFrame (pandas when `return_as_pandas=True`) with columns `norm_key`
 | col_name | type | description |
 |---|---|---|
 | `norm_key` | String | Shared join key across providers: the team name lowercased, ASCII-folded, stripped of punctuation, whitespace-collapsed and alias-mapped (e.g. 'alabama a m bulldogs'). |
-| `espn_team_id` | Int64 |  |
+| `espn_team_id` | Int64 | ESPN's numeric team id (e.g., 194 for Ohio State); null on rows with no ESPN team match, which covers most lower-division Yahoo teams. |
 | `espn_team` | String | ESPN's full team display name, school plus mascot (e.g. 'Akron Zips'); null on rows that matched no ESPN team. |
-| `espn_abbreviation` | String |  |
+| `espn_abbreviation` | String | ESPN's short team abbreviation, taken from the ESPN team directory; null on rows with no ESPN team match. |
 | `fox_team_id` | String |  |
 | `fox_team` | String | Fox Sports' team name, which that feed ships in all capitals (e.g. 'AIR FORCE FALCONS'); null when no Fox team matched. |
 | `fox_abbreviation` | String | Fox Sports' short team code from its teamnav directory (e.g. 'AC', 'AKRON'), which can differ from the Yahoo code for the same school ('AKRON' vs 'AKR'); null when no Fox team matched. |
-| `yahoo_team_id` | String |  |
+| `yahoo_team_id` | String | Yahoo Sports' dotted composite team id in the form 'ncaaf.t.<n>'; joins to team_id in yahoo_cfb_teams(). Null when no Yahoo team matched the row or Yahoo was not among the selected providers. |
 | `yahoo_team` | String | Yahoo Sports' team display name, school plus mascot (e.g. 'Akron Zips'); null when no Yahoo team matched. |
 | `yahoo_abbreviation` | String | Yahoo Sports' short team code (e.g. 'ACU', 'AKR'); null when no Yahoo team matched. |
 | `matched_sources` | String | Plus-joined provenance tag naming which of espn, fox and yahoo contributed a directory row for this team, e.g. 'espn+fox+yahoo', 'espn', 'fox+yahoo'. |

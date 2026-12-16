@@ -260,8 +260,8 @@ Each `sportsdataverse` function and its equivalent in the sister R package, [`we
 | [`load_wnba_player_impact`](reference/loaders/player#load_wnba_player_impact) | [`load_wnba_player_impact`](https://wehoop.sportsdataverse.org/reference/load_wnba_player_impact.html) |
 | [`load_wnba_player_season_stats`](reference/loaders/player#load_wnba_player_season_stats) | [`load_wnba_player_stats`](https://wehoop.sportsdataverse.org/reference/load_wnba_player_stats.html) |
 | [`load_wnba_rosters`](reference/loaders/other#load_wnba_rosters) | [`load_wnba_rosters`](https://wehoop.sportsdataverse.org/reference/load_wnba_rosters.html) |
-| [`load_wnba_schedule`](reference/loaders/other#load_wnba_schedule) | [`load_wnba_schedule`](https://wehoop.sportsdataverse.org/reference/load_wnba_schedule.html) |
-| [`load_wnba_schedule_crosswalk`](reference/loaders/other#load_wnba_schedule_crosswalk) | [`load_wnba_schedule_crosswalk`](https://wehoop.sportsdataverse.org/reference/load_wnba_schedule_crosswalk.html) |
+| [`load_wnba_schedule`](reference/loaders/schedule#load_wnba_schedule) | [`load_wnba_schedule`](https://wehoop.sportsdataverse.org/reference/load_wnba_schedule.html) |
+| [`load_wnba_schedule_crosswalk`](reference/loaders/schedule#load_wnba_schedule_crosswalk) | [`load_wnba_schedule_crosswalk`](https://wehoop.sportsdataverse.org/reference/load_wnba_schedule_crosswalk.html) |
 | [`load_wnba_shots`](reference/loaders/other#load_wnba_shots) | [`load_wnba_shots`](https://wehoop.sportsdataverse.org/reference/load_wnba_shots.html) |
 | [`load_wnba_standings`](reference/loaders/other#load_wnba_standings) | [`load_wnba_standings`](https://wehoop.sportsdataverse.org/reference/load_wnba_standings.html) |
 | [`load_wnba_stats_coaches`](reference/loaders/stats#load_wnba_stats_coaches) | [`load_wnba_stats_coaches`](https://wehoop.sportsdataverse.org/reference/load_wnba_stats_coaches.html) |

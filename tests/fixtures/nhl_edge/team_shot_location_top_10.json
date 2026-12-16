@@ -1,0 +1,222 @@
+[
+ {
+  "all": 1096,
+  "highDanger": 313,
+  "longRange": 203,
+  "midRange": 347,
+  "team": {
+   "abbrev": "CAR",
+   "commonName": {
+    "default": "Hurricanes"
+   },
+   "id": 12,
+   "placeNameWithPreposition": {
+    "default": "Carolina",
+    "fr": "de la Caroline"
+   },
+   "slug": "carolina-hurricanes-12",
+   "teamLogo": {
+    "dark": "https://assets.nhle.com/logos/nhl/svg/CAR_dark.svg",
+    "light": "https://assets.nhle.com/logos/nhl/svg/CAR_light.svg"
+   }
+  }
+ },
+ {
+  "all": 1061,
+  "highDanger": 310,
+  "longRange": 213,
+  "midRange": 303,
+  "team": {
+   "abbrev": "NJD",
+   "commonName": {
+    "default": "Devils"
+   },
+   "id": 1,
+   "placeNameWithPreposition": {
+    "default": "New Jersey",
+    "fr": "du New Jersey"
+   },
+   "slug": "new-jersey-devils-1",
+   "teamLogo": {
+    "dark": "https://assets.nhle.com/logos/nhl/svg/NJD_dark.svg",
+    "light": "https://assets.nhle.com/logos/nhl/svg/NJD_light.svg"
+   }
+  }
+ },
+ {
+  "all": 1039,
+  "highDanger": 269,
+  "longRange": 218,
+  "midRange": 346,
+  "team": {
+   "abbrev": "SJS",
+   "commonName": {
+    "default": "Sharks"
+   },
+   "id": 28,
+   "placeNameWithPreposition": {
+    "default": "San Jose",
+    "fr": "de San Jose"
+   },
+   "slug": "san-jose-sharks-28",
+   "teamLogo": {
+    "dark": "https://assets.nhle.com/logos/nhl/svg/SJS_dark.svg",
+    "light": "https://assets.nhle.com/logos/nhl/svg/SJS_light.svg"
+   }
+  }
+ },
+ {
+  "all": 1020,
+  "highDanger": 267,
+  "longRange": 250,
+  "midRange": 306,
+  "team": {
+   "abbrev": "COL",
+   "commonName": {
+    "default": "Avalanche"
+   },
+   "id": 21,
+   "placeNameWithPreposition": {
+    "default": "Colorado",
+    "fr": "du Colorado"
+   },
+   "slug": "colorado-avalanche-21",
+   "teamLogo": {
+    "dark": "https://assets.nhle.com/logos/nhl/svg/COL_dark.svg",
+    "light": "https://assets.nhle.com/logos/nhl/svg/COL_light.svg"
+   }
+  }
+ },
+ {
+  "all": 1004,
+  "highDanger": 288,
+  "longRange": 201,
+  "midRange": 291,
+  "team": {
+   "abbrev": "UTA",
+   "commonName": {
+    "default": "Mammoth"
+   },
+   "id": 68,
+   "placeNameWithPreposition": {
+    "default": "Utah",
+    "fr": "de l'Utah"
+   },
+   "slug": "utah-mammoth-68",
+   "teamLogo": {
+    "dark": "https://assets.nhle.com/logos/nhl/svg/UTA_dark.svg",
+    "light": "https://assets.nhle.com/logos/nhl/svg/UTA_light.svg"
+   }
+  }
+ },
+ {
+  "all": 995,
+  "highDanger": 279,
+  "longRange": 205,
+  "midRange": 251,
+  "team": {
+   "abbrev": "MIN",
+   "commonName": {
+    "default": "Wild"
+   },
+   "id": 30,
+   "placeNameWithPreposition": {
+    "default": "Minnesota",
+    "fr": "du Minnesota"
+   },
+   "slug": "minnesota-wild-30",
+   "teamLogo": {
+    "dark": "https://assets.nhle.com/logos/nhl/svg/MIN_dark.svg",
+    "light": "https://assets.nhle.com/logos/nhl/svg/MIN_light.svg"
+   }
+  }
+ },
+ {
+  "all": 985,
+  "highDanger": 297,
+  "longRange": 215,
+  "midRange": 269,
+  "team": {
+   "abbrev": "VGK",
+   "commonName": {
+    "default": "Golden Knights"
+   },
+   "id": 54,
+   "placeNameWithPreposition": {
+    "default": "Vegas",
+    "fr": "de Vegas"
+   },
+   "slug": "vegas-golden-knights-54",
+   "teamLogo": {
+    "dark": "https://assets.nhle.com/logos/nhl/svg/VGK_dark.svg",
+    "light": "https://assets.nhle.com/logos/nhl/svg/VGK_light.svg"
+   }
+  }
+ },
+ {
+  "all": 973,
+  "highDanger": 288,
+  "longRange": 182,
+  "midRange": 271,
+  "team": {
+   "abbrev": "FLA",
+   "commonName": {
+    "default": "Panthers"
+   },
+   "id": 13,
+   "placeNameWithPreposition": {
+    "default": "Florida",
+    "fr": "de la Floride"
+   },
+   "slug": "florida-panthers-13",
+   "teamLogo": {
+    "dark": "https://assets.nhle.com/logos/nhl/svg/FLA_dark.svg",
+    "light": "https://assets.nhle.com/logos/nhl/svg/FLA_light.svg"
+   }
+  }
+ },
+ {
+  "all": 960,
+  "highDanger": 248,
+  "longRange": 195,
+  "midRange": 273,
+  "team": {
+   "abbrev": "MTL",
+   "commonName": {
+    "default": "Canadiens"
+   },
+   "id": 8,
+   "placeNameWithPreposition": {
+    "default": "Montréal",
+    "fr": "de Montréal"
+   },
+   "slug": "montreal-canadiens-8",
+   "teamLogo": {
+    "dark": "https://assets.nhle.com/logos/nhl/svg/MTL_dark.svg",
+    "light": "https://assets.nhle.com/logos/nhl/svg/MTL_light.svg"
+   }
+  }
+ },
+ {
+  "all": 946,
+  "highDanger": 249,
+  "longRange": 205,
+  "midRange": 284,
+  "team": {
+   "abbrev": "CGY",
+   "commonName": {
+    "default": "Flames"
+   },
+   "id": 20,
+   "placeNameWithPreposition": {
+    "default": "Calgary",
+    "fr": "de Calgary"
+   },
+   "slug": "calgary-flames-20",
+   "teamLogo": {
+    "dark": "https://assets.nhle.com/logos/nhl/svg/CGY_dark.svg",
+    "light": "https://assets.nhle.com/logos/nhl/svg/CGY_light.svg"
+   }
+  }
+ }
+]

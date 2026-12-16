@@ -145,7 +145,7 @@ def test_every_parsed_espn_wrapper_is_annotated_with_the_frame_union():
     assert "\nimport polars as pl" in src and "\nimport pandas as pd" in src
 
 
-def test_generated_wrapper_annotations_resolve(tmp_path):
+def test_generated_wrapper_annotations_resolve(tmp_path, monkeypatch):
     """R858-4: ``typing.get_type_hints`` resolves every generated wrapper's annotations.
 
     ``pl`` / ``pd`` used to be imported only under ``TYPE_CHECKING``, so evaluating an annotation
@@ -178,12 +178,12 @@ def test_generated_wrapper_annotations_resolve(tmp_path):
             typing.get_type_hints(getattr(mod, name))
 
     # R891-2: the family-level ``parsed_doc`` (KenPom: one frame per HTML table) alone makes the parsed
-    # return a dict of frames. ``kenpom_ratings`` also has a dict-of-frames schema; ``kenpom_win_probability``
-    # has a single-table one, so only ``parsed_doc`` carries it.
+    # return a dict of frames. Every KenPom schema is a dict of frames too, so that signal is switched off below.
     for name in ("kenpom_ratings", "kenpom_win_probability"):
         hint = typing.get_type_hints(getattr(kenpom, name))["return"]
         assert typing.get_args(hint)[:2] == (typing.Dict[str, pl.DataFrame], typing.Dict[str, pd.DataFrame]), name
     fa = spec.load_flat_api(gen.ENDPOINTS / "kenpom.yaml", spec.load_parameters(gen.ENDPOINTS / "parameters.yaml"))
+    monkeypatch.setattr(gen, "_returns_dict", lambda schema_doc: False)
     wp = next(v for v in gen._flat_views(fa, league_prefix="mbb") if v.fn_name == "kenpom_win_probability")
     assert wp.parsed_doc_md and not wp.returns_dict
     assert wp.parsed_annotation.startswith("Union[Dict[str, pl.DataFrame], Dict[str, pd.DataFrame], ")

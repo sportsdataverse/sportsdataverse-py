@@ -23,6 +23,7 @@ __all__ = [
     "load_nhl_player_boxscore",
     "load_nhl_schedule",
     "load_nhl_team_boxscore",
+    "load_nhl_depth_charts",
     "load_nhl_game_info",
     "load_nhl_game_rosters",
     "load_nhl_goalie_boxscores",
@@ -429,6 +430,75 @@ def load_nhl_team_boxscore(seasons, return_as_pandas: bool = False):
         pl.concat(frames, how="diagonal_relaxed")
         if frames
         else _empty_from_schema("loader_schemas:load_nhl_team_boxscore")
+    )
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_nhl_depth_charts(seasons, return_as_pandas: bool = False):
+    """Load espn_nhl_depthcharts (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_nhl_depthcharts
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2027).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name              |type   |
+        |:---------------------|:------|
+        |as_of_date            |Date   |
+        |league                |String |
+        |season                |Int64  |
+        |season_type           |Int64  |
+        |team_id               |Int64  |
+        |team_display_name     |String |
+        |team_abbreviation     |String |
+        |group_id              |Int64  |
+        |group_name            |String |
+        |position_slot         |String |
+        |position_id           |Int64  |
+        |position_abbreviation |String |
+        |position_name         |String |
+        |depth_rank            |Int64  |
+        |athlete_id            |Int64  |
+        |athlete_display_name  |String |
+        |athlete_short_name    |String |
+        |espn_timestamp        |String |
+
+    Note:
+        ESPN team depth charts, snapshotted daily: one row per (as_of_date, team, group, position slot, depth rank), so filter to one as_of_date (the latest is the current chart) before counting players. Each team has three groups: Default (C, LW, RW, LD, RD, G), Power Play and Penalty Kill, so filter group_name too. team_id and athlete_id are ESPN ids, not the NHL ids the load_nhl_* box score and roster loaders carry; load_nhl_team_aliases (source 'nhl') maps the teams. The release starts with the 2026-27 season (season 2027); until its first snapshot is published the loader warns and returns an empty frame.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2027.
+
+    Example:
+        Quick start::
+
+            load_nhl_depth_charts(seasons=2027)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2027:
+            raise SeasonNotFoundError("season cannot be less than 2027")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_nhl_depthcharts/depthcharts_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_nhl_depth_charts: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_nhl_depth_charts")
     )
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 

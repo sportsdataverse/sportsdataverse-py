@@ -12,6 +12,7 @@ import pandas as pd  # noqa: F401
 import polars as pl  # noqa: F401
 
 from sportsdataverse.basketball.tbf.tbf_runtime import _get
+from sportsdataverse._deprecation import warn_deprecated
 from sportsdataverse.basketball.tbf.tbf_parsers import (
     parse_tbf_daily_matches,
     parse_tbf_game_header,
@@ -625,7 +626,7 @@ def tbf_seasons(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """The 20 most recent TBF seasons, domestic and international (a server cap), newest first.
+    """Deprecated, removed in 0.4.0. The 20 most recent TBF seasons, domestic and international (a server cap), newest first.
 
     Endpoint: ``GET https://miniappapi.tbf.org.tr/webapi-service/api/Season/get-seasons``
     Example URL: https://miniappapi.tbf.org.tr/webapi-service/api/Season/get-seasons
@@ -659,9 +660,16 @@ def tbf_seasons(
         .. _hoopR: https://hoopR.sportsdataverse.org
 
     Notes:
+        * Deprecated: removed in 0.4.0. miniappapi.tbf.org.tr answers every request with HTTP 403 and a Cloudflare bot-challenge page ('Just a moment...'), probed 2026-12-15 from a residential IP for all 32 routes; the package does not solve bot challenges and TBF publishes no other API.
         * Official TBF app API, unofficial for SportsDataverse: the backend of the Turkish Basketball Federation's mobile app (miniappapi.tbf.org.tr), which serves BSL, TBL, KBSL and the other TBF leagues. It needs no key; robots.txt answers 404 on the host, and ``tbf_runtime`` spaces requests at least 1 s apart. SportsDataverse has not ruled on TBF's terms, so payloads are not redistributed as release assets. The vendor's origin hosts (nikayazilim.com) serve the same data without Cloudflare but are deliberately not used, redirects are never followed, and www.tbf.org.tr's interactive Turnstile is neither used nor automated.
         * Coverage: season and competition are parameters (``bsl`` Basketbol Super Ligi, back to 1966-67 in the league list; ``tbl`` second tier; ``kbsl`` women, both from 2015-16). Game wrappers serve FINISHED games only (an unfinished game raises AssetFetchError). Box scores exist from 2006-07 (no starters flagged that season); play-by-play and shots from 2025-26 only, an earlier finished game raises NoDataError. Every game carries a Genius LiveStats id (``genius_id``, joins the ``genius`` family) from 2018-19 on some seasons and on every game of 2025-26 and later. Birth dates, contact details, photos and logos are dropped. Names and category labels are Turkish; the column descriptions give the English gloss.
     """
+    warn_deprecated(
+        "tbf_seasons",
+        replacement=None,
+        removed_in="0.4.0",
+        extra="miniappapi.tbf.org.tr answers every request with HTTP 403 and a Cloudflare bot-challenge page ('Just a moment...'), probed 2026-12-15 from a residential IP for all 32 routes; the package does not solve bot challenges and TBF publishes no other API.",
+    )
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
     _params.update(_caller_params)
@@ -682,7 +690,7 @@ def tbf_leagues(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """The featured leagues (league-season activities) of one TBF season: BSL, TBL, KBSL and the others.
+    """Deprecated, removed in 0.4.0. The featured leagues (league-season activities) of one TBF season: BSL, TBL, KBSL and the others.
 
     Endpoint: ``GET https://miniappapi.tbf.org.tr/webapi-service/api/League/get-leagues-for-filter``
     Example URL: https://miniappapi.tbf.org.tr/webapi-service/api/League/get-leagues-for-filter?season=2027
@@ -717,9 +725,16 @@ def tbf_leagues(
         .. _hoopR: https://hoopR.sportsdataverse.org
 
     Notes:
+        * Deprecated: removed in 0.4.0. miniappapi.tbf.org.tr answers every request with HTTP 403 and a Cloudflare bot-challenge page ('Just a moment...'), probed 2026-12-15 from a residential IP for all 32 routes; the package does not solve bot challenges and TBF publishes no other API.
         * Official TBF app API, unofficial for SportsDataverse: the backend of the Turkish Basketball Federation's mobile app (miniappapi.tbf.org.tr), which serves BSL, TBL, KBSL and the other TBF leagues. It needs no key; robots.txt answers 404 on the host, and ``tbf_runtime`` spaces requests at least 1 s apart. SportsDataverse has not ruled on TBF's terms, so payloads are not redistributed as release assets. The vendor's origin hosts (nikayazilim.com) serve the same data without Cloudflare but are deliberately not used, redirects are never followed, and www.tbf.org.tr's interactive Turnstile is neither used nor automated.
         * Coverage: season and competition are parameters (``bsl`` Basketbol Super Ligi, back to 1966-67 in the league list; ``tbl`` second tier; ``kbsl`` women, both from 2015-16). Game wrappers serve FINISHED games only (an unfinished game raises AssetFetchError). Box scores exist from 2006-07 (no starters flagged that season); play-by-play and shots from 2025-26 only, an earlier finished game raises NoDataError. Every game carries a Genius LiveStats id (``genius_id``, joins the ``genius`` family) from 2018-19 on some seasons and on every game of 2025-26 and later. Birth dates, contact details, photos and logos are dropped. Names and category labels are Turkish; the column descriptions give the English gloss.
     """
+    warn_deprecated(
+        "tbf_leagues",
+        replacement=None,
+        removed_in="0.4.0",
+        extra="miniappapi.tbf.org.tr answers every request with HTTP 403 and a Cloudflare bot-challenge page ('Just a moment...'), probed 2026-12-15 from a residential IP for all 32 routes; the package does not solve bot challenges and TBF publishes no other API.",
+    )
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
         "season": season,
@@ -742,7 +757,7 @@ def tbf_league_seasons(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Every season of one TBF league (bsl back to 1966-67) with its activity and season ids.
+    """Deprecated, removed in 0.4.0. Every season of one TBF league (bsl back to 1966-67) with its activity and season ids.
 
     Endpoint: ``GET https://miniappapi.tbf.org.tr/webapi-service/api/League/get-leagues-and-seasons-by-prefix``
     Example URL: https://miniappapi.tbf.org.tr/webapi-service/api/League/get-leagues-and-seasons-by-prefix?competition=bsl
@@ -777,9 +792,16 @@ def tbf_league_seasons(
         .. _hoopR: https://hoopR.sportsdataverse.org
 
     Notes:
+        * Deprecated: removed in 0.4.0. miniappapi.tbf.org.tr answers every request with HTTP 403 and a Cloudflare bot-challenge page ('Just a moment...'), probed 2026-12-15 from a residential IP for all 32 routes; the package does not solve bot challenges and TBF publishes no other API.
         * Official TBF app API, unofficial for SportsDataverse: the backend of the Turkish Basketball Federation's mobile app (miniappapi.tbf.org.tr), which serves BSL, TBL, KBSL and the other TBF leagues. It needs no key; robots.txt answers 404 on the host, and ``tbf_runtime`` spaces requests at least 1 s apart. SportsDataverse has not ruled on TBF's terms, so payloads are not redistributed as release assets. The vendor's origin hosts (nikayazilim.com) serve the same data without Cloudflare but are deliberately not used, redirects are never followed, and www.tbf.org.tr's interactive Turnstile is neither used nor automated.
         * Coverage: season and competition are parameters (``bsl`` Basketbol Super Ligi, back to 1966-67 in the league list; ``tbl`` second tier; ``kbsl`` women, both from 2015-16). Game wrappers serve FINISHED games only (an unfinished game raises AssetFetchError). Box scores exist from 2006-07 (no starters flagged that season); play-by-play and shots from 2025-26 only, an earlier finished game raises NoDataError. Every game carries a Genius LiveStats id (``genius_id``, joins the ``genius`` family) from 2018-19 on some seasons and on every game of 2025-26 and later. Birth dates, contact details, photos and logos are dropped. Names and category labels are Turkish; the column descriptions give the English gloss.
     """
+    warn_deprecated(
+        "tbf_league_seasons",
+        replacement=None,
+        removed_in="0.4.0",
+        extra="miniappapi.tbf.org.tr answers every request with HTTP 403 and a Cloudflare bot-challenge page ('Just a moment...'), probed 2026-12-15 from a residential IP for all 32 routes; the package does not solve bot challenges and TBF publishes no other API.",
+    )
     if competition not in ("bsl", "tbl", "kbsl"):
         raise ValueError(f"competition must be one of ('bsl', 'tbl', 'kbsl'); got {competition!r}")
     _caller_params = kwargs.pop("params", None) or {}
@@ -807,7 +829,7 @@ def tbf_weeks(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """The weeks (rounds) of one league-season, playoff rounds included.
+    """Deprecated, removed in 0.4.0. The weeks (rounds) of one league-season, playoff rounds included.
 
     Endpoint: ``GET https://miniappapi.tbf.org.tr/webapi-service/api/League/get-league-weeks``
     Example URL: https://miniappapi.tbf.org.tr/webapi-service/api/League/get-league-weeks?season=2027&competition=bsl
@@ -843,9 +865,16 @@ def tbf_weeks(
         .. _hoopR: https://hoopR.sportsdataverse.org
 
     Notes:
+        * Deprecated: removed in 0.4.0. miniappapi.tbf.org.tr answers every request with HTTP 403 and a Cloudflare bot-challenge page ('Just a moment...'), probed 2026-12-15 from a residential IP for all 32 routes; the package does not solve bot challenges and TBF publishes no other API.
         * Official TBF app API, unofficial for SportsDataverse: the backend of the Turkish Basketball Federation's mobile app (miniappapi.tbf.org.tr), which serves BSL, TBL, KBSL and the other TBF leagues. It needs no key; robots.txt answers 404 on the host, and ``tbf_runtime`` spaces requests at least 1 s apart. SportsDataverse has not ruled on TBF's terms, so payloads are not redistributed as release assets. The vendor's origin hosts (nikayazilim.com) serve the same data without Cloudflare but are deliberately not used, redirects are never followed, and www.tbf.org.tr's interactive Turnstile is neither used nor automated.
         * Coverage: season and competition are parameters (``bsl`` Basketbol Super Ligi, back to 1966-67 in the league list; ``tbl`` second tier; ``kbsl`` women, both from 2015-16). Game wrappers serve FINISHED games only (an unfinished game raises AssetFetchError). Box scores exist from 2006-07 (no starters flagged that season); play-by-play and shots from 2025-26 only, an earlier finished game raises NoDataError. Every game carries a Genius LiveStats id (``genius_id``, joins the ``genius`` family) from 2018-19 on some seasons and on every game of 2025-26 and later. Birth dates, contact details, photos and logos are dropped. Names and category labels are Turkish; the column descriptions give the English gloss.
     """
+    warn_deprecated(
+        "tbf_weeks",
+        replacement=None,
+        removed_in="0.4.0",
+        extra="miniappapi.tbf.org.tr answers every request with HTTP 403 and a Cloudflare bot-challenge page ('Just a moment...'), probed 2026-12-15 from a residential IP for all 32 routes; the package does not solve bot challenges and TBF publishes no other API.",
+    )
     if competition not in ("bsl", "tbl", "kbsl"):
         raise ValueError(f"competition must be one of ('bsl', 'tbl', 'kbsl'); got {competition!r}")
     _caller_params = kwargs.pop("params", None) or {}
@@ -873,7 +902,7 @@ def tbf_standings(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """League table of one league-season after a week (default the latest), one row per team and group.
+    """Deprecated, removed in 0.4.0. League table of one league-season after a week (default the latest), one row per team and group.
 
     Endpoint: ``GET https://miniappapi.tbf.org.tr/webapi-service/api/League/get-standings-table``
     Example URL: https://miniappapi.tbf.org.tr/webapi-service/api/League/get-standings-table?season=2027&competition=bsl
@@ -910,9 +939,16 @@ def tbf_standings(
         .. _hoopR: https://hoopR.sportsdataverse.org
 
     Notes:
+        * Deprecated: removed in 0.4.0. miniappapi.tbf.org.tr answers every request with HTTP 403 and a Cloudflare bot-challenge page ('Just a moment...'), probed 2026-12-15 from a residential IP for all 32 routes; the package does not solve bot challenges and TBF publishes no other API.
         * Official TBF app API, unofficial for SportsDataverse: the backend of the Turkish Basketball Federation's mobile app (miniappapi.tbf.org.tr), which serves BSL, TBL, KBSL and the other TBF leagues. It needs no key; robots.txt answers 404 on the host, and ``tbf_runtime`` spaces requests at least 1 s apart. SportsDataverse has not ruled on TBF's terms, so payloads are not redistributed as release assets. The vendor's origin hosts (nikayazilim.com) serve the same data without Cloudflare but are deliberately not used, redirects are never followed, and www.tbf.org.tr's interactive Turnstile is neither used nor automated.
         * Coverage: season and competition are parameters (``bsl`` Basketbol Super Ligi, back to 1966-67 in the league list; ``tbl`` second tier; ``kbsl`` women, both from 2015-16). Game wrappers serve FINISHED games only (an unfinished game raises AssetFetchError). Box scores exist from 2006-07 (no starters flagged that season); play-by-play and shots from 2025-26 only, an earlier finished game raises NoDataError. Every game carries a Genius LiveStats id (``genius_id``, joins the ``genius`` family) from 2018-19 on some seasons and on every game of 2025-26 and later. Birth dates, contact details, photos and logos are dropped. Names and category labels are Turkish; the column descriptions give the English gloss.
     """
+    warn_deprecated(
+        "tbf_standings",
+        replacement=None,
+        removed_in="0.4.0",
+        extra="miniappapi.tbf.org.tr answers every request with HTTP 403 and a Cloudflare bot-challenge page ('Just a moment...'), probed 2026-12-15 from a residential IP for all 32 routes; the package does not solve bot challenges and TBF publishes no other API.",
+    )
     if competition not in ("bsl", "tbl", "kbsl"):
         raise ValueError(f"competition must be one of ('bsl', 'tbl', 'kbsl'); got {competition!r}")
     _caller_params = kwargs.pop("params", None) or {}
@@ -941,7 +977,7 @@ def tbf_schedule(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Schedule and results of one league-season: the games of one week, or of every week.
+    """Deprecated, removed in 0.4.0. Schedule and results of one league-season: the games of one week, or of every week.
 
     Endpoint: ``GET https://miniappapi.tbf.org.tr/webapi-service/api/Match/get-all-matches-for-filter``
     Example URL: https://miniappapi.tbf.org.tr/webapi-service/api/Match/get-all-matches-for-filter?season=2027&competition=bsl&week=1
@@ -978,9 +1014,16 @@ def tbf_schedule(
         .. _hoopR: https://hoopR.sportsdataverse.org
 
     Notes:
+        * Deprecated: removed in 0.4.0. miniappapi.tbf.org.tr answers every request with HTTP 403 and a Cloudflare bot-challenge page ('Just a moment...'), probed 2026-12-15 from a residential IP for all 32 routes; the package does not solve bot challenges and TBF publishes no other API.
         * Official TBF app API, unofficial for SportsDataverse: the backend of the Turkish Basketball Federation's mobile app (miniappapi.tbf.org.tr), which serves BSL, TBL, KBSL and the other TBF leagues. It needs no key; robots.txt answers 404 on the host, and ``tbf_runtime`` spaces requests at least 1 s apart. SportsDataverse has not ruled on TBF's terms, so payloads are not redistributed as release assets. The vendor's origin hosts (nikayazilim.com) serve the same data without Cloudflare but are deliberately not used, redirects are never followed, and www.tbf.org.tr's interactive Turnstile is neither used nor automated.
         * Coverage: season and competition are parameters (``bsl`` Basketbol Super Ligi, back to 1966-67 in the league list; ``tbl`` second tier; ``kbsl`` women, both from 2015-16). Game wrappers serve FINISHED games only (an unfinished game raises AssetFetchError). Box scores exist from 2006-07 (no starters flagged that season); play-by-play and shots from 2025-26 only, an earlier finished game raises NoDataError. Every game carries a Genius LiveStats id (``genius_id``, joins the ``genius`` family) from 2018-19 on some seasons and on every game of 2025-26 and later. Birth dates, contact details, photos and logos are dropped. Names and category labels are Turkish; the column descriptions give the English gloss.
     """
+    warn_deprecated(
+        "tbf_schedule",
+        replacement=None,
+        removed_in="0.4.0",
+        extra="miniappapi.tbf.org.tr answers every request with HTTP 403 and a Cloudflare bot-challenge page ('Just a moment...'), probed 2026-12-15 from a residential IP for all 32 routes; the package does not solve bot challenges and TBF publishes no other API.",
+    )
     if competition not in ("bsl", "tbl", "kbsl"):
         raise ValueError(f"competition must be one of ('bsl', 'tbl', 'kbsl'); got {competition!r}")
     _caller_params = kwargs.pop("params", None) or {}
@@ -1009,7 +1052,7 @@ def tbf_daily_matches(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Every TBF game played on one date, grouped by competition, optionally for one league-season.
+    """Deprecated, removed in 0.4.0. Every TBF game played on one date, grouped by competition, optionally for one league-season.
 
     Endpoint: ``GET https://miniappapi.tbf.org.tr/webapi-service/api/Match/get-daily-matches``
     Example URL: https://miniappapi.tbf.org.tr/webapi-service/api/Match/get-daily-matches?match_date=2026-10-11
@@ -1046,9 +1089,16 @@ def tbf_daily_matches(
         .. _hoopR: https://hoopR.sportsdataverse.org
 
     Notes:
+        * Deprecated: removed in 0.4.0. miniappapi.tbf.org.tr answers every request with HTTP 403 and a Cloudflare bot-challenge page ('Just a moment...'), probed 2026-12-15 from a residential IP for all 32 routes; the package does not solve bot challenges and TBF publishes no other API.
         * Official TBF app API, unofficial for SportsDataverse: the backend of the Turkish Basketball Federation's mobile app (miniappapi.tbf.org.tr), which serves BSL, TBL, KBSL and the other TBF leagues. It needs no key; robots.txt answers 404 on the host, and ``tbf_runtime`` spaces requests at least 1 s apart. SportsDataverse has not ruled on TBF's terms, so payloads are not redistributed as release assets. The vendor's origin hosts (nikayazilim.com) serve the same data without Cloudflare but are deliberately not used, redirects are never followed, and www.tbf.org.tr's interactive Turnstile is neither used nor automated.
         * Coverage: season and competition are parameters (``bsl`` Basketbol Super Ligi, back to 1966-67 in the league list; ``tbl`` second tier; ``kbsl`` women, both from 2015-16). Game wrappers serve FINISHED games only (an unfinished game raises AssetFetchError). Box scores exist from 2006-07 (no starters flagged that season); play-by-play and shots from 2025-26 only, an earlier finished game raises NoDataError. Every game carries a Genius LiveStats id (``genius_id``, joins the ``genius`` family) from 2018-19 on some seasons and on every game of 2025-26 and later. Birth dates, contact details, photos and logos are dropped. Names and category labels are Turkish; the column descriptions give the English gloss.
     """
+    warn_deprecated(
+        "tbf_daily_matches",
+        replacement=None,
+        removed_in="0.4.0",
+        extra="miniappapi.tbf.org.tr answers every request with HTTP 403 and a Cloudflare bot-challenge page ('Just a moment...'), probed 2026-12-15 from a residential IP for all 32 routes; the package does not solve bot challenges and TBF publishes no other API.",
+    )
     if competition is not None and competition not in ("bsl", "tbl", "kbsl"):
         raise ValueError(f"competition must be one of ('bsl', 'tbl', 'kbsl'); got {competition!r}")
     _caller_params = kwargs.pop("params", None) or {}
@@ -1075,7 +1125,7 @@ def tbf_game_header(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Game header of a finished game: teams, coaches, final score, officials, venue and the Genius LiveStats id.
+    """Deprecated, removed in 0.4.0. Game header of a finished game: teams, coaches, final score, officials, venue and the Genius LiveStats id.
 
     Endpoint: ``GET https://miniappapi.tbf.org.tr/webapi-service/api/Match/mac-header``
     Example URL: https://miniappapi.tbf.org.tr/webapi-service/api/Match/mac-header?match_id=346279
@@ -1110,9 +1160,16 @@ def tbf_game_header(
         .. _hoopR: https://hoopR.sportsdataverse.org
 
     Notes:
+        * Deprecated: removed in 0.4.0. miniappapi.tbf.org.tr answers every request with HTTP 403 and a Cloudflare bot-challenge page ('Just a moment...'), probed 2026-12-15 from a residential IP for all 32 routes; the package does not solve bot challenges and TBF publishes no other API.
         * Official TBF app API, unofficial for SportsDataverse: the backend of the Turkish Basketball Federation's mobile app (miniappapi.tbf.org.tr), which serves BSL, TBL, KBSL and the other TBF leagues. It needs no key; robots.txt answers 404 on the host, and ``tbf_runtime`` spaces requests at least 1 s apart. SportsDataverse has not ruled on TBF's terms, so payloads are not redistributed as release assets. The vendor's origin hosts (nikayazilim.com) serve the same data without Cloudflare but are deliberately not used, redirects are never followed, and www.tbf.org.tr's interactive Turnstile is neither used nor automated.
         * Coverage: season and competition are parameters (``bsl`` Basketbol Super Ligi, back to 1966-67 in the league list; ``tbl`` second tier; ``kbsl`` women, both from 2015-16). Game wrappers serve FINISHED games only (an unfinished game raises AssetFetchError). Box scores exist from 2006-07 (no starters flagged that season); play-by-play and shots from 2025-26 only, an earlier finished game raises NoDataError. Every game carries a Genius LiveStats id (``genius_id``, joins the ``genius`` family) from 2018-19 on some seasons and on every game of 2025-26 and later. Birth dates, contact details, photos and logos are dropped. Names and category labels are Turkish; the column descriptions give the English gloss.
     """
+    warn_deprecated(
+        "tbf_game_header",
+        replacement=None,
+        removed_in="0.4.0",
+        extra="miniappapi.tbf.org.tr answers every request with HTTP 403 and a Cloudflare bot-challenge page ('Just a moment...'), probed 2026-12-15 from a residential IP for all 32 routes; the package does not solve bot challenges and TBF publishes no other API.",
+    )
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
         "match_id": match_id,
@@ -1135,7 +1192,7 @@ def tbf_game_players(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Game roster from the header: every listed player of both sides (names and shirt numbers, no usable ids).
+    """Deprecated, removed in 0.4.0. Game roster from the header: every listed player of both sides (names and shirt numbers, no usable ids).
 
     Endpoint: ``GET https://miniappapi.tbf.org.tr/webapi-service/api/Match/mac-header``
     Example URL: https://miniappapi.tbf.org.tr/webapi-service/api/Match/mac-header?match_id=346279
@@ -1170,9 +1227,16 @@ def tbf_game_players(
         .. _hoopR: https://hoopR.sportsdataverse.org
 
     Notes:
+        * Deprecated: removed in 0.4.0. miniappapi.tbf.org.tr answers every request with HTTP 403 and a Cloudflare bot-challenge page ('Just a moment...'), probed 2026-12-15 from a residential IP for all 32 routes; the package does not solve bot challenges and TBF publishes no other API.
         * Official TBF app API, unofficial for SportsDataverse: the backend of the Turkish Basketball Federation's mobile app (miniappapi.tbf.org.tr), which serves BSL, TBL, KBSL and the other TBF leagues. It needs no key; robots.txt answers 404 on the host, and ``tbf_runtime`` spaces requests at least 1 s apart. SportsDataverse has not ruled on TBF's terms, so payloads are not redistributed as release assets. The vendor's origin hosts (nikayazilim.com) serve the same data without Cloudflare but are deliberately not used, redirects are never followed, and www.tbf.org.tr's interactive Turnstile is neither used nor automated.
         * Coverage: season and competition are parameters (``bsl`` Basketbol Super Ligi, back to 1966-67 in the league list; ``tbl`` second tier; ``kbsl`` women, both from 2015-16). Game wrappers serve FINISHED games only (an unfinished game raises AssetFetchError). Box scores exist from 2006-07 (no starters flagged that season); play-by-play and shots from 2025-26 only, an earlier finished game raises NoDataError. Every game carries a Genius LiveStats id (``genius_id``, joins the ``genius`` family) from 2018-19 on some seasons and on every game of 2025-26 and later. Birth dates, contact details, photos and logos are dropped. Names and category labels are Turkish; the column descriptions give the English gloss.
     """
+    warn_deprecated(
+        "tbf_game_players",
+        replacement=None,
+        removed_in="0.4.0",
+        extra="miniappapi.tbf.org.tr answers every request with HTTP 403 and a Cloudflare bot-challenge page ('Just a moment...'), probed 2026-12-15 from a residential IP for all 32 routes; the package does not solve bot challenges and TBF publishes no other API.",
+    )
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
         "match_id": match_id,
@@ -1195,7 +1259,7 @@ def tbf_player_box(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Player box score of a finished game: minutes, shooting splits, rebounds, assists, +/- and efficiency.
+    """Deprecated, removed in 0.4.0. Player box score of a finished game: minutes, shooting splits, rebounds, assists, +/- and efficiency.
 
     Endpoint: ``GET https://miniappapi.tbf.org.tr/webapi-service/api/Match/mac-istatistik``
     Example URL: https://miniappapi.tbf.org.tr/webapi-service/api/Match/mac-istatistik?match_id=346279
@@ -1230,9 +1294,16 @@ def tbf_player_box(
         .. _hoopR: https://hoopR.sportsdataverse.org
 
     Notes:
+        * Deprecated: removed in 0.4.0. miniappapi.tbf.org.tr answers every request with HTTP 403 and a Cloudflare bot-challenge page ('Just a moment...'), probed 2026-12-15 from a residential IP for all 32 routes; the package does not solve bot challenges and TBF publishes no other API.
         * Official TBF app API, unofficial for SportsDataverse: the backend of the Turkish Basketball Federation's mobile app (miniappapi.tbf.org.tr), which serves BSL, TBL, KBSL and the other TBF leagues. It needs no key; robots.txt answers 404 on the host, and ``tbf_runtime`` spaces requests at least 1 s apart. SportsDataverse has not ruled on TBF's terms, so payloads are not redistributed as release assets. The vendor's origin hosts (nikayazilim.com) serve the same data without Cloudflare but are deliberately not used, redirects are never followed, and www.tbf.org.tr's interactive Turnstile is neither used nor automated.
         * Coverage: season and competition are parameters (``bsl`` Basketbol Super Ligi, back to 1966-67 in the league list; ``tbl`` second tier; ``kbsl`` women, both from 2015-16). Game wrappers serve FINISHED games only (an unfinished game raises AssetFetchError). Box scores exist from 2006-07 (no starters flagged that season); play-by-play and shots from 2025-26 only, an earlier finished game raises NoDataError. Every game carries a Genius LiveStats id (``genius_id``, joins the ``genius`` family) from 2018-19 on some seasons and on every game of 2025-26 and later. Birth dates, contact details, photos and logos are dropped. Names and category labels are Turkish; the column descriptions give the English gloss.
     """
+    warn_deprecated(
+        "tbf_player_box",
+        replacement=None,
+        removed_in="0.4.0",
+        extra="miniappapi.tbf.org.tr answers every request with HTTP 403 and a Cloudflare bot-challenge page ('Just a moment...'), probed 2026-12-15 from a residential IP for all 32 routes; the package does not solve bot challenges and TBF publishes no other API.",
+    )
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
         "match_id": match_id,
@@ -1255,7 +1326,7 @@ def tbf_team_box(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Team totals of a finished game with the team-credited rebounds, turnovers and fouls.
+    """Deprecated, removed in 0.4.0. Team totals of a finished game with the team-credited rebounds, turnovers and fouls.
 
     Endpoint: ``GET https://miniappapi.tbf.org.tr/webapi-service/api/Match/mac-istatistik``
     Example URL: https://miniappapi.tbf.org.tr/webapi-service/api/Match/mac-istatistik?match_id=346279
@@ -1290,9 +1361,16 @@ def tbf_team_box(
         .. _hoopR: https://hoopR.sportsdataverse.org
 
     Notes:
+        * Deprecated: removed in 0.4.0. miniappapi.tbf.org.tr answers every request with HTTP 403 and a Cloudflare bot-challenge page ('Just a moment...'), probed 2026-12-15 from a residential IP for all 32 routes; the package does not solve bot challenges and TBF publishes no other API.
         * Official TBF app API, unofficial for SportsDataverse: the backend of the Turkish Basketball Federation's mobile app (miniappapi.tbf.org.tr), which serves BSL, TBL, KBSL and the other TBF leagues. It needs no key; robots.txt answers 404 on the host, and ``tbf_runtime`` spaces requests at least 1 s apart. SportsDataverse has not ruled on TBF's terms, so payloads are not redistributed as release assets. The vendor's origin hosts (nikayazilim.com) serve the same data without Cloudflare but are deliberately not used, redirects are never followed, and www.tbf.org.tr's interactive Turnstile is neither used nor automated.
         * Coverage: season and competition are parameters (``bsl`` Basketbol Super Ligi, back to 1966-67 in the league list; ``tbl`` second tier; ``kbsl`` women, both from 2015-16). Game wrappers serve FINISHED games only (an unfinished game raises AssetFetchError). Box scores exist from 2006-07 (no starters flagged that season); play-by-play and shots from 2025-26 only, an earlier finished game raises NoDataError. Every game carries a Genius LiveStats id (``genius_id``, joins the ``genius`` family) from 2018-19 on some seasons and on every game of 2025-26 and later. Birth dates, contact details, photos and logos are dropped. Names and category labels are Turkish; the column descriptions give the English gloss.
     """
+    warn_deprecated(
+        "tbf_team_box",
+        replacement=None,
+        removed_in="0.4.0",
+        extra="miniappapi.tbf.org.tr answers every request with HTTP 403 and a Cloudflare bot-challenge page ('Just a moment...'), probed 2026-12-15 from a residential IP for all 32 routes; the package does not solve bot challenges and TBF publishes no other API.",
+    )
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
         "match_id": match_id,
@@ -1315,7 +1393,7 @@ def tbf_pbp(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Play-by-play of a finished game (2025-26 onward), in game order, with the running score and an English gloss.
+    """Deprecated, removed in 0.4.0. Play-by-play of a finished game (2025-26 onward), in game order, with the running score and an English gloss.
 
     Endpoint: ``GET https://miniappapi.tbf.org.tr/webapi-service/api/Match/game-flow``
     Example URL: https://miniappapi.tbf.org.tr/webapi-service/api/Match/game-flow?match_id=346279
@@ -1350,9 +1428,16 @@ def tbf_pbp(
         .. _hoopR: https://hoopR.sportsdataverse.org
 
     Notes:
+        * Deprecated: removed in 0.4.0. miniappapi.tbf.org.tr answers every request with HTTP 403 and a Cloudflare bot-challenge page ('Just a moment...'), probed 2026-12-15 from a residential IP for all 32 routes; the package does not solve bot challenges and TBF publishes no other API.
         * Official TBF app API, unofficial for SportsDataverse: the backend of the Turkish Basketball Federation's mobile app (miniappapi.tbf.org.tr), which serves BSL, TBL, KBSL and the other TBF leagues. It needs no key; robots.txt answers 404 on the host, and ``tbf_runtime`` spaces requests at least 1 s apart. SportsDataverse has not ruled on TBF's terms, so payloads are not redistributed as release assets. The vendor's origin hosts (nikayazilim.com) serve the same data without Cloudflare but are deliberately not used, redirects are never followed, and www.tbf.org.tr's interactive Turnstile is neither used nor automated.
         * Coverage: season and competition are parameters (``bsl`` Basketbol Super Ligi, back to 1966-67 in the league list; ``tbl`` second tier; ``kbsl`` women, both from 2015-16). Game wrappers serve FINISHED games only (an unfinished game raises AssetFetchError). Box scores exist from 2006-07 (no starters flagged that season); play-by-play and shots from 2025-26 only, an earlier finished game raises NoDataError. Every game carries a Genius LiveStats id (``genius_id``, joins the ``genius`` family) from 2018-19 on some seasons and on every game of 2025-26 and later. Birth dates, contact details, photos and logos are dropped. Names and category labels are Turkish; the column descriptions give the English gloss.
     """
+    warn_deprecated(
+        "tbf_pbp",
+        replacement=None,
+        removed_in="0.4.0",
+        extra="miniappapi.tbf.org.tr answers every request with HTTP 403 and a Cloudflare bot-challenge page ('Just a moment...'), probed 2026-12-15 from a residential IP for all 32 routes; the package does not solve bot challenges and TBF publishes no other API.",
+    )
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
         "match_id": match_id,
@@ -1375,7 +1460,7 @@ def tbf_shots(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Every field-goal attempt of a finished game (2025-26 onward) with its court position.
+    """Deprecated, removed in 0.4.0. Every field-goal attempt of a finished game (2025-26 onward) with its court position.
 
     Endpoint: ``GET https://miniappapi.tbf.org.tr/webapi-service/api/Match/shot-chart``
     Example URL: https://miniappapi.tbf.org.tr/webapi-service/api/Match/shot-chart?match_id=346279
@@ -1410,9 +1495,16 @@ def tbf_shots(
         .. _hoopR: https://hoopR.sportsdataverse.org
 
     Notes:
+        * Deprecated: removed in 0.4.0. miniappapi.tbf.org.tr answers every request with HTTP 403 and a Cloudflare bot-challenge page ('Just a moment...'), probed 2026-12-15 from a residential IP for all 32 routes; the package does not solve bot challenges and TBF publishes no other API.
         * Official TBF app API, unofficial for SportsDataverse: the backend of the Turkish Basketball Federation's mobile app (miniappapi.tbf.org.tr), which serves BSL, TBL, KBSL and the other TBF leagues. It needs no key; robots.txt answers 404 on the host, and ``tbf_runtime`` spaces requests at least 1 s apart. SportsDataverse has not ruled on TBF's terms, so payloads are not redistributed as release assets. The vendor's origin hosts (nikayazilim.com) serve the same data without Cloudflare but are deliberately not used, redirects are never followed, and www.tbf.org.tr's interactive Turnstile is neither used nor automated.
         * Coverage: season and competition are parameters (``bsl`` Basketbol Super Ligi, back to 1966-67 in the league list; ``tbl`` second tier; ``kbsl`` women, both from 2015-16). Game wrappers serve FINISHED games only (an unfinished game raises AssetFetchError). Box scores exist from 2006-07 (no starters flagged that season); play-by-play and shots from 2025-26 only, an earlier finished game raises NoDataError. Every game carries a Genius LiveStats id (``genius_id``, joins the ``genius`` family) from 2018-19 on some seasons and on every game of 2025-26 and later. Birth dates, contact details, photos and logos are dropped. Names and category labels are Turkish; the column descriptions give the English gloss.
     """
+    warn_deprecated(
+        "tbf_shots",
+        replacement=None,
+        removed_in="0.4.0",
+        extra="miniappapi.tbf.org.tr answers every request with HTTP 403 and a Cloudflare bot-challenge page ('Just a moment...'), probed 2026-12-15 from a residential IP for all 32 routes; the package does not solve bot challenges and TBF publishes no other API.",
+    )
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
         "match_id": match_id,
@@ -1435,7 +1527,7 @@ def tbf_period_scores(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Points each side scored in each period of a finished game, overtime included.
+    """Deprecated, removed in 0.4.0. Points each side scored in each period of a finished game, overtime included.
 
     Endpoint: ``GET https://miniappapi.tbf.org.tr/webapi-service/api/Match/mac-ozet``
     Example URL: https://miniappapi.tbf.org.tr/webapi-service/api/Match/mac-ozet?match_id=346279
@@ -1470,9 +1562,16 @@ def tbf_period_scores(
         .. _hoopR: https://hoopR.sportsdataverse.org
 
     Notes:
+        * Deprecated: removed in 0.4.0. miniappapi.tbf.org.tr answers every request with HTTP 403 and a Cloudflare bot-challenge page ('Just a moment...'), probed 2026-12-15 from a residential IP for all 32 routes; the package does not solve bot challenges and TBF publishes no other API.
         * Official TBF app API, unofficial for SportsDataverse: the backend of the Turkish Basketball Federation's mobile app (miniappapi.tbf.org.tr), which serves BSL, TBL, KBSL and the other TBF leagues. It needs no key; robots.txt answers 404 on the host, and ``tbf_runtime`` spaces requests at least 1 s apart. SportsDataverse has not ruled on TBF's terms, so payloads are not redistributed as release assets. The vendor's origin hosts (nikayazilim.com) serve the same data without Cloudflare but are deliberately not used, redirects are never followed, and www.tbf.org.tr's interactive Turnstile is neither used nor automated.
         * Coverage: season and competition are parameters (``bsl`` Basketbol Super Ligi, back to 1966-67 in the league list; ``tbl`` second tier; ``kbsl`` women, both from 2015-16). Game wrappers serve FINISHED games only (an unfinished game raises AssetFetchError). Box scores exist from 2006-07 (no starters flagged that season); play-by-play and shots from 2025-26 only, an earlier finished game raises NoDataError. Every game carries a Genius LiveStats id (``genius_id``, joins the ``genius`` family) from 2018-19 on some seasons and on every game of 2025-26 and later. Birth dates, contact details, photos and logos are dropped. Names and category labels are Turkish; the column descriptions give the English gloss.
     """
+    warn_deprecated(
+        "tbf_period_scores",
+        replacement=None,
+        removed_in="0.4.0",
+        extra="miniappapi.tbf.org.tr answers every request with HTTP 403 and a Cloudflare bot-challenge page ('Just a moment...'), probed 2026-12-15 from a residential IP for all 32 routes; the package does not solve bot challenges and TBF publishes no other API.",
+    )
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
         "match_id": match_id,
@@ -1495,7 +1594,7 @@ def tbf_highlights(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Team comparison of a finished game: rebounds, paint points, fast-break points, lead changes and more.
+    """Deprecated, removed in 0.4.0. Team comparison of a finished game: rebounds, paint points, fast-break points, lead changes and more.
 
     Endpoint: ``GET https://miniappapi.tbf.org.tr/webapi-service/api/Match/mac-ozet``
     Example URL: https://miniappapi.tbf.org.tr/webapi-service/api/Match/mac-ozet?match_id=346279
@@ -1530,9 +1629,16 @@ def tbf_highlights(
         .. _hoopR: https://hoopR.sportsdataverse.org
 
     Notes:
+        * Deprecated: removed in 0.4.0. miniappapi.tbf.org.tr answers every request with HTTP 403 and a Cloudflare bot-challenge page ('Just a moment...'), probed 2026-12-15 from a residential IP for all 32 routes; the package does not solve bot challenges and TBF publishes no other API.
         * Official TBF app API, unofficial for SportsDataverse: the backend of the Turkish Basketball Federation's mobile app (miniappapi.tbf.org.tr), which serves BSL, TBL, KBSL and the other TBF leagues. It needs no key; robots.txt answers 404 on the host, and ``tbf_runtime`` spaces requests at least 1 s apart. SportsDataverse has not ruled on TBF's terms, so payloads are not redistributed as release assets. The vendor's origin hosts (nikayazilim.com) serve the same data without Cloudflare but are deliberately not used, redirects are never followed, and www.tbf.org.tr's interactive Turnstile is neither used nor automated.
         * Coverage: season and competition are parameters (``bsl`` Basketbol Super Ligi, back to 1966-67 in the league list; ``tbl`` second tier; ``kbsl`` women, both from 2015-16). Game wrappers serve FINISHED games only (an unfinished game raises AssetFetchError). Box scores exist from 2006-07 (no starters flagged that season); play-by-play and shots from 2025-26 only, an earlier finished game raises NoDataError. Every game carries a Genius LiveStats id (``genius_id``, joins the ``genius`` family) from 2018-19 on some seasons and on every game of 2025-26 and later. Birth dates, contact details, photos and logos are dropped. Names and category labels are Turkish; the column descriptions give the English gloss.
     """
+    warn_deprecated(
+        "tbf_highlights",
+        replacement=None,
+        removed_in="0.4.0",
+        extra="miniappapi.tbf.org.tr answers every request with HTTP 403 and a Cloudflare bot-challenge page ('Just a moment...'), probed 2026-12-15 from a residential IP for all 32 routes; the package does not solve bot challenges and TBF publishes no other API.",
+    )
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
         "match_id": match_id,
@@ -1555,7 +1661,7 @@ def tbf_game_leaders(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Game leaders of a finished game per statistic category (top five each).
+    """Deprecated, removed in 0.4.0. Game leaders of a finished game per statistic category (top five each).
 
     Endpoint: ``GET https://miniappapi.tbf.org.tr/webapi-service/api/Match/mac-leader``
     Example URL: https://miniappapi.tbf.org.tr/webapi-service/api/Match/mac-leader?match_id=346279
@@ -1590,9 +1696,16 @@ def tbf_game_leaders(
         .. _hoopR: https://hoopR.sportsdataverse.org
 
     Notes:
+        * Deprecated: removed in 0.4.0. miniappapi.tbf.org.tr answers every request with HTTP 403 and a Cloudflare bot-challenge page ('Just a moment...'), probed 2026-12-15 from a residential IP for all 32 routes; the package does not solve bot challenges and TBF publishes no other API.
         * Official TBF app API, unofficial for SportsDataverse: the backend of the Turkish Basketball Federation's mobile app (miniappapi.tbf.org.tr), which serves BSL, TBL, KBSL and the other TBF leagues. It needs no key; robots.txt answers 404 on the host, and ``tbf_runtime`` spaces requests at least 1 s apart. SportsDataverse has not ruled on TBF's terms, so payloads are not redistributed as release assets. The vendor's origin hosts (nikayazilim.com) serve the same data without Cloudflare but are deliberately not used, redirects are never followed, and www.tbf.org.tr's interactive Turnstile is neither used nor automated.
         * Coverage: season and competition are parameters (``bsl`` Basketbol Super Ligi, back to 1966-67 in the league list; ``tbl`` second tier; ``kbsl`` women, both from 2015-16). Game wrappers serve FINISHED games only (an unfinished game raises AssetFetchError). Box scores exist from 2006-07 (no starters flagged that season); play-by-play and shots from 2025-26 only, an earlier finished game raises NoDataError. Every game carries a Genius LiveStats id (``genius_id``, joins the ``genius`` family) from 2018-19 on some seasons and on every game of 2025-26 and later. Birth dates, contact details, photos and logos are dropped. Names and category labels are Turkish; the column descriptions give the English gloss.
     """
+    warn_deprecated(
+        "tbf_game_leaders",
+        replacement=None,
+        removed_in="0.4.0",
+        extra="miniappapi.tbf.org.tr answers every request with HTTP 403 and a Cloudflare bot-challenge page ('Just a moment...'), probed 2026-12-15 from a residential IP for all 32 routes; the package does not solve bot challenges and TBF publishes no other API.",
+    )
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
         "match_id": match_id,
@@ -1616,7 +1729,7 @@ def tbf_players(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Every player registered in one league-season (birth dates are not returned).
+    """Deprecated, removed in 0.4.0. Every player registered in one league-season (birth dates are not returned).
 
     Endpoint: ``GET https://miniappapi.tbf.org.tr/webapi-service/api/Player/get-player-list``
     Example URL: https://miniappapi.tbf.org.tr/webapi-service/api/Player/get-player-list?season=2027&competition=bsl
@@ -1652,9 +1765,16 @@ def tbf_players(
         .. _hoopR: https://hoopR.sportsdataverse.org
 
     Notes:
+        * Deprecated: removed in 0.4.0. miniappapi.tbf.org.tr answers every request with HTTP 403 and a Cloudflare bot-challenge page ('Just a moment...'), probed 2026-12-15 from a residential IP for all 32 routes; the package does not solve bot challenges and TBF publishes no other API.
         * Official TBF app API, unofficial for SportsDataverse: the backend of the Turkish Basketball Federation's mobile app (miniappapi.tbf.org.tr), which serves BSL, TBL, KBSL and the other TBF leagues. It needs no key; robots.txt answers 404 on the host, and ``tbf_runtime`` spaces requests at least 1 s apart. SportsDataverse has not ruled on TBF's terms, so payloads are not redistributed as release assets. The vendor's origin hosts (nikayazilim.com) serve the same data without Cloudflare but are deliberately not used, redirects are never followed, and www.tbf.org.tr's interactive Turnstile is neither used nor automated.
         * Coverage: season and competition are parameters (``bsl`` Basketbol Super Ligi, back to 1966-67 in the league list; ``tbl`` second tier; ``kbsl`` women, both from 2015-16). Game wrappers serve FINISHED games only (an unfinished game raises AssetFetchError). Box scores exist from 2006-07 (no starters flagged that season); play-by-play and shots from 2025-26 only, an earlier finished game raises NoDataError. Every game carries a Genius LiveStats id (``genius_id``, joins the ``genius`` family) from 2018-19 on some seasons and on every game of 2025-26 and later. Birth dates, contact details, photos and logos are dropped. Names and category labels are Turkish; the column descriptions give the English gloss.
     """
+    warn_deprecated(
+        "tbf_players",
+        replacement=None,
+        removed_in="0.4.0",
+        extra="miniappapi.tbf.org.tr answers every request with HTTP 403 and a Cloudflare bot-challenge page ('Just a moment...'), probed 2026-12-15 from a residential IP for all 32 routes; the package does not solve bot challenges and TBF publishes no other API.",
+    )
     if competition not in ("bsl", "tbl", "kbsl"):
         raise ValueError(f"competition must be one of ('bsl', 'tbl', 'kbsl'); got {competition!r}")
     _caller_params = kwargs.pop("params", None) or {}
@@ -1680,7 +1800,7 @@ def tbf_player_career(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """One player's career: a row per season and competition with totals (birth date is not returned).
+    """Deprecated, removed in 0.4.0. One player's career: a row per season and competition with totals (birth date is not returned).
 
     Endpoint: ``GET https://miniappapi.tbf.org.tr/webapi-service/api/Player/get-player-detail-profile-and-career-info/{player_id}``
     Example URL: https://miniappapi.tbf.org.tr/webapi-service/api/Player/get-player-detail-profile-and-career-info/196413
@@ -1715,9 +1835,16 @@ def tbf_player_career(
         .. _hoopR: https://hoopR.sportsdataverse.org
 
     Notes:
+        * Deprecated: removed in 0.4.0. miniappapi.tbf.org.tr answers every request with HTTP 403 and a Cloudflare bot-challenge page ('Just a moment...'), probed 2026-12-15 from a residential IP for all 32 routes; the package does not solve bot challenges and TBF publishes no other API.
         * Official TBF app API, unofficial for SportsDataverse: the backend of the Turkish Basketball Federation's mobile app (miniappapi.tbf.org.tr), which serves BSL, TBL, KBSL and the other TBF leagues. It needs no key; robots.txt answers 404 on the host, and ``tbf_runtime`` spaces requests at least 1 s apart. SportsDataverse has not ruled on TBF's terms, so payloads are not redistributed as release assets. The vendor's origin hosts (nikayazilim.com) serve the same data without Cloudflare but are deliberately not used, redirects are never followed, and www.tbf.org.tr's interactive Turnstile is neither used nor automated.
         * Coverage: season and competition are parameters (``bsl`` Basketbol Super Ligi, back to 1966-67 in the league list; ``tbl`` second tier; ``kbsl`` women, both from 2015-16). Game wrappers serve FINISHED games only (an unfinished game raises AssetFetchError). Box scores exist from 2006-07 (no starters flagged that season); play-by-play and shots from 2025-26 only, an earlier finished game raises NoDataError. Every game carries a Genius LiveStats id (``genius_id``, joins the ``genius`` family) from 2018-19 on some seasons and on every game of 2025-26 and later. Birth dates, contact details, photos and logos are dropped. Names and category labels are Turkish; the column descriptions give the English gloss.
     """
+    warn_deprecated(
+        "tbf_player_career",
+        replacement=None,
+        removed_in="0.4.0",
+        extra="miniappapi.tbf.org.tr answers every request with HTTP 403 and a Cloudflare bot-challenge page ('Just a moment...'), probed 2026-12-15 from a residential IP for all 32 routes; the package does not solve bot challenges and TBF publishes no other API.",
+    )
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
     _params.update(_caller_params)
@@ -1739,7 +1866,7 @@ def tbf_teams(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Every team registered in one league-season with its team-season id (team_process_id) and club id.
+    """Deprecated, removed in 0.4.0. Every team registered in one league-season with its team-season id (team_process_id) and club id.
 
     Endpoint: ``GET https://miniappapi.tbf.org.tr/webapi-service/api/Team/get-teams-by-leauge``
     Example URL: https://miniappapi.tbf.org.tr/webapi-service/api/Team/get-teams-by-leauge?season=2027&competition=bsl
@@ -1775,9 +1902,16 @@ def tbf_teams(
         .. _hoopR: https://hoopR.sportsdataverse.org
 
     Notes:
+        * Deprecated: removed in 0.4.0. miniappapi.tbf.org.tr answers every request with HTTP 403 and a Cloudflare bot-challenge page ('Just a moment...'), probed 2026-12-15 from a residential IP for all 32 routes; the package does not solve bot challenges and TBF publishes no other API.
         * Official TBF app API, unofficial for SportsDataverse: the backend of the Turkish Basketball Federation's mobile app (miniappapi.tbf.org.tr), which serves BSL, TBL, KBSL and the other TBF leagues. It needs no key; robots.txt answers 404 on the host, and ``tbf_runtime`` spaces requests at least 1 s apart. SportsDataverse has not ruled on TBF's terms, so payloads are not redistributed as release assets. The vendor's origin hosts (nikayazilim.com) serve the same data without Cloudflare but are deliberately not used, redirects are never followed, and www.tbf.org.tr's interactive Turnstile is neither used nor automated.
         * Coverage: season and competition are parameters (``bsl`` Basketbol Super Ligi, back to 1966-67 in the league list; ``tbl`` second tier; ``kbsl`` women, both from 2015-16). Game wrappers serve FINISHED games only (an unfinished game raises AssetFetchError). Box scores exist from 2006-07 (no starters flagged that season); play-by-play and shots from 2025-26 only, an earlier finished game raises NoDataError. Every game carries a Genius LiveStats id (``genius_id``, joins the ``genius`` family) from 2018-19 on some seasons and on every game of 2025-26 and later. Birth dates, contact details, photos and logos are dropped. Names and category labels are Turkish; the column descriptions give the English gloss.
     """
+    warn_deprecated(
+        "tbf_teams",
+        replacement=None,
+        removed_in="0.4.0",
+        extra="miniappapi.tbf.org.tr answers every request with HTTP 403 and a Cloudflare bot-challenge page ('Just a moment...'), probed 2026-12-15 from a residential IP for all 32 routes; the package does not solve bot challenges and TBF publishes no other API.",
+    )
     if competition not in ("bsl", "tbl", "kbsl"):
         raise ValueError(f"competition must be one of ('bsl', 'tbl', 'kbsl'); got {competition!r}")
     _caller_params = kwargs.pop("params", None) or {}
@@ -1805,7 +1939,7 @@ def tbf_team_player_stats(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Season player statistics of one team-season: totals, percentages and per-game averages.
+    """Deprecated, removed in 0.4.0. Season player statistics of one team-season: totals, percentages and per-game averages.
 
     Endpoint: ``GET https://miniappapi.tbf.org.tr/webapi-service/api/Team/get-team-detail-statistic``
     Example URL: https://miniappapi.tbf.org.tr/webapi-service/api/Team/get-team-detail-statistic?season=2027&competition=bsl&team_process_id=265995
@@ -1842,9 +1976,16 @@ def tbf_team_player_stats(
         .. _hoopR: https://hoopR.sportsdataverse.org
 
     Notes:
+        * Deprecated: removed in 0.4.0. miniappapi.tbf.org.tr answers every request with HTTP 403 and a Cloudflare bot-challenge page ('Just a moment...'), probed 2026-12-15 from a residential IP for all 32 routes; the package does not solve bot challenges and TBF publishes no other API.
         * Official TBF app API, unofficial for SportsDataverse: the backend of the Turkish Basketball Federation's mobile app (miniappapi.tbf.org.tr), which serves BSL, TBL, KBSL and the other TBF leagues. It needs no key; robots.txt answers 404 on the host, and ``tbf_runtime`` spaces requests at least 1 s apart. SportsDataverse has not ruled on TBF's terms, so payloads are not redistributed as release assets. The vendor's origin hosts (nikayazilim.com) serve the same data without Cloudflare but are deliberately not used, redirects are never followed, and www.tbf.org.tr's interactive Turnstile is neither used nor automated.
         * Coverage: season and competition are parameters (``bsl`` Basketbol Super Ligi, back to 1966-67 in the league list; ``tbl`` second tier; ``kbsl`` women, both from 2015-16). Game wrappers serve FINISHED games only (an unfinished game raises AssetFetchError). Box scores exist from 2006-07 (no starters flagged that season); play-by-play and shots from 2025-26 only, an earlier finished game raises NoDataError. Every game carries a Genius LiveStats id (``genius_id``, joins the ``genius`` family) from 2018-19 on some seasons and on every game of 2025-26 and later. Birth dates, contact details, photos and logos are dropped. Names and category labels are Turkish; the column descriptions give the English gloss.
     """
+    warn_deprecated(
+        "tbf_team_player_stats",
+        replacement=None,
+        removed_in="0.4.0",
+        extra="miniappapi.tbf.org.tr answers every request with HTTP 403 and a Cloudflare bot-challenge page ('Just a moment...'), probed 2026-12-15 from a residential IP for all 32 routes; the package does not solve bot challenges and TBF publishes no other API.",
+    )
     if competition not in ("bsl", "tbl", "kbsl"):
         raise ValueError(f"competition must be one of ('bsl', 'tbl', 'kbsl'); got {competition!r}")
     _caller_params = kwargs.pop("params", None) or {}
@@ -1875,7 +2016,7 @@ def tbf_team_games(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Games and results of one team-season, scheduled games included.
+    """Deprecated, removed in 0.4.0. Games and results of one team-season, scheduled games included.
 
     Endpoint: ``GET https://miniappapi.tbf.org.tr/webapi-service/api/Team/get-team-detail-matches-by-season-and-league``
     Example URL: https://miniappapi.tbf.org.tr/webapi-service/api/Team/get-team-detail-matches-by-season-and-league?season=2027&competition=bsl&team_process_id=265995
@@ -1912,9 +2053,16 @@ def tbf_team_games(
         .. _hoopR: https://hoopR.sportsdataverse.org
 
     Notes:
+        * Deprecated: removed in 0.4.0. miniappapi.tbf.org.tr answers every request with HTTP 403 and a Cloudflare bot-challenge page ('Just a moment...'), probed 2026-12-15 from a residential IP for all 32 routes; the package does not solve bot challenges and TBF publishes no other API.
         * Official TBF app API, unofficial for SportsDataverse: the backend of the Turkish Basketball Federation's mobile app (miniappapi.tbf.org.tr), which serves BSL, TBL, KBSL and the other TBF leagues. It needs no key; robots.txt answers 404 on the host, and ``tbf_runtime`` spaces requests at least 1 s apart. SportsDataverse has not ruled on TBF's terms, so payloads are not redistributed as release assets. The vendor's origin hosts (nikayazilim.com) serve the same data without Cloudflare but are deliberately not used, redirects are never followed, and www.tbf.org.tr's interactive Turnstile is neither used nor automated.
         * Coverage: season and competition are parameters (``bsl`` Basketbol Super Ligi, back to 1966-67 in the league list; ``tbl`` second tier; ``kbsl`` women, both from 2015-16). Game wrappers serve FINISHED games only (an unfinished game raises AssetFetchError). Box scores exist from 2006-07 (no starters flagged that season); play-by-play and shots from 2025-26 only, an earlier finished game raises NoDataError. Every game carries a Genius LiveStats id (``genius_id``, joins the ``genius`` family) from 2018-19 on some seasons and on every game of 2025-26 and later. Birth dates, contact details, photos and logos are dropped. Names and category labels are Turkish; the column descriptions give the English gloss.
     """
+    warn_deprecated(
+        "tbf_team_games",
+        replacement=None,
+        removed_in="0.4.0",
+        extra="miniappapi.tbf.org.tr answers every request with HTTP 403 and a Cloudflare bot-challenge page ('Just a moment...'), probed 2026-12-15 from a residential IP for all 32 routes; the package does not solve bot challenges and TBF publishes no other API.",
+    )
     if competition not in ("bsl", "tbl", "kbsl"):
         raise ValueError(f"competition must be one of ('bsl', 'tbl', 'kbsl'); got {competition!r}")
     _caller_params = kwargs.pop("params", None) or {}
@@ -1943,7 +2091,7 @@ def tbf_team_roster(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Roster of one team-season with games, minutes and per-game points and efficiency (birth dates dropped).
+    """Deprecated, removed in 0.4.0. Roster of one team-season with games, minutes and per-game points and efficiency (birth dates dropped).
 
     Endpoint: ``GET https://miniappapi.tbf.org.tr/webapi-service/api/Team/get-team-active-player-list-by-season-and-league``
     Example URL: https://miniappapi.tbf.org.tr/webapi-service/api/Team/get-team-active-player-list-by-season-and-league?season=2027&competition=bsl&team_process_id=265995
@@ -1980,9 +2128,16 @@ def tbf_team_roster(
         .. _hoopR: https://hoopR.sportsdataverse.org
 
     Notes:
+        * Deprecated: removed in 0.4.0. miniappapi.tbf.org.tr answers every request with HTTP 403 and a Cloudflare bot-challenge page ('Just a moment...'), probed 2026-12-15 from a residential IP for all 32 routes; the package does not solve bot challenges and TBF publishes no other API.
         * Official TBF app API, unofficial for SportsDataverse: the backend of the Turkish Basketball Federation's mobile app (miniappapi.tbf.org.tr), which serves BSL, TBL, KBSL and the other TBF leagues. It needs no key; robots.txt answers 404 on the host, and ``tbf_runtime`` spaces requests at least 1 s apart. SportsDataverse has not ruled on TBF's terms, so payloads are not redistributed as release assets. The vendor's origin hosts (nikayazilim.com) serve the same data without Cloudflare but are deliberately not used, redirects are never followed, and www.tbf.org.tr's interactive Turnstile is neither used nor automated.
         * Coverage: season and competition are parameters (``bsl`` Basketbol Super Ligi, back to 1966-67 in the league list; ``tbl`` second tier; ``kbsl`` women, both from 2015-16). Game wrappers serve FINISHED games only (an unfinished game raises AssetFetchError). Box scores exist from 2006-07 (no starters flagged that season); play-by-play and shots from 2025-26 only, an earlier finished game raises NoDataError. Every game carries a Genius LiveStats id (``genius_id``, joins the ``genius`` family) from 2018-19 on some seasons and on every game of 2025-26 and later. Birth dates, contact details, photos and logos are dropped. Names and category labels are Turkish; the column descriptions give the English gloss.
     """
+    warn_deprecated(
+        "tbf_team_roster",
+        replacement=None,
+        removed_in="0.4.0",
+        extra="miniappapi.tbf.org.tr answers every request with HTTP 403 and a Cloudflare bot-challenge page ('Just a moment...'), probed 2026-12-15 from a residential IP for all 32 routes; the package does not solve bot challenges and TBF publishes no other API.",
+    )
     if competition not in ("bsl", "tbl", "kbsl"):
         raise ValueError(f"competition must be one of ('bsl', 'tbl', 'kbsl'); got {competition!r}")
     _caller_params = kwargs.pop("params", None) or {}
@@ -2011,7 +2166,7 @@ def tbf_team_staff(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Coaching and club staff of one team-season.
+    """Deprecated, removed in 0.4.0. Coaching and club staff of one team-season.
 
     Endpoint: ``GET https://miniappapi.tbf.org.tr/webapi-service/api/Team/get-team-detail-team-staff-by-season-and-league``
     Example URL: https://miniappapi.tbf.org.tr/webapi-service/api/Team/get-team-detail-team-staff-by-season-and-league?season=2027&competition=bsl&team_process_id=265995
@@ -2048,9 +2203,16 @@ def tbf_team_staff(
         .. _hoopR: https://hoopR.sportsdataverse.org
 
     Notes:
+        * Deprecated: removed in 0.4.0. miniappapi.tbf.org.tr answers every request with HTTP 403 and a Cloudflare bot-challenge page ('Just a moment...'), probed 2026-12-15 from a residential IP for all 32 routes; the package does not solve bot challenges and TBF publishes no other API.
         * Official TBF app API, unofficial for SportsDataverse: the backend of the Turkish Basketball Federation's mobile app (miniappapi.tbf.org.tr), which serves BSL, TBL, KBSL and the other TBF leagues. It needs no key; robots.txt answers 404 on the host, and ``tbf_runtime`` spaces requests at least 1 s apart. SportsDataverse has not ruled on TBF's terms, so payloads are not redistributed as release assets. The vendor's origin hosts (nikayazilim.com) serve the same data without Cloudflare but are deliberately not used, redirects are never followed, and www.tbf.org.tr's interactive Turnstile is neither used nor automated.
         * Coverage: season and competition are parameters (``bsl`` Basketbol Super Ligi, back to 1966-67 in the league list; ``tbl`` second tier; ``kbsl`` women, both from 2015-16). Game wrappers serve FINISHED games only (an unfinished game raises AssetFetchError). Box scores exist from 2006-07 (no starters flagged that season); play-by-play and shots from 2025-26 only, an earlier finished game raises NoDataError. Every game carries a Genius LiveStats id (``genius_id``, joins the ``genius`` family) from 2018-19 on some seasons and on every game of 2025-26 and later. Birth dates, contact details, photos and logos are dropped. Names and category labels are Turkish; the column descriptions give the English gloss.
     """
+    warn_deprecated(
+        "tbf_team_staff",
+        replacement=None,
+        removed_in="0.4.0",
+        extra="miniappapi.tbf.org.tr answers every request with HTTP 403 and a Cloudflare bot-challenge page ('Just a moment...'), probed 2026-12-15 from a residential IP for all 32 routes; the package does not solve bot challenges and TBF publishes no other API.",
+    )
     if competition not in ("bsl", "tbl", "kbsl"):
         raise ValueError(f"competition must be one of ('bsl', 'tbl', 'kbsl'); got {competition!r}")
     _caller_params = kwargs.pop("params", None) or {}
@@ -2078,7 +2240,7 @@ def tbf_leaders_points(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Season leaders in points: the server's top 20 by season total and by per-game average.
+    """Deprecated, removed in 0.4.0. Season leaders in points: the server's top 20 by season total and by per-game average.
 
     Endpoint: ``GET https://miniappapi.tbf.org.tr/webapi-service/api/Player/get-point-leaders``
     Example URL: https://miniappapi.tbf.org.tr/webapi-service/api/Player/get-point-leaders?season=2027&competition=bsl
@@ -2114,9 +2276,16 @@ def tbf_leaders_points(
         .. _hoopR: https://hoopR.sportsdataverse.org
 
     Notes:
+        * Deprecated: removed in 0.4.0. miniappapi.tbf.org.tr answers every request with HTTP 403 and a Cloudflare bot-challenge page ('Just a moment...'), probed 2026-12-15 from a residential IP for all 32 routes; the package does not solve bot challenges and TBF publishes no other API.
         * Official TBF app API, unofficial for SportsDataverse: the backend of the Turkish Basketball Federation's mobile app (miniappapi.tbf.org.tr), which serves BSL, TBL, KBSL and the other TBF leagues. It needs no key; robots.txt answers 404 on the host, and ``tbf_runtime`` spaces requests at least 1 s apart. SportsDataverse has not ruled on TBF's terms, so payloads are not redistributed as release assets. The vendor's origin hosts (nikayazilim.com) serve the same data without Cloudflare but are deliberately not used, redirects are never followed, and www.tbf.org.tr's interactive Turnstile is neither used nor automated.
         * Coverage: season and competition are parameters (``bsl`` Basketbol Super Ligi, back to 1966-67 in the league list; ``tbl`` second tier; ``kbsl`` women, both from 2015-16). Game wrappers serve FINISHED games only (an unfinished game raises AssetFetchError). Box scores exist from 2006-07 (no starters flagged that season); play-by-play and shots from 2025-26 only, an earlier finished game raises NoDataError. Every game carries a Genius LiveStats id (``genius_id``, joins the ``genius`` family) from 2018-19 on some seasons and on every game of 2025-26 and later. Birth dates, contact details, photos and logos are dropped. Names and category labels are Turkish; the column descriptions give the English gloss.
     """
+    warn_deprecated(
+        "tbf_leaders_points",
+        replacement=None,
+        removed_in="0.4.0",
+        extra="miniappapi.tbf.org.tr answers every request with HTTP 403 and a Cloudflare bot-challenge page ('Just a moment...'), probed 2026-12-15 from a residential IP for all 32 routes; the package does not solve bot challenges and TBF publishes no other API.",
+    )
     if competition not in ("bsl", "tbl", "kbsl"):
         raise ValueError(f"competition must be one of ('bsl', 'tbl', 'kbsl'); got {competition!r}")
     _caller_params = kwargs.pop("params", None) or {}
@@ -2143,7 +2312,7 @@ def tbf_leaders_assists(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Season leaders in assists: the server's top 20 by season total and by per-game average.
+    """Deprecated, removed in 0.4.0. Season leaders in assists: the server's top 20 by season total and by per-game average.
 
     Endpoint: ``GET https://miniappapi.tbf.org.tr/webapi-service/api/Player/get-asist-leaders``
     Example URL: https://miniappapi.tbf.org.tr/webapi-service/api/Player/get-asist-leaders?season=2027&competition=bsl
@@ -2179,9 +2348,16 @@ def tbf_leaders_assists(
         .. _hoopR: https://hoopR.sportsdataverse.org
 
     Notes:
+        * Deprecated: removed in 0.4.0. miniappapi.tbf.org.tr answers every request with HTTP 403 and a Cloudflare bot-challenge page ('Just a moment...'), probed 2026-12-15 from a residential IP for all 32 routes; the package does not solve bot challenges and TBF publishes no other API.
         * Official TBF app API, unofficial for SportsDataverse: the backend of the Turkish Basketball Federation's mobile app (miniappapi.tbf.org.tr), which serves BSL, TBL, KBSL and the other TBF leagues. It needs no key; robots.txt answers 404 on the host, and ``tbf_runtime`` spaces requests at least 1 s apart. SportsDataverse has not ruled on TBF's terms, so payloads are not redistributed as release assets. The vendor's origin hosts (nikayazilim.com) serve the same data without Cloudflare but are deliberately not used, redirects are never followed, and www.tbf.org.tr's interactive Turnstile is neither used nor automated.
         * Coverage: season and competition are parameters (``bsl`` Basketbol Super Ligi, back to 1966-67 in the league list; ``tbl`` second tier; ``kbsl`` women, both from 2015-16). Game wrappers serve FINISHED games only (an unfinished game raises AssetFetchError). Box scores exist from 2006-07 (no starters flagged that season); play-by-play and shots from 2025-26 only, an earlier finished game raises NoDataError. Every game carries a Genius LiveStats id (``genius_id``, joins the ``genius`` family) from 2018-19 on some seasons and on every game of 2025-26 and later. Birth dates, contact details, photos and logos are dropped. Names and category labels are Turkish; the column descriptions give the English gloss.
     """
+    warn_deprecated(
+        "tbf_leaders_assists",
+        replacement=None,
+        removed_in="0.4.0",
+        extra="miniappapi.tbf.org.tr answers every request with HTTP 403 and a Cloudflare bot-challenge page ('Just a moment...'), probed 2026-12-15 from a residential IP for all 32 routes; the package does not solve bot challenges and TBF publishes no other API.",
+    )
     if competition not in ("bsl", "tbl", "kbsl"):
         raise ValueError(f"competition must be one of ('bsl', 'tbl', 'kbsl'); got {competition!r}")
     _caller_params = kwargs.pop("params", None) or {}
@@ -2208,7 +2384,7 @@ def tbf_leaders_blocks(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Season leaders in blocks: the server's top 20 by season total and by per-game average.
+    """Deprecated, removed in 0.4.0. Season leaders in blocks: the server's top 20 by season total and by per-game average.
 
     Endpoint: ``GET https://miniappapi.tbf.org.tr/webapi-service/api/Player/get-blok-leaders``
     Example URL: https://miniappapi.tbf.org.tr/webapi-service/api/Player/get-blok-leaders?season=2027&competition=bsl
@@ -2244,9 +2420,16 @@ def tbf_leaders_blocks(
         .. _hoopR: https://hoopR.sportsdataverse.org
 
     Notes:
+        * Deprecated: removed in 0.4.0. miniappapi.tbf.org.tr answers every request with HTTP 403 and a Cloudflare bot-challenge page ('Just a moment...'), probed 2026-12-15 from a residential IP for all 32 routes; the package does not solve bot challenges and TBF publishes no other API.
         * Official TBF app API, unofficial for SportsDataverse: the backend of the Turkish Basketball Federation's mobile app (miniappapi.tbf.org.tr), which serves BSL, TBL, KBSL and the other TBF leagues. It needs no key; robots.txt answers 404 on the host, and ``tbf_runtime`` spaces requests at least 1 s apart. SportsDataverse has not ruled on TBF's terms, so payloads are not redistributed as release assets. The vendor's origin hosts (nikayazilim.com) serve the same data without Cloudflare but are deliberately not used, redirects are never followed, and www.tbf.org.tr's interactive Turnstile is neither used nor automated.
         * Coverage: season and competition are parameters (``bsl`` Basketbol Super Ligi, back to 1966-67 in the league list; ``tbl`` second tier; ``kbsl`` women, both from 2015-16). Game wrappers serve FINISHED games only (an unfinished game raises AssetFetchError). Box scores exist from 2006-07 (no starters flagged that season); play-by-play and shots from 2025-26 only, an earlier finished game raises NoDataError. Every game carries a Genius LiveStats id (``genius_id``, joins the ``genius`` family) from 2018-19 on some seasons and on every game of 2025-26 and later. Birth dates, contact details, photos and logos are dropped. Names and category labels are Turkish; the column descriptions give the English gloss.
     """
+    warn_deprecated(
+        "tbf_leaders_blocks",
+        replacement=None,
+        removed_in="0.4.0",
+        extra="miniappapi.tbf.org.tr answers every request with HTTP 403 and a Cloudflare bot-challenge page ('Just a moment...'), probed 2026-12-15 from a residential IP for all 32 routes; the package does not solve bot challenges and TBF publishes no other API.",
+    )
     if competition not in ("bsl", "tbl", "kbsl"):
         raise ValueError(f"competition must be one of ('bsl', 'tbl', 'kbsl'); got {competition!r}")
     _caller_params = kwargs.pop("params", None) or {}
@@ -2273,7 +2456,7 @@ def tbf_leaders_rebounds(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Season leaders in rebounds: the server's top 20 by season total and by per-game average.
+    """Deprecated, removed in 0.4.0. Season leaders in rebounds: the server's top 20 by season total and by per-game average.
 
     Endpoint: ``GET https://miniappapi.tbf.org.tr/webapi-service/api/Player/get-ribound-leaders``
     Example URL: https://miniappapi.tbf.org.tr/webapi-service/api/Player/get-ribound-leaders?season=2027&competition=bsl
@@ -2309,9 +2492,16 @@ def tbf_leaders_rebounds(
         .. _hoopR: https://hoopR.sportsdataverse.org
 
     Notes:
+        * Deprecated: removed in 0.4.0. miniappapi.tbf.org.tr answers every request with HTTP 403 and a Cloudflare bot-challenge page ('Just a moment...'), probed 2026-12-15 from a residential IP for all 32 routes; the package does not solve bot challenges and TBF publishes no other API.
         * Official TBF app API, unofficial for SportsDataverse: the backend of the Turkish Basketball Federation's mobile app (miniappapi.tbf.org.tr), which serves BSL, TBL, KBSL and the other TBF leagues. It needs no key; robots.txt answers 404 on the host, and ``tbf_runtime`` spaces requests at least 1 s apart. SportsDataverse has not ruled on TBF's terms, so payloads are not redistributed as release assets. The vendor's origin hosts (nikayazilim.com) serve the same data without Cloudflare but are deliberately not used, redirects are never followed, and www.tbf.org.tr's interactive Turnstile is neither used nor automated.
         * Coverage: season and competition are parameters (``bsl`` Basketbol Super Ligi, back to 1966-67 in the league list; ``tbl`` second tier; ``kbsl`` women, both from 2015-16). Game wrappers serve FINISHED games only (an unfinished game raises AssetFetchError). Box scores exist from 2006-07 (no starters flagged that season); play-by-play and shots from 2025-26 only, an earlier finished game raises NoDataError. Every game carries a Genius LiveStats id (``genius_id``, joins the ``genius`` family) from 2018-19 on some seasons and on every game of 2025-26 and later. Birth dates, contact details, photos and logos are dropped. Names and category labels are Turkish; the column descriptions give the English gloss.
     """
+    warn_deprecated(
+        "tbf_leaders_rebounds",
+        replacement=None,
+        removed_in="0.4.0",
+        extra="miniappapi.tbf.org.tr answers every request with HTTP 403 and a Cloudflare bot-challenge page ('Just a moment...'), probed 2026-12-15 from a residential IP for all 32 routes; the package does not solve bot challenges and TBF publishes no other API.",
+    )
     if competition not in ("bsl", "tbl", "kbsl"):
         raise ValueError(f"competition must be one of ('bsl', 'tbl', 'kbsl'); got {competition!r}")
     _caller_params = kwargs.pop("params", None) or {}
@@ -2338,7 +2528,7 @@ def tbf_leaders_steals(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Season leaders in steals: the server's top 20 by season total and by per-game average.
+    """Deprecated, removed in 0.4.0. Season leaders in steals: the server's top 20 by season total and by per-game average.
 
     Endpoint: ``GET https://miniappapi.tbf.org.tr/webapi-service/api/Player/get-top-calma-leaders``
     Example URL: https://miniappapi.tbf.org.tr/webapi-service/api/Player/get-top-calma-leaders?season=2027&competition=bsl
@@ -2374,9 +2564,16 @@ def tbf_leaders_steals(
         .. _hoopR: https://hoopR.sportsdataverse.org
 
     Notes:
+        * Deprecated: removed in 0.4.0. miniappapi.tbf.org.tr answers every request with HTTP 403 and a Cloudflare bot-challenge page ('Just a moment...'), probed 2026-12-15 from a residential IP for all 32 routes; the package does not solve bot challenges and TBF publishes no other API.
         * Official TBF app API, unofficial for SportsDataverse: the backend of the Turkish Basketball Federation's mobile app (miniappapi.tbf.org.tr), which serves BSL, TBL, KBSL and the other TBF leagues. It needs no key; robots.txt answers 404 on the host, and ``tbf_runtime`` spaces requests at least 1 s apart. SportsDataverse has not ruled on TBF's terms, so payloads are not redistributed as release assets. The vendor's origin hosts (nikayazilim.com) serve the same data without Cloudflare but are deliberately not used, redirects are never followed, and www.tbf.org.tr's interactive Turnstile is neither used nor automated.
         * Coverage: season and competition are parameters (``bsl`` Basketbol Super Ligi, back to 1966-67 in the league list; ``tbl`` second tier; ``kbsl`` women, both from 2015-16). Game wrappers serve FINISHED games only (an unfinished game raises AssetFetchError). Box scores exist from 2006-07 (no starters flagged that season); play-by-play and shots from 2025-26 only, an earlier finished game raises NoDataError. Every game carries a Genius LiveStats id (``genius_id``, joins the ``genius`` family) from 2018-19 on some seasons and on every game of 2025-26 and later. Birth dates, contact details, photos and logos are dropped. Names and category labels are Turkish; the column descriptions give the English gloss.
     """
+    warn_deprecated(
+        "tbf_leaders_steals",
+        replacement=None,
+        removed_in="0.4.0",
+        extra="miniappapi.tbf.org.tr answers every request with HTTP 403 and a Cloudflare bot-challenge page ('Just a moment...'), probed 2026-12-15 from a residential IP for all 32 routes; the package does not solve bot challenges and TBF publishes no other API.",
+    )
     if competition not in ("bsl", "tbl", "kbsl"):
         raise ValueError(f"competition must be one of ('bsl', 'tbl', 'kbsl'); got {competition!r}")
     _caller_params = kwargs.pop("params", None) or {}
@@ -2403,7 +2600,7 @@ def tbf_leaders_minutes(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Season leaders in minutes played: the server's top 20 by season total and by per-game average.
+    """Deprecated, removed in 0.4.0. Season leaders in minutes played: the server's top 20 by season total and by per-game average.
 
     Endpoint: ``GET https://miniappapi.tbf.org.tr/webapi-service/api/Player/get-duration-leaders``
     Example URL: https://miniappapi.tbf.org.tr/webapi-service/api/Player/get-duration-leaders?season=2027&competition=bsl
@@ -2439,9 +2636,16 @@ def tbf_leaders_minutes(
         .. _hoopR: https://hoopR.sportsdataverse.org
 
     Notes:
+        * Deprecated: removed in 0.4.0. miniappapi.tbf.org.tr answers every request with HTTP 403 and a Cloudflare bot-challenge page ('Just a moment...'), probed 2026-12-15 from a residential IP for all 32 routes; the package does not solve bot challenges and TBF publishes no other API.
         * Official TBF app API, unofficial for SportsDataverse: the backend of the Turkish Basketball Federation's mobile app (miniappapi.tbf.org.tr), which serves BSL, TBL, KBSL and the other TBF leagues. It needs no key; robots.txt answers 404 on the host, and ``tbf_runtime`` spaces requests at least 1 s apart. SportsDataverse has not ruled on TBF's terms, so payloads are not redistributed as release assets. The vendor's origin hosts (nikayazilim.com) serve the same data without Cloudflare but are deliberately not used, redirects are never followed, and www.tbf.org.tr's interactive Turnstile is neither used nor automated.
         * Coverage: season and competition are parameters (``bsl`` Basketbol Super Ligi, back to 1966-67 in the league list; ``tbl`` second tier; ``kbsl`` women, both from 2015-16). Game wrappers serve FINISHED games only (an unfinished game raises AssetFetchError). Box scores exist from 2006-07 (no starters flagged that season); play-by-play and shots from 2025-26 only, an earlier finished game raises NoDataError. Every game carries a Genius LiveStats id (``genius_id``, joins the ``genius`` family) from 2018-19 on some seasons and on every game of 2025-26 and later. Birth dates, contact details, photos and logos are dropped. Names and category labels are Turkish; the column descriptions give the English gloss.
     """
+    warn_deprecated(
+        "tbf_leaders_minutes",
+        replacement=None,
+        removed_in="0.4.0",
+        extra="miniappapi.tbf.org.tr answers every request with HTTP 403 and a Cloudflare bot-challenge page ('Just a moment...'), probed 2026-12-15 from a residential IP for all 32 routes; the package does not solve bot challenges and TBF publishes no other API.",
+    )
     if competition not in ("bsl", "tbl", "kbsl"):
         raise ValueError(f"competition must be one of ('bsl', 'tbl', 'kbsl'); got {competition!r}")
     _caller_params = kwargs.pop("params", None) or {}
@@ -2468,7 +2672,7 @@ def tbf_leaders_threes(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Season leaders in three-point field goals made: the server's top 20 by season total and by per-game average.
+    """Deprecated, removed in 0.4.0. Season leaders in three-point field goals made: the server's top 20 by season total and by per-game average.
 
     Endpoint: ``GET https://miniappapi.tbf.org.tr/webapi-service/api/Player/get-3Point-leaders``
     Example URL: https://miniappapi.tbf.org.tr/webapi-service/api/Player/get-3Point-leaders?season=2027&competition=bsl
@@ -2504,9 +2708,16 @@ def tbf_leaders_threes(
         .. _hoopR: https://hoopR.sportsdataverse.org
 
     Notes:
+        * Deprecated: removed in 0.4.0. miniappapi.tbf.org.tr answers every request with HTTP 403 and a Cloudflare bot-challenge page ('Just a moment...'), probed 2026-12-15 from a residential IP for all 32 routes; the package does not solve bot challenges and TBF publishes no other API.
         * Official TBF app API, unofficial for SportsDataverse: the backend of the Turkish Basketball Federation's mobile app (miniappapi.tbf.org.tr), which serves BSL, TBL, KBSL and the other TBF leagues. It needs no key; robots.txt answers 404 on the host, and ``tbf_runtime`` spaces requests at least 1 s apart. SportsDataverse has not ruled on TBF's terms, so payloads are not redistributed as release assets. The vendor's origin hosts (nikayazilim.com) serve the same data without Cloudflare but are deliberately not used, redirects are never followed, and www.tbf.org.tr's interactive Turnstile is neither used nor automated.
         * Coverage: season and competition are parameters (``bsl`` Basketbol Super Ligi, back to 1966-67 in the league list; ``tbl`` second tier; ``kbsl`` women, both from 2015-16). Game wrappers serve FINISHED games only (an unfinished game raises AssetFetchError). Box scores exist from 2006-07 (no starters flagged that season); play-by-play and shots from 2025-26 only, an earlier finished game raises NoDataError. Every game carries a Genius LiveStats id (``genius_id``, joins the ``genius`` family) from 2018-19 on some seasons and on every game of 2025-26 and later. Birth dates, contact details, photos and logos are dropped. Names and category labels are Turkish; the column descriptions give the English gloss.
     """
+    warn_deprecated(
+        "tbf_leaders_threes",
+        replacement=None,
+        removed_in="0.4.0",
+        extra="miniappapi.tbf.org.tr answers every request with HTTP 403 and a Cloudflare bot-challenge page ('Just a moment...'), probed 2026-12-15 from a residential IP for all 32 routes; the package does not solve bot challenges and TBF publishes no other API.",
+    )
     if competition not in ("bsl", "tbl", "kbsl"):
         raise ValueError(f"competition must be one of ('bsl', 'tbl', 'kbsl'); got {competition!r}")
     _caller_params = kwargs.pop("params", None) or {}
@@ -2533,7 +2744,7 @@ def tbf_leaders_turnovers(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Season leaders in turnovers: the server's top 20 by season total and by per-game average.
+    """Deprecated, removed in 0.4.0. Season leaders in turnovers: the server's top 20 by season total and by per-game average.
 
     Endpoint: ``GET https://miniappapi.tbf.org.tr/webapi-service/api/Player/get-top-kaybi-leaders``
     Example URL: https://miniappapi.tbf.org.tr/webapi-service/api/Player/get-top-kaybi-leaders?season=2027&competition=bsl
@@ -2569,9 +2780,16 @@ def tbf_leaders_turnovers(
         .. _hoopR: https://hoopR.sportsdataverse.org
 
     Notes:
+        * Deprecated: removed in 0.4.0. miniappapi.tbf.org.tr answers every request with HTTP 403 and a Cloudflare bot-challenge page ('Just a moment...'), probed 2026-12-15 from a residential IP for all 32 routes; the package does not solve bot challenges and TBF publishes no other API.
         * Official TBF app API, unofficial for SportsDataverse: the backend of the Turkish Basketball Federation's mobile app (miniappapi.tbf.org.tr), which serves BSL, TBL, KBSL and the other TBF leagues. It needs no key; robots.txt answers 404 on the host, and ``tbf_runtime`` spaces requests at least 1 s apart. SportsDataverse has not ruled on TBF's terms, so payloads are not redistributed as release assets. The vendor's origin hosts (nikayazilim.com) serve the same data without Cloudflare but are deliberately not used, redirects are never followed, and www.tbf.org.tr's interactive Turnstile is neither used nor automated.
         * Coverage: season and competition are parameters (``bsl`` Basketbol Super Ligi, back to 1966-67 in the league list; ``tbl`` second tier; ``kbsl`` women, both from 2015-16). Game wrappers serve FINISHED games only (an unfinished game raises AssetFetchError). Box scores exist from 2006-07 (no starters flagged that season); play-by-play and shots from 2025-26 only, an earlier finished game raises NoDataError. Every game carries a Genius LiveStats id (``genius_id``, joins the ``genius`` family) from 2018-19 on some seasons and on every game of 2025-26 and later. Birth dates, contact details, photos and logos are dropped. Names and category labels are Turkish; the column descriptions give the English gloss.
     """
+    warn_deprecated(
+        "tbf_leaders_turnovers",
+        replacement=None,
+        removed_in="0.4.0",
+        extra="miniappapi.tbf.org.tr answers every request with HTTP 403 and a Cloudflare bot-challenge page ('Just a moment...'), probed 2026-12-15 from a residential IP for all 32 routes; the package does not solve bot challenges and TBF publishes no other API.",
+    )
     if competition not in ("bsl", "tbl", "kbsl"):
         raise ValueError(f"competition must be one of ('bsl', 'tbl', 'kbsl'); got {competition!r}")
     _caller_params = kwargs.pop("params", None) or {}
@@ -2598,7 +2816,7 @@ def tbf_leaders_efficiency(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Season leaders in efficiency rating: the server's top 20 by season total and by per-game average.
+    """Deprecated, removed in 0.4.0. Season leaders in efficiency rating: the server's top 20 by season total and by per-game average.
 
     Endpoint: ``GET https://miniappapi.tbf.org.tr/webapi-service/api/Player/get-mvp-leaders``
     Example URL: https://miniappapi.tbf.org.tr/webapi-service/api/Player/get-mvp-leaders?season=2027&competition=bsl
@@ -2634,9 +2852,16 @@ def tbf_leaders_efficiency(
         .. _hoopR: https://hoopR.sportsdataverse.org
 
     Notes:
+        * Deprecated: removed in 0.4.0. miniappapi.tbf.org.tr answers every request with HTTP 403 and a Cloudflare bot-challenge page ('Just a moment...'), probed 2026-12-15 from a residential IP for all 32 routes; the package does not solve bot challenges and TBF publishes no other API.
         * Official TBF app API, unofficial for SportsDataverse: the backend of the Turkish Basketball Federation's mobile app (miniappapi.tbf.org.tr), which serves BSL, TBL, KBSL and the other TBF leagues. It needs no key; robots.txt answers 404 on the host, and ``tbf_runtime`` spaces requests at least 1 s apart. SportsDataverse has not ruled on TBF's terms, so payloads are not redistributed as release assets. The vendor's origin hosts (nikayazilim.com) serve the same data without Cloudflare but are deliberately not used, redirects are never followed, and www.tbf.org.tr's interactive Turnstile is neither used nor automated.
         * Coverage: season and competition are parameters (``bsl`` Basketbol Super Ligi, back to 1966-67 in the league list; ``tbl`` second tier; ``kbsl`` women, both from 2015-16). Game wrappers serve FINISHED games only (an unfinished game raises AssetFetchError). Box scores exist from 2006-07 (no starters flagged that season); play-by-play and shots from 2025-26 only, an earlier finished game raises NoDataError. Every game carries a Genius LiveStats id (``genius_id``, joins the ``genius`` family) from 2018-19 on some seasons and on every game of 2025-26 and later. Birth dates, contact details, photos and logos are dropped. Names and category labels are Turkish; the column descriptions give the English gloss.
     """
+    warn_deprecated(
+        "tbf_leaders_efficiency",
+        replacement=None,
+        removed_in="0.4.0",
+        extra="miniappapi.tbf.org.tr answers every request with HTTP 403 and a Cloudflare bot-challenge page ('Just a moment...'), probed 2026-12-15 from a residential IP for all 32 routes; the package does not solve bot challenges and TBF publishes no other API.",
+    )
     if competition not in ("bsl", "tbl", "kbsl"):
         raise ValueError(f"competition must be one of ('bsl', 'tbl', 'kbsl'); got {competition!r}")
     _caller_params = kwargs.pop("params", None) or {}

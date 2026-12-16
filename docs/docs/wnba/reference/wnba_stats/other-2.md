@@ -41,21 +41,21 @@ Play by play v2.
 | `visitordescription` | String | Text description of the event from the visiting team's perspective; empty when not a visitor action. |
 | `score` | String | Final score. |
 | `scoremargin` | String | Score margin after the event ('TIE' when tied); empty on non-scoring events. |
-| `person1_type` | Int64 |  |
+| `person1_type` | Int64 | Numeric code classifying the entity in the event's first participant slot (player1); 0 when no person or team is attached, as on period-start events. |
 | `player1_id` | Int64 | V2 PBP primary player ID (e.g. shooter / fouler). |
 | `player1_name` | String | V2 PBP primary player name. |
 | `player1_team_id` | Int64 | Team ID of player1. |
 | `player1_team_city` | String | Player1 team city. |
 | `player1_team_nickname` | String | Player1 team nickname. |
 | `player1_team_abbreviation` | String | Player1 team abbreviation. |
-| `person2_type` | Int64 |  |
+| `person2_type` | Int64 | Numeric code classifying the entity in the event's second participant slot (player2); 0 when the event has no second participant. |
 | `player2_id` | Int64 | V2 PBP secondary player ID (e.g. assister / fouled-by). |
 | `player2_name` | String | V2 PBP secondary player name. |
 | `player2_team_id` | Int64 | Team ID of player2. |
 | `player2_team_city` | String | Player2 team city. |
 | `player2_team_nickname` | String | Player2 team nickname. |
 | `player2_team_abbreviation` | String | Player2 team abbreviation. |
-| `person3_type` | Int64 |  |
+| `person3_type` | Int64 | Numeric code classifying the entity in the event's third participant slot (player3); 0 when the event has no third participant. |
 | `player3_id` | Int64 | V2 PBP tertiary player ID (e.g. blocker). |
 | `player3_name` | String | V2 PBP tertiary player name. |
 | `player3_team_id` | Int64 | Team ID of player3. |

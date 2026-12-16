@@ -27,8 +27,8 @@ Coach identity detail.
 | `first_name` | String | Athlete first name. |
 | `last_name` | String | Athlete last name. |
 | `full_name` | String | Venue full name (e.g. `Tenney Stadium`). |
-| `birthdate` | String |  |
-| `hometown` | Int64 |  |
+| `birthdate` | String | Coach's date of birth as a date-time string in M/D/YYYY h:mm:ss AM/PM form, e.g. "2/16/1987 12:00:00 AM". |
+| `hometown` | Int64 | Numeric 247Sports key referencing the coach's hometown record, not the place name itself. |
 | `alma_mater` | Int64 | School the coach graduated from, per 247Sports. |
 | `cbs_key` | Int64 | CBS Sports identifier for the coach (247Sports is a CBS Sports property). |
 | `twitter_contact` | String | Coach's Twitter/X handle on the 247Sports profile. |
@@ -75,9 +75,9 @@ Recruiting event detail (camp/combine/regional).
 | `name` | String | Position name (e.g. `Quarterback`). |
 | `event_group` | Int64 | Grouping or series the event belongs to (e.g. a camp circuit) on 247Sports. |
 | `event_type` | Int64 | Numeric code for the kind of 247Sports recruiting event on this row. |
-| `event_date` | String |  |
+| `event_date` | String | Date and time of the recruiting event as a US-format text timestamp (M/D/YYYY h:mm:ss AM/PM). |
 | `default_asset` | Int64 | Nested 247Sports image asset for the event (stringified). |
-| `primary_color` | String |  |
+| `primary_color` | String | Primary color associated with the event, as a six-digit hex RGB string without a leading hash. |
 | `year` | Int64 | Four-digit season year (e.g. 2019). |
 | `default_name` | String | Server-rendered display label for the entity. |
 
@@ -124,8 +124,8 @@ Institution (school/team) detail.
 | `rankable` | String | Whether the institution participates in class rankings. |
 | `mascot` | String | Team mascot. |
 | `abbreviation` | String | Metric abbreviation. |
-| `primary_color` | String |  |
-| `secondary_color` | String |  |
+| `primary_color` | String | Institution's primary brand color as a hex RGB string with the leading hash (e.g., "#0352a1"). |
+| `secondary_color` | String | Institution's secondary brand color as a hex RGB string with the leading hash (e.g., "#f8581d"). |
 | `is_foreign` | String | Whether the institution is located outside the United States. |
 | `site` | Int64 | FK -> team Site (network site key). |
 | `default_asset` | Float64 | Nested 247Sports image asset for the institution's primary logo (stringified). |
@@ -181,8 +181,8 @@ Institution directory (paginated list).
 | `rankable` | String | Whether the institution participates in class rankings. |
 | `mascot` | String | Team mascot. |
 | `abbreviation` | String | Metric abbreviation. |
-| `primary_color` | String |  |
-| `secondary_color` | String |  |
+| `primary_color` | String | Institution's primary brand color as a hex RGB string with the leading hash (e.g., "#0352a1"). |
+| `secondary_color` | String | Institution's secondary brand color as a hex RGB string with the leading hash (e.g., "#f8581d"). |
 | `is_foreign` | String | Whether the institution is located outside the United States. |
 | `site` | Int64 | FK -> team Site (network site key). |
 | `default_asset` | Float64 | Nested 247Sports image asset for the institution's primary logo (stringified). |
@@ -228,7 +228,7 @@ Institution location (city/state/coords/tax).
 | col_name | type | description |
 |---|---|---|
 | `key` | Int64 | Primary key of this entity (the id used in its `.json` route). |
-| `postal_code` | String |  |
+| `postal_code` | String | Postal (ZIP) code of the location, stored as a string. It also appears in parentheses in the default display name. |
 | `city` | String | Venue city. |
 | `state` | Int64 | U.S. state of the location record, per 247Sports. |
 | `latitude` | Float64 | Venue latitude in decimal degrees. |
@@ -381,8 +381,8 @@ Institutions belonging to a league.
 | `rankable` | String | Whether the institution participates in class rankings. |
 | `mascot` | String | Team mascot. |
 | `abbreviation` | String | Metric abbreviation. |
-| `primary_color` | String |  |
-| `secondary_color` | String |  |
+| `primary_color` | String | Institution's primary brand color as a hex RGB string with the leading hash (e.g., "#0352a1"). |
+| `secondary_color` | String | Institution's secondary brand color as a hex RGB string with the leading hash (e.g., "#f8581d"). |
 | `is_foreign` | String | Whether the institution is located outside the United States. |
 | `site` | Int64 | FK -> team Site (network site key). |
 | `default_asset` | Float64 | Nested 247Sports image asset for the institution's primary logo (stringified). |

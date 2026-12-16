@@ -111,7 +111,7 @@ Team dashboard by general splits.
 |---|---|---|
 | `group_set` | String | Name of the grouping family used for this dashboard or split row. |
 | `group_value` | String | Specific grouping value for this dashboard or split row. |
-| `team_game_location` | String |  |
+| `team_game_location` | String | Split label of the location rows, naming the game site the stats cover (e.g., "Home"). |
 | `gp` | Int64 |  |
 | `w` | Int64 |  |
 | `l` | Int64 |  |
@@ -231,7 +231,7 @@ Team dashboard by general splits.
 |---|---|---|
 | `group_set` | String | Name of the grouping family used for this dashboard or split row. |
 | `group_value` | String | Specific grouping value for this dashboard or split row. |
-| `season_month_name` | String |  |
+| `season_month_name` | String | Split label of the month rows, naming the calendar month of the season whose games the stats cover. |
 | `gp` | Int64 |  |
 | `w` | Int64 |  |
 | `l` | Int64 |  |
@@ -351,7 +351,7 @@ Team dashboard by general splits.
 |---|---|---|
 | `group_set` | String | Name of the grouping family used for this dashboard or split row. |
 | `group_value` | String | Specific grouping value for this dashboard or split row. |
-| `team_days_rest_range` | String |  |
+| `team_days_rest_range` | String | Split label of the days-rest rows, naming the range of days of rest the team had before the games the stats cover. |
 | `gp` | Int64 |  |
 | `w` | Int64 |  |
 | `l` | Int64 |  |

@@ -396,8 +396,8 @@ A polars (or pandas) `DataFrame`, one row per team.
 | `abbr` | String | Official team abbreviation used by the NFL Next Gen Stats system (e.g., 'KC', 'NE'). |
 | `cityState` | String | City and state where the team is based (e.g., 'Kansas City, MO'). |
 | `conferenceAbbr` | String | Abbreviation of the conference the team belongs to (e.g., 'AFC', 'NFC'). |
-| `fullName` | String |  |
-| `logo` | String |  |
+| `fullName` | String | Full team name combining city and nickname (e.g., 'Kansas City Chiefs'). |
+| `logo` | String | URL of the team's logo image as served by NFL Next Gen Stats. |
 | `nick` | String | Team nickname or mascot name (e.g., 'Chiefs', 'Patriots'). |
 | `season` | Int64 | 4 digit number indicating to which season(s) the specified timeframe belongs to. |
 | `smartId` | String | NFL Next Gen Stats smart (UUID-style) identifier for the team. |
@@ -507,10 +507,10 @@ A polars (or pandas) `DataFrame`, one row per chart in the page.
 |---|---|---|
 | `imageName` | String | Filename or label for the player image asset used on the NGS microsite chart. |
 | `esbId` | String | Elias Sports Bureau identifier for the player featured on the NGS microsite chart. |
-| `firstName` | String |  |
+| `firstName` | String | First name of the player featured on the NGS microsite chart. |
 | `gameId` | Int64 | Unique identifier for the NFL game associated with the NGS microsite chart entry. |
 | `headshot` | String | NFL headshot url for player |
-| `lastName` | String |  |
+| `lastName` | String | Last name of the player featured on the NGS microsite chart. |
 | `playerName` | String | Full display name of the player featured on the NGS microsite chart. |
 | `position` | String | Primary position as reported by NFL.com |
 | `receivingYards` | Int64 | Total receiving yards for the player (receiver) featured on the NGS microsite chart. |
@@ -520,7 +520,7 @@ A polars (or pandas) `DataFrame`, one row per chart in the page.
 | `teamId` | String | Unique numeric identifier for the player's team in the NFL NGS/Shield data system. |
 | `timestamp` | Int64 |  |
 | `touchdowns` | Int64 | Total number of touchdowns scored or thrown by the player featured on the NGS microsite chart. |
-| `type` | String |  |
+| `type` | String | Chart type of the rendered player chart image (e.g., "qb-grid", "pass", "route", "carry"). |
 | `week` | Int64 | Season week. |
 | `extraLargeImg` | String | URL to the extra-large player image asset used on the NFL NGS microsite chart display. |
 | `playerNameSlug` | String | URL-safe slug version of the player's name used in NGS microsite routing (e.g., 'patrick-mahomes'). |
@@ -569,8 +569,8 @@ A polars (or pandas) `DataFrame`, one row per player.
 | col_name | type | description |
 |---|---|---|
 | `esbId` | String | Elias Sports Bureau identifier for the player used in NFL Next Gen Stats microsite chart data. |
-| `firstName` | String |  |
-| `lastName` | String |  |
+| `firstName` | String | Player's first (given) name as listed in the NFL Next Gen Stats microsite chart player index. |
+| `lastName` | String | Player's last (family) name as listed in the NFL Next Gen Stats microsite chart player index. |
 | `playerName` | String | Full display name of the player as shown in NFL Next Gen Stats microsite charts. |
 
 **Example**
@@ -609,7 +609,7 @@ A one-row polars (or pandas) `DataFrame` with `gameId`, `playId`, `isHighlight` 
 | col_name | type | description |
 |---|---|---|
 | `gameId` | Int64 | NFL Shield API game identifier for the game this highlight record belongs to. |
-| `playId` | Int64 |  |
+| `playId` | Int64 | Play identifier within the game, as passed in the lookup and echoed from the NGS response. It identifies the play only together with gameId. |
 | `isHighlight` | Boolean | Boolean flag indicating whether this play record has been designated as a highlight by the NFL Shield API. |
 | `highlight_gameId` | Int64 | NFL Shield API game identifier associated with the specific highlight clip. |
 | `highlight_playId` | Int64 | NFL Shield API play identifier for the specific play associated with the highlight clip. |

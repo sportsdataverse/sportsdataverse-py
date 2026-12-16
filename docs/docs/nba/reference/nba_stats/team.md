@@ -47,14 +47,14 @@ Team details.
 | `city` | String | Venue city. |
 | `nickname` | String | Team or athlete nickname. |
 | `yearfounded` | Int64 | Year the franchise was founded. |
-| `yearactivetill` | Int64 |  |
+| `yearactivetill` | Int64 | Last year the franchise played under this city and nickname. For the current name it is the latest season on record (e.g., 2023), not an end date. |
 
 **TeamSocialSites**
 
 | col_name | type | description |
 |---|---|---|
-| `accounttype` | String |  |
-| `website_link` | String |  |
+| `accounttype` | String | Platform of the team's official social media or web account (e.g., "Facebook"). |
+| `website_link` | String | URL of the team's account on that platform (e.g., "https://www.facebook.com/losangeleslakers"). |
 
 **TeamAwardsChampionships**
 
@@ -419,14 +419,14 @@ Team info common.
 | `league_id` | String | League identifier ('10' = WNBA). |
 | `season_id` | String | Unique season identifier. |
 | `team_id` | Int64 | Unique team identifier. |
-| `pts_rank` | Int64 |  |
-| `pts_pg` | Float64 |  |
-| `reb_rank` | Int64 |  |
-| `reb_pg` | Float64 |  |
-| `ast_rank` | Int64 |  |
-| `ast_pg` | Float64 |  |
-| `opp_pts_rank` | Int64 |  |
-| `opp_pts_pg` | Float64 |  |
+| `pts_rank` | Int64 | Team's league rank in points scored per game for the season. |
+| `pts_pg` | Float64 | Points the team scored per game over the season (e.g., 115.4). |
+| `reb_rank` | Int64 | Team's league rank in rebounds per game for the season. |
+| `reb_pg` | Float64 | Rebounds the team averaged per game over the season (e.g., 43.8). |
+| `ast_rank` | Int64 | Team's league rank in assists per game for the season. |
+| `ast_pg` | Float64 | Assists the team averaged per game over the season (e.g., 26.4). |
+| `opp_pts_rank` | Int64 | Team's league rank in opponent points allowed per game for the season. |
+| `opp_pts_pg` | Float64 | Points the team's opponents scored per game against it over the season (e.g., 112.3). |
 
 **AvailableSeasons**
 

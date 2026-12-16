@@ -83,9 +83,9 @@ Polars dataframe of game roster data with columns: 'athlete_id', 'athlete_uid', 
 | col_name | type | description |
 |---|---|---|
 | `athlete_id` | Int64 | ESPN athlete id. |
-| `athlete_uid` | String |  |
-| `athlete_guid` | String |  |
-| `athlete_type` | String |  |
+| `athlete_uid` | String | ESPN universal identifier string for the athlete, a composite that encodes sport, league and athlete id. |
+| `athlete_guid` | String | ESPN globally unique identifier (GUID) string for the athlete record. |
+| `athlete_type` | String | Sport of the ESPN athlete record, from the type field of the Core v2 athlete resource (e.g., "football"). |
 | `first_name` | String | Athlete first name. |
 | `last_name` | String | Athlete last name. |
 | `full_name` | String | Venue full name (e.g. `Tenney Stadium`). |
@@ -100,48 +100,48 @@ Polars dataframe of game roster data with columns: 'athlete_id', 'athlete_uid', 
 | `linked` | Boolean |  |
 | `active` | Boolean | `TRUE` if the player was active for the game. |
 | `alternate_ids_sdr` | String |  |
-| `birth_place_city` | String |  |
-| `birth_place_state` | String |  |
-| `birth_place_country` | String |  |
+| `birth_place_city` | String | City where the athlete was born, as listed on ESPN's athlete resource. |
+| `birth_place_state` | String | State or province where the athlete was born, as listed on ESPN's athlete resource. |
+| `birth_place_country` | String | Country where the athlete was born, as listed on ESPN's athlete resource. |
 | `birth_country_alternate_id` | Int64 |  |
 | `birth_country_abbreviation` | String |  |
 | `headshot_href` | String | URL of the athlete headshot image. |
-| `headshot_alt` | String |  |
+| `headshot_alt` | String | Alt text for the athlete's headshot image. |
 | `flag_href` | String |  |
 | `flag_alt` | String |  |
 | `flag_rel` | List |  |
 | `experience_years` | Int64 | Years of experience. |
-| `experience_display_value` | String |  |
-| `experience_abbreviation` | String |  |
+| `experience_display_value` | String | Display label for the athlete's experience level, as ESPN renders it (for college players, typically the class year). |
+| `experience_abbreviation` | String | Abbreviated form of the athlete's experience level or class year. |
 | `status_id` | Int64 | ESPN commitment status id. |
 | `status_name` | String | Status-type key (e.g. `STATUS_FINAL`). |
 | `status_type` | String | Status type. |
-| `status_abbreviation` | String |  |
+| `status_abbreviation` | String | Short code for the athlete's status on ESPN's athlete resource. |
 | `position_id` | Int64 | ESPN's numeric identifier of the athlete's listed position (the Core v2 position resource id). |
 | `position_name` | String | Name of the athlete's listed position from ESPN's position resource, e.g. Guard or Offensive Lineman. |
 | `position_display_name` | String | Display form of the athlete's listed position as ESPN renders it; usually equal to position_name. |
 | `position_abbreviation` | String | Short code of the athlete's listed position (e.g. G, F, RW, OL), from ESPN's position resource. |
 | `position_leaf` | Boolean | Whether the position is a leaf of ESPN's position tree; False marks a grouping, not a specific role. |
 | `position_parent_href` | String | ESPN API URL of the broader position group above a leaf position; null for a grouping position. |
-| `hand_type` | String |  |
-| `hand_abbreviation` | String |  |
-| `hand_display_value` | String |  |
-| `age` | Int64 |  |
+| `hand_type` | String | Type code for the athlete's dominant hand from ESPN's athlete resource. |
+| `hand_abbreviation` | String | Abbreviation for the athlete's dominant hand. |
+| `hand_display_value` | String | Display label for the athlete's dominant hand. |
+| `age` | Int64 | Athlete's age in years, as reported on ESPN's athlete resource. |
 | `date_of_birth` | String | Player date of birth (if published). |
 | `starter` | Boolean | `TRUE` if the athlete started the game. |
 | `jersey_right` | String |  |
 | `valid` | Boolean | `TRUE` if the roster entry is flagged valid by ESPN. |
 | `did_not_play` | Boolean | `TRUE` if the athlete did not play. |
 | `display_name` | String | Human-readable metric name. |
-| `athlete_href` | String |  |
-| `position_href` | String |  |
-| `statistics_href` | String |  |
+| `athlete_href` | String | URL of the athlete's ESPN Core v2 athlete resource, taken from the game roster entry. |
+| `position_href` | String | URL of the ESPN Core v2 position resource linked from the athlete's game roster entry. |
+| `statistics_href` | String | URL of the ESPN Core v2 statistics resource for the athlete in this game, linked from the roster entry. |
 | `team_id` | Int64 | ESPN team id. |
 | `order` | Int64 | Team order within the competition (0 = first). |
 | `home_away` | String | `home` or `away`. |
 | `winner` | Boolean | `TRUE` if this team won the game. |
-| `team_guid` | String |  |
-| `team_uid` | String |  |
+| `team_guid` | String | ESPN globally unique identifier (GUID) string for the athlete's team. |
+| `team_uid` | String | ESPN universal identifier string for the team, a composite that encodes sport, league and team id. |
 | `team_slug` | String | Team slug for the stat row. |
 | `team_location` | String | Team location / school name. |
 | `team_name` | String | Team nickname. |
@@ -333,15 +333,15 @@ Polars dataframe of the college football teams, one row per team, with the colum
 | `team_color` | String | Primary team color. |
 | `team_display_name` | String | Full team display name. |
 | `team_id` | Int64 | ESPN team id. |
-| `team_is_active` | Boolean |  |
-| `team_is_all_star` | Boolean |  |
+| `team_is_active` | Boolean | Whether ESPN flags the team as currently active. |
+| `team_is_all_star` | Boolean | Whether ESPN flags the team as an all-star squad rather than a regular program; false for ordinary teams. |
 | `team_location` | String | Team location / school name. |
-| `team_logos` | List |  |
+| `team_logos` | List | List of the team's logo image entries, each with the image URL, width and height in pixels, alt text, and rel tags such as "full". |
 | `team_name` | String | Team nickname. |
 | `team_nickname` | String | Team nickname label. |
 | `team_short_display_name` | String | Short team display name. |
 | `team_slug` | String | Team slug for the stat row. |
-| `team_uid` | String |  |
+| `team_uid` | String | ESPN composite unique identifier for the team, combining the sport, league and team ids, for example "s:20~l:23~t:2000". |
 
 **Raises**
 

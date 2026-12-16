@@ -744,8 +744,9 @@ def added_types(old: dict[str, Any], new: dict[str, Any]) -> list[str]:
 def baseline_worse(path: tuple[str, ...], old: float, new: float) -> bool:
     """Refresh-guard comparator: a gated baseline value that a refresh would weaken.
 
-    The drift check gates on shares of exactly 1.0: a key ``present`` (or, in a
-    list section, ``always``) in every baseline file is required, and a key whose
+    The drift check gates on shares of exactly 1.0: a key ``present`` in every
+    baseline file is required (in a list section, of some element, and of every
+    element when its ``always`` share is 1.0), and a key whose
     every baseline value had one concrete type must not change type or empty out.
     A refresh that drops such a share below 1.0 silently stops that key being
     checked, so it is worse. Shares already below 1.0 move with every re-sample

@@ -65,13 +65,13 @@ A polars DataFrame, one row per play. |col_name |type | |:-------------------|:-
 
 | col_name | type | description |
 |---|---|---|
-| `score_diff` | Int64 |  |
-| `sec_remaining` | Float64 |  |
-| `sqrt_sec_remaining` | Float64 |  |
-| `strength_diff` | Int64 |  |
-| `home_goalie_pulled` | Int64 |  |
-| `away_goalie_pulled` | Int64 |  |
-| `pregame_logit` | Float64 |  |
+| `score_diff` | Int64 | Home score minus away score at the play. On shootout plays (e.g., NHL) it is forced to 0 so every shootout row reads as tied. |
+| `sec_remaining` | Float64 | NHL: seconds remaining from the play-by-play's game_seconds_remaining, as a float. The clock restarts with each overtime period. |
+| `sqrt_sec_remaining` | Float64 | NHL: square root of sec_remaining, the seconds left on the play-by-play game clock (restarting with each overtime period). |
+| `strength_diff` | Int64 | NHL: home skaters minus away skaters on the ice at the play, where positive means a home manpower edge. Set to 0 on shootout rows. |
+| `home_goalie_pulled` | Int64 | NHL: 1 when the home goalie is out of net (pulled) at the play, else 0. A missing goalie-in flag counts as in net, and shootout rows are always 0. |
+| `away_goalie_pulled` | Int64 | NHL: 1 when the away goalie is out of net (pulled) at the play, else 0. A missing goalie-in flag counts as in net, and shootout rows are always 0. |
+| `pregame_logit` | Float64 | Log-odds, log(p / (1 - p)), of the pregame home win probability supplied to the feature builder. It is the same constant on every play as a pregame anchor feature. |
 | `reg_sec_remaining` | Float64 | NHL: regulation seconds left, game_seconds_remaining clipped to [0, 3600] in periods 1-3 and 0 from overtime on (the overtime clock restarts each period); null when period or the clock is null. The NHL in-game WP divides the score difference by its square root. |
 | `is_overtime` | Int64 | NHL: 1 for a play after regulation (period 4 on, the shootout included), else 0; null when period is null. |
 
@@ -118,8 +118,8 @@ Per-skater frame: `player_id`, `season`, `top_speed`, `distance_km`, `speed_burs
 | `distance_km` | Float64 |  |
 | `speed_bursts_20` | Float64 |  |
 | `oz_time_pct` | Float64 |  |
-| `skating_value` | Float64 |  |
-| `skating_value_rank` | Int64 |  |
+| `skating_value` | Float64 | Weighted composite of the skating components, scored across all skaters in the input. With the default method it is the weighted mean z-score; with the percentile method it is the weighted mean percentile rank (0 to 1). It is 0.0 when no weighted components are present. |
+| `skating_value_rank` | Int64 | Ordinal rank of skating_value in descending order across the skaters in the input (1 = highest composite). It is null when no weighted components are present. |
 
 **Example**
 
@@ -163,9 +163,9 @@ Per-player frame: `player_id`, `faceoffs_taken`, `faceoffs_won`, `fo_win_pct`, `
 | `player_id` | String | Unique player identifier. |
 | `faceoffs_taken` | Int64 | Faceoffs taken in the season. |
 | `faceoffs_won` | Int64 | Faceoffs won in the season. |
-| `fo_win_pct` | Float64 |  |
-| `fo_win_pct_above_exp` | Float64 |  |
-| `faceoff_value` | Float64 |  |
+| `fo_win_pct` | Float64 | Share of the player's faceoffs that they won (faceoffs_won divided by faceoffs_taken), as a fraction from 0 to 1. |
+| `fo_win_pct_above_exp` | Float64 | Player's faceoff win rate minus the mean of the context model's expected win probability across the same faceoffs, as a fraction. Positive means the player won more often than the model's context predicted. |
+| `faceoff_value` | Float64 | Zone-weighted sum over the player's faceoffs of actual result (1 = win, 0 = loss) minus the context-model expected win probability, using the league's per-zone faceoff weights. Draws in zones without a weight count as zero. |
 
 **Example**
 
@@ -435,7 +435,7 @@ A polars (or pandas) DataFrame, one row per play, with a single `home_win_prob: 
 
 | col_name | type | description |
 |---|---|---|
-| `home_win_prob` | Float64 |  |
+| `home_win_prob` | Float64 | Live probability (0 to 1) that the home team wins, as of this play, from the bundled in-game logistic model. Its inputs are the score, the regulation time left and the pregame home win probability, whose weight fades as the clock runs down. It settles to 1 or 0 once no regulation clock is left and a side is ahead. Shootout rows are scored as tied, even-strength overtime. |
 
 **Raises**
 
@@ -481,14 +481,14 @@ Per-player frame: `player_id`, `penalties_drawn`, `penalties_taken`, `minors_dra
 | col_name | type | description |
 |---|---|---|
 | `player_id` | String | Unique player identifier. |
-| `penalties_drawn` | Int64 |  |
-| `penalties_taken` | Int64 |  |
-| `minors_drawn` | Int64 |  |
-| `minors_taken` | Int64 |  |
-| `majors_drawn` | Int64 |  |
-| `majors_taken` | Int64 |  |
-| `net_penalties` | Int64 |  |
-| `net_penalty_value` | Float64 |  |
+| `penalties_drawn` | Int64 | Penalties the player drew, as the drawing player on play-by-play penalty events, counting minors plus majors only (other penalty types add nothing). |
+| `penalties_taken` | Int64 | Penalties the player committed, as the committing player on play-by-play penalty events, counting minors plus majors only (other penalty types add nothing). |
+| `minors_drawn` | Int64 | Minor penalties (penalty type code "MIN") the player drew. |
+| `minors_taken` | Int64 | Minor penalties (penalty type code "MIN") the player committed. |
+| `majors_drawn` | Int64 | Major penalties the player drew, by the function's set of major penalty type codes. |
+| `majors_taken` | Int64 | Major penalties the player committed, by the function's set of major penalty type codes. |
+| `net_penalties` | Int64 | Penalties drawn minus penalties taken, as a count; positive means the player drew more than they took. |
+| `net_penalty_value` | Float64 | Net penalty impact in expected goals: (minors drawn − minors taken) × the league's power-play goal value plus (majors drawn − majors taken) × the league's major-penalty value. Summed across the league it is roughly zero. |
 
 **Example**
 
@@ -540,12 +540,12 @@ A polars (or pandas) DataFrame, one row per (player, game, stat). Empty/malforme
 | `game_id` | Int64 | Unique game identifier. |
 | `player_id` | Int64 | Unique player identifier. |
 | `team` | String | Team name. |
-| `opp_team` | String |  |
-| `stat` | String |  |
-| `proj_mean` | Float64 |  |
-| `proj_sd` | Float64 |  |
-| `p_over` | Float64 |  |
-| `line` | Float64 |  |
+| `opp_team` | String | Abbreviation of the opposing team in the game, taken as the other team abbreviation in the same game's skater box scores. Null when no opponent rows are present. |
+| `stat` | String | Stat family being projected: "shots" (shots on goal) or "points". |
+| `proj_mean` | Float64 | Projected count of the stat for this player-game. It starts from the player's per-game average over strictly prior games, shrunk toward a forward or defense position prior. That rate is multiplied by an opponent matchup factor (the opponent's adj_xga divided by the league average) and a team game-script volume factor. |
+| `proj_sd` | Float64 | Standard deviation of the projection, assuming a Poisson distribution, so it equals the square root of proj_mean. |
+| `p_over` | Float64 | Probability that the stat goes over the prop line. Always null in this output because no market line is attached. |
+| `line` | Float64 | Prop betting line for the stat. Always null in this output because the projections never use a market line. |
 
 **Example**
 
@@ -662,10 +662,10 @@ Per-skater share of power-play/penalty-kill value (goals) above/below the league
 | col_name | type | description |
 |---|---|---|
 | `player_id` | Int64 | Unique player identifier. |
-| `pp_toi_minutes` | Float64 |  |
-| `pk_toi_minutes` | Float64 |  |
-| `pp_value` | Float64 |  |
-| `pk_value` | Float64 |  |
+| `pp_toi_minutes` | Float64 | Minutes the skater spent on the ice on the power-play side of special-teams stints (any unequal skater count, including a pulled-goalie 6v5 for the trailing team). |
+| `pk_toi_minutes` | Float64 | Minutes the skater spent on the ice on the shorthanded (penalty-kill) side of special-teams stints with unequal skater counts. |
+| `pp_value` | Float64 | Power-play value in goals: the skater's equal share of the unit's expected goals for minus the league power-play xG rate applied to that share of ice time, so a unit's skaters sum to its value. |
+| `pk_value` | Float64 | Penalty-kill value in goals: the league penalty-kill xG-against rate applied to the skater's equal share of shorthanded ice time minus their share of the unit's expected goals against; positive means fewer chances allowed than the league rate. |
 
 **Example**
 
@@ -745,12 +745,12 @@ Per-player frame: `player_id`, `controlled_entries`, `dump_entries`, `exits`, `c
 | col_name | type | description |
 |---|---|---|
 | `player_id` | String | Unique player identifier. |
-| `controlled_entries` | Int64 |  |
-| `dump_entries` | Int64 |  |
-| `exits` | Int64 |  |
-| `controlled_entry_rate` | Float64 |  |
-| `entry_value` | Float64 |  |
-| `exit_value` | Float64 |  |
+| `controlled_entries` | Int64 | Count of the player's inferred offensive-zone entries (possession event moving from neutral or defensive zone to offensive zone) judged controlled, meaning the same team won the very next possession event in the game within the league's controlled-window seconds, or tagged controlled by an override. |
+| `dump_entries` | Int64 | Count of the player's inferred offensive-zone entries not judged controlled, i.e. the next possession event went to the opponent, fell outside the controlled window, or came in a later period. |
+| `exits` | Int64 | Count of the player's inferred defensive-zone exits, where the team's consecutive possession events flip from the defensive zone to the neutral zone. |
+| `controlled_entry_rate` | Float64 | Share of the player's zone entries that were controlled, computed as controlled_entries / (controlled_entries + dump_entries); null or NaN when the player has no entries. |
+| `entry_value` | Float64 | Expected-goals-weighted value of the player's zone entries: controlled_entries times the league's controlled-entry constant plus dump_entries times the league's dump-entry constant. |
+| `exit_value` | Float64 | Expected-goals-weighted value of the player's zone exits, computed as exits times the league's per-exit value constant. |
 
 **Example**
 

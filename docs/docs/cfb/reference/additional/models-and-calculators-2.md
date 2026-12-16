@@ -1,10 +1,46 @@
 ---
-title: "College football — additional Python functions — Models and calculators: cfb_adjusted–cfb_ratings"
-sidebar_label: "Models and calculators: cfb_adjusted–cfb_ratings"
+title: "College football — additional Python functions — Models and calculators: calculate_xpass–cfb_ratings"
+sidebar_label: "Models and calculators: calculate_xpass–cfb_ratings"
 sidebar_position: 9
-description: "College football — additional Python functions — Models and calculators: cfb_adjusted–cfb_ratings — function reference in sdv-py, the SportsDataverse Python package."
+description: "College football — additional Python functions — Models and calculators: calculate_xpass–cfb_ratings — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# College football — additional Python functions — Models and calculators: cfb_adjusted–cfb_ratings
+# College football — additional Python functions — Models and calculators: calculate_xpass–cfb_ratings
+
+### calculate_xpass {#calculate_xpass}
+
+`calculate_xpass(df, *, season=None, return_as_pandas=False)`
+
+Expected pass probability for each row.
+
+Mirrors the shape of `sportsdataverse.nfl`'s calculators. Rows may come
+from a play-by-play frame or be typed by hand to ask a hypothetical; only
+the model card's declared columns are required, and extra columns pass
+through untouched.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `df` |  |  | Frame carrying `down`, `distance`, `yards_to_goal`, `pos_score_diff`, `TimeSecsRem`, `period`, plus either a `season` column or the `season` argument when the model consumes an era feature. |
+| `season` |  | `None` | Season used to derive era columns when `df` has none. |
+| `return_as_pandas` |  | `False` | Return a pandas DataFrame instead of polars. |
+
+**Returns**
+
+`df` with an `xpass` column (probability the play is a pass) appended. Input columns are preserved, so chaining two calculators is lossless.
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | When a declared feature is missing; the message names each absent column and the model that wanted it. |
+
+**Example**
+
+```python
+from sportsdataverse.cfb import calculate_xpass
+calculate_xpass(df, season=2024)
+```
 
 ### cfb_adjusted_breakdowns {#cfb_adjusted_breakdowns}
 
@@ -768,22 +804,22 @@ A DataFrame with one row per `team_id`, columns in this order: `season` (Int64 -
 |---|---|---|
 | `season` | Int64 | Season (4-digit year). |
 | `team_id` | String | ESPN team id. |
-| `adj_off_epa` | Float64 |  |
-| `adj_def_epa` | Float64 |  |
-| `adj_st_epa` | Float64 |  |
-| `adj_net` | Float64 |  |
-| `fei_off` | Float64 |  |
-| `fei_def` | Float64 |  |
-| `fei_net` | Float64 |  |
+| `adj_off_epa` | Float64 | Adjusted offensive EPA rating fit by the efficiency-ratings model on the plays of the requested season(s); higher means a stronger offense. |
+| `adj_def_epa` | Float64 | Adjusted defensive EPA rating, the EPA the team's defense allows, fit by the efficiency-ratings model; lower means a stronger defense. |
+| `adj_st_epa` | Float64 | Adjusted special-teams EPA rating from the special-teams ratings fit; set to 0.0 when the team has no special-teams rating. |
+| `adj_net` | Float64 | Net efficiency rating, computed as adj_off_epa minus adj_def_epa; special teams is not folded in. |
+| `fei_off` | Float64 | Drive-based offensive FEI rating from the FEI ratings fit; higher is better, and it is 0.0 when the team has no FEI rating. |
+| `fei_def` | Float64 | Drive-based defensive FEI rating, reflecting drive EPA allowed; lower is better, and it is 0.0 when the team has no FEI rating. |
+| `fei_net` | Float64 | Net drive-based FEI rating from the FEI ratings fit; higher is better, and it is 0.0 when the team has no FEI rating. |
 | `games` | Int64 | Number of games included in the ATS summary. |
-| `off_pace` | Float64 |  |
-| `off_rank` | Int64 |  |
-| `def_rank` | Int64 |  |
-| `net_rank` | Int64 |  |
-| `net_z` | Float64 |  |
-| `fei_off_rank` | Int64 |  |
-| `fei_def_rank` | Int64 |  |
-| `fei_net_rank` | Int64 |  |
+| `off_pace` | Float64 | Offensive tempo, measured as scrimmage plays per game; this is the pace input the totals model uses. |
+| `off_rank` | Int64 | Dense rank of adj_off_epa among the rated teams, with 1 the highest offensive rating. |
+| `def_rank` | Int64 | Dense rank of adj_def_epa in ascending order, so 1 is the team allowing the least EPA. |
+| `net_rank` | Int64 | Dense rank of adj_net among the rated teams, with 1 the highest net rating. |
+| `net_z` | Float64 | Z-score of adj_net relative to the mean and standard deviation across all teams in the table; 0.0 when the spread is zero. |
+| `fei_off_rank` | Int64 | Dense rank of fei_off among the rated teams, with 1 the highest offensive FEI rating. |
+| `fei_def_rank` | Int64 | Dense rank of fei_def in ascending order, so 1 is the team allowing the least drive EPA. |
+| `fei_net_rank` | Int64 | Dense rank of fei_net among the rated teams, with 1 the highest net FEI rating. |
 
 **Raises**
 

@@ -1,7 +1,7 @@
 ---
 title: "Women's college basketball — additional Python functions — Play-by-play processing"
 sidebar_label: "Play-by-play processing"
-sidebar_position: 8
+sidebar_position: 9
 description: "Women's college basketball — additional Python functions — Play-by-play processing — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # Women's college basketball — additional Python functions — Play-by-play processing
@@ -135,16 +135,16 @@ The canonical shot frame (`CANONICAL_SHOT_SCHEMA`); empty input returns the zero
 | `season` | Int64 | Season identifier (4-digit year or 'YYYY-YY' string). |
 | `team_id` | String | Unique team identifier. |
 | `shooter_id` | String | Unique identifier for shooter. |
-| `shot_x` | Float64 |  |
-| `shot_y` | Float64 |  |
-| `dist_ft` | Float64 |  |
-| `shot_zone` | String |  |
+| `shot_x` | Float64 | Horizontal shot location in feet relative to the basket, computed from ESPN's raw x coordinate minus the fitted basket origin and multiplied by the fitted feet-per-unit scale. |
+| `shot_y` | Float64 | Shot location in feet along the court's second axis relative to the basket, computed from ESPN's raw y coordinate minus the fitted basket origin and multiplied by the fitted feet-per-unit scale. |
+| `dist_ft` | Float64 | Straight-line distance of the shot from the basket in feet, computed as the square root of shot_x squared plus shot_y squared. |
+| `shot_zone` | String | Court zone of the attempt: "corner3" or "abovebreak3" for three-pointers, split by corner geometry. Two-pointers are "rim" when they are dunks, layups or tips or fall within the rim radius, "paint" when within the paint radius, and "mid" otherwise. |
 | `shot_type` | String | Shot type label (e.g. 'Jump Shot', 'Layup'). |
-| `made` | Boolean |  |
-| `point_value` | Int64 |  |
+| `made` | Boolean | Whether the field-goal attempt was made, taken from ESPN's scoring-play flag. |
+| `point_value` | Int64 | Point value of the field-goal attempt, 2 or 3, taken from ESPN's score value, which is populated on misses as well. |
 | `period` | Int64 | Period of the game (1-4 quarters; 5+ for OT). |
-| `sec_left` | Float64 |  |
-| `source` | String |  |
+| `sec_left` | Float64 | Seconds remaining in the period at the time of the shot, parsed from the game-clock display (minutes times 60 plus seconds). |
+| `source` | String | Data provider the shot row came from; this adapter always sets it to "espn". |
 
 **Example**
 
@@ -685,16 +685,16 @@ The canonical shot frame (`CANONICAL_SHOT_SCHEMA`); empty input returns the zero
 | `season` | Int64 | Season identifier (4-digit year or 'YYYY-YY' string). |
 | `team_id` | String | Unique team identifier. |
 | `shooter_id` | String | Unique identifier for shooter. |
-| `shot_x` | Float64 |  |
-| `shot_y` | Float64 |  |
-| `dist_ft` | Float64 |  |
-| `shot_zone` | String |  |
+| `shot_x` | Float64 | Lateral offset of the shot from the basket, in feet, along the court's width axis; the NCAA shot-map y coordinate swapped into place at ingestion. |
+| `shot_y` | Float64 | Distance of the shot up-court from the basket, in feet; the NCAA shot-map x coordinate swapped into place at ingestion. |
+| `dist_ft` | Float64 | Euclidean distance of the shot from the basket, in feet. |
+| `shot_zone` | String | Shot zone classified from the shot's distance and location: one of "rim" (under the rim radius), "paint", "mid", "corner3" or "abovebreak3". |
 | `shot_type` | String | Shot type label (e.g. 'Jump Shot', 'Layup'). |
-| `made` | Boolean |  |
-| `point_value` | Int64 |  |
+| `made` | Boolean | Whether the shot was made (true) or missed (false). It is derived from the parsed shot event's pts field, which is a made flag (1 or 0) rather than a point value. |
+| `point_value` | Int64 | Point value of the attempt, 2 or 3, inferred from the shot's geometry: 3 at or beyond the season's three-point arc radius or inside the corner band, otherwise 2. |
 | `period` | Int64 | Period of the game (1-4 quarters; 5+ for OT). |
-| `sec_left` | Float64 |  |
-| `source` | String |  |
+| `sec_left` | Float64 | Seconds remaining in the current period when the shot was taken, derived from the elapsed game minute and the era's period schedule (halves or quarters); null when the game-clock minute is missing, invalid or negative. |
+| `source` | String | Provider the shot row came from; always "ncaa" for rows built from NCAA HTML shot-map events. |
 
 **Example**
 

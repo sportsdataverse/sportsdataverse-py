@@ -290,14 +290,14 @@ A polars (or pandas) `DataFrame`, one row per game.
 |---|---|---|
 | `id` | String | ID of the player in the 'name' column. |
 | `category` | String | Broader category of player positions |
-| `date` | String |  |
+| `date` | String | Scheduled calendar date of the game, as a string returned by the NFL Shield API. |
 | `time` | String | Time at start of play provided in string format as minutes:seconds remaining in the quarter. |
 | `gameType` | String |  |
 | `international` | Boolean | Boolean flag indicating whether this game is designated as an international (outside the United States) game. |
 | `neutralSite` | Boolean |  |
 | `season` | Int64 | 4 digit number indicating to which season(s) the specified timeframe belongs to. |
 | `seasonType` | String | Phase of the season in which this game takes place (e.g., 'REG', 'POST', 'PRE'). |
-| `status` | String |  |
+| `status` | String | Game status label as returned by api.nfl.com (e.g., "SCHEDULED"). |
 | `week` | Int64 | Season week. |
 | `weekType` | String | Classification of the week type within the season (e.g., 'REG', 'WC', 'DIV', 'CONF', 'SB'). |
 | `externalIds` | List | Serialized list of external system identifiers (e.g., partner IDs, league IDs) mapped to this game. |
