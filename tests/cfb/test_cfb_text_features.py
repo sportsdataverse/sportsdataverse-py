@@ -556,11 +556,20 @@ def test_penalty_accepted_counts_a_foul_repeated_on_two_plain_rows_once():
     )
     uns = "PENALTY Illini UNS: Unsportsmanlike Conduct (#83 K.Feagin) 5 yards from Illini11 to Illini06. NO PLAY"
     assert _accepted([(True, False, False, uns), (True, False, False, kick)]) == [False, True]
+    run = [(True, False, False, play), (True, False, False, alone), (True, False, False, "\r\n" + alone)]
+    assert _accepted(run) == [False, False, True]
+    # a row with another foul too is never dropped, and a row that doesn't count repeats nothing
+    both = play + " PENALTY USF Holding (#1 A.Bell) 10 yards from USF36 to USF26"
+    assert _accepted([(True, False, False, both), (True, False, False, "PENALTY" + both.rsplit("PENALTY", 1)[1])]) == [
+        True,
+        True,
+    ]
+    assert _accepted([(True, False, False, play), (True, True, False, alone + " declined")]) == [True, False]
     # two fouls on consecutive rows are two penalties (2026, 401860918686 / ...690)
     uns = "PENALTY COLO UNS: Unsportsmanlike Conduct (#11 D.Robinson) 15 yards from FRES14 to FRES29. NO PLAY"
     start = "PENALTY COLO False Start (#73 B.Hales) 5 yards from FRES29 to FRES34. NO PLAY"
     assert _accepted([(True, False, False, uns), (True, False, False, start)]) == [True, True]
-    # a whole play filed twice (2025, 401752679104875201 / ...203) is the doubled-plays rule's
+    # a whole play filed twice with other words (2025, 401752679104875201 / ...203) is not this rule's to drop
     filed = (
         "(12:47) Shotgun Berlowitz,Blaze pass intercepted by at CSU12 PENALTY CSU Pass Interference "
         "(Tucker,Canii) 10 yards from CSU29 to CSU19, 1ST DOWN. NO PLAY."
@@ -580,6 +589,18 @@ def test_penalty_accepted_drops_a_foul_only_an_overturned_calls_note_names():
         " CALL OVERTURNED. (Original Play: (02:14) No Huddle-Shotgun #1 E.Colson Jr. pass incomplete "
         "short left to #3 J.Smith thrown to UTEP47 broken up by #20 D.Jones PENALTY)"
     )
+    # the review's label is no foul (2025, 401762860224), and 2021 wrote the note in capitals (401282224101948405)
+    label = (
+        'The previous play is under automatic review - "Penalty enforcement". CALL OVERTURNED. (Original Play: (06:12) '
+        "Shotgun #10 C.Johnson pass incomplete short right thrown to SU22 PENALTY TOL Targeting 15 yards from SU22 to SU37)"
+    )
+    capitals = "T.Chambers for 68 yards. (OVERTURNED PLAY: pass complete PENALTY FIU Illegal Forward Pass 5 yards)."
+    assert _accepted([(True, False, False, label), (True, False, False, capitals)]) == [False, False]
+    # a foul the text names after the note is the ruling's own (2023, 401531386104897606)
+    after = "(OVERTURNED PLAY:). PENALTY UAB Pass Interference on MCWILLIAMS, Mac enforced 15 yards to the UAB19"
+    assert _accepted([(True, False, False, after)]) == [True]
+    kick = "(Original Play: pass complete (#8 A.B)) PENALTY UTSA Holding 10 yards from USF21 to USF31"
+    assert _accepted([(True, False, False, kick)]) == [True]
     ruled = "PENALTY UTEP Holding 8 yards from UTEP17 to UTEP09. NO PLAY. CALL OVERTURNED. (Original Play: PENALTY UTEP Holding)"
     assert _accepted([(True, False, False, note), (True, False, False, ruled)]) == [False, True]
 
