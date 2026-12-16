@@ -42,6 +42,16 @@ def pin() -> dict:
     return cards.load_pin()
 
 
+@pytest.fixture(autouse=True)
+def _never_write_the_real_pin(monkeypatch):
+    """A test that reaches a re-pin (a guard regression included) must not rewrite the committed pin."""
+
+    def refuse(pin, path=None):
+        raise AssertionError("a test tried to write tools/cfb_release_cards.pin.json")
+
+    monkeypatch.setattr(cards, "write_pin", refuse)
+
+
 def _bundle(tmp_path: Path, *stems: str) -> Path:
     """Copy the real bundle files of ``stems`` (booster, card, gate record) into a temp model dir."""
     out = tmp_path / "models"
@@ -124,7 +134,10 @@ def test_a_bool_turned_int_is_a_content_change(tmp_path, pin):
     bundle = _bundle(tmp_path, "ep_model")
     assert _read_card(bundle, "ep_model")["in_sample"] is True
     _edit_card(bundle, "ep_model", in_sample=1)
-    assert _row(cards.compare(pin, bundle), "ep_model").problems == ["release card differs in in_sample"]
+    assert _row(cards.compare(pin, bundle), "ep_model").problems == [
+        "release card differs in in_sample",
+        "card SHAPE differs from the release's (cfbfastR reads the release's): $.in_sample: bool -> number",
+    ]
 
 
 def test_reordered_features_fail_against_the_manifest(tmp_path, pin):
@@ -441,3 +454,349 @@ def test_upload_dry_run_uploads_nothing(tmp_path, capsys):
     out = capsys.readouterr().out
     assert "would upload sportsdataverse/cfb/models/qbr_model.card.json" in out
     assert "dry run: nothing uploaded" in out
+
+
+# ---- the card shape guard ------------------------------------------------------------------------
+# 2026-12-15: the refit wp_ot_reach card (drive-model coef 3 x 8) went up over the 3 x 7 one and every
+# card-downloading cfbfastR failed on overtime games. The pre-refit card is the real one from sdv-py
+# history (tests/fixtures/cfb_release_cards/README.md); the bundle holds the refit card.
+
+_PRE_REFIT = ROOT / "tests" / "fixtures" / "cfb_release_cards" / "wp_ot_reach.card.pre_refit.json"
+_OT = "wp_ot_reach.card.json"
+_COEF = "$.overtime.drive_model.coef: array[3x7] of number -> array[3x8] of number"
+_REASON = "wp_ot_reach: cfbfastR 9.9.9 reads the 3x8 drive-model coef (cfbfastR#248)"
+
+
+def _pre_refit() -> dict:
+    return json.loads(_PRE_REFIT.read_text(encoding="utf-8"))
+
+
+def _perturb(node):
+    """``node`` with every number moved and every string edited: same shape, other values."""
+    if isinstance(node, dict):
+        return {k: _perturb(v) for k, v in node.items()}
+    if isinstance(node, list):
+        return [_perturb(v) for v in node]
+    if isinstance(node, bool) or node is None:
+        return node
+    if isinstance(node, (int, float)):
+        return node * 1.5 + 1
+    return node + " (edited)"
+
+
+def _release_serving(tmp_path: Path, card_bytes: bytes | None, *, listed: bool = True, served: bool = True):
+    """A fake release in step with the whole bundle except the wp_ot_reach card it serves.
+
+    ``card_bytes`` ``None`` leaves the card off the release (MANIFEST and assets); ``listed`` /
+    ``served`` drop it from the MANIFEST or from the served assets alone. Downloads skip a pattern that
+    matches no asset, as ``gh`` does. Uploads land on the fake release, so a publish can be re-verified
+    and re-pinned. Returns ``(manifest, digests, files, runner, calls)``.
+    """
+    manifest, digests, files, runner, calls = _fake_release(tmp_path, tuple(cards.bundle_stems()))
+    real = _manifest(cards.load_pin())["assets"]
+    for name, entry in manifest["assets"].items():  # what the MANIFEST derives from each booster
+        if name.endswith(".ubj"):
+            entry.update({k: v for k, v in real[name].items() if k not in ("sha256", "bytes")})
+    if card_bytes is None:
+        del manifest["assets"][_OT], digests[_OT], files[_OT]
+    else:
+        files[_OT] = card_bytes
+        manifest["assets"][_OT] = {"sha256": cards.sha256_bytes(card_bytes), "bytes": len(card_bytes)}
+        digests[_OT] = cards.sha256_bytes(card_bytes)
+        if not listed:
+            del manifest["assets"][_OT]
+        if not served:
+            del digests[_OT], files[_OT]
+
+    def run(args):
+        if args[:2] == ["release", "download"]:
+            pats = [args[i + 1] for i, a in enumerate(args) if a == "-p"]
+            hits = [n for n in pats if n in files or n == "MANIFEST.json"]
+            if not hits:
+                raise RuntimeError("no assets match the file pattern")
+            return runner(
+                [a for i, a in enumerate(args) if not (a == "-p" or (i and args[i - 1] == "-p"))]
+                + [x for n in hits for x in ("-p", n)]
+            )
+        if args[:2] != ["release", "upload"]:
+            return runner(args)
+        calls.append(args)
+        path = Path(args[3])
+        data = path.read_bytes()
+        if path.name == "MANIFEST.json":
+            manifest.clear()
+            manifest.update(json.loads(data))
+        else:
+            files[path.name] = data
+        digests[path.name] = cards.sha256_bytes(data)
+        return ""
+
+    return manifest, digests, files, run, calls
+
+
+def _uploads(calls) -> list[str]:
+    return [Path(a[3]).name for a in calls if a[:2] == ["release", "upload"]]
+
+
+DOC_ONLY = sorted(cards.DOC_ONLY_PATHS)
+_DRIVE_MODEL_CHANGE = [
+    _COEF,
+    "$.overtime.drive_model.features: array[7] of string -> array[8] of string",
+    "$.overtime.drive_model.spread_column: absent -> object{fit, fit_date, training_rows}",
+]
+
+
+def test_the_refit_card_is_a_shape_change_named_path_by_path():
+    """Past the doc-only paths, the refit changed exactly the drive model: its 3 x 7 -> 3 x 8 coef, the
+    coef's column names and the record of the new column's fit. Reshaped paths come first (then removed,
+    then added), and a matrix that gained a column is one line, not one per row."""
+    assert cards.shape_changes(_pre_refit(), _read_card(cards.BUNDLE_DIR, "wp_ot_reach")) == _DRIVE_MODEL_CHANGE
+
+
+def test_the_refit_differs_only_on_doc_only_paths_and_the_drive_model(monkeypatch):
+    """Without the skip list, every other path the refit changed lies under a doc-only path."""
+    monkeypatch.setattr(cards, "DOC_ONLY_PATHS", frozenset())
+    raw = cards.shape_changes(_pre_refit(), _read_card(cards.BUNDLE_DIR, "wp_ot_reach"))
+    paths = [ln.split(": ", 1)[0] for ln in raw]
+    doc = [p for p in paths if any(p == d or p.startswith((f"{d}.", f"{d}[")) for d in DOC_ONLY)]
+    assert doc, raw  # the refit did touch doc-only paths (caveats, holdout_metrics, the logloss grid, ...)
+    assert [ln for ln in raw if ln.split(": ", 1)[0] not in doc] == _DRIVE_MODEL_CHANGE
+
+
+def _with_doc_only_from(card: dict, donor: dict) -> dict:
+    """``card`` with every doc-only path replaced by ``donor``'s (dropped where ``donor`` has none)."""
+    out = copy.deepcopy(card)
+    for path in DOC_ONLY:
+        keys = path.removeprefix("$.").split(".")
+        src, dst = donor, out
+        for k in keys[:-1]:
+            src, dst = (src or {}).get(k), dst.setdefault(k, {})
+        if isinstance(src, dict) and keys[-1] in src:
+            dst[keys[-1]] = copy.deepcopy(src[keys[-1]])
+        else:
+            dst.pop(keys[-1], None)
+    return out
+
+
+def test_a_doc_only_difference_passes(tmp_path, capsys):
+    """The release serves the refit card with the pre-refit card's doc-only fields: only those differ in
+    shape, so the bundle's card may go up."""
+    bundle = _read_card(cards.BUNDLE_DIR, "wp_ot_reach")
+    served = _with_doc_only_from(bundle, _pre_refit())
+    assert served != bundle and cards.shape_changes(served, bundle) == []
+    *_, run, calls = _release_serving(tmp_path, json.dumps(served, indent=2).encode())
+    assert cards.main(["upload"], runner=run) == 0
+    out = capsys.readouterr().out
+    assert f"would upload sportsdataverse/cfb/models/{_OT}" in out and "REFUSED" not in out
+
+
+def test_the_coef_change_is_refused_even_when_every_doc_only_path_matches(tmp_path, capsys):
+    served = _with_doc_only_from(_pre_refit(), _read_card(cards.BUNDLE_DIR, "wp_ot_reach"))
+    assert cards.shape_changes(served, _read_card(cards.BUNDLE_DIR, "wp_ot_reach")) == _DRIVE_MODEL_CHANGE
+    *_, run, calls = _release_serving(tmp_path, json.dumps(served, indent=2).encode())
+    assert cards.main(["upload", "--publish"], runner=run) == 1
+    assert _uploads(calls) == []
+    assert _COEF in capsys.readouterr().out
+
+
+def test_the_doc_only_list_is_short_and_current(monkeypatch):
+    """Every skipped path is one a bundled card carries (no stale entries), and the list stays short."""
+    assert len(cards.DOC_ONLY_PATHS) <= 6
+    monkeypatch.setattr(cards, "DOC_ONLY_PATHS", frozenset())
+    seen = set()
+    for path in sorted(cards.BUNDLE_DIR.glob("*.card.json")):
+        seen |= set(cards.card_shape(json.loads(path.read_text(encoding="utf-8"))))
+    assert set(DOC_ONLY) <= seen, set(DOC_ONLY) - seen
+
+
+def test_values_alone_are_not_a_shape_change():
+    old = _pre_refit()
+    assert cards.shape_changes(old, _perturb(old)) == []
+    assert cards.shape_changes(old, json.loads(json.dumps(old, indent=4))) == []
+
+
+def test_shape_kinds():
+    assert cards.shape_changes({"x": 1}, {"x": 1.5}) == []  # one JSON number type; R reads both as numeric
+    assert cards.shape_changes({"x": 1}, {"x": True}) == ["$.x: number -> bool"]
+    assert cards.shape_changes({"x": None}, {"x": 0}) == ["$.x: null -> number"]
+    assert cards.shape_changes({"x": "a"}, {"x": ["a"]}) == ["$.x: string -> array[1] of string"]
+    assert cards.shape_changes({"m": [[1, 2], [3, 4]]}, {"m": [[1, 2, 3], [4, 5, 6]]}) == [
+        "$.m: array[2x2] of number -> array[2x3] of number"
+    ]
+    assert cards.shape_changes({"m": [[1], [2, 3]]}, {"m": [[1], [2]]}) == [
+        "$.m: array[2] of array[1]/array[2] -> array[2x1] of number"
+    ]
+    # dimensions must hold across every slab, not just the first
+    assert cards._kind([[[1, 2], [3, 4]], [[5], [6]]]) == "array[2x2]"
+    assert cards._kind([[[1, 2], [3, 4]], [[5, 6], [7, 8]]]) == "array[2x2x2]"
+    assert cards._kind([[], []]) == "array[2x0]" and cards._kind([]) == "array[0]"
+    # a key that is not an identifier is quoted, so "a.b" and a nested a -> b never collide
+    assert cards.shape_changes({"a.b": 1}, {"a": {"b": 1}}) == [
+        '$["a.b"]: number -> absent',
+        "$.a: absent -> object{b}",
+    ]
+
+
+def test_upload_refuses_the_refit_card_over_the_pre_refit_one(tmp_path, capsys):
+    """The 2026-12-15 incident, as a dry run and with --publish: refused, exit 1, nothing uploaded."""
+    for argv in (["upload"], ["upload", "--publish"]):
+        *_, run, calls = _release_serving(tmp_path, _PRE_REFIT.read_bytes())
+        assert cards.main(argv, runner=run) == 1, argv
+        assert _uploads(calls) == []
+        out = capsys.readouterr().out
+        assert f"REFUSED {_OT}: card shape changed vs the release" in out
+        assert _COEF in out
+        assert "ship a cfbfastR that reads the new shape first" in out
+
+
+def test_upload_allows_a_value_only_change(tmp_path, capsys):
+    """The release serves the bundle's card with other values: same shape, so the card may go up."""
+    other = json.dumps(_perturb(_read_card(cards.BUNDLE_DIR, "wp_ot_reach")), indent=2).encode()
+    *_, run, calls = _release_serving(tmp_path, other)
+    assert cards.main(["upload"], runner=run) == 0
+    out = capsys.readouterr().out
+    assert f"would upload sportsdataverse/cfb/models/{_OT}" in out and "REFUSED" not in out
+    assert _uploads(calls) == []
+
+
+def test_a_new_card_has_no_shape_to_keep(tmp_path, capsys, monkeypatch):
+    *_, run, _ = _release_serving(tmp_path, None)
+    monkeypatch.setattr(cards, "_pin_cards", lambda pin: {})  # on neither the release nor the pin
+    assert cards.main(["upload"], runner=run) == 0
+    out = capsys.readouterr().out
+    assert f"new card {_OT}" in out and f"would upload sportsdataverse/cfb/models/{_OT}" in out
+
+
+@pytest.mark.parametrize("override", [None, _REASON])
+def test_an_unreadable_release_card_fails_closed(tmp_path, capsys, override):
+    *_, run, calls = _release_serving(tmp_path, _PRE_REFIT.read_bytes())
+
+    def broken(args):
+        if args[:2] == ["release", "download"] and _OT in args:
+            raise RuntimeError("HTTP 502")
+        return run(args)
+
+    argv = ["upload", "--publish"] + (["--allow-card-shape-change", override] if override else [])
+    assert cards.main(argv, runner=broken) == 1
+    assert _uploads(calls) == []
+    assert f"REFUSED {_OT}: could not read the card the release serves" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("reason", ["", "   ", "wp_ot_reach: cfbfastR#248 reads it", "wp_ot_reach: sdv-py 1.0.0"])
+def test_the_override_must_name_a_cfbfastr_version(tmp_path, capsys, reason):
+    *_, run, calls = _release_serving(tmp_path, _PRE_REFIT.read_bytes())
+    assert cards.main(["upload", "--publish", "--allow-card-shape-change", reason], runner=run) == 1
+    assert _uploads(calls) == []
+    assert "needs a reason naming the released cfbfastR version" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("reason", ["cfbfastR 9.9.9 reads the 3x8 coef", "wp_ot_reach_v2: cfbfastR 9.9.9"])
+def test_the_override_must_name_every_changed_card(tmp_path, capsys, reason):
+    """One reason must not wave through a second, unintended shape change in another card."""
+    *_, run, calls = _release_serving(tmp_path, _PRE_REFIT.read_bytes())
+    assert cards.main(["upload", "--publish", "--allow-card-shape-change", reason], runner=run) == 1
+    assert _uploads(calls) == []
+    assert f"(not named: {_OT})" in capsys.readouterr().out
+
+
+def test_a_half_finished_publish_still_refuses(tmp_path, capsys, monkeypatch, pin):
+    """The new card already served (a publish died before its MANIFEST upload), the pin still old."""
+    manifest, *_, run, calls = _release_serving(tmp_path, (cards.BUNDLE_DIR / _OT).read_bytes())
+    manifest["assets"][_OT]["sha256"] = "0" * 64  # the MANIFEST still records the old card
+    old = copy.deepcopy(pin)
+    old["assets"][_OT]["content"] = _pre_refit()
+    monkeypatch.setattr(cards, "load_pin", lambda path=None: old)
+    assert cards.main(["upload"], runner=run) == 1
+    out = capsys.readouterr().out
+    assert f"REFUSED {_OT}: card shape changed vs the pinned release card" in out and _COEF in out
+
+
+def test_the_override_publishes_with_a_loud_warning_and_records_the_reason(tmp_path, capsys, monkeypatch):
+    manifest, *_, run, calls = _release_serving(tmp_path, _PRE_REFIT.read_bytes())
+    monkeypatch.setattr(cards, "_bundle_dirty", lambda bundle_dir=None: "")
+    pinned: list = []
+    monkeypatch.setattr(cards, "write_pin", lambda pin, path=None: pinned.append(pin))  # never the real pin
+    reason = _REASON
+    assert cards.main(["upload", "--publish", "--allow-card-shape-change", reason], runner=run) == 0
+    err = capsys.readouterr().err
+    assert "WARNING: PUBLISHING a card SHAPE CHANGE" in err
+    assert "Ship a cfbfastR release that reads the new shape FIRST (the reason names cfbfastR 9.9.9)" in err
+    assert reason in err
+    assert _COEF in err
+    assert _uploads(calls)[:2] == [_OT, "MANIFEST.json"]
+    assert f"Card shape changed ({_OT}), allowed: {reason}" in manifest["notes"][0]
+    assert pinned and pinned[0]["assets"][_OT]["content"] == _read_card(cards.BUNDLE_DIR, "wp_ot_reach")
+
+
+def test_check_flags_a_card_whose_shape_differs_from_the_release(pin):
+    pin = copy.deepcopy(pin)
+    pin["assets"][_OT]["content"] = _pre_refit()
+    problems = _row(cards.compare(pin), "wp_ot_reach").problems
+    shape = [p for p in problems if p.startswith("card SHAPE differs")]
+    assert len(shape) == 1 and _COEF in shape[0], problems
+
+
+def test_check_does_not_flag_a_value_only_difference(pin):
+    pin = copy.deepcopy(pin)
+    pin["assets"][_OT]["content"] = _perturb(pin["assets"][_OT]["content"])
+    problems = _row(cards.compare(pin), "wp_ot_reach").problems
+    assert problems and not any("SHAPE" in p for p in problems), problems
+
+
+def test_snapshot_reports_a_card_whose_shape_moved_on_the_release(pin):
+    old = copy.deepcopy(pin)
+    old["assets"][_OT]["content"] = _pre_refit()
+    moved = cards.pin_shape_changes(old, pin)
+    assert len(moved) == 1 and moved[0].startswith(f"{_OT}: card shape changed vs the last pin"), moved
+    assert _COEF in moved[0]
+    assert cards.pin_shape_changes(pin, pin) == []
+    dropped = copy.deepcopy(pin)
+    del dropped["assets"][_OT]
+    assert cards.pin_shape_changes(pin, dropped) == [
+        f"{_OT}: card removed from the release (cfbfastR reading it breaks)"
+    ]
+
+
+def test_a_served_card_the_manifest_omits_is_still_compared(tmp_path, capsys):
+    *_, run, calls = _release_serving(tmp_path, _PRE_REFIT.read_bytes(), listed=False)
+    assert cards.main(["upload"], runner=run) == 1
+    assert f"REFUSED {_OT}: card shape changed vs the release" in capsys.readouterr().out
+
+
+def test_a_listed_card_github_no_longer_serves_is_compared_with_the_pin(tmp_path, capsys, monkeypatch, pin):
+    """A --clobber upload that died after deleting the old asset: the pin holds the last served card."""
+    *_, run, calls = _release_serving(tmp_path, _PRE_REFIT.read_bytes(), served=False)
+    old = copy.deepcopy(pin)
+    old["assets"][_OT]["content"] = _pre_refit()
+    monkeypatch.setattr(cards, "load_pin", lambda path=None: old)
+    assert cards.main(["upload"], runner=run) == 1
+    assert f"REFUSED {_OT}: card shape changed vs the pinned release card" in capsys.readouterr().out
+    monkeypatch.setattr(cards, "_pin_cards", lambda pin: {})  # and with no pinned copy it fails closed
+    assert cards.main(["upload"], runner=run) == 1
+    assert f"REFUSED {_OT}: the MANIFEST lists it but the release does not serve it" in capsys.readouterr().out
+
+
+def test_an_asset_gh_skips_fails_closed_for_that_card(tmp_path, capsys):
+    """The digest says served, but the download brings nothing (gh skips a pattern that matches nothing)."""
+    manifest, _, files, run, calls = _release_serving(tmp_path, _PRE_REFIT.read_bytes())
+    manifest["assets"]["qbr_model.card.json"]["sha256"] = "0" * 64  # a second planned card, served intact
+    del files[_OT]
+    assert cards.main(["upload", "--allow-card-shape-change", _REASON], runner=run) == 1
+    out = capsys.readouterr().out
+    assert f"REFUSED {_OT}: could not read the card the release serves to compare its shape (FileNotFoundError" in out
+    assert "REFUSED qbr_model.card.json" not in out  # the card that did arrive is judged on its own
+
+
+@pytest.mark.parametrize(
+    ("reason", "ok"),
+    [
+        ("wp_ot_reach: cfbfastR 9.9.9", True),
+        ("wp_ot_reach: cfbfastR v9.9.9", True),
+        ("wp_ot_reach: cfbfastR version 9.9.9", True),
+        ("wp_ot_reach: CFBFASTR 9.9.9.1", True),
+        ("wp_ot_reach: sdv-py 9.9.9", False),
+        ("wp_ot_reach: cfbfastR X.Y.Z", False),
+    ],
+)
+def test_the_cfbfastr_version_pattern(reason, ok):
+    assert bool(cards._CFBFASTR_VERSION.search(reason)) is ok

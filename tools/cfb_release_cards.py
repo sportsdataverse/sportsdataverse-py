@@ -41,6 +41,26 @@ uploads MANIFEST.json last (saved first to a file it names, so a failed upload c
 hand), stamps the timestamp sidecars, re-verifies the release and re-pins. Uploading changes a public release: only the owner runs
 ``--publish``, as the last step of a CFB model publish (``docs/docs/architecture/model-lineage.md``,
 "Publishing a CFB model").
+
+Card shape guard. cfbfastR builds its inputs from a card's structure, and every cfbfastR that
+downloads cards reads the release's card, so a card whose *shape* changes breaks the released
+cfbfastR (2026-12-15: a ``wp_ot_reach`` card whose drive-model ``coef`` went from 3 x 7 to 3 x 8 made
+every card-downloading cfbfastR fail on overtime games with "non-conformable arguments"). A card's
+shape is its key sets at every level, every array's dimensions and every value's type (``number``,
+``string``, ``bool``, ``null``); numeric and string values are not part of it, nor are the few
+documentation-only paths in :data:`DOC_ONLY_PATHS` that no cfbfastR code reads. ``upload`` downloads
+the card the release serves for every card it would replace and refuses (exit 1, dry run included)
+any shape change, naming the card, the changed paths and the old and new shape. Each card is also
+compared with the pinned release card, so a publish that died after its card upload still refuses
+on a re-run; a card the MANIFEST lists but GitHub no longer serves is compared with the pin alone. A
+card on neither the release nor the pin is new and passes; any other card whose old shape cannot
+be read refuses (fail closed). ``--allow-card-shape-change REASON`` lets a shape change
+through, with a loud warning, only when REASON names every changed card and the released cfbfastR
+version that reads the new shape ("wp_ot_reach: cfbfastR X.Y.Z reads ..."); the reason is recorded
+in the MANIFEST note. ``check`` (and ``check --live``) flags a card whose shape differs from the
+release's, and ``snapshot`` reports cards whose shape moved on (or that left) the release since the
+last pin. The guard covers this tool only: cfbfastR-cfb-data's ``cfb_model_publish`` uploads a
+trainer's card without it.
 """
 
 from __future__ import annotations
@@ -48,6 +68,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
 import sys
 import tempfile
 import time
@@ -85,6 +106,178 @@ def sha256_bytes(data: bytes) -> str:
 def canonical_sha256(obj: Any) -> str:
     """sha256 of ``obj`` as sorted-key, compact JSON: equal for equal content whatever the layout."""
     return sha256_bytes(json.dumps(obj, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8"))
+
+
+# ---- card shape: what cfbfastR's parser depends on ----------------------------------------------
+
+_KEY = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
+#: Changed paths printed per card before the rest are counted.
+_SHAPE_LINES = 20
+#: Documentation-only card paths, left out of a card's shape (with everything under them): no
+#: cfbfastR R code reads them (checked with ``git grep`` over cfbfastR's ``R/`` on 2026-12-16), and
+#: they change on routine refits. Keep this short; every other path must keep its shape. A path
+#: added here must first be checked against cfbfastR's ``R/`` again.
+DOC_ONLY_PATHS = frozenset(
+    {
+        "$.caveats",  # prose list (wp_ot_reach)
+        "$.holdout_metrics",  # evaluation numbers (wp_ot_reach); cfbfastR reports none of them
+        "$.overtime.live_bound_train_logloss",  # the grid the live bound was chosen on (wp_ot_reach)
+        "$.overtime.impossible_states",  # prose describing the rule (wp_ot_reach)
+    }
+)
+
+
+def _kind(node: Any) -> str:
+    """The shape of one JSON node: ``object``, ``array[d1xd2...]``, ``string``, ``number``, ``bool`` or ``null``.
+
+    An array's dimensions run down while every element is an array of the same dimensions, so a
+    3 x 7 coefficient matrix is ``array[3x7]`` and a ragged one stops at the ragged level. ``int`` and
+    ``float`` are both ``number``: JSON does not tell them apart and R reads both as numeric.
+    """
+    if isinstance(node, dict):
+        return "object"
+    if isinstance(node, list):
+        return f"array[{'x'.join(map(str, _dims(node)))}]"
+    if isinstance(node, bool):
+        return "bool"
+    if isinstance(node, (int, float)):
+        return "number"
+    if isinstance(node, str):
+        return "string"
+    if node is None:
+        return "null"
+    return type(node).__name__
+
+
+def _dims(node: list[Any]) -> list[int]:
+    """``node``'s length, then the leading dimensions every element shares when all of them are arrays."""
+    if not node or not all(isinstance(x, list) for x in node):
+        return [len(node)]
+    common = _dims(node[0])
+    for x in node[1:]:
+        d = _dims(x)
+        k = 0
+        while k < min(len(common), len(d)) and common[k] == d[k]:
+            k += 1
+        common = common[:k]
+    return [len(node), *common]
+
+
+def _child(path: str, key: str) -> str:
+    return f"{path}.{key}" if _KEY.fullmatch(key) else f"{path}[{json.dumps(key, ensure_ascii=False)}]"
+
+
+def card_shape(card: Any, path: str = "$") -> dict[str, str]:
+    """Flatten ``card`` into ``{path: kind}`` for every node: its key sets, array dimensions and value types.
+
+    Numeric (and string) values are left out, so two cards share a shape when a refit changed only
+    numbers. Paths look like ``$.overtime.drive_model.coef[0]``; a key that is not an identifier is
+    quoted (``$.corrects["wp_spread.ubj"]``). :data:`DOC_ONLY_PATHS` and everything under them are
+    left out entirely, so adding, dropping or reshaping one is no shape change.
+
+    Args:
+        card: Parsed card JSON (any JSON node).
+        path: The path of ``card`` itself.
+
+    Returns:
+        Every node's path mapped to its :func:`_kind`.
+    """
+    if path in DOC_ONLY_PATHS:
+        return {}
+    out = {path: _kind(card)}
+    if isinstance(card, dict):
+        for key, value in card.items():
+            out.update(card_shape(value, _child(path, str(key))))
+    elif isinstance(card, list):
+        for i, value in enumerate(card):
+            out.update(card_shape(value, f"{path}[{i}]"))
+    return out
+
+
+def _describe(shape: dict[str, str], path: str) -> str:
+    """``path``'s kind for a message: ``absent``, an object's keys, or an array's dimensions and element kinds."""
+    kind = shape.get(path)
+    if kind is None:
+        return "absent"
+    if kind == "object":
+        keys = [p for p in shape if p.startswith((f"{path}.", f"{path}[")) and _parent(p) == path]
+        names = [k[len(path) :].lstrip(".") for k in keys]
+        shown = ", ".join(names[:8]) + (f", +{len(names) - 8} more" if len(names) > 8 else "")
+        return f"object{{{shown}}}"
+    if kind.startswith("array["):
+        leaf = path + "[0]" * kind.count("x")
+        elems = sorted({v for p, v in shape.items() if _parent(p) == leaf}) if f"{leaf}[0]" in shape else []
+        return kind + (f" of {'/'.join(elems)}" if elems else "")
+    return kind
+
+
+def _parent(path: str) -> str:
+    """The parent path of ``path`` (``$`` for a top-level key)."""
+    in_key, escaped, cut = False, False, 0
+    for i, ch in enumerate(path):
+        if in_key:
+            if escaped:
+                escaped = False
+            elif ch == "\\":
+                escaped = True
+            elif ch == '"':
+                in_key = False
+        elif ch == '"':
+            in_key = True
+        elif ch in ".[" and i:
+            cut = i
+    return path[:cut]
+
+
+def shape_changes(old: Any, new: Any) -> list[str]:
+    """How ``new``'s shape differs from ``old``'s, one ``path: old -> new`` line per change.
+
+    A change below a path that itself changed is left out (a matrix that gained a column is one
+    line, not one per row). Values are ignored: a refit that moves only numbers has no shape change.
+
+    Args:
+        old: The card as cfbfastR reads it now (the release's).
+        new: The card about to replace it.
+
+    Returns:
+        The changed paths, reshaped or retyped first, then removed, then added (each in path order);
+        empty when the shapes agree.
+    """
+    a, b = card_shape(old), card_shape(new)
+    changed = {p for p in set(a) | set(b) if a.get(p) != b.get(p)}
+
+    def under_a_change(p: str) -> bool:
+        while p := _parent(p):
+            if p in changed:
+                return True
+        return False
+
+    # Reshaped and retyped paths first, then removed ones (both break a parser), then added ones.
+    top = sorted(
+        (p for p in changed if not under_a_change(p)), key=lambda p: (0 if p in a and p in b else 1 if p in a else 2, p)
+    )
+    return [f"{p}: {_describe(a, p)} -> {_describe(b, p)}" for p in top]
+
+
+def _capped(lines: list[str]) -> list[str]:
+    """The first :data:`_SHAPE_LINES` of ``lines``, then a count of the rest."""
+    extra = len(lines) - _SHAPE_LINES
+    return lines[:_SHAPE_LINES] + ([f"... and {extra} more"] if extra > 0 else [])
+
+
+def format_shape_changes(name: str, lines: list[str], against: str = "the release") -> str:
+    """A refusal naming the card, what it was compared with, and its changed paths.
+
+    Args:
+        name: The card's asset name (``wp_ot_reach.card.json``).
+        lines: :func:`shape_changes`' output (the first :data:`_SHAPE_LINES` are shown).
+        against: What the old shape came from.
+
+    Returns:
+        A multi-line message: the card and baseline on the first line, one changed path per line after.
+    """
+    head = f"{name}: card shape changed vs {against} (cfbfastR parses the old shape):"
+    return head + "\n    " + "\n    ".join(_capped(lines))
 
 
 def bundle_stems(bundle_dir: Path = BUNDLE_DIR) -> list[str]:
@@ -152,6 +345,12 @@ def _compare_card(row: Row, rel_card: dict[str, Any] | None, path: Path) -> None
         keys = sorted(k for k in set(card) | set(rel) if canonical_sha256(card.get(k)) != canonical_sha256(rel.get(k)))
         row.card = f"differs: {', '.join(keys)}"
         row.problems.append(f"release card differs in {', '.join(keys)}")
+        shape = shape_changes(rel, card)
+        if shape:
+            row.card += " (SHAPE CHANGE)"
+            row.problems.append(
+                "card SHAPE differs from the release's (cfbfastR reads the release's): " + "; ".join(_capped(shape))
+            )
     else:
         row.card = (
             "equal" if rel_card["sha256"] == sha256_bytes(path.read_bytes()) else "equal (bytes differ: layout only)"
@@ -360,6 +559,34 @@ def _refuse_or_warn(bad: list[str], strict: set[str], tag: str, *, warned: bool 
     bad.clear()
 
 
+def pin_shape_changes(old: dict[str, Any], new: dict[str, Any]) -> list[str]:
+    """The cards whose shape differs between two pins (``snapshot`` reports the release moving under cfbfastR).
+
+    Args:
+        old: The pin as committed.
+        new: The pin just read from the release.
+
+    Returns:
+        One message per card whose shape changed (:func:`format_shape_changes`) or that the release
+        no longer carries.
+    """
+    before, after = _pin_cards(old), _pin_cards(new)
+    out = [
+        f"{name}: card removed from the release (cfbfastR reading it breaks)"
+        for name in sorted(set(before) - set(after))
+    ]
+    for name in sorted(set(before) & set(after)):
+        lines = shape_changes(before[name], after[name])
+        if lines:
+            out.append(format_shape_changes(name, lines, "the last pin"))
+    return out
+
+
+def _pin_cards(pin: dict[str, Any]) -> dict[str, Any]:
+    """``{card asset name: card content}`` for every card a pin carries."""
+    return {n: e["content"] for n, e in pin.get("assets", {}).items() if n.endswith(".card.json") and "content" in e}
+
+
 def write_pin(pin: dict[str, Any], path: Path = PIN_PATH) -> None:
     """Write ``pin`` to ``path`` as stable, LF-terminated JSON (only ever a :func:`build_pin` result)."""
     path.write_text(json.dumps(pin, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
@@ -484,6 +711,147 @@ def publish(plan: UploadPlan, runner: Runner, *, tag: str = TAG, repo: str = REP
     return manifest
 
 
+def read_release_cards(runner: Runner, names: list[str], tag: str = TAG, repo: str = REPO) -> dict[str, Any]:
+    """Download the named cards from the release and parse them (network, read only).
+
+    Args:
+        runner: Runs one ``gh`` argument list.
+        names: Card asset names to download.
+        tag: Release tag.
+        repo: Repository holding the release.
+
+    Returns:
+        ``{name: parsed card or the exception reading it}`` for every name: ``gh`` skips a pattern that
+        matches nothing, so an asset that did not arrive is a ``FileNotFoundError`` for that name only.
+
+    Raises:
+        Exception: ``gh`` itself failed (as the runner raises it).
+    """
+    if not names:
+        return {}
+    out: dict[str, Any] = {}
+    with tempfile.TemporaryDirectory() as tmp:
+        _download(runner, names, Path(tmp), tag, repo)
+        for n in names:
+            try:
+                out[n] = json.loads((Path(tmp) / n).read_text(encoding="utf-8"))
+            except (OSError, ValueError) as exc:
+                out[n] = exc
+    return out
+
+
+@dataclass
+class ShapeCheck:
+    """:func:`card_shape_problems`' verdict on the planned cards."""
+
+    changed: list[str] = field(default_factory=list)
+    """One :func:`format_shape_changes` message per card whose shape differs from the release's or the pin's."""
+    changed_cards: list[str] = field(default_factory=list)
+    """The asset names behind :attr:`changed`."""
+    unreadable: list[str] = field(default_factory=list)
+    """One refusal per card the release carries but that could not be read (fail closed)."""
+    new: list[str] = field(default_factory=list)
+    """Cards neither the release nor the pin carries yet: no shape to keep."""
+
+
+def card_shape_problems(
+    files: list[Path],
+    listed: set[str],
+    served: set[str],
+    runner: Runner,
+    pinned: dict[str, Any] | None = None,
+    tag: str = TAG,
+    repo: str = REPO,
+) -> ShapeCheck:
+    """Compare the shape of each card about to be uploaded with the card the release serves now.
+
+    cfbfastR builds its inputs from the release card's shape (2026-12-15: a ``wp_ot_reach`` card whose
+    drive-model ``coef`` went from 3 x 7 to 3 x 8 broke every card-downloading cfbfastR on overtime
+    games with "non-conformable arguments"). Each card is also compared with the pinned release card,
+    so a publish that died after its card upload (the new shape already served) still refuses on a
+    re-run. A card the MANIFEST lists but GitHub does not serve (a ``--clobber`` upload that died
+    after deleting the old asset) is compared with the pinned card, the last one verified as served.
+    A card in neither the MANIFEST, the served assets nor the pin is new and has no shape to keep. Any
+    other card whose old shape cannot be read fails closed.
+
+    Args:
+        files: The planned uploads (:attr:`UploadPlan.files`); only ``.card.json`` files are compared.
+        listed: Asset names the live MANIFEST lists.
+        served: Asset names GitHub serves on the release.
+        runner: Runs one ``gh`` argument list.
+        pinned: ``{card name: content}`` from the committed pin (:func:`_pin_cards`); ``None`` for none.
+        tag: Release tag.
+        repo: Repository holding the release.
+
+    Returns:
+        The changed, unreadable and new cards.
+
+    Raises:
+        OSError: A planned bundle card cannot be read.
+        ValueError: A planned bundle card is not JSON.
+    """
+    pinned = pinned or {}
+    planned = [p for p in files if p.name.endswith(".card.json")]
+    names = [p.name for p in planned if p.name in served]
+    try:
+        live = read_release_cards(runner, names, tag, repo)
+    except Exception as exc:  # noqa: BLE001 - any failure to read the live card fails closed
+        live = dict.fromkeys(names, exc)
+    out = ShapeCheck()
+    for path in planned:
+        name = path.name
+        if isinstance(live.get(name), Exception):
+            exc = live[name]
+            out.unreadable.append(
+                f"{name}: could not read the card the release serves to compare its shape "
+                f"({type(exc).__name__}: {exc}); refusing (fail closed): re-run when the release is readable"
+            )
+            continue
+        if name in listed and name not in served and name not in pinned:
+            out.unreadable.append(
+                f"{name}: the MANIFEST lists it but the release does not serve it, and the pin has no copy to "
+                "compare its shape with; refusing (fail closed): restore the asset on the release, then re-run"
+            )
+            continue
+        if name not in live and name not in pinned:
+            out.new.append(name)
+            continue
+        card = json.loads(path.read_text(encoding="utf-8"))
+        baselines = [
+            (live, "the release"),
+            (pinned, f"the pinned release card ({PIN_PATH.name})"),
+        ]
+        for baseline, against in baselines:
+            lines = shape_changes(baseline[name], card) if name in baseline else []
+            if lines:
+                out.changed.append(format_shape_changes(name, lines, against))
+                out.changed_cards.append(name)
+                break
+    return out
+
+
+#: An override reason must name the cfbfastR version that reads the new shape ("cfbfastR X.Y.Z").
+_CFBFASTR_VERSION = re.compile(r"cfbfastR\W{0,3}(?:version\W{0,3})?v?(\d+\.\d+\.\d+(?:\.\d+)?)\b", re.IGNORECASE)
+
+
+def _shape_override_warning(problems: list[str], reason: str, *, publishing: bool) -> str:
+    match = _CFBFASTR_VERSION.search(reason)
+    version = match.group(1) if match else "?"
+    bar = "!" * 100
+    return "\n".join(
+        [
+            bar,
+            f"WARNING: {'PUBLISHING' if publishing else 'this upload would publish'} a card SHAPE CHANGE to {TAG} "
+            "(--allow-card-shape-change):",
+            *[f"  {p}" for p in problems],
+            "Every cfbfastR that downloads cards from the release and parses the old shape breaks on these cards.",
+            f"Ship a cfbfastR release that reads the new shape FIRST (the reason names cfbfastR {version}), then publish.",
+            f"Reason given: {reason}",
+            bar,
+        ]
+    )
+
+
 def _git_head() -> str:
     import subprocess
 
@@ -522,6 +890,15 @@ def main(argv: list[str] | None = None, runner: Runner = _default_runner) -> int
     sub.add_parser("snapshot", help="re-pin tools/cfb_release_cards.pin.json from the live release (network)")
     u = sub.add_parser("upload", help="re-upload the bundle's cards and gate records (dry run unless --publish)")
     u.add_argument("--publish", action="store_true", help="really upload: changes a public release (owner only)")
+    u.add_argument(
+        "--allow-card-shape-change",
+        metavar="REASON",
+        help=(
+            "upload cards whose shape (keys, array dimensions, value types) differs from the release's; REASON must "
+            "name each such card and the released cfbfastR version that reads the new shape (ship that cfbfastR "
+            'first), e.g. "wp_ot_reach: cfbfastR X.Y.Z reads the 3x8 drive-model coef"'
+        ),
+    )
     args = ap.parse_args(argv)
 
     if args.cmd == "check":
@@ -532,13 +909,47 @@ def main(argv: list[str] | None = None, runner: Runner = _default_runner) -> int
 
     if args.cmd == "snapshot":
         pin = build_pin(runner)
+        old = load_pin() if PIN_PATH.exists() else {}
+        moved = pin_shape_changes(old, pin)
+        for line in moved:
+            print(f"SHAPE CHANGE on {TAG} since the last pin (cfbfastR parsing the old shape breaks): {line}")
         write_pin(pin)
         print(
             f"pinned {pin['tag']} MANIFEST {pin['model_version']} ({len(pin['assets'])} assets) -> {PIN_PATH.relative_to(ROOT).as_posix()}"
         )
         return 0
 
-    plan = plan_upload(_read_manifest(runner), _release_digests(runner))
+    reason = (args.allow_card_shape_change or "").strip()
+    example = 'e.g. "wp_ot_reach: cfbfastR X.Y.Z reads the 3x8 drive-model coef" (X.Y.Z released)'
+    if args.allow_card_shape_change is not None and not _CFBFASTR_VERSION.search(reason):
+        print(
+            "REFUSED --allow-card-shape-change needs a reason naming the released cfbfastR version that reads the new "
+            f"shape, {example}"
+        )
+        return 1
+    manifest, digests = _read_manifest(runner), _release_digests(runner)
+    plan = plan_upload(manifest, digests)
+    pinned = _pin_cards(load_pin()) if PIN_PATH.exists() else {}
+    shapes = card_shape_problems(plan.files, set(manifest["assets"]), set(digests), runner, pinned)
+    for name in shapes.new:
+        print(f"new card {name}: not on {TAG} yet, so there is no shape to keep")
+    unnamed = [
+        n for n in shapes.changed_cards if not re.search(rf"\b{re.escape(n.removesuffix('.card.json'))}\b", reason)
+    ]
+    plan.refused += shapes.unreadable  # fail closed, override or not
+    if shapes.changed and shapes.unreadable:
+        plan.refused += shapes.changed
+    elif shapes.changed and (not reason or unnamed):
+        plan.refused += [
+            *shapes.changed,
+            "a card shape change breaks every cfbfastR that parses the old shape: ship a cfbfastR that reads the "
+            "new shape first, then re-run with --allow-card-shape-change naming each changed card and that "
+            f"cfbfastR version, {example}" + (f" (not named: {', '.join(unnamed)})" if reason else ""),
+        ]
+    elif shapes.changed:
+        print(_shape_override_warning(shapes.changed, reason, publishing=args.publish), file=sys.stderr)
+    elif reason:
+        print("note: --allow-card-shape-change given, but no planned card changes shape")
     for line in plan.refused:
         print(f"REFUSED {line}")
     for path in plan.files:
@@ -559,6 +970,8 @@ def main(argv: list[str] | None = None, runner: Runner = _default_runner) -> int
         f"{date.today().isoformat()}: re-uploaded {', '.join(p.name for p in plan.files)} from the sportsdataverse-py "
         f"bundle ({_git_head()}, tools/cfb_release_cards.py); boosters unchanged."
     )
+    if shapes.changed:
+        note += f" Card shape changed ({', '.join(shapes.changed_cards)}), allowed: {reason}"
     publish(plan, runner, note=note)
     pin = build_pin(runner)
     rows = compare(pin)
