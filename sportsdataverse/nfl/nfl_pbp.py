@@ -512,7 +512,7 @@ def _nfl_enforced_fouls(play_df: pl.DataFrame) -> pl.DataFrame:
             code = "JAX" if code.upper() == "JAC" else code  # the 2005-2012 texts; the shared alias table lacks it
             side = _nfl_side_of_abbrev(code, row["homeTeamAbbrev"], row["awayTeamAbbrev"])
             team = row[f"{side}TeamId"] if side else None
-            on_defense = team is not None and str(team) == str(row["def_pos_team"])
+            on_defense = None not in (team, row["def_pos_team"]) and int(team) == int(row["def_pos_team"])
             rows.append((i, team, yards, k == 0, on_defense and not converted))
             converted |= on_defense
     schema = {"i": pl.UInt32, "_team": pl.Int64, "_yards": pl.Int64, "_first": pl.Boolean, "_converts": pl.Boolean}

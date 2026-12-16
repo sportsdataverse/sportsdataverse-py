@@ -15610,3 +15610,13 @@
   expected: kill
   note: >-
     The NFL processor gives the punt type to clean returns too; 250911025 and 250918003 lose their touchdown.
+- id: nfl-enforced-fouls-one-first-down
+  group: nfl-enforced-fouls
+  finding: lane-C-nfl-penalties
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: 'on_defense and not converted))'
+  mutant: 'on_defense))'
+  test: tests/nfl/test_nfl_enforced_fouls.py
+  expected: kill
+  note: >-
+    Two fouls by the defense on one play count its first down twice.

@@ -228,16 +228,18 @@ def create_situational_stats(
     frame = frame.with_columns(_penalty_accepted().alias("_pen_accepted"))
     if window_expr is not None:
         frame = frame.filter(window_expr)
+        if frame.height == 0:
+            return None
     # the NFL text writes each foul as its own "PENALTY on ARI-A.Francisco, ..." clause, so its rule reads them all
     nfl_text = pl.col("text").cast(pl.Utf8).str.contains(r"\b(?i:penalty) on [A-Z]{2,3}(?:-|, [A-Z])").any()
     if frame.select(nfl_text).item():
         from sportsdataverse.nfl.nfl_pbp import _nfl_enforced_fouls  # nfl_pbp imports this package
 
+        if not {"homeTeamAbbrev", "awayTeamAbbrev", "homeTeamId", "awayTeamId", "def_pos_team"} <= set(frame.columns):
+            return None
         pens = _nfl_enforced_fouls(frame)
     else:
         pens = frame.filter(pl.col("_pen_accepted"))
-        if frame.height == 0:
-            return None
     # the offense's margin at the snap (C17); the after-play value only when the
     # frame does not carry the start one, the fallback football.tendencies uses
     snap = "pos_score_diff_start" if "pos_score_diff_start" in frame.columns else "pos_score_diff"

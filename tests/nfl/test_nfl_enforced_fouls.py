@@ -126,3 +126,26 @@ def test_two_fouls_split_the_play_between_their_teams():
 
 def test_a_play_that_enforces_nothing_gives_no_row():
     assert _nfl_enforced_fouls(_play("Penalty on JAC-A, Holding, declined.")).height == 0
+
+
+def test_two_fouls_by_the_defense_give_one_first_down():
+    text = (
+        "PENALTY on HST-B, Interference, 20 yards, enforced at HST 40. PENALTY on HST-C, Roughing, 10 yards, enforced."
+    )
+    rows = _nfl_enforced_fouls(_play(text, penalty_declined=False, def_pos_team=34.0))
+    assert rows.select("penalized_team", "penalty_1st_conv").rows() == [(34, True), (34, None)]
+
+
+def test_situational_windows_add_up_and_a_trimmed_frame_gives_none():
+    plays, _ = _process(401671772)
+    home, away = plays["homeTeamId"][0], plays["awayTeamId"][0]
+
+    def accepted(window=None) -> dict:
+        stats = create_situational_stats(plays, home, away, window_expr=window)["teams"]
+        return {team: s["penalties_situational"]["accepted"] for team, s in stats.items()}
+
+    quarters = [accepted(pl.col("period") == q) for q in sorted(plays["period"].unique().to_list())]
+    assert {team: sum(q[team] for q in quarters) for team in accepted()} == accepted()
+    assert create_situational_stats(plays, home, away, window_expr=pl.col("period") == 99) is None
+    for column in ("homeTeamAbbrev", "homeTeamId", "def_pos_team"):
+        assert create_situational_stats(plays.drop(column), home, away) is None
