@@ -554,6 +554,8 @@ from sportsdataverse.mbb import mbb_tournament_ineligible as mbb_tournament_inel
 from sportsdataverse.mbb import mbb_tournament_run_players as mbb_tournament_run_players  # noqa: F401
 from sportsdataverse.mbb import mbb_tournament_run_teams as mbb_tournament_run_teams  # noqa: F401
 from sportsdataverse.mbb import mbb_tournament_runs as mbb_tournament_runs  # noqa: F401
+from sportsdataverse.mbb import mbb_transfer_impact as mbb_transfer_impact  # noqa: F401
+from sportsdataverse.mbb import mbb_transfer_moves as mbb_transfer_moves  # noqa: F401
 from sportsdataverse.mbb import mbb_transfer_projection as mbb_transfer_projection  # noqa: F401
 from sportsdataverse.mbb import misspellings as misspellings  # noqa: F401
 from sportsdataverse.mbb import most_recent_mbb_season as most_recent_mbb_season  # noqa: F401
@@ -1259,6 +1261,8 @@ __all__ = [
     "mbb_tournament_run_players",
     "mbb_tournament_run_teams",
     "mbb_tournament_runs",
+    "mbb_transfer_impact",
+    "mbb_transfer_moves",
     "mbb_transfer_projection",
     "misspellings",
     "most_recent_mbb_season",

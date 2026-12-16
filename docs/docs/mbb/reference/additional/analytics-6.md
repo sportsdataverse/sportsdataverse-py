@@ -1,10 +1,10 @@
 ---
-title: "Men's college basketball — additional Python functions — Analytics: mbb_team–ncaa_mbb"
-sidebar_label: "Analytics: mbb_team–ncaa_mbb"
+title: "Men's college basketball — additional Python functions — Analytics: mbb_team–ncaa_lineup"
+sidebar_label: "Analytics: mbb_team–ncaa_lineup"
 sidebar_position: 21
-description: "Men's college basketball — additional Python functions — Analytics: mbb_team–ncaa_mbb — function reference in sdv-py, the SportsDataverse Python package."
+description: "Men's college basketball — additional Python functions — Analytics: mbb_team–ncaa_lineup — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# Men's college basketball — additional Python functions — Analytics: mbb_team–ncaa_mbb
+# Men's college basketball — additional Python functions — Analytics: mbb_team–ncaa_lineup
 
 ### mbb_team_strength {#mbb_team_strength}
 
@@ -406,6 +406,127 @@ runs = mbb_tournament_runs(2025)
 runs.filter((runs["tournament_kind"] == "ncaa") & (runs["run_result"] == "champion"))
 ```
 
+### mbb_transfer_impact {#mbb_transfer_impact}
+
+`mbb_transfer_impact(target_season: 'int | list[int]', *, league: 'str' = 'mens', alpha: 'float' = 1.0, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+
+Net transfer talent and the projected change in team strength per team-season.
+
+`pred_em_delta` comes from a ridge of the realized change in adjusted margin on last season's
+margin and `net_transfer_talent`, fitted per target season on the five seasons before it (fewer
+near the start of the data). Nothing a target season's games produce enters its own forecast except
+who has played for whom: an in-season call counts only the transfers who have appeared so far.
+
+Out of sample the transfer term helps, modestly. Mean absolute error in points per 100 possessions
+(`tools/models/cbb_transfer_impact/evaluate.py`, 95% intervals resample whole seasons):
+
+================== ========= ============== ===== ==============================
+Targets            No change Mean reversion Model Model minus mean reversion
+================== ========= ============== ===== ==============================
+Men 2012-2026      6.23      6.02           5.86  -0.16 [-0.26, -0.08]
+Men 2022-2026      6.48      6.31           5.98  -0.33 [-0.53, -0.18]
+Women 2021-2026    7.59      7.54           7.29  -0.26 [-0.38, -0.11]
+================== ========= ============== ===== ==============================
+
+The correlation with the realized change is about 0.35, so most of a team's change comes from
+elsewhere (freshmen, development, injuries, graduation). Read it as an association, not as what a
+transfer class caused. The box BPM weights were fitted on 2025-2026, later than most of these
+targets; with every player given his team's average value instead, which needs no weights, the
+gain over mean reversion is smaller (men -0.11 [-0.19, -0.04], women -0.18 [-0.27, -0.08]).
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `target_season` | `int \| list[int]` |  | Season (or list) to score, named by the year it ends. |
+| `league` | `str` | `'mens'` | `"mens"` or `"womens"`. |
+| `alpha` | `float` | `1.0` | Ridge L2 penalty on the two slopes. |
+| `return_as_pandas` | `bool` | `False` | If True, return a pandas DataFrame; otherwise polars. |
+
+**Returns**
+
+One row per Division I (season, team_id) with a box score, moves or not: `transfers_in` and `transfers_out` (Int64), `talent_in`, `talent_out` and `net_transfer_talent` (Float64, points per 100 possessions), `prior_adj_em` (last season's adjusted margin minus the Division I mean; null for a team not rated last season) and `pred_em_delta` (the projected change in that margin; null without `prior_adj_em` or an earlier season to fit on). Departures count when the player is on another team the very next season.
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season scored, named by the year it ends (2026 is 2025-26). |
+| `team_id` | String | ESPN team id of a Division I team, as text; a team with no transfers has a row too. |
+| `transfers_in` | Int64 | Players in their first season for the team whose previous Division I season (mbb_transfer_moves) was elsewhere. |
+| `transfers_out` | Int64 | Players on the team last season who play for another Division I team this season. A player sitting the season out is not counted. |
+| `talent_in` | Float64 | Sum of the arriving players' talent_points (mbb_transfer_moves): prior-season value in points per 100 possessions of team margin. |
+| `talent_out` | Float64 | Sum of the departed players' talent_points (mbb_transfer_moves), for the players transfers_out counts. |
+| `net_transfer_talent` | Float64 | talent_in minus talent_out, in points per 100 possessions of team margin. |
+| `prior_adj_em` | Float64 | Last season's adjusted efficiency margin (mbb_ratings adj_em) minus the mean of the teams with 10 or more games that season; null for a team not rated then. |
+| `pred_em_delta` | Float64 | Projected change in that margin from last season to this one: a ridge on prior_adj_em and net_transfer_talent over the five seasons before this one. Null without a prior_adj_em. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `SeasonNotFoundError` | If a season has no covered season before it (men 2006, women 2017 and earlier). |
+| `ValueError` | If `league` is not `"mens"` or `"womens"`. |
+
+**Example**
+
+```python
+from sportsdataverse.mbb import mbb_transfer_impact
+imp = mbb_transfer_impact(2026)
+imp.sort("net_transfer_talent", descending=True).head(10)
+```
+
+### mbb_transfer_moves {#mbb_transfer_moves}
+
+`mbb_transfer_moves(seasons: 'int | list[int]', *, league: 'str' = 'mens', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+
+Division I transfer moves, read from who played for whom in the box score.
+
+A move into season S is a player with minutes for a Division I team in S whose previous Division I
+season was on another team. That season is the latest one with minutes among the four before S, so
+a transfer who missed a year (or three), wherever he spent it, counts once, in the season he plays
+Division I again. A player with no Division I season in that window is not a move: he may be a
+freshman, a junior-college, Division II or overseas signing, or a gap in the data, and the box
+score cannot tell which.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `seasons` | `int \| list[int]` |  | Destination season(s), named by the year they end (`2026` is 2025-26). Men's sit-outs are complete from 2010 and women's from 2021, when the whole window is covered. |
+| `league` | `str` | `'mens'` | `"mens"` or `"womens"`. |
+| `return_as_pandas` | `bool` | `False` | If True, return a pandas DataFrame; otherwise polars. |
+
+**Returns**
+
+One row per move side: `season` (Int64, the season he first plays for the new team), `team_id` (Utf8 ESPN team id), `player_id` (Utf8 ESPN athlete id), `player`, `direction` (`"in"` for the new team, `"out"` for the old one), `prior_team_id`, `prior_season` (Int64, his last Division I season), `prior_min`, `prior_box_bpm` and `talent_points` (Float64: that season's box BPM above replacement times his share of the team's minutes, in points per 100 possessions of team margin; negative below replacement). An `"out"` row carries the season he plays elsewhere, which is later than the season his old team lost him when `prior_season` is not `season - 1`.
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season the player first plays for the new team, named by the year it ends (2026 is 2025-26). |
+| `team_id` | String | ESPN team id (as text) of the side this row describes, the new team for "in" and the old one for "out". |
+| `player_id` | String | The player's ESPN athlete id, as text. |
+| `player` | String | Player name in the previous season's box scores. |
+| `direction` | String | Move side, "in" (arriving at team_id) or "out" (having left team_id). |
+| `prior_team_id` | String | ESPN team id (as text) of the Division I team the player last played for, the one with the most minutes if two. |
+| `prior_season` | Int64 | The player's last Division I season before this one; earlier than season - 1 after missing up to three seasons. |
+| `prior_min` | Float64 | Minutes the player had for prior_team_id in prior_season. |
+| `prior_box_bpm` | Float64 | The player's box plus-minus for prior_team_id in prior_season (mbb_player_value box_bpm), points per 100 possessions. |
+| `talent_points` | Float64 | The player's worth to prior_team_id in prior_season: prior_box_bpm above the replacement level times a share of the team's minutes (five shares a team), in points per 100 possessions of team margin. Negative below replacement. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `SeasonNotFoundError` | If a season has no covered season before it (men 2006, women 2017 and earlier). |
+| `ValueError` | If `league` is not `"mens"` or `"womens"`. |
+
+**Example**
+
+```python
+from sportsdataverse.mbb import mbb_transfer_moves
+moves = mbb_transfer_moves(2026)
+moves.filter(pl.col("direction") == "in").sort("talent_points", descending=True).head(10)
+```
+
 ### ncaa_box_events {#ncaa_box_events}
 
 `ncaa_box_events(pbp: 'pl.DataFrame') -> 'pl.DataFrame'`
@@ -631,124 +752,4 @@ One row per counted event in `sportsdataverse._common.lineup_seasons.lineup_coun
 from sportsdataverse.mbb.mbb_loaders import load_ncaa_mbb_pbp
 from sportsdataverse.mbb.mbb_lineup_seasons import ncaa_lineup_count_rows
 rows = ncaa_lineup_count_rows(load_ncaa_mbb_pbp(2025))
-```
-
-### ncaa_mbb_lineups {#ncaa_mbb_lineups}
-
-`ncaa_mbb_lineups(pbp: 'pl.DataFrame', *, include_transition: 'bool' = False, fix_tip_in: 'bool' = True, return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
-
-Aggregate bigballR-contract play-by-play into per-lineup stats.
-
-Port of bigballR `get_lineups` (`all_functions.R:1945-2521`). Rows
-with any missing on-court player and substitution rows are dropped, each
-row's home/away five are byte-sorted so a lineup always occupies the same
-columns, and the home + away passes are combined per `(p1..p5, team)`.
-Ratios are derived from the summed counters, rounded to 3 decimals, and
-NA/Inf are zeroed exactly where R does it.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `pbp` | `DataFrame` |  | Play-by-play frame in the sdv-py 35-column snake_case bigballR contract (`parse_ncaa_bb_game_pbp` output). May span multiple games. |
-| `include_transition` | `bool` | `False` | When True, append the `_trans`/`_half` split surface plus `o_trans_pct`/`d_trans_pct` (213 columns total). |
-| `fix_tip_in` | `bool` | `True` | When True (default), rim stats count the scrape engine's real `"Tip In"` vocabulary. When False, reproduce R's literal `"Tip-In"` test (`all_functions.R:2012`) — tip-ins silently excluded — for oracle parity. |
-| `return_as_pandas` | `bool` | `False` | Return a `pandas.DataFrame` instead of polars. |
-
-**Returns**
-
-`pl.DataFrame` (or `pd.DataFrame`) with one row per lineup+team — 75 columns (`LINEUPS_COLUMNS`) or 213 with `include_transition=True` (`LINEUPS_TRANSITION_COLUMNS`), rows sorted by `p1..p5, team`. Empty input yields an empty frame with the documented schema.
-
-| col_name | type | description |
-|---|---|---|
-| `p1` | String | First on-court player of the five-man lineup after the five are sorted in byte (C-locale) order, so the same lineup always fills the same p1-p5 slots. |
-| `p2` | String | Second on-court player of the five-man lineup after the five are sorted in byte (C-locale) order. |
-| `p3` | String | Third on-court player of the five-man lineup after the five are sorted in byte (C-locale) order. |
-| `p4` | String | Fourth on-court player of the five-man lineup after the five are sorted in byte (C-locale) order. |
-| `p5` | String | Fifth on-court player of the five-man lineup after the five are sorted in byte (C-locale) order. |
-| `team` | String | Team-side label or team identifier. |
-| `mins` | Float64 | Total minutes the lineup was on the court, summed from play-by-play event lengths (seconds divided by 60) and rounded to 3 decimals. |
-| `o_mins` | Float64 | Minutes the lineup was on the court while its team had possession, summed from play-by-play event lengths. |
-| `d_mins` | Float64 | Minutes the lineup was on the court while the opponent had possession, summed from play-by-play event lengths. |
-| `o_poss` | Float64 | Number of distinct offensive possessions (unique game id + possession number) the lineup played. |
-| `d_poss` | Float64 | Number of distinct defensive possessions (unique game id + possession number) the lineup played. |
-| `ortg` | Float64 | Offensive rating: the lineup team's points per 100 offensive possessions, rounded to 3 decimals (0 when there were no possessions). |
-| `drtg` | Float64 | Defensive rating: opponent points allowed per 100 defensive possessions while the lineup was on the court, rounded to 3 decimals (0 when there were no possessions). |
-| `netrtg` | Float64 | Net rating: offensive rating minus defensive rating, computed from the unrounded ratings and then rounded to 3 decimals. |
-| `pts` | Float64 | Points scored. |
-| `d_pts` | Float64 | Points scored by the opponent while the lineup was on the court. |
-| `fga` | Float64 | Field goal attempts. |
-| `d_fga` | Float64 | Field goal attempts (2s and 3s) by the opponent while the lineup was on the court. |
-| `fgm` | Float64 | Field goals made. |
-| `d_fgm` | Float64 | Field goals made by the opponent while the lineup was on the court. |
-| `tpa` | Float64 | Three-point attempts by the lineup's team while the lineup was on the court. |
-| `d_tpa` | Float64 | Three-point attempts by the opponent while the lineup was on the court. |
-| `tpm` | Float64 | Three-pointers made by the lineup's team while the lineup was on the court. |
-| `d_tpm` | Float64 | Three-pointers made by the opponent while the lineup was on the court. |
-| `fta` | Float64 | Free throw attempts. |
-| `d_fta` | Float64 | Free throw attempts by the opponent while the lineup was on the court. |
-| `ftm` | Float64 | Free throws made. |
-| `d_ftm` | Float64 | Free throws made by the opponent while the lineup was on the court. |
-| `rima` | Float64 | Rim shot attempts by the lineup's team: events whose type is in the rim-shot vocabulary. Tip-ins are counted unless fix_tip_in is False. |
-| `d_rima` | Float64 | Rim shot attempts by the opponent while the lineup was on the court. |
-| `rimm` | Float64 | Made rim shots by the lineup's team while the lineup was on the court. |
-| `d_rimm` | Float64 | Made rim shots by the opponent while the lineup was on the court. |
-| `orb` | Float64 | Offensive rebounds by the lineup's team while the lineup was on the court. |
-| `d_orb` | Float64 | Offensive rebounds by the opponent while the lineup was on the court. |
-| `drb` | Float64 | Defensive rebounds by the lineup's team while the lineup was on the court. |
-| `d_drb` | Float64 | Defensive rebounds by the opponent while the lineup was on the court. |
-| `blk` | Float64 | Blocks. |
-| `d_blk` | Float64 | Blocked shots credited to the opponent (blocks of the lineup team's shots) while the lineup was on the court. |
-| `to` | Float64 | To. |
-| `d_to` | Float64 | Turnovers committed by the opponent while the lineup was on the court. |
-| `ast` | Float64 | Assists. |
-| `d_ast` | Float64 | Opponent events carrying a secondary (assisting) player, i.e. opponent assists, while the lineup was on the court. |
-| `e_poss` | Float64 | Estimated possessions: the average of the team and opponent estimates, each computed as FGA + weight × FTA − ORB + TO (college free-throw weight) and rounded to whole numbers. |
-| `fg_pct` | Float64 | Field goal percentage (0-1). |
-| `d_fg_pct` | Float64 | Opponent field goal percentage (d_fgm / d_fga) as a 0-1 fraction, rounded to 3 decimals; 0 when undefined. |
-| `tpp` | Float64 | Three-point percentage (tpm / tpa) as a 0-1 fraction, rounded to 3 decimals; 0 when undefined. |
-| `d_tpp` | Float64 | Opponent three-point percentage (d_tpm / d_tpa) as a 0-1 fraction, rounded to 3 decimals; 0 when undefined. |
-| `ftp` | Float64 | Free throw percentage (ftm / fta) as a 0-1 fraction, rounded to 3 decimals; 0 when undefined. |
-| `d_ftp` | Float64 | Opponent free throw percentage (d_ftm / d_fta) as a 0-1 fraction, rounded to 3 decimals; 0 when undefined. |
-| `efg_pct` | Float64 | Effective field goal percentage, (fgm + 0.5 × tpm) / fga, as a fraction rounded to 3 decimals; 0 when undefined. |
-| `d_efg_pct` | Float64 | Opponent effective field goal percentage, (d_fgm + 0.5 × d_tpm) / d_fga, rounded to 3 decimals; 0 when undefined. |
-| `ts_pct` | Float64 | True shooting percentage (0-1). |
-| `d_ts_pct` | Float64 | Opponent true shooting percentage, (d_pts / 2) / (d_fga + 0.475 × d_fta), rounded to 3 decimals; 0 when undefined. |
-| `rim_pct` | Float64 | Rim shot make rate (rimm / rima) as a 0-1 fraction, rounded to 3 decimals; 0 when undefined. |
-| `d_rim_pct` | Float64 | Opponent rim shot make rate (d_rimm / d_rima) as a 0-1 fraction, rounded to 3 decimals; 0 when undefined. |
-| `mid_pct` | Float64 | Mid-range make rate: (fgm − rimm − tpm) / (fga − rima − tpa), rounded to 3 decimals; 0 when undefined. |
-| `d_mid_pct` | Float64 | Opponent mid-range make rate: (d_fgm − d_rimm − d_tpm) / (d_fga − d_rima − d_tpa), rounded to 3 decimals; 0 when undefined. |
-| `tp_rate` | Float64 | Share of field goal attempts that were threes (tpa / fga), rounded to 3 decimals; 0 when undefined. |
-| `d_tp_rate` | Float64 | Share of opponent field goal attempts that were threes (d_tpa / d_fga), rounded to 3 decimals; 0 when undefined. |
-| `rim_rate` | Float64 | Share of field goal attempts that were rim shots (rima / fga), rounded to 3 decimals; 0 when undefined. |
-| `d_rim_rate` | Float64 | Share of opponent field goal attempts that were rim shots (d_rima / d_fga), rounded to 3 decimals; 0 when undefined. |
-| `mid_rate` | Float64 | Share of field goal attempts that were mid-range shots, (fga − rima − tpa) / fga, rounded to 3 decimals; 0 when undefined. |
-| `d_mid_rate` | Float64 | Share of opponent field goal attempts that were mid-range shots, (d_fga − d_rima − d_tpa) / d_fga, rounded to 3 decimals; 0 when undefined. |
-| `ft_rate` | Float64 | Ft rate. |
-| `d_ft_rate` | Float64 | Opponent free throw rate (d_fta / d_fga), rounded to 3 decimals; 0 when undefined. |
-| `ast_rate` | Float64 | Share of made field goals that were assisted (ast / fgm), rounded to 3 decimals; 0 when undefined. |
-| `d_ast_rate` | Float64 | Share of opponent made field goals that were assisted (d_ast / d_fgm), rounded to 3 decimals; 0 when undefined. |
-| `to_rate` | Float64 | To rate. |
-| `d_to_rate` | Float64 | Opponent turnovers per defensive possession (d_to / d_poss), rounded to 3 decimals; 0 when undefined. |
-| `blk_rate` | Float64 | Blocks by the lineup's team per opponent field goal attempt (blk / d_fga), rounded to 3 decimals; 0 when undefined. |
-| `o_blk_rate` | Float64 | Share of the lineup team's field goal attempts that the opponent blocked (d_blk / fga), rounded to 3 decimals; 0 when undefined. |
-| `orb_pct` | Float64 | Offensive rebound percentage. |
-| `drb_pct` | Float64 | Defensive rebound percentage. |
-| `time_per_poss` | Float64 | Average seconds per offensive possession (o_mins / o_poss × 60), rounded to 3 decimals; 0 when undefined. |
-| `d_time_per_poss` | Float64 | Average seconds per defensive possession (d_mins / d_poss × 60), rounded to 3 decimals; 0 when undefined. |
-
-**Example**
-
-```python
-from sportsdataverse.mbb.mbb_ncaa_lineups import ncaa_mbb_lineups
-lineups = ncaa_mbb_lineups(pbp)
-print(lineups.shape)
-
-# Transition/half-court splits, pandas out
-
-df_pd = ncaa_mbb_lineups(pbp, include_transition=True, return_as_pandas=True)
-
-# Pipeline next step (one line)
-
-lineups.filter(pl.col("mins") > 10).sort("netrtg", descending=True).head()
 ```

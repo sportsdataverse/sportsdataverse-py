@@ -425,11 +425,13 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [mbb_tournament_run_players](additional/analytics-6.md#mbb_tournament_run_players) | Each player's totals and per-game line over a run, against the player's regular season. |
 | [mbb_tournament_run_teams](additional/analytics-6.md#mbb_tournament_run_teams) | Each run's record and box totals: the sum of the team's game boxes in the tournament. |
 | [mbb_tournament_runs](additional/analytics-6.md#mbb_tournament_runs) | Every tournament game, once per side, keyed to that team's run, with the run's record after it. |
+| [mbb_transfer_impact](additional/analytics-6.md#mbb_transfer_impact) | Net transfer talent and the projected change in team strength per team-season. |
+| [mbb_transfer_moves](additional/analytics-6.md#mbb_transfer_moves) | Division I transfer moves, read from who played for whom in the box score. |
 | [ncaa_box_events](additional/analytics-6.md#ncaa_box_events) | Each player's box counts per stats.ncaa.org event, the input of the stint and split box. |
 | [ncaa_coach_stints](additional/analytics-6.md#ncaa_coach_stints) | The card coach of each team-season as a whole-season stint, unless the card says the season changed hands. |
 | [ncaa_impact_rows](additional/analytics-6.md#ncaa_impact_rows) | Map the stats.ncaa.org pbp and possessions onto the game-impact row frame. |
 | [ncaa_lineup_count_rows](additional/analytics-6.md#ncaa_lineup_count_rows) | Map the stats.ncaa.org pbp onto the lineup-seasons count frame. |
-| [ncaa_mbb_lineups](additional/analytics-6.md#ncaa_mbb_lineups) | Aggregate bigballR-contract play-by-play into per-lineup stats. |
+| [ncaa_mbb_lineups](additional/analytics-7.md#ncaa_mbb_lineups) | Aggregate bigballR-contract play-by-play into per-lineup stats. |
 | [ncaa_mbb_on_off](additional/analytics-7.md#ncaa_mbb_on_off) | Team stats for every on/off combination of the given players. |
 | [ncaa_mbb_player_combos](additional/analytics-7.md#ncaa_mbb_player_combos) | Team stats for every n-player combination on the court together. |
 | [ncaa_mbb_player_lineups](additional/analytics-7.md#ncaa_mbb_player_lineups) | Filter a lineups frame by on-court player membership. |
@@ -445,9 +447,9 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [project_bracket](additional/analytics-7.md#project_bracket) | Select and seed a tournament field from a per-team résumé frame. |
 | [regress_shot_quality](additional/analytics-7.md#regress_shot_quality) | Shrink a small-sample shot-quality stat toward its positional average. |
 | [strength_of_schedule](additional/analytics-7.md#strength_of_schedule) | Per-team SoS + Quad 1-4 record + WAB from completed games and ratings. |
-| [test_positional_aware_filter](additional/analytics-7.md#test_positional_aware_filter) | Check a positional-aware filter (from `build_positional_aware_filter`) |
-| [using_roster_pos](additional/analytics-7.md#using_roster_pos) | Reconcile a stats-derived position class against roster metadata. |
-| [weighted_avg](additional/analytics-7.md#weighted_avg) | Merge `obj` into `mutable_acc` with possession weighting. |
+| [test_positional_aware_filter](additional/analytics-8.md#test_positional_aware_filter) | Check a positional-aware filter (from `build_positional_aware_filter`) |
+| [using_roster_pos](additional/analytics-8.md#using_roster_pos) | Reconcile a stats-derived position class against roster metadata. |
+| [weighted_avg](additional/analytics-8.md#weighted_avg) | Merge `obj` into `mutable_acc` with possession weighting. |
 
 ## IDs and crosswalks
 

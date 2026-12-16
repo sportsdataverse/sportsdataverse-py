@@ -83554,6 +83554,58 @@ mbb_player_war:
   pts_pg_n: 'Games behind pts_pg: the games they played (0 with no box line).'
   reb_pg_n: 'Games behind reb_pg: the games they played (0 with no box line).'
   ast_pg_n: 'Games behind ast_pg: the games they played (0 with no box line).'
+mbb_transfer_impact:
+  season: Season scored, named by the year it ends (2026 is 2025-26).
+  team_id: ESPN team id of a Division I team, as text; a team with no transfers has a row too.
+  transfers_in: Players in their first season for the team whose previous Division I season (mbb_transfer_moves) was elsewhere.
+  transfers_out: Players on the team last season who play for another Division I team this season. A player sitting the season out
+    is not counted.
+  talent_in: 'Sum of the arriving players'' talent_points (mbb_transfer_moves): prior-season value in points per 100 possessions
+    of team margin.'
+  talent_out: 'Sum of the departed players'' talent_points (mbb_transfer_moves), for the players transfers_out counts.'
+  net_transfer_talent: talent_in minus talent_out, in points per 100 possessions of team margin.
+  prior_adj_em: 'Last season''s adjusted efficiency margin (mbb_ratings adj_em) minus the mean of the teams with 10 or more games
+    that season; null for a team not rated then.'
+  pred_em_delta: 'Projected change in that margin from last season to this one: a ridge on prior_adj_em and net_transfer_talent
+    over the five seasons before this one. Null without a prior_adj_em.'
+mbb_transfer_moves:
+  season: Season the player first plays for the new team, named by the year it ends (2026 is 2025-26).
+  team_id: ESPN team id (as text) of the side this row describes, the new team for "in" and the old one for "out".
+  player_id: The player's ESPN athlete id, as text.
+  player: Player name in the previous season's box scores.
+  direction: Move side, "in" (arriving at team_id) or "out" (having left team_id).
+  prior_team_id: ESPN team id (as text) of the Division I team the player last played for, the one with the most minutes if two.
+  prior_season: The player's last Division I season before this one; earlier than season - 1 after missing up to three seasons.
+  prior_min: Minutes the player had for prior_team_id in prior_season.
+  prior_box_bpm: The player's box plus-minus for prior_team_id in prior_season (mbb_player_value box_bpm), points per 100 possessions.
+  talent_points: 'The player''s worth to prior_team_id in prior_season: prior_box_bpm above the replacement level times a share
+    of the team''s minutes (five shares a team), in points per 100 possessions of team margin. Negative below replacement.'
+wbb_transfer_impact:
+  season: Season scored, named by the year it ends (2026 is 2025-26).
+  team_id: ESPN team id of a Division I team, as text; a team with no transfers has a row too.
+  transfers_in: Players in their first season for the team whose previous Division I season (wbb_transfer_moves) was elsewhere.
+  transfers_out: Players on the team last season who play for another Division I team this season. A player sitting the season out
+    is not counted.
+  talent_in: 'Sum of the arriving players'' talent_points (wbb_transfer_moves): prior-season value in points per 100 possessions
+    of team margin.'
+  talent_out: 'Sum of the departed players'' talent_points (wbb_transfer_moves), for the players transfers_out counts.'
+  net_transfer_talent: talent_in minus talent_out, in points per 100 possessions of team margin.
+  prior_adj_em: 'Last season''s adjusted efficiency margin (wbb_ratings adj_em) minus the mean of the teams with 10 or more games
+    that season; null for a team not rated then.'
+  pred_em_delta: 'Projected change in that margin from last season to this one: a ridge on prior_adj_em and net_transfer_talent
+    over the five seasons before this one. Null without a prior_adj_em.'
+wbb_transfer_moves:
+  season: Season the player first plays for the new team, named by the year it ends (2026 is 2025-26).
+  team_id: ESPN team id (as text) of the side this row describes, the new team for "in" and the old one for "out".
+  player_id: The player's ESPN athlete id, as text.
+  player: Player name in the previous season's box scores.
+  direction: Move side, "in" (arriving at team_id) or "out" (having left team_id).
+  prior_team_id: ESPN team id (as text) of the Division I team the player last played for, the one with the most minutes if two.
+  prior_season: The player's last Division I season before this one; earlier than season - 1 after missing up to three seasons.
+  prior_min: Minutes the player had for prior_team_id in prior_season.
+  prior_box_bpm: The player's box plus-minus for prior_team_id in prior_season (wbb_player_value box_bpm), points per 100 possessions.
+  talent_points: 'The player''s worth to prior_team_id in prior_season: prior_box_bpm above the replacement level times a share
+    of the team''s minutes (five shares a team), in points per 100 possessions of team margin. Negative below replacement.'
 wbb_player_war:
   season: Season, named by the year it ends (2025 is 2024-25).
   player_id: The player's ESPN athlete id, as text (the box-score id the college player-value models key on).
