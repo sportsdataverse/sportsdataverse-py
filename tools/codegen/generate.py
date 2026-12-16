@@ -1130,6 +1130,10 @@ _DESC_INHERITS: dict[str, tuple[str, frozenset[str]]] = {
                 "text_tackler_1_player_name",
                 "text_tackler_2_player_name",
                 "text_penalty_player_name",
+                # the college matcher's rules (cfb_player_ids)
+                "passer_player_id",
+                "passer_player_name",
+                "rusher_player_id",
             }
         ),
     ),

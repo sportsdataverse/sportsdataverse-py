@@ -74,7 +74,7 @@ The frame with the canonical column(s) appended. Returned unchanged when `source
 | `change_of_poss` | Boolean | Binary flag for change of possession on the play (CFBD offense field). |
 | `rusher_player_name` | String | Name of the rusher on a rushing play. |
 | `yds_rushed` | Int64 | Rushing yards gained on the play. |
-| `passer_player_name` | String | Name of the passer on a passing play. |
+| `passer_player_name` | String | Name of the passer on a passing play: ESPN's participant from 2014, else the play text. Text with no passer ("pass incomplete to X", mostly 2021-24) is filled from the box score when the team has exactly one passer there and the throws fit his official attempts. Else it reads TEAM, always so with two or more box passers. |
 | `receiver_player_name` | String | Name of the receiver on a passing play. |
 | `yds_receiving` | Int64 | Receiving yards gained on the play. |
 | `yds_sacked` | Int64 | Yards lost on the sack. |
@@ -494,8 +494,8 @@ The frame with the canonical column(s) appended. Returned unchanged when `source
 | `pen_weight` | Float64 | Weighting applied to the penalty component of the play. |
 | `action_play` | Boolean | True when the play advanced the game state -- excludes timeouts, end-of-period markers and other non-action rows. |
 | `athlete_name` | String | Player full name. |
-| `rusher_player_id` | Int64 |  |
-| `passer_player_id` | Int64 |  |
+| `rusher_player_id` | Int64 | ESPN athlete id of the ball carrier: ESPN's participant from 2014, else the text's name matched on the game roster and box score. Null when unmatched, and when the text's first name is neither his, a form of it nor his initial, unless the box score's counts put the plays in his line (Selvin Young is not Vince Young). Every matched player id follows this rule. |
+| `passer_player_id` | Int64 | ESPN athlete id of the passer, matched as rusher_player_id is and filled with passer_player_name. A play filed as TEAM has a negative team id or null. |
 | `receiver_player_id` | Int64 |  |
 | `fumble_player_id` | Int64 | CFBD athlete_id of the player who fumbled. |
 | `sack_player_id` | Int64 | Comma-separated CFBD athlete_id(s) of the sacking defender(s). |
@@ -506,7 +506,7 @@ The frame with the canonical column(s) appended. Returned unchanged when `source
 | `fumble_recovered_player_id` | Int64 | CFBD athlete_id of the player recovering the fumble. |
 | `fg_kicker_player_id` | Int64 | ESPN athlete id of the field-goal kicker. |
 | `punter_player_id` | Int64 |  |
-| `kickoff_player_id` | Int64 | ESPN athlete id of the player kicking off. An onside kicker ("#91 P.Woodring onside kickoff"), whom the participants feed omits, is matched by name first, then as the kicking team's athlete with that jersey and surname. |
+| `kickoff_player_id` | Int64 | ESPN athlete id of the player kicking off. An onside kicker ("#91 P.Woodring onside kickoff"), whom the participants feed omits, is matched by name first (as rusher_player_id is), then as the kicking team's athlete with that jersey and surname. |
 | `kickoff_return_player_id` | Int64 | ESPN athlete id of the kickoff returner. A fair catcher, whom the participants feed omits, is matched by name first, then as the receiving team's athlete with the text's jersey and surname. |
 | `punt_return_player_id` | Int64 | ESPN athlete id of the punt returner. A fair catcher, whom the participants feed omits, is matched by name first, then as the receiving team's athlete with the text's jersey and surname. |
 | `fg_block_player_id` | Int64 | ESPN athlete id of the player who blocked the field goal. |
