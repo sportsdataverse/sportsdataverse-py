@@ -97844,11 +97844,11 @@ adjust_efficiency:
   raw_off_rtg: Unadjusted offensive rating for the team-season, in points scored per 100 possessions. Possessions are estimated
     as FGA - OREB + TO + 0.44 * FTA, averaged over both teams, with no opponent or home-court adjustment.
 adjust_pace:
-  adj_pace: Opponent-adjusted pace for the team-season, in possessions per game. It is solved by fixed-point iteration under
-    the additive model poss = pace_team + pace_opp - league baseline pace, so each opponent's own adjusted pace is removed.
+  adj_pace: Opponent-adjusted pace for the team-season, in possessions per regulation game (overtime scaled out). It is solved by
+    fixed-point iteration under the additive model poss = pace_team + pace_opp - the season's mean pace, so each opponent's own adjusted pace is removed.
 adjust_tempo:
-  adj_tempo: Opponent-adjusted tempo in possessions per game for the team-season (overtime is not scaled out). It is solved iteratively from each game's
-    possessions, minus the opponent's adjusted tempo, plus the league baseline average tempo.
+  adj_tempo: Opponent-adjusted tempo in possessions per 40 minutes for the team-season (overtime scaled out). It is solved iteratively from
+    each game's possessions per 40 minutes, minus the opponent's adjusted tempo, plus the season's mean.
 advancement_opportunities:
   opp_type: 'Kind of advancement opportunity detected: "first_to_third" (runner on first when the batter singles), "second_to_home"
     (runner on second when the batter singles) or "tag_up" (runner on third on a field out or sac fly).'
@@ -99318,7 +99318,7 @@ load_wnba_stats_player_season_stats:
   wnba_fantasy_pts: Fantasy points credited to the player under the provider's WNBA fantasy scoring formula.
   wnba_fantasy_pts_rank: Player's league-wide rank in WNBA fantasy points.
 load_wnba_stats_team_season_stats:
-  ast_ratio: 'Assist ratio: assists per 100 possessions the team used (FGA + 0.44 * FTA + AST + TOV).'
+  ast_ratio: 'Assist ratio: assists per 100 possessions the team used (roughly FGA + 0.44 * FTA + AST + TOV).'
   ast_to: 'Assist-to-turnover ratio: team assists divided by team turnovers.'
   blka: Team field-goal attempts that the opponent blocked.
   def_rating: 'Defensive rating: points the team allowed per 100 possessions.'
@@ -100937,7 +100937,7 @@ raw_game_efficiency:
     points / poss.'
   opp_team_id: Identifier of the opposing team in the game, stored as text and taken from the other team row of the same game
     in the team box score.
-  ot_periods: Overtime periods the game went to; 0 when it ended in regulation or the schedule does not say.
+  ot_periods: 'Overtimes the game went to: ESPN''s status_period minus format_regulation_periods, 0 when the schedule lacks them. poss counts the overtime; adjust_tempo / adjust_pace scale it out.'
 rolling_windows:
   as_of_date: Latest event date across all entities in the season, i.e. the date the whole table is current through.
   career_baseline: Mean metric value over every event before cur's window, including earlier events within the season itself.
@@ -101577,9 +101577,9 @@ yahoo_cfb_team_season_stats_legacy:
   rushing_yards_per_attempt: Team rushing yards divided by rushing attempts for the season, stored as a text decimal (e.g.,
     "5.1").
 wnba_predict_games:
-  exp_margin: 'Predicted home margin in points: the home-minus-away adj_net_rtg gap times expected possessions per 100, plus the home edge unless the game is at a neutral site.'
+  exp_margin: 'Predicted home margin in points: the home-minus-away adj_net_rtg gap times the two teams'' adj_pace multiplied over a fixed league divisor (99.5 NBA, 95 WNBA; not the average exp_total uses), per 100, plus the home edge unless the game is at a neutral site.'
   home_win_prob: 'Predicted chance the home team wins: the normal CDF of exp_margin over the WNBA''s margin standard deviation.'
-  exp_total: 'Predicted combined points: each side''s adj_off_rtg averaged with the opponent''s defense, times the expected possessions (adj_pace of the two teams multiplied, over the league average).'
+  exp_total: 'Predicted combined points: each side''s adj_off_rtg averaged with the opponent''s defense, times the expected possessions (adj_pace of the two teams multiplied, over the season''s average as of the ratings, times the average game length).'
 efficiency:
   off_rating_adjusted_rk: 'Adjusted offensive rating minus the Division I average, in points per 100 possessions (e.g. 19.9). Not a rank: the rank is off_rating_adjusted_rk_rk.'
   off_rating_adjusted_rk_rk: 'National rank of the adjusted offensive rating (1 = best).'
@@ -101703,10 +101703,10 @@ weather_forecast_as_issued:
   wind_gust_kt: NBM gust, knots.
   pop_6h_pct: Probability of precipitation in the 6 h ending at valid_time, percent.
   pop_12h_pct: Probability of precipitation in the 12 h ending at valid_time, percent.
-  qpf_6h_cat: MOS category (0 = none, higher = more) of the 6 h amount; null for NBS / NBE / LAV.
+  qpf_6h_cat: MOS category (0 = none, higher = more) of the 6 h amount; null for NBS / NBE / LAV / MEX.
   qpf_12h_cat: MOS category (0 = none, higher = more) of the 12 h amount; null for NBS / NBE / LAV.
   precip_type: Precipitation type (R rain, S snow, Z freezing).
-  qpf_6h_in: NBS / NBE precipitation in the 6 h ending at valid_time, inches; null for every other model.
+  qpf_6h_in: NBS precipitation in the 6 h ending at valid_time, inches; null for every other model, NBE included.
   qpf_12h_in: NBS / NBE precipitation in the 12 h ending at valid_time, inches; null for every other model.
   weather_kind: Always forecast_as_issued.
   source: Always iem_mos.

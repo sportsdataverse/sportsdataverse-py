@@ -2830,7 +2830,7 @@ def _is_loader_tag(tag: str) -> bool:
     return " " not in tag and not tag.startswith("ESPN ")
 
 
-def gh_release_tags(repo: str = "sportsdataverse/sportsdataverse-data", limit: int = 400) -> list[str]:
+def gh_release_tags(repo: str = "sportsdataverse/sportsdataverse-data", limit: int = 10000) -> list[str]:
     """Live release tags for ``repo`` via the ``gh`` CLI (network).
 
     Defined here so the audit has no dependency outside this module.

@@ -89,7 +89,7 @@ _NAMELESS_PASS = r"(?i)^\s*pass (?:incomplete|complete|intercepted)\b"
 
 
 def _name_parts(name: Any, norm: Callable[[Any], str]) -> list[str]:
-    """The normalized words of a name; "#12 D.Haughton" (2021+) reads as ``["d", "haughton"]``."""
+    """The normalized words of a name; "D.Haughton" (2021+, jersey number already cut) reads as ``["d", "haughton"]``."""
     dotted = re.match(r"^\s*([A-Za-z])\.\s*([A-Za-z'\-]{2,})", str(name))  # not "A.J. Brown"
     return [dotted[1].lower(), norm(dotted[2])] if dotted else norm(name).split()
 

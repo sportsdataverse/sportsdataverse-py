@@ -5,3 +5,5 @@
   for 10+ minutes who played: WNBA 7.7 to 10.3 (actual 10.7), NBA 13.3 to 12.6 (actual 12.6). (#0)
 - **MBB / WBB:** `exp_total` uses the season's own average tempo and the average game length. Error against later games
   falls slightly (men 2025: 13.05 to 12.97 points); the mean stays within 1 point once teams have 8 games. (#0)
+- **MBB / WBB:** the released ratings' `adj_tempo` still counts overtime until they are rebuilt. With this version
+  they put `exp_total` about 1 point too high (men 2026); ratings computed with this version don't. (#0)

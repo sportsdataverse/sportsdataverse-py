@@ -841,7 +841,7 @@ One row per (season, team_id): `season, team_id, adj_tempo`. Empty input returns
 |---|---|---|
 | `season` | Int64 | Season year. |
 | `team_id` | String | Unique team identifier. |
-| `adj_tempo` | Float64 | Opponent-adjusted tempo in possessions per game for the team-season (overtime is not scaled out). It is solved iteratively from each game's possessions, minus the opponent's adjusted tempo, plus the league baseline average tempo. |
+| `adj_tempo` | Float64 | Opponent-adjusted tempo in possessions per 40 minutes for the team-season (overtime scaled out). It is solved iteratively from each game's possessions per 40 minutes, minus the opponent's adjusted tempo, plus the season's mean. |
 
 **Example**
 

@@ -1121,7 +1121,7 @@ One row per (game_id, team_id): `game_id, season, date, team_id, opp_team_id, is
 | `poss` | Float64 | Poss. |
 | `off_eff` | Float64 | Off eff. |
 | `def_eff` | Float64 | Def eff. |
-| `ot_periods` | Int64 | Overtime periods the game went to; 0 when it ended in regulation or the schedule does not say. |
+| `ot_periods` | Int64 | Overtimes the game went to: ESPN's status_period minus format_regulation_periods, 0 when the schedule lacks them. poss counts the overtime; adjust_tempo / adjust_pace scale it out. |
 
 **Raises**
 

@@ -657,7 +657,7 @@ One row per (season, team_id): `season, team_id, adj_pace, raw_pace` (the mean b
 |---|---|---|
 | `season` | Int64 | Season year. |
 | `team_id` | String | Unique team identifier. |
-| `adj_pace` | Float64 | Opponent-adjusted pace for the team-season, in possessions per game. It is solved by fixed-point iteration under the additive model poss = pace_team + pace_opp - league baseline pace, so each opponent's own adjusted pace is removed. |
+| `adj_pace` | Float64 | Opponent-adjusted pace for the team-season, in possessions per regulation game (overtime scaled out). It is solved by fixed-point iteration under the additive model poss = pace_team + pace_opp - the season's mean pace, so each opponent's own adjusted pace is removed. |
 | `raw_pace` | Float64 |  |
 
 **Example**

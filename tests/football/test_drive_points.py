@@ -28,7 +28,7 @@ import pytest
 
 from sportsdataverse.football.drive_points import DRIVE_RESULT_POINTS, with_drive_points
 from sportsdataverse.football.tendencies import tendencies
-from sportsdataverse.football.usage_box import _drive_frame, _standing_scrimmage
+from sportsdataverse.football.usage_box import _drive_frame, _standing_scrimmage, fit_third_down_curve
 
 FIX = Path(__file__).parent / "fixtures" / "drive_points"
 
@@ -240,6 +240,11 @@ def test_a_frame_cut_to_snaps_warns_and_a_whole_game_does_not(recwarn, cut):
 def test_overtime_or_a_first_quarter_without_a_kick_does_not_warn(cfb, recwarn, periods):
     snaps = cfb.filter(pl.col("scrimmage_play") == True).with_row_index("i")  # noqa: E712
     with_drive_points(snaps.with_columns(period=pl.lit(periods).list.get(pl.col("i") % len(periods))))
+    assert not recwarn.list
+
+
+def test_the_third_down_fit_takes_a_scrimmage_only_frame_without_a_warning(cfb, recwarn):
+    fit_third_down_curve(cfb.filter(pl.col("scrimmage_play") == True))  # noqa: E712
     assert not recwarn.list
 
 

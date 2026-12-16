@@ -80,6 +80,10 @@ def test_tempo_does_not_depend_on_the_iteration_count_being_even():
     games = [("A", "B", 70.0, 0), ("B", "C", 66.0, 0), ("C", "A", 74.0, 2), ("C", "D", 61.0, 0), ("D", "A", 68.0, 1)]
     even, odd = _tempo(_eff(games), max_iter=200, tol=0.0), _tempo(_eff(games), max_iter=201, tol=0.0)
     assert even == pytest.approx(odd, abs=1e-9)
+    paces = [
+        pro.adjust_pace(_eff(games), max_iter=n, tol=0.0).sort("team_id")["adj_pace"].to_list() for n in (200, 201)
+    ]
+    assert paces[0] == pytest.approx(paces[1], abs=1e-9)
 
 
 @pytest.mark.parametrize(
