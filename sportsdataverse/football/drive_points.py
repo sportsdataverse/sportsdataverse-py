@@ -88,10 +88,7 @@ def _with_board_moves(plays: pl.DataFrame, drive: str, made: pl.Expr) -> pl.Data
     # in steps: a window over the game cannot sit inside a window over the drive
     df = plays.with_columns(
         *(v.shift(1).over("game_id").fill_null(0.0).alias(f"_{k}_before") for k, v in score.items()),
-        *(
-            v.forward_fill().cum_max().shift(1).over("game_id").fill_null(0.0).alias(f"_{k}_high")
-            for k, v in score.items()
-        ),
+        *(v.cum_max().shift(1).over("game_id").fill_null(0.0).alias(f"_{k}_high") for k, v in score.items()),
         *(
             pl.max_horizontal(v, *(v.shift(-n).over("game_id") for n in (1, 2))).alias(f"_{k}_after")
             for k, v in score.items()
@@ -128,14 +125,17 @@ def _with_board_moves(plays: pl.DataFrame, drive: str, made: pl.Expr) -> pl.Data
 def _not_a_field_goal(label: pl.Expr) -> pl.Expr:
     """A kick flagged good that was not: only the opponent's score rose and the drive's label is no field goal.
 
-    It is a blocked kick run back, or a safety, typed "Field Goal Good". Neither witness is enough alone: the
-    board can show an earlier score posted late, and a drive id that holds two drives has one label. So unless the
-    label is a missed kick or a safety, the opponent's points must also be new ones.
+    It is a blocked kick run back or a safety typed "Field Goal Good", or a copy of another drive's kick filed on
+    this one. Neither witness is enough alone: the board can show an earlier score posted late, and a drive id that
+    holds two drives has one label. So unless the label is a missed kick, the opponent's points must also be new
+    ones. A copy is caught only when the opponent's score also rises beside it; the other copies still count.
     """
-    missed = label.str.contains(r"(?i)miss|blocked fg|\bsf\b|safety")
+    missed = label.str.contains(r"(?i)miss")
     rose = pl.when(missed).then("_theirs").otherwise("_theirs_new") > 0
     no_kick = label.replace_strict(DRIVE_RESULT_POINTS, default=0.0, return_dtype=pl.Float64) != 3
-    return (rose & (pl.col("_ours") < 3) & no_kick & label.is_not_null()).fill_null(False)
+    # the CFB and NFL processors write "Not provided" where ESPN sent no label
+    labeled = ~label.fill_null("").is_in(["", "Not provided"])
+    return (rose & (pl.col("_ours") < 3) & no_kick & labeled).fill_null(False)
 
 
 def _warn_if_cut_to_snaps(plays: pl.DataFrame) -> None:
@@ -146,7 +146,7 @@ def _warn_if_cut_to_snaps(plays: pl.DataFrame) -> None:
 
     if plays.height and (
         ("scrimmage_play" in plays.columns and rows("scrimmage_play").all())
-        or ("sp" in plays.columns and not rows("sp").any())
+        or ("sp" in plays.columns and plays["sp"].null_count() < plays.height and not rows("sp").any())
     ):
         logger.warning(
             "drive points: no special-teams rows, so field goals and late scores are missed; pass every play"

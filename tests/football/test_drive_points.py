@@ -193,13 +193,13 @@ def test_a_safety_typed_as_a_field_goal_scores_nothing_for_the_team_that_gave_it
     [
         # the kick counted
         ("40163410626", 3.0),  # labeled FG; the feed lists it after the opponent's next drive
-        ("40128793026", 3.0),  # labeled FG; only the opponent's score moves on the board beside it
+        ("40128793026", 3.0),  # labeled FG; the board beside it moves 2 for the offense and more for the opponent
         ("31259264912", 3.0),  # labeled PUNT (two drives under one id); the opponent's 20 dips to 13 and returns
         ("4013099124", 3.0),  # labeled END OF HALF; both scores rose, the offense's by this kick
-        # it was blocked and run back
-        ("25260244011", 0.0),  # labeled FG MISSED
-        ("29276263806", 0.0),  # labeled TURNOVER ON DOWNS
-        ("32308211704", 0.0),  # labeled PUNT
+        # the team's score never rose by it
+        ("25260244011", 0.0),  # labeled FG MISSED; the opponent's score blips from 7 to 13 and back
+        ("29276263806", 0.0),  # labeled TURNOVER ON DOWNS; a second copy of the kick on drive 29276263804
+        ("32308211704", 0.0),  # labeled PUNT; the opponent's own 37-yarder, filed on this drive
     ],
 )
 def test_a_flagged_kick_counts_unless_the_board_and_the_label_both_deny_it(drive_id, points):
@@ -209,9 +209,17 @@ def test_a_flagged_kick_counts_unless_the_board_and_the_label_both_deny_it(drive
     assert kick.height and kick["drive_pts"].unique().to_list() == [points]
 
 
-def test_a_kick_without_a_label_is_not_denied_by_the_board_alone():
+def test_a_drive_whose_made_kick_is_filed_beside_it_is_not_credited_twice():
+    """Alabama 2021 overtime (401282146): the kick sits under drive 4012821460, so its "FG" drive adds nothing."""
+    rows = with_drive_points(pl.read_parquet(FIX / "fg_rule_cases.parquet"))
+    points = {d: rows.filter(pl.col("drive.id") == d)["drive_pts"].max() for d in ("40128214632", "4012821460")}
+    assert points == {"40128214632": 0.0, "4012821460": 3.0}
+
+
+@pytest.mark.parametrize("label", [None, "", "Not provided"])
+def test_a_kick_without_a_label_is_not_denied_by_the_board_alone(label):
     rows = pl.read_parquet(FIX / "fg_rule_cases.parquet").filter(pl.col("drive.id") != "25260244011")
-    rows = with_drive_points(rows.with_columns(pl.lit(None, dtype=pl.Utf8).alias("drive.result")))
+    rows = with_drive_points(rows.with_columns(pl.lit(label, dtype=pl.Utf8).alias("drive.result")))
     late = rows.filter((pl.col("drive.id") == "40128793026") & (pl.col("fg_made") == True))  # noqa: E712
     assert late["drive_pts"].unique().to_list() == [3.0]
 
@@ -220,6 +228,7 @@ def test_a_kick_without_a_label_is_not_denied_by_the_board_alone():
 def test_a_frame_cut_to_snaps_warns_and_a_whole_game_does_not(caplog, cut):
     plays = pl.read_parquet(FIX / "fg_rule_cases.parquet")
     with_drive_points(plays)
+    with_drive_points(plays.with_columns(sp=pl.lit(None, dtype=pl.Boolean)))
     assert "no special-teams rows" not in caplog.text
     keep = pl.col("scrimmage_play") == True if cut == "scrimmage_play" else pl.col("sp") == False  # noqa: E712
     with_drive_points(plays.filter(keep))
