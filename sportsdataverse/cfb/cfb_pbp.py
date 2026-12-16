@@ -658,22 +658,35 @@ def _penalty_accepted() -> pl.Expr:
     foul and player ("PENALTY WSU Personal Foul (#17 J.Smith)"). When the next row is a mixed one too, it repeats it
     when both open with the same two fouls, whatever the yards: 401858252 gives "PENALTY Syr Offside declined Syr Face
     Mask" at 2 yards, then at 15, then the face mask alone, and only that last row counts (the one such run of
-    2004-2026). A foul repeated on two plain rows still counts twice. So apply this in play order, before any other cut.
+    2004-2026). A plain row is listed again when the next one gives the same last clause (team, foul, player, yards and
+    spots) and either row is the bare "PENALTY ..." line; a whole play filed twice is not this rule's to drop. The last
+    row of a run always counts. So apply this in play order, before any other cut.
+
+    A foul named only in an overturned call's "(Original Play: ...)" note was taken off the board with the call.
     """
     disposed = ((pl.col("penalty_declined") == True) | (pl.col("penalty_offset") == True)).fill_null(False)  # noqa: E712
     flagged = (pl.col("penalty_flag") == True).fill_null(False)  # noqa: E712
     spot = _penalty_team_text().str.extract(r"(?i)\b(\d{1,3} yards? from [^,;]*?\d{1,2} to [^,;]*?\d{1,2})\b", 1)
-    plain = flagged & ~disposed
+    text = pl.col("text").fill_null("").str.replace_all(r"\s+", " ")
+    note_only = text.str.contains(r"(?i)\(Original Play:.*penalty") & ~text.str.contains(
+        r"(?i)penalty.*\(Original Play:"
+    )
+    plain = flagged & ~disposed & ~note_only
+    clause = text.str.extract(r".*PENALTY (.*)$", 1).str.extract(
+        r"^(.*?\d{1,3} yards? from [^,;]*?\d{1,2} to [^,;]*?\d{1,2})\b", 1
+    )
+    bare = text.str.contains(r"^(?:\(\d{1,2}:\d\d\) )?PENALTY\b")
+    repeated = (plain.shift(-1) & (clause == clause.shift(-1)) & (bare | bare.shift(-1))).fill_null(False)
     foul = pl.col("text").str.extract(r"PENALTY ([A-Z][^()]*\([^)]+\))", 1)
     same_foul = pl.col("text").str.contains(foul.shift(-1), literal=True)
     nfl = pl.col("text").str.contains(r"\b(?:Penalty|PENALTY) on [A-Z]{2,3}(?:-|, [A-Z])").fill_null(False)
     mixed = flagged & disposed & _penalty_enforced() & ~nfl
     both = r"PENALTY ([A-Z][^()#,;]* declined [A-Z][^()#,;\d]*(?:\([^)]*\))?)"
-    lead = pl.col("text").str.replace_all(r"\s+", " ").str.extract(both, 1).str.strip_chars()
+    lead = text.str.extract(both, 1).str.strip_chars()
     listed_again = (
         (plain.shift(-1) & ((spot == spot.shift(-1)) | same_foul)) | (mixed.shift(-1) & (lead == lead.shift(-1)))
     ).fill_null(False)
-    return plain | (mixed & ~listed_again)
+    return (plain & ~repeated) | (mixed & ~listed_again)
 
 
 def _penalty_team_text() -> pl.Expr:
@@ -2178,6 +2191,11 @@ def _score_team_match(tok: str, cands: list) -> int:
     return best
 
 
+#: The feed's own short names that no payload spelling gives: 2012-16 cuts "TEXAS-SAN ANTONIO" to "TEXASSAN" (fouls,
+#: timeouts), and Merrimack College, MRMK in the payload, is "MC".
+_FEED_TEAM_ALIASES = {"UTSANANTONIO": "TEXASSAN", "UTSA": "TEXASSAN", "MERRIMACK": "MC"}
+
+
 def _team_alias_initialisms(name):
     """Derived initialism aliases for a school name (weak-tier candidates).
 
@@ -2201,9 +2219,8 @@ def _team_alias_initialisms(name):
     else:
         initials = "".join(w[0] for w in words if w).upper()
         out.extend([initials, initials + "U", "U" + initials])
-    if _squash_team(name) in ("UTSANANTONIO", "UTSA"):
-        # the 2012-16 feed cuts "TEXAS-SAN ANTONIO" to "TEXASSAN" (fouls, timeouts)
-        out.append("TEXASSAN")
+    if alias := _FEED_TEAM_ALIASES.get(_squash_team(name)):
+        out.append(alias)
     return out
 
 
@@ -7623,7 +7640,8 @@ class CFBPlayProcess(object):
         # What a foul did to THIS play (NO PLAY, a first down, the enforcement class) reads the play's own ruling
         # (_ruling_head): a try's foul after a touchdown's clock tail, or a reversed call's in a review tail, did
         # nothing to it. What the row's fouls were (penalty_flag / penalty_detail / declined / offsetting, the
-        # counts) keeps the whole text: those fouls happened, and the team penalty box counts them.
+        # counts) keeps the whole text: those fouls happened, and the team penalty box counts them, except one that only
+        # an overturned call's "(Original Play: ...)" note names (_penalty_accepted).
         head = _ruling_head("scoringPlay" in play_df.columns)
         on_play = (pl.col("type.text") == "Penalty") | head.str.contains("(?i)penalty")
         play_df = (
