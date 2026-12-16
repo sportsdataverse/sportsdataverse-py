@@ -221,8 +221,8 @@ types as 2026 in every shared column, and none lost values to the change.
 - `validation-cron.yml` clones each source sparsely, runs the CLI per source
   into `findings_<source>.json`, writes a `run_error` sentinel when the CLI
   leaves no valid JSON and a gated `run_skipped` WARN when the clone fails, and
-  adds the sources to the aggregation step's list. The platform-ingest step is
-  untouched (another branch is editing it).
+  adds the sources to the aggregation step's list. The `-raw` sources are
+  not ingested to the platform.
 
 ## Out of scope / follow-ups
 

@@ -407,8 +407,8 @@ jobs:
       # -----------------------------------------------------------------------
       - name: Validate -raw captures
         # always(): a failed earlier step must not skip this one, or the
-        # aggregator would find no findings_<source>.json and read the -raw
-        # sources as clean.
+        # aggregator would find no findings_<source>.json and report every
+        # -raw source as run_skipped.
         if: always()
         env:
           SDV_VALIDATION_RAW_ROOT: ${{ github.workspace }}/validation-raw
@@ -465,7 +465,9 @@ jobs:
             // The -raw sources come from their config, so a new source needs no edit here.
             try {
               const raw = JSON.parse(fs.readFileSync('tools/validation/raw_sources.json', 'utf8'));
-              datasets.push(...Object.keys(raw.sources));
+              const sources = Object.keys(raw.sources);
+              if (sources.length === 0) throw new Error('no sources');
+              datasets.push(...sources);
             } catch (e) {
               core.warning(`Could not read tools/validation/raw_sources.json (${e.message}); -raw sources not aggregated.`);
               datasets.push('raw_sources');  // has no findings file, so it reports as run_skipped
@@ -493,7 +495,12 @@ jobs:
                 core.warning(`${path}: ${e.message}`);
                 findings = [{check: 'run_skipped', severity: 'warn', dataset: ds, needs_judgment: true,
                              message: `${ds} not validated: no usable ${path} (${e.message})`}];
-                fs.writeFileSync(path, JSON.stringify(findings));  // the platform ingest and the artifact read the file
+                // The platform ingest and the artifact read the file; a failed write must not stop the issue.
+                try {
+                  fs.writeFileSync(path, JSON.stringify(findings));
+                } catch (we) {
+                  core.warning(`Could not write ${path} (${we.message})`);
+                }
               }
               allFindings[ds] = findings;
               if (findings.some(gating)) {
