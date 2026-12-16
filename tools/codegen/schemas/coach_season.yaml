@@ -1,4 +1,33 @@
-columns: []
-kind: dataframe
 schema: coach_season
-unverified: 'no capture: 404 in nba, nfl, mlb, nhl, wnba, cfb, mbb, wbb with the documented example arguments (2026-10-07)'
+kind: dataframe
+columns:
+- name: $ref
+  type: character
+  description: ''
+- name: experience
+  type: integer
+  description: ''
+- name: first_name
+  type: character
+  description: ''
+- name: id
+  type: integer
+  description: ''
+- name: last_name
+  type: character
+  description: ''
+- name: records
+  type: character
+  description: ''
+- name: uid
+  type: character
+  description: ''
+- name: college_$ref
+  type: character
+  description: ''
+- name: person_$ref
+  type: character
+  description: ''
+- name: team_$ref
+  type: character
+  description: ''

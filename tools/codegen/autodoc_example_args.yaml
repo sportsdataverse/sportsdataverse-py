@@ -165,6 +165,7 @@ nfl:
   player_usage_efficiency: {player_stats: {$call: nfl.load_nfl_player_stats, args: {seasons: [2023]}}, as_of_week: 10}  # 480 rows x 13 cols
 
 nba:
+  nba_predict_games: {games: {$call: nba.load_nba_schedule, args: {seasons: [2025]}}, ratings: {$call: nba.nba_team_ratings, args: {seasons: 2025}}}
   espn_nba_calendar: {season: 2025}
   espn_nba_player_stats: {athlete_id: 3059318, season: 2024}
   espn_nba_schedule: {}
@@ -237,6 +238,7 @@ nba:
   nba_play_style_features: {seasons: 2025}
   nba_lineup_count_rows: {possessions: {$call: nba.load_nba_stats_possessions, args: {seasons: 2024}}, schedule: {$call: nba.load_nba_stats_schedules, args: {seasons: 2024}}}
   nba_team_strength: {seasons: 2026}  # 30 rows x 77 cols
+  nba_team_strength_from_frames: {possessions: {$call: nba.load_nba_stats_possessions, args: {seasons: 2025}}, schedule: {$call: nba.load_nba_stats_schedules, args: {seasons: 2025}}}  # 30 rows x 77 cols
   nba_team_luck: {seasons: 2026}
   nba_playoff_series: {seasons: 2025}
   nba_playoff_series_teams: {seasons: 2025}
@@ -331,6 +333,7 @@ nba:
   bref_teams_stats: {season: 2025}  # 2024-25, completed
 
 wnba:
+  wnba_predict_games: {games: {$call: wnba.load_wnba_schedule, args: {seasons: [2024]}}, ratings: {$call: wnba.wnba_team_ratings, args: {seasons: 2024}}}
   espn_wnba_calendar: {season: 2025}
   espn_wnba_draft: {season: 2025}
   espn_wnba_standings: {season: 2025}
@@ -406,6 +409,8 @@ wnba:
   build_wnba_season_wp: {season: 2024}  # 101501 rows x 69 cols
 
 mbb:
+  mbb_predict_games: {games: {$call: mbb.load_mbb_schedule, args: {seasons: [2025]}}, ratings: {$call: mbb.mbb_team_ratings, args: {seasons: 2025}}}
+  strength_of_schedule: {results: {$call: mbb.load_mbb_schedule, args: {seasons: [2025]}}, ratings: {$call: mbb.mbb_team_ratings, args: {seasons: 2025}}}
   espn_mbb_calendar: {season: 2025}
   espn_mbb_game_rosters: {game_id: 401715624}
   espn_mbb_player_stats: {athlete_id: 4702553, season: 2024}
@@ -497,6 +502,8 @@ mbb:
   raw_game_efficiency: {schedule: {$call: mbb.mbb_team_ratings._normalize_schedule, args: {schedule: {$call: mbb.load_mbb_schedule, args: {seasons: 2024}}}}, team_box: {$call: mbb.load_mbb_team_boxscore, args: {seasons: 2024}}}  # 12478 rows x 10 cols
   adjust_efficiency: {game_eff: {$call: mbb.raw_game_efficiency, args: {schedule: {$call: mbb.mbb_team_ratings._normalize_schedule, args: {schedule: {$call: mbb.load_mbb_schedule, args: {seasons: 2024}}}}, team_box: {$call: mbb.load_mbb_team_boxscore, args: {seasons: 2024}}}}}  # 717 rows x 8 cols
   adjust_tempo: {game_eff: {$call: mbb.raw_game_efficiency, args: {schedule: {$call: mbb.mbb_team_ratings._normalize_schedule, args: {schedule: {$call: mbb.load_mbb_schedule, args: {seasons: 2024}}}}, team_box: {$call: mbb.load_mbb_team_boxscore, args: {seasons: 2024}}}}}  # 717 rows x 3 cols
+  adjustment_ledger: {game_eff: {$call: mbb.raw_game_efficiency, args: {schedule: {$call: mbb.mbb_team_ratings._normalize_schedule, args: {schedule: {$call: mbb.load_mbb_schedule, args: {seasons: 2025}}}}, team_box: {$call: mbb.load_mbb_team_boxscore, args: {seasons: 2025}}}}}  # 12570 rows x 27 cols  [private: _normalize_schedule]
+  mbb_adjustment_ledger: {seasons: 2025}  # 12570 rows x 27 cols
   build_mbb_season_wp: {season: 2024}  # 2004997 rows x 61 cols (full pbp season, 29 s)
   aggregate_player_seasons: {seasons: [2025, 2026]}  # 19785 rows x 22 cols
   player_per100_features: {season_stats: {$call: mbb.aggregate_player_seasons, args: {seasons: [2025, 2026]}}}  # 19785 rows x 20 cols
@@ -529,6 +536,9 @@ mbb:
   possession_deciles: {players: {$call: mbb.solve_rapm_league, args: {stints: {$call: mbb.aggregate_stints, args: {resolved: {$call: mbb.resolve_possessions, args: {possessions: {$call: mbb.load_ncaa_mbb_possessions, args: {seasons: 2024}}, xwalk: {$call: mbb.build_player_xwalk, args: {team_rosters: {$call: mbb.load_ncaa_mbb_team_rosters, args: {seasons: 2024}}}}}}}}}, key: 0}}
 
 wbb:
+  wbb_predict_games: {games: {$call: wbb.load_wbb_schedule, args: {seasons: [2025]}}, ratings: {$call: wbb.wbb_team_ratings, args: {seasons: 2025}}}
+  strength_of_schedule: {results: {$call: wbb.load_wbb_schedule, args: {seasons: [2025]}}, ratings: {$call: wbb.wbb_team_ratings, args: {seasons: 2025}}, league: womens}
+  wbb_adjustment_ledger: {seasons: 2025}  # 11252 rows x 27 cols
   espn_wbb_calendar: {season: 2025}
   espn_wbb_standings: {season: 2025}
   espn_wbb_team_roster: {team_id: 2579}
@@ -643,6 +653,7 @@ mlb:
   mlb_statcast_search_wbc: {start_dt: "2023-03-08", end_dt: "2023-03-08"}
   mlb_statcast_player: {player_id: 660271}
   advancement_opportunities: {events: {$call: mlb.mlb_statcast_search, args: {start_dt: "2024-07-06", end_dt: "2024-07-06"}}}  # 154 rows x 3 cols
+  mlb_baserunning_value: {events: {$call: mlb.mlb_statcast_search, args: {start_dt: "2024-07-06", end_dt: "2024-07-06"}}, sprint_speed: {$call: mlb.mlb_statcast_leaderboard_sprint_speed, args: {year: 2024}}}
   mlb_catcher_blocking: {pitches: {$call: mlb.mlb_statcast_search, args: {start_dt: "2024-07-06", end_dt: "2024-07-06"}}}  # 35 rows x 4 cols
   sb_attempts_from_pitches: {pitches: {$call: mlb.mlb_statcast_search, args: {start_dt: "2024-07-06", end_dt: "2024-07-06"}}}  # 2 rows x 5 cols
   mlb_catcher_throwing: {sb_attempts: {$call: mlb.sb_attempts_from_pitches, args: {pitches: {$call: mlb.mlb_statcast_search, args: {start_dt: "2024-07-06", end_dt: "2024-07-06"}}}}}  # 2 rows x 4 cols

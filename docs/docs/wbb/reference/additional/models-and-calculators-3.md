@@ -106,7 +106,7 @@ Delegates to `sportsdataverse.mbb.mbb_season_sim.mbb_season_sim` with `league="w
 
 One row per team: `season, team_id, exp_wins, playoff_prob, conf_title_prob` -- see the mbb core for the full contract.
 
-No returns table is published for this function: no capture: it raises KeyError on a real schedule (the schedule's team ids are integers, the ratings' are strings).
+No returns table is published for this function: no capture: it needs a remaining schedule whose every team has a ratings row, and the package schedule also carries non-Division I opponents the ratings do not rate (KeyError naming them); filter the schedule to rated teams first.
 
 **Example**
 

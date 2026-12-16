@@ -1,0 +1,215 @@
+{
+  "model_type": "wp_ot_reach",
+  "xgboost_version": "3.3.0",
+  "objective": "binary:logistic",
+  "features": [
+    "adj_TimeSecsRem",
+    "pos_score_diff_start",
+    "down",
+    "distance",
+    "yards_to_goal",
+    "pos_team_timeouts_rem_before",
+    "def_pos_team_timeouts_rem_before",
+    "period"
+  ],
+  "n_features": 8,
+  "label": "game reached overtime",
+  "training_seasons": [
+    2004,
+    2021
+  ],
+  "early_stopping": {
+    "fit_seasons": [
+      2004,
+      2018
+    ],
+    "valid_seasons": [
+      2019,
+      2021
+    ]
+  },
+  "holdout_seasons": [
+    2022,
+    2025
+  ],
+  "n_training_rows": 2443381,
+  "hyperparameters": {
+    "objective": "binary:logistic",
+    "eval_metric": "logloss",
+    "eta": 0.05,
+    "max_depth": 5,
+    "min_child_weight": 50,
+    "subsample": 0.8,
+    "colsample_bytree": 0.9,
+    "tree_method": "hist",
+    "seed": 0
+  },
+  "num_boost_round": 410,
+  "source": "cfbfastR-cfb-data cfb/pbp/parquet/play_by_play_{season}.parquet (published)",
+  "trained_date": "2026-12-01",
+  "fitting_script": "tools/fit_cfb_wp_overtime.py",
+  "corrects": {
+    "wp_spread.ubj": "e0895bd32fd12c730468f877209c6eeebffc27a80936c26d0996a2e4f2528a89",
+    "wp_naive.ubj": "2a9473474ea168ba8a91e853f8a16ab28c823aa9b0ead8729087661ed284287e"
+  },
+  "overtime": {
+    "spread_slope": 0.035248,
+    "spread_slope_training_games": 566,
+    "p_extra_point": 0.92,
+    "p_two_point": 0.46,
+    "possession_order": "first snap of the period that is not one of ['Timeout', 'End Period', 'Penalty']",
+    "drive_model": {
+      "classes": [
+        "touchdown",
+        "field_goal",
+        "no_score"
+      ],
+      "features": [
+        "ytg/25",
+        "(ytg/25)^2",
+        "down==2",
+        "down==3",
+        "down==4",
+        "log1p(distance)",
+        "(down==4)*log1p(distance)"
+      ],
+      "coef": [
+        [
+          -0.800566,
+          0.205483,
+          -0.261398,
+          -0.558946,
+          -0.905257,
+          -0.216021,
+          -0.085614
+        ],
+        [
+          0.131807,
+          -0.103413,
+          0.167355,
+          0.342913,
+          0.620481,
+          0.099465,
+          -0.004867
+        ],
+        [
+          0.668759,
+          -0.10207,
+          0.094043,
+          0.216033,
+          0.284775,
+          0.116557,
+          0.090482
+        ]
+      ],
+      "intercept": [
+        1.799185,
+        -0.667682,
+        -1.131503
+      ],
+      "training_rows": 7533
+    },
+    "live_bound": 0.1,
+    "live_bound_train_logloss": {
+      "0.0": 0.74072,
+      "0.01": 0.68094,
+      "0.02": 0.67654,
+      "0.03": 0.67399,
+      "0.05": 0.66968,
+      "0.08": 0.66274,
+      "0.1": 0.65805
+    }
+  },
+  "caveats": [
+    "The regulation boosters being corrected were trained on 2004-2026, so the 2022-25 holdout is out of sample only for the correction (q, the spread slope, the drive model, the bound).",
+    "During development the drive model's C (0.01-10), known vs inferred possession order and the try rates were compared on 2022-25 before the design was fixed; C = 1.0 is sklearn's default and the try rates are the ones cfb_pbp already pins.",
+    "Overtime labels are noisy: ESPN's overtime feed has possession and score errors, so about 15% of live overtime snaps carry a margin their possession order cannot have.",
+    "A trial q with the shipped features and hyperparameters was early-stopped on 2022-25 and its 2022-25 regulation calibration inspected before the design was fixed; the shipped q early-stops on 2019-21 only.",
+    "live_bound was chosen at the top of its grid (0.10) with the 2004-21 log loss still falling: it shrinks live overtime snaps for noisy labels, and fourth-down overtime branches mix those bounded values with unbounded terminal ones. It never touches regulation.",
+    "q has no spread feature: favoured leaders' overtime rate is over-predicted and underdog leaders' under-predicted by about 0.01-0.02 at 5-10 minutes (a WP effect under 0.01)."
+  ],
+  "holdout_metrics": {
+    "regulation": {
+      "before": {
+        "n": 480428,
+        "brier": 0.11281,
+        "logloss": 0.34625
+      },
+      "after": {
+        "n": 480428,
+        "brier": 0.11259,
+        "logloss": 0.34599
+      },
+      "brier_delta": {
+        "delta": -0.00022,
+        "ci95": [
+          -0.000383,
+          -2.2e-05
+        ]
+      },
+      "naive_before": {
+        "n": 480428,
+        "brier": 0.13695,
+        "logloss": 0.4119
+      },
+      "naive_after": {
+        "n": 480428,
+        "brier": 0.13671,
+        "logloss": 0.41111
+      }
+    },
+    "q4": {
+      "before": {
+        "n": 120265,
+        "brier": 0.07355,
+        "logloss": 0.23051
+      },
+      "after": {
+        "n": 120265,
+        "brier": 0.07273,
+        "logloss": 0.22766
+      },
+      "brier_delta": {
+        "delta": -0.000822,
+        "ci95": [
+          -0.001285,
+          -0.000324
+        ]
+      }
+    },
+    "tied_last_2m": {
+      "before": {
+        "n": 1340,
+        "brier": 0.24822,
+        "logloss": 0.75056
+      },
+      "after": {
+        "n": 1340,
+        "brier": 0.21431,
+        "logloss": 0.61788
+      },
+      "won": 0.6478,
+      "mean_before": 0.79,
+      "mean_after": 0.655
+    },
+    "overtime": {
+      "before": {
+        "n": 1336,
+        "brier": 0.38631,
+        "logloss": 1.36039
+      },
+      "after": {
+        "n": 1336,
+        "brier": 0.22181,
+        "logloss": 0.6408
+      },
+      "flat_half": {
+        "n": 1336,
+        "brier": 0.25,
+        "logloss": 0.69315
+      }
+    },
+    "q_logloss_holdout": 0.15823
+  },
+  "sha256": "89f1239f0349602f6a24b9de463504587fd897289f73a469e25434ec588bd638"
+}

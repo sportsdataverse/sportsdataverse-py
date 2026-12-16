@@ -41,6 +41,17 @@ Aggregation definitions encode conventions PROVEN against the box score:
 Source gaps are exempt (``EXEMPT``): 2004-05 box penalties are "0-0", and
 ESPN's 2013 play feed has almost no sacks, so 2013 rushing cannot match.
 
+The rates are graded only over team-games that join the box, so the check also
+proves the population is whole (``--checks`` runs it without
+``schema_contract``, so nothing else would notice):
+  * ``games`` -- per season, the share of the oracle's team-games the pbp
+    joins under that same season, against its own floor (``floors_games``;
+    a season with no floor yet is held to the lowest one). Dropped games, a
+    dropped season and games filed under a null or wrong season fire here.
+  * a floored season with no measured row at all (a null ``season`` /
+    ``game_id`` / ``pos_team_id``), a floored rate that measured nothing, or a
+    missing required column each fire a WARN instead of reading as a clean run.
+
 Regenerate the oracle, then refresh the floors::
 
     python -m tools.validation.checks.boxscore_parity --extract-oracle cfb_pbp
@@ -126,6 +137,15 @@ METRICS: dict[str, tuple[str, str]] = {
     "complete_feed": ("floors_complete", "complete_pct"),
     "within_5": ("floors_within_5", "within_5_pct"),
 }
+
+#: Snapshot key of the per-season ``games`` floors (share of the oracle's team-games joined).
+GAMES_KEY = "floors_games"
+
+#: Percentage points a season's joined share may fall below its floor. The
+#: oracle is committed and the pbp changes only on a republish, so the share
+#: falls only when games (or their keys) go missing; 0.5pp is about 4 games in a
+#: 1,800 team-game season.
+GAMES_TOLERANCE_PP = 0.5
 
 _REQUIRED = [
     "game_id",
@@ -332,9 +352,9 @@ def aggregate(frame: pl.DataFrame) -> pl.DataFrame:
         .with_columns(total_yds=c("rush_yds") + c("pass_yds"))
         .rename({"pos_team_id": "team_key"})
     )
-    # Accepted fouls only. Text yardage before 2014 is always positive, so the
-    # sign rule alone would put every foul on the defense: prefer the parser's
-    # resolved team. Intentional grounding is a 0-yard penalty in ESPN's box
+    # Accepted fouls only. Releases built before the signed yds_penalty (2026-12)
+    # carry the text's own sign, always positive before 2014, so the sign rule
+    # alone would put every foul on the defense: prefer the parser's resolved team. Intentional grounding is a 0-yard penalty in ESPN's box
     # (its loss is the play result).
     accepted = (_b("penalty_flag") == 1) & (_b("penalty_declined") == 0) & (_b("penalty_offset") == 0)
     sign_team = pl.when(c("penalty_yards_signed") > 0).then(c("def_pos_team_id")).otherwise(c("pos_team_id"))
@@ -458,22 +478,106 @@ def measure(frame: pl.DataFrame, oracle: pl.DataFrame) -> pl.DataFrame:
     return pl.concat(rows) if rows else pl.DataFrame()
 
 
+def game_coverage(frame: pl.DataFrame, oracle: pl.DataFrame) -> pl.DataFrame:
+    """Per season, the share of the oracle's team-games that the pbp joins.
+
+    :func:`measure` grades only the team-games that join, and grades each under
+    the pbp's ``season``, so a season the pbp lost, a game whose keys went null
+    or a game filed under the wrong season would leave the rates untouched.
+    This counts the join against the oracle instead, by the oracle's own
+    ``season``: a team-game is joined only when the pbp carries it under that
+    same season (its first play's, as :func:`aggregate` takes it).
+
+    Args:
+        frame: Play-by-play frame carrying ``game_id``, ``season`` and ``pos_team_id``.
+        oracle: ESPN team box, one row per ``(game_id, team_id)``.
+
+    Returns:
+        One row per oracle season: ``season``, ``n_oracle``, ``n_joined`` and
+        ``games_pct`` (100 * joined / oracle).
+
+    Raises:
+        JoinKeyError: If ``game_id`` differs in dtype between the two, or a
+            non-null ``pos_team_id`` does not survive the ``Int64`` cast.
+
+    Example:
+        Count the joined team-games per season::
+
+            import polars as pl
+            from tools.validation.checks import boxscore_parity
+            from tools.validation.registry import resolve
+
+            frame, _ = resolve("cfb_pbp")
+            oracle = pl.read_parquet(boxscore_parity.oracle_path("cfb_pbp"))
+            print(boxscore_parity.game_coverage(frame, oracle))
+    """
+    if frame.schema["game_id"] != oracle.schema["game_id"]:
+        raise JoinKeyError(f"game_id: pbp {frame.schema['game_id']} vs oracle {oracle.schema['game_id']}")
+    keys = (
+        frame.filter(c("game_id").is_not_null() & c("pos_team_id").is_not_null())
+        .group_by("game_id", "pos_team_id")
+        .agg(pbp_season=c("season").first())
+        .with_columns(team_id=c("pos_team_id").cast(pl.Int64, strict=False))
+    )
+    if (lost := int(keys.get_column("team_id").null_count())) > 0:
+        raise JoinKeyError(f"{lost} team key(s) did not survive the Int64 cast; refusing to count a subset")
+    return (
+        oracle.select("game_id", "team_id", "season")
+        .join(keys.select("game_id", "team_id", "pbp_season"), on=["game_id", "team_id"], how="left")
+        .group_by("season")
+        .agg(n_oracle=pl.len(), n_joined=(c("pbp_season") == c("season")).fill_null(False).sum())
+        .with_columns(games_pct=100.0 * c("n_joined") / c("n_oracle"))
+        .sort("season")
+    )
+
+
+def _warn(dataset: str, ctx: CheckContext, message: str, locator: dict, **kw: object) -> Finding:
+    return Finding(
+        "boxscore_parity", Severity.WARN, ctx.domain, dataset, message, locator=locator, needs_judgment=True, **kw
+    )
+
+
+def _games_floors(snapshot: dict, coverage: dict) -> list[tuple[int, float, str]]:
+    """``(season, floor, note)`` to grade: every floored season, plus each measured season with no floor yet.
+
+    A season the floors predate (a new season in the data) is held to the lowest
+    committed floor until a ``--refresh`` records its own, so it is never
+    ungraded. No ``games`` floors at all (an older snapshot) grades nothing.
+    """
+    floors = {int(s): f for s, f in snapshot.get(GAMES_KEY, {}).items()}
+    if not floors:
+        return []
+    lowest = min(floors.values())
+    seasons = set(floors) | {s for s in coverage if s is not None}
+    return [
+        (s, floors[s], "") if s in floors else (s, lowest, " (no floor of its own yet: the lowest committed one)")
+        for s in sorted(seasons)
+    ]
+
+
 def run(dataset: str, frame: pl.DataFrame, ctx: CheckContext) -> list[Finding]:
     """Report seasons whose box-score parity regressed below its measured floor.
 
     Skips (returning an empty list) when the committed oracle or floor snapshot
-    is absent, when required columns are missing, or when nothing joins -- a
-    check that aborts the run is worse than one that reports nothing.
+    is absent or the snapshot carries no floor -- a check that aborts the run
+    is worse than one that reports nothing. Once floors exist, an incomplete
+    population is reported rather than graded as clean: a missing required
+    column, a season short of its ``games`` floor (a season with no floor yet
+    is held to the lowest committed one), a floored season with no measured
+    row, and a floored rate that measured nothing each fire a WARN.
 
     Args:
         dataset: Registered dataset name.
         frame: The data frame under validation.
         ctx: Check context supplying domain and thresholds
-            (``boxscore_parity_tolerance_pp`` overrides the default).
+            (``boxscore_parity_tolerance_pp`` and
+            ``boxscore_parity_games_tolerance_pp`` override the defaults).
 
     Returns:
-        One WARN Finding per (stat, season, metric) that fell below floor minus
-        tolerance; empty when every season holds.
+        WARN Findings: one per (stat, season, metric) that fell below floor
+        minus tolerance or measured nothing, one per season short of its
+        ``games`` floor or missing from the measurement, or a single one for
+        missing required columns; empty when every season holds.
 
     Raises:
         JoinKeyError: Propagated from :func:`measure` when a team join key
@@ -493,38 +597,99 @@ def run(dataset: str, frame: pl.DataFrame, ctx: CheckContext) -> list[Finding]:
     op, fp = oracle_path(dataset), floor_path(dataset)
     if not op.exists() or not fp.exists():
         return []
-    if any(col not in frame.columns for col in _REQUIRED):
-        return []
-
     snapshot = json.loads(fp.read_text(encoding="utf-8"))
-    if not any(snapshot.get(key) for key, _ in METRICS.values()):
+    if not any(snapshot.get(key) for key in (*(k for k, _ in METRICS.values()), GAMES_KEY)):
         return []
-    measured = measure(frame, pl.read_parquet(op))
-    if measured.is_empty():
-        return []
+    if missing := [col for col in _REQUIRED if col not in frame.columns]:
+        return [
+            _warn(
+                dataset,
+                ctx,
+                f"box-score parity not graded: {dataset} lacks required column(s) {missing}",
+                {"metric": "missing", "columns": missing},
+            )
+        ]
 
+    oracle = pl.read_parquet(op)
+    measured = measure(frame, oracle)
     tol = ctx.thresholds.get("boxscore_parity_tolerance_pp", DEFAULT_TOLERANCE_PP)
+    games_tol = ctx.thresholds.get("boxscore_parity_games_tolerance_pp", GAMES_TOLERANCE_PP)
     findings: list[Finding] = []
-    for row in measured.sort(["stat", "season"]).to_dicts():
+
+    # Completeness first: the rates below are graded only over what joined.
+    coverage = {row["season"]: row for row in game_coverage(frame, oracle).to_dicts()}
+    short: set[int] = set()
+    for season, floor, note in _games_floors(snapshot, coverage):
+        row = coverage.get(season, {"games_pct": 0.0, "n_joined": 0, "n_oracle": 0})
+        if row["games_pct"] >= floor - games_tol:
+            continue
+        short.add(season)
+        findings.append(
+            _warn(
+                dataset,
+                ctx,
+                f"{dataset} joins {row['games_pct']:.1f}% of ESPN's {season} team-games "
+                f"({row['n_joined']:,} of {row['n_oracle']:,}) vs floor {floor:.1f}%{note} "
+                f"(tolerance {games_tol}pp): games, their keys or their season are missing or mislabeled",
+                {"season": season, "metric": "games"},
+                expected=round(floor, 2),
+                actual=round(row["games_pct"], 2),
+                metric=round(row["games_pct"] - floor, 2),
+            )
+        )
+
+    rows = {(r["stat"], r["season"]): r for r in measured.to_dicts()}
+    seasons = {season for _, season in rows}
+    floored = sorted(
+        {(stat, int(s)) for key, _ in METRICS.values() for stat, per in snapshot.get(key, {}).items() for s in per}
+    )
+    for season in sorted({season for _, season in floored} - seasons - short):
+        findings.append(
+            _warn(
+                dataset,
+                ctx,
+                f"box-score parity not graded in {season}: no team-game of that season joined ESPN's box "
+                f"(the season is missing from {dataset}, or its game_id / season / pos_team_id keys are null)",
+                {"season": season, "metric": "missing"},
+            )
+        )
+
+    for stat, season in floored:
+        if season not in seasons:
+            continue  # reported once per season above
+        row = rows.get((stat, season), {})
         for metric, (key, col) in METRICS.items():
-            floor = snapshot.get(key, {}).get(row["stat"], {}).get(str(row["season"]))
-            if floor is None or row[col] is None or row[col] >= floor - tol:
+            floor = snapshot.get(key, {}).get(stat, {}).get(str(season))
+            if floor is None:
+                continue
+            locator = {"stat": stat, "season": season, "metric": metric}
+            value = row.get(col)
+            if value is None:
+                findings.append(
+                    _warn(
+                        dataset,
+                        ctx,
+                        f"{stat!r} box-score parity ({metric}) not measured in {season}: "
+                        f"no team-game left to grade vs floor {floor:.1f}%",
+                        locator,
+                        expected=round(floor, 2),
+                    )
+                )
+                continue
+            if value >= floor - tol:
                 continue
             n = row["n_complete"] if metric == "complete_feed" else row["n"]
             findings.append(
-                Finding(
-                    "boxscore_parity",
-                    Severity.WARN,
-                    ctx.domain,
+                _warn(
                     dataset,
-                    f"{row['stat']!r} box-score parity ({metric}) regressed in {row['season']}: "
-                    f"{row[col]:.1f}% vs floor {floor:.1f}% "
+                    ctx,
+                    f"{stat!r} box-score parity ({metric}) regressed in {season}: "
+                    f"{value:.1f}% vs floor {floor:.1f}% "
                     f"(tolerance {tol}pp, n={n:,})",
-                    locator={"stat": row["stat"], "season": row["season"], "metric": metric},
+                    locator,
                     expected=round(floor, 2),
-                    actual=round(row[col], 2),
-                    metric=round(row[col] - floor, 2),
-                    needs_judgment=True,
+                    actual=round(value, 2),
+                    metric=round(value - floor, 2),
                 )
             )
     return findings
@@ -548,7 +713,8 @@ def _refresh(dataset: str, *, accept_worse: bool | tuple[str, ...] = False) -> i
         print(f"missing oracle {op} -- generate it with --extract-oracle {dataset}")
         return 2
     frame, _ = resolve(dataset)
-    measured = measure(frame, pl.read_parquet(op))
+    oracle = pl.read_parquet(op)
+    measured = measure(frame, oracle)
     payload: dict[str, object] = {"dataset": dataset, "tolerance_pp": DEFAULT_TOLERANCE_PP}
     for key, col in METRICS.values():
         floors: dict[str, dict[str, float]] = {}
@@ -556,10 +722,12 @@ def _refresh(dataset: str, *, accept_worse: bool | tuple[str, ...] = False) -> i
             if row[col] is not None:
                 floors.setdefault(row["stat"], {})[str(row["season"])] = round(row[col], 2)
         payload[key] = floors
+    games = {str(r["season"]): round(r["games_pct"], 2) for r in game_coverage(frame, oracle).to_dicts()}
+    payload[GAMES_KEY] = games
     if rc := write_guarded(floor_path(dataset), payload, lower_is_worse, accept_worse=accept_worse):
         return rc
     n = sum(len(v) for key, _ in METRICS.values() for v in payload[key].values())  # type: ignore[union-attr]
-    print(f"wrote {floor_path(dataset)}: {n} (stat, season, metric) floors")
+    print(f"wrote {floor_path(dataset)}: {n} (stat, season, metric) floors, {len(games)} season games floors")
     return 0
 
 

@@ -1,11 +1,11 @@
 ---
-title: "Soccer (all) — ESPN core API (v2) — Season: pointer–futures"
-sidebar_label: "Season: pointer–futures"
-sidebar_position: 4
-description: "Soccer (all) — ESPN core API (v2) — Season: pointer–futures — function reference in sdv-py, the SportsDataverse Python package."
+title: "Soccer (all) — ESPN core API (v2) — Season: pointer–draft"
+sidebar_label: "Season: pointer–draft"
+sidebar_position: 5
+description: "Soccer (all) — ESPN core API (v2) — Season: pointer–draft — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---
-# Soccer (all) — ESPN core API (v2) — Season: pointer–futures
+# Soccer (all) — ESPN core API (v2) — Season: pointer–draft
 
 ## espn_soccer_season_pointer
 
@@ -433,6 +433,7 @@ Season type leaders.
 |---|---|---|
 | `season` | Int64 | Season of the leaderboard, read from the payload's $ref (/seasons/<year>/). |
 | `season_type` | Int64 | Season type of the leaderboard (e.g., 2 regular season, 3 postseason; soccer uses 1), read from the payload's $ref (/types/<type>/). |
+| `event_id` | Int64 | Null on a season leaderboard (only the per-game leaders' $ref names an event). |
 | `category_name` | String | ESPN stat key of the leaderboard (e.g., "pointsPerGame", "passingYards", "goalsLeaders"). |
 | `category_display_name` | String | Full name of the leaderboard (e.g., "Points Per Game"). |
 | `category_short_display_name` | String | Short name of the leaderboard (e.g., "PPG"). |
@@ -443,6 +444,7 @@ Season type leaders.
 | `value` | Float64 | The leader's value of the category's stat. |
 | `display_value` | String | The value as ESPN displays it; soccer gives a summary here instead (e.g., "Matches: 35, Goals: 27"). |
 | `short_display_value` | String | Short form of the soccer summary (e.g., "M: 35, G: 27: A: 8"); soccer only, null elsewhere. |
+| `active` | Boolean | Null on a season leaderboard (only the all-time leaders carry the flag). |
 | `athlete_ref` | String | Core v2 URL of the athlete for that season. |
 | `team_ref` | String | Core v2 URL of the athlete's team for that season. |
 | `statistics_ref` | String | Core v2 URL of the athlete's full statistics for that season and season type. |
@@ -959,73 +961,39 @@ Season draft.
 espn_soccer_season_draft(league='eng.1', season=2024)
 ```
 
-## espn_soccer_season_draft_round_picks
+## espn_soccer_season_draft_rounds
 
-Season draft round picks.
+Every pick of one season's draft, round by round: one row per pick.
 
-**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/seasons/{season}/draft/rounds/{round_num}/picks`
+**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/seasons/{season}/draft/rounds`
 
-**Valid URL:** [https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/seasons/2024/draft/rounds/1/picks](https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/seasons/2024/draft/rounds/1/picks)
-
-| API Parameter | Python | Pattern | Required | Nullable | Description |
-|---|---|:---:|:---:|:---:|---|
-| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `eng.1` (required; no default). ESPN lists every slug (`eng.1`, `esp.1`, `uefa.champions`, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after `/leagues/` in each item's `$ref`. |
-| `season` | `season` |  | `Y` |  | season path parameter. |
-| `round_num` | `round_num` |  | `Y` |  | round_num path parameter. |
-
-### Returns {#espn_soccer_season_draft_round_picks-returns}
-
-**`return_parsed=True`** (default) — the output of `parse_items`; pass `return_as_pandas=True` for a `pandas.DataFrame`.
-
-No returns table is published for this endpoint: no capture: 404 in nba, nfl, mlb, nhl, wnba, cfb, mbb, wbb with the documented example arguments (2026-10-07).
-
-**`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
-
-### Raises {#espn_soccer_season_draft_round_picks-raises}
-
-| Exception | Description |
-|---|---|
-| `NoDataError` | The host answered 404 -- the requested resource does not exist. |
-| `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
-| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
-
-### Example {#espn_soccer_season_draft_round_picks-example}
-
-```python
-espn_soccer_season_draft_round_picks(league='eng.1', season=2024, round_num='1')
-```
-
-## espn_soccer_season_futures
-
-Season futures.
-
-**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/seasons/{season}/futures`
-
-**Valid URL:** [https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/seasons/2024/futures](https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/seasons/2024/futures)
+**Valid URL:** [https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/seasons/2026/draft/rounds](https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/seasons/2026/draft/rounds)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
 | `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `eng.1` (required; no default). ESPN lists every slug (`eng.1`, `esp.1`, `uefa.champions`, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after `/leagues/` in each item's `$ref`. |
 | `season` | `season` |  | `Y` |  | season path parameter. |
 
-### Returns {#espn_soccer_season_futures-returns}
+### Returns {#espn_soccer_season_draft_rounds-returns}
 
 **`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
 
 | col_name | type | description |
 |---|---|---|
-| `$ref` | String | URL of the ESPN Core API resource for this season futures market (e.g., the league championship winner market for a given season). |
-| `display_name` | String | Human-readable label for the futures market (e.g., "NBA Championship Winner"). |
-| `futures` | String | JSON-encoded list of futures entries for the market, each with the odds provider (id, name, priority, active flag) and the sportsbook lines pairing a team reference with its odds value (e.g., "+440"). |
-| `id` | Int64 | Numeric ESPN identifier for the futures market (e.g., 2564). |
-| `name` | String | Short name of the futures market (e.g., "NBA - Winner"). |
-| `type` | String | Machine-readable key for the kind of futures market (e.g., "winLeague"). |
-| `count` | Int64 | Total items in the ESPN collection across every page (the page envelope's count), the same on every row; more than the row count means this is one page of several (pass the wrapper's limit= or page=). |
-| `page_count` | Int64 | Pages the collection spans at the requested limit (the page envelope's pageCount), the same on every row; above 1 means rows are missing from this frame. |
+| `round_number` | Int64 | Round of the pick, read from the round it is listed under. |
+| `pick` | Int64 | Pick number within the round. |
+| `overall` | Int64 | Overall pick number in the draft. |
+| `traded` | Boolean | Whether the pick was traded. |
+| `trade_note` | String | ESPN's note on how the team got the pick (e.g., "via IND"); it can be set when traded is false. |
+| `status_id` | Int64 | ESPN status id of the pick (3 is selection made). |
+| `status_name` | String | Status key of the pick (e.g., "SELECTION_MADE"). |
+| `status_description` | String | Status of the pick (e.g., "Selection Made"). |
+| `athlete_$ref` | String | Core v2 URL of the drafted player's draft profile (/draft/athletes/<id>); that id is not the athlete id. |
+| `team_$ref` | String | Core v2 URL of the team holding the pick. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
-### Raises {#espn_soccer_season_futures-raises}
+### Raises {#espn_soccer_season_draft_rounds-raises}
 
 | Exception | Description |
 |---|---|
@@ -1033,8 +1001,8 @@ Season futures.
 | `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
 | `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
 
-### Example {#espn_soccer_season_futures-example}
+### Example {#espn_soccer_season_draft_rounds-example}
 
 ```python
-espn_soccer_season_futures(league='eng.1', season=2024)
+espn_soccer_season_draft_rounds(league='eng.1', season=2026)
 ```

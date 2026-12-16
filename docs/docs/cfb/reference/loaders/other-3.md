@@ -1,11 +1,11 @@
 ---
-title: "CFB dataset loaders — Other: adjusted_breakdowns–group_aliases"
-sidebar_label: "Other: adjusted_breakdowns–group_aliases"
-sidebar_position: 19
-description: "CFB dataset loaders — Other: adjusted_breakdowns–group_aliases — function reference in sdv-py, the SportsDataverse Python package."
+title: "CFB dataset loaders — Other: adjusted_breakdowns–rolling_windows"
+sidebar_label: "Other: adjusted_breakdowns–rolling_windows"
+sidebar_position: 20
+description: "CFB dataset loaders — Other: adjusted_breakdowns–rolling_windows — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---
-# CFB dataset loaders — Other: adjusted_breakdowns–group_aliases
+# CFB dataset loaders — Other: adjusted_breakdowns–rolling_windows
 
 ## load_cfb_adjusted_breakdowns
 
@@ -276,4 +276,196 @@ One season-less file: every name, abbreviation, slug and source id that a source
 
 ```python
 load_cfb_group_aliases()
+```
+
+## load_cfb_defense_vs_position
+
+Release: [cfb_defense_vs_position](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/cfb_defense_vs_position) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/cfb_defense_vs_position/cfb_defense_vs_position_{season}.parquet`
+
+:::caution[Coverage]
+One row per (season, defense team_id, position_group QB / RB / WR / TE): what each defense allowed to that offensive group, sdv-py's defense_vs_position over the season's ESPN pbp and ESPN rosters (cfbfastR-cfb-data stage 66), regular season + postseason, FBS and FCS defenses alike (division says which). Published 2014-2026 (earlier ESPN rosters carry no positions, so no asset); a season with no asset is skipped. WR / TE rates are over targets naming a receiver, which ESPN often omits on incompletions (unattributed_target_share), so they read high; every _pct is among FBS qualifiers only and reads higher = better defense.
+:::
+
+### Returns {#load_cfb_defense_vs_position-returns}
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season (START year, Int64) of the plays the row summarizes, regular season plus postseason. |
+| `team_id` | Int64 | ESPN team id (Int64) of the DEFENSE the row describes. |
+| `pos_team` | String | The defense's school name from the unified schedule (e.g. 'Auburn'); named pos_team like the summaries tables, though it is the defense here. |
+| `division` | String | The defense's division from the unified schedule, e.g. 'fbs' or 'fcs' (the only two values in 2026); only fbs rows get a _pct. |
+| `conference` | String | The defense's conference that season (e.g. 'Big Ten'). |
+| `position_group` | String | Offensive group the row's plays belong to: 'QB' (every dropback), 'RB' (RB and FB), 'WR' or 'TE'; carriers and receivers are grouped by their ESPN roster position that season. |
+| `plays` | Int64 | Plays counted for the group: for QB every dropback (pass attempt or sack) plus carries by rostered QBs; for RB, WR and TE the carries and named targets of the group's players. A completion to a TE counts for QB and for TE. |
+| `games` | Int64 | Games in which the defense faced at least one of the group's plays. |
+| `epa_per_play_allowed` | Float64 | Mean EPA of the group's plays against this defense; lower is the better defense. WR / TE rows are on targets naming a receiver. |
+| `success_rate_allowed` | Float64 | Share (0-1) of the group's plays with EPA > 0; lower is the better defense. |
+| `explosive_rate_allowed` | Float64 | Share (0-1) of the group's plays that are explosive: a dropback with EPA >= 2.4 or a carry with EPA >= 1.8; lower is the better defense. |
+| `dropbacks` | Int64 | QB rows only (null otherwise): dropbacks faced, pass attempts plus sacks. ESPN's CFB pbp has no scramble flag, so a scramble is a carry. |
+| `sack_rate_allowed` | Float64 | QB rows only: sacks per dropback, the rate at which the defense got sacks (0-1). Here HIGHER is the better defense. |
+| `carries` | Int64 | RB rows only (null otherwise): carries by the season's rostered RBs and FBs against this defense. |
+| `rush_yards_per_carry_allowed` | Float64 | RB rows only: rushing yards per RB / FB carry (the pbp's yds_rushed, statYardage where that is null); lower is the better defense. |
+| `targets` | Int64 | WR / TE rows only (null otherwise): targets naming a receiver of the group. |
+| `yards_per_target_allowed` | Float64 | WR / TE rows only: receiving yards per target naming a receiver, an incompletion or interception counting 0; lower is the better defense. |
+| `qualified` | Boolean | True when games >= 3; only qualified FBS defenses get a _pct. |
+| `unattributed_target_share` | Float64 | WR / TE rows only, the same value on both: of the throws the defense faced (dropbacks that are not sacks), the share naming no receiver, i.e. pass volume missing from the WR and TE rows (producer docs: FBS median 0.12 in 2014, 0.33 in 2024). |
+| `epa_per_play_allowed_pct` | Float64 | Percentile (0-100) of epa_per_play_allowed among FBS defenses with qualified true in the season's position group, Weibull 100 * (n + 1 - rank) / (n + 1); higher = allowed less EPA per play. Null for FCS defenses, non-qualifiers and a cohort under 5 teams. |
+| `success_rate_allowed_pct` | Float64 | Percentile (0-100) of success_rate_allowed among FBS defenses with qualified true in the season's position group, Weibull 100 * (n + 1 - rank) / (n + 1); higher = allowed a lower success rate. Null for FCS defenses, non-qualifiers and a cohort under 5 teams. |
+| `explosive_rate_allowed_pct` | Float64 | Percentile (0-100) of explosive_rate_allowed among FBS defenses with qualified true in the season's position group, Weibull 100 * (n + 1 - rank) / (n + 1); higher = allowed a lower explosive rate. Null for FCS defenses, non-qualifiers and a cohort under 5 teams. |
+| `sack_rate_allowed_pct` | Float64 | QB rows only. Percentile (0-100) of sack_rate_allowed among FBS defenses with qualified true in the season's position group, Weibull 100 * (n + 1 - rank) / (n + 1); higher = a HIGHER sack rate (the one reversed column). Null for FCS defenses, non-qualifiers and a cohort under 5 teams. |
+| `rush_yards_per_carry_allowed_pct` | Float64 | RB rows only. Percentile (0-100) of rush_yards_per_carry_allowed among FBS defenses with qualified true in the season's position group, Weibull 100 * (n + 1 - rank) / (n + 1); higher = allowed fewer yards per carry. Null for FCS defenses, non-qualifiers and a cohort under 5 teams. |
+| `yards_per_target_allowed_pct` | Float64 | WR / TE rows only. Percentile (0-100) of yards_per_target_allowed among FBS defenses with qualified true in the season's position group, Weibull 100 * (n + 1 - rank) / (n + 1); higher = allowed fewer yards per named target. Null for FCS defenses, non-qualifiers and a cohort under 5 teams. |
+
+```python
+load_cfb_defense_vs_position(seasons=2026)
+```
+
+## load_cfb_league_averages
+
+Release: [cfb_league_averages](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/cfb_league_averages) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/cfb_league_averages/cfb_league_averages_{season}.parquet`
+
+:::caution[Coverage]
+One row per (season, level, entity, category, metric): the mean / median / sd / n baseline of every published metric column of the cfb team_summaries, passing, rushing and receiving tables plus the team-game frame behind cfb percentiles (cfbfastR-cfb-data league_averages.py). The statistics describe the distribution of team, qualified-player or team-game rows over the same population the _rank / _pct columns use, not a pooled per-play rate, and only FBS-vs-FBS games feed the family. Published 2004-2026; a season with no asset is skipped.
+:::
+
+### Returns {#load_cfb_league_averages-returns}
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season (START year, Int64) the baseline describes. |
+| `level` | String | Tier the row is scoped to: 'fbs' (all FBS), 'p4' (Power 5 including the Pac-12 through 2023, Power 4 from 2024) or 'g5' (Group of 5 / 6, same cutover). No 'fcs' level. |
+| `entity` | String | Population the statistics are taken over: 'team' (team_summaries, team_game) or 'player' (passing, rushing, receiving). |
+| `category` | String | Source table of the metric: 'team_summaries', 'passing', 'rushing', 'receiving', or 'team_game' (the per-game frame behind cfb percentiles). |
+| `metric` | String | Name of the summarized column in that table (e.g. 'EPAplay', 'TEPA'). Ids, ranks, percentiles (incl. _pos_pct / _conf_pct) and sample-size columns are never metrics. |
+| `mean` | Float64 | Unweighted mean of the metric across the qualifying rows with a finite value, not a pooled per-play rate. |
+| `median` | Float64 | Median of the metric across the same qualifying, finite rows. |
+| `sd` | Float64 | Sample standard deviation (ddof = 1) of the metric across the same rows; null when n == 1. |
+| `n` | Int64 | Count of qualifying rows with a finite value the statistics are computed over, the same denominator as the matching _pct column. |
+| `qualifier_min` | Float64 | Per-team-game leaderboard gate applied before summarizing a player category: 14.0 dropbacks (passing), 6.25 carries (rushing), 1.875 targets (receiving); null on the team categories. |
+
+```python
+load_cfb_league_averages(seasons=2026)
+```
+
+## load_cfb_metric_curves
+
+Release: [cfb_metric_curves](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/cfb_metric_curves) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/cfb_metric_curves/metric_curves_{season}.parquet`
+
+:::caution[Coverage]
+One row per (season, entity, metric, down, x bucket): the league, team and player rate curves sdv-py's metric_curves builds from one season of the ESPN CFB pbp, regular season + postseason (cfbfastR-cfb-data stage 65): fg_pct_by_distance, fourth_conv_by_ytg and success_by_down_distance every season, cmp_pct_by_air_yards and epa_by_air_yards from 2025 only (earlier pbp has almost no air yards, so the producer drops them). Published 2004-2026; a season with no asset is skipped; a bucket with no attempt has no row. entity_id stays String, as metric_curves emits it (team and athlete ids share the column, id_source names the id space); team_id is Int64.
+:::
+
+### Returns {#load_cfb_metric_curves-returns}
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season the curve covers (START year, Int64), regular season plus postseason. |
+| `entity_type` | String | 'league' (every attempt), 'team' (the offense, or the kicking team) or 'player' (the passer on the air-yards curves, the kicker on fg_pct_by_distance; the other two curves have no player rows). |
+| `entity_id` | String | ESPN team id on team rows, ESPN athlete id on player rows, null on league rows; String, as published and as metric_curves emits it. |
+| `entity_name` | String | Team display name on team rows (e.g. 'Boston College Eagles'), the kicker's or passer's name as the pbp carries it on player rows; null on league rows. |
+| `team_id` | Int64 | On player rows, the ESPN team id (Int64) of the team of most of the player's attempts in that bucket; null on league and team rows. |
+| `id_source` | String | Id system of entity_id and team_id; always 'espn' here. |
+| `metric` | String | Curve name: 'fg_pct_by_distance', 'fourth_conv_by_ytg', 'success_by_down_distance', 'cmp_pct_by_air_yards' or 'epa_by_air_yards' (the last two from 2025 on). |
+| `down` | Int64 | Down (1-4) on success_by_down_distance rows, that curve's second axis; null on every other metric. |
+| `x_lo` | Float64 | Inclusive lower edge of the bucket, in yards: kick distance (yds_fg) for fg_pct_by_distance, air yards for the air-yards curves, yards to go for the fourth-down and down-distance curves. Edges are fixed in metric_curves.BUCKET_EDGES. |
+| `x_hi` | Float64 | Exclusive upper edge of the bucket, in the same yards (100 is an open top); an attempt at exactly x_hi falls in the next bucket, and one outside every bucket (e.g. a field goal under 15 yards) is dropped. |
+| `attempts` | Int64 | Attempts in the bucket, always at least 1: field-goal attempts, pass attempts with air yards, fourth-down rushes and passes that stood, or standing scrimmage plays on downs 1-4. |
+| `successes` | Int64 | Attempts in the bucket that succeeded: a made field goal, a completion (cmp_pct_by_air_yards), an EPA success (epa_by_air_yards, success_by_down_distance), or a fourth-down first down or offensive touchdown. |
+| `rate` | Float64 | successes / attempts (0-1), computed exactly with no smoothing. |
+| `epa_per_att` | Float64 | Mean pbp EPA of the bucket's attempts that have one (the kick or the play); null when none does. |
+
+```python
+load_cfb_metric_curves(seasons=2026)
+```
+
+## load_cfb_poll_analytics
+
+Release: [cfb_poll_analytics](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/cfb_poll_analytics) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/cfb_poll_analytics/cfb_poll_analytics_{season}.parquet`
+
+:::caution[Coverage]
+One row per (season, season_type, week, poll, team_id): each published AP ('ap'), AFCA Coaches ('coaches') and CFP committee ('cfp') top 25 from ESPN's core-v2 rankings, plus an exit row for a team ranked in the poll's previous week and not this one (cfbfastR-cfb-data polls.py). ESPN's week W poll is the one released entering week W, and only the 25 ranked teams are captured, never others receiving votes. Published 2004-2026; a season with no asset is skipped. The 2026 asset's first week is 2 for AP and Coaches and 10 for the CFP.
+:::
+
+### Returns {#load_cfb_poll_analytics-returns}
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season (START year, Int64) of the poll. |
+| `season_type` | Int64 | ESPN season type of the poll: 2 regular season, 3 postseason (whose week 1 is the final poll). |
+| `week` | Int64 | ESPN week slot the poll was published in, i.e. the poll released entering that week. |
+| `poll` | String | Which poll: 'ap' (AP), 'coaches' (AFCA Coaches) or 'cfp' (CFP committee). |
+| `team_id` | Int64 | ESPN team id (Int64) of the ranked team, parsed from the ranking entry's team $ref. |
+| `rank` | Int64 | The team's rank this week, 1-25; null on an exit row. |
+| `prev_rank` | Int64 | The team's rank in this poll's previous published week; null when it was unranked then, or in the poll's first week. |
+| `move` | Int64 | prev_rank - rank, so a rise is positive; null unless both are set. |
+| `entered` | Boolean | True when the team is ranked this week and was not in the poll's previous week; never true in the poll's first week. |
+| `exited` | Boolean | True on an exit row: the team was ranked last week and is not this week (rank, points and first_place_votes null). |
+| `weeks_ranked` | Int64 | Cumulative weeks the team has been ranked in this poll and season through this week; carried on exit rows. |
+| `points` | Float64 | Poll points the team received this week (Float64); null on exit rows. |
+| `first_place_votes` | Int64 | First-place votes the team received this week; null on exit rows and where ESPN omits the count. |
+
+```python
+load_cfb_poll_analytics(seasons=2026)
+```
+
+## load_cfb_poll_week_summary
+
+Release: [cfb_poll_week_summary](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/cfb_poll_week_summary) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/cfb_poll_week_summary/cfb_poll_week_summary_{season}.parquet`
+
+:::caution[Coverage]
+One row per (season, season_type, week, poll): how much that week's AP, Coaches or CFP poll moved, computed from the week's cfb_poll_analytics rows (same producer). An unranked team counts as rank 26, over the union of teams ranked in this or the previous week. Published 2004-2026; a season with no asset is skipped.
+:::
+
+### Returns {#load_cfb_poll_week_summary-returns}
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season (START year, Int64) of the poll. |
+| `season_type` | Int64 | ESPN season type of the poll: 2 regular season, 3 postseason. |
+| `week` | Int64 | ESPN week slot the poll was published in (entering that week), as in cfb_poll_analytics. |
+| `poll` | String | Which poll: 'ap', 'coaches' or 'cfp'. |
+| `volatility` | Float64 | Population standard deviation of prev26 - rank26 (each rank with unranked = 26) over the teams ranked in this or the previous week; null in the poll's first week. |
+| `chaos` | Int64 | Sum of abs(prev26 - rank26) over the same teams (unranked = 26): total places moved; null in the poll's first week. |
+| `entries` | Int64 | Teams that entered the poll this week (count of the week's entered rows in cfb_poll_analytics). |
+| `exits` | Int64 | Teams that dropped out of the poll this week (count of the week's exited rows in cfb_poll_analytics). |
+
+```python
+load_cfb_poll_week_summary(seasons=2026)
+```
+
+## load_cfb_rolling_windows
+
+Release: [cfb_rolling_windows](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/cfb_rolling_windows) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/cfb_rolling_windows/rolling_windows_{season}.parquet`
+
+:::caution[Coverage]
+One row per (entity, window_unit, metric, window_n): a player's last-N dropbacks / targets / carries or a team's last-N offensive plays, EPA per play and success rate against the previous N, the season start and the career baseline, from sdv-py's rolling_windows over every ESPN CFB pbp season 2004..season (cfbfastR-cfb-data stage 64). Events are scrimmage plays on downs 1-4 with an EPA, regular season + postseason; windows count events, not games, and cross season boundaries. Published 2004-2026, each computed through the season's last game (as_of_date); a season with no asset is skipped. entity_id stays String, as rolling_windows emits it; team_id is Int64.
+:::
+
+### Returns {#load_cfb_rolling_windows-returns}
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season (START year, Int64) the rows run through; only entities with an event in this season appear. |
+| `entity_type` | String | 'player' (dropback, target and carry windows) or 'team' (play windows). |
+| `entity_id` | String | ESPN athlete id on player rows, ESPN team id on team rows; String, as published and as rolling_windows emits it. |
+| `entity_name` | String | Name on the entity's latest event: the passer, receiver or rusher as the pbp names him, or the offense's display name on team rows (e.g. 'Boston College Eagles'). |
+| `team_id` | Int64 | ESPN team id (Int64) of the offense on the entity's latest event, so a transfer carries his current team; equals entity_id on team rows. |
+| `metric` | String | Value the window averages: 'epa' (EPA per event) or 'success_rate' (share of events that are an EPA success, the pbp's EPA_success flag). |
+| `window_unit` | String | Event the window counts: 'dropback' (pass plays, sacks included), 'target', 'carry' (a CFB scramble is a carry) or 'play' (every counted offensive play of a team). |
+| `window_n` | Int64 | Window size in window_unit events: dropback 50 / 100 / 300, target 30 / 60, carry 50 / 100, play 150 / 300 (sdv-py rolling_windows.WINDOWS). |
+| `cur` | Float64 | Mean of the entity's last window_n events through the season (over fewer when the history is shorter; see n). |
+| `prev` | Float64 | Mean of the window_n events immediately before cur's window; null unless a full window of earlier history (back to 2004) exists. |
+| `season_start` | Float64 | Mean of the window_n events immediately before the season began, the entity's form entering it (no event of this season); null unless that full window exists. |
+| `career_baseline` | Float64 | Mean of every event before cur's window back to 2004, this season's earlier events included; null unless at least window_n such events exist. |
+| `delta_prev` | Float64 | cur minus prev, rounded to 12 decimals; null when prev is. |
+| `delta_season` | Float64 | cur minus season_start, rounded to 12 decimals; null when season_start is. |
+| `delta_career` | Float64 | cur minus career_baseline, rounded to 12 decimals; null when career_baseline is. |
+| `delta_prev_rank` | Int64 | Rank of delta_prev among qualified rows with a prev that share entity_type, window_unit, window_n and metric (1 = biggest riser, ties share the lowest rank); null otherwise. |
+| `n` | Int64 | Events in cur's window: window_n, or fewer when the entity's history is shorter. |
+| `qualified` | Boolean | True when n equals window_n (the window is full); filter on it before building a hottest list. |
+| `last_event_date` | Date | Date of the entity's latest event: its game's kickoff day in US/Eastern. |
+| `as_of_date` | Date | Date of the season's latest event (US/Eastern kickoff day), the cutoff every row is computed through; one value per asset. |
+
+```python
+load_cfb_rolling_windows(seasons=2026)
 ```

@@ -42,10 +42,24 @@ The moment is the play with the largest ``|wpa|`` (turned to the home side), amo
 
 Field goals, punts, penalties and kick returns stay in, though the frame does not count them as
 scrimmage plays: a winning field goal is often the moment. A game where no play passes falls back
-to the ``deciding_score`` moment. A partial record is dropped with a :class:`UserWarning`: a game whose
+to the ``deciding_score`` moment. A partial record is dropped with a :class:`UserWarning` (unless ``schedule``
+tells it, below): a game whose
 plays stop before the fourth quarter short of its final (the old feed's stub games, or a live game not yet
 in it; a game called early, whose plays reach its final, is kept), or whose plays carry no period. The top performer is the player with the most EPA as passer,
 rusher or receiver combined (a target credits both; ties: touchdowns).
+
+Given the schedule's finals (``schedule``), a game whose plays stop before the fourth quarter short of its
+final is told on them instead of dropped, when the schedule has its final and at least one of its plays carries
+an EPA (an offense and a play to price): its final is the schedule's, matched to the plays' teams by id (a
+schedule that lists the sides the other way round is turned to the plays' home side; one naming other teams, or
+with a side's final below the score where the plays stop, is not used), and ``summary.pbp_partial`` is true, with
+``periods_agree`` false and ``n_periods`` under 4. Its edges, moment, periods, runs and performers are the plays'
+own, so they tell only the part of the game the plays reach, and it has no ``deciding_score`` moment (the score
+that put the winner ahead for good may come after the plays stop). The schedule's final is the one the story
+takes even where the release has its own (on the 2004-2026 release the two agree on every such game). A game
+whose plays stop where the schedule's final says (no release final) is whole, not partial. Otherwise the schedule
+is not read: a whole game keeps the release's final. The old feed's stub games (a few unprocessed rows: no
+offense, no EPA, often no team ids) stay dropped.
 """
 
 from __future__ import annotations
@@ -109,6 +123,43 @@ _WP_AGREE = 0.05
 #: the same, when a timeout row sits between the play and the next (the 99.5th percentile of a clean play's gap
 #: across a timeout is 0.08 in college 2026 and 0.07 in the NFL 2025; a misread onside kick sits about 0.4 off)
 _WP_AGREE_ACROSS_TIMEOUT = 0.15
+#: the schedule columns ``schedule=`` reads (the ``cfb_schedules`` release / ``load_cfb_schedule`` names)
+_SCHEDULE_COLUMNS = ("game_id", "home_id", "away_id", "home_points", "away_points")
+
+
+def _schedule_finals(schedule: pl.DataFrame, last: pl.DataFrame) -> pl.DataFrame:
+    """``game_id`` with ``_sh`` / ``_sa``, the schedule's final turned to the plays' home side, for the games of
+    ``last`` whose schedule row names the plays' two teams, has both scores (and is ``completed`` where the
+    schedule says), and is no lower on either side than the plays' last running score (``_h`` / ``_a``)."""
+    missing = [c for c in _SCHEDULE_COLUMNS if c not in schedule.columns]
+    if missing:
+        raise pl.exceptions.ColumnNotFoundError(f"schedule has no {missing}")
+    # the game id cast at the boundary as the plays' is (strict: a bad id raises); a team id or score that is not
+    # a number reads null, so one malformed row cannot sink the whole games of the call
+    sched = schedule.select(
+        pl.col("game_id").cast(pl.Int64),
+        *(pl.col(c).cast(pl.Int64, strict=False) for c in _SCHEDULE_COLUMNS[1:]),
+        (pl.col("completed").fill_null(False) == True).alias("_done")  # noqa: E712
+        if "completed" in schedule.columns
+        else pl.lit(True).alias("_done"),
+    ).filter(pl.col("_done") & pl.col("home_points").is_not_null() & pl.col("away_points").is_not_null())
+    j = last.select("game_id", "homeTeamId", "awayTeamId", "_h", "_a").join(sched, on="game_id", how="inner")
+    same = (pl.col("home_id") == pl.col("homeTeamId")) & (pl.col("away_id") == pl.col("awayTeamId"))
+    flip = (pl.col("home_id") == pl.col("awayTeamId")) & (pl.col("away_id") == pl.col("homeTeamId"))
+    out = j.filter((same | flip).fill_null(False)).select(
+        "game_id",
+        "_h",
+        "_a",
+        pl.when(same).then("home_points").otherwise("away_points").alias("_sh"),
+        pl.when(same).then("away_points").otherwise("home_points").alias("_sa"),
+    )
+    # a running score only rises: a final below where the plays stop belongs to another game or another feed
+    # rows that name the plays' teams, one per game (the first; a row naming other teams never shadows it)
+    return (
+        out.filter(((pl.col("_sh") >= pl.col("_h")) & (pl.col("_sa") >= pl.col("_a"))).fill_null(True))
+        .select("game_id", "_sh", "_sa")
+        .unique("game_id", keep="first", maintain_order=True)
+    )
 
 
 def _plays(pbp: pl.DataFrame) -> pl.DataFrame:
@@ -271,10 +322,12 @@ def _moment_candidate(q: pl.DataFrame) -> pl.Expr:
     return ok
 
 
-def _football_game_story(pbp: pl.DataFrame) -> dict[str, pl.DataFrame]:
-    """:func:`cfb_game_story` without the pandas option: the frames for the ESPN-processed play frame ``pbp``."""
+def _football_game_story(pbp: pl.DataFrame, schedule: pl.DataFrame | None = None) -> dict[str, pl.DataFrame]:
+    """:func:`cfb_game_story` without the pandas option: the frames for the ESPN-processed play frame ``pbp``
+    (a partial game told on ``schedule``'s final where it has one)."""
     (pbp,) = drop_rows_without_game_id(pbp=pbp)
     p = _plays(pbp)
+    priced = pl.col("pos_team_id").is_not_null() & pl.col("EPA").is_not_null() & pl.col("EPA").is_not_nan()
     last = (
         p.sort("game_id", "game_play_number", maintain_order=True)
         .group_by("game_id", maintain_order=True)
@@ -283,6 +336,7 @@ def _football_game_story(pbp: pl.DataFrame) -> dict[str, pl.DataFrame]:
             pl.col("homeScore").drop_nulls().last().cast(pl.Int64).alias("_h"),
             pl.col("awayScore").drop_nulls().last().cast(pl.Int64).alias("_a"),
             pl.col("period.number").cast(pl.Int64, strict=False).max().alias("_reach"),
+            priced.any().alias("_priced"),
             # each side's official final where the frame has it, independently of the other's
             *(
                 pl.col(c).drop_nulls().first().cast(pl.Int64).alias(a)
@@ -296,8 +350,16 @@ def _football_game_story(pbp: pl.DataFrame) -> dict[str, pl.DataFrame]:
     # feed's stub games end in the first or second quarter with no final; a game called early and ruled final
     # where its plays end is kept), and a game whose plays carry no period at all
     no_period = pl.col("_reach").is_null()
-    reached = (pl.col("_hf") == pl.col("_h")) & (pl.col("_af") == pl.col("_a"))
+    if schedule is None:
+        last = last.with_columns(pl.lit(None, dtype=pl.Int64).alias("_sh"), pl.lit(None, dtype=pl.Int64).alias("_sa"))
+    else:
+        last = last.join(_schedule_finals(schedule, last), on="game_id", how="left", maintain_order="left")
+    # the plays reach the final: the release's, else the schedule's (a game called early is whole)
+    reached = (pl.coalesce("_hf", "_sh") == pl.col("_h")) & (pl.coalesce("_af", "_sa") == pl.col("_a"))
     short = (pl.col("_reach") < _REGULATION) & ~reached.fill_null(False)
+    # a partial game the schedule has a final for, with a play to price, is told on that final (pbp_partial)
+    partial = (short & pl.col("_sh").is_not_null() & pl.col("_sa").is_not_null() & pl.col("_priced")).fill_null(False)
+    short = short & ~partial
     dropped = {
         "carry no period": last.filter(no_period)["game_id"],
         "end before the fourth quarter short of their final": last.filter(short.fill_null(False))["game_id"],
@@ -317,9 +379,11 @@ def _football_game_story(pbp: pl.DataFrame) -> dict[str, pl.DataFrame]:
         "game_id",
         pl.col("homeTeamId").alias("home_team_id"),
         pl.col("awayTeamId").alias("away_team_id"),
-        pl.coalesce("_hf", "_h").alias("home_score"),  # the release's final, else the last running score
-        pl.coalesce("_af", "_a").alias("away_score"),
+        # a partial game's final is the schedule's; else the release's final, else the last running score
+        pl.when(partial).then("_sh").otherwise(pl.coalesce("_hf", "_h")).alias("home_score"),
+        pl.when(partial).then("_sa").otherwise(pl.coalesce("_af", "_a")).alias("away_score"),
         pl.lit(_REGULATION, dtype=pl.Int64).alias("regulation_periods"),
+        partial.alias("pbp_partial"),
     )
     home = pl.col("pos_team_id") == pl.col("homeTeamId")
     q = p.sort("game_id", pl.col("game_play_number").cast(pl.Int64), maintain_order=True)  # game order
@@ -341,11 +405,18 @@ def _football_game_story(pbp: pl.DataFrame) -> dict[str, pl.DataFrame]:
         .cast(pl.Float64)
         .alias("wpa"),
     )
-    return game_story(games, _edges(p), plays, _players(p))
+    story = game_story(games, _edges(p), plays, _players(p))
+    # a partial game's plays cannot show the score that put the winner ahead for good: no deciding_score moment
+    cut = story["summary"].filter(pl.col("pbp_partial")).select("game_id")
+    if cut.height:
+        story["moment"] = story["moment"].filter(
+            ~(pl.col("game_id").is_in(cut["game_id"].implode()) & (pl.col("rule") == "deciding_score"))
+        )
+    return story
 
 
 def cfb_game_story(
-    pbp: pl.DataFrame, *, return_as_pandas: bool = False
+    pbp: pl.DataFrame, *, schedule: pl.DataFrame | None = None, return_as_pandas: bool = False
 ) -> dict[str, pl.DataFrame] | dict[str, pd.DataFrame]:
     """How the winner won it, for one or many college football games: edges in EPA, the moment, periods, runs, performers.
 
@@ -359,11 +430,20 @@ def cfb_game_story(
             ``passer`` / ``rusher`` / ``receiver`` ``_player_id`` / ``_player_name`` columns. With
             ``home_wp_before`` and ``home_wp_after`` too (both releases and the processor carry them), plays
             whose after-state was misread are kept out of the moment.
+        schedule: The games' schedule rows, to tell a partial play-by-play on the schedule's final:
+            ``load_cfb_schedule`` (the ``cfb_schedules`` release) or any frame with ``game_id``, ``home_id``,
+            ``away_id``, ``home_points`` and ``away_points`` (and ``completed``, read where present: a row that
+            is not completed has no final). A game whose plays stop before the fourth quarter short of its
+            final is then told when the schedule's row names its two teams and has both scores, neither below
+            where the plays stop, and at least one of its plays carries an EPA, with ``summary.pbp_partial``
+            true (see the module docstring). ``None``
+            (the default) drops such games, as before.
         return_as_pandas: Return pandas frames instead of polars.
 
     Returns:
         ``{"summary", "edges", "moment", "periods", "runs", "performers"}``, the frames of
-        :data:`~sportsdataverse._common.game_story.GAME_STORY_SCHEMAS`. Edges are the accounting
+        :data:`~sportsdataverse._common.game_story.GAME_STORY_SCHEMAS`. ``summary.pbp_partial`` is true
+        for a game told on a partial play-by-play and the schedule's final (only with ``schedule``). Edges are the accounting
         phases (``passing``, ``rushing``, ``special_teams``, ``other``) and the splits
         (``turnovers``, ``explosive_plays``, ``success_rate``, ``red_zone``, ``late_downs``), each in
         expected points and ranked by ``points_worth``. The moment is the largest-``|wpa|`` play from
@@ -371,13 +451,15 @@ def cfb_game_story(
         that leaves the score as it was while its ``home_wp_after`` sits more than 0.05 from the next
         play's ``home_wp_before`` in the same period (0.15 across a timeout; see the module docstring). The
         final score is the release's
-        ``homeFinalScore`` / ``awayFinalScore`` where present, else the last running score. Plays
-        without a ``game_id``, games whose plays stop before the fourth quarter short of their final (a
-        partial play-by-play, or a live game not yet in it) and games whose plays carry no period are dropped
-        with a :class:`UserWarning`.
+        ``homeFinalScore`` / ``awayFinalScore`` where present, else the last running score (a partial
+        game told on ``schedule``: the schedule's). Plays without a ``game_id``, games whose plays stop
+        before the fourth quarter short of their final (a partial play-by-play, or a live game not yet in it)
+        that ``schedule`` does not rescue, and games whose plays carry no period are dropped with a
+        :class:`UserWarning`.
 
     Raises:
-        polars.exceptions.ColumnNotFoundError: If ``pbp`` lacks a column named above.
+        polars.exceptions.ColumnNotFoundError: If ``pbp`` lacks a column named above, or ``schedule`` one of
+            its five.
 
     Example:
         Quick start::
@@ -402,12 +484,18 @@ def cfb_game_story(
             week = load_cfb_pbp([2025]).filter(pl.col("week") == 5)
             cfb_game_story(week)["moment"].select("game_id", "text", "winner_wpa")
 
+        A season with the old feed's partial play-by-plays told on the schedule's final::
+
+            from sportsdataverse.cfb import load_cfb_schedule
+            story = cfb_game_story(load_cfb_pbp([2007]), schedule=load_cfb_schedule([2007]))
+            story["summary"].filter(pl.col("pbp_partial"))
+
         See Also:
             * `cfbfastR`_ -- the R companion for college football play-by-play
 
         .. _cfbfastR: https://cfbfastR.sportsdataverse.org
     """
-    story = _football_game_story(pbp)
+    story = _football_game_story(pbp, schedule)
     if return_as_pandas:
         return {k: v.to_pandas() for k, v in story.items()}
     return story

@@ -66,6 +66,7 @@ from sportsdataverse.mbb import espn_mbb_games as _raw_espn_mbb_games
 from sportsdataverse.mbb import espn_mbb_injuries as _raw_espn_mbb_injuries
 from sportsdataverse.mbb import espn_mbb_leaders as _raw_espn_mbb_leaders
 from sportsdataverse.mbb import espn_mbb_leaders_core as _raw_espn_mbb_leaders_core
+from sportsdataverse.mbb import espn_mbb_league_calendar as _raw_espn_mbb_league_calendar
 from sportsdataverse.mbb import espn_mbb_league_notes as _raw_espn_mbb_league_notes
 from sportsdataverse.mbb import espn_mbb_league_root as _raw_espn_mbb_league_root
 from sportsdataverse.mbb import espn_mbb_news as _raw_espn_mbb_news
@@ -100,6 +101,7 @@ from sportsdataverse.mbb import espn_mbb_season_awards as _raw_espn_mbb_season_a
 from sportsdataverse.mbb import espn_mbb_season_coaches as _raw_espn_mbb_season_coaches
 from sportsdataverse.mbb import espn_mbb_season_draft as _raw_espn_mbb_season_draft
 from sportsdataverse.mbb import espn_mbb_season_draft_round_picks as _raw_espn_mbb_season_draft_round_picks
+from sportsdataverse.mbb import espn_mbb_season_draft_rounds as _raw_espn_mbb_season_draft_rounds
 from sportsdataverse.mbb import espn_mbb_season_freeagents as _raw_espn_mbb_season_freeagents
 from sportsdataverse.mbb import espn_mbb_season_futures as _raw_espn_mbb_season_futures
 from sportsdataverse.mbb import espn_mbb_season_group as _raw_espn_mbb_season_group
@@ -259,6 +261,7 @@ from sportsdataverse.mbb import add_stats_to_lineups as add_stats_to_lineups  # 
 from sportsdataverse.mbb import adjust_efficiency as adjust_efficiency  # noqa: F401
 from sportsdataverse.mbb import adjust_off_rating_stats as adjust_off_rating_stats  # noqa: F401
 from sportsdataverse.mbb import adjust_tempo as adjust_tempo  # noqa: F401
+from sportsdataverse.mbb import adjustment_ledger as adjustment_ledger  # noqa: F401
 from sportsdataverse.mbb import aggregate_player_seasons as aggregate_player_seasons  # noqa: F401
 from sportsdataverse.mbb import aggregate_stints as aggregate_stints  # noqa: F401
 from sportsdataverse.mbb import alias_combos as alias_combos  # noqa: F401
@@ -440,6 +443,7 @@ from sportsdataverse.mbb import is_women_game as is_women_game  # noqa: F401
 from sportsdataverse.mbb import jsoup_text as jsoup_text  # noqa: F401
 from sportsdataverse.mbb import kenpom_login as kenpom_login  # noqa: F401
 from sportsdataverse.mbb import kmeans_fit as kmeans_fit  # noqa: F401
+from sportsdataverse.mbb import laplacian_adj_em as laplacian_adj_em  # noqa: F401
 from sportsdataverse.mbb import lineup_as_raw_clumps as lineup_as_raw_clumps  # noqa: F401
 from sportsdataverse.mbb import lineup_balancer as lineup_balancer  # noqa: F401
 from sportsdataverse.mbb import lineup_fixer as lineup_fixer  # noqa: F401
@@ -489,6 +493,7 @@ from sportsdataverse.mbb import log_loss_score as log_loss_score  # noqa: F401
 from sportsdataverse.mbb import logistic_fit as logistic_fit  # noqa: F401
 from sportsdataverse.mbb import mae as mae  # noqa: F401
 from sportsdataverse.mbb import matching_player as matching_player  # noqa: F401
+from sportsdataverse.mbb import mbb_adjustment_ledger as mbb_adjustment_ledger  # noqa: F401
 from sportsdataverse.mbb import mbb_archetypes as mbb_archetypes  # noqa: F401
 from sportsdataverse.mbb import mbb_box_bpm as mbb_box_bpm  # noqa: F401
 from sportsdataverse.mbb import mbb_bracket_sim as mbb_bracket_sim  # noqa: F401
@@ -715,6 +720,7 @@ from sportsdataverse.mbb import td_at as td_at  # noqa: F401
 from sportsdataverse.mbb import team_aggregate as team_aggregate  # noqa: F401
 from sportsdataverse.mbb import test_positional_aware_filter as test_positional_aware_filter  # noqa: F401
 from sportsdataverse.mbb import tidy_player as tidy_player  # noqa: F401
+from sportsdataverse.mbb import torvik_ratings_daily as torvik_ratings_daily  # noqa: F401
 from sportsdataverse.mbb import transfer_cohort as transfer_cohort  # noqa: F401
 from sportsdataverse.mbb import transform_shot_location as transform_shot_location  # noqa: F401
 from sportsdataverse.mbb import underscore as underscore  # noqa: F401
@@ -795,6 +801,7 @@ __all__ = [
     "adjust_efficiency",
     "adjust_off_rating_stats",
     "adjust_tempo",
+    "adjustment_ledger",
     "aggregate_player_seasons",
     "aggregate_stints",
     "alias_combos",
@@ -931,6 +938,7 @@ __all__ = [
     "espn_mbb_injuries",
     "espn_mbb_leaders",
     "espn_mbb_leaders_core",
+    "espn_mbb_league_calendar",
     "espn_mbb_league_notes",
     "espn_mbb_league_root",
     "espn_mbb_news",
@@ -968,6 +976,7 @@ __all__ = [
     "espn_mbb_season_coaches",
     "espn_mbb_season_draft",
     "espn_mbb_season_draft_round_picks",
+    "espn_mbb_season_draft_rounds",
     "espn_mbb_season_freeagents",
     "espn_mbb_season_futures",
     "espn_mbb_season_group",
@@ -1138,6 +1147,7 @@ __all__ = [
     "kenpom_trends",
     "kenpom_win_probability",
     "kmeans_fit",
+    "laplacian_adj_em",
     "lineup_as_raw_clumps",
     "lineup_balancer",
     "lineup_fixer",
@@ -1187,6 +1197,7 @@ __all__ = [
     "logistic_fit",
     "mae",
     "matching_player",
+    "mbb_adjustment_ledger",
     "mbb_archetypes",
     "mbb_box_bpm",
     "mbb_bracket_sim",
@@ -1417,6 +1428,7 @@ __all__ = [
     "torvik_game_stats",
     "torvik_player_stats",
     "torvik_ratings",
+    "torvik_ratings_daily",
     "torvik_team_factors",
     "transfer_cohort",
     "transform_shot_location",
@@ -2032,6 +2044,20 @@ def espn_mbb_leaders_core(*args, **kwargs):
     return _raw_espn_mbb_leaders_core(*args, **kwargs)
 
 
+def espn_mbb_league_calendar(*args, **kwargs):
+    """``return_parsed=True`` by default (parsed.* mirror of ``mbb.espn_mbb_league_calendar``).
+
+    .. deprecated:: 0.0.54
+       Import :func:`sportsdataverse.mbb.espn_mbb_league_calendar` directly instead;
+       that function now returns a parsed DataFrame by default.
+
+    Pass ``return_parsed=False`` for the raw ``Dict``. See
+    :func:`sportsdataverse.mbb.espn_mbb_league_calendar` for full documentation.
+    """
+    kwargs.setdefault("return_parsed", True)
+    return _raw_espn_mbb_league_calendar(*args, **kwargs)
+
+
 def espn_mbb_league_notes(*args, **kwargs):
     """``return_parsed=True`` by default (parsed.* mirror of ``mbb.espn_mbb_league_notes``).
 
@@ -2506,6 +2532,20 @@ def espn_mbb_season_draft_round_picks(*args, **kwargs):
     """
     kwargs.setdefault("return_parsed", True)
     return _raw_espn_mbb_season_draft_round_picks(*args, **kwargs)
+
+
+def espn_mbb_season_draft_rounds(*args, **kwargs):
+    """``return_parsed=True`` by default (parsed.* mirror of ``mbb.espn_mbb_season_draft_rounds``).
+
+    .. deprecated:: 0.0.54
+       Import :func:`sportsdataverse.mbb.espn_mbb_season_draft_rounds` directly instead;
+       that function now returns a parsed DataFrame by default.
+
+    Pass ``return_parsed=False`` for the raw ``Dict``. See
+    :func:`sportsdataverse.mbb.espn_mbb_season_draft_rounds` for full documentation.
+    """
+    kwargs.setdefault("return_parsed", True)
+    return _raw_espn_mbb_season_draft_rounds(*args, **kwargs)
 
 
 def espn_mbb_season_freeagents(*args, **kwargs):

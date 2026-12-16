@@ -1,0 +1,3738 @@
+{
+ "commit": "1620dc7c0670c34316f648321f709bfc1d883174",
+ "families": {
+  "final": {
+   "n_files": 150,
+   "second": {
+    "all_plays[]": {
+     "keys": {
+      "away_abbr": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "away_goalie": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 1.0
+       }
+      },
+      "away_goalie_id": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 1.0
+       }
+      },
+      "away_goalie_in": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 1.0
+       }
+      },
+      "away_on_1": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 1.0
+       }
+      },
+      "away_on_1_id": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 1.0
+       }
+      },
+      "away_on_2": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 1.0
+       }
+      },
+      "away_on_2_id": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 1.0
+       }
+      },
+      "away_on_3": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 1.0
+       }
+      },
+      "away_on_3_id": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 1.0
+       }
+      },
+      "away_on_4": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 1.0
+       }
+      },
+      "away_on_4_id": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 1.0
+       }
+      },
+      "away_on_5": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 1.0
+       }
+      },
+      "away_on_5_id": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 1.0
+       }
+      },
+      "away_on_6": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 0.5467
+       }
+      },
+      "away_on_6_id": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 0.5467
+       }
+      },
+      "away_on_7": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 0.0067
+       }
+      },
+      "away_on_7_id": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 0.0067
+       }
+      },
+      "away_score": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "away_skaters": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "description": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 0.92,
+        "string": 1.0
+       }
+      },
+      "empty_net": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0,
+        "null": 1.0
+       }
+      },
+      "event": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "event_goalie_id": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 1.0
+       }
+      },
+      "event_goalie_name": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 1.0
+       }
+      },
+      "event_id": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "event_idx": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "event_player_1_id": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 1.0
+       }
+      },
+      "event_player_1_name": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 1.0
+       }
+      },
+      "event_player_1_type": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 1.0
+       }
+      },
+      "event_player_2_id": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 1.0
+       }
+      },
+      "event_player_2_name": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 1.0
+       }
+      },
+      "event_player_2_type": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 1.0
+       }
+      },
+      "event_player_3_id": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 1.0
+       }
+      },
+      "event_player_3_name": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 1.0
+       }
+      },
+      "event_player_3_type": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 1.0
+       }
+      },
+      "event_team_abbr": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 1.0
+       }
+      },
+      "event_team_type": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 1.0
+       }
+      },
+      "event_type": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "extra_attacker": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0,
+        "null": 1.0
+       }
+      },
+      "game_id": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 0.8333,
+        "number": 1.0
+       }
+      },
+      "game_seconds": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "game_seconds_remaining": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "home_abbr": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "home_goalie": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 1.0
+       }
+      },
+      "home_goalie_id": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 1.0
+       }
+      },
+      "home_goalie_in": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 1.0
+       }
+      },
+      "home_on_1": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 1.0
+       }
+      },
+      "home_on_1_id": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 1.0
+       }
+      },
+      "home_on_2": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 1.0
+       }
+      },
+      "home_on_2_id": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 1.0
+       }
+      },
+      "home_on_3": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 1.0
+       }
+      },
+      "home_on_3_id": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 1.0
+       }
+      },
+      "home_on_4": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 1.0
+       }
+      },
+      "home_on_4_id": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 1.0
+       }
+      },
+      "home_on_5": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 1.0
+       }
+      },
+      "home_on_5_id": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 1.0
+       }
+      },
+      "home_on_6": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 0.48
+       }
+      },
+      "home_on_6_id": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 0.48
+       }
+      },
+      "home_on_7": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 0.0067
+       }
+      },
+      "home_on_7_id": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 0.0067
+       }
+      },
+      "home_score": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "home_skaters": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "ids_off": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 1.0
+       }
+      },
+      "ids_on": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 1.0
+       }
+      },
+      "num_off": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 1.0
+       }
+      },
+      "num_on": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 1.0
+       }
+      },
+      "penalty_minutes": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 1.0
+       }
+      },
+      "penalty_severity": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 1.0
+       }
+      },
+      "period": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "period_seconds": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "period_seconds_remaining": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 1.0
+       }
+      },
+      "period_time": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "period_time_remaining": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 1.0
+       }
+      },
+      "period_type": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "players_off": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 1.0
+       }
+      },
+      "players_on": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 1.0
+       }
+      },
+      "pptReplayUrl": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 1.0
+       }
+      },
+      "reason": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 1.0
+       }
+      },
+      "season": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "season_type": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "secondaryReason": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 1.0
+       }
+      },
+      "secondary_type": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 1.0
+       }
+      },
+      "shot_angle": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 1.0
+       }
+      },
+      "shot_distance": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 1.0
+       }
+      },
+      "strength": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 1.0
+       }
+      },
+      "strength_code": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 1.0
+       }
+      },
+      "strength_state": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "x": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 1.0
+       }
+      },
+      "x_fixed": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 1.0
+       }
+      },
+      "xg": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 1.0
+       }
+      },
+      "y": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 1.0
+       }
+      },
+      "y_fixed": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 1.0
+       }
+      }
+     },
+     "n_files": 150
+    },
+    "boxscore_raw": {
+     "keys": {
+      "awayTeam": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "clock": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "easternUTCOffset": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "gameDate": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "gameOutcome": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "gameScheduleState": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "gameState": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "gameType": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "homeTeam": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "id": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "limitedScoring": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "periodDescriptor": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "playerByGameStats": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "regPeriods": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "season": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "startTimeUTC": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "tvBroadcasts": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "array": 1.0
+       }
+      },
+      "venue": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "venueLocation": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "venueUTCOffset": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      }
+     },
+     "n_files": 150
+    },
+    "decisions": {
+     "keys": {
+      "loser": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "threeStars": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "array": 1.0
+       }
+      },
+      "winner": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      }
+     },
+     "n_files": 150
+    },
+    "game_info[]": {
+     "keys": {
+      "away_score": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "away_team_abbr": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "game_date": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "game_id": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "game_state": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "game_type": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "home_score": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "home_team_abbr": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "season": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "venue": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      }
+     },
+     "n_files": 150
+    },
+    "goalie_stats[]": {
+     "keys": {
+      "decision": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "string": 1.0
+       }
+      },
+      "even_strength_goals_against": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "even_strength_shots_against": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "goals_against": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "home_away": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "pim": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "player_id": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "player_name": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "power_play_goals_against": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "power_play_shots_against": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "save_pctg": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 1.0
+       }
+      },
+      "save_shots_against": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "saves": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "shorthanded_goals_against": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "shorthanded_shots_against": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "shots_against": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "starter": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "sweater_number": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "team_abbrev": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "team_id": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "toi": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      }
+     },
+     "n_files": 150
+    },
+    "landing_raw": {
+     "keys": {
+      "awayTeam": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "clock": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "easternUTCOffset": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "gameDate": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "gameScheduleState": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "gameState": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "gameType": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "homeTeam": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "id": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "limitedScoring": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "maxPeriods": {
+       "always": 0.9533,
+       "present": 0.9533,
+       "types": {
+        "number": 0.9533
+       }
+      },
+      "otInUse": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "periodDescriptor": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "regPeriods": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "season": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "shootoutInUse": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "startTimeUTC": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "summary": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "tiesInUse": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "tvBroadcasts": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "array": 1.0
+       }
+      },
+      "venue": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "venueLocation": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "venueTimezone": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "venueUTCOffset": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      }
+     },
+     "n_files": 150
+    },
+    "linescore": {
+     "keys": {
+      "byPeriod": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "array": 1.0
+       }
+      },
+      "clock": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "periodDescriptor": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "shootout": {
+       "always": 0.1267,
+       "present": 0.1267,
+       "types": {
+        "object": 0.1267
+       }
+      },
+      "shotsByPeriod": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "array": 1.0
+       }
+      },
+      "teamGameStats": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "array": 1.0
+       }
+      },
+      "teams": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "totals": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      }
+     },
+     "n_files": 150
+    },
+    "officials[]": {
+     "keys": {
+      "name": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "role": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      }
+     },
+     "n_files": 150
+    },
+    "pbp_raw": {
+     "keys": {
+      "awayTeam": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "clock": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "displayPeriod": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "easternUTCOffset": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "gameDate": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "gameOutcome": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "gameScheduleState": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "gameState": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "gameType": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "homeTeam": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "id": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "limitedScoring": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "maxPeriods": {
+       "always": 0.9533,
+       "present": 0.9533,
+       "types": {
+        "number": 0.9533
+       }
+      },
+      "otInUse": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "periodDescriptor": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "plays": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "array": 1.0
+       }
+      },
+      "regPeriods": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "rosterSpots": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "array": 1.0
+       }
+      },
+      "season": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "shootoutInUse": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "startTimeUTC": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "summary": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "empty": 1.0
+       }
+      },
+      "tvBroadcasts": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "array": 1.0
+       }
+      },
+      "venue": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "venueLocation": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "venueUTCOffset": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      }
+     },
+     "n_files": 150
+    },
+    "penalties[]": {
+     "keys": {
+      "penalties": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "array": 1.0,
+        "empty": 0.44
+       }
+      },
+      "periodDescriptor": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      }
+     },
+     "n_files": 150
+    },
+    "player_box": {
+     "keys": {
+      "awayTeam": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "homeTeam": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      }
+     },
+     "n_files": 150
+    },
+    "right_rail_raw": {
+     "keys": {
+      "gameInfo": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "gameReports": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "gameVideo": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "linescore": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "seasonSeries": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "array": 1.0
+       }
+      },
+      "seasonSeriesFullCoverageUrl": {
+       "always": 0.0467,
+       "present": 0.0467,
+       "types": {
+        "object": 0.0467
+       }
+      },
+      "seasonSeriesWins": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "shotsByPeriod": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "array": 1.0
+       }
+      },
+      "teamGameStats": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "array": 1.0
+       }
+      }
+     },
+     "n_files": 150
+    },
+    "rosters[]": {
+     "keys": {
+      "first_name": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "full_name": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "last_name": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "player_id": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "position_code": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "sweater_number": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "team_abbr": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "team_id": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      }
+     },
+     "n_files": 150
+    },
+    "scoring[]": {
+     "keys": {
+      "goals": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "array": 1.0,
+        "empty": 0.4133
+       }
+      },
+      "periodDescriptor": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      }
+     },
+     "n_files": 150
+    },
+    "scratches[]": {
+     "keys": {
+      "firstName": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "id": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "lastName": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      }
+     },
+     "n_files": 150
+    },
+    "shifts[]": {
+     "keys": {
+      "event": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "event_team": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "event_type": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "game_seconds": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "game_seconds_remaining": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "ids_off": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "ids_on": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "num_off": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 1.0
+       }
+      },
+      "num_on": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 1.0
+       }
+      },
+      "period": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "period_seconds": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "period_time": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "players_off": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "players_on": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      }
+     },
+     "n_files": 150
+    },
+    "shootout": {
+     "keys": {
+      "events": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "array": 1.0
+       }
+      },
+      "fullShootoutSharingUrl": {
+       "always": 0.2632,
+       "present": 0.2632,
+       "types": {
+        "object": 0.2632
+       }
+      },
+      "fullVideoId": {
+       "always": 0.2632,
+       "present": 0.2632,
+       "types": {
+        "object": 0.2632
+       }
+      },
+      "liveScore": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      }
+     },
+     "n_files": 19
+    },
+    "shots_by_period[]": {
+     "keys": {
+      "away": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "home": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "periodDescriptor": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      }
+     },
+     "n_files": 150
+    },
+    "skater_stats[]": {
+     "keys": {
+      "assists": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "blocked_shots": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "faceoff_winning_pctg": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "giveaways": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "goals": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "hits": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "home_away": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "pim": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "player_id": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "player_name": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "plus_minus": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "points": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "position": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "power_play_goals": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "shifts": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "shots_on_goal": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "sweater_number": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "takeaways": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "team_abbrev": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "team_id": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "toi": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      }
+     },
+     "n_files": 150
+    },
+    "team_box[]": {
+     "keys": {
+      "awayValue": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 0.3267,
+        "string": 1.0
+       }
+      },
+      "category": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "homeValue": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 0.3267,
+        "string": 1.0
+       }
+      }
+     },
+     "n_files": 150
+    },
+    "team_box_parsed[]": {
+     "keys": {
+      "blocked_shots": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "faceoff_win_pctg": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "giveaways": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "goals": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "goals_against": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "hits": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "home_away": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "pim": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "power_play_goals": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "save_pctg": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "saves": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "shots_on_goal": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "takeaways": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "team_abbrev": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "team_id": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "team_name": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      }
+     },
+     "n_files": 150
+    },
+    "team_coaches": {
+     "keys": {
+      "awayTeam": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "homeTeam": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      }
+     },
+     "n_files": 150
+    }
+   },
+   "top": {
+    "all_plays": {
+     "present": 1.0,
+     "types": {
+      "array": 1.0
+     }
+    },
+    "boxscore_raw": {
+     "present": 1.0,
+     "types": {
+      "object": 1.0
+     }
+    },
+    "decisions": {
+     "present": 1.0,
+     "types": {
+      "object": 1.0
+     }
+    },
+    "game_info": {
+     "present": 1.0,
+     "types": {
+      "array": 1.0
+     }
+    },
+    "goalie_stats": {
+     "present": 1.0,
+     "types": {
+      "array": 1.0
+     }
+    },
+    "landing_raw": {
+     "present": 1.0,
+     "types": {
+      "object": 1.0
+     }
+    },
+    "linescore": {
+     "present": 1.0,
+     "types": {
+      "object": 1.0
+     }
+    },
+    "officials": {
+     "present": 1.0,
+     "types": {
+      "array": 1.0
+     }
+    },
+    "pbp_raw": {
+     "present": 1.0,
+     "types": {
+      "object": 1.0
+     }
+    },
+    "penalties": {
+     "present": 1.0,
+     "types": {
+      "array": 1.0
+     }
+    },
+    "player_box": {
+     "present": 1.0,
+     "types": {
+      "object": 1.0
+     }
+    },
+    "right_rail_raw": {
+     "present": 1.0,
+     "types": {
+      "object": 1.0
+     }
+    },
+    "rosters": {
+     "present": 1.0,
+     "types": {
+      "array": 1.0
+     }
+    },
+    "scoring": {
+     "present": 1.0,
+     "types": {
+      "array": 1.0
+     }
+    },
+    "scratches": {
+     "present": 1.0,
+     "types": {
+      "array": 1.0
+     }
+    },
+    "shifts": {
+     "present": 1.0,
+     "types": {
+      "array": 1.0
+     }
+    },
+    "shootout": {
+     "present": 1.0,
+     "types": {
+      "null": 0.8733,
+      "object": 0.1267
+     }
+    },
+    "shots_by_period": {
+     "present": 1.0,
+     "types": {
+      "array": 1.0
+     }
+    },
+    "skater_stats": {
+     "present": 1.0,
+     "types": {
+      "array": 1.0
+     }
+    },
+    "team_box": {
+     "present": 1.0,
+     "types": {
+      "array": 1.0
+     }
+    },
+    "team_box_parsed": {
+     "present": 1.0,
+     "types": {
+      "array": 1.0
+     }
+    },
+    "team_coaches": {
+     "present": 1.0,
+     "types": {
+      "object": 1.0
+     }
+    }
+   }
+  },
+  "raw": {
+   "n_files": 150,
+   "second": {
+    "all_plays[]": {
+     "keys": {
+      "details": {
+       "always": 0.6467,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "eventId": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "homeTeamDefendingSide": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "periodDescriptor": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "pptReplayUrl": {
+       "always": 0.6467,
+       "present": 1.0,
+       "types": {
+        "null": 0.6467,
+        "string": 1.0
+       }
+      },
+      "situationCode": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "sortOrder": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "timeInPeriod": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "timeRemaining": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "typeCode": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "typeDescKey": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      }
+     },
+     "n_files": 150
+    },
+    "boxscore_raw": {
+     "keys": {
+      "awayTeam": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "clock": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "easternUTCOffset": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "gameDate": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "gameOutcome": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "gameScheduleState": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "gameState": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "gameType": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "homeTeam": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "id": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "limitedScoring": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "periodDescriptor": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "playerByGameStats": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "regPeriods": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "season": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "specialEvent": {
+       "always": 0.0133,
+       "present": 0.0133,
+       "types": {
+        "object": 0.0133
+       }
+      },
+      "startTimeUTC": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "tvBroadcasts": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "array": 1.0
+       }
+      },
+      "venue": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "venueLocation": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "venueUTCOffset": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      }
+     },
+     "n_files": 150
+    },
+    "decisions": {
+     "keys": {
+      "loser": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "threeStars": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "array": 1.0
+       }
+      },
+      "winner": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      }
+     },
+     "n_files": 150
+    },
+    "game_info": {
+     "keys": {
+      "awayTeam": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "gameDate": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "gameState": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "gameType": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "homeTeam": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "id": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "season": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "startTimeUTC": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "venue": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      }
+     },
+     "n_files": 150
+    },
+    "landing_raw": {
+     "keys": {
+      "awayTeam": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "clock": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "easternUTCOffset": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "gameDate": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "gameScheduleState": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "gameState": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "gameType": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "homeTeam": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "id": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "limitedScoring": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "maxPeriods": {
+       "always": 0.96,
+       "present": 0.96,
+       "types": {
+        "number": 0.96
+       }
+      },
+      "otInUse": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "periodDescriptor": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "regPeriods": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "season": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "shootoutInUse": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "specialEvent": {
+       "always": 0.0133,
+       "present": 0.0133,
+       "types": {
+        "object": 0.0133
+       }
+      },
+      "startTimeUTC": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "summary": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "tiesInUse": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "tvBroadcasts": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "array": 1.0
+       }
+      },
+      "venue": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "venueLocation": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "venueTimezone": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "venueUTCOffset": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      }
+     },
+     "n_files": 150
+    },
+    "linescore": {
+     "keys": {
+      "byPeriod": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "array": 1.0
+       }
+      },
+      "clock": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "periodDescriptor": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "shootout": {
+       "always": 0.1333,
+       "present": 0.1333,
+       "types": {
+        "object": 0.1333
+       }
+      },
+      "shotsByPeriod": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "array": 1.0
+       }
+      },
+      "teamGameStats": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "array": 1.0
+       }
+      },
+      "teams": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "totals": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      }
+     },
+     "n_files": 150
+    },
+    "officials[]": {
+     "keys": {
+      "name": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "role": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      }
+     },
+     "n_files": 150
+    },
+    "pbp_raw": {
+     "keys": {
+      "awayTeam": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "clock": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "displayPeriod": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "easternUTCOffset": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "gameDate": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "gameOutcome": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "gameScheduleState": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "gameState": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "gameType": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "homeTeam": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "id": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "limitedScoring": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "maxPeriods": {
+       "always": 0.96,
+       "present": 0.96,
+       "types": {
+        "number": 0.96
+       }
+      },
+      "otInUse": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "periodDescriptor": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "plays": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "array": 1.0
+       }
+      },
+      "regPeriods": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "rosterSpots": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "array": 1.0
+       }
+      },
+      "season": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "shootoutInUse": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "bool": 1.0
+       }
+      },
+      "specialEvent": {
+       "always": 0.0133,
+       "present": 0.0133,
+       "types": {
+        "object": 0.0133
+       }
+      },
+      "startTimeUTC": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "summary": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "empty": 1.0
+       }
+      },
+      "tvBroadcasts": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "array": 1.0
+       }
+      },
+      "venue": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "venueLocation": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "venueUTCOffset": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      }
+     },
+     "n_files": 150
+    },
+    "penalties[]": {
+     "keys": {
+      "penalties": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "array": 1.0,
+        "empty": 0.5267
+       }
+      },
+      "periodDescriptor": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      }
+     },
+     "n_files": 150
+    },
+    "player_box": {
+     "keys": {
+      "awayTeam": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "homeTeam": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      }
+     },
+     "n_files": 150
+    },
+    "right_rail_raw": {
+     "keys": {
+      "gameInfo": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "gameReports": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "gameVideo": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "linescore": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "seasonSeries": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "array": 1.0
+       }
+      },
+      "seasonSeriesFullCoverageUrl": {
+       "always": 0.04,
+       "present": 0.04,
+       "types": {
+        "object": 0.04
+       }
+      },
+      "seasonSeriesWins": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "shotsByPeriod": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "array": 1.0
+       }
+      },
+      "teamGameStats": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "array": 1.0
+       }
+      }
+     },
+     "n_files": 150
+    },
+    "rosters[]": {
+     "keys": {
+      "firstName": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "headshot": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "lastName": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "playerId": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "positionCode": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "sweaterNumber": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "teamId": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      }
+     },
+     "n_files": 150
+    },
+    "scoring[]": {
+     "keys": {
+      "goals": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "array": 1.0,
+        "empty": 0.46
+       }
+      },
+      "periodDescriptor": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      }
+     },
+     "n_files": 150
+    },
+    "scratches[]": {
+     "keys": {
+      "firstName": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "id": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "lastName": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      }
+     },
+     "n_files": 150
+    },
+    "shifts[]": {
+     "keys": {
+      "event": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "event_team": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "event_type": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "game_seconds": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "game_seconds_remaining": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "ids_off": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "ids_on": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "num_off": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 1.0
+       }
+      },
+      "num_on": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "null": 1.0,
+        "number": 1.0
+       }
+      },
+      "period": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "period_seconds": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "period_time": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "players_off": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "players_on": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      }
+     },
+     "n_files": 150
+    },
+    "shootout": {
+     "keys": {
+      "events": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "array": 1.0
+       }
+      },
+      "fullShootoutSharingUrl": {
+       "always": 0.4,
+       "present": 0.4,
+       "types": {
+        "object": 0.4
+       }
+      },
+      "fullVideoId": {
+       "always": 0.4,
+       "present": 0.4,
+       "types": {
+        "object": 0.4
+       }
+      },
+      "liveScore": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      }
+     },
+     "n_files": 20
+    },
+    "shots_by_period[]": {
+     "keys": {
+      "away": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "home": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      },
+      "periodDescriptor": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      }
+     },
+     "n_files": 150
+    },
+    "team_box[]": {
+     "keys": {
+      "awayValue": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 0.3533,
+        "string": 1.0
+       }
+      },
+      "category": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "homeValue": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 0.3533,
+        "string": 1.0
+       }
+      }
+     },
+     "n_files": 150
+    },
+    "team_coaches": {
+     "keys": {
+      "awayTeam": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "homeTeam": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      }
+     },
+     "n_files": 150
+    }
+   },
+   "top": {
+    "all_plays": {
+     "present": 1.0,
+     "types": {
+      "array": 1.0
+     }
+    },
+    "boxscore_raw": {
+     "present": 1.0,
+     "types": {
+      "object": 1.0
+     }
+    },
+    "decisions": {
+     "present": 1.0,
+     "types": {
+      "object": 1.0
+     }
+    },
+    "game_info": {
+     "present": 1.0,
+     "types": {
+      "object": 1.0
+     }
+    },
+    "landing_raw": {
+     "present": 1.0,
+     "types": {
+      "object": 1.0
+     }
+    },
+    "linescore": {
+     "present": 1.0,
+     "types": {
+      "object": 1.0
+     }
+    },
+    "officials": {
+     "present": 1.0,
+     "types": {
+      "array": 1.0
+     }
+    },
+    "pbp_raw": {
+     "present": 1.0,
+     "types": {
+      "object": 1.0
+     }
+    },
+    "penalties": {
+     "present": 1.0,
+     "types": {
+      "array": 1.0
+     }
+    },
+    "player_box": {
+     "present": 1.0,
+     "types": {
+      "object": 1.0
+     }
+    },
+    "right_rail_raw": {
+     "present": 1.0,
+     "types": {
+      "object": 1.0
+     }
+    },
+    "rosters": {
+     "present": 1.0,
+     "types": {
+      "array": 1.0
+     }
+    },
+    "scoring": {
+     "present": 1.0,
+     "types": {
+      "array": 1.0
+     }
+    },
+    "scratches": {
+     "present": 1.0,
+     "types": {
+      "array": 1.0
+     }
+    },
+    "shifts": {
+     "present": 1.0,
+     "types": {
+      "array": 1.0
+     }
+    },
+    "shootout": {
+     "present": 1.0,
+     "types": {
+      "null": 0.8667,
+      "object": 0.1333
+     }
+    },
+    "shots_by_period": {
+     "present": 1.0,
+     "types": {
+      "array": 1.0
+     }
+    },
+    "team_box": {
+     "present": 1.0,
+     "types": {
+      "array": 1.0
+     }
+    },
+    "team_coaches": {
+     "present": 1.0,
+     "types": {
+      "object": 1.0
+     }
+    }
+   }
+  }
+ },
+ "repo": "sportsdataverse/fastRhockey-nhl-raw",
+ "seasons": [
+  2026,
+  2027
+ ],
+ "source": "nhl_raw"
+}

@@ -1157,12 +1157,11 @@ def get_punt_wp(pbp_df: Union[pl.DataFrame, "pd.DataFrame"]) -> pd.DataFrame:
         return out
 
     f, yl100 = _punt_landing_state(sup)
-    ya = sup["yardline_after"].to_numpy()
     f = _flip_half(f)
     wp = _end_game(f, _calc_wp(f))
     # overtime: the receiving team takes over at the landing spot; a muff gives the punting team a new
     # possession there, a return touchdown ends the game
-    wp, ot = _ot_punt_override(f, wp, ya, sup["muff"].to_numpy(), yl100)
+    wp, ot = _ot_punt_override(f, wp, sup["yardline_after"].to_numpy(), sup["muff"].to_numpy(), yl100)
 
     sup2 = pd.DataFrame({"punt_index": sup["punt_index"].to_numpy(), "wt_wp": sup["pct"].to_numpy() * wp})
     agg = sup2.groupby("punt_index", as_index=False)["wt_wp"].sum().rename(columns={"wt_wp": "punt_wp"})

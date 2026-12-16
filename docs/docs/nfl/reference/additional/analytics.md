@@ -326,7 +326,7 @@ How the winner won it, for one or many NFL games: edges in EPA, the moment, peri
 
 **Returns**
 
-`{"summary", "edges", "moment", "periods", "runs", "performers"}`, the frames of `~sportsdataverse._common.game_story.GAME_STORY_SCHEMAS`: the accounting phases (`passing`, `rushing`, `special_teams`, `other`) and splits (`turnovers`, `explosive_plays`, `success_rate`, `red_zone`, `late_downs`) in expected points, ranked; the largest-`|wpa|` play, by the college adapter's moment rules (from the first snap, no timeout rows, no misread after-states); quarters and `OT`. A tie (`decided` false) has null winner ids. Plays without a `game_id`, games whose plays stop before the fourth quarter short of their final (a partial play-by-play, or a live game not yet in it) and games whose plays carry no period are dropped with a `UserWarning`.
+`{"summary", "edges", "moment", "periods", "runs", "performers"}`, the frames of `~sportsdataverse._common.game_story.GAME_STORY_SCHEMAS`: the accounting phases (`passing`, `rushing`, `special_teams`, `other`) and splits (`turnovers`, `explosive_plays`, `success_rate`, `red_zone`, `late_downs`) in expected points, ranked; the largest-`|wpa|` play, by the college adapter's moment rules (from the first snap, no timeout rows, no misread after-states); quarters and `OT`. A tie (`decided` false) has null winner ids. Plays without a `game_id`, games whose plays stop before the fourth quarter short of their final (a partial play-by-play, or a live game not yet in it) and games whose plays carry no period are dropped with a `UserWarning`, so `summary.pbp_partial` is false (the college adapter's `schedule=` is not bound here).
 
 `summary`:
 
@@ -344,6 +344,7 @@ How the winner won it, for one or many NFL games: edges in EPA, the moment, peri
 | `periods_agree` | Boolean | True when the period sums (from the play-by-play's running score) equal the official final; false flags a source whose plays end on another score. |
 | `n_periods` | Int64 | Periods played, overtimes included. |
 | `overtime` | Boolean | True when the game went past regulation. |
+| `pbp_partial` | Boolean | True when the game is told on plays that stop short of its final (college football given the schedule's finals), so the final is the schedule's and the other frames cover only the plays there are; false otherwise. |
 
 `edges`:
 

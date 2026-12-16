@@ -400,7 +400,7 @@ espn_cricket_game_team_statistics(league='8048', event_id='401584793', team_id='
 
 ## espn_cricket_game_team_record
 
-Deprecated, removed in 0.4.0. Event competitor record.
+Deprecated, removed in 0.4.0. A team's records going into one game (overall, home, road, ...): one row per record.
 
 :::warning[Deprecated]
 
@@ -408,9 +408,9 @@ Deprecated, removed in 0.4.0. Event competitor record.
 
 :::
 
-**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/{event_id}/competitions/{cid}/competitors/{team_id}/record`
+**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/{event_id}/competitions/{cid}/competitors/{team_id}/records`
 
-**Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/401584793/competitions/401584793/competitors/4/record](https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/401584793/competitions/401584793/competitors/4/record)
+**Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/401937107/competitions/401937107/competitors/30/records](https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/401937107/competitions/401937107/competitors/30/records)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
@@ -421,9 +421,24 @@ Deprecated, removed in 0.4.0. Event competitor record.
 
 ### Returns {#espn_cricket_game_team_record-returns}
 
-**`return_parsed=True`** (default) — the output of `parse_single_entity`; pass `return_as_pandas=True` for a `pandas.DataFrame`.
+**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
 
-No returns table is published for this endpoint: no capture: 404 in nba, nfl, mlb, nhl, wnba, cfb, mbb, wbb with the documented example arguments (2026-10-07).
+| col_name | type | description |
+|---|---|---|
+| `$ref` | String | Core v2 URL of this record. |
+| `abbreviation` | String | Short label of the record ("Game" on the overall record); null on the other records. |
+| `description` | String | ESPN's description of the record (e.g., "Overall Record"). |
+| `display_name` | String | Full name of the record (e.g., "Record Year To Date"). |
+| `display_value` | String | The record as ESPN displays it, wins-losses (e.g., "5-17"). |
+| `id` | Int64 | ESPN record id (e.g., 900 for the overall record). |
+| `name` | String | Name of the record (e.g., "overall", "Home", "Road", "vs. Conf."); the lower-case key is in type. |
+| `short_display_name` | String | Short name of the record (e.g., "YTD"). |
+| `stats` | String | JSON-encoded list of the record's stats (wins, losses, overtime losses, win percent, ...). |
+| `summary` | String | The record as a wins-losses string (e.g., "5-17"). |
+| `type` | String | ESPN record type (e.g., "total", "home", "road"). |
+| `value` | Float64 | The record's win fraction (wins over games). |
+| `count` | Int64 | Number of records ESPN lists for the team in this game, across every page. |
+| `page_count` | Int64 | Number of pages at the requested page size. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -438,7 +453,7 @@ No returns table is published for this endpoint: no capture: 404 in nba, nfl, ml
 ### Example {#espn_cricket_game_team_record-example}
 
 ```python
-espn_cricket_game_team_record(league='8048', event_id='401584793', team_id='4')
+espn_cricket_game_team_record(league='8048', event_id='401937107', team_id='30')
 ```
 
 ## espn_cricket_game_team_leaders
@@ -464,9 +479,27 @@ Deprecated, removed in 0.4.0. Event competitor leaders.
 
 ### Returns {#espn_cricket_game_team_leaders-returns}
 
-**`return_parsed=True`** (default) — the output of `parse_items`; pass `return_as_pandas=True` for a `pandas.DataFrame`.
+**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
 
-No returns table is published for this endpoint: parser: parse_items returns no columns on the live payload (nba, 2026-10-07); its rows sit under keys it does not read (top level: $ref, abbreviation, categories, id, name, type).
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Null on a game's leaders (its $ref names no season). |
+| `season_type` | Int64 | Null on a game's leaders (its $ref names no season type). |
+| `event_id` | Int64 | ESPN event (game) id, read from the payload's $ref. |
+| `category_name` | String | ESPN stat key of the game leaderboard (e.g., "points", "passingYards"). |
+| `category_display_name` | String | Full name of the game leaderboard (e.g., "Points"). |
+| `category_short_display_name` | String | Short name of the game leaderboard (e.g., "PTS"). |
+| `category_abbreviation` | String | Abbreviation of the leaderboard's stat (e.g., "PTS"). |
+| `sort_order` | Int64 | Place of the athlete in the category's list for the team in that game, from 1; a position, not a rank. |
+| `athlete_id` | Int64 | ESPN athlete id, read from the leader's athlete link. |
+| `team_id` | Int64 | ESPN team id, read from the leader's team link. |
+| `value` | Float64 | The athlete's value of the category's stat in the game. |
+| `display_value` | String | The value as ESPN displays it. |
+| `short_display_value` | String | Short form of the value; soccer only, null in these leagues. |
+| `active` | Boolean | Null on a game's leaders (only the all-time leaders carry the flag). |
+| `athlete_ref` | String | Core v2 URL of the athlete for that season. |
+| `team_ref` | String | Core v2 URL of the team for that season. |
+| `statistics_ref` | String | Core v2 URL of the athlete's box-score statistics for the game. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 

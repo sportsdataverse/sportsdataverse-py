@@ -66,6 +66,7 @@ from sportsdataverse.mlb import espn_mlb_games as _raw_espn_mlb_games
 from sportsdataverse.mlb import espn_mlb_injuries as _raw_espn_mlb_injuries
 from sportsdataverse.mlb import espn_mlb_leaders as _raw_espn_mlb_leaders
 from sportsdataverse.mlb import espn_mlb_leaders_core as _raw_espn_mlb_leaders_core
+from sportsdataverse.mlb import espn_mlb_league_calendar as _raw_espn_mlb_league_calendar
 from sportsdataverse.mlb import espn_mlb_league_notes as _raw_espn_mlb_league_notes
 from sportsdataverse.mlb import espn_mlb_league_root as _raw_espn_mlb_league_root
 from sportsdataverse.mlb import espn_mlb_news as _raw_espn_mlb_news
@@ -96,6 +97,7 @@ from sportsdataverse.mlb import espn_mlb_season_awards as _raw_espn_mlb_season_a
 from sportsdataverse.mlb import espn_mlb_season_coaches as _raw_espn_mlb_season_coaches
 from sportsdataverse.mlb import espn_mlb_season_draft as _raw_espn_mlb_season_draft
 from sportsdataverse.mlb import espn_mlb_season_draft_round_picks as _raw_espn_mlb_season_draft_round_picks
+from sportsdataverse.mlb import espn_mlb_season_draft_rounds as _raw_espn_mlb_season_draft_rounds
 from sportsdataverse.mlb import espn_mlb_season_freeagents as _raw_espn_mlb_season_freeagents
 from sportsdataverse.mlb import espn_mlb_season_futures as _raw_espn_mlb_season_futures
 from sportsdataverse.mlb import espn_mlb_season_group as _raw_espn_mlb_season_group
@@ -319,6 +321,7 @@ from sportsdataverse.mlb import load_mlb_batter_projection as load_mlb_batter_pr
 from sportsdataverse.mlb import load_mlb_catcher_framing as load_mlb_catcher_framing  # noqa: F401
 from sportsdataverse.mlb import load_mlb_chadwick_register as load_mlb_chadwick_register  # noqa: F401
 from sportsdataverse.mlb import load_mlb_command_plus as load_mlb_command_plus  # noqa: F401
+from sportsdataverse.mlb import load_mlb_depth_charts as load_mlb_depth_charts  # noqa: F401
 from sportsdataverse.mlb import load_mlb_expected_hr as load_mlb_expected_hr  # noqa: F401
 from sportsdataverse.mlb import load_mlb_expected_stats as load_mlb_expected_stats  # noqa: F401
 from sportsdataverse.mlb import load_mlb_group_aliases as load_mlb_group_aliases  # noqa: F401
@@ -353,6 +356,8 @@ from sportsdataverse.mlb import load_ncaa_baseball_situational_stats as load_nca
 from sportsdataverse.mlb import load_ncaa_baseball_team_group_seasons as load_ncaa_baseball_team_group_seasons  # noqa: F401
 from sportsdataverse.mlb import load_ncaa_baseball_team_stats as load_ncaa_baseball_team_stats  # noqa: F401
 from sportsdataverse.mlb import load_ncaa_baseball_teams as load_ncaa_baseball_teams  # noqa: F401
+from sportsdataverse.mlb import load_ncaa_softball_espn_schools as load_ncaa_softball_espn_schools  # noqa: F401
+from sportsdataverse.mlb import load_ncaa_softball_espn_team_crosswalk as load_ncaa_softball_espn_team_crosswalk  # noqa: F401
 from sportsdataverse.mlb import mae as mae  # noqa: F401
 from sportsdataverse.mlb import mlb_attendance as mlb_attendance  # noqa: F401
 from sportsdataverse.mlb import mlb_base_out_transitions as mlb_base_out_transitions  # noqa: F401
@@ -490,6 +495,7 @@ __all__ = [
     "espn_mlb_injuries",
     "espn_mlb_leaders",
     "espn_mlb_leaders_core",
+    "espn_mlb_league_calendar",
     "espn_mlb_league_notes",
     "espn_mlb_league_root",
     "espn_mlb_news",
@@ -524,6 +530,7 @@ __all__ = [
     "espn_mlb_season_coaches",
     "espn_mlb_season_draft",
     "espn_mlb_season_draft_round_picks",
+    "espn_mlb_season_draft_rounds",
     "espn_mlb_season_freeagents",
     "espn_mlb_season_futures",
     "espn_mlb_season_group",
@@ -602,6 +609,7 @@ __all__ = [
     "load_mlb_catcher_framing",
     "load_mlb_chadwick_register",
     "load_mlb_command_plus",
+    "load_mlb_depth_charts",
     "load_mlb_expected_hr",
     "load_mlb_expected_stats",
     "load_mlb_group_aliases",
@@ -636,6 +644,8 @@ __all__ = [
     "load_ncaa_baseball_team_group_seasons",
     "load_ncaa_baseball_team_stats",
     "load_ncaa_baseball_teams",
+    "load_ncaa_softball_espn_schools",
+    "load_ncaa_softball_espn_team_crosswalk",
     "mae",
     "mlb_all_star_ballot",
     "mlb_all_star_final_vote",
@@ -1424,6 +1434,20 @@ def espn_mlb_leaders_core(*args, **kwargs):
     return _raw_espn_mlb_leaders_core(*args, **kwargs)
 
 
+def espn_mlb_league_calendar(*args, **kwargs):
+    """``return_parsed=True`` by default (parsed.* mirror of ``mlb.espn_mlb_league_calendar``).
+
+    .. deprecated:: 0.0.54
+       Import :func:`sportsdataverse.mlb.espn_mlb_league_calendar` directly instead;
+       that function now returns a parsed DataFrame by default.
+
+    Pass ``return_parsed=False`` for the raw ``Dict``. See
+    :func:`sportsdataverse.mlb.espn_mlb_league_calendar` for full documentation.
+    """
+    kwargs.setdefault("return_parsed", True)
+    return _raw_espn_mlb_league_calendar(*args, **kwargs)
+
+
 def espn_mlb_league_notes(*args, **kwargs):
     """``return_parsed=True`` by default (parsed.* mirror of ``mlb.espn_mlb_league_notes``).
 
@@ -1842,6 +1866,20 @@ def espn_mlb_season_draft_round_picks(*args, **kwargs):
     """
     kwargs.setdefault("return_parsed", True)
     return _raw_espn_mlb_season_draft_round_picks(*args, **kwargs)
+
+
+def espn_mlb_season_draft_rounds(*args, **kwargs):
+    """``return_parsed=True`` by default (parsed.* mirror of ``mlb.espn_mlb_season_draft_rounds``).
+
+    .. deprecated:: 0.0.54
+       Import :func:`sportsdataverse.mlb.espn_mlb_season_draft_rounds` directly instead;
+       that function now returns a parsed DataFrame by default.
+
+    Pass ``return_parsed=False`` for the raw ``Dict``. See
+    :func:`sportsdataverse.mlb.espn_mlb_season_draft_rounds` for full documentation.
+    """
+    kwargs.setdefault("return_parsed", True)
+    return _raw_espn_mlb_season_draft_rounds(*args, **kwargs)
 
 
 def espn_mlb_season_freeagents(*args, **kwargs):

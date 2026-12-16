@@ -489,17 +489,43 @@ Draft.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/lacrosse/pll/draft`
 
-**Valid URL:** [https://site.api.espn.com/apis/site/v2/sports/lacrosse/pll/draft](https://site.api.espn.com/apis/site/v2/sports/lacrosse/pll/draft)
+**Valid URL:** [https://site.api.espn.com/apis/site/v2/sports/lacrosse/pll/draft?season=2024](https://site.api.espn.com/apis/site/v2/sports/lacrosse/pll/draft?season=2024)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
 | `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `pll` (required; no default). One of `pll`, `nll`, `mens-college-lacrosse` or `womens-college-lacrosse`: the four https://sports.core.api.espn.com/v2/sports/lacrosse/leagues lists. |
+| `season` | `season` |  |  | `Y` | Season year (e.g. 2024). |
 
 ### Returns {#espn_lacrosse_draft-returns}
 
-**`return_parsed=True`** (default) — the output of `parse_items`; pass `return_as_pandas=True` for a `pandas.DataFrame`.
+**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
 
-No returns table is published for this endpoint: parser: parse_items returns no columns on the live payload (nba, nfl, nhl, wnba, 2026-10-07); its rows sit under keys it does not read (top level: breakingNews, broadcasts, displayName, picks, positions, rounds, shortDisplayName, status).
+| col_name | type | description |
+|---|---|---|
+| `year` | Int64 | Year of the draft (e.g., 2024). |
+| `round` | Int64 | Round of the pick. |
+| `pick` | Int64 | Pick number within the round. |
+| `overall` | Int64 | Overall pick number across every round. |
+| `team_id` | Int64 | ESPN team id of the team holding the pick. |
+| `team_abbreviation` | String | Abbreviation of the team holding the pick (e.g., "ATL"), looked up from the payload's teams list. |
+| `team_display_name` | String | Full name of the team holding the pick (e.g., "Atlanta Hawks"). |
+| `traded` | Boolean | Whether the pick changed hands before it was made. |
+| `trade_note` | String | ESPN's note on a traded pick (e.g., "From CAR"); null when the pick was not traded. |
+| `pick_status` | String | State of the pick (e.g., "SELECTION_MADE", "ON_THE_CLOCK"). |
+| `athlete_id` | Int64 | ESPN athlete id of the drafted player (the athlete's alternativeId, else read from its uid), the id every other ESPN route takes; null before the pick is made, and on every NHL pick (ESPN lists NHL picks without the athlete). |
+| `prospect_id` | Int64 | ESPN's id for the draft-prospect record, which differs from athlete_id. |
+| `athlete_display_name` | String | Full name of the drafted player. |
+| `position_id` | Int64 | ESPN position id of the drafted player. |
+| `position_abbreviation` | String | Abbreviation of the drafted player's position (e.g., "PG", "QB"), looked up from the payload's positions list. |
+| `athlete_height` | String | Height of the drafted player as ESPN displays it (e.g., 6'9"). |
+| `athlete_weight` | String | Weight of the drafted player as ESPN displays it (e.g., "195 lbs"); null where ESPN gives none. |
+| `prior_team_abbreviation` | String | Abbreviation of the player's team before the draft (a college, club or country, e.g., "USC"). |
+| `prior_team_location` | String | Location name of the player's pre-draft team (e.g., "Iowa"). |
+| `prior_team_name` | String | Name of the player's pre-draft team (e.g., "Hawkeyes"). |
+| `league_affiliation` | String | League or country the player came from when not a US college (e.g., "France", "G League Ignite"). |
+| `position_rank` | Int64 | ESPN's pre-draft rank of the player among prospects at the position. |
+| `overall_rank` | Int64 | ESPN's pre-draft overall rank of the player among prospects. |
+| `grade` | Int64 | ESPN's pre-draft scouting grade of the player (NFL; rare elsewhere). |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -514,7 +540,7 @@ No returns table is published for this endpoint: parser: parse_items returns no 
 ### Example {#espn_lacrosse_draft-example}
 
 ```python
-espn_lacrosse_draft(league='pll')
+espn_lacrosse_draft(league='pll', season=2024)
 ```
 
 ## espn_lacrosse_teams_site

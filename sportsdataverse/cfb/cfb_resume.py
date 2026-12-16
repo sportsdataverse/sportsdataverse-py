@@ -26,6 +26,7 @@ from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components
 from scipy.stats import norm
 
+from sportsdataverse._common.ratings import id_text
 from sportsdataverse.cfb.cfb_adjusted_epa import _ADJ_EPA_LAMBDA, _ADJ_REQUIRED, _fit_team_strengths, _prepare
 from sportsdataverse.cfb.cfb_game_predict import _slope_buckets
 from sportsdataverse.cfb.cfb_loaders import load_cfb_schedule
@@ -85,10 +86,8 @@ def _normalize_schedule(schedule: pl.DataFrame) -> pl.DataFrame:
     pin both team-id columns to ``Utf8`` (the ratings join-key dtype) at the boundary."""
     ren = {src: dst for src, dst in _SCHEDULE_RENAME.items() if src in schedule.columns}
     schedule = schedule.rename(ren)
-    return schedule.with_columns(
-        pl.col("home_team_id").cast(pl.Utf8),
-        pl.col("away_team_id").cast(pl.Utf8),
-    )
+    # id_text, not cast(Utf8): a float id (a null-filled concat) must read "401", never "401.0"
+    return schedule.with_columns(id_text(schedule, "home_team_id"), id_text(schedule, "away_team_id"))
 
 
 def _team_game_rows(schedule: pl.DataFrame, ratings: pl.DataFrame) -> pl.DataFrame:

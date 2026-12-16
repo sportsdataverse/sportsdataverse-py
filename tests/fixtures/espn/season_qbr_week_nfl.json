@@ -4926,9 +4926,1388 @@
    "team": {
     "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2024/teams/25?lang=en&region=us"
    }
+  },
+  {
+   "athlete": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2024/athletes/4426338?lang=en&region=us"
+   },
+   "season": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2024?lang=en&region=us"
+   },
+   "splits": {
+    "abbreviation": "Any",
+    "categories": [
+     {
+      "abbreviation": "GEN",
+      "displayName": "General",
+      "name": "general",
+      "shortDisplayName": "General",
+      "stats": [
+       {
+        "abbreviation": "PA",
+        "description": "Number of points contributed by a quarterback, accounting for QBR and how much he plays, above the level of an average quarterback.",
+        "displayName": "Points Added",
+        "displayValue": "8.8",
+        "name": "qbpaa",
+        "shortDisplayName": "PTS Added",
+        "value": 8.75
+       },
+       {
+        "abbreviation": "PAS",
+        "description": "Expected points added on pass attempts with low leverage plays down-weighted.",
+        "displayName": "Pass",
+        "displayValue": "49.9",
+        "name": "cwepaPassesCondensed",
+        "shortDisplayName": "Pass",
+        "value": 49.93
+       },
+       {
+        "abbreviation": "REP",
+        "description": "Expected points added on rushes with low leverage plays down-weighted.",
+        "displayName": "RUSH EPA",
+        "displayValue": "3.7",
+        "name": "cwepaRushes",
+        "shortDisplayName": "RUSH EPA",
+        "value": 3.71
+       },
+       {
+        "abbreviation": "SAC",
+        "description": "Expected points added on sacks with low leverage plays down-weighted.",
+        "displayName": "SACK",
+        "displayValue": "-9.6",
+        "name": "cwepaSackedCondensed",
+        "shortDisplayName": "SACK",
+        "value": -9.59
+       },
+       {
+        "abbreviation": "PEN",
+        "description": "Expected points added on penalties with low leverage plays down-weighted.",
+        "displayName": "PENALTY",
+        "displayValue": "1.5",
+        "name": "cwepaPenalties",
+        "shortDisplayName": "PENALTY",
+        "value": 1.48
+       },
+       {
+        "abbreviation": "TOT",
+        "description": "Total expected points added with low leverage plays, according to ESPN Win Probability model, down-weighted.",
+        "displayName": "TOTAL EPA",
+        "displayValue": "69.1",
+        "name": "cwepaTotal",
+        "shortDisplayName": "TOTAL EPA",
+        "value": 69.09
+       },
+       {
+        "abbreviation": "QBP",
+        "description": "Plays on which the QB has a non-zero expected points contribution. Includes most plays that are not handoffs.",
+        "displayName": "QB PLAYS",
+        "displayValue": "708",
+        "name": "actionPlays",
+        "shortDisplayName": "QB PLAYS",
+        "value": 708.0
+       },
+       {
+        "abbreviation": "CWA",
+        "description": "Average clutch weight on QB action plays. Smaller than 1 means QB was in relatively fewer clutch situations; greater than 1 means he was in more.",
+        "displayName": "CW AVG",
+        "displayValue": "0.0",
+        "name": "cwAverage",
+        "shortDisplayName": "CW AVG",
+        "value": 0.0
+       },
+       {
+        "abbreviation": "QBR",
+        "description": "Raw Total Quarterback Rating, which values quarterback on all play types on a 0-100 scale (not adjusted for opposing defenses faced)",
+        "displayName": "RAW QBR",
+        "displayValue": "54.4",
+        "name": "qbr",
+        "shortDisplayName": "RAW QBR",
+        "value": 54.36
+       },
+       {
+        "abbreviation": "EPE",
+        "description": "Clutch-weighted expected points added through completions and incompletions.",
+        "displayName": "EXP PASS EPA",
+        "displayValue": "0.0",
+        "name": "cwepaPasses",
+        "shortDisplayName": "EXP PASS EPA",
+        "value": 0.0
+       },
+       {
+        "abbreviation": "INT",
+        "description": "Clutch-weighted expected points added (lost) through interceptions and returns.",
+        "displayName": "INT EPA",
+        "displayValue": "0.0",
+        "name": "cwepaInterceptions",
+        "shortDisplayName": "INT EPA",
+        "value": 0.0
+       },
+       {
+        "abbreviation": "YAC",
+        "description": "Clutch-weighted expected points added (lost) on yards after the catch above/below expectation.",
+        "displayName": "YAC EPA",
+        "displayValue": "-1.7",
+        "name": "cwepaYardsAfterCarry",
+        "shortDisplayName": "YAC EPA",
+        "value": -1.66
+       },
+       {
+        "abbreviation": "RUN",
+        "description": "Clutch-weighted expected points added through rushes",
+        "displayName": "RUN",
+        "displayValue": "17.7",
+        "name": "cwepaRuns",
+        "shortDisplayName": "RUN",
+        "value": 17.66
+       },
+       {
+        "abbreviation": "SCR",
+        "description": "Clutch-weighted expected points added through improvised scrambles.",
+        "displayName": "SCRAM EPA",
+        "displayValue": "13.5",
+        "name": "cwepaScrambles",
+        "shortDisplayName": "SCRAM EPA",
+        "value": 13.48
+       },
+       {
+        "abbreviation": "EXP",
+        "description": "Clutch-weighted expected points added (lost) from sacks (not fumbles that may occur because of sacks).",
+        "displayName": "EXP SACK",
+        "displayValue": "0.0",
+        "name": "cwepaSacked",
+        "shortDisplayName": "EXP SACK",
+        "value": 0.0
+       },
+       {
+        "abbreviation": "FUM",
+        "description": "Clutch-weighted expected points added (lost) through fumbles, recoveries, and returns.",
+        "displayName": "FUM EPA",
+        "displayValue": "-1.9",
+        "name": "cwepaFumbles",
+        "shortDisplayName": "FUM EPA",
+        "value": -1.92
+       },
+       {
+        "abbreviation": "DEF",
+        "description": "Difficulty of defenses faced.",
+        "displayName": "DEF FACED",
+        "displayValue": "54.6",
+        "name": "avgOppDQBR",
+        "shortDisplayName": "DEF FACED",
+        "value": 54.62
+       },
+       {
+        "abbreviation": "TQBR",
+        "description": "Adjusted Total Quarterback Rating, which values the quarterback on all play types on a 0-100 scale adjusted for the strength of opposing defenses faced.",
+        "displayName": "TOTAL QBR",
+        "displayValue": "53.5",
+        "name": "schedAdjQBR",
+        "shortDisplayName": "TOTAL QBR",
+        "value": 53.47
+       },
+       {
+        "abbreviation": "UNQRK",
+        "description": "Rank in unqualified QBR list.",
+        "displayName": "Unqualified Rank",
+        "displayValue": "46",
+        "name": "unqualifiedRank",
+        "shortDisplayName": "Unqualified Rank",
+        "value": 46.0
+       }
+      ]
+     }
+    ],
+    "id": "0",
+    "name": "TOTAL"
+   },
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2024/teams/7?lang=en&region=us"
+   }
+  },
+  {
+   "athlete": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2024/athletes/4426348?lang=en&region=us"
+   },
+   "season": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2024?lang=en&region=us"
+   },
+   "splits": {
+    "abbreviation": "Any",
+    "categories": [
+     {
+      "abbreviation": "GEN",
+      "displayName": "General",
+      "name": "general",
+      "shortDisplayName": "General",
+      "stats": [
+       {
+        "abbreviation": "PA",
+        "description": "Number of points contributed by a quarterback, accounting for QBR and how much he plays, above the level of an average quarterback.",
+        "displayName": "Points Added",
+        "displayValue": "40.6",
+        "name": "qbpaa",
+        "shortDisplayName": "PTS Added",
+        "value": 40.56
+       },
+       {
+        "abbreviation": "PAS",
+        "description": "Expected points added on pass attempts with low leverage plays down-weighted.",
+        "displayName": "Pass",
+        "displayValue": "53.6",
+        "name": "cwepaPassesCondensed",
+        "shortDisplayName": "Pass",
+        "value": 53.63
+       },
+       {
+        "abbreviation": "REP",
+        "description": "Expected points added on rushes with low leverage plays down-weighted.",
+        "displayName": "RUSH EPA",
+        "displayValue": "12.3",
+        "name": "cwepaRushes",
+        "shortDisplayName": "RUSH EPA",
+        "value": 12.31
+       },
+       {
+        "abbreviation": "SAC",
+        "description": "Expected points added on sacks with low leverage plays down-weighted.",
+        "displayName": "SACK",
+        "displayValue": "-17.9",
+        "name": "cwepaSackedCondensed",
+        "shortDisplayName": "SACK",
+        "value": -17.88
+       },
+       {
+        "abbreviation": "PEN",
+        "description": "Expected points added on penalties with low leverage plays down-weighted.",
+        "displayName": "PENALTY",
+        "displayValue": "2.6",
+        "name": "cwepaPenalties",
+        "shortDisplayName": "PENALTY",
+        "value": 2.61
+       },
+       {
+        "abbreviation": "TOT",
+        "description": "Total expected points added with low leverage plays, according to ESPN Win Probability model, down-weighted.",
+        "displayName": "TOTAL EPA",
+        "displayValue": "98.4",
+        "name": "cwepaTotal",
+        "shortDisplayName": "TOTAL EPA",
+        "value": 98.42
+       },
+       {
+        "abbreviation": "QBP",
+        "description": "Plays on which the QB has a non-zero expected points contribution. Includes most plays that are not handoffs.",
+        "displayName": "QB PLAYS",
+        "displayValue": "698",
+        "name": "actionPlays",
+        "shortDisplayName": "QB PLAYS",
+        "value": 698.0
+       },
+       {
+        "abbreviation": "CWA",
+        "description": "Average clutch weight on QB action plays. Smaller than 1 means QB was in relatively fewer clutch situations; greater than 1 means he was in more.",
+        "displayName": "CW AVG",
+        "displayValue": "0.0",
+        "name": "cwAverage",
+        "shortDisplayName": "CW AVG",
+        "value": 0.0
+       },
+       {
+        "abbreviation": "QBR",
+        "description": "Raw Total Quarterback Rating, which values quarterback on all play types on a 0-100 scale (not adjusted for opposing defenses faced)",
+        "displayName": "RAW QBR",
+        "displayValue": "69.5",
+        "name": "qbr",
+        "shortDisplayName": "RAW QBR",
+        "value": 69.47
+       },
+       {
+        "abbreviation": "EPE",
+        "description": "Clutch-weighted expected points added through completions and incompletions.",
+        "displayName": "EXP PASS EPA",
+        "displayValue": "0.0",
+        "name": "cwepaPasses",
+        "shortDisplayName": "EXP PASS EPA",
+        "value": 0.0
+       },
+       {
+        "abbreviation": "INT",
+        "description": "Clutch-weighted expected points added (lost) through interceptions and returns.",
+        "displayName": "INT EPA",
+        "displayValue": "0.0",
+        "name": "cwepaInterceptions",
+        "shortDisplayName": "INT EPA",
+        "value": 0.0
+       },
+       {
+        "abbreviation": "YAC",
+        "description": "Clutch-weighted expected points added (lost) on yards after the catch above/below expectation.",
+        "displayName": "YAC EPA",
+        "displayValue": "-2.1",
+        "name": "cwepaYardsAfterCarry",
+        "shortDisplayName": "YAC EPA",
+        "value": -2.14
+       },
+       {
+        "abbreviation": "RUN",
+        "description": "Clutch-weighted expected points added through rushes",
+        "displayName": "RUN",
+        "displayValue": "42.2",
+        "name": "cwepaRuns",
+        "shortDisplayName": "RUN",
+        "value": 42.17
+       },
+       {
+        "abbreviation": "SCR",
+        "description": "Clutch-weighted expected points added through improvised scrambles.",
+        "displayName": "SCRAM EPA",
+        "displayValue": "31.8",
+        "name": "cwepaScrambles",
+        "shortDisplayName": "SCRAM EPA",
+        "value": 31.81
+       },
+       {
+        "abbreviation": "EXP",
+        "description": "Clutch-weighted expected points added (lost) from sacks (not fumbles that may occur because of sacks).",
+        "displayName": "EXP SACK",
+        "displayValue": "0.0",
+        "name": "cwepaSacked",
+        "shortDisplayName": "EXP SACK",
+        "value": 0.0
+       },
+       {
+        "abbreviation": "FUM",
+        "description": "Clutch-weighted expected points added (lost) through fumbles, recoveries, and returns.",
+        "displayName": "FUM EPA",
+        "displayValue": "-6.9",
+        "name": "cwepaFumbles",
+        "shortDisplayName": "FUM EPA",
+        "value": -6.85
+       },
+       {
+        "abbreviation": "DEF",
+        "description": "Difficulty of defenses faced.",
+        "displayName": "DEF FACED",
+        "displayValue": "54.9",
+        "name": "avgOppDQBR",
+        "shortDisplayName": "DEF FACED",
+        "value": 54.92
+       },
+       {
+        "abbreviation": "TQBR",
+        "description": "Adjusted Total Quarterback Rating, which values the quarterback on all play types on a 0-100 scale adjusted for the strength of opposing defenses faced.",
+        "displayName": "TOTAL QBR",
+        "displayValue": "67.7",
+        "name": "schedAdjQBR",
+        "shortDisplayName": "TOTAL QBR",
+        "value": 67.68
+       },
+       {
+        "abbreviation": "UNQRK",
+        "description": "Rank in unqualified QBR list.",
+        "displayName": "Unqualified Rank",
+        "displayValue": "27",
+        "name": "unqualifiedRank",
+        "shortDisplayName": "Unqualified Rank",
+        "value": 27.0
+       }
+      ]
+     }
+    ],
+    "id": "0",
+    "name": "TOTAL"
+   },
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2024/teams/28?lang=en&region=us"
+   }
+  },
+  {
+   "athlete": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2024/athletes/4429084?lang=en&region=us"
+   },
+   "season": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2024?lang=en&region=us"
+   },
+   "splits": {
+    "abbreviation": "Any",
+    "categories": [
+     {
+      "abbreviation": "GEN",
+      "displayName": "General",
+      "name": "general",
+      "shortDisplayName": "General",
+      "stats": [
+       {
+        "abbreviation": "PA",
+        "description": "Number of points contributed by a quarterback, accounting for QBR and how much he plays, above the level of an average quarterback.",
+        "displayName": "Points Added",
+        "displayValue": "-9.7",
+        "name": "qbpaa",
+        "shortDisplayName": "PTS Added",
+        "value": -9.74
+       },
+       {
+        "abbreviation": "PAS",
+        "description": "Expected points added on pass attempts with low leverage plays down-weighted.",
+        "displayName": "Pass",
+        "displayValue": "8.8",
+        "name": "cwepaPassesCondensed",
+        "shortDisplayName": "Pass",
+        "value": 8.75
+       },
+       {
+        "abbreviation": "REP",
+        "description": "Expected points added on rushes with low leverage plays down-weighted.",
+        "displayName": "RUSH EPA",
+        "displayValue": "12.5",
+        "name": "cwepaRushes",
+        "shortDisplayName": "RUSH EPA",
+        "value": 12.52
+       },
+       {
+        "abbreviation": "SAC",
+        "description": "Expected points added on sacks with low leverage plays down-weighted.",
+        "displayName": "SACK",
+        "displayValue": "-5.6",
+        "name": "cwepaSackedCondensed",
+        "shortDisplayName": "SACK",
+        "value": -5.56
+       },
+       {
+        "abbreviation": "PEN",
+        "description": "Expected points added on penalties with low leverage plays down-weighted.",
+        "displayName": "PENALTY",
+        "displayValue": "0.2",
+        "name": "cwepaPenalties",
+        "shortDisplayName": "PENALTY",
+        "value": 0.24
+       },
+       {
+        "abbreviation": "TOT",
+        "description": "Total expected points added with low leverage plays, according to ESPN Win Probability model, down-weighted.",
+        "displayName": "TOTAL EPA",
+        "displayValue": "24.9",
+        "name": "cwepaTotal",
+        "shortDisplayName": "TOTAL EPA",
+        "value": 24.85
+       },
+       {
+        "abbreviation": "QBP",
+        "description": "Plays on which the QB has a non-zero expected points contribution. Includes most plays that are not handoffs.",
+        "displayName": "QB PLAYS",
+        "displayValue": "375",
+        "name": "actionPlays",
+        "shortDisplayName": "QB PLAYS",
+        "value": 375.0
+       },
+       {
+        "abbreviation": "CWA",
+        "description": "Average clutch weight on QB action plays. Smaller than 1 means QB was in relatively fewer clutch situations; greater than 1 means he was in more.",
+        "displayName": "CW AVG",
+        "displayValue": "0.0",
+        "name": "cwAverage",
+        "shortDisplayName": "CW AVG",
+        "value": 0.0
+       },
+       {
+        "abbreviation": "QBR",
+        "description": "Raw Total Quarterback Rating, which values quarterback on all play types on a 0-100 scale (not adjusted for opposing defenses faced)",
+        "displayName": "RAW QBR",
+        "displayValue": "40.9",
+        "name": "qbr",
+        "shortDisplayName": "RAW QBR",
+        "value": 40.9
+       },
+       {
+        "abbreviation": "EPE",
+        "description": "Clutch-weighted expected points added through completions and incompletions.",
+        "displayName": "EXP PASS EPA",
+        "displayValue": "0.0",
+        "name": "cwepaPasses",
+        "shortDisplayName": "EXP PASS EPA",
+        "value": 0.0
+       },
+       {
+        "abbreviation": "INT",
+        "description": "Clutch-weighted expected points added (lost) through interceptions and returns.",
+        "displayName": "INT EPA",
+        "displayValue": "0.0",
+        "name": "cwepaInterceptions",
+        "shortDisplayName": "INT EPA",
+        "value": 0.0
+       },
+       {
+        "abbreviation": "YAC",
+        "description": "Clutch-weighted expected points added (lost) on yards after the catch above/below expectation.",
+        "displayName": "YAC EPA",
+        "displayValue": "1.0",
+        "name": "cwepaYardsAfterCarry",
+        "shortDisplayName": "YAC EPA",
+        "value": 0.97
+       },
+       {
+        "abbreviation": "RUN",
+        "description": "Clutch-weighted expected points added through rushes",
+        "displayName": "RUN",
+        "displayValue": "15.9",
+        "name": "cwepaRuns",
+        "shortDisplayName": "RUN",
+        "value": 15.85
+       },
+       {
+        "abbreviation": "SCR",
+        "description": "Clutch-weighted expected points added through improvised scrambles.",
+        "displayName": "SCRAM EPA",
+        "displayValue": "7.0",
+        "name": "cwepaScrambles",
+        "shortDisplayName": "SCRAM EPA",
+        "value": 7.01
+       },
+       {
+        "abbreviation": "EXP",
+        "description": "Clutch-weighted expected points added (lost) from sacks (not fumbles that may occur because of sacks).",
+        "displayName": "EXP SACK",
+        "displayValue": "0.0",
+        "name": "cwepaSacked",
+        "shortDisplayName": "EXP SACK",
+        "value": 0.0
+       },
+       {
+        "abbreviation": "FUM",
+        "description": "Clutch-weighted expected points added (lost) through fumbles, recoveries, and returns.",
+        "displayName": "FUM EPA",
+        "displayValue": "-4.7",
+        "name": "cwepaFumbles",
+        "shortDisplayName": "FUM EPA",
+        "value": -4.69
+       },
+       {
+        "abbreviation": "DEF",
+        "description": "Difficulty of defenses faced.",
+        "displayName": "DEF FACED",
+        "displayValue": "50.5",
+        "name": "avgOppDQBR",
+        "shortDisplayName": "DEF FACED",
+        "value": 50.54
+       },
+       {
+        "abbreviation": "TQBR",
+        "description": "Adjusted Total Quarterback Rating, which values the quarterback on all play types on a 0-100 scale adjusted for the strength of opposing defenses faced.",
+        "displayName": "TOTAL QBR",
+        "displayValue": "44.1",
+        "name": "schedAdjQBR",
+        "shortDisplayName": "TOTAL QBR",
+        "value": 44.05
+       },
+       {
+        "abbreviation": "UNQRK",
+        "description": "Rank in unqualified QBR list.",
+        "displayName": "Unqualified Rank",
+        "displayValue": "64",
+        "name": "unqualifiedRank",
+        "shortDisplayName": "Unqualified Rank",
+        "value": 64.0
+       }
+      ]
+     }
+    ],
+    "id": "0",
+    "name": "TOTAL"
+   },
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2024/teams/11?lang=en&region=us"
+   }
+  },
+  {
+   "athlete": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2024/athletes/4431452?lang=en&region=us"
+   },
+   "season": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2024?lang=en&region=us"
+   },
+   "splits": {
+    "abbreviation": "Any",
+    "categories": [
+     {
+      "abbreviation": "GEN",
+      "displayName": "General",
+      "name": "general",
+      "shortDisplayName": "General",
+      "stats": [
+       {
+        "abbreviation": "PA",
+        "description": "Number of points contributed by a quarterback, accounting for QBR and how much he plays, above the level of an average quarterback.",
+        "displayName": "Points Added",
+        "displayValue": "5.3",
+        "name": "qbpaa",
+        "shortDisplayName": "PTS Added",
+        "value": 5.25
+       },
+       {
+        "abbreviation": "PAS",
+        "description": "Expected points added on pass attempts with low leverage plays down-weighted.",
+        "displayName": "Pass",
+        "displayValue": "27.1",
+        "name": "cwepaPassesCondensed",
+        "shortDisplayName": "Pass",
+        "value": 27.06
+       },
+       {
+        "abbreviation": "REP",
+        "description": "Expected points added on rushes with low leverage plays down-weighted.",
+        "displayName": "RUSH EPA",
+        "displayValue": "0.2",
+        "name": "cwepaRushes",
+        "shortDisplayName": "RUSH EPA",
+        "value": 0.18
+       },
+       {
+        "abbreviation": "SAC",
+        "description": "Expected points added on sacks with low leverage plays down-weighted.",
+        "displayName": "SACK",
+        "displayValue": "-13.3",
+        "name": "cwepaSackedCondensed",
+        "shortDisplayName": "SACK",
+        "value": -13.32
+       },
+       {
+        "abbreviation": "PEN",
+        "description": "Expected points added on penalties with low leverage plays down-weighted.",
+        "displayName": "PENALTY",
+        "displayValue": "1.3",
+        "name": "cwepaPenalties",
+        "shortDisplayName": "PENALTY",
+        "value": 1.34
+       },
+       {
+        "abbreviation": "TOT",
+        "description": "Total expected points added with low leverage plays, according to ESPN Win Probability model, down-weighted.",
+        "displayName": "TOTAL EPA",
+        "displayValue": "43.2",
+        "name": "cwepaTotal",
+        "shortDisplayName": "TOTAL EPA",
+        "value": 43.15
+       },
+       {
+        "abbreviation": "QBP",
+        "description": "Plays on which the QB has a non-zero expected points contribution. Includes most plays that are not handoffs.",
+        "displayName": "QB PLAYS",
+        "displayValue": "475",
+        "name": "actionPlays",
+        "shortDisplayName": "QB PLAYS",
+        "value": 475.0
+       },
+       {
+        "abbreviation": "CWA",
+        "description": "Average clutch weight on QB action plays. Smaller than 1 means QB was in relatively fewer clutch situations; greater than 1 means he was in more.",
+        "displayName": "CW AVG",
+        "displayValue": "0.0",
+        "name": "cwAverage",
+        "shortDisplayName": "CW AVG",
+        "value": 0.0
+       },
+       {
+        "abbreviation": "QBR",
+        "description": "Raw Total Quarterback Rating, which values quarterback on all play types on a 0-100 scale (not adjusted for opposing defenses faced)",
+        "displayName": "RAW QBR",
+        "displayValue": "53.9",
+        "name": "qbr",
+        "shortDisplayName": "RAW QBR",
+        "value": 53.9
+       },
+       {
+        "abbreviation": "EPE",
+        "description": "Clutch-weighted expected points added through completions and incompletions.",
+        "displayName": "EXP PASS EPA",
+        "displayValue": "0.0",
+        "name": "cwepaPasses",
+        "shortDisplayName": "EXP PASS EPA",
+        "value": 0.0
+       },
+       {
+        "abbreviation": "INT",
+        "description": "Clutch-weighted expected points added (lost) through interceptions and returns.",
+        "displayName": "INT EPA",
+        "displayValue": "0.0",
+        "name": "cwepaInterceptions",
+        "shortDisplayName": "INT EPA",
+        "value": 0.0
+       },
+       {
+        "abbreviation": "YAC",
+        "description": "Clutch-weighted expected points added (lost) on yards after the catch above/below expectation.",
+        "displayName": "YAC EPA",
+        "displayValue": "-0.7",
+        "name": "cwepaYardsAfterCarry",
+        "shortDisplayName": "YAC EPA",
+        "value": -0.71
+       },
+       {
+        "abbreviation": "RUN",
+        "description": "Clutch-weighted expected points added through rushes",
+        "displayName": "RUN",
+        "displayValue": "14.7",
+        "name": "cwepaRuns",
+        "shortDisplayName": "RUN",
+        "value": 14.74
+       },
+       {
+        "abbreviation": "SCR",
+        "description": "Clutch-weighted expected points added through improvised scrambles.",
+        "displayName": "SCRAM EPA",
+        "displayValue": "19.2",
+        "name": "cwepaScrambles",
+        "shortDisplayName": "SCRAM EPA",
+        "value": 19.2
+       },
+       {
+        "abbreviation": "EXP",
+        "description": "Clutch-weighted expected points added (lost) from sacks (not fumbles that may occur because of sacks).",
+        "displayName": "EXP SACK",
+        "displayValue": "0.0",
+        "name": "cwepaSacked",
+        "shortDisplayName": "EXP SACK",
+        "value": 0.0
+       },
+       {
+        "abbreviation": "FUM",
+        "description": "Clutch-weighted expected points added (lost) through fumbles, recoveries, and returns.",
+        "displayName": "FUM EPA",
+        "displayValue": "-8.2",
+        "name": "cwepaFumbles",
+        "shortDisplayName": "FUM EPA",
+        "value": -8.21
+       },
+       {
+        "abbreviation": "DEF",
+        "description": "Difficulty of defenses faced.",
+        "displayName": "DEF FACED",
+        "displayValue": "51.9",
+        "name": "avgOppDQBR",
+        "shortDisplayName": "DEF FACED",
+        "value": 51.93
+       },
+       {
+        "abbreviation": "TQBR",
+        "description": "Adjusted Total Quarterback Rating, which values the quarterback on all play types on a 0-100 scale adjusted for the strength of opposing defenses faced.",
+        "displayName": "TOTAL QBR",
+        "displayValue": "55.2",
+        "name": "schedAdjQBR",
+        "shortDisplayName": "TOTAL QBR",
+        "value": 55.23
+       },
+       {
+        "abbreviation": "UNQRK",
+        "description": "Rank in unqualified QBR list.",
+        "displayName": "Unqualified Rank",
+        "displayValue": "44",
+        "name": "unqualifiedRank",
+        "shortDisplayName": "Unqualified Rank",
+        "value": 44.0
+       }
+      ]
+     }
+    ],
+    "id": "0",
+    "name": "TOTAL"
+   },
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2024/teams/17?lang=en&region=us"
+   }
+  },
+  {
+   "athlete": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2024/athletes/4431611?lang=en&region=us"
+   },
+   "season": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2024?lang=en&region=us"
+   },
+   "splits": {
+    "abbreviation": "Any",
+    "categories": [
+     {
+      "abbreviation": "GEN",
+      "displayName": "General",
+      "name": "general",
+      "shortDisplayName": "General",
+      "stats": [
+       {
+        "abbreviation": "PA",
+        "description": "Number of points contributed by a quarterback, accounting for QBR and how much he plays, above the level of an average quarterback.",
+        "displayName": "Points Added",
+        "displayValue": "-18.7",
+        "name": "qbpaa",
+        "shortDisplayName": "PTS Added",
+        "value": -18.66
+       },
+       {
+        "abbreviation": "PAS",
+        "description": "Expected points added on pass attempts with low leverage plays down-weighted.",
+        "displayName": "Pass",
+        "displayValue": "37.9",
+        "name": "cwepaPassesCondensed",
+        "shortDisplayName": "Pass",
+        "value": 37.93
+       },
+       {
+        "abbreviation": "REP",
+        "description": "Expected points added on rushes with low leverage plays down-weighted.",
+        "displayName": "RUSH EPA",
+        "displayValue": "1.2",
+        "name": "cwepaRushes",
+        "shortDisplayName": "RUSH EPA",
+        "value": 1.21
+       },
+       {
+        "abbreviation": "SAC",
+        "description": "Expected points added on sacks with low leverage plays down-weighted.",
+        "displayName": "SACK",
+        "displayValue": "-26.4",
+        "name": "cwepaSackedCondensed",
+        "shortDisplayName": "SACK",
+        "value": -26.42
+       },
+       {
+        "abbreviation": "PEN",
+        "description": "Expected points added on penalties with low leverage plays down-weighted.",
+        "displayName": "PENALTY",
+        "displayValue": "2.5",
+        "name": "cwepaPenalties",
+        "shortDisplayName": "PENALTY",
+        "value": 2.45
+       },
+       {
+        "abbreviation": "TOT",
+        "description": "Total expected points added with low leverage plays, according to ESPN Win Probability model, down-weighted.",
+        "displayName": "TOTAL EPA",
+        "displayValue": "50.4",
+        "name": "cwepaTotal",
+        "shortDisplayName": "TOTAL EPA",
+        "value": 50.44
+       },
+       {
+        "abbreviation": "QBP",
+        "description": "Plays on which the QB has a non-zero expected points contribution. Includes most plays that are not handoffs.",
+        "displayName": "QB PLAYS",
+        "displayValue": "771",
+        "name": "actionPlays",
+        "shortDisplayName": "QB PLAYS",
+        "value": 771.0
+       },
+       {
+        "abbreviation": "CWA",
+        "description": "Average clutch weight on QB action plays. Smaller than 1 means QB was in relatively fewer clutch situations; greater than 1 means he was in more.",
+        "displayName": "CW AVG",
+        "displayValue": "0.0",
+        "name": "cwAverage",
+        "shortDisplayName": "CW AVG",
+        "value": 0.0
+       },
+       {
+        "abbreviation": "QBR",
+        "description": "Raw Total Quarterback Rating, which values quarterback on all play types on a 0-100 scale (not adjusted for opposing defenses faced)",
+        "displayName": "RAW QBR",
+        "displayValue": "41.5",
+        "name": "qbr",
+        "shortDisplayName": "RAW QBR",
+        "value": 41.52
+       },
+       {
+        "abbreviation": "EPE",
+        "description": "Clutch-weighted expected points added through completions and incompletions.",
+        "displayName": "EXP PASS EPA",
+        "displayValue": "0.0",
+        "name": "cwepaPasses",
+        "shortDisplayName": "EXP PASS EPA",
+        "value": 0.0
+       },
+       {
+        "abbreviation": "INT",
+        "description": "Clutch-weighted expected points added (lost) through interceptions and returns.",
+        "displayName": "INT EPA",
+        "displayValue": "0.0",
+        "name": "cwepaInterceptions",
+        "shortDisplayName": "INT EPA",
+        "value": 0.0
+       },
+       {
+        "abbreviation": "YAC",
+        "description": "Clutch-weighted expected points added (lost) on yards after the catch above/below expectation.",
+        "displayName": "YAC EPA",
+        "displayValue": "-2.8",
+        "name": "cwepaYardsAfterCarry",
+        "shortDisplayName": "YAC EPA",
+        "value": -2.78
+       },
+       {
+        "abbreviation": "RUN",
+        "description": "Clutch-weighted expected points added through rushes",
+        "displayName": "RUN",
+        "displayValue": "10.1",
+        "name": "cwepaRuns",
+        "shortDisplayName": "RUN",
+        "value": 10.05
+       },
+       {
+        "abbreviation": "SCR",
+        "description": "Clutch-weighted expected points added through improvised scrambles.",
+        "displayName": "SCRAM EPA",
+        "displayValue": "12.2",
+        "name": "cwepaScrambles",
+        "shortDisplayName": "SCRAM EPA",
+        "value": 12.15
+       },
+       {
+        "abbreviation": "EXP",
+        "description": "Clutch-weighted expected points added (lost) from sacks (not fumbles that may occur because of sacks).",
+        "displayName": "EXP SACK",
+        "displayValue": "0.0",
+        "name": "cwepaSacked",
+        "shortDisplayName": "EXP SACK",
+        "value": 0.0
+       },
+       {
+        "abbreviation": "FUM",
+        "description": "Clutch-weighted expected points added (lost) through fumbles, recoveries, and returns.",
+        "displayName": "FUM EPA",
+        "displayValue": "-6.5",
+        "name": "cwepaFumbles",
+        "shortDisplayName": "FUM EPA",
+        "value": -6.5
+       },
+       {
+        "abbreviation": "DEF",
+        "description": "Difficulty of defenses faced.",
+        "displayName": "DEF FACED",
+        "displayValue": "52.0",
+        "name": "avgOppDQBR",
+        "shortDisplayName": "DEF FACED",
+        "value": 52.0
+       },
+       {
+        "abbreviation": "TQBR",
+        "description": "Adjusted Total Quarterback Rating, which values the quarterback on all play types on a 0-100 scale adjusted for the strength of opposing defenses faced.",
+        "displayName": "TOTAL QBR",
+        "displayValue": "43.3",
+        "name": "schedAdjQBR",
+        "shortDisplayName": "TOTAL QBR",
+        "value": 43.31
+       },
+       {
+        "abbreviation": "UNQRK",
+        "description": "Rank in unqualified QBR list.",
+        "displayName": "Unqualified Rank",
+        "displayValue": "65",
+        "name": "unqualifiedRank",
+        "shortDisplayName": "Unqualified Rank",
+        "value": 65.0
+       }
+      ]
+     }
+    ],
+    "id": "0",
+    "name": "TOTAL"
+   },
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2024/teams/3?lang=en&region=us"
+   }
+  },
+  {
+   "athlete": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2024/athletes/4432577?lang=en&region=us"
+   },
+   "season": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2024?lang=en&region=us"
+   },
+   "splits": {
+    "abbreviation": "Any",
+    "categories": [
+     {
+      "abbreviation": "GEN",
+      "displayName": "General",
+      "name": "general",
+      "shortDisplayName": "General",
+      "stats": [
+       {
+        "abbreviation": "PA",
+        "description": "Number of points contributed by a quarterback, accounting for QBR and how much he plays, above the level of an average quarterback.",
+        "displayName": "Points Added",
+        "displayValue": "-6.5",
+        "name": "qbpaa",
+        "shortDisplayName": "PTS Added",
+        "value": -6.46
+       },
+       {
+        "abbreviation": "PAS",
+        "description": "Expected points added on pass attempts with low leverage plays down-weighted.",
+        "displayName": "Pass",
+        "displayValue": "53.3",
+        "name": "cwepaPassesCondensed",
+        "shortDisplayName": "Pass",
+        "value": 53.26
+       },
+       {
+        "abbreviation": "REP",
+        "description": "Expected points added on rushes with low leverage plays down-weighted.",
+        "displayName": "RUSH EPA",
+        "displayValue": "-0.6",
+        "name": "cwepaRushes",
+        "shortDisplayName": "RUSH EPA",
+        "value": -0.62
+       },
+       {
+        "abbreviation": "SAC",
+        "description": "Expected points added on sacks with low leverage plays down-weighted.",
+        "displayName": "SACK",
+        "displayValue": "-22.9",
+        "name": "cwepaSackedCondensed",
+        "shortDisplayName": "SACK",
+        "value": -22.94
+       },
+       {
+        "abbreviation": "PEN",
+        "description": "Expected points added on penalties with low leverage plays down-weighted.",
+        "displayName": "PENALTY",
+        "displayValue": "2.8",
+        "name": "cwepaPenalties",
+        "shortDisplayName": "PENALTY",
+        "value": 2.79
+       },
+       {
+        "abbreviation": "TOT",
+        "description": "Total expected points added with low leverage plays, according to ESPN Win Probability model, down-weighted.",
+        "displayName": "TOTAL EPA",
+        "displayValue": "55.8",
+        "name": "cwepaTotal",
+        "shortDisplayName": "TOTAL EPA",
+        "value": 55.76
+       },
+       {
+        "abbreviation": "QBP",
+        "description": "Plays on which the QB has a non-zero expected points contribution. Includes most plays that are not handoffs.",
+        "displayName": "QB PLAYS",
+        "displayValue": "672",
+        "name": "actionPlays",
+        "shortDisplayName": "QB PLAYS",
+        "value": 672.0
+       },
+       {
+        "abbreviation": "CWA",
+        "description": "Average clutch weight on QB action plays. Smaller than 1 means QB was in relatively fewer clutch situations; greater than 1 means he was in more.",
+        "displayName": "CW AVG",
+        "displayValue": "0.0",
+        "name": "cwAverage",
+        "shortDisplayName": "CW AVG",
+        "value": 0.0
+       },
+       {
+        "abbreviation": "QBR",
+        "description": "Raw Total Quarterback Rating, which values quarterback on all play types on a 0-100 scale (not adjusted for opposing defenses faced)",
+        "displayName": "RAW QBR",
+        "displayValue": "46.6",
+        "name": "qbr",
+        "shortDisplayName": "RAW QBR",
+        "value": 46.6
+       },
+       {
+        "abbreviation": "EPE",
+        "description": "Clutch-weighted expected points added through completions and incompletions.",
+        "displayName": "EXP PASS EPA",
+        "displayValue": "0.0",
+        "name": "cwepaPasses",
+        "shortDisplayName": "EXP PASS EPA",
+        "value": 0.0
+       },
+       {
+        "abbreviation": "INT",
+        "description": "Clutch-weighted expected points added (lost) through interceptions and returns.",
+        "displayName": "INT EPA",
+        "displayValue": "0.0",
+        "name": "cwepaInterceptions",
+        "shortDisplayName": "INT EPA",
+        "value": 0.0
+       },
+       {
+        "abbreviation": "YAC",
+        "description": "Clutch-weighted expected points added (lost) on yards after the catch above/below expectation.",
+        "displayName": "YAC EPA",
+        "displayValue": "-2.1",
+        "name": "cwepaYardsAfterCarry",
+        "shortDisplayName": "YAC EPA",
+        "value": -2.07
+       },
+       {
+        "abbreviation": "RUN",
+        "description": "Clutch-weighted expected points added through rushes",
+        "displayName": "RUN",
+        "displayValue": "-0.3",
+        "name": "cwepaRuns",
+        "shortDisplayName": "RUN",
+        "value": -0.28
+       },
+       {
+        "abbreviation": "SCR",
+        "description": "Clutch-weighted expected points added through improvised scrambles.",
+        "displayName": "SCRAM EPA",
+        "displayValue": "1.4",
+        "name": "cwepaScrambles",
+        "shortDisplayName": "SCRAM EPA",
+        "value": 1.36
+       },
+       {
+        "abbreviation": "EXP",
+        "description": "Clutch-weighted expected points added (lost) from sacks (not fumbles that may occur because of sacks).",
+        "displayName": "EXP SACK",
+        "displayValue": "0.0",
+        "name": "cwepaSacked",
+        "shortDisplayName": "EXP SACK",
+        "value": 0.0
+       },
+       {
+        "abbreviation": "FUM",
+        "description": "Clutch-weighted expected points added (lost) through fumbles, recoveries, and returns.",
+        "displayName": "FUM EPA",
+        "displayValue": "-4.6",
+        "name": "cwepaFumbles",
+        "shortDisplayName": "FUM EPA",
+        "value": -4.61
+       },
+       {
+        "abbreviation": "DEF",
+        "description": "Difficulty of defenses faced.",
+        "displayName": "DEF FACED",
+        "displayValue": "53.4",
+        "name": "avgOppDQBR",
+        "shortDisplayName": "DEF FACED",
+        "value": 53.43
+       },
+       {
+        "abbreviation": "TQBR",
+        "description": "Adjusted Total Quarterback Rating, which values the quarterback on all play types on a 0-100 scale adjusted for the strength of opposing defenses faced.",
+        "displayName": "TOTAL QBR",
+        "displayValue": "46.4",
+        "name": "schedAdjQBR",
+        "shortDisplayName": "TOTAL QBR",
+        "value": 46.42
+       },
+       {
+        "abbreviation": "UNQRK",
+        "description": "Rank in unqualified QBR list.",
+        "displayName": "Unqualified Rank",
+        "displayValue": "59",
+        "name": "unqualifiedRank",
+        "shortDisplayName": "Unqualified Rank",
+        "value": 59.0
+       }
+      ]
+     }
+    ],
+    "id": "0",
+    "name": "TOTAL"
+   },
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2024/teams/34?lang=en&region=us"
+   }
+  },
+  {
+   "athlete": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2024/athletes/4685720?lang=en&region=us"
+   },
+   "season": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2024?lang=en&region=us"
+   },
+   "splits": {
+    "abbreviation": "Any",
+    "categories": [
+     {
+      "abbreviation": "GEN",
+      "displayName": "General",
+      "name": "general",
+      "shortDisplayName": "General",
+      "stats": [
+       {
+        "abbreviation": "PA",
+        "description": "Number of points contributed by a quarterback, accounting for QBR and how much he plays, above the level of an average quarterback.",
+        "displayName": "Points Added",
+        "displayValue": "5.7",
+        "name": "qbpaa",
+        "shortDisplayName": "PTS Added",
+        "value": 5.67
+       },
+       {
+        "abbreviation": "PAS",
+        "description": "Expected points added on pass attempts with low leverage plays down-weighted.",
+        "displayName": "Pass",
+        "displayValue": "33.4",
+        "name": "cwepaPassesCondensed",
+        "shortDisplayName": "Pass",
+        "value": 33.42
+       },
+       {
+        "abbreviation": "REP",
+        "description": "Expected points added on rushes with low leverage plays down-weighted.",
+        "displayName": "RUSH EPA",
+        "displayValue": "-0.1",
+        "name": "cwepaRushes",
+        "shortDisplayName": "RUSH EPA",
+        "value": -0.12
+       },
+       {
+        "abbreviation": "SAC",
+        "description": "Expected points added on sacks with low leverage plays down-weighted.",
+        "displayName": "SACK",
+        "displayValue": "-10.9",
+        "name": "cwepaSackedCondensed",
+        "shortDisplayName": "SACK",
+        "value": -10.85
+       },
+       {
+        "abbreviation": "PEN",
+        "description": "Expected points added on penalties with low leverage plays down-weighted.",
+        "displayName": "PENALTY",
+        "displayValue": "-0.5",
+        "name": "cwepaPenalties",
+        "shortDisplayName": "PENALTY",
+        "value": -0.54
+       },
+       {
+        "abbreviation": "TOT",
+        "description": "Total expected points added with low leverage plays, according to ESPN Win Probability model, down-weighted.",
+        "displayName": "TOTAL EPA",
+        "displayValue": "44.8",
+        "name": "cwepaTotal",
+        "shortDisplayName": "TOTAL EPA",
+        "value": 44.84
+       },
+       {
+        "abbreviation": "QBP",
+        "description": "Plays on which the QB has a non-zero expected points contribution. Includes most plays that are not handoffs.",
+        "displayName": "QB PLAYS",
+        "displayValue": "496",
+        "name": "actionPlays",
+        "shortDisplayName": "QB PLAYS",
+        "value": 496.0
+       },
+       {
+        "abbreviation": "CWA",
+        "description": "Average clutch weight on QB action plays. Smaller than 1 means QB was in relatively fewer clutch situations; greater than 1 means he was in more.",
+        "displayName": "CW AVG",
+        "displayValue": "0.0",
+        "name": "cwAverage",
+        "shortDisplayName": "CW AVG",
+        "value": 0.0
+       },
+       {
+        "abbreviation": "QBR",
+        "description": "Raw Total Quarterback Rating, which values quarterback on all play types on a 0-100 scale (not adjusted for opposing defenses faced)",
+        "displayName": "RAW QBR",
+        "displayValue": "54.0",
+        "name": "qbr",
+        "shortDisplayName": "RAW QBR",
+        "value": 54.04
+       },
+       {
+        "abbreviation": "EPE",
+        "description": "Clutch-weighted expected points added through completions and incompletions.",
+        "displayName": "EXP PASS EPA",
+        "displayValue": "0.0",
+        "name": "cwepaPasses",
+        "shortDisplayName": "EXP PASS EPA",
+        "value": 0.0
+       },
+       {
+        "abbreviation": "INT",
+        "description": "Clutch-weighted expected points added (lost) through interceptions and returns.",
+        "displayName": "INT EPA",
+        "displayValue": "0.0",
+        "name": "cwepaInterceptions",
+        "shortDisplayName": "INT EPA",
+        "value": 0.0
+       },
+       {
+        "abbreviation": "YAC",
+        "description": "Clutch-weighted expected points added (lost) on yards after the catch above/below expectation.",
+        "displayName": "YAC EPA",
+        "displayValue": "-3.0",
+        "name": "cwepaYardsAfterCarry",
+        "shortDisplayName": "YAC EPA",
+        "value": -2.97
+       },
+       {
+        "abbreviation": "RUN",
+        "description": "Clutch-weighted expected points added through rushes",
+        "displayName": "RUN",
+        "displayValue": "12.0",
+        "name": "cwepaRuns",
+        "shortDisplayName": "RUN",
+        "value": 11.97
+       },
+       {
+        "abbreviation": "SCR",
+        "description": "Clutch-weighted expected points added through improvised scrambles.",
+        "displayName": "SCRAM EPA",
+        "displayValue": "13.1",
+        "name": "cwepaScrambles",
+        "shortDisplayName": "SCRAM EPA",
+        "value": 13.13
+       },
+       {
+        "abbreviation": "EXP",
+        "description": "Clutch-weighted expected points added (lost) from sacks (not fumbles that may occur because of sacks).",
+        "displayName": "EXP SACK",
+        "displayValue": "0.0",
+        "name": "cwepaSacked",
+        "shortDisplayName": "EXP SACK",
+        "value": 0.0
+       },
+       {
+        "abbreviation": "FUM",
+        "description": "Clutch-weighted expected points added (lost) through fumbles, recoveries, and returns.",
+        "displayName": "FUM EPA",
+        "displayValue": "-4.0",
+        "name": "cwepaFumbles",
+        "shortDisplayName": "FUM EPA",
+        "value": -4.02
+       },
+       {
+        "abbreviation": "DEF",
+        "description": "Difficulty of defenses faced.",
+        "displayName": "DEF FACED",
+        "displayValue": "56.0",
+        "name": "avgOppDQBR",
+        "shortDisplayName": "DEF FACED",
+        "value": 56.03
+       },
+       {
+        "abbreviation": "TQBR",
+        "description": "Adjusted Total Quarterback Rating, which values the quarterback on all play types on a 0-100 scale adjusted for the strength of opposing defenses faced.",
+        "displayName": "TOTAL QBR",
+        "displayValue": "50.7",
+        "name": "schedAdjQBR",
+        "shortDisplayName": "TOTAL QBR",
+        "value": 50.68
+       },
+       {
+        "abbreviation": "UNQRK",
+        "description": "Rank in unqualified QBR list.",
+        "displayName": "Unqualified Rank",
+        "displayValue": "51",
+        "name": "unqualifiedRank",
+        "shortDisplayName": "Unqualified Rank",
+        "value": 51.0
+       }
+      ]
+     }
+    ],
+    "id": "0",
+    "name": "TOTAL"
+   },
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2024/teams/29?lang=en&region=us"
+   }
   }
  ],
- "pageCount": 2,
+ "pageCount": 1,
  "pageIndex": 1,
- "pageSize": 25
+ "pageSize": 500
 }
