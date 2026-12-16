@@ -6,11 +6,11 @@ tests/fixtures/mlb_fielding/README.md).
 
 **Known blocker (documented, not silently passed over):** same des-text
 attempt-detection scope limit as the catcher-throwing oracle (54 real
-attempts league-wide in this month). Observed Pearson at n=33 runners is
-~-0.07 -- indistinguishable from zero at that sample size. This test
+attempts league-wide in this month). Observed Pearson is 0.131 at n=48 runners
+and 0.007 (n=211) over the full 2024 season -- no signal. This test
 therefore checks pipeline wiring on real data (non-empty, correct dtypes,
 real join) rather than asserting a fabricated magnitude floor; the numeric
-gate is a tracked follow-up requiring a season-scale capture.
+gate waits for attempts this feed does not narrate.
 
 The as-of-date leakage boundary (`predict_sb_success`), by contrast, IS a
 hard, capture-scope-independent property -- it is checked with a synthetic

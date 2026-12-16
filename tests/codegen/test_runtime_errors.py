@@ -114,6 +114,52 @@ def test_statcast_html_leaderboards_still_return_their_page(monkeypatch):
 
 
 @pytest.mark.parametrize(
+    ("board", "kwargs", "sent"),
+    [
+        ("expected_stats", {"type": "batter", "year": 2024}, {"type": "batter", "year": "2024"}),
+        ("catcher_blocking", {"year": 2024}, {"season_start": "2024", "season_end": "2024"}),
+        (
+            "catcher_framing",
+            {"type": "catcher", "year": 2024},
+            {"type": "catcher", "seasonStart": "2024", "seasonEnd": "2024"},
+        ),
+        ("arm_angles", {"year": 2024}, {"season": "2024"}),
+        ("swing_timing", {"year": 2024}, {"season[]": "2024"}),
+        ("swing_take", {"type": "Pitcher", "year": 2024}, {"group": "Pitcher", "year": "2024"}),
+        ("home_runs", {"type": "Pitcher", "year": 2024}, {"player_type": "Pitcher", "year": "2024"}),
+        # a name the caller sends itself wins over ``year``
+        (
+            "catcher_blocking",
+            {"year": 2024, "params": {"season_start": 2022}},
+            {"season_start": "2022", "season_end": "2024"},
+        ),
+    ],
+)
+def test_statcast_leaderboards_send_the_season_and_type_the_board_reads(monkeypatch, board, kwargs, sent):
+    # Savant ignores a name it does not know and answers the CURRENT season with a 200.
+    from urllib.parse import parse_qsl, urlsplit
+
+    from sportsdataverse.mlb import mlb_statcast
+
+    calls = _serve(monkeypatch, 200, "player_id,pa\n1,2\n", "text/csv")
+    getattr(mlb_statcast, f"mlb_statcast_leaderboard_{board}")(**kwargs)
+    query = dict(parse_qsl(urlsplit(calls[0]).query))
+    assert query.pop("csv") == "true"
+    assert query == sent
+
+
+def test_statcast_query_names_cover_real_leaderboard_paths():
+    # A renamed path would silently drop out of the table.
+    import yaml
+
+    from sportsdataverse.mlb.mlb_statcast_runtime import _QUERY_NAMES
+
+    spec = Path(__file__).resolve().parents[2] / "tools" / "codegen" / "endpoints" / "mlb_statcast.yaml"
+    paths = {e["path"] for e in yaml.safe_load(spec.read_text(encoding="utf-8"))["endpoints"]}
+    assert set(_QUERY_NAMES) <= paths
+
+
+@pytest.mark.parametrize(
     "url",
     [
         "https://baseballsavant.mlb.com/leaderboard/expected_statistics?next=/leaderboard/fielding-run-value",

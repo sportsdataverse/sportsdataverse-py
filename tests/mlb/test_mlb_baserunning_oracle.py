@@ -5,21 +5,18 @@ lb_baserunning_rv_2024.parquet (a FULL-SEASON leaderboard -- see
 tests/fixtures/mlb_fielding/README.md).
 
 **Known blocker (documented, not silently passed over):** the observed
-Pearson correlation at this capture scope is ~0.08 (n=161 runners,
-min_opp=0) -- indistinguishable from noise at that sample size (SE(r) at
-n~160 is ~0.08, so a "true" r of 0.2-0.3 would still often read this low).
-Unlike framing (0.556) and OAA (0.289), which show a clear, real,
+Pearson correlation is 0.068 at this capture scope (n=176 runners, min_opp=0)
+and 0.102 (n=180) over the full 2024 season, so more data does not bring it up.
+Unlike framing (0.526) and OAA (0.289), which show a clear, real,
 correlation-with-more-data trend even at one-month scope, baserunning's
 opportunity-detection logic (the next-plate-appearance occupancy read
 described in `mlb_baserunning.py`'s module docstring) has NOT been
-validated against a large-enough real sample to distinguish "genuinely
-weak signal at this scope" from "a bug in the advancement-opportunity
-extraction." Per the "never lower the gate to pass" rule, this test does
+shown to track Savant's; a bug in the advancement-opportunity extraction is
+the first thing to rule out. Per the "never lower the gate to pass" rule, this test does
 NOT assert an arbitrary magnitude floor rounded from noise -- it asserts
 the pipeline wires together correctly on real data (non-empty join,
-correct dtypes) and leaves the numeric gate as a tracked follow-up requiring
-a season-scale capture (and, if the gap persists at that scale, a debugging
-pass on the opportunity-detection logic per the module's TODO).
+correct dtypes) and leaves the numeric gate as a tracked follow-up after a
+debugging pass on the opportunity-detection logic per the module's TODO.
 """
 
 import polars as pl
