@@ -15,6 +15,8 @@ Real fixtures, cut 2026-12-15 from the sportsdataverse-data releases (the column
   25091801027 is "TD" whose touchdown is B. Kassell's interception return against Baltimore;
   25091102511 ("END OF 1ST HALF") ends in a made field goal; 40143786521 ("END OF GAME") in
   E. McPherson's 31-yarder "GOOD, NULLIFIED by Penalty", which the release still flags ``fg_made``.
+* ``fixtures/drive_points/cfb_blocked_fg_td.parquet``: drive 30247200619 of ``play_by_play_2010``,
+  Akron's field goal run back 57 yards for a touchdown, typed "Field Goal Good" with Akron as scorer.
 """
 
 from pathlib import Path
@@ -125,6 +127,23 @@ def test_a_nullified_field_goal_scores_nothing():
     assert with_drive_points(drive)["drive_pts"].unique().to_list() == [0.0]
     stood = with_drive_points(drive.with_columns(penalty_no_play=pl.lit(False)))
     assert 3.0 in stood["drive_pts"].to_list()
+
+
+def test_a_blocked_kick_returned_for_a_touchdown_scores_nothing_for_the_kicking_team():
+    drive = pl.read_parquet(FIX / "cfb_blocked_fg_td.parquet")
+    kick = drive.filter(pl.col("type.text") == "Field Goal Good")
+    assert kick.select("pos_team", "td_play", "offense_score_play", "fg_made").row(0) == (
+        "Akron Zips",
+        True,
+        True,
+        True,
+    )
+    assert with_drive_points(drive)["drive_pts"].unique().to_list() == [0.0]
+
+
+def test_a_frame_without_a_touchdown_column_scores_the_label():
+    drive = pl.read_parquet(FIX / "cfb_drives.parquet").filter(pl.col("drive.id") == "4010122952")
+    assert with_drive_points(drive.drop("td_play", "touchdown"))["drive_pts"].unique().to_list() == [7.0]
 
 
 def test_a_frame_without_the_flags_scores_the_label():

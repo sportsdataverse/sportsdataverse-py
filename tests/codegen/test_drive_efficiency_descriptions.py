@@ -139,7 +139,7 @@ def test_ties_take_the_best_place(manual, loader, col):
         (
             "pts_per_drive_off_n",
             "Sample size behind pts_per_drive_off: the number of the team's own drives it is computed over, "
-            "plus any possession that scored inside a drive ESPN filed under the other team. 0 when there were "
+            "plus any possession of its own inside a drive ESPN filed under the other team. 0 when there were "
             "none, and pts_per_drive_off is then null. Can sit slightly below drives_off, which also counts drive "
             "ids holding only a stray snap.",
         ),

@@ -13876,16 +13876,16 @@ load_cfb_team_summaries:
   pts_per_drive_def: 'Points per drive: 7 for a touchdown (whatever the try), 3 for a field goal and 0 otherwise, read from the
     drive''s plays and not from ESPN''s drive result, so a defensive or return touchdown scores 0 for the offense that gave it
     up. A drive is one with at least one run or pass snap (kneel-downs excluded) in an FBS-vs-FBS game, charged only to its owner:
-    ESPN''s drive team, or the team with the most snaps in it when that label fits none of its snaps. A possession that scored
-    inside a drive ESPN filed under the other team counts as a drive of its own. Counted on opponents'' drives against the team''s
-    defense. Lower is better. Null when opponents owned no drive.'
+    ESPN''s drive team, or the team with the most snaps in it when that label fits none of its snaps. A possession with a first-down
+    snap inside a drive ESPN filed under the other team counts as a drive of its own. Counted on opponents'' drives against the
+    team''s defense. Lower is better. Null when opponents owned no drive.'
   pts_per_drive_def_conf_pct: Percentile (0-100) of pts_per_drive_def among teams in the same conference, where 100 is best.
     Direction is already encoded in the matching rank, so a lower-is-better metric still scores 100 at its best. Null when
     the metric is null, for an FBS Independent (not a conference), or when fewer than 5 teams in the conference have the metric.
     Rows with a null metric are excluded from the denominator.
   pts_per_drive_def_n: 'Sample size behind pts_per_drive_def: the number of opponents'' drives against the team''s defense it
-    is computed over, plus any possession that scored inside a drive ESPN filed under the other team. 0 when there were none,
-    and pts_per_drive_def is then null. Can sit slightly below drives_def, which also counts drive ids holding only a stray snap.'
+    is computed over, plus any possession of its own inside a drive ESPN filed under the other team. 0 when there were none, and
+    pts_per_drive_def is then null. Can sit slightly below drives_def, which also counts drive ids holding only a stray snap.'
   pts_per_drive_def_rank: 'National rank of pts_per_drive_def, where 1 is best (fewest points allowed per drive). Ties share
     the best place (1, 2, 2, 4). Null when pts_per_drive_def is null: unranked, not last.'
   pts_per_drive_margin: 'pts_per_drive_off minus pts_per_drive_def: the team''s points per drive minus its opponents''. Null when
@@ -13899,15 +13899,15 @@ load_cfb_team_summaries:
   pts_per_drive_off: 'Points per drive: 7 for a touchdown (whatever the try), 3 for a field goal and 0 otherwise, read from the
     drive''s plays and not from ESPN''s drive result, so a defensive or return touchdown scores 0 for the offense that gave it
     up. A drive is one with at least one run or pass snap (kneel-downs excluded) in an FBS-vs-FBS game, charged only to its owner:
-    ESPN''s drive team, or the team with the most snaps in it when that label fits none of its snaps. A possession that scored
-    inside a drive ESPN filed under the other team counts as a drive of its own. Counted on the team''s own drives. Higher is
-    better. Null when the team owned no drive.'
+    ESPN''s drive team, or the team with the most snaps in it when that label fits none of its snaps. A possession with a first-down
+    snap inside a drive ESPN filed under the other team counts as a drive of its own. Counted on the team''s own drives. Higher
+    is better. Null when the team owned no drive.'
   pts_per_drive_off_conf_pct: Percentile (0-100) of pts_per_drive_off among teams in the same conference, where 100 is best.
     Direction is already encoded in the matching rank, so a lower-is-better metric still scores 100 at its best. Null when
     the metric is null, for an FBS Independent (not a conference), or when fewer than 5 teams in the conference have the metric.
     Rows with a null metric are excluded from the denominator.
   pts_per_drive_off_n: 'Sample size behind pts_per_drive_off: the number of the team''s own drives it is computed over, plus any
-    possession that scored inside a drive ESPN filed under the other team. 0 when there were none, and pts_per_drive_off is then
+    possession of its own inside a drive ESPN filed under the other team. 0 when there were none, and pts_per_drive_off is then
     null. Can sit slightly below drives_off, which also counts drive ids holding only a stray snap.'
   pts_per_drive_off_rank: 'National rank of pts_per_drive_off, where 1 is best (most points per drive). Ties share the best
     place (1, 2, 2, 4). Null when pts_per_drive_off is null: unranked, not last.'
@@ -16178,16 +16178,16 @@ load_cfb_team_summaries_weekly:
   pts_per_drive_def: 'Points per drive: 7 for a touchdown (whatever the try), 3 for a field goal and 0 otherwise, read from the
     drive''s plays and not from ESPN''s drive result, so a defensive or return touchdown scores 0 for the offense that gave it
     up. A drive is one with at least one run or pass snap (kneel-downs excluded) in an FBS-vs-FBS game, charged only to its owner:
-    ESPN''s drive team, or the team with the most snaps in it when that label fits none of its snaps. A possession that scored
-    inside a drive ESPN filed under the other team counts as a drive of its own. Counted on opponents'' drives against the team''s
-    defense. Lower is better. Null when opponents owned no drive.'
+    ESPN''s drive team, or the team with the most snaps in it when that label fits none of its snaps. A possession with a first-down
+    snap inside a drive ESPN filed under the other team counts as a drive of its own. Counted on opponents'' drives against the
+    team''s defense. Lower is better. Null when opponents owned no drive.'
   pts_per_drive_def_conf_pct: Percentile (0-100) of pts_per_drive_def among teams in the same conference, where 100 is best.
     Direction is already encoded in the matching rank, so a lower-is-better metric still scores 100 at its best. Null when
     the metric is null, for an FBS Independent (not a conference), or when fewer than 5 teams in the conference have the metric.
     Rows with a null metric are excluded from the denominator.
   pts_per_drive_def_n: 'Sample size behind pts_per_drive_def: the number of opponents'' drives against the team''s defense it
-    is computed over, plus any possession that scored inside a drive ESPN filed under the other team. 0 when there were none,
-    and pts_per_drive_def is then null. Can sit slightly below drives_def, which also counts drive ids holding only a stray snap.'
+    is computed over, plus any possession of its own inside a drive ESPN filed under the other team. 0 when there were none, and
+    pts_per_drive_def is then null. Can sit slightly below drives_def, which also counts drive ids holding only a stray snap.'
   pts_per_drive_def_rank: 'National rank of pts_per_drive_def, where 1 is best (fewest points allowed per drive). Ties share
     the best place (1, 2, 2, 4). Null when pts_per_drive_def is null: unranked, not last.'
   pts_per_drive_margin: 'pts_per_drive_off minus pts_per_drive_def: the team''s points per drive minus its opponents''. Null when
@@ -16201,15 +16201,15 @@ load_cfb_team_summaries_weekly:
   pts_per_drive_off: 'Points per drive: 7 for a touchdown (whatever the try), 3 for a field goal and 0 otherwise, read from the
     drive''s plays and not from ESPN''s drive result, so a defensive or return touchdown scores 0 for the offense that gave it
     up. A drive is one with at least one run or pass snap (kneel-downs excluded) in an FBS-vs-FBS game, charged only to its owner:
-    ESPN''s drive team, or the team with the most snaps in it when that label fits none of its snaps. A possession that scored
-    inside a drive ESPN filed under the other team counts as a drive of its own. Counted on the team''s own drives. Higher is
-    better. Null when the team owned no drive.'
+    ESPN''s drive team, or the team with the most snaps in it when that label fits none of its snaps. A possession with a first-down
+    snap inside a drive ESPN filed under the other team counts as a drive of its own. Counted on the team''s own drives. Higher
+    is better. Null when the team owned no drive.'
   pts_per_drive_off_conf_pct: Percentile (0-100) of pts_per_drive_off among teams in the same conference, where 100 is best.
     Direction is already encoded in the matching rank, so a lower-is-better metric still scores 100 at its best. Null when
     the metric is null, for an FBS Independent (not a conference), or when fewer than 5 teams in the conference have the metric.
     Rows with a null metric are excluded from the denominator.
   pts_per_drive_off_n: 'Sample size behind pts_per_drive_off: the number of the team''s own drives it is computed over, plus any
-    possession that scored inside a drive ESPN filed under the other team. 0 when there were none, and pts_per_drive_off is then
+    possession of its own inside a drive ESPN filed under the other team. 0 when there were none, and pts_per_drive_off is then
     null. Can sit slightly below drives_off, which also counts drive ids holding only a stray snap.'
   pts_per_drive_off_rank: 'National rank of pts_per_drive_off, where 1 is best (most points per drive). Ties share the best
     place (1, 2, 2, 4). Null when pts_per_drive_off is null: unranked, not last.'

@@ -3,8 +3,8 @@
 One rule for ``football.tendencies``, ``football.usage_box`` and cfbfastR-cfb-data's ``team_summaries``
 (owner decision 2026-12-16: "Score every drive from its plays", as nflfastR and cfbfastR do). An
 offense's points on a drive id are 7 when it scored a touchdown on its own play in that drive (a
-rushing, passing or kickoff-return touchdown, or its own fumble recovered in the end zone), else 3 when
-it made a field goal, else 0. A defensive or return touchdown (pick-six, fumble return, punt or blocked
+rushing, passing or kickoff-return touchdown, its own fumble recovered in the end zone, or a muffed punt
+its punt team recovered there), else 3 when it made a field goal, else 0. A defensive or return touchdown (pick-six, fumble return, punt or blocked
 kick return) is the other team's and scores 0 for everyone here: these columns count the points an
 offense scored. ESPN's ``drive.result`` label is read only when the frame carries no scoring flags.
 
@@ -42,7 +42,7 @@ DRIVE_RESULT_POINTS: dict[str, float] = {
     "FIELDGOAL MADE FG": 3.0,  # NFL 2005
 }
 
-#: the play flags the rule reads; without the offense-score and field-goal ones the label scores
+#: the play flags the rule needs, beside ``td_play`` (else ``touchdown``); without them the label scores
 _FLAGS = ("offense_score_play", "fg_made")
 
 
@@ -88,7 +88,7 @@ def with_drive_points(
     from_label = label.replace_strict(DRIVE_RESULT_POINTS, default=0.0, return_dtype=pl.Float64).fill_null(0.0)
     if drive not in have or team not in have:
         return plays.with_columns(from_label.alias(out))
-    if not set(_FLAGS) <= have:
+    if not set(_FLAGS) <= have or not have & {"td_play", "touchdown"}:
         return plays.with_columns(pl.when(pl.col(drive).is_null()).then(0.0).otherwise(from_label).alias(out))
 
     def flag(c: str) -> pl.Expr:
@@ -96,12 +96,15 @@ def with_drive_points(
 
     td = flag("td_play") if "td_play" in have else flag("touchdown")
     ptype = next((c for c in ("type.text", "play_type") if c in have), None)
-    own = pl.col(ptype).cast(pl.Utf8).str.contains("(Own)", literal=True).fill_null(False) if ptype else pl.lit(False)
+    kind = (pl.col(ptype) if ptype else pl.lit(None)).cast(pl.Utf8).fill_null("")
+    own = kind.str.contains("(Own)", literal=True)
     by_team = [*(c for c in ("game_id", drive) if c in have), team]
-    off_td = (td & (flag("offense_score_play") | own)).any().over(by_team)
+    # a blocked kick run back for a touchdown can be typed "Field Goal Good" with the kicking team
+    # flagged as the scorer (10 CFB plays): nobody on offense scored
+    off_td = (td & (kind != "Field Goal Good") & (flag("offense_score_play") | own)).any().over(by_team)
     # a nullified kick keeps fg_made (90 NFL plays). Not so for touchdowns: the 4 TD rows flagged
     # penalty_no_play all stood (replay reversals, a foul after the score).
-    fg = (flag("fg_made") & ~flag("penalty_no_play")).any().over(by_team)
+    fg = (flag("fg_made") & ~td & ~flag("penalty_no_play")).any().over(by_team)
     return plays.with_columns(
         pl.when(pl.col(drive).is_null()).then(0.0).when(off_td).then(7.0).when(fg).then(3.0).otherwise(0.0).alias(out)
     )
