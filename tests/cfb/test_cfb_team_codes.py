@@ -71,6 +71,20 @@ def test_a_school_and_its_state_school_are_told_apart(school, state, ending):
             assert _read({"kind": "recovery", "text": text, "home": home, "away": away}) == side, (who, home[1])
 
 
+@pytest.mark.parametrize(
+    ("opponent", "side"),
+    [
+        (["TEX", "Texas", "Texas", "Longhorns"], None),  # both schools' initials
+        (["UTAH", "Utah", "Utah", "Utes"], "away:20"),  # the loose match still reads it as Utah
+        (["UTEP", "UTEP", "UTEP", "Miners"], "home:20"),
+    ],
+)
+def test_a_code_the_opponent_could_derive_is_not_exact(opponent, side):
+    """Made up but for UTEP: "UT" is Tennessee's code only where the opponent's initials are other letters."""
+    home = ["TENN", "Tennessee", "Tennessee", "Volunteers"]
+    assert _read({"kind": "spot", "text": "rush for 4 yards to the UT20", "home": home, "away": opponent}) == side
+
+
 def test_a_run_that_spells_a_school_is_not_a_shorter_code():
     """Made up: no published row writes "PENALTY NC State", and "NC" alone is North Carolina."""
     home, away = ["UNC", "North Carolina", "North Carolina", "Tar Heels"], ["NCST", "NC State", "NC State", "Wolfpack"]

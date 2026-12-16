@@ -919,6 +919,7 @@ from sportsdataverse.cfb.model_cards import card_features as _card_features
 from sportsdataverse.cfb._refiled_plays import drop_refiled_plays as _drop_refiled_plays
 from sportsdataverse.cfb._team_codes import EXACT_TEAM_CODES as _EXACT_TEAM_CODES
 from sportsdataverse.cfb._team_codes import FEED_TEAM_CODES as _FEED_TEAM_CODES
+from sportsdataverse.cfb._team_codes import SETTLED_OPPONENTS as _SETTLED_OPPONENTS
 from sportsdataverse.cfb.cfb_wp_overtime import (
     adjust_wp as _adjust_wp,
     infer_second_possession as _infer_second,
@@ -2292,9 +2293,21 @@ def _spelled_side(tok, row):
 
 
 def _code_side(tok, row):
-    """ "home" / "away" for a token that is one school's whole :data:`EXACT_TEAM_CODES` code, else None."""
-    hit_h = tok in _EXACT_TEAM_CODES.get(_squash_team(row["homeTeamName"]), ())
-    hit_a = tok in _EXACT_TEAM_CODES.get(_squash_team(row["awayTeamName"]), ())
+    """ "home" / "away" for a token that is one school's whole :data:`EXACT_TEAM_CODES` code, else None.
+
+    "GS" is not Georgia State's "GSU". A code that is also the opponent's initials or the start of its name ("UT" for
+    Tennessee against Texas or Utah) counts only where :data:`SETTLED_OPPONENTS` says whose it is.
+    """
+    home, away, home_alias, away_alias = _team_candidates(row)
+    home_name, away_name = _squash_team(row["homeTeamName"]), _squash_team(row["awayTeamName"])
+
+    def is_code(name, other, spellings, initials):
+        if tok not in _EXACT_TEAM_CODES.get(name, ()):
+            return False
+        shared = tok in initials or any(c.startswith(tok) for c in spellings)
+        return not shared or other in _SETTLED_OPPONENTS.get(tok, ())
+
+    hit_h, hit_a = is_code(home_name, away_name, away, away_alias), is_code(away_name, home_name, home, home_alias)
     return None if hit_h == hit_a else "home" if hit_h else "away"
 
 
@@ -2830,17 +2843,25 @@ def _recovery_token_side(tok, row, *, paren=False):
     return "home" if hs > aws else "away"
 
 
-#: An enforced kick-catch interference: the receiving team keeps the ball, so no recovery of the muff stands.
+#: An enforced kick-catch interference: the receiving team keeps the ball, so the other team's recovery does not stand.
 _CATCH_INTERFERENCE_RE = re.compile(
     r"(?i)kick catch(?:ing)? interference(?!\W+(?:\w+\W+){0,5}?(?:declined|off-?setting))"
 )
 
 
+def _standing_recoveries(sides, row):
+    """``sides`` without the recoveries of the team penalized for kick-catch interference."""
+    text = row["_clean_text"]
+    if not text or not _CATCH_INTERFERENCE_RE.search(text):
+        return sides
+    penalized = _parse_penalty_team_side({**row, "text": text})
+    return [None if side == penalized else side for side in sides]
+
+
 def _parse_recovery_sides(row):
     """The ordered recovering sides of a play's "recovered by <TEAM>" clauses.
 
-    One entry per clause (a ball that changes hands twice has two), none after an
-    enforced kick-catch interference, each
+    One entry per clause (a ball that changes hands twice has two), each
     ``"home"`` / ``"away"`` or None when the clause names no team. A
     parenthesized school after the recoverer's name ("recovered by Omar Jacobs
     (BGSU)") is preferred to the first word when it names a side. Reads the overturn-stripped text in
@@ -2849,7 +2870,7 @@ def _parse_recovery_sides(row):
     fumbles-lost parity from 84 / 87 / 86% to 93 / 97 / 87%.
     """
     text = row["_clean_text"]
-    if not text or _CATCH_INTERFERENCE_RE.search(text):
+    if not text:
         return []
     sides = []
     for m in _RECOVERY_TOKEN_RE.finditer(text):
@@ -2873,7 +2894,7 @@ def _parse_recovery_sides(row):
             sides.append(_two_word_school_side("".join(words), row))
         else:
             sides.append(_recovery_token_side(tok, row))
-    return sides
+    return _standing_recoveries(sides, row)
 
 
 #: The words after "recovered by": a team token and/or the recoverer's name ("CARK Cameron Keys",
@@ -2980,7 +3001,7 @@ def _recovery_sides_by_recoverer(box_sides):
             side = _box_recoverer_side(text, m.start(1), box_sides)
             if side and i < len(sides):
                 sides[i] = side
-        return sides
+        return _standing_recoveries(sides, row)
 
     return parse
 

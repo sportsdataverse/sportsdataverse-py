@@ -52,7 +52,7 @@ FEED_TEAM_CODES: dict[str, tuple[str, ...]] = {
     "MARYLAND": ("UMD",),
     "MASSACHUSETTS": ("UMA",),
     "MIAMI": ("CANES", "MIAFL"),
-    "MIAMIOH": ("MIAMIUNIVERSITY", "MIAOH", "MU"),
+    "MIAMIOH": ("MIAMIUNIVERSITY", "MIAOH"),
     "MICHIGAN": ("UOM",),
     "MIDDLETENNESSEE": ("MTNST",),
     "MINNESOTA": ("UMN",),
@@ -120,7 +120,7 @@ EXACT_TEAM_CODES: dict[str, tuple[str, ...]] = {
     "INDIANASTATE": ("INDST", "ISU"),
     "LAMAR": ("LU",),
     "LOUISIANAMONROE": ("LAMON",),
-    "MIAMIOH": ("UMU",),
+    "MIAMIOH": ("MU", "UMU"),
     "MICHIGAN": ("UOM",),
     "MISSISSIPPISTATE": ("MISSSTATE", "MISST"),
     "MISSOURI": ("MISSO",),
@@ -143,4 +143,17 @@ EXACT_TEAM_CODES: dict[str, tuple[str, ...]] = {
     "UTSA": ("TEXSA",),
     "UTSANANTONIO": ("TEXSA",),
     "WASHINGTONSTATE": ("WASHST",),
+}
+
+#: Opponents whose initials or name start the same way, in games that show the code is not theirs (they write another).
+SETTLED_OPPONENTS: dict[str, tuple[str, ...]] = {
+    "ASU": ("APPALACHIANSTATE", "APPSTATE"),
+    "GS": ("GEORGIASTATE",),
+    "GSU": ("GEORGIASOUTHERN",),
+    "LU": ("LOUISIANA",),
+    "MISSO": ("MISSOURISTATE",),
+    "MU": ("MARSHALL", "MASSACHUSETTS"),
+    "NC": ("NCSTATE", "NORTHCAROLINAAT"),
+    "NM": ("NEWMEXICOSTATE",),
+    "UT": ("UTEP",),
 }
