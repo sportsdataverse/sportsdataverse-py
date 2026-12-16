@@ -14,10 +14,11 @@ Load one Baseball Savant leaderboard from its `mlb_savant_<board>` release, one 
 
 The archived counterpart of the live `mlb_statcast_leaderboard_<board>` wrappers: every season a
 board offers, as Savant served it on the capture date the release notes give. Savant's own columns
-follow `season` and `variant` (the player type, position or metric view; `all` for a
-board with one view). Filter to one `variant` before counting players.
+follow `season` and `variant` (the player type, position or metric view; most boards with
+one view call it `all`). Filter to one `variant` before counting players.
 
-Four boards need care: `swing_take` holds only the 300 players with the most pitches per variant and
+Five boards need care: `outs_above_average` has one variant per position beside `all`, and some
+players appear only under a position; `swing_take` holds only the 300 players with the most pitches per variant and
 season; `home_runs` counts the postseason; `year_to_year` repeats each player's values for every
 season in every file, so read one season at a time; `park_factors` is a rolling 3-year window ending
 in the file's season.

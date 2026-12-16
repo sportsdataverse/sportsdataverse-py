@@ -66,6 +66,8 @@ def _savant_params(path: str, params: Dict[str, Any]) -> Dict[str, Any]:
     for ours, theirs in _QUERY_NAMES.get(path, {}).items():
         if ours in out:
             value = out.pop(ours)
+            if isinstance(value, (list, tuple, range)):
+                raise ValueError(f"{path} takes one {ours} per call, got {value!r}")
             for name in theirs:
                 out.setdefault(name, value)
     return out
@@ -90,7 +92,8 @@ def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Union[Dict, 
 
     Raises:
         NoDataError: Savant answered 404.
-        ValueError: Savant answered 400 / 422 -- the request is wrong.
+        ValueError: Savant answered 400 / 422 -- the request is wrong -- or several seasons were
+            asked of a board that takes one (before any request).
         AssetFetchError: any other non-2xx or a connection failure after retries, or
             an empty 200, a JSON-labeled body that does not decode, or an HTML page
             from an endpoint other than the two HTML leaderboards -- its error page is

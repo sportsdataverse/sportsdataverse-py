@@ -157,11 +157,37 @@ def test_statcast_query_names_cover_real_leaderboard_paths():
     spec = Path(__file__).resolve().parents[2] / "tools" / "codegen" / "endpoints" / "mlb_statcast.yaml"
     paths = {e["path"] for e in yaml.safe_load(spec.read_text(encoding="utf-8"))["endpoints"]}
     assert set(_QUERY_NAMES) <= paths
-    renamed = {ours: {p for p, names in _QUERY_NAMES.items() if ours in names} for ours in ("year", "type")}
-    assert (len(renamed["year"]), len(renamed["type"])) == (15, 3)
-    assert {n for names in _QUERY_NAMES.values() for n in names.get("year", ())} == {
-        *("season", "season[]", "season_start", "season_end", "seasonStart", "seasonEnd")
+    # every name as the release producer sent it (baseballr-data stage 07, all seasons captured):
+    # a plausible wrong one fails silently, with the current season and a 200
+    assert {path.removeprefix("/leaderboard/"): names for path, names in _QUERY_NAMES.items()} == {
+        "baserunning": {"year": ("season_start", "season_end")},
+        "baserunning-run-value": {"year": ("season_start", "season_end")},
+        "basestealing-run-value": {"year": ("season_start", "season_end")},
+        "catcher-blocking": {"year": ("season_start", "season_end")},
+        "catcher-throwing": {"year": ("season_start", "season_end")},
+        "pitch-tempo": {"year": ("season_start", "season_end")},
+        "pitcher-running-game": {"year": ("season_start", "season_end")},
+        "bat-tracking": {"year": ("seasonStart", "seasonEnd")},
+        "bat-tracking/swing-path-attack-angle": {"year": ("seasonStart", "seasonEnd")},
+        "catcher-framing": {"year": ("seasonStart", "seasonEnd")},
+        "catcher-stance": {"year": ("seasonStart", "seasonEnd")},
+        "fielding-run-value": {"year": ("seasonStart", "seasonEnd")},
+        "bat-tracking/swing-timing-miss-distance": {"year": ("season[]",)},
+        "pitch-timer-infractions": {"year": ("season",)},
+        "pitcher-arm-angles": {"year": ("season",)},
+        "home-runs": {"type": ("player_type",)},
+        "statcast-year-to-year": {"type": ("group",)},
+        "swing-take": {"type": ("group",)},
     }
+
+
+def test_statcast_start_end_boards_refuse_several_seasons(monkeypatch):
+    from sportsdataverse.mlb import mlb_statcast_leaderboard_catcher_blocking
+
+    calls = _serve(monkeypatch, 200, "player_id,pa\n1,2\n", "text/csv")
+    with pytest.raises(ValueError, match="one year per call"):
+        mlb_statcast_leaderboard_catcher_blocking(year=[2022, 2024])
+    assert calls == []
 
 
 @pytest.mark.parametrize(
