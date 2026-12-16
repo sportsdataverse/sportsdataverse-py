@@ -76,7 +76,7 @@ from pathlib import Path
 import polars as pl
 
 from tools.validation.checks._refresh_guard import lower_is_worse, parse_accept, write_guarded
-from sportsdataverse.cfb.cfb_pbp import _penalty_enforced
+from sportsdataverse.cfb.cfb_pbp import _penalty_enforced, _penalty_team_text
 from sportsdataverse.validation.findings import CheckContext, Finding, Severity
 
 _HERE = Path(__file__).parent
@@ -365,7 +365,8 @@ def aggregate(frame: pl.DataFrame) -> pl.DataFrame:
     disposed = (_b("penalty_declined") == 1) | (_b("penalty_offset") == 1)
     accepted = (_b("penalty_flag") == 1) & (~disposed | _penalty_enforced().fill_null(False))
     sign_team = pl.when(c("penalty_yards_signed") > 0).then(c("def_pos_team_id")).otherwise(c("pos_team_id"))
-    grounding = c("text").str.contains("(?i)intentional grounding").fill_null(False)
+    # the enforced foul's clause: a declined grounding keeps the enforced foul's yards
+    grounding = _penalty_team_text().str.contains("(?i)intentional grounding").fill_null(False)
     pen = (
         frame.filter(accepted)
         .with_columns(charged=pl.coalesce(c("penalty_team_id").cast(pl.Int64), sign_team.cast(pl.Int64)))
