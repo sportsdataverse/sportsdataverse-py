@@ -386,6 +386,48 @@ def test_the_flagged_play_with_a_spot_stays():
     assert drop_refiled_plays(plays).filter(run)["start.yardsToEndzone"].to_list() == [9]
 
 
+# game, then each play and the one at its state that ESPN's player lines count too
+BOTH_PLAYED = [
+    # first down given back by a flag, and the same back again: 1st and goal at the 8, and at the 6
+    (262862116, [(262862116138, 262862116143)]),
+    (401114336, [(401114336103974201, 401114336103997001)]),
+    # the same, in other words: "incomplete to Joe Adams", then "incomplete"
+    (282920096, [(282920096192, 282920096198)]),
+    # two incompletions side by side: the next snap is two downs on, or a timeout between shows the next down
+    (302750166, [(302750166108, 302750166112)]),
+    (333320251, [(333320251052, 333320251054)]),
+    # a flag before the first one lengthened the distance, and the down moved on all the same
+    (401777326, [(401777326286, 401777326289)]),
+    # two overtime possessions open alike, at 0-0 on the clock; the score moved between them
+    (401013365, [(401013365105000293, 401013365105000283), (401013365105000297, 401013365105000286)]),
+    # two runs at 6:55 and 6:20 of the first quarter and of the second, each inside its own drive
+    (400548337, [(400548337101934401, 400548337102934401), (400548337101937901, 400548337102937901)]),
+]
+
+
+@pytest.mark.parametrize(("game_id", "pairs"), BOTH_PLAYED, ids=[str(g) for g, _ in BOTH_PLAYED])
+def test_two_plays_alike_both_stay(game_id, pairs):
+    """Each was dropped for the other; ESPN's player line counts both."""
+    ids = drop_refiled_plays(_plays_in(game_id))["id"].cast(pl.Int64).to_list()
+    for pair in pairs:
+        assert set(pair) <= set(ids)
+
+
+def test_a_timeout_between_two_possessions_alike_stays():
+    """401013365 (Liberty-Massachusetts 2018): Liberty's overtime timeout went with the plays around it."""
+    ids = drop_refiled_plays(_plays_in(401013365))["id"].cast(pl.Int64).to_list()
+    assert 401013365105000296 in ids
+
+
+def test_a_foul_that_moves_nothing_can_be_drawn_twice():
+    """ "Offside 0 yards from OPP01 to OPP01" leaves the ball at the 1, so the next snap can draw it again."""
+    plays = _plays_in(401752679)
+    pick = pl.col("text").str.contains("Berlowitz,Blaze pass intercepted by (?:Cook,Knai )?at CSU12")
+    flat = plays.with_columns(pl.col("text").str.replace("10 yards from CSU29 to CSU19", "0 yards from CSU01 to CSU01"))
+    assert drop_refiled_plays(plays).filter(pick).height == 1
+    assert drop_refiled_plays(flat).filter(pick).height == 2
+
+
 def test_a_misfiled_quarter_keeps_its_own_period_and_the_running_score():
     """Florida's 24-7 lead opens the third quarter; the filing there carried the final 31-7 throughout."""
     kept = drop_refiled_plays(_plays_in(260020057))
