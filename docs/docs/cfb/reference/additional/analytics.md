@@ -531,8 +531,8 @@ The frame with the canonical column(s) appended. Returned unchanged when `source
 | `prob_2pt` | Float64 | Two-point conversion probability from the bundled CFB two-point model. |
 | `two_pt_recommendation` | String | Point-after recommendation: "go_for_2" when two_pt_wp exceeds xp_wp, otherwise "kick_xp". |
 | `two_pt_wp_diff` | Float64 | two_pt_wp minus xp_wp; positive favors going for two. |
-| `play_type_canonical` | String |  |
-| `play_type_family` | String |  |
+| `play_type_canonical` | String | Canonical play type, mapped from the raw play-type label (type.text) through a fixed lookup so play types compare consistently across eras. Null when the raw label is missing or not in the lookup. |
+| `play_type_family` | String | Coarse phase family that the canonical play type belongs to (e.g., "administrative" for timeouts). Null when the canonical type is unmapped. |
 
 **Example**
 

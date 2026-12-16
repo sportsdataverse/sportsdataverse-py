@@ -495,7 +495,7 @@ Release: [nfl_ratings_weekly](https://github.com/sportsdataverse/sportsdataverse
 | col_name | type | description |
 |---|---|---|
 | `season` | Int64 | 4 digit number indicating to which season(s) the specified timeframe belongs to. |
-| `team_id` | String |  |
+| `team_id` | String | Team identifier for the club the rating row describes, shown as an abbreviation such as "ARI" or "BUF". Together with season and as_of_week it forms the row key. |
 | `adj_off_epa` | Float64 | Opponent-adjusted offensive EPA per play for the team as of this week. |
 | `adj_def_epa` | Float64 | Opponent-adjusted defensive EPA per play for the team as of this week (negative is better for the defense). |
 | `adj_st_epa` | Float64 | Opponent-adjusted special-teams EPA per play for the team as of this week. |
@@ -565,10 +565,10 @@ Release: [nfl_ngs_passing](https://github.com/sportsdataverse/sportsdataverse-da
 | `week` | Int64 | Season week. |
 | `scope` | String | Aggregation scope of the row -- "season" for the season-to-date aggregate (always week 0) or "week" for a single week's statboard (week 0 is preseason week 0). |
 | `threshold` | Int64 | Minimum-attempts qualifying threshold NGS applied to the statboard the row came from (differs between weekly and season scopes). |
-| `games_played` | Int64 |  |
+| `games_played` | Int64 | Number of games the player appeared in over the row's scope (e.g., 3). |
 | `player_name` | String | Full name of player |
 | `position` | String | Primary position as reported by NFL.com |
-| `team_id` | String |  |
+| `team_id` | String | NFL internal four-digit team id, as a string, of the team on this row (e.g., "0325"). |
 | `player_gsis_id` | String | Unique identifier of the player |
 | `player_display_name` | String | Full name of the player |
 | `player_short_name` | String | Short version of player's name |
@@ -576,7 +576,7 @@ Release: [nfl_ngs_passing](https://github.com/sportsdataverse/sportsdataverse-da
 | `player_position_group` | String | Roster position group the player is listed under (e.g. "QB", "WR", "RB"). |
 | `player_position` | String | Position of the player accordinng to NGS |
 | `player_jersey_number` | Int64 | Player's jersey number |
-| `player_current_team_id` | String |  |
+| `player_current_team_id` | String | NFL internal four-digit team id, as a zero-padded string, of the player's current team (e.g., "1400"). |
 | `player_season` | Int64 | Season the embedded player record was resolved against; mirrors season. |
 | `player_gsis_it_id` | Int64 | Integer NFL GSIS "IT" player id used by the league's internal tracking systems; a second id alongside the string player_gsis_id. |
 | `player_smart_id` | String | NFL "smart id", a UUID-style player identifier shared across NFL data products. |
@@ -587,7 +587,7 @@ Release: [nfl_ngs_passing](https://github.com/sportsdataverse/sportsdataverse-da
 | `player_ngs_position_group` | String | Position group the Next Gen Stats tracking model assigns the player to (e.g. "QB", "WR"). |
 | `player_uniform_number` | String | Jersey number as the zero-padded string NGS lists it (e.g. "07"). |
 | `player_status` | String | Roster status code of the player at capture time (e.g. "ACT" active, "RES" reserve, "CUT", "DEV" practice squad). |
-| `player_headshot` | String |  |
+| `player_headshot` | String | URL template for the player's headshot image on the NFL static image host, with a literal "{formatInstructions}" placeholder to fill in with image transformation parameters before use. |
 | `attempts` | Int64 | The number of pass attempts as defined by the NFL. |
 | `completions` | Int64 | The number of completed passes. |
 | `interceptions` | Int64 | The number of interceptions thrown. |

@@ -132,7 +132,7 @@ Polars dataframe of game roster data with columns: 'athlete_id', 'athlete_uid', 
 | `jersey` | String | Jersey number worn by the player. |
 | `linked` | Boolean | TRUE if the record is linked to a related entity. |
 | `active` | Boolean | TRUE if the row represents an active record (player / team / season). |
-| `alternate_ids_sdr` | String |  |
+| `alternate_ids_sdr` | String | Alternate athlete identifier that ESPN carries under the athlete resource's alternateIds as the "sdr" key, stored as a string. |
 | `birth_place_city` | String | Birth place city. |
 | `birth_place_country` | String | Birth place country. |
 | `headshot_href` | String | Headshot image URL. |
@@ -186,7 +186,7 @@ Polars dataframe of game roster data with columns: 'athlete_id', 'athlete_uid', 
 | `display_name` | String | Display name. |
 | `reason` | String | Reason. |
 | `ejected` | Boolean | TRUE if the player was ejected from the game. |
-| `athlete_href` | String |  |
+| `athlete_href` | String | URL of the ESPN Core v2 athlete resource that the roster entry links to. |
 | `position_href` | String |  |
 | `statistics_href` | String |  |
 | `team_id` | Int64 | Unique team identifier. |

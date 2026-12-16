@@ -126,7 +126,7 @@ description: "sdv-py Men's college basketball: endpoint references, dataset load
 - [`brier_score`](reference/additional/models-and-calculators#brier_score)
 - [`build_d_rtg`](reference/additional/models-and-calculators#build_d_rtg)
 - [`build_mbb_season_wp`](reference/additional/models-and-calculators#build_mbb_season_wp)
-- [`build_net_points`](reference/additional/models-and-calculators#build_net_points)
+- [`build_net_points`](reference/additional/models-and-calculators-2#build_net_points)
 - [`build_o_rtg`](reference/additional/models-and-calculators-2#build_o_rtg)
 - [`build_player_context`](reference/additional/models-and-calculators-2#build_player_context)
 - [`build_priors`](reference/additional/models-and-calculators-2#build_priors)
@@ -160,7 +160,7 @@ description: "sdv-py Men's college basketball: endpoint references, dataset load
 - [`mbb_in_game_win_prob`](reference/additional/models-and-calculators-2#mbb_in_game_win_prob)
 - [`mbb_predict_games`](reference/additional/models-and-calculators-2#mbb_predict_games)
 - [`mbb_pregame_projections`](reference/additional/models-and-calculators-2#mbb_pregame_projections)
-- [`mbb_recruiting_projection`](reference/additional/models-and-calculators-2#mbb_recruiting_projection)
+- [`mbb_recruiting_projection`](reference/additional/models-and-calculators-3#mbb_recruiting_projection)
 - [`mbb_season_projections`](reference/additional/models-and-calculators-3#mbb_season_projections)
 - [`mbb_season_sim`](reference/additional/models-and-calculators-3#mbb_season_sim)
 - [`mbb_shooter_talent`](reference/additional/models-and-calculators-3#mbb_shooter_talent)
@@ -267,8 +267,8 @@ description: "sdv-py Men's college basketball: endpoint references, dataset load
 - [`ncaa_impact_rows`](reference/additional/analytics-6#ncaa_impact_rows)
 - [`ncaa_lineup_count_rows`](reference/additional/analytics-6#ncaa_lineup_count_rows)
 - [`ncaa_mbb_lineups`](reference/additional/analytics-6#ncaa_mbb_lineups)
-- [`ncaa_mbb_on_off`](reference/additional/analytics-6#ncaa_mbb_on_off)
-- [`ncaa_mbb_player_combos`](reference/additional/analytics-6#ncaa_mbb_player_combos)
+- [`ncaa_mbb_on_off`](reference/additional/analytics-7#ncaa_mbb_on_off)
+- [`ncaa_mbb_player_combos`](reference/additional/analytics-7#ncaa_mbb_player_combos)
 - [`ncaa_mbb_player_lineups`](reference/additional/analytics-7#ncaa_mbb_player_lineups)
 - [`ncaa_possession_rate_rows`](reference/additional/analytics-7#ncaa_possession_rate_rows)
 - [`ncaa_score_rows`](reference/additional/analytics-7#ncaa_score_rows)
@@ -459,8 +459,8 @@ Each `sportsdataverse` function and its equivalent in the sister R package, [`ho
 | [`load_mbb_player_value`](reference/loaders/player#load_mbb_player_value) | [`load_mbb_player_value`](https://hoopR.sportsdataverse.org/reference/load_mbb_player_value.html) |
 | [`load_mbb_ratings`](reference/loaders/other#load_mbb_ratings) | [`load_mbb_ratings`](https://hoopR.sportsdataverse.org/reference/load_mbb_ratings.html) |
 | [`load_mbb_rosters`](reference/loaders/other#load_mbb_rosters) | [`load_mbb_rosters`](https://hoopR.sportsdataverse.org/reference/load_mbb_rosters.html) |
-| [`load_mbb_schedule`](reference/loaders/other#load_mbb_schedule) | [`load_mbb_schedule`](https://hoopR.sportsdataverse.org/reference/load_mbb_schedule.html) |
-| [`load_mbb_schedule_crosswalk`](reference/loaders/other#load_mbb_schedule_crosswalk) | [`load_mbb_schedule_crosswalk`](https://hoopR.sportsdataverse.org/reference/load_mbb_schedule_crosswalk.html) |
+| [`load_mbb_schedule`](reference/loaders/schedule#load_mbb_schedule) | [`load_mbb_schedule`](https://hoopR.sportsdataverse.org/reference/load_mbb_schedule.html) |
+| [`load_mbb_schedule_crosswalk`](reference/loaders/schedule#load_mbb_schedule_crosswalk) | [`load_mbb_schedule_crosswalk`](https://hoopR.sportsdataverse.org/reference/load_mbb_schedule_crosswalk.html) |
 | [`load_mbb_shots`](reference/loaders/other#load_mbb_shots) | [`load_mbb_shots`](https://hoopR.sportsdataverse.org/reference/load_mbb_shots.html) |
 | [`load_mbb_standings`](reference/loaders/other#load_mbb_standings) | [`load_mbb_standings`](https://hoopR.sportsdataverse.org/reference/load_mbb_standings.html) |
 | [`load_mbb_team_aliases`](reference/loaders/team#load_mbb_team_aliases) | [`load_mbb_team_aliases`](https://hoopR.sportsdataverse.org/reference/load_mbb_team_aliases.html) |

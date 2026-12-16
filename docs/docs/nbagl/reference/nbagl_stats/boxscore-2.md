@@ -101,7 +101,7 @@ Box score traditional v2.
 | `team_name` | String |  |
 | `team_abbreviation` | String |  |
 | `team_city` | String |  |
-| `starters_bench` | String |  |
+| `starters_bench` | String | Which group of the team's players the row totals: "Starters" for those who started the game, otherwise the bench reserves. |
 | `min` | String |  |
 | `fgm` | Int64 |  |
 | `fga` | Int64 |  |

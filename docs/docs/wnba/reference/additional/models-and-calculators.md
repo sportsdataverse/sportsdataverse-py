@@ -100,8 +100,8 @@ The season's `load_wnba_pbp` frame (every column preserved) with the two WP colu
 | `athlete_name_2` | String |  |
 | `athlete_name_3` | String |  |
 | `type_abbreviation` | String | Play type abbreviation |
-| `pregame_home_prob` | Float64 |  |
-| `home_win_prob` | Float64 |  |
+| `pregame_home_prob` | Float64 | Pregame probability (0-1) that the home team wins. It comes from team ratings built only on games before the game's week, so it repeats on every play of the game. Games without an as-of rating for both teams get the home-court-advantage-only probability. |
+| `home_win_prob` | Float64 | In-game probability (0-1) that the home team wins as of this play, scored by the bundled in-game win-probability model. It uses the game's pregame_home_prob anchor along with game state such as score and time remaining. |
 
 **Example**
 
@@ -332,14 +332,14 @@ One row per play: the `in_game_features` columns plus `home_win_prob`.
 
 | col_name | type | description |
 |---|---|---|
-| `score_diff` | Float64 |  |
-| `sec_left` | Float64 |  |
-| `sqrt_sec_left` | Float64 |  |
-| `pregame_logit` | Float64 |  |
-| `home_has_ball` | Int64 |  |
+| `score_diff` | Float64 | Home score minus away score at the play, in points; positive when the home team leads. |
+| `sec_left` | Float64 | Seconds remaining in regulation at the start of the play, clipped at zero so overtime plays count as 0. |
+| `sqrt_sec_left` | Float64 | Square root of the seconds left (sqrt(sec_left)), a model feature for the remaining time. |
+| `pregame_logit` | Float64 | Log-odds of the pregame home win probability passed in, clipped to [1e-6, 1 - 1e-6] first; the same constant on every row of the game. |
+| `home_has_ball` | Int64 | 1 when the play's event team is the home team, else 0; dead-ball and unknown-team plays are 0. |
 | `margin_per_sqrt_sec` | Float64 | Score margin over the time left, score_diff / sqrt(sec_left + 1): a fixed lead grows as the clock runs down. The basketball in-game boosters read the final minute only through this column. |
 | `sqrt_sec_left_60` | Float64 | Square root of the seconds left, floored at one minute (sqrt(max(sec_left, 60))): the clock the basketball in-game boosters read outside the final minute. |
-| `home_win_prob` | Float64 |  |
+| `home_win_prob` | Float64 | Model-estimated probability (0 to 1) that the home team wins, as of this play; raw model output that never applies the final game result. |
 
 ### wnba_predict_games {#wnba_predict_games}
 
@@ -461,16 +461,16 @@ One row per (season, team_id): `season, team_id, adj_off_rtg, adj_def_rtg, adj_n
 |---|---|---|
 | `season` | Int64 | Season identifier (4-digit year or 'YYYY-YY' string). |
 | `team_id` | String | Unique team identifier. |
-| `adj_off_rtg` | Float64 |  |
-| `adj_def_rtg` | Float64 |  |
+| `adj_off_rtg` | Float64 | Opponent-adjusted offensive rating: points scored per 100 possessions after adjusting for the strength of opposing defenses faced, solved by fixed-point iteration over the season's games. |
+| `adj_def_rtg` | Float64 | Opponent-adjusted defensive rating: points allowed per 100 possessions after adjusting for the strength of opposing offenses faced; lower is better. |
 | `adj_net_rtg` | Float64 |  |
 | `adj_pace` | Float64 |  |
-| `raw_off_rtg` | Float64 |  |
-| `raw_def_rtg` | Float64 |  |
+| `raw_off_rtg` | Float64 | Unadjusted offensive rating: points scored per 100 possessions from the team box scores, with no opponent-strength adjustment. |
+| `raw_def_rtg` | Float64 | Unadjusted defensive rating: points allowed per 100 possessions from the team box scores, with no opponent-strength adjustment; lower is better. |
 | `raw_pace` | Float64 |  |
 | `games` | Int64 | Games played. |
 | `rank` | Int64 | Rank. |
-| `adj_net_z` | Float64 |  |
+| `adj_net_z` | Float64 | Z-score of adj_net_rtg within the season: the team's adjusted net rating minus the season mean, divided by the season standard deviation. |
 | `adj_off_rtg_rank` | Float64 | Rank of adj_off_rtg, the opponent-adjusted offensive rating (points scored per 100 possessions), among the season's qualified teams (at least half the most games any team played, which leaves out the one-game All-Star teams); null for a non-qualifier or when fewer than five teams qualify; the highest value ranks 1, average ties. |
 | `adj_def_rtg_rank` | Float64 | Rank of adj_def_rtg, the opponent-adjusted defensive rating (points allowed per 100 possessions), among the season's qualified teams (at least half the most games any team played, which leaves out the one-game All-Star teams); null for a non-qualifier or when fewer than five teams qualify; the lowest value ranks 1 (fewer points allowed is better), average ties. |
 | `adj_net_rtg_rank` | Float64 | Rank of adj_net_rtg, the opponent-adjusted net rating (adj_off_rtg minus adj_def_rtg), among the season's qualified teams (at least half the most games any team played, which leaves out the one-game All-Star teams); null for a non-qualifier or when fewer than five teams qualify; the highest value ranks 1, average ties. |

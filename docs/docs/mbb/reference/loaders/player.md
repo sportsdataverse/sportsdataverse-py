@@ -111,7 +111,7 @@ Release: [espn_mens_college_basketball_player_season_stats](https://github.com/s
 | `team_slug` | String | URL-safe team identifier (e.g. 'lasvegas-aces' / 'aces'). |
 | `team_display_name` | String | Full team display name. |
 | `category` | String | Category label. |
-| `stat_label` | String |  |
+| `stat_label` | String | Short abbreviated label ESPN shows for the statistic in stat-table headers (e.g., "GP", "MIN", "FG"). |
 | `stat_name` | String | Stat key. |
 | `stat_display_name` | String | Stat display name. |
 | `stat_description` | String | ESPN's prose glossary definition of the statistic named in stat_name, for example defining assists as a pass to a teammate that leads directly to a field goal. |
@@ -179,14 +179,14 @@ Release: [espn_mens_college_basketball_player_core](https://github.com/sportsdat
 | `date_of_birth` | String | Date of birth (YYYY-MM-DD). |
 | `birth_city` | String | Birth city. |
 | `birth_state` | String | Birth state / region. |
-| `birth_country` | String |  |
+| `birth_country` | String | Country where the player was born, as listed on the player's ESPN profile (e.g., "USA", "Ireland"); null when not provided. |
 | `jersey` | String | Jersey number worn by the player. |
 | `position_id` | Int32 | Unique position identifier. |
 | `position_name` | String | Listed roster position ('Guard', 'Forward', 'Center'). |
 | `position_abbreviation` | String | Position abbreviation ('G' / 'F' / 'C'). |
 | `position_display_name` | String | Position display name. |
 | `college_id` | Int32 | Unique identifier for college. |
-| `current_team_id` | Int32 |  |
+| `current_team_id` | Int32 | ESPN team identifier of the player's current team (e.g., 2047); null for a small number of players with no team listed. |
 | `headshot_href` | String | Headshot image URL. |
 | `experience_years` | Int32 | Experience years. |
 | `status_id` | Int32 | Status identifier. |

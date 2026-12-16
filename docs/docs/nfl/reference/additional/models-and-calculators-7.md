@@ -67,7 +67,7 @@ DataFrame with the original columns plus the five nflfastR xYAC columns (`Float6
 | `defteam` | String | String abbreviation for the team on defense. |
 | `home_team` | String | The home team. Note that this contains the designated home team for games which no team is playing at home such as Super Bowls or NFL International games. |
 | `away_team` | String | String abbreviation for the away team. |
-| `home` | Int64 |  |
+| `home` | Int64 | Indicator that is 1 when the possession team is the home team (posteam equals home_team) and 0 otherwise. |
 | `qtr` | Int64 | Quarter of the game (5 is overtime). |
 | `game_half` | String | String indicating which half the play is in, either Half1, Half2, or Overtime. |
 | `down` | Int64 | The down for the given play. |
@@ -432,10 +432,10 @@ One row per `team_id` (Utf8) with `adj_off_epa` / `adj_def_epa` / `adj_net` (Flo
 
 | col_name | type | description |
 |---|---|---|
-| `team_id` | String |  |
-| `adj_off_epa` | Float64 |  |
-| `adj_def_epa` | Float64 |  |
-| `adj_net` | Float64 |  |
+| `team_id` | String | Team abbreviation as carried in the play-by-play posteam/defteam columns, cast to text; one row per team. |
+| `adj_off_epa` | Float64 | Opponent-adjusted offensive EPA per play: the team's offense coefficient from a ridge regression of play EPA on offense, defense and home terms. It is fit only on competitive non-special-teams scrimmage plays, excluding kneels and spikes and keeping plays inside the configured win-probability window. |
+| `adj_def_epa` | Float64 | Opponent-adjusted defensive EPA per play: the team's defense coefficient from the ridge fit on competitive scrimmage plays, measured against the league baseline (the fitted intercept is not added back). Lower (more negative) values mean a better defense. |
+| `adj_net` | Float64 | Net opponent-adjusted efficiency, computed as adj_off_epa minus adj_def_epa in EPA per play; higher is better. |
 | `games` | Int64 | Games played in career |
 
 **Example**

@@ -325,34 +325,34 @@ One row per play with `ep`/`epa`/`wp`/`wpa`/`cp`/`cpoe` and the other `enrich_nf
 
 | col_name | type | description |
 |---|---|---|
-| `defteam` | String |  |
-| `defteam_score` | Int64 |  |
-| `defteam_timeouts_remaining` | Int64 |  |
-| `dome` | Int64 |  |
-| `down` | Int64 |  |
-| `game_half` | String |  |
-| `game_id` | String |  |
-| `game_seconds_remaining` | Float64 |  |
-| `half_seconds_remaining` | Float64 |  |
-| `home` | Int64 |  |
-| `home_team` | String |  |
-| `outdoors` | Int64 |  |
-| `play_id` | String |  |
-| `posteam` | String |  |
-| `posteam_score` | Int64 |  |
-| `posteam_timeouts_remaining` | Int64 |  |
-| `receive_2h_ko` | Int64 |  |
-| `retractable` | Int64 |  |
-| `roof` | String |  |
-| `score_differential` | Int64 |  |
-| `season` | Int64 |  |
-| `spread_line` | Float64 |  |
-| `yardline_100` | Int64 |  |
-| `ydstogo` | Int64 |  |
-| `air_yards` | Float64 |  |
-| `kickoff_attempt` | Int64 |  |
-| `play_type` | String |  |
-| `qtr` | Int64 |  |
+| `defteam` | String | ESPN team id of the defending team on the play, as a string. |
+| `defteam_score` | Int64 | Defending team's score before the play, taken from the previous play's running score (0 on the first play). |
+| `defteam_timeouts_remaining` | Int64 | Defending team's timeouts remaining. ESPN's spring-football summary does not track timeouts, so this is always 3. |
+| `dome` | Int64 | Dome-stadium flag fed to the models. Always 0 here because roof type is unknown. |
+| `down` | Int64 | Down at the start of the play (1-4). Null for kickoffs and non-play markers, which ESPN reports as down 0. |
+| `game_half` | String | Half of the game: "Half1" for periods 1-2, "Half2" for periods 3-4, and "OT" after that. |
+| `game_id` | String | ESPN event id of the game, as a string. |
+| `game_seconds_remaining` | Float64 | Seconds left in regulation at the play, computed from the period and the game clock. Set to 0 in overtime periods. |
+| `half_seconds_remaining` | Float64 | Seconds left in the current half at the play, computed from the period and the game clock. Set to 0 in overtime periods. |
+| `home` | Int64 | 1 when the possession team is the home team, otherwise 0. |
+| `home_team` | String | ESPN team id of the home competitor, as a string. |
+| `outdoors` | Int64 | Open-air stadium flag fed to the models. Always 0 here because roof type is unknown. |
+| `play_id` | String | ESPN play id, as a string. |
+| `posteam` | String | ESPN team id of the team with possession on the play, as a string. |
+| `posteam_score` | Int64 | Possession team's score before the play, taken from the previous play's running score (0 on the first play). |
+| `posteam_timeouts_remaining` | Int64 | Possession team's timeouts remaining. ESPN's spring-football summary does not track timeouts, so this is always 3. |
+| `receive_2h_ko` | Int64 | 1 when the play is in the first half and the possession team receives the second-half kickoff; 0 otherwise, including every second-half play. |
+| `retractable` | Int64 | Retractable-roof flag fed to the models. Always 1 here, the default when roof type is unknown. |
+| `roof` | String | Stadium roof type. Always null here because ESPN's spring-football summary does not provide it. |
+| `score_differential` | Int64 | Possession team's score minus the defending team's score before the play. |
+| `season` | Int64 | Season year of the game, from the summary header. |
+| `spread_line` | Float64 | Pregame point spread. Always null here because no betting line is available. |
+| `yardline_100` | Int64 | Yards from the possession team to the opponent's end zone at the start of the play. |
+| `ydstogo` | Int64 | Yards needed for a first down at the start of the play. |
+| `air_yards` | Float64 | Air yards of the pass. Always null because ESPN's spring-football play data carries no air-yards value. |
+| `kickoff_attempt` | Int64 | 1 when ESPN labels the play "Kickoff", otherwise 0. |
+| `play_type` | String | Play type in nflverse vocabulary (run, pass, punt, field_goal, kickoff, no_play), mapped from ESPN's play label. Null for unmapped markers such as timeouts. |
+| `qtr` | Int64 | Period number of the play; 5 and above are overtime. |
 | `ep` | Float64 |  |
 | `td_prob` | Float64 |  |
 | `opp_td_prob` | Float64 |  |
@@ -399,8 +399,8 @@ One row per play with `ep`/`epa`/`wp`/`wpa`/`cp`/`cpoe` and the other `enrich_nf
 | `total_away_raw_air_wpa` | Float64 |  |
 | `total_home_raw_yac_wpa` | Float64 |  |
 | `total_away_raw_yac_wpa` | Float64 |  |
-| `cp` | Float64 |  |
-| `cpoe` | Float64 |  |
+| `cp` | Float64 | Modeled completion probability of the pass. Null here because the model needs air yards, which ESPN does not provide. |
+| `cpoe` | Float64 | Completion percentage over expected on the pass (completion minus cp). Null here because cp is unavailable. |
 | `xpass` | Float64 |  |
 | `pass_oe` | Float64 |  |
 | `xyac_epa` | Float64 |  |

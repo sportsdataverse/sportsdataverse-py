@@ -29,7 +29,7 @@ Every accessor returns a tidy **polars** `DataFrame` by default — pass `return
 | [`espn_wbb_player_gamelog`](../wbb/reference/web.md#espn_wbb_player_gamelog) | A player's game-by-game log | ESPN |
 | [`espn_wbb_player_splits`](../wbb/reference/web.md#espn_wbb_player_splits) | A player's situational stat splits | ESPN |
 | [`espn_wbb_team_stats`](../wbb/reference/additional/espn-2.md#espn_wbb_team_stats) | A team's season stat splits | ESPN |
-| [`espn_wbb_standings`](../wbb/reference/additional/espn.md#espn_wbb_standings) | Conference standings + records | ESPN |
+| [`espn_wbb_standings`](../wbb/reference/additional/espn-2.md#espn_wbb_standings) | Conference standings + records | ESPN |
 | [`espn_wbb_conferences`](../wbb/reference/site/other.md#espn_wbb_conferences) | Conference groups + group ids | ESPN |
 | [`espn_wbb_rankings`](../wbb/reference/site/other.md#espn_wbb_rankings) | ⭐ AP / Coaches poll rankings | ESPN |
 | [`espn_wbb_leaders`](../wbb/reference/web.md#espn_wbb_leaders) | ⭐ League statistical leaders | ESPN |
@@ -498,7 +498,7 @@ spi_leaders = safe('BPI category leaders', lambda: wbb.espn_wbb_season_powerinde
 
 ## 🏆 Standings & conferences
 
-[`espn_wbb_standings`](../wbb/reference/additional/espn.md#espn_wbb_standings) returns one wide row per team — records, win %, points for/against, **and** conference membership. [`espn_wbb_conferences`](../wbb/reference/site/other.md#espn_wbb_conferences) lists the conference groups with their `group_id`s (handy for filtering).
+[`espn_wbb_standings`](../wbb/reference/additional/espn-2.md#espn_wbb_standings) returns one wide row per team — records, win %, points for/against, **and** conference membership. [`espn_wbb_conferences`](../wbb/reference/site/other.md#espn_wbb_conferences) lists the conference groups with their `group_id`s (handy for filtering).
 
 
 ```python

@@ -31,7 +31,7 @@ Every accessor returns a tidy **polars** `DataFrame` by default — pass `return
 | [`espn_wnba_standings`](../wnba/reference/additional/espn-2.md#espn_wnba_standings) | League standings, one row per team | ⭐ ESPN |
 | [`espn_wnba_draft`](../wnba/reference/additional/espn.md#espn_wnba_draft) | Every draft pick for a season | ⭐ ESPN |
 | [`espn_wnba_game_officials`](../wnba/reference/additional/espn.md#espn_wnba_game_officials) | The refs who worked a game | ⭐ ESPN |
-| [`load_wnba_schedule`](../wnba/reference/loaders/other.md#load_wnba_schedule) | Whole-season schedule (parquet release) | 📦 loader |
+| [`load_wnba_schedule`](../wnba/reference/loaders/schedule.md#load_wnba_schedule) | Whole-season schedule (parquet release) | 📦 loader |
 | [`load_wnba_player_boxscore`](../wnba/reference/loaders/player.md#load_wnba_player_boxscore) | Whole-season player box scores | 📦 loader |
 | [`load_wnba_team_boxscore`](../wnba/reference/loaders/team.md#load_wnba_team_boxscore) | Whole-season team box scores | 📦 loader |
 | [`load_wnba_player_season_stats`](../wnba/reference/loaders/player.md#load_wnba_player_season_stats) | Season-aggregated player stats | 📦 loader |
@@ -964,7 +964,7 @@ The `load_wnba_*` family reads pre-built **parquet releases** (whole seasons at 
 
 | Loader | Whole-season… |
 |---|---|
-| [`load_wnba_schedule`](../wnba/reference/loaders/other.md#load_wnba_schedule) | schedule + results |
+| [`load_wnba_schedule`](../wnba/reference/loaders/schedule.md#load_wnba_schedule) | schedule + results |
 | [`load_wnba_player_boxscore`](../wnba/reference/loaders/player.md#load_wnba_player_boxscore) | player box scores |
 | [`load_wnba_team_boxscore`](../wnba/reference/loaders/team.md#load_wnba_team_boxscore) | team box scores |
 | [`load_wnba_player_season_stats`](../wnba/reference/loaders/player.md#load_wnba_player_season_stats) | season-aggregated player stats |

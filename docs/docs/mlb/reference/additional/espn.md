@@ -405,25 +405,25 @@ Polars dataframe containing the schedule. A day with no games returns a zero-row
 |---|---|---|
 | `game_id` | Int64 | Unique ESPN game/event identifier. |
 | `date` | String | Date in YYYY-MM-DD format. |
-| `season_year` | Int64 |  |
+| `season_year` | Int64 | Season year the game belongs to, from the event's season node (e.g., 2024). |
 | `season_type` | Int64 | Season-type id. |
-| `status_type_state` | String |  |
-| `status_type_completed` | Boolean |  |
-| `status_type_description` | String |  |
+| `status_type_state` | String | Game state code from the ESPN scoreboard status, such as "pre" (scheduled), "in" (in progress) or "post" (finished). |
+| `status_type_completed` | Boolean | Whether ESPN marks the game as completed. |
+| `status_type_description` | String | Human-readable game status from the ESPN scoreboard (e.g., "Final", "Scheduled"). |
 | `venue_id` | Int64 | MLBAM venue ID. |
-| `venue_full_name` | String |  |
+| `venue_full_name` | String | Full name of the ballpark where the game is played. |
 | `venue_city` | String | Venue city. |
 | `venue_state` | String | Venue state / province. |
-| `home_id` | Int64 |  |
-| `home_name` | String |  |
-| `home_abbreviation` | String |  |
-| `home_display_name` | String |  |
+| `home_id` | Int64 | ESPN team id of the home team. |
+| `home_name` | String | Home team's nickname without the location (e.g., "Yankees"). |
+| `home_abbreviation` | String | Short abbreviation of the home team (e.g., "NYY"). |
+| `home_display_name` | String | Home team's full display name, location plus nickname (e.g., "New York Yankees"). |
 | `home_score` | String | Home team score from the ESPN scoreboard: the final score for a completed game, the live score for one in progress (string). |
 | `home_winner` | Boolean |  |
-| `away_id` | Int64 |  |
-| `away_name` | String |  |
-| `away_abbreviation` | String |  |
-| `away_display_name` | String |  |
+| `away_id` | Int64 | ESPN team id of the away team. |
+| `away_name` | String | Away team's nickname without the location (e.g., "Red Sox"). |
+| `away_abbreviation` | String | Short abbreviation of the away team (e.g., "BOS"). |
+| `away_display_name` | String | Away team's full display name, location plus nickname (e.g., "Boston Red Sox"). |
 | `away_score` | String | Away team score from the ESPN scoreboard: the final score for a completed game, the live score for one in progress (string). |
 | `away_winner` | Boolean |  |
 
@@ -713,9 +713,9 @@ Polars dataframe of the MLB teams, one row per team, with the columns in the ret
 | `team_is_active` | Boolean | Team is active. |
 | `team_is_all_star` | Boolean | Team is all star. |
 | `team_location` | String | Team city / location. |
-| `team_logos` | List |  |
+| `team_logos` | List | List of the team's logo images, each entry carrying the image URL (href), width and height in pixels, alt text, and rel tags such as "full". |
 | `team_name` | String | Team name. |
-| `team_nickname` | String |  |
+| `team_nickname` | String | Team nickname as ESPN supplies it, which may be a location-style short label such as "Arizona" rather than the club name. |
 | `team_short_display_name` | String | Short team display name. |
 | `team_slug` | String | URL-safe team identifier. |
 | `team_uid` | String | ESPN universal team identifier (UID). |

@@ -86,14 +86,14 @@ Release: [espn_wnba_player_season_stats](https://github.com/sportsdataverse/spor
 | `season` | Int32 | Season as a 4-digit starting year (integer). A 'YYYY-YY' string is not accepted. |
 | `athlete_id` | Int32 | Unique athlete identifier (ESPN). |
 | `athlete_display_name` | String | Athlete display name (full). |
-| `athlete_first_name` | String |  |
-| `athlete_last_name` | String |  |
+| `athlete_first_name` | String | Player's given name (e.g., "Nneka"); null on many rows where the source did not supply it. |
+| `athlete_last_name` | String | Player's family name (e.g., "Ogwumike"); null on many rows where the source did not supply it. |
 | `athlete_position_abbreviation` | String | Athlete position abbreviation (G / F / C). |
 | `athlete_jersey` | String | Athlete jersey number. |
 | `team_id` | Int32 | Unique team identifier. |
 | `team_display_name` | String | Full team display name. |
 | `category` | String | Category label. |
-| `stat_label` | String |  |
+| `stat_label` | String | Short abbreviated label for the statistic on this row (e.g., "GP", "MIN", "PTS"). |
 | `stat_name` | String | Internal stat key. |
 | `stat_display_name` | String | Stat display name. |
 | `stat_description` | String | ESPN's prose definition of the statistic on this row, for example The average number of points scored per game for avgPoints; combined made-attempted stats carry both halves joined by a hyphen. |
@@ -168,7 +168,7 @@ Release: [espn_wnba_player_core](https://github.com/sportsdataverse/sportsdatave
 | `date_of_birth` | String | Date of birth (YYYY-MM-DD). |
 | `birth_city` | String | Birth city. |
 | `birth_state` | String | Birth state / region. |
-| `birth_country` | String |  |
+| `birth_country` | String | Country where the player was born, as listed on the player's ESPN profile (e.g., "USA", "England"); null when not listed. |
 | `jersey` | String | Jersey number worn by the player. |
 | `position_id` | Int32 | Unique position identifier. |
 | `position_name` | String | Listed roster position ('Guard', 'Forward', 'Center'). |

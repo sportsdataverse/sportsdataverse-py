@@ -363,36 +363,36 @@ One row per input play with every text-derivable `PBP_SCHEMA` column populated (
 
 | col_name | type | description |
 |---|---|---|
-| `contest_id` | String |  |
-| `inning` | Int64 |  |
-| `inning_top_bot` | String |  |
-| `batting` | String |  |
-| `fielding` | String |  |
-| `play_number` | Int64 |  |
-| `score_away` | Int64 |  |
-| `score_home` | Int64 |  |
+| `contest_id` | String | NCAA contest identifier of the game the play belongs to, stored as a string; null when the input row did not carry one. |
+| `inning` | Int64 | Inning number in which the play occurred. |
+| `inning_top_bot` | String | Half of the inning as supplied with the input row, "top" or "bot"; null when not supplied. |
+| `batting` | String | Name of the team at bat on the play, as supplied with the input row. |
+| `fielding` | String | Name of the team in the field on the play, as supplied with the input row. |
+| `play_number` | Int64 | Sequence number of the play within the game; defaults to the 1-based position of the row in the input when none is supplied. |
+| `score_away` | Int64 | Away team's score on the row, taken from score_away or parsed from the first half of a combined "away-home" score string (e.g., "3-2"). |
+| `score_home` | Int64 | Home team's score on the row, taken from score_home or parsed from the second half of a combined "away-home" score string (e.g., "3-2"). |
 | `batter` | String | MLBAM player id of the batter. |
-| `play_type` | String |  |
-| `hit_trajectory` | String |  |
-| `fielded_position` | String |  |
-| `is_hit` | Boolean |  |
-| `is_out` | Boolean |  |
-| `strikeout_type` | String |  |
-| `is_sacrifice` | Boolean |  |
-| `sac_type` | String |  |
-| `is_double_play` | Boolean |  |
-| `rbi` | Int64 |  |
-| `count_balls` | Int64 |  |
-| `count_strikes` | Int64 |  |
-| `pitch_sequence` | String |  |
-| `error_position` | String |  |
-| `unearned` | Boolean |  |
-| `runs_scored` | Int64 |  |
-| `scoring_runners` | List |  |
-| `runners_advanced` | List |  |
-| `outs_on_play` | Int64 |  |
+| `play_type` | String | Play category parsed from the description text, e.g. "single", "strikeout", "groundout", "walk", "stolen_base", "substitution", or "unknown" when no pattern matches. |
+| `hit_trajectory` | String | Batted-ball trajectory implied by the out verb: "ground", "fly", "line", "pop" or "foul"; null for plays not described as one of those outs. |
+| `fielded_position` | String | Position or field location the ball was hit to, taken from a short position code in the text when present, else from the "to <location>" phrase (e.g., "left field"). |
+| `is_hit` | Boolean | True when the batter got a hit (single, double, triple or home run). |
+| `is_out` | Boolean | True when the batter was put out on the play, including strikeouts and double plays. |
+| `strikeout_type` | String | Kind of strikeout, "swinging" or "looking", when the text says which; null otherwise. |
+| `is_sacrifice` | Boolean | True when the description marks the play as a sacrifice ("sac" or "sacrifice"). |
+| `sac_type` | String | Kind of sacrifice, "bunt" or "fly", when detectable from the text; null otherwise. |
+| `is_double_play` | Boolean | True when the description mentions a double play. |
+| `rbi` | Int64 | Runs batted in credited on the play, parsed from the RBI notation in the text (1 when RBI appears without a number, 0 when absent). |
+| `count_balls` | Int64 | Balls in the count on the final pitch, parsed from the parenthesized count in the description (e.g., 1 from "(1-2 KBFX)"); null when no count is given. |
+| `count_strikes` | Int64 | Strikes in the count on the final pitch, parsed from the parenthesized count in the description (e.g., 2 from "(1-2 KBFX)"); null when no count is given. |
+| `pitch_sequence` | String | Pitch-by-pitch letter code following the count in the description (e.g., "KBFX"); null when no count is given. |
+| `error_position` | String | Position charged with an error on the play, parsed from the error notation in the text; null when no error is described. |
+| `unearned` | Boolean | True when the description marks a run on the play as unearned. |
+| `runs_scored` | Int64 | Number of runs that scored on the play, counted from the play text: runner clauses that show a runner scoring or reaching home safely, a steal of home, and the batter on a home run or when the batter comes all the way around to score. |
+| `scoring_runners` | List | List of names of the runners who scored on the play, including the batter on a home run. |
+| `runners_advanced` | List | List of runner advances on the play, each formatted "<runner>-><base>" (e.g., "Smith->second"). |
+| `outs_on_play` | Int64 | Number of outs recorded on the play, counting the batter's out and any runner outs in later clauses. |
 | `is_scoring_play` | Boolean | Flag indicating that the play put points on the board (1 = scoring play, 0 = not). |
-| `description` | String |  |
+| `description` | String | Raw play-by-play text of the play from which the other fields are parsed (e.g., "Jack Moss singled to left field (1-2 KBFX)."). |
 
 **Example**
 

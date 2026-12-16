@@ -538,7 +538,7 @@ Polars dataframe containing schedule dates for the requested season. A day or se
 | `time_valid` | Boolean | Time valid. |
 | `neutral_site` | Boolean | Neutral site. |
 | `conference_competition` | Boolean | Conference competition. |
-| `play_by_play_available` | Boolean |  |
+| `play_by_play_available` | Boolean | Whether ESPN has play-by-play data available for the game. |
 | `recent` | Boolean | Recent. |
 | `tournament_id` | Int64 | ESPN tournament identifier. |
 | `start_date` | String | Start date (YYYY-MM-DD). |
@@ -605,8 +605,8 @@ Polars dataframe containing schedule dates for the requested season. A day or se
 | `game_id` | Int64 | Unique game identifier. |
 | `season` | Int64 | Season year. |
 | `season_type` | Int64 | Season type (1=pre-season, 2=regular season, 3=postseason, 4=off-season for ESPN; or string label for WNBA Stats). |
-| `home_logo_dark` | String |  |
-| `away_logo_dark` | String |  |
+| `home_logo_dark` | String | URL of the home team's logo image variant for dark backgrounds, hosted on ESPN's CDN. |
+| `away_logo_dark` | String | URL of the away team's logo image variant for dark backgrounds, hosted on ESPN's CDN. |
 
 **Example**
 

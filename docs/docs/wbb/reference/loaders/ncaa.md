@@ -136,7 +136,7 @@ Release: [ncaa_wbb_schedule](https://github.com/sportsdataverse/sportsdataverse-
 
 | col_name | type | description |
 |---|---|---|
-| `contest_id` | String |  |
+| `contest_id` | String | NCAA contest identifier for the game, stored as a numeric string (e.g., "3728200"). |
 | `game_date` | String | Game date (YYYY-MM-DD). |
 | `home` | String | Home. |
 | `away` | String | Away record. |
@@ -194,11 +194,11 @@ Release: [ncaa_wbb_player_box](https://github.com/sportsdataverse/sportsdatavers
 | `blk_mid` | Float64 | Blocks recorded against opponent mid-range attempts. |
 | `blk_three` | Float64 | Blocks recorded against opponent three-point attempts. |
 | `pct_fga_trans` | Float64 | Share of the player's field-goal attempts taken in transition. |
-| `pct_tpa_trans` | Float64 | Share of the player's three-point attempts taken in transition. |
-| `pct_rima_trans` | Float64 | Share of the player's rim attempts taken in transition. |
+| `pct_tpa_trans` | Float64 | Share of all the player's field-goal attempts that were transition three-point attempts, as a 0-1 ratio (tpa_trans / fga). |
+| `pct_rima_trans` | Float64 | Share of all the player's field-goal attempts that were transition rim attempts, as a 0-1 ratio (rima_trans / fga). |
 | `pct_fgm_trans` | Float64 | Share of the player's field-goal makes that came in transition. |
-| `pct_tpm_trans` | Float64 | Share of the player's three-point makes that came in transition. |
-| `pct_rimm_trans` | Float64 | Share of the player's rim makes that came in transition. |
+| `pct_tpm_trans` | Float64 | Share of all the player's made field goals that were transition three-pointers, as a 0-1 ratio (tpm_trans / fgm). |
+| `pct_rimm_trans` | Float64 | Share of all the player's made field goals that were transition rim makes, as a 0-1 ratio (rimm_trans / fgm). |
 | `pct_fgm_ast` | Float64 | Share of the player's made field goals that were assisted. |
 | `pct_tpm_ast` | Float64 | Share of the player's made threes that were assisted. |
 | `pct_rimm_ast` | Float64 | Share of the player's made rim shots that were assisted. |
@@ -269,7 +269,7 @@ Release: [ncaa_wbb_player_box](https://github.com/sportsdataverse/sportsdatavers
 | `midm_unast` | Float64 | Mid-range shots made in the unassisted split (makes for which no assist was credited). |
 | `mida_unast` | Float64 | Mid-range shots attempted in the unassisted split (makes for which no assist was credited). |
 | `mid_pct_unast` | Float64 | Mid-range field-goal percentage in the unassisted split (makes for which no assist was credited). |
-| `contest_id` | String |  |
+| `contest_id` | String | stats.ncaa.org contest (game) identifier for the game the box-score row belongs to, stored as a numeric string (e.g., "3728200"). |
 | `home_ncaa_team_id` | String | stats.ncaa.org team identifier for the home team. |
 | `home_espn_team_id` | Int32 | ESPN home team id (NA for bart-only rows). |
 | `away_ncaa_team_id` | String | stats.ncaa.org team identifier for the away team. |
@@ -364,7 +364,7 @@ Release: [ncaa_wbb_team_box](https://github.com/sportsdataverse/sportsdataverse-
 | `drb_pct` | Float64 | Defensive rebound percentage. |
 | `time_per_poss` | Float64 | Average seconds per offensive possession. |
 | `d_time_per_poss` | Float64 | Average seconds per defensive possession. |
-| `contest_id` | String |  |
+| `contest_id` | String | stats.ncaa.org contest (game) identifier for the game, stored as a numeric string (e.g., "3728200"). |
 | `home_ncaa_team_id` | String | stats.ncaa.org team identifier for the home team. |
 | `home_espn_team_id` | Int32 | ESPN home team id (NA for bart-only rows). |
 | `away_ncaa_team_id` | String | stats.ncaa.org team identifier for the away team. |
@@ -414,7 +414,7 @@ Release: [ncaa_wbb_team_rosters](https://github.com/sportsdataverse/sportsdatave
 | `height` | String | Player height (string e.g. '6-2' or inches). |
 | `ht_inches` | Int64 | Player height converted to total inches from the stats.ncaa.org roster listing. |
 | `hometown` | String | Player hometown. |
-| `high_school` | String |  |
+| `high_school` | String | Name of the high school or secondary school the player attended, as listed on the roster. For international players this can be a foreign school. |
 | `gp` | String | Games played. |
 | `gs` | String | Games started. |
 
@@ -472,7 +472,7 @@ Release: [ncaa_wbb_possessions](https://github.com/sportsdataverse/sportsdataver
 | `first_shot_type` | String | stats.ncaa.org event name of the possession's first field-goal attempt ("Layup", "Three Point Jumper", "Two Point Jumper", "Hook", "Dunk", "Tip In"); null when the possession had no shot. |
 | `last_event_time` | Int64 | Seconds into the possession (poss_length) at its final event. |
 | `last_event_type` | String | Event type that ended the possession (e.g., a made shot, turnover, or defensive rebound). |
-| `contest_id` | String |  |
+| `contest_id` | String | stats.ncaa.org contest (game) identifier for the game the possession belongs to, stored as a numeric string (e.g., "3728200"). |
 | `home_ncaa_team_id` | String | stats.ncaa.org team identifier for the home team. |
 | `home_espn_team_id` | Int32 | ESPN home team id (NA for bart-only rows). |
 | `away_ncaa_team_id` | String | stats.ncaa.org team identifier for the away team. |
@@ -588,7 +588,7 @@ Release: [ncaa_wbb_lineups](https://github.com/sportsdataverse/sportsdataverse-d
 | `opp_ast` | Int64 | Opponent assists while the lineup was on the floor during the stint. |
 | `opp_foul` | Int64 | Opponent fouls committed while the lineup was on the floor during the stint. |
 | `stint_num` | Int64 | Sequential on-floor stint number for the lineup within the game. |
-| `contest_id` | String |  |
+| `contest_id` | String | Identifier of the game (contest) the lineup stint belongs to, stored as a numeric string (e.g., "3728200"). |
 | `season` | Int64 | Season as its 4-digit ending year (integer; 2026 = 2025-26). A 'YYYY-YY' string is not accepted. |
 
 ```python
@@ -602,7 +602,7 @@ Release: [ncaa_wbb_matchup_stints](https://github.com/sportsdataverse/sportsdata
 
 | col_name | type | description |
 |---|---|---|
-| `contest_id` | String |  |
+| `contest_id` | String | NCAA contest identifier for the game the stint belongs to, stored as a numeric string (e.g., "3728200"). |
 | `season` | Int64 | Season as its 4-digit ending year (integer; 2026 = 2025-26). A 'YYYY-YY' string is not accepted. |
 | `game_date` | String | Game date (YYYY-MM-DD). |
 | `home` | String | Home. |
@@ -659,8 +659,8 @@ Release: [ncaa_wbb_shots](https://github.com/sportsdataverse/sportsdataverse-dat
 | `point_value` | Int64 | Point value of the attempt (2 or 3). |
 | `period` | Null | Period of the game (1-4 quarters; 5+ for OT). |
 | `sec_left` | Null | Seconds remaining in the period when the shot was taken (all-null in current captures). |
-| `source` | String |  |
-| `contest_id` | String |  |
+| `source` | String | Provider tag naming where the shot record came from (e.g., "ncaa" for stats.ncaa.org shot charts). |
+| `contest_id` | String | stats.ncaa.org contest (game) identifier the shot belongs to, stored as a numeric string (e.g., "3728200"). |
 | `ncaa_team_id` | String | stats.ncaa.org team identifier of the shooting team. |
 | `espn_team_id` | Int32 | ESPN team id (canonical key). |
 | `shooter_player_id` | String | stats.ncaa.org player identifier of the shooter. |

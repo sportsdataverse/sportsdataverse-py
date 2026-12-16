@@ -36,18 +36,18 @@ A polars (or pandas) DataFrame with one row per (season, team): `conf`, `divisio
 | col_name | type | description |
 |---|---|---|
 | `season` | Int64 | 4 digit number indicating to which season(s) the specified timeframe belongs to. |
-| `conf` | String |  |
-| `division` | String |  |
-| `div_rank` | Int64 |  |
-| `seed` | Int64 |  |
+| `conf` | String | Team's conference, joined from the teams frame's team_conf (e.g., "AFC"); null when the team is missing from the teams frame. |
+| `division` | String | Team's division, joined from the teams frame's team_division (e.g., "AFC East"); null when the team is missing from the teams frame. |
+| `div_rank` | Int64 | 1-based finish within the team's season division, ordered by win_pct and then the tiebreakers allowed by tiebreaker_depth (head-to-head, division record, conference record), with alphabetical team order as the final fallback. |
+| `seed` | Int64 | Conference playoff seed, with division winners ranked first and the remaining teams after them. Null for teams ranked past the seed cutoff (by default 6 per conference through 2019 and 7 from 2020). |
 | `team` | String | NFL team. Uses official abbreviations as per NFL.com |
 | `games` | Int64 | Games played in career |
-| `wins` | Int64 |  |
-| `losses` | Int64 |  |
-| `ties` | Int64 |  |
-| `win_pct` | Float64 |  |
-| `div_pct` | Float64 |  |
-| `conf_pct` | Float64 |  |
+| `wins` | Int64 | Regular-season games the team won, counting only REG games with both scores recorded. |
+| `losses` | Int64 | Regular-season games the team lost, counting only REG games with both scores recorded. |
+| `ties` | Int64 | Regular-season games that ended tied, counting only REG games with both scores recorded. |
+| `win_pct` | Float64 | Regular-season winning percentage as a 0-1 fraction, with each tie counted as half a win. |
+| `div_pct` | Float64 | Winning percentage in regular-season games against division opponents, as a 0-1 fraction with ties counted as half a win. Set to 0.5 when the team played no division games. |
+| `conf_pct` | Float64 | Winning percentage in regular-season games against conference opponents, as a 0-1 fraction with ties counted as half a win. Set to 0.5 when the team played no conference games. |
 
 **Raises**
 
@@ -1071,17 +1071,17 @@ One row per `player_id` (Utf8) whose position has a prior table: `position` / `t
 |---|---|---|
 | `player_id` | String | Player ID (aka GSIS ID) as defined by nflreadr::load_rosters |
 | `position` | String | Primary position as reported by NFL.com |
-| `team_id` | String |  |
+| `team_id` | String | Team code from the player's latest week before the as-of week, taken from the player-stats recent_team column. |
 | `games` | Int64 | Games played in career |
-| `exp_attempts` | Float64 |  |
-| `exp_carries` | Float64 |  |
-| `exp_targets` | Float64 |  |
-| `ypa` | Float64 |  |
-| `ypc` | Float64 |  |
-| `ypt` | Float64 |  |
-| `pass_td_rate` | Float64 |  |
-| `rush_td_rate` | Float64 |  |
-| `rec_td_rate` | Float64 |  |
+| `exp_attempts` | Float64 | Expected passing attempts per game: the player's per-game attempts over weeks before the as-of week, shrunk toward the position prior by (n * per_game + kappa * prior) / (n + kappa), where n is games played. |
+| `exp_carries` | Float64 | Expected rushing carries per game: the player's per-game carries over weeks before the as-of week, shrunk toward the position prior by games played (empirical-Bayes). |
+| `exp_targets` | Float64 | Expected receiving targets per game: the player's per-game targets over weeks before the as-of week, shrunk toward the position prior by games played (empirical-Bayes). |
+| `ypa` | Float64 | Shrunk passing yards per attempt over weeks before the as-of week, blended toward the position prior by games played; the prior is used alone when the player has no attempts. |
+| `ypc` | Float64 | Shrunk rushing yards per carry over weeks before the as-of week, blended toward the position prior by games played; the prior is used alone when the player has no carries. |
+| `ypt` | Float64 | Shrunk receiving yards per target over weeks before the as-of week, blended toward the position prior by games played; the prior is used alone when the player has no targets. |
+| `pass_td_rate` | Float64 | Shrunk passing touchdowns per passing attempt over weeks before the as-of week, blended toward the position prior by games played. |
+| `rush_td_rate` | Float64 | Shrunk rushing touchdowns per carry over weeks before the as-of week, blended toward the position prior by games played. |
+| `rec_td_rate` | Float64 | Shrunk receiving touchdowns per target over weeks before the as-of week, blended toward the position prior by games played. |
 
 **Example**
 
