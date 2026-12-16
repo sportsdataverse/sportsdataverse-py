@@ -419,6 +419,20 @@ def test_a_timeout_between_two_possessions_alike_stays():
     assert 401013365105000296 in ids
 
 
+def test_an_overtime_drive_filed_again_with_a_later_score_is_still_dropped():
+    """Blank clocks and another score tell two possessions apart only when few of their snaps are alike."""
+    plays = _plays_in(401013365)
+    snaps = plays.filter((pl.col("period.number") == 5) & pl.col("type.text").str.contains("Rush|Pass|Sack"))
+    drive = snaps["drive.id"].value_counts(sort=True)["drive.id"][0]
+    filed = plays.filter((pl.col("drive.id") == drive) & (pl.col("period.number") == 5))
+    again = filed.with_columns(
+        pl.col("id") + 900_000, pl.col("homeScore") + 7, pl.lit("999999999999").alias("drive.id")
+    )
+    last = plays["id"].index_of(filed["id"][-1]) + 1
+    both = pl.concat([plays[:last], again, plays[last:]])
+    assert drop_refiled_plays(both).height == drop_refiled_plays(plays).height
+
+
 def test_a_foul_that_moves_nothing_can_be_drawn_twice():
     """ "Offside 0 yards from OPP01 to OPP01" leaves the ball at the 1, so the next snap can draw it again."""
     plays = _plays_in(401752679)
