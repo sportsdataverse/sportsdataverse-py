@@ -87,12 +87,16 @@ def overtime_periods(schedule: pl.DataFrame) -> pl.Expr:
         schedule: ESPN schedule rows.
 
     Returns:
-        An ``Int64`` expression aliased to ``ot_periods``: 0 where either column is missing or null, and
-        for a final ESPN filed with period 0.
+        An ``Int64`` expression aliased to ``ot_periods``: 0 where either column is missing, null or NaN, and
+        for a final ESPN filed with period 0. ESPN files 40 of the NBA's 2001-02 overtime games as
+        regulation, so those count whole.
     """
     if not {"status_period", "format_regulation_periods"} <= set(schedule.columns):
         return pl.lit(0, dtype=pl.Int64).alias("ot_periods")
-    extra = pl.col("status_period").cast(pl.Int64) - pl.col("format_regulation_periods").cast(pl.Int64)
+    played, regulation = (
+        pl.col(c).cast(pl.Int64, strict=False) for c in ("status_period", "format_regulation_periods")
+    )
+    extra = played - regulation
     return extra.clip(lower_bound=0).fill_null(0).alias("ot_periods")
 
 
@@ -123,13 +127,15 @@ def season_pace(ratings: pl.DataFrame, column: str, fallback: float) -> float:
         ratings: One row per team, the whole league as of one date.
         column: The pace column (``adj_tempo`` or ``adj_pace``).
         fallback: The league constant, returned when the frame has no ``games`` or fewer than five teams
-            have a finite pace.
+            have a game and a finite pace.
 
     Returns:
         The average pace.
     """
-    rated = ratings.filter(pl.col(column).cast(pl.Float64).is_finite())
-    if rated.height < _MIN_PACE_TEAMS or "games" not in rated.columns:
+    if "games" not in ratings.columns:
+        return fallback
+    rated = ratings.filter(pl.col(column).cast(pl.Float64).is_finite() & (pl.col("games") > 0))
+    if rated.height < _MIN_PACE_TEAMS:
         return fallback
     return float(np.average(rated.get_column(column).to_numpy(), weights=rated.get_column("games").to_numpy()))
 

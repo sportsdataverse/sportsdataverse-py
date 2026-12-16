@@ -84,7 +84,16 @@ def test_tempo_does_not_depend_on_the_iteration_count_being_even():
 
 @pytest.mark.parametrize(
     ("period", "regulation", "overtimes"),
-    [(2.0, 2.0, 0), (3.0, 2.0, 1), (4.0, 4.0, 0), (9.0, 4.0, 5), (0.0, 4.0, 0), (None, 4.0, 0), (4.0, None, 0)],
+    [
+        (2.0, 2.0, 0),
+        (3.0, 2.0, 1),
+        (4.0, 4.0, 0),
+        (9.0, 4.0, 5),
+        (0.0, 4.0, 0),
+        (None, 4.0, 0),
+        (4.0, None, 0),
+        (float("nan"), 4.0, 0),
+    ],
 )
 def test_overtime_periods(period, regulation, overtimes):
     # women's college changed from halves to quarters in 2015-16: four periods is 2OT before and regulation after
@@ -108,6 +117,59 @@ def test_season_pace_weights_by_games_and_needs_a_league():
     hole = ratings.with_columns(pl.when(pl.col("team_id") == "F").then(None).otherwise("adj_pace").alias("adj_pace"))
     assert season_pace(hole, "adj_pace", 1.0) == pytest.approx(80.0)
     assert season_pace(ratings.head(4), "adj_pace", 99.9) == 99.9
+    unplayed = ratings.with_columns(pl.when(pl.col("team_id") == "F").then(None).otherwise("games").alias("games"))
+    assert season_pace(unplayed, "adj_pace", 1.0) == pytest.approx(80.0)
+    assert season_pace(ratings.with_columns(games=pl.lit(0)), "adj_pace", 99.9) == 99.9
+
+
+@pytest.mark.filterwarnings("ignore:raw_game_efficiency")
+@pytest.mark.parametrize("league", list(LEAGUES))
+def test_real_overtime_games_reach_the_engine(league):
+    results_path, box_path, engine, _, _ = LEAGUES[league]
+    results, box = (pl.read_parquet(FIX / f"{p}.parquet") for p in (results_path, box_path))
+    eff = engine.raw_game_efficiency(results, box)
+    went_over = results.filter(pl.col("status_period") > pl.col("format_regulation_periods"))["game_id"]
+    rated = set(eff["game_id"].to_list())
+    over = set(eff.filter(pl.col("ot_periods") > 0)["game_id"].to_list())
+    assert over == {g for g in went_over.to_list() if g in rated}
+    assert len(over) >= 10
+
+
+def test_player_lines_are_neutral_for_an_average_matchup(monkeypatch):
+    # a WNBA of 80-possession teams: the pace factor is 1, so a line is the per-minute rate times the minutes.
+    # On the fixed 95 it was 80 * 80 / 95 / 95 = 0.71.
+    props = importlib.import_module("sportsdataverse.nba.nba_player_props")
+    ratings = pl.DataFrame({"team_id": list("ABCDEF"), "adj_pace": [80.0] * 6, "games": [20] * 6})
+    assert props.team_pace_projection("A", "B", ratings, league_id="10") == pytest.approx(80.0)
+    days = [dt.date(2024, 6, d) for d in (1, 3, 5)]
+    logs = pl.DataFrame(
+        [
+            {"game_id": f"{d}", "game_date": d, "player_id": f"{t}{i}", "team_id": t, "season_type": 2, "minutes": 40.0}
+            | dict.fromkeys(("pts", "reb", "ast", "fg3m", "stl", "blk", "tov", "fgm", "ftm"), 10.0)
+            for d in days
+            for t in "AB"
+            for i in range(5)
+        ]
+    ).with_columns(starter=pl.lit(True), player_name=pl.col("player_id"))
+    monkeypatch.setattr(props, "_load_player_logs", lambda season, league_id: logs)
+    monkeypatch.setattr(props, "_load_ratings", lambda season, league_id, as_of_date=None: ratings)
+    out = props.nba_player_props(2024, "G", "A", "B", league_id="10", as_of_date=dt.date(2024, 6, 7))
+    assert out.height == 10
+    assert out["stat_pts_exp"].to_list() == pytest.approx([10.0] * 10)
+
+
+def test_college_total_counts_the_average_overtime():
+    teams = pl.DataFrame({"team_id": list("ABCDE")}).with_columns(
+        adj_o=pl.lit(100.0), adj_d=pl.lit(100.0), adj_em=pl.lit(0.0), adj_tempo=pl.lit(70.0), games=pl.lit(20)
+    )
+    games = pl.DataFrame({"game_id": ["1"], "home_team_id": ["A"], "away_team_id": ["B"]})
+    for league, length in (("mens", 1.0085), ("womens", 1.0062)):
+        assert mbb_predict_games(games, teams, league=league)["exp_total"].item() == pytest.approx(140.0 * length)
+
+
+def test_the_published_pace_prior_does_not_follow_avg_tempo():
+    # WBB 2004-2008 win probabilities are published on 71.8212 possessions a team-game
+    assert importlib.import_module("sportsdataverse.mbb.mbb_win_prob")._PACE_PRIOR_POSS == 71.8212
 
 
 def _ratings(league: str, results: pl.DataFrame, box: pl.DataFrame) -> pl.DataFrame:
