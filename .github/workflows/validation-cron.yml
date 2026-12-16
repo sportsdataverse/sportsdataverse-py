@@ -2,13 +2,13 @@
 #
 # Downloads the published model_pbp parquet for each registered dataset from
 # the public GitHub releases and runs the Tier-1 validation CLI over them.
-# Any ERROR-severity finding opens (or re-comments on) a single tracking
-# issue labeled ``validation:drift`` instead of opening a new issue every
+# Any ERROR finding, or a WARN of a gated check (GATED_WARN below), opens (or
+# re-comments on) a single tracking issue labeled ``validation:drift`` instead of opening a new issue every
 # week.
 #
 # Graceful degrade: if a release / asset is absent (network failure, release
-# tag not yet published) the dataset is skipped with a ::notice:: annotation
-# and the rest of the datasets continue.
+# tag not yet published) the dataset reports a gated ``run_skipped`` WARN and
+# the rest of the datasets continue.
 #
 # Release coordinates (resolved 2026-06-29):
 #   cfb_model_pbp : sportsdataverse/sportsdataverse-data @ espn_cfb_model_pbp
@@ -493,6 +493,7 @@ jobs:
                 core.warning(`${path}: ${e.message}`);
                 findings = [{check: 'run_skipped', severity: 'warn', dataset: ds, needs_judgment: true,
                              message: `${ds} not validated: no usable ${path} (${e.message})`}];
+                fs.writeFileSync(path, JSON.stringify(findings));  // the platform ingest and the artifact read the file
               }
               allFindings[ds] = findings;
               if (findings.some(gating)) {
@@ -549,7 +550,7 @@ jobs:
               lines.push('');
             }
             lines.push('---');
-            lines.push('**Resolve by**: fixing the producer pipeline, updating the schema snapshot, or adjusting thresholds, then closing this issue. The next cron run that finds no ERRORs will close it automatically.');
+            lines.push('**Resolve by**: fixing the producer pipeline, updating the schema snapshot, or adjusting thresholds, then closing this issue. The next cron run with no gating finding will close it automatically.');
             const body = lines.join('\n');
 
             // Open a new issue or comment on the existing one (dedup by label).
@@ -588,8 +589,8 @@ jobs:
       # gates of the box-parity checks and their per-(reference, stat) rate gates
       # are built by tools/validation/platform_run.jq (documented and tested
       # there). Skips a dataset whose release
-      # download was unavailable (an empty findings file would read as a
-      # perfect run), skips entirely when the org secret is absent (forks),
+      # download was unavailable or whose findings file is not a JSON array (an
+      # empty file would read as a perfect run), skips entirely when the org secret is absent (forks),
       # and never fails the cron on ingest errors.
       # -----------------------------------------------------------------------
       - name: Ingest runs to platform
@@ -622,6 +623,10 @@ jobs:
             ds="$1"; sport="$2"; available="${3:-false}"
             if [ "$available" != "true" ]; then
               echo "::notice::${ds} — dataset skipped this run; not ingesting"
+              continue
+            fi
+            if ! jq -e 'type == "array"' "findings_${ds}.json" >/dev/null 2>&1; then
+              echo "::warning::${ds} — no usable findings file; not ingesting"
               continue
             fi
             payload=$(jq -n \
