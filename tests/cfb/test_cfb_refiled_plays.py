@@ -230,6 +230,11 @@ def test_plays_filed_in_two_quarters_go_from_one_of_them():
     assert gone.filter(pl.col("text").str.contains("extra point")).height == 1
 
 
+def test_one_play_alike_in_two_quarters_is_chance():
+    """401551769 (Ole Miss-Penn State, 2023 season): Allen's first-down run for 1 at 4:00 of two quarters."""
+    assert _dropped(401551769) == []
+
+
 def test_a_nullified_run_is_not_a_copy_of_the_down_played_again():
     """292550142: Geter's run came back for a hold; the drive's other plays really are filed twice."""
     gone = [text for _, text in _dropped(292550142)]
@@ -262,7 +267,8 @@ def test_the_clocked_filing_stays():
     blank = pl.col("clock.displayValue") == "0:00"
     assert plays.filter(blank).height >= 60
     assert kept.filter(blank).height <= 9  # rows the clocked filing words or spots otherwise
-    assert kept.filter(~blank).height == plays.filter(~blank).height
+    # one touchdown is filed twice with its clock, with and without the try in its text
+    assert kept.filter(~blank).height == plays.filter(~blank).height - 1
 
 
 def test_a_refiled_drive_takes_its_kickoffs_with_it():

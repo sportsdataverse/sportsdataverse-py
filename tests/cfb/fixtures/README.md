@@ -344,6 +344,7 @@ for the stuff flags and two broken end states (`tests/cfb/test_cfb_pbp_processor
 | 401524025 | 2023 | Arizona Wildcats @ USC Trojans | 7 | trimmed | `summary_401524025_trimmed.json.gz` | task 3.2 (#792), 2026-10-11, from `cfbfastR-cfb-raw` `5c7cc45df3` |
 | 401525860 | 2023 | UCF Knights @ Kansas Jayhawks | 4 | trimmed | `summary_401525860_trimmed.json.gz` | `edd88af3b2` 2026-09-26 #580 |
 | 401525903 | 2023 | Kansas Jayhawks @ Cincinnati Bearcats | 4 | trimmed | `summary_401525903_trimmed.json.gz` | `50d24c9978` 2026-09-26 #588 |
+| 401551769 | 2023 | Ole Miss Rebels @ Penn State Nittany Lions | 4 | trimmed | `summary_401551769_trimmed.json.gz` | re-filed plays, 2026-12-15, from `cfbfastR-cfb-raw` `f52206ed6f` |
 | 401628334 | 2024 | USC Trojans @ LSU Tigers | 4 | full summary | `summary_401628334.json` | `fd65da22d9` 2026-06-30 #148 |
 | 401628344 | 2024 | Buffalo Bulls @ Missouri Tigers | 4 | full summary | `summary_401628344.json` | `4a5dc77674` 2026-08-29 |
 | 401628374 | 2024 | Georgia Bulldogs @ Alabama Crimson Tide | 4 | full summary | `summary_401628374.json` | `dbcc7837f7` 2026-08-29 |

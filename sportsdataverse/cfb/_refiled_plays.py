@@ -80,7 +80,8 @@ def drop_refiled_plays(plays_df: pl.DataFrame) -> pl.DataFrame:
       drives and score the copy breaks least.
     * **A clockless filing** (every row at 0:00) beside the clocked one: the clocked one stays.
     * **One play again**: the same text in the same drive at any clock, in another drive within 15
-      seconds, or in the next quarter at the same clock or within 15 seconds of game time. A down
+      seconds. In the next quarter, the same drive at the same clock or within 15 seconds of game
+      time, or two plays at their own clocks under another drive id. A down
       given back by a penalty and a second touchdown are plays of their own (``_Copies.both_real``).
 
     Between two filings of one drive, the one that names its players stays, then the one that fits
@@ -238,7 +239,12 @@ def _links(pairs: pl.DataFrame) -> list[_Link]:
 
 
 def _next_quarter_links(pairs: pl.DataFrame) -> list[_Link]:
-    """Single plays filed in two quarters: the same words at the same clock, or across the break."""
+    """Single plays filed in two quarters: the same words at the same clock, or across the break.
+
+    Under another drive id it takes two plays that share their clocks. One alone is chance: the same
+    first down at 4:00 of two quarters (401551769), or the last play of a half and the first of the
+    next (401426343).
+    """
     twins = pairs.filter(
         ~pl.col("same_period")
         & pl.col("clocked")
@@ -247,6 +253,8 @@ def _next_quarter_links(pairs: pl.DataFrame) -> list[_Link]:
         & ~pl.col("real")
         & (pl.col("same_clock") | (pl.col("gap") <= _NEAR))
     )
+    at_one_clock = pl.col("same_clock").sum().over("period", "period_b")
+    twins = twins.filter(pl.col("same_drive") | (pl.col("same_clock") & (at_one_clock >= 2)))
     by_quarters = defaultdict(list)
     for a, b, period, period_b in twins.select("i", "i_b", "period", "period_b").iter_rows():
         by_quarters[(period, period_b)].append((a, b))
@@ -349,6 +357,11 @@ class _Copies:
             points += self.rows[after]["time"] <= row["time"]
         return points
 
+    def worth(self, i: int, twin: int) -> tuple[bool, bool, int]:
+        """What makes row ``i`` the one to keep: a clock, the players' names, then its fit."""
+        row = self.rows[i]
+        return (not row["blank"], row["named"], self.fit(i, twin))
+
     def mark_real_repeats(self, pairs: pl.DataFrame) -> pl.DataFrame:
         """The pairs with ``real``: whether the two are plays of their own (:meth:`both_real`)."""
         real = [
@@ -445,7 +458,7 @@ class _Copies:
         for a, b in singles.select("i", "i_b").iter_rows():
             if a in self.witness or b in self.witness:
                 continue
-            better_a = (self.rows[a]["named"], self.fit(a, b)) > (self.rows[b]["named"], self.fit(b, a))
+            better_a = self.worth(a, b) > self.worth(b, a)
             loser, winner = (b, a) if better_a else (a, b)
             self.drop(loser, winner)
             gone = self.rows[loser if loser in self.witness else winner]
