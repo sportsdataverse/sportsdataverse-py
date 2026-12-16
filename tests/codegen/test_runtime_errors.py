@@ -157,6 +157,11 @@ def test_statcast_query_names_cover_real_leaderboard_paths():
     spec = Path(__file__).resolve().parents[2] / "tools" / "codegen" / "endpoints" / "mlb_statcast.yaml"
     paths = {e["path"] for e in yaml.safe_load(spec.read_text(encoding="utf-8"))["endpoints"]}
     assert set(_QUERY_NAMES) <= paths
+    renamed = {ours: {p for p, names in _QUERY_NAMES.items() if ours in names} for ours in ("year", "type")}
+    assert (len(renamed["year"]), len(renamed["type"])) == (15, 3)
+    assert {n for names in _QUERY_NAMES.values() for n in names.get("year", ())} == {
+        *("season", "season[]", "season_start", "season_end", "seasonStart", "seasonEnd")
+    }
 
 
 @pytest.mark.parametrize(

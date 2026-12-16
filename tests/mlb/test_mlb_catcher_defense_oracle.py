@@ -75,5 +75,10 @@ def test_leaderboard_fixtures_hold_the_2024_season():
         years = [c for c in ("year", "start_year", "end_year") if c in df.columns]
         stated[path.stem] = {y for c in years for y in df[c].drop_nulls().to_list()}
     assert len(stated) == 10
+    # the framing board states no season: 2024 had these 58 catchers, Savant's partial 2026 answer had 60
+    framing = pl.read_parquet(f"{FIXTURE_DIR}/lb_catcher_framing_2024.parquet")
+    throwing = pl.read_parquet(f"{FIXTURE_DIR}/lb_catcher_throwing_2024.parquet")
+    assert framing.height == 58
+    assert framing["id"].cast(pl.Int64).is_in(throwing["player_id"].cast(pl.Int64).to_list()).sum() >= 55
     assert stated["lb_catcher_blocking_2024"] == stated["lb_baserunning_rv_2024"] == {2024}
     assert all(years <= {2024} for years in stated.values()), stated
