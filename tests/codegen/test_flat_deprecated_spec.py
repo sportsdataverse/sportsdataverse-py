@@ -38,8 +38,23 @@ def test_a_valid_block_loads(tmp_path):
         ({"replacment": "new", "note": "typo"}, False, "deprecated takes only replacement / note"),
         ({"replacement": "nope"}, False, "deprecated replacement 'nope' is no endpoint"),
         ({"replacement": "new"}, True, "deprecated replacement 'new' is deprecated too"),
+        # an empty block would load as "not deprecated": the wrapper would ship with no warning
+        ({}, False, "deprecated needs a note or a replacement"),
+        ({"note": ""}, False, "deprecated needs a note or a replacement"),
+        ({"replacement": " "}, False, "deprecated needs a note or a replacement"),
+        (None, False, "deprecated must map replacement / note to text"),  # a bare ``deprecated:``
+        ({"note": 42}, False, "deprecated must map replacement / note to text"),
     ],
-    ids=["misspelled-key", "unknown-replacement", "dead-replacement"],
+    ids=[
+        "misspelled-key",
+        "unknown-replacement",
+        "dead-replacement",
+        "empty",
+        "blank-note",
+        "blank-replacement",
+        "bare",
+        "note-not-text",
+    ],
 )
 def test_a_bad_block_is_refused(tmp_path, deprecated, also_dead, message):
     with pytest.raises(spec.SpecError, match=message):

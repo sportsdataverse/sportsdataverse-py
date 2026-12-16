@@ -288,8 +288,15 @@ def test_stat_player_reads_the_bilingual_layout():
 
 
 def test_player_hero_page_matches_the_old_layout_on_every_completed_season():
-    """Parity on real captures: the late-2026 "player hero" page (2026-12-15) gives the same record as the old page
-    (captured 2026-10) for every season both carry; only the season in progress and the career row moved on."""
+    """Parity on real captures of two players: the late-2026 "player hero" page (2026-12-15) gives the old page's
+    (captured 2026-10) profile and every season it had completed. Two things moved on: player 1JbPozLB's season in
+    progress with his career row, and the names the site prints for player 1P42uoZg's club (Chinese and English)."""
+    renamed = {
+        "1P42uoZg": {
+            "team_zh": ("洋基工程", "洋基工程方舟"),
+            "team_en": ("Yankey Ark Professional Basketball Team", "Yankey Ark"),
+        }
+    }
     for pid, done in (
         ("1JbPozLB", {"2020-21", "2021-22", "2022-23", "2023-24", "2024-25", "2025-26"}),
         ("1P42uoZg", None),
@@ -297,12 +304,11 @@ def test_player_hero_page_matches_the_old_layout_on_every_completed_season():
         new = P.record_for("player", _html(f"player_{pid}_hero.html"), pid=pid)
         old = P.record_for("player", _html(f"player_{pid}.html"), pid=pid)
         assert list(new) == list(old)
-        same = ("player_page_id", "member_id", "name_zh", "name_en", "jersey", "position", "nickname", "tenure")
-        assert {k: new[k] for k in same} == {k: old[k] for k in same}
-        assert {k: new[k] for k in ("height_cm", "weight_kg", "birthplace_zh", "status_zh", "education")} == {
-            k: old[k] for k in ("height_cm", "weight_kg", "birthplace_zh", "status_zh", "education")
-        }
-        for table in ("season_totals", "season_averages", "easl_season_totals", "easl_season_averages"):
+        tables = ("season_totals", "season_averages", "easl_season_totals", "easl_season_averages")
+        # every other field, birthday included: only the club's two names differ
+        assert {k: (old[k], new[k]) for k in new if k not in tables and new[k] != old[k]} == renamed.get(pid, {})
+        assert new["birthday"] and new["birthday"] == old["birthday"]
+        for table in tables:
             o = {r["season"]: r for r in old[table]}
             n = {r["season"]: r for r in new[table]}
             keep = done if done is not None else set(o)
@@ -318,6 +324,78 @@ def test_player_hero_page_matches_the_old_layout_on_every_completed_season():
     )
     single = P.record_for("player", _html("player_1P42uoZg_hero.html"), pid="1P42uoZg")
     assert single["nickname"] is None and single["easl_season_totals"] == []  # no nickname chip, no EASL table
+
+
+def _edit(html: str, pattern: str, new: str = "", count: int = 1) -> str:
+    """A real capture with one node cut or changed in memory; the pattern must be there."""
+    out, n = re.subn(pattern, lambda _m: new, html, count=count, flags=re.S)
+    assert n, pattern
+    return out
+
+
+@pytest.mark.parametrize(
+    ("key", "node"),
+    [
+        ("tenure", r'<p class="player-hero-tenure">.*?</p>'),
+        ("position", r'<span class="player-hero-pos">.*?</span>'),
+    ],
+)
+def test_hero_page_without_the_tenure_line_or_position_tag_reads_null(key, node):
+    full = P.record_for("player", _html("player_1P42uoZg_hero.html"), pid="1P42uoZg")
+    rec = P.record_for("player", _edit(_html("player_1P42uoZg_hero.html"), node), pid="1P42uoZg")
+    assert full[key] is not None and rec == {**full, key: None}
+    assert P.parse_pleague_player(rec)[key].to_list() == [None]
+    assert P.parse_pleague_player_seasons(rec).equals(P.parse_pleague_player_seasons(full))
+
+
+@pytest.mark.parametrize("attr", ["data-total", "data-avg"])
+@pytest.mark.parametrize(
+    ("kind", "name", "want", "cell"),
+    [
+        ("player", "player_1P42uoZg_hero.html", {"pid": "1P42uoZg"}, "stat-core stat-group"),
+        ("stat_player", "stat_player_2024-25_2.html", {"season": "2024-25", "stage_sn": 2}, None),
+        ("stat_player", "stat_player_2022-23_2.html", {"season": "2022-23", "stage_sn": 2}, None),
+    ],
+)
+def test_a_stat_cell_without_its_data_attribute_is_drift_and_a_blank_one_is_null(kind, name, want, cell, attr):
+    html = _html(name)
+    one = rf' {attr}="[^"]*"'
+    with pytest.raises(P._NotParsed, match=f"layout drift: the .* cell has no {attr}"):
+        P.record_for(kind, _edit(html, one, count=0), **want)
+    if cell:
+        points = rf'(?<=<td class="{cell}" data-avg="14.8" data-total=)"193"'
+        points = points if attr == "data-total" else rf'(?<=<td class="{cell}" data-avg=)"14.8"'
+        table = {"data-total": "season_totals", "data-avg": "season_averages"}[attr]
+        for blank in ('""', '"-"'):
+            assert P.record_for(kind, _edit(html, points, blank), **want)[table][0]["points"] is None
+
+
+@pytest.mark.parametrize("text", ["loading...", "anything else"])
+def test_a_one_cell_career_row_is_refused_not_read_as_no_seasons(text):
+    """ "loading..." is what the site's game-log tables hold before their script runs; no capture shows a no-data row."""
+    row = f'<tr><td colspan="22" class="text-center">{text}</td></tr>'
+    html = _html("player_1P42uoZg_hero.html")
+    for page in (_edit(html, "<tbody>", "<tbody>" + row), _edit(html, "<tbody>.*?</tbody>", f"<tbody>{row}</tbody>")):
+        with pytest.raises(P._NotParsed, match=f"layout drift: player career row '{re.escape(text)}'"):
+            P.record_for("player", page, pid="1P42uoZg")
+
+
+def test_hero_page_identity_is_checked_with_and_without_season_rows():
+    html = _html("player_1P42uoZg_hero.html")
+    rid = r"<script>window\.playerStatPage=.*?</script>"
+    no_rows = _edit(html, "<tbody>.*?</tbody>", "<tbody></tbody>")
+    rec = P.record_for("player", no_rows, pid="1P42uoZg")  # the page's own record id is the echo
+    assert rec["player_page_id"] == "1P42uoZg" and rec["season_totals"] == rec["season_averages"] == []
+    assert P.record_for("player", _edit(html, rid), pid="1P42uoZg")["season_totals"]  # the season links are the echo
+    for page, pid in (
+        (html, "ZZZZZZZZ"),
+        (no_rows, "ZZZZZZZZ"),
+        (_edit(no_rows, rid), "1P42uoZg"),  # nothing names the player: refused, not trusted
+        (_edit(html, '"rid":"1P42uoZg"', '"rid":"1JbPozLB"'), "1P42uoZg"),  # the two echoes disagree
+        (_edit(html, r'<a class="bs-season-link".*?</a>', "career"), "1P42uoZg"),  # rows, and no season link
+    ):
+        with pytest.raises(P._NotParsed):
+            P.record_for("player", page, pid=pid)
 
 
 def test_html_records_equal_the_refs_captures():

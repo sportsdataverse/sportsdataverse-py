@@ -40,6 +40,7 @@ __all__ = [
 ]
 
 _SPORT = "mlb"
+_ODDS_COLUMNS = ("game_id", "team", "run_line", "to_win", "total")
 
 
 @overload
@@ -83,7 +84,7 @@ def fox_mlb_odds(
             df = fox_mlb_odds("...")
     """
     raw = fox_get(f"{_SPORT}/event/{game_id}/odds", **kwargs)
-    return frame(parse_odds(raw, game_id), return_as_pandas) if return_parsed else raw
+    return frame(parse_odds(raw, game_id), return_as_pandas, _ODDS_COLUMNS) if return_parsed else raw
 
 
 @overload

@@ -490,11 +490,12 @@ def _docstring(raw: object, where: str, *, scoped_notes: bool) -> Dict[str, obje
 
     A note is a string or, in an ESPN family, ``{text, sports: [<sport>, ...]}``: one sport's caveat
     stays out of the other sports' docstrings (generate.py checks the sports against leagues.yaml).
-    A flat family has no sports, so it takes strings only. ``summary_lead`` is the generator's own
-    key (the lead of a deprecated wrapper's summary) and is refused in the YAML."""
+    A flat family has no sports, so it takes strings only. ``summary_lead`` (the lead of a deprecated
+    wrapper's summary) and ``_family_opted_in`` are the generator's own keys, refused in the YAML."""
     doc = dict(raw or {})
-    if "summary_lead" in doc:
-        raise SpecError(f"{where}: docstring.summary_lead is set by the generator, not the YAML")
+    for key in ("summary_lead", "_family_opted_in"):
+        if key in doc:
+            raise SpecError(f"{where}: docstring.{key} is set by the generator, not the YAML")
     for note in doc.get("notes") or []:
         if isinstance(note, str):
             continue
@@ -509,6 +510,19 @@ def _docstring(raw: object, where: str, *, scoped_notes: bool) -> Dict[str, obje
         )
         raise SpecError(f"{where}: a docstring note must be {shape}: {note!r}")
     return doc
+
+
+def _deprecated(e: dict, where: str) -> Dict[str, str]:
+    """An endpoint's ``deprecated:`` block. An empty one would load as "not deprecated", so a block that
+    is there must say something: a non-blank note, a replacement, or both."""
+    if "deprecated" not in e:
+        return {}
+    raw = e["deprecated"]
+    if not isinstance(raw, dict) or not all(isinstance(v, str) for v in raw.values()):
+        raise SpecError(f"{where}: deprecated must map replacement / note to text, got {raw!r}")
+    if not any(str(raw.get(k, "")).strip() for k in ("note", "replacement")):
+        raise SpecError(f"{where}: deprecated needs a note or a replacement, got {raw!r}")
+    return dict(raw)
 
 
 def _related(raw: object, where: str) -> Dict[str, str]:
@@ -595,7 +609,7 @@ def _parse_endpoint(e: dict, registry: Dict[str, Param], path: Path, *, scoped_n
         docstring=_docstring(e.get("docstring"), f"{path.name} {e.get('short')}", scoped_notes=scoped_notes),
         league_example_args={k: dict(v or {}) for k, v in (e.get("league_example_args") or {}).items()},
         league_defaults={k: dict(v or {}) for k, v in (e.get("league_defaults") or {}).items()},
-        deprecated=dict(e.get("deprecated") or {}),
+        deprecated=_deprecated(e, f"{path.name} {e.get('short')}"),
         related=_related(e.get("related"), f"{path.name} {e.get('short')}"),
         method=str(e.get("method") or "get").lower(),
         body=body,

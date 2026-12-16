@@ -873,6 +873,13 @@ def _standings_record(html: str, season: str) -> Dict[str, Any]:
     }
 
 
+def _data(td: _Node, attr: str, what: str) -> Optional[str]:
+    """A stat cell's ``data-total`` / ``data-avg``. A blank or a dash is the site's null; no attribute is drift."""
+    if attr not in td.attrs:
+        raise _NotParsed(f"layout drift: the {what} cell has no {attr}")
+    return td.attrs[attr]
+
+
 # --------------------------------------------------------------------------------------- player season table
 _STAT_HEADER = [
     "球員",
@@ -992,10 +999,11 @@ def _stat_player_record(html: str, season: str, stage_sn: int) -> Dict[str, Any]
         rec: Dict[str, Any] = {"name_zh": a.text(), "player_page_id": pid.group(1)}
         for key in _STAT_KEYS:  # the record keeps the original column order on either layout
             td = by_key[key]
-            avg, tot = td.attrs.get("data-avg"), td.attrs.get("data-total")
             if key in ("jersey", "team_zh"):
                 rec[key] = td.text()
-            elif key in _SINGLE:  # a count of games or a percentage: avg and total are the same cell
+                continue
+            avg, tot = _data(td, "data-avg", key), _data(td, "data-total", key)
+            if key in _SINGLE:  # a count of games or a percentage: avg and total are the same cell
                 rec[key] = _int_text(avg) if key == "games" else _num_text(avg)
                 if avg != tot:
                     raise _NotParsed(f"layout drift: {key} avg {avg!r} != total {tot!r}")
@@ -1080,6 +1088,7 @@ _CAREER_KEYS_BOARD += ["fg2_pct", None, "fg3_made", "fg3_att", "fg3_pct", None, 
 _CAREER_KEYS_BOARD += ["reb", "ast", "stl", "blk", "tov", "pf"]
 _BIO_BOARD = {"身高": "height", "體重": "weight", "生日": "birthday", "出生地": "birthplace", "身份": "status_zh"}
 _BIO_BOARD["綽號"] = "nickname"
+_PAGE_RID = re.compile(r'playerStatPage\s*=\s*\{"rid":"([A-Za-z0-9]+)"')
 
 
 def _career_rows_board(table: Optional[_Node], pid: str, attr: str) -> List[Dict[str, Any]]:
@@ -1092,10 +1101,10 @@ def _career_rows_board(table: Optional[_Node], pid: str, attr: str) -> List[Dict
     out = []
     for tr in _need(table.find("tbody"), "tbody").findall("tr"):
         tds = tr.kids("td")
-        if len(tds) <= 1:  # the "no data" / "loading" placeholder row
-            continue
+        # A one-cell row is refused too: the only one ever captured is "loading..." (the page's game-log tables), and
+        # skipping it would read an unfinished page as a player with no seasons.
         if len(tds) != len(_CAREER_KEYS_BOARD):
-            raise _NotParsed("layout drift: player career row")
+            raise _NotParsed(f"layout drift: player career row {tr.text()[:80]!r}")
         a = tds[0].find("a")
         if a is None:  # the closing career row carries no season link
             season = tds[0].text().strip()
@@ -1107,7 +1116,7 @@ def _career_rows_board(table: Optional[_Node], pid: str, attr: str) -> List[Dict
                 raise _NotParsed("layout drift: season link")
             _check("player page id", lm.group(1), pid)
             season = lm.group(2)
-        c = {k: td.attrs.get(attr) for k, td in zip(_CAREER_KEYS_BOARD, tds) if k and k != "season"}
+        c = {k: _data(td, attr, f"player {k}") for k, td in zip(_CAREER_KEYS_BOARD, tds) if k and k != "season"}
         row: Dict[str, Any] = {"season": season, "games": _int_text(c["games"]), "minutes": c["minutes"]}
         for k in ("points", "reb", "ast", "stl", "blk", "tov", "pf"):
             row[k] = _num_text(c[k])
@@ -1134,21 +1143,31 @@ def _player_record_board(root: _Node, html: str, pid: str) -> Dict[str, Any]:
         label = k.text().rpartition("/")[2].strip()
         if label in _BIO_BOARD:
             bio[_BIO_BOARD[label]] = v.text().strip() or None
-    tenure_p = _need(sec.find("p", "player-hero-tenure"), "tenure")
-    tenure_label = tenure_p.find("span")
-    tenure = tenure_p.text().replace(tenure_label.text() if tenure_label is not None else "", "", 1).strip()
+    # The tenure line and the position tag look optional in the site's template: a missing one reads as null.
+    pos, tenure_p = sec.find("span", "player-hero-pos"), sec.find("p", "player-hero-tenure")
+    tenure_label = tenure_p.find("span") if tenure_p is not None else None
+    tenure = tenure_p.text() if tenure_p is not None else ""
+    tenure = tenure.replace(tenure_label.text() if tenure_label is not None else "", "", 1).strip()
     if set(_BIO_BOARD.values()) - set(bio) - {"nickname"}:  # the hero page drops the nickname chip when it is empty
         raise _NotParsed(f"layout drift: bio fields {sorted(bio)}")
     bio.setdefault("nickname", None)
     exp = sec.find("div", id="player_experience")
     bio_box = exp.find("div", "player-hero-bio") if exp is not None else None
     edu = [s.text() for s in bio_box.findall("span")] if bio_box is not None else []
-    links = {m.group(1) for m in _SEASON_LINK.finditer(html)}
-    if links - {pid}:
-        raise _NotParsed(f"out of scope: season links name {sorted(links)}, asked for {pid!r}")
     plg, easl = root.find("table", id="plg-career-table"), root.find("table", id="easl-career-table")
     if plg is None:
         raise _NotParsed("layout drift: no plg-career-table")
+    tables = {
+        "season_totals": _career_rows_board(plg, pid, "data-total"),
+        "season_averages": _career_rows_board(plg, pid, "data-avg"),
+        "easl_season_totals": _career_rows_board(easl, pid, "data-total"),
+        "easl_season_averages": _career_rows_board(easl, pid, "data-avg"),
+    }
+    # Whose page it is: the season links, plus the page's own record id, the only echo when there are no season rows.
+    links = {m.group(1) for m in _SEASON_LINK.finditer(html)}
+    ids = links | set(_PAGE_RID.findall(html))
+    if ids != {pid} or (any(tables.values()) and not links):
+        raise _NotParsed(f"out of scope: the page names player ids {sorted(ids)}, asked for {pid!r}")
     return {
         "player_page_id": pid,
         "member_id": int(track.group(1)),
@@ -1157,7 +1176,7 @@ def _player_record_board(root: _Node, html: str, pid: str) -> Dict[str, Any]:
         "team_zh": _need(sec.find("span", "player-hero-team"), "team").text(),
         "team_en": _need(sec.find("span", "player-hero-team-en"), "team English name").text(),
         "jersey": _need(sec.find("span", "player-hero-no"), "jersey").text().lstrip("#"),
-        "position": _need(sec.find("span", "player-hero-pos"), "position").text(),
+        "position": (pos.text() or None) if pos is not None else None,
         "nickname": bio["nickname"],
         "tenure": tenure or None,
         "height_cm": _num_text((bio["height"] or "").replace("cm", "")),
@@ -1166,10 +1185,7 @@ def _player_record_board(root: _Node, html: str, pid: str) -> Dict[str, Any]:
         "birthplace_zh": bio["birthplace"],
         "status_zh": bio["status_zh"],
         "education": [e for e in edu if e],
-        "season_totals": _career_rows_board(plg, pid, "data-total"),
-        "season_averages": _career_rows_board(plg, pid, "data-avg"),
-        "easl_season_totals": _career_rows_board(easl, pid, "data-total"),
-        "easl_season_averages": _career_rows_board(easl, pid, "data-avg"),
+        **tables,
     }
 
 

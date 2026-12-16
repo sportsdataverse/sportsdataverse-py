@@ -20,7 +20,7 @@ import os
 import re
 import warnings
 from collections.abc import Mapping
-from typing import TYPE_CHECKING, Any, Dict, List, Optional, Union
+from typing import TYPE_CHECKING, Any, Dict, List, Optional, Sequence, Union
 
 import polars as pl
 
@@ -53,12 +53,20 @@ def fox_get(path: str, params: Optional[dict] = None, **kwargs: Any) -> Dict[str
     return _get(f"{API}/{path}", params=merged, headers=_HEADERS, **kwargs)
 
 
-def frame(rows: List[Dict[str, Any]], return_as_pandas: bool) -> Union[pl.DataFrame, "pd.DataFrame"]:
+#: The documented columns of a ``fox_<sport>_odds`` frame (hockey and baseball name the line column differently).
+ODDS_COLUMNS = ("game_id", "team", "spread", "to_win", "total")
+
+
+def frame(
+    rows: List[Dict[str, Any]], return_as_pandas: bool, columns: Optional[Sequence[str]] = None
+) -> Union[pl.DataFrame, "pd.DataFrame"]:
     """Materialize parsed rows as a polars (default) or pandas DataFrame.
 
     Args:
         rows: Flattened row dicts produced by a ``parse_*`` function.
         return_as_pandas: If ``True`` return a pandas DataFrame; else polars.
+        columns: The documented columns, all text, that a zero-row frame carries
+            (without them it has no columns at all). Ignored when there are rows.
 
     Returns:
         A ``polars.DataFrame`` (default) or ``pandas.DataFrame``. Dtypes are
@@ -74,8 +82,10 @@ def frame(rows: List[Dict[str, Any]], return_as_pandas: bool) -> Union[pl.DataFr
     if return_as_pandas:
         import pandas as pd
 
-        pdf = pd.DataFrame(rows)
+        pdf = pd.DataFrame(rows, columns=list(columns) if columns and not rows else None)
         return pdf.astype({"rank_change": "Int64"}) if "rank_change" in pdf.columns else pdf
+    if columns and not rows:
+        return pl.DataFrame(schema={c: pl.Utf8 for c in columns})
     return pl.DataFrame(rows, infer_schema_length=None, schema_overrides={"rank_change": pl.Int64})
 
 
@@ -326,17 +336,31 @@ def parse_league_leaders(raw: Dict) -> List[Dict]:
     return rows
 
 
+def _odds_table(odds: Any) -> Optional[Dict]:
+    """``odds`` when it is a table, with its malformed rows dropped and its malformed cells empty; else None."""
+    if not isinstance(odds, Mapping) or not odds:
+        return None
+    rows = odds.get("rows")
+    out = []
+    for r in rows if isinstance(rows, list) else []:
+        if isinstance(r, Mapping):
+            values = r.get("values")
+            cells = [v if isinstance(v, Mapping) else {} for v in (values if isinstance(values, list) else [])]
+            out.append({**r, "values": cells})
+    return {**odds, "rows": out}
+
+
 def six_pack_odds(raw: Any) -> Optional[Dict]:
     """The ``odds`` table of an event/{id}/odds reply, from either shape Fox sends.
 
     Football and MLB carry a top-level ``sixPack``; basketball and hockey (nba, wnba, cbk, wcbk,
     nhl, probed 2026-12-15) carry only ``sectionList[].modules[]`` with a ``type: "six-pack"``
-    module. Both hold the same ``columnHeaders`` / ``rows`` table.
+    module. Both hold the same ``columnHeaders`` / ``rows`` table, whose rows and cells are dicts here.
     """
     if not isinstance(raw, Mapping):
         return None
     six_pack = raw.get("sixPack")
-    odds = six_pack.get("odds") if isinstance(six_pack, Mapping) else None
+    odds = _odds_table(six_pack.get("odds")) if isinstance(six_pack, Mapping) else None
     if odds:
         return odds
     sections = raw.get("sectionList")
@@ -344,8 +368,9 @@ def six_pack_odds(raw: Any) -> Optional[Dict]:
         modules = sec.get("modules") if isinstance(sec, Mapping) else None
         for mod in modules if isinstance(modules, list) else []:
             model = mod.get("model") if isinstance(mod, Mapping) and mod.get("type") == "six-pack" else None
-            if isinstance(model, Mapping) and model.get("odds"):
-                return model["odds"]
+            odds = _odds_table(model.get("odds")) if isinstance(model, Mapping) else None
+            if odds:
+                return odds
     return None
 
 
