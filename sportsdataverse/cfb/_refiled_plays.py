@@ -88,12 +88,13 @@ def drop_refiled_plays(plays_df: pl.DataFrame) -> pl.DataFrame:
 
     Between two filings of one drive the first of these decides which stays:
 
-    1. its drive id is listed under the team that has the ball;
-    2. its drive id shares plays with the fewest others, then holds the least else. The live feed can
+    1. its plays have a start spot, which some filings lost (0);
+    2. its drive id is listed under the team that has the ball;
+    3. its drive id shares plays with the fewest others, then holds the least else. The live feed can
        run two drives together: 401636866 files a missed field goal and the next touchdown drive as
        drive 5, and the touchdown drive again as drive 8;
-    3. it fits its neighbors better (spot and clock);
-    4. it was filed later.
+    4. it fits its neighbors better (spot and clock);
+    5. it was filed later.
 
     A row that lost its players' names takes them from its copy. A re-filed drive's kickoffs, tries,
     timeouts and end-of-period rows go when the drive that stays has them too. A row with no twin
@@ -124,8 +125,8 @@ def drop_refiled_plays(plays_df: pl.DataFrame) -> pl.DataFrame:
     copies.drop_rest_of_drives()
     if not copies.witness:
         return plays_df
-    df = plays_df.with_row_index("_i").filter(~pl.col("_i").is_in(list(copies.witness)))
     moved = copies.rows_to_move()
+    df = plays_df.with_row_index("_i").filter(~pl.col("_i").is_in(list(copies.witness)))
     if moved:
         drive = plays_df.select(pl.col("^drive\\..*$"))
         df = df.with_columns(drive[[moved.get(i, i) for i in df["_i"].to_list()]].get_columns())
@@ -153,7 +154,7 @@ def _working_frame(plays_df: pl.DataFrame) -> pl.DataFrame:
     # spots say nothing there: 93-100% of their gains start and end at one spot, 0-20% elsewhere
     gained = (pl.col("gain") != 0) & (pl.col("spot") != 0) & pl.col("end_spot").is_not_null()
     unmoved = gained & (pl.col("spot") == pl.col("end_spot"))
-    df = df.with_columns(blank=edge & (pl.len().over("period", "clock") * 4 >= pl.len().over("period")))
+    df = df.with_columns(edge=edge, blank=edge & (pl.len().over("period", "clock") * 4 >= pl.len().over("period")))
     return df.with_columns(
         admin=pl.col("type").str.contains(_ADMIN) | pl.col("text").str.contains(r"(?i)^end of"),
         kick=pl.col("type").str.contains(_KICK) | pl.col("text").str.contains(_KICK_TEXT),
@@ -230,7 +231,12 @@ def _links(pairs: pl.DataFrame) -> list[_Link]:
     corrected = (pl.col("gap") <= _NEAR) & pl.col("kind").eq_missing(pl.col("kind_b")) & pl.col("no_flag")
     # the clocks agree: to the second in another quarter, else within 90 seconds of game time
     agrees = pl.col("clocked") & (pl.col("same_clock") | (pl.col("gap") <= _NEAR_RUN))
-    same_blank = pl.col("blank") & pl.col("blank_b") & pl.col("same_clock")
+    # at one clock, or one drive id in two quarters: 400944842 files overtime as 15:00 of the fourth
+    # quarter and as 0:00 of the fifth
+    same_blank = ~pl.col("real") & (
+        (pl.col("same_period") & pl.col("blank") & pl.col("blank_b") & pl.col("same_clock"))
+        | (other_quarter & pl.col("edge") & pl.col("edge_b") & pl.col("same_drive"))
+    )
     found = (
         pairs.group_by("first", "second", maintain_order=True)
         .agg(
@@ -239,7 +245,7 @@ def _links(pairs: pl.DataFrame) -> list[_Link]:
             agreed=(inside | clockless).first() | ((same_play & agrees).sum() * 2 >= same_play.sum()),
             agreed_exact=(pl.col("exact") & ~pl.col("real") & pl.col("same_period") & agrees).sum(),
             # overtime and clockless rows all read 15:00 or 0:00: two twins there need two spots
-            blank_spots=pl.col("at").filter(pl.col("exact") & pl.col("same_period") & same_blank).n_unique(),
+            blank_spots=pl.col("at").filter(pl.col("exact") & same_blank).n_unique(),
             kind=pl.when(other_quarter.first())
             .then(pl.lit("quarter"))
             .when(clockless.first())
@@ -312,7 +318,7 @@ def _one_to_one(twins: list[dict]) -> list[tuple[int, int, bool]]:
 
 def _later_quarter_is_wrong(rows: list[dict], links: list[_Link]) -> bool:
     """Whether the filings in the later of two quarters are the misplaced ones, for the whole game."""
-    quarter = [link for link in links if link.kind == "quarter"]
+    quarter = [link for link in links if link.kind == "quarter" and max(rows[i]["period"] for i in link.pairs[0]) <= 4]
     disputed = {i for link in quarter for pair in link.pairs for i in pair}
     misfit = {True: 0, False: 0}
     for link in quarter:
@@ -321,6 +327,12 @@ def _later_quarter_is_wrong(rows: list[dict], links: list[_Link]) -> bool:
             later = block[0]["period"] > rows[link.pairs[0][1 - side]]["period"]
             misfit[later] += _misfit(rows, block, disputed)
     return misfit[True] > misfit[False]
+
+
+def _wrong_quarter(row: dict, twin: dict, late_filing_wrong: bool) -> int:
+    """The quarter two filings of one play leave: overtime filed in the fourth too is overtime."""
+    early, late = sorted((row["period"], twin["period"]))
+    return late if late_filing_wrong and late <= 4 else early
 
 
 def _misfit(rows: list[dict], block: list[dict], disputed: set[int]) -> int:
@@ -378,8 +390,8 @@ class _Copies:
         before = i - 2 if i - 1 == twin else i - 1
         if before < 0:
             return False
-        prev = self.rows[before]
-        return (prev["spot"] if prev["admin"] else prev["end_spot"]) == self.rows[i]["spot"]
+        prev, spot = self.rows[before], self.rows[i]["spot"]
+        return bool(spot) and (prev["spot"] if prev["admin"] else prev["end_spot"]) == spot
 
     def fit(self, i: int, twin: int) -> int:
         """How well row ``i`` follows from the row before it and leads to the row after it, 0 to 4.
@@ -394,14 +406,14 @@ class _Copies:
         points = int(self.follows(i, twin))
         points += before >= 0 and self.rows[before]["time"] >= row["time"]
         if after < len(self.rows):
-            points += self.rows[after]["spot"] == row["end_spot"]
+            points += bool(row["end_spot"]) and self.rows[after]["spot"] == row["end_spot"]
             points += self.rows[after]["time"] <= row["time"]
         return points
 
-    def worth(self, i: int, twin: int) -> tuple[bool, bool, int]:
-        """What makes row ``i`` the one to keep: a clock, the players' names, then its fit."""
+    def worth(self, i: int, twin: int) -> tuple[int, ...]:
+        """What makes row ``i`` the one to keep: a clock, a spot, the players' names, its fit, its own drive."""
         row = self.rows[i]
-        return (not row["blank"], row["named"], self.fit(i, twin))
+        return (not row["blank"], bool(row["spot"]), row["named"], self.fit(i, twin), row["own_drive"])
 
     def mark_real_repeats(self, pairs: pl.DataFrame) -> pl.DataFrame:
         """The pairs with ``real``: whether the two are plays of their own (:meth:`both_real`)."""
@@ -446,10 +458,11 @@ class _Copies:
         if link.kind == "clockless":
             drop_first = first["blank"]
         elif link.kind == "quarter":
-            drop_first = (first["period"] > second["period"]) == late_filing_wrong
+            drop_first = first["period"] == _wrong_quarter(first, second, late_filing_wrong)
         else:
             sides = [
                 (
+                    sum(bool(self.rows[p[s]]["spot"]) for p in link.pairs),
                     sum(self.rows[p[s]]["own_drive"] for p in link.pairs),
                     -len(self.partners[side["drive"]]),
                     len(link.pairs) / max(self.snaps[side["drive"]], 1),
@@ -485,8 +498,9 @@ class _Copies:
                 if row["period"] == wrong and (row["kick"] or row["admin"]) and _event(row, whole) in events:
                     shared.append((row["i"], events[_event(row, whole)]))
         for a, b in shared:
-            first, second = sorted((self.rows[a], self.rows[b]), key=lambda r: r["period"])
-            gone, stays = (second, first) if late_filing_wrong else (first, second)
+            gone, stays = self.rows[a], self.rows[b]
+            if gone["period"] != _wrong_quarter(gone, stays, late_filing_wrong):
+                gone, stays = stays, gone
             if self.quarters.get((gone["period"], stays["period"])) is None or gone["i"] in self.witness:
                 continue
             if gone["kick"] or gone["admin"] or self.quarters[(gone["period"], stays["period"])]:
@@ -509,14 +523,19 @@ class _Copies:
         across = ~pl.col("same_drive") & near & pl.col("clocked") & (pl.col("exact") | (refiled_game & like_play))
         singles = pairs.filter(pl.col("fixed") & ~pl.col("real") & pl.col("same_period") & (in_drive | across))
         singles = singles.sort("gap", "i")
-        for a, b in singles.select("i", "i_b").iter_rows():
-            if a in self.witness or b in self.witness:
-                continue
-            better_a = self.worth(a, b) > self.worth(b, a)
-            loser, winner = (b, a) if better_a else (a, b)
-            self.drop(loser, winner)
-            gone = self.rows[loser if loser in self.witness else winner]
-            self.drives.add((gone["drive"], gone["period"], gone["blank"], "drive", False))
+        groups = defaultdict(list)
+        for a, b, filing, filing_b in singles.select("i", "i_b", "filing", "filing_b").iter_rows():
+            if filing == filing_b:
+                groups[(a, b)].append((a, b))
+            else:
+                groups[tuple(sorted((filing, filing_b)))].append((a, b) if filing < filing_b else (b, a))
+        for twins in groups.values():
+            twins = [(a, b) for a, b in twins if a not in self.witness and b not in self.witness]
+            worth = [[sum(w) for w in zip(*(self.worth(t[s], t[1 - s]) for t in twins))] for s in (0, 1)]
+            for a, b in twins:
+                self.drop(*((b, a) if worth[0] > worth[1] else (a, b)))
+                gone = self.rows[a if a in self.witness else b]
+                self.drives.add((gone["drive"], gone["period"], gone["blank"], "drive", False))
 
     def drop_rest_of_drives(self) -> None:
         """Drop a re-filed drive's kicks, tries, timeouts and markers that the filing kept has too."""
@@ -561,12 +580,29 @@ class _Copies:
                 if not near:
                     continue
                 kept = self.rows[self.stays(min(near, key=lambda r: abs(r["i"] - row["i"]))["i"])]
-                if kept["drive"] != drive:
+                if kept["drive"] == drive:
+                    continue
+                twin = next((r["i"] for r in self.rows if snap and self._same_snap(row, r, kept)), None)
+                if twin is None:
                     moved[row["i"]] = kept["i"]
-        return moved
+                else:
+                    self.drop(row["i"], twin)
+        return {i: j for i, j in moved.items() if i not in self.witness}
+
+    def _same_snap(self, row: dict, other: dict, kept: dict) -> bool:
+        """Whether ``other`` is ``row``'s play, already in the drive of ``kept``."""
+        return (
+            other["i"] not in self.witness
+            and other["i"] != row["i"]
+            and (other["drive"], other["period"]) == (kept["drive"], kept["period"])
+            and other["text"] == row["text"]
+            and all(other[c] == row[c] for c in _STATE)
+        )
 
     def values_to_restore(self) -> list[tuple[int, dict]]:
-        """What a kept row takes from its copy: the words when only the copy names its players, the score.
+        """What a kept row takes from its copy: the players' names, a gain that fits its spots, the score.
+
+        401645342 keeps a run from the 75 to the 79 as a gain of 4; its copy has the loss.
 
         ESPN stamps a drive it files again with the score at filing time, so in 2005-07 the third
         quarter's own filing opens at the score it ended on (260020057: 7-31 from the kickoff, with
@@ -578,6 +614,8 @@ class _Copies:
             lost, kept = self.rows[i], self.rows[self.stays(i)]
             if lost["named"] and not kept["named"] and not kept["admin"] and lost["gain"] == kept["gain"]:
                 out.append((kept["i"], {"text": lost["text"]}))
+            elif _gain_fits(lost) and not _gain_fits(kept) and lost["end_spot"] == kept["end_spot"]:
+                out.append((kept["i"], {"text": lost["text"], "statYardage": lost["gain"]}))
         last, behind = (0, 0), False
         for row in self.rows:
             score = (row["home"], row["away"])
@@ -596,6 +634,13 @@ class _Copies:
                 out.append((row["i"], {"homeScore": score[0], "awayScore": score[1]}))
             last = score
         return out
+
+
+def _gain_fits(row: dict) -> bool:
+    """Whether a run, pass or sack gained what its two spots say."""
+    if row["kind"] not in ("rush", "pass", "sacked") or None in (row["gain"], row["spot"], row["end_spot"]):
+        return False
+    return bool(row["spot"]) and row["gain"] == row["spot"] - row["end_spot"]
 
 
 def _event(row: dict, whole: bool) -> tuple:

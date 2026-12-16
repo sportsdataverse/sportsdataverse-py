@@ -317,6 +317,7 @@ for the stuff flags and two broken end states (`tests/cfb/test_cfb_pbp_processor
 | 400869703 | 2016 | Minnesota Golden Gophers @ Wisconsin Badgers | 4 | trimmed | `summary_400869703_trimmed.json.gz` | re-filed plays, 2026-12-15, from `cfbfastR-cfb-raw` `f52206ed6f` |
 | 400869817 | 2016 | Nicholls Colonels @ South Alabama Jaguars | 5 | raw allowlist | `summary_400869817.json` | `c578431ac2` 2026-09-17 #517 |
 | 400876049 | 2016 | Middle Tennessee Blue Raiders @ Hawai'i Rainbow Warriors | 4 | trimmed | `summary_400876049_trimmed.json.gz` | `50d24c9978` 2026-09-26 #588 |
+| 400944842 | 2017 | Louisiana Monroe Warhawks @ Louisiana Ragin' Cajuns | 6 | trimmed | `summary_400944842_trimmed.json.gz` | re-filed plays, 2026-12-16, from `cfbfastR-cfb-raw` `f52206ed6f` |
 | 400953391 | 2017 | San Diego State Aztecs @ Army Black Knights | 4 | trimmed | `summary_400953391_trimmed.json.gz` | `c921519970` 2026-09-19 #554 |
 | 401012682 | 2018 | Oregon State Beavers @ Ohio State Buckeyes | 4 | raw allowlist | `summary_401012682.json` | `c578431ac2` 2026-09-17 #517 |
 | 401032062 | 2018 | Western Michigan Broncos @ BYU Cougars | 4 | raw allowlist | `summary_401032062.json` | `3173503f76` 2026-06-08 #92 |
@@ -329,11 +330,13 @@ for the stuff flags and two broken end states (`tests/cfb/test_cfb_pbp_processor
 | 401234617 | 2020 | Georgia Tech Yellow Jackets @ Boston College Eagles | 4 | trimmed | `summary_401234617_trimmed.json.gz` | `99484724be` 2026-10-01 #651 |
 | 401236002 | 2020 | TCU Horned Frogs @ Texas Longhorns | 4 | full summary | `summary_401236002.json` | `fd65da22d9` 2026-06-30 #148 |
 | 401282146 | 2021 | Alabama Crimson Tide @ Auburn Tigers | 8 | trimmed | `summary_401282146_trimmed.json.gz` | `ffa116cd09` 2026-09-26 #586 |
+| 401282183 | 2021 | Georgia Southern Eagles @ Florida Atlantic Owls | 4 | trimmed | `summary_401282183_trimmed.json.gz` | re-filed plays, 2026-12-16, from `cfbfastR-cfb-raw` `f52206ed6f` |
 | 401282184 | 2021 | SE Louisiana Lions @ Louisiana Tech Bulldogs | 4 | trimmed | `summary_401282184_trimmed.json.gz` | re-filed plays, 2026-12-15, from `cfbfastR-cfb-raw` `f52206ed6f` |
 | 401301042 | 2021 | East Carolina Pirates @ Memphis Tigers | 5 | raw allowlist | `summary_401301042.json` | `c578431ac2` 2026-09-17 #517 |
 | 401309542 | 2021 | Wagner Seahawks @ Buffalo Bulls | 4 | trimmed | `summary_401309542_trimmed.json.gz` | re-filed plays, 2026-12-15, from `cfbfastR-cfb-raw` `f52206ed6f` |
 | 401309611 | 2021 | Troy Trojans @ UL Monroe Warhawks | 4 | raw allowlist | `summary_401309611.json` | `c578431ac2` 2026-09-17 #517 |
 | 401309854 | 2021 | Arizona State Sun Devils @ BYU Cougars | 4 | raw allowlist | `summary_401309854.json` | `3173503f76` 2026-06-08 #92 |
+| 401309899 | 2021 | Arizona Wildcats @ Washington State Cougars | 4 | trimmed | `summary_401309899_trimmed.json.gz` | re-filed plays, 2026-12-16, from `cfbfastR-cfb-raw` `f52206ed6f` |
 | 401327913 | 2021 | Fordham Rams @ Nebraska Cornhuskers | 4 | trimmed | `summary_401327913_trimmed.json.gz` | re-filed plays, 2026-12-15, from `cfbfastR-cfb-raw` `f52206ed6f` |
 | 401403886 | 2022 | Ole Miss Rebels @ Georgia Tech Yellow Jackets | 4 | trimmed | `summary_401403886_trimmed.json.gz` | `99484724be` 2026-10-01 #651 |
 | 401411109 | 2022 | Florida State Seminoles @ Louisville Cardinals | 4 | trimmed | `summary_401411109_trimmed.json.gz` | `12ddb2ad28` 2026-09-22 #567 |
@@ -358,6 +361,7 @@ for the stuff flags and two broken end states (`tests/cfb/test_cfb_pbp_processor
 | 401643775 | 2024 | North Texas Mean Green @ South Alabama Jaguars | 4 | trimmed | `summary_401643775_trimmed.json.gz` | `a69a6d063e` 2026-09-30 #631 |
 | 401644749 | 2024 | Western Michigan Broncos @ Buffalo Bulls | 4 | full summary | `summary_401644749.json` | `825258e81b` 2026-08-29 |
 | 401645333 | 2024 | Charlotte 49ers @ Rice Owls | 4 | raw allowlist | `summary_401645333.json` | `14e1c8c10f` 2026-09-17 #526 |
+| 401645342 | 2024 | UAB Blazers @ Army Black Knights | 4 | trimmed | `summary_401645342_trimmed.json.gz` | re-filed plays, 2026-12-16, from `cfbfastR-cfb-raw` `f52206ed6f` |
 | 401677087 | 2024 | South Florida Bulls @ San José State Spartans | 9 | trimmed | `summary_401677087_trimmed.json.gz` | 2026-12-15, from `cfbfastR-cfb-raw` `af9c0c24cb` (ACC-0304: a second overtime ESPN files under period 5) |
 | 401677179 | 2024 | Indiana Hoosiers @ Notre Dame Fighting Irish | 4 | full summary | `summary_401677179.json` | `fd65da22d9` 2026-06-30 #148 |
 | 401677180 | 2024 | Pittsburgh Panthers @ Toledo Rockets | 10 | trimmed | `summary_401677180_trimmed.json.gz` | task 3.4 (g), 2026-10-18, from `cfbfastR-cfb-raw` `af9c0c24cb` |

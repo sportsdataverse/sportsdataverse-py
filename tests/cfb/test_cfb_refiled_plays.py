@@ -181,6 +181,44 @@ def test_a_play_only_the_dropped_filing_has_moves_to_the_drive_kept():
     assert drive.select(pl.col("^drive\\..*$").n_unique()).row(0) == (1,) * len(drive.select("^drive\\..*$").columns)
 
 
+def test_the_filing_with_spots_stays():
+    """401309899 (Arizona-Washington State 2021): drives filed again with the start spot lost (0)."""
+    plays = _plays_in(401309899)
+    kept = drop_refiled_plays(plays)
+    gone = plays.join(kept, on="id", how="anti").filter(pl.col("start.down") > 0)
+    assert gone.height >= 15
+    assert gone.filter(pl.col("start.yardsToEndzone") != 0).height <= 2
+
+
+def test_a_copy_left_in_the_dropped_filing_is_not_moved_next_to_its_twin():
+    """401282183 (Georgia Southern-Florida Atlantic 2021): Ford's loss of 2 on 3rd and 1 is one play."""
+    ford = pl.col("text").str.contains("Johnny Ford run for a loss of 2 yards") & (pl.col("start.down") == 3)
+    plays = _plays_in(401282183)
+    assert plays.filter(ford).height == 2
+    assert drop_refiled_plays(plays).filter(ford).height == 1
+
+
+def test_overtime_filed_in_the_fourth_quarter_too_stays_in_overtime():
+    """400944842 (Louisiana Monroe-Louisiana 2017): overtime at 15:00 of the fourth quarter and 0:00 of the fifth."""
+    plays = _plays_in(400944842)
+    run = pl.col("text").str.contains("Trey Ragas run for 3 yds") & (pl.col("start.distance") == 10)
+    late = run & (pl.col("drive.id") == "40094484228")
+    assert sorted(plays.filter(late)["period.number"]) == [4, 5]
+    assert drop_refiled_plays(plays).filter(late)["period.number"].to_list() == [5]
+    assert _error(drop_refiled_plays(plays), 400944842) <= 1 < _error(plays, 400944842)
+
+
+def test_the_gain_that_fits_the_spots_stays():
+    """401645342 (UAB-Army 2024): a run from the 75 back to the 79 is filed as 4 and as -4."""
+    spots = (pl.col("start.yardsToEndzone") == 75) & (pl.col("end.yardsToEndzone") == 79)
+    runs = (pl.col("type.text") == "Rush") & spots
+    plays = _plays_in(401645342)
+    assert sorted(plays.filter(runs)["statYardage"]) == [-4, 4]
+    kept = drop_refiled_plays(plays).filter(runs)
+    assert kept["statYardage"].to_list() == [-4]
+    assert "loss of 4" in kept["text"][0]
+
+
 def test_a_misfiled_quarter_keeps_its_own_period_and_the_running_score():
     """Florida's 24-7 lead opens the third quarter; the filing there carried the final 31-7 throughout."""
     kept = drop_refiled_plays(_plays_in(260020057))
