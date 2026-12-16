@@ -741,9 +741,10 @@ starts with does not drive it. `net_diff_lo` / `net_diff_hi` are the `ci` interv
 a bootstrap that resamples whole games (never rows) within the group; a replicate whose draw
 leaves no bin holding both choices is dropped, so the interval is conditional on the
 comparison existing. `"other"` stays out of the comparison, so `net_went` holds no possession
-that lost the ball before a shot, while `net_held` has those that lost it late. Counting early
-turnovers and foul trips as went lowers the pooled 2015-16 to 2025-26 `net_diff` from 0.52 to 0.42
-(WNBA 0.56 to 0.44; `tools/models/nba_two_for_one_early_ends.py`).
+that lost the ball before a shot, while `net_held` has those that lost it late. The pooled 2015-16
+to 2025-26 `net_diff` of 0.52 (WNBA 0.56) is 0.48 (0.51) with no-shot possessions out of both, and
+0.42 (0.44) with early turnovers and foul trips as went
+(`tools/models/nba_two_for_one_early_ends.py`).
 
 **Parameters**
 

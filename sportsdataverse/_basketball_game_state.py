@@ -37,7 +37,7 @@ and the hand-over clock), and adds :data:`GAME_STATE_SCHEMA`:
   :data:`~sportsdataverse.nba.nba_possession_flags.TWO_FOR_ONE_WINDOW` ``went`` when the first field-goal
   attempt leaves at least :data:`~sportsdataverse.nba.nba_possession_flags.TWO_FOR_ONE_GO_FLOOR` seconds,
   ``held`` when not and the possession ends with a shot clock or less left, ``other`` otherwise. College (a
-  30-second shot clock) reads null: its teams show no window where they hurry
+  30-second shot clock) reads null: the rule that set the NBA window gives none there
   (``tools/models/ncaa_two_for_one_window.py``).
 * ``is_transition`` (every row of the possession): it starts after a made field goal or free throw, a
   defensive rebound or a live-ball turnover (the possession engine's and pbpstats' ``OffMadeShot`` /

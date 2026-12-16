@@ -15408,3 +15408,89 @@
   expected: kill
   note: >-
     A key-format drift joins nothing; without the finding every column skips silently.
+
+# --- two-for-one-scripts: the 2-for-1 measurement scripts -------------------------------------------
+# Killers: tests/nba/test_nba_two_for_one_early_ends.py on the real 2023-24 NBA season.
+- id: two-for-one-relabel-early-ignored
+  group: two-for-one-scripts
+  finding: ACC-2026-0354
+  file: tools/models/nba_two_for_one_early_ends.py
+  snippet: |-
+    pl.when(pl.col("group").is_in(EARLY))
+                .then(pl.lit("went"))
+  mutant: |-
+    pl.when(pl.col("group").is_in(EARLY[:1]))
+                .then(pl.lit("went"))
+  test: tests/nba/test_nba_two_for_one_early_ends.py::test_relabel_moves_only_its_rows
+  expected: kill
+  note: Counting only the turnovers as went leaves the foul trips out of net_diff_early.
+
+- id: two-for-one-expected-full-last-second
+  group: two-for-one-scripts
+  finding: ACC-2026-0354
+  file: tools/models/nba_two_for_one_early_ends.py
+  snippet: 'part = np.where(used > spare, spare - second, 1.0)'
+  mutant: 'part = np.ones_like(spare)'
+  test: tests/nba/test_nba_two_for_one_early_ends.py::test_expected_counts_restate
+  expected: kill
+  note: A possession still going at the floor was exposed for part of that second, not all of it.
+
+- id: two-for-one-game-boot-unsorted
+  group: two-for-one-scripts
+  finding: ACC-2026-0354
+  file: tools/models/nba_two_for_one_early_ends.py
+  snippet: 'g = g.sort("game_id")  # the resamples draw games by position'
+  mutant: 'pass'
+  test: tests/nba/test_nba_two_for_one_early_ends.py::test_game_boot_does_not_depend_on_row_order
+  expected: kill
+  note: group_by returns games in no fixed order, so unsorted bounds changed on every run.
+
+- id: two-for-one-split-all-to-went
+  group: two-for-one-scripts
+  finding: ACC-2026-0354
+  file: tools/models/nba_two_for_one_early_ends.py
+  snippet: 'for i, p in ((0, go), (1, 1 - go))]'
+  mutant: 'for i, p in ((0, go), (1, 0 * go))]'
+  test: tests/nba/test_nba_two_for_one_early_ends.py::test_split_diff_restates
+  expected: kill
+  note: Held must take its share of the early ends too.
+
+- id: two-for-one-noise-move-oversampled
+  group: two-for-one-scripts
+  finding: ACC-2026-0354
+  file: tools/models/nba_two_for_one_early_ends.py
+  snippet: 'm = rng.multinomial(len(a), np.full(len(a), 1 / len(a)), reps)'
+  mutant: 'm = rng.multinomial(4 * len(a), np.full(len(a), 1 / len(a)), reps)'
+  test: tests/nba/test_nba_two_for_one_early_ends.py::test_noise_move_is_the_luck_in_a_rank
+  expected: kill
+  note: Drawing four seasons of games halves the luck the rule change is compared with.
+
+- id: two-for-one-natural-counts-shots-only
+  group: two-for-one-scripts
+  finding: ACC-2026-0354
+  file: tools/models/ncaa_two_for_one_window.py
+  snippet: 'pl.Series("natural", np.searchsorted(took, spare, side="right") / mid.height),'
+  mutant: 'pl.Series("natural", np.searchsorted(took, spare, side="right") / len(took)),'
+  test: tests/nba/test_nba_two_for_one_early_ends.py::test_natural_and_hurry_restate
+  expected: kill
+  note: An ordinary possession with no shot still counts as one that did not shoot early.
+
+- id: two-for-one-hurry-ignores-base
+  group: two-for-one-scripts
+  finding: ACC-2026-0354
+  file: tools/models/ncaa_two_for_one_window.py
+  snippet: 'w = with_natural(p, floor, base).filter('
+  mutant: 'w = with_natural(p, floor).filter('
+  test: tests/nba/test_nba_two_for_one_early_ends.py::test_natural_and_hurry_restate
+  expected: kill
+  note: hurry_near must read the nearer ordinary possessions, not the default ones.
+
+- id: two-for-one-team-hurry-unweighted-mean
+  group: two-for-one-scripts
+  finding: ACC-2026-0354
+  file: tools/models/ncaa_two_for_one_window.py
+  snippet: 'mean = (t["hurry"] * t["n"]).sum() / t["n"].sum()'
+  mutant: 'mean = t["hurry"].mean()'
+  test: tests/nba/test_nba_two_for_one_early_ends.py::test_team_hurry_uses_the_teams_own_pace
+  expected: kill
+  note: The league mean weighs teams by their window possessions.

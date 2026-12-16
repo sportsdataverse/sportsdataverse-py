@@ -18,23 +18,27 @@ at 2020, the first season both reset the clock to 20 after an offensive rebound,
 
 * ``ncaa_two_for_one_window.csv``, two curves in 1-second bins per regime, as in the NBA script:
   ``extra_by_first_shot`` and ``go_by_change`` (``rate``, the ``natural`` rate of an ordinary possession
-  with the same time, and ``excess`` = rate minus natural, the hurry).
+  with the same time, and ``excess`` = rate minus natural, the hurry; ``excess_near`` is the excess against
+  possessions starting 60-120 s before the period's end). With ``<pro_root>``, the NBA and WNBA too (quarters 1-3).
 * ``ncaa_two_for_one_summary.csv``, one row per league, regime and season (null: pooled): clock checks
   (``clock_null``, the share of rows with no readable clock; ``whole_tens``, the share of first shots at 10-109 s whose clock ends in 0, 0.10 when
   nothing is rounded), the ``floor`` (a season row gives that season's own; every ``hurry`` uses the
   regime's pooled one), and ``hurry`` with its 90% interval from 1,000 resamples of whole
   games: the excess pooled over the window the NBA's would scale to, ``(floor + 6, floor + 19]``.
   ``hurry_near`` uses possessions starting 60-120 s before the period's end as the ordinary ones.
+  ``window_lo`` / ``window_hi`` are the NBA rule's window on the pooled curve, null when there is none.
 
 * ``ncaa_two_for_one_teams.csv``, 2021-22 to 2025-26: each team's ``hurry`` against its own ordinary
   possessions (so a fast team does not count as hurrying), with ``z``, its distance from the league mean in
   binomial standard errors. Teams with at least ``TEAM_MIN`` window possessions over the five seasons.
 
-Result: the clocks are good enough and the floor is there (36 s for the men's 30-second clock, 34-35 for the
-women's, 41 for the men's 35; the 20-second reset did not move it), but the window rule finds nothing: no
-1-second bin reaches ``EXCESS_MIN`` in any regime, where the NBA's peaks above 0.25. The men's hurry is small and
-growing (about 0 in 2015-16 to 2018-19, 0.03 in 2025-26), and a handful of men's teams do hurry. So the library
-has no college flag: nearly every early shot it called ``went`` would be an ordinary early shot.
+Result: the NBA rule does not transfer to college. The clocks are good enough and the floor is there (36 s for the
+men's 30-second clock, 34-35 for the women's, 41 for the men's 35; the 20-second reset did not move it), but no
+1-second bin of any regime reaches ``EXCESS_MIN``, where the NBA's peaks above 0.25, so the rule gives no window and
+the library has no college flag. That is not "college teams never do it": against the nearer baseline the men's
+hurry since 2019-20 is 0.039 and scattered seconds pass 0.05 (``excess_near``), it is growing, and two men's teams
+(St. Thomas, Bellarmine) stand out after correcting for 357 teams. Nor is the rule a clean line between leagues:
+on its own data the WNBA, which uses the NBA's window, gets only (41, 42], so its flag rests on weaker evidence.
 """
 
 from __future__ import annotations
@@ -154,8 +158,9 @@ def with_natural(p: pl.DataFrame, floor: float, base: tuple[float, float] = MID)
 def go_curve(p: pl.DataFrame, floor: float) -> pl.DataFrame:
     return (
         with_natural(p, floor)
+        .with_columns(with_natural(p, floor, NEAR)["excess"].alias("excess_near"))
         .group_by(pl.col("change_clock").ceil().alias("bin"))
-        .agg(pl.len().alias("n"), pl.col("go").mean().alias("rate"), pl.col("natural", "excess").mean())
+        .agg(pl.len().alias("n"), pl.col("go").mean().alias("rate"), pl.col("natural", "excess", "excess_near").mean())
         .sort("bin")
     )
 
@@ -222,6 +227,11 @@ def summary_row(league: str, regime: str, season: int | None, p: pl.DataFrame, f
     }  # fmt: skip
 
 
+def curve_rows(league: str, regime: str, name: str, curve: pl.DataFrame) -> pl.DataFrame:
+    head = (pl.lit(league).alias("league"), pl.lit(regime).alias("regime"), pl.lit(name).alias("curve"))
+    return curve.filter(pl.col("bin").is_between(10, 90)).select(*head, pl.all())
+
+
 def pro_frame(root: Path, league: str, season: int) -> pl.DataFrame:
     """A pro season in the same shape: regular season, quarters 1-3, outside garbage time."""
     cols = ["game_id", "period", "change_clock", "first_shot_clock", "is_garbage_time"]
@@ -250,11 +260,11 @@ def main(ncaa: Path, pro_root: Path | None) -> None:
         pooled = pl.concat(frames)
         floor = floor_of(pooled, shot_clock)
         go = go_curve(pooled, floor)
-        for name, c in (("extra_by_first_shot", extra_curve(pooled)), ("go_by_change", go)):
-            c = c.filter(pl.col("bin").is_between(10, 90))
-            curves.append(c.select(pl.lit(league).alias("league"), pl.lit(regime).alias("regime"), pl.lit(name).alias("curve"), pl.all()))  # fmt: skip
+        curves += [curve_rows(league, regime, "extra_by_first_shot", extra_curve(pooled))]
+        curves += [curve_rows(league, regime, "go_by_change", go)]
+        window = dict(zip(("window_lo", "window_hi"), window_of(go, floor) or (None, None), strict=True))
         mean = {k: float(np.mean([c[k] for c in checks])) for k in checks[0]}
-        rows.append(summary_row(league, regime, None, pooled, floor, **mean))
+        rows.append(summary_row(league, regime, None, pooled, floor, **mean, **window))
         for season, p, chk in zip(seasons, frames, checks, strict=True):
             rows.append({**summary_row(league, regime, season, p, floor, **chk), "floor": floor_of(p, shot_clock)})
         if seasons[-1] == TEAM_SEASONS[-1]:
@@ -263,7 +273,11 @@ def main(ncaa: Path, pro_root: Path | None) -> None:
         print(league, regime, "floor", floor, "window", window_of(go, floor), flush=True)
     for league in ("nba", "wnba") if pro_root else ():
         frames = [pro_frame(pro_root, league, s) for s in range(2016, 2027)]
-        rows.append(summary_row(league, "24s", None, pl.concat(frames), TWO_FOR_ONE_GO_FLOOR))
+        pooled = pl.concat(frames)
+        go = go_curve(pooled, TWO_FOR_ONE_GO_FLOOR)
+        curves.append(curve_rows(league, "24s", "go_by_change", go))
+        window = dict(zip(("window_lo", "window_hi"), window_of(go, TWO_FOR_ONE_GO_FLOOR) or (None, None), strict=True))
+        rows.append(summary_row(league, "24s", None, pooled, TWO_FOR_ONE_GO_FLOOR, **window))
         rows += [summary_row(league, "24s", s, p, TWO_FOR_ONE_GO_FLOOR) for s, p in zip(range(2016, 2027), frames)]
     here = Path(__file__)
     pl.concat(curves, how="diagonal_relaxed").write_csv(here.with_suffix(".csv"), float_precision=5)
