@@ -102,7 +102,12 @@ def test_parse_nhl_web_right_rail_returns_six_section_dict():
 def test_parsers_read_a_python_era_raw_capture_whole():
     """fastRhockey-nhl-raw's 2026-27 captures are the API payload as served (the R scraper padded ``details``
     onto every play and stringified the team stats): no play may be dropped and no stat nulled."""
-    from sportsdataverse.nhl import parse_nhl_web_pbp, parse_nhl_web_right_rail
+    from sportsdataverse.nhl import (
+        parse_nhl_web_boxscore,
+        parse_nhl_web_landing,
+        parse_nhl_web_pbp,
+        parse_nhl_web_right_rail,
+    )
 
     path = Path(__file__).parent / "contracts/fixtures/raw_captures/single/nhl_raw_2026020532.json.gz"
     raw = json.loads(gzip.decompress(path.read_bytes()))
@@ -119,6 +124,11 @@ def test_parsers_read_a_python_era_raw_capture_whole():
     out = parse_nhl_web_right_rail(raw["right_rail_raw"], section="team_game_stats")
     assert out["away_value"].to_list() == [str(s["awayValue"]) for s in stats]
     assert out["home_value"].to_list() == [str(s["homeValue"]) for s in stats]
+
+    box = raw["boxscore_raw"]["playerByGameStats"]
+    ids = [p["playerId"] for side in box.values() for group in side.values() for p in group]
+    assert sorted(parse_nhl_web_boxscore(raw["boxscore_raw"])["player_id"].to_list()) == sorted(ids)
+    assert parse_nhl_web_landing(raw["landing_raw"])["id"].to_list() == [2026020532]
 
 
 def test_parse_nhl_web_right_rail_with_section_returns_single_frame():

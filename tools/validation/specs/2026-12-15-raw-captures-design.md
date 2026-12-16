@@ -200,6 +200,10 @@ The refresh from `1620dc7c` was refused for 8 values, each accepted by path:
 | raw | `all_plays[].pptReplayUrl` in every play: 1.0 -> 0.6467 | served only on plays with a replay; null on 98% of 2025-26 plays | accepted: as served |
 | final | `all_plays[].home_on_7` gains `string`, `home_on_7_id` gains `number` | 14 of 465 sampled 2025-26 finals, 13 of 535 2026-27 | accepted: rare in both seasons, missed by the first sample |
 
+The two lowered `always` shares would have stopped the check noticing either key vanish from
+raw plays altogether, because a list section gated only on `always`. It now also requires a
+key with `present` 1.0 (some element carried it in every baseline file) somewhere in the list.
+
 No consumer breaks on the new shape. sdv-py's play-by-play, boxscore, landing and
 right-rail parsers read 100 captures (40 of 2025-26, 60 of 2026-27) without an error, a
 lost play or a nulled stat. fastRhockey-nhl-raw's parser rebuilds the committed final of

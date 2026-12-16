@@ -40,8 +40,8 @@ What they cover:
   production baselines with the production `MIN_REQUIRED_FILES` gate.
 - `nhl_raw_2026020532` is a 2026-27 shootout game written by the Python scraper, which
   stores the API payload as served: numeric `teamGameStats` values, no `details` on
-  period markers, `pptReplayUrl` only where the API sends it. It must pass the baseline,
-  and sdv-py's NHL parsers must read it whole.
+  period markers, `pptReplayUrl` only where the API sends it. It must pass the baseline;
+  `tests/test_nhl_api_web_parsers.py` also runs sdv-py's four game-center parsers on it.
 - The NHL tail keeps the R attributes blob that polars refuses as non-UTF-8
   metadata, so the schedule loader's pyarrow fallback is exercised on the real
   bytes.
