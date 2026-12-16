@@ -1,0 +1,128 @@
+"""One penalty per enforced foul, charged to its own team, as ESPN's NFL box counts them (real captures, offline)."""
+
+from __future__ import annotations
+
+import gzip
+import json
+from pathlib import Path
+
+import polars as pl
+import pytest
+
+from sportsdataverse.cfb.cfb_situational_stats import create_situational_stats
+from sportsdataverse.nfl import NFLPlayProcess
+from sportsdataverse.nfl.nfl_pbp import _nfl_enforced_fouls, _nfl_fouls_in_text
+
+FIX = Path(__file__).parent / "fixtures"
+
+
+def _process(game_id: int) -> tuple[pl.DataFrame, dict]:
+    path = next(FIX.rglob(f"summary_{game_id}*.json.gz"))
+    with gzip.open(path, "rt", encoding="utf-8") as fh:
+        summary = json.load(fh)
+    proc = NFLPlayProcess(gameId=game_id, join_participants=False)
+    proc.espn_nfl_pbp(summary=summary)
+    game = proc.run_processing_pipeline()
+    return proc.plays_frame, game["advBoxScore"]
+
+
+@pytest.mark.parametrize(
+    "game_id, before",
+    [
+        # plays that decline or offset one foul and enforce another: the count without them
+        (401671772, {25: (6, 86), 14: (7, 60)}),
+        (401772839, {21: (3, 32)}),
+        (401030749, {11: (9, 72), 13: (9, 74)}),
+        (401128067, {13: (11, 84)}),
+    ],
+)
+def test_the_boxes_match_espns_penalties(game_id, before):
+    plays, box = _process(game_id)
+    espn = {r["team_id"]: (r["penalties"], r["penalty_yards"]) for r in box["espn_team"]}
+    ours = {r["pos_team"]: (r["penalties"], r["penalty_yards"]) for r in box["team"]}
+    for team, (n, yards) in before.items():
+        assert espn[team] != (n, yards)
+        assert ours[team] == espn[team]
+    stats = create_situational_stats(plays, plays["homeTeamId"][0], plays["awayTeamId"][0])["teams"]
+    assert {int(t): s["penalties_situational"]["accepted"] for t, s in stats.items()} == {
+        t: n for t, (n, _) in espn.items()
+    }
+
+
+def test_a_play_with_one_foul_keeps_its_row():
+    plays, _ = _process(401671772)
+    negated = pl.col("penalty_declined").fill_null(False) | pl.col("penalty_offset").fill_null(False)
+    single = plays.filter(pl.col("penalty_flag").fill_null(False) & ~negated)
+    fouls = _nfl_enforced_fouls(plays)
+    assert single.height > 5 and fouls.height == single.height + 2
+    assert fouls.filter(pl.col("id").is_in(single["id"].to_list())).equals(single)
+
+
+@pytest.mark.parametrize(
+    "text, fouls",
+    [
+        # 251211022: the first foul is Washington's and was declined
+        (
+            "R.Swinton to ARI 49 for 10 yards (R.Cartwright). Penalty on WAS-M.Sellers, Ineligible Downfield Kick, "
+            "declined. PENALTY on ARI-A.Francisco, Illegal Block Above the Waist, 10 yards, enforced at WAS 49.",
+            [("ARI", 10)],
+        ),
+        # two enforced on one play
+        (
+            "PENALTY on TB-B.Kelly, Defensive Pass Interference, 41 yards, enforced at GB 40 - No Play. PENALTY on TB, "
+            "Unsportsmanlike Conduct, 10 yards, enforced between downs.",
+            [("TB", 41), ("TB", 10)],
+        ),
+        # 401547417: the foul before the reversal does not stand
+        (
+            "PENALTY on GB-S.Toure, Illegal Shift, 5 yards, enforced at GB 25 - No Play. The Replay Official reviewed "
+            "the pass completion ruling, and the play was REVERSED. (Shotgun) J.Love pass incomplete short middle to "
+            "S.Toure (T.Flowers). Penalty on GB-S.Toure, Illegal Shift, declined.",
+            [],
+        ),
+        ("PENALTY on NO-A.Prentice, Offensive Holding, offsetting, enforced at NO 24 - No Play.", []),
+        (None, []),
+    ],
+)
+def test_the_fouls_a_text_enforces(text, fouls):
+    assert _nfl_fouls_in_text(text) == fouls
+
+
+def _play(text: str, **columns) -> pl.DataFrame:
+    row = {
+        "text": text,
+        "penalty_flag": True,
+        "penalty_declined": True,
+        "penalty_offset": False,
+        "penalized_team": 30,
+        "penalty_team_id": 30,
+        "yds_penalty": "10",
+        "penalty_yards_signed": 10,
+        "EPA_penalty": -0.8,
+        "penalty_1st_conv": True,
+        "def_pos_team": 34,
+        "homeTeamId": 34,
+        "awayTeamId": 30,
+        "homeTeamAbbrev": "HOU",
+        "awayTeamAbbrev": "JAX",
+    }
+    return pl.DataFrame([row | columns])
+
+
+def test_two_fouls_split_the_play_between_their_teams():
+    """The play's EPA stays on the first foul, its first down on the defense's, and "JAC" / "HST" are read."""
+    text = "PENALTY on JAC-A, Holding, 10 yards, enforced at HST 40. PENALTY on HST-B, Roughing, 15 yards, enforced at HST 30."
+    rows = _nfl_enforced_fouls(_play(text, penalty_declined=False))
+    cols = [
+        "penalized_team",
+        "penalty_team_id",
+        "yds_penalty",
+        "penalty_yards_signed",
+        "EPA_penalty",
+        "penalty_1st_conv",
+    ]
+    assert rows.select(cols).rows() == [(30, 30, "10", 10, -0.8, None), (34, 34, "15", 15, None, True)]
+
+
+def test_a_play_that_enforces_nothing_gives_no_row():
+    assert _nfl_enforced_fouls(_play("Penalty on JAC-A, Holding, declined.")).height == 0

@@ -403,6 +403,9 @@ _NFL_TEXT_TEAM_ALIASES = {
 _NFL_NAME_SUFFIX_RE = re.compile(r"(?:,? (?:Jr|Sr)\.?|,? (?:III|II|IV)\b| (?:V|lll|ll)\b)\.?$")
 _NFL_RECOVERY_RE = re.compile(r"(?i)recovered by\s+([A-Z]{2,3})-")
 _NFL_PENALTY_ON_RE = re.compile(r"(?i)penalty on\s+([A-Z]{2,3})\b")
+# one foul's clause, up to the next ("Penalty on WAS-M.Sellers, Ineligible Downfield Kick, declined. ")
+_NFL_FOUL_CLAUSE_RE = re.compile(r"(?is)penalty on\s+([A-Z]{2,3})\b(.*?)(?=penalty on\s|\Z)")
+_NFL_WALKED_OFF_RE = re.compile(r"(?i)(\d{1,3}) yards?, enforced")
 _NFL_ENFORCED_AT_RE = re.compile(r"(?i)enforced at\s+(?:([A-Z]{2,3})\s+)?(\d{1,2})\b")
 
 
@@ -470,6 +473,66 @@ def _nfl_parse_penalty_team_side(row):
     """The penalized side from ``"PENALTY on CLV-S.Williams, ..."``."""
     m = _NFL_PENALTY_ON_RE.search(row["text"] or "")
     return _nfl_side_of_abbrev(m.group(1), row["homeTeamAbbrev"], row["awayTeamAbbrev"]) if m else None
+
+
+def _nfl_fouls_in_text(text: str | None) -> list[tuple[str, int]]:
+    """``[(team code, yards), ...]`` of the fouls a play's text enforces, in order.
+
+    A foul counts when its clause walks off yards: "PENALTY on ARI-A.Francisco, Illegal Block, 10 yards, enforced at
+    WAS 49". A declined or offsetting one walks off none. Fouls told before "the play was REVERSED" are told again
+    after it if they stand.
+    """
+    clauses = _NFL_FOUL_CLAUSE_RE.findall((text or "").rsplit("REVERSED", 1)[-1])
+    fouls = [(team, _NFL_WALKED_OFF_RE.search(clause)) for team, clause in clauses]
+    return [(team, int(yards.group(1))) for team, yards in fouls if yards]
+
+
+def _nfl_enforced_fouls(play_df: pl.DataFrame) -> pl.DataFrame:
+    """One row per enforced foul, charged to its own team, as ESPN's box counts them.
+
+    ``penalized_team`` / ``yds_penalty`` hold a play's first foul, so a play that declines or offsets one foul and
+    enforces another, or enforces two, needs its text read. Those plays give one row per enforced foul, with that
+    foul's team and yards. Every other accepted play keeps its row untouched. On a play with two fouls the first
+    keeps ``EPA_penalty``, which is the play's, and the first on the defense keeps ``penalty_1st_conv``.
+    """
+    flagged = play_df.filter((pl.col("penalty_flag") == True).fill_null(False))  # noqa: E712
+    negated = ((pl.col("penalty_declined") == True) | (pl.col("penalty_offset") == True)).fill_null(False)  # noqa: E712
+    rows = []
+    for i, row in enumerate(
+        flagged.select(
+            "text", "homeTeamAbbrev", "awayTeamAbbrev", "homeTeamId", "awayTeamId", "def_pos_team", n=negated
+        ).iter_rows(named=True)
+    ):
+        fouls = _nfl_fouls_in_text(row["text"])
+        if len(fouls) < 2 and not row["n"]:
+            rows.append((i, None, None, True, True))
+            continue
+        converted = False
+        for k, (code, yards) in enumerate(fouls):
+            code = "JAX" if code.upper() == "JAC" else code  # the 2005-2012 texts; the shared alias table lacks it
+            side = _nfl_side_of_abbrev(code, row["homeTeamAbbrev"], row["awayTeamAbbrev"])
+            team = row[f"{side}TeamId"] if side else None
+            on_defense = team is not None and str(team) == str(row["def_pos_team"])
+            rows.append((i, team, yards, k == 0, on_defense and not converted))
+            converted |= on_defense
+    schema = {"i": pl.UInt32, "_team": pl.Int64, "_yards": pl.Int64, "_first": pl.Boolean, "_converts": pl.Boolean}
+    fouls = pl.DataFrame(rows, schema=schema, orient="row", strict=False)
+    out = fouls.join(flagged.with_row_index("i"), on="i", how="left", maintain_order="left")
+    read = pl.col("_yards").is_not_null()
+    return out.with_columns(
+        *(
+            pl.when(read).then(pl.col(new).cast(flagged.schema[c], strict=False)).otherwise(c).alias(c)
+            for c, new in (
+                ("penalized_team", "_team"),
+                ("penalty_team_id", "_team"),
+                ("yds_penalty", "_yards"),
+                ("penalty_yards_signed", "_yards"),
+            )
+            if c in flagged.columns
+        ),
+        *(pl.when("_first").then(c).alias(c) for c in ("EPA_penalty",) if c in flagged.columns),
+        *(pl.when("_converts").then(c).alias(c) for c in ("penalty_1st_conv",) if c in flagged.columns),
+    ).select(flagged.columns)
 
 
 def _nfl_parse_penalty_spot(row):
@@ -8152,12 +8215,8 @@ class NFLPlayProcess(object):
         )
 
         team_penalized_box = (
-            play_df.filter(
-                (pl.col("penalty_flag") == True)  # noqa: E712
-                & (pl.col("penalty_declined") == False)  # noqa: E712
-                & (pl.col("penalty_offset") == False)  # noqa: E712
-                & (pl.col("penalized_team").is_not_null()),
-            )
+            _nfl_enforced_fouls(play_df)
+            .filter(pl.col("penalized_team").is_not_null())
             .group_by(["penalized_team"])
             .agg(
                 penalties=pl.len(),

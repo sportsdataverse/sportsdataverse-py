@@ -15550,3 +15550,23 @@
   expected: kill
   note: >-
     A season loaded twice doubles every total.
+- id: nfl-enforced-fouls-negated-plays
+  group: nfl-enforced-fouls
+  finding: lane-C-nfl-penalties
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: '        if len(fouls) < 2 and not row["n"]:'
+  mutant: '        if len(fouls) < 2:'
+  test: tests/nfl/test_nfl_enforced_fouls.py
+  expected: kill
+  note: >-
+    A play that declines one foul and enforces another keeps the first foul's team.
+- id: nfl-enforced-fouls-reversed
+  group: nfl-enforced-fouls
+  finding: lane-C-nfl-penalties
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: '_NFL_FOUL_CLAUSE_RE.findall((text or "").rsplit("REVERSED", 1)[-1])'
+  mutant: '_NFL_FOUL_CLAUSE_RE.findall(text or "")'
+  test: tests/nfl/test_nfl_enforced_fouls.py
+  expected: kill
+  note: >-
+    A foul told before a reversal that wiped it out still counts.
