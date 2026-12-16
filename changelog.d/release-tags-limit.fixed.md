@@ -1,1 +1,1 @@
-- **Release tools:** `gh_cli_release_tags()` lists every release; it returned only the newest 30. (#0)
+- **Release tools:** `gh_cli_release_tags()` lists every release; it returned only the newest 30. (#1677)
