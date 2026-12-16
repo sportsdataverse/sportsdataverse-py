@@ -91,9 +91,9 @@ Release: [espn_cfb_adv_team](https://github.com/sportsdataverse/sportsdataverse-
 | `line_yards_per_carry` | Float64 | Line yards per rushing attempt. |
 | `second_level_yards` | Float64 | Second-level yards -- rushing yardage earned just beyond the line of scrimmage. |
 | `open_field_yards` | Float64 | Open-field yards -- rushing yardage earned well downfield, past the second level. |
-| `first_downs` | Int64 | First downs the team gained, the sum of its passing, rushing and penalty parts. Each play counts once and a touchdown that reached the line to gain counts. Not the `first_downs` of the usage tables, which leaves out touchdowns. |
-| `passing_first_downs` | Int64 | Part of `first_downs` gained by yards on pass plays, touchdowns included. |
-| `rushing_first_downs` | Int64 | Part of `first_downs` gained by yards on every play that is not a pass, touchdowns included. |
+| `first_downs` | Int64 | First downs the team gained, the sum of its passing, rushing and penalty parts. Each play counts once. A touchdown that reached the line to gain counts; a goal-to-go touchdown does not. Not the `first_downs` of the usage tables, which leaves out touchdowns. |
+| `passing_first_downs` | Int64 | Part of `first_downs` gained by yards on pass plays, touchdowns included unless goal-to-go. |
+| `rushing_first_downs` | Int64 | Part of `first_downs` gained by yards on every play that is not a pass, touchdowns included unless goal-to-go. |
 | `penalty_first_downs` | Int64 | Part of `first_downs` awarded by a penalty on a play that did not gain the line itself. |
 | `game_id` | Int64 | ESPN game identifier. |
 | `season` | Int64 | Season (4-digit year). |
@@ -544,9 +544,9 @@ Release: [espn_cfb_adv_team_gamelog](https://github.com/sportsdataverse/sportsda
 | `line_yards_per_carry` | Float64 | Line yards per rushing attempt. |
 | `second_level_yards` | Float64 | Second-level yards -- rushing yardage earned just beyond the line of scrimmage. |
 | `open_field_yards` | Float64 | Open-field yards -- rushing yardage earned well downfield, past the second level. |
-| `first_downs` | Int64 | First downs the team gained, the sum of its passing, rushing and penalty parts. Each play counts once and a touchdown that reached the line to gain counts. Not the `first_downs` of the usage tables, which leaves out touchdowns. |
-| `passing_first_downs` | Int64 | Part of `first_downs` gained by yards on pass plays, touchdowns included. |
-| `rushing_first_downs` | Int64 | Part of `first_downs` gained by yards on every play that is not a pass, touchdowns included. |
+| `first_downs` | Int64 | First downs the team gained, the sum of its passing, rushing and penalty parts. Each play counts once. A touchdown that reached the line to gain counts; a goal-to-go touchdown does not. Not the `first_downs` of the usage tables, which leaves out touchdowns. |
+| `passing_first_downs` | Int64 | Part of `first_downs` gained by yards on pass plays, touchdowns included unless goal-to-go. |
+| `rushing_first_downs` | Int64 | Part of `first_downs` gained by yards on every play that is not a pass, touchdowns included unless goal-to-go. |
 | `penalty_first_downs` | Int64 | Part of `first_downs` awarded by a penalty on a play that did not gain the line itself. |
 
 ```python
