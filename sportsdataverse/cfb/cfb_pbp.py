@@ -596,7 +596,7 @@ def _signed_yards(tail: pl.Expr, *, before_fumble: bool = False) -> pl.Expr:
 #: the Fox adapter's "10 yards, accepted" (no ESPN season writes it). A "penalty 0 yard" foul counts only when the
 #: text says "accepted": without it, it is half of an offsetting pair whose "off-setting" the feed cut off.
 _PENALTY_ENFORCED_RE = (
-    r"(?i)\b\d{1,3} (?:yards?|yds?) (?:from|to|after)\b|\(-?\d{1,3} yards?\)"
+    r"(?i)\b\d{1,3} (?:yards?|yds?) (?:from|to|after the)\b|\(-?\d{1,3} yards?\)"
     r"|\bpenalty [1-9]\d{0,2} (?:yards?|yds?)\b|\bpenalty 0 (?:yards?|yds?)\b[^,]*\baccepted\b"
     r"|\b\d{1,3} yards?, accepted\b"
 )
@@ -647,13 +647,18 @@ def _penalty_accepted() -> pl.Expr:
     A flagged row whose foul was neither declined nor offsetting, or one that declines / offsets a foul and enforces
     another (:func:`_penalty_enforced`), charged to ``penalized_team``. The team box's ``penalties`` and
     ``penalty_yards``, the situational penalties and ``tools/validation/checks/boxscore_parity.py`` all read this, so
-    the published count is the one the check grades. It reads college text: on an NFL frame (the situational stats
-    take one) no "enforced" NFL wording matches, so there it drops declined and offsetting fouls.
+    the published count is the one the check grades. On an NFL frame (the situational stats take one) it counts only
+    the plays with no declined or offsetting foul. That leaves out the 1,447 plays of 2002-2026 that
+    enforce a foul beside one ("Penalty on WAS-M.Sellers, ..., declined. PENALTY on ARI-A.Francisco, ..., 10 yards,
+    enforced at WAS 49"), so NFL counts run low: ``penalized_team`` is the first foul's team there, the wrong one on 39.
 
     The feed can list the enforced foul again as the next row ("PENALTY WIS Offside declined ORE Personal Foul 15
     yards from WIS05 to WIS20", then "PENALTY ORE Personal Foul 15 yards from WIS05 to WIS20"): the plain row counts
     it, the mixed one does not. The next row repeats it when it gives the same enforcement spots, or names the same
-    foul and player ("PENALTY WSU Personal Foul (#17 J.Smith)"). So apply this in play order, before any other cut.
+    foul and player ("PENALTY WSU Personal Foul (#17 J.Smith)"). When the next row is a mixed one too, it repeats it
+    when both open with the same two fouls, whatever the yards: 401858252 gives "PENALTY Syr Offside declined Syr Face
+    Mask" at 2 yards, then at 15, then the face mask alone, and only that last row counts (the one such run of
+    2004-2026). A foul repeated on two plain rows still counts twice. So apply this in play order, before any other cut.
     """
     disposed = ((pl.col("penalty_declined") == True) | (pl.col("penalty_offset") == True)).fill_null(False)  # noqa: E712
     flagged = (pl.col("penalty_flag") == True).fill_null(False)  # noqa: E712
@@ -661,8 +666,14 @@ def _penalty_accepted() -> pl.Expr:
     plain = flagged & ~disposed
     foul = pl.col("text").str.extract(r"PENALTY ([A-Z][^()]*\([^)]+\))", 1)
     same_foul = pl.col("text").str.contains(foul.shift(-1), literal=True)
-    listed_again = (plain.shift(-1) & ((spot == spot.shift(-1)) | same_foul)).fill_null(False)
-    return plain | (flagged & disposed & _penalty_enforced() & ~listed_again)
+    nfl = pl.col("text").str.contains(r"\b(?:Penalty|PENALTY) on [A-Z]{2,3}(?:-|, [A-Z])").fill_null(False)
+    mixed = flagged & disposed & _penalty_enforced() & ~nfl
+    both = r"PENALTY ([A-Z][^()#,;]* declined [A-Z][^()#,;\d]*(?:\([^)]*\))?)"
+    lead = pl.col("text").str.replace_all(r"\s+", " ").str.extract(both, 1).str.strip_chars()
+    listed_again = (
+        (plain.shift(-1) & ((spot == spot.shift(-1)) | same_foul)) | (mixed.shift(-1) & (lead == lead.shift(-1)))
+    ).fill_null(False)
+    return plain | (mixed & ~listed_again)
 
 
 def _penalty_team_text() -> pl.Expr:
